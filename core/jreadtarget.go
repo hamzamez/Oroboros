@@ -99,10 +99,103 @@ func liftAxioms(forms []*Term) []*Term {
 }
 
 func (p *parser) targetItem() (*Term, error) {
+	start, marked := p.peek().pos, p.is("pub")
+	t, err := p.targetItemAt()
+	if err == nil && p.pubStarts != nil && !marked && p.inModule > 0 && len(itemNames(t)) > 0 {
+		*p.pubStarts = append(*p.pubStarts, start)
+	}
+	return t, err
+}
+
+// A TARGET MODULE'S INTERFACE IS WHAT IT MARKS `pub` (ADR 0078, as every module's; set-aside-2026-12-07 item 1, hamza:
+// "I like pub better it is consistent"): `pub` before a declaration a program may name puts it in the module's
+// interface, a `(pub NAME…)` form beside it, which the loader reads per module (emit's declareModule). An unmarked one is
+// the target's own: its definitions may use it, a program may not name it.
+func (p *parser) pubItem() (*Term, error) {
+	if p.inModule == 0 {
+		return nil, p.errorf("`pub` marks a module's member: a declaration outside a module is the target's realization, " +
+			"no program's to name")
+	}
+	t, err := p.targetItemAt()
+	if err != nil {
+		return nil, err
+	}
+	names := itemNames(t)
+	if len(names) == 0 {
+		return nil, p.errorf("`pub` marks a declaration a program may name (a function, a definition, a set, a constant, "+
+			"a spec), not %s", ShowTerm(t))
+	}
+	var forms []*Term
+	if t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == programGroup {
+		forms = append(forms, t.Kids[1:]...)
+	} else {
+		forms = append(forms, t)
+	}
+	pub := []*Term{Name("pub")}
+	for _, n := range names {
+		pub = append(pub, Name(n))
+	}
+	return app(append(append([]*Term{Name(programGroup)}, forms...), app(pub...))...), nil
+}
+
+// ItemNames are the names a target item declares that a program may name: a host function's (`sig`), a definition's
+// (`def`, `sig`), a constant's, a set's (`type`, a named claim), a spec's: a module's members (ADR 0078).
+func ItemNames(t *Term) []string { return itemNames(t) }
+
+func itemNames(t *Term) []string {
+	if t == nil || t.Kind != KApp || len(t.Kids) == 0 || t.Kids[0].Kind != KName {
+		return nil
+	}
+	if t.Kids[0].Name == programGroup {
+		var out []string
+		seen := map[string]bool{}
+		for _, k := range t.Kids[1:] {
+			for _, n := range itemNames(k) {
+				if !seen[n] {
+					seen[n] = true
+					out = append(out, n)
+				}
+			}
+		}
+		return out
+	}
+	switch t.Kids[0].Name {
+	case "sig", "def", "const", "type", "spec", "callback-set":
+		if len(t.Kids) > 1 {
+			if n := declName(t.Kids[1]); n != "" {
+				return []string{n}
+			}
+		}
+	}
+	return nil
+}
+
+// TargetItemStarts is, of a target file or a fragment, the offset of each item a module declares that a program may
+// name: where the migration puts `pub` (ADR 0078 for targets). Items already marked are not listed.
+func TargetItemStarts(src, target, dir, root string) ([]int, error) {
+	toks, err := lex(src)
+	if err != nil {
+		return nil, err
+	}
+	var starts []int
+	p := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true, pubStarts: &starts}
+	p.registerSets(src, dir, root)
+	p.x86 = numberedHoles(target)
+	if _, err := p.targetItems(); err != nil {
+		return nil, err
+	}
+	return starts, nil
+}
+
+func (p *parser) targetItemAt() (*Term, error) {
 	switch {
+	case p.accept("pub"):
+		return p.pubItem()
 	case p.accept("module"):
 		path := p.path()
+		p.inModule++
 		inner, err := p.bracedItems()
+		p.inModule--
 		if err != nil {
 			return nil, err
 		}
@@ -112,7 +205,9 @@ func (p *parser) targetItem() (*Term, error) {
 		path := p.path()
 		saved := p.x86
 		p.x86 = numberedHoles(target)
+		p.inModule++
 		inner, err := p.bracedItems()
+		p.inModule--
 		p.x86 = saved
 		if err != nil {
 			return nil, err
@@ -1700,7 +1795,7 @@ func (p *parser) cOutsAhead(params []string) map[string]bool {
 }
 
 // declWords begin a declaration at a line's start in a target file.
-var declWords = map[string]bool{"fn": true, "set": true, "repr": true, "module": true, "use": true,
+var declWords = map[string]bool{"fn": true, "pub": true, "set": true, "repr": true, "module": true, "use": true,
 	"provides": true, "realize": true, "fact": true, "}": true}
 
 // ReadTarget reads a target file in J into today's raw forms. target is the

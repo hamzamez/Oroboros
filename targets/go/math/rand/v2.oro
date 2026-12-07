@@ -26,65 +26,65 @@
 // and v >= 1); the Binary marshalling of a source's state.
 module go/math/rand/v2 {
     use result
-    set Rand = host "*rand.Rand"
-    set PCG = host "*rand.PCG"
-    set Source = host "rand.Source"
+    pub set Rand = host "*rand.Rand"
+    pub set PCG = host "*rand.PCG"
+    pub set Source = host "rand.Source"
 
-    fn NewPCG(seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) { host expr "rand.NewPCG(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2" }
-    fn New(src ∈ Source) (Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
+    pub fn NewPCG(seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) { host expr "rand.NewPCG(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2" }
+    pub fn New(src ∈ Source) (Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
 
-    fn IntN(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.IntN(${n})" import "math/rand/v2" }
-    fn Int64N(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int64N(int64(${n}))" import "math/rand/v2" }
-    fn Int32N(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
-    fn Uint64N(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.Uint64N(uint64(${n}))" import "math/rand/v2" }
-    fn Uint32N(n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n { host expr "rand.Uint32N(uint32(${n}))" import "math/rand/v2" }
-    fn UintN(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.UintN(uint(${n}))" import "math/rand/v2" }
-    fn `Int`() (0..2^63-1) { host expr "rand.Int()" import "math/rand/v2" }
-    fn Int64() (0..2^63-1) { host expr "rand.Int64()" import "math/rand/v2" }
-    fn Int32() (0..2^31-1) { host expr "rand.Int32()" import "math/rand/v2" }
-    fn Uint64() (0..2^64-1) { host expr "rand.Uint64()" import "math/rand/v2" }
-    fn Uint32() (0..2^32-1) { host expr "rand.Uint32()" import "math/rand/v2" }
-    fn Uint() (0..2^64-1) { host expr "rand.Uint()" import "math/rand/v2" }
-    fn Float64() (F64) { host expr "rand.Float64()" import "math/rand/v2" }
-    fn Float32() (F64) { host expr "rand.Float32()" import "math/rand/v2" }
-    fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand/v2" }
-    fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand/v2" }
-    fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand/v2" }
+    pub fn IntN(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.IntN(${n})" import "math/rand/v2" }
+    pub fn Int64N(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int64N(int64(${n}))" import "math/rand/v2" }
+    pub fn Int32N(n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n { host expr "rand.Int32N(int32(${n}))" import "math/rand/v2" }
+    pub fn Uint64N(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.Uint64N(uint64(${n}))" import "math/rand/v2" }
+    pub fn Uint32N(n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n { host expr "rand.Uint32N(uint32(${n}))" import "math/rand/v2" }
+    pub fn UintN(n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n { host expr "rand.UintN(uint(${n}))" import "math/rand/v2" }
+    pub fn `Int`() (0..2^63-1) { host expr "rand.Int()" import "math/rand/v2" }
+    pub fn Int64() (0..2^63-1) { host expr "rand.Int64()" import "math/rand/v2" }
+    pub fn Int32() (0..2^31-1) { host expr "rand.Int32()" import "math/rand/v2" }
+    pub fn Uint64() (0..2^64-1) { host expr "rand.Uint64()" import "math/rand/v2" }
+    pub fn Uint32() (0..2^32-1) { host expr "rand.Uint32()" import "math/rand/v2" }
+    pub fn Uint() (0..2^64-1) { host expr "rand.Uint()" import "math/rand/v2" }
+    pub fn Float64() (F64) { host expr "rand.Float64()" import "math/rand/v2" }
+    pub fn Float32() (F64) { host expr "rand.Float32()" import "math/rand/v2" }
+    pub fn NormFloat64() (F64) { host expr "rand.NormFloat64()" import "math/rand/v2" }
+    pub fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand/v2" }
+    pub fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand/v2" }
 
     module PCG {
-        fn Uint64(self ∈ PCG) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
-        fn Seed(self ∈ PCG, seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) {
+        pub fn Uint64(self ∈ PCG) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
+        pub fn Seed(self ∈ PCG, seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) {
             host stmt "${self}.Seed(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2"
         }
     }
     module Rand {
-        fn IntN(self ∈ Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.IntN(${n})" import "math/rand/v2" }
-        fn Int64N(self ∈ Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n {
+        pub fn IntN(self ∈ Rand, n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "${self}.IntN(${n})" import "math/rand/v2" }
+        pub fn Int64N(self ∈ Rand, n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n {
             host expr "${self}.Int64N(int64(${n}))" import "math/rand/v2"
         }
-        fn Int32N(self ∈ Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
+        pub fn Int32N(self ∈ Rand, n ∈ -2^31..2^31-1) (r ∈ 0..2^31-1) where n > 0 ensure r < n {
             host expr "${self}.Int32N(int32(${n}))" import "math/rand/v2"
         }
-        fn Uint64N(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
+        pub fn Uint64N(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
             host expr "${self}.Uint64N(uint64(${n}))" import "math/rand/v2"
         }
-        fn Uint32N(self ∈ Rand, n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n {
+        pub fn Uint32N(self ∈ Rand, n ∈ 0..2^32-1) (r ∈ 0..2^32-1) where n > 0 ensure r < n {
             host expr "${self}.Uint32N(uint32(${n}))" import "math/rand/v2"
         }
-        fn UintN(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
+        pub fn UintN(self ∈ Rand, n ∈ 0..2^64-1) (r ∈ 0..2^64-1) where n > 0 ensure r < n {
             host expr "${self}.UintN(uint(${n}))" import "math/rand/v2"
         }
-        fn `Int`(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int()" import "math/rand/v2" }
-        fn Int64(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int64()" import "math/rand/v2" }
-        fn Int32(self ∈ Rand) (0..2^31-1) { host expr "${self}.Int32()" import "math/rand/v2" }
-        fn Uint64(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
-        fn Uint32(self ∈ Rand) (0..2^32-1) { host expr "${self}.Uint32()" import "math/rand/v2" }
-        fn Uint(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint()" import "math/rand/v2" }
-        fn Float64(self ∈ Rand) (F64) { host expr "${self}.Float64()" import "math/rand/v2" }
-        fn Float32(self ∈ Rand) (F64) { host expr "${self}.Float32()" import "math/rand/v2" }
-        fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand/v2" }
-        fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand/v2" }
-        fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ {
+        pub fn `Int`(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int()" import "math/rand/v2" }
+        pub fn Int64(self ∈ Rand) (0..2^63-1) { host expr "${self}.Int64()" import "math/rand/v2" }
+        pub fn Int32(self ∈ Rand) (0..2^31-1) { host expr "${self}.Int32()" import "math/rand/v2" }
+        pub fn Uint64(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
+        pub fn Uint32(self ∈ Rand) (0..2^32-1) { host expr "${self}.Uint32()" import "math/rand/v2" }
+        pub fn Uint(self ∈ Rand) (0..2^64-1) { host expr "${self}.Uint()" import "math/rand/v2" }
+        pub fn Float64(self ∈ Rand) (F64) { host expr "${self}.Float64()" import "math/rand/v2" }
+        pub fn Float32(self ∈ Rand) (F64) { host expr "${self}.Float32()" import "math/rand/v2" }
+        pub fn NormFloat64(self ∈ Rand) (F64) { host expr "${self}.NormFloat64()" import "math/rand/v2" }
+        pub fn ExpFloat64(self ∈ Rand) (F64) { host expr "${self}.ExpFloat64()" import "math/rand/v2" }
+        pub fn Perm(self ∈ Rand, n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ {
             host expr "${self}.Perm(${n})" import "math/rand/v2"
         }
     }

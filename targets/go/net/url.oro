@@ -35,87 +35,87 @@
 // program's *URL); the field writes.
 module go/net/url {
     use result
-    set URL = host "*url.URL"
-    set Values = host "url.Values"
-    set Userinfo = host "*url.Userinfo"
-    set Error = host "*url.Error"
-    set EscapeError = host "url.EscapeError"
-    set InvalidHostError = host "url.InvalidHostError"
+    pub set URL = host "*url.URL"
+    pub set Values = host "url.Values"
+    pub set Userinfo = host "*url.Userinfo"
+    pub set Error = host "*url.Error"
+    pub set EscapeError = host "url.EscapeError"
+    pub set InvalidHostError = host "url.InvalidHostError"
 
-    fn QueryEscape(s ∈ bytestring) (String) pure { host expr "url.QueryEscape(${s})" import "net/url" }
-    fn QueryUnescape(s ∈ bytestring) (result.result(bytestring, error)) pure { host expr "url.QueryUnescape(${s})" import "net/url" }
-    fn PathEscape(s ∈ bytestring) (String) pure { host expr "url.PathEscape(${s})" import "net/url" }
-    fn PathUnescape(s ∈ bytestring) (result.result(bytestring, error)) pure { host expr "url.PathUnescape(${s})" import "net/url" }
-    fn Parse(rawURL ∈ bytestring) (result.result(URL, error)) pure { host expr "url.Parse(${rawURL})" import "net/url" }
-    fn ParseRequestURI(rawURL ∈ bytestring) (result.result(URL, error)) pure {
+    pub fn QueryEscape(s ∈ bytestring) (String) pure { host expr "url.QueryEscape(${s})" import "net/url" }
+    pub fn QueryUnescape(s ∈ bytestring) (result.result(bytestring, error)) pure { host expr "url.QueryUnescape(${s})" import "net/url" }
+    pub fn PathEscape(s ∈ bytestring) (String) pure { host expr "url.PathEscape(${s})" import "net/url" }
+    pub fn PathUnescape(s ∈ bytestring) (result.result(bytestring, error)) pure { host expr "url.PathUnescape(${s})" import "net/url" }
+    pub fn Parse(rawURL ∈ bytestring) (result.result(URL, error)) pure { host expr "url.Parse(${rawURL})" import "net/url" }
+    pub fn ParseRequestURI(rawURL ∈ bytestring) (result.result(URL, error)) pure {
         host expr "url.ParseRequestURI(${rawURL})" import "net/url"
     }
     // A PARTIAL SUCCESS: the pairs parsed before a malformed one come with the error.
-    fn ParseQuery(query ∈ bytestring) (Values × result.result((), error)) { host expr "url.ParseQuery(${query})" import "net/url" }
-    fn JoinPath(base ∈ bytestring, elem ∈ Array(bytestring)) (result.result(bytestring, error)) pure variadic {
+    pub fn ParseQuery(query ∈ bytestring) (Values × result.result((), error)) { host expr "url.ParseQuery(${query})" import "net/url" }
+    pub fn JoinPath(base ∈ bytestring, elem ∈ Array(bytestring)) (result.result(bytestring, error)) pure variadic {
         host expr "url.JoinPath(${base}, ${elem}...)" import "net/url"
     }
-    fn User(username ∈ bytestring) (Userinfo) pure { host expr "url.User(${username})" import "net/url" }
-    fn UserPassword(username ∈ bytestring, password ∈ bytestring) (Userinfo) pure {
+    pub fn User(username ∈ bytestring) (Userinfo) pure { host expr "url.User(${username})" import "net/url" }
+    pub fn UserPassword(username ∈ bytestring, password ∈ bytestring) (Userinfo) pure {
         host expr "url.UserPassword(${username}, ${password})" import "net/url"
     }
     // An empty Values, the zero map made.
-    fn NewValues() (Values) { host expr "make(url.Values)" import "net/url" }
+    pub fn NewValues() (Values) { host expr "make(url.Values)" import "net/url" }
 
     module URL {
         use result
-        fn String(self ∈ URL) (bytestring) pure { host expr "${self}.String()" import "net/url" }
-        fn Redacted(self ∈ URL) (bytestring) pure { host expr "${self}.Redacted()" import "net/url" }
-        fn Hostname(self ∈ URL) (bytestring) pure { host expr "${self}.Hostname()" import "net/url" }
-        fn Port(self ∈ URL) (bytestring) pure { host expr "${self}.Port()" import "net/url" }
-        fn EscapedPath(self ∈ URL) (bytestring) pure { host expr "${self}.EscapedPath()" import "net/url" }
-        fn EscapedFragment(self ∈ URL) (bytestring) pure { host expr "${self}.EscapedFragment()" import "net/url" }
-        fn RequestURI(self ∈ URL) (bytestring) pure { host expr "${self}.RequestURI()" import "net/url" }
-        fn IsAbs(self ∈ URL) (Bool) pure { host expr "${self}.IsAbs()" import "net/url" }
-        fn Query(self ∈ URL) (Values) { host expr "${self}.Query()" import "net/url" }
-        fn Parse(self ∈ URL, ref ∈ bytestring) (result.result(URL, error)) pure { host expr "${self}.Parse(${ref})" import "net/url" }
-        fn ResolveReference(self ∈ URL, ref ∈ URL) (URL) pure { host expr "${self}.ResolveReference(${ref})" import "net/url" }
-        fn Clone(self ∈ URL) (URL) pure { host expr "${self}.Clone()" import "net/url" }
-        fn MarshalBinary(self ∈ URL) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/url" }
-        fn AppendBinary(self ∈ URL, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.result((), error))
+        pub fn String(self ∈ URL) (bytestring) pure { host expr "${self}.String()" import "net/url" }
+        pub fn Redacted(self ∈ URL) (bytestring) pure { host expr "${self}.Redacted()" import "net/url" }
+        pub fn Hostname(self ∈ URL) (bytestring) pure { host expr "${self}.Hostname()" import "net/url" }
+        pub fn Port(self ∈ URL) (bytestring) pure { host expr "${self}.Port()" import "net/url" }
+        pub fn EscapedPath(self ∈ URL) (bytestring) pure { host expr "${self}.EscapedPath()" import "net/url" }
+        pub fn EscapedFragment(self ∈ URL) (bytestring) pure { host expr "${self}.EscapedFragment()" import "net/url" }
+        pub fn RequestURI(self ∈ URL) (bytestring) pure { host expr "${self}.RequestURI()" import "net/url" }
+        pub fn IsAbs(self ∈ URL) (Bool) pure { host expr "${self}.IsAbs()" import "net/url" }
+        pub fn Query(self ∈ URL) (Values) { host expr "${self}.Query()" import "net/url" }
+        pub fn Parse(self ∈ URL, ref ∈ bytestring) (result.result(URL, error)) pure { host expr "${self}.Parse(${ref})" import "net/url" }
+        pub fn ResolveReference(self ∈ URL, ref ∈ URL) (URL) pure { host expr "${self}.ResolveReference(${ref})" import "net/url" }
+        pub fn Clone(self ∈ URL) (URL) pure { host expr "${self}.Clone()" import "net/url" }
+        pub fn MarshalBinary(self ∈ URL) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/url" }
+        pub fn AppendBinary(self ∈ URL, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})" import "net/url"
         }
         // THE FIELDS, read.
-        fn Scheme(self ∈ URL) (bytestring) pure { host expr "${self}.Scheme" import "net/url" }
-        fn Opaque(self ∈ URL) (bytestring) pure { host expr "${self}.Opaque" import "net/url" }
-        fn Host(self ∈ URL) (bytestring) pure { host expr "${self}.Host" import "net/url" }
-        fn Path(self ∈ URL) (bytestring) pure { host expr "${self}.Path" import "net/url" }
-        fn RawQuery(self ∈ URL) (bytestring) pure { host expr "${self}.RawQuery" import "net/url" }
-        fn Fragment(self ∈ URL) (bytestring) pure { host expr "${self}.Fragment" import "net/url" }
+        pub fn Scheme(self ∈ URL) (bytestring) pure { host expr "${self}.Scheme" import "net/url" }
+        pub fn Opaque(self ∈ URL) (bytestring) pure { host expr "${self}.Opaque" import "net/url" }
+        pub fn Host(self ∈ URL) (bytestring) pure { host expr "${self}.Host" import "net/url" }
+        pub fn Path(self ∈ URL) (bytestring) pure { host expr "${self}.Path" import "net/url" }
+        pub fn RawQuery(self ∈ URL) (bytestring) pure { host expr "${self}.RawQuery" import "net/url" }
+        pub fn Fragment(self ∈ URL) (bytestring) pure { host expr "${self}.Fragment" import "net/url" }
     }
     module Values {
-        fn Get(self ∈ Values, key ∈ bytestring) (bytestring) { host expr "${self}.Get(${key})" import "net/url" }
-        fn Has(self ∈ Values, key ∈ bytestring) (Bool) { host expr "${self}.Has(${key})" import "net/url" }
-        fn Encode(self ∈ Values) (String) { host expr "${self}.Encode()" import "net/url" }
-        fn Add(self ∈ Values, key ∈ bytestring, value ∈ bytestring) (Values) { host stmt "${self}.Add(${key}, ${value})" import "net/url" }
-        fn Set(self ∈ Values, key ∈ bytestring, value ∈ bytestring) (Values) { host stmt "${self}.Set(${key}, ${value})" import "net/url" }
-        fn Del(self ∈ Values, key ∈ bytestring) (Values) { host stmt "${self}.Del(${key})" import "net/url" }
-        fn Clone(self ∈ Values) (Values) { host expr "${self}.Clone()" import "net/url" }
+        pub fn Get(self ∈ Values, key ∈ bytestring) (bytestring) { host expr "${self}.Get(${key})" import "net/url" }
+        pub fn Has(self ∈ Values, key ∈ bytestring) (Bool) { host expr "${self}.Has(${key})" import "net/url" }
+        pub fn Encode(self ∈ Values) (String) { host expr "${self}.Encode()" import "net/url" }
+        pub fn Add(self ∈ Values, key ∈ bytestring, value ∈ bytestring) (Values) { host stmt "${self}.Add(${key}, ${value})" import "net/url" }
+        pub fn Set(self ∈ Values, key ∈ bytestring, value ∈ bytestring) (Values) { host stmt "${self}.Set(${key}, ${value})" import "net/url" }
+        pub fn Del(self ∈ Values, key ∈ bytestring) (Values) { host stmt "${self}.Del(${key})" import "net/url" }
+        pub fn Clone(self ∈ Values) (Values) { host expr "${self}.Clone()" import "net/url" }
     }
     module Userinfo {
-        fn Username(self ∈ Userinfo) (bytestring) pure { host expr "${self}.Username()" import "net/url" }
-        fn Password(self ∈ Userinfo) (bytestring × Bool) pure { host expr "${self}.Password()" import "net/url" }
-        fn String(self ∈ Userinfo) (bytestring) pure { host expr "${self}.String()" import "net/url" }
+        pub fn Username(self ∈ Userinfo) (bytestring) pure { host expr "${self}.Username()" import "net/url" }
+        pub fn Password(self ∈ Userinfo) (bytestring × Bool) pure { host expr "${self}.Password()" import "net/url" }
+        pub fn String(self ∈ Userinfo) (bytestring) pure { host expr "${self}.String()" import "net/url" }
     }
     module Error {
-        fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
-        fn Unwrap(self ∈ Error) (error) pure { host expr "${self}.Unwrap()" import "net/url" }
-        fn Timeout(self ∈ Error) (Bool) pure { host expr "${self}.Timeout()" import "net/url" }
-        fn Temporary(self ∈ Error) (Bool) pure { host expr "${self}.Temporary()" import "net/url" }
-        fn new(err ∈ error, op ∈ bytestring, uRL ∈ bytestring) (Error) pure {
+        pub fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
+        pub fn Unwrap(self ∈ Error) (error) pure { host expr "${self}.Unwrap()" import "net/url" }
+        pub fn Timeout(self ∈ Error) (Bool) pure { host expr "${self}.Timeout()" import "net/url" }
+        pub fn Temporary(self ∈ Error) (Bool) pure { host expr "${self}.Temporary()" import "net/url" }
+        pub fn new(err ∈ error, op ∈ bytestring, uRL ∈ bytestring) (Error) pure {
             host expr "(&url.Error{Err: ${err}, Op: ${op}, URL: ${uRL}})" import "net/url"
         }
     }
     module EscapeError {
-        fn Error(self ∈ EscapeError) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
+        pub fn Error(self ∈ EscapeError) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
     }
     module InvalidHostError {
-        fn Error(self ∈ InvalidHostError) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
+        pub fn Error(self ∈ InvalidHostError) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
     }
 }

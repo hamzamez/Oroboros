@@ -11,9 +11,9 @@
 //
 // Checksum is pure; New is a fresh Hash32 with mutable state.
 module go/hash/adler32 {
-    Size ∈ set { 4 } = host "adler32.Size" import "hash/adler32"
-    fn Checksum(data ∈ Array(0..255)) (0..2^32-1) pure {
+    pub Size ∈ set { 4 } = host "adler32.Size" import "hash/adler32"
+    pub fn Checksum(data ∈ Array(0..255)) (0..2^32-1) pure {
         host expr "adler32.Checksum(${data})" import "hash/adler32"
     }
-    fn New() (`go/hash`.Hash32) { host expr "adler32.New()" import "hash/adler32" }
+    pub fn New() (`go/hash`.Hash32) { host expr "adler32.New()" import "hash/adler32" }
 }

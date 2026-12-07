@@ -44,7 +44,7 @@ func TestATableACallMayWrite(t *testing.T) {
     use go
     use go/io
     use result
-    fn ReadFull(r ∈ io.Reader, buf ∈ Array(0..255)) (n ∈ 0..2^63-1, e ∈ result.Result((), error))@@ { host expr "io.ReadFull(${r}, ${buf})" import "io" }
+    pub fn ReadFull(r ∈ io.Reader, buf ∈ Array(0..255)) (n ∈ 0..2^63-1, e ∈ result.Result((), error))@@ { host expr "io.ReadFull(${r}, ${buf})" import "io" }
 }
 `
 	const prog = `use hx

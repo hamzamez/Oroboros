@@ -666,12 +666,13 @@ There is no `math/trig.oro` anywhere. The `use` found no file, **and that is not
 <!-- part targets/tutorial.oro -->
 ```go
 module math/trig {
-    fn sin(a ∈ num) (num) pure { host expr "sin(${a})" }
-    fn cos(a ∈ num) (num) pure { host expr "cos(${a})" }
+    pub fn sin(a ∈ num) (num) pure { host expr "sin(${a})" }
+    pub fn cos(a ∈ num) (num) pure { host expr "cos(${a})" }
 }
 ```
 
-Each of those is a declaration with a host's code for a body, which is what a target is made of.
+Each of those is a declaration with a host's code for a body, which is what a target is made of, and each is `pub`: a
+target's module has an interface as yours does, and a member it does not mark is the target's own.
 Reduction stops at `math/trig.sin` because it is the target's own, chapter 2's rule unchanged.
 Chapter 1's `use go/strings` was this: Go's `strings` package, as a module the `go` target
 provides.
@@ -748,7 +749,7 @@ declaration:
 <!-- part targets/tutorial-native.oro -->
 ```go
 module geometry {
-    fn area(a ∈ num, b ∈ num) (num) pure { host expr "area(${a}, ${b})" }
+    pub fn area(a ∈ num, b ∈ num) (num) pure { host expr "area(${a}, ${b})" }
 }
 ```
 
@@ -771,7 +772,7 @@ its own, only what each target provides for it, written beside the library and n
 provides go io {
     use io
 …
-    fn print_line(s ∈ String) (String) { fmt.Println(s); s }
+    pub fn print_line(s ∈ String) (String) { fmt.Println(s); s }
 ```
 
 `provides go io { … }` says: *on the target `go`, the module `io` has these.* There is one such

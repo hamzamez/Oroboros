@@ -785,8 +785,8 @@ func TestAConcreteTypeGoesWhereAnInterfaceIsWantedStaged(t *testing.T) {
 	}
 	const decls = `
 module x {
-    fn open(p ∈ String) (file) { host expr "os.Open(${p})" }
-    fn slurp(r ∈ reader) (Int) { host expr "io.ReadAll(${r})" }
+    pub fn open(p ∈ String) (file) { host expr "os.Open(${p})" }
+    pub fn slurp(r ∈ reader) (Int) { host expr "io.ReadAll(${r})" }
 }`
 	const src = "use x\nexport fn f() (Int) { x.slurp(x.open(\"go.mod\")) }"
 	edged := load(`backend go

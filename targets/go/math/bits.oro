@@ -46,107 +46,107 @@
 module go/math/bits {
     // The size of Go's uint in bits, 64 on this target (ADR 0026), a constant
     // the survey does not generate.
-    UintSize ∈ set { 64 } = host "bits.UintSize" import "math/bits"
+    pub UintSize ∈ set { 64 } = host "bits.UintSize" import "math/bits"
 
     // ---------------------------------------------------------- measures
-    fn Len(x ∈ uint64) (0..64) pure { host expr "bits.Len(uint(${x}))" import "math/bits" }
-    fn Len64(x ∈ uint64) (0..64) pure { host expr "bits.Len64(uint64(${x}))" import "math/bits" }
-    fn Len32(x ∈ uint32) (0..32) pure { host expr "bits.Len32(uint32(${x}))" import "math/bits" }
-    fn Len16(x ∈ uint16) (0..16) pure { host expr "bits.Len16(uint16(${x}))" import "math/bits" }
-    fn Len8(x ∈ uint8) (0..8) pure { host expr "bits.Len8(uint8(${x}))" import "math/bits" }
+    pub fn Len(x ∈ uint64) (0..64) pure { host expr "bits.Len(uint(${x}))" import "math/bits" }
+    pub fn Len64(x ∈ uint64) (0..64) pure { host expr "bits.Len64(uint64(${x}))" import "math/bits" }
+    pub fn Len32(x ∈ uint32) (0..32) pure { host expr "bits.Len32(uint32(${x}))" import "math/bits" }
+    pub fn Len16(x ∈ uint16) (0..16) pure { host expr "bits.Len16(uint16(${x}))" import "math/bits" }
+    pub fn Len8(x ∈ uint8) (0..8) pure { host expr "bits.Len8(uint8(${x}))" import "math/bits" }
 
-    fn LeadingZeros(x ∈ uint64) (0..64) pure {
+    pub fn LeadingZeros(x ∈ uint64) (0..64) pure {
         host expr "bits.LeadingZeros(uint(${x}))" import "math/bits"
     }
-    fn LeadingZeros64(x ∈ uint64) (0..64) pure {
+    pub fn LeadingZeros64(x ∈ uint64) (0..64) pure {
         host expr "bits.LeadingZeros64(uint64(${x}))" import "math/bits"
     }
-    fn LeadingZeros32(x ∈ uint32) (0..32) pure {
+    pub fn LeadingZeros32(x ∈ uint32) (0..32) pure {
         host expr "bits.LeadingZeros32(uint32(${x}))" import "math/bits"
     }
-    fn LeadingZeros16(x ∈ uint16) (0..16) pure {
+    pub fn LeadingZeros16(x ∈ uint16) (0..16) pure {
         host expr "bits.LeadingZeros16(uint16(${x}))" import "math/bits"
     }
-    fn LeadingZeros8(x ∈ uint8) (0..8) pure {
+    pub fn LeadingZeros8(x ∈ uint8) (0..8) pure {
         host expr "bits.LeadingZeros8(uint8(${x}))" import "math/bits"
     }
 
-    fn TrailingZeros(x ∈ uint64) (0..64) pure {
+    pub fn TrailingZeros(x ∈ uint64) (0..64) pure {
         host expr "bits.TrailingZeros(uint(${x}))" import "math/bits"
     }
-    fn TrailingZeros64(x ∈ uint64) (0..64) pure {
+    pub fn TrailingZeros64(x ∈ uint64) (0..64) pure {
         host expr "bits.TrailingZeros64(uint64(${x}))" import "math/bits"
     }
-    fn TrailingZeros32(x ∈ uint32) (0..32) pure {
+    pub fn TrailingZeros32(x ∈ uint32) (0..32) pure {
         host expr "bits.TrailingZeros32(uint32(${x}))" import "math/bits"
     }
-    fn TrailingZeros16(x ∈ uint16) (0..16) pure {
+    pub fn TrailingZeros16(x ∈ uint16) (0..16) pure {
         host expr "bits.TrailingZeros16(uint16(${x}))" import "math/bits"
     }
-    fn TrailingZeros8(x ∈ uint8) (0..8) pure {
+    pub fn TrailingZeros8(x ∈ uint8) (0..8) pure {
         host expr "bits.TrailingZeros8(uint8(${x}))" import "math/bits"
     }
 
-    fn OnesCount(x ∈ uint64) (0..64) pure {
+    pub fn OnesCount(x ∈ uint64) (0..64) pure {
         host expr "bits.OnesCount(uint(${x}))" import "math/bits"
     }
-    fn OnesCount64(x ∈ uint64) (0..64) pure {
+    pub fn OnesCount64(x ∈ uint64) (0..64) pure {
         host expr "bits.OnesCount64(uint64(${x}))" import "math/bits"
     }
-    fn OnesCount32(x ∈ uint32) (0..32) pure {
+    pub fn OnesCount32(x ∈ uint32) (0..32) pure {
         host expr "bits.OnesCount32(uint32(${x}))" import "math/bits"
     }
-    fn OnesCount16(x ∈ uint16) (0..16) pure {
+    pub fn OnesCount16(x ∈ uint16) (0..16) pure {
         host expr "bits.OnesCount16(uint16(${x}))" import "math/bits"
     }
-    fn OnesCount8(x ∈ uint8) (0..8) pure {
+    pub fn OnesCount8(x ∈ uint8) (0..8) pure {
         host expr "bits.OnesCount8(uint8(${x}))" import "math/bits"
     }
 
     // ---------------------------------------------------------- permutations
-    fn Reverse(x ∈ uint64) (uint64) pure {
+    pub fn Reverse(x ∈ uint64) (uint64) pure {
         host expr "uint64(bits.Reverse(uint(${x})))" import "math/bits"
     }
-    fn Reverse64(x ∈ uint64) (uint64) pure {
+    pub fn Reverse64(x ∈ uint64) (uint64) pure {
         host expr "bits.Reverse64(uint64(${x}))" import "math/bits"
     }
-    fn Reverse32(x ∈ uint32) (uint32) pure {
+    pub fn Reverse32(x ∈ uint32) (uint32) pure {
         host expr "int(bits.Reverse32(uint32(${x})))" import "math/bits"
     }
-    fn Reverse16(x ∈ uint16) (uint16) pure {
+    pub fn Reverse16(x ∈ uint16) (uint16) pure {
         host expr "int(bits.Reverse16(uint16(${x})))" import "math/bits"
     }
-    fn Reverse8(x ∈ uint8) (uint8) pure {
+    pub fn Reverse8(x ∈ uint8) (uint8) pure {
         host expr "int(bits.Reverse8(uint8(${x})))" import "math/bits"
     }
 
-    fn ReverseBytes(x ∈ uint64) (uint64) pure {
+    pub fn ReverseBytes(x ∈ uint64) (uint64) pure {
         host expr "uint64(bits.ReverseBytes(uint(${x})))" import "math/bits"
     }
-    fn ReverseBytes64(x ∈ uint64) (uint64) pure {
+    pub fn ReverseBytes64(x ∈ uint64) (uint64) pure {
         host expr "bits.ReverseBytes64(uint64(${x}))" import "math/bits"
     }
-    fn ReverseBytes32(x ∈ uint32) (uint32) pure {
+    pub fn ReverseBytes32(x ∈ uint32) (uint32) pure {
         host expr "int(bits.ReverseBytes32(uint32(${x})))" import "math/bits"
     }
-    fn ReverseBytes16(x ∈ uint16) (uint16) pure {
+    pub fn ReverseBytes16(x ∈ uint16) (uint16) pure {
         host expr "int(bits.ReverseBytes16(uint16(${x})))" import "math/bits"
     }
 
     // k is any int: the action is by k mod n, and a negative k rotates right.
-    fn RotateLeft(x ∈ uint64, k ∈ Word) (uint64) pure {
+    pub fn RotateLeft(x ∈ uint64, k ∈ Word) (uint64) pure {
         host expr "uint64(bits.RotateLeft(uint(${x}), ${k}))" import "math/bits"
     }
-    fn RotateLeft64(x ∈ uint64, k ∈ Word) (uint64) pure {
+    pub fn RotateLeft64(x ∈ uint64, k ∈ Word) (uint64) pure {
         host expr "bits.RotateLeft64(uint64(${x}), ${k})" import "math/bits"
     }
-    fn RotateLeft32(x ∈ uint32, k ∈ Word) (uint32) pure {
+    pub fn RotateLeft32(x ∈ uint32, k ∈ Word) (uint32) pure {
         host expr "int(bits.RotateLeft32(uint32(${x}), ${k}))" import "math/bits"
     }
-    fn RotateLeft16(x ∈ uint16, k ∈ Word) (uint16) pure {
+    pub fn RotateLeft16(x ∈ uint16, k ∈ Word) (uint16) pure {
         host expr "int(bits.RotateLeft16(uint16(${x}), ${k}))" import "math/bits"
     }
-    fn RotateLeft8(x ∈ uint8, k ∈ Word) (uint8) pure {
+    pub fn RotateLeft8(x ∈ uint8, k ∈ Word) (uint8) pure {
         host expr "int(bits.RotateLeft8(uint8(${x}), ${k}))" import "math/bits"
     }
 
@@ -160,41 +160,41 @@ module go/math/bits {
     // and its carry is a uint64 in {0, 1}, stated by its `ensure`; the IR holds it
     // in the unsigned word as the host does, and where an `int` reads it the
     // conversion is the identity on [0, 1] (int-of-u64, ADR 0083).
-    fn Add64(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (s ∈ uint64, c ∈ uint64) pure
+    pub fn Add64(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (s ∈ uint64, c ∈ uint64) pure
         where carry <= 1 ensure c <= 1 {
         host expr "bits.Add64(uint64(${x}), uint64(${y}), uint64(${carry}))" import "math/bits"
     }
-    fn Add(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (uint64 × 0..1) pure
+    pub fn Add(x ∈ uint64, y ∈ uint64, carry ∈ uint64) (uint64 × 0..1) pure
         where carry <= 1 {
         host expr "bits.Add(uint(${x}), uint(${y}), uint(${carry}))" import "math/bits"
     }
-    fn Add32(x ∈ uint32, y ∈ uint32, carry ∈ uint32) (uint32 × 0..1) pure
+    pub fn Add32(x ∈ uint32, y ∈ uint32, carry ∈ uint32) (uint32 × 0..1) pure
         where carry <= 1 {
         host expr "bits.Add32(uint32(${x}), uint32(${y}), uint32(${carry}))" import "math/bits"
     }
 
     // SUBTRACT WITH BORROW, the mirror.
-    fn Sub64(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (d ∈ uint64, b ∈ uint64) pure
+    pub fn Sub64(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (d ∈ uint64, b ∈ uint64) pure
         where borrow <= 1 ensure b <= 1 {
         host expr "bits.Sub64(uint64(${x}), uint64(${y}), uint64(${borrow}))" import "math/bits"
     }
-    fn Sub(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (uint64 × 0..1) pure
+    pub fn Sub(x ∈ uint64, y ∈ uint64, borrow ∈ uint64) (uint64 × 0..1) pure
         where borrow <= 1 {
         host expr "bits.Sub(uint(${x}), uint(${y}), uint(${borrow}))" import "math/bits"
     }
-    fn Sub32(x ∈ uint32, y ∈ uint32, borrow ∈ uint32) (uint32 × 0..1) pure
+    pub fn Sub32(x ∈ uint32, y ∈ uint32, borrow ∈ uint32) (uint32 × 0..1) pure
         where borrow <= 1 {
         host expr "bits.Sub32(uint32(${x}), uint32(${y}), uint32(${borrow}))" import "math/bits"
     }
 
     // THE FULL PRODUCT. hi ≤ ⌊(2^n − 1)^2 / 2^n⌋ = 2^n − 2.
-    fn Mul64(x ∈ uint64, y ∈ uint64) (0..18446744073709551614 × uint64) pure {
+    pub fn Mul64(x ∈ uint64, y ∈ uint64) (0..18446744073709551614 × uint64) pure {
         host expr "bits.Mul64(uint64(${x}), uint64(${y}))" import "math/bits"
     }
-    fn Mul(x ∈ uint64, y ∈ uint64) (0..18446744073709551614 × uint64) pure {
+    pub fn Mul(x ∈ uint64, y ∈ uint64) (0..18446744073709551614 × uint64) pure {
         host expr "bits.Mul(uint(${x}), uint(${y}))" import "math/bits"
     }
-    fn Mul32(x ∈ uint32, y ∈ uint32) (0..4294967294 × uint32) pure {
+    pub fn Mul32(x ∈ uint32, y ∈ uint32) (0..4294967294 × uint32) pure {
         host expr "bits.Mul32(uint32(${x}), uint32(${y}))" import "math/bits"
     }
 
@@ -202,32 +202,32 @@ module go/math/bits {
     // hi < y excludes both, because hi ≥ 0. The remainder is < y, so it is at most
     // 2^n − 2 — its range says that much; r < y itself relates two components and
     // is not said (see the header).
-    fn Div64(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (uint64 × 0..18446744073709551614) pure
+    pub fn Div64(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (uint64 × 0..18446744073709551614) pure
         where hi < y {
         host expr "bits.Div64(uint64(${hi}), uint64(${lo}), uint64(${y}))" import "math/bits"
     }
-    fn Div(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (uint64 × 0..18446744073709551614) pure
+    pub fn Div(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (uint64 × 0..18446744073709551614) pure
         where hi < y {
         host expr "bits.Div(uint(${hi}), uint(${lo}), uint(${y}))" import "math/bits"
     }
-    fn Div32(hi ∈ uint32, lo ∈ uint32, y ∈ uint32) (uint32 × 0..4294967294) pure
+    pub fn Div32(hi ∈ uint32, lo ∈ uint32, y ∈ uint32) (uint32 × 0..4294967294) pure
         where hi < y {
         host expr "bits.Div32(uint32(${hi}), uint32(${lo}), uint32(${y}))" import "math/bits"
     }
 
     // THE REMAINDER ALONE. It reduces hi mod y first (Rem64 is Div64(hi % y, lo, y)),
     // so only y ≥ 1 is required — and its one result is < y, which IS said.
-    fn Rem64(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (r ∈ 0..18446744073709551614) pure
+    pub fn Rem64(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (r ∈ 0..18446744073709551614) pure
         where 1 <= y
         ensure r < y {
         host expr "bits.Rem64(uint64(${hi}), uint64(${lo}), uint64(${y}))" import "math/bits"
     }
-    fn Rem(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (r ∈ 0..18446744073709551614) pure
+    pub fn Rem(hi ∈ uint64, lo ∈ uint64, y ∈ uint64) (r ∈ 0..18446744073709551614) pure
         where 1 <= y
         ensure r < y {
         host expr "uint64(bits.Rem(uint(${hi}), uint(${lo}), uint(${y})))" import "math/bits"
     }
-    fn Rem32(hi ∈ uint32, lo ∈ uint32, y ∈ uint32) (r ∈ 0..4294967294) pure
+    pub fn Rem32(hi ∈ uint32, lo ∈ uint32, y ∈ uint32) (r ∈ 0..4294967294) pure
         where 1 <= y
         ensure r < y {
         host expr "int(bits.Rem32(uint32(${hi}), uint32(${lo}), uint32(${y})))" import "math/bits"

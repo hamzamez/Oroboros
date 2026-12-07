@@ -20,7 +20,7 @@ module windows/commdlg {
     // lStructSize is the size, and the hooks, their data and the templates are
     // 0, each determined (Theorem F): no hook can be passed before callbacks,
     // and no template is used.
-    set PRINTDLGA = record {
+    pub set PRINTDLGA = record {
         hwndOwner ∈ Option(windef.HWND), hDevMode ∈ Option(minwindef.HGLOBAL), hDevNames ∈ Option(minwindef.HGLOBAL),
         hDC ∈ Option(windef.HDC), // each NULL its none (ADR 0164), the last three the dialog's to write
         Flags ∈ minwindef.DWORD, nFromPage ∈ minwindef.WORD, nToPage ∈ minwindef.WORD, nMinPage ∈ minwindef.WORD,
@@ -34,11 +34,11 @@ module windows/commdlg {
 
     // BOOL PrintDlgA(_Inout_ LPPRINTDLGA pPD): with PD_RETURNDEFAULT (0x400)
     // the default printer's, and no dialog shown.
-    fn PrintDlgA(pd ∈ PRINTDLGA inout) (r ∈ minwindef.BOOL) { host expr call PrintDlgA stdcall lib "comdlg32" }
+    pub fn PrintDlgA(pd ∈ PRINTDLGA inout) (r ∈ minwindef.BOOL) { host expr call PrintDlgA stdcall lib "comdlg32" }
     // typedef struct tagPSDA { DWORD lStructSize; HWND hwndOwner; HGLOBAL hDevMode; HGLOBAL hDevNames; DWORD Flags; POINT ptPaperSize; RECT
     // rtMinMargin; RECT rtMargin; HINSTANCE hInstance; LPARAM lCustData; LPPAGESETUPHOOK lpfnPageSetupHook; LPPAGEPAINTHOOK
     // lpfnPagePaintHook; LPCSTR lpPageSetupTemplateName; HGLOBAL hPageSetupTemplate; } PAGESETUPDLGA: no hook and no template, each 0.
-    set PAGESETUPDLGA = record {
+    pub set PAGESETUPDLGA = record {
         hwndOwner ∈ Option(windef.HWND), hDevMode ∈ Option(minwindef.HGLOBAL), hDevNames ∈ Option(minwindef.HGLOBAL),
         Flags ∈ minwindef.DWORD, ptPaperSize ∈ windef.POINT, rtMinMargin ∈ windef.RECT, rtMargin ∈ windef.RECT
     }
@@ -46,12 +46,12 @@ module windows/commdlg {
         hInstance ∈ ptr = 0, lCustData ∈ minwindef.LPARAM = 0, lpfnPageSetupHook ∈ ptr = 0, lpfnPagePaintHook ∈ ptr = 0,
         lpPageSetupTemplateName ∈ ptr = 0, hPageSetupTemplate ∈ ptr = 0) pack(ILP32 : 1)
     // BOOL PageSetupDlgA(_Inout_ LPPAGESETUPDLGA): with PSD_RETURNDEFAULT (0x400) the default printer's page, and no dialog shown
-    fn PageSetupDlgA(ps ∈ PAGESETUPDLGA inout) (r ∈ minwindef.BOOL) { host expr call PageSetupDlgA stdcall lib "comdlg32" }
+    pub fn PageSetupDlgA(ps ∈ PAGESETUPDLGA inout) (r ∈ minwindef.BOOL) { host expr call PageSetupDlgA stdcall lib "comdlg32" }
     // typedef struct tagCHOOSEFONTA { DWORD lStructSize; HWND hwndOwner; HDC hDC; LPLOGFONTA lpLogFont; INT iPointSize; DWORD Flags;
     // COLORREF rgbColors; LPARAM lCustData; LPCFHOOKPROC lpfnHook; LPCSTR lpTemplateName; HINSTANCE hInstance; LPSTR lpszStyle; WORD
     // nFontType; WORD ___MISSING_ALIGNMENT__; INT nSizeMin; INT nSizeMax; } CHOOSEFONTA: the font a record by its address (ADR 0136
     // item 2), no printer, hook, template or style, each 0.
-    set CHOOSEFONTA = record {
+    pub set CHOOSEFONTA = record {
         hwndOwner ∈ Option(windef.HWND), lpLogFont ∈ wingdi.LOGFONTA, iPointSize ∈ minwindef.INT, Flags ∈ minwindef.DWORD,
         rgbColors ∈ minwindef.DWORD, nFontType ∈ minwindef.WORD
     }
@@ -60,7 +60,7 @@ module windows/commdlg {
         lpszStyle ∈ ptr = 0, nFontType, ___MISSING_ALIGNMENT__ ∈ minwindef.WORD = 0, nSizeMin ∈ minwindef.INT = 0,
         nSizeMax ∈ minwindef.INT = 0) pack(ILP32 : 1)
     // BOOL ChooseFontA(_Inout_ LPCHOOSEFONTA lpcf): the font dialog, the record written where the user chose one
-    fn ChooseFontA(cf ∈ CHOOSEFONTA inout) (r ∈ minwindef.BOOL) { host expr call ChooseFontA stdcall lib "comdlg32" }
+    pub fn ChooseFontA(cf ∈ CHOOSEFONTA inout) (r ∈ minwindef.BOOL) { host expr call ChooseFontA stdcall lib "comdlg32" }
     // typedef struct tagOFNA { DWORD lStructSize; HWND hwndOwner; HINSTANCE
     // hInstance; LPCSTR lpstrFilter; LPSTR lpstrCustomFilter; DWORD
     // nMaxCustFilter; DWORD nFilterIndex; LPSTR lpstrFile; DWORD nMaxFile;
@@ -77,7 +77,7 @@ module windows/commdlg {
     // the title and the default extension are Options, NULL each one's none,
     // the system's default (ADR 0164). The custom filter and the file title are
     // NULL, each determined; the hook and the template wait on callbacks.
-    set OPENFILENAMEA = record {
+    pub set OPENFILENAMEA = record {
         hwndOwner ∈ Option(windef.HWND), lpstrFilter ∈ Array((String, String)), nFilterIndex ∈ minwindef.DWORD,
         lpstrFile ∈ Array(0..255), lpstrInitialDir ∈ Option(String), lpstrTitle ∈ Option(String),
         Flags ∈ minwindef.DWORD, nFileOffset ∈ minwindef.WORD, nFileExtension ∈ minwindef.WORD,
@@ -99,12 +99,12 @@ module windows/commdlg {
     // "including the terminating NULL character", and a buffer too small is a
     // failure (FNERR_BUFFERTOOSMALL), so a NUL lies inside it; its sentence is
     // in host-ensures-evidence.txt.
-    fn GetOpenFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
+    pub fn GetOpenFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
         ensure r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile[i] == 0)
     {
         host expr call GetOpenFileNameA stdcall lib "comdlg32"
     }
-    fn GetSaveFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
+    pub fn GetSaveFileNameA(o ∈ OPENFILENAMEA inout) (r ∈ minwindef.BOOL)
         ensure r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 : o.lpstrFile[i] == 0)
     {
         host expr call GetSaveFileNameA stdcall lib "comdlg32"
@@ -112,14 +112,14 @@ module windows/commdlg {
     // DWORD CommDlgExtendedError(VOID): why the last dialog failed, cderr.h's
     // code: CDERR_STRUCTSIZE 1 is a wrong lStructSize, CDERR_LOCKRESFAILURE 8 a
     // template handle that holds no template, PDERR_NODEFAULTPRN 0x1008 no printer.
-    fn CommDlgExtendedError() (r ∈ minwindef.DWORD) { host expr call CommDlgExtendedError stdcall lib "comdlg32" }
+    pub fn CommDlgExtendedError() (r ∈ minwindef.DWORD) { host expr call CommDlgExtendedError stdcall lib "comdlg32" }
 
     // typedef struct tagFINDREPLACEA { DWORD lStructSize; HWND hwndOwner; HINSTANCE hInstance; DWORD Flags;
     // LPSTR lpstrFindWhat; LPSTR lpstrReplaceWith; WORD wFindWhatLen; WORD wReplaceWithLen; LPARAM lCustData;
     // LPFRHOOKPROC lpfnHook; LPCSTR lpTemplateName; } FINDREPLACEA. The size and the buffers' capacities are the
     // layout's; the instance, the hook, its data and the template are 0, each determined. The owner is required
     // (CDERR_INITIALIZATION without one) and is an Option, since the struct is made before its window.
-    set FINDREPLACEA = record {
+    pub set FINDREPLACEA = record {
         hwndOwner ∈ Option(windef.HWND), Flags ∈ minwindef.DWORD, lpstrFindWhat ∈ Array(0..255),
         lpstrReplaceWith ∈ Array(0..255)
     }
@@ -132,6 +132,6 @@ module windows/commdlg {
     // failure. KEPT: the dialog "uses this structure to send information about the user's input to your
     // application", with the registered FINDMSGSTRING message and the structure's address in lParam, so the
     // memory must outlive every one, until Flags holds FR_DIALOGTERM.
-    fn FindTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call FindTextA stdcall lib "comdlg32" niche NULL }
-    fn ReplaceTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call ReplaceTextA stdcall lib "comdlg32" niche NULL }
+    pub fn FindTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call FindTextA stdcall lib "comdlg32" niche NULL }
+    pub fn ReplaceTextA(fr ∈ FINDREPLACEA inout kept) (r ∈ Option(windef.HWND)) { host expr call ReplaceTextA stdcall lib "comdlg32" niche NULL }
 }

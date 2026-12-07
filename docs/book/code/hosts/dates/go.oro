@@ -1,3 +1,3 @@
 provides go calendar {
-    fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
+    pub fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
 }

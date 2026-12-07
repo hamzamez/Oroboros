@@ -14,18 +14,18 @@
 // type Go's own API gives it, `uint64(crc64.ISO)`, the uint64 that MakeTable
 // takes (golib-2026-11-28).
 module go/hash/crc64 {
-    set Table = host "*crc64.Table"
+    pub set Table = host "*crc64.Table"
 
-    ISO ∈ set { 15564440312192434176 } = host "uint64(crc64.ISO)" import "hash/crc64"
-    ECMA ∈ set { 14514072000185962306 } = host "uint64(crc64.ECMA)" import "hash/crc64"
-    Size ∈ set { 8 } = host "crc64.Size" import "hash/crc64"
+    pub ISO ∈ set { 15564440312192434176 } = host "uint64(crc64.ISO)" import "hash/crc64"
+    pub ECMA ∈ set { 14514072000185962306 } = host "uint64(crc64.ECMA)" import "hash/crc64"
+    pub Size ∈ set { 8 } = host "crc64.Size" import "hash/crc64"
 
-    fn MakeTable(poly ∈ 0..2^64-1) (Table) pure { host expr "crc64.MakeTable(uint64(${poly}))" import "hash/crc64" }
-    fn Checksum(data ∈ Array(0..255), tab ∈ Table) (0..2^64-1) pure {
+    pub fn MakeTable(poly ∈ 0..2^64-1) (Table) pure { host expr "crc64.MakeTable(uint64(${poly}))" import "hash/crc64" }
+    pub fn Checksum(data ∈ Array(0..255), tab ∈ Table) (0..2^64-1) pure {
         host expr "crc64.Checksum(${data}, ${tab})" import "hash/crc64"
     }
-    fn Update(crc ∈ 0..2^64-1, tab ∈ Table, p ∈ Array(0..255)) (0..2^64-1) pure {
+    pub fn Update(crc ∈ 0..2^64-1, tab ∈ Table, p ∈ Array(0..255)) (0..2^64-1) pure {
         host expr "crc64.Update(uint64(${crc}), ${tab}, ${p})" import "hash/crc64"
     }
-    fn New(tab ∈ Table) (`go/hash`.Hash64) { host expr "crc64.New(${tab})" import "hash/crc64" }
+    pub fn New(tab ∈ Table) (`go/hash`.Hash64) { host expr "crc64.New(${tab})" import "hash/crc64" }
 }

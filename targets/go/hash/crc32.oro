@@ -19,24 +19,24 @@
 // state (Pitts and Stark's generativity, as hex.NewEncoder). MakeTable is pure:
 // its table is never written after it is built.
 module go/hash/crc32 {
-    set Table = host "*crc32.Table"
+    pub set Table = host "*crc32.Table"
 
-    IEEE ∈ set { 3988292384 } = host "crc32.IEEE" import "hash/crc32"
-    Castagnoli ∈ set { 2197175160 } = host "crc32.Castagnoli" import "hash/crc32"
-    Koopman ∈ set { 3945912366 } = host "crc32.Koopman" import "hash/crc32"
-    Size ∈ set { 4 } = host "crc32.Size" import "hash/crc32"
+    pub IEEE ∈ set { 3988292384 } = host "crc32.IEEE" import "hash/crc32"
+    pub Castagnoli ∈ set { 2197175160 } = host "crc32.Castagnoli" import "hash/crc32"
+    pub Koopman ∈ set { 3945912366 } = host "crc32.Koopman" import "hash/crc32"
+    pub Size ∈ set { 4 } = host "crc32.Size" import "hash/crc32"
 
-    fn MakeTable(poly ∈ 0..2^32-1) (Table) pure { host expr "crc32.MakeTable(uint32(${poly}))" import "hash/crc32" }
-    fn IEEETable() (Table) pure { host expr "crc32.IEEETable" import "hash/crc32" }
-    fn Checksum(data ∈ Array(0..255), tab ∈ Table) (0..2^32-1) pure {
+    pub fn MakeTable(poly ∈ 0..2^32-1) (Table) pure { host expr "crc32.MakeTable(uint32(${poly}))" import "hash/crc32" }
+    pub fn IEEETable() (Table) pure { host expr "crc32.IEEETable" import "hash/crc32" }
+    pub fn Checksum(data ∈ Array(0..255), tab ∈ Table) (0..2^32-1) pure {
         host expr "crc32.Checksum(${data}, ${tab})" import "hash/crc32"
     }
-    fn ChecksumIEEE(data ∈ Array(0..255)) (0..2^32-1) pure {
+    pub fn ChecksumIEEE(data ∈ Array(0..255)) (0..2^32-1) pure {
         host expr "crc32.ChecksumIEEE(${data})" import "hash/crc32"
     }
-    fn Update(crc ∈ 0..2^32-1, tab ∈ Table, p ∈ Array(0..255)) (0..2^32-1) pure {
+    pub fn Update(crc ∈ 0..2^32-1, tab ∈ Table, p ∈ Array(0..255)) (0..2^32-1) pure {
         host expr "crc32.Update(uint32(${crc}), ${tab}, ${p})" import "hash/crc32"
     }
-    fn New(tab ∈ Table) (`go/hash`.Hash32) { host expr "crc32.New(${tab})" import "hash/crc32" }
-    fn NewIEEE() (`go/hash`.Hash32) { host expr "crc32.NewIEEE()" import "hash/crc32" }
+    pub fn New(tab ∈ Table) (`go/hash`.Hash32) { host expr "crc32.New(${tab})" import "hash/crc32" }
+    pub fn NewIEEE() (`go/hash`.Hash32) { host expr "crc32.NewIEEE()" import "hash/crc32" }
 }

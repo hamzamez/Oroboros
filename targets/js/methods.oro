@@ -19,22 +19,22 @@
 // 133x slower than a loop, so a program reaches for them for what they mean,
 // not for speed.
 module js/Array {
-    fn isArray(a ∈ Any) (Bool) pure { host expr "Array.isArray(${a})" }
-    fn from(a ∈ Any) (Any) pure { host expr "Array.from(${a})" }
-    fn of(a ∈ Any) (Any) pure { host expr "Array.of(${a})" }
-    fn slice(a ∈ Any, b ∈ Any, c ∈ Any) (Any) pure { host expr "${a}.slice(${b}, ${c})" }
-    fn concat(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.concat(${b})" }
-    fn indexOf(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.indexOf(${b})" }
-    fn lastIndexOf(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.lastIndexOf(${b})" }
-    fn includes(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.includes(${b})" }
-    fn join(a ∈ Any, b ∈ String) (String) pure { host expr "${a}.join(${b})" }
-    fn push(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.push(${b})" }
-    fn pop(a ∈ Any) (Any) { host expr "${a}.pop()" }
-    fn shift(a ∈ Any) (Any) { host expr "${a}.shift()" }
-    fn unshift(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.unshift(${b})" }
-    fn reverse(a ∈ Any) (Any) { host stmt "${a}.reverse()" }
-    fn fill(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.fill(${b})" }
-    fn flat(a ∈ Any) (Any) pure { host expr "${a}.flat()" }
+    pub fn isArray(a ∈ Any) (Bool) pure { host expr "Array.isArray(${a})" }
+    pub fn from(a ∈ Any) (Any) pure { host expr "Array.from(${a})" }
+    pub fn of(a ∈ Any) (Any) pure { host expr "Array.of(${a})" }
+    pub fn slice(a ∈ Any, b ∈ Any, c ∈ Any) (Any) pure { host expr "${a}.slice(${b}, ${c})" }
+    pub fn concat(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.concat(${b})" }
+    pub fn indexOf(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.indexOf(${b})" }
+    pub fn lastIndexOf(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.lastIndexOf(${b})" }
+    pub fn includes(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.includes(${b})" }
+    pub fn join(a ∈ Any, b ∈ String) (String) pure { host expr "${a}.join(${b})" }
+    pub fn push(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.push(${b})" }
+    pub fn pop(a ∈ Any) (Any) { host expr "${a}.pop()" }
+    pub fn shift(a ∈ Any) (Any) { host expr "${a}.shift()" }
+    pub fn unshift(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.unshift(${b})" }
+    pub fn reverse(a ∈ Any) (Any) { host stmt "${a}.reverse()" }
+    pub fn fill(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.fill(${b})" }
+    pub fn flat(a ∈ Any) (Any) pure { host expr "${a}.flat()" }
 
     // Higher-order. `forEach`, `some`, `every` and `findIndex` take a λ
     // written at the call, a callback during the call (ADR 0143), over a table
@@ -48,75 +48,75 @@ module js/Array {
     // in that order (Theorem T₁). And each calls it once for each element, so
     // the claim is the arrow over a (j.md §2.4, ADR 0175): its x an element of
     // a, `x ∈ elems(a)`, and its calls at most len(a), `calls 0..len(a)`.
-    fn `map`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.map(${b})" }
-    fn filter(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.filter(${b})" }
-    fn reduce(a ∈ Any, b ∈ Any, c ∈ Any) (Any) pure { host expr "${a}.reduce(${b}, ${c})" }
-    fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure a' == a {
+    pub fn `map`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.map(${b})" }
+    pub fn filter(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.filter(${b})" }
+    pub fn reduce(a ∈ Any, b ∈ Any, c ∈ Any) (Any) pure { host expr "${a}.reduce(${b}, ${c})" }
+    pub fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) ensure a' == a {
         host stmt "${a}.forEach(${f})"
     }
-    fn some(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
+    pub fn some(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
         host expr "${a}.some(${p})"
     }
-    fn every(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
+    pub fn every(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (Bool) pure {
         host expr "${a}.every(${p})"
     }
-    fn find(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.find(${b})" }
-    fn findIndex(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (-1..2^53-1) pure {
+    pub fn find(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.find(${b})" }
+    pub fn findIndex(a ∈ Array(Int), p ∈ fn(x ∈ elems(a)) (b ∈ Bool) ordered calls 0..len(a)) (-1..2^53-1) pure {
         host expr "${a}.findIndex(${p})"
     }
-    fn sort(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.sort(${b})" }
+    pub fn sort(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.sort(${b})" }
 }
 
 module js/String {
-    fn length(a ∈ String) (Any) pure { host expr "${a}.length" }
-    fn charAt(a ∈ String, b ∈ Any) (String) pure { host expr "${a}[${b}]" }
-    fn charCodeAt(a ∈ String, b ∈ Any) (Any) pure { host expr "${a}.charCodeAt(${b})" }
-    fn codePointAt(a ∈ String, b ∈ Any) (Any) pure { host expr "${a}.codePointAt(${b})" }
-    fn slice(a ∈ String, b ∈ Any, c ∈ Any) (String) pure { host expr "${a}.slice(${b}, ${c})" }
-    fn substring(a ∈ String, b ∈ Any, c ∈ Any) (String) pure {
+    pub fn length(a ∈ String) (Any) pure { host expr "${a}.length" }
+    pub fn charAt(a ∈ String, b ∈ Any) (String) pure { host expr "${a}[${b}]" }
+    pub fn charCodeAt(a ∈ String, b ∈ Any) (Any) pure { host expr "${a}.charCodeAt(${b})" }
+    pub fn codePointAt(a ∈ String, b ∈ Any) (Any) pure { host expr "${a}.codePointAt(${b})" }
+    pub fn slice(a ∈ String, b ∈ Any, c ∈ Any) (String) pure { host expr "${a}.slice(${b}, ${c})" }
+    pub fn substring(a ∈ String, b ∈ Any, c ∈ Any) (String) pure {
         host expr "${a}.substring(${b}, ${c})"
     }
-    fn indexOf(a ∈ String, b ∈ String) (Any) pure { host expr "${a}.indexOf(${b})" }
-    fn includes(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.includes(${b})" }
-    fn startsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.startsWith(${b})" }
-    fn endsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.endsWith(${b})" }
-    fn toUpperCase(a ∈ String) (String) pure { host expr "${a}.toUpperCase()" }
-    fn toLowerCase(a ∈ String) (String) pure { host expr "${a}.toLowerCase()" }
-    fn trim(a ∈ String) (String) pure { host expr "${a}.trim()" }
-    fn trimStart(a ∈ String) (String) pure { host expr "${a}.trimStart()" }
-    fn trimEnd(a ∈ String) (String) pure { host expr "${a}.trimEnd()" }
-    fn repeat(a ∈ String, b ∈ Any) (String) pure { host expr "${a}.repeat(${b})" }
-    fn padStart(a ∈ String, b ∈ Any, c ∈ String) (String) pure {
+    pub fn indexOf(a ∈ String, b ∈ String) (Any) pure { host expr "${a}.indexOf(${b})" }
+    pub fn includes(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.includes(${b})" }
+    pub fn startsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.startsWith(${b})" }
+    pub fn endsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.endsWith(${b})" }
+    pub fn toUpperCase(a ∈ String) (String) pure { host expr "${a}.toUpperCase()" }
+    pub fn toLowerCase(a ∈ String) (String) pure { host expr "${a}.toLowerCase()" }
+    pub fn trim(a ∈ String) (String) pure { host expr "${a}.trim()" }
+    pub fn trimStart(a ∈ String) (String) pure { host expr "${a}.trimStart()" }
+    pub fn trimEnd(a ∈ String) (String) pure { host expr "${a}.trimEnd()" }
+    pub fn repeat(a ∈ String, b ∈ Any) (String) pure { host expr "${a}.repeat(${b})" }
+    pub fn padStart(a ∈ String, b ∈ Any, c ∈ String) (String) pure {
         host expr "${a}.padStart(${b}, ${c})"
     }
-    fn split(a ∈ String, b ∈ String) (Any) pure { host expr "${a}.split(${b})" }
-    fn replace(a ∈ String, b ∈ String, c ∈ String) (String) pure {
+    pub fn split(a ∈ String, b ∈ String) (Any) pure { host expr "${a}.split(${b})" }
+    pub fn replace(a ∈ String, b ∈ String, c ∈ String) (String) pure {
         host expr "${a}.replace(${b}, ${c})"
     }
-    fn replaceAll(a ∈ String, b ∈ String, c ∈ String) (String) pure {
+    pub fn replaceAll(a ∈ String, b ∈ String, c ∈ String) (String) pure {
         host expr "${a}.replaceAll(${b}, ${c})"
     }
-    fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a}.concat(${b})" }
-    fn at(a ∈ String, b ∈ Any) (String) pure { host expr "${a}.at(${b})" }
-    fn fromCharCode(a ∈ Any) (String) pure { host expr "String.fromCharCode(${a})" }
+    pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a}.concat(${b})" }
+    pub fn at(a ∈ String, b ∈ Any) (String) pure { host expr "${a}.at(${b})" }
+    pub fn fromCharCode(a ∈ Any) (String) pure { host expr "String.fromCharCode(${a})" }
     // Runs of non-whitespace — Go's strings.Fields semantics, spelled in JS.
-    fn fields(a ∈ String) (Any) pure { host expr "(${a}.match(/\\S+/g) ?? [])" }
+    pub fn fields(a ∈ String) (Any) pure { host expr "(${a}.match(/\\S+/g) ?? [])" }
 }
 
 module js/Map {
-    fn new() (Any) { host expr "new Map()" }
-    fn get(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.get(${b})" }
-    fn `set`(a ∈ Any, b ∈ Any, c ∈ Any) (Any) { host stmt "${a}.set(${b}, ${c})" }
-    fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
-    fn delete(a ∈ Any, b ∈ Any) (Bool) { host stmt "${a}.delete(${b})" }
-    fn size(a ∈ Any) (Any) pure { host expr "${a}.size" }
-    fn clear(a ∈ Any) (Any) { host stmt "${a}.clear()" }
+    pub fn new() (Any) { host expr "new Map()" }
+    pub fn get(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a}.get(${b})" }
+    pub fn `set`(a ∈ Any, b ∈ Any, c ∈ Any) (Any) { host stmt "${a}.set(${b}, ${c})" }
+    pub fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
+    pub fn delete(a ∈ Any, b ∈ Any) (Bool) { host stmt "${a}.delete(${b})" }
+    pub fn size(a ∈ Any) (Any) pure { host expr "${a}.size" }
+    pub fn clear(a ∈ Any) (Any) { host stmt "${a}.clear()" }
 }
 
 module js/Set {
-    fn new() (Any) { host expr "new Set()" }
-    fn add(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.add(${b})" }
-    fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
-    fn delete(a ∈ Any, b ∈ Any) (Bool) { host stmt "${a}.delete(${b})" }
-    fn size(a ∈ Any) (Any) pure { host expr "${a}.size" }
+    pub fn new() (Any) { host expr "new Set()" }
+    pub fn add(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.add(${b})" }
+    pub fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
+    pub fn delete(a ∈ Any, b ∈ Any) (Bool) { host stmt "${a}.delete(${b})" }
+    pub fn size(a ∈ Any) (Any) pure { host expr "${a}.size" }
 }

@@ -86,7 +86,8 @@ func Template(t string) string { return Quote(t) }
 // A Param is a binder and its set, already spelled.
 type Param struct{ Name, Set string }
 
-// A Fn is a host declaration: `fn NAME(x ∈ S, …) (R) [pure] { host KIND "t" … }`.
+// A Fn is a host declaration: `pub fn NAME(x ∈ S, …) (R) [pure] { host KIND "t" … }`, in its module's interface
+// (ADR 0078), as every declaration a survey writes is.
 type Fn struct {
 	Name     string
 	Params   []Param
@@ -110,7 +111,7 @@ func (f Fn) String() string {
 		ps = append(ps, Ident(p.Name)+" ∈ "+p.Set)
 	}
 	var b strings.Builder
-	b.WriteString("    fn " + Ident(f.Name) + "(" + strings.Join(ps, ", ") + ") (" + f.Result + ")")
+	b.WriteString("    pub fn " + Ident(f.Name) + "(" + strings.Join(ps, ", ") + ") (" + f.Result + ")")
 	if f.Pure {
 		b.WriteString(" pure")
 	}
@@ -138,7 +139,7 @@ func (f Fn) String() string {
 // Const is an integer constant, its one value the exact set: `NAME ∈ set { v } =
 // host "h" import "p"`, indented for a module's body.
 func Const(name, value, host, imp string) string {
-	s := "    " + Ident(name) + " ∈ set { " + core.Integer(value) + " } = host " + Quote(host)
+	s := "    pub " + Ident(name) + " ∈ set { " + core.Integer(value) + " } = host " + Quote(host)
 	if imp != "" {
 		s += " import " + Quote(imp)
 	}
@@ -200,4 +201,4 @@ func Comment(lines ...string) string {
 
 // PrimLine matches one declaration a generated file holds, a host function or
 // a constant: what the surveys count as emitted.
-const PrimLine = `(?m)^\s*(fn \S|\S+ ∈ set \{)`
+const PrimLine = `(?m)^\s*(?:pub )?(fn \S|\S+ ∈ set \{)`

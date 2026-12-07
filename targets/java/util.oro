@@ -11,23 +11,23 @@
 // unreachable. Go needed one name per slice element type; Java needs one per
 // (container, K, V) combination, which is the same limitation squared.
 module java/List {
-    fn newLong() (list_long) { host expr "new java.util.ArrayList<Long>()" }
-    fn newString() (list_string) { host expr "new java.util.ArrayList<String>()" }
-    fn addLong(a ∈ list_long, b ∈ Word) (list_long) { host stmt "${a}.add(${b})" }
-    fn addString(a ∈ list_string, b ∈ String) (list_string) { host stmt "${a}.add(${b})" }
-    fn getLong(a ∈ list_long, b ∈ Word) (Word) pure { host expr "${a}.get((int) ${b})" }
-    fn getString(a ∈ list_string, b ∈ Word) (String) pure { host expr "${a}.get((int) ${b})" }
-    fn setLong(a ∈ list_long, b ∈ Word, c ∈ Word) (list_long) {
+    pub fn newLong() (list_long) { host expr "new java.util.ArrayList<Long>()" }
+    pub fn newString() (list_string) { host expr "new java.util.ArrayList<String>()" }
+    pub fn addLong(a ∈ list_long, b ∈ Word) (list_long) { host stmt "${a}.add(${b})" }
+    pub fn addString(a ∈ list_string, b ∈ String) (list_string) { host stmt "${a}.add(${b})" }
+    pub fn getLong(a ∈ list_long, b ∈ Word) (Word) pure { host expr "${a}.get((int) ${b})" }
+    pub fn getString(a ∈ list_string, b ∈ Word) (String) pure { host expr "${a}.get((int) ${b})" }
+    pub fn setLong(a ∈ list_long, b ∈ Word, c ∈ Word) (list_long) {
         host stmt "${a}.set((int) ${b}, ${c})"
     }
-    fn sizeLong(a ∈ list_long) (Word) pure { host expr "${a}.size()" }
-    fn sizeString(a ∈ list_string) (Word) pure { host expr "${a}.size()" }
-    fn containsLong(a ∈ list_long, b ∈ Word) (Bool) pure { host expr "${a}.contains(${b})" }
-    fn clearLong(a ∈ list_long) (list_long) { host stmt "${a}.clear()" }
+    pub fn sizeLong(a ∈ list_long) (Word) pure { host expr "${a}.size()" }
+    pub fn sizeString(a ∈ list_string) (Word) pure { host expr "${a}.size()" }
+    pub fn containsLong(a ∈ list_long, b ∈ Word) (Bool) pure { host expr "${a}.contains(${b})" }
+    pub fn clearLong(a ∈ list_long) (list_long) { host stmt "${a}.clear()" }
 }
 
 module java/Map {
-    fn new() (map_string_long) { host expr "new java.util.HashMap<String,Long>()" }
+    pub fn new() (map_string_long) { host expr "new java.util.HashMap<String,Long>()" }
     // BOTH FORMS ARE DECLARED, because the measurement that chose between them
     // did not reproduce.
     //
@@ -52,35 +52,35 @@ module java/Map {
     // So both are declared and the program picks. ADR 0008's rule is unchanged
     // and in fact reinforced — which granularity wins is a per-target
     // MEASUREMENT — and this is what it looks like when the measurement moves.
-    fn get(a ∈ map_string_long, b ∈ String) (Word) pure { host expr "${a}.getOrDefault(${b}, 0L)" }
-    fn merge(a ∈ map_string_long, b ∈ String) (map_string_long) {
+    pub fn get(a ∈ map_string_long, b ∈ String) (Word) pure { host expr "${a}.getOrDefault(${b}, 0L)" }
+    pub fn merge(a ∈ map_string_long, b ∈ String) (map_string_long) {
         host stmt "${a}.merge(${b}, 1L, Long::sum)"
     }
-    fn put(a ∈ map_string_long, b ∈ String, c ∈ Word) (map_string_long) {
+    pub fn put(a ∈ map_string_long, b ∈ String, c ∈ Word) (map_string_long) {
         host stmt "${a}.put(${b}, ${c})"
     }
-    fn containsKey(a ∈ map_string_long, b ∈ String) (Bool) pure {
+    pub fn containsKey(a ∈ map_string_long, b ∈ String) (Bool) pure {
         host expr "${a}.containsKey(${b})"
     }
-    fn remove(a ∈ map_string_long, b ∈ String) (map_string_long) { host stmt "${a}.remove(${b})" }
-    fn size(a ∈ map_string_long) (Word) pure { host expr "${a}.size()" }
-    fn clear(a ∈ map_string_long) (map_string_long) { host stmt "${a}.clear()" }
+    pub fn remove(a ∈ map_string_long, b ∈ String) (map_string_long) { host stmt "${a}.remove(${b})" }
+    pub fn size(a ∈ map_string_long) (Word) pure { host expr "${a}.size()" }
+    pub fn clear(a ∈ map_string_long) (map_string_long) { host stmt "${a}.clear()" }
 }
 
 module java/Arrays {
-    fn sortLong(a ∈ long_array) (long_array) { host stmt "java.util.Arrays.sort(${a})" }
-    fn sortDouble(a ∈ double_array) (double_array) { host stmt "java.util.Arrays.sort(${a})" }
-    fn fillLong(a ∈ long_array, b ∈ Word) (long_array) {
+    pub fn sortLong(a ∈ long_array) (long_array) { host stmt "java.util.Arrays.sort(${a})" }
+    pub fn sortDouble(a ∈ double_array) (double_array) { host stmt "java.util.Arrays.sort(${a})" }
+    pub fn fillLong(a ∈ long_array, b ∈ Word) (long_array) {
         host stmt "java.util.Arrays.fill(${a}, ${b})"
     }
-    fn fillBool(a ∈ bool_array, b ∈ Bool) (bool_array) {
+    pub fn fillBool(a ∈ bool_array, b ∈ Bool) (bool_array) {
         host stmt "java.util.Arrays.fill(${a}, ${b})"
     }
-    fn toStringLong(a ∈ long_array) (String) pure { host expr "java.util.Arrays.toString(${a})" }
-    fn copyOfDouble(a ∈ double_array, b ∈ Word) (double_array) pure {
+    pub fn toStringLong(a ∈ long_array) (String) pure { host expr "java.util.Arrays.toString(${a})" }
+    pub fn copyOfDouble(a ∈ double_array, b ∈ Word) (double_array) pure {
         host expr "java.util.Arrays.copyOf(${a}, (int) ${b})"
     }
-    fn binarySearchLong(a ∈ long_array, b ∈ Word) (Word) pure {
+    pub fn binarySearchLong(a ∈ long_array, b ∈ Word) (Word) pure {
         host expr "java.util.Arrays.binarySearch(${a}, ${b})"
     }
     // THE QUANTIFIERS over a table, callbacks during the call (ADR 0143):
@@ -88,9 +88,9 @@ module java/Arrays {
     // documentation says they "may not evaluate the predicate on all elements"
     // and promises no order, so no marker: the λ is pure (Theorem D). The λ
     // is printed inline, where the stream's LongPredicate types it.
-    set LongPred = fn(x ∈ Int) (b ∈ Bool)
-    fn allMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure { host expr "java.util.Arrays.stream(${a}).allMatch(${p})" }
-    fn anyMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure { host expr "java.util.Arrays.stream(${a}).anyMatch(${p})" }
+    pub set LongPred = fn(x ∈ Int) (b ∈ Bool)
+    pub fn allMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure { host expr "java.util.Arrays.stream(${a}).allMatch(${p})" }
+    pub fn anyMatch(a ∈ long_array, p ∈ LongPred) (Bool) pure { host expr "java.util.Arrays.stream(${a}).anyMatch(${p})" }
     // EACH ELEMENT IN TURN, an action whose order the JDK fixes. Arrays.stream
     // of a long[] is a sequential LongStream whose spliterator "reports …
     // ORDERED", and forEachOrdered processes "each element … in encounter
@@ -99,7 +99,7 @@ module java/Arrays {
     // checked against src.zip). So the claim is `ordered`, and a λ given to it
     // may write a cell, threaded in that order (ADR 0143, Theorem T₁).
     // And every element once: the arrow over a (j.md §2.4, ADR 0175)
-    fn forEachOrdered(a ∈ long_array, f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) {
+    pub fn forEachOrdered(a ∈ long_array, f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any) {
         host stmt "java.util.Arrays.stream(${a}).forEachOrdered(${f})"
     }
 }

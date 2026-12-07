@@ -21,25 +21,25 @@
 //
 // Every function is pure; AppendRune consumes its table and returns it grown.
 module go/unicode/utf16 {
-    fn Encode(s ∈ Array(-2^31..2^31-1)) (r ∈ Array(0..65535)) pure
+    pub fn Encode(s ∈ Array(-2^31..2^31-1)) (r ∈ Array(0..65535)) pure
             ensure len(r) >= len(s) && len(r) <= 2 * len(s) {
         host expr "utf16.Encode(${s})" import "unicode/utf16"
     }
-    fn Decode(s ∈ Array(0..65535)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) && len(s) <= 2 * len(r) {
+    pub fn Decode(s ∈ Array(0..65535)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) && len(s) <= 2 * len(r) {
         host expr "utf16.Decode(${s})" import "unicode/utf16"
     }
-    fn AppendRune(a ∈ Array(0..65535) linear, r ∈ -2^31..2^31-1) (a' ∈ Array(0..65535) linear)
+    pub fn AppendRune(a ∈ Array(0..65535) linear, r ∈ -2^31..2^31-1) (a' ∈ Array(0..65535) linear)
             ensure len(a') >= len(a) + 1 && len(a') <= len(a) + 2 {
         host expr "utf16.AppendRune(${a}, int32(${r}))" import "unicode/utf16"
     }
     // The pair's units are surrogates, [0xD800, 0xE000), or both U+FFFD: their
     // hull is [0xD800, 0xFFFD].
-    fn EncodeRune(r ∈ -2^31..2^31-1) (55296..65533 × 55296..65533) pure {
+    pub fn EncodeRune(r ∈ -2^31..2^31-1) (55296..65533 × 55296..65533) pure {
         host expr "utf16.EncodeRune(int32(${r}))" import "unicode/utf16"
     }
-    fn DecodeRune(r1 ∈ -2^31..2^31-1, r2 ∈ -2^31..2^31-1) (0..1114111) pure {
+    pub fn DecodeRune(r1 ∈ -2^31..2^31-1, r2 ∈ -2^31..2^31-1) (0..1114111) pure {
         host expr "utf16.DecodeRune(int32(${r1}), int32(${r2}))" import "unicode/utf16"
     }
-    fn IsSurrogate(r ∈ -2^31..2^31-1) (Bool) pure { host expr "utf16.IsSurrogate(int32(${r}))" import "unicode/utf16" }
-    fn RuneLen(r ∈ -2^31..2^31-1) (-1..2) pure { host expr "utf16.RuneLen(int32(${r}))" import "unicode/utf16" }
+    pub fn IsSurrogate(r ∈ -2^31..2^31-1) (Bool) pure { host expr "utf16.IsSurrogate(int32(${r}))" import "unicode/utf16" }
+    pub fn RuneLen(r ∈ -2^31..2^31-1) (-1..2) pure { host expr "utf16.RuneLen(int32(${r}))" import "unicode/utf16" }
 }

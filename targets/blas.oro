@@ -13,8 +13,8 @@ repr -2^31..2^31-1 word
 set vec_f64 = host "double*"
 
 module num/f64 {
-    fn add(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
-    fn mul(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
+    pub fn add(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
+    pub fn mul(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
 }
 
 fn alen(a ∈ vec_f64) (Int) pure { host expr "${a}.n" }
@@ -27,7 +27,7 @@ fn dot(a ∈ vec_f64, b ∈ vec_f64) (F64) pure { host expr "cblas_ddot(${a}.n, 
 // the name it declares is the fully qualified one, so that P_T and the
 // library's definitions key the same namespace — R1.
 module num/vec {
-    fn dot(a ∈ vec_f64, b ∈ vec_f64) (F64) pure { host expr "cblas_ddot(${a}.n, ${b}, 1, ${a}, 1)" }
+    pub fn dot(a ∈ vec_f64, b ∈ vec_f64) (F64) pure { host expr "cblas_ddot(${a}.n, ${b}, 1, ${a}, 1)" }
 }
 
 // The four the BACKEND implements. No types: fold-range is

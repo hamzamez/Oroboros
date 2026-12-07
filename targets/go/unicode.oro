@@ -46,325 +46,325 @@
 //   table a program builds needs its address taken, &RangeTable{…}, which no
 //   declaration here gives.
 module go/unicode {
-    set RangeTable = host "*unicode.RangeTable"
-    set SpecialCase = host "unicode.SpecialCase"
+    pub set RangeTable = host "*unicode.RangeTable"
+    pub set SpecialCase = host "unicode.SpecialCase"
 
-    MaxRune ∈ set { 1114111 } = host "unicode.MaxRune" import "unicode"
-    ReplacementChar ∈ set { 65533 } = host "unicode.ReplacementChar" import "unicode"
-    MaxASCII ∈ set { 127 } = host "unicode.MaxASCII" import "unicode"
-    MaxLatin1 ∈ set { 255 } = host "unicode.MaxLatin1" import "unicode"
-    UpperCase ∈ set { 0 } = host "unicode.UpperCase" import "unicode"
-    LowerCase ∈ set { 1 } = host "unicode.LowerCase" import "unicode"
-    TitleCase ∈ set { 2 } = host "unicode.TitleCase" import "unicode"
-    MaxCase ∈ set { 3 } = host "unicode.MaxCase" import "unicode"
-    UpperLower ∈ set { 1114112 } = host "unicode.UpperLower" import "unicode"
-    fn Version() (String) pure { host expr "unicode.Version" import "unicode" }
+    pub MaxRune ∈ set { 1114111 } = host "unicode.MaxRune" import "unicode"
+    pub ReplacementChar ∈ set { 65533 } = host "unicode.ReplacementChar" import "unicode"
+    pub MaxASCII ∈ set { 127 } = host "unicode.MaxASCII" import "unicode"
+    pub MaxLatin1 ∈ set { 255 } = host "unicode.MaxLatin1" import "unicode"
+    pub UpperCase ∈ set { 0 } = host "unicode.UpperCase" import "unicode"
+    pub LowerCase ∈ set { 1 } = host "unicode.LowerCase" import "unicode"
+    pub TitleCase ∈ set { 2 } = host "unicode.TitleCase" import "unicode"
+    pub MaxCase ∈ set { 3 } = host "unicode.MaxCase" import "unicode"
+    pub UpperLower ∈ set { 1114112 } = host "unicode.UpperLower" import "unicode"
+    pub fn Version() (String) pure { host expr "unicode.Version" import "unicode" }
 
     // ------------------------------------------------------------ χ of the sets
-    fn IsControl(r ∈ int32) (Bool) pure { host expr "unicode.IsControl(int32(${r}))" import "unicode" }
-    fn IsDigit(r ∈ int32) (Bool) pure { host expr "unicode.IsDigit(int32(${r}))" import "unicode" }
-    fn IsGraphic(r ∈ int32) (Bool) pure { host expr "unicode.IsGraphic(int32(${r}))" import "unicode" }
-    fn IsLetter(r ∈ int32) (Bool) pure { host expr "unicode.IsLetter(int32(${r}))" import "unicode" }
-    fn IsLower(r ∈ int32) (Bool) pure { host expr "unicode.IsLower(int32(${r}))" import "unicode" }
-    fn IsMark(r ∈ int32) (Bool) pure { host expr "unicode.IsMark(int32(${r}))" import "unicode" }
-    fn IsNumber(r ∈ int32) (Bool) pure { host expr "unicode.IsNumber(int32(${r}))" import "unicode" }
-    fn IsPrint(r ∈ int32) (Bool) pure { host expr "unicode.IsPrint(int32(${r}))" import "unicode" }
-    fn IsPunct(r ∈ int32) (Bool) pure { host expr "unicode.IsPunct(int32(${r}))" import "unicode" }
-    fn IsSpace(r ∈ int32) (Bool) pure { host expr "unicode.IsSpace(int32(${r}))" import "unicode" }
-    fn IsSymbol(r ∈ int32) (Bool) pure { host expr "unicode.IsSymbol(int32(${r}))" import "unicode" }
-    fn IsTitle(r ∈ int32) (Bool) pure { host expr "unicode.IsTitle(int32(${r}))" import "unicode" }
-    fn IsUpper(r ∈ int32) (Bool) pure { host expr "unicode.IsUpper(int32(${r}))" import "unicode" }
-    fn Is(rangeTab ∈ RangeTable, r ∈ int32) (Bool) pure {
+    pub fn IsControl(r ∈ int32) (Bool) pure { host expr "unicode.IsControl(int32(${r}))" import "unicode" }
+    pub fn IsDigit(r ∈ int32) (Bool) pure { host expr "unicode.IsDigit(int32(${r}))" import "unicode" }
+    pub fn IsGraphic(r ∈ int32) (Bool) pure { host expr "unicode.IsGraphic(int32(${r}))" import "unicode" }
+    pub fn IsLetter(r ∈ int32) (Bool) pure { host expr "unicode.IsLetter(int32(${r}))" import "unicode" }
+    pub fn IsLower(r ∈ int32) (Bool) pure { host expr "unicode.IsLower(int32(${r}))" import "unicode" }
+    pub fn IsMark(r ∈ int32) (Bool) pure { host expr "unicode.IsMark(int32(${r}))" import "unicode" }
+    pub fn IsNumber(r ∈ int32) (Bool) pure { host expr "unicode.IsNumber(int32(${r}))" import "unicode" }
+    pub fn IsPrint(r ∈ int32) (Bool) pure { host expr "unicode.IsPrint(int32(${r}))" import "unicode" }
+    pub fn IsPunct(r ∈ int32) (Bool) pure { host expr "unicode.IsPunct(int32(${r}))" import "unicode" }
+    pub fn IsSpace(r ∈ int32) (Bool) pure { host expr "unicode.IsSpace(int32(${r}))" import "unicode" }
+    pub fn IsSymbol(r ∈ int32) (Bool) pure { host expr "unicode.IsSymbol(int32(${r}))" import "unicode" }
+    pub fn IsTitle(r ∈ int32) (Bool) pure { host expr "unicode.IsTitle(int32(${r}))" import "unicode" }
+    pub fn IsUpper(r ∈ int32) (Bool) pure { host expr "unicode.IsUpper(int32(${r}))" import "unicode" }
+    pub fn Is(rangeTab ∈ RangeTable, r ∈ int32) (Bool) pure {
         host expr "unicode.Is(${rangeTab}, int32(${r}))" import "unicode"
     }
-    fn In(r ∈ int32, ranges ∈ Array(RangeTable)) (Bool) pure variadic {
+    pub fn In(r ∈ int32, ranges ∈ Array(RangeTable)) (Bool) pure variadic {
         host expr "unicode.In(int32(${r}), ${ranges}...)" import "unicode"
     }
-    fn IsOneOf(ranges ∈ Array(RangeTable), r ∈ int32) (Bool) pure {
+    pub fn IsOneOf(ranges ∈ Array(RangeTable), r ∈ int32) (Bool) pure {
         host expr "unicode.IsOneOf(${ranges}, int32(${r}))" import "unicode"
     }
 
     // ------------------------------------------------------------ the mappings
-    fn ToUpper(r ∈ int32) (int32) pure { host expr "unicode.ToUpper(int32(${r}))" import "unicode" }
-    fn ToLower(r ∈ int32) (int32) pure { host expr "unicode.ToLower(int32(${r}))" import "unicode" }
-    fn ToTitle(r ∈ int32) (int32) pure { host expr "unicode.ToTitle(int32(${r}))" import "unicode" }
-    fn To(c ∈ Word, r ∈ int32) (int32) pure { host expr "unicode.To(${c}, int32(${r}))" import "unicode" }
-    fn SimpleFold(r ∈ int32) (int32) pure { host expr "unicode.SimpleFold(int32(${r}))" import "unicode" }
+    pub fn ToUpper(r ∈ int32) (int32) pure { host expr "unicode.ToUpper(int32(${r}))" import "unicode" }
+    pub fn ToLower(r ∈ int32) (int32) pure { host expr "unicode.ToLower(int32(${r}))" import "unicode" }
+    pub fn ToTitle(r ∈ int32) (int32) pure { host expr "unicode.ToTitle(int32(${r}))" import "unicode" }
+    pub fn To(c ∈ Word, r ∈ int32) (int32) pure { host expr "unicode.To(${c}, int32(${r}))" import "unicode" }
+    pub fn SimpleFold(r ∈ int32) (int32) pure { host expr "unicode.SimpleFold(int32(${r}))" import "unicode" }
 
     // ------------------------------------------------------- the special cases
-    fn AzeriCase() (SpecialCase) pure { host expr "unicode.AzeriCase" import "unicode" }
-    fn TurkishCase() (SpecialCase) pure { host expr "unicode.TurkishCase" import "unicode" }
+    pub fn AzeriCase() (SpecialCase) pure { host expr "unicode.AzeriCase" import "unicode" }
+    pub fn TurkishCase() (SpecialCase) pure { host expr "unicode.TurkishCase" import "unicode" }
     module SpecialCase {
-        fn ToUpper(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToUpper(int32(${r}))" import "unicode" }
-        fn ToLower(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToLower(int32(${r}))" import "unicode" }
-        fn ToTitle(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToTitle(int32(${r}))" import "unicode" }
+        pub fn ToUpper(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToUpper(int32(${r}))" import "unicode" }
+        pub fn ToLower(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToLower(int32(${r}))" import "unicode" }
+        pub fn ToTitle(self ∈ SpecialCase, r ∈ int32) (int32) pure { host expr "${self}.ToTitle(int32(${r}))" import "unicode" }
     }
 
     // ------------------------------------------------- the families of tables
-    fn GraphicRanges() (Array(RangeTable)) pure { host expr "unicode.GraphicRanges" import "unicode" }
-    fn PrintRanges() (Array(RangeTable)) pure { host expr "unicode.PrintRanges" import "unicode" }
+    pub fn GraphicRanges() (Array(RangeTable)) pure { host expr "unicode.GraphicRanges" import "unicode" }
+    pub fn PrintRanges() (Array(RangeTable)) pure { host expr "unicode.PrintRanges" import "unicode" }
 
     // ------------------------------------------------------------ the tables
-    fn ASCII_Hex_Digit() (RangeTable) pure { host expr "unicode.ASCII_Hex_Digit" import "unicode" }
-    fn Adlam() (RangeTable) pure { host expr "unicode.Adlam" import "unicode" }
-    fn Ahom() (RangeTable) pure { host expr "unicode.Ahom" import "unicode" }
-    fn Anatolian_Hieroglyphs() (RangeTable) pure { host expr "unicode.Anatolian_Hieroglyphs" import "unicode" }
-    fn Arabic() (RangeTable) pure { host expr "unicode.Arabic" import "unicode" }
-    fn Armenian() (RangeTable) pure { host expr "unicode.Armenian" import "unicode" }
-    fn Avestan() (RangeTable) pure { host expr "unicode.Avestan" import "unicode" }
-    fn Balinese() (RangeTable) pure { host expr "unicode.Balinese" import "unicode" }
-    fn Bamum() (RangeTable) pure { host expr "unicode.Bamum" import "unicode" }
-    fn Bassa_Vah() (RangeTable) pure { host expr "unicode.Bassa_Vah" import "unicode" }
-    fn Batak() (RangeTable) pure { host expr "unicode.Batak" import "unicode" }
-    fn Bengali() (RangeTable) pure { host expr "unicode.Bengali" import "unicode" }
-    fn Beria_Erfe() (RangeTable) pure { host expr "unicode.Beria_Erfe" import "unicode" }
-    fn Bhaiksuki() (RangeTable) pure { host expr "unicode.Bhaiksuki" import "unicode" }
-    fn Bidi_Control() (RangeTable) pure { host expr "unicode.Bidi_Control" import "unicode" }
-    fn Bopomofo() (RangeTable) pure { host expr "unicode.Bopomofo" import "unicode" }
-    fn Brahmi() (RangeTable) pure { host expr "unicode.Brahmi" import "unicode" }
-    fn Braille() (RangeTable) pure { host expr "unicode.Braille" import "unicode" }
-    fn Buginese() (RangeTable) pure { host expr "unicode.Buginese" import "unicode" }
-    fn Buhid() (RangeTable) pure { host expr "unicode.Buhid" import "unicode" }
-    fn C() (RangeTable) pure { host expr "unicode.C" import "unicode" }
-    fn Canadian_Aboriginal() (RangeTable) pure { host expr "unicode.Canadian_Aboriginal" import "unicode" }
-    fn Carian() (RangeTable) pure { host expr "unicode.Carian" import "unicode" }
-    fn Caucasian_Albanian() (RangeTable) pure { host expr "unicode.Caucasian_Albanian" import "unicode" }
-    fn Cc() (RangeTable) pure { host expr "unicode.Cc" import "unicode" }
-    fn Cf() (RangeTable) pure { host expr "unicode.Cf" import "unicode" }
-    fn Chakma() (RangeTable) pure { host expr "unicode.Chakma" import "unicode" }
-    fn Cham() (RangeTable) pure { host expr "unicode.Cham" import "unicode" }
-    fn Cherokee() (RangeTable) pure { host expr "unicode.Cherokee" import "unicode" }
-    fn Chorasmian() (RangeTable) pure { host expr "unicode.Chorasmian" import "unicode" }
-    fn Cn() (RangeTable) pure { host expr "unicode.Cn" import "unicode" }
-    fn Co() (RangeTable) pure { host expr "unicode.Co" import "unicode" }
-    fn Common() (RangeTable) pure { host expr "unicode.Common" import "unicode" }
-    fn Coptic() (RangeTable) pure { host expr "unicode.Coptic" import "unicode" }
-    fn Cs() (RangeTable) pure { host expr "unicode.Cs" import "unicode" }
-    fn Cuneiform() (RangeTable) pure { host expr "unicode.Cuneiform" import "unicode" }
-    fn Cypriot() (RangeTable) pure { host expr "unicode.Cypriot" import "unicode" }
-    fn Cypro_Minoan() (RangeTable) pure { host expr "unicode.Cypro_Minoan" import "unicode" }
-    fn Cyrillic() (RangeTable) pure { host expr "unicode.Cyrillic" import "unicode" }
-    fn Dash() (RangeTable) pure { host expr "unicode.Dash" import "unicode" }
-    fn Deprecated() (RangeTable) pure { host expr "unicode.Deprecated" import "unicode" }
-    fn Deseret() (RangeTable) pure { host expr "unicode.Deseret" import "unicode" }
-    fn Devanagari() (RangeTable) pure { host expr "unicode.Devanagari" import "unicode" }
-    fn Diacritic() (RangeTable) pure { host expr "unicode.Diacritic" import "unicode" }
-    fn Digit() (RangeTable) pure { host expr "unicode.Digit" import "unicode" }
-    fn Dives_Akuru() (RangeTable) pure { host expr "unicode.Dives_Akuru" import "unicode" }
-    fn Dogra() (RangeTable) pure { host expr "unicode.Dogra" import "unicode" }
-    fn Duployan() (RangeTable) pure { host expr "unicode.Duployan" import "unicode" }
-    fn Egyptian_Hieroglyphs() (RangeTable) pure { host expr "unicode.Egyptian_Hieroglyphs" import "unicode" }
-    fn Elbasan() (RangeTable) pure { host expr "unicode.Elbasan" import "unicode" }
-    fn Elymaic() (RangeTable) pure { host expr "unicode.Elymaic" import "unicode" }
-    fn Ethiopic() (RangeTable) pure { host expr "unicode.Ethiopic" import "unicode" }
-    fn Extender() (RangeTable) pure { host expr "unicode.Extender" import "unicode" }
-    fn Garay() (RangeTable) pure { host expr "unicode.Garay" import "unicode" }
-    fn Georgian() (RangeTable) pure { host expr "unicode.Georgian" import "unicode" }
-    fn Glagolitic() (RangeTable) pure { host expr "unicode.Glagolitic" import "unicode" }
-    fn Gothic() (RangeTable) pure { host expr "unicode.Gothic" import "unicode" }
-    fn Grantha() (RangeTable) pure { host expr "unicode.Grantha" import "unicode" }
-    fn Greek() (RangeTable) pure { host expr "unicode.Greek" import "unicode" }
-    fn Gujarati() (RangeTable) pure { host expr "unicode.Gujarati" import "unicode" }
-    fn Gunjala_Gondi() (RangeTable) pure { host expr "unicode.Gunjala_Gondi" import "unicode" }
-    fn Gurmukhi() (RangeTable) pure { host expr "unicode.Gurmukhi" import "unicode" }
-    fn Gurung_Khema() (RangeTable) pure { host expr "unicode.Gurung_Khema" import "unicode" }
-    fn Han() (RangeTable) pure { host expr "unicode.Han" import "unicode" }
-    fn Hangul() (RangeTable) pure { host expr "unicode.Hangul" import "unicode" }
-    fn Hanifi_Rohingya() (RangeTable) pure { host expr "unicode.Hanifi_Rohingya" import "unicode" }
-    fn Hanunoo() (RangeTable) pure { host expr "unicode.Hanunoo" import "unicode" }
-    fn Hatran() (RangeTable) pure { host expr "unicode.Hatran" import "unicode" }
-    fn Hebrew() (RangeTable) pure { host expr "unicode.Hebrew" import "unicode" }
-    fn Hex_Digit() (RangeTable) pure { host expr "unicode.Hex_Digit" import "unicode" }
-    fn Hiragana() (RangeTable) pure { host expr "unicode.Hiragana" import "unicode" }
-    fn Hyphen() (RangeTable) pure { host expr "unicode.Hyphen" import "unicode" }
-    fn IDS_Binary_Operator() (RangeTable) pure { host expr "unicode.IDS_Binary_Operator" import "unicode" }
-    fn IDS_Trinary_Operator() (RangeTable) pure { host expr "unicode.IDS_Trinary_Operator" import "unicode" }
-    fn IDS_Unary_Operator() (RangeTable) pure { host expr "unicode.IDS_Unary_Operator" import "unicode" }
-    fn ID_Compat_Math_Continue() (RangeTable) pure { host expr "unicode.ID_Compat_Math_Continue" import "unicode" }
-    fn ID_Compat_Math_Start() (RangeTable) pure { host expr "unicode.ID_Compat_Math_Start" import "unicode" }
-    fn Ideographic() (RangeTable) pure { host expr "unicode.Ideographic" import "unicode" }
-    fn Imperial_Aramaic() (RangeTable) pure { host expr "unicode.Imperial_Aramaic" import "unicode" }
-    fn Inherited() (RangeTable) pure { host expr "unicode.Inherited" import "unicode" }
-    fn Inscriptional_Pahlavi() (RangeTable) pure { host expr "unicode.Inscriptional_Pahlavi" import "unicode" }
-    fn Inscriptional_Parthian() (RangeTable) pure { host expr "unicode.Inscriptional_Parthian" import "unicode" }
-    fn Javanese() (RangeTable) pure { host expr "unicode.Javanese" import "unicode" }
-    fn Join_Control() (RangeTable) pure { host expr "unicode.Join_Control" import "unicode" }
-    fn Kaithi() (RangeTable) pure { host expr "unicode.Kaithi" import "unicode" }
-    fn Kannada() (RangeTable) pure { host expr "unicode.Kannada" import "unicode" }
-    fn Katakana() (RangeTable) pure { host expr "unicode.Katakana" import "unicode" }
-    fn Kawi() (RangeTable) pure { host expr "unicode.Kawi" import "unicode" }
-    fn Kayah_Li() (RangeTable) pure { host expr "unicode.Kayah_Li" import "unicode" }
-    fn Kharoshthi() (RangeTable) pure { host expr "unicode.Kharoshthi" import "unicode" }
-    fn Khitan_Small_Script() (RangeTable) pure { host expr "unicode.Khitan_Small_Script" import "unicode" }
-    fn Khmer() (RangeTable) pure { host expr "unicode.Khmer" import "unicode" }
-    fn Khojki() (RangeTable) pure { host expr "unicode.Khojki" import "unicode" }
-    fn Khudawadi() (RangeTable) pure { host expr "unicode.Khudawadi" import "unicode" }
-    fn Kirat_Rai() (RangeTable) pure { host expr "unicode.Kirat_Rai" import "unicode" }
-    fn L() (RangeTable) pure { host expr "unicode.L" import "unicode" }
-    fn LC() (RangeTable) pure { host expr "unicode.LC" import "unicode" }
-    fn Lao() (RangeTable) pure { host expr "unicode.Lao" import "unicode" }
-    fn Latin() (RangeTable) pure { host expr "unicode.Latin" import "unicode" }
-    fn Lepcha() (RangeTable) pure { host expr "unicode.Lepcha" import "unicode" }
-    fn Letter() (RangeTable) pure { host expr "unicode.Letter" import "unicode" }
-    fn Limbu() (RangeTable) pure { host expr "unicode.Limbu" import "unicode" }
-    fn Linear_A() (RangeTable) pure { host expr "unicode.Linear_A" import "unicode" }
-    fn Linear_B() (RangeTable) pure { host expr "unicode.Linear_B" import "unicode" }
-    fn Lisu() (RangeTable) pure { host expr "unicode.Lisu" import "unicode" }
-    fn Ll() (RangeTable) pure { host expr "unicode.Ll" import "unicode" }
-    fn Lm() (RangeTable) pure { host expr "unicode.Lm" import "unicode" }
-    fn Lo() (RangeTable) pure { host expr "unicode.Lo" import "unicode" }
-    fn Logical_Order_Exception() (RangeTable) pure { host expr "unicode.Logical_Order_Exception" import "unicode" }
-    fn Lower() (RangeTable) pure { host expr "unicode.Lower" import "unicode" }
-    fn Lt() (RangeTable) pure { host expr "unicode.Lt" import "unicode" }
-    fn Lu() (RangeTable) pure { host expr "unicode.Lu" import "unicode" }
-    fn Lycian() (RangeTable) pure { host expr "unicode.Lycian" import "unicode" }
-    fn Lydian() (RangeTable) pure { host expr "unicode.Lydian" import "unicode" }
-    fn M() (RangeTable) pure { host expr "unicode.M" import "unicode" }
-    fn Mahajani() (RangeTable) pure { host expr "unicode.Mahajani" import "unicode" }
-    fn Makasar() (RangeTable) pure { host expr "unicode.Makasar" import "unicode" }
-    fn Malayalam() (RangeTable) pure { host expr "unicode.Malayalam" import "unicode" }
-    fn Mandaic() (RangeTable) pure { host expr "unicode.Mandaic" import "unicode" }
-    fn Manichaean() (RangeTable) pure { host expr "unicode.Manichaean" import "unicode" }
-    fn Marchen() (RangeTable) pure { host expr "unicode.Marchen" import "unicode" }
-    fn Mark() (RangeTable) pure { host expr "unicode.Mark" import "unicode" }
-    fn Masaram_Gondi() (RangeTable) pure { host expr "unicode.Masaram_Gondi" import "unicode" }
-    fn Mc() (RangeTable) pure { host expr "unicode.Mc" import "unicode" }
-    fn Me() (RangeTable) pure { host expr "unicode.Me" import "unicode" }
-    fn Medefaidrin() (RangeTable) pure { host expr "unicode.Medefaidrin" import "unicode" }
-    fn Meetei_Mayek() (RangeTable) pure { host expr "unicode.Meetei_Mayek" import "unicode" }
-    fn Mende_Kikakui() (RangeTable) pure { host expr "unicode.Mende_Kikakui" import "unicode" }
-    fn Meroitic_Cursive() (RangeTable) pure { host expr "unicode.Meroitic_Cursive" import "unicode" }
-    fn Meroitic_Hieroglyphs() (RangeTable) pure { host expr "unicode.Meroitic_Hieroglyphs" import "unicode" }
-    fn Miao() (RangeTable) pure { host expr "unicode.Miao" import "unicode" }
-    fn Mn() (RangeTable) pure { host expr "unicode.Mn" import "unicode" }
-    fn Modi() (RangeTable) pure { host expr "unicode.Modi" import "unicode" }
-    fn Modifier_Combining_Mark() (RangeTable) pure { host expr "unicode.Modifier_Combining_Mark" import "unicode" }
-    fn Mongolian() (RangeTable) pure { host expr "unicode.Mongolian" import "unicode" }
-    fn Mro() (RangeTable) pure { host expr "unicode.Mro" import "unicode" }
-    fn Multani() (RangeTable) pure { host expr "unicode.Multani" import "unicode" }
-    fn Myanmar() (RangeTable) pure { host expr "unicode.Myanmar" import "unicode" }
-    fn N() (RangeTable) pure { host expr "unicode.N" import "unicode" }
-    fn Nabataean() (RangeTable) pure { host expr "unicode.Nabataean" import "unicode" }
-    fn Nag_Mundari() (RangeTable) pure { host expr "unicode.Nag_Mundari" import "unicode" }
-    fn Nandinagari() (RangeTable) pure { host expr "unicode.Nandinagari" import "unicode" }
-    fn Nd() (RangeTable) pure { host expr "unicode.Nd" import "unicode" }
-    fn New_Tai_Lue() (RangeTable) pure { host expr "unicode.New_Tai_Lue" import "unicode" }
-    fn Newa() (RangeTable) pure { host expr "unicode.Newa" import "unicode" }
-    fn Nko() (RangeTable) pure { host expr "unicode.Nko" import "unicode" }
-    fn Nl() (RangeTable) pure { host expr "unicode.Nl" import "unicode" }
-    fn No() (RangeTable) pure { host expr "unicode.No" import "unicode" }
-    fn Noncharacter_Code_Point() (RangeTable) pure { host expr "unicode.Noncharacter_Code_Point" import "unicode" }
-    fn Number() (RangeTable) pure { host expr "unicode.Number" import "unicode" }
-    fn Nushu() (RangeTable) pure { host expr "unicode.Nushu" import "unicode" }
-    fn Nyiakeng_Puachue_Hmong() (RangeTable) pure { host expr "unicode.Nyiakeng_Puachue_Hmong" import "unicode" }
-    fn Ogham() (RangeTable) pure { host expr "unicode.Ogham" import "unicode" }
-    fn Ol_Chiki() (RangeTable) pure { host expr "unicode.Ol_Chiki" import "unicode" }
-    fn Ol_Onal() (RangeTable) pure { host expr "unicode.Ol_Onal" import "unicode" }
-    fn Old_Hungarian() (RangeTable) pure { host expr "unicode.Old_Hungarian" import "unicode" }
-    fn Old_Italic() (RangeTable) pure { host expr "unicode.Old_Italic" import "unicode" }
-    fn Old_North_Arabian() (RangeTable) pure { host expr "unicode.Old_North_Arabian" import "unicode" }
-    fn Old_Permic() (RangeTable) pure { host expr "unicode.Old_Permic" import "unicode" }
-    fn Old_Persian() (RangeTable) pure { host expr "unicode.Old_Persian" import "unicode" }
-    fn Old_Sogdian() (RangeTable) pure { host expr "unicode.Old_Sogdian" import "unicode" }
-    fn Old_South_Arabian() (RangeTable) pure { host expr "unicode.Old_South_Arabian" import "unicode" }
-    fn Old_Turkic() (RangeTable) pure { host expr "unicode.Old_Turkic" import "unicode" }
-    fn Old_Uyghur() (RangeTable) pure { host expr "unicode.Old_Uyghur" import "unicode" }
-    fn Oriya() (RangeTable) pure { host expr "unicode.Oriya" import "unicode" }
-    fn Osage() (RangeTable) pure { host expr "unicode.Osage" import "unicode" }
-    fn Osmanya() (RangeTable) pure { host expr "unicode.Osmanya" import "unicode" }
-    fn Other() (RangeTable) pure { host expr "unicode.Other" import "unicode" }
-    fn Other_Alphabetic() (RangeTable) pure { host expr "unicode.Other_Alphabetic" import "unicode" }
-    fn Other_Default_Ignorable_Code_Point() (RangeTable) pure { host expr "unicode.Other_Default_Ignorable_Code_Point" import "unicode" }
-    fn Other_Grapheme_Extend() (RangeTable) pure { host expr "unicode.Other_Grapheme_Extend" import "unicode" }
-    fn Other_ID_Continue() (RangeTable) pure { host expr "unicode.Other_ID_Continue" import "unicode" }
-    fn Other_ID_Start() (RangeTable) pure { host expr "unicode.Other_ID_Start" import "unicode" }
-    fn Other_Lowercase() (RangeTable) pure { host expr "unicode.Other_Lowercase" import "unicode" }
-    fn Other_Math() (RangeTable) pure { host expr "unicode.Other_Math" import "unicode" }
-    fn Other_Uppercase() (RangeTable) pure { host expr "unicode.Other_Uppercase" import "unicode" }
-    fn P() (RangeTable) pure { host expr "unicode.P" import "unicode" }
-    fn Pahawh_Hmong() (RangeTable) pure { host expr "unicode.Pahawh_Hmong" import "unicode" }
-    fn Palmyrene() (RangeTable) pure { host expr "unicode.Palmyrene" import "unicode" }
-    fn Pattern_Syntax() (RangeTable) pure { host expr "unicode.Pattern_Syntax" import "unicode" }
-    fn Pattern_White_Space() (RangeTable) pure { host expr "unicode.Pattern_White_Space" import "unicode" }
-    fn Pau_Cin_Hau() (RangeTable) pure { host expr "unicode.Pau_Cin_Hau" import "unicode" }
-    fn Pc() (RangeTable) pure { host expr "unicode.Pc" import "unicode" }
-    fn Pd() (RangeTable) pure { host expr "unicode.Pd" import "unicode" }
-    fn Pe() (RangeTable) pure { host expr "unicode.Pe" import "unicode" }
-    fn Pf() (RangeTable) pure { host expr "unicode.Pf" import "unicode" }
-    fn Phags_Pa() (RangeTable) pure { host expr "unicode.Phags_Pa" import "unicode" }
-    fn Phoenician() (RangeTable) pure { host expr "unicode.Phoenician" import "unicode" }
-    fn Pi() (RangeTable) pure { host expr "unicode.Pi" import "unicode" }
-    fn Po() (RangeTable) pure { host expr "unicode.Po" import "unicode" }
-    fn Prepended_Concatenation_Mark() (RangeTable) pure { host expr "unicode.Prepended_Concatenation_Mark" import "unicode" }
-    fn Ps() (RangeTable) pure { host expr "unicode.Ps" import "unicode" }
-    fn Psalter_Pahlavi() (RangeTable) pure { host expr "unicode.Psalter_Pahlavi" import "unicode" }
-    fn Punct() (RangeTable) pure { host expr "unicode.Punct" import "unicode" }
-    fn Quotation_Mark() (RangeTable) pure { host expr "unicode.Quotation_Mark" import "unicode" }
-    fn Radical() (RangeTable) pure { host expr "unicode.Radical" import "unicode" }
-    fn Regional_Indicator() (RangeTable) pure { host expr "unicode.Regional_Indicator" import "unicode" }
-    fn Rejang() (RangeTable) pure { host expr "unicode.Rejang" import "unicode" }
-    fn Runic() (RangeTable) pure { host expr "unicode.Runic" import "unicode" }
-    fn S() (RangeTable) pure { host expr "unicode.S" import "unicode" }
-    fn STerm() (RangeTable) pure { host expr "unicode.STerm" import "unicode" }
-    fn Samaritan() (RangeTable) pure { host expr "unicode.Samaritan" import "unicode" }
-    fn Saurashtra() (RangeTable) pure { host expr "unicode.Saurashtra" import "unicode" }
-    fn Sc() (RangeTable) pure { host expr "unicode.Sc" import "unicode" }
-    fn Sentence_Terminal() (RangeTable) pure { host expr "unicode.Sentence_Terminal" import "unicode" }
-    fn Sharada() (RangeTable) pure { host expr "unicode.Sharada" import "unicode" }
-    fn Shavian() (RangeTable) pure { host expr "unicode.Shavian" import "unicode" }
-    fn Siddham() (RangeTable) pure { host expr "unicode.Siddham" import "unicode" }
-    fn Sidetic() (RangeTable) pure { host expr "unicode.Sidetic" import "unicode" }
-    fn SignWriting() (RangeTable) pure { host expr "unicode.SignWriting" import "unicode" }
-    fn Sinhala() (RangeTable) pure { host expr "unicode.Sinhala" import "unicode" }
-    fn Sk() (RangeTable) pure { host expr "unicode.Sk" import "unicode" }
-    fn Sm() (RangeTable) pure { host expr "unicode.Sm" import "unicode" }
-    fn So() (RangeTable) pure { host expr "unicode.So" import "unicode" }
-    fn Soft_Dotted() (RangeTable) pure { host expr "unicode.Soft_Dotted" import "unicode" }
-    fn Sogdian() (RangeTable) pure { host expr "unicode.Sogdian" import "unicode" }
-    fn Sora_Sompeng() (RangeTable) pure { host expr "unicode.Sora_Sompeng" import "unicode" }
-    fn Soyombo() (RangeTable) pure { host expr "unicode.Soyombo" import "unicode" }
-    fn Space() (RangeTable) pure { host expr "unicode.Space" import "unicode" }
-    fn Sundanese() (RangeTable) pure { host expr "unicode.Sundanese" import "unicode" }
-    fn Sunuwar() (RangeTable) pure { host expr "unicode.Sunuwar" import "unicode" }
-    fn Syloti_Nagri() (RangeTable) pure { host expr "unicode.Syloti_Nagri" import "unicode" }
-    fn Symbol() (RangeTable) pure { host expr "unicode.Symbol" import "unicode" }
-    fn Syriac() (RangeTable) pure { host expr "unicode.Syriac" import "unicode" }
-    fn Tagalog() (RangeTable) pure { host expr "unicode.Tagalog" import "unicode" }
-    fn Tagbanwa() (RangeTable) pure { host expr "unicode.Tagbanwa" import "unicode" }
-    fn Tai_Le() (RangeTable) pure { host expr "unicode.Tai_Le" import "unicode" }
-    fn Tai_Tham() (RangeTable) pure { host expr "unicode.Tai_Tham" import "unicode" }
-    fn Tai_Viet() (RangeTable) pure { host expr "unicode.Tai_Viet" import "unicode" }
-    fn Tai_Yo() (RangeTable) pure { host expr "unicode.Tai_Yo" import "unicode" }
-    fn Takri() (RangeTable) pure { host expr "unicode.Takri" import "unicode" }
-    fn Tamil() (RangeTable) pure { host expr "unicode.Tamil" import "unicode" }
-    fn Tangsa() (RangeTable) pure { host expr "unicode.Tangsa" import "unicode" }
-    fn Tangut() (RangeTable) pure { host expr "unicode.Tangut" import "unicode" }
-    fn Telugu() (RangeTable) pure { host expr "unicode.Telugu" import "unicode" }
-    fn Terminal_Punctuation() (RangeTable) pure { host expr "unicode.Terminal_Punctuation" import "unicode" }
-    fn Thaana() (RangeTable) pure { host expr "unicode.Thaana" import "unicode" }
-    fn Thai() (RangeTable) pure { host expr "unicode.Thai" import "unicode" }
-    fn Tibetan() (RangeTable) pure { host expr "unicode.Tibetan" import "unicode" }
-    fn Tifinagh() (RangeTable) pure { host expr "unicode.Tifinagh" import "unicode" }
-    fn Tirhuta() (RangeTable) pure { host expr "unicode.Tirhuta" import "unicode" }
-    fn Title() (RangeTable) pure { host expr "unicode.Title" import "unicode" }
-    fn Todhri() (RangeTable) pure { host expr "unicode.Todhri" import "unicode" }
-    fn Tolong_Siki() (RangeTable) pure { host expr "unicode.Tolong_Siki" import "unicode" }
-    fn Toto() (RangeTable) pure { host expr "unicode.Toto" import "unicode" }
-    fn Tulu_Tigalari() (RangeTable) pure { host expr "unicode.Tulu_Tigalari" import "unicode" }
-    fn Ugaritic() (RangeTable) pure { host expr "unicode.Ugaritic" import "unicode" }
-    fn Unified_Ideograph() (RangeTable) pure { host expr "unicode.Unified_Ideograph" import "unicode" }
-    fn Upper() (RangeTable) pure { host expr "unicode.Upper" import "unicode" }
-    fn Vai() (RangeTable) pure { host expr "unicode.Vai" import "unicode" }
-    fn Variation_Selector() (RangeTable) pure { host expr "unicode.Variation_Selector" import "unicode" }
-    fn Vithkuqi() (RangeTable) pure { host expr "unicode.Vithkuqi" import "unicode" }
-    fn Wancho() (RangeTable) pure { host expr "unicode.Wancho" import "unicode" }
-    fn Warang_Citi() (RangeTable) pure { host expr "unicode.Warang_Citi" import "unicode" }
-    fn White_Space() (RangeTable) pure { host expr "unicode.White_Space" import "unicode" }
-    fn Yezidi() (RangeTable) pure { host expr "unicode.Yezidi" import "unicode" }
-    fn Yi() (RangeTable) pure { host expr "unicode.Yi" import "unicode" }
-    fn Z() (RangeTable) pure { host expr "unicode.Z" import "unicode" }
-    fn Zanabazar_Square() (RangeTable) pure { host expr "unicode.Zanabazar_Square" import "unicode" }
-    fn Zl() (RangeTable) pure { host expr "unicode.Zl" import "unicode" }
-    fn Zp() (RangeTable) pure { host expr "unicode.Zp" import "unicode" }
-    fn Zs() (RangeTable) pure { host expr "unicode.Zs" import "unicode" }
+    pub fn ASCII_Hex_Digit() (RangeTable) pure { host expr "unicode.ASCII_Hex_Digit" import "unicode" }
+    pub fn Adlam() (RangeTable) pure { host expr "unicode.Adlam" import "unicode" }
+    pub fn Ahom() (RangeTable) pure { host expr "unicode.Ahom" import "unicode" }
+    pub fn Anatolian_Hieroglyphs() (RangeTable) pure { host expr "unicode.Anatolian_Hieroglyphs" import "unicode" }
+    pub fn Arabic() (RangeTable) pure { host expr "unicode.Arabic" import "unicode" }
+    pub fn Armenian() (RangeTable) pure { host expr "unicode.Armenian" import "unicode" }
+    pub fn Avestan() (RangeTable) pure { host expr "unicode.Avestan" import "unicode" }
+    pub fn Balinese() (RangeTable) pure { host expr "unicode.Balinese" import "unicode" }
+    pub fn Bamum() (RangeTable) pure { host expr "unicode.Bamum" import "unicode" }
+    pub fn Bassa_Vah() (RangeTable) pure { host expr "unicode.Bassa_Vah" import "unicode" }
+    pub fn Batak() (RangeTable) pure { host expr "unicode.Batak" import "unicode" }
+    pub fn Bengali() (RangeTable) pure { host expr "unicode.Bengali" import "unicode" }
+    pub fn Beria_Erfe() (RangeTable) pure { host expr "unicode.Beria_Erfe" import "unicode" }
+    pub fn Bhaiksuki() (RangeTable) pure { host expr "unicode.Bhaiksuki" import "unicode" }
+    pub fn Bidi_Control() (RangeTable) pure { host expr "unicode.Bidi_Control" import "unicode" }
+    pub fn Bopomofo() (RangeTable) pure { host expr "unicode.Bopomofo" import "unicode" }
+    pub fn Brahmi() (RangeTable) pure { host expr "unicode.Brahmi" import "unicode" }
+    pub fn Braille() (RangeTable) pure { host expr "unicode.Braille" import "unicode" }
+    pub fn Buginese() (RangeTable) pure { host expr "unicode.Buginese" import "unicode" }
+    pub fn Buhid() (RangeTable) pure { host expr "unicode.Buhid" import "unicode" }
+    pub fn C() (RangeTable) pure { host expr "unicode.C" import "unicode" }
+    pub fn Canadian_Aboriginal() (RangeTable) pure { host expr "unicode.Canadian_Aboriginal" import "unicode" }
+    pub fn Carian() (RangeTable) pure { host expr "unicode.Carian" import "unicode" }
+    pub fn Caucasian_Albanian() (RangeTable) pure { host expr "unicode.Caucasian_Albanian" import "unicode" }
+    pub fn Cc() (RangeTable) pure { host expr "unicode.Cc" import "unicode" }
+    pub fn Cf() (RangeTable) pure { host expr "unicode.Cf" import "unicode" }
+    pub fn Chakma() (RangeTable) pure { host expr "unicode.Chakma" import "unicode" }
+    pub fn Cham() (RangeTable) pure { host expr "unicode.Cham" import "unicode" }
+    pub fn Cherokee() (RangeTable) pure { host expr "unicode.Cherokee" import "unicode" }
+    pub fn Chorasmian() (RangeTable) pure { host expr "unicode.Chorasmian" import "unicode" }
+    pub fn Cn() (RangeTable) pure { host expr "unicode.Cn" import "unicode" }
+    pub fn Co() (RangeTable) pure { host expr "unicode.Co" import "unicode" }
+    pub fn Common() (RangeTable) pure { host expr "unicode.Common" import "unicode" }
+    pub fn Coptic() (RangeTable) pure { host expr "unicode.Coptic" import "unicode" }
+    pub fn Cs() (RangeTable) pure { host expr "unicode.Cs" import "unicode" }
+    pub fn Cuneiform() (RangeTable) pure { host expr "unicode.Cuneiform" import "unicode" }
+    pub fn Cypriot() (RangeTable) pure { host expr "unicode.Cypriot" import "unicode" }
+    pub fn Cypro_Minoan() (RangeTable) pure { host expr "unicode.Cypro_Minoan" import "unicode" }
+    pub fn Cyrillic() (RangeTable) pure { host expr "unicode.Cyrillic" import "unicode" }
+    pub fn Dash() (RangeTable) pure { host expr "unicode.Dash" import "unicode" }
+    pub fn Deprecated() (RangeTable) pure { host expr "unicode.Deprecated" import "unicode" }
+    pub fn Deseret() (RangeTable) pure { host expr "unicode.Deseret" import "unicode" }
+    pub fn Devanagari() (RangeTable) pure { host expr "unicode.Devanagari" import "unicode" }
+    pub fn Diacritic() (RangeTable) pure { host expr "unicode.Diacritic" import "unicode" }
+    pub fn Digit() (RangeTable) pure { host expr "unicode.Digit" import "unicode" }
+    pub fn Dives_Akuru() (RangeTable) pure { host expr "unicode.Dives_Akuru" import "unicode" }
+    pub fn Dogra() (RangeTable) pure { host expr "unicode.Dogra" import "unicode" }
+    pub fn Duployan() (RangeTable) pure { host expr "unicode.Duployan" import "unicode" }
+    pub fn Egyptian_Hieroglyphs() (RangeTable) pure { host expr "unicode.Egyptian_Hieroglyphs" import "unicode" }
+    pub fn Elbasan() (RangeTable) pure { host expr "unicode.Elbasan" import "unicode" }
+    pub fn Elymaic() (RangeTable) pure { host expr "unicode.Elymaic" import "unicode" }
+    pub fn Ethiopic() (RangeTable) pure { host expr "unicode.Ethiopic" import "unicode" }
+    pub fn Extender() (RangeTable) pure { host expr "unicode.Extender" import "unicode" }
+    pub fn Garay() (RangeTable) pure { host expr "unicode.Garay" import "unicode" }
+    pub fn Georgian() (RangeTable) pure { host expr "unicode.Georgian" import "unicode" }
+    pub fn Glagolitic() (RangeTable) pure { host expr "unicode.Glagolitic" import "unicode" }
+    pub fn Gothic() (RangeTable) pure { host expr "unicode.Gothic" import "unicode" }
+    pub fn Grantha() (RangeTable) pure { host expr "unicode.Grantha" import "unicode" }
+    pub fn Greek() (RangeTable) pure { host expr "unicode.Greek" import "unicode" }
+    pub fn Gujarati() (RangeTable) pure { host expr "unicode.Gujarati" import "unicode" }
+    pub fn Gunjala_Gondi() (RangeTable) pure { host expr "unicode.Gunjala_Gondi" import "unicode" }
+    pub fn Gurmukhi() (RangeTable) pure { host expr "unicode.Gurmukhi" import "unicode" }
+    pub fn Gurung_Khema() (RangeTable) pure { host expr "unicode.Gurung_Khema" import "unicode" }
+    pub fn Han() (RangeTable) pure { host expr "unicode.Han" import "unicode" }
+    pub fn Hangul() (RangeTable) pure { host expr "unicode.Hangul" import "unicode" }
+    pub fn Hanifi_Rohingya() (RangeTable) pure { host expr "unicode.Hanifi_Rohingya" import "unicode" }
+    pub fn Hanunoo() (RangeTable) pure { host expr "unicode.Hanunoo" import "unicode" }
+    pub fn Hatran() (RangeTable) pure { host expr "unicode.Hatran" import "unicode" }
+    pub fn Hebrew() (RangeTable) pure { host expr "unicode.Hebrew" import "unicode" }
+    pub fn Hex_Digit() (RangeTable) pure { host expr "unicode.Hex_Digit" import "unicode" }
+    pub fn Hiragana() (RangeTable) pure { host expr "unicode.Hiragana" import "unicode" }
+    pub fn Hyphen() (RangeTable) pure { host expr "unicode.Hyphen" import "unicode" }
+    pub fn IDS_Binary_Operator() (RangeTable) pure { host expr "unicode.IDS_Binary_Operator" import "unicode" }
+    pub fn IDS_Trinary_Operator() (RangeTable) pure { host expr "unicode.IDS_Trinary_Operator" import "unicode" }
+    pub fn IDS_Unary_Operator() (RangeTable) pure { host expr "unicode.IDS_Unary_Operator" import "unicode" }
+    pub fn ID_Compat_Math_Continue() (RangeTable) pure { host expr "unicode.ID_Compat_Math_Continue" import "unicode" }
+    pub fn ID_Compat_Math_Start() (RangeTable) pure { host expr "unicode.ID_Compat_Math_Start" import "unicode" }
+    pub fn Ideographic() (RangeTable) pure { host expr "unicode.Ideographic" import "unicode" }
+    pub fn Imperial_Aramaic() (RangeTable) pure { host expr "unicode.Imperial_Aramaic" import "unicode" }
+    pub fn Inherited() (RangeTable) pure { host expr "unicode.Inherited" import "unicode" }
+    pub fn Inscriptional_Pahlavi() (RangeTable) pure { host expr "unicode.Inscriptional_Pahlavi" import "unicode" }
+    pub fn Inscriptional_Parthian() (RangeTable) pure { host expr "unicode.Inscriptional_Parthian" import "unicode" }
+    pub fn Javanese() (RangeTable) pure { host expr "unicode.Javanese" import "unicode" }
+    pub fn Join_Control() (RangeTable) pure { host expr "unicode.Join_Control" import "unicode" }
+    pub fn Kaithi() (RangeTable) pure { host expr "unicode.Kaithi" import "unicode" }
+    pub fn Kannada() (RangeTable) pure { host expr "unicode.Kannada" import "unicode" }
+    pub fn Katakana() (RangeTable) pure { host expr "unicode.Katakana" import "unicode" }
+    pub fn Kawi() (RangeTable) pure { host expr "unicode.Kawi" import "unicode" }
+    pub fn Kayah_Li() (RangeTable) pure { host expr "unicode.Kayah_Li" import "unicode" }
+    pub fn Kharoshthi() (RangeTable) pure { host expr "unicode.Kharoshthi" import "unicode" }
+    pub fn Khitan_Small_Script() (RangeTable) pure { host expr "unicode.Khitan_Small_Script" import "unicode" }
+    pub fn Khmer() (RangeTable) pure { host expr "unicode.Khmer" import "unicode" }
+    pub fn Khojki() (RangeTable) pure { host expr "unicode.Khojki" import "unicode" }
+    pub fn Khudawadi() (RangeTable) pure { host expr "unicode.Khudawadi" import "unicode" }
+    pub fn Kirat_Rai() (RangeTable) pure { host expr "unicode.Kirat_Rai" import "unicode" }
+    pub fn L() (RangeTable) pure { host expr "unicode.L" import "unicode" }
+    pub fn LC() (RangeTable) pure { host expr "unicode.LC" import "unicode" }
+    pub fn Lao() (RangeTable) pure { host expr "unicode.Lao" import "unicode" }
+    pub fn Latin() (RangeTable) pure { host expr "unicode.Latin" import "unicode" }
+    pub fn Lepcha() (RangeTable) pure { host expr "unicode.Lepcha" import "unicode" }
+    pub fn Letter() (RangeTable) pure { host expr "unicode.Letter" import "unicode" }
+    pub fn Limbu() (RangeTable) pure { host expr "unicode.Limbu" import "unicode" }
+    pub fn Linear_A() (RangeTable) pure { host expr "unicode.Linear_A" import "unicode" }
+    pub fn Linear_B() (RangeTable) pure { host expr "unicode.Linear_B" import "unicode" }
+    pub fn Lisu() (RangeTable) pure { host expr "unicode.Lisu" import "unicode" }
+    pub fn Ll() (RangeTable) pure { host expr "unicode.Ll" import "unicode" }
+    pub fn Lm() (RangeTable) pure { host expr "unicode.Lm" import "unicode" }
+    pub fn Lo() (RangeTable) pure { host expr "unicode.Lo" import "unicode" }
+    pub fn Logical_Order_Exception() (RangeTable) pure { host expr "unicode.Logical_Order_Exception" import "unicode" }
+    pub fn Lower() (RangeTable) pure { host expr "unicode.Lower" import "unicode" }
+    pub fn Lt() (RangeTable) pure { host expr "unicode.Lt" import "unicode" }
+    pub fn Lu() (RangeTable) pure { host expr "unicode.Lu" import "unicode" }
+    pub fn Lycian() (RangeTable) pure { host expr "unicode.Lycian" import "unicode" }
+    pub fn Lydian() (RangeTable) pure { host expr "unicode.Lydian" import "unicode" }
+    pub fn M() (RangeTable) pure { host expr "unicode.M" import "unicode" }
+    pub fn Mahajani() (RangeTable) pure { host expr "unicode.Mahajani" import "unicode" }
+    pub fn Makasar() (RangeTable) pure { host expr "unicode.Makasar" import "unicode" }
+    pub fn Malayalam() (RangeTable) pure { host expr "unicode.Malayalam" import "unicode" }
+    pub fn Mandaic() (RangeTable) pure { host expr "unicode.Mandaic" import "unicode" }
+    pub fn Manichaean() (RangeTable) pure { host expr "unicode.Manichaean" import "unicode" }
+    pub fn Marchen() (RangeTable) pure { host expr "unicode.Marchen" import "unicode" }
+    pub fn Mark() (RangeTable) pure { host expr "unicode.Mark" import "unicode" }
+    pub fn Masaram_Gondi() (RangeTable) pure { host expr "unicode.Masaram_Gondi" import "unicode" }
+    pub fn Mc() (RangeTable) pure { host expr "unicode.Mc" import "unicode" }
+    pub fn Me() (RangeTable) pure { host expr "unicode.Me" import "unicode" }
+    pub fn Medefaidrin() (RangeTable) pure { host expr "unicode.Medefaidrin" import "unicode" }
+    pub fn Meetei_Mayek() (RangeTable) pure { host expr "unicode.Meetei_Mayek" import "unicode" }
+    pub fn Mende_Kikakui() (RangeTable) pure { host expr "unicode.Mende_Kikakui" import "unicode" }
+    pub fn Meroitic_Cursive() (RangeTable) pure { host expr "unicode.Meroitic_Cursive" import "unicode" }
+    pub fn Meroitic_Hieroglyphs() (RangeTable) pure { host expr "unicode.Meroitic_Hieroglyphs" import "unicode" }
+    pub fn Miao() (RangeTable) pure { host expr "unicode.Miao" import "unicode" }
+    pub fn Mn() (RangeTable) pure { host expr "unicode.Mn" import "unicode" }
+    pub fn Modi() (RangeTable) pure { host expr "unicode.Modi" import "unicode" }
+    pub fn Modifier_Combining_Mark() (RangeTable) pure { host expr "unicode.Modifier_Combining_Mark" import "unicode" }
+    pub fn Mongolian() (RangeTable) pure { host expr "unicode.Mongolian" import "unicode" }
+    pub fn Mro() (RangeTable) pure { host expr "unicode.Mro" import "unicode" }
+    pub fn Multani() (RangeTable) pure { host expr "unicode.Multani" import "unicode" }
+    pub fn Myanmar() (RangeTable) pure { host expr "unicode.Myanmar" import "unicode" }
+    pub fn N() (RangeTable) pure { host expr "unicode.N" import "unicode" }
+    pub fn Nabataean() (RangeTable) pure { host expr "unicode.Nabataean" import "unicode" }
+    pub fn Nag_Mundari() (RangeTable) pure { host expr "unicode.Nag_Mundari" import "unicode" }
+    pub fn Nandinagari() (RangeTable) pure { host expr "unicode.Nandinagari" import "unicode" }
+    pub fn Nd() (RangeTable) pure { host expr "unicode.Nd" import "unicode" }
+    pub fn New_Tai_Lue() (RangeTable) pure { host expr "unicode.New_Tai_Lue" import "unicode" }
+    pub fn Newa() (RangeTable) pure { host expr "unicode.Newa" import "unicode" }
+    pub fn Nko() (RangeTable) pure { host expr "unicode.Nko" import "unicode" }
+    pub fn Nl() (RangeTable) pure { host expr "unicode.Nl" import "unicode" }
+    pub fn No() (RangeTable) pure { host expr "unicode.No" import "unicode" }
+    pub fn Noncharacter_Code_Point() (RangeTable) pure { host expr "unicode.Noncharacter_Code_Point" import "unicode" }
+    pub fn Number() (RangeTable) pure { host expr "unicode.Number" import "unicode" }
+    pub fn Nushu() (RangeTable) pure { host expr "unicode.Nushu" import "unicode" }
+    pub fn Nyiakeng_Puachue_Hmong() (RangeTable) pure { host expr "unicode.Nyiakeng_Puachue_Hmong" import "unicode" }
+    pub fn Ogham() (RangeTable) pure { host expr "unicode.Ogham" import "unicode" }
+    pub fn Ol_Chiki() (RangeTable) pure { host expr "unicode.Ol_Chiki" import "unicode" }
+    pub fn Ol_Onal() (RangeTable) pure { host expr "unicode.Ol_Onal" import "unicode" }
+    pub fn Old_Hungarian() (RangeTable) pure { host expr "unicode.Old_Hungarian" import "unicode" }
+    pub fn Old_Italic() (RangeTable) pure { host expr "unicode.Old_Italic" import "unicode" }
+    pub fn Old_North_Arabian() (RangeTable) pure { host expr "unicode.Old_North_Arabian" import "unicode" }
+    pub fn Old_Permic() (RangeTable) pure { host expr "unicode.Old_Permic" import "unicode" }
+    pub fn Old_Persian() (RangeTable) pure { host expr "unicode.Old_Persian" import "unicode" }
+    pub fn Old_Sogdian() (RangeTable) pure { host expr "unicode.Old_Sogdian" import "unicode" }
+    pub fn Old_South_Arabian() (RangeTable) pure { host expr "unicode.Old_South_Arabian" import "unicode" }
+    pub fn Old_Turkic() (RangeTable) pure { host expr "unicode.Old_Turkic" import "unicode" }
+    pub fn Old_Uyghur() (RangeTable) pure { host expr "unicode.Old_Uyghur" import "unicode" }
+    pub fn Oriya() (RangeTable) pure { host expr "unicode.Oriya" import "unicode" }
+    pub fn Osage() (RangeTable) pure { host expr "unicode.Osage" import "unicode" }
+    pub fn Osmanya() (RangeTable) pure { host expr "unicode.Osmanya" import "unicode" }
+    pub fn Other() (RangeTable) pure { host expr "unicode.Other" import "unicode" }
+    pub fn Other_Alphabetic() (RangeTable) pure { host expr "unicode.Other_Alphabetic" import "unicode" }
+    pub fn Other_Default_Ignorable_Code_Point() (RangeTable) pure { host expr "unicode.Other_Default_Ignorable_Code_Point" import "unicode" }
+    pub fn Other_Grapheme_Extend() (RangeTable) pure { host expr "unicode.Other_Grapheme_Extend" import "unicode" }
+    pub fn Other_ID_Continue() (RangeTable) pure { host expr "unicode.Other_ID_Continue" import "unicode" }
+    pub fn Other_ID_Start() (RangeTable) pure { host expr "unicode.Other_ID_Start" import "unicode" }
+    pub fn Other_Lowercase() (RangeTable) pure { host expr "unicode.Other_Lowercase" import "unicode" }
+    pub fn Other_Math() (RangeTable) pure { host expr "unicode.Other_Math" import "unicode" }
+    pub fn Other_Uppercase() (RangeTable) pure { host expr "unicode.Other_Uppercase" import "unicode" }
+    pub fn P() (RangeTable) pure { host expr "unicode.P" import "unicode" }
+    pub fn Pahawh_Hmong() (RangeTable) pure { host expr "unicode.Pahawh_Hmong" import "unicode" }
+    pub fn Palmyrene() (RangeTable) pure { host expr "unicode.Palmyrene" import "unicode" }
+    pub fn Pattern_Syntax() (RangeTable) pure { host expr "unicode.Pattern_Syntax" import "unicode" }
+    pub fn Pattern_White_Space() (RangeTable) pure { host expr "unicode.Pattern_White_Space" import "unicode" }
+    pub fn Pau_Cin_Hau() (RangeTable) pure { host expr "unicode.Pau_Cin_Hau" import "unicode" }
+    pub fn Pc() (RangeTable) pure { host expr "unicode.Pc" import "unicode" }
+    pub fn Pd() (RangeTable) pure { host expr "unicode.Pd" import "unicode" }
+    pub fn Pe() (RangeTable) pure { host expr "unicode.Pe" import "unicode" }
+    pub fn Pf() (RangeTable) pure { host expr "unicode.Pf" import "unicode" }
+    pub fn Phags_Pa() (RangeTable) pure { host expr "unicode.Phags_Pa" import "unicode" }
+    pub fn Phoenician() (RangeTable) pure { host expr "unicode.Phoenician" import "unicode" }
+    pub fn Pi() (RangeTable) pure { host expr "unicode.Pi" import "unicode" }
+    pub fn Po() (RangeTable) pure { host expr "unicode.Po" import "unicode" }
+    pub fn Prepended_Concatenation_Mark() (RangeTable) pure { host expr "unicode.Prepended_Concatenation_Mark" import "unicode" }
+    pub fn Ps() (RangeTable) pure { host expr "unicode.Ps" import "unicode" }
+    pub fn Psalter_Pahlavi() (RangeTable) pure { host expr "unicode.Psalter_Pahlavi" import "unicode" }
+    pub fn Punct() (RangeTable) pure { host expr "unicode.Punct" import "unicode" }
+    pub fn Quotation_Mark() (RangeTable) pure { host expr "unicode.Quotation_Mark" import "unicode" }
+    pub fn Radical() (RangeTable) pure { host expr "unicode.Radical" import "unicode" }
+    pub fn Regional_Indicator() (RangeTable) pure { host expr "unicode.Regional_Indicator" import "unicode" }
+    pub fn Rejang() (RangeTable) pure { host expr "unicode.Rejang" import "unicode" }
+    pub fn Runic() (RangeTable) pure { host expr "unicode.Runic" import "unicode" }
+    pub fn S() (RangeTable) pure { host expr "unicode.S" import "unicode" }
+    pub fn STerm() (RangeTable) pure { host expr "unicode.STerm" import "unicode" }
+    pub fn Samaritan() (RangeTable) pure { host expr "unicode.Samaritan" import "unicode" }
+    pub fn Saurashtra() (RangeTable) pure { host expr "unicode.Saurashtra" import "unicode" }
+    pub fn Sc() (RangeTable) pure { host expr "unicode.Sc" import "unicode" }
+    pub fn Sentence_Terminal() (RangeTable) pure { host expr "unicode.Sentence_Terminal" import "unicode" }
+    pub fn Sharada() (RangeTable) pure { host expr "unicode.Sharada" import "unicode" }
+    pub fn Shavian() (RangeTable) pure { host expr "unicode.Shavian" import "unicode" }
+    pub fn Siddham() (RangeTable) pure { host expr "unicode.Siddham" import "unicode" }
+    pub fn Sidetic() (RangeTable) pure { host expr "unicode.Sidetic" import "unicode" }
+    pub fn SignWriting() (RangeTable) pure { host expr "unicode.SignWriting" import "unicode" }
+    pub fn Sinhala() (RangeTable) pure { host expr "unicode.Sinhala" import "unicode" }
+    pub fn Sk() (RangeTable) pure { host expr "unicode.Sk" import "unicode" }
+    pub fn Sm() (RangeTable) pure { host expr "unicode.Sm" import "unicode" }
+    pub fn So() (RangeTable) pure { host expr "unicode.So" import "unicode" }
+    pub fn Soft_Dotted() (RangeTable) pure { host expr "unicode.Soft_Dotted" import "unicode" }
+    pub fn Sogdian() (RangeTable) pure { host expr "unicode.Sogdian" import "unicode" }
+    pub fn Sora_Sompeng() (RangeTable) pure { host expr "unicode.Sora_Sompeng" import "unicode" }
+    pub fn Soyombo() (RangeTable) pure { host expr "unicode.Soyombo" import "unicode" }
+    pub fn Space() (RangeTable) pure { host expr "unicode.Space" import "unicode" }
+    pub fn Sundanese() (RangeTable) pure { host expr "unicode.Sundanese" import "unicode" }
+    pub fn Sunuwar() (RangeTable) pure { host expr "unicode.Sunuwar" import "unicode" }
+    pub fn Syloti_Nagri() (RangeTable) pure { host expr "unicode.Syloti_Nagri" import "unicode" }
+    pub fn Symbol() (RangeTable) pure { host expr "unicode.Symbol" import "unicode" }
+    pub fn Syriac() (RangeTable) pure { host expr "unicode.Syriac" import "unicode" }
+    pub fn Tagalog() (RangeTable) pure { host expr "unicode.Tagalog" import "unicode" }
+    pub fn Tagbanwa() (RangeTable) pure { host expr "unicode.Tagbanwa" import "unicode" }
+    pub fn Tai_Le() (RangeTable) pure { host expr "unicode.Tai_Le" import "unicode" }
+    pub fn Tai_Tham() (RangeTable) pure { host expr "unicode.Tai_Tham" import "unicode" }
+    pub fn Tai_Viet() (RangeTable) pure { host expr "unicode.Tai_Viet" import "unicode" }
+    pub fn Tai_Yo() (RangeTable) pure { host expr "unicode.Tai_Yo" import "unicode" }
+    pub fn Takri() (RangeTable) pure { host expr "unicode.Takri" import "unicode" }
+    pub fn Tamil() (RangeTable) pure { host expr "unicode.Tamil" import "unicode" }
+    pub fn Tangsa() (RangeTable) pure { host expr "unicode.Tangsa" import "unicode" }
+    pub fn Tangut() (RangeTable) pure { host expr "unicode.Tangut" import "unicode" }
+    pub fn Telugu() (RangeTable) pure { host expr "unicode.Telugu" import "unicode" }
+    pub fn Terminal_Punctuation() (RangeTable) pure { host expr "unicode.Terminal_Punctuation" import "unicode" }
+    pub fn Thaana() (RangeTable) pure { host expr "unicode.Thaana" import "unicode" }
+    pub fn Thai() (RangeTable) pure { host expr "unicode.Thai" import "unicode" }
+    pub fn Tibetan() (RangeTable) pure { host expr "unicode.Tibetan" import "unicode" }
+    pub fn Tifinagh() (RangeTable) pure { host expr "unicode.Tifinagh" import "unicode" }
+    pub fn Tirhuta() (RangeTable) pure { host expr "unicode.Tirhuta" import "unicode" }
+    pub fn Title() (RangeTable) pure { host expr "unicode.Title" import "unicode" }
+    pub fn Todhri() (RangeTable) pure { host expr "unicode.Todhri" import "unicode" }
+    pub fn Tolong_Siki() (RangeTable) pure { host expr "unicode.Tolong_Siki" import "unicode" }
+    pub fn Toto() (RangeTable) pure { host expr "unicode.Toto" import "unicode" }
+    pub fn Tulu_Tigalari() (RangeTable) pure { host expr "unicode.Tulu_Tigalari" import "unicode" }
+    pub fn Ugaritic() (RangeTable) pure { host expr "unicode.Ugaritic" import "unicode" }
+    pub fn Unified_Ideograph() (RangeTable) pure { host expr "unicode.Unified_Ideograph" import "unicode" }
+    pub fn Upper() (RangeTable) pure { host expr "unicode.Upper" import "unicode" }
+    pub fn Vai() (RangeTable) pure { host expr "unicode.Vai" import "unicode" }
+    pub fn Variation_Selector() (RangeTable) pure { host expr "unicode.Variation_Selector" import "unicode" }
+    pub fn Vithkuqi() (RangeTable) pure { host expr "unicode.Vithkuqi" import "unicode" }
+    pub fn Wancho() (RangeTable) pure { host expr "unicode.Wancho" import "unicode" }
+    pub fn Warang_Citi() (RangeTable) pure { host expr "unicode.Warang_Citi" import "unicode" }
+    pub fn White_Space() (RangeTable) pure { host expr "unicode.White_Space" import "unicode" }
+    pub fn Yezidi() (RangeTable) pure { host expr "unicode.Yezidi" import "unicode" }
+    pub fn Yi() (RangeTable) pure { host expr "unicode.Yi" import "unicode" }
+    pub fn Z() (RangeTable) pure { host expr "unicode.Z" import "unicode" }
+    pub fn Zanabazar_Square() (RangeTable) pure { host expr "unicode.Zanabazar_Square" import "unicode" }
+    pub fn Zl() (RangeTable) pure { host expr "unicode.Zl" import "unicode" }
+    pub fn Zp() (RangeTable) pure { host expr "unicode.Zp" import "unicode" }
+    pub fn Zs() (RangeTable) pure { host expr "unicode.Zs" import "unicode" }
 }

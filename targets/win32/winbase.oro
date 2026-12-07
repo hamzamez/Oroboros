@@ -11,12 +11,12 @@ module windows/winbase {
     // address), answering d: a write-borrow with a result (ADR 0070). The
     // language reads nothing through s (ADR 0084), and s is the one C string whose
     // life is the process's; what they answer is an address nothing takes.
-    fn lstrlenA(p ∈ processenv.CommandLine) (r ∈ minwindef.INT) { host expr call lstrlenA stdcall lib "kernel32" }
-    fn lstrcpynA(d ∈ Array(0..255) linear, s ∈ processenv.CommandLine, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
+    pub fn lstrlenA(p ∈ processenv.CommandLine) (r ∈ minwindef.INT) { host expr call lstrlenA stdcall lib "kernel32" }
+    pub fn lstrcpynA(d ∈ Array(0..255) linear, s ∈ processenv.CommandLine, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
 
     // THE GLOBAL HEAP (TinyRetroPad's clipboard and edit buffers): GlobalAlloc(
     // flags, size) a block, GMEM_FIXED (0) its address and GMEM_ZEROINIT (64)
     // zeroed, or null; GlobalFree(block) null on success, the block on failure.
-    fn GlobalAlloc(f ∈ minwindef.UINT, n ∈ basetsd.SIZE_T) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalAlloc stdcall lib "kernel32" niche NULL }
-    fn GlobalFree(h ∈ Option(minwindef.HGLOBAL)) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalFree stdcall lib "kernel32" niche NULL }
+    pub fn GlobalAlloc(f ∈ minwindef.UINT, n ∈ basetsd.SIZE_T) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalAlloc stdcall lib "kernel32" niche NULL }
+    pub fn GlobalFree(h ∈ Option(minwindef.HGLOBAL)) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalFree stdcall lib "kernel32" niche NULL }
 }

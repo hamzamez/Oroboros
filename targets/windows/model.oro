@@ -4,8 +4,8 @@
 // Every other Win32 type name is the base's, defined through these
 // (targets/win32/basetsd.oro, minwindef.oro).
 module windows/basetsd {
-    set INT_PTR = -2^63..2^63-1
-    set UINT_PTR = 0..2^64-1
-    set LONG_PTR = -2^63..2^63-1
-    set ULONG_PTR = 0..2^64-1
+    pub set INT_PTR = -2^63..2^63-1
+    pub set UINT_PTR = 0..2^64-1
+    pub set LONG_PTR = -2^63..2^63-1
+    pub set ULONG_PTR = 0..2^64-1
 }

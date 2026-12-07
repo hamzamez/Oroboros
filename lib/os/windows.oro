@@ -43,15 +43,15 @@ provides win32 os/host {
 
     // a failure's code: Win32's, or ERROR_GEN_FAILURE (31) when a failing call
     // set none, so that 0 means success
-    fn failed(c ∈ error) (1..2^32-1) { if c == 0 { 31 } else { c } }
+    pub fn failed(c ∈ error) (1..2^32-1) { if c == 0 { 31 } else { c } }
 
     // GET ON THE STORE F : Path ⇀ B*: open ; size ; read until full or 0 ;
     // close, a Kleisli composite in A + E whose finalizer closes what it opened.
-    fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) {
+    pub fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) {
         (b, c) = readfile(path)
         if c != 0 { result.'err(c) } else { result.'ok(b) }
     }
-    fn readfile(path ∈ String) (Array(0..255) × error) {
+    pub fn readfile(path ∈ String) (Array(0..255) × error) {
         // a join point: the branches below give one value, and what
         // follows the call is written once, after the loop (ADR 0031)
         loop once = 0 {
@@ -92,7 +92,7 @@ provides win32 os/host {
     // read* : the table of sz bytes filled from h, until it is full or a read
     // answers 0 bytes (the file shrank), with how many were read and the
     // failure's code, 0 if none.
-    fn readall(h ∈ winnt.HANDLE, sz ∈ 0..2^47-9) (Array(0..255) × 0..2^48 × error) where sz <= los.max_len() {
+    pub fn readall(h ∈ winnt.HANDLE, sz ∈ 0..2^47-9) (Array(0..255) × 0..2^48 × error) where sz <= los.max_len() {
         var b := array { 0 : _ ∈ 0..sz - 1 }
         (m, e) = readinto(h, b)
         (b, m, e)
@@ -107,7 +107,7 @@ provides win32 os/host {
     // Its count is at most len(b): k ≤ n ≤ len(b) − lo each round, so
     // lo ≤ len(b) at every iteration, a relation the intervals lose across the
     // loop and Hoare's rule keeps (`invariant`, j.md §2.8); the claim is 0..2^48.
-    fn readinto(h ∈ winnt.HANDLE, b ∈ Array(0..255) linear) (0..2^48 × error) {
+    pub fn readinto(h ∈ winnt.HANDLE, b ∈ Array(0..255) linear) (0..2^48 × error) {
         loop lo = 0, got = 1, e = 0 invariant 0 <= lo && lo <= len(b) {
             e != 0 -> (lo, e)
             got == 0 || lo >= len(b) -> (lo, 0)
@@ -126,11 +126,11 @@ provides win32 os/host {
 
     // PUT ON THE STORE: create or truncate (CREATE_ALWAYS), write until all of
     // data is written, close. After it succeeds, ReadFile gives data (put-get).
-    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) {
+    pub fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) {
         c = writefile(path, data)
         if c != 0 { result.'err(c) } else { result.'ok(()) }
     }
-    fn writefile(path ∈ String, data ∈ Array(0..255)) (error) {
+    pub fn writefile(path ∈ String, data ∈ Array(0..255)) (error) {
         // a join point: the branches below give one value, and what
         // follows the call is written once, after the loop (ADR 0031)
         loop once = 0 {
@@ -158,7 +158,7 @@ provides win32 os/host {
 
     // write* : data to h, at most 2^30 bytes a call; a call that writes none
     // and reports no failure is ERROR_WRITE_FAULT (29), so the loop ends.
-    fn writeall(h ∈ winnt.HANDLE, data ∈ Array(0..255)) (error) {
+    pub fn writeall(h ∈ winnt.HANDLE, data ∈ Array(0..255)) (error) {
         loop lo = 0, put = 1, e = 0 {
             e != 0 -> e
             lo >= len(data) -> 0
@@ -185,11 +185,11 @@ provides win32 os/host {
     // THE SUM IS BUILT ONCE, AT THE TAIL, as a host call's retraction builds it
     // (errors.md §4.2): the raw outcome (n, code) crosses the joins, two
     // integers, and `case` meets the sum by case-of-case where it is used.
-    fn ReadAt(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) linear) (0..2^62 × result.Result((), error)) {
+    pub fn ReadAt(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) linear) (0..2^62 × result.Result((), error)) {
         (n, c) = readat(path, off, b)
         (n, if c != 0 { result.'err(c) } else { result.'ok(()) })
     }
-    fn readat(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) linear) (0..2^62 × error) {
+    pub fn readat(path ∈ String, off ∈ 0..2^62, b ∈ Array(0..255) linear) (0..2^62 × error) {
         // a join point: the branches below give one value, and what
         // follows the call is written once, after the loop (ADR 0031)
         loop once = 0 {
@@ -219,14 +219,14 @@ provides win32 os/host {
 
     // THE KINDS' PREDICATES, h's host half: Go-on-Windows' own map
     // (syscall.Errno.Is), so a failure lands in the kind Go gives it there.
-    fn not_found?(e ∈ error) (Bool) { e == 2 || e == 3 || e == 53 }
-    fn exists?(e ∈ error) (Bool) { e == 80 || e == 183 || e == 145 }
-    fn permission?(e ∈ error) (Bool) { e == 5 }
+    pub fn not_found?(e ∈ error) (Bool) { e == 2 || e == 3 || e == 53 }
+    pub fn exists?(e ∈ error) (Bool) { e == 80 || e == 183 || e == 145 }
+    pub fn permission?(e ∈ error) (Bool) { e == 5 }
 
     // THE COMMAND LINE: GetCommandLineA's C string, its bytes copied into a
     // table (lstrlenA, RtlMoveMemory), split by Go-on-Windows' own rule
     // (os.commandLineToArgv), each argument then text by d, as Go's are.
-    fn Args() (Array(String)) {
+    pub fn Args() (Array(String)) {
         p = processenv.GetCommandLineA()
         n0 = winbase.lstrlenA(p)
         // a command line is at most 32,767 bytes (CreateProcess's limit)
@@ -239,17 +239,17 @@ provides win32 os/host {
         (o, ends, na) = argv(cmd, n)
         alloc(array { text_of(slice(o, arg_lo(ends, j), arg_hi(ends, j))) : j ∈ 0..na - 1 })
     }
-    fn arg_lo(ends, j) { if j < 1 || j > len(ends) { 0 } else { ends[j - 1] } }
-    fn arg_hi(ends, j) { if j < 0 || j >= len(ends) { 0 } else { ends[j] } }
+    pub fn arg_lo(ends, j) { if j < 1 || j > len(ends) { 0 } else { ends[j - 1] } }
+    pub fn arg_hi(ends, j) { if j < 0 || j >= len(ends) { 0 } else { ends[j] } }
     // o[a, b) as a fresh table: argv's ends are nondecreasing in [0, len o],
     // an invariant of its writes the intervals do not keep, so each read is
     // total, 0 off the table, the identity under the invariant
-    fn slice(o ∈ Array(0..255), a, b) {
+    pub fn slice(o ∈ Array(0..255), a, b) {
         d = b - a
         n = if d < 0 { 0 } else if d > len(o) { len(o) } else { d }
         alloc(array { at(o, a + t) : t ∈ 0..n - 1 })
     }
-    fn at(o ∈ Array(0..255), i) { if i < 0 || i >= len(o) { 0 } else { o[i] } }
+    pub fn at(o ∈ Array(0..255), i) { if i < 0 || i >= len(o) { 0 } else { o[i] } }
 
     // argv as a Mealy machine over the command line's bytes (Go's readNextArg):
     // q whether inside quotes, ns the backslashes pending, inarg whether an
@@ -259,7 +259,7 @@ provides win32 os/host {
     // quotes a literal quote that leaves them (the rule prior to 2008), an odd
     // ns a literal quote. White space outside quotes ends an argument: its end
     // is recorded in `ends`, and the arguments are contiguous in o.
-    fn argv(b ∈ Array(0..255), n0) {
+    pub fn argv(b ∈ Array(0..255), n0) {
         n = if n0 > len(b) { len(b) } else if n0 < 0 { 0 } else { n0 }
         var o := array { 0 : _ ∈ 0..n }
         var ends := array { 0 : _ ∈ 0..n }
@@ -288,7 +288,7 @@ provides win32 os/host {
     // and the environment may change between two calls, so a value that grew
     // is asked again, a bounded number of times. A name holding a NUL names no
     // variable.
-    fn Getenv(k ∈ String) (String) {
+    pub fn Getenv(k ∈ String) (String) {
         // a join point: the arms below give one string (ADR 0031)
         loop once = 0 {
             else -> {
@@ -312,12 +312,12 @@ provides win32 os/host {
     }
     // one call, into a fresh table of m bytes; its name a C string, which the
     // caller's guard decides
-    fn fetch(k ∈ String, m ∈ 1..32768) where nulfree(k) {
+    pub fn fetch(k ∈ String, m ∈ 1..32768) where nulfree(k) {
         var v := array { 0 : _ ∈ 0..m - 1 }
         g = processenv.GetEnvironmentVariableA(k, v, m)
         (v, g)
     }
-    fn prefix(b ∈ Array(0..255), r) {
+    pub fn prefix(b ∈ Array(0..255), r) {
         m = if r > len(b) { len(b) } else if r < 0 { 0 } else { r }
         alloc(array { b[i] : i ∈ 0..m - 1 })
     }
@@ -326,7 +326,7 @@ provides win32 os/host {
     // its UTF-8, so valid input IS its text, and ill-formed input is repaired,
     // each maximal ill-formed subpart replaced by U+FFFD's bytes, then included.
     // The repair's guard is false only for a wrong repair.
-    fn text_of(b ∈ Array(0..255)) (String) {
+    pub fn text_of(b ∈ Array(0..255)) (String) {
         if utf8_valid(b) {
             utf8_decode(b)
         } else {
@@ -348,7 +348,7 @@ provides win32 os/host {
     // the identity on every path the invariant allows, and so is the prefix's
     // length. Past ⌊(2^47 − 13)/3⌋ input bytes the output cannot be held (the
     // bound one more was off by one, found under the contract, ADR 0113).
-    fn repair(b ∈ Array(0..255)) {
+    pub fn repair(b ∈ Array(0..255)) {
         n = len(b)
         case {
             n > (los.max_len() - 4) / 3 -> abandon("out of memory: text longer than the largest table")
@@ -392,5 +392,5 @@ provides win32 os/host {
             }
         }
     }
-    fn put(o ∈ Array(0..255) linear, i, v ∈ 0..255) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    pub fn put(o ∈ Array(0..255) linear, i, v ∈ 0..255) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
 }

@@ -291,6 +291,14 @@ type Target struct {
 	// companion may live in another file or layer (emit/companion.go).
 	Includes map[string][]string
 
+	// Interface is each target module's interface, the names it marks `pub` (ADR 0078, as every module's): a member
+	// not in it is the target's own, which its definitions use and no program may name (Hides). A module that marks
+	// none hides every member, as a program's library does.
+	Interface map[string]map[string]bool
+	// Members is each target module's members, what its block declares that a program may name; a declaration outside
+	// every module block is the target's realization or a type named by its whole path, no module's member here
+	Members map[string]map[string]bool
+
 	// ArrayType is how this target spells an array of something — `[]%s` on Go,
 	// `%s[]` on Java. One declaration replaces an entry per element type.
 	// Empty means the target has no types to spell (JavaScript, windows).
@@ -1232,6 +1240,13 @@ func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []s
 				// failed ended the file's walk in silence, so a library's native fast
 				// path could disappear with no diagnostic (theories.md §10.1, D1).
 				for _, inner := range t.Kids[3:] {
+					out.noteMembers(inner, mod)
+					if formWord(inner) == "pub" {
+						if err := out.notePub(inner, mod, fp); err != nil {
+							return err
+						}
+						continue
+					}
 					if err := out.declare(inner, mod, fp); err != nil {
 						return err
 					}
@@ -2278,6 +2293,49 @@ func (tg *Target) Realizes(n string) bool {
 	return err == nil
 }
 
+// noteMembers records what a module block's form declares that a program may name: the module's members.
+func (tg *Target) noteMembers(f *core.Term, mod string) {
+	for _, n := range core.ItemNames(f) {
+		if tg.Members == nil {
+			tg.Members = map[string]map[string]bool{}
+		}
+		if tg.Members[mod] == nil {
+			tg.Members[mod] = map[string]bool{}
+		}
+		tg.Members[mod][n] = true
+	}
+}
+
+// notePub records a `(pub NAME…)` form of module mod: the module's interface (ADR 0078).
+func (tg *Target) notePub(f *core.Term, mod, path string) error {
+	if tg.Interface == nil {
+		tg.Interface = map[string]map[string]bool{}
+	}
+	if tg.Interface[mod] == nil {
+		tg.Interface[mod] = map[string]bool{}
+	}
+	for _, k := range f.Kids[1:] {
+		if k.Kind != core.KName {
+			return fmt.Errorf("%s: `pub` marks names, got %s", path, k)
+		}
+		tg.Interface[mod][k.Name] = true
+	}
+	return nil
+}
+
+// Hides says name is a member of the target's module path, declared in its block, that the module does not make `pub`
+// (ADR 0078, as every module's): the target's own, which no program may name. A module that marks nothing hides every
+// member. A name that is no member is not hidden: it is unbound, or the target's top-level declaration. PlantTargetPubUnread hides nothing, as before.
+func (tg *Target) Hides(path, name string) bool {
+	if PlantTargetPubUnread || path == "" {
+		return false
+	}
+	return tg.Members[path][name] && !tg.Interface[path][name]
+}
+
+// PlantTargetPubUnread reads no target module's interface: every member is every program's, as before.
+var PlantTargetPubUnread bool
+
 // ResolveBackend answers which code generator compiles this target.
 //
 // Declared wins. Otherwise the target's own name, when that names a backend —
@@ -2543,6 +2601,28 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	// a repeat is not a mistake: two layers may both know that `*os.File` reads.
 	// That is why this is an append rather than a `combineMap` -- there is no
 	// collision to detect, because there is no disagreement expressible.
+	for mod, names := range o.Members {
+		if tg.Members == nil {
+			tg.Members = map[string]map[string]bool{}
+		}
+		if tg.Members[mod] == nil {
+			tg.Members[mod] = map[string]bool{}
+		}
+		for n := range names {
+			tg.Members[mod][n] = true
+		}
+	}
+	for mod, names := range o.Interface {
+		if tg.Interface == nil {
+			tg.Interface = map[string]map[string]bool{}
+		}
+		if tg.Interface[mod] == nil {
+			tg.Interface[mod] = map[string]bool{}
+		}
+		for n := range names {
+			tg.Interface[mod][n] = true
+		}
+	}
 	for mod, incs := range o.Includes {
 		if tg.Includes == nil {
 			tg.Includes = map[string][]string{}
@@ -4106,9 +4186,14 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 		}
 	}
 	for _, inner := range f.Kids[2:] {
+		frag.noteMembers(inner, mod)
 		switch formWord(inner) {
 		case "module":
 			if err := declareModule(frag, inner, mod, path); err != nil {
+				return err
+			}
+		case "pub":
+			if err := frag.notePub(inner, mod, path); err != nil {
 				return err
 			}
 		case "include":

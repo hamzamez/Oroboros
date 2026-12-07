@@ -8,69 +8,69 @@
 // namespace call and a qualified name have the same shape. Methods on values
 // do not — see array.oro.
 module js/Math {
-    fn floor(a ∈ F64) (F64) pure { host expr "Math.floor(${a})" }
-    fn ceil(a ∈ F64) (F64) pure { host expr "Math.ceil(${a})" }
-    fn round(a ∈ F64) (F64) pure { host expr "Math.round(${a})" }
-    fn trunc(a ∈ F64) (F64) pure { host expr "Math.trunc(${a})" }
-    fn abs(a ∈ F64) (F64) pure { host expr "Math.abs(${a})" }
-    fn sign(a ∈ F64) (F64) pure { host expr "Math.sign(${a})" }
-    fn sqrt(a ∈ F64) (F64) pure { host expr "Math.sqrt(${a})" }
-    fn cbrt(a ∈ F64) (F64) pure { host expr "Math.cbrt(${a})" }
-    fn pow(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.pow(${a}, ${b})" }
-    fn exp(a ∈ F64) (F64) pure { host expr "Math.exp(${a})" }
-    fn log(a ∈ F64) (F64) pure { host expr "Math.log(${a})" }
-    fn log2(a ∈ F64) (F64) pure { host expr "Math.log2(${a})" }
-    fn log10(a ∈ F64) (F64) pure { host expr "Math.log10(${a})" }
-    fn sin(a ∈ F64) (F64) pure { host expr "Math.sin(${a})" }
-    fn cos(a ∈ F64) (F64) pure { host expr "Math.cos(${a})" }
-    fn tan(a ∈ F64) (F64) pure { host expr "Math.tan(${a})" }
-    fn atan2(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.atan2(${a}, ${b})" }
-    fn hypot(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.hypot(${a}, ${b})" }
-    fn min(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.min(${a}, ${b})" }
-    fn max(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.max(${a}, ${b})" }
-    fn PI() (F64) pure { host expr "Math.PI" }
-    fn E() (F64) pure { host expr "Math.E" }
+    pub fn floor(a ∈ F64) (F64) pure { host expr "Math.floor(${a})" }
+    pub fn ceil(a ∈ F64) (F64) pure { host expr "Math.ceil(${a})" }
+    pub fn round(a ∈ F64) (F64) pure { host expr "Math.round(${a})" }
+    pub fn trunc(a ∈ F64) (F64) pure { host expr "Math.trunc(${a})" }
+    pub fn abs(a ∈ F64) (F64) pure { host expr "Math.abs(${a})" }
+    pub fn sign(a ∈ F64) (F64) pure { host expr "Math.sign(${a})" }
+    pub fn sqrt(a ∈ F64) (F64) pure { host expr "Math.sqrt(${a})" }
+    pub fn cbrt(a ∈ F64) (F64) pure { host expr "Math.cbrt(${a})" }
+    pub fn pow(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.pow(${a}, ${b})" }
+    pub fn exp(a ∈ F64) (F64) pure { host expr "Math.exp(${a})" }
+    pub fn log(a ∈ F64) (F64) pure { host expr "Math.log(${a})" }
+    pub fn log2(a ∈ F64) (F64) pure { host expr "Math.log2(${a})" }
+    pub fn log10(a ∈ F64) (F64) pure { host expr "Math.log10(${a})" }
+    pub fn sin(a ∈ F64) (F64) pure { host expr "Math.sin(${a})" }
+    pub fn cos(a ∈ F64) (F64) pure { host expr "Math.cos(${a})" }
+    pub fn tan(a ∈ F64) (F64) pure { host expr "Math.tan(${a})" }
+    pub fn atan2(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.atan2(${a}, ${b})" }
+    pub fn hypot(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.hypot(${a}, ${b})" }
+    pub fn min(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.min(${a}, ${b})" }
+    pub fn max(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.max(${a}, ${b})" }
+    pub fn PI() (F64) pure { host expr "Math.PI" }
+    pub fn E() (F64) pure { host expr "Math.E" }
     // Two calls, two answers. An `expr` that is NOT pure, which is the case
     // that kills the tempting "expr means pure" heuristic (effects.md §3).
-    fn random() (F64) { host expr "Math.random()" }
+    pub fn random() (F64) { host expr "Math.random()" }
 }
 
 module js/JSON {
-    fn stringify(a ∈ Any) (String) pure { host expr "JSON.stringify(${a})" }
-    fn stringify2(a ∈ Any, b ∈ Any, c ∈ Any) (String) pure {
+    pub fn stringify(a ∈ Any) (String) pure { host expr "JSON.stringify(${a})" }
+    pub fn stringify2(a ∈ Any, b ∈ Any, c ∈ Any) (String) pure {
         host expr "JSON.stringify(${a}, ${b}, ${c})"
     }
-    fn parse(a ∈ String) (Any) pure { host expr "JSON.parse(${a})" }
+    pub fn parse(a ∈ String) (Any) pure { host expr "JSON.parse(${a})" }
 }
 
 module js/Object {
-    fn keys(a ∈ Any) (Any) pure { host expr "Object.keys(${a})" }
-    fn values(a ∈ Any) (Any) pure { host expr "Object.values(${a})" }
-    fn entries(a ∈ Any) (Any) pure { host expr "Object.entries(${a})" }
-    fn assign(a ∈ Any, b ∈ Any) (Any) { host stmt "Object.assign(${a}, ${b})" }
-    fn freeze(a ∈ Any) (Any) { host stmt "Object.freeze(${a})" }
-    fn create(a ∈ Any) (Any) { host expr "Object.create(${a})" }
-    fn hasOwn(a ∈ Any, b ∈ String) (Bool) pure { host expr "Object.hasOwn(${a}, ${b})" }
+    pub fn keys(a ∈ Any) (Any) pure { host expr "Object.keys(${a})" }
+    pub fn values(a ∈ Any) (Any) pure { host expr "Object.values(${a})" }
+    pub fn entries(a ∈ Any) (Any) pure { host expr "Object.entries(${a})" }
+    pub fn assign(a ∈ Any, b ∈ Any) (Any) { host stmt "Object.assign(${a}, ${b})" }
+    pub fn freeze(a ∈ Any) (Any) { host stmt "Object.freeze(${a})" }
+    pub fn create(a ∈ Any) (Any) { host expr "Object.create(${a})" }
+    pub fn hasOwn(a ∈ Any, b ∈ String) (Bool) pure { host expr "Object.hasOwn(${a}, ${b})" }
 }
 
 module js/Number {
-    fn isInteger(a ∈ Any) (Bool) pure { host expr "Number.isInteger(${a})" }
-    fn isSafeInteger(a ∈ Any) (Bool) pure { host expr "Number.isSafeInteger(${a})" }
-    fn parseFloat(a ∈ String) (F64) pure { host expr "Number.parseFloat(${a})" }
-    fn toFixed(a ∈ F64, b ∈ F64) (String) pure { host expr "${a}.toFixed(${b})" }
-    fn `MAX_SAFE_INTEGER`() (F64) pure { host expr "Number.MAX_SAFE_INTEGER" }
-    fn EPSILON() (F64) pure { host expr "Number.EPSILON" }
+    pub fn isInteger(a ∈ Any) (Bool) pure { host expr "Number.isInteger(${a})" }
+    pub fn isSafeInteger(a ∈ Any) (Bool) pure { host expr "Number.isSafeInteger(${a})" }
+    pub fn parseFloat(a ∈ String) (F64) pure { host expr "Number.parseFloat(${a})" }
+    pub fn toFixed(a ∈ F64, b ∈ F64) (String) pure { host expr "${a}.toFixed(${b})" }
+    pub fn `MAX_SAFE_INTEGER`() (F64) pure { host expr "Number.MAX_SAFE_INTEGER" }
+    pub fn EPSILON() (F64) pure { host expr "Number.EPSILON" }
 }
 
 module js/console {
-    fn log(a ∈ Any) (Any) { host stmt "console.log(${a})" }
-    fn log2(a ∈ Any, b ∈ Any) (Any) { host stmt "console.log(${a}, ${b})" }
-    fn error(a ∈ Any) (Any) { host stmt "console.error(${a})" }
-    fn warn(a ∈ Any) (Any) { host stmt "console.warn(${a})" }
-    fn time(a ∈ String) (Any) { host stmt "console.time(${a})" }
-    fn timeEnd(a ∈ String) (Any) { host stmt "console.timeEnd(${a})" }
+    pub fn log(a ∈ Any) (Any) { host stmt "console.log(${a})" }
+    pub fn log2(a ∈ Any, b ∈ Any) (Any) { host stmt "console.log(${a}, ${b})" }
+    pub fn error(a ∈ Any) (Any) { host stmt "console.error(${a})" }
+    pub fn warn(a ∈ Any) (Any) { host stmt "console.warn(${a})" }
+    pub fn time(a ∈ String) (Any) { host stmt "console.time(${a})" }
+    pub fn timeEnd(a ∈ String) (Any) { host stmt "console.timeEnd(${a})" }
 }
 
 module js/Date {
-    fn now() (F64) { host expr "Date.now()" }
+    pub fn now() (F64) { host expr "Date.now()" }
 }

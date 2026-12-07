@@ -7,14 +7,14 @@ module windows/lent {
     use windows/winuser
 
     // WM_CREATE's window name, at most len(b) - 1 bytes of it and a 0, into b; its whole length.
-    fn CreateName(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (minwindef.INT)
+    pub fn CreateName(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (minwindef.INT)
             where winuser.message(m, w, l) && m == 1 && len(b) >= 1 && len(b) <= 2^31-1 {
         c = winuser.Create(m, w, l)
         ignore(winnt.lstrcpy(b, llvm.pointer_of(c.lpszName), len(b)))
         winnt.lstrlen(llvm.pointer_of(c.lpszName))
     }
     // WM_COPYDATA's bytes into b, where they fit; how many they are.
-    fn CopyData(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (0..2^32-1) where winuser.message(m, w, l) && m == 74 {
+    pub fn CopyData(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM, b ∈ Array(0..255) linear) (0..2^32-1) where winuser.message(m, w, l) && m == 74 {
         c = winuser.CopyData(m, w, l)
         if c.cbData <= len(b) { winnt.Copy(b, llvm.pointer_of(c.lpData), c.cbData) }
         c.cbData

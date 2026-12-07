@@ -36,78 +36,78 @@
 // FormatFloat's.
 module go/encoding/base64 {
     use result
-    set Encoding = host "*base64.Encoding"
-    set CorruptInputError = host "base64.CorruptInputError"
+    pub set Encoding = host "*base64.Encoding"
+    pub set CorruptInputError = host "base64.CorruptInputError"
 
-    StdPadding ∈ set { 61 } = host "base64.StdPadding" import "encoding/base64"
-    NoPadding ∈ set { -1 } = host "base64.NoPadding" import "encoding/base64"
+    pub StdPadding ∈ set { 61 } = host "base64.StdPadding" import "encoding/base64"
+    pub NoPadding ∈ set { -1 } = host "base64.NoPadding" import "encoding/base64"
 
-    fn NewEncoding(encoder ∈ bytestring) (Encoding) pure
+    pub fn NewEncoding(encoder ∈ bytestring) (Encoding) pure
             where len(bytes_of_string(encoder)) == 64 &&
                 (∀ i ∈ 0..63 : bytes_of_string(encoder)[i] < 128 && bytes_of_string(encoder)[i] != 10 &&
                     bytes_of_string(encoder)[i] != 13 && bytes_of_string(encoder)[i] != 61) &&
                 (∀ i ∈ 0..63 : ∀ j ∈ 0..i-1 : bytes_of_string(encoder)[j] != bytes_of_string(encoder)[i]) {
         host expr "base64.NewEncoding(${encoder})" import "encoding/base64"
     }
-    fn StdEncoding() (Encoding) pure { host expr "base64.StdEncoding" import "encoding/base64" }
-    fn URLEncoding() (Encoding) pure { host expr "base64.URLEncoding" import "encoding/base64" }
-    fn RawStdEncoding() (Encoding) pure { host expr "base64.RawStdEncoding" import "encoding/base64" }
-    fn RawURLEncoding() (Encoding) pure { host expr "base64.RawURLEncoding" import "encoding/base64" }
+    pub fn StdEncoding() (Encoding) pure { host expr "base64.StdEncoding" import "encoding/base64" }
+    pub fn URLEncoding() (Encoding) pure { host expr "base64.URLEncoding" import "encoding/base64" }
+    pub fn RawStdEncoding() (Encoding) pure { host expr "base64.RawStdEncoding" import "encoding/base64" }
+    pub fn RawURLEncoding() (Encoding) pure { host expr "base64.RawURLEncoding" import "encoding/base64" }
 
     // NOT pure: each a fresh stream with mutable state (hex.NewEncoder's reason).
-    fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+    pub fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
         host expr "base64.NewEncoder(${enc}, ${w})" import "encoding/base64"
     }
-    fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader) (`go/io`.Reader) {
+    pub fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader) (`go/io`.Reader) {
         host expr "base64.NewDecoder(${enc}, ${r})" import "encoding/base64"
     }
 
     module Encoding {
         use result
-        fn EncodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
+        pub fn EncodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
                 where 0 <= n && n <= 6917529027641081853
                 ensure 4 * (n / 3) <= r && r <= 4 * ((n + 2) / 3) {
             host expr "${self}.EncodedLen(${n})" import "encoding/base64"
         }
-        fn DecodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
+        pub fn DecodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
                 where 0 <= n ensure 3 * (n / 4) <= r && r <= 3 * (n / 4) + 2 {
             host expr "${self}.DecodedLen(${n})" import "encoding/base64"
         }
         // A WRITE-BORROW: E(src) into dst[0, EncodedLen(len src)).
-        fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
+        pub fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
                 where 4 * ((len(src) + 2) / 3) <= len(dst) ensure len(dst') == len(dst) && src' == src {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base64"
         }
-        fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+        pub fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base64"
         }
-        fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
+        pub fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
             host expr "${self}.EncodeToString(${src})" import "encoding/base64"
         }
         // A PARTIAL SUCCESS: the bytes decoded before a bad one come with the error.
-        fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+        pub fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (n ∈ 0..2^63-1, r ∈ result.result((), error))
                 where 3 * (len(src) / 4) + 2 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
             host expr "${self}.Decode(${dst}, ${src})" import "encoding/base64"
         }
-        fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+        pub fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base64"
         }
-        fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
+        pub fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
             host expr "${self}.DecodeString(${s})" import "encoding/base64"
         }
         // Methods of the value type, called through the pointer: Go's method set
         // of *T holds T's (the spec's "Method sets").
-        fn Strict(self ∈ Encoding) (Encoding) pure { host expr "${self}.Strict()" import "encoding/base64" }
-        fn WithPadding(self ∈ Encoding, padding ∈ -2^31..2^31-1) (Encoding) pure
+        pub fn Strict(self ∈ Encoding) (Encoding) pure { host expr "${self}.Strict()" import "encoding/base64" }
+        pub fn WithPadding(self ∈ Encoding, padding ∈ -2^31..2^31-1) (Encoding) pure
                 where -1 <= padding && padding <= -1 {
             host expr "${self}.WithPadding(int32(${padding}))" import "encoding/base64"
         }
     }
 
     module CorruptInputError {
-        fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "encoding/base64" }
+        pub fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "encoding/base64" }
     }
 }

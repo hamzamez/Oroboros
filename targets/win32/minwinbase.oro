@@ -6,7 +6,7 @@ module windows/minwinbase {
 
     // typedef struct _SYSTEMTIME { WORD wYear; WORD wMonth; WORD wDayOfWeek;
     // WORD wDay; WORD wHour; WORD wMinute; WORD wSecond; WORD wMilliseconds; }
-    set SYSTEMTIME = record {
+    pub set SYSTEMTIME = record {
         wYear ∈ minwindef.WORD, wMonth ∈ minwindef.WORD, wDayOfWeek ∈ minwindef.WORD, wDay ∈ minwindef.WORD,
         wHour ∈ minwindef.WORD, wMinute ∈ minwindef.WORD, wSecond ∈ minwindef.WORD, wMilliseconds ∈ minwindef.WORD
     }
@@ -18,7 +18,7 @@ module windows/minwinbase {
     // CHAR cFileName[MAX_PATH]; CHAR cAlternateFileName[14]; }: the two names are
     // inline arrays (ADR 0136 item 3), tables of their declarators' lengths, each
     // a C string.
-    set WIN32_FIND_DATAA = record {
+    pub set WIN32_FIND_DATAA = record {
         dwFileAttributes ∈ minwindef.DWORD,
         ftCreationTime ∈ minwindef.FILETIME, ftLastAccessTime ∈ minwindef.FILETIME, ftLastWriteTime ∈ minwindef.FILETIME,
         nFileSizeHigh ∈ minwindef.DWORD, nFileSizeLow ∈ minwindef.DWORD,

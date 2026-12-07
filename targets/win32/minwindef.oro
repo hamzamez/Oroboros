@@ -8,23 +8,23 @@ module windows/minwindef {
     use windows/basetsd
     use windows/winnt
 
-    set DWORD = 0..2^32-1          // typedef unsigned long DWORD (long is 32 bits on both models)
-    set ULONG = 0..2^32-1          // typedef unsigned long ULONG
-    set BOOL = -2^31..2^31-1       // typedef int BOOL
-    set BYTE = 0..255              // typedef unsigned char BYTE
-    set WORD = 0..2^16-1           // typedef unsigned short WORD
-    set INT = -2^31..2^31-1        // typedef int INT
-    set UINT = 0..2^32-1           // typedef unsigned int UINT
-    set WPARAM = basetsd.UINT_PTR  // typedef UINT_PTR WPARAM
-    set LPARAM = basetsd.LONG_PTR  // typedef LONG_PTR LPARAM
-    set LRESULT = basetsd.LONG_PTR // typedef LONG_PTR LRESULT
-    set ATOM = WORD                // typedef WORD ATOM
-    set HGLOBAL = host "HGLOBAL__*" // typedef HANDLE HGLOBAL, a kind of its own: what GlobalAlloc answers and the dialogs give
-    set HINSTANCE = host "HINSTANCE__*" // DECLARE_HANDLE(HINSTANCE) (ADR 0146)
-    set HMODULE = HINSTANCE        // typedef HINSTANCE HMODULE
+    pub set DWORD = 0..2^32-1          // typedef unsigned long DWORD (long is 32 bits on both models)
+    pub set ULONG = 0..2^32-1          // typedef unsigned long ULONG
+    pub set BOOL = -2^31..2^31-1       // typedef int BOOL
+    pub set BYTE = 0..255              // typedef unsigned char BYTE
+    pub set WORD = 0..2^16-1           // typedef unsigned short WORD
+    pub set INT = -2^31..2^31-1        // typedef int INT
+    pub set UINT = 0..2^32-1           // typedef unsigned int UINT
+    pub set WPARAM = basetsd.UINT_PTR  // typedef UINT_PTR WPARAM
+    pub set LPARAM = basetsd.LONG_PTR  // typedef LONG_PTR LPARAM
+    pub set LRESULT = basetsd.LONG_PTR // typedef LONG_PTR LRESULT
+    pub set ATOM = WORD                // typedef WORD ATOM
+    pub set HGLOBAL = host "HGLOBAL__*" // typedef HANDLE HGLOBAL, a kind of its own: what GlobalAlloc answers and the dialogs give
+    pub set HINSTANCE = host "HINSTANCE__*" // DECLARE_HANDLE(HINSTANCE) (ADR 0146)
+    pub set HMODULE = HINSTANCE        // typedef HINSTANCE HMODULE
 
     // typedef struct _FILETIME { DWORD dwLowDateTime; DWORD dwHighDateTime; }: a
     // count of 100 ns since 1601, its two halves.
-    set FILETIME = record { dwLowDateTime ∈ DWORD, dwHighDateTime ∈ DWORD }
+    pub set FILETIME = record { dwLowDateTime ∈ DWORD, dwHighDateTime ∈ DWORD }
     repr FILETIME c(dwLowDateTime, dwHighDateTime)
 }

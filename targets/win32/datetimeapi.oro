@@ -9,19 +9,19 @@ module windows/datetimeapi {
     use windows/minwindef
     use windows/winnt
 
-    fn GetDateFormatA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, d ∈ Option(ptr), p ∈ String, b ∈ Array(0..255) linear, n ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(p) && n >= 0 && n <= len(b) {
+    pub fn GetDateFormatA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, d ∈ Option(ptr), p ∈ String, b ∈ Array(0..255) linear, n ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(p) && n >= 0 && n <= len(b) {
         host expr call GetDateFormatA stdcall lib "kernel32"
     }
-    fn GetTimeFormatA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, t ∈ Option(ptr), p ∈ String, b ∈ Array(0..255) linear, n ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(p) && n >= 0 && n <= len(b) {
+    pub fn GetTimeFormatA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, t ∈ Option(ptr), p ∈ String, b ∈ Array(0..255) linear, n ∈ minwindef.INT) (r ∈ minwindef.INT) where nulfree(p) && n >= 0 && n <= len(b) {
         host expr call GetTimeFormatA stdcall lib "kernel32"
     }
 
     // AT THE LOCALE'S OWN FORMAT, lpFormat NULL: each function's member there (ADR 0141), the date and the time a SYSTEMTIME by its
     // const T* (ADR 0130), the buffer and its count one table (ADR 0132). f chooses among the locale's own (DATE_SHORTDATE 1).
-    fn GetDateDefaultA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, d ∈ minwinbase.SYSTEMTIME, b ∈ Array(0..255) linear) (r ∈ minwindef.INT) where len(b) <= 2^31-1 {
+    pub fn GetDateDefaultA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, d ∈ minwinbase.SYSTEMTIME, b ∈ Array(0..255) linear) (r ∈ minwindef.INT) where len(b) <= 2^31-1 {
         host expr call GetDateFormatA(l, f, &d, NULL, b, len(b)) stdcall lib "kernel32"
     }
-    fn GetTimeDefaultA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, t ∈ minwinbase.SYSTEMTIME, b ∈ Array(0..255) linear) (r ∈ minwindef.INT) where len(b) <= 2^31-1 {
+    pub fn GetTimeDefaultA(l ∈ winnt.LCID, f ∈ minwindef.DWORD, t ∈ minwinbase.SYSTEMTIME, b ∈ Array(0..255) linear) (r ∈ minwindef.INT) where len(b) <= 2^31-1 {
         host expr call GetTimeFormatA(l, f, &t, NULL, b, len(b)) stdcall lib "kernel32"
     }
 }

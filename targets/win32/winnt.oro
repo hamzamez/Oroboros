@@ -5,36 +5,36 @@
 module windows/winnt {
     use windows/basetsd
 
-    set HANDLE = host "void*"           // typedef PVOID HANDLE: no kind of its own (ADR 0146)
-    set LPSTR = host "CHAR*"            // typedef CHAR *LPSTR, at a result: an address no call here takes
-    set SHORT = -2^15..2^15-1           // typedef short SHORT
-    set LONG = -2^31..2^31-1            // typedef long LONG
-    set LONGLONG = -2^63..2^63-1        // typedef __int64 LONGLONG
-    set ULONGLONG = 0..2^64-1           // typedef unsigned __int64 ULONGLONG
-    set DWORDLONG = ULONGLONG           // typedef ULONGLONG DWORDLONG
-    set LCID = 0..2^32-1                // typedef DWORD LCID
+    pub set HANDLE = host "void*"           // typedef PVOID HANDLE: no kind of its own (ADR 0146)
+    pub set LPSTR = host "CHAR*"            // typedef CHAR *LPSTR, at a result: an address no call here takes
+    pub set SHORT = -2^15..2^15-1           // typedef short SHORT
+    pub set LONG = -2^31..2^31-1            // typedef long LONG
+    pub set LONGLONG = -2^63..2^63-1        // typedef __int64 LONGLONG
+    pub set ULONGLONG = 0..2^64-1           // typedef unsigned __int64 ULONGLONG
+    pub set DWORDLONG = ULONGLONG           // typedef ULONGLONG DWORDLONG
+    pub set LCID = 0..2^32-1                // typedef DWORD LCID
     // typedef union _LARGE_INTEGER { struct { DWORD LowPart; LONG HighPart; };
     // LONGLONG QuadPart; } LARGE_INTEGER: eight bytes, read as its QuadPart.
-    set LARGE_INTEGER = LONGLONG
+    pub set LARGE_INTEGER = LONGLONG
 
     // RtlMoveMemory(destination, source, length), void, which moves length bytes as
     // through a copy. A statement over a buffer (ADR 0070): d is written, s left as it
     // was and no part of it kept, and the two owned separately, so two segments of one
     // buffer are lent where they are apart (ADR 0084 item 6, emit/segment.go). winnt.h's
     // macro is memmove; kernel32's export of the name is a function.
-    fn RtlMoveMemory(d ∈ Array(0..255) linear, s ∈ Array(0..255)) ()
+    pub fn RtlMoveMemory(d ∈ Array(0..255) linear, s ∈ Array(0..255)) ()
             where len(d) <= sup(basetsd.SIZE_T) && len(s) == len(d) ensure s' == s && s' ↦ _ {
         host stmt call RtlMoveMemory(d, s, len(d)) stdcall lib "kernel32"
     }
     // the same by its C prototype, addresses, which only a target's own have: the
     // readers of what a message lends are members of it (ADR 0200, 0141)
-    fn MoveMemory(d ∈ ptr, s ∈ ptr, n ∈ basetsd.SIZE_T) (Bool) { host stmt call RtlMoveMemory stdcall lib "kernel32" }
+    pub fn MoveMemory(d ∈ ptr, s ∈ ptr, n ∈ basetsd.SIZE_T) (Bool) { host stmt call RtlMoveMemory stdcall lib "kernel32" }
     // what an address's terms call (lent.oro): bytes at one, and a C string at one
-    fn Copy(d ∈ Array(0..255) linear, s ∈ ptr, n ∈ basetsd.SIZE_T) () where n <= len(d) { host stmt call RtlMoveMemory stdcall lib "kernel32" }
-    fn lstrcpy(d ∈ Array(0..255) linear, s ∈ ptr, n ∈ LONG) (r ∈ LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
-    fn lstrlen(p ∈ ptr) (r ∈ LONG) { host expr call lstrlenA stdcall lib "kernel32" }
+    pub fn Copy(d ∈ Array(0..255) linear, s ∈ ptr, n ∈ basetsd.SIZE_T) () where n <= len(d) { host stmt call RtlMoveMemory stdcall lib "kernel32" }
+    pub fn lstrcpy(d ∈ Array(0..255) linear, s ∈ ptr, n ∈ LONG) (r ∈ LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
+    pub fn lstrlen(p ∈ ptr) (r ∈ LONG) { host expr call lstrlenA stdcall lib "kernel32" }
     // RtlZeroMemory(destination, length) writes length zero bytes. winnt.h's
     // macro is memset; kernel32's export of the name is a function, so no C
     // runtime's memset is linked.
-    fn RtlZeroMemory(p ∈ ptr, n ∈ basetsd.SIZE_T) (Bool) { host stmt call RtlZeroMemory stdcall lib "kernel32" }
+    pub fn RtlZeroMemory(p ∈ ptr, n ∈ basetsd.SIZE_T) (Bool) { host stmt call RtlZeroMemory stdcall lib "kernel32" }
 }

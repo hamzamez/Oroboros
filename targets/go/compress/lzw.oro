@@ -15,12 +15,12 @@
 // literal code width in [2, 8]: Reader and Writer must agree on both. LSB and
 // MSB are the Order's two values, read as the integers they are.
 module go/compress/lzw {
-    LSB ∈ set { 0 } = host "int(lzw.LSB)" import "compress/lzw"
-    MSB ∈ set { 1 } = host "int(lzw.MSB)" import "compress/lzw"
-    fn NewWriter(w ∈ `go/io`.Writer, order ∈ 0..1, litWidth ∈ Word) (`go/io`.WriteCloser) where 2 <= litWidth && litWidth <= 8 {
+    pub LSB ∈ set { 0 } = host "int(lzw.LSB)" import "compress/lzw"
+    pub MSB ∈ set { 1 } = host "int(lzw.MSB)" import "compress/lzw"
+    pub fn NewWriter(w ∈ `go/io`.Writer, order ∈ 0..1, litWidth ∈ Word) (`go/io`.WriteCloser) where 2 <= litWidth && litWidth <= 8 {
         host expr "lzw.NewWriter(${w}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"
     }
-    fn NewReader(r ∈ `go/io`.Reader, order ∈ 0..1, litWidth ∈ Word) (`go/io`.ReadCloser) where 2 <= litWidth && litWidth <= 8 {
+    pub fn NewReader(r ∈ `go/io`.Reader, order ∈ 0..1, litWidth ∈ Word) (`go/io`.ReadCloser) where 2 <= litWidth && litWidth <= 8 {
         host expr "lzw.NewReader(${r}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"
     }
 }

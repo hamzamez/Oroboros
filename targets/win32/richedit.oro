@@ -20,11 +20,11 @@ module windows/richedit {
     use windows/winuser
 
     // typedef struct _charrange { LONG cpMin; LONG cpMax; } CHARRANGE
-    set CHARRANGE = record { cpMin ∈ winnt.LONG, cpMax ∈ winnt.LONG }
+    pub set CHARRANGE = record { cpMin ∈ winnt.LONG, cpMax ∈ winnt.LONG }
     repr CHARRANGE c(cpMin, cpMax) pack(4)
     // typedef struct _formatrange { HDC hdc; HDC hdcTarget; RECT rc; RECT rcPage;
     // CHARRANGE chrg; } FORMATRANGE
-    set FORMATRANGE = record {
+    pub set FORMATRANGE = record {
         hdc ∈ windef.HDC, hdcTarget ∈ windef.HDC, rc ∈ windef.RECT, rcPage ∈ windef.RECT, chrg ∈ CHARRANGE
     }
     repr FORMATRANGE c(hdc, hdcTarget, rc, rcPage, chrg) pack(4)
@@ -33,48 +33,48 @@ module windows/richedit {
     // an address to read at to a tooltip, so a member is of its class's windows and no others. Create is
     // CreateWindowExA at the class "RICHEDIT50W", Msftedit.dll's, the menu, the instance and the parameter NULL; window is its HWND, what every
     // window's function takes.
-    set RICHEDIT = host "RICHEDIT__*"
-    fn window(w ∈ RICHEDIT) (windef.HWND) pure { host expr "getelementptr i8, ${w}, i64 0" }
-    fn Create(xs ∈ minwindef.DWORD, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, p ∈ Option(windef.HWND)) (r ∈ Option(RICHEDIT)) where nulfree(t) {
+    pub set RICHEDIT = host "RICHEDIT__*"
+    pub fn window(w ∈ RICHEDIT) (windef.HWND) pure { host expr "getelementptr i8, ${w}, i64 0" }
+    pub fn Create(xs ∈ minwindef.DWORD, t ∈ String, s ∈ minwindef.DWORD, x ∈ minwindef.INT, y ∈ minwindef.INT, cx ∈ minwindef.INT, cy ∈ minwindef.INT, p ∈ Option(windef.HWND)) (r ∈ Option(RICHEDIT)) where nulfree(t) {
         host expr call CreateWindowExA(xs, "RICHEDIT50W", t, s, x, y, cx, cy, p, NULL, NULL, NULL) stdcall lib "user32" niche NULL
     }
 
     // EM_EXGETSEL (WM_USER + 52): the selection, into the CHARRANGE at lParam
-    fn ExGetSel(w ∈ RICHEDIT) (cr ∈ CHARRANGE, r ∈ minwindef.LRESULT) {
+    pub fn ExGetSel(w ∈ RICHEDIT) (cr ∈ CHARRANGE, r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1076, 0, &cr) stdcall lib "user32"
     }
     // EM_EXSETSEL (WM_USER + 55): select cr, read from lParam; answers the
     // selection's end
-    fn ExSetSel(w ∈ RICHEDIT, cr ∈ CHARRANGE) (r ∈ minwindef.LRESULT) {
+    pub fn ExSetSel(w ∈ RICHEDIT, cr ∈ CHARRANGE) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1079, 0, &cr) stdcall lib "user32"
     }
     // EM_SETSEL (0x00B1): the characters lo..hi selected, hi −1 for the end
-    fn SetSel(w ∈ RICHEDIT, lo ∈ minwindef.WPARAM, hi ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+    pub fn SetSel(w ∈ RICHEDIT, lo ∈ minwindef.WPARAM, hi ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 177, lo, hi) stdcall lib "user32"
     }
     // EM_EXLIMITTEXT (WM_USER + 53): the most characters a user may type
-    fn ExLimitText(w ∈ RICHEDIT, n ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+    pub fn ExLimitText(w ∈ RICHEDIT, n ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1077, 0, n) stdcall lib "user32"
     }
     // EM_SETEVENTMASK (WM_USER + 69): the notifications the control sends its parent; the mask before
-    fn SetEventMask(w ∈ RICHEDIT, mask ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+    pub fn SetEventMask(w ∈ RICHEDIT, mask ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1093, 0, mask) stdcall lib "user32"
     }
     // EM_EXLINEFROMCHAR (WM_USER + 54): the 0-based line holding character ch
-    fn ExLineFromChar(w ∈ RICHEDIT, ch ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+    pub fn ExLineFromChar(w ∈ RICHEDIT, ch ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1078, 0, ch) stdcall lib "user32"
     }
     // EM_LINEINDEX (0x00BB): the character index where line l begins
-    fn LineIndex(w ∈ RICHEDIT, l ∈ minwindef.WPARAM) (r ∈ minwindef.LRESULT) {
+    pub fn LineIndex(w ∈ RICHEDIT, l ∈ minwindef.WPARAM) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 187, l, 0) stdcall lib "user32"
     }
     // EM_GETLINECOUNT (0x00BA): the number of lines
-    fn GetLineCount(w ∈ RICHEDIT) (r ∈ minwindef.LRESULT) {
+    pub fn GetLineCount(w ∈ RICHEDIT) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 186, 0, 0) stdcall lib "user32"
     }
     // EM_REPLACESEL (0x00C2): the selection replaced by s, undoable when undo
     // is nonzero
-    fn ReplaceSel(w ∈ RICHEDIT, undo ∈ minwindef.WPARAM, s ∈ String) (r ∈ minwindef.LRESULT) where nulfree(s) {
+    pub fn ReplaceSel(w ∈ RICHEDIT, undo ∈ minwindef.WPARAM, s ∈ String) (r ∈ minwindef.LRESULT) where nulfree(s) {
         host expr call SendMessageA(w, 194, undo, s) stdcall lib "user32"
     }
 
@@ -83,53 +83,53 @@ module windows/richedit {
     // UTF-16 at EM_FINDTEXTEX too, whatever the program's character set (measured 2026-11-30: the bytes "one" are found by
     // RichEdit20A and not by it, and their UTF-16 is), so the W message is the one declared, its
     // text the bytes of UTF-16, little-endian.
-    set FINDTEXTEXW = record { chrg ∈ CHARRANGE, lpstrText ∈ Array(0..255), chrgText ∈ CHARRANGE }
+    pub set FINDTEXTEXW = record { chrg ∈ CHARRANGE, lpstrText ∈ Array(0..255), chrgText ∈ CHARRANGE }
     repr FINDTEXTEXW c(chrg, lpstrText, chrgText) pack(4)
     // EM_FINDTEXTEXW (WM_USER + 124): the next match in chrg, its position, or −1; chrgText the range it fills
-    fn FindTextEx(w ∈ RICHEDIT, flags ∈ minwindef.WPARAM, ft ∈ FINDTEXTEXW inout) (r ∈ minwindef.LRESULT) {
+    pub fn FindTextEx(w ∈ RICHEDIT, flags ∈ minwindef.WPARAM, ft ∈ FINDTEXTEXW inout) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1148, flags, &ft) stdcall lib "user32"
     }
     // typedef struct _charformat { UINT cbSize; DWORD dwMask; DWORD dwEffects; LONG yHeight; LONG yOffset; COLORREF crTextColor;
     // BYTE bCharSet; BYTE bPitchAndFamily; char szFaceName[LF_FACESIZE]; } CHARFORMATA: cbSize is the struct's size, by which the
     // control tells it from CHARFORMATW, and the face's name an inline array of 32 (ADR 0136 item 3), a C string.
-    set CHARFORMATA = record {
+    pub set CHARFORMATA = record {
         dwMask ∈ minwindef.DWORD, dwEffects ∈ minwindef.DWORD, yHeight ∈ winnt.LONG, yOffset ∈ winnt.LONG,
         crTextColor ∈ minwindef.DWORD, bCharSet ∈ minwindef.BYTE, bPitchAndFamily ∈ minwindef.BYTE, szFaceName ∈ Array(0..255)
     }
     repr CHARFORMATA c(cbSize ∈ minwindef.UINT = size, dwMask, dwEffects, yHeight, yOffset, crTextColor, bCharSet,
         bPitchAndFamily, szFaceName[32]) pack(4)
     // EM_SETCHARFORMAT (WM_USER + 68): the format given to the text `scope` names, SCF_ALL 4 the whole
-    fn SetCharFormat(w ∈ RICHEDIT, scope ∈ minwindef.WPARAM, cf ∈ CHARFORMATA) (r ∈ minwindef.LRESULT) {
+    pub fn SetCharFormat(w ∈ RICHEDIT, scope ∈ minwindef.WPARAM, cf ∈ CHARFORMATA) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1092, scope, &cf) stdcall lib "user32"
     }
     // EM_GETCHARFORMAT (WM_USER + 58): the format of the text `scope` names, SCF_DEFAULT 0 and SCF_SELECTION 1; what is asked for is
     // the control's whole answer, its mask
-    fn GetCharFormat(w ∈ RICHEDIT, scope ∈ minwindef.WPARAM) (cf ∈ CHARFORMATA, r ∈ minwindef.LRESULT) {
+    pub fn GetCharFormat(w ∈ RICHEDIT, scope ∈ minwindef.WPARAM) (cf ∈ CHARFORMATA, r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1082, scope, &cf) stdcall lib "user32"
     }
     // EM_FORMATRANGE (WM_USER + 57): the text of fr's range laid out in its rectangle on its device, drawn where draw is 1 and
     // measured where 0; the index after the last character that fits
-    fn FormatRange(w ∈ RICHEDIT, draw ∈ minwindef.WPARAM, fr ∈ FORMATRANGE) (r ∈ minwindef.LRESULT) {
+    pub fn FormatRange(w ∈ RICHEDIT, draw ∈ minwindef.WPARAM, fr ∈ FORMATRANGE) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1081, draw, &fr) stdcall lib "user32"
     }
     // EM_FORMATRANGE at NULL: what the control keeps of the layout is let go
-    fn FormatRangeDone(w ∈ RICHEDIT) (r ∈ minwindef.LRESULT) {
+    pub fn FormatRangeDone(w ∈ RICHEDIT) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1081, 0, 0) stdcall lib "user32"
     }
     // EM_SETTARGETDEVICE (WM_USER + 72), the device none: the width lines wrap at, 0 the window's and 1 none
-    fn SetTargetWidth(w ∈ RICHEDIT, width ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
+    pub fn SetTargetWidth(w ∈ RICHEDIT, width ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1096, 0, width) stdcall lib "user32"
     }
     // EN_MSGFILTER (0x0700), the notification that the control is given a mouse or a keyboard message (ENM_MOUSEEVENTS, ENM_KEYEVENTS),
     // answered 0 to let it have it. typedef struct _msgfilter { NMHDR nmhdr; UINT msg; WPARAM wParam; LPARAM lParam; } MSGFILTER.
-    set MSGFILTER = record { nmhdr ∈ winuser.NMHDR, msg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM }
+    pub set MSGFILTER = record { nmhdr ∈ winuser.NMHDR, msg ∈ minwindef.UINT, wParam ∈ minwindef.WPARAM, lParam ∈ minwindef.LPARAM }
     repr MSGFILTER c(nmhdr, msg, wParam, lParam) pack(4)
-    fn MsgFilter(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (f ∈ MSGFILTER)
+    pub fn MsgFilter(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (f ∈ MSGFILTER)
             where winuser.message(m, w, l) && m == 78 && winuser.code(m, w, l) == 1792 {
         host stmt call RtlMoveMemory(&f, l, size(f)) stdcall lib "kernel32"
     }
     // EM_SCROLLCARET (0x00B7): the caret scrolled into view
-    fn ScrollCaret(w ∈ RICHEDIT) (r ∈ minwindef.LRESULT) {
+    pub fn ScrollCaret(w ∈ RICHEDIT) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 183, 0, 0) stdcall lib "user32"
     }
 }

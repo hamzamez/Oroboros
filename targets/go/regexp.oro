@@ -41,116 +41,116 @@
 // The Reader forms read a stream, so they are not pure.
 module go/regexp {
     use result
-    set Regexp = host "*regexp.Regexp"
+    pub set Regexp = host "*regexp.Regexp"
 
-    fn Compile(expr ∈ bytestring) (result.result(Regexp, error)) pure {
+    pub fn Compile(expr ∈ bytestring) (result.result(Regexp, error)) pure {
         host expr "regexp.Compile(${expr})" import "regexp"
     }
-    fn CompilePOSIX(expr ∈ bytestring) (result.result(Regexp, error)) pure {
+    pub fn CompilePOSIX(expr ∈ bytestring) (result.result(Regexp, error)) pure {
         host expr "regexp.CompilePOSIX(${expr})" import "regexp"
     }
-    fn MatchString(pattern ∈ bytestring, s ∈ bytestring) (result.result(Bool, error)) pure {
+    pub fn MatchString(pattern ∈ bytestring, s ∈ bytestring) (result.result(Bool, error)) pure {
         host expr "regexp.MatchString(${pattern}, ${s})" import "regexp"
     }
-    fn Match(pattern ∈ bytestring, b ∈ Array(0..255)) (result.result(Bool, error)) pure {
+    pub fn Match(pattern ∈ bytestring, b ∈ Array(0..255)) (result.result(Bool, error)) pure {
         host expr "regexp.Match(${pattern}, ${b})" import "regexp"
     }
-    fn QuoteMeta(s ∈ bytestring) (bytestring) pure { host expr "regexp.QuoteMeta(${s})" import "regexp" }
-    fn MatchReader(pattern ∈ bytestring, r ∈ `go/io`.RuneReader) (result.result(Bool, error)) {
+    pub fn QuoteMeta(s ∈ bytestring) (bytestring) pure { host expr "regexp.QuoteMeta(${s})" import "regexp" }
+    pub fn MatchReader(pattern ∈ bytestring, r ∈ `go/io`.RuneReader) (result.result(Bool, error)) {
         host expr "regexp.MatchReader(${pattern}, ${r})" import "regexp"
     }
 
     module Regexp {
         use result
-        fn String(self ∈ Regexp) (bytestring) pure { host expr "${self}.String()" import "regexp" }
-        fn NumSubexp(self ∈ Regexp) (0..2^63-1) pure { host expr "${self}.NumSubexp()" import "regexp" }
-        fn SubexpNames(self ∈ Regexp) (Array(bytestring)) pure { host expr "${self}.SubexpNames()" import "regexp" }
-        fn SubexpIndex(self ∈ Regexp, name ∈ bytestring) (-1..2^63-1) pure {
+        pub fn String(self ∈ Regexp) (bytestring) pure { host expr "${self}.String()" import "regexp" }
+        pub fn NumSubexp(self ∈ Regexp) (0..2^63-1) pure { host expr "${self}.NumSubexp()" import "regexp" }
+        pub fn SubexpNames(self ∈ Regexp) (Array(bytestring)) pure { host expr "${self}.SubexpNames()" import "regexp" }
+        pub fn SubexpIndex(self ∈ Regexp, name ∈ bytestring) (-1..2^63-1) pure {
             host expr "${self}.SubexpIndex(${name})" import "regexp"
         }
-        fn LiteralPrefix(self ∈ Regexp) (bytestring × Bool) pure { host expr "${self}.LiteralPrefix()" import "regexp" }
-        fn Copy(self ∈ Regexp) (Regexp) pure { host expr "${self}.Copy()" import "regexp" }
+        pub fn LiteralPrefix(self ∈ Regexp) (bytestring × Bool) pure { host expr "${self}.LiteralPrefix()" import "regexp" }
+        pub fn Copy(self ∈ Regexp) (Regexp) pure { host expr "${self}.Copy()" import "regexp" }
 
-        fn MatchString(self ∈ Regexp, s ∈ bytestring) (Bool) pure { host expr "${self}.MatchString(${s})" import "regexp" }
-        fn Match(self ∈ Regexp, b ∈ Array(0..255)) (Bool) pure { host expr "${self}.Match(${b})" import "regexp" }
-        fn MatchReader(self ∈ Regexp, r ∈ `go/io`.RuneReader) (Bool) { host expr "${self}.MatchReader(${r})" import "regexp" }
-        fn FindReaderIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Word)) ensure m ↦ _ {
+        pub fn MatchString(self ∈ Regexp, s ∈ bytestring) (Bool) pure { host expr "${self}.MatchString(${s})" import "regexp" }
+        pub fn Match(self ∈ Regexp, b ∈ Array(0..255)) (Bool) pure { host expr "${self}.Match(${b})" import "regexp" }
+        pub fn MatchReader(self ∈ Regexp, r ∈ `go/io`.RuneReader) (Bool) { host expr "${self}.MatchReader(${r})" import "regexp" }
+        pub fn FindReaderIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Word)) ensure m ↦ _ {
             host expr "${self}.FindReaderIndex(${r})" import "regexp"
         }
-        fn FindReaderSubmatchIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Word)) ensure m ↦ _ {
+        pub fn FindReaderSubmatchIndex(self ∈ Regexp, r ∈ `go/io`.RuneReader) (m ∈ Array(Word)) ensure m ↦ _ {
             host expr "${self}.FindReaderSubmatchIndex(${r})" import "regexp"
         }
 
-        fn FindString(self ∈ Regexp, s ∈ bytestring) (bytestring) pure { host expr "${self}.FindString(${s})" import "regexp" }
-        fn FindStringIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
+        pub fn FindString(self ∈ Regexp, s ∈ bytestring) (bytestring) pure { host expr "${self}.FindString(${s})" import "regexp" }
+        pub fn FindStringIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
             host expr "${self}.FindStringIndex(${s})" import "regexp"
         }
-        fn FindStringSubmatch(self ∈ Regexp, s ∈ bytestring) (Array(bytestring)) pure {
+        pub fn FindStringSubmatch(self ∈ Regexp, s ∈ bytestring) (Array(bytestring)) pure {
             host expr "${self}.FindStringSubmatch(${s})" import "regexp"
         }
-        fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
+        pub fn FindStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring) (Array(Word)) pure {
             host expr "${self}.FindStringSubmatchIndex(${s})" import "regexp"
         }
-        fn FindAllString(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
+        pub fn FindAllString(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
             host expr "${self}.FindAllString(${s}, ${n})" import "regexp"
         }
-        fn FindAllStringIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllStringIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllStringIndex(${s}, ${n})" import "regexp"
         }
-        fn FindAllStringSubmatch(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(bytestring))) pure {
+        pub fn FindAllStringSubmatch(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(bytestring))) pure {
             host expr "${self}.FindAllStringSubmatch(${s}, ${n})" import "regexp"
         }
-        fn FindAllStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllStringSubmatchIndex(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllStringSubmatchIndex(${s}, ${n})" import "regexp"
         }
-        fn Find(self ∈ Regexp, b ∈ Array(0..255)) (Array(0..255)) pure { host expr "${self}.Find(${b})" import "regexp" }
-        fn FindIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure { host expr "${self}.FindIndex(${b})" import "regexp" }
-        fn FindSubmatch(self ∈ Regexp, b ∈ Array(0..255)) (Array(Array(0..255))) pure {
+        pub fn Find(self ∈ Regexp, b ∈ Array(0..255)) (Array(0..255)) pure { host expr "${self}.Find(${b})" import "regexp" }
+        pub fn FindIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure { host expr "${self}.FindIndex(${b})" import "regexp" }
+        pub fn FindSubmatch(self ∈ Regexp, b ∈ Array(0..255)) (Array(Array(0..255))) pure {
             host expr "${self}.FindSubmatch(${b})" import "regexp"
         }
-        fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure {
+        pub fn FindSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255)) (Array(Word)) pure {
             host expr "${self}.FindSubmatchIndex(${b})" import "regexp"
         }
-        fn FindAll(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
+        pub fn FindAll(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
             host expr "${self}.FindAll(${b}, ${n})" import "regexp"
         }
-        fn FindAllIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllIndex(${b}, ${n})" import "regexp"
         }
-        fn FindAllSubmatch(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Array(0..255)))) pure {
+        pub fn FindAllSubmatch(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Array(0..255)))) pure {
             host expr "${self}.FindAllSubmatch(${b}, ${n})" import "regexp"
         }
-        fn FindAllSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
+        pub fn FindAllSubmatchIndex(self ∈ Regexp, b ∈ Array(0..255), n ∈ Word) (Array(Array(Word))) pure {
             host expr "${self}.FindAllSubmatchIndex(${b}, ${n})" import "regexp"
         }
 
-        fn ReplaceAllString(self ∈ Regexp, src ∈ bytestring, repl ∈ bytestring) (bytestring) pure {
+        pub fn ReplaceAllString(self ∈ Regexp, src ∈ bytestring, repl ∈ bytestring) (bytestring) pure {
             host expr "${self}.ReplaceAllString(${src}, ${repl})" import "regexp"
         }
-        fn ReplaceAllLiteralString(self ∈ Regexp, src ∈ bytestring, repl ∈ bytestring) (bytestring) pure {
+        pub fn ReplaceAllLiteralString(self ∈ Regexp, src ∈ bytestring, repl ∈ bytestring) (bytestring) pure {
             host expr "${self}.ReplaceAllLiteralString(${src}, ${repl})" import "regexp"
         }
-        fn ReplaceAll(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (Array(0..255)) pure {
+        pub fn ReplaceAll(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (Array(0..255)) pure {
             host expr "${self}.ReplaceAll(${src}, ${repl})" import "regexp"
         }
-        fn ReplaceAllLiteral(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (Array(0..255)) pure {
+        pub fn ReplaceAllLiteral(self ∈ Regexp, src ∈ Array(0..255), repl ∈ Array(0..255)) (Array(0..255)) pure {
             host expr "${self}.ReplaceAllLiteral(${src}, ${repl})" import "regexp"
         }
-        fn Split(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
+        pub fn Split(self ∈ Regexp, s ∈ bytestring, n ∈ Word) (Array(bytestring)) pure {
             host expr "${self}.Split(${s}, ${n})" import "regexp"
         }
         // CONSUME AND RETURN: the template expanded at the match, appended to dst.
-        fn Expand(self ∈ Regexp, dst ∈ Array(0..255) linear, template ∈ Array(0..255), src ∈ Array(0..255),
+        pub fn Expand(self ∈ Regexp, dst ∈ Array(0..255) linear, template ∈ Array(0..255), src ∈ Array(0..255),
                 match ∈ Array(Int)) (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && template' == template && src' == src && match' == match {
             host expr "${self}.Expand(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
-        fn ExpandString(self ∈ Regexp, dst ∈ Array(0..255) linear, template ∈ bytestring, src ∈ bytestring,
+        pub fn ExpandString(self ∈ Regexp, dst ∈ Array(0..255) linear, template ∈ bytestring, src ∈ bytestring,
                 match ∈ Array(Int)) (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && match' == match {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // The pattern's text; never an error (src/regexp/regexp.go).
-        fn MarshalText(self ∈ Regexp) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "regexp" }
-        fn AppendText(self ∈ Regexp, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.result((), error))
+        pub fn MarshalText(self ∈ Regexp) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "regexp" }
+        pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})" import "regexp"
         }

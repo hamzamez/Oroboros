@@ -52,7 +52,7 @@ export fn main() {
 	}
 	write("old/go.oro", `provides go old/host {
     use result
-    fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (n ∈ 0..2^62, r ∈ result.Result((), error))
+    pub fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (n ∈ 0..2^62, r ∈ result.Result((), error))
         ensure n <= len(b') && len(b') == len(b) {
         host expr "func() (int, error) { f, err := os.Open(${path}); if err != nil { return 0, err }; defer f.Close(); fi, err := f.Stat(); if err != nil { return 0, err }; m := int64(len(${b})); if rest := fi.Size() - int64(${off}); rest < m { m = max(rest, 0) }; return f.ReadAt(${b}[:m], int64(${off})) }()" import "os"
     }

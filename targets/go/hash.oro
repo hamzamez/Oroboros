@@ -24,32 +24,32 @@
 // program cannot yet take apart beyond these) and XOF, an extendable output's
 // Read, until a program needs them.
 module go/hash {
-    set Hash = host "hash.Hash"
-    set Hash32 = host "hash.Hash32"
-    set Hash64 = host "hash.Hash64"
+    pub set Hash = host "hash.Hash"
+    pub set Hash32 = host "hash.Hash32"
+    pub set Hash64 = host "hash.Hash64"
 
     module Hash {
         use result
-        fn Write(self ∈ Hash, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Write(self ∈ Hash, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error))
                 ensure n == len(p) {
             host expr "${self}.Write(${p})"
         }
         // CONSUME AND RETURN: out appended to b, which may grow.
-        fn Sum(self ∈ Hash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear)
+        pub fn Sum(self ∈ Hash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear)
                 ensure len(b') >= len(b) {
             host expr "${self}.Sum(${b})"
         }
-        fn Reset(self ∈ Hash) (Hash) { host stmt "${self}.Reset()" }
-        fn Size(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.Size()" }
-        fn BlockSize(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
+        pub fn Reset(self ∈ Hash) (Hash) { host stmt "${self}.Reset()" }
+        pub fn Size(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.Size()" }
+        pub fn BlockSize(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
     }
     module Hash32 {
         include `go/hash/Hash`
-        fn Sum32(self ∈ Hash32) (0..2^32-1) { host expr "${self}.Sum32()" }
+        pub fn Sum32(self ∈ Hash32) (0..2^32-1) { host expr "${self}.Sum32()" }
     }
     module Hash64 {
         include `go/hash/Hash`
-        fn Sum64(self ∈ Hash64) (0..2^64-1) { host expr "${self}.Sum64()" }
+        pub fn Sum64(self ∈ Hash64) (0..2^64-1) { host expr "${self}.Sum64()" }
     }
 
     axiom Hash ⊆ `go/io`.Writer

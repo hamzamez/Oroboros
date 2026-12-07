@@ -59,42 +59,42 @@ module go {
     // THE HOST'S WORD, the set a declaration of this host writes where its host
     // type is the word (integers-boundary §5): `Int` is ℤ, and no host
     // function takes all of it
-    set Word = -2^63..2^63-1
+    pub set Word = -2^63..2^63-1
     // ---- integer arithmetic. The plain operators, and the CHECKED forms a
     // declared range selects when the compiler cannot prove the result stays in
     // the word. Go has no overflow intrinsic; each check is a func literal called
     // once, so every operand appears once (overflow-2026-08-19).
-    fn `+`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} + ${b}" checked lang.add_exact }
-    fn `-`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} - ${b}" checked lang.sub_exact }
-    fn `*`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} * ${b}" checked lang.mul_exact }
+    pub fn `+`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} + ${b}" checked lang.add_exact }
+    pub fn `-`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} - ${b}" checked lang.sub_exact }
+    pub fn `*`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} * ${b}" checked lang.mul_exact }
     // GO'S OWN WRAPPING OPERATIONS on an int (the Go spec, "Integer overflow"),
     // host operations declared as they are, total on the word: the checked
     // forms are terms over them (lang.oro, templates-research §2), and the
     // overflow's panic is the host's
-    fn wadd(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} + ${b}" }
-    fn wsub(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} - ${b}" }
-    fn wmul(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} * ${b}" }
+    pub fn wadd(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} + ${b}" }
+    pub fn wsub(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} - ${b}" }
+    pub fn wmul(a ∈ Word, b ∈ Word) (Word) pure { host expr "${a} * ${b}" }
     // truncating; −2⁶³ / −1 is −2⁶³ ("Integer operators")
-    fn wdiv(a ∈ Word, b ∈ Word) (Word) pure where `!=`(b, 0) { host expr "${a} / ${b}" }
+    pub fn wdiv(a ∈ Word, b ∈ Word) (Word) pure where `!=`(b, 0) { host expr "${a} / ${b}" }
     // a << b and a >> b for any b ≥ 0: past 63, 0 and a's sign
-    fn wshl(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} << ${b}" }
-    fn wsar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} >> ${b}" }
-    fn overflow() (∅) { host stmt "panic(\"int overflow\")" }
+    pub fn wshl(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} << ${b}" }
+    pub fn wsar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} >> ${b}" }
+    pub fn overflow() (∅) { host stmt "panic(\"int overflow\")" }
     // A zero divisor is a precondition, not a behaviour (integers.md §5): Go
     // panics, Java throws, x86 raises #DE, and JavaScript returns Infinity.
-    fn `/`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} / ${b}" checked lang.div_exact }
+    pub fn `/`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} / ${b}" checked lang.div_exact }
     // THE CHECKED QUOTIENT: ℤ's a / b leaves the word only at −2⁶³ / −1, where Go
     // answers −2⁶³ (lang.div_exact).
-    fn `%`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} % ${b}" }
+    pub fn `%`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} % ${b}" }
 
     // ---- bitwise, on Go's int. A shift's count must be non-negative (the Go
     // specification: a negative count panics); a count of 64 or more is defined.
-    fn `&`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} & ${b}" }
-    fn `|`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} | ${b}" }
-    fn `^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} ^ ${b}" }
-    fn `&^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} &^ ${b}" }
-    fn `<<`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} << ${b}" checked lang.shl_exact }
-    fn `>>`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} >> ${b}" }
+    pub fn `&`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} & ${b}" }
+    pub fn `|`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} | ${b}" }
+    pub fn `^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} ^ ${b}" }
+    pub fn `&^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} &^ ${b}" }
+    pub fn `<<`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} << ${b}" checked lang.shl_exact }
+    pub fn `>>`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} >> ${b}" }
     // `<<` UNDER -checked (the book's finding 93): a·2ᵇ ∈ W iff (a << b) >> b = a.
     // For b ≥ 64 Go's a << b is 0, equal back iff a = 0, the one a whose product
     // is in W. For b < 64, t = a << b ≡ a·2ᵇ (mod 2⁶⁴), and t >> b = a puts t in
@@ -108,12 +108,12 @@ module go {
     // in the word. So those are found under their own spellings. Go writes not
     // as unary `^`, and has no Euclidean remainder: r + m on a negative r lies
     // in (0, m), so it does not overflow.
-    fn `~`(a ∈ Int) (Int) pure { host expr "^${a}" }
+    pub fn `~`(a ∈ Int) (Int) pure { host expr "^${a}" }
     // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182, ir/mod.go), expanded
     // on the IR for every word instance, so this declaration binds the name and
     // its template is reached by no program; it is printed only where the
     // expansion is planted off (PlantModPrimitive).
-    fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 {
+    pub fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 {
         host expr "func(a, m int) int { r := a % m; if r < 0 { r += m }; return r }(${a}, ${m})"
     }
 
@@ -126,149 +126,149 @@ module go {
     // what stops fusion: Go's specification lets `x*y + z` become one fused
     // operation, "possibly across statements", unless an explicit conversion
     // rounds the product, and two roundings are two operations.
-    fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "${a} + ${b}" }
-    fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "${a} - ${b}" }
-    fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "float64(${a} * ${b})" }
-    fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
+    pub fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "${a} + ${b}" }
+    pub fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "${a} - ${b}" }
+    pub fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "float64(${a} * ${b})" }
+    pub fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
     // An integer within ±2⁵³ is a double, so its rounding is itself and the
     // conversion is exact.
-    fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "float64(${n})" }
+    pub fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "float64(${n})" }
 
     // ---- float arithmetic and order: IEEE 754 binary64.
-    fn `f+`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
-    fn f_(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} - ${b}" }
-    fn `f*`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
-    fn `f/`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} / ${b}" }
-    fn `f<`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} < ${b}" }
-    fn `f<=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} <= ${b}" }
-    fn `f>`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} > ${b}" }
-    fn `f>=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} >= ${b}" }
+    pub fn `f+`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
+    pub fn f_(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} - ${b}" }
+    pub fn `f*`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
+    pub fn `f/`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} / ${b}" }
+    pub fn `f<`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `f<=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `f>`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `f>=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} >= ${b}" }
 
     // ---- integer order, and Go's comparable ==. `any` stands where Go is
     // polymorphic over comparable types; on two errors == is identity.
-    fn `==`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} == ${b}" }
-    fn `!=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} != ${b}" }
-    fn `<`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} < ${b}" }
-    fn `<=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} <= ${b}" }
-    fn `>`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} > ${b}" }
-    fn `>=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} >= ${b}" }
+    pub fn `==`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} == ${b}" }
+    pub fn `!=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} != ${b}" }
+    pub fn `<`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `<=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `>`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `>=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} >= ${b}" }
     // Lexicographic order on bytes.
-    fn `s<`(a ∈ bytestring, b ∈ bytestring) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `s<`(a ∈ bytestring, b ∈ bytestring) (Bool) pure { host expr "${a} < ${b}" }
 
     // ---- boolean
-    fn `&&`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} && ${b}" }
-    fn `||`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} || ${b}" }
-    fn `!`(a ∈ Bool) (Bool) pure { host expr "!${a}" }
+    pub fn `&&`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} && ${b}" }
+    pub fn `||`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} || ${b}" }
+    pub fn `!`(a ∈ Bool) (Bool) pure { host expr "!${a}" }
 
     // ---- predeclared functions. len and cap take any Go value they apply to
     // (a slice, a string's bytes, a map's keys); min and max are Go's generic
     // builtins at int, their restriction to one type.
-    fn len(v ∈ Any) (Word) pure { host expr "len(${v})" }
-    fn cap(v ∈ Any) (Word) pure { host expr "cap(${v})" }
-    fn min(a ∈ Word, b ∈ Word) (Word) pure { host expr "min(${a}, ${b})" }
-    fn max(a ∈ Word, b ∈ Word) (Word) pure { host expr "max(${a}, ${b})" }
-    fn panic(v ∈ Any) (Any) { host stmt "panic(${v})" }
-    fn print(v ∈ Any) (Any) { host stmt "print(${v})" }
-    fn println(v ∈ Any) (Any) { host stmt "println(${v})" }
+    pub fn len(v ∈ Any) (Word) pure { host expr "len(${v})" }
+    pub fn cap(v ∈ Any) (Word) pure { host expr "cap(${v})" }
+    pub fn min(a ∈ Word, b ∈ Word) (Word) pure { host expr "min(${a}, ${b})" }
+    pub fn max(a ∈ Word, b ∈ Word) (Word) pure { host expr "max(${a}, ${b})" }
+    pub fn panic(v ∈ Any) (Any) { host stmt "panic(${v})" }
+    pub fn print(v ∈ Any) (Any) { host stmt "print(${v})" }
+    pub fn println(v ∈ Any) (Any) { host stmt "println(${v})" }
 
     // ---- map[string]int, a host map (the header). Mutated in place; every
     // read is impure so that no store is reordered past one.
-    fn make_map() (map_string_int) { host expr "make(map[string]int)" }
-    fn at_map(m ∈ map_string_int, k ∈ bytestring) (Word) { host expr "${m}[${k}]" }
-    fn set_map(m ∈ map_string_int, k ∈ bytestring, v ∈ Word) (map_string_int) {
+    pub fn make_map() (map_string_int) { host expr "make(map[string]int)" }
+    pub fn at_map(m ∈ map_string_int, k ∈ bytestring) (Word) { host expr "${m}[${k}]" }
+    pub fn set_map(m ∈ map_string_int, k ∈ bytestring, v ∈ Word) (map_string_int) {
         host stmt "${m}[${k}] = ${v}"
     }
     // Go's fused increment: one mapassign where `m[k] = m[k] + 1` hashes twice,
     // worth 1.21x (native-gauntlet-2026-08-20 §4). The parasite rule.
-    fn inc_map(m ∈ map_string_int, k ∈ bytestring) (map_string_int) { host stmt "${m}[${k}]++" }
-    fn delete(m ∈ map_string_int, k ∈ bytestring) (map_string_int) {
+    pub fn inc_map(m ∈ map_string_int, k ∈ bytestring) (map_string_int) { host stmt "${m}[${k}]++" }
+    pub fn delete(m ∈ map_string_int, k ∈ bytestring) (map_string_int) {
         host stmt "delete(${m}, ${k})"
     }
-    fn clear_map(m ∈ map_string_int) (map_string_int) { host stmt "clear(${m})" }
+    pub fn clear_map(m ∈ map_string_int) (map_string_int) { host stmt "clear(${m})" }
 
     // ---- conversions. Go spells these T(x). int(x) of a float truncates toward
     // zero, and outside int's range or at NaN it is implementation-defined in
     // Go; floats are outside the decided fragment, so that domain is named here
     // and not checked.
-    fn int_of_float64(x ∈ F64) (Word) pure { host expr "int(${x})" }
-    fn float64_of_int(n ∈ Word) (F64) pure { host expr "float64(${n})" }
+    pub fn int_of_float64(x ∈ F64) (Word) pure { host expr "int(${x})" }
+    pub fn float64_of_int(n ∈ Word) (F64) pure { host expr "float64(${n})" }
 
     // ---- the host's string (ADR 0030). string ≤ bytestring is declared in
     // go.oro as `(implements string go.bytestring)`, the identity on bytes.
-    set bytestring = host "string"
+    pub set bytestring = host "string"
     // ---- Go's `any`, the empty interface ∃X. X (go.oro, and its
     // `(implements any go.Value)`): a box, and a type, as ours is not.
-    set Value = host "any"
+    pub set Value = host "any"
     // A TABLE ENTERS A BOX AT A STATED TYPE (ADR 0190 item 4): which of Go's integer slices
     // a table is held in is the compiler's, and a box shows it (%T, json.Marshal's "YWJj" of
     // a []byte). Each is the identity on the table and fixes its type.
-    set Ints = host "[]int"
-    set Bytes = host "[]byte"
-    set IntSlices = host "[][]int"
-    set Runes = host "[]rune"
-    set Uint16s = host "[]uint16"
+    pub set Ints = host "[]int"
+    pub set Bytes = host "[]byte"
+    pub set IntSlices = host "[][]int"
+    pub set Runes = host "[]rune"
+    pub set Uint16s = host "[]uint16"
     // AND AN INTEGER AT ONE OF GO'S OTHER INTEGER TYPES: as it is, it enters as `int`, the
     // word, which encoding/binary has no size for.
-    set Int16 = host "int16"
-    set Int32 = host "int32"
-    set Int64 = host "int64"
-    set Uint8 = host "uint8"
-    set Uint16 = host "uint16"
-    set Uint32 = host "uint32"
-    set Uint64 = host "uint64"
-    fn as_int16(n ∈ int16) (Int16) pure { host expr "int16(${n})" }
-    fn as_int32(n ∈ int32) (Int32) pure { host expr "int32(${n})" }
-    fn as_int64(n ∈ int64) (Int64) pure { host expr "int64(${n})" }
-    fn as_uint8(n ∈ uint8) (Uint8) pure { host expr "uint8(${n})" }
-    fn as_uint16(n ∈ uint16) (Uint16) pure { host expr "uint16(${n})" }
-    fn as_uint32(n ∈ uint32) (Uint32) pure { host expr "uint32(${n})" }
-    fn as_uint64(n ∈ uint64) (Uint64) pure { host expr "uint64(${n})" }
-    fn ints(t ∈ Array(Word)) (Ints) pure { host expr "${t}" }
-    fn bytes(t ∈ Array(0..255)) (Bytes) pure { host expr "${t}" }
-    fn int_slices(t ∈ Array(Array(Word))) (IntSlices) pure { host expr "${t}" }
-    fn runes(t ∈ Array(int32)) (Runes) pure { host expr "${t}" }
-    fn uint16s(t ∈ Array(0..65535)) (Uint16s) pure { host expr "${t}" }
+    pub set Int16 = host "int16"
+    pub set Int32 = host "int32"
+    pub set Int64 = host "int64"
+    pub set Uint8 = host "uint8"
+    pub set Uint16 = host "uint16"
+    pub set Uint32 = host "uint32"
+    pub set Uint64 = host "uint64"
+    pub fn as_int16(n ∈ int16) (Int16) pure { host expr "int16(${n})" }
+    pub fn as_int32(n ∈ int32) (Int32) pure { host expr "int32(${n})" }
+    pub fn as_int64(n ∈ int64) (Int64) pure { host expr "int64(${n})" }
+    pub fn as_uint8(n ∈ uint8) (Uint8) pure { host expr "uint8(${n})" }
+    pub fn as_uint16(n ∈ uint16) (Uint16) pure { host expr "uint16(${n})" }
+    pub fn as_uint32(n ∈ uint32) (Uint32) pure { host expr "uint32(${n})" }
+    pub fn as_uint64(n ∈ uint64) (Uint64) pure { host expr "uint64(${n})" }
+    pub fn ints(t ∈ Array(Word)) (Ints) pure { host expr "${t}" }
+    pub fn bytes(t ∈ Array(0..255)) (Bytes) pure { host expr "${t}" }
+    pub fn int_slices(t ∈ Array(Array(Word))) (IntSlices) pure { host expr "${t}" }
+    pub fn runes(t ∈ Array(int32)) (Runes) pure { host expr "${t}" }
+    pub fn uint16s(t ∈ Array(0..65535)) (Uint16s) pure { host expr "${t}" }
     // B* ≅ Array(0..255), the two conversions inverse, and on Σ* ⊂ B* the
     // language's own isomorphism (ADR 0190 item 3, emit/hostlaw.go)
-    fn string_of_bytes(b ∈ Array(0..255)) (s ∈ bytestring) pure ensure bytes_of_string(s) == b { host expr "string(${b})" }
-    fn bytes_of_string(s ∈ bytestring) (b ∈ Array(0..255)) pure ensure b == utf8_encode(s) { host expr "[]byte(${s})" }
+    pub fn string_of_bytes(b ∈ Array(0..255)) (s ∈ bytestring) pure ensure bytes_of_string(s) == b { host expr "string(${b})" }
+    pub fn bytes_of_string(s ∈ bytestring) (b ∈ Array(0..255)) pure ensure b == utf8_encode(s) { host expr "[]byte(${s})" }
     // (T, error)'s discriminant: the error side is empty exactly when err is nil.
-    fn err_nil(e ∈ error) (Bool) pure { host expr "${e} == nil" }
+    pub fn err_nil(e ∈ error) (Bool) pure { host expr "${e} == nil" }
 
     // ---- THE CRASH (spec/errors.md §8, §9): crash : E → 0, ending the process
     // with the reason. The language's `abandon`, found by spelling; it never
     // returns, so the IR ends its region with `unreachable`.
-    fn abandon(why ∈ String) (Any) { host stmt "panic(${why})" }
+    pub fn abandon(why ∈ String) (Any) { host stmt "panic(${why})" }
 
     // ---- the language's string monoid on Go (string-operations.md §1), found by
     // spelling. V·V ⊆ V, so ours stays ours.
-    fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
+    pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
     // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where Go's equality computes it:
     // a representation injective on the sort makes the carrier's equality the
     // sort's. A string is its UTF-8, injective on Σ*; slices.Equal and
     // maps.Equal are the length's and every element's, the domain's and every
     // value's, over elements Go compares as the integers, Booleans and strings
     // they are. Found by spelling.
-    fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} == ${b})" }
-    fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} == ${b})" }
-    fn eq_table(a ∈ Any, b ∈ Any) (Bool) pure { host expr "slices.Equal(${a}, ${b})" import "slices" }
-    fn eq_map(a ∈ Any, b ∈ Any) (Bool) pure { host expr "maps.Equal(${a}, ${b})" import "maps" }
+    pub fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} == ${b})" }
+    pub fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} == ${b})" }
+    pub fn eq_table(a ∈ Any, b ∈ Any) (Bool) pure { host expr "slices.Equal(${a}, ${b})" import "slices" }
+    pub fn eq_map(a ∈ Any, b ∈ Any) (Bool) pure { host expr "maps.Equal(${a}, ${b})" import "maps" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
     // string is a C string iff it holds no NUL. Found by spelling.
-    fn nulfree(s ∈ String) (Bool) pure { host expr "(strings.IndexByte(${s}, 0) < 0)" import "strings" }
+    pub fn nulfree(s ∈ String) (Bool) pure { host expr "(strings.IndexByte(${s}, 0) < 0)" import "strings" }
     // V, THE VALID UTF-8 (ADR 0112, strings.md §11): Table 3-7's automaton, which
     // Go's utf8.Valid runs. Found by spelling, as the next one is.
-    fn utf8_valid(b ∈ Array(0..255)) (Bool) pure { host expr "utf8.Valid(${b})" import "unicode/utf8" }
+    pub fn utf8_valid(b ∈ Array(0..255)) (Bool) pure { host expr "utf8.Valid(${b})" import "unicode/utf8" }
     // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): an injective, monotone monoid
     // homomorphism onto V. Go's string is its UTF-8, so the bytes are a copy.
-    fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) { host expr "[]byte(${s})" }
+    pub fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) { host expr "[]byte(${s})" }
     // d = e⁻¹ : V → Σ*, Σ*'s UTF-8 inverted on V. Go's string is UTF-8, so the
     // conversion of the bytes is exact: one copy.
-    fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) { host expr "string(${b})" }
+    pub fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) { host expr "string(${b})" }
     // ι : (B₇)* ↪ Σ*, ASCII's inclusion (ADR 0095, strings.md §10): the word
     // b[lo, lo+n) of scalars below 128 as text. UTF-8 is the identity there, so
     // Go's conversion of the bytes is exact: one copy.
-    fn ascii(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) pure where lo + n <= len(b) {
+    pub fn ascii(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) pure where lo + n <= len(b) {
         host expr "string(${b}[${lo}:(${lo})+(${n})])"
     }
     // η : Scalar → Σ*. ITS DOMAIN IS Scalar = [0, D7FF] ∪ [E000, 10FFFF]
@@ -276,7 +276,7 @@ module go {
     // the hosts disagree observably — Go gives U+FFFD, JavaScript a lone
     // surrogate or a RangeError, Java an exception or a lone char — so the
     // language's operation states one domain on every target.
-    fn string_of(c ∈ Word) (String) pure
+    pub fn string_of(c ∈ Word) (String) pure
         where c >= 0 && c <= 1114111 && (c <= 55295 || c >= 57344) {
         host expr "string(rune(${c}))"
     }
@@ -290,10 +290,10 @@ module go {
     // U+FFFD and d(E6 97 A5) is 日 — so it is applied once, to a whole value.
     // `valid` decides V; `(if (go.valid s) (go.text s) …)` is the checked
     // conversion, because d is the identity there.
-    fn text(s ∈ bytestring) (String) pure {
+    pub fn text(s ∈ bytestring) (String) pure {
         host expr "func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, \"\\uFFFD\"...) }; i = j }; return string(b) }(${s})" import "unicode/utf8"
     }
-    fn valid(s ∈ bytestring) (Bool) pure {
+    pub fn valid(s ∈ bytestring) (Bool) pure {
         host expr "utf8.ValidString(${s})" import "unicode/utf8"
     }
 }

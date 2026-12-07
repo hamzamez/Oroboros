@@ -131,7 +131,7 @@ export fn main() {
 	// A CLAIM ON WHAT IS HANDED BACK is of the segment: ∀ i : d'[i] == s[i] over
 	// b[4:7] is b'[4 + i] == s[i], so b[4] is the source's first byte and b[0] is not
 	const claimed = `module windows/mv {
-    fn Move(d ∈ Array(0..255) linear, s ∈ Array(0..255)) () where len(d) <= 2^31-1 && len(s) == len(d)
+    pub fn Move(d ∈ Array(0..255) linear, s ∈ Array(0..255)) () where len(d) <= 2^31-1 && len(s) == len(d)
             ensure (∀ i ∈ 0..len(s) - 1 : d'[i] == s[i]) && s' == s && s' ↦ _ {
         host stmt call RtlMoveMemory(d, s, len(d)) stdcall lib "kernel32"
     }
@@ -209,7 +209,7 @@ func TestALineIsCarriedToTheFront(t *testing.T) {
 // first's length is the second's premise.
 func TestAStatementOverABuffer(t *testing.T) {
 	const decl = `module windows/mv {
-    fn Put(s ∈ Array(0..255), d ∈ Array(0..255) linear) () where len(d) <= 2^31-1 && len(s) == len(d) ensure s' == s && s' ↦ _ {
+    pub fn Put(s ∈ Array(0..255), d ∈ Array(0..255) linear) () where len(d) <= 2^31-1 && len(s) == len(d) ensure s' == s && s' ↦ _ {
         host stmt call RtlMoveMemory(d, s, len(d)) stdcall lib "kernel32"
     }
 }
@@ -292,7 +292,7 @@ export fn main() {
 	const keeps = `module windows/mv {
     use windows/minwindef
     use windows/winnt
-    fn Keep(h ∈ winnt.HANDLE, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure s' == s {
+    pub fn Keep(h ∈ winnt.HANDLE, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure s' == s {
         host expr call WriteFile(h, s, len(s), &put, NULL) stdcall lib "kernel32"
     }
 }

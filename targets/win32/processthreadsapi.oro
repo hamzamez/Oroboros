@@ -5,7 +5,7 @@ module windows/processthreadsapi {
     use windows/minwindef
     use windows/winnt
 
-    fn ExitProcess(a ∈ minwindef.UINT) (∅) { host expr call ExitProcess stdcall lib "kernel32" }
+    pub fn ExitProcess(a ∈ minwindef.UINT) (∅) { host expr call ExitProcess stdcall lib "kernel32" }
     // BOOL GetExitCodeProcess(_In_ HANDLE hProcess, _Out_ LPDWORD lpExitCode)
-    fn GetExitCodeProcess(h ∈ winnt.HANDLE) (code ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetExitCodeProcess(h, &code) stdcall lib "kernel32" }
+    pub fn GetExitCodeProcess(h ∈ winnt.HANDLE) (code ∈ minwindef.DWORD, r ∈ minwindef.BOOL) { host expr call GetExitCodeProcess(h, &code) stdcall lib "kernel32" }
 }

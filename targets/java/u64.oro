@@ -15,27 +15,27 @@
 // to the rung above's representation, `big`, which denotes the same integer
 // as an Object (ADR 0083: a move between representations is the identity on ℤ).
 module java {
-    fn `u64+`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} + ${b})" }
-    fn u64_(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} - ${b})" }
-    fn `u64*`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} * ${b})" }
-    fn `u64/`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "Long.divideUnsigned(${a}, ${b})" }
-    fn `u64%`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "Long.remainderUnsigned(${a}, ${b})" }
-    fn `u64<`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) < 0)" }
-    fn `u64<=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) <= 0)" }
-    fn `u64>`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) > 0)" }
-    fn `u64>=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) >= 0)" }
-    fn `u64=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} == ${b})" }
-    fn u64_of(x ∈ Word) (u64) pure { host expr "((long) ${x})" }
-    fn int_of_u64(x ∈ u64) (Word) pure { host expr "${x}" }
+    pub fn `u64+`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} + ${b})" }
+    pub fn u64_(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} - ${b})" }
+    pub fn `u64*`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} * ${b})" }
+    pub fn `u64/`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "Long.divideUnsigned(${a}, ${b})" }
+    pub fn `u64%`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "Long.remainderUnsigned(${a}, ${b})" }
+    pub fn `u64<`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) < 0)" }
+    pub fn `u64<=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) <= 0)" }
+    pub fn `u64>`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) > 0)" }
+    pub fn `u64>=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(Long.compareUnsigned(${a}, ${b}) >= 0)" }
+    pub fn `u64=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} == ${b})" }
+    pub fn u64_of(x ∈ Word) (u64) pure { host expr "((long) ${x})" }
+    pub fn int_of_u64(x ∈ u64) (Word) pure { host expr "${x}" }
     // ⌊a/2ᵏ⌋ on U is the logical shift; Java masks the count by 63, and a
     // count of 64 or more leaves 0.
-    fn `u64>>`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${b} >= 64 ? 0L : ${a} >>> ${b})" }
+    pub fn `u64>>`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${b} >= 64 ? 0L : ${a} >>> ${b})" }
     // ⋆ ∈ {&, |, ⊕, <<} descend to ℤ/2⁶⁴: Java's own operators on the bits.
-    fn `u64&`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} & ${b})" }
-    fn `u64|`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} | ${b})" }
-    fn `u64^`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} ^ ${b})" }
-    fn `u64<<`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} << ${b})" }
-    fn u64_box(x ∈ u64) (big) pure { host expr "new java.math.BigInteger(Long.toUnsignedString(${x}))" }
+    pub fn `u64&`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} & ${b})" }
+    pub fn `u64|`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} | ${b})" }
+    pub fn `u64^`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} ^ ${b})" }
+    pub fn `u64<<`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} << ${b})" }
+    pub fn u64_box(x ∈ u64) (big) pure { host expr "new java.math.BigInteger(Long.toUnsignedString(${x}))" }
     // ι_U : U ↪ ℤ, the inclusion: the long read unsigned, as a BigInteger
-    fn big_of_u64(x ∈ u64) (big) pure { host expr "new java.math.BigInteger(Long.toUnsignedString(${x}))" }
+    pub fn big_of_u64(x ∈ u64) (big) pure { host expr "new java.math.BigInteger(Long.toUnsignedString(${x}))" }
 }

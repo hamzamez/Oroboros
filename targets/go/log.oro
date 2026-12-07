@@ -21,36 +21,36 @@
 // the caller's frame, declared, and its file and line are the emitted Go's.
 module go/log {
     use result
-    set Logger = host "*log.Logger"
+    pub set Logger = host "*log.Logger"
 
-    Ldate ∈ set { 1 } = host "log.Ldate" import "log"
-    Ltime ∈ set { 2 } = host "log.Ltime" import "log"
-    Lmicroseconds ∈ set { 4 } = host "log.Lmicroseconds" import "log"
-    Llongfile ∈ set { 8 } = host "log.Llongfile" import "log"
-    Lshortfile ∈ set { 16 } = host "log.Lshortfile" import "log"
-    LUTC ∈ set { 32 } = host "log.LUTC" import "log"
-    Lmsgprefix ∈ set { 64 } = host "log.Lmsgprefix" import "log"
-    LstdFlags ∈ set { 3 } = host "log.LstdFlags" import "log"
+    pub Ldate ∈ set { 1 } = host "log.Ldate" import "log"
+    pub Ltime ∈ set { 2 } = host "log.Ltime" import "log"
+    pub Lmicroseconds ∈ set { 4 } = host "log.Lmicroseconds" import "log"
+    pub Llongfile ∈ set { 8 } = host "log.Llongfile" import "log"
+    pub Lshortfile ∈ set { 16 } = host "log.Lshortfile" import "log"
+    pub LUTC ∈ set { 32 } = host "log.LUTC" import "log"
+    pub Lmsgprefix ∈ set { 64 } = host "log.Lmsgprefix" import "log"
+    pub LstdFlags ∈ set { 3 } = host "log.LstdFlags" import "log"
 
-    fn New(out ∈ `go/io`.Writer, prefix ∈ bytestring, flag ∈ Word) (Logger) { host expr "log.New(${out}, ${prefix}, ${flag})" import "log" }
-    fn Default() (Logger) { host expr "log.Default()" import "log" }
-    fn Flags() (Word) { host expr "log.Flags()" import "log" }
-    fn SetFlags(flag ∈ Word) (Word) { host stmt "log.SetFlags(${flag})" import "log" }
-    fn Prefix() (bytestring) { host expr "log.Prefix()" import "log" }
-    fn SetPrefix(prefix ∈ bytestring) (bytestring) { host stmt "log.SetPrefix(${prefix})" import "log" }
-    fn Writer() (`go/io`.Writer) { host expr "log.Writer()" import "log" }
-    fn SetOutput(w ∈ `go/io`.Writer) (`go/io`.Writer) { host stmt "log.SetOutput(${w})" import "log" }
-    fn Output(calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) { host expr "log.Output(${calldepth}, ${s})" import "log" }
+    pub fn New(out ∈ `go/io`.Writer, prefix ∈ bytestring, flag ∈ Word) (Logger) { host expr "log.New(${out}, ${prefix}, ${flag})" import "log" }
+    pub fn Default() (Logger) { host expr "log.Default()" import "log" }
+    pub fn Flags() (Word) { host expr "log.Flags()" import "log" }
+    pub fn SetFlags(flag ∈ Word) (Word) { host stmt "log.SetFlags(${flag})" import "log" }
+    pub fn Prefix() (bytestring) { host expr "log.Prefix()" import "log" }
+    pub fn SetPrefix(prefix ∈ bytestring) (bytestring) { host stmt "log.SetPrefix(${prefix})" import "log" }
+    pub fn Writer() (`go/io`.Writer) { host expr "log.Writer()" import "log" }
+    pub fn SetOutput(w ∈ `go/io`.Writer) (`go/io`.Writer) { host stmt "log.SetOutput(${w})" import "log" }
+    pub fn Output(calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) { host expr "log.Output(${calldepth}, ${s})" import "log" }
 
     module Logger {
         use result
-        fn Flags(self ∈ Logger) (Word) { host expr "${self}.Flags()" import "log" }
-        fn SetFlags(self ∈ Logger, flag ∈ Word) (Logger) { host stmt "${self}.SetFlags(${flag})" import "log" }
-        fn Prefix(self ∈ Logger) (bytestring) { host expr "${self}.Prefix()" import "log" }
-        fn SetPrefix(self ∈ Logger, prefix ∈ bytestring) (Logger) { host stmt "${self}.SetPrefix(${prefix})" import "log" }
-        fn Writer(self ∈ Logger) (`go/io`.Writer) { host expr "${self}.Writer()" import "log" }
-        fn SetOutput(self ∈ Logger, w ∈ `go/io`.Writer) (Logger) { host stmt "${self}.SetOutput(${w})" import "log" }
-        fn Output(self ∈ Logger, calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) {
+        pub fn Flags(self ∈ Logger) (Word) { host expr "${self}.Flags()" import "log" }
+        pub fn SetFlags(self ∈ Logger, flag ∈ Word) (Logger) { host stmt "${self}.SetFlags(${flag})" import "log" }
+        pub fn Prefix(self ∈ Logger) (bytestring) { host expr "${self}.Prefix()" import "log" }
+        pub fn SetPrefix(self ∈ Logger, prefix ∈ bytestring) (Logger) { host stmt "${self}.SetPrefix(${prefix})" import "log" }
+        pub fn Writer(self ∈ Logger) (`go/io`.Writer) { host expr "${self}.Writer()" import "log" }
+        pub fn SetOutput(self ∈ Logger, w ∈ `go/io`.Writer) (Logger) { host stmt "${self}.SetOutput(${w})" import "log" }
+        pub fn Output(self ∈ Logger, calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) {
             host expr "${self}.Output(${calldepth}, ${s})" import "log"
         }
     }

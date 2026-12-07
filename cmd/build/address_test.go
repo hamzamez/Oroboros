@@ -98,7 +98,7 @@ func TestAFragmentHasNoAddresses(t *testing.T) {
 		return p
 	}
 	write("mem/windows.oro", "provides windows mem/host {\n    use llvm\n    use llvm/str\n"+
-		"    fn peek(a ∈ 0..2^40) (String) { str.at(llvm.pointer(a)) }\n}\n")
+		"    pub fn peek(a ∈ 0..2^40) (String) { str.at(llvm.pointer(a)) }\n}\n")
 	p := write("p.oro", "use win/print\nuse mem/host\nexport fn main() { ignore(print.print_str(host.peek(1234567))) }\n")
 	build := func() error {
 		return run("../../targets", p, "windows", filepath.Join(dir, "p.exe"), "../../lib", false, false, "")

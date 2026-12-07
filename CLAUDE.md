@@ -126,8 +126,9 @@ constant arm read at its indices, the index set the union over the arms); 2. the
 303, 309, 307, 305, 306; 5. a cell's `x'`, finding 137; 6. ~~G4 and G3's tally on windows~~ done ([mapgrow](gauntlet/results/mapgrow-2026-12-07.md),
 [g3tally](gauntlet/results/g3tally-2026-12-07.md)); 7. the run table, binary search, the merge's
 `ensure`; 8. further packages by golib's method; 9. `cmd/build`'s test time; added (hamza, 2026-12-07, on set-aside-2026-12-07):
-10. `pub` for a target module's interface, one rule for every module (ADR 0078), its declarations marked by a script, FindFirstFileA,
-FindNextFileA, FindClose, GlobalAlloc, GlobalFree and FINDTEXTEXA's raw form left the target's own, item 3's first need;
+10. ~~`pub` for a target module's interface, one rule for every module (ADR 0078), its declarations marked by a script~~ done
+([targetpub](gauntlet/results/targetpub-2026-12-07.md), target-files.md §1d; FindFirstFileA, FindNextFileA, FindClose, GlobalAlloc,
+GlobalFree and FINDTEXTEXA's raw form to be left the target's own with item 3);
 11. finding 305, an entry point's result typed by its declared set (the IR's text and windows32's export ABI); 12. finding 306,
 a set of tables of a fixed length; 13. a map as a value, as a table is (hamza: "if passed linear you can modify it, if not you
 can't and it will be copied"): read-only where passed plain, written where `linear`, copied into a `var`; 14. a table of

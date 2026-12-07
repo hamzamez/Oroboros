@@ -77,8 +77,8 @@ export fn main() {
 		b, err := program(exe).Output()
 		return strings.TrimSpace(string(b)), err
 	}
-	bound := "    a? = gos.IsNotExist\n    b? = gos.IsExist\n"
-	expanded := "    fn a?(e ∈ error) (Bool) { gos.IsNotExist(e) }\n    fn b?(e ∈ error) (Bool) { gos.IsExist(e) }\n"
+	bound := "    pub a? = gos.IsNotExist\n    pub b? = gos.IsExist\n"
+	expanded := "    pub fn a?(e ∈ error) (Bool) { gos.IsNotExist(e) }\n    pub fn b?(e ∈ error) (Bool) { gos.IsExist(e) }\n"
 	for what, cells := range map[string]string{"bound": bound, "expanded": expanded} {
 		if got, err := build(cells); err != nil || got != "x" {
 			t.Errorf("%s: %q, %v; want x", what, got, err)

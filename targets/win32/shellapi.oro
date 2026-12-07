@@ -7,7 +7,7 @@ module windows/shellapi {
     use windows/windef
     use windows/winnt
 
-    fn ShellExecuteA(w ∈ Option(windef.HWND), op ∈ String, f ∈ String, a ∈ String, d ∈ String, show ∈ minwindef.INT) (r ∈ minwindef.HINSTANCE) where nulfree(op) && nulfree(f) && nulfree(a) && nulfree(d) {
+    pub fn ShellExecuteA(w ∈ Option(windef.HWND), op ∈ String, f ∈ String, a ∈ String, d ∈ String, show ∈ minwindef.INT) (r ∈ minwindef.HINSTANCE) where nulfree(op) && nulfree(f) && nulfree(a) && nulfree(d) {
         host expr call ShellExecuteA stdcall lib "shell32"
     }
 
@@ -17,7 +17,7 @@ module windows/shellapi {
     // shellapi.h's `#if !defined(_WIN64) #include <pshpack1.h>`. pFrom is a
     // list of C strings, PCZZSTR, its value the paths and its pointer the
     // layout's (ADR 0163); pTo is NULL, the operations here taking none.
-    set SHFILEOPSTRUCTA = record {
+    pub set SHFILEOPSTRUCTA = record {
         hwnd ∈ Option(windef.HWND), wFunc ∈ minwindef.UINT, pFrom ∈ Array(String), fFlags ∈ minwindef.WORD,
         fAnyOperationsAborted ∈ minwindef.BOOL
     }
@@ -25,7 +25,7 @@ module windows/shellapi {
         hNameMappings ∈ ptr = 0, lpszProgressTitle ∈ ptr = 0) pack(ILP32 : 1)
     // int SHFileOperationA(_Inout_ LPSHFILEOPSTRUCTA lpFileOp): 0 on success.
     // FO_DELETE is 3; FOF_NO_UI, 0x614, shows nothing.
-    fn SHFileOperationA(op ∈ SHFILEOPSTRUCTA inout) (r ∈ minwindef.INT) { host expr call SHFileOperationA stdcall lib "shell32" }
+    pub fn SHFileOperationA(op ∈ SHFILEOPSTRUCTA inout) (r ∈ minwindef.INT) { host expr call SHFileOperationA stdcall lib "shell32" }
 
     // typedef struct _SHELLEXECUTEINFOA { DWORD cbSize; ULONG fMask; HWND
     // hwnd; LPCSTR lpVerb; LPCSTR lpFile; LPCSTR lpParameters; LPCSTR
@@ -37,7 +37,7 @@ module windows/shellapi {
     // "out, valid when SEE_MASK_NOCLOSEPROCESS specified", an Option the host
     // writes, NULL its none. The instance, the item list, the class, its key,
     // the hot key and the icon are 0, their masks unset.
-    set SHELLEXECUTEINFOA = record {
+    pub set SHELLEXECUTEINFOA = record {
         fMask ∈ minwindef.ULONG, hwnd ∈ Option(windef.HWND), lpVerb ∈ Option(String), lpFile ∈ String,
         lpParameters ∈ Option(String), lpDirectory ∈ Option(String), nShow ∈ minwindef.INT,
         hProcess ∈ Option(winnt.HANDLE)
@@ -48,5 +48,5 @@ module windows/shellapi {
     // BOOL ShellExecuteExA(_Inout_ SHELLEXECUTEINFOA *pExecInfo): with
     // SEE_MASK_NOCLOSEPROCESS (0x40) the started process's handle in
     // hProcess, and SEE_MASK_NOASYNC (0x100) | SEE_MASK_FLAG_NO_UI (0x400).
-    fn ShellExecuteExA(e ∈ SHELLEXECUTEINFOA inout) (r ∈ minwindef.BOOL) where nulfree(e.lpFile) { host expr call ShellExecuteExA stdcall lib "shell32" }
+    pub fn ShellExecuteExA(e ∈ SHELLEXECUTEINFOA inout) (r ∈ minwindef.BOOL) where nulfree(e.lpFile) { host expr call ShellExecuteExA stdcall lib "shell32" }
 }

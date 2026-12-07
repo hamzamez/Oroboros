@@ -38,7 +38,7 @@ module lang {
     // ¬ν (ADR 0091): no byte of the string is 0. Exact on UTF-8, where U+0000 is
     // the byte 0 and every byte of a longer sequence is at least 0x80, so
     // ν(s) = [0 ∈ utf8(s)].
-    fn no_nul(s ∈ String) (Bool) {
+    pub fn no_nul(s ∈ String) (Bool) {
         b = str.utf8(s)
         loop i = 0 { i >= len(b) -> true; b[i] == 0 -> false; else -> again(i + 1) }
     }
@@ -46,7 +46,7 @@ module lang {
     // Δ ON Σ* (ADR 0186): UTF-8 is an injective monoid homomorphism
     // e : Σ* → B*, so s = t iff e(s) = e(t), the byte tables' equality: the
     // lengths, then every byte.
-    fn eq_string(s ∈ String, t ∈ String) (Bool) {
+    pub fn eq_string(s ∈ String, t ∈ String) (Bool) {
         a = str.utf8(s)
         b = str.utf8(t)
         len(a) == len(b) && loop i = 0 {
@@ -59,7 +59,7 @@ module lang {
     // V'S AUTOMATON (ADR 0112, strings.md §11), Table 3-7: the state (k, lo,
     // hi), k continuation bytes still owed and the next one's range. b ∈ V iff
     // the bytes run from owing nothing back to owing nothing.
-    fn v_accepts(b ∈ Array(0..255)) (Bool) {
+    pub fn v_accepts(b ∈ Array(0..255)) (Bool) {
         loop i = 0, k = 0, lo = 128, hi = 191 {
             i >= len(b) -> k == 0
             k > 0 && (b[i] < lo || b[i] > hi) -> false
@@ -94,7 +94,7 @@ module lang {
     // computed bytes needs a fact per position the decision does not keep, so a
     // guard of at most four of V's steps decides it; the agreement test runs
     // every scalar, so the arm that abandons is dead (TestEveryScalarEncodes).
-    fn encode(c ∈ Int) (String) where c >= 0 && c <= 1114111 && (c <= 55295 || c >= 57344) {
+    pub fn encode(c ∈ Int) (String) where c >= 0 && c <= 1114111 && (c <= 55295 || c >= 57344) {
         b = case {
             c < 128 -> alloc(array { c })
             c < 2048 -> alloc(array { 192 + llvm.sdiv(c, 64), 128 + llvm.srem(c, 64) })
@@ -111,7 +111,7 @@ module lang {
     // decided by that theorem on the rule (emit/requires.go), with no pass.
     // Two strings each as long as a table may be have no table their length:
     // a join past os.max_len is exhaustion, as allocate's request past it is.
-    fn cat(a ∈ String, b ∈ String) (String) {
+    pub fn cat(a ∈ String, b ∈ String) (String) {
         x = str.utf8(a)
         y = str.utf8(b)
         n = len(x) + len(y)
@@ -123,7 +123,7 @@ module lang {
 
     // ι : (B₇)* ↪ Σ* (ADR 0095): the word b[lo, lo + n) as text, a copy of the
     // segment into a table of its own, ASCII's ρ⁻¹.
-    fn ascii_of(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) where lo + n <= len(b) {
+    pub fn ascii_of(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) where lo + n <= len(b) {
         str.text_ascii(alloc(array { b[lo + i] : i ∈ 0..n - 1 }))
     }
 
@@ -134,33 +134,33 @@ module lang {
     // after this one (owed).
     // e : Σ* → V (ADR 0187): a string is the table of its UTF-8 (ADR 0117), so e
     // is the identity on the representation, ρ itself (str.utf8)
-    fn bytes_of(s ∈ String) (r ∈ Array(0..255)) ensure utf8_valid(r) { str.utf8(s) }
+    pub fn bytes_of(s ∈ String) (r ∈ Array(0..255)) ensure utf8_valid(r) { str.utf8(s) }
 
-    fn text_v(b ∈ Array(0..255)) (String) where utf8_valid(b) {
+    pub fn text_v(b ∈ Array(0..255)) (String) where utf8_valid(b) {
         str.text(alloc(array { b[i] : i ∈ 0..len(b) - 1 }))
     }
 
     // ~a = a ⊕ (−1) = −a − 1, the complement: LLVM has no `not`.
-    fn complement(a ∈ Int) (Int) { llvm.xor(a, -1) }
+    pub fn complement(a ∈ Int) (Int) { llvm.xor(a, -1) }
 
     // a·2ᵇ for every b ≥ 0. Past 63 the instruction is poison, and a·2ᵇ is in
     // the word only for a = 0, which `<<`'s obligation at the site makes it.
-    fn shl(a ∈ Int, b ∈ Nat) (Int) { if b <= 63 { llvm.shl(a, b) } else { 0 } }
+    pub fn shl(a ∈ Int, b ∈ Nat) (Int) { if b <= 63 { llvm.shl(a, b) } else { 0 } }
 
     // ON U₆₄ (llvm.md §3a): a·2ᵇ mod 2⁶⁴ and ⌊a/2ᵇ⌋ for every b ≥ 0, each 0
     // past 63, where the instruction is poison.
-    fn u_shl(a ∈ u64, b ∈ Nat) (u64) { if b <= 63 { llvm.u_shl(a, b) } else { llvm.u_of(0) } }
-    fn u_shr(a ∈ u64, b ∈ Nat) (u64) { if b <= 63 { llvm.u_lshr(a, b) } else { llvm.u_of(0) } }
+    pub fn u_shl(a ∈ u64, b ∈ Nat) (u64) { if b <= 63 { llvm.u_shl(a, b) } else { llvm.u_of(0) } }
+    pub fn u_shr(a ∈ u64, b ∈ Nat) (u64) { if b <= 63 { llvm.u_lshr(a, b) } else { llvm.u_of(0) } }
 
     // ⌊a/2ᵇ⌋ for every b ≥ 0: past 63 it is 0 or −1, which is ⌊a/2⁶³⌋.
-    fn ashr(a ∈ Int, b ∈ Nat) (Int) { if b <= 63 { llvm.ashr(a, b) } else { llvm.ashr(a, 63) } }
+    pub fn ashr(a ∈ Int, b ∈ Nat) (Int) { if b <= 63 { llvm.ashr(a, b) } else { llvm.ashr(a, 63) } }
 
     // THE EUCLIDEAN REMAINDER for a positive divisor, the language's definition
     // over `%` (ADR 0182): srem takes the dividend's sign, and a negative one is
     // moved up by m. Where the dividend is proven non-negative the remainder is
     // the whole of it, `%`'s own realizations on ℕ (ADR 0138), chosen per
     // instance after this term (llvm.oro).
-    fn emod(a ∈ Int, m ∈ Int) (Int) where m > 0 {
+    pub fn emod(a ∈ Int, m ∈ Int) (Int) where m > 0 {
         r = llvm.srem(a, m)
         if r < 0 { r + m } else { r }
     }
@@ -169,19 +169,19 @@ module lang {
     // srem and sdiv are undefined for −2⁶³ by −1, so −1 is its own arm: a % −1
     // is 0, and a / −1 is −a, the language's `−`, so 2⁶³ is refused or trapped
     // at the site as any result outside the word is (ADR 0019).
-    fn rem(a ∈ Int, b ∈ Int) (Int) where b != 0 { if b == -1 { 0 } else { llvm.srem(a, b) } }
-    fn div(a ∈ Int, b ∈ Int) (Int) where b != 0 { if b == -1 { 0 - a } else { llvm.sdiv(a, b) } }
+    pub fn rem(a ∈ Int, b ∈ Int) (Int) where b != 0 { if b == -1 { 0 } else { llvm.srem(a, b) } }
+    pub fn div(a ∈ Int, b ∈ Int) (Int) where b != 0 { if b == -1 { 0 - a } else { llvm.sdiv(a, b) } }
 
     // THE CHECKED ARITHMETIC (-checked, ADR 0019): f where ℤ's result is in the
     // word, a trap elsewhere. The overflow intrinsic answers both the value and
     // whether ℤ's result left the word.
-    fn add_checked(a ∈ Int, b ∈ Int) (Int) { (s, o) = llvm.sadd_with_overflow(a, b); if o { llvm.trap() } else { s } }
-    fn sub_checked(a ∈ Int, b ∈ Int) (Int) { (s, o) = llvm.ssub_with_overflow(a, b); if o { llvm.trap() } else { s } }
-    fn mul_checked(a ∈ Int, b ∈ Int) (Int) { (s, o) = llvm.smul_with_overflow(a, b); if o { llvm.trap() } else { s } }
+    pub fn add_checked(a ∈ Int, b ∈ Int) (Int) { (s, o) = llvm.sadd_with_overflow(a, b); if o { llvm.trap() } else { s } }
+    pub fn sub_checked(a ∈ Int, b ∈ Int) (Int) { (s, o) = llvm.ssub_with_overflow(a, b); if o { llvm.trap() } else { s } }
+    pub fn mul_checked(a ∈ Int, b ∈ Int) (Int) { (s, o) = llvm.smul_with_overflow(a, b); if o { llvm.trap() } else { s } }
 
     // `<<` UNDER -checked: a·2ᵇ is in the word iff b ≤ 62 and the product a·2ᵇ
     // does not overflow, or a = 0, or b = 63 and a = −1, whose product is −2⁶³.
-    fn shl_checked(a ∈ Int, b ∈ Nat) (Int) {
+    pub fn shl_checked(a ∈ Int, b ∈ Nat) (Int) {
         case {
             b <= 62 -> { (s, o) = llvm.smul_with_overflow(a, llvm.shl(1, b)); if o { llvm.trap() } else { s } }
             a == 0 -> 0
@@ -192,7 +192,7 @@ module lang {
 
     // `/` UNDER -checked: the quotient where it is in the word, a trap at
     // −2⁶³ / −1, the one point where it is not: there 0 − a overflows.
-    fn div_checked(a ∈ Int, b ∈ Int) (Int) where b != 0 {
+    pub fn div_checked(a ∈ Int, b ∈ Int) (Int) where b != 0 {
         if b == -1 { (s, o) = llvm.ssub_with_overflow(0, a); if o { llvm.trap() } else { s } } else { llvm.sdiv(a, b) }
     }
 
@@ -201,11 +201,11 @@ module lang {
     // `big-fit` and `trap-if` say (ADR 0029: the program's one set, enforced
     // with one outcome on every representation). crash : E → ∅, so the branch
     // is typed by its other arm (ADR 0090).
-    fn trap_if(a ∈ Int) (Int) { if a == 0 { 0 } else { crash("bignum overflow: the declared range is too small") } }
+    pub fn trap_if(a ∈ Int) (Int) { if a == 0 { 0 } else { crash("bignum overflow: the declared range is too small") } }
 
     // THE CRASH (spec/errors.md §8): crash : E → ∅. The reason's bytes and a
     // newline to standard error, then exit status 1, every step Σ_OS's.
-    fn crash(why ∈ String) (∅) {
+    pub fn crash(why ∈ String) (∅) {
         w = os.write_err(str.utf8(why))
         e = os.write_err(array { 10 })
         os.exit(1)
@@ -219,14 +219,14 @@ module lang {
     // nothing for it. b(n, w) = n·w + 9 is every term's size below, one
     // definition, so an allocation and its release ask one size.
     // n ≤ ⌊(2⁶³ − 9)/16⌋, allocate's own bound, so n·w + 9 is in the word
-    fn bytes(n ∈ 0..576460752303423487, w ∈ 1..16) (Nat) { n * w + 9 }
+    pub fn bytes(n ∈ 0..576460752303423487, w ∈ 1..16) (Nat) { n * w + 9 }
 
     // ---- RELEASE (ADR 0096): a table's storage given back at its death, the
     // inverse of `allocate`. n is len(t) and w its element width, so the region
     // is b(n, w) bytes, the size `allocate` asked `region` for; n ≤ 2⁴⁷ − 9 by
     // the address space (windows.oro's max_len), so the size is in the word.
     // ir.Release places the call, and the verifier's W11 checks it.
-    fn release(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { os.release(t, bytes(n, w)) }
+    pub fn release(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { os.release(t, bytes(n, w)) }
 
     // REUSE (ADR 0096): release(p, b) followed by region(b) is the region p,
     // zeroed, up to its address, since nothing reaches p after its release
@@ -234,7 +234,7 @@ module lang {
     // takes the token, zeroed, and allocates only when the token is null (a
     // loop's first iteration). ir.Reuse hands tokens only of equal size, and
     // W12 checks it.
-    fn reuse(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
+    pub fn reuse(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         // b ≤ A_t is zero's precondition (ADR 0122 item 3), true of a dead
         // region, which `region` answered; the token carries no fact of its
         // size, so it is tested, the arm past it exhaustion (a missing proof)
@@ -248,7 +248,7 @@ module lang {
     // A TOKEN GIVEN BACK (ADR 0096's reuse): on an iteration's arm that makes
     // no table of its size, the token it was handed is released, unless it is
     // null, so a token is consumed once on every path.
-    fn discard(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) {
+    pub fn discard(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) {
         if llvm.is_null(tok) { true } else { release(tok, n, w) }
     }
 
@@ -262,7 +262,7 @@ module lang {
     // every index linear in k. −2⁶³ has no negation in the word and is its own
     // numeral; every other negative n is a sign and the digits of −n. The
     // digits are ASCII, so the text is ι of them, taken while b is live.
-    fn render(n ∈ -2^63..2^63-1) (String) {
+    pub fn render(n ∈ -2^63..2^63-1) (String) {
         case {
             n < -9223372036854775807 -> "-9223372036854775808"
             else -> {
@@ -288,7 +288,7 @@ module lang {
     // turns away is above 2⁵⁹ elements, past x64's 2⁴⁷ bytes, exhaustion either way. The guard states
     // the whole domain, 0 ≤ n, so that the arm proves n·w + 8 from its own π
     // whatever facts the site has (a length a trapped operation computed).
-    fn allocate(n ∈ Nat, w ∈ 1..16) (ptr) {
+    pub fn allocate(n ∈ Nat, w ∈ 1..16) (ptr) {
         case {
             // b ≤ A_t is region's precondition (ADR 0122 item 3): one name, so
             // the guard and the obligation are one atom; past it, exhaustion
@@ -307,7 +307,7 @@ module lang {
     // without it. No element store reaches the byte past the elements, so the
     // raw region's zero there is written here, one byte; a token of the same
     // size holds its predecessor's, untouched since.
-    fn allocate_raw(n ∈ Nat, w ∈ 1..16) (ptr) {
+    pub fn allocate_raw(n ∈ Nat, w ∈ 1..16) (ptr) {
         case {
             n >= 0 && n <= (2^63 - 9) / 16 -> {
                 b = bytes(n, w)
@@ -325,7 +325,7 @@ module lang {
             else -> llvm.trap()
         }
     }
-    fn reuse_raw(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
+    pub fn reuse_raw(tok ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         // its predecessor's elements overwrote n + 8 (laid out at w), so the
         // zero of the narrower layout is written again
         if llvm.is_null(tok) { allocate_raw(n, w) } else { z1 = llvm.store_zero(llvm.offset(tok, n + 8)); tok }
@@ -337,7 +337,7 @@ module lang {
     // block's capacity). So it is taken when the classes agree, a longer
     // table included, and given back otherwise; the sizes are the run's,
     // compared here, where R1b's were equal by the facts.
-    fn reuse_fit(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
+    pub fn reuse_fit(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         case {
             llvm.is_null(tok) -> allocate(n, w)
             os.class(bytes(n, w)) == os.class(bytes(k, w)) -> {
@@ -348,7 +348,7 @@ module lang {
             else -> { r = release(tok, k, w); allocate(n, w) }
         }
     }
-    fn reuse_fit_raw(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
+    pub fn reuse_fit_raw(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         case {
             llvm.is_null(tok) -> allocate_raw(n, w)
             // a shorter table's end falls inside its predecessor's elements
@@ -375,31 +375,31 @@ module lang {
     // slots(c), total: a capacity past 2⁴⁵ asks for more than an address space
     // holds, and the allocator answers that with exhaustion, so n stops there.
     // n − c ≥ c is n ≥ 2c without forming 2c.
-    fn map_slots(c ∈ Nat) (1..2^46) {
+    pub fn map_slots(c ∈ Nat) (1..2^46) {
         loop n = 1 { n - c >= c || n >= 2^45 -> n; else -> again(n * 2) }
     }
     // the cell count, build-map's realization: build-map(c) is build(cells(c))
     // and one cell more, the last, which holds |dom m|: a new key's insert adds one to it,
     // so `len` is one load (words-2026-11-30: counted from the flags, it was asked per word)
-    fn map_cells(c ∈ Nat) (4..3 * 2^46 + 1) { 3 * map_start(c) + 1 }
+    pub fn map_cells(c ∈ Nat) (4..3 * 2^46 + 1) { 3 * map_start(c) + 1 }
     // THE SLOTS A MAP STARTS WITH (ADR 0215): its table grows with its contents, so a fresh map takes at most 16, the
     // capacity's slots(c) a bound the growth never passes; a literal, which claims its slots without growing, all of them
-    fn map_start(c ∈ Nat) (1..2^46) { if map_slots(c) > 16 { 16 } else { map_slots(c) } }
+    pub fn map_start(c ∈ Nat) (1..2^46) { if map_slots(c) > 16 { 16 } else { map_slots(c) } }
     // the slot count, read off the table: len(t) = 3n + 1 by construction. LLVM's
     // sdiv, whose domain a divisor of 3 decides (b ≠ 0, b ≠ −1), and for
     // len(t) ≥ 0 truncation is the floor, which drops the count's cell
-    fn map_n(t ∈ Array(Int)) (Int) { llvm.sdiv(len(t), 3) }
+    pub fn map_n(t ∈ Array(Int)) (Int) { llvm.sdiv(len(t), 3) }
     // the slot for key k at probe distance i, in [0, n)
-    fn map_slot(n ∈ 1..2^46, k ∈ Int, i ∈ 0..2^46) (Int) { llvm.and(llvm.and(k, n - 1) + i, n - 1) }
+    pub fn map_slot(n ∈ 1..2^46, k ∈ Int, i ∈ 0..2^46) (Int) { llvm.and(llvm.and(k, n - 1) + i, n - 1) }
     // a cell, 0 off the table: the slot's mask is not linear, so the guard is
     // the read's proof (refinements.md §3a)
-    fn map_at(t ∈ Array(Int), x ∈ Int) (Int) { if x < 0 || x >= len(t) { 0 } else { t[x] } }
+    pub fn map_at(t ∈ Array(Int), x ∈ Int) (Int) { if x < 0 || x >= len(t) { 0 } else { t[x] } }
 
     // FIND: the value cell of k, or −1 when k is absent. Linear probing leaves no
     // gap before a key it stored, so an empty slot ends the probe, and n probes
     // visit every slot. n ≤ 2⁴⁶ (map_slots makes at most 2⁴⁵), stated in the
     // probe's guard since a table's length has no upper bound here.
-    fn map_find(t ∈ Array(Int), k ∈ Int) (-1..2^63-1) {
+    pub fn map_find(t ∈ Array(Int), k ∈ Int) (-1..2^63-1) {
         n = map_n(t)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
@@ -413,10 +413,10 @@ module lang {
     }
 
     // a store guarded by its table's domain, the identity off it
-    fn map_w(o ∈ Array(Int) linear, i ∈ Int, v ∈ Int) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    pub fn map_w(o ∈ Array(Int) linear, i ∈ Int, v ∈ Int) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
 
     // a key more: |dom m| + 1 in the last cell, at most the slots' 2⁴⁶, so it stays a word
-    fn map_more(t ∈ Array(Int) linear) {
+    pub fn map_more(t ∈ Array(Int) linear) {
         c = map_at(t, len(t) - 1)
         case {
             c < 0 || c >= 2^46 -> ()
@@ -428,7 +428,7 @@ module lang {
     // one on k's probe claimed. A full table keeps m, which the capacity's
     // obligation (maps.md §6) makes unreachable. The table is lent and written
     // in place; every index is computed before the first store.
-    fn map_put(t ∈ Array(Int) linear, k ∈ Int, v ∈ Int) {
+    pub fn map_put(t ∈ Array(Int) linear, k ∈ Int, v ∈ Int) {
         n = map_n(t)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> ()
@@ -452,13 +452,13 @@ module lang {
 
     // READ, m[k] : Option(V): the option's tag and payload, 1 and 0 when k is
     // absent, 0 and the value when present (the sum's encoding, ADR 0042).
-    fn map_get(t ∈ Array(Int), k ∈ Int) {
+    pub fn map_get(t ∈ Array(Int), k ∈ Int) {
         f = map_find(t, k)
         if f < 0 { (1, 0) } else { (0, map_at(t, f)) }
     }
 
     // |dom m|, the last cell
-    fn map_size(t ∈ Array(Int)) (0..2^63-1) {
+    pub fn map_size(t ∈ Array(Int)) (0..2^63-1) {
         c = map_at(t, len(t) - 1)
         if c < 0 || c > len(t) { 0 } else { c }
     }
@@ -467,11 +467,11 @@ module lang {
     // (Williams 1964, Floyd 1964), n log n comparisons and no other table. Each index is
     // guarded by its table's domain, the identity off it (a missing proof: that a child's
     // place is below n is a division's fact). It was each key's rank, n·slots comparisons.
-    fn map_child(o ∈ Array(Int), i ∈ 0..2^46, n ∈ 0..2^46) (1..2^48) {
+    pub fn map_child(o ∈ Array(Int), i ∈ 0..2^46, n ∈ 0..2^46) (1..2^48) {
         l = 2 * i + 1
         if l + 1 < n && map_at(o, l) < map_at(o, l + 1) { l + 1 } else { l }
     }
-    fn map_sink(o ∈ Array(Int) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
+    pub fn map_sink(o ∈ Array(Int) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
         loop i = s {
             i < 0 || i > 2^46 || 2 * i + 1 >= n -> ()
             map_at(o, i) >= map_at(o, map_child(o, i, n)) -> ()
@@ -485,7 +485,7 @@ module lang {
             }
         }
     }
-    fn map_sort(o ∈ Array(Int) linear) {
+    pub fn map_sort(o ∈ Array(Int) linear) {
         n = if len(o) > 2^46 { 0 } else { len(o) }
         loop s = n - 1 { s < 0 -> (); else -> { map_sink(o, s, n); again(s - 1) } }
         loop e = n - 1 {
@@ -500,7 +500,7 @@ module lang {
             }
         }
     }
-    fn map_keys(t ∈ Array(Int)) {
+    pub fn map_keys(t ∈ Array(Int)) {
         cnt = map_size(t)
         n = map_n(t)
         var o := array { 0 : _ ∈ 0..cnt-1 }
@@ -515,7 +515,7 @@ module lang {
 
     // A LITERAL, map { k : v, … }: its capacity is its size (maps.md §6), its
     // table filled by one loop, so one probe site whatever its size.
-    fn map_of(ks ∈ Array(Int), vs ∈ Array(Int)) {
+    pub fn map_of(ks ∈ Array(Int), vs ∈ Array(Int)) {
         var t := array { 0 : _ ∈ 0..3 * map_slots(len(ks)) }
         loop i = 0 {
             i >= len(ks) -> t
@@ -534,12 +534,12 @@ module lang {
     // (2 + 2⁸)·2⁴⁶ + 2⁸, so x + j stays far inside the word.
 
     // the cell count: build-map(c) is build(cells_w(c, w))
-    fn mapw_cells(c ∈ Nat, w ∈ 1..2^8) (4..(2 + 2^8) * 2^46 + 1) { (2 + w) * map_start(c) + 1 }
+    pub fn mapw_cells(c ∈ Nat, w ∈ 1..2^8) (4..(2 + 2^8) * 2^46 + 1) { (2 + w) * map_start(c) + 1 }
     // the slot count, len(t) = (2 + w)·n + 1 by construction
-    fn mapw_n(t ∈ Array(Int), w ∈ 1..2^8) (Int) { llvm.sdiv(len(t), 2 + w) }
+    pub fn mapw_n(t ∈ Array(Int), w ∈ 1..2^8) (Int) { llvm.sdiv(len(t), 2 + w) }
 
     // FIND: the first component's cell of k, or −1 when k is absent.
-    fn mapw_find(t ∈ Array(Int), k ∈ Int, w ∈ 1..2^8) (-1..(2 + 2^8) * 2^46) {
+    pub fn mapw_find(t ∈ Array(Int), k ∈ Int, w ∈ 1..2^8) (-1..(2 + 2^8) * 2^46) {
         n = mapw_n(t, w)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
@@ -556,7 +556,7 @@ module lang {
     // component's cell; −1 for a full table, which the capacity's obligation
     // (maps.md §6) makes unreachable. Its result is the table's version and
     // the cell, so it declares none (as map_put): x's set is its body's facts.
-    fn mapw_claim(t ∈ Array(Int) linear, k ∈ Int, w ∈ 1..2^8) {
+    pub fn mapw_claim(t ∈ Array(Int) linear, k ∈ Int, w ∈ 1..2^8) {
         n = mapw_n(t, w)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
@@ -577,18 +577,18 @@ module lang {
 
     // a component's store and load at cell x + j; the store is the identity
     // where no slot was claimed, the load 0 where none was found
-    fn mapw_set(t ∈ Array(Int) linear, x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8, v ∈ Int) {
+    pub fn mapw_set(t ∈ Array(Int) linear, x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8, v ∈ Int) {
         if x >= 0 && x + j < len(t) { t[x + j] := v } else { () }
     }
-    fn mapw_at(t ∈ Array(Int), x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8) (Int) {
+    pub fn mapw_at(t ∈ Array(Int), x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8) (Int) {
         if x < 0 { 0 } else { map_at(t, x + j) }
     }
     // the option's tag: 0 present, 1 absent (ADR 0042)
-    fn mapw_tag(x ∈ -1..(2 + 2^8) * 2^46) (0..1) { if x < 0 { 1 } else { 0 } }
+    pub fn mapw_tag(x ∈ -1..(2 + 2^8) * 2^46) (0..1) { if x < 0 { 1 } else { 0 } }
 
     // |dom m| and the keys, ascending, at stride 2 + w
-    fn mapw_size(t ∈ Array(Int), w ∈ 1..2^8) (0..2^63-1) { map_size(t) }
-    fn mapw_keys(t ∈ Array(Int), w ∈ 1..2^8) {
+    pub fn mapw_size(t ∈ Array(Int), w ∈ 1..2^8) (0..2^63-1) { map_size(t) }
+    pub fn mapw_keys(t ∈ Array(Int), w ∈ 1..2^8) {
         cnt = mapw_size(t, w)
         n = mapw_n(t, w)
         var o := array { 0 : _ ∈ 0..cnt-1 }
@@ -606,7 +606,7 @@ module lang {
     // into ℤ/2³², is a function of them, and Δ on strings is theirs. The key's cell holds its
     // address, two strings beside each other compared by `eq_string`, so a slot is
     // 2 + w cells as above and every term but the probe's is the one above.
-    fn maps_hash(k ∈ String) (0..2^32-1) {
+    pub fn maps_hash(k ∈ String) (0..2^32-1) {
         b = str.utf8(k)
         loop i = 0, h = 2166136261 {
             i >= len(b) -> h
@@ -614,9 +614,9 @@ module lang {
         }
     }
     // a cell's string; a cell off the table is the empty one
-    fn maps_key(t ∈ Array(Int), x ∈ Int) (String) { if x < 0 || x >= len(t) { "" } else { str.at(llvm.pointer(t[x])) } }
+    pub fn maps_key(t ∈ Array(Int), x ∈ Int) (String) { if x < 0 || x >= len(t) { "" } else { str.at(llvm.pointer(t[x])) } }
 
-    fn maps_find(t ∈ Array(Int), k ∈ String, w ∈ 1..2^8) (-1..(2 + 2^8) * 2^46) {
+    pub fn maps_find(t ∈ Array(Int), k ∈ String, w ∈ 1..2^8) (-1..(2 + 2^8) * 2^46) {
         n = mapw_n(t, w)
         h = maps_hash(k)
         loop i = 0 {
@@ -630,7 +630,7 @@ module lang {
         }
     }
 
-    fn maps_claim(t ∈ Array(Int) linear, k ∈ String, w ∈ 1..2^8) {
+    pub fn maps_claim(t ∈ Array(Int) linear, k ∈ String, w ∈ 1..2^8) {
         n = mapw_n(t, w)
         h = maps_hash(k)
         loop i = 0 {
@@ -654,7 +654,7 @@ module lang {
     // its address, and nothing else holds it, so the map's release is the fold over its used slots releasing each key's
     // table, then its own (the release pass's next statement). s is the slot's span, 2 + w; a key's storage is the
     // String's, its bytes one each (ascii's allocation, ADR 0095).
-    fn maps_drop(t ∈ Array(Int), s ∈ 3..2^9) (Bool) {
+    pub fn maps_drop(t ∈ Array(Int), s ∈ 3..2^9) (Bool) {
         n = llvm.sdiv(len(t), s)
         loop i = 0 {
             i >= n || n > 2^46 -> true
@@ -678,7 +678,7 @@ module lang {
 
     // where a key of hash h goes in a fresh table of m slots: its probe's first empty slot, which exists, the table being
     // at most half full
-    fn map_free(u ∈ Array(Int), s ∈ 3..2^9, m ∈ 1..2^46, h ∈ Int) (0..2^46) {
+    pub fn map_free(u ∈ Array(Int), s ∈ 3..2^9, m ∈ 1..2^46, h ∈ Int) (0..2^46) {
         loop i = 0 {
             i >= m -> 0
             map_at(u, s * map_slot(m, h, i)) == 0 -> map_slot(m, h, i)
@@ -686,7 +686,7 @@ module lang {
         }
     }
     // a map keyed by integers: a key is its own hash, as map_put's and mapw_claim's probes have it
-    fn mapw_grow(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
+    pub fn mapw_grow(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
         n = llvm.sdiv(len(t), s)
         c = map_at(t, len(t) - 1)
         m = if n < 1 || n >= 2^45 { 1 } else { 2 * n }
@@ -714,7 +714,7 @@ module lang {
         }
     }
     // a map keyed by strings: a key's hash is its bytes' FNV-1a, read at its cell's address, as maps_claim's probe has it
-    fn maps_grow(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
+    pub fn maps_grow(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
         n = llvm.sdiv(len(t), s)
         c = map_at(t, len(t) - 1)
         m = if n < 1 || n >= 2^45 { 1 } else { 2 * n }
@@ -743,7 +743,7 @@ module lang {
     }
 
     // THE ORDER ON STRINGS, its bytes' (ADR 0187): is a below b
-    fn maps_less(a ∈ String, b ∈ String) (Bool) {
+    pub fn maps_less(a ∈ String, b ∈ String) (Bool) {
         x = str.utf8(a)
         y = str.utf8(b)
         loop i = 0 {
@@ -755,14 +755,14 @@ module lang {
     }
 
     // KEYS, ascending, as map_keys, the order on strings the heap's
-    fn maps_get(o ∈ Array(String), i ∈ Int) (String) { if i < 0 || i >= len(o) { "" } else { o[i] } }
-    fn maps_w(o ∈ Array(String) linear, i ∈ Int, v ∈ String) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
+    pub fn maps_get(o ∈ Array(String), i ∈ Int) (String) { if i < 0 || i >= len(o) { "" } else { o[i] } }
+    pub fn maps_w(o ∈ Array(String) linear, i ∈ Int, v ∈ String) { if i >= 0 && i < len(o) { o[i] := v } else { () } }
     // the greater child of i in the heap of the first n, for 2i + 1 < n
-    fn maps_child(o ∈ Array(String), i ∈ 0..2^46, n ∈ 0..2^46) (1..2^48) {
+    pub fn maps_child(o ∈ Array(String), i ∈ 0..2^46, n ∈ 0..2^46) (1..2^48) {
         l = 2 * i + 1
         if l + 1 < n && maps_less(maps_get(o, l), maps_get(o, l + 1)) { l + 1 } else { l }
     }
-    fn maps_sink(o ∈ Array(String) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
+    pub fn maps_sink(o ∈ Array(String) linear, s ∈ 0..2^46, n ∈ 0..2^46) {
         loop i = s {
             i < 0 || i > 2^46 || 2 * i + 1 >= n -> ()
             !maps_less(maps_get(o, i), maps_get(o, maps_child(o, i, n))) -> ()
@@ -776,7 +776,7 @@ module lang {
             }
         }
     }
-    fn maps_sort(o ∈ Array(String) linear) {
+    pub fn maps_sort(o ∈ Array(String) linear) {
         n = if len(o) > 2^46 { 0 } else { len(o) }
         loop s = n - 1 { s < 0 -> (); else -> { maps_sink(o, s, n); again(s - 1) } }
         loop e = n - 1 {
@@ -791,7 +791,7 @@ module lang {
             }
         }
     }
-    fn maps_keys(t ∈ Array(Int), w ∈ 1..2^8) {
+    pub fn maps_keys(t ∈ Array(Int), w ∈ 1..2^8) {
         cnt = mapw_size(t, w)
         n = mapw_n(t, w)
         var o := array { "" : _ ∈ 0..cnt-1 }
@@ -804,7 +804,7 @@ module lang {
         o
     }
     // a literal, as map_of
-    fn maps_of(ks ∈ Array(String), vs ∈ Array(Int)) {
+    pub fn maps_of(ks ∈ Array(String), vs ∈ Array(Int)) {
         var t := array { 0 : _ ∈ 0..3 * map_slots(len(ks)) }
         loop i = 0 {
             i >= len(ks) -> t

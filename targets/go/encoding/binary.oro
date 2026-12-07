@@ -41,54 +41,54 @@
 // both, `Order`, so a program's order reaches every method.
 module go/encoding/binary {
     use result
-    MaxVarintLen16 ∈ set { 3 } = host "binary.MaxVarintLen16" import "encoding/binary"
-    MaxVarintLen32 ∈ set { 5 } = host "binary.MaxVarintLen32" import "encoding/binary"
-    MaxVarintLen64 ∈ set { 10 } = host "binary.MaxVarintLen64" import "encoding/binary"
+    pub MaxVarintLen16 ∈ set { 3 } = host "binary.MaxVarintLen16" import "encoding/binary"
+    pub MaxVarintLen32 ∈ set { 5 } = host "binary.MaxVarintLen32" import "encoding/binary"
+    pub MaxVarintLen64 ∈ set { 10 } = host "binary.MaxVarintLen64" import "encoding/binary"
 
     // C into a buffer: A WRITE-BORROW, B ⊸ B ⊗ int. The host writes buf[0 .. |C(x)|)
     // and checks nothing — past the end is a panic — and returns |C(x)| ∈ [1, 10].
-    fn PutUvarint(buf ∈ Array(0..255) linear, x ∈ uint64) (n ∈ 1..10)
+    pub fn PutUvarint(buf ∈ Array(0..255) linear, x ∈ uint64) (n ∈ 1..10)
         where 10 <= len(buf) ensure len(buf') == len(buf) {
         host expr "binary.PutUvarint(${buf}, uint64(${x}))" import "encoding/binary"
     }
     // MaxVarintLen64
-    fn PutVarint(buf ∈ Array(0..255) linear, x ∈ int64) (n ∈ 1..10)
+    pub fn PutVarint(buf ∈ Array(0..255) linear, x ∈ int64) (n ∈ 1..10)
         where 10 <= len(buf) ensure len(buf') == len(buf) {
         host expr "binary.PutVarint(${buf}, int64(${x}))" import "encoding/binary"
     }
 
     // MaxVarintLen64
     // CONSUME AND RETURN, B ⊸ B: C(x) appended, growing buf when it must.
-    fn AppendUvarint(buf ∈ Array(0..255) linear, x ∈ uint64) (buf' ∈ Array(0..255) linear) ensure len(buf') > len(buf) {
+    pub fn AppendUvarint(buf ∈ Array(0..255) linear, x ∈ uint64) (buf' ∈ Array(0..255) linear) ensure len(buf') > len(buf) {
         host expr "binary.AppendUvarint(${buf}, uint64(${x}))" import "encoding/binary"
     }
-    fn AppendVarint(buf ∈ Array(0..255) linear, x ∈ int64) (buf' ∈ Array(0..255) linear) ensure len(buf') > len(buf) {
+    pub fn AppendVarint(buf ∈ Array(0..255) linear, x ∈ int64) (buf' ∈ Array(0..255) linear) ensure len(buf') > len(buf) {
         host expr "binary.AppendVarint(${buf}, int64(${x}))" import "encoding/binary"
     }
 
     // C⁻¹ on the first codeword: the value, in U, and the three-way count.
-    fn Uvarint(buf ∈ Array(0..255)) (uint64 × -11..10) pure {
+    pub fn Uvarint(buf ∈ Array(0..255)) (uint64 × -11..10) pure {
         host expr "binary.Uvarint(${buf})" import "encoding/binary"
     }
     // z⁻¹ ∘ C⁻¹: the value is the host's int64, received as Go's int (the same
     // 64 bits on this target), and the same count.
-    fn Varint(buf ∈ Array(0..255)) (int64 × -11..10) pure {
+    pub fn Varint(buf ∈ Array(0..255)) (int64 × -11..10) pure {
         host expr "binary.Varint(${buf})" import "encoding/binary"
     }
 
     // FROM A STREAM, one byte at a time: IMPURE, each call consumes what it reads.
     // On an error the value is whatever was accumulated — still in U.
-    fn ReadUvarint(r ∈ `go/io`.ByteReader) (result.result(uint64, error)) {
+    pub fn ReadUvarint(r ∈ `go/io`.ByteReader) (result.result(uint64, error)) {
         host expr "binary.ReadUvarint(${r})" import "encoding/binary"
     }
-    fn ReadVarint(r ∈ `go/io`.ByteReader) (result.result(int64, error)) {
+    pub fn ReadVarint(r ∈ `go/io`.ByteReader) (result.result(int64, error)) {
         host expr "binary.ReadVarint(${r})" import "encoding/binary"
     }
 
     // ---------------------------------------------------------- byte orders
-    set ByteOrder = host "binary.ByteOrder"
-    set AppendByteOrder = host "binary.AppendByteOrder"
-    set Order = host "interface{ binary.ByteOrder; binary.AppendByteOrder }"
+    pub set ByteOrder = host "binary.ByteOrder"
+    pub set AppendByteOrder = host "binary.AppendByteOrder"
+    pub set Order = host "interface{ binary.ByteOrder; binary.AppendByteOrder }"
     // qualified: an axiom's interface is read by its full name
     axiom Order ⊆ `go/encoding/binary`.ByteOrder ∩ `go/encoding/binary`.AppendByteOrder
 
@@ -97,60 +97,60 @@ module go/encoding/binary {
         include `go/encoding/binary/ByteOrder` `go/encoding/binary/AppendByteOrder`
     }
 
-    fn BigEndian() (Order) pure { host expr "binary.BigEndian" import "encoding/binary" }
-    fn LittleEndian() (Order) pure { host expr "binary.LittleEndian" import "encoding/binary" }
-    fn NativeEndian() (Order) pure { host expr "binary.NativeEndian" import "encoding/binary" }
+    pub fn BigEndian() (Order) pure { host expr "binary.BigEndian" import "encoding/binary" }
+    pub fn LittleEndian() (Order) pure { host expr "binary.LittleEndian" import "encoding/binary" }
+    pub fn NativeEndian() (Order) pure { host expr "binary.NativeEndian" import "encoding/binary" }
 
     // "Write writes the binary representation of data into w." "Read reads structured binary data
     // from r into data." "Size returns how many bytes Write would generate to encode the value v,
     // which must be a fixed-size value or a slice of fixed-size values […] returns -1."
-    fn Write(w ∈ `go/io`.Writer, order ∈ ByteOrder, data ∈ go.Value) (result.result((), error)) {
+    pub fn Write(w ∈ `go/io`.Writer, order ∈ ByteOrder, data ∈ go.Value) (result.result((), error)) {
         host expr "binary.Write(${w}, ${order}, ${data})" import "encoding/binary"
     }
-    fn Read(r ∈ `go/io`.Reader, order ∈ ByteOrder, data ∈ go.Value inout) (result.result((), error)) {
+    pub fn Read(r ∈ `go/io`.Reader, order ∈ ByteOrder, data ∈ go.Value inout) (result.result((), error)) {
         host expr "binary.Read(${r}, ${order}, ${data})" import "encoding/binary"
     }
-    fn Size(v ∈ go.Value) (-1..2^63-1) pure { host expr "binary.Size(${v})" import "encoding/binary" }
+    pub fn Size(v ∈ go.Value) (-1..2^63-1) pure { host expr "binary.Size(${v})" import "encoding/binary" }
 
     module ByteOrder {
-        fn Uint16(self ∈ ByteOrder, b ∈ Array(0..255)) (0..65535) pure where len(b) >= 2 {
+        pub fn Uint16(self ∈ ByteOrder, b ∈ Array(0..255)) (0..65535) pure where len(b) >= 2 {
             host expr "${self}.Uint16(${b})"
         }
-        fn Uint32(self ∈ ByteOrder, b ∈ Array(0..255)) (0..2^32-1) pure where len(b) >= 4 {
+        pub fn Uint32(self ∈ ByteOrder, b ∈ Array(0..255)) (0..2^32-1) pure where len(b) >= 4 {
             host expr "${self}.Uint32(${b})"
         }
-        fn Uint64(self ∈ ByteOrder, b ∈ Array(0..255)) (0..2^64-1) pure where len(b) >= 8 {
+        pub fn Uint64(self ∈ ByteOrder, b ∈ Array(0..255)) (0..2^64-1) pure where len(b) >= 8 {
             host expr "${self}.Uint64(${b})"
         }
         // A WRITE-BORROW of b[0, k), b handed back of its length.
-        fn PutUint16(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..65535) (ByteOrder)
+        pub fn PutUint16(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..65535) (ByteOrder)
                 where len(b) >= 2 ensure len(b') == len(b) {
             host stmt "${self}.PutUint16(${b}, uint16(${v}))"
         }
-        fn PutUint32(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^32-1) (ByteOrder)
+        pub fn PutUint32(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^32-1) (ByteOrder)
                 where len(b) >= 4 ensure len(b') == len(b) {
             host stmt "${self}.PutUint32(${b}, uint32(${v}))"
         }
-        fn PutUint64(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^64-1) (ByteOrder)
+        pub fn PutUint64(self ∈ ByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^64-1) (ByteOrder)
                 where len(b) >= 8 ensure len(b') == len(b) {
             host stmt "${self}.PutUint64(${b}, uint64(${v}))"
         }
-        fn String(self ∈ ByteOrder) (bytestring) pure { host expr "${self}.String()" }
+        pub fn String(self ∈ ByteOrder) (bytestring) pure { host expr "${self}.String()" }
     }
     module AppendByteOrder {
         // CONSUME AND RETURN, k bytes appended.
-        fn AppendUint16(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..65535)
+        pub fn AppendUint16(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..65535)
                 (b' ∈ Array(0..255) linear) ensure len(b') == len(b) + 2 {
             host expr "${self}.AppendUint16(${b}, uint16(${v}))"
         }
-        fn AppendUint32(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^32-1)
+        pub fn AppendUint32(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^32-1)
                 (b' ∈ Array(0..255) linear) ensure len(b') == len(b) + 4 {
             host expr "${self}.AppendUint32(${b}, uint32(${v}))"
         }
-        fn AppendUint64(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^64-1)
+        pub fn AppendUint64(self ∈ AppendByteOrder, b ∈ Array(0..255) linear, v ∈ 0..2^64-1)
                 (b' ∈ Array(0..255) linear) ensure len(b') == len(b) + 8 {
             host expr "${self}.AppendUint64(${b}, uint64(${v}))"
         }
-        fn String(self ∈ AppendByteOrder) (bytestring) pure { host expr "${self}.String()" }
+        pub fn String(self ∈ AppendByteOrder) (bytestring) pure { host expr "${self}.String()" }
     }
 }

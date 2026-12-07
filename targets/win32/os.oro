@@ -23,7 +23,7 @@ module llvm/os {
     // THE ADDRESS SPACE, max_bytes and max_len, is each member's (ADR 0122
     // item 3): targets/windows/space.oro, targets/windows32/space.oro.
 
-    fn region(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
+    pub fn region(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
         p = if b >= 65536 { memoryapi.VirtualAlloc(llvm.null(), b, 12288, 4) } else { heapapi.HeapAlloc(heapapi.GetProcessHeap(), 8, heapclass(b)) }
         if llvm.is_null(p) { llvm.trap() } else { p }
     }
@@ -37,7 +37,7 @@ module llvm/os {
     // the growing product's allocations 66–81 ms exact, 19 ms by class). c is a
     // case on b's thresholds, so its range is the decision's, the join of its
     // arms' constants.
-    fn heapclass(b ∈ 0..65535) (64..65536) {
+    pub fn heapclass(b ∈ 0..65535) (64..65536) {
         case {
             b <= 64 -> 64
             b <= 128 -> 128
@@ -57,7 +57,7 @@ module llvm/os {
     // alone: VirtualFree with MEM_RELEASE (32768) and size 0 from 64 KiB, which
     // releases the whole reservation, HeapFree on the process heap below. So
     // release ∘ region is the identity on the heap (ADR 0096).
-    fn release(p ∈ ptr, b ∈ 0..2^63-1) (Bool) {
+    pub fn release(p ∈ ptr, b ∈ 0..2^63-1) (Bool) {
         r = if b >= 65536 { memoryapi.VirtualFree(p, 0, 32768) } else { heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p) }
         r != 0
     }
@@ -65,7 +65,7 @@ module llvm/os {
     // A REGION OF ANY CONTENTS, by `region`'s rule: VirtualAlloc's pages from
     // 64 KiB (zero anyway), the heap without HEAP_ZERO_MEMORY below, so
     // release ∘ region_raw is the identity on the heap too.
-    fn region_raw(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
+    pub fn region_raw(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
         p = if b >= 65536 { memoryapi.VirtualAlloc(llvm.null(), b, 12288, 4) } else { heapapi.HeapAlloc(heapapi.GetProcessHeap(), 0, heapclass(b)) }
         if llvm.is_null(p) { llvm.trap() } else { p }
     }
@@ -77,17 +77,17 @@ module llvm/os {
     // either request; HeapFree and VirtualFree with MEM_RELEASE free a whole
     // block whatever its size, so either request gives it back. ⌈b/4096⌉ is
     // ⌊(b − 1)/4096⌋ + 1, written so that no step leaves the word.
-    fn class(b ∈ 0..2^63-1) (-2^63..65536) { if b >= 65536 { -1 - llvm.udiv_nat(b - 1, 4096) } else { heapclass(b) } }
+    pub fn class(b ∈ 0..2^63-1) (-2^63..65536) { if b >= 65536 { -1 - llvm.udiv_nat(b - 1, 4096) } else { heapclass(b) } }
 
     // A DEAD REGION MADE FRESH: its b bytes zero, as `region` answers them.
-    fn zero(p ∈ ptr, b ∈ 0..2^63-1) (Bool) where b <= max_bytes() {
+    pub fn zero(p ∈ ptr, b ∈ 0..2^63-1) (Bool) where b <= max_bytes() {
         z = winnt.RtlZeroMemory(p, b)
         true
     }
 
     // THE BYTES TO STANDARD ERROR (-12). A table past one call's DWORD count is
     // not written, and the answer is false.
-    fn write_err(b ∈ Array(0..255)) (Bool) {
+    pub fn write_err(b ∈ Array(0..255)) (Bool) {
         if len(b) <= 2^32 - 1 {
             (w, r) = fileapi.WriteFile(processenv.GetStdHandle(4294967284), b)
             r != 0
@@ -95,5 +95,5 @@ module llvm/os {
     }
 
     // ExitProcess ends every thread and the process; its UINT holds 0..255.
-    fn exit(code ∈ 0..255) (∅) { processthreadsapi.ExitProcess(code) }
+    pub fn exit(code ∈ 0..255) (∅) { processthreadsapi.ExitProcess(code) }
 }

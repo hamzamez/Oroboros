@@ -15,10 +15,10 @@ module windows/winnls {
     use windows/minwindef
     use windows/winnt
 
-    set GEOID = winnt.LONG
-    set GEO_ENUMPROC = fn(g ∈ GEOID) (r ∈ minwindef.BOOL)
+    pub set GEOID = winnt.LONG
+    pub set GEO_ENUMPROC = fn(g ∈ GEOID) (r ∈ minwindef.BOOL)
     repr GEO_ENUMPROC c(g) stdcall
-    fn EnumSystemGeoID(c ∈ minwindef.DWORD, parent ∈ GEOID, f ∈ GEO_ENUMPROC) (r ∈ minwindef.BOOL) {
+    pub fn EnumSystemGeoID(c ∈ minwindef.DWORD, parent ∈ GEOID, f ∈ GEO_ENUMPROC) (r ∈ minwindef.BOOL) {
         host expr call EnumSystemGeoID stdcall lib "kernel32"
     }
 }

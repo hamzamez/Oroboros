@@ -13,7 +13,7 @@
 // intrinsic copy, and 20 to 164–235 on accented and emoji text, so the term's
 // worst ratio is 2× and the form's 11×: the term (order-2026-11-27).
 provides java order/host {
-    fn compare_strings(s ∈ String, t ∈ String) (-1..1) pure {
+    pub fn compare_strings(s ∈ String, t ∈ String) (-1..1) pure {
         host expr "((java.util.function.ToIntBiFunction<String, String>) ($oroA, $oroB) -> { int $oroN = Math.min($oroA.length(), $oroB.length()); for (int $oroI = 0; $oroI < $oroN; $oroI++) { int $oroX = $oroA.charAt($oroI), $oroY = $oroB.charAt($oroI); if ($oroX != $oroY) { if ($oroX >= 0xD800 && $oroY >= 0xD800) { $oroX = $oroX >= 0xE000 ? $oroX - 0x800 : $oroX + 0x2000; $oroY = $oroY >= 0xE000 ? $oroY - 0x800 : $oroY + 0x2000; } return $oroX < $oroY ? -1 : 1; } } return Integer.compare($oroA.length(), $oroB.length()); }).applyAsInt(${s}, ${t})"
     }
 }

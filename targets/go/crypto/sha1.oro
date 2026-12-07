@@ -9,10 +9,10 @@
 // mutable state. h is a one-way function by design, a claim of cryptography no
 // declaration states; what is declared is that it is a function.
 module go/crypto/sha1 {
-    Size ∈ set { 20 } = host "sha1.Size" import "crypto/sha1"
-    BlockSize ∈ set { 64 } = host "sha1.BlockSize" import "crypto/sha1"
-    fn Sum(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 20 {
+    pub Size ∈ set { 20 } = host "sha1.Size" import "crypto/sha1"
+    pub BlockSize ∈ set { 64 } = host "sha1.BlockSize" import "crypto/sha1"
+    pub fn Sum(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 20 {
         host expr "func(a [20]byte) []byte { return a[:] }(sha1.Sum(${data}))" import "crypto/sha1"
     }
-    fn New() (`go/hash`.Hash) { host expr "sha1.New()" import "crypto/sha1" }
+    pub fn New() (`go/hash`.Hash) { host expr "sha1.New()" import "crypto/sha1" }
 }

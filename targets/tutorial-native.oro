@@ -38,14 +38,14 @@ fn z() (num) pure { host expr "z" }
 // path, and that is not an error — it is a module this target implements
 // natively (chapter 3).
 module math/trig {
-    fn sin(a ∈ num) (num) pure { host expr "sin(${a})" }
-    fn cos(a ∈ num) (num) pure { host expr "cos(${a})" }
+    pub fn sin(a ∈ num) (num) pure { host expr "sin(${a})" }
+    pub fn cos(a ∈ num) (num) pure { host expr "cos(${a})" }
 }
 
 // The ONE line that differs from targets/tutorial.oro. This target provides
 // geometry.area itself, so the library definition of it is never unfolded.
 module geometry {
-    fn area(a ∈ num, b ∈ num) (num) pure { host expr "area(${a}, ${b})" }
+    pub fn area(a ∈ num, b ∈ num) (num) pure { host expr "area(${a}, ${b})" }
 }
 
 // One impure primitive, so a lesson can show what β refuses to move.

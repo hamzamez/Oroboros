@@ -57,9 +57,9 @@ func runFrag(t *testing.T, frag, src, target string) (string, error) {
 func TestAnAbsentPointIsTheZero(t *testing.T) {
 	frag := func(target, test, fail string) string {
 		return "provides " + target + " hx {\n" +
-			"    fn id(e ∈ Option(error)) (Option(error)) { host expr \"${e}\" }\n" +
-			"    fn gone(e ∈ Option(error)) (Bool) { host expr \"(" + test + ")\" }\n" +
-			"    fn fail() (error) { host expr " + fail + " }\n}\n"
+			"    pub fn id(e ∈ Option(error)) (Option(error)) { host expr \"${e}\" }\n" +
+			"    pub fn gone(e ∈ Option(error)) (Bool) { host expr \"(" + test + ")\" }\n" +
+			"    pub fn fail() (error) { host expr " + fail + " }\n}\n"
 	}
 	const prog = `use io
 use hx
@@ -99,9 +99,9 @@ export fn main() {
 		t.Fatal(err)
 	}
 	const odd = `module go/odd {
-    set Code = host "int"
+    pub set Code = host "int"
     repr Code niche host expr "%s == -1"
-    fn id(c ∈ Option(Code)) (Option(Code)) { host expr "${c}" }
+    pub fn id(c ∈ Option(Code)) (Option(Code)) { host expr "${c}" }
 }
 `
 	if err := os.WriteFile(filepath.Join(dir, "go", "odd.oro"), []byte(odd), 0o644); err != nil {

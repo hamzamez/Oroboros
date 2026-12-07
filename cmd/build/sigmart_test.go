@@ -248,9 +248,9 @@ func TestASymbolTheCodeGeneratorNeedsIsADLLs(t *testing.T) {
 	const decl = `module windows/frame {
     use windows/minwindef
     use windows/basetsd
-    set BIG = record { a ∈ Array(0..255), z ∈ minwindef.INT }
+    pub set BIG = record { a ∈ Array(0..255), z ∈ minwindef.INT }
     repr BIG c(a[5000], z)
-    fn Fill(n ∈ basetsd.SIZE_T, c ∈ minwindef.INT) (x ∈ BIG, r ∈ minwindef.INT) { host expr call RtlFillMemory(&x, n, c) stdcall lib "kernel32" }
+    pub fn Fill(n ∈ basetsd.SIZE_T, c ∈ minwindef.INT) (x ∈ BIG, r ∈ minwindef.INT) { host expr call RtlFillMemory(&x, n, c) stdcall lib "kernel32" }
 }
 `
 	const frame = "use win/print\nuse windows/frame\nexport fn main() {\n    (x, r) = frame.Fill(5000, 7)\n    print.print_int(x.a[0] + x.a[4999])\n}\n"

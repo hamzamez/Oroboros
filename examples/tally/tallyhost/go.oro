@@ -24,10 +24,10 @@ provides go tallyhost {
     use go/strconv as conv
     use go
 
-    fn compile(p) { re.MustCompile(p) }
-    fn hit?(r, s) { rx.MatchString(r, s) }
+    pub fn compile(p) { re.MustCompile(p) }
+    pub fn hit?(r, s) { rx.MatchString(r, s) }
     // FindStringSubmatch is the whole match followed by every group, or empty.
-    fn capture(r, s) {
+    pub fn capture(r, s) {
         m = rx.FindStringSubmatch(r, s)
         case {
             len(m) >= 2 -> go.text(m[1])
@@ -35,10 +35,10 @@ provides go tallyhost {
             else -> ""
         }
     }
-    fn cmp(a, b) { str.Compare(a, b) }
-    fn lines(t) {
+    pub fn cmp(a, b) { str.Compare(a, b) }
+    pub fn lines(t) {
         ls = str.Split(t, "\n")
         alloc(array { go.text(ls[i]) : i ∈ 0..len(ls)-1 })
     }
-    fn show(n) { go.text(conv.Itoa(n)) }
+    pub fn show(n) { go.text(conv.Itoa(n)) }
 }

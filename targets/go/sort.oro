@@ -29,34 +29,34 @@
 //     opaque); lib/sort.oro's sort.by is the language's;
 //   - Strings and SearchStrings' kin on our String (they take the host's).
 module go/sort {
-    set IntPred = fn(i ∈ Word) (b ∈ Bool)
-    set IntCmp = fn(i ∈ Word) (c ∈ Word)
+    pub set IntPred = fn(i ∈ Word) (b ∈ Bool)
+    pub set IntCmp = fn(i ∈ Word) (c ∈ Word)
 
     // The host sorts x in place and returns nothing: a statement over a buffer,
     // B ⊸ B ⊗ 1, so x after the call is x's own storage (ADR 0070).
-    fn Ints(x ∈ Array(Word) linear) () { host stmt "sort.Ints(${x})" import "sort" }
-    fn Strings(x ∈ Array(bytestring) linear) () {
+    pub fn Ints(x ∈ Array(Word) linear) () { host stmt "sort.Ints(${x})" import "sort" }
+    pub fn Strings(x ∈ Array(bytestring) linear) () {
         host stmt "sort.Strings(${x})" import "sort"
     }
-    fn Float64s(x ∈ Array(F64) linear) () {
+    pub fn Float64s(x ∈ Array(F64) linear) () {
         host stmt "sort.Float64s(${x})" import "sort"
     }
-    fn IntsAreSorted(x ∈ Array(Int)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }
-    fn StringsAreSorted(x ∈ Array(bytestring)) (Bool) pure { host expr "sort.StringsAreSorted(${x})" import "sort" }
-    fn Float64sAreSorted(x ∈ Array(F64)) (Bool) pure { host expr "sort.Float64sAreSorted(${x})" import "sort" }
-    fn SearchInts(a ∈ Array(Int), x ∈ Int) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+    pub fn IntsAreSorted(x ∈ Array(Int)) (Bool) pure { host expr "sort.IntsAreSorted(${x})" import "sort" }
+    pub fn StringsAreSorted(x ∈ Array(bytestring)) (Bool) pure { host expr "sort.StringsAreSorted(${x})" import "sort" }
+    pub fn Float64sAreSorted(x ∈ Array(F64)) (Bool) pure { host expr "sort.Float64sAreSorted(${x})" import "sort" }
+    pub fn SearchInts(a ∈ Array(Int), x ∈ Int) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchInts(${a}, ${x})" import "sort"
     }
-    fn SearchStrings(a ∈ Array(bytestring), x ∈ bytestring) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+    pub fn SearchStrings(a ∈ Array(bytestring), x ∈ bytestring) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchStrings(${a}, ${x})" import "sort"
     }
-    fn SearchFloat64s(a ∈ Array(F64), x ∈ F64) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
+    pub fn SearchFloat64s(a ∈ Array(F64), x ∈ F64) (r ∈ 0..2^63-1) pure ensure r <= len(a) {
         host expr "sort.SearchFloat64s(${a}, ${x})" import "sort"
     }
-    fn Search(n ∈ Word, f ∈ IntPred) (r ∈ 0..2^63-1) pure where n >= 0 ensure r <= n {
+    pub fn Search(n ∈ Word, f ∈ IntPred) (r ∈ 0..2^63-1) pure where n >= 0 ensure r <= n {
         host expr "sort.Search(${n}, ${f})" import "sort"
     }
-    fn Find(n ∈ Word, cmp ∈ IntCmp) (0..2^63-1 × Bool) pure where n >= 0 {
+    pub fn Find(n ∈ Word, cmp ∈ IntCmp) (0..2^63-1 × Bool) pure where n >= 0 {
         host expr "sort.Find(${n}, ${cmp})" import "sort"
     }
 }

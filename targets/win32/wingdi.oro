@@ -11,7 +11,7 @@ module windows/wingdi {
     // lfStrikeOut; BYTE lfCharSet; BYTE lfOutPrecision; BYTE lfClipPrecision; BYTE
     // lfQuality; BYTE lfPitchAndFamily; CHAR lfFaceName[LF_FACESIZE]; }: the face's
     // name an inline array of 32 (ADR 0136 item 3), a C string.
-    set LOGFONTA = record {
+    pub set LOGFONTA = record {
         lfHeight ∈ winnt.LONG, lfWidth ∈ winnt.LONG, lfEscapement ∈ winnt.LONG, lfOrientation ∈ winnt.LONG,
         lfWeight ∈ winnt.LONG, lfItalic ∈ minwindef.BYTE, lfUnderline ∈ minwindef.BYTE, lfStrikeOut ∈ minwindef.BYTE,
         lfCharSet ∈ minwindef.BYTE, lfOutPrecision ∈ minwindef.BYTE, lfClipPrecision ∈ minwindef.BYTE,
@@ -20,38 +20,38 @@ module windows/wingdi {
     repr LOGFONTA c(lfHeight, lfWidth, lfEscapement, lfOrientation, lfWeight, lfItalic, lfUnderline, lfStrikeOut,
         lfCharSet, lfOutPrecision, lfClipPrecision, lfQuality, lfPitchAndFamily, lfFaceName[32])
     // CreateFontIndirectA(&lf): the font a LOGFONTA names, none where GDI has none.
-    fn CreateFontIndirectA(lf ∈ LOGFONTA) (r ∈ Option(windef.HFONT)) {
+    pub fn CreateFontIndirectA(lf ∈ LOGFONTA) (r ∈ Option(windef.HFONT)) {
         host expr call CreateFontIndirectA(&lf) stdcall lib "gdi32" niche NULL
     }
     // int GetObjectA(HANDLE h, int c, LPVOID pv), the family: an object's
     // description into pv, c bytes of it (none, and the size needed, at NULL).
-    fn GetObjectA(h ∈ winnt.HANDLE, c ∈ minwindef.INT, pv ∈ Option(ptr)) (r ∈ minwindef.INT) { host expr call GetObjectA stdcall lib "gdi32" }
+    pub fn GetObjectA(h ∈ winnt.HANDLE, c ∈ minwindef.INT, pv ∈ Option(ptr)) (r ∈ minwindef.INT) { host expr call GetObjectA stdcall lib "gdi32" }
     // GetObjectA of a font, its LOGFONTA (ADR 0141): the size is the struct's, 60 on
     // both triples, and the answer the bytes written, 0 on failure.
-    fn GetObjectA_LOGFONTA(h ∈ windef.HFONT) (lf ∈ LOGFONTA, n ∈ minwindef.INT) {
+    pub fn GetObjectA_LOGFONTA(h ∈ windef.HFONT) (lf ∈ LOGFONTA, n ∈ minwindef.INT) {
         host expr call GetObjectA(h, 60, &lf) stdcall lib "gdi32"
     }
-    fn DeleteObject(h ∈ windef.HFONT) (r ∈ minwindef.BOOL) { host expr call DeleteObject stdcall lib "gdi32" }
+    pub fn DeleteObject(h ∈ windef.HFONT) (r ∈ minwindef.BOOL) { host expr call DeleteObject stdcall lib "gdi32" }
 
-    fn DeleteDC(d ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call DeleteDC stdcall lib "gdi32" }
-    fn GetDeviceCaps(d ∈ Option(windef.HDC), i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetDeviceCaps stdcall lib "gdi32" }
-    fn SetBkMode(d ∈ windef.HDC, m ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetBkMode stdcall lib "gdi32" }
+    pub fn DeleteDC(d ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call DeleteDC stdcall lib "gdi32" }
+    pub fn GetDeviceCaps(d ∈ Option(windef.HDC), i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetDeviceCaps stdcall lib "gdi32" }
+    pub fn SetBkMode(d ∈ windef.HDC, m ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetBkMode stdcall lib "gdi32" }
     // typedef struct _DOCINFOA { int cbSize; LPCSTR lpszDocName; LPCSTR lpszOutput; LPCSTR lpszDatatype; DWORD fwType; }: a
     // document's name, and the file its pages go to where it names one
-    set DOCINFOA = record { lpszDocName ∈ String, lpszOutput ∈ Option(String) }
+    pub set DOCINFOA = record { lpszDocName ∈ String, lpszOutput ∈ Option(String) }
     repr DOCINFOA c(cbSize ∈ minwindef.INT = size, lpszDocName, lpszOutput, lpszDatatype ∈ ptr = 0, fwType ∈ minwindef.DWORD = 0)
     // int StartDocA(_In_ HDC hdc, _In_ CONST DOCINFOA *lpdi): the print job's identifier, 0 or less on failure
-    fn StartDocA(d ∈ windef.HDC, di ∈ DOCINFOA) (r ∈ minwindef.INT) where nulfree(di.lpszDocName) {
+    pub fn StartDocA(d ∈ windef.HDC, di ∈ DOCINFOA) (r ∈ minwindef.INT) where nulfree(di.lpszDocName) {
         host expr call StartDocA(d, &di) stdcall lib "gdi32"
     }
-    fn StartPage(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call StartPage stdcall lib "gdi32" }
-    fn EndPage(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call EndPage stdcall lib "gdi32" }
-    fn EndDoc(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call EndDoc stdcall lib "gdi32" }
+    pub fn StartPage(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call StartPage stdcall lib "gdi32" }
+    pub fn EndPage(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call EndPage stdcall lib "gdi32" }
+    pub fn EndDoc(d ∈ windef.HDC) (r ∈ minwindef.INT) { host expr call EndDoc stdcall lib "gdi32" }
 
     // TextOutA(dc, x, y, s, c) draws the c characters at s, which need no NUL:
     // the region s, its address and length the table's projections (ADR 0132),
     // as WriteFile's bytes are, its count an int.
-    fn TextOutA(d ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, s ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(s) <= 2^31-1 ensure s' == s && s' ↦ _ {
+    pub fn TextOutA(d ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, s ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(s) <= 2^31-1 ensure s' == s && s' ↦ _ {
         host expr call TextOutA(d, x, y, s, len(s)) stdcall lib "gdi32"
     }
 }

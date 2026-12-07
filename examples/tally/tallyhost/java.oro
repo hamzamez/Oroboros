@@ -11,9 +11,9 @@ provides java tallyhost {
     use java/java/lang/String as js
     use java/java/lang/Long as jl
 
-    fn compile(p) { pt.compile(p) }
+    pub fn compile(p) { pt.compile(p) }
     // A Matcher is STATEFUL -- `find` advances it -- so each question gets its own.
-    fn hit?(r, s) { mt.find(pt.matcher(r, s)) }
+    pub fn hit?(r, s) { mt.find(pt.matcher(r, s)) }
     // A GROUP THAT TOOK NO PART IS `null` HERE AND "" ON GO. `(a)?b` on the line
     // `b` matches with group 1 absent; Go's FindStringSubmatch gives "", the JVM's
     // group(1) gives null, and the sort's compareTo threw a NullPointerException.
@@ -21,7 +21,7 @@ provides java tallyhost {
     // nullable — a claim the host does not keep. `start(1)` is -1 exactly when the
     // group took no part, so the binding asks that first, with generated
     // declarations only, and both hosts answer "".
-    fn capture(r, s) {
+    pub fn capture(r, s) {
         m = pt.matcher(r, s)
         if mt.find(m) {
             if mt.groupCount(m) >= 1 { if mt.start2(m, 1) >= 0 { mt.group2(m, 1) } else { "" } } else {
@@ -29,11 +29,11 @@ provides java tallyhost {
             }
         } else { "" }
     }
-    fn cmp(a, b) { js.compareTo(a, b) }
+    pub fn cmp(a, b) { js.compareTo(a, b) }
     // split2 with a NEGATIVE limit, because `split` drops trailing empty strings
     // and Go's Split does not: the same file would have a different number of
     // lines on the two hosts. Copied: the generated declaration claims nothing
     // (ADR 0023), so what it answers is a window, good until the next call (ADR 0191).
-    fn lines(t) { alloc(js.split2(t, "\n", 0 - 1)) }
-    fn show(n) { jl.toString(n) }
+    pub fn lines(t) { alloc(js.split2(t, "\n", 0 - 1)) }
+    pub fn show(n) { jl.toString(n) }
 }

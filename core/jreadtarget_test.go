@@ -59,3 +59,23 @@ func TestSpellQuotesALanguageSetsSpelling(t *testing.T) {
 		}
 	}
 }
+
+// `pub` MARKS A MODULE'S MEMBER (ADR 0078 for targets): a declaration outside every module is the target's realization,
+// no program's to name, so `pub` there is refused; inside a module it is read, and an item marked twice is not.
+func TestPubMarksAModulesMember(t *testing.T) {
+	if _, err := ReadTarget("pub fn f() (Int) { host expr \"1\" }\n", "go", ".", "."); err == nil ||
+		!strings.Contains(err.Error(), "module's member") {
+		t.Errorf("pub outside a module: want it refused, got %v", err)
+	}
+	forms, err := ReadTarget("module m {\n    pub fn f() (Int) { host expr \"1\" }\n    fn g() (Int) { host expr \"2\" }\n}\n", "go", ".", ".")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := ShowTerm(forms[0]); !strings.Contains(s, "`pub`(f)") || strings.Contains(s, "`pub`(g)") {
+		t.Errorf("want f in m's interface and g not: %s", s)
+	}
+	starts, err := TargetItemStarts("module m {\n    pub fn f() (Int) { host expr \"1\" }\n    fn g() (Int) { host expr \"2\" }\n}\n", "go", ".", ".")
+	if err != nil || len(starts) != 1 {
+		t.Errorf("the migration's offsets: want g alone, got %v, %v", starts, err)
+	}
+}

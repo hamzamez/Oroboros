@@ -30,12 +30,12 @@
 // our residual, the host closes over it, and C2 inlines it.
 provides java io {
     use io
-    fn print_line(s ∈ String) (String) {
+    pub fn print_line(s ∈ String) (String) {
         host stmt "((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(${s} + \"\\n\")" import "java.nio.charset.StandardCharsets"
     }
 
     // ---- and the same without the newline
-    fn print(s ∈ String) (String) {
+    pub fn print(s ∈ String) (String) {
         host stmt "((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(${s})" import "java.nio.charset.StandardCharsets"
     }
 
@@ -45,7 +45,7 @@ provides java io {
     // PRINT_INT IS OVER ℤ (integers-boundary §3): its line is the integer's
     // decimal numeral, one function, realized by the value's representation:
     // the host's own formatting in the word, its integer of any size above it.
-    fn print_int(n ∈ Int) (Int) {
+    pub fn print_int(n ∈ Int) (Int) {
         ignore(io.print_line(decimal(n)))
         n
     }

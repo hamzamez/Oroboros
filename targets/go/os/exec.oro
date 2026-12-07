@@ -22,45 +22,45 @@
 // a process's state, os.oro's reason).
 module go/os/exec {
     use result
-    set Cmd = host "*exec.Cmd"
-    set ExitError = host "*exec.ExitError"
-    set Error = host "*exec.Error"
+    pub set Cmd = host "*exec.Cmd"
+    pub set ExitError = host "*exec.ExitError"
+    pub set Error = host "*exec.Error"
 
-    fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
+    pub fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
         host expr "exec.Command(${name}, ${arg}...)" import "os/exec"
     }
-    fn LookPath(file ∈ bytestring) (result.result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }
-    fn ErrNotFound() (error) pure { host expr "exec.ErrNotFound" import "os/exec" }
-    fn ErrDot() (error) pure { host expr "exec.ErrDot" import "os/exec" }
-    fn ErrWaitDelay() (error) pure { host expr "exec.ErrWaitDelay" import "os/exec" }
+    pub fn LookPath(file ∈ bytestring) (result.result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }
+    pub fn ErrNotFound() (error) pure { host expr "exec.ErrNotFound" import "os/exec" }
+    pub fn ErrDot() (error) pure { host expr "exec.ErrDot" import "os/exec" }
+    pub fn ErrWaitDelay() (error) pure { host expr "exec.ErrWaitDelay" import "os/exec" }
 
     module Cmd {
         use result
-        fn Run(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Run()" import "os/exec" }
-        fn Start(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Start()" import "os/exec" }
-        fn Wait(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Wait()" import "os/exec" }
-        fn Output(self ∈ Cmd) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Output()" import "os/exec" }
-        fn CombinedOutput(self ∈ Cmd) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ { host expr "${self}.CombinedOutput()" import "os/exec" }
-        fn StdoutPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StdoutPipe()" import "os/exec" }
-        fn StderrPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StderrPipe()" import "os/exec" }
-        fn StdinPipe(self ∈ Cmd) (result.result(`go/io`.WriteCloser, error)) { host expr "${self}.StdinPipe()" import "os/exec" }
-        fn String(self ∈ Cmd) (bytestring) { host expr "${self}.String()" import "os/exec" }
-        fn Environ(self ∈ Cmd) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "${self}.Environ()" import "os/exec" }
+        pub fn Run(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Run()" import "os/exec" }
+        pub fn Start(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Start()" import "os/exec" }
+        pub fn Wait(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Wait()" import "os/exec" }
+        pub fn Output(self ∈ Cmd) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Output()" import "os/exec" }
+        pub fn CombinedOutput(self ∈ Cmd) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ { host expr "${self}.CombinedOutput()" import "os/exec" }
+        pub fn StdoutPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StdoutPipe()" import "os/exec" }
+        pub fn StderrPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StderrPipe()" import "os/exec" }
+        pub fn StdinPipe(self ∈ Cmd) (result.result(`go/io`.WriteCloser, error)) { host expr "${self}.StdinPipe()" import "os/exec" }
+        pub fn String(self ∈ Cmd) (bytestring) { host expr "${self}.String()" import "os/exec" }
+        pub fn Environ(self ∈ Cmd) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "${self}.Environ()" import "os/exec" }
     }
     // The ProcessState's, promoted, through the pointer.
     module ExitError {
-        fn Error(self ∈ ExitError) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }
-        fn ExitCode(self ∈ ExitError) (Word) pure { host expr "${self}.ExitCode()" import "os/exec" }
-        fn Exited(self ∈ ExitError) (Bool) pure { host expr "${self}.Exited()" import "os/exec" }
-        fn Success(self ∈ ExitError) (Bool) pure { host expr "${self}.Success()" import "os/exec" }
-        fn Pid(self ∈ ExitError) (Word) pure { host expr "${self}.Pid()" import "os/exec" }
-        fn String(self ∈ ExitError) (bytestring) pure { host expr "${self}.String()" import "os/exec" }
-        fn new(stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{Stderr: ${stderr}})" import "os/exec" }
+        pub fn Error(self ∈ ExitError) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }
+        pub fn ExitCode(self ∈ ExitError) (Word) pure { host expr "${self}.ExitCode()" import "os/exec" }
+        pub fn Exited(self ∈ ExitError) (Bool) pure { host expr "${self}.Exited()" import "os/exec" }
+        pub fn Success(self ∈ ExitError) (Bool) pure { host expr "${self}.Success()" import "os/exec" }
+        pub fn Pid(self ∈ ExitError) (Word) pure { host expr "${self}.Pid()" import "os/exec" }
+        pub fn String(self ∈ ExitError) (bytestring) pure { host expr "${self}.String()" import "os/exec" }
+        pub fn new(stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{Stderr: ${stderr}})" import "os/exec" }
     }
     module Error {
-        fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }
-        fn Unwrap(self ∈ Error) (error) pure { host expr "${self}.Unwrap()" import "os/exec" }
-        fn new(err ∈ error, name ∈ bytestring) (Error) pure { host expr "(&exec.Error{Err: ${err}, Name: ${name}})" import "os/exec" }
+        pub fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "os/exec" }
+        pub fn Unwrap(self ∈ Error) (error) pure { host expr "${self}.Unwrap()" import "os/exec" }
+        pub fn new(err ∈ error, name ∈ bytestring) (Error) pure { host expr "(&exec.Error{Err: ${err}, Name: ${name}})" import "os/exec" }
     }
     axiom ExitError ⊆ error
     axiom Error ⊆ error

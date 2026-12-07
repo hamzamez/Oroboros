@@ -9,6 +9,6 @@
 // character reference HTML5 defines (&eacute;, &#233;, &#xE9;), so e ∘ u ≠ id
 // and u is not injective ("&lt;" and "&#60;" both give "<"). Both are pure.
 module go/html {
-    fn EscapeString(s ∈ bytestring) (bytestring) pure { host expr "html.EscapeString(${s})" import "html" }
-    fn UnescapeString(s ∈ bytestring) (bytestring) pure { host expr "html.UnescapeString(${s})" import "html" }
+    pub fn EscapeString(s ∈ bytestring) (bytestring) pure { host expr "html.EscapeString(${s})" import "html" }
+    pub fn UnescapeString(s ∈ bytestring) (bytestring) pure { host expr "html.UnescapeString(${s})" import "html" }
 }

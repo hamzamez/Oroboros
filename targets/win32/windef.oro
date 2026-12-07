@@ -5,19 +5,19 @@
 module windows/windef {
     use windows/winnt
 
-    set HWND = host "HWND__*"           // DECLARE_HANDLE(HWND), struct HWND__ * (ADR 0146)
-    set HDC = host "HDC__*"             // DECLARE_HANDLE(HDC)
-    set HFONT = host "HFONT__*"         // DECLARE_HANDLE(HFONT)
-    set HMENU = host "HMENU__*"         // DECLARE_HANDLE(HMENU)
-    set HBRUSH = host "HBRUSH__*"       // DECLARE_HANDLE(HBRUSH)
-    set HICON = host "HICON__*"         // DECLARE_HANDLE(HICON)
-    set HBITMAP = host "HBITMAP__*"     // DECLARE_HANDLE(HBITMAP)
-    set HCURSOR = HICON                 // typedef HICON HCURSOR
-    set COLORREF = 0..2^32-1
+    pub set HWND = host "HWND__*"           // DECLARE_HANDLE(HWND), struct HWND__ * (ADR 0146)
+    pub set HDC = host "HDC__*"             // DECLARE_HANDLE(HDC)
+    pub set HFONT = host "HFONT__*"         // DECLARE_HANDLE(HFONT)
+    pub set HMENU = host "HMENU__*"         // DECLARE_HANDLE(HMENU)
+    pub set HBRUSH = host "HBRUSH__*"       // DECLARE_HANDLE(HBRUSH)
+    pub set HICON = host "HICON__*"         // DECLARE_HANDLE(HICON)
+    pub set HBITMAP = host "HBITMAP__*"     // DECLARE_HANDLE(HBITMAP)
+    pub set HCURSOR = HICON                 // typedef HICON HCURSOR
+    pub set COLORREF = 0..2^32-1
     // typedef struct tagRECT { LONG left; LONG top; LONG right; LONG bottom; } RECT
-    set RECT = record { left ∈ winnt.LONG, top ∈ winnt.LONG, right ∈ winnt.LONG, bottom ∈ winnt.LONG }
+    pub set RECT = record { left ∈ winnt.LONG, top ∈ winnt.LONG, right ∈ winnt.LONG, bottom ∈ winnt.LONG }
     repr RECT c(left, top, right, bottom)
     // typedef struct tagPOINT { LONG x; LONG y; } POINT
-    set POINT = record { x ∈ winnt.LONG, y ∈ winnt.LONG }
+    pub set POINT = record { x ∈ winnt.LONG, y ∈ winnt.LONG }
     repr POINT c(x, y)
 }

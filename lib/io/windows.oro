@@ -13,13 +13,13 @@ provides win32 io {
     use windows/processenv
     use llvm/str as str
 
-    fn print_line(s ∈ String) (String) {
+    pub fn print_line(s ∈ String) (String) {
         ignore(print.print_str(s))
         s
     }
 
     // the same without the newline: the bytes alone, at most one DWORD's count
-    fn print(s ∈ String) (String) {
+    pub fn print(s ∈ String) (String) {
         u = str.utf8(s)
         if len(u) <= 2^32 - 1 {
             (w, r) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), u)
@@ -33,7 +33,7 @@ provides win32 io {
     // one function the compiler keeps (ADR 0113), and above them `decimal`.
     // print_line(decimal(n)) is the same text, `decimal` of a word being
     // llvm/lang's render, a realization copied into every call.
-    fn print_int(n ∈ Int) (Int) {
+    pub fn print_int(n ∈ Int) (Int) {
         ignore(print.print_int(n))
         n
     }

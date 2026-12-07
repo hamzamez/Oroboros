@@ -9,28 +9,28 @@ module windows/commctrl {
     // typedef struct tagINITCOMMONCONTROLSEX { DWORD dwSize; DWORD dwICC; }
     // INITCOMMONCONTROLSEX: which window classes, ICC_LISTVIEW_CLASSES (1) the header's.
     // BOOL InitCommonControlsEx(const INITCOMMONCONTROLSEX *) registers them.
-    set INITCOMMONCONTROLSEX = record { dwICC ∈ minwindef.DWORD }
+    pub set INITCOMMONCONTROLSEX = record { dwICC ∈ minwindef.DWORD }
     repr INITCOMMONCONTROLSEX c(dwSize ∈ minwindef.DWORD = size, dwICC)
-    fn InitCommonControlsEx(icc ∈ INITCOMMONCONTROLSEX) (r ∈ minwindef.BOOL) {
+    pub fn InitCommonControlsEx(icc ∈ INITCOMMONCONTROLSEX) (r ∈ minwindef.BOOL) {
         host expr call InitCommonControlsEx(&icc) stdcall lib "comctl32"
     }
 
     // typedef struct _HD_LAYOUT { RECT *prc; WINDOWPOS *pwpos; } HDLAYOUT. The program
     // has the two structs, and the pointers are the layout's (ADR 0136 item 2).
-    set HDLAYOUT = record { prc ∈ windef.RECT, pwpos ∈ winuser.WINDOWPOS }
+    pub set HDLAYOUT = record { prc ∈ windef.RECT, pwpos ∈ winuser.WINDOWPOS }
     repr HDLAYOUT c(&prc, &pwpos)
 
     // HDM_LAYOUT (HDM_FIRST + 5), a member of SendMessageA's family (ADR 0141): in the
     // rectangle prc, the place a header control takes into pwpos, and what it leaves
     // into prc.
-    fn Layout(w ∈ windef.HWND, hdl ∈ HDLAYOUT inout) (r ∈ minwindef.LRESULT) {
+    pub fn Layout(w ∈ windef.HWND, hdl ∈ HDLAYOUT inout) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 4613, 0, &hdl) stdcall lib "user32"
     }
 
     // THE LIST VIEW. typedef struct tagLVITEMA { UINT mask; int iItem; int iSubItem; UINT state; UINT stateMask; LPSTR pszText;
     // int cchTextMax; int iImage; LPARAM lParam; int iIndent; int iGroupId; UINT cColumns; PUINT puColumns; int *piColFmt; int iGroup; }
     // LVITEMA, as an item is given: its text, its state and its number.
-    set LVITEMA = record {
+    pub set LVITEMA = record {
         mask ∈ minwindef.UINT, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, state ∈ minwindef.UINT, stateMask ∈ minwindef.UINT,
         pszText ∈ Option(String), lParam ∈ minwindef.LPARAM
     }
@@ -39,21 +39,21 @@ module windows/commctrl {
         iGroup ∈ minwindef.INT = 0)
     // LVM_INSERTITEMA (LVM_FIRST + 7): the item's place, or −1. LVM_SETITEMSTATE (LVM_FIRST + 43): item i's state, the bits of
     // stateMask, i −1 for all. LVIS_SELECTED is 2, LVIF_TEXT 1.
-    fn InsertItem(w ∈ windef.HWND, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) {
+    pub fn InsertItem(w ∈ windef.HWND, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 4103, 0, &it) stdcall lib "user32"
     }
-    fn SetItemState(w ∈ windef.HWND, i ∈ minwindef.WPARAM, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) {
+    pub fn SetItemState(w ∈ windef.HWND, i ∈ minwindef.WPARAM, it ∈ LVITEMA) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 4139, i, &it) stdcall lib "user32"
     }
     // LVN_ITEMCHANGED (LVN_FIRST − 1), the notification that an item's state changed.
     // typedef struct tagNMLISTVIEW { NMHDR hdr; int iItem; int iSubItem; UINT uNewState; UINT uOldState; UINT uChanged; POINT ptAction;
     // LPARAM lParam; } NMLISTVIEW.
-    set NMLISTVIEW = record {
+    pub set NMLISTVIEW = record {
         hdr ∈ winuser.NMHDR, iItem ∈ minwindef.INT, iSubItem ∈ minwindef.INT, uNewState ∈ minwindef.UINT, uOldState ∈ minwindef.UINT,
         uChanged ∈ minwindef.UINT, ptAction ∈ windef.POINT, lParam ∈ minwindef.LPARAM
     }
     repr NMLISTVIEW c(hdr, iItem, iSubItem, uNewState, uOldState, uChanged, ptAction, lParam)
-    fn ItemChanged(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (n ∈ NMLISTVIEW) where winuser.message(m, w, l) && m == 78 && winuser.code(m, w, l) == 2^32 - 101 {
+    pub fn ItemChanged(m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (n ∈ NMLISTVIEW) where winuser.message(m, w, l) && m == 78 && winuser.code(m, w, l) == 2^32 - 101 {
         host stmt call RtlMoveMemory(&n, l, size(n)) stdcall lib "kernel32"
     }
 }

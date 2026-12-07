@@ -1,4 +1,4 @@
 provides go silent {
     use go
-    fn fill(b ∈ Array(0..255), s ∈ go.bytestring) (0..2^63-1) { host expr "copy(${b}, ${s})" }
+    pub fn fill(b ∈ Array(0..255), s ∈ go.bytestring) (0..2^63-1) { host expr "copy(${b}, ${s})" }
 }

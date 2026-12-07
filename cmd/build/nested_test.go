@@ -41,9 +41,9 @@ func TestANestedStructByPointer(t *testing.T) {
 	}
 	const decl = `module windows/mv {
     use windows/minwindef
-    set S = record { n ∈ minwindef.INT }
+    pub set S = record { n ∈ minwindef.INT }
     repr S c(&n)
-    fn F(s ∈ S inout) (r ∈ minwindef.INT) { host expr call F(&s) stdcall lib "kernel32" }
+    pub fn F(s ∈ S inout) (r ∈ minwindef.INT) { host expr call F(&s) stdcall lib "kernel32" }
 }
 `
 	src := "use win/print\nuse windows/mv\nexport fn main() {\n    var s := record { n : 1 }\n    ignore(mv.F(s))\n    print.print_int(s.n)\n}\n"

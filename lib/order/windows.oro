@@ -5,5 +5,5 @@
 provides win32 order/host {
     use order/lex
 
-    fn compare_strings(s ∈ String, t ∈ String) (-1..1) { lex.compare(utf8_encode(s), utf8_encode(t)) }
+    pub fn compare_strings(s ∈ String, t ∈ String) (-1..1) { lex.compare(utf8_encode(s), utf8_encode(t)) }
 }

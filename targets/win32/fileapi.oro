@@ -15,13 +15,13 @@ module windows/fileapi {
     // answers a HANDLE, INVALID_HANDLE_VALUE ((HANDLE)−1) on failure, the reason
     // in GetLastError. The path is a C string, read as UTF-8 under the
     // manifest's code page (ADR 0091).
-    fn CreateFileA(p ∈ String, a ∈ minwindef.DWORD, s ∈ minwindef.DWORD, sa ∈ Option(ptr), d ∈ minwindef.DWORD, f ∈ minwindef.DWORD, t ∈ Option(winnt.HANDLE)) (r ∈ Option(winnt.HANDLE)) where nulfree(p) {
+    pub fn CreateFileA(p ∈ String, a ∈ minwindef.DWORD, s ∈ minwindef.DWORD, sa ∈ Option(ptr), d ∈ minwindef.DWORD, f ∈ minwindef.DWORD, t ∈ Option(winnt.HANDLE)) (r ∈ Option(winnt.HANDLE)) where nulfree(p) {
         host expr call CreateFileA stdcall lib "kernel32" niche -1
     }
 
     // BOOL DeleteFileA(_In_ LPCSTR lpFileName): the file removed, nonzero on
     // success; the path a C string (ADR 0091).
-    fn DeleteFileA(p ∈ String) (r ∈ minwindef.BOOL) where nulfree(p) { host expr call DeleteFileA stdcall lib "kernel32" }
+    pub fn DeleteFileA(p ∈ String) (r ∈ minwindef.BOOL) where nulfree(p) { host expr call DeleteFileA stdcall lib "kernel32" }
 
     // WRITES the region s to h: WriteFile(h, s, len(s), &written, NULL). The
     // region is one table, its address and length the table's projections
@@ -32,7 +32,7 @@ module windows/fileapi {
     // WHAT THE LANGUAGE COULD NOT SAY ON MASM, IT SAYS HERE: the buffer was a
     // raw pointer there (`x64.lea` of the target's one scratch buffer); here it
     // is a language table, borrowed.
-    fn WriteFile(h ∈ winnt.HANDLE, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure s' == s && s' ↦ _ {
+    pub fn WriteFile(h ∈ winnt.HANDLE, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure s' == s && s' ↦ _ {
         host expr call WriteFile(h, s, len(s), &put, NULL) stdcall lib "kernel32"
     }
 
@@ -42,7 +42,7 @@ module windows/fileapi {
     // A synchronous read of a file returns fewer than len(s) only at its end,
     // and never more: the count is at most nNumberOfBytesToRead, io.Reader's
     // law, as Go's File.Read states it.
-    fn ReadFile(h ∈ winnt.HANDLE, s ∈ Array(0..255) linear) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure got <= len(s) {
+    pub fn ReadFile(h ∈ winnt.HANDLE, s ∈ Array(0..255) linear) (got ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 ensure got <= len(s) {
         host expr call ReadFile(h, s, len(s), &got, NULL) stdcall lib "kernel32"
     }
 
@@ -53,32 +53,32 @@ module windows/fileapi {
     // A SEARCH IS A KIND OF ITS OWN (ADR 0146): the handle is an address in this process that
     // these two follow, where every other HANDLE is the kernel's number, so a HANDLE
     // handed to FindNextFileA crashed (the book's finding 219).
-    set FIND = host "FIND__*"
-    fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(FIND)) where nulfree(p) {
+    pub set FIND = host "FIND__*"
+    pub fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(FIND)) where nulfree(p) {
         host expr call FindFirstFileA(p, &d) stdcall lib "kernel32" niche -1
     }
-    fn FindNextFileA(h ∈ FIND) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {
+    pub fn FindNextFileA(h ∈ FIND) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {
         host expr call FindNextFileA(h, &d) stdcall lib "kernel32"
     }
-    fn FindClose(h ∈ FIND) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
+    pub fn FindClose(h ∈ FIND) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
 
     // GetFileSizeEx(h, &size): the size, a result the host writes through its
     // LARGE_INTEGER* (ADR 0131), and a BOOL.
-    fn GetFileSizeEx(h ∈ winnt.HANDLE) (n ∈ winnt.LARGE_INTEGER, r ∈ minwindef.BOOL) { host expr call GetFileSizeEx(h, &n) stdcall lib "kernel32" }
+    pub fn GetFileSizeEx(h ∈ winnt.HANDLE) (n ∈ winnt.LARGE_INTEGER, r ∈ minwindef.BOOL) { host expr call GetFileSizeEx(h, &n) stdcall lib "kernel32" }
 
     // GetFileSize(h, &high): the size's high DWORD, a result (ADR 0131), and
     // its low one; INVALID_FILE_SIZE (2³² − 1) with GetLastError nonzero on
     // failure.
-    fn GetFileSize(h ∈ winnt.HANDLE) (hi ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetFileSize(h, &hi) stdcall lib "kernel32" }
+    pub fn GetFileSize(h ∈ winnt.HANDLE) (hi ∈ minwindef.DWORD, r ∈ minwindef.DWORD) { host expr call GetFileSize(h, &hi) stdcall lib "kernel32" }
 
     // SetFilePointerEx(h, distance, &new, method): the LARGE_INTEGER by value,
     // eight bytes in one register on x86-64 and two stack slots on i686, as an
     // i64 is; the new position not asked for (null), FILE_BEGIN 0.
-    fn SetFilePointerEx(h ∈ winnt.HANDLE, d ∈ winnt.LARGE_INTEGER, np ∈ Option(ptr), m ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetFilePointerEx stdcall lib "kernel32" }
+    pub fn SetFilePointerEx(h ∈ winnt.HANDLE, d ∈ winnt.LARGE_INTEGER, np ∈ Option(ptr), m ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) { host expr call SetFilePointerEx stdcall lib "kernel32" }
 
     // DWORD SetFilePointer(_In_ HANDLE hFile, _In_ LONG lDistanceToMove,
     // _Inout_opt_ PLONG lpDistanceToMoveHigh, _In_ DWORD dwMoveMethod): the
     // high half of the distance in, the high half of the new position out, a
     // cell (ADR 0048, _Inout_ by ADR 0131), the low half the result.
-    fn SetFilePointer(h ∈ winnt.HANDLE, lo ∈ winnt.LONG, hi ∈ winnt.LONG inout, m ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetFilePointer(h, lo, &hi, m) stdcall lib "kernel32" }
+    pub fn SetFilePointer(h ∈ winnt.HANDLE, lo ∈ winnt.LONG, hi ∈ winnt.LONG inout, m ∈ minwindef.DWORD) (r ∈ minwindef.DWORD) { host expr call SetFilePointer(h, lo, &hi, m) stdcall lib "kernel32" }
 }

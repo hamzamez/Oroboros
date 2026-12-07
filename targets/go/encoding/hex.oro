@@ -22,7 +22,7 @@ module go/encoding/hex {
     // THIS PACKAGE'S OWN SORT. `io`'s three live in targets/go/io.oro, because a
     // type has one owner and this file declaring them recorded no dependency
     // (declaration-surface.md §4.2).
-    set InvalidByteError = host "hex.InvalidByteError"
+    pub set InvalidByteError = host "hex.InvalidByteError"
 
     // ---------------------------------------------------------- lengths
     // EncodedLen is the ℤ-linear map n ↦ 2n on Go's `int`, which is this
@@ -39,7 +39,7 @@ module go/encoding/hex {
     // own documentation allocates — satisfies Encode's 2·len src ≤ len dst.
     // Without it the call was an atom nothing related to 2n, and that idiom was
     // refused (postconditions.md §5).
-    fn EncodedLen(n ∈ Word) (r ∈ Word) pure
+    pub fn EncodedLen(n ∈ Word) (r ∈ Word) pure
         where (-2^62) <= n && n <= (2^62-1)
         ensure r == 2 * n {
         host expr "hex.EncodedLen(${n})" import "encoding/hex"
@@ -48,7 +48,7 @@ module go/encoding/hex {
     // DecodedLen is x ↦ x/2, truncating, which the word IS closed under; `/`
     // truncates as Go's does, so the `ensures` is the law exactly, and the
     // fragment reads the quotient as an atom with its floor facts.
-    fn DecodedLen(x ∈ Word) (r ∈ Word) pure
+    pub fn DecodedLen(x ∈ Word) (r ∈ Word) pure
         ensure r == x / 2 {
         host expr "hex.DecodedLen(${x})" import "encoding/hex"
     }
@@ -60,20 +60,20 @@ module go/encoding/hex {
     // stated exactly rather than conservatively. The count is always 2|src|
     // ("this value is always EncodedLen(len(src))"), and 2|src| ≤ len dst ≤
     // 2^63 − 1 with 2|src| even, so it is at most 2^63 − 2.
-    fn Encode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..9223372036854775806)
+    pub fn Encode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..9223372036854775806)
         where 2 * len(src) <= len(dst) ensure len(dst') == len(dst) && n == 2 * len(src) && src' == src {
         host expr "hex.Encode(${dst}, ${src})" import "encoding/hex"
     }
 
     // CONSUME AND RETURN, B ⊸ B: appends H(src) to dst, growing it when it must
     // (slices.Grow), so dst is dead either way.
-    fn AppendEncode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (dst' ∈ Array(0..255) linear)
+    pub fn AppendEncode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (dst' ∈ Array(0..255) linear)
         ensure len(dst') == len(dst) + 2 * len(src) && src' == src {
         host expr "hex.AppendEncode(${dst}, ${src})" import "encoding/hex"
     }
 
     // H to text. Allocates its own storage and writes nothing it was handed.
-    fn EncodeToString(src ∈ Array(0..255)) (String) pure {
+    pub fn EncodeToString(src ∈ Array(0..255)) (String) pure {
         host expr "hex.EncodeToString(${src})" import "encoding/hex"
     }
 
@@ -82,29 +82,29 @@ module go/encoding/hex {
     // dst[i] for i < ⌊len src / 2⌋ and no further, so the exact requirement is
     // ⌊s/2⌋ ≤ d, which over the integers is s ≤ 2d + 1 — linear again. The count
     // is the number of whole pairs decoded before the first bad byte.
-    fn Decode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..2^62-1, r ∈ result.result((), error))
+    pub fn Decode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..2^62-1, r ∈ result.result((), error))
         where len(src) <= 2 * len(dst) + 1 ensure len(dst') == len(dst) && src' == src {
         host expr "hex.Decode(${dst}, ${src})" import "encoding/hex"
     }
 
     // CONSUME AND RETURN with a fallible result: the decoded prefix is appended
     // either way.
-    fn AppendDecode(dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+    pub fn AppendDecode(dst ∈ Array(0..255) linear, src ∈ Array(0..255))
             (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) && src' == src {
         host expr "hex.AppendDecode(${dst}, ${src})" import "encoding/hex"
     }
 
     // G from text into fresh storage: the prefix it decoded, and the error.
-    fn DecodeString(s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
+    pub fn DecodeString(s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
         host expr "hex.DecodeString(${s})" import "encoding/hex"
     }
 
     // ---------------------------------------------------------- hexdump -C
     // A pure function of its bytes; the empty input gives "".
     // The error of an odd-length input to G, a package VARIABLE.
-    fn ErrLength() (error) pure { host expr "hex.ErrLength" import "encoding/hex" }
+    pub fn ErrLength() (error) pure { host expr "hex.ErrLength" import "encoding/hex" }
 
-    fn Dump(data ∈ Array(0..255)) (String) pure {
+    pub fn Dump(data ∈ Array(0..255)) (String) pure {
         host expr "hex.Dump(${data})" import "encoding/hex"
     }
 
@@ -115,13 +115,13 @@ module go/encoding/hex {
     // Generativity is an effect exactly when the generated thing can be told
     // apart, which is Pitts & Stark's ν-calculus (1993); DecodeString's fresh
     // slice cannot be, because the program only ever reads it.
-    fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.Writer) {
+    pub fn NewEncoder(w ∈ `go/io`.Writer) (`go/io`.Writer) {
         host expr "hex.NewEncoder(${w})" import "encoding/hex"
     }
-    fn NewDecoder(r ∈ `go/io`.Reader) (`go/io`.Reader) {
+    pub fn NewDecoder(r ∈ `go/io`.Reader) (`go/io`.Reader) {
         host expr "hex.NewDecoder(${r})" import "encoding/hex"
     }
-    fn Dumper(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+    pub fn Dumper(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
         host expr "hex.Dumper(${w})" import "encoding/hex"
     }
 
@@ -130,7 +130,7 @@ module go/encoding/hex {
     // `go/encoding/hex/InvalidByteError` (spec/target-files.md §1a). A child
     // named like a type in its parent IS that type's method set.
     module InvalidByteError {
-        fn Error(self ∈ InvalidByteError) (String) pure {
+        pub fn Error(self ∈ InvalidByteError) (String) pure {
             host expr "${self}.Error()" import "encoding/hex"
         }
     }

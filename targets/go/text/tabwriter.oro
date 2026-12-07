@@ -16,31 +16,31 @@
 // error the underlying writer's.
 module go/text/tabwriter {
     use result
-    set Writer = host "*tabwriter.Writer"
+    pub set Writer = host "*tabwriter.Writer"
 
-    FilterHTML ∈ set { 1 } = host "tabwriter.FilterHTML" import "text/tabwriter"
-    StripEscape ∈ set { 2 } = host "tabwriter.StripEscape" import "text/tabwriter"
-    AlignRight ∈ set { 4 } = host "tabwriter.AlignRight" import "text/tabwriter"
-    DiscardEmptyColumns ∈ set { 8 } = host "tabwriter.DiscardEmptyColumns" import "text/tabwriter"
-    TabIndent ∈ set { 16 } = host "tabwriter.TabIndent" import "text/tabwriter"
-    Debug ∈ set { 32 } = host "tabwriter.Debug" import "text/tabwriter"
-    Escape ∈ set { 255 } = host "tabwriter.Escape" import "text/tabwriter"
+    pub FilterHTML ∈ set { 1 } = host "tabwriter.FilterHTML" import "text/tabwriter"
+    pub StripEscape ∈ set { 2 } = host "tabwriter.StripEscape" import "text/tabwriter"
+    pub AlignRight ∈ set { 4 } = host "tabwriter.AlignRight" import "text/tabwriter"
+    pub DiscardEmptyColumns ∈ set { 8 } = host "tabwriter.DiscardEmptyColumns" import "text/tabwriter"
+    pub TabIndent ∈ set { 16 } = host "tabwriter.TabIndent" import "text/tabwriter"
+    pub Debug ∈ set { 32 } = host "tabwriter.Debug" import "text/tabwriter"
+    pub Escape ∈ set { 255 } = host "tabwriter.Escape" import "text/tabwriter"
 
-    fn NewWriter(output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word, padchar ∈ 0..255,
+    pub fn NewWriter(output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word, padchar ∈ 0..255,
             flags ∈ 0..2^64-1) (Writer) {
         host expr "tabwriter.NewWriter(${output}, ${minwidth}, ${tabwidth}, ${padding}, uint8(${padchar}), uint(${flags}))" import "text/tabwriter"
     }
 
     module Writer {
         use result
-        fn Init(self ∈ Writer, output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word,
+        pub fn Init(self ∈ Writer, output ∈ `go/io`.Writer, minwidth ∈ Word, tabwidth ∈ Word, padding ∈ Word,
                 padchar ∈ 0..255, flags ∈ 0..2^64-1) (Writer) {
             host expr "${self}.Init(${output}, ${minwidth}, ${tabwidth}, ${padding}, uint8(${padchar}), uint(${flags}))" import "text/tabwriter"
         }
-        fn Write(self ∈ Writer, buf ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) {
+        pub fn Write(self ∈ Writer, buf ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.Write(${buf})" import "text/tabwriter"
         }
-        fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "text/tabwriter" }
+        pub fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "text/tabwriter" }
     }
     axiom Writer ⊆ `go/io`.Writer
 }

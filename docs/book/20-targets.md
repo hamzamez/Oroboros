@@ -74,9 +74,9 @@ come from small files in the library. Here is JavaScript's:
 ```go
 provides js io {
     use io
-    fn print_line(s ∈ String) (String) { host stmt "console.log(${s})" }
+    pub fn print_line(s ∈ String) (String) { host stmt "console.log(${s})" }
 …
-    fn print_int(n ∈ Int) (Int) {
+    pub fn print_int(n ∈ Int) (Int) {
         ignore(io.print_line(decimal(n)))
         n
     }
@@ -86,8 +86,8 @@ provides js io {
 Read it a piece at a time.
 
 - **`provides js io { … }`**: on the target `js`, the module `io` has these members.
-- **`fn print_line(s ∈ String) (String)`**: an ordinary header. It takes a string and gives
-  one back.
+- **`pub fn print_line(s ∈ String) (String)`**: an ordinary header, `pub` so that a program may name it (chapter 4's
+  rule, which a fragment's module keeps too). It takes a string and gives one back.
 - **`{ host stmt "console.log(${s})" }`**: where a body would be, there is host
   text. `${s}` is where the argument goes.
 
@@ -105,7 +105,7 @@ provides go io {
 …
     use go/fmt
     // fmt's own calls, declared and checked in targets/go (ADR 0195 item 3)
-    fn print_line(s ∈ String) (String) { fmt.Println(s); s }
+    pub fn print_line(s ∈ String) (String) { fmt.Println(s); s }
 ```
 
 So on Go `io.print_line` is an ordinary definition: call `fmt.Println`, and be the string. The text `fmt.Println(…)` is
@@ -113,7 +113,7 @@ written once, in the file that declares it:
 
 <!-- part targets/go/fmt.oro -->
 ```go
-    fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Println(${a}...)" import "fmt" }
+    pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Println(${a}...)" import "fmt" }
 ```
 
 `import "fmt"` is what the emitted file must import for that text to mean anything. A program that never prints never
@@ -134,13 +134,13 @@ declarations from `go/strings`, which chapter 10 used:
 
 <!-- part targets/go/strings.oro -->
 ```go
-    fn Index(s ∈ bytestring, substr ∈ bytestring) (-1..2^63-1) pure {
+    pub fn Index(s ∈ bytestring, substr ∈ bytestring) (-1..2^63-1) pure {
         host expr "strings.Index(${s}, ${substr})" import "strings"
     }
 …
-    fn ToUpper(s ∈ bytestring) (String) pure { host expr "strings.ToUpper(${s})" import "strings" }
+    pub fn ToUpper(s ∈ bytestring) (String) pure { host expr "strings.ToUpper(${s})" import "strings" }
 …
-    fn Repeat(s ∈ bytestring, count ∈ Word) (bytestring) pure
+    pub fn Repeat(s ∈ bytestring, count ∈ Word) (bytestring) pure
         where count >= 0 {
         host expr "strings.Repeat(${s}, ${count})" import "strings"
     }
@@ -189,8 +189,8 @@ named for the target:
 <!-- file docs/book/code/hosts/clock/go.oro -->
 ```go
 provides go clock {
-    fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
-    fn year_of(s ∈ 0..2^62) (1970..9999) pure { host expr "time.Unix(${s}, 0).UTC().Year()" import "time" }
+    pub fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
+    pub fn year_of(s ∈ 0..2^62) (1970..9999) pure { host expr "time.Unix(${s}, 0).UTC().Year()" import "time" }
 }
 ```
 
@@ -209,7 +209,7 @@ and a fragment is read only inside its package's folder. Put a fragment for a mo
 <!-- file docs/book/code/hosts/dates/go.oro -->
 ```go
 provides go calendar {
-    fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
+    pub fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
 }
 ```
 
@@ -318,8 +318,8 @@ own:
 <!-- file docs/book/code/hosts/clock/js.oro -->
 ```go
 provides js clock {
-    fn seconds() (0..2^52) { host expr "Math.floor(Date.now() / 1000)" }
-    fn year_of(s ∈ 0..2^52) (1970..9999) pure { host expr "new Date(${s} * 1000).getUTCFullYear()" }
+    pub fn seconds() (0..2^52) { host expr "Math.floor(Date.now() / 1000)" }
+    pub fn year_of(s ∈ 0..2^52) (1970..9999) pure { host expr "new Date(${s} * 1000).getUTCFullYear()" }
 }
 ```
 
@@ -367,7 +367,7 @@ Windows has no `fmt.Println`. What is `io.print_line` there?
 
 <!-- part lib/io/windows.oro -->
 ```go
-    fn print_line(s ∈ String) (String) {
+    pub fn print_line(s ∈ String) (String) {
         ignore(print.print_str(s))
         s
     }
@@ -392,8 +392,8 @@ So lie to it.
 <!-- file docs/book/code/hosts/liar/go.oro -->
 ```go
 provides go liar {
-    fn say(s ∈ String) (String) pure { host stmt "fmt.Println(${s})" import "fmt" }
-    fn small() (0..9) pure { host expr "1000" }
+    pub fn say(s ∈ String) (String) pure { host stmt "fmt.Println(${s})" import "fmt" }
+    pub fn small() (0..9) pure { host expr "1000" }
 }
 ```
 
@@ -479,7 +479,7 @@ given:
 ```go
 provides go silent {
     use go
-    fn fill(b ∈ Array(0..255), s ∈ go.bytestring) (0..2^63-1) { host expr "copy(${b}, ${s})" }
+    pub fn fill(b ∈ Array(0..255), s ∈ go.bytestring) (0..2^63-1) { host expr "copy(${b}, ${s})" }
 }
 ```
 
@@ -944,7 +944,7 @@ either of the last two may be missing. Go says "missing" with `nil`. Here that i
 
 <!-- part targets/go/io/fs.oro -->
 ```go
-    set WalkDirFunc = fn(path ∈ bytestring, d ∈ Option(DirEntry), err ∈ Option(error)) (r ∈ Option(error)) ordered
+    pub set WalkDirFunc = fn(path ∈ bytestring, d ∈ Option(DirEntry), err ∈ Option(error)) (r ∈ Option(error)) ordered
 ```
 
 <!-- file docs/book/code/hosts/walk.oro -->
@@ -1018,7 +1018,7 @@ The declaration says so with one word:
 
 <!-- part targets/browser/dom.oro -->
 ```go
-        fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
+        pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
             host stmt "${self}.addEventListener(${type}, ${callback})"
         }
 ```

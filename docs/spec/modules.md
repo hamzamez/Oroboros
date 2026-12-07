@@ -46,7 +46,7 @@ entirely by how it was reached.
 |---|---|---|
 | `(module …)` | optional; may declare several | exactly one, matching the path it was found at |
 | bare top-level terms | reduced | discarded |
-| `pub` (core `(pub …)`) | the interface, read by nobody | the interface: what an importer may name (ADR 0078) |
+| `pub` (core `(pub …)`) | the interface, read by nobody | the interface: what an importer may name (ADR 0078); a target's modules and fragments too ([target-files.md §1d](target-files.md)) |
 | `export` (core `(export …)`) | the program's entry points | not the program's |
 | `export fn main()` | what `build` compiles | ignored |
 

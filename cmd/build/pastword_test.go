@@ -42,7 +42,7 @@ func TestADoubleOfAnIntegerOnJavaScript(t *testing.T) {
 		t.Fatal(err)
 	}
 	decl := func(set string) string {
-		return "module js/odd {\n    fn half(n ∈ " + set + ") (Word) pure { host expr \"Math.floor(${n} / 2)\" }\n}\n"
+		return "module js/odd {\n    pub fn half(n ∈ " + set + ") (Word) pure { host expr \"Math.floor(${n} / 2)\" }\n}\n"
 	}
 	const src = "use io\nuse js/odd\nexport fn main() {\n    loop k = 0, s = 0 {\n" +
 		"        k < 4 -> again(k + 1, s + odd.half(k) % 10)\n        else -> io.print_int(s)\n    }\n}\n"

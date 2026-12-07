@@ -14,33 +14,33 @@
 // The trailer is hash/adler32's checksum of the uncompressed bytes.
 module go/compress/zlib {
     use result
-    set Writer = host "*zlib.Writer"
-    NoCompression ∈ set { 0 } = host "zlib.NoCompression" import "compress/zlib"
-    BestSpeed ∈ set { 1 } = host "zlib.BestSpeed" import "compress/zlib"
-    BestCompression ∈ set { 9 } = host "zlib.BestCompression" import "compress/zlib"
-    DefaultCompression ∈ set { -1 } = host "zlib.DefaultCompression" import "compress/zlib"
-    HuffmanOnly ∈ set { -2 } = host "zlib.HuffmanOnly" import "compress/zlib"
+    pub set Writer = host "*zlib.Writer"
+    pub NoCompression ∈ set { 0 } = host "zlib.NoCompression" import "compress/zlib"
+    pub BestSpeed ∈ set { 1 } = host "zlib.BestSpeed" import "compress/zlib"
+    pub BestCompression ∈ set { 9 } = host "zlib.BestCompression" import "compress/zlib"
+    pub DefaultCompression ∈ set { -1 } = host "zlib.DefaultCompression" import "compress/zlib"
+    pub HuffmanOnly ∈ set { -2 } = host "zlib.HuffmanOnly" import "compress/zlib"
 
-    fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zlib.NewWriter(${w})" import "compress/zlib" }
-    fn NewWriterLevel(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
+    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zlib.NewWriter(${w})" import "compress/zlib" }
+    pub fn NewWriterLevel(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
         host expr "zlib.NewWriterLevel(${w}, ${level})" import "compress/zlib"
     }
-    fn NewWriterLevelDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) ensure dict' == dict {
+    pub fn NewWriterLevelDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) ensure dict' == dict {
         host expr "zlib.NewWriterLevelDict(${w}, ${level}, ${dict})" import "compress/zlib"
     }
-    fn NewReader(r ∈ `go/io`.Reader) (result.result(`go/io`.ReadCloser, error)) { host expr "zlib.NewReader(${r})" import "compress/zlib" }
-    fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (result.result(`go/io`.ReadCloser, error)) ensure dict' == dict {
+    pub fn NewReader(r ∈ `go/io`.Reader) (result.result(`go/io`.ReadCloser, error)) { host expr "zlib.NewReader(${r})" import "compress/zlib" }
+    pub fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (result.result(`go/io`.ReadCloser, error)) ensure dict' == dict {
         host expr "zlib.NewReaderDict(${r}, ${dict})" import "compress/zlib"
     }
-    fn ErrChecksum() (error) pure { host expr "zlib.ErrChecksum" import "compress/zlib" }
-    fn ErrDictionary() (error) pure { host expr "zlib.ErrDictionary" import "compress/zlib" }
-    fn ErrHeader() (error) pure { host expr "zlib.ErrHeader" import "compress/zlib" }
+    pub fn ErrChecksum() (error) pure { host expr "zlib.ErrChecksum" import "compress/zlib" }
+    pub fn ErrDictionary() (error) pure { host expr "zlib.ErrDictionary" import "compress/zlib" }
+    pub fn ErrHeader() (error) pure { host expr "zlib.ErrHeader" import "compress/zlib" }
     module Writer {
         use result
-        fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) { host expr "${self}.Write(${p})" import "compress/zlib" }
-        fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "compress/zlib" }
-        fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "compress/zlib" }
-        fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/zlib" }
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) { host expr "${self}.Write(${p})" import "compress/zlib" }
+        pub fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "compress/zlib" }
+        pub fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "compress/zlib" }
+        pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/zlib" }
     }
     axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.WriteCloser
 }

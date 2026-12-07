@@ -10,5 +10,5 @@
 provides go order/host {
     use go/strings
 
-    fn compare_strings(s ∈ String, t ∈ String) (-1..1) { strings.Compare(s, t) }
+    pub fn compare_strings(s ∈ String, t ∈ String) (-1..1) { strings.Compare(s, t) }
 }

@@ -56,6 +56,8 @@ var CompilerOps = func() map[string]bool {
 type TargetTheory interface {
 	Library() TargetDefs
 	Realizes(name string) bool
+	// Hides says a target module's member is the target's own, not in the interface it marks `pub` (ADR 0078)
+	Hides(path, name string) bool
 }
 
 // PlainTheory is a target's library with no realization: a test's.
@@ -66,6 +68,9 @@ func (t PlainTheory) Library() TargetDefs { return TargetDefs(t) }
 
 // Realizes holds of no name.
 func (PlainTheory) Realizes(string) bool { return false }
+
+// Hides holds of no name.
+func (PlainTheory) Hides(string, string) bool { return false }
 
 // qualified is the name a member of m has in the program: qualify's, and for a
 // definition kept apart its fresh symbol.
@@ -95,5 +100,6 @@ func (m *Module) keepApart(th TargetTheory) {
 	}
 	if !m.glued {
 		m.hidden = func(n string) bool { return th.Realizes(n) && !Prelude[n] }
+		m.private = th.Hides
 	}
 }

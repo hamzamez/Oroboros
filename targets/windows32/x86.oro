@@ -11,14 +11,14 @@ module llvm/isa {
     // value there, and never a wrong answer. i64 throughout: n is the register
     // pair EDX:EAX (`A`), and d a memory operand whose first four bytes, little
     // endian, are its low word (llvm.md §3c).
-    fn udiv_2by1_32(n ∈ 0..2^64-1, d ∈ 0..2^32-1) (0..2^64-1) pure {
+    pub fn udiv_2by1_32(n ∈ 0..2^64-1, d ∈ 0..2^32-1) (0..2^64-1) pure {
         host expr "call i64 asm \"divl $2\", \"=A,A,m,~{dirflag},~{fpsr},~{flags}\"(${n}, ${d})"
     }
 
     // THE LEADING ZEROS OF A WORD BELOW 2³², LLVM's ctlz restricted to the
     // domain its one use has (the 32-bit digit of a normalization): on
     // 1..2^32-1 it is 32..63, and with the zero excluded `i1 true` is sound.
-    fn clz_low(a ∈ 1..2^32-1) (32..63) pure {
+    pub fn clz_low(a ∈ 1..2^32-1) (32..63) pure {
         host expr "call i64 @llvm.ctlz.i64(${a}, i1 true)" import "declare i64 @llvm.ctlz.i64(i64, i1)"
     }
 }

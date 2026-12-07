@@ -61,177 +61,177 @@
 //   - Title, deprecated.
 module go/bytes {
     use result
-    set Buffer = host "*bytes.Buffer"
-    set Reader = host "*bytes.Reader"
-    set RunePred = fn(r ∈ int32) (b ∈ Bool)
-    set RuneMap = fn(r ∈ int32) (m ∈ int32)
+    pub set Buffer = host "*bytes.Buffer"
+    pub set Reader = host "*bytes.Reader"
+    pub set RunePred = fn(r ∈ int32) (b ∈ Bool)
+    pub set RuneMap = fn(r ∈ int32) (m ∈ int32)
 
     // THE SEQUENCES (1A, strings.oro's header): each piece is a view of s, its
     // capacity its length, read during the call.
-    set Yield = fn(v ∈ Array(0..255)) (more ∈ Bool) ordered
+    pub set Yield = fn(v ∈ Array(0..255)) (more ∈ Bool) ordered
 
-    fn Lines(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
-    fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s && sep' == sep {
+    pub fn Lines(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s { host stmt "bytes.Lines(${s})(${yield})" import "bytes" }
+    pub fn SplitSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s && sep' == sep {
         host stmt "bytes.SplitSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s && sep' == sep {
+    pub fn SplitAfterSeq(s ∈ Array(0..255), sep ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s && sep' == sep {
         host stmt "bytes.SplitAfterSeq(${s}, ${sep})(${yield})" import "bytes"
     }
-    fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
-    fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) (Any) ensure s' == s {
+    pub fn FieldsSeq(s ∈ Array(0..255), yield ∈ Yield) (Any) ensure s' == s { host stmt "bytes.FieldsSeq(${s})(${yield})" import "bytes" }
+    pub fn FieldsFuncSeq(s ∈ Array(0..255), f ∈ RunePred, yield ∈ Yield) (Any) ensure s' == s {
         host stmt "bytes.FieldsFuncSeq(${s}, ${f})(${yield})" import "bytes"
     }
 
-    MinRead ∈ set { 512 } = host "bytes.MinRead" import "bytes"
-    fn ErrTooLarge() (error) pure { host expr "bytes.ErrTooLarge" import "bytes" }
+    pub MinRead ∈ set { 512 } = host "bytes.MinRead" import "bytes"
+    pub fn ErrTooLarge() (error) pure { host expr "bytes.ErrTooLarge" import "bytes" }
 
     // ------------------------------------------------------------- comparison
-    fn Equal(a ∈ Array(0..255), b ∈ Array(0..255)) (Bool) pure { host expr "bytes.Equal(${a}, ${b})" import "bytes" }
-    fn EqualFold(s ∈ Array(0..255), t ∈ Array(0..255)) (Bool) pure { host expr "bytes.EqualFold(${s}, ${t})" import "bytes" }
-    fn Compare(a ∈ Array(0..255), b ∈ Array(0..255)) (-1..1) pure { host expr "bytes.Compare(${a}, ${b})" import "bytes" }
-    fn HasPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (Bool) pure {
+    pub fn Equal(a ∈ Array(0..255), b ∈ Array(0..255)) (Bool) pure { host expr "bytes.Equal(${a}, ${b})" import "bytes" }
+    pub fn EqualFold(s ∈ Array(0..255), t ∈ Array(0..255)) (Bool) pure { host expr "bytes.EqualFold(${s}, ${t})" import "bytes" }
+    pub fn Compare(a ∈ Array(0..255), b ∈ Array(0..255)) (-1..1) pure { host expr "bytes.Compare(${a}, ${b})" import "bytes" }
+    pub fn HasPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (Bool) pure {
         host expr "bytes.HasPrefix(${s}, ${prefix})" import "bytes"
     }
-    fn HasSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (Bool) pure {
+    pub fn HasSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (Bool) pure {
         host expr "bytes.HasSuffix(${s}, ${suffix})" import "bytes"
     }
-    fn Contains(b ∈ Array(0..255), subslice ∈ Array(0..255)) (Bool) pure {
+    pub fn Contains(b ∈ Array(0..255), subslice ∈ Array(0..255)) (Bool) pure {
         host expr "bytes.Contains(${b}, ${subslice})" import "bytes"
     }
-    fn ContainsAny(b ∈ Array(0..255), chars ∈ bytestring) (Bool) pure {
+    pub fn ContainsAny(b ∈ Array(0..255), chars ∈ bytestring) (Bool) pure {
         host expr "bytes.ContainsAny(${b}, ${chars})" import "bytes"
     }
-    fn ContainsRune(b ∈ Array(0..255), r ∈ int32) (Bool) pure {
+    pub fn ContainsRune(b ∈ Array(0..255), r ∈ int32) (Bool) pure {
         host expr "bytes.ContainsRune(${b}, int32(${r}))" import "bytes"
     }
-    fn ContainsFunc(b ∈ Array(0..255), f ∈ RunePred) (Bool) pure {
+    pub fn ContainsFunc(b ∈ Array(0..255), f ∈ RunePred) (Bool) pure {
         host expr "bytes.ContainsFunc(${b}, ${f})" import "bytes"
     }
 
     // ---------------------------------------------------------------- searches
-    fn Index(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
+    pub fn Index(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
         host expr "bytes.Index(${s}, ${sep})" import "bytes"
     }
-    fn LastIndex(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
+    pub fn LastIndex(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ -1..2^63-1) pure ensure r <= len(s) - len(sep) {
         host expr "bytes.LastIndex(${s}, ${sep})" import "bytes"
     }
-    fn IndexByte(b ∈ Array(0..255), c ∈ 0..255) (r ∈ -1..2^63-1) pure ensure r < len(b) {
+    pub fn IndexByte(b ∈ Array(0..255), c ∈ 0..255) (r ∈ -1..2^63-1) pure ensure r < len(b) {
         host expr "bytes.IndexByte(${b}, uint8(${c}))" import "bytes"
     }
-    fn LastIndexByte(s ∈ Array(0..255), c ∈ 0..255) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+    pub fn LastIndexByte(s ∈ Array(0..255), c ∈ 0..255) (r ∈ -1..2^63-1) pure ensure r < len(s) {
         host expr "bytes.LastIndexByte(${s}, uint8(${c}))" import "bytes"
     }
-    fn IndexRune(s ∈ Array(0..255), r ∈ int32) (i ∈ -1..2^63-1) pure ensure i < len(s) {
+    pub fn IndexRune(s ∈ Array(0..255), r ∈ int32) (i ∈ -1..2^63-1) pure ensure i < len(s) {
         host expr "bytes.IndexRune(${s}, int32(${r}))" import "bytes"
     }
-    fn IndexAny(s ∈ Array(0..255), chars ∈ bytestring) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+    pub fn IndexAny(s ∈ Array(0..255), chars ∈ bytestring) (r ∈ -1..2^63-1) pure ensure r < len(s) {
         host expr "bytes.IndexAny(${s}, ${chars})" import "bytes"
     }
-    fn LastIndexAny(s ∈ Array(0..255), chars ∈ bytestring) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+    pub fn LastIndexAny(s ∈ Array(0..255), chars ∈ bytestring) (r ∈ -1..2^63-1) pure ensure r < len(s) {
         host expr "bytes.LastIndexAny(${s}, ${chars})" import "bytes"
     }
-    fn IndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+    pub fn IndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure r < len(s) {
         host expr "bytes.IndexFunc(${s}, ${f})" import "bytes"
     }
-    fn LastIndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure r < len(s) {
+    pub fn LastIndexFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ -1..2^63-1) pure ensure r < len(s) {
         host expr "bytes.LastIndexFunc(${s}, ${f})" import "bytes"
     }
-    fn Count(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ 0..2^63-1) pure ensure r <= len(s) + 1 {
+    pub fn Count(s ∈ Array(0..255), sep ∈ Array(0..255)) (r ∈ 0..2^63-1) pure ensure r <= len(s) + 1 {
         host expr "bytes.Count(${s}, ${sep})" import "bytes"
     }
 
     // ---------------------------------------------------------- factorizations
-    fn Cut(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(0..255) × Array(0..255) × Bool) pure {
+    pub fn Cut(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(0..255) × Array(0..255) × Bool) pure {
         host expr "bytes.Cut(${s}, ${sep})" import "bytes"
     }
-    fn CutLast(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(0..255) × Array(0..255) × Bool) pure {
+    pub fn CutLast(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(0..255) × Array(0..255) × Bool) pure {
         host expr "bytes.CutLast(${s}, ${sep})" import "bytes"
     }
-    fn CutPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (Array(0..255) × Bool) pure {
+    pub fn CutPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (Array(0..255) × Bool) pure {
         host expr "bytes.CutPrefix(${s}, ${prefix})" import "bytes"
     }
-    fn CutSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (Array(0..255) × Bool) pure {
+    pub fn CutSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (Array(0..255) × Bool) pure {
         host expr "bytes.CutSuffix(${s}, ${suffix})" import "bytes"
     }
-    fn Split(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(Array(0..255))) pure {
+    pub fn Split(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(Array(0..255))) pure {
         host expr "bytes.Split(${s}, ${sep})" import "bytes"
     }
-    fn SplitN(s ∈ Array(0..255), sep ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
+    pub fn SplitN(s ∈ Array(0..255), sep ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
         host expr "bytes.SplitN(${s}, ${sep}, ${n})" import "bytes"
     }
-    fn SplitAfter(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(Array(0..255))) pure {
+    pub fn SplitAfter(s ∈ Array(0..255), sep ∈ Array(0..255)) (Array(Array(0..255))) pure {
         host expr "bytes.SplitAfter(${s}, ${sep})" import "bytes"
     }
-    fn SplitAfterN(s ∈ Array(0..255), sep ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
+    pub fn SplitAfterN(s ∈ Array(0..255), sep ∈ Array(0..255), n ∈ Word) (Array(Array(0..255))) pure {
         host expr "bytes.SplitAfterN(${s}, ${sep}, ${n})" import "bytes"
     }
-    fn Fields(s ∈ Array(0..255)) (Array(Array(0..255))) pure { host expr "bytes.Fields(${s})" import "bytes" }
-    fn FieldsFunc(s ∈ Array(0..255), f ∈ RunePred) (Array(Array(0..255))) pure {
+    pub fn Fields(s ∈ Array(0..255)) (Array(Array(0..255))) pure { host expr "bytes.Fields(${s})" import "bytes" }
+    pub fn FieldsFunc(s ∈ Array(0..255), f ∈ RunePred) (Array(Array(0..255))) pure {
         host expr "bytes.FieldsFunc(${s}, ${f})" import "bytes"
     }
-    fn Join(s ∈ Array(Array(0..255)), sep ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn Join(s ∈ Array(Array(0..255)), sep ∈ Array(0..255)) (Array(0..255)) pure {
         host expr "bytes.Join(${s}, ${sep})" import "bytes"
     }
 
     // ------------------------------------------------------------------- maps
-    fn Map(mapping ∈ RuneMap, s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.Map(${mapping}, ${s})" import "bytes" }
-    fn ToUpper(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToUpper(${s})" import "bytes" }
-    fn ToLower(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToLower(${s})" import "bytes" }
-    fn ToTitle(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToTitle(${s})" import "bytes" }
-    fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn Map(mapping ∈ RuneMap, s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.Map(${mapping}, ${s})" import "bytes" }
+    pub fn ToUpper(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToUpper(${s})" import "bytes" }
+    pub fn ToLower(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToLower(${s})" import "bytes" }
+    pub fn ToTitle(s ∈ Array(0..255)) (Array(0..255)) pure { host expr "bytes.ToTitle(${s})" import "bytes" }
+    pub fn ToUpperSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
         host expr "bytes.ToUpperSpecial(${c}, ${s})" import "bytes"
     }
-    fn ToLowerSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ToLowerSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
         host expr "bytes.ToLowerSpecial(${c}, ${s})" import "bytes"
     }
-    fn ToTitleSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ToTitleSpecial(c ∈ `go/unicode`.SpecialCase, s ∈ Array(0..255)) (Array(0..255)) pure {
         host expr "bytes.ToTitleSpecial(${c}, ${s})" import "bytes"
     }
-    fn ToValidUTF8(s ∈ Array(0..255), replacement ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ToValidUTF8(s ∈ Array(0..255), replacement ∈ Array(0..255)) (Array(0..255)) pure {
         host expr "bytes.ToValidUTF8(${s}, ${replacement})" import "bytes"
     }
-    fn Runes(s ∈ Array(0..255)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) {
+    pub fn Runes(s ∈ Array(0..255)) (r ∈ Array(-2^31..2^31-1)) pure ensure len(r) <= len(s) {
         host expr "bytes.Runes(${s})" import "bytes"
     }
-    fn Repeat(b ∈ Array(0..255), count ∈ Word) (Array(0..255)) pure where count >= 0 {
+    pub fn Repeat(b ∈ Array(0..255), count ∈ Word) (Array(0..255)) pure where count >= 0 {
         host expr "bytes.Repeat(${b}, ${count})" import "bytes"
     }
-    fn Replace(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255), n ∈ Word) (Array(0..255)) pure {
+    pub fn Replace(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255), n ∈ Word) (Array(0..255)) pure {
         host expr "bytes.Replace(${s}, ${old}, ${new}, ${n})" import "bytes"
     }
-    fn ReplaceAll(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255)) (Array(0..255)) pure {
+    pub fn ReplaceAll(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255)) (Array(0..255)) pure {
         host expr "bytes.ReplaceAll(${s}, ${old}, ${new})" import "bytes"
     }
-    fn Clone(b ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == len(b) {
+    pub fn Clone(b ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == len(b) {
         host expr "bytes.Clone(${b})" import "bytes"
     }
 
     // ------------------------------------------------------------------ trims
-    fn Trim(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn Trim(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.Trim(${s}, ${cutset})" import "bytes"
     }
-    fn TrimLeft(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimLeft(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimLeft(${s}, ${cutset})" import "bytes"
     }
-    fn TrimRight(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimRight(s ∈ Array(0..255), cutset ∈ bytestring) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimRight(${s}, ${cutset})" import "bytes"
     }
-    fn TrimSpace(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimSpace(s ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimSpace(${s})" import "bytes"
     }
-    fn TrimPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimPrefix(s ∈ Array(0..255), prefix ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimPrefix(${s}, ${prefix})" import "bytes"
     }
-    fn TrimSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimSuffix(s ∈ Array(0..255), suffix ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimSuffix(${s}, ${suffix})" import "bytes"
     }
-    fn TrimFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimFunc(${s}, ${f})" import "bytes"
     }
-    fn TrimLeftFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimLeftFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimLeftFunc(${s}, ${f})" import "bytes"
     }
-    fn TrimRightFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
+    pub fn TrimRightFunc(s ∈ Array(0..255), f ∈ RunePred) (r ∈ Array(0..255)) pure ensure len(r) <= len(s) {
         host expr "bytes.TrimRightFunc(${s}, ${f})" import "bytes"
     }
 
@@ -240,91 +240,91 @@ module go/bytes {
     // this call"), and the Buffer writes into its storage: a CONSUME, the table
     // copied so that nothing the program holds is written. NewBufferString and
     // NewReader copy or only read.
-    fn NewBuffer(buf ∈ Array(0..255)) (b ∈ Buffer) ensure buf' == buf && b ↦ _ { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
-    fn NewBufferString(s ∈ bytestring) (b ∈ Buffer) ensure b ↦ _ { host expr "bytes.NewBufferString(${s})" import "bytes" }
-    fn NewReader(b ∈ Array(0..255)) (Reader) ensure b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
+    pub fn NewBuffer(buf ∈ Array(0..255)) (b ∈ Buffer) ensure buf' == buf && b ↦ _ { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
+    pub fn NewBufferString(s ∈ bytestring) (b ∈ Buffer) ensure b ↦ _ { host expr "bytes.NewBufferString(${s})" import "bytes" }
+    pub fn NewReader(b ∈ Array(0..255)) (Reader) ensure b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
 
     module Buffer {
         use result
-        fn Len(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Len()" import "bytes" }
-        fn Cap(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Cap()" import "bytes" }
-        fn Available(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Available()" import "bytes" }
+        pub fn Len(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Len()" import "bytes" }
+        pub fn Cap(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Cap()" import "bytes" }
+        pub fn Available(self ∈ Buffer) (0..2^63-1) { host expr "${self}.Available()" import "bytes" }
         // Grow panics on a negative n. Truncate panics on n < 0 or n > Len, a
         // bound by the buffer's state, which no `where` can name: declared at
         // n = 0 alone, where it cannot panic, Truncate(0) emptying the unread
         // bytes (a narrowing, as base64's WithPadding).
-        fn Grow(self ∈ Buffer, n ∈ Word) (Buffer) where n >= 0 { host stmt "${self}.Grow(${n})" import "bytes" }
-        fn Truncate(self ∈ Buffer, n ∈ Word) (Buffer) where 0 <= n && n <= 0 {
+        pub fn Grow(self ∈ Buffer, n ∈ Word) (Buffer) where n >= 0 { host stmt "${self}.Grow(${n})" import "bytes" }
+        pub fn Truncate(self ∈ Buffer, n ∈ Word) (Buffer) where 0 <= n && n <= 0 {
             host stmt "${self}.Truncate(${n})" import "bytes"
         }
-        fn Reset(self ∈ Buffer) (Buffer) { host stmt "${self}.Reset()" import "bytes" }
+        pub fn Reset(self ∈ Buffer) (Buffer) { host stmt "${self}.Reset()" import "bytes" }
         // The unread bytes, copied: the host's string.
-        fn String(self ∈ Buffer) (bytestring) { host expr "${self}.String()" import "bytes" }
+        pub fn String(self ∈ Buffer) (bytestring) { host expr "${self}.String()" import "bytes" }
         // Write and its kin never fail but by panicking with ErrTooLarge: the
         // error is always nil, so (as strings.Builder's) Option(error).
-        fn Write(self ∈ Buffer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+        pub fn Write(self ∈ Buffer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
             host expr "${self}.Write(${p})" import "bytes"
         }
-        fn WriteByte(self ∈ Buffer, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bytes" }
-        fn WriteRune(self ∈ Buffer, r ∈ int32) (1..4 × Option(error)) {
+        pub fn WriteByte(self ∈ Buffer, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bytes" }
+        pub fn WriteRune(self ∈ Buffer, r ∈ int32) (1..4 × Option(error)) {
             host expr "${self}.WriteRune(int32(${r}))" import "bytes"
         }
-        fn WriteString(self ∈ Buffer, s ∈ bytestring) (0..2^63-1 × Option(error)) {
+        pub fn WriteString(self ∈ Buffer, s ∈ bytestring) (0..2^63-1 × Option(error)) {
             host expr "${self}.WriteString(${s})" import "bytes"
         }
         // A WRITE-BORROW, io.Reader's contract.
-        fn Read(self ∈ Buffer, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ Buffer, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "bytes"
         }
-        fn ReadByte(self ∈ Buffer) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }
-        fn ReadRune(self ∈ Buffer) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bytes" }
+        pub fn ReadByte(self ∈ Buffer) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }
+        pub fn ReadRune(self ∈ Buffer) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bytes" }
         // WINDOWS into the Buffer (ADR 0191), "valid for use only until the next
         // buffer modification": the unread bytes, and the next n consumed.
-        fn Bytes(self ∈ Buffer) (Array(0..255)) { host expr "${self}.Bytes()" import "bytes" }
-        fn Next(self ∈ Buffer, n ∈ Word) (t ∈ Array(0..255)) where n >= 0 ensure len(t) <= n {
+        pub fn Bytes(self ∈ Buffer) (Array(0..255)) { host expr "${self}.Bytes()" import "bytes" }
+        pub fn Next(self ∈ Buffer, n ∈ Word) (t ∈ Array(0..255)) where n >= 0 ensure len(t) <= n {
             host expr "${self}.Next(${n})" import "bytes"
         }
         // A PARTIAL SUCCESS: the bytes up to and including delim, or all that
         // is left with io.EOF, copied.
-        fn ReadBytes(self ∈ Buffer, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
+        pub fn ReadBytes(self ∈ Buffer, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bytes"
         }
-        fn ReadString(self ∈ Buffer, delim ∈ 0..255) (bytestring × result.result((), error)) {
+        pub fn ReadString(self ∈ Buffer, delim ∈ 0..255) (bytestring × result.result((), error)) {
             host expr "${self}.ReadString(uint8(${delim}))" import "bytes"
         }
-        fn UnreadByte(self ∈ Buffer) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
-        fn UnreadRune(self ∈ Buffer) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
-        fn ReadFrom(self ∈ Buffer, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
+        pub fn UnreadByte(self ∈ Buffer) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
+        pub fn UnreadRune(self ∈ Buffer) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
+        pub fn ReadFrom(self ∈ Buffer, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.ReadFrom(${r})" import "bytes"
         }
-        fn WriteTo(self ∈ Buffer, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
+        pub fn WriteTo(self ∈ Buffer, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.WriteTo(${w})" import "bytes"
         }
     }
 
     module Reader {
         use result
-        fn Len(self ∈ Reader) (0..2^63-1) { host expr "${self}.Len()" import "bytes" }
-        fn Size(self ∈ Reader) (0..2^63-1) { host expr "${self}.Size()" import "bytes" }
-        fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Len(self ∈ Reader) (0..2^63-1) { host expr "${self}.Len()" import "bytes" }
+        pub fn Size(self ∈ Reader) (0..2^63-1) { host expr "${self}.Size()" import "bytes" }
+        pub fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.Read(${b})" import "bytes"
         }
-        fn ReadAt(self ∈ Reader, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
+        pub fn ReadAt(self ∈ Reader, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
                 (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadAt(${b}, int64(${off}))" import "bytes"
         }
-        fn ReadByte(self ∈ Reader) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }
-        fn ReadRune(self ∈ Reader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bytes" }
-        fn UnreadByte(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
-        fn UnreadRune(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
+        pub fn ReadByte(self ∈ Reader) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bytes" }
+        pub fn ReadRune(self ∈ Reader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bytes" }
+        pub fn UnreadByte(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bytes" }
+        pub fn UnreadRune(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bytes" }
         // The Reader reads the table it is reset to and writes nothing.
-        fn Reset(self ∈ Reader, b ∈ Array(0..255)) (Reader) ensure b' == b { host stmt "${self}.Reset(${b})" import "bytes" }
-        fn Seek(self ∈ Reader, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
+        pub fn Reset(self ∈ Reader, b ∈ Array(0..255)) (Reader) ensure b' == b { host stmt "${self}.Reset(${b})" import "bytes" }
+        pub fn Seek(self ∈ Reader, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
             host expr "${self}.Seek(int64(${offset}), ${whence})" import "bytes"
         }
-        fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (-2^63..2^63-1 × result.result((), error)) {
+        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (-2^63..2^63-1 × result.result((), error)) {
             host expr "${self}.WriteTo(${w})" import "bytes"
         }
     }

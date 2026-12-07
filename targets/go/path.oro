@@ -34,20 +34,20 @@
 module go/path {
     use result
 
-    fn Clean(path ∈ bytestring) (bytestring) pure { host expr "path.Clean(${path})" import "path" }
-    fn Split(path ∈ bytestring) (bytestring × bytestring) pure {
+    pub fn Clean(path ∈ bytestring) (bytestring) pure { host expr "path.Clean(${path})" import "path" }
+    pub fn Split(path ∈ bytestring) (bytestring × bytestring) pure {
         host expr "path.Split(${path})" import "path"
     }
-    fn Join(elem ∈ Array(bytestring)) (bytestring) pure variadic {
+    pub fn Join(elem ∈ Array(bytestring)) (bytestring) pure variadic {
         host expr "path.Join(${elem}...)" import "path"
     }
-    fn Base(path ∈ bytestring) (bytestring) pure { host expr "path.Base(${path})" import "path" }
-    fn Dir(path ∈ bytestring) (bytestring) pure { host expr "path.Dir(${path})" import "path" }
-    fn Ext(path ∈ bytestring) (bytestring) pure { host expr "path.Ext(${path})" import "path" }
-    fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "path.IsAbs(${path})" import "path" }
-    fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.result(Bool, error)) pure {
+    pub fn Base(path ∈ bytestring) (bytestring) pure { host expr "path.Base(${path})" import "path" }
+    pub fn Dir(path ∈ bytestring) (bytestring) pure { host expr "path.Dir(${path})" import "path" }
+    pub fn Ext(path ∈ bytestring) (bytestring) pure { host expr "path.Ext(${path})" import "path" }
+    pub fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "path.IsAbs(${path})" import "path" }
+    pub fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.result(Bool, error)) pure {
         host expr "path.Match(${pattern}, ${name})" import "path"
     }
     // A package VARIABLE, fixed for the process.
-    fn ErrBadPattern() (error) pure { host expr "path.ErrBadPattern" import "path" }
+    pub fn ErrBadPattern() (error) pure { host expr "path.ErrBadPattern" import "path" }
 }

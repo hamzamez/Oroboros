@@ -38,7 +38,7 @@ provides go os/host {
     use go/os/File as file
     use go/io as gio
     use go/errors as gerrors
-    fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) { gos.ReadFile(path) }
+    pub fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) { gos.ReadFile(path) }
 
     // PUT ON THE STORE F : Path ⇀ B*, beside ReadFile's get: after it succeeds,
     // ReadFile p gives data (the lenses' put-get law). NO MODE, because the hosts
@@ -47,7 +47,7 @@ provides go os/host {
     // and truncate an existing file without changing its mode, so that is the
     // cell: Go's WriteFile at 438, 0o666. A program that wants a mode names
     // `go/os.WriteFile`, which is Go's.
-    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) { gos.WriteFile(path, data, 438) }
+    pub fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) { gos.WriteFile(path, data, 438) }
 
     // READ AT AN OFFSET into a buffer the caller lends, written in place
     // (ADR 0070): pread over the hand os, a term,
@@ -62,7 +62,7 @@ provides go os/host {
     // (ADR 0042), so the failing Open's tag is the literal false and nothing of a
     // success follows it. n <= len(b) is File.ReadAt's own `ensure`, a fact where
     // the term is inlined.
-    fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (0..2^63-1 × result.Result((), error)) {
+    pub fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (0..2^63-1 × result.Result((), error)) {
         (n, done, e) = loop once = 0 {
             else -> {
                 case gos.Open(path) {
@@ -83,9 +83,9 @@ provides go os/host {
     // portable sentinels. os.IsNotExist and its siblings read the os package's
     // errors, which are the only ones these calls return, and each names one
     // package, as a template must (errors.Is would need two).
-    not_found? = gos.IsNotExist
-    exists? = gos.IsExist
-    permission? = gos.IsPermission
+    pub not_found? = gos.IsNotExist
+    pub exists? = gos.IsExist
+    pub permission? = gos.IsPermission
 
     // Bytes to text, ONCE, at the boundary. `string-of` is η over SCALARS, so a
     // raw UTF-8 byte through it would become U+00C3; the decode has to see the
@@ -95,12 +95,12 @@ provides go os/host {
     // maximal-subpart substitution, which is what JavaScript's TextDecoder does.
     // On Go it is `go.text` (targets/go/builtin.oro), written once there: each
     // cell below is d composed with how the bytes arrive, never a copy of it.
-    fn text_of(b ∈ Array(0..255)) (String) { go.text(go.string_of_bytes(b)) }
+    pub fn text_of(b ∈ Array(0..255)) (String) { go.text(go.string_of_bytes(b)) }
 
     // The environment, so a program can be told what to open. The OS's strings
     // are bytes on Unix, so each is decoded by d as it enters — what Node and the
     // JVM already do to theirs: d applied to each of os.Args.
-    fn Args() (Array(String)) {
+    pub fn Args() (Array(String)) {
         a = gos.Args()
         alloc(array { go.text(a[i]) : i ∈ 0..len(a) - 1 })
     }
@@ -108,5 +108,5 @@ provides go os/host {
     // this reads, and a program may load both. Declared pure, reduction moved a
     // read past a store (gotarget-2026-09-30 §13, at-map), so it is impure on
     // every host: the interface is one claim. d of go/os.Getenv.
-    fn Getenv(k ∈ String) (String) { go.text(gos.Getenv(k)) }
+    pub fn Getenv(k ∈ String) (String) { go.text(gos.Getenv(k)) }
 }

@@ -368,6 +368,9 @@ type Module struct {
 	glued  bool
 	apart  map[string]bool
 	hidden func(string) bool
+	// private says a target module's member is the target's own (TargetTheory.Hides): a module the target did not
+	// contribute may not name it
+	private func(path, name string) bool
 }
 
 // qualify joins a module path to a local name. The root module has no path, so
@@ -1231,6 +1234,11 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 			}
 			if err := checkExported(mods, path, rest); err != nil {
 				return nil, err
+			}
+			// A TARGET MODULE'S INTERFACE IS WHAT IT MARKS `pub` (ADR 0078): its other members are the target's own
+			if m.private != nil && m.private(path, rest) {
+				return nil, fmt.Errorf("module %s defines %s and does not make it `pub`: a declaration is private "+
+					"to its module unless marked `pub` (ADR 0078); this one is the target's own", path, ShowName(rest))
 			}
 			return Name(qualify(path, rest)), nil
 		}

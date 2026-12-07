@@ -211,6 +211,35 @@ target that does not.
 > designed, and it is also how a library could silently change a program's
 > answer — which is what the conformance obligation in §7 is for.
 
+## 1d. A target module's interface is what it marks `pub`
+
+```
+module windows/fileapi {
+    fn FindFirstFileA(…) …                            // the target's own
+    fn FindClose(h ∈ FIND) …
+    pub fn search(pattern ∈ String, z, step) { … }    // in the interface: a program may name it
+}
+```
+
+**The rule is a program module's** (ADR 0078, [modules.md §0](modules.md)): a declaration a program may name (a host
+function, a definition, a constant, a set, a `spec`) is in its module's interface only when marked `pub`, and an
+unmarked one is private to the target. The target's own definitions and fragments use it; a program naming it is refused
+as it is refused a program module's private name. A module that marks nothing hides every member.
+
+**What the algebra says.** A target module is a theory, and an importer sees its reduct to the interface (ADR 0021). A
+target's own definition is a theorem of the theory: the operations it uses are symbols of the theory, not of its
+interface, and hiding them restricts the signature morphism into the program. Each such symbol carries a protocol the
+program could break and the language cannot state: a search handle open until FindClose, a block of memory freed once
+(set-aside-2026-12-07 §1.1). The target's definition keeps the protocol by construction.
+
+**Where `pub` may stand**: before a declaration inside a `module` block or a `provides` block. Outside every module a
+declaration is the target's realization of the language (R_T, ADR 0161), and `pub` there is refused. A set or a type
+declared at a file's top level by its whole path (a survey's `set go/io.Writer = host …`) is no block's member, and stays
+every program's.
+
+**Built 2026-12-07** (targetpub-2026-12-07): every existing target and fragment declaration marked by `cmd/pubmark`, from
+the target parser's own item offsets, so the interface is everything a program named before.
+
 ## 2. `type`
 
 ```lisp

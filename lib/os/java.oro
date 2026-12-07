@@ -36,7 +36,7 @@ provides java os/host {
     // `$oroB`/`$oroI`/`$oroE` are scoped to the `try` block and are spelled so they
     // cannot collide with an emitted local: Java forbids shadowing one, and
     // `javaMangle` never produces a name starting with `$oro`.
-    fn ReadFile(path ∈ String) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
+    pub fn ReadFile(path ∈ String) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "try { ${r}0 = Files.readAllBytes(Path.of(${path})); ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }" import "java.nio.file.*"
     }
 
@@ -44,7 +44,7 @@ provides java os/host {
     // order, so the path is named first: this template once named the data
     // first, took the path as a short[], and never compiled. `Files.write`
     // creates with 0666 before the umask, as the other two hosts do.
-    fn WriteFile(path ∈ String, data ∈ Array(0..255)) (r ∈ result.Result((), error)) ensure data' == data {
+    pub fn WriteFile(path ∈ String, data ∈ Array(0..255)) (r ∈ result.Result((), error)) ensure data' == data {
         host expr "try { final Path $oroP = Path.of(${path}); Files.write($oroP, ${data}); ${r}0 = null; } catch (Exception $oroE) { ${r}0 = $oroE; }" import "java.nio.file.*"
     }
 
@@ -55,7 +55,7 @@ provides java os/host {
     // java.io.FileNotFoundException for a missing file, and the kind was
     // `other` (probes-2026-11-19, cmp). The count is an int: a Java array's
     // length is below 2^31.
-    fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (n ∈ 0..2^31-1, r ∈ result.Result((), error))
+    pub fn ReadAt(path ∈ String, off ∈ 0..2^63-1, b ∈ Array(0..255) linear) (n ∈ 0..2^31-1, r ∈ result.Result((), error))
         ensure n <= len(b') && len(b') == len(b) {
         host expr "try (java.nio.channels.FileChannel $oroF = java.nio.channels.FileChannel.open(java.nio.file.Paths.get(${path}), java.nio.file.StandardOpenOption.READ)) { java.nio.ByteBuffer $oroB = java.nio.ByteBuffer.wrap(${b}); int $oroN = 0; while ($oroB.hasRemaining()) { int $oroK = $oroF.read($oroB, ${off} + $oroN); if ($oroK < 0) break; $oroN += $oroK; } ${n} = $oroN; ${r} = null; } catch (Exception $oroE) { ${n} = 0; ${r} = $oroE; }" segment "try (java.nio.channels.FileChannel $oroF = java.nio.channels.FileChannel.open(java.nio.file.Paths.get(${path}), java.nio.file.StandardOpenOption.READ)) { java.nio.ByteBuffer $oroB = java.nio.ByteBuffer.wrap(${b}, (int) (${b.lo}), (int) (${b.hi} - ${b.lo})); int $oroN = 0; while ($oroB.hasRemaining()) { int $oroK = $oroF.read($oroB, ${off} + $oroN); if ($oroK < 0) break; $oroN += $oroK; } ${n} = $oroN; ${r} = null; } catch (Exception $oroE) { ${n} = 0; ${r} = $oroE; }"
     }
@@ -63,13 +63,13 @@ provides java os/host {
     // The discriminator.
     // THE KINDS' PREDICATES: java.nio.file's exception classes for io/fs's three
     // sentinels.
-    fn not_found?(e ∈ error) (Bool) pure {
+    pub fn not_found?(e ∈ error) (Bool) pure {
         host expr "(${e} instanceof java.nio.file.NoSuchFileException)"
     }
-    fn exists?(e ∈ error) (Bool) pure {
+    pub fn exists?(e ∈ error) (Bool) pure {
         host expr "(${e} instanceof java.nio.file.FileAlreadyExistsException)"
     }
-    fn permission?(e ∈ error) (Bool) pure {
+    pub fn permission?(e ∈ error) (Bool) pure {
         host expr "(${e} instanceof java.nio.file.AccessDeniedException)"
     }
 
@@ -92,7 +92,7 @@ provides java os/host {
     // the input really held — d is written out. (The strict decoder was the first
     // fast path; it lacks the lenient one's ASCII intrinsic and cost 3.6× on 1 KB
     // of ASCII, measured.)
-    fn text_of(b ∈ Array(0..255)) (String) pure {
+    pub fn text_of(b ∈ Array(0..255)) (String) pure {
         host expr "((java.util.function.Function<byte[],String>) ($oroA) -> { final byte[] $oroB = $oroA; final String $oroT = new String($oroB, StandardCharsets.UTF_8); if ($oroT.indexOf('\\uFFFD') < 0) return $oroT; { final StringBuilder $oroS = new StringBuilder(); final int $oroN = $oroB.length; for (int $oroI = 0; $oroI < $oroN; ) { final int $oroC = $oroB[$oroI] & 0xFF; if ($oroC < 0x80) { $oroS.append((char) $oroC); $oroI++; continue; } int $oroK = 0, $oroLo = 0x80, $oroHi = 0xBF; if ($oroC >= 0xC2 && $oroC <= 0xDF) $oroK = 1; else if ($oroC == 0xE0) { $oroK = 2; $oroLo = 0xA0; } else if ($oroC == 0xED) { $oroK = 2; $oroHi = 0x9F; } else if ($oroC >= 0xE1 && $oroC <= 0xEF) $oroK = 2; else if ($oroC == 0xF0) { $oroK = 3; $oroLo = 0x90; } else if ($oroC == 0xF4) { $oroK = 3; $oroHi = 0x8F; } else if ($oroC >= 0xF1 && $oroC <= 0xF3) $oroK = 3; int $oroJ = $oroI + 1; int $oroCp = $oroC & (0x3F >> $oroK); boolean $oroOk = $oroK > 0; for (int $oroM = 0; $oroOk && $oroM < $oroK; $oroM++) { if ($oroJ >= $oroN) { $oroOk = false; break; } final int $oroD = $oroB[$oroJ] & 0xFF; if ($oroD < $oroLo || $oroD > $oroHi) { $oroOk = false; break; } $oroCp = ($oroCp << 6) | ($oroD & 0x3F); $oroJ++; $oroLo = 0x80; $oroHi = 0xBF; } if ($oroOk) $oroS.appendCodePoint($oroCp); else $oroS.append('\\uFFFD'); $oroI = $oroJ; } return $oroS.toString(); } }).apply(${b})" import "java.nio.charset.StandardCharsets"
     }
 
@@ -101,9 +101,9 @@ provides java os/host {
     // and offers no global, so this is the only declaration in the repository whose
     // implementation needs the program's LAYOUT to cooperate — `oroArgs` is emitted
     // by the Java program writer, and only when something reads it.
-    fn Args() (r ∈ Array(String)) ensure r ↦ _ { host expr "oroArgs" }
+    pub fn Args() (r ∈ Array(String)) ensure r ↦ _ { host expr "oroArgs" }
     // Impure, as on every host: a read of the environment (lib/os/go.oro). The
     // JVM's environment is fixed for the process, so here the bit is the
     // interface's, not the host's.
-    fn Getenv(k ∈ String) (String) { host expr "System.getenv().getOrDefault(${k}, \"\")" }
+    pub fn Getenv(k ∈ String) (String) { host expr "System.getenv().getOrDefault(${k}, \"\")" }
 }

@@ -40,21 +40,21 @@ repr big host
 set big = host "java.math.BigInteger"
 
 module java {
-    fn `big+`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.add(${b})" }
-    fn big_(a ∈ big, b ∈ big) (big) pure { host expr "${a}.subtract(${b})" }
-    fn `big*`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.multiply(${b})" }
+    pub fn `big+`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.add(${b})" }
+    pub fn big_(a ∈ big, b ∈ big) (big) pure { host expr "${a}.subtract(${b})" }
+    pub fn `big*`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.multiply(${b})" }
     // divide/remainder, NOT divide/mod -- see the header.
-    fn `big/`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.divide(${b})" }
-    fn `big%`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.remainder(${b})" }
+    pub fn `big/`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.divide(${b})" }
+    pub fn `big%`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.remainder(${b})" }
 
-    fn `big<`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) < 0" }
-    fn `big<=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) <= 0" }
-    fn `big>`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) > 0" }
-    fn `big>=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) >= 0" }
+    pub fn `big<`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) < 0" }
+    pub fn `big<=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) <= 0" }
+    pub fn `big>`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) > 0" }
+    pub fn `big>=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) >= 0" }
     // `compareTo` and not `equals`: they agree for BigInteger, and using one
     // operation for all five comparisons is what makes the five templates
     // obviously consistent with each other.
-    fn `big=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) == 0" }
+    pub fn `big=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.compareTo(${b}) == 0" }
 
     // Our `int` is Java's `long` (targets/java/java.oro), and `valueOf` takes a
     // long, so this conversion is exact and needs no cast.
@@ -66,23 +66,23 @@ module java {
     // throws BigInteger's own overflow otherwise, an allocation no host can
     // make. `mod` is the language's Euclidean remainder, BigInteger's `mod`
     // for m > 0 (not `%`, header).
-    fn `big&`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.and(${b})" }
-    fn `big|`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.or(${b})" }
-    fn `big⊕`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.xor(${b})" }
-    fn `big~`(a ∈ big) (big) pure { host expr "${a}.not()" }
-    fn `big<<`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
+    pub fn `big&`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.and(${b})" }
+    pub fn `big|`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.or(${b})" }
+    pub fn `big⊕`(a ∈ big, b ∈ big) (big) pure { host expr "${a}.xor(${b})" }
+    pub fn `big~`(a ∈ big) (big) pure { host expr "${a}.not()" }
+    pub fn `big<<`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
         host expr "${a}.shiftLeft((int) Math.min(${k}, 2147483647L))"
     }
-    fn `big>>`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
+    pub fn `big>>`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
         host expr "${a}.shiftRight((int) Math.min(${k}, 2147483647L))"
     }
-    fn big_mod(a ∈ big, m ∈ big) (big) pure where m > 0 { host expr "${a}.mod(${m})" }
+    pub fn big_mod(a ∈ big, m ∈ big) (big) pure where m > 0 { host expr "${a}.mod(${m})" }
 
-    fn big_of(a ∈ Word) (big) pure { host expr "java.math.BigInteger.valueOf(${a})" }
-    fn decimal(a ∈ big) (String) pure { host expr "${a}.toString()" }
+    pub fn big_of(a ∈ Word) (big) pure { host expr "java.math.BigInteger.valueOf(${a})" }
+    pub fn decimal(a ∈ big) (String) pure { host expr "${a}.toString()" }
     // decimal of a value its facts keep in the word: the host's own formatting
     // (integers-boundary §3), the same digits
-    fn decimal_word(x ∈ Word) (String) pure { host expr "Long.toString(${x})" }
+    pub fn decimal_word(x ∈ Word) (String) pure { host expr "Long.toString(${x})" }
 
     // THE REMAINDER BY A MACHINE WORD, WHOSE RESULT IS A WORD. `a % k` with
     // 0 <= a and 0 < k <= 2^53 is under k, so the answer fits the portable
@@ -99,9 +99,9 @@ module java {
     // THE RETRACTION r : ℤ ⇀ S, the partial inverse of `big-of`, defined on the
     // signed word S and used only where the decision proves the value inside
     // it (ADR 0079 item 4, ir/big.go's word): r ∘ ι = id, so nothing is lost.
-    fn `big-word`(a ∈ big) (Int) pure { host expr "${a}.longValue()" }
+    pub fn `big-word`(a ∈ big) (Int) pure { host expr "${a}.longValue()" }
 
-    fn `big%-small`(a ∈ big, k ∈ Int) (Int) pure {
+    pub fn `big%-small`(a ∈ big, k ∈ Int) (Int) pure {
         host expr "${a}.remainder(java.math.BigInteger.valueOf(${k})).longValue()"
     }
 
@@ -117,17 +117,17 @@ module java {
     // value of length k whose magnitude needs k + 1 bits; it is also the only
     // one of length k whose lowest set bit is k, so that test, reached only on
     // that boundary, excludes it without allocating a magnitude.
-    fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
-    fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
+    pub fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
+    pub fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
 
     // the bignum's sign, its two's complement length and its lowest set bit
     // (−1 at 0), each the host's own
-    fn big_signum(x ∈ big) (-1..1) pure { host expr "${x}.signum()" }
-    fn big_bitlength(x ∈ big) (0..2147483647) pure { host expr "${x}.bitLength()" }
-    fn big_lowest_set_bit(x ∈ big) (-1..2147483647) pure { host expr "${x}.getLowestSetBit()" }
+    pub fn big_signum(x ∈ big) (-1..1) pure { host expr "${x}.signum()" }
+    pub fn big_bitlength(x ∈ big) (0..2147483647) pure { host expr "${x}.bitLength()" }
+    pub fn big_lowest_set_bit(x ∈ big) (-1..2147483647) pure { host expr "${x}.getLowestSetBit()" }
     // a declared range above the word left: a function into ∅ (ADR 0090)
-    fn bignum_overflow() (∅) { host stmt "throw new ArithmeticException(\"bignum overflow: the declared range is too small\")" }
+    pub fn bignum_overflow() (∅) { host stmt "throw new ArithmeticException(\"bignum overflow: the declared range is too small\")" }
     // The fixed-limb rung's carry check -- see targets/go/bigint.oro: 0
     // restricted to c = 0, its checked form the term (targets/java/terms.oro).
-    fn trap_if(c ∈ Word) (Word) { host expr "0" checked lang.trap_if }
+    pub fn trap_if(c ∈ Word) (Word) { host expr "0" checked lang.trap_if }
 }

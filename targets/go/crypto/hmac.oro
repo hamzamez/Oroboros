@@ -9,7 +9,7 @@
 // host function passed as a value (sha256.New), which has no spelling (ADR 0053
 // item 5; assessment-2026-11-28 §4).
 module go/crypto/hmac {
-    fn Equal(mac1 ∈ Array(0..255), mac2 ∈ Array(0..255)) (Bool) pure {
+    pub fn Equal(mac1 ∈ Array(0..255), mac2 ∈ Array(0..255)) (Bool) pure {
         host expr "hmac.Equal(${mac1}, ${mac2})" import "crypto/hmac"
     }
 }

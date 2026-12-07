@@ -12,10 +12,10 @@
 // Each constructor is a fresh Hash with mutable state, so none is pure. The
 // 128-bit forms have no Sum of one word: they are a Hash, read through Sum.
 module go/hash/fnv {
-    fn New32() (`go/hash`.Hash32) { host expr "fnv.New32()" import "hash/fnv" }
-    fn New32a() (`go/hash`.Hash32) { host expr "fnv.New32a()" import "hash/fnv" }
-    fn New64() (`go/hash`.Hash64) { host expr "fnv.New64()" import "hash/fnv" }
-    fn New64a() (`go/hash`.Hash64) { host expr "fnv.New64a()" import "hash/fnv" }
-    fn New128() (`go/hash`.Hash) { host expr "fnv.New128()" import "hash/fnv" }
-    fn New128a() (`go/hash`.Hash) { host expr "fnv.New128a()" import "hash/fnv" }
+    pub fn New32() (`go/hash`.Hash32) { host expr "fnv.New32()" import "hash/fnv" }
+    pub fn New32a() (`go/hash`.Hash32) { host expr "fnv.New32a()" import "hash/fnv" }
+    pub fn New64() (`go/hash`.Hash64) { host expr "fnv.New64()" import "hash/fnv" }
+    pub fn New64a() (`go/hash`.Hash64) { host expr "fnv.New64a()" import "hash/fnv" }
+    pub fn New128() (`go/hash`.Hash) { host expr "fnv.New128()" import "hash/fnv" }
+    pub fn New128a() (`go/hash`.Hash) { host expr "fnv.New128a()" import "hash/fnv" }
 }

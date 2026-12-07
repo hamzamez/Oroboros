@@ -41,12 +41,12 @@ module java {
     // THE HOST'S WORD, the set a declaration of this host writes where its host
     // type is the word (integers-boundary §5): `Int` is ℤ, and no host
     // function takes all of it
-    set Word = -2^63..2^63-1
+    pub set Word = -2^63..2^63-1
     // ---- THE CRASH (spec/errors.md §8, §9): crash : E → 0, ending the process
     // with the reason. The language's `abandon`, found by spelling; it never
     // returns, so the IR ends its region with `unreachable`, and nothing is
     // printed after the throw, which Java would refuse as unreachable.
-    fn abandon(why ∈ String) (Any) { host stmt "throw new IllegalStateException(${why})" }
+    pub fn abandon(why ∈ String) (Any) { host stmt "throw new IllegalStateException(${why})" }
 
     // ---- arithmetic on long, which is our `int`
     // The plain operators, and the CHECKED forms a declared range selects when
@@ -59,20 +59,20 @@ module java {
     // CONCATENATION is the monoid's operation and `""` its unit. `String.concat`
     // rather than `+`, which the JVM compiles through StringConcatFactory: the
     // method names the operation plainly.
-    fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a}.concat(${b})" }
+    pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a}.concat(${b})" }
     // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where the JVM's computes it. A
     // string's is `equals`, its UTF-16's, injective on Σ*; its `==` is the
     // reference's, which two equal strings need not share. A table's is
     // Arrays.equals, the length's and every element's (an element of String[]
     // by its `equals`); a map's is Map.equals, the domain's and each value's
     // (a boxed Long's by its value). Found by spelling.
-    fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} == ${b})" }
-    fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.equals(${b})" }
-    fn eq_table(a ∈ Any, b ∈ Any) (Bool) pure { host expr "java.util.Arrays.equals(${a}, ${b})" }
-    fn eq_map(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.equals(${b})" }
+    pub fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} == ${b})" }
+    pub fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.equals(${b})" }
+    pub fn eq_table(a ∈ Any, b ∈ Any) (Bool) pure { host expr "java.util.Arrays.equals(${a}, ${b})" }
+    pub fn eq_map(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.equals(${b})" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
     // string is a C string iff it holds no NUL. Found by spelling.
-    fn nulfree(s ∈ String) (Bool) pure { host expr "(${s}.indexOf(0) < 0)" }
+    pub fn nulfree(s ∈ String) (Bool) pure { host expr "(${s}.indexOf(0) < 0)" }
 
     // η : Scalar → Scalar*, the generator injection — the string of one scalar.
     // `toChars` yields the surrogate PAIR above the BMP, which is UTF-16's
@@ -85,47 +85,47 @@ module java {
     // (gotarget-2026-09-30).
     // V, THE VALID UTF-8 (ADR 0112, strings.md §11): the platform's decoder with
     // REPORT on malformed input rejects exactly what Table 3-7 rejects.
-    fn utf8_valid(b ∈ Array(0..255)) (Bool) pure {
+    pub fn utf8_valid(b ∈ Array(0..255)) (Bool) pure {
         host expr "((java.util.function.Predicate<byte[]>) ($oroA) -> { try { java.nio.charset.StandardCharsets.UTF_8.newDecoder().onMalformedInput(java.nio.charset.CodingErrorAction.REPORT).onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPORT).decode(java.nio.ByteBuffer.wrap($oroA)); return true; } catch (java.nio.charset.CharacterCodingException $oroE) { return false; } }).test(${b})"
     }
     // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): exact, a String holding no lone
     // surrogate, which getBytes would replace. A byte[], a byte table's here.
-    fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) {
+    pub fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) {
         host expr "${s}.getBytes(java.nio.charset.StandardCharsets.UTF_8)"
     }
     // d = e⁻¹ : V → Σ*: the decode, exact on V, one copy.
-    fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
+    pub fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
         host expr "new String(${b}, java.nio.charset.StandardCharsets.UTF_8)"
     }
     // ι : (B₇)* ↪ Σ*, ASCII's inclusion (ADR 0095, strings.md §10): the word
     // b[lo, lo+n) of scalars below 128 as text. UTF-8 is the identity there, so
     // the platform's US-ASCII decode of the bytes is exact: one copy.
-    fn ascii(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) pure where lo + n <= len(b) {
+    pub fn ascii(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) pure where lo + n <= len(b) {
         host expr "new String(${b}, (int) (${lo}), (int) (${n}), java.nio.charset.StandardCharsets.US_ASCII)"
     }
-    fn string_of(c ∈ Word) (String) pure
+    pub fn string_of(c ∈ Word) (String) pure
         where c >= 0 && c <= 1114111 && (c <= 55295 || c >= 57344) {
         host expr "new String(Character.toChars((int) ${c}))"
     }
 
-    fn `+`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} + ${b}" checked addExact }
-    fn `-`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} - ${b}" checked subtractExact }
-    fn `*`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} * ${b}" checked multiplyExact }
-    fn addExact(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.addExact(${a}, ${b})" }
-    fn subtractExact(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.subtractExact(${a}, ${b})" }
-    fn multiplyExact(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.multiplyExact(${a}, ${b})" }
+    pub fn `+`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} + ${b}" checked addExact }
+    pub fn `-`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} - ${b}" checked subtractExact }
+    pub fn `*`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} * ${b}" checked multiplyExact }
+    pub fn addExact(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.addExact(${a}, ${b})" }
+    pub fn subtractExact(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.subtractExact(${a}, ${b})" }
+    pub fn multiplyExact(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.multiplyExact(${a}, ${b})" }
     // A ZERO DIVISOR IS A PRECONDITION, NOT A BEHAVIOUR — integers.md §5.
-    fn `/`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} / ${b}" checked divideExact }
+    pub fn `/`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} / ${b}" checked divideExact }
     // THE CHECKED QUOTIENT: ℤ's a / b leaves the word only at −2⁶³ / −1, where the
     // JVM answers −2⁶³. Math.divideExact is JDK 18's; this is its definition on
     // 17, Math.negateExact throwing at −2⁶³.
-    fn divideExact(a ∈ Word, b ∈ Word) (Word) pure where `!=`(b, 0) {
+    pub fn divideExact(a ∈ Word, b ∈ Word) (Word) pure where `!=`(b, 0) {
         host expr "(${b} == -1L && ${a} == Long.MIN_VALUE ? Math.negateExact(${a}) : ${a} / ${b})"
     }
-    fn `%`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} % ${b}" }
-    fn neg(a ∈ Word) (Word) pure { host expr "-${a}" checked negateExact }
+    pub fn `%`(a ∈ Int, b ∈ Int) (Int) pure where `!=`(b, 0) { host expr "${a} % ${b}" }
+    pub fn neg(a ∈ Word) (Word) pure { host expr "-${a}" checked negateExact }
     // −a leaves the word only at −2⁶³, where Math.negateExact throws.
-    fn negateExact(a ∈ Word) (Word) pure { host expr "Math.negateExact(${a})" }
+    pub fn negateExact(a ∈ Word) (Word) pure { host expr "Math.negateExact(${a})" }
 
     // ---- THE ROUNDINGS JAVA REALIZES (ADR 0086, numbers.md §6.2). Each `ensure`
     // is the term the host operation computes: JLS §15.17–15.18, IEEE 754's
@@ -133,35 +133,35 @@ module java {
     // strict semantics (JEP 306), and the JIT never contracts a product into a
     // sum (Math.fma is the one fused operation). The finiteness and the divisor
     // are the rounding's own obligations, decided where the program writes it.
-    fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "${a} + ${b}" }
-    fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "${a} - ${b}" }
-    fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "${a} * ${b}" }
-    fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
+    pub fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "${a} + ${b}" }
+    pub fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "${a} - ${b}" }
+    pub fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "${a} * ${b}" }
+    pub fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
     // An integer within ±2⁵³ is a double, so the widening (JLS §5.1.2) is exact.
-    fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "(double) ${n}" }
+    pub fn fint(n ∈ -2^53..2^53) (r ∈ F64) pure ensure r == round(F64, n) { host expr "(double) ${n}" }
 
     // ---- arithmetic on double
-    fn `f+`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
-    fn f_(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} - ${b}" }
-    fn `f*`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
-    fn `f/`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} / ${b}" }
+    pub fn `f+`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} + ${b}" }
+    pub fn f_(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} - ${b}" }
+    pub fn `f*`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} * ${b}" }
+    pub fn `f/`(a ∈ F64, b ∈ F64) (F64) pure { host expr "${a} / ${b}" }
 
     // ---- bitwise, including Java's unsigned shift
-    fn `&`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} & ${b}" }
-    fn `|`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} | ${b}" }
-    fn `^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} ^ ${b}" }
-    fn `~`(a ∈ Int) (Int) pure { host expr "~${a}" }
-    fn `<<`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} << ${b}" checked shlExact }
-    fn `>>`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} >> ${b}" }
+    pub fn `&`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} & ${b}" }
+    pub fn `|`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} | ${b}" }
+    pub fn `^`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} ^ ${b}" }
+    pub fn `~`(a ∈ Int) (Int) pure { host expr "~${a}" }
+    pub fn `<<`(a ∈ Int, b ∈ Int) (Int) pure where b >= 0 { host expr "${a} << ${b}" checked shlExact }
+    pub fn `>>`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} >> ${b}" }
     // `<<` UNDER -checked (the book's finding 93). Java masks a shift's count
     // by 63, so the count is read first: for b ≤ 62, a·2ᵇ is Math.multiplyExact
     // by 2ᵇ, a long; for b ≥ 63 the product is in the word iff a = 0, or a = −1
     // and b = 63, whose product is −2⁶³. Otherwise negateExact(MIN) throws, as
     // multiplyExact does. The operands repeat, as divideExact's do.
-    fn shlExact(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 {
+    pub fn shlExact(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 {
         host expr "(${b} <= 62L ? Math.multiplyExact(${a}, 1L << ${b}) : ${a} == 0L ? 0L : ${a} == -1L && ${b} == 63L ? Long.MIN_VALUE : Math.negateExact(Long.MIN_VALUE))"
     }
-    fn `>>>`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} >>> ${b}" }
+    pub fn `>>>`(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} >>> ${b}" }
 
     // ---- THE LANGUAGE'S BOOLEAN OPERATIONS (ADR 0082). On a long, Java's `&`,
     // `|`, `^` and `~` are ℤ's 2-adic operations restricted to the word, and
@@ -173,203 +173,203 @@ module java {
     // definition (mod-2026-11-26), so not used.
     // A scalar the IR holds in an `int` (indextype) would have its count masked
     // by 31: the printer widens the operand first (ir/java's arith).
-    fn sar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} >> Math.min(${b}, 63)" }
+    pub fn sar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "${a} >> Math.min(${b}, 63)" }
     // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182, ir/mod.go), expanded
     // on the IR for every word instance, so this declaration binds the name and
     // its template is reached by no program; it is printed only where the
     // expansion is planted off (PlantModPrimitive).
-    fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 { host expr "Math.floorMod(${a}, ${m})" }
+    pub fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 { host expr "Math.floorMod(${a}, ${m})" }
 
     // ---- comparison
-    fn `<`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} < ${b}" }
-    fn `<=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} <= ${b}" }
-    fn `>`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} > ${b}" }
-    fn `>=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} >= ${b}" }
-    fn `==`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} == ${b}" }
-    fn `!=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} != ${b}" }
-    fn `f<`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} < ${b}" }
-    fn `f<=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} <= ${b}" }
-    fn `f>`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} > ${b}" }
-    fn `f>=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} >= ${b}" }
+    pub fn `<`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `<=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `>`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `>=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} >= ${b}" }
+    pub fn `==`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} == ${b}" }
+    pub fn `!=`(a ∈ Int, b ∈ Int) (Bool) pure { host expr "${a} != ${b}" }
+    pub fn `f<`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `f<=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `f>`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `f>=`(a ∈ F64, b ∈ F64) (Bool) pure { host expr "${a} >= ${b}" }
 
     // ---- boolean
-    fn `&&`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} && ${b}" }
-    fn `||`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} || ${b}" }
-    fn `!`(a ∈ Bool) (Bool) pure { host expr "!${a}" }
-    fn null() (Any) pure { host expr "null" }
+    pub fn `&&`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} && ${b}" }
+    pub fn `||`(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "${a} || ${b}" }
+    pub fn `!`(a ∈ Bool) (Bool) pure { host expr "!${a}" }
+    pub fn null() (Any) pure { host expr "null" }
 
-    fn instanceof(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} instanceof ${b}" }
+    pub fn instanceof(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} instanceof ${b}" }
 
     // ---- arrays. Language-level, so no import — and fixed-length, so nothing
     // to append to. One declaration per element type, because `T[]` is an atom.
     //
     // Every index carries `(int)`: our `int` is Java's `long`, and a Java array
     // index must be `int`. Free at run time, and unavoidable.
-    fn new_long(n ∈ Word) (r ∈ long_array) ensure len(r) == n { host expr "new long[(int) ${n}]" }
-    fn new_double(n ∈ Word) (r ∈ double_array)
+    pub fn new_long(n ∈ Word) (r ∈ long_array) ensure len(r) == n { host expr "new long[(int) ${n}]" }
+    pub fn new_double(n ∈ Word) (r ∈ double_array)
         ensure len(r) == n {
         host expr "new double[(int) ${n}]"
     }
-    fn new_bool(n ∈ Word) (r ∈ bool_array) ensure len(r) == n { host expr "new boolean[(int) ${n}]" }
-    fn new_string(n ∈ Word) (r ∈ string_array)
+    pub fn new_bool(n ∈ Word) (r ∈ bool_array) ensure len(r) == n { host expr "new boolean[(int) ${n}]" }
+    pub fn new_string(n ∈ Word) (r ∈ string_array)
         ensure len(r) == n {
         host expr "new String[(int) ${n}]"
     }
 
-    fn len(a ∈ Any) (Word) pure { host expr "${a}.length" }
+    pub fn len(a ∈ Any) (Word) pure { host expr "${a}.length" }
 
-    fn at_long(v ∈ long_array, i ∈ Word) (Word) pure index
+    pub fn at_long(v ∈ long_array, i ∈ Word) (Word) pure index
         where java.`&&`(java.`<=`(0, i), java.`<`(i, java.len(v))) {
         host expr "${v}[(int) ${i}]"
     }
-    fn at_double(v ∈ double_array, i ∈ Word) (F64) pure index
+    pub fn at_double(v ∈ double_array, i ∈ Word) (F64) pure index
         where java.`&&`(java.`<=`(0, i), java.`<`(i, java.len(v))) {
         host expr "${v}[(int) ${i}]"
     }
-    fn at_bool(v ∈ bool_array, i ∈ Word) (Bool) pure index
+    pub fn at_bool(v ∈ bool_array, i ∈ Word) (Bool) pure index
         where java.`&&`(java.`<=`(0, i), java.`<`(i, java.len(v))) {
         host expr "${v}[(int) ${i}]"
     }
-    fn at_string(v ∈ string_array, i ∈ Word) (String) pure index
+    pub fn at_string(v ∈ string_array, i ∈ Word) (String) pure index
         where java.`&&`(java.`<=`(0, i), java.`<`(i, java.len(v))) {
         host expr "${v}[(int) ${i}]"
     }
 
-    fn set_long(c ∈ long_array, i ∈ Word, x ∈ Word) (r ∈ long_array)
+    pub fn set_long(c ∈ long_array, i ∈ Word, x ∈ Word) (r ∈ long_array)
         ensure len(r) == len(c) {
         host stmt "${c}[(int) ${i}] = ${x}"
     }
-    fn set_double(c ∈ double_array, i ∈ Word, x ∈ F64) (r ∈ double_array)
+    pub fn set_double(c ∈ double_array, i ∈ Word, x ∈ F64) (r ∈ double_array)
         ensure len(r) == len(c) {
         host stmt "${c}[(int) ${i}] = ${x}"
     }
-    fn set_bool(c ∈ bool_array, i ∈ Word, x ∈ Bool) (r ∈ bool_array)
+    pub fn set_bool(c ∈ bool_array, i ∈ Word, x ∈ Bool) (r ∈ bool_array)
         ensure len(r) == len(c) {
         host stmt "${c}[(int) ${i}] = ${x}"
     }
-    fn set_string(c ∈ string_array, i ∈ Word, x ∈ String) (r ∈ string_array)
+    pub fn set_string(c ∈ string_array, i ∈ Word, x ∈ String) (r ∈ string_array)
         ensure len(r) == len(c) {
         host stmt "${c}[(int) ${i}] = ${x}"
     }
 
     // ---- conversions. Java spells these (T) x or T.valueOf.
-    fn int_of_f64(a ∈ F64) (Word) pure { host expr "(long) ${a}" }
-    fn f64_of_int(a ∈ Word) (F64) pure { host expr "(double) ${a}" }
-    fn jint_of_int(a ∈ Word) (jint) pure { host expr "(int) ${a}" }
+    pub fn int_of_f64(a ∈ F64) (Word) pure { host expr "(long) ${a}" }
+    pub fn f64_of_int(a ∈ Word) (F64) pure { host expr "(double) ${a}" }
+    pub fn jint_of_int(a ∈ Word) (jint) pure { host expr "(int) ${a}" }
 }
 
 module java/Math {
-    fn abs(a ∈ F64) (F64) pure { host expr "Math.abs(${a})" }
-    fn absl(a ∈ Word) (Word) pure { host expr "Math.abs(${a})" }
-    fn sqrt(a ∈ F64) (F64) pure { host expr "Math.sqrt(${a})" }
-    fn cbrt(a ∈ F64) (F64) pure { host expr "Math.cbrt(${a})" }
-    fn pow(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.pow(${a}, ${b})" }
-    fn exp(a ∈ F64) (F64) pure { host expr "Math.exp(${a})" }
-    fn log(a ∈ F64) (F64) pure { host expr "Math.log(${a})" }
-    fn log10(a ∈ F64) (F64) pure { host expr "Math.log10(${a})" }
-    fn sin(a ∈ F64) (F64) pure { host expr "Math.sin(${a})" }
-    fn cos(a ∈ F64) (F64) pure { host expr "Math.cos(${a})" }
-    fn tan(a ∈ F64) (F64) pure { host expr "Math.tan(${a})" }
-    fn atan2(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.atan2(${a}, ${b})" }
-    fn hypot(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.hypot(${a}, ${b})" }
-    fn floor(a ∈ F64) (F64) pure { host expr "Math.floor(${a})" }
-    fn ceil(a ∈ F64) (F64) pure { host expr "Math.ceil(${a})" }
-    fn round(a ∈ F64) (Word) pure { host expr "Math.round(${a})" }
-    fn min(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.min(${a}, ${b})" }
-    fn max(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.max(${a}, ${b})" }
-    fn PI() (F64) pure { host expr "Math.PI" }
-    fn E() (F64) pure { host expr "Math.E" }
-    fn random() (F64) { host expr "Math.random()" }
+    pub fn abs(a ∈ F64) (F64) pure { host expr "Math.abs(${a})" }
+    pub fn absl(a ∈ Word) (Word) pure { host expr "Math.abs(${a})" }
+    pub fn sqrt(a ∈ F64) (F64) pure { host expr "Math.sqrt(${a})" }
+    pub fn cbrt(a ∈ F64) (F64) pure { host expr "Math.cbrt(${a})" }
+    pub fn pow(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.pow(${a}, ${b})" }
+    pub fn exp(a ∈ F64) (F64) pure { host expr "Math.exp(${a})" }
+    pub fn log(a ∈ F64) (F64) pure { host expr "Math.log(${a})" }
+    pub fn log10(a ∈ F64) (F64) pure { host expr "Math.log10(${a})" }
+    pub fn sin(a ∈ F64) (F64) pure { host expr "Math.sin(${a})" }
+    pub fn cos(a ∈ F64) (F64) pure { host expr "Math.cos(${a})" }
+    pub fn tan(a ∈ F64) (F64) pure { host expr "Math.tan(${a})" }
+    pub fn atan2(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.atan2(${a}, ${b})" }
+    pub fn hypot(a ∈ F64, b ∈ F64) (F64) pure { host expr "Math.hypot(${a}, ${b})" }
+    pub fn floor(a ∈ F64) (F64) pure { host expr "Math.floor(${a})" }
+    pub fn ceil(a ∈ F64) (F64) pure { host expr "Math.ceil(${a})" }
+    pub fn round(a ∈ F64) (Word) pure { host expr "Math.round(${a})" }
+    pub fn min(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.min(${a}, ${b})" }
+    pub fn max(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.max(${a}, ${b})" }
+    pub fn PI() (F64) pure { host expr "Math.PI" }
+    pub fn E() (F64) pure { host expr "Math.E" }
+    pub fn random() (F64) { host expr "Math.random()" }
 }
 
 module java/Integer {
-    fn parseInt(a ∈ String) (jint) pure { host expr "Integer.parseInt(${a})" }
-    fn toString(a ∈ jint) (String) pure { host expr "Integer.toString(${a})" }
-    fn toBinaryString(a ∈ jint) (String) pure { host expr "Integer.toBinaryString(${a})" }
-    fn toHexString(a ∈ jint) (String) pure { host expr "Integer.toHexString(${a})" }
-    fn bitCount(a ∈ jint) (jint) pure { host expr "Integer.bitCount(${a})" }
-    fn `MAX_VALUE`() (jint) pure { host expr "Integer.MAX_VALUE" }
-    fn `MIN_VALUE`() (jint) pure { host expr "Integer.MIN_VALUE" }
+    pub fn parseInt(a ∈ String) (jint) pure { host expr "Integer.parseInt(${a})" }
+    pub fn toString(a ∈ jint) (String) pure { host expr "Integer.toString(${a})" }
+    pub fn toBinaryString(a ∈ jint) (String) pure { host expr "Integer.toBinaryString(${a})" }
+    pub fn toHexString(a ∈ jint) (String) pure { host expr "Integer.toHexString(${a})" }
+    pub fn bitCount(a ∈ jint) (jint) pure { host expr "Integer.bitCount(${a})" }
+    pub fn `MAX_VALUE`() (jint) pure { host expr "Integer.MAX_VALUE" }
+    pub fn `MIN_VALUE`() (jint) pure { host expr "Integer.MIN_VALUE" }
 }
 
 module java/Long {
-    fn parseLong(a ∈ String) (Word) pure { host expr "Long.parseLong(${a})" }
-    fn toString(a ∈ Word) (String) pure { host expr "Long.toString(${a})" }
-    fn bitCount(a ∈ Word) (jint) pure { host expr "Long.bitCount(${a})" }
-    fn `MAX_VALUE`() (Int) pure { host expr "Long.MAX_VALUE" }
+    pub fn parseLong(a ∈ String) (Word) pure { host expr "Long.parseLong(${a})" }
+    pub fn toString(a ∈ Word) (String) pure { host expr "Long.toString(${a})" }
+    pub fn bitCount(a ∈ Word) (jint) pure { host expr "Long.bitCount(${a})" }
+    pub fn `MAX_VALUE`() (Int) pure { host expr "Long.MAX_VALUE" }
 }
 
 module java/Double {
-    fn parseDouble(a ∈ String) (F64) pure { host expr "Double.parseDouble(${a})" }
-    fn toString(a ∈ F64) (String) pure { host expr "Double.toString(${a})" }
-    fn isNaN(a ∈ F64) (Bool) pure { host expr "Double.isNaN(${a})" }
-    fn NaN() (F64) pure { host expr "Double.NaN" }
-    fn `POSITIVE_INFINITY`() (F64) pure { host expr "Double.POSITIVE_INFINITY" }
+    pub fn parseDouble(a ∈ String) (F64) pure { host expr "Double.parseDouble(${a})" }
+    pub fn toString(a ∈ F64) (String) pure { host expr "Double.toString(${a})" }
+    pub fn isNaN(a ∈ F64) (Bool) pure { host expr "Double.isNaN(${a})" }
+    pub fn NaN() (F64) pure { host expr "Double.NaN" }
+    pub fn `POSITIVE_INFINITY`() (F64) pure { host expr "Double.POSITIVE_INFINITY" }
 }
 
 // Instance methods on String. `(String.length s)` emits `s.length()`.
 module java/String {
-    fn length(a ∈ String) (Word) pure { host expr "${a}.length()" }
-    fn charAt(a ∈ String, b ∈ Word) (char) pure { host expr "${a}.charAt((int) ${b})" }
-    fn substring(a ∈ String, b ∈ Word, c ∈ Word) (String) pure {
+    pub fn length(a ∈ String) (Word) pure { host expr "${a}.length()" }
+    pub fn charAt(a ∈ String, b ∈ Word) (char) pure { host expr "${a}.charAt((int) ${b})" }
+    pub fn substring(a ∈ String, b ∈ Word, c ∈ Word) (String) pure {
         host expr "${a}.substring((int) ${b}, (int) ${c})"
     }
-    fn indexOf(a ∈ String, b ∈ String) (Word) pure { host expr "${a}.indexOf(${b})" }
-    fn contains(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.contains(${b})" }
-    fn startsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.startsWith(${b})" }
-    fn endsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.endsWith(${b})" }
-    fn toUpperCase(a ∈ String) (String) pure { host expr "${a}.toUpperCase()" }
-    fn toLowerCase(a ∈ String) (String) pure { host expr "${a}.toLowerCase()" }
-    fn strip(a ∈ String) (String) pure { host expr "${a}.strip()" }
-    fn repeat(a ∈ String, b ∈ Word) (String) pure { host expr "${a}.repeat((int) ${b})" }
-    fn replace(a ∈ String, b ∈ String, c ∈ String) (String) pure {
+    pub fn indexOf(a ∈ String, b ∈ String) (Word) pure { host expr "${a}.indexOf(${b})" }
+    pub fn contains(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.contains(${b})" }
+    pub fn startsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.startsWith(${b})" }
+    pub fn endsWith(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.endsWith(${b})" }
+    pub fn toUpperCase(a ∈ String) (String) pure { host expr "${a}.toUpperCase()" }
+    pub fn toLowerCase(a ∈ String) (String) pure { host expr "${a}.toLowerCase()" }
+    pub fn strip(a ∈ String) (String) pure { host expr "${a}.strip()" }
+    pub fn repeat(a ∈ String, b ∈ Word) (String) pure { host expr "${a}.repeat((int) ${b})" }
+    pub fn replace(a ∈ String, b ∈ String, c ∈ String) (String) pure {
         host expr "${a}.replace(${b}, ${c})"
     }
-    fn split(a ∈ String, b ∈ String) (Array(String)) pure { host expr "${a}.split(${b})" }
-    fn isEmpty(a ∈ String) (Bool) pure { host expr "${a}.isEmpty()" }
+    pub fn split(a ∈ String, b ∈ String) (Array(String)) pure { host expr "${a}.split(${b})" }
+    pub fn isEmpty(a ∈ String) (Bool) pure { host expr "${a}.isEmpty()" }
     // `==` on Strings compares references, which is why this exists.
-    fn equals(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.equals(${b})" }
-    fn compareTo(a ∈ String, b ∈ String) (Word) pure { host expr "${a}.compareTo(${b})" }
-    fn concat(a ∈ String, b ∈ String) (String) pure { host expr "(${a} + ${b})" }
-    fn valueOf(a ∈ Any) (String) pure { host expr "String.valueOf(${a})" }
-    fn join(a ∈ String, b ∈ string_array) (String) pure { host expr "String.join(${a}, ${b})" }
+    pub fn equals(a ∈ String, b ∈ String) (Bool) pure { host expr "${a}.equals(${b})" }
+    pub fn compareTo(a ∈ String, b ∈ String) (Word) pure { host expr "${a}.compareTo(${b})" }
+    pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "(${a} + ${b})" }
+    pub fn valueOf(a ∈ Any) (String) pure { host expr "String.valueOf(${a})" }
+    pub fn join(a ∈ String, b ∈ string_array) (String) pure { host expr "String.join(${a}, ${b})" }
 }
 
 module java/Character {
-    fn isDigit(a ∈ char) (Bool) pure { host expr "Character.isDigit(${a})" }
-    fn isLetter(a ∈ char) (Bool) pure { host expr "Character.isLetter(${a})" }
-    fn isWhitespace(a ∈ char) (Bool) pure { host expr "Character.isWhitespace(${a})" }
-    fn isUpperCase(a ∈ char) (Bool) pure { host expr "Character.isUpperCase(${a})" }
-    fn toLowerCase(a ∈ char) (char) pure { host expr "Character.toLowerCase(${a})" }
-    fn toUpperCase(a ∈ char) (char) pure { host expr "Character.toUpperCase(${a})" }
-    fn code(a ∈ char) (Word) pure { host expr "(long) ${a}" }
+    pub fn isDigit(a ∈ char) (Bool) pure { host expr "Character.isDigit(${a})" }
+    pub fn isLetter(a ∈ char) (Bool) pure { host expr "Character.isLetter(${a})" }
+    pub fn isWhitespace(a ∈ char) (Bool) pure { host expr "Character.isWhitespace(${a})" }
+    pub fn isUpperCase(a ∈ char) (Bool) pure { host expr "Character.isUpperCase(${a})" }
+    pub fn toLowerCase(a ∈ char) (char) pure { host expr "Character.toLowerCase(${a})" }
+    pub fn toUpperCase(a ∈ char) (char) pure { host expr "Character.toUpperCase(${a})" }
+    pub fn code(a ∈ char) (Word) pure { host expr "(long) ${a}" }
 }
 
 // The ONLY growable container in java.lang, and it only holds text.
 module java/StringBuilder {
-    fn new() (strbuf) { host expr "new StringBuilder()" }
-    fn append(a ∈ strbuf, b ∈ String) (strbuf) { host stmt "${a}.append(${b})" }
-    fn appendInt(a ∈ strbuf, b ∈ Word) (strbuf) { host stmt "${a}.append(${b})" }
-    fn appendChar(a ∈ strbuf, b ∈ char) (strbuf) { host stmt "${a}.append(${b})" }
-    fn length(a ∈ strbuf) (Word) pure { host expr "${a}.length()" }
-    fn toString(a ∈ strbuf) (String) pure { host expr "${a}.toString()" }
+    pub fn new() (strbuf) { host expr "new StringBuilder()" }
+    pub fn append(a ∈ strbuf, b ∈ String) (strbuf) { host stmt "${a}.append(${b})" }
+    pub fn appendInt(a ∈ strbuf, b ∈ Word) (strbuf) { host stmt "${a}.append(${b})" }
+    pub fn appendChar(a ∈ strbuf, b ∈ char) (strbuf) { host stmt "${a}.append(${b})" }
+    pub fn length(a ∈ strbuf) (Word) pure { host expr "${a}.length()" }
+    pub fn toString(a ∈ strbuf) (String) pure { host expr "${a}.toString()" }
 }
 
 module java/System {
-    fn out_println(a ∈ Any) (Any) { host stmt "System.out.println(${a})" }
-    fn out_print(a ∈ Any) (Any) { host stmt "System.out.print(${a})" }
-    fn err_println(a ∈ Any) (Any) { host stmt "System.err.println(${a})" }
-    fn nanoTime() (Word) { host expr "System.nanoTime()" }
-    fn currentTimeMillis() (Word) { host expr "System.currentTimeMillis()" }
-    fn arraycopy(a ∈ double_array, b ∈ double_array, c ∈ Word) (double_array) {
+    pub fn out_println(a ∈ Any) (Any) { host stmt "System.out.println(${a})" }
+    pub fn out_print(a ∈ Any) (Any) { host stmt "System.out.print(${a})" }
+    pub fn err_println(a ∈ Any) (Any) { host stmt "System.err.println(${a})" }
+    pub fn nanoTime() (Word) { host expr "System.nanoTime()" }
+    pub fn currentTimeMillis() (Word) { host expr "System.currentTimeMillis()" }
+    pub fn arraycopy(a ∈ double_array, b ∈ double_array, c ∈ Word) (double_array) {
         host stmt "System.arraycopy(${a}, 0, ${b}, 0, (int) ${c})"
     }
-    fn exit(a ∈ Word) (Any) { host stmt "System.exit((int) ${a})" }
-    fn getenv(a ∈ String) (String) { host expr "System.getenv(${a})" }
+    pub fn exit(a ∈ Word) (Any) { host stmt "System.exit((int) ${a})" }
+    pub fn getenv(a ∈ String) (String) { host expr "System.getenv(${a})" }
 }
 
 module java/Objects {
-    fn equals(a ∈ Any, b ∈ Any) (Bool) pure { host expr "java.util.Objects.equals(${a}, ${b})" }
-    fn hashCode(a ∈ Any) (jint) pure { host expr "java.util.Objects.hashCode(${a})" }
-    fn toString(a ∈ Any) (String) pure { host expr "java.util.Objects.toString(${a})" }
+    pub fn equals(a ∈ Any, b ∈ Any) (Bool) pure { host expr "java.util.Objects.equals(${a}, ${b})" }
+    pub fn hashCode(a ∈ Any) (jint) pure { host expr "java.util.Objects.hashCode(${a})" }
+    pub fn toString(a ∈ Any) (String) pure { host expr "java.util.Objects.toString(${a})" }
 }

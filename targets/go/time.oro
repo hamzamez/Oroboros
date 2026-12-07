@@ -54,197 +54,197 @@
 //   - LoadLocationFromTZData, whose table is a zoneinfo file's bytes.
 module go/time {
     use result
-    set Time = host "time.Time"
-    set Location = host "*time.Location"
-    set ParseError = host "*time.ParseError"
+    pub set Time = host "time.Time"
+    pub set Location = host "*time.Location"
+    pub set ParseError = host "*time.ParseError"
 
     // ------------------------------------------------------------ the units
-    Nanosecond ∈ set { 1 } = host "int64(time.Nanosecond)" import "time"
-    Microsecond ∈ set { 1000 } = host "int64(time.Microsecond)" import "time"
-    Millisecond ∈ set { 1000000 } = host "int64(time.Millisecond)" import "time"
-    Second ∈ set { 1000000000 } = host "int64(time.Second)" import "time"
-    Minute ∈ set { 60000000000 } = host "int64(time.Minute)" import "time"
-    Hour ∈ set { 3600000000000 } = host "int64(time.Hour)" import "time"
+    pub Nanosecond ∈ set { 1 } = host "int64(time.Nanosecond)" import "time"
+    pub Microsecond ∈ set { 1000 } = host "int64(time.Microsecond)" import "time"
+    pub Millisecond ∈ set { 1000000 } = host "int64(time.Millisecond)" import "time"
+    pub Second ∈ set { 1000000000 } = host "int64(time.Second)" import "time"
+    pub Minute ∈ set { 60000000000 } = host "int64(time.Minute)" import "time"
+    pub Hour ∈ set { 3600000000000 } = host "int64(time.Hour)" import "time"
 
     // The months 1..12 and weekdays 0..6, integers (Month and Weekday are ints).
-    January ∈ set { 1 } = host "int(time.January)" import "time"
-    February ∈ set { 2 } = host "int(time.February)" import "time"
-    March ∈ set { 3 } = host "int(time.March)" import "time"
-    April ∈ set { 4 } = host "int(time.April)" import "time"
-    May ∈ set { 5 } = host "int(time.May)" import "time"
-    June ∈ set { 6 } = host "int(time.June)" import "time"
-    July ∈ set { 7 } = host "int(time.July)" import "time"
-    August ∈ set { 8 } = host "int(time.August)" import "time"
-    September ∈ set { 9 } = host "int(time.September)" import "time"
-    October ∈ set { 10 } = host "int(time.October)" import "time"
-    November ∈ set { 11 } = host "int(time.November)" import "time"
-    December ∈ set { 12 } = host "int(time.December)" import "time"
-    Sunday ∈ set { 0 } = host "int(time.Sunday)" import "time"
-    Monday ∈ set { 1 } = host "int(time.Monday)" import "time"
-    Tuesday ∈ set { 2 } = host "int(time.Tuesday)" import "time"
-    Wednesday ∈ set { 3 } = host "int(time.Wednesday)" import "time"
-    Thursday ∈ set { 4 } = host "int(time.Thursday)" import "time"
-    Friday ∈ set { 5 } = host "int(time.Friday)" import "time"
-    Saturday ∈ set { 6 } = host "int(time.Saturday)" import "time"
+    pub January ∈ set { 1 } = host "int(time.January)" import "time"
+    pub February ∈ set { 2 } = host "int(time.February)" import "time"
+    pub March ∈ set { 3 } = host "int(time.March)" import "time"
+    pub April ∈ set { 4 } = host "int(time.April)" import "time"
+    pub May ∈ set { 5 } = host "int(time.May)" import "time"
+    pub June ∈ set { 6 } = host "int(time.June)" import "time"
+    pub July ∈ set { 7 } = host "int(time.July)" import "time"
+    pub August ∈ set { 8 } = host "int(time.August)" import "time"
+    pub September ∈ set { 9 } = host "int(time.September)" import "time"
+    pub October ∈ set { 10 } = host "int(time.October)" import "time"
+    pub November ∈ set { 11 } = host "int(time.November)" import "time"
+    pub December ∈ set { 12 } = host "int(time.December)" import "time"
+    pub Sunday ∈ set { 0 } = host "int(time.Sunday)" import "time"
+    pub Monday ∈ set { 1 } = host "int(time.Monday)" import "time"
+    pub Tuesday ∈ set { 2 } = host "int(time.Tuesday)" import "time"
+    pub Wednesday ∈ set { 3 } = host "int(time.Wednesday)" import "time"
+    pub Thursday ∈ set { 4 } = host "int(time.Thursday)" import "time"
+    pub Friday ∈ set { 5 } = host "int(time.Friday)" import "time"
+    pub Saturday ∈ set { 6 } = host "int(time.Saturday)" import "time"
 
     // ------------------------------------------------------------ the layouts
-    fn Layout() (String) pure { host expr "time.Layout" import "time" }
-    fn ANSIC() (String) pure { host expr "time.ANSIC" import "time" }
-    fn UnixDate() (String) pure { host expr "time.UnixDate" import "time" }
-    fn RubyDate() (String) pure { host expr "time.RubyDate" import "time" }
-    fn RFC822() (String) pure { host expr "time.RFC822" import "time" }
-    fn RFC822Z() (String) pure { host expr "time.RFC822Z" import "time" }
-    fn RFC850() (String) pure { host expr "time.RFC850" import "time" }
-    fn RFC1123() (String) pure { host expr "time.RFC1123" import "time" }
-    fn RFC1123Z() (String) pure { host expr "time.RFC1123Z" import "time" }
-    fn RFC3339() (String) pure { host expr "time.RFC3339" import "time" }
-    fn RFC3339Nano() (String) pure { host expr "time.RFC3339Nano" import "time" }
-    fn Kitchen() (String) pure { host expr "time.Kitchen" import "time" }
-    fn Stamp() (String) pure { host expr "time.Stamp" import "time" }
-    fn StampMilli() (String) pure { host expr "time.StampMilli" import "time" }
-    fn StampMicro() (String) pure { host expr "time.StampMicro" import "time" }
-    fn StampNano() (String) pure { host expr "time.StampNano" import "time" }
-    fn DateTime() (String) pure { host expr "time.DateTime" import "time" }
-    fn DateOnly() (String) pure { host expr "time.DateOnly" import "time" }
-    fn TimeOnly() (String) pure { host expr "time.TimeOnly" import "time" }
+    pub fn Layout() (String) pure { host expr "time.Layout" import "time" }
+    pub fn ANSIC() (String) pure { host expr "time.ANSIC" import "time" }
+    pub fn UnixDate() (String) pure { host expr "time.UnixDate" import "time" }
+    pub fn RubyDate() (String) pure { host expr "time.RubyDate" import "time" }
+    pub fn RFC822() (String) pure { host expr "time.RFC822" import "time" }
+    pub fn RFC822Z() (String) pure { host expr "time.RFC822Z" import "time" }
+    pub fn RFC850() (String) pure { host expr "time.RFC850" import "time" }
+    pub fn RFC1123() (String) pure { host expr "time.RFC1123" import "time" }
+    pub fn RFC1123Z() (String) pure { host expr "time.RFC1123Z" import "time" }
+    pub fn RFC3339() (String) pure { host expr "time.RFC3339" import "time" }
+    pub fn RFC3339Nano() (String) pure { host expr "time.RFC3339Nano" import "time" }
+    pub fn Kitchen() (String) pure { host expr "time.Kitchen" import "time" }
+    pub fn Stamp() (String) pure { host expr "time.Stamp" import "time" }
+    pub fn StampMilli() (String) pure { host expr "time.StampMilli" import "time" }
+    pub fn StampMicro() (String) pure { host expr "time.StampMicro" import "time" }
+    pub fn StampNano() (String) pure { host expr "time.StampNano" import "time" }
+    pub fn DateTime() (String) pure { host expr "time.DateTime" import "time" }
+    pub fn DateOnly() (String) pure { host expr "time.DateOnly" import "time" }
+    pub fn TimeOnly() (String) pure { host expr "time.TimeOnly" import "time" }
 
     // ------------------------------------------------------------ the clock
-    fn Now() (Time) { host expr "time.Now()" import "time" }
-    fn Since(t ∈ Time) (-2^63..2^63-1) { host expr "int64(time.Since(${t}))" import "time" }
-    fn Until(t ∈ Time) (-2^63..2^63-1) { host expr "int64(time.Until(${t}))" import "time" }
-    fn Sleep(d ∈ -2^63..2^63-1) (-2^63..2^63-1) { host stmt "time.Sleep(time.Duration(${d}))" import "time" }
+    pub fn Now() (Time) { host expr "time.Now()" import "time" }
+    pub fn Since(t ∈ Time) (-2^63..2^63-1) { host expr "int64(time.Since(${t}))" import "time" }
+    pub fn Until(t ∈ Time) (-2^63..2^63-1) { host expr "int64(time.Until(${t}))" import "time" }
+    pub fn Sleep(d ∈ -2^63..2^63-1) (-2^63..2^63-1) { host stmt "time.Sleep(time.Duration(${d}))" import "time" }
 
     // ------------------------------------------------------- instants by number
-    fn Unix(sec ∈ -2^63..2^63-1, nsec ∈ -2^63..2^63-1) (Time) pure {
+    pub fn Unix(sec ∈ -2^63..2^63-1, nsec ∈ -2^63..2^63-1) (Time) pure {
         host expr "time.Unix(int64(${sec}), int64(${nsec}))" import "time"
     }
-    fn UnixMilli(msec ∈ -2^63..2^63-1) (Time) pure { host expr "time.UnixMilli(int64(${msec}))" import "time" }
-    fn UnixMicro(usec ∈ -2^63..2^63-1) (Time) pure { host expr "time.UnixMicro(int64(${usec}))" import "time" }
+    pub fn UnixMilli(msec ∈ -2^63..2^63-1) (Time) pure { host expr "time.UnixMilli(int64(${msec}))" import "time" }
+    pub fn UnixMicro(usec ∈ -2^63..2^63-1) (Time) pure { host expr "time.UnixMicro(int64(${usec}))" import "time" }
     // The calendar's inverse, normalizing out-of-range fields; month an integer
     // (time.Month is an int), any value normalized.
-    fn Date(year ∈ Word, month ∈ Word, day ∈ Word, hour ∈ Word, min ∈ Word, sec ∈ Word, nsec ∈ Word,
+    pub fn Date(year ∈ Word, month ∈ Word, day ∈ Word, hour ∈ Word, min ∈ Word, sec ∈ Word, nsec ∈ Word,
             loc ∈ Location) (Time) pure {
         host expr "time.Date(${year}, time.Month(${month}), ${day}, ${hour}, ${min}, ${sec}, ${nsec}, ${loc})" import "time"
     }
 
     // ------------------------------------------------------- parsing, a sum
-    fn Parse(layout ∈ bytestring, value ∈ bytestring) (result.result(Time, error)) pure {
+    pub fn Parse(layout ∈ bytestring, value ∈ bytestring) (result.result(Time, error)) pure {
         host expr "time.Parse(${layout}, ${value})" import "time"
     }
-    fn ParseInLocation(layout ∈ bytestring, value ∈ bytestring, loc ∈ Location) (result.result(Time, error)) pure {
+    pub fn ParseInLocation(layout ∈ bytestring, value ∈ bytestring, loc ∈ Location) (result.result(Time, error)) pure {
         host expr "time.ParseInLocation(${layout}, ${value}, ${loc})" import "time"
     }
-    fn ParseDuration(s ∈ bytestring) (result.result(-2^63..2^63-1, error)) pure {
+    pub fn ParseDuration(s ∈ bytestring) (result.result(-2^63..2^63-1, error)) pure {
         host expr "func() (int64, error) { d, err := time.ParseDuration(${s}); return int64(d), err }()" import "time"
     }
 
     // ------------------------------------------------------------ locations
-    fn UTC() (Location) pure { host expr "time.UTC" import "time" }
-    fn Local() (Location) pure { host expr "time.Local" import "time" }
-    fn FixedZone(name ∈ bytestring, offset ∈ Word) (Location) pure {
+    pub fn UTC() (Location) pure { host expr "time.UTC" import "time" }
+    pub fn Local() (Location) pure { host expr "time.Local" import "time" }
+    pub fn FixedZone(name ∈ bytestring, offset ∈ Word) (Location) pure {
         host expr "time.FixedZone(${name}, ${offset})" import "time"
     }
     // Reads the zone database, an effect.
-    fn LoadLocation(name ∈ bytestring) (result.result(Location, error)) {
+    pub fn LoadLocation(name ∈ bytestring) (result.result(Location, error)) {
         host expr "time.LoadLocation(${name})" import "time"
     }
 
     module Location {
-        fn String(self ∈ Location) (bytestring) pure { host expr "${self}.String()" import "time" }
+        pub fn String(self ∈ Location) (bytestring) pure { host expr "${self}.String()" import "time" }
     }
     module ParseError {
-        fn Error(self ∈ ParseError) (bytestring) pure { host expr "${self}.Error()" import "time" }
+        pub fn Error(self ∈ ParseError) (bytestring) pure { host expr "${self}.Error()" import "time" }
     }
 
     // A DURATION'S METHODS, on the integer it is.
     module Duration {
-        fn Nanoseconds(self ∈ -2^63..2^63-1) (r ∈ -2^63..2^63-1) pure ensure r == self {
+        pub fn Nanoseconds(self ∈ -2^63..2^63-1) (r ∈ -2^63..2^63-1) pure ensure r == self {
             host expr "time.Duration(${self}).Nanoseconds()" import "time"
         }
-        fn Microseconds(self ∈ -2^63..2^63-1) (r ∈ -2^63..2^63-1) pure ensure r == self / 1000 {
+        pub fn Microseconds(self ∈ -2^63..2^63-1) (r ∈ -2^63..2^63-1) pure ensure r == self / 1000 {
             host expr "time.Duration(${self}).Microseconds()" import "time"
         }
-        fn Milliseconds(self ∈ -2^63..2^63-1) (r ∈ -2^63..2^63-1) pure ensure r == self / 1000000 {
+        pub fn Milliseconds(self ∈ -2^63..2^63-1) (r ∈ -2^63..2^63-1) pure ensure r == self / 1000000 {
             host expr "time.Duration(${self}).Milliseconds()" import "time"
         }
-        fn Seconds(self ∈ -2^63..2^63-1) (F64) pure { host expr "time.Duration(${self}).Seconds()" import "time" }
-        fn Minutes(self ∈ -2^63..2^63-1) (F64) pure { host expr "time.Duration(${self}).Minutes()" import "time" }
-        fn Hours(self ∈ -2^63..2^63-1) (F64) pure { host expr "time.Duration(${self}).Hours()" import "time" }
-        fn Abs(self ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) pure { host expr "int64(time.Duration(${self}).Abs())" import "time" }
-        fn Truncate(self ∈ -2^63..2^63-1, m ∈ -2^63..2^63-1) (-2^63..2^63-1) pure {
+        pub fn Seconds(self ∈ -2^63..2^63-1) (F64) pure { host expr "time.Duration(${self}).Seconds()" import "time" }
+        pub fn Minutes(self ∈ -2^63..2^63-1) (F64) pure { host expr "time.Duration(${self}).Minutes()" import "time" }
+        pub fn Hours(self ∈ -2^63..2^63-1) (F64) pure { host expr "time.Duration(${self}).Hours()" import "time" }
+        pub fn Abs(self ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) pure { host expr "int64(time.Duration(${self}).Abs())" import "time" }
+        pub fn Truncate(self ∈ -2^63..2^63-1, m ∈ -2^63..2^63-1) (-2^63..2^63-1) pure {
             host expr "int64(time.Duration(${self}).Truncate(time.Duration(${m})))" import "time"
         }
-        fn Round(self ∈ -2^63..2^63-1, m ∈ -2^63..2^63-1) (-2^63..2^63-1) pure {
+        pub fn Round(self ∈ -2^63..2^63-1, m ∈ -2^63..2^63-1) (-2^63..2^63-1) pure {
             host expr "int64(time.Duration(${self}).Round(time.Duration(${m})))" import "time"
         }
-        fn String(self ∈ -2^63..2^63-1) (String) pure { host expr "time.Duration(${self}).String()" import "time" }
+        pub fn String(self ∈ -2^63..2^63-1) (String) pure { host expr "time.Duration(${self}).String()" import "time" }
     }
     module Month {
-        fn String(self ∈ Word) (String) pure { host expr "time.Month(${self}).String()" import "time" }
+        pub fn String(self ∈ Word) (String) pure { host expr "time.Month(${self}).String()" import "time" }
     }
     module Weekday {
-        fn String(self ∈ Word) (String) pure { host expr "time.Weekday(${self}).String()" import "time" }
+        pub fn String(self ∈ Word) (String) pure { host expr "time.Weekday(${self}).String()" import "time" }
     }
 
     module Time {
         use result
-        fn UTC(self ∈ Time) (Time) pure { host expr "${self}.UTC()" }
-        fn Local(self ∈ Time) (Time) pure { host expr "${self}.Local()" }
-        fn In(self ∈ Time, loc ∈ Location) (Time) pure { host expr "${self}.In(${loc})" }
-        fn Location(self ∈ Time) (Location) pure { host expr "${self}.Location()" }
-        fn Zone(self ∈ Time) (bytestring × Word) pure { host expr "${self}.Zone()" }
-        fn ZoneBounds(self ∈ Time) (Time × Time) pure { host expr "${self}.ZoneBounds()" }
-        fn IsDST(self ∈ Time) (Bool) pure { host expr "${self}.IsDST()" }
-        fn IsZero(self ∈ Time) (Bool) pure { host expr "${self}.IsZero()" }
-        fn Format(self ∈ Time, layout ∈ bytestring) (bytestring) pure { host expr "${self}.Format(${layout})" }
-        fn AppendFormat(self ∈ Time, b ∈ Array(0..255) linear, layout ∈ bytestring) (b' ∈ Array(0..255) linear)
+        pub fn UTC(self ∈ Time) (Time) pure { host expr "${self}.UTC()" }
+        pub fn Local(self ∈ Time) (Time) pure { host expr "${self}.Local()" }
+        pub fn In(self ∈ Time, loc ∈ Location) (Time) pure { host expr "${self}.In(${loc})" }
+        pub fn Location(self ∈ Time) (Location) pure { host expr "${self}.Location()" }
+        pub fn Zone(self ∈ Time) (bytestring × Word) pure { host expr "${self}.Zone()" }
+        pub fn ZoneBounds(self ∈ Time) (Time × Time) pure { host expr "${self}.ZoneBounds()" }
+        pub fn IsDST(self ∈ Time) (Bool) pure { host expr "${self}.IsDST()" }
+        pub fn IsZero(self ∈ Time) (Bool) pure { host expr "${self}.IsZero()" }
+        pub fn Format(self ∈ Time, layout ∈ bytestring) (bytestring) pure { host expr "${self}.Format(${layout})" }
+        pub fn AppendFormat(self ∈ Time, b ∈ Array(0..255) linear, layout ∈ bytestring) (b' ∈ Array(0..255) linear)
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendFormat(${b}, ${layout})"
         }
-        fn String(self ∈ Time) (bytestring) pure { host expr "${self}.String()" }
-        fn GoString(self ∈ Time) (bytestring) pure { host expr "${self}.GoString()" }
+        pub fn String(self ∈ Time) (bytestring) pure { host expr "${self}.String()" }
+        pub fn GoString(self ∈ Time) (bytestring) pure { host expr "${self}.GoString()" }
         // The torsor's action and its difference, both saturating.
-        fn Add(self ∈ Time, d ∈ -2^63..2^63-1) (Time) pure { host expr "${self}.Add(time.Duration(${d}))" import "time" }
-        fn Sub(self ∈ Time, u ∈ Time) (-2^63..2^63-1) pure { host expr "int64(${self}.Sub(${u}))" }
-        fn AddDate(self ∈ Time, years ∈ Word, months ∈ Word, days ∈ Word) (Time) pure {
+        pub fn Add(self ∈ Time, d ∈ -2^63..2^63-1) (Time) pure { host expr "${self}.Add(time.Duration(${d}))" import "time" }
+        pub fn Sub(self ∈ Time, u ∈ Time) (-2^63..2^63-1) pure { host expr "int64(${self}.Sub(${u}))" }
+        pub fn AddDate(self ∈ Time, years ∈ Word, months ∈ Word, days ∈ Word) (Time) pure {
             host expr "${self}.AddDate(${years}, ${months}, ${days})"
         }
-        fn Truncate(self ∈ Time, d ∈ -2^63..2^63-1) (Time) pure { host expr "${self}.Truncate(time.Duration(${d}))" import "time" }
-        fn Round(self ∈ Time, d ∈ -2^63..2^63-1) (Time) pure { host expr "${self}.Round(time.Duration(${d}))" import "time" }
+        pub fn Truncate(self ∈ Time, d ∈ -2^63..2^63-1) (Time) pure { host expr "${self}.Truncate(time.Duration(${d}))" import "time" }
+        pub fn Round(self ∈ Time, d ∈ -2^63..2^63-1) (Time) pure { host expr "${self}.Round(time.Duration(${d}))" import "time" }
         // The instants' total order.
-        fn Before(self ∈ Time, u ∈ Time) (Bool) pure { host expr "${self}.Before(${u})" }
-        fn After(self ∈ Time, u ∈ Time) (Bool) pure { host expr "${self}.After(${u})" }
-        fn Equal(self ∈ Time, u ∈ Time) (Bool) pure { host expr "${self}.Equal(${u})" }
-        fn Compare(self ∈ Time, u ∈ Time) (-1..1) pure { host expr "${self}.Compare(${u})" }
+        pub fn Before(self ∈ Time, u ∈ Time) (Bool) pure { host expr "${self}.Before(${u})" }
+        pub fn After(self ∈ Time, u ∈ Time) (Bool) pure { host expr "${self}.After(${u})" }
+        pub fn Equal(self ∈ Time, u ∈ Time) (Bool) pure { host expr "${self}.Equal(${u})" }
+        pub fn Compare(self ∈ Time, u ∈ Time) (-1..1) pure { host expr "${self}.Compare(${u})" }
         // The calendar's fields at the presentation.
-        fn Date(self ∈ Time) (Word × 1..12 × 1..31) pure {
+        pub fn Date(self ∈ Time) (Word × 1..12 × 1..31) pure {
             host expr "func(y int, m time.Month, d int) (int, int, int) { return y, int(m), d }(${self}.Date())" import "time"
         }
-        fn Clock(self ∈ Time) (0..23 × 0..59 × 0..59) pure { host expr "${self}.Clock()" }
-        fn Year(self ∈ Time) (Word) pure { host expr "${self}.Year()" }
-        fn Month(self ∈ Time) (1..12) pure { host expr "int(${self}.Month())" }
-        fn Day(self ∈ Time) (1..31) pure { host expr "${self}.Day()" }
-        fn Hour(self ∈ Time) (0..23) pure { host expr "${self}.Hour()" }
-        fn Minute(self ∈ Time) (0..59) pure { host expr "${self}.Minute()" }
-        fn Second(self ∈ Time) (0..59) pure { host expr "${self}.Second()" }
-        fn Nanosecond(self ∈ Time) (0..999999999) pure { host expr "${self}.Nanosecond()" }
-        fn Weekday(self ∈ Time) (0..6) pure { host expr "int(${self}.Weekday())" }
-        fn YearDay(self ∈ Time) (1..366) pure { host expr "${self}.YearDay()" }
-        fn ISOWeek(self ∈ Time) (Word × 1..53) pure { host expr "${self}.ISOWeek()" }
+        pub fn Clock(self ∈ Time) (0..23 × 0..59 × 0..59) pure { host expr "${self}.Clock()" }
+        pub fn Year(self ∈ Time) (Word) pure { host expr "${self}.Year()" }
+        pub fn Month(self ∈ Time) (1..12) pure { host expr "int(${self}.Month())" }
+        pub fn Day(self ∈ Time) (1..31) pure { host expr "${self}.Day()" }
+        pub fn Hour(self ∈ Time) (0..23) pure { host expr "${self}.Hour()" }
+        pub fn Minute(self ∈ Time) (0..59) pure { host expr "${self}.Minute()" }
+        pub fn Second(self ∈ Time) (0..59) pure { host expr "${self}.Second()" }
+        pub fn Nanosecond(self ∈ Time) (0..999999999) pure { host expr "${self}.Nanosecond()" }
+        pub fn Weekday(self ∈ Time) (0..6) pure { host expr "int(${self}.Weekday())" }
+        pub fn YearDay(self ∈ Time) (1..366) pure { host expr "${self}.YearDay()" }
+        pub fn ISOWeek(self ∈ Time) (Word × 1..53) pure { host expr "${self}.ISOWeek()" }
         // The affine maps to ℤ.
-        fn Unix(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.Unix()" }
-        fn UnixMilli(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixMilli()" }
-        fn UnixMicro(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixMicro()" }
-        fn UnixNano(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixNano()" }
+        pub fn Unix(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.Unix()" }
+        pub fn UnixMilli(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixMilli()" }
+        pub fn UnixMicro(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixMicro()" }
+        pub fn UnixNano(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixNano()" }
         // The encodings, sums: each fails only past the representable years.
-        fn MarshalText(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
-        fn MarshalJSON(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalJSON()" }
-        fn MarshalBinary(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
-        fn GobEncode(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.GobEncode()" }
-        fn AppendText(self ∈ Time, b ∈ Array(0..255)) (result.result(Array(0..255), error)) pure {
+        pub fn MarshalText(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
+        pub fn MarshalJSON(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalJSON()" }
+        pub fn MarshalBinary(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        pub fn GobEncode(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.GobEncode()" }
+        pub fn AppendText(self ∈ Time, b ∈ Array(0..255)) (result.result(Array(0..255), error)) pure {
             host expr "${self}.AppendText(${b})"
         }
-        fn AppendBinary(self ∈ Time, b ∈ Array(0..255)) (result.result(Array(0..255), error)) pure {
+        pub fn AppendBinary(self ∈ Time, b ∈ Array(0..255)) (result.result(Array(0..255), error)) pure {
             host expr "${self}.AppendBinary(${b})"
         }
     }

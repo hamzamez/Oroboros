@@ -35,11 +35,11 @@ module js {
     // THE HOST'S WORD, the set a declaration of this host writes where its host
     // type is the word (integers-boundary §5): `Int` is ℤ, and no host
     // function takes all of it
-    set Word = -9007199254740991..2^53-1
+    pub set Word = -9007199254740991..2^53-1
     // ---- THE CRASH (spec/errors.md §8, §9): crash : E → 0, ending the process
     // with the reason. The language's `abandon`, found by spelling; it never
     // returns, so the IR ends its region with `unreachable`.
-    fn abandon(why ∈ String) (Any) { host stmt "throw new Error(${why})" }
+    pub fn abandon(why ∈ String) (Any) { host stmt "throw new Error(${why})" }
 
     // ---- arithmetic, declared on `any`.
     //
@@ -54,33 +54,33 @@ module js {
     // CONCATENATION is the monoid's operation and `""` its unit. V8 ropes it, so
     // it is O(1) amortised here where Go and the JVM copy — a difference in
     // PRICE and not in answer, which is what keeps it Tier 1.
-    fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
+    pub fn concat(a ∈ String, b ∈ String) (String) pure { host expr "${a} + ${b}" }
     // Δ, EQUALITY AS THE DIAGONAL (ADR 0186), where `===` computes it: a string
     // is its UTF-16, injective on Σ* (a scalar has one encoding), and a Boolean
     // is one of two values. A table's or a map's `===` is the reference's, no
     // diagonal of their values, so theirs is the language's term (lib/eq).
     // Found by spelling.
-    fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} === ${b})" }
-    fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} === ${b})" }
+    pub fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} === ${b})" }
+    pub fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} === ${b})" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
     // string is a C string iff it holds no NUL. Found by spelling.
-    fn nulfree(s ∈ String) (Bool) pure { host expr "!${s}.includes(String.fromCharCode(0))" }
+    pub fn nulfree(s ∈ String) (Bool) pure { host expr "!${s}.includes(String.fromCharCode(0))" }
 
     // V, THE VALID UTF-8 (ADR 0112, strings.md §11): the WHATWG decoder with
     // `fatal` rejects exactly what Table 3-7 rejects (overlongs, surrogates, past
     // U+10FFFF, a truncated sequence).
-    fn utf8_valid(b ∈ Array(0..255)) (Bool) pure {
+    pub fn utf8_valid(b ∈ Array(0..255)) (Bool) pure {
         host expr "(() => { try { new TextDecoder(\"utf-8\", { fatal: true }).decode(Uint8Array.from(${b})); return true; } catch (e) { return false; } })()"
     }
     // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): exact, a String holding no lone
     // surrogate, which TextEncoder would replace. A Uint8Array, a byte table's
     // representation here.
-    fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) {
+    pub fn utf8_encode(s ∈ String) (r ∈ Array(0..255)) pure ensure utf8_valid(r) {
         host expr "new TextEncoder().encode(${s})"
     }
     // d = e⁻¹ : V → Σ*: the decode, exact on V. `ignoreBOM`, because a leading
     // U+FEFF is a scalar of the text, which the decoder otherwise drops.
-    fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
+    pub fn utf8_decode(b ∈ Array(0..255)) (String) pure where utf8_valid(b) {
         host expr "new TextDecoder(\"utf-8\", { ignoreBOM: true }).decode(Uint8Array.from(${b}))"
     }
 
@@ -89,7 +89,7 @@ module js {
     // b[lo, lo+n) of scalars below 128 as text. UTF-8 is the identity there, so
     // the platform's UTF-8 decode of the bytes is exact. A byte table may be a
     // typed array or not, so it is taken as one, as os's decode does.
-    fn ascii(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) pure where lo + n <= len(b) {
+    pub fn ascii(b ∈ Array(0..127), lo ∈ 0..2^63-1, n ∈ 0..2^63-1) (String) pure where lo + n <= len(b) {
         host expr "new TextDecoder().decode(Uint8Array.from(${b}.slice(${lo}, (${lo}) + (${n}))))"
     }
     // `fromCodePoint` and NOT `fromCharCode`, which takes a UTF-16 code unit and
@@ -100,7 +100,7 @@ module js {
     // surrogate or a RangeError, Java an exception or a lone char — so the
     // language's operation states one domain on every target
     // (gotarget-2026-09-30).
-    fn string_of(c ∈ Word) (String) pure
+    pub fn string_of(c ∈ Word) (String) pure
         where c >= 0 && c <= 1114111 && (c <= 55295 || c >= 57344) {
         host expr "String.fromCodePoint(${c})"
     }
@@ -112,30 +112,30 @@ module js {
     // finiteness and the divisor are the rounding's own obligations, decided
     // where the program writes it. This host has no fused multiply-add, so
     // nothing here realizes round(F64, a * b + c), and that rounding is refused.
-    fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "${a} + ${b}" }
-    fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "${a} - ${b}" }
-    fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "${a} * ${b}" }
-    fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
+    pub fn fadd(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a + b) { host expr "${a} + ${b}" }
+    pub fn fsub(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a - b) { host expr "${a} - ${b}" }
+    pub fn fmul(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a * b) { host expr "${a} * ${b}" }
+    pub fn fdiv(a ∈ F64, b ∈ F64) (r ∈ F64) pure ensure r == round(F64, a ÷ b) { host expr "${a} / ${b}" }
     // An integer of the word is a Number already, and is that double.
-    fn fint(n ∈ Word) (r ∈ F64) pure ensure r == round(F64, n) { host expr "${n}" }
+    pub fn fint(n ∈ Word) (r ∈ F64) pure ensure r == round(F64, n) { host expr "${n}" }
 
-    fn `+`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} + ${b}" checked lang.add_exact }
-    fn `-`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} - ${b}" checked lang.sub_exact }
-    fn `*`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} * ${b}" checked lang.mul_exact }
+    pub fn `+`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} + ${b}" checked lang.add_exact }
+    pub fn `-`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} - ${b}" checked lang.sub_exact }
+    pub fn `*`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} * ${b}" checked lang.mul_exact }
     // THE CHECKED FORMS (-checked, ADR 0019), the book's finding 93, are terms
     // (targets/js/terms.oro) over the operations below: χ_W on a double, W the
     // safe integers ±(2⁵³−1), and its partial inverse W ← F64, the identity on
     // the doubles χ_W holds of; 2ᵇ as a double; and the overflow into ∅.
-    fn safe(t ∈ F64) (Bool) pure { host expr "Number.isSafeInteger(${t})" }
-    fn word_of(t ∈ F64) (Word) pure where js.safe(t) { host expr "${t}" }
-    fn pow2(b ∈ Word) (F64) pure where b >= 0 { host expr "2 ** ${b}" }
-    fn int_overflow() (∅) { host stmt "throw new RangeError(\"int overflow\")" }
+    pub fn safe(t ∈ F64) (Bool) pure { host expr "Number.isSafeInteger(${t})" }
+    pub fn word_of(t ∈ F64) (Word) pure where js.safe(t) { host expr "${t}" }
+    pub fn pow2(b ∈ Word) (F64) pure where b >= 0 { host expr "2 ** ${b}" }
+    pub fn int_overflow() (∅) { host stmt "throw new RangeError(\"int overflow\")" }
     // A ZERO DIVISOR IS A PRECONDITION, NOT A BEHAVIOUR — integers.md §5 — and
     // THIS IS THE TARGET WHERE IT MATTERS MOST. Go panics, Java throws and x86
     // raises #DE; JavaScript returns Infinity for `1/0` and NaN for `1%0` and
     // keeps going, so the only thing standing between a program and a silently
     // wrong answer is this obligation.
-    fn `/`(a ∈ Any, b ∈ Any) (Any) pure where `!=`(b, 0) { host expr "${a} / ${b}" }
+    pub fn `/`(a ∈ Any, b ∈ Any) (Any) pure where `!=`(b, 0) { host expr "${a} / ${b}" }
 
     // INTEGER DIVISION, which this host does not have. `/` is FLOAT division
     // here -- `7 / 2` is 3.5 -- where Go, Java and x86 all divide integers and
@@ -159,14 +159,14 @@ module js {
     //
     // `+ 0` maps `-0` to `0` and is the identity on every other value, including
     // every negative one: `-1 + 0` is `-1`. One addition, no branch.
-    fn idiv(a ∈ Any, b ∈ Any) (Any) pure
+    pub fn idiv(a ∈ Any, b ∈ Any) (Any) pure
         where `!=`(b, 0) {
         host expr "(Math.trunc(${a} / ${b}) + 0)"
     }
-    fn irem(a ∈ Any, b ∈ Any) (Any) pure where `!=`(b, 0) { host expr "((${a} % ${b}) + 0)" }
-    fn `%`(a ∈ Any, b ∈ Any) (Any) pure where `!=`(b, 0) { host expr "${a} % ${b}" }
-    fn `**`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} ** ${b}" }
-    fn neg(a ∈ Any) (Any) pure { host expr "-${a}" }
+    pub fn irem(a ∈ Any, b ∈ Any) (Any) pure where `!=`(b, 0) { host expr "((${a} % ${b}) + 0)" }
+    pub fn `%`(a ∈ Any, b ∈ Any) (Any) pure where `!=`(b, 0) { host expr "${a} % ${b}" }
+    pub fn `**`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} ** ${b}" }
+    pub fn neg(a ∈ Any) (Any) pure { host expr "-${a}" }
 
     // String concatenation is the SAME operator; with `any` operands, `js.+`
     // already covers it. Nothing to add.
@@ -188,13 +188,13 @@ module js {
     // `>>>` is worse than the others: it yields an UNSIGNED 32-bit result, so it
     // escapes the window upward as well. Java's `>>>` is 64-bit and is a
     // different function with the same spelling.
-    fn `&`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} & ${b}" }
-    fn `|`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} | ${b}" }
-    fn `^`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} ^ ${b}" }
-    fn `~`(a ∈ Any) (Any) pure { host expr "~${a}" }
-    fn `<<`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} << ${b}" }
-    fn `>>`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} >> ${b}" }
-    fn `>>>`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} >>> ${b}" }
+    pub fn `&`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} & ${b}" }
+    pub fn `|`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} | ${b}" }
+    pub fn `^`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} ^ ${b}" }
+    pub fn `~`(a ∈ Any) (Any) pure { host expr "~${a}" }
+    pub fn `<<`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} << ${b}" }
+    pub fn `>>`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} >> ${b}" }
+    pub fn `>>>`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} >>> ${b}" }
 
     // ---- THE LANGUAGE'S BOOLEAN OPERATIONS (ADR 0082), which JavaScript's
     // operators above are not. ToInt32 is π₃₂ˢ, and and, or and xor descend to
@@ -206,12 +206,12 @@ module js {
     // not, the shifts and the remainder are exact on JavaScript's whole word:
     // −a − 1, a·2ᵏ and ⌊a/2ᵏ⌋ in doubles are exact on integers below 2⁵³, a count
     // past 64 cannot move a floor, and `+ 0` turns a −0 remainder into 0.
-    fn and(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(${a} & ${b})" }
-    fn and_u32(a ∈ Word, b ∈ Word) (0..2^32-1) pure { host expr "((${a} & ${b}) >>> 0)" }
-    fn or(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(${a} | ${b})" }
-    fn or_u32(a ∈ Word, b ∈ Word) (0..2^32-1) pure { host expr "((${a} | ${b}) >>> 0)" }
-    fn xor(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(${a} ^ ${b})" }
-    fn xor_u32(a ∈ Word, b ∈ Word) (0..2^32-1) pure { host expr "((${a} ^ ${b}) >>> 0)" }
+    pub fn and(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(${a} & ${b})" }
+    pub fn and_u32(a ∈ Word, b ∈ Word) (0..2^32-1) pure { host expr "((${a} & ${b}) >>> 0)" }
+    pub fn or(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(${a} | ${b})" }
+    pub fn or_u32(a ∈ Word, b ∈ Word) (0..2^32-1) pure { host expr "((${a} | ${b}) >>> 0)" }
+    pub fn xor(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(${a} ^ ${b})" }
+    pub fn xor_u32(a ∈ Word, b ∈ Word) (0..2^32-1) pure { host expr "((${a} ^ ${b}) >>> 0)" }
     // ON THE WHOLE WORD, BY THE SPLIT (integers.md §0b): and, or and xor act
     // bit by bit, so they commute with x = h·2³² + l, l = ToUint32(x) = x mod
     // 2³² and h = (x − l)/2³² = ⌊x/2³²⌋: x ∘ y = (hₓ ∘ h_y)·2³² + (lₓ ∘ l_y). On W
@@ -222,97 +222,97 @@ module js {
     // is in W, which the result set asks the facts to prove. Chosen only where
     // S₃₂ and U₃₂ do not hold the result (the narrowest realization the facts
     // prove, emit/target.go's Realize).
-    fn and_s53(a ∈ Word, b ∈ Word) (Word) pure {
+    pub fn and_s53(a ∈ Word, b ∈ Word) (Word) pure {
         host expr "((x, y) => { const p = x >>> 0, q = y >>> 0; return (((x - p) / 4294967296) & ((y - q) / 4294967296)) * 4294967296 + ((p & q) >>> 0); })(${a}, ${b})"
     }
-    fn or_s53(a ∈ Word, b ∈ Word) (Word) pure {
+    pub fn or_s53(a ∈ Word, b ∈ Word) (Word) pure {
         host expr "((x, y) => { const p = x >>> 0, q = y >>> 0; return (((x - p) / 4294967296) | ((y - q) / 4294967296)) * 4294967296 + ((p | q) >>> 0); })(${a}, ${b})"
     }
-    fn xor_s53(a ∈ Word, b ∈ Word) (Word) pure {
+    pub fn xor_s53(a ∈ Word, b ∈ Word) (Word) pure {
         host expr "((x, y) => { const p = x >>> 0, q = y >>> 0; return (((x - p) / 4294967296) ^ ((y - q) / 4294967296)) * 4294967296 + ((p ^ q) >>> 0); })(${a}, ${b})"
     }
-    fn not(a ∈ Word) (Word) pure { host expr "(-(${a}) - 1)" checked lang.not_exact }
-    fn shl(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "(${a} * 2 ** ${b})" checked lang.shl_exact }
-    fn sar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "Math.floor(${a} / 2 ** Math.min(${b}, 64))" }
+    pub fn not(a ∈ Word) (Word) pure { host expr "(-(${a}) - 1)" checked lang.not_exact }
+    pub fn shl(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "(${a} * 2 ** ${b})" checked lang.shl_exact }
+    pub fn sar(a ∈ Word, b ∈ Word) (Word) pure where b >= 0 { host expr "Math.floor(${a} / 2 ** Math.min(${b}, 64))" }
     // ⌊a/2ᵏ⌋ IN THE INT32 WINDOWS, chosen by the operands' facts (ADR 0083
     // item 2): ToUint32 is the identity on U₃₂ and `>>>` its floor by 2ᵏ, as
     // ToInt32 and `>>` are on S₃₂, for a count below 32, which JavaScript masks.
-    fn sar_u32(a ∈ 0..2^32-1, b ∈ 0..31) (0..2^32-1) pure { host expr "(${a} >>> ${b})" }
-    fn sar_s32(a ∈ -2^31..2^31-1, b ∈ 0..31) (-2^31..2^31-1) pure { host expr "(${a} >> ${b})" }
-    fn add_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(((${a} | 0) + (${b} | 0)) | 0)" }
-    fn sub_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(((${a} | 0) - (${b} | 0)) | 0)" }
-    fn mul_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.imul(${a}, ${b})" }
-    fn neg_wrap(a ∈ Word) (Word) pure { host expr "((-(${a} | 0)) | 0)" }
-    fn not_wrap(a ∈ Word) (Word) pure { host expr "(~${a})" }
-    fn shl_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(${a} << ${b})" }
+    pub fn sar_u32(a ∈ 0..2^32-1, b ∈ 0..31) (0..2^32-1) pure { host expr "(${a} >>> ${b})" }
+    pub fn sar_s32(a ∈ -2^31..2^31-1, b ∈ 0..31) (-2^31..2^31-1) pure { host expr "(${a} >> ${b})" }
+    pub fn add_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(((${a} | 0) + (${b} | 0)) | 0)" }
+    pub fn sub_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(((${a} | 0) - (${b} | 0)) | 0)" }
+    pub fn mul_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.imul(${a}, ${b})" }
+    pub fn neg_wrap(a ∈ Word) (Word) pure { host expr "((-(${a} | 0)) | 0)" }
+    pub fn not_wrap(a ∈ Word) (Word) pure { host expr "(~${a})" }
+    pub fn shl_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(${a} << ${b})" }
     // A PAIR LEAVING ITS DIGITS (ADR 0083, ir/pairs.go): as a decimal string
     // where a host takes any value, which prints as the integer does on every
     // other target, and as the BigInt an entry point's caller holds.
-    fn pair_box(hi ∈ 0..2^32-1, lo ∈ 0..2^32-1) (String) pure {
+    pub fn pair_box(hi ∈ 0..2^32-1, lo ∈ 0..2^32-1) (String) pure {
         host expr "(BigInt(${hi}) * 4294967296n + BigInt(${lo})).toString()"
     }
-    fn pair_bigint(hi ∈ 0..2^32-1, lo ∈ 0..2^32-1) (big) pure {
+    pub fn pair_bigint(hi ∈ 0..2^32-1, lo ∈ 0..2^32-1) (big) pure {
         host expr "(BigInt(${hi}) * 4294967296n + BigInt(${lo}))"
     }
     // A PAIR ENTERING ITS DIGITS from the BigInt an entry point's caller holds
     // (pairsel-2026-11-21's gap 1): d⁻¹(x) = (⌊x/2³²⌋, x mod 2³²), pair_bigint's
     // inverse on U, so pair_bigint(pair_hi(x), pair_lo(x)) = x. Each digit is
     // below 2³², a Number exactly.
-    fn pair_hi(x ∈ big) (0..2^32-1) pure { host expr "Number(${x} >> 32n)" }
-    fn pair_lo(x ∈ big) (0..2^32-1) pure { host expr "Number(${x} & 4294967295n)" }
+    pub fn pair_hi(x ∈ big) (0..2^32-1) pure { host expr "Number(${x} >> 32n)" }
+    pub fn pair_lo(x ∈ big) (0..2^32-1) pure { host expr "Number(${x} & 4294967295n)" }
     // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182, ir/mod.go), expanded
     // on the IR for every word instance, so this declaration binds the name and
     // its template is reached by no program; it is printed only where the
     // expansion is planted off (PlantModPrimitive).
-    fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 {
+    pub fn emod(a ∈ Word, m ∈ Word) (Word) pure where m > 0 {
         host expr "((a, m) => { const r = a % m; return r < 0 ? r + m : r + 0; })(${a}, ${m})"
     }
 
     // ---- comparison. Both equalities, because JS has both and they differ.
-    fn `===`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} === ${b}" }
-    fn `!==`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} !== ${b}" }
-    fn `==`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} == ${b}" }
-    fn `!=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} != ${b}" }
-    fn `<`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} < ${b}" }
-    fn `<=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} <= ${b}" }
-    fn `>`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} > ${b}" }
-    fn `>=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} >= ${b}" }
+    pub fn `===`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} === ${b}" }
+    pub fn `!==`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} !== ${b}" }
+    pub fn `==`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} == ${b}" }
+    pub fn `!=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} != ${b}" }
+    pub fn `<`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} < ${b}" }
+    pub fn `<=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} <= ${b}" }
+    pub fn `>`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} > ${b}" }
+    pub fn `>=`(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} >= ${b}" }
 
     // ---- logic and the nullish operators
-    fn `&&`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} && ${b}" }
-    fn `||`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} || ${b}" }
-    fn `!`(a ∈ Any) (Bool) pure { host expr "!${a}" }
-    fn `??`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} ?? ${b}" }
+    pub fn `&&`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} && ${b}" }
+    pub fn `||`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} || ${b}" }
+    pub fn `!`(a ∈ Any) (Bool) pure { host expr "!${a}" }
+    pub fn `??`(a ∈ Any, b ∈ Any) (Any) pure { host expr "${a} ?? ${b}" }
 
     // ---- literals JavaScript spells as keywords
-    fn null() (Any) pure { host expr "null" }
-    fn undefined() (Any) pure { host expr "undefined" }
-    fn NaN() (Any) pure { host expr "NaN" }
-    fn Infinity() (Any) pure { host expr "Infinity" }
+    pub fn null() (Any) pure { host expr "null" }
+    pub fn undefined() (Any) pure { host expr "undefined" }
+    pub fn NaN() (Any) pure { host expr "NaN" }
+    pub fn Infinity() (Any) pure { host expr "Infinity" }
 
     // ---- operators that are keywords
-    fn typeof(a ∈ Any) (String) pure { host expr "typeof ${a}" }
-    fn instanceof(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} instanceof ${b}" }
-    fn in(a ∈ String, b ∈ Any) (Bool) pure { host expr "${a} in ${b}" }
-    fn void(a ∈ Any) (Any) pure { host expr "void ${a}" }
+    pub fn typeof(a ∈ Any) (String) pure { host expr "typeof ${a}" }
+    pub fn instanceof(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a} instanceof ${b}" }
+    pub fn in(a ∈ String, b ∈ Any) (Bool) pure { host expr "${a} in ${b}" }
+    pub fn void(a ∈ Any) (Any) pure { host expr "void ${a}" }
     // `delete` mutates, so it is not pure; its value is the object.
-    fn delete(a ∈ Any, b ∈ String) (Any) { host stmt "delete ${a}[${b}]" }
+    pub fn delete(a ∈ Any, b ∈ String) (Any) { host stmt "delete ${a}[${b}]" }
 
     // ---- global functions
-    fn parseInt(a ∈ String) (Any) pure { host expr "parseInt(${a}, 10)" }
-    fn parseFloat(a ∈ String) (Any) pure { host expr "parseFloat(${a})" }
-    fn isNaN(a ∈ Any) (Bool) pure { host expr "Number.isNaN(${a})" }
-    fn isFinite(a ∈ Any) (Bool) pure { host expr "Number.isFinite(${a})" }
-    fn String(a ∈ Any) (String) pure { host expr "String(${a})" }
-    fn Number(a ∈ Any) (Any) pure { host expr "Number(${a})" }
-    fn Boolean(a ∈ Any) (Bool) pure { host expr "Boolean(${a})" }
-    fn structuredClone(a ∈ Any) (Any) { host expr "structuredClone(${a})" }
+    pub fn parseInt(a ∈ String) (Any) pure { host expr "parseInt(${a}, 10)" }
+    pub fn parseFloat(a ∈ String) (Any) pure { host expr "parseFloat(${a})" }
+    pub fn isNaN(a ∈ Any) (Bool) pure { host expr "Number.isNaN(${a})" }
+    pub fn isFinite(a ∈ Any) (Bool) pure { host expr "Number.isFinite(${a})" }
+    pub fn String(a ∈ Any) (String) pure { host expr "String(${a})" }
+    pub fn Number(a ∈ Any) (Any) pure { host expr "Number(${a})" }
+    pub fn Boolean(a ∈ Any) (Bool) pure { host expr "Boolean(${a})" }
+    pub fn structuredClone(a ∈ Any) (Any) { host expr "structuredClone(${a})" }
 
     // ---- indexing and construction. ONE declaration each, covering every
     // element type there is, because JavaScript containers are untyped. This is
     // the clearest single contrast with targets/go/, which needs at-int,
     // at-float64, at-string, at-bool and a `make` per type.
-    fn at(a ∈ Any, b ∈ Any) (Any) pure index { host expr "${a}[${b}]" }
+    pub fn at(a ∈ Any, b ∈ Any) (Any) pure index { host expr "${a}[${b}]" }
     // NO length postcondition on `set`, and JavaScript is the reason a count and
     // a pass-through had to be told apart. On Go, `c[i] = x` cannot change len(c) — an
     // out-of-range store panics. On JavaScript `a[10] = x` on a three-element
@@ -323,21 +323,21 @@ module js {
     // That is the same refusal `go.set-map` makes, arriving from the other
     // direction: the two hosts spell the operation identically and disagree
     // about whether it preserves a length.
-    fn `set`(a ∈ Any, b ∈ Any, c ∈ Any) (Any) { host stmt "${a}[${b}] = ${c}" }
-    fn get(a ∈ Any, b ∈ String) (Any) pure { host expr "${a}[${b}]" }
-    fn put(a ∈ Any, b ∈ String, c ∈ Any) (Any) { host stmt "${a}[${b}] = ${c}" }
-    fn len(a ∈ Any) (Any) pure { host expr "${a}.length" }
+    pub fn `set`(a ∈ Any, b ∈ Any, c ∈ Any) (Any) { host stmt "${a}[${b}] = ${c}" }
+    pub fn get(a ∈ Any, b ∈ String) (Any) pure { host expr "${a}[${b}]" }
+    pub fn put(a ∈ Any, b ∈ String, c ∈ Any) (Any) { host stmt "${a}[${b}] = ${c}" }
+    pub fn len(a ∈ Any) (Any) pure { host expr "${a}.length" }
     // `new Array(n)` and the typed arrays ARE n long. Declared as a postcondition
     // even though every argument here is typed `any` — which is exactly why the
     // reading is declared rather than read off the argument's type.
-    fn Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Array(${n})" }
-    fn ArrayFill(n ∈ Any, x ∈ Any) (r ∈ Any)
+    pub fn Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Array(${n})" }
+    pub fn ArrayFill(n ∈ Any, x ∈ Any) (r ∈ Any)
         ensure len(r) == n {
         host expr "new Array(${n}).fill(${x})"
     }
-    fn Float64Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Float64Array(${n})" }
-    fn Int32Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Int32Array(${n})" }
+    pub fn Float64Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Float64Array(${n})" }
+    pub fn Int32Array(n ∈ Any) (r ∈ Any) ensure len(r) == n { host expr "new Int32Array(${n})" }
     // A null-prototype object as a dictionary — baseline R4 measured Map at
     // 3.25x slower for string keys.
-    fn object() (Any) { host expr "Object.create(null)" }
+    pub fn object() (Any) { host expr "Object.create(null)" }
 }

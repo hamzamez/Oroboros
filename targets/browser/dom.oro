@@ -2,27 +2,27 @@
 // the host holds; a read and a write are the document's, in program order (ADR 0010).
 // `include` is an interface's `: Parent`, its methods and the edge (theories.md §3.3).
 module browser {
-    set EventTarget = host "EventTarget"
-    set Node = host "Node"
-    set Element = host "Element"
-    set Event = host "Event"
+    pub set EventTarget = host "EventTarget"
+    pub set Node = host "Node"
+    pub set Element = host "Element"
+    pub set Event = host "Event"
     repr Element niche host expr "%s === null"
 
     // EventListener, what a target calls at each event of its type
-    set EventListener = fn(event ∈ Event) ()
+    pub set EventListener = fn(event ∈ Event) ()
 
     module document {
-        fn getElementById(elementId ∈ String) (Option(Element)) { host expr "document.getElementById(${elementId})" }
+        pub fn getElementById(elementId ∈ String) (Option(Element)) { host expr "document.getElementById(${elementId})" }
     }
     module EventTarget {
         // the target's list of listeners holds the callback after the call
-        fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
+        pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
             host stmt "${self}.addEventListener(${type}, ${callback})"
         }
     }
     module Node {
         include `browser/EventTarget`
-        fn set_textContent(self ∈ Node, value ∈ String) () { host stmt "${self}.textContent = ${value}" }
+        pub fn set_textContent(self ∈ Node, value ∈ String) () { host stmt "${self}.textContent = ${value}" }
     }
     module Element {
         include `browser/Node`

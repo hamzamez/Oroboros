@@ -55,31 +55,31 @@ repr big host
 set big = host "*big.Int"
 
 module go {
-    fn `big+`(a ∈ big, b ∈ big) (big) pure {
+    pub fn `big+`(a ∈ big, b ∈ big) (big) pure {
         host expr "new(big.Int).Add(${a}, ${b})" import "math/big"
     }
-    fn big_(a ∈ big, b ∈ big) (big) pure {
+    pub fn big_(a ∈ big, b ∈ big) (big) pure {
         host expr "new(big.Int).Sub(${a}, ${b})" import "math/big"
     }
-    fn `big*`(a ∈ big, b ∈ big) (big) pure {
+    pub fn `big*`(a ∈ big, b ∈ big) (big) pure {
         host expr "new(big.Int).Mul(${a}, ${b})" import "math/big"
     }
     // Quo and Rem, NOT Div and Mod: see the header. Both panic on a zero
     // divisor, which is the `where`.
-    fn `big/`(a ∈ big, b ∈ big) (big) pure
+    pub fn `big/`(a ∈ big, b ∈ big) (big) pure
         where `!=`(b, 0) {
         host expr "new(big.Int).Quo(${a}, ${b})" import "math/big"
     }
-    fn `big%`(a ∈ big, b ∈ big) (big) pure
+    pub fn `big%`(a ∈ big, b ∈ big) (big) pure
         where `!=`(b, 0) {
         host expr "new(big.Int).Rem(${a}, ${b})" import "math/big"
     }
 
-    fn `big<`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) < 0" }
-    fn `big<=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) <= 0" }
-    fn `big>`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) > 0" }
-    fn `big>=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) >= 0" }
-    fn `big=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) == 0" }
+    pub fn `big<`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) < 0" }
+    pub fn `big<=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) <= 0" }
+    pub fn `big>`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) > 0" }
+    pub fn `big>=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) >= 0" }
+    pub fn `big=`(a ∈ big, b ∈ big) (Bool) pure { host expr "${a}.Cmp(${b}) == 0" }
 
     // THE BOOLEAN OPERATIONS, THE SHIFTS AND `mod` ON ℤ (ADR 0082), 2-adic:
     // `math/big` gives And, Or, Xor and Not "two's-complement semantics" on a
@@ -88,27 +88,27 @@ module go {
     // Euclidean remainder, in [0, |m|). Each is ℤ's function, so the answer is
     // the word's wherever both are defined (gauntlet/differential's
     // big-bits).
-    fn `big&`(a ∈ big, b ∈ big) (big) pure { host expr "new(big.Int).And(${a}, ${b})" import "math/big" }
-    fn `big|`(a ∈ big, b ∈ big) (big) pure { host expr "new(big.Int).Or(${a}, ${b})" import "math/big" }
-    fn `big⊕`(a ∈ big, b ∈ big) (big) pure { host expr "new(big.Int).Xor(${a}, ${b})" import "math/big" }
-    fn `big~`(a ∈ big) (big) pure { host expr "new(big.Int).Not(${a})" import "math/big" }
-    fn `big<<`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
+    pub fn `big&`(a ∈ big, b ∈ big) (big) pure { host expr "new(big.Int).And(${a}, ${b})" import "math/big" }
+    pub fn `big|`(a ∈ big, b ∈ big) (big) pure { host expr "new(big.Int).Or(${a}, ${b})" import "math/big" }
+    pub fn `big⊕`(a ∈ big, b ∈ big) (big) pure { host expr "new(big.Int).Xor(${a}, ${b})" import "math/big" }
+    pub fn `big~`(a ∈ big) (big) pure { host expr "new(big.Int).Not(${a})" import "math/big" }
+    pub fn `big<<`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
         host expr "new(big.Int).Lsh(${a}, uint(${k}))" import "math/big"
     }
-    fn `big>>`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
+    pub fn `big>>`(a ∈ big, k ∈ Int) (big) pure where k >= 0 {
         host expr "new(big.Int).Rsh(${a}, uint(${k}))" import "math/big"
     }
-    fn big_mod(a ∈ big, m ∈ big) (big) pure where m > 0 {
+    pub fn big_mod(a ∈ big, m ∈ big) (big) pure where m > 0 {
         host expr "new(big.Int).Mod(${a}, ${m})" import "math/big"
     }
 
     // THE INCLUSION S ↪ ℤ, the only conversion there is. The identity on
     // integers, so a widening never changes an answer.
-    fn big_of(x ∈ Word) (big) pure { host expr "big.NewInt(int64(${x}))" import "math/big" }
-    fn decimal(x ∈ big) (String) pure { host expr "${x}.String()" }
+    pub fn big_of(x ∈ Word) (big) pure { host expr "big.NewInt(int64(${x}))" import "math/big" }
+    pub fn decimal(x ∈ big) (String) pure { host expr "${x}.String()" }
     // decimal of a value its facts keep in the word: the host's own formatting
     // (integers-boundary §3), the same digits
-    fn decimal_word(x ∈ Word) (String) pure { host expr "strconv.Itoa(${x})" import "strconv" }
+    pub fn decimal_word(x ∈ Word) (String) pure { host expr "strconv.Itoa(${x})" import "strconv" }
 
     // THE REMAINDER BY A WORD IS A WORD. ir/big.go selects it for a % k with a
     // held exactly and k proven in S, and its result is in S because |r| < |k|
@@ -120,9 +120,9 @@ module go {
     // THE RETRACTION r : ℤ ⇀ S, the partial inverse of `big-of`, defined on the
     // signed word S and used only where the decision proves the value inside
     // it (ADR 0079 item 4, ir/big.go's word): r ∘ ι = id, so nothing is lost.
-    fn `big-word`(a ∈ big) (Int) pure { host expr "int(${a}.Int64())" import "math/big" }
+    pub fn `big-word`(a ∈ big) (Int) pure { host expr "int(${a}.Int64())" import "math/big" }
 
-    fn `big%-small`(a ∈ big, k ∈ Int) (Int) pure
+    pub fn `big%-small`(a ∈ big, k ∈ Int) (Int) pure
         where `!=`(k, 0) {
         host expr "int(new(big.Int).Rem(${a}, big.NewInt(int64(${k}))).Int64())" import "math/big"
     }
@@ -149,14 +149,14 @@ module go {
     // sign and bit length (targets/go/lang.oro), inlined wherever it is called
     // (ir/realize.go). A closure applied at once was the term the compiler
     // could not see.
-    fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
-    fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
+    pub fn big_fit(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit }
+    pub fn big_fit_signed(x ∈ big, k ∈ Word) (big) { host expr "${x}" checked lang.big_fit_signed }
 
     // the bignum's sign, in {−1, 0, 1}, and its magnitude's bit length
-    fn big_sign(x ∈ big) (-1..1) pure { host expr "${x}.Sign()" import "math/big" }
-    fn big_bitlen(x ∈ big) (Nat) pure { host expr "${x}.BitLen()" import "math/big" }
+    pub fn big_sign(x ∈ big) (-1..1) pure { host expr "${x}.Sign()" import "math/big" }
+    pub fn big_bitlen(x ∈ big) (Nat) pure { host expr "${x}.BitLen()" import "math/big" }
     // a declared range above the word left: a function into ∅ (ADR 0090)
-    fn bignum_overflow() (∅) { host stmt "panic(\"bignum overflow: the declared range is too small\")" }
+    pub fn bignum_overflow() (∅) { host stmt "panic(\"bignum overflow: the declared range is too small\")" }
 
     // ═══ THE DESTINATION FORMS, a Go capability (ADR 0034).
     //
@@ -175,23 +175,23 @@ module go {
     // IMPURE, and load-bearing: an operation that writes into an object it was
     // handed is what ADR 0010's discipline keeps in order. Declared pure, the
     // reducer could substitute one into two places.
-    fn `big+!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Add(${a}, ${b})" }
-    fn `big-!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Sub(${a}, ${b})" }
-    fn `big*!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Mul(${a}, ${b})" }
-    fn `big/!`(z ∈ big, a ∈ big, b ∈ big) (big)
+    pub fn `big+!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Add(${a}, ${b})" }
+    pub fn `big-!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Sub(${a}, ${b})" }
+    pub fn `big*!`(z ∈ big, a ∈ big, b ∈ big) (big) { host expr "${z}.Mul(${a}, ${b})" }
+    pub fn `big/!`(z ∈ big, a ∈ big, b ∈ big) (big)
         where `!=`(b, 0) {
         host expr "${z}.Quo(${a}, ${b})"
     }
-    fn `big%!`(z ∈ big, a ∈ big, b ∈ big) (big)
+    pub fn `big%!`(z ∈ big, a ∈ big, b ∈ big) (big)
         where `!=`(b, 0) {
         host expr "${z}.Rem(${a}, ${b})"
     }
     // The inclusion into an object that already exists.
-    fn `big-of!`(z ∈ big, x ∈ Int) (big) { host expr "${z}.SetInt64(int64(${x}))" }
+    pub fn `big-of!`(z ∈ big, x ∈ Int) (big) { host expr "${z}.SetInt64(int64(${x}))" }
 
     // THE LIMB RUNG'S CARRY CHECK (emit/bignum.oro). `(trap-if c)` is 0 when
     // c = 0 and a trap otherwise: the constant 0 restricted to c = 0, its form
     // the constant and its checked form the term over the host's panic
     // (targets/go/lang.oro). Impure, as big-fit is.
-    fn trap_if(c ∈ Word) (Word) { host expr "0" checked lang.trap_if }
+    pub fn trap_if(c ∈ Word) (Word) { host expr "0" checked lang.trap_if }
 }

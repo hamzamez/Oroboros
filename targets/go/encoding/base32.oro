@@ -26,71 +26,71 @@
 // WITHPADDING is declared at NoPadding alone, where it cannot panic.
 module go/encoding/base32 {
     use result
-    set Encoding = host "*base32.Encoding"
-    set CorruptInputError = host "base32.CorruptInputError"
+    pub set Encoding = host "*base32.Encoding"
+    pub set CorruptInputError = host "base32.CorruptInputError"
 
-    StdPadding ∈ set { 61 } = host "base32.StdPadding" import "encoding/base32"
-    NoPadding ∈ set { -1 } = host "base32.NoPadding" import "encoding/base32"
+    pub StdPadding ∈ set { 61 } = host "base32.StdPadding" import "encoding/base32"
+    pub NoPadding ∈ set { -1 } = host "base32.NoPadding" import "encoding/base32"
 
-    fn NewEncoding(encoder ∈ bytestring) (Encoding) pure
+    pub fn NewEncoding(encoder ∈ bytestring) (Encoding) pure
             where len(bytes_of_string(encoder)) == 32 &&
                 (∀ i ∈ 0..31 : bytes_of_string(encoder)[i] < 128 && bytes_of_string(encoder)[i] != 10 &&
                     bytes_of_string(encoder)[i] != 13 && bytes_of_string(encoder)[i] != 61) &&
                 (∀ i ∈ 0..31 : ∀ j ∈ 0..i-1 : bytes_of_string(encoder)[j] != bytes_of_string(encoder)[i]) {
         host expr "base32.NewEncoding(${encoder})" import "encoding/base32"
     }
-    fn StdEncoding() (Encoding) pure { host expr "base32.StdEncoding" import "encoding/base32" }
-    fn HexEncoding() (Encoding) pure { host expr "base32.HexEncoding" import "encoding/base32" }
+    pub fn StdEncoding() (Encoding) pure { host expr "base32.StdEncoding" import "encoding/base32" }
+    pub fn HexEncoding() (Encoding) pure { host expr "base32.HexEncoding" import "encoding/base32" }
 
-    fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
+    pub fn NewEncoder(enc ∈ Encoding, w ∈ `go/io`.Writer) (`go/io`.WriteCloser) {
         host expr "base32.NewEncoder(${enc}, ${w})" import "encoding/base32"
     }
-    fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader) (`go/io`.Reader) {
+    pub fn NewDecoder(enc ∈ Encoding, r ∈ `go/io`.Reader) (`go/io`.Reader) {
         host expr "base32.NewDecoder(${enc}, ${r})" import "encoding/base32"
     }
 
     module Encoding {
         use result
-        fn EncodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
+        pub fn EncodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
                 where 0 <= n && n <= 5764607523034234875
                 ensure 8 * (n / 5) <= r && r <= 8 * ((n + 4) / 5) {
             host expr "${self}.EncodedLen(${n})" import "encoding/base32"
         }
-        fn DecodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
+        pub fn DecodedLen(self ∈ Encoding, n ∈ Word) (r ∈ Word) pure
                 where 0 <= n ensure 5 * (n / 8) <= r && r <= 5 * (n / 8) + 4 {
             host expr "${self}.DecodedLen(${n})" import "encoding/base32"
         }
-        fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
+        pub fn Encode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (Encoding)
                 where 8 * ((len(src) + 4) / 5) <= len(dst) ensure len(dst') == len(dst) && src' == src {
             host stmt "${self}.Encode(${dst}, ${src})" import "encoding/base32"
         }
-        fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+        pub fn AppendEncode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base32"
         }
-        fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
+        pub fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
             host expr "${self}.EncodeToString(${src})" import "encoding/base32"
         }
-        fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+        pub fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (n ∈ 0..2^63-1, r ∈ result.result((), error))
                 where 5 * (len(src) / 8) + 4 <= len(dst) ensure n <= len(dst') && len(dst') == len(dst) && src' == src {
             host expr "${self}.Decode(${dst}, ${src})" import "encoding/base32"
         }
-        fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
+        pub fn AppendDecode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))
                 (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendDecode(${dst}, ${src})" import "encoding/base32"
         }
-        fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
+        pub fn DecodeString(self ∈ Encoding, s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
             host expr "${self}.DecodeString(${s})" import "encoding/base32"
         }
         // A method of the value type, through the pointer (base64's).
-        fn WithPadding(self ∈ Encoding, padding ∈ -2^31..2^31-1) (Encoding) pure
+        pub fn WithPadding(self ∈ Encoding, padding ∈ -2^31..2^31-1) (Encoding) pure
                 where -1 <= padding && padding <= -1 {
             host expr "${self}.WithPadding(int32(${padding}))" import "encoding/base32"
         }
     }
 
     module CorruptInputError {
-        fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "encoding/base32" }
+        pub fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "encoding/base32" }
     }
 }

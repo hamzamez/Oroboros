@@ -83,69 +83,69 @@
 // product with its projections' methods, so Buffered, Size and Reset, which
 // both components have, are not the pair's.
 module go/bufio {
-    set Scanner = host "*bufio.Scanner"
-    set Writer = host "*bufio.Writer"
-    set Reader = host "*bufio.Reader"
+    pub set Scanner = host "*bufio.Scanner"
+    pub set Writer = host "*bufio.Writer"
+    pub set Reader = host "*bufio.Reader"
 
-    set ReadWriter = host "*bufio.ReadWriter"
+    pub set ReadWriter = host "*bufio.ReadWriter"
 
     // A HOST FUNCTION AS A VALUE is a constant of its host type (2A): the language
     // applies no SplitFunc, it passes one to Split, which keeps it.
-    set SplitFunc = host "bufio.SplitFunc"
-    fn ScanLines() (SplitFunc) pure { host expr "bufio.ScanLines" import "bufio" }
-    fn ScanWords() (SplitFunc) pure { host expr "bufio.ScanWords" import "bufio" }
-    fn ScanRunes() (SplitFunc) pure { host expr "bufio.ScanRunes" import "bufio" }
-    fn ScanBytes() (SplitFunc) pure { host expr "bufio.ScanBytes" import "bufio" }
+    pub set SplitFunc = host "bufio.SplitFunc"
+    pub fn ScanLines() (SplitFunc) pure { host expr "bufio.ScanLines" import "bufio" }
+    pub fn ScanWords() (SplitFunc) pure { host expr "bufio.ScanWords" import "bufio" }
+    pub fn ScanRunes() (SplitFunc) pure { host expr "bufio.ScanRunes" import "bufio" }
+    pub fn ScanBytes() (SplitFunc) pure { host expr "bufio.ScanBytes" import "bufio" }
 
-    MaxScanTokenSize ∈ set { 2^16 } = host "bufio.MaxScanTokenSize" import "bufio"
+    pub MaxScanTokenSize ∈ set { 2^16 } = host "bufio.MaxScanTokenSize" import "bufio"
 
     // The package's errors, package VARIABLES.
-    fn ErrBufferFull() (error) pure { host expr "bufio.ErrBufferFull" import "bufio" }
-    fn ErrInvalidUnreadByte() (error) pure { host expr "bufio.ErrInvalidUnreadByte" import "bufio" }
-    fn ErrInvalidUnreadRune() (error) pure { host expr "bufio.ErrInvalidUnreadRune" import "bufio" }
-    fn ErrNegativeCount() (error) pure { host expr "bufio.ErrNegativeCount" import "bufio" }
-    fn ErrTooLong() (error) pure { host expr "bufio.ErrTooLong" import "bufio" }
-    fn ErrNegativeAdvance() (error) pure { host expr "bufio.ErrNegativeAdvance" import "bufio" }
-    fn ErrAdvanceTooFar() (error) pure { host expr "bufio.ErrAdvanceTooFar" import "bufio" }
-    fn ErrBadReadCount() (error) pure { host expr "bufio.ErrBadReadCount" import "bufio" }
-    fn ErrFinalToken() (error) pure { host expr "bufio.ErrFinalToken" import "bufio" }
+    pub fn ErrBufferFull() (error) pure { host expr "bufio.ErrBufferFull" import "bufio" }
+    pub fn ErrInvalidUnreadByte() (error) pure { host expr "bufio.ErrInvalidUnreadByte" import "bufio" }
+    pub fn ErrInvalidUnreadRune() (error) pure { host expr "bufio.ErrInvalidUnreadRune" import "bufio" }
+    pub fn ErrNegativeCount() (error) pure { host expr "bufio.ErrNegativeCount" import "bufio" }
+    pub fn ErrTooLong() (error) pure { host expr "bufio.ErrTooLong" import "bufio" }
+    pub fn ErrNegativeAdvance() (error) pure { host expr "bufio.ErrNegativeAdvance" import "bufio" }
+    pub fn ErrAdvanceTooFar() (error) pure { host expr "bufio.ErrAdvanceTooFar" import "bufio" }
+    pub fn ErrBadReadCount() (error) pure { host expr "bufio.ErrBadReadCount" import "bufio" }
+    pub fn ErrFinalToken() (error) pure { host expr "bufio.ErrFinalToken" import "bufio" }
 
     // The split function is ScanLines until Split says otherwise.
-    fn NewScanner(r ∈ `go/io`.Reader) (s ∈ Scanner) ensure s ↦ _ {
+    pub fn NewScanner(r ∈ `go/io`.Reader) (s ∈ Scanner) ensure s ↦ _ {
         host expr "bufio.NewScanner(${r})" import "bufio"
     }
     // A buffer of the default size, 4096 bytes. NOT FRESH IN GENERAL: when r is
     // already a *bufio.Reader of at least that size the result is r itself
     // (NewReaderSize), so two names may hold one Reader.
-    fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "bufio.NewReader(${r})" import "bufio" }
+    pub fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "bufio.NewReader(${r})" import "bufio" }
     // The default size, 4096 bytes.
-    fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "bufio.NewWriter(${w})" import "bufio" }
+    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "bufio.NewWriter(${w})" import "bufio" }
     // A reader's buffer is max(size, 16) bytes, a writer's size bytes, 4096 when
     // size <= 0; each is r (w) itself when that is already one of at least the
     // size. No panic for any size.
-    fn NewReaderSize(r ∈ `go/io`.Reader, size ∈ Word) (Reader) {
+    pub fn NewReaderSize(r ∈ `go/io`.Reader, size ∈ Word) (Reader) {
         host expr "bufio.NewReaderSize(${r}, ${size})" import "bufio"
     }
-    fn NewWriterSize(w ∈ `go/io`.Writer, size ∈ Word) (Writer) {
+    pub fn NewWriterSize(w ∈ `go/io`.Writer, size ∈ Word) (Writer) {
         host expr "bufio.NewWriterSize(${w}, ${size})" import "bufio"
     }
-    fn NewReadWriter(r ∈ Reader, w ∈ Writer) (ReadWriter) {
+    pub fn NewReadWriter(r ∈ Reader, w ∈ Writer) (ReadWriter) {
         host expr "bufio.NewReadWriter(${r}, ${w})" import "bufio"
     }
 
     module Scanner {
         use result
-        fn Scan(self ∈ Scanner) (Bool) { host expr "${self}.Scan()" import "bufio" }
+        pub fn Scan(self ∈ Scanner) (Bool) { host expr "${self}.Scan()" import "bufio" }
         // The split function, until the next Split; it panics if called after
         // scanning has begun, so a program states it right after NewScanner.
-        fn Split(self ∈ Scanner, split ∈ SplitFunc) (Scanner) { host stmt "${self}.Split(${split})" import "bufio" }
+        pub fn Split(self ∈ Scanner, split ∈ SplitFunc) (Scanner) { host stmt "${self}.Split(${split})" import "bufio" }
         // The token as a new string of its bytes. Any bytes: a line of a file is
         // not text until it is decoded (ADR 0030).
-        fn Text(self ∈ Scanner) (bytestring) { host expr "${self}.Text()" import "bufio" }
+        pub fn Text(self ∈ Scanner) (bytestring) { host expr "${self}.Text()" import "bufio" }
         // A WINDOW (ADR 0191): the token's bytes in the Scanner's own buffer, "may
         // point to data that will be overwritten by a subsequent call to Scan".
-        fn Bytes(self ∈ Scanner) (Array(0..255)) { host expr "${self}.Bytes()" import "bufio" }
-        fn Err(self ∈ Scanner) (result.result((), error)) {
+        pub fn Bytes(self ∈ Scanner) (Array(0..255)) { host expr "${self}.Bytes()" import "bufio" }
+        pub fn Err(self ∈ Scanner) (result.result((), error)) {
             host expr "${self}.Err()" import "bufio"
         }
     }
@@ -155,38 +155,38 @@ module go/bufio {
         // The next factor of the input over C_delim (the header): a new string
         // of its bytes, the delimiter included, and the error exactly when it
         // does not end in delim, a partial success (ADR 0044).
-        fn ReadString(self ∈ Reader, delim ∈ 0..255) (bytestring × result.result((), error)) {
+        pub fn ReadString(self ∈ Reader, delim ∈ 0..255) (bytestring × result.result((), error)) {
             host expr "${self}.ReadString(uint8(${delim}))" import "bufio"
         }
         // WINDOWS into the Reader's buffer (ADR 0191), "The bytes stop being valid at
         // the next read". Peek consumes nothing, and ReadSlice is ReadBytes' lent
         // form, its piece at most the buffer's size.
-        fn Peek(self ∈ Reader, n ∈ Word) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure n >= 0 ⇒ len(t) <= n {
+        pub fn Peek(self ∈ Reader, n ∈ Word) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure n >= 0 ⇒ len(t) <= n {
             host expr "${self}.Peek(${n})" import "bufio"
         }
-        fn ReadSlice(self ∈ Reader, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
+        pub fn ReadSlice(self ∈ Reader, delim ∈ 0..255) (Array(0..255) × result.result((), error)) {
             host expr "${self}.ReadSlice(uint8(${delim}))" import "bufio"
         }
-        fn ReadBytes(self ∈ Reader, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
+        pub fn ReadBytes(self ∈ Reader, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
         }
-        fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "bufio"
         }
-        fn ReadByte(self ∈ Reader) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bufio" }
-        fn ReadRune(self ∈ Reader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bufio" }
-        fn UnreadByte(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bufio" }
-        fn UnreadRune(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bufio" }
+        pub fn ReadByte(self ∈ Reader) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bufio" }
+        pub fn ReadRune(self ∈ Reader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bufio" }
+        pub fn UnreadByte(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bufio" }
+        pub fn UnreadRune(self ∈ Reader) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bufio" }
         // A PARTIAL SUCCESS: the count discarded, n unless the input ended; a
         // negative n is ErrNegativeCount, no panic.
-        fn Discard(self ∈ Reader, n ∈ Word) (0..2^63-1 × result.result((), error)) {
+        pub fn Discard(self ∈ Reader, n ∈ Word) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.Discard(${n})" import "bufio"
         }
-        fn Buffered(self ∈ Reader) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
-        fn Size(self ∈ Reader) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
-        fn Reset(self ∈ Reader, r ∈ `go/io`.Reader) (Reader) { host stmt "${self}.Reset(${r})" import "bufio" }
-        fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
+        pub fn Buffered(self ∈ Reader) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
+        pub fn Size(self ∈ Reader) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
+        pub fn Reset(self ∈ Reader, r ∈ `go/io`.Reader) (Reader) { host stmt "${self}.Reset(${r})" import "bufio" }
+        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.WriteTo(${w})" import "bufio"
         }
     }
@@ -198,24 +198,24 @@ module go/bufio {
         // Flush reports it. A write's error is subsumed by Flush's, so the two
         // writes keep (option error), which may be ignored, and Flush has the
         // relevant 1 + E: the obligation is where the host reports (errors.md §7).
-        fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
             host expr "${self}.Write(${p})" import "bufio"
         }
-        fn WriteString(self ∈ Writer, s ∈ bytestring) (0..2^63-1 × Option(error)) {
+        pub fn WriteString(self ∈ Writer, s ∈ bytestring) (0..2^63-1 × Option(error)) {
             host expr "${self}.WriteString(${s})" import "bufio"
         }
-        fn Flush(self ∈ Writer) (result.result((), error)) {
+        pub fn Flush(self ∈ Writer) (result.result((), error)) {
             host expr "${self}.Flush()" import "bufio"
         }
-        fn WriteByte(self ∈ Writer, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bufio" }
-        fn WriteRune(self ∈ Writer, r ∈ int32) (0..4 × Option(error)) {
+        pub fn WriteByte(self ∈ Writer, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bufio" }
+        pub fn WriteRune(self ∈ Writer, r ∈ int32) (0..4 × Option(error)) {
             host expr "${self}.WriteRune(int32(${r}))" import "bufio"
         }
-        fn Available(self ∈ Writer) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
-        fn Buffered(self ∈ Writer) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
-        fn Size(self ∈ Writer) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
-        fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "bufio" }
-        fn ReadFrom(self ∈ Writer, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
+        pub fn Available(self ∈ Writer) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
+        pub fn Buffered(self ∈ Writer) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
+        pub fn Size(self ∈ Writer) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
+        pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "bufio" }
+        pub fn ReadFrom(self ∈ Writer, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.ReadFrom(${r})" import "bufio"
         }
     }
@@ -224,39 +224,39 @@ module go/bufio {
     // embedded *Reader and *Writer).
     module ReadWriter {
         use result
-        fn ReadString(self ∈ ReadWriter, delim ∈ 0..255) (bytestring × result.result((), error)) {
+        pub fn ReadString(self ∈ ReadWriter, delim ∈ 0..255) (bytestring × result.result((), error)) {
             host expr "${self}.ReadString(uint8(${delim}))" import "bufio"
         }
-        fn ReadBytes(self ∈ ReadWriter, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
+        pub fn ReadBytes(self ∈ ReadWriter, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
         }
-        fn Read(self ∈ ReadWriter, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ ReadWriter, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "bufio"
         }
-        fn ReadByte(self ∈ ReadWriter) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bufio" }
-        fn ReadRune(self ∈ ReadWriter) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bufio" }
-        fn UnreadByte(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bufio" }
-        fn UnreadRune(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bufio" }
-        fn Discard(self ∈ ReadWriter, n ∈ Word) (0..2^63-1 × result.result((), error)) {
+        pub fn ReadByte(self ∈ ReadWriter) (result.result(0..255, error)) { host expr "${self}.ReadByte()" import "bufio" }
+        pub fn ReadRune(self ∈ ReadWriter) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" import "bufio" }
+        pub fn UnreadByte(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.UnreadByte()" import "bufio" }
+        pub fn UnreadRune(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.UnreadRune()" import "bufio" }
+        pub fn Discard(self ∈ ReadWriter, n ∈ Word) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.Discard(${n})" import "bufio"
         }
-        fn WriteTo(self ∈ ReadWriter, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
+        pub fn WriteTo(self ∈ ReadWriter, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.WriteTo(${w})" import "bufio"
         }
-        fn Write(self ∈ ReadWriter, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+        pub fn Write(self ∈ ReadWriter, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
             host expr "${self}.Write(${p})" import "bufio"
         }
-        fn WriteString(self ∈ ReadWriter, s ∈ bytestring) (0..2^63-1 × Option(error)) {
+        pub fn WriteString(self ∈ ReadWriter, s ∈ bytestring) (0..2^63-1 × Option(error)) {
             host expr "${self}.WriteString(${s})" import "bufio"
         }
-        fn WriteByte(self ∈ ReadWriter, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bufio" }
-        fn WriteRune(self ∈ ReadWriter, r ∈ int32) (0..4 × Option(error)) {
+        pub fn WriteByte(self ∈ ReadWriter, c ∈ 0..255) (Option(error)) { host expr "${self}.WriteByte(uint8(${c}))" import "bufio" }
+        pub fn WriteRune(self ∈ ReadWriter, r ∈ int32) (0..4 × Option(error)) {
             host expr "${self}.WriteRune(int32(${r}))" import "bufio"
         }
-        fn Flush(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.Flush()" import "bufio" }
-        fn Available(self ∈ ReadWriter) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
-        fn ReadFrom(self ∈ ReadWriter, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
+        pub fn Flush(self ∈ ReadWriter) (result.result((), error)) { host expr "${self}.Flush()" import "bufio" }
+        pub fn Available(self ∈ ReadWriter) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
+        pub fn ReadFrom(self ∈ ReadWriter, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.ReadFrom(${r})" import "bufio"
         }
     }

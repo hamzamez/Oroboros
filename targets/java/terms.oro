@@ -13,18 +13,18 @@ module lang {
     // bitLength(x) ≤ k; and (−2ᵏ, 2ᵏ) is bitLength(x) ≤ k but for −2ᵏ, the one
     // value of length k whose magnitude needs k + 1 bits, and the one negative
     // value of length k whose lowest set bit is k.
-    fn big_fit(x ∈ java.big, k ∈ Int) (java.big) {
+    pub fn big_fit(x ∈ java.big, k ∈ Int) (java.big) {
         if java.big_signum(x) < 0 || java.big_bitlength(x) > k { java.bignum_overflow() } else { x }
     }
 
-    fn big_fit_signed(x ∈ java.big, k ∈ Int) (java.big) {
+    pub fn big_fit_signed(x ∈ java.big, k ∈ Int) (java.big) {
         n = java.big_bitlength(x)
         bad = n > k || (java.big_signum(x) < 0 && n == k && java.big_lowest_set_bit(x) == k)
         if bad { java.bignum_overflow() } else { x }
     }
 
     // THE CARRY CHECK, trap_if(c) = 0 restricted to c = 0
-    fn trap_if(c ∈ Int) (Int) {
+    pub fn trap_if(c ∈ Int) (Int) {
         if c == 0 { 0 } else { java.bignum_overflow() }
     }
 }

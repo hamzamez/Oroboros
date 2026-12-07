@@ -46,30 +46,30 @@
 // ir/interval.go transfers each name by its exact image under r
 // (irstep4b §3, irstep4c).
 module go {
-    fn `u64+`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} + ${b})" }
-    fn u64_(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} - ${b})" }
-    fn `u64*`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} * ${b})" }
-    fn `u64/`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "(${a} / ${b})" }
-    fn `u64%`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "(${a} % ${b})" }
-    fn `u64<`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} < ${b})" }
-    fn `u64<=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} <= ${b})" }
-    fn `u64>`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} > ${b})" }
-    fn `u64>=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} >= ${b})" }
-    fn `u64=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} == ${b})" }
-    fn u64_of(x ∈ Word) (u64) pure { host expr "uint64(${x})" }
+    pub fn `u64+`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} + ${b})" }
+    pub fn u64_(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} - ${b})" }
+    pub fn `u64*`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} * ${b})" }
+    pub fn `u64/`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "(${a} / ${b})" }
+    pub fn `u64%`(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "(${a} % ${b})" }
+    pub fn `u64<`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} < ${b})" }
+    pub fn `u64<=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} <= ${b})" }
+    pub fn `u64>`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} > ${b})" }
+    pub fn `u64>=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} >= ${b})" }
+    pub fn `u64=`(a ∈ u64, b ∈ u64) (Bool) pure { host expr "(${a} == ${b})" }
+    pub fn u64_of(x ∈ Word) (u64) pure { host expr "uint64(${x})" }
     // the IR's word, the realization's own sort and not a host API's result:
     // a result spelled by a range is received with a conversion (int64 is the
     // word's set too), and this one is Go's int already
-    fn int_of_u64(x ∈ u64) (Int) pure { host expr "int(${x})" }
+    pub fn int_of_u64(x ∈ u64) (Int) pure { host expr "int(${x})" }
     // ι_U : U ↪ ℤ, the inclusion, the identity on the integer
-    fn big_of_u64(x ∈ u64) (big) pure { host expr "new(big.Int).SetUint64(${x})" import "math/big" }
+    pub fn big_of_u64(x ∈ u64) (big) pure { host expr "new(big.Int).SetUint64(${x})" import "math/big" }
     // ⌊a/2ᵏ⌋ on U (ADR 0082): Go's `>>` on a uint64 is logical, and a count of
     // 64 or more gives 0.
-    fn `u64>>`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} >> ${b})" }
+    pub fn `u64>>`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} >> ${b})" }
     // ⋆ ∈ {&, |, ⊕, <<} descend to ℤ/2⁶⁴, so on U they are uint64's own (ADR
     // 0082): the residues' operation, exact where the result is proven in U.
-    fn `u64&`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} & ${b})" }
-    fn `u64|`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} | ${b})" }
-    fn `u64^`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} ^ ${b})" }
-    fn `u64<<`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} << ${b})" }
+    pub fn `u64&`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} & ${b})" }
+    pub fn `u64|`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} | ${b})" }
+    pub fn `u64^`(a ∈ u64, b ∈ u64) (u64) pure { host expr "(${a} ^ ${b})" }
+    pub fn `u64<<`(a ∈ u64, b ∈ Int) (u64) pure where b >= 0 { host expr "(${a} << ${b})" }
 }

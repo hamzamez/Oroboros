@@ -1,6 +1,6 @@
 # 7. Integers
 
-Part I was about how a program is reduced: [functions](02-fn.md), [names](03-def.md),
+Part I was about how a program is run before its inputs exist: [functions](02-fn.md), [names](03-def.md),
 [modules](04-modules.md), [choices](05-choice.md), [effects](06-effects.md). Numbers stood in the
 examples the whole time, and nothing was said about them. Part II is about what a program
 computes with, and it starts with the oldest thing there is to compute with.
@@ -21,7 +21,7 @@ program analysis there is), preconditions (Hoare, 1969), and the most famous one
 computing, which this language cannot express.
 
 The examples are in [code/integers/](code/integers/), compiled for real targets, mostly Go.
-`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-12-01.
+`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -325,6 +325,47 @@ What a set is *not* is a size in memory. In C, `short`, `int` and `long` say how
 value occupies, and the range follows from that. Here the source says what the values are, and
 the compiler chooses how to hold them. Four of the five functions above take a Go `int`; `any`
 takes every integer, and Go's type for every integer is `*big.Int` (§7.4).
+
+**A range is a set, and a set exists only while compiling.** You may ask a range for its ends,
+`inf(lo..hi)` and `sup(lo..hi)`, the least and the greatest member, and bind one to a name or
+pass it to a function. All of that is worked out by the compiler and none of it is left in the
+program:
+
+<!-- file docs/book/code/integers/range-value.oro -->
+```go
+export fn two_digit_numbers() (Int) { sup(10..99) - inf(10..99) + 1 }
+```
+
+<!-- gen go docs/book/code/integers/range-value.oro -->
+```go
+func IntegersTwoDigitNumbers() int {
+    return 90
+}
+```
+
+What a set cannot do is depend on the run. There is nothing a machine could hold for "the set
+3..n" when `n` arrives only at run time, so it is refused where it is written, and so is asking
+for the greatest member of a set that has none:
+
+<!-- file docs/book/code/integers/no-range-run.oro -->
+```go
+export fn top(n ∈ 0..9) (Int) { sup(3..n) }
+```
+
+<!-- gen go docs/book/code/integers/no-range-run.oro -->
+```
+gen: top: 3..n is a range, a set of integers, a static value: its ends are known at compile time, and n is known only at run time, so the set would depend on the run (Law S, spec/typevalues.md §1, ADR 0213)
+```
+
+<!-- file docs/book/code/integers/no-range-empty.oro -->
+```go
+export fn top() (Int) { sup(3..1) }
+```
+
+<!-- gen go docs/book/code/integers/no-range-empty.oro -->
+```
+gen: top: sup(3..1) is of a range, which has a greatest element only where it is not empty, and 3..1 is empty
+```
 
 **A range written with its ends reversed is refused.** `9..0` is the empty set, of which no call
 could supply a member, and the reversed order is read as a slip. The
@@ -675,7 +716,7 @@ func IntegersTeenOrDigit(v0 int) bool {
 expression on the left is computed once, however many comparisons read it. The same test works
 in a claim, `where x ∈ 0..9`, where the compiler reads it as the two comparisons it is.
 
-A fact also survives a function, since functions are reduced away (§2.2):
+A fact also survives a function, since the compiler runs a function where it is called (§2.2):
 
 <!-- file docs/book/code/integers/clamp.oro -->
 ```go
@@ -955,7 +996,7 @@ Read it as arithmetic on two-digit numbers in base 2⁶⁴, the way you add on p
   h = h₁ + h₂ + c. A word enters as its sign spread over the high digit, `v0 >> 63`, which is 0 for
   a natural and all ones for a negative number.
 - **The half.** `/` rounds toward zero, and a shift right rounds down, so a negative odd sum is
-  first raised by one, (x + [x < 0]) >> 1. [x < 0] is the high digit's top bit, `uint64(v25) >> 63`, and
+  first raised by one, (x + [x < 0]) >> 1. [x < 0] is the high digit's top bit, `uint64(v4) >> 63`, and
   the raise is −[x < 0] & 1, with no branch. The result is a word, so only its low digit is
   computed: the low digit's bits shifted down, joined with the high digit's lowest bit.
 
@@ -999,14 +1040,22 @@ func IntegersCompare(v0 int, v1 int) int {
     if (v0 > v1) {
         return 1
     }
-…
+    return 0
+}
 ```
 
-`d` is never a word, only a pair of digits, and `d < 0` is a comparison of pairs: the high digits
-first, read signed, then the low ones. The low digits are subtracted by `bits.Sub64`, which gives
-the borrow with them, and the high digit is read signed, `int(v23h)`. Against 0 the high digit
-decides alone: a pair is negative exactly when its high digit, read signed, is, so `d < 0` is
-`v25 < 0`.
+Look for the subtraction. There is none. `d` is read twice, and both times only to ask on which
+side of zero it lies; and over the integers, where this language's `-` lives, *a − b < 0* says
+exactly *a < b*. So the compiler never computes `d`: it compares `a` with `b`, which no pair of
+words can get wrong.
+
+That one line is worth a second look, because it is the bug's whole history turned round. In
+Java, `return a - b;` is the comparator beginners write and style guides forbid, because the
+subtraction wraps: compare 2,000,000,000 with −2,000,000,000 and the difference comes back
+negative, so a sort puts the larger number first. The textbook repair is "never subtract,
+compare". Here the subtraction is the mathematician's, the program that subtracts is correct,
+and what runs is the repair. Where a difference is needed as a number and not only for its sign,
+it is held in two words, as the midpoint's sum was.
 
 **Past the double word, the integer itself.** A product of three words reaches 2¹⁸⁹, past every
 reading the machine has:
@@ -1229,7 +1278,7 @@ The three targets hold these numbers three different ways, and the source names 
 | Windows | a table of 64-bit digits, written in this language, since there is no library to call |
 
 **Exactness is paid for only where it is needed.** The same `square`, used on small numbers, is
-the machine's multiplication: a function inside the program is reduced into each caller (§2.2),
+the machine's multiplication: a function inside the program is run at each call (§2.2),
 and what decides how a value is held is what is *proven* about it there, not what was claimed
 for the function in general. The claim `Nat` gave permission to leave the word. It did not
 oblige anyone to.
@@ -1460,7 +1509,7 @@ export fn run(n ∈ 0..100) (Int) { digit(n) }
 gen: integers-run: digit's parameter d is in 0..9, which is not proven here
 ```
 
-`digit` is still reduced into its caller, as every function is. Its claim goes with it: at the
+`digit` is still run where it is called, as every function is. Its claim goes with it: at the
 place it was called, `n <= 9` must be provable, and all that is known is `0 <= n <= 100`. This
 is §7.7's division by zero again. `/` is a function with a precondition on its right side;
 `digit` is a function with one you wrote. Make it provable, and the claim costs nothing:
@@ -1793,7 +1842,8 @@ declared result is a claim decided at its definition
 word like any other
 ([0179](../decisions/0179-a-claim-above-the-word-is-decided-like-any-other.md)); a set is a claim
 and the facts choose the representation
-([0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md),
+([0213](../decisions/0213-a-range-is-a-static-set-and-erased-or-refused.md): a range is a static set;
+[0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md),
 [0150](../decisions/0150-a-set-is-a-claim-and-rho-alone-chooses.md)); the unsigned word
 ([0033](../decisions/0033-an-integers-representation-is-chosen-on-the-ir.md)) and JavaScript's two
 halves ([0083](../decisions/0083-a-representation-is-an-abstraction-function-chosen-by-place.md),

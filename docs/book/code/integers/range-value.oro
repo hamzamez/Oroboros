@@ -1,0 +1,1 @@
+export fn two_digit_numbers() (Int) { sup(10..99) - inf(10..99) + 1 }

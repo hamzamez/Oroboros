@@ -154,7 +154,7 @@ them and checked against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-06.* The latest assessment is [docs/assessment-2026-12-06b.md](docs/assessment-2026-12-06b.md);
+*Updated 2026-12-07.* The latest assessment is [docs/assessment-2026-12-06b.md](docs/assessment-2026-12-06b.md);
 each earlier plan, and how it ended, is in the assessments in [docs/](docs/).
 
 **The compiler has been rewritten** (agreed 2026-12-01, finished 2026-12-06): a program is compiled by an evaluator of the
@@ -175,8 +175,11 @@ slower, owed below.
    on the JVM, is its prover's.
 3. Windows calls a program can still crash: a file search used after it is closed, a block of memory freed twice, a text searched
    with no zero at its end; and a dialog written as a value, where today it is bytes.
-4. The rest of what the book found. 5. A cell's value after a call; one wrong bound on Windows. 6. The two of the gauntlet's seven
-   programs Windows lacks for want of their C references. 7. The merge sort's own claim. 8. Further Go packages. 9. What the
+4. The rest of what the book found. 5. A cell's value after a call; one wrong bound on Windows. 6. ~~The two of the gauntlet's
+   seven programs Windows lacked~~ done (2026-12-07): word frequency in the language's own map, 1.32× the C after the night's
+   steps (a map's table released, its words released or copied only where kept, its table grown with what it holds;
+   [mapgrow](gauntlet/results/mapgrow-2026-12-07.md)), and the generic tally, 4.30× ([g3tally](gauntlet/results/g3tally-2026-12-07.md):
+   its words copied and not yet released inside their table). 7. The merge sort's own claim. 8. Further Go packages. 9. What the
    compiler's tests spend their time on.
 
 **The plan before it** (2026-12-06) is done but one item set aside for a decision: the rewrite finished, the old compiler's tests

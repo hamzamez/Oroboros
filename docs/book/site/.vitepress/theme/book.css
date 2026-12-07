@@ -1,0 +1,47 @@
+/* The label above a checked block: what it is, for which target, of which file. */
+.vp-doc .cap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px -24px 0;
+  padding: 6px 24px;
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--vp-c-text-2);
+  background: var(--vp-code-block-bg);
+  border-bottom: 1px solid var(--vp-c-divider);
+  border-left: 3px solid var(--vp-c-divider);
+}
+@media (min-width: 640px) {
+  .vp-doc .cap {
+    margin: 16px 0 0;
+    border-radius: 8px 8px 0 0;
+  }
+}
+.vp-doc .cap + div[class*='language-'] {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+/* The label says what the block is, so the corner's language name is not needed under it. */
+.vp-doc .cap + div[class*='language-'] > span.lang { display: none; }
+
+.cap-what { font-weight: 600; color: var(--vp-c-text-1); }
+.cap-name { font-family: var(--vp-font-family-mono); color: var(--vp-c-text-1); }
+.cap-file { margin-left: auto; font-family: var(--vp-font-family-mono); color: var(--vp-c-text-3); }
+.cap-target {
+  padding: 0 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-default-soft);
+}
+
+.vp-doc .cap-out { border-left-color: var(--vp-c-green-2); }
+.cap-out .cap-what { color: var(--vp-c-green-1); }
+.vp-doc .cap-no { border-left-color: var(--vp-c-red-2); }
+.cap-no .cap-what { color: var(--vp-c-red-1); }
+.vp-doc .cap-say { border-left-color: var(--vp-c-yellow-2); }
+.cap-say .cap-what { color: var(--vp-c-yellow-1); }
+.vp-doc .cap-gen { border-left-color: var(--vp-c-brand-2); }
+.cap-gen .cap-what { color: var(--vp-c-brand-1); }

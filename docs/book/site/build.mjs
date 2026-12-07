@@ -33,6 +33,46 @@ function langFor(directive, lang, body) {
   return lang
 }
 
+// The label above a checked block: what it is, for which target, and of which file. The checker's
+// directive says all three, and the page does not show the directive.
+const TARGETS = { go: 'Go', browser: 'Browser', node: 'Node', js: 'JavaScript', java: 'Java',
+  windows: 'Windows', windows32: 'Windows, 32-bit' }
+const EMITTED = { go: 'Go', js: 'JavaScript', javascript: 'JavaScript', java: 'Java', llvm: 'LLVM IR' }
+function caption(directive, lang) {
+  if (!directive) return null
+  const words = directive.split(/\s+/)
+  const kind = words[0]
+  const checked = words.includes('-checked')
+  const rest = words.slice(1).filter(w => w !== '-checked')
+  const hasTarget = !['file', 'part', 'portable'].includes(kind)
+  const target = hasTarget ? rest[0] : null
+  const file = (hasTarget ? rest[1] : rest[0]) ?? ''
+  const name = file.split('/').pop().replace(/\.oro\.txt$/, '.oro')
+  let what, tone = 'plain'
+  switch (kind) {
+    case 'file': what = 'File'; break
+    case 'part': what = 'Part of'; break
+    case 'run': what = 'Output'; tone = 'out'; break
+    case 'build': what = 'Refused by the build'; tone = 'no'; break
+    case 'gen': what = EMITTED[lang] ? `Compiled to ${EMITTED[lang]}` : 'The compiler says'; tone = EMITTED[lang] ? 'gen' : 'say'; break
+    case 'oro': what = 'After staging'; tone = 'gen'; break
+    case 'core': what = 'After staging, as core terms'; tone = 'gen'; break
+    case 'ir': what = 'The IR'; tone = 'gen'; break
+    case 'intervals': what = 'What the compiler proved'; tone = 'say'; break
+    case 'portable': what = 'Which targets accept it'; tone = 'say'; break
+    default: return null
+  }
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const chips = []
+  if (target) chips.push(`<span class="cap-target">${esc(TARGETS[target] ?? 'target ' + target)}</span>`)
+  if (checked) chips.push('<span class="cap-target">-checked</span>')
+  const where = kind === 'file' || kind === 'part' ? '' : `<span class="cap-file">${esc(name)}</span>`
+  const head = kind === 'file' || kind === 'part'
+    ? `<span class="cap-what">${what}</span><span class="cap-name">${esc(name)}</span>`
+    : `<span class="cap-what">${what}</span>${chips.join('')}`
+  return `<div class="cap cap-${tone}">${head}${where}</div>`
+}
+
 function rewriteLink(target, file) {
   if (/^(https?:|#|mailto:)/.test(target)) return target
   const [p, hash] = target.split('#')
@@ -56,6 +96,8 @@ function transform(text, file) {
       let j = i + 1
       while (j < lines.length && !/^\s*```\s*$/.test(lines[j])) j++
       const body = lines.slice(i + 1, j).join('\n')
+      const cap = caption(directive, fence[2])
+      if (cap) out.push(fence[1] + cap, '')
       out.push(`${fence[1]}\`\`\`${langFor(directive, fence[2], body) || 'text'}`)
       out.push(...lines.slice(i + 1, j + 1))
       i = j

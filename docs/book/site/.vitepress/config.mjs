@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import { defineConfig } from 'vitepress'
 
 const oro = JSON.parse(fs.readFileSync(new URL('../oro.tmLanguage.json', import.meta.url), 'utf8'))
+const llvm = JSON.parse(fs.readFileSync(new URL('../llvm.tmLanguage.json', import.meta.url), 'utf8'))
 const sidebar = JSON.parse(fs.readFileSync(new URL('../src/sidebar.json', import.meta.url), 'utf8'))
 
 export default defineConfig({
@@ -12,7 +13,7 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: false,
   markdown: {
-    languages: [{ ...oro, name: 'oro', aliases: ['oroboros'] }],
+    languages: [{ ...oro, name: 'oro', aliases: ['oroboros'] }, { ...llvm, name: 'llvm' }],
     theme: { light: 'github-light', dark: 'github-dark' },
   },
   themeConfig: {

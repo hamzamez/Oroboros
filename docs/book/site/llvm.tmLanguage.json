@@ -1,0 +1,48 @@
+{
+  "name": "llvm",
+  "scopeName": "source.llvm",
+  "fileTypes": ["ll"],
+  "patterns": [
+    { "name": "comment.line.semicolon.llvm", "match": ";.*$" },
+    { "name": "comment.line.ellipsis.llvm", "match": "^\\s*…\\s*$" },
+    {
+      "name": "string.quoted.double.llvm",
+      "begin": "c?\"",
+      "end": "\"",
+      "patterns": [{ "name": "constant.character.escape.llvm", "match": "\\\\[0-9A-Fa-f]{2}|\\\\\\\\" }]
+    },
+    { "name": "entity.name.label.llvm", "match": "^\\s*[A-Za-z0-9_.$#-]+(?=:)" },
+    {
+      "match": "\\b(define|declare)\\b",
+      "name": "keyword.control.llvm"
+    },
+    { "name": "entity.name.function.llvm", "match": "@(\"[^\"]*\"|[A-Za-z0-9_.$#-]+)(?=\\s*\\()" },
+    { "name": "variable.other.global.llvm", "match": "@(\"[^\"]*\"|[A-Za-z0-9_.$#-]+)" },
+    { "name": "variable.other.local.llvm", "match": "%(\"[^\"]*\"|[A-Za-z0-9_.$#-]+)" },
+    { "name": "variable.other.metadata.llvm", "match": "![A-Za-z0-9_.]*" },
+    { "name": "entity.other.attribute-name.llvm", "match": "#[0-9]+\\b" },
+    {
+      "name": "storage.type.llvm",
+      "match": "\\b(i[0-9]+|void|ptr|label|token|metadata|half|float|double|fp128|x86_fp80|opaque|type)\\b"
+    },
+    {
+      "name": "keyword.control.llvm",
+      "match": "\\b(ret|br|switch|indirectbr|invoke|resume|unreachable|call|tail|musttail|notail)\\b"
+    },
+    {
+      "name": "keyword.operator.word.llvm",
+      "match": "\\b(add|sub|mul|udiv|sdiv|urem|srem|shl|lshr|ashr|and|or|xor|fneg|fadd|fsub|fmul|fdiv|frem|icmp|fcmp|phi|select|alloca|load|store|getelementptr|extractvalue|insertvalue|extractelement|insertelement|shufflevector|trunc|zext|sext|fptrunc|fpext|fptoui|fptosi|uitofp|sitofp|ptrtoint|inttoptr|bitcast|addrspacecast|freeze|atomicrmw|cmpxchg|fence|va_arg|landingpad)\\b"
+    },
+    {
+      "name": "keyword.other.llvm",
+      "match": "\\b(eq|ne|ugt|uge|ult|ule|sgt|sge|slt|sle|oeq|ogt|oge|olt|ole|one|ord|ueq|une|uno|to|x|nuw|nsw|exact|disjoint|nneg|samesign|inbounds|inrange|volatile|atomic|align|range)\\b"
+    },
+    {
+      "name": "storage.modifier.llvm",
+      "match": "\\b(private|internal|external|linkonce|linkonce_odr|weak|weak_odr|common|appending|dllimport|dllexport|global|constant|unnamed_addr|local_unnamed_addr|dso_local|thread_local|section|comdat|source_filename|target|datalayout|triple|attributes|x86_stdcallcc|x86_fastcallcc|ccc|fastcc|coldcc|noalias|nonnull|noundef|nocapture|captures|readonly|readnone|writeonly|dereferenceable|dereferenceable_or_null|byval|sret|signext|zeroext|nounwind|noreturn|willreturn|nofree|nosync|memory|alwaysinline|noinline|optnone|cold|hot|uwtable|mustprogress|immarg|returned)\\b"
+    },
+    { "name": "constant.language.llvm", "match": "\\b(true|false|null|undef|poison|zeroinitializer|none)\\b" },
+    { "name": "constant.numeric.llvm", "match": "(?<![A-Za-z0-9_.%@])-?(0x[0-9A-Fa-f]+|[0-9]+(\\.[0-9]+)?([eE][-+]?[0-9]+)?)\\b" },
+    { "name": "support.function.intrinsic.llvm", "match": "\\bllvm\\.[A-Za-z0-9_.]+" }
+  ]
+}

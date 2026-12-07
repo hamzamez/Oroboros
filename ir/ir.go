@@ -112,6 +112,10 @@ const (
 	ONew
 	ONewMap
 	OFreeze
+	// A MAP VALUE COPIED INTO A BUFFER (ADR 0216): `(copy-map %m)` a fresh map buffer holding m's pairs, the identity on the
+	// abstraction, m read and not consumed; the host's clone where it has one, the table of its cells and its keys copied on
+	// the LLVM layer (maps.go)
+	OCopyMap
 	numOps
 )
 
@@ -126,7 +130,7 @@ var opNames = [numOps]string{
 	OThe: "the", ORequire: "require", OZero: "zero",
 	OCellRef: "cell-ref", OCellFresh: "cell-fresh", OCellGet: "cell-get",
 	ORestrict: "restrict", OAssume: "assume", ORound: "round", OQuo: "quo", OStorage: "storage", OFn: "fn", OCellSet: "cell-set",
-	ONew: "new", ONewMap: "new-map", OFreeze: "freeze",
+	ONew: "new", ONewMap: "new-map", OFreeze: "freeze", OCopyMap: "copy-map",
 }
 
 func (o Op) String() string {

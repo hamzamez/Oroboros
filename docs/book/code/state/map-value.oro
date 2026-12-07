@@ -1,0 +1,23 @@
+use io
+
+// how often each word of a list occurs
+fn tally(ws ∈ Array(String)) {
+    var m := map(16)
+    loop i = 0 {
+        i >= len(ws) || len(m) >= 16 -> m
+        else -> { m[ws[i]] := (case m[ws[i]] { 'some(n) -> n; 'none -> 0 }) + 1; again(i + 1) }
+    }
+}
+
+fn count(m ∈ Map(String, Int), w ∈ String) (Int) { case m[w] { 'some(n) -> n; 'none -> 0 } }
+
+fn bump(m ∈ Map(String, Int) linear, w ∈ String) { m[w] := count(m, w) + 1 }
+
+export fn main() {
+    before = tally(array { "a", "rose", "is", "a", "rose" })
+    var after := before
+    bump(after, "rose")
+    bump(after, "thorn")
+    io.print_line(decimal(count(before, "rose")) ++ " " ++ decimal(len(before)))
+    io.print_line(decimal(count(after, "rose")) ++ " " ++ decimal(len(after)))
+}

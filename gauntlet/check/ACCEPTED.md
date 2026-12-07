@@ -8080,3 +8080,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/native/generic-win.oro windows`
+
+## 2026-12-07 — on 2a3b2543, with uncommitted changes
+
+**Reason:** a map value into a buffer is its copy (ADR 0216, mapvalue-2026-12-07): a live map's table typed a buffer on windows
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2458 of 2784 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/map/words.oro windows`

@@ -669,6 +669,9 @@ func (p *printer) stmt(s *ir.Stmt) {
 		p.newBuf(s, s.Res[0])
 	case ir.ONewMap:
 		p.line("final %s %s = new java.util.HashMap<>((int) %s);", p.tyOf(s.Res[0]), p.name(s.Res[0]), p.ref(s.Args[0]))
+	case ir.OCopyMap:
+		// a map value into a buffer, its copy (ADR 0216): the host's own copy constructor
+		p.line("final %s %s = new java.util.HashMap<>(%s);", p.tyOf(s.Res[0]), p.name(s.Res[0]), p.ref(s.Args[0]))
 	case ir.OFreeze:
 		p.pl.Alias[s.Res[0]] = p.pl.Res(s.Args[0])
 	case ir.OTabulate:

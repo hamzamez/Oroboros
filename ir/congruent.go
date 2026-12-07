@@ -91,7 +91,7 @@ func (c *canon) stmt(s *Stmt) {
 		if !c.x.tg.Prims[s.Name].Pure {
 			c.bad = true
 		}
-	case OSet, OInsert, OBuild, OBuildMap, OCellRef, OCellFresh, OCellGet, OCellSet, ONew, ONewMap, OFn:
+	case OSet, OInsert, OBuild, OBuildMap, OCellRef, OCellFresh, OCellGet, OCellSet, ONew, ONewMap, OCopyMap, OFn:
 		c.bad = true
 	}
 	fmt.Fprintf(&c.b, "(%d %s", s.Op, s.Name)

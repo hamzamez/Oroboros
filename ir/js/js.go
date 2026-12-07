@@ -556,6 +556,14 @@ func (p *printer) stmt(s *ir.Stmt) {
 		} else {
 			p.line("const %s = {};", p.name(s.Res[0]))
 		}
+	case ir.OCopyMap:
+		// a map value into a buffer, its copy (ADR 0216), made as its source was: a Map's constructor, or the object's own
+		// properties into a fresh one
+		if p.keyedByStrings(s.Res[0]) {
+			p.line("const %s = new Map(%s);", p.name(s.Res[0]), p.ref(s.Args[0]))
+		} else {
+			p.line("const %s = Object.assign({}, %s);", p.name(s.Res[0]), p.ref(s.Args[0]))
+		}
 	case ir.OFreeze:
 		p.pl.Alias[s.Res[0]] = p.pl.Res(s.Args[0])
 	case ir.OTabulate:

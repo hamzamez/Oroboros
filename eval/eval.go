@@ -1140,6 +1140,10 @@ func (e *ev) building(t Build, f func() Val) (v Val) {
 // TestALinearResultHandedItsParameterIsACopy).
 var PlantAdoptShares bool
 
+// PlantMapCopyShares takes a frozen map a name holds as the buffer itself, no copy: the copy's inserts are then the source's
+// (cmd/build's TestAMapValueIntoAVarIsACopy).
+var PlantMapCopyShares bool
+
 // adopt is a buffer that begins with a table's contents: the table's own storage where nothing else holds it, else a copy.
 func (e *ev) adopt(v Val) Val {
 	switch t := v.(type) {
@@ -1169,8 +1173,20 @@ func (e *ev) adopt(v Val) Val {
 			t.live = true
 			return t
 		}
-	case mapv, mapLit:
-		e.refuse("a map is copied into a buffer: not built")
+	case mapv:
+		// A MAP VALUE INTO A BUFFER IS ITS COPY (ADR 0216, hamza 2026-12-07: "if passed linear you can modify it, if not you
+		// can't and it will be copied"): a live map is the buffer already, as a live table is; a value, its pairs in a fresh
+		// map buffer, the identity on the abstraction, at its source's capacity
+		if t.live {
+			return t
+		}
+		if PlantMapCopyShares {
+			t.live = true
+			return t
+		}
+		return mapv{t.shape, e.one(ir.Stmt{Op: ir.OCopyMap, Args: []ir.V{e.atom(t.v)}}), true, t.cap}
+	case mapLit:
+		e.refuse("a map literal into a buffer: write `var m := map(c)` and insert its rows")
 	}
 	n := e.length(v)
 	return e.fill(e.fresh(n, e.element(e.tableLike(v))), n, v)

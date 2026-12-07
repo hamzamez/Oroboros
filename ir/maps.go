@@ -37,6 +37,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	if !tg.States() || PlantMapsUnrealized {
 		return 0, nil
 	}
+	// a live map's table is a live table, `(buffer …)`, as a table buffer's type says, so a function made of a block that
+	// stores into one (the outliner, its parameters typed as their arguments) takes it live (ADR 0216's lent copy)
+	liveMap := buffers(tg, f)
 	def := func(op string) (string, bool) {
 		names, _, ok := tg.RealizedNames(op)
 		if !ok || len(names) == 0 || !tg.IsDefinition(names[0]) {
@@ -276,6 +279,28 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				out = call(out, "mapw-cells", []V{s.Args[0], w}, []V{cells})
 				s.Op, s.Args = OBuild, []V{cells}
 				out = append(out, s)
+			case s.Op == OCopyMap:
+				// copy-map(m) ↦ the table of its cells copied, and a string key's String with it (ADR 0216)
+				at := len(out)
+				if byString(s.Args[0]) {
+					var sv V
+					out, sv = konst(out, 2+stride(s.Args[0]))
+					out = call(out, "maps-copy", []V{s.Args[0], sv}, s.Res)
+				} else {
+					out = call(out, "map-copy", []V{s.Args[0]}, s.Res)
+				}
+				// THE COPY IS A BUFFER (a map buffer, live from where it stands, as `new-map`'s is): the term answers its table
+				// as a value, frozen, and the program stores into it after; the freeze is dropped and the table taken as it
+				// is, as a table's adopt takes a fresh table's storage (eval.go)
+				if y, ok := ren[s.Res[0]]; ok && !PlantMapCopyFrozen {
+					for j := len(out) - 1; j >= at; j-- {
+						if out[j].Op == OFreeze && len(out[j].Res) == 1 && out[j].Res[0] == y {
+							ren[s.Res[0]] = out[j].Args[0]
+							out = append(out[:j], out[j+1:]...)
+							break
+						}
+					}
+				}
 			case s.Op == ONewMap && wide(s.Res[0]):
 				var w V
 				out, w = konst(out, stride(s.Res[0]))
@@ -434,6 +459,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	for v, ty := range f.Types {
 		if _, _, ok := core.MapTypes(ty); ok || lit[V(v)] {
 			f.Types[v] = table
+			if ok && v < len(liveMap) && liveMap[v] && strings.HasPrefix(table, "array ") && !PlantLiveMapArrayTyped {
+				f.Types[v] = "buffer " + strings.TrimPrefix(table, "array ")
+			}
 		}
 	}
 	renameAway(f, ren)
@@ -445,6 +473,14 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 // PlantMapGrowNone inserts with no growth: a map's table keeps the 16 slots it starts with, and a map holding more keys
 // answers wrongly (cmd/build's TestAMapsTableGrowsWithItsContents).
 var PlantMapGrowNone bool
+
+// PlantLiveMapArrayTyped types a live map's table `(array …)` as before: a function the outliner makes of a block that grows
+// and stores into a map it is given takes it frozen, and W7 refuses the store (cmd/build's TestAMapValueIntoAVarIsACopy).
+var PlantLiveMapArrayTyped bool
+
+// PlantMapCopyFrozen leaves a map copy's table frozen as its term answers it: a store into the copy after is then refused by
+// W7 (cmd/build's TestAMapValueIntoAVarIsACopy).
+var PlantMapCopyFrozen bool
 
 // PlantUpsertAcross pairs a read with the insert after it of the same key whatever is between them: a read of the map
 // between then sees the key the upsert claimed, present with a zero payload (cmd/build's TestAReadAndItsInsertAreOneProbe).

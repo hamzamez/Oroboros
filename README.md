@@ -154,8 +154,8 @@ is classified after a profile: the memory model's, something not built yet, or t
    drop of a map's keys are each one function, decided once ([storagecall](gauntlet/results/storagecall-2026-12-07.md));
    the generic tally is now at its C, 0.98× ([zerofill](gauntlet/results/zerofill-2026-12-07.md)); word frequency, 1.08–1.13×,
    next: its map's cells guarded where a proof would remove the guard.
-2. A map as a value, as a table is: read-only where passed plain, written where `linear`, copied
-   into a `var`.
+2. ~~A map as a value, as a table is: read-only where passed plain, written where `linear`, copied
+   into a `var`~~ done: each host's own copy ([mapvalue](gauntlet/results/mapvalue-2026-12-07.md)).
 3. Proofs counted once per definition.
 4. An entry point's result typed by its declared set; tables of a fixed length.
 5. Three of the book's findings: a variant made by a run-time choice taken apart once per arm,

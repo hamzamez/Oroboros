@@ -673,7 +673,81 @@ Three small things, each from an earlier section.
 The quadratic program and this one give the same answers, and `examples/map/twosum.oro` in the
 repository runs both on every target and counts the agreements.
 
-## 16.5 What is not here
+## 16.5 A map as a value
+
+A map made in a scope and handed out of it is a value, as a table is (chapter 15): it is read
+and never changes. A definition given one may read it. It may not store into it:
+
+<!-- file docs/book/code/state/no-map-store.oro -->
+```go
+use io
+
+fn add(m ∈ Map(Int, Int), k ∈ Int) { m[k] := 1 }
+
+export fn main() {
+    var m := map(16)
+    add(m, 3)
+    io.print_int(len(m))
+}
+```
+
+<!-- gen go docs/book/code/state/no-map-store.oro -->
+```
+gen: main: `:=` writes a `var`, and the place written here, a map, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+```
+
+`m` in `add` is a parameter bound to a value. To be written, a map is lent, `linear`, as a
+buffer is (§15.6); and a map *value* put into a `var` is a copy of it, which the program may
+then write while the value stays as it was:
+
+<!-- file docs/book/code/state/map-value.oro -->
+```go
+use io
+
+// how often each word of a list occurs
+fn tally(ws ∈ Array(String)) {
+    var m := map(16)
+    loop i = 0 {
+        i >= len(ws) || len(m) >= 16 -> m
+        else -> { m[ws[i]] := (case m[ws[i]] { 'some(n) -> n; 'none -> 0 }) + 1; again(i + 1) }
+    }
+}
+
+fn count(m ∈ Map(String, Int), w ∈ String) (Int) { case m[w] { 'some(n) -> n; 'none -> 0 } }
+
+fn bump(m ∈ Map(String, Int) linear, w ∈ String) { m[w] := count(m, w) + 1 }
+
+export fn main() {
+    before = tally(array { "a", "rose", "is", "a", "rose" })
+    var after := before
+    bump(after, "rose")
+    bump(after, "thorn")
+    io.print_line(decimal(count(before, "rose")) ++ " " ++ decimal(len(before)))
+    io.print_line(decimal(count(after, "rose")) ++ " " ++ decimal(len(after)))
+}
+```
+
+<!-- run go docs/book/code/state/map-value.oro -->
+```
+2 3
+3 4
+```
+
+<!-- run windows docs/book/code/state/map-value.oro -->
+```
+2 3
+3 4
+```
+
+`tally` makes a map in its scope and hands it out: `before` is a value. `count` reads one,
+plain. `bump` writes one, lent. `var after := before` is a copy: the two stores into `after`
+leave `before` with its two roses and three words. The copy is made where it is first
+written, and it is each host's own: Go's `maps.Clone`, the JVM's `HashMap` copied, a
+JavaScript `Map` made from the old one. On Windows it is the map's table copied, and for a map
+keyed by text each key with it, since a map owns its keys
+([ADR 0216](../decisions/0216-a-map-value-into-a-buffer-is-its-copy.md)).
+
+## 16.6 What is not here
 
 What maps do not do today, plainly:
 
@@ -700,6 +774,7 @@ What maps do not do today, plainly:
 - **A value read back is bounded by what was stored**, so a count kept in a map needs no guard
   where the loop that counts is the loop that bounds it.
 - **Two maps are equal when they hold the same keys with the same values.**
+- **A map handed out is a value, read plain and written lent**; put into a `var`, it is a copy.
 - **On Go, the JVM and JavaScript a map is the host's own.** On Windows it is a table in this
   language, each key found by a hash of its bytes, and the answers are the same.
 

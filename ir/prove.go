@@ -708,6 +708,8 @@ func (x *prover) length(t V) presburger.Lin {
 			return x.length(s.Args[0])
 		case ONewMap:
 			return presburger.Const(0)
+		case OCopyMap:
+			return x.length(s.Args[0])
 		case OInsert: // a key that is there, or one more
 			n := fmt.Sprintf("n%d", r)
 			return x.variable(n, x.home[r], func(l presburger.Lin) []*presburger.Formula {

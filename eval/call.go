@@ -234,6 +234,12 @@ func (e *ev) own(p place) {
 		if PlantLentValueShared {
 			return
 		}
+	case mapv:
+		// a map value lent to be written is copied first, as a table is (ADR 0216): `var after := before` then `bump(after)`
+		// had lent before's frozen map itself, which W7 refused
+		if w.live || PlantLentValueShared {
+			return
+		}
 	default:
 		return
 	}
@@ -1034,6 +1040,12 @@ func (e *ev) insert(m, k, x Val) Val {
 	t, ok := m.(mapv)
 	if !ok {
 		e.refuse("an insert into %s, which is no map buffer", kind(m))
+	}
+	// AN INSERT INTO A MAP VALUE IS INTO ITS COPY (ADR 0216): a value never changes, so a cell holding one that is written
+	// holds the copy written, and the value, wherever else it is held, stays as it was. `var after := before` lent to a
+	// definition that inserts had inserted into before's frozen map, which W7 refused
+	if !t.live {
+		t = e.adopt(t).(mapv)
 	}
 	xs := atoms(x)
 	if t.shape != nil && len(xs) != len(atoms(t.shape)) {

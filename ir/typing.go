@@ -542,7 +542,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case ONewMap:
 				is(s.Args[0], "int")
 				mapOf(s.Res[0])
-			case OFreeze:
+			case OFreeze, OCopyMap:
 				u.unify(node[s.Res[0]], node[s.Args[0]])
 			case OTabulate:
 				is(s.Args[0], "int")
@@ -831,7 +831,7 @@ func buffers(tg *emit.Target, f *Func) []bool {
 				switch s.Op {
 				case OBuild, OBuildMap:
 					set(s.Sub[0].Params[0], true)
-				case OSet, OInsert, ONew, ONewMap:
+				case OSet, OInsert, ONew, ONewMap, OCopyMap:
 					set(s.Res[0], true)
 				case OCall:
 					// A MAP'S GROWTH (ADR 0215): the table's successor, a buffer where the table is one

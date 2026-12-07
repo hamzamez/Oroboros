@@ -694,6 +694,34 @@ module lang {
         }
     }
 
+    // A MAP VALUE COPIED INTO A BUFFER (ADR 0216): its pairs in a fresh map, the identity on the abstraction d. A map keyed
+    // by integers is the table of its cells, every one a word, so its copy is the table's; a map keyed by strings owns its
+    // keys (containment-research §3 item 4), so its copy holds a copy of each, moved into its slot's cell, which its own drop
+    // glue releases. s is the slot's span, 2 + w.
+    pub fn map_copy(t ∈ Array(Int)) (Array(Int)) {
+        var u := array { 0 : _ ∈ 0..len(t) - 1 }
+        loop i = 0 {
+            i >= len(t) || i >= len(u) -> u
+            else -> { u[i] := t[i]; again(i + 1) }
+        }
+    }
+    pub fn maps_copy(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
+        n = llvm.sdiv(len(t), s)
+        var u := array { 0 : _ ∈ 0..len(t) - 1 }
+        loop i = 0 {
+            i >= len(t) || i >= len(u) -> ()
+            else -> { u[i] := t[i]; again(i + 1) }
+        }
+        loop j = 0 {
+            j >= n || n > 2^46 -> u
+            map_at(t, s * j) == 0 -> again(j + 1)
+            else -> {
+                map_w(u, s * j + 1, str.address(cat(maps_key(t, s * j + 1), "")))
+                again(j + 1)
+            }
+        }
+    }
+
     // A MAP'S KEYS ARE ITS OWN (containment-research §3 item 4): each new key's String was moved into its slot's cell,
     // its address, and nothing else holds it, so the map's release is the fold over its used slots releasing each key's
     // table, then its own (the release pass's next statement). s is the slot's span, 2 + w; a key's storage is the

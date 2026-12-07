@@ -886,7 +886,7 @@ var sigma = map[Op][2]int{
 	ORestrict: {2, 1}, OAssume: {1, 0}, OZero: {0, 1},
 	OCellRef: {-1, 1}, OCellFresh: {0, 1}, OCellGet: {1, 1}, OStorage: {1, 1},
 	OFn: {-1, 1}, OCellSet: {2, 0},
-	ONew: {1, 1}, ONewMap: {1, 1}, OFreeze: {1, 1},
+	ONew: {1, 1}, ONewMap: {1, 1}, OFreeze: {1, 1}, OCopyMap: {1, 1},
 }
 
 var subs = map[Op]int{OIf: 2, OLoop: 1, OBuild: 1, OBuildMap: 1, OTabulate: 1, OFn: 1}

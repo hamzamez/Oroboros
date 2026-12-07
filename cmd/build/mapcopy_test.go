@@ -1,0 +1,110 @@
+package main
+
+import (
+	"os"
+	"os/exec"
+	"strings"
+	"testing"
+
+	"oroboros/eval"
+	"oroboros/ir"
+)
+
+// The four programs of ADR 0216: a map of integers copied and written, its source unchanged; a map carried through a loop,
+// each round's copy written; a map keyed by strings copied, its keys the copy's own; a copy of a map a definition is given.
+const copyIntsSrc = `use io
+
+export fn main() {
+    m = { var m := map(16); m[1] := 10; m }
+    var c := m
+    c[1] := 11
+    c[2] := 22
+    io.print_int((case m[1] { 'some(v) -> v; 'none -> 0 }) * 100 + (case c[1] { 'some(v) -> v; 'none -> 0 }) + len(c) * 1000 + len(m) * 10000)
+}
+`
+
+const copyLoopSrc = `use io
+
+export fn main() {
+    m = loop i = 0, acc = { var e := map(16); e } {
+        i >= 5 -> acc
+        else -> again(i + 1, { var n := acc; n[i % 3] := ((case n[i % 3] { 'some(v) -> v; 'none -> 0 }) + 1) % 1000; n })
+    }
+    io.print_int((case m[0] { 'some(v) -> v; 'none -> 0 }) * 100 + (case m[1] { 'some(v) -> v; 'none -> 0 }) * 10 + len(m))
+}
+`
+
+const copyStringsSrc = `use io
+
+export fn main() {
+    m = { var m := map(16); m["a"] := 1; m["bb"] := 2; m }
+    var c := m
+    c["a"] := 10
+    c["ccc"] := 3
+    io.print_int((case m["a"] { 'some(v) -> v; 'none -> 0 }) * 1000 + (case c["a"] { 'some(v) -> v; 'none -> 0 }) * 10 + len(c) + len(m) * 100000)
+}
+`
+
+const copyParamSrc = `use io
+
+fn more(m ∈ Map(Int, Int)) (Int) {
+    var c := m
+    c[7] := 70
+    len(c) * 100 + (case m[7] { 'some(v) -> v; 'none -> 0 })
+}
+
+export fn main() {
+    m = { var m := map(16); m[1] := 10; m[2] := 20; m }
+    io.print_int(more(m) * 10 + len(m))
+}
+`
+
+// A MAP VALUE INTO A VAR IS A COPY (ADR 0216, hamza 2026-12-07: "if passed linear you can modify it, if not you can't and it
+// will be copied"): on every target the copy's writes leave its source as it was, the hosts' clones and windows' copy of the
+// table of cells, a string key copied with it. And the book's chapter 16 example, a map value lent to a definition that
+// inserts, its copy made at the write. THE PLANTED FAULTS: the copy sharing its source, and the answers change; on windows
+// the copy's table left frozen as its term answers it, and a live map's table typed as an array, each refused by W7.
+func TestAMapValueIntoAVarIsACopy(t *testing.T) {
+	want := map[string]string{copyIntsSrc: "13011", copyLoopSrc: "223", copyStringsSrc: "201103", copyParamSrc: "3002"}
+	targets := []string{"go", "windows"}
+	if _, err := exec.LookPath("node"); err == nil {
+		targets = append(targets, "js")
+	}
+	if _, err := exec.LookPath("javac"); err == nil {
+		targets = append(targets, "java")
+	}
+	for _, target := range targets {
+		for src, w := range want {
+			if got, err := runOn(t, src, target); err != nil || got != w {
+				t.Errorf("%s: %q, %v; want %s", target, got, err, w)
+			}
+		}
+	}
+	book, err := os.ReadFile("../../docs/book/code/state/map-value.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, target := range []string{"go", "windows"} {
+		if got, err := runOn(t, string(book), target); err != nil || got != "2 3 3 4" {
+			t.Errorf("chapter 16's map value on %s: %q, %v; want 2 3 3 4", target, got, err)
+		}
+	}
+	eval.PlantMapCopyShares = true
+	got, err := runOnMayFail(t, copyIntsSrc, "go")
+	eval.PlantMapCopyShares = false
+	if err == nil && got == "13011" {
+		t.Errorf("a copy sharing its source: Go still printed %q", got)
+	}
+	ir.PlantMapCopyFrozen = true
+	_, err = runOnMayFail(t, copyLoopSrc, "windows")
+	ir.PlantMapCopyFrozen = false
+	if err == nil || !strings.Contains(err.Error(), "W7") {
+		t.Errorf("the copy's table frozen: want W7's refusal, got %v", err)
+	}
+	ir.PlantLiveMapArrayTyped = true
+	_, err = runOnMayFail(t, string(book), "windows")
+	ir.PlantLiveMapArrayTyped = false
+	if err == nil || !strings.Contains(err.Error(), "W7") {
+		t.Errorf("a live map typed as an array: want W7's refusal, got %v", err)
+	}
+}

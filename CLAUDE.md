@@ -127,8 +127,10 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 book session's, late: §3.4; the balance 24.5 → 25.1 : 1; `-timing` 0.66× its baseline at 0977fea8, four compiles slower, every
 one a map program on windows, 2× since ADR 0215's growth, d4e6966c). Its plan (hamza's rule, a wrong answer first, then what a
 program needs; the gauntlet by his rule of the day, the same algorithm compared): 1. ~~a map program's compile on windows, by a
-profile first~~ done ([storagecall](gauntlet/results/storagecall-2026-12-07.md): a storage term that iterates a function decided once, 0.40–0.80×); then G4 and G3 to parity: G3's tally ~~1.25×~~ at its C, **0.98–0.99×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md): a store of "" into a zero table the identity); G4 1.08–1.13×, not the tuning (measured), its map's guarded cells a proof the decision does not fold and the slot count a quotient a cell could hold, compiler; 2. a map as a value (hamza: "if passed linear you can modify it, if not you can't and it will be copied"), then
-G3's tally written as Go's; 3. 5(c), proofs counted per definition; 4. findings 305 and 306; 5. the book's 310 (a case of a
+profile first~~ done ([storagecall](gauntlet/results/storagecall-2026-12-07.md): a storage term that iterates a function decided once, 0.40–0.80×); then G4 and G3 to parity: G3's tally ~~1.25×~~ at its C, **0.98–0.99×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md): a store of "" into a zero table the identity); G4 1.08–1.13×, not the tuning (measured), its map's guarded cells a proof the decision does not fold and the slot count a quotient a cell could hold, compiler; 2. ~~a map as a value (hamza: "if passed linear you can modify it, if not you can't and it will be copied")~~ done
+([mapvalue](gauntlet/results/mapvalue-2026-12-07.md), ADR 0216: a map value into a buffer its copy, the host's clone,
+copy-on-write at the first store), then G3's tally written as Go's; and a correct program it found refused, a table `var`
+adopting a fresh table its name still holds (P3); 3. 5(c), proofs counted per definition; 4. findings 305 and 306; 5. the book's 310 (a case of a
 choice's variant as a join point), 313, 314, and 312 when chosen (book.md B16); 6. ybc7289's compile, a kept function over
 numbers of N; 7. the merge's `ensure`, its run table; 8. the dialog as a value, decided (hamza, 2026-12-07: "B, with both recommendations", dialog-research §6): `windows/dialog`'s `box` over a record whose controls the library's functions make, a font an `Option`, the encoder the target's, `DialogBoxIndirectParamA` the target's own; 9. further Go
 packages, `cmd/build`'s test time; Q. `-timing` at the plan's end. Deliberately not next: G3's two passes fused (beyond
@@ -1145,7 +1147,7 @@ option (b), jswitch5b-2026-10-16).
 - **Every data form is a function whose domain differs** ([data.md](docs/spec/data.md)). `Array(V)` on
   `[0, len)`, indexing `t[i]` application ([tables.md](docs/spec/tables.md)); a graph `array { 2, 3 }`
   and a rule `array { e : k ∈ 0..n-1 }`; `Map(Int, V)` with a declared capacity, a read an `Option`
-  ([maps.md](docs/spec/maps.md)).
+  ([maps.md](docs/spec/maps.md)); a map value into a `var` its copy, made at the first store (ADR 0216).
 - **State is a binder of a block** (ADR 0047, 0052, 0058): `var b := array {…}` a buffer, `var m :=
   map(cap)` a map buffer, anything else a cell, written in program order (`b[i] := v`, `x := v`) with
   R0–R4 decided on each scope; S gives the core's threaded `build`; a cell becomes loop variables. A host
@@ -1508,6 +1510,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A range is a static set, `lo..hi` {k : lo ≤ k ≤ hi}, ∅ where lo > hi: erased by staging wherever it is (bound, passed, a loop's unchanging variable, a choice staging decides), refused where it would reach run time (a run-time choice of ranges, a run-time end) and ∅ has no `inf` or `sup`; Law S as erasure, sets as data (reflection) a maybe | [0213](docs/decisions/0213-a-range-is-a-static-set-and-erased-or-refused.md) |
 | Legality per instance, representation per shape: legality decided on each entry inlined; on LLVM a definition of several calls of one class in one entry (the word's values, no truth value read) kept as one function at the hull of its calls' facts; the entry staged again deciding nothing, its claims believed, its operations held by their application's node, its kept calls owing nothing; P4's net and the first staging continued where anything fails | [0214](docs/decisions/0214-legality-per-instance-representation-per-shape.md) |
 | A map's table grows with its contents, its capacity a bound: `map-grow` before each insert's claim, doubling past load ½ from at most 16 slots and never past `os.max_len`, a move to the release pass; a block whose fresh buffer result is stored into after it is not outlined | [0215](docs/decisions/0215-a-maps-table-grows-with-its-contents.md) |
+| A map value into a buffer is its copy, the host's clone (Go `maps.Clone`, the JVM's copy constructor, a JavaScript `Map`; the LLVM layer's table and its keys copied), made at the first store into a cell holding it; a live map's table a buffer | [0216](docs/decisions/0216-a-map-value-into-a-buffer-is-its-copy.md) |
 
 ## Build commands
 

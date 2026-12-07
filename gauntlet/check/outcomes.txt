@@ -699,7 +699,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted 086de3807c6ff08ced3b2f076862dbfb932709c8ad45d3a2963a2ce8e1397a69
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted f61b837134a9767b6fd3de7ebe1966865f6ac5b1bf484cd91f10128541958bf5
+== examples/map/words.oro windows emitted 50e14169ccd041118b3780b18451cdc0af606eb22ae5422e6d26b3bf45d43760
    note: gen-main: 103 of 103 integer operations bounded; 38 of 44 loop(s) proven terminating
 == examples/map/words.oro node emitted 00f0ce4783b835fa318fa294efd5fe665c3e461badfb01916a4a5231c926d6ca
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating

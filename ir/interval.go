@@ -1309,7 +1309,7 @@ func (a *intervals) stmt(s *Stmt) {
 		one(fact{v: ivTop, hasLn: true, ln: meetIV(args[0].v, rangeIV(0, a.maxLen)), hasEl: true, el: el})
 	case ONewMap:
 		one(fact{v: ivTop, el: ivBot, hasEl: true}) // empty: no cells
-	case OFreeze:
+	case OFreeze, OCopyMap: // a copy holds what its source holds
 		one(args[0])
 	case OBuildMap:
 		a.fs[s.Sub[0].Params[0]] = fact{v: ivTop, el: ivBot, hasEl: true} // empty: no cells

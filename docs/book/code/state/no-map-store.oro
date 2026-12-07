@@ -1,0 +1,9 @@
+use io
+
+fn add(m ∈ Map(Int, Int), k ∈ Int) { m[k] := 1 }
+
+export fn main() {
+    var m := map(16)
+    add(m, 3)
+    io.print_int(len(m))
+}

@@ -54,11 +54,29 @@ export fn main() {
 }
 `
 
+// overSrc writes a word, then "" over it, and "" into a cell still empty: the first a store, the second the zero table's
+// identity (ir/segtab.go's zero law).
+const overSrc = `use io
+use os
+
+export fn main() {
+    n = len(os.Args())
+    a = alloc(array { 97 + (k + n) % 3 : k ∈ 0..8 })
+    var ws := array { "" : _ ∈ 0..3 }
+    ws[0] := ascii(a, 0, 3)
+    ws[1] := ascii(a, 3, 3)
+    ws[2] := ""
+    ws[1] := ""
+    io.print_int((if ws[0] == "" { 0 } else { 100 }) + (if ws[1] == "" { 0 } else { 10 }) + (if ws[2] == "" { 0 } else { 1 }))
+}
+`
+
 // A TABLE OF WORDS OF ONE TEXT IS THE TABLE OF THEIR SEGMENTS (ir/segtab.go): windows answers as Go does, the words read
 // through the text and copied only where the map keeps one. THE PLANTED FAULT rewrites a table whose words are of two
-// texts, every pair read in the first: the second text's word is read in the wrong one, and the answer changes.
+// texts, every pair read in the first: the second text's word is read in the wrong one, and the answer changes; and every
+// store of "" deleted (the zero law where the table is not zero): a word written over with "" keeps.
 func TestATableOfWordsIsTheTableOfTheirSegments(t *testing.T) {
-	for _, src := range []string{segWordsSrc, twoTextsSrc} {
+	for _, src := range []string{segWordsSrc, twoTextsSrc, overSrc} {
 		want, err := runOn(t, src, "go")
 		if err != nil {
 			t.Fatal(err)
@@ -76,5 +94,12 @@ func TestATableOfWordsIsTheTableOfTheirSegments(t *testing.T) {
 	ir.PlantSegmentAnyText = false
 	if err == nil && got == "1 1" {
 		t.Errorf("with words of two texts read in one: windows still printed %q", got)
+	}
+	// every store of "" deleted, as if the table were zero wherever one is stored: the word written over keeps
+	ir.PlantZeroAnyEmpty = true
+	got, err = runOn(t, overSrc, "windows")
+	ir.PlantZeroAnyEmpty = false
+	if err == nil && got == "100" {
+		t.Errorf(`with every "" store deleted: windows still printed %q`, got)
 	}
 }

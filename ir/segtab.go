@@ -240,6 +240,115 @@ func segmentTable(f *Func, born V) bool {
 	} else {
 		return false
 	}
+	// A STORE OF "" WHERE THE TABLE IS STILL ZERO IS THE IDENTITY (zerofill-2026-12-07): a pair's zero, (0, 0), is "", and
+	// `new` is the zero table, so fill(0) ∘ zero = zero. The zero values are a greatest fixed point: the fresh table; a store
+	// of "" into a zero one; a loop's carried table whose initial value and every back edge are zero, and its result where
+	// every break is; a π of a zero one. A store into a zero table is deleted, its result its table, and the loop that did
+	// only that is empty (`array { "" : _ ∈ 0..n }`, 2(n + 1) stores a call where `new` is already the table).
+	isEmpty := func(v V) bool {
+		d := defs[v]
+		return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KStr && d.Lit.Str == ""
+	}
+	zero := map[V]bool{}
+	for v := range class {
+		zero[v] = true // optimistic, then the violators removed
+	}
+	// each loop's carried positions: what its body's continues and breaks pass, not a nested loop's
+	type carried struct{ conts, breaks [][]V }
+	loops := map[*Stmt]*carried{}
+	var exits func(r *Region, c *carried)
+	exits = func(r *Region, c *carried) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op != OLoop {
+				for _, sub := range s.Sub {
+					exits(sub, c)
+				}
+			}
+		}
+		switch r.T {
+		case TContinue:
+			c.conts = append(c.conts, r.Args)
+		case TBreak:
+			c.breaks = append(c.breaks, r.Args)
+		case TBranch:
+			exits(r.Then, c)
+			exits(r.Else, c)
+		}
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OLoop && len(s.Sub) == 1 {
+				c := &carried{}
+				exits(s.Sub[0], c)
+				loops[s] = c
+			}
+		}
+	})
+	zeroStore := func(s *Stmt) bool { return isEmpty(s.Args[2]) && (zero[s.Args[0]] || PlantZeroAnyEmpty) }
+	for changed := true; changed; {
+		changed = false
+		drop := func(v V) {
+			if zero[v] {
+				delete(zero, v)
+				changed = true
+			}
+		}
+		f.Walk(func(r *Region) {
+			for _, p := range r.Pis {
+				if !zero[p.Of] {
+					drop(p.V)
+				}
+			}
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				switch {
+				case s.Op == OSet && len(s.Args) == 3 && class[s.Args[0]]:
+					if !zeroStore(s) {
+						drop(s.Res[0])
+					}
+				case s.Op == OLoop && len(s.Sub) == 1:
+					c := loops[s]
+					for j, p := range s.Sub[0].Params {
+						ok := j < len(s.Args) && zero[s.Args[j]]
+						for _, a := range c.conts {
+							ok = ok && j < len(a) && zero[a[j]]
+						}
+						if !ok {
+							drop(p)
+						}
+					}
+					for j, v := range s.Res {
+						ok := len(c.breaks) > 0
+						for _, a := range c.breaks {
+							ok = ok && j < len(a) && zero[a[j]]
+						}
+						if !ok {
+							drop(v)
+						}
+					}
+				default:
+					for _, v := range s.Res {
+						if v != born {
+							drop(v)
+						}
+					}
+				}
+			}
+		})
+	}
+	ren := map[V]V{}
+	{
+		kept := sets[:0]
+		for _, k := range sets {
+			if s := &k.r.Stmts[k.i]; zeroStore(s) {
+				ren[s.Res[0]] = s.Args[0]
+				del[k] = true
+				continue
+			}
+			kept = append(kept, k)
+		}
+		sets = kept
+	}
 	// each store, the pair
 	asciiUses := map[V]int{}
 	f.Walk(func(r *Region) {
@@ -319,8 +428,37 @@ func segmentTable(f *Func, born V) bool {
 			q.Stmts = out
 		}
 	})
+	if len(ren) > 0 {
+		to := func(v V) V {
+			for {
+				u, ok := ren[v]
+				if !ok {
+					return v
+				}
+				v = u
+			}
+		}
+		f.Walk(func(q *Region) {
+			for i := range q.Stmts {
+				for j, a := range q.Stmts[i].Args {
+					q.Stmts[i].Args[j] = to(a)
+				}
+			}
+			for j, a := range q.Args {
+				q.Args[j] = to(a)
+			}
+			q.Cond = to(q.Cond)
+			for j := range q.Pis {
+				q.Pis[j].Of, q.Pis[j].Other = to(q.Pis[j].Of), to(q.Pis[j].Other)
+			}
+		})
+	}
 	return true
 }
+
+// PlantZeroAnyEmpty deletes every store of "" into a table of words, as if the table were zero wherever one is stored: a word
+// a program writes over with "" keeps the word, and the answer changes (TestATableOfWordsIsTheTableOfTheirSegments).
+var PlantZeroAnyEmpty bool
 
 // PlantSegmentTablesOff keeps every table of words a table of copies, as before: G3's 65,536 words a call made and freed.
 var PlantSegmentTablesOff bool

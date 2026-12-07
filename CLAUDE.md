@@ -127,8 +127,7 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 book session's, late: §3.4; the balance 24.5 → 25.1 : 1; `-timing` 0.66× its baseline at 0977fea8, four compiles slower, every
 one a map program on windows, 2× since ADR 0215's growth, d4e6966c). Its plan (hamza's rule, a wrong answer first, then what a
 program needs; the gauntlet by his rule of the day, the same algorithm compared): 1. ~~a map program's compile on windows, by a
-profile first~~ done ([storagecall](gauntlet/results/storagecall-2026-12-07.md): a storage term that iterates a function decided once, 0.40–0.80×); then G4 and G3 to parity (G4 1.08×, our map's tuning against a person's; G3's tally 1.25×, its words' segments
-read back); 2. a map as a value (hamza: "if passed linear you can modify it, if not you can't and it will be copied"), then
+profile first~~ done ([storagecall](gauntlet/results/storagecall-2026-12-07.md): a storage term that iterates a function decided once, 0.40–0.80×); then G4 and G3 to parity: G3's tally ~~1.25×~~ at its C, **0.98–0.99×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md): a store of "" into a zero table the identity); G4 1.08–1.13×, not the tuning (measured), its map's guarded cells a proof the decision does not fold and the slot count a quotient a cell could hold, compiler; 2. a map as a value (hamza: "if passed linear you can modify it, if not you can't and it will be copied"), then
 G3's tally written as Go's; 3. 5(c), proofs counted per definition; 4. findings 305 and 306; 5. the book's 310 (a case of a
 choice's variant as a join point), 313, 314, and 312 when chosen (book.md B16); 6. ybc7289's compile, a kept function over
 numbers of N; 7. the merge's `ensure`, its run table; 8. the dialog as a value, decided (hamza, 2026-12-07: "B, with both recommendations", dialog-research §6): `windows/dialog`'s `box` over a record whose controls the library's functions make, a font an `Option`, the encoder the target's, `DialogBoxIndirectParamA` the target's own; 9. further Go
@@ -152,7 +151,7 @@ GlobalFree and FINDTEXTEXA's raw form to be left the target's own with item 3);
 11. finding 305, an entry point's result typed by its declared set (the IR's text and windows32's export ABI); 12. finding 306,
 a set of tables of a fixed length; 13. a map as a value, as a table is (hamza: "if passed linear you can modify it, if not you
 can't and it will be copied"): read-only where passed plain, written where `linear`, copied into a `var`; 14. ~~a table of
-Strings' drop glue (containment-research §7, G3's 7 MB a call)~~ done ([strtab](gauntlet/results/strtab-2026-12-07.md)); 15. (upsert-2026-12-07, by hamza's rule of the day) G3's tally at 1.25× the C of
+Strings' drop glue (containment-research §7, G3's 7 MB a call)~~ done ([strtab](gauntlet/results/strtab-2026-12-07.md)); 15. (upsert-2026-12-07, by hamza's rule of the day) G3's tally at 1.25× (0.98× since zerofill) the C of
 its own algorithm (hamza: "same algorithms are compared. if we can't write the same algorithm then that is something to
 discuss"): the words' segments read back; G4's 1.08×, our map's realization against a person's tuning of the same algorithm
 (a key's length in its slot, the load factor, the start), to be profiled; beyond parity, the two passes fused, a table written
@@ -987,7 +986,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
   seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, **1.08×** since
   [upsert](gauntlet/results/upsert-2026-12-07.md) (a read and the insert after it of one key one probe; 1.32× since [mapgrow](gauntlet/results/mapgrow-2026-12-07.md), a map's table grown with its contents, ADR 0215; a word copied only where the map keeps it, [wordview](gauntlet/results/wordview-2026-12-07.md); its working set flat, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md)), 12.9× at first; G3's tally since
-  [g3tally](gauntlet/results/g3tally-2026-12-07.md), **1.25×** a person's C of the same algorithm, the words first then the table (hamza, 2026-12-07: "same algorithms are compared"), since [upsert](gauntlet/results/upsert-2026-12-07.md);
+  [g3tally](gauntlet/results/g3tally-2026-12-07.md), **0.98–0.99×** a person's C of the same algorithm since [zerofill](gauntlet/results/zerofill-2026-12-07.md), the words first then the table (hamza, 2026-12-07: "same algorithms are compared"); 1.25× since [upsert](gauntlet/results/upsert-2026-12-07.md);
   against the one-pass C 1.72× then, 1.96× since [segtab](gauntlet/results/segtab-2026-12-07.md) (a table of words of
   one text held as their segments; its working set flat since [strtab](gauntlet/results/strtab-2026-12-07.md), 4.30× at first); G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime

@@ -39,7 +39,8 @@ count runs since g4win-2026-12-07, as the language's own map against `wordcount_
 `g4-wc-hand`): 12.9× its C at first, 1.32× since mapgrow-2026-12-07 (a map's table grown with its contents, ADR 0215), 1.08× since upsert-2026-12-07
 (a read and the insert after it of one key one probe). Generic's tally (`g3-tally-gen`) is timed against
 `tally_fields_hand` (`g3-tally-hand`), the same algorithm in C (hamza, 2026-12-07: "same algorithms are compared"): the
-words first, as Go's reference makes them with `strings.Fields`, then the same table over them. 1.25× since upsert-2026-12-07;
+words first, as Go's reference makes them with `strings.Fields`, then the same table over them. 1.25× since upsert-2026-12-07 and 0.98–0.99× since zerofill-2026-12-07 (its table of words no longer filled with the
+zeros it held);
 against the one-pass `wordcount_hand`, which counts without the table of words, it was 4.30× at first and 1.72× then.
 
 The MASM files beside these (`sieve.asm`, `bigarith.asm`, `karatsuba.asm`) are earlier

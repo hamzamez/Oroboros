@@ -8070,3 +8070,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/map/words.oro windows`
 - emitted text changed — `examples/native/generic-win.oro windows`
 - emitted text changed — `examples/native/wordcount-win.oro windows`
+
+## 2026-12-07 — on 8f4e1c8c, with uncommitted changes
+
+**Reason:** a store of "" into a zero table is the identity (zerofill-2026-12-07): G3's tally 0.76x, at its C
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2458 of 2784 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/native/generic-win.oro windows`

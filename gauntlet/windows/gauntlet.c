@@ -323,7 +323,7 @@ NOINLINE int64_t wordcount_hand(const unsigned char *src, int n) {
 // them (counts[w]++). wordcount_hand counts in one pass, G4's algorithm; this is G3's two.
 typedef struct { const unsigned char *w; int len; } wcword;
 NOINLINE int64_t tally_fields_hand(const unsigned char *src, int n) {
-    wcword *ws = malloc(((size_t)n / 2 + 1) * sizeof(wcword));
+    wcword *ws = calloc((size_t)n + 1, sizeof(wcword)); // n + 1 words, zero, as the program's `array { "" : _ ∈ 0..n }`
     int nw = 0, i = 0;
     while (i < n) {
         if (src[i] == ' ') { i++; continue; }

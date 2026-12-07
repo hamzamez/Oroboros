@@ -105,7 +105,7 @@ rejected and why.
 
 | | how | the numbers |
 |---|---|---|
-| **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **1.25×** ([upsert](gauntlet/results/upsert-2026-12-07.md)) |
+| **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
 | **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **15,633 of 15,635** integer operations in the corpus proven, each instance counted; the two left are a host map's count |
 | **loops stop** | size-change termination | **2,458 of 2,784** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 112 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
@@ -152,7 +152,8 @@ is classified after a profile: the memory model's, something not built yet, or t
 
 1. ~~Map programs compile twice as slowly on Windows since a map's table grows with its contents~~ done: the growth and the
    drop of a map's keys are each one function, decided once ([storagecall](gauntlet/results/storagecall-2026-12-07.md));
-   next the two Windows benchmark gaps to parity.
+   the generic tally is now at its C, 0.98× ([zerofill](gauntlet/results/zerofill-2026-12-07.md)); word frequency, 1.08–1.13×,
+   next: its map's cells guarded where a proof would remove the guard.
 2. A map as a value, as a table is: read-only where passed plain, written where `linear`, copied
    into a `var`.
 3. Proofs counted once per definition.

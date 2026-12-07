@@ -1999,6 +1999,42 @@ func (a *intervals) narrowAssumed(x V, rel string, o iv) {
 		return
 	}
 	a.fs[x].v = narrowIV(a.fs[x].v, rel, o)
+	// A QUOTIENT'S OPERAND, by the preimage. y >> k = ⌊y / 2^k⌋ is monotone on ℤ, so y >> k ∈ [l, h] iff
+	// y ∈ [l·2^k, h·2^k + 2^k − 1]; and y / c, c ≥ 1, truncates toward 0, monotone too, its preimage of [l, h] the same
+	// but at a negative h, whose top is h·c, and at a non-positive l, whose bottom is l·c − (c − 1). An end at infinity
+	// stays there. What bounds len(t) / 2, a table of pairs' length over its flat table (finding 311), bounds len(t)
+	// itself, and with it every later read of it.
+	if d := a.def[x]; d != nil && (d.Op == OShr || d.Op == ODiv) && len(d.Args) == 2 {
+		k, ok := a.constOf(d.Args[1])
+		c, floor := k, d.Op == OShr
+		if floor {
+			ok = ok && k >= 0 && k <= 62
+			c = int64(1) << k
+		}
+		if n := a.fs[x].v; ok && c >= 1 && c <= 1<<62 && !n.bot {
+			scale, top := ei(c), ei(c-1)
+			if PlantQuotientPreimageNarrow {
+				top = ei(0)
+			}
+			pre := iv{nlo: n.nlo, phi: n.phi}
+			ok := true
+			if !n.nlo {
+				pre.lo, ok = n.lo.mul(scale)
+				if ok && !floor && n.lo.sign() <= 0 {
+					pre.lo, ok = pre.lo.sub(top)
+				}
+			}
+			if ok && !n.phi {
+				pre.hi, ok = n.hi.mul(scale)
+				if ok && (floor || n.hi.sign() >= 0) {
+					pre.hi, ok = pre.hi.add(top)
+				}
+			}
+			if ok {
+				a.narrowAssumed(d.Args[0], "eq", pre)
+			}
+		}
+	}
 	// A π-PARAMETER IS ITS SOURCE, renamed on an arm, so what an assumption
 	// says of it, it says of the source: `assume c` holds at its point on every
 	// execution, and the two names denote one value. A conjunction's second
@@ -3821,3 +3857,8 @@ var PlantEnsureAffineUnread bool
 // PlantParamlessLoopHalts records no back edge of a loop with no variables, as before: its continue read as a dead arm and
 // the loop as halting (TestADivergentLoopIsNotProven).
 var PlantParamlessLoopHalts bool
+
+// PlantQuotientPreimageNarrow takes the preimage of y / c ∈ [l, h] (or y >> k, c = 2^k) as [l·c, h·c], losing the c − 1 values whose
+// quotient is h: a table of pairs' flat length assumed one shorter than its `where` allows (ir/interval.go, narrowAssumed;
+// cmd/gen's TestAQuotientsBoundIsItsOperands).
+var PlantQuotientPreimageNarrow bool

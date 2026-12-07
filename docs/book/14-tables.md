@@ -1499,10 +1499,10 @@ export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000
 <!-- gen go docs/book/code/tables/pairs.oro -->
 ```go
 …
-func TablesArea(v0 []byte) *big.Int {
+func TablesArea(v0 []byte) int {
 …
-        if (v13 < (len(v0) >> 1)) {
-            v42l, v42c := bits.Add64(v15, uint64((int(v0[(2 * v13)]) * int(v0[((2 * v13) + 1)]))), 0)
+        if (v9 < (len(v0) >> 1)) {
+            v10 = (v10 + (int(v0[(2 * v9)]) * int(v0[((2 * v9) + 1)])))
 …
 ```
 
@@ -1512,13 +1512,11 @@ to end. Pair `i` is at positions `2 * i` and `2 * i + 1`, and the number of pair
 byte count halved (`>> 1`). It is §14.11's grid, two wide, worked out for you, with every
 index proven from the one guard `i < len(sides)`.
 
-One thing in that listing is not as it should be, and it is the compiler's doing, not the
-program's. The sum is at most a thousand pairs of at most 10,000 each, ten million, which fits a
-word many times over; and yet the function returns a `*big.Int` and adds with a carry
-(`bits.Add64`). The header's `len(sides) <= 1000` is about the table of pairs, the compiler
-counts trips by the flat table of bytes, and today it does not carry the one bound over to the
-other. So it cannot bound the sum, and does the safe thing: it holds it exactly. The answer is
-right; the code is slower than it need be. The end of the chapter lists it.
+The sum is a plain `int`. It is at most a thousand pairs of at most 10,000 each, ten million,
+and the compiler knows it: the header's `len(sides) <= 1000` is about the table of pairs, which
+is the byte count halved, so it bounds the byte count too, `len(v0) <= 2001` (a half is at most
+1000 exactly when the whole is at most 2 · 1000 + 1). From that bound come the loop's trips, and
+from the trips the sum's.
 
 Chapter 11's pattern takes a pair apart by name, here as anywhere:
 
@@ -1535,10 +1533,10 @@ export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000
 <!-- gen go docs/book/code/tables/pairs-named.oro -->
 ```go
 …
-func TablesArea(v0 []byte) *big.Int {
+func TablesArea(v0 []byte) int {
 …
-        if (v13 < (len(v0) >> 1)) {
-            v38l, v38c := bits.Add64(v15, uint64((int(v0[(2 * v13)]) * int(v0[((2 * v13) + 1)]))), 0)
+        if (v9 < (len(v0) >> 1)) {
+            v10 = (v10 + (int(v0[(2 * v9)]) * int(v0[((2 * v9) + 1)])))
 …
 ```
 
@@ -1715,9 +1713,6 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 
 Not built, each waiting for a program that needs it:
 
-- **A length bound on a table of pairs, carried to its flat form** (§14.11): `where len(sides) <=
-  1000` does not yet bound a loop over the pairs, so a sum over them is held past the word where
-  a sum over a table of plain integers is not. The earlier compiler proved it.
 - **A table of tables made by a rule, received, or built** (§14.12): one written out as a list
   works. On the hosts that have their own tables of tables it is a matter of saying so; on
   Windows it needs storage inside storage, with each inner table released at the right moment.

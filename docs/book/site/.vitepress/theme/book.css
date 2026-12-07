@@ -54,3 +54,41 @@
 .vp-doc table:has(th:nth-child(10)) td { padding: 6px 5px; }
 /* A long piece of code in a cell may break, so the table stays inside the page. */
 .vp-doc td code, .vp-doc th code { white-space: normal; overflow-wrap: anywhere; }
+
+/* On a narrow page a label keeps its words whole: the file's name goes to a second line or is cut. */
+.vp-doc .cap { flex-wrap: wrap; row-gap: 0; }
+.cap-what, .cap-target { white-space: nowrap; }
+.cap-file { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A long formula in a sentence may break, so the page never scrolls sideways. */
+.vp-doc :not(pre) > code { overflow-wrap: anywhere; }
+
+/* The reader's text size (TextSize.vue): the chapter's body scaled, its width unchanged. */
+.vp-doc { zoom: var(--book-scale, 1); }
+.text-size { display: flex; align-items: center; margin-left: 8px; }
+.text-size button {
+  width: 30px; height: 36px; line-height: 36px; text-align: center;
+  font-weight: 600; color: var(--vp-c-text-2); transition: color 0.2s;
+}
+.text-size button:hover:not(:disabled) { color: var(--vp-c-text-1); }
+.text-size button:disabled { opacity: 0.35; cursor: default; }
+.text-size .ts-small { font-size: 12px; }
+.text-size .ts-large { font-size: 18px; }
+
+/* An indented block (a formula set apart) is a plain pre: give it a code block's box, and its own scroll. */
+.vp-doc pre:not(.shiki) {
+  margin: 16px 0;
+  padding: 14px 20px;
+  overflow-x: auto;
+  border-radius: 8px;
+  background: var(--vp-code-block-bg);
+  font-size: var(--vp-code-font-size);
+  line-height: var(--vp-code-line-height);
+}
+.vp-doc pre:not(.shiki) > code { color: var(--vp-code-block-color); }
+
+/* A phone's blocks run edge to edge by a negative margin, which the reader's scale would enlarge. */
+@media (max-width: 639px) {
+  .vp-doc .cap { margin-left: calc(-24px / var(--book-scale, 1)); margin-right: calc(-24px / var(--book-scale, 1)); }
+  .vp-doc div[class*='language-'] { margin-left: calc(-24px / var(--book-scale, 1)); margin-right: calc(-24px / var(--book-scale, 1)); }
+}

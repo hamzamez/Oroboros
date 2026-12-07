@@ -8040,3 +8040,18 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/native/generic-win.oro windows`
+
+## 2026-12-07 — on b2d510ff, with uncommitted changes
+
+**Reason:** a read and the insert after it of one key one probe on windows (upsert-2026-12-07): G4 1.34x -> 1.08x, G3's tally 2.02x -> 1.72x, nine proven loops fewer
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2461 of 2787 loops proven. compiler pass, differential pass, tooling pass.
+
+6 change(s):
+
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- compiler output changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`
+- compiler output changed — `examples/native/wordcount-win.oro windows`

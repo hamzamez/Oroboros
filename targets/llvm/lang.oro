@@ -575,16 +575,40 @@ module lang {
         }
     }
 
+    // UPSERT, a read and the insert after it of one key fused into one probe (maps.go): k's slot claimed as CLAIM does,
+    // its cell x answered as x where k was there, as σ(x) = −x − 2 where the probe claimed it, and −1 for a full table.
+    // σ is an involution of ℤ taking the cells, all at least 2, below −1, so the answer is injective: its sign is FIND's
+    // tag (MAPW_TAG reads it), its payload FIND's (MAPW_AT is 0 below 0), and MAPW_SLOT takes σ back for the insert.
+    pub fn mapw_upsert(t ∈ Array(Int) linear, k ∈ Int, w ∈ 1..2^8) {
+        n = mapw_n(t, w)
+        loop i = 0 {
+            i >= n || n < 1 || n > 2^46 -> -1
+            map_at(t, (2 + w) * map_slot(n, k, i)) == 0 -> {
+                u = (2 + w) * map_slot(n, k, i)
+                case {
+                    u < 0 || u + 1 + w >= len(t) -> -1
+                    else -> { t[u] := 1; t[u + 1] := k; map_more(t); -u - 4 }
+                }
+            }
+            map_at(t, (2 + w) * map_slot(n, k, i) + 1) == k -> {
+                x = (2 + w) * map_slot(n, k, i) + 2
+                if x >= 0 && x + w < len(t) { x } else { -1 }
+            }
+            else -> again(i + 1)
+        }
+    }
+    pub fn mapw_slot(r ∈ -(2 + 2^8) * 2^46 - 2..(2 + 2^8) * 2^46) (-1..(2 + 2^8) * 2^46) { if r >= -1 { r } else { -r - 2 } }
+
     // a component's store and load at cell x + j; the store is the identity
     // where no slot was claimed, the load 0 where none was found
     pub fn mapw_set(t ∈ Array(Int) linear, x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8, v ∈ Int) {
         if x >= 0 && x + j < len(t) { t[x + j] := v } else { () }
     }
-    pub fn mapw_at(t ∈ Array(Int), x ∈ -1..(2 + 2^8) * 2^46, j ∈ 0..2^8) (Int) {
+    pub fn mapw_at(t ∈ Array(Int), x ∈ -(2 + 2^8) * 2^46 - 2..(2 + 2^8) * 2^46, j ∈ 0..2^8) (Int) {
         if x < 0 { 0 } else { map_at(t, x + j) }
     }
     // the option's tag: 0 present, 1 absent (ADR 0042)
-    pub fn mapw_tag(x ∈ -1..(2 + 2^8) * 2^46) (0..1) { if x < 0 { 1 } else { 0 } }
+    pub fn mapw_tag(x ∈ -(2 + 2^8) * 2^46 - 2..(2 + 2^8) * 2^46) (0..1) { if x < 0 { 1 } else { 0 } }
 
     // |dom m| and the keys, ascending, at stride 2 + w
     pub fn mapw_size(t ∈ Array(Int), w ∈ 1..2^8) (0..2^63-1) { map_size(t) }
@@ -640,6 +664,26 @@ module lang {
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
                     else -> { t[u] := 1; t[u + 1] := str.address(k); map_more(t); u + 2 }
+                }
+            }
+            eq_string(maps_key(t, (2 + w) * map_slot(n, h, i) + 1), k) -> {
+                x = (2 + w) * map_slot(n, h, i) + 2
+                if x >= 0 && x + w < len(t) { x } else { -1 }
+            }
+            else -> again(i + 1)
+        }
+    }
+
+    pub fn maps_upsert(t ∈ Array(Int) linear, k ∈ String, w ∈ 1..2^8) {
+        n = mapw_n(t, w)
+        h = maps_hash(k)
+        loop i = 0 {
+            i >= n || n < 1 || n > 2^46 -> -1
+            map_at(t, (2 + w) * map_slot(n, h, i)) == 0 -> {
+                u = (2 + w) * map_slot(n, h, i)
+                case {
+                    u < 0 || u + 1 + w >= len(t) -> -1
+                    else -> { t[u] := 1; t[u + 1] := str.address(k); map_more(t); -u - 4 }
                 }
             }
             eq_string(maps_key(t, (2 + w) * map_slot(n, h, i) + 1), k) -> {

@@ -318,6 +318,54 @@ NOINLINE int64_t wordcount_hand(const unsigned char *src, int n) {
     return (s << 21) + used;
 }
 
+// The same count as Go's G3 and G4 references write it (strings.Fields, then counts[w]++): the words first, each a
+// pointer into the text and a length, then the table over them. A measurement beside wordcount_hand, which has no
+// table of words: the cost of the program's two passes, written by a person (upsert-2026-12-07).
+typedef struct { const unsigned char *w; int len; } wcword;
+NOINLINE int64_t tally_fields_hand(const unsigned char *src, int n) {
+    wcword *ws = malloc(((size_t)n / 2 + 1) * sizeof(wcword));
+    int nw = 0, i = 0;
+    while (i < n) {
+        if (src[i] == ' ') { i++; continue; }
+        int e = i + 1;
+        while (e < n && src[e] != ' ') e++;
+        ws[nw].w = src + i; ws[nw].len = e - i; nw++;
+        i = e;
+    }
+    int cap = 1024, used = 0;
+    wcslot *t = calloc((size_t)cap, sizeof(wcslot));
+    for (int x = 0; x < nw; x++) {
+        const unsigned char *w = ws[x].w;
+        int len = ws[x].len;
+        uint64_t h = fnv1a(w, len);
+        int k = (int)(h & (uint64_t)(cap - 1));
+        while (t[k].w && !(t[k].len == len && memcmp(t[k].w, w, (size_t)len) == 0)) k = (k + 1) & (cap - 1);
+        if (t[k].w) t[k].count++;
+        else {
+            t[k].w = w; t[k].len = len; t[k].count = 1;
+            if (++used * 4 > cap * 3) {
+                int old = cap;
+                wcslot *o = t;
+                cap *= 2;
+                t = calloc((size_t)cap, sizeof(wcslot));
+                for (int j = 0; j < old; j++) {
+                    if (!o[j].w) continue;
+                    int q = (int)(fnv1a(o[j].w, o[j].len) & (uint64_t)(cap - 1));
+                    while (t[q].w) q = (q + 1) & (cap - 1);
+                    t[q] = o[j];
+                }
+                free(o);
+            }
+        }
+    }
+    int64_t s = 0;
+    for (int j = 0; j < cap; j++)
+        if (t[j].w) s = (s + t[j].count * t[j].count) % 1000000007;
+    free(t);
+    free(ws);
+    return (s << 21) + used;
+}
+
 // ------------------------------------------------------------------ inputs
 static f64tab *small_a, *small_b, *vec_a, *vec_b, *stencil_src, *stencil_dst, *search_arr;
 static bytetab *tok_doc, *tree_doc, *wc_text;
@@ -393,6 +441,7 @@ static void c_tree_gen(void) { sink_i = tree_measure(tree_doc); }
 static void c_wc_hand(void) { sink_i = wordcount_hand(wc_text->b, (int)wc_text->n); }
 static void c_wc_gen(void) { sink_i = wc_wordcount(wc_text); }
 static void c_tally_gen(void) { sink_i = native_tally(wc_text); }
+static void c_tally_fields(void) { sink_i = tally_fields_hand(wc_text->b, (int)wc_text->n); }
 
 static const struct { const char *name; void (*run)(void); } cases[] = {
     {"g1-dot1024-hand", c_dot1024_hand}, {"g1-dot1024-gen", c_dot1024_gen},
@@ -406,7 +455,7 @@ static const struct { const char *name; void (*run)(void); } cases[] = {
     {"g7-tok-hand", c_tok_hand}, {"g7-tok-gen", c_tok_gen},
     {"tree-stack-hand", c_tree_stack}, {"tree-calloc-hand", c_tree_calloc}, {"tree-gen", c_tree_gen},
     {"g4-wc-hand", c_wc_hand}, {"g4-wc-gen", c_wc_gen},
-    {"g3-tally-hand", c_wc_hand}, {"g3-tally-gen", c_tally_gen},
+    {"g3-tally-hand", c_wc_hand}, {"g3-tally-fields", c_tally_fields}, {"g3-tally-gen", c_tally_gen},
 };
 #define NCASES (int)(sizeof cases / sizeof cases[0])
 
@@ -488,6 +537,7 @@ static void check(const char *dir) {
     want_i64(dir, "wordcount", "hand", wordcount_hand(wc_text->b, (int)wc_text->n), 1);
     want_i64(dir, "wordcount", "gen", wc_wordcount(wc_text), 1);
     want_i64(dir, "wordcount", "g3 tally", native_tally(wc_text), 1);
+    want_i64(dir, "wordcount", "g3 fields", tally_fields_hand(wc_text->b, (int)wc_text->n), 1);
     // The malformed and edge documents the Go agreement tests use, generated
     // against hand-written: the tokenizer at four sizes and seven bad inputs.
     static const char *odd[] = {"]", "{\"a\":1", "[}", "{]", "\x01", "[[[[1]]]]", "", "[1,2]", "{\"a\":[1,2],\"b\":true}"};

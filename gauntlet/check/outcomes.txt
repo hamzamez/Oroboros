@@ -699,8 +699,8 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted 086de3807c6ff08ced3b2f076862dbfb932709c8ad45d3a2963a2ce8e1397a69
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted c88c32a55aa2aa1a98f4287b8d84de3bfbb9d7633253766ae2871bfa2ebf475a
-   note: gen-main: 103 of 103 integer operations bounded; 41 of 47 loop(s) proven terminating
+== examples/map/words.oro windows emitted d50857732f81e677ec27221fcdca4ba455b2d2ef606925674061a12746122760
+   note: gen-main: 103 of 103 integer operations bounded; 38 of 44 loop(s) proven terminating
 == examples/map/words.oro node emitted 00f0ce4783b835fa318fa294efd5fe665c3e461badfb01916a4a5231c926d6ca
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/match/runs.oro go emitted 30530215149aaf765553609fade8e5fe7636a53f17c6c51fbf7dd5834108d5e1
@@ -833,9 +833,9 @@
 == examples/native/generic-win.oro java emitted b8e84b3aa908eb69bc8e6766abfea976b39ffa5f6bb88c4ebc1b1e5a5577a6b9
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/native/generic-win.oro windows emitted d7b9b7174a14412170cc547a7bd36bf91294fe24f912f34575490e88ecc3dd00
+== examples/native/generic-win.oro windows emitted 78cad6b9c7c5192176f7edaa828b2e3b11ab1f0aa0e1db9889326f51af05daef
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: gen-tally: 16 of 16 integer operations bounded; 30 of 33 loop(s) proven terminating
+   note: gen-tally: 16 of 16 integer operations bounded; 27 of 30 loop(s) proven terminating
 == examples/native/header-win.oro go refused
    gen: examples/native/header-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
@@ -1081,8 +1081,8 @@
    note: gen-wordcount: 14 of 14 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-win.oro java emitted 8c5ea8da8f345d015cd4f672c7fd3f353c58486f358dc74462380e1123d22781
    note: gen-wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/native/wordcount-win.oro windows emitted b76fb1d538479ac9775c714f9c478ed2ba4aa20a6d3900f8a450f2bced4a392b
-   note: gen-wordcount: 11 of 11 integer operations bounded; 28 of 31 loop(s) proven terminating
+== examples/native/wordcount-win.oro windows emitted a3d35e310b15623b0a0e51c30bf264a3460a65905ac2418b29b5a4eea485b496
+   note: gen-wordcount: 11 of 11 integer operations bounded; 25 of 28 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/closest.oro browser emitted b2d2b1e9d09991e36b1fef29d767cc5dc336a0de0869187b969d095967b64d59

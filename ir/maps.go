@@ -227,9 +227,41 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		}
 		return res, the
 	}
+	// A READ AND THE INSERT AFTER IT, ONE PROBE: `m[k] := f(m[k])` asks the one table about the one key twice, and where
+	// nothing between the two statements mentions the map or the key, the insert's slot is the one the read's probe passed
+	// through. So the pair is one upsert on the grown table (growing is the identity on the map, so the read's answer is
+	// FIND's on it), the read's tag and payload read off its answer, and the insert's components stored at the slot it
+	// encodes, with no growth or probe of its own. upserts maps the insert's index to the table and the answer.
+	type upsert struct{ t, r V }
+	pairs := func(r *Region) map[int]int {
+		at := map[int]int{}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != ORead || !wide(s.Args[0]) {
+				continue
+			}
+			m, k := s.Args[0], s.Args[1]
+			for j := i + 1; j < len(r.Stmts); j++ {
+				t := &r.Stmts[j]
+				if t.Op == OInsert && t.Args[0] == m && t.Args[1] == k {
+					at[i] = j
+					break
+				}
+				if readsAny(t, map[V]int{m: 0, k: 0}) && !PlantUpsertAcross {
+					break
+				}
+			}
+		}
+		return at
+	}
 	var region func(r *Region)
 	region = func(r *Region) {
 		var out []Stmt
+		pair := map[int]int{}
+		if !PlantUpsertNone {
+			pair = pairs(r)
+		}
+		upserts := map[int]upsert{}
 		for i := range r.Stmts {
 			s := r.Stmts[i]
 			for _, sub := range s.Sub {
@@ -259,13 +291,22 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				out = append(out, s)
 			case s.Op == OInsert && wide(s.Args[0]):
 				// insert(m, k, v₀ … v_{w−1}) ↦ x = claim(t, k, w); set(t, x, j, vⱼ) for each j
-				var w V
-				out, w = konst(out, stride(s.Args[0]))
-				t1, x := fresh(f.Types[s.Args[0]]), fresh("int")
-				var g V
-				out, g = grow(out, s.Args[0], 2+stride(s.Args[0]))
-				out = call(out, probe(s.Args[0], "claim"), []V{g, s.Args[1], w}, []V{t1, x})
-				cur := t1
+				var cur, x V
+				if u, ok := upserts[i]; ok {
+					// the slot the read's upsert encoded: no growth, no probe
+					x = fresh("int")
+					out = call(out, "mapw-slot", []V{u.r}, []V{x})
+					cur = u.t
+				} else {
+					var w V
+					out, w = konst(out, stride(s.Args[0]))
+					t1 := fresh(f.Types[s.Args[0]])
+					x = fresh("int")
+					var g V
+					out, g = grow(out, s.Args[0], 2+stride(s.Args[0]))
+					out = call(out, probe(s.Args[0], "claim"), []V{g, s.Args[1], w}, []V{t1, x})
+					cur = t1
+				}
 				for j, v := range s.Args[2:] {
 					var jv V
 					out, v = asCell(out, valueType(s.Args[0], j), v)
@@ -282,13 +323,22 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
 				x := fresh("int")
-				out = call(out, probe(s.Args[0], "find"), []V{s.Args[0], s.Args[1], w}, []V{x})
+				tab := s.Args[0]
+				if j, ok := pair[i]; ok {
+					var g V
+					out, g = grow(out, s.Args[0], 2+stride(s.Args[0]))
+					tab = fresh(f.Types[s.Args[0]])
+					out = call(out, probe(s.Args[0], "upsert"), []V{g, s.Args[1], w}, []V{tab, x})
+					upserts[j] = upsert{tab, x}
+				} else {
+					out = call(out, probe(s.Args[0], "find"), []V{s.Args[0], s.Args[1], w}, []V{x})
+				}
 				out = call(out, "mapw-tag", []V{x}, []V{s.Res[0]})
 				res, the := ascribed(s.Args[0], s.Res[1:])
 				for j, v := range res {
 					var jv V
 					out, jv = konst(out, j)
-					out = call(out, "mapw-at", []V{s.Args[0], x, jv}, []V{v})
+					out = call(out, "mapw-at", []V{tab, x, jv}, []V{v})
 				}
 				out = append(out, the...)
 			case s.Op == OKeys && wide(s.Args[0]):
@@ -395,6 +445,14 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 // PlantMapGrowNone inserts with no growth: a map's table keeps the 16 slots it starts with, and a map holding more keys
 // answers wrongly (cmd/build's TestAMapsTableGrowsWithItsContents).
 var PlantMapGrowNone bool
+
+// PlantUpsertAcross pairs a read with the insert after it of the same key whatever is between them: a read of the map
+// between then sees the key the upsert claimed, present with a zero payload (cmd/build's TestAReadAndItsInsertAreOneProbe).
+var PlantUpsertAcross bool
+
+// PlantUpsertNone pairs nothing, each read its own FIND and each insert its own growth and CLAIM, as before the fusion:
+// the answers stay, and the module has two probes where it had one (the same test).
+var PlantUpsertNone bool
 
 // PlantKeyStrideLost records no slot's stride: a map keyed by strings is then released shallow, its keys leaked
 // (TestAMapsKeysAreReleasedWithIt).

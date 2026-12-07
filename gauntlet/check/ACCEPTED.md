@@ -8090,3 +8090,17 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/map/words.oro windows`
+
+## 2026-12-07 — on cd15ef7f, with uncommitted changes
+
+**Reason:** a table a name still holds is copied, a definition's borrow adopts (mapvalue-2026-12-07's finding): pe and codecs reorder one statement
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2458 of 2784 loops proven. compiler pass, differential pass, tooling pass.
+
+5 change(s):
+
+- emitted text changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/pe/pe.oro java`
+- emitted text changed — `examples/pe/pe.oro node`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`

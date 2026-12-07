@@ -37,6 +37,7 @@ type ev struct {
 	shaping int // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
+	heldInit  map[int]bool // a cell whose initial value a name still holds: lent to be written, it is copied, never moved
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
 	// relFrom is the definition whose result a relevant value is, for a message
@@ -760,12 +761,25 @@ func (e *ev) eval(t Exp, en *env) Val {
 	case Borrow:
 		var vs []Val
 		for _, x := range t.Xs {
-			vs = append(vs, e.lent(x, en))
+			v := e.lent(x, en)
+			// A PLACE LENT TO A DEFINITION THAT WRITES IT HOLDS A BUFFER, as one lent to a host does (own): a value it holds is
+			// adopted first, copied where a name still holds it (mapvalue-2026-12-07's finding). PlantBorrowUnowned lends it as
+			// it is: a definition's store then writes the value a name still reads, which P3 refuses.
+			if p, ok := v.(place); ok && len(p.path) == 0 && p.of == nil && !PlantBorrowUnowned {
+				e.ownBuffer(p)
+			}
+			vs = append(vs, v)
 		}
 		return e.eval(t.Body, &env{vs, en})
 	case Build:
 		return e.building(t, func() Val { return e.eval(t.Body, &env{[]Val{e.newBuffer(t, en)}, en}) })
 	case Adopt:
+		// A NAME THAT HOLDS THE VALUE ELSEWHERE KEEPS IT (mapvalue-2026-12-07's finding): the buffer is a copy, never the
+		// value's storage, which a move takes only where nothing else holds it. `before = make(); var after := before`
+		// with before read after had moved before's table into after, and P3 refused the read. PlantAdoptHeldMoved moves it.
+		if t.Held && !PlantAdoptHeldMoved {
+			return e.eval(t.Body, &env{[]Val{e.adoptCopy(e.eval(t.X, en))}, en})
+		}
 		return e.eval(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en})
 	case Assign:
 		p := e.lent(t.P, en)
@@ -869,6 +883,12 @@ func (e *ev) cell(t Cell, en *env) *env {
 		e.placeName[e.nloc] = t.Name
 	}
 	e.store[e.nloc] = v
+	if t.Held {
+		if e.heldInit == nil {
+			e.heldInit = map[int]bool{}
+		}
+		e.heldInit[e.nloc] = true
+	}
 	e.whole(e.nloc)
 	if s, ok := e.prog.staticAt[e.nloc]; ok && e.logic == nil && !e.given_ {
 		e.begin(s, v)
@@ -1143,6 +1163,22 @@ var PlantAdoptShares bool
 // PlantMapCopyShares takes a frozen map a name holds as the buffer itself, no copy: the copy's inserts are then the source's
 // (cmd/build's TestAMapValueIntoAVarIsACopy).
 var PlantMapCopyShares bool
+
+// adoptCopy is adopt with no move: a table's contents in a fresh buffer, a live table or map as it is.
+func (e *ev) adoptCopy(v Val) Val {
+	if t, ok := v.(tab); ok && !t.live {
+		n := e.length(v)
+		return e.fill(e.fresh(n, e.element(e.tableLike(v))), n, v)
+	}
+	return e.adopt(v)
+}
+
+// PlantBorrowUnowned lends a definition the place as it holds its value, a frozen table included.
+var PlantBorrowUnowned bool
+
+// PlantAdoptHeldMoved moves a table a name still holds into the adopting buffer, as before: a read of the name after the
+// buffer's store is refused by P3 (cmd/build's TestAMapValueIntoAVarIsACopy).
+var PlantAdoptHeldMoved bool
 
 // adopt is a buffer that begins with a table's contents: the table's own storage where nothing else holds it, else a copy.
 func (e *ev) adopt(v Val) Val {

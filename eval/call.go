@@ -243,7 +243,26 @@ func (e *ev) own(p place) {
 	default:
 		return
 	}
+	if e.heldInit[p.l] && !PlantAdoptHeldMoved {
+		e.write(whole, e.adoptCopy(e.read(whole)))
+		return
+	}
 	e.write(whole, e.adopt(e.read(whole)))
+}
+
+// ownBuffer is own for a definition's borrow: only a table or a map value is made a buffer, a scalar cell lent `inout` and a
+// literal read in place left as they are.
+func (e *ev) ownBuffer(p place) {
+	switch w := e.read(place{l: p.l}).(type) {
+	case tab:
+		if !w.live {
+			e.own(p)
+		}
+	case mapv:
+		if !w.live {
+			e.own(p)
+		}
+	}
 }
 
 // PlantLentValueShared lends a cell's value itself to a host that writes it (TestALentValueIsCopied).

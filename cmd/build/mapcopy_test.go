@@ -59,6 +59,62 @@ export fn main() {
 }
 `
 
+// heldTableSrc copies a table a name still reads into a var lent to a definition that stores: the copy is the var's, and the
+// name reads the table as it was (mapvalue-2026-12-07's finding, a correct program P3 had refused).
+const heldTableSrc = `use io
+
+fn make() { var t := array { 0 : _ ∈ 0..3 }; t[1] := 5; t }
+fn put(b ∈ Array(0..100) linear, i ∈ 0..3) { b[i] := 7 }
+
+export fn main() {
+    before = make()
+    var after := before
+    put(after, 2)
+    io.print_int(before[2] * 100 + after[2] * 10 + after[1])
+}
+`
+
+// heldDirectSrc begins a var with a table a name still reads and stores into the var itself.
+const heldDirectSrc = `use io
+
+fn make() { var t := array { 0 : _ ∈ 0..3 }; t[1] := 5; t }
+
+export fn main() {
+    before = make()
+    var after := before
+    after[2] := 7
+    io.print_int(before[2] * 100 + after[2] * 10 + before[1])
+}
+`
+
+// A TABLE A NAME STILL HOLDS IS COPIED, NEVER MOVED: a binder used elsewhere in its scope keeps its value, so a var begun with
+// it, or a cell lent to a definition that writes it, holds a copy (the reader's count of the binder's uses, eval/syn.go).
+// THE PLANTED FAULTS: the held table moved, and the borrow lending the frozen table as it is; each refused.
+func TestATableANameHoldsIsCopied(t *testing.T) {
+	for _, target := range []string{"go", "windows"} {
+		if got, err := runOn(t, heldTableSrc, target); err != nil || got != "75" {
+			t.Errorf("%s: %q, %v; want 75", target, got, err)
+		}
+	}
+	for _, target := range []string{"go", "windows"} {
+		if got, err := runOn(t, heldDirectSrc, target); err != nil || got != "75" {
+			t.Errorf("%s, the var written itself: %q, %v; want 75", target, got, err)
+		}
+	}
+	for _, c := range []struct {
+		name  string
+		plant *bool
+		src   string
+	}{{"moved", &eval.PlantAdoptHeldMoved, heldDirectSrc}, {"lent unowned", &eval.PlantBorrowUnowned, heldTableSrc}} {
+		*c.plant = true
+		got, err := runOnMayFail(t, c.src, "go")
+		*c.plant = false
+		if err == nil && got == "75" {
+			t.Errorf("the held table %s: Go still printed %q", c.name, got)
+		}
+	}
+}
+
 // A MAP VALUE INTO A VAR IS A COPY (ADR 0216, hamza 2026-12-07: "if passed linear you can modify it, if not you can't and it
 // will be copied"): on every target the copy's writes leave its source as it was, the hosts' clones and windows' copy of the
 // table of cells, a string key copied with it. And the book's chapter 16 example, a map value lent to a definition that

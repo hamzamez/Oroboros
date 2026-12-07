@@ -26,8 +26,13 @@ func called(us []eval.Unit, def string) map[string]bool {
 }
 
 // Two calls of one definition at two constants are one function (anti-unification), and the planted fault that makes a function of
-// every block makes two.
+// every block makes two. The factoring pass (ADR 0214) keeps such a definition first, as `widen#kept`, so the outliner is asked
+// with it off: the check had run none of eval's own tests (assessment-2026-12-07's follow-up), and this one still read the names
+// of before ADR 0214.
 func TestOneShapeIsOneFunction(t *testing.T) {
+	was := eval.Factor
+	eval.Factor = false
+	defer func() { eval.Factor = was }()
 	us, err := compileWith("windows", "testdata/blocks.oro", "", "a", false, nil)
 	if err != nil {
 		t.Fatal(err)

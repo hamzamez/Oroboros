@@ -908,27 +908,27 @@ public final class examples_pe_pe.java {
 										v1295[v1294] = (byte) v1303;
 										continue;
 									}
-									final long v1307 = (v1199 & 4294967295L);
-									final int v1308 = v1295.length;
-									final byte[] v1309 = new byte[v1308];
-									int v1312 = 0;
-									byte[] v1313 = v1309;
-									for (;; v1312 = (v1312 + 1)) {
-										final boolean v1314 = (v1312 >= v1308);
-										if (v1314) {
+									final int v1306 = v1295.length;
+									final byte[] v1307 = new byte[v1306];
+									int v1310 = 0;
+									byte[] v1311 = v1307;
+									for (;; v1310 = (v1310 + 1)) {
+										final boolean v1312 = (v1310 >= v1306);
+										if (v1312) {
 											break;
 										}
-										final int v1319 = (v1295[v1312] & 0xFF);
-										v1313[v1312] = (byte) v1319;
+										final int v1317 = (v1295[v1310] & 0xFF);
+										v1311[v1310] = (byte) v1317;
 										continue;
 									}
+									final long v1322 = (v1199 & 4294967295L);
 									int v1325 = 0;
-									byte[] v1326 = v1313;
+									byte[] v1326 = v1311;
 									for (;; v1325 = (v1325 + 1)) {
 										final boolean v1328 = (v1325 < 4);
 										if (v1328) {
 											final int v1331 = (8 * v1325);
-											final long v1332 = (v1307 >> Math.min(v1331, 63));
+											final long v1332 = (v1322 >> Math.min(v1331, 63));
 											final int v1334 = (int) ((v1332 & 255));
 											final int v1335 = (v1070 + v1325);
 											v1326[v1335] = (byte) v1334;

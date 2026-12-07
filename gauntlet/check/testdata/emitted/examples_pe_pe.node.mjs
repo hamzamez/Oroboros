@@ -378,23 +378,23 @@ export function genMain() {
 									v1340[v1339] = v1158[v1339];
 									continue;
 								}
-								const v1352 = (((v1244 & 4294967295) >>> 0));
-								const v1353 = v1340.length;
-								const v1354 = new Uint8Array(v1353);
-								let v1357 = 0;
-								let v1358 = v1354;
-								for (;; v1357 = (v1357 + 1)) {
-									if ((v1357 >= v1353)) {
+								const v1351 = v1340.length;
+								const v1352 = new Uint8Array(v1351);
+								let v1355 = 0;
+								let v1356 = v1352;
+								for (;; v1355 = (v1355 + 1)) {
+									if ((v1355 >= v1351)) {
 										break;
 									}
-									v1358[v1357] = v1340[v1357];
+									v1356[v1355] = v1340[v1355];
 									continue;
 								}
+								const v1367 = (((v1244 & 4294967295) >>> 0));
 								let v1370 = 0;
-								let v1371 = v1358;
+								let v1371 = v1356;
 								for (;; v1370 = (v1370 + 1)) {
 									if ((v1370 < 4)) {
-										v1371[(v1115 + v1370)] = ((((v1352 >>> (8 * v1370))) & 255));
+										v1371[(v1115 + v1370)] = ((((v1367 >>> (8 * v1370))) & 255));
 										continue;
 									}
 									break;

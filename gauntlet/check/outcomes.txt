@@ -1070,6 +1070,15 @@
 == examples/native/wordcount-js.oro windows refused
    gen: examples/native/wordcount-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
+== examples/native/wordcount-win.oro go refused
+   gen: gen-wordcount: a result is [0, 9225469188867358719], which is outside target go's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in the UNSIGNED word, not an `Int` (ADR 0026, ADR 0033).
+     The two realizations agree only modulo 2^64: +, − and · convert freely where the result is proven in one of them, and nothing else does. Prove the value back inside the signed word (narrow it, or divide it down), or declare the destination 0..2^64-1.
+== examples/native/wordcount-win.oro browser emitted 40728ed597c7701de87ee35ec2aa0c7c7e929f35df8e1aad41439899d64fce13
+   note: gen-wordcount: 14 of 14 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/native/wordcount-win.oro java emitted 8c5ea8da8f345d015cd4f672c7fd3f353c58486f358dc74462380e1123d22781
+   note: gen-wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/native/wordcount-win.oro windows emitted 96ea05bccf6fbc4c08a4654cac14d762edb301254a281c06cd53429f62228fbb
+   note: gen-wordcount: 11 of 11 integer operations bounded; 22 of 25 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/closest.oro browser emitted b2d2b1e9d09991e36b1fef29d767cc5dc336a0de0869187b969d095967b64d59

@@ -22,8 +22,8 @@ func TestTheRegenListNamesItsSources(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(entries) != 34 {
-		t.Errorf("gauntlet/regen.txt lists %d files; the harnesses call 33, and windows32 links its runtime", len(entries))
+	if len(entries) != 35 {
+		t.Errorf("gauntlet/regen.txt lists %d files; the harnesses call 34, and windows32 links its runtime", len(entries))
 	}
 	seen := map[string]bool{}
 	for _, e := range entries {

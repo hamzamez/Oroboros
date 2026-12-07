@@ -44,8 +44,9 @@ java examples/json/tree.oro            gen         gauntlet/java/gen/GenJsonTree
 # Windows: LLVM IR, compiled with hand-written C by gauntlet/windows/bench.sh. The
 # JSON programs are the language's operators since gauntlet-2026-11-16, one
 # source for four targets; smooth-go.oro names no Go operation, so it is
-# windows' too. Word count, generic's tally and the report have no windows
-# form: a dictionary keyed by strings, and F64's rendering (gauntlet-2026-11-16).
+# windows' too. Word count is the language's own map keyed by strings
+# (wordcount-win.oro, since mapstrings-2026-11-30); generic's tally and the report
+# have no windows form yet (gauntlet-2026-11-16).
 windows examples/native/dot.oro         native     gauntlet/windows/gen_dot_native.ll
 windows examples/native/centroid.oro    native     gauntlet/windows/gen_centroid_native.ll
 windows examples/native/generic-win.oro native     gauntlet/windows/gen_generic_native.ll
@@ -53,6 +54,7 @@ windows examples/native/smooth-go.oro   native     gauntlet/windows/gen_smooth_n
 windows examples/native/search.oro      native     gauntlet/windows/gen_search_native.ll
 windows examples/json/tokenize.oro      tokenize   gauntlet/windows/gen_jsontok.ll
 windows examples/json/tree.oro          tree       gauntlet/windows/gen_jsontree.ll
+windows examples/native/wordcount-win.oro wc       gauntlet/windows/gen_wordcount.ll
 
 # A triple's runtime (ADR 0123): what LLVM's i686 code generator calls for a
 # 64-bit division, linked into every windows32 program, each export also at its

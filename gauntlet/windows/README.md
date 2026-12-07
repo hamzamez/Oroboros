@@ -32,10 +32,11 @@ Every timed function is called through a volatile pointer and is not inlined int
 (the generated ones live in other objects), so a call costs the same on both sides and no work is
 hoisted out of the loop.
 
-**What windows does not run**, and why (gauntlet-2026-11-16): word count and generic's second
-instantiation need a dictionary keyed by strings, which the language's `Map(Int, V)` is not and no
-windows host provides; the report prints an F64, and F64's rendering is not built on windows. Both
-are walls, named in the result.
+**What windows does not run**, and why (gauntlet-2026-11-16): generic's second instantiation needs a
+dictionary keyed by strings, which the language's map is since mapstrings-2026-11-30 but generic-win.oro
+does not use yet; the report prints an F64, and F64's rendering is not built on windows (a wall). Word
+count runs since g4win-2026-12-07, as the language's own map against `wordcount_hand` (`g4-wc-gen`,
+`g4-wc-hand`): 12.9× its C, explained there.
 
 The MASM files beside these (`sieve.asm`, `bigarith.asm`, `karatsuba.asm`) are earlier
 references, each with its own `build-*.bat`.

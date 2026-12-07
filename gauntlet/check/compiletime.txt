@@ -387,6 +387,10 @@ examples/native/wordcount-js.oro go 109
 examples/native/wordcount-js.oro browser 78
 examples/native/wordcount-js.oro java 31
 examples/native/wordcount-js.oro windows 109
+examples/native/wordcount-win.oro go 203
+examples/native/wordcount-win.oro browser 140
+examples/native/wordcount-win.oro java 93
+examples/native/wordcount-win.oro windows 2187
 examples/num/closest.oro go 156
 examples/num/closest.oro browser 78
 examples/num/closest.oro java 62

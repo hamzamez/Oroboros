@@ -60,6 +60,7 @@ f64tab *native_smooth_into(f64tab *dst, const f64tab *a);
 int64_t native_find_first(const f64tab *a, double k);
 int64_t tokenize_tokens(const bytetab *src);
 int64_t tree_measure(const bytetab *src);
+int64_t wc_wordcount(const bytetab *src);
 
 // ------------------------------------------------------------------ G1 dot
 NOINLINE double dot_hand(const double *x, const double *y, int n) {
@@ -266,9 +267,59 @@ static bytetab *tokdoc(int records) {
     return t;
 }
 
+// ------------------------------------------------------------------ G4 word count
+// WordCountIncr (gauntlet/go/gauntlet.go) as a person writes it in C, which has no dictionary: an
+// open-addressing table of 2^k slots over FNV-1a of the word's bytes, the word held as a pointer
+// into the text and a length, grown at three quarters full, and the counts summed as
+// wordcount-win.oro answers them (wininputs' wordDigest).
+typedef struct { const unsigned char *w; int len; int64_t count; } wcslot;
+static uint64_t fnv1a(const unsigned char *p, int n) {
+    uint64_t h = 1469598103934665603ULL;
+    for (int i = 0; i < n; i++) { h ^= p[i]; h *= 1099511628211ULL; }
+    return h;
+}
+NOINLINE int64_t wordcount_hand(const unsigned char *src, int n) {
+    int cap = 1024, used = 0;
+    wcslot *t = calloc((size_t)cap, sizeof(wcslot));
+    int i = 0;
+    while (i < n) {
+        if (src[i] == ' ') { i++; continue; }
+        int e = i + 1;
+        while (e < n && src[e] != ' ') e++;
+        const unsigned char *w = src + i;
+        int len = e - i;
+        uint64_t h = fnv1a(w, len);
+        int k = (int)(h & (uint64_t)(cap - 1));
+        while (t[k].w && !(t[k].len == len && memcmp(t[k].w, w, (size_t)len) == 0)) k = (k + 1) & (cap - 1);
+        if (t[k].w) t[k].count++;
+        else {
+            t[k].w = w; t[k].len = len; t[k].count = 1;
+            if (++used * 4 > cap * 3) { // grow: every word placed again
+                int old = cap;
+                wcslot *o = t;
+                cap *= 2;
+                t = calloc((size_t)cap, sizeof(wcslot));
+                for (int j = 0; j < old; j++) {
+                    if (!o[j].w) continue;
+                    int q = (int)(fnv1a(o[j].w, o[j].len) & (uint64_t)(cap - 1));
+                    while (t[q].w) q = (q + 1) & (cap - 1);
+                    t[q] = o[j];
+                }
+                free(o);
+            }
+        }
+        i = e;
+    }
+    int64_t s = 0;
+    for (int j = 0; j < cap; j++)
+        if (t[j].w) s = (s + t[j].count * t[j].count) % 1000000007;
+    free(t);
+    return (s << 21) + used;
+}
+
 // ------------------------------------------------------------------ inputs
 static f64tab *small_a, *small_b, *vec_a, *vec_b, *stencil_src, *stencil_dst, *search_arr;
-static bytetab *tok_doc, *tree_doc;
+static bytetab *tok_doc, *tree_doc, *wc_text;
 static volatile double sink_d;
 static volatile int64_t sink_i;
 
@@ -293,6 +344,16 @@ static void load(const char *dir) {
     }
     tok_doc = tokdoc(64);
     tree_doc = tokdoc(20);
+    snprintf(path, sizeof path, "%s/text.bin", dir);
+    f = fopen(path, "rb");
+    if (!f) { fprintf(stderr, "cannot open %s: go run ./wininputs DIR first\n", path); exit(2); }
+    fseek(f, 0, SEEK_END);
+    long tl = ftell(f);
+    fseek(f, 0, SEEK_SET);
+    wc_text = malloc(sizeof(bytetab) + (size_t)tl);
+    wc_text->n = tl;
+    if (fread(wc_text->b, 1, (size_t)tl, f) != (size_t)tl) { fprintf(stderr, "%s is short\n", path); exit(2); }
+    fclose(f);
 }
 
 // ------------------------------------------------------------------ cases
@@ -328,6 +389,8 @@ static void c_tok_gen(void) { sink_i = tokenize_tokens(tok_doc); }
 static void c_tree_stack(void) { sink_i = tree_hand_stack(tree_doc->b, (int)tree_doc->n); }
 static void c_tree_calloc(void) { sink_i = tree_hand_calloc(tree_doc->b, (int)tree_doc->n); }
 static void c_tree_gen(void) { sink_i = tree_measure(tree_doc); }
+static void c_wc_hand(void) { sink_i = wordcount_hand(wc_text->b, (int)wc_text->n); }
+static void c_wc_gen(void) { sink_i = wc_wordcount(wc_text); }
 
 static const struct { const char *name; void (*run)(void); } cases[] = {
     {"g1-dot1024-hand", c_dot1024_hand}, {"g1-dot1024-gen", c_dot1024_gen},
@@ -340,6 +403,7 @@ static const struct { const char *name; void (*run)(void); } cases[] = {
     {"s-late-hand", c_late_hand}, {"s-late-gen", c_late_gen},
     {"g7-tok-hand", c_tok_hand}, {"g7-tok-gen", c_tok_gen},
     {"tree-stack-hand", c_tree_stack}, {"tree-calloc-hand", c_tree_calloc}, {"tree-gen", c_tree_gen},
+    {"g4-wc-hand", c_wc_hand}, {"g4-wc-gen", c_wc_gen},
 };
 #define NCASES (int)(sizeof cases / sizeof cases[0])
 
@@ -417,6 +481,9 @@ static void check(const char *dir) {
     want_i64(dir, "tree", "stack hand", tree_hand_stack(tree_doc->b, (int)tree_doc->n), 1);
     want_i64(dir, "tree", "calloc hand", tree_hand_calloc(tree_doc->b, (int)tree_doc->n), 1);
     want_i64(dir, "tree", "gen", tree_measure(tree_doc), 1);
+    want_i64(dir, "wordcount", "text length", wc_text->n, 0);
+    want_i64(dir, "wordcount", "hand", wordcount_hand(wc_text->b, (int)wc_text->n), 1);
+    want_i64(dir, "wordcount", "gen", wc_wordcount(wc_text), 1);
     // The malformed and edge documents the Go agreement tests use, generated
     // against hand-written: the tokenizer at four sizes and seven bad inputs.
     static const char *odd[] = {"]", "{\"a\":1", "[}", "{]", "\x01", "[[[[1]]]]", "", "[1,2]", "{\"a\":[1,2],\"b\":true}"};

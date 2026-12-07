@@ -951,17 +951,19 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at
   parity with hand-written code. Last full benchmark [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md),
   on four targets: geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978 (against
-  hand-written C by the same clang), each residue above 1.05× explained. Windows runs five of the
-  seven (G4 and G3's tally wait on their C references, a dictionary keyed by strings built since mapstrings-2026-11-30; G5 on F64's rendering: a wall). The 33
+  hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
+  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, 12.9× explained (a
+  map's storage sized by its capacity claim, a word a copy, a table inside a table never released); G3's tally waits on the same
+  map; G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator since the switch (2026-12-05), each instance counted, a definition inlined at each call
-  counted at each (5(c), once per definition, is plan item 5): **15,533 of 15,535** integer operations proven inside their
+  counted at each (5(c), once per definition, is plan item 5): **15,569 of 15,571** integer operations proven inside their
   target's word, the two left a host map's count (`wordcount` on Go and the JVM; 17,770 of 17,772 until a codec's width was static, ADR 0213,
-  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,374 of 2,694** loops proven to terminate
-  (2,564 of 2,885 until ADR 0214: on windows ι's loops are counted once a function where a definition is kept, 5(c)'s rule for the
-  terms, [factor](gauntlet/results/factor-2026-12-06.md)). The 320 left were 321: the old compiler's 318 below, four fewer, and seven
+  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,402 of 2,725** loops proven to terminate
+  (G4 on windows' wordcount-win.oro, new on four targets, adds 36 operations and 31 loops, [g4win](gauntlet/results/g4win-2026-12-07.md); 2,564 of 2,885 until ADR 0214: on windows ι's loops are counted once a function where a definition is kept, 5(c)'s rule for the
+  terms, [factor](gauntlet/results/factor-2026-12-06.md)). The 323 left are 320 and wordcount-win's three, which were 321: the old compiler's 318 below, four fewer, and seven
   more counts of five windows programs' kept loops, inlined and counted at each call (`cmp`, `roundtrip`, `bsearch`, `twosum`, `pe`;
   `eval.txt`'s LESS), less one such count now kept once. The old compiler's, the baseline before the switch: **14,335 of
   14,349** operations (the browser's pair the double word's theory since
@@ -1486,7 +1488,7 @@ go run ./cmd/oro -target=go examples/native/dot.oro          # reduce to normal 
 go run ./cmd/gen -ir dot.ir -name native examples/native/dot.oro go dot.go   # emit, and write the IR
 go run ./cmd/intervals -v examples/table/sieve.oro go           # what the decision proves, and what not
 go run ./cmd/portable examples/io/wc.oro                        # which targets accept a program, and why
-bash gauntlet/regen.sh                                          # regenerate the gauntlet's 33 files and the runtime
+bash gauntlet/regen.sh                                          # regenerate the gauntlet's 34 files and the runtime
 cd gauntlet/go && go test -bench='TreeGen|TreeFlat$' -benchtime=20000x -count=5   # generated vs hand-written
 ```
 

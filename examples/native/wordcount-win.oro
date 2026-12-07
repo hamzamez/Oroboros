@@ -1,0 +1,36 @@
+// Gauntlet program 4 — word frequency — on windows (gauntlet/windows/README.md).
+//
+// The other hosts emit their own dictionary: Go's map[string]int, the JVM's HashMap, a
+// prototype-free object (wordcount-go.oro and its siblings). Windows has none, so the map is
+// the language's own, keyed by strings since mapstrings-2026-11-30: a table of cells found by a
+// hash of the key's bytes (ADR 0120, 0189 item 7). The reference it is measured against is a
+// person's C, an open-addressing table over FNV-1a (gauntlet/windows/gauntlet.c).
+//
+// A word is a run of bytes that are no space, as strings.Fields has it on the gauntlet's text
+// (lower-case letters and single spaces, MakeText). The answer is one integer both sides compute
+// from their maps, so a C caller can check it against Go's: the sum of the counts' squares modulo
+// 10⁹+7, which every count keyed right is needed for, times 2²¹, plus the number of distinct words.
+cap = 2^20
+
+export fn wordcount(src ∈ Array(0..127)) (0..2^61) where len(src) <= 2^20 {
+    n = len(src)
+    var m := map(cap)
+    loop i = 0 {
+        i < 0 || i >= n || len(m) >= cap -> ()
+        src[i] == 32 -> again(i + 1)
+        else -> {
+            e = loop j = i + 1 {
+                j >= n || src[j] == 32 -> j
+                else -> again(j + 1)
+            }
+            w = ascii(src, i, e - i)
+            m[w] := (case m[w] { 'some(k) -> k; 'none -> 0 }) + 1
+            again(e)
+        }
+    }
+    ks = keys(m)
+    loop k = 0, s = 0 {
+        k >= len(ks) -> s * 2^21 + len(ks)
+        else -> again(k + 1, (s + (case m[ks[k]] { 'some(c) -> c * c; 'none -> 0 })) mod 1000000007)
+    }
+}

@@ -7915,3 +7915,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/table/shoelace.oro windows`
 - emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`
 - emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
+
+## 2026-12-07 — on ccb5f3e4, with uncommitted changes
+
+**Reason:** G4 on windows (g4win-2026-12-07): examples/native/wordcount-win.oro, a new program on four targets, the language's own map keyed by strings; nothing else changed
+
+1091 runs: 735 emitted, 356 refused; 15569 of 15571 integer operations bounded, 2402 of 2725 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/native/wordcount-win.oro browser`
+- new source — `examples/native/wordcount-win.oro go`
+- new source — `examples/native/wordcount-win.oro java`
+- new source — `examples/native/wordcount-win.oro windows`

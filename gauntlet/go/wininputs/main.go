@@ -47,6 +47,9 @@ func main() {
 	for i := 1; i < len(smooth)-1; i++ {
 		stencil += fresh[i]
 	}
+	// G4's text, the benchmark's own (gauntlet_test.go): its bytes, and the digest of its counts
+	text := g.MakeText(g.NWords, 5)
+	must(os.WriteFile(filepath.Join(dir, "text.bin"), []byte(text), 0o644))
 	tok := g.TokDoc(64)
 	tree := g.TokDocInts(g.TokDoc(20))
 	lines := []string{
@@ -59,12 +62,23 @@ func main() {
 		fmt.Sprintf("search99998 %d", g.FindFirstRef(search, 99998)),
 		fmt.Sprintf("tokens %d %d", len(tok), g.TokBytes(tok)),
 		fmt.Sprintf("tree %d %d", len(tree), g.TreeFlat(tree)),
+		fmt.Sprintf("wordcount %d %d", len(text), wordDigest(g.WordCountIncr(text))),
 	}
 	out := ""
 	for _, l := range lines {
 		out += l + "\n"
 	}
 	must(os.WriteFile(filepath.Join(dir, "answers.txt"), []byte(out), 0o644))
+}
+
+// wordDigest is what windows' G4 answers (examples/native/wordcount-win.oro): the sum of the counts' squares modulo 10⁹+7, times
+// 2²¹, plus the number of distinct words.
+func wordDigest(m map[string]int) int64 {
+	var s int64
+	for _, c := range m {
+		s = (s + int64(c)*int64(c)) % 1000000007
+	}
+	return s<<21 + int64(len(m))
 }
 
 func hex(name string, v float64) string { return fmt.Sprintf("%s %016x", name, math.Float64bits(v)) }

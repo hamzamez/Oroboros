@@ -176,7 +176,7 @@ slower, owed below.
    on the JVM, is its prover's.
 3. ~~Windows calls a program can still crash: a file search used after it is closed, a block of memory freed twice, a text searched
    with no zero at its end~~ done ([winscope](gauntlet/results/winscope-2026-12-07.md)); a dialog written as a value, where today it is bytes.
-4. The rest of what the book found. 5. A cell's value after a call; one wrong bound on Windows. 6. ~~The two of the gauntlet's
+4. The rest of what the book found. 5. ~~A cell's value after a call; one wrong bound on Windows~~ done ([cellprime](gauntlet/results/cellprime-2026-12-07.md)). 6. ~~The two of the gauntlet's
    seven programs Windows lacked~~ done (2026-12-07): word frequency in the language's own map, 1.08× the C after the night's
    steps (a map's table released, its words released or copied only where kept, its table grown with what it holds, a read and
    the insert after it one probe; [upsert](gauntlet/results/upsert-2026-12-07.md)), and the generic tally, 1.25× the C of the same algorithm,

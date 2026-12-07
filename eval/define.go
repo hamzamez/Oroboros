@@ -373,7 +373,11 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 	ns, vs := names(sig), append([]Val(nil), before...)
 	for i, a := range as {
 		if _, ok := a.(place); ok {
-			ns, vs = append(ns, sig.Params[i].Name+"'"), append(vs, e.read(a))
+			after := e.read(a)
+			if PlantPrimeIsBefore && i < len(before) {
+				after = before[i]
+			}
+			ns, vs = append(ns, sig.Params[i].Name+"'"), append(vs, after)
 		}
 	}
 	ns, vs = append(ns, core.ResultName), append(vs, r)
@@ -426,6 +430,10 @@ func resultIn(ty string, component int) string {
 }
 
 // PlantCellLeftUnclaimed owes nothing of what a definition leaves in a cell it is lent (TestWhatACellIsLeftHoldingIsClaimed).
+// PlantPrimeIsBefore binds a lent place's x' in an `ensure` to its value before the body, as x is: `ensure x' == x`
+// on `x := x + 1` is then proven and `x' == x + 1` refused (cmd/gen's TestACellsPrimeIsWhatTheBodyLeaves).
+var PlantPrimeIsBefore bool
+
 var PlantCellLeftUnclaimed bool
 
 // PlantSumComponentWhole numbers a sum among the results as one component (TestAnEnsureNamesAComponent).

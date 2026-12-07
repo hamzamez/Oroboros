@@ -132,7 +132,7 @@ global heap and FindTextEx's text the target's own; the dialog as a value open);
 310 (a variant made by a run-time `if` and taken apart at once keeps its tag), 311 (a lost proof: a table of pairs' length no
 longer bounds a loop over it, so a sum is held past the word), 313 (messages that lost their subject), 314 (a kept callback's `var`
 refused without its reason), and 312 (a refusal's facts in the program's own names, limited to the failed statement's variables
-and capped; hamza 2026-12-07, "future improvements", when chosen here, book.md B16); 5. a cell's `x'`, finding 137; 6. ~~G4 and G3's tally on windows~~ done ([mapgrow](gauntlet/results/mapgrow-2026-12-07.md),
+and capped; hamza 2026-12-07, "future improvements", when chosen here, book.md B16); 5. ~~a cell's `x'`, finding 137~~ done ([cellprime](gauntlet/results/cellprime-2026-12-07.md): the evaluator decides both, the rule given its fault); 6. ~~G4 and G3's tally on windows~~ done ([mapgrow](gauntlet/results/mapgrow-2026-12-07.md),
 [g3tally](gauntlet/results/g3tally-2026-12-07.md)); 7. the run table, binary search, the merge's
 `ensure`; 8. further packages by golib's method; 9. `cmd/build`'s test time; added (hamza, 2026-12-07, on set-aside-2026-12-07):
 10. ~~`pub` for a target module's interface, one rule for every module (ADR 0078), its declarations marked by a script~~ done

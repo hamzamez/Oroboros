@@ -1215,7 +1215,8 @@ point too, found eleven, four fixed:
      loop. Each count is at most the trip count, at most len(t) ≤ max_len; the intervals reach one
      more. `gen` compiles it; `cmd/build`, which keeps the definition (ADR 0113), refuses it. A
      correct program refused, found 2026-11-25 ([eachbuf](../../gauntlet/results/eachbuf-2026-11-25.md)).
-     **Open**: the trip bound, most likely read off i ∈ 0..len(t) with its exit value.
+     **Fixed** by the evaluator (found 2026-12-07): `csort.oro`, `histogram.oro` and `each-hist.oro` build on windows;
+     cmd/build's `TestADefinitionIsABuffersHost` runs csort there too.
 138. **A guard chain with a Boolean arm beside an `again` is shown as J that does not read
      back.** `loop i = 1 { i >= len(o) -> true; o[i - 1] > o[i] -> false; else -> again(i + 1) }`
      reduces to `i >= len(o) || (if o(i - 1) > o(i) { false } else { again(i + 1) })`, an `again`
@@ -1484,7 +1485,8 @@ named by the numbers of 2026-12-01 from here on.
      test the tag. No wrong answer; longer code. Chapters 1, 11, 14, 17 and 22 say what is there. Open.
 311. **A length bound on a table of pairs does not bound a loop over it** (2026-12-07): chapter 14's `pairs.oro`, `where len(sides) <=
      1000`, sums into two words and returns a `*big.Int` (the result's bound is 10000 · 2⁶², the flat table's trips), where the
-     old compiler proved the sum in the word. No wrong answer. The chapter says so. Open.
+     old compiler proved the sum in the word. No wrong answer. **Fixed** (2026-12-07, quotientbound-2026-12-07): an assumption
+     on a quotient by a constant bounds its operand by the preimage; chapter 14's listings are `int` again.
 312. **A refusal no longer lists what is known** (2026-12-07): the `known:` line is gone from every "does not follow". Chapter 18
      taught reading it first; it now teaches making the list by hand and asking with a claim on a binding. A question for
      hamza and the compiler's session whether it comes back. Open.

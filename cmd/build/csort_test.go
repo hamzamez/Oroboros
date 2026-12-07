@@ -23,7 +23,11 @@ func TestADefinitionIsABuffersHost(t *testing.T) {
 	}
 	src := string(b)
 	const want = "1 1 2 3 3 4 5 5 5 6 9 100"
-	if out, err := buildAndRun(t, src, "go", ""); err != nil || strings.Join(strings.Fields(out), " ") != want {
-		t.Errorf("counting sort: %q, %v; want %s", out, err, want)
+	// windows too, where the histogram's definition is kept as a function (ADR 0113): its counts were once refused as
+	// past max_len by one (the book's finding 137), which the evaluator's trip bound no longer is
+	for _, target := range []string{"go", "windows"} {
+		if out, err := buildAndRun(t, src, target, ""); err != nil || strings.Join(strings.Fields(out), " ") != want {
+			t.Errorf("counting sort on %s: %q, %v; want %s", target, out, err, want)
+		}
 	}
 }

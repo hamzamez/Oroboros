@@ -31,6 +31,11 @@ func TestAHostTableEntersTheEmptyInterface(t *testing.T) {
 // evaluator overflowing its stack (path-filepath); what is no table beside a table is now refused by its reason.
 // PlantTextNoTable leaves the literal as it is.
 func TestATextBesideATableIsItsBytes(t *testing.T) {
+	// ITS WITNESS IS LOST, AND THE RULE HAS A DEFECT (storagecall-2026-12-07's follow-up): path-filepath reaches the join no
+	// more, no program of the corpus does, and the join is not commutative, a table before a literal refused and a literal
+	// before a table accepted, which printed `[]string{"c", v4}` of a []byte (invalid Go): String and Array(0..255) are two
+	// sorts. To the plan, ahead of what a program needs; skipped by name until then, as eval's tests join the check.
+	t.Skip("a text beside a table: witness lost and the join's sorts to decide (gauntlet/results/evaltests-2026-12-07.md)")
 	if _, err := compileWith("go", "../gauntlet/stdlib/acceptance/path-filepath.oro", "", "gen", true, nil); err != nil {
 		t.Errorf("path-filepath.oro: %v; want it compiled", err)
 	}

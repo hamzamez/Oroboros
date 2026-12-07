@@ -130,7 +130,10 @@ program needs; the gauntlet by his rule of the day, the same algorithm compared)
 profile first~~ done ([storagecall](gauntlet/results/storagecall-2026-12-07.md): a storage term that iterates a function decided once, 0.40–0.80×); then G4 and G3 to parity: G3's tally ~~1.25×~~ at its C, **0.98–0.99×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md): a store of "" into a zero table the identity); G4 1.08–1.13×, not the tuning (measured), its map's guarded cells a proof the decision does not fold and the slot count a quotient a cell could hold, compiler; 2. ~~a map as a value (hamza: "if passed linear you can modify it, if not you can't and it will be copied")~~ done
 ([mapvalue](gauntlet/results/mapvalue-2026-12-07.md), ADR 0216: a map value into a buffer its copy, the host's clone,
 copy-on-write at the first store), then G3's tally written as Go's; and a correct program it found refused, a table `var`
-adopting a fresh table its name still holds (P3); 3. 5(c), proofs counted per definition; 4. findings 305 and 306; 5. the book's 310 (a case of a
+adopting a fresh table its name still holds (P3), ~~fixed~~ (4bbbc4a1); 2b. (found then, [evaltests](gauntlet/results/evaltests-2026-12-07.md):
+the check ran none of eval's own tests, now it does) **a join is not commutative**: `array { t, "c" }` of a byte table t refused,
+`array { "c", t }` accepted and printing invalid Go, String and Array(0..255) two sorts; the host string's bytes beside a
+literal and its witness, ahead of what a program needs; 3. 5(c), proofs counted per definition; 4. findings 305 and 306; 5. the book's 310 (a case of a
 choice's variant as a join point), 313, 314, and 312 when chosen (book.md B16); 6. ybc7289's compile, a kept function over
 numbers of N; 7. the merge's `ensure`, its run table; 8. the dialog as a value, decided (hamza, 2026-12-07: "B, with both recommendations", dialog-research §6): `windows/dialog`'s `box` over a record whose controls the library's functions make, a font an `Option`, the encoder the target's, `DialogBoxIndirectParamA` the target's own; 9. further Go
 packages, `cmd/build`'s test time; Q. `-timing` at the plan's end. Deliberately not next: G3's two passes fused (beyond
@@ -1040,7 +1043,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 
 ## The compiler
 
-`go run ./cmd/check` passes every step: vet, endings, compiler, emission, gauntlet, ir, assemble,
+`go run ./cmd/check` passes every step (the compiler step's packages core, emit, ir, cmd, eval and presburger, every tested
+package checked by `TestEveryTestedPackageIsChecked`): vet, endings, compiler, emission, gauntlet, ir, assemble,
 differential, book, tooling, compile time noted and not judged (`-timing` judges it, on a quiet machine);
 emission first and alone (its gate times compiles), the rest at once. **It is a memoized function**
 ([check-research.md](docs/check-research.md), `cmd/check/keys.go`): each step's verdict is keyed on

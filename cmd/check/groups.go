@@ -50,8 +50,17 @@ import (
 	"time"
 )
 
-// compilerPackages are the step's packages, as `go test` patterns.
-var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", "./cmd/..."}
+// compilerPackages are the step's packages, as `go test` patterns. eval and presburger joined it 2026-12-07: the evaluator has
+// been the compiler since 2026-12-05 and its own tests ran nowhere but TestGate, and four failed unseen, three planted faults
+// reaching their programs no more (TestEveryTestedPackageIsChecked).
+var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", "./cmd/...", "./eval/", "./presburger/"}
+
+// otherSteps are the tests of the step's packages another step runs: the eval step's gate, four targets' sweep each. A
+// package holding one is run by its test list, never whole, so the test runs once.
+var otherSteps = map[string]map[string]bool{"oroboros/eval": {"TestGate": true}}
+
+// stepPackages are the tested packages no `go test` pattern of the step names, each another step's: the tooling's surveys.
+var stepPackages = map[string]string{"oroboros/gauntlet/stdlib": "tooling"}
 
 // testKey names a top-level test of a package.
 type testKey struct{ pkg, test string }
@@ -173,7 +182,9 @@ func plan(listed map[string][]string, times map[testKey]float64, m int) []group 
 	small := group{}
 	for _, p := range pkgs {
 		k := int(math.Ceil(wp[p] / tau))
-		if k <= 1 {
+		if otherSteps[p] != nil {
+			k = max(k, 1) // run by its list: run whole, it would run another step's test too
+		} else if k <= 1 {
 			small.pkgs = append(small.pkgs, p)
 			small.load = math.Max(small.load, wp[p])
 			continue
@@ -293,7 +304,8 @@ func (c *checker) listTests() (map[string][]string, error) {
 			}
 			for _, name := range strings.Split(string(b), "\n") {
 				name = strings.TrimSpace(name)
-				if strings.HasPrefix(name, "Test") || strings.HasPrefix(name, "Example") || strings.HasPrefix(name, "Fuzz") {
+				if (strings.HasPrefix(name, "Test") || strings.HasPrefix(name, "Example") || strings.HasPrefix(name, "Fuzz")) &&
+					!otherSteps[p][name] {
 					listed[p] = append(listed[p], name)
 				}
 			}

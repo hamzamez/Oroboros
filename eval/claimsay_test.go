@@ -45,6 +45,11 @@ func TestAClaimSaysItsKind(t *testing.T) {
 // erased every ascription, n ∈ 0..cap and rest ∈ 0..cap among them, and t + got was unproven after it. ir.PlantClaimErasedAtTheRung
 // erases them again.
 func TestAClaimInsideTheWordIsKeptByTheRung(t *testing.T) {
+	// asked with factoring off (ADR 0214 keeps the definition first, and its program reaches this rule only inlined); the check
+	// had run none of eval's own tests, and the witness was lost unseen (storagecall-2026-12-07's follow-up)
+	was := eval.Factor
+	eval.Factor = false
+	defer func() { eval.Factor = was }()
 	const reason = "cannot be proven to stay inside the word"
 	if _, err := compileWith("windows", "testdata/claims/tail.oro", "", "gen", false, nil); err != nil {
 		t.Errorf("tail.oro: %v; want it compiled", err)

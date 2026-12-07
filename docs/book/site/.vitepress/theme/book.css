@@ -45,3 +45,12 @@
 .cap-say .cap-what { color: var(--vp-c-yellow-1); }
 .vp-doc .cap-gen { border-left-color: var(--vp-c-brand-2); }
 .cap-gen .cap-what { color: var(--vp-c-brand-1); }
+
+/* Tables: the book's are reference tables, some of many columns; set them tighter so they fit. */
+.vp-doc table { font-size: 14px; }
+.vp-doc th, .vp-doc td { padding: 6px 10px; }
+.vp-doc table:has(th:nth-child(10)) { font-size: 13px; }
+.vp-doc table:has(th:nth-child(10)) th,
+.vp-doc table:has(th:nth-child(10)) td { padding: 6px 5px; }
+/* A long piece of code in a cell may break, so the table stays inside the page. */
+.vp-doc td code, .vp-doc th code { white-space: normal; overflow-wrap: anywhere; }

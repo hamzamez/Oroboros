@@ -25,11 +25,14 @@ function langFor(directive, lang, body) {
       if (/\.oro(\.txt)?\b/.test(arg)) return 'oro'
       return lang
     }
-    if (kind === 'oro') return lang === 'go' ? 'oro' : lang || 'text'
+    // What `oro` printed is the language again, unless it is a refusal.
+    if (kind === 'oro') return /^\s*oro:/.test(body) ? 'text' : lang === 'go' || /^\s*[\w.?-]+ =/m.test(body) ? 'oro' : lang || 'text'
     return lang || 'text'
   }
-  if (lang === 'go' && !/^\s*(func |package |import )/m.test(body) &&
-      /(∈|^\s*(export |pub )?fn |^\s*use |^\s*set |\bloop\b|:= )/m.test(body)) return 'oro'
+  // A block the checker does not read: the language's own text is tagged `go`, or not at all.
+  if (lang === 'go' && !/^\s*(func |package |import |type |var )/m.test(body) &&
+      /(∈|∪|\bfn\b|^\s*use |\bset |\bloop\b|:= )/m.test(body)) return 'oro'
+  if (!lang && /^\s*(pub |export )?(fn \w+\(|set \w+.* = |use \w+\s*$)/.test(body.trimStart().split('\n')[0]) && !/⟶/.test(body)) return 'oro'
   return lang
 }
 
@@ -38,7 +41,7 @@ function langFor(directive, lang, body) {
 const TARGETS = { go: 'Go', browser: 'Browser', node: 'Node', js: 'JavaScript', java: 'Java',
   windows: 'Windows', windows32: 'Windows, 32-bit' }
 const EMITTED = { go: 'Go', js: 'JavaScript', javascript: 'JavaScript', java: 'Java', llvm: 'LLVM IR' }
-function caption(directive, lang) {
+function caption(directive, lang, body) {
   if (!directive) return null
   const words = directive.split(/\s+/)
   const kind = words[0]
@@ -55,7 +58,9 @@ function caption(directive, lang) {
     case 'run': what = 'Output'; tone = 'out'; break
     case 'build': what = 'Refused by the build'; tone = 'no'; break
     case 'gen': what = EMITTED[lang] ? `Compiled to ${EMITTED[lang]}` : 'The compiler says'; tone = EMITTED[lang] ? 'gen' : 'say'; break
-    case 'oro': what = 'After staging'; tone = 'gen'; break
+    case 'oro':
+      if (/^\s*oro:/.test(body)) { what = 'The compiler says'; tone = 'say' } else { what = 'After staging'; tone = 'gen' }
+      break
     case 'core': what = 'After staging, as core terms'; tone = 'gen'; break
     case 'ir': what = 'The IR'; tone = 'gen'; break
     case 'intervals': what = 'What the compiler proved'; tone = 'say'; break
@@ -96,7 +101,7 @@ function transform(text, file) {
       let j = i + 1
       while (j < lines.length && !/^\s*```\s*$/.test(lines[j])) j++
       const body = lines.slice(i + 1, j).join('\n')
-      const cap = caption(directive, fence[2])
+      const cap = caption(directive, fence[2], body)
       if (cap) out.push(fence[1] + cap, '')
       out.push(`${fence[1]}\`\`\`${langFor(directive, fence[2], body) || 'text'}`)
       out.push(...lines.slice(i + 1, j + 1))

@@ -61,6 +61,10 @@ func releaseCounts(t *testing.T, src string) (int, int, error) {
 			if allocatorCall(&s) == "free" {
 				frees++
 			}
+			// a drop glue called as its term's function (storagecall-2026-12-07) is its frees, as inlined it was
+			if s.Op == OCall && (s.Name == termPrefix+"lang.maps-drop" || s.Name == termPrefix+"lang.strs-drop") {
+				frees++
+			}
 			if allocatorCall(&s) == "alloc" {
 				allocs++
 			}

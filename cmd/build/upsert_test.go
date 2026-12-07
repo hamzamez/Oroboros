@@ -102,6 +102,14 @@ func TestAReadAndItsInsertAreOneProbe(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "W7") {
 		t.Errorf("a read paired across a read of its key: want W7's refusal, got %q, %v", got, err)
 	}
+	// and W7's is the refusal: with growth, now its term's function (storagecall-2026-12-07), not consuming its table, the
+	// same program compiles and answers wrongly
+	ir.PlantUpsertAcross, ir.PlantGrowNotConsumed = true, true
+	got, err = runOnMayFail(t, upsertSrc, "windows")
+	ir.PlantUpsertAcross, ir.PlantGrowNotConsumed = false, false
+	if err != nil || got == want {
+		t.Errorf("paired across a read, growth not consuming: want a wrong answer W7 no longer refuses, got %q, %v", got, err)
+	}
 	ir.PlantUpsertNone = true
 	got, err = runOn(t, upsertSrc, "windows")
 	ir.PlantUpsertNone = false

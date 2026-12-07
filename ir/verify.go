@@ -1192,6 +1192,11 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 			if p := l.v.tg.Prims[s.Name]; p.Kind == "stmt" && len(s.Args) > p.Value {
 				cons(s.Args[p.Value], s.Name)
 			}
+			// A MAP'S GROWTH IS A MOVE (ADR 0215), B ⊸ B, called as its term's function (realize.go's storage callees) as
+			// it was inlined: the table it is given is consumed, and a read of it after is of a version gone
+			if op := storageOp(l.v.tg, s.Name); (op == "map-grow" || op == "maps-grow") && len(s.Args) > 0 && !PlantGrowNotConsumed {
+				cons(s.Args[0], op)
+			}
 		case OLoop:
 			for _, a := range s.Args {
 				cons(a, "a loop's initial value")
@@ -1378,3 +1383,7 @@ var PlantConstKindUnchecked bool
 // PlantDoubleKindless reads a double as of no kind, as before, and PlantArrayEntryUnchecked a table literal's entries as
 // unchecked (emit's TestATablesEntriesAreOfItsElementsKind).
 var PlantDoubleKindless, PlantArrayEntryUnchecked bool
+
+// PlantGrowNotConsumed lets a map's growth, called as its term's function, leave its table unconsumed: a read of the old
+// version after it is accepted (cmd/build's TestAReadAndItsInsertAreOneProbe, whose pairing across a read W7 then misses).
+var PlantGrowNotConsumed bool

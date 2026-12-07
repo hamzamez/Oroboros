@@ -3,6 +3,8 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"strings"
+	"sync"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -199,6 +201,22 @@ func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int
 			def, ok := plan[s]
 			if !ok {
 				out = append(out, *s)
+				continue
+			}
+			// A STORAGE OPERATION THAT ITERATES IS A FUNCTION, decided once (storagecall-2026-12-07): growth and the drop glues
+			// are d's identity, placed by the release pass after the program was decided, so inlined they give the decision no
+			// fact and cost it their loops' fixpoints in every decision after, round and kept definition; their Hoare triple,
+			// decided under their parameters' sets, is all a site needs (ADR 0113's kept definition, the double word's callee)
+			if s.Op == OCall && iteratingStorage[s.Name] && !PlantStorageInlined {
+				name, e := termCallee(tg, def)
+				if e != nil {
+					err = e
+					return
+				}
+				count++
+				k := *s
+				k.Name = name
+				out = append(out, k)
 				continue
 			}
 			c, e := Instance(tg, def)
@@ -540,27 +558,33 @@ func instance(tg *emit.Target, def string) (*Func, error) {
 // stagedRealization is a realization's term staged by the evaluator: the target's module loaded as the target's own theory,
 // which reads the names the target realizes, and the definition its entry point.
 func stagedRealization(tg *emit.Target, def string) (*Func, error) {
+	c, _, err := stagedRealizationSig(tg, def)
+	return c, err
+}
+
+// stagedRealizationSig is stagedRealization with its definition's header.
+func stagedRealizationSig(tg *emit.Target, def string) (*Func, *core.Sig, error) {
 	mod := def[:lastDot(def)]
 	forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	r, err := core.LoadResolved(forms, core.SearchPath(tg.LibDirs), tg) // a term may be a library's, `eq`'s (ADR 0186)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	if r.Defs[def] == nil {
-		return nil, fmt.Errorf("the target defines no %s", def)
+		return nil, nil, fmt.Errorf("the target defines no %s", def)
 	}
 	c, err := StageEntry(tg, r, def, "realize-"+def)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	AssumeParams(tg, c) // its parameters' sets, read where it is substituted (assumed.go)
 	if err := decideClaims(tg, c, false); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return c, nil
+	return c, r.Sigs[def], nil
 }
 
 // fromTerm marks a realization's statements as its term's, and refuses a term one of whose operations is itself realized by
@@ -589,3 +613,100 @@ func lastDot(s string) int {
 	}
 	return len(s)
 }
+
+// iteratingStorage are the storage operations whose terms iterate: a map's growth, which places every key again, and the
+// drop glues, which release what a container owns. The loop-free ones (alloc, release, reuse) are inlined, which costs the
+// decision nothing.
+var iteratingStorage = map[string]bool{"map-grow": true, "maps-grow": true, "release-keys": true, "release-strings": true}
+
+// storageLegs is each storage term function's legality on its target: what its decision proved, counted once a program at
+// the first entry that calls it, as a kept definition is (eval's compile).
+var storageLegs sync.Map
+
+// StorageLegality is the legality of the storage term function name on tg, if name is one.
+func StorageLegality(tg *emit.Target, name string) (Legality, bool) {
+	if l, ok := storageLegs.Load(tg.Name + "\x00" + name); ok {
+		return l.(Legality), true
+	}
+	return Legality{}, false
+}
+
+// storageOp is the storage operation a call realizes: its own name, or, for `term.D` with D the target's realization of an
+// iterating storage operation, that operation. It reads the name and the target's declarations alone, so the IR's text says
+// it (ADR 0038): the check's `ir` step verifies each program read back from its text in another process.
+func storageOp(tg *emit.Target, name string) string {
+	if def, ok := strings.CutPrefix(name, termPrefix); ok && tg != nil {
+		if op := storageOfDef(tg, def); op != "" {
+			return op
+		}
+	}
+	return name
+}
+
+// termPrefix names a storage term's function among a program's functions.
+const termPrefix = "term."
+
+// termCallee is the realization def as a program function on tg, built and registered once: its name. Its term is staged as
+// its module's entry point and its claims decided under its parameters' sets (stagedRealization, the theory checked once,
+// ADR 0035), then taken through the stages an entry takes after its rung, as the double word's instances are.
+func termCallee(tg *emit.Target, def string) (string, error) {
+	name := termPrefix + def
+	k := calleeKey{name, false}
+	reg := regOf(tg)
+	calleeMu.Lock()
+	if _, ok := reg.callees[k]; ok {
+		calleeMu.Unlock()
+		return name, nil
+	}
+	if err := reg.calleeEr[k]; err != nil {
+		calleeMu.Unlock()
+		return "", err
+	}
+	calleeMu.Unlock()
+	f, err := buildTermCallee(tg, def, name)
+	calleeMu.Lock()
+	defer calleeMu.Unlock()
+	if err != nil {
+		reg.calleeEr[k] = err
+		return "", err
+	}
+	if _, ok := reg.callees[k]; !ok {
+		reg.callees[k] = f
+		registerProgramFunc(tg, f)
+	}
+	return name, nil
+}
+
+func buildTermCallee(tg *emit.Target, def, name string) (*Func, error) {
+	f, sig, err := stagedRealizationSig(tg, def)
+	if err != nil {
+		return nil, fmt.Errorf("the realization %s as a function: %w", def, err)
+	}
+	f.Name = name
+	if err := fromTerm(tg, f); err != nil {
+		return nil, fmt.Errorf("the realization %s: %w", def, err)
+	}
+	leg := Decide(tg, f, false)
+	if leg, err = afterRung(tg, f, name, sig, false, leg, func(Note) {}); err != nil {
+		return nil, fmt.Errorf("the realization %s as a function: %w", def, err)
+	}
+	if err := leg.Refusal(name, tg); err != nil {
+		return nil, fmt.Errorf("the realization %s is not decided under its parameters' sets: %w", def, err)
+	}
+	storageLegs.Store(tg.Name+"\x00"+name, *leg)
+	return f, nil
+}
+
+// storageOfDef is the iterating storage operation whose realization def is.
+func storageOfDef(tg *emit.Target, def string) string {
+	for op := range iteratingStorage {
+		if names, _, ok := tg.RealizedNames(op); ok && len(names) > 0 && names[0] == def {
+			return op
+		}
+	}
+	return ""
+}
+
+// PlantStorageInlined inlines every storage operation's term, as before storagecall-2026-12-07: the answers are the same and
+// a map program's compile on windows doubles (cmd/gen's TestAStorageTermIsDecidedOnce).
+var PlantStorageInlined bool

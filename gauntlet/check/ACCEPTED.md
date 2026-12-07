@@ -8055,3 +8055,18 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/native/generic-win.oro windows`
 - emitted text changed — `examples/native/wordcount-win.oro windows`
 - compiler output changed — `examples/native/wordcount-win.oro windows`
+
+## 2026-12-07 — on cf453a52, with uncommitted changes
+
+**Reason:** a storage term that iterates is a function decided once (storagecall-2026-12-07): map programs on windows compile 0.40-0.80x
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2458 of 2784 loops proven. compiler pass, differential pass, tooling pass.
+
+6 change(s):
+
+- emitted text changed — `examples/map/collatz.oro windows`
+- compiler output changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`

@@ -671,8 +671,8 @@
    note: gen-main: 16 of 16 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/map/collatz.oro java emitted 05f6bc3148b8a8ff5eca36b38d64d3fe8874c87a1e09d7e018f4b3bab9348064
    note: gen-main: 16 of 16 integer operations bounded; 4 of 4 loop(s) proven terminating
-== examples/map/collatz.oro windows emitted d480343f9ebaa0b9ba08fb7d4aa95e8fd907a8424d441d9fc2fb8640a5072c71
-   note: gen-main: 42 of 42 integer operations bounded; 21 of 22 loop(s) proven terminating
+== examples/map/collatz.oro windows emitted 0363636d8ac9fcf1329d39132b5d2e7d5ee0a0f88c561c1fb26e0616345fbda2
+   note: gen-main: 42 of 42 integer operations bounded; 18 of 19 loop(s) proven terminating
 == examples/map/dynamic.oro go emitted ed0cf3ce0c6db9db2ea54157c6ea3be24274aca4cc7fc4f7b18dd05c201314c0
    note: gen-main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/map/dynamic.oro browser refused
@@ -690,7 +690,7 @@
    note: gen-main: 11 of 11 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/map/twosum.oro java emitted 81c4c7b9b3d2ef6845097d2a5e967d96b59c5185399b395803c9c2b583b3eb8e
    note: gen-main: 11 of 11 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/map/twosum.oro windows emitted 2cee75ad6cb3396f9262ad56c9d0ad0158e32bc8b9fda5835cd636ebeab07236
+== examples/map/twosum.oro windows emitted 8dac4fa094552650d41824305d3175ceadb96343638a723c9bde1c72c36ac32b
    note: gen-main: 50 of 50 integer operations bounded; 19 of 20 loop(s) proven terminating
 == examples/map/words.oro go emitted 83b0bd62e60ad81edcb42abc575c926a64e264ff6bdb76a54b89be3181499d08
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
@@ -699,7 +699,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted 086de3807c6ff08ced3b2f076862dbfb932709c8ad45d3a2963a2ce8e1397a69
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted d50857732f81e677ec27221fcdca4ba455b2d2ef606925674061a12746122760
+== examples/map/words.oro windows emitted f61b837134a9767b6fd3de7ebe1966865f6ac5b1bf484cd91f10128541958bf5
    note: gen-main: 103 of 103 integer operations bounded; 38 of 44 loop(s) proven terminating
 == examples/map/words.oro node emitted 00f0ce4783b835fa318fa294efd5fe665c3e461badfb01916a4a5231c926d6ca
    note: gen-main: 21 of 21 integer operations bounded; 5 of 7 loop(s) proven terminating
@@ -833,7 +833,7 @@
 == examples/native/generic-win.oro java emitted b8e84b3aa908eb69bc8e6766abfea976b39ffa5f6bb88c4ebc1b1e5a5577a6b9
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/native/generic-win.oro windows emitted 78cad6b9c7c5192176f7edaa828b2e3b11ab1f0aa0e1db9889326f51af05daef
+== examples/native/generic-win.oro windows emitted 946a98b5765a16b7c7074f1793438c3406e6e5404c6aac8f9b80ca679ee45624
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 16 of 16 integer operations bounded; 27 of 30 loop(s) proven terminating
 == examples/native/header-win.oro go refused
@@ -1081,7 +1081,7 @@
    note: gen-wordcount: 14 of 14 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-win.oro java emitted 8c5ea8da8f345d015cd4f672c7fd3f353c58486f358dc74462380e1123d22781
    note: gen-wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/native/wordcount-win.oro windows emitted a3d35e310b15623b0a0e51c30bf264a3460a65905ac2418b29b5a4eea485b496
+== examples/native/wordcount-win.oro windows emitted 64c53e8ff31c5206e88b614e05e162a1672082f6b45bbefbbbff92c0d1465589
    note: gen-wordcount: 11 of 11 integer operations bounded; 25 of 28 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating

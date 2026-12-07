@@ -150,6 +150,17 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 			if err := leg.SizeRefusal(u.Name, tg); err != nil {
 				return err
 			}
+			// A STORAGE TERM'S FUNCTION (ir's storage callees, storagecall-2026-12-07) is counted once a program, at the first
+			// entry that calls it, as a kept definition is
+			for _, c := range ir.Callees(tg, f) {
+				if l, ok := ir.StorageLegality(tg, c.Name); ok && !p.counted[c.Name] {
+					leg.Add(l)
+					if p.counted == nil {
+						p.counted = map[string]bool{}
+					}
+					p.counted[c.Name] = true
+				}
+			}
 			if note != nil && (leg.Ops > 0 || leg.Loops > 0) {
 				note(fmt.Sprintf("%s: %d of %d integer operations bounded; %d of %d loop(s) proven terminating", u.Name, leg.Proven, leg.Ops, leg.Halts, leg.Loops))
 			}

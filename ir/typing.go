@@ -835,7 +835,7 @@ func buffers(tg *emit.Target, f *Func) []bool {
 					set(s.Res[0], true)
 				case OCall:
 					// A MAP'S GROWTH (ADR 0215): the table's successor, a buffer where the table is one
-					if (s.Name == "map-grow" || s.Name == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 {
+					if op := storageOp(tg, s.Name); (op == "map-grow" || op == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 {
 						set(s.Res[0], b[s.Args[0]])
 						break
 					}

@@ -107,7 +107,7 @@ rejected and why.
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **1.25×** ([upsert](gauntlet/results/upsert-2026-12-07.md)) |
 | **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **15,633 of 15,635** integer operations in the corpus proven, each instance counted; the two left are a host map's count |
-| **loops stop** | size-change termination | **2,461 of 2,787** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **loops stop** | size-change termination | **2,458 of 2,784** loops proven; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 112 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -150,8 +150,9 @@ is in the assessments in [docs/](docs/). The rule for its order: a wrong answer 
 program needs. Benchmarks compare the same algorithm, and a program slower than a good programmer's
 is classified after a profile: the memory model's, something not built yet, or the compiler's.
 
-1. Map programs compile twice as slowly on Windows since a map's table grows with its contents,
-   profiled first; then the two Windows benchmark gaps to parity.
+1. ~~Map programs compile twice as slowly on Windows since a map's table grows with its contents~~ done: the growth and the
+   drop of a map's keys are each one function, decided once ([storagecall](gauntlet/results/storagecall-2026-12-07.md));
+   next the two Windows benchmark gaps to parity.
 2. A map as a value, as a table is: read-only where passed plain, written where `linear`, copied
    into a `var`.
 3. Proofs counted once per definition.

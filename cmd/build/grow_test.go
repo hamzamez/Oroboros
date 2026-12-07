@@ -72,10 +72,11 @@ func TestAMapsTableGrowsWithItsContents(t *testing.T) {
 	if err == nil && got == want {
 		t.Errorf("with no growth: windows still printed %q", got)
 	}
-	// a block yielding the grown table outlined: its caller then stores into a frozen table, which W7 refuses
-	ir.PlantBufferOutlined = true
+	// a block yielding the grown table outlined: its caller then stores into a frozen table, which W7 refuses. The growth is
+	// a block only where its term is inlined, which storagecall-2026-12-07 does no longer, so the rule is witnessed there
+	ir.PlantBufferOutlined, ir.PlantStorageInlined = true, true
 	_, err = runOn(t, growSrc, "windows")
-	ir.PlantBufferOutlined = false
+	ir.PlantBufferOutlined, ir.PlantStorageInlined = false, false
 	if err == nil || !strings.Contains(err.Error(), "W7") {
 		t.Errorf("a live buffer outlined: want W7's refusal, got %v", err)
 	}

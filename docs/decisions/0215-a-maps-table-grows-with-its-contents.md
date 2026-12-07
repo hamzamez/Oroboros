@@ -1,9 +1,10 @@
 # 0215 — A map's table grows with its contents; its capacity stays a bound
 
 Date: 2026-12-07
-Status: Accepted (the algebra's, under hamza's "follow the algebra where it leads", 2026-12-06; set aside for review in
-set-aside-2026-12-07). Amends [ADR 0120](0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md) item 1's table
-size and [ADR 0121](0121-a-maps-capacity-is-a-claim-on-its-len.md)'s consequence for windows.
+Status: Accepted (the algebra's, under hamza's "follow the algebra where it leads", 2026-12-06; reviewed, hamza 2026-12-07:
+"keep it"). Built 2026-12-07, [mapgrow](../../gauntlet/results/mapgrow-2026-12-07.md). Amends
+[ADR 0120](0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md) item 1's table size and
+[ADR 0121](0121-a-maps-capacity-is-a-claim-on-its-len.md)'s consequence for windows.
 
 ## Context
 

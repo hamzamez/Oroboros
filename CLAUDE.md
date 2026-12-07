@@ -123,8 +123,15 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 balance 33.0 → 24.5 : 1 by deletion; `-timing` 0.73× with six compiles 2–4× slower than the old compiler, none this round's). Its plan,
 hamza's rule (a wrong answer first, then what a program needs): 1. ~~∃ over a join~~ done ([joinexists](gauntlet/results/joinexists-2026-12-06.md): a join's
 constant arm read at its indices, the index set the union over the arms); 2. the six slower compiles, each by a profile first (read: [slowcompiles](gauntlet/results/slowcompiles-2026-12-06.md), the program decided again whole after every pass, the target's claims per compile, tree's prover; the passes' fusion reopened, hamza 2026-12-06: "go ahead reopen it. follow the algebra where it leads"; two memo attempts measured and reverted, the analysis reading a statement's context; route 2 agreed, hamza: "go ahead. always mathematical and algebraic": [factor-research](docs/factor-research.md), legality per instance, representation per shape: built, ADR 0214, [factor](gauntlet/results/factor-2026-12-06.md), on LLVM a definition of two calls or more in one entry, their values the word's and no truth value read, kept as a function at the hull of its calls, the entry staged again deciding nothing; twosum 0.29×, find-win 0.42×, wndproc-win 0.55×, horner 0.59×, freq 0.72×, ybc7289 1.04× keeping nothing; then tree on the JVM 0.83× by Houdini asking each candidate's first state before its next, and a target's claims decided once on it, [claimsonce](gauntlet/results/claimsonce-2026-12-06.md)); 3. Win32's agreed four; 4. the book's 300,
-303, 309, 307, 305, 306; 5. a cell's `x'`, finding 137; 6. G4 and G3's tally on windows; 7. the run table, binary search, the merge's
-`ensure`; 8. further packages by golib's method; 9. `cmd/build`'s test time; Q. 5(c), decided (hamza, 2026-12-06: "I agree to the recommendation, follow the algebra"): proofs counted
+303, 309, 307, 305, 306; 5. a cell's `x'`, finding 137; 6. ~~G4 and G3's tally on windows~~ done ([mapgrow](gauntlet/results/mapgrow-2026-12-07.md),
+[g3tally](gauntlet/results/g3tally-2026-12-07.md)); 7. the run table, binary search, the merge's
+`ensure`; 8. further packages by golib's method; 9. `cmd/build`'s test time; added (hamza, 2026-12-07, on set-aside-2026-12-07):
+10. `pub` for a target module's interface, one rule for every module (ADR 0078), its declarations marked by a script, FindFirstFileA,
+FindNextFileA, FindClose, GlobalAlloc, GlobalFree and FINDTEXTEXA's raw form left the target's own, item 3's first need;
+11. finding 305, an entry point's result typed by its declared set (the IR's text and windows32's export ABI); 12. finding 306,
+a set of tables of a fixed length; 13. a map as a value, as a table is (hamza: "if passed linear you can modify it, if not you
+can't and it will be copied"): read-only where passed plain, written where `linear`, copied into a `var`; 14. a table of
+Strings' drop glue (containment-research §7, G3's 7 MB a call); ADR 0215 kept (hamza: "keep it"); Q. 5(c), decided (hamza, 2026-12-06: "I agree to the recommendation, follow the algebra"): proofs counted
 per definition, the quotient of the staged instances by their syntax node, an operation proven iff every instance is; the cube's
 windows compile. `core/usage.go` kept as the evaluator's oracle (hamza, 2026-12-06: "I agree to the recommendation"),
 eval's `TestTheEvaluatorsRelevanceIsUsages` holding the walk to 𝒰 on the corpus.

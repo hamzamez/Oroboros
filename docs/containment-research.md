@@ -95,3 +95,23 @@ of `lang.oro`, written beside `maps_claim`, and it is the map's: no other table 
 A map's storage sized by its contents (g4win's cause 1) is the table of cells growing. Under (2)–(4) a rehash moves every key
 from the old table to the new one, a container-to-container move. That is the forest's edge redirected, and the old table is
 then released shallow. It is its own step, after these, with its own note if the algebra needs one.
+
+## 7. A table of Strings (G3's tally, g3tally-2026-12-07)
+
+The same forest has one more container. `fields` stores each word's String into a table `ws`, and the store escapes, so
+G3's tally leaks its 65,536 words a call. What the algebra gives, derived from §2 and from what the tally showed:
+- **A String moved into a table's element** is the table's, as a key moved into a cell is the map's. The store's value is
+  an owned birth, moved once.
+- **The drop glue must skip what the table was born holding.** `array { "" : _ ∈ 0..n }` fills every slot with the literal
+  `""`, static data, and only the slots below the word count are overwritten. So the fold releases an element only where
+  its address is not the initializer's, and only for a table born by a rule whose element is one literal. A table of any
+  other birth (a host's `Array(String)`, a parameter) gets no drop glue.
+- **An element read out is a borrow** (`ws[i]`, a String the table owns), its own class as §2's key is, whose uses are
+  the table's. The tally stores that borrow's address as a map's key. So the map is a borrower of `ws`: `str.address` of a
+  borrow, stored into a cell, extends the owner's life to the map's last use, and the map's drop glue leaves those keys
+  alone (they are not owned: `drops` already refuses a class holding one).
+- **An overwrite drops the old element**: a String stored over an owned one leaks it, as the map's value overwrite would.
+  No program in the corpus overwrites a word, so that is noted and not built.
+
+The cost, before measuring: the 65,536 releases a call are about 1.3 ms, against G3's 6.3 ms. The cure for that time is the
+program's own: `fields` is a table of copies by its meaning, which the C reference never makes.

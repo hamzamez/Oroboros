@@ -180,7 +180,9 @@ slower, owed below.
    steps (a map's table released, its words released or copied only where kept, its table grown with what it holds;
    [mapgrow](gauntlet/results/mapgrow-2026-12-07.md)), and the generic tally, 4.30× ([g3tally](gauntlet/results/g3tally-2026-12-07.md):
    its words copied and not yet released inside their table). 7. The merge sort's own claim. 8. Further Go packages. 9. What the
-   compiler's tests spend their time on.
+   compiler's tests spend their time on. Added 2026-12-07 (decided on [set-aside-2026-12-07](docs/set-aside-2026-12-07.md)):
+   10. a target's own declarations hidden from programs by `pub`, the rule every module already has; 11. a result typed by its
+   declared set; 12. tables of a fixed length; 13. a map as a value, as a table is; 14. a table's words released with it.
 
 **The plan before it** (2026-12-06) is done but one item set aside for a decision: the rewrite finished, the old compiler's tests
 moved onto the new one or retired with it, and the old compiler deleted.

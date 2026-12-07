@@ -26,7 +26,7 @@ Along the way: why counting starts at zero, the bug that leaked the internet's p
 billion in thirty steps, and how to build lists and grids when there are no pointers.
 
 The examples are in [code/tables/](code/tables/). `go run docs/book/check.go
-docs/book/14-tables.md` re-runs every block. Checked 2026-12-01.
+docs/book/14-tables.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -218,6 +218,11 @@ func TablesMaybe(v0 []*big.Int, v1 *big.Int) *big.Int {
     }
     return new(big.Int).Set(oroTablesBig1)
 }
+
+func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
+    return v0[v1]
+}
+…
 ```
 
 - **`promised` puts the condition in its header**, with `where`. The caller must prove it,
@@ -226,7 +231,8 @@ func TablesMaybe(v0 []*big.Int, v1 *big.Int) *big.Int {
 - **`tested` tests.** Inside the `if`, the condition is a fact. The test is in the Go,
   because you wrote it and it does something: it decides what to return.
 - **`maybe` answers "something or nothing"** (chapter 11), which is the honest result of a
-  lookup that can fail. The variant is gone from the Go, as chapter 11 said it would be. Its
+  lookup that can fail. In the Go the variant is chapter 11's tag and slot, `v10` and `v11`,
+  made by the test and read on the next line. Its
   `i ∈ Int` is any integer, since nothing in the header bounds it, so Go hands over a
   `*big.Int`: the test compares one, and inside it `i` is proven a valid position and comes back
   into an `int` to index. `tested` is the same. An index is a word; `i ∈ -2^63..2^63-1` would
@@ -746,7 +752,7 @@ third line sums only the even values, by turning the odd ones into 0.
 
 All of it fuses. `total(each(fn(x) { x * x }, t))` runs as one loop with a multiplication in
 it, and no function is called at run time: `each`, the little function passed to it, and
-`total` were all unfolded while compiling.
+`total` were all run while compiling.
 
 <!-- run browser docs/book/code/tables/library.oro -->
 ```
@@ -1492,34 +1498,12 @@ export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000
 
 <!-- gen go docs/book/code/tables/pairs.oro -->
 ```go
+…
 func TablesArea(v0 []byte) *big.Int {
-    var v13 int = 0
-    v14 := uint64(0)
-    v15 := uint64(0)
-    for ; ; v13 = (v13 + 1) {
+…
         if (v13 < (len(v0) >> 1)) {
             v42l, v42c := bits.Add64(v15, uint64((int(v0[(2 * v13)]) * int(v0[((2 * v13) + 1)]))), 0)
-            v42h := v42c
-            v45 := int(v14)
-            v47 := int(v42h)
-            v48 := (v45 + v47)
-            v14, v15 = uint64(v48), v42l
-            continue
-        }
-        break
-    }
-    v68 := ((v15 >> 32))
-    v72 := (int(v14) << 32)
-    v76 := (int(((v68 | uint64(v72)))) % 4294967296)
-    var v79 int
-    if (v76 < 0) {
-        v79 = (v76 + 4294967296)
-    } else {
-        v79 = v76
-    }
-    v90 := (big.NewInt(int64(4294967296)))
-    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v14) * 4294967296) + v79)))), v90)), (big.NewInt(int64((int(v15) & 4294967295))))))
-}
+…
 ```
 
 `sides[i][0]` is the first part of pair `i`, and `sides[i][1]` the second. `0..100 × 0..100`
@@ -1527,6 +1511,14 @@ is chapter 11's product set. Look at what Go received: one flat `[]byte`, the pa
 to end. Pair `i` is at positions `2 * i` and `2 * i + 1`, and the number of pairs is the
 byte count halved (`>> 1`). It is §14.11's grid, two wide, worked out for you, with every
 index proven from the one guard `i < len(sides)`.
+
+One thing in that listing is not as it should be, and it is the compiler's doing, not the
+program's. The sum is at most a thousand pairs of at most 10,000 each, ten million, which fits a
+word many times over; and yet the function returns a `*big.Int` and adds with a carry
+(`bits.Add64`). The header's `len(sides) <= 1000` is about the table of pairs, the compiler
+counts trips by the flat table of bytes, and today it does not carry the one bound over to the
+other. So it cannot bound the sum, and does the safe thing: it holds it exactly. The answer is
+right; the code is slower than it need be. The end of the chapter lists it.
 
 Chapter 11's pattern takes a pair apart by name, here as anywhere:
 
@@ -1542,38 +1534,12 @@ export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000
 
 <!-- gen go docs/book/code/tables/pairs-named.oro -->
 ```go
-note: tables-area: 2 operation(s) past every word and the double word, held exactly: mul in s + `…` * `…`; add in s + `…` * `…`
-note: tables-area: 2 operation(s) in arbitrary precision
-note: tables-area: 14 of 14 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func TablesArea(v0 []byte) *big.Int {
-    var v13 int = 0
-    v14 := uint64(0)
-    v15 := uint64(0)
-    for ; ; v13 = (v13 + 1) {
+…
         if (v13 < (len(v0) >> 1)) {
             v38l, v38c := bits.Add64(v15, uint64((int(v0[(2 * v13)]) * int(v0[((2 * v13) + 1)]))), 0)
-            v38h := v38c
-            v41 := int(v14)
-            v43 := int(v38h)
-            v44 := (v41 + v43)
-            v14, v15 = uint64(v44), v38l
-            continue
-        }
-        break
-    }
-    v64 := ((v15 >> 32))
-    v68 := (int(v14) << 32)
-    v72 := (int(((v64 | uint64(v68)))) % 4294967296)
-    var v75 int
-    if (v72 < 0) {
-        v75 = (v72 + 4294967296)
-    } else {
-        v75 = v72
-    }
-    v86 := (big.NewInt(int64(4294967296)))
-    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v14) * 4294967296) + v75)))), v86)), (big.NewInt(int64((int(v15) & 4294967295))))))
-}
+…
 ```
 
 `(w, h) = sides[i]` names the two parts, and the Go is the same two reads. No pair was
@@ -1749,6 +1715,9 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 
 Not built, each waiting for a program that needs it:
 
+- **A length bound on a table of pairs, carried to its flat form** (§14.11): `where len(sides) <=
+  1000` does not yet bound a loop over the pairs, so a sum over them is held past the word where
+  a sum over a table of plain integers is not. The earlier compiler proved it.
 - **A table of tables made by a rule, received, or built** (§14.12): one written out as a list
   works. On the hosts that have their own tables of tables it is a matter of saying so; on
   Windows it needs storage inside storage, with each inner table released at the right moment.

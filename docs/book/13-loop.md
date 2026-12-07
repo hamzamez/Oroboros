@@ -27,7 +27,7 @@ Along the way: the oldest algorithm still in use, why a loop is a function that 
 understand that no mathematician can prove ends.
 
 The examples are in [code/loop/](code/loop/). `go run docs/book/check.go docs/book/13-loop.md`
-re-runs every block. Checked 2026-12-01.
+re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -457,6 +457,26 @@ export fn count(n ∈ 0..9) (Int) {
 ```
 gen: docs/book/code/loop/no-arity.oro.txt: line 2: again takes 2 argument(s), one per loop variable, given 1
 ```
+
+With a value of another kind. A variable is one thing all the way round, a number or a text and
+not sometimes each:
+
+<!-- file docs/book/code/loop/no-sort.oro -->
+```go
+export fn count(n ∈ 0..9) (Int) {
+    loop i = 0 {
+        i >= n -> i
+        else -> again("x")
+    }
+}
+```
+
+<!-- gen go docs/book/code/loop/no-sort.oro -->
+```
+gen: count: a loop's variable is an integer literal, Int, and a back edge brings a string literal, String: a value is of one sort
+```
+
+("Back edge" is the compiler's word for the jump an `again` makes, back to the top.)
 
 And a loop with no `else` has a case it does not answer:
 
@@ -1212,10 +1232,11 @@ outer loop. Both loops stop, `m / 10` shrinking `m` and `i` climbing to 1000.
 
 ---
 
-## 13.10 A loop is where reduction stops
+## 13.10 A loop is where staging stops
 
-Chapters 2 to 5 had a refrain: whatever the compiler knows, it computes. A call of a known
-function is unfolded, an `if` on a known condition picks its branch. A loop is the exception.
+Chapters 2 to 5 had a refrain: the compiler runs the program, and whatever it knows, it computes.
+A call of a known function is made, an `if` on a known condition picks its branch. A loop is the
+exception.
 
 <!-- file docs/book/code/loop/static.oro -->
 ```go
@@ -1255,13 +1276,15 @@ func LoopThree() int {
 
 Everything about `three` is known: it goes round three times and its answer is 3. The
 emitted Go is a loop all the same. **The compiler does not run loops.** A loop is the
-construct that says "this part is for the machine". If reduction ran loops, compiling a
-program could take as long as running it, or never finish (think of `stuck`).
+construct that says "this part is for the machine". If the compiler ran loops, compiling a
+program could take as long as running it, or never finish (think of `stuck`). What it does with
+a loop is go through the body once or twice, with the variables unknown, to find out which of
+them an `again` really changes, and write the loop down.
 
 `once` shows the other edge. A `loop` in which nothing says `again` is not a loop: it is a
-block that binds `i` and gives an answer, and it reduces away like one.
+block that binds `i` and gives an answer, and it is run like one.
 
-On the tutorial target, where reduction is all there is, a loop comes back as it went in:
+On the tutorial target, where staging is all there is, a loop comes back as it went in:
 
 <!-- file docs/book/code/loop/residual.oro -->
 ```go

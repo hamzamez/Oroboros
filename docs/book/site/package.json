@@ -1,0 +1,14 @@
+{
+  "name": "oroboros-book-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-src": "node build.mjs",
+    "dev": "node build.mjs && vitepress dev",
+    "build": "node build.mjs && vitepress build",
+    "preview": "vitepress preview --port 4173"
+  },
+  "devDependencies": {
+    "vitepress": "1.6.3"
+  }
+}

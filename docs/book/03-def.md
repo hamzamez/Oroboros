@@ -22,11 +22,11 @@ The examples are files in [code/def/](code/def/), run as chapter 2's were:
 go run ./cmd/oro -j -target=tutorial docs/book/code/def/name.oro
 ```
 
-`oro` reduces each `export` and prints what is left. The `tutorial` target supplies arithmetic,
+`oro` runs each `export` as far as it can and prints what is left. The `tutorial` target supplies arithmetic,
 the opaque functions `f`, `g` (one argument) and `h` (two), the opaque values `x()`, `y()`, `z()`,
 and `shout`, which has an effect. A file named `no-…` is meant to be refused; one the reader
 itself refuses ends in `.oro.txt`. `go run docs/book/check.go docs/book/03-def.md` re-runs every
-block. Checked 2026-12-01.
+block. Checked 2026-12-07.
 
 ---
 
@@ -50,7 +50,7 @@ fn() { h(4, 8) }
 ```
 
 Three definitions and one use of each. Using a name is the same as writing its term, so
-`square(two)` is `fn(n) { n * n }(2)`, which β turns into `2 * 2`, which is `4`.
+`square(two)` is `fn(n) { n * n }(2)`, a call the compiler makes: `2 * 2`, which is `4`.
 
 - `fn square(n) { … }` and `cube = fn(n) { … }` are one form in two spellings. The first is the
   usual one for a function, and it is the way mathematics writes an equation, *f(n) = n²*.
@@ -517,9 +517,10 @@ box =
 fn(w, h) { geometry.area(w, h) }
 ```
 
-Chapter 2 said reduction runs until only the target's own operations remain. This is the other
-half of that sentence: **which names are the target's own is the target's choice**, so the same
-program reduces to different things on different targets, each as far as that target needs.
+Chapter 2 said the compiler writes down only what it cannot run, the target's own operations.
+This is the other half of that sentence: **which names are the target's own is the target's
+choice**, so the same program leaves different things on different targets, each run as far as
+that target needs.
 
 > **A definition is the fallback for a target that lacks the name.** Where a host already has the
 > operation, tuned and native, the program reaches it; where it does not, the definition is the
@@ -610,8 +611,9 @@ oro: docs/book/code/def/no-countdown.oro: countdown is recursive: it is defined 
 
 **Recursion is not in the language**, and §3.3 is why. A definition is an abbreviation, and δ
 replaces it by what it abbreviates. An abbreviation that contains itself never finishes being
-written out, and since reduction is compilation, a term that never finishes reducing is a program
-that never finishes compiling. It is refused at the definition, before anything reduces.
+written out, and since the compiler runs the program to compile it, a definition it could never
+finish running is a program that never finishes compiling. It is refused at the definition,
+before anything is run.
 
 A cycle of any length is found the same way, through functions or values:
 
@@ -877,14 +879,29 @@ func DefBoth(v0 int, v1 int) int {
 Two loops, because the name was used twice. Nothing ran twice that the source did not ask to run
 twice; what doubled is the *code*. For most definitions that is the right trade: no call, and
 each copy proven and optimized for its own arguments. Where it is not, the compiler may keep a
-large definition as one host function, on a target and for a definition where it can prove that
-changes no answer and no verdict;
-the source says nothing either way, and means the same.
+definition as one host function, on a target and for a definition where it can prove that
+changes no answer and no verdict; the source says nothing either way, and means the same.
 
 Today that target is windows, whose LLVM IR the compiler writes with functions of its own; Go,
-JavaScript and Java get every copy. Among the conditions, a definition is kept only when its
-size times its uses after the first passes a threshold, 64 nodes. `sum_below` used twice, above, is under it, so even windows
-copies it. Used four times, it is over:
+JavaScript and Java get every copy. There, a definition that takes and gives integers, or tables
+of them, and is called more than once from one entry point, is one function. The same file for
+windows:
+
+<!-- gen windows docs/book/code/def/copies.oro -->
+```llvm
+note: def-both: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
+…
+define i64 @def_both(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1) #0 {
+…
+  %v2 = call i64 @"sum_below#kept"(i64 %v0)
+  %v3 = call i64 @"sum_below#kept"(i64 %v1)
+…
+define internal i64 @"sum_below#kept"(i64 range(i64 0, 65537) %v0) #0 {
+```
+
+One function, two calls. Its header states what its calls pass, an argument in `0..65536`: the
+function is made for exactly the values this program gives it, and the compiler proved each call
+first as if it had been copied. Call it four times and it is still one function:
 
 <!-- file docs/book/code/def/kept.oro -->
 ```go
@@ -907,8 +924,6 @@ note: def-four: 11 of 11 integer operations bounded; 4 of 4 loop(s) proven termi
 define i64 @def_four(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1, i64 range(i64 0, 65537) %v2, i64 range(i64 0, 65537) %v3) #0 {
 ```
 
-One function, four calls. Its header states what was proven of it, an argument in `0..65536` and a
-result in `0..4294901760`, so each caller still knows the result's range without looking inside.
 The same file for Go is four loops in one function:
 
 <!-- gen go docs/book/code/def/kept.oro -->
@@ -1111,7 +1126,8 @@ fn(u, v) { h(g(u), h(g(v), 0)) }
 `total`. In a language with lists at run time, `mapped` allocates a list, walks it to build
 another, and walks that. Here the two traversals became one expression and the structure never
 existed. Compiler writers call that *deforestation* (Wadler 1990) and write passes to do it; here
-it is β and δ, because the list was only ever a way of writing the program.
+it is only the compiler calling your functions, because the list was only ever a way of writing
+the program.
 
 ### Combinators
 
@@ -1138,8 +1154,8 @@ skk_of =
 fn(v) { v }
 ```
 
-`S(K)(K)` reduced to `fn(c) { c }`, the identity. The compiler proved *SKK = I* with no argument
-in sight, because reduction goes inside functions (§2.9).
+`S(K)(K)` came out as `fn(c) { c }`, the identity. The compiler proved *SKK = I* with no argument
+in sight, because it runs a function's body before its inputs exist (§2.9).
 
 ### Where it stops
 
@@ -1206,10 +1222,10 @@ run =
 oro: docs/book/code/def/no-y.oro: run: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
 ```
 
-No definition there mentions itself, so §3.8's check has nothing to refuse; but `Y(f)` unfolds to
-`f(f(f(…)))` without end, and the step limit is the guard in front of that. It is the same fact as
-§3.8, met from the other side: recursion is not a thing you can smuggle in, because what is missing
-is not a keyword but a normal form.
+No definition there mentions itself, so §3.8's check has nothing to refuse; but running `Y(f)`
+calls `f(f(f(…)))` without end, and the depth limit is the guard in front of that. It is the same
+fact as §3.8, met from the other side: recursion is not a thing you can smuggle in, because what
+is missing is not a keyword but an end to the run.
 
 ### The encoding that is in the library
 
@@ -1253,8 +1269,8 @@ built, the scaling never ran over anything, and the length is a constant.
 
 Church's encodings are usually taught as a proof that functions are enough, and then dismissed as
 hopelessly slow. That is true where they run. **An encoding costs nothing when the thing that takes
-it apart is known at compile time**, and here it always is, since reduction continues until only
-the target's operations are left. The language's own tuples, variants and tables by a rule
+it apart is known at compile time**, and here it always is, since the compiler runs everything
+but the target's operations. The language's own tuples, variants and tables by a rule
 (chapter 1) are this idea, given syntax.
 
 ---
@@ -1277,14 +1293,14 @@ the target's operations are left. The language's own tuples, variants and tables
   itself has no end; repetition is `loop`.
 - **Only `export`s reach the host** as functions of their own. Every other definition exists only
   where it was used, and a definition used twice is code written twice, except where windows keeps
-  a large one as a function, which changes no answer.
+  one called several times as a function, which changes no answer.
 - **Functions and definitions alone can encode booleans, pairs, numbers and lists**, and here the
   encodings cost nothing, because whatever takes one apart is known at compile time.
 
 ## Not built yet, and the decisions
 
 Everything in this chapter is built. What it leaves open is a matter of where, not whether: only
-the windows targets keep a large definition as a function today, since only their output is
+the windows targets keep a definition as a function today, since only their output is
 printed with functions of the compiler's own; Go, JavaScript and Java copy every definition.
 
 The decisions behind the chapter, each with what was rejected: a file is a set of declarations
@@ -1299,7 +1315,8 @@ in the language ([0014](../decisions/0014-recursion-is-not-in-the-language.md)) 
 ([0015](../decisions/0015-loop-and-again.md)); a definition may be kept as a function where that
 changes nothing
 ([0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md),
-[0102](../decisions/0102-factoring-never-changes-an-answer-or-a-verdict.md)). Shadowing without a
+[0102](../decisions/0102-factoring-never-changes-an-answer-or-a-verdict.md),
+[0214](../decisions/0214-legality-per-instance-representation-per-shape.md)). Shadowing without a
 warning is argued in [def.md §11](../spec/def.md).
 
 ---

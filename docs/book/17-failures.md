@@ -31,7 +31,7 @@ unheard error, why "it cannot fail" should be written down as a sentence in the 
 what a file system can say besides yes.
 
 The examples are in [code/fail/](code/fail/). `go run docs/book/check.go
-docs/book/17-failures.md` re-runs every block. Checked 2026-12-01.
+docs/book/17-failures.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -297,11 +297,13 @@ func FailQuarter(v0 int) (int, int, int) {
 }
 ```
 
-Two tests of "is it even?", which the problem requires, and nothing else. No result was
-built by the first `half` and inspected by the `try`: chapter 11's law (a `case` applied to
-a choice is a choice between `case`s) dissolved it. Each failure is a plain early `return`.
-This is what you would write by hand in Go, and what an exception costs a great deal more
-than.
+Read it with chapter 11 §11.9 in hand. `v5` is the first `half`'s tag, 0 for `'ok` and 1 for
+`'err`, and `v6` and `v7` are what each carries. Two tests of "is it even?", which the problem
+requires, one test of the tag, which is the `try`, and three `return`s. No result was allocated
+and nothing was thrown: a `Result` inside a function is a few local integers, and a failure
+leaving the function is an ordinary `return` of three values. A hand-written Go version would
+save the tag test by returning from inside the first `if`; the end of chapter 11 says why this
+compiler does not yet. Against what an exception costs, the difference is small change.
 
 The result exists only at the export's edge, as chapter 11's tag and slots: 0 or 1 for
 `'ok` or `'err`, a slot for the answer, a slot for the reason.
@@ -521,7 +523,7 @@ func FailOrZero(v0 int) int {
 the code: *I know this can fail, and here it does not matter.* `or_zero` shows the other
 kind of "handling": a `case` that turns a failure into an ordinary value, on purpose.
 
-Chapter 6 had three things reduction may not do to an effect: drop it, copy it, move it.
+Chapter 6 had three things the compiler may not do to an effect: drop it, copy it, move it.
 `relevant` is the first of those rules applied to a *value*. The logic of things that may
 not be dropped has a name, relevance logic, and that is where the word is from.
 
@@ -993,9 +995,11 @@ wraps `half`'s integer as a `Why`, so the two can share a chain. The final `case
 every kind.
 
 Then look at the Go. Two variants, a `try`, a function passed to `err_map`, a nested `case`:
-all of it is gone. Two tests and three returns. The whole apparatus of this chapter is a way
-of *writing down* which failures exist and where they go, and what runs is the tests the
-problem needed.
+what is left of them is a handful of local integers, the tags and what they carry, and tests of
+those. No object, no allocation, no call: `err_map` and the function handed to it were run by
+the compiler. The whole apparatus of this chapter is a way of *writing down* which failures
+exist and where they go, and what runs is the tests the problem needed plus a tag compare per
+step.
 
 ---
 
@@ -1049,8 +1053,8 @@ passes it on with one word.
   found, exists, permission, other.
 - **Any variant can declare `success 'c` and `relevant`.** Name your domain's failures.
   `result.err_map` translates one kind of failure into another.
-- **It costs nothing inside a program**: the variants dissolve and the early exits are plain
-  returns.
+- **It costs a tag compare inside a program**: a result is a few local integers, never an
+  object, and a failure leaving a function is a plain return.
 
 ## Not built yet, and the decisions
 

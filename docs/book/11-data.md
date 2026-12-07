@@ -25,7 +25,7 @@ in the history of programming languages (its inventor's words), why these are ca
 and sums, and what a compiler can check for you once it knows all the cases.
 
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/11-data.md`
-re-runs every block. Checked 2026-12-01.
+re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -176,7 +176,7 @@ gen: divmod: the body does not establish that component 1 of its result is in 0.
 
 In many languages a pair is an object: memory is set aside for it, the two values are copied
 in, and later they are read back out. Here a tuple is a way of *writing* a program. Watch what
-reduction (chapters 2 and 3) does to it. The target is the tutorial one, where `h`, `x` and
+the compiler, running the program ahead of time (chapters 2 and 3), does to it. The target is the tutorial one, where `h`, `x` and
 `y` are unknown operations that stay as written.
 
 <!-- file docs/book/code/data/gone.oro -->
@@ -214,7 +214,7 @@ fn(u) { a = x(u); h(a, a) }
   once and named. `y(u)` was never used and is gone (the tutorial target says `y` is pure).
 
 Taking a tuple apart is the same act as calling a function: put each value where its name is.
-That is why nothing had to be added to the language to reduce them.
+That is why nothing had to be added to the compiler to run them.
 
 The same on a real target. `back` puts a division back together:
 
@@ -631,8 +631,10 @@ func DataFive(v0 int) bool {
 }
 ```
 
-The tags became the test `n > 4`, as in `or_zero`, and the payloads `n == 5`. There is no `'some`
-left to compare.
+Read `v3` as the tag, 0 for `'some` and 1 for `'none`, and `v4` as what it carries. The
+comparison with `'some(5)` is the last line: the tag is `'some`'s, and the payload is 5. A
+variant whose tag depends on the run is exactly this, two local integers; §11.9 looks at it
+squarely.
 
 Looking something up in a map (chapter 16) answers with it, and chapter 17's failures are the
 same shape with a reason attached to the "nothing".
@@ -1052,9 +1054,10 @@ Here they are ordinary questions about sets, because a type already is one.
 
 ---
 
-## 11.9 Where did the variant go?
+## 11.9 What a variant becomes
 
-Three times now the emitted code has had no trace of a variant in it. Here it is on purpose.
+A variant is not an object, on any target. What is left of one depends on a single question:
+does the compiler know its tag?
 
 <!-- file docs/book/code/data/known.oro -->
 ```go
@@ -1076,26 +1079,20 @@ func DataFixed() int {
 }
 ```
 
-`fixed` is chapter 2's rule: a `case` on a value that is known picks its arm while compiling.
-`area('square(4))` is `4 * 4` is 16.
+**The tag is known: nothing is left.** `fixed` is chapter 2's rule. The compiler runs
+`area('square(4))`, the `case` sees a square and takes that arm, and `4 * 4` is 16. No tag, no
+test.
 
-`through` is the interesting one. `make` builds a shape depending on `n`, and `area` takes it
-straight apart. Nobody knows while compiling which shape it will be. And still no shape is
-ever built: the Go tests `n` and goes directly to the right formula.
-
-The reason is one law, the same one that moved a tuple pattern into the branches of an `if`
-in 11.3:
-
-> **A `case` applied to a choice is a choice between `case`s.**
-
-`area(if c { 'point } else { 'circle(n) })` is `if c { area('point) } else {
-area('circle(n)) }`, and inside each branch the tag is now known, so each `case` picks its arm
-and disappears. Whatever tested the condition has already done the work of telling the cases
-apart. Testing a tag afterwards would be asking the same question twice.
+**The tag depends on the run: two integers.** In `through`, `make` builds a shape depending on
+`n`, and nobody knows while compiling which. Then the variant is held the cheapest way there is:
+one small integer saying *which case*, numbered in the order the cases were declared, and one
+slot for *what it carries*. §11.7's `or_zero` and `five` showed it: `v3, v4 = 0, v0` is
+`'some(n)`, and `v3, v4 = 1, 0` is `'none`. The `case` that takes it apart is a test of the first
+integer. Nothing is allocated, there is no pointer to follow, and a host's compiler sees two
+ordinary local variables.
 
 So a function can return "a circle, a square or a point" as its way of *explaining* what it
-found, and a caller can `case` on it, and the cost is exactly the `if` that was needed
-anyway. It nests:
+found, a caller can `case` on it, and the price is an integer compare. It nests:
 
 <!-- file docs/book/code/data/nested.oro -->
 ```go
@@ -1142,9 +1139,15 @@ func DataCode(v0 int) int {
 }
 ```
 
-A light inside a maybe, two `case`s deep, and the residue is two comparisons of `n`. The
-`'amber` arm had to be written (§11.5) and costs nothing: `signal` never makes an amber, so no
-path reaches it.
+A light inside a maybe, two `case`s deep. The outer variant is `v3` and its slot `v4`; the slot
+holds the inner variant, which carries nothing and so is a tag alone. The `'amber` arm had to be
+written (§11.5): `signal` never makes an amber, and the last line is where one would go.
+
+You may notice that a cleverer compiler could do better here. Whatever tested `n == 0` already
+knew which case it was making, so the `case` could have been moved into the branches of that
+test, and no tag would be needed at all. That rearrangement is a law, *a `case` applied to a
+choice is a choice between `case`s*, the same one that §5.10 applies to a function chosen by an
+`if`. The compiler does not yet apply it to variants, and the end of this chapter lists it.
 
 `digit_of` from 11.7 compiles the same way:
 
@@ -1183,8 +1186,9 @@ where `c` is between 48 and 57.
 
 ## 11.10 At the program's edge
 
-Inside a program a variant dissolves. It has to become something real in one place: when an
-exported function *returns* one, because the caller is not our program and cannot be reduced.
+Inside a program a variant is the compiler's own business: local integers, or nothing. Its form
+has to be *fixed* in one place: when an exported function *returns* one, because the caller is
+not our program and must be told what it is getting.
 
 <!-- file docs/book/code/data/boundary.oro -->
 ```go
@@ -1229,8 +1233,8 @@ carry.** The tags are numbered in the order they were declared: `'circle` is 0, 
   leaves both empty.
 
 So the question "which one is it?" has to be carried: one small integer. The question "what
-is inside?" needs room for the largest possibility. That is all a variant ever costs, and
-only at the edge.
+is inside?" needs room for the largest possibility. That is all a variant ever costs, here or
+inside the program.
 
 If you have written Go, `(int, string, int)` with one meaningful slot at a time will look
 familiar. Go's own convention for a function that can fail is to return `(value, error)` and
@@ -1254,7 +1258,7 @@ gen: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int
 ```
 
 Inside the program there is no edge. The same function, not exported, is inlined at each call
-and its variant dissolves with it; `x ∈ Option(Int)` is a claim each call's argument must meet:
+and its variant is handled as §11.9 said; `x ∈ Option(Int)` is a claim each call's argument must meet:
 
 <!-- file docs/book/code/data/sum-param.oro -->
 ```go
@@ -1447,9 +1451,9 @@ or a `'none` of their own, and the qualified tag says which is meant.
 
 Rust is the nearest again: its `enum` and `match` are this chapter, and `Option<T>` is
 `'some`/`'none`. The difference is in what remains afterwards. Rust lays an `enum` out in
-memory, a tag and a union of the payloads. Here it has no layout inside the program at all
-and is reduced away, at the price of the restrictions in 11.12: no recursion, one payload,
-and nothing stored except in tables.
+memory, a tag and a union of the payloads. Here it has no layout inside the program at all:
+it is nothing where its tag is known and a few local integers where it is not, at the price of
+the restrictions in 11.12: no recursion, one payload, and nothing stored except in tables.
 
 C has every ingredient and none of the guarantees: an `enum` for the tag, a `union` for the
 payloads, and a comment asking you to check the tag before reading the union.
@@ -1473,9 +1477,9 @@ payloads, and a comment asking you to check the tag before reading the union.
   of them with a guard `if φ`. The arms partition the value's set: they must cover it, proven if
   need be, and an arm whose values are all taken above it is refused.
 - **`Maybe(T)`-shaped variants replace `null`.** The ready-made one is `'some(v)` and `'none`.
-- **A `case` applied to a choice is a choice between `case`s**, so a variant made and taken
-  apart inside the program leaves only the test that chose it.
-- **At an export's result a variant is a tag number and one slot per kind of payload.**
+- **A variant whose tag is known while compiling leaves nothing.** One whose tag depends on the
+  run is a tag number and one slot per kind of payload, in local variables, and the same at an
+  export's result. It is never allocated.
 - **Tuples multiply and variants add** the number of values. Pick the representation with no
   impossible states.
 - **No recursive variants and no one-case variants.** Unbounded data is a table.
@@ -1486,6 +1490,9 @@ Not built, each waiting for a program that needs it:
 
 - **A variant as an entry point's parameter** (§11.12): a definition takes one, an `export`
   does not yet.
+- **A `case` moved into the choice that made the variant** (§11.9), which would leave no tag at
+  all where a variant is made by an `if` and taken apart at once. The earlier compiler did this;
+  the present one carries the tag.
 - **A literal string in a pattern**, `case s { "yes" -> … }`: strings have an equality (chapter
   10), and patterns do not use it yet.
 - **A guard chain's dead arm** is not refused, though a pattern's is (§11.8, chapter 5).

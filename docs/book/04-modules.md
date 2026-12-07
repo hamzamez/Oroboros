@@ -19,7 +19,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/area.oro
 Two targets appear: `tutorial`, from chapters 2 and 3, and `tutorial-native`, which is the same
 target with one more declaration; §4.10 is what that declaration does. A file named `no-…` is
 meant to be refused. `go run docs/book/check.go docs/book/04-modules.md` re-runs every block.
-Checked 2026-12-01.
+Checked 2026-12-07.
 
 ---
 
@@ -623,11 +623,11 @@ cycles. The graph of which definition mentions which says whether unfolding ends
 in the first program it is `a.f → b.g → a.base`, which stops, and in the second `a.f → b.g → a.f`,
 which does not.
 
-## 4.8 What reduction sees: nothing
+## 4.8 What staging sees: nothing
 
-> **Modules are resolution, not reduction.** Before reduction starts,
-> every name has been replaced by its full, qualified one, and there are no modules left. β and δ
-> cannot tell that they ever existed.
+> **Modules are resolution, not computation.** Before the compiler starts to run the program,
+> every name has been replaced by its full, qualified one, and there are no modules left.
+> Staging cannot tell that they ever existed.
 
 You have already seen the evidence. `circle.point_at` calls `trig.cos`, and §4.2's output says:
 
@@ -639,11 +639,11 @@ fn(r, a) { r * `math/trig`.cos(a) }
 
 `` `math/trig`.cos ``: the **full path**, not the `trig` the source wrote. (It is in backquotes
 because a path with a `/` is not an identifier.) An alias is a convenience of one file, and
-resolution erases it. What reaches reduction is one flat set of fully named definitions, as if
+resolution erases it. What the compiler runs is one flat set of fully named definitions, as if
 you had written every name out by hand.
 
-This is why chapters 2 and 3 needed nothing added. δ unfolds `geometry.area` for the reason it
-unfolds `square`: it is a name with a definition.
+This is why chapters 2 and 3 needed nothing added. `geometry.area` unfolds for the reason
+`square` does: it is a name with a definition.
 
 ## 4.9 A module the target provides
 
@@ -673,7 +673,7 @@ module math/trig {
 
 Each of those is a declaration with a host's code for a body, which is what a target is made of, and each is `pub`: a
 target's module has an interface as yours does, and a member it does not mark is the target's own.
-Reduction stops at `math/trig.sin` because it is the target's own, chapter 2's rule unchanged.
+The compiler writes `math/trig.sin` down and goes no further because it is the target's own, chapter 2's rule unchanged.
 Chapter 1's `use go/strings` was this: Go's `strings` package, as a module the `go` target
 provides.
 
@@ -716,7 +716,7 @@ library**, **provided by a target**, both, or neither:
 | | the target provides it | the target does not |
 |---|---|---|
 | **a library defines it** | the target's is used; the definition is the fallback | the definition unfolds |
-| **nothing defines it** | it is the target's; reduction stops | **refused**: not bound |
+| **nothing defines it** | it is the target's; the call is written down | **refused**: not bound |
 
 Three of the cells you have seen: `geometry.area` on `tutorial` (top right), `math/trig.sin`
 (bottom left), `geometrie.area` (bottom right). The fourth is the one the language is for.
@@ -794,9 +794,10 @@ In Modula-2, Ada and most languages since, a module is something compiled *separ
 once, ship the result, and a user needs only its interface. That is what modules were invented
 for, and this language does not do it.
 
-It cannot. Reduction needs the *body* of `geometry.area` to unfold it, and unfolding is the whole
-compilation strategy; a helper costs nothing because it disappears into its caller. An interface
-without a body would preserve exactly the call the language exists to remove.
+It cannot. To run a call of `geometry.area` the compiler needs its *body*, and running the
+program is the whole compilation strategy; a helper costs nothing because it is run where it is
+called. An interface without a body would preserve exactly the call the language exists to
+remove, and would hide the lines whose claims each caller is owed.
 
 So compilation is **whole-program**, and that is a real trade: no compiled library to hand
 someone, and build time that grows with everything you use. What it buys is chapter 2's free
@@ -805,7 +806,7 @@ abstraction. It is right *here*, because parity with hand-written code is the re
 ### Not a value
 
 You cannot pass a module to a function, store one or return one. `use` takes a path written out,
-and nothing at reduction time can refer to a module, which is §4.8 said as a limitation.
+and nothing in a running program can refer to a module, which is §4.8 said as a limitation.
 
 ### No functors, and none needed
 
@@ -917,8 +918,8 @@ one day does about sharing code, a program's modules today are files you can see
 - **The entry file may hold several modules**, each in a `module { … }` block. In a file reached by
   `use`, a block is the file's child: `module inner` in `holder.oro` is `use holder/inner`.
 - **Modules may use each other in a cycle.** Definitions still may not.
-- **Modules are resolution, not reduction.** They are gone before β and δ start, and what is left
-  shows full paths.
+- **Modules are resolution, not computation.** They are gone before staging starts, and what is
+  left shows full paths.
 - **A `use` that finds no file names a module the target provides**, and a misspelled path is
   reported as that.
 - **One namespace for targets and libraries.** That is what lets a library's definition be the
@@ -934,7 +935,7 @@ from a file in that module's own package, the first segment of its path
 ([ADR 0184](../decisions/0184-a-fragment-is-its-packages.md)).
 
 The decisions behind the chapter, each with what was rejected: modules are resolved before
-reduction ([ADR 0011](../decisions/0011-modules-add-nothing-to-the-reducer.md)); a module's
+staging ([ADR 0011](../decisions/0011-modules-add-nothing-to-the-reducer.md)); a module's
 interface is what it marks `pub`, and `export` is the host's
 ([0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md)); a file is a module and a
 declaration a header and a body

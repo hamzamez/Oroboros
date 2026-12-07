@@ -34,7 +34,7 @@ what it means for a function to obey a law, the theorem that says where every su
 must stop, and what all of this costs when the program runs, which is nothing.
 
 The examples are in [code/claims/](code/claims/), with chapter 18's. `go run docs/book/check.go
-docs/book/19-proofs.md` re-runs every block. Checked 2026-12-01.
+docs/book/19-proofs.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -399,14 +399,19 @@ fn search(a ∈ Array(Int), t ∈ Int) (r ∈ Int)
     where len(a) <= 1000000 && (∀ i ∈ 0..len(a)-1 : ∀ j ∈ 0..len(a)-1 : i <= j ⇒ a[i] <= a[j])
     ensure (r >= 0 ⇒ r < len(a) && a[r] == t) && (r < 0 ⇒ ∀ k ∈ 0..len(a)-1 : a[k] != t)
 {
-    loop lo = 0, hi = len(a), m = len(a) / 2
-        invariant 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 &&
+    loop lo = 0, hi = len(a)
+        invariant 0 <= lo && lo <= hi && hi <= len(a) &&
             (∀ k ∈ 0..lo-1 : a[k] < t) && (∀ k ∈ hi..len(a)-1 : t < a[k])
     {
-        lo < 0 || lo >= hi || hi > len(a) || m < lo || m >= hi -> -1
-        a[m] < t -> again(m + 1, hi, m + 1 + (hi - (m + 1)) / 2)
-        a[m] > t -> again(lo, m, lo + (m - lo) / 2)
-        else -> m
+        lo >= hi -> -1
+        else -> {
+            m = lo + (hi - lo) / 2
+            case {
+                a[m] < t -> again(m + 1, hi)
+                a[m] > t -> again(lo, m)
+                else -> m
+            }
+        }
     }
 }
 
@@ -432,7 +437,7 @@ Read the header first. The `where` is this section's *sorted*, owed by every cal
 negative one means every position holds something else.
 
 The loop keeps a part of the table still to be searched, from `lo` up to but not including
-`hi`, and `m` is its midpoint. The invariant is the whole idea of the algorithm, written as two
+`hi`, and each turn binds `m`, its midpoint. The invariant is the whole idea of the algorithm, written as two
 `∀`s: **everything left of `lo` is too small, and everything from `hi` on is too large.**
 Nothing in the part between has been looked at yet.
 
@@ -444,33 +449,30 @@ Nothing in the part between has been looked at yet.
 - When the part between is empty, `lo >= hi`, the two `∀`s together cover the whole table:
   every position is too small or too large. That is the second half.
 
-Now make the classic mistake. In the second arm write `again(m, hi, …)` for `again(m + 1,
-hi, …)`: keep the midpoint in the part still to search, although it has just been ruled out.
+Now make a classic mistake. In the arm for "too large" write `again(lo, m - 1)` for `again(lo,
+m)`. It looks symmetrical with the other arm's `m + 1`, and it is wrong, because `hi` is the
+first position *not* in the part still to search, and `m - 1` has not been looked at.
 
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
-gen: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && m == lo + (hi - lo) / 2 && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
+gen: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
 ```
 
-Refused. The third value handed to `again` is still the midpoint of `m + 1` and `hi`, which is
-no longer the midpoint of the part the first two describe, so the invariant's
-`m == lo + (hi - lo) / 2` breaks.
+Refused. With `hi` at `m - 1` the second `∀` would claim that `a[m - 1]` is too large, and
+nothing says so: the search has skipped a square it never read. A test finds this bug only if
+the target happens to sit on the skipped square.
 
 It is worth knowing what this proof does *not* say. It is about what the search answers, and
-says nothing about whether it answers. A search that kept the midpoint and recomputed it
-consistently would never answer falsely, and on a part of two elements it would go round
-forever. Chapter 13's count of loops is where that half is kept, and for this search the count
-says *not proven*: the part between shrinks from both ends, which the termination check does
-not follow.
+says nothing about whether it answers. Write `again(m, hi)` for `again(m + 1, hi)` in the other
+arm: every statement in the invariant still holds, so the search would never answer falsely,
+and on a part of two elements it would go round forever. Chapter 13's count of loops is where
+that half is kept, and for this search the count says *not proven*: the part between shrinks
+from both ends, which the termination check does not follow.
 
-Two lines of the program are there for the compiler and not for you. The midpoint is carried
-as a third loop variable, so that the invariant can speak of it, instead of being bound in the
-arm as chapter 14 §14.10's last form does. And the first arm tests five things the invariant
-already rules out. Both are because the analysis that keeps
-arithmetic inside the machine word reads ranges and not invariants: it has to see `lo < hi`
-as a test to know that `m` is a position. That is a gap in the compiler, and it is on the list
-at the end of this chapter. The first arm can never run, the invariant proves that it cannot,
-and a book that hid it would leave you guessing at the next dead line you meet.
+Until December 2026 this program needed two crutches. The midpoint had to be carried as a third
+loop variable, and the first arm had to test five things the invariant already ruled out,
+because the analysis that keeps arithmetic inside the machine word did not read invariants. It
+does now, and the program above is the one you would write.
 
 The table may also be one the loop is filling, a buffer (chapter 15). Its invariant speaks of the
 part already written. A running maximum stores, at each position, the greatest element so far,
@@ -1011,7 +1013,6 @@ this book has walked into.
 | the true thing | why it is not found | seen in |
 |---|---|---|
 | `row * width + col >= 0` | a product of two unknowns is not linear | chapter 14 |
-| `a != b` gives `a - b != 0` | "not equal" is two cases, not one inequality | below |
 | `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | chapter 10 |
 | `hi - lo` shrinks from both ends | termination looks for one variable moving | chapter 13, §19.4 |
 | each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below |
@@ -1082,19 +1083,21 @@ export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[
 gen: claims-parity: t[n % 2] is an indexing, and 0 <= n %% 2 does not follow
 ```
 
-<!-- file docs/book/code/claims/no-unequal.oro -->
+"Not equal" is a harder fact than it looks, since it means "less *or* greater", two cases, and
+the method of §18.4 works with single inequalities. The compiler splits it for you:
+
+<!-- file docs/book/code/claims/unequal.oro -->
 ```go
 export fn ratio(a ∈ 0..9, b ∈ 0..9) (Int) where a != b { 100 / (a - b) }
 ```
 
-<!-- gen go docs/book/code/claims/no-unequal.oro -->
+<!-- gen go docs/book/code/claims/unequal.oro -->
 ```
 note: claims-ratio: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 ```
 
-The fact is right there in the list, `ne(a,b)`, and the goal is the same statement moved
-across the equals sign. "Not equal" means "less *or* greater", two cases, and the method
-works with single inequalities. Write `a < b` (§18.4's `strict`) and it is one.
+The goal, `a - b != 0`, is the fact `a != b` moved across the equals sign, proven once for
+`a < b` and once for `a > b`.
 
 <!-- file docs/book/code/claims/no-steps.oro -->
 ```go
@@ -1381,9 +1384,6 @@ Not built, each waiting for its turn in the plan or for a program that needs it:
   proven of it; the merge inside it is (§19.8).
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
   patterns, which are in the research and not in the language.
-- **An invariant does not feed the range analysis.** A bound that an invariant proves must be
-  repeated as a test for the arithmetic to be kept in the machine word (§19.4's search), and a
-  result bounded only by an invariant relating three values is not seen as bounded at all.
 - **A dead guard** is not refused (chapter 5).
 
 The decisions behind the chapter, each with what was rejected: the logic's formulas, `assert`,

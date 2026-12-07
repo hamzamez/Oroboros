@@ -28,7 +28,7 @@ and why, how a machine holds 12.50 without any "floating point", what a `double`
 and why 0.1 is not one.
 
 The examples are in [code/numbers/](code/numbers/). `go run docs/book/check.go
-docs/book/09-numbers.md` re-runs every block. Checked 2026-12-01.
+docs/book/09-numbers.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -1271,8 +1271,7 @@ gen: numbers-add: numbers-add: round(F64, x + y) may overflow F64: its term with
 Refused, and for §9.7's reason: a rounding must land in its set. `F64` has a largest element,
 about 1.8 × 10³⁰⁸. Add two doubles near it and the sum is past the end. IEEE's answer is a
 special value called infinity. This language has no infinity: `F64` is a set of numbers, and
-infinity is not a number. So the sum must be proven to fit, and the message says how (`#0.0`
-and `#0.1` are the compiler's names for the two parameters).
+infinity is not a number. So the sum must be proven to fit, and the message says how.
 
 Say how large the inputs really are, with chapter 7's set-builder notation:
 

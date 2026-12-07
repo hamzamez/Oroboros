@@ -21,7 +21,7 @@ a machine writes a negative number, sets as integers, the circuit that adds, clo
 and a hash function used in real systems, in one line.
 
 The examples are in [code/bits/](code/bits/). `go run docs/book/check.go docs/book/08-bits.md`
-re-runs every block. Checked 2026-12-01.
+re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -506,8 +506,8 @@ This is no classroom example. It is how Unix has stored a file's permissions sin
 is why `chmod 755` is written in octal, three bits to a digit, 7 being all three and 5 being read
 and run. Chess programs do the same with the board: sixty-four squares, sixty-four bits, so "the
 squares the white pawns stand on" is one word, and "the squares they attack" is that word shifted
-and masked. The Soviet program Kaissa, world champion in 1974, was built on such *bitboards*, and
-every strong engine since has been.
+and masked. The Soviet program Kaissa, world champion in 1974, was built on such *bitboards*, the first that was, and
+most strong engines since have been.
 
 The set operations of school are the bit operations of §8.2:
 
@@ -1166,7 +1166,7 @@ permissions, how many pawns. It is the distance between two messages, the number
 which they differ, which is `ones(a ⊕ b)`. That second use is why, by an old and unconfirmed
 story, the codebreakers of the American National Security Agency asked for it as a single machine
 instruction on the supercomputers they bought in the 1960s. Ordinary processors got the same
-instruction, `popcnt`, in 2008.
+instruction, `popcnt`, in 2007 and 2008.
 
 ## 8.11 JavaScript's bit operators see 32 bits
 

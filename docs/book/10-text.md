@@ -30,7 +30,7 @@ have been using since chapter 5, and the one-byte decision in 1972 that security
 still paying for.
 
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/10-text.md`
-re-runs every block. Checked 2026-12-01.
+re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -778,7 +778,7 @@ asks whether two strings are the same object, which equal strings need not be).
 
 Be clear about how much that is. A program in this language can *produce* any text, and compare
 two. It cannot yet *take text apart*: it cannot count, search or split a `String`. The message's
-last sentence says where that work goes: "read its bytes". Text that a program must examine
+last words say where that work goes: "`utf8_encode` gives its bytes". Text that a program must examine
 is handled as a table of bytes (chapter 14), where length and position are plain integer
 questions with one answer each, and it becomes a `String` at the end, by §10.10's operations. The
 repository's JSON reader and its word counter are written this way.

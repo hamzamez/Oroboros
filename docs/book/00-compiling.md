@@ -6,10 +6,10 @@ the same file gives Go on one target and LLVM IR on another, and how to try all 
 directory of your own without touching the repository.
 
 Like the tour that follows, this chapter is a map, not a brick. It uses words the later chapters
-explain (a *range*, a *claim*, *reduction*), and each is named here only so you can recognize it
+explain (a *range*, a *claim*, *staging*), and each is named here only so you can recognize it
 when the compiler prints it. Every block below is checked: `go run docs/book/check.go
 docs/book/00-compiling.md` re-runs it. The exceptions are the shell commands and the code written
-outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-12-01.
+outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-12-07.
 
 ---
 
@@ -111,10 +111,10 @@ func CompileTwicePlus(v0 int) int {
 }
 ```
 
-**`oro`** reduces each `export` and prints what is left, the program as the compiler holds it
-before any target's code is written. `-j` prints it in the language's own notation, and without it
-`oro` prints the *core term*, the compiler's internal form, in which everything is a name, a
-literal, a `fn` or an application:
+**`oro`** runs each `export` as far as it can be run before its inputs are known, and prints what
+is left: the program as the compiler holds it before any target's code is written. `-j` prints it
+in the language's own notation, and without it `oro` prints the *core term*, the compiler's
+internal form, in which everything is a name, a literal, a `fn` or an application:
 
 ```bash
 go run ./cmd/oro -j -target=go docs/book/code/compile/twice.oro
@@ -167,9 +167,9 @@ seconds, and from nothing it takes over twenty minutes.
 
 ## 0.3 The stages
 
-Between the file and the host's source the compiler does eight things, in order. Each can refuse
-the program, and a refusal says which stage it came from by what it talks about. Here are the eight,
-each with a program it stops.
+Between the file and the host's source the compiler does seven things, in order. Each can refuse
+the program, and a refusal says which stage it came from by what it talks about. Here are the
+seven, each with a program it stops.
 
 **1. Reading.** The text becomes a tree of the language's forms. Only the spelling is checked: a
 missing operand, an unbalanced brace. The book names a file the reader refuses `.oro.txt`, since it
@@ -185,10 +185,9 @@ export fn run() (Int) { 1 + }
 oro: docs/book/code/compile/no-read.oro.txt: line 1: "}" begins no expression
 ```
 
-**2. Desugaring and loading.** Each form becomes the few the core has (a block becomes a `fn`
-applied, `if` an application of `if`), the modules named by `use` are read, and every name is
-resolved: to a parameter, a definition, a module's member, or something the target provides.
-A name that is none of these is refused, even in code nothing calls:
+**2. Loading.** The modules named by `use` are read, and every name is resolved: to a parameter,
+a definition, a module's member, or something the target provides. A name that is none of these
+is refused, even in code nothing calls:
 
 <!-- file docs/book/code/compile/no-name.oro -->
 ```go
@@ -200,11 +199,19 @@ export fn run() (Int) { totl + 1 }
 oro: docs/book/code/compile/no-name.oro: in run: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
-**3. Reduction.** Every function you wrote is applied where it is called and disappears, and every
-computation the compiler can do now, it does. What is left is the **residual**: only what must
-happen when the program runs, written with the target's own operations. This is the step the
-whole language is built around, and chapters 2 to 6 are about it. A function given the wrong
-number of arguments stops here:
+**3. Staging.** This is the step the whole language is built around, and it is simpler than its
+name. *The compiler runs your program.* It starts at each `export` and does what the lines say,
+in order, exactly as an interpreter would. The one difference is that the program's inputs are
+not there yet: `n` is "some integer from 0 to 100", not 20. So wherever a line needs a value that
+only the real run will have, the compiler cannot do the line, and instead *writes it down*, as an
+instruction for later. Everything else it does on the spot. A function you wrote is called and its
+body run; a computation on known values is computed; a choice whose condition is known takes its
+arm.
+
+When it reaches the end, what has been written down is the program that is left to run, called
+the **residual**. Your functions are not in it, because they have been run. Chapters 2 to 6 are
+about this step. A function given the wrong number of arguments stops here, as it would stop an
+interpreter:
 
 <!-- file docs/book/code/compile/no-arity.oro -->
 ```go
@@ -217,24 +224,10 @@ run =
 oro: docs/book/code/compile/no-arity.oro: run: a function of 2 argument(s) is given 1
 ```
 
-**4. Checking the claims.** A header's sets, `n ∈ 0..100` and the result's `(0..150)`, are claims,
-and the compiler proves each one or refuses the program. This one says the result is at most 150,
-and `n * 2` reaches 200:
-
-<!-- file docs/book/code/compile/no-claim.oro -->
-```go
-export fn grow(n ∈ 0..100) (0..150) { n * 2 }
-```
-
-<!-- gen go docs/book/code/compile/no-claim.oro -->
-```
-gen: grow: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
-```
-
-**5. Lowering to the IR.** The residual becomes the compiler's intermediate representation, the
-same for every target: values numbered `%0`, `%1`, …, each with its set, in nested regions.
-`gen -ir FILE` writes it out. For `twice_plus`, `%0` is `n`, the first lines check that the caller
-passed a value in `0..100`, and the last four are the arithmetic, each value's range already known:
+What the compiler writes down is in its own notation, the **IR** (for *intermediate
+representation*), the same for every target: values numbered `%0`, `%1`, …, each with the set it
+is known to lie in. `gen -ir FILE` writes it out. For `twice_plus`, `%0` is `n`, and the four
+`val` lines are the arithmetic that could not be done without it:
 
 ```bash
 go run ./cmd/gen -ir twice.ir -name compile docs/book/code/compile/twice.oro go twice.go
@@ -255,8 +248,10 @@ go run ./cmd/gen -ir twice.ir -name compile docs/book/code/compile/twice.oro go 
       (yield %4))))
 ```
 
-A function still left over after reduction has no form in the IR, since a host would have to build
-it at run time as a closure, and is refused here:
+Some values exist only while the compiler runs: a function is one. It can be called, passed and
+returned as often as you like during staging. It cannot be *written down*, because a host would
+have to build it at run time, as a closure. A program that would hand one to the real run is
+refused here:
 
 <!-- file docs/book/code/compile/no-closure.oro -->
 ```go
@@ -270,7 +265,22 @@ export fn make(k ∈ 0..10) { scale(k) }
 gen: make: a function is a value of staging, and here the program would hold one (closures-direction.md)
 ```
 
-**6. Deciding.** Each integer operation is proven to stay inside the machine word, or held as an
+**4. Proving the claims.** A header's sets, `n ∈ 0..100` and the result's `(0..150)`, are claims.
+During staging each became a line of its own in what was written down: *this must hold here.*
+Now the compiler proves each one or refuses the program. This one says the result is at most 150,
+and `n * 2` reaches 200:
+
+<!-- file docs/book/code/compile/no-claim.oro -->
+```go
+export fn grow(n ∈ 0..100) (0..150) { n * 2 }
+```
+
+<!-- gen go docs/book/code/compile/no-claim.oro -->
+```
+gen: grow: the body does not establish 0 <= result && result <= 150; its result is [0, 200]
+```
+
+**5. Deciding.** Each integer operation is proven to stay inside the machine word, or held as an
 integer of any size, and each loop is proven to end where it can be. `(int 0 200)` above is that
 proof for `n * 2`, and `mul exact` its consequence: the multiplication cannot overflow, so it is one
 machine instruction. This is what `gen`'s note counts, *2 of 2 integer operations bounded*, and what
@@ -278,7 +288,7 @@ machine instruction. This is what `gen`'s note counts, *2 of 2 integer operation
 below has an `int` parameter, since `n` fits one, and a `long` result, since the result is declared
 `Int`.
 
-**7. Printing.** One printer per host writes the IR as that host's source:
+**6. Printing.** One printer per host writes the IR as that host's source:
 
 <!-- gen browser docs/book/code/compile/twice.oro -->
 ```javascript
@@ -301,9 +311,9 @@ export function compileTwicePlus(v0) {
 define i64 @compile_twice_plus(i64 range(i64 0, 101) %v0) #0 {
 ```
 
-`range(i64 0, 101)` is the proof from stage 6 handed to LLVM, so its optimizer may use it too.
+`range(i64 0, 101)` is the proof from stage 5 handed to LLVM, so its optimizer may use it too.
 
-**8. The host's own compiler.** `build` hands the printed source to `go build`, to `javac`, to
+**7. The host's own compiler.** `build` hands the printed source to `go build`, to `javac`, to
 `clang` and `lld-link`, or, for JavaScript, writes the module `node` will run. Nothing of the language's
 is left at run time: no runtime library, no garbage collector of its own.
 
@@ -343,7 +353,7 @@ decide whether you mind.
 
 **`tutorial` is a target that only teaches.** It names a few functions it knows nothing about, `f`,
 `g` and `h` of one, one and two arguments, and `x()`, which stands for a value from outside, so
-that reduction stops at them and you see the shape of what is left. It has no host, so `oro` is the
+that staging has to write them down and you see the shape of what is left. It has no host, so `oro` is the
 only tool that runs on it, and chapters 2 to 6 use it throughout:
 
 <!-- file docs/book/code/compile/shape.oro -->
@@ -357,7 +367,7 @@ shape =
 fn() { n = x(); h(f(n), g(n)) }
 ```
 
-On a real target those names mean nothing, and stage 2 refuses them:
+On a real target those names mean nothing, and loading refuses them:
 
 <!-- oro go docs/book/code/compile/shape.oro -->
 ```
@@ -396,7 +406,7 @@ export fn twice_plus(n ∈ 0..100) (Int) { n * 2 + 1 }
 build: the program has no entry point: it needs `export fn main() { … }`
 ```
 
-A function used only inside the program is not exported, and leaves nothing behind. Reduction puts
+A function used only inside the program is not exported, and leaves nothing behind. Staging runs
 its body where it is called:
 
 <!-- file docs/book/code/compile/main.oro -->
@@ -554,16 +564,16 @@ my-project/
 ## What to remember
 
 - **`build` makes a program from `export fn main()`, and `gen` makes a library**, one host function
-  per `export`. `oro` shows what reduction left, `intervals` what was proven, and `portable` which
+  per `export`. `oro` shows what staging left, `intervals` what was proven, and `portable` which
   targets accept a file.
-- **A program goes through eight stages**: reading, desugaring and loading, reduction, the claims,
-  lowering to the IR, deciding, printing, and the host's own compiler. A refusal is from one of them,
-  and says what it is about.
-- **Reduction is the language.** Your functions are applied and gone before any code is written;
-  what is left is what runs.
+- **A program goes through seven stages**: reading, loading, staging, the claims, deciding,
+  printing, and the host's own compiler. A refusal is from one of them, and says what it is about.
+- **Staging is the language.** The compiler runs your program as far as it can without its
+  inputs, and writes down the rest. Your functions are run and gone before any code is written;
+  what was written down is what runs.
 - **A target is a file of declarations**, and the host it names compiles what the compiler prints.
   A program using a host's library runs on that host only, and `portable` computes it.
-- **`tutorial` only teaches**: reduction stops at its unknown names, and nothing is emitted.
+- **`tutorial` only teaches**: staging writes down its unknown names, and nothing is emitted.
 - **Experiment outside the repository**, with `go -C` or with the tools built once and pointed at
   `-targets` and `-path`.
 

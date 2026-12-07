@@ -152,8 +152,6 @@ go	docs/book/code/claims/no-strict.oro	1	gen: gen-strict: `/` requires b - a != 
 go	docs/book/code/claims/no-table.oro	1	gen: bump: in argument 1 of `+`: t is Array(Int), but Int is required here
 go	docs/book/code/claims/no-text.oro	1	gen: plus: in argument 2 of `+`: a string literal is String, but Int is required here
 go	docs/book/code/claims/no-third.oro	1	gen: gen-third: at requires 2 <= len(t) - 1 at a call, which does not follow   known: assumed -len(t) + +2 <= 0, assumed -len(t) <= 0 (fact len-nonneg)   A definition's declared parameter range and `w
-go	docs/book/code/claims/no-unequal.oro	0	
-go	docs/book/code/claims/no-walk.oro	0	
 go	docs/book/code/claims/no-word.oro	1	gen: gen-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A
 go	docs/book/code/claims/no-zero.oro	1	gen: gen-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0   known: assumed -len(a) <= 0 (fact len-nonneg), assumed (utf8-valid a)   An assertion is a claim the program m
 go	docs/book/code/claims/pmax.oro	0	
@@ -166,7 +164,6 @@ go	docs/book/code/claims/through.oro	0
 go	docs/book/code/claims/types.oro	0	
 go	docs/book/code/claims/unread-ok.oro	0	
 go	docs/book/code/claims/unread.oro	1	gen: gen-main: in argument 1 of label: 3 is Int, but String is required here
-go	docs/book/code/claims/walk.oro	0	
 go	docs/book/code/claims/where-gap.oro	0	
 go	docs/book/code/claims/zero.oro	0	
 go	docs/book/code/compile/hello.oro	0	
@@ -336,14 +333,12 @@ go	docs/book/code/hosts/delim.oro	0
 go	docs/book/code/hosts/every-java.oro	1	gen: docs/book/code/hosts/every-java.oro: in main: `java/Arrays`.allMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use java/Arrays` matched no file
 go	docs/book/code/hosts/every-js.oro	1	gen: docs/book/code/hosts/every-js.oro: in main: `js/Array`.every is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file on the sea
 go	docs/book/code/hosts/hello.oro	0	
-go	docs/book/code/hosts/histogram-any.oro	1	gen: docs/book/code/hosts/histogram-any.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no fil
 go	docs/book/code/hosts/histogram-js.oro	1	gen: docs/book/code/hosts/histogram-js.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file
 go	docs/book/code/hosts/lies-run.oro	0	
 go	docs/book/code/hosts/lies.oro	0	
 go	docs/book/code/hosts/no-alphabet.oro	1	gen: gen-main: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false at this call
 go	docs/book/code/hosts/no-box.oro	1	gen: gen-main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { … } is a table, but go.Value is required here
 go	docs/book/code/hosts/no-count.oro	1	gen: docs/book/code/hosts/no-count.oro: letters: fn(r) { if n < 1000000 { n := n + 1 } else { () }; r } writes the cell n, and `go/strings`.`Map` does not promise the order or the number of its calls 
-go	docs/book/code/hosts/no-page.oro	1	gen: docs/book/code/hosts/no-page.oro: in button: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use browser/document` 
 go	docs/book/code/hosts/no-part.oro	1	gen: docs/book/code/hosts/no-part.oro: f: argument 1 of `go/strconv`.AppendBool, s[2:8], is a segment, and `go/strconv`.AppendBool writes what it is lent there: the host has no value for part of a tab
 go	docs/book/code/hosts/no-print.oro	1	gen: gen-comma: fn(r) { #_ = { #nl6 = { s1 = decimal(r); #_ = `go/fmt`.Println(`array`(s1)); s1 }; r }; r == 44 } calls `go/fmt`.Println, an effect, and its host does not promise the order or the numb
 go	docs/book/code/hosts/no-silent.oro	1	gen: gen-first: argument 1 of silent.fill, t, is a table silent.fill may write: it is not pure, and its declaration does not say b is left as it was (ADR 0191). A table is immutable, and every other n
@@ -537,15 +532,12 @@ go	docs/book/code/state/mapped.oro	0
 go	docs/book/code/state/memo.oro	0	
 go	docs/book/code/state/no-alias.oro	1	gen: docs/book/code/state/no-alias.oro: two-names: R1: the buffer b is bound to another name (a buffer is named only by its binder; spec/local.md §2.1, ADR 0052): { d = b; b := store(b, 0, 7); d(0) }
 go	docs/book/code/state/no-bool-key.oro	1	gen: gen-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
-go	docs/book/code/state/no-closure.oro	0	
-go	docs/book/code/state/no-count.oro	0	
 go	docs/book/code/state/no-digit-call.oro	1	gen: gen-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1
 go	docs/book/code/state/no-digits.oro	1	gen: gen-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), assumed (utf8-valid t), 0 <= i, assum
 go	docs/book/code/state/no-distinct.oro	1	gen: gen-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow   known: assumed len(t) + -17 <= 0, assumed -len(t) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len
 go	docs/book/code/state/no-frozen.oro	1	gen: gen-seven: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   table
 go	docs/book/code/state/no-full.oro	1	gen: gen-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow   known: assumed -len(m) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len-nonneg), assumed -len(#vm1) <=
 go	docs/book/code/state/no-handed.oro	1	gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach no
-go	docs/book/code/state/no-lambda-writes.oro	0	
 go	docs/book/code/state/no-param.oro	1	gen: gen-zero-first: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   
 go	docs/book/code/state/no-part.oro	1	gen: gen-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow   known: assumed -k <= 0, assumed k + -4 <= 0, assumed -len(b) <= 0 (fact
 go	docs/book/code/state/no-past.oro	1	gen: gen-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) does not follow   known: assumed -n + +1 <= 0, assumed n + -100 <= 0   A table is a function with a finite doma
@@ -848,8 +840,6 @@ windows	docs/book/code/claims/no-strict.oro	1	gen: gen-strict: `/` requires b - 
 windows	docs/book/code/claims/no-table.oro	1	gen: bump: in argument 1 of `+`: t is Array(Int), but Int is required here
 windows	docs/book/code/claims/no-text.oro	1	gen: plus: in argument 2 of `+`: a string literal is String, but Int is required here
 windows	docs/book/code/claims/no-third.oro	1	gen: gen-third: at requires 2 <= len(t) - 1 at a call, which does not follow   known: assumed -len(t) + +2 <= 0, assumed -len(t) <= 0 (fact len-nonneg)   A definition's declared parameter range and `w
-windows	docs/book/code/claims/no-unequal.oro	0	
-windows	docs/book/code/claims/no-walk.oro	0	
 windows	docs/book/code/claims/no-word.oro	1	gen: gen-top: grade's parameter v, declared in -2^63..2^63-1, requires 9223372036854775808 + n <= 9223372036854775807 at a call, which does not follow   known: assumed -n <= 0, assumed n + -9 <= 0   A
 windows	docs/book/code/claims/no-zero.oro	1	gen: gen-main: an `assert` does not follow at its point: ∃ i ∈ 0..len(a) - 2 : a(i) == 0   known: assumed -len(a) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg), assumed -len(b) <= 0 (
 windows	docs/book/code/claims/pmax.oro	0	
@@ -862,7 +852,6 @@ windows	docs/book/code/claims/through.oro	0
 windows	docs/book/code/claims/types.oro	0	
 windows	docs/book/code/claims/unread-ok.oro	0	
 windows	docs/book/code/claims/unread.oro	1	gen: gen-main: in argument 1 of label: 3 is Int, but String is required here
-windows	docs/book/code/claims/walk.oro	0	
 windows	docs/book/code/claims/where-gap.oro	0	
 windows	docs/book/code/claims/zero.oro	0	
 windows	docs/book/code/compile/hello.oro	0	
@@ -1032,14 +1021,12 @@ windows	docs/book/code/hosts/delim.oro	1	gen: docs/book/code/hosts/delim.oro: in
 windows	docs/book/code/hosts/every-java.oro	1	gen: docs/book/code/hosts/every-java.oro: in main: `java/Arrays`.allMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use java/Arrays` matched no file
 windows	docs/book/code/hosts/every-js.oro	1	gen: docs/book/code/hosts/every-js.oro: in main: `js/Array`.every is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file on the sea
 windows	docs/book/code/hosts/hello.oro	0	
-windows	docs/book/code/hosts/histogram-any.oro	1	gen: docs/book/code/hosts/histogram-any.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no fil
 windows	docs/book/code/hosts/histogram-js.oro	1	gen: docs/book/code/hosts/histogram-js.oro: in histogram: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use js/Array` matched no file
 windows	docs/book/code/hosts/lies-run.oro	1	gen: docs/book/code/hosts/lies-run.oro: in main: liar.small is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use liar` matched no file on the search path a
 windows	docs/book/code/hosts/lies.oro	1	gen: docs/book/code/hosts/lies.oro: in overflow: liar.small is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use liar` matched no file on the search path a
 windows	docs/book/code/hosts/no-alphabet.oro	1	gen: docs/book/code/hosts/no-alphabet.oro: in main: `go/encoding/base64/Encoding`.EncodeToString is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/en
 windows	docs/book/code/hosts/no-box.oro	1	gen: docs/book/code/hosts/no-box.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/fmt` matched no file on the search 
 windows	docs/book/code/hosts/no-count.oro	1	gen: docs/book/code/hosts/no-count.oro: in letters: `go/strings`.`Map` is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file on 
-windows	docs/book/code/hosts/no-page.oro	1	gen: docs/book/code/hosts/no-page.oro: in button: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use browser/document` 
 windows	docs/book/code/hosts/no-part.oro	1	gen: docs/book/code/hosts/no-part.oro: in f: `go/strconv`.AppendBool is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strconv` matched no file on th
 windows	docs/book/code/hosts/no-print.oro	1	gen: docs/book/code/hosts/no-print.oro: in comma: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use go/strings` matched no file o
 windows	docs/book/code/hosts/no-silent.oro	1	gen: docs/book/code/hosts/no-silent.oro: in first: silent.fill is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use silent` matched no file on the search p
@@ -1233,15 +1220,12 @@ windows	docs/book/code/state/mapped.oro	0
 windows	docs/book/code/state/memo.oro	0	
 windows	docs/book/code/state/no-alias.oro	1	gen: docs/book/code/state/no-alias.oro: two-names: R1: the buffer b is bound to another name (a buffer is named only by its binder; spec/local.md §2.1, ADR 0052): { d = b; b := store(b, 0, 7); d(0) }
 windows	docs/book/code/state/no-bool-key.oro	1	gen: gen-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
-windows	docs/book/code/state/no-closure.oro	0	
-windows	docs/book/code/state/no-count.oro	0	
 windows	docs/book/code/state/no-digit-call.oro	1	gen: gen-main: histogram takes a table in Array(0..9), and an element of `array`(3, 10) is not proven in 0..9 at a call   A table's set is a claim on every element: t ∈ Array(S) is ∀ k ∈ 0..len(t) - 1
 windows	docs/book/code/state/no-digits.oro	1	gen: gen-main: #vh[t(i)] := … is a store, defined only on its table's domain, and t(i) < len(#vh) does not follow   known: assumed -len(t) <= 0 (fact len-nonneg), assumed -len(u) <= 0 (fact len-nonneg
 windows	docs/book/code/state/no-distinct.oro	1	gen: gen-distinct: a map's capacity requires len(#vm) < 16 at a call, which does not follow   known: assumed len(t) + -17 <= 0, assumed -len(t) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len
 windows	docs/book/code/state/no-frozen.oro	1	gen: gen-seven: a store writes into t, which is a frozen table, not a buffer.   A store writes a LIVE buffer, one a scope such as `var b := array { 0 : _ ∈ 0..n-1 }` is still filling. A frozen   table
 windows	docs/book/code/state/no-full.oro	1	gen: gen-main: a map's capacity requires len(#vm1) < 2 at a call, which does not follow   known: assumed -len(m) <= 0 (fact len-nonneg), assumed -len(#vm) <= 0 (fact len-nonneg), assumed -len(#vm1) <=
 windows	docs/book/code/state/no-handed.oro	1	gen: docs/book/code/state/no-handed.oro: run: inc takes a place (`inout`), and a mode is read at a call: it is called by its name, and not bound to another or handed on, where its write would reach no
-windows	docs/book/code/state/no-lambda-writes.oro	0	
 windows	docs/book/code/state/no-param.oro	1	gen: gen-zero-first: its parameter t ∈ Array(Int) is a table of any integers, and an entry point of target windows takes none above its word: its callers are C's, and C has none. Give its elements a r
 windows	docs/book/code/state/no-part.oro	1	gen: gen-f: first_two requires (0 <= k && k <= len(b) && len(b) <= len(b)) && len(b) - k >= 2 at a call, which does not follow   known: assumed -k <= 0, assumed k + -4 <= 0, assumed -len(b) <= 0 (fact
 windows	docs/book/code/state/no-past.oro	1	gen: gen-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) does not follow   known: assumed -n + +1 <= 0, assumed n + -100 <= 0   A table is a function with a finite doma

@@ -21,7 +21,7 @@ and prints the subtotal, the sales tax and the total:
 It is 74 lines. It reads a file that may not exist, treats text that may be malformed, does
 exact arithmetic on money, and runs unchanged on Go, the JVM, Windows and Node. It is adapted from
 `examples/num/ledger.oro` in this repository, and it is in [code/whole/](code/whole/). `go
-run docs/book/check.go docs/book/22-whole.md` re-runs every block. Checked 2026-12-01.
+run docs/book/check.go docs/book/22-whole.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -143,7 +143,7 @@ Three things are packed into those six lines.
   it has to bring the arms to one scale, hundredths, where they meet. `digits * 1.0` has a
   point for that reason: it makes the third arm a number of the same kind as the other two.
 
-Neither function exists when the program runs. Both are unfolded where they are called
+Neither function exists when the program runs. Both are run by the compiler where they are called
 (chapter 3).
 
 ---
@@ -409,9 +409,6 @@ gen: whole-main: src[i] is an indexing, and i < len(src) does not follow
 ```
 
 Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
-(`#nl67` is the compiler's own name for `src`, after the function was unfolded into `main`.
-In a small example a message names your variable. In a whole program it sometimes names its
-own, which is a wart.)
 
 **Let a price have any number of places.** Remove `&& places < 2`:
 
@@ -487,26 +484,30 @@ func WholeMain() string {
     if (v12 == 1) {
 ```
 
-The first seventeen lines of the Go, and every source construct can be found in them.
+The first seventeen lines of the Go, and the rest follows the source as closely.
 
 - `os.ReadFile(…)` is Go's own, returning its own `(bytes, error)`, and the `case` on the
-  result is `v3 == nil`. The `result` variant is nowhere.
-- `cap_in` is `65536`.
-- The seven cells are seven Go variables. `sum`, the decimal, is `v30`, an `int`: the
-  subtotal in hundredths. A few lines further on the tax is `v30 * 33` over 400, which is 0.0825 in
-  lowest terms, and the rounding is an integer division with a correction for the half.
+  result begins as `v3 == nil`. The `result` variant is chapter 11's tag and slot, `v5` and
+  `v6`: 0 with the bytes, or 1 with nothing. It is carried once more into `v12` and `v13`,
+  because `ledger` hands on what `os.ReadFile` gave it, and then tested. Two of those three
+  steps a hand would have skipped (chapter 11 §11.9 says why they are there).
+- `cap_in` is `65536`, in the test a few lines further on.
+- The seven cells are seven Go variables, declared together before the loop. `sum`, the
+  decimal, is an `int`: the subtotal in hundredths. At the loop's exit the tax is that integer
+  `* 33` over 400, which is 0.0825 in lowest terms, and the rounding is an integer division
+  with a correction for the half.
 - The loop is a `for`.
 
-There is one function. `ledger`, `report`, `price`, `digit?` and `run` were all unfolded
-into it, along with `num.decimal`. No function is called except Go's own, nothing is
-allocated except the strings that are printed, and no check runs that the source did not
-write. The note above that function reads *71 of 71 integer operations bounded; 7 of 7
+There is one function. `ledger`, `report`, `price`, `digit?` and `run` were all run by the
+compiler and written into it, along with `num.decimal`. No function is called except Go's own,
+nothing is allocated except the strings that are printed, and no check runs that the source did
+not write. The note above that function reads *71 of 71 integer operations bounded; 7 of 7
 loops proven terminating*.
 
-It is also long: about 270 lines of Go from 74 of source, because `num.decimal` is unfolded at each of
-its three uses. That is the price of unfolding everything, it
-is the kind of cost this project measures and has not finished reducing, and it should be
-said.
+It is also long: about 290 lines of Go from 74 of source, because `num.decimal` is written out
+at each of its three uses, two loops each. That is the price of writing every call out, it is
+the kind of cost this project measures and has not finished bringing down (on Windows such a
+definition is already one function, chapter 3 §3.9), and it should be said.
 
 ---
 

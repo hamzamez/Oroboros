@@ -1,0 +1,1 @@
+export fn alone(c) { if c { shout(1) } }

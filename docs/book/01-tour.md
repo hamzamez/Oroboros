@@ -13,7 +13,7 @@ what the compiler made of it.
 **Everything printed below is real.** Each source is a file in [code/tour/](code/tour/); each
 emitted function, each refusal and each program's output is what the compiler gave, and
 `go run docs/book/check.go docs/book/01-tour.md` re-runs all of it and compares. A line `…` stands
-for lines left out. Checked 2026-12-01.
+for lines left out. Checked 2026-12-07.
 
 Only what is **decided and built** is here. What is specified and not built is named once, at the
 chapter's end, so that nothing in between is a promise.
@@ -306,7 +306,7 @@ Ariane 4, converted a 64-bit floating-point number, the rocket's horizontal velo
 16-bit signed integer. Ariane 4 never flew fast enough for the number to pass 32,767. Ariane 5 did,
 the conversion failed, both inertial computers shut down, and the rocket steered by what was left:
 an error code read as flight data. Nobody had written a wrong formula. Somebody had written
-`(0..65535)` in their head about a value that was `(0..1000000)`, and no tool asked.
+`(-32768..32767)` in their head about a value that was no longer in it, and no tool asked.
 
 Here the tool asks. Make the claim true:
 
@@ -673,8 +673,9 @@ multiplied the count by a 24-bit binary approximation of 0.1. After a hundred ho
 error had grown to a third of a second, the battery looked for an incoming missile in the wrong
 place, and twenty-eight soldiers died. Chapter 9 has the arithmetic.
 
-No double anywhere here. The compiler holds each numeral as an integer over a known one: `exact`
-compares tenths, `1 + 2` with `3`, and `tax` multiplies by 33 (0.0825 is 33/400), then divides by
+No double anywhere here. The compiler holds each numeral as an integer over a known one. `exact`
+compares tenths, 1 + 2 with 3, and the sum was done while compiling, so what JavaScript is asked
+is whether 3 is 3. `tax` multiplies by 33 (0.0825 is 33/400), then divides by
 400 and looks at twice the remainder to round. `F64` is a set like the others; a rounding onto
 it is a host's floating-point operation. `/` is integer division and needs integer operands.
 
@@ -719,19 +720,33 @@ function.
 **Unlike:**
 
 - **A function you define is a way of writing a program, not a promise of a call at run time.**
-  `twice` is gone, and so is the anonymous function. The compiler works by *reduction*: it
-  substitutes definitions and applies functions until only the target's own operations remain.
-  What a host can call is what you `export`.
+  `twice` is gone, and so is the anonymous function. The compiler works by **staging**: it *runs*
+  your program before the program's inputs exist. `add6(n)` calls `twice`, so the compiler calls
+  `twice`; `twice` calls `f` twice, so the compiler calls it twice. The one thing it cannot do is
+  add 3 to an `n` it does not have, so that it writes down, twice, and what it wrote down is the
+  Go above. What a host can call is what you `export`.
 - **`twice` has no types, and was used at two.** There are no generics, no type parameters and no
-  `<T>`: a definition with unannotated parameters is specialised wherever it is used, and what
-  reaches the type checker is already first-order and monomorphic. Annotate the functions you
-  `export`, since a host must know their sets, and the rest as far as you want their claims checked.
+  `<T>`. Nothing needs them: `twice` was simply run once with an integer and once with a string,
+  as it would be in Python, except that it happened while compiling.
 - **Higher-order code costs nothing**, for the same reason: there is no closure to allocate and no
   indirect call.
+- **An `export` states the set of each parameter.** Inside the program a parameter may go
+  unannotated, because the compiler sees every call. An exported function is called from outside,
+  by code the compiler never sees, and the header is all that caller has:
 
-Reduction copies a definition into every place that uses it. For a small one that is exactly
-right. For a large one used many times it is the same code many times over, so **the compiler
-may keep a definition as one real function and call it**.
+<!-- file docs/book/code/tour/no-set.oro -->
+```go
+export fn double(n) { n * 2 }
+```
+
+<!-- gen go docs/book/code/tour/no-set.oro -->
+```
+gen: tour-double: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
+```
+
+Running a definition at each call writes its body down once per call. For a small one that is
+exactly right. For a large one used many times it is the same code many times over, so **the
+compiler may keep a definition as one real function and call it**.
 It decides; the source has no word for it:
 
 <!-- file docs/book/code/tour/kept.oro -->
@@ -815,14 +830,14 @@ define internal i64 @"triangle#kept"(i64 range(i64 10, 101) %v0) #0 {
 One function for `io.print_int`, three calls, and one for `triangle`, two. `twice` is still 10:
 it takes a function. The rules, in short:
 
-- **A function that takes or returns a function is never kept.** It is always reduced away,
-  which is why higher-order code is free.
+- **A function that takes or returns a function is never kept.** It is always run while
+  compiling, which is why higher-order code is free.
 - **A first-order definition called more than once is kept**, where what its calls pass are
   integers or tables of them inside the word, and its value is not a truth value its caller then
   tests: one function, made under the hull of what its calls pass, `triangle`'s 10..100.
 - **Only where the target prints functions.** That is the Windows target today. On Go,
-  JavaScript and Java every definition is still reduced away, and the exports are the only
-  functions in the output.
+  JavaScript and Java every definition is still written out at each call, and the exports are
+  the only functions in the output.
 - **No answer changes and no proof is lost.** Every call is proven as if copied, and only then is
   the function made. If its passes fail under the hull where the copies' succeed, the compiler goes
   back to copying.
@@ -907,8 +922,9 @@ gen: docs/book/code/tour/no-fact.oro: fact is recursive: it is defined in terms 
   If the self-reference was not deliberate, this definition is shadowing the fact you meant.
 ```
 
-§1.6 is why: a definition is unfolded into its uses, and a definition that mentions itself has no
-end to its unfolding. So **there is no recursion**, and **there is one iteration form**, which
+§1.6 is why. The compiler runs a definition wherever it is called, without the program's inputs.
+Run `fact(n)` without knowing `n` and you must run `fact(n - 1)`, and then `fact(n - 2)`, with no
+way to know when to stop. So **there is no recursion**, and **there is one iteration form**, which
 replaces `for`, `while`, `do`, `break` and `continue`:
 
 <!-- file docs/book/code/tour/fact.oro -->
@@ -1143,7 +1159,7 @@ func TourSumSquares(v0 int) int {
 
 Look for the table of squares in that output. It is not there: a table by a rule is a function, the
 read `sq[i]` applied it, and no array was ever allocated. Likewise `primes[2]` is the constant 5.
-Writing the intermediate structure is free when reduction can see through it.
+Writing the intermediate structure is free when the compiler can run through it.
 
 ### An index is proven
 
@@ -1161,8 +1177,8 @@ There is no index-out-of-range at run time, because a read that might be one doe
 The alternative has a name. In 2014 a few lines of OpenSSL were found to copy back as many bytes as
 a message *said* it held, without comparing that number with how many it did hold; a reader could
 ask for 64,000 bytes of a one-byte message and receive whatever lay next in the server's memory,
-passwords and private keys included. That was Heartbleed, in about two thirds of the web's secure
-servers, for two years. It is the line above with a different `2`. A
+passwords and private keys included. That was Heartbleed, in about one in six of the web's secure
+servers, half a million of them, for two years. It is the line above with a different `2`. A
 table is a function on `0..len-1`, and applying it outside its domain means nothing. Say why the
 index is good, either as a precondition your callers must meet or as a test:
 
@@ -1318,13 +1334,13 @@ export fn main() {
 0
 ```
 
-`map(16)` is a map that will hold at most sixteen keys; the capacity is part of what is proven
-about it. On Go it is a `map[string]int`. Windows has no map to borrow, so there it is a table
+`map(16)` is a map that will hold at most sixteen keys; that bound is part of what is proven
+about it, and every insert must be shown to respect it. On Go it is a `map[string]int`. Windows has no map to borrow, so there it is a table
 written in this language, each word found by a hash of its bytes, and the answers are the same.
 
 This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, as a showpiece of
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
-answer ran to ten pages of Pascal and a data structure invented for the occasion. Bentley then
+answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
 Unix pipes that did the same job. Chapter 23 reads a whole program that does it a third way.
 
@@ -1416,9 +1432,11 @@ func TourMain() int {
 }
 ```
 
-No tag, no `switch`, no allocation. In `main` every tag was known at compile time, and the three
-`case`s reduced to their answers. In `pick` the tag was decided by an `if`, and the `case` was
-pushed into its branches, so what is left is the `if` that decided it.
+No tag, no `switch`, no allocation. In `main` every tag was known while compiling, so each
+`case` took its arm then and there, and what is left is three answers. In `pick` the tag depends
+on `n`, which only the real run has. There the variant becomes two plain integers, a small number
+for the tag and the payload, and the `case` a test of the first. Nothing is allocated for it on
+any host.
 
 ## 1.10 A failure is a value
 
@@ -1533,8 +1551,10 @@ func TourQuarterOrCrash(v0 int) int {
 }
 ```
 
-Two tests and a `panic`. `half`, `quarter`, the `try` and every `Result` are gone, and the
-divisions by two became shifts. A host function that fails, such as Go's `os.ReadFile`, arrives as
+Read `v5` and `v16` as the tags, 0 for `'ok` and 1 for `'err`, and `v6` and `v17` as what they
+carry. `half`, `quarter` and the `try` are gone: what is left is two tests of evenness, a test of
+the tag, and a `panic`. A `Result` is two integers in two local variables, and the divisions by
+two became shifts. A host function that fails, such as Go's `os.ReadFile`, arrives as
 a `Result` too, and compiles back to Go's own `if err != nil`.
 
 ## 1.11 Tuples, text and records
@@ -1739,7 +1759,7 @@ gen: docs/book/code/tour/no-private.oro: f: module shapes defines sq and does no
 ```
 
 - **`export`: does the host get a function for this?** Only an `export` of the file being compiled
-  is emitted. Everything else, `pub` or not, exists to be reduced away (§1.6).
+  is emitted. Everything else, `pub` or not, exists to be run while compiling (§1.6).
 
 Case carries no meaning anywhere: `Shape` is capitalised by convention, as sets are, and nothing
 reads it.
@@ -1841,7 +1861,7 @@ on Windows the processor's own, an illegal instruction.
 | implicit conversions, truthiness | none: an `if` takes a `Bool` |
 | `NaN`, `Infinity`, `-0` | none: a number is a number (§1.5) |
 | an `assert` that runs | a claim, proven when compiled (§1.4) |
-| generics, `<T>`, interfaces, traits | a definition is specialised where it is used (§1.6) |
+| generics, `<T>`, interfaces, traits | a definition is run where it is called, with what it is given (§1.6) |
 | classes, methods, inheritance, `this` | functions in modules; data is tables, tuples, records and variants |
 | closures at run time | refused; a λ a host applies during its call is allowed (§1.6) |
 | mutable arrays, shared mutable state | `var`, local to a block (§1.8) |
@@ -1900,10 +1920,12 @@ on Windows the processor's own, an illegal instruction.
   a word or the host's big integer value by value. A value is refused where it must be held in a
   set it is not proven in: a result's range, an index, a host's word; `-checked` traps
   there instead. `0.1` is one tenth.
-- **Functions, variants, tuples, `Result`s and tables written by a rule are how you write the
-  program, not what runs.** Reduction removes them; a function that would outlive its call is
-  refused. A large first-order definition may be kept as one function, where the compiler finds
-  that cheaper, and that changes no answer.
+- **The compiler runs your program before its inputs exist, and writes down only what it could
+  not do.** Functions, tuples, records and tables written by a rule are gone by then, and a
+  variant is at most a small integer. A function that would outlive its call is refused. A
+  first-order definition called several times may be kept as one function, where the compiler
+  finds that cheaper, and that changes no answer.
+- **An `export` states the set of each parameter**, since its callers are outside the program.
 - **`loop` and `again` are the only iteration**, there is no recursion, and termination is proven.
 - **State is `var`, local to a block.** A table is a value, and an index is proven in range.
 - **A failure is a value**, and a `relevant` one cannot be dropped silently.
@@ -1928,7 +1950,10 @@ its constants ([0156](../decisions/0156-an-integer-constant-is-an-element-of-z.m
 what is proven ([0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md));
 exact numbers ([0086](../decisions/0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md),
 [0188](../decisions/0188-the-numeric-sort-is-the-field-q.md));
-definitions kept as functions ([0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md));
+staging as running the program ([0203](../decisions/0203-staging-is-evaluation.md)) and an
+entry point stating its sets ([0206](../decisions/0206-an-entry-point-states-its-sets.md));
+definitions kept as functions ([0113](../decisions/0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md),
+[0214](../decisions/0214-legality-per-instance-representation-per-shape.md));
 no recursion and one loop ([0014](../decisions/0014-recursion-is-not-in-the-language.md),
 [0015](../decisions/0015-loop-and-again.md));
 wrapping as `mod 2ⁿ` ([0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md));
@@ -1936,6 +1961,6 @@ wrapping as `mod 2ⁿ` ([0082](../decisions/0082-wrapping-is-the-residue-map-and
 
 ---
 
-Next: [`fn`](02-fn.md), and how reduction does all of this. From there the book goes one brick at a
+Next: [`fn`](02-fn.md), and how staging does all of this. From there the book goes one brick at a
 time, each chapter using only what the ones before it introduced; [the book's README](README.md)
 lists the chapters and says which are written.

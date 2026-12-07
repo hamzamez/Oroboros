@@ -1,0 +1,1 @@
+export fn top() (Int) { sup(3..1) }

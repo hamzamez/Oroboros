@@ -3,7 +3,7 @@
 Since chapter 7 this book has leaned on one sentence: *the compiler proves it, or refuses the
 program.* An addition fits the word. A divisor is not zero. A position is inside its table. A
 rounding lands in its set. A string has no zero in it. Each time the text said "proven" and
-moved on, and each refusal ended with a line beginning `known:` that was never explained.
+moved on, and each refusal said only that something "does not follow".
 
 This chapter opens the box. The question is: **when the compiler says "proven" or "does not
 follow", what did it actually do, and what can you do when it is wrong to refuse?**
@@ -21,10 +21,10 @@ The answer is three sentences.
 
 Along the way: three ways of knowing a program is right and what each is worth, a method for
 solving inequalities that is two hundred years old, a sorting method that was wrong for
-thirteen years, and a way to ask the compiler what it knows.
+thirteen years, and a way to find out what the compiler knows.
 
 The examples are in [code/claims/](code/claims/). `go run docs/book/check.go
-docs/book/18-claims.md` re-runs every block. Checked 2026-12-01.
+docs/book/18-claims.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -323,22 +323,24 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) {
 gen: claims-gap: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
 ```
 
-That is the `known:` line, and now it can be read. It lists the facts in force, each
-rewritten into one standard shape, *something `<= 0`*:
+The message gives the goal, the two inequalities the set stands for. What it was set against
+is the list of facts in force at that line. The compiler keeps each in one standard shape,
+*something `<= 0`*, and here there are four, all from the header:
 
-| as printed | as you would write it | from |
+| the fact | as the compiler holds it | from |
 |---|---|---|
-| `-a <= 0` | `0 <= a` | `a ∈ 0..100` |
-| `a + -100 <= 0` | `a <= 100` | `a ∈ 0..100` |
-| `-b <= 0` | `0 <= b` | `b ∈ 0..100` |
-| `b + -100 <= 0` | `b <= 100` | `b ∈ 0..100` |
+| `0 <= a` | `-a <= 0` | `a ∈ 0..100` |
+| `a <= 100` | `a - 100 <= 0` | `a ∈ 0..100` |
+| `0 <= b` | `-b <= 0` | `b ∈ 0..100` |
+| `b <= 100` | `b - 100 <= 0` | `b ∈ 0..100` |
 
-"assumed" means *taken from a header*, as opposed to derived. The goal was `0 <= b - a`, and
-from these four facts it does not follow: `a` could be 100 and `b` 0. With the `where`, a
-fifth fact joins the list, `a + -b <= 0`, which is `a <= b`, which is the goal itself.
+From these four, `0 <= b - a` does not follow: `a` could be 100 and `b` 0. With the `where`, a
+fifth fact joins the list, `a - b <= 0`, which is `a <= b`, which is the goal itself.
 
-When you meet a refusal, read this line first. It tells you exactly what the compiler knew.
-The fix is nearly always to add the one fact that is missing.
+When you meet a refusal, make this list yourself. Start from the headers, add each condition
+you are inside, and ask whether the goal follows. The fix is nearly always to add the one fact
+that is missing, and §18.6 shows how to ask the compiler whether a fact you believe is on its
+list.
 
 ### Combining facts
 
@@ -535,8 +537,8 @@ opposite fact to what follows.
 exactly 1, whatever `x` is, and position 1 of a two-element table is inside. Intervals alone
 would say `z` is somewhere in −99..101.
 
-**The data's own laws.** The message above shows one: `-len(t) <= 0 (fact len-nonneg)`. A
-length is never negative, and the compiler knows it without being told. `element` uses
+**The data's own laws.** A length is never negative, and the compiler knows it without being
+told. `element` uses
 another: a value read from an `Array(0..9)` is in 0..9, so twice it is in 0..18.
 
 **Loops.** `counted` claims its result is in 0..1000, and the result is `i` on the way out.
@@ -550,13 +552,13 @@ in chapter 14 when "the loop's own test is the proof".
 
 ### Stating an invariant yourself
 
-The compiler's guesses have simple shapes: a variable against a constant, a variable against
-another variable. Sometimes what is true every time round has a shape it does not guess. A
-counter moves along a board of 201 squares. Each square holds a digit, and the digit says
-how far to move: two squares if it is more than 4, one otherwise. Where is the counter after
-some number of turns, at most 100?
+The compiler's guesses come from what it sees in the loop: a variable against a constant, a
+variable against another, one variable growing some fixed number of times as fast as another.
+They go a long way. A counter moves along a board of 201 squares. Each square holds a digit, and
+the digit says how far to move: two squares if it is more than 4, one otherwise. Where is the
+counter after some number of turns, at most 100?
 
-<!-- file docs/book/code/claims/no-walk.oro -->
+<!-- file docs/book/code/claims/walk-plain.oro -->
 ```go
 export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
     loop i = 0, s = 0 {
@@ -567,78 +569,101 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 }
 ```
 
-<!-- gen go docs/book/code/claims/no-walk.oro -->
+<!-- gen go docs/book/code/claims/walk-plain.oro -->
 ```
 note: claims-walk: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
-You can see why it is safe. The counter moves at most two squares a turn, so after `i` turns
-it is at most at square `2 * i`, and with at most 100 turns that is square 200, the last
-one. Now look at what the compiler found on its own, in the `known:` line: `0 <= i`,
-`0 <= s`, and `i + -s <= 0`, which is `i <= s`, the counter has moved at least one square a
-turn. All true, and none of them is the one that matters. "At most *twice* `i`" has a 2 in
-it, and the compiler does not try every multiplier there is.
+Proven, with nothing said. You can see why it is safe: the counter moves at most two squares a
+turn, so after `i` turns it is at most at square `2 * i`, and with at most 100 turns that is
+square 200, the last one. The compiler found the same thing, "`s` is at most twice `i`", by
+noticing that every way round adds 1 to `i` and at most 2 to `s`.
+
+Sometimes what is true every time round is spread over several variables, and no one of them
+shows it. Change the game: a high digit does not move the counter, it *saves* two squares for
+later, and a low digit moves one square plus everything saved.
+
+<!-- file docs/book/code/claims/no-saved.oro -->
+```go
+export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
+    loop i = 0, s = 0, saved = 0 {
+        i >= turns -> s
+        board[s + saved] > 4 -> again(i + 1, s, saved + 2)
+        else -> again(i + 1, s + saved + 1, 0)
+    }
+}
+```
+
+<!-- gen go docs/book/code/claims/no-saved.oro -->
+```
+gen: claims-walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
+```
+
+It is as safe as before, for nearly the same reason: each turn adds at most two to the counter
+*and the savings together*. But `s` alone can now jump by any amount in one turn, and `saved`
+alone goes up and down, so neither has a simple bound against `i`. What is bounded is their sum,
+and the compiler did not think to try it.
 
 So say it. A loop may state its invariant, after its variables and before its brace:
 
-<!-- file docs/book/code/claims/walk.oro -->
+<!-- file docs/book/code/claims/saved.oro -->
 ```go
 use io
 
 export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
-    loop i = 0, s = 0 invariant 0 <= s && s <= 2 * i {
+    loop i = 0, s = 0, saved = 0 invariant 0 <= s && 0 <= saved && s + saved <= 2 * i {
         i >= turns -> s
-        board[s] > 4 -> again(i + 1, s + 2)
-        else -> again(i + 1, s + 1)
+        board[s + saved] > 4 -> again(i + 1, s, saved + 2)
+        else -> again(i + 1, s + saved + 1, 0)
     }
 }
 
 export fn main() {
-    board = array { k % 10 : k ∈ 0..200 }
+    board = array { (k * 7) % 10 : k ∈ 0..200 }
     io.print_int(walk(board, 7))
     io.print_int(walk(board, 100))
 }
 ```
 
-<!-- run go docs/book/code/claims/walk.oro -->
+<!-- run go docs/book/code/claims/saved.oro -->
 ```
-9
-142
+10
+141
 ```
 
-`invariant 0 <= s && s <= 2 * i` is a claim like every other in this chapter: proven, or
-the program is refused. The proof has two parts, and they are the two parts of every proof
-by induction you have ever seen.
+`invariant 0 <= s && 0 <= saved && s + saved <= 2 * i` is a claim like every other in this
+chapter: proven, or the program is refused. The proof has two parts, and they are the two parts
+of every proof by induction you have ever seen.
 
-- **It holds on entry.** `i` and `s` start at 0, and `0 <= 0 && 0 <= 2 * 0`.
-- **Every `again` keeps it.** Suppose it holds now, `s <= 2 * i`. One arm goes round with
-  `i + 1` and `s + 2`: is `s + 2 <= 2 * (i + 1)`? That is `s + 2 <= 2 * i + 2`, which is what
-  was supposed. The other goes round with `s + 1`, which is smaller still.
+- **It holds on entry.** All three start at 0, and `0 + 0 <= 2 * 0`.
+- **Every `again` keeps it.** Suppose it holds now, `s + saved <= 2 * i`. One arm goes round
+  with `i + 1`, the same `s`, and `saved + 2`: the sum grew by 2, and so did `2 * i`. The other
+  goes round with `s + saved + 1` and nothing saved: the sum grew by 1.
 
 True at the start, and never broken by a step: so true every time. And then it is a *fact*
-inside the loop. With `i < turns` (the first arm was not taken) and `turns <= 100`, `s` is
-at most 198, and `board[s]` is inside.
+inside the loop. With `i < turns` (the first arm was not taken) and `turns <= 100`, `s + saved`
+is at most 198, and `board[s + saved]` is inside.
 
-<!-- gen go docs/book/code/claims/walk.oro -->
+<!-- gen go docs/book/code/claims/saved.oro -->
 ```go
-note: claims-walk: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
-note: claims-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: claims-walk: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func ClaimsWalk(v0 []byte, v1 int) int {
-    var v8 int = 0
     var v9 int = 0
-    for ; ; v8 = (v8 + 1) {
-        if (v8 >= v1) {
+    var v10 int = 0
+    var v11 int = 0
+    for ; ; v9 = (v9 + 1) {
+        if (v9 >= v1) {
             break
         }
-        if (int(v0[v9]) > 4) {
-            v9 = (v9 + 2)
+        if (int(v0[(v10 + v11)]) > 4) {
+            v11 = (v11 + 2)
             continue
         }
-        v9 = (v9 + 1)
+        v10, v11 = ((v10 + v11) + 1), 0
         continue
     }
-    return v9
+    return v10
 }
 ```
 
@@ -648,8 +673,9 @@ stated bounds, `b <= 4 * 10^18` in `fib`, which are real tests in the loop and w
 early if they are ever false. A guard says "stop if this fails". An invariant
 says "this does not fail", and has to be right.
 
-Each half of the proof can go wrong, and each has its own refusal. Claim too much, that the
-counter moves at most one square a turn:
+Each half of the proof can go wrong, and each has its own refusal. Go back to the first game,
+two squares or one, and state an invariant for it by hand. Claim too much, that the counter
+moves at most one square a turn:
 
 <!-- file docs/book/code/claims/no-kept.oro -->
 ```go
@@ -693,8 +719,9 @@ The statement must be *weak enough to be true at the start*, *strong enough to g
 you want at the end*, and *of a shape each step preserves*. Robert Floyd in 1967 and Tony
 Hoare in 1969 made this the foundation of reasoning about programs, and it is still how
 every proof of a loop goes, by hand or by machine. Most loops in this book needed no stated
-invariant because theirs was one of the simple shapes. When a loop of yours is refused, ask
-what is true every time round, and whether the `known:` line has it.
+invariant because the compiler found theirs. When a loop of yours is refused, ask what is true
+every time round, write it after the word `invariant`, and let the compiler tell you which half
+of the proof fails.
 
 The skill pays even when the program already works. Timsort is the sorting method of Python,
 of Java and of Android, written by Tim Peters in 2002 and run uncountably often since. In 2015
@@ -703,9 +730,9 @@ They could not find an invariant that the code kept. The method holds a short st
 runs waiting to be merged and relies on their lengths growing in a certain way, and the code
 that restored that property after a merge looked at the top three runs where four could be
 out of order. So the stated invariant was false, and from the way it was false they built an
-input, a table of sixty-seven million elements arranged just so, that made the standard sort of
-a billion devices stop with an index out of range. Thirteen years of testing had not found it.
-Asking *what is true every time round* found it in weeks, and the repair was one more comparison.
+input, a table of sixty-seven million elements arranged just so, that made Java's standard sort
+stop with an index out of range. Thirteen years of testing had not found it. Asking *what is
+true every time round* found it, and the repair was one more comparison.
 
 An invariant here is linear arithmetic over the loop's variables, like every fact in this
 chapter. The factorial's real invariant, "`p` is the factorial of `i - 1`", is not that, so
@@ -717,8 +744,8 @@ chapter 13's guard stays a guard. An invariant may also speak of what a buffer t
 ## 18.6 A claim on a binding
 
 `x ∈ S = e` binds `x` to `e` and claims `e` is in `S`. §18.4 used one to get a
-relational fact to a result. It has a second use that is worth more: it is how you *ask the
-compiler what it knows*.
+relational fact to a result. It has a second use that is worth more: the compiler does not
+print the list of facts it holds, and this is how you *ask it what it knows*.
 
 <!-- file docs/book/code/claims/lemma.oro -->
 ```go
@@ -754,7 +781,7 @@ gen: claims-total: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <=
 When a refusal deep in a function puzzles you, this is the tool. Somewhere above it, write
 down a thing you believe as a claim on a binding. If it is accepted, your belief is right
 and the trouble is further down. If it is refused, you have found where your picture and
-the compiler's part ways, and the `known:` line shows the compiler's.
+the compiler's part ways: the line just above is the last thing you both believe.
 
 Mathematicians do the same and call the intermediate statement a *lemma*: a small thing
 proven on the way to a larger one. Proving the lemma once, and then using it, is often what
@@ -776,7 +803,7 @@ export fn pick(t ∈ Array(Int), lo ∈ Int, hi ∈ Int, i ∈ Int) (Int) where 
 gen: claims-pick: the claim k ∈ lo..hi - 1 is not proven
 ```
 
-The message turns the set into the two inequalities it stands for. Add `lo <= i && i < hi`
+Add `lo <= i && i < hi`
 to the `where` and the claim is proven, and with it `t[k]`.
 
 And a claim is checked whether or not anything uses the name:
@@ -808,11 +835,12 @@ or there is no program.
   and `ensure` are the reverse. An export's parameter claims are assumed.
 - **Intervals** track each value's least and greatest. They decide most arithmetic, and a
   function's result claim. They cannot see that two values are related.
-- **Facts** are formulas known at a point, shown on the `known:` line in the form `… <= 0`.
-  The compiler combines them by adding inequalities to cancel unknowns.
+- **Facts** are formulas known at a point. The compiler combines them by adding inequalities
+  to cancel unknowns. It does not print them: a claim on a binding asks whether one is known.
 - **Facts come from** headers, conditions, equations (`y = x + 1`), the data's own laws
   (`len(t) >= 0`, an element's set), and loop invariants the compiler finds.
-- **`loop … invariant I { … }`** states an invariant the compiler did not guess. It must
+- **`loop … invariant I { … }`** states an invariant the compiler did not find, usually one
+  spread over several variables. It must
   hold on entry and be kept by every `again`. Then it is a fact in the loop, and it never
   runs.
 - **`x ∈ S = e` claims a binding.** Use it to get a relational fact to a result, and to ask

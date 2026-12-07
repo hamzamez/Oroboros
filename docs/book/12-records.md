@@ -23,7 +23,7 @@ breaks, how two records are compared, what a "zero" value is and why `Bool` has 
 record sets written in different orders are the same set.
 
 The examples are in [code/records/](code/records/). `go run docs/book/check.go docs/book/12-records.md`
-re-runs every block. Checked 2026-12-01.
+re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -265,8 +265,9 @@ export fn main() {
 build: main: the claim ink ∈ 0..255 is false: its value is 300
 ```
 
-"Whoever reads b": the program reads only `p.width`, and the claim on `p.ink` is refused anyway.
-A claim is about the value, not about the parts someone happens to use.
+The program reads only `p.width`, and the claim on `p.ink` is refused anyway. A claim is about
+the value, not about the parts someone happens to use: the line said it, so the line owes it
+(chapter 2 §2.11).
 
 That is the rule for a set of records, in one line: a record is in `record { ink ∈ 0..255, … }`
 when each part is in its own set. A claim on a record is a claim on each part.
@@ -721,8 +722,8 @@ export fn main() {
 build: main: `==` between a record and an integer literal: Δ_S is a relation on one sort S (ADR 0186)
 ```
 
-The refusal says `(1, 2)`: by the time `==` is checked, the record has already become its parts,
-as §12.9 showed. Two records are compared as tuples are (chapter 11), part by part, `a == b`
+`==` relates two values of one kind, and a record is not an integer. Two records are compared as
+tuples are (chapter 11), part by part, `a == b`
 being `a.x == b.x && a.y == b.y`, whatever the parts are:
 
 <!-- file docs/book/code/records/equal.oro -->

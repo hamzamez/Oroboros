@@ -21,11 +21,11 @@ The answer is three sentences.
 > to have room.
 
 Along the way: the answer every language gives when a key is missing and why most of them are
-wrong, an IBM memorandum from 1953, the request that stopped half the web's servers in 2011,
+wrong, an IBM memorandum from 1953, the one web request that, it was shown in 2011, could stall most of the web's servers,
 and the program a map was invented for, counting words.
 
 The examples are in [code/state/](code/state/), with chapter 15's. `go run docs/book/check.go
-docs/book/16-maps.md` re-runs every block. Checked 2026-12-01.
+docs/book/16-maps.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -239,10 +239,15 @@ end
 ## 16.2 The capacity is a promise
 
 The 16 in `map(16)` is the most keys the map will ever hold. Go's maps and JavaScript's
-grow without limit, so why say it? Because a map that grows is an allocation nobody wrote,
-somewhere in the middle of a loop, and because on a target with no map of its own the
-compiler builds one from a table, and a table has a length. One declared number makes the
-map the same thing everywhere.
+grow without limit, so why say it? Because "without limit" is not something a program can be
+held to. A bound is: it is the number an attacker cannot push you past (§16.3 has the story), the
+number that sizes whatever the map's contents are copied into, and the one thing about a map
+the compiler can prove before the program runs.
+
+The bound is not the map's size in memory. On a target with no map of its own, Windows, the
+compiler builds one from a table of this language's, and that table starts small, sixteen
+places, and doubles as keys arrive. `map(2^20)` holding five hundred words costs what five
+hundred words cost. What the bound promises is where the doubling stops.
 
 And a promise in this language is proven. Three keys do not go into a map of two:
 
@@ -705,7 +710,7 @@ Not built, each waiting for a program that needs it:
 - **A map read at a key of any size** (§16.1): `m[k]` with `k ∈ Int` is refused as an operand
   above the word, though no such key can be in the map and the answer is `'none`.
 - **A key that is neither an integer nor text**: a pair, a record, a Boolean, a table.
-- **A map that grows past its capacity**, and removing a key.
+- **A map with no bound at all**, and removing a key.
 - **A number with a point as a map's value** (chapter 9).
 - **A map handed to an entry point by its host**, as Go's own `map[string]int`, is set aside.
 
@@ -714,7 +719,9 @@ buffer is ([ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a
 capacity is a claim about how many keys it holds
 ([0121](../decisions/0121-a-maps-capacity-is-a-claim-on-its-len.md)); on the hosts without a
 map it is a table of cells, made after everything is proven
-([0120](../decisions/0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md)); a map is
+([0120](../decisions/0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md)), which
+grows with what it holds
+([0215](../decisions/0215-a-maps-table-grows-with-its-contents.md)); a map is
 held position by position as a table is, and its key may be anything with an equality every
 host can decide, which today is integers and text
 ([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); equality of maps

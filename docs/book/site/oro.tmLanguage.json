@@ -1,0 +1,107 @@
+{
+  "name": "oro",
+  "scopeName": "source.oro",
+  "fileTypes": ["oro"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#quoted-name" },
+    { "include": "#tag" },
+    { "include": "#definition" },
+    { "include": "#keyword" },
+    { "include": "#constant" },
+    { "include": "#number" },
+    { "include": "#set" },
+    { "include": "#operator" },
+    { "include": "#call" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.oro",
+      "match": "//.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.oro",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        { "name": "constant.character.escape.oro", "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|x[0-9A-Fa-f]{2}|.)" },
+        { "name": "variable.other.splice.oro", "match": "\\$\\{[^}]*\\}" }
+      ]
+    },
+    "quoted-name": {
+      "name": "variable.other.quoted.oro",
+      "match": "`[^`\\n]+`"
+    },
+    "tag": {
+      "name": "entity.name.tag.oro",
+      "match": "(?<![\\p{L}\\p{N}_)\\]])'[\\p{L}_][\\p{L}\\p{N}_]*\\??"
+    },
+    "definition": {
+      "match": "\\b(fn)\\s+([\\p{L}_][\\p{L}\\p{N}_]*\\??)",
+      "captures": {
+        "1": { "name": "keyword.declaration.function.oro" },
+        "2": { "name": "entity.name.function.oro" }
+      }
+    },
+    "keyword": {
+      "patterns": [
+        {
+          "name": "keyword.control.oro",
+          "match": "\\b(if|else|case|loop|again|try|expect|assert)\\b"
+        },
+        {
+          "name": "keyword.declaration.oro",
+          "match": "\\b(fn|set|var|use|as|module|provides|spec|lemma|repr|realize|glue)\\b"
+        },
+        {
+          "name": "storage.modifier.oro",
+          "match": "\\b(export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche)\\b"
+        },
+        {
+          "name": "keyword.other.claim.oro",
+          "match": "\\b(where|ensure|invariant|calls)\\b"
+        },
+        {
+          "name": "keyword.operator.word.oro",
+          "match": "\\b(mod|with)\\b"
+        }
+      ]
+    },
+    "constant": {
+      "name": "constant.language.oro",
+      "match": "\\b(true|false)\\b"
+    },
+    "number": {
+      "patterns": [
+        { "name": "constant.numeric.hex.oro", "match": "\\b0x[0-9A-Fa-f_]+\\b" },
+        { "name": "constant.numeric.oro", "match": "\\b[0-9][0-9_]*(\\.[0-9]+)?\\b" }
+      ]
+    },
+    "set": {
+      "patterns": [
+        {
+          "name": "support.type.oro",
+          "match": "\\b(Int|Nat|Bool|String|Array|Map|Option|Any|F64|record|array|map)\\b"
+        },
+        {
+          "name": "entity.name.type.oro",
+          "match": "\\b\\p{Lu}[\\p{L}\\p{N}_]*\\b"
+        }
+      ]
+    },
+    "operator": {
+      "patterns": [
+        { "name": "keyword.operator.set.oro", "match": "∈|∪|∩|×|∀|∃|⇒|⇔|\\\\(in|cup|cap|X|A|E|oplus)\\b" },
+        { "name": "keyword.operator.assignment.oro", "match": ":=" },
+        { "name": "keyword.operator.arrow.oro", "match": "->" },
+        { "name": "keyword.operator.range.oro", "match": "\\.\\.\\.?" },
+        { "name": "keyword.operator.oro", "match": "==|!=|<=|>=|&&|\\|\\||\\+\\+|<<|>>|⊕|÷|[-+*/%<>=!&|~^]" }
+      ]
+    },
+    "call": {
+      "match": "\\b([\\p{L}_][\\p{L}\\p{N}_]*\\??)(?=\\()",
+      "captures": { "1": { "name": "entity.name.function.call.oro" } }
+    }
+  }
+}

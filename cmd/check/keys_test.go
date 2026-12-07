@@ -18,14 +18,16 @@ import (
 // every key. Planted: prose hashed into the base, as the single tree hash did.
 func TestAProseChangeLeavesEveryKey(t *testing.T) {
 	files := map[string]string{
-		"a.oro":                     "one",
-		"CLAUDE.md":                 "state",
-		"docs/note-research.md":     "a note",
-		"gauntlet/results/r.md":     "a result",
-		"docs/spec/j.md":            "the surface",
-		"docs/book/01-tour.md":      "chapter one",
-		"docs/book/02-fn.md":        "chapter two",
-		"docs/book/code/tour/x.oro": "an example",
+		"a.oro":                      "one",
+		"CLAUDE.md":                  "state",
+		"docs/note-research.md":      "a note",
+		"gauntlet/results/r.md":      "a result",
+		"docs/spec/j.md":             "the surface",
+		"docs/book/01-tour.md":       "chapter one",
+		"docs/book/02-fn.md":         "chapter two",
+		"docs/book/code/tour/x.oro":  "an example",
+		"docs/book/site/build.mjs":   "the site's builder",
+		".github/workflows/book.yml": "the site's workflow",
 	}
 	keys := func() treeKeys {
 		var paths []string
@@ -38,7 +40,7 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 	if k := keys(); k.tree != k0.tree || k.base != k0.base {
 		t.Fatal("the keys are not a function of the tree")
 	}
-	for _, p := range []string{"CLAUDE.md", "docs/note-research.md", "gauntlet/results/r.md"} {
+	for _, p := range []string{"CLAUDE.md", "docs/note-research.md", "gauntlet/results/r.md", "docs/book/site/build.mjs", ".github/workflows/book.yml"} {
 		files[p] += " edited"
 		k := keys()
 		if k.base != k0.base || k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
@@ -64,6 +66,13 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 		}
 		k0 = k
 	}
+	PlantSiteInTheBase = true
+	k0 = keys()
+	files["docs/book/site/build.mjs"] += " again"
+	if keys().base == k0.base {
+		t.Error("with the site in the base, a site edit should move the base, so the witness can fail")
+	}
+	PlantSiteInTheBase = false
 	PlantProseInTheBase = true
 	defer func() { PlantProseInTheBase = false }()
 	k0 = keys()
@@ -142,8 +151,11 @@ func proseReads(name, src string) ([]string, error) {
 			ast.Inspect(a, func(m ast.Node) bool {
 				if lit, ok := m.(*ast.BasicLit); ok && lit.Kind == token.STRING {
 					if s, err := strconv.Unquote(lit.Value); err == nil {
-						p := strings.TrimLeft(filepath.ToSlash(s), "./")
-						if strings.HasSuffix(p, ".md") && pathClass(p) == "prose" {
+						p := filepath.ToSlash(s)
+						for strings.HasPrefix(p, "../") || strings.HasPrefix(p, "./") {
+							p = strings.TrimPrefix(strings.TrimPrefix(p, "../"), "./")
+						}
+						if pathClass(p) == "prose" {
 							found = append(found, fs.Position(lit.Pos()).String()+": "+s)
 						}
 					}
@@ -168,6 +180,12 @@ func TestNoVerdictReadsProse(t *testing.T) {
 	}
 	if found, err := proseReads("plant.go", "package p\nimport \"os\"\nfunc f() { os.ReadFile(\"../../CLAUDE.md\") }\n"); err != nil || len(found) != 1 {
 		t.Fatalf("the scan should name a planted read of CLAUDE.md, got %v %v", found, err)
+	}
+	for _, read := range []string{"../../docs/book/site/build.mjs", ".github/workflows/book.yml"} {
+		src := "package p\nimport \"os\"\nfunc f() { os.ReadFile(\"" + read + "\") }\n"
+		if found, err := proseReads("plant.go", src); err != nil || len(found) != 1 {
+			t.Fatalf("the scan should name a planted read of %s, got %v %v", read, found, err)
+		}
 	}
 	cmd := exec.Command("git", "ls-files", "--", "*.go")
 	cmd.Dir = root

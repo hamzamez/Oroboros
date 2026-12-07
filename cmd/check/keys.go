@@ -9,10 +9,12 @@ package main
 // are verdicts (Mokhov, Mitchell and Peyton Jones, "Build Systems à la Carte",
 // ICFP 2018: verifying traces). The parts are three classes of path:
 //
-//   - PROSE: a Markdown file outside docs/book/ and docs/spec/ (the results,
-//     the decisions, the research notes, CLAUDE.md, README.md). No verdict
-//     reads one: no Go code opens one (TestNoVerdictReadsProse), and the
-//     endings step, which reads every tracked file, runs always.
+//   - PROSE, what no step reads: a Markdown file outside docs/book/ and
+//     docs/spec/ (the results, the decisions, the research notes, CLAUDE.md,
+//     README.md), and what only GitHub builds, the book's site
+//     (docs/book/site/) and the workflows (.github/). No verdict reads one: no
+//     Go code opens one (TestNoVerdictReadsProse), and the endings step, which
+//     reads every tracked file, runs always.
 //   - A CHAPTER: docs/book/*.md, read by the book step alone, chapter by
 //     chapter (docs/book/check.go reads its one argument).
 //   - THE BASE: every other file, which every step may read (the compiler's
@@ -42,6 +44,8 @@ import (
 func pathClass(p string) string {
 	p = filepath.ToSlash(p)
 	switch {
+	case builtByGitHub(p) && !PlantSiteInTheBase:
+		return "prose"
 	case strings.HasPrefix(p, "docs/book/") && strings.HasSuffix(p, ".md"):
 		return "chapter"
 	case strings.HasSuffix(p, ".md") && !strings.HasPrefix(p, "docs/spec/"):
@@ -97,6 +101,22 @@ func packageReads(pkg, p string) bool {
 // PlantPackageReadsItself keys a package's tests on its own folder alone: a change to the
 // compiler then reuses cmd/build's verdicts (TestAnEditedTestRerunsItsPackage).
 var PlantPackageReadsItself bool
+
+// builtByGitHub is what only GitHub's workflows read: the book's site, built from the chapters by docs/book/site/build.mjs,
+// and the workflows themselves. A merge touching only the site had changed the base and rerun every step, half an hour
+// for four files no step opens (assessment-2026-12-07's B19).
+func builtByGitHub(p string) bool {
+	for _, d := range []string{"docs/book/site", ".github"} {
+		if p == d || strings.HasPrefix(p, d+"/") {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantSiteInTheBase puts the book's site and the workflows back in the base: a change to the site alone then reruns every
+// step (TestAProseChangeLeavesEveryKey).
+var PlantSiteInTheBase bool
 
 // PlantProseInTheBase hashes prose into the base, as the single tree hash did:
 // a prose change then reruns every step (TestAProseChangeLeavesEveryKey).

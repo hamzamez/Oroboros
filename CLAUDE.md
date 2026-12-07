@@ -131,9 +131,9 @@ profile first; then G4 and G3 to parity (G4 1.08×, our map's tuning against a p
 read back); 2. a map as a value (hamza: "if passed linear you can modify it, if not you can't and it will be copied"), then
 G3's tally written as Go's; 3. 5(c), proofs counted per definition; 4. findings 305 and 306; 5. the book's 310 (a case of a
 choice's variant as a join point), 313, 314, and 312 when chosen (book.md B16); 6. ybc7289's compile, a kept function over
-numbers of N; 7. the merge's `ensure`, its run table; 8. the dialog as a value, its surface hamza's first; 9. further Go
+numbers of N; 7. the merge's `ensure`, its run table; 8. the dialog as a value, decided (hamza, 2026-12-07: "B, with both recommendations", dialog-research §6): `windows/dialog`'s `box` over a record whose controls the library's functions make, a font an `Option`, the encoder the target's, `DialogBoxIndirectParamA` the target's own; 9. further Go
 packages, `cmd/build`'s test time; Q. `-timing` at the plan's end. Deliberately not next: G3's two passes fused (beyond
-parity), ARM/Linux/macOS, concurrency, `float`. For hamza: the branch `cell-prime` obsolete; main to push (the milestone he named).
+parity), ARM/Linux/macOS, concurrency, `float`. The branch `cell-prime` deleted (hamza, 2026-12-07).
 **The one before, [assessment-2026-12-06b.md](docs/assessment-2026-12-06b.md)** (due because the rewrite's plan finished; the
 balance 33.0 → 24.5 : 1 by deletion; `-timing` 0.73× with six compiles 2–4× slower than the old compiler, none this round's). Its plan,
 hamza's rule (a wrong answer first, then what a program needs): 1. ~~∃ over a join~~ done ([joinexists](gauntlet/results/joinexists-2026-12-06.md): a join's

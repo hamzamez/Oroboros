@@ -67,3 +67,13 @@ that needs more than a table, and a dialog of a fixed set of controls does not.
 3. **A font**, `font ∈ Option(record { size ∈ 1..72, face ∈ String })`, or none until a program wants one? Without one, Windows draws in its 1990s font, as TinyRetroPad does. Recommended: with it, since `style`'s claim
    is stated by it.
 4. **The table of records' fields (§4.1) first, as a step of its own?** It is a correct program refused whatever the dialog is. Recommended yes.
+
+## 6. Decided
+
+hamza (2026-12-07): "B, with both recommendations". The surface is B over A: `dialog.box(record { title, cx, cy, items, … },
+owner, proc)`, its controls records made by the library's functions (`dialog.number`, `dialog.default`, …) or written whole
+where the library names no style; the module `windows/dialog`; `font ∈ Option(record { size ∈ 1..72, face ∈ String })`, the
+encoder setting DS_SETFONT exactly where a font is given. `DialogBoxIndirectParamA` becomes the target's own. §4.1's two
+findings, 233 and 225, no longer refuse under the evaluator (2026-12-07: a table of records with a String field read by its
+elements, and each field's set kept, both compile and run on Go and windows), so nothing in the language waits: what is left
+is the encoder in J (§4.2) and the title's length (§4.3). D waits for formers.

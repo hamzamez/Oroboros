@@ -1,0 +1,48 @@
+package eval_test
+
+import (
+	"regexp"
+	"testing"
+
+	"oroboros/ir"
+)
+
+var countRE = regexp.MustCompile(`(\d+) of (\d+) integer operations bounded; (\d+) of (\d+) loop`)
+
+// counts is what compiling src on target says of its proofs, the notes' numbers summed.
+func counts(t *testing.T, target, src string) [4]int {
+	t.Helper()
+	var lines []string
+	if _, err := compileWith(target, src, "", "a", false, func(s string) { lines = append(lines, s) }); err != nil {
+		t.Fatal(err)
+	}
+	var out [4]int
+	for _, l := range lines {
+		if m := countRE.FindStringSubmatch(l); m != nil {
+			for i := range out {
+				var n int
+				for _, c := range m[i+1] {
+					n = n*10 + int(c-'0')
+				}
+				out[i] += n
+			}
+		}
+	}
+	return out
+}
+
+// A PROOF IS COUNTED ONCE A DEFINITION (5(c), hamza 2026-12-06): `widen`, called twice, is one definition, its operations and
+// its loop each counted once, proven iff proven at both calls. THE PLANTED FAULT counts per instance, as before: the same
+// program counts its definition at each call.
+func TestAProofIsCountedOnceADefinition(t *testing.T) {
+	per := counts(t, "windows", "testdata/blocks.oro")
+	if per != [4]int{17, 17, 6, 6} {
+		t.Errorf("blocks.oro counts %v, want 17 of 17 operations and 6 of 6 loops", per)
+	}
+	ir.PlantCountedPerInstance = true
+	defer func() { ir.PlantCountedPerInstance = false }()
+	inst := counts(t, "windows", "testdata/blocks.oro")
+	if inst[1] <= per[1] || inst[3] <= per[3] {
+		t.Errorf("per instance %v is no more than per definition %v: this test cannot see the quotient", inst, per)
+	}
+}

@@ -39,6 +39,7 @@ type Program struct {
 	keptMade  map[string]keptDef            // each kept function made, by its definition and hull
 	typesOf   map[string][]string
 	counted   map[string]bool // the kept definitions whose terms an entry's count holds
+	counts    []entryCount    // each entry's legality, said once the program is decided (5(c), noteCounts)
 	// factored says the program is staged a second time, its legality decided the first (factor.go): every claim it makes was
 	// proven at each of its instances, so it is believed
 	factored bool

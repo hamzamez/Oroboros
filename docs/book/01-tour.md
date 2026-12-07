@@ -814,7 +814,7 @@ integer into digits and hands them to the system, and this program uses it three
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
-note: tour-main: 43 of 43 integer operations bounded; 9 of 9 loop(s) proven terminating
+note: tour-main: 12 of 12 integer operations bounded; 6 of 6 loop(s) proven terminating
 …
 define range(i64 0, 9901) i64 @tour_main() #0 {
 …

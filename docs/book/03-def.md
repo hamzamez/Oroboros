@@ -889,7 +889,7 @@ windows:
 
 <!-- gen windows docs/book/code/def/copies.oro -->
 ```llvm
-note: def-both: 5 of 5 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: def-both: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 define i64 @def_both(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1) #0 {
 …
@@ -919,16 +919,17 @@ export fn four(a ∈ 0..65536, b ∈ 0..65536, c ∈ 0..65536, d ∈ 0..65536) (
 
 <!-- gen windows docs/book/code/def/kept.oro -->
 ```llvm
-note: def-four: 11 of 11 integer operations bounded; 4 of 4 loop(s) proven terminating
+note: def-four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 define i64 @def_four(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1, i64 range(i64 0, 65537) %v2, i64 range(i64 0, 65537) %v3) #0 {
 ```
 
-The same file for Go is four loops in one function:
+The same file for Go is four loops in one function. The note counts what the program wrote, not what was made of
+it: one loop and five operations, each proven at every call it is copied into:
 
 <!-- gen go docs/book/code/def/kept.oro -->
 ```go
-note: def-four: 11 of 11 integer operations bounded; 4 of 4 loop(s) proven terminating
+note: def-four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 A definition can also be an alias, which costs nothing and leaves no trace:

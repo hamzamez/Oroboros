@@ -5,6 +5,7 @@ package eval
 import (
 	"fmt"
 	"strings"
+	"sync/atomic"
 
 	"oroboros/core"
 )
@@ -61,6 +62,7 @@ type (
 		Params []string
 		Inits  []Exp
 		Body   Exp
+		node   int // the loop in the program's text, one for all its instances (5(c): a proof counted once a definition)
 	}
 	Again struct {
 		jump
@@ -259,7 +261,11 @@ func (r *reader) opened(t *core.Term) *core.Term {
 	return r.named(t, 0)
 }
 
-func (r *reader) id() int { r.n++; return r.n }
+// id is a node of a program's text, unique in the process: a target's term and a theory are read by readers of their own, and
+// their nodes must never be a program's (5(c) counts by node, and factoring keeps by it).
+func (r *reader) id() int { r.n++; return int(nodeSeq.Add(1)) }
+
+var nodeSeq atomic.Int64
 
 func any_(xs ...Exp) jump {
 	for _, x := range xs {
@@ -367,7 +373,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case "loop":
 		if len(args) >= 1 && args[0].Kind == core.KFn {
 			in, j := r.all(args[1:])
-			return Loop{j, args[0].Params, in, r.in(args[0], func() Exp { return r.exp(args[0].Closed()) })}
+			return Loop{j, args[0].Params, in, r.in(args[0], func() Exp { return r.exp(args[0].Closed()) }), r.id()}
 		}
 	case "again":
 		xs, _ := r.all(args)

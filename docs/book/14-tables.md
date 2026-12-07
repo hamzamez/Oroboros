@@ -1275,7 +1275,7 @@ export fn search(t ∈ Array(Int), x ∈ Int) (Int) where len(t) <= 10^9 {
 <!-- gen go docs/book/code/tables/search-gen.oro -->
 ```
 note: tables-search: 2 operation(s) in arbitrary precision
-note: tables-search: 9 of 9 integer operations bounded; 0 of 1 loop(s) proven terminating
+note: tables-search: 6 of 6 integer operations bounded; 0 of 1 loop(s) proven terminating
 ```
 
 Every access proven, every operation on positions in the word, and **0 of 1 loops proven

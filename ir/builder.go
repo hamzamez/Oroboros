@@ -399,11 +399,33 @@ func (b *Legality) Added(a *Legality) Legality {
 	d := Legality{Ops: b.Ops - a.Ops, TermCounted: b.TermCounted - a.TermCounted, Trapped: b.Trapped - a.Trapped,
 		Closed: b.Closed - a.Closed, Loops: b.Loops - a.Loops, Halts: b.Halts - a.Halts, Sizes: b.Sizes - a.Sizes}
 	d.Proven = d.Ops - d.Trapped - d.Closed - (b.Ops - b.Proven - b.Trapped - b.Closed)
+	// a representation's terms have no node of the program's text: what b adds is counted per instance (5(c)), d carrying no node
 	return d
 }
 
-// Add counts d beside l's own.
+// Add counts d beside l's own, a node proven where both say so (5(c)).
 func (l *Legality) Add(d Legality) {
 	l.Ops, l.Proven, l.TermCounted, l.Trapped = l.Ops+d.Ops, l.Proven+d.Proven, l.TermCounted+d.TermCounted, l.Trapped+d.Trapped
 	l.Closed, l.Loops, l.Halts, l.Sizes = l.Closed+d.Closed, l.Loops+d.Loops, l.Halts+d.Halts, l.Sizes+d.Sizes
+	l.NodeOps, l.NodeProven, l.NodeLoops, l.NodeHalts = l.NodeOps+d.NodeOps, l.NodeProven+d.NodeProven, l.NodeLoops+d.NodeLoops, l.NodeHalts+d.NodeHalts
+	l.Nodes, l.LoopNodes = andNodes(l.Nodes, d.Nodes), andNodes(l.LoopNodes, d.LoopNodes)
+}
+
+// andNodes is a ∧ b over the nodes either has met, a node met by one alone keeping its own.
+func andNodes(a, b map[int]bool) map[int]bool {
+	if len(b) == 0 {
+		return a
+	}
+	out := make(map[int]bool, len(a)+len(b))
+	for n, p := range a {
+		out[n] = p
+	}
+	for n, p := range b {
+		if q, ok := out[n]; ok {
+			out[n] = q && p
+		} else {
+			out[n] = p
+		}
+	}
+	return out
 }

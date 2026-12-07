@@ -841,8 +841,8 @@ export fn wide(n ∈ 0..2^40) (0..2^80) { n * n }
 
 <!-- gen go docs/book/code/integers/above.oro -->
 ```go
-note: integers-small: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 note: integers-wide: 1 operation(s) in arbitrary precision
+note: integers-small: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersSmall(v0 int) int {
     return (v0 * v0)

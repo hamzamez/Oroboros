@@ -97,6 +97,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 	}
 	p := New(tg, r)
 	p.env = env
+	defer p.noteCounts(note)
 	p.general = p.general && general
 	var sigs []*core.Sig
 	for _, s := range r.Sigs {
@@ -161,12 +162,16 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 					p.counted[c.Name] = true
 				}
 			}
-			if note != nil && (leg.Ops > 0 || leg.Loops > 0) {
-				note(fmt.Sprintf("%s: %d of %d integer operations bounded; %d of %d loop(s) proven terminating", u.Name, leg.Proven, leg.Ops, leg.Halts, leg.Loops))
-			}
 			ir.SelectShifts(tg, f)
 			if p.blocks {
-				return ir.Final(tg, f)
+				if err := ir.Final(tg, f); err != nil {
+					return err
+				}
+			}
+			// THE COUNT IS THE PROGRAM'S (5(c)): each entry's legality kept, and said once every entry is decided, each node of
+			// the program's text counted at the first entry that has it, proven iff every instance in every entry is
+			if note != nil && (leg.Ops > 0 || leg.Loops > 0) {
+				p.counts = append(p.counts, entryCount{u.Name, *leg})
 			}
 			return nil
 		}
@@ -467,4 +472,53 @@ func (p *Program) completed(q, name string, sigs []*core.Sig, checked bool, note
 type legalized struct {
 	l     *ir.Legalized
 	notes []ir.Note
+}
+
+// entryCount is an entry's legality, kept until every entry is decided.
+type entryCount struct {
+	name string
+	leg  ir.Legality
+}
+
+// noteCounts says each entry's count, the program's text counted once (5(c)): a node of an operation or a loop at the first
+// entry that has it, proven iff every instance of it in every entry was, the rest per instance as decided.
+func (p *Program) noteCounts(note func(string)) {
+	if note == nil {
+		return
+	}
+	all, allLoops := map[int]bool{}, map[int]bool{}
+	for _, c := range p.counts {
+		all, allLoops = andInto(all, c.leg.Nodes), andInto(allLoops, c.leg.LoopNodes)
+	}
+	seen, seenLoops := map[int]bool{}, map[int]bool{}
+	for _, c := range p.counts {
+		l := c.leg
+		mine, mineLoops := map[int]bool{}, map[int]bool{}
+		for n := range l.Nodes {
+			if !seen[n] {
+				seen[n], mine[n] = true, all[n]
+			}
+		}
+		for n := range l.LoopNodes {
+			if !seenLoops[n] {
+				seenLoops[n], mineLoops[n] = true, allLoops[n]
+			}
+		}
+		l.Nodes, l.LoopNodes = mine, mineLoops
+		proven, ops, halts, loops := l.Counted()
+		note(fmt.Sprintf("%s: %d of %d integer operations bounded; %d of %d loop(s) proven terminating", c.name, proven, ops, halts, loops))
+	}
+	p.counts = nil
+}
+
+// andInto is a ∧ b over the nodes either has met.
+func andInto(a, b map[int]bool) map[int]bool {
+	for n, v := range b {
+		if w, ok := a[n]; ok {
+			a[n] = w && v
+		} else {
+			a[n] = v
+		}
+	}
+	return a
 }

@@ -129,11 +129,14 @@ one a map program on windows, 2× since ADR 0215's growth, d4e6966c). Its plan (
 program needs; the gauntlet by his rule of the day, the same algorithm compared): 1. ~~a map program's compile on windows, by a
 profile first~~ done ([storagecall](gauntlet/results/storagecall-2026-12-07.md): a storage term that iterates a function decided once, 0.40–0.80×); then G4 and G3 to parity: G3's tally ~~1.25×~~ at its C, **0.98–0.99×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md): a store of "" into a zero table the identity); G4 1.08–1.13×, not the tuning (measured), its map's guarded cells a proof the decision does not fold and the slot count a quotient a cell could hold, compiler; 2. ~~a map as a value (hamza: "if passed linear you can modify it, if not you can't and it will be copied")~~ done
 ([mapvalue](gauntlet/results/mapvalue-2026-12-07.md), ADR 0216: a map value into a buffer its copy, the host's clone,
-copy-on-write at the first store), then G3's tally written as Go's; and a correct program it found refused, a table `var`
+copy-on-write at the first store), then G3's tally written as Go's, which needs two things measured 2026-12-08 and not
+built: a map carried by a loop as a value bounding its cells by the trips (its count `k + 1` is [1, +inf] there, where a map
+buffer's is bounded by its loop), and the copy elided where the carried value dies at it (a fold's accumulator is used once a
+round: functional but in place, FBIP), each round's copy O(n) else; and a correct program it found refused, a table `var`
 adopting a fresh table its name still holds (P3), ~~fixed~~ (4bbbc4a1); 2b. (found then, [evaltests](gauntlet/results/evaltests-2026-12-07.md):
 the check ran none of eval's own tests, now it does) **a join is not commutative**: `array { t, "c" }` of a byte table t refused,
 `array { "c", t }` accepted and printing invalid Go, String and Array(0..255) two sorts; the host string's bytes beside a
-literal and its witness, ahead of what a program needs; 3. 5(c), proofs counted per definition; 4. findings 305 and 306; 5. the book's 310 (a case of a
+literal and its witness, ahead of what a program needs; 3. ~~5(c), proofs counted per definition~~ done ([percount](gauntlet/results/percount-2026-12-08.md): the quotient of the staged instances by their syntax node, proven iff every instance is); 4. findings 305 and 306; 5. the book's 310 (a case of a
 choice's variant as a join point), 313, 314, and 312 when chosen (book.md B16); 6. ybc7289's compile, a kept function over
 numbers of N; 7. the merge's `ensure`, its run table; 8. the dialog as a value, decided (hamza, 2026-12-07: "B, with both recommendations", dialog-research §6): `windows/dialog`'s `box` over a record whose controls the library's functions make, a font an `Option`, the encoder the target's, `DialogBoxIndirectParamA` the target's own; 9. further Go
 packages, `cmd/build`'s test time; Q. `-timing` at the plan's end. Deliberately not next: G3's two passes fused (beyond
@@ -997,26 +1000,18 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
-- **Provability**, by the evaluator since the switch (2026-12-05), each instance counted, a definition inlined at each call
-  counted at each (5(c), once per definition, is plan item 5): **15,633 of 15,635** integer operations proven inside their
-  target's word, the two left a host map's count (`wordcount` on Go and the JVM; 17,770 of 17,772 until a codec's width was static, ADR 0213,
-  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,458 of 2,784** loops proven to terminate (G3's tally on windows adds 64 operations and 47 loops, [g3tally](gauntlet/results/g3tally-2026-12-07.md), and its table's drop one, [strtab](gauntlet/results/strtab-2026-12-07.md); the two the drop glue of a map keyed by strings adds, proven, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md); and the 21 of a map's growth, proven, [mapgrow](gauntlet/results/mapgrow-2026-12-07.md); less nine proven, a fused read and insert's second probe in three programs, [upsert](gauntlet/results/upsert-2026-12-07.md); less three proven, a storage term's loops counted once a program, [storagecall](gauntlet/results/storagecall-2026-12-07.md))
-  (G4 on windows' wordcount-win.oro, new on four targets, adds 36 operations and 31 loops, [g4win](gauntlet/results/g4win-2026-12-07.md); 2,564 of 2,885 until ADR 0214: on windows ι's loops are counted once a function where a definition is kept, 5(c)'s rule for the
-  terms, [factor](gauntlet/results/factor-2026-12-06.md)). The 326 left are 320, wordcount-win's three and generic-win's tally's three (the map's probes), which were 321: the old compiler's 318 below, four fewer, and seven
-  more counts of five windows programs' kept loops, inlined and counted at each call (`cmp`, `roundtrip`, `bsearch`, `twosum`, `pe`;
-  `eval.txt`'s LESS), less one such count now kept once. The old compiler's, the baseline before the switch: **14,335 of
-  14,349** operations (the browser's pair the double word's theory since
-  [pairtheory](gauntlet/results/pairtheory-2026-12-04.md), its 171 operations counted as E's are, only if unproven), the 14 left
-  meant to be refused (`examples/int/`, `kara`) or a host map's count (`wordcount`; `shift-div` and `limb-subdiv`
-  state their sets since step 5, stepfive-2026-12-03); **2,128 of 2,446** loops proven to
-  terminate (size-change termination; of the 318 left, one is TinyRetroPad's loop over its messages, whose end is Windows', twelve are `words`' (`examples/map/words.oro`: its scans, and on windows its map's heap and slots), two are `pe`'s on windows, which compiles there since ADR 0176, one is `inz`'s `decimal` on JavaScript, a falling numeral, ten are binary search's (`examples/logic/bsearch.oro`), whose measure hi − lo shrinks from both ends, two are Collatz's iteration (`examples/map/collatz.oro`, the book's memo), bounded by a guard on its counter that size-change termination does not read, and 38 were before bigbits-2026-11-19 (sieve-js's two proven since intboundary-2026-11-21, shortcircuit-win's since disjuncts-2026-11-27), among
-  them `wc`'s and `wc-nested`'s read loops and fourteen windows `os` cell loops whose progress is a
-  count the host returns; 252 are Stein's and popcount's loops over numerals (stein's five on JavaScript counted proven until [rhotrace](gauntlet/results/rhotrace-2026-12-02.md), on facts a wrong ascription had made ⊥), whose measures, a
-  halving, a falling maximum, a bit cleared, size-change termination does not see, each counted
-  per program and target). A definition windows keeps as a function
-  (ADR 0113) is counted once per program, and K(ℕ\*)'s instances (ADR 0101) once per target; a
-  program refused counts the entry points decided before its refusal (the logic midpoint on JavaScript counted since midpoint-2026-11-21, its 2⁶² held exactly). Both
-  counts are pinned by `cmd/check`.
+- **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
+  the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands. **5,470 of 5,472**
+  integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
+  **1,186 of 1,265** loops proven to terminate (size-change termination). Per instance, the count before 5(c), it was
+  15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
+  14,349 and 2,128 of 2,446. The 79 left, each once a program and target (percount's table): 24 Stein's and popcount's loops over numerals, whose
+  measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 12 `words`' scans and map; 9
+  `freq`'s; 8 the probes of the language's map on windows (`twosum`, `collatz`, G3's and G4's); 10 windows `os` and `io`
+  cell loops and 4 Go `os` reads, whose progress is a count the host returns; 4 binary search's, whose measure hi − lo
+  shrinks from both ends; 2 `pe`'s; TinyRetroPad's message loop, whose end is Windows'; and 5 others (`shape`, `sieve-js`,
+  `factorials`, `inz`'s `decimal`, `u128`). A program refused counts the entry points decided before its refusal. Both counts are pinned by `cmd/check`.
 - **Host APIs** (surveys, declarable / usable): Go 87.8% / 60.5%, the JVM 81.4% / 60.9%, Win32 91.2%
   declarable and 30.4% callable and linkable by today's model, 35.4% callable, 46.2% if every struct were
   declared (12,444 entry points, hostpin-2026-12-01, a function pointer counted since callbacks-2026-11-20,

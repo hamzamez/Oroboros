@@ -64,7 +64,65 @@ type Legality struct {
 	// arm's `decimal` included; Exact that legality holds an operation in ℤ (D_A, ADR 0150), what a function factored at a hull
 	// may not do where its instances did not (factor-research §2)
 	Wide, Exact bool
+	// THE PROGRAM'S COUNT (5(c), hamza 2026-12-06: "I agree to the recommendation"): an operation or a loop of the program's text
+	// is the quotient of its staged instances by their syntax node, proven iff every instance is. Nodes and LoopNodes say, of
+	// each node met, whether every instance met so far was proven; NodeOps, NodeProven, NodeLoops and NodeHalts are the
+	// instances they stand for among Ops, Proven, Loops and Halts, which stay per instance for every verdict.
+	Nodes, LoopNodes                          map[int]bool
+	NodeOps, NodeProven, NodeLoops, NodeHalts int
 }
+
+// node records an instance of node n, proven or not.
+func (l *Legality) node(n int, proven bool) {
+	if l.Nodes == nil {
+		l.Nodes = map[int]bool{}
+	}
+	was, met := l.Nodes[n]
+	l.Nodes[n] = proven && (was || !met)
+	l.NodeOps++
+	if proven {
+		l.NodeProven++
+	}
+}
+
+// loopNode records an instance of the loop node n, proven to end or not.
+func (l *Legality) loopNode(n int, halts bool) {
+	if l.LoopNodes == nil {
+		l.LoopNodes = map[int]bool{}
+	}
+	was, met := l.LoopNodes[n]
+	l.LoopNodes[n] = halts && (was || !met)
+	l.NodeLoops++
+	if halts {
+		l.NodeHalts++
+	}
+}
+
+// Counted is l's count of the program's text: each node once, proven iff every instance of it is, the rest per instance.
+func (l *Legality) Counted() (proven, ops, halts, loops int) {
+	proven, ops = l.Proven-l.NodeProven, l.Ops-l.NodeOps
+	if PlantCountedPerInstance {
+		return l.Proven, l.Ops, l.Halts, l.Loops
+	}
+	for _, p := range l.Nodes {
+		ops++
+		if p {
+			proven++
+		}
+	}
+	halts, loops = l.Halts-l.NodeHalts, l.Loops-l.NodeLoops
+	for _, h := range l.LoopNodes {
+		loops++
+		if h {
+			halts++
+		}
+	}
+	return
+}
+
+// PlantCountedPerInstance counts every staged instance, as before 5(c): an operation proven at four calls and not at a fifth
+// counts four of five (eval's TestAProofIsCountedOnceADefinition).
+var PlantCountedPerInstance bool
 
 // Decide analyses f, writes each counted operation's mode, and reports. With
 // checked false an unproven operation keeps `exact`, and the program is to be
@@ -78,8 +136,12 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == OLoop {
 				rep.Loops++
-				if h, seen := a.halts[s]; !seen || h {
+				h, seen := a.halts[s]
+				if !seen || h {
 					rep.Halts++ // an unevaluated loop is never entered
+				}
+				if s.Node != 0 && !s.FromTerm {
+					rep.loopNode(s.Node, !seen || h)
 				}
 			}
 		}
@@ -113,7 +175,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	spec := specOnly(f)
 	wLo, wHi := ei(tg.Word.Lo), ei(tg.Word.Hi)
 	dbl := Doubles(f)
-	inOrder(f, func(s *Stmt) {
+	count := func(s *Stmt) {
 		if len(s.Res) != 1 || spec[s.Res[0]] || s.Mode == MWrap || s.Mode == MWrapPair {
 			return // a fused operation is read only through its `mod` (Fuse)
 		}
@@ -264,6 +326,14 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 			}
 		}
 		rep.Untrapped = append(rep.Untrapped, unprovenLine(s, v))
+	}
+	// each operation counted, and its instance recorded under its node (5(c))
+	inOrder(f, func(s *Stmt) {
+		ops, proven := rep.Ops, rep.Proven
+		count(s)
+		if s.Node != 0 && !s.FromTerm && rep.Ops == ops+1 {
+			rep.node(s.Node, rep.Proven == proven+1)
+		}
 	})
 	// and those an expansion took out, counted where they stood
 	rep.Ops += f.taken

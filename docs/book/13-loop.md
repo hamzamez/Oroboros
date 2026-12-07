@@ -1041,7 +1041,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/zune-fixed.oro -->
 ```
-note: loop-main: 12 of 12 integer operations bounded; 3 of 3 loop(s) proven terminating
+note: loop-main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 ```
 
@@ -1123,7 +1123,7 @@ export fn main() {
 <!-- gen go docs/book/code/loop/ones.oro -->
 ```
 note: loop-main: 4 operation(s) in arbitrary precision
-note: loop-main: 2 of 2 integer operations bounded; 0 of 2 loop(s) proven terminating
+note: loop-main: 2 of 2 integer operations bounded; 0 of 1 loop(s) proven terminating
 …
 ```
 

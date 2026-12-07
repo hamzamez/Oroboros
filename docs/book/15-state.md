@@ -29,7 +29,7 @@ has two names for one thing, a way of finding primes that is twenty-two centurie
 what a compiler really does with your variables.
 
 The examples are in [code/state/](code/state/). `go run docs/book/check.go
-docs/book/15-state.md` re-runs every block. Checked 2026-12-01.
+docs/book/15-state.md` re-runs every block. Checked 2026-12-07.
 
 ---
 
@@ -334,64 +334,59 @@ gen: docs/book/code/state/pen-twice.oro: line 6: p is written twice in one assig
 
 ### A cell and a function
 
-A function written inside the cell's block may not mention the cell:
+A function written inside the cell's block may read the cell and write it:
 
-<!-- file docs/book/code/state/no-closure.oro -->
+<!-- file docs/book/code/state/closure.oro -->
 ```go
 use io
 
 export fn main() {
     var n := 0
     add = fn(x) { n := n + x }
+    get = fn() { n }
     add(1)
+    io.print_int(get())
     add(2)
-    io.print_int(n)
+    io.print_int(get())
 }
 ```
 
-<!-- gen go docs/book/code/state/no-closure.oro -->
+<!-- run go docs/book/code/state/closure.oro -->
 ```
+1
+3
+```
+
+What should "the cell" mean inside a function, which is a value and may be called twice, or
+never, or from somewhere else? It means **the cell as it is when the function is called.** That
+is what you would guess, and chapter 2 is why it can be so: the compiler runs the program in
+order, so when it reaches `add(1)` it knows what `n` holds at that moment, runs `add`'s body
+there, and `n` moves on. `get()` after it reads what `add` left. Nothing is stored anywhere for
+the two functions to share; each call is simply a few more lines in the order the program is
+written. Here is everything that is left of the program above:
+
+<!-- gen go docs/book/code/state/closure.oro -->
+```go
 func StateMain() int {
-    v1 := (strconv.Itoa(3))
+    v1 := (strconv.Itoa(1))
     fmt.Println(v1)
+    v5 := (strconv.Itoa(3))
+    fmt.Println(v5)
     return 3
 }
 ```
 
-The reading above says why. Each `:=` starts a new name, and a later use means the latest one,
-*in the order the program is written*. `add` is a value: it could be applied twice, or never, or
-handed to something that applies it later. Where `add` is written, "the latest `n`" has no
-answer. Of the functions met so far, a loop's body is the one that may mention a cell, because
-`loop` applies it in an order the program states, and `again` passes the cell's next value as it
-passes the counter's. Chapter 21 meets one more, a window procedure, for the same kind of reason.
+This is the one place where the language gives you what looks like an object with methods, a
+counter with `add` and `get`, and it costs nothing because it is not one. The limit is the one
+chapter 2 set for every function: `add` cannot leave. It may not be returned from the block or
+handed to something that keeps it, since the cell it writes ends with the block.
 
-The working form says what `add` meant: take the value in, give the new one back, and let the
-block write it.
+Until December 2026 a function could not mention a cell at all, and before November 2026 the
+program above compiled and printed 0 twice, the writes inside `add` lost. The rule was a patch
+over that wrong answer. The present one needs no patch, because a compiler that runs the program
+has the cell's value in its hand at every call.
 
-<!-- file docs/book/code/state/add.oro -->
-```go
-use io
-
-fn add(n, x) { n + x }
-
-export fn main() {
-    var n := 0
-    n := add(n, 1)
-    n := add(n, 2)
-    io.print_int(n)
-}
-```
-
-<!-- run go docs/book/code/state/add.oro -->
-```
-3
-```
-
-Until 2026-11-20 the first program compiled and printed 0, the writes inside `add` lost. A
-function *read* the cell no better: `get = fn() { n }` gave the cell's
-first value, whatever had been written since.
-
-The same function may write the cell when it is handed straight to a definition:
+A function that writes a cell may be handed to a definition like any other:
 
 <!-- file docs/book/code/state/twice-cell.oro -->
 ```go
@@ -413,12 +408,8 @@ export fn main() {
 2
 ```
 
-Here the question "the latest `n`" has an answer. The function is not a value someone may apply
-later: it is an argument of `twice`, and `twice` is written in this program, its body `f(f(x))` in
-plain view. Before the compiler reads the cell it puts `twice`'s body where the call is, so the
-function's two applications are two blocks, one after the other, and each `:=` is a write in the
-program's order, as a loop's are. A definition is the most predictable caller a function can
-have: it applies it where its body says, as many times as its body says, and no other time.
+`twice` calls its function twice, so `n` is written twice, each write at the moment of its call.
+`twice` knows nothing about cells and needs to know nothing.
 
 ---
 
@@ -648,9 +639,10 @@ gen: state-main: histogram's parameter t is in Array(0..9), and is given a value
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
 promise about every value, not about the ones a body happens to read.
 
-A function may not write a buffer any more than §15.2's `add` could write a cell:
+A function may write a buffer as §15.2's `add` wrote a cell, and means the buffer as it is when
+it is called:
 
-<!-- file docs/book/code/state/no-count.oro -->
+<!-- file docs/book/code/state/count.oro -->
 ```go
 use io
 
@@ -662,12 +654,12 @@ export fn main() {
 }
 ```
 
-<!-- gen go docs/book/code/state/no-count.oro -->
+<!-- run go docs/book/code/state/count.oro -->
 ```
-note: state-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+1
 ```
 
-and for `twice`'s reason it may when it is handed straight to a definition. `each` applies its
+So it may be handed to a definition too. `each` applies its
 function to every element of a table, in order, as its loop says, and the function counts:
 
 <!-- file docs/book/code/state/each-hist.oro -->
@@ -838,9 +830,10 @@ The order is fixed, and there is no way back.
 
 ---
 
-## 15.5 One name only
+## 15.5 One name that writes
 
-Why exactly one name? Here is the program the rule forbids:
+A buffer changes, and a value never does. What happens where the two meet, when a buffer is
+given a second name? Here is the program the rule forbids:
 
 <!-- file docs/book/code/state/no-alias.oro -->
 ```go
@@ -873,8 +866,33 @@ Two names for one changeable thing is called **aliasing**. Every "who changed my
 is this. §15.2 said `y = x` takes a value that then stays put, and that has to hold
 for tables as well. With a number it is free: the number is copied. With a million-element
 buffer there are only three choices. Copy it (slow, and silently so). Let the two names share
-it (the bug above). Or refuse the second name while writing is possible. This language takes
-the third.
+it (the bug above). Or say that `d` is the contents *as they were*, and refuse any read of `d`
+that comes after a store, since by then those contents are gone. This language takes the third,
+and the message says what to do instead: keep what you need of the old contents before writing.
+
+<!-- file docs/book/code/state/alias-read.oro -->
+```go
+export fn two_names(n ∈ 1..100) (Int) {
+    var b := array { 0 : _ ∈ 0..n-1 }
+    d = b
+    before = d[0]
+    b[0] := 7
+    before + b[0]
+}
+```
+
+<!-- gen go docs/book/code/state/alias-read.oro -->
+```go
+func StateTwoNames(v0 int) int {
+    v1 := make([]byte, v0)
+    v3 := int(v1[0])
+    v1[0] = byte(7)
+    return (v3 + int(v1[0]))
+}
+```
+
+`d` is a second name and that is fine: it was read before the store, when it still meant what it
+said. Nothing was copied.
 
 The worst aliasing is between two things running at once. The Therac-25 was a radiation therapy
 machine of the 1980s, controlled by one program in which the task that read the operator's
@@ -889,11 +907,11 @@ Nancy Leveson's report on the accidents is the paper every software engineer sho
 
 This language has no tasks yet, so that exact accident cannot be written. The rule that prevents
 its small cousin above is the same one a design with tasks will need: something that can change
-has one name, and whoever has the name is the only one who can be looking.
+is written through one name, and nobody is left looking at what it used to be.
 
 That is the full answer to the chapter's question. A value you hold never changes, because
-the only things that change are buffers, and nobody but the one name that is filling a
-buffer can hold it.
+the only things that change are buffers, and a name for a buffer's old contents cannot be read
+once they have been written over.
 
 *Reading* a buffer while it is being built is fine, and so is handing it to a function that
 only reads:
@@ -1262,11 +1280,10 @@ export fn run() (Int) {
 gen: run: one place is lent to one call of both twice (ADR 0205, P2)
 ```
 
-A function given beside the cell may read another cell, and may write none: the call's own body would
-have to be the order of its writes, and a call that lends a place is not taken apart that way
-(§15.2's `twice`, which lends none, is).
+A function given beside the cell may read and write *another* cell, by §15.2's rule: its writes
+happen when `inc` calls it.
 
-<!-- file docs/book/code/state/no-lambda-writes.oro -->
+<!-- file docs/book/code/state/lambda-writes.oro -->
 ```go
 fn inc(x ∈ 0..1000 inout, f) { f(); if x < 1000 { x := x + 1 } }
 
@@ -1278,14 +1295,14 @@ export fn run() (Int) {
 }
 ```
 
-<!-- gen go docs/book/code/state/no-lambda-writes.oro -->
-```
+<!-- gen go docs/book/code/state/lambda-writes.oro -->
+```go
 func StateRun() int {
     return 6
 }
 ```
 
-And the mode is read where the call is written, by the function's name. Handed to another function,
+The mode itself is read where the call is written, by the function's name. Handed to another function,
 `inc` would be called there as `f`, which has no mode to read:
 
 <!-- file docs/book/code/state/no-handed.oro -->
@@ -1507,13 +1524,12 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 
 ## 15.9 What is not here
 
-- **A function captures a cell or a buffer only where its caller is predictable.** A `fn` bound
-  to a name cannot write the block's `var`; one handed straight to a definition can write a cell
-  (§15.2) or a buffer (§15.3), and one handed to a platform that promises the order of its calls a
-  cell or a buffer (§20.6). One handed to any platform may read a buffer (§20.6). State is
-  otherwise passed: a buffer is lent with `linear`, and a cell with `inout`. (A window
-  procedure, a function Windows calls back with each message, keeps its state in a cell of the
-  block around it. Chapter 21.)
+- **A cell or a buffer does not leave its block.** A function may read and write the block's
+  `var` (§15.2, §15.3), and so may not be returned or kept by anything that outlives the block.
+  A function handed to a platform may write one only where the platform promises the order of
+  its calls (§20.6). To give state to a definition, lend it: a buffer with `linear`, a cell with
+  `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
+  in a cell of the block around it. Chapter 21.)
 - **No growing.** A buffer's length is fixed where it is made (§15.8). Appending to a table
   that grows is not in the language.
 - **No global variables.** There is nowhere outside a block to put a `var`. Everything a
@@ -1530,7 +1546,7 @@ says `linear`.
 
 | | a changeable variable | two names for one changeable table | may a function alter its caller's table? | when does a table stop changing? |
 |---|---|---|---|---|
-| Oroboros | `var`, and it is a notation for new names | refused | only one lent `linear` | when its scope ends |
+| Oroboros | `var`, and it is a notation for new names | the second is the old contents, unreadable after a write | only one lent `linear` | when its scope ends |
 | C, Go | every variable | allowed | yes, through a pointer or slice | never |
 | Java, Python, JavaScript | every variable | allowed, and the default | yes, always | never (`final`/`const` protect the name, not the contents) |
 | Rust | `let mut` | refused while one can write | only through `&mut`, which is exclusive | when no `mut` name is left |
@@ -1541,7 +1557,8 @@ Rust is the nearest relative for the fourth chapter running. Its rule is "any nu
 readers, or exactly one writer, never both", checked by the *borrow checker*; `&mut` is this
 chapter's `linear`, and the thing it refuses is §15.5's alias. Rust tracks this for every
 value through the whole program, with lifetimes. Here the rule is narrower and needs no
-annotations beyond the one word: a buffer has one name, in one scope, and then it is frozen.
+annotations beyond the one word: a buffer is written through one name, in one scope, and then it
+is frozen.
 
 Clojure's transients are the closest match for §15.4: build in place under one owner, then
 freeze, and the freeze is free.
@@ -1568,8 +1585,10 @@ is the logic chapter 6 met: a thing that must be used exactly once.
 - **When its scope ends, a buffer is frozen into a table.** Freezing is free and final. A
   table, a parameter included, cannot be stored into. To change one, copy it into a new
   buffer.
-- **A buffer has exactly one name while it can be written.** `d = b` is refused. That is why
-  a value you hold never changes.
+- **A function may read and write a cell or a buffer of its block**, and means it as it is when
+  the function is called. It cannot leave the block.
+- **A buffer is written through one name.** `d = b` is the contents at that moment, and reading
+  `d` after a store is refused. That is why a value you hold never changes.
 - **A function that writes a buffer takes it `linear`**: lent for the call, written in place,
   and returned. One buffer is not lent twice in one call.
 - **For an unknown number of results, keep a buffer and a count**, and say what happens when
@@ -1589,6 +1608,12 @@ Not built, each waiting for a program that needs it:
 
 Deliberately not in the language: a global variable, and a second name for something that can
 change.
+
+A place, a cell or a buffer, is a value the compiler holds while it runs the program, under three
+rules: it does not leave its block, it is not lent twice to one call, and a buffer's old contents
+are not read once written over
+([ADR 0205](../decisions/0205-a-place-is-a-static-value.md)). That decision replaced the five
+older restrictions this chapter used to teach.
 
 The decisions behind the chapter, each with what was rejected: values do not change, and one
 scoped buffer does ([ADR 0018](../decisions/0018-immutable-values-linear-buffers.md),

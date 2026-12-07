@@ -3,7 +3,9 @@ use io
 export fn main() {
     var n := 0
     add = fn(x) { n := n + x }
+    get = fn() { n }
     add(1)
+    io.print_int(get())
     add(2)
-    io.print_int(n)
+    io.print_int(get())
 }

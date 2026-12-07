@@ -3,7 +3,7 @@
 Chapters, in order. Each is written for someone learning the language — human or model — and
 leans on examples rather than explanation.
 
-**Where the book stands, 2026-12-01.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
+**Where the book stands, 2026-12-07.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
 book introduces the language **one brick at a time**: a chapter uses only what the chapters before
 it introduced, opens with the question the last one left, and shows a thing refused before it
 shows it working (hamza, 2026-11-15: the order of Feynman's lectures, where nothing is used before
@@ -20,8 +20,8 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 |---|---|---|
 | 0 | [From a file to a program](00-compiling.md) | the tools, the eight stages, the targets, working outside the repository |
 | 1 | [A tour](01-tour.md) | the map |
-| | **I. How a program is reduced** | |
-| 2 | [`fn`](02-fn.md) | β; reduction is compilation |
+| | **I. How a program is run before its inputs exist** | |
+| 2 | [`fn`](02-fn.md) | applying a function; staging is compilation |
 | 3 | [Definitions](03-def.md) | δ; a name is an abbreviation |
 | 4 | [Modules](04-modules.md) | where a name lives; the target can supply it |
 | 5 | [Choice](05-choice.md) | `Bool`, `if`, guards; a known condition keeps one branch |
@@ -50,7 +50,10 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 23 | [Counting words](23-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 | 24 | [A text editor](24-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
 
-Every chapter was checked on 2026-12-01; `go run docs/book/check.go FILE` says how many blocks
+The book was rewritten for the evaluator on 2026-12-07 (hamza: "a lot has change in the language,
+it is a time for a rewrite of the book"): where chapters 2 to 6 said *reduction*, they now say
+what the compiler does, which is run the program before its inputs exist and write down what it
+could not do ([spec/eval.md](../spec/eval.md)). Every chapter was checked on 2026-12-07; `go run docs/book/check.go FILE` says how many blocks
 each has.
 
 **How a chapter is written** (hamza, 2026-12-01). The explanation and the stories go together: a
@@ -93,23 +96,23 @@ was trusted after planted faults failed: three in chapter 0 (a false core term, 
 count, one per directive added for it, 2026-11-23), seven in chapter 1, six in chapter 2, six in chapter 3, seven in chapter 4, seven in chapter 5, nine in chapter 6, ten in chapter 7, eleven in chapter 8, fifteen in chapter 9, fourteen in chapter 10, twelve in chapter 11, thirteen in chapter 13, sixteen in chapter 14, fifteen in chapter 15, thirteen in chapter 16, thirteen in chapter 17, ten in chapter 18 and ten in chapter 20, covering each kind of directive. `cmd/check`'s
 book step runs it over every chapter.
 
-**A reduction is printed in J**: `oro -j` writes each export's normal form in the surface's
+**What staging leaves is printed in J**: `oro -j` writes each export's normal form in the surface's
 notation (`core.ShowTerm`, [spec/j.md §6.1](../spec/j.md)), where `oro` alone writes the core term.
 **A source the reader refuses is not `.oro`**: `core`'s `TestEveryCorpusFileReadsInJ` requires every
 `.oro` file in the repository to read, so an example whose refusal is the reader's ends in
 `.oro.txt`. A `no-….oro` reads, and is refused by a later stage.
 
-**Chapters 2–6 teach reduction**, and their examples run against
+**Chapters 2–6 teach staging**, and their examples run against
 [`targets/tutorial.oro`](../../targets/tutorial.oro), a target that exists to teach: it spells
 arithmetic `+ - * /` so a chapter need not also be about module paths, and it declares `f`, `g`,
-`h`, `x`, `y`, `z` as primitives so reduction halts exactly where a lesson wants it to.
+`h`, `x`, `y`, `z` as primitives so staging has to write a call down exactly where a lesson wants it to.
 
 ```bash
 go run ./cmd/oro -target=tutorial FILE.oro
 ```
 
 That a teaching target is *possible* is the thesis in miniature: the normal form is a parameter, so
-choosing where reduction stops is choosing a target.
+choosing where staging stops is choosing a target.
 
 Chapter 1 uses the real targets, not the teaching one: its sources are in [code/tour/](code/tour/),
 compiled with `cmd/gen`, built and run with `cmd/build`, and measured with `cmd/portable`. A file
@@ -1454,25 +1457,45 @@ named by the numbers of 2026-12-01 from here on.
 
 300. **A result bounded only by an invariant relating three terms is ⊤ at its claim** (found 2026-11-23, recorded 2026-12-01):
      `invariant … ans + ans + a <= n …` is accepted and the result's claim then refused as `[-inf, +inf]`; a first arm the invariant
-     excludes makes it compile, as `examples/logic/bsearch.oro` has. Open.
+     excludes makes it compile, as `examples/logic/bsearch.oro` has. **Fixed** (2026-12-07, bookfindings-2026-12-06): an
+     invariant's conjuncts bound each other. Chapter 19 §19.4's search is now the one a person would write.
 301. **A `where y != 0` at an entry point does not discharge the same `where` of what it calls** (2026-12-01): `divide requires y != 0
      at a call, which does not follow`, with `ne(+0,y)` known. **Fixed** (2026-12-01, with ADR 0202).
 302. **A parameter's set on a helper hides the argument from the invariant's entry check** (2026-12-01): `0 <= x && x <=
      #req("q", "n", …, x)` does not hold on entry. **Fixed** (2026-12-01, with ADR 0202).
-303. **A loop variable started from a conditional or a shift is no term the entry check reads** (2026-12-01). Open.
+303. **A loop variable started from a conditional or a shift is no term the entry check reads** (2026-12-01). **Fixed** (found
+     compiling by the evaluator, 2026-12-07).
 304. **A `case` ending a block that ends a loop's arm is refused as no tail** (2026-12-01), which costs a binary search its midpoint
      written twice. **Answered and built** (ADR 0202, hamza 2026-12-01): a choice whose arms jump is a tail where it ends a clause or a
      block. Chapter 13 §13.5 (a square root by bisection) and chapter 14 §14.10 (the search with its middle bound once) use it.
 305. **The JVM's result type is `long` for a result claimed inside 32 bits** (2026-12-01). No wrong answer. Open.
 306. **No zero of a record with a table component** (2026-12-01): a gap, not a defect; chapter 12's last section.
 307. **A variant at an entry point's parameter is refused as a closure**, `fn(#t, #p) { … }` (2026-12-01): the refusal is decided,
-     the message is not about it. Chapter 11 §11.12 says in prose what is refused. Open.
+     the message is not about it. Chapter 11 §11.12 says in prose what is refused. **Fixed** (2026-12-07): refused by its reason.
 308. **A record handed from one definition's parameter to another's is an arity error** (2026-12-01), found writing chapter 12:
      `fn says(p ∈ Place) { … north?(p) … }`. The chapter's example calls its one definition from `main`. **Fixed** (2026-12-01, with
      ADR 0202).
 309. **The length of a rule stored for a host is not known to be the rule's** (2026-12-01), found writing chapter 14: `ascii(coded,
      0, len(coded))` with `coded` a rule is refused, and compiles with `alloc` written by the author, as the chapter's example does.
-     Open.
+     **Fixed** (found compiling by the evaluator, 2026-12-07).
+310. **A variant chosen by a run-time `if` and taken apart at once keeps its tag** (2026-12-07, the rewrite for the evaluator): `case`
+     is no longer moved into the arms of the choice that made the variant, so `tour/pick.oro`, `tour/half.oro`, chapter 11's
+     `option`, `five`, `nested`, `value`, chapter 14's `maybe` and chapter 17's results carry a tag and a slot in local variables and
+     test the tag. No wrong answer; longer code. Chapters 1, 11, 14, 17 and 22 say what is there. Open.
+311. **A length bound on a table of pairs does not bound a loop over it** (2026-12-07): chapter 14's `pairs.oro`, `where len(sides) <=
+     1000`, sums into two words and returns a `*big.Int` (the result's bound is 10000 · 2⁶², the flat table's trips), where the
+     old compiler proved the sum in the word. No wrong answer. The chapter says so. Open.
+312. **A refusal no longer lists what is known** (2026-12-07): the `known:` line is gone from every "does not follow". Chapter 18
+     taught reading it first; it now teaches making the list by hand and asking with a claim on a binding. A question for
+     hamza and the compiler's session whether it comes back. Open.
+313. **Messages that lost their subject** (2026-12-07), each in a chapter's checked block: `ensure, result` alone for a failed
+     `ensure` whose formula was a call (chapter 19 `ends`); `` `result#0` <= `result#1` `` for a tuple result's parts (19 `split`);
+     `a table is a table, but Int is required here` (19 `bump`, 20); `0 <= n %% 2` with a doubled `%` (19 `no-rem`); `the result
+     of result.err_map` where the program wrote `os.WriteFile` (17 `no-save`); `` lpstrFilter requires `…` != "" `` (21). Open.
+314. **A `var` in a loop's arm whose function a host keeps is refused as "local state around a jump"** (2026-12-07), four words
+     with no line and no ADR, where ADR 0205 item 4 says a `var` may stand around a jump. The refusal may be right (L37's rule,
+     a kept callback's `var` in a scope that runs more than once); the message does not say so. Chapter 20 §20.6 describes the
+     rule in prose. Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

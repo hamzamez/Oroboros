@@ -169,21 +169,18 @@ const coerceSrc = "use io\n" +
 // AN IDENTITY COERCION MOVES ITS TABLE (strings-2026-11-16): llvm/str.text is
 // the identity on the representation, so the string is the table's storage
 // and the table must not be released while the string lives. THE PLANTED
-// FAULT reads the coercion as a borrow: the table is then released, one free
-// more, under its string.
+// FAULT reads the coercion as a borrow in the pass: the table is then released
+// under its string, and W11, which reads the coercion as derived (a renaming,
+// containment-research), refuses it.
 func TestAnIdentityCoercionMovesItsTable(t *testing.T) {
-	_, moved, err := releaseCounts(t, coerceSrc)
-	if err != nil {
+	if _, _, err := releaseCounts(t, coerceSrc); err != nil {
 		t.Fatal(err)
 	}
 	PlantCoercionBorrows = true
 	defer func() { PlantCoercionBorrows = false }()
-	_, borrowed, err := releaseCounts(t, coerceSrc)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if borrowed != moved+1 {
-		t.Errorf("frees with the coercion a move %d, a borrow %d; want the borrow to free the string's table, one more", moved, borrowed)
+	_, _, err := releaseCounts(t, coerceSrc)
+	if err == nil || !strings.Contains(err.Error(), "W11") {
+		t.Errorf("the coercion read as a borrow: want W11's refusal, got %v", err)
 	}
 }
 
@@ -215,5 +212,75 @@ func TestAMoveTheLoopLeavesIsReleased(t *testing.T) {
 	PlantMoveInLoopRefused = false
 	if err != nil || frees != 0 {
 		t.Errorf("under the old rule: want no release, got %d, %v", frees, err)
+	}
+}
+
+// wordSrc drops a word made each iteration after comparing it, and wordKeySrc keeps each new word as a map's key, the
+// address in the map's cell.
+const wordSrc = "export fn count(src ∈ Array(0..127)) (0..2^20) where len(src) <= 2^20 {\n" +
+	"    n = len(src)\n" +
+	"    loop i = 0, c = 0 {\n" +
+	"        i < 0 || i >= n -> c\n" +
+	"        src[i] == 32 -> again(i + 1, c)\n" +
+	"        else -> {\n" +
+	"            e = loop j = i + 1 { j >= n || src[j] == 32 -> j; else -> again(j + 1) }\n" +
+	"            w = ascii(src, i, e - i)\n" +
+	"            again(e, if w == \"the\" { c + 1 } else { c })\n" +
+	"        }\n" +
+	"    }\n}\n"
+
+const wordKeySrc = "export fn count(src ∈ Array(0..127)) (0..2^20) where len(src) <= 2^20 {\n" +
+	"    n = len(src)\n" +
+	"    var m := map(1024)\n" +
+	"    loop i = 0 {\n" +
+	"        i < 0 || i >= n || len(m) >= 1024 -> ()\n" +
+	"        src[i] == 32 -> again(i + 1)\n" +
+	"        else -> {\n" +
+	"            e = loop j = i + 1 { j >= n || src[j] == 32 -> j; else -> again(j + 1) }\n" +
+	"            w = ascii(src, i, e - i)\n" +
+	"            m[w] := (case m[w] { 'some(k) -> k; 'none -> 0 }) + 1\n" +
+	"            again(e)\n" +
+	"        }\n" +
+	"    }\n" +
+	"    len(m)\n}\n"
+
+// A WORD IS RELEASED AT ITS DEATH (containment-research §5 step 1): `ascii`'s String is a birth, its coercions renamings,
+// and it is released through its bytes, W11 accepting it. THE PLANTED FAULTS: a String no table (as before: nothing
+// released), an address read as a borrow (a map's key released under the map) and a program function's String read as a
+// birth (a returned literal released from static data), the last two refused by W11.
+func TestAWordIsReleasedAtItsDeath(t *testing.T) {
+	frees, err := releaseEntry(t, wordSrc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if frees == 0 {
+		t.Errorf("a word dropped each iteration: want a release, got none")
+	}
+	PlantStringEscapes = true
+	frees, err = releaseEntry(t, wordSrc)
+	PlantStringEscapes = false
+	if err != nil || frees != 0 {
+		t.Errorf("with a String no table: want no release, got %d, %v", frees, err)
+	}
+	// a map's key: its address in the cell, so it escapes, and the map's table alone is released
+	if _, err := releaseEntry(t, wordKeySrc); err != nil {
+		t.Errorf("a word kept as a map's key: %v", err)
+	}
+	PlantAddressBorrows = true
+	_, err = releaseEntry(t, wordKeySrc)
+	PlantAddressBorrows = false
+	if err == nil || !strings.Contains(err.Error(), "W11") {
+		t.Errorf("an address read as a borrow: want W11's refusal, got %v", err)
+	}
+}
+
+// AN ESCAPE IS NO OWNER'S: W11 refuses a released key whose address a map holds by reading the escape. THE PLANTED FAULT,
+// W11 as it was, accepts it.
+func TestW11ReadsAnEscape(t *testing.T) {
+	PlantAddressBorrows, PlantW11EscapeUnread = true, true
+	_, err := releaseEntry(t, wordKeySrc)
+	PlantAddressBorrows, PlantW11EscapeUnread = false, false
+	if err != nil {
+		t.Errorf("W11 reading no escape: want the key's release accepted, got %v", err)
 	}
 }

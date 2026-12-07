@@ -272,13 +272,26 @@ func (c *relCtx) rootOf(v V) V {
 
 func (c *relCtx) table(v V) bool {
 	return v >= 0 && int(v) < len(c.f.Types) && (strings.HasPrefix(c.f.Types[v], "array") ||
-		c.news && strings.HasPrefix(c.f.Types[v], "buffer"))
+		c.news && strings.HasPrefix(c.f.Types[v], "buffer") || isString(c.f.Types[v]) && !PlantStringEscapes)
 }
+
+// isString says a type is the language's String, on this layer the table of its UTF-8 (llvm/str).
+func isString(ty string) bool { return ty == "string" }
+
+// A WORD IS BORN BY ι (ADR 0095, containment-research §3 item 1): `ascii(b, lo, n)` is one copy on every target, so its
+// String is a fresh table, a birth, released at its death through its bytes. A program function's String is no birth here:
+// a literal it returns is static data.
+// No program reaches that rule today: ADR 0214 keeps a definition only where its values are words, and an outlined one is made
+// after this pass (ir/outline.go), so it is the conservative side, a leak and never a release of static data.
+func stringBirth(s *Stmt) bool { return s.Op == OCall && s.Name == "ascii" && len(s.Res) == 1 }
 
 // analyse indexes the function: its region tree, its definitions, the table
 // values' uses, and the edges a move follows.
-func newRelCtx(tg *emit.Target, f *Func) *relCtx {
-	c := &relCtx{tg: tg, f: f, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
+func newRelCtx(tg *emit.Target, f *Func) *relCtx { return newRelCtxOf(tg, f, false) }
+
+// newRelCtxOf is newRelCtx, for W11 where w11 holds: the pass's planted faults are then not read.
+func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
+	c := &relCtx{tg: tg, f: f, w11: w11, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
 		uses: map[V][]use{}, births: map[V]bool{}, edges: map[V][]V{}, moves: map[V][]use{}, alias: map[V]V{}}
 	// A BUFFER AS THE EVALUATOR MAKES ONE (spec/eval.md §7): `new` its birth, each `set` and its `freeze` a move of the one storage
 	f.Walk(func(r *Region) {
@@ -368,7 +381,32 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 				// its String is the table's own storage. A String is no table
 				// this pass follows, so the table escapes into it and is never
 				// released, where a borrow would free it under the string.
-				if identityCoercion(tg.Prims[s.Name]) && !PlantCoercionBorrows {
+				if identityCoercion(tg.Prims[s.Name]) && PlantCoercionBorrows && !c.w11 {
+					for _, a := range s.Args {
+						add(a, use{at: at, kind: useBorrow})
+					}
+					continue
+				}
+				if identityCoercion(tg.Prims[s.Name]) {
+					// A STRING IS ITS TABLE (containment-research §3 item 1): a
+					// coercion of a table the pass follows is a renaming of it, as a
+					// π is, so its String's uses are the table's, and the storage is
+					// released once, after the last of either name. A coercion of
+					// anything else (a literal, a host's string) escapes, as before.
+					if len(s.Args) == 1 && len(s.Res) == 1 && c.table(root(s.Args[0])) && !PlantStringEscapes {
+						c.alias[s.Res[0]] = root(s.Args[0])
+						continue
+					}
+					for _, a := range s.Args {
+						add(a, use{at: at, kind: useEscape})
+					}
+					continue
+				}
+				// AN ADDRESS OUTLIVES ITS CALL: `ptrtoint` (llvm/str.address, a map's key cell)
+				// hands the storage to whatever holds the integer, so its argument escapes;
+				// read as the borrow every other call's argument is, the key is released while
+				// the map still holds it.
+				if strings.HasPrefix(strings.TrimSpace(tg.Prims[s.Name].Form), "ptrtoint") && (!PlantAddressBorrows || c.w11) {
 					for _, a := range s.Args {
 						add(a, use{at: at, kind: useEscape})
 					}
@@ -382,15 +420,18 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 						add(a, use{at: at, kind: useBorrow})
 					}
 					for _, r := range s.Res {
-						if c.table(r) {
+						if c.table(r) && !isString(f.Types[r]) {
 							c.births[r] = true
 						}
 					}
 					continue
 				}
 				ret := false
+				// a String answered is no table an argument escapes into: every call answering one copies (ascii,
+				// utf8_decode's text_v, ++), but an identity coercion, a renaming above; so the pass read it before
+				// strings were tables, and so it reads it now
 				for _, r := range s.Res {
-					ret = ret || c.table(r) || strings.HasPrefix(f.Types[r], "buffer")
+					ret = ret || c.table(r) && !isString(f.Types[r]) || strings.HasPrefix(f.Types[r], "buffer")
 				}
 				for _, a := range s.Args {
 					add(a, use{at: at, kind: map[bool]int{true: useEscape, false: useBorrow}[ret]})
@@ -462,6 +503,9 @@ func newRelCtx(tg *emit.Target, f *Func) *relCtx {
 				for _, a := range s.Args {
 					add(a, use{at: at, kind: useEscape})
 				}
+			}
+			if stringBirth(s) && c.table(s.Res[0]) {
+				c.births[s.Res[0]] = true
 			}
 			// A BIRTH: the one table a storage-bearing statement makes.
 			if len(s.Store) > 0 && (s.Op == OBuild || s.Op == OTabulate || s.Op == OArray || s.Op == ONew && c.news) {
@@ -929,6 +973,12 @@ func Release(tg *emit.Target, f *Func) int {
 		var out []Stmt
 		emitAt := func(i int) {
 			for _, v := range sortedVs(at[i]) {
+				// a String is released through its bytes, ρ the identity on its storage (llvm/str.utf8)
+				if isString(f.Types[v]) {
+					b := fresh("array int 0 255")
+					out = append(out, Stmt{Op: OCall, Name: "llvm/str.utf8", Args: []V{v}, Res: []V{b}, FromTerm: true})
+					v = b
+				}
 				p, ln, w, ok := fresh("ptr"), fresh("int"), fresh("int"), fresh("bool")
 				out = append(out,
 					Stmt{Op: OStorage, Args: []V{v}, Res: []V{p}, FromTerm: true},
@@ -1127,8 +1177,7 @@ func sortedVs(vs []V) []V {
 // nothing after the release, released once on every path, and released in the
 // loop nesting it was defined in.
 func CheckReleases(tg *emit.Target, f *Func) error {
-	c := newRelCtx(tg, f)
-	c.w11 = true
+	c := newRelCtxOf(tg, f, true)
 	var errs []string
 	var rels []loc
 	relOf := map[loc]V{}
@@ -1173,6 +1222,16 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			return true
 		}
 		seen[v] = true
+		// AN ESCAPE IS NO OWNER'S: a value handed where something else may keep it (an address taken, a host's table) is
+		// owned by nothing here, born or not. W11 had asked it only of a join's sources, so a born table that escaped was
+		// accepted released (containment-research §5 step 1).
+		if !PlantW11EscapeUnread {
+			for _, u := range c.uses[v] {
+				if u.kind == useEscape {
+					return false
+				}
+			}
+		}
 		if c.births[v] {
 			return true
 		}
@@ -1302,11 +1361,25 @@ func stmtAt(at loc) *Stmt {
 // address, `getelementptr i8, ${x}, i64 0` (loaded as `%1`), from a table to
 // a value this pass does not follow: its result is that table's own storage.
 func identityCoercion(q emit.Prim) bool {
-	if len(q.Args) != 1 || q.Result == "" || strings.HasPrefix(q.Result, "array") {
+	if len(q.Args) != 1 || q.Result == "" {
+		return false
+	}
+	if strings.HasPrefix(q.Result, "array") && (PlantStringEscapes || q.Args[0] != "string") {
 		return false
 	}
 	return strings.TrimSpace(q.Form) == "getelementptr i8, %1, i64 0"
 }
+
+// PlantW11EscapeUnread is W11 as it was, reading no escape of a birth.
+var PlantW11EscapeUnread bool
+
+// PlantStringEscapes reads a coercion between a table and its String as an escape, as before containment-research: no
+// string made at run time is released.
+var PlantStringEscapes bool
+
+// PlantAddressBorrows reads `ptrtoint`'s argument as borrowed: a map's key is released under the map that holds its
+// address, and W11 refuses it.
+var PlantAddressBorrows bool
 
 // PlantCoercionBorrows reads llvm/str.text as borrowing its table, as before
 // strings-2026-11-16: a program's table is then released under its string.

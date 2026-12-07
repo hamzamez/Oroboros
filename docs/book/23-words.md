@@ -12,10 +12,10 @@ Jon Bentley wrote a column in the *Communications of the ACM* called "Programmin
 1986 he invited Donald Knuth, who had just invented what he called *literate programming* (a
 program written as an essay, to be read by people), to demonstrate it on a small problem:
 
-> Given a text file and an integer k, print the k most common words in the file, and the number
-> of their occurrences, in decreasing frequency.
+> Given a text file and an integer k, print the k most common words in the file (and the number
+> of their occurrences) in decreasing frequency.
 
-Knuth's answer filled the column. It was ten pages of Pascal woven with commentary, and at its
+Knuth's answer filled the column. It was eight pages of Pascal woven with commentary, and at its
 heart was a data structure made for the occasion, a trie whose nodes were packed into one array
 by a trick borrowed from a typesetting program. It was, as everything Knuth writes is, correct
 and beautiful.
@@ -35,11 +35,11 @@ sed ${1}q
 
 Turn everything that is not a letter into a line break. Make capitals small. Sort the words.
 Count each run of equal lines. Sort the counts, largest first. Print the first k. Each stage was
-a program that already existed, and the whole thing could be written, as McIlroy noted, in the
-time it took to read the problem.
+a program that already existed, and the whole thing, as McIlroy noted, was written on the spot
+and worked the first time.
 
 Programmers have argued ever since about who won. Knuth had been asked to show a way of writing
-programs, not to solve the problem cheaply, and his program used a fraction of the memory.
+programs, not to solve the problem cheaply.
 McIlroy's point was not really about brevity: it was that the parts were *reusable* and Knuth's
 trie was not. Both of them were right about something that matters.
 
@@ -340,14 +340,14 @@ compiler the reason, and is the first thing to try if you want seven of seven.
 
 | | Knuth, 1986 | McIlroy, 1986 | this chapter |
 |---|---|---|---|
-| length | ten printed pages | 6 lines | 65 lines |
+| length | eight printed pages | 6 lines | 65 lines |
 | holds the words in | a trie packed into an array, hand-built | a sorted file | a map |
 | finds the top k by | a sort written for the purpose | `sort -rn` | the library's stable sort |
 | reusable parts | none, said McIlroy | all six | `count` and `report`, and the map and sort they stand on |
 | what is proven of it | nothing, formally | nothing | every index, every overflow, the map's room, the text's encoding |
 
 McIlroy's pipeline is still the shortest, and for a question asked once at a terminal it is
-still the right answer. What the comparison shows is how much of Knuth's ten pages was
+still the right answer. What the comparison shows is how much of Knuth's eight pages was
 machinery that a language now supplies: the trie became `map`, his sorting became `sort.by`,
 and his careful treatment of where each word ends became a loop of three arms. What his
 program had that the pipeline did not, a single artefact that runs anywhere with nothing

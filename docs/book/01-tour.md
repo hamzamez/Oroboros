@@ -306,7 +306,7 @@ Ariane 4, converted a 64-bit floating-point number, the rocket's horizontal velo
 16-bit signed integer. Ariane 4 never flew fast enough for the number to pass 32,767. Ariane 5 did,
 the conversion failed, both inertial computers shut down, and the rocket steered by what was left:
 an error code read as flight data. Nobody had written a wrong formula. Somebody had written
-`(0..65535)` in their head about a value that was `(0..1000000)`, and no tool asked.
+`(-32768..32767)` in their head about a value that was no longer in it, and no tool asked.
 
 Here the tool asks. Make the claim true:
 
@@ -1177,8 +1177,8 @@ There is no index-out-of-range at run time, because a read that might be one doe
 The alternative has a name. In 2014 a few lines of OpenSSL were found to copy back as many bytes as
 a message *said* it held, without comparing that number with how many it did hold; a reader could
 ask for 64,000 bytes of a one-byte message and receive whatever lay next in the server's memory,
-passwords and private keys included. That was Heartbleed, in about two thirds of the web's secure
-servers, for two years. It is the line above with a different `2`. A
+passwords and private keys included. That was Heartbleed, in about one in six of the web's secure
+servers, half a million of them, for two years. It is the line above with a different `2`. A
 table is a function on `0..len-1`, and applying it outside its domain means nothing. Say why the
 index is good, either as a precondition your callers must meet or as a test:
 
@@ -1340,7 +1340,7 @@ written in this language, each word found by a hash of its bytes, and the answer
 
 This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, as a showpiece of
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
-answer ran to ten pages of Pascal and a data structure invented for the occasion. Bentley then
+answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
 Unix pipes that did the same job. Chapter 23 reads a whole program that does it a third way.
 

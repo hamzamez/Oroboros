@@ -467,10 +467,10 @@ one byte, and a player who clears level 255 reaches a level whose number, plus o
 eight bits; the routine that draws one fruit per level then draws 256 of them, across the maze
 and the memory beside it, and the right half of the screen becomes letters and scraps. Nobody can
 finish it, and players call it the kill screen. In 2015 the American aviation regulator ordered
-every Boeing 787 to be switched off and on again at least once every 248 days: its generator
+every Boeing 787 to be switched off and on again at regular intervals: its generator
 control units count time in hundredths of a second in a signed 32-bit word, and 2³¹ hundredths
-of a second is 248 days, 13 hours and some minutes, after which all four units would shut down
-together, in flight or not. And Unix time, the count of seconds since 1970 that most of the
+of a second is 248 days, 13 hours and some minutes of continuous power, after which all four
+units would shut down together, in flight or not. And Unix time, the count of seconds since 1970 that most of the
 world's computers keep, passes 2³¹ − 1 at 03:14:07 on 19 January 2038. §7.5 writes that one down.
 
 `square` takes any integer, and `n * n` means the integer n². The compiler cannot prove that it

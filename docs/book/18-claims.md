@@ -730,9 +730,9 @@ They could not find an invariant that the code kept. The method holds a short st
 runs waiting to be merged and relies on their lengths growing in a certain way, and the code
 that restored that property after a merge looked at the top three runs where four could be
 out of order. So the stated invariant was false, and from the way it was false they built an
-input, a table of sixty-seven million elements arranged just so, that made the standard sort of
-a billion devices stop with an index out of range. Thirteen years of testing had not found it.
-Asking *what is true every time round* found it in weeks, and the repair was one more comparison.
+input, a table of sixty-seven million elements arranged just so, that made Java's standard sort
+stop with an index out of range. Thirteen years of testing had not found it. Asking *what is
+true every time round* found it, and the repair was one more comparison.
 
 An invariant here is linear arithmetic over the loop's variables, like every fact in this
 chapter. The factorial's real invariant, "`p` is the factorial of `i - 1`", is not that, so

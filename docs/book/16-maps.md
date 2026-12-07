@@ -21,7 +21,7 @@ The answer is three sentences.
 > to have room.
 
 Along the way: the answer every language gives when a key is missing and why most of them are
-wrong, an IBM memorandum from 1953, the request that stopped half the web's servers in 2011,
+wrong, an IBM memorandum from 1953, the one web request that, it was shown in 2011, could stall most of the web's servers,
 and the program a map was invented for, counting words.
 
 The examples are in [code/state/](code/state/), with chapter 15's. `go run docs/book/check.go

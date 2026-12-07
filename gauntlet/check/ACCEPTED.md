@@ -8019,3 +8019,14 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-07 — on 1e272978, with uncommitted changes
+
+**Reason:** a table of Strings owns its words (strtab-2026-12-07): generic-win's tally releases fields' words, 18 MB flat over 40 calls, all 26 answers Go's; 1.25x slower, set aside for review
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2470 of 2796 loops proven. compiler pass, differential pass, tooling pass.
+
+2 change(s):
+
+- emitted text changed — `examples/native/generic-win.oro windows`
+- compiler output changed — `examples/native/generic-win.oro windows`

@@ -380,3 +380,21 @@ func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 		}
 	}
 }
+
+// A CLASS IS NAMED BY ITS LEAST MEMBER (classes): two calls name one class alike, so a mark one makes (a table of Strings
+// owning its words) is found by the other (its drop glue), whatever order the edges map is walked in. THE PLANTED FAULT
+// roots a class by the order its edges are met, and 5 → 3 is named 5.
+func TestAClassIsNamedByItsLeastMember(t *testing.T) {
+	c := &relCtx{edges: map[V][]V{5: {3}, 9: {5}, 7: {8}}}
+	for _, k := range []struct{ v, want V }{{3, 3}, {5, 3}, {9, 3}, {7, 7}, {8, 7}} {
+		if got := c.classes()(k.v); got != k.want {
+			t.Errorf("the class of %d: named %d, want %d", k.v, got, k.want)
+		}
+	}
+	PlantClassRootByOrder = true
+	got := c.classes()(5)
+	PlantClassRootByOrder = false
+	if got == 3 {
+		t.Error("with a class rooted by order, 5's class should not be named 3, so the witness can fail")
+	}
+}

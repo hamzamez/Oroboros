@@ -101,6 +101,7 @@ realize alloc = lang.allocate
 realize alloc_raw = lang.allocate_raw
 realize release = lang.release
 realize release_keys = lang.maps_drop
+realize release_strings = lang.strs_drop
 realize map_grow = lang.mapw_grow
 realize maps_grow = lang.maps_grow
 realize reuse = lang.reuse

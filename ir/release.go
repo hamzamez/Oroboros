@@ -249,6 +249,9 @@ type relCtx struct {
 	borrows  []borrowExt
 	dropOf   map[V]int
 	borrowOf map[V]V       // a String read out of a table's cell: its owner, the table
+	elemRead []elemAt      // each String read out of a table of Strings, a borrow where the table owns its elements
+	strIn    []keyMove     // each String moved into a table of Strings that owns its elements
+	strOwns  map[V]bool    // the classes of tables of Strings whose every element stored is a word or the empty literal
 	stored   []storedAt    // each String stored into a table, a set's element
 	users    map[V][]*Stmt // each value's statement uses
 	defOf    map[V]*Stmt   // each value's defining statement
@@ -256,6 +259,9 @@ type relCtx struct {
 
 // keyMove is a String k moved into table tab's cell (its address, ptrtoint, the cell's one use a `set`).
 type keyMove struct{ k, tab V }
+
+// elemAt is a String res read out of table tab (an index).
+type elemAt struct{ res, tab V }
 
 // storedAt is a String a stored into a table by the set at at, whose result is via.
 type storedAt struct {
@@ -424,6 +430,9 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 			case OIndex:
 				for j, a := range s.Args {
 					add(a, use{at: at, kind: map[bool]int{true: useBorrow, false: useEscape}[j == 0]})
+				}
+				if len(s.Res) == 1 && len(s.Args) == 2 && isString(f.Types[s.Res[0]]) && c.table(root(s.Args[0])) {
+					c.elemRead = append(c.elemRead, elemAt{s.Res[0], root(s.Args[0])})
 				}
 			case OLen, OStorage:
 				add(s.Args[0], use{at: at, kind: useBorrow})
@@ -624,9 +633,80 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 		}
 	}
 	walk(f.Body)
+	c.containStrings()
 	c.extendBorrows()
 	return c
 }
+
+// A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7, plan item 14): where every String stored into a table's class
+// is a word born here (an `ascii`) or the empty literal it is born full of, each word stored is moved into the table, which
+// releases its non-empty elements at its death (release-strings), and each element read out is a borrow of it, its own
+// class (§2), so the table lives while what it lent is used. A table of any other filling keeps its elements' escape and
+// its shallow release, as before. PlantStrElemsEscape keeps every table's so.
+func (c *relCtx) containStrings() {
+	if PlantStrElemsEscape {
+		return
+	}
+	find := c.classes()
+	stores := map[V][]storedAt{}
+	for _, st := range c.stored {
+		stores[find(c.rootOf(st.via))] = append(stores[find(c.rootOf(st.via))], st)
+	}
+
+	for cls, sts := range stores {
+		ok := true
+		for _, st := range sts {
+			if !c.births[st.a] && !c.emptyLiteral(st.a) {
+				ok = false
+			}
+		}
+		if !ok && !(PlantStrDropAny && !c.w11) {
+			continue
+		}
+		if c.strOwns == nil {
+			c.strOwns = map[V]bool{}
+		}
+		c.strOwns[cls] = true
+		for _, st := range sts {
+			if !c.births[st.a] {
+				continue
+			}
+			for k, u := range c.uses[st.a] {
+				if u.at == st.at && u.kind == useEscape {
+					c.uses[st.a][k].kind = useMove
+					c.moves[st.a] = append(c.moves[st.a], c.uses[st.a][k])
+				}
+			}
+			c.strIn = append(c.strIn, keyMove{st.a, st.via})
+		}
+	}
+	for _, e := range c.elemRead {
+		if c.strOwns[find(c.rootOf(e.tab))] && (!PlantStrElemUnborrowed || c.w11) {
+			if c.borrowOf == nil {
+				c.borrowOf = map[V]V{}
+			}
+			c.borrowOf[e.res] = c.rootOf(e.tab)
+		}
+	}
+}
+
+// emptyLiteral says v is the constant "", static data a table of Strings may be born full of.
+func (c *relCtx) emptyLiteral(v V) bool {
+	d := c.defOf[v]
+	return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KStr && d.Lit.Str == ""
+}
+
+// PlantStrElemUnborrowed reads an element read out of a table of Strings as no one's: the table, and its words, are released
+// before the element's last use, and W11 refuses it.
+var PlantStrElemUnborrowed bool
+
+// PlantStrDropAny gives a table of Strings its drop glue whatever is stored into it: a literal stored there would be
+// released from static data, and W11 refuses it.
+var PlantStrDropAny bool
+
+// PlantStrElemsEscape keeps every String stored into a table an escape, as before plan item 14: no table of Strings
+// releases its words.
+var PlantStrElemsEscape bool
 
 // cellOf is the table a value is stored into, where its one use is a `set` of it as the element: the set's result.
 func (c *relCtx) cellOf(a V) (V, bool) {
@@ -666,13 +746,24 @@ func (c *relCtx) classes() func(V) V {
 	for to, froms := range c.edges {
 		for _, from := range froms {
 			a, b := find(to), find(from)
-			if a != b {
+			// THE CLASS'S NAME IS ITS LEAST MEMBER, whatever order the edges are met in: two calls name one class alike
+			// (containStrings marks a class, drops reads the mark). The root kept was the edges map's iteration order's,
+			// and a mark could miss its class. PlantClassRootByOrder keeps it so.
+			switch {
+			case a == b:
+			case a < b || PlantClassRootByOrder:
+				up[b] = a
+			default:
 				up[a] = b
 			}
 		}
 	}
 	return find
 }
+
+// PlantClassRootByOrder names a class by whichever root the union met last, as before: a table of Strings marked as
+// owning its words may then not be found by its drop, or another class taken for it (TestAClassIsNamedByItsLeastMember).
+var PlantClassRootByOrder bool
 
 // extendBorrows makes each borrow out of a table a use of the table (containment-research §2). A borrow's class, the
 // values the moves' edges join it to (an `if` joining it with a literal, a loop carrying it), is no storage of the owner,
@@ -700,6 +791,12 @@ func (c *relCtx) extendBorrows() {
 		}
 		c.borrows = append(c.borrows, borrowExt{t, st.via})
 	}
+	// a borrowed String whose address a map's cell holds: the map is a borrower of its owner
+	for _, k := range c.keysIn {
+		if t, ok := owner[find(k.k)]; ok {
+			c.borrows = append(c.borrows, borrowExt{t, k.tab})
+		}
+	}
 	vias := map[V][]V{} // each owner's classes of uses: its borrows' and its borrowers'
 	for cls, t := range owner {
 		vias[t] = append(vias[t], cls)
@@ -721,7 +818,7 @@ func (c *relCtx) extendBorrows() {
 				for _, u := range append([]use(nil), c.uses[m]...) {
 					// a borrower's own release reads its storage, not the borrows in it
 					if st := stmtAt(u.at); st != nil && st.FromTerm && (st.Op == OStorage || st.Op == OLen ||
-						st.Op == OCall && (st.Name == "release" || st.Name == "release-keys" || st.Name == "llvm/str.utf8")) {
+						st.Op == OCall && (st.Name == "release" || st.Name == "release-keys" || st.Name == "release-strings" || st.Name == "llvm/str.utf8")) {
 						continue
 					}
 					k := use{at: u.at, kind: useBorrow}
@@ -769,6 +866,19 @@ func (c *relCtx) drops(owned func(V) bool) map[V]int {
 		cls := find(v)
 		if n := span[cls]; n > 0 && has[cls] && (!bad[cls] || PlantDropAnyMap && !c.w11) {
 			out[v] = n
+		}
+	}
+	// A TABLE OF STRINGS THAT OWNS ITS WORDS: every word moved into its class owned; marked by the span -1
+	strBad := map[V]bool{}
+	for _, k := range c.strIn {
+		if !owned(k.k) {
+			strBad[find(c.rootOf(k.tab))] = true
+		}
+	}
+	for v := range c.uses {
+		cls := find(v)
+		if c.strOwns[cls] && (!strBad[cls] || PlantStrDropAny && !c.w11) && out[v] == 0 {
+			out[v] = -1
 		}
 	}
 	return out
@@ -1167,6 +1277,7 @@ func Release(tg *emit.Target, f *Func) int {
 	c := newRelCtx(tg, f)
 	owned := c.ownership()
 	c.dropOf = c.drops(func(v V) bool { return owned[v] })
+
 	type ins = relIns
 	plan := map[*Region][]ins{}
 	for v := range owned {
@@ -1222,6 +1333,11 @@ func Release(tg *emit.Target, f *Func) int {
 		emitAt := func(i int) {
 			for _, v := range sortedVs(at[i]) {
 				// a String is released through its bytes, ρ the identity on its storage (llvm/str.utf8)
+
+				if c.dropOf[v] == -1 {
+					ok := fresh("bool")
+					out = append(out, Stmt{Op: OCall, Name: "release-strings", Args: []V{v}, Res: []V{ok}, FromTerm: true})
+				}
 				if n := c.dropOf[v]; n > 0 {
 					sv, ok := fresh(fmt.Sprintf("int %d %d", n, n)), fresh("bool")
 					out = append(out,
@@ -1440,7 +1556,7 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 	walk = func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op == OCall && s.Name == "release-keys" {
+			if s.Op == OCall && (s.Name == "release-keys" || s.Name == "release-strings") {
 				drops = append(drops, loc{r, i})
 			}
 			// release(storage(t), len t, w): the table released is the one
@@ -1526,9 +1642,14 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 	for _, at := range drops {
 		s := &at.r.Stmts[at.i]
 		t := c.rootOf(s.Args[0])
-		n := -1
-		if k := c.defOf[s.Args[1]]; k != nil && k.Op == OConst && k.Lit != nil && k.Lit.Kind == core.KInt {
-			n = int(k.Lit.Int)
+		n := -1 // a table of Strings' drop: ds marks it -1
+		if s.Name == "release-keys" {
+			n = 0
+			if len(s.Args) > 1 {
+				if k := c.defOf[s.Args[1]]; k != nil && k.Op == OConst && k.Lit != nil && k.Lit.Kind == core.KInt {
+					n = int(k.Lit.Int)
+				}
+			}
 		}
 		if at.i+4 >= len(at.r.Stmts) || at.r.Stmts[at.i+1].Op != OStorage || c.rootOf(at.r.Stmts[at.i+1].Args[0]) != t ||
 			at.r.Stmts[at.i+4].Name != "release" {

@@ -132,8 +132,8 @@ global heap and FindTextEx's text the target's own; the dialog as a value open);
 GlobalFree and FINDTEXTEXA's raw form to be left the target's own with item 3);
 11. finding 305, an entry point's result typed by its declared set (the IR's text and windows32's export ABI); 12. finding 306,
 a set of tables of a fixed length; 13. a map as a value, as a table is (hamza: "if passed linear you can modify it, if not you
-can't and it will be copied"): read-only where passed plain, written where `linear`, copied into a `var`; 14. a table of
-Strings' drop glue (containment-research §7, G3's 7 MB a call); ADR 0215 kept (hamza: "keep it"); Q. 5(c), decided (hamza, 2026-12-06: "I agree to the recommendation, follow the algebra"): proofs counted
+can't and it will be copied"): read-only where passed plain, written where `linear`, copied into a `var`; 14. ~~a table of
+Strings' drop glue (containment-research §7, G3's 7 MB a call)~~ done ([strtab](gauntlet/results/strtab-2026-12-07.md)); ADR 0215 kept (hamza: "keep it"); Q. 5(c), decided (hamza, 2026-12-06: "I agree to the recommendation, follow the algebra"): proofs counted
 per definition, the quotient of the staged instances by their syntax node, an operation proven iff every instance is; the cube's
 windows compile. `core/usage.go` kept as the evaluator's oracle (hamza, 2026-12-06: "I agree to the recommendation"),
 eval's `TestTheEvaluatorsRelevanceIsUsages` holding the walk to 𝒰 on the corpus.
@@ -963,15 +963,15 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
   seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, **1.32×** since
   [mapgrow](gauntlet/results/mapgrow-2026-12-07.md) (a map's table grown with its contents, ADR 0215; a word copied only where the map keeps it, [wordview](gauntlet/results/wordview-2026-12-07.md); its working set flat, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md)), 12.9× at first; G3's tally since
-  [g3tally](gauntlet/results/g3tally-2026-12-07.md), 4.30× (its words copied by `fields` and never released, a table of
-  Strings having no drop glue yet); G5 on F64's rendering, a wall. The 34
+  [g3tally](gauntlet/results/g3tally-2026-12-07.md), 5.39× with its working set flat since [strtab](gauntlet/results/strtab-2026-12-07.md)
+  (a table of Strings releasing its words; 4.30× leaking before, set aside for review, the cure a table of segments of one text); G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator since the switch (2026-12-05), each instance counted, a definition inlined at each call
   counted at each (5(c), once per definition, is plan item 5): **15,633 of 15,635** integer operations proven inside their
   target's word, the two left a host map's count (`wordcount` on Go and the JVM; 17,770 of 17,772 until a codec's width was static, ADR 0213,
-  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,469 of 2,795** loops proven to terminate (G3's tally on windows adds 64 operations and 47 loops, [g3tally](gauntlet/results/g3tally-2026-12-07.md); the two the drop glue of a map keyed by strings adds, proven, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md); and the 21 of a map's growth, proven, [mapgrow](gauntlet/results/mapgrow-2026-12-07.md))
+  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,470 of 2,796** loops proven to terminate (G3's tally on windows adds 64 operations and 47 loops, [g3tally](gauntlet/results/g3tally-2026-12-07.md), and its table's drop one, [strtab](gauntlet/results/strtab-2026-12-07.md); the two the drop glue of a map keyed by strings adds, proven, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md); and the 21 of a map's growth, proven, [mapgrow](gauntlet/results/mapgrow-2026-12-07.md))
   (G4 on windows' wordcount-win.oro, new on four targets, adds 36 operations and 31 loops, [g4win](gauntlet/results/g4win-2026-12-07.md); 2,564 of 2,885 until ADR 0214: on windows ι's loops are counted once a function where a definition is kept, 5(c)'s rule for the
   terms, [factor](gauntlet/results/factor-2026-12-06.md)). The 326 left are 320, wordcount-win's three and generic-win's tally's three (the map's probes), which were 321: the old compiler's 318 below, four fewer, and seven
   more counts of five windows programs' kept loops, inlined and counted at each call (`cmp`, `roundtrip`, `bsearch`, `twosum`, `pe`;

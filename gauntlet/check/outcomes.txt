@@ -833,9 +833,9 @@
 == examples/native/generic-win.oro java emitted b8e84b3aa908eb69bc8e6766abfea976b39ffa5f6bb88c4ebc1b1e5a5577a6b9
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/native/generic-win.oro windows emitted 6fdb5d695d96ca1cfff376a4bd74c24aabfef24d3685b916108915edd8d71439
+== examples/native/generic-win.oro windows emitted 2e23deaaef3c4adb8f15547f635eef7d65f9da894824925255015fe8b8093fa8
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-   note: gen-tally: 16 of 16 integer operations bounded; 29 of 32 loop(s) proven terminating
+   note: gen-tally: 16 of 16 integer operations bounded; 30 of 33 loop(s) proven terminating
 == examples/native/header-win.oro go refused
    gen: examples/native/header-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.

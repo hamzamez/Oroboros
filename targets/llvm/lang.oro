@@ -668,6 +668,20 @@ module lang {
         }
     }
 
+    // A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7): each element is a word moved into it or the empty
+    // literal it was born full of, static data, so its release is the fold over its non-empty elements releasing each
+    // word's bytes, then its own (the release pass's next statement). An owned empty word is skipped: it leaks, none is made.
+    fn strs_drop(t ∈ Array(String)) (Bool) {
+        loop i = 0 {
+            i >= len(t) -> true
+            else -> {
+                b = str.utf8(t[i])
+                r = if len(b) > 0 { release(llvm.pointer(str.address(t[i])), len(b), 1) } else { true }
+                again(i + 1)
+            }
+        }
+    }
+
     // ---- A MAP'S TABLE GROWS WITH ITS CONTENTS (ADR 0215). An insert first grows a table the new key could carry past
     // load ½: twice the slots, each used one reinserted by its key's hash, the count carried, the old table's storage given
     // back. The rehash is the identity on the abstraction d, and linear probing into a fresh table leaves no gap before a key

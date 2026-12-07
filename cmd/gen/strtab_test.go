@@ -1,0 +1,93 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"oroboros/ir"
+)
+
+// wordsTableSrc fills a table of Strings with a text's words, born full of "", and counts one word in it, its first
+// element read before the count and used after it (so the table must outlive the read); ESCAPE is a statement the
+// variants put before the store. One function, so that no definition kept apart hides the stores from the release pass.
+const wordsTableSrc = `export fn count(src ∈ Array(0..127)) (0..2^20) where len(src) <= 2^20 {
+    n = len(src)
+    var ws := array { "" : _ ∈ 0..n }
+    nw = loop i = 0, k = 0 {
+        i < 0 || i >= n || k < 0 || k >= n -> k
+        src[i] == 32 -> again(i + 1, k)
+        else -> {
+            e = loop j = i + 1 { j >= n || src[j] == 32 -> j; else -> again(j + 1) }
+            w = ascii(src, i, e - i)
+            ESCAPE
+            ws[k] := w
+            again(e, k + 1)
+        }
+    }
+    first = ws[0]
+    c = loop j = 0, c = 0 { j >= nw || j >= len(ws) -> c; ws[j] == "the" -> again(j + 1, c + 1); else -> again(j + 1, c) }
+    if first == "a" && c < 2^19 { c + 1 } else { c }
+}
+`
+
+// genWin is the LLVM module cmd/gen writes for src on windows, in this process, so a planted fault reaches it.
+func genWin(t *testing.T, src string) (string, error) {
+	t.Helper()
+	dir, err := os.MkdirTemp(".", "strtabtest")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	if err := os.WriteFile(filepath.Join(dir, "p.oro"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(dir, "p.ll")
+	if err := run("../../targets", filepath.Join(dir, "p.oro"), "windows", out, "", "../../lib", false, ""); err != nil {
+		return "", err
+	}
+	b, err := os.ReadFile(out)
+	return string(b), err
+}
+
+// A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7, plan item 14): a table born full of the empty literal whose
+// every other element is a word moved in releases its words at its death (its drop glue's own release beside the table's),
+// each element read out a borrow of it. THE PLANTED FAULTS: every element an escape, as before (one release, the table's);
+// an element read out as no one's, and a drop glue over a table holding a literal, static data, each refused by W11.
+func TestATableOfStringsOwnsItsWords(t *testing.T) {
+	plain := strings.Replace(wordsTableSrc, "ESCAPE", "()", 1)
+	frees := func() int {
+		ll, err := genWin(t, plain)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Count(ll, "call i32 @HeapFree(")
+	}
+	owns := frees()
+	ir.PlantStrElemsEscape = true
+	escaped := frees()
+	ir.PlantStrElemsEscape = false
+	if owns <= escaped {
+		t.Errorf("the table's words released: want more release sites than %d with every element an escape, got %d", escaped, owns)
+	}
+	literal := strings.Replace(wordsTableSrc, "ESCAPE", `ws[0] := "zz"`, 1)
+	for _, c := range []struct {
+		name  string
+		plant *bool
+		src   string
+	}{
+		{"an element read out as no one's", &ir.PlantStrElemUnborrowed, plain},
+		{"a drop glue over a table holding a literal", &ir.PlantStrDropAny, literal},
+	} {
+		if _, err := genWin(t, c.src); err != nil {
+			t.Fatalf("%s, without the fault: %v", c.name, err)
+		}
+		*c.plant = true
+		_, err := genWin(t, c.src)
+		*c.plant = false
+		if err == nil || !strings.Contains(err.Error(), "W11") {
+			t.Errorf("%s: want W11's refusal, got %v", c.name, err)
+		}
+	}
+}

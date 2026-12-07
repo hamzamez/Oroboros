@@ -2,15 +2,15 @@
 
 Four bricks so far: a [function](02-fn.md), a [name](03-def.md), a [place](04-modules.md) for the
 name, and a [choice](05-choice.md). Every one of them was explained by saying what the compiler
-may do to a program: replace a parameter by its argument, a name by its definition, a choice whose
-condition is known by its branch. Each time the claim was that the program *means the same* after
-the step as before it.
+does with a program before the program's inputs exist: it calls a function, looks up a name,
+takes the branch of a choice whose condition is known, and writes down what is left. Each time
+the claim was that the program written down *means the same* as the one you wrote.
 
-That claim has a condition, and chapter 2 stated it in one section (§2.11) and moved on: the
-replaced thing must do nothing but have a value. This chapter is the fifth brick, and it is not a
-new form. **There is no effect form**: no `IO`, no `do`, no `async`, nothing to import. There is
-one word in a target's file, and a rule about what reduction may not do to an expression that
-reaches it.
+That claim leans on one thing, and chapter 2 stated it in one section (§2.11) and moved on: what
+the compiler tidies away must do nothing but have a value. This chapter is the fifth brick, and
+it is not a new form. **There is no effect form**: no `IO`, no `do`, no `async`, nothing to
+import. There is one word in a target's file, and a rule about what the compiler may not do to
+an expression that reaches it.
 
 The ideas met on the way are among the oldest in the subject: *equals may replace equals*
 (Leibniz, and in programming Strachey, 1967), the three *structural rules* of logic (Gentzen,
@@ -20,7 +20,7 @@ saying so: in what order do things happen?
 The examples are in [code/effects/](code/effects/). Most run on the `tutorial` target, where
 `f`, `g`, `h` have no effect and `shout`, `whisper`, `tick` have one; the last sections compile
 real programs that print. `go run docs/book/check.go docs/book/06-effects.md` re-runs every block.
-Checked 2026-12-01.
+Checked 2026-12-07.
 
 ---
 
@@ -95,9 +95,10 @@ change the answer.
 > name for it, **referential transparency**. It holds for an expression with no effect, and fails
 > for one with an effect, because such an expression is not only its value.
 
-Every step of reduction in chapters 2 to 5 was a replacement of equals by equals. So the whole
-question of this chapter is: **what does reduction do when it meets an expression for which that
-law fails?**
+Everything the compiler did in chapters 2 to 5, sharing a value used twice, removing one used
+never, writing one where it is used, was a replacement of equals by equals. So the whole
+question of this chapter is: **what does the compiler do when it meets an expression for which
+that law fails?**
 
 ## 6.3 One word, in the target's file
 
@@ -121,7 +122,7 @@ fn tick() (num) { host stmt "tick()" }
 One word. `f` has `pure` and `shout` does not. A target is the list of operations the host
 provides ([chapter 4](04-modules.md)), and whoever writes the list says, for each operation,
 whether it is a function in the mathematical sense. Nothing else in the language knows about
-effects: not the reader, not the reducer's terms, not the sets in a header. `shout` takes a `num`
+effects: not the reader, not the forms of the language, not the sets in a header. `shout` takes a `num`
 and gives a `num`, exactly as `f` does.
 
 Three things follow, and each gets a section later:
@@ -145,10 +146,12 @@ oro: docs/book/code/effects/no-pure.oro.txt: line 1: "pure" where "{" was expect
 - **The word is believed.** A target that calls a printing operation `pure` is wrong the way a
   target that spells `+` as `-` is wrong, and the compiler can check neither.
 
-## 6.4 Three things reduction does, and may not do here
+## 6.4 Three liberties, and where they end
 
-Chapter 2's rule for an application was: put the argument where the parameter is. Look at what
-that does to the argument, depending on how many times the parameter appears and where.
+Chapter 2's rule for a call was: each argument is evaluated once, where it is written, in order,
+and then the body runs. That is all the compiler does when it runs your program, and for an
+argument it cannot evaluate yet, "evaluated here" means "written down here". Afterwards it tidies
+what it wrote. Look at what the tidying does, and does not do:
 
 <!-- file docs/book/code/effects/three.oro -->
 ```go
@@ -187,10 +190,12 @@ fn() { a = shout(1); b = whisper(2); h(b, a) }
 - `not_moved`: the same body, and `shout(1)` is still before `whisper(2)`, whatever the body's
   order.
 
-So substitution can do three things to an argument, and for an argument with an effect each one
-is a different wrong answer:
+So the tidying takes three liberties with an argument: it may remove it, it may write it where
+its value is used, and it may thereby change which of two comes first. Imagine a compiler that
+went further and simply pasted each argument's text wherever its parameter appears, as a macro
+does. For an argument with an effect each case is a different wrong answer:
 
-| if the parameter appears… | substituting would… | and the program would… |
+| if the parameter appears… | pasting would… | and the program would… |
 |---|---|---|
 | no times | delete the argument | not do something it says |
 | twice | copy the argument | do something twice |
@@ -248,8 +253,10 @@ fn() { t = tick(); 7 }
   cannot know that `tick` only looks; the target said it is not a function, and that is all it
   said. (On a real machine a read can matter: reading a key takes it out of the queue.)
 
-Dead-code elimination is one of the first things any optimizing compiler does. Here it is not a
-separate pass. It is β on a parameter that appears no times, with one condition.
+Dead-code elimination is one of the first things any optimizing compiler does. Here it has one
+condition, and one thing it does not excuse. A line that is removed for being unread has still
+been *said*: if it divides, its divisor is still owed, and if it indexes, its index (§2.11, "what
+a line says, it owes"). Only the work goes away, never the claim.
 
 The condition is where compilers have hurt people. A careful C program that has finished with a
 password overwrites the buffer before giving the memory back:
@@ -354,7 +361,7 @@ fn() { h(f(shout(1)), g(whisper(2))) }
 - `as_written`: the order is the order of the *arguments*, left to right, here `whisper` and then
   `shout`. It is not alphabetical and not the body's.
 - `in_place`, `operands`, `inner_first`: nothing was bound at all. These are arguments of a host
-  operation, not of a function of yours, so there is no parameter to substitute and nothing to
+  operation, not of a function of yours, so there is no body for them to go into and nothing to
   move. They stay where they are, and they are evaluated **left to right, an argument before the
   call it is an argument of**, on every target.
 
@@ -407,7 +414,7 @@ fn() { shout(1) }
 - `pure_goes_in`: the same program with `f(5)`. It moved *into* the branch, and now `f(5)` is
   computed only when `c` is true. Nothing can tell, and work was saved.
 - `a_block_too`: a block is a function applied (§2.12), so `n = shout(5)` on its own line is the
-  same program as the first and reduces to the same thing.
+  same program as the first and comes out the same.
 - `written_inside`: the reverse case. An effect written inside a branch stays inside it. One of
   the two happens, never both: that is what a choice is (§5.2).
 - `in_the_condition`: a condition may have an effect. It is evaluated once, before either branch.
@@ -643,8 +650,8 @@ forgot_the_call =
 oro: docs/book/code/effects/stmt.oro: forgot_the_call: a statement's value is a function, shout, which does nothing until it is applied: call it, `f(…)`, or discard it on purpose with ignore(…) (ADR 0116)
 ```
 
-- `three`: "do this, then that" is two bindings to names nobody reads (printed `#_`, a name no
-  program can write). They stay, in order, **because dropping is denied to an effect** (§6.5).
+- `three`: "do this, then that" is two bindings to names nobody reads. They stay, in order,
+  **because dropping is denied to an effect** (§6.5).
   Sequencing is not a feature that was added. It is what is left when a binding may not be
   removed.
 - `pure_statement`: the same shape with `f(1)`, and the line is gone. A statement with no effect
@@ -854,7 +861,7 @@ Effect systems (Lucassen and Gifford 1988) are relatives: a function's type list
 may have, and the list is checked.
 
 **Mark the operations, and constrain the rewriting.** This language. An effect is not in any
-type. It is a word on a host operation, and one condition on reduction. What that buys: there is
+type. It is a word on a host operation, and one condition on the compiler's tidying. What that buys: there is
 nothing to write, no wrapper around a value, no second notation, and no cost at run time, since
 an effect is simply left where it was. What it gives up is the thing the second family has: here
 no header can promise that a function is free of effects.
@@ -897,14 +904,15 @@ Three later chapters meet effects again, and each adds one thing:
 ## What to remember
 
 - **An effect is anything an expression does besides having a value.** There is no form for it.
-- **Equals may replace equals** only where there is no effect. Reduction is replacement of equals
-  by equals, so effects are its one condition.
+- **Equals may replace equals** only where there is no effect. The compiler's tidying is
+  replacement of equals by equals, so effects are its one condition.
 - **One word, `pure`, on each host operation**, in the target's file. No word means an effect. A
   program cannot write it on its own definitions; a function of yours has an effect if applying it
   reaches one. A definition may *require* a pure function as a parameter (chapter 19).
-- **Without an effect, an expression may be dropped, copied and moved. With one, it is evaluated
-  exactly once, where it was written, in the order written.** Gentzen's weakening, contraction
-  and exchange, each denied.
+- **Every line is evaluated once, where it is written, in order.** Without an effect, an
+  expression may then be dropped, shared and moved, though what it requires is still owed. With
+  an effect, it stays exactly where it was written. Gentzen's weakening, contraction and
+  exchange, each denied.
 - **An argument with an effect is bound before the call**, in argument order, even if never read.
   Arguments of a host operation are evaluated left to right, on every target.
 - **Safe to move and cheap to copy are different questions.** `f(9)` used twice is bound for
@@ -927,9 +935,10 @@ parameter that must be a pure function
 ([ADR 0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md)).
 
 The decisions behind the chapter, each with what was rejected: effects are a condition on
-reduction and not a form ([ADR 0010](../decisions/0010-effects-as-structural-rules.md), whose
+what the compiler may rearrange and not a form ([ADR 0010](../decisions/0010-effects-as-structural-rules.md), whose
 "Why not" is the case against effect types); work stays where it was written
-([0071](../decisions/0071-work-stays-where-it-was-written.md)); a fold is an equation between pure
+([0071](../decisions/0071-work-stays-where-it-was-written.md)) and a line owes what it says there
+([0204](../decisions/0204-a-line-owes-what-it-says-where-it-says-it.md)); a fold is an equation between pure
 terms ([0114](../decisions/0114-a-fold-is-an-equation-between-pure-terms.md)); a top-level constant
 is a value
 ([0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md)); a
@@ -938,6 +947,6 @@ statement whose value is a function is refused
 
 ---
 
-Next: [chapter 7, Integers](07-integers.md). Part I was about how a program is reduced; part II
+Next: [chapter 7, Integers](07-integers.md). Part I was about how a program is run before its inputs exist; part II
 is about what it computes with, starting with the numbers that have been standing in the examples
 since chapter 1.

@@ -29,25 +29,13 @@ pub fn ended(t ∈ Array(0..255)) (r ∈ Array(0..255)) where len(t) == cap ensu
     b
 }
 
-// the buffer's C string in UTF-16, its bytes read as the first 256 scalars, and ended
-fn wide(t ∈ Array(0..255)) (Array(0..255)) where len(t) == cap {
-    var b := array { 0 : k ∈ 0..2 * cap - 1 }
-    loop k = 0 {
-        k >= cap - 1 -> ()
-        else -> { b[2 * k] := t[k]; again(k + 1) }
-    }
-    b
-}
-
 // DoFindNext: the next match after the selection, selected and scrolled to; false where there is none.
 pub fn find_next(edit ∈ richedit.RICHEDIT, flags ∈ 0..2^32-1, what ∈ Array(0..255)) (Bool) where len(what) == cap {
     (sel, g) = richedit.ExGetSel(edit)
     ignore(g)
-    var ft := record { chrg : record { cpMin : sel.cpMax, cpMax : 0 - 1 }, lpstrText : wide(what),
-        chrgText : record { cpMin : 0, cpMax : 0 } }
-    at = richedit.FindTextEx(edit, (flags & fr_matchcase) + fr_down, ft)
+    // the text in UTF-16, its zero pair at its end, is the target's to make (richedit.find)
+    (at, found) = richedit.find(edit, (flags & fr_matchcase) + fr_down, record { cpMin : sel.cpMax, cpMax : 0 - 1 }, ended(what))
     if at < 0 { false } else {
-        found = ft.chrgText
         ignore(richedit.ExSetSel(edit, found))
         ignore(richedit.ScrollCaret(edit))
         true

@@ -83,11 +83,34 @@ module windows/richedit {
     // UTF-16 at EM_FINDTEXTEX too, whatever the program's character set (measured 2026-11-30: the bytes "one" are found by
     // RichEdit20A and not by it, and their UTF-16 is), so the W message is the one declared, its
     // text the bytes of UTF-16, little-endian.
-    pub set FINDTEXTEXW = record { chrg ∈ CHARRANGE, lpstrText ∈ Array(0..255), chrgText ∈ CHARRANGE }
+    // THE TARGET'S OWN (ADR 0078, target-files.md §1d): a text that does not end in a UTF-16 zero, two zero bytes at an even
+    // place, is read past to the next such pair (win32-audit-2026-12-01 §C), and its last elements are behind the copy the
+    // encoding makes, where no claim reaches. So the struct and the message are not `pub`, and `find` below makes the text
+    // itself and ends it, as a C string's bytes end in their zero.
+    set FINDTEXTEXW = record { chrg ∈ CHARRANGE, lpstrText ∈ Array(0..255), chrgText ∈ CHARRANGE }
     repr FINDTEXTEXW c(chrg, lpstrText, chrgText) pack(4)
     // EM_FINDTEXTEXW (WM_USER + 124): the next match in chrg, its position, or −1; chrgText the range it fills
-    pub fn FindTextEx(w ∈ RICHEDIT, flags ∈ minwindef.WPARAM, ft ∈ FINDTEXTEXW inout) (r ∈ minwindef.LRESULT) {
+    fn FindTextEx(w ∈ RICHEDIT, flags ∈ minwindef.WPARAM, ft ∈ FINDTEXTEXW inout) (r ∈ minwindef.LRESULT) {
         host expr call SendMessageA(w, 1148, flags, &ft) stdcall lib "user32"
+    }
+
+    // FINDS what in chrg: the match's position, or −1, and the range it covers. what is a C string of bytes, its text up
+    // to its first 0 read as the first 256 scalars (U+0000..U+00FF, each one UTF-16 unit, its low byte the byte), so its
+    // UTF-16 is each byte then a 0, and the text ends in the zero pair here, whatever follows it in what. The text as a
+    // String waits on Windows' code page decode (ADR 0091's remainder), which nothing here has needed.
+    pub fn find(w ∈ RICHEDIT, flags ∈ minwindef.WPARAM, chrg ∈ CHARRANGE, what ∈ Array(0..255)) (r ∈ minwindef.LRESULT, found ∈ CHARRANGE)
+        where len(what) <= 2^40 && (∃ i ∈ 0..len(what) - 1 : what[i] == 0)
+    {
+        n = len(what)
+        var b := array { 0 : k ∈ 0..2 * n + 1 }
+        loop k = 0 {
+            k >= n -> ()
+            what[k] == 0 -> ()
+            else -> { b[2 * k] := what[k]; again(k + 1) }
+        }
+        var ft := record { chrg : chrg, lpstrText : b, chrgText : record { cpMin : 0, cpMax : 0 } }
+        at = FindTextEx(w, flags, ft)
+        (at, ft.chrgText)
     }
     // typedef struct _charformat { UINT cbSize; DWORD dwMask; DWORD dwEffects; LONG yHeight; LONG yOffset; COLORREF crTextColor;
     // BYTE bCharSet; BYTE bPitchAndFamily; char szFaceName[LF_FACESIZE]; } CHARFORMATA: cbSize is the struct's size, by which the

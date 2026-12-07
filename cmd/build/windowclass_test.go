@@ -91,8 +91,10 @@ func TestAHandleThatIsAnAddressIsAKind(t *testing.T) {
 	const head = "use win/print\nuse windows/fileapi\nuse windows/winbase\nuse windows/processenv\nuse windows/synchapi\nexport fn main() {\n"
 	const std = "processenv.GetStdHandle(4294967285)"
 	for _, c := range []struct{ name, body, why string }{
-		{"a HANDLE for a search", "    (d, r) = fileapi.FindNextFileA(" + std + ")\n    ignore(print.print_int(r))", "HANDLE, but `windows/fileapi`.FIND is required here"},
-		{"a HANDLE for a block of memory", "    ignore(winbase.GlobalFree('some(" + std + ")))", "HANDLE, but `windows/minwindef`.HGLOBAL is required here"},
+		// a search's and a block's raw calls are the target's own since winscope-2026-12-07 (ADR 0078 for targets): refused
+		// one step before their kinds, which the target's own definitions (fileapi.search) still meet
+		{"a HANDLE for a search", "    (d, r) = fileapi.FindNextFileA(" + std + ")\n    ignore(print.print_int(r))", "FindNextFileA and does not make it `pub`"},
+		{"a HANDLE for a block of memory", "    ignore(winbase.GlobalFree('some(" + std + ")))", "GlobalFree and does not make it `pub`"},
 		{"a block the program made", "    var o := record { Ptr : 1234567 }\n    ignore(print.print_int(synchapi.InitOnceExecuteOnce(o, fn(a, c) { 1 })))",
 			"InitOnceExecuteOnce requires `windows/synchapi`.block(1234567)"},
 		{"a block the program changed", "    var o := synchapi.InitOnceInitialize()\n    o.Ptr := o.Ptr / 2\n    ignore(print.print_int(synchapi.InitOnceExecuteOnce(o, fn(a, c) { 1 })))",

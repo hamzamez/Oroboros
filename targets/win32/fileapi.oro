@@ -50,17 +50,42 @@ module windows/fileapi {
     // result the function writes, and a search handle, INVALID_HANDLE_VALUE where
     // none is. FindNextFileA's data is the next one's, and its BOOL 0 at the end
     // (ERROR_NO_MORE_FILES); FindClose ends the search.
+    // THE TARGET'S OWN (ADR 0078, target-files.md §1d): FindFirstFileA, FindNextFileA and FindClose carry a protocol, a
+    // search open until it is closed, that a program could break and the language cannot state (set-aside-2026-12-07
+    // §1.1), so they are not `pub`, and `search` below keeps the protocol by construction.
     // A SEARCH IS A KIND OF ITS OWN (ADR 0146): the handle is an address in this process that
     // these two follow, where every other HANDLE is the kernel's number, so a HANDLE
     // handed to FindNextFileA crashed (the book's finding 219).
     pub set FIND = host "FIND__*"
-    pub fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(FIND)) where nulfree(p) {
+    fn FindFirstFileA(p ∈ String) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ Option(FIND)) where nulfree(p) {
         host expr call FindFirstFileA(p, &d) stdcall lib "kernel32" niche -1
     }
-    pub fn FindNextFileA(h ∈ FIND) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {
+    fn FindNextFileA(h ∈ FIND) (d ∈ minwinbase.WIN32_FIND_DATAA, r ∈ minwindef.BOOL) {
         host expr call FindNextFileA(h, &d) stdcall lib "kernel32"
     }
-    pub fn FindClose(h ∈ FIND) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
+    fn FindClose(h ∈ FIND) (r ∈ minwindef.BOOL) { host expr call FindClose stdcall lib "kernel32" }
+
+    // A SEARCH IS A FOLD OVER THE FILES A PATTERN MATCHES (win32-audit-2026-12-01 §A option 3, set-aside-2026-12-01 item 1):
+    // step(acc, d) for each file's data d, from z. The search is opened, walked and closed here, once on every path, so its
+    // handle is used by nothing after FindClose (the book's finding 219: FindNextFileA after FindClose crashed) and closed
+    // once. A pattern matching nothing is z.
+    pub fn search(p ∈ String, z, step) where nulfree(p) {
+        (d, h) = FindFirstFileA(p)
+        case h {
+            'none -> z
+            'some(f) -> {
+                r = loop acc = step(z, d), more = 1 {
+                    more == 0 -> acc
+                    else -> {
+                        (e, ok) = FindNextFileA(f)
+                        if ok == 0 { again(acc, 0) } else { again(step(acc, e), 1) }
+                    }
+                }
+                ignore(FindClose(f))
+                r
+            }
+        }
+    }
 
     // GetFileSizeEx(h, &size): the size, a result the host writes through its
     // LARGE_INTEGER* (ADR 0131), and a BOOL.

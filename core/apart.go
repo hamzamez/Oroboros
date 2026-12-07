@@ -58,6 +58,8 @@ type TargetTheory interface {
 	Realizes(name string) bool
 	// Hides says a target module's member is the target's own, not in the interface it marks `pub` (ADR 0078)
 	Hides(path, name string) bool
+	// Member says a target module declares name in its block: inside that module, a bare name is its own (ADR 0021)
+	Member(path, name string) bool
 }
 
 // PlainTheory is a target's library with no realization: a test's.
@@ -71,6 +73,9 @@ func (PlainTheory) Realizes(string) bool { return false }
 
 // Hides holds of no name.
 func (PlainTheory) Hides(string, string) bool { return false }
+
+// Member holds of no name.
+func (PlainTheory) Member(string, string) bool { return false }
 
 // qualified is the name a member of m has in the program: qualify's, and for a
 // definition kept apart its fresh symbol.
@@ -101,5 +106,8 @@ func (m *Module) keepApart(th TargetTheory) {
 	if !m.glued {
 		m.hidden = func(n string) bool { return th.Realizes(n) && !Prelude[n] }
 		m.private = th.Hides
+	}
+	if m.Path != "" {
+		m.member = func(n string) bool { return th.Member(m.Path, n) }
 	}
 }

@@ -8009,3 +8009,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/native/generic-win.oro java`
 - emitted text changed — `examples/native/generic-win.oro windows`
 - compiler output changed — `examples/native/generic-win.oro windows`
+
+## 2026-12-07 — on b8b99f54, with uncommitted changes
+
+**Reason:** Win32's agreed three (winscope-2026-12-07): TinyRetroPad's find through the target's richedit.find, its UTF-16 text ended by the target; its find test runs
+
+1091 runs: 735 emitted, 356 refused; 15633 of 15635 integer operations bounded, 2469 of 2795 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/trp/trp.oro windows`

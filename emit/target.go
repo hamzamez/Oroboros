@@ -2333,6 +2333,9 @@ func (tg *Target) Hides(path, name string) bool {
 	return tg.Members[path][name] && !tg.Interface[path][name]
 }
 
+// Member says the target's module path declares name in its block (a host operation, a definition, a set, a constant).
+func (tg *Target) Member(path, name string) bool { return tg.Members[path][name] }
+
 // PlantTargetPubUnread reads no target module's interface: every member is every program's, as before.
 var PlantTargetPubUnread bool
 

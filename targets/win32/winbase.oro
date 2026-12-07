@@ -14,9 +14,12 @@ module windows/winbase {
     pub fn lstrlenA(p ∈ processenv.CommandLine) (r ∈ minwindef.INT) { host expr call lstrlenA stdcall lib "kernel32" }
     pub fn lstrcpynA(d ∈ Array(0..255) linear, s ∈ processenv.CommandLine, n ∈ minwindef.INT) (r ∈ winnt.LPSTR) where n >= 1 && n <= len(d) { host expr call lstrcpynA stdcall lib "kernel32" }
 
+    // THE TARGET'S OWN (ADR 0078, target-files.md §1d): a block freed twice corrupts the heap (win32-audit-2026-12-01 §A),
+    // and no program here needs a block that is no table (views-finish-research: "a host allocation the program owns is
+    // not offered"), so GlobalAlloc and GlobalFree are not `pub`.
     // THE GLOBAL HEAP (TinyRetroPad's clipboard and edit buffers): GlobalAlloc(
     // flags, size) a block, GMEM_FIXED (0) its address and GMEM_ZEROINIT (64)
     // zeroed, or null; GlobalFree(block) null on success, the block on failure.
-    pub fn GlobalAlloc(f ∈ minwindef.UINT, n ∈ basetsd.SIZE_T) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalAlloc stdcall lib "kernel32" niche NULL }
-    pub fn GlobalFree(h ∈ Option(minwindef.HGLOBAL)) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalFree stdcall lib "kernel32" niche NULL }
+    fn GlobalAlloc(f ∈ minwindef.UINT, n ∈ basetsd.SIZE_T) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalAlloc stdcall lib "kernel32" niche NULL }
+    fn GlobalFree(h ∈ Option(minwindef.HGLOBAL)) (r ∈ Option(minwindef.HGLOBAL)) { host expr call GlobalFree stdcall lib "kernel32" niche NULL }
 }

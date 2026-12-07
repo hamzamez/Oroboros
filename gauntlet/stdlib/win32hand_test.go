@@ -573,8 +573,9 @@ func sameRange(a, b string) bool {
 }
 
 // trpSurface is what acceptance/trp-surface.oro's calls print from C on both
-// triples (tinyretropad-2026-11-17).
-var trpSurface = []string{"1", "5", "1", "3", "1", "1", "1", "0", "8", "4294967295", "1", "1", "1", "5", "1", "1", "1"}
+// triples (tinyretropad-2026-11-17). The global heap's two lines left with it: GlobalAlloc and GlobalFree are the
+// target's own since item 3 of assessment-2026-12-06b (targetpub-2026-12-07, set-aside-2026-12-01 item 1).
+var trpSurface = []string{"1", "5", "1", "3", "1", "1", "1", "0", "8", "4294967295", "1", "5", "1", "1", "1"}
 
 // THE SURVEY'S MODEL CALLS WHAT THE TARGET DECLARES (survey-2026-11-19). The
 // published "callable" is canPass2's verdict, a model of what a program can

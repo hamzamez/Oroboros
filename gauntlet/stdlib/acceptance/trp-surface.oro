@@ -10,7 +10,6 @@
 //                               state 0 (MF_UNCHECKED), then 8 (MF_CHECKED),
 //                               then 2^32 - 1 for an item it lacks, the DWORD's
 //                               −1; destroyed
-//   the global heap             a block, and GlobalFree's null for success
 //   a date's text               GetDateFormatA's count with the NUL: "yyyy" is 5
 //   a brush, a library, a name  GetSysColorBrush, LoadLibraryA("Msftedit") for
 //                               RICHEDIT50W, and a registered message in
@@ -21,7 +20,6 @@
 // each; CheckMenuItem's DWORD is 0..2^32-1, so its −1 prints as 4294967295.
 use windows/datetimeapi
 use windows/libloaderapi
-use windows/winbase
 use windows/winuser
 use windows/windef
 use win/print
@@ -60,16 +58,6 @@ export fn main() {
     print.print_int(winuser.CheckMenuItem(m, 7, 0))
     print.print_int(winuser.CheckMenuItem(m, 99, 8))
     print.print_int(bit(winuser.DestroyMenu(m) != 0))
-
-    // GlobalFree answers none when it freed the block: the block it did not
-    // free is its result, absent on success
-    case winbase.GlobalAlloc(64, 16) { // GMEM_FIXED | GMEM_ZEROINIT
-        'some(g) -> {
-            ignore(print.print_int(1))
-            ignore(print.print_int(bit(!present(winbase.GlobalFree('some(g))))))
-        }
-        'none -> ignore(print.print_int(0))
-    }
 
     var b := array { 0 : _ ∈ 0..15 }
     n = datetimeapi.GetDateFormatA(127, 0, 'none, "yyyy", b, 16) // LOCALE_INVARIANT

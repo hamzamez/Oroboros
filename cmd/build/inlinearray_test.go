@@ -51,18 +51,20 @@ use windows/errhandlingapi
 
 fn strlen(t) { loop i = 0 { i >= len(t) -> i; t[i] == 0 -> i; else -> again(i + 1) } }
 
+// the first file's two names, read through the target's search (winscope-2026-12-07)
+fn first(acc, d) {
+    (n, a, b, c, e) = acc
+    if n == 0 { (1, len(d.cFileName), strlen(d.cFileName), d.cFileName[8], len(d.cAlternateFileName)) } else { (n + 1, a, b, c, e) }
+}
+
 export fn main() {
-    (d, h) = fileapi.FindFirstFileA("C:/Windows/System32/kernel32.d*")
-    case h {
-        'none -> { print.print_int(0 - errhandlingapi.GetLastError()); 0 }
-        'some(s) -> {
-            print.print_int(len(d.cFileName))
-            print.print_int(strlen(d.cFileName))
-            print.print_int(d.cFileName[8])
-            print.print_int(len(d.cAlternateFileName))
-            ignore(fileapi.FindClose(s))
-            0
-        }
+    (n, a, b, c, e) = fileapi.search("C:/Windows/System32/kernel32.d*", (0, 0, 0, 0, 0), first)
+    if n == 0 { print.print_int(0 - errhandlingapi.GetLastError()); 0 } else {
+        print.print_int(a)
+        print.print_int(b)
+        print.print_int(c)
+        print.print_int(e)
+        0
     }
 }
 `

@@ -371,6 +371,9 @@ type Module struct {
 	// private says a target module's member is the target's own (TargetTheory.Hides): a module the target did not
 	// contribute may not name it
 	private func(path, name string) bool
+	// member says the target declares a bare name in this module's own block (TargetTheory.Member): a module's
+	// symbols are in scope inside it, a host operation as a definition (ADR 0021)
+	member func(name string) bool
 }
 
 // qualify joins a module path to a local name. The root module has no path, so
@@ -1245,6 +1248,11 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		if _, ok := m.Defs[t.Name]; ok {
 			return Name(m.qualified(t.Name)), nil
 		}
+		// A MODULE'S OWN HOST OPERATION IS IN SCOPE INSIDE IT (ADR 0021: a module is one theory, its symbols its
+		// definitions' and its declarations' alike): a target's definition names its sibling FindClose bare
+		if m.member != nil && !bound[t.Name] && m.member(t.Name) && !PlantOwnHostUnbound {
+			return Name(qualify(m.Path, t.Name)), nil
+		}
 		if m.hidden != nil && m.hidden(t.Name) {
 			// the same refusal on a target that holds the name and on one that
 			// does not: R_T is not in the program's signature, so to the program
@@ -1279,6 +1287,10 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 	}
 	return &Term{Kind: KApp, Kids: kids}, nil
 }
+
+// PlantOwnHostUnbound leaves a module's own host operation unbound inside it, as before: a target's definition could not
+// name its sibling declaration bare (TestATargetsDefinitionNamesItsSiblingBare).
+var PlantOwnHostUnbound bool
 
 // constructor is ρ_m on a constructor's spelling — the rule `resolve` applies to
 // every other name, applied to a `case` pattern (sumRef). `c` is looked up in

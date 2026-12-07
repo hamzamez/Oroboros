@@ -834,6 +834,11 @@ func buffers(tg *emit.Target, f *Func) []bool {
 				case OSet, OInsert, ONew, ONewMap:
 					set(s.Res[0], true)
 				case OCall:
+					// A MAP'S GROWTH (ADR 0215): the table's successor, a buffer where the table is one
+					if (s.Name == "map-grow" || s.Name == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 {
+						set(s.Res[0], b[s.Args[0]])
+						break
+					}
 					if p := tg.Prims[s.Name]; p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
 						// b′, the lent buffer's last version, is the buffer
 						// still, in the scope that lent it (lend.go)

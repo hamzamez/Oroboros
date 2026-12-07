@@ -99,6 +99,8 @@ type outliner struct {
 	erased map[*Func]map[V]V
 	// dbl is, of each function, the double word's values, which no block hands across its boundary (doubleCrosses)
 	dbl map[*Func]map[V]bool
+	// bufs is, of each function, its live buffers (typing.go's buffers)
+	bufs map[*Func][]bool
 }
 
 // guard says a statement is a comparison: the language's, or a host's the verifier reads as one (callRel), pure, so made again where
@@ -223,7 +225,7 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 			if marked(body) {
 				continue // a block below it is a call first
 			}
-			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) || o.doubleCrosses(f, r, end, body) {
+			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) || o.doubleCrosses(f, r, end, body) || o.yieldsBuffer(f, r, end, body) {
 				r.Stmts = append(append(r.Stmts[:at:at], r.Stmts[at+1:end]...), r.Stmts[end+1:]...)
 				again = true
 				break
@@ -853,6 +855,157 @@ func (o *outliner) repOf(t string) string {
 	}
 	return out
 }
+
+// A FRESH BUFFER STORED INTO AFTER THE BLOCK IS NO FUNCTION'S RESULT: a table a function returns is frozen to its caller,
+// unless it is a lent buffer handed back, which the call carries (lend.go). So a block whose result is a live buffer the
+// block may have allocated, and that what follows stores into (a map's grown table, ADR 0215, the old table or a fresh one,
+// claimed in place next), stays where it is: W7 would refuse the store into the call's result. Any other buffer result is
+// outlined as before. PlantBufferOutlined outlines it anyway, and W7 refuses the caller's store.
+func (o *outliner) yieldsBuffer(f *Func, r *Region, end int, body []Stmt) bool {
+	if PlantBufferOutlined {
+		return false
+	}
+	if o.bufs == nil {
+		o.bufs = map[*Func][]bool{}
+	}
+	if o.bufs[f] == nil {
+		o.bufs[f] = buffers(o.tg, f)
+	}
+	rest := &Region{Stmts: r.Stmts[end+1:], T: r.T, Args: r.Args, Cond: r.Cond, Then: r.Then, Else: r.Else}
+	for i := range body {
+		for _, v := range body[i].Res {
+			if int(v) < len(o.bufs[f]) && o.bufs[f][v] && storedInto(rest, v) && bornIn(body, v) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// bornIn says v may be storage the block allocates: traced back through stores, ascriptions, joins, loops and π's, it
+// reaches a table made there. A lent buffer handed back reaches only its parameter, which a lending call carries (lend.go).
+func bornIn(body []Stmt, v V) bool {
+	src := map[V][]V{}
+	born := map[V]bool{}
+	exits := func(x *Region, res []V) {
+		var w func(x *Region)
+		w = func(x *Region) {
+			if x.T == TYield || x.T == TBreak || x.T == TContinue {
+				for k, a := range x.Args {
+					if k < len(res) {
+						src[res[k]] = append(src[res[k]], a)
+					}
+				}
+			}
+			if x.T == TBranch {
+				w(x.Then)
+				w(x.Else)
+			}
+		}
+		w(x)
+	}
+	var walk func(x *Region)
+	walk = func(x *Region) {
+		for _, p := range x.Pis {
+			src[p.V] = append(src[p.V], p.Of)
+		}
+		for i := range x.Stmts {
+			d := &x.Stmts[i]
+			switch {
+			case d.Op == ONew || d.Op == ONewMap || d.Op == OBuild || d.Op == OBuildMap || d.Op == OArray || d.Op == OTabulate ||
+				d.Op == OCall && (d.Name == "alloc" || d.Name == "alloc-raw"):
+				for _, r := range d.Res {
+					born[r] = true
+				}
+			case (d.Op == OSet || d.Op == OInsert || d.Op == OThe || d.Op == OFreeze) && len(d.Args) > 0 && len(d.Res) > 0:
+				src[d.Res[0]] = append(src[d.Res[0]], d.Args[0])
+			case d.Op == OIf:
+				for _, sub := range d.Sub {
+					exits(sub, d.Res)
+				}
+			case d.Op == OLoop && len(d.Sub) > 0:
+				for k, a := range d.Args {
+					if k < len(d.Sub[0].Params) {
+						src[d.Sub[0].Params[k]] = append(src[d.Sub[0].Params[k]], a)
+					}
+				}
+				exits(d.Sub[0], d.Res)
+			}
+			for _, sub := range d.Sub {
+				walk(sub)
+			}
+		}
+		if x.T == TBranch {
+			walk(x.Then)
+			walk(x.Else)
+		}
+	}
+	walk(&Region{Stmts: body, T: TYield})
+	seen := map[V]bool{}
+	for todo := []V{v}; len(todo) > 0; {
+		x := todo[0]
+		todo = todo[1:]
+		if seen[x] {
+			continue
+		}
+		seen[x] = true
+		if born[x] {
+			return true
+		}
+		todo = append(todo, src[x]...)
+	}
+	return false
+}
+
+// storedInto says r stores into v: a `set` or an insert of v or of a π of it. (A loop's parameter v starts is a buffer to
+// W7 of its own, where its `continue` brings a store's result.)
+func storedInto(r *Region, v V) bool {
+	same := map[V]bool{v: true}
+	for grew := true; grew; {
+		grew = false
+		var walk func(x *Region)
+		walk = func(x *Region) {
+			for _, p := range x.Pis {
+				if same[p.Of] && !same[p.V] {
+					same[p.V], grew = true, true
+				}
+			}
+			for i := range x.Stmts {
+				d := &x.Stmts[i]
+				for _, sub := range d.Sub {
+					walk(sub)
+				}
+			}
+			if x.T == TBranch {
+				walk(x.Then)
+				walk(x.Else)
+			}
+		}
+		walk(r)
+	}
+	found := false
+	var walk func(x *Region)
+	walk = func(x *Region) {
+		for i := range x.Stmts {
+			d := &x.Stmts[i]
+			if (d.Op == OSet || d.Op == OInsert) && len(d.Args) > 0 && same[d.Args[0]] {
+				found = true
+			}
+			for _, sub := range d.Sub {
+				walk(sub)
+			}
+		}
+		if x.T == TBranch {
+			walk(x.Then)
+			walk(x.Else)
+		}
+	}
+	walk(r)
+	return found
+}
+
+// PlantBufferOutlined outlines a block whose result is stored into after it, as before ADR 0215 met one.
+var PlantBufferOutlined bool
 
 // hullType is the least set of both, where they differ only in their ranges' ends.
 func hullType(a, b string) string {

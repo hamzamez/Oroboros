@@ -952,8 +952,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   parity with hand-written code. Last full benchmark [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md),
   on four targets: geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978 (against
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
-  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, 12.2× explained (a
-  map's storage sized by its capacity claim, 1.07× at `map(2^12)`; its working set flat since [keysrelease](gauntlet/results/keysrelease-2026-12-07.md), a word copied only where the map keeps it since [wordview](gauntlet/results/wordview-2026-12-07.md)); G3's tally waits on the same
+  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, **1.32×** since
+  [mapgrow](gauntlet/results/mapgrow-2026-12-07.md) (a map's table grown with its contents, ADR 0215; a word copied only where the map keeps it, [wordview](gauntlet/results/wordview-2026-12-07.md); its working set flat, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md)), 12.9× at first; G3's tally waits on the same
   map; G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime
   (`lib/rt/i686.ll`, ADR 0123), written by `bash gauntlet/regen.sh` and regenerated and compared by
@@ -961,7 +961,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
 - **Provability**, by the evaluator since the switch (2026-12-05), each instance counted, a definition inlined at each call
   counted at each (5(c), once per definition, is plan item 5): **15,569 of 15,571** integer operations proven inside their
   target's word, the two left a host map's count (`wordcount` on Go and the JVM; 17,770 of 17,772 until a codec's width was static, ADR 0213,
-  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,404 of 2,727** loops proven to terminate (the two the drop glue of a map keyed by strings adds, proven, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md))
+  the 2,237 operations on it gone, [rangeset](gauntlet/results/rangeset-2026-12-06.md)); **2,425 of 2,748** loops proven to terminate (the two the drop glue of a map keyed by strings adds, proven, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md); and the 21 of a map's growth, proven, [mapgrow](gauntlet/results/mapgrow-2026-12-07.md))
   (G4 on windows' wordcount-win.oro, new on four targets, adds 36 operations and 31 loops, [g4win](gauntlet/results/g4win-2026-12-07.md); 2,564 of 2,885 until ADR 0214: on windows ι's loops are counted once a function where a definition is kept, 5(c)'s rule for the
   terms, [factor](gauntlet/results/factor-2026-12-06.md)). The 323 left are 320 and wordcount-win's three, which were 321: the old compiler's 318 below, four fewer, and seven
   more counts of five windows programs' kept loops, inlined and counted at each call (`cmp`, `roundtrip`, `bsearch`, `twosum`, `pe`;
@@ -1473,6 +1473,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A normal form is the evaluator's residual, read back in J: `cmd/oro` stages each export by the evaluator to IR_A and reifies it into a core term printed by `core.ShowTerm` (NbE); a value bound where the residual needs it (ADR 0071 read backwards); built, normalform-2026-12-05, with the laws of a Boolean choice and its commuting conversions in the evaluator; the old reducer's deletion next | [0212](docs/decisions/0212-a-normal-form-is-the-evaluators-residual-read-back-in-j.md) |
 | A range is a static set, `lo..hi` {k : lo ≤ k ≤ hi}, ∅ where lo > hi: erased by staging wherever it is (bound, passed, a loop's unchanging variable, a choice staging decides), refused where it would reach run time (a run-time choice of ranges, a run-time end) and ∅ has no `inf` or `sup`; Law S as erasure, sets as data (reflection) a maybe | [0213](docs/decisions/0213-a-range-is-a-static-set-and-erased-or-refused.md) |
 | Legality per instance, representation per shape: legality decided on each entry inlined; on LLVM a definition of several calls of one class in one entry (the word's values, no truth value read) kept as one function at the hull of its calls' facts; the entry staged again deciding nothing, its claims believed, its operations held by their application's node, its kept calls owing nothing; P4's net and the first staging continued where anything fails | [0214](docs/decisions/0214-legality-per-instance-representation-per-shape.md) |
+| A map's table grows with its contents, its capacity a bound: `map-grow` before each insert's claim, doubling past load ½ from at most 16 slots and never past `os.max_len`, a move to the release pass; a block whose fresh buffer result is stored into after it is not outlined | [0215](docs/decisions/0215-a-maps-table-grows-with-its-contents.md) |
 
 ## Build commands
 

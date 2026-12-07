@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 336 planted faults, registered so that a memo can key on the active ones.
+// 339 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressBorrows":               &PlantAddressBorrows,
@@ -34,6 +34,7 @@ func init() {
 		"PlantBoundaryClassFree":            &PlantBoundaryClassFree,
 		"PlantBoundaryTableUnasked":         &PlantBoundaryTableUnasked,
 		"PlantBoundedAboveTheWordIsTheWord": &PlantBoundedAboveTheWordIsTheWord,
+		"PlantBufferOutlined":               &PlantBufferOutlined,
 		"PlantCStmtUUnconverted":            &PlantCStmtUUnconverted,
 		"PlantCStmtUnconverted":             &PlantCStmtUnconverted,
 		"PlantCallArgsEscape":               &PlantCallArgsEscape,
@@ -122,6 +123,7 @@ func init() {
 		"PlantGlobalClassWord":              &PlantGlobalClassWord,
 		"PlantGlobalFactsDeclared":          &PlantGlobalFactsDeclared,
 		"PlantGlobalNotLifted":              &PlantGlobalNotLifted,
+		"PlantGrowEscapes":                  &PlantGrowEscapes,
 		"PlantGuardDiffAnyOther":            &PlantGuardDiffAnyOther,
 		"PlantGuardZoneUnrecorded":          &PlantGuardZoneUnrecorded,
 		"PlantHandleEqAsInteger":            &PlantHandleEqAsInteger,
@@ -157,6 +159,7 @@ func init() {
 		"PlantLoopExitUnreleased":           &PlantLoopExitUnreleased,
 		"PlantLoopThresholdFault":           &PlantLoopThresholdFault,
 		"PlantMapElemUnread":                &PlantMapElemUnread,
+		"PlantMapGrowNone":                  &PlantMapGrowNone,
 		"PlantMapKeyUnchecked":              &PlantMapKeyUnchecked,
 		"PlantMapLenPiKept":                 &PlantMapLenPiKept,
 		"PlantMapLengthNoUse":               &PlantMapLengthNoUse,

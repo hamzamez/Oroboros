@@ -381,7 +381,10 @@ module lang {
     // the cell count, build-map's realization: build-map(c) is build(cells(c))
     // and one cell more, the last, which holds |dom m|: a new key's insert adds one to it,
     // so `len` is one load (words-2026-11-30: counted from the flags, it was asked per word)
-    fn map_cells(c ∈ Nat) (4..3 * 2^46 + 1) { 3 * map_slots(c) + 1 }
+    fn map_cells(c ∈ Nat) (4..3 * 2^46 + 1) { 3 * map_start(c) + 1 }
+    // THE SLOTS A MAP STARTS WITH (ADR 0215): its table grows with its contents, so a fresh map takes at most 16, the
+    // capacity's slots(c) a bound the growth never passes; a literal, which claims its slots without growing, all of them
+    fn map_start(c ∈ Nat) (1..2^46) { if map_slots(c) > 16 { 16 } else { map_slots(c) } }
     // the slot count, read off the table: len(t) = 3n + 1 by construction. LLVM's
     // sdiv, whose domain a divisor of 3 decides (b ≠ 0, b ≠ −1), and for
     // len(t) ≥ 0 truncation is the floor, which drops the count's cell
@@ -513,7 +516,7 @@ module lang {
     // A LITERAL, map { k : v, … }: its capacity is its size (maps.md §6), its
     // table filled by one loop, so one probe site whatever its size.
     fn map_of(ks ∈ Array(Int), vs ∈ Array(Int)) {
-        var t := array { 0 : _ ∈ 0..map_cells(len(ks)) - 1 }
+        var t := array { 0 : _ ∈ 0..3 * map_slots(len(ks)) }
         loop i = 0 {
             i >= len(ks) -> t
             else -> { map_put(t, ks[i], map_at(vs, i)); again(i + 1) }
@@ -531,7 +534,7 @@ module lang {
     // (2 + 2⁸)·2⁴⁶ + 2⁸, so x + j stays far inside the word.
 
     // the cell count: build-map(c) is build(cells_w(c, w))
-    fn mapw_cells(c ∈ Nat, w ∈ 1..2^8) (4..(2 + 2^8) * 2^46 + 1) { (2 + w) * map_slots(c) + 1 }
+    fn mapw_cells(c ∈ Nat, w ∈ 1..2^8) (4..(2 + 2^8) * 2^46 + 1) { (2 + w) * map_start(c) + 1 }
     // the slot count, len(t) = (2 + w)·n + 1 by construction
     fn mapw_n(t ∈ Array(Int), w ∈ 1..2^8) (Int) { llvm.sdiv(len(t), 2 + w) }
 
@@ -665,6 +668,80 @@ module lang {
         }
     }
 
+    // ---- A MAP'S TABLE GROWS WITH ITS CONTENTS (ADR 0215). An insert first grows a table the new key could carry past
+    // load ½: twice the slots, each used one reinserted by its key's hash, the count carried, the old table's storage given
+    // back. The rehash is the identity on the abstraction d, and linear probing into a fresh table leaves no gap before a key
+    // it stored, so every term above reads the grown table as it read the old. s is the slot's span, 2 + w. An insert is
+    // allowed only while len(m) < c (ADR 0121), so a table grows only while n < 2(len(m) + 1) ≤ slots(c); and never past
+    // os.max_len, as `cat`'s join, which stops it short of slots(c) for no program: `map(c)` had made slots(c) slots at once,
+    // its size decided inside that bound.
+
+    // where a key of hash h goes in a fresh table of m slots: its probe's first empty slot, which exists, the table being
+    // at most half full
+    fn map_free(u ∈ Array(Int), s ∈ 3..2^9, m ∈ 1..2^46, h ∈ Int) (0..2^46) {
+        loop i = 0 {
+            i >= m -> 0
+            map_at(u, s * map_slot(m, h, i)) == 0 -> map_slot(m, h, i)
+            else -> again(i + 1)
+        }
+    }
+    // a map keyed by integers: a key is its own hash, as map_put's and mapw_claim's probes have it
+    fn mapw_grow(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
+        n = llvm.sdiv(len(t), s)
+        c = map_at(t, len(t) - 1)
+        m = if n < 1 || n >= 2^45 { 1 } else { 2 * n }
+        z = s * m
+        case {
+            n < 1 || n >= 2^45 || c < 0 || c >= 2^46 || 2 * (c + 1) <= n || z >= os.max_len() -> t
+            else -> {
+                var u := array { 0 : _ ∈ 0..z }
+                loop i = 0 {
+                    i >= n -> ()
+                    map_at(t, s * i) == 0 -> again(i + 1)
+                    else -> {
+                        x = map_free(u, s, m, map_at(t, s * i + 1))
+                        loop j = 0 {
+                            j >= s -> ()
+                            else -> { map_w(u, s * x + j, map_at(t, s * i + j)); again(j + 1) }
+                        }
+                        again(i + 1)
+                    }
+                }
+                map_w(u, len(u) - 1, c)
+                r = release(llvm.table_address(t), len(t), 8)
+                u
+            }
+        }
+    }
+    // a map keyed by strings: a key's hash is its bytes' FNV-1a, read at its cell's address, as maps_claim's probe has it
+    fn maps_grow(t ∈ Array(Int), s ∈ 3..2^9) (Array(Int)) {
+        n = llvm.sdiv(len(t), s)
+        c = map_at(t, len(t) - 1)
+        m = if n < 1 || n >= 2^45 { 1 } else { 2 * n }
+        z = s * m
+        case {
+            n < 1 || n >= 2^45 || c < 0 || c >= 2^46 || 2 * (c + 1) <= n || z >= os.max_len() -> t
+            else -> {
+                var u := array { 0 : _ ∈ 0..z }
+                loop i = 0 {
+                    i >= n -> ()
+                    map_at(t, s * i) == 0 -> again(i + 1)
+                    else -> {
+                        x = map_free(u, s, m, maps_hash(maps_key(t, s * i + 1)))
+                        loop j = 0 {
+                            j >= s -> ()
+                            else -> { map_w(u, s * x + j, map_at(t, s * i + j)); again(j + 1) }
+                        }
+                        again(i + 1)
+                    }
+                }
+                map_w(u, len(u) - 1, c)
+                r = release(llvm.table_address(t), len(t), 8)
+                u
+            }
+        }
+    }
+
     // THE ORDER ON STRINGS, its bytes' (ADR 0187): is a below b
     fn maps_less(a ∈ String, b ∈ String) (Bool) {
         x = str.utf8(a)
@@ -728,7 +805,7 @@ module lang {
     }
     // a literal, as map_of
     fn maps_of(ks ∈ Array(String), vs ∈ Array(Int)) {
-        var t := array { 0 : _ ∈ 0..mapw_cells(len(ks), 1) - 1 }
+        var t := array { 0 : _ ∈ 0..3 * map_slots(len(ks)) }
         loop i = 0 {
             i >= len(ks) -> t
             else -> { x = maps_claim(t, ks[i], 1); mapw_set(t, x, 0, map_at(vs, i)); again(i + 1) }

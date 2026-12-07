@@ -166,6 +166,9 @@ module llvm {
     // `inttoptr`, the pointer at an integer: total, and its result is an address, which no
     // program has (ADR 0084 item 5; core/address.go). A target's term says whose it is.
     fn pointer(a ∈ -2^63..2^63-1) (ptr) pure { host expr "inttoptr ${a} to ptr" }
+    // a table's storage, the identity on the representation: what this layer's own terms give back to the allocator (a
+    // map's grown-out table, ADR 0215); a program has no `ptr` (core/address.go)
+    fn table_address(t ∈ Array(Int)) (ptr) pure { host expr "getelementptr i8, ${t}, i64 0" }
     fn pointer_of(a ∈ 0..2^64-1) (ptr) pure { host expr "inttoptr ${a} to ptr" }
     // THE ALL-ONES POINTER at the triple's width: Win32's INVALID_HANDLE_VALUE,
     // (HANDLE)−1 (ADR 0112). `inttoptr` of −1 truncates to the pointer's width,

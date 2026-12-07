@@ -7975,3 +7975,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - emitted text changed — `examples/map/words.oro windows`
 - emitted text changed — `examples/native/wordcount-win.oro windows`
+
+## 2026-12-07 — on 66060132, with uncommitted changes
+
+**Reason:** a map's table grows with its contents, its capacity a bound (ADR 0215, mapgrow-2026-12-07): the four windows map programs, their answers Go's; G4 12.2x -> 1.32x its C; loops 2,425 of 2,748, the grow terms' proven
+
+1091 runs: 735 emitted, 356 refused; 15569 of 15571 integer operations bounded, 2425 of 2748 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- emitted text changed — `examples/map/collatz.oro windows`
+- compiler output changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- compiler output changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`
+- compiler output changed — `examples/native/wordcount-win.oro windows`

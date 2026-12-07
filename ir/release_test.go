@@ -207,11 +207,12 @@ func TestAMoveTheLoopLeavesIsReleased(t *testing.T) {
 	if frees == 0 {
 		t.Errorf("the map's table: want a release, got none")
 	}
+	// (the grow term gives the old table back itself, ADR 0215: its frees are no release of the pass's)
 	PlantMoveInLoopRefused = true
-	frees, err = releaseEntry(t, mapSrc)
+	old, err := releaseEntry(t, mapSrc)
 	PlantMoveInLoopRefused = false
-	if err != nil || frees != 0 {
-		t.Errorf("under the old rule: want no release, got %d, %v", frees, err)
+	if err != nil || old >= frees {
+		t.Errorf("under the old rule: want fewer frees than %d, got %d, %v", frees, old, err)
 	}
 }
 
@@ -331,7 +332,7 @@ const literalKeySrc = "export fn count(src ∈ Array(0..127)) (0..2^40) where le
 // that found it, a new one is moved into its cell, and the map's drop glue releases its keys; the keys read out are
 // borrows the map outlives. THE PLANTED FAULTS that leak each count fewer frees: the address an escape (no key moved),
 // no release at the probe's other exits, the slot's span lost (no drop glue), a π registered late (keys(m)'s table
-// escaped). Those that would free a live key are refused by W11: a drop glue over a literal key, the key read out as
+// escaped), a map's growth read as any call answering a table (the map escapes). Those that would free a live key are refused by W11: a drop glue over a literal key, the key read out as
 // no one's (the map released before the keys' last use), a release at the probe's exit that moved the word.
 func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 	// the word copied where it is made, so that it meets the probe's exits (copysink.go makes the copy only where it is
@@ -350,6 +351,7 @@ func TestAMapsKeysAreReleasedWithIt(t *testing.T) {
 		{"no release at the probe's other exits", &PlantLoopExitUnreleased},
 		{"the slot's span lost", &PlantKeyStrideLost},
 		{"a π registered late", &PlantPiLate},
+		{"a map's growth an escape", &PlantGrowEscapes},
 	} {
 		*c.plant = true
 		n, err := releaseEntry(t, keysSrc)

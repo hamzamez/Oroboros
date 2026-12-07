@@ -463,6 +463,13 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 					}
 					continue
 				}
+				// A MAP'S GROWTH IS A MOVE (ADR 0215): its result is the table's successor wherever its storage now lies, as a
+				// `set`'s is; the old storage, where it grew, is given back inside the term
+				if (s.Name == "map-grow" || s.Name == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 && (!PlantGrowEscapes || c.w11) {
+					add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
+					edge(s.Res[0], s.Args[0])
+					continue
+				}
 				// AN ADDRESS OUTLIVES ITS CALL: `ptrtoint` (llvm/str.address, a map's key cell)
 				// hands the storage to whatever holds the integer, so its argument escapes;
 				// read as the borrow every other call's argument is, the key is released while
@@ -1649,6 +1656,9 @@ var PlantLoopExitUnreleased bool
 
 // PlantLoopExitAnyRelease releases the value at every exit of such a loop, the one that moved it too, and W11 refuses it.
 var PlantLoopExitAnyRelease bool
+
+// PlantGrowEscapes reads a map's growth as any call answering a table, its argument escaping: no map is released.
+var PlantGrowEscapes bool
 
 // PlantKeyNotMoved reads a key's address stored into a cell as an escape, as before containment-research step 2: no map
 // releases its keys (TestAMapsKeysAreReleasedWithIt).

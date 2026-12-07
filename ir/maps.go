@@ -124,6 +124,21 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		f.Types = append(f.Types, ty)
 		return v
 	}
+	// A MAP'S TABLE GROWS WITH ITS CONTENTS (ADR 0215): before an insert's claim, `map-grow(t, s)` (`maps-grow` for a key
+	// that is a string), the table's successor, realized after the release pass by lang's term
+	grow := func(out []Stmt, m V, span int) ([]Stmt, V) {
+		if PlantMapGrowNone {
+			return out, m
+		}
+		var sv V
+		out, sv = konst(out, span)
+		g := fresh(f.Types[m])
+		name := "map-grow"
+		if byString(m) {
+			name = "maps-grow"
+		}
+		return append(out, Stmt{Op: OCall, Name: name, Args: []V{m, sv}, Res: []V{g}}), g
+	}
 	call := func(out []Stmt, name string, args, res []V) []Stmt {
 		c, e := Instance(tg, helper(name))
 		if e != nil {
@@ -247,7 +262,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
 				t1, x := fresh(f.Types[s.Args[0]]), fresh("int")
-				out = call(out, probe(s.Args[0], "claim"), []V{s.Args[0], s.Args[1], w}, []V{t1, x})
+				var g V
+				out, g = grow(out, s.Args[0], 2+stride(s.Args[0]))
+				out = call(out, probe(s.Args[0], "claim"), []V{g, s.Args[1], w}, []V{t1, x})
 				cur := t1
 				for j, v := range s.Args[2:] {
 					var jv V
@@ -292,7 +309,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 			case s.Op == OInsert:
 				var v V
 				out, v = asCell(out, valueType(s.Args[0], 0), s.Args[2])
-				out = inline(out, "insert", []V{s.Args[0], s.Args[1], v}, s.Res)
+				var g V
+				out, g = grow(out, s.Args[0], 3)
+				out = inline(out, "insert", []V{g, s.Args[1], v}, s.Res)
 			case s.Op == ORead:
 				res, the := ascribed(s.Args[0], s.Res[1:])
 				out = inline(out, "read", s.Args, append([]V{s.Res[0]}, res...))
@@ -372,6 +391,10 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	f.facts = nil
 	return count, nil
 }
+
+// PlantMapGrowNone inserts with no growth: a map's table keeps the 16 slots it starts with, and a map holding more keys
+// answers wrongly (cmd/build's TestAMapsTableGrowsWithItsContents).
+var PlantMapGrowNone bool
 
 // PlantKeyStrideLost records no slot's stride: a map keyed by strings is then released shallow, its keys leaked
 // (TestAMapsKeysAreReleasedWithIt).

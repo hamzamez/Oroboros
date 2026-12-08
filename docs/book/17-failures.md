@@ -279,31 +279,31 @@ export fn quarter(n ∈ 0..1000000) (result.Result(Int, Int)) {
 <!-- gen go docs/book/code/fail/quarter.oro -->
 ```go
 func FailQuarter(v0 int) (int, int, int) {
+    v4 := ((v0 & 1) == 0)
     var v5 int
-    var v6 int
-    var v7 int
-    if ((v0 & 1) == 0) {
-        v5, v6, v7 = 0, (v0 >> 1), 0
+    if v4 {
+        v5 = (v0 >> 1)
     } else {
-        v5, v6, v7 = 1, 0, v0
+        v5 = 0
     }
-    if (v5 == 0) {
-        if ((v6 & 1) == 0) {
-            return 0, (v6 >> 1), 0
+    if v4 {
+        if ((v5 & 1) == 0) {
+            return 0, (v5 >> 1), 0
         }
-        return 1, 0, v6
+        return 1, 0, v5
     }
-    return 1, 0, v7
+    return 1, 0, v0
 }
 ```
 
-Read it with chapter 11 §11.9 in hand. `v5` is the first `half`'s tag, 0 for `'ok` and 1 for
-`'err`, and `v6` and `v7` are what each carries. Two tests of "is it even?", which the problem
-requires, one test of the tag, which is the `try`, and three `return`s. No result was allocated
-and nothing was thrown: a `Result` inside a function is a few local integers, and a failure
-leaving the function is an ordinary `return` of three values. A hand-written Go version would
-save the tag test by returning from inside the first `if`; the end of chapter 11 says why this
-compiler does not yet. Against what an exception costs, the difference is small change.
+Read it with chapter 11 §11.9 in hand. `v4` is the first test of evenness, and it is also the
+first `half`'s tag: `'ok` where it holds, so the `try` is `if v4` again. `v5` is what that `'ok`
+carries. Two tests of "is it even?", which the problem requires, the first read twice, and three
+`return`s. No result was allocated and nothing was thrown: a `Result` inside a function is at
+most a few local integers, and a failure leaving the function is an ordinary `return` of three
+values. A hand-written Go version would read `v4` once, returning from inside the first `if`;
+the end of chapter 11 says why this compiler does not yet. Against what an exception costs, the
+difference is small change.
 
 The result exists only at the export's edge, as chapter 11's tag and slots: 0 or 1 for
 `'ok` or `'err`, a slot for the answer, a slot for the reason.
@@ -505,15 +505,15 @@ export fn or_zero(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/ignore.oro -->
 ```go
 func FailOrZero(v0 int) int {
+    v4 := ((v0 & 1) == 0)
     var v5 int
-    var v6 int
-    if ((v0 & 1) == 0) {
-        v5, v6 = 0, (v0 >> 1)
+    if v4 {
+        v5 = (v0 >> 1)
     } else {
-        v5, v6 = 1, 0
+        v5 = 0
     }
-    if (v5 == 0) {
-        return v6
+    if v4 {
+        return v5
     }
     return 0
 }
@@ -553,38 +553,30 @@ export fn must(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/must.oro -->
 ```go
 func FailMust(v0 int) int {
+    v4 := ((v0 & 1) == 0)
     var v5 int
-    var v6 int
-    if ((v0 & 1) == 0) {
-        v5, v6 = 0, (v0 >> 1)
+    if v4 {
+        v5 = (v0 >> 1)
     } else {
-        v5, v6 = 1, 0
+        v5 = 0
     }
-    if (v5 == 0) {
+    if v4 {
     } else {
         panic("an even number is expected")
     }
-    return v6
+    return v5
 }
 ```
 
 <!-- gen browser docs/book/code/fail/must.oro -->
 ```js
 export function failMust(v0) {
-    let v5;
-    let v6;
-    if (((v0 & 1) === 0)) {
-        v5 = 0;
-        v6 = (v0 >> 1);
-    } else {
-        v5 = 1;
-        v6 = 0;
-    }
-    if ((v5 === 0)) {
+    const v4 = ((v0 & 1) === 0);
+    if (v4) {
     } else {
         throw new Error("an even number is expected");
     }
-    return v6;
+    return (v4 ? (v0 >> 1) : 0);
 }
 ```
 
@@ -841,13 +833,7 @@ func FailSave(v0 string, v1 []byte) int {
     } else {
         v5 = 1
     }
-    var v10 int
     if (v5 == 0) {
-        v10 = 0
-    } else {
-        v10 = 1
-    }
-    if (v10 == 0) {
         return 0
     }
     return 1
@@ -859,7 +845,7 @@ func FailSave(v0 string, v1 []byte) int {
 export function failSave(v0, v1) {
     let v2;
     try { fs.writeFileSync(v0, Buffer.from(v1)); v2 = null; } catch (e) { v2 = e; }
-    if ((((((v2 === null) ? 0 : 1) === 0) ? 0 : 1) === 0)) {
+    if ((((v2 === null) ? 0 : 1) === 0)) {
         return 0;
     }
     return 1;
@@ -954,36 +940,34 @@ export fn code(n ∈ 0..1000000) (Int) {
 ```go
 func FailCode(v0 int) int {
     var v3 int
-    var v4 int
-    var v5 int
     if (v0 > 1000) {
-        v3, v4, v5 = 1, 0, 1
+        v3 = 1
     } else {
-        v3, v4, v5 = 0, v0, 0
+        v3 = 0
     }
-    var v15 int
-    var v16 int
-    var v17 int
-    if (v3 == 0) {
-        var v23 int
-        var v24 int
-        if ((v4 & 1) == 0) {
-            v23, v24 = 0, (v4 >> 1)
+    var v12 int
+    var v13 int
+    var v14 int
+    if (v0 <= 1000) {
+        v19 := ((v0 & 1) == 0)
+        var v20 int
+        if v19 {
+            v20 = (v0 >> 1)
         } else {
-            v23, v24 = 1, 0
+            v20 = 0
         }
-        if (v23 == 0) {
-            v15, v16, v17 = 0, v24, 0
+        if v19 {
+            v12, v13, v14 = 0, v20, 0
         } else {
-            v15, v16, v17 = 1, 0, 0
+            v12, v13, v14 = 1, 0, 0
         }
     } else {
-        v15, v16, v17 = 1, 0, v5
+        v12, v13, v14 = 1, 0, v3
     }
-    if (v15 == 0) {
-        return v16
+    if (v12 == 0) {
+        return v13
     }
-    if (v17 == 0) {
+    if (v14 == 0) {
         return -1
     }
     return -2
@@ -998,8 +982,8 @@ Then look at the Go. Two variants, a `try`, a function passed to `err_map`, a ne
 what is left of them is a handful of local integers, the tags and what they carry, and tests of
 those. No object, no allocation, no call: `err_map` and the function handed to it were run by
 the compiler. The whole apparatus of this chapter is a way of *writing down* which failures
-exist and where they go, and what runs is the tests the problem needed plus a tag compare per
-step.
+exist and where they go, and what runs is the tests the problem needed plus at most a tag
+compare per step.
 
 ---
 
@@ -1053,8 +1037,9 @@ passes it on with one word.
   found, exists, permission, other.
 - **Any variant can declare `success 'c` and `relevant`.** Name your domain's failures.
   `result.err_map` translates one kind of failure into another.
-- **It costs a tag compare inside a program**: a result is a few local integers, never an
-  object, and a failure leaving a function is a plain return.
+- **It costs at most a tag compare inside a program**: a result is a few local integers, never
+  an object, often none where the test that chose it is still at hand, and a failure leaving a
+  function is a plain return.
 
 ## Not built yet, and the decisions
 

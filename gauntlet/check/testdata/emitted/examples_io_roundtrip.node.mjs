@@ -80,38 +80,24 @@ export function genMain() {
 		v137 = 1;
 		v138 = v135;
 	}
-	let v144;
-	let v145;
-	if ((v137 === 0)) {
-		v144 = 0;
-		v145 = 0;
+	const v143 = (v137 === 0);
+	const v144 = (v143 ? 0 : (((v138.code === "ENOENT")) ? 0 : (((v138.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v138.code)) ? 2 : 3))));
+	const v160 = (v143 ? (((((String.fromCodePoint((48 + (((v134 % 10) + 0))))) + " ") + (String.fromCodePoint((48 + ((Math.trunc(v132[0] / 100) + 0)))))) + (String.fromCodePoint((48 + (((((Math.trunc(v132[0] / 10) + 0)) % 10) + 0)))))) + (String.fromCodePoint((48 + (((v132[0] % 10) + 0)))))) : ((v144 === 0) ? "not-found" : ((v144 === 1) ? "exists" : ((v144 === 2) ? "permission" : "other"))));
+	console.log(v160);
+	let v218, v219;
+	try { v218 = fs.readFileSync((v10 + ".missing")); v219 = null; } catch (e) { v218 = null; v219 = e; }
+	let v221;
+	let v222;
+	if ((v219 === null)) {
+		v221 = 0;
+		v222 = null;
 	} else {
-		v144 = 1;
-		v145 = (((v138.code === "ENOENT")) ? 0 : (((v138.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v138.code)) ? 2 : 3)));
+		v221 = 1;
+		v222 = v219;
 	}
-	const v163 = ((v144 === 0) ? (((((String.fromCodePoint((48 + (((v134 % 10) + 0))))) + " ") + (String.fromCodePoint((48 + ((Math.trunc(v132[0] / 100) + 0)))))) + (String.fromCodePoint((48 + (((((Math.trunc(v132[0] / 10) + 0)) % 10) + 0)))))) + (String.fromCodePoint((48 + (((v132[0] % 10) + 0)))))) : ((v145 === 0) ? "not-found" : ((v145 === 1) ? "exists" : ((v145 === 2) ? "permission" : "other"))));
-	console.log(v163);
-	let v221, v222;
-	try { v221 = fs.readFileSync((v10 + ".missing")); v222 = null; } catch (e) { v221 = null; v222 = e; }
-	let v224;
-	let v225;
-	if ((v222 === null)) {
-		v224 = 0;
-		v225 = null;
-	} else {
-		v224 = 1;
-		v225 = v222;
-	}
-	let v231;
-	let v232;
-	if ((v224 === 0)) {
-		v231 = 0;
-		v232 = 0;
-	} else {
-		v231 = 1;
-		v232 = (((v225.code === "ENOENT")) ? 0 : (((v225.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v225.code)) ? 2 : 3)));
-	}
-	console.log(((v231 === 0) ? "found" : ((v232 === 0) ? "not-found" : ((v232 === 1) ? "exists" : ((v232 === 2) ? "permission" : "other")))));
+	const v227 = (v221 === 0);
+	const v228 = (v227 ? 0 : (((v222.code === "ENOENT")) ? 0 : (((v222.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v222.code)) ? 2 : 3))));
+	console.log((v227 ? "found" : ((v228 === 0) ? "not-found" : ((v228 === 1) ? "exists" : ((v228 === 2) ? "permission" : "other")))));
 	return 0;
 }
 

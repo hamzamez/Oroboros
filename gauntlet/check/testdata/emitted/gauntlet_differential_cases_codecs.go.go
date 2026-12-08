@@ -23,81 +23,74 @@ func GenRun(v0 int) int {
 	v72 := (v54 ^ (((int(v6[4]) + (int(v6[5]) << 8)) + (int(v6[6]) << 16)) + (int(v6[7]) << 24)))
 	v111 := ((uint64(((((((int(v6[8]) + (int(v6[9]) << 8)) + (int(v6[10]) << 16)) + (int(v6[11]) << 24)) + (int(v6[12]) << 32)) + (int(v6[13]) << 40)) + (int(v6[14]) << 48))) + ((uint64(int(v6[15])) << 56))))
 	v113 := int(v6[3])
-	var v123 int
 	var v124 int
 	if ((0 <= v113) && (v113 <= 9)) {
-		v123, v124 = 0, v113
+		v124 = v113
 	} else {
-		v123, v124 = 1, 0
+		v124 = 77
 	}
-	var v132 int
-	if (v123 == 0) {
-		v132 = v124
-	} else {
-		v132 = 77
-	}
-	var v139 int = 0
-	var v140 int = 0
-	for ; ; v139 = (v139 + 1) {
-		if ((v139 < 8) && (v139 < 256)) {
-			v140 = (v140 + int(v6[(4 + v139)]))
+	var v131 int = 0
+	var v132 int = 0
+	for ; ; v131 = (v131 + 1) {
+		if ((v131 < 8) && (v131 < 256)) {
+			v132 = (v132 + int(v6[(4 + v131)]))
 			continue
 		}
 		break
 	}
-	v158 := len(v6)
-	v159 := make([]byte, v158)
-	var v162 int = 0
-	v163 := v159
-	for ; ; v162 = (v162 + 1) {
-		if (v162 >= v158) {
+	v150 := len(v6)
+	v151 := make([]byte, v150)
+	var v154 int = 0
+	v155 := v151
+	for ; ; v154 = (v154 + 1) {
+		if (v154 >= v150) {
 			break
 		}
-		v163[v162] = byte(int(v6[v162]))
+		v155[v154] = byte(int(v6[v154]))
 		continue
 	}
-	v174 := len(v6)
-	v175 := make([]byte, v174)
-	var v178 int = 0
-	v179 := v175
-	for ; ; v178 = (v178 + 1) {
-		if (v178 >= v174) {
+	v166 := len(v6)
+	v167 := make([]byte, v166)
+	var v170 int = 0
+	v171 := v167
+	for ; ; v170 = (v170 + 1) {
+		if (v170 >= v166) {
 			break
 		}
-		v179[v178] = byte(int(v6[v178]))
+		v171[v170] = byte(int(v6[v170]))
 		continue
 	}
-	var v193 int
+	var v185 int
 	if (len(v6) < 4) {
-		v193 = 0
+		v185 = 0
 	} else {
-		v197 := len(v163)
-		v198 := make([]byte, v197)
-		var v201 int = 0
-		v202 := v198
-		for ; ; v201 = (v201 + 1) {
-			if (v201 >= v197) {
+		v189 := len(v155)
+		v190 := make([]byte, v189)
+		var v193 int = 0
+		v194 := v190
+		for ; ; v193 = (v193 + 1) {
+			if (v193 >= v189) {
 				break
 			}
-			v202[v201] = byte(int(v163[v201]))
+			v194[v193] = byte(int(v155[v193]))
 			continue
 		}
-		var v214 int = 0
-		v215 := v202
-		for ; ; v214 = (v214 + 1) {
-			if (v214 < 4) {
-				v215[v214] = byte(((int(3735928559) >> (8 * v214)) & 255))
+		var v206 int = 0
+		v207 := v194
+		for ; ; v206 = (v206 + 1) {
+			if (v206 < 4) {
+				v207[v206] = byte(((int(3735928559) >> (8 * v206)) & 255))
 				continue
 			}
 			break
 		}
-		v193 = ((int(v215[0]) + (int(v215[3]) * 256)) + (int(v179[0]) * 65536))
+		v185 = ((int(v207[0]) + (int(v207[3]) * 256)) + (int(v171[0]) * 65536))
 	}
-	v246 := (v72 ^ int(((v111 >> 32))))
-	v250 := (v246 ^ (int(v111) & 4294967295))
-	v251 := (v250 ^ v132)
-	v252 := (v251 ^ v140)
-	v253 := (v252 ^ v193)
-	return (v253 & 4294967295)
+	v238 := (v72 ^ int(((v111 >> 32))))
+	v242 := (v238 ^ (int(v111) & 4294967295))
+	v243 := (v242 ^ v124)
+	v244 := (v243 ^ v132)
+	v245 := (v244 ^ v185)
+	return (v245 & 4294967295)
 }
 

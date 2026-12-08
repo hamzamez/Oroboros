@@ -773,6 +773,10 @@ func (e *ev) prim(name string, as []Val) Val {
 		}
 		return v
 	}
+	// after the sets' and sorts' checks and the fold: L4 is an identity on what passes them (join.go)
+	if v, ok := e.choiceEq(name, as); ok {
+		return v
+	}
 	if name == "=" && len(as) == 2 {
 		if v, ok := e.equal(as[0], as[1]); ok {
 			return v

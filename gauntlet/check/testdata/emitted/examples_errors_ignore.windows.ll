@@ -9,7 +9,7 @@ declare dllimport ptr @CreateFileA(ptr, i32, i32, ptr, i32, i32, ptr)
 
 define i64 @gen_save(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %v2 = call i64 @"os.WriteFile~f35285700a"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os.WriteFile~698663dd6d"(ptr %v0, ptr %v1)
   ret i64 0
 }
 
@@ -47,32 +47,27 @@ entry:
   ret i1 %v3
 }
 
-define internal i64 @"os.WriteFile~f35285700a"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"os.WriteFile~698663dd6d"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
-  %.s7 = alloca i64
   %v2 = call i64 @"os/host.writefile~755bb9232f"(ptr %v0, ptr %v1)
   %v4 = icmp eq i64 %v2, 0
   br i1 %v4, label %.then3, label %.else4
 .then3:
   store i64 0, ptr %.s6
-  store i64 0, ptr %.s7
   br label %.join5
 .else4:
-  store i64 1, ptr %.s6
-  store i64 %v2, ptr %.s7
+  store i64 %v2, ptr %.s6
   br label %.join5
 .join5:
   %v5 = load i64, ptr %.s6
-  %v6 = load i64, ptr %.s7
-  %v13 = icmp eq i64 %v5, 0
-  br i1 %v13, label %.then9, label %.else10
-.then9:
-  br label %.join11
-.else10:
-  %v17 = call i64 @"os.classify~8b2de75523"(i64 %v6)
-  br label %.join11
-.join11:
+  br i1 %v4, label %.then7, label %.else8
+.then7:
+  br label %.join9
+.else8:
+  %v14 = call i64 @"os.classify~8b2de75523"(i64 %v5)
+  br label %.join9
+.join9:
   ret i64 0
 }
 

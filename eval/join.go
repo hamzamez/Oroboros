@@ -1,9 +1,10 @@
 package eval
 
 import (
-	"oroboros/core"
 	"strings"
 
+	"oroboros/core"
+	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -458,14 +459,62 @@ func (e *ev) piOf(p, of ir.V) {
 
 // name is v's name here: what the arms around it know of it.
 func (e *ev) name(v ir.V) ir.V {
-	for {
-		w, ok := e.ren[v]
-		if !ok {
-			return v
+	for i := 0; ; i++ {
+		if w, ok := e.ren[v]; ok {
+			v = w
+			continue
 		}
-		v = w
+		// A φ READ WHERE ITS CONDITION IS KNOWN IS ITS ARM (L5, the book's finding 310): (c ? a : b) is a where c holds and b
+		// where it does not, a and b made before the choice and so in scope here. PlantPhiUnderConditionKept keeps the φ.
+		if pa, ok := e.phiArms[v]; ok && i < 64 && !PlantPhiUnderConditionKept {
+			if t, known := e.truthOf[pa.c]; known {
+				if a := pa.arm[map[bool]int{true: 0, false: 1}[t]]; a >= 0 {
+					v = a
+					continue
+				}
+			}
+		}
+		return v
 	}
 }
+
+// armsOf is an arm's value with each φ L5 reads as its arm read so, here where the arm's condition is known: the value is
+// lifted at the join, where it is not.
+func (e *ev) armsOf(v Val) Val {
+	out, _ := e.armsOf_(v)
+	return out
+}
+
+func (e *ev) armsOf_(v Val) (Val, bool) {
+	switch w := v.(type) {
+	case dyn:
+		if _, ok := e.phiArms[w.v]; ok {
+			if n := e.name(w.v); n != w.v {
+				return dyn{n}, true
+			}
+		}
+	case tup:
+		out := make([]Val, len(w.vs))
+		changed := false
+		for i, x := range w.vs {
+			y, ch := e.armsOf_(x)
+			out[i], changed = y, changed || ch
+		}
+		if changed {
+			return tup{out}, true
+		}
+	}
+	return v, false
+}
+
+// phiArm is a φ of a choice on c, each arm's value where it was made before the choice, −1 where not.
+type phiArm struct {
+	c   ir.V
+	arm [2]ir.V
+}
+
+// PlantPhiUnderConditionKept reads a φ as itself where its condition is known.
+var PlantPhiUnderConditionKept bool
 
 // general is a block's arguments as its code takes them: an integer constant a value, which the decision knows exactly and the code
 // does not, so that the calls of one definition at other integers are one code (the size dial's first setting, rewrite-research §3.4).
@@ -587,7 +636,19 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 					delete(e.truthOf, cv)
 				}
 			}()
-			v := f()
+			// a condition L4 made as c's negation says c too, its opposite
+			if c0, ok := e.negOf[cv]; ok {
+				was0, had0 := e.truthOf[c0]
+				e.truthOf[c0] = i != 0
+				defer func() {
+					if had0 {
+						e.truthOf[c0] = was0
+					} else {
+						delete(e.truthOf, c0)
+					}
+				}()
+			}
+			v := e.armsOf(f())
 			xs = append(xs, exit{r, v, e.store, e.ren})
 		})
 		if !r.closed {
@@ -611,6 +672,9 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	}
 	v, st, res := e.merge(xs, mark, e.store)
 	e.store = st
+	if !xs[0].r.closed && !xs[1].r.closed {
+		e.constChoices(v, xs[0].val, xs[1].val, cv, mark)
+	}
 	// A CHOICE OF TRUE AND FALSE IS ITS CONDITION (L2, the book's 5.10): `if c { true } else { false }` is c, where neither arm
 	// does anything else, no statement and no place written (the value's the one φ); `c && true` and `c || false` are D's such
 	// choices. PlantChoiceOfTruthKept keeps the choice.
@@ -830,3 +894,131 @@ func oneAtomEach(vs []Val) bool {
 // PlantMixedEntriesRefused refuses a list whose entries are a table and a scalar, as before
 // (TestEveryOneValueTypeEntersTheEmptyInterface).
 var PlantMixedEntriesRefused bool
+
+// constChoice is a φ of `if c { k₀ } else { k₁ }`, its arms integer constants.
+type constChoice struct {
+	c      ir.V
+	k0, k1 *core.Term
+}
+
+// constChoices notes each φ of a choice on c whose arms are integer constants: a variant's tag chosen by a run-time `if`.
+func (e *ev) constChoices(v, a, b Val, c, mark ir.V) {
+	switch w := v.(type) {
+	case dyn:
+		before := func(x Val) ir.V { // the value x is, made before the choice, or −1
+			d, ok := x.(dyn)
+			if !ok {
+				return -1
+			}
+			// through the arm's π's, which are its condition's (a nested test's are in its own regions, joined by a φ): a later
+			// test of c makes each again
+			u := d.v
+			for i := 0; i < 64 && u >= mark; i++ {
+				src, ok := e.piSrc[u]
+				if !ok {
+					return -1
+				}
+				u = src
+			}
+			if u >= mark {
+				return -1
+			}
+			return u
+		}
+		if a0, a1 := before(a), before(b); a0 >= 0 || a1 >= 0 {
+			if e.phiArms == nil {
+				e.phiArms = map[ir.V]phiArm{}
+			}
+			e.phiArms[w.v] = phiArm{c, [2]ir.V{a0, a1}}
+		}
+		la, ok0 := a.(lit)
+		lb, ok1 := b.(lit)
+		// c a comparison of plain values, one the decision reads as such: a host's error against nil is no such test, and ages
+		// lost the bound on its sum where the tag's test became that one (PlantChoiceOfAnyTest)
+		_, plainTest := e.said[c]
+		if ok0 && ok1 && la.t.Kind == core.KInt && lb.t.Kind == core.KInt && (plainTest || PlantChoiceOfAnyTest) {
+			if e.constPhi == nil {
+				e.constPhi = map[ir.V]constChoice{}
+			}
+			e.constPhi[w.v] = constChoice{c, la.t, lb.t}
+		}
+	case tup:
+		ta, ok0 := a.(tup)
+		tb, ok1 := b.(tup)
+		if ok0 && ok1 && len(ta.vs) == len(w.vs) && len(tb.vs) == len(w.vs) {
+			for i := range w.vs {
+				e.constChoices(w.vs[i], ta.vs[i], tb.vs[i], c, mark)
+			}
+		}
+	}
+}
+
+// A φ OF CONSTANTS COMPARED WITH A CONSTANT IS ITS CONDITION (L4, the book's finding 310): (c ? k₀ : k₁) == k is c where
+// k = k₀ ≠ k₁, ¬c where k = k₁ ≠ k₀, true where both and false where neither. A variant chosen by a run-time `if` and taken
+// apart at once was a tag in a variable of its own, tested where the choice had already decided it; a `case` over it now
+// branches on the choice's own condition, the tag's φ read by nothing and pruned, as the old compiler's case moved into the
+// arms. ¬c is the comparison c was with its relation negated, where c was one; otherwise the law does not apply.
+// PlantConstChoiceTested tests the φ as before.
+func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
+	if PlantConstChoiceTested || len(as) != 2 || emit.CmpOp(name) != "eq" || len(e.constPhi) == 0 {
+		return nil, false
+	}
+	x, ok := e.read(as[0]).(dyn)
+	k, okk := e.read(as[1]).(lit)
+	if !ok || !okk {
+		x, ok = e.read(as[1]).(dyn)
+		k, okk = e.read(as[0]).(lit)
+	}
+	if !ok || !okk || k.t.Kind != core.KInt {
+		return nil, false
+	}
+	v := x.v
+	var cc constChoice
+	found := false
+	for i := 0; i < 64; i++ {
+		if cc, found = e.constPhi[v]; found {
+			break
+		}
+		src, ok := e.piSrc[v]
+		if !ok {
+			break
+		}
+		v = src
+	}
+	if !found {
+		return nil, false
+	}
+	same := func(a, b *core.Term) bool { return core.ShowTerm(a) == core.ShowTerm(b) }
+	is0, is1 := same(k.t, cc.k0), same(k.t, cc.k1)
+	switch {
+	case is0 && is1:
+		return boolean(true), true
+	case !is0 && !is1:
+		return boolean(false), true
+	case is0:
+		return dyn{cc.c}, true
+	}
+	s, ok := e.said[cc.c]
+	if !ok || len(s.no) != 1 {
+		return nil, false
+	}
+	g := s.no[0]
+	op, ok := map[string]string{"lt": "<", "le": "<=", "gt": ">", "ge": ">=", "eq": "=", "ne": "!="}[g.rel]
+	if _, declared := e.tg.Prims[op]; !ok || !declared {
+		return nil, false
+	}
+	n := e.prim(op, []Val{g.a, g.b})
+	if d, ok := n.(dyn); ok {
+		if e.negOf == nil {
+			e.negOf = map[ir.V]ir.V{}
+		}
+		e.negOf[d.v] = cc.c
+	}
+	return n, true
+}
+
+// PlantConstChoiceTested tests a φ of constants against a constant, as before the book's finding 310.
+var PlantConstChoiceTested bool
+
+// PlantChoiceOfAnyTest applies L4 whatever the choice's condition is.
+var PlantChoiceOfAnyTest bool

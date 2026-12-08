@@ -103,6 +103,7 @@ entry:
 
 define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
 entry:
+  %.s18 = alloca ptr
   %v0 = call ptr @"os/host.Args~36dd49c764"()
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign slt i64 %v1, 2
@@ -123,34 +124,46 @@ entry:
   %v19 = getelementptr i8, ptr %v0, i64 0
   %v20 = load i64, ptr %v0
   %v22 = call i64 @"lang.release~32750e2f29"(i64 %v20, ptr %v19)
-  %.agg12 = call { i64, ptr } @"os.ReadFile~6bbebc162a"(ptr %v18)
-  %v23 = extractvalue { i64, ptr } %.agg12, 0
-  %v24 = extractvalue { i64, ptr } %.agg12, 1
-  %v26 = icmp eq i64 %v23, 0
-  br i1 %v26, label %.then15, label %.else16
+  %.agg12 = call { i64, i64, ptr, i64 } @"os/host.ReadFile~d1f6f0cc8d"(ptr %v18)
+  %v23 = extractvalue { i64, i64, ptr, i64 } %.agg12, 0
+  %v24 = extractvalue { i64, i64, ptr, i64 } %.agg12, 1
+  %v25 = extractvalue { i64, i64, ptr, i64 } %.agg12, 2
+  %v26 = extractvalue { i64, i64, ptr, i64 } %.agg12, 3
+  %v27 = icmp eq i64 %v23, %v24
+  br i1 %v27, label %.then15, label %.else16
 .then15:
-  %v28 = load i64, ptr %v24
-  %v30 = icmp samesign sge i64 %v28, 65536
-  br i1 %v30, label %.then18, label %.else19
-.then18:
-  %v33 = getelementptr i8, ptr @.str.1, i64 0
-  %v34 = load i64, ptr %v33
-  %v35 = call i64 @"win/print.write~3039689f36"(ptr %v33)
-  %v37 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  ret ptr @.str.1
-.else19:
-  %v40 = call i64 @"outlen~2a5d7dadc0"(ptr %v24)
-  %v42 = call ptr @"lang.allocate~2aa461239a"(i64 %v40)
-  store i64 %v40, ptr %v42
-  %v44 = call ptr @"render~ce6d5e221e"(ptr %v42, ptr %v24)
-  %v46 = call ptr @"os/host.text_of~661a56da63"(ptr %v44)
-  %v47 = call i64 @"io.print~403ea056a9"(ptr %v46)
-  ret ptr %v46
+  store ptr %v25, ptr %.s18
+  br label %.join17
 .else16:
-  %v50 = getelementptr i8, ptr @.str.2, i64 0
-  %v51 = load i64, ptr %v50
-  %v52 = call i64 @"win/print.write~3039689f36"(ptr %v50)
-  %v54 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %v32 = call i64 @"os.classify~8b2de75523"(i64 %v26)
+  store ptr null, ptr %.s18
+  br label %.join17
+.join17:
+  %v28 = load ptr, ptr %.s18
+  br i1 %v27, label %.then20, label %.else21
+.then20:
+  %v36 = load i64, ptr %v28
+  %v38 = icmp samesign sge i64 %v36, 65536
+  br i1 %v38, label %.then23, label %.else24
+.then23:
+  %v41 = getelementptr i8, ptr @.str.1, i64 0
+  %v42 = load i64, ptr %v41
+  %v43 = call i64 @"win/print.write~3039689f36"(ptr %v41)
+  %v45 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  ret ptr @.str.1
+.else24:
+  %v48 = call i64 @"outlen~2a5d7dadc0"(ptr %v28)
+  %v50 = call ptr @"lang.allocate~2aa461239a"(i64 %v48)
+  store i64 %v48, ptr %v50
+  %v52 = call ptr @"render~ce6d5e221e"(ptr %v50, ptr %v28)
+  %v54 = call ptr @"os/host.text_of~661a56da63"(ptr %v52)
+  %v55 = call i64 @"io.print~403ea056a9"(ptr %v54)
+  ret ptr %v54
+.else21:
+  %v58 = getelementptr i8, ptr @.str.2, i64 0
+  %v59 = load i64, ptr %v58
+  %v60 = call i64 @"win/print.write~3039689f36"(ptr %v58)
+  %v62 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   ret ptr @.str.2
 }
 
@@ -2332,33 +2345,6 @@ entry:
   ret i1 %v10
 }
 
-define internal { i64, ptr } @"os.ReadFile~6bbebc162a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s7 = alloca i64
-  %.s8 = alloca ptr
-  %.agg1 = call { i64, ptr, i64 } @"os/host.ReadFile~00b2196cd9"(ptr %v0)
-  %v1 = extractvalue { i64, ptr, i64 } %.agg1, 0
-  %v2 = extractvalue { i64, ptr, i64 } %.agg1, 1
-  %v3 = extractvalue { i64, ptr, i64 } %.agg1, 2
-  %v5 = icmp eq i64 %v1, 0
-  br i1 %v5, label %.then4, label %.else5
-.then4:
-  store i64 0, ptr %.s7
-  store ptr %v2, ptr %.s8
-  br label %.join6
-.else5:
-  %v11 = call i64 @"os.classify~8b2de75523"(i64 %v3)
-  store i64 1, ptr %.s7
-  store ptr null, ptr %.s8
-  br label %.join6
-.join6:
-  %v6 = load i64, ptr %.s7
-  %v7 = load ptr, ptr %.s8
-  %.r10 = insertvalue { i64, ptr } undef, i64 %v6, 0
-  %.r11 = insertvalue { i64, ptr } %.r10, ptr %v7, 1
-  ret { i64, ptr } %.r11
-}
-
 define internal i64 @"os.classify~8b2de75523"(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
   %v4 = call i1 @"os/host.exists?~be814c77a4"(i64 %v0, i64 2, i64 3, i64 53)
@@ -2457,37 +2443,34 @@ entry:
   ret ptr %v29
 }
 
-define internal { i64, ptr, i64 } @"os/host.ReadFile~00b2196cd9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, i64, ptr, i64 } @"os/host.ReadFile~d1f6f0cc8d"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %.s7 = alloca i64
-  %.s8 = alloca ptr
-  %.s9 = alloca i64
+  %.s7 = alloca ptr
+  %.s8 = alloca i64
   %.agg1 = call { ptr, i64 } @"os/host.readfile~89724b3054"(ptr %v0)
   %v1 = extractvalue { ptr, i64 } %.agg1, 0
   %v2 = extractvalue { ptr, i64 } %.agg1, 1
   %v4 = icmp eq i64 %v2, 0
   br i1 %v4, label %.then4, label %.else5
 .then4:
-  store i64 0, ptr %.s7
-  store ptr %v1, ptr %.s8
-  store i64 0, ptr %.s9
+  store ptr %v1, ptr %.s7
+  store i64 0, ptr %.s8
   br label %.join6
 .else5:
-  %v12 = getelementptr i8, ptr %v1, i64 0
-  %v13 = load i64, ptr %v1
-  %v15 = call i64 @"lang.release~32750e2f29"(i64 %v13, ptr %v12)
-  store i64 1, ptr %.s7
-  store ptr null, ptr %.s8
-  store i64 %v2, ptr %.s9
+  %v11 = getelementptr i8, ptr %v1, i64 0
+  %v12 = load i64, ptr %v1
+  %v14 = call i64 @"lang.release~32750e2f29"(i64 %v12, ptr %v11)
+  store ptr null, ptr %.s7
+  store i64 %v2, ptr %.s8
   br label %.join6
 .join6:
-  %v5 = load i64, ptr %.s7
-  %v6 = load ptr, ptr %.s8
-  %v7 = load i64, ptr %.s9
-  %.r11 = insertvalue { i64, ptr, i64 } undef, i64 %v5, 0
-  %.r12 = insertvalue { i64, ptr, i64 } %.r11, ptr %v6, 1
-  %.r13 = insertvalue { i64, ptr, i64 } %.r12, i64 %v7, 2
-  ret { i64, ptr, i64 } %.r13
+  %v5 = load ptr, ptr %.s7
+  %v6 = load i64, ptr %.s8
+  %.r10 = insertvalue { i64, i64, ptr, i64 } undef, i64 %v2, 0
+  %.r11 = insertvalue { i64, i64, ptr, i64 } %.r10, i64 0, 1
+  %.r12 = insertvalue { i64, i64, ptr, i64 } %.r11, ptr %v5, 2
+  %.r13 = insertvalue { i64, i64, ptr, i64 } %.r12, i64 %v6, 3
+  ret { i64, i64, ptr, i64 } %.r13
 }
 
 define internal range(i64 0, 536854529) i64 @"os/host.arg_hi~b517c4d3fb"(i64 range(i64 0, 32768) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {

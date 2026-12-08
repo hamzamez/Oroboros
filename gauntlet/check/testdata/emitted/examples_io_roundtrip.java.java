@@ -186,158 +186,150 @@ public final class examples_io_roundtrip.java {
 		}
 		final boolean v143 = (v137 == 0);
 		int v144 = 0;
-		int v145 = 0;
 		if (v143) {
 			v144 = 0;
-			v145 = 0;
 		} else {
-			final boolean v150 = ((v138 instanceof java.nio.file.NoSuchFileException));
-			int v151 = 0;
-			if (v150) {
-				v151 = 0;
+			final boolean v149 = ((v138 instanceof java.nio.file.NoSuchFileException));
+			int v150 = 0;
+			if (v149) {
+				v150 = 0;
 			} else {
-				final boolean v153 = ((v138 instanceof java.nio.file.FileAlreadyExistsException));
-				int v154 = 0;
-				if (v153) {
-					v154 = 1;
+				final boolean v152 = ((v138 instanceof java.nio.file.FileAlreadyExistsException));
+				int v153 = 0;
+				if (v152) {
+					v153 = 1;
 				} else {
-					final boolean v156 = ((v138 instanceof java.nio.file.AccessDeniedException));
-					int v157 = 0;
-					if (v156) {
-						v157 = 2;
+					final boolean v155 = ((v138 instanceof java.nio.file.AccessDeniedException));
+					int v156 = 0;
+					if (v155) {
+						v156 = 2;
 					} else {
-						v157 = 3;
+						v156 = 3;
 					}
-					v154 = v157;
+					v153 = v156;
 				}
-				v151 = v154;
+				v150 = v153;
 			}
-			v144 = 1;
-			v145 = v151;
+			v144 = v150;
 		}
-		final boolean v162 = (v144 == 0);
-		String v163 = "";
-		if (v162) {
-			final int v166 = (v134 % 10);
-			final int v168 = (48 + v166);
-			final String v169 = (new String(Character.toChars((int) v168)));
-			final String v171 = (v169.concat(" "));
-			final int v173 = (v132[0] & 0xFF);
-			final int v175 = (v173 / 100);
-			final int v177 = (48 + v175);
-			final String v178 = (new String(Character.toChars((int) v177)));
-			final String v179 = (v171.concat(v178));
-			final int v181 = (v132[0] & 0xFF);
-			final int v183 = (v181 / 10);
-			final int v185 = (v183 % 10);
-			final int v187 = (48 + v185);
-			final String v188 = (new String(Character.toChars((int) v187)));
-			final String v189 = (v179.concat(v188));
-			final int v191 = (v132[0] & 0xFF);
-			final int v193 = (v191 % 10);
-			final int v195 = (48 + v193);
-			final String v196 = (new String(Character.toChars((int) v195)));
-			final String v197 = (v189.concat(v196));
-			v163 = v197;
+		String v160 = "";
+		if (v143) {
+			final int v163 = (v134 % 10);
+			final int v165 = (48 + v163);
+			final String v166 = (new String(Character.toChars((int) v165)));
+			final String v168 = (v166.concat(" "));
+			final int v170 = (v132[0] & 0xFF);
+			final int v172 = (v170 / 100);
+			final int v174 = (48 + v172);
+			final String v175 = (new String(Character.toChars((int) v174)));
+			final String v176 = (v168.concat(v175));
+			final int v178 = (v132[0] & 0xFF);
+			final int v180 = (v178 / 10);
+			final int v182 = (v180 % 10);
+			final int v184 = (48 + v182);
+			final String v185 = (new String(Character.toChars((int) v184)));
+			final String v186 = (v176.concat(v185));
+			final int v188 = (v132[0] & 0xFF);
+			final int v190 = (v188 % 10);
+			final int v192 = (48 + v190);
+			final String v193 = (new String(Character.toChars((int) v192)));
+			final String v194 = (v186.concat(v193));
+			v160 = v194;
 		} else {
-			final boolean v200 = (v145 == 0);
-			String v201 = "";
-			if (v200) {
-				v201 = "not-found";
+			final boolean v197 = (v144 == 0);
+			String v198 = "";
+			if (v197) {
+				v198 = "not-found";
 			} else {
-				final boolean v206 = (v145 == 1);
-				String v207 = "";
-				if (v206) {
-					v207 = "exists";
+				final boolean v203 = (v144 == 1);
+				String v204 = "";
+				if (v203) {
+					v204 = "exists";
 				} else {
-					final boolean v212 = (v145 == 2);
-					String v213 = "";
-					if (v212) {
-						v213 = "permission";
+					final boolean v209 = (v144 == 2);
+					String v210 = "";
+					if (v209) {
+						v210 = "permission";
 					} else {
-						v213 = "other";
+						v210 = "other";
 					}
-					v207 = v213;
+					v204 = v210;
 				}
-				v201 = v207;
+				v198 = v204;
 			}
-			v163 = v201;
+			v160 = v198;
 		}
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v163 + "\n");
-		final String v220 = (v10.concat(".missing"));
-		byte[] v221;
-		Exception v222;
-		try { v221 = Files.readAllBytes(Path.of(v220)); v222 = null; } catch (Exception $oroE) { v221 = null; v222 = $oroE; }
-		final boolean v223 = (v222 == null);
-		int v224 = 0;
-		Exception v225 = null;
-		if (v223) {
-			v224 = 0;
-			v225 = null;
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v160 + "\n");
+		final String v217 = (v10.concat(".missing"));
+		byte[] v218;
+		Exception v219;
+		try { v218 = Files.readAllBytes(Path.of(v217)); v219 = null; } catch (Exception $oroE) { v218 = null; v219 = $oroE; }
+		final boolean v220 = (v219 == null);
+		int v221 = 0;
+		Exception v222 = null;
+		if (v220) {
+			v221 = 0;
+			v222 = null;
 		} else {
-			v224 = 1;
-			v225 = v222;
+			v221 = 1;
+			v222 = v219;
 		}
-		final boolean v230 = (v224 == 0);
-		int v231 = 0;
-		int v232 = 0;
-		if (v230) {
-			v231 = 0;
-			v232 = 0;
+		final boolean v227 = (v221 == 0);
+		int v228 = 0;
+		if (v227) {
+			v228 = 0;
 		} else {
-			final boolean v237 = ((v225 instanceof java.nio.file.NoSuchFileException));
-			int v238 = 0;
-			if (v237) {
-				v238 = 0;
+			final boolean v233 = ((v222 instanceof java.nio.file.NoSuchFileException));
+			int v234 = 0;
+			if (v233) {
+				v234 = 0;
 			} else {
-				final boolean v240 = ((v225 instanceof java.nio.file.FileAlreadyExistsException));
-				int v241 = 0;
-				if (v240) {
-					v241 = 1;
+				final boolean v236 = ((v222 instanceof java.nio.file.FileAlreadyExistsException));
+				int v237 = 0;
+				if (v236) {
+					v237 = 1;
 				} else {
-					final boolean v243 = ((v225 instanceof java.nio.file.AccessDeniedException));
-					int v244 = 0;
-					if (v243) {
-						v244 = 2;
+					final boolean v239 = ((v222 instanceof java.nio.file.AccessDeniedException));
+					int v240 = 0;
+					if (v239) {
+						v240 = 2;
 					} else {
-						v244 = 3;
+						v240 = 3;
 					}
-					v241 = v244;
+					v237 = v240;
 				}
-				v238 = v241;
+				v234 = v237;
 			}
-			v231 = 1;
-			v232 = v238;
+			v228 = v234;
 		}
-		final boolean v249 = (v231 == 0);
-		String v250 = "";
-		if (v249) {
-			v250 = "found";
+		String v244 = "";
+		if (v227) {
+			v244 = "found";
 		} else {
-			final boolean v255 = (v232 == 0);
-			String v256 = "";
-			if (v255) {
-				v256 = "not-found";
+			final boolean v249 = (v228 == 0);
+			String v250 = "";
+			if (v249) {
+				v250 = "not-found";
 			} else {
-				final boolean v261 = (v232 == 1);
-				String v262 = "";
-				if (v261) {
-					v262 = "exists";
+				final boolean v255 = (v228 == 1);
+				String v256 = "";
+				if (v255) {
+					v256 = "exists";
 				} else {
-					final boolean v267 = (v232 == 2);
-					String v268 = "";
-					if (v267) {
-						v268 = "permission";
+					final boolean v261 = (v228 == 2);
+					String v262 = "";
+					if (v261) {
+						v262 = "permission";
 					} else {
-						v268 = "other";
+						v262 = "other";
 					}
-					v262 = v268;
+					v256 = v262;
 				}
-				v256 = v262;
+				v250 = v256;
 			}
-			v250 = v256;
+			v244 = v250;
 		}
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v250 + "\n");
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v244 + "\n");
 		return 0;
 	}
 

@@ -8348,3 +8348,53 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/var-around-jump.oro go`
 - new source — `gauntlet/differential/cases/var-around-jump.oro java`
 - new source — `gauntlet/differential/cases/var-around-jump.oro windows`
+
+## 2026-12-08 — on 3b7bdbe3, with uncommitted changes
+
+**Reason:** finding 310: a case over a run-time choice decided in its arms, L4 (a φ of constants compared is its condition, a comparison of plain values) and L5 (a φ under its condition is its arm)
+
+1095 runs: 739 emitted, 356 refused; 5470 of 5472 integer operations bounded, 1186 of 1265 loops proven. compiler pass, differential pass, tooling pass.
+
+41 change(s):
+
+- emitted text changed — `examples/big/fact.oro windows`
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/errors/expect.oro browser`
+- emitted text changed — `examples/errors/expect.oro go`
+- emitted text changed — `examples/errors/expect.oro java`
+- emitted text changed — `examples/errors/expect.oro windows`
+- emitted text changed — `examples/errors/ignore.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro node`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro go`
+- emitted text changed — `examples/io/jsonfmt.oro java`
+- emitted text changed — `examples/io/jsonfmt.oro node`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/io/roundtrip.oro node`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/map/words.oro node`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro browser`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro go`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro java`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`

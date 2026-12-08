@@ -591,15 +591,8 @@ export fn or_zero(n ∈ 0..9) (Int) {
 <!-- gen go docs/book/code/data/option.oro -->
 ```go
 func DataOrZero(v0 int) int {
-    var v3 int
-    var v4 int
     if (v0 > 4) {
-        v3, v4 = 0, v0
-    } else {
-        v3, v4 = 1, 0
-    }
-    if (v3 == 0) {
-        return v4
+        return v0
     }
     return 0
 }
@@ -620,21 +613,13 @@ export fn five(n ∈ 0..9) (Bool) {
 <!-- gen go docs/book/code/data/five.oro -->
 ```go
 func DataFive(v0 int) bool {
-    var v3 int
-    var v4 int
-    if (v0 > 4) {
-        v3, v4 = 0, v0
-    } else {
-        v3, v4 = 1, 0
-    }
-    return ((v3 == 0) && (v4 == 5))
+    return ((v0 > 4) && (v0 == 5))
 }
 ```
 
-Read `v3` as the tag, 0 for `'some` and 1 for `'none`, and `v4` as what it carries. The
-comparison with `'some(5)` is the last line: the tag is `'some`'s, and the payload is 5. A
-variant whose tag depends on the run is exactly this, two local integers; §11.9 looks at it
-squarely.
+No tag is left. `found` was made by `if n > 4`, so "the tag is `'some`'s" is that test, and the
+payload where it is `'some` is `n` itself: the comparison is `n > 4 && n == 5`. A variant whose tag
+depends on the run is taken apart inside the choice that made it; §11.9 looks at it squarely.
 
 Looking something up in a map (chapter 16) answers with it, and chapter 17's failures are the
 same shape with a reason attached to the "nothing".
@@ -1083,12 +1068,13 @@ func DataFixed() int {
 `area('square(4))`, the `case` sees a square and takes that arm, and `4 * 4` is 16. No tag, no
 test.
 
-**The tag depends on the run: two integers.** In `through`, `make` builds a shape depending on
-`n`, and nobody knows while compiling which. Then the variant is held the cheapest way there is:
-one small integer saying *which case*, numbered in the order the cases were declared, and one
-slot for *what it carries*. §11.7's `or_zero` and `five` showed it: `v3, v4 = 0, v0` is
-`'some(n)`, and `v3, v4 = 1, 0` is `'none`. The `case` that takes it apart is a test of the first
-integer. Nothing is allocated, there is no pointer to follow, and a host's compiler sees two
+**The tag depends on the run: at most two integers.** In `through`, `make` builds a shape
+depending on `n`, and nobody knows while compiling which. Then the variant is held the cheapest way
+there is: one small integer saying *which case*, numbered in the order the cases were declared, and
+one slot for *what it carries*. Where the `case` that takes it apart follows the choice that made
+it, as in §11.7's `or_zero` and `five`, even those go: the tag chosen by `if n > 4` is that test,
+and the payload where the test holds is `n`, so `or_zero` is `if n > 4 { return n }; return 0`.
+Nothing is allocated, there is no pointer to follow, and a host's compiler sees at most two
 ordinary local variables.
 
 So a function can return "a circle, a square or a point" as its way of *explaining* what it
@@ -1113,41 +1099,44 @@ export fn code(n ∈ 0..2) (Int) {
 <!-- gen go docs/book/code/data/nested.oro -->
 ```go
 func DataCode(v0 int) int {
+    v2 := (v0 == 0)
     var v3 int
-    var v4 int
-    if (v0 == 0) {
-        v3, v4 = 1, 0
+    if v2 {
+        v3 = 0
     } else {
-        var v11 int
+        var v10 int
         if (v0 == 1) {
-            v11 = 0
+            v10 = 0
         } else {
-            v11 = 1
+            v10 = 1
         }
-        v3, v4 = 0, v11
+        v3 = v10
     }
-    if (v3 == 1) {
+    if v2 {
         return 0
     }
-    if (v4 == 0) {
+    if (v3 == 0) {
         return 1
     }
-    if (v4 == 1) {
+    if (v3 == 1) {
         return 2
     }
     return 3
 }
 ```
 
-A light inside a maybe, two `case`s deep. The outer variant is `v3` and its slot `v4`; the slot
-holds the inner variant, which carries nothing and so is a tag alone. The `'amber` arm had to be
+A light inside a maybe, two `case`s deep. The outer variant's tag is gone: the `case` on it is
+`v2`, the test `n == 0` that chose it. `v3` is its slot, which holds the inner variant, which
+carries nothing and so is a tag alone. The `'amber` arm had to be
 written (§11.5): `signal` never makes an amber, and the last line is where one would go.
 
-You may notice that a cleverer compiler could do better here. Whatever tested `n == 0` already
-knew which case it was making, so the `case` could have been moved into the branches of that
-test, and no tag would be needed at all. That rearrangement is a law, *a `case` applied to a
-choice is a choice between `case`s*, the same one that §5.10 applies to a function chosen by an
-`if`. The compiler does not yet apply it to variants, and the end of this chapter lists it.
+Whatever tested `n == 0` already knew which case it was making. That is a law, *a `case` applied
+to a choice is a choice between `case`s*, the one §5.10 applies to a function chosen by an `if`,
+and the compiler applies two of its consequences: a tag chosen by a test is that test, and a
+payload read where the test is known is what that arm put there, when it was there before the
+choice. What it does not do yet is move the whole `case` into the branches when an arm computes
+its payload, as `digit_of` does below: there the payload is a variable of its own, chosen under
+the test and read under it again. The end of this chapter lists it.
 
 `digit_of` from 11.7 compiles the same way:
 
@@ -1165,15 +1154,15 @@ export fn value(c ∈ 0..127) (0..9) {
 <!-- gen go docs/book/code/data/value.oro -->
 ```go
 func DataValue(v0 int) int {
+    v3 := ((v0 >= 48) && (v0 <= 57))
     var v10 int
-    var v11 int
-    if ((v0 >= 48) && (v0 <= 57)) {
-        v10, v11 = 0, (v0 - 48)
+    if v3 {
+        v10 = (v0 - 48)
     } else {
-        v10, v11 = 1, 0
+        v10 = 0
     }
-    if (v10 == 0) {
-        return v11
+    if v3 {
+        return v10
     }
     return 0
 }
@@ -1490,9 +1479,10 @@ Not built, each waiting for a program that needs it:
 
 - **A variant as an entry point's parameter** (§11.12): a definition takes one, an `export`
   does not yet.
-- **A `case` moved into the choice that made the variant** (§11.9), which would leave no tag at
-  all where a variant is made by an `if` and taken apart at once. The earlier compiler did this;
-  the present one carries the tag.
+- **A `case` moved into the choice that made the variant** (§11.9) where an arm computes its
+  payload: the tag is gone already (the test that chose it), and a payload made before the choice
+  is read as itself, but one computed in an arm is a variable joined after the choice and read
+  under the same test again, where the earlier compiler moved the `case` into the arm.
 - **A literal string in a pattern**, `case s { "yes" -> … }`: strings have an equality (chapter
   10), and patterns do not use it yet.
 - **A guard chain's dead arm** is not refused, though a pattern's is (§11.8, chapter 5).

@@ -27,1206 +27,1202 @@ public final class examples_io_freq.java {
 			v14 = null;
 		}
 		final boolean v19 = (v13 == 0);
-		int v20 = 0;
-		byte[] v21 = null;
+		byte[] v20 = null;
 		if (v19) {
-			v20 = 0;
-			v21 = v14;
+			v20 = v14;
 		} else {
-			v20 = 1;
-			v21 = null;
+			v20 = null;
 		}
-		final boolean v28 = (v20 == 0);
-		if (v28) {
-			final int v30 = v21.length;
-			final boolean v32 = (v30 >= 65536);
-			if (v32) {
+		if (v19) {
+			final int v27 = v20.length;
+			final boolean v29 = (v27 >= 65536);
+			if (v29) {
 				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("freq: file is larger than this tool accepts" + "\n");
 				return "freq: file is larger than this tool accepts";
 			}
-			int v40 = 0;
-			int v41 = 0;
+			int v37 = 0;
+			int v38 = 0;
 			for (;;) {
-				final int v42 = v21.length;
-				final boolean v43 = (v41 >= v42);
-				if (v43) {
+				final int v39 = v20.length;
+				final boolean v40 = (v38 >= v39);
+				if (v40) {
 					break;
 				}
-				final boolean v49 = (v40 >= 32768);
-				if (v49) {
+				final boolean v46 = (v37 >= 32768);
+				if (v46) {
 					break;
 				}
-				final int v52 = (v21[v41] & 0xFF);
-				final boolean v54 = (v52 >= 65);
-				final boolean v55 = (v54 && (v52 <= 90));
-				final boolean v62 = (v55 || ((v52 >= 97) && (v52 <= 122)));
-				if (v62) {
-					final int v75 = (v41 + 1);
-					int v77 = v75;
-					for (;; v77 = (v77 + 1)) {
-						final boolean v79 = (v77 < 0);
-						if (v79) {
+				final int v49 = (v20[v38] & 0xFF);
+				final boolean v51 = (v49 >= 65);
+				final boolean v52 = (v51 && (v49 <= 90));
+				final boolean v59 = (v52 || ((v49 >= 97) && (v49 <= 122)));
+				if (v59) {
+					final int v72 = (v38 + 1);
+					int v74 = v72;
+					for (;; v74 = (v74 + 1)) {
+						final boolean v76 = (v74 < 0);
+						if (v76) {
 							break;
 						}
-						final int v82 = v21.length;
-						final boolean v83 = (v77 >= v82);
-						if (v83) {
+						final int v79 = v20.length;
+						final boolean v80 = (v74 >= v79);
+						if (v80) {
 							break;
 						}
-						final int v88 = (v21[v77] & 0xFF);
-						final boolean v90 = (v88 >= 65);
-						final boolean v91 = (v90 && (v88 <= 90));
-						final boolean v98 = (v91 || ((v88 >= 97) && (v88 <= 122)));
-						if (v98) {
+						final int v85 = (v20[v74] & 0xFF);
+						final boolean v87 = (v85 >= 65);
+						final boolean v88 = (v87 && (v85 <= 90));
+						final boolean v95 = (v88 || ((v85 >= 97) && (v85 <= 122)));
+						if (v95) {
 							continue;
 						}
 						break;
 					}
-					final int v113 = (v40 + 1);
-					v40 = v113;
-					v41 = v77;
+					final int v110 = (v37 + 1);
+					v37 = v110;
+					v38 = v74;
 					continue;
 				}
-				final int v115 = (v41 + 1);
-				v41 = v115;
+				final int v112 = (v38 + 1);
+				v38 = v112;
 				continue;
 			}
-			final int[] v116 = new int[v40];
-			final int[] v117 = new int[v40];
-			int v122 = 0;
-			int v123 = 0;
-			int[] v124 = v116;
-			int[] v125 = v117;
+			final int[] v113 = new int[v37];
+			final int[] v114 = new int[v37];
+			int v119 = 0;
+			int v120 = 0;
+			int[] v121 = v113;
+			int[] v122 = v114;
 			for (;;) {
-				final int v126 = v21.length;
-				final boolean v127 = (v122 >= v126);
-				if (v127) {
+				final int v123 = v20.length;
+				final boolean v124 = (v119 >= v123);
+				if (v124) {
 					break;
 				}
-				final boolean v132 = (v123 >= v40);
-				if (v132) {
+				final boolean v129 = (v120 >= v37);
+				if (v129) {
 					break;
 				}
-				final int v137 = (v21[v122] & 0xFF);
-				final boolean v139 = (v137 >= 65);
-				final boolean v140 = (v139 && (v137 <= 90));
-				final boolean v147 = (v140 || ((v137 >= 97) && (v137 <= 122)));
-				if (v147) {
-					final int v160 = (v122 + 1);
-					int v162 = v160;
-					for (;; v162 = (v162 + 1)) {
-						final boolean v164 = (v162 < 0);
-						if (v164) {
+				final int v134 = (v20[v119] & 0xFF);
+				final boolean v136 = (v134 >= 65);
+				final boolean v137 = (v136 && (v134 <= 90));
+				final boolean v144 = (v137 || ((v134 >= 97) && (v134 <= 122)));
+				if (v144) {
+					final int v157 = (v119 + 1);
+					int v159 = v157;
+					for (;; v159 = (v159 + 1)) {
+						final boolean v161 = (v159 < 0);
+						if (v161) {
 							break;
 						}
-						final int v167 = v21.length;
-						final boolean v168 = (v162 >= v167);
-						if (v168) {
+						final int v164 = v20.length;
+						final boolean v165 = (v159 >= v164);
+						if (v165) {
 							break;
 						}
-						final int v173 = (v21[v162] & 0xFF);
-						final boolean v175 = (v173 >= 65);
-						final boolean v176 = (v175 && (v173 <= 90));
-						final boolean v183 = (v176 || ((v173 >= 97) && (v173 <= 122)));
-						if (v183) {
+						final int v170 = (v20[v159] & 0xFF);
+						final boolean v172 = (v170 >= 65);
+						final boolean v173 = (v172 && (v170 <= 90));
+						final boolean v180 = (v173 || ((v170 >= 97) && (v170 <= 122)));
+						if (v180) {
 							continue;
 						}
 						break;
 					}
-					v124[v123] = v122;
-					v125[v123] = v162;
-					final int v200 = (v123 + 1);
-					v122 = v162;
-					v123 = v200;
+					v121[v120] = v119;
+					v122[v120] = v159;
+					final int v197 = (v120 + 1);
+					v119 = v159;
+					v120 = v197;
 					continue;
 				}
-				final int v202 = (v122 + 1);
-				v122 = v202;
+				final int v199 = (v119 + 1);
+				v119 = v199;
 				continue;
 			}
-			final short[] v205 = new short[v40];
-			int v208 = 0;
-			short[] v209 = v205;
-			for (;; v208 = (v208 + 1)) {
-				final boolean v210 = (v208 >= v40);
-				if (v210) {
+			final short[] v202 = new short[v37];
+			int v205 = 0;
+			short[] v206 = v202;
+			for (;; v205 = (v205 + 1)) {
+				final boolean v207 = (v205 >= v37);
+				if (v207) {
 					break;
 				}
-				v209[v208] = (short) (v208);
+				v206[v205] = (short) (v205);
 				continue;
 			}
-			final short[] v218 = new short[v40];
-			int v221 = 1;
-			short[] v222 = v209;
-			short[] v223 = v218;
+			final short[] v215 = new short[v37];
+			int v218 = 1;
+			short[] v219 = v206;
+			short[] v220 = v215;
 			for (;;) {
-				final boolean v224 = (v221 >= v40);
-				if (v224) {
+				final boolean v221 = (v218 >= v37);
+				if (v221) {
 					break;
 				}
-				int v231 = 0;
-				short[] v232 = v223;
+				int v228 = 0;
+				short[] v229 = v220;
 				for (;;) {
-					final boolean v233 = (v231 >= v40);
-					if (v233) {
+					final boolean v230 = (v228 >= v37);
+					if (v230) {
 						break;
 					}
-					final int v238 = (v40 - v231);
-					final boolean v239 = (v221 < v238);
-					int v240 = 0;
-					if (v239) {
-						final int v243 = (v231 + v221);
-						v240 = v243;
+					final int v235 = (v37 - v228);
+					final boolean v236 = (v218 < v235);
+					int v237 = 0;
+					if (v236) {
+						final int v240 = (v228 + v218);
+						v237 = v240;
 					} else {
-						v240 = v40;
+						v237 = v37;
 					}
-					final int v246 = (v40 - v240);
-					final boolean v247 = (v221 < v246);
-					int v248 = 0;
-					if (v247) {
-						final int v251 = (v240 + v221);
-						v248 = v251;
+					final int v243 = (v37 - v237);
+					final boolean v244 = (v218 < v243);
+					int v245 = 0;
+					if (v244) {
+						final int v248 = (v237 + v218);
+						v245 = v248;
 					} else {
-						v248 = v40;
+						v245 = v37;
 					}
-					int v255 = v231;
-					int v256 = v240;
-					short[] v257 = v232;
+					int v252 = v228;
+					int v253 = v237;
+					short[] v254 = v229;
 					for (;;) {
-						final boolean v258 = (v255 < v240);
-						boolean v259 = false;
-						if (v258) {
-							final boolean v262 = (v256 < v248);
-							boolean v263 = false;
-							if (v262) {
-								final int v266 = v222[v256];
-								final int v267 = v222[v255];
-								final int v268 = v125[v266];
-								final int v269 = v124[v266];
-								final int v270 = (v268 - v269);
-								final boolean v272 = (v270 < 0);
-								int v273 = 0;
-								if (v272) {
-									v273 = 0;
+						final boolean v255 = (v252 < v237);
+						boolean v256 = false;
+						if (v255) {
+							final boolean v259 = (v253 < v245);
+							boolean v260 = false;
+							if (v259) {
+								final int v263 = v219[v253];
+								final int v264 = v219[v252];
+								final int v265 = v122[v263];
+								final int v266 = v121[v263];
+								final int v267 = (v265 - v266);
+								final boolean v269 = (v267 < 0);
+								int v270 = 0;
+								if (v269) {
+									v270 = 0;
 								} else {
-									final boolean v278 = (v270 >= 65536);
-									int v279 = 0;
-									if (v278) {
-										v279 = (int) (0);
+									final boolean v275 = (v267 >= 65536);
+									int v276 = 0;
+									if (v275) {
+										v276 = (int) (0);
 									} else {
-										v279 = v270;
+										v276 = v267;
 									}
-									v273 = v279;
+									v270 = v276;
 								}
-								final int v283 = v125[v267];
-								final int v284 = v124[v267];
-								final int v285 = (v283 - v284);
-								final boolean v287 = (v285 < 0);
-								int v288 = 0;
-								if (v287) {
-									v288 = 0;
+								final int v280 = v122[v264];
+								final int v281 = v121[v264];
+								final int v282 = (v280 - v281);
+								final boolean v284 = (v282 < 0);
+								int v285 = 0;
+								if (v284) {
+									v285 = 0;
 								} else {
-									final boolean v293 = (v285 >= 65536);
-									int v294 = 0;
-									if (v293) {
-										v294 = (int) (0);
+									final boolean v290 = (v282 >= 65536);
+									int v291 = 0;
+									if (v290) {
+										v291 = (int) (0);
 									} else {
-										v294 = v285;
+										v291 = v282;
 									}
-									v288 = v294;
+									v285 = v291;
 								}
-								int v300 = 0;
-								int v299 = 0;
-								for (;; v300 = (v300 + 1)) {
-									final boolean v301 = (v300 >= v273);
-									if (v301) {
-										final boolean v304 = (v300 >= v288);
-										int v305 = 0;
-										if (v304) {
-											v305 = 0;
+								int v297 = 0;
+								int v296 = 0;
+								for (;; v297 = (v297 + 1)) {
+									final boolean v298 = (v297 >= v270);
+									if (v298) {
+										final boolean v301 = (v297 >= v285);
+										int v302 = 0;
+										if (v301) {
+											v302 = 0;
 										} else {
-											v305 = -1;
+											v302 = -1;
 										}
-										v299 = v305;
+										v296 = v302;
 										break;
 									}
-									final boolean v314 = (v300 >= v288);
-									if (v314) {
-										v299 = 1;
+									final boolean v311 = (v297 >= v285);
+									if (v311) {
+										v296 = 1;
 										break;
 									}
-									final int v320 = v124[v266];
-									final int v321 = (v320 + v300);
-									final int v322 = (v21[v321] & 0xFF);
-									final boolean v324 = (v322 >= 65);
-									final boolean v325 = (v324 && (v322 <= 90));
-									int v332 = 0;
-									if (v325) {
-										final int v336 = (v322 + 32);
-										v332 = v336;
+									final int v317 = v121[v263];
+									final int v318 = (v317 + v297);
+									final int v319 = (v20[v318] & 0xFF);
+									final boolean v321 = (v319 >= 65);
+									final boolean v322 = (v321 && (v319 <= 90));
+									int v329 = 0;
+									if (v322) {
+										final int v333 = (v319 + 32);
+										v329 = v333;
 									} else {
-										v332 = v322;
+										v329 = v319;
 									}
-									final int v337 = v124[v267];
-									final int v338 = (v337 + v300);
-									final int v339 = (v21[v338] & 0xFF);
-									final boolean v341 = (v339 >= 65);
-									final boolean v342 = (v341 && (v339 <= 90));
-									int v349 = 0;
-									if (v342) {
-										final int v353 = (v339 + 32);
-										v349 = v353;
+									final int v334 = v121[v264];
+									final int v335 = (v334 + v297);
+									final int v336 = (v20[v335] & 0xFF);
+									final boolean v338 = (v336 >= 65);
+									final boolean v339 = (v338 && (v336 <= 90));
+									int v346 = 0;
+									if (v339) {
+										final int v350 = (v336 + 32);
+										v346 = v350;
 									} else {
-										v349 = v339;
+										v346 = v336;
 									}
-									final boolean v354 = (v332 == v349);
-									if (v354) {
+									final boolean v351 = (v329 == v346);
+									if (v351) {
 										continue;
 									}
-									final int v361 = v124[v266];
-									final int v362 = (v361 + v300);
-									final int v363 = (v21[v362] & 0xFF);
-									final boolean v365 = (v363 >= 65);
-									final boolean v366 = (v365 && (v363 <= 90));
-									int v373 = 0;
-									if (v366) {
-										final int v377 = (v363 + 32);
-										v373 = v377;
+									final int v358 = v121[v263];
+									final int v359 = (v358 + v297);
+									final int v360 = (v20[v359] & 0xFF);
+									final boolean v362 = (v360 >= 65);
+									final boolean v363 = (v362 && (v360 <= 90));
+									int v370 = 0;
+									if (v363) {
+										final int v374 = (v360 + 32);
+										v370 = v374;
 									} else {
-										v373 = v363;
+										v370 = v360;
 									}
-									final int v378 = v124[v267];
-									final int v379 = (v378 + v300);
-									final int v380 = (v21[v379] & 0xFF);
-									final boolean v382 = (v380 >= 65);
-									final boolean v383 = (v382 && (v380 <= 90));
-									int v390 = 0;
-									if (v383) {
-										final int v394 = (v380 + 32);
-										v390 = v394;
+									final int v375 = v121[v264];
+									final int v376 = (v375 + v297);
+									final int v377 = (v20[v376] & 0xFF);
+									final boolean v379 = (v377 >= 65);
+									final boolean v380 = (v379 && (v377 <= 90));
+									int v387 = 0;
+									if (v380) {
+										final int v391 = (v377 + 32);
+										v387 = v391;
 									} else {
-										v390 = v380;
+										v387 = v377;
 									}
-									final boolean v395 = (v373 < v390);
-									int v396 = 0;
-									if (v395) {
-										v396 = -1;
+									final boolean v392 = (v370 < v387);
+									int v393 = 0;
+									if (v392) {
+										v393 = -1;
 									} else {
-										v396 = 1;
+										v393 = 1;
 									}
-									v299 = v396;
+									v296 = v393;
 									break;
 								}
-								final boolean v404 = (v299 < 0);
-								v263 = v404;
+								final boolean v401 = (v296 < 0);
+								v260 = v401;
 							} else {
-								v263 = false;
+								v260 = false;
 							}
-							v259 = v263;
+							v256 = v260;
 						} else {
-							v259 = false;
+							v256 = false;
 						}
-						if (v259) {
-							final int v415 = (v256 - v240);
-							final int v416 = (v255 + v415);
-							final int v417 = v222[v256];
-							v257[v416] = (short) (v417);
-							final int v420 = (v256 + 1);
-							v256 = v420;
+						if (v256) {
+							final int v412 = (v253 - v237);
+							final int v413 = (v252 + v412);
+							final int v414 = v219[v253];
+							v254[v413] = (short) (v414);
+							final int v417 = (v253 + 1);
+							v253 = v417;
 							continue;
 						}
-						final boolean v421 = (v255 < v240);
-						if (v421) {
-							final int v424 = (v256 - v240);
-							final int v425 = (v255 + v424);
-							final int v426 = v222[v255];
-							v257[v425] = (short) (v426);
-							final int v429 = (v255 + 1);
-							v255 = v429;
+						final boolean v418 = (v252 < v237);
+						if (v418) {
+							final int v421 = (v253 - v237);
+							final int v422 = (v252 + v421);
+							final int v423 = v219[v252];
+							v254[v422] = (short) (v423);
+							final int v426 = (v252 + 1);
+							v252 = v426;
 							continue;
 						}
-						final boolean v432 = (v256 < v248);
-						if (v432) {
-							final int v435 = v222[v256];
-							v257[v256] = (short) (v435);
-							final int v438 = (v256 + 1);
-							v256 = v438;
+						final boolean v429 = (v253 < v245);
+						if (v429) {
+							final int v432 = v219[v253];
+							v254[v253] = (short) (v432);
+							final int v435 = (v253 + 1);
+							v253 = v435;
 							continue;
 						}
 						break;
 					}
-					v231 = v248;
-					v232 = v257;
+					v228 = v245;
+					v229 = v254;
 					continue;
 				}
-				final int v441 = (v40 - v221);
-				final boolean v442 = (v221 < v441);
-				int v443 = 0;
-				if (v442) {
-					final int v447 = (2 * v221);
-					v443 = v447;
+				final int v438 = (v37 - v218);
+				final boolean v439 = (v218 < v438);
+				int v440 = 0;
+				if (v439) {
+					final int v444 = (2 * v218);
+					v440 = v444;
 				} else {
-					v443 = v40;
+					v440 = v37;
 				}
-				v221 = v443;
-				v223 = v222;
-				v222 = v232;
+				v218 = v440;
+				v220 = v219;
+				v219 = v229;
 				continue;
 			}
-			int v454 = 0;
-			int v455 = 0;
-			for (;; v455 = (v455 + 1)) {
-				final boolean v456 = (v455 >= v40);
-				if (v456) {
+			int v451 = 0;
+			int v452 = 0;
+			for (;; v452 = (v452 + 1)) {
+				final boolean v453 = (v452 >= v37);
+				if (v453) {
 					break;
 				}
-				final boolean v462 = (v454 >= 32768);
-				if (v462) {
+				final boolean v459 = (v451 >= 32768);
+				if (v459) {
 					break;
 				}
-				final boolean v466 = (v455 == 0);
-				boolean v467 = false;
-				if (v466) {
-					v467 = true;
+				final boolean v463 = (v452 == 0);
+				boolean v464 = false;
+				if (v463) {
+					v464 = true;
 				} else {
-					final int v471 = v222[v455];
-					final int v473 = (v455 - 1);
-					final int v474 = v222[v473];
-					final int v475 = v125[v471];
-					final int v476 = v124[v471];
-					final int v477 = (v475 - v476);
-					final boolean v479 = (v477 < 0);
-					int v480 = 0;
-					if (v479) {
-						v480 = 0;
+					final int v468 = v219[v452];
+					final int v470 = (v452 - 1);
+					final int v471 = v219[v470];
+					final int v472 = v122[v468];
+					final int v473 = v121[v468];
+					final int v474 = (v472 - v473);
+					final boolean v476 = (v474 < 0);
+					int v477 = 0;
+					if (v476) {
+						v477 = 0;
 					} else {
-						final boolean v485 = (v477 >= 65536);
-						int v486 = 0;
-						if (v485) {
-							v486 = (int) (0);
+						final boolean v482 = (v474 >= 65536);
+						int v483 = 0;
+						if (v482) {
+							v483 = (int) (0);
 						} else {
-							v486 = v477;
+							v483 = v474;
 						}
-						v480 = v486;
+						v477 = v483;
 					}
-					final int v490 = v125[v474];
-					final int v491 = v124[v474];
-					final int v492 = (v490 - v491);
-					final boolean v494 = (v492 < 0);
-					int v495 = 0;
-					if (v494) {
-						v495 = 0;
+					final int v487 = v122[v471];
+					final int v488 = v121[v471];
+					final int v489 = (v487 - v488);
+					final boolean v491 = (v489 < 0);
+					int v492 = 0;
+					if (v491) {
+						v492 = 0;
 					} else {
-						final boolean v500 = (v492 >= 65536);
-						int v501 = 0;
-						if (v500) {
-							v501 = (int) (0);
+						final boolean v497 = (v489 >= 65536);
+						int v498 = 0;
+						if (v497) {
+							v498 = (int) (0);
 						} else {
-							v501 = v492;
+							v498 = v489;
 						}
-						v495 = v501;
+						v492 = v498;
 					}
-					int v507 = 0;
-					int v506 = 0;
-					for (;; v507 = (v507 + 1)) {
-						final boolean v508 = (v507 >= v480);
-						if (v508) {
-							final boolean v511 = (v507 >= v495);
-							int v512 = 0;
-							if (v511) {
-								v512 = 0;
+					int v504 = 0;
+					int v503 = 0;
+					for (;; v504 = (v504 + 1)) {
+						final boolean v505 = (v504 >= v477);
+						if (v505) {
+							final boolean v508 = (v504 >= v492);
+							int v509 = 0;
+							if (v508) {
+								v509 = 0;
 							} else {
-								v512 = -1;
+								v509 = -1;
 							}
-							v506 = v512;
+							v503 = v509;
 							break;
 						}
-						final boolean v521 = (v507 >= v495);
-						if (v521) {
-							v506 = 1;
+						final boolean v518 = (v504 >= v492);
+						if (v518) {
+							v503 = 1;
 							break;
 						}
-						final int v527 = v124[v471];
-						final int v528 = (v527 + v507);
-						final int v529 = (v21[v528] & 0xFF);
-						final boolean v531 = (v529 >= 65);
-						final boolean v532 = (v531 && (v529 <= 90));
-						int v539 = 0;
-						if (v532) {
-							final int v543 = (v529 + 32);
-							v539 = v543;
+						final int v524 = v121[v468];
+						final int v525 = (v524 + v504);
+						final int v526 = (v20[v525] & 0xFF);
+						final boolean v528 = (v526 >= 65);
+						final boolean v529 = (v528 && (v526 <= 90));
+						int v536 = 0;
+						if (v529) {
+							final int v540 = (v526 + 32);
+							v536 = v540;
 						} else {
-							v539 = v529;
+							v536 = v526;
 						}
-						final int v544 = v124[v474];
-						final int v545 = (v544 + v507);
-						final int v546 = (v21[v545] & 0xFF);
-						final boolean v548 = (v546 >= 65);
-						final boolean v549 = (v548 && (v546 <= 90));
-						int v556 = 0;
-						if (v549) {
-							final int v560 = (v546 + 32);
-							v556 = v560;
+						final int v541 = v121[v471];
+						final int v542 = (v541 + v504);
+						final int v543 = (v20[v542] & 0xFF);
+						final boolean v545 = (v543 >= 65);
+						final boolean v546 = (v545 && (v543 <= 90));
+						int v553 = 0;
+						if (v546) {
+							final int v557 = (v543 + 32);
+							v553 = v557;
 						} else {
-							v556 = v546;
+							v553 = v543;
 						}
-						final boolean v561 = (v539 == v556);
-						if (v561) {
+						final boolean v558 = (v536 == v553);
+						if (v558) {
 							continue;
 						}
-						final int v568 = v124[v471];
-						final int v569 = (v568 + v507);
-						final int v570 = (v21[v569] & 0xFF);
-						final boolean v572 = (v570 >= 65);
-						final boolean v573 = (v572 && (v570 <= 90));
-						int v580 = 0;
-						if (v573) {
-							final int v584 = (v570 + 32);
-							v580 = v584;
+						final int v565 = v121[v468];
+						final int v566 = (v565 + v504);
+						final int v567 = (v20[v566] & 0xFF);
+						final boolean v569 = (v567 >= 65);
+						final boolean v570 = (v569 && (v567 <= 90));
+						int v577 = 0;
+						if (v570) {
+							final int v581 = (v567 + 32);
+							v577 = v581;
 						} else {
-							v580 = v570;
+							v577 = v567;
 						}
-						final int v585 = v124[v474];
-						final int v586 = (v585 + v507);
-						final int v587 = (v21[v586] & 0xFF);
-						final boolean v589 = (v587 >= 65);
-						final boolean v590 = (v589 && (v587 <= 90));
-						int v597 = 0;
-						if (v590) {
-							final int v601 = (v587 + 32);
-							v597 = v601;
+						final int v582 = v121[v471];
+						final int v583 = (v582 + v504);
+						final int v584 = (v20[v583] & 0xFF);
+						final boolean v586 = (v584 >= 65);
+						final boolean v587 = (v586 && (v584 <= 90));
+						int v594 = 0;
+						if (v587) {
+							final int v598 = (v584 + 32);
+							v594 = v598;
 						} else {
-							v597 = v587;
+							v594 = v584;
 						}
-						final boolean v602 = (v580 < v597);
-						int v603 = 0;
-						if (v602) {
-							v603 = -1;
+						final boolean v599 = (v577 < v594);
+						int v600 = 0;
+						if (v599) {
+							v600 = -1;
 						} else {
-							v603 = 1;
+							v600 = 1;
 						}
-						v506 = v603;
+						v503 = v600;
 						break;
 					}
-					final boolean v611 = (v506 == 0);
-					final boolean v612 = (!v611);
-					v467 = v612;
+					final boolean v608 = (v503 == 0);
+					final boolean v609 = (!v608);
+					v464 = v609;
 				}
-				if (v467) {
-					final int v618 = (v454 + 1);
-					v454 = v618;
+				if (v464) {
+					final int v615 = (v451 + 1);
+					v451 = v615;
 					continue;
 				}
 				continue;
 			}
-			final short[] v624 = new short[v454];
-			final int[] v625 = new int[v454];
-			int v630 = 0;
-			int v631 = 0;
-			short[] v632 = v624;
-			int[] v633 = v625;
-			for (;; v630 = (v630 + 1)) {
-				final boolean v634 = (v630 >= v40);
-				if (v634) {
+			final short[] v621 = new short[v451];
+			final int[] v622 = new int[v451];
+			int v627 = 0;
+			int v628 = 0;
+			short[] v629 = v621;
+			int[] v630 = v622;
+			for (;; v627 = (v627 + 1)) {
+				final boolean v631 = (v627 >= v37);
+				if (v631) {
 					break;
 				}
-				final boolean v640 = (v454 < 1);
-				if (v640) {
+				final boolean v637 = (v451 < 1);
+				if (v637) {
 					break;
 				}
-				final boolean v644 = (v630 == 0);
-				boolean v645 = false;
-				if (v644) {
-					v645 = true;
+				final boolean v641 = (v627 == 0);
+				boolean v642 = false;
+				if (v641) {
+					v642 = true;
 				} else {
-					final int v649 = v222[v630];
-					final int v651 = (v630 - 1);
-					final int v652 = v222[v651];
-					final int v653 = v125[v649];
-					final int v654 = v124[v649];
-					final int v655 = (v653 - v654);
-					final boolean v657 = (v655 < 0);
-					int v658 = 0;
-					if (v657) {
-						v658 = 0;
+					final int v646 = v219[v627];
+					final int v648 = (v627 - 1);
+					final int v649 = v219[v648];
+					final int v650 = v122[v646];
+					final int v651 = v121[v646];
+					final int v652 = (v650 - v651);
+					final boolean v654 = (v652 < 0);
+					int v655 = 0;
+					if (v654) {
+						v655 = 0;
 					} else {
-						final boolean v663 = (v655 >= 65536);
-						int v664 = 0;
-						if (v663) {
-							v664 = (int) (0);
+						final boolean v660 = (v652 >= 65536);
+						int v661 = 0;
+						if (v660) {
+							v661 = (int) (0);
 						} else {
-							v664 = v655;
+							v661 = v652;
 						}
-						v658 = v664;
+						v655 = v661;
 					}
-					final int v668 = v125[v652];
-					final int v669 = v124[v652];
-					final int v670 = (v668 - v669);
-					final boolean v672 = (v670 < 0);
-					int v673 = 0;
-					if (v672) {
-						v673 = 0;
+					final int v665 = v122[v649];
+					final int v666 = v121[v649];
+					final int v667 = (v665 - v666);
+					final boolean v669 = (v667 < 0);
+					int v670 = 0;
+					if (v669) {
+						v670 = 0;
 					} else {
-						final boolean v678 = (v670 >= 65536);
-						int v679 = 0;
-						if (v678) {
-							v679 = (int) (0);
+						final boolean v675 = (v667 >= 65536);
+						int v676 = 0;
+						if (v675) {
+							v676 = (int) (0);
 						} else {
-							v679 = v670;
+							v676 = v667;
 						}
-						v673 = v679;
+						v670 = v676;
 					}
-					int v685 = 0;
-					int v684 = 0;
-					for (;; v685 = (v685 + 1)) {
-						final boolean v686 = (v685 >= v658);
-						if (v686) {
-							final boolean v689 = (v685 >= v673);
-							int v690 = 0;
-							if (v689) {
-								v690 = 0;
+					int v682 = 0;
+					int v681 = 0;
+					for (;; v682 = (v682 + 1)) {
+						final boolean v683 = (v682 >= v655);
+						if (v683) {
+							final boolean v686 = (v682 >= v670);
+							int v687 = 0;
+							if (v686) {
+								v687 = 0;
 							} else {
-								v690 = -1;
+								v687 = -1;
 							}
-							v684 = v690;
+							v681 = v687;
 							break;
 						}
-						final boolean v699 = (v685 >= v673);
-						if (v699) {
-							v684 = 1;
+						final boolean v696 = (v682 >= v670);
+						if (v696) {
+							v681 = 1;
 							break;
 						}
-						final int v705 = v124[v649];
-						final int v706 = (v705 + v685);
-						final int v707 = (v21[v706] & 0xFF);
-						final boolean v709 = (v707 >= 65);
-						final boolean v710 = (v709 && (v707 <= 90));
-						int v717 = 0;
-						if (v710) {
-							final int v721 = (v707 + 32);
-							v717 = v721;
+						final int v702 = v121[v646];
+						final int v703 = (v702 + v682);
+						final int v704 = (v20[v703] & 0xFF);
+						final boolean v706 = (v704 >= 65);
+						final boolean v707 = (v706 && (v704 <= 90));
+						int v714 = 0;
+						if (v707) {
+							final int v718 = (v704 + 32);
+							v714 = v718;
 						} else {
-							v717 = v707;
+							v714 = v704;
 						}
-						final int v722 = v124[v652];
-						final int v723 = (v722 + v685);
-						final int v724 = (v21[v723] & 0xFF);
-						final boolean v726 = (v724 >= 65);
-						final boolean v727 = (v726 && (v724 <= 90));
-						int v734 = 0;
-						if (v727) {
-							final int v738 = (v724 + 32);
-							v734 = v738;
+						final int v719 = v121[v649];
+						final int v720 = (v719 + v682);
+						final int v721 = (v20[v720] & 0xFF);
+						final boolean v723 = (v721 >= 65);
+						final boolean v724 = (v723 && (v721 <= 90));
+						int v731 = 0;
+						if (v724) {
+							final int v735 = (v721 + 32);
+							v731 = v735;
 						} else {
-							v734 = v724;
+							v731 = v721;
 						}
-						final boolean v739 = (v717 == v734);
-						if (v739) {
+						final boolean v736 = (v714 == v731);
+						if (v736) {
 							continue;
 						}
-						final int v746 = v124[v649];
-						final int v747 = (v746 + v685);
-						final int v748 = (v21[v747] & 0xFF);
-						final boolean v750 = (v748 >= 65);
-						final boolean v751 = (v750 && (v748 <= 90));
-						int v758 = 0;
-						if (v751) {
-							final int v762 = (v748 + 32);
-							v758 = v762;
+						final int v743 = v121[v646];
+						final int v744 = (v743 + v682);
+						final int v745 = (v20[v744] & 0xFF);
+						final boolean v747 = (v745 >= 65);
+						final boolean v748 = (v747 && (v745 <= 90));
+						int v755 = 0;
+						if (v748) {
+							final int v759 = (v745 + 32);
+							v755 = v759;
 						} else {
-							v758 = v748;
+							v755 = v745;
 						}
-						final int v763 = v124[v652];
-						final int v764 = (v763 + v685);
-						final int v765 = (v21[v764] & 0xFF);
-						final boolean v767 = (v765 >= 65);
-						final boolean v768 = (v767 && (v765 <= 90));
-						int v775 = 0;
-						if (v768) {
-							final int v779 = (v765 + 32);
-							v775 = v779;
+						final int v760 = v121[v649];
+						final int v761 = (v760 + v682);
+						final int v762 = (v20[v761] & 0xFF);
+						final boolean v764 = (v762 >= 65);
+						final boolean v765 = (v764 && (v762 <= 90));
+						int v772 = 0;
+						if (v765) {
+							final int v776 = (v762 + 32);
+							v772 = v776;
 						} else {
-							v775 = v765;
+							v772 = v762;
 						}
-						final boolean v780 = (v758 < v775);
-						int v781 = 0;
-						if (v780) {
-							v781 = -1;
+						final boolean v777 = (v755 < v772);
+						int v778 = 0;
+						if (v777) {
+							v778 = -1;
 						} else {
-							v781 = 1;
+							v778 = 1;
 						}
-						v684 = v781;
+						v681 = v778;
 						break;
 					}
-					final boolean v789 = (v684 == 0);
-					final boolean v790 = (!v789);
-					v645 = v790;
+					final boolean v786 = (v681 == 0);
+					final boolean v787 = (!v786);
+					v642 = v787;
 				}
-				final boolean v795 = (v645 && (v631 >= v454));
-				if (v795) {
+				final boolean v792 = (v642 && (v628 >= v451));
+				if (v792) {
 					break;
 				}
-				final boolean v802 = (v630 == 0);
-				boolean v803 = false;
-				if (v802) {
-					v803 = true;
+				final boolean v799 = (v627 == 0);
+				boolean v800 = false;
+				if (v799) {
+					v800 = true;
 				} else {
-					final int v807 = v222[v630];
-					final int v809 = (v630 - 1);
-					final int v810 = v222[v809];
-					final int v811 = v125[v807];
-					final int v812 = v124[v807];
-					final int v813 = (v811 - v812);
-					final boolean v815 = (v813 < 0);
-					int v816 = 0;
-					if (v815) {
-						v816 = 0;
+					final int v804 = v219[v627];
+					final int v806 = (v627 - 1);
+					final int v807 = v219[v806];
+					final int v808 = v122[v804];
+					final int v809 = v121[v804];
+					final int v810 = (v808 - v809);
+					final boolean v812 = (v810 < 0);
+					int v813 = 0;
+					if (v812) {
+						v813 = 0;
 					} else {
-						final boolean v821 = (v813 >= 65536);
-						int v822 = 0;
-						if (v821) {
-							v822 = (int) (0);
+						final boolean v818 = (v810 >= 65536);
+						int v819 = 0;
+						if (v818) {
+							v819 = (int) (0);
 						} else {
-							v822 = v813;
+							v819 = v810;
 						}
-						v816 = v822;
+						v813 = v819;
 					}
-					final int v826 = v125[v810];
-					final int v827 = v124[v810];
-					final int v828 = (v826 - v827);
-					final boolean v830 = (v828 < 0);
-					int v831 = 0;
-					if (v830) {
-						v831 = 0;
+					final int v823 = v122[v807];
+					final int v824 = v121[v807];
+					final int v825 = (v823 - v824);
+					final boolean v827 = (v825 < 0);
+					int v828 = 0;
+					if (v827) {
+						v828 = 0;
 					} else {
-						final boolean v836 = (v828 >= 65536);
-						int v837 = 0;
-						if (v836) {
-							v837 = (int) (0);
+						final boolean v833 = (v825 >= 65536);
+						int v834 = 0;
+						if (v833) {
+							v834 = (int) (0);
 						} else {
-							v837 = v828;
+							v834 = v825;
 						}
-						v831 = v837;
+						v828 = v834;
 					}
-					int v843 = 0;
-					int v842 = 0;
-					for (;; v843 = (v843 + 1)) {
-						final boolean v844 = (v843 >= v816);
-						if (v844) {
-							final boolean v847 = (v843 >= v831);
-							int v848 = 0;
-							if (v847) {
-								v848 = 0;
+					int v840 = 0;
+					int v839 = 0;
+					for (;; v840 = (v840 + 1)) {
+						final boolean v841 = (v840 >= v813);
+						if (v841) {
+							final boolean v844 = (v840 >= v828);
+							int v845 = 0;
+							if (v844) {
+								v845 = 0;
 							} else {
-								v848 = -1;
+								v845 = -1;
 							}
-							v842 = v848;
+							v839 = v845;
 							break;
 						}
-						final boolean v857 = (v843 >= v831);
-						if (v857) {
-							v842 = 1;
+						final boolean v854 = (v840 >= v828);
+						if (v854) {
+							v839 = 1;
 							break;
 						}
-						final int v863 = v124[v807];
-						final int v864 = (v863 + v843);
-						final int v865 = (v21[v864] & 0xFF);
-						final boolean v867 = (v865 >= 65);
-						final boolean v868 = (v867 && (v865 <= 90));
-						int v875 = 0;
-						if (v868) {
-							final int v879 = (v865 + 32);
-							v875 = v879;
+						final int v860 = v121[v804];
+						final int v861 = (v860 + v840);
+						final int v862 = (v20[v861] & 0xFF);
+						final boolean v864 = (v862 >= 65);
+						final boolean v865 = (v864 && (v862 <= 90));
+						int v872 = 0;
+						if (v865) {
+							final int v876 = (v862 + 32);
+							v872 = v876;
 						} else {
-							v875 = v865;
+							v872 = v862;
 						}
-						final int v880 = v124[v810];
-						final int v881 = (v880 + v843);
-						final int v882 = (v21[v881] & 0xFF);
-						final boolean v884 = (v882 >= 65);
-						final boolean v885 = (v884 && (v882 <= 90));
-						int v892 = 0;
-						if (v885) {
-							final int v896 = (v882 + 32);
-							v892 = v896;
+						final int v877 = v121[v807];
+						final int v878 = (v877 + v840);
+						final int v879 = (v20[v878] & 0xFF);
+						final boolean v881 = (v879 >= 65);
+						final boolean v882 = (v881 && (v879 <= 90));
+						int v889 = 0;
+						if (v882) {
+							final int v893 = (v879 + 32);
+							v889 = v893;
 						} else {
-							v892 = v882;
+							v889 = v879;
 						}
-						final boolean v897 = (v875 == v892);
-						if (v897) {
+						final boolean v894 = (v872 == v889);
+						if (v894) {
 							continue;
 						}
-						final int v904 = v124[v807];
-						final int v905 = (v904 + v843);
-						final int v906 = (v21[v905] & 0xFF);
-						final boolean v908 = (v906 >= 65);
-						final boolean v909 = (v908 && (v906 <= 90));
-						int v916 = 0;
-						if (v909) {
-							final int v920 = (v906 + 32);
-							v916 = v920;
+						final int v901 = v121[v804];
+						final int v902 = (v901 + v840);
+						final int v903 = (v20[v902] & 0xFF);
+						final boolean v905 = (v903 >= 65);
+						final boolean v906 = (v905 && (v903 <= 90));
+						int v913 = 0;
+						if (v906) {
+							final int v917 = (v903 + 32);
+							v913 = v917;
 						} else {
-							v916 = v906;
+							v913 = v903;
 						}
-						final int v921 = v124[v810];
-						final int v922 = (v921 + v843);
-						final int v923 = (v21[v922] & 0xFF);
-						final boolean v925 = (v923 >= 65);
-						final boolean v926 = (v925 && (v923 <= 90));
-						int v933 = 0;
-						if (v926) {
-							final int v937 = (v923 + 32);
-							v933 = v937;
+						final int v918 = v121[v807];
+						final int v919 = (v918 + v840);
+						final int v920 = (v20[v919] & 0xFF);
+						final boolean v922 = (v920 >= 65);
+						final boolean v923 = (v922 && (v920 <= 90));
+						int v930 = 0;
+						if (v923) {
+							final int v934 = (v920 + 32);
+							v930 = v934;
 						} else {
-							v933 = v923;
+							v930 = v920;
 						}
-						final boolean v938 = (v916 < v933);
-						int v939 = 0;
-						if (v938) {
-							v939 = -1;
+						final boolean v935 = (v913 < v930);
+						int v936 = 0;
+						if (v935) {
+							v936 = -1;
 						} else {
-							v939 = 1;
+							v936 = 1;
 						}
-						v842 = v939;
+						v839 = v936;
 						break;
 					}
-					final boolean v947 = (v842 == 0);
-					final boolean v948 = (!v947);
-					v803 = v948;
+					final boolean v944 = (v839 == 0);
+					final boolean v945 = (!v944);
+					v800 = v945;
 				}
-				if (v803) {
-					final int v953 = v222[v630];
-					v632[v631] = (short) (v953);
-					v633[v631] = 1;
-					final int v960 = (v631 + 1);
-					v631 = v960;
+				if (v800) {
+					final int v950 = v219[v627];
+					v629[v628] = (short) (v950);
+					v630[v628] = 1;
+					final int v957 = (v628 + 1);
+					v628 = v957;
 					continue;
 				}
-				final int v963 = (v631 - 1);
-				final int v964 = v633[v963];
-				final int v966 = (v964 + 1);
-				final int v967 = v632[v963];
-				v632[v963] = (short) (v967);
-				v633[v963] = v966;
+				final int v960 = (v628 - 1);
+				final int v961 = v630[v960];
+				final int v963 = (v961 + 1);
+				final int v964 = v629[v960];
+				v629[v960] = (short) (v964);
+				v630[v960] = v963;
 				continue;
 			}
-			final short[] v974 = new short[v454];
-			int v977 = 0;
-			short[] v978 = v974;
-			for (;; v977 = (v977 + 1)) {
-				final boolean v979 = (v977 >= v454);
-				if (v979) {
+			final short[] v971 = new short[v451];
+			int v974 = 0;
+			short[] v975 = v971;
+			for (;; v974 = (v974 + 1)) {
+				final boolean v976 = (v974 >= v451);
+				if (v976) {
 					break;
 				}
-				v978[v977] = (short) (v977);
+				v975[v974] = (short) (v974);
 				continue;
 			}
-			final short[] v987 = new short[v454];
-			int v990 = 1;
-			short[] v991 = v978;
-			short[] v992 = v987;
+			final short[] v984 = new short[v451];
+			int v987 = 1;
+			short[] v988 = v975;
+			short[] v989 = v984;
 			for (;;) {
-				final boolean v993 = (v990 >= v454);
-				if (v993) {
+				final boolean v990 = (v987 >= v451);
+				if (v990) {
 					break;
 				}
-				int v1000 = 0;
-				short[] v1001 = v992;
+				int v997 = 0;
+				short[] v998 = v989;
 				for (;;) {
-					final boolean v1002 = (v1000 >= v454);
-					if (v1002) {
+					final boolean v999 = (v997 >= v451);
+					if (v999) {
 						break;
 					}
-					final int v1007 = (v454 - v1000);
-					final boolean v1008 = (v990 < v1007);
-					int v1009 = 0;
-					if (v1008) {
-						final int v1012 = (v1000 + v990);
-						v1009 = v1012;
+					final int v1004 = (v451 - v997);
+					final boolean v1005 = (v987 < v1004);
+					int v1006 = 0;
+					if (v1005) {
+						final int v1009 = (v997 + v987);
+						v1006 = v1009;
 					} else {
-						v1009 = v454;
+						v1006 = v451;
 					}
-					final int v1015 = (v454 - v1009);
-					final boolean v1016 = (v990 < v1015);
-					int v1017 = 0;
-					if (v1016) {
-						final int v1020 = (v1009 + v990);
-						v1017 = v1020;
+					final int v1012 = (v451 - v1006);
+					final boolean v1013 = (v987 < v1012);
+					int v1014 = 0;
+					if (v1013) {
+						final int v1017 = (v1006 + v987);
+						v1014 = v1017;
 					} else {
-						v1017 = v454;
+						v1014 = v451;
 					}
-					int v1024 = v1000;
-					int v1025 = v1009;
-					short[] v1026 = v1001;
+					int v1021 = v997;
+					int v1022 = v1006;
+					short[] v1023 = v998;
 					for (;;) {
-						final boolean v1027 = (v1024 < v1009);
-						boolean v1028 = false;
-						if (v1027) {
-							final boolean v1031 = (v1025 < v1017);
-							boolean v1032 = false;
-							if (v1031) {
-								final int v1035 = v991[v1025];
-								final int v1036 = v991[v1024];
-								final int v1037 = v633[v1036];
-								final int v1038 = v633[v1035];
-								final boolean v1040 = (v1037 < v1038);
-								v1032 = v1040;
+						final boolean v1024 = (v1021 < v1006);
+						boolean v1025 = false;
+						if (v1024) {
+							final boolean v1028 = (v1022 < v1014);
+							boolean v1029 = false;
+							if (v1028) {
+								final int v1032 = v988[v1022];
+								final int v1033 = v988[v1021];
+								final int v1034 = v630[v1033];
+								final int v1035 = v630[v1032];
+								final boolean v1037 = (v1034 < v1035);
+								v1029 = v1037;
 							} else {
-								v1032 = false;
+								v1029 = false;
 							}
-							v1028 = v1032;
+							v1025 = v1029;
 						} else {
-							v1028 = false;
+							v1025 = false;
 						}
-						if (v1028) {
-							final int v1051 = (v1025 - v1009);
-							final int v1052 = (v1024 + v1051);
-							final int v1053 = v991[v1025];
-							v1026[v1052] = (short) (v1053);
-							final int v1056 = (v1025 + 1);
-							v1025 = v1056;
+						if (v1025) {
+							final int v1048 = (v1022 - v1006);
+							final int v1049 = (v1021 + v1048);
+							final int v1050 = v988[v1022];
+							v1023[v1049] = (short) (v1050);
+							final int v1053 = (v1022 + 1);
+							v1022 = v1053;
 							continue;
 						}
-						final boolean v1057 = (v1024 < v1009);
-						if (v1057) {
-							final int v1060 = (v1025 - v1009);
-							final int v1061 = (v1024 + v1060);
-							final int v1062 = v991[v1024];
-							v1026[v1061] = (short) (v1062);
-							final int v1065 = (v1024 + 1);
-							v1024 = v1065;
+						final boolean v1054 = (v1021 < v1006);
+						if (v1054) {
+							final int v1057 = (v1022 - v1006);
+							final int v1058 = (v1021 + v1057);
+							final int v1059 = v988[v1021];
+							v1023[v1058] = (short) (v1059);
+							final int v1062 = (v1021 + 1);
+							v1021 = v1062;
 							continue;
 						}
-						final boolean v1068 = (v1025 < v1017);
-						if (v1068) {
-							final int v1071 = v991[v1025];
-							v1026[v1025] = (short) (v1071);
-							final int v1074 = (v1025 + 1);
-							v1025 = v1074;
+						final boolean v1065 = (v1022 < v1014);
+						if (v1065) {
+							final int v1068 = v988[v1022];
+							v1023[v1022] = (short) (v1068);
+							final int v1071 = (v1022 + 1);
+							v1022 = v1071;
 							continue;
 						}
 						break;
 					}
-					v1000 = v1017;
-					v1001 = v1026;
+					v997 = v1014;
+					v998 = v1023;
 					continue;
 				}
-				final int v1077 = (v454 - v990);
-				final boolean v1078 = (v990 < v1077);
-				int v1079 = 0;
-				if (v1078) {
-					final int v1083 = (2 * v990);
-					v1079 = v1083;
+				final int v1074 = (v451 - v987);
+				final boolean v1075 = (v987 < v1074);
+				int v1076 = 0;
+				if (v1075) {
+					final int v1080 = (2 * v987);
+					v1076 = v1080;
 				} else {
-					v1079 = v454;
+					v1076 = v451;
 				}
-				v990 = v1079;
-				v992 = v991;
-				v991 = v1001;
+				v987 = v1076;
+				v989 = v988;
+				v988 = v998;
 				continue;
 			}
-			int v1090 = 0;
-			int v1091 = 0;
-			for (;; v1091 = (v1091 + 1)) {
-				final boolean v1092 = (v1091 >= v454);
-				if (v1092) {
+			int v1087 = 0;
+			int v1088 = 0;
+			for (;; v1088 = (v1088 + 1)) {
+				final boolean v1089 = (v1088 >= v451);
+				if (v1089) {
 					break;
 				}
-				final boolean v1098 = (v1091 >= 20);
-				if (v1098) {
+				final boolean v1095 = (v1088 >= 20);
+				if (v1095) {
 					break;
 				}
-				final int v1101 = v124.length;
-				final boolean v1103 = (v1101 < 1);
-				if (v1103) {
+				final int v1098 = v121.length;
+				final boolean v1100 = (v1098 < 1);
+				if (v1100) {
 					break;
 				}
-				final int v1106 = v991[v1091];
-				final int v1107 = v633[v1106];
-				int v1110 = 1;
-				int v1111 = v1107;
-				for (;; v1110 = (v1110 + 1)) {
-					final boolean v1113 = (v1111 < 10);
-					if (v1113) {
+				final int v1103 = v988[v1088];
+				final int v1104 = v630[v1103];
+				int v1107 = 1;
+				int v1108 = v1104;
+				for (;; v1107 = (v1107 + 1)) {
+					final boolean v1110 = (v1108 < 10);
+					if (v1110) {
 						break;
 					}
-					final boolean v1117 = (v1110 >= 8);
-					if (v1117) {
+					final boolean v1114 = (v1107 >= 8);
+					if (v1114) {
 						break;
 					}
-					final int v1123 = (v1111 / 10);
-					v1111 = v1123;
+					final int v1120 = (v1108 / 10);
+					v1108 = v1120;
 					continue;
 				}
-				final int v1124 = v632[v1106];
-				final int v1125 = v125[v1124];
-				final int v1126 = v124[v1124];
-				final int v1127 = (v1125 - v1126);
-				final boolean v1129 = (v1127 < 0);
-				int v1130 = 0;
-				if (v1129) {
-					v1130 = 0;
+				final int v1121 = v629[v1103];
+				final int v1122 = v122[v1121];
+				final int v1123 = v121[v1121];
+				final int v1124 = (v1122 - v1123);
+				final boolean v1126 = (v1124 < 0);
+				int v1127 = 0;
+				if (v1126) {
+					v1127 = 0;
 				} else {
-					final boolean v1135 = (v1127 >= 65536);
-					int v1136 = 0;
-					if (v1135) {
-						v1136 = (int) (0);
+					final boolean v1132 = (v1124 >= 65536);
+					int v1133 = 0;
+					if (v1132) {
+						v1133 = (int) (0);
 					} else {
-						v1136 = v1127;
+						v1133 = v1124;
 					}
-					v1130 = v1136;
+					v1127 = v1133;
 				}
-				final int v1141 = (2 + v1130);
-				final int v1142 = (v1110 + v1141);
-				final int v1143 = (v1090 + v1142);
-				v1090 = v1143;
+				final int v1138 = (2 + v1127);
+				final int v1139 = (v1107 + v1138);
+				final int v1140 = (v1087 + v1139);
+				v1087 = v1140;
 				continue;
 			}
-			final byte[] v1146 = new byte[v1090];
-			int v1150 = 0;
-			int v1151 = 0;
-			byte[] v1152 = v1146;
-			for (;; v1151 = (v1151 + 1)) {
-				final boolean v1153 = (v1151 >= v454);
-				if (v1153) {
+			final byte[] v1143 = new byte[v1087];
+			int v1147 = 0;
+			int v1148 = 0;
+			byte[] v1149 = v1143;
+			for (;; v1148 = (v1148 + 1)) {
+				final boolean v1150 = (v1148 >= v451);
+				if (v1150) {
 					break;
 				}
-				final boolean v1159 = (v1151 >= 20);
-				if (v1159) {
+				final boolean v1156 = (v1148 >= 20);
+				if (v1156) {
 					break;
 				}
-				final int v1162 = v124.length;
-				final boolean v1164 = (v1162 < 1);
-				if (v1164) {
+				final int v1159 = v121.length;
+				final boolean v1161 = (v1159 < 1);
+				if (v1161) {
 					break;
 				}
-				final int v1167 = v991[v1151];
-				final int v1168 = v633[v1167];
-				final int v1169 = v632[v1167];
-				int v1172 = 1;
-				int v1173 = v1168;
-				for (;; v1172 = (v1172 + 1)) {
-					final boolean v1175 = (v1173 < 10);
-					if (v1175) {
+				final int v1164 = v988[v1148];
+				final int v1165 = v630[v1164];
+				final int v1166 = v629[v1164];
+				int v1169 = 1;
+				int v1170 = v1165;
+				for (;; v1169 = (v1169 + 1)) {
+					final boolean v1172 = (v1170 < 10);
+					if (v1172) {
 						break;
 					}
-					final boolean v1179 = (v1172 >= 8);
-					if (v1179) {
+					final boolean v1176 = (v1169 >= 8);
+					if (v1176) {
 						break;
 					}
-					final int v1185 = (v1173 / 10);
-					v1173 = v1185;
+					final int v1182 = (v1170 / 10);
+					v1170 = v1182;
 					continue;
 				}
-				int v1189 = 1;
-				int v1190 = 1;
-				for (;; v1190 = (v1190 + 1)) {
-					final boolean v1191 = (v1190 >= v1172);
-					if (v1191) {
+				int v1186 = 1;
+				int v1187 = 1;
+				for (;; v1187 = (v1187 + 1)) {
+					final boolean v1188 = (v1187 >= v1169);
+					if (v1188) {
 						break;
 					}
-					final boolean v1197 = (v1190 >= 8);
-					if (v1197) {
+					final boolean v1194 = (v1187 >= 8);
+					if (v1194) {
 						break;
 					}
-					final boolean v1201 = (v1189 >= 100000000);
-					if (v1201) {
+					final boolean v1198 = (v1186 >= 100000000);
+					if (v1198) {
 						break;
 					}
-					final int v1205 = (v1189 * 10);
-					v1189 = v1205;
+					final int v1202 = (v1186 * 10);
+					v1186 = v1202;
 					continue;
 				}
-				int v1209 = v1150;
-				int v1210 = v1189;
-				byte[] v1211 = v1152;
-				for (;; v1209 = (v1209 + 1)) {
-					final boolean v1213 = (v1210 < 1);
-					if (v1213) {
+				int v1206 = v1147;
+				int v1207 = v1186;
+				byte[] v1208 = v1149;
+				for (;; v1206 = (v1206 + 1)) {
+					final boolean v1210 = (v1207 < 1);
+					if (v1210) {
 						break;
 					}
-					final boolean v1217 = (v1209 < 0);
-					final boolean v1218 = (v1217 || (v1209 >= v1211.length));
-					if (v1218) {
+					final boolean v1214 = (v1206 < 0);
+					final boolean v1215 = (v1214 || (v1206 >= v1208.length));
+					if (v1215) {
 						break;
 					}
-					final int v1225 = (v1168 / v1210);
-					final int v1227 = (v1225 % 10);
-					final int v1229 = (48 + v1227);
-					v1211[v1209] = (byte) v1229;
-					final int v1234 = (v1210 / 10);
-					v1210 = v1234;
+					final int v1222 = (v1165 / v1207);
+					final int v1224 = (v1222 % 10);
+					final int v1226 = (48 + v1224);
+					v1208[v1206] = (byte) v1226;
+					final int v1231 = (v1207 / 10);
+					v1207 = v1231;
 					continue;
 				}
-				int v1237 = 1;
-				int v1238 = v1168;
-				for (;; v1237 = (v1237 + 1)) {
-					final boolean v1240 = (v1238 < 10);
-					if (v1240) {
+				int v1234 = 1;
+				int v1235 = v1165;
+				for (;; v1234 = (v1234 + 1)) {
+					final boolean v1237 = (v1235 < 10);
+					if (v1237) {
 						break;
 					}
-					final boolean v1244 = (v1237 >= 8);
-					if (v1244) {
+					final boolean v1241 = (v1234 >= 8);
+					if (v1241) {
 						break;
 					}
-					final int v1250 = (v1238 / 10);
-					v1238 = v1250;
+					final int v1247 = (v1235 / 10);
+					v1235 = v1247;
 					continue;
 				}
-				final int v1251 = (v1150 + v1237);
-				final boolean v1253 = (v1251 < 0);
-				final boolean v1254 = (v1253 || (v1251 >= v1211.length));
-				byte[] v1260 = null;
-				if (v1254) {
-					v1260 = v1211;
+				final int v1248 = (v1147 + v1234);
+				final boolean v1250 = (v1248 < 0);
+				final boolean v1251 = (v1250 || (v1248 >= v1208.length));
+				byte[] v1257 = null;
+				if (v1251) {
+					v1257 = v1208;
 				} else {
-					v1211[v1251] = (byte) 32;
-					v1260 = v1211;
+					v1208[v1248] = (byte) 32;
+					v1257 = v1208;
 				}
-				int v1266 = 1;
-				int v1267 = v1168;
-				for (;; v1266 = (v1266 + 1)) {
-					final boolean v1269 = (v1267 < 10);
-					if (v1269) {
+				int v1263 = 1;
+				int v1264 = v1165;
+				for (;; v1263 = (v1263 + 1)) {
+					final boolean v1266 = (v1264 < 10);
+					if (v1266) {
 						break;
 					}
-					final boolean v1273 = (v1266 >= 8);
-					if (v1273) {
+					final boolean v1270 = (v1263 >= 8);
+					if (v1270) {
 						break;
 					}
-					final int v1279 = (v1267 / 10);
-					v1267 = v1279;
+					final int v1276 = (v1264 / 10);
+					v1264 = v1276;
 					continue;
 				}
-				final int v1281 = (v1266 + 1);
-				final int v1282 = (v1150 + v1281);
-				int v1285 = v1282;
-				int v1286 = 0;
-				byte[] v1287 = v1260;
-				for (;; v1285 = (v1285 + 1), v1286 = (v1286 + 1)) {
-					final int v1288 = v125[v1169];
-					final int v1289 = v124[v1169];
-					final int v1290 = (v1288 - v1289);
-					final boolean v1292 = (v1290 < 0);
-					int v1293 = 0;
-					if (v1292) {
-						v1293 = 0;
+				final int v1278 = (v1263 + 1);
+				final int v1279 = (v1147 + v1278);
+				int v1282 = v1279;
+				int v1283 = 0;
+				byte[] v1284 = v1257;
+				for (;; v1282 = (v1282 + 1), v1283 = (v1283 + 1)) {
+					final int v1285 = v122[v1166];
+					final int v1286 = v121[v1166];
+					final int v1287 = (v1285 - v1286);
+					final boolean v1289 = (v1287 < 0);
+					int v1290 = 0;
+					if (v1289) {
+						v1290 = 0;
 					} else {
-						final boolean v1298 = (v1290 >= 65536);
-						int v1299 = 0;
-						if (v1298) {
-							v1299 = (int) (0);
+						final boolean v1295 = (v1287 >= 65536);
+						int v1296 = 0;
+						if (v1295) {
+							v1296 = (int) (0);
 						} else {
-							v1299 = v1290;
+							v1296 = v1287;
 						}
-						v1293 = v1299;
+						v1290 = v1296;
 					}
-					final boolean v1303 = (v1286 >= v1293);
-					if (v1303) {
+					final boolean v1300 = (v1283 >= v1290);
+					if (v1300) {
 						break;
 					}
-					final boolean v1309 = (v1285 < 0);
-					final boolean v1310 = (v1309 || (v1285 >= v1287.length));
-					if (v1310) {
+					final boolean v1306 = (v1282 < 0);
+					final boolean v1307 = (v1306 || (v1282 >= v1284.length));
+					if (v1307) {
 						break;
 					}
-					final int v1317 = v124[v1169];
-					final int v1318 = (v1317 + v1286);
-					final int v1319 = (v21[v1318] & 0xFF);
-					v1287[v1285] = (byte) v1319;
+					final int v1314 = v121[v1166];
+					final int v1315 = (v1314 + v1283);
+					final int v1316 = (v20[v1315] & 0xFF);
+					v1284[v1282] = (byte) v1316;
 					continue;
 				}
-				final int v1325 = v633[v1167];
-				int v1328 = 1;
-				int v1329 = v1325;
-				for (;; v1328 = (v1328 + 1)) {
-					final boolean v1331 = (v1329 < 10);
-					if (v1331) {
+				final int v1322 = v630[v1164];
+				int v1325 = 1;
+				int v1326 = v1322;
+				for (;; v1325 = (v1325 + 1)) {
+					final boolean v1328 = (v1326 < 10);
+					if (v1328) {
 						break;
 					}
-					final boolean v1335 = (v1328 >= 8);
-					if (v1335) {
+					final boolean v1332 = (v1325 >= 8);
+					if (v1332) {
 						break;
 					}
-					final int v1341 = (v1329 / 10);
-					v1329 = v1341;
+					final int v1338 = (v1326 / 10);
+					v1326 = v1338;
 					continue;
 				}
-				final int v1342 = v632[v1167];
-				final int v1343 = v125[v1342];
-				final int v1344 = v124[v1342];
-				final int v1345 = (v1343 - v1344);
-				final boolean v1347 = (v1345 < 0);
-				int v1348 = 0;
-				if (v1347) {
-					v1348 = 0;
+				final int v1339 = v629[v1164];
+				final int v1340 = v122[v1339];
+				final int v1341 = v121[v1339];
+				final int v1342 = (v1340 - v1341);
+				final boolean v1344 = (v1342 < 0);
+				int v1345 = 0;
+				if (v1344) {
+					v1345 = 0;
 				} else {
-					final boolean v1353 = (v1345 >= 65536);
-					int v1354 = 0;
-					if (v1353) {
-						v1354 = (int) (0);
+					final boolean v1350 = (v1342 >= 65536);
+					int v1351 = 0;
+					if (v1350) {
+						v1351 = (int) (0);
 					} else {
-						v1354 = v1345;
+						v1351 = v1342;
 					}
-					v1348 = v1354;
+					v1345 = v1351;
 				}
-				final int v1359 = (2 + v1348);
-				final int v1360 = (v1328 + v1359);
-				final int v1362 = (v1360 - 1);
-				final int v1363 = (v1150 + v1362);
-				final boolean v1365 = (v1363 < 0);
-				final boolean v1366 = (v1365 || (v1363 >= v1287.length));
-				byte[] v1372 = null;
-				if (v1366) {
-					v1372 = v1287;
+				final int v1356 = (2 + v1345);
+				final int v1357 = (v1325 + v1356);
+				final int v1359 = (v1357 - 1);
+				final int v1360 = (v1147 + v1359);
+				final boolean v1362 = (v1360 < 0);
+				final boolean v1363 = (v1362 || (v1360 >= v1284.length));
+				byte[] v1369 = null;
+				if (v1363) {
+					v1369 = v1284;
 				} else {
-					v1287[v1363] = (byte) 10;
-					v1372 = v1287;
+					v1284[v1360] = (byte) 10;
+					v1369 = v1284;
 				}
-				final int v1376 = v633[v1167];
-				int v1379 = 1;
-				int v1380 = v1376;
-				for (;; v1379 = (v1379 + 1)) {
-					final boolean v1382 = (v1380 < 10);
-					if (v1382) {
+				final int v1373 = v630[v1164];
+				int v1376 = 1;
+				int v1377 = v1373;
+				for (;; v1376 = (v1376 + 1)) {
+					final boolean v1379 = (v1377 < 10);
+					if (v1379) {
 						break;
 					}
-					final boolean v1386 = (v1379 >= 8);
-					if (v1386) {
+					final boolean v1383 = (v1376 >= 8);
+					if (v1383) {
 						break;
 					}
-					final int v1392 = (v1380 / 10);
-					v1380 = v1392;
+					final int v1389 = (v1377 / 10);
+					v1377 = v1389;
 					continue;
 				}
-				final int v1393 = v632[v1167];
-				final int v1394 = v125[v1393];
-				final int v1395 = v124[v1393];
-				final int v1396 = (v1394 - v1395);
-				final boolean v1398 = (v1396 < 0);
-				int v1399 = 0;
-				if (v1398) {
-					v1399 = 0;
+				final int v1390 = v629[v1164];
+				final int v1391 = v122[v1390];
+				final int v1392 = v121[v1390];
+				final int v1393 = (v1391 - v1392);
+				final boolean v1395 = (v1393 < 0);
+				int v1396 = 0;
+				if (v1395) {
+					v1396 = 0;
 				} else {
-					final boolean v1404 = (v1396 >= 65536);
-					int v1405 = 0;
-					if (v1404) {
-						v1405 = (int) (0);
+					final boolean v1401 = (v1393 >= 65536);
+					int v1402 = 0;
+					if (v1401) {
+						v1402 = (int) (0);
 					} else {
-						v1405 = v1396;
+						v1402 = v1393;
 					}
-					v1399 = v1405;
+					v1396 = v1402;
 				}
-				final int v1410 = (2 + v1399);
-				final int v1411 = (v1379 + v1410);
-				final int v1412 = (v1150 + v1411);
-				v1150 = v1412;
-				v1152 = v1372;
+				final int v1407 = (2 + v1396);
+				final int v1408 = (v1376 + v1407);
+				final int v1409 = (v1147 + v1408);
+				v1147 = v1409;
+				v1149 = v1369;
 				continue;
 			}
-			final String v1416 = (((java.util.function.Function<byte[],String>) ($oroA) -> { final byte[] $oroB = $oroA; final String $oroT = new String($oroB, StandardCharsets.UTF_8); if ($oroT.indexOf('\uFFFD') < 0) return $oroT; { final StringBuilder $oroS = new StringBuilder(); final int $oroN = $oroB.length; for (int $oroI = 0; $oroI < $oroN; ) { final int $oroC = $oroB[$oroI] & 0xFF; if ($oroC < 0x80) { $oroS.append((char) $oroC); $oroI++; continue; } int $oroK = 0, $oroLo = 0x80, $oroHi = 0xBF; if ($oroC >= 0xC2 && $oroC <= 0xDF) $oroK = 1; else if ($oroC == 0xE0) { $oroK = 2; $oroLo = 0xA0; } else if ($oroC == 0xED) { $oroK = 2; $oroHi = 0x9F; } else if ($oroC >= 0xE1 && $oroC <= 0xEF) $oroK = 2; else if ($oroC == 0xF0) { $oroK = 3; $oroLo = 0x90; } else if ($oroC == 0xF4) { $oroK = 3; $oroHi = 0x8F; } else if ($oroC >= 0xF1 && $oroC <= 0xF3) $oroK = 3; int $oroJ = $oroI + 1; int $oroCp = $oroC & (0x3F >> $oroK); boolean $oroOk = $oroK > 0; for (int $oroM = 0; $oroOk && $oroM < $oroK; $oroM++) { if ($oroJ >= $oroN) { $oroOk = false; break; } final int $oroD = $oroB[$oroJ] & 0xFF; if ($oroD < $oroLo || $oroD > $oroHi) { $oroOk = false; break; } $oroCp = ($oroCp << 6) | ($oroD & 0x3F); $oroJ++; $oroLo = 0x80; $oroHi = 0xBF; } if ($oroOk) $oroS.appendCodePoint($oroCp); else $oroS.append('\uFFFD'); $oroI = $oroJ; } return $oroS.toString(); } }).apply(v1152));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v1416);
-			return v1416;
+			final String v1413 = (((java.util.function.Function<byte[],String>) ($oroA) -> { final byte[] $oroB = $oroA; final String $oroT = new String($oroB, StandardCharsets.UTF_8); if ($oroT.indexOf('\uFFFD') < 0) return $oroT; { final StringBuilder $oroS = new StringBuilder(); final int $oroN = $oroB.length; for (int $oroI = 0; $oroI < $oroN; ) { final int $oroC = $oroB[$oroI] & 0xFF; if ($oroC < 0x80) { $oroS.append((char) $oroC); $oroI++; continue; } int $oroK = 0, $oroLo = 0x80, $oroHi = 0xBF; if ($oroC >= 0xC2 && $oroC <= 0xDF) $oroK = 1; else if ($oroC == 0xE0) { $oroK = 2; $oroLo = 0xA0; } else if ($oroC == 0xED) { $oroK = 2; $oroHi = 0x9F; } else if ($oroC >= 0xE1 && $oroC <= 0xEF) $oroK = 2; else if ($oroC == 0xF0) { $oroK = 3; $oroLo = 0x90; } else if ($oroC == 0xF4) { $oroK = 3; $oroHi = 0x8F; } else if ($oroC >= 0xF1 && $oroC <= 0xF3) $oroK = 3; int $oroJ = $oroI + 1; int $oroCp = $oroC & (0x3F >> $oroK); boolean $oroOk = $oroK > 0; for (int $oroM = 0; $oroOk && $oroM < $oroK; $oroM++) { if ($oroJ >= $oroN) { $oroOk = false; break; } final int $oroD = $oroB[$oroJ] & 0xFF; if ($oroD < $oroLo || $oroD > $oroHi) { $oroOk = false; break; } $oroCp = ($oroCp << 6) | ($oroD & 0x3F); $oroJ++; $oroLo = 0x80; $oroHi = 0xBF; } if ($oroOk) $oroS.appendCodePoint($oroCp); else $oroS.append('\uFFFD'); $oroI = $oroJ; } return $oroS.toString(); } }).apply(v1149));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v1413);
+			return v1413;
 		}
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("freq: cannot read that file" + "\n");
 		return "freq: cannot read that file";

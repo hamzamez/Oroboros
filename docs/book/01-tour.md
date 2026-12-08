@@ -1434,9 +1434,9 @@ func TourMain() int {
 
 No tag, no `switch`, no allocation. In `main` every tag was known while compiling, so each
 `case` took its arm then and there, and what is left is three answers. In `pick` the tag depends
-on `n`, which only the real run has. There the variant becomes two plain integers, a small number
-for the tag and the payload, and the `case` a test of the first. Nothing is allocated for it on
-any host.
+on `n`, which only the real run has. There the `case` is taken apart inside the choice that made
+the variant: `pick` compiles to `if n >= 10 { return 3 * (n * n) }; return 0`, the test the `if`
+already made, and no tag at all. Nothing is allocated for it on any host.
 
 ## 1.10 A failure is a value
 
@@ -1525,36 +1525,37 @@ gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors
 <!-- gen go docs/book/code/tour/half.oro -->
 ```go
 func TourQuarterOrCrash(v0 int) int {
+    v4 := ((v0 & 1) == 0)
     var v5 int
-    var v6 int
-    if ((v0 & 1) == 0) {
-        v5, v6 = 0, (v0 >> 1)
+    if v4 {
+        v5 = (v0 >> 1)
     } else {
-        v5, v6 = 1, 0
+        v5 = 0
     }
-    var v16 int
-    var v17 int
-    if (v5 == 0) {
-        if ((v6 & 1) == 0) {
-            v16, v17 = 0, (v6 >> 1)
+    var v13 int
+    var v14 int
+    if v4 {
+        if ((v5 & 1) == 0) {
+            v13, v14 = 0, (v5 >> 1)
         } else {
-            v16, v17 = 1, 0
+            v13, v14 = 1, 0
         }
     } else {
-        v16, v17 = 1, 0
+        v13, v14 = 1, 0
     }
-    if (v16 == 0) {
+    if (v13 == 0) {
     } else {
         panic("a multiple of four is expected")
     }
-    return v17
+    return v14
 }
 ```
 
-Read `v5` and `v16` as the tags, 0 for `'ok` and 1 for `'err`, and `v6` and `v17` as what they
-carry. `half`, `quarter` and the `try` are gone: what is left is two tests of evenness, a test of
-the tag, and a `panic`. A `Result` is two integers in two local variables, and the divisions by
-two became shifts. A host function that fails, such as Go's `os.ReadFile`, arrives as
+Read `v4` as the first test of evenness, `v5` as `half`'s answer where there is one, `v13` as the
+second `Result`'s tag, 0 for `'ok` and 1 for `'err`, and `v14` as what it carries. The first
+`Result`'s tag is gone: the `try` over it is the test `v4` that made it. `half`, `quarter` and the
+`try` are gone too: what is left is two tests of evenness, a test of the tag, and a `panic`. A
+`Result` is at most two integers in two local variables, and the divisions by two became shifts. A host function that fails, such as Go's `os.ReadFile`, arrives as
 a `Result` too, and compiles back to Go's own `if err != nil`.
 
 ## 1.11 Tuples, text and records

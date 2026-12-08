@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 116 planted faults, registered so that a memo can key on the active ones.
+// 119 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -28,6 +28,7 @@ func init() {
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
 		"PlantCellLeftUnclaimed":        &PlantCellLeftUnclaimed,
 		"PlantChoiceAppliedWhole":       &PlantChoiceAppliedWhole,
+		"PlantChoiceOfAnyTest":          &PlantChoiceOfAnyTest,
 		"PlantChoiceOfFunctionsRefused": &PlantChoiceOfFunctionsRefused,
 		"PlantChoiceOfTruthKept":        &PlantChoiceOfTruthKept,
 		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
@@ -35,6 +36,7 @@ func init() {
 		"PlantClaimWriteTaken":          &PlantClaimWriteTaken,
 		"PlantConditionAnyKind":         &PlantConditionAnyKind,
 		"PlantConditionForgotten":       &PlantConditionForgotten,
+		"PlantConstChoiceTested":        &PlantConstChoiceTested,
 		"PlantConstTableAtTop":          &PlantConstTableAtTop,
 		"PlantConstantClaimUnread":      &PlantConstantClaimUnread,
 		"PlantCrashJoinForgets":         &PlantCrashJoinForgets,
@@ -82,6 +84,7 @@ func init() {
 		"PlantPartEscaped":              &PlantPartEscaped,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
+		"PlantPhiUnderConditionKept":    &PlantPhiUnderConditionKept,
 		"PlantPredicateKept":            &PlantPredicateKept,
 		"PlantPrimeIsBefore":            &PlantPrimeIsBefore,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,

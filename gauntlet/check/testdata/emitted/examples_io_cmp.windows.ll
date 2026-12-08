@@ -36,7 +36,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [13 x i8] } { i64 12, [13 x i8] c"cmp: EOF on \00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [3 x i8] } { i64 2, [3 x i8] c": \00" }, align 8
 
-define internal range(i64 0, 3) i64 @"compare~0a9e063e20"(i64 range(i64 0, 32769) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal range(i64 0, 3) i64 @"compare~29bd250971"(i64 range(i64 0, 32769) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -267,7 +267,7 @@ entry:
   store i64 2, ptr %.s59
   br label %.exit28
 .else105:
-  %.agg111 = call { i64, ptr, i64, i64 } @"os.ReadAt~513b248097"(ptr %v2, ptr %v49, i64 %v43)
+  %.agg111 = call { i64, ptr, i64, i64 } @"os.ReadAt~c8322a4f85"(ptr %v2, ptr %v49, i64 %v43)
   %v187 = extractvalue { i64, ptr, i64, i64 } %.agg111, 0
   %v188 = extractvalue { i64, ptr, i64, i64 } %.agg111, 1
   %v189 = extractvalue { i64, ptr, i64, i64 } %.agg111, 2
@@ -292,7 +292,7 @@ entry:
   store i64 2, ptr %.s59
   br label %.exit28
 .else115:
-  %.agg125 = call { i64, ptr, i64, i64 } @"os.ReadAt~513b248097"(ptr %v3, ptr %v50, i64 %v43)
+  %.agg125 = call { i64, ptr, i64, i64 } @"os.ReadAt~c8322a4f85"(ptr %v3, ptr %v50, i64 %v43)
   %v215 = extractvalue { i64, ptr, i64, i64 } %.agg125, 0
   %v216 = extractvalue { i64, ptr, i64, i64 } %.agg125, 1
   %v217 = extractvalue { i64, ptr, i64, i64 } %.agg125, 2
@@ -428,7 +428,7 @@ entry:
   %v20 = load ptr, ptr %.e12
   %v21 = getelementptr i8, ptr %v0, i64 0
   %v22 = load i64, ptr %v0
-  %v24 = call i64 @"compare~0a9e063e20"(i64 %v22, ptr %v21, ptr %v18, ptr %v20)
+  %v24 = call i64 @"compare~29bd250971"(i64 %v22, ptr %v21, ptr %v18, ptr %v20)
   ret i64 %v24
 }
 
@@ -3960,12 +3960,10 @@ entry:
   ret i1 %v5
 }
 
-define internal { i64, ptr, i64, i64 } @"os.ReadAt~513b248097"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4096000001) %v2) #0 {
+define internal { i64, ptr, i64, i64 } @"os.ReadAt~c8322a4f85"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4096000001) %v2) #0 {
 entry:
-  %.s7 = alloca i64
-  %.s8 = alloca i64
-  %.s13 = alloca i64
-  %.s14 = alloca i64
+  %.s10 = alloca i64
+  %.s11 = alloca i64
   %.agg1 = call { i64, i64, ptr } @"os/host.readat~23017bae47"(ptr %v0, ptr %v1, i64 %v2)
   %v3 = extractvalue { i64, i64, ptr } %.agg1, 0
   %v4 = extractvalue { i64, i64, ptr } %.agg1, 1
@@ -3973,49 +3971,42 @@ entry:
   %v7 = icmp eq i64 %v4, 0
   br i1 %v7, label %.then4, label %.else5
 .then4:
-  store i64 0, ptr %.s7
-  store i64 0, ptr %.s8
   br label %.join6
 .else5:
-  store i64 1, ptr %.s7
-  store i64 %v4, ptr %.s8
   br label %.join6
 .join6:
-  %v8 = load i64, ptr %.s7
-  %v9 = load i64, ptr %.s8
-  %v16 = icmp eq i64 %v8, 0
-  br i1 %v16, label %.then10, label %.else11
-.then10:
-  store i64 0, ptr %.s13
-  store i64 0, ptr %.s14
-  br label %.join12
-.else11:
-  %.agg15 = call { i64, i64 } @"os.classify#kept"(i64 %v9)
-  %v23 = extractvalue { i64, i64 } %.agg15, 0
-  %v24 = extractvalue { i64, i64 } %.agg15, 1
-  store i64 1, ptr %.s13
-  store i64 %v23, ptr %.s14
-  br label %.join12
-.join12:
-  %v17 = load i64, ptr %.s13
-  %v18 = load i64, ptr %.s14
-  %.r17 = insertvalue { i64, ptr, i64, i64 } undef, i64 %v3, 0
-  %.r18 = insertvalue { i64, ptr, i64, i64 } %.r17, ptr %v5, 1
-  %.r19 = insertvalue { i64, ptr, i64, i64 } %.r18, i64 %v17, 2
-  %.r20 = insertvalue { i64, ptr, i64, i64 } %.r19, i64 %v18, 3
-  ret { i64, ptr, i64, i64 } %.r20
+  br i1 %v7, label %.then7, label %.else8
+.then7:
+  store i64 0, ptr %.s10
+  store i64 0, ptr %.s11
+  br label %.join9
+.else8:
+  %.agg12 = call { i64, i64 } @"os.classify#kept"(i64 %v4)
+  %v18 = extractvalue { i64, i64 } %.agg12, 0
+  %v19 = extractvalue { i64, i64 } %.agg12, 1
+  store i64 1, ptr %.s10
+  store i64 %v18, ptr %.s11
+  br label %.join9
+.join9:
+  %v12 = load i64, ptr %.s10
+  %v13 = load i64, ptr %.s11
+  %.r14 = insertvalue { i64, ptr, i64, i64 } undef, i64 %v3, 0
+  %.r15 = insertvalue { i64, ptr, i64, i64 } %.r14, ptr %v5, 1
+  %.r16 = insertvalue { i64, ptr, i64, i64 } %.r15, i64 %v12, 2
+  %.r17 = insertvalue { i64, ptr, i64, i64 } %.r16, i64 %v13, 3
+  ret { i64, ptr, i64, i64 } %.r17
 }
 
-define internal { i64, i64 } @"os.classify#kept"(i64 range(i64 0, 4294967296) %v0) #0 {
+define internal { i64, i64 } @"os.classify#kept"(i64 range(i64 1, 4294967296) %v0) #0 {
 entry:
-  %v4 = call i1 @"os/host.exists?~be814c77a4"(i64 %v0, i64 2, i64 3, i64 53)
+  %v4 = call i1 @"os/host.exists?~3c44b94feb"(i64 %v0, i64 2, i64 3, i64 53)
   br i1 %v4, label %.then2, label %.else3
 .then2:
   %.r4 = insertvalue { i64, i64 } undef, i64 0, 0
   %.r5 = insertvalue { i64, i64 } %.r4, i64 0, 1
   ret { i64, i64 } %.r5
 .else3:
-  %v12 = call i1 @"os/host.exists?~be814c77a4"(i64 %v0, i64 80, i64 183, i64 145)
+  %v12 = call i1 @"os/host.exists?~3c44b94feb"(i64 %v0, i64 80, i64 183, i64 145)
   br i1 %v12, label %.then7, label %.else8
 .then7:
   %.r9 = insertvalue { i64, i64 } undef, i64 1, 0
@@ -4588,7 +4579,7 @@ entry:
   ret i64 %v10
 }
 
-define internal i1 @"os/host.exists?~be814c77a4"(i64 range(i64 0, 4294967296) %v0, i64 range(i64 2, 81) %v1, i64 range(i64 3, 184) %v2, i64 range(i64 53, 146) %v3) #0 {
+define internal i1 @"os/host.exists?~3c44b94feb"(i64 range(i64 1, 4294967296) %v0, i64 range(i64 2, 81) %v1, i64 range(i64 3, 184) %v2, i64 range(i64 53, 146) %v3) #0 {
 entry:
   %.s5 = alloca i1
   %.s10 = alloca i1

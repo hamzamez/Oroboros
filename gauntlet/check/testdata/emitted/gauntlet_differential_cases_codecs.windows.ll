@@ -9,11 +9,9 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare void @llvm.trap()
 
-define internal { i64, i64 } @"bytes.check~5784c61593"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, i1 } @"bytes.check~e26a7aa3bd"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s9 = alloca i1
-  %.s13 = alloca i64
-  %.s14 = alloca i64
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e2 = getelementptr inbounds i8, ptr %.d1, i64 3
   %.b3 = load i8, ptr %.e2
@@ -31,19 +29,13 @@ entry:
   %v5 = load i1, ptr %.s9
   br i1 %v5, label %.then10, label %.else11
 .then10:
-  store i64 0, ptr %.s13
-  store i64 %v2, ptr %.s14
   br label %.join12
 .else11:
-  store i64 1, ptr %.s13
-  store i64 0, ptr %.s14
   br label %.join12
 .join12:
-  %v12 = load i64, ptr %.s13
-  %v13 = load i64, ptr %.s14
-  %.r15 = insertvalue { i64, i64 } undef, i64 %v12, 0
-  %.r16 = insertvalue { i64, i64 } %.r15, i64 %v13, 1
-  ret { i64, i64 } %.r16
+  %.r13 = insertvalue { i64, i1 } undef, i64 %v2, 0
+  %.r14 = insertvalue { i64, i1 } %.r13, i1 %v5, 1
+  ret { i64, i1 } %.r14
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~20bd125c31"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
@@ -433,8 +425,8 @@ entry:
 
 define range(i64 0, 4294967296) i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
-  %.s31 = alloca i64
-  %.s39 = alloca i64
+  %.s30 = alloca i64
+  %.s38 = alloca i64
   %v1 = call ptr @"fill~740d8eb024"(i64 %v0)
   %.d2 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e3 = getelementptr inbounds i8, ptr %.d2, i64 0
@@ -463,43 +455,42 @@ entry:
   %v21 = call i64 @"bytes.d_le~4ea7f2f922"(ptr %v1)
   %v22 = xor i64 %v20, %v21
   %v23 = call i64 @"bytes.d_le~8189d9951f"(ptr %v1)
-  %.agg25 = call { i64, i64 } @"bytes.check~5784c61593"(ptr %v1)
-  %v24 = extractvalue { i64, i64 } %.agg25, 0
-  %v25 = extractvalue { i64, i64 } %.agg25, 1
-  %v27 = icmp eq i64 %v24, 0
-  br i1 %v27, label %.then28, label %.else29
-.then28:
-  store i64 %v25, ptr %.s31
-  br label %.join30
-.else29:
-  store i64 77, ptr %.s31
-  br label %.join30
-.join30:
-  %v28 = load i64, ptr %.s31
-  %v32 = call i64 @"sum~9bba76989e"(ptr %v1)
-  %v33 = call i64 @"copies~ba91361fb6"(ptr %v1)
-  %v36 = icmp samesign sle i64 32, 63
-  br i1 %v36, label %.then35, label %.else36
-.then35:
-  %v39 = lshr i64 %v23, 32
-  store i64 %v39, ptr %.s39
-  br label %.join37
-.else36:
-  %v42 = or i64 0, 0
-  store i64 %v42, ptr %.s39
-  br label %.join37
-.join37:
-  %v37 = load i64, ptr %.s39
-  %v43 = or i64 %v37, 0
-  %v44 = xor i64 %v22, %v43
-  %v46 = or i64 %v23, 0
-  %v47 = and i64 %v46, 4294967295
-  %v48 = xor i64 %v44, %v47
-  %v49 = xor i64 %v48, %v28
-  %v50 = xor i64 %v49, %v32
-  %v51 = xor i64 %v50, %v33
-  %v53 = and i64 %v51, 4294967295
-  ret i64 %v53
+  %.agg25 = call { i64, i1 } @"bytes.check~e26a7aa3bd"(ptr %v1)
+  %v24 = extractvalue { i64, i1 } %.agg25, 0
+  %v25 = extractvalue { i64, i1 } %.agg25, 1
+  br i1 %v25, label %.then27, label %.else28
+.then27:
+  store i64 %v24, ptr %.s30
+  br label %.join29
+.else28:
+  store i64 77, ptr %.s30
+  br label %.join29
+.join29:
+  %v27 = load i64, ptr %.s30
+  %v29 = call i64 @"sum~9bba76989e"(ptr %v1)
+  %v30 = call i64 @"copies~ba91361fb6"(ptr %v1)
+  %v33 = icmp samesign sle i64 32, 63
+  br i1 %v33, label %.then34, label %.else35
+.then34:
+  %v36 = lshr i64 %v23, 32
+  store i64 %v36, ptr %.s38
+  br label %.join36
+.else35:
+  %v39 = or i64 0, 0
+  store i64 %v39, ptr %.s38
+  br label %.join36
+.join36:
+  %v34 = load i64, ptr %.s38
+  %v40 = or i64 %v34, 0
+  %v41 = xor i64 %v22, %v40
+  %v43 = or i64 %v23, 0
+  %v44 = and i64 %v43, 4294967295
+  %v45 = xor i64 %v41, %v44
+  %v46 = xor i64 %v45, %v27
+  %v47 = xor i64 %v46, %v29
+  %v48 = xor i64 %v47, %v30
+  %v50 = and i64 %v48, 4294967295
+  ret i64 %v50
 }
 
 define internal ptr @"lang.allocate_raw~bdee3ac52f"(i64 range(i64 16, 17) %v0) #0 {

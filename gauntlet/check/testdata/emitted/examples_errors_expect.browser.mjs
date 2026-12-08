@@ -5,30 +5,15 @@ export function genAlwaysCrashes(v0) {
 }
 
 export function genQuarter(v0) {
-	let v5;
-	let v6;
-	if (((v0 & 1) === 0)) {
-		v5 = 0;
-		v6 = (v0 >> 1);
-	} else {
-		v5 = 1;
-		v6 = 0;
-	}
-	if ((v5 === 0)) {
-		let v21;
-		let v22;
-		if (((v6 & 1) === 0)) {
-			v21 = 0;
-			v22 = (v6 >> 1);
-		} else {
-			v21 = 1;
-			v22 = 0;
-		}
-		if ((v21 === 0)) {
+	const v4 = ((v0 & 1) === 0);
+	const v5 = (v4 ? (v0 >> 1) : 0);
+	if (v4) {
+		const v17 = ((v5 & 1) === 0);
+		if (v17) {
 		} else {
 			throw new Error("a multiple of four is expected");
 		}
-		return v22;
+		return (v17 ? (v5 >> 1) : 0);
 	}
 	throw new Error("an even number is expected");
 }

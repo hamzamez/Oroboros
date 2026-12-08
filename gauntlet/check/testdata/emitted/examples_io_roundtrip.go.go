@@ -189,114 +189,114 @@ func GenMain() int {
 	} else {
 		v185, v186 = 1, v161
 	}
+	v191 := (v185 == 0)
 	var v192 int
-	var v193 int
-	if (v185 == 0) {
-		v192, v193 = 0, 0
+	if v191 {
+		v192 = 0
 	} else {
-		var v199 int
+		var v198 int
 		if (os.IsNotExist(v186)) {
-			v199 = 0
+			v198 = 0
 		} else {
-			var v202 int
+			var v201 int
 			if (os.IsExist(v186)) {
-				v202 = 1
+				v201 = 1
 			} else {
-				var v205 int
+				var v204 int
 				if (os.IsPermission(v186)) {
-					v205 = 2
+					v204 = 2
 				} else {
-					v205 = 3
+					v204 = 3
 				}
-				v202 = v205
+				v201 = v204
 			}
-			v199 = v202
+			v198 = v201
 		}
-		v192, v193 = 1, v199
+		v192 = v198
 	}
-	var v211 string
-	if (v192 == 0) {
-		v211 = (((((string(rune((48 + (v159 % 10))))) + " ") + (string(rune((48 + (int(v162[0]) / 100)))))) + (string(rune((48 + ((int(v162[0]) / 10) % 10)))))) + (string(rune((48 + (int(v162[0]) % 10))))))
+	var v208 string
+	if v191 {
+		v208 = (((((string(rune((48 + (v159 % 10))))) + " ") + (string(rune((48 + (int(v162[0]) / 100)))))) + (string(rune((48 + ((int(v162[0]) / 10) % 10)))))) + (string(rune((48 + (int(v162[0]) % 10))))))
 	} else {
-		var v249 string
-		if (v193 == 0) {
-			v249 = "not-found"
+		var v246 string
+		if (v192 == 0) {
+			v246 = "not-found"
 		} else {
-			var v255 string
-			if (v193 == 1) {
-				v255 = "exists"
+			var v252 string
+			if (v192 == 1) {
+				v252 = "exists"
 			} else {
-				var v261 string
-				if (v193 == 2) {
-					v261 = "permission"
+				var v258 string
+				if (v192 == 2) {
+					v258 = "permission"
 				} else {
-					v261 = "other"
+					v258 = "other"
 				}
-				v255 = v261
+				v252 = v258
 			}
-			v249 = v255
+			v246 = v252
 		}
-		v211 = v249
+		v208 = v246
 	}
-	fmt.Println(v211)
-	_, v271 := os.ReadFile((v16 + ".missing"))
-	var v273 int
-	var v274 error
-	if (v271 == nil) {
-		v273, v274 = 0, nil
+	fmt.Println(v208)
+	_, v268 := os.ReadFile((v16 + ".missing"))
+	var v270 int
+	var v271 error
+	if (v268 == nil) {
+		v270, v271 = 0, nil
 	} else {
-		v273, v274 = 1, v271
+		v270, v271 = 1, v268
 	}
-	var v280 int
-	var v281 int
-	if (v273 == 0) {
-		v280, v281 = 0, 0
+	v276 := (v270 == 0)
+	var v277 int
+	if v276 {
+		v277 = 0
 	} else {
-		var v287 int
-		if (os.IsNotExist(v274)) {
-			v287 = 0
+		var v283 int
+		if (os.IsNotExist(v271)) {
+			v283 = 0
 		} else {
-			var v290 int
-			if (os.IsExist(v274)) {
-				v290 = 1
+			var v286 int
+			if (os.IsExist(v271)) {
+				v286 = 1
 			} else {
-				var v293 int
-				if (os.IsPermission(v274)) {
-					v293 = 2
+				var v289 int
+				if (os.IsPermission(v271)) {
+					v289 = 2
 				} else {
-					v293 = 3
+					v289 = 3
 				}
-				v290 = v293
+				v286 = v289
 			}
-			v287 = v290
+			v283 = v286
 		}
-		v280, v281 = 1, v287
+		v277 = v283
 	}
-	var v299 string
-	if (v280 == 0) {
-		v299 = "found"
+	var v293 string
+	if v276 {
+		v293 = "found"
 	} else {
-		var v305 string
-		if (v281 == 0) {
-			v305 = "not-found"
+		var v299 string
+		if (v277 == 0) {
+			v299 = "not-found"
 		} else {
-			var v311 string
-			if (v281 == 1) {
-				v311 = "exists"
+			var v305 string
+			if (v277 == 1) {
+				v305 = "exists"
 			} else {
-				var v317 string
-				if (v281 == 2) {
-					v317 = "permission"
+				var v311 string
+				if (v277 == 2) {
+					v311 = "permission"
 				} else {
-					v317 = "other"
+					v311 = "other"
 				}
-				v311 = v317
+				v305 = v311
 			}
-			v305 = v311
+			v299 = v305
 		}
-		v299 = v305
+		v293 = v299
 	}
-	fmt.Println(v299)
+	fmt.Println(v293)
 	return 0
 }
 

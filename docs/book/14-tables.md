@@ -206,15 +206,15 @@ func TablesLast(v0 []*big.Int) *big.Int {
 
 func TablesMaybe(v0 []*big.Int, v1 *big.Int) *big.Int {
     v3 := (big.NewInt(int64(0)))
-    var v10 int
-    var v11 *big.Int
-    if ((v3.Cmp(v1) <= 0) && (v1.Cmp((big.NewInt(int64(len(v0))))) < 0)) {
-        v10, v11 = 0, v0[(int(v1.Int64()))]
+    v5 := ((v3.Cmp(v1) <= 0) && (v1.Cmp((big.NewInt(int64(len(v0))))) < 0))
+    var v10 *big.Int
+    if v5 {
+        v10 = v0[(int(v1.Int64()))]
     } else {
-        v10, v11 = 1, new(big.Int).Set(oroTablesBig0)
+        v10 = new(big.Int).Set(oroTablesBig0)
     }
-    if (v10 == 0) {
-        return v11
+    if v5 {
+        return v10
     }
     return new(big.Int).Set(oroTablesBig1)
 }
@@ -231,8 +231,8 @@ func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
 - **`tested` tests.** Inside the `if`, the condition is a fact. The test is in the Go,
   because you wrote it and it does something: it decides what to return.
 - **`maybe` answers "something or nothing"** (chapter 11), which is the honest result of a
-  lookup that can fail. In the Go the variant is chapter 11's tag and slot, `v10` and `v11`,
-  made by the test and read on the next line. Its
+  lookup that can fail. In the Go the variant's tag is the test `v5` itself (chapter 11 §11.9),
+  and its slot `v10` is made under the test and read under it again. Its
   `i ∈ Int` is any integer, since nothing in the header bounds it, so Go hands over a
   `*big.Int`: the test compares one, and inside it `i` is proven a valid position and comes back
   into an `int` to index. `tested` is the same. An index is a word; `i ∈ -2^63..2^63-1` would

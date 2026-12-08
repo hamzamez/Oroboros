@@ -56,16 +56,18 @@ entry:
   %.cell25 = alloca i32
   %.cell38 = alloca i32
   %.cell45 = alloca i32
-  %.agg1 = call { i64, i64 } @"half~0395dd49e5"(i64 %v0)
-  %v1 = extractvalue { i64, i64 } %.agg1, 0
-  %v2 = extractvalue { i64, i64 } %.agg1, 1
-  %v4 = icmp eq i64 %v1, 0
+  %.agg1 = call { i64, i64, i64 } @"half~f29ae658fe"(i64 %v0)
+  %v1 = extractvalue { i64, i64, i64 } %.agg1, 0
+  %v2 = extractvalue { i64, i64, i64 } %.agg1, 1
+  %v3 = extractvalue { i64, i64, i64 } %.agg1, 2
+  %v4 = icmp eq i64 %v1, %v2
   br i1 %v4, label %.then4, label %.else5
 .then4:
-  %.agg6 = call { i64, i64 } @"half~0395dd49e5"(i64 %v2)
-  %v6 = extractvalue { i64, i64 } %.agg6, 0
-  %v7 = extractvalue { i64, i64 } %.agg6, 1
-  %v9 = icmp eq i64 %v6, 0
+  %.agg6 = call { i64, i64, i64 } @"half~f29ae658fe"(i64 %v3)
+  %v6 = extractvalue { i64, i64, i64 } %.agg6, 0
+  %v7 = extractvalue { i64, i64, i64 } %.agg6, 1
+  %v8 = extractvalue { i64, i64, i64 } %.agg6, 2
+  %v9 = icmp eq i64 %v6, %v7
   br i1 %v9, label %.then9, label %.else10
 .then9:
   br label %.join11
@@ -105,7 +107,7 @@ entry:
   call void @ExitProcess(i32 %.c31)
   unreachable
 .join11:
-  ret i64 %v7
+  ret i64 %v8
 .else5:
   %v37 = getelementptr i8, ptr @.str.2, i64 0
   %v38 = load i64, ptr %v37
@@ -143,28 +145,25 @@ entry:
   unreachable
 }
 
-define internal { i64, i64 } @"half~0395dd49e5"(i64 range(i64 0, 1000001) %v0) #0 {
+define internal { i64, i64, i64 } @"half~f29ae658fe"(i64 range(i64 0, 1000001) %v0) #0 {
 entry:
   %.s7 = alloca i64
-  %.s8 = alloca i64
   %v2 = urem i64 %v0, 2
   %v4 = icmp eq i64 %v2, 0
   br i1 %v4, label %.then3, label %.else4
 .then3:
-  %v9 = udiv i64 %v0, 2
-  store i64 0, ptr %.s7
-  store i64 %v9, ptr %.s8
+  %v8 = udiv i64 %v0, 2
+  store i64 %v8, ptr %.s7
   br label %.join5
 .else4:
-  store i64 1, ptr %.s7
-  store i64 0, ptr %.s8
+  store i64 0, ptr %.s7
   br label %.join5
 .join5:
   %v5 = load i64, ptr %.s7
-  %v6 = load i64, ptr %.s8
-  %.r9 = insertvalue { i64, i64 } undef, i64 %v5, 0
-  %.r10 = insertvalue { i64, i64 } %.r9, i64 %v6, 1
-  ret { i64, i64 } %.r10
+  %.r8 = insertvalue { i64, i64, i64 } undef, i64 %v2, 0
+  %.r9 = insertvalue { i64, i64, i64 } %.r8, i64 0, 1
+  %.r10 = insertvalue { i64, i64, i64 } %.r9, i64 %v5, 2
+  ret { i64, i64, i64 } %.r10
 }
 
 attributes #0 = { nounwind "no-builtins" }

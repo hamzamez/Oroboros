@@ -526,8 +526,12 @@ func (p *printer) stmt(s *ir.Stmt) {
 	if !p.pl.Live(s) {
 		return
 	}
-	if len(s.Res) == 1 && p.folded[p.pl.Res(s.Res[0])] != nil {
-		return // a closed value, its literal written where it is read (fold)
+	// A CLOSED VALUE IS ITS LITERAL, written where it is read (fold), and its statement is not written: unless the statement does
+	// something besides its value. A call with an effect whose value is its argument's (System.out.println(x), which answers x) is
+	// aliased to that argument, and where the argument was closed the alias made the call a closed value: `out_println(2^64 - 1)`
+	// printed nothing on the JVM. PlantFoldedEffectDropped skips it again (TestAFoldedValuesEffectIsKept).
+	if len(s.Res) == 1 && p.folded[p.pl.Res(s.Res[0])] != nil && (PlantFoldedEffectDropped || !(s.Op == ir.OCall && p.pl.CallEffect(s))) {
+		return
 	}
 	if other, ok := p.identity(s); ok {
 		p.define(s.Res[0], p.ref(other))
@@ -1235,3 +1239,6 @@ var PlantJavaCaptureUnfinal bool
 // the holder, as a closure copying its environment would: its writes are then
 // lost to the caller (TestACellWrittenInACallbackOnEveryTarget).
 var PlantJavaHolderCopied bool
+
+// PlantFoldedEffectDropped skips a call with an effect whose value an alias folded, as before.
+var PlantFoldedEffectDropped bool

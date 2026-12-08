@@ -279,6 +279,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	ir.Prune(p.Target, body.Region, params)
 	f, err = e.b.Finish(irName, params, body.Region)
 	if f != nil {
+		f.ParamNames = e.paramNames(params)
 		ir.DifferenceCompared(f) // what the reducer's staging did, a law of ℤ's order (ir/difference.go)
 		ir.TailBranches(f)       // a choice in a tail is a tail (ADR 0202, ir/tailbranch.go)
 	}
@@ -683,3 +684,15 @@ var PlantTheoryBufferFrozen bool
 // PlantEntryBackUndeclared leaves what an entry hands back of a lent buffer its header does not state to inference, and a result's
 // `Array(Int)` the word's, as before (emit's TestAnEntrysLentBufferIsHandedBackInItsSet).
 var PlantEntryBackUndeclared bool
+
+// paramNames are an entry's parameters by the names the program bound them to, "" where none: a refusal's `known:` says its
+// facts in them (ir/known.go).
+func (e *ev) paramNames(params []ir.V) []string {
+	out := make([]string, len(params))
+	for i, v := range params {
+		if t := e.names[v]; t != nil && t.Kind == core.KName {
+			out[i] = t.Name
+		}
+	}
+	return out
+}

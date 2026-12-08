@@ -316,11 +316,13 @@ type Region struct {
 
 // Func is one exported definition.
 type Func struct {
-	Name    string
-	Params  []V
-	Results []string // canonical types
-	Body    *Region
-	Types   []string // every value's type, canonical spelling, indexed by V
+	Name   string
+	Params []V
+	// ParamNames are its parameters' names in the program, for a refusal's `known:` (known.go); in memory only
+	ParamNames []string
+	Results    []string // canonical types
+	Body       *Region
+	Types      []string // every value's type, canonical spelling, indexed by V
 	// facts is the interval domain's answer from Decide, kept in memory so the
 	// step to IR_P does not recompute it when nothing between has changed a
 	// value (Finalize). Never printed.

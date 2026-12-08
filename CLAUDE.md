@@ -132,8 +132,9 @@ by another route ([ratfold](gauntlet/results/ratfold-2026-12-08.md): its values 
 §4's fold of ℚ's constants; a constant of ℚ, a rounding of one and a string of constants their values while staging, ybc7289
 five constant lines, its windows compile 1.0 s → 0.17 s), ADR 0214's owed item (a kept definition whose result is a table)
 waiting for a program over numbers its input decides; 4. G4 to its C (1.08–1.13×, the map's realization against
-a person's tuning); 5. `cmd/build`'s test time by a profile of one build, then further Go packages; 6. the book's 312, its design
-agreed (hamza, 2026-12-08): the known facts in the program's names, those connected to the failed goal's variables, at most eight. Deliberately not next: `sort.by`'s `ensure` (waits for `lemma`), G3's two passes fused, ARM/Linux/macOS,
+a person's tuning); 5. `cmd/build`'s test time by a profile of one build, then further Go packages; 6. ~~the book's 312~~ done
+([known](gauntlet/results/known-2026-12-08.md): a "does not follow" says `known:` the facts in the program's names, connected to
+the goal's variables, nearest first, at most eight). Deliberately not next: `sort.by`'s `ensure` (waits for `lemma`), G3's two passes fused, ARM/Linux/macOS,
 concurrency, `float`, formers and the dialog's form D, a set of tables of a fixed length.
 **The one before, [assessment-2026-12-07.md](docs/assessment-2026-12-07.md)** (due by count, 52 commits with the
 book session's, late: §3.4; the balance 24.5 → 25.1 : 1; `-timing` 0.66× its baseline at 0977fea8, four compiles slower, every

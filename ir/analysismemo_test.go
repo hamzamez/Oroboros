@@ -68,7 +68,7 @@ func TestTheAnalysisKeyHashesEveryField(t *testing.T) {
 		{Stmt{}, 22, "Stmt: irHash.stmt; Binder is the source name a normal form reads back (ADR 0212), Node the application a statement is an instance of (ADR 0214), and Halts the decision's verdict on a loop, its output, read by the pruner after the count: no analysis reads them"},
 		{Region{}, 9, "Region: irHash.region; Binders are its parameters' source names, a normal form's (ADR 0212), which no analysis reads"},
 		{Pi{}, 5, "Region's π: irHash.region"},
-		{Func{}, 21, "Func: analysisKey hashes Name, Params, Results, Types and Body, the parts the analysis reads; final and same are Outline's, after it; keyStride is RealizeMaps', read by the release pass, after the analysis; Internal is the LLVM printer's, which no analysis reads; origin is RhoTrace's, a measurement's; predictedE is the rung's input's prediction, read by D_A and the rung, never by the analysis; taken is the decision's count, which the analysis does not read"},
+		{Func{}, 22, "Func: analysisKey hashes Name, Params, Results, Types and Body, the parts the analysis reads; ParamNames are the program's names for a refusal's known: line, which no analysis reads; final and same are Outline's, after it; keyStride is RealizeMaps', read by the release pass, after the analysis; Internal is the LLVM printer's, which no analysis reads; origin is RhoTrace's, a measurement's; predictedE is the rung's input's prediction, read by D_A and the rung, never by the analysis; taken is the decision's count, which the analysis does not read"},
 	} {
 		if got := reflect.TypeOf(c.v).NumField(); got != c.n {
 			t.Errorf("%s has %d fields where the key was written for %d: hash the new one (%s)", reflect.TypeOf(c.v).Name(), got, c.n, c.what)

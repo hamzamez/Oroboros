@@ -152,6 +152,8 @@ type Claim struct {
 	// SayPart and FalsePart say a conjunct of Parts where Say and False say the whole: each a sentence with one %s, the conjunct
 	// (a call's `where`, `g requires %s, which does not follow here`)
 	SayPart, FalsePart string
+	// Known is what was known where it did not follow, in the program's names, set by Prove (known.go)
+	Known string
 }
 
 // String is the claim's formula, its operands by their values.

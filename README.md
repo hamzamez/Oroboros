@@ -158,6 +158,8 @@ slower than a good programmer's is classified after a profile.
    0.17 s.
 4. Word frequency on Windows at its C (1.08–1.13× today).
 5. What the compiler's tests spend their time on; then further Go packages.
+6. ~~A refusal says what is known~~ done (2026-12-08): the facts in the program's names, those that
+   could bear on the goal, at most eight.
 
 ## Try it
 

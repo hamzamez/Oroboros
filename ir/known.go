@@ -1,0 +1,237 @@
+package ir
+
+import (
+	"fmt"
+	"math/big"
+	"sort"
+	"strings"
+
+	"oroboros/core"
+	"oroboros/presburger"
+)
+
+// WHAT IS KNOWN WHERE A CLAIM DOES NOT FOLLOW (the book's finding 312; hamza, 2026-12-08: "agree"): a refusal says the facts the
+// decision set against the goal, in the program's names and notation, those connected to the goal's variables through the facts
+// (the component a linear proof could combine: `i < len(t)` brings `0 <= i`, `i <= n`, `n <= len(t)`), the nearest first, at most
+// eight, and how many it left out. A fact is a linear atom of the last attempt's hypotheses each of whose variables has a name in
+// the program: a value's binder or the application it computes, a table's length `len(t)`; a fact of no such variables (a
+// table's element, a symbol, an invariant's candidate) joins the component and is not said.
+
+// knownMax is how many facts a refusal says.
+const knownMax = 8
+
+// PlantKnownUnsaid says no `known:` line, as the evaluator's refusals had none (TestARefusalSaysWhatIsKnown).
+var PlantKnownUnsaid bool
+
+// PlantKnownUnfiltered says every fact of the last attempt, connected to the goal or not (TestARefusalSaysWhatIsKnown).
+var PlantKnownUnfiltered bool
+
+// known is the `known:` line for the hypotheses hs of an attempt that failed, hs[0] the negated goal: "" where nothing is said.
+func (x *prover) known(hs []*presburger.Formula) string {
+	if len(hs) < 2 {
+		return ""
+	}
+	// the facts by their distance from the goal's variables, breadth first over shared variables
+	dist := map[int]int{}
+	reached := map[string]bool{}
+	for v := range hs[0].Free() {
+		reached[v] = true
+	}
+	for d := 1; ; d++ {
+		grew := false
+		var add []string
+		for i := 1; i < len(hs); i++ {
+			if _, ok := dist[i]; ok {
+				continue
+			}
+			touches := PlantKnownUnfiltered
+			for v := range hs[i].Free() {
+				touches = touches || reached[v]
+			}
+			if touches {
+				dist[i] = d
+				grew = true
+				for v := range hs[i].Free() {
+					add = append(add, v)
+				}
+			}
+		}
+		for _, v := range add {
+			reached[v] = true
+		}
+		if !grew {
+			break
+		}
+	}
+	idx := make([]int, 0, len(dist))
+	for i := range dist {
+		idx = append(idx, i)
+	}
+	sort.Slice(idx, func(a, b int) bool {
+		if dist[idx[a]] != dist[idx[b]] {
+			return dist[idx[a]] < dist[idx[b]]
+		}
+		return idx[a] < idx[b]
+	})
+	var said []string
+	seen := map[string]bool{}
+	for _, i := range idx {
+		if s := x.sayFact(hs[i]); s != "" && !seen[s] {
+			seen[s] = true
+			said = append(said, s)
+		}
+	}
+	if len(said) == 0 {
+		return ""
+	}
+	out := strings.Join(said[:min(len(said), knownMax)], ", ")
+	if len(said) > knownMax {
+		out += fmt.Sprintf(" (and %d more)", len(said)-knownMax)
+	}
+	return out
+}
+
+// sayFact is a linear atom in the program's notation, "" where it is no linear atom or a variable of it has no name.
+func (x *prover) sayFact(f *presburger.Formula) string {
+	if f.Kind != presburger.FGe && f.Kind != presburger.FEq {
+		return ""
+	}
+	type term struct {
+		name string
+		c    int64
+	}
+	var pos, neg []term
+	for v, c := range f.T.Coef {
+		if c == 0 {
+			continue
+		}
+		n := x.varName(v)
+		if n == "" {
+			return ""
+		}
+		if c > 0 {
+			pos = append(pos, term{n, c})
+		} else {
+			neg = append(neg, term{n, -c})
+		}
+	}
+	if len(pos)+len(neg) == 0 {
+		return ""
+	}
+	// A REPRESENTATION'S BOUND IS NO FACT OF THE PROGRAM: a value's bound at the target's word, or at the unsigned word's end, says
+	// how it is held; a length's 0 <= len(t) is every table's
+	if f.Kind == presburger.FGe && len(pos)+len(neg) == 1 && !PlantKnownUnfiltered {
+		k := big.NewInt(0)
+		if f.T.K != nil {
+			k = f.T.K
+		}
+		u := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 64), big.NewInt(1))
+		if len(pos) == 1 && pos[0].c == 1 && (k.Sign() == 0 && strings.HasPrefix(pos[0].name, "len(") ||
+			k.Cmp(big.NewInt(-x.tg.Word.Lo)) == 0) ||
+			len(neg) == 1 && neg[0].c == 1 && (k.Cmp(big.NewInt(x.tg.Word.Hi)) == 0 || k.Cmp(u) == 0) {
+			return ""
+		}
+	}
+	byName := func(ts []term) { sort.Slice(ts, func(a, b int) bool { return ts[a].name < ts[b].name }) }
+	byName(pos)
+	byName(neg)
+	k := new(big.Int)
+	if f.T.K != nil {
+		k.Set(f.T.K)
+	}
+	side := func(ts []term, c *big.Int) string {
+		var parts []string
+		for _, t := range ts {
+			if t.c == 1 {
+				parts = append(parts, t.name)
+			} else {
+				parts = append(parts, fmt.Sprintf("%d * %s", t.c, t.name))
+			}
+		}
+		if c.Sign() > 0 || len(parts) == 0 {
+			parts = append(parts, c.String())
+		}
+		return strings.Join(parts, " + ")
+	}
+	zero := new(big.Int)
+	if f.Kind == presburger.FEq { // P + k = N
+		l, r := new(big.Int), new(big.Int)
+		if k.Sign() > 0 {
+			r.Set(k)
+		} else {
+			l.Neg(k)
+		}
+		return side(neg, l) + " == " + side(pos, r)
+	}
+	// P − N + k ≥ 0: N < P + k + 1, said N < P where k = −1, N + (−k − 1) < P where k < −1, N <= P + k where k ≥ 0
+	if k.Sign() < 0 {
+		l := new(big.Int).Sub(new(big.Int).Neg(k), big.NewInt(1))
+		return side(neg, l) + " < " + side(pos, zero)
+	}
+	return side(neg, zero) + " <= " + side(pos, k)
+}
+
+// varName is a variable of the arithmetic in the program's names, "" where it has none.
+func (x *prover) varName(v string) string {
+	if x.shownVars == nil {
+		x.shownVars = map[string]string{}
+	}
+	if n, ok := x.shownVars[v]; ok {
+		return n
+	}
+	n := ""
+	var id int
+	if _, err := fmt.Sscanf(v, "v%d", &id); err == nil && fmt.Sprintf("v%d", id) == v {
+		n = x.sourceName(V(id))
+	} else if _, err := fmt.Sscanf(v, "n%d", &id); err == nil && fmt.Sprintf("n%d", id) == v {
+		if t := x.sourceName(V(id)); t != "" {
+			n = "len(" + t + ")"
+		}
+	}
+	x.shownVars[v] = n
+	return n
+}
+
+// sourceName is a value in the program's names: its binder (a parameter's, a loop variable's), or the application it computes,
+// through a π to what it renames; "" where it has neither.
+func (x *prover) sourceName(v V) string {
+	if x.binders == nil {
+		x.binders, x.piOf = map[V]string{}, map[V]V{}
+		for i, p := range x.f.Params {
+			if i < len(x.f.ParamNames) && x.f.ParamNames[i] != "" {
+				x.binders[p] = x.f.ParamNames[i]
+			}
+		}
+		x.f.Walk(func(r *Region) {
+			for i, p := range r.Params {
+				if i < len(r.Binders) && r.Binders[i] != "" {
+					x.binders[p] = r.Binders[i]
+				}
+			}
+			for _, pi := range r.Pis {
+				x.piOf[pi.V] = pi.Of
+			}
+			for i := range r.Stmts {
+				if s := &r.Stmts[i]; s.Binder != "" && len(s.Res) > 0 {
+					x.binders[s.Res[0]] = s.Binder
+				}
+			}
+		})
+	}
+	for i := 0; i < 64; i++ {
+		if n := x.binders[v]; n != "" {
+			return core.ShowName(n)
+		}
+		if s := x.def[v]; s != nil && s.Src != nil {
+			if t := core.ShowTerm(s.Src); t != "" && !strings.Contains(t, "…") && !strings.Contains(t, "#") {
+				return t
+			}
+		}
+		of, ok := x.piOf[v]
+		if !ok {
+			return ""
+		}
+		v = of
+	}
+	return ""
+}

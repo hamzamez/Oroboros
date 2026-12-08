@@ -60,6 +60,11 @@ type prover struct {
 	claimAt      map[*Stmt]step
 	inv          map[*Stmt][]*cand
 	Trace        func(string)
+	// lastHyps are the hypotheses of the last attempt decide made, the negated goal first, for a refusal's `known:` (known.go)
+	lastHyps  []*presburger.Formula
+	shownVars map[string]string
+	binders   map[V]string
+	piOf      map[V]V
 }
 
 // ProveStats counts a function's claims by what decided them.
@@ -1726,6 +1731,7 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 				q.spread(2)
 			}
 		}
+		x.lastHyps = q.hyps
 		if x.Trace != nil {
 			x.Trace(fmt.Sprintf("try %d: %d hypotheses", k, len(q.hyps)))
 			for _, h := range q.hyps {
@@ -1814,6 +1820,7 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 		for _, s := range open {
 			at := x.claimAt[s]
 			x.final = true
+			x.lastHyps = nil
 			if x.prove(at.r, at.at, s.Claim.P, s.Args) > 0 {
 				x.Stats.Invariant++
 				x.Stats.Open--
@@ -1831,6 +1838,7 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 					x.prove(at.r, at.at, s.Claim.P, s.Args)
 					x.Trace = nil
 				}
+				s.Claim.Known = x.known(x.lastHyps)
 				still = append(still, s)
 			}
 		}
@@ -1938,6 +1946,14 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	}
 	if len(open) > 0 {
 		c := open[0].Claim
+		whole := c.Known
+		// what is known where it does not follow, said after it (known.go)
+		knownSaid := func(msg, k string) error {
+			if k != "" && !PlantKnownUnsaid {
+				msg += "\n  known: " + k
+			}
+			return fmt.Errorf("%s", msg)
+		}
 		if c.Say == "" {
 			// as the decision says one (intervals, the refinement layer): what requires it, a label as it is (`an index`), and
 			// that it does not follow from the facts at its point
@@ -1959,20 +1975,20 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 				}
 				return true
 			}
-			said := func(what string, q *Prop) error {
+			said := func(what string, q *Prop, k string) error {
 				if !PlantRefutationUntried && follows(Neg(q)) {
 					return fmt.Errorf("%s: %s requires %s, which is false here", f.Name, of, what)
 				}
-				return fmt.Errorf("%s: %s requires %s, which does not follow", f.Name, of, what)
+				return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", f.Name, of, what), k)
 			}
 			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
 				for i, q := range c.P.Subs {
 					if !follows(q) {
-						return said(c.Parts[i], q)
+						return said(c.Parts[i], q, c.Known)
 					}
 				}
 			}
-			return said(c.What, c.P)
+			return said(c.What, c.P, whole)
 		}
 		// THE CONJUNCT THAT FAILS, said by the claim's kind (a call's `where`): the first not proven alone, false where its own
 		// negation is proven. Said whole, `Notify requires message(m, w, l) == 1 && m == 78` hid which one m == 5 broke.
@@ -1988,6 +2004,7 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 				if !failed {
 					continue
 				}
+				part := c.Known
 				if c.FalsePart != "" && !PlantRefutationUntried {
 					c.P = Neg(q)
 					_, again = Prove(tg, f)
@@ -2001,7 +2018,7 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 					}
 				}
 				c.P = p
-				return fmt.Errorf("%s: %s", f.Name, fmt.Sprintf(c.SayPart, c.Parts[i]))
+				return knownSaid(fmt.Sprintf("%s: %s", f.Name, fmt.Sprintf(c.SayPart, c.Parts[i])), part)
 			}
 			c.P = p
 		}
@@ -2019,7 +2036,7 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 				return fmt.Errorf("%s: %s", f.Name, c.False)
 			}
 		}
-		return fmt.Errorf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0]))
+		return knownSaid(fmt.Sprintf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0])), whole)
 	}
 	if ProveHook != nil {
 		ProveHook(tg, f)

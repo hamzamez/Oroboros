@@ -16,424 +16,404 @@ public final class examples_num_ledger.java {
 			Exception v12;
 			try { v11 = Files.readAllBytes(Path.of(v10)); v12 = null; } catch (Exception $oroE) { v11 = null; v12 = $oroE; }
 			final boolean v13 = (v12 == null);
-			int v14 = 0;
-			byte[] v15 = null;
 			if (v13) {
-				v14 = 0;
-				v15 = v11;
-			} else {
-				v14 = 1;
-				v15 = null;
-			}
-			final boolean v20 = (v14 == 0);
-			int v21 = 0;
-			byte[] v22 = null;
-			if (v20) {
-				v21 = 0;
-				v22 = v15;
-			} else {
-				v21 = 1;
-				v22 = null;
-			}
-			final boolean v29 = (v21 == 1);
-			if (v29) {
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: cannot read that file" + "\n");
-			} else {
-				final int v34 = v22.length;
-				final boolean v36 = (v34 >= 65536);
-				if (v36) {
+				final int v17 = v11.length;
+				final boolean v19 = (v17 >= 65536);
+				if (v19) {
 					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: file is larger than this tool accepts" + "\n");
 				} else {
-					int v50 = 0;
-					long v51 = 0;
-					int v52 = 0;
-					boolean v53 = false;
-					long v54 = 0;
-					int v55 = 0;
-					long v56 = 0;
-					boolean v57 = false;
-					for (;; v50 = (v50 + 1)) {
-						final int v58 = v22.length;
-						final boolean v59 = (v50 > v58);
-						if (v59) {
-							if (v57) {
+					int v33 = 0;
+					long v34 = 0;
+					int v35 = 0;
+					boolean v36 = false;
+					long v37 = 0;
+					int v38 = 0;
+					long v39 = 0;
+					boolean v40 = false;
+					for (;; v33 = (v33 + 1)) {
+						final int v41 = v11.length;
+						final boolean v42 = (v33 > v41);
+						if (v42) {
+							if (v40) {
 								((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: a line is not PRICE QUANTITY within the limits" + "\n");
 							} else {
-								final long v65 = (v56 * 33);
-								final long v67 = (v65 % 400);
-								final long v68 = (v65 - v67);
-								final long v69 = (v68 / 400);
-								final long v72 = (v67 * 2);
-								final boolean v73 = (v72 > 400);
-								final boolean v74 = (v72 == 400);
-								long v75 = 0;
-								if (v73) {
-									final long v76 = (v69 + 1);
-									v75 = v76;
+								final long v48 = (v39 * 33);
+								final long v50 = (v48 % 400);
+								final long v51 = (v48 - v50);
+								final long v52 = (v51 / 400);
+								final long v55 = (v50 * 2);
+								final boolean v56 = (v55 > 400);
+								final boolean v57 = (v55 == 400);
+								long v58 = 0;
+								if (v56) {
+									final long v59 = (v52 + 1);
+									v58 = v59;
 								} else {
-									long v77 = 0;
-									if (v74) {
-										final boolean v79 = (v65 >= 0);
-										long v80 = 0;
-										if (v79) {
-											final long v81 = (v69 + 1);
-											v80 = v81;
+									long v60 = 0;
+									if (v57) {
+										final boolean v62 = (v48 >= 0);
+										long v63 = 0;
+										if (v62) {
+											final long v64 = (v52 + 1);
+											v63 = v64;
 										} else {
-											v80 = v69;
+											v63 = v52;
 										}
-										v77 = v80;
+										v60 = v63;
 									} else {
-										v77 = v69;
+										v60 = v52;
 									}
-									v75 = v77;
+									v58 = v60;
 								}
-								final long v83 = (v56 * 100);
-								final long v85 = (v83 % 100);
-								final long v86 = (v83 - v85);
-								final long v87 = (v86 / 100);
-								final long v90 = (v85 * 2);
-								final boolean v91 = (v90 > 100);
-								final boolean v92 = (v90 == 100);
-								long v93 = 0;
-								if (v91) {
-									final long v94 = (v87 + 1);
-									v93 = v94;
+								final long v66 = (v39 * 100);
+								final long v68 = (v66 % 100);
+								final long v69 = (v66 - v68);
+								final long v70 = (v69 / 100);
+								final long v73 = (v68 * 2);
+								final boolean v74 = (v73 > 100);
+								final boolean v75 = (v73 == 100);
+								long v76 = 0;
+								if (v74) {
+									final long v77 = (v70 + 1);
+									v76 = v77;
 								} else {
-									long v95 = 0;
-									if (v92) {
-										final long v97 = (v87 & 1);
-										final long v98 = (v87 + v97);
-										v95 = v98;
+									long v78 = 0;
+									if (v75) {
+										final long v80 = (v70 & 1);
+										final long v81 = (v70 + v80);
+										v78 = v81;
 									} else {
-										v95 = v87;
+										v78 = v70;
 									}
-									v93 = v95;
+									v76 = v78;
 								}
-								final boolean v100 = (v93 < 0);
-								long v101 = 0;
-								if (v100) {
-									final long v104 = (0 - v93);
-									v101 = v104;
+								final boolean v83 = (v76 < 0);
+								long v84 = 0;
+								if (v83) {
+									final long v87 = (0 - v76);
+									v84 = v87;
 								} else {
-									v101 = v93;
+									v84 = v76;
 								}
-								final boolean v107 = (v93 < 0);
-								String v108 = "";
-								if (v107) {
-									v108 = "-";
+								final boolean v90 = (v76 < 0);
+								String v91 = "";
+								if (v90) {
+									v91 = "-";
 								} else {
-									v108 = "";
+									v91 = "";
 								}
-								final long v114 = (v101 / 100);
-								int v118 = 0;
-								long v119 = v114;
-								String v120 = "";
-								for (;; v118 = (v118 + 1)) {
-									final boolean v122 = (v118 < 19);
-									final boolean v123 = (v122 && ((v118 < 1) || (v119 > 0)));
-									if (v123) {
-										final long v139 = (v119 / 10);
-										final long v141 = (v119 % 10);
-										final long v143 = (48 + v141);
-										final String v144 = (new String(Character.toChars((int) v143)));
-										final String v145 = (v144.concat(v120));
-										v119 = v139;
-										v120 = v145;
+								final long v97 = (v84 / 100);
+								int v101 = 0;
+								long v102 = v97;
+								String v103 = "";
+								for (;; v101 = (v101 + 1)) {
+									final boolean v105 = (v101 < 19);
+									final boolean v106 = (v105 && ((v101 < 1) || (v102 > 0)));
+									if (v106) {
+										final long v122 = (v102 / 10);
+										final long v124 = (v102 % 10);
+										final long v126 = (48 + v124);
+										final String v127 = (new String(Character.toChars((int) v126)));
+										final String v128 = (v127.concat(v103));
+										v102 = v122;
+										v103 = v128;
 										continue;
 									}
 									break;
 								}
-								final String v146 = (v108.concat(v120));
-								final String v148 = (v146.concat("."));
-								final long v150 = (v101 % 100);
-								int v154 = 0;
-								long v155 = v150;
-								String v156 = "";
-								for (;; v154 = (v154 + 1)) {
-									final boolean v158 = (v154 < 19);
-									final boolean v159 = (v158 && ((v154 < 2) || (v155 > 0)));
-									if (v159) {
-										final long v175 = (v155 / 10);
-										final long v177 = (v155 % 10);
-										final long v179 = (48 + v177);
-										final String v180 = (new String(Character.toChars((int) v179)));
-										final String v181 = (v180.concat(v156));
-										v155 = v175;
-										v156 = v181;
+								final String v129 = (v91.concat(v103));
+								final String v131 = (v129.concat("."));
+								final long v133 = (v84 % 100);
+								int v137 = 0;
+								long v138 = v133;
+								String v139 = "";
+								for (;; v137 = (v137 + 1)) {
+									final boolean v141 = (v137 < 19);
+									final boolean v142 = (v141 && ((v137 < 2) || (v138 > 0)));
+									if (v142) {
+										final long v158 = (v138 / 10);
+										final long v160 = (v138 % 10);
+										final long v162 = (48 + v160);
+										final String v163 = (new String(Character.toChars((int) v162)));
+										final String v164 = (v163.concat(v139));
+										v138 = v158;
+										v139 = v164;
 										continue;
 									}
 									break;
 								}
-								final String v182 = (v148.concat(v156));
-								final String v184 = ("subtotal ".concat(v182));
-								((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v184 + "\n");
-								final long v187 = (v75 * 100);
-								final long v189 = (v187 % 100);
-								final long v190 = (v187 - v189);
-								final long v191 = (v190 / 100);
-								final long v194 = (v189 * 2);
-								final boolean v195 = (v194 > 100);
-								final boolean v196 = (v194 == 100);
-								long v197 = 0;
-								if (v195) {
-									final long v198 = (v191 + 1);
-									v197 = v198;
+								final String v165 = (v131.concat(v139));
+								final String v167 = ("subtotal ".concat(v165));
+								((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v167 + "\n");
+								final long v170 = (v58 * 100);
+								final long v172 = (v170 % 100);
+								final long v173 = (v170 - v172);
+								final long v174 = (v173 / 100);
+								final long v177 = (v172 * 2);
+								final boolean v178 = (v177 > 100);
+								final boolean v179 = (v177 == 100);
+								long v180 = 0;
+								if (v178) {
+									final long v181 = (v174 + 1);
+									v180 = v181;
 								} else {
-									long v199 = 0;
-									if (v196) {
-										final long v201 = (v191 & 1);
-										final long v202 = (v191 + v201);
-										v199 = v202;
+									long v182 = 0;
+									if (v179) {
+										final long v184 = (v174 & 1);
+										final long v185 = (v174 + v184);
+										v182 = v185;
 									} else {
-										v199 = v191;
+										v182 = v174;
 									}
-									v197 = v199;
+									v180 = v182;
 								}
-								final boolean v204 = (v197 < 0);
-								long v205 = 0;
-								if (v204) {
-									final long v208 = (0 - v197);
-									v205 = v208;
+								final boolean v187 = (v180 < 0);
+								long v188 = 0;
+								if (v187) {
+									final long v191 = (0 - v180);
+									v188 = v191;
 								} else {
-									v205 = v197;
+									v188 = v180;
 								}
-								final boolean v211 = (v197 < 0);
-								String v212 = "";
-								if (v211) {
-									v212 = "-";
+								final boolean v194 = (v180 < 0);
+								String v195 = "";
+								if (v194) {
+									v195 = "-";
 								} else {
-									v212 = "";
+									v195 = "";
 								}
-								final long v218 = (v205 / 100);
-								int v222 = 0;
-								long v223 = v218;
-								String v224 = "";
-								for (;; v222 = (v222 + 1)) {
-									final boolean v226 = (v222 < 19);
-									final boolean v227 = (v226 && ((v222 < 1) || (v223 > 0)));
-									if (v227) {
-										final long v243 = (v223 / 10);
-										final long v245 = (v223 % 10);
-										final long v247 = (48 + v245);
-										final String v248 = (new String(Character.toChars((int) v247)));
-										final String v249 = (v248.concat(v224));
-										v223 = v243;
-										v224 = v249;
+								final long v201 = (v188 / 100);
+								int v205 = 0;
+								long v206 = v201;
+								String v207 = "";
+								for (;; v205 = (v205 + 1)) {
+									final boolean v209 = (v205 < 19);
+									final boolean v210 = (v209 && ((v205 < 1) || (v206 > 0)));
+									if (v210) {
+										final long v226 = (v206 / 10);
+										final long v228 = (v206 % 10);
+										final long v230 = (48 + v228);
+										final String v231 = (new String(Character.toChars((int) v230)));
+										final String v232 = (v231.concat(v207));
+										v206 = v226;
+										v207 = v232;
 										continue;
 									}
 									break;
 								}
-								final String v250 = (v212.concat(v224));
-								final String v252 = (v250.concat("."));
-								final long v254 = (v205 % 100);
-								int v258 = 0;
-								long v259 = v254;
-								String v260 = "";
-								for (;; v258 = (v258 + 1)) {
-									final boolean v262 = (v258 < 19);
-									final boolean v263 = (v262 && ((v258 < 2) || (v259 > 0)));
-									if (v263) {
-										final long v279 = (v259 / 10);
-										final long v281 = (v259 % 10);
-										final long v283 = (48 + v281);
-										final String v284 = (new String(Character.toChars((int) v283)));
-										final String v285 = (v284.concat(v260));
-										v259 = v279;
-										v260 = v285;
+								final String v233 = (v195.concat(v207));
+								final String v235 = (v233.concat("."));
+								final long v237 = (v188 % 100);
+								int v241 = 0;
+								long v242 = v237;
+								String v243 = "";
+								for (;; v241 = (v241 + 1)) {
+									final boolean v245 = (v241 < 19);
+									final boolean v246 = (v245 && ((v241 < 2) || (v242 > 0)));
+									if (v246) {
+										final long v262 = (v242 / 10);
+										final long v264 = (v242 % 10);
+										final long v266 = (48 + v264);
+										final String v267 = (new String(Character.toChars((int) v266)));
+										final String v268 = (v267.concat(v243));
+										v242 = v262;
+										v243 = v268;
 										continue;
 									}
 									break;
 								}
-								final String v286 = (v252.concat(v260));
-								final String v288 = ("tax      ".concat(v286));
-								((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v288 + "\n");
-								final long v290 = (v56 + v75);
-								final long v292 = (v290 * 100);
-								final long v294 = (v292 % 100);
-								final long v295 = (v292 - v294);
-								final long v296 = (v295 / 100);
-								final long v299 = (v294 * 2);
-								final boolean v300 = (v299 > 100);
-								final boolean v301 = (v299 == 100);
-								long v302 = 0;
-								if (v300) {
-									final long v303 = (v296 + 1);
-									v302 = v303;
+								final String v269 = (v235.concat(v243));
+								final String v271 = ("tax      ".concat(v269));
+								((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v271 + "\n");
+								final long v273 = (v39 + v58);
+								final long v275 = (v273 * 100);
+								final long v277 = (v275 % 100);
+								final long v278 = (v275 - v277);
+								final long v279 = (v278 / 100);
+								final long v282 = (v277 * 2);
+								final boolean v283 = (v282 > 100);
+								final boolean v284 = (v282 == 100);
+								long v285 = 0;
+								if (v283) {
+									final long v286 = (v279 + 1);
+									v285 = v286;
 								} else {
-									long v304 = 0;
-									if (v301) {
-										final long v306 = (v296 & 1);
-										final long v307 = (v296 + v306);
-										v304 = v307;
+									long v287 = 0;
+									if (v284) {
+										final long v289 = (v279 & 1);
+										final long v290 = (v279 + v289);
+										v287 = v290;
 									} else {
-										v304 = v296;
+										v287 = v279;
 									}
-									v302 = v304;
+									v285 = v287;
 								}
-								final boolean v309 = (v302 < 0);
-								long v310 = 0;
-								if (v309) {
-									final long v313 = (0 - v302);
-									v310 = v313;
+								final boolean v292 = (v285 < 0);
+								long v293 = 0;
+								if (v292) {
+									final long v296 = (0 - v285);
+									v293 = v296;
 								} else {
-									v310 = v302;
+									v293 = v285;
 								}
-								final boolean v316 = (v302 < 0);
-								String v317 = "";
-								if (v316) {
-									v317 = "-";
+								final boolean v299 = (v285 < 0);
+								String v300 = "";
+								if (v299) {
+									v300 = "-";
 								} else {
-									v317 = "";
+									v300 = "";
 								}
-								final long v323 = (v310 / 100);
-								int v327 = 0;
-								long v328 = v323;
-								String v329 = "";
-								for (;; v327 = (v327 + 1)) {
-									final boolean v331 = (v327 < 19);
-									final boolean v332 = (v331 && ((v327 < 1) || (v328 > 0)));
-									if (v332) {
-										final long v348 = (v328 / 10);
-										final long v350 = (v328 % 10);
-										final long v352 = (48 + v350);
-										final String v353 = (new String(Character.toChars((int) v352)));
-										final String v354 = (v353.concat(v329));
-										v328 = v348;
-										v329 = v354;
+								final long v306 = (v293 / 100);
+								int v310 = 0;
+								long v311 = v306;
+								String v312 = "";
+								for (;; v310 = (v310 + 1)) {
+									final boolean v314 = (v310 < 19);
+									final boolean v315 = (v314 && ((v310 < 1) || (v311 > 0)));
+									if (v315) {
+										final long v331 = (v311 / 10);
+										final long v333 = (v311 % 10);
+										final long v335 = (48 + v333);
+										final String v336 = (new String(Character.toChars((int) v335)));
+										final String v337 = (v336.concat(v312));
+										v311 = v331;
+										v312 = v337;
 										continue;
 									}
 									break;
 								}
-								final String v355 = (v317.concat(v329));
-								final String v357 = (v355.concat("."));
-								final long v359 = (v310 % 100);
-								int v363 = 0;
-								long v364 = v359;
-								String v365 = "";
-								for (;; v363 = (v363 + 1)) {
-									final boolean v367 = (v363 < 19);
-									final boolean v368 = (v367 && ((v363 < 2) || (v364 > 0)));
-									if (v368) {
-										final long v384 = (v364 / 10);
-										final long v386 = (v364 % 10);
-										final long v388 = (48 + v386);
-										final String v389 = (new String(Character.toChars((int) v388)));
-										final String v390 = (v389.concat(v365));
-										v364 = v384;
-										v365 = v390;
+								final String v338 = (v300.concat(v312));
+								final String v340 = (v338.concat("."));
+								final long v342 = (v293 % 100);
+								int v346 = 0;
+								long v347 = v342;
+								String v348 = "";
+								for (;; v346 = (v346 + 1)) {
+									final boolean v350 = (v346 < 19);
+									final boolean v351 = (v350 && ((v346 < 2) || (v347 > 0)));
+									if (v351) {
+										final long v367 = (v347 / 10);
+										final long v369 = (v347 % 10);
+										final long v371 = (48 + v369);
+										final String v372 = (new String(Character.toChars((int) v371)));
+										final String v373 = (v372.concat(v348));
+										v347 = v367;
+										v348 = v373;
 										continue;
 									}
 									break;
 								}
-								final String v391 = (v357.concat(v365));
-								final String v393 = ("total    ".concat(v391));
-								((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v393 + "\n");
+								final String v374 = (v340.concat(v348));
+								final String v376 = ("total    ".concat(v374));
+								((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v376 + "\n");
 							}
 							break;
 						}
-						final int v397 = v22.length;
-						final boolean v398 = (v50 < v397);
-						long v399 = 0;
-						if (v398) {
-							final int v402 = (v22[v50] & 0xFF);
-							v399 = v402;
+						final int v380 = v11.length;
+						final boolean v381 = (v33 < v380);
+						long v382 = 0;
+						if (v381) {
+							final int v385 = (v11[v33] & 0xFF);
+							v382 = v385;
 						} else {
-							v399 = 10;
+							v382 = 10;
 						}
-						final boolean v409 = (v399 == 10);
-						if (v409) {
-							final boolean v412 = (v55 == 1);
-							final boolean v413 = (v412 && (v56 < 1000000000000L));
-							long v421 = 0;
-							if (v413) {
-								final boolean v425 = (v52 == 2);
-								long v426 = 0;
-								if (v425) {
-									final long v429 = (v51 * 1);
-									v426 = v429;
+						final boolean v392 = (v382 == 10);
+						if (v392) {
+							final boolean v395 = (v38 == 1);
+							final boolean v396 = (v395 && (v39 < 1000000000000L));
+							long v404 = 0;
+							if (v396) {
+								final boolean v408 = (v35 == 2);
+								long v409 = 0;
+								if (v408) {
+									final long v412 = (v34 * 1);
+									v409 = v412;
 								} else {
-									final boolean v432 = (v52 == 1);
-									long v433 = 0;
-									if (v432) {
-										final long v436 = (v51 * 1);
-										v433 = v436;
+									final boolean v415 = (v35 == 1);
+									long v416 = 0;
+									if (v415) {
+										final long v419 = (v34 * 1);
+										v416 = v419;
 									} else {
-										final long v439 = (v51 * 1);
-										final long v441 = (v439 * 10);
-										v433 = v441;
+										final long v422 = (v34 * 1);
+										final long v424 = (v422 * 10);
+										v416 = v424;
 									}
-									final long v443 = (v433 * 10);
-									v426 = v443;
+									final long v426 = (v416 * 10);
+									v409 = v426;
 								}
-								final long v444 = (v426 * v54);
-								final long v445 = (v56 + v444);
-								v421 = v445;
+								final long v427 = (v409 * v37);
+								final long v428 = (v39 + v427);
+								v404 = v428;
 							} else {
-								v421 = v56;
+								v404 = v39;
 							}
-							final boolean v447 = (v55 == 0);
-							final boolean v448 = (v447 && (v51 > 0));
-							final boolean v455 = (v448 || v57);
-							v51 = 0;
-							v52 = 0;
-							v53 = false;
-							v54 = 0;
-							v55 = 0;
-							v56 = v421;
-							v57 = v455;
+							final boolean v430 = (v38 == 0);
+							final boolean v431 = (v430 && (v34 > 0));
+							final boolean v438 = (v431 || v40);
+							v34 = 0;
+							v35 = 0;
+							v36 = false;
+							v37 = 0;
+							v38 = 0;
+							v39 = v404;
+							v40 = v438;
 							continue;
 						}
-						final boolean v466 = (v399 == 32);
-						final boolean v467 = (v466 && (v55 == 0));
-						if (v467) {
-							v55 = 1;
+						final boolean v449 = (v382 == 32);
+						final boolean v450 = (v449 && (v38 == 0));
+						if (v450) {
+							v38 = 1;
 							continue;
 						}
-						final boolean v478 = (v399 == 46);
-						final boolean v479 = (v478 && ((v55 == 0) && (!v53)));
-						if (v479) {
-							v53 = true;
+						final boolean v461 = (v382 == 46);
+						final boolean v462 = (v461 && ((v38 == 0) && (!v36)));
+						if (v462) {
+							v36 = true;
 							continue;
 						}
-						final boolean v497 = (v399 >= 48);
-						final boolean v498 = (v497 && (v399 <= 57));
-						final boolean v505 = (v498 && ((v55 == 0) && ((v51 < 1000000) && (v52 < 2))));
-						if (v505) {
-							final long v533 = (v51 * 10);
-							final long v535 = (v399 - 48);
-							final long v536 = (v533 + v535);
-							int v537 = 0;
-							if (v53) {
-								final int v539 = (v52 + 1);
-								v537 = v539;
+						final boolean v480 = (v382 >= 48);
+						final boolean v481 = (v480 && (v382 <= 57));
+						final boolean v488 = (v481 && ((v38 == 0) && ((v34 < 1000000) && (v35 < 2))));
+						if (v488) {
+							final long v516 = (v34 * 10);
+							final long v518 = (v382 - 48);
+							final long v519 = (v516 + v518);
+							int v520 = 0;
+							if (v36) {
+								final int v522 = (v35 + 1);
+								v520 = v522;
 							} else {
-								v537 = v52;
+								v520 = v35;
 							}
-							v51 = v536;
-							v52 = v537;
+							v34 = v519;
+							v35 = v520;
 							continue;
 						}
-						final boolean v541 = (v399 >= 48);
-						final boolean v542 = (v541 && (v399 <= 57));
-						final boolean v549 = (v542 && ((v55 == 1) && (v54 < 100)));
-						if (v549) {
-							final long v569 = (v54 * 10);
-							final long v571 = (v399 - 48);
-							final long v572 = (v569 + v571);
-							v54 = v572;
+						final boolean v524 = (v382 >= 48);
+						final boolean v525 = (v524 && (v382 <= 57));
+						final boolean v532 = (v525 && ((v38 == 1) && (v37 < 100)));
+						if (v532) {
+							final long v552 = (v37 * 10);
+							final long v554 = (v382 - 48);
+							final long v555 = (v552 + v554);
+							v37 = v555;
 							continue;
 						}
-						final boolean v574 = (v399 == 13);
-						boolean v575 = false;
-						if (v574) {
-							v575 = v57;
+						final boolean v557 = (v382 == 13);
+						boolean v558 = false;
+						if (v557) {
+							v558 = v40;
 						} else {
-							v575 = true;
+							v558 = true;
 						}
-						v57 = v575;
+						v40 = v558;
 						continue;
 					}
 				}
+			} else {
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("ledger: cannot read that file" + "\n");
 			}
 		}
 		return 0;

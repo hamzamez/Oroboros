@@ -8,42 +8,24 @@ export function genMain() {
 	}
 	let v11, v12;
 	try { v11 = fs.readFileSync(v0[1]); v12 = null; } catch (e) { v11 = null; v12 = e; }
-	let v14;
-	let v15;
 	if ((v12 === null)) {
-		v14 = 0;
-		v15 = v11;
-	} else {
-		v14 = 1;
-		v15 = null;
-	}
-	let v21;
-	let v22;
-	if ((v14 === 0)) {
-		v21 = 0;
-		v22 = v15;
-	} else {
-		v21 = 1;
-		v22 = null;
-	}
-	if ((v21 === 1)) {
-		console.log("wc: cannot read that file");
-		return 0;
-	}
-	if ((v22.length >= 16777216)) {
-		console.log("wc: file is larger than this tool accepts");
-		return 0;
-	}
-	let v46 = 0;
-	let v47 = 0;
-	for (;; v46 = (v46 + 1)) {
-		if ((v46 >= v22.length)) {
-			console.log((String(v47)));
-			break;
+		if ((v11.length >= 16777216)) {
+			console.log("wc: file is larger than this tool accepts");
+			return 0;
 		}
-		v47 = ((v22[v46] === 10) ? (v47 + 1) : v47);
-		continue;
+		let v28 = 0;
+		let v29 = 0;
+		for (;; v28 = (v28 + 1)) {
+			if ((v28 >= v11.length)) {
+				console.log((String(v29)));
+				break;
+			}
+			v29 = ((v11[v28] === 10) ? (v29 + 1) : v29);
+			continue;
+		}
+		return v29;
 	}
-	return v47;
+	console.log("wc: cannot read that file");
+	return 0;
 }
 

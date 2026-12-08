@@ -8,62 +8,44 @@ export function genMain() {
 	}
 	let v11, v12;
 	try { v11 = fs.readFileSync(v0[1]); v12 = null; } catch (e) { v11 = null; v12 = e; }
-	let v14;
-	let v15;
 	if ((v12 === null)) {
-		v14 = 0;
-		v15 = v11;
-	} else {
-		v14 = 1;
-		v15 = null;
-	}
-	let v21;
-	let v22;
-	if ((v14 === 0)) {
-		v21 = 0;
-		v22 = v15;
-	} else {
-		v21 = 1;
-		v22 = null;
-	}
-	if ((v21 === 1)) {
-		console.log("count: cannot read that file");
-		return 0;
-	}
-	if ((v22.length >= 16777216)) {
-		console.log("count: file is larger than this tool accepts");
-		return 0;
-	}
-	let v48 = 0;
-	let v49 = 0;
-	let v50 = 0;
-	let v51 = false;
-	let v47;
-	for (;; v48 = (v48 + 1)) {
-		if ((v48 >= v22.length)) {
-			console.log((String(v49)));
-			console.log((String(v50)));
-			const v60 = v22.length;
-			console.log((String(v60)));
-			v47 = v60;
-			break;
+		if ((v11.length >= 16777216)) {
+			console.log("count: file is larger than this tool accepts");
+			return 0;
 		}
-		const v65 = v22[v48];
-		const v70 = ((v65 === 10) ? (v49 + 1) : v49);
-		if (((v65 === 32) || ((v65 >= 9) && (v65 <= 13)))) {
-			v49 = v70;
-			v51 = false;
+		let v30 = 0;
+		let v31 = 0;
+		let v32 = 0;
+		let v33 = false;
+		let v29;
+		for (;; v30 = (v30 + 1)) {
+			if ((v30 >= v11.length)) {
+				console.log((String(v31)));
+				console.log((String(v32)));
+				const v42 = v11.length;
+				console.log((String(v42)));
+				v29 = v42;
+				break;
+			}
+			const v47 = v11[v30];
+			const v52 = ((v47 === 10) ? (v31 + 1) : v31);
+			if (((v47 === 32) || ((v47 >= 9) && (v47 <= 13)))) {
+				v31 = v52;
+				v33 = false;
+				continue;
+			}
+			if (v33) {
+				v31 = v52;
+				continue;
+			}
+			v31 = v52;
+			v32 = (v32 + 1);
+			v33 = true;
 			continue;
 		}
-		if (v51) {
-			v49 = v70;
-			continue;
-		}
-		v49 = v70;
-		v50 = (v50 + 1);
-		v51 = true;
-		continue;
+		return v29;
 	}
-	return v47;
+	console.log("count: cannot read that file");
+	return 0;
 }
 

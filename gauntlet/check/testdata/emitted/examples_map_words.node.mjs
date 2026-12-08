@@ -8,139 +8,130 @@ export function genMain() {
 	}
 	let v10, v11;
 	try { v10 = fs.readFileSync(v0[1]); v11 = null; } catch (e) { v10 = null; v11 = e; }
-	let v13;
-	let v14;
 	if ((v11 === null)) {
-		v13 = 0;
-		v14 = v10;
-	} else {
-		v13 = 1;
-		v14 = null;
-	}
-	if ((v13 === 0)) {
-		if ((v14.length > 16777216)) {
+		if ((v10.length > 16777216)) {
 			console.log("words: file is larger than this tool accepts");
 			return "words: file is larger than this tool accepts";
 		}
-		const v29 = v14.length;
-		const n1 = v29;
-		const v30 = new Uint8Array(n1);
-		for (let v31 = 0; v31 < n1; v31++) {
+		const v22 = v10.length;
+		const n1 = v22;
+		const v23 = new Uint8Array(n1);
+		for (let v24 = 0; v24 < n1; v24++) {
 			let e2;
-			const v32 = v14[v31];
-			e2 = (((v32 >= 65) && (v32 <= 90)) ? (v32 + 32) : ((v32 < 128) ? v32 : 32));
-			v30[v31] = e2;
+			const v25 = v10[v24];
+			e2 = (((v25 >= 65) && (v25 <= 90)) ? (v25 + 32) : ((v25 < 128) ? v25 : 32));
+			v23[v24] = e2;
 		}
-		const v54 = new Map();
-		let v57 = 0;
-		let v58 = v54;
+		const v47 = new Map();
+		let v50 = 0;
+		let v51 = v47;
 		for (;;) {
-			if (((v57 < 0) || ((v57 >= v29) || (v58.size >= 1048576)))) {
+			if (((v50 < 0) || ((v50 >= v22) || (v51.size >= 1048576)))) {
 				break;
 			}
-			const v78 = v14[v57];
-			if ((((v78 >= 65) && (v78 <= 90)) || ((v78 >= 97) && (v78 <= 122)))) {
-				let v103 = (v57 + 1);
-				for (;; v103 = (v103 + 1)) {
-					if (((v103 < 0) || (v103 >= v14.length))) {
+			const v71 = v10[v50];
+			if ((((v71 >= 65) && (v71 <= 90)) || ((v71 >= 97) && (v71 <= 122)))) {
+				let v96 = (v50 + 1);
+				for (;; v96 = (v96 + 1)) {
+					if (((v96 < 0) || (v96 >= v10.length))) {
 						break;
 					}
-					const v113 = v14[v103];
-					if ((((v113 >= 65) && (v113 <= 90)) || ((v113 >= 97) && (v113 <= 122)))) {
+					const v106 = v10[v96];
+					if ((((v106 >= 65) && (v106 <= 90)) || ((v106 >= 97) && (v106 <= 122)))) {
 						continue;
 					}
 					break;
 				}
-				const v138 = (new TextDecoder().decode(Uint8Array.from(v30.slice(v57, (v57) + ((v103 - v57))))));
-				const r3 = v58.get(v138);
-				const v139 = r3 === undefined ? 1 : 0;
-				const v140 = r3 ?? 0;
-				v58.set(v138, (((v139 === 0) ? v140 : 0) + 1));
-				v57 = v103;
+				const v131 = (new TextDecoder().decode(Uint8Array.from(v23.slice(v50, (v50) + ((v96 - v50))))));
+				const r3 = v51.get(v131);
+				const v132 = r3 === undefined ? 1 : 0;
+				const v133 = r3 ?? 0;
+				v51.set(v131, (((v132 === 0) ? v133 : 0) + 1));
+				v50 = v96;
 				continue;
 			}
-			v57 = (v57 + 1);
+			v50 = (v50 + 1);
 			continue;
 		}
-		const v153 = [...v58.keys()].sort((a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { const f = c => c < 0xD800 ? c : c < 0xE000 ? c + 0x2000 : c - 0x800; return f(x) - f(y); } } return a.length - b.length; });
-		const v154 = v153.length;
-		const n4 = v154;
-		const v155 = new Uint32Array(n4);
-		for (let v156 = 0; v156 < n4; v156++) {
+		const v146 = [...v51.keys()].sort((a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { const f = c => c < 0xD800 ? c : c < 0xE000 ? c + 0x2000 : c - 0x800; return f(x) - f(y); } } return a.length - b.length; });
+		const v147 = v146.length;
+		const n4 = v147;
+		const v148 = new Uint32Array(n4);
+		for (let v149 = 0; v149 < n4; v149++) {
 			let e5;
-			const r6 = v58.get(v153[v156]);
-			const v158 = r6 === undefined ? 1 : 0;
-			const v159 = r6 ?? 0;
-			e5 = ((v158 === 0) ? v159 : 0);
-			v155[v156] = e5;
+			const r6 = v51.get(v146[v149]);
+			const v151 = r6 === undefined ? 1 : 0;
+			const v152 = r6 ?? 0;
+			e5 = ((v151 === 0) ? v152 : 0);
+			v148[v149] = e5;
 		}
-		const v166 = new Array(v154).fill(0);
-		let v169 = 0;
-		let v170 = v166;
-		for (;; v169 = (v169 + 1)) {
-			if ((v169 >= v154)) {
+		const v159 = new Array(v147).fill(0);
+		let v162 = 0;
+		let v163 = v159;
+		for (;; v162 = (v162 + 1)) {
+			if ((v162 >= v147)) {
 				break;
 			}
-			v170[v169] = v169;
+			v163[v162] = v162;
 			continue;
 		}
-		const v179 = new Array(v154).fill(0);
-		let v182 = 1;
-		let v183 = v170;
-		let v184 = v179;
+		const v172 = new Array(v147).fill(0);
+		let v175 = 1;
+		let v176 = v163;
+		let v177 = v172;
 		for (;;) {
-			if ((v182 >= v154)) {
+			if ((v175 >= v147)) {
 				break;
 			}
-			let v192 = 0;
-			let v193 = v184;
+			let v185 = 0;
+			let v186 = v177;
 			for (;;) {
-				if ((v192 >= v154)) {
+				if ((v185 >= v147)) {
 					break;
 				}
-				const v201 = ((v182 < (v154 - v192)) ? (v192 + v182) : v154);
-				const v209 = ((v182 < (v154 - v201)) ? (v201 + v182) : v154);
-				let v216 = v192;
-				let v217 = v201;
-				let v218 = v193;
+				const v194 = ((v175 < (v147 - v185)) ? (v185 + v175) : v147);
+				const v202 = ((v175 < (v147 - v194)) ? (v194 + v175) : v147);
+				let v209 = v185;
+				let v210 = v194;
+				let v211 = v186;
 				for (;;) {
-					if (((v216 < v201) && ((v217 < v209) && (v155[v183[v216]] < v155[v183[v217]])))) {
-						v218[(v216 + (v217 - v201))] = v183[v217];
-						v217 = (v217 + 1);
+					if (((v209 < v194) && ((v210 < v202) && (v148[v176[v209]] < v148[v176[v210]])))) {
+						v211[(v209 + (v210 - v194))] = v176[v210];
+						v210 = (v210 + 1);
 						continue;
 					}
-					if ((v216 < v201)) {
-						v218[(v216 + (v217 - v201))] = v183[v216];
-						v216 = (v216 + 1);
+					if ((v209 < v194)) {
+						v211[(v209 + (v210 - v194))] = v176[v209];
+						v209 = (v209 + 1);
 						continue;
 					}
-					if ((v217 < v209)) {
-						v218[v217] = v183[v217];
-						v217 = (v217 + 1);
+					if ((v210 < v202)) {
+						v211[v210] = v176[v210];
+						v210 = (v210 + 1);
 						continue;
 					}
 					break;
 				}
-				v192 = v209;
-				v193 = v218;
+				v185 = v202;
+				v186 = v211;
 				continue;
 			}
-			v182 = ((v182 < (v154 - v182)) ? (2 * v182) : v154);
-			v184 = v183;
-			v183 = v193;
+			v175 = ((v175 < (v147 - v175)) ? (2 * v175) : v147);
+			v177 = v176;
+			v176 = v186;
 			continue;
 		}
-		let v280 = 0;
-		for (;; v280 = (v280 + 1)) {
-			if (((v280 >= v154) || (v280 >= 20))) {
+		let v273 = 0;
+		for (;; v273 = (v273 + 1)) {
+			if (((v273 >= v147) || (v273 >= 20))) {
 				break;
 			}
-			console.log((((String(v155[v183[v280]])) + "\t") + v153[v183[v280]]));
+			console.log((((String(v148[v176[v273]])) + "\t") + v146[v176[v273]]));
 			continue;
 		}
-		const v307 = ((String(v154)) + " distinct words");
-		console.log(v307);
-		return v307;
+		const v300 = ((String(v147)) + " distinct words");
+		console.log(v300);
+		return v300;
 	}
 	console.log("words: cannot read that file");
 	return "words: cannot read that file";

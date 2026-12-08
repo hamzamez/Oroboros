@@ -713,7 +713,7 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	if xs[0].r.closed && xs[1].r.closed {
 		e.cur.closed = true
 	}
-	e.sayJoin(v, cv, xs)
+	e.sayJoin(v, cv, xs, mark)
 	for _, x := range xs {
 		if !x.r.closed && e.owed(x.val) {
 			e.owing(v)
@@ -723,7 +723,14 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 }
 
 // sayJoin is what a join of truth values says: c && y, where one arm is false, says both where it is true; c || y neither where false.
-func (e *ev) sayJoin(v Val, c ir.V, xs []exit) {
+//
+// A guard of an arm says something after the join where its values are in scope there: made before the choice's arms (its
+// mark), not before its condition, since what is made between the two is the enclosing region's (ages' age, its cell read after
+// Sscan's error is tested, is bounded by the && that follows). PlantJoinGuardsAtCondition bounds them at c again.
+func (e *ev) sayJoin(v Val, c ir.V, xs []exit, mark ir.V) {
+	if PlantJoinGuardsAtCondition {
+		mark = c + 1
+	}
 	d, ok := v.(dyn)
 	if !ok || xs[0].r.closed || xs[1].r.closed {
 		return
@@ -762,9 +769,9 @@ func (e *ev) sayJoin(v Val, c ir.V, xs []exit) {
 	case aLit && bLit && !a && b:
 		e.said[d.v] = says{e.said[c].no, e.said[c].yes}
 	case bLit && !b:
-		e.said[d.v] = says{yes: append(append([]guard{}, e.said[c].yes...), outer(of(xs[0].val, true), c+1)...)}
+		e.said[d.v] = says{yes: append(append([]guard{}, e.said[c].yes...), outer(of(xs[0].val, true), mark)...)}
 	case aLit && a:
-		e.said[d.v] = says{no: append(append([]guard{}, e.said[c].no...), outer(of(xs[1].val, false), c+1)...)}
+		e.said[d.v] = says{no: append(append([]guard{}, e.said[c].no...), outer(of(xs[1].val, false), mark)...)}
 	}
 }
 
@@ -942,10 +949,8 @@ func (e *ev) constChoices(v, a, b Val, c, mark ir.V) {
 		}
 		la, ok0 := a.(lit)
 		lb, ok1 := b.(lit)
-		// c a comparison of plain values, one the decision reads as such: a host's error against nil is no such test, and ages
-		// lost the bound on its sum where the tag's test became that one (PlantChoiceOfAnyTest)
-		_, plainTest := e.said[c]
-		if ok0 && ok1 && la.t.Kind == core.KInt && lb.t.Kind == core.KInt && (plainTest || PlantChoiceOfAnyTest) {
+		// whatever c is, a comparison or a host's test (a partial success's error against nil, chapter 17's `save`)
+		if ok0 && ok1 && la.t.Kind == core.KInt && lb.t.Kind == core.KInt && (!PlantChoiceOfPlainTestOnly || e.hasSaid(c)) {
 			if e.constPhi == nil {
 				e.constPhi = map[ir.V]constChoice{}
 			}
@@ -1012,6 +1017,18 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 		return dyn{cc.c}, true
 	}
 	s, ok := e.said[cc.c]
+	if !ok && !PlantNegationOfComparisonOnly {
+		// ¬c OF A TEST THAT IS NO COMPARISON (a host's error against nil, chapter 22's `ReadFile`): D's `!c`, the choice
+		// c ? false : true, its arms crossed where L6 joins the next choice on it (negOf)
+		n := e.branch(dyn{cc.c}, func() Val { return boolean(false) }, func() Val { return boolean(true) })
+		if d, ok := n.(dyn); ok {
+			if e.negOf == nil {
+				e.negOf = map[ir.V]ir.V{}
+			}
+			e.negOf[d.v] = cc.c
+		}
+		return n, true
+	}
 	if !ok || len(s.no) != 1 {
 		return nil, false
 	}
@@ -1033,8 +1050,19 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 // PlantConstChoiceTested tests a φ of constants against a constant, as before the book's finding 310.
 var PlantConstChoiceTested bool
 
-// PlantChoiceOfAnyTest applies L4 whatever the choice's condition is.
-var PlantChoiceOfAnyTest bool
+// PlantChoiceOfPlainTestOnly applies L4 only where the choice's condition is a comparison of plain values, as when
+// PlantJoinGuardsAtCondition's defect made a host's test cost ages its bound.
+var PlantChoiceOfPlainTestOnly bool
+
+func (e *ev) hasSaid(c ir.V) bool { _, ok := e.said[c]; return ok }
+
+// PlantJoinGuardsAtCondition keeps of an arm's guards only those over values made before the choice's condition, as before:
+// a value made after the condition and before the choice (ages' age, read from its cell after Sscan's error is tested) lost
+// what the arm proved of it (TestACaseOverAChoiceIsDecidedInItsArms).
+var PlantJoinGuardsAtCondition bool
+
+// PlantFusedChoiceUnrecorded records no φ of constants made by L6's fusion, as before (TestACaseOverAChoiceIsDecidedInItsArms).
+var PlantFusedChoiceUnrecorded bool
 
 // lastChoice is a choice as it was staged: its statement, its arms' exits (each region, value, store and renaming at its end),
 // its results, and the state a choice right after it must find unchanged to join it.
@@ -1112,6 +1140,11 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 	e.again_(over)
 	v, st, res := e.merge(xs, L.mark, e.store)
 	e.store = st
+	// the fused choice's φs are c's as the first's were: a constant per arm is L4's (save's tag, the second choice remade by
+	// result.err_map's case; PlantFusedChoiceUnrecorded)
+	if !xs[0].r.closed && !xs[1].r.closed && !PlantFusedChoiceUnrecorded {
+		e.constChoices(v, xs[0].val, xs[1].val, L.cv, L.mark)
+	}
 	for i, x := range xs {
 		if x.r.closed {
 			x.r.T, x.r.Args = ir.TUnreachable, nil
@@ -1123,7 +1156,7 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 	if xs[0].r.closed && xs[1].r.closed {
 		e.cur.closed = true
 	}
-	e.sayJoin(v, L.cv, xs) // the arms are the first choice's, in its order
+	e.sayJoin(v, L.cv, xs, L.mark) // the arms are the first choice's, in its order
 	for _, x := range xs {
 		if !x.r.closed && e.owed(x.val) {
 			e.owing(v)
@@ -1139,3 +1172,7 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 
 // PlantChoicesApart stages a choice on the condition of the one right before it apart from it.
 var PlantChoicesApart bool
+
+// PlantNegationOfComparisonOnly writes L4's ¬c only where c is a comparison, as before: a host's test against its second
+// constant keeps the tag (TestACaseOverAChoiceIsDecidedInItsArms).
+var PlantNegationOfComparisonOnly bool

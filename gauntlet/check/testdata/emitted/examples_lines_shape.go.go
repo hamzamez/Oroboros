@@ -243,33 +243,26 @@ func GenMain() int {
 			v367h, v368 := v31.Read(v67)
 			v367 := int(v367h)
 			var v370 int
-			var v371 error
 			if (v368 == nil) {
-				v370, v371 = 0, nil
+				v370 = 0
 			} else {
-				v370, v371 = 1, v368
-			}
-			var v377 int
-			if (v370 == 0) {
-				v377 = 0
-			} else {
-				v381 := (io.EOF)
-				v382 := (errors.Is(v371, v381))
-				var v383 int
-				if v382 {
-					v383 = 1
+				v372 := (io.EOF)
+				v373 := (errors.Is(v368, v372))
+				var v374 int
+				if v373 {
+					v374 = 1
 				} else {
-					v383 = 2
+					v374 = 2
 				}
-				v377 = v383
+				v370 = v374
 			}
-			v55, v56, v57 = 0, v367, v377
+			v55, v56, v57 = 0, v367, v370
 			continue
 		}
 		v29 = v54
 	} else {
-		v387 := (os.Stderr)
-		fmt.Fprintln(v387, "usage: shape [SEP] < FILE    (SEP is one byte, not LF; TAB when absent)")
+		v378 := (os.Stderr)
+		fmt.Fprintln(v378, "usage: shape [SEP] < FILE    (SEP is one byte, not LF; TAB when absent)")
 		v29 = 2
 	}
 	os.Exit(v29)

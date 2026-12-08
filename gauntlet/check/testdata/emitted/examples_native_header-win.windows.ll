@@ -36,14 +36,16 @@ entry:
   %v1 = getelementptr i8, ptr %.st1, i64 0
   %.c5 = call i32 @InitCommonControlsEx(ptr %v1)
   %v2 = sext i32 %.c5 to i64
-  %.agg6 = call { i64, ptr } @"windows/winuser.CreateWindowExA~abb7ff8860"()
-  %v3 = extractvalue { i64, ptr } %.agg6, 0
-  %v4 = extractvalue { i64, ptr } %.agg6, 1
-  %v6 = icmp eq i64 %v3, 0
-  br i1 %v6, label %.then9, label %.else10
-.then9:
-  %v15 = getelementptr i8, ptr null, i64 0
+  %.agg6 = call { ptr, i1 } @"windows/winuser.CreateWindowExA~bdcbcc51cf"()
+  %v3 = extractvalue { ptr, i1 } %.agg6, 0
+  %v4 = extractvalue { ptr, i1 } %.agg6, 1
+  br i1 %v4, label %.then8, label %.else9
+.then8:
+  %v7 = call i1 @"win/print.print_int~c2d93cc503"()
+  ret i1 %v7
+.else9:
   %v16 = getelementptr i8, ptr null, i64 0
+  %v17 = getelementptr i8, ptr null, i64 0
   store [72 x i8] zeroinitializer, ptr %.st13, align 8
   %.c14 = getelementptr i8, ptr %.st13, i64 16
   %.f15 = getelementptr i8, ptr %.st13, i64 0
@@ -73,66 +75,66 @@ entry:
   %.f31 = getelementptr i8, ptr %.st13, i64 64
   store i32 %.c30, ptr %.f31, align 8
   %.f32 = getelementptr i8, ptr %.st13, i64 32
-  store ptr %v15, ptr %.f32, align 8
+  store ptr %v16, ptr %.f32, align 8
   %.f33 = getelementptr i8, ptr %.st13, i64 40
-  store ptr %v16, ptr %.f33, align 8
+  store ptr %v17, ptr %.f33, align 8
   %.c34 = trunc i64 0 to i32
   %.f35 = getelementptr i8, ptr %.st13, i64 48
   store i32 %.c34, ptr %.f35, align 8
   %.c36 = trunc i64 0 to i32
   %.f37 = getelementptr i8, ptr %.st13, i64 52
   store i32 %.c36, ptr %.f37, align 4
-  %v19 = getelementptr i8, ptr %.st13, i64 0
-  %.c38 = ptrtoint ptr %v19 to i64
-  %v20 = call i64 @SendMessageA(ptr %v4, i32 4613, i64 0, i64 %.c38)
-  %.f39 = getelementptr i8, ptr %v19, i64 28
+  %v20 = getelementptr i8, ptr %.st13, i64 0
+  %.c38 = ptrtoint ptr %v20 to i64
+  %v21 = call i64 @SendMessageA(ptr %v3, i32 4613, i64 0, i64 %.c38)
+  %.f39 = getelementptr i8, ptr %v20, i64 28
   %.c40 = load i32, ptr %.f39, align 4
-  %v21 = sext i32 %.c40 to i64
-  %.f41 = getelementptr i8, ptr %v19, i64 16
+  %v22 = sext i32 %.c40 to i64
+  %.f41 = getelementptr i8, ptr %v20, i64 16
   %.c42 = load i32, ptr %.f41, align 8
-  %v22 = sext i32 %.c42 to i64
-  %.f43 = getelementptr i8, ptr %v19, i64 24
+  %v23 = sext i32 %.c42 to i64
+  %.f43 = getelementptr i8, ptr %v20, i64 24
   %.c44 = load i32, ptr %.f43, align 8
-  %v23 = sext i32 %.c44 to i64
-  %.f45 = getelementptr i8, ptr %v19, i64 20
+  %v24 = sext i32 %.c44 to i64
+  %.f45 = getelementptr i8, ptr %v20, i64 20
   %.c46 = load i32, ptr %.f45, align 4
-  %v24 = sext i32 %.c46 to i64
-  %.f47 = getelementptr i8, ptr %v19, i64 56
+  %v25 = sext i32 %.c46 to i64
+  %.f47 = getelementptr i8, ptr %v20, i64 56
   %.c48 = load i32, ptr %.f47, align 8
-  %v25 = sext i32 %.c48 to i64
-  %.f49 = getelementptr i8, ptr %v19, i64 60
+  %v26 = sext i32 %.c48 to i64
+  %.f49 = getelementptr i8, ptr %v20, i64 60
   %.c50 = load i32, ptr %.f49, align 4
-  %v26 = sext i32 %.c50 to i64
-  %.f51 = getelementptr i8, ptr %v19, i64 64
+  %v27 = sext i32 %.c50 to i64
+  %.f51 = getelementptr i8, ptr %v20, i64 64
   %.c52 = load i32, ptr %.f51, align 8
-  %v27 = zext i32 %.c52 to i64
-  %.f53 = getelementptr i8, ptr %v19, i64 32
-  %v28 = load ptr, ptr %.f53, align 8
-  %.f54 = getelementptr i8, ptr %v19, i64 40
-  %v29 = load ptr, ptr %.f54, align 8
-  %.f55 = getelementptr i8, ptr %v19, i64 48
+  %v28 = zext i32 %.c52 to i64
+  %.f53 = getelementptr i8, ptr %v20, i64 32
+  %v29 = load ptr, ptr %.f53, align 8
+  %.f54 = getelementptr i8, ptr %v20, i64 40
+  %v30 = load ptr, ptr %.f54, align 8
+  %.f55 = getelementptr i8, ptr %v20, i64 48
   %.c56 = load i32, ptr %.f55, align 8
-  %v30 = sext i32 %.c56 to i64
-  %.f57 = getelementptr i8, ptr %v19, i64 52
+  %v31 = sext i32 %.c56 to i64
+  %.f57 = getelementptr i8, ptr %v20, i64 52
   %.c58 = load i32, ptr %.f57, align 4
-  %v31 = sext i32 %.c58 to i64
-  %.c59 = call i32 @DestroyWindow(ptr %v4)
-  %v32 = sext i32 %.c59 to i64
-  %v33 = call i1 @"win/print.print_int#kept"(i64 %v30)
+  %v32 = sext i32 %.c58 to i64
+  %.c59 = call i32 @DestroyWindow(ptr %v3)
+  %v33 = sext i32 %.c59 to i64
   %v34 = call i1 @"win/print.print_int#kept"(i64 %v31)
-  %v35 = call i1 @"win/print.print_int#kept"(i64 %v25)
-  %v37 = icmp sgt i64 %v26, 0
-  br i1 %v37, label %.then64, label %.else65
+  %v35 = call i1 @"win/print.print_int#kept"(i64 %v32)
+  %v36 = call i1 @"win/print.print_int#kept"(i64 %v26)
+  %v38 = icmp sgt i64 %v27, 0
+  br i1 %v38, label %.then64, label %.else65
 .then64:
-  %v40 = icmp eq i64 %v24, %v26
-  store i1 %v40, ptr %.s68
+  %v41 = icmp eq i64 %v25, %v27
+  store i1 %v41, ptr %.s68
   br label %.join66
 .else65:
   store i1 false, ptr %.s68
   br label %.join66
 .join66:
-  %v38 = load i1, ptr %.s68
-  br i1 %v38, label %.then69, label %.else70
+  %v39 = load i1, ptr %.s68
+  br i1 %v39, label %.then69, label %.else70
 .then69:
   store i64 1, ptr %.s72
   br label %.join71
@@ -140,13 +142,10 @@ entry:
   store i64 0, ptr %.s72
   br label %.join71
 .join71:
-  %v43 = load i64, ptr %.s72
-  %v49 = call i1 @"win/print.print_int#kept"(i64 %v43)
-  %v50 = call i1 @"win/print.print_int~6dd9ef5fb5"(i64 %v21)
-  ret i1 %v50
-.else10:
-  %v53 = call i1 @"win/print.print_int~c2d93cc503"()
-  ret i1 %v53
+  %v44 = load i64, ptr %.s72
+  %v50 = call i1 @"win/print.print_int#kept"(i64 %v44)
+  %v51 = call i1 @"win/print.print_int~6dd9ef5fb5"(i64 %v22)
+  ret i1 %v51
 }
 
 define internal ptr @"lang.allocate_raw~c10b0f15c7"(i64 %v0) #0 {
@@ -1922,10 +1921,8 @@ entry:
   ret i64 0
 }
 
-define internal { i64, ptr } @"windows/winuser.CreateWindowExA~abb7ff8860"() #0 {
+define internal { ptr, i1 } @"windows/winuser.CreateWindowExA~bdcbcc51cf"() #0 {
 entry:
-  %.s17 = alloca i64
-  %.s18 = alloca ptr
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = getelementptr i8, ptr null, i64 0
   %v2 = getelementptr i8, ptr null, i64 0
@@ -1942,19 +1939,13 @@ entry:
   %v13 = icmp eq ptr %v12, null
   br i1 %v13, label %.then14, label %.else15
 .then14:
-  store i64 1, ptr %.s17
-  store ptr null, ptr %.s18
   br label %.join16
 .else15:
-  store i64 0, ptr %.s17
-  store ptr %v12, ptr %.s18
   br label %.join16
 .join16:
-  %v14 = load i64, ptr %.s17
-  %v15 = load ptr, ptr %.s18
-  %.r19 = insertvalue { i64, ptr } undef, i64 %v14, 0
-  %.r20 = insertvalue { i64, ptr } %.r19, ptr %v15, 1
-  ret { i64, ptr } %.r20
+  %.r17 = insertvalue { ptr, i1 } undef, ptr %v12, 0
+  %.r18 = insertvalue { ptr, i1 } %.r17, i1 %v13, 1
+  ret { ptr, i1 } %.r18
 }
 
 attributes #0 = { nounwind "no-builtins" }

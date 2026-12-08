@@ -1629,9 +1629,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 			}
 			switch w := a.(type) {
 			case dyn:
-				if e.names[w.v] == nil {
-					e.names[w.v] = core.Name(f.lam.Params[i])
-				}
+				e.nameBound(w.v, f.lam.Params[i])
 				// the name a value is first bound to, a block's or a definition's parameter's, kept for reading the residual
 				// back (ADR 0212)
 				if _, had := e.binder[e.name(w.v)]; !had {
@@ -1642,8 +1640,8 @@ func (e *ev) apply(f Val, as []Val) Val {
 				}
 			case tab: // a table by its binder's name, `len(p)`
 				if len(w.cols) == 1 {
-					if d, ok := w.cols[0].(dyn); ok && d.v >= 0 && e.names[d.v] == nil {
-						e.names[d.v] = core.Name(f.lam.Params[i])
+					if d, ok := w.cols[0].(dyn); ok && d.v >= 0 {
+						e.nameBound(d.v, f.lam.Params[i])
 					}
 				}
 			}
@@ -2147,3 +2145,18 @@ var PlantPatternArityUnsaid bool
 
 // PlantRelevantInnermost names a discarded relevant value by the innermost definition that gave it.
 var PlantRelevantInnermost bool
+
+// nameBound names a value by the binder it is bound to, where nothing named it: the value, and what it is here, which differs
+// where a φ under its known condition is its arm's (L5): `src` bound to a payload a case read in the arm that made it is that
+// arm's value, read by `len(src)` (the book's chapter 22, where it said `len(…)`). PlantBoundNameOfPhiOnly names the φ alone.
+func (e *ev) nameBound(v ir.V, x string) {
+	if e.names[v] == nil {
+		e.names[v] = core.Name(x)
+	}
+	if h := e.name(v); h != v && e.names[h] == nil && !PlantBoundNameOfPhiOnly {
+		e.names[h] = core.Name(x)
+	}
+}
+
+// PlantBoundNameOfPhiOnly names a bound value only as the φ it was, as before (TestACaseOverAChoiceIsDecidedInItsArms).
+var PlantBoundNameOfPhiOnly bool

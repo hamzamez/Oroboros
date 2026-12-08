@@ -72,19 +72,18 @@ entry:
 
 define void @gen_main() #0 {
 entry:
-  %.agg1 = call { i64, ptr } @"windows/winuser.CreateWindowExA~ed9c2bbc2a"()
-  %v0 = extractvalue { i64, ptr } %.agg1, 0
-  %v1 = extractvalue { i64, ptr } %.agg1, 1
-  %v3 = icmp eq i64 %v0, 0
-  br i1 %v3, label %.then4, label %.else5
-.then4:
-  %v6 = call i1 @"win/print.print_int#kept"(i64 1)
-  %v7 = call i64 @"show~6594362548"(ptr %v1)
-  br label %.join6
-.else5:
-  %v10 = call i1 @"win/print.print_int#kept"(i64 0)
-  br label %.join6
-.join6:
+  %.agg1 = call { ptr, i1 } @"windows/winuser.CreateWindowExA~7a50cfa35f"()
+  %v0 = extractvalue { ptr, i1 } %.agg1, 0
+  %v1 = extractvalue { ptr, i1 } %.agg1, 1
+  br i1 %v1, label %.then3, label %.else4
+.then3:
+  %v4 = call i1 @"win/print.print_int#kept"(i64 0)
+  br label %.join5
+.else4:
+  %v7 = call i1 @"win/print.print_int#kept"(i64 1)
+  %v8 = call i64 @"show~6594362548"(ptr %v0)
+  br label %.join5
+.join5:
   ret void
 }
 
@@ -1418,10 +1417,8 @@ entry:
   ret i64 0
 }
 
-define internal { i64, ptr } @"windows/winuser.CreateWindowExA~ed9c2bbc2a"() #0 {
+define internal { ptr, i1 } @"windows/winuser.CreateWindowExA~7a50cfa35f"() #0 {
 entry:
-  %.s17 = alloca i64
-  %.s18 = alloca ptr
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = getelementptr i8, ptr null, i64 0
   %v2 = getelementptr i8, ptr null, i64 0
@@ -1438,19 +1435,13 @@ entry:
   %v13 = icmp eq ptr %v12, null
   br i1 %v13, label %.then14, label %.else15
 .then14:
-  store i64 1, ptr %.s17
-  store ptr null, ptr %.s18
   br label %.join16
 .else15:
-  store i64 0, ptr %.s17
-  store ptr %v12, ptr %.s18
   br label %.join16
 .join16:
-  %v14 = load i64, ptr %.s17
-  %v15 = load ptr, ptr %.s18
-  %.r19 = insertvalue { i64, ptr } undef, i64 %v14, 0
-  %.r20 = insertvalue { i64, ptr } %.r19, ptr %v15, 1
-  ret { i64, ptr } %.r20
+  %.r17 = insertvalue { ptr, i1 } undef, ptr %v12, 0
+  %.r18 = insertvalue { ptr, i1 } %.r17, i1 %v13, 1
+  ret { ptr, i1 } %.r18
 }
 
 attributes #0 = { nounwind "no-builtins" }

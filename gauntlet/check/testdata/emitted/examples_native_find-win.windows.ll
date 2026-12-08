@@ -33,8 +33,8 @@ declare dllimport void @PostQuitMessage(i32)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [20 x i8] } { i64 19, [20 x i8] c"commdlg_FindReplace\00" }, align 8
 @.str.1 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c"OroFind\00" }, align 8
-@.str.2 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"needle\00" }, align 8
-@.str.3 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"no window\00" }, align 8
+@.str.2 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"no window\00" }, align 8
+@.str.3 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"needle\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 @.str.6 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
@@ -44,20 +44,17 @@ entry:
   %.s6 = alloca i64
   %.s17 = alloca i64
   %.st39 = alloca [72 x i8], align 8
-  %.s75 = alloca i64
-  %.s76 = alloca ptr
-  %.s90 = alloca i64
   %.s91 = alloca i64
-  %.st106 = alloca [48 x i8], align 8
-  %.s113 = alloca i64
-  %.s128 = alloca ptr
-  %.st130 = alloca [48 x i8], align 8
-  %.s151 = alloca ptr
-  %.st153 = alloca [48 x i8], align 8
-  %.s170 = alloca ptr
-  %.st172 = alloca [48 x i8], align 8
-  %.s189 = alloca i64
-  %.s196 = alloca i64
+  %.s92 = alloca i64
+  %.st107 = alloca [48 x i8], align 8
+  %.s125 = alloca ptr
+  %.st126 = alloca [48 x i8], align 8
+  %.s147 = alloca ptr
+  %.st148 = alloca [48 x i8], align 8
+  %.s165 = alloca ptr
+  %.st166 = alloca [48 x i8], align 8
+  %.s183 = alloca i64
+  %.s190 = alloca i64
   %v2 = call ptr @"lang.allocate_raw~07f371b80d"()
   store i64 128, ptr %v2
   store i64 0, ptr %.s6
@@ -239,256 +236,236 @@ entry:
   %v35 = getelementptr i8, ptr %.st39, i64 0
   %.c53 = call i16 @RegisterClassA(ptr %v35)
   %v36 = zext i16 %.c53 to i64
-  %.agg54 = call { i64, ptr } @"windows/winuser.CreateWindowExA~2cb0bed3aa"()
-  %v37 = extractvalue { i64, ptr } %.agg54, 0
-  %v38 = extractvalue { i64, ptr } %.agg54, 1
-  %v40 = icmp eq i64 %v37, 0
-  br i1 %v40, label %.then57, label %.else58
-.then57:
-  %c.60 = load i32, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
-  %v42 = zext i32 %c.60 to i64
-  %v43 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
-  %v44 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
-  %v46 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
-  %c.64 = trunc i64 %v42 to i32
-  store i32 %c.64, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
-  store ptr %v38, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
-  %c.66 = load i32, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
-  %v50 = zext i32 %c.66 to i64
-  %v51 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
-  %v52 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
-  %v54 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
-  %v56 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 0
-  %v57 = call ptr @FindTextA(ptr %v56)
-  %v58 = icmp eq ptr %v57, null
-  br i1 %v58, label %.then72, label %.else73
-.then72:
-  store i64 1, ptr %.s75
-  store ptr null, ptr %.s76
-  br label %.join74
-.else73:
-  store i64 0, ptr %.s75
-  store ptr %v57, ptr %.s76
-  br label %.join74
-.join74:
-  %v59 = load i64, ptr %.s75
-  %v60 = load ptr, ptr %.s76
-  %v65 = icmp eq i64 %v59, 0
-  br i1 %v65, label %.then78, label %.else79
-.then78:
-  %.c81 = trunc i64 1152 to i32
-  %.c82 = getelementptr inbounds i8, ptr @.str.2, i64 8
-  %.c83 = call i32 @SetDlgItemTextA(ptr %v60, i32 %.c81, ptr %.c82)
-  %v69 = sext i32 %.c83 to i64
-  %v71 = or i64 1, 0
-  %.c85 = call i32 @PostMessageA(ptr %v60, i32 273, i64 %v71, i64 0)
-  %v72 = sext i32 %.c85 to i64
-  %v74 = or i64 2, 0
-  %.c87 = call i32 @PostMessageA(ptr %v60, i32 273, i64 %v74, i64 0)
-  %v75 = sext i32 %.c87 to i64
-  store i64 0, ptr %.s90
-  store i64 -1, ptr %.s91
-  br label %.head88
-.head88:
-  %v78 = load i64, ptr %.s90
-  %v79 = load i64, ptr %.s91
-  %v81 = icmp sge i64 %v79, 0
-  br i1 %v81, label %.then93, label %.else94
-.then93:
-  %v83 = call i1 @"win/print.print_int#kept"(i64 %v79)
-  %v84 = load i64, ptr @"gen-main~slot1~1"
-  %v85 = call i1 @"win/print.print_int#kept"(i64 %v84)
-  %v86 = load i64, ptr @"gen-main~slot1~2"
-  %v87 = call i1 @"win/print.print_int#kept"(i64 %v86)
-  %c.100 = load i32, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
-  %v88 = zext i32 %c.100 to i64
-  %v90 = and i64 %v88, 64
-  %v91 = call i1 @"win/print.print_int#kept"(i64 %v90)
-  br label %.exit89
-.else94:
-  %v94 = icmp samesign sgt i64 %v78, 100000
-  br i1 %v94, label %.then104, label %.else105
-.then104:
-  br label %.exit89
-.else105:
-  store [48 x i8] zeroinitializer, ptr %.st106, align 8
-  %v97 = getelementptr i8, ptr %.st106, i64 0
-  %v98 = call i64 @"windows/winuser.GetMessageA~dc971d9022"(ptr %v97)
-  %.f108 = getelementptr i8, ptr %v97, i64 0
-  %v99 = load ptr, ptr %.f108, align 8
-  %v100 = icmp eq ptr %v99, null
-  br i1 %v100, label %.then110, label %.else111
-.then110:
-  store i64 1, ptr %.s113
-  br label %.join112
-.else111:
-  store i64 0, ptr %.s113
-  br label %.join112
-.join112:
-  %v101 = load i64, ptr %.s113
-  %.f114 = getelementptr i8, ptr %v97, i64 24
-  %v104 = load i64, ptr %.f114, align 8
-  %.f115 = getelementptr i8, ptr %v97, i64 8
-  %.c116 = load i32, ptr %.f115, align 8
-  %v105 = zext i32 %.c116 to i64
-  %.f117 = getelementptr i8, ptr %v97, i64 36
-  %.c118 = load i32, ptr %.f117, align 4
-  %v106 = sext i32 %.c118 to i64
-  %.f119 = getelementptr i8, ptr %v97, i64 40
-  %.c120 = load i32, ptr %.f119, align 8
-  %v107 = sext i32 %.c120 to i64
-  %.f121 = getelementptr i8, ptr %v97, i64 32
-  %.c122 = load i32, ptr %.f121, align 8
-  %v108 = zext i32 %.c122 to i64
-  %.f123 = getelementptr i8, ptr %v97, i64 16
-  %v109 = load i64, ptr %.f123, align 8
-  %v111 = icmp eq i64 %v101, 0
-  br i1 %v111, label %.then125, label %.else126
-.then125:
-  store ptr %v99, ptr %.s128
-  br label %.join127
-.else126:
-  %v115 = getelementptr i8, ptr null, i64 0
-  store ptr %v115, ptr %.s128
-  br label %.join127
-.join127:
-  %v112 = load ptr, ptr %.s128
-  store [48 x i8] zeroinitializer, ptr %.st130, align 8
-  %.f131 = getelementptr i8, ptr %.st130, i64 0
-  store ptr %v112, ptr %.f131, align 8
-  %.f132 = getelementptr i8, ptr %.st130, i64 24
-  store i64 %v104, ptr %.f132, align 8
-  %.c133 = trunc i64 %v105 to i32
-  %.f134 = getelementptr i8, ptr %.st130, i64 8
+  %.agg54 = call { ptr, i1 } @"windows/winuser.CreateWindowExA~10afac7b65"()
+  %v37 = extractvalue { ptr, i1 } %.agg54, 0
+  %v38 = extractvalue { ptr, i1 } %.agg54, 1
+  br i1 %v38, label %.then56, label %.else57
+.then56:
+  %v41 = getelementptr i8, ptr @.str.2, i64 0
+  %v42 = load i64, ptr %v41
+  %v43 = call i64 @"win/print.write~3039689f36"(ptr %v41)
+  %v45 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  br label %.join58
+.else57:
+  %c.62 = load i32, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
+  %v47 = zext i32 %c.62 to i64
+  %v48 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
+  %v49 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
+  %v51 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
+  %c.66 = trunc i64 %v47 to i32
+  store i32 %c.66, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
+  store ptr %v37, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
+  %c.68 = load i32, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
+  %v55 = zext i32 %c.68 to i64
+  %v56 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
+  %v57 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
+  %v59 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
+  %v61 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 0
+  %v62 = call ptr @FindTextA(ptr %v61)
+  %v63 = icmp eq ptr %v62, null
+  br i1 %v63, label %.then74, label %.else75
+.then74:
+  br label %.join76
+.else75:
+  br label %.join76
+.join76:
+  br i1 %v63, label %.then77, label %.else78
+.then77:
+  %.c80 = call i32 @CommDlgExtendedError()
+  %v67 = zext i32 %.c80 to i64
+  %v68 = call i1 @"win/print.print_int#kept"(i64 %v67)
+  br label %.join79
+.else78:
+  %.c82 = trunc i64 1152 to i32
+  %.c83 = getelementptr inbounds i8, ptr @.str.3, i64 8
+  %.c84 = call i32 @SetDlgItemTextA(ptr %v62, i32 %.c82, ptr %.c83)
+  %v72 = sext i32 %.c84 to i64
+  %v74 = or i64 1, 0
+  %.c86 = call i32 @PostMessageA(ptr %v62, i32 273, i64 %v74, i64 0)
+  %v75 = sext i32 %.c86 to i64
+  %v77 = or i64 2, 0
+  %.c88 = call i32 @PostMessageA(ptr %v62, i32 273, i64 %v77, i64 0)
+  %v78 = sext i32 %.c88 to i64
+  store i64 0, ptr %.s91
+  store i64 -1, ptr %.s92
+  br label %.head89
+.head89:
+  %v81 = load i64, ptr %.s91
+  %v82 = load i64, ptr %.s92
+  %v84 = icmp sge i64 %v82, 0
+  br i1 %v84, label %.then94, label %.else95
+.then94:
+  %v86 = call i1 @"win/print.print_int#kept"(i64 %v82)
+  %v87 = load i64, ptr @"gen-main~slot1~1"
+  %v88 = call i1 @"win/print.print_int#kept"(i64 %v87)
+  %v89 = load i64, ptr @"gen-main~slot1~2"
+  %v90 = call i1 @"win/print.print_int#kept"(i64 %v89)
+  %c.101 = load i32, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 24), align 1
+  %v91 = zext i32 %c.101 to i64
+  %v93 = and i64 %v91, 64
+  %v94 = call i1 @"win/print.print_int#kept"(i64 %v93)
+  br label %.exit90
+.else95:
+  %v97 = icmp samesign sgt i64 %v81, 100000
+  br i1 %v97, label %.then105, label %.else106
+.then105:
+  br label %.exit90
+.else106:
+  store [48 x i8] zeroinitializer, ptr %.st107, align 8
+  %v100 = getelementptr i8, ptr %.st107, i64 0
+  %v101 = call i64 @"windows/winuser.GetMessageA~dc971d9022"(ptr %v100)
+  %.f109 = getelementptr i8, ptr %v100, i64 0
+  %v102 = load ptr, ptr %.f109, align 8
+  %v103 = icmp eq ptr %v102, null
+  %.f111 = getelementptr i8, ptr %v100, i64 24
+  %v104 = load i64, ptr %.f111, align 8
+  %.f112 = getelementptr i8, ptr %v100, i64 8
+  %.c113 = load i32, ptr %.f112, align 8
+  %v105 = zext i32 %.c113 to i64
+  %.f114 = getelementptr i8, ptr %v100, i64 36
+  %.c115 = load i32, ptr %.f114, align 4
+  %v106 = sext i32 %.c115 to i64
+  %.f116 = getelementptr i8, ptr %v100, i64 40
+  %.c117 = load i32, ptr %.f116, align 8
+  %v107 = sext i32 %.c117 to i64
+  %.f118 = getelementptr i8, ptr %v100, i64 32
+  %.c119 = load i32, ptr %.f118, align 8
+  %v108 = zext i32 %.c119 to i64
+  %.f120 = getelementptr i8, ptr %v100, i64 16
+  %v109 = load i64, ptr %.f120, align 8
+  br i1 %v103, label %.then121, label %.else122
+.then121:
+  %v112 = getelementptr i8, ptr null, i64 0
+  store ptr %v112, ptr %.s125
+  br label %.join123
+.else122:
+  store ptr %v102, ptr %.s125
+  br label %.join123
+.join123:
+  %v110 = load ptr, ptr %.s125
+  store [48 x i8] zeroinitializer, ptr %.st126, align 8
+  %.f127 = getelementptr i8, ptr %.st126, i64 0
+  store ptr %v110, ptr %.f127, align 8
+  %.f128 = getelementptr i8, ptr %.st126, i64 24
+  store i64 %v104, ptr %.f128, align 8
+  %.c129 = trunc i64 %v105 to i32
+  %.f130 = getelementptr i8, ptr %.st126, i64 8
+  store i32 %.c129, ptr %.f130, align 8
+  %.c131 = trunc i64 %v106 to i32
+  %.f132 = getelementptr i8, ptr %.st126, i64 36
+  store i32 %.c131, ptr %.f132, align 4
+  %.c133 = trunc i64 %v107 to i32
+  %.f134 = getelementptr i8, ptr %.st126, i64 40
   store i32 %.c133, ptr %.f134, align 8
-  %.c135 = trunc i64 %v106 to i32
-  %.f136 = getelementptr i8, ptr %.st130, i64 36
-  store i32 %.c135, ptr %.f136, align 4
-  %.c137 = trunc i64 %v107 to i32
-  %.f138 = getelementptr i8, ptr %.st130, i64 40
-  store i32 %.c137, ptr %.f138, align 8
-  %.c139 = trunc i64 %v108 to i32
-  %.f140 = getelementptr i8, ptr %.st130, i64 32
-  store i32 %.c139, ptr %.f140, align 8
-  %.f141 = getelementptr i8, ptr %.st130, i64 16
-  store i64 %v109, ptr %.f141, align 8
-  %v116 = getelementptr i8, ptr %.st130, i64 0
-  %.c142 = call i32 @IsDialogMessageA(ptr %v60, ptr %v116)
-  %v117 = sext i32 %.c142 to i64
-  %v119 = icmp eq i64 %v117, 0
-  br i1 %v119, label %.then144, label %.else145
-.then144:
-  %v122 = icmp eq i64 %v101, 0
-  br i1 %v122, label %.then148, label %.else149
-.then148:
-  store ptr %v99, ptr %.s151
-  br label %.join150
-.else149:
-  %v126 = getelementptr i8, ptr null, i64 0
-  store ptr %v126, ptr %.s151
-  br label %.join150
-.join150:
-  %v123 = load ptr, ptr %.s151
-  store [48 x i8] zeroinitializer, ptr %.st153, align 8
-  %.f154 = getelementptr i8, ptr %.st153, i64 0
-  store ptr %v123, ptr %.f154, align 8
-  %.f155 = getelementptr i8, ptr %.st153, i64 24
-  store i64 %v104, ptr %.f155, align 8
-  %.c156 = trunc i64 %v105 to i32
-  %.f157 = getelementptr i8, ptr %.st153, i64 8
-  store i32 %.c156, ptr %.f157, align 8
-  %.c158 = trunc i64 %v106 to i32
-  %.f159 = getelementptr i8, ptr %.st153, i64 36
-  store i32 %.c158, ptr %.f159, align 4
-  %.c160 = trunc i64 %v107 to i32
-  %.f161 = getelementptr i8, ptr %.st153, i64 40
-  store i32 %.c160, ptr %.f161, align 8
-  %.c162 = trunc i64 %v108 to i32
-  %.f163 = getelementptr i8, ptr %.st153, i64 32
-  store i32 %.c162, ptr %.f163, align 8
-  %.f164 = getelementptr i8, ptr %.st153, i64 16
-  store i64 %v109, ptr %.f164, align 8
-  %v127 = getelementptr i8, ptr %.st153, i64 0
-  %.c165 = call i32 @TranslateMessage(ptr %v127)
-  %v128 = sext i32 %.c165 to i64
-  %v130 = icmp eq i64 %v101, 0
-  br i1 %v130, label %.then167, label %.else168
-.then167:
-  store ptr %v99, ptr %.s170
-  br label %.join169
-.else168:
-  %v134 = getelementptr i8, ptr null, i64 0
-  store ptr %v134, ptr %.s170
-  br label %.join169
-.join169:
-  %v131 = load ptr, ptr %.s170
-  store [48 x i8] zeroinitializer, ptr %.st172, align 8
-  %.f173 = getelementptr i8, ptr %.st172, i64 0
-  store ptr %v131, ptr %.f173, align 8
-  %.f174 = getelementptr i8, ptr %.st172, i64 24
-  store i64 %v104, ptr %.f174, align 8
-  %.c175 = trunc i64 %v105 to i32
-  %.f176 = getelementptr i8, ptr %.st172, i64 8
+  %.c135 = trunc i64 %v108 to i32
+  %.f136 = getelementptr i8, ptr %.st126, i64 32
+  store i32 %.c135, ptr %.f136, align 8
+  %.f137 = getelementptr i8, ptr %.st126, i64 16
+  store i64 %v109, ptr %.f137, align 8
+  %v114 = getelementptr i8, ptr %.st126, i64 0
+  %.c138 = call i32 @IsDialogMessageA(ptr %v62, ptr %v114)
+  %v115 = sext i32 %.c138 to i64
+  %v117 = icmp eq i64 %v115, 0
+  br i1 %v117, label %.then140, label %.else141
+.then140:
+  br i1 %v103, label %.then143, label %.else144
+.then143:
+  %v121 = getelementptr i8, ptr null, i64 0
+  store ptr %v121, ptr %.s147
+  br label %.join145
+.else144:
+  store ptr %v102, ptr %.s147
+  br label %.join145
+.join145:
+  %v119 = load ptr, ptr %.s147
+  store [48 x i8] zeroinitializer, ptr %.st148, align 8
+  %.f149 = getelementptr i8, ptr %.st148, i64 0
+  store ptr %v119, ptr %.f149, align 8
+  %.f150 = getelementptr i8, ptr %.st148, i64 24
+  store i64 %v104, ptr %.f150, align 8
+  %.c151 = trunc i64 %v105 to i32
+  %.f152 = getelementptr i8, ptr %.st148, i64 8
+  store i32 %.c151, ptr %.f152, align 8
+  %.c153 = trunc i64 %v106 to i32
+  %.f154 = getelementptr i8, ptr %.st148, i64 36
+  store i32 %.c153, ptr %.f154, align 4
+  %.c155 = trunc i64 %v107 to i32
+  %.f156 = getelementptr i8, ptr %.st148, i64 40
+  store i32 %.c155, ptr %.f156, align 8
+  %.c157 = trunc i64 %v108 to i32
+  %.f158 = getelementptr i8, ptr %.st148, i64 32
+  store i32 %.c157, ptr %.f158, align 8
+  %.f159 = getelementptr i8, ptr %.st148, i64 16
+  store i64 %v109, ptr %.f159, align 8
+  %v123 = getelementptr i8, ptr %.st148, i64 0
+  %.c160 = call i32 @TranslateMessage(ptr %v123)
+  %v124 = sext i32 %.c160 to i64
+  br i1 %v103, label %.then161, label %.else162
+.then161:
+  %v127 = getelementptr i8, ptr null, i64 0
+  store ptr %v127, ptr %.s165
+  br label %.join163
+.else162:
+  store ptr %v102, ptr %.s165
+  br label %.join163
+.join163:
+  %v125 = load ptr, ptr %.s165
+  store [48 x i8] zeroinitializer, ptr %.st166, align 8
+  %.f167 = getelementptr i8, ptr %.st166, i64 0
+  store ptr %v125, ptr %.f167, align 8
+  %.f168 = getelementptr i8, ptr %.st166, i64 24
+  store i64 %v104, ptr %.f168, align 8
+  %.c169 = trunc i64 %v105 to i32
+  %.f170 = getelementptr i8, ptr %.st166, i64 8
+  store i32 %.c169, ptr %.f170, align 8
+  %.c171 = trunc i64 %v106 to i32
+  %.f172 = getelementptr i8, ptr %.st166, i64 36
+  store i32 %.c171, ptr %.f172, align 4
+  %.c173 = trunc i64 %v107 to i32
+  %.f174 = getelementptr i8, ptr %.st166, i64 40
+  store i32 %.c173, ptr %.f174, align 8
+  %.c175 = trunc i64 %v108 to i32
+  %.f176 = getelementptr i8, ptr %.st166, i64 32
   store i32 %.c175, ptr %.f176, align 8
-  %.c177 = trunc i64 %v106 to i32
-  %.f178 = getelementptr i8, ptr %.st172, i64 36
-  store i32 %.c177, ptr %.f178, align 4
-  %.c179 = trunc i64 %v107 to i32
-  %.f180 = getelementptr i8, ptr %.st172, i64 40
-  store i32 %.c179, ptr %.f180, align 8
-  %.c181 = trunc i64 %v108 to i32
-  %.f182 = getelementptr i8, ptr %.st172, i64 32
-  store i32 %.c181, ptr %.f182, align 8
-  %.f183 = getelementptr i8, ptr %.st172, i64 16
-  store i64 %v109, ptr %.f183, align 8
-  %v135 = getelementptr i8, ptr %.st172, i64 0
-  %v136 = call i64 @DispatchMessageA(ptr %v135)
-  br label %.join146
-.else145:
-  br label %.join146
-.join146:
-  %v139 = add nuw nsw i64 %v78, 1
-  %v141 = icmp sgt i64 %v98, 0
-  br i1 %v141, label %.then186, label %.else187
+  %.f177 = getelementptr i8, ptr %.st166, i64 16
+  store i64 %v109, ptr %.f177, align 8
+  %v129 = getelementptr i8, ptr %.st166, i64 0
+  %v130 = call i64 @DispatchMessageA(ptr %v129)
+  br label %.join142
+.else141:
+  br label %.join142
+.join142:
+  %v133 = add nuw nsw i64 %v81, 1
+  %v135 = icmp sgt i64 %v101, 0
+  br i1 %v135, label %.then180, label %.else181
+.then180:
+  store i64 -1, ptr %.s183
+  br label %.join182
+.else181:
+  %v141 = or i64 1000, 0
+  %v142 = icmp ult i64 %v109, %v141
+  br i1 %v142, label %.then186, label %.else187
 .then186:
-  store i64 -1, ptr %.s189
+  %v145 = or i64 %v109, 0
+  store i64 %v145, ptr %.s190
   br label %.join188
 .else187:
-  %v147 = or i64 1000, 0
-  %v148 = icmp ult i64 %v109, %v147
-  br i1 %v148, label %.then192, label %.else193
-.then192:
-  %v151 = or i64 %v109, 0
-  store i64 %v151, ptr %.s196
-  br label %.join194
-.else193:
-  store i64 1000, ptr %.s196
-  br label %.join194
-.join194:
-  %v149 = load i64, ptr %.s196
-  store i64 %v149, ptr %.s189
+  store i64 1000, ptr %.s190
   br label %.join188
 .join188:
-  %v142 = load i64, ptr %.s189
-  store i64 %v139, ptr %.s90
-  store i64 %v142, ptr %.s91
-  br label %.head88
-.exit89:
-  br label %.join80
-.else79:
-  %.c197 = call i32 @CommDlgExtendedError()
-  %v155 = zext i32 %.c197 to i64
-  %v156 = call i1 @"win/print.print_int#kept"(i64 %v155)
-  br label %.join80
-.join80:
-  br label %.join59
-.else58:
-  %v159 = getelementptr i8, ptr @.str.3, i64 0
-  %v160 = load i64, ptr %v159
-  %v161 = call i64 @"win/print.write~3039689f36"(ptr %v159)
-  %v163 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  br label %.join59
-.join59:
+  %v143 = load i64, ptr %.s190
+  store i64 %v143, ptr %.s183
+  br label %.join182
+.join182:
+  %v136 = load i64, ptr %.s183
+  store i64 %v133, ptr %.s91
+  store i64 %v136, ptr %.s92
+  br label %.head89
+.exit90:
+  br label %.join79
+.join79:
+  br label %.join58
+.join58:
   ret void
 }
 
@@ -2021,10 +1998,8 @@ entry:
   ret i64 0
 }
 
-define internal { i64, ptr } @"windows/winuser.CreateWindowExA~2cb0bed3aa"() #0 {
+define internal { ptr, i1 } @"windows/winuser.CreateWindowExA~10afac7b65"() #0 {
 entry:
-  %.s17 = alloca i64
-  %.s18 = alloca ptr
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = getelementptr i8, ptr null, i64 0
   %v2 = getelementptr i8, ptr null, i64 0
@@ -2041,19 +2016,13 @@ entry:
   %v13 = icmp eq ptr %v12, null
   br i1 %v13, label %.then14, label %.else15
 .then14:
-  store i64 1, ptr %.s17
-  store ptr null, ptr %.s18
   br label %.join16
 .else15:
-  store i64 0, ptr %.s17
-  store ptr %v12, ptr %.s18
   br label %.join16
 .join16:
-  %v14 = load i64, ptr %.s17
-  %v15 = load ptr, ptr %.s18
-  %.r19 = insertvalue { i64, ptr } undef, i64 %v14, 0
-  %.r20 = insertvalue { i64, ptr } %.r19, ptr %v15, 1
-  ret { i64, ptr } %.r20
+  %.r17 = insertvalue { ptr, i1 } undef, ptr %v12, 0
+  %.r18 = insertvalue { ptr, i1 } %.r17, i1 %v13, 1
+  ret { ptr, i1 } %.r18
 }
 
 define internal range(i64 -2147483648, 2147483648) i64 @"windows/winuser.GetMessageA~dc971d9022"(ptr %v0) #0 {

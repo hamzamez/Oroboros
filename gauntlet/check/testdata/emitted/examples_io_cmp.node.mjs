@@ -65,61 +65,29 @@ export function genMain() {
 		}
 		let v141, v142;
 		try { const $oroF = fs.openSync(v10, "r"); try { let $oroN = 0; while ($oroN < v54.length) { const $oroK = fs.readSync($oroF, v54, $oroN, v54.length - $oroN, v48 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v141 = $oroN; } finally { fs.closeSync($oroF); } v142 = null; } catch (e) { v141 = 0; v142 = e; }
-		let v144;
-		let v145;
-		if ((v142 === null)) {
-			v144 = 0;
-			v145 = null;
-		} else {
-			v144 = 1;
-			v145 = v142;
-		}
-		let v151;
-		let v152;
-		if ((v144 === 0)) {
-			v151 = 0;
-			v152 = 0;
-		} else {
-			v151 = 1;
-			v152 = (((v145.code === "ENOENT")) ? 0 : (((v145.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v145.code)) ? 2 : 3)));
-		}
-		if ((v151 === 1)) {
-			console.log(((("cmp: " + v10) + ": ") + ((v152 === 0) ? "not-found" : ((v152 === 1) ? "exists" : ((v152 === 2) ? "permission" : "other")))));
+		const v143 = (v142 === null);
+		const v144 = (v143 ? 0 : (((v142.code === "ENOENT")) ? 0 : (((v142.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v142.code)) ? 2 : 3))));
+		if ((!v143)) {
+			console.log(((("cmp: " + v10) + ": ") + ((v144 === 0) ? "not-found" : ((v144 === 1) ? "exists" : ((v144 === 2) ? "permission" : "other")))));
 			v47 = 2;
 			break;
 		}
-		let v198, v199;
-		try { const $oroF = fs.openSync(v12, "r"); try { let $oroN = 0; while ($oroN < v55.length) { const $oroK = fs.readSync($oroF, v55, $oroN, v55.length - $oroN, v48 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v198 = $oroN; } finally { fs.closeSync($oroF); } v199 = null; } catch (e) { v198 = 0; v199 = e; }
-		let v201;
-		let v202;
-		if ((v199 === null)) {
-			v201 = 0;
-			v202 = null;
-		} else {
-			v201 = 1;
-			v202 = v199;
-		}
-		let v208;
-		let v209;
-		if ((v201 === 0)) {
-			v208 = 0;
-			v209 = 0;
-		} else {
-			v208 = 1;
-			v209 = (((v202.code === "ENOENT")) ? 0 : (((v202.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v202.code)) ? 2 : 3)));
-		}
-		if ((v208 === 1)) {
-			console.log(((("cmp: " + v12) + ": ") + ((v209 === 0) ? "not-found" : ((v209 === 1) ? "exists" : ((v209 === 2) ? "permission" : "other")))));
+		let v187, v188;
+		try { const $oroF = fs.openSync(v12, "r"); try { let $oroN = 0; while ($oroN < v55.length) { const $oroK = fs.readSync($oroF, v55, $oroN, v55.length - $oroN, v48 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v187 = $oroN; } finally { fs.closeSync($oroF); } v188 = null; } catch (e) { v187 = 0; v188 = e; }
+		const v189 = (v188 === null);
+		const v190 = (v189 ? 0 : (((v188.code === "ENOENT")) ? 0 : (((v188.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v188.code)) ? 2 : 3))));
+		if ((!v189)) {
+			console.log(((("cmp: " + v12) + ": ") + ((v190 === 0) ? "not-found" : ((v190 === 1) ? "exists" : ((v190 === 2) ? "permission" : "other")))));
 			v47 = 2;
 			break;
 		}
-		const v257 = ((v141 < v198) ? v141 : v198);
-		let v264 = 0;
-		for (;; v264 = (v264 + 1)) {
-			if (((v264 >= v257) || ((v264 >= v54.length) || (v264 >= v55.length)))) {
+		const v235 = ((v141 < v187) ? v141 : v187);
+		let v242 = 0;
+		for (;; v242 = (v242 + 1)) {
+			if (((v242 >= v235) || ((v242 >= v54.length) || (v242 >= v55.length)))) {
 				break;
 			}
-			if ((v54[v264] === v55[v264])) {
+			if ((v54[v242] === v55[v242])) {
 				continue;
 			}
 			break;
@@ -127,8 +95,8 @@ export function genMain() {
 		v49 = v48;
 		v48 = (v48 + v141);
 		v50 = v141;
-		v51 = v198;
-		v52 = v264;
+		v51 = v187;
+		v52 = v242;
 		continue;
 	}
 	return v47;

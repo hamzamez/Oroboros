@@ -1,11 +1,15 @@
-// ReadUvarint's 'ok payload, in U: the 'err arm's slot is U's zero, 0, joined with it
+// ReadUvarint's 'ok payload, in U, carried by a loop: the 'err arm's slot is U's zero, 0, joined with it at the loop's head
 use go
 use go/encoding/binary as bin
 use go/strings as gstr
 use go/fmt
 use result
 export fn main() {
-    case bin.ReadUvarint(gstr.NewReader("\u{AC}\u{2}")) {
+    r = loop i = 0, r = bin.ReadUvarint(gstr.NewReader("\u{AC}\u{2}")) {
+        i < 1 -> again(i + 1, bin.ReadUvarint(gstr.NewReader("\u{AC}\u{2}")))
+        else -> r
+    }
+    case r {
         result.'ok(x) -> { fmt.Println(x); fmt.Println(true) }
         result.'err(e) -> { fmt.Println(e); fmt.Println(false) }
     }

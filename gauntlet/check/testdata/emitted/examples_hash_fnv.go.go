@@ -20,77 +20,63 @@ func GenMain() int {
 		fmt.Println("usage: fnv FILE")
 	} else {
 		v16, v17 := os.ReadFile(v2[1])
-		var v19 int
-		var v20 []byte
 		if (v17 == nil) {
-			v19, v20 = 0, v16
+			var v25 int = 0
+			var v26 int = 2166136261
+			for ; ; v25 = (v25 + 1) {
+				if (v25 < len(v16)) {
+					v34 := (v26 ^ int(v16[v25]))
+					v36 := (v34 * 16777619)
+					v26 = (v36 & 4294967295)
+					continue
+				}
+				break
+			}
+			var v44 int = 0
+			var v45 int = v26
+			var v46 string = ""
+			for ; ; v44 = (v44 + 1) {
+				if (v44 >= 8) {
+					break
+				}
+				if ((v45 & 15) < 10) {
+					v45, v46 = (v45 >> 4), ((string(rune((48 + (v45 & 15))))) + v46)
+					continue
+				}
+				v45, v46 = (v45 >> 4), ((string(rune((87 + (v45 & 15))))) + v46)
+				continue
+			}
+			fmt.Println(v46)
+			var v89 int = 0
+			v90 := uint64(14695981039346656037)
+			for ; ; v89 = (v89 + 1) {
+				if (v89 < len(v16)) {
+					v99 := (int(v90) ^ int(v16[v89]))
+					v101 := (v99 * 1099511628211)
+					v90 = uint64(v101)
+					continue
+				}
+				break
+			}
+			var v108 int = 0
+			v109 := v90
+			var v110 string = ""
+			for ; ; v108 = (v108 + 1) {
+				if (v108 >= 16) {
+					break
+				}
+				if (int(((v109 % uint64(16)))) < 10) {
+					v125 := ((v109 >> 4))
+					v109, v110 = v125, ((string(rune((48 + int(((v109 % uint64(16)))))))) + v110)
+					continue
+				}
+				v139 := ((v109 >> 4))
+				v109, v110 = v139, ((string(rune((87 + int(((v109 % uint64(16)))))))) + v110)
+				continue
+			}
+			fmt.Println(v110)
 		} else {
-			v19, v20 = 1, nil
-		}
-		var v26 int
-		var v27 []byte
-		if (v19 == 0) {
-			v26, v27 = 0, v20
-		} else {
-			v26, v27 = 1, nil
-		}
-		if (v26 == 1) {
 			fmt.Println("fnv: cannot read that file")
-		} else {
-			var v43 int = 0
-			var v44 int = 2166136261
-			for ; ; v43 = (v43 + 1) {
-				if (v43 < len(v27)) {
-					v52 := (v44 ^ int(v27[v43]))
-					v54 := (v52 * 16777619)
-					v44 = (v54 & 4294967295)
-					continue
-				}
-				break
-			}
-			var v62 int = 0
-			var v63 int = v44
-			var v64 string = ""
-			for ; ; v62 = (v62 + 1) {
-				if (v62 >= 8) {
-					break
-				}
-				if ((v63 & 15) < 10) {
-					v63, v64 = (v63 >> 4), ((string(rune((48 + (v63 & 15))))) + v64)
-					continue
-				}
-				v63, v64 = (v63 >> 4), ((string(rune((87 + (v63 & 15))))) + v64)
-				continue
-			}
-			fmt.Println(v64)
-			var v107 int = 0
-			v108 := uint64(14695981039346656037)
-			for ; ; v107 = (v107 + 1) {
-				if (v107 < len(v27)) {
-					v117 := (int(v108) ^ int(v27[v107]))
-					v119 := (v117 * 1099511628211)
-					v108 = uint64(v119)
-					continue
-				}
-				break
-			}
-			var v126 int = 0
-			v127 := v108
-			var v128 string = ""
-			for ; ; v126 = (v126 + 1) {
-				if (v126 >= 16) {
-					break
-				}
-				if (int(((v127 % uint64(16)))) < 10) {
-					v143 := ((v127 >> 4))
-					v127, v128 = v143, ((string(rune((48 + int(((v127 % uint64(16)))))))) + v128)
-					continue
-				}
-				v157 := ((v127 >> 4))
-				v127, v128 = v157, ((string(rune((87 + int(((v127 % uint64(16)))))))) + v128)
-				continue
-			}
-			fmt.Println(v128)
 		}
 	}
 	return 0

@@ -3,7 +3,6 @@
 package gauntlet
 
 import "fmt"
-import "io/fs"
 import "os"
 import "path/filepath"
 
@@ -32,136 +31,117 @@ func GenMain() {
 		} else {
 			v27 = 1
 		}
-		var v32 int
-		if (v27 == 0) {
-			v32 = 0
-		} else {
-			v32 = 1
-		}
+		var v43 int = 0
+		v44 := v24
+		var v45 int = 0
+		v46 := v10
+		var v47 int = 0
 		var v48 int = 0
-		v49 := v24
-		var v50 int = 0
-		v51 := v10
-		var v52 int = 0
-		var v53 int = 0
-		var v54 int = 1
-		var v55 int = v32
-		var v56 int = 0
-		v57 := v16
+		var v49 int = 1
+		var v50 int = v27
+		var v51 int = 0
+		v52 := v16
 		for {
-			if ((v50 < len(v49)) && ((v49[v50].IsDir()) && (v48 < 4096))) {
-				v57[v48] = (filepath.Join(v51, (v49[v50].Name())))
-				v86 := (v54 + 1)
-				var v89 int
-				if (v86 <= 4611686018427387903) {
-					v89 = v86
+			if ((v45 < len(v44)) && ((v44[v45].IsDir()) && (v43 < 4096))) {
+				v52[v43] = (filepath.Join(v46, (v44[v45].Name())))
+				v81 := (v49 + 1)
+				var v84 int
+				if (v81 <= 4611686018427387903) {
+					v84 = v81
 				} else {
-					v89 = 4611686018427387903
+					v84 = 4611686018427387903
 				}
-				v48, v50, v54 = (v48 + 1), (v50 + 1), v89
+				v43, v45, v49 = (v43 + 1), (v45 + 1), v84
 				continue
 			}
-			if ((v50 < len(v49)) && (v49[v50].IsDir())) {
-				v108 := (v54 + 1)
-				var v111 int
-				if (v108 <= 4611686018427387903) {
-					v111 = v108
+			if ((v45 < len(v44)) && (v44[v45].IsDir())) {
+				v103 := (v49 + 1)
+				var v106 int
+				if (v103 <= 4611686018427387903) {
+					v106 = v103
 				} else {
-					v111 = 4611686018427387903
+					v106 = 4611686018427387903
 				}
-				v116 := (v56 + 1)
-				var v119 int
-				if (v116 <= 4611686018427387903) {
-					v119 = v116
+				v111 := (v51 + 1)
+				var v114 int
+				if (v111 <= 4611686018427387903) {
+					v114 = v111
 				} else {
-					v119 = 4611686018427387903
+					v114 = 4611686018427387903
 				}
-				v50, v54, v56 = (v50 + 1), v111, v119
+				v45, v49, v51 = (v45 + 1), v106, v114
 				continue
 			}
-			if (v50 < len(v49)) {
-				v128, v129 := v49[v50].Info()
-				var v131 int
-				var v132 fs.FileInfo
-				if (v129 == nil) {
-					v131, v132 = 0, v128
-				} else {
-					v131, v132 = 1, *new(fs.FileInfo)
-				}
-				var v138 int
-				var v139 int
-				if (v131 == 1) {
-					v138, v139 = 0, 0
-				} else {
-					if ((v132.Mode()).IsRegular()) {
-						v146 := int(v132.Size())
-						var v149 int
-						if (v146 < 0) {
-							v149 = 0
+			if (v45 < len(v44)) {
+				v123, v124 := v44[v45].Info()
+				var v126 int
+				var v127 int
+				if (v124 == nil) {
+					if ((v123.Mode()).IsRegular()) {
+						v132 := int(v123.Size())
+						var v135 int
+						if (v132 < 0) {
+							v135 = 0
 						} else {
-							var v155 int
-							if (4611686018427387903 < v146) {
-								v155 = 4611686018427387903
+							var v141 int
+							if (4611686018427387903 < v132) {
+								v141 = 4611686018427387903
 							} else {
-								v155 = v146
+								v141 = v132
 							}
-							v149 = v155
+							v135 = v141
 						}
-						v138, v139 = v149, 1
+						v126, v127 = v135, 1
 					} else {
-						v138, v139 = 0, 0
+						v126, v127 = 0, 0
 					}
-				}
-				v164 := (v52 + v138)
-				var v167 int
-				if (v164 <= 4611686018427387903) {
-					v167 = v164
 				} else {
-					v167 = 4611686018427387903
+					v126, v127 = 0, 0
 				}
-				v171 := (v53 + v139)
-				var v174 int
-				if (v171 <= 4611686018427387903) {
-					v174 = v171
+				v154 := (v47 + v126)
+				var v157 int
+				if (v154 <= 4611686018427387903) {
+					v157 = v154
 				} else {
-					v174 = 4611686018427387903
+					v157 = 4611686018427387903
 				}
-				v50, v52, v53 = (v50 + 1), v167, v174
+				v161 := (v48 + v127)
+				var v164 int
+				if (v161 <= 4611686018427387903) {
+					v164 = v161
+				} else {
+					v164 = 4611686018427387903
+				}
+				v45, v47, v48 = (v45 + 1), v157, v164
 				continue
 			}
-			if (v48 < 1) {
+			if (v43 < 1) {
 				break
 			}
-			v186 := v57[(v48 - 1)]
-			v187, v188 := os.ReadDir(v186)
-			var v190 int
-			if (v188 == nil) {
-				v190 = 0
+			v176 := v52[(v43 - 1)]
+			v177, v178 := os.ReadDir(v176)
+			var v182 int
+			if (v178 == nil) {
+				v182 = 0
 			} else {
-				v190 = 1
+				v182 = 1
 			}
-			var v197 int
-			if (v190 == 0) {
-				v197 = 0
+			v185 := (v50 + v182)
+			var v188 int
+			if (v185 <= 4611686018427387903) {
+				v188 = v185
 			} else {
-				v197 = 1
+				v188 = 4611686018427387903
 			}
-			v202 := (v55 + v197)
-			var v205 int
-			if (v202 <= 4611686018427387903) {
-				v205 = v202
-			} else {
-				v205 = 4611686018427387903
-			}
-			v48, v49, v50, v51, v55 = (v48 - 1), v187, 0, v186, v205
+			v43, v44, v45, v46, v50 = (v43 - 1), v177, 0, v176, v188
 			continue
 		}
-		fmt.Println(v52, "bytes in", v53, "files and", v54, "directories")
-		if (0 < v55) {
-			fmt.Println(v55, "directories could not be read")
+		fmt.Println(v47, "bytes in", v48, "files and", v49, "directories")
+		if (0 < v50) {
+			fmt.Println(v50, "directories could not be read")
 		}
-		if (0 < v56) {
-			fmt.Println(v56, "directories were not entered: more than", 4096, "waiting")
+		if (0 < v51) {
+			fmt.Println(v51, "directories were not entered: more than", 4096, "waiting")
 		}
 	}
 	return 

@@ -12,97 +12,39 @@ export function genMain() {
 	const v11 = orotbla01866170374b0ae_Uint8Array;
 	let v12;
 	try { fs.writeFileSync(v10, Buffer.from(v11)); v12 = null; } catch (e) { v12 = e; }
-	let v14;
-	let v15;
 	if ((v12 === null)) {
-		v14 = 0;
-		v15 = null;
-	} else {
-		v14 = 1;
-		v15 = v12;
-	}
-	let v21;
-	let v22;
-	if ((v14 === 0)) {
-		v21 = 0;
-		v22 = 0;
-	} else {
-		v21 = 1;
-		v22 = (((v15.code === "ENOENT")) ? 0 : (((v15.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v15.code)) ? 2 : 3)));
-	}
-	if ((v21 === 1)) {
-		console.log(("roundtrip: cannot write that file: " + ((v22 === 0) ? "not-found" : ((v22 === 1) ? "exists" : ((v22 === 2) ? "permission" : "other")))));
+		let v17, v18;
+		try { v17 = fs.readFileSync(v10); v18 = null; } catch (e) { v17 = null; v18 = e; }
+		if ((v18 === null)) {
+			process.stdout.write((new TextDecoder().decode(Uint8Array.from(v17))));
+			const v26 = ((process.env["ORO_ROUNDTRIP"] ?? ""));
+			console.log(v26);
+			console.log((String(v17.length)));
+			const v32 = new Uint8Array(4);
+			let v34, v35;
+			try { const $oroF = fs.openSync(v10, "r"); try { let $oroN = 0; while ($oroN < v32.length) { const $oroK = fs.readSync($oroF, v32, $oroN, v32.length - $oroN, 3 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v34 = $oroN; } finally { fs.closeSync($oroF); } v35 = null; } catch (e) { v34 = 0; v35 = e; }
+			const v36 = (v35 === null);
+			const v37 = (v36 ? 0 : (((v35.code === "ENOENT")) ? 0 : (((v35.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v35.code)) ? 2 : 3))));
+			const v51 = (v36 ? (((((String.fromCodePoint((48 + (((v34 % 10) + 0))))) + " ") + (String.fromCodePoint((48 + ((Math.trunc(v32[0] / 100) + 0)))))) + (String.fromCodePoint((48 + (((((Math.trunc(v32[0] / 10) + 0)) % 10) + 0)))))) + (String.fromCodePoint((48 + (((v32[0] % 10) + 0)))))) : ((v37 === 0) ? "not-found" : ((v37 === 1) ? "exists" : ((v37 === 2) ? "permission" : "other"))));
+			console.log(v51);
+			let v107, v108;
+			try { v107 = fs.readFileSync((v10 + ".missing")); v108 = null; } catch (e) { v107 = null; v108 = e; }
+			let v110;
+			if ((v108 === null)) {
+				v110 = "found";
+			} else {
+				const v116 = (((v108.code === "ENOENT")) ? 0 : (((v108.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v108.code)) ? 2 : 3)));
+				v110 = ((v116 === 0) ? "not-found" : ((v116 === 1) ? "exists" : ((v116 === 2) ? "permission" : "other")));
+			}
+			console.log(v110);
+			return 0;
+		}
+		const v149 = (((v18.code === "ENOENT")) ? 0 : (((v18.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v18.code)) ? 2 : 3)));
+		console.log(("roundtrip: cannot read that file: " + ((v149 === 0) ? "not-found" : ((v149 === 1) ? "exists" : ((v149 === 2) ? "permission" : "other")))));
 		return 1;
 	}
-	let v65, v66;
-	try { v65 = fs.readFileSync(v10); v66 = null; } catch (e) { v65 = null; v66 = e; }
-	let v68;
-	let v69;
-	let v70;
-	if ((v66 === null)) {
-		v68 = 0;
-		v69 = v65;
-		v70 = null;
-	} else {
-		v68 = 1;
-		v69 = null;
-		v70 = v66;
-	}
-	let v77;
-	let v78;
-	let v79;
-	if ((v68 === 0)) {
-		v77 = 0;
-		v78 = v69;
-		v79 = 0;
-	} else {
-		v77 = 1;
-		v78 = null;
-		v79 = (((v70.code === "ENOENT")) ? 0 : (((v70.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v70.code)) ? 2 : 3)));
-	}
-	if ((v77 === 1)) {
-		console.log(("roundtrip: cannot read that file: " + ((v79 === 0) ? "not-found" : ((v79 === 1) ? "exists" : ((v79 === 2) ? "permission" : "other")))));
-		return 1;
-	}
-	process.stdout.write((new TextDecoder().decode(Uint8Array.from(v78))));
-	const v126 = ((process.env["ORO_ROUNDTRIP"] ?? ""));
-	console.log(v126);
-	console.log((String(v78.length)));
-	const v132 = new Uint8Array(4);
-	let v134, v135;
-	try { const $oroF = fs.openSync(v10, "r"); try { let $oroN = 0; while ($oroN < v132.length) { const $oroK = fs.readSync($oroF, v132, $oroN, v132.length - $oroN, 3 + $oroN); if ($oroK === 0) break; $oroN += $oroK; } v134 = $oroN; } finally { fs.closeSync($oroF); } v135 = null; } catch (e) { v134 = 0; v135 = e; }
-	let v137;
-	let v138;
-	if ((v135 === null)) {
-		v137 = 0;
-		v138 = null;
-	} else {
-		v137 = 1;
-		v138 = v135;
-	}
-	const v143 = (v137 === 0);
-	const v144 = (v143 ? 0 : (((v138.code === "ENOENT")) ? 0 : (((v138.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v138.code)) ? 2 : 3))));
-	const v160 = (v143 ? (((((String.fromCodePoint((48 + (((v134 % 10) + 0))))) + " ") + (String.fromCodePoint((48 + ((Math.trunc(v132[0] / 100) + 0)))))) + (String.fromCodePoint((48 + (((((Math.trunc(v132[0] / 10) + 0)) % 10) + 0)))))) + (String.fromCodePoint((48 + (((v132[0] % 10) + 0)))))) : ((v144 === 0) ? "not-found" : ((v144 === 1) ? "exists" : ((v144 === 2) ? "permission" : "other"))));
-	console.log(v160);
-	let v218, v219;
-	try { v218 = fs.readFileSync((v10 + ".missing")); v219 = null; } catch (e) { v218 = null; v219 = e; }
-	let v221;
-	let v222;
-	if ((v219 === null)) {
-		v221 = 0;
-		v222 = null;
-	} else {
-		v221 = 1;
-		v222 = v219;
-	}
-	let v228;
-	if ((v221 === 0)) {
-		v228 = "found";
-	} else {
-		const v234 = (((v222.code === "ENOENT")) ? 0 : (((v222.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v222.code)) ? 2 : 3)));
-		v228 = ((v234 === 0) ? "not-found" : ((v234 === 1) ? "exists" : ((v234 === 2) ? "permission" : "other")));
-	}
-	console.log(v228);
-	return 0;
+	const v185 = (((v12.code === "ENOENT")) ? 0 : (((v12.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v12.code)) ? 2 : 3)));
+	console.log(("roundtrip: cannot write that file: " + ((v185 === 0) ? "not-found" : ((v185 === 1) ? "exists" : ((v185 === 2) ? "permission" : "other")))));
+	return 1;
 }
 

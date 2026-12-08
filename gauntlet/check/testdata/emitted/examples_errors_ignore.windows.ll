@@ -9,7 +9,7 @@ declare dllimport ptr @CreateFileA(ptr, i32, i32, ptr, i32, i32, ptr)
 
 define i64 @gen_save(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %v2 = call i64 @"os.WriteFile~698663dd6d"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os.WriteFile~f7c8b2dee4"(ptr %v0, ptr %v1)
   ret i64 0
 }
 
@@ -47,10 +47,10 @@ entry:
   ret i1 %v3
 }
 
-define internal i64 @"os.WriteFile~698663dd6d"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal i64 @"os.WriteFile~f7c8b2dee4"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s6 = alloca i64
-  %v2 = call i64 @"os/host.writefile~755bb9232f"(ptr %v0, ptr %v1)
+  %v2 = call i64 @"os/host.writefile~35cd949762"(ptr %v0, ptr %v1)
   %v4 = icmp eq i64 %v2, 0
   br i1 %v4, label %.then3, label %.else4
 .then3:
@@ -239,71 +239,68 @@ entry:
   ret i64 %v5
 }
 
-define internal range(i64 0, 4294967296) i64 @"os/host.writefile~755bb9232f"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal range(i64 0, 4294967296) i64 @"os/host.writefile~35cd949762"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s13 = alloca i64
+  %.s12 = alloca i64
+  %.s25 = alloca i64
   %.s26 = alloca i64
   %.s27 = alloca i64
-  %.s28 = alloca i64
   %v2 = call i1 @"lang.no_nul~97913723f2"(ptr %v0)
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %.agg5 = call { i64, ptr } @"windows/fileapi.CreateFileA~972a248168"(ptr %v0)
-  %v4 = extractvalue { i64, ptr } %.agg5, 0
-  %v5 = extractvalue { i64, ptr } %.agg5, 1
-  %v7 = icmp eq i64 %v4, 1
-  br i1 %v7, label %.then8, label %.else9
-.then8:
-  %.c11 = call i32 @GetLastError()
-  %v10 = zext i32 %.c11 to i64
-  %v11 = call i64 @"os/host.failed#kept"(i64 %v10)
-  store i64 %v11, ptr %.s13
-  br label %.join10
-.else9:
-  %v13 = call i64 @"os/host.writeall~02e7f5e7f9"(ptr %v1, ptr %v5)
-  %.c15 = call i32 @CloseHandle(ptr %v5)
-  %v14 = sext i32 %.c15 to i64
-  %v16 = icmp eq i64 %v13, 0
-  br i1 %v16, label %.then17, label %.else18
-.then17:
-  %v20 = icmp eq i64 %v14, 0
-  br i1 %v20, label %.then21, label %.else22
-.then21:
-  %.c24 = call i32 @GetLastError()
-  %v23 = zext i32 %.c24 to i64
-  %v24 = call i64 @"os/host.failed#kept"(i64 %v23)
-  store i64 %v24, ptr %.s26
-  br label %.join23
-.else22:
-  store i64 0, ptr %.s26
-  br label %.join23
-.join23:
-  %v21 = load i64, ptr %.s26
-  store i64 %v21, ptr %.s27
-  br label %.join19
-.else18:
-  store i64 %v13, ptr %.s27
-  br label %.join19
-.join19:
-  %v17 = load i64, ptr %.s27
-  store i64 %v17, ptr %.s13
-  br label %.join10
-.join10:
-  %v8 = load i64, ptr %.s13
-  store i64 %v8, ptr %.s28
+  %.agg5 = call { ptr, i1 } @"windows/fileapi.CreateFileA~e4cce30f69"(ptr %v0)
+  %v4 = extractvalue { ptr, i1 } %.agg5, 0
+  %v5 = extractvalue { ptr, i1 } %.agg5, 1
+  br i1 %v5, label %.then7, label %.else8
+.then7:
+  %.c10 = call i32 @GetLastError()
+  %v7 = zext i32 %.c10 to i64
+  %v8 = call i64 @"os/host.failed#kept"(i64 %v7)
+  store i64 %v8, ptr %.s12
+  br label %.join9
+.else8:
+  %v9 = call i64 @"os/host.writeall~02e7f5e7f9"(ptr %v1, ptr %v4)
+  %.c14 = call i32 @CloseHandle(ptr %v4)
+  %v10 = sext i32 %.c14 to i64
+  %v12 = icmp eq i64 %v9, 0
+  br i1 %v12, label %.then16, label %.else17
+.then16:
+  %v16 = icmp eq i64 %v10, 0
+  br i1 %v16, label %.then20, label %.else21
+.then20:
+  %.c23 = call i32 @GetLastError()
+  %v19 = zext i32 %.c23 to i64
+  %v20 = call i64 @"os/host.failed#kept"(i64 %v19)
+  store i64 %v20, ptr %.s25
+  br label %.join22
+.else21:
+  store i64 0, ptr %.s25
+  br label %.join22
+.join22:
+  %v17 = load i64, ptr %.s25
+  store i64 %v17, ptr %.s26
+  br label %.join18
+.else17:
+  store i64 %v9, ptr %.s26
+  br label %.join18
+.join18:
+  %v13 = load i64, ptr %.s26
+  store i64 %v13, ptr %.s12
+  br label %.join9
+.join9:
+  %v6 = load i64, ptr %.s12
+  store i64 %v6, ptr %.s27
   br label %.join4
 .else3:
-  store i64 123, ptr %.s28
+  store i64 123, ptr %.s27
   br label %.join4
 .join4:
-  %v3 = load i64, ptr %.s28
+  %v3 = load i64, ptr %.s27
   ret i64 %v3
 }
 
-define internal { i64, ptr } @"windows/fileapi.CreateFileA~972a248168"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { ptr, i1 } @"windows/fileapi.CreateFileA~e4cce30f69"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %.s12 = alloca i64
-  %.s13 = alloca ptr
   %v1 = getelementptr i8, ptr null, i64 0
   %v2 = getelementptr i8, ptr null, i64 0
   %.c3 = getelementptr inbounds i8, ptr %v0, i64 8
@@ -315,19 +312,13 @@ entry:
   %v8 = icmp eq ptr %v7, inttoptr (i64 -1 to ptr)
   br i1 %v8, label %.then9, label %.else10
 .then9:
-  store i64 1, ptr %.s12
-  store ptr null, ptr %.s13
   br label %.join11
 .else10:
-  store i64 0, ptr %.s12
-  store ptr %v7, ptr %.s13
   br label %.join11
 .join11:
-  %v9 = load i64, ptr %.s12
-  %v10 = load ptr, ptr %.s13
-  %.r14 = insertvalue { i64, ptr } undef, i64 %v9, 0
-  %.r15 = insertvalue { i64, ptr } %.r14, ptr %v10, 1
-  ret { i64, ptr } %.r15
+  %.r12 = insertvalue { ptr, i1 } undef, ptr %v7, 0
+  %.r13 = insertvalue { ptr, i1 } %.r12, i1 %v8, 1
+  ret { ptr, i1 } %.r13
 }
 
 attributes #0 = { nounwind "no-builtins" }

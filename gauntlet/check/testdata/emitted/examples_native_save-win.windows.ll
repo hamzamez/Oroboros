@@ -19,9 +19,9 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare dllimport void @ExitProcess(i32)
 declare void @llvm.trap()
-@.str.0 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
-@.str.1 = private unnamed_addr constant { i64, [13 x i8] } { i64 12, [13 x i8] c"trp-save.txt\00" }, align 8
-@.str.2 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"no window\00" }, align 8
+@.str.0 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"no window\00" }, align 8
+@.str.1 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
+@.str.2 = private unnamed_addr constant { i64, [13 x i8] } { i64 12, [13 x i8] c"trp-save.txt\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c"STATIC\00" }, align 8
@@ -29,54 +29,53 @@ declare void @llvm.trap()
 
 define void @gen_main() #0 {
 entry:
-  %.s20 = alloca i1
-  %.s24 = alloca i64
-  %.agg1 = call { i64, ptr } @"windows/winuser.CreateWindowExA~ed9c2bbc2a"()
-  %v0 = extractvalue { i64, ptr } %.agg1, 0
-  %v1 = extractvalue { i64, ptr } %.agg1, 1
-  %v3 = icmp eq i64 %v0, 0
-  br i1 %v3, label %.then4, label %.else5
-.then4:
-  %v5 = call i64 @"save~3b91ab9bd0"(ptr %v1)
-  %v6 = call i1 @"win/print.print_int#kept"(i64 %v5)
-  %.c9 = call i32 @DestroyWindow(ptr %v1)
-  %v7 = sext i32 %.c9 to i64
-  %v8 = call i64 @"load~9c2655322b"()
-  %v10 = getelementptr i8, ptr @.str.0, i64 0
-  %v11 = load i64, ptr %v10
-  %v12 = call i64 @"win/print.write~3039689f36"(ptr %v10)
-  %v14 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %.c14 = getelementptr inbounds i8, ptr @.str.1, i64 8
-  %.c15 = call i32 @DeleteFileA(ptr %.c14)
-  %v16 = sext i32 %.c15 to i64
-  %v18 = icmp eq i64 %v16, 0
-  br i1 %v18, label %.then17, label %.else18
-.then17:
-  store i1 false, ptr %.s20
-  br label %.join19
-.else18:
-  store i1 true, ptr %.s20
-  br label %.join19
-.join19:
-  %v19 = load i1, ptr %.s20
-  br i1 %v19, label %.then21, label %.else22
-.then21:
-  store i64 1, ptr %.s24
-  br label %.join23
-.else22:
-  store i64 0, ptr %.s24
-  br label %.join23
-.join23:
-  %v24 = load i64, ptr %.s24
-  %v29 = call i1 @"win/print.print_int#kept"(i64 %v24)
-  br label %.join6
-.else5:
-  %v32 = getelementptr i8, ptr @.str.2, i64 0
-  %v33 = load i64, ptr %v32
-  %v34 = call i64 @"win/print.write~3039689f36"(ptr %v32)
-  %v36 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  br label %.join6
-.join6:
+  %.s22 = alloca i1
+  %.s26 = alloca i64
+  %.agg1 = call { ptr, i1 } @"windows/winuser.CreateWindowExA~7a50cfa35f"()
+  %v0 = extractvalue { ptr, i1 } %.agg1, 0
+  %v1 = extractvalue { ptr, i1 } %.agg1, 1
+  br i1 %v1, label %.then3, label %.else4
+.then3:
+  %v4 = getelementptr i8, ptr @.str.0, i64 0
+  %v5 = load i64, ptr %v4
+  %v6 = call i64 @"win/print.write~3039689f36"(ptr %v4)
+  %v8 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  br label %.join5
+.else4:
+  %v10 = call i64 @"save~814c826e2b"(ptr %v0)
+  %v11 = call i1 @"win/print.print_int#kept"(i64 %v10)
+  %.c11 = call i32 @DestroyWindow(ptr %v0)
+  %v12 = sext i32 %.c11 to i64
+  %v13 = call i64 @"load~8f88c574cc"()
+  %v15 = getelementptr i8, ptr @.str.1, i64 0
+  %v16 = load i64, ptr %v15
+  %v17 = call i64 @"win/print.write~3039689f36"(ptr %v15)
+  %v19 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  %.c16 = getelementptr inbounds i8, ptr @.str.2, i64 8
+  %.c17 = call i32 @DeleteFileA(ptr %.c16)
+  %v21 = sext i32 %.c17 to i64
+  %v23 = icmp eq i64 %v21, 0
+  br i1 %v23, label %.then19, label %.else20
+.then19:
+  store i1 false, ptr %.s22
+  br label %.join21
+.else20:
+  store i1 true, ptr %.s22
+  br label %.join21
+.join21:
+  %v24 = load i1, ptr %.s22
+  br i1 %v24, label %.then23, label %.else24
+.then23:
+  store i64 1, ptr %.s26
+  br label %.join25
+.else24:
+  store i64 0, ptr %.s26
+  br label %.join25
+.join25:
+  %v29 = load i64, ptr %.s26
+  %v34 = call i1 @"win/print.print_int#kept"(i64 %v29)
+  br label %.join5
+.join5:
   ret void
 }
 
@@ -1017,56 +1016,55 @@ entry:
   ret ptr %v7
 }
 
-define internal i64 @"load~9c2655322b"() #0 {
+define internal i64 @"load~8f88c574cc"() #0 {
 entry:
-  %.cell8 = alloca i32
-  %.cell17 = alloca i32
-  %.agg1 = call { i64, ptr } @"windows/fileapi.CreateFileA~fb7d4bc3ac"(i64 2147483648, i64 1, i64 3)
-  %v3 = extractvalue { i64, ptr } %.agg1, 0
-  %v4 = extractvalue { i64, ptr } %.agg1, 1
-  %v6 = icmp eq i64 %v3, 0
-  br i1 %v6, label %.then4, label %.else5
-.then4:
+  %.cell7 = alloca i32
+  %.cell16 = alloca i32
+  %.agg1 = call { ptr, i1 } @"windows/fileapi.CreateFileA~4b865a3726"(i64 2147483648, i64 1, i64 3)
+  %v3 = extractvalue { ptr, i1 } %.agg1, 0
+  %v4 = extractvalue { ptr, i1 } %.agg1, 1
+  br i1 %v4, label %.then3, label %.else4
+.then3:
+  br label %.join5
+.else4:
   %v10 = call ptr @"lang.allocate~fd46a2443b"()
   store i64 64, ptr %v10
-  store i32 0, ptr %.cell8
-  %v12 = getelementptr i8, ptr %.cell8, i64 0
-  %.c9 = getelementptr inbounds i8, ptr %v10, i64 8
-  %.c10 = load i64, ptr %v10, align 8
-  %.c11 = trunc i64 %.c10 to i32
-  %.c12 = call i32 @ReadFile(ptr %v4, ptr %.c9, i32 %.c11, ptr %v12, ptr null)
-  %v13 = sext i32 %.c12 to i64
-  %.c13 = load i32, ptr %v12
-  %v14 = zext i32 %.c13 to i64
-  %.c14 = call i32 @CloseHandle(ptr %v4)
-  %v16 = sext i32 %.c14 to i64
+  store i32 0, ptr %.cell7
+  %v12 = getelementptr i8, ptr %.cell7, i64 0
+  %.c8 = getelementptr inbounds i8, ptr %v10, i64 8
+  %.c9 = load i64, ptr %v10, align 8
+  %.c10 = trunc i64 %.c9 to i32
+  %.c11 = call i32 @ReadFile(ptr %v3, ptr %.c8, i32 %.c10, ptr %v12, ptr null)
+  %v13 = sext i32 %.c11 to i64
+  %.c12 = load i32, ptr %v12
+  %v14 = zext i32 %.c12 to i64
+  %.c13 = call i32 @CloseHandle(ptr %v3)
+  %v16 = sext i32 %.c13 to i64
   %v17 = call i1 @"win/print.print_int#kept"(i64 %v14)
-  %.c16 = trunc i64 4294967285 to i32
-  %v19 = call ptr @GetStdHandle(i32 %.c16)
-  store i32 0, ptr %.cell17
-  %v20 = getelementptr i8, ptr %.cell17, i64 0
-  %.c18 = getelementptr inbounds i8, ptr %v10, i64 8
-  %.c19 = getelementptr inbounds i8, ptr %.c18, i64 0
-  %.c20 = sub i64 %v14, 0
-  %.c21 = trunc i64 %.c20 to i32
-  %.c22 = call i32 @WriteFile(ptr %v19, ptr %.c19, i32 %.c21, ptr %v20, ptr null)
-  %v22 = sext i32 %.c22 to i64
+  %.c15 = trunc i64 4294967285 to i32
+  %v19 = call ptr @GetStdHandle(i32 %.c15)
+  store i32 0, ptr %.cell16
+  %v20 = getelementptr i8, ptr %.cell16, i64 0
+  %.c17 = getelementptr inbounds i8, ptr %v10, i64 8
+  %.c18 = getelementptr inbounds i8, ptr %.c17, i64 0
+  %.c19 = sub i64 %v14, 0
+  %.c20 = trunc i64 %.c19 to i32
+  %.c21 = call i32 @WriteFile(ptr %v19, ptr %.c18, i32 %.c20, ptr %v20, ptr null)
+  %v22 = sext i32 %.c21 to i64
   %v23 = getelementptr i8, ptr %v10, i64 0
   %v24 = load i64, ptr %v10
   %v26 = call i64 @"lang.release~feb16a4508"(i64 %v24, ptr %v23)
-  %.c24 = load i32, ptr %v20
-  %v27 = zext i32 %.c24 to i64
-  br label %.join6
-.else5:
-  br label %.join6
-.join6:
+  %.c23 = load i32, ptr %v20
+  %v27 = zext i32 %.c23 to i64
+  br label %.join5
+.join5:
   ret i64 0
 }
 
-define internal range(i64 -1, 4294967296) i64 @"save~3b91ab9bd0"(ptr %v0) #0 {
+define internal range(i64 -1, 4294967296) i64 @"save~814c826e2b"(ptr %v0) #0 {
 entry:
+  %.s11 = alloca i64
   %.cell12 = alloca i32
-  %.s20 = alloca i64
   %v3 = call ptr @"lang.allocate~fd46a2443b"()
   store i64 64, ptr %v3
   %.c2 = getelementptr inbounds i8, ptr %v3, i64 8
@@ -1074,35 +1072,34 @@ entry:
   %.c4 = trunc i64 %.c3 to i32
   %.c5 = call i32 @GetWindowTextA(ptr %v0, ptr %.c2, i32 %.c4)
   %v5 = sext i32 %.c5 to i64
-  %.agg6 = call { i64, ptr } @"windows/fileapi.CreateFileA~fb7d4bc3ac"(i64 1073741824, i64 0, i64 2)
-  %v10 = extractvalue { i64, ptr } %.agg6, 0
-  %v11 = extractvalue { i64, ptr } %.agg6, 1
-  %v13 = icmp eq i64 %v10, 0
-  br i1 %v13, label %.then9, label %.else10
-.then9:
+  %.agg6 = call { ptr, i1 } @"windows/fileapi.CreateFileA~4b865a3726"(i64 1073741824, i64 0, i64 2)
+  %v10 = extractvalue { ptr, i1 } %.agg6, 0
+  %v11 = extractvalue { ptr, i1 } %.agg6, 1
+  br i1 %v11, label %.then8, label %.else9
+.then8:
+  store i64 -1, ptr %.s11
+  br label %.join10
+.else9:
   store i32 0, ptr %.cell12
   %v16 = getelementptr i8, ptr %.cell12, i64 0
   %.c13 = getelementptr inbounds i8, ptr %v3, i64 8
   %.c14 = getelementptr inbounds i8, ptr %.c13, i64 0
   %.c15 = sub i64 %v5, 0
   %.c16 = trunc i64 %.c15 to i32
-  %.c17 = call i32 @WriteFile(ptr %v11, ptr %.c14, i32 %.c16, ptr %v16, ptr null)
+  %.c17 = call i32 @WriteFile(ptr %v10, ptr %.c14, i32 %.c16, ptr %v16, ptr null)
   %v18 = sext i32 %.c17 to i64
   %.c18 = load i32, ptr %v16
   %v19 = zext i32 %.c18 to i64
-  %.c19 = call i32 @CloseHandle(ptr %v11)
+  %.c19 = call i32 @CloseHandle(ptr %v10)
   %v20 = sext i32 %.c19 to i64
-  store i64 %v19, ptr %.s20
-  br label %.join11
-.else10:
-  store i64 -1, ptr %.s20
-  br label %.join11
-.join11:
-  %v14 = load i64, ptr %.s20
-  %v23 = getelementptr i8, ptr %v3, i64 0
-  %v24 = load i64, ptr %v3
-  %v26 = call i64 @"lang.release~feb16a4508"(i64 %v24, ptr %v23)
-  ret i64 %v14
+  store i64 %v19, ptr %.s11
+  br label %.join10
+.join10:
+  %v12 = load i64, ptr %.s11
+  %v21 = getelementptr i8, ptr %v3, i64 0
+  %v22 = load i64, ptr %v3
+  %v24 = call i64 @"lang.release~feb16a4508"(i64 %v22, ptr %v21)
+  ret i64 %v12
 }
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 -1, 4294967296) %v0) #0 {
@@ -1521,13 +1518,11 @@ entry:
   ret i64 0
 }
 
-define internal { i64, ptr } @"windows/fileapi.CreateFileA~fb7d4bc3ac"(i64 range(i64 1073741824, 2147483649) %v0, i64 range(i64 0, 2) %v1, i64 range(i64 2, 4) %v2) #0 {
+define internal { ptr, i1 } @"windows/fileapi.CreateFileA~4b865a3726"(i64 range(i64 1073741824, 2147483649) %v0, i64 range(i64 0, 2) %v1, i64 range(i64 2, 4) %v2) #0 {
 entry:
-  %.s12 = alloca i64
-  %.s13 = alloca ptr
   %v3 = getelementptr i8, ptr null, i64 0
   %v4 = getelementptr i8, ptr null, i64 0
-  %.c3 = getelementptr inbounds i8, ptr @.str.1, i64 8
+  %.c3 = getelementptr inbounds i8, ptr @.str.2, i64 8
   %.c4 = trunc i64 %v0 to i32
   %.c5 = trunc i64 %v1 to i32
   %.c6 = trunc i64 %v2 to i32
@@ -1536,25 +1531,17 @@ entry:
   %v8 = icmp eq ptr %v7, inttoptr (i64 -1 to ptr)
   br i1 %v8, label %.then9, label %.else10
 .then9:
-  store i64 1, ptr %.s12
-  store ptr null, ptr %.s13
   br label %.join11
 .else10:
-  store i64 0, ptr %.s12
-  store ptr %v7, ptr %.s13
   br label %.join11
 .join11:
-  %v9 = load i64, ptr %.s12
-  %v10 = load ptr, ptr %.s13
-  %.r14 = insertvalue { i64, ptr } undef, i64 %v9, 0
-  %.r15 = insertvalue { i64, ptr } %.r14, ptr %v10, 1
-  ret { i64, ptr } %.r15
+  %.r12 = insertvalue { ptr, i1 } undef, ptr %v7, 0
+  %.r13 = insertvalue { ptr, i1 } %.r12, i1 %v8, 1
+  ret { ptr, i1 } %.r13
 }
 
-define internal { i64, ptr } @"windows/winuser.CreateWindowExA~ed9c2bbc2a"() #0 {
+define internal { ptr, i1 } @"windows/winuser.CreateWindowExA~7a50cfa35f"() #0 {
 entry:
-  %.s17 = alloca i64
-  %.s18 = alloca ptr
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = getelementptr i8, ptr null, i64 0
   %v2 = getelementptr i8, ptr null, i64 0
@@ -1571,19 +1558,13 @@ entry:
   %v13 = icmp eq ptr %v12, null
   br i1 %v13, label %.then14, label %.else15
 .then14:
-  store i64 1, ptr %.s17
-  store ptr null, ptr %.s18
   br label %.join16
 .else15:
-  store i64 0, ptr %.s17
-  store ptr %v12, ptr %.s18
   br label %.join16
 .join16:
-  %v14 = load i64, ptr %.s17
-  %v15 = load ptr, ptr %.s18
-  %.r19 = insertvalue { i64, ptr } undef, i64 %v14, 0
-  %.r20 = insertvalue { i64, ptr } %.r19, ptr %v15, 1
-  ret { i64, ptr } %.r20
+  %.r17 = insertvalue { ptr, i1 } undef, ptr %v12, 0
+  %.r18 = insertvalue { ptr, i1 } %.r17, i1 %v13, 1
+  ret { ptr, i1 } %.r18
 }
 
 attributes #0 = { nounwind "no-builtins" }

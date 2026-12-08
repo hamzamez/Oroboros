@@ -42,136 +42,111 @@ func GenMain() {
 			v33 := *v23
 			v34 := *v25
 			v35 := *v27
-			var v37 int
-			if (v30 == nil) {
-				v37 = 1
-			} else {
-				v37 = 0
-			}
+			v36 := (v30 == nil)
+			var v38 int
+			var v39 error
+			var v40 int
 			var v41 int
+			var v42 int
+			var v43 int
 			if (v31 == nil) {
-				v41 = 1
-			} else {
-				v41 = 0
-			}
-			var v46 int
-			var v47 error
-			var v48 int
-			var v49 int
-			var v50 int
-			var v51 int
-			if (v41 == 0) {
-				v54 := (v35 + 1)
-				v56 := (v54 <= 4611686018427387903)
-				var v57 int
-				if v56 {
-					v57 = v54
-				} else {
-					v57 = 4611686018427387903
-				}
-				v46, v47, v48, v49, v50, v51 = 1, nil, v32, v33, v34, v57
-			} else {
-				if (v37 == 1) {
-					v46, v47, v48, v49, v50, v51 = 1, nil, v32, v33, v34, v35
+				if v36 {
+					v38, v39, v40, v41, v42, v43 = 1, nil, v32, v33, v34, v35
 				} else {
 					if (v30.IsDir()) {
 						if (int(strings.Compare((v30.Name()), v14)) == 0) {
-							v76 := (fs.SkipDir)
-							v46, v47, v48, v49, v50, v51 = 0, v76, v32, v33, v34, v35
+							v54 := (fs.SkipDir)
+							v38, v39, v40, v41, v42, v43 = 0, v54, v32, v33, v34, v35
 						} else {
-							v80 := (v34 + 1)
-							v82 := (v80 <= 4611686018427387903)
-							var v83 int
-							if v82 {
-								v83 = v80
+							v58 := (v34 + 1)
+							v60 := (v58 <= 4611686018427387903)
+							var v61 int
+							if v60 {
+								v61 = v58
 							} else {
-								v83 = 4611686018427387903
+								v61 = 4611686018427387903
 							}
-							v46, v47, v48, v49, v50, v51 = 1, nil, v32, v33, v83, v35
+							v38, v39, v40, v41, v42, v43 = 1, nil, v32, v33, v61, v35
 						}
 					} else {
-						v89, v90 := v30.Info()
-						var v92 int
-						var v93 fs.FileInfo
-						if (v90 == nil) {
-							v92, v93 = 0, v89
-						} else {
-							v92, v93 = 1, *new(fs.FileInfo)
-						}
-						var v99 int
-						var v100 int
-						if (v92 == 1) {
-							v99, v100 = 0, 0
-						} else {
-							if ((v93.Mode()).IsRegular()) {
-								v107 := int(v93.Size())
-								var v110 int
-								if (v107 < 0) {
-									v110 = 0
+						v67, v68 := v30.Info()
+						var v70 int
+						var v71 int
+						if (v68 == nil) {
+							if ((v67.Mode()).IsRegular()) {
+								v76 := int(v67.Size())
+								var v79 int
+								if (v76 < 0) {
+									v79 = 0
 								} else {
-									var v116 int
-									if (4611686018427387903 < v107) {
-										v116 = 4611686018427387903
+									var v85 int
+									if (4611686018427387903 < v76) {
+										v85 = 4611686018427387903
 									} else {
-										v116 = v107
+										v85 = v76
 									}
-									v110 = v116
+									v79 = v85
 								}
-								v99, v100 = v110, 1
+								v70, v71 = v79, 1
 							} else {
-								v99, v100 = 0, 0
+								v70, v71 = 0, 0
 							}
-						}
-						v123 := (v32 + v99)
-						var v126 int
-						if (v123 <= 4611686018427387903) {
-							v126 = v123
 						} else {
-							v126 = 4611686018427387903
+							v70, v71 = 0, 0
 						}
-						v130 := (v33 + v100)
-						var v133 int
-						if (v130 <= 4611686018427387903) {
-							v133 = v130
+						v96 := (v32 + v70)
+						var v99 int
+						if (v96 <= 4611686018427387903) {
+							v99 = v96
 						} else {
-							v133 = 4611686018427387903
+							v99 = 4611686018427387903
 						}
-						v46, v47, v48, v49, v50, v51 = 1, nil, v126, v133, v34, v35
+						v103 := (v33 + v71)
+						var v106 int
+						if (v103 <= 4611686018427387903) {
+							v106 = v103
+						} else {
+							v106 = 4611686018427387903
+						}
+						v38, v39, v40, v41, v42, v43 = 1, nil, v99, v106, v34, v35
 					}
 				}
-			}
-			var v141 error
-			if (v46 == 0) {
-				v141 = v47
 			} else {
-				v141 = nil
+				v115 := (v35 + 1)
+				v117 := (v115 <= 4611686018427387903)
+				var v118 int
+				if v117 {
+					v118 = v115
+				} else {
+					v118 = 4611686018427387903
+				}
+				v38, v39, v40, v41, v42, v43 = 1, nil, v32, v33, v34, v118
 			}
-			*v21 = v48
-			*v23 = v49
-			*v25 = v50
-			*v27 = v51
-			return v141
+			var v126 error
+			if (v38 == 0) {
+				v126 = v39
+			} else {
+				v126 = nil
+			}
+			*v21 = v40
+			*v23 = v41
+			*v25 = v42
+			*v27 = v43
+			return v126
 		}
-		v145 := (filepath.WalkDir(v10, v28))
-		v146 := *v21
-		v147 := *v23
-		v148 := *v25
-		v149 := *v27
-		var v151 int
-		var v152 error
-		if (v145 == nil) {
-			v151, v152 = 0, nil
+		v130 := (filepath.WalkDir(v10, v28))
+		v131 := *v21
+		v132 := *v23
+		v133 := *v25
+		v134 := *v27
+		if (v130 == nil) {
 		} else {
-			v151, v152 = 1, v145
+			fmt.Println(v130)
 		}
-		if (v151 == 0) {
-		} else {
-			fmt.Println(v152)
-		}
-		fmt.Println(v146, "bytes in", v147, "files and", v148, "directories")
-		v168 := (0 < v149)
-		if v168 {
-			fmt.Println(v149, "directories could not be read")
+		fmt.Println(v131, "bytes in", v132, "files and", v133, "directories")
+		v146 := (0 < v134)
+		if v146 {
+			fmt.Println(v134, "directories could not be read")
 		}
 	}
 	return 

@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 121 planted faults, registered so that a memo can key on the active ones.
+// 125 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -21,6 +21,7 @@ func init() {
 		"PlantBeforeAlways":             &PlantBeforeAlways,
 		"PlantBinderMarkUnread":         &PlantBinderMarkUnread,
 		"PlantBorrowUnowned":            &PlantBorrowUnowned,
+		"PlantBoundNameOfPhiOnly":       &PlantBoundNameOfPhiOnly,
 		"PlantBoxTakesAnyTable":         &PlantBoxTakesAnyTable,
 		"PlantCStringListUnfolded":      &PlantCStringListUnfolded,
 		"PlantCallbackAnswerUnread":     &PlantCallbackAnswerUnread,
@@ -29,8 +30,8 @@ func init() {
 		"PlantCaseShapeUnsaid":          &PlantCaseShapeUnsaid,
 		"PlantCellLeftUnclaimed":        &PlantCellLeftUnclaimed,
 		"PlantChoiceAppliedWhole":       &PlantChoiceAppliedWhole,
-		"PlantChoiceOfAnyTest":          &PlantChoiceOfAnyTest,
 		"PlantChoiceOfFunctionsRefused": &PlantChoiceOfFunctionsRefused,
+		"PlantChoiceOfPlainTestOnly":    &PlantChoiceOfPlainTestOnly,
 		"PlantChoiceOfTruthKept":        &PlantChoiceOfTruthKept,
 		"PlantChoicesApart":             &PlantChoicesApart,
 		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
@@ -56,6 +57,7 @@ func init() {
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
+		"PlantFusedChoiceUnrecorded":    &PlantFusedChoiceUnrecorded,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
 		"PlantHandedOnUsed":             &PlantHandedOnUsed,
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
@@ -64,6 +66,7 @@ func init() {
 		"PlantHostStringTaken":          &PlantHostStringTaken,
 		"PlantImpureArrowUndecided":     &PlantImpureArrowUndecided,
 		"PlantInstanceUnsaid":           &PlantInstanceUnsaid,
+		"PlantJoinGuardsAtCondition":    &PlantJoinGuardsAtCondition,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLiteralCore":              &PlantLiteralCore,
@@ -77,6 +80,7 @@ func init() {
 		"PlantMapValuesAssumed":         &PlantMapValuesAssumed,
 		"PlantMixedEntriesRefused":      &PlantMixedEntriesRefused,
 		"PlantModeTakesValue":           &PlantModeTakesValue,
+		"PlantNegationOfComparisonOnly": &PlantNegationOfComparisonOnly,
 		"PlantNoEntryFirst":             &PlantNoEntryFirst,
 		"PlantNoHostTableBoxed":         &PlantNoHostTableBoxed,
 		"PlantNoStaticTables":           &PlantNoStaticTables,

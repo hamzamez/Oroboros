@@ -7,89 +7,71 @@ export function genMain() {
 	} else {
 		let v10, v11;
 		try { v10 = fs.readFileSync(v0[1]); v11 = null; } catch (e) { v10 = null; v11 = e; }
-		let v13;
-		let v14;
 		if ((v11 === null)) {
-			v13 = 0;
-			v14 = v10;
+			let v19 = 0;
+			let v20 = 2166136261;
+			for (;; v19 = (v19 + 1)) {
+				if ((v19 < v10.length)) {
+					v20 = ((((Math.imul(((v20 ^ v10[v19])), 16777619)) & 4294967295) >>> 0));
+					continue;
+				}
+				break;
+			}
+			let v38 = 0;
+			let v39 = v20;
+			let v40 = "";
+			for (;; v38 = (v38 + 1)) {
+				if ((v38 >= 8)) {
+					break;
+				}
+				if (((((v39 % 16) + 0)) < 10)) {
+					v40 = ((String.fromCodePoint((48 + (((v39 % 16) + 0))))) + v40);
+					v39 = ((v39 >>> 4));
+					continue;
+				}
+				v40 = ((String.fromCodePoint((87 + (((v39 % 16) + 0))))) + v40);
+				v39 = ((v39 >>> 4));
+				continue;
+			}
+			console.log(v40);
+			let v82 = 0;
+			let v83 = 3421674724;
+			let v84 = 2216829733;
+			for (;; v82 = (v82 + 1)) {
+				if ((v82 < v10.length)) {
+					const v95 = (((v84 ^ v10[v82]) >>> 0));
+					const v100 = ((v95 & 65535));
+					const v102 = ((v95 >>> 16));
+					const v107 = (v102 * 435);
+					const v114 = ((v100 * 435) + ((((v107 & 65535)) * 2 ** 16)));
+					v83 = (((((((((((((((((v107 >> 16)) | 0) + ((Math.floor(v114 / 2 ** Math.min(32, 64))) | 0)) | 0)) | 0) + ((Math.imul(v95, 256)) | 0)) | 0)) | 0) + ((Math.imul(v83, 435)) | 0)) | 0)) & 4294967295) >>> 0));
+					v84 = (((v114 & 4294967295) >>> 0));
+					continue;
+				}
+				break;
+			}
+			let v138 = 0;
+			let v139 = v83;
+			let v140 = v84;
+			let v141 = "";
+			for (;; v138 = (v138 + 1)) {
+				if ((v138 >= 16)) {
+					break;
+				}
+				if ((((v140 & 15)) < 10)) {
+					v141 = ((String.fromCodePoint((48 + ((v140 & 15))))) + v141);
+					v140 = (((((v140 >>> 4)) | (((((v139 << 28)) & 4294967295) >>> 0))) >>> 0));
+					v139 = ((v139 >>> 4));
+					continue;
+				}
+				v141 = ((String.fromCodePoint((87 + ((v140 & 15))))) + v141);
+				v140 = (((((v140 >>> 4)) | (((((v139 << 28)) & 4294967295) >>> 0))) >>> 0));
+				v139 = ((v139 >>> 4));
+				continue;
+			}
+			console.log(v141);
 		} else {
-			v13 = 1;
-			v14 = null;
-		}
-		let v20;
-		let v21;
-		if ((v13 === 0)) {
-			v20 = 0;
-			v21 = v14;
-		} else {
-			v20 = 1;
-			v21 = null;
-		}
-		if ((v20 === 1)) {
 			console.log("fnv: cannot read that file");
-		} else {
-			let v36 = 0;
-			let v37 = 2166136261;
-			for (;; v36 = (v36 + 1)) {
-				if ((v36 < v21.length)) {
-					v37 = ((((Math.imul(((v37 ^ v21[v36])), 16777619)) & 4294967295) >>> 0));
-					continue;
-				}
-				break;
-			}
-			let v55 = 0;
-			let v56 = v37;
-			let v57 = "";
-			for (;; v55 = (v55 + 1)) {
-				if ((v55 >= 8)) {
-					break;
-				}
-				if (((((v56 % 16) + 0)) < 10)) {
-					v57 = ((String.fromCodePoint((48 + (((v56 % 16) + 0))))) + v57);
-					v56 = ((v56 >>> 4));
-					continue;
-				}
-				v57 = ((String.fromCodePoint((87 + (((v56 % 16) + 0))))) + v57);
-				v56 = ((v56 >>> 4));
-				continue;
-			}
-			console.log(v57);
-			let v99 = 0;
-			let v100 = 3421674724;
-			let v101 = 2216829733;
-			for (;; v99 = (v99 + 1)) {
-				if ((v99 < v21.length)) {
-					const v112 = (((v101 ^ v21[v99]) >>> 0));
-					const v117 = ((v112 & 65535));
-					const v119 = ((v112 >>> 16));
-					const v124 = (v119 * 435);
-					const v131 = ((v117 * 435) + ((((v124 & 65535)) * 2 ** 16)));
-					v100 = (((((((((((((((((v124 >> 16)) | 0) + ((Math.floor(v131 / 2 ** Math.min(32, 64))) | 0)) | 0)) | 0) + ((Math.imul(v112, 256)) | 0)) | 0)) | 0) + ((Math.imul(v100, 435)) | 0)) | 0)) & 4294967295) >>> 0));
-					v101 = (((v131 & 4294967295) >>> 0));
-					continue;
-				}
-				break;
-			}
-			let v155 = 0;
-			let v156 = v100;
-			let v157 = v101;
-			let v158 = "";
-			for (;; v155 = (v155 + 1)) {
-				if ((v155 >= 16)) {
-					break;
-				}
-				if ((((v157 & 15)) < 10)) {
-					v158 = ((String.fromCodePoint((48 + ((v157 & 15))))) + v158);
-					v157 = (((((v157 >>> 4)) | (((((v156 << 28)) & 4294967295) >>> 0))) >>> 0));
-					v156 = ((v156 >>> 4));
-					continue;
-				}
-				v158 = ((String.fromCodePoint((87 + ((v157 & 15))))) + v158);
-				v157 = (((((v157 >>> 4)) | (((((v156 << 28)) & 4294967295) >>> 0))) >>> 0));
-				v156 = ((v156 >>> 4));
-				continue;
-			}
-			console.log(v158);
 		}
 	}
 	return 0;

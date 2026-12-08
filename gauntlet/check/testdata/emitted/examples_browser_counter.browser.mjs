@@ -5,91 +5,46 @@ let genMain_slot1_0 = 0;
 export function genMain() {
 	genMain_slot1_0 = 0;
 	const v3 = (document.getElementById("up"));
-	let v5;
-	let v6;
 	if ((v3 === null)) {
-		v5 = 1;
-		v6 = null;
 	} else {
-		v5 = 0;
-		v6 = v3;
-	}
-	if ((v5 === 1)) {
-	} else {
-		const v15 = (v16) => {
-			const v17 = (genMain_slot1_0);
-			if ((v17 < 1000)) {
-				genMain_slot1_0 = (v17 + 1);
+		const v8 = (v9) => {
+			const v10 = (genMain_slot1_0);
+			if ((v10 < 1000)) {
+				genMain_slot1_0 = (v10 + 1);
 			}
-			const v25 = (genMain_slot1_0);
-			const v27 = (document.getElementById("count"));
-			let v29;
-			let v30;
-			if ((v27 === null)) {
-				v29 = 1;
-				v30 = null;
+			const v18 = (genMain_slot1_0);
+			const v20 = (document.getElementById("count"));
+			if ((v20 === null)) {
 			} else {
-				v29 = 0;
-				v30 = v27;
-			}
-			if ((v29 === 1)) {
-			} else {
-				v30.textContent = (String(v25));
+				v20.textContent = (String(v18));
 			}
 			return;
 		};
-		v6.addEventListener("click", v15);
+		v3.addEventListener("click", v8);
 	}
-	const v43 = (document.getElementById("down"));
-	let v45;
-	let v46;
-	if ((v43 === null)) {
-		v45 = 1;
-		v46 = null;
+	const v29 = (document.getElementById("down"));
+	if ((v29 === null)) {
 	} else {
-		v45 = 0;
-		v46 = v43;
-	}
-	if ((v45 === 1)) {
-	} else {
-		const v55 = (v56) => {
-			const v57 = (genMain_slot1_0);
-			if ((v57 > 0)) {
-				genMain_slot1_0 = (v57 - 1);
+		const v34 = (v35) => {
+			const v36 = (genMain_slot1_0);
+			if ((v36 > 0)) {
+				genMain_slot1_0 = (v36 - 1);
 			}
-			const v65 = (genMain_slot1_0);
-			const v67 = (document.getElementById("count"));
-			let v69;
-			let v70;
-			if ((v67 === null)) {
-				v69 = 1;
-				v70 = null;
+			const v44 = (genMain_slot1_0);
+			const v46 = (document.getElementById("count"));
+			if ((v46 === null)) {
 			} else {
-				v69 = 0;
-				v70 = v67;
-			}
-			if ((v69 === 1)) {
-			} else {
-				v70.textContent = (String(v65));
+				v46.textContent = (String(v44));
 			}
 			return;
 		};
-		v46.addEventListener("click", v55);
+		v29.addEventListener("click", v34);
 	}
-	const v82 = (genMain_slot1_0);
-	const v84 = (document.getElementById("count"));
-	let v86;
-	let v87;
-	if ((v84 === null)) {
-		v86 = 1;
-		v87 = null;
+	const v54 = (genMain_slot1_0);
+	const v56 = (document.getElementById("count"));
+	if ((v56 === null)) {
 	} else {
-		v86 = 0;
-		v87 = v84;
-	}
-	if ((v86 === 1)) {
-	} else {
-		v87.textContent = (String(v82));
+		v56.textContent = (String(v54));
 	}
 	return;
 }

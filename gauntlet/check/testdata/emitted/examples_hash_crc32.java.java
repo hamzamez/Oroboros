@@ -16,128 +16,108 @@ public final class examples_hash_crc32.java {
 			Exception v11;
 			try { v10 = Files.readAllBytes(Path.of(v9)); v11 = null; } catch (Exception $oroE) { v10 = null; v11 = $oroE; }
 			final boolean v12 = (v11 == null);
-			int v13 = 0;
-			byte[] v14 = null;
 			if (v12) {
-				v13 = 0;
-				v14 = v10;
-			} else {
-				v13 = 1;
-				v14 = null;
-			}
-			final boolean v19 = (v13 == 0);
-			int v20 = 0;
-			byte[] v21 = null;
-			if (v19) {
-				v20 = 0;
-				v21 = v14;
-			} else {
-				v20 = 1;
-				v21 = null;
-			}
-			final boolean v28 = (v20 == 1);
-			if (v28) {
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("crc32: cannot read that file" + "\n");
-			} else {
-				final long[] v34 = new long[256];
-				long v37 = 0;
-				long[] v38 = v34;
-				for (;; v37 = (v37 + 1)) {
-					final boolean v40 = (v37 < 256);
-					if (v40) {
-						final long v43 = (v37 >> Math.min(1, 63));
-						final long v45 = (v37 & 1);
-						final long v47 = (0 - v45);
-						final long v49 = (3988292384L & v47);
-						final long v50 = (v43 ^ v49);
-						final long v52 = (v50 >> Math.min(1, 63));
-						final long v54 = (v50 & 1);
-						final long v56 = (0 - v54);
-						final long v58 = (3988292384L & v56);
-						final long v59 = (v52 ^ v58);
-						final long v61 = (v59 >> Math.min(1, 63));
-						final long v63 = (v59 & 1);
-						final long v65 = (0 - v63);
-						final long v67 = (3988292384L & v65);
-						final long v68 = (v61 ^ v67);
-						final long v70 = (v68 >> Math.min(1, 63));
-						final long v72 = (v68 & 1);
-						final long v74 = (0 - v72);
-						final long v76 = (3988292384L & v74);
-						final long v77 = (v70 ^ v76);
-						final long v79 = (v77 >> Math.min(1, 63));
-						final long v81 = (v77 & 1);
-						final long v83 = (0 - v81);
-						final long v85 = (3988292384L & v83);
-						final long v86 = (v79 ^ v85);
-						final long v88 = (v86 >> Math.min(1, 63));
-						final long v90 = (v86 & 1);
-						final long v92 = (0 - v90);
-						final long v94 = (3988292384L & v92);
-						final long v95 = (v88 ^ v94);
-						final long v97 = (v95 >> Math.min(1, 63));
-						final long v99 = (v95 & 1);
-						final long v101 = (0 - v99);
-						final long v103 = (3988292384L & v101);
-						final long v104 = (v97 ^ v103);
-						final long v106 = (v104 >> Math.min(1, 63));
-						final long v108 = (v104 & 1);
-						final long v110 = (0 - v108);
-						final long v112 = (3988292384L & v110);
-						final long v113 = (v106 ^ v112);
-						v38[(int) v37] = v113;
+				final long[] v17 = new long[256];
+				long v20 = 0;
+				long[] v21 = v17;
+				for (;; v20 = (v20 + 1)) {
+					final boolean v23 = (v20 < 256);
+					if (v23) {
+						final long v26 = (v20 >> Math.min(1, 63));
+						final long v28 = (v20 & 1);
+						final long v30 = (0 - v28);
+						final long v32 = (3988292384L & v30);
+						final long v33 = (v26 ^ v32);
+						final long v35 = (v33 >> Math.min(1, 63));
+						final long v37 = (v33 & 1);
+						final long v39 = (0 - v37);
+						final long v41 = (3988292384L & v39);
+						final long v42 = (v35 ^ v41);
+						final long v44 = (v42 >> Math.min(1, 63));
+						final long v46 = (v42 & 1);
+						final long v48 = (0 - v46);
+						final long v50 = (3988292384L & v48);
+						final long v51 = (v44 ^ v50);
+						final long v53 = (v51 >> Math.min(1, 63));
+						final long v55 = (v51 & 1);
+						final long v57 = (0 - v55);
+						final long v59 = (3988292384L & v57);
+						final long v60 = (v53 ^ v59);
+						final long v62 = (v60 >> Math.min(1, 63));
+						final long v64 = (v60 & 1);
+						final long v66 = (0 - v64);
+						final long v68 = (3988292384L & v66);
+						final long v69 = (v62 ^ v68);
+						final long v71 = (v69 >> Math.min(1, 63));
+						final long v73 = (v69 & 1);
+						final long v75 = (0 - v73);
+						final long v77 = (3988292384L & v75);
+						final long v78 = (v71 ^ v77);
+						final long v80 = (v78 >> Math.min(1, 63));
+						final long v82 = (v78 & 1);
+						final long v84 = (0 - v82);
+						final long v86 = (3988292384L & v84);
+						final long v87 = (v80 ^ v86);
+						final long v89 = (v87 >> Math.min(1, 63));
+						final long v91 = (v87 & 1);
+						final long v93 = (0 - v91);
+						final long v95 = (3988292384L & v93);
+						final long v96 = (v89 ^ v95);
+						v21[(int) v20] = v96;
 						continue;
 					}
 					break;
 				}
-				int v122 = 0;
-				long v123 = 4294967295L;
-				for (;; v122 = (v122 + 1)) {
-					final int v124 = v21.length;
-					final boolean v125 = (v122 < v124);
-					if (v125) {
-						final int v130 = (v21[v122] & 0xFF);
-						final long v131 = (v123 ^ v130);
-						final int v133 = (int) ((v131 & 255));
-						final long v134 = v38[v133];
-						final long v136 = (v123 >> Math.min(8, 63));
-						final long v137 = (v134 ^ v136);
-						v123 = v137;
+				int v105 = 0;
+				long v106 = 4294967295L;
+				for (;; v105 = (v105 + 1)) {
+					final int v107 = v10.length;
+					final boolean v108 = (v105 < v107);
+					if (v108) {
+						final int v113 = (v10[v105] & 0xFF);
+						final long v114 = (v106 ^ v113);
+						final int v116 = (int) ((v114 & 255));
+						final long v117 = v21[v116];
+						final long v119 = (v106 >> Math.min(8, 63));
+						final long v120 = (v117 ^ v119);
+						v106 = v120;
 						continue;
 					}
 					break;
 				}
-				final long v141 = (v123 ^ 4294967295L);
-				int v145 = 0;
-				long v146 = v141;
-				String v147 = "";
-				for (;; v145 = (v145 + 1)) {
-					final boolean v149 = (v145 >= 8);
-					if (v149) {
+				final long v124 = (v106 ^ 4294967295L);
+				int v128 = 0;
+				long v129 = v124;
+				String v130 = "";
+				for (;; v128 = (v128 + 1)) {
+					final boolean v132 = (v128 >= 8);
+					if (v132) {
 						break;
 					}
-					final long v153 = (v146 & 15);
-					final boolean v155 = (v153 < 10);
-					if (v155) {
-						final long v160 = (v146 >> Math.min(4, 63));
-						final long v162 = (v146 & 15);
-						final long v164 = (48 + v162);
-						final String v165 = (new String(Character.toChars((int) v164)));
-						final String v166 = (v165.concat(v147));
-						v146 = v160;
-						v147 = v166;
+					final long v136 = (v129 & 15);
+					final boolean v138 = (v136 < 10);
+					if (v138) {
+						final long v143 = (v129 >> Math.min(4, 63));
+						final long v145 = (v129 & 15);
+						final long v147 = (48 + v145);
+						final String v148 = (new String(Character.toChars((int) v147)));
+						final String v149 = (v148.concat(v130));
+						v129 = v143;
+						v130 = v149;
 						continue;
 					}
-					final long v171 = (v146 >> Math.min(4, 63));
-					final long v173 = (v146 & 15);
-					final long v175 = (87 + v173);
-					final String v176 = (new String(Character.toChars((int) v175)));
-					final String v177 = (v176.concat(v147));
-					v146 = v171;
-					v147 = v177;
+					final long v154 = (v129 >> Math.min(4, 63));
+					final long v156 = (v129 & 15);
+					final long v158 = (87 + v156);
+					final String v159 = (new String(Character.toChars((int) v158)));
+					final String v160 = (v159.concat(v130));
+					v129 = v154;
+					v130 = v160;
 					continue;
 				}
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v147 + "\n");
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v130 + "\n");
+			} else {
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("crc32: cannot read that file" + "\n");
 			}
 		}
 		return 0;

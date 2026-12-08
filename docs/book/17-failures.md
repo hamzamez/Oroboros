@@ -802,13 +802,7 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 ```go
 func FailSave(v0 string, v1 []byte) int {
     v3 := (os.WriteFile(v0, v1, os.FileMode(438)))
-    var v5 int
     if (v3 == nil) {
-        v5 = 0
-    } else {
-        v5 = 1
-    }
-    if (v5 == 0) {
         return 0
     }
     return 1
@@ -820,7 +814,7 @@ func FailSave(v0 string, v1 []byte) int {
 export function failSave(v0, v1) {
     let v2;
     try { fs.writeFileSync(v0, Buffer.from(v1)); v2 = null; } catch (e) { v2 = e; }
-    if ((((v2 === null) ? 0 : 1) === 0)) {
+    if ((v2 === null)) {
         return 0;
     }
     return 1;

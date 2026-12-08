@@ -8446,3 +8446,77 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-08 — on d2fa69ba, with uncommitted changes
+
+**Reason:** a host's result taken apart at once is a test of its error (finding 310's last): L4 on any test, a join's guards in scope from its mark, a fused choice's constants recorded, ¬c of a host test
+
+1095 runs: 739 emitted, 356 refused; 5470 of 5472 integer operations bounded, 1186 of 1265 loops proven. compiler pass, differential pass, tooling pass.
+
+65 change(s), 1 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/browser/counter.oro browser`
+- emitted text renamed (α) — `examples/callbacks/quantifiers.oro browser`
+- emitted text changed — `examples/errors/ignore.oro windows`
+- emitted text changed — `examples/hash/crc32.oro go`
+- emitted text changed — `examples/hash/crc32.oro java`
+- emitted text changed — `examples/hash/crc32.oro node`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro go`
+- emitted text changed — `examples/hash/fnv.oro java`
+- emitted text changed — `examples/hash/fnv.oro node`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro go`
+- emitted text changed — `examples/io/cmp.oro java`
+- emitted text changed — `examples/io/cmp.oro node`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro go`
+- emitted text changed — `examples/io/count.oro java`
+- emitted text changed — `examples/io/count.oro node`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro node`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro go`
+- emitted text changed — `examples/io/jsonfmt.oro java`
+- emitted text changed — `examples/io/jsonfmt.oro node`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/io/roundtrip.oro node`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro go`
+- emitted text changed — `examples/io/wc.oro java`
+- emitted text changed — `examples/io/wc.oro node`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/lines/ages.oro go`
+- emitted text changed — `examples/lines/lines.oro go`
+- emitted text changed — `examples/lines/shape.oro go`
+- emitted text changed — `examples/logic/segment.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/map/words.oro node`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/header-win.oro windows`
+- emitted text changed — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/save-win.oro windows`
+- emitted text changed — `examples/native/status-win.oro windows`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro node`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/os/du.oro go`
+- emitted text changed — `examples/os/ls.oro go`
+- emitted text changed — `examples/os/tree.oro go`
+- emitted text changed — `examples/os/wc-nested.oro go`
+- emitted text changed — `examples/os/wc.oro go`
+- emitted text changed — `examples/pe/pe.oro go`
+- emitted text changed — `examples/pe/pe.oro java`
+- emitted text changed — `examples/pe/pe.oro node`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`

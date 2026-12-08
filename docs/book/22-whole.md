@@ -467,30 +467,20 @@ you believe near where you believe it, and the refusal moves there.
 ```go
 func WholeMain() string {
     v2, v3 := os.ReadFile("docs/book/code/whole/purchases.txt")
-    var v5 int
-    var v6 []byte
     if (v3 == nil) {
-        v5, v6 = 0, v2
-    } else {
-        v5, v6 = 1, nil
-    }
-    var v12 int
-    var v13 []byte
-    if (v5 == 0) {
-        v12, v13 = 0, v6
-    } else {
-        v12, v13 = 1, nil
-    }
-    if (v12 == 1) {
+        if (len(v2) >= 65536) {
+            fmt.Println("file is too large")
+            return "file is too large"
+        }
 ```
 
-The first seventeen lines of the Go, and the rest follows the source as closely.
+The first seven lines of the Go, and the rest follows the source as closely.
 
 - `os.ReadFile(…)` is Go's own, returning its own `(bytes, error)`, and the `case` on the
-  result begins as `v3 == nil`. The `result` variant is chapter 11's tag and slot, `v5` and
-  `v6`: 0 with the bytes, or 1 with nothing. It is carried once more into `v12` and `v13`,
-  because `ledger` hands on what `os.ReadFile` gave it, and then tested. Two of those three
-  steps a hand would have skipped (chapter 11 §11.9 says why they are there).
+  result is the test `v3 == nil`, the bytes `v2` read where it holds. The `result` variant made
+  by the call and taken apart at once by the `case` leaves no tag behind (chapter 11 §11.9):
+  the whole rest of the program is that test's first arm, and "cannot read that file" its
+  other, at the function's end.
 - `cap_in` is `65536`, in the test a few lines further on.
 - The seven cells are seven Go variables, declared together before the loop. `sum`, the
   decimal, is an `int`: the subtotal in hundredths. At the loop's exit the tax is that integer

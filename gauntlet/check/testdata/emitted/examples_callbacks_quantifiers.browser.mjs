@@ -28,25 +28,25 @@ export function genMain() {
 				return (v25 > v3);
 			};
 			const v27 = (v23.findIndex(v24));
-			const v44 = ((v22 && (v27 >= 0)) || ((!v22) && (v27 < 0)));
-			let v55 = 0;
-			let v54;
-			for (;; v55 = (v55 + 1)) {
-				let v58;
-				if ((v55 < 8)) {
-					const v60 = orotbl911ffed8f0b744f2_Uint8Array;
-					v58 = (v60[v55] <= v3);
+			const v45 = ((v22 && (v27 >= 0)) || ((!v22) && (v27 < 0)));
+			let v57 = 0;
+			let v56;
+			for (;; v57 = (v57 + 1)) {
+				let v60;
+				if ((v57 < 8)) {
+					const v62 = orotbl911ffed8f0b744f2_Uint8Array;
+					v60 = (v62[v57] <= v3);
 				} else {
-					v58 = false;
+					v60 = false;
 				}
-				if (v58) {
+				if (v60) {
 					continue;
 				}
-				v54 = ((v55 < 8) ? v55 : -1);
+				v56 = ((v57 < 8) ? v57 : -1);
 				break;
 			}
-			const v74 = (v27 === v54);
-			v4 = (((((!v12) && v17) || (v12 && (!v17))) && (v44 && (v74 && (v4 < 100)))) ? (v4 + 1) : v4);
+			const v76 = (v27 === v56);
+			v4 = (((((!v12) && v17) || (v12 && (!v17))) && (v45 && (v76 && (v4 < 100)))) ? (v4 + 1) : v4);
 			continue;
 		}
 		console.log((String(v4)));

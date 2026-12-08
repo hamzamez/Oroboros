@@ -22,44 +22,30 @@ func GenMain() int {
 		return 0
 	}
 	v17, v18 := os.ReadFile(v2[1])
-	var v20 int
-	var v21 []byte
 	if (v18 == nil) {
-		v20, v21 = 0, v17
-	} else {
-		v20, v21 = 1, nil
-	}
-	var v27 int
-	var v28 []byte
-	if (v20 == 0) {
-		v27, v28 = 0, v21
-	} else {
-		v27, v28 = 1, nil
-	}
-	if (v27 == 1) {
-		fmt.Println("wc: cannot read that file")
-		return 0
-	}
-	if (len(v28) >= 16777216) {
-		fmt.Println("wc: file is larger than this tool accepts")
-		return 0
-	}
-	var v54 int = 0
-	var v55 int = 0
-	for ; ; v54 = (v54 + 1) {
-		if (v54 >= len(v28)) {
-			fmt.Println((strconv.Itoa(v55)))
-			break
+		if (len(v17) >= 16777216) {
+			fmt.Println("wc: file is larger than this tool accepts")
+			return 0
 		}
-		var v70 int
-		if (int(v28[v54]) == 10) {
-			v70 = (v55 + 1)
-		} else {
-			v70 = v55
+		var v35 int = 0
+		var v36 int = 0
+		for ; ; v35 = (v35 + 1) {
+			if (v35 >= len(v17)) {
+				fmt.Println((strconv.Itoa(v36)))
+				break
+			}
+			var v51 int
+			if (int(v17[v35]) == 10) {
+				v51 = (v36 + 1)
+			} else {
+				v51 = v36
+			}
+			v36 = v51
+			continue
 		}
-		v55 = v70
-		continue
+		return v36
 	}
-	return v55
+	fmt.Println("wc: cannot read that file")
+	return 0
 }
 

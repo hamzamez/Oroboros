@@ -21,9 +21,9 @@ declare void @llvm.trap()
 @.str.10 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c"no line\00" }, align 8
 @.str.11 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 @.str.12 = private unnamed_addr constant { i64, [12 x i8] } { i64 11, [12 x i8] c"RICHEDIT50W\00" }, align 8
-@.str.2 = private unnamed_addr constant { i64, [23 x i8] } { i64 22, [23 x i8] c"first line\0Asecond line\00" }, align 8
-@.str.3 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"X\00" }, align 8
-@.str.4 = private unnamed_addr constant { i64, [11 x i8] } { i64 10, [11 x i8] c"no control\00" }, align 8
+@.str.2 = private unnamed_addr constant { i64, [11 x i8] } { i64 10, [11 x i8] c"no control\00" }, align 8
+@.str.3 = private unnamed_addr constant { i64, [23 x i8] } { i64 22, [23 x i8] c"first line\0Asecond line\00" }, align 8
+@.str.4 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"X\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [7 x i8] } { i64 6, [7 x i8] c", Col \00" }, align 8
 @.str.6 = private unnamed_addr constant { i64, [4 x i8] } { i64 3, [4 x i8] c"Ln \00" }, align 8
 @.str.7 = private unnamed_addr constant { i64, [47 x i8] } { i64 46, [47 x i8] c"string_of: a scalar's UTF-8 is not valid UTF-8\00" }, align 8
@@ -89,7 +89,7 @@ entry:
 
 define i1 @gen_main() #0 {
 entry:
-  %.st14 = alloca [8 x i8], align 4
+  %.st16 = alloca [8 x i8], align 4
   %.c1 = getelementptr inbounds i8, ptr @.str.1, i64 8
   %v1 = call ptr @LoadLibraryA(ptr %.c1)
   %v2 = icmp eq ptr %v1, null
@@ -99,41 +99,40 @@ entry:
 .else4:
   br label %.join5
 .join5:
-  %.agg6 = call { i64, ptr } @"windows/richedit.Create~aee76f079c"()
-  %v5 = extractvalue { i64, ptr } %.agg6, 0
-  %v6 = extractvalue { i64, ptr } %.agg6, 1
-  %v8 = icmp eq i64 %v5, 0
-  br i1 %v8, label %.then9, label %.else10
-.then9:
-  %v10 = getelementptr i8, ptr %v6, i64 0
-  %.c12 = getelementptr inbounds i8, ptr @.str.2, i64 8
-  %.c13 = call i32 @SetWindowTextA(ptr %v10, ptr %.c12)
-  %v12 = sext i32 %.c13 to i64
-  store [8 x i8] zeroinitializer, ptr %.st14, align 4
-  %.c15 = trunc i64 15 to i32
-  %.f16 = getelementptr i8, ptr %.st14, i64 4
-  store i32 %.c15, ptr %.f16, align 4
+  %.agg6 = call { ptr, i1 } @"windows/richedit.Create~413614261a"()
+  %v5 = extractvalue { ptr, i1 } %.agg6, 0
+  %v6 = extractvalue { ptr, i1 } %.agg6, 1
+  br i1 %v6, label %.then8, label %.else9
+.then8:
+  %v9 = getelementptr i8, ptr @.str.2, i64 0
+  %v10 = load i64, ptr %v9
+  %v11 = call i64 @"win/print.write~3039689f36"(ptr %v9)
+  %v13 = call i1 @"win/print.write~7a71c9d0ef"(ptr @orotbl4568ab18181c7f18_i8)
+  ret i1 %v13
+.else9:
+  %v15 = getelementptr i8, ptr %v5, i64 0
+  %.c14 = getelementptr inbounds i8, ptr @.str.3, i64 8
+  %.c15 = call i32 @SetWindowTextA(ptr %v15, ptr %.c14)
+  %v17 = sext i32 %.c15 to i64
+  store [8 x i8] zeroinitializer, ptr %.st16, align 4
   %.c17 = trunc i64 15 to i32
-  %.f18 = getelementptr i8, ptr %.st14, i64 0
+  %.f18 = getelementptr i8, ptr %.st16, i64 4
   store i32 %.c17, ptr %.f18, align 4
-  %v15 = getelementptr i8, ptr %.st14, i64 0
-  %.c19 = ptrtoint ptr %v15 to i64
-  %v16 = call i64 @SendMessageA(ptr %v6, i32 1079, i64 0, i64 %.c19)
-  %v17 = call i64 @"status~1230c001fc"(ptr %v6)
-  %v18 = call i64 @SendMessageA(ptr %v6, i32 186, i64 0, i64 0)
-  %v19 = call i64 @"win/print.print_int~66be7f320e"(i64 %v18)
-  %v22 = or i64 1, 0
-  %.c23 = getelementptr inbounds i8, ptr @.str.3, i64 8
-  %.c24 = ptrtoint ptr %.c23 to i64
-  %v23 = call i64 @SendMessageA(ptr %v6, i32 194, i64 %v22, i64 %.c24)
-  %v24 = call i1 @"status~69aecd6a2c"(ptr %v6)
-  ret i1 %v24
-.else10:
-  %v27 = getelementptr i8, ptr @.str.4, i64 0
-  %v28 = load i64, ptr %v27
-  %v29 = call i64 @"win/print.write~3039689f36"(ptr %v27)
-  %v31 = call i1 @"win/print.write~7a71c9d0ef"(ptr @orotbl4568ab18181c7f18_i8)
-  ret i1 %v31
+  %.c19 = trunc i64 15 to i32
+  %.f20 = getelementptr i8, ptr %.st16, i64 0
+  store i32 %.c19, ptr %.f20, align 4
+  %v20 = getelementptr i8, ptr %.st16, i64 0
+  %.c21 = ptrtoint ptr %v20 to i64
+  %v21 = call i64 @SendMessageA(ptr %v5, i32 1079, i64 0, i64 %.c21)
+  %v22 = call i64 @"status~1230c001fc"(ptr %v5)
+  %v23 = call i64 @SendMessageA(ptr %v5, i32 186, i64 0, i64 0)
+  %v24 = call i64 @"win/print.print_int~66be7f320e"(i64 %v23)
+  %v27 = or i64 1, 0
+  %.c25 = getelementptr inbounds i8, ptr @.str.4, i64 8
+  %.c26 = ptrtoint ptr %.c25 to i64
+  %v28 = call i64 @SendMessageA(ptr %v5, i32 194, i64 %v27, i64 %.c26)
+  %v29 = call i1 @"status~69aecd6a2c"(ptr %v5)
+  ret i1 %v29
 }
 
 define internal ptr @"lang.allocate_raw~91b6cff9bf"() #0 {
@@ -2266,10 +2265,8 @@ entry:
   ret i64 0
 }
 
-define internal { i64, ptr } @"windows/richedit.Create~aee76f079c"() #0 {
+define internal { ptr, i1 } @"windows/richedit.Create~413614261a"() #0 {
 entry:
-  %.s14 = alloca i64
-  %.s15 = alloca ptr
   %v0 = getelementptr i8, ptr null, i64 0
   %.c2 = trunc i64 0 to i32
   %.c3 = getelementptr inbounds i8, ptr @.str.12, i64 8
@@ -2283,19 +2280,13 @@ entry:
   %v9 = icmp eq ptr %v8, null
   br i1 %v9, label %.then11, label %.else12
 .then11:
-  store i64 1, ptr %.s14
-  store ptr null, ptr %.s15
   br label %.join13
 .else12:
-  store i64 0, ptr %.s14
-  store ptr %v8, ptr %.s15
   br label %.join13
 .join13:
-  %v10 = load i64, ptr %.s14
-  %v11 = load ptr, ptr %.s15
-  %.r16 = insertvalue { i64, ptr } undef, i64 %v10, 0
-  %.r17 = insertvalue { i64, ptr } %.r16, ptr %v11, 1
-  ret { i64, ptr } %.r17
+  %.r14 = insertvalue { ptr, i1 } undef, ptr %v8, 0
+  %.r15 = insertvalue { ptr, i1 } %.r14, i1 %v9, 1
+  ret { ptr, i1 } %.r15
 }
 
 attributes #0 = { nounwind "no-builtins" }

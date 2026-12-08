@@ -25,8 +25,8 @@ declare dllimport void @RtlMoveMemory(ptr, ptr, i64)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [4 x i8] } { i64 3, [4 x i8] c"row\00" }, align 8
 @.str.1 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c"OroLent\00" }, align 8
-@.str.2 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c"no list\00" }, align 8
-@.str.3 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"no window\00" }, align 8
+@.str.2 = private unnamed_addr constant { i64, [10 x i8] } { i64 9, [10 x i8] c"no window\00" }, align 8
+@.str.3 = private unnamed_addr constant { i64, [8 x i8] } { i64 7, [8 x i8] c"no list\00" }, align 8
 @.str.4 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 @.str.6 = private unnamed_addr constant { i64, [5 x i8] } { i64 4, [5 x i8] c"name\00" }, align 8
@@ -143,9 +143,9 @@ define void @gen_main() #0 {
 entry:
   %.st1 = alloca [8 x i8], align 4
   %.st12 = alloca [72 x i8], align 8
-  %.st43 = alloca [24 x i8], align 8
-  %.st54 = alloca [16 x i8], align 4
-  %.s68 = alloca i64
+  %.st44 = alloca [24 x i8], align 8
+  %.st55 = alloca [16 x i8], align 4
+  %.s69 = alloca i64
   store [8 x i8] zeroinitializer, ptr %.st1, align 4
   %.f2 = getelementptr i8, ptr %.st1, i64 0
   store i32 8, ptr %.f2, align 4
@@ -187,78 +187,76 @@ entry:
   %v14 = getelementptr i8, ptr %.st12, i64 0
   %.c26 = call i16 @RegisterClassA(ptr %v14)
   %v15 = zext i16 %.c26 to i64
-  %.agg27 = call { i64, ptr } @"windows/winuser.CreateWindowExA~01be5e3935"()
-  %v16 = extractvalue { i64, ptr } %.agg27, 0
-  %v17 = extractvalue { i64, ptr } %.agg27, 1
-  %v19 = icmp eq i64 %v16, 0
-  br i1 %v19, label %.then30, label %.else31
-.then30:
-  %.agg33 = call { i64, ptr } @"windows/winuser.CreateWindowExA~a17023aca9"(ptr %v17)
-  %v21 = extractvalue { i64, ptr } %.agg33, 0
-  %v22 = extractvalue { i64, ptr } %.agg33, 1
-  %v24 = icmp eq i64 %v21, 0
-  br i1 %v24, label %.then36, label %.else37
-.then36:
-  %v26 = call i64 @"fill~e7b52fa8be"(ptr %v22)
-  br label %.join38
-.else37:
-  %v29 = getelementptr i8, ptr @.str.2, i64 0
-  %v30 = load i64, ptr %v29
-  %v31 = call i64 @"win/print.write~3039689f36"(ptr %v29)
-  %v33 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  br label %.join38
-.join38:
-  store [24 x i8] zeroinitializer, ptr %.st43, align 8
-  %.f44 = getelementptr i8, ptr %.st43, i64 0
-  store i64 7, ptr %.f44, align 8
-  %.c45 = getelementptr inbounds i8, ptr @orotbl90b8c12b490cee73_i8, i64 8
-  %.f46 = getelementptr i8, ptr %.st43, i64 16
-  store ptr %.c45, ptr %.f46, align 8
-  %.c47 = load i64, ptr @orotbl90b8c12b490cee73_i8, align 8
-  %.c48 = trunc i64 %.c47 to i32
-  %.f49 = getelementptr i8, ptr %.st43, i64 8
-  store i32 %.c48, ptr %.f49, align 8
-  %v36 = getelementptr i8, ptr %.st43, i64 0
-  %v38 = or i64 0, 0
-  %.c51 = ptrtoint ptr %v36 to i64
-  %v39 = call i64 @SendMessageA(ptr %v17, i32 74, i64 %v38, i64 %.c51)
-  %v40 = load i64, ptr @"gen-main~slot1~0"
-  %v41 = call i1 @"win/print.print_int#kept"(i64 %v40)
-  store [16 x i8] zeroinitializer, ptr %.st54, align 4
-  %v42 = getelementptr i8, ptr %.st54, i64 0
-  %.c55 = call i32 @GetClientRect(ptr %v17, ptr %v42)
-  %v43 = sext i32 %.c55 to i64
-  %.f56 = getelementptr i8, ptr %v42, i64 12
-  %.c57 = load i32, ptr %.f56, align 4
-  %v44 = sext i32 %.c57 to i64
-  %.f58 = getelementptr i8, ptr %v42, i64 0
-  %.c59 = load i32, ptr %.f58, align 4
-  %v45 = sext i32 %.c59 to i64
-  %.f60 = getelementptr i8, ptr %v42, i64 8
-  %.c61 = load i32, ptr %.f60, align 4
-  %v46 = sext i32 %.c61 to i64
-  %.f62 = getelementptr i8, ptr %v42, i64 4
-  %.c63 = load i32, ptr %.f62, align 4
-  %v47 = sext i32 %.c63 to i64
-  %v49 = icmp sgt i64 %v46, 300
-  br i1 %v49, label %.then65, label %.else66
-.then65:
-  store i64 1, ptr %.s68
-  br label %.join67
-.else66:
-  store i64 0, ptr %.s68
-  br label %.join67
-.join67:
-  %v50 = load i64, ptr %.s68
-  %v55 = call i1 @"win/print.print_int#kept"(i64 %v50)
-  br label %.join32
-.else31:
-  %v58 = getelementptr i8, ptr @.str.3, i64 0
-  %v59 = load i64, ptr %v58
-  %v60 = call i64 @"win/print.write~3039689f36"(ptr %v58)
-  %v62 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  br label %.join32
-.join32:
+  %.agg27 = call { ptr, i1 } @"windows/winuser.CreateWindowExA~911292a191"()
+  %v16 = extractvalue { ptr, i1 } %.agg27, 0
+  %v17 = extractvalue { ptr, i1 } %.agg27, 1
+  br i1 %v17, label %.then29, label %.else30
+.then29:
+  %v20 = getelementptr i8, ptr @.str.2, i64 0
+  %v21 = load i64, ptr %v20
+  %v22 = call i64 @"win/print.write~3039689f36"(ptr %v20)
+  %v24 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  br label %.join31
+.else30:
+  %.agg35 = call { ptr, i1 } @"windows/winuser.CreateWindowExA~d2154d7025"(ptr %v16)
+  %v26 = extractvalue { ptr, i1 } %.agg35, 0
+  %v27 = extractvalue { ptr, i1 } %.agg35, 1
+  br i1 %v27, label %.then37, label %.else38
+.then37:
+  %v30 = getelementptr i8, ptr @.str.3, i64 0
+  %v31 = load i64, ptr %v30
+  %v32 = call i64 @"win/print.write~3039689f36"(ptr %v30)
+  %v34 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
+  br label %.join39
+.else38:
+  %v36 = call i64 @"fill~e7b52fa8be"(ptr %v26)
+  br label %.join39
+.join39:
+  store [24 x i8] zeroinitializer, ptr %.st44, align 8
+  %.f45 = getelementptr i8, ptr %.st44, i64 0
+  store i64 7, ptr %.f45, align 8
+  %.c46 = getelementptr inbounds i8, ptr @orotbl90b8c12b490cee73_i8, i64 8
+  %.f47 = getelementptr i8, ptr %.st44, i64 16
+  store ptr %.c46, ptr %.f47, align 8
+  %.c48 = load i64, ptr @orotbl90b8c12b490cee73_i8, align 8
+  %.c49 = trunc i64 %.c48 to i32
+  %.f50 = getelementptr i8, ptr %.st44, i64 8
+  store i32 %.c49, ptr %.f50, align 8
+  %v39 = getelementptr i8, ptr %.st44, i64 0
+  %v41 = or i64 0, 0
+  %.c52 = ptrtoint ptr %v39 to i64
+  %v42 = call i64 @SendMessageA(ptr %v16, i32 74, i64 %v41, i64 %.c52)
+  %v43 = load i64, ptr @"gen-main~slot1~0"
+  %v44 = call i1 @"win/print.print_int#kept"(i64 %v43)
+  store [16 x i8] zeroinitializer, ptr %.st55, align 4
+  %v45 = getelementptr i8, ptr %.st55, i64 0
+  %.c56 = call i32 @GetClientRect(ptr %v16, ptr %v45)
+  %v46 = sext i32 %.c56 to i64
+  %.f57 = getelementptr i8, ptr %v45, i64 12
+  %.c58 = load i32, ptr %.f57, align 4
+  %v47 = sext i32 %.c58 to i64
+  %.f59 = getelementptr i8, ptr %v45, i64 0
+  %.c60 = load i32, ptr %.f59, align 4
+  %v48 = sext i32 %.c60 to i64
+  %.f61 = getelementptr i8, ptr %v45, i64 8
+  %.c62 = load i32, ptr %.f61, align 4
+  %v49 = sext i32 %.c62 to i64
+  %.f63 = getelementptr i8, ptr %v45, i64 4
+  %.c64 = load i32, ptr %.f63, align 4
+  %v50 = sext i32 %.c64 to i64
+  %v52 = icmp sgt i64 %v49, 300
+  br i1 %v52, label %.then66, label %.else67
+.then66:
+  store i64 1, ptr %.s69
+  br label %.join68
+.else67:
+  store i64 0, ptr %.s69
+  br label %.join68
+.join68:
+  %v53 = load i64, ptr %.s69
+  %v58 = call i1 @"win/print.print_int#kept"(i64 %v53)
+  br label %.join31
+.join31:
   ret void
 }
 
@@ -2802,10 +2800,8 @@ entry:
   ret i64 %v22
 }
 
-define internal { i64, ptr } @"windows/winuser.CreateWindowExA~01be5e3935"() #0 {
+define internal { ptr, i1 } @"windows/winuser.CreateWindowExA~911292a191"() #0 {
 entry:
-  %.s17 = alloca i64
-  %.s18 = alloca ptr
   %v0 = getelementptr i8, ptr null, i64 0
   %v1 = getelementptr i8, ptr null, i64 0
   %v2 = getelementptr i8, ptr null, i64 0
@@ -2822,25 +2818,17 @@ entry:
   %v13 = icmp eq ptr %v12, null
   br i1 %v13, label %.then14, label %.else15
 .then14:
-  store i64 1, ptr %.s17
-  store ptr null, ptr %.s18
   br label %.join16
 .else15:
-  store i64 0, ptr %.s17
-  store ptr %v12, ptr %.s18
   br label %.join16
 .join16:
-  %v14 = load i64, ptr %.s17
-  %v15 = load ptr, ptr %.s18
-  %.r19 = insertvalue { i64, ptr } undef, i64 %v14, 0
-  %.r20 = insertvalue { i64, ptr } %.r19, ptr %v15, 1
-  ret { i64, ptr } %.r20
+  %.r17 = insertvalue { ptr, i1 } undef, ptr %v12, 0
+  %.r18 = insertvalue { ptr, i1 } %.r17, i1 %v13, 1
+  ret { ptr, i1 } %.r18
 }
 
-define internal { i64, ptr } @"windows/winuser.CreateWindowExA~a17023aca9"(ptr %v0) #0 {
+define internal { ptr, i1 } @"windows/winuser.CreateWindowExA~d2154d7025"(ptr %v0) #0 {
 entry:
-  %.s16 = alloca i64
-  %.s17 = alloca ptr
   %v1 = getelementptr i8, ptr null, i64 0
   %v2 = getelementptr i8, ptr null, i64 0
   %v3 = getelementptr i8, ptr null, i64 0
@@ -2856,19 +2844,13 @@ entry:
   %v13 = icmp eq ptr %v12, null
   br i1 %v13, label %.then13, label %.else14
 .then13:
-  store i64 1, ptr %.s16
-  store ptr null, ptr %.s17
   br label %.join15
 .else14:
-  store i64 0, ptr %.s16
-  store ptr %v12, ptr %.s17
   br label %.join15
 .join15:
-  %v14 = load i64, ptr %.s16
-  %v15 = load ptr, ptr %.s17
-  %.r18 = insertvalue { i64, ptr } undef, i64 %v14, 0
-  %.r19 = insertvalue { i64, ptr } %.r18, ptr %v15, 1
-  ret { i64, ptr } %.r19
+  %.r16 = insertvalue { ptr, i1 } undef, ptr %v12, 0
+  %.r17 = insertvalue { ptr, i1 } %.r16, i1 %v13, 1
+  ret { ptr, i1 } %.r17
 }
 
 attributes #0 = { nounwind "no-builtins" }

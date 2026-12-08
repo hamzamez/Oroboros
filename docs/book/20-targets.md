@@ -1067,10 +1067,10 @@ the first click comes. The compiler's answer is in what it emits:
 ```js
 let hostsMain_slot1_0 = 0;
 …
-        const v15 = (v16) => {
-            const v17 = (hostsMain_slot1_0);
-            if ((v17 < 1000)) {
-                hostsMain_slot1_0 = (v17 + 1);
+        const v8 = (v9) => {
+            const v10 = (hostsMain_slot1_0);
+            if ((v10 < 1000)) {
+                hostsMain_slot1_0 = (v10 + 1);
 ```
 
 One variable of the module, which lasts as long as the page, and both functions read and write it.

@@ -36,7 +36,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [13 x i8] } { i64 12, [13 x i8] c"cmp: EOF on \00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [3 x i8] } { i64 2, [3 x i8] c": \00" }, align 8
 
-define internal range(i64 0, 3) i64 @"compare~29bd250971"(i64 range(i64 0, 32769) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal range(i64 0, 3) i64 @"compare~404a092760"(i64 range(i64 0, 32769) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -267,7 +267,7 @@ entry:
   store i64 2, ptr %.s59
   br label %.exit28
 .else105:
-  %.agg111 = call { i64, ptr, i64, i64 } @"os.ReadAt~c8322a4f85"(ptr %v2, ptr %v49, i64 %v43)
+  %.agg111 = call { i64, ptr, i64, i64 } @"os.ReadAt~6e1b466728"(ptr %v2, ptr %v49, i64 %v43)
   %v187 = extractvalue { i64, ptr, i64, i64 } %.agg111, 0
   %v188 = extractvalue { i64, ptr, i64, i64 } %.agg111, 1
   %v189 = extractvalue { i64, ptr, i64, i64 } %.agg111, 2
@@ -292,7 +292,7 @@ entry:
   store i64 2, ptr %.s59
   br label %.exit28
 .else115:
-  %.agg125 = call { i64, ptr, i64, i64 } @"os.ReadAt~c8322a4f85"(ptr %v3, ptr %v50, i64 %v43)
+  %.agg125 = call { i64, ptr, i64, i64 } @"os.ReadAt~6e1b466728"(ptr %v3, ptr %v50, i64 %v43)
   %v215 = extractvalue { i64, ptr, i64, i64 } %.agg125, 0
   %v216 = extractvalue { i64, ptr, i64, i64 } %.agg125, 1
   %v217 = extractvalue { i64, ptr, i64, i64 } %.agg125, 2
@@ -428,7 +428,7 @@ entry:
   %v20 = load ptr, ptr %.e12
   %v21 = getelementptr i8, ptr %v0, i64 0
   %v22 = load i64, ptr %v0
-  %v24 = call i64 @"compare~29bd250971"(i64 %v22, ptr %v21, ptr %v18, ptr %v20)
+  %v24 = call i64 @"compare~404a092760"(i64 %v22, ptr %v21, ptr %v18, ptr %v20)
   ret i64 %v24
 }
 
@@ -3960,11 +3960,11 @@ entry:
   ret i1 %v5
 }
 
-define internal { i64, ptr, i64, i64 } @"os.ReadAt~c8322a4f85"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4096000001) %v2) #0 {
+define internal { i64, ptr, i64, i64 } @"os.ReadAt~6e1b466728"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4096000001) %v2) #0 {
 entry:
   %.s10 = alloca i64
   %.s11 = alloca i64
-  %.agg1 = call { i64, i64, ptr } @"os/host.readat~23017bae47"(ptr %v0, ptr %v1, i64 %v2)
+  %.agg1 = call { i64, i64, ptr } @"os/host.readat~ae30a8a2b5"(ptr %v0, ptr %v1, i64 %v2)
   %v3 = extractvalue { i64, i64, ptr } %.agg1, 0
   %v4 = extractvalue { i64, i64, ptr } %.agg1, 1
   %v5 = extractvalue { i64, i64, ptr } %.agg1, 2
@@ -4713,15 +4713,15 @@ entry:
   ret ptr %v11
 }
 
-define internal { i64, i64, ptr } @"os/host.readat~23017bae47"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4096000001) %v2) #0 {
+define internal { i64, i64, ptr } @"os/host.readat~ae30a8a2b5"(ptr nonnull dereferenceable(8) align 8 %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 4096000001) %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s8 = alloca i1
-  %.s26 = alloca i64
-  %.s27 = alloca i64
-  %.s28 = alloca ptr
-  %.s45 = alloca i64
-  %.s50 = alloca i64
+  %.s34 = alloca i64
+  %.s35 = alloca i64
+  %.s36 = alloca ptr
+  %.s53 = alloca i64
+  %.s58 = alloca i64
   %v3 = getelementptr i8, ptr %v0, i64 0
   store i64 0, ptr %.s4
   br label %.head2
@@ -4751,82 +4751,93 @@ entry:
   %v5 = load i1, ptr %.s8
   br i1 %v5, label %.then16, label %.else17
 .then16:
-  %.agg19 = call { i64, ptr } @"windows/fileapi.CreateFileA~6672dd0156"(ptr %v0)
-  %v25 = extractvalue { i64, ptr } %.agg19, 0
-  %v26 = extractvalue { i64, ptr } %.agg19, 1
-  %v28 = icmp eq i64 %v25, 1
-  br i1 %v28, label %.then22, label %.else23
-.then22:
-  %.c24 = call i32 @GetLastError()
-  %v30 = zext i32 %.c24 to i64
-  %v31 = call i64 @"os/host.failed#kept"(i64 %v30)
-  store i64 0, ptr %.s26
-  store i64 %v31, ptr %.s27
-  store ptr %v1, ptr %.s28
+  %v25 = getelementptr i8, ptr null, i64 0
+  %v26 = getelementptr i8, ptr null, i64 0
+  %.c21 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.c22 = trunc i64 2147483648 to i32
+  %.c23 = trunc i64 1 to i32
+  %.c24 = trunc i64 3 to i32
+  %.c25 = trunc i64 128 to i32
+  %v31 = call ptr @CreateFileA(ptr %.c21, i32 %.c22, i32 %.c23, ptr %v25, i32 %.c24, i32 %.c25, ptr %v26)
+  %v32 = icmp eq ptr %v31, inttoptr (i64 -1 to ptr)
+  br i1 %v32, label %.then27, label %.else28
+.then27:
+  br label %.join29
+.else28:
+  br label %.join29
+.join29:
+  br i1 %v32, label %.then30, label %.else31
+.then30:
+  %.c32 = call i32 @GetLastError()
+  %v35 = zext i32 %.c32 to i64
+  %v36 = call i64 @"os/host.failed#kept"(i64 %v35)
+  store i64 0, ptr %.s34
+  store i64 %v36, ptr %.s35
+  store ptr %v1, ptr %.s36
   br label %.join18
-.else23:
-  %v34 = getelementptr i8, ptr null, i64 0
-  %.c30 = trunc i64 0 to i32
-  %.c31 = call i32 @SetFilePointerEx(ptr %v26, i64 %v2, ptr %v34, i32 %.c30)
-  %v36 = sext i32 %.c31 to i64
-  %v38 = icmp eq i64 %v36, 0
-  br i1 %v38, label %.then33, label %.else34
-.then33:
-  %.c35 = call i32 @GetLastError()
-  %v40 = zext i32 %.c35 to i64
-  %v41 = call i64 @"os/host.failed#kept"(i64 %v40)
-  %.c37 = call i32 @CloseHandle(ptr %v26)
-  %v42 = sext i32 %.c37 to i64
-  store i64 0, ptr %.s26
-  store i64 %v41, ptr %.s27
-  store ptr %v1, ptr %.s28
+.else31:
+  %v38 = getelementptr i8, ptr null, i64 0
+  %.c38 = trunc i64 0 to i32
+  %.c39 = call i32 @SetFilePointerEx(ptr %v31, i64 %v2, ptr %v38, i32 %.c38)
+  %v40 = sext i32 %.c39 to i64
+  %v42 = icmp eq i64 %v40, 0
+  br i1 %v42, label %.then41, label %.else42
+.then41:
+  %.c43 = call i32 @GetLastError()
+  %v44 = zext i32 %.c43 to i64
+  %v45 = call i64 @"os/host.failed#kept"(i64 %v44)
+  %.c45 = call i32 @CloseHandle(ptr %v31)
+  %v46 = sext i32 %.c45 to i64
+  store i64 0, ptr %.s34
+  store i64 %v45, ptr %.s35
+  store ptr %v1, ptr %.s36
   br label %.join18
-.else34:
-  %.agg38 = call { i64, i64, ptr } @"os/host.readinto~c406f3fc8f"(ptr %v1, ptr %v26)
-  %v45 = extractvalue { i64, i64, ptr } %.agg38, 0
-  %v46 = extractvalue { i64, i64, ptr } %.agg38, 1
-  %v47 = extractvalue { i64, i64, ptr } %.agg38, 2
-  %.c40 = call i32 @CloseHandle(ptr %v26)
-  %v48 = sext i32 %.c40 to i64
-  %v49 = load i64, ptr %v47
-  %v50 = icmp samesign sgt i64 %v45, %v49
-  br i1 %v50, label %.then42, label %.else43
-.then42:
-  %v54 = load i64, ptr %v47
-  store i64 %v54, ptr %.s45
-  br label %.join44
-.else43:
-  %v58 = icmp samesign slt i64 %v45, 0
-  br i1 %v58, label %.then47, label %.else48
-.then47:
-  store i64 0, ptr %.s50
-  br label %.join49
-.else48:
-  store i64 %v45, ptr %.s50
-  br label %.join49
-.join49:
-  %v59 = load i64, ptr %.s50
-  store i64 %v59, ptr %.s45
-  br label %.join44
-.join44:
-  %v51 = load i64, ptr %.s45
-  store i64 %v51, ptr %.s26
-  store i64 %v46, ptr %.s27
-  store ptr %v47, ptr %.s28
+.else42:
+  %.agg46 = call { i64, i64, ptr } @"os/host.readinto~c406f3fc8f"(ptr %v1, ptr %v31)
+  %v49 = extractvalue { i64, i64, ptr } %.agg46, 0
+  %v50 = extractvalue { i64, i64, ptr } %.agg46, 1
+  %v51 = extractvalue { i64, i64, ptr } %.agg46, 2
+  %.c48 = call i32 @CloseHandle(ptr %v31)
+  %v52 = sext i32 %.c48 to i64
+  %v53 = load i64, ptr %v51
+  %v54 = icmp samesign sgt i64 %v49, %v53
+  br i1 %v54, label %.then50, label %.else51
+.then50:
+  %v58 = load i64, ptr %v51
+  store i64 %v58, ptr %.s53
+  br label %.join52
+.else51:
+  %v62 = icmp samesign slt i64 %v49, 0
+  br i1 %v62, label %.then55, label %.else56
+.then55:
+  store i64 0, ptr %.s58
+  br label %.join57
+.else56:
+  store i64 %v49, ptr %.s58
+  br label %.join57
+.join57:
+  %v63 = load i64, ptr %.s58
+  store i64 %v63, ptr %.s53
+  br label %.join52
+.join52:
+  %v55 = load i64, ptr %.s53
+  store i64 %v55, ptr %.s34
+  store i64 %v50, ptr %.s35
+  store ptr %v51, ptr %.s36
   br label %.join18
 .else17:
-  store i64 0, ptr %.s26
-  store i64 123, ptr %.s27
-  store ptr %v1, ptr %.s28
+  store i64 0, ptr %.s34
+  store i64 123, ptr %.s35
+  store ptr %v1, ptr %.s36
   br label %.join18
 .join18:
-  %v22 = load i64, ptr %.s26
-  %v23 = load i64, ptr %.s27
-  %v24 = load ptr, ptr %.s28
-  %.r51 = insertvalue { i64, i64, ptr } undef, i64 %v22, 0
-  %.r52 = insertvalue { i64, i64, ptr } %.r51, i64 %v23, 1
-  %.r53 = insertvalue { i64, i64, ptr } %.r52, ptr %v24, 2
-  ret { i64, i64, ptr } %.r53
+  %v22 = load i64, ptr %.s34
+  %v23 = load i64, ptr %.s35
+  %v24 = load ptr, ptr %.s36
+  %.r59 = insertvalue { i64, i64, ptr } undef, i64 %v22, 0
+  %.r60 = insertvalue { i64, i64, ptr } %.r59, i64 %v23, 1
+  %.r61 = insertvalue { i64, i64, ptr } %.r60, ptr %v24, 2
+  ret { i64, i64, ptr } %.r61
 }
 
 define internal { i64, i64, ptr } @"os/host.readinto~c406f3fc8f"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr %v1) #0 {
@@ -5990,36 +6001,6 @@ entry:
   br label %.join9
 .join9:
   ret i64 0
-}
-
-define internal { i64, ptr } @"windows/fileapi.CreateFileA~6672dd0156"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s12 = alloca i64
-  %.s13 = alloca ptr
-  %v1 = getelementptr i8, ptr null, i64 0
-  %v2 = getelementptr i8, ptr null, i64 0
-  %.c3 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.c4 = trunc i64 2147483648 to i32
-  %.c5 = trunc i64 1 to i32
-  %.c6 = trunc i64 3 to i32
-  %.c7 = trunc i64 128 to i32
-  %v7 = call ptr @CreateFileA(ptr %.c3, i32 %.c4, i32 %.c5, ptr %v1, i32 %.c6, i32 %.c7, ptr %v2)
-  %v8 = icmp eq ptr %v7, inttoptr (i64 -1 to ptr)
-  br i1 %v8, label %.then9, label %.else10
-.then9:
-  store i64 1, ptr %.s12
-  store ptr null, ptr %.s13
-  br label %.join11
-.else10:
-  store i64 0, ptr %.s12
-  store ptr %v7, ptr %.s13
-  br label %.join11
-.join11:
-  %v9 = load i64, ptr %.s12
-  %v10 = load ptr, ptr %.s13
-  %.r14 = insertvalue { i64, ptr } undef, i64 %v9, 0
-  %.r15 = insertvalue { i64, ptr } %.r14, ptr %v10, 1
-  ret { i64, ptr } %.r15
 }
 
 attributes #0 = { nounwind "no-builtins" }

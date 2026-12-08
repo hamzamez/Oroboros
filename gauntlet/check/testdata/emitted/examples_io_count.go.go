@@ -22,60 +22,46 @@ func GenMain() int {
 		return 0
 	}
 	v17, v18 := os.ReadFile(v2[1])
-	var v20 int
-	var v21 []byte
 	if (v18 == nil) {
-		v20, v21 = 0, v17
-	} else {
-		v20, v21 = 1, nil
-	}
-	var v27 int
-	var v28 []byte
-	if (v20 == 0) {
-		v27, v28 = 0, v21
-	} else {
-		v27, v28 = 1, nil
-	}
-	if (v27 == 1) {
-		fmt.Println("count: cannot read that file")
-		return 0
-	}
-	if (len(v28) >= 16777216) {
-		fmt.Println("count: file is larger than this tool accepts")
-		return 0
-	}
-	var v56 int = 0
-	var v57 int = 0
-	var v58 int = 0
-	var v59 bool = false
-	var v55 int
-	for ; ; v56 = (v56 + 1) {
-		if (v56 >= len(v28)) {
-			fmt.Println((strconv.Itoa(v57)))
-			fmt.Println((strconv.Itoa(v58)))
-			v70 := len(v28)
-			fmt.Println((strconv.Itoa(v70)))
-			v55 = v70
-			break
+		if (len(v17) >= 16777216) {
+			fmt.Println("count: file is larger than this tool accepts")
+			return 0
 		}
-		v76 := int(v28[v56])
-		var v81 int
-		if (v76 == 10) {
-			v81 = (v57 + 1)
-		} else {
-			v81 = v57
-		}
-		if ((v76 == 32) || ((v76 >= 9) && (v76 <= 13))) {
-			v57, v59 = v81, false
+		var v37 int = 0
+		var v38 int = 0
+		var v39 int = 0
+		var v40 bool = false
+		var v36 int
+		for ; ; v37 = (v37 + 1) {
+			if (v37 >= len(v17)) {
+				fmt.Println((strconv.Itoa(v38)))
+				fmt.Println((strconv.Itoa(v39)))
+				v51 := len(v17)
+				fmt.Println((strconv.Itoa(v51)))
+				v36 = v51
+				break
+			}
+			v57 := int(v17[v37])
+			var v62 int
+			if (v57 == 10) {
+				v62 = (v38 + 1)
+			} else {
+				v62 = v38
+			}
+			if ((v57 == 32) || ((v57 >= 9) && (v57 <= 13))) {
+				v38, v40 = v62, false
+				continue
+			}
+			if v40 {
+				v38 = v62
+				continue
+			}
+			v38, v39, v40 = v62, (v39 + 1), true
 			continue
 		}
-		if v59 {
-			v57 = v81
-			continue
-		}
-		v57, v58, v59 = v81, (v58 + 1), true
-		continue
+		return v36
 	}
-	return v55
+	fmt.Println("count: cannot read that file")
+	return 0
 }
 

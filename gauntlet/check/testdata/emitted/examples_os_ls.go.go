@@ -3,7 +3,6 @@
 package gauntlet
 
 import "fmt"
-import "io/fs"
 import "os"
 import "path/filepath"
 
@@ -16,132 +15,105 @@ func GenMain() {
 	} else {
 		v10 := v0[1]
 		v11, v12 := os.Lstat(v10)
-		var v14 int
-		var v15 fs.FileInfo
-		var v16 error
 		if (v12 == nil) {
-			v14, v15, v16 = 0, v11, nil
-		} else {
-			v14, v15, v16 = 1, *new(fs.FileInfo), v12
-		}
-		if (v14 == 1) {
-			fmt.Println("ls:", v16)
-		} else {
-			if (v15.IsDir()) {
-				v30 := v0[1]
-				v32 := make([]string, 4096)
-				var v35 int = 0
-				v36 := v32
-				for ; ; v35 = (v35 + 1) {
-					if (v35 >= 4096) {
+			if (v11.IsDir()) {
+				v18 := v0[1]
+				v20 := make([]string, 4096)
+				var v23 int = 0
+				v24 := v20
+				for ; ; v23 = (v23 + 1) {
+					if (v23 >= 4096) {
 						break
 					}
-					v36[v35] = v30
+					v24[v23] = v18
 					continue
 				}
-				v44, v45 := os.ReadDir(v30)
-				var v47 int
-				if (v45 == nil) {
-					v47 = 0
+				v32, v33 := os.ReadDir(v18)
+				fmt.Printf("%s:\n", v18)
+				var v38 int
+				if (v33 == nil) {
+					v38 = 0
 				} else {
-					v47 = 1
+					v38 = 1
 				}
-				fmt.Printf("%s:\n", v30)
-				var v55 int
-				if (v47 == 0) {
-					v55 = 0
-				} else {
-					v55 = 1
-				}
-				var v66 int = 0
-				v67 := v44
-				var v68 int = 0
-				var v69 int = 0
-				v70 := v30
-				var v71 int = v55
-				var v72 int = 0
-				v73 := v36
+				var v47 int = 0
+				v48 := v32
+				var v49 int = 0
+				var v50 int = 0
+				v51 := v18
+				var v52 int = v38
+				var v53 int = 0
+				v54 := v24
 				for {
-					if ((v69 == 0) && (v68 < len(v67))) {
-						v83 := v67[v68]
-						v84, v85 := v83.Info()
-						var v87 int
-						var v88 fs.FileInfo
-						if (v85 == nil) {
-							v87, v88 = 0, v84
+					if ((v50 == 0) && (v49 < len(v48))) {
+						v64 := v48[v49]
+						v65, v66 := v64.Info()
+						if (v66 == nil) {
+							fmt.Printf("%s %10d %s %s\n", ((v65.Mode()).String()), int(v65.Size()), (((v65.ModTime()).UTC()).Format("2006-01-02 15:04")), (v64.Name()))
 						} else {
-							v87, v88 = 1, *new(fs.FileInfo)
+							fmt.Println("?", (v64.Name()))
 						}
-						if (v87 == 1) {
-							fmt.Println("?", (v83.Name()))
+						v49, v50 = (v49 + 1), 0
+						continue
+					}
+					if (v50 == 0) {
+						v49, v50 = len(v48), 1
+						continue
+					}
+					if ((0 < v49) && ((v49 <= len(v48)) && ((v48[(v49 - 1)].IsDir()) && (v47 < 4096)))) {
+						v54[v47] = (filepath.Join(v51, (v48[(v49 - 1)].Name())))
+						v47, v49, v50 = (v47 + 1), (v49 - 1), 1
+						continue
+					}
+					if ((0 < v49) && ((v49 <= len(v48)) && (v48[(v49 - 1)].IsDir()))) {
+						v155 := (v53 + 1)
+						var v158 int
+						if (v155 <= 4611686018427387903) {
+							v158 = v155
 						} else {
-							fmt.Printf("%s %10d %s %s\n", ((v88.Mode()).String()), int(v88.Size()), (((v88.ModTime()).UTC()).Format("2006-01-02 15:04")), (v83.Name()))
+							v158 = 4611686018427387903
 						}
-						v68, v69 = (v68 + 1), 0
+						v49, v50, v53 = (v49 - 1), 1, v158
 						continue
 					}
-					if (v69 == 0) {
-						v68, v69 = len(v67), 1
+					if (0 < v49) {
+						v49, v50 = (v49 - 1), 1
 						continue
 					}
-					if ((0 < v68) && ((v68 <= len(v67)) && ((v67[(v68 - 1)].IsDir()) && (v66 < 4096)))) {
-						v73[v66] = (filepath.Join(v70, (v67[(v68 - 1)].Name())))
-						v66, v68, v69 = (v66 + 1), (v68 - 1), 1
-						continue
-					}
-					if ((0 < v68) && ((v68 <= len(v67)) && (v67[(v68 - 1)].IsDir()))) {
-						v179 := (v72 + 1)
-						var v182 int
-						if (v179 <= 4611686018427387903) {
-							v182 = v179
-						} else {
-							v182 = 4611686018427387903
-						}
-						v68, v69, v72 = (v68 - 1), 1, v182
-						continue
-					}
-					if (0 < v68) {
-						v68, v69 = (v68 - 1), 1
-						continue
-					}
-					if (v66 < 1) {
+					if (v47 < 1) {
 						break
 					}
-					v200 := v73[(v66 - 1)]
-					v201, v202 := os.ReadDir(v200)
-					var v204 int
-					if (v202 == nil) {
-						v204 = 0
+					v176 := v54[(v47 - 1)]
+					v177, v178 := os.ReadDir(v176)
+					fmt.Printf("\n%s:\n", v176)
+					var v185 int
+					if (v178 == nil) {
+						v185 = 0
 					} else {
-						v204 = 1
+						v185 = 1
 					}
-					fmt.Printf("\n%s:\n", v200)
-					var v214 int
-					if (v204 == 0) {
-						v214 = 0
+					v188 := (v52 + v185)
+					var v191 int
+					if (v188 <= 4611686018427387903) {
+						v191 = v188
 					} else {
-						v214 = 1
+						v191 = 4611686018427387903
 					}
-					v219 := (v71 + v214)
-					var v222 int
-					if (v219 <= 4611686018427387903) {
-						v222 = v219
-					} else {
-						v222 = 4611686018427387903
-					}
-					v66, v67, v68, v69, v70, v71 = (v66 - 1), v201, 0, 0, v200, v222
+					v47, v48, v49, v50, v51, v52 = (v47 - 1), v177, 0, 0, v176, v191
 					continue
 				}
-				if (0 < v71) {
-					fmt.Println(v71, "directories could not be read")
+				if (0 < v52) {
+					fmt.Println(v52, "directories could not be read")
 				}
-				if (0 < v72) {
-					fmt.Println(v72, "directories were not entered: more than", 4096, "waiting")
+				if (0 < v53) {
+					fmt.Println(v53, "directories were not entered: more than", 4096, "waiting")
 				}
 			} else {
-				v245 := v0[1]
-				fmt.Printf("%s %10d %s %s\n", ((v15.Mode()).String()), int(v15.Size()), (((v15.ModTime()).UTC()).Format("2006-01-02 15:04")), v245)
+				v214 := v0[1]
+				fmt.Printf("%s %10d %s %s\n", ((v11.Mode()).String()), int(v11.Size()), (((v11.ModTime()).UTC()).Format("2006-01-02 15:04")), v214)
 			}
+		} else {
+			fmt.Println("ls:", v12)
 		}
 	}
 	return 

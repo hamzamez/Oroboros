@@ -21,134 +21,99 @@ func GenMain() int {
 	}
 	v10h, v11 := strconv.Atoi(v4)
 	v10 := int(v10h)
-	var v13 int
-	if (v11 == nil) {
-		v13 = 0
-	} else {
-		v13 = 1
-	}
-	var v32 int
-	if ((v13 == 0) && ((v10 >= 1) && (v10 <= 65536))) {
-		v36 := (os.Stdin)
-		v37 := (bufio.NewScanner(v36))
-		v38 := (os.Stdout)
-		v39 := (bufio.NewWriter(v38))
-		var v54 int = 0
-		var v55 int = 0
-		var v56 int = 0
-		var v53 int
-		for ; ; v54 = (v54 + 1) {
-			v57 := (v37.Scan())
-			if v57 {
-				if (v54 >= 16777216) {
-					v61 := (v39.Flush())
-					v62 := (v61 == nil)
-					var v63 int
-					if v62 {
-						v63 = 0
+	var v30 int
+	if (((v11 == nil) || false) && ((v10 >= 1) && (v10 <= 65536))) {
+		v33 := (os.Stdin)
+		v34 := (bufio.NewScanner(v33))
+		v35 := (os.Stdout)
+		v36 := (bufio.NewWriter(v35))
+		var v51 int = 0
+		var v52 int = 0
+		var v53 int = 0
+		var v50 int
+		for ; ; v51 = (v51 + 1) {
+			v54 := (v34.Scan())
+			if v54 {
+				if (v51 >= 16777216) {
+					v58 := (v36.Flush())
+					v59 := (v58 == nil)
+					if v59 {
+						v61 := (os.Stderr)
+						fmt.Fprintln(v61, "lines: more than 16777216 lines")
 					} else {
-						v63 = 1
+						v65 := (os.Stderr)
+						fmt.Fprintln(v65, "lines: more than 16777216 lines")
 					}
-					if (v63 == 0) {
-						v69 := (os.Stderr)
-						fmt.Fprintln(v69, "lines: more than 16777216 lines")
-					} else {
-						v73 := (os.Stderr)
-						fmt.Fprintln(v73, "lines: more than 16777216 lines")
-					}
-					v53 = 1
+					v50 = 1
 					break
 				}
-				v78 := (v37.Text())
-				v79 := (strings.Fields(v78))
-				fmt.Fprintf(v39, "%6d\t%s\n", (v54 + 1), v78)
-				v86 := len(v79)
-				var v88 string
-				if (v86 < v10) {
-					v88 = ""
+				v70 := (v34.Text())
+				v71 := (strings.Fields(v70))
+				fmt.Fprintf(v36, "%6d\t%s\n", (v51 + 1), v70)
+				v78 := len(v71)
+				var v80 string
+				if (v78 < v10) {
+					v80 = ""
 				} else {
-					v88 = v79[(v10 - 1)]
+					v80 = v71[(v10 - 1)]
 				}
-				v99h, v100 := strconv.ParseInt(v88, 10, 64)
-				v99 := int(v99h)
-				var v102 int
-				if (v100 == nil) {
-					v102 = 0
+				v91h, v92 := strconv.ParseInt(v80, 10, 64)
+				v91 := int(v91h)
+				v93 := (v92 == nil)
+				var v108 int
+				if (v93 && ((v91 >= -100000000000) && (v91 <= 100000000000))) {
+					v108 = (v52 + v91)
 				} else {
-					v102 = 1
+					v108 = v52
 				}
-				var v123 int
-				if ((v102 == 0) && ((v99 >= -100000000000) && (v99 <= 100000000000))) {
-					v123 = (v55 + v99)
+				var v124 int
+				if (v93 && ((v91 >= -100000000000) && (v91 <= 100000000000))) {
+					v124 = (v53 + 1)
 				} else {
-					v123 = v55
+					v124 = v53
 				}
-				var v144 int
-				if ((v102 == 0) && ((v99 >= -100000000000) && (v99 <= 100000000000))) {
-					v144 = (v56 + 1)
-				} else {
-					v144 = v56
-				}
-				v55, v56 = v123, v144
+				v52, v53 = v108, v124
 				continue
 			}
-			v150 := (v37.Err())
-			v151 := (v150 == nil)
-			var v152 int
-			if v151 {
-				v152 = 0
+			v129 := (v34.Err())
+			v130 := (v129 == nil)
+			var v131 int
+			if v130 {
+				fmt.Fprintf(v36, "%d lines; column %d: %d values, sum ", v51, v10, v53)
+				fmt.Fprintln(v36, v52)
+				v141 := (v36.Flush())
+				v142 := (v141 == nil)
+				var v143 int
+				if v142 {
+					v143 = 0
+				} else {
+					v147 := (os.Stderr)
+					fmt.Fprintln(v147, "lines: cannot write standard output")
+					v143 = 1
+				}
+				v131 = v143
 			} else {
-				v152 = 1
+				v153 := (v36.Flush())
+				v154 := (v153 == nil)
+				if v154 {
+					v156 := (os.Stderr)
+					fmt.Fprintln(v156, "lines: cannot read standard input")
+				} else {
+					v160 := (os.Stderr)
+					fmt.Fprintln(v160, "lines: cannot read standard input")
+				}
+				v131 = 1
 			}
-			var v157 int
-			if (v152 == 1) {
-				v159 := (v39.Flush())
-				v160 := (v159 == nil)
-				var v161 int
-				if v160 {
-					v161 = 0
-				} else {
-					v161 = 1
-				}
-				if (v161 == 0) {
-					v167 := (os.Stderr)
-					fmt.Fprintln(v167, "lines: cannot read standard input")
-				} else {
-					v171 := (os.Stderr)
-					fmt.Fprintln(v171, "lines: cannot read standard input")
-				}
-				v157 = 1
-			} else {
-				fmt.Fprintf(v39, "%d lines; column %d: %d values, sum ", v54, v10, v56)
-				fmt.Fprintln(v39, v55)
-				v183 := (v39.Flush())
-				v184 := (v183 == nil)
-				var v185 int
-				if v184 {
-					v185 = 0
-				} else {
-					v185 = 1
-				}
-				var v190 int
-				if (v185 == 0) {
-					v190 = 0
-				} else {
-					v194 := (os.Stderr)
-					fmt.Fprintln(v194, "lines: cannot write standard output")
-					v190 = 1
-				}
-				v157 = v190
-			}
-			v53 = v157
+			v50 = v131
 			break
 		}
-		v32 = v53
+		v30 = v50
 	} else {
-		v198 := (os.Stderr)
-		fmt.Fprintln(v198, "usage: lines [COLUMN] < FILE    (COLUMN is 1 to 65536)")
-		v32 = 1
+		v164 := (os.Stderr)
+		fmt.Fprintln(v164, "usage: lines [COLUMN] < FILE    (COLUMN is 1 to 65536)")
+		v30 = 1
 	}
-	os.Exit(v32)
-	return v32
+	os.Exit(v30)
+	return v30
 }
 

@@ -17,82 +17,62 @@ public final class examples_io_count.java {
 		Exception v12;
 		try { v11 = Files.readAllBytes(Path.of(v10)); v12 = null; } catch (Exception $oroE) { v11 = null; v12 = $oroE; }
 		final boolean v13 = (v12 == null);
-		int v14 = 0;
-		byte[] v15 = null;
 		if (v13) {
-			v14 = 0;
-			v15 = v11;
-		} else {
-			v14 = 1;
-			v15 = null;
-		}
-		final boolean v20 = (v14 == 0);
-		int v21 = 0;
-		byte[] v22 = null;
-		if (v20) {
-			v21 = 0;
-			v22 = v15;
-		} else {
-			v21 = 1;
-			v22 = null;
-		}
-		final boolean v29 = (v21 == 1);
-		if (v29) {
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("count: cannot read that file" + "\n");
-			return 0;
-		}
-		final int v35 = v22.length;
-		final boolean v37 = (v35 >= 16777216);
-		if (v37) {
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("count: file is larger than this tool accepts" + "\n");
-			return 0;
-		}
-		int v48 = 0;
-		long v49 = 0;
-		long v50 = 0;
-		boolean v51 = false;
-		int v47 = 0;
-		for (;; v48 = (v48 + 1)) {
-			final int v52 = v22.length;
-			final boolean v53 = (v48 >= v52);
-			if (v53) {
-				final String v56 = (Long.toString(v49));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v56 + "\n");
-				final String v58 = (Long.toString(v50));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v58 + "\n");
-				final int v60 = v22.length;
-				final String v61 = (Long.toString(v60));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v61 + "\n");
-				v47 = v60;
-				break;
+			final int v17 = v11.length;
+			final boolean v19 = (v17 >= 16777216);
+			if (v19) {
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("count: file is larger than this tool accepts" + "\n");
+				return 0;
 			}
-			final int v65 = (v22[v48] & 0xFF);
-			final boolean v69 = (v65 == 10);
-			long v70 = 0;
-			if (v69) {
-				final long v73 = (v49 + 1);
-				v70 = v73;
-			} else {
-				v70 = v49;
-			}
-			final boolean v76 = (v65 == 32);
-			final boolean v77 = (v76 || ((v65 >= 9) && (v65 <= 13)));
-			if (v77) {
-				v49 = v70;
-				v51 = false;
+			int v30 = 0;
+			long v31 = 0;
+			long v32 = 0;
+			boolean v33 = false;
+			int v29 = 0;
+			for (;; v30 = (v30 + 1)) {
+				final int v34 = v11.length;
+				final boolean v35 = (v30 >= v34);
+				if (v35) {
+					final String v38 = (Long.toString(v31));
+					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v38 + "\n");
+					final String v40 = (Long.toString(v32));
+					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v40 + "\n");
+					final int v42 = v11.length;
+					final String v43 = (Long.toString(v42));
+					((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v43 + "\n");
+					v29 = v42;
+					break;
+				}
+				final int v47 = (v11[v30] & 0xFF);
+				final boolean v51 = (v47 == 10);
+				long v52 = 0;
+				if (v51) {
+					final long v55 = (v31 + 1);
+					v52 = v55;
+				} else {
+					v52 = v31;
+				}
+				final boolean v58 = (v47 == 32);
+				final boolean v59 = (v58 || ((v47 >= 9) && (v47 <= 13)));
+				if (v59) {
+					v31 = v52;
+					v33 = false;
+					continue;
+				}
+				if (v33) {
+					v31 = v52;
+					continue;
+				}
+				final long v74 = (v32 + 1);
+				v31 = v52;
+				v32 = v74;
+				v33 = true;
 				continue;
 			}
-			if (v51) {
-				v49 = v70;
-				continue;
-			}
-			final long v92 = (v50 + 1);
-			v49 = v70;
-			v50 = v92;
-			v51 = true;
-			continue;
+			return v29;
 		}
-		return v47;
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("count: cannot read that file" + "\n");
+		return 0;
 	}
 
 }

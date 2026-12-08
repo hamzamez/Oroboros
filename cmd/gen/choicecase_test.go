@@ -89,10 +89,57 @@ func TestACaseOverAChoiceIsDecidedInItsArms(t *testing.T) {
 	if _, err := genGo(t, string(ages)); err != nil {
 		t.Errorf("ages: %v", err)
 	}
-	eval.PlantChoiceOfAnyTest = true
+	// L4 ON A HOST'S TEST: ages' `ok?(e) && age >= 0 && age <= 150 && …` begins with Sscan's error against nil, and the
+	// conjunction's guards over age, read from its cell after that test, are kept past the && (made before its arms, not before
+	// its condition): under the old bound the sum is unproven
+	eval.PlantJoinGuardsAtCondition = true
 	_, err = genGo(t, string(ages))
-	eval.PlantChoiceOfAnyTest = false
+	eval.PlantJoinGuardsAtCondition = false
 	if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
-		t.Errorf("ages with L4 on a host's test: want its sum unproven, got %v", err)
+		t.Errorf("ages with the guards bounded at the condition: want its sum unproven, got %v", err)
+	}
+	// a host's result taken apart at once is a test of its error (chapter 17's `save`): the tag's φ, made again by
+	// result.err_map's case in L6's fusion, is L4's there too
+	const save = "use os\nuse result\n\nexport fn save(path ∈ String, data ∈ Array(0..255)) (Int) {\n" +
+		"    case os.WriteFile(path, data) { result.'ok(u) -> 0; result.'err(why) -> 1 }\n}\n"
+	const tested = "if (v3 == nil) {\n\t\treturn 0\n\t}\n\treturn 1"
+	if out, err := genGo(t, save); err != nil || !strings.Contains(out, tested) {
+		t.Errorf("save: want the error's test, got %v\n%s", err, out)
+	}
+	for _, p := range []*bool{&eval.PlantFusedChoiceUnrecorded, &eval.PlantChoiceOfPlainTestOnly} {
+		*p = true
+		out, err := genGo(t, save)
+		*p = false
+		if err != nil || strings.Contains(out, tested) {
+			t.Errorf("save under a planted fault: want the tag tested, got %v\n%s", err, out)
+		}
+	}
+	// the error's arm first: the tag compared with its second constant is ¬c, D's `!c` on a test that is no comparison, its
+	// arms crossed where L6 joins the case's choice to it
+	errFirst := strings.Replace(save, "result.'ok(u) -> 0; result.'err(why) -> 1", "result.'err(why) -> 1; result.'ok(u) -> 0", 1)
+	if out, err := genGo(t, errFirst); err != nil || !strings.Contains(out, tested) {
+		t.Errorf("save, its error's arm first: want the error's test, got %v\n%s", err, out)
+	}
+	eval.PlantNegationOfComparisonOnly = true
+	out, err = genGo(t, errFirst)
+	eval.PlantNegationOfComparisonOnly = false
+	if err != nil || strings.Contains(out, tested) {
+		t.Errorf("save, its error's arm first, ¬c of comparisons only: want the tag tested, got %v\n%s", err, out)
+	}
+	// a payload read in its arm is that arm's value, and the binder a definition gives it names it there: chapter 22's
+	// `ledger(src)` refused by `len(src)`, not `len(…)`
+	noEnd, err := os.ReadFile("../../docs/book/code/whole/no-end.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const said = "i < len(src) does not follow"
+	if got := genErr(t, string(noEnd), "go"); !strings.Contains(got, said) {
+		t.Errorf("no-end: want %q, got %q", said, got)
+	}
+	eval.PlantBoundNameOfPhiOnly = true
+	got = genErr(t, string(noEnd), "go")
+	eval.PlantBoundNameOfPhiOnly = false
+	if strings.Contains(got, said) {
+		t.Errorf("no-end with the binder naming the φ alone: want the length unnamed, got %q", got)
 	}
 }

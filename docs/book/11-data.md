@@ -1454,9 +1454,6 @@ Not built, each waiting for a program that needs it:
 
 - **A variant as an entry point's parameter** (§11.12): a definition takes one, an `export`
   does not yet.
-- **A `case` moved into the choice that made the variant** (§11.9) where the choice's test is no
-  comparison of integers, a host's error against nothing (chapter 17's `save`): the tag stays a
-  variable there, tested.
 - **A literal string in a pattern**, `case s { "yes" -> … }`: strings have an equality (chapter
   10), and patterns do not use it yet.
 - **A guard chain's dead arm** is not refused, though a pattern's is (§11.8, chapter 5).

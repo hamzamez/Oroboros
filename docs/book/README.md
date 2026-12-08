@@ -1440,11 +1440,15 @@ point too, found eleven, four fixed:
      `richedit.ExLineFromChar(w, 1234567)`, w a tooltip, crashes on both Windows triples; `w ∈ HWND` is any window. **Fixed** for the
      rich edit control (ADR 0201: `richedit.RICHEDIT`, chapter 21 §21.4); other classes of window have no kind yet.
 217. **A dialog's template is any table of bytes** (2026-12-01, the compiler's session): `DialogBoxIndirectParamA` of 18 bytes
-     promising 200 controls crashes. Open.
-218. **`FindTextEx`'s text with no UTF-16 zero compiles** (2026-12-01, the compiler's session), reading past the text. Open.
+     promising 200 controls crashes. **Fixed** (2026-12-08, dialogvalue-2026-12-08): the raw call is the target's own, and a
+     template is `windows/dialog`'s encoding of a DIALOG, so its header says what follows it.
+218. **`FindTextEx`'s text with no UTF-16 zero compiles** (2026-12-01, the compiler's session), reading past the text. **Fixed**
+     (2026-12-07, winscope-2026-12-07): FINDTEXTEXW the target's own, `richedit.find` ending the text with its zero pair.
 219. **A find handle is any HANDLE** (2026-12-01, the compiler's session): `FindNextFileA` of a console handle, or after `FindClose`,
-     crashes. The first half **fixed** (ADR 0201, a search's handle is a `fileapi.FIND`); a handle used after it is closed is open.
-220. **`winbase.GlobalFree` twice of one block** corrupts the heap (2026-12-01, the compiler's session). Open.
+     crashes. The first half **fixed** (ADR 0201, a search's handle is a `fileapi.FIND`); the second (2026-12-07, winscope-2026-12-07):
+     the raw calls the target's own, `fileapi.search` a fold that closes the search once and uses it after nothing.
+220. **`winbase.GlobalFree` twice of one block** corrupts the heap (2026-12-01, the compiler's session). **Fixed** (2026-12-07,
+     winscope-2026-12-07): GlobalAlloc and GlobalFree the target's own; no program needs a block that is no table.
 221. **`InitOnceExecuteOnce` of a block the program made** crashed or hung (2026-12-01, the compiler's session). **Fixed** (ADR 0201:
      the block is made by `synchapi.InitOnceInitialize()`).
 222. **`CreateWindowExA` of the class `MDICLIENT`** with no parameter crashes (2026-12-01, the compiler's session). Open.

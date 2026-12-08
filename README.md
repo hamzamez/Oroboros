@@ -144,27 +144,19 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-07.* The plan of the latest assessment,
-[docs/assessment-2026-12-07.md](docs/assessment-2026-12-07.md); each earlier plan, and how it ended,
-is in the assessments in [docs/](docs/). The rule for its order: a wrong answer first, then what a
-program needs. Benchmarks compare the same algorithm, and a program slower than a good programmer's
-is classified after a profile: the memory model's, something not built yet, or the compiler's.
+*Updated 2026-12-08.* The plan of the latest assessment,
+[docs/assessment-2026-12-08.md](docs/assessment-2026-12-08.md); each earlier plan, and how it ended,
+is in the assessments in [docs/](docs/). The rule for its order: a wrong answer first, then what the
+algebra, a program's need and the walls ask. Benchmarks compare the same algorithm, and a program
+slower than a good programmer's is classified after a profile.
 
-1. ~~Map programs compile twice as slowly on Windows since a map's table grows with its contents~~ done: the growth and the
-   drop of a map's keys are each one function, decided once ([storagecall](gauntlet/results/storagecall-2026-12-07.md));
-   the generic tally is now at its C, 0.98× ([zerofill](gauntlet/results/zerofill-2026-12-07.md)); word frequency, 1.08–1.13×,
-   next: its map's cells guarded where a proof would remove the guard.
-2. ~~A map as a value, as a table is: read-only where passed plain, written where `linear`, copied
-   into a `var`~~ done: each host's own copy ([mapvalue](gauntlet/results/mapvalue-2026-12-07.md)).
-3. Proofs counted once per definition.
-4. An entry point's result typed by its declared set; tables of a fixed length.
-5. Three of the book's findings: a variant made by a run-time choice taken apart once per arm,
-   and two error messages that lost their subject.
-6. One program's compile on Windows, twice what it was before the rewrite.
-7. The merge sort's own claim.
-8. A dialog as a value: a record of its controls, each made by a library function, the bytes Windows
-   reads made by the target ([dialog-research](docs/dialog-research.md)).
-9. Further Go packages; what the compiler's tests spend their time on.
+1. A buffer whose contents are known while compiling computed then: a program that fills a literal
+   table prints its answer, and TinyRetroPad's dialog template is data again.
+2. Compile time judged on a quiet machine.
+3. A function kept once whose result is a table, so a program over numbers of any size compiles
+   once per definition on Windows.
+4. Word frequency on Windows at its C (1.08–1.13× today).
+5. What the compiler's tests spend their time on; then further Go packages.
 
 ## Try it
 

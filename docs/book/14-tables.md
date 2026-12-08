@@ -131,7 +131,7 @@ export fn main() {
 
 <!-- build go docs/book/code/tables/no-outside.oro -->
 ```
-build: main: `array`(2, 3, 5, 7, 11)[5] is an indexing, and its index is outside it
+build: main: array { 2, 3, 5, 7, 11 }[5] is an indexing, and its index is outside it
 ```
 
 The message says it the way this chapter does: a table is a function with a finite domain,

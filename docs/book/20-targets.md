@@ -1265,7 +1265,7 @@ export fn main() {
 
 <!-- build go docs/book/code/hosts/no-box.oro -->
 ```
-build: main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: a table is a table, but go.Value is required here
+build: main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { 97, 98, 99 } is a table, but go.Value is required here
 ```
 
 You say which, and then it is not the compiler's business:

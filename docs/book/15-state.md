@@ -768,7 +768,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-frozen.oro -->
 ```
-gen: seven: `:=` writes a `var`, and the place written here, a table, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: seven: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 "Every other name that shares it would see the write." A table can be passed to ten
@@ -786,7 +786,7 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 
 <!-- gen go docs/book/code/state/no-param.oro -->
 ```
-gen: zero_first: `:=` writes a `var`, and the place written here, a table, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: zero_first: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 The caller still has `t`, and did not ask for it to be altered. The message says what to do

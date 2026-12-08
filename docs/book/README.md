@@ -920,7 +920,8 @@ Writing §17.7's claims about a table and §19.9 (then §19.8), text from Window
      `a[i]`, and `` `array`(3, 1, 2) `` for `array { 3, 1, 2 }` (§17.7, §19.8). A read is the
      table applied, so the message is not wrong, only not as J writes it; `(array n)` is also an
      allocation of n cells in the residual, so the printer cannot tell a literal of one element
-     from it by the term alone.
+     from it by the term alone. **A literal table is now said as J writes it** (2026-12-08, subjects-2026-12-08): where a message knows
+     the value is a literal, `array { 3, 1, 2 }`; a read stays `a(i)`.
 105. **What a block knows about the values it hands out does not cross it.** `(b, r) = { var t
      := …; n = GetWindowTextA(w, t); (t, n) }` binds b and r with none of the host's promise about
      t and n, not even 0 ≤ n: a projection of the block's value carries a loop's and a table's
@@ -1496,7 +1497,10 @@ named by the numbers of 2026-12-01 from here on.
 313. **Messages that lost their subject** (2026-12-07), each in a chapter's checked block: `ensure, result` alone for a failed
      `ensure` whose formula was a call (chapter 19 `ends`); `` `result#0` <= `result#1` `` for a tuple result's parts (19 `split`);
      `a table is a table, but Int is required here` (19 `bump`, 20); `0 <= n %% 2` with a doubled `%` (19 `no-rem`); `the result
-     of result.err_map` where the program wrote `os.WriteFile` (17 `no-save`); `` lpstrFilter requires `…` != "" `` (21). Open.
+     of result.err_map` where the program wrote `os.WriteFile` (17 `no-save`); `` lpstrFilter requires `…` != "" `` (21). **Fixed
+     but the last** (2026-12-08, subjects-2026-12-08): an `ensure` by its results' names, `r` and `a <= b`; `%` once; a table by its
+     name and a literal as J writes it; a discarded value by the call the statement wrote. The filter's `…` stays open: the
+     string is read from a record field's table inside the list's loop, where the evaluator has no name for it.
 314. **A `var` in a loop's arm whose function a host keeps is refused as "local state around a jump"** (2026-12-07), four words
      with no line and no ADR, where ADR 0205 item 4 says a `var` may stand around a jump. The refusal may be right (L37's rule,
      a kept callback's `var` in a scope that runs more than once); the message does not say so. Chapter 20 §20.6 describes the

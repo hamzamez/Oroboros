@@ -112,6 +112,8 @@ type (
 	Assign struct {
 		jump
 		P, X Exp
+		// Said is the place as the statement wrote it, for a refusal (the book's finding 313): the syntax's variables have no names
+		Said string
 	}
 	Ignore struct {
 		jump
@@ -412,7 +414,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case "set":
 		if len(args) == 2 {
 			p, x := r.exp(args[0]), r.exp(args[1])
-			return Assign{any_(x), p, x}
+			return Assign{any_(x), p, x, core.ShowTerm(args[0])}
 		}
 	case core.IgnoreName:
 		x := r.exp(args[0])

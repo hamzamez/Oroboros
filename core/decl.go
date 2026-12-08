@@ -179,7 +179,7 @@ func (d *desugarer) sig(name string, c *Claim) *Term {
 		t.Kids = append(t.Kids, &Term{Kind: KApp, Kids: []*Term{Name("where"), d.term(c.Pre)}})
 	}
 	if c.Post != nil {
-		t.Kids = append(t.Kids, &Term{Kind: KApp, Kids: []*Term{Name("ensures"), d.term(c.Post)}})
+		t.Kids = append(t.Kids, ensures(d, c))
 	}
 	return t
 }
@@ -339,7 +339,7 @@ func HostSig(def *DefDecl) *Term {
 		t.Kids = append(t.Kids, App(Name("where"), d.term(c.Pre)))
 	}
 	if c.Post != nil {
-		t.Kids = append(t.Kids, App(Name("ensures"), d.term(c.Post)))
+		t.Kids = append(t.Kids, ensures(d, c))
 	}
 	for _, ip := range h.InPlace {
 		t.Kids = append(t.Kids, App(Name("inplace"), Int(int64(ip[0])), Int(int64(ip[1]))))
@@ -532,3 +532,25 @@ func namesOnly(e Expr, names map[string]bool) bool {
 	}
 	return false
 }
+
+// ensures is a header's `(ensures φ)`, with `(said result r …)` after φ where the header names its results: each of φ's
+// result names and the program's name for it (Sig.Said).
+func ensures(d *desugarer, c *Claim) *Term {
+	t := App(Name("ensures"), d.term(c.Post))
+	if len(c.Said) > 0 && !PlantEnsureUnsaid {
+		said := App(Name("said"))
+		ks := make([]string, 0, len(c.Said))
+		for k := range c.Said {
+			ks = append(ks, k)
+		}
+		sort.Strings(ks)
+		for _, k := range ks {
+			said.Kids = append(said.Kids, Name(k), Name(c.Said[k]))
+		}
+		t.Kids = append(t.Kids, said)
+	}
+	return t
+}
+
+// PlantEnsureUnsaid drops the way back to a result's name, so a refusal says `result` where the program named its result.
+var PlantEnsureUnsaid bool

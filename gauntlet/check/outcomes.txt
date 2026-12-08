@@ -286,14 +286,14 @@
    gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/errors/discard.oro go refused
-   gen: save: the result of result.err_map is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+   gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 == examples/errors/discard.oro browser refused
    gen: examples/errors/discard.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/errors/discard.oro java refused
-   gen: save: the result of result.err_map is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+   gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 == examples/errors/discard.oro windows refused
-   gen: save: the result of result.err_map is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+   gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 == examples/errors/expect.oro go emitted 9bfad974ba68e84f86ab5098ccf7db2bfeeab28c8dea19e9efc3bfc87a46acc4
    note: gen-quarter: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/errors/expect.oro browser emitted f472b2bff2cc061abcc0eefaec508d8fa1b9409afd7bbbd7a06812286b00189d

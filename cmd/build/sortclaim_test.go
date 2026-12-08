@@ -74,7 +74,7 @@ func TestAClaimsCopyIsNoUse(t *testing.T) {
 	}
 	src := "use io\n\nexport fn main() {\n    primes = array { 2, 3, 5, 7, 11 }\n    io.print_int(primes[5])\n}\n"
 	_, err := runOnMayFail(t, src, "go")
-	if err == nil || !strings.Contains(err.Error(), "`array`(2, 3, 5, 7, 11)[5] is an indexing") {
+	if err == nil || !strings.Contains(err.Error(), "array { 2, 3, 5, 7, 11 }[5] is an indexing") {
 		t.Errorf("the table read once should be substituted, its index refused as the literal's; got %v", err)
 	}
 }

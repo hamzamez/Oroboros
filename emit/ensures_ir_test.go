@@ -33,7 +33,7 @@ func TestARelationalPostconditionIsDecided(t *testing.T) {
 	if err := ensures(t, "export fn sq(n ∈ 0..100) (r ∈ Int) ensure r >= n { n * n }"); err != nil {
 		t.Errorf("a true relational postcondition was refused: %v", err)
 	}
-	if err := ensures(t, "export fn sq(n ∈ 0..100) (r ∈ Int) ensure r <= n { n * n }"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`, result <= n") {
+	if err := ensures(t, "export fn sq(n ∈ 0..100) (r ∈ Int) ensure r <= n { n * n }"); err == nil || !strings.Contains(err.Error(), "does not establish its `ensure`, r <= n") {
 		t.Errorf("a false relational postcondition was not refused: %v", err)
 	}
 }
@@ -44,7 +44,7 @@ func TestABoundPastTheEndsIsExact(t *testing.T) {
 	if err := ensures(t, "export fn sq(n ∈ 0..100) (r ∈ Int) ensure r <= "+big+" { n * n }"); err != nil {
 		t.Errorf("a finite result against 2^200 was refused: %v", err)
 	}
-	if err := ensures(t, "export fn sq(n ∈ Int) (r ∈ 0..) ensure r <= "+big+" { n * n }"); err == nil || !strings.Contains(err.Error(), "result <= "+big) {
+	if err := ensures(t, "export fn sq(n ∈ Int) (r ∈ 0..) ensure r <= "+big+" { n * n }"); err == nil || !strings.Contains(err.Error(), "r <= "+big) {
 		t.Errorf("an unbounded result was accepted against 2^200: %v", err)
 	}
 }

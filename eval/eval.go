@@ -784,6 +784,10 @@ func (e *ev) eval(t Exp, en *env) Val {
 		return e.eval(t.Body, &env{[]Val{e.adopt(e.eval(t.X, en))}, en})
 	case Assign:
 		p := e.lent(t.P, en)
+		if _, ok := p.(place); !ok && t.Said != "" && !strings.Contains(t.Said, "#") && !PlantTableUnnamed {
+			e.refuse("`:=` writes a `var`, and the place written here, %s, is none: a name bound with `=` is a value, which never changes "+
+				"(ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name", t.Said)
+		}
 		e.write(p, e.eval(t.X, en))
 		return unit()
 	case Ignore:
@@ -1657,8 +1661,10 @@ func (e *ev) apply(f Val, as []Val) Val {
 			v = e.eval(f.lam.Body, &env{as, f.env})
 		}
 		e.depth--
-		// a relevant value a definition gives is that definition's result, as a message names it (the innermost)
-		if t, ok := v.(tup); ok && f.def != "" && e.owed(v) && e.relFrom[&t.vs[0]] == "" {
+		// A RELEVANT VALUE A DEFINITION GIVES is that definition's result, as a message names it: the outermost, the call the
+		// discarding statement wrote, each return naming it again on the way out (the book's finding 313: `the result of
+		// result.err_map` where the program wrote os.WriteFile). PlantRelevantInnermost keeps the first.
+		if t, ok := v.(tup); ok && f.def != "" && e.owed(v) && (e.relFrom[&t.vs[0]] == "" || !PlantRelevantInnermost) {
 			if e.relFrom == nil {
 				e.relFrom = map[*Val]string{}
 			}
@@ -2008,7 +2014,7 @@ func (e *ev) segOwes(b, lo, hi Val) {
 	var parts []string
 	if p.K == ir.PAnd {
 		for _, q := range p.Subs {
-			parts = append(parts, strings.ReplaceAll(e.what(q, args), "%", "%%"))
+			parts = append(parts, part(e.what(q, args)))
 		}
 	}
 	e.requireParts(p, args, "a segment", w, label+", and "+w+" does not follow", label+", and "+w+" is false here", parts,
@@ -2132,3 +2138,6 @@ var PlantChoiceAppliedWhole, PlantDiscardedChoiceJoined bool
 
 // PlantPatternArityUnsaid says a pattern's arity as a function's (TestACellParameterTakesACell).
 var PlantPatternArityUnsaid bool
+
+// PlantRelevantInnermost names a discarded relevant value by the innermost definition that gave it.
+var PlantRelevantInnermost bool

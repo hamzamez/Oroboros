@@ -88,7 +88,10 @@ type Claim struct {
 	Result Expr
 	Pre    Expr
 	Post   Expr
-	At     int
+	// Said is the way back from Post's `result` and `result#j` to the names the header gives its results, for a refusal to
+	// say the `ensure` as written (the book's finding 313). Nil where no result is named.
+	Said map[string]string
+	At   int
 	// ResultModes are the result binder's usage, one per component of a tuple
 	// result or one for a single result, and empty when none is written: a
 	// write-borrow hands its buffer back as a linear component (ADR 0050,

@@ -569,7 +569,7 @@ export fn x() { num.decimal(num.base(10, array { 1, 12 }, 0), 0) }
 
 <!-- gen go docs/book/code/numbers/no-digit.oro -->
 ```
-gen: x: num.base's `where` is false at a call: num.base requires digits(1) < b, which is false, with b = 10, digits = a table
+gen: x: num.base's `where` is false at a call: num.base requires digits(1) < b, which is false, with b = 10, digits = array { 1, 12 }
 ```
 
 ## 9.5 Rounding: a grid and a direction

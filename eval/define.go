@@ -400,7 +400,29 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 			ns, vs = append(ns, core.ResultComponent(j)), append(vs, x)
 		}
 	}
-	e.holds(e.over(name+"#ensure", t, ns), vs, name, assumed)
+	c := e.over(name+"#ensure", t, ns)
+	c.said = sig.Said
+	e.holds(c, vs, name, assumed)
+}
+
+// shown is a condition as a message says it: as written, a result by the name its header gives it (the book's finding 313).
+func (c clo) shown() string {
+	if len(c.said) == 0 {
+		return core.ShowTerm(c.src)
+	}
+	m := map[string]*core.Term{}
+	for k, n := range c.said {
+		m[k] = core.Name(n)
+	}
+	return core.ShowTerm(core.Rename2(c.src, m))
+}
+
+// nameOf is one of a condition's names as a message says it.
+func (c clo) nameOf(n string) string {
+	if s, ok := c.said[n]; ok {
+		return s
+	}
+	return n
 }
 
 // resultIn is a result's set as a formula over `result`, as the checker says it: `0 <= result && result <= 9`, or, for a

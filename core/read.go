@@ -95,6 +95,9 @@ type Sig struct {
 	// body (ADR 0072); reduction inlining the call makes it redundant only as an
 	// assumption (postconditions.md §3).
 	Ensures *Term
+	// Said is the way back from Ensures' `result` and `result#j` to the names the header gives its results, for a refusal to
+	// say the `ensure` as written (the book's finding 313); nil where no result is named.
+	Said map[string]string
 	// Claim is the `ensure` as the header writes it, its results named as its caller
 	// binds them, whatever Ensures becomes when a sum or a record is flattened: the
 	// caller's fact (ensured.go).
@@ -461,9 +464,15 @@ func toForm(t *Term) (Form, error) {
 				continue
 			}
 			if rest.Kind == KApp && rest.Kids[0].Kind == KName &&
-				rest.Kids[0].Name == "ensures" && len(rest.Kids) == 2 {
+				rest.Kids[0].Name == "ensures" && (len(rest.Kids) == 2 || len(rest.Kids) == 3) {
 				sig.Ensures = rest.Kids[1]
 				sig.Claim = rest.Kids[1]
+				if len(rest.Kids) == 3 && rest.Kids[2].Kind == KApp && len(rest.Kids[2].Kids)%2 == 1 {
+					sig.Said = map[string]string{}
+					for i := 1; i+1 < len(rest.Kids[2].Kids); i += 2 {
+						sig.Said[rest.Kids[2].Kids[i].Name] = rest.Kids[2].Kids[i+1].Name
+					}
+				}
 				continue
 			}
 			return Form{}, fmt.Errorf("sig %s: unexpected %s", t.Kids[1].Name, rest)

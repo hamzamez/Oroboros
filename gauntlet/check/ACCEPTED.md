@@ -8323,3 +8323,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/pairs.oro windows`
 - emitted text changed — `lib/num/u128.oro go`
 - compiler output changed — `lib/num/u128.oro go`
+
+## 2026-12-08 — on 6782c39c, with uncommitted changes
+
+**Reason:** finding 313: a refusal says its subject as the program wrote it
+
+1091 runs: 735 emitted, 356 refused; 5470 of 5472 integer operations bounded, 1186 of 1265 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- compiler output changed — `examples/errors/discard.oro go`
+- compiler output changed — `examples/errors/discard.oro java`
+- compiler output changed — `examples/errors/discard.oro windows`

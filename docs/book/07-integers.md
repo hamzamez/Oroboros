@@ -1599,7 +1599,7 @@ export fn grows(a ∈ 0..9, b ∈ 0..9) (r ∈ Int) ensure r > a { a + b }
 
 <!-- gen go docs/book/code/integers/no-ensure.oro -->
 ```
-gen: grows: the body does not establish its `ensure`, result > a
+gen: grows: the body does not establish its `ensure`, r > a
 ```
 
 The true promise is proven, and costs nothing:

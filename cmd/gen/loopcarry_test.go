@@ -135,7 +135,7 @@ export fn f(n ∈ 0..9) (Int) {
     t2[0] := 5
     w + t2[0]
 }
-`, "frozen table|`:=` writes a `var`, and the place written here, a table, is none"},
+`, "frozen table|`:=` writes a `var`, and the place written here, s, is none"},
 		{`export fn f(n ∈ 0..9) (0..5) {
     var o := 'none
     loop i = 0 { i >= 10 -> (); else -> { o := 'some(i); again(i + 1) } }

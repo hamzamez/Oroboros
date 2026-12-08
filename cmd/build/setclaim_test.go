@@ -133,7 +133,7 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 		plant *bool
 	}{
 		{"a lent buffer", lent, "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9)|f's parameter b is in Array(0..9)", nil},
-		{"a map", valued, "f takes a map whose values are in 0..9, and a value of|the body does not establish its `ensure`, result <= 9", nil},
+		{"a map", valued, "f takes a map whose values are in 0..9, and a value of|the body does not establish its `ensure`, r <= 9", nil},
 	} {
 		for _, target := range []string{"go", "node", "java", "windows"} {
 			if out, err := runOn(t, c.prog("5"), target); err != nil || out != "5" {

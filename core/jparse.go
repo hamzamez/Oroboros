@@ -792,6 +792,10 @@ func (p *parser) lamHeader(anon bool) (*Lam, error) {
 			}
 			if len(sub) > 0 {
 				e = renameExpr(e, sub)
+				claim.Said = map[string]string{} // the way back, for a refusal to say (the book's finding 313)
+				for n, r := range sub {
+					claim.Said[r] = n
+				}
 			}
 			claim.Post, claimed = e, true
 			continue

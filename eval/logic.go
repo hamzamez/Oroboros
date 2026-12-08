@@ -103,6 +103,18 @@ func (e *ev) requireParts(p *ir.Prop, args []ir.V, of, what, say, false_ string,
 		Parts: parts, SayPart: sayPart, FalsePart: falsePart}})
 }
 
+// part is a conjunct as a refusal says it: an argument of SayPart's and FalsePart's %s, never a format, so its `%` is
+// itself (the book's finding 313: `0 <= n %% 2`).
+func part(s string) string {
+	if PlantPartEscaped {
+		return strings.ReplaceAll(s, "%", "%%")
+	}
+	return s
+}
+
+// PlantPartEscaped escapes a conjunct as a format again, so a refusal says `n %% 2`.
+var PlantPartEscaped bool
+
 // PlantClaimUnsaid says every claim by its formula alone, its kind unsaid (TestAClaimSaysItsKind).
 var PlantClaimUnsaid bool
 

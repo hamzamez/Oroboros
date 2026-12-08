@@ -381,7 +381,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 			if cs := termConjuncts(said); len(cs) > 1 && p.K == ir.PAnd && len(cs) == len(p.Subs) {
 				var parts []string
 				for _, t := range cs {
-					parts = append(parts, strings.ReplaceAll(core.ShowTerm(t), "%", "%%"))
+					parts = append(parts, part(core.ShowTerm(t)))
 				}
 				e.requireParts(p, args, of, e.what(p, args), say, false_, parts,
 					strings.ReplaceAll(core.ShowName(of), "%", "%%")+" requires %s, which does not follow here",
@@ -389,7 +389,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 				return
 			}
 		case k == "ensure" && c.src != nil:
-			say = fmt.Sprintf("the body does not establish its `ensure`, %s", core.ShowTerm(c.src))
+			say = fmt.Sprintf("the body does not establish its `ensure`, %s", c.shown())
 		case (k == "invariant" || k == "entry") && c.src != nil && !PlantAssertUnwritten:
 			// A LOOP'S INVARIANT is owed on entry and by every `again` (Hoare's rule): said by which, and as written
 			if k == "entry" { // at the initial values, as the old compiler said it (`1 <= 0 && 0 <= 2 * 0`)
@@ -408,7 +408,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 				var at []string
 				for i, n := range c.ns {
 					if i < len(as) && core.Occurs(c.src, n) {
-						at = append(at, n+" = "+e.showVal(as[i]))
+						at = append(at, c.nameOf(n)+" = "+e.showVal(as[i]))
 					}
 				}
 				if strings.HasSuffix(c.key, "#where") {
@@ -425,7 +425,7 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 					e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold, with %s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
 				}
 				if strings.HasSuffix(c.key, "#ensure") { // an `ensure` false where it is decided: the body's, by its kind
-					e.refuse("%s: the body does not establish its `ensure`, %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+					e.refuse("%s: the body does not establish its `ensure`, %s, which is false here: %s", core.ShowName(of), c.shown(), strings.Join(at, ", "))
 				}
 				e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
 			}
@@ -629,7 +629,7 @@ func (e *ev) inDomain(t, i Val, what string) {
 	var parts []string
 	if p.K == ir.PAnd {
 		for _, q := range p.Subs {
-			parts = append(parts, strings.ReplaceAll(e.what(q, args), "%", "%%"))
+			parts = append(parts, part(e.what(q, args)))
 		}
 	}
 	e.requireParts(p, args, what, w, label+", and "+w+" does not follow", label+", and "+w+" is false here", parts,
@@ -688,7 +688,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 			switch s := e.sortOf(a); s {
 			case "table", "map", "record", "function":
 				if !e.boxed(e.read(a), ty) && !e.tg.Subsumes(e.tableType(e.read(a)), ty) {
-					e.refuse("argument %d of %s: %s is %s, but %s is required here", i+1, core.ShowName(name), kind(a), map[string]string{"table": "a table", "map": "a map", "record": "a record", "function": "a function"}[s], core.ShowSet(ty))
+					e.refuse("argument %d of %s: %s is %s, but %s is required here", i+1, core.ShowName(name), e.tableOrKind(a), map[string]string{"table": "a table", "map": "a map", "record": "a record", "function": "a function"}[s], core.ShowSet(ty))
 				}
 			}
 		}
@@ -698,7 +698,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 				switch s := e.sortOf(x); s {
 				case "table", "map", "record", "function":
 					if core.ArrayElem(e.tg.UnfoldType("", el)) == "" && !e.boxed(x, el) {
-						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, kind(x), s, core.ShowSet(el))
+						e.refuse("in argument %d of %s: in entry %d of a table: %s is a %s, but %s is required here", i+1, core.ShowName(name), k+1, e.tableOrKind(x), s, core.ShowSet(el))
 					}
 				// AN ENTRY IS ONE VALUE OF THE HOST'S ELEMENT TYPE (ADR 0190 item 4, ADR 0045): a tuple is several values and enters
 				// no host type, and a scalar enters the host's empty interface, Σ_T T, and otherwise only a host type that holds it.
@@ -1017,6 +1017,10 @@ func (e *ev) showVal(v Val) string {
 		return w.n.String()
 	case dyn:
 		return core.ShowTerm(e.shown(w.v))
+	case graph: // a literal table as written, `a = array { 3, 1, 2 }`, where it said `a = a table`
+		if !PlantTableUnnamed {
+			return e.tableName(v)
+		}
 	}
 	return kind(v)
 }
@@ -1120,8 +1124,34 @@ func (e *ev) nameOf(v Val) string {
 			return s
 		}
 	}
+	// A TABLE BY ITS NAME, as an indexing says it (tableName): `a table is a table` lost it (the book's finding 313)
+	if w, ok := e.read(v).(tab); ok && len(w.cols) > 0 && !PlantTableUnnamed {
+		if n := e.nameOf(w.cols[0]); n != kind(w.cols[0]) {
+			return n
+		}
+	}
+	if _, ok := e.read(v).(graph); ok && !PlantTableUnnamed { // a literal as written, `array { 97, 98, 99 }`
+		if n := e.tableName(v); n != kind(v) {
+			return n
+		}
+	}
 	return kind(v)
 }
+
+// tableOrKind says a table by its name or as its literal, and any other value by its kind: a function's λ as written may be a
+// library's, with names the program never wrote.
+func (e *ev) tableOrKind(v Val) string {
+	if e.sortOf(v) == "table" {
+		return e.nameOf(v)
+	}
+	return kind(v)
+}
+
+// PlantLiteralCore spells a literal table in the core's notation, as the application of `array` to its entries.
+var PlantLiteralCore bool
+
+// PlantTableUnnamed says a table as its kind, `a table is a table`.
+var PlantTableUnnamed bool
 
 // setShownOf is the set a message gives a value: a parameter's declared range where it has one, its kind's set otherwise.
 func (e *ev) setShownOf(v Val) string {
@@ -1232,14 +1262,21 @@ func (e *ev) tableName(t Val) string {
 		}
 	case graph:
 		var ks []*core.Term
+		var es []string
 		for _, v := range w.vs {
 			l, ok := e.read(v).(lit)
 			if !ok {
 				return kind(t)
 			}
 			ks = append(ks, l.t)
+			es = append(es, core.ShowTerm(l.t))
 		}
-		return core.ShowTerm(core.App(core.Name("array"), ks...))
+		// A LITERAL AS J WRITES IT (the book's findings 104, 313): the value is a literal here, where the core's `(array 3)` is
+		// also an allocation of 3 cells and its printer cannot tell them apart
+		if PlantLiteralCore {
+			return core.ShowTerm(core.App(core.Name("array"), ks...))
+		}
+		return "array { " + strings.Join(es, ", ") + " }"
 	case dyn:
 		return e.nameOf(w)
 	}

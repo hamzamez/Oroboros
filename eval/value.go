@@ -54,6 +54,8 @@ type (
 		src *core.Term // a condition's as written, its names and its key (over), for a message
 		ns  []string
 		key string
+		// said is the way back from src's `result` and `result#j` to the names the header gives its results (core.Sig.Said)
+		said map[string]string
 		// dom is the arrow a definition's parameter binds it at, `g ∈ fn(x ∈ 0..9) (Int)`: each argument's set, "" where it
 		// says nothing, owed where the λ is applied (id_T ∘ f ∘ id_S), said as domOf's parameter domParam
 		dom             []string

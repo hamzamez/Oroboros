@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 112 planted faults, registered so that a memo can key on the active ones.
+// 116 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAddressNoKind":            &PlantAddressNoKind,
@@ -62,6 +62,7 @@ func init() {
 		"PlantInstanceUnsaid":           &PlantInstanceUnsaid,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
 		"PlantLentValueShared":          &PlantLentValueShared,
+		"PlantLiteralCore":              &PlantLiteralCore,
 		"PlantLoadingUnfiled":           &PlantLoadingUnfiled,
 		"PlantLoopSortsUnchecked":       &PlantLoopSortsUnchecked,
 		"PlantLoopWritesValues":         &PlantLoopWritesValues,
@@ -78,6 +79,7 @@ func init() {
 		"PlantNormalFormNoEta":          &PlantNormalFormNoEta,
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOwnEachRound":             &PlantOwnEachRound,
+		"PlantPartEscaped":              &PlantPartEscaped,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
 		"PlantPredicateKept":            &PlantPredicateKept,
@@ -86,6 +88,7 @@ func init() {
 		"PlantRangeAsPair":              &PlantRangeAsPair,
 		"PlantRangeByName":              &PlantRangeByName,
 		"PlantRecordOfOneWhole":         &PlantRecordOfOneWhole,
+		"PlantRelevantInnermost":        &PlantRelevantInnermost,
 		"PlantResultTagUnclaimed":       &PlantResultTagUnclaimed,
 		"PlantSameArmsKept":             &PlantSameArmsKept,
 		"PlantSegmentUnowed":            &PlantSegmentUnowed,
@@ -104,6 +107,7 @@ func init() {
 		"PlantStringIndexed":            &PlantStringIndexed,
 		"PlantSumComponentWhole":        &PlantSumComponentWhole,
 		"PlantTableOfIntWords":          &PlantTableOfIntWords,
+		"PlantTableUnnamed":             &PlantTableUnnamed,
 		"PlantTableZero":                &PlantTableZero,
 		"PlantTagClashUnsorted":         &PlantTagClashUnsorted,
 		"PlantTailSortsUnchecked":       &PlantTailSortsUnchecked,

@@ -109,7 +109,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/no-split.oro -->
 ```
-build: split: the body does not establish its `ensure`, `result#0` <= `result#1` && `result#0` + `result#1` == n
+build: split: the body does not establish its `ensure`, a <= b && a + b == n
 ```
 
 The two came in the wrong order, and the claim says so: with `a` the rest and `b` the half, `a <= b` would be
@@ -165,7 +165,7 @@ export fn main() { io.print_int(if leap(2024) { 1 } else { 0 }) }
 
 <!-- gen go docs/book/code/claims/no-leap.oro -->
 ```
-gen: leap: the body does not establish its `ensure`, result ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)
+gen: leap: the body does not establish its `ensure`, r ⇔ (∃ k ∈ `Int` : y == 4 * k) && !(∃ k ∈ `Int` : y == 200 * k) || (∃ k ∈ `Int` : y == 400 * k)
 ```
 
 The year that shows the mistake is 1900: 100 divides it and 200 does not, so the body says "not a
@@ -293,11 +293,11 @@ export fn main() { io.print_int(least(array { 3, 1, 2 })) }
 
 <!-- gen go docs/book/code/claims/no-least.oro -->
 ```
-gen: main: least's `where` is false at a call: least requires 0 <= 1 ⇒ a(0) <= a(1), which is false, with a = a table
+gen: main: least's `where` is false at a call: least requires 0 <= 1 ⇒ a(0) <= a(1), which is false, with a = array { 3, 1, 2 }
 ```
 
 In a message a read `a[i]` shows as `a(i)`, since a table is a function of its positions (chapter
-14), and the literal as `` `array`(3, 1, 2) ``. At i = 0 and j = 1, 3 <= 1 is false. With a sorted
+14). At i = 0 and j = 1, 3 <= 1 is false. With a sorted
 table:
 
 <!-- file docs/book/code/claims/least.oro -->
@@ -770,7 +770,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger.oro -->
 ```
-gen: larger: the body does not establish its `ensure`, c(result, x) >= 0 && c(result, y) >= 0
+gen: larger: the body does not establish its `ensure`, c(r, x) >= 0 && c(r, y) >= 0
 ```
 
 The `ensure` is decided once, at the definition, for every function the set holds, so the compiler
@@ -1080,7 +1080,7 @@ export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[
 
 <!-- gen go docs/book/code/claims/no-rem.oro -->
 ```
-gen: claims-parity: t[n % 2] is an indexing, and 0 <= n %% 2 does not follow
+gen: claims-parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
 ```
 
 "Not equal" is a harder fact than it looks, since it means "less *or* greater", two cases, and
@@ -1115,7 +1115,7 @@ export fn main() { io.print_int(if ends(array { 1, 2, 3 }) { 1 } else { 0 }) }
 
 <!-- gen go docs/book/code/claims/no-steps.oro -->
 ```
-gen: ends: the body does not establish its `ensure`, result
+gen: ends: the body does not establish its `ensure`, r
 ```
 
 "Each element at most the next" is a true way to say *sorted*, and from it the first is at most
@@ -1248,7 +1248,7 @@ export fn bump(t ∈ Array(Int)) (Int) { t + 1 }
 
 <!-- gen go docs/book/code/claims/no-table.oro -->
 ```
-gen: bump: in argument 1 of `+`: a table is a table, but Int is required here
+gen: bump: in argument 1 of `+`: t is a table, but Int is required here
 ```
 
 "`n` is 0..9, but String is required": a number is not a member of the set of strings. That

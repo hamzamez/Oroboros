@@ -815,7 +815,7 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 
 <!-- gen go docs/book/code/fail/no-save.oro -->
 ```
-gen: save: the result of result.err_map is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
 This is the fifty-year-old C bug, refused. The program believed it had saved the user's

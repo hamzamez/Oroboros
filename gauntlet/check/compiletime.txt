@@ -489,6 +489,10 @@ examples/tally/tallyhost/java.oro go 15
 examples/tally/tallyhost/java.oro browser 78
 examples/tally/tallyhost/java.oro java 15
 examples/tally/tallyhost/java.oro windows 296
+examples/trp/dialogbytes.oro go 156
+examples/trp/dialogbytes.oro browser 46
+examples/trp/dialogbytes.oro java 31
+examples/trp/dialogbytes.oro windows 937
 examples/trp/dialogs.oro go 109
 examples/trp/dialogs.oro browser 93
 examples/trp/dialogs.oro java 31

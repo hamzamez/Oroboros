@@ -8533,3 +8533,17 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/logic/msort.oro go`
 - new source — `examples/logic/msort.oro java`
 - new source — `examples/logic/msort.oro windows`
+
+## 2026-12-08 — on 54e10edb, with uncommitted changes
+
+**Reason:** a dialog as a value (windows/dialog, dialog-research §6): TinyRetroPad's Go To encoded by the target, DialogBoxIndirectParamA the target's own
+
+1103 runs: 744 emitted, 359 refused; 5613 of 5615 integer operations bounded, 1221 of 1308 loops proven. compiler pass, differential pass, tooling pass.
+
+5 change(s):
+
+- new source — `examples/trp/dialogbytes.oro browser`
+- new source — `examples/trp/dialogbytes.oro go`
+- new source — `examples/trp/dialogbytes.oro java`
+- new source — `examples/trp/dialogbytes.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`

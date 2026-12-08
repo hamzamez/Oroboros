@@ -134,10 +134,11 @@ module windows/winuser {
     // A DIALOG. typedef INT_PTR (CALLBACK* DLGPROC)(HWND, UINT, WPARAM, LPARAM): a window procedure whose answer is whether it took the
     // message. DialogBoxIndirectParamA(_In_opt_ HINSTANCE, _In_ LPCDLGTEMPLATEA, _In_opt_ HWND, _In_opt_ DLGPROC, _In_ LPARAM) runs the
     // dialog that the template's bytes lay out, its procedure applied to its messages one after another until EndDialog, whose value it
-    // answers; -1 where there is none.
+    // answers; -1 where there is none. THE TARGET'S OWN (target-files.md §1d, dialog-research §6): Windows reads as many controls
+    // as the bytes promise, so no template a program writes reaches it; windows/dialog's `box` encodes one from a DIALOG.
     pub set DLGPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) where message(m, w, l) ordered
     repr DLGPROC c(h, m, w, l) stdcall
-    pub fn DialogBoxIndirectParamA(i ∈ Option(minwindef.HINSTANCE), t ∈ Array(0..255), w ∈ Option(windef.HWND), f ∈ DLGPROC, lp ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ensure t' == t && t' ↦ _ {
+    fn DialogBoxIndirectParamA(i ∈ Option(minwindef.HINSTANCE), t ∈ Array(0..255), w ∈ Option(windef.HWND), f ∈ DLGPROC, lp ∈ minwindef.LPARAM) (r ∈ basetsd.INT_PTR) ensure t' == t && t' ↦ _ {
         host expr call DialogBoxIndirectParamA stdcall lib "user32"
     }
 

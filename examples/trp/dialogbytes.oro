@@ -1,0 +1,22 @@
+// THE DIALOG'S TEMPLATE IS TINYRETROPAD'S: Go To as a value (goto.form, windows/dialog), encoded, is the 48 words TinyRetroPad's
+// trpad.asm writes by hand: DLGTEMPLATE, its title, then each DLGITEMTEMPLATE from a multiple of four.
+use win/print
+use windows/dialog
+use goto
+
+words = array {
+    128, 33992, 0, 0, 2, 0, 0, 150, 46, 0, 0, 71, 111, 32, 84, 111, 0, 0,
+    8192, 20609, 0, 0, 7, 7, 136, 12, 1000, 65535, 129, 0, 0, 0,
+    1, 20481, 0, 0, 50, 26, 50, 14, 1, 65535, 128, 79, 75, 0, 0, 0
+}
+
+export fn main() {
+    a = dialog.template(goto.form())
+    same = loop k = 0 {
+        k >= len(a) || k >= 2 * len(words) -> len(a) == 2 * len(words)
+        a[k] != (if k % 2 == 0 { words[k / 2] % 256 } else { words[k / 2] / 256 }) -> false
+        else -> again(k + 1)
+    }
+    ignore(print.print_int(len(a)))
+    ignore(print.print_int(if same { 1 } else { 0 }))
+}

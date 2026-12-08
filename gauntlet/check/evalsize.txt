@@ -1,4 +1,4 @@
 # The evaluator's executables held to a size: SOURCE TARGET BYTES, each at most BYTES (cmd/build's TestTheEvaluatorsSizeIsHeld).
 # The old compiler's emission is held byte for byte by the baseline; the evaluator's was held by nothing, and TinyRetroPad grew by
 # 8 KB unseen for a day (getput-2026-12-02). Lower a bound when a build shrinks; raise one only with a result saying why.
-examples/trp/trp.oro windows 30208
+examples/trp/trp.oro windows 33280

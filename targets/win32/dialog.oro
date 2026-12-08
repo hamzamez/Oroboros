@@ -1,0 +1,172 @@
+// A DIALOG AS A VALUE (docs/dialog-research.md, decided by hamza 2026-12-07: "B, with both recommendations").
+//
+// THE ALGEBRA. A dialog is a record, and its controls a word in the free monoid over controls. What Windows reads is a
+// template, enc : DIALOG → 𝔹*, the header then each control padded to four bytes: enc(c₁ ⋯ cₙ) is the header's bytes then
+// enc(c₁) ⋯ enc(cₙ), each aligned, a homomorphism but for the alignment, and the header says n. Its texts are UTF-16, each
+// ended by a 0, whatever the A in DialogBoxIndirectParamA says: a String's scalars, a surrogate pair above the BMP. A program
+// has the record, as it has a String; the target has enc and the bytes, as it has a string's and their zero (ADR 0091), and
+// DialogBoxIndirectParamA is the target's own: no template a program writes reaches Windows.
+//
+// THE HEADER'S CLAIMS are on one field, `style`: DS_SETFONT (64) is the encoder's, set exactly where a font is given, and
+// 0xFFFF0001 is DLGTEMPLATEEX's mark, another kind of template; both are refused in `style`, decided at the call.
+module windows/dialog {
+    use windows/basetsd
+    use windows/minwindef
+    use windows/windef
+    use windows/winnt
+    use windows/winuser
+    use llvm/os as os
+
+    // A control: its class Windows' predefined atom (128 a button, 129 an edit field, 130 a label, 131 a list box, 132 a
+    // scroll bar, 133 a combo box), its style, its identifier, its place in dialog units, and its text.
+    pub set CONTROL = record {
+        class ∈ 128..133, style ∈ 0..2^32-1, id ∈ 0..65535,
+        x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT, text ∈ String
+    }
+    // The font every control is drawn in, its size in points.
+    pub set FONT = record { size ∈ 1..72, face ∈ String }
+    pub set DIALOG = record {
+        style ∈ 0..2^32-1, x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT, title ∈ String,
+        font ∈ Option(FONT), items ∈ Array(CONTROL)
+    }
+
+    // THE CONTROLS BY WHAT THEY ARE, the styles winuser.h's: each a child, visible.
+    child = 1342177280                              // WS_CHILD | WS_VISIBLE
+    tabstop = 65536                                 // WS_TABSTOP
+    border = 8388608                                // WS_BORDER
+    // a button that runs its command
+    pub fn button(id ∈ 0..65535, text ∈ String, x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT) (CONTROL) {
+        record { class : 128, style : child + tabstop, id : id, x : x, y : y, cx : cx, cy : cy, text : text }
+    }
+    // the button Enter presses, BS_DEFPUSHBUTTON
+    pub fn default(id ∈ 0..65535, text ∈ String, x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT) (CONTROL) {
+        record { class : 128, style : child + tabstop + 1, id : id, x : x, y : y, cx : cx, cy : cy, text : text }
+    }
+    // a box that is ticked or not, BS_AUTOCHECKBOX
+    pub fn check(id ∈ 0..65535, text ∈ String, x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT) (CONTROL) {
+        record { class : 128, style : child + tabstop + 3, id : id, x : x, y : y, cx : cx, cy : cy, text : text }
+    }
+    // a field of text with a border, ES_AUTOHSCROLL
+    pub fn edit(id ∈ 0..65535, x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT) (CONTROL) {
+        record { class : 129, style : child + tabstop + border + 128, id : id, x : x, y : y, cx : cx, cy : cy, text : "" }
+    }
+    // a field of digits with a border, ES_NUMBER
+    pub fn number(id ∈ 0..65535, x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT) (CONTROL) {
+        record { class : 129, style : child + tabstop + border + 8192, id : id, x : x, y : y, cx : cx, cy : cy, text : "" }
+    }
+    // a text, SS_LEFT, which Tab does not reach
+    pub fn label(text ∈ String, x ∈ winnt.SHORT, y ∈ winnt.SHORT, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT) (CONTROL) {
+        record { class : 130, style : child, id : 65535, x : x, y : y, cx : cx, cy : cy, text : text }
+    }
+    // A MODAL DIALOG at the origin of its owner, framed, with a title and a close box: DS_MODALFRAME | WS_POPUP | WS_CAPTION |
+    // WS_SYSMENU | WS_CLIPSIBLINGS, in the system's font; `with { font : … }` gives it another.
+    pub fn modal(title ∈ String, cx ∈ winnt.SHORT, cy ∈ winnt.SHORT, items ∈ Array(CONTROL)) (DIALOG) {
+        record { style : 2227699840, x : 0, y : 0, cx : cx, cy : cy, title : title, font : 'none, items : items }
+    }
+
+    // A STRING'S UTF-16 UNITS: one for a scalar below 2^16, two above, so one for each lead byte of its UTF-8 and one more for
+    // each lead of four bytes.
+    fn units(u ∈ Array(0..255)) {
+        loop k = 0, n = 0 {
+            k >= len(u) -> n
+            n >= 2^32 - 2 -> n
+            u[k] >= 240 -> again(k + 1, n + 2)
+            u[k] < 128 || u[k] >= 192 -> again(k + 1, n + 1)
+            else -> again(k + 1, n)
+        }
+    }
+    // a text's bytes: its units and the 0 after them
+    fn text_bytes(s ∈ String) { 2 * units(utf8_encode(s)) + 2 }
+    fn align(n) { n + (4 - n % 4) % 4 }
+
+    // the template's length: the header and its title, the font, then each control from a multiple of four
+    fn size(d ∈ DIALOG) {
+        f = case d.font { 'none -> 0; 'some(g) -> 2 + text_bytes(g.face) }
+        loop k = 0, at = align(22 + text_bytes(d.title) + f) {
+            k >= len(d.items) -> at
+            at >= 2^39 -> at
+            else -> again(k + 1, align(at + 22 + text_bytes(d.items[k].text) + 2))
+        }
+    }
+
+    // a 16-bit word at byte `at`, low byte first, where it fits; the byte after it
+    fn put16(b ∈ Array(0..255) linear, at, v ∈ 0..65535) {
+        if at + 1 < len(b) { b[at] := v % 256; b[at + 1] := v / 256 }
+        at + 2
+    }
+    fn put32(b ∈ Array(0..255) linear, at, v ∈ 0..2^32-1) {
+        a = put16(b, at, v % 65536)
+        put16(b, a, v / 65536)
+    }
+    // a text in UTF-16 at byte `at`, its scalars read from its UTF-8, then its 0; the byte after it
+    fn put_text(b ∈ Array(0..255) linear, at, s ∈ String) {
+        u = utf8_encode(s)
+        loop i = 0, p = at {
+            i >= len(u) || p > 2^40 -> put16(b, p, 0)
+            u[i] >= 240 && i + 3 < len(u) -> {
+                c = (u[i] % 8) * 262144 + (u[i + 1] % 64) * 4096 + (u[i + 2] % 64) * 64 + u[i + 3] % 64
+                h = if c >= 65536 && c <= 1114111 { 55296 + (c - 65536) / 1024 } else { 65533 }
+                l = if c >= 65536 && c <= 1114111 { 56320 + (c - 65536) % 1024 } else { 65533 }
+                q = put16(b, p, h)
+                again(i + 4, put16(b, q, l))
+            }
+            u[i] >= 224 && i + 2 < len(u) -> again(i + 3, put16(b, p, (u[i] % 16) * 4096 + (u[i + 1] % 64) * 64 + u[i + 2] % 64))
+            u[i] >= 192 && i + 1 < len(u) -> again(i + 2, put16(b, p, (u[i] % 32) * 64 + u[i + 1] % 64))
+            else -> again(i + 1, put16(b, p, u[i]))
+        }
+    }
+
+    // THE TEMPLATE, enc(d): DLGTEMPLATE, the title, the font where there is one, then each DLGITEMTEMPLATE from a multiple of
+    // four, its class by atom (0xFFFF then the atom), its text, and no creation data.
+    pub fn template(d ∈ DIALOG) (Array(0..255))
+        where d.style % 128 < 64 && d.style != 4294901761 && len(d.items) <= 65535
+    {
+        // a template past the longest table the address space holds (os.max_len, 2^31 − 9 on i686) is no dialog a program
+        // shows, its texts a gigabyte; the program stops rather than truncate one
+        s = size(d)
+        n = if s > os.max_len() { abandon("windows/dialog: a template past what a table holds") } else { s }
+        var b := array { 0 : _ ∈ 0..n - 1 }
+        style = case d.font { 'none -> d.style; 'some(g) -> d.style + 64 }
+        h0 = put32(b, 0, style)
+        h1 = put32(b, h0, 0)
+        h2 = put16(b, h1, len(d.items))
+        h3 = put16(b, h2, d.x % 65536)
+        h4 = put16(b, h3, d.y % 65536)
+        h5 = put16(b, h4, d.cx % 65536)
+        h6 = put16(b, h5, d.cy % 65536)
+        h7 = put16(b, h6, 0)
+        h8 = put16(b, h7, 0)
+        t = put_text(b, h8, d.title)
+        f = case d.font { 'none -> t; 'some(g) -> put_text(b, put16(b, t, g.size), g.face) }
+        e = loop k = 0, at = align(f) {
+            k >= len(d.items) -> at
+            at >= 2^39 -> at
+            else -> {
+                c = d.items[k]
+                a1 = put32(b, at, c.style)
+                a2 = put32(b, a1, 0)
+                a3 = put16(b, a2, c.x % 65536)
+                a4 = put16(b, a3, c.y % 65536)
+                a5 = put16(b, a4, c.cx % 65536)
+                a6 = put16(b, a5, c.cy % 65536)
+                a7 = put16(b, a6, c.id)
+                a8 = put16(b, a7, 65535)
+                a9 = put16(b, a8, c.class)
+                a10 = put_text(b, a9, c.text)
+                again(k + 1, align(put16(b, a10, 0)))
+            }
+        }
+        // the two passes agree, so every word was written where the first said; where they did not, a template Windows reads
+        // differently would be handed it (a header's length miscounted truncated the last control), so the program stops
+        if e != n { abandon("windows/dialog: a template's length is not its encoding's") }
+        b
+    }
+
+    // THE DIALOG RUN, modally over its owner: its procedure applied to each message until EndDialog, whose value it answers; -1
+    // where Windows makes none.
+    pub fn box(d ∈ DIALOG, owner ∈ Option(windef.HWND), proc ∈ winuser.DLGPROC) (r ∈ basetsd.INT_PTR)
+        where d.style % 128 < 64 && d.style != 4294901761 && len(d.items) <= 65535
+    {
+        winuser.DialogBoxIndirectParamA('none, template(d), owner, proc, 0)
+    }
+}

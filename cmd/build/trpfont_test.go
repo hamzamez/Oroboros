@@ -130,6 +130,7 @@ func TestTinyRetroPadsMenus(t *testing.T) {
 // trpGoTo runs the Go To dialog three times, each ended by the program itself as it begins, and moves a control's caret to a line.
 const trpGoTo = `use win/print
 use windows/winuser
+use windows/dialog
 use windows/windef
 use windows/richedit
 use windows/libloaderapi
@@ -138,7 +139,7 @@ use llvm as x
 fn bit(b) { if b { 1 } else { 0 } }
 // the dialog, what the field is given, and how it is ended
 fn run(text, command) {
-    winuser.DialogBoxIndirectParamA('none, goto.template_bytes(), 'none, fn(h, m, w, l) {
+    dialog.box(goto.form(), 'none, fn(h, m, w, l) {
         case {
             m == 272 -> {
                 ignore(winuser.SetDlgItemTextA(h, goto.id_line, text))
@@ -147,7 +148,7 @@ fn run(text, command) {
             }
             else -> goto.answer(h, m, w % 2^32)
         }
-    }, 0)
+    })
 }
 fn at(e ∈ richedit.RICHEDIT) { (cr, g) = richedit.ExGetSel(e); cr.cpMin }
 export fn main() {
@@ -168,15 +169,14 @@ export fn main() {
 }
 `
 
-// TINYRETROPAD'S GO TO IN J (examples/trp/goto.oro), on both triples: the dialog from its template's bytes, its procedure a λ the call
+// TINYRETROPAD'S GO TO IN J (examples/trp/goto.oro), on both triples: the dialog a value windows/dialog encodes, its procedure a λ the call
 // applies, its answer the number, 0 where it is cancelled and where there is none; a line the control has, the line before the first, and
 // one past the last.
 func TestTinyRetroPadsGoTo(t *testing.T) {
 	trpModule(t, trpGoTo, "37 0 0 1 3 0 0 3", nil, []struct{ from, to string }{
-		{"if line < 1 || line > 2^31 - 1", "if line > 2^31 - 1"},     // a line below 0
-		{"if k < 0 || k > 2^31 - 1", "if k < 0"},                     // past a LONG
-		{"template[k / 2] % 256", "template[k / 2] % 512"},           // no byte
-		{"k ∈ 0..2 * len(template) - 1", "k ∈ 0..2 * len(template)"}, // past the template
+		{"if line < 1 || line > 2^31 - 1", "if line > 2^31 - 1"},    // a line below 0
+		{"if k < 0 || k > 2^31 - 1", "if k < 0"},                    // past a LONG
+		{"136, 12), dialog.default", "136, 40000), dialog.default"}, // a height past a SHORT
 	})
 }
 

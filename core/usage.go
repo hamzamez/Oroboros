@@ -126,6 +126,15 @@ func (u *UsageEnv) Of(x string, t Tail, outer bool) Usage {
 		return u.let(x, t.Binds, t.Body, outer)
 	case *TLet:
 		return u.let(x, t.Binds, t.Body, outer)
+	case *TLocal:
+		sum := unused
+		for _, b := range t.Binds {
+			sum = sum.Plus(u.Of(x, b.Init, outer))
+			if b.Name == x {
+				return sum
+			}
+		}
+		return sum.Plus(u.Of(x, t.Body, outer))
 	case *Seq:
 		return u.seq(x, t.Xs[:len(t.Xs)-1], t.Xs[len(t.Xs)-1], outer)
 	case *TSeq:

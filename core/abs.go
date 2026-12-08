@@ -291,6 +291,13 @@ type TLet struct {
 	Body  Tail
 }
 
+// TLocal is a local whose body is a tail: a `var` around a jump (ADR 0205 item 4). Its scope is one pass of the block, and
+// what a jump hands on is read from it before the scope ends.
+type TLocal struct {
+	Binds []LocalBind
+	Body  Tail
+}
+
 // TSeq is a sequence whose last term is a tail.
 type TSeq struct {
 	Xs   []Expr
@@ -360,6 +367,7 @@ func (*Write) tailSort()     {}
 func (*Again) tailSort()     {}
 func (*TLet) tailSort()      {}
 func (*TSeq) tailSort()      {}
+func (*TLocal) tailSort()    {}
 func (*TMonad) tailSort()    {}
 func (*TCase) tailSort()     {}
 func (*TIf) tailSort()       {}

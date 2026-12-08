@@ -99,6 +99,11 @@ func visit(t Tail, f func(Expr)) {
 		case *TLet:
 			binds(t.Binds)
 			tail(t.Body)
+		case *TLocal:
+			for _, b := range t.Binds {
+				expr(b.Init)
+			}
+			tail(t.Body)
 		case *TSeq:
 			exprs(t.Xs)
 			tail(t.Last)

@@ -1,0 +1,10 @@
+export fn spent(n ∈ 0..100) (Int) {
+    loop i = 0, total = 0 {
+        i < n -> {
+            var cost := i * 3
+            if cost > 20 { cost := 20 } else { () }
+            again(i + 1, total + cost)
+        }
+        else -> total
+    }
+}

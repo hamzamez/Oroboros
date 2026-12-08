@@ -164,6 +164,10 @@ func (d *desugarer) build(a Tail) *Term {
 		return chain(guards, bodies)
 	case *Loop:
 		return d.loop(a)
+	case *TLocal:
+		return d.term(&Local{Binds: a.Binds, Body: tailExpr{a.Body}})
+	case tailExpr:
+		return d.term(a.Tail)
 	case *Local:
 		t := d.term(a.Body)
 		for i := len(a.Binds) - 1; i >= 0; i-- {
@@ -568,3 +572,11 @@ func showSetTerm(t *Term) string {
 	}
 	return ShowTerm(t)
 }
+
+// tailExpr carries a tail where Local's body is read, for D alone: D's term of a tail and of an expression are one function.
+type tailExpr struct{ Tail }
+
+func (tailExpr) exprSort() {}
+
+// PlantLocalAroundJump refuses a `var` around a jump, as before ADR 0205 item 4 was built.
+var PlantLocalAroundJump bool

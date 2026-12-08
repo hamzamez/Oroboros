@@ -8335,3 +8335,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/errors/discard.oro go`
 - compiler output changed — `examples/errors/discard.oro java`
 - compiler output changed — `examples/errors/discard.oro windows`
+
+## 2026-12-08 — on 9a2e4aa3, with uncommitted changes
+
+**Reason:** finding 314: a var around a jump (ADR 0205 item 4), the differential's var-around-jump on four targets
+
+1095 runs: 739 emitted, 356 refused; 5470 of 5472 integer operations bounded, 1186 of 1265 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `gauntlet/differential/cases/var-around-jump.oro browser`
+- new source — `gauntlet/differential/cases/var-around-jump.oro go`
+- new source — `gauntlet/differential/cases/var-around-jump.oro java`
+- new source — `gauntlet/differential/cases/var-around-jump.oro windows`

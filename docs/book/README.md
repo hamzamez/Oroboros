@@ -1504,7 +1504,8 @@ named by the numbers of 2026-12-01 from here on.
 314. **A `var` in a loop's arm whose function a host keeps is refused as "local state around a jump"** (2026-12-07), four words
      with no line and no ADR, where ADR 0205 item 4 says a `var` may stand around a jump. The refusal may be right (L37's rule,
      a kept callback's `var` in a scope that runs more than once); the message does not say so. Chapter 20 §20.6 describes the
-     rule in prose. Open.
+     rule in prose. **Fixed** (2026-12-08, aroundjump-2026-12-08): ADR 0205 item 4 built, a `var` around a jump, its scope one
+     pass of the block; a kept function that captures one is refused by L37's rule and its reason. Chapter 15 §15.2 shows one.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

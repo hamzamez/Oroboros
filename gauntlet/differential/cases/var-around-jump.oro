@@ -1,0 +1,19 @@
+// A `var` AROUND A JUMP (ADR 0205 item 4, the book's finding 314): two cells bound in a loop's arm, written, and
+// read by the `again` that ends the arm. Each pass of the arm is the state's whole scope, so each starts from its own
+// initializer, and what the jump hands on is read before the scope ends. Over i ∈ 0..n−1, t = i·i less 4 where it passes 4,
+// and o the running count of passes over 4: for n = 5 the sum is 0 + 1 + 4 + 5 + 12 = 22, and 2
+// passes over 4, so 22·100 + 2; for n = 0, 0; for n = 3, 0 + 1 + 4 = 5 and none over, 500.
+// expect: 0 500 2202
+// inputs: 0 3 5
+// opaque
+fn run(n ∈ 0..5) (Int) {
+    loop i = 0, acc = 0, over = 0 {
+        i < n -> {
+            var t := i * i
+            var o := over
+            if t > 4 { t := t - 4; o := o + 1 } else { () }
+            again(i + 1, acc + t, o)
+        }
+        else -> acc * 100 + over
+    }
+}

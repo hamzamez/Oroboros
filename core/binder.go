@@ -237,6 +237,12 @@ func bv(t Tail, f func(string)) {
 		case *TLet:
 			binds(t.Binds)
 			tail(t.Body)
+		case *TLocal:
+			for _, b := range t.Binds {
+				f(b.Name)
+				expr(b.Init)
+			}
+			tail(t.Body)
 		case *TSeq:
 			exprs(t.Xs)
 			tail(t.Last)

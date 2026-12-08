@@ -1259,10 +1259,16 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 				acc = &TSeq{Xs: []Expr{e}, Last: acc}
 			}
 		case "var", "buffer":
-			if !isExpr {
-				return nil, fmt.Errorf("local state around a jump")
-			}
 			init := s.value.(Expr)
+			if !isExpr {
+				// A `var` AROUND A JUMP (ADR 0205 item 4): its scope is this pass of the block, as an expression's is
+				if PlantLocalAroundJump {
+					return nil, fmt.Errorf("local state around a jump")
+				}
+				acc = &TLocal{Binds: []LocalBind{{Name: s.name, Init: init, Buffer: s.kind == "buffer",
+					Place: s.kind == "var" && (freshTable(init) || writesElement(acc, s.name))}}, Body: acc}
+				continue
+			}
 			// A STATE BINDER HOLDING A FRESH TABLE IS A BUFFER, in program order
 			// (ADR 0052, spec/local.md §2.1); and so is one its scope writes
 			// element by element, `b[i] := v`, whatever its initializer: a fresh
@@ -2566,6 +2572,13 @@ func tailOK(t Tail, arity, line int) error {
 	case *TLet:
 		for _, b := range t.Binds {
 			if strays(b.Value) {
+				return strayAgain(line)
+			}
+		}
+		return tailOK(t.Body, arity, line)
+	case *TLocal:
+		for _, b := range t.Binds {
+			if strays(b.Init) {
 				return strayAgain(line)
 			}
 		}

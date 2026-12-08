@@ -228,6 +228,44 @@ else, and `again(i + 1)` mentions only the counter. Look at the JavaScript: `cou
 1` under an `if` became `v13 = cond ? v13 + 1 : v13`, a new value on one path and the old one
 on the other, exactly as described.
 
+A cell may also be bound inside an arm, before its `again`. Its scope is that one trip: each trip
+starts it afresh from its initializer, and what `again` hands on is read from it before the trip
+ends.
+
+<!-- file docs/book/code/state/trip.oro -->
+```go
+export fn spent(n ∈ 0..100) (Int) {
+    loop i = 0, total = 0 {
+        i < n -> {
+            var cost := i * 3
+            if cost > 20 { cost := 20 } else { () }
+            again(i + 1, total + cost)
+        }
+        else -> total
+    }
+}
+```
+
+<!-- gen go docs/book/code/state/trip.oro -->
+```go
+note: state-spent: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+        if (v4 < v0) {
+            v10 := (v4 * 3)
+            var v13 int
+            if (v10 > 20) {
+                v13 = 20
+            } else {
+                v13 = v10
+            }
+            v5 = (v5 + v13)
+            continue
+        }
+```
+
+`cost` is no loop variable: nothing of it crosses from one trip to the next, so it is a value of the
+trip, `v13`, chosen by the `if`, and `total` takes it.
+
 Every optimizing compiler for every language does this rewriting to your variables before
 it does anything else. It is called *static single assignment*, and it was invented (in
 1988) because code in which each name has one value is so much easier to reason about. Here

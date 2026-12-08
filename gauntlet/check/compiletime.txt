@@ -983,6 +983,10 @@ gauntlet/differential/cases/values-product.oro go 46
 gauntlet/differential/cases/values-product.oro browser 93
 gauntlet/differential/cases/values-product.oro java 46
 gauntlet/differential/cases/values-product.oro windows 109
+gauntlet/differential/cases/var-around-jump.oro go 125
+gauntlet/differential/cases/var-around-jump.oro browser 46
+gauntlet/differential/cases/var-around-jump.oro java 31
+gauntlet/differential/cases/var-around-jump.oro windows 93
 gauntlet/differential/cases/word-wide-native.oro go 109
 gauntlet/differential/cases/word-wide-native.oro browser 93
 gauntlet/differential/cases/word-wide-native.oro java 31

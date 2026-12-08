@@ -26,8 +26,12 @@ func TestAKeptPlaceIsOnePerRun(t *testing.T) {
 	nested := head + "export fn main() {\n" + on("\nvar n := 0\n"+on("up(n); show(n)")) + "}\n"
 	inLoop := head + "export fn main() {\n  loop i = 0 {\n    i < 2 -> again(i + 1)\n    else -> {\n      var n := 0\n" +
 		on("up(n); show(n)") + "    }\n  }\n}\n"
+	// a `var` around a jump (ADR 0205 item 4, the book's finding 314): refused by this rule and its reason, where the reader
+	// had refused every `var` before a jump as "local state around a jump"
+	aroundJump := head + "export fn main() {\n  loop i = 0 {\n    i < 2 -> {\n      var n := 0\n" +
+		on("up(n); show(n)") + "      again(i + 1)\n    }\n    else -> ()\n  }\n}\n"
 	perCall := head + "fn make() () {\n  var n := 0\n" + on("up(n); show(n)") + "}\nexport fn main() { make(); make() }\n"
-	for what, src := range map[string]string{"a listener's own var, kept by another": nested, "a loop's var": inLoop} {
+	for what, src := range map[string]string{"a listener's own var, kept by another": nested, "a loop's var": inLoop, "a var around a jump": aroundJump} {
 		if _, err := surfaceGen(t, "browser", map[string]string{"p.oro": src}); err == nil || !strings.Contains(err.Error(), says) {
 			t.Errorf("%s: want it refused, %q, got %v", what, says, err)
 		}

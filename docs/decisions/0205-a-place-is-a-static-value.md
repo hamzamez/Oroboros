@@ -1,7 +1,8 @@
 # 0205 — A place is a static value
 
 Date: 2026-12-01
-Status: Accepted (hamza, [rewrite-research.md](../rewrite-research.md) L2, L3). Not built: with the evaluator.
+Status: Accepted (hamza, [rewrite-research.md](../rewrite-research.md) L2, L3). Built with the evaluator; item 4 on 2026-12-08
+([aroundjump](../../gauntlet/results/aroundjump-2026-12-08.md)), the reader having still refused it.
 
 ## Context
 

@@ -8547,3 +8547,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/trp/dialogbytes.oro java`
 - new source — `examples/trp/dialogbytes.oro windows`
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-08 — on 71d5bcd8, with uncommitted changes
+
+**Reason:** a loop from a constant past U is the integers' on JavaScript: a value the rung holds in ℤ seeds no pair (midpoint's constant result written whole)
+
+1103 runs: 744 emitted, 359 refused; 5613 of 5615 integer operations bounded, 1221 of 1308 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/logic/midpoint.oro browser`

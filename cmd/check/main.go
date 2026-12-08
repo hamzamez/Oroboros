@@ -54,6 +54,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -314,7 +315,10 @@ func main() {
 		{"ir", (*checker).ir},
 		{"assemble", (*checker).assemble},
 		{"differential", func(c *checker) result {
-			return c.command("differential", filepath.Join(c.root, "gauntlet", "differential"), "go", "run", "run.go")
+			// its builds as many at once as the emission's compiles, the memory budget's (memory.go): its own default, half the
+			// machine's processors, passed a 6 GB budget with the compiler step's tests beside it
+			return c.command("differential", filepath.Join(c.root, "gauntlet", "differential"), "go", "run", "run.go",
+				"-j", strconv.Itoa(max(c.jobs, 1)))
 		}},
 		{"book", (*checker).book},
 		{"tooling", func(c *checker) result {

@@ -158,3 +158,23 @@ func runJSMayFail(t *testing.T, src string) (string, error) {
 	b, err := program("node", art).Output()
 	return strings.Join(strings.Fields(string(b)), " "), err
 }
+
+// A LOOP FROM A CONSTANT PAST U IS THE INTEGERS' on JavaScript: `loop v = 25! { … again(v / 10^8, …) }`, the constant past 2⁶⁴, is
+// ℤ's BigInt, and so is v / 10^8, which lies in U; seeded as a pair, that division made the loop variable a pair, and its initial
+// value, which no pair holds, refused a correct program (found running a static loop by staging, which folds render's (25 + n)!
+// to such a constant; the shipping compiler refused the program written so). On every target, one answer. THE PLANTED FAULT seeds
+// the division again.
+func TestALoopFromAConstantPastUIsTheIntegers(t *testing.T) {
+	const src = "use io\n\nexport fn main() {\n    n = loop v = 15511210043330985984000000, k = 0 {\n        k >= 10 -> k\n" +
+		"        v > 0 -> again(v / 100000000, k + 1)\n        else -> k\n    }\n    io.print_int(n)\n}\n"
+	for _, tg := range []string{"js", "go", "java", "windows"} {
+		if got, err := runOn(t, src, tg); err != nil || got != "4" {
+			t.Errorf("%s: want 4, got %q, %v", tg, got, err)
+		}
+	}
+	ir.PlantPairSeedOfBig = true
+	defer func() { ir.PlantPairSeedOfBig = false }()
+	if _, err := runOn(t, src, "js"); err == nil || !strings.Contains(err.Error(), "a loop's initial value") {
+		t.Errorf("under the planted fault: want the initial value refused, got %v", err)
+	}
+}

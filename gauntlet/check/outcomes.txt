@@ -634,7 +634,7 @@
 == examples/logic/merge.oro windows emitted c739f451c59d05f7cfb7348b228608c69bbf173ee7c5ab92140079a56f5a5eac
    note: gen-main: 20 of 20 integer operations bounded; 8 of 8 loop(s) proven terminating
 == examples/logic/midpoint.oro go emitted 42f1d8a62fec2e55000c00ff5210199f9242121d15ebf6ca0fb051453a8b7973
-== examples/logic/midpoint.oro browser emitted cc756618824a44f41bc2aeb6b22b8744862d232bf1b9c7607d9440a7ac3c1aa1
+== examples/logic/midpoint.oro browser emitted 79f385de08f7096414e011b7b6eb124dd1dc9f4ae7dbae83fc33e254e8565275
 == examples/logic/midpoint.oro java emitted 6157da680d37c39f77174994a14c201ca6f394589ff5ea65b8de57087b554a12
 == examples/logic/midpoint.oro windows emitted 511db25ad97036ea0830fad039390165de652783ecd2340805158fb7fbadb02d
    note: gen-main: 13 of 13 integer operations bounded; 5 of 5 loop(s) proven terminating

@@ -219,6 +219,9 @@ func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	return out
 }
 
+// PlantPairSeedOfBig seeds a pair at a value the rung holds in ℤ, as before.
+var PlantPairSeedOfBig bool
+
 // PlantPairInTable leaves a pair a table's element or a scope's value, for which nothing is
 // built (TestAResultTableIsRhoOfItsElements).
 var PlantPairInTable bool
@@ -436,7 +439,11 @@ func (p *pairs) classify() {
 			s := &r.Stmts[i]
 			for _, v := range s.Res {
 				konst(v)
-				if s.Mode == MWrapPair || p.inU(v) && p.above(v) {
+				// A VALUE THE RUNG HOLDS IN ℤ IS NO PAIR'S SEED (as a parameter of the big type is not, below): a division of a
+				// loop variable that starts past 2⁶⁴, a constant, is in U and the rung's BigInt; seeded, it made the loop variable a
+				// pair, whose initial value no pair holds (`loop v = 25! { … v / 10^8 … }` refused on the browser).
+				// PlantPairSeedOfBig seeds it again (TestALoopFromAConstantPastUIsTheIntegers).
+				if s.Mode == MWrapPair || p.inU(v) && p.above(v) && (f.Types[v] != core.BigType || PlantPairSeedOfBig) {
 					p.pair[v] = true
 				}
 			}
@@ -449,7 +456,7 @@ func (p *pairs) classify() {
 				body := s.Sub[0]
 				edge(s.Args, recv{vs: body.Params})
 				for _, x := range body.Params {
-					if p.inU(x) && p.above(x) {
+					if p.inU(x) && p.above(x) && (f.Types[x] != core.BigType || PlantPairSeedOfBig) {
 						p.pair[x] = true
 					}
 				}

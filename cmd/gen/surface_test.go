@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/eval"
 	"os"
 	"path/filepath"
 	"strings"
@@ -155,6 +156,7 @@ func TestARuleAtTheBoundaryIsItsExtension(t *testing.T) {
 // its argument, and fact(30) is refused naming it. THE PLANTED FAULT skips a statement's
 // arguments: the verifier's W5 refuses it in its own words.
 func TestABigValueAtAWordParameterIsRefusedInTheProgramsTerms(t *testing.T) {
+	everyLoopCode(t)
 	// a host statement's word parameter: Go's map store `m[k] = v`, v ∈ go.Word
 	// (io.print_int took every integer since ADR 0147, and was this test's
 	// statement before)
@@ -192,4 +194,13 @@ func TestTheDiagnosticsAreInJ(t *testing.T) {
 			t.Errorf("%s: %v\n  want %q and not %q", what, err, c.want, c.not)
 		}
 	}
+}
+
+// everyLoopCode stages every loop as code for the test (ADR 0217's fuel 0): a witness whose program's loops read only literals,
+// and whose subject is what the decision does with such a loop, would otherwise see it run by staging.
+func everyLoopCode(t *testing.T) {
+	t.Helper()
+	was := eval.StaticLoopFuel
+	eval.StaticLoopFuel = 0
+	t.Cleanup(func() { eval.StaticLoopFuel = was })
 }

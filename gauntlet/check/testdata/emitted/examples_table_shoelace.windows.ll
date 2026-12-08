@@ -2,11 +2,7 @@
 
 target triple = "x86_64-pc-windows-msvc"
 
-@orotbl31b3e61344c3e4d_i8 = private unnamed_addr constant { i64, [4 x i8] } { i64 4, [4 x i8] [i8 0, i8 0, i8 5, i8 5] }, align 8
 @orotbl4568ab18181c7f18_i8 = private unnamed_addr constant { i64, [1 x i8] } { i64 1, [1 x i8] [i8 10] }, align 8
-@orotbl500d6036e6fe0c5d_i8 = private unnamed_addr constant { i64, [4 x i8] } { i64 4, [4 x i8] [i8 0, i8 5, i8 5, i8 0] }, align 8
-@orotbl6d453723f37f50bd_i8 = private unnamed_addr constant { i64, [3 x i8] } { i64 3, [3 x i8] [i8 0, i8 4, i8 0] }, align 8
-@orotbla8121502736b4c4a_i8 = private unnamed_addr constant { i64, [3 x i8] } { i64 3, [3 x i8] [i8 0, i8 0, i8 3] }, align 8
 declare dllimport i32 @HeapFree(ptr, i32, ptr)
 declare dllimport i32 @VirtualFree(ptr, i64, i32)
 declare dllimport i32 @WriteFile(ptr, ptr, i32, ptr, ptr)
@@ -19,88 +15,15 @@ declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [21 x i8] } { i64 20, [21 x i8] c"-9223372036854775808\00" }, align 8
 @.str.1 = private unnamed_addr constant { i64, [69 x i8] } { i64 68, [69 x i8] c"print_int: more than 20 digits, which the first arm sends to decimal\00" }, align 8
 
-define internal range(i64 -100, 101) i64 @"area~3884c1ef11"(i64 range(i64 3, 5) %v0, i64 range(i64 3, 5) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3, ptr nonnull dereferenceable(8) align 8 %v4, ptr nonnull dereferenceable(8) align 8 %v5) #0 {
+define range(i64 -50, 51) i64 @gen_main() #0 {
 entry:
-  %.s3 = alloca i64
-  %.s4 = alloca i64
-  %.s10 = alloca i1
-  %.s19 = alloca i64
-  %.s37 = alloca i64
-  store i64 0, ptr %.s3
-  store i64 0, ptr %.s4
-  br label %.head1
-.head1:
-  %v9 = load i64, ptr %.s3
-  %v10 = load i64, ptr %.s4
-  %v11 = icmp samesign slt i64 %v9, %v0
-  br i1 %v11, label %.then6, label %.else7
-.then6:
-  %v15 = icmp samesign slt i64 %v9, 1000
-  store i1 %v15, ptr %.s10
-  br label %.join8
-.else7:
-  store i1 false, ptr %.s10
-  br label %.join8
-.join8:
-  %v12 = load i1, ptr %.s10
-  br i1 %v12, label %.then11, label %.else12
-.then11:
-  %v22 = add nuw nsw i64 %v9, 1
-  %v23 = icmp samesign slt i64 %v22, %v1
-  br i1 %v23, label %.then15, label %.else16
-.then15:
-  %v27 = add nuw nsw i64 %v9, 1
-  store i64 %v27, ptr %.s19
-  br label %.join17
-.else16:
-  store i64 0, ptr %.s19
-  br label %.join17
-.join17:
-  %v24 = load i64, ptr %.s19
-  %.d20 = getelementptr inbounds i8, ptr %v2, i64 8
-  %.e21 = getelementptr inbounds i8, ptr %.d20, i64 %v9
-  %.b22 = load i8, ptr %.e21
-  %v30 = zext i8 %.b22 to i64
-  %.d23 = getelementptr inbounds i8, ptr %v3, i64 8
-  %.e24 = getelementptr inbounds i8, ptr %.d23, i64 %v9
-  %.b25 = load i8, ptr %.e24
-  %v31 = zext i8 %.b25 to i64
-  %.d26 = getelementptr inbounds i8, ptr %v4, i64 8
-  %.e27 = getelementptr inbounds i8, ptr %.d26, i64 %v24
-  %.b28 = load i8, ptr %.e27
-  %v32 = zext i8 %.b28 to i64
-  %.d29 = getelementptr inbounds i8, ptr %v5, i64 8
-  %.e30 = getelementptr inbounds i8, ptr %.d29, i64 %v24
-  %.b31 = load i8, ptr %.e30
-  %v33 = zext i8 %.b31 to i64
-  %v35 = add nuw nsw i64 %v9, 1
-  %v36 = mul nuw nsw i64 %v30, %v33
-  %v37 = add nsw i64 %v10, %v36
-  %v38 = mul nuw nsw i64 %v32, %v31
-  %v39 = sub nsw i64 %v37, %v38
-  store i64 %v35, ptr %.s3
-  store i64 %v39, ptr %.s4
-  br label %.head1
-.else12:
-  store i64 %v10, ptr %.s37
-  br label %.exit2
-.exit2:
-  %v8 = load i64, ptr %.s37
-  ret i64 %v8
+  %v1 = call i64 @"io.print_int#kept"(i64 12)
+  %v3 = call i64 @"io.print_int#kept"(i64 50)
+  %v5 = call i64 @"io.print_int#kept"(i64 -50)
+  ret i64 %v5
 }
 
-define range(i64 -100, 101) i64 @gen_main() #0 {
-entry:
-  %v6 = call i64 @"area~3884c1ef11"(i64 3, i64 3, ptr @orotbl6d453723f37f50bd_i8, ptr @orotbla8121502736b4c4a_i8, ptr @orotbl6d453723f37f50bd_i8, ptr @orotbla8121502736b4c4a_i8)
-  %v7 = call i64 @"io.print_int#kept"(i64 %v6)
-  %v14 = call i64 @"area~3884c1ef11"(i64 4, i64 4, ptr @orotbl500d6036e6fe0c5d_i8, ptr @orotbl31b3e61344c3e4d_i8, ptr @orotbl500d6036e6fe0c5d_i8, ptr @orotbl31b3e61344c3e4d_i8)
-  %v15 = call i64 @"io.print_int#kept"(i64 %v14)
-  %v22 = call i64 @"area~3884c1ef11"(i64 4, i64 4, ptr @orotbl31b3e61344c3e4d_i8, ptr @orotbl500d6036e6fe0c5d_i8, ptr @orotbl31b3e61344c3e4d_i8, ptr @orotbl500d6036e6fe0c5d_i8)
-  %v23 = call i64 @"io.print_int#kept"(i64 %v22)
-  ret i64 %v23
-}
-
-define internal range(i64 -100, 101) i64 @"io.print_int#kept"(i64 range(i64 -100, 101) %v0) #0 {
+define internal range(i64 -50, 51) i64 @"io.print_int#kept"(i64 range(i64 -50, 51) %v0) #0 {
 entry:
   %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
   ret i64 %v0
@@ -734,7 +657,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~df97c2e259"(i64 range(i64 -100, 101) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~bb5a38c9f9"(i64 range(i64 -50, 51) %v0) #0 {
 entry:
   %.s7 = alloca ptr
   %.s11 = alloca i64
@@ -868,7 +791,7 @@ entry:
   ret ptr %v7
 }
 
-define internal i1 @"win/print.print_int#kept"(i64 range(i64 -100, 101) %v0) #0 {
+define internal i1 @"win/print.print_int#kept"(i64 range(i64 -50, 51) %v0) #0 {
 entry:
   %.s14 = alloca i1
   %.s36 = alloca i64
@@ -886,7 +809,7 @@ entry:
   %v2 = icmp slt i64 %v0, -9223372036854775808
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v4 = call ptr @"lang.render~df97c2e259"(i64 %v0)
+  %v4 = call ptr @"lang.render~bb5a38c9f9"(i64 %v0)
   %v5 = getelementptr i8, ptr %v4, i64 0
   %v6 = load i64, ptr %v5
   %v7 = call i64 @"win/print.write~eb54d58587"(ptr %v5)
@@ -907,7 +830,7 @@ entry:
   %v13 = load i1, ptr %.s14
   br i1 %v13, label %.then15, label %.else16
 .then15:
-  %v22 = call ptr @"lang.render~df97c2e259"(i64 %v0)
+  %v22 = call ptr @"lang.render~bb5a38c9f9"(i64 %v0)
   %v23 = getelementptr i8, ptr %v22, i64 0
   %v24 = load i64, ptr %v23
   %v25 = call i64 @"win/print.write~eb54d58587"(ptr %v23)

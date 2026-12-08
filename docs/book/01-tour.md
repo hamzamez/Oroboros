@@ -551,25 +551,17 @@ export fn main() {
 <!-- gen go docs/book/code/tour/grow.oro -->
 ```go
 func TourMain() *big.Int {
-    v2 := (big.NewInt(int64(3)))
-    var v4 int = 0
-    v5 := v2
-    for ; ; v4 = (v4 + 1) {
-        if (v4 < 7) {
-            v11 := (v5.Mul(v5, v5))
-            v5 = v11
-            continue
-        }
-        break
-    }
-    fmt.Println((v5.String()))
-    return v5
+    v13 := (oroTourBig0.String())
+    fmt.Println(v13)
+    return new(big.Int).Set(oroTourBig0)
 }
 ```
 
-The counter `i` is an `int` and the product a `*big.Int`, in one loop. Windows has no big-integer
-library to call, and prints the same 62 digits, computed by a table of 64-bit digits written in
-this language:
+Every value in that loop is written in the program, so the compiler runs the loop itself and the
+Go only prints the number, a `*big.Int` constant (§13.10: a loop whose values are all known is run
+while compiling). Read the 3 or the 7 from outside and the loop is Go's own, its counter `i` an
+`int` and its product a `*big.Int`. Windows has no big-integer library to call, and prints the
+same 62 digits from a table of 64-bit digits, written in this language:
 
 <!-- run windows docs/book/code/tour/grow.oro -->
 ```
@@ -779,35 +771,19 @@ export fn main() {
 <!-- gen go docs/book/code/tour/kept.oro -->
 ```go
 func TourMain() int {
-    var v3 int = 0
-    var v4 int = 0
-    for ; ; v4 = (v4 + 1) {
-        if (v4 < 10) {
-            v3 = (v3 + v4)
-            continue
-        }
-        break
-    }
-    fmt.Println((strconv.Itoa(v3)))
-    var v18 int = 0
-    var v19 int = 0
-    for ; ; v19 = (v19 + 1) {
-        if (v19 < 100) {
-            v18 = (v18 + v19)
-            continue
-        }
-        break
-    }
-    fmt.Println((strconv.Itoa(v18)))
-    v31 := (strconv.Itoa(10))
-    fmt.Println(v31)
+    v1 := (strconv.Itoa(45))
+    fmt.Println(v1)
+    v5 := (strconv.Itoa(4950))
+    fmt.Println(v5)
+    v9 := (strconv.Itoa(10))
+    fmt.Println(v9)
     return 10
 }
 ```
 
-On Go everything vanished. `triangle` was used twice and there are two loops, each with its own
-bound, 10 and 100, written into it. `twice` and its anonymous function are the constant 10.
-`io.print_int` is Go's own `strconv.Itoa` and `fmt.Println`.
+On Go everything vanished. Every value is known, so each call of `triangle` was run while
+compiling, its loop and all (§13.10), and is its answer, 45 or 4950. `twice` and its anonymous
+function are the constant 10. `io.print_int` is Go's own `strconv.Itoa` and `fmt.Println`.
 
 Windows has neither. There, `io.print_int` is a function written in this language, which turns an
 integer into digits and hands them to the system, and this program uses it three times:
@@ -960,42 +936,26 @@ export fn main() {
 <!-- gen go docs/book/code/tour/fact.oro -->
 ```go
 func TourMain() *big.Int {
-    var v3 int = 1071
-    var v4 int = 462
-    for {
-        if (v4 == 0) {
-            break
-        }
-        v3, v4 = v4, (v3 % v4)
-        continue
-    }
-    fmt.Println((strconv.Itoa(v3)))
-    v15 := (big.NewInt(int64(1)))
-    var v17 int = 1
-    v18 := v15
-    for ; ; v17 = (v17 + 1) {
-        if (v17 <= 30) {
-            v25 := (v18.Mul(v18, (big.NewInt(int64(v17)))))
-            v18 = v25
-            continue
-        }
-        break
-    }
-    fmt.Println((v18.String()))
-    return v18
+    v1 := (strconv.Itoa(21))
+    fmt.Println(v1)
+    v9 := (oroTourBig0.String())
+    fmt.Println(v9)
+    return new(big.Int).Set(oroTourBig0)
 }
 ```
 
 `gcd` is the oldest program in this book. It is Proposition 2 of Book VII of Euclid's *Elements*,
 written about 300 BC, and it has been run unchanged ever since. `fact` is the first one most of us
-wrote.
+wrote. Here both are given numbers the program writes, so the compiler runs both loops itself and
+the Go prints their answers (§13.10, a loop whose values are all known is run while compiling);
+called with numbers read at run time, each is a loop in the Go.
 
 Read a `loop` as a table. `loop i = 1, acc = 1` names the variables and their first values. Each
 arm is `guard -> what happens`, tried in order:
 
 - **`again(e₁, e₂)`** goes round, with the variables' next values, by position. All of them are
   given at once, so there is no half-updated state: `again(y, x % y)` is Euclid's step and needs no
-  temporary. Go got it as `v3, v4 = v4, (v3 % v4)`.
+  temporary. Go gets it, where `gcd`'s numbers come at run time, as `v3, v4 = v4, (v3 % v4)`.
 - **An arm without `again` leaves the loop, and its value is the loop's value.** That is `break`,
   with a result.
 

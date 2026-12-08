@@ -6,105 +6,83 @@ public final class examples_callbacks_horner.java {
     private static final byte[] orotblcef1671a06574f07_byte__ = new byte[]{3, -2, 0, 5, -1, 7};
 
 	public static long genMain() {
-		int v3 = 0;
-		long v4 = 0;
-		for (;; v3 = (v3 + 1)) {
-			final boolean v6 = (v3 < 6);
-			if (v6) {
-				final byte[] v8 = orotblcef1671a06574f07_byte__;
-				final int v9 = v8[v3];
-				final boolean v11 = (-1000000000 < v4);
-				final boolean v12 = (v11 && (v4 < 1000000000));
-				long v19 = 0;
-				if (v12) {
-					final long v23 = (v4 * 2);
-					final long v24 = (v23 + v9);
-					v19 = v24;
-				} else {
-					v19 = v4;
+		final String v1 = (Long.toString(89));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v1 + "\n");
+		long v5 = 0;
+		long v6 = 0;
+		for (;; v5 = (v5 + 1)) {
+			final boolean v8 = (v5 <= 9);
+			if (v8) {
+				int v15 = 0;
+				long v16 = 0;
+				for (;; v15 = (v15 + 1)) {
+					final boolean v18 = (v15 < 6);
+					if (v18) {
+						final byte[] v20 = orotblcef1671a06574f07_byte__;
+						final int v21 = v20[v15];
+						final boolean v23 = (-1000000000 < v16);
+						final boolean v24 = (v23 && (v16 < 1000000000));
+						long v31 = 0;
+						if (v24) {
+							final long v34 = (v16 * v5);
+							final long v35 = (v34 + v21);
+							v31 = v35;
+						} else {
+							v31 = v16;
+						}
+						v16 = v31;
+						continue;
+					}
+					break;
 				}
-				v4 = v19;
-				continue;
-			}
-			break;
-		}
-		final String v28 = (Long.toString(v4));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v28 + "\n");
-		long v32 = 0;
-		long v33 = 0;
-		for (;; v32 = (v32 + 1)) {
-			final boolean v35 = (v32 <= 9);
-			if (v35) {
 				int v42 = 0;
 				long v43 = 0;
 				for (;; v42 = (v42 + 1)) {
 					final boolean v45 = (v42 < 6);
-					if (v45) {
-						final byte[] v47 = orotblcef1671a06574f07_byte__;
-						final int v48 = v47[v42];
-						final boolean v50 = (-1000000000 < v43);
-						final boolean v51 = (v50 && (v43 < 1000000000));
-						long v58 = 0;
-						if (v51) {
-							final long v61 = (v43 * v32);
-							final long v62 = (v61 + v48);
-							v58 = v62;
-						} else {
-							v58 = v43;
-						}
-						v43 = v58;
-						continue;
-					}
-					break;
-				}
-				int v69 = 0;
-				long v70 = 0;
-				for (;; v69 = (v69 + 1)) {
-					final boolean v72 = (v69 < 6);
-					final boolean v73 = (v72 && (v69 < 9));
-					if (v73) {
-						int v85 = 0;
-						long v86 = 1;
-						for (;; v85 = (v85 + 1)) {
-							final int v88 = (5 - v69);
-							final boolean v89 = (v85 < v88);
-							final boolean v90 = (v89 && (v86 < 1000000));
-							if (v90) {
-								final long v104 = (v86 * v32);
-								v86 = v104;
+					final boolean v46 = (v45 && (v42 < 9));
+					if (v46) {
+						int v58 = 0;
+						long v59 = 1;
+						for (;; v58 = (v58 + 1)) {
+							final int v61 = (5 - v42);
+							final boolean v62 = (v58 < v61);
+							final boolean v63 = (v62 && (v59 < 1000000));
+							if (v63) {
+								final long v77 = (v59 * v5);
+								v59 = v77;
 								continue;
 							}
 							break;
 						}
-						final byte[] v107 = orotblcef1671a06574f07_byte__;
-						final int v108 = v107[v69];
-						final long v109 = (v108 * v86);
-						final long v110 = (v70 + v109);
-						v70 = v110;
+						final byte[] v80 = orotblcef1671a06574f07_byte__;
+						final int v81 = v80[v42];
+						final long v82 = (v81 * v59);
+						final long v83 = (v43 + v82);
+						v43 = v83;
 						continue;
 					}
 					break;
 				}
-				final boolean v111 = (v43 == v70);
-				final boolean v112 = (v111 && (v33 < 10));
-				long v121 = 0;
-				if (v112) {
-					final long v126 = (v33 + 1);
-					v121 = v126;
+				final boolean v84 = (v16 == v43);
+				final boolean v85 = (v84 && (v6 < 10));
+				long v94 = 0;
+				if (v85) {
+					final long v99 = (v6 + 1);
+					v94 = v99;
 				} else {
-					v121 = v33;
+					v94 = v6;
 				}
-				v33 = v121;
+				v6 = v94;
 				continue;
 			}
-			final String v128 = (Long.toString(v33));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v128 + "\n");
+			final String v101 = (Long.toString(v6));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v101 + "\n");
 			break;
 		}
-		final String v131 = (Long.toString(7));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v131 + "\n");
-		final String v134 = (Long.toString(2));
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v134 + "\n");
+		final String v104 = (Long.toString(7));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v104 + "\n");
+		final String v107 = (Long.toString(2));
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v107 + "\n");
 		return 2;
 	}
 

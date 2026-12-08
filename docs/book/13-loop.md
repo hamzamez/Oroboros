@@ -1041,7 +1041,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/zune-fixed.oro -->
 ```
-note: loop-main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: loop-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 ```
 
@@ -1122,16 +1122,19 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/ones.oro -->
 ```
-note: loop-main: 4 operation(s) in arbitrary precision
-note: loop-main: 2 of 2 integer operations bounded; 0 of 1 loop(s) proven terminating
+note: loop-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 ```
 
 3¹⁰⁰⁰ is a number of 1585 bits, held exactly (chapter 7), and 758 of them are ones. The measure
 is the number of ones in `x`: each trip removes one, so the loop runs exactly that many times and
-stops. The compiler counts the loop as not proven, because its check compares sizes of values,
-and the number of ones in a 1585-bit number is not a size it knows how to read. The loop is
-right, and the count is honest about who proved it: you did.
+stops. The compiler's own check could not see it: it compares sizes of values, and the number of
+ones in a 1585-bit number is not a size it knows how to read. Here it does not need to. Both
+calls give `ones` a number the program wrote, so every value the loop takes is known while
+compiling, and the compiler runs the loop itself (§13.10): a run that ends is a proof that the
+loop ends from that start, and the Go it prints is two `Println`s of 8 and 758. Given a number
+read at run time, the same loop is code again, and counted not proven: the loop is right, and
+the count is honest about who proved it, you.
 
 ---
 
@@ -1223,7 +1226,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/digitsums.oro -->
 ```
-note: loop-main: 6 of 6 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: loop-main: 0 of 0 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
 ```
 
@@ -1232,11 +1235,11 @@ outer loop. Both loops stop, `m / 10` shrinking `m` and `i` climbing to 1000.
 
 ---
 
-## 13.10 A loop is where staging stops
+## 13.10 Where staging stops in a loop
 
 Chapters 2 to 5 had a refrain: the compiler runs the program, and whatever it knows, it computes.
-A call of a known function is made, an `if` on a known condition picks its branch. A loop is the
-exception.
+A call of a known function is made, an `if` on a known condition picks its branch. A loop too,
+up to a point, and the point is the subject of this section.
 
 <!-- file docs/book/code/loop/static.oro -->
 ```go
@@ -1261,25 +1264,22 @@ func LoopOnce(v0 int) int {
 }
 
 func LoopThree() int {
-    var v3 int = 0
-    var v4 int = 0
-    for ; ; v3 = (v3 + 1) {
-        if (v3 < 3) {
-            v4 = (v4 + v3)
-            continue
-        }
-        break
-    }
-    return v4
+    return 3
 }
 ```
 
-Everything about `three` is known: it goes round three times and its answer is 3. The
-emitted Go is a loop all the same. **The compiler does not run loops.** A loop is the
-construct that says "this part is for the machine". If the compiler ran loops, compiling a
-program could take as long as running it, or never finish (think of `stuck`). What it does with
-a loop is go through the body once or twice, with the variables unknown, to find out which of
-them an `again` really changes, and write the loop down.
+Everything about `three` is known: it goes round three times and its answer is 3, and the
+emitted Go is `return 3`. **A loop whose every value is known is run while compiling**, round
+after round, as anything else known is computed. The danger is plain: compiling could take as
+long as running, or never finish (think of `stuck`). The answer is the run itself. A run that
+reaches its exit is a proof that the loop ends from where it started, which is all that is
+asked; so the compiler gives a loop 4,096 rounds, and one that has not reached its exit by then,
+or that meets a value it cannot know (a parameter, something read), is written down as a loop,
+exactly as it would have been. Nothing is lost but the work, which is then the machine's.
+
+What it does with a loop it writes down is go through the body once or twice, with the
+variables unknown, to find out which of them an `again` really changes, and write the loop
+down.
 
 `once` shows the other edge. A `loop` in which nothing says `again` is not a loop: it is a
 block that binds `i` and gives an answer, and it is run like one.

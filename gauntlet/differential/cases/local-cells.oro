@@ -2,6 +2,7 @@
 // written only on some iterations. The loader translates them into loop
 // variables, so every target computes what a loop variable would.
 // expect: 0 1 1003 4505
+// opaque
 // inputs: 0 1 5 10
 // total = 0 + 1 + … + (n−1), evens = the even i below n; the answer packs both,
 // total·100 + evens: n = 5 gives 10 and 3, n = 10 gives 45 and 5.

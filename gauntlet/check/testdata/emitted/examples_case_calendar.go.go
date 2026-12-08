@@ -6,79 +6,10 @@ import "fmt"
 import "strconv"
 
 func GenMain() string {
-	var v5 int = 0
-	var v6 int = 0
-	var v7 int = 0
-	for ; ; v5 = (v5 + 1) {
-		if (v5 < 372) {
-			v16 := (2000 + (v5 / 12))
-			v20 := ((v5 % 12) + 1)
-			var v23 int
-			if (v20 < 3) {
-				v23 = (v16 - 1)
-			} else {
-				v23 = v16
-			}
-			var v30 int
-			if (v20 < 3) {
-				v30 = (v20 + 12)
-			} else {
-				v30 = v20
-			}
-			v36 := (v23 % 100)
-			v38 := (v23 / 100)
-			var v61 int
-			if (((((((13 + ((13 * (v30 + 1)) / 5)) + v36) + (v36 >> 2)) + (v38 >> 2)) + (5 * v38)) % 7) == 6) {
-				v61 = 1
-			} else {
-				v61 = 0
-			}
-			v70 := ((v5 % 12) + 1)
-			v74 := (2000 + (v5 / 12))
-			v77 := ((v70 == 2) && ((((v74 & 3) == 0) && (!((v74 % 100) == 0))) || ((v74 % 400) == 0)))
-			var v105 int
-			if v77 {
-				v105 = 29
-			} else {
-				var v110 int
-				if (v70 == 2) {
-					v110 = 28
-				} else {
-					var v116 int
-					if (v70 == 4) {
-						v116 = 30
-					} else {
-						var v122 int
-						if (v70 == 6) {
-							v122 = 30
-						} else {
-							var v128 int
-							if (v70 == 9) {
-								v128 = 30
-							} else {
-								var v134 int
-								if (v70 == 11) {
-									v134 = 30
-								} else {
-									v134 = 31
-								}
-								v128 = v134
-							}
-							v122 = v128
-						}
-						v116 = v122
-					}
-					v110 = v116
-				}
-				v105 = v110
-			}
-			v6, v7 = (v6 + v61), (v7 + v105)
-			continue
-		}
-		break
-	}
-	fmt.Println((strconv.Itoa(v6)))
-	fmt.Println((strconv.Itoa(v7)))
+	v1 := (strconv.Itoa(53))
+	fmt.Println(v1)
+	v5 := (strconv.Itoa(11323))
+	fmt.Println(v5)
 	fmt.Println("Monday")
 	fmt.Println("Friday")
 	return "Friday"

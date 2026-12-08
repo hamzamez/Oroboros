@@ -1007,11 +1007,11 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands. **5,613 of 5,615**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands. **5,409 of 5,411**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,221 of 1,308** loops proven to terminate (size-change termination). Per instance, the count before 5(c), it was
+  **1,224 of 1,308** loops proven to terminate (size-change termination). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
-  14,349 and 2,128 of 2,446. The 87 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08): 24 Stein's and popcount's loops over numerals, whose
+  14,349 and 2,128 of 2,446. The 84 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
   measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 12 `words`' scans and map; 9
   `freq`'s; 8 the probes of the language's map on windows (`twosum`, `collatz`, G3's and G4's); 10 windows `os` and `io`
   cell loops and 4 Go `os` reads, whose progress is a count the host returns; 4 binary search's, whose measure hi − lo
@@ -1120,7 +1120,7 @@ option (b), jswitch5b-2026-10-16).
 - **Effects are a side condition on β** (ADR 0010, [effects.md](docs/spec/effects.md)): a purity bit per
   primitive, impure by default; an impure argument is let-bound, never substituted. **β counts
   evaluations in {0, 1, ω}** (ADR 0071): a pure argument is substituted when evaluated at most once.
-- **Iteration is `loop x = z { φ -> again(…); else -> r }`** (ADR 0015). `again` is a jump in a tail: an
+- **Iteration is `loop x = z { φ -> again(…); else -> r }`** (ADR 0015); a loop whose state stays static is run by staging, its run its proof (ADR 0217). `again` is a jump in a tail: an
   arm's body, a block's end, a host call's continuation (ADR 0027), a `try` or `expect` success arm
   (ADR 0041), each arm of a `case` or an `if` in a tail (ADR 0076, 0202), the body of a tuple pattern over a loop in a
   tail (ADR 0139); never inside an expression. In the reader the rule is a sort. Every walker of a clause chain
@@ -1516,6 +1516,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | Legality per instance, representation per shape: legality decided on each entry inlined; on LLVM a definition of several calls of one class in one entry (the word's values, no truth value read) kept as one function at the hull of its calls' facts; the entry staged again deciding nothing, its claims believed, its operations held by their application's node, its kept calls owing nothing; P4's net and the first staging continued where anything fails | [0214](docs/decisions/0214-legality-per-instance-representation-per-shape.md) |
 | A map's table grows with its contents, its capacity a bound: `map-grow` before each insert's claim, doubling past load ½ from at most 16 slots and never past `os.max_len`, a move to the release pass; a block whose fresh buffer result is stored into after it is not outlined | [0215](docs/decisions/0215-a-maps-table-grows-with-its-contents.md) |
 | A map value into a buffer is its copy, the host's clone (Go `maps.Clone`, the JVM's copy constructor, a JavaScript `Map`; the LLVM layer's table and its keys copied), made at the first store into a cell holding it; a live map's table a buffer | [0216](docs/decisions/0216-a-map-value-into-a-buffer-is-its-copy.md) |
+| A loop whose state stays static is run by staging, Fᵏ(s₀): the run, a finite trace to an exit, is the proof it ends from s₀; the fuel (4,096 rounds) the compile's budget, past it the loop is code; its invariant decided at each state, a refused round left to the loop as code; counted proven | [0217](docs/decisions/0217-a-loop-whose-state-stays-static-is-run-by-staging.md) |
 
 ## Build commands
 

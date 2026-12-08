@@ -33,6 +33,7 @@
 // JavaScript holds U as two 32-bit digits (ir/pairs.go): x's order against 2^63
 // is theirs, and x, whose division by 3 they do not compute, is BigInt (ADR 0151).
 //
+// opaque
 // inputs: 1 2 3 7
 // expect: 19426835 239748576 998107577 100404562
 fn next(s ∈ 0..2^32-1) (0..2^32-1) { (1664525 * s + 1013904223) % (2^32) }

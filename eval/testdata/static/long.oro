@@ -1,0 +1,10 @@
+// A static loop longer than the fuel is staged as code: its run is not tried past the compile's budget (ADR 0217 item 3).
+use io
+
+export fn main() {
+    n = loop i = 0, s = 0 {
+        i < 100000 -> again(i + 1, (s + i) % 1000)
+        else -> s
+    }
+    io.print_int(n)
+}

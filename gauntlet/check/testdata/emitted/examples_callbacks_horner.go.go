@@ -8,80 +8,64 @@ import "strconv"
 var oroGentblcef1671a06574f07___int8 = []int8{3, -2, 0, 5, -1, 7}
 
 func GenMain() int {
-	var v3 int = 0
-	var v4 int = 0
-	for ; ; v3 = (v3 + 1) {
-		if (v3 < 6) {
-			v8 := oroGentblcef1671a06574f07___int8
-			v9 := int(v8[v3])
-			var v19 int
-			if ((-1000000000 < v4) && (v4 < 1000000000)) {
-				v19 = ((v4 * 2) + v9)
-			} else {
-				v19 = v4
-			}
-			v4 = v19
-			continue
-		}
-		break
-	}
-	fmt.Println((strconv.Itoa(v4)))
-	var v33 int = 0
-	var v34 int = 0
-	for ; ; v33 = (v33 + 1) {
-		if (v33 <= 9) {
-			var v43 int = 0
-			var v44 int = 0
-			for ; ; v43 = (v43 + 1) {
-				if (v43 < 6) {
-					v48 := oroGentblcef1671a06574f07___int8
-					v49 := int(v48[v43])
-					var v59 int
-					if ((-1000000000 < v44) && (v44 < 1000000000)) {
-						v59 = ((v44 * v33) + v49)
+	v1 := (strconv.Itoa(89))
+	fmt.Println(v1)
+	var v6 int = 0
+	var v7 int = 0
+	for ; ; v6 = (v6 + 1) {
+		if (v6 <= 9) {
+			var v16 int = 0
+			var v17 int = 0
+			for ; ; v16 = (v16 + 1) {
+				if (v16 < 6) {
+					v21 := oroGentblcef1671a06574f07___int8
+					v22 := int(v21[v16])
+					var v32 int
+					if ((-1000000000 < v17) && (v17 < 1000000000)) {
+						v32 = ((v17 * v6) + v22)
 					} else {
-						v59 = v44
+						v32 = v17
 					}
-					v44 = v59
+					v17 = v32
 					continue
 				}
 				break
 			}
-			var v70 int = 0
-			var v71 int = 0
-			for ; ; v70 = (v70 + 1) {
-				if ((v70 < 6) && (v70 < 9)) {
-					var v86 int = 0
-					var v87 int = 1
-					for ; ; v86 = (v86 + 1) {
-						if ((v86 < (5 - v70)) && (v87 < 1000000)) {
-							v87 = (v87 * v33)
+			var v43 int = 0
+			var v44 int = 0
+			for ; ; v43 = (v43 + 1) {
+				if ((v43 < 6) && (v43 < 9)) {
+					var v59 int = 0
+					var v60 int = 1
+					for ; ; v59 = (v59 + 1) {
+						if ((v59 < (5 - v43)) && (v60 < 1000000)) {
+							v60 = (v60 * v6)
 							continue
 						}
 						break
 					}
-					v108 := oroGentblcef1671a06574f07___int8
-					v71 = (v71 + (int(v108[v70]) * v87))
+					v81 := oroGentblcef1671a06574f07___int8
+					v44 = (v44 + (int(v81[v43]) * v60))
 					continue
 				}
 				break
 			}
-			var v122 int
-			if ((v44 == v71) && (v34 < 10)) {
-				v122 = (v34 + 1)
+			var v95 int
+			if ((v17 == v44) && (v7 < 10)) {
+				v95 = (v7 + 1)
 			} else {
-				v122 = v34
+				v95 = v7
 			}
-			v34 = v122
+			v7 = v95
 			continue
 		}
-		fmt.Println((strconv.Itoa(v34)))
+		fmt.Println((strconv.Itoa(v7)))
 		break
 	}
-	v133 := (strconv.Itoa(7))
-	fmt.Println(v133)
-	v137 := (strconv.Itoa(2))
-	fmt.Println(v137)
+	v106 := (strconv.Itoa(7))
+	fmt.Println(v106)
+	v110 := (strconv.Itoa(2))
+	fmt.Println(v110)
 	return 2
 }
 

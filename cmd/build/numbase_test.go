@@ -11,6 +11,7 @@ import (
 // numerator is bounded by Horner's recurrence (ir/trip.go, Theorem 3), so it is a word's and its rational a scaled
 // word's; a digit outside the base is refused where the numeral is written.
 func TestANumeralInABase(t *testing.T) {
+	everyLoopCode(t)
 	src := func(digits, places string) string {
 		return `use io
 use num

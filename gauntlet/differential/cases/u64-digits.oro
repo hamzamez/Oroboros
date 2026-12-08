@@ -14,6 +14,7 @@
 // JavaScript holds U as two 32-bit digits (ir/pairs.go), which have no division
 // by 10, so v is BigInt there, the whole loop with it (ADR 0151).
 //
+// opaque
 // inputs: 0 1 7 13 99 100
 // expect: 87 86 89 83 87 86
 fn near_top(n ∈ 0..100) (0..2^64-1) { (2^64-1) - n }

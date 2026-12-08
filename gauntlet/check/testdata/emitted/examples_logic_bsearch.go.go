@@ -5,80 +5,15 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl522d20cb2a249e41___byte = []byte{1, 3, 5, 8, 13, 21}
-
 func GenMain() int {
 	v1 := (strconv.Itoa(3))
 	fmt.Println(v1)
-	var v8 int = 0
-	var v9 int = 6
-	var v10 int = 3
-	var v7 int
-	for {
-		if ((v8 < 0) || ((v8 >= v9) || ((v9 > 6) || ((v10 < v8) || (v10 >= v9))))) {
-			v7 = -1
-			break
-		}
-		v58 := oroGentbl522d20cb2a249e41___byte
-		if (int(v58[v10]) < 1) {
-			v8, v10 = (v10 + 1), ((v10 + 1) + ((v9 - (v10 + 1)) >> 1))
-			continue
-		}
-		v74 := oroGentbl522d20cb2a249e41___byte
-		if (int(v74[v10]) > 1) {
-			v9, v10 = v10, (v8 + ((v10 - v8) >> 1))
-			continue
-		}
-		v7 = v10
-		break
-	}
-	fmt.Println((strconv.Itoa(v7)))
-	var v91 int = 0
-	var v92 int = 6
-	var v93 int = 3
-	var v90 int
-	for {
-		if ((v91 < 0) || ((v91 >= v92) || ((v92 > 6) || ((v93 < v91) || (v93 >= v92))))) {
-			v90 = -1
-			break
-		}
-		v141 := oroGentbl522d20cb2a249e41___byte
-		if (int(v141[v93]) < 21) {
-			v91, v93 = (v93 + 1), ((v93 + 1) + ((v92 - (v93 + 1)) >> 1))
-			continue
-		}
-		v157 := oroGentbl522d20cb2a249e41___byte
-		if (int(v157[v93]) > 21) {
-			v92, v93 = v93, (v91 + ((v93 - v91) >> 1))
-			continue
-		}
-		v90 = v93
-		break
-	}
-	fmt.Println((strconv.Itoa(v90)))
-	var v174 int = 0
-	var v175 int = 6
-	var v176 int = 3
-	var v173 int
-	for {
-		if ((v174 < 0) || ((v174 >= v175) || ((v175 > 6) || ((v176 < v174) || (v176 >= v175))))) {
-			v173 = -1
-			break
-		}
-		v224 := oroGentbl522d20cb2a249e41___byte
-		if (int(v224[v176]) < 4) {
-			v174, v176 = (v176 + 1), ((v176 + 1) + ((v175 - (v176 + 1)) / 2))
-			continue
-		}
-		v240 := oroGentbl522d20cb2a249e41___byte
-		if (int(v240[v176]) > 4) {
-			v175, v176 = v176, (v174 + ((v176 - v174) >> 1))
-			continue
-		}
-		v173 = v176
-		break
-	}
-	fmt.Println((strconv.Itoa(v173)))
-	return v173
+	v5 := (strconv.Itoa(0))
+	fmt.Println(v5)
+	v9 := (strconv.Itoa(5))
+	fmt.Println(v9)
+	v13 := (strconv.Itoa(-1))
+	fmt.Println(v13)
+	return -1
 }
 

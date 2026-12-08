@@ -7,6 +7,7 @@
 // its own bignum's product, and the answers were computed by Python's.
 //
 // expect: 724095108 44503966 357319709 508393940 995847928 921519971 583103839 328888809 775788203
+// opaque
 // inputs: 0 1 2 3 4 5 6 7 8
 fn ones(k ∈ 0..2000) (Nat) {
     loop x = 0, i = 0 { i >= k -> x; else -> again(x * 4294967296 * 4294967296 + 18446744073709551615, i + 1) }

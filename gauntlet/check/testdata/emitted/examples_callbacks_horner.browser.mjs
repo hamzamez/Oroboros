@@ -3,56 +3,45 @@
 const orotblcef1671a06574f07_Int8Array = Int8Array.of(3, -2, 0, 5, -1, 7);
 
 export function genMain() {
-	let v3 = 0;
-	let v4 = 0;
-	for (;; v3 = (v3 + 1)) {
-		if ((v3 < 6)) {
-			const v8 = orotblcef1671a06574f07_Int8Array;
-			const v9 = v8[v3];
-			v4 = (((-1000000000 < v4) && (v4 < 1000000000)) ? ((v4 * 2) + v9) : v4);
-			continue;
-		}
-		break;
-	}
-	console.log((String(v4)));
-	let v32 = 0;
-	let v33 = 0;
-	for (;; v32 = (v32 + 1)) {
-		if ((v32 <= 9)) {
-			let v42 = 0;
-			let v43 = 0;
-			for (;; v42 = (v42 + 1)) {
-				if ((v42 < 6)) {
-					const v47 = orotblcef1671a06574f07_Int8Array;
-					const v48 = v47[v42];
-					v43 = (((-1000000000 < v43) && (v43 < 1000000000)) ? ((v43 * v32) + v48) : v43);
+	console.log((String(89)));
+	let v5 = 0;
+	let v6 = 0;
+	for (;; v5 = (v5 + 1)) {
+		if ((v5 <= 9)) {
+			let v15 = 0;
+			let v16 = 0;
+			for (;; v15 = (v15 + 1)) {
+				if ((v15 < 6)) {
+					const v20 = orotblcef1671a06574f07_Int8Array;
+					const v21 = v20[v15];
+					v16 = (((-1000000000 < v16) && (v16 < 1000000000)) ? ((v16 * v5) + v21) : v16);
 					continue;
 				}
 				break;
 			}
-			let v69 = 0;
-			let v70 = 0;
-			for (;; v69 = (v69 + 1)) {
-				if (((v69 < 6) && (v69 < 9))) {
-					let v85 = 0;
-					let v86 = 1;
-					for (;; v85 = (v85 + 1)) {
-						if (((v85 < (5 - v69)) && (v86 < 1000000))) {
-							v86 = (v86 * v32);
+			let v42 = 0;
+			let v43 = 0;
+			for (;; v42 = (v42 + 1)) {
+				if (((v42 < 6) && (v42 < 9))) {
+					let v58 = 0;
+					let v59 = 1;
+					for (;; v58 = (v58 + 1)) {
+						if (((v58 < (5 - v42)) && (v59 < 1000000))) {
+							v59 = (v59 * v5);
 							continue;
 						}
 						break;
 					}
-					const v107 = orotblcef1671a06574f07_Int8Array;
-					v70 = (v70 + (v107[v69] * v86));
+					const v80 = orotblcef1671a06574f07_Int8Array;
+					v43 = (v43 + (v80[v42] * v59));
 					continue;
 				}
 				break;
 			}
-			v33 = (((v43 === v70) && (v33 < 10)) ? (v33 + 1) : v33);
+			v6 = (((v16 === v43) && (v6 < 10)) ? (v6 + 1) : v6);
 			continue;
 		}
-		console.log((String(v33)));
+		console.log((String(v6)));
 		break;
 	}
 	console.log((String(7)));

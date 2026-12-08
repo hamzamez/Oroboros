@@ -180,6 +180,7 @@ func TestALeafIsWrittenBackOnlyWhereItChanged(t *testing.T) {
 // nothing makes an `array`, and the proof stands, the global's facts its literal's. With only its declared type's facts (the
 // fault), the invariant is not proven and the program is refused.
 func TestATableOfConstantsIsStaticData(t *testing.T) {
+	everyLoopCode(t)
 	for _, target := range []string{"go", "windows"} {
 		us, err := compileWith(target, "../docs/book/code/claims/max.oro", "", "a", false, nil)
 		if err != nil {
@@ -244,4 +245,13 @@ func TestATableReadIsLiftedLikeAConstant(t *testing.T) {
 	if apart := n(); lifted >= apart {
 		t.Errorf("parse is %d functions lifted and %d with each table kept inside its block: the lift shares none", lifted, apart)
 	}
+}
+
+// everyLoopCode stages every loop as code for the test (ADR 0217's fuel 0): a witness whose program's loops read only literals,
+// and whose subject is what the decision does with such a loop, would otherwise see it run by staging.
+func everyLoopCode(t *testing.T) {
+	t.Helper()
+	was := eval.StaticLoopFuel
+	eval.StaticLoopFuel = 0
+	t.Cleanup(func() { eval.StaticLoopFuel = was })
 }

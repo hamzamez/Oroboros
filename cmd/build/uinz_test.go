@@ -13,6 +13,7 @@ import (
 // refused on every target with a word ("only a value in the signed word widens"); constants of U escaped it only by being ℤ.
 // PlantUNoInclusion refuses it again.
 func TestTheUnsignedWordIsIncludedInZ(t *testing.T) {
+	everyLoopCode(t)
 	const src = "use io\n" +
 		"fn h(n ∈ 0..255) (0..2^64-1) {\n" +
 		"    loop i = 0, x = 0xCBF29CE484222325 {\n" +

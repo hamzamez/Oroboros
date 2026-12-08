@@ -5,72 +5,13 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl31b3e61344c3e4d___byte = []byte{0, 0, 5, 5}
-var oroGentbl500d6036e6fe0c5d___byte = []byte{0, 5, 5, 0}
-var oroGentbl6d453723f37f50bd___byte = []byte{0, 4, 0}
-var oroGentbla8121502736b4c4a___byte = []byte{0, 0, 3}
-
 func GenMain() int {
-	var v3 int = 0
-	var v4 int = 0
-	for ; ; v3 = (v3 + 1) {
-		if ((v3 < 3) && (v3 < 1000)) {
-			var v20 int
-			if ((v3 + 1) < 3) {
-				v20 = (v3 + 1)
-			} else {
-				v20 = 0
-			}
-			v26 := oroGentbl6d453723f37f50bd___byte
-			v27 := oroGentbla8121502736b4c4a___byte
-			v30 := oroGentbl6d453723f37f50bd___byte
-			v31 := oroGentbla8121502736b4c4a___byte
-			v4 = ((v4 + (int(v26[v3]) * int(v31[v20]))) - (int(v30[v20]) * int(v27[v3])))
-			continue
-		}
-		break
-	}
-	fmt.Println((strconv.Itoa(v4)))
-	var v46 int = 0
-	var v47 int = 0
-	for ; ; v46 = (v46 + 1) {
-		if ((v46 < 4) && (v46 < 1000)) {
-			var v63 int
-			if ((v46 + 1) < 4) {
-				v63 = (v46 + 1)
-			} else {
-				v63 = 0
-			}
-			v69 := oroGentbl500d6036e6fe0c5d___byte
-			v70 := oroGentbl31b3e61344c3e4d___byte
-			v73 := oroGentbl500d6036e6fe0c5d___byte
-			v74 := oroGentbl31b3e61344c3e4d___byte
-			v47 = ((v47 + (int(v69[v46]) * int(v74[v63]))) - (int(v73[v63]) * int(v70[v46])))
-			continue
-		}
-		break
-	}
-	fmt.Println((strconv.Itoa(v47)))
-	var v89 int = 0
-	var v90 int = 0
-	for ; ; v89 = (v89 + 1) {
-		if ((v89 < 4) && (v89 < 1000)) {
-			var v106 int
-			if ((v89 + 1) < 4) {
-				v106 = (v89 + 1)
-			} else {
-				v106 = 0
-			}
-			v112 := oroGentbl31b3e61344c3e4d___byte
-			v113 := oroGentbl500d6036e6fe0c5d___byte
-			v116 := oroGentbl31b3e61344c3e4d___byte
-			v117 := oroGentbl500d6036e6fe0c5d___byte
-			v90 = ((v90 + (int(v112[v89]) * int(v117[v106]))) - (int(v116[v106]) * int(v113[v89])))
-			continue
-		}
-		break
-	}
-	fmt.Println((strconv.Itoa(v90)))
-	return v90
+	v1 := (strconv.Itoa(12))
+	fmt.Println(v1)
+	v5 := (strconv.Itoa(50))
+	fmt.Println(v5)
+	v9 := (strconv.Itoa(-50))
+	fmt.Println(v9)
+	return -50
 }
 

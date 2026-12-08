@@ -5,6 +5,7 @@
 // wrapping operators (`Math.imul` on JavaScript, the 64-bit word elsewhere)
 // and reduced by `& (2^32 − 1)`. The expected values are Python's.
 //
+// opaque
 // inputs: 0 1 7 100 255
 // expect: 2172928100 1210915922 2724907374 2847905932 3551467230
 fn data(n ∈ 0..255) (Array(0..255)) { array { (n * 31 + k * 7 + k * k % 13) mod 256 : k ∈ 0..63 } }

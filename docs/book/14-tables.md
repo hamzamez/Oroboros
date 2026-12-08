@@ -1329,23 +1329,17 @@ export fn main() {
 func TablesMain() int {
     v1 := (strconv.Itoa(49))
     fmt.Println(v1)
-    var v7 int = 0
-    var v8 int = 0
-    for ; ; v7 = (v7 + 1) {
-        if (v7 < 10) {
-            v8 = (v8 + (v7 * v7))
-            continue
-        }
-        break
-    }
-    fmt.Println((strconv.Itoa(v8)))
-    return v8
+    v5 := (strconv.Itoa(285))
+    fmt.Println(v5)
+    return 285
 }
 ```
 
 `t[i].area` reads a record out of a table and a part out of the record. And look at what ran:
-no table at all, and no `side`. §14.5's rule took no memory, the loop asked only for `area`, and
-`k * k` was computed where it was read. A table of records written as a list of values,
+no table at all, no `side`, and no loop. Every value is known, so the compiler ran `total`'s
+loop itself (chapter 13 §13.10) and printed 285; given a table it cannot know, the loop is code,
+and §14.5's rule still takes no memory: the loop asks only for `area`, and `k * k` is computed
+where it is read. A table of records written as a list of values,
 `array { record { … }, record { … } }`, works the same way, and where it must be stored it is
 stored as its parts, one table for each.
 

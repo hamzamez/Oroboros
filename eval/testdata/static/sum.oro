@@ -1,0 +1,11 @@
+// A loop whose state stays static is run by staging (ADR 0217): the sum of a literal table is 6 before the program runs.
+use io
+
+fn sum(t) {
+    loop i = 0, s = 0 {
+        i < len(t) -> again(i + 1, s + t[i])
+        else -> s
+    }
+}
+
+export fn main() { io.print_int(sum(array { 1, 2, 3 })) }

@@ -8557,3 +8557,69 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/logic/midpoint.oro browser`
+
+## 2026-12-08 — on 148876c9, with uncommitted changes
+
+**Reason:** a loop whose state stays static is run by staging, its run its proof (ADR 0217): programs over literals print constants, the differential's folding cases opaque
+
+1103 runs: 744 emitted, 359 refused; 5409 of 5411 integer operations bounded, 1224 of 1308 loops proven. compiler pass, differential pass, tooling pass.
+
+57 change(s):
+
+- emitted text changed — `examples/big/popcount.oro browser`
+- compiler output changed — `examples/big/popcount.oro browser`
+- emitted text changed — `examples/big/popcount.oro go`
+- compiler output changed — `examples/big/popcount.oro go`
+- emitted text changed — `examples/big/popcount.oro java`
+- compiler output changed — `examples/big/popcount.oro java`
+- emitted text changed — `examples/big/stein.oro browser`
+- compiler output changed — `examples/big/stein.oro browser`
+- emitted text changed — `examples/big/stein.oro go`
+- compiler output changed — `examples/big/stein.oro go`
+- emitted text changed — `examples/big/stein.oro java`
+- compiler output changed — `examples/big/stein.oro java`
+- emitted text changed — `examples/callbacks/horner.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro go`
+- emitted text changed — `examples/callbacks/horner.oro java`
+- emitted text changed — `examples/case/calendar.oro browser`
+- compiler output changed — `examples/case/calendar.oro browser`
+- emitted text changed — `examples/case/calendar.oro go`
+- compiler output changed — `examples/case/calendar.oro go`
+- emitted text changed — `examples/case/calendar.oro java`
+- compiler output changed — `examples/case/calendar.oro java`
+- emitted text changed — `examples/logic/bsearch.oro browser`
+- compiler output changed — `examples/logic/bsearch.oro browser`
+- emitted text changed — `examples/logic/bsearch.oro go`
+- compiler output changed — `examples/logic/bsearch.oro go`
+- emitted text changed — `examples/logic/bsearch.oro java`
+- compiler output changed — `examples/logic/bsearch.oro java`
+- emitted text changed — `examples/logic/maximum.oro browser`
+- compiler output changed — `examples/logic/maximum.oro browser`
+- emitted text changed — `examples/logic/maximum.oro go`
+- compiler output changed — `examples/logic/maximum.oro go`
+- emitted text changed — `examples/logic/maximum.oro java`
+- compiler output changed — `examples/logic/maximum.oro java`
+- emitted text changed — `examples/num/ybc7289.oro browser`
+- compiler output changed — `examples/num/ybc7289.oro browser`
+- emitted text changed — `examples/num/ybc7289.oro go`
+- compiler output changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- compiler output changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `examples/num/ybc7289.oro windows`
+- compiler output changed — `examples/num/ybc7289.oro windows`
+- emitted text changed — `examples/table/magic.oro browser`
+- compiler output changed — `examples/table/magic.oro browser`
+- emitted text changed — `examples/table/magic.oro go`
+- compiler output changed — `examples/table/magic.oro go`
+- emitted text changed — `examples/table/magic.oro java`
+- compiler output changed — `examples/table/magic.oro java`
+- emitted text changed — `examples/table/magic.oro windows`
+- compiler output changed — `examples/table/magic.oro windows`
+- emitted text changed — `examples/table/shoelace.oro browser`
+- compiler output changed — `examples/table/shoelace.oro browser`
+- emitted text changed — `examples/table/shoelace.oro go`
+- compiler output changed — `examples/table/shoelace.oro go`
+- emitted text changed — `examples/table/shoelace.oro java`
+- compiler output changed — `examples/table/shoelace.oro java`
+- emitted text changed — `examples/table/shoelace.oro windows`
+- compiler output changed — `examples/table/shoelace.oro windows`

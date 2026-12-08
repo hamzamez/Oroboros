@@ -10,6 +10,7 @@
 // quotient, remainder and right shift LLVM's unsigned instructions; the case ran
 // there first in llvm64-2026-11-06, where it had been skipped.
 //
+// opaque
 // inputs: 0 1 7 100 255
 // expect: 4213628364 419904624 1404039386 2212467110 1526927566
 fn data(n ∈ 0..255) (Array(0..255)) { array { (n * 31 + k * 7 + k * k % 13) mod 256 : k ∈ 0..63 } }

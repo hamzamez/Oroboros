@@ -7,6 +7,7 @@
 // Then `try` in a loop over two payload types, the error model's read loop:
 // the success arm goes round, and a failure leaves with its table.
 //
+// opaque
 // inputs: 0 1 2 3 4 5 7 8 10
 // expect: -1 1101 2 1103 4 1105 1092 -7 -15
 set Found(R) = 'at(Int) ∪ 'rows(R) ∪ 'nothing

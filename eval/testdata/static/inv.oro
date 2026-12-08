@@ -1,0 +1,12 @@
+// A static loop's invariant decided at each state its run reaches (ADR 0217 item 4): false at the third, refused.
+use io
+
+export fn main() {
+    n = loop i = 0
+        invariant i <= 2
+    {
+        i < 5 -> again(i + 1)
+        else -> i
+    }
+    io.print_int(n)
+}

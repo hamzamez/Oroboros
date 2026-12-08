@@ -13,6 +13,7 @@ import (
 // `popcount`'s counter, 0..1000, was ascribed the constant 1000's fact, the decision after the rung made the loop ⊥, and every
 // operation in it was proven. The law: a value not ⊥ at the rung's input is not ⊥ after it.
 func TestTheRungAscribesItsInputsFacts(t *testing.T) {
+	everyLoopCode(t)
 	made := func() int {
 		type at struct{ fact, ty string }
 		stages := map[string]map[ir.V]at{}

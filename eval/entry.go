@@ -14,6 +14,8 @@ import (
 
 // Program is a program being staged for a target.
 type Program struct {
+	checked bool                    // -checked: an unproven operation traps at run time (ADR 0217 item 7: no loop is run by staging)
+	ran     map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish
 	*core.Resolved
 	Target     *emit.Target
 	rd         *reader
@@ -505,6 +507,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		return nil, nil, "", loading(err)
 	}
 	p := New(tg, r)
+	p.checked = checked
 	p.env = env
 	p.general = p.general && general
 	if entry == "" {

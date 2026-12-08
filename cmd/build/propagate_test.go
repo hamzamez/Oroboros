@@ -14,6 +14,7 @@ import (
 // (examples/logic/bsearch.oro's). Propagated to a fixed point, the program with that arm reduced to `lo >= hi` compiles and
 // answers 3 0 5 -1. The planted fault reads each comparison once, alone.
 func TestAnInvariantsTermsBoundEachOther(t *testing.T) {
+	everyLoopCode(t)
 	b, err := os.ReadFile("../../examples/logic/bsearch.oro")
 	if err != nil {
 		t.Fatal(err)

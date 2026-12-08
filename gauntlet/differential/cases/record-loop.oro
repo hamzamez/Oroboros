@@ -1,5 +1,6 @@
 // A RECORD CARRIED BY A LOOP AND BY A CELL, ON FOUR TARGETS (data.md §9's
 // record-loop; ADR 0128).
+// opaque
 // inputs: 0 3 5
 // expect: 0 300062 1000204
 //

@@ -1,5 +1,6 @@
 // A TABLE OF RECORDS WRITTEN IN TWO ORDERS, ON FOUR TARGETS (data.md §4.4, §9's
 // record-order; ADR 0128).
+// opaque
 // inputs: 0 1 4
 // expect: 99 307 1685
 //

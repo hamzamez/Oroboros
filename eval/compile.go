@@ -96,6 +96,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		return nil, loading(err)
 	}
 	p := New(tg, r)
+	p.checked = checked
 	p.env = env
 	defer p.noteCounts(note)
 	p.general = p.general && general
@@ -167,6 +168,10 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 				if err := ir.Final(tg, f); err != nil {
 					return err
 				}
+			}
+			// A LOOP STAGING RAN is counted proven to end, its run the proof (ADR 0217 item 5)
+			for n := range p.ran[f.Name] {
+				leg.Ran(n)
 			}
 			// THE COUNT IS THE PROGRAM'S (5(c)): each entry's legality kept, and said once every entry is decided, each node of
 			// the program's text counted at the first entry that has it, proven iff every instance in every entry is

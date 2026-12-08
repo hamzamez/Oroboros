@@ -87,6 +87,7 @@ const eqWant = "T F T F T T T F T F T F T T T F"
 // everywhere (still the diagonal: the selection is a measurement's, so it must
 // agree); an unselected slot compared, which agrees as the zero section holds.
 func TestEqualityIsTheDiagonal(t *testing.T) {
+	everyLoopCode(t)
 	for _, target := range []string{"go", "js", "java", "windows"} {
 		out, err := runOn(t, eqProgram, target)
 		if err != nil || out != eqWant {

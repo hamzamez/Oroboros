@@ -1,6 +1,9 @@
 package eval
 
 import (
+	"os"
+	"strconv"
+
 	"oroboros/core"
 	"oroboros/ir"
 )
@@ -109,6 +112,9 @@ func (e *ev) loop(t Loop, en *env) Val {
 	}
 	if !t.Body.jumps() {
 		return e.eval(t.Body, &env{inits, en})
+	}
+	if v, ok := e.staticLoop(t, en, inits, inv); ok {
+		return v
 	}
 	e.invariant(inv, inits, true, true)
 	was := e.again
@@ -478,3 +484,151 @@ func liveAtoms(v Val, out map[ir.V]bool) {
 // PlantLoopWritesValues marks every atom a loop's back edge changes as written over, values too: K(ℕ*)'s render1, which reads its
 // numeral after a loop that began with it, is refused (TestATheoryInstanceIsStagedByTheEvaluator's K(ℕ*)).
 var PlantLoopWritesValues bool
+
+// A LOOP WHOSE STATE STAYS STATIC IS RUN (ADR 0217, staticloop-research): `loop` is the fixed point μF of its round F, and where
+// the state s₀ is static and every round's is, its value is Fᵏ(s₀) at the first exit its run reaches, the evaluator's own β
+// applied k times. The run is its own proof: a finite trace from s₀ to an exit is the proof that the loop ends from s₀, so no
+// termination analysis is asked. StaticLoopFuel is the compile's budget, not a proof: a run not ended within it, a round that
+// makes a statement (a claim decided true is none), takes two edges or leaves its state dynamic, and the loop is staged as
+// eval.md §4 stages it. Its invariant is decided at each state it reaches, and its claims at each round. PlantLoopNeverRun stages
+// every loop (TestALoopWhoseStateStaysStaticIsRun).
+func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
+	// UNDER -checked A LOOP IS CODE: an operation the decision does not prove traps where the run leaves the word, and a run by
+	// staging computes in ℤ, so a value that would trap reached its word's sink whole and the program was refused where it ran
+	// and stopped (ADR 0217 item 7)
+	if PlantLoopNeverRun || StaticLoopFuel == 0 || e.logic != nil || e.prog != nil && e.prog.checked || !static(tup{inits}) {
+		return nil, false
+	}
+	outer := e.nloc
+	for id := 1; id <= outer; id++ {
+		if v, ok := e.store[id]; ok && !static(v) {
+			return nil, false
+		}
+	}
+	was := e.again
+	defer func() { e.again = was }()
+	state := inits
+	store := copyStore(e.store)
+	start := e.snap()
+	fail := func() (Val, bool) { e.undo(start); return nil, false }
+	for round := 0; round < StaticLoopFuel; round++ {
+		body := &region{Region: &ir.Region{}, many: true}
+		var xs, cs []exit
+		gone := len(e.log)
+		// A REFUSAL IN A ROUND is the loop's to make as code: the same claim decided on the loop written down, in the decision's
+		// words (an invariant false at a state the run reached is not kept by every `again`)
+		refused := false
+		func() {
+			defer func() {
+				if x := recover(); x != nil {
+					if _, ok := x.(refusal); !ok {
+						panic(x)
+					}
+					refused = true
+				}
+			}()
+			e.within(body, func() {
+				e.store = copyStore(store)
+				// its invariant at the state it reached: owed on entry and at each back edge, here at each state the run reaches
+				e.invariant(inv, state, true, round == 0)
+				e.again = func([]Val) {}
+				e.tail(t.Body, &env{state, en}, &xs, &cs)
+			})
+		}()
+		e.forget(gone)
+		if refused {
+			return fail()
+		}
+		for _, st := range body.Stmts { // a claim decided true is no statement; any other is code
+			if !(st.Op == ir.ORequire && st.Claim != nil && st.Claim.P.K == ir.PTrue) {
+				return fail()
+			}
+		}
+		if len(body.Pis) > 0 || len(e.cur.Stmts) != start.stmts {
+			return fail()
+		}
+		var open []exit
+		cont := false
+		for _, c := range cs {
+			if !c.r.closed {
+				open, cont = append(open, c), true
+			}
+		}
+		for _, x := range xs {
+			if !x.r.closed {
+				open = append(open, x)
+			}
+		}
+		if len(open) != 1 {
+			return fail()
+		}
+		o := open[0]
+		next := copyStore(store)
+		for id := 1; id <= outer; id++ {
+			if v, ok := o.store[id]; ok {
+				if !static(v) {
+					return fail()
+				}
+				next[id] = v
+			}
+		}
+		e.nloc = start.nloc
+		if !cont {
+			if !static(o.val) {
+				return fail()
+			}
+			for id := 1; id <= outer; id++ {
+				if v, ok := next[id]; ok {
+					e.store[id] = v
+				}
+			}
+			e.ranLoop(t.node)
+			return o.val, true
+		}
+		t2, ok := o.val.(tup)
+		if !ok || !static(t2) {
+			return fail()
+		}
+		state, store = t2.vs, next
+	}
+	return fail()
+}
+
+// StaticLoopFuel is the rounds a static loop's run may take at compile time (ADR 0217 item 3); 0 stages every loop as code, for a
+// test of what the decision does with a loop over literals (ORO_STATIC_FUEL says it to a process).
+var StaticLoopFuel = staticFuel()
+
+func staticFuel() int {
+	if n, err := strconv.Atoi(os.Getenv("ORO_STATIC_FUEL")); err == nil && n >= 0 {
+		return n
+	}
+	return 4096
+}
+
+// PlantLoopNeverRun stages every loop as code, as before ADR 0217.
+var PlantLoopNeverRun bool
+
+// static says a value has no part the program computes at run time.
+func static(v Val) bool {
+	for _, a := range atoms(v) {
+		switch a.(type) {
+		case dyn, changes:
+			return false
+		}
+	}
+	return true
+}
+
+// ranLoop counts a loop staging ran as proven to end, its run the proof (ADR 0217 item 5), at the entry being staged.
+func (e *ev) ranLoop(node int) {
+	if e.prog == nil || node == 0 {
+		return
+	}
+	if e.prog.ran == nil {
+		e.prog.ran = map[string]map[int]bool{}
+	}
+	if e.prog.ran[e.fname] == nil {
+		e.prog.ran[e.fname] = map[int]bool{}
+	}
+	e.prog.ran[e.fname][node] = true
+}

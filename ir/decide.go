@@ -98,6 +98,13 @@ func (l *Legality) loopNode(n int, halts bool) {
 	}
 }
 
+// Ran counts a loop of the node n that staging ran from a static state to an exit (ADR 0217): proven to end, its run the proof.
+func (l *Legality) Ran(n int) {
+	l.Loops++
+	l.Halts++
+	l.loopNode(n, true)
+}
+
 // Counted is l's count of the program's text: each node once, proven iff every instance of it is, the rest per instance.
 func (l *Legality) Counted() (proven, ops, halts, loops int) {
 	proven, ops = l.Proven-l.NodeProven, l.Ops-l.NodeOps

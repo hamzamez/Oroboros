@@ -282,52 +282,46 @@ func defsOf(r *Region) ([]V, []*Stmt) {
 	return defs, inner
 }
 
-// putFact writes a fact's bytes.
-func putFact(h *maphash.Hash, f fact) {
-	putIV(h, f.v)
-	putIV(h, f.ln)
-	putIV(h, f.el)
-	var b [1]byte
+// putFact appends a fact's bytes.
+func putFact(b []byte, f fact) []byte {
+	b = putIV(b, f.v)
+	b = putIV(b, f.ln)
+	b = putIV(b, f.el)
+	var x byte
 	if f.hasLn {
-		b[0] |= 1
+		x |= 1
 	}
 	if f.hasEl {
-		b[0] |= 2
+		x |= 2
 	}
-	h.Write(b[:])
+	return append(b, x)
 }
 
-func putIV(h *maphash.Hash, x iv) {
-	putEP(h, x.lo)
-	putEP(h, x.hi)
-	var b [1]byte
+func putIV(b []byte, x iv) []byte {
+	b = putEP(b, x.lo)
+	b = putEP(b, x.hi)
+	var f byte
 	if x.nlo {
-		b[0] |= 1
+		f |= 1
 	}
 	if x.phi {
-		b[0] |= 2
+		f |= 2
 	}
 	if x.bot {
-		b[0] |= 4
+		f |= 4
 	}
-	h.Write(b[:])
+	return append(b, f)
 }
 
-func putEP(h *maphash.Hash, e ep) {
-	var b [24]byte
-	binary.LittleEndian.PutUint64(b[0:], uint64(e.h))
-	binary.LittleEndian.PutUint64(b[8:], e.m)
-	binary.LittleEndian.PutUint64(b[16:], e.l)
-	h.Write(b[:])
-	h.WriteString(e.x)
-	h.WriteByte(0)
+func putEP(b []byte, e ep) []byte {
+	b = binary.LittleEndian.AppendUint64(b, uint64(e.h))
+	b = binary.LittleEndian.AppendUint64(b, e.m)
+	b = binary.LittleEndian.AppendUint64(b, e.l)
+	b = append(b, e.x...)
+	return append(b, 0)
 }
 
-func putV(h *maphash.Hash, v V) {
-	var b [8]byte
-	binary.LittleEndian.PutUint64(b[:], uint64(v))
-	h.Write(b[:])
-}
+func putV(b []byte, v V) []byte { return binary.LittleEndian.AppendUint64(b, uint64(v)) }
 
 // bodyKeyOf is F_B's argument hashed: the scope's facts, the body's parameters',
 // and the analysis state an evaluation reads.
@@ -344,91 +338,91 @@ func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
 	}
 	pend, _ := a.coneOf(roots, nil)
 	reads := func(v V) bool { return info.inCone[v] || info.isOwn(v) || containsV(pend, v) }
-	for i, seed := range bodySeeds {
-		var h maphash.Hash
-		h.SetSeed(seed)
-		for _, v := range info.cone {
-			putFact(&h, a.fs[v])
+	// THE ARGUMENT SERIALIZED ONCE, then hashed under each seed: the two hashes are of one byte string, so the 128-bit key is
+	// what two passes over the argument gave, at one pass's cost (TestARationalOfAnySize spent a third of its time here)
+	b := a.keyBuf[:0]
+	for _, v := range info.cone {
+		b = putFact(b, a.fs[v])
+	}
+	b = append(b, 1)
+	// the pending conditions' own cones: a condition applied again reads them
+	for _, v := range pend {
+		b = putV(b, v)
+		b = putFact(b, a.fs[v])
+	}
+	if !PlantBodyKeyNoParams {
+		for _, q := range params {
+			b = putFact(b, a.fs[q])
 		}
-		h.WriteByte(1)
-		// the pending conditions' own cones: a condition applied again reads them
-		for _, v := range pend {
-			putV(&h, v)
-			putFact(&h, a.fs[v])
+	}
+	b = append(b, 2)
+	// the zone, sorted
+	ks := make([][2]V, 0, len(a.assumed))
+	for x := range a.assumed {
+		if !PlantBodyKeyNoZone && !(reads(x[0]) && reads(x[1])) {
+			continue // an entry of two places the body cannot reach
 		}
-		if !PlantBodyKeyNoParams {
-			for _, q := range params {
-				putFact(&h, a.fs[q])
-			}
+		ks = append(ks, x)
+	}
+	sort.Slice(ks, func(i, j int) bool {
+		return ks[i][0] < ks[j][0] || (ks[i][0] == ks[j][0] && ks[i][1] < ks[j][1])
+	})
+	for _, x := range ks {
+		b = putV(b, x[0])
+		b = putV(b, x[1])
+		b = putIV(b, a.assumed[x])
+	}
+	b = append(b, 3)
+	// the pending conditions, outermost first, and the arm's lossy state
+	for _, p := range a.pending {
+		b = putV(b, p.c)
+		flags := byte(0)
+		if p.holds {
+			flags |= 1
 		}
-		h.WriteByte(2)
-		// the zone, sorted
-		ks := make([][2]V, 0, len(a.assumed))
-		for x := range a.assumed {
-			ks = append(ks, x)
+		if p.lossy {
+			flags |= 2
 		}
-		sort.Slice(ks, func(i, j int) bool {
-			return ks[i][0] < ks[j][0] || (ks[i][0] == ks[j][0] && ks[i][1] < ks[j][1])
-		})
-		for _, x := range ks {
-			if !PlantBodyKeyNoZone && !(reads(x[0]) && reads(x[1])) {
-				continue // an entry of two places the body cannot reach
-			}
-			putV(&h, x[0])
-			putV(&h, x[1])
-			putIV(&h, a.assumed[x])
+		b = append(b, flags)
+		for _, s := range p.support {
+			b = putV(b, s)
 		}
-		h.WriteByte(3)
-		// the pending conditions, outermost first, and the arm's lossy state
-		for _, p := range a.pending {
-			putV(&h, p.c)
-			flags := byte(0)
-			if p.holds {
-				flags |= 1
-			}
-			if p.lossy {
-				flags |= 2
-			}
-			h.WriteByte(flags)
-			for _, s := range p.support {
-				putV(&h, s)
-			}
-			h.WriteByte(4)
-		}
-		if a.lossy {
-			h.WriteByte(5)
-		}
-		for _, s := range a.support {
-			putV(&h, s)
-		}
-		h.WriteByte(6)
-		// the held cells and the lent buffers, sorted
-		hv := make([]V, 0, len(a.held))
-		for v := range a.held {
+		b = append(b, 4)
+	}
+	if a.lossy {
+		b = append(b, 5)
+	}
+	for _, s := range a.support {
+		b = putV(b, s)
+	}
+	b = append(b, 6)
+	// the held cells and the lent buffers, sorted
+	hv := make([]V, 0, len(a.held))
+	for v := range a.held {
+		if reads(v) {
 			hv = append(hv, v)
 		}
-		sort.Slice(hv, func(i, j int) bool { return hv[i] < hv[j] })
-		for _, v := range hv {
-			if !reads(v) {
-				continue
-			}
-			putV(&h, v)
-			putIV(&h, a.held[v])
-		}
-		h.WriteByte(7)
-		lv := make([]V, 0, len(a.lentOut))
-		for v := range a.lentOut {
+	}
+	sort.Slice(hv, func(i, j int) bool { return hv[i] < hv[j] })
+	for _, v := range hv {
+		b = putV(b, v)
+		b = putIV(b, a.held[v])
+	}
+	b = append(b, 7)
+	lv := make([]V, 0, len(a.lentOut))
+	for v := range a.lentOut {
+		if reads(v) {
 			lv = append(lv, v)
 		}
-		sort.Slice(lv, func(i, j int) bool { return lv[i] < lv[j] })
-		for _, v := range lv {
-			if !reads(v) {
-				continue
-			}
-			putV(&h, v)
-			putFact(&h, a.lentOut[v])
-		}
-		k[i] = h.Sum64()
+	}
+	sort.Slice(lv, func(i, j int) bool { return lv[i] < lv[j] })
+	for _, v := range lv {
+		b = putV(b, v)
+		b = putFact(b, a.lentOut[v])
+	}
+	a.keyBuf = b
+	for i, seed := range bodySeeds {
+		k[i] = maphash.Bytes(seed, b)
 	}
 	return k
 }

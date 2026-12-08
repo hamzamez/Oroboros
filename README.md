@@ -157,7 +157,8 @@ slower than a good programmer's is classified after a profile.
    (2026-12-08): YBC 7289's numbers are all known, and are now computed while compiling, 1.0 s →
    0.17 s.
 4. Word frequency on Windows at its C (1.08–1.13× today).
-5. What the compiler's tests spend their time on; then further Go packages.
+5. What the compiler's tests spend their time on (begun 2026-12-08: the slowest 227 s → 124 s);
+   then further Go packages.
 6. ~~A refusal says what is known~~ done (2026-12-08): the facts in the program's names, those that
    could bear on the goal, at most eight.
 

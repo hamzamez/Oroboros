@@ -1,0 +1,19 @@
+// A ∀ under `||` in a loop's invariant: assumed as computation, its arm abandoned (a ∀ is no computation), and what came after
+// read the loop's variable by the abandoned arm's π (TestARegionLeftLeavesNoState).
+use io
+
+fn f(t ∈ Array(Int)) (r ∈ Int)
+    ensure r == len(t)
+{
+    n = len(t)
+    loop lo = 0
+        invariant 0 <= lo && lo <= n && (lo == n || (∀ i ∈ 0..lo - 1 : i < lo))
+    {
+        lo >= n -> lo
+        else -> again(lo + 1)
+    }
+}
+
+export fn main() {
+    io.print_int(f(array { 5, 3, 9 }))
+}

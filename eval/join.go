@@ -380,21 +380,37 @@ func (e *ev) merge(xs []exit, mark ir.V, outer map[int]Val) (Val, map[int]Val, [
 }
 
 // within evaluates f in region r, from the state here, and leaves the state as it was.
+//
+// It leaves it so also where f does not end, a refusal a caller recovers from (an invariant's conjunct assumed as computation,
+// a formula, a claim tried and dropped): the arm's renaming, its πs for the arm's condition, had stayed, and what was staged
+// next read a loop's variable by a π of a region that was never kept (a ∀ under `||` in an invariant, a claim's function
+// that read past its values). PlantRegionStateLeaks restores it on the normal return alone.
 func (e *ev) within(r *region, f func()) {
 	sr, ss, sren := e.cur, e.store, e.ren
+	no := len(e.outer)
 	e.outer = append(e.outer, sr)
 	e.cur, e.store = r, copyStore(ss)
 	e.ren = make(map[ir.V]ir.V, len(sren))
 	for k, v := range sren {
 		e.ren[k] = v
 	}
+	ended := false
+	defer func() {
+		if !ended && PlantRegionStateLeaks {
+			return
+		}
+		e.outer = e.outer[:no]
+		e.cur, e.store, e.ren = sr, ss, sren
+	}()
 	n := len(e.log)
 	f()
+	ended = true
 	r.over = append(r.over, e.log[n:]...)
 	e.forget(n)
-	e.outer = e.outer[:len(e.outer)-1]
-	e.cur, e.store, e.ren = sr, ss, sren
 }
+
+// PlantRegionStateLeaks leaves a region's state where its evaluation is abandoned, as before (TestARegionLeftLeavesNoState).
+var PlantRegionStateLeaks bool
 
 func copyStore(s map[int]Val) map[int]Val {
 	o := make(map[int]Val, len(s))
@@ -1105,6 +1121,15 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 		r := old.r
 		oldArgs[i] = append([]ir.V(nil), r.Args...)
 		sr, ss, sren := e.cur, e.store, e.ren
+		no := len(e.outer)
+		ended := false
+		restore := func() { // as within's, also where the arm does not end
+			if !ended && PlantRegionStateLeaks {
+				return
+			}
+			e.outer = e.outer[:no]
+			e.cur, e.store, e.ren = sr, ss, sren
+		}
 		e.outer = append(e.outer, sr)
 		e.cur, e.store = r, copyStore(old.store)
 		e.ren = make(map[ir.V]ir.V, len(old.ren)+len(L.res))
@@ -1121,18 +1146,22 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 			e.truthOf = map[ir.V]bool{}
 		}
 		e.truthOf[L.cv] = i == 0
-		n := len(e.log)
-		v := e.armsOf(fs[i]())
-		xs = append(xs, exit{r, v, e.store, e.ren})
-		r.over = append(r.over, e.log[n:]...)
-		e.forget(n)
-		if had {
-			e.truthOf[L.cv] = was
-		} else {
-			delete(e.truthOf, L.cv)
-		}
-		e.outer = e.outer[:len(e.outer)-1]
-		e.cur, e.store, e.ren = sr, ss, sren
+		func() {
+			defer func() {
+				if had {
+					e.truthOf[L.cv] = was
+				} else {
+					delete(e.truthOf, L.cv)
+				}
+				restore()
+			}()
+			n := len(e.log)
+			v := e.armsOf(fs[i]())
+			xs = append(xs, exit{r, v, e.store, e.ren})
+			ended = true
+			r.over = append(r.over, e.log[n:]...)
+			e.forget(n)
+		}()
 		if !r.closed {
 			over = append(over, r.over...)
 		}

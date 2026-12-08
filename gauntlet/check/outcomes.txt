@@ -638,6 +638,14 @@
 == examples/logic/midpoint.oro java emitted 6157da680d37c39f77174994a14c201ca6f394589ff5ea65b8de57087b554a12
 == examples/logic/midpoint.oro windows emitted 511db25ad97036ea0830fad039390165de652783ecd2340805158fb7fbadb02d
    note: gen-main: 13 of 13 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/logic/msort.oro go emitted 5085b008ba330224da6648430e863962da498689fad7631c508cb71ca20d35df
+   note: gen-main: 17 of 17 integer operations bounded; 5 of 7 loop(s) proven terminating
+== examples/logic/msort.oro browser emitted 8c400dc6136adaa9d0d0c544fb6a7d82a9cf684df5f1afe849fd8d200caa0670
+   note: gen-main: 17 of 17 integer operations bounded; 5 of 7 loop(s) proven terminating
+== examples/logic/msort.oro java emitted 7ae5ff9e1dd5553129bc650b39f0068e6ba88bc5bbbafe8424ff453a7675f636
+   note: gen-main: 17 of 17 integer operations bounded; 5 of 7 loop(s) proven terminating
+== examples/logic/msort.oro windows emitted 66292e6b178840ad19d1737e0ca0e8b38831baf822a19d2db8f06a973c624d38
+   note: gen-main: 27 of 27 integer operations bounded; 10 of 12 loop(s) proven terminating
 == examples/logic/segment.oro go refused
    gen: examples/logic/segment.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.

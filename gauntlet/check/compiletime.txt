@@ -226,6 +226,10 @@ examples/logic/midpoint.oro go 125
 examples/logic/midpoint.oro browser 93
 examples/logic/midpoint.oro java 31
 examples/logic/midpoint.oro windows 700
+examples/logic/msort.oro go 1375
+examples/logic/msort.oro browser 1578
+examples/logic/msort.oro java 1187
+examples/logic/msort.oro windows 1921
 examples/logic/segment.oro go 140
 examples/logic/segment.oro browser 62
 examples/logic/segment.oro java 31

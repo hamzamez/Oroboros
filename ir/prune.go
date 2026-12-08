@@ -1,32 +1,88 @@
 package ir
 
 import (
+	"strings"
+
 	"oroboros/emit"
 )
 
 // Prune removes what nothing reads: a statement with no effect and no reader, a φ's component, a loop's variable that only itself
 // is computed of. What is needed is the least set that holds what has an effect, what is claimed and what the function answers, and
 // each needed value's operands. A loop stays: one that does not end is no value.
-func Prune(tg *emit.Target, body *Region, params []V) {
-	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{}}
+func Prune(tg *emit.Target, body *Region, params []V) { prune(tg, body, false) }
+
+// PruneDecided is Prune once every verdict is taken and counted: a loop the decision proved ends, doing nothing but compute
+// results nothing reads, goes too. Before, the loop is the program's and its verdict is counted (5(c)).
+func PruneDecided(tg *emit.Target, body *Region) { prune(tg, body, true) }
+
+func prune(tg *emit.Target, body *Region, decided bool) {
+	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{},
+		guarded: map[*Stmt]bool{}, decided: decided}
 	p.index(body)
 	p.roots(body, true)
+	p.drain()
+	// A LOOP PROVEN TO END, WITH NO EFFECT IN IT, is a value: needed where a result of it is read, and then its guards, and
+	// nothing otherwise (a pure term evaluated no times, ADR 0071). Its guards are marked once a result is.
+	for changed := true; changed; {
+		changed = false
+		for _, l := range p.quiet {
+			if !p.guarded[l] && p.anyNeeded(l.Res) {
+				p.guarded[l] = true
+				p.guards(l.Sub[0])
+				p.drain()
+				changed = true
+			}
+		}
+	}
+	p.sweep(body)
+}
+
+func (p *pruner) drain() {
 	for len(p.work) > 0 {
 		v := p.work[len(p.work)-1]
 		p.work = p.work[:len(p.work)-1]
 		p.operands(v)
 	}
-	p.sweep(body)
 }
 
+func (p *pruner) anyNeeded(vs []V) bool {
+	for _, v := range vs {
+		if p.need[v] {
+			return true
+		}
+	}
+	return false
+}
+
+// quietLoop is a loop the decision proved ends and that does nothing but compute its results. PlantEndingLoopKept keeps
+// every loop, as before.
+//
+// An assumption in it is no effect a run sees (the logic never prints): it goes with the loop.
+func (p *pruner) quietLoop(s *Stmt) bool {
+	if s.Op != OLoop || !s.Halts || !p.decided || PlantEndingLoopKept {
+		return false
+	}
+	was := p.noAssume
+	p.noAssume = true
+	defer func() { p.noAssume = was }()
+	return !p.acts(s.Sub[0])
+}
+
+// PlantEndingLoopKept keeps a loop whose results nothing reads, as before (TestTheLogicIsErased).
+var PlantEndingLoopKept bool
+
 type pruner struct {
-	tg    *emit.Target
-	def   map[V]*Stmt
-	of    map[V]Pi    // a π's value
-	pis   map[V][]Pi  // what is known of a value on its arms, which the decision reads whoever else does
-	owner map[V]*Stmt // a loop's variable's loop
-	need  map[V]bool
-	work  []V
+	tg       *emit.Target
+	def      map[V]*Stmt
+	of       map[V]Pi    // a π's value
+	pis      map[V][]Pi  // what is known of a value on its arms, which the decision reads whoever else does
+	owner    map[V]*Stmt // a loop's variable's loop
+	need     map[V]bool
+	work     []V
+	quiet    []*Stmt        // the loops quietLoop admits, their guards marked once a result is needed
+	guarded  map[*Stmt]bool // of them, those whose guards are marked
+	noAssume bool           // an assumption is no root: what the computation alone needs (EraseGhosts)
+	decided  bool           // every verdict taken and counted: an ending loop nothing reads goes (PruneDecided)
 }
 
 func (p *pruner) index(r *Region) {
@@ -81,7 +137,9 @@ func (p *pruner) effect(s *Stmt) bool {
 			}
 		}
 		return false
-	case ORequire, OAssume, OCellSet, OCellRef, OCellFresh, OCellGet:
+	case OAssume:
+		return !p.noAssume
+	case ORequire, OCellSet, OCellRef, OCellFresh, OCellGet:
 		return true
 	case OAdd, OSub, OMul, ONeg:
 		return s.Mode == MTrap
@@ -133,7 +191,11 @@ func (p *pruner) roots(r *Region, outer bool) {
 			p.roots(sub, false)
 		}
 		if s.Op == OLoop {
-			p.guards(s.Sub[0])
+			if p.quietLoop(s) {
+				p.quiet = append(p.quiet, s)
+			} else {
+				p.guards(s.Sub[0])
+			}
 		}
 	}
 	if outer {
@@ -262,7 +324,9 @@ func (p *pruner) sweep(r *Region) {
 		switch s.Op {
 		case OIf:
 			live = live || p.acts(s.Sub[0]) || p.acts(s.Sub[1])
-		case OLoop, OFn:
+		case OLoop:
+			live = live || !p.quietLoop(&s)
+		case OFn:
 			live = true
 		case OConst:
 			// a π reads it, whose other side it is
@@ -301,3 +365,102 @@ func (p *pruner) sweep(r *Region) {
 
 // PlantLatentCallPruned drops an unread pure call whose λ acts (TestALatentEffectKeepsTheCall).
 var PlantLatentCallPruned bool
+
+// THE LOGIC'S OWN TABLES ARE ERASED WITH IT (ADR 0049, ADR 0177 item 4). A table the computation never reads, written only for
+// the claims (the merge sort's run tables, sorted-research §5), is needed by the assumptions alone once every claim is decided:
+// an invariant's conjunct assumed at its loop's head reads it. EraseGhosts takes out each assumption whose formula reads such
+// a table, the facts it gave being drawn already and true of what remains, and Prune then takes the table, its stores and its
+// fill. An assumption over what the computation computes anyway stays: it costs nothing and later analyses read it.
+// PlantGhostKept keeps every assumption. It answers whether it took any out.
+func EraseGhosts(tg *emit.Target, f *Func) bool {
+	if PlantGhostKept {
+		return false
+	}
+	p := &pruner{tg: tg, def: map[V]*Stmt{}, of: map[V]Pi{}, pis: map[V][]Pi{}, owner: map[V]*Stmt{}, need: map[V]bool{},
+		guarded: map[*Stmt]bool{}, noAssume: true}
+	p.index(f.Body)
+	p.roots(f.Body, true)
+	p.drain()
+	ghost := func(root V) bool { // the formula reads a table the computation does not need
+		seen := map[V]bool{}
+		var walk func(v V) bool
+		walk = func(v V) bool {
+			if v < 0 || seen[v] {
+				return false
+			}
+			seen[v] = true
+			if !p.need[v] && int(v) < len(f.Types) {
+				if t := unbuffer(f.Types[v]); strings.HasPrefix(t, "array ") {
+					return true
+				}
+			}
+			if p.need[v] {
+				return false
+			}
+			if o, ok := p.of[v]; ok {
+				return walk(o.Of) || walk(o.Other)
+			}
+			if l := p.owner[v]; l != nil {
+				j := at(l.Sub[0].Params, v)
+				found := j < len(l.Args) && walk(l.Args[j])
+				exits(l.Sub[0], TContinue, func(x *Region) {
+					if j < len(x.Args) && walk(x.Args[j]) {
+						found = true
+					}
+				})
+				return found
+			}
+			s := p.def[v]
+			if s == nil {
+				return false
+			}
+			found := false
+			yields := func(r *Region, t Term, j int) {
+				exits(r, t, func(x *Region) {
+					if j < len(x.Args) && walk(x.Args[j]) {
+						found = true
+					}
+				})
+			}
+			switch s.Op { // what v is computed of, as operands reads it
+			case OIf:
+				found = walk(s.Args[0])
+				for _, sub := range s.Sub {
+					yields(sub, TYield, at(s.Res, v))
+				}
+			case OLoop:
+				yields(s.Sub[0], TBreak, at(s.Res, v))
+			default:
+				for _, a := range s.Args {
+					found = found || walk(a)
+				}
+			}
+			return found
+		}
+		return walk(root)
+	}
+	// decided first and taken out after: the index points into the statements a removal moves
+	drop := map[V]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OAssume && len(s.Args) == 1 && ghost(s.Args[0]) {
+				drop[s.Args[0]] = true
+			}
+		}
+	})
+	f.Walk(func(r *Region) {
+		out := r.Stmts[:0]
+		for _, s := range r.Stmts {
+			if s.Op == OAssume && len(s.Args) == 1 && drop[s.Args[0]] {
+				continue
+			}
+			out = append(out, s)
+		}
+		r.Stmts = out
+	})
+	took := len(drop) > 0
+	return took
+}
+
+// PlantGhostKept keeps the assumptions that read the logic's own tables, and so the tables (TestTheLogicIsErased).
+var PlantGhostKept bool

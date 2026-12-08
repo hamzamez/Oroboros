@@ -140,6 +140,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 				if !seen || h {
 					rep.Halts++ // an unevaluated loop is never entered
 				}
+				s.Halts = seen && h
 				if s.Node != 0 && !s.FromTerm {
 					rep.loopNode(s.Node, !seen || h)
 				}

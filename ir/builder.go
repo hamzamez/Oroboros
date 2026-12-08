@@ -308,6 +308,10 @@ func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(
 	if err != nil {
 		return nil, nil, err
 	}
+	// every verdict taken and counted, the logic's own tables go with the assumptions that alone read them (ADR 0177 item 4)
+	if EraseGhosts(tg, f) {
+		PruneDecided(tg, f.Body)
+	}
 	return f, leg, nil
 }
 

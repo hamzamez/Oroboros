@@ -1,0 +1,105 @@
+// msort: THE LIBRARY'S BOTTOM-UP MERGE SORT, ITS RESULT PROVEN SORTED ONCE (sorted-research §5, ADR 0177 item 4).
+//
+// WHAT IT IS. lib/sort.oro's `by` with its `ensure`: r sorted by c, for every comparator the set holds, a total preorder
+// (order.Preorder, ADR 0180). Each pass merges adjacent runs of width w of a into b, the left run winning a tie, and the two
+// trade places; after the last pass a is one run.
+//
+// THE RUNS ARE OUTSIDE PRESBURGER ARITHMETIC: a run starts at a multiple of w, w | s for a variable w. A table rs of each
+// position's run start makes them linear (sorted-research §5 (a)), three facts of a at width w:
+//   (P) rs[i] ≤ i < rs[i] + w, each position within w of its run's start;
+//   (F) rs[i] ≤ j < rs[i] + w ⇒ rs[j] = rs[i], a run is whole;
+//   (S) i ≤ j ∧ rs[i] = rs[j] ⇒ c(a[i], a[j]) ≤ 0, a run is sorted.
+// A pass writes rt, b's runs at width 2w, beside the merges; at its end the two pairs trade places. (S) for one run is
+// what at the end, w ≥ n, makes the table one sorted run: (F) at i = 0 puts every position in run 0.
+//
+// THE RUN TABLES ARE THE LOGIC'S: nothing the program computes reads rs or rt, only invariants and assertions, so the
+// compiler erases them with the logic once every claim is decided (ADR 0049, ε): the program printed is lib/sort's.
+//
+// THE ASSERTIONS ARE HINTS, each a term the prover instantiates the invariants at (the array property fragment's index set,
+// ADR 0145 stage 3): the merge's two runs sorted, stated before its loop; the second run's start, reached from rs[mid − 1];
+// the next pass position's start, from rs[hi − 1]; and the run-whole fact split at lo, where a store has written rt.
+
+use io
+use order
+
+fn by(t ∈ Array(Int), c ∈ order.Preorder(Int)) (r ∈ Array(Int))
+    ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ c(r[p], r[q]) <= 0)
+{
+    n = len(t)
+    var a := array { t[k] : k ∈ 0..n - 1 }
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    var rs := array { k : k ∈ 0..n - 1 }
+    var rt := array { 0 : _ ∈ 0..n - 1 }
+    loop w = 1
+        invariant 1 <= w && len(a) == n && len(b) == n && len(rs) == n && len(rt) == n &&
+            (∀ i ∈ 0..n - 1 : 0 <= rs[i] && rs[i] <= i && i < rs[i] + w) &&
+            (∀ i ∈ 0..n - 1 : ∀ j ∈ 0..n - 1 : rs[i] <= j && j < rs[i] + w ⇒ rs[j] == rs[i]) &&
+            (∀ i ∈ 0..n - 1 : ∀ j ∈ 0..n - 1 : i <= j && rs[i] == rs[j] ⇒ c(a[i], a[j]) <= 0)
+    {
+        w >= n -> a
+        else -> {
+            loop lo = 0
+                invariant 0 <= lo && lo <= n &&
+                    (lo == n || rs[lo] == lo) &&
+                    (lo == n || (∀ i ∈ 0..lo - 1 : rt[i] + 2 * w <= lo)) &&
+                    (∀ i ∈ 0..lo - 1 : 0 <= rt[i] && rt[i] <= i && i < rt[i] + 2 * w) &&
+                    (∀ i ∈ 0..lo - 1 : ∀ j ∈ 0..lo - 1 : rt[i] <= j && j < rt[i] + 2 * w ⇒ rt[j] == rt[i]) &&
+                    (∀ i ∈ 0..lo - 1 : ∀ j ∈ 0..lo - 1 : i <= j && rt[i] == rt[j] ⇒ c(b[i], b[j]) <= 0)
+            {
+                lo >= n -> ()
+                else -> {
+                    mid = if w < n - lo { lo + w } else { n }
+                    hi = if w < n - mid { mid + w } else { n }
+                    // the merge's premises: each run of a sorted, its start a start
+                    pre = {
+                        assert (∀ p ∈ lo..mid - 1 : ∀ q ∈ lo..mid - 1 : p <= q ⇒ c(a[p], a[q]) <= 0)
+                        assert (mid == n || rs[mid - 1] == lo)
+                        assert (mid == n || rs[mid] == mid)
+                        assert (∀ p ∈ mid..hi - 1 : ∀ q ∈ mid..hi - 1 : p <= q ⇒ c(a[p], a[q]) <= 0)
+                        ()
+                    }
+                    loop i = lo, j = mid
+                        invariant lo <= i && i <= mid && mid <= j && j <= hi &&
+                            (∀ p ∈ 0..lo - 1 : ∀ q ∈ 0..lo - 1 : p <= q && rt[p] == rt[q] ⇒ c(b[p], b[q]) <= 0) &&
+                            (∀ p ∈ lo..i + (j - mid) - 1 : ∀ q ∈ lo..i + (j - mid) - 1 : p <= q ⇒ c(b[p], b[q]) <= 0) &&
+                            (∀ p ∈ lo..i + (j - mid) - 1 : ∀ s ∈ i..mid - 1 : c(b[p], a[s]) <= 0) &&
+                            (∀ p ∈ lo..i + (j - mid) - 1 : ∀ s ∈ j..hi - 1 : c(b[p], a[s]) <= 0)
+                    {
+                        i < mid && j < hi && c(a[j], a[i]) < 0 -> { b[i + (j - mid)] := a[j]; again(i, j + 1) }
+                        i < mid -> { b[i + (j - mid)] := a[i]; again(i + 1, j) }
+                        j < hi -> { b[j] := a[j]; again(i, j + 1) }
+                        else -> ()
+                    }
+                    loop k = lo
+                        invariant lo <= k && k <= hi && (∀ p ∈ lo..k - 1 : rt[p] == lo) &&
+                            (∀ i ∈ 0..lo - 1 : 0 <= rt[i] && rt[i] <= i && i < rt[i] + 2 * w && rt[i] + 2 * w <= lo) &&
+                            (∀ i ∈ 0..lo - 1 : ∀ j ∈ 0..lo - 1 : rt[i] <= j && j < rt[i] + 2 * w ⇒ rt[j] == rt[i]) &&
+                            (∀ p ∈ 0..lo - 1 : ∀ q ∈ 0..lo - 1 : p <= q && rt[p] == rt[q] ⇒ c(b[p], b[q]) <= 0)
+                    {
+                        k < hi -> { rt[k] := lo; again(k + 1) }
+                        else -> ()
+                    }
+                    // what the next position needs: hi a start, and rt's runs whole below lo and apart from [lo, hi)
+                    nxt = {
+                        assert (hi == n || rs[hi - 1] == mid)
+                        assert (∀ i ∈ 0..lo - 1 : ∀ j ∈ 0..lo - 1 : rt[i] <= j && j < rt[i] + 2 * w ⇒ rt[j] == rt[i])
+                        assert (∀ i ∈ 0..lo - 1 : ∀ j ∈ lo..hi - 1 : j >= rt[i] + 2 * w)
+                        hi
+                    }
+                    again(nxt)
+                }
+            }
+            a, b := b, a
+            rs, rt := rt, rs
+            again(if w < n - w { 2 * w } else { n })
+        }
+    }
+}
+
+export fn main() {
+    r = by(array { 5, 3, 9, 1, 4, 1, 8 }, fn(u, v) { u - v })
+    loop k = 0 {
+        k < len(r) -> { io.print_int(r[k]); again(k + 1) }
+        else -> ()
+    }
+}

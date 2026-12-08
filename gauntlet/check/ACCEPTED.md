@@ -8520,3 +8520,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/pe/pe.oro node`
 - emitted text changed — `examples/pe/pe.oro windows`
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-08 — on d575699e, with uncommitted changes
+
+**Reason:** the logic's own tables erased with the assumptions that alone read them, an ending quiet loop after the count (ADR 0049, 0177 item 4); msort proven sorted with its run tables
+
+1099 runs: 743 emitted, 356 refused; 5548 of 5550 integer operations bounded, 1211 of 1298 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/logic/msort.oro browser`
+- new source — `examples/logic/msort.oro go`
+- new source — `examples/logic/msort.oro java`
+- new source — `examples/logic/msort.oro windows`

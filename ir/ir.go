@@ -230,6 +230,9 @@ type Stmt struct {
 	// that decision's, and a later one, which reads the theory's digits where the program's term stood, does not undo it. In
 	// memory only.
 	Held bool
+	// Halts marks an OLoop the decision proved ends (size-change termination, Decide): with no effect in it and no result read,
+	// it is no computation, and the pruner after the decision erases it (a run table's fill, ADR 0177 item 4). In memory only.
+	Halts bool
 	// Lemma marks a term's product whose bound, Type, a theorem about the
 	// term proves where the intervals cannot: a power's square-and-multiply,
 	// each product x^k with k ≤ n (pow.go). In memory only, as FromTerm.

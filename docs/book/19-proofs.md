@@ -1000,6 +1000,16 @@ the `where`: its two tables sorted by the λ it passes. The second call sorts by
 21, 31 and 11 tie: the merge keeps them in order, the left table's first, which is what makes a sort
 built from it stable.
 
+A whole sort needs one more idea. `sort.by` merges runs of width 1, then 2, 4, …, and a run starts
+at a multiple of the width: "w divides s" for an unknown w is not linear, so no claim over the
+positions alone says where the runs are. A table can: `rs[i]`, the start of the run position i is
+in, written beside each merge, makes "a run is sorted" the linear `i <= j && rs[i] == rs[j] ⇒
+c(a[i], a[j]) <= 0`. `examples/logic/msort.oro` is the library's sort with that table and the
+claim that its result is sorted, proven once. Nothing the program computes reads `rs`: only its
+invariants and assertions do. A table only the claims read is the logic's, and the logic never
+prints, so once every claim is decided the compiler takes the table out with what wrote it, and
+the Go it prints is the sort without its proof: two tables, and no trace of `rs`.
+
 ---
 
 ## 19.9 The edge of the method
@@ -1381,7 +1391,9 @@ Not built, each waiting for its turn in the plan or for a program that needs it:
 - **A quantifier over several names at once.**
 - **A sort's promise.** `sort.by` is used in this book and its result is sorted, but the
   statement that it is, and is a rearrangement of its input, is not yet a claim the compiler has
-  proven of it; the merge inside it is (§19.8).
+  proven of `sort.by` itself: its comparison may be any function, and `freq`'s is a loop whose
+  law needs induction. The same algorithm with the claim, for every comparison in
+  `order.Preorder(Int)`, is proven in `examples/logic/msort.oro` (§19.8); the rearrangement is not.
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
   patterns, which are in the research and not in the language.
 - **A dead guard** is not refused (chapter 5).

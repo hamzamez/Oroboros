@@ -127,8 +127,10 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 balance 25.0 → 25.1 : 1; `-timing` judged, none slower, the median 0.73×). Its plan (hamza, 2026-12-08: "agree. go ahead with
 the plan of the assessment"; no wrong answer open): 1. the decision carried across a pass, the exact incremental decision (the
 body memo's tabulation kept across the representation passes, its keys and records renumbered through each), a research note
-first with slowcompiles' oracle; compiler-internal, no surface change, the decisions the whole decision's (render's instance
-15.7 s, 10.5 of it decided again; twosum's windows compile 23.5%); 2. further Go packages by golib's method; 3. Q, `-timing`
+first with slowcompiles' oracle; re-derived by measurement ([compiletime-research](docs/compiletime-research.md): a program's
+decisions after the rung are 40 ms since ADR 0214; the costs are a target's instances, 14 s for `render`, once a process, and
+freq's claims' prover, 44%): first an instance stored once a machine, keyed by the hash of what it is a function of, a disk
+cache hamza's to agree to; then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
 before the next assessment. Deliberately not next: a target's claims checked by a test (13.5% of twosum's compile with the
 realizations' staging, decided once a compile already, and per constant since keystride), TinyRetroPad's template as data, a
 kept definition returning a table, `decimal` of a constant integer, K(ℕ\*)'s memo by plant, `sort.by`'s `ensure`, G3's two

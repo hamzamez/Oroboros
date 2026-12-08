@@ -8398,3 +8398,41 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/codecs.oro go`
 - emitted text changed — `gauntlet/differential/cases/codecs.oro java`
 - emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+
+## 2026-12-08 — on dbfc2fbd, with uncommitted changes
+
+**Reason:** finding 310's L6: two choices on one condition are one, a payload read in the arm that computed it; Theorem E on a choice's k-th result
+
+1095 runs: 739 emitted, 356 refused; 5470 of 5472 integer operations bounded, 1186 of 1265 loops proven. compiler pass, differential pass, tooling pass.
+
+29 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/errors/expect.oro browser`
+- emitted text changed — `examples/errors/expect.oro go`
+- emitted text changed — `examples/errors/expect.oro java`
+- emitted text changed — `examples/io/freq.oro go`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro node`
+- emitted text changed — `examples/io/jsonfmt.oro go`
+- emitted text changed — `examples/io/jsonfmt.oro java`
+- emitted text changed — `examples/io/jsonfmt.oro node`
+- emitted text changed — `examples/io/roundtrip.oro go`
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/io/roundtrip.oro node`
+- emitted text changed — `examples/lines/shape.oro go`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/map/words.oro node`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/codecs.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/codecs.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/codecs.oro java`
+- emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`

@@ -72,16 +72,18 @@ type ev struct {
 	leafSets map[string]int    // each slot leaf's writes so far
 	hostN    int
 	entryOf  string
-	defs     int                  // how many definitions the point is in, the entry point not counted
-	run      map[int]bool         // the places that are for the whole run
-	slotOK   map[int]bool         // the places bound where the code runs once per run, a staged definition's body among them
-	binder   map[ir.V]string      // the name each value was first bound to (ADR 0212)
-	truthOf  map[ir.V]bool        // a condition's truth in the arm being evaluated (L1, join.go's branch)
-	constPhi map[ir.V]constChoice // a φ of a choice whose two arms are integer constants (L4, join.go's branch)
-	phiArms  map[ir.V]phiArm      // a φ of a choice whose arms are values made before it (L5)
-	negOf    map[ir.V]ir.V        // a condition L4 made as another's negation
-	handed   map[ir.V]handing     // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
-	handing  []handing            // what the host call being made hands on, marked when it is done
+	defs     int                     // how many definitions the point is in, the entry point not counted
+	run      map[int]bool            // the places that are for the whole run
+	slotOK   map[int]bool            // the places bound where the code runs once per run, a staged definition's body among them
+	binder   map[ir.V]string         // the name each value was first bound to (ADR 0212)
+	truthOf  map[ir.V]bool           // a condition's truth in the arm being evaluated (L1, join.go's branch)
+	constPhi map[ir.V]constChoice    // a φ of a choice whose two arms are integer constants (L4, join.go's branch)
+	phiArms  map[ir.V]phiArm         // a φ of a choice whose arms are values made before it (L5)
+	negOf    map[ir.V]ir.V           // a condition L4 made as another's negation
+	nwrites  int                     // the places written so far, for L6 to see that none was between two choices
+	lastIf   map[*region]*lastChoice // each region's choice last staged, which a choice on its condition right after it joins (L6)
+	handed   map[ir.V]handing        // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
+	handing  []handing               // what the host call being made hands on, marked when it is done
 	consts   map[ir.V]Val
 	lens     map[ir.V]Val        // how long a table is, where it was made of a known length
 	fname    string              // the function being made
@@ -612,6 +614,7 @@ func (e *ev) read(v Val) Val {
 }
 
 func (e *ev) write(v Val, x Val) {
+	e.nwrites++
 	p, ok := v.(place)
 	if !ok {
 		e.refuse("`:=` writes a `var`, and the place written here, %s, is none: a name bound with `=` is a value, which never changes "+

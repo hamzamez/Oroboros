@@ -275,9 +275,9 @@ public final class examples_io_roundtrip.java {
 			v222 = v219;
 		}
 		final boolean v227 = (v221 == 0);
-		int v228 = 0;
+		String v228 = "";
 		if (v227) {
-			v228 = 0;
+			v228 = "found";
 		} else {
 			final boolean v233 = ((v222 instanceof java.nio.file.NoSuchFileException));
 			int v234 = 0;
@@ -300,36 +300,30 @@ public final class examples_io_roundtrip.java {
 				}
 				v234 = v237;
 			}
-			v228 = v234;
-		}
-		String v244 = "";
-		if (v227) {
-			v244 = "found";
-		} else {
-			final boolean v249 = (v228 == 0);
-			String v250 = "";
-			if (v249) {
-				v250 = "not-found";
+			final boolean v245 = (v234 == 0);
+			String v246 = "";
+			if (v245) {
+				v246 = "not-found";
 			} else {
-				final boolean v255 = (v228 == 1);
-				String v256 = "";
-				if (v255) {
-					v256 = "exists";
+				final boolean v251 = (v234 == 1);
+				String v252 = "";
+				if (v251) {
+					v252 = "exists";
 				} else {
-					final boolean v261 = (v228 == 2);
-					String v262 = "";
-					if (v261) {
-						v262 = "permission";
+					final boolean v257 = (v234 == 2);
+					String v258 = "";
+					if (v257) {
+						v258 = "permission";
 					} else {
-						v262 = "other";
+						v258 = "other";
 					}
-					v256 = v262;
+					v252 = v258;
 				}
-				v250 = v256;
+				v246 = v252;
 			}
-			v244 = v250;
+			v228 = v246;
 		}
-		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v244 + "\n");
+		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v228 + "\n");
 		return 0;
 	}
 

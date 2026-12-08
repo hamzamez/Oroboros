@@ -95,9 +95,14 @@ export function genMain() {
 		v221 = 1;
 		v222 = v219;
 	}
-	const v227 = (v221 === 0);
-	const v228 = (v227 ? 0 : (((v222.code === "ENOENT")) ? 0 : (((v222.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v222.code)) ? 2 : 3))));
-	console.log((v227 ? "found" : ((v228 === 0) ? "not-found" : ((v228 === 1) ? "exists" : ((v228 === 2) ? "permission" : "other")))));
+	let v228;
+	if ((v221 === 0)) {
+		v228 = "found";
+	} else {
+		const v234 = (((v222.code === "ENOENT")) ? 0 : (((v222.code === "EEXIST")) ? 1 : ((["EACCES", "EPERM"].includes(v222.code)) ? 2 : 3)));
+		v228 = ((v234 === 0) ? "not-found" : ((v234 === 1) ? "exists" : ((v234 === 2) ? "permission" : "other")));
+	}
+	console.log(v228);
 	return 0;
 }
 

@@ -1525,37 +1525,31 @@ gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors
 <!-- gen go docs/book/code/tour/half.oro -->
 ```go
 func TourQuarterOrCrash(v0 int) int {
-    v4 := ((v0 & 1) == 0)
     var v5 int
-    if v4 {
-        v5 = (v0 >> 1)
-    } else {
-        v5 = 0
-    }
-    var v13 int
-    var v14 int
-    if v4 {
-        if ((v5 & 1) == 0) {
-            v13, v14 = 0, (v5 >> 1)
+    var v6 int
+    if ((v0 & 1) == 0) {
+        v9 := (v0 >> 1)
+        if ((v9 & 1) == 0) {
+            v5, v6 = 0, (v9 >> 1)
         } else {
-            v13, v14 = 1, 0
+            v5, v6 = 1, 0
         }
     } else {
-        v13, v14 = 1, 0
+        v5, v6 = 1, 0
     }
-    if (v13 == 0) {
+    if (v5 == 0) {
     } else {
         panic("a multiple of four is expected")
     }
-    return v14
+    return v6
 }
 ```
 
-Read `v4` as the first test of evenness, `v5` as `half`'s answer where there is one, `v13` as the
-second `Result`'s tag, 0 for `'ok` and 1 for `'err`, and `v14` as what it carries. The first
-`Result`'s tag is gone: the `try` over it is the test `v4` that made it. `half`, `quarter` and the
-`try` are gone too: what is left is two tests of evenness, a test of the tag, and a `panic`. A
-`Result` is at most two integers in two local variables, and the divisions by two became shifts. A host function that fails, such as Go's `os.ReadFile`, arrives as
+Read `v5` as the second `Result`'s tag, 0 for `'ok` and 1 for `'err`, and `v6` as what it carries.
+The first `Result` is gone altogether: the `try` over it was taken apart inside the test that made
+it, so its answer is `v9`, read in the arm that computed it. `half`, `quarter` and the `try` are
+gone too: what is left is two tests of evenness, a test of the tag, and a `panic`. A `Result` is
+at most two integers in two local variables, and the divisions by two became shifts. A host function that fails, such as Go's `os.ReadFile`, arrives as
 a `Result` too, and compiles back to Go's own `if err != nil`.
 
 ## 1.11 Tuples, text and records

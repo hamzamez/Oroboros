@@ -30,7 +30,9 @@ func TestEveryTestedPackageIsChecked(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("go", "list", "-f", "{{.ImportPath}} {{len .TestGoFiles}} {{len .XTestGoFiles}}", "./...")
+	// -e: a test elsewhere writing a generated file into a temporary directory of the tree (cmd/gen's genGo) makes a package
+	// that does not load at that moment, which failed the listing whole; it has no tests, and is skipped
+	cmd := exec.Command("go", "list", "-e", "-f", "{{.ImportPath}} {{len .TestGoFiles}} {{len .XTestGoFiles}}", "./...")
 	cmd.Dir = root
 	out, err := cmd.Output()
 	if err != nil {

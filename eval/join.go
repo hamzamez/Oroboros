@@ -615,6 +615,9 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 		e.refuse("in a condition: %s is %s, but Bool is required here", e.nameOf(c), e.setShownOf(c))
 	}
 	cv := e.atom(c)
+	if v, ok := e.fuse(cv, a, b); ok {
+		return v
+	}
 	mark := e.b.Next()
 	var xs []exit
 	var subs []*ir.Region
@@ -700,6 +703,12 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	}
 	if len(res) > 0 || len(subs[0].Stmts) > 0 || len(subs[1].Stmts) > 0 {
 		e.emit(ir.Stmt{Op: ir.OIf, Args: []ir.V{cv}, Res: res, Sub: subs})
+		if !xs[0].r.closed && !xs[1].r.closed {
+			if e.lastIf == nil {
+				e.lastIf = map[*region]*lastChoice{}
+			}
+			e.lastIf[e.cur] = &lastChoice{e.cur, len(e.cur.Stmts) - 1, xs, append([]ir.V(nil), res...), mark, cv, e.nwrites, e.nloc}
+		}
 	}
 	if xs[0].r.closed && xs[1].r.closed {
 		e.cur.closed = true
@@ -972,7 +981,7 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 	if !ok || !okk || k.t.Kind != core.KInt {
 		return nil, false
 	}
-	v := x.v
+	v := e.name(x.v) // what it is here: inside an arm L6 joined, the first choice's φ is that arm's yield
 	var cc constChoice
 	found := false
 	for i := 0; i < 64; i++ {
@@ -989,6 +998,10 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 		return nil, false
 	}
 	same := func(a, b *core.Term) bool { return core.ShowTerm(a) == core.ShowTerm(b) }
+	// where c is known the φ is one of its constants, and the comparison is decided (L5 on constants)
+	if t, known := e.truthOf[cc.c]; known && !PlantPhiUnderConditionKept {
+		return boolean(same(k.t, map[bool]*core.Term{true: cc.k0, false: cc.k1}[t])), true
+	}
 	is0, is1 := same(k.t, cc.k0), same(k.t, cc.k1)
 	switch {
 	case is0 && is1:
@@ -1022,3 +1035,107 @@ var PlantConstChoiceTested bool
 
 // PlantChoiceOfAnyTest applies L4 whatever the choice's condition is.
 var PlantChoiceOfAnyTest bool
+
+// lastChoice is a choice as it was staged: its statement, its arms' exits (each region, value, store and renaming at its end),
+// its results, and the state a choice right after it must find unchanged to join it.
+type lastChoice struct {
+	r       *region
+	idx     int
+	xs      []exit
+	res     []ir.V
+	mark    ir.V
+	cv      ir.V
+	nwrites int
+	nloc    int
+}
+
+// TWO CHOICES ON ONE CONDITION, ONE RIGHT AFTER THE OTHER, ARE ONE (L6, the book's finding 310): (if c A B); (if c C D) is
+// (if c (A; C) (B; D)) where nothing between them is written, made or run, since c has one value throughout. The second's arms
+// are staged in the first's, each from where that arm ended, its store and its renaming, the first's results read there as
+// that arm's yields; the first's yields are kept beside the second's, for what reads them later. A `case` of a variant whose
+// payload an arm computed is so taken apart in the arm that computed it: digit_of's `'just(c - 48)` is `return c - 48`. A
+// condition L4 made as c's negation joins with the arms crossed. PlantChoicesApart stages the second choice apart.
+func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
+	L := e.lastIf[e.cur]
+	if L == nil || PlantChoicesApart || e.logic != nil || L.r != e.cur || len(e.cur.Stmts) != L.idx+1 ||
+		e.cur.Stmts[L.idx].Op != ir.OIf || e.nwrites != L.nwrites || e.nloc != L.nloc {
+		return nil, false
+	}
+	fs := []func() Val{a, b}
+	switch {
+	case cv == L.cv:
+	case e.negOf[cv] == L.cv && e.negOf != nil:
+		fs = []func() Val{b, a}
+	default:
+		return nil, false
+	}
+	stmt := &e.cur.Stmts[L.idx]
+	oldArgs := make([][]ir.V, len(L.xs))
+	var xs []exit
+	var over []ir.V
+	for i, old := range L.xs {
+		r := old.r
+		oldArgs[i] = append([]ir.V(nil), r.Args...)
+		sr, ss, sren := e.cur, e.store, e.ren
+		e.outer = append(e.outer, sr)
+		e.cur, e.store = r, copyStore(old.store)
+		e.ren = make(map[ir.V]ir.V, len(old.ren)+len(L.res))
+		for k, v := range old.ren {
+			e.ren[k] = v
+		}
+		for j, v := range L.res {
+			if j < len(r.Args) {
+				e.ren[v] = r.Args[j]
+			}
+		}
+		was, had := e.truthOf[L.cv]
+		if e.truthOf == nil {
+			e.truthOf = map[ir.V]bool{}
+		}
+		e.truthOf[L.cv] = i == 0
+		n := len(e.log)
+		v := e.armsOf(fs[i]())
+		xs = append(xs, exit{r, v, e.store, e.ren})
+		r.over = append(r.over, e.log[n:]...)
+		e.forget(n)
+		if had {
+			e.truthOf[L.cv] = was
+		} else {
+			delete(e.truthOf, L.cv)
+		}
+		e.outer = e.outer[:len(e.outer)-1]
+		e.cur, e.store, e.ren = sr, ss, sren
+		if !r.closed {
+			over = append(over, r.over...)
+		}
+	}
+	e.again_(over)
+	v, st, res := e.merge(xs, L.mark, e.store)
+	e.store = st
+	for i, x := range xs {
+		if x.r.closed {
+			x.r.T, x.r.Args = ir.TUnreachable, nil
+			continue
+		}
+		x.r.Args = append(oldArgs[i], x.r.Args...)
+	}
+	stmt.Res = append(stmt.Res, res...)
+	if xs[0].r.closed && xs[1].r.closed {
+		e.cur.closed = true
+	}
+	e.sayJoin(v, L.cv, xs) // the arms are the first choice's, in its order
+	for _, x := range xs {
+		if !x.r.closed && e.owed(x.val) {
+			e.owing(v)
+		}
+	}
+	if !xs[0].r.closed && !xs[1].r.closed {
+		e.lastIf[e.cur] = &lastChoice{e.cur, L.idx, xs, append(append([]ir.V(nil), L.res...), res...), L.mark, L.cv, e.nwrites, e.nloc}
+	} else {
+		delete(e.lastIf, e.cur)
+	}
+	return v, true
+}
+
+// PlantChoicesApart stages a choice on the condition of the one right before it apart from it.
+var PlantChoicesApart bool

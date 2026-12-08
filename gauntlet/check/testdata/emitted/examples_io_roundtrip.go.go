@@ -247,10 +247,9 @@ func GenMain() int {
 	} else {
 		v270, v271 = 1, v268
 	}
-	v276 := (v270 == 0)
-	var v277 int
-	if v276 {
-		v277 = 0
+	var v277 string
+	if (v270 == 0) {
+		v277 = "found"
 	} else {
 		var v283 int
 		if (os.IsNotExist(v271)) {
@@ -270,33 +269,27 @@ func GenMain() int {
 			}
 			v283 = v286
 		}
-		v277 = v283
-	}
-	var v293 string
-	if v276 {
-		v293 = "found"
-	} else {
-		var v299 string
-		if (v277 == 0) {
-			v299 = "not-found"
+		var v295 string
+		if (v283 == 0) {
+			v295 = "not-found"
 		} else {
-			var v305 string
-			if (v277 == 1) {
-				v305 = "exists"
+			var v301 string
+			if (v283 == 1) {
+				v301 = "exists"
 			} else {
-				var v311 string
-				if (v277 == 2) {
-					v311 = "permission"
+				var v307 string
+				if (v283 == 2) {
+					v307 = "permission"
 				} else {
-					v311 = "other"
+					v307 = "other"
 				}
-				v305 = v311
+				v301 = v307
 			}
-			v299 = v305
+			v295 = v301
 		}
-		v293 = v299
+		v277 = v295
 	}
-	fmt.Println(v293)
+	fmt.Println(v277)
 	return 0
 }
 

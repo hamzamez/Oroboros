@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"oroboros/eval"
+	"oroboros/ir"
 )
 
 // A CASE OVER A RUN-TIME CHOICE OF VARIANTS IS DECIDED IN THE CHOICE'S ARMS (the book's finding 310): two laws of the
@@ -52,6 +53,34 @@ func TestACaseOverAChoiceIsDecidedInItsArms(t *testing.T) {
 		if !strings.Contains(body(out), c.shows) {
 			t.Errorf("%s off: want %q in\n%s", c.name, c.shows, body(out))
 		}
+	}
+	// L6: a payload an arm computes, read by the case in that arm; and a variant nested in another, every tag gone
+	const digit = "set Maybe(T) = 'just(T) ∪ 'nothing\n\n" +
+		"fn digit_of(c ∈ 0..127) { if c >= 48 && c <= 57 { 'just(c - 48) } else { 'nothing } }\n\n" +
+		"export fn value(c ∈ 0..127) (0..9) { case digit_of(c) { 'just(d) -> d; 'nothing -> 0 } }\n"
+	const fused = "if ((v0 >= 48) && (v0 <= 57)) {\n\t\treturn (v0 - 48)\n\t}\n\treturn 0"
+	if out, err := genGo(t, digit); err != nil || !strings.Contains(out, fused) {
+		t.Errorf("L6: want the payload returned in its arm, got %v\n%s", err, out)
+	}
+	eval.PlantChoicesApart = true
+	out, err = genGo(t, digit)
+	eval.PlantChoicesApart = false
+	if err != nil || strings.Contains(out, fused) {
+		t.Errorf("L6 off: want the payload a variable of its own, got %v\n%s", err, out)
+	}
+	// a choice L6 joined has several results, and a guard read off its k-th is Theorem E's on that result's yields (W6)
+	shape, err := os.ReadFile("../../examples/lines/shape.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := genGo(t, string(shape)); err != nil {
+		t.Errorf("shape: %v", err)
+	}
+	ir.PlantIfResultFirst = true
+	_, err = genGo(t, string(shape))
+	ir.PlantIfResultFirst = false
+	if err == nil || !strings.Contains(err.Error(), "Theorem E") {
+		t.Errorf("shape with every result's routes read off the first yield: want W6, got %v", err)
 	}
 	ages, err := os.ReadFile("../../examples/lines/ages.oro")
 	if err != nil {

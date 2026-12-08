@@ -8,28 +8,15 @@ public final class examples_errors_expect.java {
 	public static long genQuarter(int v0) {
 		final long v2 = (v0 & 1);
 		final boolean v4 = (v2 == 0);
-		long v5 = 0;
 		if (v4) {
-			final long v8 = (v0 >> 1);
-			v5 = v8;
-		} else {
-			v5 = 0;
-		}
-		if (v4) {
-			final long v15 = (v5 & 1);
-			final boolean v17 = (v15 == 0);
-			int v18 = 0;
-			if (v17) {
-				final int v21 = (int) (v5 >> 1);
-				v18 = v21;
-			} else {
-				v18 = 0;
+			final long v7 = (v0 >> 1);
+			final long v10 = (v7 & 1);
+			final boolean v12 = (v10 == 0);
+			if (v12) {
+				final int v15 = (int) (v7 >> 1);
+				return v15;
 			}
-			if (v17) {
-			} else {
-				throw new IllegalStateException("a multiple of four is expected");
-			}
-			return v18;
+			throw new IllegalStateException("a multiple of four is expected");
 		}
 		throw new IllegalStateException("an even number is expected");
 	}

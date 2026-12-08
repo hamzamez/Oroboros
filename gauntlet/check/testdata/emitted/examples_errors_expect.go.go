@@ -8,26 +8,12 @@ func GenAlwaysCrashes(v0 int) int {
 }
 
 func GenQuarter(v0 int) int {
-	v4 := ((v0 & 1) == 0)
-	var v5 int
-	if v4 {
-		v5 = (v0 >> 1)
-	} else {
-		v5 = 0
-	}
-	if v4 {
-		v17 := ((v5 & 1) == 0)
-		var v18 int
-		if v17 {
-			v18 = (v5 >> 1)
-		} else {
-			v18 = 0
+	if ((v0 & 1) == 0) {
+		v7 := (v0 >> 1)
+		if ((v7 & 1) == 0) {
+			return (v7 >> 1)
 		}
-		if v17 {
-		} else {
-			panic("a multiple of four is expected")
-		}
-		return v18
+		panic("a multiple of four is expected")
 	}
 	panic("an even number is expected")
 }

@@ -1486,10 +1486,10 @@ named by the numbers of 2026-12-01 from here on.
 310. **A variant chosen by a run-time `if` and taken apart at once keeps its tag** (2026-12-07, the rewrite for the evaluator): `case`
      is no longer moved into the arms of the choice that made the variant, so `tour/pick.oro`, `tour/half.oro`, chapter 11's
      `option`, `five`, `nested`, `value`, chapter 14's `maybe` and chapter 17's results carry a tag and a slot in local variables and
-     test the tag. No wrong answer; longer code. Chapters 1, 11, 14, 17 and 22 say what is there. **Fixed but one case**
-     (2026-12-08, choicecase-2026-12-08): a tag chosen by a test of plain values is that test, and a payload made before the
-     choice is read as itself where the test is known, so `pick` is `if n >= 10 { return 3 * (n * n) }; return 0`. Open: a
-     payload an arm computes (a φ read under its test again), and a host's result, whose tag is a test of its error.
+     test the tag. No wrong answer; longer code. Chapters 1, 11, 14, 17 and 22 say what is there. **Fixed but a host's
+     result** (2026-12-08, choicecase-2026-12-08): a tag chosen by a test of plain values is that test, a payload read where the
+     test is known is the arm's, and two choices on one test are one, so `pick` is `if n >= 10 { return 3 * (n * n) }; return
+     0` and `digit_of` returns `c - 48` in its arm. Open: a host's result, whose tag is a test of its error (chapter 17's `save`).
 311. **A length bound on a table of pairs does not bound a loop over it** (2026-12-07): chapter 14's `pairs.oro`, `where len(sides) <=
      1000`, sums into two words and returns a `*big.Int` (the result's bound is 10000 · 2⁶², the flat table's trips), where the
      old compiler proved the sum in the word. No wrong answer. **Fixed** (2026-12-07, quotientbound-2026-12-07): an assumption

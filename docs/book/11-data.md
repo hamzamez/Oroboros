@@ -1099,44 +1099,26 @@ export fn code(n ∈ 0..2) (Int) {
 <!-- gen go docs/book/code/data/nested.oro -->
 ```go
 func DataCode(v0 int) int {
-    v2 := (v0 == 0)
-    var v3 int
-    if v2 {
-        v3 = 0
-    } else {
-        var v10 int
-        if (v0 == 1) {
-            v10 = 0
-        } else {
-            v10 = 1
-        }
-        v3 = v10
-    }
-    if v2 {
+    if (v0 == 0) {
         return 0
     }
-    if (v3 == 0) {
+    if (v0 == 1) {
         return 1
     }
-    if (v3 == 1) {
-        return 2
-    }
-    return 3
+    return 2
 }
 ```
 
-A light inside a maybe, two `case`s deep. The outer variant's tag is gone: the `case` on it is
-`v2`, the test `n == 0` that chose it. `v3` is its slot, which holds the inner variant, which
-carries nothing and so is a tag alone. The `'amber` arm had to be
-written (§11.5): `signal` never makes an amber, and the last line is where one would go.
+A light inside a maybe, two `case`s deep, and neither tag is left: each `case` is the test that
+chose its variant, `n == 0` and then `n == 1`, so the program is the two tests and three answers.
+The `'amber` arm had to be written (§11.5), and it is gone from the Go: `signal` never makes an
+amber, which the compiler sees when the tag it would test is one of two constants.
 
 Whatever tested `n == 0` already knew which case it was making. That is a law, *a `case` applied
 to a choice is a choice between `case`s*, the one §5.10 applies to a function chosen by an `if`,
-and the compiler applies two of its consequences: a tag chosen by a test is that test, and a
-payload read where the test is known is what that arm put there, when it was there before the
-choice. What it does not do yet is move the whole `case` into the branches when an arm computes
-its payload, as `digit_of` does below: there the payload is a variable of its own, chosen under
-the test and read under it again. The end of this chapter lists it.
+and the compiler applies it in three steps: a tag chosen by a test is that test; a payload read
+where the test is known is what that arm put there; and two choices on one test, one right after
+the other, are one, so a payload an arm computes is read in that arm.
 
 `digit_of` from 11.7 compiles the same way:
 
@@ -1154,15 +1136,8 @@ export fn value(c ∈ 0..127) (0..9) {
 <!-- gen go docs/book/code/data/value.oro -->
 ```go
 func DataValue(v0 int) int {
-    v3 := ((v0 >= 48) && (v0 <= 57))
-    var v10 int
-    if v3 {
-        v10 = (v0 - 48)
-    } else {
-        v10 = 0
-    }
-    if v3 {
-        return v10
+    if ((v0 >= 48) && (v0 <= 57)) {
+        return (v0 - 48)
     }
     return 0
 }
@@ -1479,10 +1454,9 @@ Not built, each waiting for a program that needs it:
 
 - **A variant as an entry point's parameter** (§11.12): a definition takes one, an `export`
   does not yet.
-- **A `case` moved into the choice that made the variant** (§11.9) where an arm computes its
-  payload: the tag is gone already (the test that chose it), and a payload made before the choice
-  is read as itself, but one computed in an arm is a variable joined after the choice and read
-  under the same test again, where the earlier compiler moved the `case` into the arm.
+- **A `case` moved into the choice that made the variant** (§11.9) where the choice's test is no
+  comparison of integers, a host's error against nothing (chapter 17's `save`): the tag stays a
+  variable there, tested.
 - **A literal string in a pattern**, `case s { "yes" -> … }`: strings have an equality (chapter
   10), and patterns do not use it yet.
 - **A guard chain's dead arm** is not refused, though a pattern's is (§11.8, chapter 5).

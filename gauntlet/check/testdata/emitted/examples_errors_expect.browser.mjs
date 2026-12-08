@@ -5,15 +5,12 @@ export function genAlwaysCrashes(v0) {
 }
 
 export function genQuarter(v0) {
-	const v4 = ((v0 & 1) === 0);
-	const v5 = (v4 ? (v0 >> 1) : 0);
-	if (v4) {
-		const v17 = ((v5 & 1) === 0);
-		if (v17) {
-		} else {
-			throw new Error("a multiple of four is expected");
+	if (((v0 & 1) === 0)) {
+		const v7 = (v0 >> 1);
+		if (((v7 & 1) === 0)) {
+			return (v7 >> 1);
 		}
-		return (v17 ? (v5 >> 1) : 0);
+		throw new Error("a multiple of four is expected");
 	}
 	throw new Error("an even number is expected");
 }

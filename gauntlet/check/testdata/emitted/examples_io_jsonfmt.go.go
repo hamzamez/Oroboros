@@ -28,478 +28,471 @@ func GenMain() string {
 	} else {
 		v20, v21 = 1, nil
 	}
-	v26 := (v20 == 0)
-	var v27 []byte
-	if v26 {
-		v27 = v21
-	} else {
-		v27 = nil
-	}
-	if v26 {
-		if (len(v27) >= 65536) {
+	if (v20 == 0) {
+		if (len(v21) >= 65536) {
 			fmt.Println("jsonfmt: file is larger than this tool accepts")
 			return "jsonfmt: file is larger than this tool accepts"
 		}
-		var v48 int = 0
-		var v49 int = 0
-		var v50 int = 0
-		var v51 int = 0
-		var v47 int
+		var v43 int = 0
+		var v44 int = 0
+		var v45 int = 0
+		var v46 int = 0
+		var v42 int
 		for {
-			if (v49 >= len(v27)) {
-				v47 = (v48 + 1)
+			if (v44 >= len(v21)) {
+				v42 = (v43 + 1)
 				break
 			}
-			if (v50 >= 64) {
-				v47 = (v48 + 1)
+			if (v45 >= 64) {
+				v42 = (v43 + 1)
 				break
 			}
-			v66 := int(v27[v49])
-			if ((v66 == 32) || ((v66 == 9) || ((v66 == 10) || (v66 == 13)))) {
-				v49 = (v49 + 1)
+			v61 := int(v21[v44])
+			if ((v61 == 32) || ((v61 == 9) || ((v61 == 10) || (v61 == 13)))) {
+				v44 = (v44 + 1)
 				continue
 			}
-			v96 := int(v27[v49])
-			if ((v96 == 123) || (v96 == 91)) {
-				var v108 int
-				if (v51 == 1) {
-					v108 = (1 + (2 * v50))
+			v91 := int(v21[v44])
+			if ((v91 == 123) || (v91 == 91)) {
+				var v103 int
+				if (v46 == 1) {
+					v103 = (1 + (2 * v45))
 				} else {
-					v108 = 0
+					v103 = 0
 				}
-				v48, v49, v50, v51 = (v48 + (v108 + 1)), (v49 + 1), (v50 + 1), 1
+				v43, v44, v45, v46 = (v43 + (v103 + 1)), (v44 + 1), (v45 + 1), 1
 				continue
 			}
-			v126 := int(v27[v49])
-			if ((v126 == 125) || (v126 == 93)) {
-				var v138 int
-				if (v50 < 1) {
-					v138 = 0
+			v121 := int(v21[v44])
+			if ((v121 == 125) || (v121 == 93)) {
+				var v133 int
+				if (v45 < 1) {
+					v133 = 0
 				} else {
-					v138 = (v50 - 1)
+					v133 = (v45 - 1)
 				}
-				var v146 int
-				if (v51 == 0) {
-					v146 = (1 + (2 * v138))
+				var v141 int
+				if (v46 == 0) {
+					v141 = (1 + (2 * v133))
 				} else {
-					v146 = 0
+					v141 = 0
 				}
-				v48, v49, v50, v51 = (v48 + (v146 + 1)), (v49 + 1), v138, 0
+				v43, v44, v45, v46 = (v43 + (v141 + 1)), (v44 + 1), v133, 0
 				continue
 			}
-			if (int(v27[v49]) == 44) {
-				v48, v49, v51 = (v48 + (2 + (2 * v50))), (v49 + 1), 0
+			if (int(v21[v44]) == 44) {
+				v43, v44, v46 = (v43 + (2 + (2 * v45))), (v44 + 1), 0
 				continue
 			}
-			if (int(v27[v49]) == 58) {
-				v48, v49 = (v48 + 2), (v49 + 1)
+			if (int(v21[v44]) == 58) {
+				v43, v44 = (v43 + 2), (v44 + 1)
 				continue
 			}
-			v184 := int(v27[v49])
-			if ((v184 == 34) || ((((v184 >= 48) && (v184 <= 57)) || ((v184 == 45) || ((v184 == 43) || ((v184 == 46) || ((v184 == 101) || (v184 == 69)))))) || ((v184 >= 97) && (v184 <= 122)))) {
-				var v258 int
-				if (int(v27[v49]) == 34) {
-					var v263 int = (v49 + 1)
-					var v262 int
+			v179 := int(v21[v44])
+			if ((v179 == 34) || ((((v179 >= 48) && (v179 <= 57)) || ((v179 == 45) || ((v179 == 43) || ((v179 == 46) || ((v179 == 101) || (v179 == 69)))))) || ((v179 >= 97) && (v179 <= 122)))) {
+				var v253 int
+				if (int(v21[v44]) == 34) {
+					var v258 int = (v44 + 1)
+					var v257 int
 					for {
-						if (v263 < 0) {
-							v262 = v263
+						if (v258 < 0) {
+							v257 = v258
 							break
 						}
-						if (v263 >= len(v27)) {
-							v262 = v263
+						if (v258 >= len(v21)) {
+							v257 = v258
 							break
 						}
-						if ((int(v27[v263]) == 92) && ((v263 + 1) >= len(v27))) {
-							v262 = (v263 + 1)
+						if ((int(v21[v258]) == 92) && ((v258 + 1) >= len(v21))) {
+							v257 = (v258 + 1)
 							break
 						}
-						if (int(v27[v263]) == 92) {
-							v263 = (v263 + 2)
+						if (int(v21[v258]) == 92) {
+							v258 = (v258 + 2)
 							continue
 						}
-						if (int(v27[v263]) == 34) {
-							v262 = (v263 + 1)
+						if (int(v21[v258]) == 34) {
+							v257 = (v258 + 1)
 							break
 						}
-						v263 = (v263 + 1)
+						v258 = (v258 + 1)
 						continue
 					}
-					v258 = v262
+					v253 = v257
 				} else {
-					v305 := int(v27[v49])
-					var v350 int
-					if (((v305 >= 48) && (v305 <= 57)) || ((v305 == 45) || ((v305 == 43) || ((v305 == 46) || ((v305 == 101) || (v305 == 69)))))) {
-						var v354 int = (v49 + 1)
-						for ; ; v354 = (v354 + 1) {
-							if (v354 < 0) {
+					v300 := int(v21[v44])
+					var v345 int
+					if (((v300 >= 48) && (v300 <= 57)) || ((v300 == 45) || ((v300 == 43) || ((v300 == 46) || ((v300 == 101) || (v300 == 69)))))) {
+						var v349 int = (v44 + 1)
+						for ; ; v349 = (v349 + 1) {
+							if (v349 < 0) {
 								break
 							}
-							if (v354 >= len(v27)) {
+							if (v349 >= len(v21)) {
 								break
 							}
-							v365 := int(v27[v354])
-							if (((v365 >= 48) && (v365 <= 57)) || ((v365 == 45) || ((v365 == 43) || ((v365 == 46) || ((v365 == 101) || (v365 == 69)))))) {
+							v360 := int(v21[v349])
+							if (((v360 >= 48) && (v360 <= 57)) || ((v360 == 45) || ((v360 == 43) || ((v360 == 46) || ((v360 == 101) || (v360 == 69)))))) {
 								continue
 							}
 							break
 						}
-						v350 = v354
+						v345 = v349
 					} else {
-						var v425 int = (v49 + 1)
-						for ; ; v425 = (v425 + 1) {
-							if (v425 < 0) {
+						var v420 int = (v44 + 1)
+						for ; ; v420 = (v420 + 1) {
+							if (v420 < 0) {
 								break
 							}
-							if (v425 >= len(v27)) {
+							if (v420 >= len(v21)) {
 								break
 							}
-							v436 := int(v27[v425])
-							if ((v436 >= 97) && (v436 <= 122)) {
+							v431 := int(v21[v420])
+							if ((v431 >= 97) && (v431 <= 122)) {
 								continue
 							}
 							break
 						}
-						v350 = v425
+						v345 = v420
 					}
-					v258 = v350
+					v253 = v345
 				}
-				var v452 int
-				if (v51 == 1) {
-					v452 = (1 + (2 * v50))
+				var v447 int
+				if (v46 == 1) {
+					v447 = (1 + (2 * v45))
 				} else {
-					v452 = 0
+					v447 = 0
 				}
-				v48, v49, v51 = (v48 + (v452 + (v258 - v49))), v258, 0
+				v43, v44, v46 = (v43 + (v447 + (v253 - v44))), v253, 0
 				continue
 			}
-			v49 = (v49 + 1)
+			v44 = (v44 + 1)
 			continue
 		}
-		v472 := make([]byte, v47)
-		var v478 int = 0
-		var v479 int = 0
-		var v480 int = 0
-		var v481 int = 0
-		v482 := v472
-		var v477 []byte
+		v467 := make([]byte, v42)
+		var v473 int = 0
+		var v474 int = 0
+		var v475 int = 0
+		var v476 int = 0
+		v477 := v467
+		var v472 []byte
 		for {
-			if (v479 >= len(v27)) {
-				var v495 []byte
-				if ((v478 < 0) || (v478 >= len(v482))) {
-					v495 = v482
+			if (v474 >= len(v21)) {
+				var v490 []byte
+				if ((v473 < 0) || (v473 >= len(v477))) {
+					v490 = v477
 				} else {
-					v482[v478] = byte(10)
-					v495 = v482
+					v477[v473] = byte(10)
+					v490 = v477
 				}
-				v477 = v495
+				v472 = v490
 				break
 			}
-			if (v480 >= 64) {
-				var v512 []byte
-				if ((v478 < 0) || (v478 >= len(v482))) {
-					v512 = v482
+			if (v475 >= 64) {
+				var v507 []byte
+				if ((v473 < 0) || (v473 >= len(v477))) {
+					v507 = v477
 				} else {
-					v482[v478] = byte(10)
-					v512 = v482
+					v477[v473] = byte(10)
+					v507 = v477
 				}
-				v477 = v512
+				v472 = v507
 				break
 			}
-			v517 := int(v27[v479])
-			if ((v517 == 32) || ((v517 == 9) || ((v517 == 10) || (v517 == 13)))) {
-				v479 = (v479 + 1)
+			v512 := int(v21[v474])
+			if ((v512 == 32) || ((v512 == 9) || ((v512 == 10) || (v512 == 13)))) {
+				v474 = (v474 + 1)
 				continue
 			}
-			v547 := int(v27[v479])
-			if ((v547 == 123) || (v547 == 91)) {
-				var v559 int
-				if (v481 == 1) {
-					v559 = (1 + (2 * v480))
+			v542 := int(v21[v474])
+			if ((v542 == 123) || (v542 == 91)) {
+				var v554 int
+				if (v476 == 1) {
+					v554 = (1 + (2 * v475))
 				} else {
-					v559 = 0
+					v554 = 0
 				}
-				var v569 []byte
-				if (v481 == 1) {
-					var v579 []byte
-					if ((v478 < 0) || (v478 >= len(v482))) {
-						v579 = v482
+				var v564 []byte
+				if (v476 == 1) {
+					var v574 []byte
+					if ((v473 < 0) || (v473 >= len(v477))) {
+						v574 = v477
 					} else {
-						v482[v478] = byte(10)
-						v579 = v482
+						v477[v473] = byte(10)
+						v574 = v477
 					}
-					v586 := (2 * v480)
-					var v589 int = 0
-					var v590 int = (v478 + 1)
-					v591 := v579
-					for ; ; v589, v590 = (v589 + 1), (v590 + 1) {
-						if (v589 >= v586) {
+					v581 := (2 * v475)
+					var v584 int = 0
+					var v585 int = (v473 + 1)
+					v586 := v574
+					for ; ; v584, v585 = (v584 + 1), (v585 + 1) {
+						if (v584 >= v581) {
 							break
 						}
-						if ((v590 < 0) || (v590 >= len(v591))) {
+						if ((v585 < 0) || (v585 >= len(v586))) {
 							break
 						}
-						v591[v590] = byte(32)
+						v586[v585] = byte(32)
 						continue
 					}
-					v569 = v591
+					v564 = v586
 				} else {
-					v569 = v482
+					v564 = v477
 				}
-				v613 := (v478 + v559)
-				var v617 int
-				if (int(v27[v479]) == 123) {
-					v617 = 123
+				v608 := (v473 + v554)
+				var v612 int
+				if (int(v21[v474]) == 123) {
+					v612 = 123
 				} else {
-					v617 = 91
+					v612 = 91
 				}
-				var v630 []byte
-				if ((v613 < 0) || (v613 >= len(v569))) {
-					v630 = v569
+				var v625 []byte
+				if ((v608 < 0) || (v608 >= len(v564))) {
+					v625 = v564
 				} else {
-					v569[v613] = byte(v617)
-					v630 = v569
+					v564[v608] = byte(v612)
+					v625 = v564
 				}
-				v478, v479, v480, v481, v482 = (v478 + (v559 + 1)), (v479 + 1), (v480 + 1), 1, v630
+				v473, v474, v475, v476, v477 = (v473 + (v554 + 1)), (v474 + 1), (v475 + 1), 1, v625
 				continue
 			}
-			v643 := int(v27[v479])
-			if ((v643 == 125) || (v643 == 93)) {
-				var v655 int
-				if (v480 < 1) {
-					v655 = 0
+			v638 := int(v21[v474])
+			if ((v638 == 125) || (v638 == 93)) {
+				var v650 int
+				if (v475 < 1) {
+					v650 = 0
 				} else {
-					v655 = (v480 - 1)
+					v650 = (v475 - 1)
 				}
-				var v663 int
-				if (v481 == 0) {
-					v663 = (1 + (2 * v655))
+				var v658 int
+				if (v476 == 0) {
+					v658 = (1 + (2 * v650))
 				} else {
-					v663 = 0
+					v658 = 0
 				}
-				var v673 []byte
-				if (v481 == 0) {
-					var v683 []byte
-					if ((v478 < 0) || (v478 >= len(v482))) {
-						v683 = v482
+				var v668 []byte
+				if (v476 == 0) {
+					var v678 []byte
+					if ((v473 < 0) || (v473 >= len(v477))) {
+						v678 = v477
 					} else {
-						v482[v478] = byte(10)
-						v683 = v482
+						v477[v473] = byte(10)
+						v678 = v477
 					}
-					v690 := (2 * v655)
-					var v693 int = 0
-					var v694 int = (v478 + 1)
-					v695 := v683
-					for ; ; v693, v694 = (v693 + 1), (v694 + 1) {
-						if (v693 >= v690) {
+					v685 := (2 * v650)
+					var v688 int = 0
+					var v689 int = (v473 + 1)
+					v690 := v678
+					for ; ; v688, v689 = (v688 + 1), (v689 + 1) {
+						if (v688 >= v685) {
 							break
 						}
-						if ((v694 < 0) || (v694 >= len(v695))) {
+						if ((v689 < 0) || (v689 >= len(v690))) {
 							break
 						}
-						v695[v694] = byte(32)
+						v690[v689] = byte(32)
 						continue
 					}
-					v673 = v695
+					v668 = v690
 				} else {
-					v673 = v482
+					v668 = v477
 				}
-				v717 := (v478 + v663)
-				var v721 int
-				if (int(v27[v479]) == 125) {
-					v721 = 125
+				v712 := (v473 + v658)
+				var v716 int
+				if (int(v21[v474]) == 125) {
+					v716 = 125
 				} else {
-					v721 = 93
+					v716 = 93
 				}
-				var v734 []byte
-				if ((v717 < 0) || (v717 >= len(v673))) {
-					v734 = v673
+				var v729 []byte
+				if ((v712 < 0) || (v712 >= len(v668))) {
+					v729 = v668
 				} else {
-					v673[v717] = byte(v721)
-					v734 = v673
+					v668[v712] = byte(v716)
+					v729 = v668
 				}
-				v478, v479, v480, v481, v482 = (v478 + (v663 + 1)), (v479 + 1), v655, 0, v734
+				v473, v474, v475, v476, v477 = (v473 + (v658 + 1)), (v474 + 1), v650, 0, v729
 				continue
 			}
-			if (int(v27[v479]) == 44) {
-				var v757 []byte
-				if ((v478 < 0) || (v478 >= len(v482))) {
-					v757 = v482
+			if (int(v21[v474]) == 44) {
+				var v752 []byte
+				if ((v473 < 0) || (v473 >= len(v477))) {
+					v752 = v477
 				} else {
-					v482[v478] = byte(44)
-					v757 = v482
+					v477[v473] = byte(44)
+					v752 = v477
 				}
-				v762 := (v478 + 1)
-				var v771 []byte
-				if ((v762 < 0) || (v762 >= len(v757))) {
-					v771 = v757
+				v757 := (v473 + 1)
+				var v766 []byte
+				if ((v757 < 0) || (v757 >= len(v752))) {
+					v766 = v752
 				} else {
-					v757[v762] = byte(10)
-					v771 = v757
+					v752[v757] = byte(10)
+					v766 = v752
 				}
-				v778 := (2 * v480)
-				var v781 int = 0
-				var v782 int = (v762 + 1)
-				v783 := v771
-				for ; ; v781, v782 = (v781 + 1), (v782 + 1) {
-					if (v781 >= v778) {
+				v773 := (2 * v475)
+				var v776 int = 0
+				var v777 int = (v757 + 1)
+				v778 := v766
+				for ; ; v776, v777 = (v776 + 1), (v777 + 1) {
+					if (v776 >= v773) {
 						break
 					}
-					if ((v782 < 0) || (v782 >= len(v783))) {
+					if ((v777 < 0) || (v777 >= len(v778))) {
 						break
 					}
-					v783[v782] = byte(32)
+					v778[v777] = byte(32)
 					continue
 				}
-				v478, v479, v481, v482 = (v478 + (2 + (2 * v480))), (v479 + 1), 0, v783
+				v473, v474, v476, v477 = (v473 + (2 + (2 * v475))), (v474 + 1), 0, v778
 				continue
 			}
-			if (int(v27[v479]) == 58) {
-				var v825 []byte
-				if ((v478 < 0) || (v478 >= len(v482))) {
-					v825 = v482
+			if (int(v21[v474]) == 58) {
+				var v820 []byte
+				if ((v473 < 0) || (v473 >= len(v477))) {
+					v820 = v477
 				} else {
-					v482[v478] = byte(58)
-					v825 = v482
+					v477[v473] = byte(58)
+					v820 = v477
 				}
-				v830 := (v478 + 1)
-				var v839 []byte
-				if ((v830 < 0) || (v830 >= len(v825))) {
-					v839 = v825
+				v825 := (v473 + 1)
+				var v834 []byte
+				if ((v825 < 0) || (v825 >= len(v820))) {
+					v834 = v820
 				} else {
-					v825[v830] = byte(32)
-					v839 = v825
+					v820[v825] = byte(32)
+					v834 = v820
 				}
-				v478, v479, v482 = (v478 + 2), (v479 + 1), v839
+				v473, v474, v477 = (v473 + 2), (v474 + 1), v834
 				continue
 			}
-			v848 := int(v27[v479])
-			if ((v848 == 34) || ((((v848 >= 48) && (v848 <= 57)) || ((v848 == 45) || ((v848 == 43) || ((v848 == 46) || ((v848 == 101) || (v848 == 69)))))) || ((v848 >= 97) && (v848 <= 122)))) {
-				var v922 int
-				if (int(v27[v479]) == 34) {
-					var v927 int = (v479 + 1)
-					var v926 int
+			v843 := int(v21[v474])
+			if ((v843 == 34) || ((((v843 >= 48) && (v843 <= 57)) || ((v843 == 45) || ((v843 == 43) || ((v843 == 46) || ((v843 == 101) || (v843 == 69)))))) || ((v843 >= 97) && (v843 <= 122)))) {
+				var v917 int
+				if (int(v21[v474]) == 34) {
+					var v922 int = (v474 + 1)
+					var v921 int
 					for {
-						if (v927 < 0) {
-							v926 = v927
+						if (v922 < 0) {
+							v921 = v922
 							break
 						}
-						if (v927 >= len(v27)) {
-							v926 = v927
+						if (v922 >= len(v21)) {
+							v921 = v922
 							break
 						}
-						if ((int(v27[v927]) == 92) && ((v927 + 1) >= len(v27))) {
-							v926 = (v927 + 1)
+						if ((int(v21[v922]) == 92) && ((v922 + 1) >= len(v21))) {
+							v921 = (v922 + 1)
 							break
 						}
-						if (int(v27[v927]) == 92) {
-							v927 = (v927 + 2)
+						if (int(v21[v922]) == 92) {
+							v922 = (v922 + 2)
 							continue
 						}
-						if (int(v27[v927]) == 34) {
-							v926 = (v927 + 1)
+						if (int(v21[v922]) == 34) {
+							v921 = (v922 + 1)
 							break
 						}
-						v927 = (v927 + 1)
+						v922 = (v922 + 1)
 						continue
 					}
-					v922 = v926
+					v917 = v921
 				} else {
-					v969 := int(v27[v479])
-					var v1014 int
-					if (((v969 >= 48) && (v969 <= 57)) || ((v969 == 45) || ((v969 == 43) || ((v969 == 46) || ((v969 == 101) || (v969 == 69)))))) {
-						var v1018 int = (v479 + 1)
-						for ; ; v1018 = (v1018 + 1) {
-							if (v1018 < 0) {
+					v964 := int(v21[v474])
+					var v1009 int
+					if (((v964 >= 48) && (v964 <= 57)) || ((v964 == 45) || ((v964 == 43) || ((v964 == 46) || ((v964 == 101) || (v964 == 69)))))) {
+						var v1013 int = (v474 + 1)
+						for ; ; v1013 = (v1013 + 1) {
+							if (v1013 < 0) {
 								break
 							}
-							if (v1018 >= len(v27)) {
+							if (v1013 >= len(v21)) {
 								break
 							}
-							v1029 := int(v27[v1018])
-							if (((v1029 >= 48) && (v1029 <= 57)) || ((v1029 == 45) || ((v1029 == 43) || ((v1029 == 46) || ((v1029 == 101) || (v1029 == 69)))))) {
+							v1024 := int(v21[v1013])
+							if (((v1024 >= 48) && (v1024 <= 57)) || ((v1024 == 45) || ((v1024 == 43) || ((v1024 == 46) || ((v1024 == 101) || (v1024 == 69)))))) {
 								continue
 							}
 							break
 						}
-						v1014 = v1018
+						v1009 = v1013
 					} else {
-						var v1089 int = (v479 + 1)
-						for ; ; v1089 = (v1089 + 1) {
-							if (v1089 < 0) {
+						var v1084 int = (v474 + 1)
+						for ; ; v1084 = (v1084 + 1) {
+							if (v1084 < 0) {
 								break
 							}
-							if (v1089 >= len(v27)) {
+							if (v1084 >= len(v21)) {
 								break
 							}
-							v1100 := int(v27[v1089])
-							if ((v1100 >= 97) && (v1100 <= 122)) {
+							v1095 := int(v21[v1084])
+							if ((v1095 >= 97) && (v1095 <= 122)) {
 								continue
 							}
 							break
 						}
-						v1014 = v1089
+						v1009 = v1084
 					}
-					v922 = v1014
+					v917 = v1009
 				}
-				var v1116 int
-				if (v481 == 1) {
-					v1116 = (1 + (2 * v480))
+				var v1111 int
+				if (v476 == 1) {
+					v1111 = (1 + (2 * v475))
 				} else {
-					v1116 = 0
+					v1111 = 0
 				}
-				var v1126 []byte
-				if (v481 == 1) {
-					var v1136 []byte
-					if ((v478 < 0) || (v478 >= len(v482))) {
-						v1136 = v482
+				var v1121 []byte
+				if (v476 == 1) {
+					var v1131 []byte
+					if ((v473 < 0) || (v473 >= len(v477))) {
+						v1131 = v477
 					} else {
-						v482[v478] = byte(10)
-						v1136 = v482
+						v477[v473] = byte(10)
+						v1131 = v477
 					}
-					v1143 := (2 * v480)
-					var v1146 int = 0
-					var v1147 int = (v478 + 1)
-					v1148 := v1136
-					for ; ; v1146, v1147 = (v1146 + 1), (v1147 + 1) {
-						if (v1146 >= v1143) {
+					v1138 := (2 * v475)
+					var v1141 int = 0
+					var v1142 int = (v473 + 1)
+					v1143 := v1131
+					for ; ; v1141, v1142 = (v1141 + 1), (v1142 + 1) {
+						if (v1141 >= v1138) {
 							break
 						}
-						if ((v1147 < 0) || (v1147 >= len(v1148))) {
+						if ((v1142 < 0) || (v1142 >= len(v1143))) {
 							break
 						}
-						v1148[v1147] = byte(32)
+						v1143[v1142] = byte(32)
 						continue
 					}
-					v1126 = v1148
+					v1121 = v1143
 				} else {
-					v1126 = v482
+					v1121 = v477
 				}
-				var v1172 int = v479
-				var v1173 int = (v478 + v1116)
-				v1174 := v1126
-				for ; ; v1172, v1173 = (v1172 + 1), (v1173 + 1) {
-					if (v1172 >= v922) {
+				var v1167 int = v474
+				var v1168 int = (v473 + v1111)
+				v1169 := v1121
+				for ; ; v1167, v1168 = (v1167 + 1), (v1168 + 1) {
+					if (v1167 >= v917) {
 						break
 					}
-					if (v1172 >= len(v27)) {
+					if (v1167 >= len(v21)) {
 						break
 					}
-					if ((v1173 < 0) || (v1173 >= len(v1174))) {
+					if ((v1168 < 0) || (v1168 >= len(v1169))) {
 						break
 					}
-					v1174[v1173] = byte(int(v27[v1172]))
+					v1169[v1168] = byte(int(v21[v1167]))
 					continue
 				}
-				v478, v479, v481, v482 = (v478 + (v1116 + (v922 - v479))), v922, 0, v1174
+				v473, v474, v476, v477 = (v473 + (v1111 + (v917 - v474))), v917, 0, v1169
 				continue
 			}
-			v479 = (v479 + 1)
+			v474 = (v474 + 1)
 			continue
 		}
-		v1215 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }((string(v477))))
-		fmt.Print(v1215)
-		return v1215
+		v1210 := (func(s string) string { if utf8.ValidString(s) { return s }; b := make([]byte, 0, len(s)+8); for i := 0; i < len(s); { c := s[i]; if c < 0x80 { b = append(b, c); i++; continue }; n, lo, hi := 0, byte(0x80), byte(0xBF); switch { case c >= 0xC2 && c <= 0xDF: n = 1; case c == 0xE0: n, lo = 2, 0xA0; case c == 0xED: n, hi = 2, 0x9F; case c >= 0xE1 && c <= 0xEF: n = 2; case c == 0xF0: n, lo = 3, 0x90; case c == 0xF4: n, hi = 3, 0x8F; case c >= 0xF1 && c <= 0xF3: n = 3 }; j := i + 1; ok := n > 0; for k := 0; ok && k < n; k++ { if j >= len(s) || s[j] < lo || s[j] > hi { ok = false; break }; j++; lo, hi = 0x80, 0xBF }; if ok { b = append(b, s[i:j]...) } else { b = append(b, "\uFFFD"...) }; i = j }; return string(b) }((string(v472))))
+		fmt.Print(v1210)
+		return v1210
 	}
 	fmt.Println("jsonfmt: cannot read that file")
 	return "jsonfmt: cannot read that file"

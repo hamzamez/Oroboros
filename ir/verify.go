@@ -644,7 +644,22 @@ func (v *verifier) implied1(c V, b bool, depth int) ([]literal, bool) {
 				return v.throughCall(s, k, b, depth+1)
 			}
 		}
-	case s.Op == OIf && len(s.Sub) == 2 && len(s.Res) == 1:
+	case s.Op == OIf && len(s.Sub) == 2:
+		// THE k-TH RESULT OF A CHOICE OF SEVERAL (the evaluator's L6 joins two choices on one condition into one with both
+		// results): its routes end in each arm's k-th yield, as the one result's end in its one. PlantIfResultFirst reads the
+		// first yield whatever the result.
+		k := -1
+		for j, r := range s.Res {
+			if r == c {
+				k = j
+			}
+		}
+		if k < 0 {
+			return nil, true
+		}
+		if PlantIfResultFirst {
+			k = 0
+		}
 		var meet []literal
 		any := false
 		for i, arm := range s.Sub {
@@ -652,7 +667,7 @@ func (v *verifier) implied1(c V, b bool, depth int) ([]literal, bool) {
 			if !ok {
 				continue
 			}
-			for _, route := range v.routes(arm, b, depth+1) {
+			for _, route := range v.routes(arm, b, depth+1, k, len(s.Res)) {
 				lits := append(append([]literal(nil), guard...), route...)
 				if !any {
 					meet, any = lits, true
@@ -668,7 +683,7 @@ func (v *verifier) implied1(c V, b bool, depth int) ([]literal, bool) {
 
 // routes are the literal sets of r's paths to a yield of a value that may be
 // b: each branch's guard on the side taken, and the yield's being b.
-func (v *verifier) routes(r *Region, b bool, depth int) [][]literal {
+func (v *verifier) routes(r *Region, b bool, depth, k, n int) [][]literal {
 	switch r.T {
 	case TBranch:
 		var out [][]literal
@@ -680,16 +695,16 @@ func (v *verifier) routes(r *Region, b bool, depth int) [][]literal {
 			if !ok {
 				continue
 			}
-			for _, rt := range v.routes(side.arm, b, depth+1) {
+			for _, rt := range v.routes(side.arm, b, depth+1, k, n) {
 				out = append(out, append(append([]literal(nil), g...), rt...))
 			}
 		}
 		return out
 	case TYield:
-		if len(r.Args) != 1 {
+		if len(r.Args) != n || k >= n {
 			return nil
 		}
-		lits, ok := v.implied(r.Args[0], b, depth+1)
+		lits, ok := v.implied(r.Args[k], b, depth+1)
 		if !ok {
 			return nil
 		}
@@ -1397,3 +1412,6 @@ var PlantDoubleKindless, PlantArrayEntryUnchecked bool
 // PlantGrowNotConsumed lets a map's growth, called as its term's function, leave its table unconsumed: a read of the old
 // version after it is accepted (cmd/build's TestAReadAndItsInsertAreOneProbe, whose pairing across a read W7 then misses).
 var PlantGrowNotConsumed bool
+
+// PlantIfResultFirst reads a choice's first yield as each of its results' (Theorem E's routes).
+var PlantIfResultFirst bool

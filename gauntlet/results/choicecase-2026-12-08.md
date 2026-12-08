@@ -46,20 +46,40 @@ the code a person writes; chapter 11's `or_zero` is `if v0 > 4 { return v0 }; re
 - **The arm's value read after the arm**: a join lifts its arms' values once they have ended, where the arm's condition is
   no longer known, so `or_zero`'s payload kept its φ until an arm's value was read under L5 before the arm ends.
 
+## L6, the same night: two choices on one condition are one
+
+L4 and L5 left a payload an arm computes, `'just(c - 48)`: made inside the arm, not in scope after the join, so its φ stayed,
+made under c and read under c again. The commuting conversion's last step is the fusion
+
+    (if c A B); (if c C D)  =  if c (A; C) (B; D),
+
+true where nothing between the two is written, made or run, since c has one value throughout. The evaluator stages the second
+choice's arms inside the first's, each from where that arm ended (its store and renaming), the first's results read there
+as that arm's yields, and keeps the first's yields beside the second's for what reads them later; a condition L4 made as c's
+negation joins with the arms crossed. Each region keeps its last choice, so a choice nested in an arm joins too, and a φ of
+constants is decided outright where its condition is known (L5 on constants). `digit_of` is `if c >= 48 && c <= 57 { return
+c - 48 }; return 0`; chapter 11's nested `code` is `if n == 0 { return 0 }; if n == 1 { return 1 }; return 2`, its dead
+`'amber` arm gone with the tag; chapter 17's `must` and `or_zero` are a test and a shift.
+
+**What failed first for L6**: `examples/lines/shape.oro` (many choices on `j >= 0`, joined) no longer verified, W6: a π
+stated what its arm's guard implies, but the guard was a truth value made by `&&` and joined into a choice of several results,
+and Theorem E's routes read a guard off a choice of one result only. Its routes are a homomorphism over the arms' yields, so
+the k-th result's end in each arm's k-th yield: `ir/verify.go`'s `implied` and `routes` take the result's index
+(`ir.PlantIfResultFirst`, every result read off the first yield, refuses shape). And `cmd/check`'s package listing failed
+once while a test wrote a generated file under `cmd/gen`: `go list -e` now.
+
 ## What it does not reach
 
-- **A payload computed in an arm** (`'just(c - 48)`, `'some(t[i])`): it is made inside the arm and not in scope after the
-  join, so its φ stays, made under c and read under c again. The whole conversion would fuse two consecutive choices on one
-  condition, the second's arms appended to the first's (where nothing between them writes): a third law, L6, not built.
-  Chapter 11's "not built yet" says so.
-- **A host's result** (`os.ReadFile`'s `Result`, chapters 17 and 22): its tag is chosen by a test of the host's error, no
-  comparison of plain values, so L4 leaves it (see above).
-- **A choice of more than two arms** (`case { … }` of three tags is nested `if`s, each two-armed, which L4 reads one at a
-  time) and a condition that is no comparison (a Boolean parameter): no negation to write, so `== k₁` is tested as before.
+- **A host's result** (`os.ReadFile`'s `Result`, chapters 17's `save` and 22): its tag is chosen by a test of the host's
+  error, no comparison of plain values, so L4 leaves it (see above), and the `case` tests the tag.
+- **A condition that is no comparison** (a Boolean parameter): L4 has no negation to write for its second arm.
+- **A choice after a write or a new place**: L6 joins only where nothing between the two choices is written or made, the
+  places' versions being the arms'.
 
 ## Witness and planted faults
 
-`cmd/gen/choicecase_test.go`, **TestACaseOverAChoiceIsDecidedInItsArms**: `pick`'s Go exactly, and `ages` proven.
+`cmd/gen/choicecase_test.go`, **TestACaseOverAChoiceIsDecidedInItsArms**: `pick`'s and `digit_of`'s Go exactly, and `ages`
+proven. **`eval.PlantChoicesApart`** (L6 off: the payload a variable of its own) brings `digit_of`'s old code back.
 **`eval.PlantConstChoiceTested`** (L4 off: the tag in a variable, tested) and **`eval.PlantPhiUnderConditionKept`** (L5 off:
 the payload a variable of its own) each bring their old code back; **`eval.PlantChoiceOfAnyTest`** (L4 on a host's test)
 refuses `ages`.
@@ -68,7 +88,8 @@ refuses `ages`.
 
 - **Emitted text**: 41 of the emitted texts changed (the accept, `gauntlet/check/ACCEPTED.md`), every program with a
   variant chosen by a run-time `if` on plain values and taken apart; the corpus's IR 349,092 → 347,230 operations (the
-  check's `ir` step, 1,825 → 1,817 functions). Twelve of the book's blocks in four chapters regenerated, and the prose that read
+  check's `ir` step, 1,825 → 1,817 functions). L6, after: 29 more texts, 347,230 → 346,911 operations; no proof count moved, no gauntlet file
+  changed. Twelve of the book's blocks in four chapters regenerated, and the prose that read
   their tags (chapters 1, 11, 14, 17) rewritten to the code shown.
 - **Run time**: one comparison and one or two variables fewer where it applies; not measured apart, no gauntlet file
   changed by it (the check's gauntlet step).

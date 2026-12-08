@@ -98,125 +98,127 @@ func GenMain() int {
 					v152 = v59
 				}
 				var v156 int
+				var v157 bool
 				if v105 {
-					v162 := (v60 + 1)
-					var v165 int
-					if (v162 <= 4611686018427387903) {
-						v165 = v162
+					v163 := (v60 + 1)
+					var v166 int
+					if (v163 <= 4611686018427387903) {
+						v166 = v163
 					} else {
-						v165 = 4611686018427387903
+						v166 = 4611686018427387903
 					}
-					v156 = v165
+					v156, v157 = v166, (v60 == 0)
 				} else {
-					v156 = v60
+					v156, v157 = v60, false
 				}
-				var v180 int
-				if (v105 && (v60 == 0)) {
-					v187 := (v58 + 1)
-					var v190 int
-					if (v187 <= 4611686018427387903) {
-						v190 = v187
+				var v175 int
+				if v157 {
+					v182 := (v58 + 1)
+					var v185 int
+					if (v182 <= 4611686018427387903) {
+						v185 = v182
 					} else {
-						v190 = 4611686018427387903
+						v185 = 4611686018427387903
 					}
-					v180 = v190
+					v175 = v185
 				} else {
-					v180 = v61
+					v175 = v61
 				}
-				var v205 int
+				var v200 int
 				if (v105 && (v60 == 0)) {
-					v205 = v99
+					v200 = v99
 				} else {
-					v205 = v62
+					v200 = v62
 				}
-				var v218 int
+				var v213 int
 				if ((v72 >= 0) && (v91 > v63)) {
-					v218 = v91
+					v213 = v91
 				} else {
-					v218 = v63
+					v213 = v63
 				}
-				var v224 int
+				var v219 int
 				if (v72 >= 0) {
-					v224 = 0
+					v219 = 0
 				} else {
-					v224 = v83
+					v219 = v83
 				}
-				var v230 int
+				var v225 int
 				if (v72 >= 0) {
-					v230 = 0
+					v225 = 0
 				} else {
-					v230 = v91
+					v225 = v91
 				}
-				v55, v58, v59, v60, v61, v62, v63, v64, v65, v66 = v125, v132, v152, v156, v180, v205, v218, v224, v230, (v72 < 0)
+				v55, v58, v59, v60, v61, v62, v63, v64, v65, v66 = v125, v132, v152, v156, v175, v200, v213, v219, v225, (v72 < 0)
 				continue
 			}
 			if ((v57 == 1) && v66) {
-				v246 := (v64 + 1)
-				var v249 int
-				if (v246 <= 4611686018427387903) {
-					v249 = v246
+				v241 := (v64 + 1)
+				var v244 int
+				if (v241 <= 4611686018427387903) {
+					v244 = v241
 				} else {
-					v249 = 4611686018427387903
+					v244 = 4611686018427387903
 				}
-				v255 := ((v58 > 0) && (!(v249 == v59)))
-				v268 := (v58 + 1)
-				var v271 int
-				if (v268 <= 4611686018427387903) {
-					v271 = v268
+				v250 := ((v58 > 0) && (!(v244 == v59)))
+				v263 := (v58 + 1)
+				var v266 int
+				if (v263 <= 4611686018427387903) {
+					v266 = v263
 				} else {
-					v271 = 4611686018427387903
+					v266 = 4611686018427387903
 				}
-				var v277 int
+				var v272 int
 				if (v58 == 0) {
-					v277 = v249
+					v272 = v244
 				} else {
-					v277 = v59
+					v272 = v59
 				}
-				var v280 int
-				if v255 {
-					v285 := (v60 + 1)
-					var v288 int
-					if (v285 <= 4611686018427387903) {
-						v288 = v285
+				var v275 int
+				var v276 bool
+				if v250 {
+					v281 := (v60 + 1)
+					var v284 int
+					if (v281 <= 4611686018427387903) {
+						v284 = v281
 					} else {
-						v288 = 4611686018427387903
+						v284 = 4611686018427387903
 					}
-					v280 = v288
+					v275, v276 = v284, (v60 == 0)
 				} else {
-					v280 = v60
+					v275, v276 = v60, false
 				}
-				var v300 int
-				if (v255 && (v60 == 0)) {
-					v306 := (v58 + 1)
-					var v309 int
-					if (v306 <= 4611686018427387903) {
-						v309 = v306
+				var v292 int
+				if v276 {
+					v298 := (v58 + 1)
+					var v301 int
+					if (v298 <= 4611686018427387903) {
+						v301 = v298
 					} else {
-						v309 = 4611686018427387903
+						v301 = 4611686018427387903
 					}
-					v300 = v309
+					v292 = v301
 				} else {
-					v300 = v61
+					v292 = v61
 				}
-				var v321 int
-				if (v255 && (v60 == 0)) {
-					v321 = v249
+				var v313 int
+				if (v250 && (v60 == 0)) {
+					v313 = v244
 				} else {
-					v321 = v62
+					v313 = v62
 				}
-				var v327 int
+				var v319 int
 				if (v65 > v63) {
-					v327 = v65
+					v319 = v65
 				} else {
-					v327 = v63
+					v319 = v63
 				}
-				fmt.Printf("records %d\nfields %d\n", v271, v277)
-				if (v280 > 0) {
-					fmt.Printf("ragged %d, the first record %d with %d fields\n", v280, v300, v321)
+				fmt.Printf("records %d\nfields %d\n", v266, v272)
+				if (v275 > 0) {
+					fmt.Printf("ragged %d, the first record %d with %d fields\n", v275, v292, v313)
 				} else {
 					fmt.Println("ragged 0")
 				}
-				fmt.Printf("longest %d\n", v327)
+				fmt.Printf("longest %d\n", v319)
 				fmt.Println("the last record has no final LF")
 				v54 = 0
 				break
@@ -233,41 +235,41 @@ func GenMain() int {
 				break
 			}
 			if (v57 == 2) {
-				v370 := (os.Stderr)
-				fmt.Fprintln(v370, "shape: cannot read standard input")
+				v362 := (os.Stderr)
+				fmt.Fprintln(v362, "shape: cannot read standard input")
 				v54 = 1
 				break
 			}
-			v375h, v376 := v31.Read(v67)
-			v375 := int(v375h)
-			var v378 int
-			var v379 error
-			if (v376 == nil) {
-				v378, v379 = 0, nil
+			v367h, v368 := v31.Read(v67)
+			v367 := int(v367h)
+			var v370 int
+			var v371 error
+			if (v368 == nil) {
+				v370, v371 = 0, nil
 			} else {
-				v378, v379 = 1, v376
+				v370, v371 = 1, v368
 			}
-			var v385 int
-			if (v378 == 0) {
-				v385 = 0
+			var v377 int
+			if (v370 == 0) {
+				v377 = 0
 			} else {
-				v389 := (io.EOF)
-				v390 := (errors.Is(v379, v389))
-				var v391 int
-				if v390 {
-					v391 = 1
+				v381 := (io.EOF)
+				v382 := (errors.Is(v371, v381))
+				var v383 int
+				if v382 {
+					v383 = 1
 				} else {
-					v391 = 2
+					v383 = 2
 				}
-				v385 = v391
+				v377 = v383
 			}
-			v55, v56, v57 = 0, v375, v385
+			v55, v56, v57 = 0, v367, v377
 			continue
 		}
 		v29 = v54
 	} else {
-		v395 := (os.Stderr)
-		fmt.Fprintln(v395, "usage: shape [SEP] < FILE    (SEP is one byte, not LF; TAB when absent)")
+		v387 := (os.Stderr)
+		fmt.Fprintln(v387, "usage: shape [SEP] < FILE    (SEP is one byte, not LF; TAB when absent)")
 		v29 = 2
 	}
 	os.Exit(v29)

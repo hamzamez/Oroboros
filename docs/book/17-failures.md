@@ -279,31 +279,23 @@ export fn quarter(n ∈ 0..1000000) (result.Result(Int, Int)) {
 <!-- gen go docs/book/code/fail/quarter.oro -->
 ```go
 func FailQuarter(v0 int) (int, int, int) {
-    v4 := ((v0 & 1) == 0)
-    var v5 int
-    if v4 {
-        v5 = (v0 >> 1)
-    } else {
-        v5 = 0
-    }
-    if v4 {
-        if ((v5 & 1) == 0) {
-            return 0, (v5 >> 1), 0
+    if ((v0 & 1) == 0) {
+        v7 := (v0 >> 1)
+        if ((v7 & 1) == 0) {
+            return 0, (v7 >> 1), 0
         }
-        return 1, 0, v5
+        return 1, 0, v7
     }
     return 1, 0, v0
 }
 ```
 
-Read it with chapter 11 §11.9 in hand. `v4` is the first test of evenness, and it is also the
-first `half`'s tag: `'ok` where it holds, so the `try` is `if v4` again. `v5` is what that `'ok`
-carries. Two tests of "is it even?", which the problem requires, the first read twice, and three
-`return`s. No result was allocated and nothing was thrown: a `Result` inside a function is at
-most a few local integers, and a failure leaving the function is an ordinary `return` of three
-values. A hand-written Go version would read `v4` once, returning from inside the first `if`;
-the end of chapter 11 says why this compiler does not yet. Against what an exception costs, the
-difference is small change.
+Read it with chapter 11 §11.9 in hand. The first test of evenness is also the first `half`'s tag,
+`'ok` where it holds, so the `try` is taken apart inside it: `v7` is what that `'ok` carries, read
+in the arm that computed it. Two tests of "is it even?", which the problem requires, and three
+`return`s, the code a person would write. No result was allocated and nothing was thrown: a
+`Result` inside a function is at most a few local integers, here none, and a failure leaving the
+function is an ordinary `return` of three values.
 
 The result exists only at the export's edge, as chapter 11's tag and slots: 0 or 1 for
 `'ok` or `'err`, a slot for the answer, a slot for the reason.
@@ -505,15 +497,8 @@ export fn or_zero(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/ignore.oro -->
 ```go
 func FailOrZero(v0 int) int {
-    v4 := ((v0 & 1) == 0)
-    var v5 int
-    if v4 {
-        v5 = (v0 >> 1)
-    } else {
-        v5 = 0
-    }
-    if v4 {
-        return v5
+    if ((v0 & 1) == 0) {
+        return (v0 >> 1)
     }
     return 0
 }
@@ -553,30 +538,20 @@ export fn must(n ∈ 0..1000000) (Int) {
 <!-- gen go docs/book/code/fail/must.oro -->
 ```go
 func FailMust(v0 int) int {
-    v4 := ((v0 & 1) == 0)
-    var v5 int
-    if v4 {
-        v5 = (v0 >> 1)
-    } else {
-        v5 = 0
+    if ((v0 & 1) == 0) {
+        return (v0 >> 1)
     }
-    if v4 {
-    } else {
-        panic("an even number is expected")
-    }
-    return v5
+    panic("an even number is expected")
 }
 ```
 
 <!-- gen browser docs/book/code/fail/must.oro -->
 ```js
 export function failMust(v0) {
-    const v4 = ((v0 & 1) === 0);
-    if (v4) {
-    } else {
-        throw new Error("an even number is expected");
+    if (((v0 & 1) === 0)) {
+        return (v0 >> 1);
     }
-    return (v4 ? (v0 >> 1) : 0);
+    throw new Error("an even number is expected");
 }
 ```
 
@@ -949,15 +924,8 @@ func FailCode(v0 int) int {
     var v13 int
     var v14 int
     if (v0 <= 1000) {
-        v19 := ((v0 & 1) == 0)
-        var v20 int
-        if v19 {
-            v20 = (v0 >> 1)
-        } else {
-            v20 = 0
-        }
-        if v19 {
-            v12, v13, v14 = 0, v20, 0
+        if ((v0 & 1) == 0) {
+            v12, v13, v14 = 0, (v0 >> 1), 0
         } else {
             v12, v13, v14 = 1, 0, 0
         }

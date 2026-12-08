@@ -31,7 +31,7 @@ module llvm {
     // sdiv and srem truncate, as ℤ's `/` and `%` do (integers.md §3). Each is
     // undefined for a zero divisor and for −2⁶³ by −1 (LangRef): both are the
     // domain.
-    pub fn sdiv(a ∈ Word, b ∈ Word) (Word) pure where ne(b, 0) && (ne(a, -2^63) || ne(b, -1)) {
+    pub fn sdiv(a ∈ Word, b ∈ Word) (r ∈ Word) pure ensure r == a / b where ne(b, 0) && (ne(a, -2^63) || ne(b, -1)) {
         host expr "sdiv ${a}, ${b:v}"
     }
     pub fn srem(a ∈ Word, b ∈ Word) (Word) pure where ne(b, 0) && (ne(a, -2^63) || ne(b, -1)) {
@@ -58,7 +58,7 @@ module llvm {
     pub fn srem_natk(a ∈ 0..2^63-1, b ∈ 1..2^63-1) (0..2^63-2) pure where point(b) && !pow2(b) { host expr "srem ${a}, ${b:v}" }
 
     // ---- the bitwise operations: ℤ's own on the word (ADR 0082), total.
-    pub fn and(a ∈ Word, b ∈ Word) (Word) pure { host expr "and ${a}, ${b:v}" }
+    pub fn and(a ∈ Word, b ∈ Word) (r ∈ Word) pure ensure r == a & b { host expr "and ${a}, ${b:v}" }
     pub fn or(a ∈ Word, b ∈ Word) (Word) pure { host expr "or ${a}, ${b:v}" }
     pub fn xor(a ∈ Word, b ∈ Word) (Word) pure { host expr "xor ${a}, ${b:v}" }
 

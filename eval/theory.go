@@ -12,7 +12,29 @@ import (
 // staged here, where they were the old reducer's: the instance λx̄. fn pre x̄ is an entry point of emit/double.oro, its digits'
 // sets the parameters' and its constants static arguments, so the partial evaluation at a constant digit is the evaluator's own
 // (ADR 0203). ir cannot import the evaluator, so the evaluator registers itself.
-func init() { ir.StageEntry = stageEntry }
+func init() {
+	ir.StageEntry = stageEntry
+	ir.StageEntryAt = stageEntryAt
+}
+
+// stageEntryAt is stageEntry with some parameters given constants: f(…, k, …) = f_k(…), the partial evaluation at a static
+// argument (ADR 0203), the instance's parameters the others.
+func stageEntryAt(tg *emit.Target, r *core.Resolved, name, irName string, fixed map[int]int64) (*ir.Func, error) {
+	env, err := tg.EnvResolved(r)
+	if err != nil {
+		return nil, err
+	}
+	p := New(tg, r)
+	p.env = env
+	p.blocks, p.general = false, false
+	p.theory = true
+	p.fixed, p.fixedOf = fixed, name
+	if err := p.Claims(); err != nil {
+		return nil, err
+	}
+	f, _, err := p.Entry(name, irName)
+	return f, err
+}
 
 func stageEntry(tg *emit.Target, r *core.Resolved, name, irName string) (*ir.Func, error) {
 	env, err := tg.EnvResolved(r)

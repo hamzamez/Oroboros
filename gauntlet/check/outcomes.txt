@@ -676,7 +676,7 @@
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/map/collatz.oro java emitted 05f6bc3148b8a8ff5eca36b38d64d3fe8874c87a1e09d7e018f4b3bab9348064
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
-== examples/map/collatz.oro windows emitted 0363636d8ac9fcf1329d39132b5d2e7d5ee0a0f88c561c1fb26e0616345fbda2
+== examples/map/collatz.oro windows emitted 60ea94c66729b5733af38893a6ea762128d78f26d3c07fc8c2de1fc7882e25f6
    note: gen-main: 18 of 18 integer operations bounded; 15 of 16 loop(s) proven terminating
 == examples/map/dynamic.oro go emitted ed0cf3ce0c6db9db2ea54157c6ea3be24274aca4cc7fc4f7b18dd05c201314c0
    note: gen-main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -695,7 +695,7 @@
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/map/twosum.oro java emitted 81c4c7b9b3d2ef6845097d2a5e967d96b59c5185399b395803c9c2b583b3eb8e
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
-== examples/map/twosum.oro windows emitted 19d8d714e710501a42859631b3e9f8681c4e9fe8aee5bbcbd659b0ecb2f132a1
+== examples/map/twosum.oro windows emitted 39ba73203b046a4af5c756b5fc04c73cb334de5ec2b502e49e08b734914c89de
    note: gen-main: 17 of 17 integer operations bounded; 15 of 16 loop(s) proven terminating
 == examples/map/words.oro go emitted 76384b874782eda6776e51eb82383fdc3b04e2ea0bfdf33c1b7e878b7e9a683b
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
@@ -704,7 +704,7 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted 5b8324ad008ccf45afcff4b700494e628bafd36a892a29b7bc1d09c50c1fc009
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted 76cf1b16fbad07d939247e38323b62c02d21b3361a8f2cfcd8c2fa8213243523
+== examples/map/words.oro windows emitted 70cfffda69fe0e293e14ea467c6eafad4bf44a29fb1107ff7fa8cc7d7d14edcf
    note: gen-main: 97 of 97 integer operations bounded; 38 of 44 loop(s) proven terminating
 == examples/map/words.oro node emitted 8cf771116eadcfa116f941c738be775fce7cd4193c978e295e4e496e62fe416b
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
@@ -838,7 +838,7 @@
 == examples/native/generic-win.oro java emitted b8e84b3aa908eb69bc8e6766abfea976b39ffa5f6bb88c4ebc1b1e5a5577a6b9
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 15 of 15 integer operations bounded; 4 of 4 loop(s) proven terminating
-== examples/native/generic-win.oro windows emitted aac8620eaff07a1777e8a0d334033ee084eba9b76f9114a01f112b8ee1c0d27b
+== examples/native/generic-win.oro windows emitted 9406e06474ab025f971beb0cb7e69dbb0e65e56b891cc791d5cc61e98a9ed3a3
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 15 of 15 integer operations bounded; 26 of 29 loop(s) proven terminating
 == examples/native/header-win.oro go refused
@@ -1086,7 +1086,7 @@
    note: gen-wordcount: 14 of 14 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-win.oro java emitted 8c5ea8da8f345d015cd4f672c7fd3f353c58486f358dc74462380e1123d22781
    note: gen-wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/native/wordcount-win.oro windows emitted fb63cde83775716c8311b64f3433bff4fa99213ae7609b7f7fa7bdb9c559f666
+== examples/native/wordcount-win.oro windows emitted b1aff57f7a01c844af2818a954cdf4cbe6d2889e694f14141018fdce97bade7a
    note: gen-wordcount: 11 of 11 integer operations bounded; 25 of 28 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating

@@ -59,6 +59,20 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	count := 0
 	ren := map[V]V{}
 	var err error
+	// A CONSTANT THIS PASS MADE IS A STATIC ARGUMENT (InstanceAt): the term is staged at it, its stride's arithmetic linear
+	konstOf := map[V]int64{}
+	atConst := func(args []V) (map[int]int64, []V) {
+		fixed := map[int]int64{}
+		var rest []V
+		for i, a := range args {
+			if k, ok := konstOf[a]; ok && !PlantInstanceUnfixed {
+				fixed[i] = k
+				continue
+			}
+			rest = append(rest, a)
+		}
+		return fixed, rest
+	}
 	inline := func(out []Stmt, op string, args, res []V) []Stmt {
 		name, ok := def(op)
 		if !ok {
@@ -67,7 +81,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 			}
 			return out
 		}
-		c, e := Instance(tg, name)
+		fixed, rest := atConst(args)
+		args = rest
+		c, e := InstanceAt(tg, name, fixed)
 		if e != nil {
 			if err == nil {
 				err = e
@@ -119,6 +135,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 	}
 	konst := func(out []Stmt, n int) ([]Stmt, V) {
 		v := V(len(f.Types))
+		konstOf[v] = int64(n)
 		f.Types = append(f.Types, fmt.Sprintf("int %d %d", n, n))
 		return append(out, Stmt{Op: OConst, Lit: core.Int(int64(n)), Res: []V{v}}), v
 	}
@@ -143,7 +160,9 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 		return append(out, Stmt{Op: OCall, Name: name, Args: []V{m, sv}, Res: []V{g}}), g
 	}
 	call := func(out []Stmt, name string, args, res []V) []Stmt {
-		c, e := Instance(tg, helper(name))
+		fixed, rest := atConst(args)
+		args = rest
+		c, e := InstanceAt(tg, helper(name), fixed)
 		if e != nil {
 			if err == nil {
 				err = e

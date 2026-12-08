@@ -52,6 +52,9 @@ func doubleCallee(tg *emit.Target, fn string) (*Func, error) {
 // (docs/spec/eval.md), which registers it, since ir cannot import it. Unset, a theory's instance is the old reducer's.
 var StageEntry func(tg *emit.Target, r *core.Resolved, name, irName string) (*Func, error)
 
+// StageEntryAt is StageEntry with the parameters fixed holds given those constants, its function's parameters the others.
+var StageEntryAt func(tg *emit.Target, r *core.Resolved, name, irName string, fixed map[int]int64) (*Func, error)
+
 // theoryEntry is the name an instance's entry point is given in its module.
 const theoryEntry = "#instance"
 

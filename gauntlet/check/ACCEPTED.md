@@ -8684,3 +8684,17 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - `examples/trp/trp.oro windows` 6531 → 12453 ms; paired 5625 → 5109 ms, 0.91x
 - `gauntlet/differential/cases/limb-subdiv.oro windows` 281 → 482 ms; paired 156 → 171 ms, 1.10x
 - `gauntlet/differential/cases/u64-values.oro go` 125 → 375 ms; paired 140 → 140 ms, 1.00x
+
+## 2026-12-08 — on 62e43c3c, with uncommitted changes
+
+**Reason:** a map's probe reads its slot's cells plainly, proven at the stride the compiler passes: a realization staged at its static arguments (ir.InstanceAt) and llvm.sdiv/llvm.and stating their meaning by ensure (keystride-2026-12-08)
+
+1103 runs: 744 emitted, 359 refused; 5285 of 5287 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+5 change(s):
+
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`

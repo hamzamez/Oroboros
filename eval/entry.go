@@ -40,8 +40,11 @@ type Program struct {
 	keptNames map[string]bool               // the names this program's kept functions took
 	keptMade  map[string]keptDef            // each kept function made, by its definition and hull
 	typesOf   map[string][]string
-	counted   map[string]bool // the kept definitions whose terms an entry's count holds
-	counts    []entryCount    // each entry's legality, said once the program is decided (5(c), noteCounts)
+	// fixed are the entry's parameters given a constant, a realization staged at its call's static arguments (ir.InstanceAt)
+	fixed   map[int]int64
+	fixedOf string
+	counted map[string]bool // the kept definitions whose terms an entry's count holds
+	counts  []entryCount    // each entry's legality, said once the program is decided (5(c), noteCounts)
 	// factored says the program is staged a second time, its legality decided the first (factor.go): every claim it makes was
 	// proven at each of its instances, so it is believed
 	factored bool
@@ -203,6 +206,10 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 				}
 				if ts := p.typesOf[name]; i < len(ts) {
 					ty = ts[i]
+				}
+				if k, ok := p.fixed[i]; ok && name == p.fixedOf {
+					as = append(as, integer(k))
+					continue
 				}
 				as = append(as, e.unknown(ty, &params))
 			}

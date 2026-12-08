@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"sort"
 	"strings"
 	"sync"
 
@@ -553,6 +554,71 @@ func instance(tg *emit.Target, def string) (*Func, error) {
 		return nil, err
 	}
 	return c, fromTerm(tg, c)
+}
+
+// A REALIZATION AT ITS STATIC ARGUMENTS IS ITS INSTANCE THERE (keystride-2026-12-08): f(…, k, …) = f_k(…), staging's own law
+// (ADR 0203), so a term the compiler calls with a constant it made (a map's stride 2 + w, a component's place j) is staged with
+// it, its arithmetic in that constant linear and decided: a slot's cell s·slot + j < s·n <= len(t) at s constant, where the
+// stride as a parameter is a product of unknowns no procedure decides. PlantInstanceUnfixed stages every one at its header.
+var PlantInstanceUnfixed bool
+
+type instanceAt struct {
+	def   string
+	fixed string
+}
+
+// InstanceAt is Instance with the parameters fixed holds given those constants: its function's parameters are the others, in
+// their order.
+func InstanceAt(tg *emit.Target, def string, fixed map[int]int64) (*Func, error) {
+	if len(fixed) == 0 || StageEntryAt == nil || PlantInstanceUnfixed {
+		return Instance(tg, def)
+	}
+	ks := make([]int, 0, len(fixed))
+	for i := range fixed {
+		ks = append(ks, i)
+	}
+	sort.Ints(ks)
+	var parts []string
+	for _, i := range ks {
+		parts = append(parts, fmt.Sprintf("%d=%d", i, fixed[i]))
+	}
+	key := instanceAt{def, strings.Join(parts, ",")}
+	if v, ok := tg.Cache().Load(key); ok {
+		if err, bad := v.(error); bad {
+			return nil, err
+		}
+		return v.(*Func), nil
+	}
+	c, err := func() (*Func, error) {
+		mod := def[:lastDot(def)]
+		forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
+		if err != nil {
+			return nil, err
+		}
+		r, err := core.LoadResolved(forms, core.SearchPath(tg.LibDirs), tg)
+		if err != nil {
+			return nil, err
+		}
+		if r.Defs[def] == nil {
+			return nil, fmt.Errorf("the target defines no %s", def)
+		}
+		c, err := StageEntryAt(tg, r, def, "realize-"+def+"@"+strings.Join(parts, ","), fixed)
+		if err != nil {
+			return nil, err
+		}
+		AssumeParams(tg, c)
+		if err := decideClaims(tg, c, false); err != nil {
+			return nil, err
+		}
+		return c, fromTerm(tg, c)
+	}()
+	if err != nil {
+		err = fmt.Errorf("the realization %s at %s: %w", def, key.fixed, err)
+		tg.Cache().Store(key, err)
+		return nil, err
+	}
+	tg.Cache().Store(key, c)
+	return c, nil
 }
 
 // stagedRealization is a realization's term staged by the evaluator: the target's module loaded as the target's own theory,

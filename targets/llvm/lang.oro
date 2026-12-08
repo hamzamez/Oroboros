@@ -391,8 +391,8 @@ module lang {
     pub fn map_n(t ∈ Array(Int)) (Int) { llvm.sdiv(len(t), 3) }
     // the slot for key k at probe distance i, in [0, n)
     pub fn map_slot(n ∈ 1..2^46, k ∈ Int, i ∈ 0..2^46) (Int) { llvm.and(llvm.and(k, n - 1) + i, n - 1) }
-    // a cell, 0 off the table: the slot's mask is not linear, so the guard is
-    // the read's proof (refinements.md §3a)
+    // a cell, 0 off the table, where no fact places the read: a probe's slot cell is read plainly, s·slot + j < s·n <= len(t)
+    // proven by `sdiv`'s and `and`'s `ensure`s with the stride s a constant (ir.InstanceAt, keystride-2026-12-08)
     pub fn map_at(t ∈ Array(Int), x ∈ Int) (Int) { if x < 0 || x >= len(t) { 0 } else { t[x] } }
 
     // FIND: the value cell of k, or −1 when k is absent. Linear probing leaves no
@@ -403,8 +403,8 @@ module lang {
         n = map_n(t)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            map_at(t, 3 * map_slot(n, k, i)) == 0 -> -1
-            map_at(t, 3 * map_slot(n, k, i) + 1) == k -> {
+            t[3 * map_slot(n, k, i)] == 0 -> -1
+            t[3 * map_slot(n, k, i) + 1] == k -> {
                 x = 3 * map_slot(n, k, i) + 2
                 if x >= 0 && x < len(t) { x } else { -1 }
             }
@@ -432,14 +432,14 @@ module lang {
         n = map_n(t)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> ()
-            map_at(t, 3 * map_slot(n, k, i)) == 0 -> {
+            t[3 * map_slot(n, k, i)] == 0 -> {
                 u = 3 * map_slot(n, k, i)
                 case {
                     u < 0 || u + 2 >= len(t) -> ()
                     else -> { t[u] := 1; t[u + 1] := k; t[u + 2] := v; map_more(t) }
                 }
             }
-            map_at(t, 3 * map_slot(n, k, i) + 1) == k -> {
+            t[3 * map_slot(n, k, i) + 1] == k -> {
                 x = 3 * map_slot(n, k, i) + 2
                 case {
                     x < 0 || x >= len(t) -> ()
@@ -543,8 +543,8 @@ module lang {
         n = mapw_n(t, w)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            map_at(t, (2 + w) * map_slot(n, k, i)) == 0 -> -1
-            map_at(t, (2 + w) * map_slot(n, k, i) + 1) == k -> {
+            t[(2 + w) * map_slot(n, k, i)] == 0 -> -1
+            t[(2 + w) * map_slot(n, k, i) + 1] == k -> {
                 x = (2 + w) * map_slot(n, k, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
@@ -560,14 +560,14 @@ module lang {
         n = mapw_n(t, w)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            map_at(t, (2 + w) * map_slot(n, k, i)) == 0 -> {
+            t[(2 + w) * map_slot(n, k, i)] == 0 -> {
                 u = (2 + w) * map_slot(n, k, i)
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
                     else -> { t[u] := 1; t[u + 1] := k; map_more(t); u + 2 }
                 }
             }
-            map_at(t, (2 + w) * map_slot(n, k, i) + 1) == k -> {
+            t[(2 + w) * map_slot(n, k, i) + 1] == k -> {
                 x = (2 + w) * map_slot(n, k, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
@@ -583,14 +583,14 @@ module lang {
         n = mapw_n(t, w)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            map_at(t, (2 + w) * map_slot(n, k, i)) == 0 -> {
+            t[(2 + w) * map_slot(n, k, i)] == 0 -> {
                 u = (2 + w) * map_slot(n, k, i)
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
                     else -> { t[u] := 1; t[u + 1] := k; map_more(t); -u - 4 }
                 }
             }
-            map_at(t, (2 + w) * map_slot(n, k, i) + 1) == k -> {
+            t[(2 + w) * map_slot(n, k, i) + 1] == k -> {
                 x = (2 + w) * map_slot(n, k, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
@@ -645,8 +645,8 @@ module lang {
         h = maps_hash(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            map_at(t, (2 + w) * map_slot(n, h, i)) == 0 -> -1
-            eq_string(maps_key(t, (2 + w) * map_slot(n, h, i) + 1), k) -> {
+            t[(2 + w) * map_slot(n, h, i)] == 0 -> -1
+            eq_string(str.at(llvm.pointer(t[(2 + w) * map_slot(n, h, i) + 1])), k) -> {
                 x = (2 + w) * map_slot(n, h, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
@@ -659,14 +659,14 @@ module lang {
         h = maps_hash(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            map_at(t, (2 + w) * map_slot(n, h, i)) == 0 -> {
+            t[(2 + w) * map_slot(n, h, i)] == 0 -> {
                 u = (2 + w) * map_slot(n, h, i)
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
                     else -> { t[u] := 1; t[u + 1] := str.address(k); map_more(t); u + 2 }
                 }
             }
-            eq_string(maps_key(t, (2 + w) * map_slot(n, h, i) + 1), k) -> {
+            eq_string(str.at(llvm.pointer(t[(2 + w) * map_slot(n, h, i) + 1])), k) -> {
                 x = (2 + w) * map_slot(n, h, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }
@@ -679,14 +679,14 @@ module lang {
         h = maps_hash(k)
         loop i = 0 {
             i >= n || n < 1 || n > 2^46 -> -1
-            map_at(t, (2 + w) * map_slot(n, h, i)) == 0 -> {
+            t[(2 + w) * map_slot(n, h, i)] == 0 -> {
                 u = (2 + w) * map_slot(n, h, i)
                 case {
                     u < 0 || u + 1 + w >= len(t) -> -1
                     else -> { t[u] := 1; t[u + 1] := str.address(k); map_more(t); -u - 4 }
                 }
             }
-            eq_string(maps_key(t, (2 + w) * map_slot(n, h, i) + 1), k) -> {
+            eq_string(str.at(llvm.pointer(t[(2 + w) * map_slot(n, h, i) + 1])), k) -> {
                 x = (2 + w) * map_slot(n, h, i) + 2
                 if x >= 0 && x + w < len(t) { x } else { -1 }
             }

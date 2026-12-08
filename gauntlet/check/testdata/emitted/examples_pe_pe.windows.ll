@@ -571,7 +571,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"fold#kept"(i64 range(i64 0, 131072) %v0) #0 {
+define internal range(i64 0, 131073) i64 @"fold#kept"(i64 range(i64 0, 131072) %v0) #0 {
 entry:
   %v2 = and i64 %v0, 65535
   %v4 = ashr i64 %v0, 16
@@ -5230,7 +5230,7 @@ entry:
   ret i64 %v10
 }
 
-define internal i64 @"os/host.failed#kept"(i64 range(i64 0, 4294967296) %v0) #0 {
+define internal range(i64 1, 4294967296) i64 @"os/host.failed#kept"(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
   %v2 = icmp eq i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3

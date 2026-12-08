@@ -347,15 +347,17 @@ func (p *printer) function() (string, error) {
 	return p.b.String(), p.err
 }
 
-// resultTy is a result's Java type: a scalar in the WORD, as the term backend
-// declares it (a caller compiled against `long` must still link), a table as
-// its representation.
+// resultTy is a result's Java type, ρ of the set its header declares as a parameter's is (ADR 0079, finding 305): a range
+// inside `int` an `int`, an undeclared or wider integer the word, a table as its representation.
 func (p *printer) resultTy(t string) string {
-	if t == "int" || core.ArrayElem(t) == "" && p.tg.ValueType(t) == "int" {
+	if PlantResultWord && (t == "int" || core.ArrayElem(t) == "" && p.tg.ValueType(t) == "int") {
 		return p.word
 	}
 	return p.jty(t)
 }
+
+// PlantResultWord types every integer result as the word, as before finding 305.
+var PlantResultWord bool
 
 func (p *printer) ret(vs []ir.V) {
 	// A LENT λ'S EXIT hands the buffer's version back first, the caller's

@@ -10,7 +10,7 @@ declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
 
-define i64 @gen_wordcount(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define range(i64 0, 2305843009213693953) i64 @gen_wordcount(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s7 = alloca i64
   %.s13 = alloca i1

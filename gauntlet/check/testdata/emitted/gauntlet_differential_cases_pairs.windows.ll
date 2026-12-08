@@ -3,7 +3,7 @@
 target triple = "x86_64-pc-windows-msvc"
 
 
-define i64 @gen_run(i64 range(i64 0, 10) %v0) #0 {
+define range(i64 0, 4294967296) i64 @gen_run(i64 range(i64 0, 10) %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca i64

@@ -3,7 +3,7 @@
 target triple = "x86_64-pc-windows-msvc"
 
 
-define i64 @gen_cmp(i64 %v0, i64 %v1) #0 {
+define range(i64 -1, 2) i64 @gen_cmp(i64 %v0, i64 %v1) #0 {
 entry:
   %v3 = icmp slt i64 %v0, %v1
   br i1 %v3, label %.then2, label %.else3
@@ -27,7 +27,7 @@ entry:
   ret i1 %v4
 }
 
-define i64 @gen_m7(i64 %v0) #0 {
+define range(i64 0, 7) i64 @gen_m7(i64 %v0) #0 {
 entry:
   %.dw1 = sext i64 %v0 to i128
   %v2 = mul nsw i128 %.dw1, 3

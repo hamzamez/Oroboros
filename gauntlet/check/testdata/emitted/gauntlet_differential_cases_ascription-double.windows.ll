@@ -3,7 +3,7 @@
 target triple = "x86_64-pc-windows-msvc"
 
 
-define i64 @gen_run(i64 range(i64 0, 1099511627777) %v0) #0 {
+define range(i64 0, 1099511627777) i64 @gen_run(i64 range(i64 0, 1099511627777) %v0) #0 {
 entry:
   %.dw1 = zext i64 %v0 to i128
   %.dw2 = zext i64 %v0 to i128

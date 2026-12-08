@@ -31,6 +31,7 @@ type ev struct {
 	// unknownN numbers an impure arrow's applications in the logic, each its own unknown
 	unknownN int
 	zeroAt   string // a record's zero being made: what a component with none is said as
+	zeroC    bool   // a C struct's zero being made: its bytes', a table field's the empty table
 	// mapIns is, of a map buffer's version made here, the values inserted into it since map(cap): what a claim of its values is
 	// owed of. A version made anywhere else is absent, and such a claim is not decided (owesSet)
 	mapIns  map[ir.V][]Val

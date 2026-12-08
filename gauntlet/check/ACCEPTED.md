@@ -8287,3 +8287,39 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
 - compiler output changed — `gauntlet/differential/cases/pow-big.oro windows`
 - compiler output changed — `gauntlet/differential/cases/render.oro windows`
+
+## 2026-12-08 — on 81994268, with uncommitted changes
+
+**Reason:** finding 305: an entry point's result is ρ of its declared set, the JVM's int and LLVM's range on the return; a table has no zero (X11, 306)
+
+1091 runs: 735 emitted, 356 refused; 5470 of 5472 integer operations bounded, 1186 of 1265 loops proven. compiler pass, differential pass, tooling pass.
+
+27 change(s):
+
+- emitted text changed — `examples/case/calendar.oro windows`
+- emitted text changed — `examples/errors/ignore.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/ascription-double.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro windows`
+- emitted text changed — `gauntlet/differential/cases/fnv32.oro windows`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro windows`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro windows`
+- emitted text changed — `lib/num/u128.oro go`
+- compiler output changed — `lib/num/u128.oro go`

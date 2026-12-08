@@ -3437,7 +3437,7 @@ entry:
   ret i1 %v5
 }
 
-define internal i64 @"os/host.failed#kept"(i64 range(i64 0, 4294967296) %v0) #0 {
+define internal range(i64 1, 4294967296) i64 @"os/host.failed#kept"(i64 range(i64 0, 4294967296) %v0) #0 {
 entry:
   %v2 = icmp eq i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3

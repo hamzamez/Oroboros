@@ -1469,8 +1469,11 @@ named by the numbers of 2026-12-01 from here on.
 304. **A `case` ending a block that ends a loop's arm is refused as no tail** (2026-12-01), which costs a binary search its midpoint
      written twice. **Answered and built** (ADR 0202, hamza 2026-12-01): a choice whose arms jump is a tail where it ends a clause or a
      block. Chapter 13 §13.5 (a square root by bisection) and chapter 14 §14.10 (the search with its middle bound once) use it.
-305. **The JVM's result type is `long` for a result claimed inside 32 bits** (2026-12-01). No wrong answer. Open.
-306. **No zero of a record with a table component** (2026-12-01): a gap, not a defect; chapter 12's last section.
+305. **The JVM's result type is `long` for a result claimed inside 32 bits** (2026-12-01). No wrong answer. **Fixed**
+     (2026-12-08, resultset-2026-12-08): an entry point's result is ρ of its declared set, as its parameter is, `int` on the JVM.
+306. **No zero of a record with a table component** (2026-12-01): a gap, not a defect; chapter 12's last section. **The refusal was
+     lost** with the evaluator, which gave a table the empty table as its zero; restored (2026-12-08, resultset-2026-12-08), the
+     empty table a C struct's table field's zero only. A set of tables of a fixed length, whose zero is pointwise, stays open.
 307. **A variant at an entry point's parameter is refused as a closure**, `fn(#t, #p) { … }` (2026-12-01): the refusal is decided,
      the message is not about it. Chapter 11 §11.12 says in prose what is refused. **Fixed** (2026-12-07): refused by its reason.
 308. **A record handed from one definition's parameter to another's is an arity error** (2026-12-01), found writing chapter 12:

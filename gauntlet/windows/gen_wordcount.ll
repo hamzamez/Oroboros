@@ -722,7 +722,7 @@ entry:
   ret ptr %v349
 }
 
-define i64 @wc_wordcount(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define range(i64 0, 2305843009213693953) i64 @wc_wordcount(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s7 = alloca i64
   %.s13 = alloca i1

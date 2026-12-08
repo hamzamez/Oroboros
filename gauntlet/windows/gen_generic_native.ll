@@ -1438,7 +1438,7 @@ entry:
   ret double %v2
 }
 
-define i64 @native_tally(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define range(i64 0, 2305843009213693953) i64 @native_tally(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s9 = alloca i64
   %.s15 = alloca i1

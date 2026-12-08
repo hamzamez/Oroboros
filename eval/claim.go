@@ -262,11 +262,20 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 	return v
 }
 
+// PlantTableZero gives a program's table the empty table as its zero, as the evaluator did until the book's finding 306: a
+// record with a table component has a zero, against X11.
+var PlantTableZero bool
+
 // zero is a record set's zero (data.md §4.6).
 func (e *ev) zero(ty string) Val {
 	ty = e.tg.UnfoldType("", ty)
 	if _, r, ok := e.tg.CStruct(ty); ok {
 		ty = r
+		// A C STRUCT'S ZERO IS ITS BYTES' (C's `T x = {0}`): a table field's (pointer, count) of zeros decodes to the empty
+		// table, which no program's own record has (X11, the book's finding 306)
+		was := e.zeroC
+		e.zeroC = true
+		defer func() { e.zeroC = was }()
 	}
 	if core.IsRecord(ty) {
 		ls, ts := core.RecordFields(ty)
@@ -298,7 +307,7 @@ func (e *ev) zero(ty string) Val {
 	case ty == "f64" || ty == core.NumType:
 		return lit{core.Decimal(core.DecOfFloat64(0))}
 	}
-	if core.ArrayElem(ty) != "" {
+	if core.ArrayElem(ty) != "" && (e.zeroC || PlantTableZero) {
 		return graph{}
 	}
 	e.refuse("%s has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one", at)

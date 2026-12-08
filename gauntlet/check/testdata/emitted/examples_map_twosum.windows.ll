@@ -912,7 +912,7 @@ entry:
   ret { i64, i64 } %.r31
 }
 
-define internal i64 @"first#kept"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 3, 18) %v1, i64 range(i64 0, 6) %v2) #0 {
+define internal range(i64 0, 16) i64 @"first#kept"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 3, 18) %v1, i64 range(i64 0, 6) %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s23 = alloca i1

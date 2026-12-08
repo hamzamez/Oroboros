@@ -1470,7 +1470,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"zeller#kept"(i64 range(i64 1582, 2031) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 13, 24) %v2) #0 {
+define internal range(i64 0, 7) i64 @"zeller#kept"(i64 range(i64 1582, 2031) %v0, i64 range(i64 1, 13) %v1, i64 range(i64 13, 24) %v2) #0 {
 entry:
   %.s6 = alloca i64
   %.s12 = alloca i64

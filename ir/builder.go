@@ -129,7 +129,7 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 			}
 		}
 		for j, r := range declared {
-			if n > 0 && j < len(f.Results) && (declaresTable(tg, r) || (tg.Word.Unsigned || tg.Word.Pair) && tg.ValueType(r) == core.U64Type || decType(r)) {
+			if n > 0 && j < len(f.Results) && (declaresTable(tg, r) || (tg.Word.Unsigned || tg.Word.Pair) && tg.ValueType(r) == core.U64Type || decType(r) || wordRange(tg, r) && !PlantResultSetUnstated) {
 				f.Results[j] = r
 			}
 		}
@@ -138,6 +138,17 @@ func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err er
 	Canonicalize(f)
 	return f, nil
 }
+
+// wordRange says a declared set is a range of integers inside the target's word: an entry point's signature is ρ of its
+// header's sets (ADR 0079), a result's as a parameter's, so the result keeps the range it declares (finding 305).
+func wordRange(tg *emit.Target, ty string) bool {
+	lo, hi, ok := core.IntRange(ty)
+	return ok && lo >= tg.Word.Lo && hi <= tg.Word.Hi
+}
+
+// PlantResultSetUnstated types a declared range's result as the word, as before finding 305: the JVM returns `long` for a
+// result claimed inside `int`.
+var PlantResultSetUnstated bool
 
 // Complete takes a function made by a Builder through the decision and the representations, as Entry takes a residual's.
 func Complete(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Func, *Legality, error) {

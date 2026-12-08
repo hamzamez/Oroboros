@@ -431,7 +431,7 @@ entry:
   ret ptr %v6
 }
 
-define i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
+define range(i64 0, 4294967296) i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
   %.s31 = alloca i64
   %.s39 = alloca i64

@@ -412,6 +412,9 @@ records and tuples both:
 It is defined iff every component has one, and is otherwise refused, naming the component (X11): a
 default exists only where it is derived. `zero(T) with { … }` is C's `T x = {0}` followed by its
 writes.
+A table has none, as a string has none: its empty value is a real answer. A C struct's zero is its
+bytes' (C's `{0}`), so a table field of one, a (pointer, count) of zeros, is the empty table there and
+nowhere else (the book's finding 306).
 
 ### 4.7 Where labels become positions
 

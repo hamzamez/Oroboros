@@ -5,14 +5,14 @@ package gauntlet
 import "math/bits"
 import "strconv"
 
-func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, uint64) {
+func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, int) {
 	v6h, v7h := bits.Add64(uint64(v1), uint64(v3), uint64(uint64(0)))
 	v6 := uint64(v6h)
 	v7 := uint64(v7h)
 	v8h, v9h := bits.Add64(uint64(v0), uint64(v2), uint64(v7))
 	v8 := uint64(v8h)
 	v9 := uint64(v9h)
-	return v8, v6, v9
+	return v8, v6, int(v9)
 }
 
 func GenDecimal(v0 uint64, v1 uint64) string {

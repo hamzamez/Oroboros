@@ -127,7 +127,7 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 item 9 and Q, 28 commits; the balance 25.1 → 25.0 : 1; `-timing` owed, the machine in use all day). Its plan (by the algebra,
 need and walls, hamza 2026-12-08; a wrong answer first): 1. a buffer whose contents are static a static value (ADR 0217's
 remainder), tried while staging and reverted ([staticbuf](gauntlet/results/staticbuf-2026-12-08.md): 21 tests of the memory model
-and a crash), next as scalar replacement of a table on the IR after the decision (SROA); 2. Q, `-timing` on a quiet machine; 3. a kept definition whose result
+and a crash), then as scalar replacement on the IR ([sroa](gauntlet/results/sroa-2026-12-08.md): byte-identical on the corpus, kept on the branch `sroa`; the template needs a loop of static control unrolled with its stores, the size dial off a static call and a buffer of constants static data), waiting for a program that asks; 2. Q, `-timing` on a quiet machine; 3. a kept definition whose result
 is a table (ADR 0214's owed item; keepnum's three causes: ybc7289); 4. G4 to its C (1.08–1.13×, the map's realization against
 a person's tuning); 5. `cmd/build`'s test time by a profile of one build, then further Go packages; 6. the book's 312, its design
 agreed (hamza, 2026-12-08): the known facts in the program's names, those connected to the failed goal's variables, at most eight. Deliberately not next: `sort.by`'s `ensure` (waits for `lemma`), G3's two passes fused, ARM/Linux/macOS,

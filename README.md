@@ -150,8 +150,8 @@ is in the assessments in [docs/](docs/). The rule for its order: a wrong answer 
 algebra, a program's need and the walls ask. Benchmarks compare the same algorithm, and a program
 slower than a good programmer's is classified after a profile.
 
-1. A buffer whose contents are known while compiling computed then: a program that fills a literal
-   table prints its answer, and TinyRetroPad's dialog template is data again.
+1. ~~A buffer whose contents are known while compiling computed then~~ measured twice (2026-12-08) and
+   waiting for a program that asks: TinyRetroPad's template needs three mechanisms for 3 KB.
 2. Compile time judged on a quiet machine.
 3. A function kept once whose result is a table, so a program over numbers of any size compiles
    once per definition on Windows.

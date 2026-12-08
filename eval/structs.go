@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"fmt"
 	"strings"
 
 	"oroboros/core"
@@ -49,6 +50,11 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
 	case o != "":
 		return e.section(x, o, path)
 	case core.IsCStringList(lf.Type):
+		if !PlantCStringListUnfolded {
+			if s, ok := e.cstringsAt(x, path); ok {
+				return lit{core.Str(s)}
+			}
+		}
 		f := e.eval(e.rd.exp(core.CStringListTerm(lf)), nil)
 		return e.apply(f, []Val{x})
 	case core.ArrayElem(lf.Type) != "":
@@ -66,6 +72,68 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
 	}
 	return e.in(x, lf.Type, core.ClaimDef, path)
 }
+
+// A LIST OF C STRINGS AT A CONSTANT IS A CONSTANT (ADR 0163): E(s₁, …, sₙ) = s₁·0 ⋯ sₙ·0 is a homomorphism of the free monoid, so at
+// a table every entry of which is a literal it is the literal string, and each part's claim, nulfree(s) ∧ s != "", is decided on
+// that entry: a part that breaks it is named by its index, `lpstrFilter[0][0]`, and the claim is false, not undecided. A table
+// with an entry staging does not know is E's term, its loop over the table at run time. PlantCStringListUnfolded takes the
+// loop at a constant too, its claims undecided again (TestAListOfCStringsAtAConstantIsAConstant).
+func (e *ev) cstringsAt(x Val, path string) (string, bool) {
+	g, ok := e.read(x).(graph)
+	if !ok {
+		return "", false
+	}
+	str := func(v Val) (string, bool) {
+		if l, ok := e.read(v).(lit); ok && l.t.Kind == core.KStr {
+			return l.t.Str, true
+		}
+		return "", false
+	}
+	type part struct {
+		at string
+		k  int
+		s  string
+	}
+	var parts []part
+	for k, el := range g.vs {
+		at := fmt.Sprintf("%s[%d]", path, k)
+		if t, ok := e.read(el).(tup); ok {
+			for c, v := range t.vs {
+				s, ok := str(v)
+				if !ok {
+					return "", false
+				}
+				parts = append(parts, part{fmt.Sprintf("%s[%d]", at, c), k, s})
+			}
+			continue
+		}
+		s, ok := str(el)
+		if !ok {
+			return "", false
+		}
+		parts = append(parts, part{at, k, s})
+	}
+	var b strings.Builder
+	for _, p := range parts {
+		if !core.PlantCStringPartUnclaimed {
+			entry, whole := fmt.Sprintf("%s[%d]", path, p.k), e.showVal(g.vs[p.k])
+			if strings.ContainsRune(p.s, 0) {
+				e.refuse("%s requires nulfree(%s), which is false: %s is %s", path, p.at, entry, whole)
+			}
+			if p.s == "" {
+				e.refuse("%s requires %s != \"\", which is false: %s is %s", path, p.at, entry, whole)
+			}
+		}
+		b.WriteString(p.s)
+		if !core.PlantCStringNulDropped {
+			b.WriteByte(0)
+		}
+	}
+	return b.String(), true
+}
+
+// PlantCStringListUnfolded encodes a constant list of C strings by E's loop, as a run-time list is.
+var PlantCStringListUnfolded bool
 
 // section is s : Option(X) → the pointer, NULL for none (ADR 0164).
 func (e *ev) section(v Val, x, path string) Val {

@@ -46,6 +46,24 @@ func TestAListOfCStringsIsAPrefixCode(t *testing.T) {
 			t.Errorf("%s: SHFileOperationA answered %d, %s gone %v, %s gone %v", target, n[0], a, gone(a), b, gone(b))
 		}
 	}
+	// A LIST KNOWN ONLY AT RUN TIME is E's loop, a literal one its constant (TestAListOfCStringsAtAConstantIsAConstant): the
+	// loop is run here, the list's second part chosen by a host's answer
+	for _, target := range []string{"windows", "windows32"} {
+		_, a, b := two()
+		c := b + ".other"
+		if err := os.WriteFile(c, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		dyn := "use win/print\nuse windows/shellapi\nuse llvm\n\nexport fn main() {\n" +
+			"    p = if print.print_int(0) { " + lit(b) + " } else { " + lit(c) + " }\n" +
+			"    var op := record { hwnd : 'none, wFunc : 3, pFrom : array { " + lit(a) + ", p },\n" +
+			"        fFlags : 1556, fAnyOperationsAborted : 0 }\n" +
+			"    ignore(print.print_int(shellapi.SHFileOperationA(op)))\n}\n"
+		if n := numbers(t, dyn, target, 2); n[1] != 0 || !gone(a) || gone(b) == gone(c) {
+			t.Errorf("%s, a run-time list: SHFileOperationA answered %d, %s gone %v, of %s and %s one gone: %v, %v", target, n[1], a,
+				gone(a), b, c, gone(b), gone(c))
+		}
+	}
 	core.PlantCStringNulDropped = true
 	defer func() { core.PlantCStringNulDropped = false }()
 	_, a, b := two()

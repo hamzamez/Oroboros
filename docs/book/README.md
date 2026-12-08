@@ -1500,10 +1500,11 @@ named by the numbers of 2026-12-01 from here on.
 313. **Messages that lost their subject** (2026-12-07), each in a chapter's checked block: `ensure, result` alone for a failed
      `ensure` whose formula was a call (chapter 19 `ends`); `` `result#0` <= `result#1` `` for a tuple result's parts (19 `split`);
      `a table is a table, but Int is required here` (19 `bump`, 20); `0 <= n %% 2` with a doubled `%` (19 `no-rem`); `the result
-     of result.err_map` where the program wrote `os.WriteFile` (17 `no-save`); `` lpstrFilter requires `…` != "" `` (21). **Fixed
-     but the last** (2026-12-08, subjects-2026-12-08): an `ensure` by its results' names, `r` and `a <= b`; `%` once; a table by its
-     name and a literal as J writes it; a discarded value by the call the statement wrote. The filter's `…` stays open: the
-     string is read from a record field's table inside the list's loop, where the evaluator has no name for it.
+     of result.err_map` where the program wrote `os.WriteFile` (17 `no-save`); `` lpstrFilter requires `…` != "" `` (21). **Fixed**
+     (2026-12-08, subjects-2026-12-08): an `ensure` by its results' names, `r` and `a <= b`; `%` once; a table by its
+     name and a literal as J writes it; a discarded value by the call the statement wrote; and the filter (cstringconst-2026-12-08):
+     a literal list is encoded while compiling and each piece decided on its entry, `lpstrFilter[0][0] != "", which is false:
+     lpstrFilter[0] is ("", "*.*")`, a run-time list's piece said `lpstrFilter[i][0]`.
 314. **A `var` in a loop's arm whose function a host keeps is refused as "local state around a jump"** (2026-12-07), four words
      with no line and no ADR, where ADR 0205 item 4 says a `var` may stand around a jump. The refusal may be right (L37's rule,
      a kept callback's `var` in a scope that runs more than once); the message does not say so. Chapter 20 §20.6 describes the

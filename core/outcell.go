@@ -260,7 +260,7 @@ func (c *cellTr) cstringList(t *Term, lf leaf) *Term {
 	// name, and a residual's binders are named apart (ADR 0036)
 	i, acc := c.fresh(), c.fresh()
 	def := strings.Join(lf.path, ".")
-	part := func(s *Term) *Term {
+	part := func(s *Term, at string) *Term {
 		body := App(Name("concat"), s, Str("\x00"))
 		if PlantCStringNulDropped {
 			body = s
@@ -268,8 +268,8 @@ func (c *cellTr) cstringList(t *Term, lf leaf) *Term {
 		if PlantCStringPartUnclaimed {
 			return body
 		}
-		body = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(def), NotEmpty(s), body}}
-		return &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(def), App(Name("nulfree"), s), body}}
+		body = &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(SaidClaim(def, at+` != ""`)), NotEmpty(s), body}}
+		return &Term{Kind: KApp, Kids: []*Term{Name(RequireWhereName), Str(SaidClaim(def, "nulfree("+at+")")), App(Name("nulfree"), s), body}}
 	}
 	var next *Term
 	read := App(t, Name(i))
@@ -278,18 +278,34 @@ func (c *cellTr) cstringList(t *Term, lf leaf) *Term {
 		val := Name(acc)
 		for k := range cs {
 			ps[k] = c.fresh()
-			val = App(Name("concat"), val, part(Name(ps[k])))
+			val = App(Name("concat"), val, part(Name(ps[k]), fmt.Sprintf("%s[i][%d]", def, k)))
 		}
 		next = App(read, Fn(ps, App(Name("again"), App(Name("+"), Name(i), Int(1)), val)))
 	} else {
 		// the element bound by a let, so each part's claim names it: a claim
 		// on the projection itself is erased otherwise than the body is
 		x := c.fresh()
-		next = App(Fn([]string{x}, App(Name("again"), App(Name("+"), Name(i), Int(1)), App(Name("concat"), Name(acc), part(Name(x))))), read)
+		next = App(Fn([]string{x}, App(Name("again"), App(Name("+"), Name(i), Int(1)), App(Name("concat"), Name(acc), part(Name(x), def+"[i]")))), read)
 	}
 	body := App(Name("if"), App(Name("<"), Name(i), App(Name("len"), t)), next, Name(acc))
 	return App(Name("loop"), Fn([]string{i, acc}, body), Int(0), Str(""))
 }
+
+// SaidClaim is a claim the compiler writes for a program's value, `of` and the claim as the program would write it, `lpstrFilter[i][0]
+// != ""`: a value the compiler's own loop reads has no name the program wrote (the book's finding 313: it said `…`).
+// PlantPartUnsaid writes `of` alone again (TestAListOfCStringsAtAConstantIsAConstant).
+func SaidClaim(of, said string) string {
+	if PlantPartUnsaid {
+		return of
+	}
+	return of + SaidSep + said
+}
+
+// SaidSep separates a claim's `of` from what it says (SaidClaim).
+const SaidSep = "\x1f"
+
+// PlantPartUnsaid writes a list of C strings' claims without what they say.
+var PlantPartUnsaid bool
 
 // PlantCStringNulDropped encodes each part without its NUL: the parts run
 // together into one, and SHFileOperationA deletes no file of the list.

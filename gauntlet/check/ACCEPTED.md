@@ -8436,3 +8436,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text renamed (α) — `gauntlet/differential/cases/codecs.oro go`
 - emitted text renamed (α) — `gauntlet/differential/cases/codecs.oro java`
 - emitted text changed — `gauntlet/differential/cases/pow-big.oro windows`
+
+## 2026-12-08 — on b4a89bff, with uncommitted changes
+
+**Reason:** a list of C strings at a constant is a constant (ADR 0163): E folded while compiling, each piece decided on its entry; finding 313's last message
+
+1095 runs: 739 emitted, 356 refused; 5470 of 5472 integer operations bounded, 1186 of 1265 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/trp/trp.oro windows`

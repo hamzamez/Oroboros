@@ -493,6 +493,12 @@ func (e *ev) where(t Where, en *env) {
 	}
 	// as the language says each claim a program writes (emit/requires.go): a case's coverage, an assertion
 	say := ""
+	// A CLAIM THE COMPILER WRITES FOR A PROGRAM'S VALUE says it as the program would (core.SaidClaim): a list of C strings' part,
+	// `lpstrFilter requires lpstrFilter[i][0] != ""`, where its value has no name the program wrote (finding 313)
+	if of, said, ok := strings.Cut(t.Def, core.SaidSep); ok {
+		e.requireSaying(p, args, of, e.what(p, args), of+" requires "+said+", which does not follow here", of+" requires "+said+", which is false")
+		return
+	}
 	switch t.Def {
 	case core.CaseCoverDef:
 		say = "a case is not proven exhaustive: what its other arms leave is not inside its last arm: " +
@@ -1021,6 +1027,14 @@ func (e *ev) showVal(v Val) string {
 		if !PlantTableUnnamed {
 			return e.tableName(v)
 		}
+	case tup: // a tuple as written, `("", "*.*")`, where each component is said
+		parts := make([]string, len(w.vs))
+		for i, x := range w.vs {
+			if parts[i] = e.showVal(x); parts[i] == kind(x) || parts[i] == "…" {
+				return kind(v)
+			}
+		}
+		return "(" + strings.Join(parts, ", ") + ")"
 	}
 	return kind(v)
 }

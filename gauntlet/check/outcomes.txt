@@ -1432,7 +1432,7 @@
 == examples/trp/trp.oro java refused
    gen: examples/trp/trp.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro windows emitted 1df46663a6cc692cfbaa279574588d63d1314202d384a60dda5c1d7241b81a0c
+== examples/trp/trp.oro windows emitted c508df6c221a775e7db6365ae6f0e2fedcd98f55f90dee4eb20fefa8e96ded32
    note: gen-main: 19 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 == examples/trp/window.oro go refused

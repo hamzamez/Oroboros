@@ -44,18 +44,18 @@ func TestTheReportNamesEveryOperation(t *testing.T) {
 		t.Errorf("with the first four kept, the report still names every operation: %q", planted)
 	}
 
-	ring, err := os.ReadFile("../../docs/book/code/numbers/ring.oro")
-	if err != nil {
-		t.Fatal(err)
-	}
-	got = lineWith(note("js", string(ring)), "held exactly:")
+	// a rounding of a value the run decides (the book's ring.oro is of constants, its numerals computed while compiling since
+	// ratfold-2026-12-08): 1 − 0.9 at 18 places, its operations past JavaScript's word held exactly
+	ring := "use io\nuse num\n\nexport fn main() {\n    t = alloc(array { 1 })\n    one = t[0]\n" +
+		"    if one >= 1 && one <= 2 { io.print_line(num.decimal(one - 0.9, 18)) } else { io.print_line(\"\") }\n}\n"
+	got = lineWith(note("js", ring), "held exactly:")
 	if !strings.Contains(got, "sub in round(") || !strings.Contains(got, "div in round(") {
 		t.Errorf("ring on JavaScript: want the rounding's operations named in it, got %q", got)
 	}
 	ir.PlantSrcNotInherited = true
-	planted = lineWith(note("js", string(ring)), "held exactly:")
+	planted = lineWith(note("js", ring), "held exactly:")
 	ir.PlantSrcNotInherited = false
-	if !strings.Contains(planted, "held exactly: sub; div") {
+	if !strings.Contains(planted, "; sub; div;") {
 		t.Errorf("with the provenance not inherited, ring's operations are still named in their source: %q", planted)
 	}
 }

@@ -3,25 +3,18 @@
 package gauntlet
 
 func GenRun(v0 int) int {
-	var v8 string
-	if ((v0 & 1) == 0) {
-		v8 = "ab"
+	var v25 int
+	if (!(v0 == 2)) {
+		v25 = 10
 	} else {
-		v14 := ("a" + "b")
-		v8 = v14
+		v25 = 0
 	}
-	var v39 int
-	if (((v8 == "ab")) && (!(v0 == 2))) {
-		v39 = 10
-	} else {
-		v39 = 0
-	}
-	var v43 int
+	var v30 int
 	if (!(!(v0 == 2))) {
-		v43 = 100
+		v30 = 100
 	} else {
-		v43 = 0
+		v30 = 0
 	}
-	return ((v39 + v43) + (v0 % 10))
+	return ((v25 + v30) + (v0 % 10))
 }
 

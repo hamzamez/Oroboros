@@ -26,17 +26,8 @@ public final class gauntlet_differential_cases_nonempty.java {
 		} else {
 			v20 = 10;
 		}
-		final String v25 = ("".concat(""));
-		final boolean v27 = (v25.equals(""));
-		int v28 = 0;
-		if (v27) {
-			v28 = 0;
-		} else {
-			v28 = 100;
-		}
-		final int v31 = (v13 + v20);
-		final int v32 = (v31 + v28);
-		return v32;
+		final int v23 = (v13 + v20);
+		return v23;
 	}
 
 }

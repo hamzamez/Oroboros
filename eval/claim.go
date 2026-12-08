@@ -1144,6 +1144,9 @@ func (e *ev) nameOf(v Val) string {
 			return n
 		}
 	}
+	if l, ok := e.read(v).(lit); ok && e.folded[l.t] != nil && !PlantFoldedUnnamed { // a constant folded, as written
+		return core.ShowTerm(e.folded[l.t])
+	}
 	if _, ok := e.read(v).(graph); ok && !PlantTableUnnamed { // a literal as written, `array { 97, 98, 99 }`
 		if n := e.tableName(v); n != kind(v) {
 			return n

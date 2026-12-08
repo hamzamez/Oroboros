@@ -9,68 +9,66 @@ func GenRun(v0 int) int {
 	if ((v0 & 1) == 0) {
 		v5 = "ab"
 	} else {
-		v11 := ("a" + "b")
-		v13 := (v11 + "c")
-		v5 = v13
+		v5 = "abc"
 	}
-	var v16 int
+	var v12 int
 	if ((v5 == "ab")) {
-		v16 = 1
+		v12 = 1
 	} else {
-		v16 = 0
+		v12 = 0
 	}
-	v22 := (v0 % 3)
-	var v32 int
-	if (((v0 & 1) == 0) && (v22 == 0)) {
-		v32 = 1
+	v18 := (v0 % 3)
+	var v28 int
+	if (((v0 & 1) == 0) && (v18 == 0)) {
+		v28 = 1
 	} else {
-		v32 = 0
+		v28 = 0
 	}
-	var v44 int
-	var v45 int
+	var v40 int
+	var v41 int
 	if ((v0 % 3) == 0) {
-		v44, v45 = 1, 0
+		v40, v41 = 1, 0
 	} else {
-		v44, v45 = 0, (v0 & 3)
+		v40, v41 = 0, (v0 & 3)
 	}
-	v56 := make(map[int]int, 4)
-	v56[1] = 7
-	v62, ok61 := v56[(v0 % 3)]
-	v61 := 1
-	if ok61 {
-		v61 = 0
+	v52 := make(map[int]int, 4)
+	v52[1] = 7
+	v58, ok57 := v52[(v0 % 3)]
+	v57 := 1
+	if ok57 {
+		v57 = 0
 	}
-	var v71 int
-	if ((v44 == v61) && (v45 == v62)) {
-		v71 = 1
+	var v67 int
+	if ((v40 == v57) && (v41 == v58)) {
+		v67 = 1
 	} else {
-		v71 = 0
+		v67 = 0
 	}
-	var v86 int
+	var v82 int
 	if ((v0 % 3) == (v0 & 1)) {
-		v86 = 1
+		v82 = 1
 	} else {
-		v86 = 0
+		v82 = 0
 	}
-	v99 := make(map[int]int, 8)
-	v99[(v0 % 3)] = 1
-	v99[1] = 2
-	v109 := make(map[int]int, 8)
-	v109[1] = 1
-	v109[(v0 % 3)] = 2
-	v116 := (maps.Equal(v99, v109))
-	var v117 int
-	if v116 {
-		v117 = 1
+	v95 := make(map[int]int, 8)
+	v95[(v0 % 3)] = 1
+	v95[1] = 2
+	v105 := make(map[int]int, 8)
+	v105[1] = 1
+	v105[(v0 % 3)] = 2
+	v112 := (maps.Equal(v95, v105))
+	var v113 int
+	if v112 {
+		v113 = 1
 	} else {
-		v117 = 0
+		v113 = 0
 	}
-	var v130 int
+	var v126 int
 	if (((v0 > 4) == ((v0 & 1) == 1))) {
-		v130 = 1
+		v126 = 1
 	} else {
-		v130 = 0
+		v126 = 0
 	}
-	return (((((v16 + (2 * v32)) + (4 * v71)) + (8 * v86)) + (16 * v117)) + (32 * v130))
+	return (((((v12 + (2 * v28)) + (4 * v67)) + (8 * v82)) + (16 * v113)) + (32 * v126))
 }
 

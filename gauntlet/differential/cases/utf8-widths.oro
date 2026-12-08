@@ -17,6 +17,8 @@
 // write, and the four encoders are compared byte for byte: windows' hand-written
 // one against Go's `string(rune(c))`, `String.fromCodePoint` and
 // `Character.toChars`.
+// THE SCALARS ARE THE INPUT'S (ratfold-2026-12-08): a string of constants is its value while compiling, so a case of literals
+// would compare four literals; each scalar here is n + c, with n the run's 0.
 // inputs: 0
 // expect: Aé日🙂
-export fn run(n ∈ 0..0) { string_of(65) ++ string_of(233) ++ (string_of(26085) ++ string_of(128578)) }
+export fn run(n ∈ 0..0) { string_of(n + 65) ++ string_of(n + 233) ++ (string_of(n + 26085) ++ string_of(n + 128578)) }

@@ -3,35 +3,26 @@
 public final class gauntlet_differential_cases_lent-cell.java {
 	public static long genRun(int v0) {
 		final boolean v2 = (v0 == 2);
-		final long v5 = (v0 & 1);
-		final boolean v7 = (v5 == 0);
-		String v8 = "";
-		if (v7) {
-			v8 = "ab";
-		} else {
-			final String v14 = ("a".concat("b"));
-			v8 = v14;
-		}
-		final boolean v15 = (!v2);
-		final boolean v20 = (!v15);
-		final int v26 = (v0 % 10);
-		final boolean v28 = (v8.equals("ab"));
-		final boolean v29 = (v28 && (!(v0 == 2)));
-		int v39 = 0;
-		if (v29) {
-			v39 = 10;
-		} else {
-			v39 = 0;
-		}
-		int v43 = 0;
+		final boolean v6 = (!v2);
+		final boolean v11 = (!v6);
+		final int v17 = (v0 % 10);
+		final boolean v19 = (v0 == 2);
+		final boolean v20 = (!v19);
+		int v25 = 0;
 		if (v20) {
-			v43 = 100;
+			v25 = 10;
 		} else {
-			v43 = 0;
+			v25 = 0;
 		}
-		final int v48 = (v39 + v43);
-		final int v49 = (v48 + v26);
-		return v49;
+		int v30 = 0;
+		if (v11) {
+			v30 = 100;
+		} else {
+			v30 = 0;
+		}
+		final int v35 = (v25 + v30);
+		final int v36 = (v35 + v17);
+		return v36;
 	}
 
 }

@@ -21,14 +21,6 @@ func GenRun(v0 int) int {
 	} else {
 		v20 = 10
 	}
-	v25 := ("" + "")
-	v27 := ((v25 == ""))
-	var v28 int
-	if v27 {
-		v28 = 0
-	} else {
-		v28 = 100
-	}
-	return ((v13 + v20) + v28)
+	return (v13 + v20)
 }
 

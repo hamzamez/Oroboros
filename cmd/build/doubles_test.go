@@ -40,14 +40,22 @@ func TestOneDoubleComparedThriceVerifies(t *testing.T) {
 // 40). numbers.md §6.2 refuses comparing a double with an exact term of N; the
 // refusal's message showed the comparison's source term, which lowering had not
 // attached, and the compiler crashed in its own message. THE PLANTED FAULT shows
-// the absent term again: the build must panic, caught here.
+// the absent term again: the build must panic, caught here. A rounding of
+// constants is a constant (numbers.md §4, ratfold-2026-12-08), and a double beside
+// a constant is compared exactly (the Galois connection, §6.2): round(F64, 1 ÷ 3) is
+// 0.33333333333333331483…, below 1 ÷ 3 at 18 places, so that program prints "less".
 func TestADoubleBesideARoundedDecimalIsRefused(t *testing.T) {
-	const src = "use io\n\nexport fn main() {\n" +
+	const src = "use io\n\nexport fn main() {\n    t = alloc(array { 3 })\n    n = t[0]\n" +
+		"    if n >= 1 && n <= 3 && round(F64, 1 ÷ 3) < round(D(18, 0..1), 1 ÷ n) { io.print_line(\"less\") } else { io.print_line(\"not\") }\n}\n"
+	const constants = "use io\n\nexport fn main() {\n" +
 		"    if round(F64, 1 ÷ 3) < round(D(18, 0..1), 1 ÷ 3) { io.print_line(\"less\") } else { io.print_line(\"not\") }\n}\n"
 	for _, target := range []string{"go", "windows"} {
 		_, err := buildAndRunNoExec(t, src, target)
 		if err == nil || !strings.Contains(err.Error(), "compares a double with an exact term of N") {
 			t.Errorf("%s: want the comparison refused for its reason, got %v", target, err)
+		}
+		if out, err := runOn(t, constants, target); err != nil || strings.TrimSpace(out) != "less" {
+			t.Errorf("%s: a double beside a constant is compared exactly: want less, got %q, %v", target, out, err)
 		}
 	}
 }

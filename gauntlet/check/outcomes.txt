@@ -1115,14 +1115,14 @@
    note: gen-main: 128 of 128 integer operations bounded; 15 of 16 loop(s) proven terminating
 == examples/num/ledger.oro node emitted 15a2bed67567a4b24e2d871151fc2d8696928fd7c3afd0c52d52093ed45c1eea
    note: gen-main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
-== examples/num/ybc7289.oro go emitted d72a29fb8a0012b0d35f0ab297438edf7531027035b7cc4523bd1853ef5921d9
-   note: gen-main: 35 of 35 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/num/ybc7289.oro browser emitted 5b1f1db52e860a169bdb826dd813ab8eb5eab3c3e85ced43bf9b4e62d9754a5c
-   note: gen-main: 35 of 35 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/num/ybc7289.oro java emitted 5075222cd73e7b4c5b0299d9b4a7a398b519454cab0f33c5d75d5dd3d3bdcccb
-   note: gen-main: 35 of 35 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/num/ybc7289.oro windows emitted e7c8dad95d624b38ede688c4ece4a98819b28756e8f893458885fdb71b03a4ab
-   note: gen-main: 36 of 36 integer operations bounded; 13 of 13 loop(s) proven terminating
+== examples/num/ybc7289.oro go emitted a6ff3a26f98b3310fbe83ac14b89c883e9606a434554d654ee00af220c6142e9
+   note: gen-main: 0 of 0 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/num/ybc7289.oro browser emitted 410d12a6c419d47280b81652cc9956bc88c5716b62948f90681b2766e2f4a471
+   note: gen-main: 0 of 0 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/num/ybc7289.oro java emitted dd3ca6bfcdb58aa5c1c3ecb76e966079ad3fa21ca203e9946893178c465c32d4
+   note: gen-main: 0 of 0 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/num/ybc7289.oro windows emitted 498f7a812331ae677a5038fdf03f36deda523d4c7dc5f8c4b0cdd46f65f922eb
+   note: gen-main: 1 of 1 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/os/du.oro go emitted e648dae507be37f6110829d5ed57cba19bf4a680fff91cc6c66bfd0d12e0b49e
    note: gen-main: 8 of 8 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/du.oro browser refused
@@ -1745,11 +1745,11 @@
 == gauntlet/differential/cases/elem-widths.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/elem-widths.oro java emitted f8f3621683a066f9eb8ab5972ea1b62a1e55aa8b9c4e22fd4074612c9b18f4cb
 == gauntlet/differential/cases/elem-widths.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/eq.oro go emitted d528929f81b4c8d938ce827b828f70e105204eec3f4d720fc7d6525e2e1244e1
+== gauntlet/differential/cases/eq.oro go emitted 6662ef14b7de240dae3b7cd6ef659caa60a1a552fa2de226087f386890ec2b0d
    note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/eq.oro browser refused
    gen: gen-run: Δ at map on target browser: the realization eq.of-map: the target defines no eq.of-map
-== gauntlet/differential/cases/eq.oro java emitted 0d8a7d55eb6996f0bfcd2cde61596096c30958067b71d7aebfcd99369c20d09e
+== gauntlet/differential/cases/eq.oro java emitted 14f0bbfa89ae1a7ef0dc62af8c4b43f76b2dc0a0761d4b6df2a643e6af331e70
    note: gen-run: 10 of 10 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/eq.oro windows refused
    gen: gen-run: Δ at map on target windows: the realization eq.of-map: the target defines no eq.of-map
@@ -1807,14 +1807,14 @@
 == gauntlet/differential/cases/len-bounded.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/len-bounded.oro java emitted 0bbaf25db544b99a42378c4b68796585de5a4f42e59064c58ed5b9a5774766ad
 == gauntlet/differential/cases/len-bounded.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/lent-cell.oro go emitted 268108eb5354297d912fd1780295c3842b0ce7046118639fa05a485711e9c7db
+== gauntlet/differential/cases/lent-cell.oro go emitted add85813dddc53aa5f0adaa210ee201cb07b5c442137adf93fddbfc8a962bf34
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/lent-cell.oro browser emitted 07cfa3b925687716c4632382d7c99028ebe0e449266ec1a049ae99e6e1c6fb88
+== gauntlet/differential/cases/lent-cell.oro browser emitted 9def264a7450b895b8d5483b3b7aab8238de0b76855b18b2bf7a0b1986dc0727
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/lent-cell.oro java emitted b67ac30031be18b763ab9d0a0d0da027cf0abcfd657f04c214098861cfb27a5e
+== gauntlet/differential/cases/lent-cell.oro java emitted c1f9d14b0ef6ef27dccada5e1c10f01ce9564666010ed9534b9c3daeb390ab54
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/lent-cell.oro windows emitted b843959ef2f350b578dc2ec9104ab3a8411086422999d3d06b394e259739ebee
-   note: gen-run: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== gauntlet/differential/cases/lent-cell.oro windows emitted 278abd3fc8ccf318e1a9e82c0e1416f608b96893702677b615fac7ac0929b797
+   note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/lexorder.oro go emitted 938f90c806caceddb7c2528f91b416d591b63c277d671c99b02b7c47ce0fe34b
    note: gen-run: 17 of 17 integer operations bounded; 1 of 1 loop(s) proven terminating
 == gauntlet/differential/cases/lexorder.oro browser emitted 4c59254e848a2f9fdc6b4e2f89f78bde3e103e2f3034477316f3eb7cafa3e812
@@ -1903,14 +1903,14 @@
 == gauntlet/differential/cases/negative-zero.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/negative-zero.oro java emitted 1c0f5a6826861b5554a4bdcf3ec0d016284874720d61da9b3fa5694da256ab6d
 == gauntlet/differential/cases/negative-zero.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/nonempty.oro go emitted 189c410d755aef1c4ae2658c19eaed3877eefed285bf43c26f024eb0e405cbcc
+== gauntlet/differential/cases/nonempty.oro go emitted 2267ed9f3c7a6472bc2dc519aec7ad34d0064788e3ed3f8a1d8f5e6af0ba9347
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/nonempty.oro browser emitted bd3a58850f27a44b725ae468b29994d752ab6998c8f772d37491a09a4a5527e9
+== gauntlet/differential/cases/nonempty.oro browser emitted 8f2a9c55470cb66f9ba4c1819c03c7ebdf889aab910ce3bea437d00c0599641d
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/nonempty.oro java emitted 313136e377d53cfa11b71615f035671f16cdb3240427b7b624e9d6d8120b5c49
+== gauntlet/differential/cases/nonempty.oro java emitted d74f71a2f62409f7f5b0d2d9e19eec33fd0dcd1c6f5226adf46a6f552f640e74
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/nonempty.oro windows emitted f8d103548d3a2a7c0276ee1c5057efa694374016b80badaad6a82a5fde261958
-   note: gen-run: 2 of 2 integer operations bounded; 4 of 4 loop(s) proven terminating
+== gauntlet/differential/cases/nonempty.oro windows emitted 4a879ba8bbfb96c473de512d387e79676a7afe4f09c9040cd7d6ebe5c483c7d6
+   note: gen-run: 2 of 2 integer operations bounded; 3 of 3 loop(s) proven terminating
 == gauntlet/differential/cases/nulfree.oro go emitted c7e6aa8b0cc589d9e5b6537988b295424403088fa63c7a92164355b28e4285d9
    note: gen-run: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/nulfree.oro browser emitted aae440389554a708a3c649d727a84c5d1d954e3cdab91af62545493a028f5aa9
@@ -2152,11 +2152,14 @@
 == gauntlet/differential/cases/unit.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/unit.oro java emitted 756ce9760fec9ce5907c4372fca93ed2948489c8c83c72b3b044ddf426e29363
 == gauntlet/differential/cases/unit.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/utf8-widths.oro go emitted fef78d816efed8d9add86bcb04affa1fa8a26447102e5a87ef3c20696ea0db0e
-== gauntlet/differential/cases/utf8-widths.oro browser emitted bd762ee9206343a8f523229909223dd749d5453b69d67d46f07f3854173f53c0
-== gauntlet/differential/cases/utf8-widths.oro java emitted 31ba51d66543201ac227db6d383295c2778276adaabc008d5017d40b0b20d16f
-== gauntlet/differential/cases/utf8-widths.oro windows emitted d4e9fc9c549a6aaf725db775abe92597cd52971189a1dfbf6b14f7d28443d7c7
-   note: gen-run: 0 of 0 integer operations bounded; 4 of 4 loop(s) proven terminating
+== gauntlet/differential/cases/utf8-widths.oro go emitted cd43704dda4f7ea5fdbab718bf7b178df05f5b3eca1da1c14cb64a6cd17e8da0
+   note: gen-run: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/utf8-widths.oro browser emitted 5bb385f067806a57a7f294355c0e102b046433f7b7b01ea1f7cb181750315cdb
+   note: gen-run: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/utf8-widths.oro java emitted 0c4fee8d45801aaa1211d4649431c41bdcff30dd1a89a3e09a44552bb58a9810
+   note: gen-run: 4 of 4 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/utf8-widths.oro windows emitted 3490be9ccaf5fd0425985b60e6a3130760ba645ae8988272d2666c2fd005941e
+   note: gen-run: 4 of 4 integer operations bounded; 4 of 4 loop(s) proven terminating
 == gauntlet/differential/cases/values-product.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/values-product.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/values-product.oro java emitted 0138a4a39e9cd4cec01c08bf84df9e89ed0d0539663e2b74b5d7d457ac266c75

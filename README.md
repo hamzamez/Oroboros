@@ -106,8 +106,8 @@ rejected and why.
 | | how | the numbers |
 |---|---|---|
 | **as fast as hand-written code** | seven benchmark programs against hand-written Go, JavaScript, Java, and C compiled by the same compiler, each the same algorithm | generated over hand-written: **1.001** on Go, **0.965** on JavaScript, **1.012** on Java, **0.978** on Windows ([gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md)); word frequency on Windows in the language's own map **1.08×**, the generic tally **0.98×** ([zerofill](gauntlet/results/zerofill-2026-12-07.md)) |
-| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **5,409 of 5,411** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
-| **loops stop** | size-change termination | **1,224 of 1,308** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
+| **no integer silently overflows** | an interval analysis against each platform's word; unproven means held as the integer itself, reported, or refused | **5,285 of 5,287** integer operations in the corpus proven, each counted once where the program writes it; the two left are a host map's count |
+| **loops stop** | size-change termination | **1,212 of 1,296** loops proven, each once; the rest read input, count through numbers past the word, or shrink a range from both ends, in ways the check does not see |
 | **every platform agrees** | 112 test programs built and run on every platform that accepts them, each required to print the same, correct answer | [gauntlet/differential/](gauntlet/differential/) |
 | **each rule is tested broken** | a fault is planted in every rule that decides what is legal, and its test must fail | over 600 faults, each named in the result that planted it in in [gauntlet/results/](gauntlet/results/) |
 | **nothing drifts by accident** | every emitted file, proof count and error message, on five platform targets, compared with a committed baseline | `go run ./cmd/check` |
@@ -153,8 +153,9 @@ slower than a good programmer's is classified after a profile.
 1. ~~A buffer whose contents are known while compiling computed then~~ measured twice (2026-12-08) and
    waiting for a program that asks: TinyRetroPad's template needs three mechanisms for 3 KB.
 2. Compile time judged on a quiet machine.
-3. A function kept once whose result is a table, so a program over numbers of any size compiles
-   once per definition on Windows.
+3. ~~A program over numbers of any size compiled once per definition on Windows~~ done otherwise
+   (2026-12-08): YBC 7289's numbers are all known, and are now computed while compiling, 1.0 s →
+   0.17 s.
 4. Word frequency on Windows at its C (1.08–1.13× today).
 5. What the compiler's tests spend their time on; then further Go packages.
 

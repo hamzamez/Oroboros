@@ -1096,8 +1096,7 @@ func TextChecked(v0 string) string {
 }
 
 func TextFixed() string {
-    v2 := ("report" + ".txt")
-    return v2
+    return "report.txt"
 }
 ```
 

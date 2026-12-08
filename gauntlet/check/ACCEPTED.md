@@ -8623,3 +8623,40 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/table/shoelace.oro java`
 - emitted text changed — `examples/table/shoelace.oro windows`
 - compiler output changed — `examples/table/shoelace.oro windows`
+
+## 2026-12-08 — on c81980e3, with uncommitted changes
+
+**Reason:** a constant of Q and a string of constants are their values while staging (numbers.md §4 restored in the evaluator, ratfold-2026-12-08): ybc7289 prints five constants on every target; utf8-widths' scalars made its input's
+
+1103 runs: 744 emitted, 359 refused; 5285 of 5287 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+28 change(s):
+
+- emitted text changed — `examples/num/ybc7289.oro browser`
+- compiler output changed — `examples/num/ybc7289.oro browser`
+- emitted text changed — `examples/num/ybc7289.oro go`
+- compiler output changed — `examples/num/ybc7289.oro go`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- compiler output changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `examples/num/ybc7289.oro windows`
+- compiler output changed — `examples/num/ybc7289.oro windows`
+- emitted text changed — `gauntlet/differential/cases/eq.oro go`
+- emitted text changed — `gauntlet/differential/cases/eq.oro java`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro browser`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro go`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro java`
+- emitted text changed — `gauntlet/differential/cases/lent-cell.oro windows`
+- compiler output changed — `gauntlet/differential/cases/lent-cell.oro windows`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro browser`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro go`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro java`
+- emitted text changed — `gauntlet/differential/cases/nonempty.oro windows`
+- compiler output changed — `gauntlet/differential/cases/nonempty.oro windows`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro browser`
+- compiler output changed — `gauntlet/differential/cases/utf8-widths.oro browser`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro go`
+- compiler output changed — `gauntlet/differential/cases/utf8-widths.oro go`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro java`
+- compiler output changed — `gauntlet/differential/cases/utf8-widths.oro java`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+- compiler output changed — `gauntlet/differential/cases/utf8-widths.oro windows`

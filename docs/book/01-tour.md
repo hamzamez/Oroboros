@@ -646,7 +646,7 @@ set `S`. `tax` is 8.25% of an amount in cents, rounded to the cent, a tie going 
 <!-- gen browser docs/book/code/tour/exact.oro -->
 ```javascript
 export function tourExact() {
-    return (3 === 3);
+    return true;
 }
 …
 export function tourTax(v0) {
@@ -666,8 +666,8 @@ error had grown to a third of a second, the battery looked for an incoming missi
 place, and twenty-eight soldiers died. Chapter 9 has the arithmetic.
 
 No double anywhere here. The compiler holds each numeral as an integer over a known one. `exact`
-compares tenths, 1 + 2 with 3, and the sum was done while compiling, so what JavaScript is asked
-is whether 3 is 3. `tax` multiplies by 33 (0.0825 is 33/400), then divides by
+compares tenths, 1 + 2 with 3, and its numbers are all known, so the comparison was done while
+compiling: JavaScript receives `true`. `tax` multiplies by 33 (0.0825 is 33/400), then divides by
 400 and looks at twice the remainder to round. `F64` is a set like the others; a rounding onto
 it is a host's floating-point operation. `/` is integer division and needs integer operands.
 

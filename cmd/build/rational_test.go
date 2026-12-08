@@ -91,7 +91,7 @@ func TestARationalOfAnySize(t *testing.T) {
 // declared grid is a numerator over a denominator no caller knows: refused.
 // Planted: it builds, its answer the numerator alone.
 func TestANumberIsReturnedOnItsGrid(t *testing.T) {
-	const src = "export fn main() { x = len(alloc(array { 7 })); x * 1.0 + 0.5 }"
+	const src = "export fn main() { t = alloc(array { 7 }); x = t[0]; x * 1.0 + 0.5 }" // the run's value: a closed term is its literal, 1.5 a double (ratfold-2026-12-08)
 	if _, err := runOn(t, src, "js"); err == nil || !strings.Contains(err.Error(), "names no grid") {
 		t.Errorf("a number returned on no grid: %v", err)
 	}

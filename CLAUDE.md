@@ -127,8 +127,11 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 item 9 and Q, 28 commits; the balance 25.1 → 25.0 : 1; `-timing` owed, the machine in use all day). Its plan (by the algebra,
 need and walls, hamza 2026-12-08; a wrong answer first): 1. a buffer whose contents are static a static value (ADR 0217's
 remainder), tried while staging and reverted ([staticbuf](gauntlet/results/staticbuf-2026-12-08.md): 21 tests of the memory model
-and a crash), then as scalar replacement on the IR ([sroa](gauntlet/results/sroa-2026-12-08.md): byte-identical on the corpus, kept on the branch `sroa`; the template needs a loop of static control unrolled with its stores, the size dial off a static call and a buffer of constants static data), waiting for a program that asks; 2. Q, `-timing` on a quiet machine; 3. a kept definition whose result
-is a table (ADR 0214's owed item; keepnum's three causes: ybc7289); 4. G4 to its C (1.08–1.13×, the map's realization against
+and a crash), then as scalar replacement on the IR ([sroa](gauntlet/results/sroa-2026-12-08.md): byte-identical on the corpus, kept on the branch `sroa`; the template needs a loop of static control unrolled with its stores, the size dial off a static call and a buffer of constants static data), waiting for a program that asks; 2. Q, `-timing` on a quiet machine; 3. ~~ybc7289's compile~~ done
+by another route ([ratfold](gauntlet/results/ratfold-2026-12-08.md): its values all static, the evaluator had lost numbers.md
+§4's fold of ℚ's constants; a constant of ℚ, a rounding of one and a string of constants their values while staging, ybc7289
+five constant lines, its windows compile 1.0 s → 0.17 s), ADR 0214's owed item (a kept definition whose result is a table)
+waiting for a program over numbers its input decides; 4. G4 to its C (1.08–1.13×, the map's realization against
 a person's tuning); 5. `cmd/build`'s test time by a profile of one build, then further Go packages; 6. the book's 312, its design
 agreed (hamza, 2026-12-08): the known facts in the program's names, those connected to the failed goal's variables, at most eight. Deliberately not next: `sort.by`'s `ensure` (waits for `lemma`), G3's two passes fused, ARM/Linux/macOS,
 concurrency, `float`, formers and the dialog's form D, a set of tables of a fixed length.
@@ -1016,9 +1019,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands. **5,409 of 5,411**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands. **5,285 of 5,287**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,224 of 1,308** loops proven to terminate (size-change termination). Per instance, the count before 5(c), it was
+  **1,212 of 1,296** loops proven to terminate (size-change termination). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
   14,349 and 2,128 of 2,446. The 84 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
   measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 12 `words`' scans and map; 9

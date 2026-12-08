@@ -35,7 +35,8 @@ except as §3's least-sort rule says.
 core holds its canonical form (`core/num.go`). A literal is never rounded unless the program writes a
 rounding. **A numeral in another base is a value, not a literal** (ADR 0188 item 3, [numbase](../../gauntlet/results/numbase-2026-11-30.md)): `num.base(b,
 digits, places)` is Σᵢ digits(i) · b^(len − 1 − i − places), exactly, each digit owed below b, and `num.sexagesimal(x, places)`
-its base-60 numeral. It is computed where it is written, a closed loop not being folded: Horner's scheme, bounded in the word.
+its base-60 numeral. Horner's scheme, bounded in the word; of constants it is computed while compiling (§4: a closed loop whose
+state stays static is run by staging, ADR 0217, and ℚ's constants are folded, ratfold-2026-12-08).
 
 **A numeral with a point or an exponent is a constant declared at sort N**, even when its value is an
 integer. An order-sorted signature may declare a constant at a sort above its least one (Goguen and

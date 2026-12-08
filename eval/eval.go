@@ -26,6 +26,9 @@ type ev struct {
 	nloc  int
 	ren   map[ir.V]ir.V // what the arms around here rename
 	said  map[ir.V]says // what each truth value says
+	// folded is, of a constant a fold of ℚ or of strings made, the term the program wrote: a message says `0.5 + 0.5`, not
+	// "a float literal" (the book's finding 313, ratfold-2026-12-08)
+	folded map[*core.Term]*core.Term
 	// component is the result's component a claim is of, 1 and up, for a message; 0 the whole
 	claimPart int
 	// unknownN numbers an impure arrow's applications in the logic, each its own unknown
@@ -1265,12 +1268,20 @@ func (e *ev) round(t Round, en *env) Val {
 	if q, ok := t.X.(App); ok {
 		if g, ok := q.F.(Glob); ok && g.Name == core.QuoName && len(q.Args) == 2 {
 			vs := e.evals(q.Args, en)
+			if c, ok := quotient(vs[0], vs[1]); ok && e.logic == nil {
+				if v, ok := rounded(t.Set, t.Mode, c); ok {
+					return e.foldedOf(v, core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_(core.QuoName, vs), core.Str(t.Mode)))
+				}
+			}
 			s.Args = e.atoms(vs)
 			s.Src = core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_(core.QuoName, vs), core.Str(t.Mode))
 			return e.one(s)
 		}
 	}
 	x := e.eval(t.X, en)
+	if v, ok := rounded(t.Set, t.Mode, x); ok && e.logic == nil {
+		return e.foldedOf(v, core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_("", []Val{x}).Kids[1], core.Str(t.Mode)))
+	}
 	s.Args = []ir.V{e.atom(x)}
 	s.Src = core.App(core.Name(core.RoundName), core.Str(t.Set), e.said_("", []Val{x}).Kids[1], core.Str(t.Mode))
 	return e.one(s)

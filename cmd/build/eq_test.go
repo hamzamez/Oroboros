@@ -135,7 +135,8 @@ func TestEqualityFaultsAreRefused(t *testing.T) {
 		plant *bool
 		src   string
 	}{
-		{&ir.PlantDiagonalAsInteger, "use io\nexport fn main() { s = \"a\" ++ \"b\"; io.print_line(if s == \"ab\" { \"T\" } else { \"F\" }) }\n"},
+		// a string the run makes: one of constants is its value while compiling (ratfold-2026-12-08)
+		{&ir.PlantDiagonalAsInteger, "use io\nexport fn main() { t = alloc(array { 1 }); s = string_of(t[0] + 96) ++ \"b\"; io.print_line(if s == \"ab\" { \"T\" } else { \"F\" }) }\n"},
 	} {
 		if out, err := runOn(t, c.src, "go"); err != nil || out == "" {
 			t.Fatalf("without its fault: %q, %v", out, err)

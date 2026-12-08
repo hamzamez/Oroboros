@@ -737,6 +737,9 @@ func (e *ev) prim(name string, as []Val) Val {
 			}
 			return e.zero(s.ty)
 		case core.QuoName:
+			if v, ok := quotient(as[0], as[1]); ok {
+				return e.foldedOf(v, e.said_(name, as))
+			}
 			return e.one(ir.Stmt{Op: ir.OQuo, Args: e.atoms(as), Src: e.said_(name, as)})
 		case "array":
 			e.entriesOneSort(as)
@@ -766,7 +769,16 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	// A FOLD IS AN EQUATION BETWEEN PURE TERMS (ADR 0114): an operator folds at constants only where the target's primitive
 	// is pure, as `tutorial-sloppy`'s `*` is not. PlantFoldImpure folds it all the same.
-	if v, ok := fold(name, as); ok && (p.Pure || PlantFoldImpure) {
+	fv, ok := fold(name, as)
+	if !ok {
+		if fv, ok = foldRat(name, as); !ok {
+			fv, ok = foldStr(name, as)
+		}
+		if ok {
+			fv = e.foldedOf(fv, e.said_(name, as))
+		}
+	}
+	if v := fv; ok && (p.Pure || PlantFoldImpure) {
 		// AN INSTANCE FOLDED is one whose value is known: inside the signed word, as good as one proven there (factor.go)
 		if l, ok := v.(lit); e.prog.record && e.node != 0 && !(ok && l.t.Kind == core.KInt) {
 			e.prog.folded[e.node] = true
@@ -915,7 +927,11 @@ func (e *ev) said_(name string, as []Val) *core.Term {
 	for _, a := range as {
 		switch v := a.(type) {
 		case lit:
-			t.Kids = append(t.Kids, v.t)
+			if w := e.folded[v.t]; w != nil {
+				t.Kids = append(t.Kids, w)
+			} else {
+				t.Kids = append(t.Kids, v.t)
+			}
 		case num:
 			t.Kids = append(t.Kids, core.Name(v.n.String()))
 		case dyn:

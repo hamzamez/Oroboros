@@ -145,22 +145,15 @@ against the SDK's prototypes.
 ## Current work
 
 *Updated 2026-12-08.* The plan of the latest assessment,
-[docs/assessment-2026-12-08.md](docs/assessment-2026-12-08.md); each earlier plan, and how it ended,
+[docs/assessment-2026-12-08b.md](docs/assessment-2026-12-08b.md); each earlier plan, and how it ended,
 is in the assessments in [docs/](docs/). The rule for its order: a wrong answer first, then what the
 algebra, a program's need and the walls ask. Benchmarks compare the same algorithm, and a program
 slower than a good programmer's is classified after a profile.
 
-1. ~~A buffer whose contents are known while compiling computed then~~ measured twice (2026-12-08) and
-   waiting for a program that asks: TinyRetroPad's template needs three mechanisms for 3 KB.
-2. ~~Compile time judged on a quiet machine~~ done (2026-12-08): none slower, the median 0.73×.
-3. ~~A program over numbers of any size compiled once per definition on Windows~~ done otherwise
-   (2026-12-08): YBC 7289's numbers are all known, and are now computed while compiling, 1.0 s →
-   0.17 s.
-4. Word frequency on Windows at its C (1.08–1.13× today).
-5. What the compiler's tests spend their time on (begun 2026-12-08: the slowest 227 s → 124 s);
-   then further Go packages.
-6. ~~A refusal says what is known~~ done (2026-12-08): the facts in the program's names, those that
-   could bear on the goal, at most eight.
+1. The analysis carried across a compiler pass instead of redone whole after each: a research note first, the
+   compile's answers unchanged.
+2. Further Go packages, each by a program that needs it.
+3. Compile time judged on a quiet machine before the next assessment.
 
 ## Try it
 

@@ -123,7 +123,17 @@ integer rows' choices rules of one system (`ir/rho.go`), measured to be one choi
 no representation), findings 240 and 241 fixed; ι as data begun ([iota-research](docs/iota-research.md), [iota](gauntlet/results/iota-2026-12-02.md)): E a theory in the language (`emit/double.oro`), its kernel a sum, difference or product of two digits read back as its two digits, inlined on Go where a function's E is its operations and quotients by any constant ([divisor](gauntlet/results/divisor-2026-12-02.md): the 2-by-1 division over the digits composed, `(h << 64) | l`), a table of E its stride and E's shifts and masks read back ([etables](gauntlet/results/etables-2026-12-02.md)), every function of the corpus holding E, and the Go printer holding E's kernel alone ([gokernel](gauntlet/results/gokernel-2026-12-03.md), [heldcopy](gauntlet/results/heldcopy-2026-12-03.md): an inlined callee's verdicts decided at the site), the theory at constant digits partially evaluated ([dspec](gauntlet/results/dspec-2026-12-03.md)), the JVM's `int` and `long` by a minimum cut ([jvmint](gauntlet/results/jvmint-2026-12-03.md)); the kernel's product of two words in their rows ([krow](gauntlet/results/krow-2026-12-03.md)), the JVM by the theory still 1.1–1.2× on its divisions; the Go printer's value read once written at its read, a closed value folded and a constant's conversion its residue (hamza, 2026-12-03, option (a); [readonce](gauntlet/results/readonce-2026-12-03.md), the book's 19 chapters regenerated, exchange L24–L25). Since 2026-12-05 the evaluator ships and the baseline is its emission (5(d), accepted by ADR 0207's gate: answers, proofs, time and size); the old compiler's program path deleted at 5(e1) (stepfive §(e1)), its reducer kept only for `cmd/oro`'s normal forms and the theories' instances until 5(e2); no language feature
 before step 3. Open of the rewrite, each when a program asks: step 3's close (sharing), step 1's items, 5(c) (hamza's decision, assessment-2026-12-06b §6).
 
-**The current assessment is [assessment-2026-12-08.md](docs/assessment-2026-12-08.md)** (the plan finished but
+**The current assessment is [assessment-2026-12-08b.md](docs/assessment-2026-12-08b.md)** (the plan's end, nine commits; the
+balance 25.0 → 25.1 : 1; `-timing` judged, none slower, the median 0.73×). Its plan (hamza, 2026-12-08: "agree. go ahead with
+the plan of the assessment"; no wrong answer open): 1. the decision carried across a pass, the exact incremental decision (the
+body memo's tabulation kept across the representation passes, its keys and records renumbered through each), a research note
+first with slowcompiles' oracle; compiler-internal, no surface change, the decisions the whole decision's (render's instance
+15.7 s, 10.5 of it decided again; twosum's windows compile 23.5%); 2. further Go packages by golib's method; 3. Q, `-timing`
+before the next assessment. Deliberately not next: a target's claims checked by a test (13.5% of twosum's compile with the
+realizations' staging, decided once a compile already, and per constant since keystride), TinyRetroPad's template as data, a
+kept definition returning a table, `decimal` of a constant integer, K(ℕ\*)'s memo by plant, `sort.by`'s `ensure`, G3's two
+passes fused, ARM/Linux/macOS, concurrency, `float`, formers and the dialog's form D, a set of tables of a fixed length.
+**The one before, [assessment-2026-12-08.md](docs/assessment-2026-12-08.md)** (the plan finished but
 item 9 and Q, 28 commits; the balance 25.1 → 25.0 : 1; `-timing` owed, the machine in use all day). Its plan (by the algebra,
 need and walls, hamza 2026-12-08; a wrong answer first): 1. a buffer whose contents are static a static value (ADR 0217's
 remainder), tried while staging and reverted ([staticbuf](gauntlet/results/staticbuf-2026-12-08.md): 21 tests of the memory model
@@ -131,8 +141,8 @@ and a crash), then as scalar replacement on the IR ([sroa](gauntlet/results/sroa
 by another route ([ratfold](gauntlet/results/ratfold-2026-12-08.md): its values all static, the evaluator had lost numbers.md
 §4's fold of ℚ's constants; a constant of ℚ, a rounding of one and a string of constants their values while staging, ybc7289
 five constant lines, its windows compile 1.0 s → 0.17 s), ADR 0214's owed item (a kept definition whose result is a table)
-waiting for a program over numbers its input decides; 4. G4 to its C (1.08–1.13×, the map's realization against
-a person's tuning); 5. `cmd/build`'s test time by a profile of one build (begun: [keyonce](gauntlet/results/keyonce-2026-12-08.md), the body memo's key serialized once, the slowest test 227 → 124 s), then further Go packages; 6. ~~the book's 312~~ done
+waiting for a program over numbers its input decides; 4. ~~G4 to its C~~ 1.11 → 1.04–1.08× ([keystride](gauntlet/results/keystride-2026-12-08.md): the probe's reads proven at the
+stride the compiler passes, a realization staged at its static arguments; G3's tally 0.94–0.96×); 5. `cmd/build`'s test time by a profile of one build (begun: [keyonce](gauntlet/results/keyonce-2026-12-08.md), the body memo's key serialized once, the slowest test 227 → 124 s), then further Go packages; 6. ~~the book's 312~~ done
 ([known](gauntlet/results/known-2026-12-08.md): a "does not follow" says `known:` the facts in the program's names, connected to
 the goal's variables, nearest first, at most eight). Deliberately not next: `sort.by`'s `ensure` (waits for `lemma`), G3's two passes fused, ARM/Linux/macOS,
 concurrency, `float`, formers and the dialog's form D, a set of tables of a fixed length.
@@ -1010,9 +1020,10 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   parity with hand-written code. Last full benchmark [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md),
   on four targets: geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978 (against
   hand-written C by the same clang), each residue above 1.05× explained. Windows runs six of the
-  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, **1.08×** since
+  seven: G4 since [g4win](gauntlet/results/g4win-2026-12-07.md), the language's own map against a person's C, **1.04–1.08×** since
+  [keystride](gauntlet/results/keystride-2026-12-08.md) (the probe's reads proven, no clamp); 1.08× since
   [upsert](gauntlet/results/upsert-2026-12-07.md) (a read and the insert after it of one key one probe; 1.32× since [mapgrow](gauntlet/results/mapgrow-2026-12-07.md), a map's table grown with its contents, ADR 0215; a word copied only where the map keeps it, [wordview](gauntlet/results/wordview-2026-12-07.md); its working set flat, [keysrelease](gauntlet/results/keysrelease-2026-12-07.md)), 12.9× at first; G3's tally since
-  [g3tally](gauntlet/results/g3tally-2026-12-07.md), **0.98–0.99×** a person's C of the same algorithm since [zerofill](gauntlet/results/zerofill-2026-12-07.md), the words first then the table (hamza, 2026-12-07: "same algorithms are compared"); 1.25× since [upsert](gauntlet/results/upsert-2026-12-07.md);
+  [g3tally](gauntlet/results/g3tally-2026-12-07.md), **0.94–0.96×** a person's C of the same algorithm since [keystride](gauntlet/results/keystride-2026-12-08.md), 0.98–0.99× since [zerofill](gauntlet/results/zerofill-2026-12-07.md), the words first then the table (hamza, 2026-12-07: "same algorithms are compared"); 1.25× since [upsert](gauntlet/results/upsert-2026-12-07.md);
   against the one-pass C 1.72× then, 1.96× since [segtab](gauntlet/results/segtab-2026-12-07.md) (a table of words of
   one text held as their segments; its working set flat since [strtab](gauntlet/results/strtab-2026-12-07.md), 4.30× at first); G5 on F64's rendering, a wall. The 34
   files its harnesses call are listed in `gauntlet/regen.txt`, with windows32's runtime

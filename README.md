@@ -152,7 +152,7 @@ slower than a good programmer's is classified after a profile.
 
 1. ~~A buffer whose contents are known while compiling computed then~~ measured twice (2026-12-08) and
    waiting for a program that asks: TinyRetroPad's template needs three mechanisms for 3 KB.
-2. Compile time judged on a quiet machine.
+2. ~~Compile time judged on a quiet machine~~ done (2026-12-08): none slower, the median 0.73×.
 3. ~~A program over numbers of any size compiled once per definition on Windows~~ done otherwise
    (2026-12-08): YBC 7289's numbers are all known, and are now computed while compiling, 1.0 s →
    0.17 s.

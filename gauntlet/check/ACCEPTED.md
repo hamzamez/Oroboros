@@ -8660,3 +8660,27 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/utf8-widths.oro java`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
 - compiler output changed — `gauntlet/differential/cases/utf8-widths.oro windows`
+
+## 2026-12-08 — on 960618be, with uncommitted changes
+
+**Reason:** Q of assessment-2026-12-08 on a quiet machine (calibration 703 ms): no compile slower, 86 faster, the median 0.73x; ADR 0217, ratfold and keyonce since the last table
+
+1103 runs: 744 emitted, 359 refused; 5285 of 5287 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling skip.
+
+
+1 compile(s) recorded FASTER, each confirmed by a pair:
+
+- `examples/num/ybc7289.oro windows` 1531 → 406 ms, 0.47x; paired 1484 → 156 ms, 0.11x
+
+10 compile-time entr(ies) corrected, each cleared by a pair:
+
+- `examples/hash/crc32.oro go` 125 → 390 ms; paired 218 → 218 ms, 1.00x
+- `examples/json/tree.oro go` 2046 → 4218 ms; paired 2312 → 2312 ms, 1.00x
+- `examples/json/tree.oro java` 2062 → 4062 ms; paired 2140 → 2125 ms, 0.99x
+- `examples/json/tree.oro windows` 2578 → 5968 ms; paired 2921 → 2859 ms, 0.98x
+- `examples/logic/msort.oro java` 1187 → 1859 ms; paired 875 → 875 ms, 1.00x
+- `examples/native/generic-win.oro windows` 125 → 2750 ms; paired 2031 → 1609 ms, 0.79x
+- `examples/trp/dialogbytes.oro windows` 937 → 1578 ms; paired 625 → 625 ms, 1.00x
+- `examples/trp/trp.oro windows` 6531 → 12453 ms; paired 5625 → 5109 ms, 0.91x
+- `gauntlet/differential/cases/limb-subdiv.oro windows` 281 → 482 ms; paired 156 → 171 ms, 1.10x
+- `gauntlet/differential/cases/u64-values.oro go` 125 → 375 ms; paired 140 → 140 ms, 1.00x

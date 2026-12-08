@@ -110,7 +110,7 @@ examples/errors/slots.oro go 140
 examples/errors/slots.oro browser 78
 examples/errors/slots.oro java 31
 examples/errors/slots.oro windows 125
-examples/hash/crc32.oro go 125
+examples/hash/crc32.oro go 390
 examples/hash/crc32.oro browser 78
 examples/hash/crc32.oro java 125
 examples/hash/crc32.oro windows 4171
@@ -182,10 +182,10 @@ examples/json/tokenize.oro go 1765
 examples/json/tokenize.oro browser 1078
 examples/json/tokenize.oro java 1656
 examples/json/tokenize.oro windows 2109
-examples/json/tree.oro go 2046
+examples/json/tree.oro go 4218
 examples/json/tree.oro browser 3656
-examples/json/tree.oro java 2062
-examples/json/tree.oro windows 2578
+examples/json/tree.oro java 4062
+examples/json/tree.oro windows 5968
 examples/kara/core.oro go 328
 examples/kara/core.oro browser 78
 examples/kara/core.oro java 46
@@ -228,7 +228,7 @@ examples/logic/midpoint.oro java 31
 examples/logic/midpoint.oro windows 700
 examples/logic/msort.oro go 1375
 examples/logic/msort.oro browser 1578
-examples/logic/msort.oro java 1187
+examples/logic/msort.oro java 1859
 examples/logic/msort.oro windows 1921
 examples/logic/segment.oro go 140
 examples/logic/segment.oro browser 62
@@ -306,7 +306,7 @@ examples/native/generic-js.oro windows 125
 examples/native/generic-win.oro go 140
 examples/native/generic-win.oro browser 93
 examples/native/generic-win.oro java 62
-examples/native/generic-win.oro windows 125
+examples/native/generic-win.oro windows 2750
 examples/native/header-win.oro go 265
 examples/native/header-win.oro browser 46
 examples/native/header-win.oro java 46
@@ -411,7 +411,7 @@ examples/num/ledger.oro node 937
 examples/num/ybc7289.oro go 1062
 examples/num/ybc7289.oro browser 593
 examples/num/ybc7289.oro java 656
-examples/num/ybc7289.oro windows 1531
+examples/num/ybc7289.oro windows 406
 examples/os/du.oro go 328
 examples/os/du.oro browser 78
 examples/os/du.oro java 46
@@ -492,7 +492,7 @@ examples/tally/tallyhost/java.oro windows 296
 examples/trp/dialogbytes.oro go 156
 examples/trp/dialogbytes.oro browser 46
 examples/trp/dialogbytes.oro java 31
-examples/trp/dialogbytes.oro windows 937
+examples/trp/dialogbytes.oro windows 1578
 examples/trp/dialogs.oro go 109
 examples/trp/dialogs.oro browser 93
 examples/trp/dialogs.oro java 31
@@ -536,7 +536,7 @@ examples/trp/title.oro windows 265
 examples/trp/trp.oro go 296
 examples/trp/trp.oro browser 250
 examples/trp/trp.oro java 171
-examples/trp/trp.oro windows 6531
+examples/trp/trp.oro windows 12453
 examples/trp/window.oro go 513
 examples/trp/window.oro browser 187
 examples/trp/window.oro java 171
@@ -732,7 +732,7 @@ gauntlet/differential/cases/lexorder.oro windows 671
 gauntlet/differential/cases/limb-subdiv.oro go 125
 gauntlet/differential/cases/limb-subdiv.oro browser 156
 gauntlet/differential/cases/limb-subdiv.oro java 78
-gauntlet/differential/cases/limb-subdiv.oro windows 281
+gauntlet/differential/cases/limb-subdiv.oro windows 482
 gauntlet/differential/cases/local-case.oro go 109
 gauntlet/differential/cases/local-case.oro browser 109
 gauntlet/differential/cases/local-case.oro java 31
@@ -975,7 +975,7 @@ gauntlet/differential/cases/u64-square.oro go 125
 gauntlet/differential/cases/u64-square.oro browser 140
 gauntlet/differential/cases/u64-square.oro java 46
 gauntlet/differential/cases/u64-square.oro windows 109
-gauntlet/differential/cases/u64-values.oro go 125
+gauntlet/differential/cases/u64-values.oro go 375
 gauntlet/differential/cases/u64-values.oro browser 125
 gauntlet/differential/cases/u64-values.oro java 46
 gauntlet/differential/cases/u64-values.oro windows 109

@@ -127,7 +127,7 @@ before step 3. Open of the rewrite, each when a program asks: step 3's close (sh
 item 9 and Q, 28 commits; the balance 25.1 → 25.0 : 1; `-timing` owed, the machine in use all day). Its plan (by the algebra,
 need and walls, hamza 2026-12-08; a wrong answer first): 1. a buffer whose contents are static a static value (ADR 0217's
 remainder), tried while staging and reverted ([staticbuf](gauntlet/results/staticbuf-2026-12-08.md): 21 tests of the memory model
-and a crash), then as scalar replacement on the IR ([sroa](gauntlet/results/sroa-2026-12-08.md): byte-identical on the corpus, kept on the branch `sroa`; the template needs a loop of static control unrolled with its stores, the size dial off a static call and a buffer of constants static data), waiting for a program that asks; 2. Q, `-timing` on a quiet machine; 3. ~~ybc7289's compile~~ done
+and a crash), then as scalar replacement on the IR ([sroa](gauntlet/results/sroa-2026-12-08.md): byte-identical on the corpus, kept on the branch `sroa`; the template needs a loop of static control unrolled with its stores, the size dial off a static call and a buffer of constants static data), waiting for a program that asks; 2. ~~Q, `-timing` on a quiet machine~~ done ([timing](gauntlet/results/timing-2026-12-08.md): no compile slower, 86 faster, the median 0.73×, `big-stein` on windows 63 → 18 s); 3. ~~ybc7289's compile~~ done
 by another route ([ratfold](gauntlet/results/ratfold-2026-12-08.md): its values all static, the evaluator had lost numbers.md
 §4's fold of ℚ's constants; a constant of ℚ, a rounding of one and a string of constants their values while staging, ybc7289
 five constant lines, its windows compile 1.0 s → 0.17 s), ADR 0214's owed item (a kept definition whose result is a table)

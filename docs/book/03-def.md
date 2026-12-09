@@ -332,14 +332,35 @@ fn() { true }
 words, since none of them begins a declaration: `a.b` is a member of *another* module, and
 `half-x` is `half` minus `x`.
 
+<!-- file docs/book/code/def/no-literal.oro.txt -->
+```oro
+1 = 2
+
+export fn run() { 1 }
+```
+
 <!-- oro tutorial docs/book/code/def/no-literal.oro.txt -->
 ```
 oro: docs/book/code/def/no-literal.oro.txt: line 1: "1" begins no declaration; a file holds fn, set, use, module and NAME = e (ADR 0064)
 ```
 
+<!-- file docs/book/code/def/no-qualified.oro.txt -->
+```oro
+a.b = 2
+
+export fn run() { 1 }
+```
+
 <!-- oro tutorial docs/book/code/def/no-qualified.oro.txt -->
 ```
 oro: docs/book/code/def/no-qualified.oro.txt: line 1: "a" begins no declaration; a file holds fn, set, use, module and NAME = e (ADR 0064)
+```
+
+<!-- file docs/book/code/def/no-hyphen.oro.txt -->
+```oro
+half-x = 3
+
+export fn run() { 1 }
 ```
 
 <!-- oro tutorial docs/book/code/def/no-hyphen.oro.txt -->

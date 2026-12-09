@@ -9,11 +9,14 @@
 //   escape   HTMLEscape keeps the text in its class
 //   number   a Number's parses, a sum
 //   decode   a Decoder's cursor over a stream of texts
+//   tokens   Token is the lexer of a Dyck word: opens and closes as many, the depth never below 0 and 0 at the end; its
+//            scalars taken apart by go.as: the strings, and the numbers, bools and null together
 //   mime     the type table's relation, and RFC 2047's encoded word inverted
 use go
 use go/encoding/json
 use go/encoding/json/Decoder as dec
 use go/encoding/json/Number as num
+use go/encoding/json/Delim as dl
 use go/mime
 use go/mime/WordEncoder as we
 use go/mime/WordDecoder as wd
@@ -29,6 +32,14 @@ fn compact(src) {
     b = bytes.NewBufferString("")
     r = json.Compact(b, src)
     (buf.String(b), st(r))
+}
+
+// a Token's kind: 0 a delimiter that opens, 1 one that closes, 2 a string, 3 a number, a bool or null
+fn kind(t ∈ json.Token) (0..3) {
+    case go.as(json.Token, json.Delim)(t) {
+        'some(x) -> { s = go.text(dl.String(x)); if s == "{" || s == "[" { 0 } else { 1 } }
+        'none -> case go.as(json.Token, go.bytestring)(t) { 'some(x) -> 2; 'none -> 3 }
+    }
 }
 
 export fn main() {
@@ -63,4 +74,19 @@ export fn main() {
     case wd.Decode(wd.new(), w) { result.'ok(s) -> fmt.Println(s); result.'err(e) -> fmt.Println(e) }
     case wd.DecodeHeader(wd.new(), str.Join(array { "Re: ", w2 }, "")) { result.'ok(s) -> fmt.Println(s); result.'err(e) -> fmt.Println(e) }
     fmt.Println(mime.BEncoding, mime.QEncoding)
+    // tokens
+    td = json.NewDecoder(str.NewReader("{\"a\": [1, 2, {\"b\": true}], \"c\": \"x\", \"d\": null}"))
+    (opens, closes, low, depth, strs, others) = loop i = 0, o = 0, c = 0, lo = 0, dp = 0, s = 0, z = 0 {
+        i >= 64 -> (o, c, lo, dp, s, z)
+        else -> case dec.Token(td) {
+            result.'ok(t) -> {
+                k = kind(t)
+                again(i + 1, if k == 0 { o + 1 } else { o }, if k == 1 { c + 1 } else { c },
+                    if k == 1 && dp - 1 < lo { dp - 1 } else { lo }, if k == 0 { dp + 1 } else if k == 1 { dp - 1 } else { dp },
+                    if k == 2 { s + 1 } else { s }, if k == 3 { z + 1 } else { z })
+            }
+            result.'err(e) -> (o, c, lo, dp, s, z)
+        }
+    }
+    fmt.Println(opens, closes, low, depth, strs, others)
 }

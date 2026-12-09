@@ -1496,6 +1496,28 @@ func jsonMimeReference() []string {
 			p(err)
 		}
 		p(int32(mime.BEncoding), int32(mime.QEncoding))
+		td := json.NewDecoder(strings.NewReader(`{"a": [1, 2, {"b": true}], "c": "x", "d": null}`))
+		opens, closes, low, depth, strs, others := 0, 0, 0, 0, 0, 0
+		for range 64 {
+			t, err := td.Token()
+			if err != nil {
+				break
+			}
+			switch x := t.(type) {
+			case json.Delim:
+				if x == '{' || x == '[' {
+					opens, depth = opens+1, depth+1
+				} else {
+					closes, depth = closes+1, depth-1
+					low = min(low, depth)
+				}
+			case string:
+				strs++
+			default:
+				others++
+			}
+		}
+		p(opens, closes, low, depth, strs, others)
 	})
 }
 

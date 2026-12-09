@@ -924,6 +924,26 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	} else if len(outs) > 0 {
 		all = append(append([]Val(nil), outs...), val...)
 	}
+	// A HOST EXPRESSION HANDING A LENT BUFFER BACK (ADR 0140, `(dst' ∈ Array(…) linear)`, the appends): its result is the
+	// buffer's next version, what the call left in the place, as a statement's is above; but its parameter's own name stays
+	// what was given, dst before and dst' after, so the buffer is not `lent` here. The call's value went into the place, so
+	// no value stands for it, and with none bound every append's claim was dropped (golibcipher's census, 21 declarations).
+	// PlantAppendResultUnbound.
+	if len(all) == 0 && p.Kind != "stmt" && !PlantAppendResultUnbound {
+		comps := p.Results
+		if len(comps) == 0 {
+			comps = []string{p.Result}
+		}
+		if len(comps) == 1 && core.IsBuffer(comps[0]) {
+			for i := range as {
+				if pl, ok := as[i].(place); ok && i < len(p.Args) && core.IsBuffer(p.Args[i]) {
+					pl.of = nil
+					all = []Val{e.read(pl)}
+					break
+				}
+			}
+		}
+	}
 	for j, x := range all {
 		ns, vs = append(ns, core.ResultComponent(j)), append(vs, x)
 	}
@@ -1252,6 +1272,10 @@ var PlantAssertUnwritten bool
 
 // PlantHostStringTaken takes a host's string where the language's is wanted, as before (TestAHostsStringIsTheHosts).
 var PlantHostStringTaken bool
+
+// PlantAppendResultUnbound binds no result of a host expression's that hands a lent buffer back, so an append's claim is
+// dropped (cmd/build's TestAnAppendsLengthIsItsClaim).
+var PlantAppendResultUnbound bool
 
 // PlantStmtResultUnbound binds no result of a host statement's that writes a buffer where it is (TestTwoSegmentsOfOneBuffer).
 var PlantStmtResultUnbound bool

@@ -208,6 +208,20 @@ func (x *prover) rep(v V) V {
 	}
 }
 
+// keepsLength says a call's buffer result is its buffer argument's next version, of its length: any call but a host's
+// expression, whose buffer result is a table the host made, unless its declaration writes the buffer in place.
+func (x *prover) keepsLength(s *Stmt) bool {
+	if x.tg == nil || PlantCallKeepsLength {
+		return true
+	}
+	q, ok := x.tg.Prims[s.Name]
+	return !ok || q.Kind == "stmt" || len(q.InPlace) > 0
+}
+
+// PlantCallKeepsLength gives every call's buffer result its argument's length, a host's append included (cmd/build's
+// TestAnAppendsLengthIsItsClaim).
+var PlantCallKeepsLength bool
+
 // PlantArmLengthUnchecked gives a conditional's table its first arm's length without asking the other arms (emit's
 // TestAnArmOfUnknownLengthDecidesNothing).
 var PlantArmLengthUnchecked bool
@@ -236,6 +250,13 @@ func (x *prover) lengths() {
 				case OIf, OBuild:
 					x.oneLen(s, TYield, own)
 				case OCall:
+					// A CALL'S BUFFER RESULT HAS ITS ARGUMENT'S LENGTH WHERE THE CALL WRITES IT IN PLACE: a program's lending call
+					// and a host statement hand back the buffer's next version. A host expression answering a buffer answers a
+					// new table, `strconv.AppendInt(dst, …)` a longer one, whose length is what its declaration claims (golibcipher's
+					// census: `assert len(b) == 0` after an append to an empty b was proven). PlantCallKeepsLength.
+					if !x.keepsLength(s) {
+						break
+					}
 					for _, a := range s.Args {
 						if strings.HasPrefix(x.f.Types[a], "buffer") {
 							n := 0

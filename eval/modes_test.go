@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"oroboros/emit"
+	"oroboros/eval"
 	"oroboros/ir"
 )
 
@@ -56,5 +57,32 @@ export fn main() {
 	emit.PlantPureNotUnwritten = false
 	if err == nil || !strings.Contains(err.Error(), "used after it has already been handed on") {
 		t.Errorf("PlantPureNotUnwritten: %v; want the second read refused, the buffer handed on", err)
+	}
+}
+
+// A RULE AT A HOST'S ARGUMENT IS ITS EXTENSION, and the host's claim on its elements is of that table (ADR 0176): a byte table
+// of ⊕s at hex.EncodeToString is proven a byte table by the IR's interval of ⊕ (two bytes give a byte), where the rule's formula
+// held ⊕ as a symbol of no law. PlantRuleClaimedAsFormula owes the formula, and the claim is refused.
+func TestARulesExtensionIsWhatAHostIsOwed(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "xor.oro")
+	if err := os.WriteFile(src, []byte(`use go/encoding/hex
+use go/fmt
+
+export fn main() {
+    msg = utf8_encode("a message")
+    fmt.Println(hex.EncodeToString(array { msg[j] ⊕ 64 : j ∈ 0..len(msg) - 1 }))
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
+		t.Fatalf("a rule of ⊕ at a host: %v; want it compiled", err)
+	}
+	eval.PlantRuleClaimedAsFormula = true
+	_, err := compileWith("go", src, "", "gen", false, nil)
+	eval.PlantRuleClaimedAsFormula = false
+	if err == nil || !strings.Contains(err.Error(), "is in Array(0..255), which is not proven here") {
+		t.Errorf("PlantRuleClaimedAsFormula: %v; want the byte table's claim refused", err)
 	}
 }

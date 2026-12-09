@@ -169,11 +169,8 @@ export fn main() {
         k0 = encrypted(b, counter(iv2, 0))
         k1 = encrypted(b, counter(iv2, 1))
         k2 = encrypted(b, counter(iv2, 2))
-        same = loop j = 0, ok = true {
-            j >= len(msg) -> ok
-            else -> again(j + 1, ok && x[j] == msg[j] ⊕ (if j < 16 { k0[j] } else if j < 32 { k1[j - 16] } else { k2[j - 32] }))
-        }
-        fmt.Println(len(msg), hex.EncodeToString(counter(iv2, 1)), same)
+        ours = array { msg[j] ⊕ (if j < 16 { k0[j] } else if j < 32 { k1[j - 16] } else { k2[j - 32] }) : j ∈ 0..len(msg) - 1 }
+        fmt.Println(len(msg), hex.EncodeToString(counter(iv2, 1)), hex.EncodeToString(ours) == hex.EncodeToString(x))
     }
 
     // random

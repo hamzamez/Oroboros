@@ -505,6 +505,9 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	return res
 }
 
+// PlantRuleClaimedAsFormula owes a host's rule argument's set of the rule's formula (TestARulesExtensionIsWhatAHostIsOwed).
+var PlantRuleClaimedAsFormula bool
+
 // PlantHostAnswerUnnamed names no host's answer (TestAHostsStringIsTheHosts).
 var PlantHostAnswerUnnamed bool
 
@@ -823,6 +826,19 @@ func (e *ev) prim(name string, as []Val) Val {
 	}
 	if e.tg.IsLengthName(name) && len(as) == 1 {
 		return e.length(e.read(as[0]))
+	}
+	// A RULE AT A HOST'S ARGUMENT IS ITS EXTENSION (ADR 0176), made here, once, before the claims the declaration states of it:
+	// a table's set is owed of the table the host is given, whose elements' facts are the IR's (an ⊕'s exact, xorZ), where the
+	// rule's formula held ⊕ as a symbol of no law, and `array { msg[j] ⊕ k[j] : … }` at hex.EncodeToString was not proven a byte
+	// table (golibcbc-2026-12-09). The call reads the same table. PlantRuleClaimedAsFormula owes the rule's formula, as before.
+	if e.logic == nil && !e.cur.closed && p.Form != "" && !PlantRuleClaimedAsFormula {
+		for i := range as {
+			if i < len(p.Args) && core.ArrayElem(p.Args[i]) != "" {
+				if r, ok := e.read(as[i]).(rule); ok {
+					as[i] = e.table(r)
+				}
+			}
+		}
 	}
 	e.owes(name, p, as)
 	if l, ok := first(as).(lit); ok && name == "utf8-encode" && l.t.Kind == core.KStr {

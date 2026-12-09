@@ -1569,7 +1569,7 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/hmac.oro", []string{"go/crypto/hmac"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/aes.oro", []string{"go/crypto/aes"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/rand.oro", []string{"go/crypto/rand"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Rectangle", "go/image/RGBAImage"}, nil, true, nil, []string{"go/image/Image"}, nil},
+	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Rectangle", "go/image/RGBA"}, nil, true, nil, []string{"go/image/Image"}, nil},
 	{"go", "targets/go", "image/color.oro", []string{"go/image/color", "go/image/color/RGBA"}, nil, true, map[string]string{
 		"go/image/color/RGBA.R": "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/image/color/RGBA.G": "a field read, the struct's projection; the survey generates its literal, not its projections",
@@ -2178,7 +2178,7 @@ func TestHandDeclarationsAgreeWithTheHost(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, module := range h.modules {
-				host, hand := modulePrims(hostTg, hostModule(module)), modulePrims(handTg, module)
+				host, hand := modulePrims(hostTg, module), modulePrims(handTg, module)
 				if why, whole := h.exempt[module]; whole {
 					if len(host) != 0 {
 						t.Errorf("%s is exempt (%s), and the survey declares %d names in it: the exemption is stale",
@@ -2852,18 +2852,6 @@ func goToHand(t string) string {
 }
 
 // modulePrims is a target's declarations in one module, by unqualified name.
-// renamed are the hand modules a rule of the language names apart from the host's, each compared with the host's module:
-// Go's *image.RGBA is go/image/RGBAImage, since image/color, image's child in the module tree (ADR 0166), names its colour
-// RGBA, which may not shadow a type image names (theories.md §3.4; golibimage-2026-12-09).
-var renamed = map[string]string{"go/image/RGBAImage": "go/image/RGBA"}
-
-func hostModule(m string) string {
-	if h, ok := renamed[m]; ok {
-		return h
-	}
-	return m
-}
-
 func modulePrims(tg *emit.Target, module string) map[string]emit.Prim {
 	out := map[string]emit.Prim{}
 	for k, p := range tg.Prims {

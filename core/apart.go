@@ -60,6 +60,8 @@ type TargetTheory interface {
 	Hides(path, name string) bool
 	// Member says a target module declares name in its block: inside that module, a bare name is its own (ADR 0021)
 	Member(path, name string) bool
+	// Denotes is the symbol a bare name of R_T stands for: the declaration its one stated realization names, else itself
+	Denotes(name string) string
 }
 
 // PlainTheory is a target's library with no realization: a test's.
@@ -76,6 +78,9 @@ func (PlainTheory) Hides(string, string) bool { return false }
 
 // Member holds of no name.
 func (PlainTheory) Member(string, string) bool { return false }
+
+// Denotes is the name itself.
+func (PlainTheory) Denotes(n string) string { return n }
 
 // qualified is the name a member of m has in the program: qualify's, and for a
 // definition kept apart its fresh symbol.
@@ -110,4 +115,17 @@ func (m *Module) keepApart(th TargetTheory) {
 	if m.Path != "" {
 		m.member = func(n string) bool { return th.Member(m.Path, n) }
 	}
+	// A TARGET'S MODULE IS OPEN, glued from fragments and layers, and so is its root: a bare name both give, as two
+	// symbols, is refused where it is written (ADR 0218), the module's own as a type's. A program's module is one
+	// file, and its one enclosing scope the language's, which no fragment extends: there the nearest binder wins.
+	if m.glued && m.Path != "" {
+		m.ambiguous = func(n string) bool {
+			return !PlantNearestWins && th.Realizes(n) && th.Denotes(n) != qualify(m.Path, n)
+		}
+	}
 }
+
+// PlantNearestWins resolves a bare name to its nearest declaration whatever lies beyond it, lexical shadowing in
+// an open scope: a declaration a fragment adds between a use and its binder rebinds the use in silence
+// (TestABareNameTwoScopesGiveIsRefused, TestATargetModulesOwnNameTheRootGivesIsRefused).
+var PlantNearestWins bool

@@ -178,7 +178,7 @@ func (tg *Target) retract(q string) error {
 	// every declaration's do (names.go); the declaration's own were resolved
 	// before this pass.
 	in := bindStatic(p.Static, func(n string) string {
-		r, ok := resolveIn(mod, n, tg.hasType)
+		r, ok := tg.resolveIn(mod, n, tg.hasType)
 		if !ok {
 			// through a `use`, as every set's name resolves (ADR 0073)
 			if k, ok := tg.throughUse(mod, n, func(k string) bool {

@@ -264,10 +264,6 @@ func manifest(goroot string) []name {
 // by its own (target-files.md §1a).
 func declared(dir string) map[string]map[string]bool {
 	have := map[string]map[string]bool{}
-	// A TYPE NAMED APART FROM THE HOST'S is credited under the host's name, read off its set: `pub set RGBAImage = host
-	// "*image.RGBA"` in go/image is Go's image.RGBA, its companion module go/image/RGBAImage Go's methods on it (a name the
-	// module tree forbids, theories.md §3.4; golibimage-2026-12-09).
-	aliases := map[string]string{}
 	var walk func(t *core.Term, path string)
 	walk = func(t *core.Term, path string) {
 		if t == nil || t.Kind != core.KApp || len(t.Kids) == 0 {
@@ -288,12 +284,6 @@ func declared(dir string) map[string]map[string]bool {
 					have[path] = map[string]bool{}
 				}
 				have[path][t.Kids[1].Name] = true
-				if head.Name == "type" && len(t.Kids) > 2 {
-					if g := hostTypeName(t.Kids[2], path); g != "" && g != t.Kids[1].Name {
-						have[path][g] = true
-						aliases[path+"/"+g] = path + "/" + t.Kids[1].Name
-					}
-				}
 			}
 		}
 		for _, k := range t.Kids {
@@ -317,41 +307,7 @@ func declared(dir string) map[string]map[string]bool {
 		}
 		return nil
 	})
-	for host, hand := range aliases {
-		if have[host] == nil {
-			have[host] = map[string]bool{}
-		}
-		for n := range have[hand] {
-			have[host][n] = true
-		}
-	}
 	return have
-}
-
-// hostTypeName is the Go name of a host set declared in the module at path, `*image.RGBA` in go/image being RGBA; "" where
-// the set is no type of that package.
-func hostTypeName(t *core.Term, path string) string {
-	var str string
-	var find func(t *core.Term)
-	find = func(t *core.Term) {
-		if t == nil || str != "" {
-			return
-		}
-		if t.Kind == core.KStr {
-			str = t.Str
-			return
-		}
-		for _, k := range t.Kids {
-			find(k)
-		}
-	}
-	find(t)
-	base := path[strings.LastIndexByte(path, '/')+1:]
-	g, ok := strings.CutPrefix(strings.TrimPrefix(str, "*"), base+".")
-	if !ok || strings.ContainsAny(g, ".[]*() ") {
-		return ""
-	}
-	return g
 }
 
 func isDeclared(have map[string]map[string]bool, n name) bool {

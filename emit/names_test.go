@@ -4,6 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"oroboros/core"
 )
 
 // A BARE TYPE NAME RESOLVES LEXICALLY (theories.md §3.4, ADR 0021 item 2):
@@ -113,26 +115,45 @@ func TestAConstantResolvesThroughAnEnclosingModule(t *testing.T) {
 	}
 }
 
-// SHADOWING IS REFUSED, NAMING BOTH: a type in a child named like one in its
-// parent would rebind every bare use below it; so would one named like a root
-// type. Siblings do not shadow.
-func TestAModuleTypeMayNotShadowAnEnclosingOne(t *testing.T) {
-	for _, c := range []struct{ body, want string }{
-		{`module m {
+// TWO SCOPES' DECLARATIONS OF ONE NAME ARE TWO SYMBOLS, AND A BARE USE BOTH GIVE IS REFUSED, naming both (ADR 0218):
+// the weakest rule under which a declaration a fragment adds never rebinds a use in silence. m.T and m/k.T load; a bare T
+// under k is refused, `m/k`.T under k is k's, and a bare T in a sibling of k, which only m gives, is m's. A root type and a
+// module's alike. THE PLANTED FAULT: nearest-wins, under which the bare T under k is k's in silence.
+func TestABareNameTwoScopesGiveIsRefused(t *testing.T) {
+	src := func(use string) string {
+		return `module m {
     set T = host "t"
     module k {
         set T = host "u"
+        fn f(a ∈ ` + use + `) (Int) pure { host expr "f(${a})" }
     }
-}`, "m/k.T shadows m.T"},
+    module j {
+        fn g(a ∈ T) (Int) pure { host expr "g(${a})" }
+    }
+}`
+	}
+	for _, c := range []struct{ body, want string }{
+		{src("T"), "a bare T in m/k is declared by two scopes on its chain, m/k.T and m.T"},
 		{`set T = host "t"
 module m {
     set T = host "u"
-}`, "m.T shadows T"},
+    fn f(a ∈ T) (Int) pure { host expr "f(${a})" }
+}`, "a bare T in m is declared by two scopes on its chain, m.T and T"},
 	} {
 		_, err := loadNames(t, map[string]string{"m": c.body})
 		if err == nil || !strings.Contains(err.Error(), c.want) {
 			t.Errorf("want a refusal naming %q, got %v\n%s", c.want, err, c.body)
 		}
+	}
+	tg, err := loadNames(t, map[string]string{"m": src("`m/k`.T")})
+	if err != nil {
+		t.Fatalf("m.T and m/k.T are two symbols, and each use names one: %v", err)
+	}
+	if p := tg.Prims["m/k.f"]; len(p.Args) != 1 || p.Args[0] != "m/k.T" {
+		t.Errorf("m/k.f takes %v; want m/k.T, as written", p.Args)
+	}
+	if p := tg.Prims["m/j.g"]; len(p.Args) != 1 || p.Args[0] != "m.T" {
+		t.Errorf("m/j.g takes %v; want m.T, the one scope on its chain that gives T", p.Args)
 	}
 	if _, err := loadNames(t, map[string]string{"m": `module a {
     set T = host "t"
@@ -140,6 +161,11 @@ module m {
 module b {
     set T = host "u"
 }`}); err != nil {
-		t.Errorf("a.T and b.T are siblings, not shadows: %v", err)
+		t.Errorf("a.T and b.T are siblings, on no one chain: %v", err)
+	}
+	core.PlantNearestWins = true
+	defer func() { core.PlantNearestWins = false }()
+	if _, err := loadNames(t, map[string]string{"m": src("T")}); err != nil {
+		t.Errorf("planted (nearest-wins): the bare T under k should be k's in silence, got %v", err)
 	}
 }

@@ -136,10 +136,15 @@ follows:
 3. Resolution runs on the **glued** target: after every fragment of every layer is combined, next to
    the constants. So a type declared in one file names correctly from another, and splitting a file
    changes nothing (`load(F₁ ++ F₂) = load(F₁) ⊔ load(F₂)`).
-4. **A module type may not shadow** a type in an enclosing module, a root-level type, or a language
-   type. The refusal names both. Lexical scoping would otherwise let a declaration added to a parent
-   rebind, silently, every bare use in its children, which is the hazard nestmod-2026-09-20 named.
-   Siblings do not shadow: `go/io.Reader` and `go/bufio.Reader` are two names.
+4. **A bare name two scopes give is refused where it is written** (ADR 0218, amending this item's first form, which
+   refused the declaration). Let D(u) be the symbols the scopes on a use's chain give its name. The use is refused iff
+   |D(u)| ≥ 2, naming both, and is written by its path instead (`` `go/image/color`.RGBA ``). Two modules' types of one
+   name are two symbols, `go/image.RGBA` and `go/image/color.RGBA`, and two scopes giving one symbol are one (the root's
+   `release` realized as `lang.release`). This is the weakest rule under which a declaration a fragment adds never rebinds a
+   bare use in silence, nestmod-2026-09-20's hazard, while splitting a file changes nothing (item 3). It holds in the open
+   scopes, a target's modules and root, for types, constants and terms alike. A program's module is one file under the
+   language alone, and there the nearest binder wins (ADR 0161). A language type word is no module's (ADR 0159). Siblings
+   are on no one chain: `go/io.Reader` and `go/bufio.Reader` are two names.
 
 Resolution produces the same qualified names the absolute spelling does, and nothing downstream sees a
 bare name. The absolute spelling stays legal, because a fragment in another layer must be able to

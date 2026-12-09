@@ -248,3 +248,8 @@ What the decisions below left unbuilt or partly built, and what blocks each: [no
 | [0211](0211-a-closed-constant-in-u-is-the-unsigned-words-literal.md) | A closed constant in U is the unsigned word's literal where the target realizes U, spelled exactly where demanded; four exceptions removed |
 | [0212](0212-a-normal-form-is-the-evaluators-residual-read-back-in-j.md) | A normal form is the evaluator's residual, read back in J: `cmd/oro` stages a definition by the evaluator and prints its IR_A as J; the old reducer deleted |
 | [0213](0213-a-range-is-a-static-set-and-erased-or-refused.md) | A range is a static set: erased by staging wherever it is, refused where it would reach run time; ∅ has no `inf` or `sup`; Law S as erasure, sets as data a maybe |
+| [0214](0214-legality-per-instance-representation-per-shape.md) | Legality per instance, representation per shape: on LLVM a definition of several calls of one class kept as one function at the hull of its calls' facts, the entry staged again deciding nothing |
+| [0215](0215-a-maps-table-grows-with-its-contents.md) | A map's table grows with its contents, its capacity a bound: doubling past load ½, never past `os.max_len` |
+| [0216](0216-a-map-value-into-a-buffer-is-its-copy.md) | A map value into a buffer is its copy, the host's clone, made at the first store |
+| [0217](0217-a-loop-whose-state-stays-static-is-run-by-staging.md) | A loop whose state stays static is run by staging, its run its proof; past the fuel it is code |
+| [0218](0218-a-bare-name-two-scopes-give-is-refused-where-it-is-written.md) | A bare name two scopes give is refused where it is written, not where it is declared: the weakest rule keeping gluing and stability, in the open scopes; amends theories.md §3.4 item 4 |

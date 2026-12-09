@@ -246,6 +246,9 @@ type Target struct {
 	// powerErr is the language power's declaration failing (addCore)
 	powerErr error
 
+	// ambiguous are the bare uses two scopes on their chain declare (ADR 0218), each refused naming both
+	ambiguous map[string]string
+
 	// Misplaced are the fragments found out of their module's package (ADR
 	// 0184), by the module they provide: not read, named where it is unbound.
 	Misplaced map[string][]string
@@ -664,6 +667,10 @@ func (tg *Target) finish(wrap func(error) error) error {
 	if err := tg.resolveTypeNames(); err != nil {
 		return wrap(err)
 	}
+	// A BARE NAME TWO SCOPES DECLARE IS REFUSED where it is written (ADR 0218)
+	if err := tg.ambiguity(); err != nil {
+		return wrap(err)
+	}
 	if err := tg.unfoldAliases(); err != nil {
 		return wrap(err)
 	}
@@ -757,6 +764,9 @@ func (tg *Target) finish(wrap func(error) error) error {
 	// A BUFFER HOLDING A C STRING IS ONE (ADR 0168): each C-string
 	// parameter's variant over a byte table, last, on the raw calls too
 	tg.cstringVariants()
+	if err := tg.ambiguity(); err != nil {
+		return wrap(err)
+	}
 	return nil
 }
 
@@ -2337,6 +2347,21 @@ func (tg *Target) Hides(path, name string) bool {
 
 // Member says the target's module path declares name in its block (a host operation, a definition, a set, a constant).
 func (tg *Target) Member(path, name string) bool { return tg.Members[path][name] }
+
+// Denotes is the symbol a bare name of R_T stands for: the one declaration a stated realization names
+// (`realize release = lang.release` is lang.release), else the name itself, an operator ρ chooses per instance.
+// Two scopes that give one symbol are no ambiguity (ADR 0218).
+func (tg *Target) Denotes(name string) string {
+	r, ok := tg.Realized[name]
+	if !ok {
+		return name
+	}
+	names, checked, _ := strings.Cut(r, "|")
+	if checked != "" || strings.Contains(names, ",") || names == "" {
+		return name
+	}
+	return names
+}
 
 // PlantTargetPubUnread reads no target module's interface: every member is every program's, as before.
 var PlantTargetPubUnread bool

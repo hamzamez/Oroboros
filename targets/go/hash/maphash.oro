@@ -14,10 +14,9 @@
 module go/hash/maphash {
     use result
     pub set Seed = host "maphash.Seed"
-    // Go calls it Hash; below go/hash, whose Hash is the interface, a type of
-    // that name would shadow it (theories.md §3.4), so it is MapHash here, its
-    // methods still the module Hash, Go's name.
-    pub set MapHash = host "*maphash.Hash"
+    // Go's Hash; a bare Hash here is declared by two scopes, this one and go/hash (the interface), so it is
+    // written by its path (ADR 0218)
+    pub set Hash = host "*maphash.Hash"
 
     pub fn MakeSeed() (Seed) { host expr "maphash.MakeSeed()" import "hash/maphash" }
     pub fn Bytes(seed ∈ Seed, b ∈ Array(0..255)) (0..2^64-1) pure { host expr "maphash.Bytes(${seed}, ${b})" import "hash/maphash" }
@@ -26,25 +25,24 @@ module go/hash/maphash {
     module Hash {
         use result
         // The zero Hash, its seed drawn at its first use: the struct literal.
-        pub fn new() (MapHash) { host expr "new(maphash.Hash)" import "hash/maphash" }
-        pub fn Write(self ∈ MapHash, b ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(b) && b' == b {
+        pub fn new() (`go/hash/maphash`.Hash) { host expr "new(maphash.Hash)" import "hash/maphash" }
+        pub fn Write(self ∈ `go/hash/maphash`.Hash, b ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(b) && b' == b {
             host expr "${self}.Write(${b})" import "hash/maphash"
         }
-        pub fn WriteString(self ∈ MapHash, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
+        pub fn WriteString(self ∈ `go/hash/maphash`.Hash, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
             host expr "${self}.WriteString(${s})" import "hash/maphash"
         }
-        pub fn WriteByte(self ∈ MapHash, b ∈ 0..255) (result.result((), error)) { host expr "${self}.WriteByte(uint8(${b}))" import "hash/maphash" }
-        pub fn Sum64(self ∈ MapHash) (0..2^64-1) { host expr "${self}.Sum64()" import "hash/maphash" }
-        pub fn Sum(self ∈ MapHash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) {
+        pub fn WriteByte(self ∈ `go/hash/maphash`.Hash, b ∈ 0..255) (result.result((), error)) { host expr "${self}.WriteByte(uint8(${b}))" import "hash/maphash" }
+        pub fn Sum64(self ∈ `go/hash/maphash`.Hash) (0..2^64-1) { host expr "${self}.Sum64()" import "hash/maphash" }
+        pub fn Sum(self ∈ `go/hash/maphash`.Hash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) {
             host expr "${self}.Sum(${b})" import "hash/maphash"
         }
-        pub fn Seed(self ∈ MapHash) (Seed) { host expr "${self}.Seed()" import "hash/maphash" }
-        pub fn SetSeed(self ∈ MapHash, seed ∈ Seed) (MapHash) { host stmt "${self}.SetSeed(${seed})" import "hash/maphash" }
-        pub fn Reset(self ∈ MapHash) (MapHash) { host stmt "${self}.Reset()" import "hash/maphash" }
-        pub fn Size(self ∈ MapHash) (0..2^63-1) pure { host expr "${self}.Size()" import "hash/maphash" }
-        pub fn BlockSize(self ∈ MapHash) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "hash/maphash" }
+        pub fn Seed(self ∈ `go/hash/maphash`.Hash) (Seed) { host expr "${self}.Seed()" import "hash/maphash" }
+        pub fn SetSeed(self ∈ `go/hash/maphash`.Hash, seed ∈ Seed) (`go/hash/maphash`.Hash) { host stmt "${self}.SetSeed(${seed})" import "hash/maphash" }
+        pub fn Reset(self ∈ `go/hash/maphash`.Hash) (`go/hash/maphash`.Hash) { host stmt "${self}.Reset()" import "hash/maphash" }
+        pub fn Size(self ∈ `go/hash/maphash`.Hash) (0..2^63-1) pure { host expr "${self}.Size()" import "hash/maphash" }
+        pub fn BlockSize(self ∈ `go/hash/maphash`.Hash) (0..2^63-1) pure { host expr "${self}.BlockSize()" import "hash/maphash" }
     }
-    // MapHash implements hash.Hash64, and the edge is not declared: an edge's
-    // view reads the type's methods from the module named like it, and they are
-    // under Go's name, Hash (golib-crypto-2026-11-28, owed).
+    // Hash implements hash.Hash64, and the edge is not declared: the view compares a method that hands its receiver back
+    // (Reset, SetSeed) with the interface's, which hands the interface back, and refuses the pair (owed, ADR 0218's result)
 }

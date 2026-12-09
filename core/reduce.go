@@ -374,6 +374,8 @@ type Module struct {
 	// member says the target declares a bare name in this module's own block (TargetTheory.Member): a module's
 	// symbols are in scope inside it, a host operation as a definition (ADR 0021)
 	member func(name string) bool
+	// ambiguous says a bare name the root gives as another symbol (ADR 0218), in a target's module
+	ambiguous func(name string) bool
 }
 
 // qualify joins a module path to a local name. The root module has no path, so
@@ -1246,11 +1248,17 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 			return Name(qualify(path, rest)), nil
 		}
 		if _, ok := m.Defs[t.Name]; ok {
+			if m.ambiguous != nil && m.ambiguous(t.Name) {
+				return nil, m.ambiguity(t.Name)
+			}
 			return Name(m.qualified(t.Name)), nil
 		}
 		// A MODULE'S OWN HOST OPERATION IS IN SCOPE INSIDE IT (ADR 0021: a module is one theory, its symbols its
 		// definitions' and its declarations' alike): a target's definition names its sibling FindClose bare
 		if m.member != nil && !bound[t.Name] && m.member(t.Name) && !PlantOwnHostUnbound {
+			if m.ambiguous != nil && m.ambiguous(t.Name) {
+				return nil, m.ambiguity(t.Name)
+			}
 			return Name(qualify(m.Path, t.Name)), nil
 		}
 		if m.hidden != nil && m.hidden(t.Name) {
@@ -1286,6 +1294,13 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		kids[i] = r
 	}
 	return &Term{Kind: KApp, Kids: kids}, nil
+}
+
+// ambiguity is the refusal of a bare name a target's module and its root give as two symbols (ADR 0218).
+func (m *Module) ambiguity(n string) error {
+	return fmt.Errorf("a bare %s in %s is given by two scopes on its chain, %s and the target's own %s, so it "+
+		"would mean one silently: write the one meant by its path (theories.md §3.4, ADR 0218)",
+		ShowName(n), m.Path, ShowName(qualify(m.Path, n)), ShowName(n))
 }
 
 // PlantOwnHostUnbound leaves a module's own host operation unbound inside it, as before: a target's definition could not

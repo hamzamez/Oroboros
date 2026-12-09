@@ -9,20 +9,21 @@
 // WHAT IS NOT DECLARED: the other models (NRGBA, Gray, Alpha, YCbCr, CMYK and their 16-bit forms), the palettes, and the
 // conversions between models, until a program needs one.
 module go/image/color {
+    // A bare RGBA here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
     pub set RGBA = host "color.RGBA"
     pub set Color = host "color.Color"
     module RGBA {
         // the pairing: Go's composite literal, the type's introduction rule, `new` in its companion module (spec/typevalues.md
         // §2), as the survey writes every struct's
-        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (RGBA) pure {
+        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (`go/image/color`.RGBA) pure {
             host expr "(color.RGBA{R: uint8(${r}), G: uint8(${g}), B: uint8(${b}), A: uint8(${a})})" import "image/color"
         }
         // the projections
-        pub fn R(self ∈ RGBA) (0..255) pure { host expr "${self}.R" import "image/color" }
-        pub fn G(self ∈ RGBA) (0..255) pure { host expr "${self}.G" import "image/color" }
-        pub fn B(self ∈ RGBA) (0..255) pure { host expr "${self}.B" import "image/color" }
-        pub fn A(self ∈ RGBA) (0..255) pure { host expr "${self}.A" import "image/color" }
-        pub fn RGBA(self ∈ RGBA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
+        pub fn R(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.R" import "image/color" }
+        pub fn G(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.G" import "image/color" }
+        pub fn B(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.B" import "image/color" }
+        pub fn A(self ∈ `go/image/color`.RGBA) (0..255) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.RGBA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
             host expr "${self}.RGBA()" import "image/color"
         }
     }

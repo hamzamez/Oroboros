@@ -225,7 +225,7 @@ func (tg *Target) unfoldAliases() error {
 // (names.go): the module's own, each enclosing module's, then the bare one
 // (theories.md §3.4).
 func (tg *Target) alias(mod, n string) (string, string, bool) {
-	k, ok := resolveIn(mod, n, func(k string) bool { _, ok := tg.Aliases[k]; return ok })
+	k, ok := tg.resolveIn(mod, n, func(k string) bool { _, ok := tg.Aliases[k]; return ok })
 	if !ok {
 		// A QUALIFIED NAME THROUGH A `use` of the module or an enclosing one,
 		// `basetsd.SIZE_T` under `use windows/basetsd`, as a term name resolves

@@ -8,7 +8,7 @@
 //   embed     a colour's 16-bit RGBA repeats its bytes, x ↦ 257·x
 //   png       Decode ∘ Encode is the identity on the colours: a Mandelbrot set, drawn in integer fixed point, read back
 use go/image
-use go/image/RGBAImage as rgba
+use go/image/RGBA as rgba
 use go/image/Rectangle as rect
 use go/image/Image as img
 use go/image/color

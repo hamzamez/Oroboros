@@ -1887,6 +1887,48 @@ func imageReference() []string {
 			}
 		}
 		p(worst, open)
+		// palette: Index against the first nearest by Go's own distance, written out
+		pr := []int{0, 255, 255, 0, 0, 128, 100, 0}
+		pg := []int{0, 255, 0, 255, 0, 128, 0, 0}
+		pb := []int{0, 255, 0, 0, 255, 128, 0, 0}
+		pa := []int{255, 255, 255, 255, 255, 255, 128, 0}
+		sq := func(x, y int) int { return 257 * (x - y) * (257 * (x - y)) / 4 }
+		nearest := func(r, g, b, a int) int {
+			best, bs := 0, 1<<40
+			for j := range 8 {
+				if d := sq(r, pr[j]) + sq(g, pg[j]) + sq(b, pb[j]) + sq(a, pa[j]); d < bs {
+					best, bs = j, d
+				}
+			}
+			return best
+		}
+		var p8 color.Palette
+		for j := range 8 {
+			p8 = append(p8, color.RGBA{uint8(pr[j]), uint8(pg[j]), uint8(pb[j]), uint8(pa[j])})
+		}
+		pnear, pidem := 0, 0
+		for i := range 432 {
+			al := 255
+			if i >= 216 {
+				al = 128
+			}
+			r, g, b := i%216/36*51*al/255, i%36/6*51*al/255, i%6*51*al/255
+			c := color.RGBA{uint8(r), uint8(g), uint8(b), uint8(al)}
+			k := p8.Index(c)
+			if k == nearest(r, g, b, al) {
+				pnear++
+			}
+			if p8.Index(p8.Convert(c)) == k {
+				pidem++
+			}
+		}
+		pfixed := 0
+		for j := range 8 {
+			if p8.Index(p8[j]) == j {
+				pfixed++
+			}
+		}
+		p(pnear, pidem, pfixed)
 	})
 }
 

@@ -30,6 +30,7 @@ module go/image/color {
     pub set RGBA64 = host "color.RGBA64"
     pub set Color = host "color.Color"
     pub set Model = host "color.Model"
+    pub set Palette = host "color.Palette"
     // the package's models, each a VARIABLE: an idempotent e of Color, e ∘ e = e, whose image is its own type
     pub fn GrayModel() (Model) pure { host expr "color.GrayModel" import "image/color" }
     pub fn NRGBAModel() (Model) pure { host expr "color.NRGBAModel" import "image/color" }
@@ -83,6 +84,15 @@ module go/image/color {
             host expr "${self}.RGBA()" import "image/color"
         }
     }
+    // a palette of the given colours, Go's conversion of a []Color (color.Palette is that slice by name)
+    pub fn PaletteOf(cs ∈ Array(Color)) (Palette) pure { host expr "color.Palette(${cs})" import "image/color" }
+    // A PALETTE is a finite set of colours and a projection onto it, the nearest point: Index(c) is the first i minimizing
+    // Σ sqDiff over the four 16-bit channels, sqDiff(x, y) = ⌊(x − y)²/4⌋; Convert(c) = p[Index(c)], so Convert ∘ Convert =
+    // Convert, a retraction onto the palette, and a palette of distinct colours fixes each of its own
+    module Palette {
+        pub fn Index(self ∈ Palette, c ∈ Color) (0..2^63-1) pure { host expr "${self}.Index(${c})" import "image/color" }
+        pub fn Convert(self ∈ Palette, c ∈ Color) (Color) pure { host expr "${self}.Convert(${c})" import "image/color" }
+    }
     module Model {
         pub fn Convert(self ∈ Model, c ∈ Color) (Color) pure { host expr "${self}.Convert(${c})" import "image/color" }
     }
@@ -95,4 +105,5 @@ module go/image/color {
     axiom Gray ⊆ Color
     axiom NRGBA ⊆ Color
     axiom RGBA64 ⊆ Color
+    axiom Palette ⊆ Model
 }

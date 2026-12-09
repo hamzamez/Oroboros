@@ -18,6 +18,8 @@
 //   over      draw.Over on a uniform source is Go's fixed-point d' = ⌊(⌊d·a/65535⌋ + 257·s)/256⌋, a = (65535 − 257·α)·257, on a
 //             grid; exact at α = 0 (d) and α = 255 (s); within one of the ideal s + d·(255 − α)/255 over every triple; closed on
 //             premultiplied colours; associative up to a defect, measured on a grid
+//   palette   Palette.Index is the first nearest colour by Σ ⌊(257·Δ)²/4⌋, written here; Convert ∘ Convert = Convert, a
+//             retraction onto the palette; a palette of distinct colours fixes each of its own
 //   models    a type assertion is the retraction of an inclusion, r ∘ ι = 'some, and 'none off its image; a model is an
 //             idempotent, GrayModel ∘ GrayModel = GrayModel, its image Gray, its answer read back the luma, on the 18³ grid
 use go/image
@@ -33,6 +35,7 @@ use go/image/color/Color as col
 use go/image/color/Gray as g8
 use go/image/color/NRGBA as n8
 use go/image/color/RGBA64 as c16
+use go/image/color/Palette as pal
 use go/image/color/Model as cm
 use go
 use go/image/png
@@ -58,6 +61,26 @@ fn shade(n ∈ 0..32) { c8.new(n * 7, n * 7, 255 - n * 7, 255) }
 // the luma of a colour of bytes, by its 16-bit components 257·x: JFIF's weights in units of 2⁻¹⁶, rounded to nearest
 fn luma(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
     (19595 * 257 * r + 38470 * 257 * g + 7471 * 257 * b + 32768) / 16777216
+}
+
+// the palette's colours, by channel
+pr = array { 0, 255, 255, 0, 0, 128, 100, 0 }
+pg = array { 0, 255, 0, 255, 0, 128, 0, 0 }
+pb = array { 0, 255, 0, 0, 255, 128, 0, 0 }
+pa = array { 255, 255, 255, 255, 255, 255, 128, 0 }
+
+// Go's squared difference of two bytes' 16-bit forms, shifted by 2
+fn sq(x ∈ 0..255, y ∈ 0..255) { 257 * (x - y) * (257 * (x - y)) / 4 }
+
+// the first nearest of the palette's colours to (r, g, b, a)
+fn nearest(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) {
+    loop j = 0, best = 0, bs = 2^40 {
+        j >= 8 -> best
+        else -> {
+            d = sq(r, pr[j]) + sq(g, pg[j]) + sq(b, pb[j]) + sq(a, pa[j])
+            again(j + 1, if d < bs { j } else { best }, if d < bs { d } else { bs })
+        }
+    }
 }
 
 // Go's OVER on one channel: d the destination byte, s and al the source's premultiplied byte and alpha
@@ -299,4 +322,24 @@ export fn main() {
         }
     }
     fmt.Println(worst, open)
+    // palette
+    p8 = color.PaletteOf(array { c8.new(0, 0, 0, 255), c8.new(255, 255, 255, 255), c8.new(255, 0, 0, 255), c8.new(0, 255, 0, 255),
+        c8.new(0, 0, 255, 255), c8.new(128, 128, 128, 255), c8.new(100, 0, 0, 128), c8.new(0, 0, 0, 0) })
+    (near, idem) = loop i = 0, kn = 0, ki = 0 {
+        i >= 432 -> (kn, ki)
+        else -> {
+            al = if i < 216 { 255 } else { 128 }
+            r = i % 216 / 36 * 51 * al / 255
+            g = i % 36 / 6 * 51 * al / 255
+            b = i % 6 * 51 * al / 255
+            c = c8.new(r, g, b, al)
+            k = pal.Index(p8, c)
+            again(i + 1, if k == nearest(r, g, b, al) { kn + 1 } else { kn }, if pal.Index(p8, pal.Convert(p8, c)) == k { ki + 1 } else { ki })
+        }
+    }
+    fixed = loop j = 0, kf = 0 {
+        j >= 8 -> kf
+        else -> again(j + 1, if pal.Index(p8, c8.new(pr[j], pg[j], pb[j], pa[j])) == j { kf + 1 } else { kf })
+    }
+    fmt.Println(near, idem, fixed)
 }

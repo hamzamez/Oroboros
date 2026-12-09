@@ -1,0 +1,7 @@
+// tq.f claims 0..9 of every P and answers its x, up to 20: refused at its definition, whatever the call gives (ADR 0204)
+use tq
+use go/fmt
+
+export fn main() {
+    fmt.Println(tq.f(record { x : 5 }))
+}

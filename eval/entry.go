@@ -371,8 +371,20 @@ func (e *ev) results(v Val) []Val {
 }
 
 // unknown is a parameter's value: what the host gives, whatever its set says it is.
+// PlantUnknownNameOpaque makes a target definition's set named in its module one opaque unknown again (TestANamedSetsUnknownIsItsSet).
+var PlantUnknownNameOpaque bool
+
 func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	ty = strings.TrimSpace(ty)
+	// A SET'S NAME DENOTES ITS SET (ADR 0073), and its unknown is the set's: a record's the record of its fields' unknowns. A target
+	// definition's header names its sets in its own module, `template(d ∈ DIALOG)`, which unfolded nowhere else was one opaque
+	// value; `.style` of it was no term, its claim fell back to each call, and `tq.f(p ∈ P) (0..9) { p.x }` with x ∈ 0..20 was
+	// accepted at f(record { x : 5 }) (appendlen's census, windows/dialog's `where` dropped). PlantUnknownNameOpaque.
+	if e.unkMod != "" && !PlantUnknownNameOpaque && !strings.ContainsAny(ty, " ()") {
+		if u := e.tg.UnfoldType(e.unkMod, ty); u != ty {
+			ty = strings.TrimSpace(u)
+		}
+	}
 	if core.IsRecord(ty) {
 		ls, ts := core.RecordFields(ty)
 		vs := make([]Val, len(ts))

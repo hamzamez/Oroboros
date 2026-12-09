@@ -96,3 +96,21 @@ func TestAnOptionsUnknownIsAVariant(t *testing.T) {
 		}
 	}
 }
+
+// A NAMED SET'S UNKNOWN IS ITS SET'S (ADR 0073, 0204): a target definition's header names its sets in its own module,
+// `f(p ∈ P)` with P = record { x ∈ 0..20 }, and its claim is decided at unknowns of them. Unfolded nowhere but the program's
+// modules, P's unknown was one opaque value, `.x` of it no term, so the claim fell back to each call and f claiming 0..9
+// while answering x was accepted at f(record { x : 5 }); windows/dialog's `where` on `d.style` was dropped so. The target's
+// layer is testdata/claims/namedset/go. PlantUnknownNameOpaque makes the unknown opaque again.
+func TestANamedSetsUnknownIsItsSet(t *testing.T) {
+	const src, reason = "testdata/claims/namedset/main.oro", "the body does not establish 0 <= result && result <= 9"
+	if _, err := compileWith("go", src, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("%v; want %q", err, reason)
+	}
+	eval.PlantUnknownNameOpaque = true
+	_, err := compileWith("go", src, "", "gen", false, nil)
+	eval.PlantUnknownNameOpaque = false
+	if err != nil {
+		t.Errorf("PlantUnknownNameOpaque: %v, so this test cannot see it", err)
+	}
+}

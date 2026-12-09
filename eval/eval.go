@@ -91,6 +91,7 @@ type ev struct {
 	lens     map[ir.V]Val        // how long a table is, where it was made of a known length
 	fname    string              // the function being made
 	given_   bool                // a definition's body at unknowns: what it owes is its calls'
+	unkMod   string              // the module a target definition at its unknowns names its sets in
 	names    map[ir.V]*core.Term // how a message shows a value
 	conds    map[string]clo      // a condition over names, read
 }

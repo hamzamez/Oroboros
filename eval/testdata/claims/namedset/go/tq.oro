@@ -1,0 +1,6 @@
+// A TARGET DEFINITION OVER A SET ITS MODULE NAMES: P a record, x up to 20, so the claim (0..9) is false of P, though true of
+// the one call (TestANamedSetsUnknownIsItsSet).
+module tq {
+    pub set P = record { x ∈ 0..20 }
+    pub fn f(p ∈ P) (0..9) { p.x }
+}

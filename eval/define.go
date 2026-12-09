@@ -187,6 +187,11 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	e := p.ev(&core.Sig{Params: sig.Params, Result: "any", Unstated: true})
 	e.given_ = true
+	if p.Target.IsDefinition(name) {
+		if i := strings.LastIndexByte(name, '.'); i > 0 {
+			e.unkMod = name[:i]
+		}
+	}
 	defer func() {
 		switch x := recover().(type) {
 		case nil:

@@ -70,6 +70,8 @@ The plan's item 2 (further Go packages) and item 3 (Q) stand.
 
 ## 4. For hamza
 
+**Decided** (hamza, 2026-12-09: "I agree to the recommendations"): A2, the disk cache, first; then B; A1 kept for a measurement.
+
 **A compile cache on disk** (A2): a directory under the user's cache (`%LocalAppData%\oroboros`, as Go's `go-build`), holding
 each target instance the compiler has built, keyed by a hash of the compiler's binary, the target's files, the definition, its
 static arguments and the planted faults on. A compile reads an instance there or builds and stores it. Removing the directory is

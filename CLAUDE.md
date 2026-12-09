@@ -130,7 +130,7 @@ body memo's tabulation kept across the representation passes, its keys and recor
 first with slowcompiles' oracle; re-derived by measurement ([compiletime-research](docs/compiletime-research.md): a program's
 decisions after the rung are 40 ms since ADR 0214; the costs are a target's instances, 14 s for `render`, once a process, and
 freq's claims' prover, 44%): first an instance stored once a machine, keyed by the hash of what it is a function of, a disk
-cache hamza's to agree to; then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
+cache, agreed (hamza, 2026-12-09: "I agree to the recommendations"); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
 before the next assessment. Deliberately not next: a target's claims checked by a test (13.5% of twosum's compile with the
 realizations' staging, decided once a compile already, and per constant since keystride), TinyRetroPad's template as data, a
 kept definition returning a table, `decimal` of a constant integer, K(ℕ\*)'s memo by plant, `sort.by`'s `ensure`, G3's two

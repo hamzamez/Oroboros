@@ -38,7 +38,7 @@ import (
 
 // The packages targets/go has a file for. `math/big` is not one: bigint.oro
 // declares the rung above the word, not the package.
-var pkgs = []string{"bufio", "bytes", "crypto/hmac", "crypto/md5", "crypto/sha1", "crypto/sha256", "crypto/sha3", "crypto/sha512", "crypto/subtle", "encoding/ascii85", "encoding/base32", "encoding/base64", "encoding/binary", "encoding/hex", "fmt", "io/fs", "hash", "hash/adler32", "hash/crc32", "hash/crc64", "hash/fnv", "hash/maphash", "io", "math/bits", "html", "os", "path", "path/filepath", "regexp", "sort", "math/rand/v2", "encoding/csv", "text/tabwriter", "errors", "net/url", "encoding/json", "mime", "math", "compress/flate", "compress/gzip", "compress/zlib", "compress/lzw", "compress/bzip2", "log", "os/exec", "os/user",
+var pkgs = []string{"bufio", "bytes", "crypto/aes", "crypto/cipher", "crypto/hmac", "crypto/md5", "crypto/sha1", "crypto/sha256", "crypto/sha3", "crypto/sha512", "crypto/subtle", "encoding/ascii85", "encoding/base32", "encoding/base64", "encoding/binary", "encoding/hex", "fmt", "io/fs", "hash", "hash/adler32", "hash/crc32", "hash/crc64", "hash/fnv", "hash/maphash", "io", "math/bits", "html", "os", "path", "path/filepath", "regexp", "sort", "math/rand/v2", "encoding/csv", "text/tabwriter", "errors", "net/url", "encoding/json", "mime", "math", "compress/flate", "compress/gzip", "compress/zlib", "compress/lzw", "compress/bzip2", "log", "os/exec", "os/user",
 	"strconv", "strings", "time", "unicode", "unicode/utf16", "unicode/utf8", "image", "image/color", "image/png"}
 
 // The causes, each with what stops it. The letter orders the report.
@@ -264,6 +264,10 @@ func manifest(goroot string) []name {
 // by its own (target-files.md §1a).
 func declared(dir string) map[string]map[string]bool {
 	have := map[string]map[string]bool{}
+	// A TYPE NAMED APART FROM THE HOST'S is credited under the host's name, read off its set: `pub set RGBAImage = host
+	// "*image.RGBA"` in go/image is Go's image.RGBA, its companion module go/image/RGBAImage Go's methods on it (a name the
+	// module tree forbids, theories.md §3.4; golibimage-2026-12-09).
+	aliases := map[string]string{}
 	var walk func(t *core.Term, path string)
 	walk = func(t *core.Term, path string) {
 		if t == nil || t.Kind != core.KApp || len(t.Kids) == 0 {
@@ -284,6 +288,12 @@ func declared(dir string) map[string]map[string]bool {
 					have[path] = map[string]bool{}
 				}
 				have[path][t.Kids[1].Name] = true
+				if head.Name == "type" && len(t.Kids) > 2 {
+					if g := hostTypeName(t.Kids[2], path); g != "" && g != t.Kids[1].Name {
+						have[path][g] = true
+						aliases[path+"/"+g] = path + "/" + t.Kids[1].Name
+					}
+				}
 			}
 		}
 		for _, k := range t.Kids {
@@ -307,7 +317,41 @@ func declared(dir string) map[string]map[string]bool {
 		}
 		return nil
 	})
+	for host, hand := range aliases {
+		if have[host] == nil {
+			have[host] = map[string]bool{}
+		}
+		for n := range have[hand] {
+			have[host][n] = true
+		}
+	}
 	return have
+}
+
+// hostTypeName is the Go name of a host set declared in the module at path, `*image.RGBA` in go/image being RGBA; "" where
+// the set is no type of that package.
+func hostTypeName(t *core.Term, path string) string {
+	var str string
+	var find func(t *core.Term)
+	find = func(t *core.Term) {
+		if t == nil || str != "" {
+			return
+		}
+		if t.Kind == core.KStr {
+			str = t.Str
+			return
+		}
+		for _, k := range t.Kids {
+			find(k)
+		}
+	}
+	find(t)
+	base := path[strings.LastIndexByte(path, '/')+1:]
+	g, ok := strings.CutPrefix(strings.TrimPrefix(str, "*"), base+".")
+	if !ok || strings.ContainsAny(g, ".[]*() ") {
+		return ""
+	}
+	return g
 }
 
 func isDeclared(have map[string]map[string]bool, n name) bool {

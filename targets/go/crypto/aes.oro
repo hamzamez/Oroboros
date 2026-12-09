@@ -1,0 +1,14 @@
+// crypto/aes, DECLARED BY HAND, the whole package. Read off src/crypto/aes in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. AES (FIPS 197) is a block cipher on Array_16(B): for each key k of 16, 24 or 32 bytes (AES-128, -192, -256)
+// a permutation E_k of the 16-byte blocks (targets/go/crypto/cipher.oro). NewCipher is defined on those three lengths and
+// answers KeySizeError on any other, so it is partial with its failure a value: result(Block, error). The block it answers
+// has the size BlockSize = 16, a fact the program reads through Block.BlockSize. KeySizeError's Error renders the length,
+// "crypto/aes: invalid key size n".
+module go/crypto/aes {
+    use result
+    pub BlockSize ∈ set { 16 } = host "aes.BlockSize" import "crypto/aes"
+    pub fn NewCipher(key ∈ Array(0..255)) (result.result(`go/crypto/cipher`.Block, error)) pure {
+        host expr "aes.NewCipher(${key})" import "crypto/aes"
+    }
+}

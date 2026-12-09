@@ -1,0 +1,78 @@
+// crypto/cipher, DECLARED BY HAND, in part: the block cipher, Galois/Counter Mode and the counter-mode stream. Read off
+// src/crypto/cipher in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A BLOCK CIPHER is a family of permutations E_k of Array_b(B), the blocks of its size b, keyed by k, and
+// its Decrypt is the inverse, D_k ∘ E_k = id. Encrypt(dst, src) writes E_k(src[0:b]) into dst[0:b]: it reads src's first
+// block alone and writes dst's first block alone, so both owe a length of at least b. b is a fact of the block the host
+// gives (ADR 0200), `blocks`, which BlockSize reads.
+//
+// AN AEAD, authenticated encryption with associated data, is a pair over the nonces N = Array_n(B):
+//   Seal_k : N × B* × B* → B*,  Open_k : N × B* × B* ⇀ B*,  Open_k(v, Seal_k(v, p, a), a) = p,
+// and Open_k fails, an error, on any other ciphertext or associated data (with overwhelming probability: a forgery is
+// a guess at the tag). len(Seal_k(v, p, a)) = len(p) + t, t the overhead, the tag's length. n and t are facts of the AEAD
+// the host gives, `nonces` and `overhead`, read by NonceSize and Overhead; Seal and Open owe len(v) = n, and Go panics
+// otherwise. Each appends to a buffer it is lent, as hash's Sum: Seal's dst' = dst ++ Seal_k(v, p, a), and Open's dst ++ p on
+// success. The nonce's uniqueness, on which GCM's secrecy rests, is the program's duty, a claim of cryptography no
+// declaration states.
+//
+// A STREAM is the action of a keystream K: XORKeyStream(dst, src) writes src ⊕ K[0:len(src)] into dst and advances K by
+// len(src), so it is not pure, and a second stream from the same start undoes the first (x ⊕ K ⊕ K = x). CTR's keystream is
+// E_k of the counter blocks from its iv, a block of b bytes.
+//
+// WHAT IS NOT DECLARED: CBC and the other block modes, CFB and OFB (deprecated), the GCM constructors of another nonce
+// or tag size and of a random nonce, StreamReader and StreamWriter, until a program needs them.
+module go/crypto/cipher {
+    use result
+    pub set Block = host "cipher.Block"
+    pub set AEAD = host "cipher.AEAD"
+    pub set Stream = host "cipher.Stream"
+
+    // the facts only the host gives (ADR 0200): a block's size, an AEAD's nonce length and its overhead
+    pub spec blocks(b ∈ Block) (1..2^63-1)
+    pub spec nonces(a ∈ AEAD) (0..2^63-1)
+    pub spec overhead(a ∈ AEAD) (0..2^63-1)
+
+    pub fn NewGCM(b ∈ Block) (result.result(AEAD, error)) pure {
+        host expr "cipher.NewGCM(${b})" import "crypto/cipher"
+    }
+    pub fn NewCTR(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCTR(${b}, ${iv})" import "crypto/cipher"
+    }
+
+    module Block {
+        pub fn BlockSize(self ∈ Block) (r ∈ 1..2^63-1) pure ensure r == `go/crypto/cipher`.blocks(self) { host expr "${self}.BlockSize()" }
+        pub fn Encrypt(self ∈ Block, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) ()
+                where len(dst) >= `go/crypto/cipher`.blocks(self) && len(src) >= `go/crypto/cipher`.blocks(self) ensure src' == src && src' ↦ _ {
+            host stmt "${self}.Encrypt(${dst}, ${src})"
+        }
+        pub fn Decrypt(self ∈ Block, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) ()
+                where len(dst) >= `go/crypto/cipher`.blocks(self) && len(src) >= `go/crypto/cipher`.blocks(self) ensure src' == src && src' ↦ _ {
+            host stmt "${self}.Decrypt(${dst}, ${src})"
+        }
+    }
+    module AEAD {
+        use result
+        pub fn NonceSize(self ∈ AEAD) (r ∈ 0..2^63-1) pure ensure r == `go/crypto/cipher`.nonces(self) { host expr "${self}.NonceSize()" }
+        pub fn Overhead(self ∈ AEAD) (r ∈ 0..2^63-1) pure ensure r == `go/crypto/cipher`.overhead(self) { host expr "${self}.Overhead()" }
+        // APPEND AND RETURN, as hash's Sum: dst' = dst ++ Seal_k(v, p, a); Open appends p on success and answers nil, an
+        // empty table, on failure, so its dst' has no length claim
+        pub fn Seal(self ∈ AEAD, dst ∈ Array(0..255) linear, nonce ∈ Array(0..255), plaintext ∈ Array(0..255),
+                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) linear)
+                where len(nonce) == `go/crypto/cipher`.nonces(self)
+                ensure len(dst') == len(dst) + len(plaintext) + `go/crypto/cipher`.overhead(self) && nonce' == nonce &&
+                    nonce' ↦ _ && plaintext' == plaintext && plaintext' ↦ _ && ad' == ad && ad' ↦ _ {
+            host expr "${self}.Seal(${dst}, ${nonce}, ${plaintext}, ${ad})"
+        }
+        pub fn Open(self ∈ AEAD, dst ∈ Array(0..255) linear, nonce ∈ Array(0..255), ciphertext ∈ Array(0..255),
+                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) linear, r ∈ result.result((), error))
+                where len(nonce) == `go/crypto/cipher`.nonces(self)
+                ensure nonce' == nonce && nonce' ↦ _ && ciphertext' == ciphertext && ciphertext' ↦ _ && ad' == ad && ad' ↦ _ {
+            host expr "${self}.Open(${dst}, ${nonce}, ${ciphertext}, ${ad})"
+        }
+    }
+    module Stream {
+        pub fn XORKeyStream(self ∈ Stream, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) () where len(dst) >= len(src) ensure src' == src && src' ↦ _ {
+            host stmt "${self}.XORKeyStream(${dst}, ${src})"
+        }
+    }
+}

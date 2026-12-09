@@ -11,11 +11,12 @@
 module go/image/color {
     pub set RGBA = host "color.RGBA"
     pub set Color = host "color.Color"
-    // the pairing: Go's composite literal
-    pub fn Of(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (RGBA) pure {
-        host expr "color.RGBA{uint8(${r}), uint8(${g}), uint8(${b}), uint8(${a})}" import "image/color"
-    }
     module RGBA {
+        // the pairing: Go's composite literal, the type's introduction rule, `new` in its companion module (spec/typevalues.md
+        // §2), as the survey writes every struct's
+        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (RGBA) pure {
+            host expr "(color.RGBA{R: uint8(${r}), G: uint8(${g}), B: uint8(${b}), A: uint8(${a})})" import "image/color"
+        }
         // the projections
         pub fn R(self ∈ RGBA) (0..255) pure { host expr "${self}.R" import "image/color" }
         pub fn G(self ∈ RGBA) (0..255) pure { host expr "${self}.G" import "image/color" }

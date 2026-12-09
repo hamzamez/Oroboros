@@ -32,7 +32,7 @@ fn escape(cx ∈ -8192..4096, cy ∈ -4096..4096) (0..32) {
     }
 }
 
-fn shade(n ∈ 0..32) { color.Of(n * 7, n * 7, 255 - n * 7, 255) }
+fn shade(n ∈ 0..32) { c8.new(n * 7, n * 7, 255 - n * 7, 255) }
 
 export fn main() {
     // rect
@@ -40,14 +40,14 @@ export fn main() {
     fmt.Println(rect.Dx(a), rect.Dy(a), rect.Eq(a, image.Rect(0, 0, 3, 2)), rect.Empty(image.Rect(1, 1, 1, 5)))
     // store
     m = image.NewRGBA(a)
-    rgba.SetRGBA(m, 1, 1, color.Of(10, 20, 30, 255))
-    rgba.SetRGBA(m, 7, 7, color.Of(1, 1, 1, 1))
+    rgba.SetRGBA(m, 1, 1, c8.new(10, 20, 30, 255))
+    rgba.SetRGBA(m, 7, 7, c8.new(1, 1, 1, 1))
     c = rgba.RGBAAt(m, 1, 1)
     z = rgba.RGBAAt(m, 0, 0)
     out = rgba.RGBAAt(m, 7, 7)
     fmt.Println(c8.R(c), c8.G(c), c8.B(c), c8.A(c), c8.A(z), c8.R(out), c8.A(out), rgba.Opaque(m))
     // embed
-    (r, g, b, al) = c8.RGBA(color.Of(1, 128, 255, 0))
+    (r, g, b, al) = c8.RGBA(c8.new(1, 128, 255, 0))
     fmt.Println(r, g, b, al)
     // png
     p = image.NewRGBA(image.Rect(0, 0, w, h))

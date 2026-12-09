@@ -1,0 +1,83 @@
+// ACCEPTANCE: crypto/aes and crypto/cipher, declared BY HAND (targets/go/crypto/aes.oro, targets/go/crypto/cipher.oro).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the expected output is cipherReference in
+// golib_test.go.
+//
+//   fips     E_k of FIPS 197's AES-128 example (Appendix C.1) is its ciphertext, and D_k ∘ E_k is the identity
+//   keysize  NewCipher is defined on keys of 16, 24 and 32 bytes; any other length is KeySizeError, which renders it
+//   gcm      Open ∘ Seal is the identity, len(Seal(v, p, a)) = len(p) + Overhead, and a changed ciphertext or associated
+//            data fails
+//   ctr      a keystream from one iv, applied twice, is the identity
+use go/crypto/aes
+use go/crypto/cipher
+use go/crypto/cipher/Block as blk
+use go/crypto/cipher/AEAD as ae
+use go/crypto/cipher/Stream as st
+use go/encoding/hex
+use go/fmt
+use result
+
+fn keyed(key ∈ Array(0..255)) {
+    case aes.NewCipher(key) { result.'ok(b) -> b; result.'err(e) -> abandon("a key of 16 bytes") }
+}
+
+fn size(n ∈ 0..64) {
+    case aes.NewCipher(array { 0 : k ∈ 0..n - 1 }) { result.'ok(b) -> fmt.Println(n, "ok"); result.'err(e) -> fmt.Println(n, e) }
+}
+
+// Open into a fresh buffer: the plaintext it gives back compared with p, or the error
+fn opened(a ∈ cipher.AEAD, v ∈ Array(0..255), c ∈ Array(0..255), ad ∈ Array(0..255), p ∈ Array(0..255)) where len(v) == cipher.nonces(a) {
+    var q := utf8_encode("")
+    case ae.Open(a, q, v, c, ad) { result.'ok(u) -> fmt.Println("opened", hex.EncodeToString(q) == hex.EncodeToString(p)); result.'err(e) -> fmt.Println(e) }
+}
+
+export fn main() {
+    // fips: key 000102…0f, plaintext 00112233…ff
+    b = keyed(array { k : k ∈ 0..15 })
+    pt = array { 17 * k : k ∈ 0..15 }
+    n = blk.BlockSize(b)
+    if n == 16 {
+        var ct := array { 0 : k ∈ 0..15 }
+        blk.Encrypt(b, ct, pt)
+        var back := array { 0 : k ∈ 0..15 }
+        blk.Decrypt(b, back, ct)
+        fmt.Println(n, hex.EncodeToString(ct), hex.EncodeToString(back) == hex.EncodeToString(pt))
+    } else {
+        fmt.Println("a block of", n)
+    }
+
+    // keysize
+    size(15)
+    size(16)
+    size(24)
+    size(32)
+    size(33)
+
+    // gcm
+    a = case cipher.NewGCM(b) { result.'ok(x) -> x; result.'err(e) -> abandon("a block of 16 bytes") }
+    ns = ae.NonceSize(a)
+    if ns == 12 {
+        v = array { 7 * k : k ∈ 0..11 }
+        p = utf8_encode("attack at dawn")
+        ad = utf8_encode("header")
+        c = { var d := utf8_encode(""); ae.Seal(a, d, v, p, ad); d }
+        fmt.Println(ns, ae.Overhead(a), len(p), len(c), hex.EncodeToString(c))
+        opened(a, v, c, ad, p)
+        bent = array { if k == 0 { (c[k] + 1) % 256 } else { c[k] } : k ∈ 0..len(c) - 1 }
+        opened(a, v, bent, ad, p)
+        opened(a, v, c, utf8_encode("footer"), p)
+    } else {
+        fmt.Println("a nonce of", ns)
+    }
+
+    // ctr
+    if n == 16 {
+        iv = array { 255 - k : k ∈ 0..15 }
+        msg = utf8_encode("a stream of any length")
+        var x := array { 0 : k ∈ 0..len(msg) - 1 }
+        st.XORKeyStream(cipher.NewCTR(b, iv), x, msg)
+        var y := array { 0 : k ∈ 0..len(msg) - 1 }
+        st.XORKeyStream(cipher.NewCTR(b, iv), y, x)
+        fmt.Println(hex.EncodeToString(x), hex.EncodeToString(y) == hex.EncodeToString(msg))
+    }
+}

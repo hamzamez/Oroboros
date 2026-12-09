@@ -32,7 +32,7 @@ module go/image {
     }
     module RGBAImage {
         use go/image/color
-        pub fn SetRGBA(self ∈ RGBAImage, x ∈ Word, y ∈ Word, c ∈ color.RGBA) () { host stmt "${self}.SetRGBA(${x}, ${y}, ${c})" import "image" }
+        pub fn SetRGBA(self ∈ RGBAImage, x ∈ Word, y ∈ Word, c ∈ color.RGBA) (RGBAImage) { host stmt "${self}.SetRGBA(${x}, ${y}, ${c})" import "image" }
         pub fn RGBAAt(self ∈ RGBAImage, x ∈ Word, y ∈ Word) (color.RGBA) { host expr "${self}.RGBAAt(${x}, ${y})" import "image" }
         pub fn Bounds(self ∈ RGBAImage) (Rectangle) { host expr "${self}.Bounds()" import "image" }
         pub fn Opaque(self ∈ RGBAImage) (Bool) { host expr "${self}.Opaque()" import "image" }

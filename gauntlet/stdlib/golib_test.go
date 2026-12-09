@@ -8,6 +8,8 @@ import (
 	"compress/gzip"
 	"compress/lzw"
 	"compress/zlib"
+	"crypto/aes"
+	"crypto/cipher"
 	"crypto/hmac"
 	"crypto/md5"
 	"crypto/sha1"
@@ -1693,5 +1695,66 @@ func imageReference() []string {
 			}
 		}
 		p(n > 0, q.Bounds().Dx(), q.Bounds().Dy(), same)
+	})
+}
+
+// cipherReference is acceptance/cipher.oro's expected output: the same sections in Go.
+func cipherReference() []string {
+	return lines(func(p func(a ...any)) {
+		key, pt := make([]byte, 16), make([]byte, 16)
+		for k := range 16 {
+			key[k], pt[k] = byte(k), byte(17*k)
+		}
+		b, err := aes.NewCipher(key)
+		if err != nil {
+			p("a key of 16 bytes")
+			return
+		}
+		ct, back := make([]byte, 16), make([]byte, 16)
+		b.Encrypt(ct, pt)
+		b.Decrypt(back, ct)
+		p(b.BlockSize(), hex.EncodeToString(ct), bytes.Equal(back, pt))
+		for _, n := range []int{15, 16, 24, 32, 33} {
+			if _, err := aes.NewCipher(make([]byte, n)); err != nil {
+				p(n, err)
+			} else {
+				p(n, "ok")
+			}
+		}
+		a, err := cipher.NewGCM(b)
+		if err != nil {
+			p("a block of 16 bytes")
+			return
+		}
+		v := make([]byte, 12)
+		for k := range 12 {
+			v[k] = byte(7 * k)
+		}
+		msg, ad := []byte("attack at dawn"), []byte("header")
+		c := a.Seal(nil, v, msg, ad)
+		p(a.NonceSize(), a.Overhead(), len(msg), len(c), hex.EncodeToString(c))
+		if q, err := a.Open(nil, v, c, ad); err != nil {
+			p(err)
+		} else {
+			p("opened", bytes.Equal(q, msg))
+		}
+		bent := bytes.Clone(c)
+		bent[0]++
+		for _, t := range [][2][]byte{{bent, ad}, {c, []byte("footer")}} {
+			if _, err := a.Open(nil, v, t[0], t[1]); err != nil {
+				p(err)
+			} else {
+				p("forged")
+			}
+		}
+		iv := make([]byte, 16)
+		for k := range 16 {
+			iv[k] = byte(255 - k)
+		}
+		s := []byte("a stream of any length")
+		x, y := make([]byte, len(s)), make([]byte, len(s))
+		cipher.NewCTR(b, iv).XORKeyStream(x, s)
+		cipher.NewCTR(b, iv).XORKeyStream(y, x)
+		p(hex.EncodeToString(x), bytes.Equal(y, s))
 	})
 }

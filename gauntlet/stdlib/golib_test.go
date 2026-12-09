@@ -12,6 +12,7 @@ import (
 	"crypto/cipher"
 	"crypto/hmac"
 	"crypto/md5"
+	crand "crypto/rand"
 	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/sha3"
@@ -1756,5 +1757,28 @@ func cipherReference() []string {
 		cipher.NewCTR(b, iv).XORKeyStream(x, s)
 		cipher.NewCTR(b, iv).XORKeyStream(y, x)
 		p(hex.EncodeToString(x), bytes.Equal(y, s))
+		key, nonce := make([]byte, 32), make([]byte, 12)
+		kn, _ := crand.Read(key)
+		vn, _ := crand.Read(nonce)
+		kb, err := aes.NewCipher(key)
+		if err != nil {
+			p("a key of 32 bytes")
+			return
+		}
+		g, err := cipher.NewGCM(kb)
+		if err != nil {
+			p("a block of 16 bytes")
+			return
+		}
+		m := []byte("no one chose these")
+		sealed := g.Seal(nil, nonce, m, m)
+		p(kn, vn, len(sealed)-len(m))
+		if q, err := g.Open(nil, nonce, sealed, m); err != nil {
+			p(err)
+		} else {
+			p("opened", bytes.Equal(q, m))
+		}
+		t := crand.Text()
+		p(len(t) >= 26, t != crand.Text())
 	})
 }

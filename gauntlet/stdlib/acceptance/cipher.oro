@@ -8,7 +8,10 @@
 //   gcm      Open ∘ Seal is the identity, len(Seal(v, p, a)) = len(p) + Overhead, and a changed ciphertext or associated
 //            data fails
 //   ctr      a keystream from one iv, applied twice, is the identity
+//   random   crypto/rand fills a buffer whole: a key and a nonce no one chose, sealed and opened; a text of 26 or more
+//            bytes, and two texts apart
 use go/crypto/aes
+use go/crypto/rand
 use go/crypto/cipher
 use go/crypto/cipher/Block as blk
 use go/crypto/cipher/AEAD as ae
@@ -80,4 +83,21 @@ export fn main() {
         st.XORKeyStream(cipher.NewCTR(b, iv), y, x)
         fmt.Println(hex.EncodeToString(x), hex.EncodeToString(y) == hex.EncodeToString(msg))
     }
+
+    // random
+    var key := array { 0 : k ∈ 0..31 }
+    (kn, kr) = rand.Read(key)
+    ignore(kr)
+    var nonce := array { 0 : k ∈ 0..11 }
+    (vn, vr) = rand.Read(nonce)
+    ignore(vr)
+    g = case cipher.NewGCM(keyed(key)) { result.'ok(x) -> x; result.'err(e) -> abandon("a block of 16 bytes") }
+    if ae.NonceSize(g) == 12 {
+        msg = utf8_encode("no one chose these")
+        c = { var d := utf8_encode(""); ae.Seal(g, d, nonce, msg, msg); d }
+        fmt.Println(kn, vn, len(c) - len(msg))
+        opened(g, nonce, c, msg, msg)
+    }
+    t = rand.Text()
+    fmt.Println(len(utf8_encode(t)) >= 26, t != rand.Text())
 }

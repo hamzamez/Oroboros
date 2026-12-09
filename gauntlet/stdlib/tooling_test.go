@@ -1568,6 +1568,7 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/hmac.oro", []string{"go/crypto/hmac"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/aes.oro", []string{"go/crypto/aes"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/rand.oro", []string{"go/crypto/rand"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Rectangle", "go/image/RGBAImage"}, nil, true, nil, []string{"go/image/Image"}, nil},
 	{"go", "targets/go", "image/color.oro", []string{"go/image/color", "go/image/color/RGBA"}, nil, true, map[string]string{
 		"go/image/color/RGBA.R": "a field read, the struct's projection; the survey generates its literal, not its projections",

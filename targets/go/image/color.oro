@@ -11,12 +11,23 @@
 // sum to 2¹⁶, so ℓ fixes the grey axis: ℓ(257x, 257x, 257x) = ⌊x + x/256 + 2⁻⁹⌋ = x for x ∈ 0..255. ℓ is monotone in each
 // component, and alpha is not read: a premultiplied colour's components already carry it.
 //
-// WHAT IS NOT DECLARED: the other models (NRGBA, Alpha, YCbCr, CMYK and their 16-bit forms), Model and its Convert, the
-// palettes, until a program needs one.
+// AN NRGBA is a colour not premultiplied, (x, a) per component. Color's RGBA() premultiplies it into 16 bits,
+// π(x, a) = ⌊257·x·a / 255⌋, alpha 257·a. NRGBAModel retracts a premultiplied colour, ν(p, A) = ⌊⌊p·65535 / A⌋ / 256⌋ for
+// 0 < A < 65535 (A = 65535 its high byte, A = 0 the colour 0). ν ∘ π is not the identity: π keeps at most 257·x·a/255 and
+// ν reads back at most x, at least x exactly when π ≥ 256·x·a / 255, so x SURVIVES (x, a) iff the interval
+// [256·x·a/255, 257·x·a/255] holds an integer: 255·⌊257·x·a/255⌋ ≥ 256·x·a. That holds whenever x·a ≥ 255 (the interval is
+// then at least 1 long) and at a = 255; of the 65,280 pairs with a ≥ 1, 637 are lost (x = 1, a = 1 among them; x = 128, a = 1 survives).
+// A model's Convert is the identity on its own type: an NRGBA of alpha 0 set as itself keeps its components.
+// An RGBA64 is a premultiplied colour of 16-bit components, RGBA() itself.
+//
+// WHAT IS NOT DECLARED: the other models (Alpha, YCbCr, CMYK, NRGBA64 …), Model and its Convert (a type assertion to read
+// its answer), the palettes, until a program needs one.
 module go/image/color {
     // A bare RGBA here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
     pub set RGBA = host "color.RGBA"
     pub set Gray = host "color.Gray"
+    pub set NRGBA = host "color.NRGBA"
+    pub set RGBA64 = host "color.RGBA64"
     pub set Color = host "color.Color"
     module RGBA {
         // the pairing: Go's composite literal, the type's introduction rule, `new` in its companion module (spec/typevalues.md
@@ -42,6 +53,31 @@ module go/image/color {
             host expr "${self}.RGBA()" import "image/color"
         }
     }
+    // a bare NRGBA here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
+    module NRGBA {
+        pub fn new(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255, a ∈ 0..255) (`go/image/color`.NRGBA) pure {
+            host expr "(color.NRGBA{R: uint8(${r}), G: uint8(${g}), B: uint8(${b}), A: uint8(${a})})" import "image/color"
+        }
+        pub fn R(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.R" import "image/color" }
+        pub fn G(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.G" import "image/color" }
+        pub fn B(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.B" import "image/color" }
+        pub fn A(self ∈ `go/image/color`.NRGBA) (0..255) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.NRGBA) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
+            host expr "${self}.RGBA()" import "image/color"
+        }
+    }
+    module RGBA64 {
+        pub fn new(r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) (RGBA64) pure {
+            host expr "(color.RGBA64{R: uint16(${r}), G: uint16(${g}), B: uint16(${b}), A: uint16(${a})})" import "image/color"
+        }
+        pub fn R(self ∈ RGBA64) (0..65535) pure { host expr "${self}.R" import "image/color" }
+        pub fn G(self ∈ RGBA64) (0..65535) pure { host expr "${self}.G" import "image/color" }
+        pub fn B(self ∈ RGBA64) (0..65535) pure { host expr "${self}.B" import "image/color" }
+        pub fn A(self ∈ RGBA64) (0..65535) pure { host expr "${self}.A" import "image/color" }
+        pub fn RGBA(self ∈ RGBA64) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
+            host expr "${self}.RGBA()" import "image/color"
+        }
+    }
     module Color {
         pub fn RGBA(self ∈ Color) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
             host expr "${self}.RGBA()" import "image/color"
@@ -49,4 +85,6 @@ module go/image/color {
     }
     axiom RGBA ⊆ Color
     axiom Gray ⊆ Color
+    axiom NRGBA ⊆ Color
+    axiom RGBA64 ⊆ Color
 }

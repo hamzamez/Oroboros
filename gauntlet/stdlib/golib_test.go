@@ -1747,6 +1747,34 @@ func imageReference() []string {
 			}
 		}
 		p(same)
+		nm := image.NewNRGBA(image.Rect(0, 0, 1, 1))
+		pre, fixed, said, opaque := 0, 0, 0, 0
+		for i := range 65536 {
+			x, a := i%256, i/256
+			r, g, b, al := color.NRGBA{uint8(x), 0, 0, uint8(a)}.RGBA()
+			nm.Set(0, 0, color.RGBA64{uint16(r), uint16(g), uint16(b), uint16(al)})
+			back := int(nm.NRGBAAt(0, 0).R) == x
+			survives := 255*(257*x*a/255) >= 256*x*a
+			if int(r) == 257*x*a/255 {
+				pre++
+			}
+			if a > 0 && back {
+				fixed++
+			}
+			if a > 0 && back == survives {
+				said++
+			}
+			if a == 255 && back {
+				opaque++
+			}
+		}
+		p(pre, fixed, said, opaque)
+		nm.Set(0, 0, color.NRGBA{200, 100, 50, 0})
+		kept := nm.NRGBAAt(0, 0)
+		zr, zg, zb, za := color.NRGBA{200, 100, 50, 0}.RGBA()
+		nm.Set(0, 0, color.RGBA64{uint16(zr), uint16(zg), uint16(zb), uint16(za)})
+		gone := nm.NRGBAAt(0, 0)
+		p(kept.R, kept.G, kept.B, kept.A, gone.R, gone.G, gone.B, gone.A)
 	})
 }
 

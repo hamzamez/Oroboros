@@ -10,15 +10,23 @@
 //   axis      GrayModel's luma fixes the grey axis: a Gray image's Set of (x, x, x, 255) reads back x, for every byte
 //   luma      the luma written here, ⌊(19595·r + 38470·g + 7471·b + 2¹⁵) / 2²⁴⌋ of the 16-bit components, is Go's on a grid
 //   gray      a grey's 16-bit RGBA is (257·Y, 257·Y, 257·Y, 65535), and Decode ∘ Encode is the identity on a Gray image
+//   premul    an NRGBA's 16-bit RGBA premultiplies, π(x, a) = ⌊257·x·a / 255⌋, for every byte x and alpha a
+//   retract   NRGBAModel's retraction of π(x, a) gives x back exactly where 255·⌊257·x·a/255⌋ ≥ 256·x·a: 64,643 of the
+//             65,280 pairs with a ≥ 1, every one at a = 255
+//   clear     Convert is the identity on its own type (an NRGBA of alpha 0 set as itself keeps its components), and the
+//             premultiplied colour of alpha 0 is 0, read back (0, 0, 0, 0)
 use go/image
 use go/image/RGBA as rgba
 use go/image/Rectangle as rect
 use go/image/Image as img
 use go/image/Gray as gi
+use go/image/NRGBA as ni
 use go/image/color
 use go/image/color/RGBA as c8
 use go/image/color/Color as col
 use go/image/color/Gray as g8
+use go/image/color/NRGBA as n8
+use go/image/color/RGBA64 as c16
 use go/image/png
 use go/bytes
 use go/bytes/Buffer as buf
@@ -43,6 +51,9 @@ fn shade(n ∈ 0..32) { c8.new(n * 7, n * 7, 255 - n * 7, 255) }
 fn luma(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
     (19595 * 257 * r + 38470 * 257 * g + 7471 * 257 * b + 32768) / 16777216
 }
+
+// premultiplication by an alpha, the 16-bit component of the byte x
+fn premul(x ∈ 0..255, a ∈ 0..255) (0..65535) { 257 * x * a / 255 }
 
 // Go's luma of the same colour: a 1×1 Gray image's Set, read back
 fn goluma(m ∈ image.Gray, r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
@@ -164,4 +175,30 @@ export fn main() {
         }
         result.'err(e) -> fmt.Println("encode", "err")
     }
+    // premul, retract: every byte x and alpha a, i's digits in base 256
+    nm = image.NewNRGBA(image.Rect(0, 0, 1, 1))
+    (pre, fixed, said, opaque) = loop i = 0, kp = 0, kf = 0, ks = 0, ko = 0 {
+        i >= 65536 -> (kp, kf, ks, ko)
+        else -> {
+            x = i % 256
+            a = i / 256
+            (r, g, b, al) = n8.RGBA(n8.new(x, 0, 0, a))
+            ni.Set(nm, 0, 0, c16.new(r, g, b, al))
+            back = n8.R(ni.NRGBAAt(nm, 0, 0)) == x
+            survives = 255 * (257 * x * a / 255) >= 256 * x * a
+            again(i + 1,
+                if r == premul(x, a) { kp + 1 } else { kp },
+                if a > 0 && back { kf + 1 } else { kf },
+                if a > 0 && back == survives { ks + 1 } else { ks },
+                if a == 255 && back { ko + 1 } else { ko })
+        }
+    }
+    fmt.Println(pre, fixed, said, opaque)
+    // clear
+    ni.Set(nm, 0, 0, n8.new(200, 100, 50, 0))
+    kept = ni.NRGBAAt(nm, 0, 0)
+    (zr, zg, zb, za) = n8.RGBA(n8.new(200, 100, 50, 0))
+    ni.Set(nm, 0, 0, c16.new(zr, zg, zb, za))
+    gone = ni.NRGBAAt(nm, 0, 0)
+    fmt.Println(n8.R(kept), n8.G(kept), n8.B(kept), n8.A(kept), n8.R(gone), n8.G(gone), n8.B(gone), n8.A(gone))
 }

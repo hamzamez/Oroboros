@@ -16,19 +16,21 @@
 // is the image, the one scope on this chain that declares it; under image/color a bare RGBA would be declared by two scopes,
 // so it is written by its path there.
 //
-// WHAT IS NOT DECLARED: Point and a Rectangle's fields (Min, Max), the other image types (NRGBA, Alpha, Paletted, YCbCr …),
+// WHAT IS NOT DECLARED: Point and a Rectangle's fields (Min, Max), the other image types (Alpha, Paletted, YCbCr, the 16-bit ones …),
 // SubImage, Pix and Stride as a table the program reads, and draw, until a program needs one.
 module go/image {
     use go/image/color
     pub set Rectangle = host "image.Rectangle"
     pub set RGBA = host "*image.RGBA"
     pub set Gray = host "*image.Gray"
+    pub set NRGBA = host "*image.NRGBA"
     pub set Image = host "image.Image"
     pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (Rectangle) pure {
         host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
     }
     pub fn NewRGBA(r ∈ Rectangle) (RGBA) { host expr "image.NewRGBA(${r})" import "image" }
     pub fn NewGray(r ∈ Rectangle) (Gray) { host expr "image.NewGray(${r})" import "image" }
+    pub fn NewNRGBA(r ∈ Rectangle) (NRGBA) { host expr "image.NewNRGBA(${r})" import "image" }
     module Rectangle {
         pub fn Dx(self ∈ Rectangle) (Word) pure { host expr "${self}.Dx()" import "image" }
         pub fn Dy(self ∈ Rectangle) (Word) pure { host expr "${self}.Dy()" import "image" }
@@ -53,6 +55,16 @@ module go/image {
         pub fn Opaque(self ∈ Gray) (Bool) { host expr "${self}.Opaque()" import "image" }
         pub fn At(self ∈ Gray, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
     }
+    // An NRGBA image stores a colour unpremultiplied: Set(x, y, c) stores NRGBAModel's retraction of c, NRGBAAt reads it back
+    module NRGBA {
+        use go/image/color
+        pub fn Set(self ∈ NRGBA, x ∈ Word, y ∈ Word, c ∈ color.Color) (NRGBA) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetNRGBA(self ∈ NRGBA, x ∈ Word, y ∈ Word, c ∈ color.NRGBA) (NRGBA) { host stmt "${self}.SetNRGBA(${x}, ${y}, ${c})" import "image" }
+        pub fn NRGBAAt(self ∈ NRGBA, x ∈ Word, y ∈ Word) (color.NRGBA) { host expr "${self}.NRGBAAt(${x}, ${y})" import "image" }
+        pub fn Bounds(self ∈ NRGBA) (Rectangle) { host expr "${self}.Bounds()" import "image" }
+        pub fn Opaque(self ∈ NRGBA) (Bool) { host expr "${self}.Opaque()" import "image" }
+        pub fn At(self ∈ NRGBA, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
+    }
     module Image {
         use go/image/color
         pub fn Bounds(self ∈ Image) (Rectangle) { host expr "${self}.Bounds()" import "image" }
@@ -60,4 +72,5 @@ module go/image {
     }
     axiom RGBA ⊆ Image
     axiom Gray ⊆ Image
+    axiom NRGBA ⊆ Image
 }

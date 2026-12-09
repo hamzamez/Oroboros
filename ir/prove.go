@@ -554,6 +554,9 @@ func isInt(t string) bool {
 // PlantConditionByTouch takes a region's condition only where it touches what the goal is of (TestALoopsCountIsReadThroughItsJoin).
 var PlantConditionByTouch bool
 
+// PlantQuotientOpaque keys a quotient or remainder of unknowns by its text alone (TestARemainderOfEqualsIsOneValue).
+var PlantQuotientOpaque bool
+
 // PlantBitTermsApart reads each `|` and `⊕` as a value of its own, as before (reducerdel-2026-12-06 §4c): a guard on x | y then says
 // nothing of an index x | y (TestABitOperationIsATermOfItsOperands).
 var PlantBitTermsApart bool
@@ -616,9 +619,15 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 	// it, but at equal arguments it is one value, so it is a symbol of the logic's congruence (content.go's symbols), i·i = j·j
 	// where i = j. Keyed by its text alone, the squares' back edge owed i·i = x1·x1 under x1 = i and could not.
 	// PlantProductOpaque keys it by its text alone.
+	// A QUOTIENT AND A REMAINDER OF UNKNOWNS are functions of them too, each a symbol of its own: `len(src) % modes(m)` owed by
+	// CryptBlocks and a guard's `64 % r` with r = modes(m) are one value, which their texts alone never met (golibcbc-2026-12-09).
+	// PlantQuotientOpaque keys them by their text alone.
 	defer func() {
-		if o == OMul && !PlantProductOpaque {
+		switch {
+		case o == OMul && !PlantProductOpaque:
 			x.symAt(n, "#mul", []presburger.Lin{a, b})
+		case (o == ODiv || o == ORem || o == OMod) && !PlantQuotientOpaque:
+			x.symAt(n, "#"+map[Op]string{ODiv: "div", ORem: "rem", OMod: "mod"}[o], []presburger.Lin{a, b})
 		}
 	}()
 	return x.compound(n, []presburger.Lin{a, b}, func(l presburger.Lin) []*presburger.Formula {
@@ -1781,7 +1790,7 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 		if k < 2 && len(q.hyps) > 40 || k >= 2 && (!x.final || len(q.hyps) > 120) {
 			continue
 		}
-		switch presburger.SatisfiesAll(last(q.hyps)) {
+		switch presburger.SatisfiesAll(opened(last(q.hyps))) {
 		case presburger.Unsat:
 			return k/2 + 1
 		case presburger.Unknown: // what is large is left out, which only weakens what is known
@@ -1792,6 +1801,27 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 	}
 	return 0
 }
+
+// opened is fs, the negated claim last, without its closed hypotheses. A hypothesis with no free symbol is a factor of its own
+// (presburger.SatisfiesAll), so it refutes the claim's negation only by being unsatisfiable itself, Γ inconsistent, which a
+// sound fact never is: a table's elements' ∀ is one. Dropping a hypothesis weakens Γ, so it is sound, and it loses only a
+// refutation by an inconsistent Γ, a refused program's later claim. Deciding one, a ∀ over a table's remainders, ran the
+// Omega test past any budget beside a claim over a host's fact (golibcbc-2026-12-09). PlantClosedHypsDecided keeps them.
+func opened(fs []*presburger.Formula) []*presburger.Formula {
+	if PlantClosedHypsDecided || len(fs) == 0 {
+		return fs
+	}
+	out := make([]*presburger.Formula, 0, len(fs))
+	for _, f := range fs[:len(fs)-1] {
+		if len(f.Free()) > 0 {
+			out = append(out, f)
+		}
+	}
+	return append(out, fs[len(fs)-1])
+}
+
+// PlantClosedHypsDecided decides a claim's closed hypotheses with it, as before (TestAClosedHypothesisIsNotDecided).
+var PlantClosedHypsDecided bool
 
 // last is the hypotheses with the first, the negated claim, at the end, where the decision reads it.
 func last(fs []*presburger.Formula) []*presburger.Formula {

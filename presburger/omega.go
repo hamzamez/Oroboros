@@ -73,7 +73,30 @@ var (
 
 // Satisfiable decides whether the conjunction of cs has a solution in ℤ.
 func Satisfiable(cs []Constraint) (r Result) {
-	s := &solver{budget: Budget, rows: RowBudget}
+	return satisfiable(cs, &pool{steps: Budget, rows: RowBudget})
+}
+
+// A pool is what one decision may still spend: the Omega test's steps and its shadows' rows. A decision's search asks the
+// Omega test at each of its leaves, and each leaf draws on the decision's one pool, so the decision's work is bounded by it,
+// not by the number of leaves times a leaf's budget (Budget², 4·10¹⁰ steps: a closed ∀ of two remainders beside a claim
+// over a host's fact did not end, golibcbc-2026-12-09). PlantLeafBudgetFresh gives each leaf a pool of its own, as before.
+type pool struct {
+	steps int
+	rows  int
+}
+
+// PlantLeafBudgetFresh gives each leaf of a decision's search a full budget of its own (TestADecisionsWorkIsBounded).
+var PlantLeafBudgetFresh bool
+
+// satisfiable is Satisfiable drawing on pl, which it leaves at what is left.
+func satisfiable(cs []Constraint, pl *pool) (r Result) {
+	if PlantLeafBudgetFresh {
+		pl = &pool{steps: Budget, rows: RowBudget}
+	}
+	s := &solver{budget: pl.steps, rows: pl.rows}
+	defer func() {
+		pl.steps, pl.rows = s.budget, s.rows
+	}()
 	defer func() {
 		if e := recover(); e != nil {
 			if e == errOverflow || e == errBudget {

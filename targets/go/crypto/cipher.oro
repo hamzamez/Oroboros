@@ -19,18 +19,27 @@
 // len(src), so it is not pure, and a second stream from the same start undoes the first (x ⊕ K ⊕ K = x). CTR's keystream is
 // E_k of the counter blocks from its iv, a block of b bytes.
 //
-// WHAT IS NOT DECLARED: CBC and the other block modes, CFB and OFB (deprecated), the GCM constructors of another nonce
-// or tag size and of a random nonce, StreamReader and StreamWriter, until a program needs them.
+// A BLOCK MODE is a fold of E_k over the blocks, its state a block. CBC's encrypter is cᵢ = E_k(pᵢ ⊕ cᵢ₋₁) with c₋₁ the iv,
+// its decrypter pᵢ = D_k(cᵢ) ⊕ cᵢ₋₁, so the decrypter after the encrypter of one iv is the identity. CryptBlocks(dst, src)
+// folds over src's whole blocks and keeps the last as the next call's state: a monoid action, two calls over a ++ b the
+// one call over the whole. src owes a whole number of blocks, len(src) mod b = 0, b the mode's block size, the block's
+// (`modes`, a fact the host gives, ADR 0200). CBC is MALLEABLE, a law of the construction: a difference Δ in cⱼ garbles
+// pⱼ and is exactly the difference of pⱼ₊₁, every other block as it was. The iv is copied by the constructor, not kept.
+//
+// WHAT IS NOT DECLARED: CFB and OFB (deprecated), the GCM constructors of another nonce or tag size and of a random
+// nonce, StreamReader and StreamWriter, until a program needs them.
 module go/crypto/cipher {
     use result
     pub set Block = host "cipher.Block"
     pub set AEAD = host "cipher.AEAD"
     pub set Stream = host "cipher.Stream"
+    pub set BlockMode = host "cipher.BlockMode"
 
     // the facts only the host gives (ADR 0200): a block's size, an AEAD's nonce length and its overhead
     pub spec blocks(b ∈ Block) (1..2^63-1)
     pub spec nonces(a ∈ AEAD) (0..2^63-1)
     pub spec overhead(a ∈ AEAD) (0..2^63-1)
+    pub spec modes(m ∈ BlockMode) (1..2^63-1)
 
     pub fn NewGCM(b ∈ Block) (result.result(AEAD, error)) pure {
         host expr "cipher.NewGCM(${b})" import "crypto/cipher"
@@ -39,6 +48,21 @@ module go/crypto/cipher {
         host expr "cipher.NewCTR(${b}, ${iv})" import "crypto/cipher"
     }
 
+    pub fn NewCBCEncrypter(b ∈ Block, iv ∈ Array(0..255)) (m ∈ BlockMode) where len(iv) == blocks(b)
+            ensure modes(m) == blocks(b) && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCBCEncrypter(${b}, ${iv})" import "crypto/cipher"
+    }
+    pub fn NewCBCDecrypter(b ∈ Block, iv ∈ Array(0..255)) (m ∈ BlockMode) where len(iv) == blocks(b)
+            ensure modes(m) == blocks(b) && iv' == iv && iv' ↦ _ {
+        host expr "cipher.NewCBCDecrypter(${b}, ${iv})" import "crypto/cipher"
+    }
+    module BlockMode {
+        pub fn BlockSize(self ∈ BlockMode) (r ∈ 1..2^63-1) pure ensure r == `go/crypto/cipher`.modes(self) { host expr "${self}.BlockSize()" }
+        pub fn CryptBlocks(self ∈ BlockMode, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) ()
+                where len(src) % `go/crypto/cipher`.modes(self) == 0 && len(dst) >= len(src) ensure src' == src && src' ↦ _ {
+            host stmt "${self}.CryptBlocks(${dst}, ${src})"
+        }
+    }
     module Block {
         pub fn BlockSize(self ∈ Block) (r ∈ 1..2^63-1) pure ensure r == `go/crypto/cipher`.blocks(self) { host expr "${self}.BlockSize()" }
         pub fn Encrypt(self ∈ Block, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) ()

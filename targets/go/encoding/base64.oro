@@ -82,7 +82,8 @@ module go/encoding/base64 {
                 (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base64"
         }
-        pub fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
+        // its own buffer, converted: it keeps no part of src (src/encoding/base64: make, Encode, string)
+        pub fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure ensure src' ↦ _ {
             host expr "${self}.EncodeToString(${src})" import "encoding/base64"
         }
         // A PARTIAL SUCCESS: the bytes decoded before a bad one come with the error.

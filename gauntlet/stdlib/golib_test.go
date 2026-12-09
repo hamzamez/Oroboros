@@ -1852,6 +1852,66 @@ func cipherReference() []string {
 		cipher.NewCTR(b, iv).XORKeyStream(x, s)
 		cipher.NewCTR(b, iv).XORKeyStream(y, x)
 		p(hex.EncodeToString(x), bytes.Equal(y, s))
+		// cbc: Go's modes against the fold written from Encrypt alone
+		civ, p4 := make([]byte, 16), make([]byte, 64)
+		for k := range 16 {
+			civ[k] = byte(3 * k)
+		}
+		for k := range 64 {
+			p4[k] = byte((7*k + 1) % 256)
+		}
+		cc := make([]byte, 64)
+		cipher.NewCBCEncrypter(b, civ).CryptBlocks(cc, p4)
+		o, prev := make([]byte, 64), civ
+		for i := range 4 {
+			xb := make([]byte, 16)
+			for k := range 16 {
+				xb[k] = p4[16*i+k] ^ prev[k]
+			}
+			b.Encrypt(o[16*i:16*i+16], xb)
+			prev = o[16*i : 16*i+16]
+		}
+		cq := make([]byte, 64)
+		cipher.NewCBCDecrypter(b, civ).CryptBlocks(cq, cc)
+		halves := cipher.NewCBCEncrypter(b, civ)
+		h1, h2 := make([]byte, 32), make([]byte, 32)
+		halves.CryptBlocks(h1, p4[:32])
+		halves.CryptBlocks(h2, p4[32:])
+		p(hex.EncodeToString(cc), bytes.Equal(o, cc), bytes.Equal(cq, p4), hex.EncodeToString(h1)+hex.EncodeToString(h2) == hex.EncodeToString(cc))
+		cbent := bytes.Clone(cc)
+		cbent[19] ^= 64
+		cr := make([]byte, 64)
+		cipher.NewCBCDecrypter(b, civ).CryptBlocks(cr, cbent)
+		flip := bytes.Clone(p4[32:48])
+		flip[3] ^= 64
+		p(bytes.Equal(cr[:16], p4[:16]), !bytes.Equal(cr[16:32], p4[16:32]), bytes.Equal(cr[32:48], flip), bytes.Equal(cr[48:], p4[48:]))
+		// counter: CTR's keystream against E of the counter blocks
+		iv2 := make([]byte, 16)
+		for k := range 16 {
+			if k >= 14 {
+				iv2[k] = 255
+			} else {
+				iv2[k] = byte(k)
+			}
+		}
+		counter := func(i int) []byte {
+			out, carry := make([]byte, 16), i
+			for k := 15; k >= 0; k-- {
+				t := int(iv2[k]) + carry
+				out[k], carry = byte(t%256), t/256
+			}
+			return out
+		}
+		cmsg := []byte("forty bytes of a message, not a block's")
+		xs := make([]byte, len(cmsg))
+		cipher.NewCTR(b, iv2).XORKeyStream(xs, cmsg)
+		csame := true
+		for j := range cmsg {
+			ks := make([]byte, 16)
+			b.Encrypt(ks, counter(j/16))
+			csame = csame && xs[j] == cmsg[j]^ks[j%16]
+		}
+		p(len(cmsg), hex.EncodeToString(counter(1)), csame)
 		key, nonce := make([]byte, 32), make([]byte, 12)
 		kn, _ := crand.Read(key)
 		vn, _ := crand.Read(nonce)

@@ -63,7 +63,7 @@ export fn main() {
 // that place compiles (TestAnObserverReadsALiveBufferBeforeItsNextStore).
 func TestALiveBufferIsRefusedWhereNoObserverStands(t *testing.T) {
 	for what, call := range map[string]string{
-		"a string result":         `fmt.Println(hex.EncodeToString(b))`,
+		"a string result":         `fmt.Println(hex.Dump(b))`, // one stating no `src' ↦ _` (EncodeToString states it since golibcbc-2026-12-09)
 		"an impure call":          `ignore(os.WriteFile("x", b, 384))`,
 		"a write-borrow's source": `{ var d := array { 0 : _ ∈ 0..7 }; ignore(hex.Encode(d, b)) }`,
 	} {

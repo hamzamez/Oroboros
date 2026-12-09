@@ -1,0 +1,60 @@
+package eval_test
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"oroboros/emit"
+	"oroboros/ir"
+)
+
+// golibcbc-2026-12-09's two rules, each by the program that needed it:
+//
+//   - A REMAINDER OF UNKNOWNS IS A FUNCTION OF THEM: CryptBlocks owes len(src) % modes(m) == 0, and a guard
+//     `len(p) % BlockSize(m) == 0`, with BlockSize's `ensure r == modes(self)`, establishes it, the two remainders one value by
+//     congruence. PlantQuotientOpaque keys each by its text, and the guard proves nothing.
+//   - A PURE CALL THAT KEEPS NOTHING GIVES ITS TABLE BACK: hex.EncodeToString states `ensure src' ↦ _` and purity says src' ==
+//     src, so a buffer read by it twice is the program's still. PlantPureNotUnwritten asks a pure declaration for the claim the
+//     loader refuses it, and the second read is refused as a use after the buffer was handed on.
+func TestAGuardOwesARemainderAndAPureCallGivesBack(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "cbc.oro")
+	if err := os.WriteFile(src, []byte(`use go/crypto/aes
+use go/crypto/cipher
+use go/crypto/cipher/Block as blk
+use go/crypto/cipher/BlockMode as bm
+use go/encoding/hex
+use go/fmt
+use result
+
+export fn main() {
+    b = case aes.NewCipher(array { k : k ∈ 0..15 }) { result.'ok(b) -> b; result.'err(e) -> abandon("a key") }
+    if blk.BlockSize(b) == 16 {
+        p = array { (7 * k + 1) % 256 : k ∈ 0..63 }
+        m = cipher.NewCBCEncrypter(b, array { 3 * k : k ∈ 0..15 })
+        var c := array { 0 : k ∈ 0..63 }
+        if len(p) % bm.BlockSize(m) == 0 { bm.CryptBlocks(m, c, p) }
+        fmt.Println(hex.EncodeToString(c), hex.EncodeToString(c))
+    }
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
+		t.Fatalf("the guarded CBC program: %v; want it compiled", err)
+	}
+	ir.PlantQuotientOpaque = true
+	_, err := compileWith("go", src, "", "gen", false, nil)
+	ir.PlantQuotientOpaque = false
+	if err == nil || !strings.Contains(err.Error(), "CryptBlocks requires len(src) %") {
+		t.Errorf("PlantQuotientOpaque: %v; want CryptBlocks' remainder refused, the guard's not its", err)
+	}
+	emit.PlantPureNotUnwritten = true
+	_, err = compileWith("go", src, "", "gen", false, nil)
+	emit.PlantPureNotUnwritten = false
+	if err == nil || !strings.Contains(err.Error(), "used after it has already been handed on") {
+		t.Errorf("PlantPureNotUnwritten: %v; want the second read refused, the buffer handed on", err)
+	}
+}

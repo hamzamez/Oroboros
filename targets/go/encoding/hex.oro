@@ -73,7 +73,8 @@ module go/encoding/hex {
     }
 
     // H to text. Allocates its own storage and writes nothing it was handed.
-    pub fn EncodeToString(src ∈ Array(0..255)) (String) pure {
+    // its own buffer, converted: it keeps no part of src (src/encoding/hex: make, Encode, string)
+    pub fn EncodeToString(src ∈ Array(0..255)) (String) pure ensure src' ↦ _ {
         host expr "hex.EncodeToString(${src})" import "encoding/hex"
     }
 

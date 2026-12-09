@@ -4,13 +4,15 @@ package presburger
 
 import "oroboros/core"
 
-// 9 planted faults, registered so that a memo can key on the active ones.
+// 11 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("presburger", map[string]any{
+		"PlantClosedUnmemoized":  &PlantClosedUnmemoized,
 		"PlantConstantWord":      &PlantConstantWord,
 		"PlantCooperNoBounds":    &PlantCooperNoBounds,
 		"PlantDisequalityOpaque": &PlantDisequalityOpaque,
 		"PlantFactorOpen":        &PlantFactorOpen,
+		"PlantLeafBudgetFresh":   &PlantLeafBudgetFresh,
 		"PlantMemoKeyShort":      &PlantMemoKeyShort,
 		"PlantParallelTouching":  &PlantParallelTouching,
 		"PlantRelevanceOff":      &PlantRelevanceOff,

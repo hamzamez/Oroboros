@@ -68,7 +68,8 @@ module go/encoding/base32 {
                 (dst' ∈ Array(0..255) linear) ensure len(dst') >= len(dst) && src' == src {
             host expr "${self}.AppendEncode(${dst}, ${src})" import "encoding/base32"
         }
-        pub fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure {
+        // its own buffer, converted: it keeps no part of src (src/encoding/base32: make, Encode, string)
+        pub fn EncodeToString(self ∈ Encoding, src ∈ Array(0..255)) (String) pure ensure src' ↦ _ {
             host expr "${self}.EncodeToString(${src})" import "encoding/base32"
         }
         pub fn Decode(self ∈ Encoding, dst ∈ Array(0..255) linear, src ∈ Array(0..255))

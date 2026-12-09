@@ -19,7 +19,7 @@ func TestAContextsMemoIsBounded(t *testing.T) {
 		for i := 0; i < 50; i++ {
 			x := Var(fmt.Sprintf("x%d", i))
 			// x ≥ i and x ≤ i − (i mod 2): unsatisfiable for odd i, satisfiable for even
-			f := []*Formula{Ge(x.Add(Const(int64(i)), -1)), Ge(Const(int64(i - i%2)).Add(x, -1))}
+			f := []*Formula{Ge(x.Add(Const(int64(i)), -1)), Ge(Const(int64(i-i%2)).Add(x, -1))}
 			rs = append(rs, c.Quick(f))
 		}
 		return len(c.memo), rs

@@ -8,6 +8,11 @@
 //   gcm      Open ∘ Seal is the identity, len(Seal(v, p, a)) = len(p) + Overhead, and a changed ciphertext or associated
 //            data fails
 //   ctr      a keystream from one iv, applied twice, is the identity
+//   cbc      CBC is the fold cᵢ = E(pᵢ ⊕ cᵢ₋₁) from the iv, written here from Encrypt alone; the decrypter inverts it; two
+//            calls over the halves are one over the whole (a monoid action); a difference Δ in c₁ garbles p₁, is exactly
+//            p₂'s, and leaves p₀ and p₃ as they were (malleability)
+//   counter  CTR's keystream is E of the counter blocks iv, iv + 1, … added big-endian over the whole block, written here
+//            from Encrypt alone, an iv whose last two bytes carry, a message ending inside a block
 //   random   crypto/rand fills a buffer whole: a key and a nonce no one chose, sealed and opened; a text of 26 or more
 //            bytes, and two texts apart
 use go/crypto/aes
@@ -16,6 +21,7 @@ use go/crypto/cipher
 use go/crypto/cipher/Block as blk
 use go/crypto/cipher/AEAD as ae
 use go/crypto/cipher/Stream as st
+use go/crypto/cipher/BlockMode as bm
 use go/encoding/hex
 use go/fmt
 use result
@@ -32,6 +38,27 @@ fn size(n ∈ 0..64) {
 fn opened(a ∈ cipher.AEAD, v ∈ Array(0..255), c ∈ Array(0..255), ad ∈ Array(0..255), p ∈ Array(0..255)) where len(v) == cipher.nonces(a) {
     var q := utf8_encode("")
     case ae.Open(a, q, v, c, ad) { result.'ok(u) -> fmt.Println("opened", hex.EncodeToString(q) == hex.EncodeToString(p)); result.'err(e) -> fmt.Println(e) }
+}
+
+// the counter block iv + i, big-endian over its 16 bytes
+fn counter(iv ∈ Array(0..255), i ∈ 0..255) where len(iv) == 16 {
+    var out := array { 0 : k ∈ 0..15 }
+    loop k = 15, c = i {
+        k < 0 -> ()
+        else -> {
+            t = iv[k] + c
+            out[k] := t % 256
+            again(k - 1, t / 256)
+        }
+    }
+    out
+}
+
+// one block of b's E applied to x
+fn encrypted(b ∈ cipher.Block, x ∈ Array(0..255)) where len(x) == 16 && cipher.blocks(b) == 16 {
+    var e := array { 0 : k ∈ 0..15 }
+    blk.Encrypt(b, e, x)
+    e
 }
 
 export fn main() {
@@ -82,6 +109,71 @@ export fn main() {
         var y := array { 0 : k ∈ 0..len(msg) - 1 }
         st.XORKeyStream(cipher.NewCTR(b, iv), y, x)
         fmt.Println(hex.EncodeToString(x), hex.EncodeToString(y) == hex.EncodeToString(msg))
+    }
+
+    // cbc
+    if n == 16 {
+        iv = array { 3 * k : k ∈ 0..15 }
+        p4 = array { (7 * k + 1) % 256 : k ∈ 0..63 }
+        enc = cipher.NewCBCEncrypter(b, iv)
+        var c := array { 0 : k ∈ 0..63 }
+        if len(p4) % bm.BlockSize(enc) == 0 { bm.CryptBlocks(enc, c, p4) }
+        var o := array { 0 : k ∈ 0..63 }
+        loop i = 0 {
+            i >= 4 -> ()
+            else -> {
+                var x := array { 0 : k ∈ 0..15 }
+                loop k = 0 {
+                    k >= 16 -> ()
+                    else -> { x[k] := p4[16 * i + k] ⊕ (if i == 0 { iv[k] } else { o[16 * i - 16 + k] }); again(k + 1) }
+                }
+                e = encrypted(b, x)
+                loop k = 0 {
+                    k >= 16 -> ()
+                    else -> { o[16 * i + k] := e[k]; again(k + 1) }
+                }
+                again(i + 1)
+            }
+        }
+        var q := array { 0 : k ∈ 0..63 }
+        dec = cipher.NewCBCDecrypter(b, iv)
+        if len(c) % bm.BlockSize(dec) == 0 { bm.CryptBlocks(dec, q, c) }
+        halves = cipher.NewCBCEncrypter(b, iv)
+        var h1 := array { 0 : k ∈ 0..31 }
+        var first := array { p4[k] : k ∈ 0..31 }
+        if len(first) % bm.BlockSize(halves) == 0 { bm.CryptBlocks(halves, h1, first) }
+        var h2 := array { 0 : k ∈ 0..31 }
+        var second := array { p4[32 + k] : k ∈ 0..31 }
+        if len(second) % bm.BlockSize(halves) == 0 { bm.CryptBlocks(halves, h2, second) }
+        fmt.Println(hex.EncodeToString(c), hex.EncodeToString(o) == hex.EncodeToString(c), hex.EncodeToString(q) == hex.EncodeToString(p4),
+            hex.EncodeToString(h1) ++ hex.EncodeToString(h2) == hex.EncodeToString(c))
+        var bent := array { c[k] : k ∈ 0..63 }
+        bent[19] := c[19] ⊕ 64
+        var r := array { 0 : k ∈ 0..63 }
+        dec2 = cipher.NewCBCDecrypter(b, iv)
+        if len(bent) % bm.BlockSize(dec2) == 0 { bm.CryptBlocks(dec2, r, bent) }
+        (same0, diff1, flip2, same3) = loop k = 0, s0 = true, d1 = false, f2 = true, s3 = true {
+            k >= 16 -> (s0, d1, f2, s3)
+            else -> again(k + 1, s0 && r[k] == p4[k], d1 || r[16 + k] != p4[16 + k],
+                f2 && r[32 + k] == (if k == 3 { p4[32 + k] ⊕ 64 } else { p4[32 + k] }), s3 && r[48 + k] == p4[48 + k])
+        }
+        fmt.Println(same0, diff1, flip2, same3)
+    }
+
+    // counter
+    if n == 16 {
+        iv2 = array { if k >= 14 { 255 } else { k } : k ∈ 0..15 }
+        msg = utf8_encode("forty bytes of a message, not a block's")
+        var x := array { 0 : k ∈ 0..len(msg) - 1 }
+        st.XORKeyStream(cipher.NewCTR(b, iv2), x, msg)
+        k0 = encrypted(b, counter(iv2, 0))
+        k1 = encrypted(b, counter(iv2, 1))
+        k2 = encrypted(b, counter(iv2, 2))
+        same = loop j = 0, ok = true {
+            j >= len(msg) -> ok
+            else -> again(j + 1, ok && x[j] == msg[j] ⊕ (if j < 16 { k0[j] } else if j < 32 { k1[j - 16] } else { k2[j - 32] }))
+        }
+        fmt.Println(len(msg), hex.EncodeToString(counter(iv2, 1)), same)
     }
 
     // random

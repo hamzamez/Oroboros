@@ -28,6 +28,7 @@ import (
 	"math/big"
 	"sort"
 	"strings"
+	"sync"
 )
 
 // Lin is the linear term Σ Coef[x]·x + K.
@@ -270,7 +271,7 @@ func SatisfiesAll(fs []*Formula) Result {
 			// verdict of a program accepted rests on it (no false sentence is
 			// in its Γ), so it has no planted fault; a refused program's later
 			// claims, decided with the false one in Γ, took 26 s and take 5
-			switch Satisfies(Not(And(classes[r]...))) {
+			switch closedVerdict(Not(And(classes[r]...))) {
 			case Unsat:
 				res = Sat
 			case Sat:
@@ -291,6 +292,28 @@ func SatisfiesAll(fs []*Formula) Result {
 	}
 	return Sat
 }
+
+// closedVerdict is Satisfies of a sentence, memoized by its text: a sentence's verdict is a function of the sentence
+// alone, so a closed hypothesis every claim of a program carries (a table's elements, a remainder's bounds) is decided once a
+// process, where it was decided again at every claim and try (golibcbc-2026-12-09). PlantClosedUnmemoized decides it each
+// time, as before.
+func closedVerdict(f *Formula) Result {
+	if PlantClosedUnmemoized {
+		return Satisfies(f)
+	}
+	key := f.String()
+	if r, ok := closedMemo.Load(key); ok {
+		return r.(Result)
+	}
+	r := Satisfies(f)
+	closedMemo.Store(key, r)
+	return r
+}
+
+var closedMemo sync.Map
+
+// PlantClosedUnmemoized decides a closed factor at every question (TestAClosedFactorIsDecidedOnce).
+var PlantClosedUnmemoized bool
 
 // PlantDisequalityOpaque reads ¬(T = 0) as nothing known, not T > 0 ∨ T < 0 (emit's
 // TestTheLanguagesNotEqualIsADisequality).
@@ -347,7 +370,7 @@ func Satisfies(f *Formula) (r Result) {
 			panic(e)
 		}
 	}()
-	d := &decider{}
+	d := &decider{work: &pool{steps: DecisionBudget, rows: RowBudget}}
 	g := d.nnf(f, false)
 	g = d.skolem(g)
 	g = d.qe(g)
@@ -491,6 +514,7 @@ func (d *decider) search(pending []*Formula, lits []*Formula) Result {
 type decider struct {
 	n     int
 	steps int
+	work  *pool             // what the Omega test may still spend across the search's leaves
 	memo  map[string]Result // satWith's answers, by the conjunction's literals
 	lits  map[*Formula]litInfo
 }
@@ -992,8 +1016,14 @@ func (d *decider) sat(lits []*Formula) Result {
 			panic(fmt.Sprintf("presburger: a literal of kind %d", a.Kind))
 		}
 	}
-	return Satisfiable(cs)
+	if d.work == nil {
+		return Satisfiable(cs)
+	}
+	return satisfiable(cs, d.work)
 }
+
+// DecisionBudget bounds the Omega test's steps over one decision's leaves, all of them together.
+var DecisionBudget = 4 * Budget
 
 func sign(a int64) int64 {
 	if a < 0 {

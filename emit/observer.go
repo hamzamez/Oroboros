@@ -93,9 +93,17 @@ func (tg *Target) Observes(p Prim, i int) bool { return tg.observes(p, i) }
 // buffer there is a read, as at a pure observer. The theorem is the frame rule's: the
 // post holds x ↦ v, so no result and no state of the host's holds a part of x, and
 // ADR 0069's premises (pure, every result a scalar) are one way to have it.
+//
+// A PURE call writes nothing (ADR 0010), so x' == x is its meaning, and the loader refuses the claim written out
+// (unwritten.go): a pure declaration's `ensure x' ↦ _` is the whole triple. PlantPureNotUnwritten asks a pure one for the
+// claim it may not write, so it never gives a table back (TestAPureCallThatKeepsNothingGivesItsTableBack).
 func (p Prim) givesBack(i int) bool {
-	return i < len(p.Names) && p.Unwritten[p.Names[i]] && p.Back[p.Names[i]] && !PlantGivenBackConsumed
+	unwritten := i < len(p.Names) && (p.Unwritten[p.Names[i]] || p.Pure && !PlantPureNotUnwritten)
+	return unwritten && p.Back[p.Names[i]] && !PlantGivenBackConsumed
 }
+
+// PlantPureNotUnwritten reads a pure declaration's table as written unless it says otherwise, which it may not.
+var PlantPureNotUnwritten bool
 
 // PlantGivenBackConsumed takes a live buffer given to a call that gives it back as
 // handed on, as before: a buffer is then written to a file once

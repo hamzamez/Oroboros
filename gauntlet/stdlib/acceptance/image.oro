@@ -1,0 +1,92 @@
+// ACCEPTANCE: image, image/color and image/png, declared BY HAND (targets/go/image.oro, targets/go/image/).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the expected output is imageReference in
+// golib_test.go.
+//
+//   rect      Rect is the canonical form of a box: its corners ordered, Dx and Dy its sides, a box of no width empty
+//   store     SetRGBA then RGBAAt is the colour stored, another point is as it was, outside the box nothing is stored
+//   embed     a colour's 16-bit RGBA repeats its bytes, x ↦ 257·x
+//   png       Decode ∘ Encode is the identity on the colours: a Mandelbrot set, drawn in integer fixed point, read back
+use go/image
+use go/image/RGBAImage as rgba
+use go/image/Rectangle as rect
+use go/image/Image as img
+use go/image/color
+use go/image/color/RGBA as c8
+use go/image/color/Color as col
+use go/image/png
+use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+use result
+
+w = 48
+h = 32
+s = 4096
+
+// the escape time of c = (cx, cy)/s under z ↦ z² + c, at most 32, in fixed point with s the unit
+fn escape(cx ∈ -8192..4096, cy ∈ -4096..4096) (0..32) {
+    loop i = 0, x = 0, y = 0 {
+        i >= 32 || x * x + y * y > 4 * s * s -> i
+        else -> again(i + 1, (x * x - y * y) / s + cx, 2 * x * y / s + cy)
+    }
+}
+
+fn shade(n ∈ 0..32) { color.Of(n * 7, n * 7, 255 - n * 7, 255) }
+
+export fn main() {
+    // rect
+    a = image.Rect(3, 2, 0, 0)
+    fmt.Println(rect.Dx(a), rect.Dy(a), rect.Eq(a, image.Rect(0, 0, 3, 2)), rect.Empty(image.Rect(1, 1, 1, 5)))
+    // store
+    m = image.NewRGBA(a)
+    rgba.SetRGBA(m, 1, 1, color.Of(10, 20, 30, 255))
+    rgba.SetRGBA(m, 7, 7, color.Of(1, 1, 1, 1))
+    c = rgba.RGBAAt(m, 1, 1)
+    z = rgba.RGBAAt(m, 0, 0)
+    out = rgba.RGBAAt(m, 7, 7)
+    fmt.Println(c8.R(c), c8.G(c), c8.B(c), c8.A(c), c8.A(z), c8.R(out), c8.A(out), rgba.Opaque(m))
+    // embed
+    (r, g, b, al) = c8.RGBA(color.Of(1, 128, 255, 0))
+    fmt.Println(r, g, b, al)
+    // png
+    p = image.NewRGBA(image.Rect(0, 0, w, h))
+    loop y = 0 {
+        y >= h -> ()
+        else -> {
+            loop x = 0 {
+                x >= w -> ()
+                else -> {
+                    rgba.SetRGBA(p, x, y, shade(escape(x * 3 * s / w - 2 * s, y * 2 * s / h - s)))
+                    again(x + 1)
+                }
+            }
+            again(y + 1)
+        }
+    }
+    sink = bytes.NewBufferString("")
+    case png.Encode(sink, p) {
+        result.'ok(_) -> {
+            n = buf.Len(sink)
+            case png.Decode(sink) {
+                result.'ok(q) -> {
+                    same = loop y = 0, ok = true {
+                        y >= h -> ok
+                        else -> again(y + 1, loop x = 0, k = ok {
+                            x >= w -> k
+                            else -> {
+                                (r1, g1, b1, a1) = col.RGBA(rgba.At(p, x, y))
+                                (r2, g2, b2, a2) = col.RGBA(img.At(q, x, y))
+                                again(x + 1, k && r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2)
+                            }
+                        })
+                    }
+                    bq = img.Bounds(q)
+                    fmt.Println(n > 0, rect.Dx(bq), rect.Dy(bq), same)
+                }
+                result.'err(e) -> fmt.Println("decode", "err")
+            }
+        }
+        result.'err(e) -> fmt.Println("encode", "err")
+    }
+}

@@ -773,6 +773,7 @@ func acceptance() map[string]accept {
 		"compress":      {host: "go", target: "go", layer: "tg", flags: checked, want: compressReference()},
 		"log":           {host: "go", target: "go", layer: "tg", flags: checked, want: logReference()},
 		"exec-user":     {host: "go", target: "go", layer: "tg", flags: checked, want: execUserReference()},
+		"image":         {host: "go", target: "go", layer: "tg", flags: checked, want: imageReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),

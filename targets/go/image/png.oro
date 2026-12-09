@@ -1,0 +1,16 @@
+// image/png, DECLARED BY HAND. Read off src/image/png in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. PNG is a code E from images to byte strings, and Decode its left inverse on E's image, D ∘ E = id up to the
+// colour model: Decode reads back an image whose every pixel is the colour E was given, as Color's 16-bit RGBA says (an
+// opaque RGBA image may come back as another type, an NRGBA or a Gray, with the same colours). Off E's image D fails with a
+// FormatError. Encode writes the whole image or fails with the Writer's error; it is a function of the pixels alone at Go's
+// default compression, so equal images encode to equal bytes.
+//
+// WHAT IS NOT DECLARED: the Encoder with its CompressionLevel and buffer pool, DecodeConfig, and the error types as types.
+module go/image/png {
+    use result
+    pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image) (result.result((), error)) {
+        host expr "png.Encode(${w}, ${m})" import "image/png"
+    }
+    pub fn Decode(r ∈ `go/io`.Reader) (result.result(`go/image`.Image, error)) { host expr "png.Decode(${r})" import "image/png" }
+}

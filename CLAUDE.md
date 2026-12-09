@@ -133,7 +133,7 @@ freq's claims' prover, 44%): ~~first an instance stored once a machine~~ done ([
 a disk store keyed by the build ID, the target's digest, the faults and switches, each entry with the modules its build read;
 the 3ⁿ program 26.9 → 2.4 s warm, the slowest tests 2.2×); Houdini's variable-grained cone set down, not exact
 (compiletime-research §5: the candidates' language is not closed under projection; a net would keep verdicts for at most 12% of
-freq); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
+freq); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method (begun: [golibimage](gauntlet/results/golibimage-2026-12-09.md), image, image/color and image/png by a Mandelbrot PNG; then, hamza 2026-12-09, "research note then build": a Go array `[N]T` at a host boundary, the 12 closure templates of an array result, the set of tables of a fixed length); 3. Q, `-timing`
 before the next assessment. Deliberately not next: a target's claims checked by a test (13.5% of twosum's compile with the
 realizations' staging, decided once a compile already, and per constant since keystride), TinyRetroPad's template as data, a
 kept definition returning a table, `decimal` of a constant integer, K(ℕ\*)'s memo by plant, `sort.by`'s `ensure`, G3's two
@@ -1061,8 +1061,8 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   and its checksums, `hash/maphash`, the crypto digests, `crypto/subtle`, `bytes`, `strings`, `io`,
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
-  level. A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 1,654 of the coverage tool's 1,983 names in 52 packages, 83.4%; Win32 by header, 126 declarations in 19
+  level, and `image`, `image/color`, `image/png` begun by a program ([golibimage](gauntlet/results/golibimage-2026-12-09.md): a Mandelbrot set written as a PNG, 13 of their 274 names). A package variable and a constant are checked against Go's manifest
+  (golib-tables, golib-time); 1,675 of the coverage tool's 2,257 names in 55 packages, 74.2% (1,662 of 1,983 in 52, 83.8%, before the image packages entered); Win32 by header, 126 declarations in 19
   headers checked against their prototypes, 10 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-12-01). The portable `os` (`lib/os.oro`) runs
   on Go, JavaScript and Java with one output.

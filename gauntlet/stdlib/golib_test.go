@@ -31,6 +31,9 @@ import (
 	"hash/fnv"
 	"hash/maphash"
 	"html"
+	"image"
+	"image/color"
+	"image/png"
 	"io"
 	"io/fs"
 	"log"
@@ -1640,5 +1643,55 @@ func execUserReference() []string {
 		} else {
 			p("found")
 		}
+	})
+}
+
+// imageReference is acceptance/image.oro's expected output: the same sections in Go.
+func imageReference() []string {
+	return lines(func(p func(a ...any)) {
+		a := image.Rect(3, 2, 0, 0)
+		p(a.Dx(), a.Dy(), a.Eq(image.Rect(0, 0, 3, 2)), image.Rect(1, 1, 1, 5).Empty())
+		m := image.NewRGBA(a)
+		m.SetRGBA(1, 1, color.RGBA{10, 20, 30, 255})
+		m.SetRGBA(7, 7, color.RGBA{1, 1, 1, 1})
+		c, z, out := m.RGBAAt(1, 1), m.RGBAAt(0, 0), m.RGBAAt(7, 7)
+		p(c.R, c.G, c.B, c.A, z.A, out.R, out.A, m.Opaque())
+		r, g, b, al := color.RGBA{1, 128, 255, 0}.RGBA()
+		p(r, g, b, al)
+		const w, h, s = 48, 32, 4096
+		escape := func(cx, cy int) int {
+			i, x, y := 0, 0, 0
+			for i < 32 && x*x+y*y <= 4*s*s {
+				i, x, y = i+1, (x*x-y*y)/s+cx, 2*x*y/s+cy
+			}
+			return i
+		}
+		pic := image.NewRGBA(image.Rect(0, 0, w, h))
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				n := escape(x*3*s/w-2*s, y*2*s/h-s)
+				pic.SetRGBA(x, y, color.RGBA{uint8(n * 7), uint8(n * 7), uint8(255 - n*7), 255})
+			}
+		}
+		var sink bytes.Buffer
+		if err := png.Encode(&sink, pic); err != nil {
+			p("encode", "err")
+			return
+		}
+		n := sink.Len()
+		q, err := png.Decode(&sink)
+		if err != nil {
+			p("decode", "err")
+			return
+		}
+		same := true
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				r1, g1, b1, a1 := pic.At(x, y).RGBA()
+				r2, g2, b2, a2 := q.At(x, y).RGBA()
+				same = same && r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2
+			}
+		}
+		p(n > 0, q.Bounds().Dx(), q.Bounds().Dy(), same)
 	})
 }

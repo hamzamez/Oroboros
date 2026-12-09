@@ -1,0 +1,47 @@
+// image, DECLARED BY HAND. Read off src/image in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An image is a function from a rectangle of ℤ² to colours. A Rectangle is the box [x₀, x₁) × [y₀, y₁), and
+// `image.Rect` its canonical form: it orders each pair, so Rect(2, 3, 0, 0) is Rect(0, 0, 2, 3), and Dx = x₁ − x₀, Dy = y₁ − y₀.
+// An RGBA image is that function stored as a table: its Pix is [0, 4·Dx·Dy) → 0..255, the pixel at (x, y) the four bytes from
+// 4·((y − y₀)·Dx + (x − x₀)), so SetRGBA and RGBAAt are a store and a read of that table, McCarthy's read over write:
+// RGBAAt(x, y) after SetRGBA(x, y, c) is c, and another point is as it was. Outside the rectangle a SetRGBA does nothing and an
+// RGBAAt answers the zero colour: the function extended by 0. A fresh image is that 0 everywhere, transparent black.
+//
+// No call on an RGBA is pure: the image is state, read and written in place. Bounds of an image, and Dx and Dy of a rectangle,
+// are.
+//
+// NAMES. Go's *image.RGBA is RGBAImage here: image/color is image's child in the module tree (ADR 0166), and its RGBA, the
+// colour, may not shadow a type image itself names (theories.md §3.4); the colour keeps the host's name.
+//
+// WHAT IS NOT DECLARED: Point and a Rectangle's fields (Min, Max), the other image types (NRGBA, Gray, Paletted, YCbCr …),
+// SubImage, Pix and Stride as a table the program reads, and draw, until a program needs one.
+module go/image {
+    use go/image/color
+    pub set Rectangle = host "image.Rectangle"
+    pub set RGBAImage = host "*image.RGBA"
+    pub set Image = host "image.Image"
+    pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (Rectangle) pure {
+        host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
+    }
+    pub fn NewRGBA(r ∈ Rectangle) (RGBAImage) { host expr "image.NewRGBA(${r})" import "image" }
+    module Rectangle {
+        pub fn Dx(self ∈ Rectangle) (Word) pure { host expr "${self}.Dx()" import "image" }
+        pub fn Dy(self ∈ Rectangle) (Word) pure { host expr "${self}.Dy()" import "image" }
+        pub fn Empty(self ∈ Rectangle) (Bool) pure { host expr "${self}.Empty()" import "image" }
+        pub fn Eq(self ∈ Rectangle, s ∈ Rectangle) (Bool) pure { host expr "${self}.Eq(${s})" import "image" }
+    }
+    module RGBAImage {
+        use go/image/color
+        pub fn SetRGBA(self ∈ RGBAImage, x ∈ Word, y ∈ Word, c ∈ color.RGBA) () { host stmt "${self}.SetRGBA(${x}, ${y}, ${c})" import "image" }
+        pub fn RGBAAt(self ∈ RGBAImage, x ∈ Word, y ∈ Word) (color.RGBA) { host expr "${self}.RGBAAt(${x}, ${y})" import "image" }
+        pub fn Bounds(self ∈ RGBAImage) (Rectangle) { host expr "${self}.Bounds()" import "image" }
+        pub fn Opaque(self ∈ RGBAImage) (Bool) { host expr "${self}.Opaque()" import "image" }
+        pub fn At(self ∈ RGBAImage, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
+    }
+    module Image {
+        use go/image/color
+        pub fn Bounds(self ∈ Image) (Rectangle) { host expr "${self}.Bounds()" import "image" }
+        pub fn At(self ∈ Image, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
+    }
+    axiom RGBAImage ⊆ Image
+}

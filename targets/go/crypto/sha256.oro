@@ -4,9 +4,10 @@
 //
 // THE ALGEBRA. A digest is a function h : B* → B^k, and its Hash the monoid
 // action that computes it incrementally (targets/go/hash.oro): writing x then y
-// sums as x ++ y. Sum{k}(data) is h(data), a k-byte array, B^k ⊂ B*, declared as
-// its slice: a table of length k exactly, `a[:]` of the host's array, the
-// inclusion of B^k into B*. Each Sum is pure; each New is a fresh Hash with
+// sums as x ++ y. Sum{k}(data) is h(data), a k-byte array, B^k ⊂ B*, declared by
+// its set, Array_k(0..255), the tables of length k (`ensure len(r) == k`); the
+// host's array reaches the program by its slice, the inclusion of B^k into B*,
+// which the printer writes from that set (fixedtable-research.md). Each Sum is pure; each New is a fresh Hash with
 // mutable state. h is a one-way function by design, a claim of cryptography no
 // declaration states; what is declared is that it is a function.
 module go/crypto/sha256 {
@@ -14,10 +15,10 @@ module go/crypto/sha256 {
     pub Size224 ∈ set { 28 } = host "sha256.Size224" import "crypto/sha256"
     pub BlockSize ∈ set { 64 } = host "sha256.BlockSize" import "crypto/sha256"
     pub fn Sum256(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 {
-        host expr "sha256.Sum256(${data})[:]" import "crypto/sha256"
+        host expr "sha256.Sum256(${data})" import "crypto/sha256"
     }
     pub fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 {
-        host expr "sha256.Sum224(${data})[:]" import "crypto/sha256"
+        host expr "sha256.Sum224(${data})" import "crypto/sha256"
     }
     pub fn New() (`go/hash`.Hash) { host expr "sha256.New()" import "crypto/sha256" }
     pub fn New224() (`go/hash`.Hash) { host expr "sha256.New224()" import "crypto/sha256" }

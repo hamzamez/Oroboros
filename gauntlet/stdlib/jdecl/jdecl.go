@@ -98,6 +98,7 @@ type Fn struct {
 	Import   string
 	Lib      string
 	Where    string // a formula over the parameters, or ""
+	Ensure   string // a formula over the parameters and the result's name in Result, or ""
 	// Call is a C function's symbol, `host KIND call F [Conv]` (ADR 0094, 0131):
 	// its arguments the parameters in order, the call derived from its sets, so
 	// it has no Template and no Import.
@@ -117,6 +118,9 @@ func (f Fn) String() string {
 	}
 	if f.Where != "" {
 		b.WriteString(" where " + f.Where)
+	}
+	if f.Ensure != "" {
+		b.WriteString(" ensure " + f.Ensure)
 	}
 	if f.Call != "" {
 		b.WriteString(" { host " + f.Kind + " call " + f.Call)

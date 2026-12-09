@@ -1932,13 +1932,6 @@ func emit(dir string, syms []sym, raw []string) error {
 			if s.recv == "" {
 				call = base + "." + call
 			}
-			// AN ARRAY RESULT IS THE TABLE IT IS, `f(x)[:]`, which the printer receives into a variable and slices
-			// there (fixedtable-research.md), Go slicing only an addressable array
-			if len(s.results) == 1 {
-				if n, _, isArr := arrayType(s.results[0]); isArr && n != "" {
-					call += "[:]"
-				}
-			}
 			// A STRUCT CONSTRUCTOR IS A COMPOSITE LITERAL, and that is the only
 			// place the template is not a call. PARENTHESISED, because a
 			// literal is a value here: `&T{…}.M()` parses as `&(T{…}.M())`,
@@ -1980,6 +1973,14 @@ func emit(dir string, syms []sym, raw []string) error {
 				}
 				res = jdecl.Product(rs...)
 			}
+			// AN ARRAY RESULT IS A TABLE OF ITS ONE LENGTH, Array_n(E), the set stated by `ensure len(r) == n`; the
+			// call is the host's as it is, and the printer converts the array to the table by that set (fixedtable-research.md)
+			ensure := ""
+			if len(s.results) == 1 {
+				if n, _, isArr := arrayType(s.results[0]); isArr && n != "" {
+					res, ensure = "r ∈ "+res, "len(r) == "+n
+				}
+			}
 			// AN ALIAS'S TWO RECEIVERS ARE ONE MODULE: json.RawMessage is
 			// jsontext.Value, whose methods on the value and the pointer both
 			// land in go/encoding/json/RawMessage, and a module declaring a name
@@ -1991,7 +1992,7 @@ func emit(dir string, syms []sym, raw []string) error {
 			}
 			written[mod+"."+declName] = true
 			modBuf(mod).WriteString(jdecl.Fn{Name: declName, Params: args, Result: res, Kind: kind,
-				Where: strings.Join(wheres, " && "), Template: call, Import: p}.String())
+				Where: strings.Join(wheres, " && "), Ensure: ensure, Template: call, Import: p}.String())
 			n++
 		}
 		// THE EDGES FOR THE TYPES THIS FILE DECLARES. Put with the CONCRETE type,

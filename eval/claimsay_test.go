@@ -1,6 +1,8 @@
 package eval_test
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -101,9 +103,31 @@ func TestAnOptionsUnknownIsAVariant(t *testing.T) {
 // `f(p ∈ P)` with P = record { x ∈ 0..20 }, and its claim is decided at unknowns of them. Unfolded nowhere but the program's
 // modules, P's unknown was one opaque value, `.x` of it no term, so the claim fell back to each call and f claiming 0..9
 // while answering x was accepted at f(record { x : 5 }); windows/dialog's `where` on `d.style` was dropped so. The target's
-// layer is testdata/claims/namedset/go. PlantUnknownNameOpaque makes the unknown opaque again.
+// layer is written beside the program, the source's directory being its nearest layer. PlantUnknownNameOpaque makes the
+// unknown opaque again.
 func TestANamedSetsUnknownIsItsSet(t *testing.T) {
-	const src, reason = "testdata/claims/namedset/main.oro", "the body does not establish 0 <= result && result <= 9"
+	dir := t.TempDir()
+	write := func(name, text string) {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("go/tq.oro", `module tq {
+    pub set P = record { x ∈ 0..20 }
+    pub fn f(p ∈ P) (0..9) { p.x }
+}
+`)
+	write("main.oro", `use tq
+use go/fmt
+
+export fn main() {
+    fmt.Println(tq.f(record { x : 5 }))
+}
+`)
+	src, reason := filepath.Join(dir, "main.oro"), "the body does not establish 0 <= result && result <= 9"
 	if _, err := compileWith("go", src, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
 		t.Errorf("%v; want %q", err, reason)
 	}

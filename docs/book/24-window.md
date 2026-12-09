@@ -65,7 +65,7 @@ Every program with a window has this loop at the bottom of its `main`, and has h
 Windows 1.0 in 1985:
 
 <!-- part examples/trp/trp.oro -->
-```go
+```oro
             loop running = true {
                 !running -> ()
                 else -> {
@@ -99,7 +99,7 @@ inside it. And if the message is a key going down, the program asks whether that
 *shortcut*:
 
 <!-- part examples/trp/window.oro -->
-```go
+```oro
 pub fn accelerator(key ∈ 0..2^64-1, control ∈ Bool, shift ∈ Bool) (0..65535) {
     case {
         key == 114 -> menus.cmd_find_next
@@ -136,7 +136,7 @@ once for every message, and that function's answer is the window's behaviour. Ch
 §21.7 built one; here is a real one, whole:
 
 <!-- part examples/trp/window.oro -->
-```go
+```oro
 pub fn step(s ∈ State inout, fr ∈ commdlg.FINDREPLACEA inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) where winuser.message(m, w, l) {
     case {
         m == wm_create -> { create(s, h); caret_shown(s); 0 }
@@ -225,7 +225,7 @@ document, has it been changed, is the status line showing. In C that is global v
 there are none ([chapter 15](15-state.md)), and the state is a record:
 
 <!-- part examples/trp/window.oro -->
-```go
+```oro
 set State = record {
     edit ∈ Option(richedit.RICHEDIT), bar ∈ Option(windef.HWND), find ∈ Option(windef.HWND), find_msg ∈ 0..2^32-1,
     path ∈ Array(0..255), dirty ∈ Bool, wraps ∈ Bool, shown ∈ Bool
@@ -245,13 +245,13 @@ facts: changed since saved, wrapping lines, showing the status bar.
 The record lives in one `var` in `main`, and the function handed to Windows passes it along:
 
 <!-- part examples/trp/trp.oro -->
-```go
+```oro
     var s := record { edit : 'none, bar : 'none, find : 'none, find_msg : 0, path : array { 0 : _ ∈ 0..127 }, dirty : false,
         wraps : true, shown : false }
 ```
 
 <!-- part examples/trp/trp.oro -->
-```go
+```oro
     wc = record { style : 0, lpfnWndProc : fn(h, m, w, l) { window.step(s, fr, h, m, w, l) }, cbClsExtra : 0, cbWndExtra : 0,
         hInstance : 'none, hIcon : 'none, hCursor : 'none, hbrBackground : 'none, lpszClassName : "TinyRetroPad" }
 ```
@@ -269,7 +269,7 @@ Here `s.edit` is `'none` until `create` stores a `'some`, and every use is a `ca
 say what happens when it is not there yet. Forget one and the program does not compile:
 
 <!-- part examples/trp/window.oro -->
-```go
+```oro
 fn size(s ∈ State inout, w ∈ 0..65535, height ∈ 0..65535) () {
     below = if s.shown && height > bar_height { bar_height } else { 0 }
     if below > 0 {
@@ -291,7 +291,7 @@ There are twenty-three commands, and they are one `case` of twenty-three arms an
 edit control the message for cut*. Save is the one with something to decide:
 
 <!-- part examples/trp/window.oro -->
-```go
+```oro
 fn save_at(s ∈ State inout, h ∈ windef.HWND, e ∈ richedit.RICHEDIT, p ∈ Array(0..255)) ()
     where len(p) == dialogs.cap && (∃ i ∈ 0..len(p) - 1 : p[i] == 0)
 {
@@ -343,7 +343,7 @@ answered. Find is not. It stays open beside the document while the user edits, a
 of *Find Next* must reach the editor. Windows does this in a way that is easy to get wrong:
 
 <!-- part examples/trp/window.oro -->
-```go
+```oro
         id == menus.cmd_find -> {
             fr.hwndOwner := 'some(h)
             fr.Flags := fr_down
@@ -359,7 +359,7 @@ given back. Chapter 21 §21.7 showed the declaration's word for this, `kept`, an
 for a struct that does not live long enough. Here is where it lives:
 
 <!-- part examples/trp/trp.oro -->
-```go
+```oro
     var fr := record { hwndOwner : 'none, Flags : 1, lpstrFindWhat : alloc(array { 0 : _ ∈ 0..127 }),
         lpstrReplaceWith : alloc(array { 0 : _ ∈ 0..127 }) }
 ```
@@ -379,7 +379,7 @@ chapter 15's aliasing, and the `Option` is how the program says, in one place, t
 Small, and the one place the program does arithmetic on text positions:
 
 <!-- part examples/trp/status.oro -->
-```go
+```oro
 pub fn caret(edit ∈ richedit.RICHEDIT) (line ∈ 1..2^31-1, column ∈ 1..2^31) {
     (cr, g) = richedit.ExGetSel(edit)
     ignore(g)

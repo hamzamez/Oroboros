@@ -28,7 +28,7 @@ The examples are in [code/integers/](code/integers/), compiled for real targets,
 ## 7.1 Writing one
 
 <!-- file docs/book/code/integers/literals.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -79,13 +79,14 @@ oro: docs/book/code/integers/no-underscore.oro.txt: line 1: "_000_000" after a s
 ```
 
 <!-- file docs/book/code/integers/no-power.oro -->
-```go
+```oro
 export fn power(n ∈ -2..10) (Int) { 2^n }
 ```
 
 <!-- gen go docs/book/code/integers/no-power.oro -->
 ```
 gen: integers-power: `^` requires n >= 0, which does not follow here
+  known: 0 <= n + 2, n <= 10
 ```
 
 There is no digit separator (the long literals measured were powers): a million
@@ -96,7 +97,7 @@ being nonzero is (§7.2), and `n ∈ -2..10` does not pay it. With `n ∈ 0..10`
 compiles, and its result, 1 to 1024, is decided like any other operation's (§7.4):
 
 <!-- file docs/book/code/integers/power.oro -->
-```go
+```oro
 export fn power(n ∈ 0..10) (1..1024) { 2^n }
 ```
 
@@ -126,7 +127,7 @@ by 2 is three and a half. So "integer division" needs a decision about the half,
 operation for what was thrown away.
 
 <!-- file docs/book/code/integers/divide.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -201,7 +202,7 @@ JavaScript. A language that emits the code you would have written by hand takes 
 division as `/` and gives the mathematician's remainder its own name.
 
 <!-- file docs/book/code/integers/euclid.oro -->
-```go
+```oro
 export fn back_again(a ∈ -1000..1000, b ∈ 1..1000) (Int) { (a / b) * b + a % b }
 
 export fn is_even(n ∈ Int) (Bool) { n % 2 == 0 }
@@ -248,7 +249,7 @@ It is next.
 ### A comparison is not chained
 
 <!-- file docs/book/code/integers/no-chain.oro -->
-```go
+```oro
 export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 ```
 
@@ -261,14 +262,14 @@ gen: between: in argument 1 of `<`: a < b is Bool, but Int is required here
 compares `c` with 0 or 1. Mathematics means `a < b` and `b < c`, and that is how to write it:
 
 <!-- file docs/book/code/integers/chain.oro -->
-```go
+```oro
 export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b && b < c }
 ```
 
 ## 7.3 A range is a set
 
 <!-- file docs/book/code/integers/sets.oro -->
-```go
+```oro
 set Digit = 0..9
 
 set Byte = 0..2^8-1
@@ -332,7 +333,7 @@ pass it to a function. All of that is worked out by the compiler and none of it 
 program:
 
 <!-- file docs/book/code/integers/range-value.oro -->
-```go
+```oro
 export fn two_digit_numbers() (Int) { sup(10..99) - inf(10..99) + 1 }
 ```
 
@@ -348,7 +349,7 @@ What a set cannot do is depend on the run. There is nothing a machine could hold
 for the greatest member of a set that has none:
 
 <!-- file docs/book/code/integers/no-range-run.oro -->
-```go
+```oro
 export fn top(n ∈ 0..9) (Int) { sup(3..n) }
 ```
 
@@ -358,7 +359,7 @@ gen: top: 3..n is a range, a set of integers, a static value: its ends are known
 ```
 
 <!-- file docs/book/code/integers/no-range-empty.oro -->
-```go
+```oro
 export fn top() (Int) { sup(3..1) }
 ```
 
@@ -372,7 +373,7 @@ could supply a member, and the reversed order is read as a slip. The
 empty set itself is a set, ∅, and a function that never returns has it as its result:
 
 <!-- file docs/book/code/integers/no-empty.oro.txt -->
-```go
+```oro
 export fn nobody(n ∈ 9..0) (Int) { n }
 ```
 
@@ -385,7 +386,7 @@ gen: docs/book/code/integers/no-empty.oro.txt: nobody: the set 9..0 is empty: no
 written like a parameter's:
 
 <!-- file docs/book/code/integers/limit.oro -->
-```go
+```oro
 cap = 100
 
 half ∈ 0..cap = cap / 2
@@ -421,7 +422,7 @@ gen: the claim half ∈ 0..100 is false: its value is 200
 Here is the function everything in this chapter turns on:
 
 <!-- file docs/book/code/integers/square.oro -->
-```go
+```oro
 use io
 
 export fn square(n ∈ Int) (Int) { n * n }
@@ -492,7 +493,7 @@ loop over its digits, where a word is one instruction. §7.10 is about integers 
 **When you want the machine's word, say so, as a set.** A word is `-2^63..2^63-1`:
 
 <!-- file docs/book/code/integers/no-square.oro -->
-```go
+```oro
 export fn square64(n ∈ Int) (-2^63..2^63-1) { n * n }
 ```
 
@@ -508,7 +509,7 @@ not. Overflow is not an outcome here: a value that must be held in a set it is n
 before the program runs. Narrow the parameter and the claim is true:
 
 <!-- file docs/book/code/integers/word.oro -->
-```go
+```oro
 export fn square64(n ∈ -3037000499..3037000499) (-2^63..2^63-1) { n * n }
 ```
 
@@ -533,7 +534,7 @@ is its word (§7.11).
 Here is the clock's step, with the 32-bit claim its designers made in 1970:
 
 <!-- file docs/book/code/integers/no-2038.oro -->
-```go
+```oro
 export fn next_second(t ∈ 0..2^31-1) (0..2^31-1) { t + 1 }
 ```
 
@@ -549,7 +550,7 @@ The compiler answers with the one value the claim forgot, 2147483648, the second
 that is enough. Say what is true and it compiles, and counts on:
 
 <!-- file docs/book/code/integers/2038.oro -->
-```go
+```oro
 use io
 
 fn next_second(t ∈ 0..2^31-1) (0..2^31) { t + 1 }
@@ -574,7 +575,7 @@ The proof that an operation stays inside the word is arithmetic on **intervals**
 simple enough to do in your head.
 
 <!-- file docs/book/code/integers/intervals.oro -->
-```go
+```oro
 export fn sum(a ∈ 0..100, b ∈ 1..50) (1..150) { a + b }
 
 export fn difference(a ∈ 0..100, b ∈ 1..50) (-50..99) { a - b }
@@ -615,7 +616,7 @@ operations bounded* is the compiler reporting that it did the same sum. Claim on
 refused, with the interval it found:
 
 <!-- file docs/book/code/integers/no-tight.oro -->
-```go
+```oro
 export fn too_tight(a ∈ 0..100, b ∈ 1..50) (1..149) { a + b }
 ```
 
@@ -641,7 +642,7 @@ An interval starts from what a header says. It is narrowed by every condition on
 operation.
 
 <!-- file docs/book/code/integers/facts.oro -->
-```go
+```oro
 export fn distance(n ∈ 0..100) (0..50) { if n > 50 { n - 50 } else { 50 - n } }
 
 export fn magnitude(n ∈ -9..9) (0..9) { if n < 0 { -n } else { n } }
@@ -684,7 +685,7 @@ no representation. It is a question with a yes or no answer, the set's **charact
 true on its members and false elsewhere:
 
 <!-- file docs/book/code/integers/membership.oro -->
-```go
+```oro
 export fn in_range(n ∈ -2^63..2^63-1) (Int) { if n ∈ 0..999 { n * n } else { 0 } }
 
 export fn outside(n ∈ -2^63..2^63-1) (Int) { if n ∉ 0..999 { 0 } else { n * n } }
@@ -719,7 +720,7 @@ in a claim, `where x ∈ 0..9`, where the compiler reads it as the two compariso
 A fact also survives a function, since the compiler runs a function where it is called (§2.2):
 
 <!-- file docs/book/code/integers/clamp.oro -->
-```go
+```oro
 fn clamp(n, lo, hi) { case { n < lo -> lo; n > hi -> hi; else -> n } }
 
 export fn squared(n ∈ -2^63..2^63-1) (0..10^6) { c = clamp(n, 0, 1000); c * c }
@@ -740,13 +741,14 @@ after unfolding it: the result is `0`, or `1000`, or an `n` that is neither belo
 Overflow is one way an integer operation can fail to mean anything. Division has another.
 
 <!-- file docs/book/code/integers/no-zero.oro -->
-```go
+```oro
 export fn share(total ∈ 0..100, people ∈ 0..100) (Int) { total / people }
 ```
 
 <!-- gen go docs/book/code/integers/no-zero.oro -->
 ```
 gen: integers-share: `/` requires people != 0, which does not follow here
+  known: 0 <= people, people <= 100
 ```
 
 On 21 September 1997 the cruiser USS *Yorktown*, a test ship for the Navy's new computerised
@@ -768,7 +770,7 @@ Even a literal zero gets the same treatment, for the same reason, and there the 
 merely unproven but false:
 
 <!-- file docs/book/code/integers/no-zero-literal.oro -->
-```go
+```oro
 export fn one_over_nothing() (Int) { 1 / 0 }
 ```
 
@@ -780,7 +782,7 @@ gen: integers-one-over-nothing: `/`'s `where` is false at a call: `/` requires 0
 Three ways to supply the fact:
 
 <!-- file docs/book/code/integers/zero.oro -->
-```go
+```oro
 export fn guarded(total ∈ 0..100, people ∈ 0..100) (Int) {
     if people != 0 { total / people } else { 0 }
 }
@@ -833,7 +835,7 @@ can say, and each is visible in the source or on the command line.
 however large the result:
 
 <!-- file docs/book/code/integers/above.oro -->
-```go
+```oro
 export fn small(n ∈ -1000..1000) (Int) { n * n }
 
 export fn wide(n ∈ 0..2^40) (0..2^80) { n * n }
@@ -883,7 +885,7 @@ number, −2⁶³ to 2⁶³ − 1, or as an unsigned one, 0 to 2⁶⁴ − 1. Go
 and `uint64`. You never write either. The compiler picks the reading that holds the value:
 
 <!-- file docs/book/code/integers/unsigned.oro -->
-```go
+```oro
 export fn square(n ∈ 0..2^32-1) (0..2^64-1) { n * n }
 ```
 
@@ -906,7 +908,7 @@ square of the board, two on the second, four on the third, doubling to the sixty
 laughed at the modesty of it and sent for a sack.
 
 <!-- file docs/book/code/integers/chessboard.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -938,7 +940,7 @@ Now the bug. To search a sorted list you look at the middle, and the middle of `
 their average:
 
 <!-- file docs/book/code/integers/midpoint.oro -->
-```go
+```oro
 export fn mid(lo ∈ 0..2^63-1, hi ∈ 0..2^63-1) (0..2^63-1) { (lo + hi) / 2 }
 ```
 
@@ -970,7 +972,7 @@ a high digit h and a low digit l, the integer h·2⁶⁴ + l, which holds every 
 2¹²⁷.
 
 <!-- file docs/book/code/integers/mid-signed.oro -->
-```go
+```oro
 export fn mid(lo ∈ -2^63..2^63-1, hi ∈ -2^63..2^63-1) (-2^63..2^63-1) { (lo + hi) / 2 }
 ```
 
@@ -1024,7 +1026,7 @@ Each intermediate lies in the double word, so each line means what it says and c
 instructions. The comparator, as it is written in every Java tutorial that gets it wrong:
 
 <!-- file docs/book/code/integers/compare.oro -->
-```go
+```oro
 export fn compare(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-1..1) {
     d = a - b
     if d < 0 { -1 } else { if d > 0 { 1 } else { 0 } }
@@ -1061,7 +1063,7 @@ it is held in two words, as the midpoint's sum was.
 reading the machine has:
 
 <!-- file docs/book/code/integers/past-e.oro -->
-```go
+```oro
 export fn volume(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1, c ∈ -2^63..2^63-1) (-6..6) { a * b * c % 7 }
 ```
 
@@ -1084,7 +1086,7 @@ would fit the double word; it is held exactly because its one use, the product w
 `lo` and adds half of it:
 
 <!-- file docs/book/code/integers/bloch.oro -->
-```go
+```oro
 export fn mid(lo ∈ -2^63..2^63-1, hi ∈ -2^63..2^63-1) (-2^63..2^63-1) where lo <= hi {
     lo + (hi - lo) / 2
 }
@@ -1133,7 +1135,7 @@ be 2⁶³. Claimed `Int`, the result is ℤ, and 2⁶³ is past the signed word,
 `*big.Int`:
 
 <!-- file docs/book/code/integers/next-int.oro -->
-```go
+```oro
 export fn next(n ∈ 0..2^63-1) (Int) { n + 1 }
 ```
 
@@ -1148,7 +1150,7 @@ func IntegersNext(v0 int) *big.Int {
 Claimed `0..2^63`, the result is a natural below 2⁶⁴, which the unsigned reading holds:
 
 <!-- file docs/book/code/integers/next-u.oro -->
-```go
+```oro
 export fn next(n ∈ 0..2^63-1) (0..2^63) { n + 1 }
 ```
 
@@ -1162,7 +1164,7 @@ func IntegersNext(v0 int) uint64 {
 And one integer less in the parameter's set keeps the signed word:
 
 <!-- file docs/book/code/integers/edge.oro -->
-```go
+```oro
 export fn next(n ∈ 0..2^63-2) (Int) { n + 1 }
 ```
 
@@ -1179,7 +1181,7 @@ language, stated where you can see it, with the wrong answer taken out.
 ### The one place division overflows
 
 <!-- file docs/book/code/integers/corner.oro -->
-```go
+```oro
 export fn positive_divisor(a ∈ -2^63..2^63-1, b ∈ 1..9) (Int) { a / b }
 
 export fn one_less(a ∈ -2^63+1..2^63-1, b ∈ -9..-1) (Int) { a / b }
@@ -1195,7 +1197,7 @@ note: integers-one-less: 1 of 1 integer operations bounded; 0 of 0 loop(s) prove
 ```
 
 <!-- file docs/book/code/integers/no-corner.oro -->
-```go
+```oro
 export fn negative_divisor(a ∈ -2^63..2^63-1, b ∈ -9..-1) (-2^63..2^63-1) { a / b }
 ```
 
@@ -1219,7 +1221,7 @@ key, the national debt in cents. A set whose members can exceed the word is the 
 compute with them exactly.
 
 <!-- file docs/book/code/integers/huge.oro -->
-```go
+```oro
 use io
 
 fn square(n ∈ Nat) (Nat) { n * n }
@@ -1287,7 +1289,7 @@ oblige anyone to.
 handed any natural number, so on Go it takes a `*big.Int`:
 
 <!-- file docs/book/code/integers/open.oro -->
-```go
+```oro
 export fn natural(n ∈ Nat) (Nat) { n + 1 }
 
 export fn from_five(n ∈ 5..) (5..) { n }
@@ -1326,7 +1328,7 @@ every size, as its arithmetic on constants is. Claim the same of every natural n
 claim is false:
 
 <!-- file docs/book/code/integers/no-wide.oro -->
-```go
+```oro
 use io
 
 fn square(n ∈ Nat) (0..2^80) { n * n }
@@ -1348,7 +1350,7 @@ the compiler brings back into the word, losing nothing on a value proven inside 
 `Nat` is a claim, and chooses nothing:
 
 <!-- file docs/book/code/integers/down.oro -->
-```go
+```oro
 fn square(n ∈ Nat) (Nat) { n * n }
 
 export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
@@ -1370,7 +1372,7 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 of this chapter applies to it too:
 
 <!-- file docs/book/code/integers/no-fold.oro -->
-```go
+```oro
 export fn doubled() (-2^63..2^63-1) { 2^62 + 2^62 }
 ```
 
@@ -1390,7 +1392,7 @@ The word is the target's, so whether a program is legal depends on the program *
 That is computed, and there is a tool to ask:
 
 <!-- file docs/book/code/integers/words.oro -->
-```go
+```oro
 export fn small(n ∈ 0..2^26) (Int) { n * n }
 
 export fn third(n ∈ 0..2^60) (Int) { n / 3 }
@@ -1445,7 +1447,7 @@ numbers. A division by 3 does not: no step on the halves gives it. So a value is
 only where every operation on it is one the halves compute, and otherwise it is a `BigInt`, whole:
 
 <!-- file docs/book/code/integers/pair.oro -->
-```go
+```oro
 export fn high(a ∈ 0..2^32-1) (Int) { (a * a + a) / 2^33 }
 
 export fn last(a ∈ 0..2^32-1) (0..999) { a * a / 3 % 1000 }
@@ -1491,14 +1493,14 @@ answer is put back together as a `BigInt` for the caller.
 
 Every header in this chapter has been making claims. Here is the form in full:
 
-```go
+```oro
 fn name(x ∈ S, y ∈ T) (R) where φ ensure ψ { body }
 ```
 
 **A parameter's set is an obligation on every caller**:
 
 <!-- file docs/book/code/integers/no-digit.oro -->
-```go
+```oro
 fn digit(d ∈ 0..9) (Int) { d * 2 }
 
 export fn run(n ∈ 0..100) (Int) { digit(n) }
@@ -1507,6 +1509,7 @@ export fn run(n ∈ 0..100) (Int) { digit(n) }
 <!-- gen go docs/book/code/integers/no-digit.oro -->
 ```
 gen: integers-run: digit's parameter d is in 0..9, which is not proven here
+  known: 0 <= n, n <= 100
 ```
 
 `digit` is still run where it is called, as every function is. Its claim goes with it: at the
@@ -1515,7 +1518,7 @@ is §7.7's division by zero again. `/` is a function with a precondition on its 
 `digit` is a function with one you wrote. Make it provable, and the claim costs nothing:
 
 <!-- file docs/book/code/integers/claims.oro -->
-```go
+```oro
 fn digit(d ∈ 0..9) (Int) { d * 2 }
 
 export fn run(n ∈ 0..100) (Int) {
@@ -1536,7 +1539,7 @@ func IntegersRun(v0 int) int {
 **`where` relates parameters to each other**, and is an obligation the same way:
 
 <!-- file docs/book/code/integers/no-where.oro -->
-```go
+```oro
 fn span(lo ∈ Int, hi ∈ Int) (Int) where lo <= hi { hi - lo }
 
 export fn run(a ∈ 0..10, b ∈ 0..10) (Int) { span(a, b) }
@@ -1545,12 +1548,13 @@ export fn run(a ∈ 0..10, b ∈ 0..10) (Int) { span(a, b) }
 <!-- gen go docs/book/code/integers/no-where.oro -->
 ```
 gen: integers-run: span requires a <= b, which does not follow here
+  known: 0 <= a, a <= 10, 0 <= b, b <= 10
 ```
 
 **The result has four forms**, and each is a claim checked against the body:
 
 <!-- file docs/book/code/integers/results.oro -->
-```go
+```oro
 export fn inferred(n ∈ 0..9) { n + 1 }
 
 export fn a_set(n ∈ 0..9) (0..10) { n + 1 }
@@ -1578,7 +1582,7 @@ A result's claim is about *every* argument the parameters' sets allow, and one t
 some is refused, with what the body can actually give:
 
 <!-- file docs/book/code/integers/no-result.oro -->
-```go
+```oro
 export fn result(n ∈ 0..9) (0..5) { n }
 ```
 
@@ -1593,7 +1597,7 @@ return. A promise may relate the result to the parameters, and it is decided lik
 This one is false, because b may be 0:
 
 <!-- file docs/book/code/integers/no-ensure.oro -->
-```go
+```oro
 export fn grows(a ∈ 0..9, b ∈ 0..9) (r ∈ Int) ensure r > a { a + b }
 ```
 
@@ -1605,7 +1609,7 @@ gen: grows: the body does not establish its `ensure`, r > a
 The true promise is proven, and costs nothing:
 
 <!-- file docs/book/code/integers/grows.oro -->
-```go
+```oro
 export fn grows(a ∈ 0..9, b ∈ 0..9) (r ∈ Int) ensure r >= a { a + b }
 ```
 
@@ -1623,7 +1627,7 @@ Chapters 18 and 19 say how such a promise is decided, and what else one may say:
 its arguments' sets from each use. An `export` is called from outside, where nothing is known:
 
 <!-- file docs/book/code/integers/no-untyped.oro -->
-```go
+```oro
 export fn inc(n) { n + 1 }
 ```
 
@@ -1635,7 +1639,7 @@ gen: integers-inc: its parameter n states no set: a compiled entry point is call
 **A function with no header is used at whatever fits its body**, each use on its own:
 
 <!-- file docs/book/code/integers/generic.oro -->
-```go
+```oro
 fn first(a, b) { a }
 
 export fn of_ints(n ∈ 0..9) (Int) { first(n, 0) }
@@ -1657,7 +1661,7 @@ func IntegersOfStrings(v0 string) string {
 and what does not fit is refused at the use, in terms of the operation that did not fit:
 
 <!-- file docs/book/code/integers/no-mixed.oro -->
-```go
+```oro
 fn double(n) { n + n }
 
 export fn of_strings(s ∈ String) (String) { double(s) }
@@ -1674,7 +1678,7 @@ line 1* in a message, and checks it as one. Its result is a claim about every ar
 parameters accept, not about the one it is applied to. 1 is in `0..9`; `n` is not, for every `n`:
 
 <!-- file docs/book/code/integers/no-lambda-result.oro -->
-```go
+```oro
 export fn run() (Int) { fn(n ∈ Int) (0..9) { n }(1) }
 ```
 
@@ -1687,7 +1691,7 @@ gen: the λ at line 1: the body does not establish 0 <= result && result <= 9; i
 and its parameter's set is an obligation where it is applied:
 
 <!-- file docs/book/code/integers/no-lambda-arg.oro -->
-```go
+```oro
 export fn run() (Int) { fn(d ∈ 0..9) (Int) { d * 2 }(10) }
 ```
 
@@ -1701,7 +1705,7 @@ the claim is decided for every value that name may have: a parameter of the defi
 has its set, so here `k` is in `0..5`, and `n + k` is in `0..14` for every `n` and every `k`:
 
 <!-- file docs/book/code/integers/lambda.oro -->
-```go
+```oro
 export fn run(k ∈ 0..5) (Int) {
     fn(n ∈ 0..9) (0..14) { n + k }(3)
 }
@@ -1719,7 +1723,7 @@ and only the definition's parameters bring their sets), so a claim that holds on
 body around it computed is refused, though `j` is `k + 1` and so in `1..6`:
 
 <!-- file docs/book/code/integers/no-lambda-context.oro -->
-```go
+```oro
 export fn run(k ∈ 0..5) (Int) {
     j = k + 1
     fn(n ∈ 0..9) (0..15) { n + j }(3)
@@ -1735,7 +1739,7 @@ gen: the λ at line 3: the body does not establish 0 <= result && result <= 15; 
 Say what the claim rests on, as a parameter with its set, and pass the value:
 
 <!-- file docs/book/code/integers/lambda-context.oro -->
-```go
+```oro
 export fn run(k ∈ 0..5) (Int) {
     j = k + 1
     fn(n ∈ 0..9, i ∈ 1..6) (0..15) { n + i }(3, j)

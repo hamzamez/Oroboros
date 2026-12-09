@@ -8,7 +8,7 @@ location, and not a function the program calls. It is an abbreviation.
 There is no keyword for it. A definition is written the way mathematics writes one, a name and
 what it stands for:
 
-```go
+```oro
 two = 2                      // a value
 fn square(n) { n * n }       // a function; the same as  square = fn(n) { n * n }
 ```
@@ -33,7 +33,7 @@ block. Checked 2026-12-07.
 ## 3.1 Naming a term
 
 <!-- file docs/book/code/def/name.oro -->
-```go
+```oro
 fn square(n) { n * n }
 
 cube = fn(n) { n * n * n }
@@ -44,7 +44,7 @@ export fn run() { h(square(two), cube(two)) }
 ```
 
 <!-- oro tutorial docs/book/code/def/name.oro -->
-```go
+```oro
 run =
 fn() { h(4, 8) }
 ```
@@ -62,7 +62,7 @@ A file holds declarations and nothing else. An expression on its own at the top 
 to go:
 
 <!-- file docs/book/code/def/no-bare.oro.txt -->
-```go
+```oro
 h(1, 2)
 
 export fn run() { 1 }
@@ -76,7 +76,7 @@ oro: docs/book/code/def/no-bare.oro.txt: line 1: "h" begins no declaration; a fi
 ## 3.2 Order does not matter
 
 <!-- file docs/book/code/def/order.oro -->
-```go
+```oro
 export fn run() { outer(4) }
 
 fn outer(n) { inner(n) }
@@ -85,7 +85,7 @@ fn inner(m) { h(m, 3) }
 ```
 
 <!-- oro tutorial docs/book/code/def/order.oro -->
-```go
+```oro
 run =
 fn() { h(4, 3) }
 ```
@@ -99,7 +99,7 @@ Here is what that means. In a block, a name is bound on the lines below the one 
 the block's end, and nowhere above. Use one on a line above its binding, and it is not bound there:
 
 <!-- file docs/book/code/def/no-block-order.oro -->
-```go
+```oro
 export fn reversed() {
     b = h(a, 2)
     a = f(1)
@@ -117,7 +117,7 @@ body }` is `fn(n) { body }(e)`, and writing the block out that way shows why the
 meaning:
 
 <!-- file docs/book/code/def/block-order.oro -->
-```go
+```oro
 export fn written_in_order() {
     a = f(1)
     b = h(a, 2)
@@ -128,7 +128,7 @@ export fn as_functions() { fn(a) { fn(b) { b }(h(a, 2)) }(f(1)) }
 ```
 
 <!-- oro tutorial docs/book/code/def/block-order.oro -->
-```go
+```oro
 written_in_order =
 fn() { h(f(1), 2) }
 as_functions =
@@ -145,7 +145,7 @@ in the file, the reversed block compiles, and its `h(a, 2)` reads the definition
 `a`, which is then used by nothing:
 
 <!-- file docs/book/code/def/block-outer.oro -->
-```go
+```oro
 a = 7
 
 export fn reversed() {
@@ -156,7 +156,7 @@ export fn reversed() {
 ```
 
 <!-- oro tutorial docs/book/code/def/block-outer.oro -->
-```go
+```oro
 reversed =
 fn() { h(7, 2) }
 ```
@@ -167,7 +167,7 @@ The order is also what lets a block bind a name again. Each `a` below is a new, 
 line reads the one bound above it:
 
 <!-- file docs/book/code/def/block-rebound.oro -->
-```go
+```oro
 export fn rebound() {
     a = f(1)
     a = h(a, a)
@@ -176,7 +176,7 @@ export fn rebound() {
 ```
 
 <!-- oro tutorial docs/book/code/def/block-rebound.oro -->
-```go
+```oro
 rebound =
 fn() { a = f(1); h(a, a) }
 ```
@@ -197,7 +197,7 @@ a name is defined once in a file, and §3.4 shows the second refused.
 This is the one that surprises people, so here it is early.
 
 <!-- file docs/book/code/def/unfold.oro -->
-```go
+```oro
 one = 1
 
 two = h(one, one)
@@ -208,7 +208,7 @@ export fn run() { four }
 ```
 
 <!-- oro tutorial docs/book/code/def/unfold.oro -->
-```go
+```oro
 run =
 fn() { h(h(1, 1), h(1, 1)) }
 ```
@@ -224,7 +224,7 @@ name   ⟶   the term it is defined as
 Compare a name bound in a block, which chapter 2 showed is an application and is shared:
 
 <!-- file docs/book/code/def/share.oro -->
-```go
+```oro
 costly = h(1, 2)
 
 export fn at_the_top() { h(costly, costly) }
@@ -233,7 +233,7 @@ export fn in_a_block() { c = h(1, 2); h(c, c) }
 ```
 
 <!-- oro tutorial docs/book/code/def/share.oro -->
-```go
+```oro
 at_the_top =
 fn() { h(h(1, 2), h(1, 2)) }
 in_a_block =
@@ -252,7 +252,7 @@ The compiler does not let the difference become a wrong answer. If a definition'
 effect, copying it would repeat the effect, so it is refused:
 
 <!-- file docs/book/code/def/no-effect.oro -->
-```go
+```oro
 noisy = shout(1)
 
 export fn run() { h(noisy, noisy) }
@@ -284,7 +284,7 @@ from one evaluation is not allowed to be a definition.
 The message names both repairs, and they are different programs:
 
 <!-- file docs/book/code/def/effect.oro -->
-```go
+```oro
 fn noisy() { shout(1) }
 
 export fn run() { h(noisy(), noisy()) }
@@ -293,7 +293,7 @@ export fn once() { n = noisy(); h(n, n) }
 ```
 
 <!-- oro tutorial docs/book/code/def/effect.oro -->
-```go
+```oro
 run =
 fn() { h(shout(1), shout(1)) }
 once =
@@ -310,7 +310,7 @@ The rules are a parameter's (§2.4): a letter or `_`, then letters, digits and `
 final `?`. Letters are Unicode's.
 
 <!-- file docs/book/code/def/unicode.oro -->
-```go
+```oro
 Δ = 3
 
 half_Δ = Δ / 2
@@ -321,7 +321,7 @@ export fn run() { small?(0) }
 ```
 
 <!-- oro tutorial docs/book/code/def/unicode.oro -->
-```go
+```oro
 run =
 fn() { true }
 ```
@@ -350,7 +350,7 @@ oro: docs/book/code/def/no-hyphen.oro.txt: line 1: "half" begins no declaration;
 **A name already defined.**
 
 <!-- file docs/book/code/def/no-twice.oro -->
-```go
+```oro
 fn sq(n) { n * n }
 
 fn sq(n) { n + n }
@@ -370,7 +370,7 @@ no overloading either: `sq` cannot be one function on integers and another on st
 own vocabulary, the same on every target, and a program may not redefine them:
 
 <!-- file docs/book/code/def/no-language.oro -->
-```go
+```oro
 len = 3
 
 export fn run() { len }
@@ -388,7 +388,7 @@ named `` `+` ``, which would have changed what `a + b` means inside one function
 introduces a fresh name, as a binder does.
 
 <!-- file docs/book/code/def/no-operator.oro -->
-```go
+```oro
 fn `+`(p, q) { p - q }
 
 export fn run() { 10 + 1 }
@@ -407,7 +407,7 @@ A definition's body follows §2.5's rule: each free name must be a parameter, a 
 target's. And it is checked whether or not anything uses it.
 
 <!-- file docs/book/code/def/no-helper.oro -->
-```go
+```oro
 fn helper(n) { n + qq }
 
 export fn run() { 1 * 2 }
@@ -425,7 +425,7 @@ oro: docs/book/code/def/no-helper.oro: in helper: qq is not bound — it is not 
 Three things can give a name its meaning. When more than one does, the nearest wins.
 
 <!-- file docs/book/code/def/shadow.oro -->
-```go
+```oro
 fn double(n) { h(n, 2) }
 
 export fn plain() { double(5) }
@@ -436,7 +436,7 @@ export fn a_binding() { double = f; double(5) }
 ```
 
 <!-- oro tutorial docs/book/code/def/shadow.oro -->
-```go
+```oro
 plain =
 fn() { h(5, 2) }
 a_parameter =
@@ -465,14 +465,14 @@ The third thing that can supply a name is the target, and there the order runs t
 `f` is one of the `tutorial` target's own names. Define it anyway:
 
 <!-- file docs/book/code/def/override.oro -->
-```go
+```oro
 fn f(n) { n * 2 }
 
 export fn run() { f(5) }
 ```
 
 <!-- oro tutorial docs/book/code/def/override.oro -->
-```
+```oro
 note: f is defined here and provided natively by target "tutorial"; the target's is used
 run =
 fn() { f(5) }
@@ -487,14 +487,14 @@ it is doing its work, on two targets that differ by one declaration
 A library defines `area` out of arithmetic every target has ([code/geometry.oro](code/geometry.oro)):
 
 <!-- part docs/book/code/geometry.oro -->
-```go
+```oro
 pub fn area(w, h) { w * h }
 ```
 
 A program uses the library, and names no target ([code/box.oro](code/box.oro)):
 
 <!-- part docs/book/code/box.oro -->
-```go
+```oro
 use geometry
 
 export fn box(w, h) { geometry.area(w, h) }
@@ -503,7 +503,7 @@ export fn box(w, h) { geometry.area(w, h) }
 On a target with no `geometry.area` of its own, the definition unfolds:
 
 <!-- oro tutorial docs/book/code/box.oro -->
-```go
+```oro
 box =
 fn(w, h) { w * h }
 ```
@@ -511,7 +511,7 @@ fn(w, h) { w * h }
 On a target that provides `geometry.area`, the same two files stop one step earlier:
 
 <!-- oro tutorial-native docs/book/code/box.oro -->
-```
+```oro
 note: geometry.area is defined here and provided natively by target "tutorial-native"; the target's is used
 box =
 fn(w, h) { geometry.area(w, h) }
@@ -536,7 +536,7 @@ its big integers, and the compiler writes calls to it after your program's meani
 how the target works, not something it offers you, so a program cannot reach it:
 
 <!-- file docs/book/code/def/no-realization.oro -->
-```go
+```oro
 use io
 
 export fn main() { io.print_int(big_of(5)) }
@@ -550,7 +550,7 @@ build: docs/book/code/def/no-realization.oro: main: big_of is not bound — it i
 And a program that happens to choose that spelling has simply chosen a name:
 
 <!-- file docs/book/code/def/own-name.oro -->
-```go
+```oro
 use io
 
 fn big_of(x) { x + 1 }
@@ -574,7 +574,7 @@ you may call without defining it. It works like a name in another language's *pr
 every program starts with: your own definition replaces it in your module, and nowhere else.
 
 <!-- file docs/book/code/def/own-decimal.oro -->
-```go
+```oro
 use io
 
 fn decimal(n) { n * 10 }
@@ -597,7 +597,7 @@ So the full order is:
 ## 3.8 A definition may not mention itself
 
 <!-- file docs/book/code/def/no-countdown.oro -->
-```go
+```oro
 fn countdown(n) { if n < 1 { 0 } else { countdown(n - 1) } }
 
 export fn run() { countdown(3) }
@@ -618,7 +618,7 @@ before anything is run.
 A cycle of any length is found the same way, through functions or values:
 
 <!-- file docs/book/code/def/no-mutual.oro -->
-```go
+```oro
 fn even?(n) { odd?(n) }
 
 fn odd?(n) { even?(n) }
@@ -632,7 +632,7 @@ oro: docs/book/code/def/no-mutual.oro: even?, odd? are mutually recursive, and r
 ```
 
 <!-- file docs/book/code/def/no-cycle.oro -->
-```go
+```oro
 fn a() { b }
 
 b = a
@@ -648,7 +648,7 @@ oro: docs/book/code/def/no-cycle.oro: a, b are mutually recursive, and recursion
 A local function (§2.12) is held to the same rule, though its name could mean something else:
 
 <!-- file docs/book/code/def/no-local-self.oro.txt -->
-```go
+```oro
 fn step(x) { x + 1 }
 
 export fn run() {
@@ -668,7 +668,7 @@ the outer `step`. Someone reading `fn step` expects a function that calls itself
 is refused and the other is spelled out. With `=`, the inner `step` is the earlier one:
 
 <!-- file docs/book/code/def/local-wrap.oro -->
-```go
+```oro
 fn step(x) { x + 1 }
 
 export fn run() {
@@ -678,7 +678,7 @@ export fn run() {
 ```
 
 <!-- oro tutorial docs/book/code/def/local-wrap.oro -->
-```go
+```oro
 run =
 fn() { 8 }
 ```
@@ -699,7 +699,7 @@ recursion in a system whose stack had no margin and nothing watching for its ove
 Repetition is `loop`, which the language owns and every target turns into its own loop:
 
 <!-- file docs/book/code/def/loop.oro -->
-```go
+```oro
 fn total(n) {
     loop i = 0, acc = 0 {
         i < n -> again(i + 1, h(acc, i))
@@ -711,7 +711,7 @@ export fn run(n) { total(n) }
 ```
 
 <!-- oro tutorial docs/book/code/def/loop.oro -->
-```go
+```oro
 run =
 fn(n) { loop i = 0, acc = 0 { i < n -> again(i + 1, h(acc, i)); else -> acc } }
 ```
@@ -721,7 +721,7 @@ fn(n) { loop i = 0, acc = 0 { i < n -> again(i + 1, h(acc, i)); else -> acc } }
 The refusal's second sentence is for a case that has nothing to do with recursion:
 
 <!-- file docs/book/code/def/no-size.oro -->
-```go
+```oro
 fn size(v) { size(v) }
 
 export fn run() { 3 }
@@ -743,7 +743,7 @@ message says so, and, as in §3.5, it says so though nothing calls `size`.
 function for each.
 
 <!-- file docs/book/code/def/exports.oro -->
-```go
+```oro
 export limit = 64
 
 export fn double(n) { n * 2 }
@@ -756,7 +756,7 @@ export fn run() { used(1) }
 ```
 
 <!-- oro tutorial docs/book/code/def/exports.oro -->
-```go
+```oro
 limit =
 64
 double =
@@ -773,7 +773,7 @@ That file is the tutorial target's: `h` and `g` are names only it has, so a real
 language's own operations, compiled for Go:
 
 <!-- file docs/book/code/def/exports-host.oro -->
-```go
+```oro
 export limit = 64
 
 export fn double(n ∈ 0..100) (Int) { n * 2 }
@@ -803,7 +803,7 @@ of it. Without one, `n * 2` could be any integer, and the word cannot be shown t
 (chapter 7, §7.12). Here is what becomes of definitions that are not exported, compiled for Go:
 
 <!-- file docs/book/code/def/emitted.oro -->
-```go
+```oro
 cap = 100
 
 fn clamp(n) { if n > cap { cap } else { n } }
@@ -840,7 +840,7 @@ compiled for where it stands, which is why one of them begins with a shift.
 **Copying is real**, and you should know its price. A definition with a loop in it, used twice:
 
 <!-- file docs/book/code/def/copies.oro -->
-```go
+```oro
 fn sum_below(n ∈ 0..65536) (Int) {
     loop i = 0, acc = 0 {
         i < n -> again(i + 1, acc + i)
@@ -904,7 +904,7 @@ function is made for exactly the values this program gives it, and the compiler 
 first as if it had been copied. Call it four times and it is still one function:
 
 <!-- file docs/book/code/def/kept.oro -->
-```go
+```oro
 fn sum_below(n ∈ 0..65536) (Int) {
     loop i = 0, acc = 0 {
         i < n -> again(i + 1, acc + i)
@@ -924,8 +924,9 @@ note: def-four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven termina
 define i64 @def_four(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1, i64 range(i64 0, 65537) %v2, i64 range(i64 0, 65537) %v3) #0 {
 ```
 
-The same file for Go is four loops in one function. The note counts what the program wrote, not what was made of
-it: one loop and five operations, each proven at every call it is copied into:
+The same file for Go is four loops in one function. The note still says one loop and five
+operations, because it counts what the program wrote (chapter 0), each proven at every call it is
+copied into:
 
 <!-- gen go docs/book/code/def/kept.oro -->
 ```go
@@ -935,7 +936,7 @@ note: def-four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven termina
 A definition can also be an alias, which costs nothing and leaves no trace:
 
 <!-- file docs/book/code/def/alias.oro -->
-```go
+```oro
 fn square(n) { h(n, n) }
 
 area = square
@@ -944,7 +945,7 @@ export fn run() { area(3) }
 ```
 
 <!-- oro tutorial docs/book/code/def/alias.oro -->
-```go
+```oro
 run =
 fn() { h(3, 3) }
 ```
@@ -971,7 +972,7 @@ them. The shapes are Church's.
 A boolean is a choice between two things. So *be* the choice:
 
 <!-- file docs/book/code/def/bool.oro -->
-```go
+```oro
 fn yes(t, e) { t }
 
 fn no(t, e) { e }
@@ -996,7 +997,7 @@ export fn not_yes() { not(yes) }
 ```
 
 <!-- oro tutorial docs/book/code/def/bool.oro -->
-```go
+```oro
 yes_xor_yes =
 fn(a, b) { b }
 yes_xor_no =
@@ -1020,7 +1021,7 @@ printed as the function it is. No boolean type was involved, and the language's 
 A pair is something that hands both halves to whoever asks:
 
 <!-- file docs/book/code/def/pair.oro -->
-```go
+```oro
 fn pair(a, b) { fn(sel) { sel(a, b) } }
 
 fn fst(p) { p(fn(a, b) { a }) }
@@ -1037,7 +1038,7 @@ export fn swapped(u ∈ -2^63..2^63-1, v ∈ -2^63..2^63-1) { fst(swap(pair(u, v
 ```
 
 <!-- oro tutorial docs/book/code/def/pair.oro -->
-```go
+```oro
 first =
 fn(u, v) { u }
 second =
@@ -1054,7 +1055,7 @@ Church needed numbers in a calculus that has only functions, and found them: thr
 something three times*. A Church numeral is *apply this function n times*:
 
 <!-- file docs/book/code/def/numerals.oro -->
-```go
+```oro
 fn zero(s, z) { z }
 
 fn two(s, z) { s(s(z)) }
@@ -1077,7 +1078,7 @@ export fn really_six() { mult(two, three)(fn(n) { n + 1 }, 0) }
 ```
 
 <!-- oro tutorial docs/book/code/def/numerals.oro -->
-```go
+```oro
 show_three =
 fn() { g(g(g(0))) }
 show_zero =
@@ -1101,7 +1102,7 @@ A list is the function that folds itself (the Böhm–Berarducci encoding, 1985;
 special case):
 
 <!-- file docs/book/code/def/list.oro -->
-```go
+```oro
 fn nil(c, n) { n }
 
 fn cons(hd, tl) { fn(c, n) { c(hd, tl(c, n)) } }
@@ -1116,7 +1117,7 @@ export fn mapped(u, v) { total(mapl(g, cons(u, cons(v, nil)))) }
 ```
 
 <!-- oro tutorial docs/book/code/def/list.oro -->
-```go
+```oro
 summed =
 fn() { h(1, h(2, h(3, 0))) }
 mapped =
@@ -1135,7 +1136,7 @@ the program.
 Three functions generate everything (Schönfinkel 1924; Curry):
 
 <!-- file docs/book/code/def/ski.oro -->
-```go
+```oro
 fn I(a) { a }
 
 fn K(a) { fn(b) { a } }
@@ -1148,7 +1149,7 @@ export fn skk_of(v) { S(K)(K)(v) }
 ```
 
 <!-- oro tutorial docs/book/code/def/ski.oro -->
-```go
+```oro
 skk =
 fn() { fn(c) { c } }
 skk_of =
@@ -1167,7 +1168,7 @@ and some classic encodings lean on it. Exponentiation, *exp m n = n m*, applies 
 numeral to one argument:
 
 <!-- file docs/book/code/def/no-exp.oro -->
-```go
+```oro
 fn two(s, z) { s(s(z)) }
 
 fn exp(m, n) { n(m) }
@@ -1176,7 +1177,7 @@ export fn run() { exp(two, two)(g, 0) }
 ```
 
 <!-- oro tutorial docs/book/code/def/no-exp.oro -->
-```
+```oro
 run =
 oro: docs/book/code/def/no-exp.oro: run: a function of 2 argument(s) is given 1
 ```
@@ -1187,7 +1188,7 @@ everything works.
 Kleene's predecessor, famously the hard one, with curried numerals:
 
 <!-- file docs/book/code/def/pred.oro -->
-```go
+```oro
 fn three(s) { fn(z) { s(s(s(z))) } }
 
 fn pred(n) {
@@ -1200,7 +1201,7 @@ export fn run() { pred(three)(g)(0) }
 ```
 
 <!-- oro tutorial docs/book/code/def/pred.oro -->
-```go
+```oro
 run =
 fn() { g(g(0)) }
 ```
@@ -1211,14 +1212,14 @@ Two.
 calculus gets recursion without naming anything:
 
 <!-- file docs/book/code/def/no-y.oro -->
-```go
+```oro
 fn Y(k) { fn(a) { k(a(a)) }(fn(a) { k(a(a)) }) }
 
 export fn run() { Y(f) }
 ```
 
 <!-- oro tutorial docs/book/code/def/no-y.oro -->
-```
+```oro
 run =
 oro: docs/book/code/def/no-y.oro: run: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
 ```
@@ -1234,7 +1235,7 @@ This section is not a curiosity. Look at the pair again, and then at three lines
 [lib/num/vec.oro](../../lib/num/vec.oro), which is library code:
 
 <!-- part lib/num/vec.oro -->
-```go
+```oro
 pub fn vec(n, f) { fn(sel) { sel(n, f) } }
 pub fn vlen(v) { v(fn(n, f) { n }) }
 pub fn vindex(v, i) { v(fn(n, f) { f })(i) }
@@ -1243,7 +1244,7 @@ pub fn vindex(v, i) { v(fn(n, f) { f })(i) }
 **That is a Church pair**: a length and a function from index to element. Give it a use:
 
 <!-- file docs/book/code/def/vec.oro -->
-```go
+```oro
 fn vec(n, f) { fn(sel) { sel(n, f) } }
 
 fn vlen(v) { v(fn(n, f) { n }) }
@@ -1258,7 +1259,7 @@ export fn length() { vlen(scale(vec(10, fn(i) { h(i, i) }), 3)) }
 ```
 
 <!-- oro tutorial docs/book/code/def/vec.oro -->
-```go
+```oro
 element =
 fn() { 3 * h(4, 4) }
 length =

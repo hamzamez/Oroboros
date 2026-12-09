@@ -23,7 +23,7 @@ chapter's end, so that nothing in between is a promise.
 ## 1.1 Hello
 
 <!-- file docs/book/code/tour/hello.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -65,7 +65,7 @@ and there are no semicolons to forget.
 ## 1.2 One function, four hosts
 
 <!-- file docs/book/code/tour/sum.oro -->
-```go
+```oro
 use io
 
 export fn sum_to(n ∈ 0..65536) (Int) {
@@ -168,7 +168,7 @@ Android is reached, and JavaScript the browser.
 ## 1.3 A block's value is its last expression
 
 <!-- file docs/book/code/tour/blocks.oro -->
-```go
+```oro
 use io
 
 export fn hyp2(a ∈ 0..1000, b ∈ 0..1000) (Int) {
@@ -277,7 +277,7 @@ The sets you will write:
 A header is three claims: each parameter's set, the result's set in its own parentheses, and
 optionally a `where` relating the parameters and an `ensure` about the result.
 
-```go
+```oro
 fn f(x ∈ S, y ∈ T) (R) where φ ensure ψ { body }
 ```
 
@@ -288,7 +288,7 @@ is a compile error.
 A result's set is not a conversion and not a cast.
 
 <!-- file docs/book/code/tour/no-clamp.oro -->
-```go
+```oro
 export fn clamp(n ∈ 0..1000) (0..255) { n }
 ```
 
@@ -311,7 +311,7 @@ an error code read as flight data. Nobody had written a wrong formula. Somebody 
 Here the tool asks. Make the claim true:
 
 <!-- file docs/book/code/tour/clamp.oro -->
-```go
+```oro
 use io
 
 export fn clamp(n ∈ 0..1000) (0..255) { if n > 255 { 255 } else { n } }
@@ -366,7 +366,7 @@ A claim may also stand in the middle of a body, `assert φ`, and φ may quantify
 midpoint of two numbers, written so that it cannot overflow, with what it promises:
 
 <!-- file docs/book/code/tour/no-mid.oro -->
-```go
+```oro
 use io
 
 fn mid(lo ∈ 0..1000, hi ∈ 0..1000) (Int) where lo <= hi {
@@ -395,7 +395,7 @@ the largest `int` and comes back negative. The form below is his repair. Chapter
 whole family, and shows that here the obvious form is not a bug at all:
 
 <!-- file docs/book/code/tour/mid.oro -->
-```go
+```oro
 use io
 
 fn mid(lo ∈ 0..1000, hi ∈ 0..1000) (Int) where lo <= hi {
@@ -439,7 +439,7 @@ This is the largest difference from every host, and it is one sentence: **`Int` 
 arithmetic operation computes the integer it means**.
 
 <!-- file docs/book/code/tour/square.oro -->
-```go
+```oro
 use io
 
 export fn square(n ∈ Int) (Int) { n * n }
@@ -497,7 +497,7 @@ When you want a machine word, say so, as a set. A word is the integers from −2
 `-2^63..2^63-1` is that set (`^` is a power, written in a set's ends; xor is `⊕`, §1.12):
 
 <!-- file docs/book/code/tour/no-word.oro -->
-```go
+```oro
 export fn square64(n ∈ Int) (-2^63..2^63-1) { n * n }
 ```
 
@@ -512,7 +512,7 @@ declared range, and later an index (§1.8) and a host's word (§1.13). Narrow th
 parameter, and the claim is true:
 
 <!-- file docs/book/code/tour/word.oro -->
-```go
+```oro
 export fn square64(n ∈ -3037000499..3037000499) (-2^63..2^63-1) { n * n }
 ```
 
@@ -531,7 +531,7 @@ the plain machine instruction is correct.
 Squaring 3 seven times is 3¹²⁸, a number of 62 digits:
 
 <!-- file docs/book/code/tour/grow.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -597,7 +597,7 @@ no C caller could use. Chapter 21 says what a Windows export can take and give. 
 word:
 
 <!-- file docs/book/code/tour/wide.oro -->
-```go
+```oro
 export fn wide(n ∈ 0..2^63-1) (0..2^126) { n * n }
 ```
 
@@ -613,7 +613,7 @@ and the compiler tells you which.**
 ### Numbers with a decimal point
 
 <!-- file docs/book/code/tour/exact.oro -->
-```go
+```oro
 use io
 
 export fn exact() (Bool) { 0.1 + 0.2 == 0.3 }
@@ -674,7 +674,7 @@ it is a host's floating-point operation. `/` is integer division and needs integ
 ## 1.6 Functions vanish, unless the compiler keeps one
 
 <!-- file docs/book/code/tour/twice.oro -->
-```go
+```oro
 use io
 
 fn twice(f, x) { f(f(x)) }
@@ -727,7 +727,7 @@ function.
   by code the compiler never sees, and the header is all that caller has:
 
 <!-- file docs/book/code/tour/no-set.oro -->
-```go
+```oro
 export fn double(n) { n * 2 }
 ```
 
@@ -742,7 +742,7 @@ compiler may keep a definition as one real function and call it**.
 It decides; the source has no word for it:
 
 <!-- file docs/book/code/tour/kept.oro -->
-```go
+```oro
 use io
 
 fn triangle(n ∈ 0..1000) (Int) {
@@ -824,7 +824,7 @@ get it wrong.
 ### A function may not outlive its call
 
 <!-- file docs/book/code/tour/no-closure.oro -->
-```go
+```oro
 export fn adder(n ∈ 0..10) { fn(x) { x + n } }
 ```
 
@@ -839,7 +839,7 @@ function to a host that applies it **during** the call, as Go's `strings.Map` ap
 argument to each character of its second:
 
 <!-- file docs/book/code/tour/rot13.oro -->
-```go
+```oro
 use io
 use go/strings
 
@@ -886,7 +886,7 @@ Windows keeps, a window procedure.
 **Like:** nothing, quite. Here is what you would write first:
 
 <!-- file docs/book/code/tour/no-fact.oro -->
-```go
+```oro
 export fn fact(n ∈ 0..20) (Int) {
     if n == 0 { 1 } else { n * fact(n - 1) }
 }
@@ -904,7 +904,7 @@ way to know when to stop. So **there is no recursion**, and **there is one itera
 replaces `for`, `while`, `do`, `break` and `continue`:
 
 <!-- file docs/book/code/tour/fact.oro -->
-```go
+```oro
 use io
 
 fn fact(n ∈ 0..1000) (Nat) {
@@ -969,7 +969,7 @@ going to write, with the recursion spelled `again`. Two consequences:
   last in a side of an `if` or a `case` that stands there. It is no value, to be added to:
 
 <!-- file docs/book/code/tour/no-again.oro.txt -->
-```go
+```oro
 export fn skip(n ∈ 0..10) (Int) {
     loop i = 0 {
         i < n -> 1 + again(i + 1)
@@ -996,7 +996,7 @@ A definition never changes. When something must change, it is declared as state,
 written with `:=`:
 
 <!-- file docs/book/code/tour/cells.oro -->
-```go
+```oro
 use io
 
 export fn count_even(t ∈ Array(0..255)) (Int) {
@@ -1050,7 +1050,7 @@ as a `[]byte`, and `% 2` as `& 1`.
 mutable fields, and **a table is a value**: it cannot be written to.
 
 <!-- file docs/book/code/tour/no-store.oro -->
-```go
+```oro
 export fn first_one(t ∈ Array(Int)) (Int) where len(t) > 0 {
     t[0] := 1
     t[0]
@@ -1070,7 +1070,7 @@ change. This is what Python's lists, Go's slices and JavaScript's arrays do not 
 Three ways, all written with the word `array` and braces:
 
 <!-- file docs/book/code/tour/squares.oro -->
-```go
+```oro
 use io
 
 primes = array { 2, 3, 5, 7, 11 }
@@ -1124,7 +1124,7 @@ Writing the intermediate structure is free when the compiler can run through it.
 ### An index is proven
 
 <!-- file docs/book/code/tour/no-index.oro -->
-```go
+```oro
 export fn third(t ∈ Array(Int)) (Int) { t[2] }
 ```
 
@@ -1143,7 +1143,7 @@ table is a function on `0..len-1`, and applying it outside its domain means noth
 index is good, either as a precondition your callers must meet or as a test:
 
 <!-- file docs/book/code/tour/index.oro -->
-```go
+```oro
 use io
 
 export fn third(t ∈ Array(Int)) (Int) where len(t) >= 3 { t[2] }
@@ -1189,7 +1189,7 @@ words the integer itself. `Array(Int)` is a table of integers, and this one's ar
 bytes as memory allows, which pass 2⁶³:
 
 <!-- file docs/book/code/tour/sums.oro -->
-```go
+```oro
 export fn prefix_sums(t ∈ Array(0..255)) (Array(Int)) {
     var s := array { 0 : _ ∈ 0..len(t)-1 }
     loop i = 0, acc = 0 {
@@ -1217,7 +1217,7 @@ A table whose set says otherwise holds what it says, and is refused what it cann
 ### Maps
 
 <!-- file docs/book/code/tour/maps.oro -->
-```go
+```oro
 use io
 
 codes = map { 200 : 1, 404 : 2, 500 : 3 }
@@ -1258,7 +1258,7 @@ what happens in each case. Go's own `v, ok := m[k]` is what it became.
 A key may be text. Counting words is the program a map is for:
 
 <!-- file docs/book/code/tour/counts.oro -->
-```go
+```oro
 use io
 
 fn count_of(m, w) { case m[w] { 'some(k) -> k; 'none -> 0 } }
@@ -1307,7 +1307,7 @@ Unix pipes that did the same job. Chapter 23 reads a whole program that does it 
 ## 1.9 Variants and `case`
 
 <!-- file docs/book/code/tour/shapes.oro -->
-```go
+```oro
 pub set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'point
 
 fn sq(n) { n * n }
@@ -1335,7 +1335,7 @@ payload. (`sq` is a helper of the module's own, used twice; it has no `pub`, whi
 - **`case` must be exhaustive**, and says which alternative you forgot:
 
 <!-- file docs/book/code/tour/no-case.oro -->
-```go
+```oro
 use shapes
 
 export fn round?(s ∈ shapes.Shape) (Bool) {
@@ -1357,7 +1357,7 @@ like any other name, `shapes.'circle`.)
 - **A variant costs nothing where the tag is known.**
 
 <!-- file docs/book/code/tour/pick.oro -->
-```go
+```oro
 use io
 use shapes
 
@@ -1407,12 +1407,12 @@ test for and nothing makes it. A computation that may fail here returns a varian
 and §1.8's map read already did: `'some(v)` or `'none`, and `case` will not let you forget one. The library's is `Result`, and it is the whole of
 [lib/result.oro](../../lib/result.oro):
 
-```go
+```oro
 pub set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant
 ```
 
 <!-- file docs/book/code/tour/half.oro -->
-```go
+```oro
 use io
 use result
 
@@ -1515,7 +1515,7 @@ a `Result` too, and compiles back to Go's own `if err != nil`.
 ## 1.11 Tuples, text and records
 
 <!-- file docs/book/code/tour/tuples.oro -->
-```go
+```oro
 use io
 
 fn divmod(a, b) { (a / b, a % b) }
@@ -1564,7 +1564,7 @@ host's, under the host's name (§1.13).
 A record is a tuple whose parts have names:
 
 <!-- file docs/book/code/tour/records.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ Int, y ∈ Int }
@@ -1608,7 +1608,7 @@ records, the steps and the copies are gone, and `main` prints three numbers. Cha
 ## 1.12 Bits
 
 <!-- file docs/book/code/tour/bits.oro -->
-```go
+```oro
 use io
 
 export fn clear?(flags ∈ 0..255, mask ∈ 0..255) (Bool) { flags & mask == 0 }
@@ -1678,7 +1678,7 @@ on three hosts.
 `shapes.oro` in §1.9 is a module because it is a file. Another file uses it by its path:
 
 <!-- file docs/book/code/tour/room.oro -->
-```go
+```oro
 use shapes
 use io
 
@@ -1702,7 +1702,7 @@ member is `module.name`.
 - **`pub`: may another module name this?** Private is the default. `shapes.sq` has no `pub`:
 
 <!-- file docs/book/code/tour/no-private.oro -->
-```go
+```oro
 use shapes
 
 export fn f(n ∈ 0..1000) (Int) { shapes.sq(n) }
@@ -1722,7 +1722,7 @@ reads it.
 ### The host's own library
 
 <!-- file docs/book/code/tour/upper.oro -->
-```go
+```oro
 use go/strings
 use go/fmt
 
@@ -1761,7 +1761,7 @@ each operation that was not proven, and the program stops when it runs if one of
 word. This one squares 3 eight times and hands the result to `strings.Repeat`:
 
 <!-- file docs/book/code/tour/trap.oro -->
-```go
+```oro
 use go/fmt
 use go/strings
 

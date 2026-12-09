@@ -33,7 +33,7 @@ docs/book/14-tables.md` re-runs every block. Checked 2026-12-07.
 ## 14.1 Many values of one kind
 
 <!-- file docs/book/code/tables/first.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -92,7 +92,7 @@ set. A table is defined only on the positions 0 to len − 1.
 The classic use is a function too awkward to compute, written out as its list of answers:
 
 <!-- file docs/book/code/tables/month.oro -->
-```go
+```oro
 export fn days_in(month ∈ 1..12) (28..31) {
     array { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }[month - 1]
 }
@@ -120,7 +120,7 @@ proven here, all while compiling:
 Ask for a position that is not there:
 
 <!-- file docs/book/code/tables/no-outside.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -161,7 +161,7 @@ the program that runs contains none.
 So how do you prove a position?
 
 <!-- file docs/book/code/tables/no-at.oro -->
-```go
+```oro
 export fn at(t ∈ Array(Int), i ∈ Int) (Int) { t[i] }
 ```
 
@@ -177,7 +177,7 @@ integer, nothing is known, and the function is refused. There are three ways to 
 is missing, and they are chapter 7's three ways.
 
 <!-- file docs/book/code/tables/at.oro -->
-```go
+```oro
 export fn promised(t ∈ Array(Int), i ∈ Int) (Int) where 0 <= i && i < len(t) { t[i] }
 
 export fn tested(t ∈ Array(Int), i ∈ Int) (Int) {
@@ -234,7 +234,7 @@ func TablesPromised(v0 []*big.Int, v1 int) *big.Int {
   value.
 
 <!-- file docs/book/code/tables/no-first.oro -->
-```go
+```oro
 export fn first(t ∈ Array(Int)) (Int) { t[0] }
 ```
 
@@ -253,7 +253,7 @@ of a list that turned out to be empty.
 Chapter 13's loop, with a table in it:
 
 <!-- file docs/book/code/tables/total.oro -->
-```go
+```oro
 export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
     loop i = 0, s = 0 {
         i < len(t) -> again(i + 1, s + t[i])
@@ -286,7 +286,7 @@ emitted. This is why the idiom "for i from 0 while i < len" is worth learning by
 Get the test wrong by one character:
 
 <!-- file docs/book/code/tables/no-off-by-one.oro -->
-```go
+```oro
 export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
     loop i = 0, s = 0 {
         i <= len(t) -> again(i + 1, s + t[i])
@@ -298,6 +298,7 @@ export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
 <!-- gen go docs/book/code/tables/no-off-by-one.oro -->
 ```
 gen: tables-total: t[i] is an indexing, and i < len(t) does not follow
+  known: len(t) <= 1000000, 0 <= i, i <= 1000001, i <= 1000000, i <= len(t), i <= len(t) + 1
 ```
 
 `<=` lets `i` reach `len(t)`, one past the end. This is the **off-by-one error**, the most
@@ -315,7 +316,7 @@ values are, and the compiler picked the smallest thing that holds them, as in ch
 bought:
 
 <!-- file docs/book/code/tables/no-long.oro -->
-```go
+```oro
 export fn total(t ∈ Array(0..1000)) (Int) {
     loop i = 0, s = 0 {
         i < len(t) -> again(i + 1, s + t[i])
@@ -354,7 +355,7 @@ say how long yours can be.
 The same shape of loop finds the largest value, a position, a count:
 
 <!-- file docs/book/code/tables/walks.oro -->
-```go
+```oro
 export fn biggest(t ∈ Array(0..1000)) (0..1000) {
     loop i = 0, m = 0 {
         i >= len(t) -> m
@@ -414,7 +415,7 @@ digits from the right. Double every second one, and if doubling gives two digits
 together. Sum everything. A valid number's sum ends in 0.
 
 <!-- file docs/book/code/tables/luhn.oro -->
-```go
+```oro
 use io
 
 // One digit's share of the sum: every second digit, counting from the right, is doubled,
@@ -470,7 +471,7 @@ Listing values is fine for twelve months. For the first thousand squares you wan
 *how to get* the value at each position:
 
 <!-- file docs/book/code/tables/rule.oro -->
-```go
+```oro
 export fn squares(n ∈ 0..1000) (Array(Int)) { array { i * i : i ∈ 0..n-1 } }
 ```
 
@@ -500,7 +501,7 @@ parallel, or a few positions at a time in one wide instruction.)
 A rule can read other tables:
 
 <!-- file docs/book/code/tables/rules.oro -->
-```go
+```oro
 export fn doubled(t ∈ Array(0..1000)) (Array(Int)) { array { 2 * t[i] : i ∈ 0..len(t)-1 } }
 
 export fn reversed(t ∈ Array(Int)) (Array(Int)) { array { t[len(t) - 1 - i] : i ∈ 0..len(t)-1 } }
@@ -543,7 +544,7 @@ len − 1 down to 0, all inside. `gaps` reads `t[i + 1]`, so its positions stop 
 `len(t)-2`. Let them run to the end and the last one reaches past it:
 
 <!-- file docs/book/code/tables/no-gaps.oro -->
-```go
+```oro
 export fn gaps(t ∈ Array(0..1000)) (Array(Int)) {
     array { t[i + 1] - t[i] : i ∈ 0..len(t)-1 }
 }
@@ -552,12 +553,13 @@ export fn gaps(t ∈ Array(0..1000)) (Array(Int)) {
 <!-- gen go docs/book/code/tables/no-gaps.oro -->
 ```
 gen: tables-gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow
+  known: 0 <= i, i <= 9223372036854775806, i < len(t)
 ```
 
 The positions of a table start at 0, so a rule's range does too:
 
 <!-- file docs/book/code/tables/no-from-one.oro.txt -->
-```go
+```oro
 export fn count_up(n ∈ 0..100) (Array(Int)) { array { k : k ∈ 1..n } }
 ```
 
@@ -576,7 +578,7 @@ Here is the sentence from the top of the chapter that sounds too good. Add up th
 squares, by making the table of squares and then walking it:
 
 <!-- file docs/book/code/tables/fused.oro -->
-```go
+```oro
 export fn sum_of_squares(n ∈ 0..1000) (Int) {
     sq = array { i * i : i ∈ 0..n-1 }
     loop i = 0, s = 0 {
@@ -622,7 +624,7 @@ an abbreviation (chapter 3), and nothing is left of it.
 It composes. Double every value, add one to each, and sum:
 
 <!-- file docs/book/code/tables/chain.oro -->
-```go
+```oro
 export fn run(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
     doubled = array { 2 * t[i] : i ∈ 0..len(t)-1 }
     plus_one = array { doubled[i] + 1 : i ∈ 0..len(doubled)-1 }
@@ -668,7 +670,7 @@ rule that is expensive and looked up many times, you want it stored, and you say
 **`alloc(rule)`** is the same table, written out in memory once.
 
 <!-- file docs/book/code/tables/stored.oro -->
-```go
+```oro
 export fn both_ends(n ∈ 0..1000) (Int) {
     sq = alloc(array { k * k : k ∈ 0..n-1 })
     loop i = 0, acc = 0 {
@@ -709,7 +711,7 @@ Tables are values and functions take values, so the walks of this chapter can be
 once and named:
 
 <!-- file docs/book/code/tables/library.oro -->
-```go
+```oro
 use io
 
 fn total(t) { loop i = 0, s = 0 { i < len(t) -> again(i + 1, s + t[i]); else -> s } }
@@ -769,7 +771,7 @@ Two tables are equal when they have the same length and are equal at every posit
 5's diagonal once more, here for a function on `0..n-1`. So a law about tables can be run:
 
 <!-- file docs/book/code/tables/twice.oro -->
-```go
+```oro
 use io
 
 fn reversed(t) { array { t[len(t) - 1 - i] : i ∈ 0..len(t)-1 } }
@@ -809,7 +811,7 @@ they differ decides, and a table that runs out first comes first. `order.compare
 the library's `order` module, says it as −1, 0 or 1:
 
 <!-- file docs/book/code/tables/lex.oro -->
-```go
+```oro
 use io
 use order
 
@@ -854,7 +856,7 @@ either. Chapter 10's order on strings is this one, applied to two strings' UTF-8
 The dot product: multiply two tables position by position and add up.
 
 <!-- file docs/book/code/tables/dot.oro -->
-```go
+```oro
 export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) == len(b) && len(a) <= 10^6 {
     loop i = 0, s = 0 {
         i < len(a) -> again(i + 1, s + a[i] * b[i])
@@ -867,7 +869,7 @@ The loop's guard is about `a`. It proves `a[i]`. What proves `b[i]`? Only the he
 `len(a) == len(b)`. Take that out:
 
 <!-- file docs/book/code/tables/no-dot.oro -->
-```go
+```oro
 export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 10^6 {
     loop i = 0, s = 0 {
         i < len(a) -> again(i + 1, s + a[i] * b[i])
@@ -879,6 +881,7 @@ export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 
 <!-- gen go docs/book/code/tables/no-dot.oro -->
 ```
 gen: tables-dot: b[i] is an indexing, and i < len(b) does not follow
+  known: 0 <= i, i <= 1000000, i <= 999999, i < len(a), i <= len(a), i <= len(a) + 1, i <= len(b), len(a) <= 1000000
 ```
 
 A function that walks two tables in step is making an assumption about their lengths. In
@@ -917,7 +920,7 @@ make such a loop fast.
 out, `t[lo:]`, for "to the end". It is called a **segment** (or a slice).
 
 <!-- file docs/book/code/tables/segment.oro -->
-```go
+```oro
 export fn all_but_first(t ∈ Array(0..1000)) (Int) where 0 < len(t) && len(t) <= 10^6 {
     rest = t[1:]
     loop i = 0, s = 0 {
@@ -960,7 +963,7 @@ Chapter 10 said: text a program must examine is handled as bytes, and becomes a 
 the end. Bytes are a table of numbers from 0 to 255, and everything in this chapter applies.
 
 <!-- file docs/book/code/tables/bytes.oro -->
-```go
+```oro
 use io
 
 fn count(b, x) {
@@ -999,7 +1002,7 @@ needs bytes that are valid UTF-8, and here nothing was tested: the compiler know
 are valid UTF-8, a segment's or a rule's:
 
 <!-- file docs/book/code/tables/ascii-text.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -1020,7 +1023,7 @@ could reach 128, `array { 120 + k : k ∈ 0..9 }`, is refused there, as an unche
 file is: it may be the start of a longer character.
 
 <!-- file docs/book/code/tables/word.oro -->
-```go
+```oro
 export fn first_space(b ∈ Array(0..255)) (Int) {
     loop i = 0 {
         i >= len(b) -> i
@@ -1058,7 +1061,7 @@ Chapter 10 enciphered Caesar's letters one at a time, because a program cannot w
 string. It can walk along bytes. Here is the cipher for a whole message, any shift:
 
 <!-- file docs/book/code/tables/caesar.oro -->
-```go
+```oro
 use io
 
 fn shift(c ∈ 0..127, k ∈ 0..25) (0..127) {
@@ -1113,7 +1116,7 @@ thirty times leaves one.
 That is **binary search**, and it needs the table to be *sorted*.
 
 <!-- file docs/book/code/tables/search.oro -->
-```go
+```oro
 use io
 
 fn half(lo, hi) { lo + (hi - lo) / 2 }
@@ -1165,7 +1168,7 @@ needed any more. Written the obvious way, without `m` and with only the first gu
 search compiles and answers the same:
 
 <!-- file docs/book/code/tables/search-plain.oro -->
-```go
+```oro
 use io
 
 fn search(t, x) {
@@ -1200,7 +1203,7 @@ The middle position is written four times there. Since an arm may end in a choic
 each go round (chapter 13 §13.5), it can be bound once, and this is the form to write:
 
 <!-- file docs/book/code/tables/search-once.oro -->
-```go
+```oro
 use io
 
 fn search(t, x) {
@@ -1251,7 +1254,7 @@ problem when it is not this one.
 And one more honest line. Here is what it says about the version that compiles:
 
 <!-- file docs/book/code/tables/search-gen.oro -->
-```go
+```oro
 fn half(lo, hi) { lo + (hi - lo) / 2 }
 
 export fn search(t ∈ Array(Int), x ∈ Int) (Int) where len(t) <= 10^9 {
@@ -1298,7 +1301,7 @@ First, records and tables together. A table's elements may be records, given by 
 table's:
 
 <!-- file docs/book/code/tables/squares.oro -->
-```go
+```oro
 use io
 
 set Square = record { side ∈ 0..9, area ∈ 0..81 }
@@ -1352,7 +1355,7 @@ A rectangle with a width and a height: keep all the widths in one table and all 
 in another, and let the variant carry which one.
 
 <!-- file docs/book/code/tables/shapes.oro -->
-```go
+```oro
 use io
 
 set Shape = 'circle(Int) ∪ 'rect(Int) ∪ 'point
@@ -1395,7 +1398,7 @@ position is only a number, so unlike a pointer it can be checked, and here it ha
 A linked list: each item says which item comes next.
 
 <!-- file docs/book/code/tables/list.oro -->
-```go
+```oro
 use io
 
 fn walk(value, next, start) {
@@ -1445,7 +1448,7 @@ is proven to end.
 A grid of rows and columns is one table, with the rows laid end to end:
 
 <!-- file docs/book/code/tables/grid.oro -->
-```go
+```oro
 export fn cell(grid ∈ Array(Int), width ∈ 1..1000, row ∈ 0..999, col ∈ 0..999) (Int) {
     k = row * width + col
     if 0 <= k && k < len(grid) { grid[k] } else { 0 }
@@ -1474,7 +1477,7 @@ A table's elements may be tuples. Such a table arrives from outside or is built 
 (chapter 15), and its elements are read with a second index for the part:
 
 <!-- file docs/book/code/tables/pairs.oro -->
-```go
+```oro
 export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000 {
     loop i = 0, s = 0 {
         i < len(sides) -> again(i + 1, s + sides[i][0] * sides[i][1])
@@ -1508,7 +1511,7 @@ from the trips the sum's.
 Chapter 11's pattern takes a pair apart by name, here as anywhere:
 
 <!-- file docs/book/code/tables/pairs-named.oro -->
-```go
+```oro
 export fn area(sides ∈ Array(0..100 × 0..100)) (Int) where len(sides) <= 1000 {
     loop i = 0, s = 0 {
         i < len(sides) -> { (w, h) = sides[i]; again(i + 1, s + w * h) }
@@ -1535,7 +1538,7 @@ formula gives twice a polygon's signed area from its corners in order,
 2A = Σ (x_i · y_{i+1} − x_{i+1} · y_i), the last corner followed by the first:
 
 <!-- file docs/book/code/tables/shoelace.oro -->
-```go
+```oro
 use io
 
 fn area(p) {
@@ -1570,7 +1573,7 @@ index, because no table holds both a string and an integer, and because a functi
 pair of functions:
 
 <!-- file docs/book/code/tables/planets.oro -->
-```go
+```oro
 use io
 
 fn show(p ∈ Array((String, Int))) {
@@ -1612,7 +1615,7 @@ And a table of tables may be written out the same way, a square as its rows. Lo 
 square of order 3, has every row, column and diagonal summing to 15:
 
 <!-- file docs/book/code/tables/loshu.oro -->
-```go
+```oro
 use io
 
 export fn main() {

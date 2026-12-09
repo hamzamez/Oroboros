@@ -27,7 +27,7 @@ Checked 2026-12-07.
 ## 6.1 A value, and something else
 
 <!-- file docs/book/code/effects/hello.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -60,7 +60,7 @@ the simplest way to see the difference is to try to replace it by its value.
 Each is written once and its value used twice, and then written twice:
 
 <!-- file docs/book/code/effects/same.oro -->
-```go
+```oro
 export fn pure_named() { t = f(1); t - t }
 
 export fn pure_written_twice() { f(1) - f(1) }
@@ -71,7 +71,7 @@ export fn clock_written_twice() { tick() - tick() }
 ```
 
 <!-- oro tutorial docs/book/code/effects/same.oro -->
-```go
+```oro
 pure_named =
 fn() { t = f(1); t - t }
 pure_written_twice =
@@ -106,14 +106,14 @@ First, how does the compiler know? Here are six declarations from
 [targets/tutorial.oro](../../targets/tutorial.oro):
 
 <!-- part targets/tutorial.oro -->
-```go
+```oro
 fn f(a ∈ num) (num) pure { host expr "f(${a})" }
 fn g(a ∈ num) (num) pure { host expr "g(${a})" }
 fn h(a ∈ num, b ∈ num) (num) pure { host expr "h(${a}, ${b})" }
 ```
 
 <!-- part targets/tutorial.oro -->
-```go
+```oro
 fn shout(a ∈ num) (num) { host stmt "shout(${a})" }
 fn whisper(a ∈ num) (num) { host stmt "whisper(${a})" }
 fn tick() (num) { host stmt "tick()" }
@@ -131,7 +131,7 @@ Three things follow, and each gets a section later:
   Whether a function you define has an effect is computed from what it calls (§6.10).
 
 <!-- file docs/book/code/effects/no-pure.oro.txt -->
-```go
+```oro
 fn mine(n) pure { f(n) }
 
 export fn run() { mine(1) }
@@ -154,7 +154,7 @@ argument it cannot evaluate yet, "evaluated here" means "written down here". Aft
 what it wrote. Look at what the tidying does, and does not do:
 
 <!-- file docs/book/code/effects/three.oro -->
-```go
+```oro
 export fn dropped() { fn(n) { h(1, 2) }(f(9)) }
 
 export fn not_dropped() { fn(n) { h(1, 2) }(shout(9)) }
@@ -167,7 +167,7 @@ export fn not_moved() { fn(a, b) { h(b, a) }(shout(1), whisper(2)) }
 ```
 
 <!-- oro tutorial docs/book/code/effects/three.oro -->
-```go
+```oro
 dropped =
 fn() { h(1, 2) }
 not_dropped =
@@ -221,7 +221,7 @@ The next three sections take the three clauses one at a time.
 ## 6.5 Dropping: only what does nothing
 
 <!-- file docs/book/code/effects/drop.oro -->
-```go
+```oro
 export fn all_pure() { a = f(1); b = g(a); c = h(a, b); 7 }
 
 export fn one_effect() { a = f(1); b = shout(a); c = g(b); 7 }
@@ -232,7 +232,7 @@ export fn clock_unread() { fn(t) { 7 }(tick()) }
 ```
 
 <!-- oro tutorial docs/book/code/effects/drop.oro -->
-```go
+```oro
 all_pure =
 fn() { 7 }
 one_effect =
@@ -277,7 +277,7 @@ decision somebody has to write down, and here it is written in one place, beside
 ## 6.6 Copying: purity is not cheapness
 
 <!-- file docs/book/code/effects/copy.oro -->
-```go
+```oro
 export fn a_literal() { fn(n) { h(n, n) }(5) }
 
 export fn a_name(v) { fn(n) { h(n, n) }(v) }
@@ -292,7 +292,7 @@ export fn loud_once() { fn(n) { h(n, 2) }(shout(9)) }
 ```
 
 <!-- oro tutorial docs/book/code/effects/copy.oro -->
-```go
+```oro
 a_literal =
 fn() { h(5, 5) }
 a_name =
@@ -329,7 +329,7 @@ copy a `5`.
 ## 6.7 Moving: the order is the one you wrote
 
 <!-- file docs/book/code/effects/order.oro -->
-```go
+```oro
 export fn mixed() { fn(a, b, c) { h(a, h(b, c)) }(shout(1), f(2), whisper(3)) }
 
 export fn as_written() { fn(a, b) { h(a, b) }(whisper(2), shout(1)) }
@@ -342,7 +342,7 @@ export fn inner_first() { h(f(shout(1)), g(whisper(2))) }
 ```
 
 <!-- oro tutorial docs/book/code/effects/order.oro -->
-```go
+```oro
 mixed =
 fn() { a = shout(1); c = whisper(3); h(a, h(f(2), c)) }
 as_written =
@@ -379,7 +379,7 @@ one branch of a choice, for instance. Putting the effect where the parameter is 
 it into the branch.
 
 <!-- file docs/book/code/effects/site.oro -->
-```go
+```oro
 export fn before_the_choice(c) { fn(n) { if c { n } else { 0 } }(shout(5)) }
 
 export fn pure_goes_in(c) { fn(n) { if c { n } else { 0 } }(f(5)) }
@@ -394,7 +394,7 @@ export fn known() { if 1 < 2 { shout(1) } else { whisper(2) } }
 ```
 
 <!-- oro tutorial docs/book/code/effects/site.oro -->
-```go
+```oro
 before_the_choice =
 fn(c) { n = shout(5); if c { n } else { 0 } }
 pure_goes_in =
@@ -427,14 +427,14 @@ fn() { shout(1) }
 Chapter 5 said `a && b` is `if a { b } else { false }`. So its right side is inside a branch:
 
 <!-- file docs/book/code/effects/short.oro -->
-```go
+```oro
 export fn skips(c) { c && shout(1) < 2 }
 
 export fn does_not_skip(c) { p = shout(1) < 2; c && p }
 ```
 
 <!-- oro tutorial docs/book/code/effects/short.oro -->
-```go
+```oro
 skips =
 fn(c) { c && shout(1) < 2 }
 does_not_skip =
@@ -446,7 +446,7 @@ by writing it first, as `does_not_skip` does: the binding is where it happens. H
 real machine, with a function that prints its tag and returns its second argument:
 
 <!-- file docs/book/code/effects/trace.oro -->
-```go
+```oro
 use io
 
 fn probe(tag ∈ String, v ∈ Bool) (Bool) { io.print_line(tag); v }
@@ -471,7 +471,7 @@ its own.
 ## 6.9 A function is a value, whatever is in it
 
 <!-- file docs/book/code/effects/value.oro -->
-```go
+```oro
 fn ignore_it(a) { h(1, 2) }
 
 fn twice(k, v) { h(k(v), k(v)) }
@@ -490,7 +490,7 @@ export fn one_runs(c) { pick_later(c, fn() { shout(1) }, fn() { whisper(2) }) }
 ```
 
 <!-- oro tutorial docs/book/code/effects/value.oro -->
-```go
+```oro
 never_applied =
 fn() { h(1, 2) }
 applied_twice =
@@ -526,7 +526,7 @@ two functions are gone, and what is left is the `if` you would have written by h
 Chapter 3 (§3.3) refused this, and can now say why:
 
 <!-- file docs/book/code/def/no-effect.oro -->
-```go
+```oro
 noisy = shout(1)
 
 export fn run() { h(noisy, noisy) }
@@ -550,14 +550,14 @@ happens at that line.
 You never mark your own functions. Whether applying one has an effect is computed from its body.
 
 <!-- file docs/book/code/effects/journal.oro -->
-```go
+```oro
 pub fn note(n) { shout(n) }
 
 pub fn twice(n) { n + n }
 ```
 
 <!-- file docs/book/code/effects/inferred.oro -->
-```go
+```oro
 use journal
 
 fn loud(n) { shout(n) }
@@ -580,7 +580,7 @@ export fn pure_from_a_module() { ignore_it(journal.twice(x())) }
 ```
 
 <!-- oro tutorial docs/book/code/effects/inferred.oro -->
-```go
+```oro
 calls_quiet =
 fn() { h(1, 2) }
 calls_loud =
@@ -624,7 +624,7 @@ Chapter 2 (§2.12) showed that a line with an expression on it and no name is a 
 is thrown away. Now it can be said why that is all a statement needs to be.
 
 <!-- file docs/book/code/effects/stmt.oro -->
-```go
+```oro
 export fn three() { shout(1); whisper(2); tick() }
 
 export fn pure_statement() { f(1); h(1, 2) }
@@ -637,7 +637,7 @@ export fn forgot_the_call() { shout; 7 }
 ```
 
 <!-- oro tutorial docs/book/code/effects/stmt.oro -->
-```go
+```oro
 three =
 fn() { shout(1); whisper(2); tick() }
 pure_statement =
@@ -675,7 +675,7 @@ way are the ones with effects.
 Three functions, compiled for Go:
 
 <!-- file docs/book/code/effects/report.oro -->
-```go
+```oro
 use io
 
 export fn report(a ∈ 0..100, b ∈ 0..100) (Int) {
@@ -733,7 +733,7 @@ func EffectsWasted(v0 int, v1 int) int {
 And a whole program, run on three targets:
 
 <!-- file docs/book/code/effects/run.oro -->
-```go
+```oro
 use io
 
 fn second(a, b) { b }
@@ -801,7 +801,7 @@ Someone writes a target and forgets the word `pure` on an operation.
 one mistake: `pure` is missing from `*`. One program, two targets:
 
 <!-- file docs/book/code/effects/sloppy.oro -->
-```go
+```oro
 export fn unused() { fn(n) { 7 }(x() * 4) }
 
 export fn swapped() { fn(a, b) { b + a }(x() * 2, y() * 4) }
@@ -810,7 +810,7 @@ export fn literals() { 3 * 4 }
 ```
 
 <!-- oro tutorial docs/book/code/effects/sloppy.oro -->
-```go
+```oro
 unused =
 fn() { 7 }
 swapped =
@@ -820,7 +820,7 @@ fn() { 12 }
 ```
 
 <!-- oro tutorial-sloppy docs/book/code/effects/sloppy.oro -->
-```go
+```oro
 unused =
 fn() { n = x() * 4; 7 }
 swapped =

@@ -36,7 +36,7 @@ docs/book/15-state.md` re-runs every block. Checked 2026-12-07.
 ## 15.1 A name that can be written again
 
 <!-- file docs/book/code/state/cell.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -86,7 +86,7 @@ never change, and now you can see at a glance which few do: they say `var`.
 Writing to a name that was not declared a `var` is refused:
 
 <!-- file docs/book/code/state/no-write.oro -->
-```go
+```oro
 export fn f(n ∈ 0..100) (Int) {
     x = 1
     x := n
@@ -107,7 +107,7 @@ Here is the surprise. A cell does not add anything to the language. It is a way 
 *writing*, and what it stands for is something you already have.
 
 <!-- file docs/book/code/state/cells.oro -->
-```go
+```oro
 export fn bonus(n ∈ 0..100) (Int) {
     var total := 0
     if n > 50 { total := total + 100 }
@@ -159,7 +159,7 @@ A cell written inside a loop becomes one of the loop's variables. Chapter 13's s
 with a cell:
 
 <!-- file docs/book/code/state/sum.oro -->
-```go
+```oro
 export fn sum_to(n ∈ 0..1000) (Int) {
     var s := 0
     loop i = 1 {
@@ -190,7 +190,7 @@ spellings are one program. Use whichever reads better: a second loop variable wh
 changes on every trip, a cell when it changes on some trips and not others.
 
 <!-- file docs/book/code/state/counters.oro -->
-```go
+```oro
 export fn summary(n ∈ 0..100) (Int) {
     var count := 0
     var total := 0
@@ -233,7 +233,7 @@ starts it afresh from its initializer, and what `again` hands on is read from it
 ends.
 
 <!-- file docs/book/code/state/trip.oro -->
-```go
+```oro
 export fn spent(n ∈ 0..100) (Int) {
     loop i = 0, total = 0 {
         i < n -> {
@@ -276,7 +276,7 @@ it is not an internal trick. It is what the notation means.
 A cell may hold a record, and then each part can be written on its own:
 
 <!-- file docs/book/code/state/pen.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ -100..100, y ∈ -100..100 }
@@ -306,7 +306,7 @@ The value comes first and the write after it, in whatever `p` then holds. It mat
 is a block that writes `p` too:
 
 <!-- file docs/book/code/state/pen-last.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ -100..100, y ∈ -100..100 }
@@ -332,7 +332,7 @@ Several places can be written in one statement. Every value is worked out first,
 with no third name:
 
 <!-- file docs/book/code/state/pen-swap.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ -100..100, y ∈ -100..100 }
@@ -355,7 +355,7 @@ The places must be different ones. A statement that writes one place twice has n
 refused:
 
 <!-- file docs/book/code/state/pen-twice.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -375,7 +375,7 @@ gen: docs/book/code/state/pen-twice.oro: line 6: p is written twice in one assig
 A function written inside the cell's block may read the cell and write it:
 
 <!-- file docs/book/code/state/closure.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -427,7 +427,7 @@ has the cell's value in its hand at every call.
 A function that writes a cell may be handed to a definition like any other:
 
 <!-- file docs/book/code/state/twice-cell.oro -->
-```go
+```oro
 use io
 
 fn twice(f, x) { f(f(x)) }
@@ -457,7 +457,7 @@ A cell holds a number or a string. When a `var` is given a table, it becomes som
 stronger: a **buffer**, which can be written one position at a time.
 
 <!-- file docs/book/code/state/squares.oro -->
-```go
+```oro
 export fn squares(n ∈ 0..1000) (Array(Int)) {
     var b := array { 0 : _ ∈ 0..n-1 }
     loop i = 0 {
@@ -497,7 +497,7 @@ For squares a rule would have done, and better. A buffer earns its keep when *th
 decides where to write*. Count how often each digit occurs:
 
 <!-- file docs/book/code/state/histogram.oro -->
-```go
+```oro
 use io
 
 fn histogram(t) {
@@ -562,7 +562,7 @@ So the compiler proves it, the same way. A buffer of length `n` has positions 0 
 and this writes one past the last:
 
 <!-- file docs/book/code/state/no-past.oro -->
-```go
+```oro
 export fn seven(n ∈ 1..100) (Int) {
     t = {
         var b := array { 0 : _ ∈ 0..n-1 }
@@ -591,7 +591,7 @@ A test is one proof that a position is inside. Here is `histogram` without its s
 given a table whose last value is 10:
 
 <!-- file docs/book/code/state/no-digits.oro -->
-```go
+```oro
 use io
 
 fn histogram(t) {
@@ -611,6 +611,7 @@ export fn main() {
 <!-- gen go docs/book/code/state/no-digits.oro -->
 ```
 gen: state-main: h[`…`] is an indexing, and `…` < len(h) does not follow
+  known: 0 <= i, i <= 12, i <= 13, i <= 11
 ```
 
 `histogram` is a definition, so it is checked where it is unfolded (§3.3), here at one table
@@ -620,7 +621,7 @@ test inside the loop says it for every table, whatever the caller passes. So doe
 header, the one §14.3 put on a table:
 
 <!-- file docs/book/code/state/digits.oro -->
-```go
+```oro
 use io
 
 fn histogram(t ∈ Array(0..9)) {
@@ -652,7 +653,7 @@ digit at whatever `i` the loop reaches, and `h[t[i]]` is inside `h`. The burden 
 caller, where the table is written:
 
 <!-- file docs/book/code/state/no-digit-call.oro -->
-```go
+```oro
 use io
 
 fn histogram(t ∈ Array(0..9)) {
@@ -681,7 +682,7 @@ A function may write a buffer as §15.2's `add` wrote a cell, and means the buff
 it is called:
 
 <!-- file docs/book/code/state/count.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -701,7 +702,7 @@ So it may be handed to a definition too. `each` applies its
 function to every element of a table, in order, as its loop says, and the function counts:
 
 <!-- file docs/book/code/state/each-hist.oro -->
-```go
+```oro
 use io
 
 fn each(a, f) {
@@ -766,7 +767,7 @@ A buffer lives in a **scope**: the block of braces in which its `var` was declar
 scope ends and the buffer is given as its value, the buffer becomes a table. It is **frozen**.
 
 <!-- file docs/book/code/state/frozen.oro -->
-```go
+```oro
 export fn seven(n ∈ 1..100) (Int) {
     t = {
         var b := array { 0 : _ ∈ 0..n-1 }
@@ -792,7 +793,7 @@ Freezing costs nothing: the Go has one `make`, and `t` is that same memory under
 What changed is only what the program is allowed to do with it:
 
 <!-- file docs/book/code/state/no-frozen.oro -->
-```go
+```oro
 export fn seven(n ∈ 1..100) (Int) {
     t = {
         var b := array { 0 : _ ∈ 0..n-1 }
@@ -815,7 +816,7 @@ that anyone else might hold cannot be written. A function's table parameter is s
 table:
 
 <!-- file docs/book/code/state/no-param.oro -->
-```go
+```oro
 export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
     t[0] := 0
     t
@@ -831,7 +832,7 @@ The caller still has `t`, and did not ask for it to be altered. The message says
 instead: make your own.
 
 <!-- file docs/book/code/state/copy.oro -->
-```go
+```oro
 export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
     var b := array { t[i] : i ∈ 0..len(t)-1 }
     b[0] := 0
@@ -874,7 +875,7 @@ A buffer changes, and a value never does. What happens where the two meet, when 
 given a second name? Here is the program the rule forbids:
 
 <!-- file docs/book/code/state/no-alias.oro -->
-```go
+```oro
 export fn two_names(n ∈ 1..100) (Int) {
     var b := array { 0 : _ ∈ 0..n-1 }
     d = b
@@ -909,7 +910,7 @@ that comes after a store, since by then those contents are gone. This language t
 and the message says what to do instead: keep what you need of the old contents before writing.
 
 <!-- file docs/book/code/state/alias-read.oro -->
-```go
+```oro
 export fn two_names(n ∈ 1..100) (Int) {
     var b := array { 0 : _ ∈ 0..n-1 }
     d = b
@@ -955,7 +956,7 @@ once they have been written over.
 only reads:
 
 <!-- file docs/book/code/state/observe.oro -->
-```go
+```oro
 use io
 
 fn total(t) { loop i = 0, s = 0 { i < len(t) -> again(i + 1, s + t[i]); else -> s } }
@@ -989,7 +990,7 @@ A function that only reads a buffer takes it like any table. A function that *wr
 has to say so in its header:
 
 <!-- file docs/book/code/state/insertion.oro -->
-```go
+```oro
 use io
 
 fn sink(b ∈ Array(Int) linear, start) {
@@ -1057,7 +1058,7 @@ y)` negative when `x` goes first, positive when `y` does, and zero when either m
 new table and leaves `t` as it was. By the last digit:
 
 <!-- file docs/book/code/state/by-digit.oro -->
-```go
+```oro
 use io
 use sort
 
@@ -1110,7 +1111,7 @@ one program on every target, and its answer is the program's.
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:
 
 <!-- file docs/book/code/state/no-twice.oro -->
-```go
+```oro
 fn mix(a ∈ Array(Int) linear, c ∈ Array(Int) linear) { 0 }
 
 export fn both(n ∈ 0..100) (Int) {
@@ -1159,7 +1160,7 @@ Chapter 14's `t[lo:hi]` is the part of a table from `lo` up to `hi`. A part of a
 then what the function stores, it stores in that part:
 
 <!-- file docs/book/code/state/rotate.oro -->
-```go
+```oro
 use io
 
 fn reverse(b ∈ Array(0..99) linear) {
@@ -1213,7 +1214,7 @@ rest, and x̄ for x reversed. Reversing a concatenation reverses the two and exc
 What the function says of its buffer it is owed of the part:
 
 <!-- file docs/book/code/state/no-part.oro -->
-```go
+```oro
 fn first_two(b ∈ Array(0..99) linear) where len(b) >= 2 {
     b[0] := 1
     b[1] := 2
@@ -1229,6 +1230,7 @@ export fn f(k ∈ 0..4) (Int) {
 <!-- gen go docs/book/code/state/no-part.oro -->
 ```
 gen: state-f: first_two requires len(b) >= 2, which does not follow here
+  known: 0 <= k, k <= 4
 ```
 
 **Some history.** Ken Thompson's text editor moved lines this way in 1971, and he said the trick was folklore then. Jon
@@ -1240,7 +1242,7 @@ A buffer is lent with `linear`. A cell is lent with `inout`: the function may re
 it, and the caller sees what was written.
 
 <!-- file docs/book/code/state/bump.oro -->
-```go
+```oro
 use io
 
 fn bump(c ∈ 0..1000 inout, by ∈ 0..10) where c + by <= 1000 { c := c + by }
@@ -1268,7 +1270,7 @@ written, so its `where` says that `c + by` stays there (without it, 995 and 10 w
 The set may be any, a string's or a table's as well as a range:
 
 <!-- file docs/book/code/state/cell-any.oro -->
-```go
+```oro
 use io
 
 fn shout(s ∈ String inout) { s := s ++ "!" }
@@ -1303,7 +1305,7 @@ A cell lent twice to one call would be two copies of one place, and the one writ
 would win. So a call is lent a cell once, as it is a buffer:
 
 <!-- file docs/book/code/state/no-twice-cell.oro -->
-```go
+```oro
 fn both(x ∈ 0..1000 inout, y ∈ 0..1000 inout) { x := 1; y := 2 }
 
 export fn run() (Int) {
@@ -1322,7 +1324,7 @@ A function given beside the cell may read and write *another* cell, by §15.2's 
 happen when `inc` calls it.
 
 <!-- file docs/book/code/state/lambda-writes.oro -->
-```go
+```oro
 fn inc(x ∈ 0..1000 inout, f) { f(); if x < 1000 { x := x + 1 } }
 
 export fn run() (Int) {
@@ -1344,7 +1346,7 @@ The mode itself is read where the call is written, by the function's name. Hande
 `inc` would be called there as `f`, which has no mode to read:
 
 <!-- file docs/book/code/state/no-handed.oro -->
-```go
+```oro
 fn inc(x ∈ 0..1000 inout) { if x < 1000 { x := x + 1 } }
 
 fn apply(f, n) { var c := n; f(c); c }
@@ -1361,7 +1363,7 @@ This is also how a function that writes a cell carries a claim. §15.2's `twice`
 function writing `n`; give that function a header and it is refused:
 
 <!-- file docs/book/code/state/no-claimed-cell.oro.txt -->
-```go
+```oro
 use io
 
 fn twice(f, x) { f(f(x)) }
@@ -1385,7 +1387,7 @@ the definition would see a value where `main` has a place it writes. The working
 definition and lends it the cell, and the λ that `twice` applies is a plain one again:
 
 <!-- file docs/book/code/state/bump-cell.oro -->
-```go
+```oro
 use io
 
 fn twice(f, x) { f(f(x)) }
@@ -1412,7 +1414,7 @@ An exported function that writes a buffer its caller lends says so in its result
 primed:
 
 <!-- file docs/book/code/state/handback.oro -->
-```go
+```oro
 export fn squares(dst ∈ Array(0..10000) linear) (dst' ∈ Array(0..10000) linear) where len(dst) <= 100 {
     loop i = 0 {
         i < len(dst) -> { dst[i] := i * i; again(i + 1) }
@@ -1455,7 +1457,7 @@ out every multiple of it. Take the next one not crossed out, 3: prime. Cross out
 multiples. Go on. Whatever is never crossed out is prime.
 
 <!-- file docs/book/code/state/sieve.oro -->
-```go
+```oro
 use io
 
 fn cross(c ∈ Array(Bool) linear, i ∈ 2..10000, n ∈ 2..10000) {
@@ -1518,7 +1520,7 @@ Often you do not know in advance how many values you will produce. Make the buff
 it could need to be, and keep a cell saying how much of it is used:
 
 <!-- file docs/book/code/state/evens.oro -->
-```go
+```oro
 use io
 
 fn evens(t) {

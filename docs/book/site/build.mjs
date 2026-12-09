@@ -1,6 +1,7 @@
 // Prepares the book's chapters for the site. The chapters in docs/book stay as they are (plain
 // Markdown the checker reads); this writes transformed copies into ./src:
-//   - a fenced block of Oroboros source is tagged `oro` (in the repository it is tagged `go`);
+//   - a fenced block gets its label and, where the chapter left it untagged, its language
+//     (Oroboros source is tagged `oro` in the chapters themselves);
 //   - a link that leaves the book points at the repository;
 //   - text that the site's template engine would read as its own is escaped.
 // Usage: node build.mjs [BOOK_DIR] [REPO_URL]
@@ -29,7 +30,8 @@ function langFor(directive, lang, body) {
     if (kind === 'oro') return /^\s*oro:/.test(body) ? 'text' : lang === 'go' || /^\s*[\w.?-]+ =/m.test(body) ? 'oro' : lang || 'text'
     return lang || 'text'
   }
-  // A block the checker does not read: the language's own text is tagged `go`, or not at all.
+  // A block the checker does not read. Oroboros is tagged `oro` in the chapters; these two rules
+  // catch a block written with the old tag or with none.
   if (lang === 'go' && !/^\s*(func |package |import |type |var )/m.test(body) &&
       /(∈|∪|\bfn\b|^\s*use |\bset |\bloop\b|:= )/m.test(body)) return 'oro'
   if (!lang && /^\s*(pub |export )?(fn \w+\(|set \w+.* = |use \w+\s*$)/.test(body.trimStart().split('\n')[0]) && !/⟶/.test(body)) return 'oro'

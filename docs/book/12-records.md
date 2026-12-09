@@ -32,7 +32,7 @@ re-runs every block. Checked 2026-12-07.
 A point on a grid has an `x` and a `y`:
 
 <!-- file docs/book/code/records/point.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ Int, y ∈ Int }
@@ -82,7 +82,7 @@ libraries expecting the other order have put a great many cities in the sea. A r
 argument about order, and a claim on each part catches some of the swaps that remain:
 
 <!-- file docs/book/code/records/no-place.oro -->
-```go
+```oro
 use io
 
 set Place = record { lat ∈ -90..90, lon ∈ -180..180 }
@@ -105,7 +105,7 @@ program does not compile. (Paris swapped, 2 and 49, would pass: both numbers are
 way. A claim catches what it can state.) The right way round, in whichever order you like:
 
 <!-- file docs/book/code/records/place.oro -->
-```go
+```oro
 use io
 
 set Place = record { lat ∈ -90..90, lon ∈ -180..180 }
@@ -151,7 +151,7 @@ The token after a label says which kind of thing is being written, so a former t
 neither:
 
 <!-- file docs/book/code/records/no-mixed.oro.txt -->
-```go
+```oro
 use io
 export fn main() {
     p = record { x : 2, y ∈ Int }
@@ -174,7 +174,7 @@ exactly the pairs (x, 2) and (y, 3).
 **A function has one value at each point**, so a label may not appear twice:
 
 <!-- file docs/book/code/records/no-twice.oro.txt -->
-```go
+```oro
 use io
 export fn main() {
     p = record { x : 2, x : 3 }
@@ -191,7 +191,7 @@ gen: docs/book/code/records/no-twice.oro.txt: line 3: the label x appears twice 
 give every label a `Point` has:
 
 <!-- file docs/book/code/records/no-missing.oro -->
-```go
+```oro
 use io
 set Point = record { x ∈ Int, y ∈ Int }
 export fn main() {
@@ -212,7 +212,7 @@ build: main: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.
 **Nor may it give a label the set does not have:**
 
 <!-- file docs/book/code/records/no-extra.oro -->
-```go
+```oro
 use io
 set Point = record { x ∈ Int, y ∈ Int }
 export fn main() {
@@ -230,7 +230,7 @@ build: main: a value of record { x ∈ Int, y ∈ Int } gives z, which is not am
 is refused, where it is written:
 
 <!-- file docs/book/code/records/no-label.oro -->
-```go
+```oro
 use io
 export fn main() {
     p = record { x : 2, y : 3 }
@@ -251,7 +251,7 @@ A claim also reaches inside. Each part keeps its own set, and a part outside it 
 the part:
 
 <!-- file docs/book/code/records/no-claim-part.oro -->
-```go
+```oro
 use io
 set Pen = record { ink ∈ 0..255, width ∈ 1..9 }
 export fn main() {
@@ -281,7 +281,7 @@ A function has no order on its domain: "x gives 2 and y gives 3" is the same fun
 **one set**, whatever order they were written in:
 
 <!-- file docs/book/code/records/order.oro -->
-```go
+```oro
 use io
 
 set Size = record { width ∈ Int, height ∈ Int }
@@ -317,7 +317,7 @@ says what each costs.
 A function that never names a set for its argument asks for exactly what it reads:
 
 <!-- file docs/book/code/records/structural.oro -->
-```go
+```oro
 use io
 
 fn area(b) { b.width * b.height }
@@ -346,7 +346,7 @@ A record, like every value in this book, never changes. To get a point one step 
 point that is the old one except at `y`:
 
 <!-- file docs/book/code/records/with.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ Int, y ∈ Int }
@@ -393,7 +393,7 @@ Two changes may not touch the same part, because then their order would matter, 
 no order:
 
 <!-- file docs/book/code/records/no-prefix.oro.txt -->
-```go
+```oro
 use io
 set Point = record { x ∈ Int, y ∈ Int }
 set Box = record { corner ∈ Point, width ∈ Int }
@@ -431,7 +431,7 @@ four laws or has a bug. They are named after what they compose: *get* is reading
 Here they are, run:
 
 <!-- file docs/book/code/records/laws.oro -->
-```go
+```oro
 use io
 
 fn yes(b ∈ Bool) { if b { "yes" } else { "no" } }
@@ -469,7 +469,7 @@ Often you want a record that is "nothing yet" and then set a few parts. `zero(T)
 `T` whose every part is its set's zero:
 
 <!-- file docs/book/code/records/zero.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ Int, y ∈ Int }
@@ -495,7 +495,7 @@ export fn main() {
 But a zero must *be* in the set, and not every set has one:
 
 <!-- file docs/book/code/records/no-zero-range.oro -->
-```go
+```oro
 use io
 
 set Pen = record { ink ∈ 0..255, width ∈ 1..9 }
@@ -517,7 +517,7 @@ give you one anyway.
 A `String` has no zero, and neither has a `Bool`:
 
 <!-- file docs/book/code/records/no-zero.oro -->
-```go
+```oro
 use io
 set Named = record { name ∈ String, age ∈ 0..150 }
 export fn main() {
@@ -532,7 +532,7 @@ build: main: zero(record { age ∈ 0..150, name ∈ String }): its component nam
 ```
 
 <!-- file docs/book/code/records/no-zero-bool.oro -->
-```go
+```oro
 use io
 set Lamp = record { on ∈ Bool, watts ∈ 0..100 }
 export fn main() {
@@ -560,7 +560,7 @@ when nobody looked. Say which you mean: `zero(Lamp)` is refused, and
 A record goes wherever a tuple goes, and holds what a tuple holds. A record with tuple parts:
 
 <!-- file docs/book/code/records/inside.oro -->
-```go
+```oro
 use io
 
 set Line = record { from ∈ Int × Int, to ∈ Int × Int, label ∈ String }
@@ -590,7 +590,7 @@ takes it apart.
 And a function that returns two records returns a tuple of them:
 
 <!-- file docs/book/code/records/pair.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ -1000..1000, y ∈ -1000..1000 }
@@ -623,7 +623,7 @@ corner the larger. A header may name the two results and claim something of thei
 the claim is proven of every pair of points:
 
 <!-- file docs/book/code/records/box.oro -->
-```go
+```oro
 use io
 
 set Point = record { x ∈ -1000..1000, y ∈ -1000..1000 }
@@ -658,7 +658,7 @@ export fn main() {
 Here is what a host receives for two functions over points:
 
 <!-- file docs/book/code/records/header.oro -->
-```go
+```oro
 set Point = record { x ∈ -1000..1000, y ∈ -1000..1000 }
 
 export fn mirror(p ∈ Point) (Point) { record { x : p.y, y : p.x } }
@@ -709,7 +709,7 @@ by side. Chapters 14 and 15 show it.)
 **A record is equal only to a record:**
 
 <!-- file docs/book/code/records/no-equal.oro -->
-```go
+```oro
 use io
 export fn main() {
     a = record { x : 1, y : 2 }
@@ -727,7 +727,7 @@ tuples are (chapter 11), part by part, `a == b`
 being `a.x == b.x && a.y == b.y`, whatever the parts are:
 
 <!-- file docs/book/code/records/equal.oro -->
-```go
+```oro
 use io
 export fn main() {
     a = record { x : 1, y : "two" }
@@ -749,7 +749,7 @@ replaced, §12.5.)
 **Two branches must give records of the same labels:**
 
 <!-- file docs/book/code/records/no-arms.oro -->
-```go
+```oro
 fn pick(c ∈ Bool) { if c { record { x : 1 } } else { record { y : 2 } } }
 export fn first(c ∈ Bool) (Int) { pick(c).x }
 ```
@@ -766,7 +766,7 @@ and the question would go away.
 **A record cannot contain itself:**
 
 <!-- file docs/book/code/records/no-self.oro.txt -->
-```go
+```oro
 use io
 set Node = record { value ∈ Int, next ∈ Node }
 export fn main() { io.print_int(1) }
@@ -783,7 +783,7 @@ large. A linked list, a tree, a graph: chapter 14 builds each from a table and p
 **A variant cannot carry a record, yet:**
 
 <!-- file docs/book/code/records/no-payload.oro.txt -->
-```go
+```oro
 use io
 
 set Rect = record { width ∈ Int, height ∈ Int }

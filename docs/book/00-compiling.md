@@ -48,7 +48,7 @@ Ritchie opened with it, and it has been the test that the tools are installed ev
 what it is here too.
 
 <!-- file docs/book/code/compile/hello.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -91,7 +91,7 @@ The other four tools show what happened on the way. They are easiest to see on a
 function and no `main`:
 
 <!-- file docs/book/code/compile/twice.oro -->
-```go
+```oro
 export fn twice_plus(n ∈ 0..100) (Int) { n * 2 + 1 }
 ```
 
@@ -121,7 +121,7 @@ go run ./cmd/oro -j -target=go docs/book/code/compile/twice.oro
 ```
 
 <!-- oro go docs/book/code/compile/twice.oro -->
-```go
+```oro
 twice_plus =
 fn(n) { n * 2 + 1 }
 ```
@@ -176,7 +176,7 @@ missing operand, an unbalanced brace. The book names a file the reader refuses `
 is not yet a program:
 
 <!-- file docs/book/code/compile/no-read.oro.txt -->
-```go
+```oro
 export fn run() (Int) { 1 + }
 ```
 
@@ -190,7 +190,7 @@ a definition, a module's member, or something the target provides. A name that i
 is refused, even in code nothing calls:
 
 <!-- file docs/book/code/compile/no-name.oro -->
-```go
+```oro
 export fn run() (Int) { totl + 1 }
 ```
 
@@ -214,12 +214,12 @@ about this step. A function given the wrong number of arguments stops here, as i
 interpreter:
 
 <!-- file docs/book/code/compile/no-arity.oro -->
-```go
+```oro
 export fn run() { fn(a, b) { a }(1) }
 ```
 
 <!-- oro go docs/book/code/compile/no-arity.oro -->
-```
+```oro
 run =
 oro: docs/book/code/compile/no-arity.oro: run: a function of 2 argument(s) is given 1
 ```
@@ -254,7 +254,7 @@ have to build it at run time, as a closure. A program that would hand one to the
 refused here:
 
 <!-- file docs/book/code/compile/no-closure.oro -->
-```go
+```oro
 fn scale(k) { fn(v) { v * k } }
 
 export fn make(k ∈ 0..10) { scale(k) }
@@ -271,7 +271,7 @@ Now the compiler proves each one or refuses the program. This one says the resul
 and `n * 2` reaches 200:
 
 <!-- file docs/book/code/compile/no-claim.oro -->
-```go
+```oro
 export fn grow(n ∈ 0..100) (0..150) { n * 2 }
 ```
 
@@ -284,7 +284,9 @@ gen: grow: the body does not establish 0 <= result && result <= 150; its result 
 integer of any size, and each loop is proven to end where it can be. `(int 0 200)` above is that
 proof for `n * 2`, and `mul exact` its consequence: the multiplication cannot overflow, so it is one
 machine instruction. This is what `gen`'s note counts, *2 of 2 integer operations bounded*, and what
-`intervals` lists. The same decision chooses each value's representation, so the Java signature
+`intervals` lists. The note counts what the program wrote: an operation or a loop is counted once,
+however many calls it ends up copied into, and it counts as proven only if it is proven at every
+one of them. The same decision chooses each value's representation, so the Java signature
 below has an `int` parameter, since `n` fits one, and a `long` result, since the result is declared
 `Int`.
 
@@ -326,7 +328,7 @@ and arithmetic itself. The language's own operations work on every target. A hos
 target only, and `portable` says so:
 
 <!-- file docs/book/code/compile/upper.oro -->
-```go
+```oro
 use io
 use go/strings
 
@@ -357,12 +359,12 @@ that staging has to write them down and you see the shape of what is left. It ha
 only tool that runs on it, and chapters 2 to 6 use it throughout:
 
 <!-- file docs/book/code/compile/shape.oro -->
-```go
+```oro
 export fn shape() { fn(n) { h(f(n), g(n)) }(x()) }
 ```
 
 <!-- oro tutorial docs/book/code/compile/shape.oro -->
-```go
+```oro
 shape =
 fn() { n = x(); h(f(n), g(n)) }
 ```
@@ -397,7 +399,7 @@ They answer different questions.
 A file of functions with no `main` is a library, and `build` says so:
 
 <!-- file docs/book/code/compile/no-main.oro -->
-```go
+```oro
 export fn twice_plus(n ∈ 0..100) (Int) { n * 2 + 1 }
 ```
 
@@ -410,7 +412,7 @@ A function used only inside the program is not exported, and leaves nothing behi
 its body where it is called:
 
 <!-- file docs/book/code/compile/main.oro -->
-```go
+```oro
 use io
 
 fn twice_plus(n ∈ 0..100) (Int) { n * 2 + 1 }

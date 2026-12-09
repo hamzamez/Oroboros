@@ -35,7 +35,7 @@ Chapter 7 divided 17 by 5 twice: `17 / 5` for the quotient and `17 % 5` for the 
 are two halves of one answer, and a function should be able to give both.
 
 <!-- file docs/book/code/data/divmod.oro -->
-```go
+```oro
 use io
 
 fn divmod(a ∈ 0..1000, b ∈ 1..1000) { (a / b, a % b) }
@@ -90,7 +90,7 @@ You have been using tuples since chapter 2 without the word. A function's parame
 A header says which set a result is in. For a tuple it says so part by part:
 
 <!-- file docs/book/code/data/header.oro -->
-```go
+```oro
 export fn divmod(a ∈ 0..1000, b ∈ 1..1000) (Int, Int) { (a / b, a % b) }
 
 export fn swap(a ∈ Int, b ∈ Int) (Int, Int) { (b, a) }
@@ -139,7 +139,7 @@ fixed field names was measured against an array there, and was faster.)
 The parts can be named and given their own sets, exactly as parameters are:
 
 <!-- file docs/book/code/data/named.oro -->
-```go
+```oro
 export fn divmod(a ∈ 0..1000, b ∈ 1..1000) (q ∈ 0..1000, r ∈ 0..999) {
     (a / b, a % b)
 }
@@ -157,7 +157,7 @@ up to 1000 by a number from 1 up is in 0..1000, and a remainder by a number up t
 0..999. Claim too much about one part and that part is named:
 
 <!-- file docs/book/code/data/no-named.oro -->
-```go
+```oro
 export fn divmod(a ∈ 0..1000, b ∈ 1..1000) (q ∈ 0..10, r ∈ 0..999) {
     (a / b, a % b)
 }
@@ -180,7 +180,7 @@ the compiler, running the program ahead of time (chapters 2 and 3), does to it. 
 `y` are unknown operations that stay as written.
 
 <!-- file docs/book/code/data/gone.oro -->
-```go
+```oro
 fn pair(a, b) { (a, b) }
 
 export fn first(u, v) { (a, b) = pair(u, v); a }
@@ -193,7 +193,7 @@ export fn once(u) { (a, b) = (x(u), y(u)); h(a, a) }
 ```
 
 <!-- oro tutorial docs/book/code/data/gone.oro -->
-```go
+```oro
 first =
 fn(u, v) { u }
 swap =
@@ -219,7 +219,7 @@ That is why nothing had to be added to the compiler to run them.
 The same on a real target. `back` puts a division back together:
 
 <!-- file docs/book/code/data/back.oro -->
-```go
+```oro
 fn divmod(a ∈ 0..1000, b ∈ 1..1000) { (a / b, a % b) }
 
 export fn back(a ∈ 0..1000, b ∈ 1..1000) (Int) {
@@ -242,7 +242,7 @@ Two tuples are equal when their parts are, in order: chapter 5's diagonal, part 
 runs, that is all that is left of it:
 
 <!-- file docs/book/code/data/same.oro -->
-```go
+```oro
 fn divmod(a ∈ 0..1000, b ∈ 1..1000) { (a / b, a % b) }
 
 export fn same(a ∈ 0..1000, b ∈ 1..1000, c ∈ 0..1000) (Bool) { divmod(a, b) == divmod(c, b) }
@@ -278,7 +278,7 @@ And when a fourth state is added one day, nothing finds the places that assumed 
 A **variant** says it directly:
 
 <!-- file docs/book/code/data/light.oro -->
-```go
+```oro
 use io
 
 set Light = 'red ∪ 'green ∪ 'amber
@@ -334,7 +334,7 @@ The compiler knows all three members of `Light`, so it can check that a `case` a
 each. Forget one:
 
 <!-- file docs/book/code/data/no-missing.oro -->
-```go
+```oro
 set Light = 'red ∪ 'green ∪ 'amber
 
 export fn stop(n ∈ 0..2) (Bool) {
@@ -356,7 +356,7 @@ author did not think about.
 A tag that is not in the set is caught the same way:
 
 <!-- file docs/book/code/data/no-tag.oro -->
-```go
+```oro
 set Light = 'red ∪ 'green ∪ 'amber
 
 export fn stop(n ∈ 0..2) (Bool) {
@@ -373,7 +373,7 @@ gen: docs/book/code/data/no-tag.oro: stop: case: 'yellow is not a constructor of
 When you really do mean "everything else", say `else`:
 
 <!-- file docs/book/code/data/partial.oro -->
-```go
+```oro
 set Light = 'red ∪ 'green ∪ 'amber
 
 export fn stop(n ∈ 0..2) (Bool) {
@@ -406,7 +406,7 @@ And an `else` that can never be reached is refused too, because it is either a m
 leftover:
 
 <!-- file docs/book/code/data/no-dead.oro -->
-```go
+```oro
 set Light = 'red ∪ 'green ∪ 'amber
 
 export fn stop(n ∈ 0..2) (Bool) {
@@ -426,7 +426,7 @@ A `case` answers for the members of *one* variant, and the value it is given mus
 switch has two positions, and neither is a colour:
 
 <!-- file docs/book/code/data/no-switch.oro -->
-```go
+```oro
 use io
 
 set Light = 'red ∪ 'green ∪ 'amber
@@ -457,7 +457,7 @@ A shape is a circle with a radius, or a square with a side, or a point with noth
 alternatives do not hold the same information, so each tag says what comes with it:
 
 <!-- file docs/book/code/data/shape.oro -->
-```go
+```oro
 use io
 
 set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'point
@@ -496,7 +496,7 @@ or forgotten.
 A tag carries one value or none:
 
 <!-- file docs/book/code/data/no-payload.oro.txt -->
-```go
+```oro
 set Shape = 'circle(Int) ∪ 'rect(Int, Int) ∪ 'point
 
 export fn zero(n ∈ 0..9) (Int) { 0 }
@@ -520,7 +520,7 @@ The most useful variant has two cases, and almost every program needs it. Is thi
 digit, and if so which?
 
 <!-- file docs/book/code/data/maybe.oro -->
-```go
+```oro
 use io
 
 set Maybe(T) = 'just(T) ∪ 'nothing
@@ -581,7 +581,7 @@ You do not have to declare this one. The language has it ready-made as **`'some(
 **`'none`**:
 
 <!-- file docs/book/code/data/option.oro -->
-```go
+```oro
 export fn or_zero(n ∈ 0..9) (Int) {
     found = if n > 4 { 'some(n) } else { 'none }
     case found { 'some(v) -> v; 'none -> 0 }
@@ -603,7 +603,7 @@ equal values: `'none == 'none`, `'some(5) == 'some(5)`, and `'some(5)` is neithe
 `'none`. The tag is compared first, so a payload is compared only when there is one on both sides:
 
 <!-- file docs/book/code/data/five.oro -->
-```go
+```oro
 export fn five(n ∈ 0..9) (Bool) {
     found = if n > 4 { 'some(n) } else { 'none }
     found == 'some(5)
@@ -632,7 +632,7 @@ So far a pattern has been a tag. An integer has no tags, and yet the oldest choi
 is a choice on a number. How many days has a month?
 
 <!-- file docs/book/code/data/days.oro -->
-```go
+```oro
 use io
 
 fn days(m ∈ 1..12, leap ∈ Bool) (28..31) {
@@ -685,7 +685,7 @@ answers both.
 **Do the pieces cover the set?** This `case` has no `else`, and three arms for seven remainders:
 
 <!-- file docs/book/code/data/no-cover.oro -->
-```go
+```oro
 export fn name(n ∈ 0..1000) (Int) {
     case n % 7 {
         0 -> 10
@@ -698,13 +698,14 @@ export fn name(n ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/data/no-cover.oro -->
 ```
 gen: data-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n % 7 = 5 does not follow
+  known: 0 <= n, n <= 1000
 ```
 
 Write all seven and it compiles, with no `else`, because a remainder by 7 *is* one of 0 to 6. Look
 at what it compiles to:
 
 <!-- file docs/book/code/data/mod7.oro -->
-```go
+```oro
 export fn name(n ∈ 0..1000) (Int) {
     case n % 7 {
         0 -> 10
@@ -737,7 +738,7 @@ is a refusal, and the one you did not forget costs nothing.
 run, and it is nearly always a mistake:
 
 <!-- file docs/book/code/data/no-dead-arm.oro -->
-```go
+```oro
 export fn f(n ∈ 0..100) (Int) {
     case n {
         x ∈ 0..9 -> 1
@@ -762,7 +763,7 @@ A guard is any condition, so it can say what a set cannot. Here is the old inter
 a partition of 1..100:
 
 <!-- file docs/book/code/data/fizzbuzz.oro -->
-```go
+```oro
 use io
 
 fn fizz(n ∈ 1..100) (String) {
@@ -795,7 +796,7 @@ certain. Two guards can cover something together, and that is a claim about arit
 logic of chapter 19 decides. These two leave out 0:
 
 <!-- file docs/book/code/data/no-guard-cover.oro -->
-```go
+```oro
 export fn sign(n ∈ -9..9) (Int) {
     case n {
         x if x > 0 -> 1
@@ -807,13 +808,14 @@ export fn sign(n ∈ -9..9) (Int) {
 <!-- gen go docs/book/code/data/no-guard-cover.oro -->
 ```
 gen: data-sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
+  known: 0 <= n + 9, n <= 9, n <= 0
 …
 ```
 
 and these two do not:
 
 <!-- file docs/book/code/data/guard-cover.oro -->
-```go
+```oro
 export fn sign(n ∈ -9..9) (Int) {
     case n {
         x if x > 0  -> 1
@@ -829,7 +831,7 @@ A pattern on a pair is a pair of patterns, and it matches the product of their s
 them at once:
 
 <!-- file docs/book/code/data/fizzbuzz-pair.oro -->
-```go
+```oro
 use io
 
 fn fizz(n ∈ 1..100) (String) {
@@ -866,7 +868,7 @@ With no `_` at all, the arms must cover every pair the value can be. Here are th
 remainder by 2 and a remainder by 3, each sent to the remainder by 6 it comes from:
 
 <!-- file docs/book/code/data/crt.oro -->
-```go
+```oro
 use io
 
 fn six(n ∈ 0..1000) (0..5) {
@@ -907,7 +909,7 @@ export fn main() {
 Leave one pair out and the case is refused:
 
 <!-- file docs/book/code/data/no-crt.oro -->
-```go
+```oro
 export fn six(n ∈ 0..1000) (0..5) {
     case (n % 2, n % 3) {
         (0, 0) -> 0
@@ -922,6 +924,7 @@ export fn six(n ∈ 0..1000) (0..5) {
 <!-- gen go docs/book/code/data/no-crt.oro -->
 ```
 gen: data-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: (n % 2 = 1 && n % 3 = 2) does not follow
+  known: 0 <= n, n <= 1000
 ```
 
 That the six pairs and the six remainders correspond one to one is the **Chinese remainder theorem**:
@@ -936,7 +939,7 @@ A tag's payload takes the same patterns, so the cases of an `'some` can be told 
 `case`:
 
 <!-- file docs/book/code/data/payloads.oro -->
-```go
+```oro
 use io
 
 fn describe(v) {
@@ -968,7 +971,7 @@ A payload's pattern may be a tag too, and so may a tuple's parts. Leave a combin
 compiler names it:
 
 <!-- file docs/book/code/data/no-nested-cover.oro -->
-```go
+```oro
 set Kind = 'a ∪ 'b
 set Box = 'full(Kind) ∪ 'nothing
 
@@ -990,7 +993,7 @@ gen: docs/book/code/data/no-nested-cover.oro: f: case is not exhaustive: 'full('
 With every combination there, no `else` is needed:
 
 <!-- file docs/book/code/data/tag-in-tag.oro -->
-```go
+```oro
 use io
 
 set Kind = 'a ∪ 'b
@@ -1045,7 +1048,7 @@ A variant is not an object, on any target. What is left of one depends on a sing
 does the compiler know its tag?
 
 <!-- file docs/book/code/data/known.oro -->
-```go
+```oro
 set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'point
 
 fn area(s) { case s { 'circle(r) -> 3 * r * r; 'square(w) -> w * w; 'point -> 0 } }
@@ -1081,7 +1084,7 @@ So a function can return "a circle, a square or a point" as its way of *explaini
 found, a caller can `case` on it, and the price is an integer compare. It nests:
 
 <!-- file docs/book/code/data/nested.oro -->
-```go
+```oro
 set Light = 'red ∪ 'green ∪ 'amber
 
 set Maybe(T) = 'just(T) ∪ 'nothing
@@ -1123,7 +1126,7 @@ the other, are one, so a payload an arm computes is read in that arm.
 `digit_of` from 11.7 compiles the same way:
 
 <!-- file docs/book/code/data/value.oro -->
-```go
+```oro
 set Maybe(T) = 'just(T) ∪ 'nothing
 
 fn digit_of(c ∈ 0..127) { if c >= 48 && c <= 57 { 'just(c - 48) } else { 'nothing } }
@@ -1155,7 +1158,7 @@ has to be *fixed* in one place: when an exported function *returns* one, because
 not our program and must be told what it is getting.
 
 <!-- file docs/book/code/data/boundary.oro -->
-```go
+```oro
 set Light = 'red ∪ 'green ∪ 'amber
 
 set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'point
@@ -1212,7 +1215,7 @@ On JavaScript the same three functions return `{f0: …, f1: …}`, as §11.2's 
 send the tag and the slots itself, and that is not built:
 
 <!-- file docs/book/code/data/no-sum-param.oro -->
-```go
+```oro
 export fn first_or(x ∈ Option(Int), d ∈ Int) (Int) { case x { 'some(v) -> v; 'none -> d } }
 ```
 
@@ -1225,7 +1228,7 @@ Inside the program there is no edge. The same function, not exported, is inlined
 and its variant is handled as §11.9 said; `x ∈ Option(Int)` is a claim each call's argument must meet:
 
 <!-- file docs/book/code/data/sum-param.oro -->
-```go
+```oro
 use io
 
 fn first_or(x ∈ Option(Int), d ∈ Int) (Int) { case x { 'some(v) -> v; 'none -> d } }
@@ -1288,7 +1291,7 @@ is its `case`. Chapter 5 was this chapter with two cases and no payloads.
 **A variant cannot contain itself.**
 
 <!-- file docs/book/code/data/no-recursive.oro.txt -->
-```go
+```oro
 set List = 'empty ∪ 'more(List)
 
 export fn zero(n ∈ 0..9) (Int) { 0 }
@@ -1310,7 +1313,7 @@ only a proof could show the arms cover the value, write that arm as `else`.
 **A variant has at least two cases.** One case is just what it carries:
 
 <!-- file docs/book/code/data/no-single.oro.txt -->
-```go
+```oro
 set Wrapped = 'only(Int)
 
 export fn zero(n ∈ 0..9) (Int) { 0 }
@@ -1330,7 +1333,7 @@ with no set written, and the `case` inside them says what they accept; a functio
 say it in the header too:
 
 <!-- file docs/book/code/data/light-param.oro -->
-```go
+```oro
 use io
 
 set Light = 'red ∪ 'green ∪ 'amber
@@ -1369,14 +1372,14 @@ A variant declared in another module is marked `pub` like anything else, and its
 written with the module's name in front:
 
 <!-- file docs/book/code/data/shapes.oro -->
-```go
+```oro
 pub set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'point
 
 pub fn area(s) { case s { 'circle(r) -> 3 * r * r; 'square(w) -> w * w; 'point -> 0 } }
 ```
 
 <!-- file docs/book/code/data/uses-shapes.oro -->
-```go
+```oro
 use io
 use shapes
 

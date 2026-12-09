@@ -71,7 +71,7 @@ Chapter 11 already has the right tool. "An answer, or a reason there is none" is
 with two cases.
 
 <!-- file docs/book/code/fail/half.oro -->
-```go
+```oro
 use io
 use result
 
@@ -95,7 +95,7 @@ export fn main() {
 
 `result` is a library module, a few lines long. It declares
 
-```
+```oro
 pub set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant
 ```
 
@@ -129,7 +129,7 @@ thing fails, for that step's reason.
 An eighth of a number is half of half of half. With `case`:
 
 <!-- file docs/book/code/fail/pyramid.oro -->
-```go
+```oro
 use io
 use result
 
@@ -175,7 +175,7 @@ in another spelling.)
 **`try`** is that line, written once:
 
 <!-- file docs/book/code/fail/try.oro -->
-```go
+```oro
 use io
 use result
 
@@ -228,7 +228,7 @@ The declaration says: **`success 'ok`**. That is the first of the two extra word
 A variant with no case marked cannot be used with `try`:
 
 <!-- file docs/book/code/fail/no-success.oro -->
-```go
+```oro
 set Light = 'red ∪ 'green
 
 fn pick(n ∈ 0..1) { if n == 0 { 'red } else { 'green } }
@@ -244,7 +244,7 @@ gen: docs/book/code/fail/no-success.oro: f: try: variant light declares no (succ
 and `try` may name only the case that is marked:
 
 <!-- file docs/book/code/fail/no-err.oro -->
-```go
+```oro
 use result
 
 fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
@@ -266,7 +266,7 @@ first stop wins.)
 ### What it costs
 
 <!-- file docs/book/code/fail/quarter.oro -->
-```go
+```oro
 use result
 
 fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
@@ -309,7 +309,7 @@ answers from *two* earlier ones: half of `a` plus half of `b`. Put one `try` ins
 other, and the inner block can see both names:
 
 <!-- file docs/book/code/fail/both.oro -->
-```go
+```oro
 use io
 use result
 
@@ -351,7 +351,7 @@ page. So a `try` takes a list. The steps are separated by commas, run from left 
 and the first that is not a success is the answer:
 
 <!-- file docs/book/code/fail/several.oro -->
-```go
+```oro
 use io
 use result
 
@@ -419,7 +419,7 @@ So the second extra word on `Result` is **`relevant`**: a value of this variant 
 used*.
 
 <!-- file docs/book/code/fail/no-dropped.oro -->
-```go
+```oro
 use result
 
 fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
@@ -438,7 +438,7 @@ gen: f: the result of half is a value of a relevant type (spec/errors.md §7), a
 Giving it a name and then not reading the name is the same thing:
 
 <!-- file docs/book/code/fail/no-unread.oro -->
-```go
+```oro
 use result
 
 fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
@@ -458,7 +458,7 @@ gen: f: the result of half is a value of a relevant type (spec/errors.md §7), a
 way through the program on which the failure is never heard:
 
 <!-- file docs/book/code/fail/no-one-path.oro -->
-```go
+```oro
 use result
 
 fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
@@ -479,7 +479,7 @@ a temporary file that could not be removed. Then say so. **`ignore(e)`** is the 
 drop a value that must be used, and it is a word a reader can search for:
 
 <!-- file docs/book/code/fail/ignore.oro -->
-```go
+```oro
 use result
 
 fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
@@ -524,7 +524,7 @@ be. There is nothing sensible to carry on *with*.
 For those there is **`expect`**:
 
 <!-- file docs/book/code/fail/must.oro -->
-```go
+```oro
 use result
 
 fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
@@ -564,7 +564,7 @@ everything. Each host does it in its own way, `panic` on Go and a thrown `Error`
 JavaScript, and each prints the reason.
 
 <!-- file docs/book/code/fail/crash.oro -->
-```go
+```oro
 use io
 use result
 
@@ -611,7 +611,7 @@ values it knows are wrong, is how small faults become large ones.
 where the index is inside the buffer, and gives up otherwise:
 
 <!-- file docs/book/code/fail/put.oro -->
-```go
+```oro
 use io
 
 fn slot(n ∈ Nat, i ∈ Int) { if i ∈ 0..n-1 { 'some(i) } else { 'none } }
@@ -651,7 +651,7 @@ succeeds the loop goes round. If it fails, the failure is the loop's answer, and
 over:
 
 <!-- file docs/book/code/fail/loop.oro -->
-```go
+```oro
 use io
 use result
 
@@ -702,7 +702,7 @@ So far the failures were invented. Here is a real one. Reading a file can fail i
 program can prevent, and the library function says so in what it returns:
 
 <!-- file docs/book/code/fail/file.oro -->
-```go
+```oro
 use io
 use os
 use result
@@ -742,7 +742,7 @@ and a line end. The other file does not exist.
 
 The reason is itself a variant, declared in `os`:
 
-```
+```oro
 pub set OsError = 'not_found ∪ 'exists ∪ 'permission ∪ 'other(error)
 ```
 
@@ -771,7 +771,7 @@ The `os` module turns each into the same `os.'not_found`.
 Writing a file can fail too, and that result is `relevant`:
 
 <!-- file docs/book/code/fail/no-save.oro -->
-```go
+```oro
 use os
 
 export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
@@ -789,7 +789,7 @@ This is the fifty-year-old C bug, refused. The program believed it had saved the
 work and never asked. Ask:
 
 <!-- file docs/book/code/fail/save.oro -->
-```go
+```oro
 use os
 use result
 
@@ -835,7 +835,7 @@ worked has nothing to report.)
 success and that it must not be dropped:
 
 <!-- file docs/book/code/fail/own.oro -->
-```go
+```oro
 set Parsed = 'value(Int) ∪ 'empty ∪ 'bad(Int) success 'value relevant
 
 fn digit(c ∈ 0..127) {
@@ -887,7 +887,7 @@ other. `result.err_map(f, r)` applies `f` to the reason inside an `'err` and lea
 alone:
 
 <!-- file docs/book/code/fail/kinds.oro -->
-```go
+```oro
 use result
 
 set Why = 'odd(Int) ∪ 'too_big

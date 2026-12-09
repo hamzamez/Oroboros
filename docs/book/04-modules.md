@@ -28,7 +28,7 @@ Checked 2026-12-07.
 Here is a file, [code/geometry.oro](code/geometry.oro):
 
 <!-- file docs/book/code/geometry.oro -->
-```go
+```oro
 pub fn area(w, h) { w * h }
 
 pub fn perimeter(w, h) { 2 * (w + h) }
@@ -41,7 +41,7 @@ fn twice(n) { 2 * n }
 And another, beside it, that uses it:
 
 <!-- file docs/book/code/area.oro -->
-```go
+```oro
 use geometry
 
 export fn area(u, v) { geometry.area(u, v) }
@@ -52,7 +52,7 @@ export fn scaled(u, v) { geometry.scale(2, u, v) }
 ```
 
 <!-- oro tutorial docs/book/code/area.oro -->
-```go
+```oro
 area =
 fn(u, v) { u * v }
 around =
@@ -80,7 +80,7 @@ different names. A module is a namespace.
 A module in a directory is named by its path, with `/`:
 
 <!-- file docs/book/code/shapes/circle.oro -->
-```go
+```oro
 use math/trig
 
 pub fn area(r) { 3 * (r * r) }
@@ -89,7 +89,7 @@ pub fn point_at(r, ang) { r * trig.cos(ang) }
 ```
 
 <!-- file docs/book/code/round.oro -->
-```go
+```oro
 use shapes/circle
 
 export fn run(r) { circle.area(r) }
@@ -98,7 +98,7 @@ export fn point(r, a) { circle.point_at(r, a) }
 ```
 
 <!-- oro tutorial docs/book/code/round.oro -->
-```go
+```oro
 run =
 fn(r) { 3 * (r * r) }
 point =
@@ -119,14 +119,14 @@ not, since `-` there is subtraction. So the name a `use` gives a module is its p
 with each `-` written `_`:
 
 <!-- file docs/book/code/noisy-prog.oro -->
-```go
+```oro
 use noisy-lib
 
 export fn main() { noisy_lib.k(x()) }
 ```
 
 <!-- oro tutorial docs/book/code/noisy-prog.oro -->
-```go
+```oro
 main =
 fn() { x() * 3 }
 ```
@@ -141,13 +141,13 @@ on.
 
 ## 4.3 `use`
 
-```go
+```oro
 use PATH            // binds PATH's last segment
 use PATH as NAME    // binds NAME
 ```
 
 <!-- file docs/book/code/alias.oro -->
-```go
+```oro
 use geometry as g
 use geometry
 
@@ -157,7 +157,7 @@ export fn either(u, v) { h(geometry.area(u, v), g.perimeter(u, v)) }
 ```
 
 <!-- oro tutorial docs/book/code/alias.oro -->
-```go
+```oro
 short =
 fn(u, v) { u * v }
 either =
@@ -168,14 +168,14 @@ Two names for one module are allowed, if a little pointless. Like definitions, t
 part of a set, and one may come after the code that needs it:
 
 <!-- file docs/book/code/late.oro -->
-```go
+```oro
 export fn run(u) { geometry.area(u, u) }
 
 use geometry
 ```
 
 <!-- oro tutorial docs/book/code/late.oro -->
-```go
+```oro
 run =
 fn(u) { u * u }
 ```
@@ -184,7 +184,7 @@ fn(u) { u * u }
 make a bare `area` mean `geometry.area`:
 
 <!-- file docs/book/code/no-unqualified.oro -->
-```go
+```oro
 use geometry
 
 export fn run(u, v) { area(u, v) }
@@ -203,7 +203,7 @@ Qualified, every name says where it came from, at the place it is used.
 Forgetting the `use` is an error that names the repair:
 
 <!-- file docs/book/code/no-import.oro -->
-```go
+```oro
 export fn run(u, v) { geometry.area(u, v) }
 ```
 
@@ -216,7 +216,7 @@ And one local name for two modules is one of the two naming conflicts the system
 other, one path naming two modules, is at the end of §4.6):
 
 <!-- file docs/book/code/no-clash.oro -->
-```go
+```oro
 use geometry as g
 use shapes/circle as g
 
@@ -235,17 +235,17 @@ first.
 so two modules, and the program would call both `mod_1`:
 
 <!-- file docs/book/code/mod-1.oro -->
-```go
+```oro
 pub fn k(n) { n * 3 }
 ```
 
 <!-- file docs/book/code/mod_1.oro -->
-```go
+```oro
 pub fn k(n) { n * 5 }
 ```
 
 <!-- file docs/book/code/no-twins.oro -->
-```go
+```oro
 use mod-1
 use mod_1
 
@@ -260,7 +260,7 @@ oro: docs/book/code/no-twins.oro: the program binds mod_1 to both mod-1 and mod_
 `as` gives each its own name, and each is the module its file holds:
 
 <!-- file docs/book/code/twins.oro -->
-```go
+```oro
 use mod-1 as dash
 use mod_1 as under
 
@@ -268,7 +268,7 @@ export fn run(n) { dash.k(n) + under.k(n) }
 ```
 
 <!-- oro tutorial docs/book/code/twins.oro -->
-```go
+```oro
 run =
 fn(n) { n * 3 + n * 5 }
 ```
@@ -278,7 +278,7 @@ fn(n) { n * 3 + n * 5 }
 `geometry` defines four things and marks three `pub`. The fourth is private:
 
 <!-- file docs/book/code/no-private.oro -->
-```go
+```oro
 use geometry
 
 export fn run(u) { geometry.twice(u) }
@@ -292,7 +292,7 @@ oro: docs/book/code/no-private.oro: run: module geometry defines twice and does 
 A name that was never there gets a different message, because it is a different mistake:
 
 <!-- file docs/book/code/no-member.oro -->
-```go
+```oro
 use geometry
 
 export fn run(u) { geometry.volume(u, u) }
@@ -324,7 +324,7 @@ another module name this?* `export`: *does the host get a function for this?* (�
 exports `box` and does not mark it `pub`:
 
 <!-- file docs/book/code/no-exported.oro -->
-```go
+```oro
 use box
 
 export fn run(u) { box.box(u, u) }
@@ -354,7 +354,7 @@ when you run it directly; then it has no `export`, and nothing to print.
 A library with entry points of its own:
 
 <!-- file docs/book/code/lib-main.oro -->
-```go
+```oro
 pub fn k(n) { n }
 
 export fn main() { 1 }
@@ -363,7 +363,7 @@ export fn other() { 2 }
 ```
 
 <!-- file docs/book/code/uses-lib.oro -->
-```go
+```oro
 use lib-main
 
 export fn run() { lib_main.k(5) }
@@ -384,7 +384,7 @@ name, each unfolded where you named it.
 The same rule decides where a program starts. A library's `main` does not give you one:
 
 <!-- file docs/book/code/no-entry.oro -->
-```go
+```oro
 use lib-main
 
 fn unused() { lib_main.k(1) }
@@ -403,7 +403,7 @@ The entry file may hold several modules, each in a `module` block (a file reache
 blocks too, as its children, at the end of this section):
 
 <!-- file docs/book/code/diamond.oro -->
-```go
+```oro
 module left {
     use geometry
 
@@ -425,7 +425,7 @@ module top {
 ```
 
 <!-- oro tutorial docs/book/code/diamond.oro -->
-```go
+```oro
 top.both =
 fn(w, h) { 2 * (w * h) + w * h / 2 }
 ```
@@ -440,7 +440,7 @@ fn(w, h) { 2 * (w * h) + w * h / 2 }
 own module, and that module is like any other: it sees a block only by `use`.
 
 <!-- file docs/book/code/after-blocks.oro -->
-```go
+```oro
 module inner {
     pub fn k(u) { h(u, 1) }
 }
@@ -451,7 +451,7 @@ export fn run(u) { inner.k(u) }
 ```
 
 <!-- oro tutorial docs/book/code/after-blocks.oro -->
-```go
+```oro
 run =
 fn(u) { h(u, 1) }
 ```
@@ -466,7 +466,7 @@ oro: docs/book/code/no-after-blocks.oro: run: inner is not imported: add `use in
 Two modules may give their members the same name, and nothing needs renaming:
 
 <!-- file docs/book/code/same-name.oro -->
-```go
+```oro
 module alpha {
     pub fn area(n) { n * n }
 }
@@ -484,7 +484,7 @@ module top {
 ```
 
 <!-- oro tutorial docs/book/code/same-name.oro -->
-```go
+```oro
 top.both =
 fn(n) { h(n * n, n + n) }
 ```
@@ -497,7 +497,7 @@ names, and a block inside it is that module's child: `module inner { … }` in `
 module `holder/inner`, one level down the path, as a file `holder/inner.oro` would be.
 
 <!-- file docs/book/code/holder.oro -->
-```go
+```oro
 module inner {
     pub fn k(u) { h(u, 1) }
 }
@@ -506,7 +506,7 @@ module inner {
 Named by its own name it is not found, even after `holder` is read:
 
 <!-- file docs/book/code/no-holder.oro -->
-```go
+```oro
 use holder
 use inner
 
@@ -522,14 +522,14 @@ oro: docs/book/code/no-holder.oro: in run: inner.k is not bound — it is not a 
 Named by its path it is, and the `use` alone says which file to read:
 
 <!-- file docs/book/code/holder-child.oro -->
-```go
+```oro
 use holder/inner
 
 export fn run(u) { inner.k(u) }
 ```
 
 <!-- oro tutorial docs/book/code/holder-child.oro -->
-```go
+```oro
 run =
 fn(u) { h(u, 1) }
 ```
@@ -548,7 +548,7 @@ block is the module `inner`.
 Two modules may each call the other:
 
 <!-- file docs/book/code/cyc/a.oro -->
-```go
+```oro
 use cyc/b
 
 pub fn f(n) { b.g(n) + 1 }
@@ -557,21 +557,21 @@ pub fn base(n) { n * 10 }
 ```
 
 <!-- file docs/book/code/cyc/b.oro -->
-```go
+```oro
 use cyc/a
 
 pub fn g(n) { a.base(n) * 2 }
 ```
 
 <!-- file docs/book/code/cycle.oro -->
-```go
+```oro
 use cyc/a
 
 export fn run(u) { a.f(u) }
 ```
 
 <!-- oro tutorial docs/book/code/cycle.oro -->
-```go
+```oro
 run =
 fn(u) { u * 10 * 2 + 1 }
 ```
@@ -592,21 +592,21 @@ What may not form a cycle is the calls. Two modules can be arranged the same way
 closing on themselves, `a.f` calling `b.g` and `b.g` calling `a.f`:
 
 <!-- file docs/book/code/mutual/a.oro -->
-```go
+```oro
 use mutual/b
 
 pub fn f(n) { b.g(n) }
 ```
 
 <!-- file docs/book/code/mutual/b.oro -->
-```go
+```oro
 use mutual/a
 
 pub fn g(n) { a.f(n) }
 ```
 
 <!-- file docs/book/code/no-mutual.oro -->
-```go
+```oro
 use mutual/a
 
 export fn run(u) { a.f(u) }
@@ -632,7 +632,7 @@ which does not.
 You have already seen the evidence. `circle.point_at` calls `trig.cos`, and §4.2's output says:
 
 <!-- oro tutorial docs/book/code/round.oro -->
-```go
+```oro
 point =
 fn(r, a) { r * `math/trig`.cos(a) }
 ```
@@ -648,14 +648,14 @@ This is why chapters 2 and 3 needed nothing added. `geometry.area` unfolds for t
 ## 4.9 A module the target provides
 
 <!-- file docs/book/code/trig.oro -->
-```go
+```oro
 use math/trig
 
 export fn run(u) { trig.sin(u) }
 ```
 
 <!-- oro tutorial docs/book/code/trig.oro -->
-```go
+```oro
 run =
 fn(u) { `math/trig`.sin(u) }
 ```
@@ -664,7 +664,7 @@ There is no `math/trig.oro` anywhere. The `use` found no file, **and that is not
 `math/trig` is a module the *target* supplies. In [targets/tutorial.oro](../../targets/tutorial.oro):
 
 <!-- part targets/tutorial.oro -->
-```go
+```oro
 module math/trig {
     pub fn sin(a ∈ num) (num) pure { host expr "sin(${a})" }
     pub fn cos(a ∈ num) (num) pure { host expr "cos(${a})" }
@@ -680,7 +680,7 @@ provides.
 But *no file* is also what a typo looks like:
 
 <!-- file docs/book/code/no-typo.oro -->
-```go
+```oro
 use geometrie
 
 export fn run(u) { geometrie.area(u, u) }
@@ -697,7 +697,7 @@ module that does exist and lacks the member gets no such hint, because there the
 right:
 
 <!-- file docs/book/code/no-tan.oro -->
-```go
+```oro
 use math/trig
 
 export fn run(u) { trig.tan(u) }
@@ -723,20 +723,20 @@ Three of the cells you have seen: `geometry.area` on `tutorial` (top right), `ma
 [code/box.oro](code/box.oro) names no target:
 
 <!-- file docs/book/code/box.oro -->
-```go
+```oro
 use geometry
 
 export fn box(w, h) { geometry.area(w, h) }
 ```
 
 <!-- oro tutorial docs/book/code/box.oro -->
-```go
+```oro
 box =
 fn(w, h) { w * h }
 ```
 
 <!-- oro tutorial-native docs/book/code/box.oro -->
-```
+```oro
 note: geometry.area is defined here and provided natively by target "tutorial-native"; the target's is used
 box =
 fn(w, h) { geometry.area(w, h) }
@@ -747,7 +747,7 @@ implementation on the other. The whole difference between the two target files i
 declaration:
 
 <!-- part targets/tutorial-native.oro -->
-```go
+```oro
 module geometry {
     pub fn area(a ∈ num, b ∈ num) (num) pure { host expr "area(${a}, ${b})" }
 }
@@ -768,7 +768,7 @@ The portable libraries are built this way. `io`, from chapter 1, is a module wit
 its own, only what each target provides for it, written beside the library and not in the target:
 
 <!-- part lib/io/go.oro -->
-```go
+```oro
 provides go io {
     use io
 …
@@ -817,7 +817,7 @@ are parameterised over and gives back what you built from them. That is a functi
 function, and chapter 2 had those.
 
 <!-- file docs/book/code/functor.oro -->
-```go
+```oro
 fn accumulate(combine, unit) {
     fn(a, b, c) { combine(combine(combine(unit, a), b), c) }
 }
@@ -834,7 +834,7 @@ export fn opaque(u, v, w) { accumulate(h, 0)(u, v, w) }
 ```
 
 <!-- oro tutorial docs/book/code/functor.oro -->
-```go
+```oro
 sum =
 fn(u, v, w) { 0 + u + v + w }
 product =
@@ -852,7 +852,7 @@ A structure with several members works the same way, because §3.10's Church pai
 things as you like:
 
 <!-- file docs/book/code/vec2.oro -->
-```go
+```oro
 fn add(p, q) { p + q }
 
 fn mul(p, q) { p * q }
@@ -873,7 +873,7 @@ export fn strange(p, q, r) { dot2(make_vec2(h, mul)(p, q), make_vec2(h, mul)(r, 
 ```
 
 <!-- oro tutorial docs/book/code/vec2.oro -->
-```go
+```oro
 ordinary =
 fn(p, q, r) { p * r + q * 4 }
 strange =

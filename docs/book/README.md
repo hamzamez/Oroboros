@@ -91,7 +91,10 @@ go run docs/book/check.go docs/book/05-choice.md      # from the repository's ro
 
 [check.go](check.go) pairs each fenced block with the directive on the line before it (an HTML
 comment naming a file, a `gen`, an `oro`, a `core`, an `ir`, an `intervals`, a `build`, a `run` or a
-`portable`), runs it, and compares; a block with no directive is counted and reported, not passed. It
+`portable`), runs it, and compares; a block with no directive is counted and reported, not passed. **A
+block of Oroboros is fenced as ```` ```oro ````** (2026-12-09; the VS Code extension highlights it, in Markdown
+too, and the site's highlighter reads the same tag); emitted Go, JavaScript, Java and LLVM IR keep their own tags, and
+what a tool prints has none. The checker does not read the tag. It
 was trusted after planted faults failed: three in chapter 0 (a false core term, IR line and proof
 count, one per directive added for it, 2026-11-23), seven in chapter 1, six in chapter 2, six in chapter 3, seven in chapter 4, seven in chapter 5, nine in chapter 6, ten in chapter 7, eleven in chapter 8, fifteen in chapter 9, fourteen in chapter 10, twelve in chapter 11, thirteen in chapter 13, sixteen in chapter 14, fifteen in chapter 15, thirteen in chapter 16, thirteen in chapter 17, ten in chapter 18 and ten in chapter 20, covering each kind of directive. `cmd/check`'s
 book step runs it over every chapter.
@@ -1500,7 +1503,10 @@ named by the numbers of 2026-12-01 from here on.
      on a quotient by a constant bounds its operand by the preimage; chapter 14's listings are `int` again.
 312. **A refusal no longer lists what is known** (2026-12-07): the `known:` line is gone from every "does not follow". Chapter 18
      taught reading it first; it now teaches making the list by hand and asking with a claim on a binding. A question for
-     hamza and the compiler's session whether it comes back. Open.
+     hamza and the compiler's session whether it comes back. **Fixed** (2026-12-08, known-2026-12-08): every "does not
+     follow" says `known:` again, in the program's own names, the facts that touch the goal's values, nearest first, at most
+     eight. Every refusal block in the book shows the line (36 blocks, 2026-12-09); chapter 2 says what it is at the first
+     one and chapter 18 §18.4 teaches reading it first.
 313. **Messages that lost their subject** (2026-12-07), each in a chapter's checked block: `ensure, result` alone for a failed
      `ensure` whose formula was a call (chapter 19 `ends`); `` `result#0` <= `result#1` `` for a tuple result's parts (19 `split`);
      `a table is a table, but Int is required here` (19 `bump`, 20); `0 <= n %% 2` with a doubled `%` (19 `no-rem`); `the result
@@ -1514,6 +1520,12 @@ named by the numbers of 2026-12-01 from here on.
      a kept callback's `var` in a scope that runs more than once); the message does not say so. Chapter 20 §20.6 describes the
      rule in prose. **Fixed** (2026-12-08, aroundjump-2026-12-08): ADR 0205 item 4 built, a `var` around a jump, its scope one
      pass of the block; a kept function that captures one is refused by L37's rule and its reason. Chapter 15 §15.2 shows one.
+315. **A `known:` line names a value the program did not** (2026-12-09): chapter 21's `CreateFileA` refusal lists
+     `` 0 <= `result#1`, 0 <= `result#1` + 2147483648, `result#1` <= 2147483647 ``, a host call's result by the compiler's
+     own name, and none of the three touches the goal (`∃ i : p(i) == 0`, about a buffer's contents). Open.
+316. **A `known:` line repeats a bound in weaker forms** (2026-12-09): `i <= 12, i <= 13, i <= 11` (chapter 15), `i <= 65536,
+     i <= 65535` (22), `i <= len(t), i <= len(t) + 1` beside `i < len(t)` (14, 16), `0 <= 33 * sum, 0 <= 33 * sum + 1` (22). The
+     eight places go to facts the strongest one implies, and the fact that matters may be the one left out. Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

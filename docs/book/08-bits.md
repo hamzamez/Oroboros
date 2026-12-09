@@ -53,7 +53,7 @@ So `0xD` is 1101, `0xFF` is 1111 1111, eight ones, and `0x3C` is 0011 1100. Read
 reading bits.
 
 <!-- file docs/book/code/bits/binary.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -105,7 +105,7 @@ column on its own, with no carry from one to the next:
 ```
 
 <!-- file docs/book/code/bits/ops.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -158,7 +158,7 @@ reason a computer is built out of it.
 So every law of chapter 5 holds here, and a few new ones for `⊕`:
 
 <!-- file docs/book/code/bits/laws.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -205,7 +205,7 @@ export fn main() {
 ### How the operators group
 
 <!-- file docs/book/code/bits/precedence.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -263,7 +263,7 @@ be as long as they like.
 The fourth bit operation, `~a`, **not**, flips every column, all infinitely many:
 
 <!-- file docs/book/code/bits/negative.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -314,7 +314,7 @@ multiplies by two. So:
 > **`a << k` is `a · 2ᵏ`. `a >> k` is `a / 2ᵏ` rounded down.**
 
 <!-- file docs/book/code/bits/shift.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -358,20 +358,21 @@ A shift count that might be negative has no meaning, so it is a precondition, li
 that might be zero (§7.7):
 
 <!-- file docs/book/code/bits/no-count.oro -->
-```go
+```oro
 export fn scale(n ∈ 0..255, k ∈ -1..8) (Int) { n << k }
 ```
 
 <!-- gen go docs/book/code/bits/no-count.oro -->
 ```
 gen: bits-scale: `<<` requires k >= 0, which does not follow here
+  known: 0 <= k + 1, k <= 8
 ```
 
 "`-k <= 0`" is `k >= 0`, in the form the prover keeps it. And since `<<` is a multiplication,
 it can leave the word like one:
 
 <!-- file docs/book/code/bits/no-shift.oro -->
-```go
+```oro
 export fn scale(n ∈ 0..255, k ∈ 0..64) (-2^63..2^63-1) { n << k }
 ```
 
@@ -386,7 +387,7 @@ and the shift is exact, Go's `Lsh` on a `*big.Int`.) Say what the count can be, 
 compiles to the machine's shift and nothing else:
 
 <!-- file docs/book/code/bits/scale.oro -->
-```go
+```oro
 export fn scale(n ∈ 0..255, k ∈ 0..8) (0..65280) { n << k }
 
 export fn shrink(n ∈ -2^63..2^63-1, k ∈ 0..1000) (Int) { n >> k }
@@ -419,7 +420,7 @@ word. The bit operations fit that method unusually well, because several of them
 result no matter what goes in.
 
 <!-- file docs/book/code/bits/facts.oro -->
-```go
+```oro
 set Word = -2^63..2^63-1
 
 export fn low(n ∈ Word) (0..255) { n & 255 }
@@ -477,7 +478,7 @@ used, each one something you can check on your fingers:
 operands:
 
 <!-- file docs/book/code/bits/no-join.oro -->
-```go
+```oro
 export fn join(a ∈ 0..200, b ∈ 0..200) (0..200) { a | b }
 ```
 
@@ -522,7 +523,7 @@ The set operations of school are the bit operations of §8.2:
 | is x a member? | `a & x != 0` |
 
 <!-- file docs/book/code/bits/flags.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -596,7 +597,7 @@ To build it, shift each field to its place and or them together. To take one out
 down to the bottom and mask off what is above it.
 
 <!-- file docs/book/code/bits/colour.oro -->
-```go
+```oro
 use io
 
 set Byte = 0..255
@@ -671,7 +672,7 @@ Write the step without the last four words and the compiler says what chapter 7 
 say:
 
 <!-- file docs/book/code/bits/no-wrap.oro -->
-```go
+```oro
 set U32 = 0..2^32-1
 
 export fn step(h ∈ U32, b ∈ 0..255) (U32) { (h ⊕ b) * 16777619 }
@@ -689,7 +690,7 @@ is real, the algorithm depends on it, and the source does not mention it.
 Here you mention it. "Keeping the low 32 bits" is `mod 2^32` (§8.5):
 
 <!-- file docs/book/code/bits/wrap.oro -->
-```go
+```oro
 set U32 = 0..2^32-1
 
 export fn step(h ∈ U32, b ∈ 0..255) (U32) { ((h ⊕ b) * 16777619) mod 2^32 }
@@ -730,7 +731,7 @@ Hash the three letters `abc`, whose bytes are 97, 98 and 99. (Looping over the b
 string needs [chapter 13](README.md); three steps can be written out.)
 
 <!-- file docs/book/code/bits/hash.oro -->
-```go
+```oro
 use io
 
 set U32 = 0..2^32-1
@@ -772,7 +773,7 @@ The multiplier was chosen because 65539 is 2¹⁶ + 3, so the multiplication was
 addition on the machines of the day. It was a terrible choice, and the program below shows why.
 
 <!-- file docs/book/code/bits/randu.oro -->
-```go
+```oro
 use io
 
 // RANDU: the next number is 65539 times the last, keeping the low 31 bits.
@@ -866,7 +867,7 @@ applies is:
 The clearest case is 64 bits, where the product does not fit in *any* machine word:
 
 <!-- file docs/book/code/bits/wrap64.oro -->
-```go
+```oro
 set U64 = 0..2^64-1
 
 export fn step(h ∈ U64, b ∈ 0..255) (U64) { ((h ⊕ b) * 1099511628211) mod 2^64 }
@@ -901,7 +902,7 @@ On Windows the same function is two instructions of LLVM's:
 And the 64-bit hash of `abc`, printed as its two 32-bit halves:
 
 <!-- file docs/book/code/bits/hash64.oro -->
-```go
+```oro
 use io
 
 set U64 = 0..2^64-1
@@ -946,14 +947,14 @@ Neither does a comparison, nor a right shift. So a calculation that divides befo
 must really hold the big number, and chapter 7's rule is back:
 
 <!-- file docs/book/code/bits/product.oro -->
-```go
+```oro
 set U32 = 0..2^32-1
 
 export fn low(a ∈ 0..2^40, b ∈ 0..2^40) (U32) { (a * b) mod 2^32 }
 ```
 
 <!-- file docs/book/code/bits/third.oro -->
-```go
+```oro
 set U32 = 0..2^32-1
 
 export fn third(a ∈ 0..2^40, b ∈ 0..2^40) (U32) { (a * b / 3) mod 2^32 }
@@ -990,7 +991,7 @@ Two idioms that every C programmer writes without thinking, and that need one mo
 that says "invert all 32 bits" wants `0x0000FFFF` to become `0xFFFF0000`, a positive number.
 
 <!-- file docs/book/code/bits/no-not.oro -->
-```go
+```oro
 export fn flip(a ∈ 0..2^32-1) (0..2^32-1) { ~a }
 ```
 
@@ -1002,7 +1003,7 @@ gen: flip: the body does not establish 0 <= result && result <= 4294967295; its 
 There are two ways to say "of 32 bits", and they are the same function:
 
 <!-- file docs/book/code/bits/not32.oro -->
-```go
+```oro
 use io
 
 set U32 = 0..2^32-1
@@ -1033,7 +1034,7 @@ the other end; ciphers and hash functions use it to stir bits without losing any
 end" only means something once you fix a width, and the width is a `mod`:
 
 <!-- file docs/book/code/bits/rotate.oro -->
-```go
+```oro
 use io
 
 set U32 = 0..2^32-1
@@ -1075,7 +1076,7 @@ Bit tricks have a reputation as magic. Each is a short consequence of how carryi
 borrowing work, and each is worth understanding once.
 
 <!-- file docs/book/code/bits/tricks.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -1125,7 +1126,7 @@ The second trick, repeated, counts the 1s in a number: remove the lowest until n
 count the removals.
 
 <!-- file docs/book/code/bits/ones.oro -->
-```go
+```oro
 use io
 
 // How many ones are in n's numeral: remove the lowest 1 until none is left.
@@ -1179,7 +1180,7 @@ uses JavaScript's own operator only where the result is proven to fit in 32 bits
 finds another way to get the integer the program means:
 
 <!-- file docs/book/code/bits/narrow.oro -->
-```go
+```oro
 export fn low(n ∈ 0..2^53-1) (0..255) { n & 255 }
 
 export fn differ(a ∈ 0..2^32-1, b ∈ 0..2^32-1) (0..2^32-1) { a ⊕ b }
@@ -1232,7 +1233,7 @@ at a time, so a number can be cut into a high part and a low 32 bits, h·2³² +
 operated on alone, and the two put back:
 
 <!-- file docs/book/code/bits/wide.oro -->
-```go
+```oro
 export fn mask(n ∈ -2^52..2^52) (0..2^40-1) { n & (2^40 - 1) }
 
 export fn mix(a ∈ 0..2^50, b ∈ 0..2^50) (0..2^51) { a ⊕ b }
@@ -1258,7 +1259,7 @@ JavaScript's word arrives as a `BigInt`, and `&` on a `BigInt` is the 2-adic and
 result is in 0..255, so it comes back to a number:
 
 <!-- file docs/book/code/bits/no-js.oro -->
-```go
+```oro
 export fn low(n ∈ -2^63..2^63-1) (0..255) { n & 255 }
 ```
 
@@ -1278,7 +1279,7 @@ Chapter 7 computed with integers too large for the word, exactly. Their bits are
 numeral as any integer's, so everything in this chapter applies to them unchanged:
 
 <!-- file docs/book/code/bits/huge.oro -->
-```go
+```oro
 use io
 
 fn show(n) { io.print_line(decimal(n)) }
@@ -1332,7 +1333,7 @@ ones, so `~`, `&` and `|` on it are worked out from the magnitude by De Morgan's
 **A result that fits comes back to the word:**
 
 <!-- file docs/book/code/bits/hugemask.oro -->
-```go
+```oro
 export fn low(n ∈ Nat) (0..255) { n & 255 }
 
 export fn half(n ∈ Nat) (Nat) { n >> 1 }

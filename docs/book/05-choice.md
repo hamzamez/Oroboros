@@ -25,7 +25,7 @@ false*. Chapter 7 is about that notation; here it is only a label.
 ## 5.1 Two values
 
 <!-- file docs/book/code/choice/values.oro -->
-```go
+```oro
 export fn yes() { true }
 
 export fn smaller() { 3 < 4 }
@@ -36,7 +36,7 @@ export fn unknown() { x() < y() }
 ```
 
 <!-- oro tutorial docs/book/code/choice/values.oro -->
-```go
+```oro
 yes =
 fn() { true }
 smaller =
@@ -59,7 +59,7 @@ The comparisons on integers are `<`, `<=`, `>`, `>=`, `==` and `!=`.
 ## 5.2 `if` chooses
 
 <!-- file docs/book/code/choice/if.oro -->
-```go
+```oro
 export fn taken() { if true { f(1) } else { g(1) } }
 
 export fn not_taken() { if false { f(1) } else { g(1) } }
@@ -72,7 +72,7 @@ export fn waits_too() { if x() < y() { f(1) } else { g(1) } }
 ```
 
 <!-- oro tutorial docs/book/code/choice/if.oro -->
-```go
+```oro
 taken =
 fn() { f(1) }
 not_taken =
@@ -104,7 +104,7 @@ Two things to see in the output.
 stand anywhere a value can:
 
 <!-- file docs/book/code/choice/shape.oro -->
-```go
+```oro
 export fn in_parentheses(c) { if (c) { 1 } else { 2 } }
 
 export fn with_a_block(c) {
@@ -122,7 +122,7 @@ export fn as_an_argument(c) { h(if c { 1 } else { 2 }, 3) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/shape.oro -->
-```go
+```oro
 in_parentheses =
 fn(c) { if c { 1 } else { 2 } }
 with_a_block =
@@ -182,7 +182,7 @@ In C, `if (n)` means *if n is not zero*. In Python and JavaScript an empty strin
 and zero are all "falsy". Here a condition is a `Bool`, and nothing else is one:
 
 <!-- file docs/book/code/choice/no-truthy.oro -->
-```go
+```oro
 export fn run(n ∈ 0..9) (Int) { if n { 1 } else { 0 } }
 ```
 
@@ -207,7 +207,7 @@ convenience once.
 uses it must know what it is:
 
 <!-- file docs/book/code/choice/no-mixed.oro -->
-```go
+```oro
 export fn run(c ∈ Bool) { if c { 1 } else { "two" } }
 ```
 
@@ -222,7 +222,7 @@ Chapter 3 built booleans out of functions: `yes(t, e)` gave back `t`, `no(t, e)`
 (§3.10). So why is `if` part of the language? Could it not be a function of three arguments?
 
 <!-- file docs/book/code/choice/lazy.oro -->
-```go
+```oro
 fn choose(c, a, b) { if c { a } else { b } }
 
 export fn with_if(c) { if c { shout(1) } else { shout(2) } }
@@ -233,7 +233,7 @@ export fn pure_arguments(c) { choose(c, f(1), g(2)) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/lazy.oro -->
-```go
+```oro
 with_if =
 fn(c) { if c { shout(1) } else { shout(2) } }
 with_a_function =
@@ -269,7 +269,7 @@ Three operators combine `Bool`s, and each is an `if`:
 That is not a manner of speaking. Write them out as functions and the result is the same term:
 
 <!-- file docs/book/code/choice/connectives.oro -->
-```go
+```oro
 fn and(p, q) { if p { q } else { false } }
 
 fn or(p, q) { if p { true } else { q } }
@@ -282,7 +282,7 @@ export fn built_in(p ∈ Bool, q ∈ Bool, r ∈ Bool) { p && (q || !r) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/connectives.oro -->
-```go
+```oro
 written_out =
 fn(p, q, r) { p && (q || !r) }
 built_in =
@@ -293,12 +293,12 @@ A `Bool` that has been tested is known where the test has decided it: inside `p`
 so `q || !p` is `q` there.
 
 <!-- file docs/book/code/choice/decided.oro -->
-```go
+```oro
 export fn both(p ∈ Bool, q ∈ Bool) { p && (q || !p) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/decided.oro -->
-```go
+```oro
 both =
 fn(p, q) { p && q }
 ```
@@ -310,7 +310,7 @@ Since each is an `if`, and an `if` on a known condition takes its branch while c
 **truth tables** itself:
 
 <!-- file docs/book/code/choice/tables.oro -->
-```go
+```oro
 export fn and_tt() { true && true }
 
 export fn and_tf() { true && false }
@@ -333,7 +333,7 @@ export fn not_f() { !false }
 ```
 
 <!-- oro tutorial docs/book/code/choice/tables.oro -->
-```go
+```oro
 and_tt =
 fn() { true }
 and_tf =
@@ -365,7 +365,7 @@ circuits obey the same algebra, which is why the thing computing this page is bu
 Some of its laws the compiler applies, because they are just what running an `if` gives:
 
 <!-- file docs/book/code/choice/laws.oro -->
-```go
+```oro
 export fn and_true(c) { c && true }
 
 export fn true_and(c) { true && c }
@@ -390,7 +390,7 @@ export fn de_morgan_right(p, q) { !p || !q }
 ```
 
 <!-- oro tutorial docs/book/code/choice/laws.oro -->
-```go
+```oro
 and_true =
 fn(c) { c }
 true_and =
@@ -427,7 +427,7 @@ fn(p, q) { !p || !q }
 `!` binds tightest, then `&&`, then `||`, as in C; parentheses say otherwise:
 
 <!-- file docs/book/code/choice/precedence.oro -->
-```go
+```oro
 export fn and_first(p, q, r) { p || q && r }
 
 export fn grouped(p, q, r) { (p || q) && r }
@@ -438,7 +438,7 @@ export fn not_grouped(p, q) { !(p && q) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/precedence.oro -->
-```go
+```oro
 and_first =
 fn(p, q, r) { p || q && r }
 grouped =
@@ -457,7 +457,7 @@ The printer writes parentheses only where they are needed, so `and_first` came b
 `p && q` is `if p { q } else { false }`, and an `if` evaluates only the branch it takes. So:
 
 <!-- file docs/book/code/choice/shortcut.oro -->
-```go
+```oro
 export fn and_waits(c) { c && shout(1) < 2 }
 
 export fn or_waits(c) { c || shout(1) < 2 }
@@ -472,7 +472,7 @@ export fn a_function_is_eager(c) { both(c, shout(1) < 2) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/shortcut.oro -->
-```go
+```oro
 and_waits =
 fn(c) { c && shout(1) < 2 }
 or_waits =
@@ -499,7 +499,7 @@ Short-circuiting is not only about effects. It is how one test protects the next
 compiler understands that:
 
 <!-- file docs/book/code/choice/guard.oro -->
-```go
+```oro
 export fn safe(a ∈ 0..100, b ∈ 0..100) (Bool) { b != 0 && a / b > 2 }
 ```
 
@@ -515,13 +515,14 @@ compiler accepted it for that reason: `/` owes a divisor that is not zero wherev
 (§7.7). Turn the two halves round and it does not:
 
 <!-- file docs/book/code/choice/no-guard.oro -->
-```go
+```oro
 export fn unsafe(a ∈ 0..100, b ∈ 0..100) (Bool) { a / b > 2 && b != 0 }
 ```
 
 <!-- gen go docs/book/code/choice/no-guard.oro -->
 ```
 gen: choice-unsafe: `/` requires b != 0, which does not follow here
+  known: 0 <= b, b <= 100
 ```
 
 `&&` is commutative in Boole's algebra: `p && q` and `q && p` have the same table. In a program
@@ -537,7 +538,7 @@ lie on the line from corner to corner. Each side of the square is one kind of va
 its question about two values of one kind, and a `Bool` against an integer has no answer to give:
 
 <!-- file docs/book/code/choice/no-equal.oro -->
-```go
+```oro
 export fn same(p ∈ Bool, n ∈ 0..1) (Bool) { p == n }
 ```
 
@@ -553,7 +554,7 @@ value, and no value is both a `Bool` and a number.
 Two `Bool`s are compared as you would expect:
 
 <!-- file docs/book/code/choice/equal.oro -->
-```go
+```oro
 export fn same(p ∈ Bool, q ∈ Bool) (Bool) { p == q }
 
 export fn differ(p ∈ Bool, q ∈ Bool) (Bool) { p != q }
@@ -579,7 +580,7 @@ when it has the same characters in the same order (chapter 10), a pair when both
 (chapter 11), and so on. One kind has none, the function:
 
 <!-- file docs/book/code/choice/no-fn-equal.oro -->
-```go
+```oro
 export fn same(a ∈ Int) (Bool) {
     f = fn(x) { x + a }
     g = fn(x) { a + x }
@@ -600,7 +601,7 @@ Comparisons do not chain, either. Mathematics writes *a < b < c*; here `a < b` i
 `<` compares integers:
 
 <!-- file docs/book/code/choice/no-chain.oro -->
-```go
+```oro
 export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 ```
 
@@ -618,7 +619,7 @@ strings (chapters 10 and 14), and `<` stays the integers'.
 A choice among several things is a choice inside a choice:
 
 <!-- file docs/book/code/choice/chain.oro -->
-```go
+```oro
 export fn nested(c ∈ Bool, d ∈ Bool) { if c { 1 } else { if d { 2 } else { 3 } } }
 
 export fn else_if(c ∈ Bool, d ∈ Bool) { if c { 1 } else if d { 2 } else { 3 } }
@@ -635,7 +636,7 @@ export fn on_one_line(c ∈ Bool, d ∈ Bool) { case { c -> 1; d -> 2; else -> 3
 ```
 
 <!-- oro tutorial docs/book/code/choice/chain.oro -->
-```go
+```oro
 nested =
 fn(c, d) { case { c -> 1; d -> 2; else -> 3 } }
 else_if =
@@ -658,7 +659,7 @@ easier to check, because every way out is a line you can point at.
 **Order matters**, since the first true guard wins:
 
 <!-- file docs/book/code/choice/grade.oro -->
-```go
+```oro
 export fn grade(score ∈ 0..100) (String) {
     case {
         score >= 90 -> "A"
@@ -705,7 +706,7 @@ guards it is not built.) When guards overlap, put the narrowest first.
 failed, so it is refused, and so is an arm after the `else`, which could never be reached:
 
 <!-- file docs/book/code/choice/no-else.oro.txt -->
-```go
+```oro
 export fn run(c, d) { case { c -> 1; d -> 2 } }
 ```
 
@@ -740,7 +741,7 @@ first.
 Guards the compiler can decide disappear, as an `if`'s condition does:
 
 <!-- file docs/book/code/choice/known.oro -->
-```go
+```oro
 export fn first_is_true(c ∈ Bool) { case { true -> 1; c -> 2; else -> 3 } }
 
 export fn first_is_false(c ∈ Bool) { case { false -> 1; c -> 2; else -> 3 } }
@@ -761,7 +762,7 @@ export fn sign_of(n ∈ -2^63..2^63-1) { sign(n) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/known.oro -->
-```go
+```oro
 first_is_true =
 fn(c) { 1 }
 first_is_false =
@@ -781,14 +782,14 @@ and is chapter 11, which also shows it refusing `wrong_order`'s mistake (§11.8)
 ## 5.9 An `if` with no `else`
 
 <!-- file docs/book/code/choice/one-arm.oro -->
-```go
+```oro
 export fn then_more(c) { if c { shout(1) }; 7 }
 
 export fn quiet(c) { if c { ignore(shout(1)) } }
 ```
 
 <!-- oro tutorial docs/book/code/choice/one-arm.oro -->
-```go
+```oro
 then_more =
 fn(c) { if c { shout(1); () } else { () }; 7 }
 quiet =
@@ -805,12 +806,12 @@ Where the `if` is the *last* thing in a body, its value is the function's value,
 sides must agree. `shout(1)` gives a number and the missing side gives `()`:
 
 <!-- file docs/book/code/choice/no-alone.oro -->
-```go
+```oro
 export fn alone(c) { if c { shout(1) } }
 ```
 
 <!-- oro tutorial docs/book/code/choice/no-alone.oro -->
-```
+```oro
 alone =
 oro: docs/book/code/choice/no-alone.oro: alone: one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set
 ```
@@ -824,7 +825,7 @@ So a one-armed `if` is not a way to produce a number sometimes. Its value is eit
 or `()`, and `()` is not an integer:
 
 <!-- file docs/book/code/choice/no-one-arm.oro -->
-```go
+```oro
 export fn sometimes(c ∈ Bool) (Int) { if c { 1 } }
 ```
 
@@ -843,7 +844,7 @@ Staging rearranges choices as it writes them down, and each rearrangement is a s
 about `if`. They hold of the compiled code on every target, not only of what `oro` prints.
 
 <!-- file docs/book/code/choice/moves.oro -->
-```go
+```oro
 export fn applied(c) { (if c { f } else { g })(7) }
 
 export fn if_of_if(c, d) { if (if c { d } else { false }) { f(1) } else { g(1) } }
@@ -858,7 +859,7 @@ export fn same_comparison_twice(n) { if n < 3 { if n < 3 { f(1) } else { g(1) } 
 ```
 
 <!-- oro tutorial docs/book/code/choice/moves.oro -->
-```go
+```oro
 applied =
 fn(c) { if c { f(7) } else { g(7) } }
 if_of_if =
@@ -893,7 +894,7 @@ Put the pieces together: definitions unfold (chapter 3), arithmetic on literals 
 (§2.3), and a choice on a known condition keeps one branch (§5.2).
 
 <!-- file docs/book/code/choice/clamp.oro -->
-```go
+```oro
 fn max(a, b) { if a < b { b } else { a } }
 
 fn min(a, b) { if a < b { a } else { b } }
@@ -906,7 +907,7 @@ export fn one_unknown(v ∈ -2^63..2^63-1) { clamp(v, 0, 10) }
 ```
 
 <!-- oro tutorial docs/book/code/choice/clamp.oro -->
-```go
+```oro
 all_known =
 fn() { 10 }
 one_unknown =
@@ -931,7 +932,7 @@ for any bounds, and each use is compiled as if it had been written for its own.
 A real one, to end on. The rule for leap years is a choice of three tests:
 
 <!-- file docs/book/code/choice/leap.oro -->
-```go
+```oro
 export fn leap(y ∈ 1..9999) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
 ```
 
@@ -952,7 +953,7 @@ in every four hundred: a century year is a leap year only if 400 divides it. So 
 and 2000 was:
 
 <!-- file docs/book/code/choice/leap-years.oro -->
-```go
+```oro
 use io
 
 fn leap(y ∈ 1..9999) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }

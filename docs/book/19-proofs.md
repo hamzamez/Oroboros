@@ -43,7 +43,7 @@ docs/book/19-proofs.md` re-runs every block. Checked 2026-12-07.
 A header's `ensure` states something about the result by name:
 
 <!-- file docs/book/code/claims/ensure.oro -->
-```go
+```oro
 export fn abs(n ∈ -1000..1000) (r ∈ Int) ensure r >= 0 {
     if n < 0 { -n } else { n }
 }
@@ -66,7 +66,7 @@ result is not negative, and the interval of the result shows it.
 `lo` and `hi`:
 
 <!-- file docs/book/code/claims/clamp.oro -->
-```go
+```oro
 export fn clamp(x ∈ Int, lo ∈ Int, hi ∈ Int) (r ∈ Int) where lo <= hi ensure lo <= r && r <= hi {
     case { x < lo -> lo; x > hi -> hi; else -> x }
 }
@@ -94,7 +94,7 @@ A function with several results names each, and a claim may relate them. Half of
 the rest of it:
 
 <!-- file docs/book/code/claims/no-split.oro -->
-```go
+```oro
 use io
 
 fn split(n ∈ 0..1000) (a ∈ 0..1000, b ∈ 0..1000) ensure a <= b && a + b == n {
@@ -116,7 +116,7 @@ The two came in the wrong order, and the claim says so: with `a` the rest and `b
 `n - n / 2 <= n / 2`, which an odd `n` breaks. The other way round it holds for every `n`:
 
 <!-- file docs/book/code/claims/split.oro -->
-```go
+```oro
 use io
 
 fn split(n ∈ 0..1000) (a ∈ 0..1000, b ∈ 0..1000) ensure a <= b && a + b == n {
@@ -151,7 +151,7 @@ The calendar's rule is such a statement. Since 1582 a year is a leap year when 4
 with a mistake in it, 200 for 100:
 
 <!-- file docs/book/code/claims/no-leap.oro -->
-```go
+```oro
 use io
 
 fn leap(y ∈ 1..9999) (r ∈ Bool)
@@ -175,7 +175,7 @@ answer is `y % 400 == 0`. The compiler did not try years. It decided the formula
 for every y in 1..9999 at once. The rule as the calendar states it:
 
 <!-- file docs/book/code/claims/leap.oro -->
-```go
+```oro
 use io
 
 fn leap(y ∈ 1..9999) (r ∈ Bool)
@@ -212,7 +212,7 @@ refused, and after it φ is one more fact. A midpoint that is exactly halfway is
 `lo + hi` is odd:
 
 <!-- file docs/book/code/claims/no-assert.oro -->
-```go
+```oro
 use io
 
 fn mid(lo ∈ 0..1000, hi ∈ 0..1000) (Int) where lo <= hi {
@@ -232,13 +232,14 @@ export fn main() {
 <!-- gen go docs/book/code/claims/no-assert.oro -->
 ```
 gen: claims-main: an `assert` does not follow at its point: 2 * m == lo + hi
+  known: 0 <= k, k <= 4, k <= 3, k <= 1000, k <= 5
 ```
 
 For k = 1, `lo + hi` is 11, and no m has 2m = 11: the midpoint is 5. What does hold is that m is between the two,
 and that every number from `lo` to `m` is at most halfway:
 
 <!-- file docs/book/code/claims/assert.oro -->
-```go
+```oro
 use io
 
 fn mid(lo ∈ 0..1000, hi ∈ 0..1000) (Int) where lo <= hi {
@@ -278,7 +279,7 @@ Then its first element is its least. As a `where`, the sortedness is owed at eve
 table here is not sorted:
 
 <!-- file docs/book/code/claims/no-least.oro -->
-```go
+```oro
 use io
 
 fn least(a ∈ Array(Int)) (r ∈ Int)
@@ -301,7 +302,7 @@ In a message a read `a[i]` shows as `a(i)`, since a table is a function of its p
 table:
 
 <!-- file docs/book/code/claims/least.oro -->
-```go
+```oro
 use io
 
 fn least(a ∈ Array(Int)) (r ∈ Int)
@@ -331,7 +332,7 @@ while `i` walks the table, and the invariant says `m` is at least everything wal
 the step keeps the smaller one, a mistake:
 
 <!-- file docs/book/code/claims/no-max.oro -->
-```go
+```oro
 use io
 
 fn max(a ∈ Array(Int)) (r ∈ Int)
@@ -355,7 +356,7 @@ gen: main: a loop's invariant does not hold at every iteration: it is not kept b
 With the greater one kept:
 
 <!-- file docs/book/code/claims/max.oro -->
-```go
+```oro
 use io
 
 fn max(a ∈ Array(Int)) (r ∈ Int)
@@ -392,7 +393,7 @@ tests cannot check: *if it answers a position, the target is there; and if it an
 target is nowhere in the table.*
 
 <!-- file docs/book/code/claims/bsearch.oro -->
-```go
+```oro
 use io
 
 fn search(a ∈ Array(Int), t ∈ Int) (r ∈ Int)
@@ -456,6 +457,7 @@ first position *not* in the part still to search, and `m - 1` has not been looke
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
 gen: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
+  known: 0 <= lo, lo <= 0, lo < hi, lo <= hi, lo <= hi + 1, 0 <= lo + 1, 0 < hi, hi <= 6 (and 1 more)
 ```
 
 Refused. With `hi` at `m - 1` the second `∀` would claim that `a[m - 1]` is too large, and
@@ -480,7 +482,7 @@ and its `ensure` says each stored value is at least the element there. Store the
 mistake:
 
 <!-- file docs/book/code/claims/no-pmax.oro -->
-```go
+```oro
 use io
 
 fn pmax(t ∈ Array(Int)) (r ∈ Array(Int))
@@ -511,12 +513,13 @@ export fn main() {
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
 gen: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
+  known: 0 < i, i <= 5, i <= 4, i <= 6
 ```
 
 With the greater one stored:
 
 <!-- file docs/book/code/claims/pmax.oro -->
-```go
+```oro
 use io
 
 fn pmax(t ∈ Array(Int)) (r ∈ Array(Int))
@@ -566,7 +569,7 @@ and proves the claim there. Here the 0 is promised at the last position, and the
 one position short:
 
 <!-- file docs/book/code/claims/no-zero.oro -->
-```go
+```oro
 use io
 
 fn last_zero(a ∈ Array(Int)) (Int) where len(a) >= 2 && a[len(a) - 1] == 0 {
@@ -585,7 +588,7 @@ gen: claims-main: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
 Over the whole table, the last position is the range's end, and there the `where` gives the 0:
 
 <!-- file docs/book/code/claims/zero.oro -->
-```go
+```oro
 use io
 
 fn last_zero(a ∈ Array(Int)) (Int) where len(a) >= 2 && a[len(a) - 1] == 0 {
@@ -611,7 +614,7 @@ A function that is lent a buffer returns nothing for what it did to it. What it 
 In an `ensure`, `b'` is that: the buffer b handed back.
 
 <!-- file docs/book/code/claims/no-fill.oro -->
-```go
+```oro
 use io
 
 fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
@@ -636,7 +639,7 @@ build: fill: the body does not establish its `ensure`, ∀ i ∈ 0..len(b) - 1 :
 The loop begins at 1, so `b[0]` is whatever it was. Begun at 0, the invariant at the loop's end is the claim:
 
 <!-- file docs/book/code/claims/fill.oro -->
-```go
+```oro
 use io
 
 fn fill(b ∈ Array(0..9) linear, v ∈ 0..9) () ensure ∀ i ∈ 0..len(b) - 1 : b'[i] == v {
@@ -672,7 +675,7 @@ anything.
 (chapter 15). As a result, the body does:
 
 <!-- file docs/book/code/claims/no-digits.oro -->
-```go
+```oro
 fn digits(a ∈ 0..1000, b ∈ 0..1000) (Array(0..9)) { array { a / 111, b } }
 
 export fn first(a ∈ 0..1000) (Int) { digits(a, 4)[0] }
@@ -686,7 +689,7 @@ gen: digits: the body does not establish that its result is in Array(0..9)
 `a / 111` is at most 9, and `b` may be anything up to 1000. The last digit of `b` is one:
 
 <!-- file docs/book/code/claims/digits.oro -->
-```go
+```oro
 use io
 
 fn digits(a ∈ 0..1000, b ∈ 0..1000) (Array(0..9)) { array { a / 111, b % 10 } }
@@ -705,7 +708,7 @@ export fn main() {
 A buffer that is lent is given back, so its set is owed twice. The caller owes it when it lends the buffer:
 
 <!-- file docs/book/code/claims/no-lend.oro -->
-```go
+```oro
 fn total(b ∈ Array(0..9) linear) (Int) where len(b) > 1 { b[0] + b[1] }
 
 export fn pair(n ∈ 0..1000) (Int) {
@@ -717,13 +720,14 @@ export fn pair(n ∈ 0..1000) (Int) {
 <!-- gen go docs/book/code/claims/no-lend.oro -->
 ```
 gen: claims-pair: total's parameter b is in buffer(0..9), which is not proven here
+  known: 0 <= n, n <= 1000
 ```
 
 and the function owes it of what it leaves there. A buffer of nines is in `Array(0..9)`, and one element more than
 nine is not:
 
 <!-- file docs/book/code/claims/no-bump.oro -->
-```go
+```oro
 fn bump(b ∈ Array(0..9) linear, i ∈ 0..len(b)-1) { b[i] := b[i] + 1 }
 
 export fn third() (Int) {
@@ -753,7 +757,7 @@ such a function: it answers above 0, 0 or below 0 as its first argument comes af
 its second. Here is the larger of two values under a comparison:
 
 <!-- file docs/book/code/claims/no-larger.oro -->
-```go
+```oro
 use io
 
 fn larger(x ∈ Int, y ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int)
@@ -779,7 +783,7 @@ answer anything there. What every comparison obeys is a law: comparing the other
 the answer over. State it, and it is assumed:
 
 <!-- file docs/book/code/claims/larger.oro -->
-```go
+```oro
 use io
 
 fn larger(x ∈ Int, y ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int)
@@ -810,7 +814,7 @@ A call owes the `where` with c the function it passes, as it owes any `where`. A
 answers its first argument breaks the law:
 
 <!-- file docs/book/code/claims/no-larger-call.oro -->
-```go
+```oro
 use io
 
 fn larger(x ∈ Int, y ∈ Int, c ∈ fn(u ∈ Int, v ∈ Int) (Int) pure) (r ∈ Int)
@@ -846,7 +850,7 @@ is its right side. A separation may range over functions, so the comparisons obe
 set like any other:
 
 <!-- file docs/book/code/claims/no-before3.oro -->
-```go
+```oro
 use io
 
 set Antisym(S) = set { c ∈ fn(u ∈ S, v ∈ S) (Int) pure : ∀ u ∈ S : ∀ v ∈ S : c(u, v) == -c(v, u) }
@@ -874,7 +878,7 @@ law. The two together make c a *total preorder*, and the library names that set 
 `Preorder(S)` in `lib/order.oro`:
 
 <!-- file docs/book/code/claims/before3.oro -->
-```go
+```oro
 use io
 use order
 
@@ -911,7 +915,7 @@ compiler knows both arguments are in the set: here `b` may be any integer, and t
 it proves nothing:
 
 <!-- file docs/book/code/claims/no-outside.oro -->
-```go
+```oro
 use io
 use order
 
@@ -939,7 +943,7 @@ sorted by c. The merge takes the smaller head each step, the left table's on a t
 says what is placed so far is sorted, and is at most everything neither table has given yet:
 
 <!-- file docs/book/code/claims/merge.oro -->
-```go
+```oro
 use io
 use order
 
@@ -1030,7 +1034,7 @@ this book has walked into.
 One product is not on the list, and it shows how a wall is taken down:
 
 <!-- file docs/book/code/claims/square.oro -->
-```go
+```oro
 export fn square(n ∈ -1000..1000) (r ∈ Int) ensure r >= 0 { n * n }
 ```
 
@@ -1053,7 +1057,7 @@ Any other product of two unknowns is still outside, in both: the theorem is abou
 an interval of a product of two names is the box of their corners:
 
 <!-- file docs/book/code/claims/no-product.oro -->
-```go
+```oro
 export fn product(x ∈ -1000..1000, y ∈ -1000..1000) (0..1000000) { x * y }
 ```
 
@@ -1069,7 +1073,7 @@ said `mod` is the remainder that is *never negative*: for n ≥ 1, `x mod n` is 
 is. So a table of two is read at it, for an `n` on either side of zero:
 
 <!-- file docs/book/code/claims/mod.oro -->
-```go
+```oro
 export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[n mod 2] }
 ```
 
@@ -1084,20 +1088,21 @@ The other remainder takes the dividend's sign, so −1 % 2 is −1, and the same
 refused, rightly:
 
 <!-- file docs/book/code/claims/no-rem.oro -->
-```go
+```oro
 export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[n % 2] }
 ```
 
 <!-- gen go docs/book/code/claims/no-rem.oro -->
 ```
 gen: claims-parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
+  known: 0 <= n + 100, n <= 100
 ```
 
 "Not equal" is a harder fact than it looks, since it means "less *or* greater", two cases, and
 the method of §18.4 works with single inequalities. The compiler splits it for you:
 
 <!-- file docs/book/code/claims/unequal.oro -->
-```go
+```oro
 export fn ratio(a ∈ 0..9, b ∈ 0..9) (Int) where a != b { 100 / (a - b) }
 ```
 
@@ -1110,7 +1115,7 @@ The goal, `a - b != 0`, is the fact `a != b` moved across the equals sign, prove
 `a < b` and once for `a > b`.
 
 <!-- file docs/book/code/claims/no-steps.oro -->
-```go
+```oro
 use io
 
 fn ends(a ∈ Array(Int)) (r ∈ Bool)
@@ -1186,7 +1191,7 @@ proof that it fits fails, the `-checked` flag emits the host's own overflow chec
 the proof:
 
 <!-- file docs/book/code/claims/no-add.oro -->
-```go
+```oro
 use go
 use go/strconv
 
@@ -1232,7 +1237,7 @@ The coarse sets are checked first, and a mismatch between them is what other lan
 a type error:
 
 <!-- file docs/book/code/claims/no-text.oro -->
-```go
+```oro
 export fn plus(n ∈ 0..9) (Int) { n + "one" }
 ```
 
@@ -1242,7 +1247,7 @@ gen: plus: in argument 2 of `+`: a string literal is String, but Int is required
 ```
 
 <!-- file docs/book/code/claims/no-number.oro -->
-```go
+```oro
 export fn name(n ∈ 0..9) (String) { n }
 ```
 
@@ -1252,7 +1257,7 @@ gen: claims_name: its header declares result String, and the body yields 0..9
 ```
 
 <!-- file docs/book/code/claims/no-table.oro -->
-```go
+```oro
 export fn bump(t ∈ Array(Int)) (Int) { t + 1 }
 ```
 
@@ -1281,7 +1286,7 @@ Sets are built with the notation chapter 7 began:
 The last is the general one, and it is how mathematics writes a set by a property:
 
 <!-- file docs/book/code/claims/types.oro -->
-```go
+```oro
 set Small = set { n ∈ Int : 0 <= n && n < 10 }
 
 export fn twice(n ∈ Small) (0..18) { n + n }

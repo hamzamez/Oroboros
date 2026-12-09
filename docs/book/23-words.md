@@ -63,7 +63,7 @@ age of foolishness, it was the epoch of belief, it was the epoch of incredulity,
 ```
 
 <!-- file docs/book/code/words/tale.oro -->
-```go
+```oro
 use words
 
 export fn main() {
@@ -134,7 +134,7 @@ the file is read would run there.
 ## 23.2 What a word is
 
 <!-- part docs/book/code/words/words.oro -->
-```go
+```oro
 fn letter?(c) { c >= 65 && c <= 90 || c >= 97 && c <= 122 }
 
 // a capital as its small letter, and a byte that is not ASCII as a space
@@ -159,7 +159,7 @@ bytes because of where they are called, and the compiler works out the rest
 ## 23.3 Where a word ends
 
 <!-- part docs/book/code/words/words.oro -->
-```go
+```oro
 // the position just past the word that starts at i
 fn word_end(src, i) {
     loop j = i + 1 {
@@ -185,7 +185,7 @@ one is for the compiler.
 ## 23.4 Counting
 
 <!-- part docs/book/code/words/words.oro -->
-```go
+```oro
 fn count(src) {
     n = len(src)
     low = alloc(array { fold(src[i]) : i ∈ 0..n-1 })
@@ -224,6 +224,7 @@ folding away and cut the word from the raw file instead:
 <!-- gen go docs/book/code/words/no-fold.oro -->
 ```
 gen: words-main: argument 1 of ascii is in Array(0..127), which is not proven here
+  known: 0 <= i, 0 <= i + 1, i <= 16777216, i <= 16777215
 ```
 
 A file's bytes run to 255, and `ascii` will not have them. The decision that "café" is "caf" and the
@@ -256,7 +257,7 @@ point is that the place exists, and the program had to say something at it.
 ## 23.5 The report
 
 <!-- part docs/book/code/words/words.oro -->
-```go
+```oro
 fn report(m) {
     ks = keys(m)
     n = len(ks)
@@ -300,7 +301,7 @@ halves are needed for `ord[i]` to be a position.
 ## 23.6 The world
 
 <!-- part docs/book/code/words/words.oro -->
-```go
+```oro
 pub fn run(path ∈ String) {
     case os.ReadFile(path) {
         result.'ok(src) ->

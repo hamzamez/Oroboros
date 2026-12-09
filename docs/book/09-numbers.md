@@ -35,7 +35,7 @@ docs/book/09-numbers.md` re-runs every block. Checked 2026-12-07.
 ## 9.1 The sum
 
 <!-- file docs/book/code/numbers/sum.oro -->
-```go
+```oro
 use io
 use num
 
@@ -70,7 +70,7 @@ library module, [lib/num.oro](../../lib/num.oro), forty lines written in the lan
 `num.decimal`:
 
 <!-- file docs/book/code/numbers/show.oro -->
-```go
+```oro
 use io
 use num
 
@@ -119,7 +119,7 @@ what the compiler's messages call **N**, so this chapter will too.
 A literal can be written several ways, and each way names one number:
 
 <!-- file docs/book/code/numbers/literals.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -168,7 +168,7 @@ Multiply two and you get another: multiply the numerators, add the scales.
 ```
 
 <!-- file docs/book/code/numbers/ring.oro -->
-```go
+```oro
 use io
 use num
 
@@ -199,7 +199,7 @@ Because the answers are exact, the laws you learned for arithmetic hold. That so
 nothing. It is not: every line below prints 0 in at least one mainstream language.
 
 <!-- file docs/book/code/numbers/laws.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -237,7 +237,7 @@ Every integer is one of these numbers, so an integer may go anywhere a number ma
 direction needs care:
 
 <!-- file docs/book/code/numbers/no-int.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -261,7 +261,7 @@ The way from a number back to an integer is the one operation that may lose some
 you write it:
 
 <!-- file docs/book/code/numbers/back.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -286,7 +286,7 @@ The operations of chapters 7 and 8 that only make sense on integers stay on inte
 `%`, `mod`, and all the bit operations.
 
 <!-- file docs/book/code/numbers/no-slash.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -328,7 +328,7 @@ But one third is a number, and it has another name that does end: 1/3. The langu
 with `÷`, typed `\div`, and the answer is the fraction, exactly:
 
 <!-- file docs/book/code/numbers/third.oro -->
-```go
+```oro
 use io
 use num
 
@@ -359,7 +359,7 @@ digits up in a table of 1,066 entries, five of which had been left empty by a mi
 script that loaded them. The pair of numbers that became famous is this one:
 
 <!-- file docs/book/code/numbers/fdiv.oro -->
-```go
+```oro
 use io
 use num
 
@@ -398,7 +398,7 @@ is below: thirds, sixtieths, whatever you divided by. A set says so too. `fixed(
 the numbers that are an integer over `d`, between `lo` and `hi`:
 
 <!-- file docs/book/code/numbers/dms.oro -->
-```go
+```oro
 use io
 use num
 
@@ -426,7 +426,7 @@ between 1 and 20, whichever it turns out to be, and the answer is a whole number
 232792560, the least number all twenty divide:
 
 <!-- file docs/book/code/numbers/each.oro -->
-```go
+```oro
 export fn share(total ∈ 0..1000, people ∈ 1..20) (Bool) {
     total ÷ people < 12.5
 }
@@ -445,7 +445,7 @@ is above it. The number is then held as the two integers it is, each of any size
 compiler says so. The sum of 1/1, 1/2, 1/3 and so on up to 1/100:
 
 <!-- file docs/book/code/numbers/harmonic.oro -->
-```go
+```oro
 use io
 
 fn harmonic(n ∈ 0..1000) {
@@ -472,7 +472,7 @@ A number a program *returns* has to say what it is over, because the caller hold
 integer above:
 
 <!-- file docs/book/code/numbers/no-grid.oro -->
-```go
+```oro
 export fn third(n ∈ 0..1000) { n ÷ 3 }
 ```
 
@@ -485,7 +485,7 @@ gen: numbers-third: numbers-third: a result of sort N names no grid, so no numer
 place. That is a rounding, the next section's subject:
 
 <!-- file docs/book/code/numbers/split.oro -->
-```go
+```oro
 use io
 use num
 
@@ -530,7 +530,7 @@ square's diagonal over its side, to six decimals.
 The language's numerals are in base ten, like everyone's. A numeral in another base is a *value*, which the library makes:
 
 <!-- file docs/book/code/numbers/tablet.oro -->
-```go
+```oro
 use io
 use num
 
@@ -561,7 +561,7 @@ numeral 10.11.
 A digit must be below its base, and that is a claim:
 
 <!-- file docs/book/code/numbers/no-digit.oro -->
-```go
+```oro
 use num
 
 export fn x() { num.decimal(num.base(10, array { 1, 12 }, 0), 0) }
@@ -594,7 +594,7 @@ the integer grid cut to an interval.
 argument, a **mode**, written as a quoted name. There are six:
 
 <!-- file docs/book/code/numbers/modes.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -645,7 +645,7 @@ and differ only when the number is exactly halfway. Leave the mode out and you g
 `'nearest`:
 
 <!-- file docs/book/code/numbers/near.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -684,7 +684,7 @@ never swap them.
 The same six modes work on any grid:
 
 <!-- file docs/book/code/numbers/grid.oro -->
-```go
+```oro
 use io
 use num
 
@@ -727,7 +727,7 @@ Take four amounts that are each exactly halfway: 0.5, 1.5, 2.5, 3.5. Their sum i
 each first, then add:
 
 <!-- file docs/book/code/numbers/even.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -768,7 +768,7 @@ was about 1098. The whole fall was `'zero` where `'nearest` was meant.
 The set you round onto has ends, and the result has to be between them:
 
 <!-- file docs/book/code/numbers/no-fit.oro -->
-```go
+```oro
 use io
 use num
 
@@ -792,7 +792,7 @@ percentage: all want values past the end pinned to the end. That is a seventh mo
 (for *saturate*), which rounds to the nearest and then clamps:
 
 <!-- file docs/book/code/numbers/sat.oro -->
-```go
+```oro
 use io
 use num
 
@@ -824,7 +824,7 @@ Chapter 7 said `7 / 2` is 3 and called it "the quotient, rounded toward zero". N
 sentence can be written in the language:
 
 <!-- file docs/book/code/numbers/quotient.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -864,7 +864,7 @@ picked one mode and gave it the only symbol.
 A shop sells three items at 0.99 each, and the sales tax is 8.25%.
 
 <!-- file docs/book/code/numbers/tax.oro -->
-```go
+```oro
 use io
 use num
 
@@ -911,7 +911,7 @@ The same with interest. §9.2 computed 1000 at 5% for three years exactly. A ban
 credits interest once a year, in whole cents:
 
 <!-- file docs/book/code/numbers/interest.oro -->
-```go
+```oro
 use io
 use num
 
@@ -942,7 +942,7 @@ for ties give the two neighbours.
 There is no "decimal chip" in your computer. So what did those programs run on? Look at one.
 
 <!-- file docs/book/code/numbers/dearer.oro -->
-```go
+```oro
 fn money(cents ∈ 0..10^9) { cents * 0.01 }
 
 export fn dearer(a ∈ 0..10^9, b ∈ 0..10^9) (Bool) {
@@ -980,7 +980,7 @@ A rounding becomes an integer division. Eight percent of an amount in cents, rou
 the cent:
 
 <!-- file docs/book/code/numbers/cents.oro -->
-```go
+```oro
 export fn tax(cents ∈ 0..10^9) (0..10^9) {
     round(Int, cents * 0.08, 'down)
 }
@@ -1006,7 +1006,7 @@ operation on numerators is held in the first of the machine's readings that hold
 unsigned word or the double word, and past them as the integer itself (chapter 7, §7.9):
 
 <!-- file docs/book/code/numbers/two-scales.oro -->
-```go
+```oro
 export fn small(n ∈ 0..10^18) (Bool) {
     n * 0.0825 * 0.0825 < 3
 }
@@ -1024,7 +1024,7 @@ JavaScript has no 64-bit integer, and computes them over `BigInt`. Two numbers b
 multiplied, and by 0.0825 twice, pass even the double word:
 
 <!-- file docs/book/code/numbers/past-e.oro -->
-```go
+```oro
 export fn small(n ∈ 0..10^18, m ∈ 0..10^18) (Bool) {
     n * m * 0.0825 * 0.0825 < 3
 }
@@ -1050,7 +1050,7 @@ is what "exact" costs: the digits have to be somewhere.
 `D(2, 0..10^9)` can be given a name and used wherever a set can: on a parameter, on a result.
 
 <!-- file docs/book/code/numbers/money.oro -->
-```go
+```oro
 set Money = D(2, 0..10^9)
 
 fn add(a ∈ Money, b ∈ Money) (D(2, 0..2 * 10^9)) { a + b }
@@ -1072,7 +1072,7 @@ sum has two places and is at most 2 × 10⁹. All of it is checked while compili
 is in the Go. Pass something with three places and the claim fails:
 
 <!-- file docs/book/code/numbers/no-places.oro -->
-```go
+```oro
 set Money = D(2, 0..10^9)
 
 fn twice(a ∈ Money) { a + a }
@@ -1085,6 +1085,7 @@ export fn over(mills ∈ 0..1000) (Bool) {
 <!-- gen go docs/book/code/numbers/no-places.oro -->
 ```
 gen: numbers-over: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
+  known: 0 <= mills, mills <= 1000
 ```
 
 A thousandth is not an amount of money. The fix is to say how the thousandths become cents:
@@ -1122,7 +1123,7 @@ zero and far apart for large values. The language calls the set `F64`.
 And a grid is something you round onto:
 
 <!-- file docs/book/code/numbers/double.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -1165,7 +1166,7 @@ a 24-bit register: 0.1 with its binary numeral cut off, not even rounded. The ar
 followed can be done here exactly, since every number in it is one of ours:
 
 <!-- file docs/book/code/numbers/patriot.oro -->
-```go
+```oro
 use io
 use num
 
@@ -1210,7 +1211,7 @@ operation would be unbearable, so there is a block that does it:
 > and every literal that is not a double.
 
 <!-- file docs/book/code/numbers/ieee.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -1257,7 +1258,7 @@ Everything above was folded while compiling, exactly. Here is a function whose d
 at run time.
 
 <!-- file docs/book/code/numbers/no-overflow.oro -->
-```go
+```oro
 export fn add(x ∈ F64, y ∈ F64) (F64) {
     round(F64, x + y)
 }
@@ -1276,7 +1277,7 @@ infinity is not a number. So the sum must be proven to fit, and the message says
 Say how large the inputs really are, with chapter 7's set-builder notation:
 
 <!-- file docs/book/code/numbers/mean.oro -->
-```go
+```oro
 set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
 
 export fn mean(x ∈ Small, y ∈ Small) (F64) {
@@ -1320,7 +1321,7 @@ Here `÷` runs on every target: the processor divides and rounds in one step.
 ### Comparing a double with a decimal is exact
 
 <!-- file docs/book/code/numbers/below.oro -->
-```go
+```oro
 set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
 
 export fn below(x ∈ Small) (Bool) { x < 0.1 }
@@ -1346,7 +1347,7 @@ above it, so a comparison and its negation use the same constant.
 ### An integer becomes a double when it is one
 
 <!-- file docs/book/code/numbers/half.oro -->
-```go
+```oro
 export fn half(n ∈ 0..1000) (F64) {
     round(F64, n ÷ 2)
 }
@@ -1363,7 +1364,7 @@ An integer up to 1000 is a double, so `float64(v0)` loses nothing. Past 2⁵³ t
 true (remember 2⁵³ + 1), and the compiler stops with it:
 
 <!-- file docs/book/code/numbers/no-exact.oro -->
-```go
+```oro
 export fn half(n ∈ 0..2^60) (F64) {
     round(F64, n ÷ 2)
 }
@@ -1380,7 +1381,7 @@ gen: numbers-half: numbers-half: an integer made a double in round(F64, n ÷ 2) 
 nothing at run time can hold it:
 
 <!-- file docs/book/code/numbers/no-interior.oro -->
-```go
+```oro
 set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
 
 export fn positive(x ∈ Small, y ∈ Small) (Bool) { x + y > 0 }
@@ -1399,7 +1400,7 @@ the block.
 processor keeps the mode in a hidden global switch, and no target here flips it:
 
 <!-- file docs/book/code/numbers/no-down.oro -->
-```go
+```oro
 set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
 
 export fn floor_sum(x ∈ Small, y ∈ Small) (F64) {
@@ -1419,7 +1420,7 @@ different digits on two machines. Here the two are two different programs, and t
 form is refused until a target declares the instruction:
 
 <!-- file docs/book/code/numbers/no-fused.oro -->
-```go
+```oro
 set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
 
 export fn fused(a ∈ Small, b ∈ Small, c ∈ Small) (F64) {
@@ -1435,7 +1436,7 @@ gen: numbers-fused: numbers-fused: round(F64, a * b + c): no declaration of targ
 The block form rounds each operation, and it compiles:
 
 <!-- file docs/book/code/numbers/dot.oro -->
-```go
+```oro
 set Small = set { x ∈ F64 : -1e100 <= x && x <= 1e100 }
 
 export fn dot2(a ∈ Small, b ∈ Small, c ∈ Small, d ∈ Small) (F64) {

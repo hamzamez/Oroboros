@@ -31,7 +31,7 @@ Before reading it, watch it work. The program is a module, `ledger`, with one pu
 function, and a three-line entry program names the file:
 
 <!-- file docs/book/code/whole/purchases.oro -->
-```go
+```oro
 use ledger
 
 export fn main() {
@@ -76,7 +76,7 @@ Windows executable with no runtime under it. Now the source.
 ## 22.2 The header
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
 // ledger: the subtotal, tax and total of a file of lines `PRICE QUANTITY`.
 //
 // A price has at most two places after its point (`12.50`, `3`, `0.99`) and a
@@ -108,7 +108,7 @@ depends on it.
 ## 22.3 Two small functions
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
 fn digit?(b) { b >= 48 && b <= 57 }
 
 // The number written by `digits` with `places` of them after the point:
@@ -151,7 +151,7 @@ Neither function exists when the program runs. Both are run by the compiler wher
 ## 22.4 The report
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
 fn report(sum) {
     tax = round(D(2, 0..10^10), sum * 0.0825, 'half_away)
     io.print_line("subtotal " ++ num.decimal(sum, 2))
@@ -186,7 +186,7 @@ In a program that used doubles they would add up most of the time.
 This is the heart: thirty-six lines that turn bytes into a sum.
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
 fn ledger(src) {
     var digits := 0
     var places := 0
@@ -216,7 +216,7 @@ On a typical trip one or two of the seven change. Written with `again(…)` carr
 seven, every arm would list seven values, six of them unchanged.
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
     loop i = 0 {
         i > len(src) -> if bad { io.print_line("a line is not PRICE QUANTITY") } else { report(sum) }
         else -> {
@@ -238,7 +238,7 @@ reads `src`.
 At the exit there are two outcomes: a complaint, or the report.
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
             case {
                 b == 10 -> {
                     if field == 1 && sum < 10^10 { sum := sum + price(digits, places) * qty }
@@ -264,7 +264,7 @@ The `&& sum < 10^10` is a guard of the kind chapter 13 described: a bound stated
 compiler can lean on it. §22.6 returns to it.
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
                 b == 32 && field == 0 -> { field := 1 }
                 b == 46 && field == 0 && !point -> { point := true }
                 digit?(b) && field == 0 && digits < 10^6 && places < 2 -> {
@@ -304,7 +304,7 @@ program that reads text is one, underneath. This one is written out plainly.
 
 Look again at two of those arms:
 
-```
+```oro
 digit?(b) && field == 0 && digits < 10^6 && places < 2 -> { … }
 digit?(b) && field == 1 && qty < 100 -> { … }
 ```
@@ -327,7 +327,7 @@ past it.
 ## 22.6 The world
 
 <!-- part docs/book/code/whole/ledger.oro -->
-```go
+```oro
 pub fn run(path) {
     case os.ReadFile(path) {
         result.'err(why) -> io.print_line("cannot read that file")
@@ -346,7 +346,7 @@ Two files in the same folder show the two failures. One has a comma where a poin
 be:
 
 <!-- file docs/book/code/whole/typo.oro -->
-```go
+```oro
 use ledger
 
 export fn main() {
@@ -362,7 +362,7 @@ a line is not PRICE QUANTITY
 and one does not exist:
 
 <!-- file docs/book/code/whole/missing.oro -->
-```go
+```oro
 use ledger
 
 export fn main() {
@@ -406,6 +406,7 @@ Chapter 11: a `case` answers for every tag.
 <!-- gen go docs/book/code/whole/no-end.oro -->
 ```
 gen: whole-main: src[i] is an indexing, and i < len(src) does not follow
+  known: 0 <= i, i <= 65536, i <= 65535
 ```
 
 Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
@@ -415,6 +416,7 @@ Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is
 <!-- gen go docs/book/code/whole/no-places.oro -->
 ```
 gen: whole-main: price's parameter places is in 0..2, which is not proven here
+  known: 0 <= i, i <= 65536, i <= 65535, 0 <= sum, 0 <= 33 * sum, 0 <= 33 * sum + 1, sum <= 2000000000000, sum <= 999999999999
 ```
 
 Chapter 7: a parameter's set is an obligation at the call. Without the guard, `places` can

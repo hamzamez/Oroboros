@@ -36,7 +36,7 @@ like that: a customer number, an error code, a year. A **map** is a table whose 
 called **keys**, are whatever integers you put in, or whatever strings (below).
 
 <!-- file docs/book/code/state/map.oro -->
-```go
+```oro
 use io
 
 fn look(m, k) { case m[k] { 'some(v) -> v; 'none -> -1 } }
@@ -109,7 +109,7 @@ it. Go's two-result form and Python's `get` are the honest versions, and both ar
 the two-answer form is the only one there is.
 
 <!-- file docs/book/code/state/lookup.oro -->
-```go
+```oro
 export fn lookup(k ∈ 0..1000) (Int) {
     m = map { 1 : 10, 2 : 20, 5 : 50 }
     case m[k] { 'some(v) -> v; 'none -> 0 }
@@ -161,7 +161,7 @@ A map is filled the way §15.3's histogram was, and it removes the histogram's r
 digits. Count how often each value occurs, whatever the values are:
 
 <!-- file docs/book/code/state/tally.oro -->
-```go
+```oro
 use io
 
 fn look(m, k) { case m[k] { 'some(v) -> v; 'none -> 0 } }
@@ -252,7 +252,7 @@ hundred words cost. What the bound promises is where the doubling stops.
 And a promise in this language is proven. Three keys do not go into a map of two:
 
 <!-- file docs/book/code/state/no-full.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -278,7 +278,7 @@ is not less than two.
 In a loop the count is the loop's:
 
 <!-- file docs/book/code/state/distinct.oro -->
-```go
+```oro
 export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 16 {
     var m := map(16)
     loop i = 0 {
@@ -319,7 +319,7 @@ advance.
 Let the table be one longer and the same loop is refused:
 
 <!-- file docs/book/code/state/no-distinct.oro -->
-```go
+```oro
 export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
     var m := map(16)
     loop i = 0 {
@@ -332,13 +332,14 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
 <!-- gen go docs/book/code/state/no-distinct.oro -->
 ```
 gen: state-distinct: a map's capacity requires len(m) < 16, which does not follow
+  known: 0 <= i, i <= len(t), i <= len(t) + 1, i <= 17, i <= 16, i < len(t), len(t) <= 17
 ```
 
 Seventeen different values would be seventeen keys. When nothing bounds the input, ask the
 map itself, and decide what the program does when it is full:
 
 <!-- file docs/book/code/state/distinct-guard.oro -->
-```go
+```oro
 export fn distinct(t ∈ Array(0..10^6)) (Int) {
     var m := map(16)
     loop i = 0 {
@@ -366,7 +367,7 @@ out in the program, eleven values long, and the compiler can count to eleven.
 A map's values may be records, read with chapter 12's dot after the `case` has found one:
 
 <!-- file docs/book/code/state/mapped.oro -->
-```go
+```oro
 use io
 
 set Stock = record { count ∈ 0..1000, price ∈ 0..100 }
@@ -411,7 +412,7 @@ the number of steps to reach 1 obeys L(2k) = L(k) + 1. So for an even n the answ
 than the one already stored for n/2:
 
 <!-- file docs/book/code/state/memo.oro -->
-```go
+```oro
 use io
 
 fn steps(n ∈ 1..100) (Nat) {
@@ -459,7 +460,7 @@ Two maps are equal when they have the same keys and the same value at each: the 
 for a function defined on finitely many keys. The order the keys went in is not part of it:
 
 <!-- file docs/book/code/state/same-map.oro -->
-```go
+```oro
 use io
 
 fn pair(a ∈ 1..3, b ∈ 1..3) {
@@ -502,7 +503,7 @@ each up in the other, after comparing how many keys each has.
 A key may also be a string, and then a map counts words:
 
 <!-- file docs/book/code/state/words.oro -->
-```go
+```oro
 use io
 
 fn count(ws ∈ Array(String)) where len(ws) <= 100 {
@@ -578,7 +579,7 @@ it accepts, which `map(c)` makes it say anyway.
 A key of any other kind is refused:
 
 <!-- file docs/book/code/state/no-bool-key.oro -->
-```go
+```oro
 export fn flags(b ∈ Bool) (Int) {
     var m := map(4)
     m[b] := 1
@@ -601,7 +602,7 @@ already seen the number that would complete this one?* If the target is 9 and th
 the question is whether 2 has gone by.
 
 <!-- file docs/book/code/state/two-sum.oro -->
-```go
+```oro
 use io
 
 // the positions of two elements that add up to t, or (-1, -1)
@@ -679,7 +680,7 @@ A map made in a scope and handed out of it is a value, as a table is (chapter 15
 and never changes. A definition given one may read it. It may not store into it:
 
 <!-- file docs/book/code/state/no-map-store.oro -->
-```go
+```oro
 use io
 
 fn add(m ∈ Map(Int, Int), k ∈ Int) { m[k] := 1 }
@@ -701,7 +702,7 @@ buffer is (§15.6); and a map *value* put into a `var` is a copy of it, which th
 then write while the value stays as it was:
 
 <!-- file docs/book/code/state/map-value.oro -->
-```go
+```oro
 use io
 
 // how often each word of a list occurs
@@ -744,8 +745,7 @@ plain. `bump` writes one, lent. `var after := before` is a copy: the two stores 
 leave `before` with its two roses and three words. The copy is made where it is first
 written, and it is each host's own: Go's `maps.Clone`, the JVM's `HashMap` copied, a
 JavaScript `Map` made from the old one. On Windows it is the map's table copied, and for a map
-keyed by text each key with it, since a map owns its keys
-([ADR 0216](../decisions/0216-a-map-value-into-a-buffer-is-its-copy.md)).
+keyed by text each key with it, since a map owns its keys.
 
 ## 16.6 What is not here
 
@@ -796,7 +796,9 @@ capacity is a claim about how many keys it holds
 map it is a table of cells, made after everything is proven
 ([0120](../decisions/0120-a-map-on-the-llvm-layer-is-realized-after-the-decision.md)), which
 grows with what it holds
-([0215](../decisions/0215-a-maps-table-grows-with-its-contents.md)); a map is
+([0215](../decisions/0215-a-maps-table-grows-with-its-contents.md)); a map value put into a
+`var` is its copy
+([0216](../decisions/0216-a-map-value-into-a-buffer-is-its-copy.md)); a map is
 held position by position as a table is, and its key may be anything with an equality every
 host can decide, which today is integers and text
 ([0189](../decisions/0189-a-table-is-represented-position-by-position.md)); equality of maps

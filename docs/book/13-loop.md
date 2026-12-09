@@ -36,7 +36,7 @@ re-runs every block. Checked 2026-12-07.
 The sum of the numbers from 1 to n.
 
 <!-- file docs/book/code/loop/sum.oro -->
-```go
+```oro
 export fn sum_to(n ∈ 0..1000) (Int) {
     loop i = 1, s = 0 {
         i <= n -> again(i + 1, s + i)
@@ -67,7 +67,7 @@ is chosen, and what it says.
 | 5 | 10 | no | the answer is 10 |
 
 <!-- file docs/book/code/loop/sum-run.oro -->
-```go
+```oro
 use io
 
 fn sum_to(n ∈ 0..1000) (Int) {
@@ -134,7 +134,7 @@ change its value, because each trip round is a fresh binding of the names.
 ## 13.2 All at once
 
 <!-- file docs/book/code/loop/fib.oro -->
-```go
+```oro
 use io
 
 fn fib(n ∈ 0..90) (Int) {
@@ -180,7 +180,7 @@ because `again` is a call with three arguments, and a call's arguments are all e
 before anything is bound. The compiler writes the temporary, where the host needs one:
 
 <!-- file docs/book/code/loop/gcd-gen.oro -->
-```go
+```oro
 export fn gcd(a ∈ 0..10^9, b ∈ 0..10^9) (Int) {
     loop x = a, y = b {
         y == 0 -> x
@@ -245,7 +245,7 @@ divisors as the pair (y, x % y), and the second pair is smaller.
 | 6 | 0 | the answer is 6 |
 
 <!-- file docs/book/code/loop/gcd.oro -->
-```go
+```oro
 use io
 
 fn gcd(a ∈ 0..10^9, b ∈ 0..10^9) (Int) {
@@ -288,7 +288,7 @@ that arm and its opposite is a fact in every arm below it.
 A loop's body can have effects (chapter 6), and then each trip round does them:
 
 <!-- file docs/book/code/loop/count.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -315,7 +315,7 @@ An arm's body may be a block: statements, and then, last, either `again` or a va
 A loop can build text, a piece at a time:
 
 <!-- file docs/book/code/loop/stars.oro -->
-```go
+```oro
 use io
 
 fn stars(n ∈ 0..80) (String) {
@@ -360,7 +360,7 @@ is refused.
 Inside an expression:
 
 <!-- file docs/book/code/loop/no-inside.oro.txt -->
-```go
+```oro
 export fn count(n ∈ 0..9) (Int) {
     loop i = 0 {
         i < n -> 1 + again(i + 1)
@@ -381,7 +381,7 @@ An `if` at the end of an arm may have an `again` at the end of either side, and 
 side runs, it is the last thing the arm does. What may not happen is that something waits for its value:
 
 <!-- file docs/book/code/loop/no-under-if.oro.txt -->
-```go
+```oro
 export fn count(n ∈ 0..9) (Int) {
     loop i = 0 {
         else -> 1 + if i < n { again(i + 1) } else { i }
@@ -403,7 +403,7 @@ a word is found in a dictionary: keep two numbers the answer lies between, look 
 and throw away the half it is not in.
 
 <!-- file docs/book/code/loop/isqrt.oro -->
-```go
+```oro
 use io
 
 // the largest r with r * r <= n
@@ -444,7 +444,7 @@ million million, since each halves what is left.
 With the wrong number of values:
 
 <!-- file docs/book/code/loop/no-arity.oro.txt -->
-```go
+```oro
 export fn count(n ∈ 0..9) (Int) {
     loop i = 0, s = 0 {
         i < n -> again(i + 1)
@@ -462,7 +462,7 @@ With a value of another kind. A variable is one thing all the way round, a numbe
 not sometimes each:
 
 <!-- file docs/book/code/loop/no-sort.oro -->
-```go
+```oro
 export fn count(n ∈ 0..9) (Int) {
     loop i = 0 {
         i >= n -> i
@@ -481,7 +481,7 @@ gen: count: a loop's variable is an integer literal, Int, and a back edge brings
 And a loop with no `else` has a case it does not answer:
 
 <!-- file docs/book/code/loop/no-else.oro.txt -->
-```go
+```oro
 export fn count(n ∈ 0..9) (Int) {
     loop i = 0 {
         i < n -> again(i + 1)
@@ -499,7 +499,7 @@ gen: docs/book/code/loop/no-else.oro.txt: line 2: the last arm of loop must be `
 Here is the program a newcomer from most languages writes first:
 
 <!-- file docs/book/code/loop/no-recursion.oro -->
-```go
+```oro
 fn count(n) { if n == 0 { 0 } else { 1 + count(n - 1) } }
 
 export fn run(n ∈ 0..9) (Int) { count(n) }
@@ -537,7 +537,7 @@ Is 91 prime? Try dividing by 2, 3, 4, … If something divides it, that is its s
 divisor. If you get past its square root with no luck, it has none, and it is prime.
 
 <!-- file docs/book/code/loop/prime.oro -->
-```go
+```oro
 use io
 
 fn smallest_divisor(n ∈ 2..10^12) (Int) {
@@ -584,7 +584,7 @@ and 12.7 is about it.)
 A loop's answer can be any value. A tuple, a variant:
 
 <!-- file docs/book/code/loop/values.oro -->
-```go
+```oro
 use io
 
 fn divmod(a ∈ 0..10^6, b ∈ 1..10^6) {
@@ -635,7 +635,7 @@ square root and answers `'some(r)` or `'none`: a search is the natural home of c
 And now chapter 10's promise can be kept. A number of any size, as text:
 
 <!-- file docs/book/code/loop/digits.oro -->
-```go
+```oro
 use io
 
 fn digits(n ∈ 0..10^15) (String) {
@@ -692,7 +692,7 @@ be in is refused. A loop makes the proof harder, because an operation in a loop 
 Take the first example, loosen its header, and claim the word for its result:
 
 <!-- file docs/book/code/loop/no-bound.oro -->
-```go
+```oro
 export fn sum_to(n ∈ Int) (-2^63..2^63-1) {
     loop i = 1, s = 0 {
         i <= n -> again(i + 1, s + i)
@@ -726,7 +726,7 @@ chapter 7, two words side by side. So the loop carries `s` as two words, each tr
 with its carry, and only the end makes it the `*big.Int` the claim asks for:
 
 <!-- file docs/book/code/loop/wide-sum.oro -->
-```go
+```oro
 export fn sum_to(n ∈ 0..2^40) (Int) {
     loop i = 1, s = 0 {
         i <= n -> again(i + 1, s + i)
@@ -767,7 +767,7 @@ base 2³².
 It works for products too, by an argument of its own. Claim more than is true, and see it:
 
 <!-- file docs/book/code/loop/no-fact.oro -->
-```go
+```oro
 export fn fact(n ∈ 0..21) (-2^63..2^63-1) {
     loop i = 1, p = 1 {
         i <= n -> again(i + 1, p * i)
@@ -788,7 +788,7 @@ is at most k. So `p` is at most 1 · 2 · … · 21, and that product is compute
 most 20 the same product is 20!, 2432902008176640000, which fits with a little to spare:
 
 <!-- file docs/book/code/loop/fact.oro -->
-```go
+```oro
 export fn fact(n ∈ 0..20) (-2^63..2^63-1) {
     loop i = 1, p = 1 {
         i <= n -> again(i + 1, p * i)
@@ -825,7 +825,7 @@ a wrong answer without a word. Writing it is a claim that it cannot, and the cla
 and the value is held with as many digits as it needs.
 
 <!-- file docs/book/code/loop/fact-run.oro -->
-```go
+```oro
 use io
 
 fn fact(n ∈ 0..20) (Int) {
@@ -873,7 +873,7 @@ note: loop-sum-to: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven term
 every input the header allows. Here are four it proves, each for a different reason:
 
 <!-- file docs/book/code/loop/stops.oro -->
-```go
+```oro
 export fn up(n ∈ 0..1000) (Int) {
     loop i = 0 {
         i < n -> again(i + 1)
@@ -929,7 +929,7 @@ loop, ask what its measure is. If you cannot name one, you do not yet know that 
 Now a loop with none:
 
 <!-- file docs/book/code/loop/stuck.oro -->
-```go
+```oro
 export fn stuck(n ∈ 0..9) (Int) {
     loop i = 0 {
         i < n -> again(i)
@@ -971,7 +971,7 @@ battery ran flat. Its clock kept time as a count of days since 1 January 1980, a
 turned the count into a year with a loop. Here it is, arm for arm:
 
 <!-- file docs/book/code/loop/zune.oro -->
-```go
+```oro
 use io
 
 fn leap(y ∈ 1980..2300) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
@@ -1007,12 +1007,12 @@ The repair is to notice that day 366 of a leap year is in that year, which the l
 says, so the stuck arm goes:
 
 <!-- file docs/book/code/loop/zune-fixed.oro -->
-```go
+```oro
 use io
 
 fn leap(y ∈ 1980..2300) (Bool) { y % 4 == 0 && (y % 100 != 0 || y % 400 == 0) }
 
-fn year_of(days ∈ 1..100000) (1980..2300) {
+export fn year_of(days ∈ 1..100000) (1980..2300) {
     loop d = days, y = 1980 {
         y >= 2300 -> y
         d > 366 && leap(y) -> again(d - 366, y + 1)
@@ -1041,18 +1041,18 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/zune-fixed.oro -->
 ```
-note: loop-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: loop-year-of: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 ```
 
-Day 10593 is the day the players froze, and it is in 2008. Every loop is proven now: `d` shrinks
-on each trip and cannot pass below 1. (The first arm, `y >= 2300 -> y`, is there for the other
+Day 10593 is the day the players froze, and it is in 2008. **1 of 1 proven** now: on every arm
+that goes round, `d` shrinks, and it cannot pass below 1. (The first arm, `y >= 2300 -> y`, is there for the other
 proof, that `y + 1` stays in the range the header claims; §13.7.)
 
 Here is a loop no one can prove, in any language:
 
 <!-- file docs/book/code/loop/collatz-run.oro -->
-```go
+```oro
 use io
 
 fn collatz(n ∈ 1..10^6) (Int) {
@@ -1101,7 +1101,7 @@ And here is a loop whose measure you can name, and the compiler cannot see. Chap
 ones (Peter Wegner, 1960):
 
 <!-- file docs/book/code/loop/ones.oro -->
-```go
+```oro
 use io
 
 fn ones(v ∈ Nat) (Nat) {
@@ -1144,7 +1144,7 @@ A loop is an expression, so it can stand anywhere a value can, including inside 
 loop's arm:
 
 <!-- file docs/book/code/loop/nested.oro -->
-```go
+```oro
 export fn pairs(n ∈ 0..100) (Int) {
     loop i = 0, total = 0 {
         i < n -> {
@@ -1198,7 +1198,7 @@ An inner loop may give several values, which a tuple pattern takes apart before 
 goes on:
 
 <!-- file docs/book/code/loop/digitsums.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -1242,7 +1242,7 @@ A call of a known function is made, an `if` on a known condition picks its branc
 up to a point, and the point is the subject of this section.
 
 <!-- file docs/book/code/loop/static.oro -->
-```go
+```oro
 export fn three() (Int) {
     loop i = 0, s = 0 {
         i < 3 -> again(i + 1, s + i)
@@ -1287,7 +1287,7 @@ block that binds `i` and gives an answer, and it is run like one.
 On the tutorial target, where staging is all there is, a loop comes back as it went in:
 
 <!-- file docs/book/code/loop/residual.oro -->
-```go
+```oro
 export fn fold(u) {
     loop i = 0, s = u {
         i < 3 -> again(i + 1, h(s, i))
@@ -1297,7 +1297,7 @@ export fn fold(u) {
 ```
 
 <!-- oro tutorial docs/book/code/loop/residual.oro -->
-```go
+```oro
 fold =
 fn(u) { loop i = 0, s = u { i < 3 -> again(i + 1, h(s, i)); else -> s } }
 ```

@@ -94,7 +94,7 @@ A parameter's set is owed at the call whether or not the body reads the paramete
 header is the claim, and a body that ignores its argument does not make the claim true:
 
 <!-- file docs/book/code/claims/unread.oro -->
-```go
+```oro
 use io
 
 fn label(s ∈ String) (Int) { 7 }
@@ -115,7 +115,7 @@ same claim: discarding a value drops the value, not what the program said about 
 string, the call holds:
 
 <!-- file docs/book/code/claims/unread-ok.oro -->
-```go
+```oro
 use io
 
 fn label(s ∈ String) (Int) { 7 }
@@ -134,7 +134,7 @@ Nor is a set so wide that a claim of it goes without saying. `-2^63..2^63-1` is 
 holds, and an `Int` is any integer at all, so a call owes it as it would owe `0..9`:
 
 <!-- file docs/book/code/claims/no-word.oro -->
-```go
+```oro
 fn grade(v ∈ -2^63..2^63-1) (Int) { v / 10 }
 
 export fn top(n ∈ 0..9) (Int) { grade(2^63 + n) }
@@ -153,7 +153,7 @@ Chapter 7 introduced this, and it is worth doing once slowly. For every value in
 the compiler keeps the smallest and largest it could be.
 
 <!-- file docs/book/code/claims/mix.oro -->
-```go
+```oro
 export fn mix(a ∈ 0..10, b ∈ 5..7, c ∈ Bool) (-8..33) {
     s = a + b
     d = if c { s * 2 } else { 3 - a }
@@ -193,7 +193,7 @@ They have one blind spot, and it is a large one. **An interval describes each va
 It cannot record that two values are related.
 
 <!-- file docs/book/code/claims/through.oro -->
-```go
+```oro
 export fn gap(a ∈ 0..100, b ∈ 0..100, c ∈ 0..100) (0..100) where a <= c && c <= b { b - a }
 ```
 
@@ -214,7 +214,7 @@ Intervals themselves do keep two kinds of relation, the ones a program writes as
 comparison of two names. A `where` is one, everywhere in the function:
 
 <!-- file docs/book/code/claims/where-gap.oro -->
-```go
+```oro
 export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) where a <= b { b - a }
 ```
 
@@ -232,7 +232,7 @@ only the entries a program wrote. The two names may be one record's fields, whic
 as a body does:
 
 <!-- file docs/book/code/claims/rec-gap.oro -->
-```go
+```oro
 export fn gap(p ∈ record { lo ∈ 0..100, hi ∈ 0..100 }) (0..100) where p.lo <= p.hi { p.hi - p.lo }
 ```
 
@@ -247,7 +247,7 @@ Go's function takes the fields in their alphabetical order, `hi` and then `lo`, 
 `p.hi - p.lo`. A branch's condition is the other kind, inside its branch:
 
 <!-- file docs/book/code/claims/guard-gap.oro -->
-```go
+```oro
 export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) { if a <= b { b - a } else { a - b } }
 ```
 
@@ -262,7 +262,7 @@ at least 1. This is the one entry of a zone that a condition writes down, and it
 Euclid's oldest form, which subtracts:
 
 <!-- file docs/book/code/claims/subtract.oro -->
-```go
+```oro
 export fn gcd(a ∈ 1..1000, b ∈ 1..1000) (1..1000) {
     loop p = a, q = b {
         p == q -> p
@@ -289,7 +289,7 @@ For relations the compiler keeps a second thing: a list of **facts**, formulas k
 true at a point. Here is the same function, with the claim moved onto a binding:
 
 <!-- file docs/book/code/claims/gap.oro -->
-```go
+```oro
 export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) where a <= b {
     d ∈ 0..100 = b - a
     d
@@ -311,7 +311,7 @@ construct.)
 Take the `where` away to see what the compiler was working with:
 
 <!-- file docs/book/code/claims/no-gap-fact.oro -->
-```go
+```oro
 export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) {
     d ∈ 0..100 = b - a
     d
@@ -321,13 +321,16 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) {
 <!-- gen go docs/book/code/claims/no-gap-fact.oro -->
 ```
 gen: claims-gap: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
+  known: 0 <= a, a <= 100, 0 <= b, b <= 100
 ```
 
-The message gives the goal, the two inequalities the set stands for. What it was set against
-is the list of facts in force at that line. The compiler keeps each in one standard shape,
-*something `<= 0`*, and here there are four, all from the header:
+You have met this second line since chapter 2. Here is what it is. The first line gives the
+goal, the two inequalities the set stands for. The `known:` line gives what the goal was set
+against: the facts in force at that place, written in the program's own names. Here there are
+four, all from the header. Inside, the compiler keeps each in one standard shape, *something
+`<= 0`*:
 
-| the fact | as the compiler holds it | from |
+| the fact, as printed | as the compiler holds it | from |
 |---|---|---|
 | `0 <= a` | `-a <= 0` | `a ∈ 0..100` |
 | `a <= 100` | `a - 100 <= 0` | `a ∈ 0..100` |
@@ -337,17 +340,21 @@ is the list of facts in force at that line. The compiler keeps each in one stand
 From these four, `0 <= b - a` does not follow: `a` could be 100 and `b` 0. With the `where`, a
 fifth fact joins the list, `a - b <= 0`, which is `a <= b`, which is the goal itself.
 
-When you meet a refusal, make this list yourself. Start from the headers, add each condition
-you are inside, and ask whether the goal follows. The fix is nearly always to add the one fact
-that is missing, and §18.6 shows how to ask the compiler whether a fact you believe is on its
-list.
+When you meet a refusal, read this line first, and ask whether the goal follows from what it
+lists. The fix is nearly always to add the one fact that is missing.
+
+The line is not everything the compiler knows. It lists the facts that touch the goal's values,
+directly or through another fact, the nearest first. It stops at eight and says how many it
+left out. It also leaves out what is always true, such as a length being at least 0. So a fact
+you expected may be absent because it has nothing to do with the goal, or because the compiler
+never had it. §18.6 shows how to ask about one fact directly.
 
 ### Combining facts
 
 The method earns its keep when no single fact is the goal and several together are.
 
 <!-- file docs/book/code/claims/chain.oro -->
-```go
+```oro
 export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i < n && n <= len(t) {
     t[i]
 }
@@ -386,7 +393,7 @@ schoolroom algebra, done exhaustively.
 Weaken one fact by one character and the proof is gone:
 
 <!-- file docs/book/code/claims/no-chain.oro -->
-```go
+```oro
 export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i <= n && n <= len(t) {
     t[i]
 }
@@ -395,15 +402,17 @@ export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i 
 <!-- gen go docs/book/code/claims/no-chain.oro -->
 ```
 gen: claims-chain: t[i] is an indexing, and i < len(t) does not follow
+  known: 0 <= i, i <= n, n <= len(t), 0 <= n
 ```
 
-With `i <= n` the sum of the two facts gives only `i <= len(t)`, which allows `i == len(t)`,
+The `known:` line shows the chain, `i <= n` and `n <= len(t)`. With `i <= n` the sum of the
+two facts gives only `i <= len(t)`, which allows `i == len(t)`,
 one past the end. The refusal is correct, and it is chapter 14's off-by-one again.
 
 Facts may carry multipliers, as long as each term is a number times an unknown:
 
 <!-- file docs/book/code/claims/combine.oro -->
-```go
+```oro
 export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where 2 * x + 3 * y < len(t) {
     t[x + y]
 }
@@ -429,7 +438,7 @@ func ClaimsStrict(v0 int, v1 int) int {
 And each fails the moment the facts stop reaching:
 
 <!-- file docs/book/code/claims/no-combine.oro -->
-```go
+```oro
 export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where x + y < len(t) {
     t[2 * x]
 }
@@ -438,16 +447,18 @@ export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where x + 
 <!-- gen go docs/book/code/claims/no-combine.oro -->
 ```
 gen: claims-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
+  known: 0 < len(t), 0 <= x, x <= 100, x + y < len(t), 0 <= 2 * x, 2 * x <= 200, 0 <= y, y <= 100
 ```
 
 <!-- file docs/book/code/claims/no-strict.oro -->
-```go
+```oro
 export fn strict(a ∈ 0..100, b ∈ 0..100) (Int) where a <= b { 1000 / (b - a) }
 ```
 
 <!-- gen go docs/book/code/claims/no-strict.oro -->
 ```
 gen: claims-strict: `/` requires b - a != 0, which does not follow here
+  known: 0 <= a, a <= 100, 0 <= b, b <= 100, a <= b
 ```
 
 `x + y < len` says nothing about `2 * x` when `y` is 0 and `x` is large. And `a <= b` allows
@@ -461,7 +472,7 @@ shows it without running anything.
 You have written facts in headers. Most of them the compiler collects for itself.
 
 <!-- file docs/book/code/claims/sources.oro -->
-```go
+```oro
 fn at(t ∈ Array(Int), i ∈ 0..len(t)-1) (Int) { t[i] }
 
 export fn third(t ∈ Array(Int)) (Int) where len(t) >= 3 { at(t, 2) }
@@ -517,7 +528,7 @@ proven. At the call `at(t, 2)` it is an obligation, `2 <= len(t) - 1`, and `thir
 `where len(t) >= 3` proves it. Ask for position 2 of a table known only to have two values:
 
 <!-- file docs/book/code/claims/no-third.oro -->
-```go
+```oro
 fn at(t ∈ Array(Int), i ∈ 0..len(t)-1) (Int) { t[i] }
 
 export fn third(t ∈ Array(Int)) (Int) where len(t) >= 2 { at(t, 2) }
@@ -526,6 +537,7 @@ export fn third(t ∈ Array(Int)) (Int) where len(t) >= 2 { at(t, 2) }
 <!-- gen go docs/book/code/claims/no-third.oro -->
 ```
 gen: claims-third: at requires 2 <= len(t) - 1, which does not follow here
+  known: 1 < len(t)
 ```
 
 **Conditions.** In `either`, the `if` splits the facts. In the first branch `n > 50`, so
@@ -559,7 +571,7 @@ the digit says how far to move: two squares if it is more than 4, one otherwise.
 counter after some number of turns, at most 100?
 
 <!-- file docs/book/code/claims/walk-plain.oro -->
-```go
+```oro
 export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
     loop i = 0, s = 0 {
         i >= turns -> s
@@ -584,7 +596,7 @@ shows it. Change the game: a high digit does not move the counter, it *saves* tw
 later, and a low digit moves one square plus everything saved.
 
 <!-- file docs/book/code/claims/no-saved.oro -->
-```go
+```oro
 export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
     loop i = 0, s = 0, saved = 0 {
         i >= turns -> s
@@ -597,6 +609,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 <!-- gen go docs/book/code/claims/no-saved.oro -->
 ```
 gen: claims-walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
+  known: 200 < len(board), len(board) <= 201, 0 <= s, s <= 20100, 0 <= saved, saved <= 200, 201 == len(board)
 ```
 
 It is as safe as before, for nearly the same reason: each turn adds at most two to the counter
@@ -607,7 +620,7 @@ and the compiler did not think to try it.
 So say it. A loop may state its invariant, after its variables and before its brace:
 
 <!-- file docs/book/code/claims/saved.oro -->
-```go
+```oro
 use io
 
 export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
@@ -678,7 +691,7 @@ two squares or one, and state an invariant for it by hand. Claim too much, that 
 moves at most one square a turn:
 
 <!-- file docs/book/code/claims/no-kept.oro -->
-```go
+```oro
 export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
     loop i = 0, s = 0 invariant 0 <= s && s <= i {
         i >= turns -> s
@@ -697,7 +710,7 @@ It holds on entry, and the arm that adds 2 breaks it. Or claim something false f
 first moment:
 
 <!-- file docs/book/code/claims/no-entry.oro -->
-```go
+```oro
 export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) == 201 {
     loop i = 0, s = 0 invariant 1 <= s && s <= 2 * i {
         i >= turns -> s
@@ -744,11 +757,12 @@ chapter 13's guard stays a guard. An invariant may also speak of what a buffer t
 ## 18.6 A claim on a binding
 
 `x ∈ S = e` binds `x` to `e` and claims `e` is in `S`. §18.4 used one to get a
-relational fact to a result. It has a second use that is worth more: the compiler does not
-print the list of facts it holds, and this is how you *ask it what it knows*.
+relational fact to a result. It has a second use that is worth more. A refusal's `known:` line shows
+the facts round one goal, and only when something is refused. A claim on a binding is how you
+*ask the compiler what it knows*, about anything, anywhere.
 
 <!-- file docs/book/code/claims/lemma.oro -->
-```go
+```oro
 export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
     s ∈ 0..200 = n + m
     s
@@ -766,7 +780,7 @@ The claim was checked and has left no trace. It is not an `assert` that runs: th
 test in the Go. Now claim something false:
 
 <!-- file docs/book/code/claims/no-lemma.oro -->
-```go
+```oro
 export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
     s ∈ 0..150 = n + m
     s
@@ -776,6 +790,7 @@ export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
 <!-- gen go docs/book/code/claims/no-lemma.oro -->
 ```
 gen: claims-total: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <= 150) does not follow
+  known: 0 <= n, n <= 100, 0 <= m, m <= 100
 ```
 
 When a refusal deep in a function puzzles you, this is the tool. Somewhere above it, write
@@ -791,7 +806,7 @@ The set's ends may mention other values, as a header's may. This claims that `i`
 window of the table, and nothing says so:
 
 <!-- file docs/book/code/claims/no-between.oro -->
-```go
+```oro
 export fn pick(t ∈ Array(Int), lo ∈ Int, hi ∈ Int, i ∈ Int) (Int) where 0 <= lo && lo <= hi && hi <= len(t) {
     k ∈ lo..hi-1 = i
     t[k]
@@ -801,6 +816,7 @@ export fn pick(t ∈ Array(Int), lo ∈ Int, hi ∈ Int, i ∈ Int) (Int) where 
 <!-- gen go docs/book/code/claims/no-between.oro -->
 ```
 gen: claims-pick: the claim k ∈ lo..hi - 1 is not proven
+  known: 0 <= lo, lo <= hi, hi <= len(t), 0 <= hi
 ```
 
 Add `lo <= i && i < hi`
@@ -809,7 +825,7 @@ to the `where` and the claim is proven, and with it `t[k]`.
 And a claim is checked whether or not anything uses the name:
 
 <!-- file docs/book/code/claims/no-idle.oro -->
-```go
+```oro
 export fn f(n ∈ 0..100) (Int) {
     k ∈ 0..5 = n
     0
@@ -819,6 +835,7 @@ export fn f(n ∈ 0..100) (Int) {
 <!-- gen go docs/book/code/claims/no-idle.oro -->
 ```
 gen: claims-f: the claim k ∈ 0..5 is not proven: (n >= 0 && n <= 5) does not follow
+  known: 0 <= n, n <= 100
 ```
 
 `k` is never read, and the answer is 0 whatever `n` is. The program is refused anyway,
@@ -836,7 +853,8 @@ or there is no program.
 - **Intervals** track each value's least and greatest. They decide most arithmetic, and a
   function's result claim. They cannot see that two values are related.
 - **Facts** are formulas known at a point. The compiler combines them by adding inequalities
-  to cancel unknowns. It does not print them: a claim on a binding asks whether one is known.
+  to cancel unknowns. A refusal's `known:` line prints the ones that touch its goal. A claim
+  on a binding asks about any other.
 - **Facts come from** headers, conditions, equations (`y = x + 1`), the data's own laws
   (`len(t) >= 0`, an element's set), and loop invariants the compiler finds.
 - **`loop … invariant I { … }`** states an invariant the compiler did not find, usually one

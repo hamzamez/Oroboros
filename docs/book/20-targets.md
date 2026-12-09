@@ -2,7 +2,7 @@
 
 One line has been in nearly every program since chapter 1, and it has never been explained:
 
-```
+```oro
 use io
 ```
 
@@ -35,7 +35,7 @@ docs/book/20-targets.md` re-runs every block. Checked 2026-12-07.
 ## 20.1 What `io.print_line` is
 
 <!-- file docs/book/code/hosts/hello.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -71,7 +71,7 @@ The same two lines became `fmt.Println` on Go and `console.log` on JavaScript, a
 come from small files in the library. Here is JavaScript's:
 
 <!-- part lib/io/js.oro -->
-```go
+```oro
 provides js io {
     use io
     pub fn print_line(s ∈ String) (String) { host stmt "console.log(${s})" }
@@ -99,7 +99,7 @@ meaning of chapter 2's "until only what the target provides is left".
 Go's file declares nothing, because Go's `fmt` is already declared, with the rest of Go's library:
 
 <!-- part lib/io/go.oro -->
-```go
+```oro
 provides go io {
     use io
 …
@@ -112,7 +112,7 @@ So on Go `io.print_line` is an ordinary definition: call `fmt.Println`, and be t
 written once, in the file that declares it:
 
 <!-- part targets/go/fmt.oro -->
-```go
+```oro
     pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Println(${a}...)" import "fmt" }
 ```
 
@@ -133,7 +133,7 @@ Go's own library is declared the same way, a file per package, under `targets/go
 declarations from `go/strings`, which chapter 10 used:
 
 <!-- part targets/go/strings.oro -->
-```go
+```oro
     pub fn Index(s ∈ bytestring, substr ∈ bytestring) (-1..2^63-1) pure {
         host expr "strings.Index(${s}, ${substr})" import "strings"
     }
@@ -187,7 +187,7 @@ nothing in the library reaches it. Make a folder named for the module, and in it
 named for the target:
 
 <!-- file docs/book/code/hosts/clock/go.oro -->
-```go
+```oro
 provides go clock {
     pub fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
     pub fn year_of(s ∈ 0..2^62) (1970..9999) pure { host expr "time.Unix(${s}, 0).UTC().Year()" import "time" }
@@ -207,14 +207,14 @@ and a fragment is read only inside its package's folder. Put a fragment for a mo
 `calendar` in a folder named `dates`:
 
 <!-- file docs/book/code/hosts/dates/go.oro -->
-```go
+```oro
 provides go calendar {
     pub fn seconds() (0..2^62) { host expr "time.Now().Unix()" import "time" }
 }
 ```
 
 <!-- file docs/book/code/hosts/when.oro -->
-```go
+```oro
 use io
 use calendar
 
@@ -236,7 +236,7 @@ a package, as it does for a module's file.
 A program uses the module by name, like any other:
 
 <!-- file docs/book/code/hosts/year.oro -->
-```go
+```oro
 use io
 use clock
 
@@ -258,7 +258,7 @@ The billionth second was in 2001. Now watch the two declarations being treated d
 exactly as their headers ask:
 
 <!-- file docs/book/code/hosts/now.oro -->
-```go
+```oro
 use clock
 
 export fn stamp() (Int) { clock.seconds() }
@@ -316,7 +316,7 @@ The program above says `clock.year_of`. It does not say Go. Give JavaScript a fi
 own:
 
 <!-- file docs/book/code/hosts/clock/js.oro -->
-```go
+```oro
 provides js clock {
     pub fn seconds() (0..2^52) { host expr "Math.floor(Date.now() / 1000)" }
     pub fn year_of(s ∈ 0..2^52) (1970..9999) pure { host expr "new Date(${s} * 1000).getUTCFullYear()" }
@@ -366,7 +366,7 @@ change.
 Windows has no `fmt.Println`. What is `io.print_line` there?
 
 <!-- part lib/io/windows.oro -->
-```go
+```oro
     pub fn print_line(s ∈ String) (String) {
         ignore(print.print_str(s))
         s
@@ -390,7 +390,7 @@ cannot read Go's source, or JavaScript's engine, or Windows. It takes your heade
 So lie to it.
 
 <!-- file docs/book/code/hosts/liar/go.oro -->
-```go
+```oro
 provides go liar {
     pub fn say(s ∈ String) (String) pure { host stmt "fmt.Println(${s})" import "fmt" }
     pub fn small() (0..9) pure { host expr "1000" }
@@ -401,7 +401,7 @@ Two false claims. `say` prints and is declared `pure`. `small` is declared to be
 and is in fact 1000.
 
 <!-- file docs/book/code/hosts/lies-run.oro -->
-```go
+```oro
 use io
 use liar
 
@@ -428,7 +428,7 @@ wrong answer chapter 7 said could not happen in this language. It can happen in 
 way, and this is it:
 
 <!-- file docs/book/code/hosts/lies.oro -->
-```go
+```oro
 use liar
 
 export fn quiet() (Int) {
@@ -476,7 +476,7 @@ And a declaration that says *nothing* should claim the least. Say nothing of a t
 given:
 
 <!-- file docs/book/code/hosts/silent/go.oro -->
-```go
+```oro
 provides go silent {
     use go
     pub fn fill(b ∈ Array(0..255), s ∈ go.bytestring) (0..2^63-1) { host expr "copy(${b}, ${s})" }
@@ -488,7 +488,7 @@ It did not say the opposite either, and the opposite is what a program needs to 
 goes on using:
 
 <!-- file docs/book/code/hosts/no-silent.oro -->
-```go
+```oro
 use silent
 
 export fn first() (0..255) {
@@ -514,7 +514,7 @@ bytes of your own. It gives a **window** into the buffer, and the next write to 
 it. Read after that, it is something else's bytes:
 
 <!-- file docs/book/code/hosts/no-window.oro -->
-```go
+```oro
 use go
 use go/bytes
 use go/bytes/Buffer
@@ -539,7 +539,7 @@ written before the `Reset` is the copy, and the program prints `first`. Read in 
 all, which is what the function is for:
 
 <!-- file docs/book/code/hosts/window.oro -->
-```go
+```oro
 use go/bufio
 use go/bufio/Scanner
 use go/bytes
@@ -574,12 +574,12 @@ declarations say so. So the domain is written as any table's is, each byte diffe
 earlier one:
 
 <!-- part targets/go/encoding/base64.oro -->
-```go
+```oro
                 (∀ i ∈ 0..63 : ∀ j ∈ 0..i-1 : bytes_of_string(encoder)[j] != bytes_of_string(encoder)[i]) {
 ```
 
 <!-- file docs/book/code/hosts/no-alphabet.oro -->
-```go
+```oro
 use io
 use go/encoding/base64
 use go/encoding/base64/Encoding
@@ -600,7 +600,7 @@ tries every pair, and says which one fails. A string it knows nothing of is refu
 proof. With 64 different characters:
 
 <!-- file docs/book/code/hosts/alphabet.oro -->
-```go
+```oro
 use io
 use go/encoding/base64
 use go/encoding/base64/Encoding
@@ -639,7 +639,7 @@ Some host functions take a function. Go's `strings.Map` takes one from scalars t
 applies it to every scalar of a string:
 
 <!-- file docs/book/code/hosts/rot13.oro -->
-```go
+```oro
 use io
 use go/strings
 
@@ -672,9 +672,9 @@ by g is mapping by g ∘ f.
 The λ is written at the call, as chapter 2 wrote one. Its parameter takes the set Go's
 declaration gives it:
 
-```go
-set RuneMap = fn(r ∈ int32) (m ∈ int32)
-fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure { host expr "strings.Map(${mapping}, ${s})" import "strings" }
+```oro
+pub set RuneMap = fn(r ∈ int32) (m ∈ int32)
+pub fn Map(mapping ∈ RuneMap, s ∈ bytestring) (String) pure { host expr "strings.Map(${mapping}, ${s})" import "strings" }
 ```
 
 `RuneMap` is a *claim*, the set of functions of that shape (chapter 19). The host promises
@@ -688,7 +688,7 @@ What Go does *not* promise is the order or the number of its calls. Its document
 something, is refused:
 
 <!-- file docs/book/code/hosts/no-print.oro -->
-```go
+```oro
 use io
 use go/strings
 
@@ -708,7 +708,7 @@ compiler holds it: `io.print_int` unfolded into its definition, whose effect is
 refused too, since writing a cell is an effect:
 
 <!-- file docs/book/code/hosts/no-count.oro -->
-```go
+```oro
 use io
 use go/strings
 
@@ -742,7 +742,7 @@ Reading is not doing. A λ may read a buffer of the program's (chapter 15) under
 built by stores before the call:
 
 <!-- file docs/book/code/hosts/delim.oro -->
-```go
+```oro
 use io
 use go
 use go/strings
@@ -776,7 +776,7 @@ A host that does promise its order says so in its declaration. `slices.EqualFunc
 documentation says "the elements are compared in increasing index order, and the comparison
 stops at the first index for which eq returns false", and its declaration's function is:
 
-```go
+```oro
 eq ∈ fn(x ∈ elems(a), y ∈ elems(b)) (r ∈ Bool) ordered calls 0..len(a)
 ```
 
@@ -785,7 +785,7 @@ written where the parameter is, and `ordered` is the promise. Under `ordered` th
 cell through its iterations (chapter 15):
 
 <!-- file docs/book/code/hosts/compared.oro -->
-```go
+```oro
 use io
 use go/slices
 
@@ -819,7 +819,7 @@ no bound, and its count needs the guard a loop of unknown length needs.
 A buffer is threaded the same way. JavaScript's `forEach` calls its function on each element
 "in ascending order", and it is declared so:
 
-```go
+```oro
 fn forEach(a ∈ Array(Int), f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)) (Any)
 ```
 
@@ -827,7 +827,7 @@ So the function may count into a table of the program's, and its `x` is an eleme
 What is known of `t`'s elements is then known of `x`, and here nothing is:
 
 <!-- file docs/book/code/hosts/no-histogram-any.oro -->
-```go
+```oro
 use js/Array
 
 export fn ones(t ∈ Array(Int)) (Int) {
@@ -846,7 +846,7 @@ gen: hosts-ones: h[x] is an indexing, and 0 <= x does not follow
 claim on every element as chapter 19 writes one:
 
 <!-- file docs/book/code/hosts/histogram-js.oro -->
-```go
+```oro
 use io
 use js/Array
 
@@ -887,7 +887,7 @@ are both ∀ over a table, each declared with its own claim, and each prints the
 function value, an arrow function and a lambda:
 
 <!-- file docs/book/code/hosts/every-js.oro -->
-```go
+```oro
 use io
 use js/Array
 
@@ -904,7 +904,7 @@ every element is at most the length
 ```
 
 <!-- file docs/book/code/hosts/every-java.oro -->
-```go
+```oro
 use io
 use java/Arrays
 
@@ -937,12 +937,12 @@ either of the last two may be missing. Go says "missing" with `nil`. Here that i
 `Option`, and so is the function's answer, where `nil` means *go on*:
 
 <!-- part targets/go/io/fs.oro -->
-```go
+```oro
     pub set WalkDirFunc = fn(path ∈ bytestring, d ∈ Option(DirEntry), err ∈ Option(error)) (r ∈ Option(error)) ordered
 ```
 
 <!-- file docs/book/code/hosts/walk.oro -->
-```go
+```oro
 use io
 use go/os
 use go/path/filepath
@@ -1011,7 +1011,7 @@ kind. A button is told once what to do when it is clicked, `addEventListener` re
 The declaration says so with one word:
 
 <!-- part targets/browser/dom.oro -->
-```go
+```oro
         pub fn addEventListener(self ∈ EventTarget, type ∈ String, callback ∈ EventListener kept) () {
             host stmt "${self}.addEventListener(${type}, ${callback})"
         }
@@ -1021,7 +1021,7 @@ The declaration says so with one word:
 number:
 
 <!-- file docs/book/code/hosts/counter.oro -->
-```go
+```oro
 // docs/book/20-targets.md §20.6: a function the browser keeps.
 use browser
 use browser/document
@@ -1078,7 +1078,7 @@ A cell in a definition that is called twice is two cells, and gets two variables
 runs each call of `button` below, so it knows there are exactly two:
 
 <!-- file docs/book/code/hosts/pages.oro -->
-```go
+```oro
 // docs/book/20-targets.md §20.6: a definition called twice, each call with a cell of its own.
 use browser
 use browser/document
@@ -1139,7 +1139,7 @@ Declarations of functions are most of a target. The rest is a short list of fact
 host, and several things earlier chapters stated as given were read from it.
 
 <!-- part targets/go/go.oro -->
-```go
+```oro
 repr 0..255 host "byte"
 repr -128..127 host "int8"
 …
@@ -1159,14 +1159,14 @@ set Map(K, V) = host "map[${K}]${V}"
 One more line of Go's file says how a *part* of a table is written:
 
 <!-- part targets/go/go.oro -->
-```go
+```oro
 repr segment host "${b}[${lo}:${hi}:${hi}]"
 ```
 
 Chapter 15 lent a part of a buffer to a function of the program. This line lends one to Go's:
 
 <!-- file docs/book/code/hosts/part.oro -->
-```go
+```oro
 use go
 use go/encoding/hex
 use io
@@ -1201,7 +1201,7 @@ what it wrote is at 2 to 7. (Go's third number is how far the slice may grow. It
 host cannot write past the part.) An append is another matter, since it may hand back storage of its own:
 
 <!-- file docs/book/code/hosts/no-part.oro -->
-```go
+```oro
 use go/strconv
 
 export fn f(b ∈ Bool) (Int) {
@@ -1227,7 +1227,7 @@ alternative is a copy, and what the host wrote into a copy would be lost.
 JavaScript's file makes different statements, and the same programs come out differently:
 
 <!-- part targets/js/js.oro -->
-```go
+```oro
 repr -9007199254740991..2^53-1 word
 …
 repr 0..255 host "Uint8Array"
@@ -1254,7 +1254,7 @@ Your table is a set of numbers, and which Go slice it is held in is the compiler
 table of integers does not go into an `any` as it is:
 
 <!-- file docs/book/code/hosts/no-box.oro -->
-```go
+```oro
 use go/fmt
 
 export fn main() {
@@ -1271,7 +1271,7 @@ build: main: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { 9
 You say which, and then it is not the compiler's business:
 
 <!-- file docs/book/code/hosts/boxed.oro -->
-```go
+```oro
 use go
 use go/encoding/json
 use io
@@ -1322,7 +1322,7 @@ it changes: `windows32` the 32-bit processor, and `windows-v3` the 64-bit one wi
 vector instructions named,
 
 <!-- part targets/windows-v3/windows-v3.oro -->
-```go
+```oro
 glue windows
 …
 cpu "x86-64-v3"

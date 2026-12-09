@@ -37,7 +37,7 @@ re-runs every block. Checked 2026-12-07.
 ## 10.1 Writing text
 
 <!-- file docs/book/code/text/hello.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -85,7 +85,7 @@ The set of all strings is called `String`, and it goes in a header where `Int` o
 would:
 
 <!-- file docs/book/code/text/greet.oro -->
-```go
+```oro
 export fn greet(name ∈ String) (String) { "hello, " ++ name ++ "!" }
 
 export fn answer(c ∈ Bool) (String) { if c { "yes" } else { "no" } }
@@ -132,7 +132,7 @@ Unicode writes a character's number in hexadecimal after `U+`: `A` is U+0041, `�
 **`string_of(n)`** is the string made of the one character whose number is `n`:
 
 <!-- file docs/book/code/text/scalars.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -166,7 +166,7 @@ still useful:
   flipping that bit changes a letter's case.
 
 <!-- file docs/book/code/text/ascii.oro -->
-```go
+```oro
 use io
 
 fn digit(d ∈ 0..9) (String) { string_of(48 + d) }
@@ -216,7 +216,7 @@ quote than an intention. For those there are **escapes**, each starting with a b
 | `\u{H…}` | the character whose number is the hexadecimal `H…`, one to six digits |
 
 <!-- file docs/book/code/text/escapes.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -248,7 +248,7 @@ bell in Go, is a compile error in Java, and is the letter `a` in JavaScript. Her
 escape is an error where it is written:
 
 <!-- file docs/book/code/text/no-bell.oro.txt -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -264,7 +264,7 @@ build: docs/book/code/text/no-bell.oro.txt: line 4: \a is not an escape. The esc
 And a literal ends on the line where it began:
 
 <!-- file docs/book/code/text/no-raw.oro.txt -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -289,7 +289,7 @@ find.
 `a ++ b` is the string `a` followed by the string `b`.
 
 <!-- file docs/book/code/text/join.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -342,7 +342,7 @@ a sequence".
 `++` is its own symbol, not `+`, because it is a different operation with different laws:
 
 <!-- file docs/book/code/text/no-plus.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -360,7 +360,7 @@ gap. Here `+` is for numbers, where order does not matter, and `++` is for strin
 does. Nothing is converted for you either:
 
 <!-- file docs/book/code/text/no-mix.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -384,7 +384,7 @@ Since strings are values and `++` is an operation, text is built the way numbers
 small functions.
 
 <!-- file docs/book/code/text/build.oro -->
-```go
+```oro
 use io
 
 fn bracket(s ∈ String) (String) { "[" ++ s ++ "]" }
@@ -420,7 +420,7 @@ for A, and that anyone who wanted the sense had to count back. A letter is a num
 the cipher is arithmetic and `string_of`:
 
 <!-- file docs/book/code/text/caesar.oro -->
-```go
+```oro
 use io
 
 // A capital letter, three places on, round the alphabet.
@@ -462,7 +462,7 @@ place, and Java made its strings unchangeable in 1995 for exactly this reason.)
 `4` and `2`. Here is how, for a small number.
 
 <!-- file docs/book/code/text/digits.oro -->
-```go
+```oro
 use io
 
 fn digit(d ∈ 0..9) (String) { string_of(48 + d) }
@@ -508,7 +508,7 @@ A number of any size needs repetition: divide by ten until nothing is left. That
 line:
 
 <!-- file docs/book/code/text/price.oro -->
-```go
+```oro
 use io
 use num
 
@@ -535,7 +535,7 @@ total: $12.55
 `string_of` has a precondition: its argument must be a character's number.
 
 <!-- file docs/book/code/text/no-any.oro -->
-```go
+```oro
 export fn any(n ∈ Int) (String) { string_of(n) }
 ```
 
@@ -549,7 +549,7 @@ argument proven in range, the call is the host's own conversion and nothing chec
 run time:
 
 <!-- file docs/book/code/text/letter.oro -->
-```go
+```oro
 export fn letter(i ∈ 0..25) (String) { string_of(97 + i) }
 ```
 
@@ -570,13 +570,14 @@ export function textLetter(v0) {
 Now the surprise. A range that looks fine is refused:
 
 <!-- file docs/book/code/text/no-hole.oro -->
-```go
+```oro
 export fn wide(n ∈ 0..70000) (String) { string_of(n) }
 ```
 
 <!-- gen go docs/book/code/text/no-hole.oro -->
 ```
 gen: text-wide: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
+  known: 0 <= n, n <= 70000
 ```
 
 **There is a hole in the characters.** The 2048 numbers from 55296 to 57343 (0xD800 to 0xDFFF)
@@ -586,7 +587,7 @@ are not characters and never will be. Unicode's name for a number that *is* allo
 Step around the hole and the program compiles:
 
 <!-- file docs/book/code/text/hole.oro -->
-```go
+```oro
 export fn wide(n ∈ 0..70000) (String) {
     case {
         n < 0xD800 -> string_of(n)
@@ -614,7 +615,7 @@ Each arm's guard is the fact that arm needs (chapter 7: a condition is a fact).
 The hole cannot be written in a literal either:
 
 <!-- file docs/book/code/text/no-surrogate.oro.txt -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -673,7 +674,7 @@ whole internet use UTF-8.
 You can see the three hosts disagree, by compiling one literal:
 
 <!-- file docs/book/code/text/smile.oro -->
-```go
+```oro
 export fn smile() (String) { "caf\u{E9} \u{1F642}" }
 ```
 
@@ -733,7 +734,7 @@ This language's rule (chapter 7 said it for integers) is that a program means on
 every target. "The length of a string" does not, so it is not in the language:
 
 <!-- file docs/book/code/text/no-len.oro -->
-```go
+```oro
 export fn count(s ∈ String) (Int) { len(s) }
 ```
 
@@ -745,7 +746,7 @@ gen: count: len(…) is a table's, and a String is text, the free monoid over Un
 Nor is "the character at position i", which has the same three answers:
 
 <!-- file docs/book/code/text/no-index.oro -->
-```go
+```oro
 export fn first(s ∈ String) (Int) { s[0] }
 ```
 
@@ -762,7 +763,7 @@ two encodings are equal exactly when the strings are. Each host's own comparison
 the language's:
 
 <!-- file docs/book/code/text/equal.oro -->
-```go
+```oro
 export fn same(a ∈ String, b ∈ String) (Bool) { a == b }
 ```
 
@@ -787,7 +788,7 @@ Why not simply count characters, the one count every host could agree on? It cou
 and may be. But notice that even "character" is not what a person means by it:
 
 <!-- file docs/book/code/text/looks.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -815,7 +816,7 @@ é
 `==` says those two differ, because they are different sequences of characters:
 
 <!-- file docs/book/code/text/accents.oro -->
-```go
+```oro
 use io
 
 fn say(b ∈ Bool) (String) { if b { "equal" } else { "different" } }
@@ -851,7 +852,7 @@ turn bytes into a `String`. Both take a list of numbers written `array { … }`,
 chapter 14's subject; here it is only a way to write some bytes down.
 
 <!-- file docs/book/code/text/bytes.oro -->
-```go
+```oro
 use io
 
 export fn main() {
@@ -893,7 +894,7 @@ below 128, each its own character.
 Not every sequence of bytes is text:
 
 <!-- file docs/book/code/text/valid.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -940,7 +941,7 @@ Java's or JavaScript's, which can hold half of a surrogate pair.
 The other direction is **`utf8_encode(s)`**, a string's UTF-8 bytes:
 
 <!-- file docs/book/code/text/back.oro -->
-```go
+```oro
 use io
 
 fn yes(b ∈ Bool) (String) { if b { "T" } else { "F" } }
@@ -982,7 +983,7 @@ first, 0 when they are equal, and 1 when `t` does. Characters are compared by th
 Unicode number, the first one that differs decides, and a prefix comes first:
 
 <!-- file docs/book/code/text/before.oro -->
-```go
+```oro
 use io
 use order
 
@@ -1053,7 +1054,7 @@ Character 0 is a legitimate character here (U+0000), so a `String` may contain i
 predicate **`nulfree(s)`** says it does not:
 
 <!-- file docs/book/code/text/zero-char.oro -->
-```go
+```oro
 use io
 
 fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
@@ -1076,7 +1077,7 @@ A function that will pass its argument to the operating system says so in its he
 chapter 7's `where`:
 
 <!-- file docs/book/code/text/cname.oro -->
-```go
+```oro
 fn open_name(s ∈ String) (String) where nulfree(s) { s }
 
 export fn fixed() (String) { open_name("report" ++ ".txt") }
@@ -1121,7 +1122,7 @@ defined.
 The proof cannot be faked:
 
 <!-- file docs/book/code/text/no-cname.oro -->
-```go
+```oro
 fn open_name(s ∈ String) (String) where nulfree(s) { s }
 
 export fn hidden() (String) { open_name("report\u{0}.txt") }
@@ -1135,7 +1136,7 @@ gen: text-hidden: open_name's `where` is false at a call: open_name requires nul
 and a string nobody tested is not assumed good:
 
 <!-- file docs/book/code/text/no-unknown.oro -->
-```go
+```oro
 fn open_name(s ∈ String) (String) where nulfree(s) { s }
 
 export fn unknown(s ∈ String) (String) { open_name(s) }
@@ -1162,7 +1163,7 @@ Chapter 21 needs both at once. Some C functions take a list of strings, each fol
 and may not be empty, which would end the list early:
 
 <!-- file docs/book/code/text/no-empty.oro -->
-```go
+```oro
 fn part(s ∈ String) (String) where nulfree(s) && s != "" { s ++ "/" }
 
 export fn blank() (String) { part("") }
@@ -1177,7 +1178,7 @@ A piece built from a non-empty one, or read from a table whose every entry is no
 proven so whichever entry is read:
 
 <!-- file docs/book/code/text/nonempty.oro -->
-```go
+```oro
 use io
 
 fn part(s ∈ String) (String) where nulfree(s) && s != "" { s ++ "/" }
@@ -1208,7 +1209,7 @@ Chapter 4 said a target can supply modules. Go's standard library is full of str
 functions, and a program for Go may use them:
 
 <!-- file docs/book/code/text/host.oro -->
-```go
+```oro
 use io
 use go
 use go/strings
@@ -1242,7 +1243,7 @@ of bytes, valid text or not, so it is a different set from `String`, a bigger on
 may go wherever Go wants a string (every text is bytes). The other way needs a step:
 
 <!-- file docs/book/code/text/no-host.oro -->
-```go
+```oro
 use io
 use go/strings
 

@@ -150,16 +150,17 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-08.* The plan of the latest assessment,
-[docs/assessment-2026-12-08b.md](docs/assessment-2026-12-08b.md); each earlier plan, and how it ended,
+*Updated 2026-12-09.* The plan of the latest assessment,
+[docs/assessment-2026-12-09.md](docs/assessment-2026-12-09.md); each earlier plan, and how it ended,
 is in the assessments in [docs/](docs/). The rule for its order: a wrong answer first, then what the
 algebra, a program's need and the walls ask. Benchmarks compare the same algorithm, and a program
 slower than a good programmer's is classified after a profile.
 
-1. The analysis carried across a compiler pass instead of redone whole after each: a research note first, the
-   compile's answers unchanged.
-2. Further Go packages, each by a program that needs it.
-3. Compile time judged on a quiet machine before the next assessment.
+1. Further Go packages, each by a program that states the package's algebra as laws against Go: image's
+   colour models and compositing next.
+2. The gaps those programs find in the compiler, each built when a program needs it.
+3. Compile time judged on a quiet machine, once it is decided whether the measurement keeps the
+   compiler's stored instances out of it.
 
 ## Try it
 

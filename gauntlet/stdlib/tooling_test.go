@@ -776,6 +776,7 @@ func acceptance() map[string]accept {
 		"image":         {host: "go", target: "go", layer: "tg", flags: checked, want: imageReference()},
 		"cipher":        {host: "go", target: "go", layer: "tg", flags: checked, want: cipherReference()},
 		"suffixarray":   {host: "go", target: "go", layer: "tg", flags: checked, want: suffixarrayReference()},
+		"pem":           {host: "go", target: "go", layer: "tg", flags: checked, want: pemReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1587,6 +1588,11 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "encoding/pem.oro", []string{"go/encoding/pem", "go/encoding/pem/Block"}, nil, true, map[string]string{
+		"go/encoding/pem/Block.ref":   "the struct literal's address, &pem.Block{…}, which every function of the package takes; the survey's new answers the value",
+		"go/encoding/pem/Block.Type":  "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/encoding/pem/Block.Bytes": "a field read, the struct's projection; the survey generates its literal, not its projections",
+	}, nil, nil},
 	{"go", "targets/go", "index/suffixarray.oro", []string{"go/index/suffixarray", "go/index/suffixarray/Index"}, nil, true, map[string]string{
 		"go/index/suffixarray/Index.new": "the struct literal new(Index), the zero Index Read fills; the survey generates no constructor for a struct with no exported field",
 	}, nil, nil},

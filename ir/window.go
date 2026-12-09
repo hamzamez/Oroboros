@@ -33,6 +33,10 @@ import (
 // each member is asked where it is defined: no ending call may lie between its
 // definition and a use of it.
 
+// PlantPureAnswerShared reads a pure call's answer as sharing its arguments' memory even where the declaration claims it
+// new (TestAPureCallsNewAnswerIsNoWindow).
+var PlantPureAnswerShared bool
+
 // CheckWindows refuses a window read past its end.
 func CheckWindows(tg *emit.Target, f *Func) error {
 	w := &winCtx{tg: tg, f: f, c: newRelCtx(tg, f), uses: map[V][]loc{}, flow: map[V][]V{},
@@ -206,8 +210,18 @@ func (w *winCtx) loop(s *Stmt, body *Region) {
 func (w *winCtx) call(s *Stmt, at loc) {
 	p, ok := w.tg.Prims[s.Name]
 	if ok && p.Pure {
-		// a pure call keeps nothing; its answer may be a part of what it is given
-		for _, v := range s.Res {
+		// a pure call keeps nothing; its answer may be a part of what it is given, unless its declaration claims it new,
+		// `ensure r ↦ _`, as the path below reads it for a call that is not pure: bytes.Clone of a window is the program's
+		// own, a copy (golibpem-2026-12-09). PlantPureAnswerShared shares it with the arguments, as before.
+		for j, v := range s.Res {
+			given := false
+			for _, n := range p.New {
+				given = given || n == -1 || n == j
+			}
+			if given && !PlantPureAnswerShared {
+				w.stored(v)
+				continue
+			}
 			for _, a := range s.Args {
 				w.edge(a, v)
 				w.answers(a, v)

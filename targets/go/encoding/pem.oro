@@ -1,0 +1,26 @@
+// encoding/pem, DECLARED BY HAND. Read off src/encoding/pem in the Go 1.27 toolchain (RFC 1421's framing).
+//
+// THE ALGEBRA. A PEM text is a word of the free monoid over its blocks, each block e(b) = "-----BEGIN T-----\n", b's bytes
+// in base64 cut into lines of 64 characters, "-----END T-----\n", with anything before a BEGIN line skipped. DECODE is the
+// monoid's uncons: Decode(e(b₁) ++ w) = (b₁, w), the first block and the rest, and 'none with the input whole where no block
+// begins. So Decode(EncodeToMemory(b)) = (b, ε), and Decode(e(b₁) ++ e(b₂)) = (b₁, e(b₂)). ENCODE writes e(b) to a Writer and
+// EncodeToMemory answers it. A Block is the struct (Type, Headers, Bytes); its Type and Bytes are its projections, its
+// struct literal the pairing, and a nil *Block is the niche of Option(Block).
+//
+// WHAT IS NOT DECLARED: a Block's Headers, a host map keyed by strings (set-aside-2026-11-28 §4's item 5).
+module go/encoding/pem {
+    use result
+    pub set Block = host "*pem.Block"
+    repr Block niche host expr "%s == nil"
+    pub fn Decode(data ∈ Array(0..255)) (p ∈ Option(Block), rest ∈ Array(0..255)) pure { host expr "pem.Decode(${data})" import "encoding/pem" }
+    pub fn Encode(out ∈ `go/io`.Writer, b ∈ Block) (result.result((), error)) { host expr "pem.Encode(${out}, ${b})" import "encoding/pem" }
+    pub fn EncodeToMemory(b ∈ Block) (Array(0..255)) pure { host expr "pem.EncodeToMemory(${b})" import "encoding/pem" }
+    module Block {
+        // the pairing: the struct literal's ADDRESS, &pem.Block{…}, which every function of the package takes (the survey's
+        // `new` answers the value, pem.Block, a struct with no method), Headers none
+        pub fn ref(b ∈ Array(0..255), t ∈ bytestring) (`go/encoding/pem`.Block) { host expr "(&pem.Block{Bytes: ${b}, Type: ${t}})" import "encoding/pem" }
+        // the projections
+        pub fn Type(self ∈ `go/encoding/pem`.Block) (bytestring) pure { host expr "${self}.Type" import "encoding/pem" }
+        pub fn Bytes(self ∈ `go/encoding/pem`.Block) (Array(0..255)) pure { host expr "${self}.Bytes" import "encoding/pem" }
+    }
+}

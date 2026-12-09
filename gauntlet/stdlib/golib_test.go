@@ -25,6 +25,7 @@ import (
 	"encoding/csv"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"hash"
@@ -1839,6 +1840,50 @@ func imageReference() []string {
 			}
 		}
 		p(idem)
+	})
+}
+
+// pemReference is acceptance/pem.oro's expected output: the same sections in Go.
+func pemReference() []string {
+	return lines(func(p func(a ...any)) {
+		payload := func(k int) []byte {
+			b := make([]byte, 100)
+			for j := range b {
+				b[j] = byte((k + 3*j) % 256)
+			}
+			return b
+		}
+		e := pem.EncodeToMemory(&pem.Block{Type: "MESSAGE", Bytes: payload(1)})
+		if q, rest := pem.Decode(e); q != nil {
+			p(q.Type, bytes.Equal(q.Bytes, payload(1)), len(rest))
+		} else {
+			p("none")
+		}
+		var w bytes.Buffer
+		pem.Encode(&w, &pem.Block{Type: "ONE", Bytes: payload(2)})
+		pem.Encode(&w, &pem.Block{Type: "TWO", Bytes: payload(3)})
+		two := pem.EncodeToMemory(&pem.Block{Type: "TWO", Bytes: payload(3)})
+		if q1, rest1 := pem.Decode(bytes.Clone(w.Bytes())); q1 != nil {
+			p(q1.Type, bytes.Equal(q1.Bytes, payload(2)), bytes.Equal(rest1, two))
+			if q2, rest2 := pem.Decode(rest1); q2 != nil {
+				p(q2.Type, bytes.Equal(q2.Bytes, payload(3)), len(rest2))
+			} else {
+				p("none")
+			}
+		} else {
+			p("none")
+		}
+		top := 0
+		for _, line := range bytes.Split(pem.EncodeToMemory(&pem.Block{Type: "X", Bytes: payload(4)}), []byte{10}) {
+			top = max(top, len(line))
+		}
+		p(top)
+		junk := []byte("no block here")
+		if q3, rest3 := pem.Decode([]byte("no block here")); q3 != nil {
+			p("some")
+		} else {
+			p("none", bytes.Equal(rest3, junk))
+		}
 	})
 }
 

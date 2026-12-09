@@ -202,7 +202,8 @@ module go/bytes {
     pub fn ReplaceAll(s ∈ Array(0..255), old ∈ Array(0..255), new ∈ Array(0..255)) (Array(0..255)) pure {
         host expr "bytes.ReplaceAll(${s}, ${old}, ${new})" import "bytes"
     }
-    pub fn Clone(b ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == len(b) {
+    // a fresh table, append([]byte{}, b...): no part of b is kept, and the result is the program's own (src/bytes)
+    pub fn Clone(b ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == len(b) && b' ↦ _ && r ↦ _ {
         host expr "bytes.Clone(${b})" import "bytes"
     }
 

@@ -124,3 +124,34 @@ export fn main() {
 		t.Errorf("PlantLangSetUnbound: %v; want F64 refused as not bound", err)
 	}
 }
+
+// A PURE CALL'S NEW ANSWER IS NO WINDOW (ir/window.go, ADR 0191): bytes.Clone of a Buffer's window claims its answer new,
+// `ensure r ↦ _`, so it shares no memory with the window, and a write to the Buffer between it and its read ends nothing of it. The path
+// for a call that is not pure read `p.New` already; a pure call's answers were each read as a part of its arguments.
+// PlantPureAnswerShared reads it so again, and the read after the write is refused.
+func TestAPureCallsNewAnswerIsNoWindow(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "clone.oro")
+	if err := os.WriteFile(src, []byte(`use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+
+export fn main() {
+    w = bytes.NewBufferString("a window")
+    c = bytes.Clone(buf.Bytes(w))
+    ignore(buf.WriteString(w, " grown past its first slice, so the window's memory may move or be written"))
+    fmt.Println(bytes.Equal(c, utf8_encode("a window")))
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
+		t.Fatalf("a clone read after a call: %v; want it compiled", err)
+	}
+	ir.PlantPureAnswerShared = true
+	_, err := compileWith("go", src, "", "gen", false, nil)
+	ir.PlantPureAnswerShared = false
+	if err == nil || !strings.Contains(err.Error(), "is a window into the host's memory") {
+		t.Errorf("PlantPureAnswerShared: %v; want the clone read as the window, past its end", err)
+	}
+}

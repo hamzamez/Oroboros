@@ -1,0 +1,63 @@
+// ACCEPTANCE: encoding/pem, declared BY HAND (targets/go/encoding/pem.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is pemReference in
+// golib_test.go.
+//
+//   inverse  Decode(EncodeToMemory(b)) = (b, ε): the type and the bytes back, nothing left
+//   uncons   Decode(e(b₁) ++ e(b₂)) = (b₁, e(b₂)), and the rest decodes to b₂ with nothing left
+//   lines    the body's base64 lines are at most 64 characters: 100 bytes are 136, cut 64, 64, 8
+//   none     where no block begins, Decode is 'none and the input is the rest, whole
+use go
+use go/encoding/pem
+use go/encoding/pem/Block as blk
+use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+use result
+
+fn payload(k ∈ 0..255) { array { (k + 3 * j) % 256 : j ∈ 0..99 } }
+
+// the longest line of e, its lines ended by 10: a line's length is i + 1 - start, start the index after the last 10
+fn longest(e ∈ Array(0..255)) {
+    loop i = 0, start = 0, top = 0 {
+        i >= len(e) -> top
+        e[i] == 10 -> again(i + 1, i + 1, top)
+        else -> again(i + 1, start, if i + 1 - start > top { i + 1 - start } else { top })
+    }
+}
+
+export fn main() {
+    // inverse
+    e = pem.EncodeToMemory(blk.ref(payload(1), "MESSAGE"))
+    (p, rest) = pem.Decode(e)
+    case p {
+        'some(q) -> fmt.Println(go.text(blk.Type(q)), bytes.Equal(blk.Bytes(q), payload(1)), len(rest))
+        'none -> fmt.Println("none")
+    }
+    // uncons
+    w = bytes.NewBufferString("")
+    ignore(pem.Encode(w, blk.ref(payload(2), "ONE")))
+    ignore(pem.Encode(w, blk.ref(payload(3), "TWO")))
+    two = pem.EncodeToMemory(blk.ref(payload(3), "TWO"))
+    (p1, rest1) = pem.Decode(bytes.Clone(buf.Bytes(w)))
+    case p1 {
+        'some(q1) -> {
+            fmt.Println(go.text(blk.Type(q1)), bytes.Equal(blk.Bytes(q1), payload(2)), bytes.Equal(rest1, two))
+            (p2, rest2) = pem.Decode(rest1)
+            case p2 {
+                'some(q2) -> fmt.Println(go.text(blk.Type(q2)), bytes.Equal(blk.Bytes(q2), payload(3)), len(rest2))
+                'none -> fmt.Println("none")
+            }
+        }
+        'none -> fmt.Println("none")
+    }
+    // lines
+    fmt.Println(longest(pem.EncodeToMemory(blk.ref(payload(4), "X"))))
+    // none
+    junk = utf8_encode("no block here")
+    (p3, rest3) = pem.Decode(utf8_encode("no block here"))
+    case p3 {
+        'some(q3) -> fmt.Println("some")
+        'none -> fmt.Println("none", bytes.Equal(rest3, junk))
+    }
+}

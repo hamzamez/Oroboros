@@ -1162,6 +1162,36 @@ func cryptoReference() []string {
 		hh.WriteString("abc")
 		hh.Write([]byte("def"))
 		p(one == maphash.Bytes(seed, x), hh.Sum64() == one, one == maphash.String(maphash.MakeSeed(), "abcdef"), hh.Size())
+		// hmac: Go's hmac.New(sha256.New, k) against RFC 2104's composition of sha256.Sum256
+		hmac256 := func(k, m []byte) []byte {
+			k0 := make([]byte, 64)
+			copy(k0, k)
+			in := make([]byte, 0, 64+len(m))
+			for _, c := range k0 {
+				in = append(in, c^0x36)
+			}
+			inner := sha256.Sum256(append(in, m...))
+			out := make([]byte, 0, 96)
+			for _, c := range k0 {
+				out = append(out, c^0x5c)
+			}
+			outer := sha256.Sum256(append(out, inner[:]...))
+			return outer[:]
+		}
+		gohmac := func(k, m []byte) []byte {
+			w := hmac.New(sha256.New, k)
+			w.Write(m)
+			return w.Sum(nil)
+		}
+		hmsg := []byte("what do ya want for nothing?")
+		ours1 := hmac256([]byte("Jefe"), hmsg)
+		p(hex.EncodeToString(ours1), hmac.Equal(ours1, gohmac([]byte("Jefe"), hmsg)))
+		hlong := make([]byte, 100)
+		for j := range hlong {
+			hlong[j] = byte((7*j + 3) % 256)
+		}
+		lk := sha256.Sum256(hlong)
+		p(hmac.Equal(hmac256(lk[:], hmsg), gohmac(hlong, hmsg)))
 	})
 }
 

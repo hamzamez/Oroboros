@@ -9,6 +9,8 @@
 //   stream   a Hash written in two chunks sums as the one-shot digest
 //   shake    an extendable output: SumSHAKE(d, n) a prefix of SumSHAKE(d, m)
 //   subtle   χ of equality, selection, ≤ on [0, 2³¹), XOR an involution
+//   hmac     HMAC_K(m) = H((K' ⊕ opad) ++ H((K' ⊕ ipad) ++ m)), written here from Sum256 alone, is Go's hmac.New(sha256.New, K)
+//            written m and summed, for a key shorter than the block and one longer (K' = H(K) padded)
 //   maphash  for one seed a function: String(s, t) = Bytes(s, t's bytes), and
 //            a Hash written in chunks sums as Bytes
 use go
@@ -28,6 +30,19 @@ use go/bytes
 use go/fmt
 
 fn b(s) { utf8_encode(s) }
+
+// HMAC-SHA256 from the hash alone (RFC 2104): k padded with zeros to the block of 64, ipad 0x36, opad 0x5c
+fn hmac256(k ∈ Array(0..255), m ∈ Array(0..255)) where len(k) <= 64 {
+    inner = sha256.Sum256(array { if j < 64 { (if j < len(k) { k[j] } else { 0 }) ⊕ 54 } else { m[j - 64] } : j ∈ 0..63 + len(m) })
+    sha256.Sum256(array { if j < 64 { (if j < len(k) { k[j] } else { 0 }) ⊕ 92 } else { inner[j - 64] } : j ∈ 0..95 })
+}
+
+// Go's: hmac.New(sha256.New, k), written m, summed
+fn gohmac(k ∈ Array(0..255), m ∈ Array(0..255)) {
+    w = hmac.New(sha256.NewFunc(), k)
+    ignore(h.Write(w, m))
+    { var p := utf8_encode(""); h.Sum(w, p); p }
+}
 
 fn stream(w, whole) {
     ignore(h.Write(w, b("abc")))
@@ -79,4 +94,12 @@ export fn main() {
     ignore(mh.WriteString(hh, "abc"))
     ignore(mh.Write(hh, b("def")))
     fmt.Println(one == maphash.Bytes(seed, x), mh.Sum64(hh) == one, one == maphash.String(maphash.MakeSeed(), "abcdef"), mh.Size(hh))
+    // hmac
+    msg = b("what do ya want for nothing?")
+    short = b("Jefe")
+    long = array { (7 * j + 3) % 256 : j ∈ 0..99 }
+    ours1 = hmac256(b("Jefe"), b("what do ya want for nothing?"))
+    fmt.Println(hex.EncodeToString(ours1), hmac.Equal(ours1, gohmac(short, msg)))
+    ours2 = hmac256(sha256.Sum256(array { (7 * j + 3) % 256 : j ∈ 0..99 }), b("what do ya want for nothing?"))
+    fmt.Println(hmac.Equal(ours2, gohmac(long, b("what do ya want for nothing?"))))
 }

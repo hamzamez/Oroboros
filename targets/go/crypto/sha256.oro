@@ -21,5 +21,7 @@ module go/crypto/sha256 {
         host expr "sha256.Sum224(${data})" import "crypto/sha256"
     }
     pub fn New() (`go/hash`.Hash) { host expr "sha256.New()" import "crypto/sha256" }
+    // New itself, the constructor as a value of its host type (2A): what crypto/hmac's New is given
+    pub fn NewFunc() (`go/hash`.Factory) pure { host expr "sha256.New" import "crypto/sha256" }
     pub fn New224() (`go/hash`.Hash) { host expr "sha256.New224()" import "crypto/sha256" }
 }

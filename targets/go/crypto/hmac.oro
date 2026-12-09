@@ -5,10 +5,13 @@
 // (RFC 2104). EQUAL compares two MACs in time independent of where they
 // differ: χ of equality of words.
 //
-// WHAT IS NOT DECLARED: New, whose first argument is the hash's constructor, a
-// host function passed as a value (sha256.New), which has no spelling (ADR 0053
-// item 5; assessment-2026-11-28 §4).
+// NEW(H, K) is that function as a Hash: written m and summed it is HMAC_K(m). Its
+// first argument is the hash's constructor as a value, a constant of
+// `go/hash`.Factory (sha256.NewFunc, the decision 2A). K' is K padded with zeros
+// to H's block, or H(K) so padded where K is longer than the block.
 module go/crypto/hmac {
+    // the key copied into the pads (src/crypto/internal/fips140/hmac): left as it was, no part of it kept
+    pub fn New(h ∈ `go/hash`.Factory, key ∈ Array(0..255)) (`go/hash`.Hash) ensure key' == key && key' ↦ _ { host expr "hmac.New(${h}, ${key})" import "crypto/hmac" }
     pub fn Equal(mac1 ∈ Array(0..255), mac2 ∈ Array(0..255)) (Bool) pure {
         host expr "hmac.Equal(${mac1}, ${mac2})" import "crypto/hmac"
     }

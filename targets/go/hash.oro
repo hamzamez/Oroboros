@@ -27,6 +27,9 @@ module go/hash {
     pub set Hash = host "hash.Hash"
     pub set Hash32 = host "hash.Hash32"
     pub set Hash64 = host "hash.Hash64"
+    // a hash's constructor as a value, Go's func() hash.Hash (crypto/hmac's New takes one): no named type of Go's, so named
+    // here; each digest's constructor is a constant of it (the decision 2A, golibseq-2026-11-29)
+    pub set Factory = host "func() hash.Hash"
 
     module Hash {
         use result

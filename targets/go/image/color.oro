@@ -6,11 +6,17 @@
 // repeats the byte, x ↦ 257·x (x | x << 8), so it is injective and RGBA(c) determines c. RGBA's components are taken to be
 // premultiplied already: a component above its alpha is not a colour RGBA means, though Go stores it.
 //
-// WHAT IS NOT DECLARED: the other models (NRGBA, Gray, Alpha, YCbCr, CMYK and their 16-bit forms), the palettes, and the
-// conversions between models, until a program needs one.
+// A GREY is one byte Y, the colour (Y, Y, Y, 255). GrayModel takes a colour to its luma, the linear functional of its 16-bit
+// components ℓ(r, g, b) = ⌊(19595·r + 38470·g + 7471·b + 2¹⁵) / 2²⁴⌋, JFIF's 0.299, 0.587, 0.114 in units of 2⁻¹⁶. The weights
+// sum to 2¹⁶, so ℓ fixes the grey axis: ℓ(257x, 257x, 257x) = ⌊x + x/256 + 2⁻⁹⌋ = x for x ∈ 0..255. ℓ is monotone in each
+// component, and alpha is not read: a premultiplied colour's components already carry it.
+//
+// WHAT IS NOT DECLARED: the other models (NRGBA, Alpha, YCbCr, CMYK and their 16-bit forms), Model and its Convert, the
+// palettes, until a program needs one.
 module go/image/color {
     // A bare RGBA here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
     pub set RGBA = host "color.RGBA"
+    pub set Gray = host "color.Gray"
     pub set Color = host "color.Color"
     module RGBA {
         // the pairing: Go's composite literal, the type's introduction rule, `new` in its companion module (spec/typevalues.md
@@ -27,10 +33,20 @@ module go/image/color {
             host expr "${self}.RGBA()" import "image/color"
         }
     }
+    // A grey is one byte Y, read as the colour (Y, Y, Y, 255): its 16-bit RGBA repeats the byte, 257·Y, alpha 65535. A bare
+    // Gray here is declared by two scopes, this one and go/image (the image), so it is written by its path (ADR 0218)
+    module Gray {
+        pub fn new(y ∈ 0..255) (`go/image/color`.Gray) pure { host expr "(color.Gray{Y: uint8(${y})})" import "image/color" }
+        pub fn Y(self ∈ `go/image/color`.Gray) (0..255) pure { host expr "${self}.Y" import "image/color" }
+        pub fn RGBA(self ∈ `go/image/color`.Gray) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
+            host expr "${self}.RGBA()" import "image/color"
+        }
+    }
     module Color {
         pub fn RGBA(self ∈ Color) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
             host expr "${self}.RGBA()" import "image/color"
         }
     }
     axiom RGBA ⊆ Color
+    axiom Gray ⊆ Color
 }

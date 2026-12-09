@@ -7,6 +7,8 @@
 // RGBAAt(x, y) after SetRGBA(x, y, c) is c, and another point is as it was. Outside the rectangle a SetRGBA does nothing and an
 // RGBAAt answers the zero colour: the function extended by 0. A fresh image is that 0 everywhere, transparent black.
 //
+// A GRAY image is the same function into one byte: Set(x, y, c) stores c's luma, GrayModel's, and GrayAt reads it back.
+//
 // No call on an RGBA is pure: the image is state, read and written in place. Bounds of an image, and Dx and Dy of a rectangle,
 // are.
 //
@@ -14,17 +16,19 @@
 // is the image, the one scope on this chain that declares it; under image/color a bare RGBA would be declared by two scopes,
 // so it is written by its path there.
 //
-// WHAT IS NOT DECLARED: Point and a Rectangle's fields (Min, Max), the other image types (NRGBA, Gray, Paletted, YCbCr …),
+// WHAT IS NOT DECLARED: Point and a Rectangle's fields (Min, Max), the other image types (NRGBA, Alpha, Paletted, YCbCr …),
 // SubImage, Pix and Stride as a table the program reads, and draw, until a program needs one.
 module go/image {
     use go/image/color
     pub set Rectangle = host "image.Rectangle"
     pub set RGBA = host "*image.RGBA"
+    pub set Gray = host "*image.Gray"
     pub set Image = host "image.Image"
     pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (Rectangle) pure {
         host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
     }
     pub fn NewRGBA(r ∈ Rectangle) (RGBA) { host expr "image.NewRGBA(${r})" import "image" }
+    pub fn NewGray(r ∈ Rectangle) (Gray) { host expr "image.NewGray(${r})" import "image" }
     module Rectangle {
         pub fn Dx(self ∈ Rectangle) (Word) pure { host expr "${self}.Dx()" import "image" }
         pub fn Dy(self ∈ Rectangle) (Word) pure { host expr "${self}.Dy()" import "image" }
@@ -39,10 +43,21 @@ module go/image {
         pub fn Opaque(self ∈ RGBA) (Bool) { host expr "${self}.Opaque()" import "image" }
         pub fn At(self ∈ RGBA, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
     }
+    // A Gray image is the function into one byte, Y: Set stores a colour's luma, color.GrayModel's, and GrayAt reads it back
+    module Gray {
+        use go/image/color
+        pub fn Set(self ∈ Gray, x ∈ Word, y ∈ Word, c ∈ color.Color) (Gray) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetGray(self ∈ Gray, x ∈ Word, y ∈ Word, c ∈ color.Gray) (Gray) { host stmt "${self}.SetGray(${x}, ${y}, ${c})" import "image" }
+        pub fn GrayAt(self ∈ Gray, x ∈ Word, y ∈ Word) (color.Gray) { host expr "${self}.GrayAt(${x}, ${y})" import "image" }
+        pub fn Bounds(self ∈ Gray) (Rectangle) { host expr "${self}.Bounds()" import "image" }
+        pub fn Opaque(self ∈ Gray) (Bool) { host expr "${self}.Opaque()" import "image" }
+        pub fn At(self ∈ Gray, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
+    }
     module Image {
         use go/image/color
         pub fn Bounds(self ∈ Image) (Rectangle) { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ Image, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
     }
     axiom RGBA ⊆ Image
+    axiom Gray ⊆ Image
 }

@@ -7,13 +7,18 @@
 //   store     SetRGBA then RGBAAt is the colour stored, another point is as it was, outside the box nothing is stored
 //   embed     a colour's 16-bit RGBA repeats its bytes, x ↦ 257·x
 //   png       Decode ∘ Encode is the identity on the colours: a Mandelbrot set, drawn in integer fixed point, read back
+//   axis      GrayModel's luma fixes the grey axis: a Gray image's Set of (x, x, x, 255) reads back x, for every byte
+//   luma      the luma written here, ⌊(19595·r + 38470·g + 7471·b + 2¹⁵) / 2²⁴⌋ of the 16-bit components, is Go's on a grid
+//   gray      a grey's 16-bit RGBA is (257·Y, 257·Y, 257·Y, 65535), and Decode ∘ Encode is the identity on a Gray image
 use go/image
 use go/image/RGBA as rgba
 use go/image/Rectangle as rect
 use go/image/Image as img
+use go/image/Gray as gi
 use go/image/color
 use go/image/color/RGBA as c8
 use go/image/color/Color as col
+use go/image/color/Gray as g8
 use go/image/png
 use go/bytes
 use go/bytes/Buffer as buf
@@ -33,6 +38,17 @@ fn escape(cx ∈ -8192..4096, cy ∈ -4096..4096) (0..32) {
 }
 
 fn shade(n ∈ 0..32) { c8.new(n * 7, n * 7, 255 - n * 7, 255) }
+
+// the luma of a colour of bytes, by its 16-bit components 257·x: JFIF's weights in units of 2⁻¹⁶, rounded to nearest
+fn luma(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
+    (19595 * 257 * r + 38470 * 257 * g + 7471 * 257 * b + 32768) / 16777216
+}
+
+// Go's luma of the same colour: a 1×1 Gray image's Set, read back
+fn goluma(m ∈ image.Gray, r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
+    gi.Set(m, 0, 0, c8.new(r, g, b, 255))
+    g8.Y(gi.GrayAt(m, 0, 0))
+}
 
 export fn main() {
     // rect
@@ -83,6 +99,65 @@ export fn main() {
                     }
                     bq = img.Bounds(q)
                     fmt.Println(n > 0, rect.Dx(bq), rect.Dy(bq), same)
+                }
+                result.'err(e) -> fmt.Println("decode", "err")
+            }
+        }
+        result.'err(e) -> fmt.Println("encode", "err")
+    }
+    // axis
+    one = image.NewGray(image.Rect(0, 0, 1, 1))
+    axis = loop x = 0, k = 0 {
+        x > 255 -> k
+        else -> again(x + 1, if goluma(one, x, x, x) == x && luma(x, x, x) == x { k + 1 } else { k })
+    }
+    fmt.Println(axis)
+    // luma
+    // every r, g, b in 0, 15, …, 255: i's digits in base 18, 18³ colours
+    agree = loop i = 0, k = 0 {
+        i >= 5832 -> k
+        else -> {
+            r = i / 324 * 15
+            g = i / 18 % 18 * 15
+            b = i % 18 * 15
+            again(i + 1, if goluma(one, r, g, b) == luma(r, g, b) { k + 1 } else { k })
+        }
+    }
+    fmt.Println(agree, 5832)
+    // gray
+    (gr, gg, gb, ga) = g8.RGBA(g8.new(200))
+    fmt.Println(gr, gg, gb, ga)
+    q8 = image.NewGray(image.Rect(0, 0, w, h))
+    loop y = 0 {
+        y >= h -> ()
+        else -> {
+            loop x = 0 {
+                x >= w -> ()
+                else -> {
+                    gi.SetGray(q8, x, y, g8.new(escape(x * 3 * s / w - 2 * s, y * 2 * s / h - s) * 7))
+                    again(x + 1)
+                }
+            }
+            again(y + 1)
+        }
+    }
+    sink2 = bytes.NewBufferString("")
+    case png.Encode(sink2, q8) {
+        result.'ok(_) -> {
+            case png.Decode(sink2) {
+                result.'ok(q) -> {
+                    same = loop y = 0, ok = true {
+                        y >= h -> ok
+                        else -> again(y + 1, loop x = 0, k = ok {
+                            x >= w -> k
+                            else -> {
+                                (r1, g1, b1, a1) = col.RGBA(gi.At(q8, x, y))
+                                (r2, g2, b2, a2) = col.RGBA(img.At(q, x, y))
+                                again(x + 1, k && r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2)
+                            }
+                        })
+                    }
+                    fmt.Println(same)
                 }
                 result.'err(e) -> fmt.Println("decode", "err")
             }

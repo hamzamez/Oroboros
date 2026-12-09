@@ -1696,6 +1696,57 @@ func imageReference() []string {
 			}
 		}
 		p(n > 0, q.Bounds().Dx(), q.Bounds().Dy(), same)
+		luma := func(r, g, b int) int { return (19595*257*r + 38470*257*g + 7471*257*b + 32768) >> 24 }
+		one := image.NewGray(image.Rect(0, 0, 1, 1))
+		goluma := func(r, g, b int) int {
+			one.Set(0, 0, color.RGBA{uint8(r), uint8(g), uint8(b), 255})
+			return int(one.GrayAt(0, 0).Y)
+		}
+		axis := 0
+		for x := 0; x <= 255; x++ {
+			if goluma(x, x, x) == x && luma(x, x, x) == x {
+				axis++
+			}
+		}
+		p(axis)
+		agree := 0
+		for r := 0; r <= 255; r += 15 {
+			for g := 0; g <= 255; g += 15 {
+				for b := 0; b <= 255; b += 15 {
+					if goluma(r, g, b) == luma(r, g, b) {
+						agree++
+					}
+				}
+			}
+		}
+		p(agree, 18*18*18)
+		gr, gg, gb, ga := color.Gray{Y: 200}.RGBA()
+		p(gr, gg, gb, ga)
+		gp := image.NewGray(image.Rect(0, 0, w, h))
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				gp.SetGray(x, y, color.Gray{Y: uint8(escape(x*3*s/w-2*s, y*2*s/h-s) * 7)})
+			}
+		}
+		var sink2 bytes.Buffer
+		if err := png.Encode(&sink2, gp); err != nil {
+			p("encode", "err")
+			return
+		}
+		gq, err := png.Decode(&sink2)
+		if err != nil {
+			p("decode", "err")
+			return
+		}
+		same = true
+		for y := 0; y < h; y++ {
+			for x := 0; x < w; x++ {
+				r1, g1, b1, a1 := gp.At(x, y).RGBA()
+				r2, g2, b2, a2 := gq.At(x, y).RGBA()
+				same = same && r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2
+			}
+		}
+		p(same)
 	})
 }
 

@@ -775,6 +775,7 @@ func acceptance() map[string]accept {
 		"exec-user":     {host: "go", target: "go", layer: "tg", flags: checked, want: execUserReference()},
 		"image":         {host: "go", target: "go", layer: "tg", flags: checked, want: imageReference()},
 		"cipher":        {host: "go", target: "go", layer: "tg", flags: checked, want: cipherReference()},
+		"suffixarray":   {host: "go", target: "go", layer: "tg", flags: checked, want: suffixarrayReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1586,6 +1587,9 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "index/suffixarray.oro", []string{"go/index/suffixarray", "go/index/suffixarray/Index"}, nil, true, map[string]string{
+		"go/index/suffixarray/Index.new": "the struct literal new(Index), the zero Index Read fills; the survey generates no constructor for a struct with no exported field",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/cipher.oro", []string{"go/crypto/cipher"}, nil, true, nil, []string{"go/crypto/cipher/Block", "go/crypto/cipher/AEAD", "go/crypto/cipher/Stream", "go/crypto/cipher/BlockMode"}, nil},
 	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{
 		"go/hash/maphash/Hash.new": "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",

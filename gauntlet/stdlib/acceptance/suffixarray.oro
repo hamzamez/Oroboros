@@ -1,0 +1,64 @@
+// ACCEPTANCE: index/suffixarray, declared BY HAND (targets/go/index/suffixarray.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is suffixarrayReference in
+// golib_test.go.
+//
+//   lookup   Lookup(p, -1) is the set of p's occurrences: sorted, it is strictly increasing, each offset an occurrence, and
+//            as many as a scan counts, so it is the scan's set (L ⊆ N, L distinct, |L| = |N| give L = N)
+//   bound    Lookup(p, 0) is empty and Lookup(p, 1) holds at most one
+//   bytes    an Index's Bytes are the text it was made of
+//   encode   Read ∘ Write is the identity on what Lookup answers
+use go
+use go/index/suffixarray as sa
+use go/index/suffixarray/Index as ix
+use go/sort
+use go/bytes
+use go/fmt
+
+// p occurs in t at i
+fn at(t ∈ Array(0..255), p ∈ Array(0..255), i ∈ 0..64) (Bool) where i + len(p) <= len(t) {
+    loop j = 0 {
+        j >= len(p) -> true
+        t[i + j] != p[j] -> false
+        else -> again(j + 1)
+    }
+}
+
+// the occurrences of p in t, by a scan: their count
+fn count(t ∈ Array(0..255), p ∈ Array(0..255)) (0..64) where len(t) <= 64 && len(p) >= 1 {
+    loop i = 0, k = 0 {
+        i + len(p) > len(t) -> k
+        else -> again(i + 1, if at(t, p, i) { k + 1 } else { k })
+    }
+}
+
+fn law(x ∈ sa.Index, t ∈ Array(0..255), p ∈ Array(0..255)) where len(t) <= 64 && len(p) >= 1 {
+    var l := ix.Lookup(x, p, -1)
+    sort.Ints(l)
+    ok = loop k = 0, prev = -1, good = true {
+        k >= len(l) -> good
+        else -> { v = l[k]; again(k + 1, v, good && v > prev && v >= 0 && v <= 64 && v + len(p) <= len(t) && at(t, p, v)) }
+    }
+    fmt.Println(len(l), count(t, p), ok)
+}
+
+export fn main() {
+    t = utf8_encode("banana bandana")
+    x = sa.New(utf8_encode("banana bandana"))
+    // lookup
+    law(x, t, utf8_encode("an"))
+    law(x, t, utf8_encode("ana"))
+    law(x, t, utf8_encode("band"))
+    law(x, t, utf8_encode("a"))
+    law(x, t, utf8_encode("x"))
+    // bound
+    fmt.Println(len(ix.Lookup(x, utf8_encode("a"), 0)), len(ix.Lookup(x, utf8_encode("a"), 1)) <= 1)
+    // bytes
+    fmt.Println(bytes.Equal(ix.Bytes(x), t))
+    // encode
+    b = bytes.NewBufferString("")
+    ignore(ix.Write(x, b))
+    y = ix.new()
+    ignore(ix.Read(y, b))
+    law(y, t, utf8_encode("an"))
+}

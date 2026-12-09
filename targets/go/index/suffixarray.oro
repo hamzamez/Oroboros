@@ -1,0 +1,26 @@
+// index/suffixarray, DECLARED BY HAND. Read off src/index/suffixarray in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A SUFFIX ARRAY of a text t is the permutation SA of [0, len(t)) that sorts t's suffixes, t[SA(0):] < t[SA(1):]
+// < …, in the order on B*. The suffixes beginning with a pattern p are one interval of it (they share the prefix p, and the
+// order is lexicographic), so LOOKUP(p, -1) is the set {i : p is a prefix of t[i:]}, the occurrences of p, found in
+// O(len(p)·log len(t)) by two binary searches, in no documented order. Lookup(p, n) for n ≥ 0 is at most n of them, none for
+// n = 0. An Index is the pair (t, SA): New builds it and keeps t (its Bytes are t, a window the program must not write),
+// Write and Read are an encoding and its inverse, Read ∘ Write the identity on what Lookup answers.
+//
+// WHAT IS NOT DECLARED: FindAllIndex, whose answer is a table of pairs of a regexp's matches (a table of tables).
+module go/index/suffixarray {
+    pub set Index = host "*suffixarray.Index"
+    pub fn New(data ∈ Array(0..255)) (Index) { host expr "suffixarray.New(${data})" import "index/suffixarray" }
+    module Index {
+        use result
+        // the zero Index, for Read: the struct literal
+        pub fn new() (`go/index/suffixarray`.Index) { host expr "new(suffixarray.Index)" import "index/suffixarray" }
+        // a WINDOW onto the text the Index was made of (ADR 0191), which the program must not write
+        pub fn Bytes(self ∈ Index) (Array(0..255)) { host expr "${self}.Bytes()" import "index/suffixarray" }
+        pub fn Lookup(self ∈ Index, s ∈ Array(0..255), n ∈ Word) (r ∈ Array(Word)) pure ensure (n >= 0 ⇒ len(r) <= n) && s' ↦ _ {
+            host expr "${self}.Lookup(${s}, ${n})" import "index/suffixarray"
+        }
+        pub fn Write(self ∈ Index, w ∈ `go/io`.Writer) (result.result((), error)) { host expr "${self}.Write(${w})" import "index/suffixarray" }
+        pub fn Read(self ∈ Index, r ∈ `go/io`.Reader) (result.result((), error)) { host expr "${self}.Read(${r})" import "index/suffixarray" }
+    }
+}

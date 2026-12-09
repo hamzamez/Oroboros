@@ -37,6 +37,7 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"index/suffixarray"
 	"io"
 	"io/fs"
 	"log"
@@ -1838,6 +1839,43 @@ func imageReference() []string {
 			}
 		}
 		p(idem)
+	})
+}
+
+// suffixarrayReference is acceptance/suffixarray.oro's expected output: the same sections in Go.
+func suffixarrayReference() []string {
+	return lines(func(p func(a ...any)) {
+		t := []byte("banana bandana")
+		x := suffixarray.New([]byte("banana bandana"))
+		count := func(pat []byte) int {
+			k := 0
+			for i := 0; i+len(pat) <= len(t); i++ {
+				if bytes.Equal(t[i:i+len(pat)], pat) {
+					k++
+				}
+			}
+			return k
+		}
+		law := func(x *suffixarray.Index, pat []byte) {
+			l := x.Lookup(pat, -1)
+			sort.Ints(l)
+			ok, prev := true, -1
+			for _, v := range l {
+				ok = ok && v > prev && v+len(pat) <= len(t) && bytes.Equal(t[v:v+len(pat)], pat)
+				prev = v
+			}
+			p(len(l), count(pat), ok)
+		}
+		for _, pat := range []string{"an", "ana", "band", "a", "x"} {
+			law(x, []byte(pat))
+		}
+		p(len(x.Lookup([]byte("a"), 0)), len(x.Lookup([]byte("a"), 1)) <= 1)
+		p(bytes.Equal(x.Bytes(), t))
+		b := bytes.NewBufferString("")
+		x.Write(b)
+		y := new(suffixarray.Index)
+		y.Read(b)
+		law(y, []byte("an"))
 	})
 }
 

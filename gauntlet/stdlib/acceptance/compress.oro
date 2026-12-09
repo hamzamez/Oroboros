@@ -8,6 +8,9 @@
 //   level    a level outside [−2, 9] is an error, not a panic
 //   corrupt  bytes off C's image are refused
 //   bzip2    the empty stream decodes to nothing
+//   reset    an lzw Writer reached by go.as from its WriteCloser; Reset is a constant map onto the initial state, so a Writer
+//            reset after writing one stream writes a second as a fresh one does, at either order; a literal past the width
+//            is an error
 use go
 use go/compress/flate
 use go/compress/flate/Writer as fw
@@ -17,6 +20,7 @@ use go/compress/gzip/Reader as gr
 use go/compress/zlib
 use go/compress/zlib/Writer as zw
 use go/compress/lzw
+use go/compress/lzw/Writer as lzww
 use go/compress/bzip2
 use go/io
 use go/io/WriteCloser as wc
@@ -72,6 +76,28 @@ export fn main() {
     ignore(wc.Write(lw, data()))
     ignore(wc.Close(lw))
     back(lzw.NewReader(l, lzw.LSB, 8), l)
+    // reset
+    fresh = bytes.NewBufferString("")
+    fw0 = lzw.NewWriter(fresh, lzw.MSB, 8)
+    ignore(wc.Write(fw0, data()))
+    ignore(wc.Close(fw0))
+    used = bytes.NewBufferString("")
+    first = bytes.NewBufferString("")
+    case go.as(io.WriteCloser, lzw.Writer)(lzw.NewWriter(first, lzw.LSB, 8)) {
+        'some(x) -> {
+            ignore(lzww.Write(x, utf8_encode("a first stream, written and closed")))
+            ignore(lzww.Close(x))
+            lzww.Reset(x, used, lzw.MSB, 8)
+            ignore(lzww.Write(x, data()))
+            ignore(lzww.Close(x))
+            fmt.Println(buf.Len(first) > 0, buf.Len(used), go.`==`(buf.String(used), buf.String(fresh)))
+        }
+        'none -> fmt.Println("not a *lzw.Writer")
+    }
+    narrow = bytes.NewBufferString("")
+    nw = lzw.NewWriter(narrow, lzw.LSB, 4)
+    (wn, we) = wc.Write(nw, array { 1, 2, 15, 16 })
+    fmt.Println(st(we))
     empty = array { 66, 90, 104, 57, 23, 114, 69, 56, 80, 144, 0, 0, 0, 0 }
     (none, e) = io.ReadAll(bzip2.NewReader(bytes.NewReader(empty)))
     fmt.Println(len(none), st(e))

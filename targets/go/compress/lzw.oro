@@ -14,7 +14,16 @@
 // THE ORDER is the bit packing, LSB (GIF) or MSB (TIFF, PDF), and LITWIDTH the
 // literal code width in [2, 8]: Reader and Writer must agree on both. LSB and
 // MSB are the Order's two values, read as the integers they are.
+//
+// THE TYPES. NewWriter and NewReader answer the io interfaces, and Go documents the values to be a *Writer and a *Reader,
+// whose Reset the interfaces lack: the program reaches them by `go.as`, the retraction of `Writer ⊆ io.WriteCloser`.
+// RESET IS A CONSTANT MAP onto the initial state: after w.Reset(dst, order, litWidth), w writes what a fresh
+// NewWriter(dst, order, litWidth) writes, whatever it wrote before, and a Reader's alike. A literal of 2^litWidth or more is
+// an error of the Write, the code's alphabet being [0, 2^litWidth).
 module go/compress/lzw {
+    use result
+    pub set Writer = host "*lzw.Writer"
+    pub set Reader = host "*lzw.Reader"
     pub LSB ∈ set { 0 } = host "int(lzw.LSB)" import "compress/lzw"
     pub MSB ∈ set { 1 } = host "int(lzw.MSB)" import "compress/lzw"
     pub fn NewWriter(w ∈ `go/io`.Writer, order ∈ 0..1, litWidth ∈ Word) (`go/io`.WriteCloser) where 2 <= litWidth && litWidth <= 8 {
@@ -23,4 +32,25 @@ module go/compress/lzw {
     pub fn NewReader(r ∈ `go/io`.Reader, order ∈ 0..1, litWidth ∈ Word) (`go/io`.ReadCloser) where 2 <= litWidth && litWidth <= 8 {
         host expr "lzw.NewReader(${r}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"
     }
+    module Writer {
+        use result
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) { host expr "${self}.Write(${p})" import "compress/lzw" }
+        pub fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "compress/lzw" }
+        pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer, order ∈ 0..1, litWidth ∈ Word) (Writer) where 2 <= litWidth && litWidth <= 8 {
+            host stmt "${self}.Reset(${w}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"
+        }
+    }
+    module Reader {
+        use result
+        pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "compress/lzw"
+        }
+        pub fn Close(self ∈ Reader) (result.result((), error)) { host expr "${self}.Close()" import "compress/lzw" }
+        pub fn Reset(self ∈ Reader, r ∈ `go/io`.Reader, order ∈ 0..1, litWidth ∈ Word) (Reader) where 2 <= litWidth && litWidth <= 8 {
+            host stmt "${self}.Reset(${r}, lzw.Order(${order}), ${litWidth})" import "compress/lzw"
+        }
+    }
+    axiom Writer ⊆ `go/io`.WriteCloser
+    axiom Reader ⊆ `go/io`.ReadCloser
 }

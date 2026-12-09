@@ -1582,6 +1582,27 @@ func compressReference() []string {
 		lw.Write(data)
 		lw.Close()
 		back(lzw.NewReader(l, lzw.LSB, 8), l)
+		fresh := bytes.NewBufferString("")
+		fw0 := lzw.NewWriter(fresh, lzw.MSB, 8)
+		fw0.Write(data)
+		fw0.Close()
+		used, first := bytes.NewBufferString(""), bytes.NewBufferString("")
+		if x, ok := lzw.NewWriter(first, lzw.LSB, 8).(*lzw.Writer); ok {
+			x.Write([]byte("a first stream, written and closed"))
+			x.Close()
+			x.Reset(used, lzw.MSB, 8)
+			x.Write(data)
+			x.Close()
+			p(first.Len() > 0, used.Len(), used.String() == fresh.String())
+		} else {
+			p("not a *lzw.Writer")
+		}
+		_, we := lzw.NewWriter(bytes.NewBufferString(""), lzw.LSB, 4).Write([]byte{1, 2, 15, 16})
+		if we != nil {
+			p("err")
+		} else {
+			p("nil")
+		}
 		empty := []byte{66, 90, 104, 57, 23, 114, 69, 56, 80, 144, 0, 0, 0, 0}
 		none, err := io.ReadAll(bzip2.NewReader(bytes.NewReader(empty)))
 		p(len(none), st(err))

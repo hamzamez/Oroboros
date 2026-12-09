@@ -1525,7 +1525,7 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "compress/flate.oro", []string{"go/compress/flate", "go/compress/flate/Writer", "go/compress/flate/CorruptInputError", "go/compress/flate/InternalError"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "compress/gzip.oro", []string{"go/compress/gzip", "go/compress/gzip/Writer", "go/compress/gzip/Reader"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "compress/zlib.oro", []string{"go/compress/zlib", "go/compress/zlib/Writer"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "compress/lzw.oro", []string{"go/compress/lzw"}, nil, true, map[string]string{
+	{"go", "targets/go", "compress/lzw.oro", []string{"go/compress/lzw", "go/compress/lzw/Writer", "go/compress/lzw/Reader"}, nil, true, map[string]string{
 		"go/compress/lzw.LSB": "an Order constant the survey does not generate (a named type), held as its integer",
 		"go/compress/lzw.MSB": "an Order constant the survey does not generate (a named type), held as its integer",
 	}, nil, nil},

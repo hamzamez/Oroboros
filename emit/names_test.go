@@ -169,3 +169,39 @@ module b {
 		t.Errorf("planted (nearest-wins): the bare T under k should be k's in silence, got %v", err)
 	}
 }
+
+// AN AXIOM'S SUBJECT IS A DECLARED SET (golibdraw-2026-12-09): inside a module the subject is the module's own, so another
+// module's type written there names a set nothing declares, and its edge was dropped in silence. Refused, naming the set; the
+// same axiom at the file's root loads, its edge there. THE PLANTED FAULT: the subject unchecked, the edge silently gone.
+func TestAnAxiomsSubjectIsADeclaredSet(t *testing.T) {
+	inside := `module a {
+    set T = host "t"
+}
+module b {
+    set I = host "i"
+    axiom ` + "`a`" + `.T ⊆ ` + "`b`" + `.I
+}`
+	if _, err := loadNames(t, map[string]string{"m": inside}); err == nil || !strings.Contains(err.Error(), "no set") {
+		t.Errorf("an axiom inside b over a's type: %v; want it refused, its subject b's own and no set", err)
+	}
+	root := `module a {
+    set T = host "t"
+}
+module b {
+    set I = host "i"
+}
+axiom ` + "`a`" + `.T ⊆ ` + "`b`" + `.I
+`
+	tg, err := loadNames(t, map[string]string{"m": root})
+	if err != nil {
+		t.Fatalf("the axiom at the root: %v", err)
+	}
+	if !tg.Subsumes("a.T", "b.I") {
+		t.Errorf("the axiom at the root gives no edge a.T ⊆ b.I: %v", tg.Implements["a.T"])
+	}
+	PlantAxiomSubjectUnchecked = true
+	defer func() { PlantAxiomSubjectUnchecked = false }()
+	if _, err := loadNames(t, map[string]string{"m": inside}); err != nil {
+		t.Errorf("planted (the subject unchecked): %v, so this test cannot see it", err)
+	}
+}

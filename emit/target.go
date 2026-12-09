@@ -4942,6 +4942,13 @@ func (tg *Target) resolveEdges() error {
 	}
 	sort.Strings(subs)
 	for _, sub := range subs {
+		// AN AXIOM'S SUBJECT IS A SET TOO: inside a module it is the module's own, so another module's type written there
+		// named a set nothing declares, and its edge was dropped in silence (`axiom `go/image`.RGBA ⊆ draw.Image` inside
+		// go/image/draw, golibdraw-2026-12-09). PlantAxiomSubjectUnchecked leaves it unchecked.
+		if _, ok := tg.Types[sub]; !ok && sub != "any" && !PlantAxiomSubjectUnchecked {
+			return fmt.Errorf("`axiom %s ⊆ …`: no set %s is declared; inside a module an axiom's subject is that module's own, "+
+				"so another module's type goes at the file's root", core.ShowSet(sub), core.ShowSet(sub))
+		}
 		for j, i := range tg.Implements[sub] {
 			r := tg.ResolveTypeIn(moduleOf(sub), i)
 			if _, ok := tg.Types[r]; !ok {
@@ -4952,6 +4959,10 @@ func (tg *Target) resolveEdges() error {
 	}
 	return nil
 }
+
+// PlantAxiomSubjectUnchecked lets an axiom's subject name no declared set, its edge dropped in silence
+// (TestAnAxiomsSubjectIsADeclaredSet).
+var PlantAxiomSubjectUnchecked bool
 
 // PlantEdgesBare leaves an axiom's bare names unresolved: the edge is to a set nothing
 // has, and an Element is refused where a Node is wanted (TestAnAxiomsNamesAreItsModules).

@@ -37,6 +37,7 @@ import (
 	"html"
 	"image"
 	"image/color"
+	"image/draw"
 	"image/png"
 	"index/suffixarray"
 	"io"
@@ -1840,6 +1841,52 @@ func imageReference() []string {
 			}
 		}
 		p(idem)
+		// over: Go's Draw against its fixed-point formula
+		over := func(d, s, al int) int { return (d*((65535-257*al)*257)/65535 + 257*s) / 256 }
+		one1 := image.NewRGBA(image.Rect(0, 0, 1, 1))
+		oagree, ototal := 0, 0
+		for i := range 140608 {
+			d, al, s := i/2704*5, i/52%52*5, i%52*5
+			if s <= al {
+				one1.SetRGBA(0, 0, color.RGBA{uint8(d), 0, 0, 255})
+				draw.Draw(one1, image.Rect(0, 0, 1, 1), image.NewUniform(color.RGBA{uint8(s), 0, 0, uint8(al)}), image.Pt(0, 0), draw.Over)
+				if int(one1.RGBAAt(0, 0).R) == over(d, s, al) {
+					oagree++
+				}
+				ototal++
+			}
+		}
+		p(oagree, ototal)
+		exact := 0
+		for i := range 65536 {
+			if over(i/256, 0, 0) == i/256 && over(i/256, i%256, 255) == i%256 {
+				exact++
+			}
+		}
+		p(exact)
+		elo, ehi := 0, 0
+		for i := range 16777216 {
+			d, al, s := i/65536, i/256%256, i%256
+			if s <= al {
+				e := 255*over(d, s, al) - (255*s + d*(255-al))
+				elo, ehi = min(elo, e), max(ehi, e)
+			}
+		}
+		p(elo, ehi)
+		worst, open := 0, 0
+		for i := range 1048576 {
+			pa, ps, qa, qs, rs := i/65536*17, i/4096%16*17, i/256%16*17, i/16%16*17, i%16*17
+			if ps <= pa && qs <= qa {
+				pqa, pqs, qr := over(qa, pa, pa), over(qs, ps, pa), over(rs, qs, qa)
+				if pqa <= 255 && pqs <= pqa && qr <= 255 {
+					left, right := over(rs, pqs, pqa), over(qr, ps, pa)
+					worst = max(worst, max(left-right, right-left))
+				} else {
+					open++
+				}
+			}
+		}
+		p(worst, open)
 	})
 }
 

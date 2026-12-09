@@ -1,0 +1,28 @@
+// image/draw, DECLARED BY HAND, in part. Read off src/image/draw in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. Draw(dst, r, src, sp, op) composes src's pixels onto dst's over r, pointwise. SRC replaces: d' = s. OVER is
+// Porter and Duff's (1984) operator on premultiplied colours, d' = s + d·(1 − α_s), which over ℝ is a monoid with the
+// transparent colour its identity. Go computes it in 16-bit fixed point, per channel of bytes (drawFillOver, a uniform source
+// over an RGBA destination):
+//
+//   d' = ⌊(⌊d·a / 65535⌋ + 257·s) / 256⌋,   a = (65535 − 257·α)·257,
+//
+// which, as 65535 = 257·255, is ⌊(⌊257·d·(255 − α)/255⌋ + 257·s) / 256⌋: the ideal x = s + d·(255 − α)/255 scaled by
+// 257/256 and floored twice. So α = 0 leaves d and α = 255 gives s exactly, and every value lies within one of the ideal,
+// −254 ≤ 255·d' − (255·s + d·(255 − α)) ≤ 253 over every triple (s ≤ α). Rounded, OVER is a monoid only up to a defect: the
+// two bracketings of three colours differ by up to 2 on a grid of them (the acceptance program measures it).
+//
+// WHAT IS NOT DECLARED: DrawMask, the Drawer and Quantizer interfaces, FloydSteinberg, RGBA64Image.
+// A bare Image here is declared by two scopes, this one and go/image, so it is written by its path (ADR 0218).
+module go/image/draw {
+    use go/image
+    pub set Image = host "draw.Image"
+    pub Over ∈ set { 0 } = host "int(draw.Over)" import "image/draw"
+    pub Src ∈ set { 1 } = host "int(draw.Src)" import "image/draw"
+    pub fn Draw(dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point, op ∈ 0..1) (`go/image/draw`.Image) {
+        host stmt "draw.Draw(${dst}, ${r}, ${src}, ${sp}, draw.Op(${op}))" import "image/draw"
+    }
+}
+
+// another module's type, so at the file's root: an axiom's subject inside a module is that module's own
+axiom `go/image`.RGBA ⊆ `go/image/draw`.Image

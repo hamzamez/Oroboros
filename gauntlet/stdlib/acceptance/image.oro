@@ -15,6 +15,9 @@
 //             65,280 pairs with a ≥ 1, every one at a = 255
 //   clear     Convert is the identity on its own type (an NRGBA of alpha 0 set as itself keeps its components), and the
 //             premultiplied colour of alpha 0 is 0, read back (0, 0, 0, 0)
+//   over      draw.Over on a uniform source is Go's fixed-point d' = ⌊(⌊d·a/65535⌋ + 257·s)/256⌋, a = (65535 − 257·α)·257, on a
+//             grid; exact at α = 0 (d) and α = 255 (s); within one of the ideal s + d·(255 − α)/255 over every triple; closed on
+//             premultiplied colours; associative up to a defect, measured on a grid
 //   models    a type assertion is the retraction of an inclusion, r ∘ ι = 'some, and 'none off its image; a model is an
 //             idempotent, GrayModel ∘ GrayModel = GrayModel, its image Gray, its answer read back the luma, on the 18³ grid
 use go/image
@@ -22,6 +25,7 @@ use go/image/RGBA as rgba
 use go/image/Rectangle as rect
 use go/image/Image as img
 use go/image/Gray as gi
+use go/image/draw
 use go/image/NRGBA as ni
 use go/image/color
 use go/image/color/RGBA as c8
@@ -55,6 +59,9 @@ fn shade(n ∈ 0..32) { c8.new(n * 7, n * 7, 255 - n * 7, 255) }
 fn luma(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
     (19595 * 257 * r + 38470 * 257 * g + 7471 * 257 * b + 32768) / 16777216
 }
+
+// Go's OVER on one channel: d the destination byte, s and al the source's premultiplied byte and alpha
+fn over(d ∈ 0..255, s ∈ 0..255, al ∈ 0..255) { (d * ((65535 - 257 * al) * 257) / 65535 + 257 * s) / 256 }
 
 // premultiplication by an alpha, the 16-bit component of the byte x
 fn premul(x ∈ 0..255, a ∈ 0..255) (0..65535) { 257 * x * a / 255 }
@@ -225,4 +232,71 @@ export fn main() {
         }
     }
     fmt.Println(idem)
+    // over: Go's Draw against the formula, d, α and s ≤ α on a grid of fives, i's digits in base 52
+    one1 = image.NewRGBA(image.Rect(0, 0, 1, 1))
+    (oagree, ototal) = loop i = 0, a = 0, t = 0 {
+        i >= 140608 -> (a, t)
+        else -> {
+            d = i / 2704 * 5
+            al = i / 52 % 52 * 5
+            s = i % 52 * 5
+            if s <= al {
+                rgba.SetRGBA(one1, 0, 0, c8.new(d, 0, 0, 255))
+                draw.Draw(one1, image.Rect(0, 0, 1, 1), image.NewUniform(c8.new(s, 0, 0, al)), image.Pt(0, 0), draw.Over)
+                again(i + 1, if c8.R(rgba.RGBAAt(one1, 0, 0)) == over(d, s, al) { a + 1 } else { a }, t + 1)
+            } else {
+                again(i + 1, a, t)
+            }
+        }
+    }
+    fmt.Println(oagree, ototal)
+    // exact: α = 0 leaves d, α = 255 gives s, for every d and s
+    exact = loop i = 0, k = 0 {
+        i >= 65536 -> k
+        else -> again(i + 1, if over(i / 256, 0, 0) == i / 256 && over(i / 256, i % 256, 255) == i % 256 { k + 1 } else { k })
+    }
+    fmt.Println(exact)
+    // round: 255·d' − (255·s + d·(255 − α)) over every triple, its least and greatest
+    (elo, ehi) = loop i = 0, lo = 0, hi = 0 {
+        i >= 16777216 -> (lo, hi)
+        else -> {
+            d = i / 65536
+            al = i / 256 % 256
+            s = i % 256
+            if s <= al {
+                e = 255 * over(d, s, al) - (255 * s + d * (255 - al))
+                again(i + 1, if e < lo { e } else { lo }, if e > hi { e } else { hi })
+            } else {
+                again(i + 1, lo, hi)
+            }
+        }
+    }
+    fmt.Println(elo, ehi)
+    // assoc: (p over q) over r against p over (q over r), on a grid of seventeens; p over q is a colour (closure), counted
+    (worst, open) = loop i = 0, w = 0, n = 0 {
+        i >= 1048576 -> (w, n)
+        else -> {
+            pa = i / 65536 * 17
+            ps = i / 4096 % 16 * 17
+            qa = i / 256 % 16 * 17
+            qs = i / 16 % 16 * 17
+            rs = i % 16 * 17
+            if ps <= pa && qs <= qa {
+                pqa = over(qa, pa, pa)
+                pqs = over(qs, ps, pa)
+                qr = over(rs, qs, qa)
+                if pqa <= 255 && pqs <= pqa && qr <= 255 {
+                    left = over(rs, pqs, pqa)
+                    right = over(qr, ps, pa)
+                    dd = if left > right { left - right } else { right - left }
+                    again(i + 1, if dd > w { dd } else { w }, n)
+                } else {
+                    again(i + 1, w, n + 1)
+                }
+            } else {
+                again(i + 1, w, n)
+            }
+        }
+    }
+    fmt.Println(worst, open)
 }

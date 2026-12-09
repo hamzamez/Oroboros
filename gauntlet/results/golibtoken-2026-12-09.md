@@ -29,8 +29,15 @@ declaration and a program.
 - **The language's F64 and Bool as static arguments.** `go.as(json.Token, F64)` was refused, "`F64` is not bound": the language's
   sets are not names a program passes to a function from sets. The Go target has no `float64` or `bool` set of its own, and a
   `bool` set in module `go` would be refused as the language's own word (ADR 0159).
-  - Whether the language's sets are static values a program may pass is ADR 0063's question for the language's own sets. It is
-    the program's need, set down here.
+  - Read since: this is **step 1's, not step 2's**. typevalues.md §1 makes the target's declared types static values, and
+    `f64` and `bool` are among them on Go (`tg.Types`: `float64`, `bool`, each in `json.Token`). The evaluator would make
+    `set{f64}` of the core word.
+  - The gap is the term's spelling. J reads `F64` as the core word `f64` where a set is written (`setName`), but in a term the
+    name stays `F64`. Core's resolver then refuses it as one of the target's own names hidden from programs (ADR 0161's
+    `hidden`), before the evaluator sees it.
+  - The fix is one point of name resolution, not the reader: mapping `Int` in the reader would break the logic's `Int` branch,
+    while `round(F64, e)` already reads both spellings. It is owed with its spec line (typevalues.md §2, one namespace) and a
+    witness, as the next step.
   - The program counts numbers, bools and null together.
 
 ## Paid and bought
@@ -45,5 +52,5 @@ declaration and a program.
 
 ## Not built
 
-- The language's sets (F64, Bool, ranges) as static arguments of a function from sets: owed, above.
+- The language's F64 and Bool in a term as the static sets they are (step 1's, owed above; ranges are static sets already, ADR 0213).
 - Number.Float64, RawMessage, the error types whose fields are reflect.Type, the v2 options.

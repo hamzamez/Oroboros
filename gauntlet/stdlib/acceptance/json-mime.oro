@@ -10,7 +10,7 @@
 //   number   a Number's parses, a sum
 //   decode   a Decoder's cursor over a stream of texts
 //   tokens   Token is the lexer of a Dyck word: opens and closes as many, the depth never below 0 and 0 at the end; its
-//            scalars taken apart by go.as: the strings, and the numbers, bools and null together
+//            scalars taken apart by go.as: a string, a number (F64), a bool, and null none of them
 //   mime     the type table's relation, and RFC 2047's encoded word inverted
 use go
 use go/encoding/json
@@ -34,11 +34,17 @@ fn compact(src) {
     (buf.String(b), st(r))
 }
 
-// a Token's kind: 0 a delimiter that opens, 1 one that closes, 2 a string, 3 a number, a bool or null
-fn kind(t ∈ json.Token) (0..3) {
+// a Token's kind: 0 a delimiter that opens, 1 one that closes, 2 a string, 3 a number, 4 a bool, 5 null
+fn kind(t ∈ json.Token) (0..5) {
     case go.as(json.Token, json.Delim)(t) {
         'some(x) -> { s = go.text(dl.String(x)); if s == "{" || s == "[" { 0 } else { 1 } }
-        'none -> case go.as(json.Token, go.bytestring)(t) { 'some(x) -> 2; 'none -> 3 }
+        'none -> case go.as(json.Token, go.bytestring)(t) {
+            'some(x) -> 2
+            'none -> case go.as(json.Token, F64)(t) {
+                'some(x) -> 3
+                'none -> case go.as(json.Token, Bool)(t) { 'some(x) -> 4; 'none -> 5 }
+            }
+        }
     }
 }
 
@@ -76,17 +82,17 @@ export fn main() {
     fmt.Println(mime.BEncoding, mime.QEncoding)
     // tokens
     td = json.NewDecoder(str.NewReader("{\"a\": [1, 2, {\"b\": true}], \"c\": \"x\", \"d\": null}"))
-    (opens, closes, low, depth, strs, others) = loop i = 0, o = 0, c = 0, lo = 0, dp = 0, s = 0, z = 0 {
-        i >= 64 -> (o, c, lo, dp, s, z)
+    (opens, closes, low, depth, strs, nums, bools, nulls) = loop i = 0, o = 0, c = 0, lo = 0, dp = 0, s = 0, n = 0, b = 0, z = 0 {
+        i >= 64 -> (o, c, lo, dp, s, n, b, z)
         else -> case dec.Token(td) {
             result.'ok(t) -> {
                 k = kind(t)
                 again(i + 1, if k == 0 { o + 1 } else { o }, if k == 1 { c + 1 } else { c },
                     if k == 1 && dp - 1 < lo { dp - 1 } else { lo }, if k == 0 { dp + 1 } else if k == 1 { dp - 1 } else { dp },
-                    if k == 2 { s + 1 } else { s }, if k == 3 { z + 1 } else { z })
+                    if k == 2 { s + 1 } else { s }, if k == 3 { n + 1 } else { n }, if k == 4 { b + 1 } else { b }, if k == 5 { z + 1 } else { z })
             }
-            result.'err(e) -> (o, c, lo, dp, s, z)
+            result.'err(e) -> (o, c, lo, dp, s, n, b, z)
         }
     }
-    fmt.Println(opens, closes, low, depth, strs, others)
+    fmt.Println(opens, closes, low, depth, strs, nums, bools, nulls)
 }

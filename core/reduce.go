@@ -1303,6 +1303,9 @@ func (m *Module) ambiguity(n string) error {
 		ShowName(n), m.Path, ShowName(qualify(m.Path, n)), ShowName(n))
 }
 
+// PlantLangSetUnbound refuses a language's set named in a term (TestALanguagesSetIsAStaticArgument).
+var PlantLangSetUnbound bool
+
 // PlantOwnHostUnbound leaves a module's own host operation unbound inside it, as before: a target's definition could not
 // name its sibling declaration bare (TestATargetsDefinitionNamesItsSiblingBare).
 var PlantOwnHostUnbound bool
@@ -2020,6 +2023,13 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		}
 		if t.Name == ZeroName {
 			return nil // the language's zero(T), where no definition takes the name (record.go)
+		}
+		// A LANGUAGE'S SET IN A TERM IS THAT SET (spec/typevalues.md §1–2, ADR 0063): `F64` and `Bool` name the target's types
+		// `f64` and `bool`, static values in one namespace, so `go.as(json.Token, F64)` applies a function from sets to one; J
+		// spells a set by the convention where one is written, and in a term the name was refused here (golibtoken-2026-12-09).
+		// PlantLangSetUnbound refuses it again.
+		if w := LangSetWord(t.Name); w != "" && e.Sets[w] && !PlantLangSetUnbound {
+			return nil
 		}
 		return fmt.Errorf("%s: %s is not bound — it is not a parameter, not a definition, "+
 			"and not a primitive on this target%s", where, ShowName(t.Name), e.importHint(t.Name))

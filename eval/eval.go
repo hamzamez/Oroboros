@@ -1342,6 +1342,12 @@ func (e *ev) global(n string) Val {
 	if _, ok := e.tg.Types[n]; ok {
 		return set{n}
 	}
+	// a language's set named in a term, `F64`, is the target's type of its core word (core's scope, LangSetWord)
+	if w := core.LangSetWord(n); w != "" && !core.PlantLangSetUnbound {
+		if _, ok := e.tg.Types[w]; ok {
+			return set{w}
+		}
+	}
 	e.refuse("%s is not bound: it is not a parameter, not a definition, and not a primitive on this target", core.ShowName(n))
 	return nil
 }

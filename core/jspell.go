@@ -73,6 +73,16 @@ func Spell(n string) string {
 	return word(n[:i], false) + "." + word(n[i+1:], true)
 }
 
+// LangSetWord is the core word of a language's set named by the convention, "" for another name: F64 is f64.
+func LangSetWord(n string) string {
+	for w, l := range langSets {
+		if l == n && w != EmptyType {
+			return w
+		}
+	}
+	return ""
+}
+
 // langSets are the language's sets, spelled by the convention (ADR 0067 item 3).
 var langSets = map[string]string{"int": "Int", "bool": "Bool", "string": "String", "f64": "F64",
 	"any": "Any", "option": "Option", "array": "Array", "map": "Map", EmptyType: EmptySet}

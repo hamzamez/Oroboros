@@ -125,6 +125,10 @@ is refused**, as a name defined twice is. A companion module (`go/strconv/NumErr
 not a value (ADR 0011: modules are resolution), and its path is written with `/`, a qualified name with
 `.`, so it collides with nothing.
 
+**The language's sets are names in it too.** `F64` and `Bool`, spelled by the convention (ADR 0067 item 3), denote the
+target's types of their core words, `f64` and `bool`, wherever a term names them: `go.as(json.Token, F64)` applies a function
+from sets to one (langset-2026-12-09). `Int` and `Nat` in a claim's formula are the logic's, as before.
+
 **Measured** (`go run gauntlet/types/namespace.go`): of 65 type names declared in the target files and
 the programs, **one** is also a value in its module, `go/strconv.NumError`: the type and a hand-written
 constructor, the struct literal `&strconv.NumError{…}`. 20 types have a companion module, which is no

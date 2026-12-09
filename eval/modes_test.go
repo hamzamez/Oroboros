@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/ir"
@@ -84,5 +85,42 @@ export fn main() {
 	eval.PlantRuleClaimedAsFormula = false
 	if err == nil || !strings.Contains(err.Error(), "is in Array(0..255), which is not proven here") {
 		t.Errorf("PlantRuleClaimedAsFormula: %v; want the byte table's claim refused", err)
+	}
+}
+
+// A LANGUAGE'S SET IN A TERM IS THAT SET (spec/typevalues.md §2): `go.as(json.Token, F64)` and `go.as(json.Token, Bool)` apply a
+// function from sets to the target's types f64 and bool, so a JSON token stream's numbers and bools are counted apart.
+// PlantLangSetUnbound refuses `F64` in a term, as before (golibtoken-2026-12-09).
+func TestALanguagesSetIsAStaticArgument(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "tok.oro")
+	if err := os.WriteFile(src, []byte(`use go
+use go/encoding/json
+use go/encoding/json/Decoder as dec
+use go/strings as str
+use go/fmt
+use result
+
+fn kind(t ∈ json.Token) (0..2) {
+    case go.as(json.Token, F64)(t) {
+        'some(x) -> 0
+        'none -> case go.as(json.Token, Bool)(t) { 'some(x) -> 1; 'none -> 2 }
+    }
+}
+
+export fn main() {
+    case dec.Token(json.NewDecoder(str.NewReader("2.5"))) { result.'ok(t) -> fmt.Println(kind(t)); result.'err(e) -> fmt.Println("err") }
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
+		t.Fatalf("F64 and Bool as static arguments: %v; want it compiled", err)
+	}
+	core.PlantLangSetUnbound = true
+	_, err := compileWith("go", src, "", "gen", false, nil)
+	core.PlantLangSetUnbound = false
+	if err == nil || !strings.Contains(err.Error(), "F64") {
+		t.Errorf("PlantLangSetUnbound: %v; want F64 refused as not bound", err)
 	}
 }

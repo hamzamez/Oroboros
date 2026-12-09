@@ -131,7 +131,9 @@ first with slowcompiles' oracle; re-derived by measurement ([compiletime-researc
 decisions after the rung are 40 ms since ADR 0214; the costs are a target's instances, 14 s for `render`, once a process, and
 freq's claims' prover, 44%): ~~first an instance stored once a machine~~ done ([instcache](gauntlet/results/instcache-2026-12-09.md):
 a disk store keyed by the build ID, the target's digest, the faults and switches, each entry with the modules its build read;
-the 3ⁿ program 26.9 → 2.4 s warm, the slowest tests 2.2×); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
+the 3ⁿ program 26.9 → 2.4 s warm, the slowest tests 2.2×); Houdini's variable-grained cone set down, not exact
+(compiletime-research §5: the candidates' language is not closed under projection; a net would keep verdicts for at most 12% of
+freq); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
 before the next assessment. Deliberately not next: a target's claims checked by a test (13.5% of twosum's compile with the
 realizations' staging, decided once a compile already, and per constant since keystride), TinyRetroPad's template as data, a
 kept definition returning a table, `decimal` of a constant integer, K(ℕ\*)'s memo by plant, `sort.by`'s `ensure`, G3's two

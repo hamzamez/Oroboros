@@ -62,7 +62,7 @@ stored instance is a decided one.
    numeral-printing windows compile, a quarter of a small program's, and the test time), and it is exact by construction once
    the oracle holds. It places a cache on the user's disk, like Go's, keyed so that any change to the compiler or the target
    misses. **That choice is hamza's** (§4).
-2. **B, the variable-grained cone**, exact by the cone of influence; at most 12% of freq. After A2.
+2. **B, the variable-grained cone**: ~~exact by the cone of influence~~ not exact (§5); at most 12% of freq. Set down.
 3. **A1, the decision across a pass inside an instance's build**: once A2 holds, a first build's time only. Kept for when a
    measurement asks.
 
@@ -77,3 +77,15 @@ each target instance the compiler has built, keyed by a hash of the compiler's b
 static arguments and the planted faults on. A compile reads an instance there or builds and stores it. Removing the directory is
 always safe. The alternatives are A1 alone, which makes a first build faster, slowly, by a design with an oracle of its own;
 or nothing, where every compile pays each instance once.
+
+## 5. B is not exact (2026-12-09, before building it)
+
+The cone of influence is exact for a model checker, whose reachable set projects exactly onto the cone's variables: the
+transitions of the variables in the cone are a function of them alone. Houdini does not keep the reachable set. It keeps the
+greatest inductive subset of a fixed language of linear candidates, and that language is not closed under projection: the
+projection of an inductive conjunction over the cone's variables and others onto the cone's need not be a conjunction of
+candidates over the cone alone. A candidate relating a variable in the cone to one outside it, x ≤ y, can make one inside it
+inductive, and one entirely outside it, y ≤ 10, can make the mixed one inductive. Dropping either can lose a proof, and a
+proof lost refuses a program accepted today. The sound form is a net, as P4's: search the reduced candidates, and search them
+all where a claim stays open. It is worth at most 12% of freq's compile, on the claims the reduced search proves. **Set down**
+until a profile names the prover again; A1 likewise. The plan goes on to further Go packages (assessment-2026-12-08b §5 item 2).

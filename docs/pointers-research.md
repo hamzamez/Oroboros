@@ -461,7 +461,7 @@ are not designed here. A record is shown as a tuple until 6d decides records.
 
 **An out record is a result.** `GetClientRect(HWND, _Out_ LPRECT)`:
 
-```
+```oro
 fn GetClientRect(h ∈ HWND) (r ∈ result((Int32, Int32, Int32, Int32), win.error))
 ```
 
@@ -474,7 +474,7 @@ declare dllimport i32 @GetClientRect(ptr, ptr captures(none) writeonly initializ
 **A buffer is a borrow, and the count is a result.** `ReadFile`'s `lpNumberOfBytesRead` becomes a
 result. The global `__read` cell of today's windows target goes, and with it the threading caveat:
 
-```
+```oro
 fn ReadFile(h ∈ HANDLE, b ∈ Array(0..255) linear, n ∈ 0..len(b))
     (got ∈ 0..n, e ∈ result((), win.error))
 ```
@@ -489,7 +489,7 @@ declare dllimport i32 @ReadFile(ptr, ptr captures(none) writeonly, i32,
 **A handle with a function's own niche.** `CreateFileA` fails with `INVALID_HANDLE_VALUE`, and
 `CreateWindowExA` with NULL:
 
-```
+```oro
 set HANDLE = host "HANDLE"
 fn CreateFileA(path ∈ win.cstr, access ∈ Int32, …) (h ∈ result(HANDLE, win.error))
     // the result's niche: h == INVALID_HANDLE_VALUE, then GetLastError
@@ -498,7 +498,7 @@ fn CreateFileA(path ∈ win.cstr, access ∈ Int32, …) (h ∈ result(HANDLE, w
 **A message is a function.** Three of TinyRetroPad's 43 `SendMessageA` calls, as the crackers would
 declare them:
 
-```
+```oro
 fn Edit_ExGetSel(h ∈ HWND) (lo ∈ Int32, hi ∈ Int32)          // EM_EXGETSEL, lParam an _Out_ CHARRANGE
 fn Edit_ReplaceSel(h ∈ HWND, s ∈ win.cstr, undo ∈ Bool) ()    // EM_REPLACESEL, lParam an _In_ string
 fn Window_GetText(h ∈ HWND, b ∈ Array(0..255) linear) (n ∈ 0..len(b)-1)   // WM_GETTEXT
@@ -514,7 +514,7 @@ fn Window_GetText(h ∈ HWND, b ∈ Array(0..255) linear) (n ∈ 0..len(b)-1)   
 holds the filter string (in), the file name buffer (in and out), and flags (in and out). Each pointer
 field is a borrow for the same call, so Theorem P covers the record with every field's mode:
 
-```
+```oro
 fn GetOpenFileNameA(ofn ∈ OpenFileName inout, file ∈ Array(0..255) linear) (ok ∈ Bool)
 ```
 
@@ -528,7 +528,7 @@ types, between messages, until `FR_DIALOGTERM`. No header for it says the truth 
 whole process. It is the host's string, entered by a total decode, exactly as Go's `bytestring` is
 entered by `go.text` (ADR 0030):
 
-```
+```oro
 fn GetCommandLineA() (win.cstr) pure
 ```
 
@@ -1078,7 +1078,7 @@ free(p);  p[0] = 1;    /* use after free: undefined */
 free(p);               /* double free: undefined */
 ```
 
-```
+```oro
 fn make(n ∈ Nat) (p ∈ Array(Int32) linear) {    // a linear result: a writable view moved out
     var p := uninit(Int32, n)
     fill(p, 0)                                 // uninit → initialized, element by element
@@ -1106,7 +1106,7 @@ size_t strlen(const char *s) { const char *p = s; while (*p) p++; return p - s; 
 /* without a NUL, it reads past the end */
 ```
 
-```
+```oro
 fn strlen(s ∈ Array(0..255)) (n ∈ 0..len(s)) {
     loop p = 0 { p < len(s) && s[p] != 0 -> again(p + 1); else -> p }
 }
@@ -1126,7 +1126,7 @@ are on the nodes.** Put the view on the **arena**, and the links are integers:
 struct node { int v; struct node *prev, *next; };     /* each node its own allocation */
 ```
 
-```
+```oro
 // one region per field (a structure of arrays) until 6d decides records; the niche n is nil
 fn unlink(n ∈ Nat, next ∈ Array(0..n) linear, prev ∈ Array(0..n) linear, i ∈ 0..n-1) () {
     a = prev[i]
@@ -1156,7 +1156,7 @@ memcpy(d, s, n);    /* overlap: undefined, and undetected */
 memmove(d, s, n);   /* overlap allowed */
 ```
 
-```
+```oro
 fn copy(d ∈ Array(V) linear, s ∈ Array(V), n ∈ 0..min(len(d), len(s))) ()   // two views, disjoint by linearity
 fn move(b ∈ Array(V) linear, from ∈ Nat, to ∈ Nat, n ∈ Nat)
     where from + n <= len(b) && to + n <= len(b) ()                         // one view, two ranges in it
@@ -1273,7 +1273,7 @@ uintptr_t link = (uintptr_t)prev ^ (uintptr_t)next;     /* the XOR linked list *
 static int counter;  void tick(void) { counter++; }     /* written from anywhere */
 ```
 
-```
+```oro
 export fn main() {
     var state := array { 0 }      // the "global": a region the entry point owns
     run(state)                    // lent where it is needed, visibly
@@ -1328,7 +1328,7 @@ pthread_mutex_lock(&m);  shared->n++;  pthread_mutex_unlock(&m);
 
 ### 14.15 An operating system: MMIO, the page allocator, processes
 
-```
+```oro
 export fn kernel(mem ∈ Root linear) {          // the root view: R[0..2⁶⁴)
     (low, rest) = split(mem, 0x10000000)
     uart = device(low, 0x09000000, 0x1000)     // a dev view: each read and write an effect
@@ -1662,7 +1662,7 @@ So each binder of A expands to the view formula it means:
 **A formula is written only where no binder says it**, in the header's existing `where` and `ensure`.
 These are the three cases A cannot express:
 
-```
+```oro
 // what a function promises about the contents it returns
 fn zeros(n ∈ Nat) (p ∈ Array(Int) linear) ensure len(p) == n && ∀k ∈ 0..n-1. p[k] == 0
 
@@ -1729,7 +1729,7 @@ The tasks: **U-a**, fill a table of n squares; **U-b**, read a file into a fresh
 growable vector (append with capacity).
 
 **U0. Never uninit: every table is born valid.**
-```
+```oro
 sq = array { k * k : k ∈ 0..n-1 }                       // U-a: the rule writes each element once
 var buf := array { 0 : k ∈ 0..4095 }                    // U-b: zeroed, then written by the host
 (got, e) = ReadFile(h, buf)
@@ -1759,7 +1759,7 @@ portable meaning non-portable. CLAUDE.md: "Anything promoted to the language wor
 the compiler finds the implementation."
 
 **U3. Uninit only where the program cannot see it** (recommended):
-```
+```oro
 sq = array { k * k : k ∈ 0..n-1 }                       // U-a: a rule, as today
 set Block = set { t ∈ Array(0..255) : len(t) <= 4096 }
 (data, e) = ReadFile(h, out Block)                      // U-b: the compiler makes r[0..4096) uninit,
@@ -1904,7 +1904,7 @@ The literature built exactly this, verified:
 
 ### 22.2 The interface (a sketch)
 
-```
+```oro
 // lib/bytes
 set Order = 'le ∪ 'be
 

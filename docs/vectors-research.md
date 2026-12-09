@@ -306,7 +306,7 @@ The new rule is the last one, and it is a property of the operation, not a check
 
 **A map: the sum of two tables, lane by lane.**
 
-```
+```oro
 fn add(a ∈ Array(Int), b ∈ Array(Int)) (Array(Int)) where len(a) == len(b) {
     array { a[k] + b[k] : k ∈ 0..len(a)-1 }
 }
@@ -319,7 +319,7 @@ vectorizes the filled array. On Go the printer emits scalar code unless `archsim
 
 **An exact fold: an integer sum.**
 
-```
+```oro
 fn total(a ∈ Array(0..2^31-1)) (0..2^62) where len(a) <= 2^31 {
     loop i = 0, s = 0 { i < len(a) -> again(i + 1, s + a[i]); else -> s }
 }
@@ -331,7 +331,7 @@ total, which is proven inside the word. So the lanes may each sum a residue clas
 
 **A float fold: the gauntlet's `dot`.**
 
-```
+```oro
 fn dot(a ∈ Array(F64), b ∈ Array(F64)) (F64) where len(a) == len(b) {
     loop i = 0, s = 0.0 { i < len(a) -> again(i + 1, s + a[i] * b[i]); else -> s }
 }
@@ -350,7 +350,7 @@ algebra to state (bits-research.md §1.4), or a host primitive's (V5).
 **A shuffle: lib/bytes' big-endian read**, σ(k) = n − 1 − k, `bswap` or `pshufb`. And a host
 primitive over a table of static length, x86's `pshufb`, declared Tier 2 (V5):
 
-```
+```oro
 fn pshufb(a ∈ Array(0..255), sel ∈ Array(0..255)) (r ∈ Array(0..255)) pure
     where len(a) == 16 && len(sel) == 16 ensure len(r) == 16 { host … }
 ```

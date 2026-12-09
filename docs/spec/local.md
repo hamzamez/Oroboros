@@ -64,7 +64,7 @@ keeps threading until the corpus moves to J. G5–G7 (spec/j.md) are decided (ha
 **A buffer is a state binder whose value is a table**, Ref(Seq(A)) with point update: ADR 0047's "a
 cell is a buffer of one" read in reverse.
 
-```
+```oro
 var c := array { false : _ ∈ 0..n-1 }       // a buffer: a state binder, a fresh table
 loop j = i * i {
     j < n -> { c[j] := true; again(j + i) }  // an element write; the loop does not carry c
@@ -277,7 +277,7 @@ Reynolds' `new x in C` read operationally, and it is exactly what hand-written G
 reads it, f' : X → R × T, and the declaration says so: the T is a component of its result tuple,
 the cells' values first, then the C function's own result, and its address is the call's `&r`:
 
-```
+```oro
 fn GetClientRect(w ∈ windef.HWND) (rc ∈ windef.RECT, r ∈ minwindef.BOOL) {
     host expr call GetClientRect(w, &rc) stdcall lib "user32"
 }

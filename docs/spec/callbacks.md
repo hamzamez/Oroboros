@@ -222,7 +222,7 @@ of change this project handles well.
 **A claim at a struct's field.** A host header declares a callback type as a named claim and its C
 signature (llvm.md §6c):
 
-```
+```oro
 set WNDPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT)
 repr WNDPROC c(h, m, w, l) stdcall
 set WNDCLASSA = record { style ∈ minwindef.UINT, lpfnWndProc ∈ WNDPROC, … }
@@ -230,7 +230,7 @@ set WNDCLASSA = record { style ∈ minwindef.UINT, lpfnWndProc ∈ WNDPROC, … 
 
 **A closed procedure, by name.** A definition whose header fits the claim is passed at the field:
 
-```
+```oro
 fn wndproc(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
     case { m == 1024 -> 42; else -> winuser.DefWindowProcA(h, m, w, l) }
 }
@@ -244,7 +244,7 @@ definition's own header an obligation at the inlined call.
 **A procedure with a state.** The state is a cell, and the λ at the field captures it. The extent is
 the cell's own scope, so the state exists before `CreateWindowExA`, whose `WM_CREATE` runs the λ:
 
-```
+```oro
 var s := record { clicks : 0 }
 wc = record { …, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) } }
 … RegisterClassA, CreateWindowExA, the message loop …
@@ -269,7 +269,7 @@ wc = record { …, lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) } }
   call between: a guard on `s.clicks` does not bound a later `s.clicks`. A program keeps the fact by
   reading once, `c = s.clicks`, and guarding and writing through `c`.
 
-```
+```oro
 fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
     c = s.clicks
     case {

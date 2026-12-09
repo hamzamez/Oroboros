@@ -36,7 +36,7 @@ procedure is the same shape with more messages.
 The state lives where C keeps it, at `GWLP_USERDATA`, as an address the program stores and reads
 back.
 
-```
+```oro
 fn wndproc(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (minwindef.LRESULT) {
     p = winuser.GetWindowLongPtrA(h, -21)            // GWLP_USERDATA: an integer that is an address
     s = view(p, S)                                    // (word open) an address read as a state
@@ -55,7 +55,7 @@ which changes the state at `p`, and go on using the stale `s`.
 and the message, returning the new state and the answer. It is pure in the state. The compiler
 writes the C function the host calls (the trampoline) and the slot it finds the state in.
 
-```
+```oro
 set S = record { clicks ∈ 0..1000 }
 
 fn step(s ∈ S, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (S × minwindef.LRESULT) {
@@ -97,7 +97,7 @@ linear state.
 **Option 1: one state for the process (recommended).** Two windows of one class share it, and the
 step tells them apart by `h`.
 
-```
+```oro
 set S = record { main ∈ windef.HWND, status ∈ windef.HWND, clicks ∈ 0..1000 }
 
 fn step(s ∈ S, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (S × minwindef.LRESULT) {
@@ -114,7 +114,7 @@ dialogs have procedures of their own.
 **Option 2: one state per window.** Each window gets a fresh state at `WM_CREATE`, and the step sees
 only its own.
 
-```
+```oro
 fn step(s ∈ S, h ∈ windef.HWND, m ∈ …) (S × minwindef.LRESULT) { … }   // the same text
 ui_per_window(zero(S), step) { … }                                       // (word open)
 ```
@@ -133,7 +133,7 @@ address is given to Windows, so to LLVM any external call might call it.
 
 The fault every option must catch is this program, which would print a stale value:
 
-```
+```oro
 fn step(s ∈ S, h, m, w, l) (S × minwindef.LRESULT) {
     case {
         m == 513 -> {
@@ -182,7 +182,7 @@ The extent must begin before `CreateWindowExA`, because `WM_CREATE` runs the ste
 
 **Option (a): a scope (recommended).**
 
-```
+```oro
 export fn main() {
     ui(record { clicks : 0 }, step) {                 // (word open: `ui`)
         wc = zero(winuser.WNDCLASSA) with { lpfnWndProc : step, lpszClassName : "Pad" }
@@ -213,7 +213,7 @@ says.
 
 **Option (c): an attribute of the definition.**
 
-```
+```oro
 fn step(s ∈ S, …) (S × minwindef.LRESULT) handler(record { clicks : 0 }) { … }   // (word open)
 ```
 
@@ -226,7 +226,7 @@ It does. With 1.4b's cell, `var s := …` already has a beginning and an end. Al
 added was the link between the step and the cell, and that is written with what exists: the field
 holds a λ that applies the step to the cell.
 
-```
+```oro
 export fn main() {
     var s := record { clicks : 0 }
     wc = zero(winuser.WNDCLASSA) with { lpfnWndProc : fn(h, m, w, l) { step(s, h, m, w, l) }, lpszClassName : "Pad" }
@@ -259,7 +259,7 @@ must then refer to the returned S. Sketching §1.3's program shows two ways to w
 **Option (i): the step's state is a cell.** Writes go in program order. A read after
 `SendMessageA` reads what the inner activation left, which is C's global and Theorem T's meaning.
 
-```
+```oro
 fn step(s ∈ cell(S), h, m, w, l) (minwindef.LRESULT) {    // a cell parameter: only host declarations have one today
     case {
         m == 513 -> { c = s.clicks; r = winuser.SendMessageA(h, 1024, 0, 0); print.print_int(s.clicks - c); 0 }
@@ -289,7 +289,7 @@ proof that a cell lent through the host keeps its program-order meaning.
 
 **Option (a): the arrow as a claim, ADR 0053 (recommended, already decided).**
 
-```
+```oro
 // targets/win32/winuser.oro
 set WNDPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT)
 repr WNDPROC c(h, m, w, l) stdcall                    // its C signature, as tier 1's §2.5 below
@@ -335,7 +335,7 @@ A callback parameter states how many times the host applies it, and whether in a
 
 **Option (a): `calls K` and `ordered`, after the arrow as `pure` is (recommended).**
 
-```
+```oro
 fn IndexFunc(s ∈ go.bytestring, f ∈ fn(r ∈ Rune) (Bool) pure calls 0.. ordered) (Int) pure { host expr "strings.IndexFunc(${s}, ${f})" import "strings" }
 fn FieldsFunc(s ∈ go.bytestring, f ∈ fn(r ∈ Rune) (Bool) calls 0..) (Array(go.bytestring)) { … }
 fn Map(f ∈ fn(r ∈ Rune) (Rune) calls 0.. ordered, s ∈ go.bytestring) (go.bytestring) { … }
@@ -374,7 +374,7 @@ Run(fn() { ignore(r) })                         // calls 1: accepted, r is used 
 
 ## 2.3 A cell written in the λ (decision 3)
 
-```
+```oro
 var n := 0
 t = strings.Map(fn(r) { n := n + 1; r }, s)            // Map is `ordered`
 print.print_int(n)                                      // the number of runes in s
@@ -402,7 +402,7 @@ The example of an `ordered` host is `filepath.WalkDir`, "walked in lexical order
 
 ## 2.4 A buffer in the λ (decision 4)
 
-```
+```oro
 var hist := array { 0 : k ∈ 0..15 }
 t = strings.Map(fn(r) { hist[r % 16] := hist[r % 16] + 1; r }, s)
 ```
@@ -418,7 +418,7 @@ t = strings.Map(fn(r) { hist[r % 16] := hist[r % 16] + 1; r }, s)
 
 The program is the same under every option. A λ counts the top-level windows:
 
-```
+```oro
 var n := 0
 ok = winuser.EnumWindows(fn(h) { n := n + 1; 1 })     // `calls 0.. ordered`: threaded
 print.print_int(n)
@@ -431,7 +431,7 @@ struct's layout and its `&x` are.
 
 - **Option (a) (recommended): `ctx` in the callback's C signature, `ctx(f)` in the call.**
 
-  ```
+  ```oro
   set WNDENUMPROC = fn(h ∈ windef.HWND) (minwindef.BOOL) calls 0.. ordered
   repr WNDENUMPROC c(h, ctx) stdcall
   fn EnumWindows(f ∈ WNDENUMPROC) (r ∈ minwindef.BOOL) { host expr call EnumWindows(f, ctx(f)) stdcall lib "user32" }
@@ -458,7 +458,7 @@ value. It is the lifted λ in tier 1 and the trampoline in tier 2.
   trigger.** TinyRetroPad (plan item 6) needs §1's program. Tier 1's trigger is a Go-library program
   under the standing goal, such as
 
-  ```
+  ```oro
   use go/strings
   export fn main() { print.print_int(strings.IndexFunc(read_line(), fn(r) { r == 32 })) }
   ```
@@ -507,7 +507,7 @@ only where it realizes a term.
 makes it a value passed along: "Moggi's state monad compiled away", in the spec's words. A cell
 written in a loop body is accepted today, and it is the plainest case:
 
-```
+```oro
 var n := 0                                  loop n = 0, i = 0 {
 loop i = 0 {                         S        i < 5 -> again(n + i, i + 1)
     i < 5 -> { n := n + i; again(i + 1) }  ─────→   else -> n
@@ -531,7 +531,7 @@ environment may hold**: values only, or state to be threaded.
 **The probe that wrote the second fact down found a wrong answer.** The rule "a λ may not mention
 a cell" (local.md §3) was checked for a λ passed as an argument, and not for one bound by a name:
 
-```
+```oro
 var n := 0
 add = fn(x) { n := n + x }
 add(1)
@@ -841,7 +841,7 @@ A program writes `fn(…) { … }` at a call, as J does today. The markers live 
 program meets them only as what is accepted and what is refused, and each refusal names the
 declaration's promise.
 
-```
+```oro
 use io
 use go/strings
 use go/path/filepath
@@ -893,7 +893,7 @@ is (chapter 14's `tally` guards its count the same way).
 The markers go where `pure` goes, after the callback's result. A marker other than the default
 carries the sentence that promises it.
 
-```
+```oro
 // strings: Go promises a result, nothing about the calls. No marker.
 fn IndexFunc(s ∈ go.bytestring, f ∈ fn(r ∈ Rune) (Bool)) (Int) pure {
     host expr "strings.IndexFunc(${s}, ${f})" import "strings"
@@ -931,7 +931,7 @@ fn WithRegion(c ∈ context.Context, t ∈ go.bytestring, f ∈ fn() () calls 1 
 On Windows nothing is marked yet. `EnumWindows` promises "each window, in turn", the middle
 strength (§3.7), which has no word:
 
-```
+```oro
 set WNDENUMPROC = fn(h ∈ windef.HWND) (minwindef.BOOL)
 repr WNDENUMPROC c(h, ctx) stdcall
 fn EnumWindows(f ∈ WNDENUMPROC) (r ∈ minwindef.BOOL) {
@@ -998,7 +998,7 @@ So the question is whether to check the claim, and where its evidence lives:
   with no row, and a row whose sentence the document does not contain. Checked both ways, the two
   files cannot drift, which answers q3's objection, and the declaration stays plain:
 
-  ```
+  ```oro
   fn WalkDir(root ∈ go.bytestring,
              f ∈ fn(p ∈ go.bytestring, d ∈ fs.DirEntry, e ∈ error) (error) ordered) (error) { … }
   ```
@@ -1077,7 +1077,7 @@ Nothing here is built. The emitted code is written by hand from the derivation, 
 
 ### The program: the same on every target
 
-```
+```oro
 use win/print
 use windows/winuser
 
@@ -1093,7 +1093,7 @@ The λ is pure, so it needs no promise from `EnumWindows` (Theorem D). It still 
 
 ### The target file
 
-```
+```oro
 // typedef BOOL (CALLBACK* WNDENUMPROC)(HWND, LPARAM);
 set WNDENUMPROC = fn(h ∈ windef.HWND) (minwindef.BOOL)          // the program's view: no LPARAM
 repr WNDENUMPROC c(h, ctx) stdcall                               // C's: E arrives second
@@ -1154,7 +1154,7 @@ during the call (L). One lifted function per site needs no dispatch, so defuncti
 Counting the windows is a commuting write under a host that visits each window once, the middle
 strength, which waits on its word (§3.7). When it has one, the program and E look like this:
 
-```
+```oro
 var n := 0
 r = winuser.EnumWindows(fn(h) { if n < 100000 { n := n + 1 }; 1 })
 print.print_int(n)
@@ -1193,7 +1193,7 @@ The host's closure carries the environment. `ctx` exists only in the C declarati
 `EnumSystemLocalesA`'s callback is `BOOL CALLBACK(LPSTR)`, with no `LPARAM`, one of the 33. Its
 `repr` has no `ctx`:
 
-```
+```oro
 set LOCALE_ENUMPROCA = fn(s ∈ winnt.LPSTR) (minwindef.BOOL)
 repr LOCALE_ENUMPROCA c(s) stdcall
 fn EnumSystemLocalesA(f ∈ LOCALE_ENUMPROCA, flags ∈ minwindef.DWORD) (r ∈ minwindef.BOOL) {

@@ -322,7 +322,7 @@ and JavaScript each realize it with the host's hash map. **The LLVM layer has no
 supplies one, the table of the map's cells, and each map operation is a term over it, stated as every
 other realization is:
 
-```
+```oro
 realize build_map = lang.map_cells
 realize insert = lang.map_put
 realize read = lang.map_get
@@ -361,7 +361,7 @@ segment is written, and there are two ways to state it:
 
 - **the target's**, where the host has a value for a part of a table that is the part's own storage:
 
-  ```
+  ```oro
   repr segment host "${b}[${lo}:${hi}:${hi}]"                // Go: a slice, no room past its end
   repr segment(narrow) host "${b}.subarray(${lo}, ${hi})"    // JavaScript: a typed array's view, and no other table's
   ```

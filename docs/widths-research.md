@@ -207,7 +207,7 @@ memory traffic is the cost (bitwise.md §3.6, from the stencil measurement).
 | JavaScript | the host's `Buffer` (a `Uint8Array`) when `ReadFile` returns it; a JS `Array` when the program builds one | `Uint8Array` either way |
 | LLVM | (not built) | `[n x i8]`, each read a `zext` |
 
-```
+```oro
 // Count each byte value in a file: a table of 256 counters.
 fn histogram(data ∈ Array(0..255)) (Array(0..2^32-1)) where len(data) < 2^32 {
     var h := array { 0 : _ ∈ 0..255 }
@@ -256,7 +256,7 @@ the set is its image (ADR 0075: a host `where`'s constant bounds are its paramet
 
 In J, with the host's type stated and the set its image:
 
-```
+```oro
 fn GetLastError() (0..2^32-1) { host "GetLastError" import "kernel32" }           // declare i32 @GetLastError()
 // MSG and HWND wait on the records and pointers walls; the integers are this step's.
 fn GetMessageW(m ∈ MSG linear, h ∈ HWND, lo ∈ 0..2^32-1, hi ∈ 0..2^32-1)
@@ -427,7 +427,7 @@ rules and its own faults; Java keeps copying files.
 
 Every target declares its representations as (H, d) data, including how to read and write a value:
 
-```
+```oro
 // targets/java/java.oro: the same host byte, two readings
 repr -128..127 host "byte"
 repr 0..255 host "byte" read "(${x} & 0xFF)" write "(byte) ${x}"

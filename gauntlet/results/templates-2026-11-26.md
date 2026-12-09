@@ -35,7 +35,7 @@ then-arm's value the first yield of a branch it ended in, so `if a { c ? true : 
 which is a ∧ (c ∨ y), was read as a ∨ b and its failure gave ¬a. A live arm is then read as dead and
 its values ⊥. Witness, at 0b11a1b6:
 
-```
+```oro
 fn f(m ∈ 0..2, x ∈ 0..255) (Int) {
     v = { var t := array { 0 }
           case { m > 0 && (x < 10 || x > 20) -> { t[0] := 1 }

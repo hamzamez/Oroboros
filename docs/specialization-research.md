@@ -187,7 +187,7 @@ F(a ⊔ b) ⊒ F(a) ⊔ F(b), and the inequality can be strict in a way that cha
 
 *Proof by example.*
 
-```
+```oro
 fn scale(t ∈ Int, k ∈ Int) (Int) { t * k }
 ```
 
@@ -216,7 +216,7 @@ In `scale`, the obligation that fails at F(C) is t · k ∈ S₆₄. It is a for
 instead of deciding it in the body, **the function can require it of its callers**, as if `scale` were
 written:
 
-```
+```oro
 fn scale(t ∈ Int, k ∈ Int) (Int) where t * k ∈ S64 { t * k }
 ```
 

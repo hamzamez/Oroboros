@@ -133,7 +133,7 @@ A sort written in the language is the same program on every target, so its answe
 A stable insertion sort taking its comparator as a λ, the λ expanded at each call by staging (the
 static level, closures-direction), probed on all four targets:
 
-```
+```oro
 fn sort_by(b ∈ Array(Int) linear, c) { … c(b[j - 1], b[j]) <= 0 -> () … }
 sort_by(b, fn(x, y) { x % 10 - y % 10 })   // 13 22 3 41 5
 ```

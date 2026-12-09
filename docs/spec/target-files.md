@@ -213,7 +213,7 @@ target that does not.
 
 ## 1d. A target module's interface is what it marks `pub`
 
-```
+```oro
 module windows/fileapi {
     fn FindFirstFileA(…) …                            // the target's own
     fn FindClose(h ∈ FIND) …
@@ -548,7 +548,7 @@ those calls return and the methods on them
 A `linear` parameter is borrowed by reference, and the header's result is what the call gives, as on a
 definition (ADR 0052 item 3). Two arrows, told apart by the header:
 
-```
+```oro
 fn Encode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..9223372036854775806)
         where 2 * len(src) <= len(dst) ensure len(dst') == len(dst) && n == 2 * len(src) {
     host expr "hex.Encode(${dst}, ${src})" import "encoding/hex"

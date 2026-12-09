@@ -10,7 +10,7 @@ Status: Accepted (hamza, 2026-11-23: "go ahead. always mathematical and algebrai
 j.md's grammar has had `_`, a literal, `x ∈ S` and a guard since 2026-10-16, and the compiler refused
 all four: a pattern was a tag with one binder. Measuring them found a wrong answer:
 
-```
+```oro
 set Kind = 'a ∪ 'b
 set Box = 'full(Kind) ∪ 'nothing
 fn f(x) { case x { 'full('a) -> 1; 'nothing -> 2 } }

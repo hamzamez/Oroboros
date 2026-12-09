@@ -95,7 +95,7 @@ the success, and every target writes the reason to standard error. A case names 
 A case defines `run`, and nothing else. The harness supplies the `main` that prints, because
 printing is target-native on every host and is the one thing a portable program cannot do.
 
-```
+```oro
 // expect: 0 1 2 3 4 4 4 4 4
 // inputs: 0 1 2 3 5 8 13 21 34          (optional; this is the default)
 // skip: windows because "TEXT"          (optional: TEXT is a part of the failure)

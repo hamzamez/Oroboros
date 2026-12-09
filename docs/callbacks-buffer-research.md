@@ -75,7 +75,7 @@ and counting sort (Seward 1954; Knuth, TAOCP vol. 3, §5.2) writes each v h(v) t
 the output's positions the prefix sums of h. It is linear in len(a) + m and stable. Its histogram
 is the case T1-4 names: the λ writes the buffer `count[x] := count[x] + 1`, and the host iterates.
 
-```
+```oro
 var h := array { 0 : _ ∈ 0..15 }
 Array.forEach(t, fn(x) { h[x] := h[x] + 1 })
 ```

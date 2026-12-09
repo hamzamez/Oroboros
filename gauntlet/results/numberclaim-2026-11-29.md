@@ -5,7 +5,7 @@ before the numbers are integers, and its tests failed. Ahead of the plan (assess
 
 ## The defect
 
-```
+```oro
 fn tax(cents ∈ 0..10^12) (0..5) { round(Int, cents * 0.08) }
 export fn main() { io.print_int(tax(10^10)) }
 ```

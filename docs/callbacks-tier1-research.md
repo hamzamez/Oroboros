@@ -355,7 +355,7 @@ shared piece.
 **A target file's declaration** gains its markers after the arrow, where `pure` already goes
 (j.md §2.4), and the hole is the existing named splice:
 
-```
+```oro
 fn IndexFunc(s ∈ go.bytestring, f ∈ fn(r ∈ Rune) (Bool) pure calls 0.. ordered) (Int) pure {
     host expr "strings.IndexFunc(${s}, ${f})" import "strings"
 }
@@ -371,7 +371,7 @@ claim, and **the claim is the program's view**: the λ's parameters as the progr
 no context word, which no program observes (ADR 0130's test). Where C carries the environment is
 representation, in two places, as a struct's layout and its `&x` are:
 
-```
+```oro
 set WNDENUMPROC = fn(h ∈ HWND) (BOOL) calls 0.. ordered
 repr WNDENUMPROC c(h, ctx) stdcall
 fn EnumWindows(lpEnumFunc ∈ WNDENUMPROC) (r ∈ BOOL) { host expr call "EnumWindows"(lpEnumFunc, ctx(lpEnumFunc)) stdcall lib "user32" }

@@ -275,7 +275,7 @@ A lent result is a **mode on the result**, not a set. Its set is `Array(0..255)`
 is unchanged, and ADR 0049's types are sets of values. ADR 0050 makes usage a mode on a binder
 (`linear`, `inout`, `out`), and a result is a binder (ADR 0062). So:
 
-```
+```oro
 fn ReadSlice(self ∈ Reader, delim ∈ 0..255) (Array(0..255) lent × result.result((), error)) {
     host expr "${self}.ReadSlice(uint8(${delim}))" import "bufio"
 }

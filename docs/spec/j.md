@@ -715,7 +715,7 @@ program reader, a host declaration by the target reader: the body's first token 
 
 `lib/result`, complete, and a function over it:
 
-```go
+```oro
 // result: a computation that may fail, as a value (spec/errors.md §3, ADR 0040).
 
 set Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant
@@ -727,7 +727,7 @@ fn err_map(f, r) {
     }
 }
 ```
-```go
+```oro
 use go/os
 use go/fmt
 use result

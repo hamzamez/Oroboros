@@ -10,7 +10,7 @@ ADR 0160 left owed). Amends ADR 0002's override `▷` by the set it ranges over.
 ADR 0160 left a message owed: a program's `big_of` beside Go's primitive was refused with *target go
 returns Int, but its header declares Int*. Reading it found a wrong answer behind it. With no header:
 
-```
+```oro
 fn big_of(x) { x + 1 }
 export fn main() { io.print_line(decimal(big_of(5))) }     // printed 5
 ```

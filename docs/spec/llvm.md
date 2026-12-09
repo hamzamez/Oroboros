@@ -489,7 +489,7 @@ triple: `len(d) <= sup(basetsd.SIZE_T)`.
 
 A header module states a C struct as two things, the set and its representation at a C boundary:
 
-```
+```oro
 set RECT = record { left ∈ winnt.LONG, top ∈ winnt.LONG, right ∈ winnt.LONG, bottom ∈ winnt.LONG }
 repr RECT c(left, top, right, bottom)
 set CHARRANGE = record { cpMin ∈ winnt.LONG, cpMax ∈ winnt.LONG }
@@ -525,7 +525,7 @@ compared with clang's `-fdump-record-layouts` on both triples.
 **A field the declaration determines** (Theorem F, ADR 0128 item 12) is on the `repr` line alone,
 with its C type's set, and not in the record, which is the program's view:
 
-```
+```oro
 repr MEMORYSTATUSEX c(dwLength ∈ minwindef.DWORD = size, dwMemoryLoad, ullTotalPhys, …)
 repr PRINTDLGA c(lStructSize ∈ minwindef.DWORD = size, hwndOwner, …, lpfnPrintHook ∈ ptr = 0, …) pack(ILP32 : 1)
 ```
@@ -618,7 +618,7 @@ struct returned by value (one entry point, structval-2026-09-12).
 A header names a callback type as a claim, a λ's header without a body (ADR 0053), and gives its C
 signature as a `repr`:
 
-```
+```oro
 set WNDPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT)
 repr WNDPROC c(h, m, w, l) stdcall
 ```

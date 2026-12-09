@@ -1571,6 +1571,8 @@ cd gauntlet/go && go test -bench='TreeGen|TreeFlat$' -benchtime=20000x -count=5 
   declarations' prototypes, the surveys, and the gauntlet's C references (`gauntlet/windows/*.bat`).
 - On Windows, Git Bash's `/tmp` is not visible to native tools: use the session scratchpad. A heredoc
   eats backslashes: write a script containing `\n` with the Write tool, not through bash.
+- **An Oroboros block in Markdown is fenced ` ```oro `** (hamza, 2026-12-09), highlighted by the VS Code extension
+  (`hamzamez.oroboros` on the marketplace); a core term's s-expression stays ` ```lisp `, Go's ` ```go `.
 - **Line endings are LF** (`.gitattributes`); the four Windows scripts are CRLF and the emission baseline
   is `-text`, so `gofmt -l` means what it says.
 

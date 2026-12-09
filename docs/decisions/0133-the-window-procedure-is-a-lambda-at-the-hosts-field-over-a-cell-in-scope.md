@@ -26,7 +26,7 @@ meaning for that state when the host re-enters the procedure.
 1. **The claim is the arrow** (ADR 0053, research decision 5). A header declares the callback type as
    a named claim, a λ's header without a body:
 
-   ```
+   ```oro
    set WNDPROC = fn(h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.WPARAM, l ∈ minwindef.LPARAM) (r ∈ minwindef.LRESULT)
    repr WNDPROC c(h, m, w, l) stdcall
    ```

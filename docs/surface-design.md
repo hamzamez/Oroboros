@@ -532,7 +532,7 @@ parameters* are Finding 2's result-binder, in a shipped language, and `r` is in 
 exactly as abstract.md §2.6 has it. So this candidate is not a borrowed shape with a claim bolted on;
 Go's own form is already two binder groups.
 
-```go
+```oro
 // 1 — claimed; claims in the header, body in the braces
 fn div(a ∈ Int, b ∈ Int) (r ∈ Int)
   where  b ≠ 0
@@ -1196,7 +1196,7 @@ its last expression — so slots 7 and 8 collapse into the sequence and `seq` is
 ```
 LET av == os.Args()  n == Len(av)  IN  n - 1                                   \\ D
 ```
-```go
+```oro
 { av = os.Args();  n = len(av);  n - 1 }                                       // J
 ```
 
@@ -1213,7 +1213,7 @@ LET av == os.Args()  n == Len(av)  IN  n - 1                                   \
 ```
 LET ⟨src, err⟩ == os.ReadFile(p)  IN  IF err = 0 THEN src ELSE ""               \\ D
 ```
-```go
+```oro
 { (src, err) = os.ReadFile(p);  if err == 0 { src } else { "" } }               // J
 ```
 
@@ -1230,7 +1230,7 @@ LET ⟨src, err⟩ == os.ReadFile(p)  IN  IF err = 0 THEN src ELSE ""           
 ```
 LET b ∈ 0..255 == src[i]  IN  …                                                 \\ D
 ```
-```go
+```oro
 { b ∈ 0..255 = src[i];  … }                                                     // J
 ```
 
@@ -1247,7 +1247,7 @@ LET b ∈ 0..255 == src[i]  IN  …                                             
 ```
 LET _ == io.print_line("hi")  IN  0                                             \\ D
 ```
-```go
+```oro
 { io.print_line("hi");  0 }                                                     // J — no construct at all
 ```
 
@@ -1278,7 +1278,7 @@ LET c := [k ∈ 0..n-1 ↦ FALSE] IN                                            
       j < n  → c[j] := TRUE ; AGAIN(j + i)
    [] OTHER  → c
 ```
-```go
+```oro
 { c := [k ∈ 0..n-1 |-> false]                                                   // J
   loop j = i * i {
       j < n -> { c[j] := true; again(j + i) }
@@ -1329,7 +1329,7 @@ LET lines := 0  words := 0  in_word := FALSE IN                                 
                        (IF b = 10 THEN lines := lines + 1 ELSE ()) ;
                        AGAIN(i + 1)
 ```
-```go
+```oro
 { lines := 0;  words := 0;  in_word := false                                    // J
   loop i = 0 {
       i >= len(src) -> (lines, words)
@@ -1372,7 +1372,7 @@ nested forms** (the 3 sites of Finding 1).
 ```
 LET n == Len(xs)  out := table(n, 0)  count := 0  IN  …                         \\ D
 ```
-```go
+```oro
 { n = len(xs);  out := table(n, 0);  count := 0;  … }                           // J
 ```
 
@@ -1394,7 +1394,7 @@ ADR 0052 it is `out := …`. That adds one token to B′'s and J's counts in §2
 ```
 LET age := 0  name := "" IN  ( … ; ⟨age, name⟩ )                                \\ D
 ```
-```go
+```oro
 { age := 0;  name := "";  …;  (age, name) }                                     // J
 ```
 
@@ -1413,7 +1413,7 @@ holding a table, replaced whole by a fresh one.
 ```
 LET cur := ⟨1, 2, 3⟩ IN  ( cur := ⟨4, 5, 6⟩ ; cur[0] )                          \\ D
 ```
-```go
+```oro
 { cur := array(1, 2, 3);  cur := array(4, 5, 6);  cur[0] }                       // J
 ```
 
@@ -2436,7 +2436,7 @@ CASE n < 0 → -1 [] n = 0 → 0 [] OTHER → 1                                 
 ```
 CASE n < 0 → -1 [] n = 0 → 0 [] OTHER → 1                                       \\ K
 ```
-```go
+```oro
 case { n < 0 -> -1; n == 0 -> 0; else -> 1 }                                    // J
 ```
 
@@ -2470,7 +2470,7 @@ CASE k OF os.not_found  → "not-found"                                         
        [] os.permission → "permission"
        [] os.other(e)   → "other"
 ```
-```go
+```oro
 case k {                                                                        // J
     os.not_found  -> "not-found"
     os.exists     -> "exists"
@@ -2510,7 +2510,7 @@ ok(_) == os.WriteFile(path, data) ELSE (err(k) → print_line(kind_name(k)) ; 1)
 ok(src) == os.ReadFile(path) ELSE (err(k) → print_line(kind_name(k)) ; 1) ;
 print(os.text_of(src)) ; 0
 ```
-```go
+```oro
 try ok(_)   = os.WriteFile(path, data) else err(k) -> { print_line(kind_name(k)); 1 },   // J
     ok(src) = os.ReadFile(path)        else err(k) -> { print_line(kind_name(k)); 1 }
 {
@@ -2544,7 +2544,7 @@ LOOP i == 0, acc == 0 :                                                         
     i > 5  → fine(acc)
  [] OTHER  → TRY fine(x) == step(i, n) ; AGAIN(i + 1, acc + x)
 ```
-```go
+```oro
 loop i = 0, acc = 0 {                                                         // J
     i > 5 -> fine(acc)
     else  -> try fine(x) = step(i, n) { again(i + 1, acc + x) }
@@ -2579,7 +2579,7 @@ LOOP i == 0 :                                                                   
  [] xs[i] ≥ k   → i
  [] OTHER       → AGAIN(i + 1)
 ```
-```go
+```oro
 loop i = 0 {                                                                   // J
     i >= len(xs) -> -1
     xs[i] >= k   -> i
@@ -2637,7 +2637,7 @@ LOOP i == 0 :
                       [] OTHER    → in_word := TRUE ; words := words + 1) ;
                    AGAIN(i + 1)
 ```
-```go
+```oro
 { var lines := 0;  var words := 0;  var in_word := false                        // J
   loop i = 0 {
       i >= len(src) -> (lines, words)
@@ -2686,7 +2686,7 @@ LOOP st == 0, v == n, c == 0 :                                                  
  [] v % 2 = 1           → AGAIN(1, v ÷ 2, c)
  [] OTHER               → AGAIN(0, v ÷ 2, c)
 ```
-```go
+```oro
 loop st = 0, v = n, c = 0 {                                                  // J
     v == 0                 -> c
     st == 0 && v % 2 == 1  -> again(1, v / 2, c + 1)
@@ -2752,7 +2752,7 @@ sieve(n) ==
    [] c[i]      → AGAIN(i + 1)
    [] OTHER     → cross(c, i, n) ; AGAIN(i + 1)
 ```
-```go
+```oro
 fn cross(c ∈ Seq(Bool) linear, i, n) () {                                       // J
     loop j = i * i {
         j < n -> { c[j] := true; again(j + i) }
@@ -3014,7 +3014,7 @@ unchanged, is the value of the whole form. That is the exception monad's bind (M
 other languages it is Rust's `?`, `let x = step(i, n)?;`, and Haskell's `x <- step i n` in a `do`
 block over `Either`. In `walk`, written out as a `case`:
 
-```go
+```oro
 loop i = 0, acc = 0 {
     i > 5 -> fine(acc)
     else  -> case step(i, n) {
@@ -3082,14 +3082,14 @@ bind(p; e; ā; b)  =  case(e; p → b, ā)
 commonest choice (38 of 42 `case` forms) is a bind whose ā is the program's own handler, as in
 `roundtrip`:
 
-```go
+```oro
 ok(src) = os.ReadFile(path) else err(k) -> { print_line(kind_name(k)); 1 }
 print(os.text_of(src)); 0
 ```
 
 which means exactly
 
-```go
+```oro
 case os.ReadFile(path) {
     ok(src) -> { print(os.text_of(src)); 0 }
     err(k)  -> { print_line(kind_name(k)); 1 }
@@ -3119,7 +3119,7 @@ LOOP i == 0, s == 0 INVARIANT s = sum(xs, 0, i) :                               
     i ≥ Len(xs) → s
  [] OTHER       → AGAIN(i + 1, s + xs[i])
 ```
-```go
+```oro
 loop i = 0, s = 0 invariant s == sum(xs, 0, i) {                                        // J
     i >= len(xs) -> s
     else         -> again(i + 1, s + xs[i])
@@ -3177,7 +3177,7 @@ make the destination a written block, which is hamza's proposal.
 
 **A try block is the delimiter of early exits.** In J:
 
-```go
+```oro
 try {
     p₁ = e₁                         a binder whose pattern may fail: binds, or exits the try block
     p₂ = e₂ else q -> h             with its own handler: binds, or exits with h's value
@@ -3206,14 +3206,14 @@ binder's success arm the rest of the list, and the block-level `else` is the sam
 
 C4, in a loop's arm (the same tokens, the braces moved out):
 
-```go
+```oro
 else -> { try fine(x) = step(i, n); again(i + 1, acc + x) }        // before
 else -> try { fine(x) = step(i, n); again(i + 1, acc + x) }        // after
 ```
 
 C3, two binds with their own handlers (`roundtrip`'s two messages differ):
 
-```go
+```oro
 try {
     ok(_) = os.WriteFile(path, data) else err(k) -> { print_line(kind_name(k)); 1 }
     ok(src) = os.ReadFile(path) else err(k) -> { print_line(kind_name(k)); 1 }
@@ -3223,7 +3223,7 @@ try {
 
 and with one handler for both, the shape every reader of `try … catch` knows:
 
-```go
+```oro
 try {
     ok(_) = os.WriteFile(path, data)
     ok(src) = os.ReadFile(path)
@@ -3283,7 +3283,7 @@ and every notation writes those three slots:
 ```
 TRY fine(x) == step(i, n) IN AGAIN(i + 1, acc + x)            \* D: the body follows IN
 ```
-```go
+```oro
 { try fine(x) = step(i, n); again(i + 1, acc + x) }           // J as drafted: the body is the rest of the block
 ```
 
@@ -3293,7 +3293,7 @@ means "the rest of this block is my body", which is how every binder in a statem
 ```lisp
 (let x (f 1) (g x))                                           ; T
 ```
-```go
+```oro
 { x = f(1); g(x) }                                            // J: g(x) is inside x's scope, written after it
 ```
 
@@ -3406,7 +3406,7 @@ IN  print(os.text_of(src)) ; 0
 J takes the same structure, in the shape its definitions already have (installment 1's J: a header
 of clauses, then `{` body `}`):
 
-```go
+```oro
 try ok(_)   = os.WriteFile(path, data) else err(k) -> { print_line(kind_name(k)); 1 },
     ok(src) = os.ReadFile(path)        else err(k) -> { print_line(kind_name(k)); 1 }
 {
@@ -3425,7 +3425,7 @@ try ok(_)   = os.WriteFile(path, data) else err(k) -> { print_line(kind_name(k))
 
 `count`'s `main`, the largest step, then reads
 
-```go
+```oro
 try ok(src) = os.ReadFile(av[1]) else err(k) -> { print_line("count: cannot read that file"); 0 }
 {
     … the program …
@@ -3540,7 +3540,7 @@ threaded by hand: `(again (insert m i (* i 10)) (+ i 1))`.
 **Finding 1. A tag is marked `#`, in patterns and in expressions.** The marked symbols are exactly
 C, the ones a pattern is built from:
 
-```go
+```oro
 try #fine(x) = step(i, n) { again(i + 1, acc + x) }            // J: a pattern, visibly
 case r { #some(v) -> v; #none -> 0 }                           // #none cannot be a binder
 fn step(i, n) { if i < n { #fine(i) } else { #failed(array{i, 1000 + i}) } }   // building data
@@ -3634,7 +3634,7 @@ CASE k OF os.'not_found  → "not-found"                                        
        [] os.'permission → "permission"
        [] os.'other(e)   → "other"
 ```
-```go
+```oro
 case k {                                                                        // J
     os.'not_found  -> "not-found"
     os.'exists     -> "exists"
@@ -3665,7 +3665,7 @@ walk(n) ==
       i > 5  → 'fine(acc)
    [] OTHER  → TRY 'fine(x) == step(i, n) IN AGAIN(i + 1, acc + x)
 ```
-```go
+```oro
 fn step(i, n) { if i < n { 'fine(i) } else { 'failed(array{i, 1000 + i}) } }   // J
 
 fn walk(n) {
@@ -3688,7 +3688,7 @@ fn walk(n) {
 ```
 LET primes == ⟨2, 3, 5, 7⟩  sq == [k ∈ 0..n-1 ↦ k * k]  IN  primes[0] + sq[n - 1]   \\ D
 ```
-```go
+```oro
 { primes = array{2, 3, 5, 7};  sq = array{k * k : k ∈ 0..n-1};  primes[0] + sq[n - 1] }   // J
 ```
 
@@ -3711,7 +3711,7 @@ LET m := map(8) IN                                                              
     [] OTHER → m[i] := i * 10 ; AGAIN(i + 1)) ;
   CASE m[2] OF 'some(v) → v [] 'none → 0
 ```
-```go
+```oro
 { var m := map(8)                                                               // J
   loop i = 0 {
       i >= n -> ()
@@ -3733,7 +3733,7 @@ LET m := map(8) IN                                                              
 digit_value(c ∈ 48..57 ∪ 97..122) ∈ 0..35 ==                                    \\ D
   IF c ≤ 57 THEN c - 48 ELSE c - 87
 ```
-```go
+```oro
 fn digit_value(c ∈ 48..57 | 97..122) (r ∈ 0..35) {                              // J
     if c <= 57 { c - 48 } else { c - 87 }
 }
@@ -3750,7 +3750,7 @@ fn digit_value(c ∈ 48..57 | 97..122) (r ∈ 0..35) {                          
 ```
 LET ⟨q, r⟩ == divmod(a, b) IN "q=" ∘ string_of(q) ∘ " r=" ∘ string_of(r)       \\ D
 ```
-```go
+```oro
 { (q, r) = divmod(a, b);  "q=" ++ string_of(q) ++ " r=" ++ string_of(r) }      // J
 ```
 
@@ -4059,7 +4059,7 @@ Ada's `in out`"), and in Ada **`in` is itself a mode**, the default, read-only:
 `procedure P (X : in Integer; Y : in out Integer; Z : out Integer)`. With Python's `in` for membership,
 a host declaration reads as three modes:
 
-```go
+```oro
 fn Sscan(str in String, a in Value inout, b in Value inout)      // Python's in
 fn Sscan(str ∈ String, a ∈ Value inout, b ∈ Value inout)         // ∈
 ```
@@ -4266,7 +4266,7 @@ equal has no spelling.
 f ∈ Π(x̄ ∈ {x̄ ∈ S̄ : φ}). {r ∈ U : ψ}, and the header writes exactly that, in the shape installment 1
 decided:
 
-```go
+```oro
 fn div(a ∈ Int, b ∈ Int) (r ∈ Int) where b != 0 ensure abs(r) <= abs(a) { a / b }     // J
 ```
 ```
@@ -4285,7 +4285,7 @@ div(a ∈ Int, b ∈ Int) (r ∈ Int) WHERE b ≠ 0 ENSURE |r| ≤ |a| == a ÷ b
 Sequential binders form a telescope (de Bruijn 1991; Martin-Löf's dependent sums): P is
 {x̄ : x₁ ∈ S₁ ∧ x₂ ∈ S₂(x₁) ∧ …}, so a later set may name an earlier parameter:
 
-```go
+```oro
 fn get(a ∈ Array(Int), i ∈ 0..len(a)-1) (Int) { a[i] }                                // J
 fn dot(p ∈ Array(F64), q ∈ Array(F64)) (F64) where len(q) == len(p) { … }
 ```
@@ -4371,7 +4371,7 @@ EncodedLen(n ∈ -4611686018427387904..4611686018427387903) (r ∈ Int)         
   ENSURE r = 2 * n  PURE
   == HOST expr "hex.EncodedLen(%s)" IMPORT "encoding/hex"
 ```
-```go
+```oro
 fn EncodedLen(n ∈ -4611686018427387904..4611686018427387903) (r ∈ Int)          // J
     ensure r == 2 * n  pure
 {
@@ -4395,7 +4395,7 @@ get(a ∈ Array(Int), i ∈ 0..Len(a)-1) (Int) == a[i]                          
 
 dot(p ∈ Array(F64), q ∈ Array(F64)) (F64) WHERE Len(q) = Len(p) == …
 ```
-```go
+```oro
 fn get(a ∈ Array(Int), i ∈ 0..len(a)-1) (Int) { a[i] }                          // J
 
 fn dot(p ∈ Array(F64), q ∈ Array(F64)) (F64) where len(q) == len(p) { … }
@@ -4415,7 +4415,7 @@ total(xs ∈ Array(0..1000)) (r ∈ Nat) ENSURE r = sum(xs, 0, Len(xs)) ==
       i ≥ Len(xs) → s
    [] OTHER       → AGAIN(i + 1, s + xs[i])
 ```
-```go
+```oro
 spec sum(a ∈ Array(Int), i ∈ Nat, j ∈ Nat) (Int) {                              // J
     if i >= j { 0 } else { a[i] + sum(a, i + 1, j) }
 }
@@ -4442,7 +4442,7 @@ PROOF IF k + 1 < j THEN ASSERT sum_last(a, k + 1, j) ELSE ⟨⟩
 \* in total's loop, the arm that goes round:
    [] OTHER → ASSERT sum_last(xs, 0, i + 1) ; AGAIN(i + 1, s + xs[i])
 ```
-```go
+```oro
 lemma sum_last(a ∈ Array(Int), k ∈ Nat, j ∈ 1..len(a)) where k < j              // J
     ensure sum(a, k, j) == sum(a, k, j - 1) + a[j - 1]
 {
@@ -4471,7 +4471,7 @@ find(xs ∈ Array(Int), k ∈ Int) (r ∈ -1..Len(xs)-1)                        
    [] xs[i] = k   → i
    [] OTHER       → AGAIN(i + 1)
 ```
-```go
+```oro
 fn find(xs ∈ Array(Int), k ∈ Int) (r ∈ -1..len(xs)-1)                           // J
     ensure (r == -1 ==> forall i ∈ 0..len(xs)-1 : xs[i] != k) && (r >= 0 ==> xs[r] == k)
 {
@@ -4710,7 +4710,7 @@ record x : A [= t] [↦ ρ] has theories.md §2's four cells, and they are the b
 **Finding 5. A variant is a set definition: a union of tagged sets.** ADR 0059 made a tag a value,
 `'name`. Then 'c(S) is the set {'c} × S, a tag alone is the singleton {'c}, and
 
-```go
+```oro
 export set os_error = 'not_found | 'exists | 'permission | 'other(error)          // J
 ```
 ```
@@ -4733,7 +4733,7 @@ EXPORT os_error == 'not_found ∪ 'exists ∪ 'permission ∪ 'other(error)     
 **Finding 6. An inclusion is an axiom, and only a model states one.** `implements T I₁ … Iₙ` is
 T ⊆ I₁ ∩ … ∩ Iₙ:
 
-```go
+```oro
 axiom NumError <= error                                                          // J
 axiom File <= Reader & Writer & Closer
 ```
@@ -4966,7 +4966,7 @@ EXPORT result(T, E) == 'ok(T) ∪ 'err(E)  SUCCESS 'ok  RELEVANT                
 
 EXPORT err_map(f, r) == CASE r OF 'ok(v) → 'ok(v) [] 'err(e) → 'err(f(e))
 ```
-```go
+```oro
 export set result(T, E) = 'ok(T) | 'err(E)  success 'ok  relevant              // J
 
 export fn err_map(f, r) {
@@ -5004,7 +5004,7 @@ classify(e) ==
     [] host.is_permission(e) → 'permission
     [] OTHER                 → 'other(e)
 ```
-```go
+```oro
 export set os_error = 'not_found | 'exists | 'permission | 'other(error)        // J
 
 fn classify(e) {
@@ -5070,7 +5070,7 @@ IsRegular(self ∈ FileMode) (Bool) PURE == HOST expr "%s.IsRegular()"
 ====
 ====
 ```
-```go
+```oro
 module go/io/fs {                                                               // J
     set DirEntry = host "fs.DirEntry"
     set FileInfo = host "fs.FileInfo"
@@ -5376,7 +5376,7 @@ which every editor Lean users use already provides.
 right side and the operands of the set operators are set positions, which the grammar knows without
 types. There `{1, 2, 3}` is an enumeration and `{x ∈ S : P}` a separation, so:
 
-```go
+```oro
 fn handle(method ∈ {"GET", "POST"}, code ∈ 100..599) (…) { … }                   // J
 set Evens = {n ∈ 0..100 : n % 2 == 0}
 set os_error = 'not_found ∪ 'exists ∪ 'permission ∪ 'other(error)
@@ -5572,7 +5572,7 @@ indexing (ADR 0050 marks indexing, `sizes[b]`).
 
 **Finding 1. Static parameters are a first parameter group, each with its set.**
 
-```go
+```oro
 fn AsType(E ⊆ error)(err ∈ error) (option(E))                                    // J
 ```
 ```
@@ -5610,7 +5610,7 @@ declaration over ADR 0030's `go.bytestring`, when a program asks.
 
 **Finding 4. The arrow is a λ's header without its body, and its domain is a telescope.**
 
-```go
+```oro
 fn SortStableFunc(E)(x ∈ Array(E) inout,                                         // J
                      cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (Int) pure) ()
 ```
@@ -5637,7 +5637,7 @@ fn SortStableFunc(E)(x ∈ Array(E) inout,                                      
 **Finding 5. A λ at the call site takes its claim from the parameter, and closes only over frozen
 values.**
 
-```go
+```oro
 slices.SortStableFunc(idx, fn(a, b) { sizes[b] - sizes[a] })                     // J
 ```
 
@@ -5675,7 +5675,7 @@ its `ensure` relates two values: on entry, x, and on exit, x'. An inout paramete
 (ADR 0052), so the function is a relation between a pre-state and a post-state, Lamport's action, and
 TLA+ writes the after-state primed:
 
-```go
+```oro
 ensure elems(x') == elems(x) && ∀ i ∈ 0..len(x)-2 : cmp(x'[i], x'[i + 1]) <= 0   // J
 ```
 
@@ -5753,7 +5753,7 @@ EXPORT main() ==
       CASE r OF result.'err(e) → ignore(e) ; fmt.Println("N is not a number:", av[1])
              [] result.'ok(u)  → show(want, av[2])
 ```
-```go
+```oro
 use go/os                                                                       // J
 use go/io/fs/DirEntry as de
 use go/io/fs/FileInfo as fi
@@ -5868,7 +5868,7 @@ SortStableFunc(E)(x ∈ Array(E) INOUT, cmp ∈ λ(a ∈ elems(x), b ∈ elems(x
   == HOST stmt "slices.SortStableFunc(%s, %s)" IMPORT "slices"
 ====
 ```
-```go
+```oro
 module go/slices {                                                              // J
     spec elems(E)(t ∈ Array(E)) (subsets(E)) { set { t[i] : i ∈ 0..len(t)-1 } }
 
@@ -5913,7 +5913,7 @@ is_a(E ⊆ error)(e) == CASE errors.AsType(E)(e) OF 'some(x) → TRUE [] 'none �
 
 fmt.Println(is_a(strconv.NumError)(e))
 ```
-```go
+```oro
 fn AsType(E ⊆ error)(err ∈ error) (option(E)) {                                 // J
     host expr "errors.AsType[%t1](%s)" import "errors" comma_ok
 }
@@ -5971,7 +5971,7 @@ K1 alone (`-until '**K2 '`): D 796 lexemes, J 802.
 hamza, 2026-10-15, on item 1: *"I agree about the semantics. But the spelling, I think it should reflect
 the semantics"*:
 
-```go
+```oro
 fn is_a(E \subseteq error) {
     fn(e) {
         case errors.AsType(E)(e) { … }
@@ -6010,7 +6010,7 @@ inclusion.
 
 A host declaration's body now sits in the inner λ, and its template names the outer binder:
 
-```go
+```oro
 fn AsType(E ⊆ error) {                                                           // J
     fn(err ∈ error) (option(E)) { host expr "errors.AsType[%t1](%s)" import "errors" comma_ok }
 }
@@ -6040,7 +6040,7 @@ result, the call writes the set.
 
 #### The declarations, rewritten
 
-```go
+```oro
 module go/errors {                                                              // J
     fn AsType(E ⊆ error) {
         fn(err ∈ error) (option(E)) { host expr "errors.AsType[%t1](%s)" import "errors" comma_ok }
@@ -6104,7 +6104,7 @@ Items 2–8 stand as written, item 2 with the inference rule above.
 
 hamza, 2026-10-15:
 
-```go
+```oro
 fn AsType(E \subseteq error) {
     fn(err \in error) (option(E)) {
         host expr "errors.AsType[" ++ E ++ "](" ++ "%s)" import "errors" comma_ok }
@@ -6113,7 +6113,7 @@ fn AsType(E \subseteq error) {
 
 and, *"a crazier one to keep the same shape"*:
 
-```go
+```oro
 fn AsType(E \subseteq error) {
     fn(err \in error) (option(E)) {
         host expr, import "errors", comma_ok {
@@ -6175,7 +6175,7 @@ that J writes nowhere else.
 
 #### Proposed: named splices in the quoted text
 
-```go
+```oro
 fn AsType(E ⊆ error) {                                                           // J
     fn(err ∈ error) (option(E)) { host expr "errors.AsType[${E}](${err})" import "errors" comma_ok }
 }
@@ -6614,7 +6614,7 @@ text_of(b) == host.text_of(b)
 Args() == host.Args()
 Getenv(k) == host.Getenv(k)
 ```
-```go
+```oro
 // os: the portable operating system, one definition over each host's cell      // J
 // (spec/errors.md §6, ADR 0040, oskinds-2026-10-06).
 //
@@ -6708,7 +6708,7 @@ EXPORT find_first(a ∈ Array(F64), k ∈ F64) (Int) ==
    [] go.`f>`(a[i], k)   → i
    [] OTHER              → AGAIN(go.`+`(i, 1))
 ```
-```go
+```oro
 use go                                                                          // J
 
 export fn find_first(a ∈ Array(F64), k ∈ F64) (Int) {
@@ -6747,7 +6747,7 @@ REPR -2^31..2^31-1 HOST "int32"
 REPR -2^63..2^63-1 WORD
 REPR 0..2^64-1 WORD
 ```
-```go
+```oro
 repr 0..2^8-1 host "byte"                                                       // J
 repr -2^7..2^7-1 host "int8"
 repr 0..2^16-1 host "uint16"

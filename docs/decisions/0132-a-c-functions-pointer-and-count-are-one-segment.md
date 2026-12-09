@@ -14,7 +14,7 @@ at two of one buffer (ADR 0084 item 6).
 
 kernel32's byte functions take a region as three parameters, its table, offset and count:
 
-```
+```oro
 fn WriteFile(h ∈ winnt.HANDLE, b ∈ Array(0..255), lo ∈ 0..2^63-1, n ∈ minwindef.DWORD, …) where lo + n <= len(b) {
     host expr call "WriteFile"(h, elem(b, lo), n, put, null) …
 ```
@@ -52,7 +52,7 @@ host's documentation, and the language states no frame law (ADR 0074 item 5). Th
    - `len(s)`, its length as the C integer of its position, the one form beyond C's own syntax,
      since a C array argument carries no length.
 
-   ```
+   ```oro
    fn WriteFile(h ∈ winnt.HANDLE, s ∈ Array(0..255)) (put ∈ minwindef.DWORD, r ∈ minwindef.BOOL) where len(s) <= 2^32-1 {
        host expr call WriteFile(h, s, len(s), &put, NULL) stdcall lib "kernel32"
    }

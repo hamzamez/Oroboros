@@ -15,7 +15,7 @@ ADR 0130's test: what a program cannot observe is representation, and goes in th
 what it can is meaning, and goes in the header. A Win32 `_Out_` parameter is declared as a cell,
 and the program writes the receiving cell at the call:
 
-```
+```oro
 fn GetClientRect(w ∈ windef.HWND, rc ∈ cell(windef.RECT)) (r ∈ minwindef.BOOL)   // var rc := zero(RECT); GetClientRect(w, rc)
 fn GetLocalTime(t ∈ cell(minwinbase.SYSTEMTIME)) (Bool)                          // (d, u) = GetLocalTime(out minwinbase.SYSTEMTIME)
 fn WriteFile(…, put ∈ cell(minwindef.DWORD)) (r ∈ minwindef.BOOL)                // WriteFile(h, b, lo, n, out minwindef.DWORD)
@@ -99,7 +99,7 @@ reader parses into the same terms.
 
 So:
 
-```
+```oro
 fn PtInRect(rc ∈ windef.RECT, pt ∈ windef.POINT) (r ∈ minwindef.BOOL) {
     host expr call PtInRect(&rc, pt) stdcall lib "user32"
 }

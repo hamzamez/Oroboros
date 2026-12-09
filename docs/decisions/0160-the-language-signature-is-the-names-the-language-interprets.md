@@ -29,7 +29,7 @@ the language's operations by name (`emit`'s `isOp`, which strips a module's qual
 definition windows keeps as a function (ADR 0113) stays in the residual under its own name.
 Measured on HEAD (d59f9d30):
 
-```
+```oro
 fn lt(a ∈ 0..100, b ∈ 0..100) (Bool) { a > b }
 … if lt(i, 5) { io.print_int(t[i]) } …        // t has five elements, i in 0..9
 ```

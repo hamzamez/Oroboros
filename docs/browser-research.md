@@ -88,7 +88,7 @@ and is not needed for the first program.
 
 In J as it is, with one new word, `kept`, and the names of a `browser/dom` module:
 
-```
+```oro
 use browser/dom
 set S = record { n ∈ 0..1000000 }
 
@@ -109,7 +109,7 @@ export fn main() {
 
 with, in `targets/browser/dom.oro`,
 
-```
+```oro
 set Element = host "Element"
 fn by_id(id ∈ String) (Option(Element)) { host expr "document.getElementById(${id})" }
 fn set_text(e ∈ Element, s ∈ String) (Element) { host stmt "${e}.textContent = ${s}" }

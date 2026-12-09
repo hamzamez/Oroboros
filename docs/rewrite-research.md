@@ -72,7 +72,7 @@ where today substitutes a read the prototype names.
 
 It also compiles 64 of the 109 differential cases for Go, all 64 right, and the rest fail at what it does not have. And four programs today's compiler refuses, each for a rule of the state translation:
 
-```
+```oro
 fn counter(step) { var n := 0
     bump = fn(k) { n := (n + k * step) mod 97; n }       // refused: "a function that mentions a cell (n)"
     a = bump(1); b = bump(2); a * 100 + b }

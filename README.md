@@ -8,7 +8,7 @@ overflow, a claim about a value) is refused before it runs.
 
 ## A first program
 
-```
+```oro
 use io
 
 fn fib(n ∈ 0..1000) (0..) {
@@ -28,14 +28,14 @@ JVM, and on Windows, which has none, in numbers written in this language.
 
 > **Status: a working compiler, not a release.** Every claim on this page was measured or run, and
 > each number links to the measurement. The language still changes; nothing is versioned, and there
-> is no package manager and no editor support.
+> is no package manager. An editor highlights it (below).
 
 ## The book
 
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 1,706 blocks across 25 chapters, is compiled and run by the check, and a chapter
+example in it, 1,713 blocks across 25 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |
@@ -71,6 +71,12 @@ that stops saying what the compiler gives fails it.
 | 22 | [A whole program](docs/book/22-whole.md) | one real program, read from its first line to its last |
 | 23 | [Counting words](docs/book/23-words.md) | a program that collects: a map and a sort |
 | 24 | [A text editor](docs/book/24-window.md) | a program that waits: a window, its messages and what it remembers |
+
+## In an editor
+
+The **[Oroboros extension for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=hamzamez.oroboros)**
+highlights `.oro` files and, in Markdown, blocks fenced ` ```oro `, as every block of Oroboros in this
+repository is.
 
 ## What the language is
 

@@ -66,7 +66,7 @@ measurements in §10 were taken on this machine: LLVM 23.1.4, Go 1.27, JDK 17, N
 
 ### 1.1 What a program writes today
 
-```
+```oro
 // examples/native/dot-go.oro
 fn sum(v) {
     loop acc = 0.0, i = 0 {
@@ -936,7 +936,7 @@ F(p, lo, hi) holds the subnormals too: they are the elements with e = lo and a s
 
 ### 18.2 Money: decimals, with no float in sight
 
-```
+```oro
 use num
 set Price = num.D(2, 0..10^9)
 set Total = num.D(2, 0..10^16)
@@ -958,7 +958,7 @@ fn with_tax(t ∈ Total) (Total) { round(Total, t * 1.0825, 'away) }   // to the
 
 ### 18.3 A dot product, exact inside and rounded once
 
-```
+```oro
 fn dot(a ∈ Array(F64), b ∈ Array(F64)) (F64) where len(a) == len(b) {
     round(F64, loop i = 0, s = 0 {
         i < len(a) -> again(i + 1, s + a[i] * b[i])
@@ -979,7 +979,7 @@ fn dot(a ∈ Array(F64), b ∈ Array(F64)) (F64) where len(a) == len(b) {
 
 ### 18.4 The same dot product, as Go and C compute it
 
-```
+```oro
 fn dot_ieee(a ∈ Array(F64 ∩ -1e100..1e100), b ∈ Array(F64 ∩ -1e100..1e100)) (F64) where len(a) == len(b) {
     round(F64) {
         loop i = 0, s = 0 {
@@ -1004,7 +1004,7 @@ fn dot_ieee(a ∈ Array(F64 ∩ -1e100..1e100), b ∈ Array(F64 ∩ -1e100..1e10
 
 **A geometric predicate** (Shewchuk's orientation test):
 
-```
+```oro
 set P = F64 ∩ -1e100..1e100
 fn orient(ax ∈ P, ay ∈ P, bx ∈ P, by ∈ P, cx ∈ P, cy ∈ P) (-1..1) {
     d = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
@@ -1018,7 +1018,7 @@ fn orient(ax ∈ P, ay ∈ P, bx ∈ P, by ∈ P, cx ∈ P, cy ∈ P) (-1..1) {
 
 **A hypotenuse**:
 
-```
+```oro
 fn hypot(x ∈ F64 ∩ -1e300..1e300, y ∈ F64 ∩ -1e300..1e300) (F64) {
     round(F64, sqrt(x * x + y * y))
 }
@@ -1030,7 +1030,7 @@ fn hypot(x ∈ F64 ∩ -1e300..1e300, y ∈ F64 ∩ -1e300..1e300) (F64) {
 
 ### 18.6 FP8 and FP4 in a mixed-precision kernel
 
-```
+```oro
 fn quantize(v ∈ F32) (E4M3) { round(E4M3, v, 'sat) }       // OCP's satfinite: total, no obligation
 
 fn qdot(w ∈ Array(E4M3), x ∈ Array(BF16), scale ∈ F32) (F32) where len(w) == len(x) {
@@ -1076,7 +1076,7 @@ host's own operation, Tier 2, as `go./` is today.
 
 ### 19.2 Go
 
-```
+```oro
 // targets/go/go.oro: which sets this host holds natively, as for 0..255 and the word
 repr F(53, -1022, 1023) host "float64"
 repr F(24, -126, 127) host "float32"
@@ -1122,7 +1122,7 @@ algorithm (CORE-MATH's, ported) written in the language. A program that wants Go
 
 ### 19.3 LLVM (the windows target's Σ_LLVM, ADR 0080 item 7)
 
-```
+```oro
 repr F(53, -1022, 1023) host "double"
 repr F(24, -126, 127) host "float"
 repr F(11, -14, 15) host "half"
@@ -1166,7 +1166,7 @@ ring, so the flags and the poison never become visible. `sitofp` states an exact
 
 ### 19.4 JavaScript, where the host lacks a primitive
 
-```
+```oro
 repr F(53, -1022, 1023) host "number"
 repr F(24, -126, 127) host "Float32Array"      // a table of F32, as Uint8Array is of 0..255
 module js {

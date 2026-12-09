@@ -29,7 +29,7 @@ TinyRetroPad asks its edit control to tell it when the caret moves. The control 
 address of an `NMHDR`, whose `code` says which notification it is. The language cannot read it, so the program asks the
 control for one kind of notification only, and takes any WM_NOTIFY to be it (`examples/trp/window.oro:247`):
 
-```go
+```oro
         m == wm_notify -> { caret_shown(s); 0 }
 ```
 
@@ -85,7 +85,7 @@ triple is a message of k, and it is this activation's.
 
 `windowsx.h`'s way, and cgo's: the target declares `notice(l)` and `listview(l)`.
 
-```go
+```oro
         m == 78 -> {
             n = lent.notice(l)
             if n.code == 2^32 - 101 {               // LVN_ITEMCHANGED
@@ -101,7 +101,7 @@ It runs and prints 2. So do these compile, each with one thing changed:
 ```go
             n = lent.notice(1234567)                // exit 0xc0000005
 ```
-```go
+```oro
         m == 78 || m == 5 -> { n = lent.notice(l)   // WM_SIZE's l is a width and a height: exit 0xc0000005
 ```
 ```go
@@ -115,7 +115,7 @@ The last is the worst: no crash. This is what finding 213 closed, with a name.
 
 A handle is a host type with no arithmetic, so nothing makes one (ADR 0146). Let the procedure's `l` be a `LENT`.
 
-```go
+```oro
 fn step(s ∈ S inout, h ∈ HWND, m ∈ UINT, w ∈ WPARAM, l ∈ LENT) (LRESULT)
 ```
 
@@ -131,7 +131,7 @@ It states neither fact. Making it second-class, so that it may not be stored, wo
 ADR 0190 item 2's composition: a claim over a set the host has not is given f̂ = s ∘ f ∘ r, the host's encodings composed around
 the program's function. Here r is the decoding, done once, before the procedure runs:
 
-```go
+```oro
 pub set Event = 'itemchanged(lent.NMLISTVIEW) ∪ 'other
 
     case event.event(m, l) {
@@ -160,7 +160,7 @@ What it costs is elsewhere:
 State both facts as one, **a predicate nobody can compute**: `message(m, w, l)`, "this triple is the message of this activation". It is
 assumed of the procedure's parameters, by its claim, and nothing else gives it. Each reader asks for it and for its own number:
 
-```go
+```oro
     set WNDPROC = fn(h ∈ HWND, m ∈ UINT, w ∈ WPARAM, l ∈ LPARAM) (r ∈ LRESULT) where message(m, w, l)
 
     fn notice(m, w, l) (NMHDR) where message(m, w, l) && m == 78 ensure r.code == 2^32 - 101 ⇒ changed(l)
@@ -170,7 +170,7 @@ assumed of the procedure's parameters, by its claim, and nothing else gives it. 
 
 The program is C's, and the guards it already writes are the proofs:
 
-```go
+```oro
         m == 36 -> {
             mm = lent.minmax(m, w, l)
             lent.set_minmax(m, w, l, mm with { ptMinTrackSize : record { x : 400, y : mm.ptMinTrackSize.y } })

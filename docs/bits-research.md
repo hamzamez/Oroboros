@@ -241,7 +241,7 @@ for _, c := range data {
 
 In the language, with π₆₄ written where the wrap happens:
 
-```
+```oro
 offset64 = 14695981039346656037
 prime64 = 1099511628211        // 2^40 + 435
 
@@ -261,7 +261,7 @@ inside the word (ADR 0019).
 
 ### 2.2 FNV-1a, 32 bits
 
-```
+```oro
 fn fnv1a32(data ∈ Array(0..255)) (0..2^32-1) {
     loop i = 0, h = 2166136261 {
         i < len(data) -> again(i + 1, ((h ⊕ data[i]) * 16777619) mod 2^32)
@@ -284,7 +284,7 @@ for _, v := range p {
 return ^crc
 ```
 
-```
+```oro
 fn crc32(tab ∈ Array(0..2^32-1), p ∈ Array(0..255)) (0..2^32-1) {
     mask = 2^32 - 1
     c = loop i = 0, crc = mask {                         // ^0 in 32 bits
@@ -302,7 +302,7 @@ Every operation is exact on ℤ and stays in [0, 2³²): xor and and of naturals
 
 The table:
 
-```
+```oro
 fn crc_table() (Array(0..2^32-1)) {
     array { loop j = 0, c = k {
                 j < 8 -> again(j + 1, if (c & 1) == 1 { 3988292384 ⊕ (c >> 1) } else { c >> 1 })
@@ -316,7 +316,7 @@ B6. This is 𝔽₂[x] arithmetic (§1.4) written with xor and shifts on natural
 
 ### 2.4 A bit set
 
-```
+```oro
 fn sieve_bits(n ∈ 2..2^20) (Nat) {
     var w := array { 0 : k ∈ 0..n/64 }                   // n bits in ⌈n/64⌉ words
     ...  w[j >> 6] := w[j >> 6] | (1 << (j & 63))        // set bit j
@@ -329,7 +329,7 @@ words never leave U₆₄ and nothing wraps. The facts the analysis needs are th
 
 ### 2.5 SplitMix64 (Steele, Lea and Flood, OOPSLA 2014): the ring, with shifts
 
-```
+```oro
 fn splitmix64(x ∈ 0..2^64-1) ((0..2^64-1, 0..2^64-1)) {
     s = (x + 11400714819323198485) mod 2^64              // 0x9E3779B97F4A7C15
     z1 = ((s ⊕ (s >> 30)) * 13787848793156543929) mod 2^64
@@ -345,7 +345,7 @@ needs the product exactly: it is refused unless proven inside the word.
 
 ### 2.6 xorshift64 (Marsaglia, JSS 2003)
 
-```
+```oro
 fn xorshift64(x ∈ 1..2^64-1) (1..2^64-1) {
     a = (x ⊕ (x << 13)) mod 2^64
     b = a ⊕ (a >> 7)
@@ -360,7 +360,7 @@ would write.
 
 ### 2.7 SHA-256's Σ₀: rotations
 
-```
+```oro
 fn rotr32(x ∈ 0..2^32-1, k ∈ 1..31) (0..2^32-1) { (x >> k) | ((x << (32 - k)) mod 2^32) }
 fn big_sigma0(a ∈ 0..2^32-1) (0..2^32-1) { rotr32(a, 2) ⊕ rotr32(a, 13) ⊕ rotr32(a, 22) }
 ```
@@ -371,7 +371,7 @@ fn big_sigma0(a ∈ 0..2^32-1) (0..2^32-1) { rotr32(a, 2) ⊕ rotr32(a, 13) ⊕ 
 
 ### 2.8 Win32: flags, packed fields, and one signed residue
 
-```
+```oro
 WS_OVERLAPPEDWINDOW = 13565952                           // 0x00CF0000, a union of six flags
 
 fn rgb(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..2^24-1) { r | (g << 8) | (b << 16) }
@@ -420,7 +420,7 @@ whether it gets a name.
 
 FNV-1a (§2.1) cannot be written portably. On Go it can be written with target-native names:
 
-```
+```oro
 use go
 fn step(h ∈ 0..2^64-1, b ∈ 0..255) (0..2^64-1) { go.u64*(go.`^`(h, b), 1099511628211) }
 ```
@@ -678,7 +678,7 @@ Each written as FNV-1a's step, and judged on fit, portability, what the analysis
 
 ### A. Host names only (today)
 
-```
+```oro
 fn step(h ∈ 0..2^64-1, b ∈ 0..255) (0..2^64-1) { go.u64*(go.`^`(h, b), 1099511628211) }
 ```
 
@@ -688,7 +688,7 @@ escape every host already has.
 
 ### B. The Boolean operations on ℤ, and π_n (recommended)
 
-```
+```oro
 fn step(h ∈ 0..2^64-1, b ∈ 0..255) (0..2^64-1) { ((h ⊕ b) * 1099511628211) mod 2^64 }
 ```
 
@@ -703,7 +703,7 @@ fn step(h ∈ 0..2^64-1, b ∈ 0..255) (0..2^64-1) { ((h ⊕ b) * 1099511628211)
 
 ### C. A sort Bits(n)
 
-```
+```oro
 fn step(h ∈ Bits(64), b ∈ Bits(8)) (Bits(64)) { (h ⊕ zext(64, b)) * bits(64, 1099511628211) }
 ```
 
@@ -720,7 +720,7 @@ fn step(h ∈ Bits(64), b ∈ Bits(8)) (Bits(64)) { (h ⊕ zext(64, b)) * bits(6
 
 ### D. Wrapping by declared set (Go's and Rust's model)
 
-```
+```oro
 fn step(h ∈ U64, b ∈ 0..255) (U64) { (h ⊕ b) * 1099511628211 }    // `*` wraps because h ∈ U64
 ```
 
@@ -729,7 +729,7 @@ because it is what every reader of Go expects, and the "Why not" must say so.
 
 ### E. Wrapping operators (Zig's `+%`, Swift's `&+`)
 
-```
+```oro
 fn step(h ∈ 0..2^64-1, b ∈ 0..255) (0..2^64-1) { (h ⊕ b) *%64 1099511628211 }
 ```
 

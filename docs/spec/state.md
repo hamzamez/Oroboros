@@ -43,7 +43,7 @@ term ::= name | integer | numeral | string | true | false
 A file is a theory named by its path ([ADR 0064](../decisions/0064-a-file-is-a-theory-and-a-declaration-is-a-header-and-one-body.md),
 j.md §2.1–2.2). Its declarations:
 
-```go
+```oro
 use go/os                            // an import, its alias the path's last segment
 use result as r                      // or one given
 module companion { … }               // a child module

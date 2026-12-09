@@ -52,7 +52,7 @@ JavaScript, the JVM and windows:
 - **`TestATrimmedLengthNeedsItsLoopsThresholds`**: the length of a table without its trailing
   zeros,
 
-  ```
+  ```oro
   loop i = 0, last = -1 {
       i >= len(a) -> last + 1
       else -> again(i + 1, if a[i] != 0 { i } else { last })

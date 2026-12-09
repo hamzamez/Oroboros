@@ -185,7 +185,7 @@ hello from oroboros
 
 ```bash
 go run ./cmd/build -target=windows -o stein.exe examples/big/stein.oro   # Stein's gcd over Fibonacci numbers
-go run ./cmd/build -target=browser -o counter.mjs examples/browser/counter.oro   # then open examples/browser/counter.html
+go run ./cmd/build -target=browser -o counter.mjs examples/page/counter.oro   # then open examples/page/counter.html
 go run ./cmd/portable examples/io/wc.oro       # which platforms accept a program, and why the others refuse
 go run ./cmd/oro -target=go examples/native/dot.oro   # what a program is staged to, read back as the language
 go run docs/book/check.go docs/book/12-records.md     # re-run one chapter's examples

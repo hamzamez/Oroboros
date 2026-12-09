@@ -3,7 +3,7 @@
 // for the whole run, and every function that names it shares it. The page is the author's,
 // counter.html beside this file, which loads what the build writes:
 //
-//   build -target=browser -o counter.mjs examples/browser/counter.oro
+//   build -target=browser -o counter.mjs examples/page/counter.oro
 use browser
 use browser/document
 use browser/Node

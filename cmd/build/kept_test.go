@@ -185,7 +185,7 @@ export fn main() {
 	}
 }
 
-// THE COUNTER IN A BROWSER (examples/browser/counter.oro): built, its page's module put
+// THE COUNTER IN A BROWSER (examples/page/counter.oro): built, its page's module put
 // inline, since Chrome loads no module from a file, its buttons clicked in the page, and
 // the document Chrome then has. Where Chrome is not installed, Node's page is the test
 // (TestAKeptFunctionsStateIsTheEntryPoints).
@@ -196,14 +196,14 @@ func TestTheCounterInABrowser(t *testing.T) {
 	}
 	dir := t.TempDir()
 	mod := filepath.Join(dir, "counter.mjs")
-	if err := run("../../targets", "../../examples/browser/counter.oro", "browser", mod, "../../lib", false, false, ""); err != nil {
+	if err := run("../../targets", "../../examples/page/counter.oro", "browser", mod, "../../lib", false, false, ""); err != nil {
 		t.Fatal(err)
 	}
 	code, err := os.ReadFile(mod)
 	if err != nil {
 		t.Fatal(err)
 	}
-	page, err := os.ReadFile("../../examples/browser/counter.html")
+	page, err := os.ReadFile("../../examples/page/counter.html")
 	if err != nil {
 		t.Fatal(err)
 	}

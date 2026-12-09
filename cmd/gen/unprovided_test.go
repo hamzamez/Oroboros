@@ -9,7 +9,7 @@ import (
 // A HOST THE TARGET HAS NOT (the book's finding 163): the browser's counter on Go is refused for what Go has not, and
 // not for its cell. And a named claim at a definition's parameter (162) is refused with the arrow to write.
 func TestAHostTheTargetHasNot(t *testing.T) {
-	text, err := os.ReadFile("../../examples/browser/counter.oro")
+	text, err := os.ReadFile("../../examples/page/counter.oro")
 	if err != nil {
 		t.Fatal(err)
 	}

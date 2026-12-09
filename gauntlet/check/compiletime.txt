@@ -37,10 +37,6 @@ examples/big/stein.oro go 500
 examples/big/stein.oro browser 187
 examples/big/stein.oro java 281
 examples/big/stein.oro windows 131234
-examples/browser/counter.oro go 218
-examples/browser/counter.oro browser 46
-examples/browser/counter.oro java 62
-examples/browser/counter.oro windows 93
 examples/callbacks/allwindows.oro go 156
 examples/callbacks/allwindows.oro browser 78
 examples/callbacks/allwindows.oro java 46
@@ -432,6 +428,10 @@ examples/os/wc.oro go 3546
 examples/os/wc.oro browser 78
 examples/os/wc.oro java 31
 examples/os/wc.oro windows 140
+examples/page/counter.oro go 125
+examples/page/counter.oro browser 31
+examples/page/counter.oro java 62
+examples/page/counter.oro windows 62
 examples/pe/pe.oro go 4125
 examples/pe/pe.oro browser 31
 examples/pe/pe.oro java 2953

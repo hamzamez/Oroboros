@@ -36,6 +36,6 @@ an opaque unknown (namedset). The 438 declarations at their unknowns named none 
 ## Paid and bought
 
 - **Test time**: 0.5 s in the compiler step.
-- **Lines**: the test 150, its two layers written to a temporary directory, since a directory named for a target is not reliably a layer (`examples/browser/counter.oro` is a program) and the J corpus reads every committed file as a program or a model. No compiler line changed.
+- **Lines**: the test 150, its two layers written to a temporary directory, since a directory named for a target is not reliably a layer (`examples/browser/counter.oro` was a program, and four programs beside it were refused for the browser by it: [pagelayer](pagelayer-2026-12-09.md)) and the J corpus reads every committed file as a program or a model. No compiler line changed.
 - **Not built**: the check at load. A target is data loaded by every compile, and 0.1 s a target each time is paid for
   nothing the test does not already decide once.

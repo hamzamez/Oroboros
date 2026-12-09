@@ -137,17 +137,6 @@
    note: gen-main: 453 operation(s) or conversion(s) in the unsigned word
    note: gen-run: 37 of 37 integer operations bounded; 4 of 6 loop(s) proven terminating
    note: gen-main: 61 of 61 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/browser/counter.oro go refused
-   gen: examples/browser/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
-== examples/browser/counter.oro browser emitted c94b4699f80eab0432f7c00ad7ed77658a5efe99b96c3cd46dfc1229314689e3
-   note: gen-main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/browser/counter.oro java refused
-   gen: examples/browser/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
-== examples/browser/counter.oro windows refused
-   gen: examples/browser/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/callbacks/allwindows.oro go refused
    gen: examples/callbacks/allwindows.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
@@ -275,7 +264,8 @@
    gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/dot.oro browser refused
-   gen: examples\browser\counter.oro: line 36: "export" begins no form of a target file
+   gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/dot.oro java refused
    gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
@@ -343,7 +333,8 @@
 == examples/hello.oro go emitted 76bcc3555602e66bfee3c80e4a58d6021b99ba9309aa00196f63e3b57160a474
    note: gen-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/hello.oro browser refused
-   gen: examples\browser\counter.oro: line 36: "export" begins no form of a target file
+   gen: examples/hello.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/hello.oro java refused
    gen: examples/hello.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
@@ -723,7 +714,8 @@
    gen: examples/modules.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/modules.oro browser refused
-   gen: examples\browser\counter.oro: line 36: "export" begins no form of a target file
+   gen: examples/modules.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/modules.oro java refused
    gen: examples/modules.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
@@ -1178,6 +1170,17 @@
 == examples/os/wc.oro windows refused
    gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
+== examples/page/counter.oro go refused
+   gen: examples/page/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
+== examples/page/counter.oro browser emitted c94b4699f80eab0432f7c00ad7ed77658a5efe99b96c3cd46dfc1229314689e3
+   note: gen-main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/page/counter.oro java refused
+   gen: examples/page/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
+== examples/page/counter.oro windows refused
+   gen: examples/page/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/pe/pe.oro go emitted 7cd40518d4b90a95eb7b32a40067875fe11e67f371a5e47526766fbafcfcaf92
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 106 of 106 integer operations bounded; 7 of 7 loop(s) proven terminating
@@ -1196,7 +1199,8 @@
    gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/smooth.oro browser refused
-   gen: examples\browser\counter.oro: line 36: "export" begins no form of a target file
+   gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/smooth.oro java refused
    gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.

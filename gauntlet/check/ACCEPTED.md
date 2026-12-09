@@ -8698,3 +8698,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/map/words.oro windows`
 - emitted text changed — `examples/native/generic-win.oro windows`
 - emitted text changed — `examples/native/wordcount-win.oro windows`
+
+## 2026-12-09 — on 05757286, with uncommitted changes
+
+**Reason:** examples/browser/counter.oro moved to examples/page: a directory named for a target beside a program is its layer, and four programs in examples/ were refused for the browser since 11-30 (pagelayer-2026-12-09)
+
+1103 runs: 744 emitted, 359 refused; 5285 of 5287 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- source removed — `examples/browser/counter.oro browser`
+- source removed — `examples/browser/counter.oro go`
+- source removed — `examples/browser/counter.oro java`
+- source removed — `examples/browser/counter.oro windows`
+- compiler output changed — `examples/dot.oro browser`
+- compiler output changed — `examples/hello.oro browser`
+- compiler output changed — `examples/modules.oro browser`
+- new source — `examples/page/counter.oro browser`
+- new source — `examples/page/counter.oro go`
+- new source — `examples/page/counter.oro java`
+- new source — `examples/page/counter.oro windows`
+- compiler output changed — `examples/smooth.oro browser`

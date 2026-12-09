@@ -13,7 +13,7 @@ import (
 // slot was loaded and the load left unread: the browser's counter, whose up(n ∈ 0..1000 inout) owes its cell's set since the
 // cell rule (TestWhatACellIsLeftHoldingIsClaimed), printed `(genMain_slot1_0);` before each click's read.
 func TestAClaimedCallReadsOnlyWhatItsEnsureNames(t *testing.T) {
-	b, err := os.ReadFile("../../examples/browser/counter.oro")
+	b, err := os.ReadFile("../../examples/page/counter.oro")
 	if err != nil {
 		t.Fatal(err)
 	}

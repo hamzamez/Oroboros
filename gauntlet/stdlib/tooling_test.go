@@ -369,21 +369,21 @@ var measuredOn = map[string][2]string{
 var published = map[string][]string{
 	"go": { // gomethods, interfaces.md §5, coercion, structlit, surveys-2026-09-10
 		"CALLABLE SURFACE (func + method): 4932",
-		"declarable as a (prim …): 4331 87.8%",
-		"usable by a program: 2983 60.5%", // aliases resolved, manifests in release order (ls-2026-10-20)
-		"method 3098 total 2862 declarable (92.4%) 1674 usable (54.0%)",
+		"declarable as a (prim …): 4351 88.2%", // a Go array a table of a fixed length (fixedtable-2026-12-09),
+		"usable by a program: 3007 61.0%",      // aliases resolved, manifests in release order (ls-2026-10-20)
+		"method 3098 total 2867 declarable (92.5%) 1683 usable (54.3%)",
 		"HOST TYPES A PROGRAM CAN OBTAIN: 566",
 		"1646 candidate edges, 1461 accepted by the host",
-		"701 struct types; 460 get a generated constructor",
-		"238 have no exported field and get NOTHING",
+		"701 struct types; 461 get a generated constructor",
+		"237 have no exported field and get NOTHING",
 		"52 types have BOTH",
-		"USABLE GOES 2721 -> 2983 (+262)",
+		"USABLE GOES 2745 -> 3007 (+262)",
 		// gostd-utf8-2026-09-13. A constant is a zero-argument pure prim whose
 		// result is its own exact range, and these are what refuses the rest.
 		"CONSTANTS: 2989 exported, 509 declarable", // +5 in the word or U: ADR 0026
 		"constant of a named type 2430",
 		"integer constant whose value is per-platform 50",
-		"emitted 5279 primitives", // an alias's two receivers one module (golib-json-2026-11-28)
+		"emitted 5300 primitives", // an alias's two receivers one module (golib-json-2026-11-28)
 	},
 	"win32": { // win32-2026-09-08, win32enum-2026-09-11, structval-2026-09-12; the universe
 		// grew by 802 when the parser read STDAPI's shell and utility siblings and
@@ -1558,29 +1558,12 @@ var handDeclared = []handEntry{
 		"go/sort.Search": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/sort.Find":   "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
-	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, map[string]string{
-		"go/crypto/md5.Sum": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-	}, nil, nil},
-	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
-		"go/crypto/sha1.Sum": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-	}, nil, nil},
-	{"go", "targets/go", "crypto/sha256.oro", []string{"go/crypto/sha256"}, nil, false, map[string]string{
-		"go/crypto/sha256.Sum256": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-		"go/crypto/sha256.Sum224": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-	}, nil, nil},
-	{"go", "targets/go", "crypto/sha512.oro", []string{"go/crypto/sha512"}, nil, false, map[string]string{
-		"go/crypto/sha512.Sum512":     "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-		"go/crypto/sha512.Sum384":     "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-		"go/crypto/sha512.Sum512_224": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-		"go/crypto/sha512.Sum512_256": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-	}, nil, nil},
-	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, map[string]string{
-		"go/crypto/sha3.Sum224": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-		"go/crypto/sha3.Sum256": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-		"go/crypto/sha3.Sum384": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-		"go/crypto/sha3.Sum512": "a fixed-size array result, [k]uint8, which the survey cannot spell, declared as its slice",
-	}, nil, nil},
+	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/sha256.oro", []string{"go/crypto/sha256"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/sha512.oro", []string{"go/crypto/sha512"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/hmac.oro", []string{"go/crypto/hmac"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{
@@ -3053,15 +3036,11 @@ func underlyingResult(word core.Word, hostTg *emit.Target, h emit.Prim, hand, ho
 	if !ok || !rangeWithin(word, hand, u) {
 		return false
 	}
-	if h.Kind == "stmt" {
-		return true // a statement's value is its argument, the program's own integer
-	}
-	for _, conv := range []string{"int(", "int64(", "int32(", "uint32(", "uint64("} {
-		if strings.Contains(h.Form, conv) {
-			return true
-		}
-	}
-	return false
+	// THE CONVERSION IS THE PRINTER'S (hosttype-2026-11-27): a result declared as an integer range is received in the host's
+	// type and converted to the program's integer, a single result wrapped and each of several converted after the call, so
+	// a template need not write `int(…)` itself (fixedtable-2026-12-09: time's Date and ParseDuration lost their closures). What
+	// the rule decides is the set: the declared range inside the named type's.
+	return true
 }
 
 // PlantUnderlyingResultAny accepts any result where the host returns a named

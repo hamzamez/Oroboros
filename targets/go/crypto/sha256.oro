@@ -14,10 +14,10 @@ module go/crypto/sha256 {
     pub Size224 ∈ set { 28 } = host "sha256.Size224" import "crypto/sha256"
     pub BlockSize ∈ set { 64 } = host "sha256.BlockSize" import "crypto/sha256"
     pub fn Sum256(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 {
-        host expr "func(a [32]byte) []byte { return a[:] }(sha256.Sum256(${data}))" import "crypto/sha256"
+        host expr "sha256.Sum256(${data})[:]" import "crypto/sha256"
     }
     pub fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 {
-        host expr "func(a [28]byte) []byte { return a[:] }(sha256.Sum224(${data}))" import "crypto/sha256"
+        host expr "sha256.Sum224(${data})[:]" import "crypto/sha256"
     }
     pub fn New() (`go/hash`.Hash) { host expr "sha256.New()" import "crypto/sha256" }
     pub fn New224() (`go/hash`.Hash) { host expr "sha256.New224()" import "crypto/sha256" }

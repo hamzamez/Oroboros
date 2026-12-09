@@ -135,7 +135,7 @@ module go/time {
         host expr "time.ParseInLocation(${layout}, ${value}, ${loc})" import "time"
     }
     pub fn ParseDuration(s ∈ bytestring) (result.result(-2^63..2^63-1, error)) pure {
-        host expr "func() (int64, error) { d, err := time.ParseDuration(${s}); return int64(d), err }()" import "time"
+        host expr "time.ParseDuration(${s})" import "time"
     }
 
     // ------------------------------------------------------------ locations
@@ -218,7 +218,7 @@ module go/time {
         pub fn Compare(self ∈ Time, u ∈ Time) (-1..1) pure { host expr "${self}.Compare(${u})" }
         // The calendar's fields at the presentation.
         pub fn Date(self ∈ Time) (Word × 1..12 × 1..31) pure {
-            host expr "func(y int, m time.Month, d int) (int, int, int) { return y, int(m), d }(${self}.Date())" import "time"
+            host expr "${self}.Date()" import "time"
         }
         pub fn Clock(self ∈ Time) (0..23 × 0..59 × 0..59) pure { host expr "${self}.Clock()" }
         pub fn Year(self ∈ Time) (Word) pure { host expr "${self}.Year()" }

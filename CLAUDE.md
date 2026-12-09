@@ -133,7 +133,7 @@ freq's claims' prover, 44%): ~~first an instance stored once a machine~~ done ([
 a disk store keyed by the build ID, the target's digest, the faults and switches, each entry with the modules its build read;
 the 3ⁿ program 26.9 → 2.4 s warm, the slowest tests 2.2×); Houdini's variable-grained cone set down, not exact
 (compiletime-research §5: the candidates' language is not closed under projection; a net would keep verdicts for at most 12% of
-freq); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method (begun: [golibimage](gauntlet/results/golibimage-2026-12-09.md), image, image/color and image/png by a Mandelbrot PNG; then, hamza 2026-12-09, "research note then build": a Go array `[N]T` at a host boundary, the 12 closure templates of an array result, the set of tables of a fixed length); 3. Q, `-timing`
+freq); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method (begun: [golibimage](gauntlet/results/golibimage-2026-12-09.md), image, image/color and image/png by a Mandelbrot PNG; then, hamza 2026-12-09, "research note then build": ~~a Go array `[N]T` at a host boundary~~ done ([fixedtable](gauntlet/results/fixedtable-2026-12-09.md): the slice of its bound call, the 12 closures gone, `rand.NewChaCha8` declared, the survey spelling `[N]T` as a table); 3. Q, `-timing`
 before the next assessment. Deliberately not next: a target's claims checked by a test (13.5% of twosum's compile with the
 realizations' staging, decided once a compile already, and per constant since keystride), TinyRetroPad's template as data, a
 kept definition returning a table, `decimal` of a constant integer, K(ℕ\*)'s memo by plant, `sort.by`'s `ensure`, G3's two
@@ -1047,7 +1047,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   shrinks from both ends; 8 msort's (`examples/logic/msort.oro`, four targets), its width doubled to at most n and its
   run position moved to the next run's end, measures size-change termination does not see; 2 `pe`'s; TinyRetroPad's message loop, whose end is Windows'; and 5 others (`shape`, `sieve-js`,
   `factorials`, `inz`'s `decimal`, `u128`). A program refused counts the entry points decided before its refusal. Both counts are pinned by `cmd/check`.
-- **Host APIs** (surveys, declarable / usable): Go 87.8% / 60.5%, the JVM 81.4% / 60.9%, Win32 91.2%
+- **Host APIs** (surveys, declarable / usable): Go 88.2% / 61.0% (87.8% / 60.5% before a Go array was a table of a fixed length, fixedtable-2026-12-09), the JVM 81.4% / 60.9%, Win32 91.2%
   declarable and 30.4% callable and linkable by today's model, 35.4% callable, 46.2% if every struct were
   declared (12,444 entry points, hostpin-2026-12-01, a function pointer counted since callbacks-2026-11-20,
   a record under any of its typedef names since callbacks-written-2026-11-20, a handle a kind of its own

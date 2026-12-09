@@ -22,16 +22,16 @@ module go/crypto/sha3 {
     pub set SHA3 = host "*sha3.SHA3"
     pub set SHAKE = host "*sha3.SHAKE"
     pub fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 {
-        host expr "func(a [28]byte) []byte { return a[:] }(sha3.Sum224(${data}))" import "crypto/sha3"
+        host expr "sha3.Sum224(${data})[:]" import "crypto/sha3"
     }
     pub fn Sum256(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 {
-        host expr "func(a [32]byte) []byte { return a[:] }(sha3.Sum256(${data}))" import "crypto/sha3"
+        host expr "sha3.Sum256(${data})[:]" import "crypto/sha3"
     }
     pub fn Sum384(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 48 {
-        host expr "func(a [48]byte) []byte { return a[:] }(sha3.Sum384(${data}))" import "crypto/sha3"
+        host expr "sha3.Sum384(${data})[:]" import "crypto/sha3"
     }
     pub fn Sum512(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 64 {
-        host expr "func(a [64]byte) []byte { return a[:] }(sha3.Sum512(${data}))" import "crypto/sha3"
+        host expr "sha3.Sum512(${data})[:]" import "crypto/sha3"
     }
     pub fn SumSHAKE128(data ∈ Array(0..255), length ∈ Word) (r ∈ Array(0..255)) pure where length >= 0 ensure len(r) == length {
         host expr "sha3.SumSHAKE128(${data}, ${length})" import "crypto/sha3"

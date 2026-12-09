@@ -1055,6 +1055,19 @@ func (p *printer) call(s *ir.Stmt) {
 		for _, c := range conv {
 			p.line("%s", c)
 		}
+	case len(s.Res) == 1 && strings.HasSuffix(q.Form, ")[:]") && !PlantArraySliceUnbound:
+		// A SLICE OF A CALL'S ARRAY IS THE SLICE OF ITS BOUND RESULT (fixedtable-research.md): Go slices only an addressable
+		// array, and a call's result is none, so `sha512.Sum512(x)[:]`, which a template writes as what it means (the table
+		// [0, n) → B the array is, d(a) = a[:]), is received into a variable first, `vh := sha512.Sum512(x)`, and sliced there.
+		// The templates had bound it by a closure, `func(a [64]byte) []byte { return a[:] }(…)`.
+		call := strings.TrimSuffix(expr, "[:]")
+		if p.pl.Uses[p.pl.Res(s.Res[0])] == 0 {
+			p.line("_ = %s", call)
+			return
+		}
+		h := p.name(s.Res[0]) + "h"
+		p.line("%s := %s", h, call)
+		p.define(s.Res[0], h+"[:]")
 	default:
 		// AN UNUSED RESULT IS THE CALL ALONE, as written: stripping the wrapper
 		// below kept `int(` of a scalar one and lost its `)` (ADR 0070's write-
@@ -1079,6 +1092,10 @@ func unsignedRange(ty string) bool {
 	lo, hi, ok := core.IntRangeBig(ty)
 	return ok && lo.Sign() >= 0 && !hi.IsInt64() && hi.BitLen() <= 64
 }
+
+// PlantArraySliceUnbound prints a slice of a call's array as written, `sha512.Sum512(x)[:]`, which Go refuses: the array
+// a call answers has no address (TestAnArrayResultIsSlicedWhereBound).
+var PlantArraySliceUnbound bool
 
 // PlantUintUnconverted receives a U component in the host's own type, as
 // before: `bits.Mul(x, y)`'s `uint` results reach a `uint64` and Go refuses

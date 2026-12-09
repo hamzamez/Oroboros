@@ -16,22 +16,27 @@
 // - Float64 is uniform on [0, 1); NormFloat64 standard normal; ExpFloat64
 //   exponential with rate 1;
 // - Perm(n) is a uniform permutation of [0, n), a table of length n.
+// ChaCha8's seed is a [32]byte, a table of a fixed length (fixedtable-research.md): the program's table of 32 bytes,
+// converted by Go's `[32]uint8(t)`, total where the `where len(seed) == 32` holds, which each call owes.
 // The package's functions draw from a global source seeded at random, so none
 // is pure; a Rand's methods change its source's state, so none is pure either.
 //
 // WHAT IS NOT DECLARED: N (generic over integer types: type parameters);
 // Shuffle (a swap callback that writes the program's table, ordered and lent,
-// not tried); NewChaCha8 and ChaCha8.Seed, whose seed is a [32]byte array, an
-// argument the survey cannot spell; NewZipf (F64 parameters with a domain, s > 1
+// not tried); NewZipf (F64 parameters with a domain, s > 1
 // and v >= 1); the Binary marshalling of a source's state.
 module go/math/rand/v2 {
     use result
     pub set Rand = host "*rand.Rand"
     pub set PCG = host "*rand.PCG"
+    pub set ChaCha8 = host "*rand.ChaCha8"
     pub set Source = host "rand.Source"
 
     pub fn NewPCG(seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) { host expr "rand.NewPCG(uint64(${seed1}), uint64(${seed2}))" import "math/rand/v2" }
     pub fn New(src ∈ Source) (Rand) { host expr "rand.New(${src})" import "math/rand/v2" }
+    pub fn NewChaCha8(seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
+        host expr "rand.NewChaCha8([32]uint8(${seed}))" import "math/rand/v2"
+    }
 
     pub fn IntN(n ∈ Word) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.IntN(${n})" import "math/rand/v2" }
     pub fn Int64N(n ∈ -2^63..2^63-1) (r ∈ 0..2^63-1) where n > 0 ensure r < n { host expr "rand.Int64N(int64(${n}))" import "math/rand/v2" }
@@ -51,6 +56,12 @@ module go/math/rand/v2 {
     pub fn ExpFloat64() (F64) { host expr "rand.ExpFloat64()" import "math/rand/v2" }
     pub fn Perm(n ∈ Word) (r ∈ Array(Word)) where n >= 0 ensure len(r) == n && r ↦ _ { host expr "rand.Perm(${n})" import "math/rand/v2" }
 
+    module ChaCha8 {
+        pub fn Uint64(self ∈ ChaCha8) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
+        pub fn Seed(self ∈ ChaCha8, seed ∈ Array(0..255)) (ChaCha8) where len(seed) == 32 ensure seed' == seed {
+            host stmt "${self}.Seed([32]uint8(${seed}))" import "math/rand/v2"
+        }
+    }
     module PCG {
         pub fn Uint64(self ∈ PCG) (0..2^64-1) { host expr "${self}.Uint64()" import "math/rand/v2" }
         pub fn Seed(self ∈ PCG, seed1 ∈ 0..2^64-1, seed2 ∈ 0..2^64-1) (PCG) {
@@ -89,4 +100,5 @@ module go/math/rand/v2 {
         }
     }
     axiom PCG ⊆ `go/math/rand/v2`.Source
+    axiom ChaCha8 ⊆ `go/math/rand/v2`.Source
 }

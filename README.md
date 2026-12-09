@@ -123,7 +123,7 @@ list of functions:
 
 | platform | declarable | callable today |
 |---|---:|---:|
-| Go's standard library | 87.8% | 60.5% |
+| Go's standard library | 88.2% | 61.0% |
 | the JDK | 81.4% | 60.9% |
 | Win32 | 91.2% | 35.4%, and 30.4% callable *and* linkable; up to 46.2% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 

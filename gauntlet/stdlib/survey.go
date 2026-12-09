@@ -155,7 +155,7 @@ func classify(t string) verdict {
 		return verdict{rChan, false}
 	case strings.HasPrefix(t, "func("):
 		return verdict{rFunc, false}
-	case strings.HasPrefix(t, "struct{"):
+	case strings.HasPrefix(t, "struct{") || t == "struct": // the manifest writes an anonymous struct as `struct` (MemStats.BySize)
 		return verdict{rStruct, false}
 	case strings.HasPrefix(t, "interface{") || t == "any":
 		return verdict{rInterface, false}
@@ -184,9 +184,15 @@ func classify(t string) verdict {
 		}
 		return verdict{ok, false}
 	}
-	// A fixed-size array is not a slice and has no length in our sense.
-	if strings.HasPrefix(t, "[") {
-		return verdict{rElem, false}
+	// A FIXED-SIZE ARRAY IS A TABLE OF A FIXED LENGTH (fixedtable-research.md): `[n]E` represents
+	// {t ∈ Array(E) : len(t) = n}, d(a) = a[:] and its inverse Go's `[n]E(t)`, so it is our table where its
+	// element is one we can name, as a slice is.
+	if n, e, isArr := arrayType(t); isArr && n != "" {
+		ev := classify(e)
+		if ev.why != ok {
+			return verdict{rElem, false}
+		}
+		return verdict{ok, ev.opaque}
 	}
 	if strings.HasPrefix(t, "map[") {
 		d, i := 1, 4
@@ -1838,6 +1844,9 @@ func emit(dir string, syms []sym, raw []string) error {
 			if strings.HasPrefix(t, "[]") {
 				return jdecl.Array(spellQ(t[2:]))
 			}
+			if _, e, isArr := arrayType(t); isArr { // a table of a fixed length (fixedtable-research.md)
+				return jdecl.Array(spellQ(e))
+			}
 			if strings.HasPrefix(t, "map[") {
 				return jdecl.Map("Int", spellQ(t[strings.Index(t, "]")+1:]))
 			}
@@ -1896,6 +1905,7 @@ func emit(dir string, syms []sym, raw []string) error {
 				holes = append(holes, jdecl.Hole("self"))
 				tmplRecv = jdecl.Hole("self") + "."
 			}
+			var wheres []string
 			for k, a := range s.params {
 				// A CONSTRUCTOR'S PARAMETER IS NAMED FOR ITS FIELD, because
 				// that is the only thing at a call site that says which slot a
@@ -1907,6 +1917,10 @@ func emit(dir string, syms []sym, raw []string) error {
 				}
 				args = append(args, jdecl.Param{Name: nm, Set: spellQ(a)})
 				holes = append(holes, hostArg(a, nm))
+				// `[n]E(t)` is total on the tables of length n, the set F_n the array represents (fixedtable-research.md)
+				if n, _, isArr := arrayType(a); isArr && n != "" {
+					wheres = append(wheres, "len("+nm+") == "+n)
+				}
 			}
 			// The call text. A method is `${self}.Name(…)`; a function is
 			// `pkg.Name(…)`, and the receiver hole is already in `holes`.
@@ -1917,6 +1931,13 @@ func emit(dir string, syms []sym, raw []string) error {
 			call := tmplRecv + s.name + "(" + strings.Join(callArgs, ", ") + ")"
 			if s.recv == "" {
 				call = base + "." + call
+			}
+			// AN ARRAY RESULT IS THE TABLE IT IS, `f(x)[:]`, which the printer receives into a variable and slices
+			// there (fixedtable-research.md), Go slicing only an addressable array
+			if len(s.results) == 1 {
+				if n, _, isArr := arrayType(s.results[0]); isArr && n != "" {
+					call += "[:]"
+				}
 			}
 			// A STRUCT CONSTRUCTOR IS A COMPOSITE LITERAL, and that is the only
 			// place the template is not a call. PARENTHESISED, because a
@@ -1970,7 +1991,7 @@ func emit(dir string, syms []sym, raw []string) error {
 			}
 			written[mod+"."+declName] = true
 			modBuf(mod).WriteString(jdecl.Fn{Name: declName, Params: args, Result: res, Kind: kind,
-				Template: call, Import: p}.String())
+				Where: strings.Join(wheres, " && "), Template: call, Import: p}.String())
 			n++
 		}
 		// THE EDGES FOR THE TYPES THIS FILE DECLARES. Put with the CONCRETE type,
@@ -2071,6 +2092,9 @@ func spell(t string) string {
 	if strings.HasPrefix(t, "[]") {
 		return jdecl.Array(jdecl.Name(spell(t[2:])))
 	}
+	if _, e, isArr := arrayType(t); isArr {
+		return jdecl.Array(jdecl.Name(spell(e)))
+	}
 	if strings.HasPrefix(t, "map[") {
 		return jdecl.Map("Int", jdecl.Name(spell(t[strings.Index(t, "]")+1:])))
 	}
@@ -2101,6 +2125,10 @@ func spell(t string) string {
 // before it is emitted. `uint64(x)` of a value already held as `uint64` is the
 // identity.
 func hostArg(goType, param string) string {
+	// a fixed-size array's argument is the program's table converted, Go's `[n]E(t)` (fixedtable-research.md)
+	if n, _, isArr := arrayType(goType); isArr && n != "" {
+		return goType + "(" + jdecl.Hole(param) + ")"
+	}
 	switch goType {
 	case "int8", "int16", "int32", "rune", "uint8", "byte", "uint16", "uint32", "int64", "uint", "uint64":
 		return goType + "(" + jdecl.Hole(param) + ")"
@@ -2178,4 +2206,22 @@ func constResult(s sym) (string, string) {
 		return "", "complex constant"
 	}
 	return "", "constant of a named type"
+}
+
+// arrayType reads `[n]E` as its length and element, n "" for a slice `[]E`; false for any other type.
+func arrayType(t string) (n, e string, ok bool) {
+	if !strings.HasPrefix(t, "[") {
+		return "", "", false
+	}
+	i := strings.Index(t, "]")
+	if i < 0 {
+		return "", "", false
+	}
+	n = t[1:i]
+	for _, c := range n {
+		if c < '0' || c > '9' {
+			return "", "", false
+		}
+	}
+	return n, t[i+1:], true
 }

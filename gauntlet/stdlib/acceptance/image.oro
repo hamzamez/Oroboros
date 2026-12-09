@@ -15,6 +15,8 @@
 //             65,280 pairs with a ≥ 1, every one at a = 255
 //   clear     Convert is the identity on its own type (an NRGBA of alpha 0 set as itself keeps its components), and the
 //             premultiplied colour of alpha 0 is 0, read back (0, 0, 0, 0)
+//   models    a type assertion is the retraction of an inclusion, r ∘ ι = 'some, and 'none off its image; a model is an
+//             idempotent, GrayModel ∘ GrayModel = GrayModel, its image Gray, its answer read back the luma, on the 18³ grid
 use go/image
 use go/image/RGBA as rgba
 use go/image/Rectangle as rect
@@ -27,6 +29,8 @@ use go/image/color/Color as col
 use go/image/color/Gray as g8
 use go/image/color/NRGBA as n8
 use go/image/color/RGBA64 as c16
+use go/image/color/Model as cm
+use go
 use go/image/png
 use go/bytes
 use go/bytes/Buffer as buf
@@ -54,6 +58,14 @@ fn luma(r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
 
 // premultiplication by an alpha, the 16-bit component of the byte x
 fn premul(x ∈ 0..255, a ∈ 0..255) (0..65535) { 257 * x * a / 255 }
+
+// a colour read back as a grey, its Y, or 256 where it is none: the assertion's partiality as a value
+fn grayOf(c ∈ color.Color) (0..256) {
+    case go.as(color.Color, color.Gray)(c) {
+        'some(g) -> g8.Y(g)
+        'none -> 256
+    }
+}
 
 // Go's luma of the same colour: a 1×1 Gray image's Set, read back
 fn goluma(m ∈ image.Gray, r ∈ 0..255, g ∈ 0..255, b ∈ 0..255) (0..255) {
@@ -201,4 +213,16 @@ export fn main() {
     ni.Set(nm, 0, 0, c16.new(zr, zg, zb, za))
     gone = ni.NRGBAAt(nm, 0, 0)
     fmt.Println(n8.R(kept), n8.G(kept), n8.B(kept), n8.A(kept), n8.R(gone), n8.G(gone), n8.B(gone), n8.A(gone))
+    // models
+    gm = color.GrayModel()
+    fmt.Println(grayOf(g8.new(77)), grayOf(c8.new(77, 77, 77, 255)), grayOf(cm.Convert(color.NRGBAModel(), g8.new(77))))
+    idem = loop i = 0, k = 0 {
+        i >= 5832 -> k
+        else -> {
+            c = c8.new(i / 324 * 15, i / 18 % 18 * 15, i % 18 * 15, 255)
+            once = cm.Convert(gm, c)
+            again(i + 1, if grayOf(cm.Convert(gm, once)) == grayOf(once) && grayOf(once) == luma(i / 324 * 15, i / 18 % 18 * 15, i % 18 * 15) { k + 1 } else { k })
+        }
+    }
+    fmt.Println(idem)
 }

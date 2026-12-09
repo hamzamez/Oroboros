@@ -1775,6 +1775,22 @@ func imageReference() []string {
 		nm.Set(0, 0, color.RGBA64{uint16(zr), uint16(zg), uint16(zb), uint16(za)})
 		gone := nm.NRGBAAt(0, 0)
 		p(kept.R, kept.G, kept.B, kept.A, gone.R, gone.G, gone.B, gone.A)
+		grayOf := func(c color.Color) int {
+			if g, ok := c.(color.Gray); ok {
+				return int(g.Y)
+			}
+			return 256
+		}
+		p(grayOf(color.Gray{Y: 77}), grayOf(color.RGBA{77, 77, 77, 255}), grayOf(color.NRGBAModel.Convert(color.Gray{Y: 77})))
+		idem := 0
+		for i := range 5832 {
+			r, g, b := i/324*15, i/18%18*15, i%18*15
+			once := color.GrayModel.Convert(color.RGBA{uint8(r), uint8(g), uint8(b), 255})
+			if grayOf(color.GrayModel.Convert(once)) == grayOf(once) && grayOf(once) == luma(r, g, b) {
+				idem++
+			}
+		}
+		p(idem)
 	})
 }
 

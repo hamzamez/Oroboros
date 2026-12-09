@@ -296,4 +296,11 @@ module go {
     pub fn valid(s ∈ bytestring) (Bool) pure {
         host expr "utf8.ValidString(${s})" import "unicode/utf8"
     }
+    // A TYPE ASSERTION x.(T) IS THE RETRACTION OF AN INCLUSION. Where T ⊆ I (an `axiom`, Go's implements), the inclusion
+    // ι : T → I has the partial inverse r : I ⇀ T, r(x) = 'some(t) iff x = ι(t), so r ∘ ι = 'some. Go's comma-ok is r, its
+    // false the 'none (ADR 0063: a function from sets, its instance named at the call, as errors.AsType). The argument is
+    // ι(x), written I(x): Go asserts only of an interface's value, and a struct of T reaches here as itself.
+    pub fn as(I, T ⊆ I) {
+        fn(x ∈ I) (Option(T)) pure { host expr "${I}(${x}).(${T})" comma_ok }
+    }
 }

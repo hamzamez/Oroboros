@@ -204,6 +204,11 @@ first.
 compile time, naming the bound: `(errors.AsType string)` is refused, where Go's `errors.As` panics at run
 time.
 
+**The parameters are a telescope.** A bound may name an earlier parameter, Π(I). Π(T ∈ 𝒫(⟦I⟧)). …, and is read
+under the arguments already given: Tᵢ ∈ σ(Sᵢ). Go's type assertion is declared so, `go.as(I, T ⊆ I)`, the retraction of
+the inclusion ι : T → I, r(x) = 'some(t) iff x = ι(t), so r ∘ ι = 'some; at (Color, Gray) it asks
+`Gray ⊆ Color`, and `go.as(color.Color, image.Gray)` is refused, an image no colour (golibmodel-2026-12-09).
+
 **Applicative identity.** Two applications of f to the same sets are the same function, so the instance
 is named by f and its arguments, `f#[T₁,…]`, as a variant's instance is (`result(int, string)`,
 data.md §5.5.3). The `#` keeps a program from writing it (emit/retract.go's convention). Since the name

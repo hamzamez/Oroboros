@@ -73,6 +73,10 @@ func (tg *Target) oneNamespace() error {
 		"declared in the type's companion module as `new` (spec/typevalues.md §2)", strings.Join(core.ShowNames(both), ", "))
 }
 
+// PlantBoundUnsubstituted reads a static parameter's bound as written, an earlier parameter's name a set of its own
+// (TestABoundNamingAnEarlierParameterIsItsArgument).
+var PlantBoundUnsubstituted bool
+
 // Instantiate makes f's instance at args, registers it, and returns its name.
 func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	p, ok := tg.Prims[f]
@@ -94,12 +98,23 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 			return "", fmt.Errorf("%s's static parameter %s is given %s, which is not a set this target "+
 				"declares (spec/typevalues.md §1)", core.ShowName(spelled(f)), sp.Name, core.ShowSet(a))
 		}
-		// THE BOUND IS MEMBERSHIP: ⟦a⟧ ∈ 𝒫(⟦B⟧) iff ⟦a⟧ ⊆ ⟦B⟧.
-		if sp.SubsetOf != "" && !tg.Subsumes(a, sp.SubsetOf) {
+		// THE BOUND IS MEMBERSHIP: ⟦a⟧ ∈ 𝒫(⟦B⟧) iff ⟦a⟧ ⊆ ⟦B⟧. The parameters are a TELESCOPE, Π(I). Π(T ∈ 𝒫(I)). …, so a
+		// bound naming an earlier parameter is read under the arguments already given: `as(I, T ⊆ I)` at (Color, Gray) asks
+		// Gray ⊆ Color. PlantBoundUnsubstituted reads the bound as written, a set named I.
+		bound := sp.SubsetOf
+		if !PlantBoundUnsubstituted {
+			bound = mapTypeNames(bound, func(n string) string {
+				if b, ok := sigma[n]; ok {
+					return b
+				}
+				return n
+			})
+		}
+		if bound != "" && !tg.Subsumes(a, bound) {
 			return "", fmt.Errorf("%s applied to %s: its static parameter %s ⊆ %s, and "+
 				"%s is not a subset of %s — the target declares no `axiom %s ⊆ %s` (spec/typevalues.md §5)",
-				core.ShowName(spelled(f)), core.ShowSet(a), sp.Name, core.ShowSet(sp.SubsetOf), core.ShowSet(a),
-				core.ShowSet(sp.SubsetOf), core.ShowSet(a), core.ShowSet(sp.SubsetOf))
+				core.ShowName(spelled(f)), core.ShowSet(a), sp.Name, core.ShowSet(bound), core.ShowSet(a),
+				core.ShowSet(bound), core.ShowSet(a), core.ShowSet(bound))
 		}
 		sigma[sp.Name] = a
 	}

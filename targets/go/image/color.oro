@@ -29,6 +29,11 @@ module go/image/color {
     pub set NRGBA = host "color.NRGBA"
     pub set RGBA64 = host "color.RGBA64"
     pub set Color = host "color.Color"
+    pub set Model = host "color.Model"
+    // the package's models, each a VARIABLE: an idempotent e of Color, e ∘ e = e, whose image is its own type
+    pub fn GrayModel() (Model) pure { host expr "color.GrayModel" import "image/color" }
+    pub fn NRGBAModel() (Model) pure { host expr "color.NRGBAModel" import "image/color" }
+    pub fn RGBAModel() (Model) pure { host expr "color.RGBAModel" import "image/color" }
     module RGBA {
         // the pairing: Go's composite literal, the type's introduction rule, `new` in its companion module (spec/typevalues.md
         // §2), as the survey writes every struct's
@@ -77,6 +82,9 @@ module go/image/color {
         pub fn RGBA(self ∈ RGBA64) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {
             host expr "${self}.RGBA()" import "image/color"
         }
+    }
+    module Model {
+        pub fn Convert(self ∈ Model, c ∈ Color) (Color) pure { host expr "${self}.Convert(${c})" import "image/color" }
     }
     module Color {
         pub fn RGBA(self ∈ Color) (r ∈ 0..65535, g ∈ 0..65535, b ∈ 0..65535, a ∈ 0..65535) pure {

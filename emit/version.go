@@ -32,6 +32,7 @@ var PlantPrimNoVersion bool
 // SetPrim declares n as p.
 func (tg *Target) SetPrim(n string, p Prim) {
 	tg.Prims[n] = p
+	tg.dropDigest(n)
 	if !PlantPrimNoVersion {
 		tg.newVersion()
 	}
@@ -40,6 +41,7 @@ func (tg *Target) SetPrim(n string, p Prim) {
 // DeletePrim undeclares n.
 func (tg *Target) DeletePrim(n string) {
 	delete(tg.Prims, n)
+	tg.dropDigest(n)
 	if !PlantPrimNoVersion {
 		tg.newVersion()
 	}

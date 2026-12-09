@@ -94,6 +94,31 @@ func (tg *Target) LoadedDigest() string {
 	if tg.dom == nil {
 		return ""
 	}
+	// KEPT UNTIL A WRITE CHANGES IT: the value is T restricted to its load's domain, and every write of a declaration goes
+	// through SetPrim or DeletePrim (TestEveryWriteOfADeclarationTakesAVersion), which drop it where the name is the load's;
+	// a fresh name is outside the restriction. Asked at every instance's stored key, it was a fifth of a small compile.
+	if tg.digest != "" && !PlantDigestWholeTarget {
+		return tg.digest
+	}
+	d := tg.loadedDigest()
+	if !PlantDigestWholeTarget {
+		tg.digest = d
+	}
+	return d
+}
+
+// PlantDigestNotDropped keeps the digest's first answer whatever is written: a test that overwrites a loaded declaration then
+// reads the instance built before it (TestAWrittenDeclarationChangesTheDigest).
+var PlantDigestNotDropped bool
+
+// dropDigest forgets the digest where n is a declaration the load held.
+func (tg *Target) dropDigest(n string) {
+	if tg.dom != nil && tg.dom.keys["Prims"][n] && !PlantDigestNotDropped {
+		tg.digest = ""
+	}
+}
+
+func (tg *Target) loadedDigest() string {
 	h := sha256.New()
 	v := reflect.ValueOf(tg).Elem()
 	t := v.Type()

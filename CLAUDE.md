@@ -129,8 +129,9 @@ the plan of the assessment"; no wrong answer open): 1. the decision carried acro
 body memo's tabulation kept across the representation passes, its keys and records renumbered through each), a research note
 first with slowcompiles' oracle; re-derived by measurement ([compiletime-research](docs/compiletime-research.md): a program's
 decisions after the rung are 40 ms since ADR 0214; the costs are a target's instances, 14 s for `render`, once a process, and
-freq's claims' prover, 44%): first an instance stored once a machine, keyed by the hash of what it is a function of, a disk
-cache, agreed (hamza, 2026-12-09: "I agree to the recommendations"); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
+freq's claims' prover, 44%): ~~first an instance stored once a machine~~ done ([instcache](gauntlet/results/instcache-2026-12-09.md):
+a disk store keyed by the build ID, the target's digest, the faults and switches, each entry with the modules its build read;
+the 3ⁿ program 26.9 → 2.4 s warm, the slowest tests 2.2×); then the variable-grained cone of Houdini's candidates (at most 12% of freq); 2. further Go packages by golib's method; 3. Q, `-timing`
 before the next assessment. Deliberately not next: a target's claims checked by a test (13.5% of twosum's compile with the
 realizations' staging, decided once a compile already, and per constant since keystride), TinyRetroPad's template as data, a
 kept definition returning a table, `decimal` of a constant integer, K(ℕ\*)'s memo by plant, `sort.by`'s `ensure`, G3's two
@@ -1079,8 +1080,9 @@ the part of the tree it reads (prose, a Markdown file outside `docs/book/` and `
 none; each chapter by the book step alone; the base by the rest), and a step that passed under its key
 is reused, so an unchanged tree checks in about 17 s, a prose commit likewise and a chapter's edit in
 that chapter's time; Go's test cache answers the traced packages (`ir/...`, `cmd/gen`, `cmd/oro`) and
-the property tests sample a quarter of their cases from a fresh seed; K(ℕ\*)'s instances are memoized
-by the target's value within a process ([natmemo](gauntlet/results/natmemo-2026-11-28.md): the planted
+the property tests sample a quarter of their cases from a fresh seed; a target's instances (K(ℕ\*)'s, the
+realizations', the storage terms') are stored on disk once a machine ([instcache](gauntlet/results/instcache-2026-12-09.md),
+`%LocalAppData%\oroboros\instances`, `ORO_NOCACHE=1` off), and memoized by the target's value within a process ([natmemo](gauntlet/results/natmemo-2026-11-28.md): the planted
 faults registered by `go run ./cmd/plants`, part of the key). A memo over a target keys on its
 version (`emit/version.go`, every write by `SetPrim`), and what a compile records of a load is on the
 target (`Target.Cache`, [targetleak](gauntlet/results/targetleak-2026-11-28.md)); the analysis memo is off,

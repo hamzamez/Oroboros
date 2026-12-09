@@ -529,7 +529,11 @@ func Instance(tg *emit.Target, def string) (*Func, error) {
 		}
 		return v.(*Func), nil
 	}
-	c, err := instance(tg, def)
+	ck, stored := instanceCacheKey(tg, "term", def, "")
+	c, _, err := cachedBuild(ck, stored, tg.LibDirs, func(rec *depRec) (*Func, *Legality, error) {
+		c, err := instance(tg, def, rec)
+		return c, nil, err
+	})
 	if err != nil {
 		err = fmt.Errorf("the realization %s: %w", def, err)
 		tg.Cache().Store(key, err)
@@ -542,14 +546,14 @@ func Instance(tg *emit.Target, def string) (*Func, error) {
 // instanceOf names a term realization's instance in its target's Cache.
 type instanceOf struct{ def string }
 
-func instance(tg *emit.Target, def string) (*Func, error) {
+func instance(tg *emit.Target, def string, rec *depRec) (*Func, error) {
 	// A REALIZATION'S INSTANCE IS ITS MODULE'S ENTRY POINT (step 5(e2), as a theory's is): the term the target makes is staged
 	// by the evaluator, its header as written (no host's interface), and what it owes, a host operation's `where` among it, is
 	// decided as a definition's claims are.
 	if StageEntry == nil {
 		return nil, fmt.Errorf("the realization %s is staged by the evaluator, and none is linked (ir.StageEntry)", def)
 	}
-	c, err := stagedRealization(tg, def)
+	c, _, err := stagedRealizationSig(tg, def, rec)
 	if err != nil {
 		return nil, err
 	}
@@ -589,29 +593,30 @@ func InstanceAt(tg *emit.Target, def string, fixed map[int]int64) (*Func, error)
 		}
 		return v.(*Func), nil
 	}
-	c, err := func() (*Func, error) {
+	ck, stored := instanceCacheKey(tg, "term", def, key.fixed)
+	c, _, err := cachedBuild(ck, stored, tg.LibDirs, func(rec *depRec) (*Func, *Legality, error) {
 		mod := def[:lastDot(def)]
 		forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		r, err := core.LoadResolved(forms, core.SearchPath(tg.LibDirs), tg)
+		r, err := core.LoadResolved(forms, rec.searchPath(tg.LibDirs), tg)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if r.Defs[def] == nil {
-			return nil, fmt.Errorf("the target defines no %s", def)
+			return nil, nil, fmt.Errorf("the target defines no %s", def)
 		}
 		c, err := StageEntryAt(tg, r, def, "realize-"+def+"@"+strings.Join(parts, ","), fixed)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		AssumeParams(tg, c)
 		if err := decideClaims(tg, c, false); err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return c, fromTerm(tg, c)
-	}()
+		return c, nil, fromTerm(tg, c)
+	})
 	if err != nil {
 		err = fmt.Errorf("the realization %s at %s: %w", def, key.fixed, err)
 		tg.Cache().Store(key, err)
@@ -624,18 +629,18 @@ func InstanceAt(tg *emit.Target, def string, fixed map[int]int64) (*Func, error)
 // stagedRealization is a realization's term staged by the evaluator: the target's module loaded as the target's own theory,
 // which reads the names the target realizes, and the definition its entry point.
 func stagedRealization(tg *emit.Target, def string) (*Func, error) {
-	c, _, err := stagedRealizationSig(tg, def)
+	c, _, err := stagedRealizationSig(tg, def, nil)
 	return c, err
 }
 
 // stagedRealizationSig is stagedRealization with its definition's header.
-func stagedRealizationSig(tg *emit.Target, def string) (*Func, *core.Sig, error) {
+func stagedRealizationSig(tg *emit.Target, def string, rec *depRec) (*Func, *core.Sig, error) {
 	mod := def[:lastDot(def)]
 	forms, err := core.Read("use " + mod + "\nexport fn realization_probe() { 0 }")
 	if err != nil {
 		return nil, nil, err
 	}
-	r, err := core.LoadResolved(forms, core.SearchPath(tg.LibDirs), tg) // a term may be a library's, `eq`'s (ADR 0186)
+	r, err := core.LoadResolved(forms, rec.searchPath(tg.LibDirs), tg) // a term may be a library's, `eq`'s (ADR 0186)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -729,12 +734,16 @@ func termCallee(tg *emit.Target, def string) (string, error) {
 		return "", err
 	}
 	calleeMu.Unlock()
-	f, err := buildTermCallee(tg, def, name)
+	ck, stored := instanceCacheKey(tg, "termfn", def, "")
+	f, leg, err := cachedBuild(ck, stored, tg.LibDirs, func(rec *depRec) (*Func, *Legality, error) { return buildTermCallee(tg, def, name, rec) })
 	calleeMu.Lock()
 	defer calleeMu.Unlock()
 	if err != nil {
 		reg.calleeEr[k] = err
 		return "", err
+	}
+	if leg != nil {
+		storageLegs.Store(tg.Name+"\x00"+name, *leg)
 	}
 	if _, ok := reg.callees[k]; !ok {
 		reg.callees[k] = f
@@ -743,24 +752,23 @@ func termCallee(tg *emit.Target, def string) (string, error) {
 	return name, nil
 }
 
-func buildTermCallee(tg *emit.Target, def, name string) (*Func, error) {
-	f, sig, err := stagedRealizationSig(tg, def)
+func buildTermCallee(tg *emit.Target, def, name string, rec *depRec) (*Func, *Legality, error) {
+	f, sig, err := stagedRealizationSig(tg, def, rec)
 	if err != nil {
-		return nil, fmt.Errorf("the realization %s as a function: %w", def, err)
+		return nil, nil, fmt.Errorf("the realization %s as a function: %w", def, err)
 	}
 	f.Name = name
 	if err := fromTerm(tg, f); err != nil {
-		return nil, fmt.Errorf("the realization %s: %w", def, err)
+		return nil, nil, fmt.Errorf("the realization %s: %w", def, err)
 	}
 	leg := Decide(tg, f, false)
 	if leg, err = afterRung(tg, f, name, sig, false, leg, func(Note) {}); err != nil {
-		return nil, fmt.Errorf("the realization %s as a function: %w", def, err)
+		return nil, nil, fmt.Errorf("the realization %s as a function: %w", def, err)
 	}
 	if err := leg.Refusal(name, tg); err != nil {
-		return nil, fmt.Errorf("the realization %s is not decided under its parameters' sets: %w", def, err)
+		return nil, nil, fmt.Errorf("the realization %s is not decided under its parameters' sets: %w", def, err)
 	}
-	storageLegs.Store(tg.Name+"\x00"+name, *leg)
-	return f, nil
+	return f, leg, nil
 }
 
 // storageOfDef is the iterating storage operation whose realization def is.

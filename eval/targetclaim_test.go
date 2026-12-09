@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"oroboros/eval"
+	"oroboros/ir"
 )
 
 // A TARGET DEFINITION'S CLAIM IS DECIDED ONCE ON ITS TARGET (ADR 0035's rule, slowcompiles-2026-12-06): the entry's program, each
@@ -11,6 +12,10 @@ import (
 // realization on windows) is the same theorem for all of them. The planted fault decides it at every program again: the same
 // verdict, the cache answering nothing.
 func TestATargetsClaimIsDecidedOnce(t *testing.T) {
+	// the in-process path: an instance read from the store decided its claims in the process that built it (ir/instcache.go)
+	was := ir.NoCache
+	ir.NoCache = true
+	defer func() { ir.NoCache = was }()
 	answered := func() int {
 		before := eval.TargetClaimsAnswered
 		if _, err := compile("windows", "../examples/map/twosum.oro", "", "gen", false); err != nil {

@@ -15,6 +15,9 @@ import (
 func init() {
 	ir.StageEntry = stageEntry
 	ir.StageEntryAt = stageEntryAt
+	// the switches an instance's staging reads are part of its stored key (ir/instcache.go): a test that runs every loop as
+	// code (fuel 0) reads no instance staged with its loops run
+	ir.CacheExtra = func() string { return fmt.Sprintf("fuel=%d factor=%v outline=%d", StaticLoopFuel, Factor, OutlineAt) }
 }
 
 // stageEntryAt is stageEntry with some parameters given constants: f(…, k, …) = f_k(…), the partial evaluation at a static

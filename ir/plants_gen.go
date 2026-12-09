@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 364 planted faults, registered so that a memo can key on the active ones.
+// 367 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddressBorrows":               &PlantAddressBorrows,
@@ -37,6 +37,7 @@ func init() {
 		"PlantBufferOutlined":               &PlantBufferOutlined,
 		"PlantCStmtUUnconverted":            &PlantCStmtUUnconverted,
 		"PlantCStmtUnconverted":             &PlantCStmtUnconverted,
+		"PlantCacheKeyNoPlants":             &PlantCacheKeyNoPlants,
 		"PlantCallArgsEscape":               &PlantCallArgsEscape,
 		"PlantCallCheckUnread":              &PlantCallCheckUnread,
 		"PlantCallbackCdecl":                &PlantCallbackCdecl,
@@ -72,6 +73,7 @@ func init() {
 		"PlantDecidedFault":                 &PlantDecidedFault,
 		"PlantDecimalAlwaysBig":             &PlantDecimalAlwaysBig,
 		"PlantDecimalAtDoubleRounded":       &PlantDecimalAtDoubleRounded,
+		"PlantDepsUnchecked":                &PlantDepsUnchecked,
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
 		"PlantDiagonalCallOpaque":           &PlantDiagonalCallOpaque,
 		"PlantDiagonalIsAWords":             &PlantDiagonalIsAWords,
@@ -306,6 +308,7 @@ func init() {
 		"PlantStorageFault":                 &PlantStorageFault,
 		"PlantStorageInlined":               &PlantStorageInlined,
 		"PlantStorageWidthIRA":              &PlantStorageWidthIRA,
+		"PlantStoreDropsHeld":               &PlantStoreDropsHeld,
 		"PlantStoredStillOwned":             &PlantStoredStillOwned,
 		"PlantStrDropAny":                   &PlantStrDropAny,
 		"PlantStrElemUnborrowed":            &PlantStrElemUnborrowed,

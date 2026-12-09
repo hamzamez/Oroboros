@@ -516,6 +516,8 @@ type Target struct {
 	libForms map[string]libModule
 	// dom is the target's domain as loaded, for its value's digest (loaddigest.go)
 	dom *loadDom
+	// digest is LoadedDigest's last answer, kept until a write to a name of the load's domain (version.go)
+	digest string
 	// version is the number the last write of a declaration left (version.go)
 	version int64
 	// cache is what the compiler has computed of this load, freed with it

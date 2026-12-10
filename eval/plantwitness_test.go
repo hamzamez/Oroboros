@@ -1,0 +1,15 @@
+package eval_test
+
+import (
+	"os"
+	"testing"
+
+	"oroboros/core"
+)
+
+// TestMain applies ORO_PLANTS, as cmd/gen's main does: cmd/build's TestEachFaultFailsItsWitness runs a witness of this
+// package's again in a process of its own with its fault on (owedsweep-2026-12-10).
+func TestMain(m *testing.M) {
+	core.PlantsFromEnv()
+	os.Exit(m.Run())
+}

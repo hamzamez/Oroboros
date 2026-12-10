@@ -95,6 +95,25 @@ whether another statement of the law, or the reason its path is unreachable, is 
 RelevanceOff moved to the switches: Γ ∧ ¬φ decided whole or factor by factor answers alike by the factor theorem, and differs
 only past the prover's budget.
 
+## The unsound ones, all switched on at once
+
+The same experiment for the thirteen whose fault makes a wrong program accepted. Emission stayed byte-identical; the failures,
+each attributed by running the failing test under one fault at a time:
+- **OneVersion**, a buffer a host wrote read as before: a buffer with no promised NUL taken as a C string, a NUL claimed in a
+  segment's text (TestABufferHoldingACStringIsOne, TestAHostsQuantifiedPromiseIsBelieved), the book's `no-cbuf` emitted;
+- **CallCheckUnread**, a checked form's restriction not printed: the Go printer wrote a bare `0` where the fit's term
+  stood, and six differential cases on `go/limbs` did not build (TestTheLimbRenderIsTheHostsNumeral,
+  TestTheOneSetIsCheckedWhereItClaims);
+- **HandedOnUsed**, a buffer handed on still read: two tests of `eval` and `emit` (TestAGuardOwesARemainderAndAPureCallGivesBack,
+  TestALiveBufferIsRefusedWhereNoObserverStands). Their packages now read `ORO_PLANTS` too, as `ir`, `cmd/gen` and
+  `cmd/build` do, so a witness there runs in the table.
+
+The other ten failed nothing anywhere: ClaimResultUndemanded, LatentUnread, LentPure, NumeralOnFixedLimbs, ScopeNoJoin,
+SegmentsOverlap, SpecComputed, TermClosedCounted, WidthAtKeptCall, WidthConflictUnseen. A rule whose loss would accept a
+wrong program is not deleted for want of a program that shows it; each stays, owed a program written for it. With the five
+kept as the only statement of their law, that is the owed list: fifteen rules no program of the project exercises, which
+is what the census now says of each.
+
 ## Found: windows32's emission baseline has not been run since 11-20
 
 `gauntlet/check/windows32/`, the second tier's baseline (ADR 0122), was last written on 11-20, before the rewrite: wndproc-win's
@@ -118,11 +137,11 @@ read first.
 | compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset), −35 (the result's range stated once) |
 | test lines | four witness tests (+130), the witnesses table +6 |
 | refusals changed | none |
-| faults | the owed list 40 → 18: five witnessed by their own tests, six directly, three by switching every weakening fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
+| faults | the owed list 40 → 15: five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed
 
-The 18: those kept as the only statement of their law, each owed a program, and the soundness faults whose test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
+The 15: five kept as the only statement of their law, ten unsound to lose, none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
 - `alloc`, `build` and `set` declare length postconditions (`lenEquals`) the evaluator assumes, and the prover equates the
   same lengths for `OSet` and `OBuild` itself: perhaps one law stated twice each, as `insert`'s was; each to be probed with

@@ -31,23 +31,20 @@ var switches = map[string]string{
 // stale, and a fault unswitched and not listed fails the census.
 var owed = map[string]string{
 	"PlantCStmtUnconverted":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
-	"PlantCallCheckUnread":       "its witness TestAFitsCheckIsItsMeaning was deleted",
-	"PlantClaimResultUndemanded": "TestACallbacksOptionIsItsHostsPoint passes with it on, the fault switched by its qualified name: its witness lost",
+	"PlantClaimResultUndemanded": "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantFnRegionUnworded":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
-	"PlantHandedOnUsed":          "its witness TestAKeptTableIsHandedOn was deleted",
-	"PlantLatentUnread":          "TestACallOfAnUnknownFunctionIsMade passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantLentPure":              "no witness named",
-	"PlantNumeralOnFixedLimbs":   "TestAKeptNumeralIsAnIntegerAtItsCallers passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantOneVersion":            "no witness named",
-	"PlantScopeNoJoin":           "TestAScopesValueIsAJoinOfTheRung passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantSegmentsOverlap":       "TestTwoSegmentsOfOneBuffer passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantSpecComputed":          "its witness TestASpecIsTheLogics was deleted",
+	"PlantLatentUnread":          "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
+	"PlantLentPure":              "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
+	"PlantNumeralOnFixedLimbs":   "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
+	"PlantScopeNoJoin":           "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
+	"PlantSegmentsOverlap":       "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
+	"PlantSpecComputed":          "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantStmtValueApart":        "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantTableInvariant":        "compatible accepts two integer tables of one realization first; no flow of the corpus or its test meets two realizations (readers-2026-12-10)",
 	"PlantTermClosedCounted":     "sets a term's closed operation exact and keeps it from the count; limb-subdiv's count and text the same with it on (owedsweep)",
 	"PlantUnitIsArgument":        "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
-	"PlantWidthAtKeptCall":       "guards only the #kept path; four programs reached no kept call with a table narrower than its class (readers-2026-12-10)",
-	"PlantWidthConflictUnseen":   "no witness named",
+	"PlantWidthAtKeptCall":       "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
+	"PlantWidthConflictUnseen":   "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 }
 
 // EVERY PLANTED FAULT IS SWITCHED ON BY A TEST (witnesses-2026-12-10): "every soundness rule gets a planted fault that fails

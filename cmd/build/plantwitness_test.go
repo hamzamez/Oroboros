@@ -1,8 +1,10 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
@@ -27,6 +29,8 @@ var witnesses = []struct{ dir, plant, test string }{
 	{"ir", "ir.PlantFillLenApart", "TestTheWrittenPrefixTheorem"},
 	{"cmd/gen", "emit.PlantEntryTableIsWords", "TestAParameterTableIsTheHostsIntegers"},
 	{"cmd/gen", "emit.PlantNoTelescopeHull", "TestATelescopeIsASeparation"},
+	{"cmd/gen", "ir.PlantPairResultAnySet", "TestAnEntryPointsResultIsItsDeclaredSets"},
+	{"cmd/gen", "emit.PlantVariantNoSet", "TestAClaimOverASumIsItsCases"},
 	{"cmd/build", "ir.PlantConstantIndicesUnread", "TestTinyRetroPadLoadsAFile"},
 	{"cmd/build", "emit.PlantGivenBackConsumed", "TestACallThatGivesATableBackReadsIt"},
 	{"cmd/build", "ir.PlantInlinedHeld", "TestASignedQuotientReachingTheWordsEndIsTheTheorys"},
@@ -79,4 +83,47 @@ func TestEachFaultFailsItsWitness(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+}
+
+// corpusWitnesses are faults whose witness is a program of the corpus (the check's emission step): with the fault on, gen
+// refuses it or emits other than the baseline's text (gauntlet/check/testdata/emitted); with it off, the baseline's own. Found
+// by sweeping the emission step under each fault (witnesses-2026-12-10).
+var corpusWitnesses = []struct{ plant, src, target, emitted string }{
+	{"ir.PlantJoinMovesTwice", "examples/big/fact.oro", "windows", "examples_big_fact.windows.ll"},
+	{"core.PlantCaseBinderCaptures", "examples/trp/window.oro", "windows", "examples_trp_window.windows.ll"},
+}
+
+func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
+	if os.Getenv("ORO_PLANTS") != "" {
+		t.Skip("a witness's own run")
+	}
+	if testing.Short() {
+		t.Skip("compiles each witness twice in a process of its own")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	for _, w := range corpusWitnesses {
+		want, err := os.ReadFile(filepath.Join("../../gauntlet/check/testdata/emitted", w.emitted))
+		if err != nil {
+			t.Fatalf("%s's baseline: %v", w.src, err)
+		}
+		gen := func(env []string) ([]byte, error) {
+			out := filepath.Join(t.TempDir(), w.emitted)
+			cmd := exec.Command("go", "run", "./cmd/gen", w.src, w.target, out)
+			cmd.Dir = "../.."
+			cmd.Env = env
+			if b, err := cmd.CombinedOutput(); err != nil {
+				return b, err
+			}
+			return os.ReadFile(out)
+		}
+		if got, err := gen(witnessEnv("")); err != nil || !bytes.Equal(got, want) {
+			t.Errorf("%s on %s without the fault is not its baseline (the entry is stale): %v", w.src, w.target, err)
+			continue
+		}
+		if got, err := gen(witnessEnv(w.plant)); err == nil && bytes.Equal(got, want) {
+			t.Errorf("%s on %s with %s on is its baseline: the fault is witnessed by nothing", w.src, w.target, w.plant)
+		}
+	}
 }

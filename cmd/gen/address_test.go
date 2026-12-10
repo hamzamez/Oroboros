@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"oroboros/ir"
 )
 
 // AN ENTRY POINT'S PARAMETER IS NO ADDRESS BY ITS USE (finding 213): with no set in its header, or Any, the operation
@@ -26,5 +28,11 @@ func TestAnUnclaimedParameterIsNoAddress(t *testing.T) {
 		if err := build(h); !says(err, why) {
 			t.Errorf("f(%s): want refused (%s), got %v", h, why, err)
 		}
+	}
+	ir.PlantAddressInferred = true
+	err := build("p ∈ Any")
+	ir.PlantAddressInferred = false
+	if err != nil {
+		t.Errorf("PlantAddressInferred: f(p ∈ Any) %v; want it compiled, the parameter an address by its use", err)
 	}
 }

@@ -69,9 +69,52 @@ printing on Go, windows and the JVM, and under `PlantLoopIntoEmptyFalls` W3 refu
 | refusals changed | a loop no exit leaves, followed by code: refused by W3 before, compiled now |
 | faults | 9 witnessed again through the tables; 1 new (`PlantLoopIntoEmptyFalls`) |
 
-## Still open (this item)
+## The census, counted again: 69, not 39
 
-The other 30: the 15 with a lost witness and the 15 with none or a deleted one. Four are measurement switches, not faults
-(`PlantBodyKeyNoZone`, `PlantDoubleUnspecialized`, `PlantKernelWordsExpanded`, `PlantInlineAll`): each changes cost, never an
-answer or a verdict, so no failing test can witness one. The compile-path faults are swept against the corpus next: a fault
-that changes a corpus program's emitted text or outcome has that program as its witness.
+The first count read a fault named anywhere in a test as switched on, comments included: `PlantCallCheckUnread,` in a comment
+of ir/fitterm_test.go counted as a switch. Read without comments, **69** faults were switched on by no test.
+`TestEveryPlantedFaultIsSwitchedOn` (cmd/check) holds the census now, reading the registries (each package's plants_gen.go)
+and every test's code without its comments. A fault is switched on where a test assigns it (`= true`, `= func…`, `= "…"`),
+takes its address, or names it through `core.SetPlant` or cmd/build's tables. The census was wrong once and is a census of
+text; the tables' checks and each test's own assertions are what show a switch is asserted on.
+
+| | faults |
+|---|---|
+| witnessed by their named test, put in the table (with `PlantPairResultAnySet`, `PlantVariantNoSet`) | 11 |
+| given a witness today: the three child-module faults (ADR 0166, no test at all since step 5), the case binder's capture (finding 53), `PlantAddressInferred` (its docstring's flip restored) | 5 |
+| witnessed by a corpus program (`TestEachFaultChangesItsCorpusWitness`: `PlantJoinMovesTwice`, `examples/big/fact.oro` on windows, a release missing) | 1 |
+| switches, no faults: a cost (`PlantBodyKeyNoZone`, `PlantDoubleUnspecialized`, `PlantKernelWordsExpanded`, `PlantInlineAll`, `PlantDivisionByKernel`), or a test's setting (`PlantNatCalled`, a string; `PlantFragment`, a function) | 7 |
+| **owed**, listed by name with why in the census (`owed`): a witness lost, deleted, or never named | 64 |
+
+The owed list only shrinks: a listed fault a test switches on fails the census as stale, and an unswitched fault not on the
+list fails it.
+
+**What the trials say of the owed.** For several, the program its docstring names no longer tells the fault from its rule.
+`PlantElementTop` reads a table's element as ⊤, but the evaluator assumes the table's set (ADR 0170), so `t[i] * 2` is proven
+either way. `PlantBoundaryClassFree` frees the boundary's class, but the store's refusal as a sink comes first. ADR 0206 fixes an
+entry point's result class. The rules these faults guard may be subsumed by what the evaluator added, and each owed fault is one
+of two kinds:
+- **it only weakens** (proves less, refuses more): where nothing tells it from its rule, the rule is redundant and is deleted,
+  with the corpus sweep as the evidence that nothing changes;
+- **it is unsound** (accepts what it must not): its rule is a guard, kept, and owed a witness program, hand-written if need be.
+
+**Two sweeps' artifacts, caught.** `PlantNatCalled` and `PlantFragment` "failed" the first in-process sweep only because
+`core.SetPlant` panics on a value that is no bool. The corpus sweep under `PlantNoStaticTables` reported 1,076 changes in eight
+seconds, but `gen` under the fault emits `limbs.oro`'s baseline exactly. The corpus witness check refused that entry, so a
+check shown able to fail caught a sweep's error.
+
+## Paid and bought
+
+| | |
+|---|---|
+| compile time, run time, code size | none changed in the corpus |
+| compiler lines | ir/verify.go +40 |
+| test lines | three witness and census files, the child-module and capture witnesses, a restored flip |
+| refusals changed | a loop no exit leaves, followed by code: refused by W3 before, compiled now |
+| faults | witnessed again or given a witness: 17; named switches: 7; owed and listed: 64; 1 new (`PlantLoopIntoEmptyFalls`) |
+
+## Owed, in the plan's item 1
+
+The 64 owed faults, each a witness or, where it only weakens and nothing tells it from its rule, the rule's deletion. The
+corpus sweep, stopped after 9 of its first 26 faults for this commit's check, resumes per fault. Its runner is
+`scratchpad/sweep.sh`, the emission step under `ORO_PLANTS`, about two minutes a fault.

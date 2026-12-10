@@ -790,6 +790,7 @@ func acceptance() map[string]accept {
 		"rc4":             {host: "go", target: "go", layer: "tg", flags: checked, want: rc4Reference()},
 		"gif":             {host: "go", target: "go", layer: "tg", flags: checked, want: gifReference()},
 		"pbkdf2":          {host: "go", target: "go", layer: "tg", flags: checked, want: pbkdf2Reference()},
+		"mail":            {host: "go", target: "go", layer: "tg", flags: checked, want: mailReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1610,6 +1611,13 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "net/mail.oro", []string{"go/net/mail", "go/net/mail/Address", "go/net/mail/Message", "go/net/mail/Header"}, nil, true, map[string]string{
+		"go/net/mail.AddressOf":       "the struct literal &mail.Address{Name: n, Address: a}; the survey generates no constructor of a struct",
+		"go/net/mail/Address.Name":    "a field read, the struct's projection",
+		"go/net/mail/Address.Address": "a field read, the struct's projection",
+		"go/net/mail/Message.Header":  "a field read, the struct's projection",
+		"go/net/mail/Message.Body":    "a field read, the struct's projection",
+	}, nil, nil},
 	{"go", "targets/go", "image/gif.oro", []string{"go/image/gif", "go/image/gif/GIF"}, nil, true, map[string]string{
 		"go/image/gif.OptionsOf":     "the struct literal &gif.Options{NumColors: n}; the survey generates no constructor of a struct",
 		"go/image/gif/GIF.Frames":    "a field read, len(g.Image), the struct's projection",

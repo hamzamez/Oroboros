@@ -1,0 +1,50 @@
+// ACCEPTANCE: net/mail, declared BY HAND (targets/go/net/mail.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is mailReference in golib_test.go.
+//
+//   section    Parse ∘ String = id: a name past ASCII written by RFC 2047 and read back, the address too
+//   normal     String ∘ Parse is idempotent: a text written with spaces and no quotes normalized once and for all
+//   refused    a text with no addr-spec is no address
+//   message    a header's key read whatever its case, the body read after the header, a missing Date ErrHeaderNotPresent
+//   date       RFC 5322's date read to its instant
+use go
+use go/net/mail
+use go/net/mail/Address as ad
+use go/net/mail/Message as msg
+use go/net/mail/Header as hd
+use go/time/Time as tm
+use go/strings as str
+use go/io
+use go/fmt
+use result
+
+fn s(t) { go.string_of_bytes(utf8_encode(t)) }
+
+fn parse(t ∈ go.bytestring) { case mail.ParseAddress(t) { result.'ok(a) -> a; result.'err(e) -> abandon("an address") } }
+
+export fn main() {
+    // section
+    a = mail.AddressOf(s("José Ñandú"), s("jose@example.com"))
+    w = ad.String(a)
+    b = parse(w)
+    fmt.Println(w, ad.Name(b) == ad.Name(a), ad.Address(b) == ad.Address(a), ad.String(b) == w)
+    // normal
+    once = ad.String(parse(s("  Bob   Smith   <bob@example.com> ")))
+    twice = ad.String(parse(once))
+    fmt.Println(once, once == twice)
+    // refused
+    fmt.Println(case mail.ParseAddress(s("no address here")) { result.'ok(x) -> "parsed"; result.'err(e) -> "refused" })
+    // message
+    case mail.ReadMessage(str.NewReader("Subject: Hello\r\nFROM: a@b.example\r\n\r\nthe body")) {
+        result.'ok(m) -> {
+            h = msg.Header(m)
+            (body, e) = io.ReadAll(msg.Body(m))
+            ignore(e)
+            missing = case hd.Date(h) { result.'ok(t) -> "dated"; result.'err(x) -> if go.`==`(x, mail.ErrHeaderNotPresent()) { "not present" } else { "other" } }
+            fmt.Println(hd.Get(h, s("subject")), hd.Get(h, s("From")), hd.Get(h, s("To")) == s(""), go.string_of_bytes(body), missing)
+        }
+        result.'err(e) -> fmt.Println("not read")
+    }
+    // date
+    fmt.Println(case mail.ParseDate(s("Mon, 02 Jan 2006 15:04:05 -0700")) { result.'ok(t) -> tm.Unix(t); result.'err(e) -> -1 })
+}

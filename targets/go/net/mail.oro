@@ -1,0 +1,38 @@
+// net/mail, DECLARED BY HAND, in part. Read off src/net/mail in the Go 1.27 toolchain (RFC 5322, RFC 2047).
+//
+// THE ALGEBRA. An address is a pair (name, addr-spec). ParseAddress reads RFC 5322's text of one, and String writes it back: the
+// name quoted where it needs quoting and RFC 2047-encoded where it is not ASCII. String is a SECTION of ParseAddress,
+// Parse ∘ String = id on addresses, so String ∘ Parse is an idempotent NORMALIZATION of address text (a retraction onto the
+// texts String writes): two texts of one address are written alike. A message is a header, a map from canonical keys to values,
+// and a body: a key is read whatever its case (Get canonicalizes it), and a missing date is ErrHeaderNotPresent.
+//
+// WHAT IS NOT DECLARED: ParseAddressList and AddressList (a Go table of *Address), AddressParser (a WordDecoder of mime's), a
+// Header's own map (map[string][]string), until a program needs them.
+module go/net/mail {
+    use result
+    pub set Address = host "*mail.Address"
+    pub set Message = host "*mail.Message"
+    pub set Header = host "mail.Header"
+    pub fn ErrHeaderNotPresent() (error) pure { host expr "mail.ErrHeaderNotPresent" import "net/mail" }
+    // the address (name, addr) as a value: the struct literal
+    pub fn AddressOf(name ∈ bytestring, addr ∈ bytestring) (Address) pure { host expr "&mail.Address{Name: ${name}, Address: ${addr}}" import "net/mail" }
+    pub fn ParseAddress(address ∈ bytestring) (result.result(Address, error)) pure { host expr "mail.ParseAddress(${address})" import "net/mail" }
+    pub fn ParseDate(date ∈ bytestring) (result.result(`go/time`.Time, error)) pure { host expr "mail.ParseDate(${date})" import "net/mail" }
+    pub fn ReadMessage(r ∈ `go/io`.Reader) (result.result(Message, error)) { host expr "mail.ReadMessage(${r})" import "net/mail" }
+    module Address {
+        pub fn String(self ∈ `go/net/mail`.Address) (bytestring) pure { host expr "${self}.String()" import "net/mail" }
+        // the fields, the struct's projections
+        pub fn Name(self ∈ `go/net/mail`.Address) (bytestring) pure { host expr "${self}.Name" import "net/mail" }
+        pub fn Address(self ∈ `go/net/mail`.Address) (bytestring) pure { host expr "${self}.Address" import "net/mail" }
+    }
+    module Message {
+        pub fn Header(self ∈ `go/net/mail`.Message) (`go/net/mail`.Header) pure { host expr "${self}.Header" import "net/mail" }
+        pub fn Body(self ∈ `go/net/mail`.Message) (`go/io`.Reader) { host expr "${self}.Body" import "net/mail" }
+    }
+    module Header {
+        use result
+        // the first value of the key, canonicalized; "" where it is missing
+        pub fn Get(self ∈ `go/net/mail`.Header, key ∈ bytestring) (bytestring) pure { host expr "${self}.Get(${key})" import "net/mail" }
+        pub fn Date(self ∈ `go/net/mail`.Header) (result.result(`go/time`.Time, error)) pure { host expr "${self}.Date()" import "net/mail" }
+    }
+}

@@ -59,6 +59,7 @@ import (
 	"math/rand/v2"
 	"mime"
 	"mime/quotedprintable"
+	"net/mail"
 	"net/netip"
 	"net/url"
 	"os"
@@ -2156,6 +2157,36 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// mailReference is acceptance/mail.oro's expected output: the same sections in Go.
+func mailReference() []string {
+	return lines(func(p func(a ...any)) {
+		a := &mail.Address{Name: "José Ñandú", Address: "jose@example.com"}
+		w := a.String()
+		b, _ := mail.ParseAddress(w)
+		p(w, b.Name == a.Name, b.Address == a.Address, b.String() == w)
+		x, _ := mail.ParseAddress("  Bob   Smith   <bob@example.com> ")
+		once := x.String()
+		y, _ := mail.ParseAddress(once)
+		p(once, once == y.String())
+		if _, err := mail.ParseAddress("no address here"); err != nil {
+			p("refused")
+		} else {
+			p("parsed")
+		}
+		m, _ := mail.ReadMessage(strings.NewReader("Subject: Hello\r\nFROM: a@b.example\r\n\r\nthe body"))
+		body, _ := io.ReadAll(m.Body)
+		missing := "dated"
+		if _, err := m.Header.Date(); err == mail.ErrHeaderNotPresent {
+			missing = "not present"
+		} else if err != nil {
+			missing = "other"
+		}
+		p(m.Header.Get("subject"), m.Header.Get("From"), m.Header.Get("To") == "", string(body), missing)
+		t, _ := mail.ParseDate("Mon, 02 Jan 2006 15:04:05 -0700")
+		p(t.Unix())
 	})
 }
 

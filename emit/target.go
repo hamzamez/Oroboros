@@ -1628,14 +1628,14 @@ var coreStructural = []Prim{
 	// duplicates the allocation. ADR 0018 calls `alloc` pure in the
 	// referential-transparency sense, which is true and is not the property β
 	// needs here.
-	// THEIR LENGTHS ARE POSTCONDITIONS, stated the way a target states one
-	// (theories.md §8.4). `build` makes a buffer as long as its count; `alloc` and
-	// `set` pass their argument's length through. Without them a program cannot
-	// prove its own index, because nothing relates the buffer to the number it
-	// was made from.
-	{Name: "alloc", Kind: "table-alloc", Names: []string{"t"}, Ensures: lenEquals("t", false)},
-	{Name: "build", Kind: "table-build", Names: []string{"n", "f"}, Ensures: lenEquals("n", true)},
-	{Name: "set", Kind: "table-set", Names: []string{"c", "i", "x"}, Ensures: lenEquals("c", false)},
+	// THEIR LENGTHS: `build` makes a buffer as long as its count; `alloc` and `set`
+	// pass their argument's length through. Without that a program cannot prove its
+	// own index. The laws are the prover's, for the IR's operations (ir/prove.go's
+	// lengths); these declarations stated them too until owedsweep-2026-12-10, and
+	// removed nothing changed anywhere: one law, one statement.
+	{Name: "alloc", Kind: "table-alloc", Names: []string{"t"}},
+	{Name: "build", Kind: "table-build", Names: []string{"n", "f"}},
+	{Name: "set", Kind: "table-set", Names: []string{"c", "i", "x"}},
 	// A MAP BUFFER and its store (maps.md §3.3). Identical in discipline to
 	// `build`/`set` and impure for the same reasons — allocation for the first,
 	// sequencing for the second.
@@ -3639,17 +3639,6 @@ func (tg *Target) declare(f *core.Term, modPath, file string) error {
 	tg.SetPrim(p.Name, p)
 	tg.Names = append(tg.Names, p.Name)
 	return nil
-}
-
-// lenEquals is a length postcondition built as a term: `len(result) = arg` for
-// a count, `len(result) = len(arg)` for a pass-through, for the compiler's own
-// structural tables.
-func lenEquals(arg string, count bool) *core.Term {
-	rhs := core.Name(arg)
-	if !count {
-		rhs = core.App(core.Name("len"), core.Name(arg))
-	}
-	return core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)), rhs)
 }
 
 // respelled are the target forms theories.md §8.4 respelled. They are refused

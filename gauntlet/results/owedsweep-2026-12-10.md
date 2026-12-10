@@ -163,6 +163,7 @@ the outcomes (none lost), the proofs (consistent). Its run time on windows32 is 
 
 The 15: five kept as the only statement of their law, ten unsound to lose, none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
-- `alloc`, `build` and `set` declare length postconditions (`lenEquals`) the evaluator assumes, and the prover equates the
-  same lengths for `OSet` and `OBuild` itself: perhaps one law stated twice each, as `insert`'s was; each to be probed with
-  its copy removed.
+- ~~`alloc`, `build` and `set`'s declared length postconditions, perhaps stated twice~~ done (2026-12-11): all three removed at
+  once, a full check passed but for the pins of those three claims, emission byte-identical and every test, the book and
+  the differential holding. The prover's lengths for the IR's operations are the laws' one statement; the declarations,
+  `lenEquals` and the pins deleted.

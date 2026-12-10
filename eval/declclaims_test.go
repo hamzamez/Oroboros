@@ -23,9 +23,6 @@ func TestEveryDeclarationsClaimIsAFormula(t *testing.T) {
 	pinned := map[string]string{
 		"llvm.sdiv-natk": "a realization's condition, point(b) && !pow2(b), decided by ir/realize from the facts (ADR 0088, 0138)",
 		"llvm.srem-natk": "a realization's condition, point(b) && !pow2(b), decided by ir/realize from the facts (ADR 0088, 0138)",
-		"alloc":          "a structural construct's claim, read by the IR; its result is no declared set",
-		"build":          "a structural construct's claim, read by the IR; its result is no declared set",
-		"set":            "a structural construct's claim, read by the IR; its result is no declared set",
 	}
 	refused := map[string]bool{}
 	for _, target := range []string{"go", "java", "browser", "windows", "windows32"} {

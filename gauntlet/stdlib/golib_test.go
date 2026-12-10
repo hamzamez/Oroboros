@@ -1,6 +1,7 @@
 package stdlib
 
 import (
+	"archive/zip"
 	"bufio"
 	"bytes"
 	"compress/bzip2"
@@ -2020,6 +2021,58 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// zipReference is acceptance/zip.oro's expected output: the same sections in Go.
+func zipReference() []string {
+	return lines(func(p func(a ...any)) {
+		text := []byte("an entry of text, compressed by deflate")
+		run := make([]byte, 4000)
+		for j := range run {
+			run[j] = byte(65 + j%3)
+		}
+		var sink bytes.Buffer
+		w := zip.NewWriter(&sink)
+		for _, e := range []struct {
+			n string
+			c []byte
+		}{{"a.txt", text}, {"b/c.txt", run}, {"empty", nil}} {
+			f, err := w.Create(e.n)
+			if err != nil {
+				p("create", "err")
+				continue
+			}
+			f.Write(e.c)
+		}
+		w.SetComment("an archive")
+		w.Close()
+		data := bytes.Clone(sink.Bytes())
+		reads := func(r *zip.Reader, name string, c []byte) bool {
+			f, err := r.Open(name)
+			if err != nil {
+				return false
+			}
+			got, err := io.ReadAll(f)
+			return err == nil && bytes.Equal(got, c)
+		}
+		if r, err := zip.NewReader(bytes.NewReader(data), int64(len(data))); err == nil {
+			p(reads(r, "a.txt", text), reads(r, "b/c.txt", run), reads(r, "empty", nil), r.Comment)
+			if _, err := r.Open("never"); err != nil {
+				p("missing refused")
+			} else {
+				p("opened")
+			}
+		} else {
+			p("reader", "err")
+		}
+		bent := bytes.Clone(data)
+		bent[40] ^= 1
+		if r, err := zip.NewReader(bytes.NewReader(bent), int64(len(bent))); err == nil {
+			p(len(data) > 100, reads(r, "a.txt", text), reads(r, "b/c.txt", run))
+		} else {
+			p("reader", "err")
+		}
 	})
 }
 

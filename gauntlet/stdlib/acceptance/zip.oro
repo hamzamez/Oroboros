@@ -1,0 +1,67 @@
+// ACCEPTANCE: archive/zip, declared BY HAND (targets/go/archive/zip.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is zipReference in
+// golib_test.go.
+//
+//   inverse  Read ∘ Write is the identity on the map from names to contents: three entries (a text, a run of 4,000 bytes,
+//            an empty one) each read back as written, the comment too
+//   missing  Open of a name never written fails
+//   checked  a byte of the first entry's data changed in the archive: it does not read back as it was (the CRC)
+use go
+use go/archive/zip
+use go/archive/zip/Writer as zw
+use go/archive/zip/Reader as zr
+use go/io
+use go/io/Writer as iw
+use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+use result
+
+fn text() { utf8_encode("an entry of text, compressed by deflate") }
+fn run() { array { 65 + j % 3 : j ∈ 0..3999 } }
+
+// write (name, content) into the archive
+fn add(w ∈ zip.Writer, name ∈ go.bytestring, c ∈ Array(0..255)) {
+    case zw.Create(w, name) {
+        result.'ok(f) -> ignore(iw.Write(f, c))
+        result.'err(e) -> fmt.Println("create", "err")
+    }
+}
+
+// the entry's content as read back equals c, or false where it cannot be read
+fn reads(r ∈ zip.Reader, name ∈ go.bytestring, c ∈ Array(0..255)) (Bool) {
+    case zr.Open(r, name) {
+        result.'ok(f) -> {
+            (got, e) = io.ReadAll(f)
+            case e { result.'ok(u) -> bytes.Equal(got, c); result.'err(x) -> false }
+        }
+        result.'err(e) -> false
+    }
+}
+
+export fn main() {
+    sink = bytes.NewBufferString("")
+    w = zip.NewWriter(sink)
+    add(w, "a.txt", text())
+    add(w, "b/c.txt", run())
+    add(w, "empty", utf8_encode(""))
+    ignore(zw.SetComment(w, "an archive"))
+    ignore(zw.Close(w))
+    data = bytes.Clone(buf.Bytes(sink))
+    n = len(data)
+    // inverse, missing
+    case zip.NewReader(bytes.NewReader(data), n) {
+        result.'ok(r) -> {
+            fmt.Println(reads(r, "a.txt", text()), reads(r, "b/c.txt", run()), reads(r, "empty", utf8_encode("")), go.text(zr.Comment(r)))
+            case zr.Open(r, "never") { result.'ok(f) -> fmt.Println("opened"); result.'err(e) -> fmt.Println("missing refused") }
+        }
+        result.'err(e) -> fmt.Println("reader", "err")
+    }
+    // checked: the first entry's data begins after its 30-byte header and its name; one of its bytes changed
+    bent = array { if j == 40 { data[j] ⊕ 1 } else { data[j] } : j ∈ 0..n - 1 }
+    case zip.NewReader(bytes.NewReader(bent), n) {
+        result.'ok(r) -> fmt.Println(n > 100, reads(r, "a.txt", text()), reads(r, "b/c.txt", run()))
+        result.'err(e) -> fmt.Println("reader", "err")
+    }
+}

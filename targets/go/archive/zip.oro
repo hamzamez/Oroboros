@@ -1,0 +1,31 @@
+// archive/zip, DECLARED BY HAND, in part: writing an archive and reading it back. Read off src/archive/zip in the Go 1.27
+// toolchain.
+//
+// THE ALGEBRA. An archive is an encoding of a finite map from names to contents, each entry stored with its content's
+// CRC-32. A Writer's Create(n) then Write(c) adds the entry (n, c), Close writes the central directory, and NewReader over
+// the bytes is the decoder: Open(n) of a name written reads its content back, Read ∘ Write the identity on the map, and Open
+// of a name never written fails. The CRC makes the decoding checked: content changed in the archive's bytes does not read
+// back as it was (a checksum error, or the decompressor's). The comment is a string carried alongside.
+//
+// WHAT IS NOT DECLARED: the FileHeader and its fields, File and the Reader's File table, the registered compressors, OpenReader
+// (a file by path), AddFS, CreateRaw and Copy, until a program needs them.
+module go/archive/zip {
+    use result
+    pub set Writer = host "*zip.Writer"
+    pub set Reader = host "*zip.Reader"
+    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zip.NewWriter(${w})" import "archive/zip" }
+    pub fn NewReader(r ∈ `go/io`.ReaderAt, size ∈ Word) (result.result(Reader, error)) where size >= 0 { host expr "zip.NewReader(${r}, int64(${size}))" import "archive/zip" }
+    module Writer {
+        use result
+        pub fn Create(self ∈ Writer, name ∈ bytestring) (result.result(`go/io`.Writer, error)) { host expr "${self}.Create(${name})" import "archive/zip" }
+        pub fn SetComment(self ∈ Writer, c ∈ bytestring) (result.result((), error)) { host expr "${self}.SetComment(${c})" import "archive/zip" }
+        pub fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "archive/zip" }
+        pub fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "archive/zip" }
+    }
+    module Reader {
+        use result
+        pub fn Open(self ∈ Reader, name ∈ bytestring) (result.result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "archive/zip" }
+        // the field: the archive's comment
+        pub fn Comment(self ∈ Reader) (bytestring) { host expr "${self}.Comment" import "archive/zip" }
+    }
+}

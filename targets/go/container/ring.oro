@@ -1,0 +1,25 @@
+// container/ring, DECLARED BY HAND, in part. Read off src/container/ring in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A ring of n elements is the cyclic group ℤ/n acting on itself: MOVE(k) is the action of k, so Move(k) after
+// Move(j) is Move(j + k), Move(n) is the identity and Move(k) depends on k mod n; NEXT is Move(1) and PREV Move(−1). LEN is
+// n. LINK joins two disjoint rings into one of the sum of their lengths, and UNLINK(k) takes k elements out as a ring of its
+// own, the inverse on lengths. Each element holds a VALUE, Go's `any`: the program writes one and reads it back by `go.as`.
+// No call is pure: a ring is mutable state.
+//
+// WHAT IS NOT DECLARED: Do, whose argument is a function the host calls on each value (a callback over a host's `any`).
+module go/container/ring {
+    pub set Ring = host "*ring.Ring"
+    // New(0) is nil, no ring, so n ≥ 1
+    pub fn New(n ∈ Word) (Ring) where n >= 1 { host expr "ring.New(${n})" import "container/ring" }
+    module Ring {
+        pub fn Len(self ∈ Ring) (0..2^63-1) { host expr "${self}.Len()" import "container/ring" }
+        pub fn Move(self ∈ Ring, n ∈ Word) (Ring) { host expr "${self}.Move(${n})" import "container/ring" }
+        pub fn Next(self ∈ Ring) (Ring) { host expr "${self}.Next()" import "container/ring" }
+        pub fn Prev(self ∈ Ring) (Ring) { host expr "${self}.Prev()" import "container/ring" }
+        pub fn Link(self ∈ Ring, s ∈ Ring) (Ring) { host expr "${self}.Link(${s})" import "container/ring" }
+        pub fn Unlink(self ∈ Ring, n ∈ Word) (Ring) { host expr "${self}.Unlink(${n})" import "container/ring" }
+        // the field: its projection, and its write
+        pub fn Value(self ∈ Ring) (go.Value) { host expr "${self}.Value" import "container/ring" }
+        pub fn SetValue(self ∈ Ring, v ∈ go.Value) (Ring) { host stmt "${self}.Value = ${v}" import "container/ring" }
+    }
+}

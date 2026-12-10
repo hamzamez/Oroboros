@@ -1,0 +1,43 @@
+// ACCEPTANCE: container/ring, declared BY HAND (targets/go/container/ring.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is ringReference in
+// golib_test.go.
+//
+//   cyclic   a ring of 7 labelled by position: Move(k) after Move(j) is the position j + k mod 7, for j, k in 0..13; Move(7)
+//            the identity, Prev Move(−1), Next Move(1), Len 7
+//   link     Link of a ring of 3 into one of 7 makes one of 10; Unlink(3) takes 3 back out, a ring of 3, leaving 7
+use go
+use go/container/ring
+use go/container/ring/Ring as rg
+use go/fmt
+
+// an element's label, its position when written, or -1
+fn pos(e ∈ ring.Ring) {
+    case go.as(go.Value, Int)(rg.Value(e)) {
+        'some(k) -> k
+        'none -> -1
+    }
+}
+
+export fn main() {
+    // cyclic
+    r = ring.New(7)
+    loop i = 0, cur = r {
+        i >= 7 -> ()
+        else -> {
+            rg.SetValue(cur, i)
+            again(i + 1, rg.Next(cur))
+        }
+    }
+    acts = loop i = 0, k = 0 {
+        i >= 196 -> k
+        else -> again(i + 1, if pos(rg.Move(rg.Move(r, i / 14), i % 14)) == (i / 14 + i % 14) % 7 { k + 1 } else { k })
+    }
+    fmt.Println(acts, pos(rg.Move(r, 7)), pos(rg.Prev(r)) == pos(rg.Move(r, -1)), pos(rg.Next(r)), rg.Len(r))
+    // link
+    s = ring.New(3)
+    rg.Link(r, s)
+    joined = rg.Len(r)
+    out = rg.Unlink(r, 3)
+    fmt.Println(joined, rg.Len(out), rg.Len(r))
+}

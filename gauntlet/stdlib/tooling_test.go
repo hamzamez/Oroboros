@@ -777,6 +777,7 @@ func acceptance() map[string]accept {
 		"cipher":        {host: "go", target: "go", layer: "tg", flags: checked, want: cipherReference()},
 		"suffixarray":   {host: "go", target: "go", layer: "tg", flags: checked, want: suffixarrayReference()},
 		"pem":           {host: "go", target: "go", layer: "tg", flags: checked, want: pemReference()},
+		"ring":          {host: "go", target: "go", layer: "tg", flags: checked, want: ringReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1597,6 +1598,10 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "container/ring.oro", []string{"go/container/ring", "go/container/ring/Ring"}, nil, true, map[string]string{
+		"go/container/ring/Ring.Value":    "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/container/ring/Ring.SetValue": "a field's write, r.Value = v; the survey generates no assignment",
+	}, nil, nil},
 	{"go", "targets/go", "encoding/pem.oro", []string{"go/encoding/pem", "go/encoding/pem/Block"}, nil, true, map[string]string{
 		"go/encoding/pem/Block.ref":   "the struct literal's address, &pem.Block{…}, which every function of the package takes; the survey's new answers the value",
 		"go/encoding/pem/Block.Type":  "a field read, the struct's projection; the survey generates its literal, not its projections",

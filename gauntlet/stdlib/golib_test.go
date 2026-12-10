@@ -8,6 +8,7 @@ import (
 	"compress/gzip"
 	"compress/lzw"
 	"compress/zlib"
+	"container/ring"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/hmac"
@@ -2017,6 +2018,36 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// ringReference is acceptance/ring.oro's expected output: the same sections in Go.
+func ringReference() []string {
+	return lines(func(p func(a ...any)) {
+		r := ring.New(7)
+		cur := r
+		for i := range 7 {
+			cur.Value = i
+			cur = cur.Next()
+		}
+		pos := func(e *ring.Ring) int {
+			if k, ok := e.Value.(int); ok {
+				return k
+			}
+			return -1
+		}
+		acts := 0
+		for i := range 196 {
+			if pos(r.Move(i/14).Move(i%14)) == (i/14+i%14)%7 {
+				acts++
+			}
+		}
+		p(acts, pos(r.Move(7)), pos(r.Prev()) == pos(r.Move(-1)), pos(r.Next()), r.Len())
+		s := ring.New(3)
+		r.Link(s)
+		joined := r.Len()
+		out := r.Unlink(3)
+		p(joined, out.Len(), r.Len())
 	})
 }
 

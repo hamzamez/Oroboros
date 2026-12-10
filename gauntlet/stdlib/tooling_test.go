@@ -779,6 +779,7 @@ func acceptance() map[string]accept {
 		"pem":           {host: "go", target: "go", layer: "tg", flags: checked, want: pemReference()},
 		"ring":          {host: "go", target: "go", layer: "tg", flags: checked, want: ringReference()},
 		"list":          {host: "go", target: "go", layer: "tg", flags: checked, want: listReference()},
+		"netip":         {host: "go", target: "go", layer: "tg", flags: checked, want: netipReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1599,6 +1600,7 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "net/netip.oro", []string{"go/net/netip", "go/net/netip/Addr", "go/net/netip/Prefix"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "container/list.oro", []string{"go/container/list", "go/container/list/List", "go/container/list/Element"}, nil, true, map[string]string{
 		"go/container/list/Element.Value":     "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/container/list/List.PushBack":     "a parameter or result of Go's any, which the survey does not generate; declared over go.Value, the host's empty interface (ADR 0045)",

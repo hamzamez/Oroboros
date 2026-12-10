@@ -1,0 +1,60 @@
+// ACCEPTANCE: net/netip's IPv4 half, declared BY HAND (targets/go/net/netip.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is netipReference in
+// golib_test.go.
+//
+//   bytes      As4 ∘ AddrFrom4 is the identity on Array₄(0..255)
+//   successor  Next is the successor of the address read as b₀·2²⁴ + b₁·2¹⁶ + b₂·2⁸ + b₃, its carry through the bytes, and
+//              Prev ∘ Next the identity, a < Next(a)
+//   prefix     a /24 holds exactly 256 of the addresses around it, Masked its canonical form
+//   tree       a /16 contains the /24 inside it and they overlap; two sibling /24s do not
+use go
+use go/net/netip
+use go/net/netip/Addr as ad
+use go/net/netip/Prefix as px
+use go/bytes
+use go/fmt
+
+// the address's integer: its four bytes as base-256 digits
+fn ival(a ∈ netip.Addr) (0..2^32-1) {
+    r = ad.As4(a)
+    r[0] * 16777216 + r[1] * 65536 + r[2] * 256 + r[3]
+}
+
+// the address of an integer, its base-256 digits
+fn addrOf(n ∈ 0..2^32-1) { netip.AddrFrom4(array { n / 16777216 % 256, n / 65536 % 256, n / 256 % 256, n % 256 }) }
+
+export fn main() {
+    // bytes
+    back = loop i = 0, k = 0 {
+        i >= 256 -> k
+        else -> {
+            b = array { i, i * 7 % 256, i * 13 % 256, i * 29 % 256 }
+            again(i + 1, if bytes.Equal(ad.As4(netip.AddrFrom4(array { i, i * 7 % 256, i * 13 % 256, i * 29 % 256 })), b) { k + 1 } else { k })
+        }
+    }
+    fmt.Println(back)
+    // successor: on integers spread over [0, 2³² − 1), and at a carry, 10.0.0.255
+    succ = loop i = 0, k = 0 {
+        i >= 512 -> k
+        else -> {
+            n = i * 8388593 % 4294967295
+            a = addrOf(n)
+            again(i + 1, if ival(ad.Next(a)) == n + 1 && ad.Compare(ad.Prev(ad.Next(a)), a) == 0 && ad.Less(a, ad.Next(a)) { k + 1 } else { k })
+        }
+    }
+    carry = ad.Next(netip.AddrFrom4(array { 10, 0, 0, 255 }))
+    fmt.Println(succ, go.text(ad.String(carry)))
+    // prefix
+    base = 10 * 16777216 + 1 * 65536 + 2 * 256
+    p = px.Masked(netip.PrefixFrom(netip.AddrFrom4(array { 10, 1, 2, 3 }), 24))
+    inside = loop n = base - 56, k = 0 {
+        n > base + 311 -> k
+        else -> again(n + 1, if px.Contains(p, addrOf(n)) { k + 1 } else { k })
+    }
+    fmt.Println(inside, go.text(px.String(p)), px.Bits(p))
+    // tree
+    p16 = px.Masked(netip.PrefixFrom(netip.AddrFrom4(array { 10, 1, 2, 3 }), 16))
+    q = px.Masked(netip.PrefixFrom(netip.AddrFrom4(array { 10, 1, 3, 0 }), 24))
+    fmt.Println(px.Contains(p16, px.Addr(p)), px.Overlaps(p16, p), px.Overlaps(p, p16), px.Overlaps(p, q), px.Contains(p16, px.Addr(q)))
+}

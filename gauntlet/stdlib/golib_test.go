@@ -49,6 +49,7 @@ import (
 	"math/bits"
 	"math/rand/v2"
 	"mime"
+	"net/netip"
 	"net/url"
 	"os"
 	"os/exec"
@@ -2019,6 +2020,48 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// netipReference is acceptance/netip.oro's expected output: the same sections in Go.
+func netipReference() []string {
+	return lines(func(p func(a ...any)) {
+		ival := func(a netip.Addr) int {
+			r := a.As4()
+			return int(r[0])<<24 | int(r[1])<<16 | int(r[2])<<8 | int(r[3])
+		}
+		addrOf := func(n int) netip.Addr {
+			return netip.AddrFrom4([4]byte{byte(n >> 24), byte(n >> 16), byte(n >> 8), byte(n)})
+		}
+		back := 0
+		for i := range 256 {
+			b := [4]byte{byte(i), byte(i * 7 % 256), byte(i * 13 % 256), byte(i * 29 % 256)}
+			if netip.AddrFrom4(b).As4() == b {
+				back++
+			}
+		}
+		p(back)
+		succ := 0
+		for i := range 512 {
+			n := i * 8388593 % 4294967295
+			a := addrOf(n)
+			if ival(a.Next()) == n+1 && a.Next().Prev().Compare(a) == 0 && a.Less(a.Next()) {
+				succ++
+			}
+		}
+		p(succ, netip.AddrFrom4([4]byte{10, 0, 0, 255}).Next().String())
+		base := 10<<24 | 1<<16 | 2<<8
+		pf := netip.PrefixFrom(netip.AddrFrom4([4]byte{10, 1, 2, 3}), 24).Masked()
+		inside := 0
+		for n := base - 56; n <= base+311; n++ {
+			if pf.Contains(addrOf(n)) {
+				inside++
+			}
+		}
+		p(inside, pf.String(), pf.Bits())
+		p16 := netip.PrefixFrom(netip.AddrFrom4([4]byte{10, 1, 2, 3}), 16).Masked()
+		q := netip.PrefixFrom(netip.AddrFrom4([4]byte{10, 1, 3, 0}), 24).Masked()
+		p(p16.Contains(pf.Addr()), p16.Overlaps(pf), pf.Overlaps(p16), pf.Overlaps(q), p16.Contains(q.Addr()))
 	})
 }
 

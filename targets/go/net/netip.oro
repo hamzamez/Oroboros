@@ -1,0 +1,35 @@
+// net/netip, DECLARED BY HAND, in part: IPv4's addresses and prefixes. Read off src/net/netip in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An IPv4 address is an element of [0, 2³²): its four bytes b₀…b₃ are the digits of b₀·2²⁴ + b₁·2¹⁶ + b₂·2⁸ + b₃,
+// AddrFrom4 and As4 the bijection between Array₄(0..255) and the addresses, each the other's inverse. NEXT is the successor
+// on those integers, its carry through the bytes, and PREV the predecessor, Prev ∘ Next the identity below the top; COMPARE
+// and LESS are their order. A PREFIX of length l is the aligned interval of the 2³²⁻ˡ addresses that share the top l bits:
+// MASKED is its canonical form (the low bits cleared), CONTAINS its characteristic function, and two prefixes OVERLAP iff
+// one contains the other, so prefixes under containment are a tree (aligned intervals are nested or disjoint).
+//
+// WHAT IS NOT DECLARED: IPv6's half, zones, AddrPort, the text and binary encodings, until a program needs them.
+module go/net/netip {
+    use result
+    pub set Addr = host "netip.Addr"
+    pub set Prefix = host "netip.Prefix"
+    pub fn AddrFrom4(b ∈ Array(0..255)) (Addr) pure where len(b) == 4 { host expr "netip.AddrFrom4([4]uint8(${b}))" import "net/netip" }
+    pub fn ParseAddr(s ∈ bytestring) (result.result(Addr, error)) pure { host expr "netip.ParseAddr(${s})" import "net/netip" }
+    pub fn PrefixFrom(a ∈ Addr, bits ∈ Word) (Prefix) pure { host expr "netip.PrefixFrom(${a}, ${bits})" import "net/netip" }
+    module Addr {
+        pub fn As4(self ∈ Addr) (r ∈ Array(0..255)) pure ensure len(r) == 4 { host expr "${self}.As4()" import "net/netip" }
+        pub fn Next(self ∈ Addr) (Addr) pure { host expr "${self}.Next()" import "net/netip" }
+        pub fn Prev(self ∈ Addr) (Addr) pure { host expr "${self}.Prev()" import "net/netip" }
+        pub fn Compare(self ∈ Addr, b ∈ Addr) (-1..1) pure { host expr "${self}.Compare(${b})" import "net/netip" }
+        pub fn Less(self ∈ Addr, b ∈ Addr) (Bool) pure { host expr "${self}.Less(${b})" import "net/netip" }
+        pub fn IsValid(self ∈ Addr) (Bool) pure { host expr "${self}.IsValid()" import "net/netip" }
+        pub fn String(self ∈ Addr) (bytestring) pure { host expr "${self}.String()" import "net/netip" }
+    }
+    module Prefix {
+        pub fn Masked(self ∈ Prefix) (Prefix) pure { host expr "${self}.Masked()" import "net/netip" }
+        pub fn Contains(self ∈ Prefix, a ∈ Addr) (Bool) pure { host expr "${self}.Contains(${a})" import "net/netip" }
+        pub fn Overlaps(self ∈ Prefix, o ∈ Prefix) (Bool) pure { host expr "${self}.Overlaps(${o})" import "net/netip" }
+        pub fn Bits(self ∈ Prefix) (-1..128) pure { host expr "${self}.Bits()" import "net/netip" }
+        pub fn Addr(self ∈ Prefix) (`go/net/netip`.Addr) pure { host expr "${self}.Addr()" import "net/netip" }
+        pub fn String(self ∈ Prefix) (bytestring) pure { host expr "${self}.String()" import "net/netip" }
+    }
+}

@@ -82,14 +82,16 @@ func TestEveryPlantedFaultIsSwitchedOn(t *testing.T) {
 		}
 		return nil
 	})
-	text := tests.String()
+	// each fault's pattern asked of the lines that name it, indexed in one pass: a pattern per fault over the whole text was
+	// O(faults × text), 68 to 92 s a check (compileonce-2026-12-10)
+	lines := linesNaming(tests.String())
 	var unswitched []string
 	for _, f := range faults {
 		if _, ok := switches[f]; ok {
 			continue
 		}
 		on := regexp.MustCompile(`\b` + f + `\s*=\s*true|&([a-z]+\.)?` + f + `\b|[."]` + f + `"|\b` + f + `\s*,\s*[a-zA-Z]*\.?Plant|\b` + f + `\s*=\s*(true|!|func|")`)
-		if !on.MatchString(text) {
+		if !on.MatchString(strings.Join(lines[f], "\n")) {
 			unswitched = append(unswitched, f)
 		}
 	}
@@ -175,10 +177,29 @@ func TestEveryPlantedFaultIsRead(t *testing.T) {
 		}
 		return nil
 	})
-	text := src.String()
+	read := linesNaming(src.String()) // a name is read iff it is one of the text's maximal Plant… tokens
 	for _, f := range faults {
-		if !regexp.MustCompile(`\b` + f + `\b`).MatchString(text) {
+		if len(read[f]) == 0 {
 			t.Errorf("%s is registered and read by no shipping code: switched on, the compiler is the same function, and no test can witness it", f)
 		}
 	}
+}
+
+// linesNaming indexes text's lines by each maximal `Plant…` token they hold, in one pass.
+func linesNaming(text string) map[string][]string {
+	tok := regexp.MustCompile(`\bPlant[A-Za-z0-9]+\b`)
+	out := map[string][]string{}
+	for _, line := range strings.Split(text, "\n") {
+		if !strings.Contains(line, "Plant") {
+			continue
+		}
+		seen := map[string]bool{}
+		for _, n := range tok.FindAllString(line, -1) {
+			if !seen[n] {
+				seen[n] = true
+				out[n] = append(out[n], line)
+			}
+		}
+	}
+	return out
 }

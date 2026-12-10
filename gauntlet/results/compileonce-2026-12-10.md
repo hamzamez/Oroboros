@@ -85,8 +85,16 @@ it. So the wall is the compiler step's tests, 1,171 of them, 4,515 s of test tim
 - a memo's equivalence, the corpus compiled with it and without: TheAnalysisMemoChangesNoFact 100 s, TheBodyMemoChangesNoFact
   80 s;
 - the integer libraries: ARationalOfAnySize 193 s, KNStarIsInTheTriplesDigit 155 s, the theories checked on their targets;
-- this round's own census and witnesses: 195 s together, a cost of this round's.
+- this round's own census and witnesses: 195 s together, a cost of this round's. The census's two were O(faults × text), a
+  pattern per fault over every test or source file; each fault's pattern is now asked of the lines that name it, indexed in
+  one pass: 92 s and 60 s → 0.19 s and 0.15 s, the same classification (each still names a fault planted unread).
 Each is read next by what it observes and whether another step reads the same compile, as the gate was.
+
+With the census's two made linear and the weights re-recorded, a run (not from scratch: some packages may be answered by Go's
+test cache) took emission 51 s and the compiler step 16m38s, about 17½ minutes; the next run from scratch is the comparison
+with 21½. What remains is the heavy tests one by one: most observe something nothing else does (a planted fault's witness, a
+program on four targets), and their cost is compiles repeated under faults where a refusal alone is asked (ARationalOfAnySize
+compiles its program five times more under faults, three on windows). Owed, test by test.
 
 ## Owed
 

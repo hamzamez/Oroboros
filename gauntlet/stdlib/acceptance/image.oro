@@ -20,6 +20,7 @@
 //             premultiplied colours; associative up to a defect, measured on a grid
 //   palette   Palette.Index is the first nearest colour by Σ ⌊(257·Δ)²/4⌋, written here; Convert ∘ Convert = Convert, a
 //             retraction onto the palette; a palette of distinct colours fixes each of its own
+//   paletted  a Paletted image's Set stores Index(c): At after Set is the palette's Convert(c), ColorIndexAt is Index(c)
 //   models    a type assertion is the retraction of an inclusion, r ∘ ι = 'some, and 'none off its image; a model is an
 //             idempotent, GrayModel ∘ GrayModel = GrayModel, its image Gray, its answer read back the luma, on the 18³ grid
 use go/image
@@ -27,6 +28,7 @@ use go/image/RGBA as rgba
 use go/image/Rectangle as rect
 use go/image/Image as img
 use go/image/Gray as gi
+use go/image/Paletted as pi
 use go/image/draw
 use go/image/NRGBA as ni
 use go/image/color
@@ -342,4 +344,18 @@ export fn main() {
         else -> again(j + 1, if pal.Index(p8, c8.new(pr[j], pg[j], pb[j], pa[j])) == j { kf + 1 } else { kf })
     }
     fmt.Println(near, idem, fixed)
+    // paletted: on the same 432 colours
+    pm = image.NewPaletted(image.Rect(0, 0, 1, 1), p8)
+    (pat, pidx) = loop i = 0, ka = 0, kx = 0 {
+        i >= 432 -> (ka, kx)
+        else -> {
+            al = if i < 216 { 255 } else { 128 }
+            c = c8.new(i % 216 / 36 * 51 * al / 255, i % 36 / 6 * 51 * al / 255, i % 6 * 51 * al / 255, al)
+            pi.Set(pm, 0, 0, c)
+            (r1, g1, b1, a1) = col.RGBA(pi.At(pm, 0, 0))
+            (r2, g2, b2, a2) = col.RGBA(pal.Convert(p8, c))
+            again(i + 1, if r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2 { ka + 1 } else { ka }, if pi.ColorIndexAt(pm, 0, 0) == pal.Index(p8, c) { kx + 1 } else { kx })
+        }
+    }
+    fmt.Println(pat, pidx)
 }

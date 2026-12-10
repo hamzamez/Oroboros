@@ -18,7 +18,7 @@
 //
 // A UNIFORM is the constant image, x ↦ c, over every point.
 //
-// WHAT IS NOT DECLARED: a Point's and a Rectangle's fields (X, Y, Min, Max), the other image types (Alpha, Paletted, YCbCr, the 16-bit ones …),
+// WHAT IS NOT DECLARED: a Point's and a Rectangle's fields (X, Y, Min, Max), the other image types (Alpha, YCbCr, the 16-bit ones …),
 // SubImage, Pix and Stride as a table the program reads, and draw, until a program needs one.
 module go/image {
     use go/image/color
@@ -28,6 +28,7 @@ module go/image {
     pub set NRGBA = host "*image.NRGBA"
     pub set Point = host "image.Point"
     pub set Uniform = host "*image.Uniform"
+    pub set Paletted = host "*image.Paletted"
     pub set Image = host "image.Image"
     pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (Rectangle) pure {
         host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
@@ -35,6 +36,7 @@ module go/image {
     pub fn NewRGBA(r ∈ Rectangle) (RGBA) { host expr "image.NewRGBA(${r})" import "image" }
     pub fn NewGray(r ∈ Rectangle) (Gray) { host expr "image.NewGray(${r})" import "image" }
     pub fn NewNRGBA(r ∈ Rectangle) (NRGBA) { host expr "image.NewNRGBA(${r})" import "image" }
+    pub fn NewPaletted(r ∈ Rectangle, p ∈ color.Palette) (Paletted) { host expr "image.NewPaletted(${r}, ${p})" import "image" }
     pub fn Pt(x ∈ Word, y ∈ Word) (Point) pure { host expr "image.Pt(${x}, ${y})" import "image" }
     // the image of one colour everywhere, the constant function, over an unbounded rectangle
     pub fn NewUniform(c ∈ color.Color) (Uniform) { host expr "image.NewUniform(${c})" import "image" }
@@ -72,6 +74,17 @@ module go/image {
         pub fn Opaque(self ∈ NRGBA) (Bool) { host expr "${self}.Opaque()" import "image" }
         pub fn At(self ∈ NRGBA, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
     }
+    // A PALETTED image stores each pixel's index in its palette: Set(x, y, c) stores Index(c), so At after Set is Convert(c),
+    // the palette's retraction, and ColorIndexAt after Set is Index(c)
+    module Paletted {
+        use go/image/color
+        pub fn Set(self ∈ Paletted, x ∈ Word, y ∈ Word, c ∈ color.Color) (Paletted) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
+        pub fn SetColorIndex(self ∈ Paletted, x ∈ Word, y ∈ Word, i ∈ 0..255) (Paletted) { host stmt "${self}.SetColorIndex(${x}, ${y}, uint8(${i}))" import "image" }
+        pub fn ColorIndexAt(self ∈ Paletted, x ∈ Word, y ∈ Word) (0..255) { host expr "int(${self}.ColorIndexAt(${x}, ${y}))" import "image" }
+        pub fn At(self ∈ Paletted, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
+        pub fn Bounds(self ∈ Paletted) (Rectangle) { host expr "${self}.Bounds()" import "image" }
+        pub fn Opaque(self ∈ Paletted) (Bool) { host expr "${self}.Opaque()" import "image" }
+    }
     module Uniform {
         use go/image/color
         pub fn Bounds(self ∈ Uniform) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
@@ -86,4 +99,5 @@ module go/image {
     axiom Gray ⊆ Image
     axiom NRGBA ⊆ Image
     axiom Uniform ⊆ Image
+    axiom Paletted ⊆ Image
 }

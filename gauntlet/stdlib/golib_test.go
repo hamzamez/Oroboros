@@ -1977,6 +1977,26 @@ func imageReference() []string {
 			}
 		}
 		p(pnear, pidem, pfixed)
+		// paletted: Set stores Index(c); At is Convert(c), ColorIndexAt is Index(c)
+		pm := image.NewPaletted(image.Rect(0, 0, 1, 1), p8)
+		pat, pidx := 0, 0
+		for i := range 432 {
+			al := 255
+			if i >= 216 {
+				al = 128
+			}
+			c := color.RGBA{uint8(i % 216 / 36 * 51 * al / 255), uint8(i % 36 / 6 * 51 * al / 255), uint8(i % 6 * 51 * al / 255), uint8(al)}
+			pm.Set(0, 0, c)
+			r1, g1, b1, a1 := pm.At(0, 0).RGBA()
+			r2, g2, b2, a2 := p8.Convert(c).RGBA()
+			if r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2 {
+				pat++
+			}
+			if int(pm.ColorIndexAt(0, 0)) == p8.Index(c) {
+				pidx++
+			}
+		}
+		p(pat, pidx)
 	})
 }
 

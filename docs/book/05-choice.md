@@ -137,9 +137,19 @@ fn(c) { h(if c { 1 } else { 2 }, 3) }
 - A branch is a block (§2.12): it may bind names, and its value is its last expression.
 - The braces are not optional, and there is no `c ? a : b`. `if` already is that:
 
+<!-- file docs/book/code/choice/no-braces.oro.txt -->
+```oro
+export fn run(c) { if c 1 else 2 }
+```
+
 <!-- oro tutorial docs/book/code/choice/no-braces.oro.txt -->
 ```
 oro: docs/book/code/choice/no-braces.oro.txt: line 1: "1" where "{" was expected
+```
+
+<!-- file docs/book/code/choice/no-ternary.oro.txt -->
+```oro
+export fn run(c) { c ? 1 : 2 }
 ```
 
 <!-- oro tutorial docs/book/code/choice/no-ternary.oro.txt -->
@@ -189,6 +199,11 @@ export fn run(n ∈ 0..9) (Int) { if n { 1 } else { 0 } }
 <!-- gen go docs/book/code/choice/no-truthy.oro -->
 ```
 gen: run: in a condition: n is 0..9, but Bool is required here
+```
+
+<!-- file docs/book/code/choice/no-truthy-text.oro -->
+```oro
+export fn run(s ∈ String) (Int) { if s { 1 } else { 0 } }
 ```
 
 <!-- gen go docs/book/code/choice/no-truthy-text.oro -->
@@ -713,6 +728,11 @@ export fn run(c, d) { case { c -> 1; d -> 2 } }
 <!-- oro tutorial docs/book/code/choice/no-else.oro.txt -->
 ```
 oro: docs/book/code/choice/no-else.oro.txt: line 1: the last arm of case must be `else`, and only the last, so that the choice has a value whatever its guards are (booleans.md §4)
+```
+
+<!-- file docs/book/code/choice/no-else-first.oro.txt -->
+```oro
+export fn run(c) { case { else -> 2; c -> 1 } }
 ```
 
 <!-- oro tutorial docs/book/code/choice/no-else-first.oro.txt -->

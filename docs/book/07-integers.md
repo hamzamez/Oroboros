@@ -73,6 +73,11 @@ export fn main() {
 
 Two things you might try, and cannot:
 
+<!-- file docs/book/code/integers/no-underscore.oro.txt -->
+```oro
+export fn million() (Int) { 1_000_000 }
+```
+
 <!-- oro tutorial docs/book/code/integers/no-underscore.oro.txt -->
 ```
 oro: docs/book/code/integers/no-underscore.oro.txt: line 1: "_000_000" after a statement; a statement ends at a line break or `;`

@@ -9,46 +9,13 @@ import (
 	"oroboros/core"
 )
 
-// The type checker, specified in docs/spec/types.md.
-//
-// It runs on the RESIDUAL, before emission. That is the cheap place: reduction
-// has already specialised every generic definition and every backend refuses an
-// escaping closure, so the term is monomorphic, first-order and closed. No type
-// schemes, no generalisation, no unification beyond the trivial.
-//
-// It is not a backend. `targets/js.oro` declares argument types it never uses,
-// and said why: "they document the primitive and a future checker could use
-// them regardless of target". That is what lets one checker serve three targets
-// — including the one that would otherwise catch nothing at all, and which today
-// compiles `(f64.add "hello" 1.0)` into a program that prints `hello1`.
-
+// THE SORT RELATION a value's flow obeys (docs/spec/types.md), read by Target.Agrees: the IR's verifier asks it of every flow
+// edge (spec/ir.md W5), and the hand check of every declaration. What is left of the type checker that ran on the reducer's
+// residual, deleted at step 5 (reducerdel-2026-12-06): its relation, without the walk.
 type checker struct {
-	tails []*productTails // the producers being walked (componentTypes); nil for a walk that is none of their tails
 	tgt   *Target
 	types map[string]string // name -> the type demanded of it
-	// widened is set when an `again` passed a value larger than its loop
-	// variable's type, which then takes the join (iterate).
-	widened bool
-	// nums, when not nil, collects every name a binder or a demand gives sort N
-	// (NumNames): the names the refinement layer's ℤ must not reason about.
-	nums map[string]bool
-	// maybe caches maybeNum on an application, so the test is linear in the
-	// term however deep its arithmetic nests.
-	maybe map[*core.Term]bool
-	// cbuf, when not nil, collects each call of a C declaration whose C-string
-	// argument is a byte table, by the arguments' mask, keyed by the call's head:
-	// opening a binder copies the applications under it and keeps each name's
-	// node, so the head is what the residual and the walk share (CStringBuffers,
-	// ADR 0168)
-	cbuf map[*core.Term]uint
 }
-
-// bottom is the type of a binder no tail gives a value: a component every tail
-// fills with the unconstrained value (or leaves by a crash or a back edge).
-// It agrees with every demand and learns nothing, so a conditional's other
-// branch types it, as abandon's 0 is typed. A name the checker knows nothing of
-// is another thing: a parameter, whose demand is its type.
-const bottom = "#0"
 
 // agree is the whole of conflict detection: two different CONCRETE demands on
 // the same thing. Unknown agrees with everything, and `any` demands nothing.
@@ -250,15 +217,4 @@ func (c *checker) elemWithin(a, b string) bool {
 	alo, ahi, ok1 := ends(a)
 	blo, bhi, ok2 := ends(b)
 	return ok1 && ok2 && alo.Cmp(blo) >= 0 && ahi.Cmp(bhi) <= 0
-}
-
-// THE TYPES OF A PRODUCT'S COMPONENTS IN ONE WALK of the producer, each tail's components joined with the tails' before it. A
-// projection walked for each component walks the producer m times, and n patterns one in another mⁿ times. It answers where the
-// tails agree at once; where one does not, the projections say what is wrong.
-type productTails struct {
-	tys  []string
-	seen int
-	ok   bool
-	// how many scopes the walk is inside of, whose value is frozen at its exit: a component there is a table, no buffer
-	scopes int
 }

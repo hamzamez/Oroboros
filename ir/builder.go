@@ -196,16 +196,6 @@ func CompleteGuarded(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, c
 	}
 }
 
-// Legal is legality alone (ADR 0210, factor-research §2): the claims decided, the decision taken, termination, on f as it is
-// staged; nothing after it decides a verdict of the program. It answers the decision, f's facts left on it.
-func Legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note)) (*Legality, error) {
-	if note == nil {
-		note = func(Note) {}
-	}
-	_, leg, err := legal(tg, f, sig, all, checked, note, map[string]bool{})
-	return leg, err
-}
-
 // Legalized is a function whose legality is decided and whose representations are not yet chosen (factor-research): Legal's, to be
 // continued by Represent where nothing is factored.
 type Legalized struct {

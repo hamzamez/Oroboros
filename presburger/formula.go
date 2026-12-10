@@ -63,14 +63,6 @@ func kOf(k *big.Int) *big.Int {
 	return k
 }
 
-// KInt64 is a constant known to fit int64, nil read as 0.
-func KInt64(k *big.Int) int64 {
-	if k == nil {
-		return 0
-	}
-	return k.Int64()
-}
-
 func (a Lin) clone() Lin {
 	c := Lin{Coef: make(map[string]int64, len(a.Coef)), K: kOf(a.K)}
 	for k, v := range a.Coef {

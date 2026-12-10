@@ -26,9 +26,6 @@ import (
 // and a loop threading buffers runs Houdini over candidate φ exactly as
 // loopInvariants does over scalar templates.
 
-// elemVar is the placeholder an F-D₁ fact uses for the element.
-const elemVar = "#e"
-
 // RECORD FACTS (refinements.md §5e). A table read at stride k is a table of
 // records, Π_{s < k·n} V ≅ Π_{j < n} Vᵏ (component.go), and a record fact is
 //

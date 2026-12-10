@@ -47,16 +47,6 @@ func conjTerm(a, b *core.Term) *core.Term {
 
 // ---------------------------------------------------------------- the set a range denotes
 
-// rangeSet is the set a declared range denotes on a target: exact within the
-// word, and ABOVE the word its least member of H, the sets a sign and a bit
-// length decide (ADR 0029): [0, 2^bits) for a range with no negative value,
-// (−2^bits, 2^bits) for one with, bits the bit length of max(|lo|, |hi|).
-type rangeSet struct {
-	lo, hi *big.Int // exact; nil when bitwise
-	bits   int      // above the word: |x| < 2^bits
-	signed bool     // above the word: negative values admitted
-}
-
 // span is an interval of ℤ̄ with exact ends: a nil end is infinite, and bot is
 // the empty interval (no value reaches the point).
 type span struct {

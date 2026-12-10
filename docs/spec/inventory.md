@@ -35,13 +35,13 @@ is dispatched on: the token classes, and **comments**, which are gap rather than
 ([comments.md](comments.md), [ADR 0024](../decisions/0024-comments-are-erased.md), j.md §1.2). It is
 tested by `core/comment_test.go` and the J reader's tests.
 
-**Result: 214 words of the core**, and j.md §1.4's keywords.
+**Result: 211 words of the core**, and j.md §1.4's keywords.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 179 |
+| `specified` — a spec states it | 178 |
 | `recorded` — only research, a result document or code comments | 24 |
-| `reserved` — refused, and specified as owed | 3 |
+| `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 11 |
 | `undocumented` | 0 |
 
@@ -113,7 +113,7 @@ text), D's output, and the module loader's dispatch.
 | `let` | specified — the flat binding form, nested applications; J writes a block, `{ x = e; b }`; injected, and a structural kind | [binding.md](binding.md), [def.md](def.md) |
 | `and`, `cond` | specified — `and` is the IR's bitwise operation on integers, J's `&` (ADR 0082); `cond` a structural kind, `if`'s. J's connectives `&&`, `\|\|`, `!` and `case { φ -> a; else -> b }` are D's `if` directly, so `or` and `not` are no names of the language's since ADR 0160, nor `and` as a connective, a program's or a target's to define | [booleans.md](booleans.md) |
 | `tuple` | specified — `(fn (k) (k a b …))`, the tuple type, and a binding's left-hand side; J's `(a, b)`, `()` the unit, typed `prod()` | [data.md](data.md) §3.6, [binding.md §5](binding.md) |
-| `when`, `else` | specified — clause words of `loop`, which `match` was sugar for; J's arms `φ -> e` and `else -> e` | [match.md](match.md) |
+| `else` | specified — a clause word of `loop`, which `match` was sugar for; J's arm `else -> e` (`when`, its other, went with the old notation's last reader, the facts layer, 2026-12-10) | [match.md](match.md) |
 | `store` | specified — `store(b, i, v)`, the three-argument `set` on a threaded buffer, a transitional J spelling no corpus file uses and three tests of the core write | [j.md §7](j.md) |
 | `×` | specified — the product of sets, TLA+'s, n-ary in a chain and a component when parenthesized (ADR 0065) | [j.md](j.md) |
 | `case` | specified — the same word in J; expanded in `Load` | [sums.md](sums.md) |
@@ -327,8 +327,6 @@ precision names the host rung needs: the target declares them, and the compiler 
 
 | word | status | where |
 |---|---|---|
-| `lemma` | reserved — F-E, a proved law: read in a target file and refused there; a program's `lemma` (ADR 0062) is not built | [theories.md](theories.md) |
-| `forall` | reserved — a quantified fact (F-D); refused inside a `fact` | [theories.md](theories.md) |
 | `prim` | reserved — a program may not declare a primitive; in a target it is `refused`, respelled `sig` (§4) | [state.md](state.md), [target-files.md](target-files.md) |
 
 `record` (§1) is the fourth.

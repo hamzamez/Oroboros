@@ -45,7 +45,6 @@ var (
 	exeOnce sync.Once
 	exeSum  string
 	trimOne sync.Once
-	cacheMu sync.Mutex
 )
 
 // exeHash is the compiler's own code: the Go build ID the linker writes near the start of every binary, a hash of what it was

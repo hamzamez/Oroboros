@@ -48,7 +48,7 @@ import (
 // loader and reducer, and the target loaders.
 var inventorySources = []string{
 	"../core/read.go", "../core/jparse.go", "../core/jreadtarget.go", "../core/reduce.go", "../core/sum.go", "../core/hygiene.go", "../core/term.go",
-	"target.go", "companion.go", "alias.go", "constend.go", "fact.go",
+	"target.go", "companion.go", "alias.go", "constend.go",
 }
 
 // headExpr reports whether an expression holds a form's head: a `.Name`, a

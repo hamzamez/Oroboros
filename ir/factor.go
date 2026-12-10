@@ -176,9 +176,6 @@ func CallFacts(tg *emit.Target, f *Func, checked bool) error {
 	return nil
 }
 
-// StripBlockArgs drops what BlockCalls reads from f's marks: a mark is again only a block's bound.
-func StripBlockArgs(f *Func) { StripBlockArgsIn(f.Body) }
-
 // StripBlockArgsIn is StripBlockArgs on a region and those inside it.
 func StripBlockArgsIn(r *Region) {
 	(&Func{Body: r}).Walk(func(r *Region) {

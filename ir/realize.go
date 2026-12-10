@@ -626,13 +626,6 @@ func InstanceAt(tg *emit.Target, def string, fixed map[int]int64) (*Func, error)
 	return c, nil
 }
 
-// stagedRealization is a realization's term staged by the evaluator: the target's module loaded as the target's own theory,
-// which reads the names the target realizes, and the definition its entry point.
-func stagedRealization(tg *emit.Target, def string) (*Func, error) {
-	c, _, err := stagedRealizationSig(tg, def, nil)
-	return c, err
-}
-
 // stagedRealizationSig is stagedRealization with its definition's header.
 func stagedRealizationSig(tg *emit.Target, def string, rec *depRec) (*Func, *core.Sig, error) {
 	mod := def[:lastDot(def)]

@@ -1153,17 +1153,19 @@ option (b), jswitch5b-2026-10-16).
 
 ### Core
 
-- **Seven core term kinds**: name, integer, numeral (an exact rational in lowest terms, `core/num.go`, ADR 0086, 0188), string, boolean, `fn`, application. A residual's
-  binders are named apart along the scope chain (ADR 0036), so a context keyed by name is sound.
+- **Seven core term kinds**: name, integer, numeral (an exact rational in lowest terms, `core/num.go`, ADR 0086, 0188), string, boolean, `fn`, application,
+  D's image of the trees and what the evaluator reads today (the trees themselves, plan item 2). A term's binders are named
+  apart along the scope chain (ADR 0036), so a context keyed by name is sound.
 - **A declaration is a header and one body** (ADR 0051, 0062, 0064): `fn f(x ∈ S) (R) where φ ensure ψ
   { e }`, D's `def` and `sig`. A constant is a value, `cap = 65536`. **A comment is `//`, a gap, never a
   token** (ADR 0024, 0067); a tool that rewrites source keeps every gap or refuses the edit.
 - **A block binds sequentially**, `{ x = e; (a, b) = p; body }`, and a statement is a binding whose name
   is discarded (ADR 0054). `if c { a } else { b }`, `&&`, `||`, `!`, `!=` and `case { φ -> a; else -> b }`
   are D's (ADR 0017); a guard chain costs nothing ([cond-2026-09-19](gauntlet/results/cond-2026-09-19.md)).
-- **Effects are a side condition on β** (ADR 0010, [effects.md](docs/spec/effects.md)): a purity bit per
-  primitive, impure by default; an impure argument is let-bound, never substituted. **β counts
-  evaluations in {0, 1, ω}** (ADR 0071): a pure argument is substituted when evaluated at most once.
+- **Effects are evaluated in program order** (ADR 0010, [effects.md](docs/spec/effects.md), [eval.md](docs/spec/eval.md)):
+  a purity bit per primitive, impure by default; the evaluator emits each impure call once, where it is written, and binds a
+  value where the residual needs it, so **work stays where it was written** (ADR 0071). ADR 0010's side condition on β was
+  this for the deleted reducer.
 - **Iteration is `loop x = z { φ -> again(…); else -> r }`** (ADR 0015); a loop whose state stays static is run by staging, its run its proof (ADR 0217). `again` is a jump in a tail: an
   arm's body, a block's end, a host call's continuation (ADR 0027), a `try` or `expect` success arm
   (ADR 0041), each arm of a `case` or an `if` in a tail (ADR 0076, 0202), the body of a tuple pattern over a loop in a
@@ -1218,8 +1220,8 @@ option (b), jswitch5b-2026-10-16).
   buffer by its meaning; what render ends in. **Not built**: symbols.
 - **Records** (ADR 0128, data.md §4): `record { l ∈ S }` a set, `record { l : e }` a value, `r.l`,
   `r with { l.m : e }` an override along prefix-free paths, `p.l := e` in a cell, `zero(T)`. The
-  reducer erases one by the lens laws and by currying at each binder (β, a let, a loop, a header);
-  the residual places one stored as data by its shape (`core/record.go`, `recerase.go`).
+  evaluator holds one as its leaves in canonical label order (eval.md §1), a projection and an override the lens's get and
+  put; at a C boundary its layout (ADR 0128).
 
 ### Integers
 
@@ -1242,20 +1244,20 @@ option (b), jswitch5b-2026-10-16).
 
 ### Types, claims and facts
 
-- **The type checker** runs on the residual ([types.md](docs/spec/types.md)); the integer sort is ℤ, its
-  realization the IR's (ADR 0033); `Table(σ)` has its introduction, elimination and store rules.
+- **Sorts are the evaluator's**, as it stages: Δ of two sorts refused (ADR 0186), a table's entries and a join's arms of
+  one sort, a handle's kind (ADR 0146); every flow of the IR checked by the verifier (W5, `Target.Agrees`,
+  [types.md](docs/spec/types.md)'s relation); the integer sort is ℤ, its realization the IR's (ADR 0033).
 - **A header's sets are claims**: a parameter's set and `where` are obligations at every call a
   definition is inlined into, assumed at an export's boundary (ADR 0028); **a declared result is a claim
   decided at its definition**, exported or not (ADR 0072), by each end inside the word on ℤ's facts,
   whatever its representation (ADR 0087); every name used as a set must denote one
   (ADR 0073); a host `where`'s constant bounds are its parameter's range (ADR 0075). **A set has no
   representation**: a set operator in a computation or a claim's formula is refused saying what it is.
-- **An obligation is discharged or the program is refused** ([refinements.md §3a](docs/spec/refinements.md)),
-  by a literal, the IR's intervals, then the refinement layer (Fourier–Motzkin over the linear fragment,
-  facts as a solved form). Every pipeline carries its obligations in the residual (ADR 0037).
-- **Facts** are guarded boundedness axioms ([facts.md](docs/facts.md)); content facts are derived, never
-  declared (Houdini invariants, store chains, strided components, record facts, translation invariants,
-  a peeled first iteration). A clamp in a program is a missing proof.
+- **An obligation is a statement**, `require φ at L` (eval.md §5, ADR 0203, 0204), discharged on the IR or the program is
+  refused: by the IR's intervals (`ir.Decide`), then the claims' prover (`ir/prove.go`: the Omega test and the simplex over
+  ℤ, `presburger/`; a pure arrow and a quotient symbols of congruence; a table's ∀ instantiated over its index set).
+- **Facts are derived on the IR, never declared**: Houdini's invariants (`ir/invariant.go`), a table's rows' affine hull
+  (`ir/tablerows.go`), a loop whose state stays static run by staging (ADR 0217). A clamp in a program is a missing proof.
 
 ### Declarations and targets
 

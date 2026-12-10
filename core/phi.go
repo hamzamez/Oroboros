@@ -16,9 +16,3 @@ const PhiName = "#phi"
 
 // PlantPhiPushed reads the mark as nothing: the copies are back (TestAStatementThatWritesIsAJoin).
 var PlantPhiPushed bool
-
-// column is one component of a product: a record's labels, a tuple's size, or -1 for a scalar.
-type column struct {
-	labels string
-	size   int
-}

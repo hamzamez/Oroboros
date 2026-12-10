@@ -8,24 +8,11 @@ import (
 	"strings"
 )
 
-// Reduction per core-0 §3: β on application of an abstraction, δ on unfolding a
-// global definition, and a normal form parameterised by the target's primitive
-// set P.
-//
-// β is call-by-need: it refuses to substitute where doing so would duplicate
-// runtime work, and binds instead. The criterion came from measurement, not
-// taste — see gauntlet/results/wordcount-2026-08-14.md:
-//
-//   - Duplicating a *pure* expression costs nothing; the host's CSE hoists it.
-//     A duplicated a[i] compiled to byte-identical machine code.
-//   - Duplicating an *allocating* expression costs 615x on Go and is quadratic,
-//     because no host can hoist an allocation.
-//
-// Effects are handled by a side condition on β, specified in docs/spec/effects.md:
-// an impure argument is never substituted, but normalised and let-bound at the
-// application site, in argument order, whatever its occurrence count. The three
-// clauses deny contraction, exchange and weakening respectively, which is what
-// g5 §5 called the ordering discipline.
+// A PROGRAM AS THE LOADER GIVES IT TO THE EVALUATOR: its definitions, D's core terms (desugar.go), resolved against its modules
+// and its target by LoadResolved, with `case`, `try` and `expect` expanded (pattern.go, sum.go) and the cells, slots and
+// variadic and cell declarations recorded. The β/δ reducer that once ran here was deleted at step 5 (reducerdel-2026-12-06);
+// a program is staged by the evaluator (eval/, spec/eval.md, ADR 0203). Resolution on core terms, after D, is the old front
+// end's half the plan moves to the trees (oldway-2026-12-10, item 2).
 
 type Program struct {
 	// keptCells are the cells a kept λ captures, by definition and name (kept.go).

@@ -225,7 +225,7 @@ func (c *checker) treeKeys(tier2 bool) (treeKeys, error) {
 }
 
 // envSalt is the compiler's switches in the environment, every ORO_ variable sorted: an input of every step as the tree is
-// (ORO_REALREDUCER stages the realizations by the old reducer, ORO_PLANTS sets faults). A run with one set had reused the
+// (ORO_NOCACHE turns the instance store off, ORO_PLANTS sets faults). A run with one set had reused the
 // verdicts of a run without it, the differential's among them (realgap-2026-12-06). PlantEnvUnkeyed reads none.
 func envSalt(env []string) string {
 	if PlantEnvUnkeyed {

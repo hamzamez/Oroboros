@@ -30,7 +30,7 @@ func TestATableOfProductsOwesItsElements(t *testing.T) {
 		{"what is left in one", "fn f(t ∈ Array((0..9, 0..9)) linear, n ∈ 0..TOP) (Int) { if len(t) > 0 { t[0] := (n, 1) }\n 0 }\n" +
 			"export fn g(n ∈ 0..TOP) (Int) { var b := array { (0, 0) : _ ∈ 0..3 }\n f(b, n) }\n", result, nil},
 		{"and by a record's component", "fn f(t ∈ Array(record { x ∈ 0..9, y ∈ 0..9 }) linear, n ∈ 0..TOP) (Int) { if len(t) > 0 { t[0].x := n }\n 0 }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) { var b := array { record { x : 0, y : 0 } : _ ∈ 0..3 }\n f(b, n) }\n", result, &core.PlantHeaderUnshaped},
+			"export fn g(n ∈ 0..TOP) (Int) { var b := array { record { x : 0, y : 0 } : _ ∈ 0..3 }\n f(b, n) }\n", result, nil},
 		{"what is answered", "fn mk(n ∈ 0..TOP) (Array((0..9, 0..9))) { var b := array { (0, 0) : _ ∈ 0..3 }\n b[0] := (n, 1)\n b }\n" +
 			"export fn g(n ∈ 0..TOP) (Int) { t = mk(n)\n len(t) }\n", result, nil},
 		{"records answered", "fn mk(n ∈ 0..TOP) (Array(record { x ∈ 0..9, y ∈ 0..9 })) { var b := array { record { x : 0, y : 0 } : _ ∈ 0..3 }\n" +

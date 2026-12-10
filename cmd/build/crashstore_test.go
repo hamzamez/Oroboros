@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/ir"
 	"oroboros/planted"
 )
 
@@ -168,4 +169,41 @@ func genGo(t *testing.T, src string) (string, error) {
 	}
 	b, err := os.ReadFile(out)
 	return string(b), err
+}
+
+// A LOOP NO EXIT LEAVES IS INTO THE EMPTY SET (ADR 0090; staledead-2026-12-10): its every exit a crash, its bound read at run
+// time so staging cannot run it (ADR 0217), it never completes, and the region after it is unreachable. The verifier's W3 read
+// only a call into ∅ as never completing, and refused the program, which is correct, saying control may fall out. On every
+// target with an `os` it stops with its reason. Under PlantLoopIntoEmptyFalls, W3 refuses it again.
+func TestALoopNoExitLeavesIsIntoTheEmptySet(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds programs on three targets")
+	}
+	const src = `use io
+use os
+
+export fn main() {
+    m = len(os.Args())
+    n = loop i = 0, s = 0 {
+        i < m + 5 -> again(i + 1, s + i)
+        else -> abandon("past the bound")
+    }
+    io.print_int(n * n * n)
+}
+`
+	for _, target := range []string{"go", "windows", "java"} {
+		got, err := crashOn(t, src, target)
+		if ee, ok := err.(*exec.ExitError); !ok || ee.ExitCode() == 0 || got != "" {
+			t.Errorf("%s: want the crash before printing, got %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantLoopIntoEmptyFalls = true
+	_, err := crashOn(t, src, "go")
+	ir.PlantLoopIntoEmptyFalls = false
+	if err == nil || !strings.Contains(err.Error(), "W3") {
+		t.Errorf("PlantLoopIntoEmptyFalls: %v; want W3's refusal", err)
+	}
 }

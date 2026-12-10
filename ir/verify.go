@@ -839,6 +839,45 @@ func (v *verifier) states(pi Pi, l literal) bool {
 	return match(l.x, l.rel, l.y) || match(l.y, flip(l.rel), l.x)
 }
 
+// neverCompletes says a statement's value set is ∅, so nothing after it runs (ADR 0090: 0 is initial, a statement into ∅ is
+// k ∘ h = h): a call into ∅; a loop whose body's terminator tree has no break, so no exit leaves it, only continues and crashes;
+// a choice no arm of which yields. A loop whose every exit crashes, followed by code, was refused by W3 as falling out of it,
+// the program correct (staledead-2026-12-10, found writing PlantNeverIsTop's witness). PlantLoopIntoEmptyFalls reads a call
+// into ∅ alone, as before.
+func (v *verifier) neverCompletes(s *Stmt) bool {
+	switch {
+	case s.Op == OCall:
+		return v.tg.IsBottom(s.Name)
+	case PlantLoopIntoEmptyFalls:
+		return false
+	case s.Op == OLoop && len(s.Sub) == 1:
+		return !exitsBy(s.Sub[0], TBreak)
+	case s.Op == OIf && len(s.Sub) > 0:
+		for _, sub := range s.Sub {
+			if exitsBy(sub, TYield) {
+				return false
+			}
+		}
+		return true
+	}
+	return false
+}
+
+// exitsBy says some leaf of r's terminator tree is a terminator of kind t.
+func exitsBy(r *Region, t Term) bool {
+	switch r.T {
+	case t:
+		return true
+	case TBranch:
+		return exitsBy(r.Then, t) || exitsBy(r.Else, t)
+	}
+	return false
+}
+
+// PlantLoopIntoEmptyFalls reads only a call into ∅ as never completing, as before: a loop whose every exit crashes, followed by
+// code, is then refused by W3 (TestALoopNoExitLeavesIsIntoTheEmptySet).
+var PlantLoopIntoEmptyFalls bool
+
 func (v *verifier) terminator(r *Region, c ctx) [][]V {
 	for _, a := range r.Args {
 		v.use(a, r.T.String())
@@ -869,8 +908,8 @@ func (v *verifier) terminator(r *Region, c ctx) [][]V {
 		// NO EXIT, so it contributes nothing to its owner's results. It is
 		// sound only if control really cannot fall out: the region's last
 		// statement is the crash (spec/errors.md §8).
-		if n := len(r.Stmts); n == 0 || r.Stmts[n-1].Op != OCall || !v.tg.IsBottom(r.Stmts[n-1].Name) {
-			v.add("W3: unreachable, but the region does not end in a call into ∅ (abandon, or a declaration whose result is ∅), so control may fall out of it")
+		if n := len(r.Stmts); n == 0 || !v.neverCompletes(&r.Stmts[n-1]) {
+			v.add("W3: unreachable, but the region does not end in a statement that never completes (a call into ∅, abandon or a declaration whose result is ∅, or a loop no exit leaves), so control may fall out of it")
 		}
 		return nil
 	}

@@ -4,9 +4,10 @@ package eval
 
 import "oroboros/core"
 
-// 133 planted faults, registered so that a memo can key on the active ones.
+// 137 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
+		"PlantAbsentUnequal":            &PlantAbsentUnequal,
 		"PlantAddressNoKind":            &PlantAddressNoKind,
 		"PlantAdoptHeldMoved":           &PlantAdoptHeldMoved,
 		"PlantAdoptShares":              &PlantAdoptShares,
@@ -95,11 +96,13 @@ func init() {
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
 		"PlantPhiUnderConditionKept":    &PlantPhiUnderConditionKept,
+		"PlantPlaceLentTwice":           &PlantPlaceLentTwice,
 		"PlantPredicateKept":            &PlantPredicateKept,
 		"PlantPrimeIsBefore":            &PlantPrimeIsBefore,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
 		"PlantRangeAsPair":              &PlantRangeAsPair,
 		"PlantRangeByName":              &PlantRangeByName,
+		"PlantRangeUnowed":              &PlantRangeUnowed,
 		"PlantRationalUnfolded":         &PlantRationalUnfolded,
 		"PlantRecordOfOneWhole":         &PlantRecordOfOneWhole,
 		"PlantRegionStateLeaks":         &PlantRegionStateLeaks,
@@ -138,6 +141,7 @@ func init() {
 		"PlantUnknownSumPlain":          &PlantUnknownSumPlain,
 		"PlantUnknownsSortLeft":         &PlantUnknownsSortLeft,
 		"PlantUnstatedAtUnknowns":       &PlantUnstatedAtUnknowns,
+		"PlantVersionStands":            &PlantVersionStands,
 		"PlantWhereByParameters":        &PlantWhereByParameters,
 		"PlantWhereTablesUnmade":        &PlantWhereTablesUnmade,
 	})

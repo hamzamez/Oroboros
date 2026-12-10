@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/ir"
 )
 
@@ -42,22 +41,10 @@ func TestAStatementThatWritesIsAJoin(t *testing.T) {
 			t.Errorf("%s: 2, 4 and 16 are %d, %d and %d lines: want as many more for each", s.name, two, four, sixteen)
 		}
 	}
-	core.PlantPhiPushed = true
-	a, err := onGo(t, src(shapes[2].stmt, 2))
-	b, err2 := onGo(t, src(shapes[2].stmt, 6))
-	core.PlantPhiPushed = false
-	if err != nil || err2 != nil || strings.Count(b, "\n") < 8*(strings.Count(a, "\n")-30) {
-		t.Errorf("with the mark read as nothing six are %d lines and two are %d (%v %v): the case cannot fail",
-			strings.Count(b, "\n"), strings.Count(a, "\n"), err, err2)
-	}
-	core.PlantIgnoreNoUnit = true
-	a, err = onGo(t, src(shapes[0].stmt, 2))
-	b, err2 = onGo(t, src(shapes[0].stmt, 6))
-	core.PlantIgnoreNoUnit = false
-	if err != nil || err2 != nil || strings.Count(b, "\n") < 8*(strings.Count(a, "\n")-30) {
-		t.Errorf("with a discard that may be any value six are %d lines and two are %d (%v %v): the case cannot fail",
-			strings.Count(b, "\n"), strings.Count(a, "\n"), err, err2)
-	}
+	// no fault planted: the evaluator is in direct style, so ⟦if c {a} else {b}; k⟧ stages k once after the join of the
+	// arms, with no path that pushes k into them, and `ignore` is the unit on every path (!_A into the terminal 1); the
+	// affine law above is what fails if either were not so (core.PlantPhiPushed and core.PlantIgnoreNoUnit were the
+	// old reducer's, read since by nothing; witnesses-2026-12-10)
 }
 
 // WHAT A JOIN KNOWS is what both arms know: an index past the table in one arm is refused after it, one inside in both is not,

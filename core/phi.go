@@ -13,6 +13,3 @@ import ()
 // K its continuation, in the text once. A record's or a tuple's component is its components (associativity of ×), and the
 // unit's is none (1 × A ≅ A).
 const PhiName = "#phi"
-
-// PlantPhiPushed reads the mark as nothing: the copies are back (TestAStatementThatWritesIsAJoin).
-var PlantPhiPushed bool

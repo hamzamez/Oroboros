@@ -104,7 +104,9 @@ func buildAndRunNoExec(t *testing.T, src, target string) (string, error) {
 	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(dir, "p.exe")
+	// the target's own artifact (mapprod_test.go): named p.exe on JavaScript, `node --check` refused every build for its
+	// extension, so a fault's witness there that wanted the build to fail could not fail itself
+	exe, _ := artifact(dir, target)
 	return exe, run("../../targets", path, target, exe, "../../lib", false, false, "")
 }
 

@@ -4,7 +4,7 @@ package emit
 
 import "oroboros/core"
 
-// 93 planted faults, registered so that a memo can key on the active ones.
+// 86 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("emit", map[string]any{
 		"PlantAbsentUnchecked":           &PlantAbsentUnchecked,
@@ -15,7 +15,6 @@ func init() {
 		"PlantCArgDropped":               &PlantCArgDropped,
 		"PlantCStringFault":              &PlantCStringFault,
 		"PlantCallbackUnencoded":         &PlantCallbackUnencoded,
-		"PlantClaimOpaque":               &PlantClaimOpaque,
 		"PlantClaimSetUnread":            &PlantClaimSetUnread,
 		"PlantClaimWhereUnread":          &PlantClaimWhereUnread,
 		"PlantDecorationShort":           &PlantDecorationShort,
@@ -45,7 +44,6 @@ func init() {
 		"PlantKindNoOption":              &PlantKindNoOption,
 		"PlantLibFormsUnshared":          &PlantLibFormsUnshared,
 		"PlantLimbDivisorUnstated":       &PlantLimbDivisorUnstated,
-		"PlantLinearWraps":               &PlantLinearWraps,
 		"PlantModwUnstated":              &PlantModwUnstated,
 		"PlantNatBase64":                 &PlantNatBase64,
 		"PlantNaturalLayout":             &PlantNaturalLayout,
@@ -65,7 +63,6 @@ func init() {
 		"PlantNoWindows":                 &PlantNoWindows,
 		"PlantNulUnclaimed":              &PlantNulUnclaimed,
 		"PlantObserverFault":             &PlantObserverFault,
-		"PlantOverIgnored":               &PlantOverIgnored,
 		"PlantPairKernelHost":            &PlantPairKernelHost,
 		"PlantPastWordAccepted":          &PlantPastWordAccepted,
 		"PlantPrimNoVersion":             &PlantPrimNoVersion,
@@ -87,18 +84,14 @@ func init() {
 		"PlantSpecNameBare":              &PlantSpecNameBare,
 		"PlantSpellingFault":             &PlantSpellingFault,
 		"PlantSquareFault":               &PlantSquareFault,
-		"PlantSquareOpaque":              &PlantSquareOpaque,
 		"PlantStatementFirst":            &PlantStatementFirst,
 		"PlantTableEntersBox":            &PlantTableEntersBox,
 		"PlantTableInvariant":            &PlantTableInvariant,
-		"PlantTableSetNarrowed":          &PlantTableSetNarrowed,
-		"PlantTableSetUnassumed":         &PlantTableSetUnassumed,
 		"PlantTablesUnwritten":           &PlantTablesUnwritten,
 		"PlantTargetPubUnread":           &PlantTargetPubUnread,
 		"PlantTreeNoAddBack":             &PlantTreeNoAddBack,
 		"PlantUnitIsArgument":            &PlantUnitIsArgument,
 		"PlantUnwrittenNotInherited":     &PlantUnwrittenNotInherited,
 		"PlantVariantNoSet":              &PlantVariantNoSet,
-		"plantReadKeyFault":              &plantReadKeyFault,
 	})
 }

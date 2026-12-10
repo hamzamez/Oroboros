@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/ir/java"
@@ -65,9 +64,9 @@ export fn main() {
 	if _, err := buildOnly(t, relevant, "go"); err == nil || !strings.Contains(err.Error(), "the binder t is not used on every path") {
 		t.Errorf("𝒰: want t refused as unused on a path, got %v", err)
 	}
-	core.PlantCallbackUseCounted, eval.PlantCallbackUseCountedEval = true, true // each compiler's fault, while both exist
+	eval.PlantCallbackUseCountedEval = true
 	_, err = buildOnly(t, relevant, "go")
-	core.PlantCallbackUseCounted, eval.PlantCallbackUseCountedEval = false, false
+	eval.PlantCallbackUseCountedEval = false
 	if err != nil {
 		t.Errorf("𝒰: with a λ's use counted, the program should build, so the witness can fail: %v", err)
 	}

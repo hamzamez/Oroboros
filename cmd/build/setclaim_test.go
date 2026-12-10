@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/eval"
 	"oroboros/planted"
 )
@@ -61,11 +60,11 @@ export fn main() { io.print_line(decimal(f(2^70))) }
 			t.Error("eval.PlantSetNameUnfolded: the result in go.Word is still a claim, so this test cannot see it")
 		}
 	}()
-	core.PlantWholeWordUnowed = true
+	eval.PlantRangeUnowed = true
 	out, err := runOnMayFail(t, prog("-2^63..2^63-1", "2^63 + n"), "go")
-	core.PlantWholeWordUnowed = false
-	if err == nil || strings.Contains(err.Error(), "requires") {
-		t.Errorf("a whole word unowed: the read past the table should compile and fail, got %q, %v", out, err)
+	eval.PlantRangeUnowed = false
+	if err == nil || says(err, "requires|is in -2^63..2^63-1|is declared in") {
+		t.Errorf("eval.PlantRangeUnowed: the read past the table should compile and fail, got %q, %v", out, err)
 	}
 }
 

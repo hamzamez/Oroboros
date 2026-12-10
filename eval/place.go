@@ -27,9 +27,11 @@ func (e *ev) again_(vs []ir.V) {
 	}
 }
 
-// stands refuses a version that is written over.
+// stands refuses a version that is written over. A buffer's versions are a chain b₀ → b₁ → …, each store consuming the one
+// before it in place, so a read of bᵢ after bᵢ₊₁ exists reads storage that holds bᵢ₊₁: the version is used after it was
+// consumed, linearity's one rule. PlantVersionStands lets the read stand (TestALentBufferIsNoalias: shift(b, b) builds).
 func (e *ev) stands(c Val) {
-	if d, ok := c.(dyn); ok && e.logic == nil {
+	if d, ok := c.(dyn); ok && e.logic == nil && !PlantVersionStands {
 		if by, gone := e.gone[d.v]; gone {
 			e.refuse("a buffer's contents are read here as they were before %s: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)", by)
 		}
@@ -83,3 +85,6 @@ func (e *ev) later(old, v Val) Val {
 	}
 	return v
 }
+
+// PlantVersionStands reads a buffer's version after it was written over (stands).
+var PlantVersionStands bool

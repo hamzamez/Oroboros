@@ -16,7 +16,3 @@ import ()
 // It is made before the state translation, of the calls the program writes, to a fixed point,
 // since a restricted body may lend the segment on. The header's claims are f's, decided at f;
 // f|ᵢ has none of its own, its body's obligations being decided where it is inlined.
-
-// PlantSegmentDefUnowed leaves a restricted definition with no header: its premises, the
-// segment's set and the `where`, are owed by nobody (TestASegmentIsLentToADefinition).
-var PlantSegmentDefUnowed bool

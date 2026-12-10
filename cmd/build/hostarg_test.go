@@ -2,8 +2,6 @@ package main
 
 import (
 	"testing"
-
-	"oroboros/core"
 )
 
 // A CLAIM IS READ MODULO ITS FOLDING, AND A RULE AT A HOST'S ARGUMENT IS ITS
@@ -19,8 +17,12 @@ import (
 // parameter fixes the representation as an export's result does, so the rule's
 // only meaning there is its extension: 285, the squares' sum.
 //
-// THE PLANTED FAULT: the claim read only unfolded, and the literal's histogram
-// is refused (*0 <= x does not follow*).
+// The fold is staging's, len(a) of a literal a static value evaluated before
+// the claim is read. What bounds the λ's x is a decision, x ∈ elems(a) assumed
+// as ∃ j : x = a(j) and the `where`'s ∀ instantiated at a(j): its fault is
+// eval.PlantElemsUnassumed, witnessed in eval/callback_test.go. The old
+// reducer's here, core.PlantElementsUnfolded, was read by nothing since its
+// deletion (witnesses-2026-12-10).
 func TestARuleAtAHostsArgumentIsItsExtension(t *testing.T) {
 	const hist = "use io\nuse js/Array\n\n" +
 		"fn histogram(t ∈ Array(Int)) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15 {\n" +
@@ -32,25 +34,6 @@ func TestARuleAtAHostsArgumentIsItsExtension(t *testing.T) {
 	for _, c := range []struct{ src, want string }{{hist, "2 3 0"}, {rule, "285"}} {
 		if out, err := runOn(t, c.src, "js"); err != nil || out != c.want {
 			t.Errorf("%q: %q, %v; want %s", c.src[:40], out, err, c.want)
-		}
-	}
-	for _, f := range []struct {
-		name string
-		on   *bool
-		src  string
-		says string
-	}{
-		{"the claim read only unfolded", &core.PlantElementsUnfolded, hist, "0 <= x does not follow"},
-		// the rule left at the host's argument (emit.PlantRuleAtHostArg) was the old compiler's: the evaluator's reify of a
-		// rule is its extension (eval's lift), with no other value to leave there (reducerdel-2026-12-06 §4b)
-	} {
-		*f.on = true
-		_, err := buildAndRunNoExec(t, f.src, "js")
-		*f.on = false
-		// the old compiler refused with f.says; the evaluator, under these faults of the front end it shares, prints a
-		// program node rejects: the fault seen either way (5(e1))
-		if err == nil {
-			t.Errorf("%s: want the build to fail (the old compiler said %q), got %v", f.name, f.says, err)
 		}
 	}
 }

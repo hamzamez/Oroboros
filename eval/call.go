@@ -326,7 +326,11 @@ func (e *ev) apart(name string, as []Val) {
 						continue
 					}
 				}
-				if over {
+				// one place within another, lent at once: a call owns what it is lent, so a place has one owner. Copy-in/copy-out
+				// and reference differ only where the callee reads one alias after writing the other; P2 keeps every answer
+				// independent of which a target uses. PlantPlaceLentTwice lets it through, and both(n, n) compiles
+				// (TestAModeIsKept; the evaluator, holding a place as a static value, answers it by reference, 11)
+				if over && !PlantPlaceLentTwice {
 					e.refuse("one place is lent to one call of %s twice (ADR 0205, P2)", core.ShowName(name))
 				}
 			}
@@ -1204,13 +1208,18 @@ func (e *ev) end(name string, as []Val) Val {
 }
 
 // equal is Δ at a sort the values show (ADR 0186): a product's and a record's componentwise, a static table's pointwise.
+//
+// A SUM'S UNSELECTED SLOT IS THE UNIT OF ∧. A variant reaches here as (tag, slot₁, …, slotₖ), folded through ∧ tag first,
+// so a slot is compared only under tag x = tag y; a slot one side never wrote, `absent`, is one no tag of that side selects,
+// so under that equality it is unselected on both. Δ_{ΣAᵢ}(x, y) = [tag x = tag y] ∧ Δ_{Aₜ}(xₜ, yₜ): the unselected slots
+// leave the meet, each contributing ⊤. PlantAbsentUnequal contributes ⊥, and 'none == 'none is false
+// (TestEqualityIsTheDiagonal).
 func (e *ev) equal(a, b Val) (Val, bool) {
 	a, b = e.read(a), e.read(b)
-	if _, ok := a.(absent); ok {
-		return boolean(true), true
-	}
-	if _, ok := b.(absent); ok {
-		return boolean(true), true
+	_, absA := a.(absent)
+	_, absB := b.(absent)
+	if absA || absB {
+		return boolean(!PlantAbsentUnequal), true
 	}
 	all := func(xs, ys []Val) Val {
 		var at func(i int) Val
@@ -1489,3 +1498,9 @@ func fieldAt(f []string, i int) string {
 	}
 	return ""
 }
+
+// PlantAbsentUnequal compares a sum's unselected slot as ⊥, not as ∧'s unit (equal).
+var PlantAbsentUnequal bool
+
+// PlantPlaceLentTwice lends one place to one call twice (apart).
+var PlantPlaceLentTwice bool

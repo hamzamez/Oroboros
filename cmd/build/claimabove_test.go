@@ -28,7 +28,7 @@ func claimProgram(header, body, call string) string {
 // A FALSE CLAIM WAS PROVEN ON THE WAY: a let-bound constant past int64, read by
 // the linear facts as its Horner form wrapped in int64, let the logic prove
 // −2²⁰⁰ − 2²⁰⁰ ≥ −2²⁰⁰. A linear term whose arithmetic leaves int64 is now no
-// linear term (emit/linear.go's bad).
+// linear term (the old layer's emit/linear.go, deleted, readers-2026-12-10).
 //
 // THE PLANTED FAULTS: a linear term wrapping (the false claim proven again);
 // the claim's far end dropped (it compiles again); the

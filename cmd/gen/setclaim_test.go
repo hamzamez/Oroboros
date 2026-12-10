@@ -21,7 +21,7 @@ func TestAClaimActsOnItsSetsComponents(t *testing.T) {
 		{f + "(n ∈ 0..1000) (Int) { f(if n < 10 { 'some(n) } else { 'none }) }", "", nil},
 		{f + "(m ∈ Map(Int, Int)) (Int) { f(m[1]) }", "`o'some`, declared in 0..9, requires", &core.PlantStructuredClaimUnowed},
 		{f + "(m ∈ Map(Int, 0..9)) (Int) { f(m[1]) }", "", nil},
-		{unread + "(n ∈ 0..1000) (Int) { f('some(n)) }", "`o'some`, declared in 0..9,", &core.PlantTupleMarkDropped},
+		{unread + "(n ∈ 0..1000) (Int) { f('some(n)) }", "`o'some`, declared in 0..9,", &eval.PlantPayloadUnowed},
 		{unread + "(n ∈ 0..1000) (Int) { f(if n < 10 { 'some(n) } else { 'none }) }", "", nil},
 		{"export fn main(n ∈ 0..1000) (Int) { x ∈ Option(0..9) = 'some(n); case x { 'some(v) -> v; 'none -> 0 } }",
 			"the claim `x'some` ∈ 0..9 is not proven", nil},

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"oroboros/eval"
 )
 
 // A TABLE OF PRODUCTS OWES ITS ELEMENTS (the book's finding 212), at a call, of a buffer lent, of what a definition answers or leaves in
@@ -36,7 +36,7 @@ func TestATableOfProductsOwesItsElements(t *testing.T) {
 		{"records answered", "fn mk(n ∈ 0..TOP) (Array(record { x ∈ 0..9, y ∈ 0..9 })) { var b := array { record { x : 0, y : 0 } : _ ∈ 0..3 }\n" +
 			" b[0] := record { x : n, y : 1 }\n b }\nexport fn g(n ∈ 0..TOP) (Int) { t = mk(n)\n len(t) }\n", result, nil},
 		{"a table an option holds", "fn f(m ∈ Option(Array(0..9))) (r ∈ 0..9) ensure 0 <= r { case m { 'some(t) -> if len(t) > 0 { t[0] } else { 0 }; 'none -> 0 } }\n" +
-			"export fn g(n ∈ 0..TOP) (Int) { f('some(array { n, 3 })) }\n", "takes a table in Array(0..9)", &core.PlantPayloadElementsUnowed},
+			"export fn g(n ∈ 0..TOP) (Int) { f('some(array { n, 3 })) }\n", "takes a table in Array(0..9)", &eval.PlantPayloadUnowed},
 	} {
 		at := func(top string) string { return strings.ReplaceAll(c.src, "TOP", top) }
 		if _, err := onGo(t, at("9")); err != nil {
@@ -45,6 +45,14 @@ func TestATableOfProductsOwesItsElements(t *testing.T) {
 		// the old says a table's set by what it takes, the evaluator by its sentence, "f's parameter t is in Array(…)"
 		if _, err := onGo(t, at("1000")); !says(err, c.msg+"|requires ∀|the body does not establish its result in|the body does not establish that|, which is not proven here") {
 			t.Errorf("%s, false: want a refusal saying %q, got %v", c.what, c.msg, err)
+		}
+		if c.plant != nil { // the rule's fault: the false program compiles
+			*c.plant = true
+			_, err := onGo(t, at("1000"))
+			*c.plant = false
+			if err != nil {
+				t.Errorf("%s: with its fault on the false program should compile: %v", c.what, err)
+			}
 		}
 	}
 	// what a header says of a table of records, or of products, is read flat

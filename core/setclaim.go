@@ -34,7 +34,3 @@ func claimsElements(ty string) bool {
 	_, _, ok := IntRangeBig(elem)
 	return ok
 }
-
-// PlantPayloadElementsUnowed owes nothing of the elements of a table a tuple, a record or a variant holds, as before: f of Option(Array(0..9))
-// given others answers them (TestATableOfProductsOwesItsElements).
-var PlantPayloadElementsUnowed bool

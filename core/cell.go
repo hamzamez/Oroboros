@@ -27,10 +27,6 @@ import (
 // `case`, `try` and `expect` expand (expandCase), because their implicit arms
 // are terms too and must carry the cells.
 
-// PlantModedLambdaWrites lets a λ write a state binder at a call of a definition
-// with a mode (M4 off): the write is lost (TestAModeIsKept).
-var PlantModedLambdaWrites bool
-
 // cellTr translates the cells of one outermost scope.
 type cellTr struct {
 	xs     []string        // the cells in scope, outermost first
@@ -127,8 +123,3 @@ type CallbackArg struct {
 // LendSuffix names a host operation's lending variant (emit/lend.go): the
 // operation with one more argument, the buffer its λ writes, lent to the call.
 const LendSuffix = "#lend"
-
-// PlantBufferLendRefused lends no buffer to an ordered host's λ: the
-// histogram through forEach is refused as a closure again
-// (TestABufferWrittenInAnOrderedHost).
-var PlantBufferLendRefused bool

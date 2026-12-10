@@ -49,21 +49,6 @@ const (
 // n, `n~k~get` and `n~k~set`.
 func SlotLeafName(n string, k int, op string) string { return fmt.Sprintf("%s~%d~%s", n, k, op) }
 
-// PlantCellLentTwice lets one cell be lent to one call twice: the call then
-// has two copies of it, and all but the last write back is lost
-// (TestACellIsLentToACallOnce).
-var PlantCellLentTwice bool
-
-// PlantCellLentOverLambda lets a λ use a cell the same call is lent (M3's second
-// half off): the two writes are to two copies, and one is lost
-// (TestAModeIsKept).
-var PlantCellLentOverLambda bool
-
-// PlantModedValue lets a definition with a mode be bound or handed on (M1 off),
-// and PlantCellTakesValue and PlantLentTakesValue let a cell or a lent parameter
-// take a value (M2 off): the write is lost (TestAModeIsKept).
-var PlantModedValue, PlantCellTakesValue, PlantLentTakesValue bool
-
 // ValueVariantSuffix names a definition's value variant, `f~cellv`.
 const ValueVariantSuffix = "~cellv"
 

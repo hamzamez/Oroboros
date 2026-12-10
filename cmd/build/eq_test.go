@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/ir"
@@ -115,7 +114,7 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 	if err != nil || out == eqWant {
 		t.Error("an absent payload undefined: a read 'none should differ from a constructed one on JavaScript")
 	}
-	for _, plant := range []*bool{&emit.PlantDiagonalDerivedEverywhere, &core.PlantSlotJunkCompared} {
+	for _, plant := range []*bool{&emit.PlantDiagonalDerivedEverywhere} {
 		*plant = true
 		for _, target := range []string{"go", "java"} {
 			if out, err := runOn(t, eqProgram, target); err != nil || out != eqWant {
@@ -123,6 +122,13 @@ func TestEqualityIsTheDiagonal(t *testing.T) {
 			}
 		}
 		*plant = false
+	}
+	// a sum's unselected slot is ∧'s unit, ⊤: compared as ⊥, two 'none are unequal
+	eval.PlantAbsentUnequal = true
+	out, err = runOnMayFail(t, eqProgram, "go")
+	eval.PlantAbsentUnequal = false
+	if err == nil && out == eqWant {
+		t.Error("eval.PlantAbsentUnequal: the answer kept, so this test cannot see an unselected slot's unit")
 	}
 }
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"oroboros/eval"
 	"oroboros/planted"
 )
 
@@ -16,11 +16,12 @@ import (
 // during the call its region is reached only through that parameter. The
 // premise is that no call hands one buffer to two parameters, and two
 // independent checks refuse such a call:
-//   - R2 (core/place.go): a buffer is handed to one call once;
-//   - with R2 planted off, linearity: the callee's loop is handed b, and reads it by
-//     the second position's name in its body, after it was handed on.
+//   - P2 (eval.apart): a place is lent to one call once;
+//   - P3 (eval.stands): a buffer's version is not read after it was written over,
+//     which is what shift(b, b) does, its loop reading t after storing into b.
 //
-// Both refusals are asserted, R2's under its own name. The attribute's place
+// shift(b, b) lends one parameter, so P3 refuses it; its fault is
+// eval.PlantVersionStands, P2's eval.PlantPlaceLentTwice (TestAModeIsKept). The attribute's place
 // is read off the printed module: the lent buffer takes noalias, and the table
 // it only reads does not. noalias over read-only parameters would be sound, but
 // it is not claimed.
@@ -37,11 +38,11 @@ func TestALentBufferIsNoalias(t *testing.T) {
 		t.Errorf("R2 should refuse a buffer handed to one call twice, got %v", err)
 	}
 	if planted.Due(t) {
-		core.PlantR2Off = true // the old checker's emit.PlantLoopBodyFirst beside it retired with it (reducerdel §4b)
+		eval.PlantVersionStands = true // a version read after it was written over
 		_, err := buildAndRunNoExec(t, aliased, "windows")
-		core.PlantR2Off = false
-		if err != nil && strings.Contains(err.Error(), "after it has already been handed on") {
-			t.Errorf("a loop's body walked before its initial values: refused still, the plant unseen: %v", err)
+		eval.PlantVersionStands = false
+		if says(err, "ADR 0205, P3") {
+			t.Errorf("eval.PlantVersionStands: refused still for P3, the plant unseen: %v", err)
 		}
 	}
 	apart := plantOnce(t, src, "MAIN", "c = alloc(array { k mod 256 : k ∈ 0..255 })\n    z = shift(b, c) + shift(b, c)\n    w = shift(b, c) + shift(b, c) + shift(b, c)")

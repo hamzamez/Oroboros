@@ -492,12 +492,6 @@ const LoopInvariantDef = "a loop's invariant"
 // as it reads a claim's set, and lowering reads it as its body.
 const LoopInvariantProven = "a loop's invariant, proven"
 
-// PlantElementsUnfolded reads an element claim only in its unfolded form,
-// 0..len(a) − 1, as before: a literal passed through a definition to a host
-// loses its elements' set, and the book's histogram without its `alloc` is
-// refused again (TestAClaimIsReadModuloItsFolding).
-var PlantElementsUnfolded bool
-
 // matchArm is a match arm's guard, its patterns' tests conjoined with its
 // `when`, and the renaming its name patterns make.
 func (d *desugarer) matchArm(arm LoopArm, vars []string) (*Term, map[string]string) {

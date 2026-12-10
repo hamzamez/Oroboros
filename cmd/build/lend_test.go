@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/ir"
 )
@@ -91,7 +90,6 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 		says string
 	}{
 		{"no lending variant", &emit.PlantNoLendVariant, js, "R3: the buffer h is mentioned by a function"},
-		{"no lent buffer", &core.PlantBufferLendRefused, js, "R3: the buffer h is mentioned by a function"},
 	} {
 		*fault.on = true
 		target := "js"
@@ -99,7 +97,7 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 			target = "windows"
 		}
 		// the old compiler refused with fault.says; the evaluator, under these faults of the front end it shares, refuses in
-		// its own words or prints a program node rejects: the fault seen either way (5(e1))
+		// its own words (5(e1))
 		if _, err := buildAndRunNoExec(t, fault.src, target); err == nil {
 			t.Errorf("%s: want the build to fail (the old compiler said %q)", fault.name, fault.says)
 		}

@@ -235,7 +235,10 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		if e.logic != nil {
 			return v
 		}
-		if def != "" {
+		// A RANGE IS A CLAIM AT THE CALL, whatever its ends (ADR 0197): the whole word's too, which the old compiler exempted.
+		// One rule, two procedures: the logic here for a run-time value, evaluation below for a closed one. PlantRangeUnowed
+		// owes it by neither, and g(2^63 + n) at v ∈ -2^63..2^63-1 compiles (TestAWholeWordIsAClaimAtTheCall).
+		if def != "" && !PlantRangeUnowed {
 			p, args, _ := e.formula(func() Val { return prop{e.inSet(w, ty)} })
 			if p != nil {
 				said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param), core.ShowSet(ty))
@@ -252,7 +255,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		e.owesNumbers(v, ty, def, param)
 		lo, hi, ok := core.RangeEnds(ty)
 		n, isInt := intOf(v)
-		if ok && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) && def != "" {
+		if ok && isInt && (lo != nil && n.Cmp(lo) < 0 || hi != nil && n.Cmp(hi) > 0) && def != "" && !PlantRangeUnowed {
 			if def == core.ClaimDef { // a binding's claim, `k ∈ 0..5 = n`: the claim's own sentence, and the value that breaks it
 				e.refuse("the claim %s ∈ %s is false: its value is %s", claimName(param), core.ShowSet(ty), n)
 			}
@@ -1406,3 +1409,6 @@ var PlantEntryAnyValue bool
 // PlantWhereTablesUnmade decides a call's condition over a literal table as it is, which the logic cannot read (emit's
 // TestValidUTF8IsRecognizedByItsMonoid).
 var PlantWhereTablesUnmade bool
+
+// PlantRangeUnowed owes no range at a definition's parameter, of a run-time value or a closed one (in).
+var PlantRangeUnowed bool

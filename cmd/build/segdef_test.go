@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
 	"oroboros/emit"
 	"oroboros/eval"
 	"oroboros/planted"
@@ -88,11 +87,12 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	core.PlantSegmentDefUnowed = true
+	// the segment's elements owed at the call, as a whole table's are (eval.tableIn)
+	eval.PlantElementClaimUnowed = true
 	_, err = runOnMayFail(t, prog("500", "1", "3"), "go")
-	core.PlantSegmentDefUnowed = false
-	if err == nil || strings.Contains(err.Error(), "f takes a table in") {
-		t.Errorf("with the premises unowed the read past h should compile and fail: %v", err)
+	eval.PlantElementClaimUnowed = false
+	if err == nil || says(err, "is in buffer(0..9)|f takes a table in") {
+		t.Errorf("eval.PlantElementClaimUnowed: with the elements unowed the read past h should compile and fail: %v", err)
 	}
 }
 

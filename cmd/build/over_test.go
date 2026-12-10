@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
 	"oroboros/ir"
 )
 
@@ -84,7 +83,6 @@ func TestACallbackOverATable(t *testing.T) {
 		tg   string
 		says string
 	}{
-		{"the refinement layer reads no over", &emit.PlantOverIgnored, js, "js", "0 <= x does not follow"},
 		{"the intervals read no over", &ir.PlantOverIgnored, js, "js", "in #lp1[x] + 1"},
 		{"no trip bound", &ir.PlantRegionTripsIgnored, js, "js", "in #lp1[x] + 1"},
 		{"no cell's trip bound", &ir.PlantCellTripsIgnored, count, "go", "+ 1"},

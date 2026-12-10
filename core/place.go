@@ -68,12 +68,3 @@ func (d BorrowDecl) at(i int) bool {
 func NotEmpty(s *Term) *Term {
 	return App(Name("if"), App(Name("="), s, Str("")), Bool(false), Bool(true))
 }
-
-// PlantR2Off lets one buffer be handed to one call twice, R2's hole: the
-// premise of `noalias` on a lent buffer (ir/llvm.tableAttr), which
-// TestALentBufferIsNoalias must see LLVM read once R2 is gone.
-var PlantR2Off bool
-
-// PlantIgnoreNoUnit reads `ignore(e)` as a value that may be any: a conditional whose arm ends in one is no φ, and what
-// follows it is copied (TestAStatementThatWritesIsAJoin).
-var PlantIgnoreNoUnit bool

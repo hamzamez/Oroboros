@@ -6,7 +6,7 @@ import (
 )
 
 // A WINDOW MESSAGE'S ANSWER IS ANY WORD, and no program knows more of it: an assertion below 5 and a read of a table at it are refused. Each
-// was accepted, the word's end added to a table's length and wrapped (emit/linear.go, combMatch).
+// was accepted, the word's end added to a table's length and wrapped (the old layer's emit/linear.go, combMatch, deleted since).
 func TestAMessagesAnswerIsAnyWord(t *testing.T) {
 	src := func(use string) string {
 		return `use win/print

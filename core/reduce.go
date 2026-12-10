@@ -252,10 +252,6 @@ const ClaimDef = "#claim"
 // other pass reads the residual. A range's claim is a mark of its own (#req).
 const TypingName = "#is"
 
-// PlantWholeWordUnowed marks no call for a range that covers the word
-// (TestAWholeWordIsAClaimAtTheCall).
-var PlantWholeWordUnowed bool
-
 // SegmentName is the segment former, `(#segment b lo hi)`, J's `b[lo:hi]`:
 // structural, a name a program cannot write.
 const SegmentName = "#segment"
@@ -2180,19 +2176,10 @@ func modLabel(path string) string {
 // the word is a BigInt again on JavaScript (TestADifferenceComparedIsItsTerms).
 var PlantDifferenceKept bool
 
-// PlantSlotJunkCompared compares an unselected slot's zero with the other
-// side's slot, as the componentwise reading would.
-var PlantSlotJunkCompared bool
-
 // IgnoreName is the language's discard, !_A : A → 1 (spec/errors.md §7.3).
 // Like `let`, it is the language's, never reaches a target, and a target may
 // not declare it.
 const IgnoreName = "ignore"
-
-// PlantCallbackUseCounted counts a use inside a λ at a callback parameter as a
-// use on every path, as before ADR 0143: a relevant value the host may never
-// see is then accepted (TestACallbackDuringACallIsDecidedUnderItsClaim).
-var PlantCallbackUseCounted bool
 
 // AscribeName is the structural name that carries a range on a TERM.
 //
@@ -2485,10 +2472,6 @@ func showEnds(lo, hi *Term) string {
 	}
 	return s
 }
-
-// PlantTupleMarkDropped drops the marks of a tuple's components with a tuple nothing reads, as before: f('some(1000)) at a
-// parameter nothing reads compiles (TestAClaimActsOnItsSetsComponents).
-var PlantTupleMarkDropped bool
 
 // PlantSigAliasUnresolved leaves an imported name in a signature's formula as
 // written: TestAWhereReadsAnImportedName must see the obligation undecided.

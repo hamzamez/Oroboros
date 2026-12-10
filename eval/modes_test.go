@@ -197,3 +197,74 @@ export fn main() {
 		t.Errorf("PlantArmLengthUnread: %v; want the size refused, held in the unsigned word", err)
 	}
 }
+
+// A HOST SET'S DIAGONAL IS THE TARGET'S (emit.HostDiagonal, golibmathbig-2026-12-10): `==` of two Go strings is Go's string
+// equality, the diagonal of byte sequences the target states (`eq_bytestring`); `==` of two errors, whose `==` in Go is a
+// pointer's identity, states none and is refused saying so. Under ir.PlantHostDiagonalUnread the strings' `==` stays the
+// integer equality and IR_P does not verify (W5), as before.
+func TestAHostSetsDiagonalIsTheTargets(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, body string) string {
+		src := filepath.Join(dir, name)
+		if err := os.WriteFile(src, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return src
+	}
+	strs := write("strs.oro", `use go
+use go/fmt
+
+export fn main() {
+    fmt.Println(go.string_of_bytes(utf8_encode("-5")) == go.string_of_bytes(utf8_encode("-5")))
+}
+`)
+	errs := write("errs.oro", `use go
+use go/errors
+use go/fmt
+
+export fn main() {
+    fmt.Println(errors.New("a") == errors.New("a"))
+}
+`)
+	if _, err := compileWith("go", strs, "", "gen", false, nil); err != nil {
+		t.Fatalf("== of two Go strings: %v; want it compiled, Go's string equality", err)
+	}
+	if _, err := compileWith("go", errs, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), "whose diagonal target go states none") {
+		t.Errorf("== of two errors: %v; want it refused, the host's == a pointer's identity", err)
+	}
+	ir.PlantHostDiagonalUnread = true
+	_, err := compileWith("go", strs, "", "gen", false, nil)
+	ir.PlantHostDiagonalUnread = false
+	if err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("PlantHostDiagonalUnread: %v; want the integer equality refused by the verifier", err)
+	}
+}
+
+// A HOST'S PARAMETER IN THE RUNG WIDENS A WORD (ADR 0219 item 5, holdsWide and big.go's widenAtCall): math/big's Sign(n) of a
+// word n, in a function holding nothing past the word, is the host's Sign of big-of(n). Under ir.PlantHostBigUnwidened no rung
+// runs and n reaches a `big` parameter as an int (W5), as before.
+func TestAHostsBigParameterWidensAWord(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "sign.oro")
+	if err := os.WriteFile(src, []byte(`use go
+use go/os
+use go/math/big/Int as bi
+use go/fmt
+
+export fn main() {
+    n = len(os.Args())
+    fmt.Println(bi.Sign(n), bi.Sign(-5))
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
+		t.Fatalf("Sign of a word: %v; want it compiled, the word widened", err)
+	}
+	ir.PlantHostBigUnwidened = true
+	_, err := compileWith("go", src, "", "gen", false, nil)
+	ir.PlantHostBigUnwidened = false
+	if err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("PlantHostBigUnwidened: %v; want the int at a big parameter refused by the verifier", err)
+	}
+}

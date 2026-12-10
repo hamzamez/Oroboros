@@ -251,6 +251,8 @@ module go {
     // they are. Found by spelling.
     pub fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} == ${b})" }
     pub fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} == ${b})" }
+    // Δ at bytestring (ADR 0186): a Go string is its bytes, so its `==` is the diagonal of byte sequences (emit.HostDiagonal)
+    pub fn eq_bytestring(a ∈ bytestring, b ∈ bytestring) (Bool) pure { host expr "(${a} == ${b})" }
     pub fn eq_table(a ∈ Any, b ∈ Any) (Bool) pure { host expr "slices.Equal(${a}, ${b})" import "slices" }
     pub fn eq_map(a ∈ Any, b ∈ Any) (Bool) pure { host expr "maps.Equal(${a}, ${b})" import "maps" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a

@@ -579,6 +579,28 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 					key = ""
 				}
 			}
+			// A HOST'S SET OF ITS OWN (emit.HostDiagonal): its diagonal the target's `eq_S` where stated, and refused where not,
+			// since the host's `==` on it may be no diagonal (a pointer's identity). It had stayed the integer `eq`, and the
+			// verifier refused it in its own words (W5, golibmathbig-2026-12-10). PlantHostDiagonalUnread leaves it so.
+			if key == "" && s.Op == OEq && len(s.Args) == 2 && len(s.Res) == 1 && !PlantHostDiagonalUnread {
+				ty := f.Types[s.Args[0]]
+				if name, stated, host := tg.HostDiagonal(ty); host && f.Types[s.Args[1]] == ty {
+					if !stated {
+						if err == nil {
+							err = fmt.Errorf("`==` at the host's set %s, whose diagonal target %s states none: the host's `==` on it "+
+								"may be no equality of values (a pointer's is its identity), so the language does not read one "+
+								"into it (ADR 0186); call the host's own where its relation is meant", core.ShowSet(ty), tg.Name)
+						}
+						out = append(out, s)
+						continue
+					}
+					changed = true
+					gone[s.Args[0]], gone[s.Args[1]] = true, true
+					s.Op, s.Name, s.Mode, s.Via = OCall, name, MNone, ""
+					out = append(out, s)
+					continue
+				}
+			}
 			if key == "" {
 				out = append(out, s)
 				continue
@@ -625,6 +647,10 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 	renameAway(f, ren)
 	return true, nil
 }
+
+// PlantHostDiagonalUnread leaves `==` at a host's set of its own the integer equality, as before: IR_P then does not verify, a
+// `go.bytestring` flowing into (eq …) (TestAHostSetsDiagonalIsTheTargets).
+var PlantHostDiagonalUnread bool
 
 // PlantHandleEqAsInteger leaves `==` between two handles the integer
 // equality, as the lowering made it: IR_P then does not verify, a handle

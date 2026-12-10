@@ -84,6 +84,10 @@ import (
 // length, so the host's exact integer enforces the set the limb rung enforces.
 // A widening is not wrapped: a word lies inside any bound above the word.
 
+// PlantHostBigUnwidened leaves a word at a host's parameter in the rung where nothing is held exactly, as before: math/big's
+// Sign(-5) reached the verifier with an int at a `big` parameter (TestAHostsBigParameterWidensAWord).
+var PlantHostBigUnwidened bool
+
 // SelectBig chooses which of f's integer values are held exactly and rewrites
 // f to match. bits and signed are the program's one set (emit.BigHull): bits
 // 0 means no finite bound, which enforces nothing. It reports the number of
@@ -121,7 +125,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	// Nothing held exactly and nothing demanded: no widening either. A demand
 	// only a result declared `Int` made, with nothing held exactly, is met by
 	// the word: every yield fits.
-	if len(g.b) == 0 && (len(g.dem) == 0 || g.onlyResultDemands()) {
+	if len(g.b) == 0 && (len(g.dem) == 0 || g.onlyResultDemands()) && !g.widenAtCall {
 		eraseTheIf(f, g.erasable, true) // a claim inside the word stays (below)
 		return 0, nil
 	}
@@ -173,6 +177,8 @@ type bigs struct {
 	// a `the` with its operand. They are one object, so one representation.
 	root   map[V]V
 	b, dem map[V]bool // B, and the demanded values; keyed by root
+	// widenAtCall: a host's parameter in the rung takes an argument here, a widening the rewrite makes whatever is held exactly
+	widenAtCall bool
 	// resDem are the yields a result declared `Int` demanded, and nothing else
 	resDem []V
 	// exact are the values that can be held exactly (anyExactable), once
@@ -528,6 +534,13 @@ func (g *bigs) collect(sig *core.Sig) {
 				for j, a := range s.Args {
 					if j < len(p.Args) && p.Kind != "stmt" && g.bigType(p.Args[j]) {
 						g.dem[a] = true
+						// A HOST'S PARAMETER IN THE RUNG WIDENS ITS ARGUMENT, whatever the argument's fact: a word that fits is
+						// widened at the call (ADR 0219 item 5), so the rewrite runs though nothing is held exactly. math/big's
+						// Sign(-5) answers a word and took the early return, its -5 an int at a `big` parameter (W5).
+						// `decimal` renders a word as a word (decimal-word, below). PlantHostBigUnwidened returns early again.
+						if s.Name != "decimal" && !PlantHostBigUnwidened {
+							g.widenAtCall = true
+						}
 					}
 				}
 				// RENDER IS ℤ's, render : ℤ → Σ*, so its argument is demanded on

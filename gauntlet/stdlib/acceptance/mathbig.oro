@@ -44,7 +44,7 @@ export fn main() {
     t = bi.Text(p, 62)
     back = case bi.SetString(t, 62) { 'some(w) -> w == p; 'none -> false }
     bad = case bi.SetString(go.string_of_bytes(utf8_encode("12x4")), 10) { 'some(w) -> decimal(w); 'none -> "refused" }
-    fmt.Println(t, back, bi.SetBytes(bi.Bytes(-p)) == p, bad, go.`==`(bi.String(-p), go.string_of_bytes(utf8_encode(decimal(-p)))))
+    fmt.Println(t, back, bi.SetBytes(bi.Bytes(-p)) == p, bad, bi.String(-p) == go.string_of_bytes(utf8_encode(decimal(-p))))
     // counting
     f = bi.MulRange(1, 25)
     quotient = if f != 0 { bi.Binomial(50, 25) == bi.MulRange(26, 50) / f } else { false }

@@ -338,6 +338,15 @@ func holdsWide(tg *emit.Target, f *Func) *core.Term {
 				if t := core.App(core.Name(s.Name)); emit.MentionsBig(tg.Word, t) {
 					out = t
 				}
+				// A HOST'S PARAMETER IN THE RUNG asks for the rung (ADR 0219 item 5): math/big's Sign(n) widens its word argument
+				// though nothing in the function is held exactly (big.go's widenAtCall). PlantHostBigUnwidened asks nothing.
+				if p, ok := tg.Prims[s.Name]; ok && s.Name != "decimal" && !PlantHostBigUnwidened {
+					for _, a := range p.Args {
+						if tg.ValueType(a) == core.BigType {
+							out = core.App(core.Name(core.AscribeName), core.Str(core.BigType), core.Int(0))
+						}
+					}
+				}
 			case OThe:
 				if t := core.App(core.Name(core.AscribeName), core.Str(s.Type), core.Int(0)); emit.MentionsBig(tg.Word, t) {
 					out = t

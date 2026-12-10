@@ -5962,6 +5962,34 @@ func (tg *Target) HandleKind(ty string) bool {
 	return ok && strings.HasSuffix(strings.TrimSpace(h), "*")
 }
 
+// HostDiagonal is Δ at a host's set of its own (ADR 0186), where the target states it: `eq_S` in S's module, two arguments,
+// as a language sort's is `eq_KEY`. A host set is opaque, so the language knows its diagonal only as the target states it: Go's
+// string is its bytes, injective, and its `==` is `bytestring`'s diagonal, stated so (builtin.oro's `eq_bytestring`); a
+// pointer's `==` is its identity, not its value's equality (two `*big.Int` of one integer are unequal), so a set stating none has
+// no `==` (ir/lower.go's diagonals refuses it). host is false for a type that is no host set of the target's, a host's name of a
+// language sort, or a handle kind, whose equality within its kind is ADR 0146's (HandleEq).
+func (tg *Target) HostDiagonal(ty string) (name string, stated, host bool) {
+	if _, ok := tg.Types[ty]; !ok || tg.HandleKind(ty) || ty == core.BigType {
+		return "", false, false
+	}
+	switch tg.ValueType(ty) {
+	case "int", "bool", "f64", "ptr":
+		return "", false, false
+	}
+	if _, under := tg.Underlying[ty]; under {
+		return "", false, false
+	}
+	i := strings.LastIndex(ty, ".")
+	if i < 0 {
+		return "", false, true
+	}
+	name = ty[:i] + ".eq-" + strings.ReplaceAll(ty[i+1:], "_", "-")
+	if p, ok := tg.Prims[name]; ok && len(p.Args) == 2 {
+		return name, true, true
+	}
+	return "", false, true
+}
+
 // HandleEq is the name of a handle kind's equality, the host operation `==`
 // between two of its handles is (ADR 0146 item 2).
 func HandleEq(ty string) string { return "#eq:" + strings.ReplaceAll(ty, ".", ":") }

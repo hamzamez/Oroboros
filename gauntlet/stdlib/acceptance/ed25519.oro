@@ -23,11 +23,10 @@ export fn main() {
     seed = unhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
     if len(seed) == 32 {
         priv = ed25519.NewKeyFromSeed(seed)
-        pb = pk.Bytes(priv)
-        pub = ed25519.PublicKeyOf(array { pb[32 + j] : j ∈ 0..31 })
+        pub = array { priv[32 + j] : j ∈ 0..31 }
         sig = ed25519.Sign(priv, utf8_encode(""))
         // vector
-        fmt.Println(bytes.Equal(array { pb[j] : j ∈ 0..31 }, pk.Seed(priv)), hex.EncodeToString(array { pb[32 + j] : j ∈ 0..31 }),
+        fmt.Println(bytes.Equal(array { priv[j] : j ∈ 0..31 }, pk.Seed(priv)), hex.EncodeToString(array { priv[32 + j] : j ∈ 0..31 }),
             hex.EncodeToString(sig), ed25519.Verify(pub, utf8_encode(""), sig))
         // relation
         bent = array { if j == 10 { sig[j] ⊕ 1 } else { sig[j] } : j ∈ 0..63 }

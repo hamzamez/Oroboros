@@ -998,6 +998,72 @@ func TestANamedIntegerTypeIsItsSet(t *testing.T) {
 	}
 }
 
+// A NAMED SLICE TYPE IS A TABLE (namedTable): ed25519's Sign and Verify take a table of bytes where Go names the type
+// PrivateKey and PublicKey, `type PrivateKey []uint8` in the manifest, and pass; a table of 0..65535 there, wider than the
+// element, is caught; and under PlantNamedTableUnread the declaration as written is refused, so the rule is not vacuous.
+func TestANamedSliceTypeIsATable(t *testing.T) {
+	var h handEntry
+	for _, e := range handDeclared {
+		if e.generated == "crypto/ed25519.oro" {
+			h = e
+		}
+	}
+	s := surveyOf(t, h.host)
+	hostTg, err := emit.LoadTarget(filepath.Join(s.runs[0].emit, h.generated))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handTg, err := emit.LoadTarget(filepath.Join(root, filepath.FromSlash(h.dir)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(mutate func(m map[string]emit.Prim)) int {
+		hand, host := modulePrims(handTg, "go/crypto/ed25519"), modulePrims(hostTg, "go/crypto/ed25519")
+		m := map[string]emit.Prim{}
+		for k, v := range hand {
+			m[k] = v
+		}
+		mutate(m)
+		n := 0
+		for _, e := range agreeAll(hostTg.Word, m, host, realization(handTg), realizationOver(hostTg, handTg), hostTg) {
+			if !strings.Contains(e.Error(), "is exported by the host and not declared by hand") {
+				n++
+			}
+		}
+		return n
+	}
+	if n := check(func(map[string]emit.Prim) {}); n != 0 {
+		t.Fatalf("ed25519 as declared: %d findings", n)
+	}
+	wide := func(m map[string]emit.Prim) {
+		p := m["Sign"]
+		p.Args = append([]string(nil), p.Args...)
+		p.Args[0] = "array int 0 65535"
+		m["Sign"] = p
+	}
+	if check(wide) == 0 {
+		t.Error("Sign taking a table of 0..65535 where Go's PrivateKey holds bytes was not caught")
+	}
+	// THE SETS: PublicKey = Array(0..255) is Go's []uint8; Array(0..65535) is not.
+	if errs := aliasesAgree(hostTg.Word, handTg, "go/crypto/ed25519"); len(errs) != 0 {
+		t.Fatalf("ed25519's sets as declared: %v", errs)
+	}
+	was := handTg.Aliases["go/crypto/ed25519.PublicKey"]
+	handTg.Aliases["go/crypto/ed25519.PublicKey"] = "array int 0 65535"
+	if len(aliasesAgree(hostTg.Word, handTg, "go/crypto/ed25519")) == 0 {
+		t.Error("PublicKey = Array(0..65535) was not caught")
+	}
+	handTg.Aliases["go/crypto/ed25519.PublicKey"] = was
+	PlantNamedTableUnread = true
+	defer func() { PlantNamedTableUnread = false }()
+	if check(func(map[string]emit.Prim) {}) == 0 {
+		t.Error("under the fault ed25519 as declared still passes: the test is vacuous")
+	}
+	if len(aliasesAgree(hostTg.Word, handTg, "go/crypto/ed25519")) == 0 {
+		t.Error("under the fault ed25519's sets still pass: the test is vacuous")
+	}
+}
+
 // timeReference is acceptance/time.oro's expected output.
 func timeReference() []string {
 	return lines(func(p func(a ...any)) {

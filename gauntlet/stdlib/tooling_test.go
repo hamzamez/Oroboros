@@ -1602,10 +1602,7 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey"}, nil, true, map[string]string{
-		"go/crypto/ed25519.PublicKeyOf":      "Go's conversion ed25519.PublicKey([]byte), a slice type's name; the survey generates no conversion",
-		"go/crypto/ed25519/PrivateKey.Bytes": "Go's conversion []byte(PrivateKey), a slice type's name; the survey generates no conversion",
-	}, nil, nil},
+	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader"}, nil, true, map[string]string{
 		"go/archive/zip/Reader.Comment": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
@@ -2255,6 +2252,9 @@ func TestHandDeclarationsAgreeWithTheHost(t *testing.T) {
 				}
 				for _, e := range h.judgeSpreads(hostTg.Word, module, hand, host, realization(handTg),
 					agreeAll(hostTg.Word, hand, host, realization(handTg), realizationOver(hostTg, handTg), hostTg)) {
+					t.Errorf("%s: %v", module, e)
+				}
+				for _, e := range aliasesAgree(hostTg.Word, handTg, module) {
 					t.Errorf("%s: %v", module, e)
 				}
 			}
@@ -3045,7 +3045,8 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	}
 	for i := range h.Args {
 		if !sameOrBuffer(hres(h.Args[i]), gres(g.Args[i])) && !underlyingWithin(word, hostTg, h, i, g.Args[i], hres) &&
-			!rangeIs(word, hres(h.Args[i]), gres(g.Args[i])) && !(i == 0 && pointerReceiver(h, g, hres, gres, hostTg)) {
+			!rangeIs(word, hres(h.Args[i]), gres(g.Args[i])) && !(i == 0 && pointerReceiver(h, g, hres, gres, hostTg)) &&
+			!namedTable(word, hres(h.Args[i]), g.Args[i]) {
 			return fmt.Errorf("%s: argument %d is %q by hand and %q on the host", name, i+1, h.Args[i], g.Args[i])
 		}
 	}
@@ -3059,7 +3060,8 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	}
 	for i := range hr {
 		if !sameOrBuffer(hres(hr[i]), gres(gr[i])) && !rangeWithin(word, hres(hr[i]), gres(gr[i])) &&
-			!rangeIs(word, hres(hr[i]), gres(gr[i])) && !underlyingResult(word, hostTg, h, hres(hr[i]), gr[i]) {
+			!rangeIs(word, hres(hr[i]), gres(gr[i])) && !underlyingResult(word, hostTg, h, hres(hr[i]), gr[i]) &&
+			!namedTable(word, hres(hr[i]), gr[i]) {
 			return fmt.Errorf("%s: result %d is %q by hand, which is not the host's %q or a range inside it",
 				name, i+1, hr[i], gr[i])
 		}
@@ -3070,8 +3072,12 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 	}
 	// A RECEIVER OF A NAMED INTEGER TYPE taken as its integer is converted
 	// into the type before the call, `time.Duration(%s).Hours()`: the same
-	// representation at the receiver as at an argument (underlyingWithin).
-	if strings.HasPrefix(callee, "%s.") && len(g.Args) > 0 && len(h.Args) > 0 && underlyingWithin(word, hostTg, h, 0, g.Args[0], hres) {
+	// representation at the receiver as at an argument (underlyingWithin). A
+	// receiver of a NAMED SLICE taken as its table likewise,
+	// `ed25519.PrivateKey(%s).Seed()` (namedTable): Go assigns a []T to the
+	// name at an argument, but a method is found only on the named type.
+	if strings.HasPrefix(callee, "%s.") && len(g.Args) > 0 && len(h.Args) > 0 &&
+		(underlyingWithin(word, hostTg, h, 0, g.Args[0], hres) || namedTable(word, hres(h.Args[0]), g.Args[0])) {
 		if spelled := hostTg.Types[g.Args[0]]; spelled != "" {
 			callee = spelled + "(%s)." + strings.TrimPrefix(callee, "%s.")
 		}
@@ -3112,6 +3118,100 @@ func underlyingResult(word core.Word, hostTg *emit.Target, h emit.Prim, hand, ho
 	// the rule decides is the set: the declared range inside the named type's.
 	return true
 }
+
+var (
+	manifestSliceOnce sync.Once
+	manifestSlice     map[string]string
+	// manifestType is every `pkg P, type NAME DEF`, keyed "go/P.NAME" as a hand file's module path names it, to DEF
+	// (`[]uint8`, `struct`, `uint32`, …); filled with manifestSlice.
+	manifestType map[string]string
+)
+
+// manifestSlices reads `pkg P, type NAME []ELEM` from the toolchain's api manifest: a named slice type, keyed as the survey
+// names a host type, "base(P)-NAME", to its element's Go type.
+func manifestSlices() map[string]string {
+	manifestSliceOnce.Do(func() {
+		manifestSlice = map[string]string{}
+		out, err := exec.Command("go", "env", "GOROOT").Output()
+		if err != nil {
+			return
+		}
+		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go1*.txt"))
+		manifestType = map[string]string{}
+		re := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) \[\](\w+)( #\d+)?$`)
+		ty := regexp.MustCompile(`^pkg ([^, ]+), type (\w+) ([^,#]+?)( #\d+)?$`)
+		for _, f := range files {
+			b, err := os.ReadFile(f)
+			if err != nil {
+				continue
+			}
+			for _, line := range strings.Split(string(b), "\n") {
+				if m := re.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+					manifestSlice[pathBase(m[1])+"-"+m[2]] = m[3]
+				}
+				if m := ty.FindStringSubmatch(strings.TrimSpace(line)); m != nil {
+					manifestType["go/"+m[1]+"."+m[2]] = m[3]
+				}
+			}
+		}
+	})
+	return manifestSlice
+}
+
+// namedTable is a justified difference: the host's type is a NAMED SLICE, Go's `type PrivateKey []uint8`, and the hand file
+// takes or answers a table of the element's values. A named []T is Array(T) as values, Go assigning between it and []T in
+// either direction (the specification's assignability: identical underlying types, one of them unnamed), so the declaration
+// may take the table, as `underlying` lets a named integer type be taken as its range (golibed25519-2026-12-10).
+// PlantNamedTableUnread reads the named type as no table.
+func namedTable(word core.Word, hand, host string) bool {
+	if PlantNamedTableUnread {
+		return false
+	}
+	el, ok := manifestSlices()[host]
+	if !ok {
+		return false
+	}
+	he := core.ArrayElem(hand)
+	if he == "" {
+		return false
+	}
+	r, ok := map[string][2]int64{"uint8": {0, 255}, "byte": {0, 255}, "uint16": {0, 65535}, "int32": {-1 << 31, 1<<31 - 1}}[el]
+	if !ok {
+		return false
+	}
+	return rangeWithin(word, he, fmt.Sprintf("int %d %d", r[0], r[1]))
+}
+
+// aliasesAgree checks a hand file's SETS that name a host type: `set PublicKey = Array(0..255)` in go/crypto/ed25519 says
+// what Go's `type PublicKey []uint8` is, a claim as much as a function's header. A named slice is a table of a range inside
+// its element's (namedTable); a set naming a host type as anything else is no representation this check justifies, and is
+// reported. A set the host does not name (a program's own abbreviation) is the file's own.
+func aliasesAgree(word core.Word, handTg *emit.Target, module string) []error {
+	manifestSlices()
+	var errs []error
+	for k, v := range handTg.Aliases {
+		short := strings.TrimPrefix(k, module+".")
+		if short == k || strings.Contains(short, ".") {
+			continue
+		}
+		def, named := manifestType[k]
+		if !named {
+			continue
+		}
+		if strings.HasPrefix(def, "[]") {
+			if !namedTable(word, v, pathBase(strings.TrimPrefix(module, "go/"))+"-"+short) {
+				errs = append(errs, fmt.Errorf("set %s is %q by hand, which is not a table of Go's %s", short, v, def))
+			}
+			continue
+		}
+		errs = append(errs, fmt.Errorf("set %s is %q by hand, and Go's %s is %s, for which this check justifies no alias", short, v, short, def))
+	}
+	return errs
+}
+
+// PlantNamedTableUnread reads a named slice type as no table, so ed25519's Sign taking a table is refused
+// (TestHandDeclarationsAgreeWithTheHost's crypto/ed25519).
+var PlantNamedTableUnread bool
 
 // PlantUnderlyingResultAny accepts any result where the host returns a named
 // integer type, so time's planted mistake (Month returning a string) passes.

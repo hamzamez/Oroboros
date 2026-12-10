@@ -207,6 +207,7 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	args = append(args, source, target, file)
 	cmd := exec.Command(gen, args...)
 	cmd.Dir = c.root
+	cmd.Env = sweepEnv(c.timing)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
 	start := time.Now()

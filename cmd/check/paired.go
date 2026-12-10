@@ -53,7 +53,23 @@ const pinnedAgreement = 0.02
 // P changes how its collector is scheduled and not what it computes, and the
 // idle mark workers that soak up otherwise idle cores are gone: CPU time is the
 // compile's work (freq on Go: 12.3 s at GOMAXPROCS=1 against 17-19 s at 16).
-var pairEnv = []string{"GOMAXPROCS=1"}
+//
+// THE STORE OFF (hamza, 2026-12-10, set-aside-2026-12-09 §3): a target's instances are stored once a machine (ir/instcache.go),
+// a memo of t(c) across processes, the machine's state and not the compiler's. A warm sweep measures its lookups and hides a
+// regression in any instance it answers; a cold one measures its writes, contended. So a compile -timing judges, swept or
+// paired, runs with ORO_NOCACHE=1, as the table was recorded before the store; the plain check keeps the store.
+var pairEnv = []string{"GOMAXPROCS=1", noStore}
+
+// noStore turns the instance store off in a compile -timing judges.
+const noStore = "ORO_NOCACHE=1"
+
+// sweepEnv is a sweep's compile's environment: the store off where -timing judges it, the process's own otherwise.
+func sweepEnv(timing bool) []string {
+	if !timing {
+		return nil
+	}
+	return append(os.Environ(), noStore)
+}
 
 // pairTimer times one compile: the gen binary, the tree it runs in, the source
 // and target. It is a variable so the decision can be tested without a compiler.

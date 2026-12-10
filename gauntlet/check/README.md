@@ -169,6 +169,13 @@ is found at the next timing check and placed by its pair, which is against the b
 
 What follows is the timing check's rule.
 
+**Every compile it judges runs with the instance store off** (`ORO_NOCACHE=1`, hamza 2026-12-10, set-aside-2026-12-09 §3),
+both sweeps and every pair. A target's instances are stored once a machine (instcache-2026-12-09), a memo of a compile's time
+across processes that belongs to the machine's state, not the compiler's. A warm sweep measures the memo's lookups and would
+hide a regression in any instance it answers; a cold one measures its writes, contended. The table was recorded before the
+store, so the store off compares like with like. The store's own gain is measured apart when it changes, and the plain check's
+note keeps the store, as a developer's machine has it.
+
 **A compile is SLOWER than the baseline when it takes at least 1.5× the time and at least 250 ms
 more.** Either half alone is wrong, and both were measured rather than chosen
 ([compiletime-2026-09-21](../results/compiletime-2026-09-21.md)):

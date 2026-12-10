@@ -26,3 +26,25 @@ func TestTheTwoReRecordingsAreApart(t *testing.T) {
 		}
 	}
 }
+
+// -TIMING JUDGES WITH THE STORE OFF (set-aside-2026-12-09 §3, hamza 2026-12-10): a sweep's compile under -timing and every
+// paired compile carry ORO_NOCACHE=1, and the plain check's sweep keeps the process's own environment, the store on.
+func TestTimingJudgesWithTheStoreOff(t *testing.T) {
+	has := func(env []string) bool {
+		for _, kv := range env {
+			if kv == "ORO_NOCACHE=1" {
+				return true
+			}
+		}
+		return false
+	}
+	if !has(sweepEnv(true)) {
+		t.Error("a -timing sweep's compile keeps the instance store")
+	}
+	if sweepEnv(false) != nil {
+		t.Error("the plain check's sweep changes its compile's environment")
+	}
+	if !has(pairEnv) {
+		t.Error("a paired compile keeps the instance store")
+	}
+}

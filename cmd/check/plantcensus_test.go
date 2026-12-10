@@ -22,6 +22,7 @@ var switches = map[string]string{
 	"PlantPendingAllRoots":     "every pending condition's operands in the body memo's key: only hits are lost (bodymemo-2026-11-28)",
 	"PlantNoStaticTables":      "a table of constants made where it is read, not static data: the same values, its code (ADR 0209)",
 	"PlantSegmentCopyKept":     "each word's copy kept beside its pair at its store, made and never read: the same answers (segtab)",
+	"PlantRelevanceOff":        "Γ ∧ ¬φ decided whole, not factor by factor: the same answers by the factor theorem, past the budget alone another (owedsweep)",
 }
 
 // owed are the faults no test switches on yet, each with why (witnesses-2026-12-10's census): a witness lost (its named test
@@ -29,32 +30,22 @@ var switches = map[string]string{
 // weakens and nothing tells it from its rule, the rule's deletion. The list only shrinks: a fault listed and switched on is
 // stale, and a fault unswitched and not listed fails the census.
 var owed = map[string]string{
-	"PlantBoundaryClassFree":     "TestATableIsRepresentedPositionByPosition passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantCStmtUnconverted":      "its witness TestAWindowRunsItsMessageLoop was deleted",
+	"PlantCStmtUnconverted":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantCallCheckUnread":       "its witness TestAFitsCheckIsItsMeaning was deleted",
-	"PlantCallbackTableUnfixed":  "no witness named",
-	"PlantClaimAliasUnresolved":  "TestAClaimOnARecordKeepsItsLabels passes with it on, the fault switched by its qualified name: its witness lost",
 	"PlantClaimResultUndemanded": "TestACallbacksOptionIsItsHostsPoint passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantClaimsFieldName":       "TestAClaimReadsARecordsField passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantFnRegionUnworded":      "TestATableACallbackReadsLivesToItsCall passes with it on, the fault switched by its qualified name: its witness lost",
+	"PlantFnRegionUnworded":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantHandedOnUsed":          "its witness TestAKeptTableIsHandedOn was deleted",
-	"PlantInPlaceNoLength":       "TestAWriteBorrowKeepsItsLength passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantKeptCallSink":          "TestAKeptParameterIsNoSink passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantKeptNumeralAsTable":    "no witness named",
 	"PlantLatentUnread":          "TestACallOfAnUnknownFunctionIsMade passes with it on, the fault switched by its qualified name: its witness lost",
 	"PlantLentPure":              "no witness named",
-	"PlantMapResultKept":         "no witness named",
-	"PlantNoLenBound":            "TestIntIsTheIntegersAtTheBoundary passes with it on, the fault switched by its qualified name: its witness lost",
 	"PlantNumeralOnFixedLimbs":   "TestAKeptNumeralIsAnIntegerAtItsCallers passes with it on, the fault switched by its qualified name: its witness lost",
 	"PlantOneVersion":            "no witness named",
-	"PlantRelevanceOff":          "TestAProvenAssertionCostsNothing passes with it on, the fault switched by its qualified name: its witness lost",
 	"PlantScopeNoJoin":           "TestAScopesValueIsAJoinOfTheRung passes with it on, the fault switched by its qualified name: its witness lost",
 	"PlantSegmentsOverlap":       "TestTwoSegmentsOfOneBuffer passes with it on, the fault switched by its qualified name: its witness lost",
 	"PlantSpecComputed":          "its witness TestASpecIsTheLogics was deleted",
-	"PlantStmtValueApart":        "TestAStatementsValueIsItsArgumentsRow passes with it on, the fault switched by its qualified name: its witness lost",
+	"PlantStmtValueApart":        "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantTableInvariant":        "compatible accepts two integer tables of one realization first; no flow of the corpus or its test meets two realizations (readers-2026-12-10)",
-	"PlantTermClosedCounted":     "TestACheckedFormIsATerm passes with it on, the fault switched by its qualified name: its witness lost",
-	"PlantUnitIsArgument":        "TestAHostStatementsUnit passes with it on, the fault switched by its qualified name: its witness lost",
+	"PlantTermClosedCounted":     "sets a term's closed operation exact and keeps it from the count; limb-subdiv's count and text the same with it on (owedsweep)",
+	"PlantUnitIsArgument":        "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantWidthAtKeptCall":       "guards only the #kept path; four programs reached no kept call with a table narrower than its class (readers-2026-12-10)",
 	"PlantWidthConflictUnseen":   "no witness named",
 }

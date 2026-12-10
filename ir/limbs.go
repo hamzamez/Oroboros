@@ -310,23 +310,6 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			}
 		}
 	}
-	// A KEPT DEFINITION'S NUMERAL is its carrier at the call, digits in [0, B):
-	// the claim its body proved (pipeline.go's proveResultElems), which the
-	// limb library's operations on it read, as they read an instance's result
-	if nat && !PlantKeptNumeralAsTable {
-		f.Walk(func(r *Region) {
-			for i := range r.Stmts {
-				if s := &r.Stmts[i]; s.Op == OCall && keptNumeral(tg, s.Name) {
-					p := tg.Prims[s.Name]
-					for j, v := range s.Res {
-						if (len(p.Results) == 0 && p.Result == core.BigType) || (j < len(p.Results) && p.Results[j] == core.BigType) {
-							f.Types[v] = NumeralType(tg)
-						}
-					}
-				}
-			}
-		})
-	}
 	// AND ON K(ℕ*) A RESULT HELD EXACTLY IS A NUMERAL'S TABLE, its digits in
 	// [0, 2⁶⁴): the type each instance's own result and parameters have
 	// (progfunc.go). Declared `array int`, an export's result was a second fixed

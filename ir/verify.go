@@ -431,15 +431,6 @@ func (v *verifier) agrees(got, want string) bool {
 		if v.tg.BigRepr == "limbs" && (involvesBig(v.tg, got) || involvesBig(v.tg, want)) {
 			got, want = sortOf(v.tg, got), sortOf(v.tg, want)
 		}
-		// A MAP REALIZED AS THE TABLE OF ITS CELLS is that table on this
-		// target (ADR 0120, ρ_M), as a limb table is its `big`: a kept
-		// definition's declared map result, which its callers read as the
-		// map, holds the body's table
-		if mapsRealized(v.tg) && !PlantMapResultKept {
-			if _, _, ok := core.MapTypes(want); ok && core.ArrayElem(got) != "" {
-				return true
-			}
-		}
 	} else {
 		// IR_A: SORTS, not ranges. Whether a value lies in a declared range is
 		// an obligation (ADR 0028) the analyses discharge, not a typing

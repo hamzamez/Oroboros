@@ -42,6 +42,10 @@ var witnesses = []struct{ dir, plant, test string }{
 	{"cmd/build", "eval.PlantSumComponentWhole", "TestAnEnsureNamesAComponent"},
 	{"cmd/build", "emit.PlantTablesUnwritten", "TestATableACallMayWrite"},
 	{"cmd/build", "ir.PlantUConstantSupply", "TestTheSignedReadingOfAnUnsignedWordCompiles"},
+	// found by switching every weakening fault on at once in a full check (owedsweep-2026-12-10)
+	{"cmd/build", "ir.PlantCallbackTableUnfixed", "TestACallbacksTableIsABoundary"},
+	{"cmd/gen", "emit.PlantNoLenBound", "TestATablesElementIsAWord"},
+	{"cmd/gen", "ir.PlantBoundaryClassFree", "TestAResultTablesFaults"},
 }
 
 // witnessEnv is the environment of a witness's run: the fault on, and the whole witness run, the check's schedule not

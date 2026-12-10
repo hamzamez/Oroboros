@@ -67,6 +67,34 @@ declaration's copy is deleted, and the fault moved to the prover's rule, where b
   writes, is witnessed on IR text: a map's length after one insert, mutated to read the consumed version
   (TestAMapsLengthAfterItsInsertIsAUse).
 
+## The faults that only weaken, all switched on at once
+
+A fault that only weakens makes a correct program refused, never a wrong one accepted, so its rule is analysis that some
+program needs or none does; CLAUDE.md's rule is that the analysis grows only for a refusal a program names. Fourteen such
+faults were switched on together in the code (`= true`, which reaches the test binaries `ORO_PLANTS` does not), and a full
+check run: emission byte-identical, and the failures named their witnesses, each then confirmed alone, passing without its
+fault and failing with it:
+- **CallbackTableUnfixed**: SplitSeq's and `bytes.Lines`' yield, the `seq` acceptance program
+  (TestACallbacksTableIsABoundary);
+- **NoLenBound**: chapter 13's `promised` (TestATablesElementIsAWord);
+- **BoundaryClassFree**: an export's `Array(Int)` a table of big integers inside, chapters 14 and 18, the tour's prefix sums
+  (TestAResultTablesFaults).
+
+Eleven changed nothing anywhere: not the corpus, a test, the book, an acceptance program or the eval step. They sort by
+whether another statement of the law, or the reason its path is unreachable, is known:
+- **deleted, a second statement**: ClaimsFieldName and ClaimAliasUnresolved, the front end resolving a claim's `p.t` and an
+  import's set, which the evaluator resolves itself; InPlaceNoLength, a write-borrow's handed-back length, which the prover
+  equates for a call writing in place;
+- **deleted, unreachable**: KeptCallSink, a kept parameter as a sink, KeptNumeralAsTable and MapResultKept, a kept
+  definition's numeral or map result: a definition is kept only for calls whose values are the word's (ADR 0214), so none is.
+  With them `resolveAscriptions` and `mapsRealized`, which nothing else called.
+- **kept, owed a program, being the only statement of their law**: UnitIsArgument (a host statement declared `()` is the
+  unit), StmtValueApart (finding 241), CStmtUnconverted (a value of U converted at a signed C parameter), FnRegionUnworded (a
+  λ's region the words pass's), TableInvariant.
+
+RelevanceOff moved to the switches: Γ ∧ ¬φ decided whole or factor by factor answers alike by the factor theorem, and differs
+only past the prover's budget.
+
 ## Found: windows32's emission baseline has not been run since 11-20
 
 `gauntlet/check/windows32/`, the second tier's baseline (ADR 0122), was last written on 11-20, before the rewrite: wndproc-win's
@@ -90,11 +118,11 @@ read first.
 | compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset), −35 (the result's range stated once) |
 | test lines | four witness tests (+130), the witnesses table +6 |
 | refusals changed | none |
-| faults | the owed list 40 → 28: five witnessed by their own tests, six directly, one moved to where its law is decided; 1 new, `PlantUnknownPlantSkipped` |
+| faults | the owed list 40 → 18: five witnessed by their own tests, six directly, three by switching every weakening fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed
 
-The 28: 17 whose named test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
+The 18: those kept as the only statement of their law, each owed a program, and the soundness faults whose test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
 - `alloc`, `build` and `set` declare length postconditions (`lenEquals`) the evaluator assumes, and the prover equates the
   same lengths for `OSet` and `OBuild` itself: perhaps one law stated twice each, as `insert`'s was; each to be probed with

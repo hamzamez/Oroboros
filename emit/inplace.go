@@ -121,10 +121,6 @@ func lendingStatement(p *Prim, path string) error {
 	if PlantStatementFirst {
 		p.Value = 0
 	}
-	if at < len(p.Names) && p.Names[at] != "" && !PlantInPlaceNoLength {
-		p.Ensures = conjTerm(p.Ensures, core.App(core.Name("="), core.App(core.Name("len"), core.Name(core.ResultName)),
-			core.App(core.Name("len"), core.Name(p.Names[at]))))
-	}
 	return nil
 }
 
@@ -132,8 +128,3 @@ func lendingStatement(p *Prim, path string) error {
 // before: a writer whose buffer comes second hands back its source
 // (TestAStatementOverABuffer).
 var PlantStatementFirst bool
-
-// PlantInPlaceNoLength forgets that a write-borrow's handed-back buffer has its
-// argument's length: TestAWriteBorrowKeepsItsLength must then see an index into
-// the buffer after the call refused.
-var PlantInPlaceNoLength bool

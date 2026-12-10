@@ -527,17 +527,3 @@ var PlantMapStrideOne bool
 // PlantMapLenPiKept keeps a π on a map's length through the realization, and
 // IR_P does not verify (TestAMapsLengthComparedIsItsDomains).
 var PlantMapLenPiKept bool
-
-// mapsRealized reports a target whose maps are the tables of their cells
-// after the decision (ADR 0120): `insert` realized by a definition.
-func mapsRealized(tg *emit.Target) bool {
-	if !tg.States() {
-		return false
-	}
-	names, _, ok := tg.RealizedNames("insert")
-	return ok && len(names) > 0 && tg.IsDefinition(names[0])
-}
-
-// PlantMapResultKept judges a kept definition's map result by the map's own
-// type after its body's map became the table, and IR_P does not verify (W5).
-var PlantMapResultKept bool

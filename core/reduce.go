@@ -876,16 +876,6 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	// for a term (spec/typevalues.md §1a, ADR 0073). After the step above,
 	// which resolved a variant crossing a boundary into its tag and slots.
 	for _, m := range mods {
-		// and A CLAIM IN A BODY, (the "windef.RECT" e), names its set through
-		// the same import: resolved, a record set a target declares is found
-		// by its definition (splitRecordClaim), where the alias's spelling was
-		// no set at all and `box ∈ windef.RECT = record { … }` reached a C call
-		// as a claimed tuple (book-2026-11-20)
-		if !PlantClaimAliasUnresolved {
-			for n, d := range m.Defs {
-				m.Defs[n] = m.resolveAscriptions(d)
-			}
-		}
 		for _, sig := range m.Sigs {
 			res := func(ty string) string { return m.resolveSetAliases(ty) }
 			sig.Result = res(sig.Result)
@@ -2199,42 +2189,6 @@ const AscribeName = "the"
 // resolveSetAliases rewrites each atom `alias.X` of the canonical set ty whose
 // alias the module imports to that module's path, `strings.Replacer` ↦
 // `go/strings.Replacer`: ρ_m for a set. Every other atom is kept.
-// resolveAscriptions is t with every (the "S" e)'s S through the module's
-// imports, as resolveSetAliases does a signature's sets.
-func (m *Module) resolveAscriptions(t *Term) *Term {
-	if t == nil || len(t.Kids) == 0 {
-		return t
-	}
-	kids := t.Kids
-	changed := false
-	for i, k := range t.Kids {
-		r := m.resolveAscriptions(k)
-		if i == 1 && t.Kind == KApp && k.Kind == KStr && t.Kids[0].Kind == KName && t.Kids[0].Name == AscribeName && len(t.Kids) == 3 {
-			if s := m.resolveSetAliases(k.Str); s != k.Str {
-				r = Str(s)
-			}
-		}
-		if r != k {
-			if !changed {
-				kids = append([]*Term(nil), t.Kids...)
-				changed = true
-			}
-			kids[i] = r
-		}
-	}
-	if !changed {
-		return t
-	}
-	c := *t
-	c.Kids = kids
-	return &c
-}
-
-// PlantClaimAliasUnresolved leaves a body's claim spelled through its import,
-// as before: `box ∈ windef.RECT = record { … }` handed to PtInRect fails again
-// in the lowering (TestAClaimOnARecordKeepsItsLabels).
-var PlantClaimAliasUnresolved bool
-
 func (m *Module) resolveSetAliases(ty string) string {
 	if !strings.Contains(ty, ".") {
 		return ty
@@ -2368,14 +2322,6 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 			// name nothing defines, and the obligation never reduced
 			// (ADR 0122's readall).
 			if i := strings.Index(t.Name, "."); i > 0 && !bound[t.Name] && !PlantSigAliasUnresolved {
-				// THE BINDER DECIDES WHAT a.b IS in a claim as in a body (ADR 0128 item 3): a parameter's field is its projection
-				if a := t.Name[:i]; (params[a] || bound[a]) && !PlantClaimsFieldName {
-					r := Name(a)
-					for _, l := range strings.Split(t.Name[i+1:], ".") {
-						r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}
-					}
-					return r
-				}
 				if path, ok := m.Uses[t.Name[:i]]; ok {
 					return Name(qualify(path, t.Name[i+1:]))
 				}
@@ -2512,10 +2458,6 @@ var PlantChildUnresolved bool
 // PlantChildTwiceUnchecked admits a path that is both a file and a block: the
 // one read first wins (TestAChildModuleIsABlockOfItsParent).
 var PlantChildTwiceUnchecked bool
-
-// PlantClaimsFieldName reads a parameter's field in a claim as a name of its own, `p.t`: no call proves it, and the body has a fact of nothing
-// (TestAClaimReadsARecordsField).
-var PlantClaimsFieldName bool
 
 // PlantOpenEndUnbound refuses an open end of a set in a claim its caller assumes, `∃ j ∈ 0.. : r == j` (TestAClaimWithQuantifiersIsDecided).
 var PlantOpenEndUnbound bool

@@ -28,11 +28,6 @@ type KeptCount struct {
 	*Legality
 }
 
-// PlantKeptNumeralAsTable registers a kept definition's numeral result by its
-// carrier, as before keptnum-2026-11-22: big-bits with unknown inputs must fail
-// W5 on windows.
-var PlantKeptNumeralAsTable bool
-
 // keptNumeral says a call is of a kept definition whose result is a numeral.
 func keptNumeral(tg *emit.Target, name string) bool {
 	p, ok := tg.Prims[name]

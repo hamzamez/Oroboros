@@ -1,0 +1,68 @@
+// ACCEPTANCE: crypto/hkdf, declared BY HAND (targets/go/crypto/hkdf.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is hkdfReference in
+// golib_test.go.
+//
+//   vector    RFC 5869 A.1: PRK = Extract(salt, IKM) and OKM = Expand(PRK, info, 42) the RFC's; Key the composition
+//   ours      HKDF written here from HMAC-SHA256 alone (the stream T(i) = HMAC(PRK, T(i−1) ‖ info ‖ i)) is Go's
+//   prefix    Expand(20) is the first 20 bytes of Expand(42); 255 blocks are the most, 256 refused
+use go
+use go/crypto/hkdf
+use go/crypto/sha256
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn unhex(s ∈ go.bytestring) {
+    (b, e) = hex.DecodeString(s)
+    case e { result.'ok(u) -> b; result.'err(x) -> abandon("hex") }
+}
+
+fn ok(r) { case r { result.'ok(b) -> b; result.'err(x) -> abandon("hkdf") } }
+
+// HMAC-SHA256 from the hash alone (RFC 2104), as acceptance/crypto.oro writes it
+fn hmac256(k ∈ Array(0..255), m ∈ Array(0..255)) where len(k) <= 64 {
+    inner = sha256.Sum256(array { if j < 64 { (if j < len(k) { k[j] } else { 0 }) ⊕ 54 } else { m[j - 64] } : j ∈ 0..63 + len(m) })
+    sha256.Sum256(array { if j < 64 { (if j < len(k) { k[j] } else { 0 }) ⊕ 92 } else { inner[j - 64] } : j ∈ 0..95 })
+}
+
+// HKDF-Expand from HMAC: the stream T(1) ‖ T(2) ‖ … cut to n
+fn expand(prk ∈ Array(0..255), info ∈ Array(0..255), n ∈ 1..8160) where len(prk) == 32 && len(info) <= 1000 {
+    var out := array { 0 : j ∈ 0..n - 1 }
+    var prev := array { 0 : j ∈ 0..31 }
+    loop i = 1 {
+        (i - 1) * 32 < n && i <= 255 -> {
+            p = if i == 1 { 0 } else { 32 }
+            t = hmac256(prk, array { if j < p { prev[j] } else { if j < p + len(info) { info[j - p] } else { i } } : j ∈ 0..p + len(info) })
+            loop j = 0 {
+                j < 32 && (i - 1) * 32 + j < n -> { out[(i - 1) * 32 + j] := t[j]; prev[j] := t[j]; again(j + 1) }
+                else -> ()
+            }
+            again(i + 1)
+        }
+        else -> ()
+    }
+    out
+}
+
+export fn main() {
+    ikm = unhex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b")
+    salt = unhex("000102030405060708090a0b0c")
+    info = unhex("f0f1f2f3f4f5f6f7f8f9")
+    prk = ok(hkdf.Extract(sha256.NewFunc(), ikm, salt))
+    okm = ok(hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 42))
+    // vector
+    fmt.Println(hex.EncodeToString(prk))
+    fmt.Println(hex.EncodeToString(okm), bytes.Equal(okm, ok(hkdf.Key(sha256.NewFunc(), ikm, salt, go.string_of_bytes(info), 42))))
+    // ours
+    extracted = if len(salt) <= 64 && len(ikm) <= 1000 { bytes.Equal(hmac256(salt, ikm), prk) } else { false }
+    expanded = if len(prk) == 32 && len(info) <= 1000 { bytes.Equal(expand(prk, info, 42), okm) } else { false }
+    fmt.Println(extracted, expanded)
+    // prefix
+    short = ok(hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 20))
+    most = case hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 255 * 32) { result.'ok(b) -> len(b); result.'err(x) -> 0 }
+    over = case hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 255 * 32 + 1) { result.'ok(b) -> "accepted"; result.'err(x) -> "refused" }
+    prefix = if len(okm) >= 20 { bytes.Equal(short, array { okm[j] : j ∈ 0..19 }) } else { false }
+    fmt.Println(prefix, most, over)
+}

@@ -15,6 +15,7 @@ import (
 	"crypto/cipher"
 	"crypto/ecdh"
 	"crypto/ed25519"
+	"crypto/hkdf"
 	"crypto/hmac"
 	"crypto/md5"
 	crand "crypto/rand"
@@ -2089,6 +2090,33 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// hkdfReference is acceptance/hkdf.oro's expected output: the same sections in Go, its own HKDF through crypto/hmac.
+func hkdfReference() []string {
+	return lines(func(p func(a ...any)) {
+		unhex := func(s string) []byte { b, _ := hex.DecodeString(s); return b }
+		ikm, salt, info := unhex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b"), unhex("000102030405060708090a0b0c"), unhex("f0f1f2f3f4f5f6f7f8f9")
+		prk, _ := hkdf.Extract(sha256.New, ikm, salt)
+		okm, _ := hkdf.Expand(sha256.New, prk, string(info), 42)
+		key, _ := hkdf.Key(sha256.New, ikm, salt, string(info), 42)
+		p(hex.EncodeToString(prk))
+		p(hex.EncodeToString(okm), bytes.Equal(okm, key))
+		mac := func(k, m []byte) []byte { h := hmac.New(sha256.New, k); h.Write(m); return h.Sum(nil) }
+		var out, prev []byte
+		for i := byte(1); len(out) < 42; i++ {
+			prev = mac(prk, append(append(append([]byte(nil), prev...), info...), i))
+			out = append(out, prev...)
+		}
+		p(bytes.Equal(mac(salt, ikm), prk), bytes.Equal(out[:42], okm))
+		short, _ := hkdf.Expand(sha256.New, prk, string(info), 20)
+		most, _ := hkdf.Expand(sha256.New, prk, string(info), 255*32)
+		over := "accepted"
+		if _, err := hkdf.Expand(sha256.New, prk, string(info), 255*32+1); err != nil {
+			over = "refused"
+		}
+		p(bytes.Equal(short, okm[:20]), len(most), over)
 	})
 }
 

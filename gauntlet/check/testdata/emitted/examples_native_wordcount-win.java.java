@@ -12,79 +12,79 @@ public final class examples_native_wordcount-win.java {
 			if (v13) {
 				break;
 			}
-			final int v30 = v0[v9];
-			final boolean v32 = (v30 == 32);
-			if (v32) {
-				final int v35 = (v9 + 1);
-				v9 = v35;
+			final int v32 = v0[v9];
+			final boolean v34 = (v32 == 32);
+			if (v34) {
+				final int v37 = (v9 + 1);
+				v9 = v37;
 				continue;
 			}
-			final int v38 = (v9 + 1);
-			int v40 = v38;
-			for (;; v40 = (v40 + 1)) {
-				final boolean v41 = (v40 >= v4);
-				boolean v42 = false;
-				if (v41) {
-					v42 = true;
+			final int v40 = (v9 + 1);
+			int v42 = v40;
+			for (;; v42 = (v42 + 1)) {
+				final boolean v43 = (v42 >= v4);
+				boolean v44 = false;
+				if (v43) {
+					v44 = true;
 				} else {
-					final int v48 = v0[v40];
-					final boolean v50 = (v48 == 32);
-					v42 = v50;
+					final int v50 = v0[v42];
+					final boolean v52 = (v50 == 32);
+					v44 = v52;
 				}
-				if (v42) {
+				if (v44) {
 					break;
 				}
 				continue;
 			}
-			final int v55 = (v40 - v9);
-			final String v56 = (new String(v0, (int) (v9), (int) (v55), java.nio.charset.StandardCharsets.US_ASCII));
-			final Long b1 = v10.get((String) v56);
-			final int v57 = b1 == null ? 1 : 0;
-			final int v58 = b1 == null ? 0 : (int) ((long) b1);
-			final boolean v60 = (v57 == 0);
-			int v61 = 0;
-			if (v60) {
-				v61 = v58;
+			final int v57 = (v42 - v9);
+			final String v58 = (new String(v0, (int) (v9), (int) (v57), java.nio.charset.StandardCharsets.US_ASCII));
+			final Long b1 = v10.get((String) v58);
+			final int v59 = b1 == null ? 1 : 0;
+			final int v60 = b1 == null ? 0 : (int) ((long) b1);
+			final boolean v62 = (v59 == 0);
+			int v63 = 0;
+			if (v62) {
+				v63 = v60;
 			} else {
-				v61 = 0;
+				v63 = 0;
 			}
-			final int v66 = (v61 + 1);
-			v10.put((String) v56, (long) v66);
-			v9 = v40;
+			final int v68 = (v63 + 1);
+			v10.put((String) v58, (long) v68);
+			v9 = v42;
 			continue;
 		}
-		final String[] v68 = v10.keySet().stream().sorted((java.util.Comparator<String>) ((String a$, String b$) -> { int n$ = Math.min(a$.length(), b$.length()); for (int i$ = 0; i$ < n$; i$++) { int x$ = a$.charAt(i$), y$ = b$.charAt(i$); if (x$ != y$) { x$ = x$ < 0xD800 ? x$ : x$ < 0xE000 ? x$ + 0x2000 : x$ - 0x800; y$ = y$ < 0xD800 ? y$ : y$ < 0xE000 ? y$ + 0x2000 : y$ - 0x800; return x$ - y$; } } return a$.length() - b$.length(); })).toArray(String[]::new);
-		int v72 = 0;
+		final String[] v70 = v10.keySet().stream().sorted((java.util.Comparator<String>) ((String a$, String b$) -> { int n$ = Math.min(a$.length(), b$.length()); for (int i$ = 0; i$ < n$; i$++) { int x$ = a$.charAt(i$), y$ = b$.charAt(i$); if (x$ != y$) { x$ = x$ < 0xD800 ? x$ : x$ < 0xE000 ? x$ + 0x2000 : x$ - 0x800; y$ = y$ < 0xD800 ? y$ : y$ < 0xE000 ? y$ + 0x2000 : y$ - 0x800; return x$ - y$; } } return a$.length() - b$.length(); })).toArray(String[]::new);
+		int v74 = 0;
+		long v75 = 0;
 		long v73 = 0;
-		long v71 = 0;
-		for (;; v72 = (v72 + 1)) {
-			final int v74 = v68.length;
-			final boolean v75 = (v72 >= v74);
-			if (v75) {
-				final long v79 = (v73 * 2097152);
-				final int v80 = v68.length;
-				final long v81 = (v79 + v80);
-				v71 = v81;
+		for (;; v74 = (v74 + 1)) {
+			final int v76 = v70.length;
+			final boolean v77 = (v74 >= v76);
+			if (v77) {
+				final long v81 = (v75 * 2097152);
+				final int v82 = v70.length;
+				final long v83 = (v81 + v82);
+				v73 = v83;
 				break;
 			}
-			final String v86 = v68[v72];
-			final Long b2 = v10.get((String) v86);
-			final int v87 = b2 == null ? 1 : 0;
-			final int v88 = b2 == null ? 0 : (int) ((long) b2);
-			final boolean v90 = (v87 == 0);
-			long v91 = 0;
-			if (v90) {
-				final long v93 = (((long) v88) * v88);
-				v91 = v93;
+			final String v88 = v70[v74];
+			final Long b2 = v10.get((String) v88);
+			final int v89 = b2 == null ? 1 : 0;
+			final int v90 = b2 == null ? 0 : (int) ((long) b2);
+			final boolean v92 = (v89 == 0);
+			long v93 = 0;
+			if (v92) {
+				final long v95 = (((long) v90) * v90);
+				v93 = v95;
 			} else {
-				v91 = 0;
+				v93 = 0;
 			}
-			final long v96 = (v73 + v91);
-			final long v98 = (v96 % 1000000007);
-			v73 = v98;
+			final long v98 = (v75 + v93);
+			final long v100 = (v98 % 1000000007);
+			v75 = v100;
 			continue;
 		}
-		return v71;
+		return v73;
 	}
 
 }

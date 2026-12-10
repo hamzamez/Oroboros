@@ -37,6 +37,10 @@ type guard struct {
 	av, bv ir.V
 }
 
+// PlantArmLengthUnread drops a guard on a length read in an arm, so `len(s) <= 64 && len(t) <= 1000` says nothing of t after
+// the join (TestAConjunctOnALengthReachesTheArm).
+var PlantArmLengthUnread bool
+
 // says is what a truth value says where it is true and where it is false.
 type says struct{ yes, no []guard }
 
@@ -751,11 +755,27 @@ func (e *ev) sayJoin(v Val, c ir.V, xs []exit, mark ir.V) {
 	if !ok || xs[0].r.closed || xs[1].r.closed {
 		return
 	}
+	// A LENGTH IS ITS TABLE'S (congruence): a value is immutable, so len(t) read in an arm is len(t) read anywhere t is, and a
+	// guard on it says something after the join wherever t was made before the arms: its π is the table's (pi, lenOf), so it
+	// names nothing of the arm. Its other side is then a constant, lifted before the arm as any constant is; a side that is a
+	// value of the arm would be named in a π at a region's head, before anything the region makes (W2), so such a guard says
+	// nothing after the join, as before.
+	armLength := func(v, other Val, mark ir.V) bool {
+		w, ok := v.(dyn)
+		if !ok || w.v < mark || PlantArmLengthUnread {
+			return false
+		}
+		if _, dynamic := other.(dyn); dynamic {
+			return false
+		}
+		t, ok := e.lenOf[w.v]
+		return ok && t < mark
+	}
 	outer := func(gs []guard, mark ir.V) []guard {
 		var o []guard
 		for _, g := range gs {
-			old := func(v Val) bool { w, ok := v.(dyn); return !ok || w.v < mark }
-			if old(g.a) && old(g.b) {
+			old := func(v, other Val) bool { w, ok := v.(dyn); return !ok || w.v < mark || armLength(v, other, mark) }
+			if old(g.a, g.b) && old(g.b, g.a) {
 				if g.av >= mark {
 					g.av = -1
 				}

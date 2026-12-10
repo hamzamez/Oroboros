@@ -581,7 +581,7 @@
 == examples/lines/lines.oro windows refused
    gen: examples/lines/lines.oro: in fail: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
-== examples/lines/shape.oro go emitted 58402f61b1f7bfb825a0bc2be91a4a2bef39190e0c66c53353451a70c915d5c4
+== examples/lines/shape.oro go emitted e522940d71806dfba96590e59ee80492f3b52b23462bfcb743feaf16d16f0986
    note: gen-main: 4 of 4 integer operations bounded; 0 of 1 loop(s) proven terminating
 == examples/lines/shape.oro browser refused
    gen: examples/lines/shape.oro: in ending: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -688,16 +688,16 @@
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/map/twosum.oro windows emitted 39ba73203b046a4af5c756b5fc04c73cb334de5ec2b502e49e08b734914c89de
    note: gen-main: 17 of 17 integer operations bounded; 15 of 16 loop(s) proven terminating
-== examples/map/words.oro go emitted 76384b874782eda6776e51eb82383fdc3b04e2ea0bfdf33c1b7e878b7e9a683b
+== examples/map/words.oro go emitted cec3467247a62b91cf348c0287fc664ab68b1b06da2e377a5561cd635a9739f6
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/map/words.oro browser refused
    gen: examples/map/words.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/map/words.oro java emitted 5b8324ad008ccf45afcff4b700494e628bafd36a892a29b7bc1d09c50c1fc009
+== examples/map/words.oro java emitted c70742b9a7aed07b34b83e3dd6eb4605c721a5354b8763b2370d794e4fb1609f
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
-== examples/map/words.oro windows emitted 70cfffda69fe0e293e14ea467c6eafad4bf44a29fb1107ff7fa8cc7d7d14edcf
+== examples/map/words.oro windows emitted 32838d33e84da1a3e7d2009576f23c30a01fd8bdad4c077a22012b6ecf1e486f
    note: gen-main: 97 of 97 integer operations bounded; 38 of 44 loop(s) proven terminating
-== examples/map/words.oro node emitted 8cf771116eadcfa116f941c738be775fce7cd4193c978e295e4e496e62fe416b
+== examples/map/words.oro node emitted 606b5c3e68393ab87f9a262e268c8eddd8725b5cb329b44dc96e15d56ad7eb0d
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/match/runs.oro go emitted 30530215149aaf765553609fade8e5fe7636a53f17c6c51fbf7dd5834108d5e1
    note: gen-runs: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1074,11 +1074,11 @@
 == examples/native/wordcount-win.oro go refused
    gen: gen-wordcount: a result is [0, 9225469188867358719], which is outside target go's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in the UNSIGNED word, not an `Int` (ADR 0026, ADR 0033).
      The two realizations agree only modulo 2^64: +, − and · convert freely where the result is proven in one of them, and nothing else does. Prove the value back inside the signed word (narrow it, or divide it down), or declare the destination 0..2^64-1.
-== examples/native/wordcount-win.oro browser emitted 40728ed597c7701de87ee35ec2aa0c7c7e929f35df8e1aad41439899d64fce13
+== examples/native/wordcount-win.oro browser emitted d8c8331693ecdd545634cd3fa0045a519f71d948063af78e0d0dea7f4db5a0ac
    note: gen-wordcount: 14 of 14 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/native/wordcount-win.oro java emitted 8c5ea8da8f345d015cd4f672c7fd3f353c58486f358dc74462380e1123d22781
+== examples/native/wordcount-win.oro java emitted ca0e3b33a29c703727e5fed66bd7eb0dd3db294754f2f7d485caf6ceb9173e07
    note: gen-wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/native/wordcount-win.oro windows emitted b1aff57f7a01c844af2818a954cdf4cbe6d2889e694f14141018fdce97bade7a
+== examples/native/wordcount-win.oro windows emitted c737bf7df0ff8768a3b94fbe73f812efcad57b261df75b2084a3d02147fb7671
    note: gen-wordcount: 11 of 11 integer operations bounded; 25 of 28 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
@@ -1449,7 +1449,7 @@
 == examples/trp/trp.oro java refused
    gen: examples/trp/trp.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro windows emitted 20258d114b12d047a19e309b323f4d336e1aeef40af7da31105cecbea6fcb7be
+== examples/trp/trp.oro windows emitted 583e79e7f80721326a341b244d74b98d1066a992dfdb71ece01502825221b619
    note: gen-main: 19 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 == examples/trp/window.oro go refused

@@ -1,0 +1,27 @@
+// crypto/hkdf, DECLARED BY HAND. Read off src/crypto/hkdf in the Go 1.27 toolchain (RFC 5869).
+//
+// THE ALGEBRA. HKDF is HMAC composed twice. Extract(salt, ikm) = HMAC_salt(ikm), a pseudorandom key PRK of the hash's
+// size. Expand(PRK, info, L) is the first L bytes of the stream T(1) ‖ T(2) ‖ …, where T(0) is empty and
+// T(i) = HMAC_PRK(T(i−1) ‖ info ‖ i), i one byte. So Expand(L) is a prefix of Expand(L′) for L ≤ L′ (the stream does not
+// depend on L), L is at most 255 blocks, and Key(salt, ikm, info, L) = Expand(Extract(salt, ikm), info, L).
+//
+// The functions are generic in the hash, `func[H hash.Hash](func() H, …)`; Go infers H = hash.Hash from a
+// `go/hash`.Factory, so one declaration over Factory stands for every H. Each fails only where L passes 255 blocks.
+//
+// NOT IN THE HAND CHECK: the survey declares no generic function (no static parameters, as errors.AsType and slices), so
+// these are checked by Go's compiler on the acceptance program and by Go as its oracle (golibhkdf-2026-12-10).
+module go/crypto/hkdf {
+    use result
+    pub fn Extract(h ∈ `go/hash`.Factory, secret ∈ Array(0..255), salt ∈ Array(0..255)) (r ∈ result.result(Array(0..255), error)) pure
+            ensure r ↦ _ && secret' ↦ _ && salt' ↦ _ {
+        host expr "hkdf.Extract(${h}, ${secret}, ${salt})" import "crypto/hkdf"
+    }
+    pub fn Expand(h ∈ `go/hash`.Factory, pseudorandomKey ∈ Array(0..255), info ∈ bytestring, keyLength ∈ Word) (r ∈ result.result(Array(0..255), error)) pure
+            where keyLength >= 0 ensure r ↦ _ && pseudorandomKey' ↦ _ {
+        host expr "hkdf.Expand(${h}, ${pseudorandomKey}, ${info}, int(${keyLength}))" import "crypto/hkdf"
+    }
+    pub fn Key(h ∈ `go/hash`.Factory, secret ∈ Array(0..255), salt ∈ Array(0..255), info ∈ bytestring, keyLength ∈ Word) (r ∈ result.result(Array(0..255), error)) pure
+            where keyLength >= 0 ensure r ↦ _ && secret' ↦ _ && salt' ↦ _ {
+        host expr "hkdf.Key(${h}, ${secret}, ${salt}, ${info}, int(${keyLength}))" import "crypto/hkdf"
+    }
+}

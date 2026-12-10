@@ -13,41 +13,41 @@ export function genWordcount(v0) {
 			v9 = (v9 + 1);
 			continue;
 		}
-		let v40 = (v9 + 1);
-		for (;; v40 = (v40 + 1)) {
-			if (((v40 >= v4) || (v0[v40] === 32))) {
+		let v42 = (v9 + 1);
+		for (;; v42 = (v42 + 1)) {
+			if (((v42 >= v4) || (v0[v42] === 32))) {
 				break;
 			}
 			continue;
 		}
-		const v56 = (new TextDecoder().decode(Uint8Array.from(v0.slice(v9, (v9) + ((v40 - v9))))));
-		const r1 = v10.get(v56);
-		const v57 = r1 === undefined ? 1 : 0;
-		const v58 = r1 ?? 0;
-		v10.set(v56, (((v57 === 0) ? v58 : 0) + 1));
-		v9 = v40;
+		const v58 = (new TextDecoder().decode(Uint8Array.from(v0.slice(v9, (v9) + ((v42 - v9))))));
+		const r1 = v10.get(v58);
+		const v59 = r1 === undefined ? 1 : 0;
+		const v60 = r1 ?? 0;
+		v10.set(v58, (((v59 === 0) ? v60 : 0) + 1));
+		v9 = v42;
 		continue;
 	}
-	const v68 = [...v10.keys()].sort((a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { const f = c => c < 0xD800 ? c : c < 0xE000 ? c + 0x2000 : c - 0x800; return f(x) - f(y); } } return a.length - b.length; });
-	let v73 = 0;
-	let v74 = 0;
-	let v71;
-	let v72;
-	for (;; v73 = (v73 + 1)) {
-		if ((v73 >= v68.length)) {
-			const v80 = (v74 * 2097152);
-			const v81 = v68.length;
-			const v90 = ((((v80 & 4294967295) >>> 0)) + (((v81 & 4294967295) >>> 0)));
-			v71 = ((((((((((((Math.floor(v80 / 2 ** Math.min(32, 64))) | 0) + ((Math.floor(v81 / 2 ** Math.min(32, 64))) | 0)) | 0)) | 0) + ((Math.floor(v90 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0));
-			v72 = (((v90 & 4294967295) >>> 0));
+	const v70 = [...v10.keys()].sort((a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { const f = c => c < 0xD800 ? c : c < 0xE000 ? c + 0x2000 : c - 0x800; return f(x) - f(y); } } return a.length - b.length; });
+	let v75 = 0;
+	let v76 = 0;
+	let v73;
+	let v74;
+	for (;; v75 = (v75 + 1)) {
+		if ((v75 >= v70.length)) {
+			const v82 = (v76 * 2097152);
+			const v83 = v70.length;
+			const v92 = ((((v82 & 4294967295) >>> 0)) + (((v83 & 4294967295) >>> 0)));
+			v73 = ((((((((((((Math.floor(v82 / 2 ** Math.min(32, 64))) | 0) + ((Math.floor(v83 / 2 ** Math.min(32, 64))) | 0)) | 0)) | 0) + ((Math.floor(v92 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0));
+			v74 = (((v92 & 4294967295) >>> 0));
 			break;
 		}
-		const r2 = v10.get(v68[v73]);
-		const v104 = r2 === undefined ? 1 : 0;
-		const v105 = r2 ?? 0;
-		v74 = ((((v74 + ((v104 === 0) ? (v105 * v105) : 0)) % 1000000007) + 0));
+		const r2 = v10.get(v70[v75]);
+		const v106 = r2 === undefined ? 1 : 0;
+		const v107 = r2 ?? 0;
+		v76 = ((((v76 + ((v106 === 0) ? (v107 * v107) : 0)) % 1000000007) + 0));
 		continue;
 	}
-	return ((BigInt(v71) * 4294967296n + BigInt(v72)));
+	return ((BigInt(v73) * 4294967296n + BigInt(v74)));
 }
 

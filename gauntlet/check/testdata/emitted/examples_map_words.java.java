@@ -58,205 +58,205 @@ public final class examples_map_words.java {
 				if (v54) {
 					break;
 				}
-				final int v71 = (v10[v50] & 0xFF);
-				final boolean v73 = (v71 >= 65);
-				final boolean v74 = (v73 && (v71 <= 90));
-				final boolean v81 = (v74 || ((v71 >= 97) && (v71 <= 122)));
-				if (v81) {
-					final int v94 = (v50 + 1);
-					int v96 = v94;
-					for (;; v96 = (v96 + 1)) {
-						final boolean v98 = (v96 < 0);
-						final boolean v99 = (v98 || (v96 >= v10.length));
-						if (v99) {
+				final int v73 = (v10[v50] & 0xFF);
+				final boolean v75 = (v73 >= 65);
+				final boolean v76 = (v75 && (v73 <= 90));
+				final boolean v83 = (v76 || ((v73 >= 97) && (v73 <= 122)));
+				if (v83) {
+					final int v96 = (v50 + 1);
+					int v98 = v96;
+					for (;; v98 = (v98 + 1)) {
+						final boolean v100 = (v98 < 0);
+						final boolean v101 = (v100 || (v98 >= v10.length));
+						if (v101) {
 							break;
 						}
-						final int v106 = (v10[v96] & 0xFF);
-						final boolean v108 = (v106 >= 65);
-						final boolean v109 = (v108 && (v106 <= 90));
-						final boolean v116 = (v109 || ((v106 >= 97) && (v106 <= 122)));
-						if (v116) {
+						final int v108 = (v10[v98] & 0xFF);
+						final boolean v110 = (v108 >= 65);
+						final boolean v111 = (v110 && (v108 <= 90));
+						final boolean v118 = (v111 || ((v108 >= 97) && (v108 <= 122)));
+						if (v118) {
 							continue;
 						}
 						break;
 					}
-					final int v130 = (v96 - v50);
-					final String v131 = (new String(v23, (int) (v50), (int) (v130), java.nio.charset.StandardCharsets.US_ASCII));
-					final Long b3 = v51.get((String) v131);
-					final int v132 = b3 == null ? 1 : 0;
-					final int v133 = b3 == null ? 0 : (int) ((long) b3);
-					final boolean v135 = (v132 == 0);
-					int v136 = 0;
-					if (v135) {
-						v136 = v133;
+					final int v132 = (v98 - v50);
+					final String v133 = (new String(v23, (int) (v50), (int) (v132), java.nio.charset.StandardCharsets.US_ASCII));
+					final Long b3 = v51.get((String) v133);
+					final int v134 = b3 == null ? 1 : 0;
+					final int v135 = b3 == null ? 0 : (int) ((long) b3);
+					final boolean v137 = (v134 == 0);
+					int v138 = 0;
+					if (v137) {
+						v138 = v135;
 					} else {
-						v136 = 0;
+						v138 = 0;
 					}
-					final int v141 = (v136 + 1);
-					v51.put((String) v131, (long) v141);
-					v50 = v96;
+					final int v143 = (v138 + 1);
+					v51.put((String) v133, (long) v143);
+					v50 = v98;
 					continue;
 				}
-				final int v144 = (v50 + 1);
-				v50 = v144;
+				final int v146 = (v50 + 1);
+				v50 = v146;
 				continue;
 			}
-			final String[] v146 = v51.keySet().stream().sorted((java.util.Comparator<String>) ((String a$, String b$) -> { int n$ = Math.min(a$.length(), b$.length()); for (int i$ = 0; i$ < n$; i$++) { int x$ = a$.charAt(i$), y$ = b$.charAt(i$); if (x$ != y$) { x$ = x$ < 0xD800 ? x$ : x$ < 0xE000 ? x$ + 0x2000 : x$ - 0x800; y$ = y$ < 0xD800 ? y$ : y$ < 0xE000 ? y$ + 0x2000 : y$ - 0x800; return x$ - y$; } } return a$.length() - b$.length(); })).toArray(String[]::new);
-			final int v147 = v146.length;
-			final int n4 = v147;
-			final int[] v148 = new int[n4];
-			for (int v149 = 0; v149 < n4; v149++) {
+			final String[] v148 = v51.keySet().stream().sorted((java.util.Comparator<String>) ((String a$, String b$) -> { int n$ = Math.min(a$.length(), b$.length()); for (int i$ = 0; i$ < n$; i$++) { int x$ = a$.charAt(i$), y$ = b$.charAt(i$); if (x$ != y$) { x$ = x$ < 0xD800 ? x$ : x$ < 0xE000 ? x$ + 0x2000 : x$ - 0x800; y$ = y$ < 0xD800 ? y$ : y$ < 0xE000 ? y$ + 0x2000 : y$ - 0x800; return x$ - y$; } } return a$.length() - b$.length(); })).toArray(String[]::new);
+			final int v149 = v148.length;
+			final int n4 = v149;
+			final int[] v150 = new int[n4];
+			for (int v151 = 0; v151 < n4; v151++) {
 				int e5 = 0;
-				final String v150 = v146[v149];
-				final Long b6 = v51.get((String) v150);
-				final int v151 = b6 == null ? 1 : 0;
-				final int v152 = b6 == null ? 0 : (int) ((long) b6);
-				final boolean v154 = (v151 == 0);
-				int v155 = 0;
-				if (v154) {
-					v155 = v152;
+				final String v152 = v148[v151];
+				final Long b6 = v51.get((String) v152);
+				final int v153 = b6 == null ? 1 : 0;
+				final int v154 = b6 == null ? 0 : (int) ((long) b6);
+				final boolean v156 = (v153 == 0);
+				int v157 = 0;
+				if (v156) {
+					v157 = v154;
 				} else {
-					v155 = 0;
+					v157 = 0;
 				}
-				e5 = v155;
-				v148[v149] = e5;
+				e5 = v157;
+				v150[v151] = e5;
 			}
-			final int[] v159 = new int[v147];
-			int v162 = 0;
-			int[] v163 = v159;
-			for (;; v162 = (v162 + 1)) {
-				final boolean v164 = (v162 >= v147);
-				if (v164) {
+			final int[] v161 = new int[v149];
+			int v164 = 0;
+			int[] v165 = v161;
+			for (;; v164 = (v164 + 1)) {
+				final boolean v166 = (v164 >= v149);
+				if (v166) {
 					break;
 				}
-				v163[v162] = v162;
+				v165[v164] = v164;
 				continue;
 			}
-			final int[] v172 = new int[v147];
-			long v175 = 1;
-			int[] v176 = v163;
-			int[] v177 = v172;
+			final int[] v174 = new int[v149];
+			long v177 = 1;
+			int[] v178 = v165;
+			int[] v179 = v174;
 			for (;;) {
-				final boolean v178 = (v175 >= v147);
-				if (v178) {
+				final boolean v180 = (v177 >= v149);
+				if (v180) {
 					break;
 				}
-				long v185 = 0;
-				int[] v186 = v177;
+				long v187 = 0;
+				int[] v188 = v179;
 				for (;;) {
-					final boolean v187 = (v185 >= v147);
-					if (v187) {
+					final boolean v189 = (v187 >= v149);
+					if (v189) {
 						break;
 					}
-					final long v192 = (v147 - v185);
-					final boolean v193 = (v175 < v192);
-					long v194 = 0;
-					if (v193) {
-						final long v197 = (v185 + v175);
-						v194 = v197;
+					final long v194 = (v149 - v187);
+					final boolean v195 = (v177 < v194);
+					long v196 = 0;
+					if (v195) {
+						final long v199 = (v187 + v177);
+						v196 = v199;
 					} else {
-						v194 = v147;
+						v196 = v149;
 					}
-					final long v200 = (v147 - v194);
-					final boolean v201 = (v175 < v200);
-					long v202 = 0;
-					if (v201) {
-						final long v205 = (v194 + v175);
-						v202 = v205;
+					final long v202 = (v149 - v196);
+					final boolean v203 = (v177 < v202);
+					long v204 = 0;
+					if (v203) {
+						final long v207 = (v196 + v177);
+						v204 = v207;
 					} else {
-						v202 = v147;
+						v204 = v149;
 					}
-					long v209 = v185;
-					long v210 = v194;
-					int[] v211 = v186;
+					long v211 = v187;
+					long v212 = v196;
+					int[] v213 = v188;
 					for (;;) {
-						final boolean v212 = (v209 < v194);
-						boolean v213 = false;
-						if (v212) {
-							final boolean v216 = (v210 < v202);
-							boolean v217 = false;
-							if (v216) {
-								final int v220 = v176[(int) v210];
-								final int v221 = v176[(int) v209];
-								final int v222 = v148[v221];
-								final int v223 = v148[v220];
-								final boolean v225 = (v222 < v223);
-								v217 = v225;
+						final boolean v214 = (v211 < v196);
+						boolean v215 = false;
+						if (v214) {
+							final boolean v218 = (v212 < v204);
+							boolean v219 = false;
+							if (v218) {
+								final int v222 = v178[(int) v212];
+								final int v223 = v178[(int) v211];
+								final int v224 = v150[v223];
+								final int v225 = v150[v222];
+								final boolean v227 = (v224 < v225);
+								v219 = v227;
 							} else {
-								v217 = false;
+								v219 = false;
 							}
-							v213 = v217;
+							v215 = v219;
 						} else {
-							v213 = false;
+							v215 = false;
 						}
-						if (v213) {
-							final long v236 = (v210 - v194);
-							final long v237 = (v209 + v236);
-							final int v238 = v176[(int) v210];
-							v211[(int) v237] = v238;
-							final long v241 = (v210 + 1);
-							v210 = v241;
+						if (v215) {
+							final long v238 = (v212 - v196);
+							final long v239 = (v211 + v238);
+							final int v240 = v178[(int) v212];
+							v213[(int) v239] = v240;
+							final long v243 = (v212 + 1);
+							v212 = v243;
 							continue;
 						}
-						final boolean v242 = (v209 < v194);
-						if (v242) {
-							final long v245 = (v210 - v194);
-							final long v246 = (v209 + v245);
-							final int v247 = v176[(int) v209];
-							v211[(int) v246] = v247;
-							final long v250 = (v209 + 1);
-							v209 = v250;
+						final boolean v244 = (v211 < v196);
+						if (v244) {
+							final long v247 = (v212 - v196);
+							final long v248 = (v211 + v247);
+							final int v249 = v178[(int) v211];
+							v213[(int) v248] = v249;
+							final long v252 = (v211 + 1);
+							v211 = v252;
 							continue;
 						}
-						final boolean v253 = (v210 < v202);
-						if (v253) {
-							final int v256 = v176[(int) v210];
-							v211[(int) v210] = v256;
-							final long v259 = (v210 + 1);
-							v210 = v259;
+						final boolean v255 = (v212 < v204);
+						if (v255) {
+							final int v258 = v178[(int) v212];
+							v213[(int) v212] = v258;
+							final long v261 = (v212 + 1);
+							v212 = v261;
 							continue;
 						}
 						break;
 					}
-					v185 = v202;
-					v186 = v211;
+					v187 = v204;
+					v188 = v213;
 					continue;
 				}
-				final long v262 = (v147 - v175);
-				final boolean v263 = (v175 < v262);
-				long v264 = 0;
-				if (v263) {
-					final long v268 = (2 * v175);
-					v264 = v268;
+				final long v264 = (v149 - v177);
+				final boolean v265 = (v177 < v264);
+				long v266 = 0;
+				if (v265) {
+					final long v270 = (2 * v177);
+					v266 = v270;
 				} else {
-					v264 = v147;
+					v266 = v149;
 				}
-				v175 = v264;
-				v177 = v176;
-				v176 = v186;
+				v177 = v266;
+				v179 = v178;
+				v178 = v188;
 				continue;
 			}
-			int v273 = 0;
-			for (;; v273 = (v273 + 1)) {
-				final boolean v274 = (v273 >= v147);
-				final boolean v275 = (v274 || (v273 >= 20));
-				if (v275) {
+			int v275 = 0;
+			for (;; v275 = (v275 + 1)) {
+				final boolean v276 = (v275 >= v149);
+				final boolean v277 = (v276 || (v275 >= 20));
+				if (v277) {
 					break;
 				}
-				final int v287 = v176[v273];
-				final int v288 = v148[v287];
-				final String v289 = (Long.toString(v288));
-				final String v291 = (v289.concat("\t"));
-				final int v292 = v176[v273];
-				final String v293 = v146[v292];
-				final String v294 = (v291.concat(v293));
-				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v294 + "\n");
+				final int v289 = v178[v275];
+				final int v290 = v150[v289];
+				final String v291 = (Long.toString(v290));
+				final String v293 = (v291.concat("\t"));
+				final int v294 = v178[v275];
+				final String v295 = v148[v294];
+				final String v296 = (v293.concat(v295));
+				((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v296 + "\n");
 				continue;
 			}
-			final String v298 = (Long.toString(v147));
-			final String v300 = (v298.concat(" distinct words"));
-			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v300 + "\n");
-			return v300;
+			final String v300 = (Long.toString(v149));
+			final String v302 = (v300.concat(" distinct words"));
+			((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(v302 + "\n");
+			return v302;
 		}
 		((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept("words: cannot read that file" + "\n");
 		return "words: cannot read that file";

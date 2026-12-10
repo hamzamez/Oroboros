@@ -783,6 +783,7 @@ func acceptance() map[string]accept {
 		"zip":           {host: "go", target: "go", layer: "tg", flags: checked, want: zipReference()},
 		"ed25519":       {host: "go", target: "go", layer: "tg", flags: checked, want: ed25519Reference()},
 		"ecdh":          {host: "go", target: "go", layer: "tg", flags: checked, want: ecdhReference()},
+		"hkdf":          {host: "go", target: "go", layer: "tg", flags: checked, want: hkdfReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),

@@ -155,3 +155,45 @@ export fn main() {
 		t.Errorf("PlantPureAnswerShared: %v; want the clone read as the window, past its end", err)
 	}
 }
+
+// A CONJUNCT ON A LENGTH REACHES THE ARM (sayJoin's armLength): `len(s) <= 64 && len(t) <= 1000` reads len(t) inside the
+// &&'s own arm, and a length is its table's, so the arm it guards knows len(t) <= 1000 and a table of 64 + len(t) is in the
+// signed word (hkdf-2026-12-10: HMAC written from Sum256, guarded so). The swapped order always worked, the first conjunct's
+// values being made before the arms. Under PlantArmLengthUnread the second conjunct is dropped as before, and the size is
+// held in the unsigned word and refused.
+func TestAConjunctOnALengthReachesTheArm(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "conj.oro")
+	if err := os.WriteFile(src, []byte(`use go
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn unhex(s ∈ go.bytestring) {
+    (b, e) = hex.DecodeString(s)
+    case e { result.'ok(u) -> b; result.'err(x) -> abandon("hex") }
+}
+
+fn pad(k ∈ Array(0..255), m ∈ Array(0..255)) {
+    array { if j < 64 { 0 } else { m[j - 64] } : j ∈ 0..63 + len(m) }
+}
+
+export fn main() {
+    t = unhex("0b0b")
+    s = unhex("01")
+    fmt.Println(if len(s) <= 64 && len(t) <= 1000 { bytes.Equal(pad(s, t), t) } else { false })
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
+		t.Fatalf("a table of 64 + len(t) under len(s) <= 64 && len(t) <= 1000: %v; want it compiled", err)
+	}
+	eval.PlantArmLengthUnread = true
+	_, err := compileWith("go", src, "", "gen", false, nil)
+	eval.PlantArmLengthUnread = false
+	if err == nil || !strings.Contains(err.Error(), "UNSIGNED word") {
+		t.Errorf("PlantArmLengthUnread: %v; want the size refused, held in the unsigned word", err)
+	}
+}

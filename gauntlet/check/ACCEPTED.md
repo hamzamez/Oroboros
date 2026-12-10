@@ -8719,3 +8719,21 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/page/counter.oro java`
 - new source — `examples/page/counter.oro windows`
 - compiler output changed — `examples/smooth.oro browser`
+
+## 2026-12-10 — on bcc4621a, with uncommitted changes
+
+**Reason:** a conjunct on a length reaches its arm (golibhkdf-2026-12-10): the new π takes value numbers and prints nothing, so words (go, windows), wordcount-win and trp on windows are renamed only, their lines equal as multisets once names and the outlined functions' hashes are normalized; gen_wordcount.ll regenerated, the same
+
+1103 runs: 744 emitted, 359 refused; 5285 of 5287 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+9 change(s), 5 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text renamed (α) — `examples/lines/shape.oro go`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text renamed (α) — `examples/map/words.oro java`
+- emitted text renamed (α) — `examples/map/words.oro node`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text renamed (α) — `examples/native/wordcount-win.oro browser`
+- emitted text renamed (α) — `examples/native/wordcount-win.oro java`
+- emitted text changed — `examples/native/wordcount-win.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`

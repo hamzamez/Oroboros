@@ -75,6 +75,19 @@ J ─jparse─▶ trees, every node with its line ─resolve─▶ trees, names 
 
 Each refusal that gains a line changes the baseline's text, so step 6's accept is a text change only, its reason the line.
 
+**Found at step 1's end (2026-12-10): steps 2 and 3 swap.** `syn` reads the terms *after* `LoadResolved`, names qualified and
+`case`, `try` and `expect` expanded, so an `Exp` from the trees can equal today's only from resolved trees: resolution on the
+trees comes first, and `Exp` from them is compared after it. Positions are not the gap either: D's terms are locally nameless
+already (`KBound`, depth and index), and what `syn` decodes is D's encodings (a tuple a binder applied, `tupleParts`), not
+names. A shorter road to the measure, a line carried through D and `syn` as an attribute each homomorphism copies, was weighed
+and not taken: D is deleted for programs at step 6, so the work would be thrown away, and the algebra's object is the one
+homomorphism out of the trees.
+
+**Resolution's comparison.** Tree occurrences and term occurrences do not correspond one to one (D restructures), so resolution
+on the trees is compared with `LoadResolved`'s by an invariant of resolution itself: for each top-level definition, the
+multiset of global names it references, after resolution, is the same both ways; and the refusals are the same, the trees'
+with their lines.
+
 ## 5. What it costs and buys
 
 Buys: every refusal with its line (0 of 359 today); the encodings' artifacts gone at their cause; one resolution, the one item 3

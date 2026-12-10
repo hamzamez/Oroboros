@@ -1,0 +1,27 @@
+// crypto/rc4, DECLARED BY HAND. Read off src/crypto/rc4 in the Go 1.27 toolchain (RFC 6229's test vectors).
+//
+// THE ALGEBRA. RC4's state is a permutation S of ℤ/256 and two indices. The key schedule starts from the identity and applies
+// 256 transpositions, each step of the generator one more, so S stays a permutation of ℤ/256 throughout. Each step answers
+// S[S[i] + S[j]], so the keystream is a function of the key alone: K(key) ∈ (ℤ/256)^ℕ. Encryption is x ↦ x ⊕ K, so:
+//   - it is an involution, and two fresh ciphers of one key undo each other;
+//   - the encryption of zeros is the keystream itself (how RFC 6229 states its vectors);
+//   - a stream cut anywhere continues where it stopped: encrypting a ‖ b in one call or two gives the same bytes.
+// A key is 1 to 256 bytes; any other length is KeySizeError. A Cipher is a cipher.Stream, but the view is not declared: the hand
+// check reads a void method's statement as answering its receiver (the survey's convention, Reset's and XORKeyStream's here),
+// where cipher.Stream's interface declares XORKeyStream `()`, so `axiom Cipher ⊆ cipher.Stream` is refused on its result's arity;
+// one convention for a void method's value is owed (golibrc4-2026-12-10).
+module go/crypto/rc4 {
+    use result
+    pub set Cipher = host "*rc4.Cipher"
+    pub fn NewCipher(key ∈ Array(0..255)) (result.result(Cipher, error)) ensure key' == key && key' ↦ _ { host expr "rc4.NewCipher(${key})" import "crypto/rc4" }
+    module Cipher {
+        // the next len(src) bytes of the keystream, ⊕ src, written to dst; the statement's value its receiver
+        pub fn XORKeyStream(self ∈ `go/crypto/rc4`.Cipher, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (`go/crypto/rc4`.Cipher)
+                where len(dst) >= len(src)
+                ensure src' == src && src' ↦ _ {
+            host stmt "${self}.XORKeyStream(${dst}, ${src})" import "crypto/rc4"
+        }
+        // the state zeroed (deprecated: Go cannot promise it leaves memory)
+        pub fn Reset(self ∈ `go/crypto/rc4`.Cipher) (`go/crypto/rc4`.Cipher) { host stmt "${self}.Reset()" import "crypto/rc4" }
+    }
+}

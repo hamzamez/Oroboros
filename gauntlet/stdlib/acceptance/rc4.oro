@@ -1,0 +1,43 @@
+// ACCEPTANCE: crypto/rc4, declared BY HAND (targets/go/crypto/rc4.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is rc4Reference in golib_test.go.
+//
+//   vector     RFC 6229, key 0102030405: the keystream's first 16 bytes, the encryption of zeros
+//   involution two fresh ciphers of one key undo each other; the stream cut in two calls is the stream in one
+//   keysize    keys of 1 and 256 bytes accepted, 0 and 257 refused
+use go
+use go/crypto/rc4
+use go/crypto/rc4/Cipher as rc
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn stream(key ∈ Array(0..255)) { case rc4.NewCipher(key) { result.'ok(c) -> c; result.'err(e) -> abandon("a key") } }
+
+// x ⊕ the next len(x) bytes of c's keystream
+fn crypt(c ∈ rc4.Cipher, x ∈ Array(0..255)) {
+    var out := array { 0 : j ∈ 0..len(x) - 1 }
+    rc.XORKeyStream(c, out, x)
+    out
+}
+
+fn sized(n ∈ 0..300) { case rc4.NewCipher(array { 7 : j ∈ 0..n - 1 }) { result.'ok(c) -> "ok"; result.'err(e) -> "refused" } }
+
+export fn main() {
+    key = array { 1, 2, 3, 4, 5 }
+    // vector
+    fmt.Println(hex.EncodeToString(crypt(stream(key), array { 0 : j ∈ 0..15 })))
+    // involution
+    msg = utf8_encode("attack at dawn, or at dusk, whichever comes first")
+    c = crypt(stream(key), msg)
+    whole = stream(key)
+    one = crypt(whole, msg)
+    two = stream(key)
+    first = crypt(two, array { msg[j] : j ∈ 0..9 })
+    rest = crypt(two, array { msg[10 + j] : j ∈ 0..len(msg) - 11 })
+    fmt.Println(bytes.Equal(crypt(stream(key), c), msg), bytes.Equal(c, msg), bytes.Equal(one, c),
+        bytes.Equal(first, array { c[j] : j ∈ 0..9 }) && bytes.Equal(rest, array { c[10 + j] : j ∈ 0..len(msg) - 11 }))
+    // keysize
+    fmt.Println(sized(1), sized(256), sized(0), sized(257))
+}

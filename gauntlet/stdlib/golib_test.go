@@ -20,6 +20,7 @@ import (
 	"crypto/hmac"
 	"crypto/md5"
 	crand "crypto/rand"
+	"crypto/rc4"
 	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/sha3"
@@ -2153,6 +2154,31 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// rc4Reference is acceptance/rc4.oro's expected output: the same sections in Go.
+func rc4Reference() []string {
+	return lines(func(p func(a ...any)) {
+		stream := func(key []byte) *rc4.Cipher { c, _ := rc4.NewCipher(key); return c }
+		crypt := func(c *rc4.Cipher, x []byte) []byte { out := make([]byte, len(x)); c.XORKeyStream(out, x); return out }
+		sized := func(n int) string {
+			if _, err := rc4.NewCipher(bytes.Repeat([]byte{7}, n)); err != nil {
+				return "refused"
+			}
+			return "ok"
+		}
+		key := []byte{1, 2, 3, 4, 5}
+		p(hex.EncodeToString(crypt(stream(key), make([]byte, 16))))
+		msg := []byte("attack at dawn, or at dusk, whichever comes first")
+		c := crypt(stream(key), msg)
+		one := crypt(stream(key), msg)
+		two := stream(key)
+		first := crypt(two, msg[:10])
+		rest := crypt(two, msg[10:])
+		p(bytes.Equal(crypt(stream(key), c), msg), bytes.Equal(c, msg), bytes.Equal(one, c),
+			bytes.Equal(first, c[:10]) && bytes.Equal(rest, c[10:]))
+		p(sized(1), sized(256), sized(0), sized(257))
 	})
 }
 

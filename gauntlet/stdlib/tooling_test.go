@@ -778,6 +778,7 @@ func acceptance() map[string]accept {
 		"suffixarray":   {host: "go", target: "go", layer: "tg", flags: checked, want: suffixarrayReference()},
 		"pem":           {host: "go", target: "go", layer: "tg", flags: checked, want: pemReference()},
 		"ring":          {host: "go", target: "go", layer: "tg", flags: checked, want: ringReference()},
+		"list":          {host: "go", target: "go", layer: "tg", flags: checked, want: listReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1598,6 +1599,14 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "container/list.oro", []string{"go/container/list", "go/container/list/List", "go/container/list/Element"}, nil, true, map[string]string{
+		"go/container/list/Element.Value":     "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/container/list/List.PushBack":     "a parameter or result of Go's any, which the survey does not generate; declared over go.Value, the host's empty interface (ADR 0045)",
+		"go/container/list/List.PushFront":    "a parameter or result of Go's any, which the survey does not generate; declared over go.Value, the host's empty interface (ADR 0045)",
+		"go/container/list/List.InsertBefore": "a parameter or result of Go's any, which the survey does not generate; declared over go.Value, the host's empty interface (ADR 0045)",
+		"go/container/list/List.InsertAfter":  "a parameter or result of Go's any, which the survey does not generate; declared over go.Value, the host's empty interface (ADR 0045)",
+		"go/container/list/List.Remove":       "a parameter or result of Go's any, which the survey does not generate; declared over go.Value, the host's empty interface (ADR 0045)",
+	}, nil, nil},
 	{"go", "targets/go", "container/ring.oro", []string{"go/container/ring", "go/container/ring/Ring"}, nil, true, map[string]string{
 		"go/container/ring/Ring.Value":    "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/container/ring/Ring.SetValue": "a field's write, r.Value = v; the survey generates no assignment",

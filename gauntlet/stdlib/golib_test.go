@@ -8,6 +8,7 @@ import (
 	"compress/gzip"
 	"compress/lzw"
 	"compress/zlib"
+	"container/list"
 	"container/ring"
 	"crypto/aes"
 	"crypto/cipher"
@@ -2018,6 +2019,71 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// listReference is acceptance/list.oro's expected output: the same sections in Go.
+func listReference() []string {
+	return lines(func(p func(a ...any)) {
+		label := func(e *list.Element) int {
+			if k, ok := e.Value.(int); ok {
+				return k
+			}
+			return -1
+		}
+		forward := func(l *list.List, want []int) bool {
+			i := 0
+			for e := l.Front(); e != nil; e = e.Next() {
+				if i >= len(want) || label(e) != want[i] {
+					return false
+				}
+				i++
+			}
+			return i == len(want)
+		}
+		backward := func(l *list.List, want []int) bool {
+			i := 0
+			for e := l.Back(); e != nil; e = e.Prev() {
+				if i >= len(want) || label(e) != want[len(want)-1-i] {
+					return false
+				}
+				i++
+			}
+			return i == len(want)
+		}
+		pushed := func(n int, front bool) *list.List {
+			l := list.New()
+			for i := range n {
+				if front {
+					l.PushFront(i)
+				} else {
+					l.PushBack(i)
+				}
+			}
+			return l
+		}
+		a, b := pushed(5, false), pushed(5, true)
+		p(forward(a, []int{0, 1, 2, 3, 4}), backward(a, []int{0, 1, 2, 3, 4}), forward(b, []int{4, 3, 2, 1, 0}), a.Len())
+		c, d := pushed(3, false), list.New()
+		d.PushBack(3)
+		d.PushBack(4)
+		c.PushBackList(d)
+		p(forward(c, []int{0, 1, 2, 3, 4}), c.Len(), forward(d, []int{3, 4}))
+		q := list.New()
+		q.PushBack(0)
+		q.PushBack(1)
+		two := q.PushBack(2)
+		three := q.PushBack(3)
+		q.PushBack(4)
+		q.MoveToFront(three)
+		moved := forward(q, []int{3, 0, 1, 2, 4})
+		gone := -1
+		if k, ok := q.Remove(q.Front()).(int); ok {
+			gone = k
+		}
+		removed := forward(q, []int{0, 1, 2, 4})
+		q.InsertBefore(9, two)
+		p(moved, gone, removed, forward(q, []int{0, 1, 9, 2, 4}))
 	})
 }
 

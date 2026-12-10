@@ -1,0 +1,86 @@
+// ACCEPTANCE: container/list, declared BY HAND (targets/go/container/list.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is listReference in
+// golib_test.go.
+//
+//   word     PushBack of 0..4 reads 0..4 front to back and 4..0 back to front; PushFront of 0..4 reads 4..0
+//   concat   PushBackList is concatenation: [0, 1, 2] ++ [3, 4], the argument unchanged
+//   permute  MoveToFront of 3 gives [3, 0, 1, 2, 4]; Remove of the front answers 3 and leaves [0, 1, 2, 4]; InsertBefore 2 of
+//            9 gives [0, 1, 9, 2, 4]
+use go
+use go/container/list
+use go/container/list/List as ls
+use go/container/list/Element as el
+use go/fmt
+
+// an element's label, or -1
+fn label(e ∈ list.Element) {
+    case go.as(go.Value, Int)(el.Value(e)) {
+        'some(k) -> k
+        'none -> -1
+    }
+}
+
+// the list read front to back is want
+fn forward(l ∈ list.List, want ∈ Array(Int)) (Bool) {
+    loop i = 0, cur = ls.Front(l), ok = true {
+        i > 64 -> false
+        else -> case cur {
+            'some(e) -> again(i + 1, el.Next(e), ok && i < len(want) && label(e) == want[i])
+            'none -> ok && i == len(want)
+        }
+    }
+}
+
+// the list read back to front is want reversed
+fn backward(l ∈ list.List, want ∈ Array(Int)) (Bool) {
+    loop i = 0, cur = ls.Back(l), ok = true {
+        i > 64 -> false
+        else -> case cur {
+            'some(e) -> again(i + 1, el.Prev(e), ok && i < len(want) && label(e) == want[len(want) - 1 - i])
+            'none -> ok && i == len(want)
+        }
+    }
+}
+
+// a list of 0..n-1 pushed at the back, or at the front
+fn pushed(n ∈ 0..64, front ∈ Bool) {
+    l = list.New()
+    loop i = 0 {
+        i >= n -> l
+        else -> {
+            ignore(if front { ls.PushFront(l, i) } else { ls.PushBack(l, i) })
+            again(i + 1)
+        }
+    }
+}
+
+export fn main() {
+    // word
+    a = pushed(5, false)
+    b = pushed(5, true)
+    fmt.Println(forward(a, array { 0, 1, 2, 3, 4 }), backward(a, array { 0, 1, 2, 3, 4 }), forward(b, array { 4, 3, 2, 1, 0 }), ls.Len(a))
+    // concat
+    c = pushed(3, false)
+    d = list.New()
+    ignore(ls.PushBack(d, 3))
+    ignore(ls.PushBack(d, 4))
+    ls.PushBackList(c, d)
+    fmt.Println(forward(c, array { 0, 1, 2, 3, 4 }), ls.Len(c), forward(d, array { 3, 4 }))
+    // permute
+    p = list.New()
+    ignore(ls.PushBack(p, 0))
+    ignore(ls.PushBack(p, 1))
+    two = ls.PushBack(p, 2)
+    three = ls.PushBack(p, 3)
+    ignore(ls.PushBack(p, 4))
+    ls.MoveToFront(p, three)
+    moved = forward(p, array { 3, 0, 1, 2, 4 })
+    gone = case ls.Front(p) {
+        'some(f) -> case go.as(go.Value, Int)(ls.Remove(p, f)) { 'some(k) -> k; 'none -> -1 }
+        'none -> -1
+    }
+    removed = forward(p, array { 0, 1, 2, 4 })
+    ignore(ls.InsertBefore(p, 9, two))
+    fmt.Println(moved, gone, removed, forward(p, array { 0, 1, 9, 2, 4 }))
+}

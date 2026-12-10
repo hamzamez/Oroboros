@@ -1,0 +1,46 @@
+// container/list, DECLARED BY HAND. Read off src/container/list in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A list is a word of the free monoid over its elements, read front to back; its operations act on that word.
+// PUSHBACK appends and PUSHFRONT prepends, so pushing front reverses the order of the pushes. PUSHBACKLIST is concatenation,
+// l ++ m, and PUSHFRONTLIST m ++ l, each with a copy of m. Reading back to front, by Prev from Back, is the word reversed.
+// MOVETOFRONT, MOVETOBACK, MOVEBEFORE and MOVEAFTER permute positions and keep the multiset; REMOVE deletes a position and
+// answers its value; INSERTBEFORE and INSERTAFTER insert at one. LEN is the word's length. An element's NEXT past the back and
+// PREV before the front are nil, the niche of Option(Element). Each element holds a VALUE, Go's `any`, read back by `go.as`.
+// No call is pure: a list is mutable state.
+module go/container/list {
+    pub set List = host "*list.List"
+    pub set Element = host "*list.Element"
+    repr Element niche host expr "%s == nil"
+    pub fn New() (List) { host expr "list.New()" import "container/list" }
+    module List {
+        pub fn Len(self ∈ List) (0..2^63-1) { host expr "${self}.Len()" import "container/list" }
+        pub fn Front(self ∈ List) (Option(`go/container/list`.Element)) { host expr "${self}.Front()" import "container/list" }
+        pub fn Back(self ∈ List) (Option(`go/container/list`.Element)) { host expr "${self}.Back()" import "container/list" }
+        pub fn Init(self ∈ List) (List) { host expr "${self}.Init()" import "container/list" }
+        pub fn PushBack(self ∈ List, v ∈ go.Value) (`go/container/list`.Element) { host expr "${self}.PushBack(${v})" import "container/list" }
+        pub fn PushFront(self ∈ List, v ∈ go.Value) (`go/container/list`.Element) { host expr "${self}.PushFront(${v})" import "container/list" }
+        pub fn InsertBefore(self ∈ List, v ∈ go.Value, mark ∈ `go/container/list`.Element) (`go/container/list`.Element) {
+            host expr "${self}.InsertBefore(${v}, ${mark})" import "container/list"
+        }
+        pub fn InsertAfter(self ∈ List, v ∈ go.Value, mark ∈ `go/container/list`.Element) (`go/container/list`.Element) {
+            host expr "${self}.InsertAfter(${v}, ${mark})" import "container/list"
+        }
+        pub fn MoveToFront(self ∈ List, e ∈ `go/container/list`.Element) (List) { host stmt "${self}.MoveToFront(${e})" import "container/list" }
+        pub fn MoveToBack(self ∈ List, e ∈ `go/container/list`.Element) (List) { host stmt "${self}.MoveToBack(${e})" import "container/list" }
+        pub fn MoveBefore(self ∈ List, e ∈ `go/container/list`.Element, mark ∈ `go/container/list`.Element) (List) {
+            host stmt "${self}.MoveBefore(${e}, ${mark})" import "container/list"
+        }
+        pub fn MoveAfter(self ∈ List, e ∈ `go/container/list`.Element, mark ∈ `go/container/list`.Element) (List) {
+            host stmt "${self}.MoveAfter(${e}, ${mark})" import "container/list"
+        }
+        pub fn PushBackList(self ∈ List, other ∈ List) (List) { host stmt "${self}.PushBackList(${other})" import "container/list" }
+        pub fn PushFrontList(self ∈ List, other ∈ List) (List) { host stmt "${self}.PushFrontList(${other})" import "container/list" }
+        pub fn Remove(self ∈ List, e ∈ `go/container/list`.Element) (go.Value) { host expr "${self}.Remove(${e})" import "container/list" }
+    }
+    module Element {
+        pub fn Next(self ∈ `go/container/list`.Element) (Option(`go/container/list`.Element)) { host expr "${self}.Next()" import "container/list" }
+        pub fn Prev(self ∈ `go/container/list`.Element) (Option(`go/container/list`.Element)) { host expr "${self}.Prev()" import "container/list" }
+        // the field's projection
+        pub fn Value(self ∈ `go/container/list`.Element) (go.Value) { host expr "${self}.Value" import "container/list" }
+    }
+}

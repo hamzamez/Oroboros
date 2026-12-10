@@ -92,7 +92,8 @@ Each is read next by what it observes and whether another step reads the same co
 
 With the census's two made linear and the weights re-recorded, a run (not from scratch: some packages may be answered by Go's
 test cache) took emission 51 s and the compiler step 16m38s, about 17½ minutes; the next run from scratch is the comparison
-with 21½. What remains is the heavy tests one by one: most observe something nothing else does (a planted fault's witness, a
+with 21½. **It was run on the quiet machine (2026-12-10, 23:12 → 23:30): 18 min 11 s from scratch**, the compiler step
+17m27s, against 21½ before the gate's retirement and 22½ before the rewrite. What remains is the heavy tests one by one: most observe something nothing else does (a planted fault's witness, a
 program on four targets), and their cost is compiles repeated under faults where a refusal alone is asked (ARationalOfAnySize
 compiles its program five times more under faults, three on windows). Owed, test by test.
 

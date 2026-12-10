@@ -359,6 +359,10 @@ type Module struct {
 	member func(name string) bool
 	// ambiguous says a bare name the root gives as another symbol (ADR 0218), in a target's module
 	ambiguous func(name string) bool
+	// record, where set, collects each name resolve rewrites to another (CompareTreeResolution)
+	record *[]string
+	// trees are the definitions' declaration trees, by unqualified name, where the reader made them (Form.Tree)
+	trees map[string]Expr
 }
 
 // qualify joins a module path to a local name. The root module has no path, so
@@ -930,6 +934,9 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			if err != nil {
 				return nil, nil, nil, fmt.Errorf("%s: %w", qualify(m.Path, n), err)
 			}
+			if CompareTreeResolution {
+				m.compareTree(n, mods)
+			}
 			q := m.qualified(n)
 			if _, own := langDefs[q]; own {
 				return nil, nil, nil, fmt.Errorf("%s defines %s, which is the language's own. The main "+
@@ -1131,6 +1138,12 @@ func partition(forms []Form) ([]*Module, []entry, error) {
 			}
 			cur.Defs[f.Name] = f.Term
 			cur.Order = append(cur.Order, f.Name)
+			if f.Tree != nil {
+				if cur.trees == nil {
+					cur.trees = map[string]Expr{}
+				}
+				cur.trees[f.Name] = f.Tree
+			}
 		case "provides":
 			// A target fragment in a library file: read by emit.loadProvides, and
 			// not part of the program (target-system.md §8).
@@ -1172,76 +1185,11 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		return t, nil
 
 	case KName:
-		if bound[t.Name] {
-			return t, nil
+		r, err := m.resolveName(t, bound, mods)
+		if err == nil && m.record != nil && r.Kind == KName && r.Name != t.Name {
+			*m.record = append(*m.record, r.Name)
 		}
-		// A RANGE IS A STATIC VALUE (spec/typevalues.md §1): it may be an
-		// argument, consumed by staging, `inf` and `sup` (ADR 0084's build:
-		// lib/bytes' codec). Law S refuses one a residual still holds (staged).
-		if t.Name == ".." {
-			return t, nil
-		}
-		if err := setInTerm(t.Name); err != nil {
-			// A SET IS A VALUE OF THE LOGIC, which never prints (ADR 0049). Until
-			// this, `..` was read as a path and refused as "`` is not imported".
-			return nil, err
-		}
-		if i := strings.Index(t.Name, "."); i >= 0 {
-			alias, rest := t.Name[:i], t.Name[i+1:]
-			// THE BINDER DECIDES WHAT a.b IS (ADR 0128 item 3): a value bound by
-			// an enclosing abstraction is projected, r.l is (#get "l" r), and a
-			// module is qualified. One namespace (spec/typevalues.md §2), so a
-			// local binder shadows an import's alias as it shadows any name.
-			if bound[alias] && !PlantProjectionAsImport {
-				r := Name(alias)
-				for _, l := range strings.Split(rest, ".") {
-					r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}
-				}
-				return r, nil
-			}
-			path, ok := m.Uses[alias]
-			if !ok {
-				// A qualified name in SOURCE always names an import. Letting
-				// this fall through silently made `(use …)` a no-op whenever
-				// the alias happened to equal the module path — `io.print-line`
-				// resolved to itself and worked with no import at all, which
-				// is precisely the "meaning depends on what is in scope"
-				// that qualified imports exist to prevent (modules.md §3).
-				return nil, fmt.Errorf("%s is not imported: add `use %s` or `use PATH as %s`",
-					ShowName(alias), alias, ShowName(alias))
-			}
-			if err := checkExported(mods, path, rest); err != nil {
-				return nil, err
-			}
-			// A TARGET MODULE'S INTERFACE IS WHAT IT MARKS `pub` (ADR 0078): its other members are the target's own
-			if m.private != nil && m.private(path, rest) {
-				return nil, fmt.Errorf("module %s defines %s and does not make it `pub`: a declaration is private "+
-					"to its module unless marked `pub` (ADR 0078); this one is the target's own", path, ShowName(rest))
-			}
-			return Name(qualify(path, rest)), nil
-		}
-		if _, ok := m.Defs[t.Name]; ok {
-			if m.ambiguous != nil && m.ambiguous(t.Name) {
-				return nil, m.ambiguity(t.Name)
-			}
-			return Name(m.qualified(t.Name)), nil
-		}
-		// A MODULE'S OWN HOST OPERATION IS IN SCOPE INSIDE IT (ADR 0021: a module is one theory, its symbols its
-		// definitions' and its declarations' alike): a target's definition names its sibling FindClose bare
-		if m.member != nil && !bound[t.Name] && m.member(t.Name) && !PlantOwnHostUnbound {
-			if m.ambiguous != nil && m.ambiguous(t.Name) {
-				return nil, m.ambiguity(t.Name)
-			}
-			return Name(qualify(m.Path, t.Name)), nil
-		}
-		if m.hidden != nil && m.hidden(t.Name) {
-			// the same refusal on a target that holds the name and on one that
-			// does not: R_T is not in the program's signature, so to the program
-			// the two are one case
-			return nil, fmt.Errorf("%s is not bound — it is not a parameter, not a definition, "+
-				"and not a primitive on this target", ShowName(t.Name))
-		}
-		return t, nil // a primitive, or free
+		return r, err
 
 	case KFn:
 		inner := make(map[string]bool, len(bound)+len(t.Params))
@@ -1267,6 +1215,81 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		kids[i] = r
 	}
 	return &Term{Kind: KApp, Kids: kids}, nil
+}
+
+// resolveName is resolve's rule for one name t, bound the names an enclosing binder binds: the term and the tree resolve
+// by it alike (frontend-research step 3), so it is stated once.
+func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*Term, error) {
+	if bound[t.Name] {
+		return t, nil
+	}
+	// A RANGE IS A STATIC VALUE (spec/typevalues.md §1): it may be an
+	// argument, consumed by staging, `inf` and `sup` (ADR 0084's build:
+	// lib/bytes' codec). Law S refuses one a residual still holds (staged).
+	if t.Name == ".." {
+		return t, nil
+	}
+	if err := setInTerm(t.Name); err != nil {
+		// A SET IS A VALUE OF THE LOGIC, which never prints (ADR 0049). Until
+		// this, `..` was read as a path and refused as "`` is not imported".
+		return nil, err
+	}
+	if i := strings.Index(t.Name, "."); i >= 0 {
+		alias, rest := t.Name[:i], t.Name[i+1:]
+		// THE BINDER DECIDES WHAT a.b IS (ADR 0128 item 3): a value bound by
+		// an enclosing abstraction is projected, r.l is (#get "l" r), and a
+		// module is qualified. One namespace (spec/typevalues.md §2), so a
+		// local binder shadows an import's alias as it shadows any name.
+		if bound[alias] && !PlantProjectionAsImport {
+			r := Name(alias)
+			for _, l := range strings.Split(rest, ".") {
+				r = &Term{Kind: KApp, Kids: []*Term{Name(GetName), Str(l), r}}
+			}
+			return r, nil
+		}
+		path, ok := m.Uses[alias]
+		if !ok {
+			// A qualified name in SOURCE always names an import. Letting
+			// this fall through silently made `(use …)` a no-op whenever
+			// the alias happened to equal the module path — `io.print-line`
+			// resolved to itself and worked with no import at all, which
+			// is precisely the "meaning depends on what is in scope"
+			// that qualified imports exist to prevent (modules.md §3).
+			return nil, fmt.Errorf("%s is not imported: add `use %s` or `use PATH as %s`",
+				ShowName(alias), alias, ShowName(alias))
+		}
+		if err := checkExported(mods, path, rest); err != nil {
+			return nil, err
+		}
+		// A TARGET MODULE'S INTERFACE IS WHAT IT MARKS `pub` (ADR 0078): its other members are the target's own
+		if m.private != nil && m.private(path, rest) {
+			return nil, fmt.Errorf("module %s defines %s and does not make it `pub`: a declaration is private "+
+				"to its module unless marked `pub` (ADR 0078); this one is the target's own", path, ShowName(rest))
+		}
+		return Name(qualify(path, rest)), nil
+	}
+	if _, ok := m.Defs[t.Name]; ok {
+		if m.ambiguous != nil && m.ambiguous(t.Name) {
+			return nil, m.ambiguity(t.Name)
+		}
+		return Name(m.qualified(t.Name)), nil
+	}
+	// A MODULE'S OWN HOST OPERATION IS IN SCOPE INSIDE IT (ADR 0021: a module is one theory, its symbols its
+	// definitions' and its declarations' alike): a target's definition names its sibling FindClose bare
+	if m.member != nil && !bound[t.Name] && m.member(t.Name) && !PlantOwnHostUnbound {
+		if m.ambiguous != nil && m.ambiguous(t.Name) {
+			return nil, m.ambiguity(t.Name)
+		}
+		return Name(qualify(m.Path, t.Name)), nil
+	}
+	if m.hidden != nil && m.hidden(t.Name) {
+		// the same refusal on a target that holds the name and on one that
+		// does not: R_T is not in the program's signature, so to the program
+		// the two are one case
+		return nil, fmt.Errorf("%s is not bound — it is not a parameter, not a definition, "+
+			"and not a primitive on this target", ShowName(t.Name))
+	}
+	return t, nil // a primitive, or free
 }
 
 // ambiguity is the refusal of a bare name a target's module and its root give as two symbols (ADR 0218).

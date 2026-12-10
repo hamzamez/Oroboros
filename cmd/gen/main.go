@@ -69,7 +69,13 @@ func main() {
 	if *claimsOut != "" {
 		ir.ProveHook = func(_ *emit.Target, f *ir.Func) { proven = append(proven, f.Clone()) }
 	}
+	// RESOLUTION ON THE TREES, COMPARED (frontend-research step 3): each definition's global names by its tree and by its term
+	core.CompareTreeResolution = os.Getenv("ORO_TREECOMPARE") != ""
 	err := run(*dir, flag.Arg(0), flag.Arg(1), flag.Arg(2), *name, *path, *checked, *bigRepr)
+	for _, d := range core.TreeResolutionDiffs {
+		fmt.Fprintln(os.Stderr, "treecompare:", d)
+	}
+
 	if *cpuprofile != "" {
 		pprof.StopCPUProfile()
 	}

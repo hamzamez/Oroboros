@@ -66,10 +66,16 @@ const noStore = "ORO_NOCACHE=1"
 // sweepEnv is a sweep's compile's environment: the store off where -timing judges it, the process's own otherwise.
 func sweepEnv(timing bool) []string {
 	if !timing {
-		return nil
+		// RESOLUTION ON THE TREES, COMPARED ON EVERY COMPILE (frontend-research step 3): gen prints a definition whose tree
+		// and term resolve to different global names, and the sweep compares its output with the baseline's, so any
+		// difference is the emission step's to see. Off under -timing, which measures the compile alone.
+		return append(os.Environ(), treeCompare)
 	}
 	return append(os.Environ(), noStore)
 }
+
+// treeCompare has gen resolve each definition's tree beside its term (ORO_TREECOMPARE).
+const treeCompare = "ORO_TREECOMPARE=1"
 
 // pairTimer times one compile: the gen binary, the tree it runs in, the source
 // and target. It is a variable so the decision can be tested without a compiler.

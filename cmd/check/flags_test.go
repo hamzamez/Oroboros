@@ -28,23 +28,27 @@ func TestTheTwoReRecordingsAreApart(t *testing.T) {
 }
 
 // -TIMING JUDGES WITH THE STORE OFF (set-aside-2026-12-09 §3, hamza 2026-12-10): a sweep's compile under -timing and every
-// paired compile carry ORO_NOCACHE=1, and the plain check's sweep keeps the process's own environment, the store on.
+// paired compile carry ORO_NOCACHE=1, and the plain check's sweep keeps the store on; it, and not -timing's, compares
+// resolution on the trees with the terms' on every compile (ORO_TREECOMPARE, frontend-research step 3).
 func TestTimingJudgesWithTheStoreOff(t *testing.T) {
-	has := func(env []string) bool {
+	has := func(env []string, want string) bool {
 		for _, kv := range env {
-			if kv == "ORO_NOCACHE=1" {
+			if kv == want {
 				return true
 			}
 		}
 		return false
 	}
-	if !has(sweepEnv(true)) {
+	if !has(sweepEnv(true), "ORO_NOCACHE=1") {
 		t.Error("a -timing sweep's compile keeps the instance store")
 	}
-	if sweepEnv(false) != nil {
-		t.Error("the plain check's sweep changes its compile's environment")
+	if has(sweepEnv(false), "ORO_NOCACHE=1") {
+		t.Error("the plain check's sweep turns the instance store off")
 	}
-	if !has(pairEnv) {
+	if !has(sweepEnv(false), treeCompare) || has(sweepEnv(true), treeCompare) {
+		t.Error("the plain sweep compares resolution on the trees, and -timing's does not")
+	}
+	if !has(pairEnv, "ORO_NOCACHE=1") {
 		t.Error("a paired compile keeps the instance store")
 	}
 }

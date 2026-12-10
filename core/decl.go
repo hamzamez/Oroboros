@@ -55,6 +55,7 @@ func (d *desugarer) forms(decls []Decl) ([]Form, error) {
 		if err != nil {
 			return nil, err
 		}
+		f.Tree = d.treeOf[t]
 		out[i] = f
 	}
 	return out, nil
@@ -92,7 +93,12 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 			for _, t := range lifted {
 				ts = append(ts, placed{dc.At, t})
 			}
-			ts = append(ts, placed{dc.At, &Term{Kind: KApp, Kids: []*Term{Name("def"), Name(dc.Name), body}}})
+			def := &Term{Kind: KApp, Kids: []*Term{Name("def"), Name(dc.Name), body}}
+			if d.treeOf == nil {
+				d.treeOf = map[*Term]Expr{}
+			}
+			d.treeOf[def] = dc.Value
+			ts = append(ts, placed{dc.At, def})
 			if l, ok := dc.Value.(*Lam); ok && l.Claim != nil {
 				ts = append(ts, placed{l.Claim.At, d.sig(dc.Name, l.Claim)})
 			}

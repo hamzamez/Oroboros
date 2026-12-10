@@ -22,7 +22,9 @@ import (
 // is still building the tree around it — a message quotes the term a program
 // wrote, as the reader always has — and the image is computed once.
 type desugarer struct {
-	memo map[Tail]*Term
+	// treeOf is each definition's term's declaration tree (Form.Tree, frontend-research step 3)
+	treeOf map[*Term]Expr
+	memo   map[Tail]*Term
 	// lifting marks each anonymous λ that carries a claim (ClaimedLamName),
 	// which placed lifts to a definition of its own (liftClaimed); roots are
 	// the definitions' own λs, whose claims are their `sig`s

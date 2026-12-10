@@ -123,6 +123,14 @@ fn add2(a, b) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// a comment is erased from the meaning, the forms' terms; the trees keep each node's line, a position and not a meaning
+	// (frontend-research step 1), which a comment moves
+	for i := range with {
+		with[i].Tree = nil
+	}
+	for i := range without {
+		without[i].Tree = nil
+	}
 	if !reflect.DeepEqual(with, without) {
 		t.Errorf("comments must be erased:\n with %v\n without %v", with, without)
 	}

@@ -87,10 +87,30 @@ func TestEachFaultFailsItsWitness(t *testing.T) {
 
 // corpusWitnesses are faults whose witness is a program of the corpus (the check's emission step): with the fault on, gen
 // refuses it or emits other than the baseline's text (gauntlet/check/testdata/emitted); with it off, the baseline's own. Found
-// by sweeping the emission step under each fault (witnesses-2026-12-10).
-var corpusWitnesses = []struct{ plant, src, target, emitted string }{
-	{"ir.PlantJoinMovesTwice", "examples/big/fact.oro", "windows", "examples_big_fact.windows.ll"},
-	{"core.PlantCaseBinderCaptures", "examples/trp/window.oro", "windows", "examples_trp_window.windows.ll"},
+// by sweeping the emission step under each fault (witnesses-2026-12-10), and each fault over the compiles that reach its
+// code (readers-2026-12-10).
+var corpusWitnesses = []struct {
+	plant, src, target, emitted string
+	checked                     bool // compiled -checked, as the baseline compiles it (a differential case)
+}{
+	{"ir.PlantJoinMovesTwice", "examples/big/fact.oro", "windows", "examples_big_fact.windows.ll", false},
+	{"core.PlantCaseBinderCaptures", "examples/trp/window.oro", "windows", "examples_trp_window.windows.ll", false},
+	{"ir.PlantCStmtUUnconverted", "examples/big/fib.oro", "windows", "examples_big_fib.windows.ll", false},
+	{"ir.PlantClaimAtRunTime", "gauntlet/differential/cases/big-divmod.oro", "browser", "gauntlet_differential_cases_big-divmod.browser.mjs", true},
+	{"ir.PlantElementTop", "examples/map/collatz.oro", "windows", "examples_map_collatz.windows.ll", false},
+	{"ir.PlantLemmaNoThreshold", "gauntlet/differential/cases/pow-big.oro", "browser", "gauntlet_differential_cases_pow-big.browser.mjs", true},
+	{"emit.PlantObserverFault", "examples/big/popcount.oro", "windows", "examples_big_popcount.windows.ll", false},
+	{"ir.PlantPowBoundClipped", "gauntlet/differential/cases/pow-big.oro", "browser", "gauntlet_differential_cases_pow-big.browser.mjs", true},
+	{"core.PlantProjectionAsImport", "examples/native/find-win.oro", "windows", "examples_native_find-win.windows.ll", false},
+	{"emit.PlantProvidesOwnNameOnly", "examples/big/popcount.oro", "browser", "examples_big_popcount.browser.mjs", false},
+	{"ir.PlantReuseSize", "examples/big/pair.oro", "windows", "examples_big_pair.windows.ll", false},
+	{"core.PlantSetFnUnfolded", "examples/logic/merge.oro", "browser", "examples_logic_merge.browser.mjs", false},
+	{"core.PlantSetFnsUnimported", "examples/logic/merge.oro", "browser", "examples_logic_merge.browser.mjs", false},
+	{"core.PlantSigAliasUnresolved", "examples/hash/crc32.oro", "windows", "examples_hash_crc32.windows.ll", false},
+	{"ir.PlantSignFault", "gauntlet/differential/cases/big-sign.oro", "windows", "gauntlet_differential_cases_big-sign.windows.ll", true},
+	{"ir.PlantStaticNumeralEscapes", "gauntlet/differential/cases/big-bits.oro", "windows", "gauntlet_differential_cases_big-bits.windows.ll", true},
+	{"ir.PlantStructCellArmsUnread", "examples/native/find-win.oro", "windows", "examples_native_find-win.windows.ll", false},
+	{"ir.PlantTheoryOrdersKept", "gauntlet/differential/cases/double-word.oro", "go", "gauntlet_differential_cases_double-word.go.go", true},
 }
 
 func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
@@ -110,7 +130,11 @@ func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
 		}
 		gen := func(env []string) ([]byte, error) {
 			out := filepath.Join(t.TempDir(), w.emitted)
-			cmd := exec.Command("go", "run", "./cmd/gen", w.src, w.target, out)
+			args := []string{"run", "./cmd/gen"}
+			if w.checked {
+				args = append(args, "-checked")
+			}
+			cmd := exec.Command("go", append(args, w.src, w.target, out)...)
 			cmd.Dir = "../.."
 			cmd.Env = env
 			if b, err := cmd.CombinedOutput(); err != nil {

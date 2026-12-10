@@ -8737,3 +8737,10 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text renamed (α) — `examples/native/wordcount-win.oro java`
 - emitted text changed — `examples/native/wordcount-win.oro windows`
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-10 — on e1fdf030, with uncommitted changes
+
+**Reason:** the eval step reads each compile's proven functions from its text, the gate's recompile retired (compileonce-2026-12-10); an accept runs the emission step whatever the memo; test weights re-recorded after the rewrite
+
+1103 runs: 744 emitted, 359 refused; 5285 of 5287 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+

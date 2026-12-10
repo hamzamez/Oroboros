@@ -409,9 +409,7 @@ func main() {
 	memo := map[string]bool{}
 	if c.incremental {
 		for _, s := range steps {
-			// a -timing run judges the emission step's sweep, so that step is never a verdict reused: reused, a timing
-			// accept of a tree that had passed was refused, "the emission step did not run" (timing-2026-12-03)
-			if isBaseStep(s.name) && reusedStep(prior, s.name, keys.of(s.name)) && !(*timing && s.name == "emission") {
+			if isBaseStep(s.name) && reusedStep(prior, s.name, keys.of(s.name)) && !requiredStep(s.name, *timing, *accept != "") {
 				memo[s.name] = true
 			}
 		}
@@ -640,10 +638,115 @@ func (c *checker) command(name, dir string, argv ...string) result {
 	return result{status: pass, detail: filepath.ToSlash(rel)}
 }
 
-// THE EVALUATOR'S GATE (ADR 0207): while the compiler is rewritten, the new one's answers and proofs against the old one's, on every
-// target at once, each a process of its own (eval/gate_test.go, gauntlet/check/eval.txt).
+// WHAT IS PROVEN IS RUN (readers-2026-12-10). The check is a function of the tree that compiles each program once and lets
+// every observer read that compile: the emission step's `gen -claims` writes each compile's proven functions, and so do the
+// book's files, compiled here on the targets gauntlet/check/book-outcomes.txt names and held to its outcomes, which no other
+// step reads. Each target's functions are then run over ℤ in a process of its own (eval/gate_test.go). This was ADR 0207's
+// gate, which compiled everything a second time, one program at a time, to compare it with the baseline while the compiler
+// was rewritten; the emission step compares every program, and the gate's list of differences (eval.txt) had become empty.
 func (c *checker) evalGate() result {
-	targets := []string{"go", "java", "browser", "windows"}
+	if !c.emissionRan {
+		return result{status: skip, detail: "needs the emission sweep"}
+	}
+	dir := claimsDir(c.work)
+	var index strings.Builder
+	seen := map[string]bool{}
+	for _, o := range c.emitted {
+		fmt.Fprintf(&index, "%s\t%s\t%s\n", emittedName(o.Source, o.Target)+".claims", o.Source, o.Target)
+		seen[o.Target] = true
+	}
+	// the book's files, each compiled once, four at a time beside the compiler step
+	gen := filepath.Join(c.work, "bin", "gen")
+	if runtime.GOOS == "windows" {
+		gen += ".exe"
+	}
+	text, err := os.ReadFile(filepath.Join(c.root, "gauntlet", "check", "book-outcomes.txt"))
+	if err != nil {
+		return result{status: fail, detail: err.Error()}
+	}
+	type bookJob struct {
+		target, src string
+		emitted     bool
+	}
+	var jobs []bookJob
+	for _, l := range strings.Split(strings.TrimSpace(string(text)), "\n") {
+		w := strings.SplitN(l, "\t", 4)
+		if len(w) >= 3 {
+			jobs = append(jobs, bookJob{w[0], w[1], w[2] == "0"})
+		}
+	}
+	if len(jobs) < 100 {
+		return result{status: fail, detail: fmt.Sprintf("book-outcomes.txt names %d compiles: the book is read by nothing", len(jobs))}
+	}
+	book := filepath.Join(dir, "book")
+	if err := os.MkdirAll(book, 0o755); err != nil {
+		return result{status: fail, detail: err.Error()}
+	}
+	diffs := make([]string, len(jobs))
+	names := make([]string, len(jobs))
+	work := make(chan int)
+	var bw sync.WaitGroup
+	for w := 0; w < 4; w++ {
+		bw.Add(1)
+		go func() {
+			defer bw.Done()
+			for i := range work {
+				j := jobs[i]
+				name := strings.ReplaceAll(strings.TrimSuffix(j.src, ".oro"), "/", "_") + "." + j.target
+				names[i] = filepath.ToSlash(filepath.Join("book", name+".claims"))
+				cmd := exec.Command(gen, "-claims", filepath.Join(book, name+".claims"), j.src, j.target, filepath.Join(book, name+".out"))
+				cmd.Dir = c.root
+				var stderr bytes.Buffer
+				cmd.Stderr = &stderr
+				err := cmd.Run()
+				code := 0
+				if err != nil {
+					code = -1
+					if cmd.ProcessState != nil {
+						code = cmd.ProcessState.ExitCode()
+					}
+				}
+				last := strings.TrimSpace(stderr.String())
+				if k := strings.LastIndex(last, "\n"); k >= 0 {
+					last = last[k+1:]
+				}
+				switch {
+				case code != 0 && code != 1: // a refusal is 1; a crash is no outcome, refused or not
+					diffs[i] = fmt.Sprintf("%s on %s crashed (exit %d): %s", j.src, j.target, code, last)
+				case code == 1 && j.emitted:
+					diffs[i] = fmt.Sprintf("%s on %s is refused, and the book has it emitted: %s", j.src, j.target, last)
+				case code == 0 && !j.emitted:
+					diffs[i] = fmt.Sprintf("%s on %s is emitted, and the book has it refused", j.src, j.target)
+				}
+			}
+		}()
+	}
+	for i := range jobs {
+		work <- i
+	}
+	close(work)
+	bw.Wait()
+	var bad []string
+	for i, d := range diffs {
+		if d != "" {
+			bad = append(bad, d)
+		}
+		fmt.Fprintf(&index, "%s\t%s\t%s\n", names[i], jobs[i].src, jobs[i].target)
+		seen[jobs[i].target] = true
+	}
+	if len(bad) > 0 {
+		return result{status: fail, detail: fmt.Sprintf("%d of the book's %d compiles are not its outcomes", len(bad), len(jobs)), log: strings.Join(bad, "\n")}
+	}
+	indexPath := filepath.Join(dir, "index.tsv")
+	if err := os.WriteFile(indexPath, []byte(index.String()), 0o644); err != nil {
+		return result{status: fail, detail: err.Error()}
+	}
+	var targets []string
+	for _, t := range []string{"go", "java", "browser", "node", "windows"} {
+		if seen[t] {
+			targets = append(targets, t)
+		}
+	}
 	rs := make([]result, len(targets))
 	var wg sync.WaitGroup
 	for i, t := range targets {
@@ -654,7 +757,7 @@ func (c *checker) evalGate() result {
 			var out bytes.Buffer
 			cmd := exec.Command("go", "test", "./eval", "-run", "TestGate", "-count=1", "-timeout", "90m", "-v")
 			cmd.Dir = c.root
-			cmd.Env = append(os.Environ(), "ORO_GATE="+t)
+			cmd.Env = append(os.Environ(), "ORO_GATE="+t, "ORO_CLAIMS="+indexPath)
 			cmd.Stdout, cmd.Stderr = &out, &out
 			err := cmd.Run()
 			_ = os.WriteFile(logPath, out.Bytes(), 0o644)

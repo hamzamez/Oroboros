@@ -3,7 +3,6 @@ package ir
 import (
 	"fmt"
 	"math/big"
-	"strconv"
 	"strings"
 
 	"oroboros/core"
@@ -26,14 +25,14 @@ func TypeText(ty string) string {
 	case core.IsRecord(ty):
 		// A HOST STRUCT'S TYPE, braces, colons and semicolons, is written as the
 		// string it is (llvm.md §6b), and read back as one.
-		return strconv.Quote(ty)
+		return quote(ty)
 	case strings.HasPrefix(ty, core.CallbackPrefix):
 		// A CALLBACK'S CLAIM is written by its name in quotes, as a call's callee
 		// is: a lending variant's has a '#', which no identifier does (ADR 0171).
 		if PlantCallbackNameBare {
 			return "(" + ty + ")"
 		}
-		return "(callback " + strconv.Quote(strings.TrimPrefix(ty, core.CallbackPrefix)) + ")"
+		return "(callback " + quote(strings.TrimPrefix(ty, core.CallbackPrefix)) + ")"
 	case strings.HasPrefix(ty, "array "), strings.HasPrefix(ty, "buffer "):
 		i := strings.IndexByte(ty, ' ')
 		return "(" + ty[:i] + " " + TypeText(ty[i+1:]) + ")"

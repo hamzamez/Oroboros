@@ -35,7 +35,7 @@ func claimText(c *Claim) string {
 	}
 	field := func(name, v string) {
 		if v != "" {
-			b.WriteString(" (" + name + " " + strconv.Quote(v) + ")")
+			b.WriteString(" (" + name + " " + quote(v) + ")")
 		}
 	}
 	field("of", c.Of)
@@ -45,7 +45,7 @@ func claimText(c *Claim) string {
 	if len(c.Parts) > 0 {
 		b.WriteString(" (parts")
 		for _, p := range c.Parts {
-			b.WriteString(" " + strconv.Quote(p))
+			b.WriteString(" " + quote(p))
 		}
 		b.WriteString(")")
 	}
@@ -82,11 +82,11 @@ func propText(p *Prop) string {
 	case PNot:
 		return subs("not")
 	case PForall:
-		return "(forall " + strconv.Quote(p.X) + " " + propText(p.Subs[0]) + " " + propText(p.Subs[1]) + ")"
+		return "(forall " + quote(p.X) + " " + propText(p.Subs[0]) + " " + propText(p.Subs[1]) + ")"
 	case PExists:
-		return "(exists " + strconv.Quote(p.X) + " " + propText(p.Subs[0]) + " " + propText(p.Subs[1]) + ")"
+		return "(exists " + quote(p.X) + " " + propText(p.Subs[0]) + " " + propText(p.Subs[1]) + ")"
 	case PSet:
-		return "(set " + exprText(p.L) + " " + strconv.Quote(p.X) + ")"
+		return "(set " + exprText(p.L) + " " + quote(p.X) + ")"
 	}
 	panic(fmt.Sprintf("a proposition of kind %d has no text", p.K))
 }
@@ -94,15 +94,15 @@ func propText(p *Prop) string {
 func exprText(x *Expr) string {
 	switch x.K {
 	case EConst:
-		return "(const " + strconv.Quote(x.N.String()) + ")"
+		return "(const " + quote(x.N.String()) + ")"
 	case EArg:
 		return "(arg " + strconv.Itoa(x.I) + ")"
 	case EVar:
-		return "(var " + strconv.Quote(x.X) + ")"
+		return "(var " + quote(x.X) + ")"
 	case ELen:
 		return "(len " + exprText(x.L) + ")"
 	case ESym:
-		parts := []string{"sym", strconv.Quote(x.X)}
+		parts := []string{"sym", quote(x.X)}
 		for _, a := range x.Args {
 			parts = append(parts, exprText(a))
 		}

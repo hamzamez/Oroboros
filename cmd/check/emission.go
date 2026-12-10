@@ -123,6 +123,12 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	if err := os.MkdirAll(irDir(c.work), 0o755); err != nil {
 		return nil, err
 	}
+	if err := os.RemoveAll(claimsDir(c.work)); err != nil {
+		return nil, err
+	}
+	if err := os.MkdirAll(claimsDir(c.work), 0o755); err != nil {
+		return nil, err
+	}
 	gen := filepath.Join(c.work, "bin", "gen")
 	if runtime.GOOS == "windows" {
 		gen += ".exe"
@@ -204,6 +210,7 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 		args = append(args, "-checked")
 	}
 	args = append(args, "-ir", filepath.Join(irDir(c.work), irName(source, target)))
+	args = append(args, "-claims", filepath.Join(claimsDir(c.work), emittedName(source, target)+".claims"))
 	args = append(args, source, target, file)
 	cmd := exec.Command(gen, args...)
 	cmd.Dir = c.root

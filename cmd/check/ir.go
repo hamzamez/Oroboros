@@ -41,6 +41,10 @@ func irDir(work string) string { return filepath.Join(work, "ir") }
 
 func irName(source, target string) string { return emittedName(source, target) + ".ir" }
 
+// claimsDir holds each compile's proven functions, IR_A as the prover hands them over (gen -claims): what the eval step
+// runs, the compile done once (readers-2026-12-10).
+func claimsDir(work string) string { return filepath.Join(work, "claims") }
+
 func (c *checker) ir() result {
 	if !c.emissionRan {
 		return result{status: skip, detail: "needs the emission sweep"}

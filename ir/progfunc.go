@@ -440,7 +440,7 @@ func LLVMName(n string) string {
 	}
 	for _, c := range n {
 		if !(c == '_' || c == '.' || c == '$' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9') {
-			return "@" + strconv.Quote(n)
+			return "@" + quote(n)
 		}
 	}
 	return "@" + n

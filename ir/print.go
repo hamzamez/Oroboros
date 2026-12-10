@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 
+	unicodenorm "golang.org/x/text/unicode/norm"
+
 	"oroboros/core"
 )
 
@@ -117,7 +119,7 @@ func funcLines(f *Func) []string {
 	}
 	head := fmt.Sprintf("(func %s (params%s) (results%s)", primText(f.Name), lead(params), lead(results))
 	if f.Callback != "" {
-		head += fmt.Sprintf(" (callback %q)", f.Callback)
+		head += " (callback " + quote(f.Callback) + ")"
 	}
 	if f.final && !PlantFinalUnprinted { // IR_P already, its facts its caller's (Outline): not finalized again where it is read
 		head += " (final)"
@@ -248,7 +250,7 @@ func (pr *printer) op(s *Stmt) []string {
 		// a claim, its formula and what it says (claimtext.go), and a require's name, a block's mark (outline.go)
 		head := "(require"
 		if s.Name != "" {
-			head += " name " + strconv.Quote(s.Name)
+			head += " name " + quote(s.Name)
 		}
 		if s.Claim != nil && !PlantClaimUnprinted {
 			head += " " + claimText(s.Claim)
@@ -265,7 +267,7 @@ func (pr *printer) op(s *Stmt) []string {
 			if s.Scoped {
 				sc = " scoped"
 			}
-			return []string{"(round " + TypeText(s.Type) + " " + strconv.Quote(s.Name) + sc + " " + pr.vs(s.Args) + ")"}
+			return []string{"(round " + TypeText(s.Type) + " " + quote(s.Name) + sc + " " + pr.vs(s.Args) + ")"}
 		}
 	case OCellFresh:
 		return []string{"(cell-fresh " + TypeText(s.Type) + ")"}
@@ -355,11 +357,21 @@ func litText(t *core.Term) string {
 }
 
 // quote writes a string literal in the language's notation (string-literals.md):
-// six escapes, each forced, and every other scalar as itself.
+// six escapes, each forced, and every other scalar as itself, but in a string that is
+// not NFC. The printer is a section of the reader, read ∘ print = id, and the reader
+// takes NFC text alone (core-0 §1.1), so a string that is not NFC, "e\u{301}", has
+// every scalar past ASCII escaped; one that is NFC stays NFC between its quotes, which
+// compose with nothing (readers-2026-12-10: a book file's proven functions did not read
+// back). PlantStringUnescaped writes it as itself.
 func quote(s string) string {
+	escapeAll := !PlantStringUnescaped && !unicodenorm.NFC.IsNormalString(s)
 	var b strings.Builder
 	b.WriteByte('"')
 	for _, r := range s {
+		if escapeAll && r > 0x7e {
+			fmt.Fprintf(&b, `\u{%X}`, r)
+			continue
+		}
 		switch r {
 		case '"':
 			b.WriteString(`\"`)
@@ -496,3 +508,6 @@ var PlantFinalUnprinted bool
 // PlantRoundUnprinted prints a rounding as its operands alone, as the text had: a staged rounding read back onto no set
 // (TestARoundingIsReadBackWhole).
 var PlantRoundUnprinted bool
+
+// PlantStringUnescaped writes a string that is not NFC as itself (quote).
+var PlantStringUnescaped bool

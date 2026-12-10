@@ -1,5 +1,0 @@
-# The evaluator's differences from the accepted baseline (ADR 0207), each with its reason: kind, target, program, why.
-# eval/gate_test.go fails on a difference not here and on one here that is gone. Until the switch (2026-12-05) the baseline
-# was the old compiler's and this file listed what the evaluator did otherwise, five LESS (a kept loop counted at each call)
-# and ten GAINED (the book's state and claims chapters); the baseline is the evaluator's since, and those are its own
-# (stepfive-2026-12-03, (iv)).

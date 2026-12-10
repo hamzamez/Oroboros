@@ -34,6 +34,7 @@ func main() {
 		"rewrite integer operations the compiler cannot bound to the target's checked form")
 	flag.StringVar(&runtimeCC, "runtime", "", "print each export also at its own name, with this LLVM calling convention (`x86_stdcallcc`): the module is a triple's runtime, what its code generator calls (ADR 0123)")
 	cpuprofile := flag.String("cpuprofile", "", "write a CPU profile of this compile to `FILE` (go tool pprof)")
+	claimsOut := flag.String("claims", "", "write each function whose claims are proven, as the prover hands it over, to `FILE` as IR_A text: what an oracle runs (eval's TestWhatIsProvenIsTrue)")
 	flag.StringVar(&irOut, "ir", "", "also lower what the backend receives to the IR (docs/spec/ir.md), verify it, and write its canonical text to `FILE`; a lowering or verification failure is written to FILE.err and changes nothing that is emitted")
 	flag.StringVar(&goPackage, "package", "gauntlet", "the Go package the emitted file declares, on a target whose backend is Go: an identifier, not `_` and not a keyword")
 	flag.Usage = func() {
@@ -61,9 +62,22 @@ func main() {
 			os.Exit(2)
 		}
 	}
+	// WHAT IS PROVEN, AS TEXT (readers-2026-12-10): each function whose claims the prover proved, as it hands it over (IR_A,
+	// claims in it), so an oracle runs what was proven without compiling it again; written whether the compile is refused
+	// or not, a refusal coming after what was proven before it
+	var proven []*ir.Func
+	if *claimsOut != "" {
+		ir.ProveHook = func(_ *emit.Target, f *ir.Func) { proven = append(proven, f.Clone()) }
+	}
 	err := run(*dir, flag.Arg(0), flag.Arg(1), flag.Arg(2), *name, *path, *checked, *bigRepr)
 	if *cpuprofile != "" {
 		pprof.StopCPUProfile()
+	}
+	if *claimsOut != "" {
+		text := ir.Print(&ir.Program{Target: flag.Arg(1), Stage: ir.StageA, Funcs: proven})
+		if werr := os.WriteFile(*claimsOut, []byte(text), 0o644); werr != nil && err == nil {
+			err = werr
+		}
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "gen:", err)

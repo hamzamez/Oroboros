@@ -248,9 +248,10 @@ var PlantEnvUnkeyed bool
 // always; book is keyed chapter by chapter.
 func isBaseStep(name string) bool { return name != "endings" && name != "book" }
 
-// needsEmission are the steps that read the sweep's outcomes in memory, so the
-// emission step runs whenever one of them does.
-var needsEmission = map[string]bool{"ir": true, "assemble": true}
+// needsEmission are the steps that read the sweep's outcomes in memory or what it writes
+// (eval, each compile's proven functions), so the emission step runs whenever one of
+// them does.
+var needsEmission = map[string]bool{"ir": true, "assemble": true, "eval": true}
 
 // scratchAge is how old the last run from scratch may be before a run is one
 // again: the memo's oracle, daily.
@@ -291,3 +292,18 @@ func dirExists(p string) bool {
 	info, err := os.Stat(p)
 	return err == nil && info.IsDir()
 }
+
+// requiredStep says whether the run itself needs step name to run, so that its verdict is never one reused: -timing judges
+// the emission step's sweep, and -accept keeps that sweep's emission as the baseline. Reused, a timing accept of a tree that
+// had passed was refused, "the emission step did not run" (timing-2026-12-03), and so was every accept of such a tree, the
+// rule having been stated for -timing alone, since accepts were made incremental on 11-30 (compileonce-2026-12-10: an
+// accept to re-record the weights). PlantAcceptReusesEmission states it for -timing alone again.
+func requiredStep(name string, timing, accept bool) bool {
+	if name != "emission" && name != "emission-windows32" {
+		return false
+	}
+	return timing || accept && !PlantAcceptReusesEmission
+}
+
+// PlantAcceptReusesEmission lets an accept reuse the emission step's verdict (requiredStep).
+var PlantAcceptReusesEmission bool

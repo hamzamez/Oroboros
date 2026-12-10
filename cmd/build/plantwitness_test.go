@@ -36,6 +36,12 @@ var witnesses = []struct{ dir, plant, test string }{
 	{"cmd/build", "ir.PlantInlinedHeld", "TestASignedQuotientReachingTheWordsEndIsTheTheorys"},
 	{"cmd/build", "ir.PlantLentFactFromOperand", "TestABufferWrittenInAnOrderedHost"},
 	{"cmd/build", "emit.PlantNoHostSegment", "TestASegmentAtAHostThatWritesIt"},
+	// the census recorded these five as passing with their fault on, by bare names ORO_PLANTS skipped (readers-2026-12-10)
+	{"cmd/build", "ir.PlantPathSpelled", "TestTwoPathsAreTwoSymbols"},
+	{"cmd/build", "eval.PlantSpecInInvariant", "TestAWindowProcedureReadsWhatItIsLent"},
+	{"cmd/build", "eval.PlantSumComponentWhole", "TestAnEnsureNamesAComponent"},
+	{"cmd/build", "emit.PlantTablesUnwritten", "TestATableACallMayWrite"},
+	{"cmd/build", "ir.PlantUConstantSupply", "TestTheSignedReadingOfAnUnsignedWordCompiles"},
 }
 
 // witnessEnv is the environment of a witness's run: the fault on, and the whole witness run, the check's schedule not

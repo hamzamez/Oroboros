@@ -1,0 +1,80 @@
+# The owed faults, swept and read by what each observes, 2026-12-10
+
+The plan's item 1, after [readers](readers-2026-12-10.md) and [compileonce](compileonce-2026-12-10.md): the census's 56 faults
+owed a witness. The owed list is 32 now, and what took it there is three findings about the census itself as much as about
+the faults.
+
+## The sweep: each fault over the compiles that reach its code
+
+`cmd/gen` built with coverage over every compiler package, run on each of the 1,103 source × target pairs of
+`gauntlet/check/outcomes.txt` (the instance store off, `-checked` as the baseline compiles), each compile's coverage kept
+apart. Then each owed fault, switched on alone, was compiled again over the compiles whose coverage reaches one of its sites
+(a site written as a `case` condition read by its clause's body, Go counting no block for the condition), and compared with the
+baseline: outcome and emitted text. 16 changed a compile and have a corpus witness (TestEachFaultChangesItsCorpusWitness, 18
+entries, `-checked` where the baseline has it; committed with compileonce). 39 changed none, SrcUnguarded was reached by none.
+
+## The census's own error: a fault named without its package was switched on by nothing
+
+A reached fault that changes no compile has two readings: its rule never fires on the corpus, or it fires and something
+downstream implies its conclusion. Reading the first such, SumComponentWhole, its comment's program was refused under the
+fault, and yet the census had its named test passing with it on. The census's run had named it `PlantSumComponentWhole`;
+the registry's name is `eval.PlantSumComponentWhole`, and `PlantsFromEnv` skipped a name it did not have. So "passes with
+it on" was measured with no fault on. Every owed fault with a test still standing, 25, was run again by its qualified name:
+**five fail** (PathSpelled, SpecInInvariant, SumComponentWhole, TablesUnwritten, UConstantSupply), each passing without its
+fault, so each was witnessed all along; they join the witnesses table. Twenty pass, their reasons now verified as stated.
+
+**The names are a subset of the registry.** `PlantsFromEnv` now refuses a name this process does not register and a value
+of the other kind, by panic, not skipping (TestAnUnknownPlantIsRefused; planted, `PlantUnknownPlantSkipped`). A run told to
+switch on a fault it cannot switch is no run under it. The lesson is the harness's: a switch that ignores what it does not
+know made a measurement of nothing read as a measurement.
+
+## One law stated twice: an insert adds at most one key
+
+InsertUnbounded's fault removed the upper end of `insert`'s declared postcondition, len(m) ≤ len(m′) ≤ len(m) + 1, and
+changed nothing: one insert's `assert len(m) <= 1` and a loop's invariant `len(m) <= i` both proved without it. The prover
+states the law itself, for the IR's `OInsert` (ir/prove.go), as Presburger formulas with no fault; the declaration's copy was
+read by the evaluator and decided nothing the prover's did not. One law, one statement, where it is decided: the
+declaration's copy is deleted, and the fault moved to the prover's rule, where both programs are refused under it
+(TestAnInsertAddsAtMostOneKey).
+
+## Two witnessed directly
+
+- **CallbackCdecl**: a callback is called at its claim's convention, WNDPROC's `stdcall`, which on i686 the callee pops. x86_64
+  has one convention, so no compile of the default sweep can see it; the witness reads the window procedure's definition on
+  windows32, `x86_stdcallcc` unplanted and not under the fault (TestACallbackIsAtItsClaimsConventionOnI686).
+- **SrcUnguarded**: a refusal names a statement it was given no term for by its operation (the book's finding 40, a crash in
+  the compiler's own message). No compile reaches such a statement; the witness is `srcOf` itself
+  (TestASrcOfAnAbsentTermIsItsOperation).
+
+## Found: windows32's emission baseline has not been run since 11-20
+
+`gauntlet/check/windows32/`, the second tier's baseline (ADR 0122), was last written on 11-20, before the rewrite: wndproc-win's
+windows32 emission today differs from it in names and constants. `-tier2`, which compares against it, has not run in three
+weeks and would fail. A path nothing runs is a path nothing checks: the tier is owed a run and an accept, its differences each
+read first.
+
+## Not reached in the experiment's time
+
+- **WidthAtKeptCall**: a kept function reads a table at its parameter's width, so a narrower argument is inlined (P4). It
+  guards only the `#kept` path of ADR 0214's factoring; four programs (constant tables, run-time tables, a mix) reached no
+  kept call carrying a narrower table: constants fold, run-time tables outline per instance.
+- **TableInvariant**: Array(A) ⊆ Array(B) iff A ⊆ B in W5's relation, never reached because `compatible` accepts two integer
+  tables of one realization first; no flow meets two realizations. Its premise is WidthAtKeptCall's.
+
+## Paid and bought
+
+| | |
+|---|---|
+| compile time, run time, code size | none changed: emission byte-identical |
+| compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset) |
+| test lines | four witness tests (+130), the witnesses table +6 |
+| refusals changed | none |
+| faults | the owed list 40 → 32: five witnessed by their own tests, two directly, one moved to where its law is decided; 1 new, `PlantUnknownPlantSkipped` |
+
+## Owed
+
+The 32: 20 whose named test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
+or never named. The windows32 baseline, run and accepted after its differences are read.
+- `alloc`, `build` and `set` declare length postconditions (`lenEquals`) the evaluator assumes, and the prover equates the
+  same lengths for `OSet` and `OBuild` itself: perhaps one law stated twice each, as `insert`'s was; each to be probed with
+  its copy removed.

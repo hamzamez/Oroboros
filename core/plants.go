@@ -56,8 +56,13 @@ func ActivePlants() string {
 
 // PlantsFromEnv switches on each registered planted fault ORO_PLANTS names, comma-separated as ActivePlants writes them: a
 // test of a process sets the process's switches through its environment (ir's tests run cmd/gen, assessment-2026-12-06 §5
-// item 2). A bool by its name, a string by name=value; a name none registered is skipped; unset, nothing changes.
+// item 2). A bool by its name, a string by name=value; unset, nothing changes. THE NAMES ARE A SUBSET OF THE REGISTRY, each
+// of its kind: a name this process does not register, or a value of the other kind, is refused, not skipped. Skipped, a
+// fault named without its package (`PlantSumComponentWhole` for `eval.PlantSumComponentWhole`) was switched on by nothing,
+// and five tests that fail under their faults were recorded as passing with them on (readers-2026-12-10).
+// PlantUnknownPlantSkipped skips it again.
 func PlantsFromEnv() {
+	var bad []string
 	for _, n := range strings.Split(os.Getenv("ORO_PLANTS"), ",") {
 		if n == "" {
 			continue
@@ -68,13 +73,23 @@ func PlantsFromEnv() {
 		registryMu.Unlock()
 		switch {
 		case !ok:
+			bad = append(bad, name+" (no registry of this process has it)")
 		case !valued && v.Kind() == reflect.Bool:
 			v.SetBool(true)
 		case valued && v.Kind() == reflect.String:
 			v.SetString(value) // a set of names, `;`-separated where a switch holds several (ir.PlantNatCalled)
+		default:
+			bad = append(bad, n+" (of another kind)")
 		}
 	}
+	if len(bad) > 0 && !PlantUnknownPlantSkipped {
+		panic("ORO_PLANTS names a fault this process cannot switch on, so a run under it would be no run under the fault: " +
+			strings.Join(bad, ", "))
+	}
 }
+
+// PlantUnknownPlantSkipped skips a name ORO_PLANTS gives that no registry has (PlantsFromEnv).
+var PlantUnknownPlantSkipped bool
 
 // PlantNames are the registered switches' names, sorted.
 func PlantNames() []string {

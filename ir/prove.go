@@ -773,9 +773,15 @@ func (x *prover) length(t V) presburger.Lin {
 		case OCopyMap:
 			return x.length(s.Args[0])
 		case OInsert: // a key that is there, or one more
+			// AN INSERT ADDS AT MOST ONE KEY: dom(m[k ↦ v]) = dom(m) ∪ {k}, so len(m) <= len(m′) <= len(m) + 1, the law that
+			// bounds a map by its inserts (maps.md §6), stated here alone (readers-2026-12-10: the target's `insert` stated it
+			// too, and nothing read that copy but what this decides). PlantInsertUnbounded drops the upper end.
 			n := fmt.Sprintf("n%d", r)
 			return x.variable(n, x.home[r], func(l presburger.Lin) []*presburger.Formula {
 				d := l.Add(x.length(s.Args[0]), -1)
+				if PlantInsertUnbounded {
+					return []*presburger.Formula{presburger.Ge(d), presburger.Ge(l)}
+				}
 				return []*presburger.Formula{presburger.Ge(d), presburger.Ge(presburger.Const(1).Add(d, -1)), presburger.Ge(l)}
 			})
 		case ORestrict:
@@ -2376,3 +2382,7 @@ var PlantSchemaTableUnseen bool
 // PlantDiagonalCallOpaque reads the target's string equality as a proposition of its own, as before (emit's
 // TestANonEmptyStringIsDecidedByItsHomomorphism).
 var PlantDiagonalCallOpaque bool
+
+// PlantInsertUnbounded keeps only len(m) <= len(m′) at an insert: a map is then bounded by nothing
+// (TestAnInsertAddsAtMostOneKey).
+var PlantInsertUnbounded bool

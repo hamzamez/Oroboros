@@ -1316,7 +1316,8 @@ Each has bitten more than once; the instances are in the results named.
 - **A harness that cannot fail proves nothing**: plant the fault first; refusal-shaped properties need an
   anti-vacuity guard; random search cannot test what over-approximation makes sound. A fault no shipping code
   reads cannot be witnessed, and a helper can fail for its own reasons (readers-2026-12-10: 17 switches read by
-  nothing since the reducer's deletion, and a JavaScript build named `.exe` that `node --check` refused, every one).
+  nothing since the reducer's deletion, a JavaScript build named `.exe` that `node --check` refused, every one, and a fault
+  named without its package that `ORO_PLANTS` skipped, so "passes with it on" was measured with none on; owedsweep).
 - **A relation relaxed for one check weakens every check that reads it** (W5 after ADR 0033). Audit
   every consumer.
 - **"Not refused" is not "proven"**, and a check that runs only where a caller remembers to ask is no

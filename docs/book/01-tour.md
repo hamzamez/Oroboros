@@ -1710,7 +1710,7 @@ export fn f(n ∈ 0..1000) (Int) { shapes.sq(n) }
 
 <!-- gen go docs/book/code/tour/no-private.oro -->
 ```
-gen: docs/book/code/tour/no-private.oro: f: module shapes defines sq and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
+gen: docs/book/code/tour/no-private.oro: f, line 3: module shapes defines sq and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
 ```
 
 - **`export`: does the host get a function for this?** Only an `export` of the file being compiled

@@ -565,7 +565,7 @@ export fn main() { io.print_int(big_of(5)) }
 
 <!-- build go docs/book/code/def/no-realization.oro -->
 ```
-build: docs/book/code/def/no-realization.oro: main: big_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
+build: docs/book/code/def/no-realization.oro: main, line 3: big_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 And a program that happens to choose that spelling has simply chosen a name:

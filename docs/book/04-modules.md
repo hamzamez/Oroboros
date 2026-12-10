@@ -209,7 +209,7 @@ export fn run(u, v) { geometry.area(u, v) }
 
 <!-- oro tutorial docs/book/code/no-import.oro -->
 ```
-oro: docs/book/code/no-import.oro: run: geometry is not imported: add `use geometry` or `use PATH as geometry`
+oro: docs/book/code/no-import.oro: run, line 1: geometry is not imported: add `use geometry` or `use PATH as geometry`
 ```
 
 And one local name for two modules is one of the two naming conflicts the system can produce (the
@@ -286,7 +286,7 @@ export fn run(u) { geometry.twice(u) }
 
 <!-- oro tutorial docs/book/code/no-private.oro -->
 ```
-oro: docs/book/code/no-private.oro: run: module geometry defines twice and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
+oro: docs/book/code/no-private.oro: run, line 3: module geometry defines twice and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
 ```
 
 A name that was never there gets a different message, because it is a different mistake:
@@ -300,7 +300,7 @@ export fn run(u) { geometry.volume(u, u) }
 
 <!-- oro tutorial docs/book/code/no-member.oro -->
 ```
-oro: docs/book/code/no-member.oro: run: module geometry has no member volume
+oro: docs/book/code/no-member.oro: run, line 3: module geometry has no member volume
 ```
 
 - **Private is the default.** A module's interface is exactly what it marks. `pub` goes on a
@@ -332,7 +332,7 @@ export fn run(u) { box.box(u, u) }
 
 <!-- oro tutorial docs/book/code/no-exported.oro -->
 ```
-oro: docs/book/code/no-exported.oro: run: module box defines box and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
+oro: docs/book/code/no-exported.oro: run, line 3: module box defines box and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
 ```
 
 ## 4.5 The file you run, and the files it uses
@@ -460,7 +460,7 @@ Without the `use` line, `run` cannot name `inner`, although it is a few lines up
 
 <!-- oro tutorial docs/book/code/no-after-blocks.oro -->
 ```
-oro: docs/book/code/no-after-blocks.oro: run: inner is not imported: add `use inner` or `use PATH as inner`
+oro: docs/book/code/no-after-blocks.oro: run, line 5: inner is not imported: add `use inner` or `use PATH as inner`
 ```
 
 Two modules may give their members the same name, and nothing needs renaming:

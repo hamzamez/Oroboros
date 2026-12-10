@@ -27,10 +27,17 @@ var TreeResolutionCompared int
 var TreeResolutionDiffs []string
 
 // treeGlobals is the multiset of global names e references, resolved in m: each name resolveName rewrites to a qualified
-// one, or a projection's root; bound names and primitives are no global.
+// one; bound names, projections and primitives are no global.
 func (m *Module) treeGlobals(e any, mods []*Module) ([]string, error) {
+	out, _, err := m.treeResolve(e, mods)
+	return out, err
+}
+
+// treeResolve is treeGlobals with the line of the name its first refusal is at.
+func (m *Module) treeResolve(e any, mods []*Module) ([]string, int, error) {
 	var out []string
 	var firstErr error
+	errLine := 0
 	var walk func(n any, bound map[string]bool)
 	with := func(bound map[string]bool, names ...string) map[string]bool {
 		inner := make(map[string]bool, len(bound)+len(names))
@@ -83,7 +90,7 @@ func (m *Module) treeGlobals(e any, mods []*Module) ([]string, error) {
 			}
 			r, err := m.resolveName(Name(x.Name), bound, mods)
 			if err != nil {
-				firstErr = err
+				firstErr, errLine = err, LineOf(x)
 				return
 			}
 			if r.Kind == KName && r.Name != x.Name {
@@ -176,8 +183,26 @@ func (m *Module) treeGlobals(e any, mods []*Module) ([]string, error) {
 	}
 	walk(e, map[string]bool{})
 	sort.Strings(out)
-	return out, firstErr
+	return out, errLine, firstErr
 }
+
+// refusalLine is the line definition n's refusal err is at, read off its tree: resolved by the same rule, the tree refuses
+// at a node that has its line, and the line is given only where its refusal is err's own. 0 where n has no tree, its tree
+// resolves, or refuses otherwise (PlantRefusalUnlined: always 0).
+func (m *Module) refusalLine(n string, err error, mods []*Module) int {
+	tree, ok := m.trees[n]
+	if !ok || PlantRefusalUnlined {
+		return 0
+	}
+	_, line, terr := m.treeResolve(tree, mods)
+	if terr == nil || terr.Error() != err.Error() {
+		return 0
+	}
+	return line
+}
+
+// PlantRefusalUnlined gives no refusal of resolution its line (refusalLine).
+var PlantRefusalUnlined bool
 
 // reflectEach calls f on each node directly under n: its fields holding nodes, and their slices.
 func reflectEach(n any, f func(any)) {

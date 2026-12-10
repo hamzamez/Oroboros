@@ -932,6 +932,11 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 		for _, n := range m.Order {
 			body, err := m.resolve(m.Defs[n], map[string]bool{}, mods)
 			if err != nil {
+				// A REFUSAL SAYS WHERE (frontend-research): the definition's tree, resolved by the same rule, refuses at a node
+				// that has its line
+				if line := m.refusalLine(n, err, mods); line > 0 {
+					return nil, nil, nil, fmt.Errorf("%s, line %d: %w", qualify(m.Path, n), line, err)
+				}
 				return nil, nil, nil, fmt.Errorf("%s: %w", qualify(m.Path, n), err)
 			}
 			if CompareTreeResolution {

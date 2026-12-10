@@ -43,7 +43,17 @@ to the definition.
 | emission, refusals, proofs | none changed |
 | faults | 1, `PlantTreeParamsUnbound` |
 
+## Then: a refusal of resolution says its line
+
+Where a definition's term does not resolve, its tree is resolved by the same rule, and its refusal is given the line of the node
+it is at, only where that refusal is the term's own (`refusalLine`): `f, line 5: m is not imported`. Planted:
+`PlantRefusalUnlined` (TestARefusalOfResolutionSaysWhere). None of the corpus's 359 refusals is one of resolution, so its
+outcomes are unchanged; the book's seven are (chapters 1, 3 and 4), edited to the compiler's text alone and checked, and the
+book session told (exchange L73). The corpus's refusals are the evaluator's and the prover's, which say their line when `Exp`
+carries it: step 2.
+
 ## Next
 
-Refusals: resolution's refusals on the trees, with their lines, compared with the terms' (the same refusal, now saying where).
-Then step 2, `Exp` from the resolved trees.
+Step 2, `Exp` from the resolved trees: a reader with its own binder layout, falling back per definition to `syn ∘ D` for what
+it does not read yet, held to byte-identical emission on the corpus (the oracle of two front ends' equivalence is the program
+they compile to, which the emission step compares on 1,103 compiles).

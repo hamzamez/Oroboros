@@ -42,3 +42,29 @@ func TestResolutionOnTheTreesIsResolutionOnTheTerms(t *testing.T) {
 		t.Error("core.PlantTreeParamsUnbound: the shadowing parameter still resolves as bound, so this test cannot see the binder")
 	}
 }
+
+// A REFUSAL OF RESOLUTION SAYS WHERE: the definition's tree, resolved by the same rule, refuses at a node with its line, given
+// where the refusal is the term's own. Planted: core.PlantRefusalUnlined, and the refusal says no line.
+func TestARefusalOfResolutionSaysWhere(t *testing.T) {
+	const src = "use io\n\nfn f(n ∈ 0..9) (Int) {\n    a = n + 1\n    m.twice(a)\n}\n\nexport fn main(n ∈ 0..9) { io.print_int(f(n)) }\n"
+	path := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	refusal := func() string {
+		err := run("../../targets", path, "go", filepath.Join(t.TempDir(), "p.go"), "", "../../lib", false, "")
+		if err == nil {
+			t.Fatal("m.twice with no `use m` compiled")
+		}
+		return err.Error()
+	}
+	if r := refusal(); !strings.Contains(r, "f, line 5: m is not imported") {
+		t.Errorf("want the refusal at line 5, got %q", r)
+	}
+	core.PlantRefusalUnlined = true
+	r := refusal()
+	core.PlantRefusalUnlined = false
+	if strings.Contains(r, "line 5") {
+		t.Errorf("core.PlantRefusalUnlined: the refusal still says its line, so this test cannot see it: %q", r)
+	}
+}

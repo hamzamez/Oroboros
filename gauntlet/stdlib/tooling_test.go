@@ -782,6 +782,7 @@ func acceptance() map[string]accept {
 		"netip":         {host: "go", target: "go", layer: "tg", flags: checked, want: netipReference()},
 		"zip":           {host: "go", target: "go", layer: "tg", flags: checked, want: zipReference()},
 		"ed25519":       {host: "go", target: "go", layer: "tg", flags: checked, want: ed25519Reference()},
+		"ecdh":          {host: "go", target: "go", layer: "tg", flags: checked, want: ecdhReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1602,6 +1603,7 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader"}, nil, true, map[string]string{
 		"go/archive/zip/Reader.Comment": "a field read, the struct's projection; the survey generates its literal, not its projections",

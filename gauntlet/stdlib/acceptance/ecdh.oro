@@ -1,0 +1,49 @@
+// ACCEPTANCE: crypto/ecdh, declared BY HAND (targets/go/crypto/ecdh.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is ecdhReference in
+// golib_test.go.
+//
+//   vector    RFC 7748 §6.1: Alice's and Bob's public keys, a·G and b·G, and the shared secret both ways, a·B = b·A
+//   refused   a public key of 31 bytes is no point; the zero point's shared secret, of small order, is refused
+//   P-256     the same equation on another curve, a·(b·G) = b·(a·G), each scalar the vector's
+use go
+use go/crypto/ecdh
+use go/crypto/ecdh/Curve as curve
+use go/crypto/ecdh/PrivateKey as private
+use go/crypto/ecdh/PublicKey as public
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn unhex(s ∈ go.bytestring) {
+    (b, e) = hex.DecodeString(s)
+    case e { result.'ok(u) -> b; result.'err(x) -> abandon("hex") }
+}
+
+fn key(c ∈ ecdh.Curve, s ∈ go.bytestring) {
+    case curve.NewPrivateKey(c, unhex(s)) { result.'ok(k) -> k; result.'err(x) -> abandon("a scalar") }
+}
+
+fn shared(k ∈ ecdh.PrivateKey, p ∈ ecdh.PublicKey) {
+    case private.ECDH(k, p) { result.'ok(s) -> hex.EncodeToString(s); result.'err(x) -> "refused" }
+}
+
+export fn main() {
+    x = ecdh.X25519()
+    a = key(x, "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a")
+    b = key(x, "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb")
+    // vector
+    fmt.Println(hex.EncodeToString(public.Bytes(private.PublicKey(a))), hex.EncodeToString(public.Bytes(private.PublicKey(b))))
+    fmt.Println(shared(a, private.PublicKey(b)), shared(b, private.PublicKey(a)) == shared(a, private.PublicKey(b)))
+    // refused
+    short = case curve.NewPublicKey(x, array { 9 : j ∈ 0..30 }) { result.'ok(p) -> "a point"; result.'err(e) -> "no point" }
+    zero = case curve.NewPublicKey(x, array { 0 : j ∈ 0..31 }) { result.'ok(p) -> shared(a, p); result.'err(e) -> "no point" }
+    fmt.Println(short, zero)
+    // P-256
+    p = ecdh.P256()
+    c = key(p, "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a")
+    d = key(p, "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb")
+    fmt.Println(shared(c, private.PublicKey(d)) == shared(d, private.PublicKey(c)), len(public.Bytes(private.PublicKey(c))),
+        bytes.Equal(private.Bytes(c), unhex("77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a")))
+}

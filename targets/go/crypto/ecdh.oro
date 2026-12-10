@@ -1,0 +1,55 @@
+// crypto/ecdh, DECLARED BY HAND, in part. Read off src/crypto/ecdh in the Go 1.27 toolchain (RFC 7748, SEC 1).
+//
+// THE ALGEBRA. A curve's points form an abelian group E, and its scalars act on it: n·P, the group's own power. The action
+// is a module over ℤ, so scalars commute through it, a·(b·G) = (ab)·G = b·(a·G), and that one equation is the key exchange:
+// Alice sends A = a·G, Bob sends B = b·G, and ECDH(a, B) = a·B = b·A = ECDH(b, A). A private key is the scalar, its public
+// key the scalar's image of the base point G, PublicKey : scalars → E the orbit map, a homomorphism of (ℤ, +) into E.
+// X25519 computes on the Montgomery x-line, the quotient of E by P ~ −P, where the action is still defined (n·(−P) =
+// −(n·P)), so a point is 32 bytes of its x and the equation holds on x. ECDH fails only where the shared x is 0, a point of
+// small order; a test vector fixes every value, since nothing is random once the scalars are given.
+//
+// A Curve is an interface whose values the package's four functions give; its methods are the curve's own.
+//
+// WHAT IS NOT DECLARED: GenerateKey (a key from a random source), Equal and Public (answering the crypto package's
+// interfaces), KeyExchanger, until a program needs them.
+module go/crypto/ecdh {
+    use result
+    pub set Curve = host "ecdh.Curve"
+    pub set PrivateKey = host "*ecdh.PrivateKey"
+    pub set PublicKey = host "*ecdh.PublicKey"
+    pub fn X25519() (Curve) pure { host expr "ecdh.X25519()" import "crypto/ecdh" }
+    pub fn P256() (Curve) pure { host expr "ecdh.P256()" import "crypto/ecdh" }
+    pub fn P384() (Curve) pure { host expr "ecdh.P384()" import "crypto/ecdh" }
+    pub fn P521() (Curve) pure { host expr "ecdh.P521()" import "crypto/ecdh" }
+    module Curve {
+        use result
+        // the scalar's key: refused where the bytes are no scalar of the curve (X25519 takes any 32)
+        pub fn NewPrivateKey(self ∈ `go/crypto/ecdh`.Curve, key ∈ Array(0..255)) (result.result(`go/crypto/ecdh`.PrivateKey, error)) pure
+                ensure key' ↦ _ {
+            host expr "${self}.NewPrivateKey(${key})"
+        }
+        // a point's key: refused where the bytes are no point of the curve
+        pub fn NewPublicKey(self ∈ `go/crypto/ecdh`.Curve, key ∈ Array(0..255)) (result.result(`go/crypto/ecdh`.PublicKey, error)) pure
+                ensure key' ↦ _ {
+            host expr "${self}.NewPublicKey(${key})"
+        }
+    }
+    module PrivateKey {
+        use result
+        // the scalar's encoding, a copy
+        pub fn Bytes(self ∈ `go/crypto/ecdh`.PrivateKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
+        // a·G, the orbit map
+        pub fn PublicKey(self ∈ `go/crypto/ecdh`.PrivateKey) (`go/crypto/ecdh`.PublicKey) pure { host expr "${self}.PublicKey()" }
+        // a·B, refused where it is the identity (a point of small order)
+        pub fn ECDH(self ∈ `go/crypto/ecdh`.PrivateKey, remote ∈ `go/crypto/ecdh`.PublicKey) (r ∈ result.result(Array(0..255), error)) pure
+                ensure r ↦ _ {
+            host expr "${self}.ECDH(${remote})"
+        }
+        pub fn Curve(self ∈ `go/crypto/ecdh`.PrivateKey) (`go/crypto/ecdh`.Curve) pure { host expr "${self}.Curve()" }
+    }
+    module PublicKey {
+        // the point's encoding, a copy
+        pub fn Bytes(self ∈ `go/crypto/ecdh`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn Curve(self ∈ `go/crypto/ecdh`.PublicKey) (`go/crypto/ecdh`.Curve) pure { host expr "${self}.Curve()" }
+    }
+}

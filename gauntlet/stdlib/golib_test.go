@@ -13,6 +13,7 @@ import (
 	"container/ring"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/ecdh"
 	"crypto/ed25519"
 	"crypto/hmac"
 	"crypto/md5"
@@ -2088,6 +2089,37 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// ecdhReference is acceptance/ecdh.oro's expected output: the same sections in Go.
+func ecdhReference() []string {
+	return lines(func(p func(a ...any)) {
+		unhex := func(s string) []byte { b, _ := hex.DecodeString(s); return b }
+		key := func(c ecdh.Curve, s string) *ecdh.PrivateKey { k, _ := c.NewPrivateKey(unhex(s)); return k }
+		shared := func(k *ecdh.PrivateKey, q *ecdh.PublicKey) string {
+			s, err := k.ECDH(q)
+			if err != nil {
+				return "refused"
+			}
+			return hex.EncodeToString(s)
+		}
+		const sa, sb = "77076d0a7318a57d3c16c17251b26645df4c2f87ebc0992ab177fba51db92c2a", "5dab087e624a8a4b79e17f8b83800ee66f3bb1292618b6fd1c2f8b27ff88e0eb"
+		x := ecdh.X25519()
+		a, b := key(x, sa), key(x, sb)
+		p(hex.EncodeToString(a.PublicKey().Bytes()), hex.EncodeToString(b.PublicKey().Bytes()))
+		p(shared(a, b.PublicKey()), shared(b, a.PublicKey()) == shared(a, b.PublicKey()))
+		short := "no point"
+		if _, err := x.NewPublicKey(bytes.Repeat([]byte{9}, 31)); err == nil {
+			short = "a point"
+		}
+		zero := "no point"
+		if q, err := x.NewPublicKey(make([]byte, 32)); err == nil {
+			zero = shared(a, q)
+		}
+		p(short, zero)
+		c, d := key(ecdh.P256(), sa), key(ecdh.P256(), sb)
+		p(shared(c, d.PublicKey()) == shared(d, c.PublicKey()), len(c.PublicKey().Bytes()), bytes.Equal(c.Bytes(), unhex(sa)))
 	})
 }
 

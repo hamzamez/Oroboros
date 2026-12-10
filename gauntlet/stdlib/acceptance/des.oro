@@ -1,0 +1,64 @@
+// ACCEPTANCE: crypto/des, declared BY HAND (targets/go/crypto/des.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is desReference in
+// golib_test.go.
+//
+//   vector       the classic worked example: key 133457799BBCDFF1, 0123456789ABCDEF encrypts to 85E813540F0AB405; D ∘ E = id
+//   complement   E_{k̄}(x̄) = ¬E_k(x)
+//   weak         a weak key's E is an involution, E ∘ E = id; an ordinary key's is not
+//   triple       EDE with k1 = k2 = k3 is DES; with three keys it is not; a key of 7 bytes is refused, and of 23
+use go
+use go/crypto/des
+use go/crypto/cipher
+use go/crypto/cipher/Block as blk
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn unhex(s ∈ go.bytestring) {
+    (b, e) = hex.DecodeString(s)
+    case e { result.'ok(u) -> b; result.'err(x) -> abandon("hex") }
+}
+
+fn block(r) { case r { result.'ok(b) -> b; result.'err(e) -> abandon("a key") } }
+
+// E_b(x) and D_b(x) on one block of 8
+fn enc(b ∈ cipher.Block, x ∈ Array(0..255)) where len(x) == 8 && cipher.blocks(b) == 8 {
+    var e := array { 0 : j ∈ 0..7 }
+    blk.Encrypt(b, e, x)
+    e
+}
+fn dec(b ∈ cipher.Block, x ∈ Array(0..255)) where len(x) == 8 && cipher.blocks(b) == 8 {
+    var d := array { 0 : j ∈ 0..7 }
+    blk.Decrypt(b, d, x)
+    d
+}
+
+fn not8(x ∈ Array(0..255)) where len(x) == 8 { array { 255 ⊕ x[j] : j ∈ 0..7 } }
+
+export fn main() {
+    key = unhex("133457799bbcdff1")
+    pt = unhex("0123456789abcdef")
+    b = block(des.NewCipher(key))
+    nk = block(des.NewCipher(if len(key) == 8 { not8(key) } else { key }))
+    w = block(des.NewCipher(unhex("0101010101010101")))
+    t1 = block(des.NewTripleDESCipher(unhex("133457799bbcdff1133457799bbcdff1133457799bbcdff1")))
+    t3 = block(des.NewTripleDESCipher(unhex("133457799bbcdff10123456789abcdef0e329232ea6d0d73")))
+    (sb, sn, sw, s1, s3) = (blk.BlockSize(b), blk.BlockSize(nk), blk.BlockSize(w), blk.BlockSize(t1), blk.BlockSize(t3))
+    if len(pt) == 8 && sb == 8 && sn == 8 && sw == 8 && s1 == 8 && s3 == 8 {
+        c = enc(b, pt)
+        // vector
+        fmt.Println(hex.EncodeToString(c), bytes.Equal(dec(b, c), pt))
+        // complement
+        fmt.Println(bytes.Equal(enc(nk, not8(pt)), not8(c)))
+        // weak
+        fmt.Println(bytes.Equal(enc(w, enc(w, pt)), pt), bytes.Equal(enc(b, c), pt))
+        // triple
+        short = case des.NewCipher(unhex("01020304050607")) { result.'ok(x) -> "accepted"; result.'err(e) -> "refused" }
+        long = case des.NewTripleDESCipher(unhex("0102030405060708090a0b0c0d0e0f1011121314151617")) { result.'ok(x) -> "accepted"; result.'err(e) -> "refused" }
+        fmt.Println(bytes.Equal(enc(t1, pt), c), bytes.Equal(enc(t3, pt), c), bytes.Equal(dec(t3, enc(t3, pt)), pt), short, long)
+    } else {
+        fmt.Println("not blocks of 8")
+    }
+}

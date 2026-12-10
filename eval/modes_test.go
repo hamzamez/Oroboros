@@ -62,17 +62,22 @@ export fn main() {
 }
 
 // A RULE AT A HOST'S ARGUMENT IS ITS EXTENSION, and the host's claim on its elements is of that table (ADR 0176): a byte table
-// of ⊕s at hex.EncodeToString is proven a byte table by the IR's interval of ⊕ (two bytes give a byte), where the rule's formula
-// held ⊕ as a symbol of no law. PlantRuleClaimedAsFormula owes the formula, and the claim is refused.
+// of ⊕s of two tables' bytes at hex.EncodeToString is proven a byte table by the IR's interval of ⊕ (two bytes give a byte), where
+// the rule's formula has ⊕'s laws only by a constant (its box, golibdes-2026-12-10) and [0, a + b] of two variables, 510.
+// PlantRuleClaimedAsFormula owes the formula, and the claim is refused.
 func TestARulesExtensionIsWhatAHostIsOwed(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "xor.oro")
 	if err := os.WriteFile(src, []byte(`use go/encoding/hex
+use go/bytes
 use go/fmt
 
 export fn main() {
-    msg = utf8_encode("a message")
-    fmt.Println(hex.EncodeToString(array { msg[j] ⊕ 64 : j ∈ 0..len(msg) - 1 }))
+    msg = bytes.ToUpper(utf8_encode("a message"))
+    key = bytes.ToLower(utf8_encode("THE KEY!!"))
+    if len(key) == len(msg) {
+        fmt.Println(hex.EncodeToString(array { msg[j] ⊕ key[j] : j ∈ 0..len(msg) - 1 }))
+    }
 }
 `), 0o644); err != nil {
 		t.Fatal(err)
@@ -266,5 +271,36 @@ export fn main() {
 	ir.PlantHostBigUnwidened = false
 	if err == nil || !strings.Contains(err.Error(), "W5") {
 		t.Errorf("PlantHostBigUnwidened: %v; want the int at a big parameter refused by the verifier", err)
+	}
+}
+
+// A BIT OPERATION KEEPS ITS BOX, IN A CLAIM TOO (golibdes-2026-12-10): `array { 255 ⊕ t[j] : … }` given where Array(0..255) is
+// owed is proven: ⊕ in a claim's term is the operation, read by arith's laws as on the IR (not an uninterpreted symbol), and for
+// a constant k < 2ⁿ, x ↦ x ⊕ k keeps [0, 2ⁿ). Under ir.PlantBitClaimOpaque (a symbol again) and under ir.PlantBitBoxUnread
+// ([0, a + b] alone, 510) the claim does not follow.
+func TestABitOperationKeepsItsBox(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "box.oro")
+	if err := os.WriteFile(src, []byte(`use go/fmt
+
+fn sum(x ∈ Array(0..255)) where len(x) == 2 { x[0] + x[1] }
+
+export fn main() {
+    t = array { 3, 250 }
+    fmt.Println(sum(array { 255 ⊕ t[j] : j ∈ 0..1 }))
+}
+`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := compileWith("go", src, "", "gen", false, nil); err != nil {
+		t.Fatalf("a table of 255 ⊕ bytes owed Array(0..255): %v; want it proven", err)
+	}
+	for name, plant := range map[string]*bool{"PlantBitClaimOpaque": &ir.PlantBitClaimOpaque, "PlantBitBoxUnread": &ir.PlantBitBoxUnread} {
+		*plant = true
+		_, err := compileWith("go", src, "", "gen", false, nil)
+		*plant = false
+		if err == nil || !strings.Contains(err.Error(), "is in Array(0..255), which is not proven here") {
+			t.Errorf("%s: %v; want the claim unproven", name, err)
+		}
 	}
 }

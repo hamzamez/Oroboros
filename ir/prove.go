@@ -561,6 +561,12 @@ var PlantQuotientOpaque bool
 // nothing of an index x | y (TestABitOperationIsATermOfItsOperands).
 var PlantBitTermsApart bool
 
+// PlantBitClaimOpaque reads a bit operation in a claim's term as an uninterpreted symbol, as before (TestABitOperationKeepsItsBox).
+var PlantBitClaimOpaque bool
+
+// PlantBitBoxUnread drops ⊕ and | by a constant keeping [0, 2ⁿ) (TestABitOperationKeepsItsBox).
+var PlantBitBoxUnread bool
+
 // PlantU64NoInteger reads U as no integer, as before (TestTheUnsignedWordIsAnIntegerToTheLogic).
 var PlantU64NoInteger bool
 
@@ -663,6 +669,27 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 				out = append(out, presburger.Implies(both, presburger.And(presburger.Ge(l.Add(a, -1)), presburger.Ge(l.Add(b, -1)), presburger.Ge(sum.Add(l, -1)))))
 			} else {
 				out = append(out, presburger.Implies(both, presburger.And(presburger.Ge(l), presburger.Ge(sum.Add(l, -1)))))
+			}
+			// THE BOX (golibdes-2026-12-10): for a constant k < 2ⁿ, x ↦ x ⊕ k permutes [0, 2ⁿ) (an involution) and x | k stays in
+			// it, so a ∈ [0, 2ⁿ) gives the result in [0, 2ⁿ). [0, a + b] above bounds 255 ⊕ t[j] by 510, where a byte's box
+			// bounds it by 255. Instantiated at n = bitlen(k) and at the next multiple of 8, a table cell's width: every n ≥
+			// bitlen(k) holds, and each adds a disjunct to the decision's search. PlantBitBoxUnread drops it.
+			if !PlantBitBoxUnread {
+				for _, side := range [][2]presburger.Lin{{a, b}, {b, a}} {
+					kk, ok := number(side[1])
+					if !ok || kk.Sign() < 0 || kk.BitLen() > 63 {
+						continue
+					}
+					n := kk.BitLen()
+					for _, w := range []int{n, (n + 7) / 8 * 8} {
+						if w == 0 || w > 63 {
+							continue
+						}
+						top := presburger.Const(1<<w - 1)
+						in := presburger.And(presburger.Ge(side[0]), presburger.Ge(top.Add(side[0], -1)))
+						out = append(out, presburger.Implies(in, presburger.Ge(top.Add(l, -1))))
+					}
+				}
 			}
 		}
 		_ = zero
@@ -1646,6 +1673,21 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 		}
 		return out
 	case ESym:
+		// A BIT OPERATION IN A CLAIM IS THE OPERATION (golibdes-2026-12-10): the evaluator's logic names `⊕`, `|`, `&` and the
+		// shifts as symbols, and a symbol knows only congruence, so a rule `array { 255 ⊕ t[j] : … }` owed Array(0..255) of a
+		// value the logic knew nothing of, where the same ⊕ on the IR has arith's laws (its box, its [0, a + b]). One law in
+		// both places. PlantBitClaimOpaque reads it as a symbol again.
+		if o, ok := LanguageOp[e.X]; ok && o.IsBit() && len(e.Args) == 2 && !PlantBitClaimOpaque {
+			var out []termCase
+			for _, a := range x.term(e.Args[0], args, env) {
+				for _, b := range x.term(e.Args[1], args, env) {
+					out = append(out, termCase{when: append(append([]*presburger.Formula{}, a.when...), b.when...),
+						ex: append(append([]string{}, a.ex...), b.ex...), def: append(append([]*presburger.Formula{}, a.def...), b.def...),
+						l: x.arith(o, a.l, b.l)})
+				}
+			}
+			return out
+		}
 		n := "s" + x.exprName(e, args, env)
 		x.symbolOf(n, e, args, env)
 		return one(x.variable(n, nil, nil))

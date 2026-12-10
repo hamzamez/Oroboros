@@ -324,6 +324,13 @@ func showTuple(t *Term) (string, bool) {
 func showBody(t *Term) string {
 	var stmts []string
 	for {
+		// A TUPLE LITERAL TAKEN APART, `(a, b) = (x, y)`, is the Church tuple applied to the continuation, whose one parameter
+		// `#k` a redex would read as a binding of `#k` (golibdes-2026-12-10)
+		if p, v, body, ok := tupleBinding(t); ok && t.Kids[0].Kind == KFn {
+			stmts = append(stmts, "("+strings.Join(ShowNames(p), ", ")+") = "+ShowTerm(v))
+			t = body
+			continue
+		}
 		if t.Kind == KApp && len(t.Kids) == 2 && t.Kids[0].Kind == KFn && len(t.Kids[0].Params) == 1 {
 			// A REDEX IS A BINDING (binding.md): ((fn (x) b) e) is { x = e; b },
 			// and a discarded name a statement.
@@ -358,9 +365,14 @@ func showBody(t *Term) string {
 // applied to a continuation: (v (fn (a b) body)), D's image of
 // `(a, b) = v; body`.
 func tupleBinding(t *Term) ([]string, *Term, *Term, bool) {
-	if t.Kind != KApp || len(t.Kids) != 2 || t.Kids[0].Kind == KFn || t.Kids[1].Kind != KFn ||
-		len(t.Kids[1].Params) < 2 {
+	if t.Kind != KApp || len(t.Kids) != 2 || t.Kids[1].Kind != KFn || len(t.Kids[1].Params) < 2 {
 		return nil, nil, nil, false
+	}
+	// a λ on the left is a redex, but for a tuple literal, the product's introduction (showTuple)
+	if t.Kids[0].Kind == KFn {
+		if _, lit := showTuple(t.Kids[0]); !lit {
+			return nil, nil, nil, false
+		}
 	}
 	if t.Kids[0].Kind == KName && infixOrForm(t.Kids[0].Name) {
 		return nil, nil, nil, false

@@ -1,0 +1,23 @@
+// crypto/des, DECLARED BY HAND. Read off src/crypto/des in the Go 1.27 toolchain (FIPS 46-3, SP 800-67).
+//
+// THE ALGEBRA. DES is a family of permutations E_k of the 64-bit blocks, one per 64-bit key (56 of its bits read): a Feistel
+// network of 16 rounds, so D_k is E_k with the round keys reversed and D_k ∘ E_k = id. Two symmetries follow from its form:
+//   - COMPLEMENTATION: E_{k̄}(x̄) = ¬E_k(x). Complementing the key complements every round key, and each round XORs a round key
+//     into the expanded half-block before its S-boxes, so the S-boxes see the same input and the complement carries through;
+//   - WEAK KEYS: where the 16 round keys are all equal (0101010101010101 among four), reversing them changes nothing, so
+//     D_k = E_k and E_k is an involution, E_k ∘ E_k = id.
+// Triple DES is the composition E_{k3} ∘ D_{k2} ∘ E_{k1} (EDE), so with k1 = k2 = k3 the inner D ∘ E cancels and it is DES:
+// the reason for its form, compatibility with a single key.
+//
+// A key of another length is KeySizeError, a named int whose Error renders it.
+module go/crypto/des {
+    use result
+    pub BlockSize ∈ set { 8 } = host "des.BlockSize" import "crypto/des"
+    pub fn NewCipher(key ∈ Array(0..255)) (result.result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
+        host expr "des.NewCipher(${key})" import "crypto/des"
+    }
+    // three keys of 8 bytes, k1 ‖ k2 ‖ k3
+    pub fn NewTripleDESCipher(key ∈ Array(0..255)) (result.result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
+        host expr "des.NewTripleDESCipher(${key})" import "crypto/des"
+    }
+}

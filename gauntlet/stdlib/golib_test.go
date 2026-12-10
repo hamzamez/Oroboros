@@ -13,6 +13,7 @@ import (
 	"container/ring"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/des"
 	"crypto/ecdh"
 	"crypto/ed25519"
 	"crypto/hkdf"
@@ -2151,6 +2152,41 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// desReference is acceptance/des.oro's expected output: the same sections in Go.
+func desReference() []string {
+	return lines(func(p func(a ...any)) {
+		unhex := func(s string) []byte { b, _ := hex.DecodeString(s); return b }
+		block := func(b cipher.Block, err error) cipher.Block { return b }
+		enc := func(b cipher.Block, x []byte) []byte { e := make([]byte, 8); b.Encrypt(e, x); return e }
+		dec := func(b cipher.Block, x []byte) []byte { d := make([]byte, 8); b.Decrypt(d, x); return d }
+		not8 := func(x []byte) []byte {
+			r := make([]byte, 8)
+			for j := range r {
+				r[j] = 255 ^ x[j]
+			}
+			return r
+		}
+		key, pt := unhex("133457799bbcdff1"), unhex("0123456789abcdef")
+		b := block(des.NewCipher(key))
+		nk := block(des.NewCipher(not8(key)))
+		w := block(des.NewCipher(unhex("0101010101010101")))
+		t1 := block(des.NewTripleDESCipher(unhex("133457799bbcdff1133457799bbcdff1133457799bbcdff1")))
+		t3 := block(des.NewTripleDESCipher(unhex("133457799bbcdff10123456789abcdef0e329232ea6d0d73")))
+		c := enc(b, pt)
+		p(hex.EncodeToString(c), bytes.Equal(dec(b, c), pt))
+		p(bytes.Equal(enc(nk, not8(pt)), not8(c)))
+		p(bytes.Equal(enc(w, enc(w, pt)), pt), bytes.Equal(enc(b, c), pt))
+		short, long := "accepted", "accepted"
+		if _, err := des.NewCipher(unhex("01020304050607")); err != nil {
+			short = "refused"
+		}
+		if _, err := des.NewTripleDESCipher(unhex("0102030405060708090a0b0c0d0e0f1011121314151617")); err != nil {
+			long = "refused"
+		}
+		p(bytes.Equal(enc(t1, pt), c), bytes.Equal(enc(t3, pt), c), bytes.Equal(dec(t3, enc(t3, pt)), pt), short, long)
 	})
 }
 

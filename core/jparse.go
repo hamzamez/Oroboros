@@ -162,7 +162,35 @@ func ReadProgram(src, module, dir, root string) ([]Decl, error) {
 	if err != nil {
 		return nil, err
 	}
-	decls = append(decls, p.interfaceDecls(module != "", marked)...)
+	// THE FILE'S INTERFACE IS WRITTEN ACROSS ITS ITEMS (ADR 0078): its line the first marked definition's, the file's where none is
+	first := map[string]int{}
+	for _, d := range items {
+		if dd, ok := d.(*DefDecl); ok {
+			if _, seen := first[dd.Name]; !seen {
+				first[dd.Name] = LineOf(dd)
+			}
+		}
+	}
+	for _, d := range p.interfaceDecls(module != "", marked) {
+		var names []string
+		switch x := d.(type) {
+		case *PubDecl:
+			names = x.Names
+		case *ExportDecl:
+			names = x.Names
+		}
+		line := 0
+		for _, n := range names {
+			if l := first[n]; l > 0 && (line == 0 || l < line) {
+				line = l
+			}
+		}
+		if line == 0 {
+			line = 1
+		}
+		markLine(d, line)
+		decls = append(decls, d)
+	}
 	decls = append(decls, items...)
 	return decls, nil
 }
@@ -392,7 +420,7 @@ func (p *parser) interfaceDecls(library bool, marked map[string][]string) []Decl
 	return out
 }
 
-func (p *parser) item() ([]Decl, map[string][]string, error) {
+func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 	marked := map[string][]string{}
 	pub, export := false, false
 	// THE MARKERS ARE A SET, each at most once, in either order (ADR 0078):
@@ -1166,6 +1194,7 @@ func (p *parser) setName(n string) string {
 // ---- blocks and statements ----
 
 type stmt struct {
+	line  int    // where it was written
 	kind  string // "bind", "var", "buffer", "map", "expect", "expr"
 	pat   Pat
 	name  string
@@ -1175,7 +1204,7 @@ type stmt struct {
 
 // block reads `{ statements }`: a scope (ADR 0054), folded from its last
 // statement as μ builds today's let, seq, local and the handled bind.
-func (p *parser) block() (Tail, error) {
+func (p *parser) blockUnlined() (Tail, error) {
 	if err := p.expect("{"); err != nil {
 		return nil, err
 	}
@@ -1232,6 +1261,7 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 						call := renameExpr(o.call, map[string]string{o.region: pt.Names[0]})
 						acc = &Local{Binds: []LocalBind{bind}, Body: &Let{Binds: []LetBind{{Pat: &PVar{Name: pt.Names[1]},
 							Value: call}}, Body: body}}
+						markLine(acc, s.line)
 						continue
 					}
 				}
@@ -1267,6 +1297,7 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 				}
 				acc = &TLocal{Binds: []LocalBind{{Name: s.name, Init: init, Buffer: s.kind == "buffer",
 					Place: s.kind == "var" && (freshTable(init) || writesElement(acc, s.name))}}, Body: acc}
+				markLine(acc, s.line)
 				continue
 			}
 			// A STATE BINDER HOLDING A FRESH TABLE IS A BUFFER, in program order
@@ -1297,11 +1328,12 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 				acc = &TMonad{Form: "expect", Items: s.items, Body: acc}
 			}
 		}
+		markLine(acc, s.line)
 	}
 	return acc, nil
 }
 
-func (p *parser) statement() (stmt, error) {
+func (p *parser) statementUnlined() (stmt, error) {
 	t := p.peek()
 	switch {
 	case p.accept("var"):
@@ -1613,7 +1645,7 @@ var opName = map[string]string{"==": "=", "++": "concat", "⇒": ImpliesName, "�
 func (p *parser) expr() (Expr, error) { return p.exprAt(pLowest) }
 
 // tail reads an expression or a jump.
-func (p *parser) tail() (Tail, error) {
+func (p *parser) tailUnlined() (Tail, error) {
 	if p.is("again") {
 		p.next()
 		args, err := p.args()
@@ -1655,7 +1687,7 @@ func (p *parser) tail() (Tail, error) {
 	return p.expr()
 }
 
-func (p *parser) exprAt(min int) (Expr, error) {
+func (p *parser) exprAtUnlined(min int) (Expr, error) {
 	left, err := p.unary()
 	if err != nil {
 		return nil, err
@@ -1812,7 +1844,7 @@ func (p *parser) literal(e Expr) (*big.Int, bool) {
 	return nil, false
 }
 
-func (p *parser) unary() (Expr, error) {
+func (p *parser) unaryUnlined() (Expr, error) {
 	switch {
 	case p.is("-"):
 		p.next()
@@ -2045,7 +2077,7 @@ func (p *parser) args() ([]Expr, error) {
 	return out, p.expect(")")
 }
 
-func (p *parser) primary() (Expr, error) {
+func (p *parser) primaryUnlined() (Expr, error) {
 	t := p.peek()
 	switch t.kind {
 	case tInt:
@@ -2217,7 +2249,7 @@ func (p *parser) qualified(first string) (Expr, error) {
 	return &Var{Name: name, Tag: tag}, nil
 }
 
-func (p *parser) lambda() (Expr, error) {
+func (p *parser) lambdaUnlined() (Expr, error) {
 	// A λ CARRIES ITS CLAIMS (ADR 0051 D1, j.md §2.7): the header a definition
 	// reads, `fn(x ∈ S) (R) where φ ensure ψ { e }`; D gives the claimed λ a
 	// name of its own (lamclaim.go, liftClaimed).
@@ -2232,7 +2264,7 @@ func (p *parser) lambda() (Expr, error) {
 // its rule (ADR 0061): today's (table n f), where a rule that only indexes a
 // table is that table, by η (a table is its own rule, tables.md §2.4), and a
 // rule whose binder is `_` is a fill.
-func (p *parser) array() (Expr, error) {
+func (p *parser) arrayUnlined() (Expr, error) {
 	p.next() // {
 	p.open(true)
 	defer p.close()
@@ -2315,7 +2347,7 @@ func (p *parser) count(hi Expr) Expr {
 
 // ifAny reads `if c { a } else { b }`, whose arms may be tails (ADR 0202): an If when
 // both are expressions, a TIf when one is not. With no `else` the other arm is ().
-func (p *parser) ifAny() (Tail, error) {
+func (p *parser) ifAnyUnlined() (Tail, error) {
 	c, err := p.expr()
 	if err != nil {
 		return nil, err
@@ -2357,7 +2389,7 @@ func jumpingOperand(line int) error {
 // caseAny reads `case { g -> b … }`, the guarded choice (ADR 0056 item 2), or
 // `case e { p -> b … }`, whose arms may be tails (ADR 0076, 0202): a Case or a Cond when
 // every arm is an expression, a TCase or a chain of TIf when one is not.
-func (p *parser) caseAny() (Tail, error) {
+func (p *parser) caseAnyUnlined() (Tail, error) {
 	line := p.peek().line
 	if p.is("{") {
 		p.next()
@@ -2459,7 +2491,7 @@ func (p *parser) caseAny() (Tail, error) {
 }
 
 // loop reads `loop x = e, … { guard -> tail … }` (ADR 0055, 0015).
-func (p *parser) loop() (Expr, error) {
+func (p *parser) loopUnlined() (Expr, error) {
 	l := &Loop{}
 	line := p.peek().line
 	for {
@@ -2663,7 +2695,7 @@ var PlantTryCommaReversed bool
 // binds, try b₁, …, bₙ { e } = try b₁ { try b₂, …, bₙ { e } }: bind is
 // associative (the monad law), so the comma is sequence, each bind seeing the
 // names bound before it, the first failure the result (j.md §2.8).
-func (p *parser) try() (Tail, error) {
+func (p *parser) tryUnlined() (Tail, error) {
 	p.next()
 	var binds [][2]Expr
 	for {
@@ -2737,7 +2769,7 @@ const (
 // mapGraph reads `map { k : v, … }`, a map given by its graph (spec/j.md §2,
 // ADR 0061): Σ₀'s `map` applied to the pairs, each the key applied to its
 // value, today's `(map (k v) …)`.
-func (p *parser) mapGraph() (Expr, error) {
+func (p *parser) mapGraphUnlined() (Expr, error) {
 	p.next() // {
 	p.open(true)
 	defer p.close()
@@ -2772,7 +2804,7 @@ const SepName = "#sep"
 // S and the formula φ, which is what a header states as its `where` and its
 // `ensure` (decl.go, sig). The binder-last form `set { e : x ∈ S }` is
 // replacement (Fraenkel 1922), decided by ADR 0061 and not built.
-func (p *parser) separation() (Expr, error) {
+func (p *parser) separationUnlined() (Expr, error) {
 	p.next() // {
 	p.open(true)
 	defer p.close()
@@ -3068,3 +3100,152 @@ var PlantSelfSetAccepted bool
 // result, as before: a claim `a <= b` over two is of the tuple
 // (TestAnEnsureNamesAComponent).
 var PlantComponentIsTheResult bool
+
+// exprAt is exprAtUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) exprAt(min int) (Expr, error) {
+	line := p.peek().line
+	x, err := p.exprAtUnlined(min)
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// primary is primaryUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) primary() (Expr, error) {
+	line := p.peek().line
+	x, err := p.primaryUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// unary is unaryUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) unary() (Expr, error) {
+	line := p.peek().line
+	x, err := p.unaryUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// tail is tailUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) tail() (Tail, error) {
+	line := p.peek().line
+	x, err := p.tailUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// block is blockUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) block() (Tail, error) {
+	line := p.peek().line
+	x, err := p.blockUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// caseAny is caseAnyUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) caseAny() (Tail, error) {
+	line := p.peek().line
+	x, err := p.caseAnyUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// ifAny is ifAnyUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) ifAny() (Tail, error) {
+	line := p.peek().line
+	x, err := p.ifAnyUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// loop is loopUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) loop() (Expr, error) {
+	line := p.peek().line
+	x, err := p.loopUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// try is tryUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) try() (Tail, error) {
+	line := p.peek().line
+	x, err := p.tryUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// lambda is lambdaUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) lambda() (Expr, error) {
+	line := p.peek().line
+	x, err := p.lambdaUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// array is arrayUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) array() (Expr, error) {
+	line := p.peek().line
+	x, err := p.arrayUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// mapGraph is mapGraphUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) mapGraph() (Expr, error) {
+	line := p.peek().line
+	x, err := p.mapGraphUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// separation is separationUnlined with the line of its first token on what it reads (frontend-research step 1).
+func (p *parser) separation() (Expr, error) {
+	line := p.peek().line
+	x, err := p.separationUnlined()
+	if err == nil {
+		markLine(x, line)
+	}
+	return x, err
+}
+
+// statement is statementUnlined with its line.
+func (p *parser) statement() (stmt, error) {
+	line := p.peek().line
+	s, err := p.statementUnlined()
+	s.line = line
+	return s, err
+}
+
+// item is itemUnlined with its line on each declaration it reads.
+func (p *parser) item() ([]Decl, map[string][]string, error) {
+	line := p.peek().line
+	ds, marked, err := p.itemUnlined()
+	for _, d := range ds {
+		markLine(d, line)
+		fillLines(d, LineOf(d))
+	}
+	return ds, marked, err
+}

@@ -1,5 +1,7 @@
 package core
 
+import "reflect"
+
 // ABSTRACT OROBOROS — docs/spec/abstract.md, ADR 0050.
 //
 // The language is the initial algebra of a many-sorted binding signature Σ, and
@@ -20,6 +22,82 @@ package core
 // pattern names a constructor, and naming is resolution (W1) — it holds the tree
 // as written, and Load decides it, as it does today.
 
+// Pos is where a node was written: the line of its first token (frontend-research step 1). Every node of the trees has
+// one, set by the reader, so a meaning out of the trees can say where; 0 is a node no reader made (a test's, a rewrite's).
+type Pos struct{ Ln int }
+
+// LineOf is the line node n was written at, 0 where none is known.
+func LineOf(n any) int {
+	if l, ok := n.(interface{ pos() *Pos }); ok {
+		return l.pos().Ln
+	}
+	return 0
+}
+
+func (p *Pos) pos() *Pos { return p }
+
+// markLine sets n's line where the reader has not yet: an inner node keeps its own first line. A nil node, an error's, is none.
+func markLine(n any, line int) {
+	if n == nil || line == 0 || PlantLinesUnmarked {
+		return
+	}
+	if v := reflect.ValueOf(n); v.Kind() == reflect.Pointer && v.IsNil() {
+		return
+	}
+	if l, ok := n.(interface{ pos() *Pos }); ok && l.pos().Ln == 0 {
+		l.pos().Ln = line
+	}
+}
+
+// fillLines gives every node under n with no line of its own its nearest written ancestor's: a node the reader synthesizes
+// (an operator's name, a claim's parts, a pattern's binders, `&&`'s And) is written where the node it stands in is. A node
+// with its own first token keeps that line.
+func fillLines(n any, line int) {
+	if PlantLinesUnmarked {
+		return
+	}
+	var walk func(v reflect.Value, line int)
+	walk = func(v reflect.Value, line int) {
+		switch v.Kind() {
+		case reflect.Interface, reflect.Pointer:
+			if v.IsNil() {
+				return
+			}
+			if v.Kind() == reflect.Pointer && v.Type().Elem().Kind() == reflect.Struct {
+				if l, ok := v.Interface().(interface{ pos() *Pos }); ok {
+					if p := l.pos(); p.Ln == 0 {
+						p.Ln = line
+					} else {
+						line = p.Ln
+					}
+				}
+			}
+			walk(v.Elem(), line)
+		case reflect.Struct:
+			if v.Type() == reflect.TypeOf(Term{}) {
+				return
+			}
+			for i := 0; i < v.NumField(); i++ {
+				if f := v.Type().Field(i); f.IsExported() || f.Anonymous {
+					walk(v.Field(i), line)
+				}
+			}
+		case reflect.Slice, reflect.Array:
+			for i := 0; i < v.Len(); i++ {
+				walk(v.Index(i), line)
+			}
+		case reflect.Map:
+			for _, k := range v.MapKeys() {
+				walk(v.MapIndex(k), line)
+			}
+		}
+	}
+	walk(reflect.ValueOf(n), line)
+}
+
+// PlantLinesUnmarked leaves the reader's nodes with no line (markLine, fillLines).
+var PlantLinesUnmarked bool
+
 // Tail is a term that may end a loop's clause: an expression, a back edge, or a
 // binding whose body is a tail.
 type Tail interface{ tailSort() }
@@ -37,6 +115,7 @@ type Pat interface{ patSort() }
 
 // Var is a name: a variable, a definition, an owned name of Σ₀, or a host's.
 type Var struct {
+	Pos
 	Name string
 	// Tag is a name written as a tag, `'c` or `alias.'c`: D spells a tag and a
 	// name alike, and a pattern needs the difference (pattern.go)
@@ -45,7 +124,10 @@ type Var struct {
 
 // Lit is a literal: an integer, a float, a string, a boolean, or an integer past
 // the word, which the reader writes as Horner's form over 10¹⁵ (bigLiteral).
-type Lit struct{ T *Term }
+type Lit struct {
+	Pos
+	T *Term
+}
 
 // Lam is the λ. Its binders are ranging binders (abstract.md §2.2), and its
 // Claim, when one is written, gives their sets, the result's set and the pre-
@@ -53,6 +135,7 @@ type Lit struct{ T *Term }
 // a definition claims). With no claim a binder has no set, which is no claim,
 // not V (settypes §10).
 type Lam struct {
+	Pos
 	Params []string
 	Body   Expr
 	Claim  *Claim
@@ -84,6 +167,7 @@ type Lam struct {
 // α-equivalent to the λ's, and At where the claim was written: both are what D
 // needs to give today's forms back, and neither is meaning.
 type Claim struct {
+	Pos
 	Params []ClaimParam
 	Result Expr
 	Pre    Expr
@@ -102,6 +186,7 @@ type Claim struct {
 // ClaimParam is one parameter's set, its mode, and the claim's name for it. The
 // name is "" for a parameter given only its set, positionally.
 type ClaimParam struct {
+	Pos
 	Name string
 	Set  Expr
 	Mode Mode
@@ -123,6 +208,7 @@ const (
 // `tuple` is one of Σ₀'s names (abstract.md §1.3), the product former, and D
 // realizes its definition, the Church tuple.
 type Apply struct {
+	Pos
 	Fn   Expr
 	Args []Expr
 }
@@ -131,16 +217,21 @@ type Apply struct {
 // Today's notation does not mark it, so μ never builds one: whether `(t i)`
 // indexes data is known only once t's value is, after reduction. A rendering
 // that marks data application builds it, and D reads it as application.
-type Index struct{ Table, At Expr }
+type Index struct {
+	Pos
+	Table, At Expr
+}
 
 // Let binds definitional binders in sequence around an expression.
 type Let struct {
+	Pos
 	Binds []LetBind
 	Body  Expr
 }
 
 // LetBind is one binder of a let: a name, `_`, or a tuple of names.
 type LetBind struct {
+	Pos
 	Pat   Pat
 	Value Expr
 }
@@ -148,12 +239,14 @@ type LetBind struct {
 // Case is the one eliminator of a sum (ADR 0050, decision 5). Its patterns
 // name constructors, so they are kept as written and resolved in Load.
 type Case struct {
+	Pos
 	Scrut Expr
 	Arms  []CaseArm
 }
 
 // CaseArm is a pattern, as written, and its body.
 type CaseArm struct {
+	Pos
 	Pat  Expr
 	Body Expr
 }
@@ -163,6 +256,7 @@ type CaseArm struct {
 // (match.md): Match marks the spelling, and Vars are then the names the
 // scrutinees became.
 type Loop struct {
+	Pos
 	Vars  []string
 	Inits []Expr
 	Arms  []LoopArm
@@ -177,6 +271,7 @@ type Loop struct {
 // clause has one pattern per state variable and an optional When. Else is the
 // last arm, which tests nothing (W4).
 type LoopArm struct {
+	Pos
 	Guard Expr
 	Pats  []Pat
 	When  Expr
@@ -187,6 +282,7 @@ type LoopArm struct {
 // Local is a scope of local state (ADR 0047): each binder is a buffer, decided
 // by its initializer's form, or a cell.
 type Local struct {
+	Pos
 	Binds []LocalBind
 	Body  Expr
 }
@@ -196,6 +292,7 @@ type Local struct {
 // cell a state binder. In program order (ADR 0052, spec/local.md §2.1) a buffer
 // is a state binder whose value is a table, a Place, written by Write.
 type LocalBind struct {
+	Pos
 	Name   string
 	Init   Expr
 	Buffer bool
@@ -208,6 +305,7 @@ type LocalBind struct {
 // assignment when there are several. One place with no index is a cell's write
 // or a buffer's whole value.
 type Write struct {
+	Pos
 	Places []Place
 	Values []Expr
 }
@@ -216,6 +314,7 @@ type Write struct {
 // `b[i]`, or a component of a record of a table of tuples `b[i][j]`; Path is the
 // record's component it names there, `p.l.m`, the others' values kept.
 type Place struct {
+	Pos
 	Name string
 	At   []Expr
 	Path []string
@@ -224,6 +323,7 @@ type Place struct {
 // BuildMap is a scoped map buffer, `(build-map m cap … body)`: local state whose
 // initializer is an empty map of a capacity (maps.md).
 type BuildMap struct {
+	Pos
 	Names []string
 	Caps  []Expr
 	Body  Expr
@@ -235,6 +335,7 @@ type BuildMap struct {
 // The is a claim: e's value lies in S (abstract.md §2.4). It is carried to the
 // logic as today's ascription and erased at emission (ADR 0037's pattern).
 type The struct {
+	Pos
 	Set, E Expr
 	// Name is the binder a block's `b ∈ S = e` claims S of; "" for an
 	// ascription the compiler writes. A named claim is an obligation (D).
@@ -244,36 +345,56 @@ type The struct {
 // EmptyList is `()` where a parameter list may be empty and the form around it
 // is still read as a term: a top-level `(def f () body)` or `(sig f () …)`,
 // until declarations have their own sort.
-type EmptyList struct{}
+type EmptyList struct{ Pos }
 
 // ---- Derived operators (abstract.md §2.7): each is an equation over the
 // primitives, kept because it names a law ----
 
 // If is 𝔹's eliminator.
-type If struct{ C, A, B Expr }
+type If struct {
+	Pos
+	C, A, B Expr
+}
 
 // And, Or and Not are the connectives as 𝔹's eliminator.
-type And struct{ Xs []Expr }
-type Or struct{ Xs []Expr }
-type Not struct{ X Expr }
+type And struct {
+	Pos
+	Xs []Expr
+}
+type Or struct {
+	Pos
+	Xs []Expr
+}
+type Not struct {
+	Pos
+	X Expr
+}
 
 // Cond is guarded choice: the first true guard selects its body, and the last
 // guard is else.
-type Cond struct{ Arms []CondArm }
+type Cond struct {
+	Pos
+	Arms []CondArm
+}
 
 // CondArm is a guard, absent for else, and its body.
 type CondArm struct {
+	Pos
 	Guard Expr
 	Body  Expr
 }
 
 // Seq is sequencing: a binding whose name is discarded (ADR 0010).
-type Seq struct{ Xs []Expr }
+type Seq struct {
+	Pos
+	Xs []Expr
+}
 
 // Monad is `try` or `expect`, the exception monad's bind and its give-up
 // (ADR 0040). Items are the pattern, the value and `expect`'s reason, as
 // written; Load checks their arity and resolves the pattern.
 type Monad struct {
+	Pos
 	Form  string
 	Items []Expr
 	Body  Expr
@@ -283,10 +404,14 @@ type Monad struct {
 
 // Again is the back edge, with one argument per state variable of the nearest
 // loop.
-type Again struct{ Args []Expr }
+type Again struct {
+	Pos
+	Args []Expr
+}
 
 // TLet is a let whose body is a tail.
 type TLet struct {
+	Pos
 	Binds []LetBind
 	Body  Tail
 }
@@ -294,18 +419,21 @@ type TLet struct {
 // TLocal is a local whose body is a tail: a `var` around a jump (ADR 0205 item 4). Its scope is one pass of the block, and
 // what a jump hands on is read from it before the scope ends.
 type TLocal struct {
+	Pos
 	Binds []LocalBind
 	Body  Tail
 }
 
 // TSeq is a sequence whose last term is a tail.
 type TSeq struct {
+	Pos
 	Xs   []Expr
 	Last Tail
 }
 
 // TMonad is a `try` or `expect` whose success arm is a tail (ADR 0041).
 type TMonad struct {
+	Pos
 	Form  string
 	Items []Expr
 	Body  Tail
@@ -317,6 +445,7 @@ type TMonad struct {
 // case in a tail with every arm a tail is a tail. A case whose arms are all
 // expressions stays a Case.
 type TCase struct {
+	Pos
 	Scrut Expr
 	Arms  []TCaseArm
 }
@@ -325,12 +454,14 @@ type TCase struct {
 // choice's link (ADR 0202): 𝔹 = 1 + 1 is a sum, so its eliminator in a tail is a tail
 // when its arms are.
 type TIf struct {
+	Pos
 	C    Expr
 	A, B Tail
 }
 
 // TCaseArm is a pattern, as written, and its body, a tail.
 type TCaseArm struct {
+	Pos
 	Pat  Expr
 	Body Tail
 }
@@ -339,10 +470,19 @@ type TCaseArm struct {
 
 // PVar binds a name; PWild binds nothing; PTuple binds a product's components;
 // PLit tests a literal, an integer or a boolean (match.md §2).
-type PVar struct{ Name string }
+type PVar struct {
+	Pos
+	Name string
+}
 type PWild struct{}
-type PTuple struct{ Names []string }
-type PLit struct{ T *Term }
+type PTuple struct {
+	Pos
+	Names []string
+}
+type PLit struct {
+	Pos
+	T *Term
+}
 
 func (*Var) tailSort()       {}
 func (*Lit) tailSort()       {}
@@ -407,6 +547,7 @@ type Decl interface{ declSort() }
 // DefDecl binds a name to a value. A definition is a named λ (ADR 0051, D1): its
 // claims are its λ's, and a constant is a name bound to any other value.
 type DefDecl struct {
+	Pos
 	Name  string
 	Value Expr
 	At    int
@@ -420,6 +561,7 @@ type DefDecl struct {
 // text, the host clauses (import, lib, checked, jump), and the markers the
 // declaration states of the operation (pure, index, variadic).
 type HostBody struct {
+	Pos
 	Kind     string
 	Template string
 	Clauses  []Expr
@@ -444,6 +586,7 @@ type HostBody struct {
 // its arity. Today's notation allows it and Load decides it; no program in the
 // corpus writes one (abstract1b-2026-10-11).
 type ClaimDecl struct {
+	Pos
 	Name  string
 	Claim *Claim
 }
@@ -451,6 +594,7 @@ type ClaimDecl struct {
 // VariantDecl declares a closed sum: its name, its type parameters, ranging over
 // sets of values, and its constructors and role markers in the order written.
 type VariantDecl struct {
+	Pos
 	Name   string
 	Params []string
 	Items  []VariantItem
@@ -460,6 +604,7 @@ type VariantDecl struct {
 // VariantItem is a constructor, with its payload's set or none, or a role
 // marker: `success` naming a constructor, or `relevant` (errors.md §2).
 type VariantItem struct {
+	Pos
 	Ctor     string
 	Payload  Expr
 	Success  string
@@ -470,10 +615,12 @@ type VariantItem struct {
 // reader owns or Load refuses — a target fragment `provides`, or `prim` and
 // `target`, which a program may not write — kept as written.
 type ModuleDecl struct {
+	Pos
 	Path string
 	At   int
 }
 type UseDecl struct {
+	Pos
 	Path, As string
 	At       int
 }
@@ -482,20 +629,24 @@ type UseDecl struct {
 // ExportDecl its entry points, the names the build compiles into host functions.
 // Two relations: resolution reads the first, the build the second.
 type PubDecl struct {
+	Pos
 	Names []string
 	At    int
 }
 type ExportDecl struct {
+	Pos
 	Names []string
 	At    int
 }
 type ForeignDecl struct {
+	Pos
 	E  Expr
 	At int
 }
 
 // TermDecl is a top-level term that is no declaration.
 type TermDecl struct {
+	Pos
 	E  Expr
 	At int
 }

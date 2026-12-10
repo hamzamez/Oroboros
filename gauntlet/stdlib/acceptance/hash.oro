@@ -11,6 +11,8 @@
 //             Reset returns it to s₀
 //   adler     Checksum(ε) = 1, and the action's pair
 //   fnv       each width and form, Size bytes of Sum
+//   affine    a CRC is affine over GF(2): crc(x ⊕ y) = crc(x) ⊕ crc(y) ⊕ crc(0ⁿ) for |x| = |y| = n, for IEEE's polynomial and
+//             Castagnoli's, on 64 lengths; and crc(0ⁿ) ≠ 0 for n ≥ 1, so it is not linear: 0xFFFFFFFF's conditioning the shift
 use go
 use go/hash
 use go/hash/Hash as h
@@ -23,6 +25,14 @@ use go/hash/fnv
 use go/fmt
 
 fn bytes(s) { utf8_encode(s) }
+
+// crc(x ⊕ y) ⊕ crc(x) ⊕ crc(y) ⊕ crc(0ⁿ), zero iff the affine law holds at n
+fn defect(t ∈ crc32.Table, n ∈ 1..64) {
+    x = array { (13 * j + n) % 256 : j ∈ 0..n - 1 }
+    y = array { (7 * j + 3 * n) % 256 : j ∈ 0..n - 1 }
+    crc32.Checksum(array { (13 * j + n) % 256 ⊕ (7 * j + 3 * n) % 256 : j ∈ 0..n - 1 }, t) ⊕ crc32.Checksum(x, t) ⊕
+        crc32.Checksum(y, t) ⊕ crc32.Checksum(array { 0 : j ∈ 0..n - 1 }, t)
+}
 
 fn stream32(w, x, y) {
     ignore(h.Write(w, bytes(x)))
@@ -72,4 +82,13 @@ export fn main() {
     ignore(h.Write(w, bytes(xy)))
     d = { var p := array { 0 : _ ∈ 0..-1 }; h.Sum(w, p); p }
     fmt.Println(len(d), if len(d) > 15 { d[0] + d[15] } else { -1 }, h.Size(w), h.Size(fnv.New128()))
+    // affine
+    ieee = crc32.IEEETable()
+    cast = crc32.MakeTable(crc32.Castagnoli)
+    (holds, shifted) = loop n = 1, k = 0, z = 0 {
+        n > 64 -> (k, z)
+        else -> again(n + 1, if defect(ieee, n) == 0 && defect(cast, n) == 0 { k + 1 } else { k },
+            if crc32.Checksum(array { 0 : j ∈ 0..n - 1 }, ieee) != 0 { z + 1 } else { z })
+    }
+    fmt.Println(holds, shifted)
 }

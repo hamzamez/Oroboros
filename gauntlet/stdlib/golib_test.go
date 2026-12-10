@@ -257,6 +257,26 @@ func hashReference() []string {
 		w.Write(xy)
 		d := w.Sum(nil)
 		p(len(d), int(d[0])+int(d[15]), w.Size(), fnv.New128().Size())
+		// affine: crc(x ⊕ y) = crc(x) ⊕ crc(y) ⊕ crc(0ⁿ)
+		defect := func(t *crc32.Table, n int) uint32 {
+			x, y, xy, z := make([]byte, n), make([]byte, n), make([]byte, n), make([]byte, n)
+			for j := range n {
+				x[j], y[j] = byte((13*j+n)%256), byte((7*j+3*n)%256)
+				xy[j] = x[j] ^ y[j]
+			}
+			return crc32.Checksum(xy, t) ^ crc32.Checksum(x, t) ^ crc32.Checksum(y, t) ^ crc32.Checksum(z, t)
+		}
+		ieee, cast := crc32.IEEETable, crc32.MakeTable(crc32.Castagnoli)
+		holds, shifted := 0, 0
+		for n := 1; n <= 64; n++ {
+			if defect(ieee, n) == 0 && defect(cast, n) == 0 {
+				holds++
+			}
+			if crc32.Checksum(make([]byte, n), ieee) != 0 {
+				shifted++
+			}
+		}
+		p(holds, shifted)
 	})
 }
 

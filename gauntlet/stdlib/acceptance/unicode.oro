@@ -9,6 +9,8 @@
 //   cases    ToUpper idempotent, To(c, ·) the mapping c and U+FFFD off the three
 //   fold     SimpleFold a permutation whose cycle through 'k' is {K, k, U+212A}
 //   special  Turkish's dotted capital I
+//   partition General_Category over every scalar: the majors L, M, N, P, S, Z, C pairwise disjoint (no scalar in two), how
+//            many they cover, and each of L, M, N the union of its minors exactly
 use go
 use go/unicode as u
 use go/unicode/SpecialCase as sc
@@ -16,6 +18,13 @@ use go/fmt
 
 fn count(lo, hi, p) {
     loop r = lo, n = 0 { r > hi -> n; else -> again(r + 1, if p(r) { n + 1 } else { n }) }
+}
+
+// how many of the seven major categories hold r
+fn maj(r ∈ 0..1114111) (0..7) {
+    (if u.Is(u.L(), r) { 1 } else { 0 }) + (if u.Is(u.M(), r) { 1 } else { 0 }) + (if u.Is(u.N(), r) { 1 } else { 0 }) +
+        (if u.Is(u.P(), r) { 1 } else { 0 }) + (if u.Is(u.S(), r) { 1 } else { 0 }) + (if u.Is(u.Z(), r) { 1 } else { 0 }) +
+        (if u.Is(u.C(), r) { 1 } else { 0 })
 }
 
 export fn main() {
@@ -34,4 +43,10 @@ export fn main() {
     fmt.Println(k1, k2, k3, u.SimpleFold(-1))
     fmt.Println(sc.ToUpper(u.TurkishCase(), 105), sc.ToLower(u.AzeriCase(), 73), sc.ToTitle(u.TurkishCase(), 97))
     fmt.Println(u.MaxRune, u.ReplacementChar, u.MaxASCII, u.MaxLatin1, u.MaxCase, u.UpperLower, u.Version())
+    // partition
+    top = 1114111
+    fmt.Println(count(0, top, fn(r) { maj(r) > 1 }), count(0, top, fn(r) { maj(r) == 1 }))
+    fmt.Println(count(0, top, fn(r) { u.Is(u.L(), r) != (u.Is(u.Lu(), r) || u.Is(u.Ll(), r) || u.Is(u.Lt(), r) || u.Is(u.Lm(), r) || u.Is(u.Lo(), r)) }),
+        count(0, top, fn(r) { u.Is(u.M(), r) != (u.Is(u.Mn(), r) || u.Is(u.Mc(), r) || u.Is(u.Me(), r)) }),
+        count(0, top, fn(r) { u.Is(u.N(), r) != (u.Is(u.Nd(), r) || u.Is(u.Nl(), r) || u.Is(u.No(), r)) }))
 }

@@ -480,6 +480,24 @@ func unicodeReference() []string {
 		p(k1, k2, k3, unicode.SimpleFold(-1))
 		p(unicode.TurkishCase.ToUpper(105), unicode.AzeriCase.ToLower(73), unicode.TurkishCase.ToTitle(97))
 		p(unicode.MaxRune, unicode.ReplacementChar, unicode.MaxASCII, unicode.MaxLatin1, unicode.MaxCase, unicode.UpperLower, unicode.Version)
+		// partition: General_Category's majors over every scalar
+		maj := func(r rune) int {
+			n := 0
+			for _, t := range []*unicode.RangeTable{unicode.L, unicode.M, unicode.N, unicode.P, unicode.S, unicode.Z, unicode.C} {
+				if unicode.Is(t, r) {
+					n++
+				}
+			}
+			return n
+		}
+		any := func(r rune, ts ...*unicode.RangeTable) bool { return unicode.IsOneOf(ts, r) }
+		top := rune(1114111)
+		p(count(0, top, func(r rune) bool { return maj(r) > 1 }), count(0, top, func(r rune) bool { return maj(r) == 1 }))
+		p(count(0, top, func(r rune) bool {
+			return unicode.Is(unicode.L, r) != any(r, unicode.Lu, unicode.Ll, unicode.Lt, unicode.Lm, unicode.Lo)
+		}),
+			count(0, top, func(r rune) bool { return unicode.Is(unicode.M, r) != any(r, unicode.Mn, unicode.Mc, unicode.Me) }),
+			count(0, top, func(r rune) bool { return unicode.Is(unicode.N, r) != any(r, unicode.Nd, unicode.Nl, unicode.No) }))
 	})
 }
 

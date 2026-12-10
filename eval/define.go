@@ -59,7 +59,7 @@ func claimsBy(sig *core.Sig, unfold func(string) string) bool {
 	if sig == nil || sig.Derived {
 		return false
 	}
-	if sig.Stated() != nil || sig.ResultRange != nil {
+	if sig.Stated() != nil {
 		return true
 	}
 	for _, p := range sig.Params {

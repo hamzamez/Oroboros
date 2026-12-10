@@ -102,31 +102,13 @@ type Sig struct {
 	// binds them, whatever Ensures becomes when a sum or a record is flattened: the
 	// caller's fact (ensured.go).
 	Claim *Term
-	// ResultRange is the conjunct of Ensures that the RESULT'S RANGE
-	// contributed, kept apart because whether it is a contract depends on the
-	// target (ADR 0026): `(int 0 (pow 2 60))` is a word on Go, where the body
-	// must establish it, and arbitrary precision on JavaScript, where it is a
-	// representation declaration and the interval domain cannot bound the value
-	// at all. Stated returns Ensures without it.
-	ResultRange *Term
 	// Derived is a restricted definition's header (core/segdef.go): it states premises,
 	// owed at its calls, and nothing of its own to decide, its claims being its original's.
 	Derived bool
 }
 
-// Stated is the postcondition the author wrote, without the conjunct the
-// result's range contributed.
-func (s *Sig) Stated() *Term {
-	switch {
-	case s.ResultRange == nil:
-		return s.Ensures
-	case s.Ensures == s.ResultRange:
-		return nil
-	case s.Ensures != nil && s.Ensures.Kind == KApp && len(s.Ensures.Kids) == 4 && s.Ensures.Kids[2] == s.ResultRange:
-		return s.Ensures.Kids[1]
-	}
-	return s.Ensures
-}
+// Stated is the postcondition the author wrote, the `ensure`.
+func (s *Sig) Stated() *Term { return s.Ensures }
 
 type SigParam struct {
 	Name, Type string
@@ -583,59 +565,12 @@ func toForm(t *Term) (Form, error) {
 				}
 			}
 		}
-		// AND THE RESULT'S RANGE IS THE DUAL — a GUARANTEE, desugaring into the
-		// `ensures` it means, exactly as a parameter's range desugars into its
-		// `where`. postconditions.md's algebra is a swap and this is that swap:
-		// `result : (int LO HI)` is `(and (<= LO result) (<= result HI))`.
-		//
-		// Without it a range in the result position is a declaration NOBODY
-		// CHECKS. `(sig sq ((n (int 0 100))) (int 0 5))` is false — the body
-		// reaches 10000 — and it was accepted in silence, while the same claim
-		// written as an `ensures` was refused with the interval that disproves
-		// it. A claim that is quietly ignored is worse than one that is refused,
-		// and the machinery that refuses it already existed.
-		//
-		// It rides on postconditions.md's table: assumed on a prim, and CHECKED
-		// against the body on every definition, exported or not (ADR 0072,
-		// ir.CheckClaim), since a header is a claim whether or not reduction
-		// removes the boundary.
-		//
-		// This must run BEFORE the `result`-name check below, or a signature
-		// with a ranged result and a parameter called `result` would mean two
-		// things and the checker would silently pick one.
-		//
-		// EVERY HALF OF THE RESULT'S RANGE INSIDE THE WORD IS A GUARANTEE
-		// (resultclaim-2026-11-02). S = [a, b] is the meet of two half-spaces,
-		// [a, +∞) ∩ (−∞, b], so `result ∈ S` is the conjunction of their claims,
-		// and each one whose end is inside the word is decided at the
-		// definition on the facts (ADR 0072), as a parameter's is assumed at
-		// it: the dual. An end past the word is ADR 0029's, enforced at run
-		// time on the representation above the word through α.
-		//
-		// This read only a word range's two ends, as "a REPRESENTATION
-		// declaration and not a contract" above it, because the term analysis
-		// reported a bignum as [−∞, +∞]. The IR's domain is over ℤ̄ and keeps a
-		// finite end beside an infinite one, so the premise is false, and the
-		// rule it justified left `Nat` and `10..` on a result decided by
-		// nothing (ADR 0029 item 2: α of them is ℤ, enforced nowhere):
-		// `fn h(y ∈ -5..5) (Nat) { y }` returned −5.
-		//
-		// This runs as the file is READ, before any target is known, so "the
-		// word" here is int64's, the widest any target declares (ADR 0026).
-		//
-		// EVERY FINITE END, past the word included (ADR 0179): a result's set is
-		// a CLAIM, and half of a claim is an obligation not checked, where half
-		// of a premise is a weaker assumption. Read as a premise, its end past
-		// int64 was dropped and decided by nothing: `fn h(n ∈ Nat) (0..2^80)
-		// { n * n }` returned 2⁸² at h(2⁴¹).
-		if c := rangeClaim(sig.Result, Name(ResultName)); c != nil {
-			sig.ResultRange = c
-			if sig.Ensures == nil {
-				sig.Ensures = c
-			} else {
-				sig.Ensures = conj(sig.Ensures, c)
-			}
-		}
+		// THE RESULT'S RANGE IS A CLAIM, the dual of a parameter's premise, and it is the evaluator's:
+		// a declared result is decided at its definition against its set, every finite end, past the
+		// word included (ADR 0072, 0179), and a call's result has its declared set as a fact. The
+		// reader conjoined the range into Ensures as well (ResultRange), a second statement of one
+		// claim: cut to its lower end, nothing changed, the evaluator reading the set itself
+		// (owedsweep-2026-12-10). So it is stated once.
 		// `result` NAMES THE RESULT in a postcondition, so a parameter may not
 		// take the name — otherwise `(ensures (< i result))` would mean two
 		// things and the checker would silently pick one. The same refusal
@@ -1814,9 +1749,10 @@ func rangeClaim(ty string, n *Term) *Term {
 	return out
 }
 
-// PlantResultEndsDropped reads a result's set as a premise, its ends past int64
-// dropped: `(0..2^80)` claims only 0 <= result, and h(2⁴¹) returns 2⁸²
-// (TestAClaimAboveTheWordIsDecided).
+// PlantResultEndsDropped reads a range claimed of a name as a premise, its ends past
+// int64 dropped: an arrow's codomain `(0..2^80)` claims only 0 <= g(u), and a λ
+// answering 5·2⁷⁸ is accepted where it is owed (TestAnArrowsCodomainPastTheWordIsOwed).
+// A result's set was read so too until the evaluator alone decided it (owedsweep).
 var PlantResultEndsDropped bool
 
 func showEndpoint(v *big.Int) string {

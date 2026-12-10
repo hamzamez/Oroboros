@@ -45,3 +45,21 @@ func TestALoopWhoseExitsAreInfeasibleNeverYields(t *testing.T) {
 		t.Error("ir.PlantNeverIsTop: the product is still in the word, so this test cannot see the rule")
 	}
 }
+
+// AN ARROW'S CODOMAIN IS A CLAIM, EVERY END PAST THE WORD INCLUDED (ADR 0178, 0179): `g ∈ fn(x ∈ 0..9) (0..2^80) pure` owes
+// ∀ x ∈ 0..9 : g(x) <= 2⁸⁰ at the call, and a λ answering 5·2⁷⁸ at 5 breaks it. Planted: core.PlantResultEndsDropped reads the
+// range as a premise, its end past int64 dropped, and the call is accepted. (A result's set was read by the same function until
+// the evaluator alone decided it, owedsweep-2026-12-10.)
+func TestAnArrowsCodomainPastTheWordIsOwed(t *testing.T) {
+	const src = "use io\n\nfn apply(g ∈ fn(x ∈ 0..9) (0..2^80) pure, n ∈ 0..9) (Int) { g(n) }\n\n" +
+		"export fn main(n ∈ 0..9) {\n    io.print_line(decimal(apply(fn(x) { x * 2^78 }, n)))\n}\n"
+	if _, err := onGo(t, src); !says(err, "apply requires g(5) <= 1208925819614629174706176, which is false") {
+		t.Fatalf("a λ past its arrow's codomain: want it refused, got %v", err)
+	}
+	core.PlantResultEndsDropped = true
+	_, err := onGo(t, src)
+	core.PlantResultEndsDropped = false
+	if err != nil {
+		t.Errorf("core.PlantResultEndsDropped: still refused, so this test cannot see the end past the word: %v", err)
+	}
+}

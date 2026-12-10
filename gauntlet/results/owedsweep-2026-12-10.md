@@ -55,10 +55,17 @@ declaration's copy is deleted, and the fault moved to the prover's rule, where b
   gives were read by nothing there. A loop whose one exit its own facts make infeasible, `else -> i` with i >= 0 throughout,
   is known never to yield by the intervals alone, and under the fault k · 10¹² leaves the word, held in ℤ on Go
   (TestALoopWhoseExitsAreInfeasibleNeverYields).
-- **ResultEndsDropped**: a second statement of one claim. The reader conjoins a result's range into `Ensures`
+- **ResultEndsDropped**: a second statement of one claim. The reader conjoined a result's range into `Ensures`
   (`ResultRange`), and the evaluator decides the result against its declared set itself: `fn h(n ∈ 0..2^41) (0..2^80)
-  { n * n }` is refused in the same words with the reader's conjunct cut to its lower end. Its removal is owed, `rangeClaim`
-  being shared with an arrow's codomain.
+  { n * n }` was refused in the same words with the reader's conjunct cut to its lower end. **Removed**, the conjunct and
+  `ResultRange` (`Stated` is `Ensures`): the corpus byte-identical with its counts, a false claim past the word and one inside
+  it refused, a true one a caller indexes by proven. The fault now switches `rangeClaim`'s other use, an arrow's codomain,
+  and is witnessed there: `g ∈ fn(x ∈ 0..9) (0..2^80) pure` given a λ answering 5·2⁷⁸ is refused, and accepted under it
+  (TestAnArrowsCodomainPastTheWordIsOwed).
+- **MapLengthNoUse**: a map's length is a use (W7), an insert of a new key changing it. The evaluator never writes a read of
+  the version an insert consumed, P3 refusing it first, so the verifier's rule, an independent check of what the evaluator
+  writes, is witnessed on IR text: a map's length after one insert, mutated to read the consumed version
+  (TestAMapsLengthAfterItsInsertIsAUse).
 
 ## Found: windows32's emission baseline has not been run since 11-20
 
@@ -80,14 +87,14 @@ read first.
 | | |
 |---|---|
 | compile time, run time, code size | none changed: emission byte-identical |
-| compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset) |
+| compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset), −35 (the result's range stated once) |
 | test lines | four witness tests (+130), the witnesses table +6 |
 | refusals changed | none |
-| faults | the owed list 40 → 30: five witnessed by their own tests, four directly, one moved to where its law is decided; 1 new, `PlantUnknownPlantSkipped` |
+| faults | the owed list 40 → 28: five witnessed by their own tests, six directly, one moved to where its law is decided; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed
 
-The 30: 19 whose named test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
+The 28: 17 whose named test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
 - `alloc`, `build` and `set` declare length postconditions (`lenEquals`) the evaluator assumes, and the prover equates the
   same lengths for `OSet` and `OBuild` itself: perhaps one law stated twice each, as `insert`'s was; each to be probed with

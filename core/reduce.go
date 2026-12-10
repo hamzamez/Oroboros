@@ -2419,7 +2419,6 @@ func (m *Module) qualifySig(sig *Sig) *Sig {
 	out.Written = q(sig.Written, map[string]bool{})
 	out.Ensures = q(sig.Ensures, map[string]bool{})
 	out.Claim = q(sig.Claim, map[string]bool{})
-	out.ResultRange = q(sig.ResultRange, map[string]bool{})
 	return &out
 }
 

@@ -409,8 +409,16 @@ var PlantBoundaryTableUnasked bool
 
 // Added is what b counts beyond a: the representations' terms, b being a's function after them. What b leaves unproven is the
 // terms' (a's own operations a verdict decided elsewhere, factor-research §2), so the operations added are proven but those.
+// THE TERMS' OPERATIONS, NOT THE DIFFERENCE: a representation also absorbs operations of the program's (i686's double word
+// takes a 64-bit one into its expansion), which its node already counts, so b.Ops − a.Ops undercounted the terms and went
+// negative: windows32's runtime read "10 of 5" and "3 of −3" (owedsweep-2026-12-10). The terms' are b's term operations beyond
+// a's, which only grow. PlantAddedByDifference counts the difference again.
 func (b *Legality) Added(a *Legality) Legality {
-	d := Legality{Ops: b.Ops - a.Ops, TermCounted: b.TermCounted - a.TermCounted, Trapped: b.Trapped - a.Trapped,
+	ops := b.TermCounted - a.TermCounted
+	if PlantAddedByDifference {
+		ops = b.Ops - a.Ops
+	}
+	d := Legality{Ops: ops, TermCounted: b.TermCounted - a.TermCounted, Trapped: b.Trapped - a.Trapped,
 		Closed: b.Closed - a.Closed, Loops: b.Loops - a.Loops, Halts: b.Halts - a.Halts, Sizes: b.Sizes - a.Sizes}
 	d.Proven = d.Ops - d.Trapped - d.Closed - (b.Ops - b.Proven - b.Trapped - b.Closed)
 	// a representation's terms have no node of the program's text: what b adds is counted per instance (5(c)), d carrying no node
@@ -443,3 +451,6 @@ func andNodes(a, b map[int]bool) map[int]bool {
 	}
 	return out
 }
+
+// PlantAddedByDifference counts what the representations add as b.Ops − a.Ops, as before (Added).
+var PlantAddedByDifference bool

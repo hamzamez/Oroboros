@@ -1051,7 +1051,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands. **5,285 of 5,287**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,290 of 5,292**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
   **1,212 of 1,296** loops proven to terminate (size-change termination). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of

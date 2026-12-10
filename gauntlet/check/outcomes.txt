@@ -327,7 +327,7 @@
    note: gen-main: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/fnv.oro windows emitted 31bbeaa37c9d2591e0336fa6033a5b194e60b2714e26a2a9beff78d73464eb1a
    note: gen-main: 18 operation(s) or conversion(s) in the unsigned word
-   note: gen-main: 87 of 87 integer operations bounded; 14 of 15 loop(s) proven terminating
+   note: gen-main: 89 of 89 integer operations bounded; 14 of 15 loop(s) proven terminating
 == examples/hash/fnv.oro node emitted d758bc1d87b6305e526d06436db2aee9c9bd387a0e7ddc1899cb8bf995aadaeb
    note: gen-main: 9 of 9 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hello.oro go emitted 76bcc3555602e66bfee3c80e4a58d6021b99ba9309aa00196f63e3b57160a474
@@ -1192,7 +1192,7 @@
    note: gen-main: 106 of 106 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/pe/pe.oro windows emitted f4f506b305fba23c38c3f40d76ac1cf3e03c913bdb0562b8d0802ab45ab9f2f4
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
-   note: gen-main: 187 of 187 integer operations bounded; 47 of 49 loop(s) proven terminating
+   note: gen-main: 190 of 190 integer operations bounded; 47 of 49 loop(s) proven terminating
 == examples/pe/pe.oro node emitted 7d5908d031bf20bf2ff6a7bd0129e8b461637e93ca5b587e76fa9db945cdceaf
    note: gen-main: 105 of 105 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/smooth.oro go refused

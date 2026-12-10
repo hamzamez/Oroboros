@@ -4,8 +4,9 @@ target triple = "i686-pc-windows-msvc"
 
 @.str.0 = private unnamed_addr constant { i64, [6 x i8] } { i64 5, [6 x i8] c"A\09\22\5Cz\00" }, align 8
 
-define nonnull dereferenceable(8) align 8 ptr @gen_run(ptr %v0) #0 {
+define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 0, 1) %v0) #0 {
 entry:
+  %v0.n = trunc i64 %v0 to i32
   ret ptr @.str.0
 }
 

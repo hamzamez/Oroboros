@@ -114,12 +114,32 @@ wrong program is not deleted for want of a program that shows it; each stays, ow
 kept as the only statement of their law, that is the owed list: fifteen rules no program of the project exercises, which
 is what the census now says of each.
 
-## Found: windows32's emission baseline has not been run since 11-20
+## windows32 run again: its baseline the evaluator's, and a count that read more proven than counted
 
-`gauntlet/check/windows32/`, the second tier's baseline (ADR 0122), was last written on 11-20, before the rewrite: wndproc-win's
-windows32 emission today differs from it in names and constants. `-tier2`, which compares against it, has not run in three
-weeks and would fail. A path nothing runs is a path nothing checks: the tier is owed a run and an accept, its differences each
-read first.
+`gauntlet/check/windows32/`, the second tier's baseline (ADR 0122), was last written on 11-20, before the rewrite, though
+`-tier2` is to run "at each assessment and before accepting a change to the LLVM layer, lib/rt or windows32's targets": five
+assessments and step 5's switch passed without it. Run now:
+- **its differential**, every case built and run on windows32: four failed, none a wrong answer. Three are windows' own
+  documented gaps the skips named for `windows` alone (a table of integers past the word on the LLVM layer, ADR 0189 item 6:
+  table-past-word's trap, table-eq's refusal; pow-big's fixed-limb result at a kept export), now named for windows32 too; the
+  fourth a gain, map-keys proven where its `checked:` said a trap;
+- **its emission**: 213 changes against the old compiler's baseline, none newly refused, `pe` newly emitted; and a count
+  that read **"2681 of 2680"**, the runtime `lib/rt/i686.oro`'s entries "10 of 5" and "3 of −3".
+
+**The count is a quotient, so no more is proven than counted** (5(c)), and two rules broke it:
+1. What the representations add was taken as b.Ops − a.Ops, b the function after them. A representation also absorbs an
+   operation of the program's (i686's double word takes a 64-bit one into its expansion), which its node already counts, so the
+   difference undercounted the terms and went negative. What they add is their terms' operations, b.TermCounted −
+   a.TermCounted, which only grows (`Legality.Added`; planted, `ir.PlantAddedByDifference`).
+2. A kept definition whose unproven instances are counted proven, to be decided with their word (ADR 0033, 0103), kept its
+   nodes unproven, and the entry it is first counted at read the instances proven and the nodes not. A node is proven iff every
+   instance is, so where every instance is counted proven every node is (eval/compile.go; planted, `eval.PlantNodesUnraised`).
+TestNoMoreIsProvenThanCounted holds 0 <= P <= N at every entry of the runtime, and sees each fault break it. On the first
+tier the fix moved two counts, both on windows and both by operations the difference had hidden, every one proven: `fnv` 87
+→ 89, `pe` +3; the program's total 5,285 of 5,287 → 5,290 of 5,292. windows32 reads 2,692 of 2,692.
+
+Accepted on that evidence, the first tier's two counts and windows32's baseline: the answers (its differential 113 of 113),
+the outcomes (none lost), the proofs (consistent). Its run time on windows32 is not measured, owed.
 
 ## Not reached in the experiment's time
 
@@ -136,7 +156,7 @@ read first.
 | compile time, run time, code size | none changed: emission byte-identical |
 | compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset), −35 (the result's range stated once) |
 | test lines | four witness tests (+130), the witnesses table +6 |
-| refusals changed | none |
+| refusals changed | none; windows32: `pe` newly emitted |
 | faults | the owed list 40 → 15: five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed

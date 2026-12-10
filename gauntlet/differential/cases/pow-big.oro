@@ -8,6 +8,7 @@
 //
 // prints: string
 // skip: windows because "an integer operation is a trap, not a proof"
+// skip: windows32 because "an integer operation is a trap, not a proof"
 // (the fixed limbs' fit at calc's claim above the word: built without -checked
 // every operation is proven and the answers are these, and -checked traps the
 // fit instead; owed, bookfindings-2026-12-06. Its sizes, refused until then,

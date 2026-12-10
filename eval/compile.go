@@ -273,6 +273,16 @@ func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (m
 			l := *leg
 			l.Proven += len(l.Unproven)
 			l.Unproven, l.InU = nil, false
+			// AND ITS NODES SAY SO: a node is proven iff every instance is (5(c)), and every instance is counted proven now.
+			// Left as decided, the instances read proven and the nodes not, and the entry this definition is first counted
+			// at read more proven than counted: windows32's runtime, "15 of 10" (owedsweep-2026-12-10). PlantNodesUnraised.
+			if l.Proven >= l.Ops && !PlantNodesUnraised {
+				nodes := make(map[int]bool, len(l.Nodes))
+				for n := range l.Nodes {
+					nodes[n] = true
+				}
+				l.Nodes, l.NodeProven = nodes, l.NodeOps
+			}
 			leg, err = &l, nil
 		}
 		// UNDER -checked A TRAP IS A SITE'S, which the second staging could not find again: such a program is compiled as before
@@ -527,3 +537,6 @@ func andInto(a, b map[int]bool) map[int]bool {
 	}
 	return a
 }
+
+// PlantNodesUnraised leaves a kept definition's nodes as decided where its unproven instances are counted proven (compile.go).
+var PlantNodesUnraised bool

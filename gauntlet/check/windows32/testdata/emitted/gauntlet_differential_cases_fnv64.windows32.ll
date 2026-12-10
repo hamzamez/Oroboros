@@ -5,62 +5,50 @@ target triple = "i686-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
-  %.s6 = alloca i1
-  %.s14 = alloca i32
-  %.s15 = alloca i64
-  %.s35 = alloca i64
+  %.s8 = alloca i32
+  %.s9 = alloca i64
+  %.s29 = alloca i64
   %v0.n = trunc i64 %v0 to i32
-  %v2 = icmp samesign sle i32 0, %v0.n
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v6 = icmp samesign sle i32 %v0.n, 255
-  store i1 %v6, ptr %.s6
-  br label %.join4
-.else3:
-  store i1 false, ptr %.s6
-  br label %.join4
-.join4:
-  %v3 = load i1, ptr %.s6
-  %v12 = or i64 14695, 0
-  %v13 = or i64 1000000000000000, 0
-  %v14 = mul i64 %v12, %v13
-  %v16 = or i64 981039346656037, 0
-  %v17 = add i64 %v14, %v16
-  store i32 0, ptr %.s14
-  store i64 %v17, ptr %.s15
-  br label %.head12
-.head12:
-  %v19 = load i32, ptr %.s14
-  %v20 = load i64, ptr %.s15
-  %v22 = icmp samesign slt i32 %v19, 64
-  br i1 %v22, label %.then17, label %.else18
-.then17:
-  %v25 = add nuw nsw i32 %v19, 1
-  %.w20 = sext i32 %v0.n to i64
-  %v27 = mul i64 %.w20, 31
-  %.w22 = sext i32 %v19 to i64
-  %v29 = mul i64 %.w22, 7
-  %v30 = add i64 %v27, %v29
-  %v31 = mul nuw nsw i32 %v19, %v19
-  %v33 = srem i32 %v31, 13
-  %.w27 = sext i32 %v33 to i64
-  %v34 = add i64 %v30, %.w27
-  %v36 = and i64 %v34, 255
-  %v36.n = trunc i64 %v36 to i32
-  %v37 = or i64 %v20, 0
-  %.w31 = sext i32 %v36.n to i64
-  %v38 = xor i64 %v37, %.w31
-  %v40 = mul i64 %v38, 1099511628211
-  %v41 = or i64 %v40, 0
-  store i32 %v25, ptr %.s14
-  store i64 %v41, ptr %.s15
-  br label %.head12
-.else18:
-  store i64 %v20, ptr %.s35
-  br label %.exit13
-.exit13:
-  %v18 = load i64, ptr %.s35
-  ret i64 %v18
+  %v4 = or i64 14695, 0
+  %v5 = or i64 1000000000000000, 0
+  %v6 = mul i64 %v4, %v5
+  %v8 = or i64 981039346656037, 0
+  %v9 = add i64 %v6, %v8
+  store i32 0, ptr %.s8
+  store i64 %v9, ptr %.s9
+  br label %.head6
+.head6:
+  %v11 = load i32, ptr %.s8
+  %v12 = load i64, ptr %.s9
+  %v14 = icmp samesign slt i32 %v11, 64
+  br i1 %v14, label %.then11, label %.else12
+.then11:
+  %v17 = add nuw nsw i32 %v11, 1
+  %.w14 = sext i32 %v0.n to i64
+  %v19 = mul i64 %.w14, 31
+  %.w16 = sext i32 %v11 to i64
+  %v21 = mul i64 %.w16, 7
+  %v22 = add i64 %v19, %v21
+  %v23 = mul nuw nsw i32 %v11, %v11
+  %v25 = srem i32 %v23, 13
+  %.w21 = sext i32 %v25 to i64
+  %v26 = add i64 %v22, %.w21
+  %v28 = and i64 %v26, 255
+  %v28.n = trunc i64 %v28 to i32
+  %v29 = or i64 %v12, 0
+  %.w25 = sext i32 %v28.n to i64
+  %v30 = xor i64 %v29, %.w25
+  %v32 = mul i64 %v30, 1099511628211
+  %v33 = or i64 %v32, 0
+  store i32 %v17, ptr %.s8
+  store i64 %v33, ptr %.s9
+  br label %.head6
+.else12:
+  store i64 %v12, ptr %.s29
+  br label %.exit7
+.exit7:
+  %v10 = load i64, ptr %.s29
+  ret i64 %v10
 }
 
 attributes #0 = { nounwind "no-builtins" }

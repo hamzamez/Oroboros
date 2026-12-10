@@ -5,6 +5,7 @@
 // entry, d three words.
 //
 // skip: windows because "does not verify|a result is held in arbitrary precision"
+// skip: windows32 because "does not verify|a result is held in arbitrary precision"
 // (a table of integers past the words on windows is a table inside a table, R1's storage, not built; the old compiler's
 // verifier fails first, the evaluator refuses by the rung's reason)
 // inputs: 0 1 2 7 100

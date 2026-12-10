@@ -8744,3 +8744,14 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 1103 runs: 744 emitted, 359 refused; 5285 of 5287 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
 
+
+## 2026-12-10 — on 014a2ac4, with uncommitted changes
+
+**Reason:** the count is a quotient, no more proven than counted: the representations add their terms' operations and a kept definition's nodes follow its instances, fnv and pe on windows counting 2 and 3 operations the difference hid, every one proven; windows32's baseline, unrun since 11-20, the evaluator's: its differential 113 of 113, none newly refused, pe newly emitted, 2692 of 2692 proven; its run time not measured, owed (owedsweep-2026-12-10)
+
+1103 runs: 744 emitted, 359 refused; 5290 of 5292 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+2 change(s):
+
+- compiler output changed — `examples/hash/fnv.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`

@@ -3,6 +3,7 @@
 // size (item 6) and traps under -checked, which a skip is built with.
 // opaque
 // skip: windows because "exit status 0xc000001d"
+// skip: windows32 because "exit status 0xc000001d"
 // inputs: 0 1 5 9
 // expect: 146326063 72847302 440732388 36978716
 fn run(k ∈ 0..9) (Int) {

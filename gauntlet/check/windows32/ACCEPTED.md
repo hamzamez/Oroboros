@@ -263,3 +263,225 @@ The initial compile-time baseline, the minimum of two sweeps.
 - emitted text changed — `examples/native/wndproc-win.oro windows32`
 - emitted text changed — `examples/num/ledger.oro windows32`
 - compiler output changed — `examples/pe/pe.oro windows32`
+
+## 2026-12-10 — on 014a2ac4, with uncommitted changes
+
+**Reason:** the count is a quotient, no more proven than counted: the representations add their terms' operations and a kept definition's nodes follow its instances, fnv and pe on windows counting 2 and 3 operations the difference hid, every one proven; windows32's baseline, unrun since 11-20, the evaluator's: its differential 113 of 113, none newly refused, pe newly emitted, 2692 of 2692 proven; its run time not measured, owed (owedsweep-2026-12-10)
+
+272 runs: 196 emitted, 76 refused; 2692 of 2692 integer operations bounded, 704 of 743 loops proven. compiler pass, differential-windows32 pass, tooling pass.
+
+213 change(s), 2 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/big/fact-limbs.oro windows32`
+- emitted text changed — `examples/big/fact.oro windows32`
+- emitted text changed — `examples/big/fib.oro windows32`
+- compiler output changed — `examples/big/fib.oro windows32`
+- emitted text changed — `examples/big/limbs.oro windows32`
+- emitted text changed — `examples/big/pair.oro windows32`
+- compiler output changed — `examples/big/pair.oro windows32`
+- emitted text changed — `examples/big/popcount.oro windows32`
+- compiler output changed — `examples/big/popcount.oro windows32`
+- emitted text changed — `examples/big/power.oro windows32`
+- compiler output changed — `examples/big/power.oro windows32`
+- compiler output changed — `examples/big/render.oro windows32`
+- emitted text changed — `examples/big/stein.oro windows32`
+- compiler output changed — `examples/big/stein.oro windows32`
+- emitted text changed — `examples/callbacks/allwindows.oro windows32`
+- compiler output changed — `examples/callbacks/allwindows.oro windows32`
+- new source — `examples/callbacks/csort.oro windows32`
+- compiler output changed — `examples/callbacks/dyck.oro windows32`
+- emitted text changed — `examples/callbacks/horner.oro windows32`
+- compiler output changed — `examples/callbacks/horner.oro windows32`
+- compiler output changed — `examples/callbacks/kadane.oro windows32`
+- emitted text changed — `examples/callbacks/once.oro windows32`
+- compiler output changed — `examples/callbacks/once.oro windows32`
+- compiler output changed — `examples/callbacks/prefix.oro windows32`
+- new source — `examples/callbacks/visitor.oro windows32`
+- new source — `examples/case/calendar.oro windows32`
+- compiler output changed — `examples/errors/discard.oro windows32`
+- emitted text changed — `examples/errors/expect.oro windows32`
+- compiler output changed — `examples/errors/expect.oro windows32`
+- emitted text changed — `examples/errors/ignore.oro windows32`
+- compiler output changed — `examples/errors/ignore.oro windows32`
+- emitted text changed — `examples/errors/slots.oro windows32`
+- emitted text changed — `examples/hash/crc32.oro windows32`
+- compiler output changed — `examples/hash/crc32.oro windows32`
+- emitted text changed — `examples/hash/fnv.oro windows32`
+- compiler output changed — `examples/hash/fnv.oro windows32`
+- emitted text changed — `examples/io/cmp.oro windows32`
+- compiler output changed — `examples/io/cmp.oro windows32`
+- emitted text changed — `examples/io/count.oro windows32`
+- compiler output changed — `examples/io/count.oro windows32`
+- emitted text changed — `examples/io/freq.oro windows32`
+- compiler output changed — `examples/io/freq.oro windows32`
+- emitted text changed — `examples/io/jsonfmt.oro windows32`
+- compiler output changed — `examples/io/jsonfmt.oro windows32`
+- emitted text changed — `examples/io/roundtrip.oro windows32`
+- compiler output changed — `examples/io/roundtrip.oro windows32`
+- emitted text changed — `examples/io/wc.oro windows32`
+- compiler output changed — `examples/io/wc.oro windows32`
+- emitted text changed — `examples/json/tokenize.oro windows32`
+- compiler output changed — `examples/json/tokenize.oro windows32`
+- emitted text changed — `examples/json/tree.oro windows32`
+- compiler output changed — `examples/json/tree.oro windows32`
+- emitted text changed — `examples/kara/workspace.oro windows32`
+- compiler output changed — `examples/kara/workspace.oro windows32`
+- emitted text changed — `examples/logic/bsearch.oro windows32`
+- compiler output changed — `examples/logic/bsearch.oro windows32`
+- emitted text changed — `examples/logic/leap.oro windows32`
+- compiler output changed — `examples/logic/leap.oro windows32`
+- emitted text changed — `examples/logic/maximum.oro windows32`
+- compiler output changed — `examples/logic/maximum.oro windows32`
+- new source — `examples/logic/merge.oro windows32`
+- emitted text changed — `examples/logic/midpoint.oro windows32`
+- compiler output changed — `examples/logic/midpoint.oro windows32`
+- new source — `examples/logic/msort.oro windows32`
+- emitted text changed — `examples/logic/segment.oro windows32`
+- compiler output changed — `examples/logic/segment.oro windows32`
+- emitted text changed — `examples/logic/sorted.oro windows32`
+- compiler output changed — `examples/logic/sorted.oro windows32`
+- emitted text changed — `examples/logic/windowtext.oro windows32`
+- compiler output changed — `examples/logic/windowtext.oro windows32`
+- emitted text changed — `examples/map/collatz.oro windows32`
+- compiler output changed — `examples/map/collatz.oro windows32`
+- emitted text changed — `examples/map/twosum.oro windows32`
+- compiler output changed — `examples/map/twosum.oro windows32`
+- new source — `examples/map/words.oro windows32`
+- emitted text renamed (α) — `examples/native/centroid.oro windows32`
+- emitted text changed — `examples/native/dot.oro windows32`
+- new source — `examples/native/find-win.oro windows32`
+- emitted text changed — `examples/native/generic-win.oro windows32`
+- compiler output changed — `examples/native/generic-win.oro windows32`
+- new source — `examples/native/header-win.oro windows32`
+- emitted text changed — `examples/native/hello-win.oro windows32`
+- compiler output changed — `examples/native/hello-win.oro windows32`
+- new source — `examples/native/listview-win.oro windows32`
+- emitted text changed — `examples/native/save-win.oro windows32`
+- compiler output changed — `examples/native/save-win.oro windows32`
+- emitted text renamed (α) — `examples/native/search.oro windows32`
+- emitted text changed — `examples/native/shortcircuit-win.oro windows32`
+- compiler output changed — `examples/native/shortcircuit-win.oro windows32`
+- emitted text changed — `examples/native/smooth-go.oro windows32`
+- compiler output changed — `examples/native/smooth-go.oro windows32`
+- emitted text changed — `examples/native/status-win.oro windows32`
+- compiler output changed — `examples/native/status-win.oro windows32`
+- new source — `examples/native/tail-win.oro windows32`
+- emitted text changed — `examples/native/wndproc-win.oro windows32`
+- compiler output changed — `examples/native/wndproc-win.oro windows32`
+- new source — `examples/native/wordcount-win.oro windows32`
+- new source — `examples/num/closest.oro windows32`
+- new source — `examples/num/heron.oro windows32`
+- emitted text changed — `examples/num/ledger.oro windows32`
+- compiler output changed — `examples/num/ledger.oro windows32`
+- new source — `examples/num/ybc7289.oro windows32`
+- new source — `examples/os/tree.oro windows32`
+- new source — `examples/page/counter.oro windows32`
+- now emits — `examples/pe/pe.oro windows32`
+- emitted text changed — `examples/table/idot.oro windows32`
+- compiler output changed — `examples/table/idot.oro windows32`
+- emitted text changed — `examples/table/magic.oro windows32`
+- compiler output changed — `examples/table/magic.oro windows32`
+- new source — `examples/table/pascal.oro windows32`
+- emitted text changed — `examples/table/shoelace.oro windows32`
+- compiler output changed — `examples/table/shoelace.oro windows32`
+- emitted text changed — `examples/table/sieve-win.oro windows32`
+- compiler output changed — `examples/table/sieve-win.oro windows32`
+- source removed — `examples/tally/host-go.oro windows32`
+- source removed — `examples/tally/host-java.oro windows32`
+- compiler output changed — `examples/tally/tally.oro windows32`
+- new source — `examples/tally/tallyhost/go.oro windows32`
+- new source — `examples/tally/tallyhost/java.oro windows32`
+- new source — `examples/trp/dialogbytes.oro windows32`
+- new source — `examples/trp/dialogs.oro windows32`
+- new source — `examples/trp/document.oro windows32`
+- new source — `examples/trp/file.oro windows32`
+- new source — `examples/trp/find.oro windows32`
+- new source — `examples/trp/font.oro windows32`
+- new source — `examples/trp/goto.oro windows32`
+- new source — `examples/trp/menus.oro windows32`
+- new source — `examples/trp/printing.oro windows32`
+- new source — `examples/trp/status.oro windows32`
+- new source — `examples/trp/title.oro windows32`
+- new source — `examples/trp/trp.oro windows32`
+- new source — `examples/trp/window.oro windows32`
+- compiler output changed — `examples/u128/inz.oro windows32`
+- new source — `gauntlet/differential/cases/ascription-double.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-bits.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-divmod.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-negmid.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-sign.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-sign.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-signed-ops.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-signed-ops.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-stein.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/big-subdiv.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/big-subdiv.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/bits.oro windows32`
+- new source — `gauntlet/differential/cases/bloch-midpoint.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/bytes-table.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro windows32`
+- new source — `gauntlet/differential/cases/component-write.oro windows32`
+- new source — `gauntlet/differential/cases/double-word.oro windows32`
+- new source — `gauntlet/differential/cases/e-loop.oro windows32`
+- new source — `gauntlet/differential/cases/elem-widths.oro windows32`
+- new source — `gauntlet/differential/cases/eq.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/fnv32.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/fnv64.oro windows32`
+- new source — `gauntlet/differential/cases/joins.oro windows32`
+- new source — `gauntlet/differential/cases/lent-cell.oro windows32`
+- new source — `gauntlet/differential/cases/lexorder.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/limb-subdiv.oro windows32`
+- new source — `gauntlet/differential/cases/loopcarry.oro windows32`
+- new source — `gauntlet/differential/cases/map-built.oro windows32`
+- new source — `gauntlet/differential/cases/map-len-order.oro windows32`
+- new source — `gauntlet/differential/cases/map-strings.oro windows32`
+- new source — `gauntlet/differential/cases/nonempty.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/nulfree.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/pairs.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/pairs.oro windows32`
+- new source — `gauntlet/differential/cases/pow-big.oro windows32`
+- new source — `gauntlet/differential/cases/pow.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/quotient-corner.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/quotient-corner.oro windows32`
+- new source — `gauntlet/differential/cases/quotients.oro windows32`
+- new source — `gauntlet/differential/cases/read-order.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/render.oro windows32`
+- new source — `gauntlet/differential/cases/segment-lent.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/shift-div.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/shift-div.oro windows32`
+- new source — `gauntlet/differential/cases/sort-by.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/string-escapes.oro windows32`
+- new source — `gauntlet/differential/cases/table-double.oro windows32`
+- new source — `gauntlet/differential/cases/table-eq.oro windows32`
+- new source — `gauntlet/differential/cases/table-past-word.oro windows32`
+- new source — `gauntlet/differential/cases/tail-choice.oro windows32`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows32`
+- compiler output changed — `gauntlet/differential/cases/utf8-widths.oro windows32`
+- new source — `gauntlet/differential/cases/var-around-jump.oro windows32`
+- new source — `lib/eq.oro windows32`
+- new source — `lib/io/node.oro windows32`
+- new source — `lib/order.oro windows32`
+- new source — `lib/order/go.oro windows32`
+- new source — `lib/order/java.oro windows32`
+- new source — `lib/order/js.oro windows32`
+- new source — `lib/order/lex.oro windows32`
+- new source — `lib/order/windows.oro windows32`
+- source removed — `lib/os/js.oro windows32`
+- new source — `lib/os/node.oro windows32`
+- emitted text changed — `lib/rt/i686.oro windows32`
+- compiler output changed — `lib/rt/i686.oro windows32`
+- new source — `lib/sort.oro windows32`
+- emitted text changed — `lib/win/print.oro windows32`
+- compiler output changed — `lib/win/print.oro windows32`

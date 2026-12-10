@@ -5,9 +5,6 @@ target triple = "i686-pc-windows-msvc"
 
 define double @gen_dot(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
-  %.s7 = alloca double
-  %.s8 = alloca i32
-  %.s12 = alloca double
   %.len1 = load i64, ptr %v0
   %v2 = trunc i64 %.len1 to i32
   %.len2 = load i64, ptr %v1
@@ -15,35 +12,46 @@ entry:
   %v4 = icmp eq i32 %v2, %v3
   %.len4 = load i64, ptr %v0
   %v5 = trunc i64 %.len4 to i32
-  store double 0x0000000000000000, ptr %.s7
-  store i32 0, ptr %.s8
-  br label %.head5
-.head5:
-  %v9 = load double, ptr %.s7
-  %v10 = load i32, ptr %.s8
-  %v11 = icmp samesign sge i32 %v10, %v5
-  br i1 %v11, label %.then10, label %.else11
-.then10:
-  store double %v9, ptr %.s12
-  br label %.exit6
-.else11:
-  %.x13 = sext i32 %v10 to i64
-  %.d14 = getelementptr inbounds i8, ptr %v0, i64 8
+  %v6 = call double @"sum~6c4f43aeb2"(ptr %v0, ptr %v1)
+  ret double %v6
+}
+
+define internal double @"sum~6c4f43aeb2"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+entry:
+  %.s4 = alloca double
+  %.s5 = alloca i32
+  %.s9 = alloca double
+  %.len1 = load i64, ptr %v0
+  %v2 = trunc i64 %.len1 to i32
+  store double 0x0000000000000000, ptr %.s4
+  store i32 0, ptr %.s5
+  br label %.head2
+.head2:
+  %v6 = load double, ptr %.s4
+  %v7 = load i32, ptr %.s5
+  %v8 = icmp samesign sge i32 %v7, %v2
+  br i1 %v8, label %.then7, label %.else8
+.then7:
+  store double %v6, ptr %.s9
+  br label %.exit3
+.else8:
+  %.x10 = sext i32 %v7 to i64
+  %.d11 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e12 = getelementptr inbounds double, ptr %.d11, i64 %.x10
+  %v13 = load double, ptr %.e12
+  %.x13 = sext i32 %v7 to i64
+  %.d14 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e15 = getelementptr inbounds double, ptr %.d14, i64 %.x13
-  %v18 = load double, ptr %.e15
-  %.x16 = sext i32 %v10 to i64
-  %.d17 = getelementptr inbounds i8, ptr %v1, i64 8
-  %.e18 = getelementptr inbounds double, ptr %.d17, i64 %.x16
-  %v19 = load double, ptr %.e18
-  %v20 = fmul double %v18, %v19
-  %v21 = fadd double %v9, %v20
-  %v23 = add nuw nsw i32 %v10, 1
-  store double %v21, ptr %.s7
-  store i32 %v23, ptr %.s8
-  br label %.head5
-.exit6:
-  %v8 = load double, ptr %.s12
-  ret double %v8
+  %v14 = load double, ptr %.e15
+  %v15 = fmul double %v13, %v14
+  %v16 = fadd double %v6, %v15
+  %v18 = add nuw nsw i32 %v7, 1
+  store double %v16, ptr %.s4
+  store i32 %v18, ptr %.s5
+  br label %.head2
+.exit3:
+  %v5 = load double, ptr %.s9
+  ret double %v5
 }
 
 attributes #0 = { nounwind "no-builtins" }

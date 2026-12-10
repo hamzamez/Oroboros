@@ -1,0 +1,42 @@
+// mime/quotedprintable, DECLARED BY HAND. Read off src/mime/quotedprintable in the Go 1.27 toolchain (RFC 2045 §6.7).
+//
+// THE ALGEBRA. Quoted-printable is a code E : B* → A*, A the printable ASCII with HT, CR and LF. A byte is LITERAL iff it is printable
+// ASCII other than `=` (a space or tab too, but at a line's end), and every other byte is `=XX`, its value in two upper-case hex
+// digits, so `=` is the escape and E is injective. A line of E's text is at most 76 characters: a longer one is cut by a SOFT
+// break `=\r\n`, which Decode drops. So:
+//   - in BINARY mode (the Writer's Binary true) Decode ∘ E = id on every byte string;
+//   - in TEXT mode a line end, LF or CRLF, is written CRLF, so Decode ∘ E is the normalization n (LF ↦ CRLF), a retraction onto
+//     CRLF text: n ∘ n = n, and E ∘ Decode ∘ E = E.
+// DECODE IS TOTAL, as RFC 2045 §6.7's note on a robust decoder asks: a lower-case escape is read, an invalid one (`=ZZ`, a lone
+// `=` at the end) stands for itself, and a soft break may carry trailing whitespace. So Decode is a map A* → B* defined
+// everywhere, E's left inverse in binary mode, and the identity on a text with no `=`.
+module go/mime/quotedprintable {
+    use result
+    pub set Writer = host "*quotedprintable.Writer"
+    pub set Reader = host "*quotedprintable.Reader"
+    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "quotedprintable.NewWriter(${w})" import "mime/quotedprintable" }
+    pub fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "quotedprintable.NewReader(${r})" import "mime/quotedprintable" }
+    // a Writer writes, and a Reader reads, as io's interfaces say
+    axiom Writer ⊆ `go/io`.Writer
+    axiom Reader ⊆ `go/io`.Reader
+    module Reader {
+        use result
+        // Decode's bytes, as many as fit: n of them written at p's front
+        pub fn Read(self ∈ `go/mime/quotedprintable`.Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})" import "mime/quotedprintable"
+        }
+    }
+    module Writer {
+        use result
+        pub fn Write(self ∈ `go/mime/quotedprintable`.Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) ensure p' == p && p' ↦ _ {
+            host expr "${self}.Write(${p})" import "mime/quotedprintable"
+        }
+        // the last line's soft break, and the rest flushed
+        pub fn Close(self ∈ `go/mime/quotedprintable`.Writer) (result.result((), error)) { host expr "${self}.Close()" import "mime/quotedprintable" }
+        // the field Binary written: true, the bytes as they are; false, a line end written CRLF
+        pub fn SetBinary(self ∈ `go/mime/quotedprintable`.Writer, b ∈ Bool) (`go/mime/quotedprintable`.Writer) {
+            host stmt "${self}.Binary = ${b}" import "mime/quotedprintable"
+        }
+    }
+}

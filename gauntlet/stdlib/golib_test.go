@@ -55,6 +55,7 @@ import (
 	"math/bits"
 	"math/rand/v2"
 	"mime"
+	"mime/quotedprintable"
 	"net/netip"
 	"net/url"
 	"os"
@@ -2152,6 +2153,64 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// quotedprintableReference is acceptance/quotedprintable.oro's expected output: the same sections in Go.
+func quotedprintableReference() []string {
+	return lines(func(p func(a ...any)) {
+		encode := func(x []byte, binary bool) []byte {
+			var sink bytes.Buffer
+			w := quotedprintable.NewWriter(&sink)
+			w.Binary = binary
+			w.Write(x)
+			w.Close()
+			return sink.Bytes()
+		}
+		st := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "nil"
+		}
+		decode := func(x []byte) ([]byte, string) {
+			b, err := io.ReadAll(quotedprintable.NewReader(bytes.NewReader(x)))
+			return b, st(err)
+		}
+		longest := func(b []byte) int {
+			m := 0
+			for _, l := range bytes.Split(b, []byte("\n")) {
+				l = bytes.TrimSuffix(l, []byte("\r"))
+				m = max(m, len(l))
+			}
+			return m
+		}
+		printable := func(b []byte) bool {
+			for _, c := range b {
+				if !(c == 9 || c == 10 || c == 13 || c >= 32 && c <= 126) {
+					return false
+				}
+			}
+			return true
+		}
+		all := make([]byte, 512)
+		for k := range all {
+			all[k] = byte(k % 256)
+		}
+		e := encode(all, true)
+		d, s := decode(e)
+		p(bytes.Equal(d, all), s, longest(e) <= 76, printable(e), len(e))
+		p(string(encode([]byte("x=y a "), true)), string(encode([]byte("café"), true)))
+		t := []byte("first line\nsecond = line\r\nthird")
+		et := encode(t, false)
+		dt, s2 := decode(et)
+		dt2, s3 := decode(encode(dt, false))
+		p(string(et) == string(encode(dt, false)), bytes.Equal(dt2, dt), bytes.Equal(dt, t), s2, s3,
+			bytes.Equal(dt, []byte("first line\r\nsecond = line\r\nthird")))
+		r1, s4 := decode([]byte("caf=c3=a9"))
+		r2, s5 := decode([]byte("bad =ZZ escape, =4"))
+		r3, s6 := decode([]byte("trail=  \r\nx"))
+		p(string(r1), string(r2), string(r3), s4, s5, s6)
 	})
 }
 

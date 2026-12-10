@@ -1,0 +1,74 @@
+// ACCEPTANCE: mime/quotedprintable, declared BY HAND (targets/go/mime/quotedprintable.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is quotedprintableReference in
+// golib_test.go.
+//
+//   binary     every byte 0..255, twice: Decode ∘ E = id; every line at most 76 characters; only printable ASCII, HT, CR and LF
+//   escapes    `=` is =3D, a trailing space =20, a byte past 127 its two hex digits; a printable byte itself
+//   text       a line end written CRLF: Decode ∘ E = n, n ∘ n = n, and E ∘ Decode ∘ E = E
+//   reader     Decode is total: a lower-case escape read, an invalid one standing for itself, a soft break's trailing space dropped
+use go
+use go/mime/quotedprintable as qp
+use go/mime/quotedprintable/Writer as qw
+use go/bytes
+use go/bytes/Buffer as buf
+use go/strings as str
+use go/io
+use go/fmt
+use result
+
+fn st(r) { case r { result.'ok(u) -> "nil"; result.'err(e) -> "err" } }
+
+fn encode(x ∈ Array(0..255), binary ∈ Bool) {
+    sink = bytes.NewBufferString("")
+    w = qw.SetBinary(qp.NewWriter(sink), binary)
+    ignore(qw.Write(w, x))
+    ignore(qw.Close(w))
+    bytes.Clone(buf.Bytes(sink))
+}
+
+fn decode(x ∈ Array(0..255)) {
+    (out, e) = io.ReadAll(qp.NewReader(bytes.NewReader(x)))
+    (out, st(e))
+}
+
+// the longest line, its CR LF not counted
+fn longest(b ∈ Array(0..255)) {
+    loop i = 0, start = 0, m = 0 {
+        i < len(b) && b[i] == 10 -> {
+            n = if i > start && b[i - 1] == 13 { i - start - 1 } else { i - start }
+            again(i + 1, i + 1, if n > m { n } else { m })
+        }
+        i < len(b) -> again(i + 1, start, m)
+        else -> if len(b) - start > m { len(b) - start } else { m }
+    }
+}
+
+fn printable(b ∈ Array(0..255)) {
+    loop i = 0 {
+        i < len(b) && (b[i] == 9 || b[i] == 10 || b[i] == 13 || b[i] >= 32 && b[i] <= 126) -> again(i + 1)
+        else -> i == len(b)
+    }
+}
+
+export fn main() {
+    // binary
+    all = array { k % 256 : k ∈ 0..511 }
+    e = encode(all, true)
+    (d, s) = decode(e)
+    fmt.Println(bytes.Equal(d, all), s, longest(e) <= 76, printable(e), len(e))
+    // escapes
+    fmt.Println(go.string_of_bytes(encode(utf8_encode("x=y a "), true)), go.string_of_bytes(encode(utf8_encode("café"), true)))
+    // text
+    t = utf8_encode("first line\nsecond = line\r\nthird")
+    et = encode(t, false)
+    (dt, s2) = decode(et)
+    (dt2, s3) = decode(encode(dt, false))
+    fmt.Println(go.string_of_bytes(et) == go.string_of_bytes(encode(dt, false)), bytes.Equal(dt2, dt), bytes.Equal(dt, t), s2, s3,
+        bytes.Equal(dt, utf8_encode("first line\r\nsecond = line\r\nthird")))
+    // reader
+    (r1, s4) = decode(utf8_encode("caf=c3=a9"))
+    (r2, s5) = decode(utf8_encode("bad =ZZ escape, =4"))
+    (r3, s6) = decode(utf8_encode("trail=  \r\nx"))
+    fmt.Println(go.string_of_bytes(r1), go.string_of_bytes(r2), go.string_of_bytes(r3), s4, s5, s6)
+}

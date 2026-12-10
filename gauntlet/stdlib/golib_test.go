@@ -13,6 +13,7 @@ import (
 	"container/ring"
 	"crypto/aes"
 	"crypto/cipher"
+	"crypto/ed25519"
 	"crypto/hmac"
 	"crypto/md5"
 	crand "crypto/rand"
@@ -2021,6 +2022,22 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// ed25519Reference is acceptance/ed25519.oro's expected output: the same sections in Go.
+func ed25519Reference() []string {
+	return lines(func(p func(a ...any)) {
+		seed, _ := hex.DecodeString("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+		priv := ed25519.NewKeyFromSeed(seed)
+		pub := ed25519.PublicKey(priv[32:])
+		sig := ed25519.Sign(priv, nil)
+		p(bytes.Equal(priv[:32], seed), hex.EncodeToString(pub), hex.EncodeToString(sig), ed25519.Verify(pub, nil, sig))
+		bent := bytes.Clone(sig)
+		bent[10] ^= 1
+		p(ed25519.Verify(pub, []byte("another message"), sig), ed25519.Verify(pub, nil, bent),
+			bytes.Equal(ed25519.Sign(priv, []byte("m")), ed25519.Sign(priv, []byte("m"))),
+			ed25519.Verify(pub, []byte("m"), ed25519.Sign(priv, []byte("m"))))
 	})
 }
 

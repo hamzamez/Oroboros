@@ -1,0 +1,40 @@
+// ACCEPTANCE: crypto/ed25519, declared BY HAND (targets/go/crypto/ed25519.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is ed25519Reference in
+// golib_test.go.
+//
+//   vector    RFC 8032 §7.1's first test: the private key is seed ‖ public key, the public key and the signature of the
+//             empty message the RFC's, and Verify holds of them
+//   relation  Verify fails of another message, and of the signature with one byte changed; signing is deterministic
+use go
+use go/crypto/ed25519
+use go/crypto/ed25519/PrivateKey as pk
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn unhex(s ∈ go.bytestring) {
+    (b, e) = hex.DecodeString(s)
+    case e { result.'ok(u) -> b; result.'err(x) -> abandon("hex") }
+}
+
+export fn main() {
+    seed = unhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
+    if len(seed) == 32 {
+        priv = ed25519.NewKeyFromSeed(seed)
+        pb = pk.Bytes(priv)
+        pub = ed25519.PublicKeyOf(array { pb[32 + j] : j ∈ 0..31 })
+        sig = ed25519.Sign(priv, utf8_encode(""))
+        // vector
+        fmt.Println(bytes.Equal(array { pb[j] : j ∈ 0..31 }, pk.Seed(priv)), hex.EncodeToString(array { pb[32 + j] : j ∈ 0..31 }),
+            hex.EncodeToString(sig), ed25519.Verify(pub, utf8_encode(""), sig))
+        // relation
+        bent = array { if j == 10 { sig[j] ⊕ 1 } else { sig[j] } : j ∈ 0..63 }
+        fmt.Println(ed25519.Verify(pub, utf8_encode("another message"), sig), ed25519.Verify(pub, utf8_encode(""), bent),
+            bytes.Equal(ed25519.Sign(priv, utf8_encode("m")), ed25519.Sign(priv, utf8_encode("m"))),
+            ed25519.Verify(pub, utf8_encode("m"), ed25519.Sign(priv, utf8_encode("m"))))
+    } else {
+        fmt.Println("a seed of", len(seed))
+    }
+}

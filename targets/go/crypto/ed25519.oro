@@ -1,0 +1,40 @@
+// crypto/ed25519, DECLARED BY HAND, in part. Read off src/crypto/ed25519 in the Go 1.27 toolchain (RFC 8032).
+//
+// THE ALGEBRA. A signature scheme is a relation: Verify(pk, m, σ) holds of σ = Sign(sk, m) for sk's public key pk, and for a
+// forgery only with negligible probability. Ed25519's signatures are DETERMINISTIC, a function of (sk, m), so a test vector
+// fixes them exactly. A private key is Go's seed ‖ public key: NewKeyFromSeed(s) is s followed by s's public key, 32 bytes
+// each. PublicKey and PrivateKey are []byte by name, sets of their own here, with Go's
+// conversions to and from a table (PublicKeyOf, PrivateKey.Bytes); a table type's `underlying`, which would make them the
+// table itself, is owed (golibed25519-2026-12-10).
+//
+// WHAT IS NOT DECLARED: GenerateKey (a key from a random source), the crypto.Signer method and the Options of Ed25519ph and
+// Ed25519ctx, Equal and Public (answering the crypto package's interfaces), until a program needs them.
+module go/crypto/ed25519 {
+    pub PublicKeySize ∈ set { 32 } = host "ed25519.PublicKeySize" import "crypto/ed25519"
+    pub PrivateKeySize ∈ set { 64 } = host "ed25519.PrivateKeySize" import "crypto/ed25519"
+    pub SignatureSize ∈ set { 64 } = host "ed25519.SignatureSize" import "crypto/ed25519"
+    pub SeedSize ∈ set { 32 } = host "ed25519.SeedSize" import "crypto/ed25519"
+    pub set PublicKey = host "ed25519.PublicKey"
+    pub set PrivateKey = host "ed25519.PrivateKey"
+    pub fn NewKeyFromSeed(seed ∈ Array(0..255)) (PrivateKey) pure where len(seed) == 32 ensure seed' ↦ _ {
+        host expr "ed25519.NewKeyFromSeed(${seed})" import "crypto/ed25519"
+    }
+    pub fn Sign(priv ∈ PrivateKey, message ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 64 && message' ↦ _ {
+        host expr "ed25519.Sign(${priv}, ${message})" import "crypto/ed25519"
+    }
+    pub fn Verify(pub ∈ PublicKey, message ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure {
+        host expr "ed25519.Verify(${pub}, ${message}, ${sig})" import "crypto/ed25519"
+    }
+    // Go's conversion of 32 bytes to a PublicKey, a []byte by name: it keeps them
+    pub fn PublicKeyOf(b ∈ Array(0..255)) (PublicKey) pure where len(b) == 32 {
+        host expr "ed25519.PublicKey(${b})" import "crypto/ed25519"
+    }
+    module PrivateKey {
+        // the seed, s of NewKeyFromSeed(s)
+        pub fn Seed(self ∈ `go/crypto/ed25519`.PrivateKey) (r ∈ Array(0..255)) pure ensure len(r) == 32 { host expr "${self}.Seed()" import "crypto/ed25519" }
+        // Go's conversion to its bytes, seed ‖ public key: the key's own memory, a window (ADR 0191)
+        pub fn Bytes(self ∈ `go/crypto/ed25519`.PrivateKey) (r ∈ Array(0..255)) pure ensure len(r) == 64 {
+            host expr "[]byte(${self})" import "crypto/ed25519"
+        }
+    }
+}

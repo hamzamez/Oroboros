@@ -50,6 +50,7 @@ import (
 	"io/fs"
 	"log"
 	"math"
+	"math/big"
 	"math/bits"
 	"math/rand/v2"
 	"mime"
@@ -997,6 +998,66 @@ func TestANamedIntegerTypeIsItsSet(t *testing.T) {
 	defer func() { PlantUnderlyingResultAny = false }()
 	if check("go/time/Time", monthString) != 0 {
 		t.Error("under the fault Month declared a string is still caught: the test is vacuous")
+	}
+}
+
+// A FRESH RECEIVER IS THE FUNCTION IT COMPUTES (freshReceiver, ADR 0219): math/big's Int methods declared without their
+// receiver, `new(big.Int).Sqrt(${x})`, agree with Go's `z.Sqrt(x)`; Sqrt calling Abs on its fresh receiver is caught, and so is
+// GCD with one out parameter fewer; under PlantFreshReceiverAny the first passes, so the rule is not vacuous.
+func TestAFreshReceiverIsTheFunctionItComputes(t *testing.T) {
+	var h handEntry
+	for _, e := range handDeclared {
+		if e.generated == "math/big.oro" {
+			h = e
+		}
+	}
+	s := surveyOf(t, h.host)
+	hostTg, err := emit.LoadTarget(filepath.Join(s.runs[0].emit, h.generated))
+	if err != nil {
+		t.Fatal(err)
+	}
+	handTg, err := emit.LoadTarget(filepath.Join(root, filepath.FromSlash(h.dir)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(mutate func(m map[string]emit.Prim)) int {
+		hand, host := modulePrims(handTg, "go/math/big/Int"), modulePrims(hostTg, "go/math/big/Int")
+		m := map[string]emit.Prim{}
+		for k, v := range hand {
+			m[k] = v
+		}
+		mutate(m)
+		n := 0
+		for _, e := range agreeAll(hostTg.Word, m, host, realization(handTg), realizationOver(hostTg, handTg), hostTg) {
+			if !strings.Contains(e.Error(), "is exported by the host and not declared by hand") {
+				n++
+			}
+		}
+		return n
+	}
+	if n := check(func(map[string]emit.Prim) {}); n != 0 {
+		t.Fatalf("math/big's Int as declared: %d findings", n)
+	}
+	abs := func(m map[string]emit.Prim) {
+		p := m["Sqrt"]
+		p.Form = strings.ReplaceAll(p.Form, ".Sqrt(", ".Abs(")
+		m["Sqrt"] = p
+	}
+	if check(abs) == 0 {
+		t.Error("Sqrt calling Abs on its fresh receiver was not caught")
+	}
+	oneOut := func(m map[string]emit.Prim) {
+		p := m["GCD"]
+		p.Form = strings.Replace(p.Form, "x, y := new(big.Int), new(big.Int)", "x, y := new(big.Int), x", 1)
+		m["GCD"] = p
+	}
+	if check(oneOut) == 0 {
+		t.Error("GCD with one out parameter fewer was not caught")
+	}
+	PlantFreshReceiverAny = true
+	defer func() { PlantFreshReceiverAny = false }()
+	if check(abs) != 0 {
+		t.Error("under the fault Sqrt calling Abs is still caught: the test is vacuous")
 	}
 }
 
@@ -2090,6 +2151,59 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// mathbigReference is acceptance/mathbig.oro's expected output: the same sections in Go's destination-passing form.
+func mathbigReference() []string {
+	return lines(func(p func(a ...any)) {
+		n := func(x int64) *big.Int { return big.NewInt(x) }
+		pow := func(b, e int64) *big.Int { return new(big.Int).Exp(n(b), n(e), nil) }
+		mul := func(xs ...*big.Int) *big.Int {
+			r := n(1)
+			for _, x := range xs {
+				r = new(big.Int).Mul(r, x)
+			}
+			return r
+		}
+		p(new(big.Int).Quo(n(-7), n(2)), new(big.Int).Rem(n(-7), n(2)), new(big.Int).Div(n(-7), n(2)), new(big.Int).Mod(n(-7), n(2)),
+			new(big.Int).Div(n(7), n(-2)), new(big.Int).Mod(n(7), n(-2)))
+		q, r := new(big.Int).QuoRem(n(-7), n(2), new(big.Int))
+		d0, m := new(big.Int).DivMod(n(-7), n(-2), new(big.Int))
+		p(new(big.Int).Add(new(big.Int).Mul(n(2), q), r).Cmp(n(-7)) == 0, new(big.Int).Add(new(big.Int).Mul(n(-2), d0), m).Cmp(n(-7)) == 0,
+			m.Sign() >= 0 && m.Cmp(n(2)) < 0)
+		a := mul(pow(2, 89), pow(3, 20))
+		b := mul(pow(2, 70), pow(5, 30), pow(3, 7))
+		x, y := new(big.Int), new(big.Int)
+		d := new(big.Int).GCD(x, y, a, b)
+		p(d, new(big.Int).Add(mul(x, a), mul(y, b)).Cmp(d) == 0, new(big.Int).Rem(a, d).Sign() == 0 && new(big.Int).Rem(b, d).Sign() == 0)
+		pr := new(big.Int).Sub(pow(2, 127), n(1))
+		g, _ := new(big.Int).SetString("12345678901234567890", 10)
+		inv := new(big.Int).Mod(mul(new(big.Int).ModInverse(g, pr), g), pr)
+		no := "none"
+		if v := new(big.Int).ModInverse(n(6), n(9)); v != nil {
+			no = v.String()
+		}
+		p(inv, no)
+		p(new(big.Int).Exp(n(3), new(big.Int).Sub(pr, n(1)), pr), pr.ProbablyPrime(20), new(big.Int).Add(pow(2, 127), n(1)).ProbablyPrime(20),
+			new(big.Int).Exp(n(2), n(100), n(0)).Cmp(pow(2, 100)) == 0)
+		v := new(big.Int).Add(pow(10, 40), n(7))
+		s := new(big.Int).Sqrt(v)
+		s1 := new(big.Int).Add(s, n(1))
+		t := new(big.Int).ModSqrt(n(2), n(7))
+		p(s, mul(s, s).Cmp(v) <= 0 && v.Cmp(mul(s1, s1)) < 0, new(big.Int).Mod(mul(t, t), n(7)), big.Jacobi(n(2), n(7)), big.Jacobi(n(3), n(7)))
+		txt := pr.Text(62)
+		back, ok := new(big.Int).SetString(txt, 62)
+		bad := "refused"
+		if w, ok := new(big.Int).SetString("12x4", 10); ok {
+			bad = w.String()
+		}
+		neg := new(big.Int).Neg(pr)
+		p(txt, ok && back.Cmp(pr) == 0, new(big.Int).SetBytes(neg.Bytes()).Cmp(pr) == 0, bad, neg.String() == neg.Text(10))
+		c := new(big.Int).Binomial(50, 25)
+		p(c, c.Cmp(new(big.Int).Quo(new(big.Int).MulRange(26, 50), new(big.Int).MulRange(1, 25))) == 0,
+			pow(2, 100).BitLen(), pow(2, 100).TrailingZeroBits(), pow(2, 100).Bit(100),
+			new(big.Int).Rsh(new(big.Int).Lsh(n(5), 200), 199), neg.Sign(), pr.Cmp(pow(2, 127)))
 	})
 }
 

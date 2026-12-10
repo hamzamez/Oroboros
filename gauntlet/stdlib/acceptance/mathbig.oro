@@ -1,0 +1,53 @@
+// ACCEPTANCE: math/big's Int, declared BY HAND (targets/go/math/big.oro), its methods the functions they compute (ADR 0219).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is mathbigReference in
+// golib_test.go. The arguments are the language's integers, words and values past them alike.
+//
+//   division   T-division and Euclidean division of ±7 by ±2: x = y·q + r both ways, 0 <= Mod < |y|
+//   bezout     d = gcd(a, b) = xa + yb, d dividing a and b, for a, b past the word
+//   inverse    g·ModInverse(g, n) ≡ 1 (mod n); none where gcd(g, n) ≠ 1
+//   powers     Fermat's little theorem at the prime 2¹²⁷ − 1, and ProbablyPrime of it and of 2¹²⁷ + 1; Exp without a modulus
+//   roots      s = ⌊√x⌋: s² ≤ x < (s + 1)²; a square root mod 7 squares back; the Jacobi symbol of 2 and of 3 mod 7
+//   numerals   Text in base 62 and SetString read back; Bytes and SetBytes read back the magnitude; a bad numeral refused
+//   counting   C(50, 25) = 26·…·50 / 1·…·25; bits of 2¹⁰⁰
+use go
+use go/math/big
+use go/math/big/Int as bi
+use go/fmt
+
+export fn main() {
+    // division
+    fmt.Println(decimal(bi.Quo(-7, 2)), decimal(bi.Rem(-7, 2)), decimal(bi.Div(-7, 2)), decimal(bi.Mod(-7, 2)),
+        decimal(bi.Div(7, -2)), decimal(bi.Mod(7, -2)))
+    (q, r) = bi.QuoRem(-7, 2)
+    (d0, m) = bi.DivMod(-7, -2)
+    fmt.Println(2 * q + r == -7, -2 * d0 + m == -7, m >= 0 && m < 2)
+    // bezout
+    a = 2^89 * 3^20
+    b = 2^70 * 5^30 * 3^7
+    (d, x, y) = bi.GCD(a, b)
+    divides = if d != 0 { bi.Rem(a, d) == 0 && bi.Rem(b, d) == 0 } else { false }
+    fmt.Println(decimal(d), x * a + y * b == d, divides)
+    // inverse
+    p = 2^127 - 1
+    inv = case bi.ModInverse(12345678901234567890, p) { 'some(v) -> decimal(bi.Mod(v * 12345678901234567890, p)); 'none -> "none" }
+    no = case bi.ModInverse(6, 9) { 'some(v) -> decimal(v); 'none -> "none" }
+    fmt.Println(inv, no)
+    // powers
+    fmt.Println(decimal(bi.Exp(3, p - 1, p)), bi.ProbablyPrime(p, 20), bi.ProbablyPrime(2^127 + 1, 20), decimal(bi.Exp(2, 100, 0)) == decimal(2^100))
+    // roots
+    v = 10^40 + 7
+    s = bi.Sqrt(v)
+    r7 = case bi.ModSqrt(2, 7) { 'some(t) -> decimal(bi.Mod(t * t, 7)); 'none -> "none" }
+    fmt.Println(decimal(s), s * s <= v && v < (s + 1) * (s + 1), r7, big.Jacobi(2, 7), big.Jacobi(3, 7))
+    // numerals
+    t = bi.Text(p, 62)
+    back = case bi.SetString(t, 62) { 'some(w) -> w == p; 'none -> false }
+    bad = case bi.SetString(go.string_of_bytes(utf8_encode("12x4")), 10) { 'some(w) -> decimal(w); 'none -> "refused" }
+    fmt.Println(t, back, bi.SetBytes(bi.Bytes(-p)) == p, bad, go.`==`(bi.String(-p), go.string_of_bytes(utf8_encode(decimal(-p)))))
+    // counting
+    f = bi.MulRange(1, 25)
+    quotient = if f != 0 { bi.Binomial(50, 25) == bi.MulRange(26, 50) / f } else { false }
+    fmt.Println(decimal(bi.Binomial(50, 25)), quotient,
+        bi.BitLen(2^100), bi.TrailingZeroBits(2^100), bi.Bit(2^100, 100), decimal(bi.Rsh(bi.Lsh(5, 200), 199)), bi.Sign(-p), bi.Cmp(p, 2^127))
+}

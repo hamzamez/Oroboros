@@ -1,0 +1,103 @@
+// math/big, DECLARED BY HAND, its Int. Read off src/math/big in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. Int is ℤ, and on Go the language's ℤ is already `*big.Int` (bigint.oro's `repr big host`, the rung above the
+// word), so the host's integers and the language's are ONE set: a parameter of `big` takes any integer of the program (a word
+// is widened by `big-of`) and a result is the language's integer, used in arithmetic at once.
+//
+// Go's API is destination-passing, `z.Add(x, y)` sets z and returns it. A value of the language is shared by pointer and
+// immutable, so a method that writes its receiver is declared as THE FUNCTION IT COMPUTES, its receiver fresh,
+// `new(big.Int).Op(…)`; an out parameter is a result; a method that only reads its receiver keeps it as `self` (ADR 0219). A nil
+// answer is an Option by comma-ok at the call. Storage reuse, the destination's purpose, is the compiler's (bigint.oro's `big+!`).
+//
+// Division comes twice, as Go has it: Quo and Rem are T-division, the language's `/` and `%`; Div and Mod are Euclidean,
+// 0 <= Mod(x, y) < |y|, which differ on a negative x or y.
+//
+// WHAT IS NOT DECLARED: Rat (ℚ's realization on Go, ADR 0188) and Float (`float`, not built), each by ADR 0219 when a program
+// asks; Rand (a random source), Format, Scan and the Gob, JSON and text marshalers (Go's interfaces), Bits and SetBits (the
+// host's limbs), FillBytes and Append (a buffer written), Set, SetInt64 and SetUint64 (the identity and `big-of`).
+module go/math/big {
+    // the largest base Text and SetString take: 10 digits and 52 letters
+    pub MaxBase ∈ set { 62 } = host "big.MaxBase" import "math/big"
+    pub fn NewInt(x ∈ Word) (big) pure { host expr "big.NewInt(int64(${x}))" import "math/big" }
+    // the Jacobi symbol (x/y), y odd; Go panics on an even y
+    pub fn Jacobi(x ∈ big, y ∈ big) (-1..1) pure where y % 2 != 0 { host expr "big.Jacobi(${x}, ${y})" import "math/big" }
+
+    module Int {
+        use result
+        // ═══ WRITING: the function computed, the receiver fresh
+        pub fn Abs(x ∈ big) (big) pure { host expr "new(big.Int).Abs(${x})" import "math/big" }
+        pub fn Neg(x ∈ big) (big) pure { host expr "new(big.Int).Neg(${x})" import "math/big" }
+        pub fn Add(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).Add(${x}, ${y})" import "math/big" }
+        pub fn Sub(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).Sub(${x}, ${y})" import "math/big" }
+        pub fn Mul(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).Mul(${x}, ${y})" import "math/big" }
+        // T-division: the quotient toward zero, the remainder of x's sign
+        pub fn Quo(x ∈ big, y ∈ big) (big) pure where y != 0 { host expr "new(big.Int).Quo(${x}, ${y})" import "math/big" }
+        pub fn Rem(x ∈ big, y ∈ big) (big) pure where y != 0 { host expr "new(big.Int).Rem(${x}, ${y})" import "math/big" }
+        // Euclidean division: x = y·q + m, 0 <= m < |y|
+        pub fn Div(x ∈ big, y ∈ big) (big) pure where y != 0 { host expr "new(big.Int).Div(${x}, ${y})" import "math/big" }
+        pub fn Mod(x ∈ big, y ∈ big) (big) pure where y != 0 { host expr "new(big.Int).Mod(${x}, ${y})" import "math/big" }
+        // both at once, each pair one call: (q, r) and (q, m)
+        pub fn QuoRem(x ∈ big, y ∈ big) (big × big) pure where y != 0 {
+            host expr "new(big.Int).QuoRem(${x}, ${y}, new(big.Int))" import "math/big"
+        }
+        pub fn DivMod(x ∈ big, y ∈ big) (big × big) pure where y != 0 {
+            host expr "new(big.Int).DivMod(${x}, ${y}, new(big.Int))" import "math/big"
+        }
+        // two's complement of any width, ℤ's own
+        pub fn And(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).And(${x}, ${y})" import "math/big" }
+        pub fn Or(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).Or(${x}, ${y})" import "math/big" }
+        pub fn Xor(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).Xor(${x}, ${y})" import "math/big" }
+        pub fn AndNot(x ∈ big, y ∈ big) (big) pure { host expr "new(big.Int).AndNot(${x}, ${y})" import "math/big" }
+        pub fn Not(x ∈ big) (big) pure { host expr "new(big.Int).Not(${x})" import "math/big" }
+        pub fn Lsh(x ∈ big, n ∈ 0..2^64-1) (big) pure { host expr "new(big.Int).Lsh(${x}, uint(${n}))" import "math/big" }
+        pub fn Rsh(x ∈ big, n ∈ 0..2^64-1) (big) pure { host expr "new(big.Int).Rsh(${x}, uint(${n}))" import "math/big" }
+        // x with bit i set to b
+        pub fn SetBit(x ∈ big, i ∈ Word, b ∈ 0..2^64-1) (big) pure where i >= 0 && b <= 1 {
+            host expr "new(big.Int).SetBit(${x}, int(${i}), uint(${b}))" import "math/big"
+        }
+        // ⌊√x⌋
+        pub fn Sqrt(x ∈ big) (big) pure where x >= 0 { host expr "new(big.Int).Sqrt(${x})" import "math/big" }
+        // xʸ mod |m|, xʸ where m is 0; y >= 0, so never nil
+        pub fn Exp(x ∈ big, y ∈ big, m ∈ big) (big) pure where y >= 0 { host expr "new(big.Int).Exp(${x}, ${y}, ${m})" import "math/big" }
+        // C(n, k), and the product of a..b
+        pub fn Binomial(n ∈ Word, k ∈ Word) (big) pure { host expr "new(big.Int).Binomial(int64(${n}), int64(${k}))" import "math/big" }
+        pub fn MulRange(a ∈ Word, b ∈ Word) (big) pure { host expr "new(big.Int).MulRange(int64(${a}), int64(${b}))" import "math/big" }
+        // (d, x, y): d = gcd(a, b) = xa + yb, Bézout's identity; the out parameters are results
+        pub fn GCD(a ∈ big, b ∈ big) (big × big × big) pure {
+            host expr "func() (*big.Int, *big.Int, *big.Int) { x, y := new(big.Int), new(big.Int); return new(big.Int).GCD(x, y, ${a}, ${b}), x, y }()" import "math/big"
+        }
+        // x with gx ≡ 1 (mod n), none where gcd(g, n) ≠ 1
+        pub fn ModInverse(g ∈ big, n ∈ big) (Option(big)) pure where n > 0 {
+            host expr "func() (*big.Int, bool) { r := new(big.Int).ModInverse(${g}, ${n}); return r, r != nil }()" import "math/big" comma_ok
+        }
+        // a square root of x mod the prime p, none where x is no square mod p
+        pub fn ModSqrt(x ∈ big, p ∈ big) (Option(big)) pure where p > 0 {
+            host expr "func() (*big.Int, bool) { r := new(big.Int).ModSqrt(${x}, ${p}); return r, r != nil }()" import "math/big" comma_ok
+        }
+        // the numeral s in base b, none where s is no numeral; base 0 reads Go's prefixes
+        pub fn SetString(s ∈ bytestring, base ∈ Word) (Option(big)) pure where base == 0 || base >= 2 && base <= 62 {
+            host expr "new(big.Int).SetString(${s}, int(${base}))" import "math/big" comma_ok
+        }
+        // the magnitude's big-endian bytes read back
+        pub fn SetBytes(buf ∈ Array(0..255)) (big) pure ensure buf' ↦ _ { host expr "new(big.Int).SetBytes(${buf})" import "math/big" }
+
+        // ═══ READING: the receiver a value
+        pub fn Cmp(self ∈ big, y ∈ big) (-1..1) pure { host expr "${self}.Cmp(${y})" import "math/big" }
+        pub fn CmpAbs(self ∈ big, y ∈ big) (-1..1) pure { host expr "${self}.CmpAbs(${y})" import "math/big" }
+        pub fn Sign(self ∈ big) (-1..1) pure { host expr "${self}.Sign()" import "math/big" }
+        pub fn BitLen(self ∈ big) (0..2^63-1) pure { host expr "${self}.BitLen()" import "math/big" }
+        pub fn Bit(self ∈ big, i ∈ Word) (0..1) pure where i >= 0 { host expr "${self}.Bit(int(${i}))" import "math/big" }
+        pub fn TrailingZeroBits(self ∈ big) (0..2^63-1) pure { host expr "${self}.TrailingZeroBits()" import "math/big" }
+        // prime with certainty below 2⁶⁴, else with error at most 4⁻ⁿ: the host's bound (Tier 2)
+        pub fn ProbablyPrime(self ∈ big, n ∈ Word) (Bool) pure where n >= 0 { host expr "${self}.ProbablyPrime(int(${n}))" import "math/big" }
+        pub fn IsInt64(self ∈ big) (Bool) pure { host expr "${self}.IsInt64()" import "math/big" }
+        pub fn IsUint64(self ∈ big) (Bool) pure { host expr "${self}.IsUint64()" import "math/big" }
+        pub fn Int64(self ∈ big) (Word) pure { host expr "${self}.Int64()" import "math/big" }
+        pub fn Uint64(self ∈ big) (0..2^64-1) pure { host expr "${self}.Uint64()" import "math/big" }
+        // the numeral in base b, 2..62
+        pub fn Text(self ∈ big, base ∈ Word) (bytestring) pure where base >= 2 && base <= 62 { host expr "${self}.Text(int(${base}))" import "math/big" }
+        pub fn String(self ∈ big) (bytestring) pure { host expr "${self}.String()" import "math/big" }
+        // |x| big-endian
+        pub fn Bytes(self ∈ big) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "math/big" }
+    }
+}

@@ -784,6 +784,7 @@ func acceptance() map[string]accept {
 		"ed25519":       {host: "go", target: "go", layer: "tg", flags: checked, want: ed25519Reference()},
 		"ecdh":          {host: "go", target: "go", layer: "tg", flags: checked, want: ecdhReference()},
 		"hkdf":          {host: "go", target: "go", layer: "tg", flags: checked, want: hkdfReference()},
+		"mathbig":       {host: "go", target: "go", layer: "tg", flags: checked, want: mathbigReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1604,6 +1605,7 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader"}, nil, true, map[string]string{
@@ -3043,6 +3045,9 @@ func agreeOne(word core.Word, name string, h, g emit.Prim, hres, gres func(strin
 		inner := gres
 		gres = func(t string) string { return strings.ReplaceAll(inner(t), base+".", parent+".") }
 	}
+	if err, applies := freshReceiver(word, name, h, g, hres, gres); applies {
+		return err
+	}
 	if len(h.Args) != len(g.Args) {
 		return fmt.Errorf("%s takes %d argument(s) by hand and %d on the host", name, len(h.Args), len(g.Args))
 	}
@@ -3211,6 +3216,84 @@ func aliasesAgree(word core.Word, handTg *emit.Target, module string) []error {
 	}
 	return errs
 }
+
+// freshReceiver is the justified difference of ADR 0219: a method that writes its receiver, where the receiver is a value of
+// the language (`*big.Int`, the rung above the word on Go), is declared as the function it computes. The hand declaration
+// lacks the receiver and its out parameters, and its template calls the method on a fresh receiver, `new(big.Int).Sqrt(${x})`.
+// Each further `new(big.Int)` in it stands for an out parameter, which the hand file answers as a result (GCD's x and y), or
+// passes back as the host's own result (QuoRem's r). So:
+//   - the template calls the host's method on `new(T)`, T the receiver's type without its pointer;
+//   - the host's arity is the hand's, plus the receiver, plus the k further fresh values;
+//   - each hand argument agrees with the host's, aligned before or after the k out parameters (QuoRem's come last, GCD's first);
+//   - each hand result is the host's, or one of the k out parameters (of the receiver's type), or a comma-ok's flag.
+//
+// It applies only where the host's form is a method call and its receiver a pointer type the hand template constructs fresh:
+// that is the decision's whole premise, so nothing else is read by it. PlantFreshReceiverAny accepts any template and arity
+// where it applies (TestAFreshReceiverIsTheFunctionItComputes).
+func freshReceiver(word core.Word, name string, h, g emit.Prim, hres, gres func(string) string) (error, bool) {
+	if !strings.HasPrefix(g.Form, "%s.") || len(g.Args) == 0 || len(g.Args) <= len(h.Args) {
+		return nil, false
+	}
+	recv := gres(g.Args[0])
+	if !strings.HasPrefix(recv, "*") {
+		return nil, false
+	}
+	fresh := "new(" + recv[1:] + ")"
+	if !strings.Contains(h.Form, fresh+".") {
+		return nil, false
+	}
+	if PlantFreshReceiverAny {
+		return nil, true
+	}
+	method := strings.TrimPrefix(g.Form, "%s.")
+	if i := strings.Index(method, "("); i >= 0 {
+		method = method[:i+1]
+	}
+	if !strings.Contains(h.Form, fresh+"."+method) {
+		return fmt.Errorf("%s: the template %q does not call the host's %s on a fresh %s", name, h.Form, method, fresh), true
+	}
+	k := strings.Count(h.Form, fresh) - 1
+	if len(g.Args) != len(h.Args)+1+k {
+		return fmt.Errorf("%s takes %d argument(s) by hand, %d fresh out parameter(s) and the receiver, and %d on the host",
+			name, len(h.Args), k, len(g.Args)), true
+	}
+	agrees := func(hand, host string) bool {
+		return sameOrBuffer(hres(hand), gres(host)) || rangeIs(word, hres(hand), gres(host))
+	}
+	rest := g.Args[1:]
+	aligned := func(off int) bool {
+		for i := range h.Args {
+			if !agrees(h.Args[i], rest[off+i]) {
+				return false
+			}
+		}
+		return true
+	}
+	if !aligned(0) && !aligned(k) {
+		return fmt.Errorf("%s: its arguments %v by hand are not the host's %v around %d out parameter(s)", name, h.Args, rest, k), true
+	}
+	hr, gr := emit.HostResults(h), resultsOf(g)
+	if len(hr) < len(gr) || len(hr) > len(gr)+k+1 {
+		return fmt.Errorf("%s returns %d value(s) by hand, and the host %d with %d out parameter(s)", name, len(hr), len(gr), k), true
+	}
+	for i, r := range hr {
+		switch {
+		case i < len(gr) && agrees(r, gr[i]):
+		case gres(r) == recv || hres(r) == recv:
+		case i == len(hr)-1 && h.CommaOk && hres(r) == "bool":
+		default:
+			return fmt.Errorf("%s: result %d is %q by hand, not the host's, an out parameter's %s, or a comma-ok's flag", name, i+1, r, recv), true
+		}
+	}
+	if h.Import != g.Import {
+		return fmt.Errorf("%s imports %q by hand and %q on the host", name, h.Import, g.Import), true
+	}
+	return nil, true
+}
+
+// PlantFreshReceiverAny accepts any template and arity where a hand declaration constructs the host method's receiver fresh,
+// so math/big's Sqrt calling Abs passes (TestAFreshReceiverIsTheFunctionItComputes).
+var PlantFreshReceiverAny bool
 
 // PlantNamedTableUnread reads a named slice type as no table, so ed25519's Sign taking a table is refused
 // (TestHandDeclarationsAgreeWithTheHost's crypto/ed25519).

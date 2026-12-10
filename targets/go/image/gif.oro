@@ -1,0 +1,36 @@
+// image/gif, DECLARED BY HAND, in part. Read off src/image/gif in the Go 1.27 toolchain (GIF89a).
+//
+// THE ALGEBRA. A GIF frame is a paletted image, a map from its pixels to indices into a palette of at most 256 colours, and the
+// format stores the indices by LZW (a dictionary code, lossless) with the palette beside them. So on a paletted image whose
+// palette has at most 256 colours, Decode ∘ Encode = id: the same indices, hence the same colours. On any other image, Encode
+// first quantizes it onto a palette (the Options' Quantizer and Drawer, by default Plan 9's palette with Floyd–Steinberg error
+// diffusion, which is no retraction pointwise), and the identity holds of what that made. DecodeAll reads every frame, each with
+// its delay in hundredths of a second, and the animation's LoopCount.
+//
+// WHAT IS NOT DECLARED: EncodeAll and a GIF's construction (a Go table of *image.Paletted), DecodeConfig, the Options' Quantizer
+// and Drawer (draw's interfaces), until a program needs them.
+module go/image/gif {
+    use result
+    pub DisposalNone ∈ set { 1 } = host "gif.DisposalNone" import "image/gif"
+    pub DisposalBackground ∈ set { 2 } = host "gif.DisposalBackground" import "image/gif"
+    pub DisposalPrevious ∈ set { 3 } = host "gif.DisposalPrevious" import "image/gif"
+    pub set GIF = host "*gif.GIF"
+    pub set Options = host "*gif.Options"
+    // the number of a GIF's frames, the logic's symbol: Frames answers it, Frame owes it
+    pub spec frames(g ∈ GIF) (0..2^63-1)
+    // Options with NumColors n and Go's default quantizer and drawer
+    pub fn OptionsOf(n ∈ 1..256) (Options) pure { host expr "&gif.Options{NumColors: int(${n})}" import "image/gif" }
+    pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image, o ∈ Options) (result.result((), error)) {
+        host expr "gif.Encode(${w}, ${m}, ${o})" import "image/gif"
+    }
+    pub fn Decode(r ∈ `go/io`.Reader) (result.result(`go/image`.Image, error)) { host expr "gif.Decode(${r})" import "image/gif" }
+    pub fn DecodeAll(r ∈ `go/io`.Reader) (result.result(GIF, error)) { host expr "gif.DecodeAll(${r})" import "image/gif" }
+    module GIF {
+        // the field Image, by its length and its frames
+        pub fn Frames(self ∈ `go/image/gif`.GIF) (r ∈ 0..2^63-1) pure ensure r == `go/image/gif`.frames(self) { host expr "len(${self}.Image)" import "image/gif" }
+        pub fn Frame(self ∈ `go/image/gif`.GIF, i ∈ Word) (`go/image`.Paletted) pure where i >= 0 && i < `go/image/gif`.frames(self) {
+            host expr "${self}.Image[${i}]" import "image/gif"
+        }
+        pub fn LoopCount(self ∈ `go/image/gif`.GIF) (Word) pure { host expr "${self}.LoopCount" import "image/gif" }
+    }
+}

@@ -788,6 +788,7 @@ func acceptance() map[string]accept {
 		"des":             {host: "go", target: "go", layer: "tg", flags: checked, want: desReference()},
 		"quotedprintable": {host: "go", target: "go", layer: "tg", flags: checked, want: quotedprintableReference()},
 		"rc4":             {host: "go", target: "go", layer: "tg", flags: checked, want: rc4Reference()},
+		"gif":             {host: "go", target: "go", layer: "tg", flags: checked, want: gifReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),
@@ -1608,6 +1609,12 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/color/Color"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "image/gif.oro", []string{"go/image/gif", "go/image/gif/GIF"}, nil, true, map[string]string{
+		"go/image/gif.OptionsOf":     "the struct literal &gif.Options{NumColors: n}; the survey generates no constructor of a struct",
+		"go/image/gif/GIF.Frames":    "a field read, len(g.Image), the struct's projection",
+		"go/image/gif/GIF.Frame":     "a field read, g.Image[i], the struct's projection",
+		"go/image/gif/GIF.LoopCount": "a field read, the struct's projection",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/rc4.oro", []string{"go/crypto/rc4", "go/crypto/rc4/Cipher"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "mime/quotedprintable.oro", []string{"go/mime/quotedprintable", "go/mime/quotedprintable/Reader", "go/mime/quotedprintable/Writer"}, nil, true, map[string]string{
 		"go/mime/quotedprintable/Writer.SetBinary": "a field's write, w.Binary = b; the survey generates no assignment",

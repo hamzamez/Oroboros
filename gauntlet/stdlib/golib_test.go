@@ -46,6 +46,7 @@ import (
 	"image"
 	"image/color"
 	"image/draw"
+	"image/gif"
 	"image/png"
 	"index/suffixarray"
 	"io"
@@ -2154,6 +2155,53 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// gifReference is acceptance/gif.oro's expected output: the same sections in Go.
+func gifReference() []string {
+	return lines(func(p func(a ...any)) {
+		pal := color.Palette{color.RGBA{0, 0, 0, 255}, color.RGBA{255, 255, 255, 255}, color.RGBA{200, 30, 30, 255}, color.RGBA{10, 90, 220, 255}}
+		m := image.NewPaletted(image.Rect(0, 0, 16, 16), pal)
+		for k := 0; k < 256; k++ {
+			x, y := k%16, k/16
+			m.SetColorIndex(x, y, uint8((x*y+x)%4))
+		}
+		same := func(a, b color.Color) bool {
+			r1, g1, b1, a1 := a.RGBA()
+			r2, g2, b2, a2 := b.RGBA()
+			return r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2
+		}
+		agree := func(q *image.Paletted) (int, int) {
+			ni, nc := 0, 0
+			for k := 0; k < 256; k++ {
+				x, y := k%16, k/16
+				if q.ColorIndexAt(x, y) == m.ColorIndexAt(x, y) {
+					ni++
+				}
+				if same(q.At(x, y), m.At(x, y)) {
+					nc++
+				}
+			}
+			return ni, nc
+		}
+		var sink bytes.Buffer
+		if gif.Encode(&sink, m, &gif.Options{NumColors: 4}) == nil {
+			p("encoded")
+		} else {
+			p("refused")
+		}
+		d, _ := gif.Decode(bytes.NewReader(sink.Bytes()))
+		ni, nc := agree(d.(*image.Paletted))
+		p(ni, nc)
+		g, _ := gif.DecodeAll(bytes.NewReader(sink.Bytes()))
+		first, _ := agree(g.Image[0])
+		p(len(g.Image), first, g.LoopCount)
+		if _, err := gif.Decode(strings.NewReader("GIF89a")); err != nil {
+			p("refused")
+		} else {
+			p("decoded")
+		}
 	})
 }
 

@@ -1,0 +1,68 @@
+// ACCEPTANCE: image/gif, declared BY HAND (targets/go/image/gif.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is gifReference in golib_test.go.
+//
+//   lossless   a paletted image of 16 × 16 over 4 colours: Decode ∘ Encode keeps every index and every colour
+//   frames     DecodeAll of it: one frame, the same indices; its loop count
+//   refused    a header with nothing after it is no GIF
+use go
+use go/image
+use go/image/Paletted as pi
+use go/image/gif
+use go/image/gif/GIF as gf
+use go/image/color
+use go/image/color/RGBA as c8
+use go/image/color/Color as col
+use go/bytes
+use go/bytes/Buffer as buf
+use go/strings as str
+use go/fmt
+use result
+
+fn same(a ∈ color.Color, b ∈ color.Color) {
+    (r1, g1, b1, a1) = col.RGBA(a)
+    (r2, g2, b2, a2) = col.RGBA(b)
+    r1 == r2 && g1 == g2 && b1 == b2 && a1 == a2
+}
+
+// the pixels of q whose index, and whose colour, are p's
+fn agree(p ∈ image.Paletted, q ∈ image.Paletted) {
+    loop k = 0, ni = 0, nc = 0 {
+        k >= 256 -> (ni, nc)
+        else -> {
+            (x, y) = (k % 16, k / 16)
+            again(k + 1, if pi.ColorIndexAt(q, x, y) == pi.ColorIndexAt(p, x, y) { ni + 1 } else { ni },
+                if same(pi.At(q, x, y), pi.At(p, x, y)) { nc + 1 } else { nc })
+        }
+    }
+}
+
+export fn main() {
+    pal = color.PaletteOf(array { c8.new(0, 0, 0, 255), c8.new(255, 255, 255, 255), c8.new(200, 30, 30, 255), c8.new(10, 90, 220, 255) })
+    p = image.NewPaletted(image.Rect(0, 0, 16, 16), pal)
+    loop k = 0 {
+        k < 256 -> { ignore(pi.SetColorIndex(p, k % 16, k / 16, (k % 16 * (k / 16) + k % 16) % 4)); again(k + 1) }
+        else -> ()
+    }
+    sink = bytes.NewBufferString("")
+    fmt.Println(case gif.Encode(sink, p, gif.OptionsOf(4)) { result.'ok(u) -> "encoded"; result.'err(e) -> "refused" })
+    // lossless
+    case gif.Decode(bytes.NewReader(bytes.Clone(buf.Bytes(sink)))) {
+        result.'ok(m) -> case go.as(image.Image, image.Paletted)(m) {
+            'some(q) -> { (ni, nc) = agree(p, q); fmt.Println(ni, nc) }
+            'none -> fmt.Println("not paletted")
+        }
+        result.'err(e) -> fmt.Println("not decoded")
+    }
+    // frames
+    case gif.DecodeAll(bytes.NewReader(bytes.Clone(buf.Bytes(sink)))) {
+        result.'ok(g) -> {
+            n = gf.Frames(g)
+            first = if n >= 1 { (ni, nc) = agree(p, gf.Frame(g, 0)); ni } else { 0 }
+            fmt.Println(n, first, gf.LoopCount(g))
+        }
+        result.'err(e) -> fmt.Println("not decoded")
+    }
+    // refused
+    fmt.Println(case gif.Decode(str.NewReader("GIF89a")) { result.'ok(m) -> "decoded"; result.'err(e) -> "refused" })
+}

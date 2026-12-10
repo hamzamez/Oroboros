@@ -46,6 +46,20 @@ declaration's copy is deleted, and the fault moved to the prover's rule, where b
   the compiler's own message). No compile reaches such a statement; the witness is `srcOf` itself
   (TestASrcOfAnAbsentTermIsItsOperation).
 
+## Then, fault by fault from their comments' programs
+
+- **TryCommaReversed**: `try p = e, q = f { b }` is nested in order, so f reads what p binds; nested last-first, `half(a)`
+  meets a unbound (TestTryWithSeveralBindsIsNested, the deleted test written again).
+- **NeverIsTop**: what follows a statement that never completes is unreachable. Its first three programs could not show it:
+  staging never stages what follows a call into ∅, and W3 removes what follows a loop with no exit, so the facts `never`
+  gives were read by nothing there. A loop whose one exit its own facts make infeasible, `else -> i` with i >= 0 throughout,
+  is known never to yield by the intervals alone, and under the fault k · 10¹² leaves the word, held in ℤ on Go
+  (TestALoopWhoseExitsAreInfeasibleNeverYields).
+- **ResultEndsDropped**: a second statement of one claim. The reader conjoins a result's range into `Ensures`
+  (`ResultRange`), and the evaluator decides the result against its declared set itself: `fn h(n ∈ 0..2^41) (0..2^80)
+  { n * n }` is refused in the same words with the reader's conjunct cut to its lower end. Its removal is owed, `rangeClaim`
+  being shared with an arrow's codomain.
+
 ## Found: windows32's emission baseline has not been run since 11-20
 
 `gauntlet/check/windows32/`, the second tier's baseline (ADR 0122), was last written on 11-20, before the rewrite: wndproc-win's
@@ -69,11 +83,11 @@ read first.
 | compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset) |
 | test lines | four witness tests (+130), the witnesses table +6 |
 | refusals changed | none |
-| faults | the owed list 40 → 32: five witnessed by their own tests, two directly, one moved to where its law is decided; 1 new, `PlantUnknownPlantSkipped` |
+| faults | the owed list 40 → 30: five witnessed by their own tests, four directly, one moved to where its law is decided; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed
 
-The 32: 20 whose named test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
+The 30: 19 whose named test passes with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
 - `alloc`, `build` and `set` declare length postconditions (`lenEquals`) the evaluator assumes, and the prover equates the
   same lengths for `OSet` and `OBuild` itself: perhaps one law stated twice each, as `insert`'s was; each to be probed with

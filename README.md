@@ -150,17 +150,24 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-09.* The plan of the latest assessment,
-[docs/assessment-2026-12-09.md](docs/assessment-2026-12-09.md); each earlier plan, and how it ended,
-is in the assessments in [docs/](docs/). The rule for its order: a wrong answer first, then what the
-algebra, a program's need and the walls ask. Benchmarks compare the same algorithm, and a program
-slower than a good programmer's is classified after a profile.
+*Updated 2026-12-10.* The plan set after
+[gauntlet/results/oldway-2026-12-10.md](gauntlet/results/oldway-2026-12-10.md), which asked what is still done the old way,
+and [docs/targetlang-research.md](docs/targetlang-research.md), which asked what part of the language runs in a target file
+(hamza, 2026-12-10). Before it, the plan of [docs/assessment-2026-12-09.md](docs/assessment-2026-12-09.md); each earlier
+plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go
+first.
 
-1. Further Go packages, each by a program that states the package's algebra as laws against Go: image's
-   colour models and compositing next.
-2. The gaps those programs find in the compiler, each built when a program needs it.
-3. Compile time judged on a quiet machine, once it is decided whether the measurement keeps the
-   compiler's stored instances out of it.
+1. What describes deleted machinery, made true or removed; a path no compile reaches deleted.
+2. The front end on the trees: resolution there, names as positions and every node with its line, the evaluator reading the
+   trees.
+3. A target file as the language's static level, run as phase 0, its value the model: an ADR, then the loader rewritten in
+   four steps (formers, sets, declarations, the model's record), emission byte-identical throughout.
+4. The compiler's embedded libraries moved into the targets that use them.
+5. Every declared target brought to the new state of the language, Go, JavaScript and the JVM stating their realizations.
+6. The integer representations stated as each target's data.
+7. The specification in J.
+
+Then the Go packages resume, each by a program that states the package's algebra as laws against Go.
 
 ## Try it
 

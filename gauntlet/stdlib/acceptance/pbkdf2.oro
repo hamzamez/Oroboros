@@ -1,0 +1,56 @@
+// ACCEPTANCE: crypto/pbkdf2, declared BY HAND (targets/go/crypto/pbkdf2.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is pbkdf2Reference in
+// golib_test.go.
+//
+//   vector   RFC 7914 §11: PBKDF2-HMAC-SHA256("passwd", "salt", 1, 64)
+//   ours     PBKDF2 written here from HMAC-SHA256 alone, the fold U_1 ⊕ … ⊕ U_c, is Go's at c = 1, 2 and 7
+//   prefix   Key(20) is the first 20 bytes of Key(64)
+use go
+use go/crypto/pbkdf2
+use go/crypto/sha256
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn ok(r) { case r { result.'ok(b) -> b; result.'err(x) -> abandon("pbkdf2") } }
+
+// HMAC-SHA256 from the hash alone (RFC 2104), as acceptance/crypto.oro writes it
+fn hmac256(k ∈ Array(0..255), m ∈ Array(0..255)) where len(k) <= 64 && len(m) <= 1000 {
+    inner = sha256.Sum256(array { if j < 64 { (if j < len(k) { k[j] } else { 0 }) ⊕ 54 } else { m[j - 64] } : j ∈ 0..63 + len(m) })
+    sha256.Sum256(array { if j < 64 { (if j < len(k) { k[j] } else { 0 }) ⊕ 92 } else { inner[j - 64] } : j ∈ 0..95 })
+}
+
+// T_i: U_1 = HMAC_P(S ‖ INT(i)), U_j = HMAC_P(U_{j−1}), folded by ⊕
+fn block(p ∈ Array(0..255), s ∈ Array(0..255), c ∈ 1..10000, i ∈ 1..255) where len(p) <= 64 && len(s) <= 900 {
+    u1 = hmac256(p, array { if j < len(s) { s[j] } else { if j == len(s) + 3 { i } else { 0 } } : j ∈ 0..len(s) + 3 })
+    var u := array { 0 : j ∈ 0..31 }
+    var t := array { 0 : j ∈ 0..31 }
+    loop j = 0 { j < 32 && j < len(u1) -> { u[j] := u1[j]; t[j] := u1[j]; again(j + 1) }; else -> () }
+    loop r = 1 {
+        r < c -> {
+            next = hmac256(p, array { u[j] : j ∈ 0..31 })
+            loop j = 0 { j < 32 && j < len(next) -> { u[j] := next[j]; t[j] := t[j] ⊕ next[j]; again(j + 1) }; else -> () }
+            again(r + 1)
+        }
+        else -> ()
+    }
+    t
+}
+
+export fn main() {
+    // vector
+    v = ok(pbkdf2.Key(sha256.NewFunc(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 1, 64))
+    fmt.Println(hex.EncodeToString(v))
+    // ours
+    p = utf8_encode("password")
+    s = utf8_encode("salt")
+    fmt.Println(bytes.Equal(block(p, s, 1, 1), ok(pbkdf2.Key(sha256.NewFunc(), go.string_of_bytes(p), s, 1, 32))),
+        bytes.Equal(block(p, s, 2, 1), ok(pbkdf2.Key(sha256.NewFunc(), go.string_of_bytes(p), s, 2, 32))),
+        bytes.Equal(block(p, s, 7, 1), ok(pbkdf2.Key(sha256.NewFunc(), go.string_of_bytes(p), s, 7, 32))),
+        bytes.Equal(block(utf8_encode("passwd"), s, 1, 2), array { if len(v) == 64 { v[32 + j] } else { 0 } : j ∈ 0..31 }))
+    // prefix
+    short = ok(pbkdf2.Key(sha256.NewFunc(), go.string_of_bytes(utf8_encode("passwd")), utf8_encode("salt"), 1, 20))
+    fmt.Println(bytes.Equal(short, array { if len(v) == 64 { v[j] } else { 0 } : j ∈ 0..19 }))
+}

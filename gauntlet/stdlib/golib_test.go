@@ -19,6 +19,7 @@ import (
 	"crypto/hkdf"
 	"crypto/hmac"
 	"crypto/md5"
+	"crypto/pbkdf2"
 	crand "crypto/rand"
 	"crypto/rc4"
 	"crypto/sha1"
@@ -2155,6 +2156,34 @@ func imageReference() []string {
 			}
 		}
 		p(pat, pidx)
+	})
+}
+
+// pbkdf2Reference is acceptance/pbkdf2.oro's expected output: the same sections in Go, its own PBKDF2 through crypto/hmac.
+func pbkdf2Reference() []string {
+	return lines(func(p func(a ...any)) {
+		key := func(pw string, salt []byte, c, n int) []byte {
+			k, _ := pbkdf2.Key(sha256.New, pw, salt, c, n)
+			return k
+		}
+		mac := func(k, m []byte) []byte { h := hmac.New(sha256.New, k); h.Write(m); return h.Sum(nil) }
+		block := func(pw, s []byte, c int, i byte) []byte {
+			u := mac(pw, append(append([]byte(nil), s...), 0, 0, 0, i))
+			t := append([]byte(nil), u...)
+			for r := 1; r < c; r++ {
+				u = mac(pw, u)
+				for j := range t {
+					t[j] ^= u[j]
+				}
+			}
+			return t
+		}
+		v := key("passwd", []byte("salt"), 1, 64)
+		p(hex.EncodeToString(v))
+		pw, s := []byte("password"), []byte("salt")
+		p(bytes.Equal(block(pw, s, 1, 1), key("password", s, 1, 32)), bytes.Equal(block(pw, s, 2, 1), key("password", s, 2, 32)),
+			bytes.Equal(block(pw, s, 7, 1), key("password", s, 7, 32)), bytes.Equal(block([]byte("passwd"), s, 1, 2), v[32:]))
+		p(bytes.Equal(key("passwd", []byte("salt"), 1, 20), v[:20]))
 	})
 }
 

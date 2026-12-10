@@ -789,6 +789,7 @@ func acceptance() map[string]accept {
 		"quotedprintable": {host: "go", target: "go", layer: "tg", flags: checked, want: quotedprintableReference()},
 		"rc4":             {host: "go", target: "go", layer: "tg", flags: checked, want: rc4Reference()},
 		"gif":             {host: "go", target: "go", layer: "tg", flags: checked, want: gifReference()},
+		"pbkdf2":          {host: "go", target: "go", layer: "tg", flags: checked, want: pbkdf2Reference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
 		// zig-zag bijection, with a reader from the generated strings file.
 		"encoding-binary": {host: "go", target: "go", layer: "tg", flags: checked, want: binaryReference(),

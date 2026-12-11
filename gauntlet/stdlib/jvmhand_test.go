@@ -34,7 +34,7 @@ var jvmHand = []struct {
 	exempt  map[string]string // "module.name": why the survey lacks it
 }{
 	{"java/io.oro", []string{"java/java/io/PrintStream"}, nil},
-	{"java/nio/file.oro", []string{"java/java/nio/file/Path", "java/java/nio/file/Files"}, nil},
+	{"java/nio/file.oro", []string{"java/java/nio/file", "java/java/nio/file/Path", "java/java/nio/file/Files"}, nil},
 	{"java/lang.oro", []string{"java/java/lang/System"}, map[string]string{
 		"java/java/lang/System.out": "a static FIELD; the survey reflects methods and constructors",
 	}},
@@ -54,7 +54,22 @@ func TestJVMHandDeclarationsAreTheHosts(t *testing.T) {
 			t.Fatalf("the JVM survey's %s: %v", e.file, err)
 		}
 		for _, m := range e.modules {
+			// A MODULE'S SETS AND THEIR AXIOMS: each hand set the host's class of that name, each `axiom T ⊆ S` one of the
+			// host's own edges for that class (the survey states every supertype of a class, its closure)
+			sets := 0
+			for _, err := range jvmSetsAgree(m, handTg, hostTg) {
+				t.Error(err)
+			}
+			for q := range handTg.Types {
+				if strings.HasPrefix(q, m+".") && !strings.Contains(strings.TrimPrefix(q, m+"."), ".") {
+					sets++
+				}
+			}
+			checked += sets
 			hand, host := modulePrims(handTg, m), modulePrims(hostTg, m)
+			if len(hand) == 0 && sets > 0 {
+				continue // a module of sets alone
+			}
 			if len(hand) == 0 || len(host) == 0 {
 				t.Fatalf("%s: %d declared by hand, %d by the survey: nothing is checked", m, len(hand), len(host))
 			}
@@ -82,11 +97,82 @@ func TestJVMHandDeclarationsAreTheHosts(t *testing.T) {
 	if checked == 0 {
 		t.Fatal("no hand declaration checked")
 	}
+	// THE SETS' CHECK REFUSES A FALSE ONE FIRST: an axiom the host does not state, and a class it lacks, each added to the
+	// loaded hand target and taken out again
+	fileTg, err := jvmSurveyTarget(t, filepath.Join(s.runs[0].emit, "java", "nio", "file.oro"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	const m = "java/java/nio/file"
+	q := m + ".NoSuchFileException"
+	saved := handTg.Implements[q]
+	handTg.Implements[q] = append(append([]string(nil), saved...), m+".Path")
+	if len(jvmSetsAgree(m, handTg, fileTg)) == 0 {
+		t.Errorf("a false axiom, NoSuchFileException ⊆ Path, passes the check")
+	}
+	handTg.Implements[q] = saved
+	handTg.Types[m+".Bogus"] = "java.nio.file.BogusException"
+	if len(jvmSetsAgree(m, handTg, fileTg)) == 0 {
+		t.Errorf("a class the host lacks passes the check")
+	}
+	delete(handTg.Types, m+".Bogus")
+	if errs := jvmSetsAgree(m, handTg, fileTg); len(errs) != 0 {
+		t.Errorf("restored, the sets should agree: %v", errs)
+	}
 	for what := range jvmMistakes {
 		if !applied[what] {
 			t.Errorf("the mistake %q fits no declaration, so the check is never shown to refuse it", what)
 		}
 	}
+}
+
+// jvmSetsAgree: each set a module declares is a host class of the survey's, and each of its axioms an edge the survey states.
+func jvmSetsAgree(module string, handTg, hostTg *emit.Target) []error {
+	var errs []error
+	byHost := map[string]string{} // a host class's qualified name → the survey's set
+	for n, h := range hostTg.Types {
+		byHost[jvmQualified(h)] = n
+	}
+	for _, q := range sortedTypes(handTg) {
+		local, ok := strings.CutPrefix(q, module+".")
+		if !ok || strings.Contains(local, ".") {
+			continue
+		}
+		h := jvmQualified(handTg.Types[q])
+		g, ok := byHost[h]
+		if !ok {
+			errs = append(errs, fmt.Errorf("%s is the host class %s, which the survey has no set for", q, h))
+			continue
+		}
+		for _, sup := range handTg.Implements[q] {
+			want := jvmQualified(handTg.Types[sup])
+			found := false
+			for _, gs := range hostTg.Implements[g] {
+				found = found || jvmQualified(hostTg.Types[gs]) == want
+			}
+			if !found {
+				errs = append(errs, fmt.Errorf("axiom %s ⊆ %s: the host's %s is no subtype of %s", q, sup, h, want))
+			}
+		}
+	}
+	return errs
+}
+
+// jvmQualified is a host class's name with java.lang's implicit import written out: `Exception` is java.lang.Exception.
+func jvmQualified(h string) string {
+	if h != "" && !strings.Contains(h, ".") && !strings.Contains(h, "[") && h[0] >= 'A' && h[0] <= 'Z' {
+		return "java.lang." + h
+	}
+	return h
+}
+
+func sortedTypes(tg *emit.Target) []string {
+	var ns []string
+	for n := range tg.Types {
+		ns = append(ns, n)
+	}
+	sort.Strings(ns)
+	return ns
 }
 
 // jvmSurveyTarget is a survey file in a target of its own beside the JVM's base, targets/java/java.oro, which declares the

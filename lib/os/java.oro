@@ -29,6 +29,8 @@ provides java os/host {
     use java/java/lang/System as sys
     use java/java/nio/file/Path as pth
     use java/java/nio/file/Files as files
+    use java/java/nio/file as jfile
+    use java
     // GET AND PUT ON THE STORE (lib/os/go.oro), over the JDK's own declarations
     // (targets/java/java/nio/file.oro, checked against it): Path.of parses the
     // name and Files reads or writes, each a throwing call, a Kleisli arrow of
@@ -69,15 +71,10 @@ provides java os/host {
     // The discriminator.
     // THE KINDS' PREDICATES: java.nio.file's exception classes for io/fs's three
     // sentinels.
-    pub fn not_found?(e ∈ error) (Bool) pure {
-        host expr "(${e} instanceof java.nio.file.NoSuchFileException)"
-    }
-    pub fn exists?(e ∈ error) (Bool) pure {
-        host expr "(${e} instanceof java.nio.file.FileAlreadyExistsException)"
-    }
-    pub fn permission?(e ∈ error) (Bool) pure {
-        host expr "(${e} instanceof java.nio.file.AccessDeniedException)"
-    }
+    // Each the characteristic function of its class, java.is (targets/java/lang.oro), the target's declared API.
+    pub fn not_found?(e ∈ error) (Bool) { java.is(jfile.NoSuchFileException)(e) }
+    pub fn exists?(e ∈ error) (Bool) { java.is(jfile.FileAlreadyExistsException)(e) }
+    pub fn permission?(e ∈ error) (Bool) { java.is(jfile.AccessDeniedException)(e) }
 
     // Bytes to text, ONCE, at the boundary.
     //

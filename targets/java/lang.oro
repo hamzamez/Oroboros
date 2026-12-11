@@ -38,6 +38,13 @@ repr double 128
 repr divide emulated
 
 module java {
+    // AN instanceof IS THE CHARACTERISTIC FUNCTION OF A SUBSET (fraghost-research §2, class C). Where T ⊆ error (an
+    // `axiom`, Java's extends), the inclusion ι : T → error has the partial inverse r, r(x) = 'some(t) iff x = ι(t), and
+    // `x instanceof T` is χ_T = is_some ∘ r on error's values: Go's `go.as(I, T ⊆ I)` is r, this its domain's test, a
+    // function from a set, its instance named at the call (ADR 0063).
+    pub fn is(T ⊆ error) {
+        fn(e ∈ error) (Bool) pure { host expr "(${e} instanceof ${T})" }
+    }
     // THE HOST'S WORD, the set a declaration of this host writes where its host
     // type is the word (integers-boundary §5): `Int` is ℤ, and no host
     // function takes all of it

@@ -8,6 +8,15 @@
 module java/java/nio/file {
     pub set Path = host "java.nio.file.Path"
     pub set OpenOption = host "java.nio.file.OpenOption"
+
+    // THE KINDS OF A FILE SYSTEM'S FAILURE that io/fs's three sentinels name, each an exception class ⊆ Exception, the
+    // target's `error`: no file, a file already there, no permission. Tested by java.is (targets/java/lang.oro).
+    pub set NoSuchFileException = host "java.nio.file.NoSuchFileException"
+    pub set FileAlreadyExistsException = host "java.nio.file.FileAlreadyExistsException"
+    pub set AccessDeniedException = host "java.nio.file.AccessDeniedException"
+    axiom NoSuchFileException ⊆ error
+    axiom FileAlreadyExistsException ⊆ error
+    axiom AccessDeniedException ⊆ error
 }
 
 module java/java/nio/file/Path {

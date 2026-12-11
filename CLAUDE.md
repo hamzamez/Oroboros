@@ -142,7 +142,9 @@ templates (the JVM's, Node's, the browser's) each replaced by a declaration of t
 five classes; the fragments read by the module table, built, [fragmodule](gauntlet/results/fragmodule-2026-12-11.md); the
 JVM's declarations checked against the JDK, lib/io's print and Getenv over them, [jvmhand](gauntlet/results/jvmhand-2026-12-11.md);
 a throwing call run by its target, ADR 0222, ReadFile and WriteFile over `java.nio.file`, [jvmthrows](gauntlet/results/jvmthrows-2026-12-11.md);
-next the error kinds' `instanceof`; Node's wait for a typed source); 4. the five embedded libraries (`emit/*.oro`) into the
+the error kinds by `java.is`, the characteristic function of a subset, [jvmis](gauntlet/results/jvmis-2026-12-11.md);
+JavaScript's print over `js/console` built and held for chapter 20 §20.1 (exchange L78); left, the classes D and E (d and the order, realizations, with item 5),
+ReadAt (P4), `js/console`'s check against WebIDL, and Node's, which wait for a typed source); 4. the five embedded libraries (`emit/*.oro`) into the
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
 (ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).

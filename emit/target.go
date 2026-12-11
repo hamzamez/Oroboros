@@ -3097,6 +3097,17 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			}
 			continue
 		}
+		// A SET'S DECLARATION IS A NODE (core.SetForm)
+		if sf, ok := form.(core.SetForm); ok {
+			frag := newTarget(tg.Name)
+			if err := parseType(sf, frag, "", path); err != nil {
+				return nil, err
+			}
+			if err := tg.merge(frag, path); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		f := form.Datum()
 		if f.Kind != core.KApp || f.Kids[0].Kind != core.KName {
 			return nil, fmt.Errorf("%s: expected a declaration — `fn …`, `set …`, `repr …`, `module … { … }` — got %s",
@@ -3156,10 +3167,6 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			// `def` and `use` reach `declare` only to be refused with the reason:
 			// they are `D_T`, and `D_T` is keyed by module.
 			if err := frag.declare(f, "", path); err != nil {
-				return nil, err
-			}
-		case "type":
-			if err := parseType(f, frag, "", path); err != nil {
 				return nil, err
 			}
 		case "backend":
@@ -3484,17 +3491,17 @@ func parseRepr(f *core.Term, frag *Target, path string) error {
 // (theories.md §2.2, declaration-surface.md §4). A type constructor is the
 // TARGET's, not a module's: `array` and `map` are `lang`'s own, realized once
 // per target, so declaring one inside a module is refused.
-func parseType(f *core.Term, frag *Target, modPath, path string) error {
-	// `(type NAME τ)` — A DEFINIENS RATHER THAN A REALIZATION, which is the
+func parseType(sf core.SetForm, frag *Target, modPath, path string) error {
+	// `set NAME = τ` — A DEFINIENS RATHER THAN A REALIZATION, which is the
 	// MANIFEST type of theories.md §2's four cells at the type level. It is
 	// unfolded by δ on the glued target and the name then does not exist, which
 	// is why it may not also carry a host spelling: emit/alias.go.
-	if len(f.Kids) == 3 && f.Kids[1].Kind == core.KName && formWord(f.Kids[2]) != "host" {
-		ty, err := aliasOf(f, path)
+	if sf.Host == nil && !sf.Applied && sf.Name.Kind == core.KName {
+		ty, err := aliasOf(sf.Name.Name, sf.Set, path)
 		if err != nil {
 			return err
 		}
-		n := f.Kids[1].Name
+		n := sf.Name.Name
 		if langTypes[n] || core.IsTypeFormer(n) {
 			return fmt.Errorf("%s: `set %s = …`: %s is the language's own type and a target does not "+
 				"get to say what it means (docs/spec/booleans.md's rule, one level up)", path, core.ShowSet(n), core.ShowSet(n))
@@ -3505,39 +3512,37 @@ func parseType(f *core.Term, frag *Target, modPath, path string) error {
 		frag.Aliases[qualify(modPath, n)] = ty
 		return nil
 	}
-	s, ok := hostSpelling(lastKid(f))
-	if !ok || len(f.Kids) != 3 {
-		return fmt.Errorf("%s: `set NAME = host \"spelling\"` or `set NAME = S`, got %s", path, f)
+	body := sf.Host
+	if body == nil {
+		body = sf.Set // an applied definition, `set F(A) = T`, which has no host body: refused below as before
 	}
-	switch n := f.Kids[1]; {
-	case n.Kind == core.KName:
+	s, ok := hostSpelling(body)
+	if !ok {
+		return fmt.Errorf("%s: `set NAME = host \"spelling\"` or `set NAME = S`, got %s", path, sf.Datum())
+	}
+	switch n := sf.Name; {
+	case !sf.Applied && n.Kind == core.KName:
 		frag.Types[qualify(modPath, n.Name)] = s
 	// A SET FORMER OF THE TARGET'S OWN (ADR 0220 item 4): a static function from sets to a host set, at any name in any module,
 	// `set Constructor(H) = host "func() ${H}"`; only the language's own three formers keep their place at the root.
-	case n.Kind == core.KApp && len(n.Kids) >= 2 && n.Kids[0].Kind == core.KName && !languageFormer(formWord(n)) && !PlantModuleFormerRefused:
-		for _, a := range n.Kids[1:] {
-			if a.Kind != core.KName {
-				return fmt.Errorf("%s: `set %s = host …`: a former's parameters are names, one a set", path, n)
-			}
-		}
+	case n.Kind == core.KName && len(sf.Params) >= 1 && !languageFormer(n.Name) && !PlantModuleFormerRefused:
 		if frag.Formers == nil {
 			frag.Formers = map[string]string{}
 		}
-		frag.Formers[qualify(modPath, n.Kids[0].Name)] = s
+		frag.Formers[qualify(modPath, n.Name)] = s
 	case modPath != "":
 		return fmt.Errorf("%s: `set %s = …` in module %s: `Array` and `Map` are the language's own "+
 			"type constructors and a target realizes each once, outside any module (theories.md §5.6)",
-			path, n, modPath)
-	case formWord(n) == "array" && len(n.Kids) == 2 && n.Kids[1].Kind == core.KName:
+			path, sf.Datum().Kids[1], modPath)
+	case n.Name == "array" && len(sf.Params) == 1:
 		frag.ArrayType = s
-	case formWord(n) == "cell" && len(n.Kids) == 2 && n.Kids[1].Kind == core.KName:
+	case n.Name == "cell" && len(sf.Params) == 1:
 		frag.CellType = s
-	case formWord(n) == "map" && len(n.Kids) == 3 &&
-		n.Kids[1].Kind == core.KName && n.Kids[2].Kind == core.KName:
+	case n.Name == "map" && len(sf.Params) == 2:
 		frag.MapType = s
 	default:
 		return fmt.Errorf("%s: `set NAME = host \"…\"`, `set Array(A) = host \"…\"` or "+
-			"`set Map(K, V) = host \"…\"`, got %s", path, f)
+			"`set Map(K, V) = host \"…\"`, got %s", path, sf.Datum())
 	}
 	return nil
 }
@@ -4215,6 +4220,12 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 		}
 		inner := form.Datum()
 		frag.noteMembers(inner, mod)
+		if sf, ok := form.(core.SetForm); ok {
+			if err := parseType(sf, frag, mod, path); err != nil {
+				return err
+			}
+			continue
+		}
 		switch formWord(inner) {
 		case "pub":
 			if err := frag.notePub(inner, mod, path); err != nil {
@@ -4236,10 +4247,6 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 					frag.Includes = map[string][]string{}
 				}
 				frag.Includes[mod] = append(frag.Includes[mod], k.Name)
-			}
-		case "type":
-			if err := parseType(inner, frag, mod, path); err != nil {
-				return err
 			}
 		case "spec":
 			// `spec f(x ∈ S, …) (R)`, a symbol of the logic (ADR 0200, core/spec.go)

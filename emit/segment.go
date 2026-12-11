@@ -40,7 +40,6 @@ type SegmentVariant struct {
 // is copied, or read after its buffer was lent (TestTwoSegmentsOfOneBuffer).
 var PlantNoSegmentPair bool
 
-
 // restrictable are the table parameters of a C declaration a segment may take: a
 // byte table's address, once among the arguments, whose extent the declaration
 // states, by its length among them or in the `where`.

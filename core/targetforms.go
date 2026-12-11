@@ -49,3 +49,34 @@ func datumOf(f TargetForm) *Term {
 	}
 	return nil
 }
+
+// SetForm is a set's declaration: `set S = host "…"` a host set, `set F(A, …) = host "…${A}…"` a former (ADR 0220 item 4), Host
+// the host body; `set S = T` a definition, Set its set as written. Name is the set's name as the reader spells it, Params a
+// former's.
+type SetForm struct {
+	Name    *Term
+	Params  []string
+	Applied bool  // written with its parameters' parentheses, `set F(…)`, a former even of none
+	Host    *Term // the host body's datum: `host "…"` with its clauses
+	Set     *Term // a definition's set
+}
+
+func (f SetForm) Datum() *Term {
+	var head *Term = f.Name
+	if f.Applied {
+		hs := []*Term{f.Name}
+		for _, p := range f.Params {
+			hs = append(hs, Name(p))
+		}
+		head = app(hs...)
+	}
+	if f.Host != nil {
+		return app(Name("type"), head, f.Host)
+	}
+	return app(Name("type"), head, f.Set)
+}
+
+// formGroup is the forms one item reads as, a `pub` declaration and its marker: targetItems takes it apart.
+type formGroup []TargetForm
+
+func (g formGroup) Datum() *Term { return app(append([]*Term{Name(programGroup)}, Data(g)...)...) }

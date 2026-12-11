@@ -71,6 +71,11 @@ func (p *parser) targetItems() ([]TargetForm, error) {
 			out = append(out, Datum{c})
 		}
 		p.pending = nil
+		// A `pub` DECLARATION is its forms and its marker
+		if g, ok := f.(formGroup); ok {
+			out = append(out, g...)
+			continue
+		}
 		// A DEFINITION WITH A HEADER is two forms, its `sig` and its `def`.
 		if t := datumOf(f); t != nil && t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == programGroup {
 			for _, k := range t.Kids[1:] {
@@ -128,7 +133,7 @@ func liftAxioms(forms []TargetForm) []TargetForm {
 func (p *parser) targetItem() (TargetForm, error) {
 	start, marked := p.peek().pos, p.is("pub")
 	f, err := p.targetItemAt()
-	if err == nil && p.pubStarts != nil && !marked && p.inModule > 0 && len(itemNames(datumOf(f))) > 0 {
+	if err == nil && p.pubStarts != nil && !marked && p.inModule > 0 && len(itemNames(f.Datum())) > 0 {
 		*p.pubStarts = append(*p.pubStarts, start)
 	}
 	return f, err
@@ -148,22 +153,24 @@ func (p *parser) pubItem() (TargetForm, error) {
 		return nil, err
 	}
 	t := f.Datum()
-	names := itemNames(datumOf(f))
+	names := itemNames(t)
 	if len(names) == 0 {
 		return nil, p.errorf("`pub` marks a declaration a program may name (a function, a definition, a set, a constant, "+
 			"a spec), not %s", ShowTerm(t))
 	}
-	var forms []*Term
-	if t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == programGroup {
-		forms = append(forms, t.Kids[1:]...)
+	var forms formGroup
+	if d := datumOf(f); d != nil && d.Kind == KApp && len(d.Kids) > 0 && d.Kids[0].Kind == KName && d.Kids[0].Name == programGroup {
+		for _, k := range d.Kids[1:] {
+			forms = append(forms, Datum{k})
+		}
 	} else {
-		forms = append(forms, t)
+		forms = append(forms, f) // a node stays one
 	}
 	pub := []*Term{Name("pub")}
 	for _, n := range names {
 		pub = append(pub, Name(n))
 	}
-	return Datum{app(append(append([]*Term{Name(programGroup)}, forms...), app(pub...))...)}, nil
+	return append(forms, Datum{app(pub...)}), nil
 }
 
 // ItemNames are the names a target item declares that a program may name: a host function's (`sig`), a definition's
@@ -241,6 +248,8 @@ func (p *parser) targetItemAt() (TargetForm, error) {
 			return nil, err
 		}
 		return ModuleForm{Target: target, Path: path, Items: inner}, nil
+	case p.is("set") && p.peekN(1).kind != tSym:
+		return p.hostSet()
 	}
 	t, err := p.targetDatumAt()
 	if err != nil {
@@ -277,8 +286,6 @@ func (p *parser) targetDatumAt() (*Term, error) {
 		return p.hostFn()
 	case p.is("spec") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(":
 		return p.specForm()
-	case p.is("set") && p.peekN(1).kind != tSym:
-		return p.hostSet()
 	case p.accept("axiom"):
 		t := p.rawName(p.next())
 		if err := p.expect("⊆"); err != nil {
@@ -1152,17 +1159,17 @@ func hole(name, view string, params, statics []string, result string, numbered b
 }
 
 // hostSet reads `set N = host "s"`, `set F(A…) = host "…${A}…"` or `set N = S`.
-func (p *parser) hostSet() (*Term, error) {
+func (p *parser) hostSet() (TargetForm, error) {
 	p.next()
 	nameTok := p.next()
 	name := Name(p.setName(Unspell(nameTok.text)))
 	if nameTok.kind == tQuoted {
 		name = Name(nameTok.text)
 	}
-	var head *Term = name
 	var params []string
+	applied := false
 	if p.accept("(") {
-		hs := []*Term{name}
+		applied = true
 		for !p.is(")") {
 			// A FORMER'S PARAMETER IS A NAME, one a set binds (ADR 0220 item 4): `set F(3)` was read as a parameter named 3
 			if !p.is(")") && p.peekN(0).kind != tIdent {
@@ -1171,11 +1178,9 @@ func (p *parser) hostSet() (*Term, error) {
 			tok := p.next()
 			n := tok.text
 			params = append(params, n)
-			hs = append(hs, Name(n))
 			p.accept(",")
 		}
 		p.next()
-		head = app(hs...)
 	}
 	if err := p.expect("="); err != nil {
 		return nil, err
@@ -1184,20 +1189,24 @@ func (p *parser) hostSet() (*Term, error) {
 	// header without a body, the set of the operators of that shape, read
 	// (callback-set Q (x "S")… (r "R")).
 	if p.is("fn") && p.peekN(1).text == "(" {
-		return p.claimSet(name)
+		c, err := p.claimSet(name)
+		if err != nil {
+			return nil, err
+		}
+		return Datum{c}, nil
 	}
 	if p.is("host") {
 		h, err := p.hostBodyDatum(params, nil, "")
 		if err != nil {
 			return nil, err
 		}
-		return app(Name("type"), head, h), nil
+		return SetForm{Name: name, Params: params, Applied: applied, Host: h}, nil
 	}
 	s, err := p.expr()
 	if err != nil {
 		return nil, err
 	}
-	return app(Name("type"), head, p.setDatum(s, "")), nil
+	return SetForm{Name: name, Params: params, Applied: applied, Set: p.setDatum(s, "")}, nil
 }
 
 // declName is a signature head's name, its static parameters aside.

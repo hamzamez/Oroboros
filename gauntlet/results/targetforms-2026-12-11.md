@@ -38,8 +38,22 @@ refused, writing no output, which `diff -rq` reports as differing; corrected, no
 | compiler lines | core and emit +116 −73 in 3 files (the nodes, the entry, the reader over forms; the wrapper and two `module` cases gone) |
 | the old notation | its datums for modules no longer read by the loader; the rest next, form by form |
 
+## Step 4.2: the set's declaration a node
+
+`core.SetForm`: a host set (`set S = host "…"`), a former (`set F(A, …) = host "…"`, `Applied` where its parentheses are
+written, a former of none included), and a definition (`set S = T`), the reader's `hostSet` building it; a named claim
+(`set Q = fn(…)`) stays a datum, its own step. The loader's `parseType` and `aliasOf` read the node, and the datum case `type`
+is deleted from both dispatch tables. `pub` before a declaration was a datum group of the declaration and its marker, which a
+node cannot sit in, so the group became a list of forms (`formGroup`) that `targetItems` takes apart. The library fragments'
+dispatcher, `declare`, reads the projection, unchanged.
+
+Every compile of the corpus, against the commit before: **0 of 1,103 differing**.
+
+**And the check's vet step formats.** `gofmt -l` named `emit/segment.go`, unformatted since the morning's SegmentsOverlap edit,
+with every check since passing: the vet step ran `go vet` only. It now runs gofmt over the module's own tracked Go files too, a
+file of another module (each `go.mod` below the root) that module's (TestTheVetStepListsAnUnformattedFile).
+
 ## Next
 
-The set forms (`set S = host`, a former, `set S = T`, a named claim) as nodes, the loader's `parseType`, `aliasOf` and
-`callback-set` reading them; then declarations, the model's words, the program definitions (already trees, flattened by
+The named claim (`callback-set`) as a node; then declarations, the model's words, the program definitions (already trees, flattened by
 `DeclTerms`), and the projection deleted with its last reader.

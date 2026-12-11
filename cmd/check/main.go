@@ -309,7 +309,12 @@ func main() {
 	}
 
 	steps := []step{
-		{"vet", func(c *checker) result { return c.command("vet", c.root, "go", "vet", "./...") }},
+		{"vet", func(c *checker) result {
+			if r := c.command("vet", c.root, "go", "vet", "./..."); r.status != pass {
+				return r
+			}
+			return c.formatted()
+		}},
 		{"endings", (*checker).endings},
 		{"compiler", (*checker).compilerStep},
 		{"emission", (*checker).emission},
@@ -849,4 +854,53 @@ func sweepJobsFor(timing, set bool, n int) int {
 		return timingJobs
 	}
 	return n
+}
+
+// formatted is gofmt over the module's own Go files: what `go vet` does not judge, and what CLAUDE.md reads `gofmt -l` for. A
+// file of another module (the gauntlet's, an experiment's, each with its own go.mod) is that module's. emit/segment.go was
+// unformatted for a day with every check passing (targetforms-2026-12-11).
+func (c *checker) formatted() result {
+	out, err := exec.Command("git", "-C", c.root, "ls-files", "*.go").Output()
+	if err != nil {
+		return result{status: fail, detail: fmt.Sprintf("git ls-files: %v", err)}
+	}
+	var files []string
+	for _, f := range strings.Fields(string(out)) {
+		// a testdata directory is data, as the go tool has it: the emission baseline's Go is the compiler's output, kept
+		// byte for byte
+		if !inOtherModule(c.root, f) && !strings.Contains("/"+f, "/testdata/") {
+			files = append(files, f)
+		}
+	}
+	if len(files) == 0 {
+		return result{status: fail, detail: "no Go file is tracked, so nothing is formatted"}
+	}
+	bad := unformatted(c.root, files)
+	if len(bad) > 0 {
+		return result{status: fail, detail: fmt.Sprintf("%d file(s) not gofmt'd: %s", len(bad), strings.Join(bad, ", "))}
+	}
+	return result{status: pass, detail: fmt.Sprintf("go vet; gofmt over %d files", len(files))}
+}
+
+// unformatted is the files gofmt -l lists, in batches the command line holds.
+func unformatted(root string, files []string) []string {
+	var bad []string
+	for i := 0; i < len(files); i += 200 {
+		j := min(i+200, len(files))
+		cmd := exec.Command("gofmt", append([]string{"-l"}, files[i:j]...)...)
+		cmd.Dir = root
+		out, _ := cmd.Output()
+		bad = append(bad, strings.Fields(string(out))...)
+	}
+	return bad
+}
+
+// inOtherModule says a file lies under a directory, below the root, that holds a go.mod of its own.
+func inOtherModule(root, file string) bool {
+	for d := filepath.Dir(filepath.FromSlash(file)); d != "." && d != string(filepath.Separator); d = filepath.Dir(d) {
+		if _, err := os.Stat(filepath.Join(root, d, "go.mod")); err == nil {
+			return true
+		}
+	}
+	return false
 }

@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 // THE TWO RE-RECORDINGS ARE APART: -retime moves the compile-time table, which
 // only -timing judges; -retest re-records the compiler step's test weights,
@@ -63,5 +67,29 @@ func TestTimingSweepsAtFourAtOnce(t *testing.T) {
 	}
 	if n := sweepJobsFor(false, false, 12); n != 12 {
 		t.Errorf("the plain check: %d at once, want the machine's 12", n)
+	}
+}
+
+// THE VET STEP JUDGES FORMAT TOO: an unformatted file of the module is listed, and one of another module (its own go.mod) is
+// that module's.
+func TestTheVetStepListsAnUnformattedFile(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "a.go"), []byte("package a\n\n\nvar x = 1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "b.go"), []byte("package a\n\nvar y = 2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if bad := unformatted(dir, []string{"a.go", "b.go"}); len(bad) != 1 || bad[0] != "a.go" {
+		t.Errorf("gofmt's list: want [a.go], got %v", bad)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "sub", "go.mod"), []byte("module sub\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if !inOtherModule(dir, "sub/c.go") || inOtherModule(dir, "a.go") {
+		t.Errorf("a file under sub/go.mod is that module's, and a.go the root's")
 	}
 }

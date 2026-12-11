@@ -789,4 +789,3 @@ func main() {
 	fmt.Println("\nall cases agree on every target")
 	exit(0)
 }
-

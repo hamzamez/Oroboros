@@ -1119,6 +1119,9 @@ type lastChoice struct {
 // that arm's yields; the first's yields are kept beside the second's, for what reads them later. A `case` of a variant whose
 // payload an arm computed is so taken apart in the arm that computed it: digit_of's `'just(c - 48)` is `return c - 48`. A
 // condition L4 made as c's negation joins with the arms crossed. PlantChoicesApart stages the second choice apart.
+// PlantFusedArmStale keeps gone, in a fused choice's arm, a version only the other arm wrote over (TestAFusedArmReadsItsOwnPath).
+var PlantFusedArmStale bool
+
 func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 	L := e.lastIf[e.cur]
 	if L == nil || PlantChoicesApart || e.logic != nil || L.r != e.cur || len(e.cur.Stmts) != L.idx+1 ||
@@ -1175,12 +1178,40 @@ func (e *ev) fuse(cv ir.V, a, b func() Val) (Val, bool) {
 				}
 				restore()
 			}()
+			// A VERSION ANOTHER ARM WROTE OVER STANDS ON THIS ONE: the first choice's join marked gone what either arm wrote
+			// over (again_), since after the join the buffer may be either arm's; but this arm is re-entered here, on its own
+			// path, its store its own, and what only the other arm wrote over is live on it. `case h { 'some -> (); 'none ->
+			// t[1] := 5 }` then `case h { 'some(v) -> t[2] + v; … }` read t in the 'some arm and was refused as reading it after
+			// the store (p3bound-2026-12-11). Lifted while the arm is evaluated, marked again after. PlantFusedArmStale keeps it gone.
+			var lifted []ir.V
+			if !PlantFusedArmStale {
+				own := map[ir.V]bool{}
+				for _, v := range r.over {
+					own[v] = true
+				}
+				for j, other := range L.xs {
+					if j == i {
+						continue
+					}
+					for _, v := range other.r.over {
+						if by, gone := e.gone[v]; gone && by == "a store on one path" && !own[v] {
+							delete(e.gone, v)
+							lifted = append(lifted, v)
+						}
+					}
+				}
+			}
 			n := len(e.log)
 			v := e.armsOf(fs[i]())
 			xs = append(xs, exit{r, v, e.store, e.ren})
 			ended = true
 			r.over = append(r.over, e.log[n:]...)
 			e.forget(n)
+			for _, v := range lifted {
+				if _, again := e.gone[v]; !again {
+					e.gone[v] = "a store on one path"
+				}
+			}
 		}()
 		if !r.closed {
 			over = append(over, r.over...)

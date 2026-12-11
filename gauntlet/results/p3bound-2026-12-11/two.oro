@@ -1,0 +1,6 @@
+export fn f(n ∈ 0..9) (Int) {
+    var t := array { k : k ∈ 0..9 }
+    h = if n > 4 { 'some(n) } else { 'none }
+    case h { 'some(v) -> (); 'none -> { t[1] := 5 } }
+    case h { 'some(v) -> t[2] + v; 'none -> t[1] }
+}

@@ -621,6 +621,10 @@ gauntlet/differential/cases/big-subdiv.oro go 203
 gauntlet/differential/cases/big-subdiv.oro browser 78
 gauntlet/differential/cases/big-subdiv.oro java 46
 gauntlet/differential/cases/big-subdiv.oro windows 1062
+gauntlet/differential/cases/bits-arm.oro go 343
+gauntlet/differential/cases/bits-arm.oro browser 171
+gauntlet/differential/cases/bits-arm.oro java 140
+gauntlet/differential/cases/bits-arm.oro windows 296
 gauntlet/differential/cases/bits-edges.oro go 171
 gauntlet/differential/cases/bits-edges.oro browser 109
 gauntlet/differential/cases/bits-edges.oro java 62

@@ -1,0 +1,24 @@
+// AN OPERATION IN AN ARM OF A CONDITIONAL WHOSE VALUE IS READ AFTER IT: the printer writes the conditional as one expression,
+// `c ? a : b`, and the operation inside it, where it must be the one the IR chose for this instance. JavaScript's `&` is ToInt32
+// of the and, its `>>> 0` form the and read in U₃₂, the split the and on the whole word; until 2026-12-12 an arm always had
+// the first, and f(2^32 − 1, 2^32 − 2) was 2^32 less than ℤ's (exprform-2026-12-12). `w` is a product fused under `mod 2^32`,
+// Math.imul there, a double's rounded product in an arm.
+//
+// The expected values are Python's.
+// opaque
+// inputs: 0 1 2 3
+// expect: 4295921710 674391 4295924520 2147960870
+xs = array { 2^32 - 1, 2^40 + 1, 2^51 - 1, 2^31 + 5 }
+ys = array { 2^32 - 2, 6, 2^51 - 2^33 + 3, 2^31 + 1 }
+
+export fn run(n ∈ 0..3) (Int) {
+    a = xs[n]
+    b = ys[n]
+    lo = a mod 2^32
+    lb = b mod 2^32
+    u = if lo > 3 { lo & lb } else { 7 }
+    o = if a > b { a | b } else { 11 }
+    x = if a > b { a ⊕ b } else { 13 }
+    w = if lo > 3 { (lo * lb) mod 2^32 } else { 17 }
+    (u + o mod 1000003 + x mod 1000033 + w) mod 2^40
+}

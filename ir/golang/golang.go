@@ -1356,7 +1356,7 @@ func (p *printer) Op(s *ir.Stmt, args []string) string {
 	if p.readsDouble(s) {
 		return "" // two digits are no one expression: printed as statements (dop)
 	}
-	f := p.pl.Spell[s.Op][0]
+	f := p.pl.ExprForm(s)
 	if f == "" {
 		return ""
 	}

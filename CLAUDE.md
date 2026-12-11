@@ -863,6 +863,9 @@ nothing where o alone is read after. ~~both arms of a tuple pattern's conditiona
 on every target, since cells.
 ~~a call of a function not yet known dropped~~ fixed ([latent](gauntlet/results/latent-2026-12-01.md), finding 235): `rep(fn(w) { ignore(io.print_int(w)) })` printed nothing,
 since effects. ~~a definition's local read for a cell~~ fixed (the same, 234): a definition applied to a λ that reads a cell of one of its locals' name.
+~~an operation in a conditional's arm printed by its default form~~ fixed ([exprform](gauntlet/results/exprform-2026-12-12.md)):
+on JavaScript `x = if a > b { a & b } else { 7 }; x + b` at (2^32 − 1, 2^32 − 2) answered 2^32 less, the chosen form read where a statement is
+printed and not where an expression is, since 2026-10-27; a product fused under `mod 2^32` likewise rounded.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 
@@ -1084,9 +1087,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **4,955 of 4,957**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **4,992 of 4,994**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,166 of 1,246** loops proven to terminate (size-change termination); 5,290 of 5,292 and 1,212 of 1,296 before the
+  **1,166 of 1,246** loops proven to terminate (size-change termination); 4,955 of 4,957 before `bits-arm` joined the corpus (exprform-2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
   `node` target's compiles left the corpus (ADR 0223, nodearchive-2026-12-11). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
   14,349 and 2,128 of 2,446. The 80 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose

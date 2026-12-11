@@ -319,6 +319,20 @@ func (p *Plan) Form(s *ir.Stmt) [2]string {
 	return p.Spell[s.Op]
 }
 
+// ExprForm is s's spelling where it is written inside an expression (the Speller's Op): the form the IR chose, as a statement's
+// is. Read off Spell, the operation's default, until 2026-12-12, so on JavaScript `x = if c { a & b } else { 7 }` computed the
+// 32-bit and of values past 32 bits, and a fused product was a double's (exprform-2026-12-12).
+func (p *Plan) ExprForm(s *ir.Stmt) string {
+	if PlantExprDefaultForm {
+		return p.Spell[s.Op][0]
+	}
+	return p.Form(s)[0]
+}
+
+// PlantExprDefaultForm writes an operation inside an expression by its default spelling, whatever the IR chose
+// (TestAnOperationInAnExpressionIsTheOneChosen).
+var PlantExprDefaultForm bool
+
 func open(ty string) bool { return ty == "" || ty == "any" }
 
 func intArgs(tg *emit.Target, q emit.Prim) bool {

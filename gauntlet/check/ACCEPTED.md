@@ -9173,3 +9173,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - source removed — `lib/os/node.oro go`
 - source removed — `lib/os/node.oro java`
 - source removed — `lib/os/node.oro windows`
+
+## 2026-12-11 — on 31ab6ac5, with uncommitted changes
+
+**Reason:** a new differential case, bits-arm: and, or, exclusive or and a fused product inside a conditional's arm, past 32 bits (exprform-2026-12-12, a wrong answer on JavaScript); no existing compile changes
+
+1084 runs: 733 emitted, 351 refused; 4992 of 4994 integer operations bounded, 1166 of 1246 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `gauntlet/differential/cases/bits-arm.oro browser`
+- new source — `gauntlet/differential/cases/bits-arm.oro go`
+- new source — `gauntlet/differential/cases/bits-arm.oro java`
+- new source — `gauntlet/differential/cases/bits-arm.oro windows`

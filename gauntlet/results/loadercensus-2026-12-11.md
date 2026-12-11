@@ -49,9 +49,26 @@ kept. A check of meaning must be witnessed before it is trusted. So step 2's ord
 2. the 53 reached refusals' texts kept or improved through the move;
 3. then the set forms moved to phase 0.
 
+## The checks of meaning, met (the same day)
+
+`TestTheLoadersChecksOfMeaningAreMet` (emit/loadchecks_test.go): a target fragment for each check, which must refuse it saying
+why, beside a fragment of each loader's kind that loads. Of the 56:
+- **18 witnessed**, each refused with its own message: a C call on a target with no C, a C argument of no C type, a C string
+  without `nulfree`, `len` of what is no byte table, `kept` of no function and no struct; `comma_ok` over a result no Option,
+  a static parameter bound twice, two imports, no template, the three variadic shapes, a callback's count of no naturals, an
+  axiom to no set, a realization of no declaration; the language's name (`len`), power (`^`) and literal (`true`).
+- **4 dead**: two host bodies, a host body's unknown word and a niche not NULL or −1 are J's reader's refusals, met before the
+  loader's; and `realize` twice in one file never meets its check, each `realize` its own fragment, the glue deciding instead
+  (equal assignments glue; two differing are refused, "declared as a| and as b|", witnessed).
+- **One check made live**: the language's literal compared a declaration's name with the old notation's boolean term, and J
+  reads `fn true()` as a name, so a target could declare `true` since J; it is refused again.
+
+34 remain, owed the same.
+
 ## Paid and bought
 
 | | |
 |---|---|
-| compiler and language | none: a measurement |
-| owed | the 56 checks' witnesses; `cmd/build` and `win32hand` in the profile (C's refusals); the coverage build's missing counters |
+| compiler and language | emit +2: the literal check reads J's name; a target declaring `true` or `false` refused again (no target did) |
+| tests | `TestTheLoadersChecksOfMeaningAreMet`, 21 fragments: 19 refused, 2 legal ones loading |
+| owed | 34 of the 56 checks' witnesses; `cmd/build` and `win32hand` in the profile (C's refusals); the coverage build's missing counters |

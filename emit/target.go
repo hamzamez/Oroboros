@@ -3889,7 +3889,9 @@ func hostReading(t *core.Term) (read, write string) {
 
 func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path string) (Prim, error) {
 	k := []*core.Term{nameT, argsT, resultT, kindT}
-	if k[0].Kind == core.KBool {
+	// THE LANGUAGE'S LITERALS ARE NO TARGET'S (docs/spec/booleans.md): the old notation read `true` as a boolean term, and J
+	// reads it as a name, which the check had not met since (loadercensus-2026-12-11)
+	if k[0].Kind == core.KBool || k[0].Kind == core.KName && (k[0].Name == "true" || k[0].Name == "false") {
 		return Prim{}, fmt.Errorf("%s: `%s` is a literal of the language, not a name a target "+
 			"declares (docs/spec/booleans.md)", path, k[0])
 	}

@@ -134,8 +134,11 @@ set-aside-2026-12-10 §2, built: 280 of the corpus's 359 refusals say theirs, [l
 the evaluator out of the trees only when the encodings are decided to change); 3. a target
 file as the language's static level run as phase 0 (ADR 0220, replacing target-system.md §6.3's "a target may not declare";
 then formers, begun: a target's former in any module, hkdf and pbkdf2 generic, [former](gauntlet/results/former-2026-12-11.md);
-sets, declarations, the model's record, byte-identical; phase 0 in `eval`, the model handed down to `emit`, hamza 2026-12-11,
-set-aside-2026-12-11 §1 (a), [phase0-sets-research](docs/phase0-sets-research.md)); 4. the five embedded libraries (`emit/*.oro`) into the
+sets, declarations, the model's record, byte-identical; phase 0's meaning found computed once already, so the old notation's
+datums removed form by form, [targetforms](gauntlet/results/targetforms-2026-12-11.md), hamza 2026-12-11); 3b. a library
+fragment a module of the target's colimit, read by the module table, and calling its target's declared API, its 24 `host`
+templates (the JVM's, Node's, the browser's) each replaced by a declaration of the target's, checked (ADR 0221, hamza
+2026-12-11: "in a library it is preferable to call the target API already declared"); 4. the five embedded libraries (`emit/*.oro`) into the
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
 (ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
@@ -1575,6 +1578,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A bare name two scopes give, as two symbols, is refused where it is written, not where it is declared: the weakest rule keeping gluing and stability, in the open scopes (a target's modules and root); a program's module, one file under the language, keeps nearest-wins; amends theories.md §3.4 item 4 | [0218](docs/decisions/0218-a-bare-name-two-scopes-give-is-refused-where-it-is-written.md) |
 | A host method that writes a value of the language is the function it computes, its receiver fresh: math/big's `z.Sqrt(x)` is `Sqrt(x ∈ big)`, `new(big.Int).Sqrt(…)`, an out parameter a result, a nil answer an Option by comma-ok, a `big` parameter taking any integer; not a handle, which would alias the language's shared `*big.Int` | [0219](docs/decisions/0219-a-host-method-that-writes-a-value-is-the-function-it-computes.md) |
 | A target file is the language's static level, closed over the target, run as phase 0, its value the model: "a target may not declare" replaced by the phase distinction (Harper, Mitchell and Moggi 1990); a set former a static function from sets | [0220](docs/decisions/0220-a-target-file-is-the-static-level-run-as-phase-0.md) |
+| A library fragment is a module of the target's colimit, its forms a module's, read by one dispatcher; it calls the target's declared API, a `host` template the exception | [0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md) |
 
 ## Build commands
 

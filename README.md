@@ -163,6 +163,9 @@ ended, is in the assessments in [docs/](docs/). The order is the algebra's depen
 3. A target file as the language's static level, run as phase 0, its value the model ([ADR 0220](docs/decisions/0220-a-target-file-is-the-static-level-run-as-phase-0.md)):
    formers begun (a target's own, in any module); next the loader's checks witnessed, then sets, declarations and the model's
    record at phase 0, emission byte-identical throughout.
+   Then a library fragment read as a module of its target ([ADR 0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)),
+   calling its target's declared API: the 24 `host` templates left in the JVM's, Node's and the browser's fragments each
+   replaced by a declaration of the target's, checked against the host.
 4. The compiler's embedded libraries moved into the targets that use them.
 5. Every declared target brought to the new state of the language, Go, JavaScript and the JVM stating their realizations.
 6. The integer representations stated as each target's data.

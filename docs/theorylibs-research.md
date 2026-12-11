@@ -1,7 +1,8 @@
 # The compiler's four theories into the targets: a theory with a parameter, its models the targets (plan item 4), 2026-12-11
 
-**Status**: steps 1 and 2 built ([theorylimb](../gauntlet/results/theorylimb-2026-12-11.md),
-[theorynat](../gauntlet/results/theorynat-2026-12-11.md)).
+**Status**: built, steps 1–3 ([theorylimb](../gauntlet/results/theorylimb-2026-12-11.md),
+[theorynat](../gauntlet/results/theorynat-2026-12-11.md), [theorydouble](../gauntlet/results/theorydouble-2026-12-11.md)); no
+`//go:embed` of the language is left in the compiler. Step 4 (the host conversion as a module) was built with step 1.
 
 The plan in force's item 4 (oldway-2026-12-10 row D; target-system.md §6.4, 2026-09-16: "Not done: moving the three
 `//go:embed` libraries"). Four files of the language live inside the compiler behind `//go:embed`, 2,300 lines:

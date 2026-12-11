@@ -166,7 +166,8 @@ ended, is in the assessments in [docs/](docs/). The order is the algebra's depen
    Then a library fragment read as a module of its target ([ADR 0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)),
    calling its target's declared API: the 24 `host` templates left in the JVM's, Node's and the browser's fragments each
    replaced by a declaration of the target's, checked against the host.
-4. The compiler's embedded libraries moved into the targets that use them.
+4. ~~The compiler's embedded libraries moved into the targets that use them~~ done 2026-12-11: fixed limbs and the double
+   word in a layer of theories every target glues, K(ℕ\*) in the LLVM layer, each one's parameter the target's own definitions.
 5. Every declared target brought to the new state of the language, Go, JavaScript and the JVM stating their realizations.
 6. The integer representations stated as each target's data.
 7. The specification in J.

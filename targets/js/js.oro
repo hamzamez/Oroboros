@@ -71,3 +71,9 @@ build "node --check %s"
 //
 // `fold-range`, `fold-range2` and `make-vec` are all absent: `loop` subsumes
 // the folds, and an array is built with `js.Array` plus a `loop`.
+
+// THE DOUBLE WORD'S PARAMETER (targets/theory/double.oro, iota-research §3.1): its digit's width, and whether no host product of two digits into two: the schoolbook product in base 2^16.
+module dbl/e {
+    width = 32
+    kernel = false
+}

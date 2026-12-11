@@ -127,3 +127,9 @@ build "javac -encoding UTF-8 -d %s Main.java"
 // them, which is where an implementation belongs — a construct promoted to the
 // language works on every target and the compiler finds the form.
 //
+
+// THE DOUBLE WORD'S PARAMETER (targets/theory/double.oro, iota-research §3.1): its digit's width, and whether the host multiplies two digits into two.
+module dbl/e {
+    width = 64
+    kernel = true
+}

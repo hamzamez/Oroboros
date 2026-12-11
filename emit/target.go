@@ -2271,6 +2271,21 @@ func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 		}
 		src = []byte(strings.Replace(string(src), old, "    dbits = 64\n    kd = 18\n    kdd = 20\n", 1))
 	}
+	// THE DOUBLE WORD'S: its faults edits of its theory, and PlantPairKernelHost JavaScript's kernel read as a host's
+	if strings.HasSuffix(filepath.ToSlash(path), "theory/double.oro") {
+		text, err := doubleFaults(string(src))
+		if err != nil {
+			return nil, err
+		}
+		src = []byte(text)
+	}
+	if PlantPairKernelHost && strings.HasSuffix(filepath.ToSlash(path), "js/js.oro") {
+		old := "    width = 32\n    kernel = false\n"
+		if strings.Count(string(src), old) != 1 {
+			return nil, fmt.Errorf("PlantPairKernelHost does not find JavaScript's double-word parameter once in %s", path)
+		}
+		src = []byte(strings.Replace(string(src), old, "    width = 32\n    kernel = true\n", 1))
+	}
 	if strings.HasSuffix(filepath.ToSlash(path), "llvm/nat.oro") {
 		text, err := natFaults(string(src))
 		if err != nil {

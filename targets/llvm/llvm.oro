@@ -151,3 +151,9 @@ realize `u64|` = llvm.u_or
 realize `u64^` = llvm.u_xor
 realize `u64<<` = lang.u_shl
 realize `u64>>` = lang.u_shr
+
+// THE DOUBLE WORD'S PARAMETER (targets/theory/double.oro, iota-research §3.1): its digit's width, and whether the host multiplies two digits into two.
+module dbl/e {
+    width = 64
+    kernel = true
+}

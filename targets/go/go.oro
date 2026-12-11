@@ -119,3 +119,9 @@ build "go build -o %s %s"
 // `fold-range` and `fold-range2` are absent because `loop` subsumes both
 // (ADR 0015), and the language's tables — `(array V)`, application, `len`,
 // `build`, `set` — are injected like the rest (tables.md).
+
+// THE DOUBLE WORD'S PARAMETER (targets/theory/double.oro, iota-research §3.1): its digit's width, and whether the host multiplies two digits into two.
+module dbl/e {
+    width = 64
+    kernel = true
+}

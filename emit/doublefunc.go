@@ -11,12 +11,6 @@ import (
 	"oroboros/core"
 )
 
-// E, THE DOUBLE WORD, AS A THEORY (iota-research §3.1): its operations over two digits of the unsigned word, written in the
-// language (double.oro), each instance checked once as a theory, as K(ℕ*)'s are (ADR 0035).
-//
-//go:embed double.oro
-var doubleSrc string
-
 // doublePrefix is the module double.oro is read as.
 const doublePrefix = "dbl/e."
 
@@ -271,23 +265,14 @@ func prepDouble(tgt *Target, fn string) (*doublePrep, error) {
 		}
 		ty.params = free
 	}
-	src := doubleSrc
-	// THE INSTANCE AT THE TARGET'S DIGIT: the theory's parameter, its width, and whether the host multiplies two digits into two
-	if w != 64 {
-		src = strings.Replace(src, "\nwidth = 64\n", fmt.Sprintf("\nwidth = %d\n", w), 1)
-		if !PlantPairKernelHost {
-			src = strings.Replace(src, "\nkernel = true\n", "\nkernel = false\n", 1)
-		}
+	// THE THEORY IS THE TARGET'S (theorylibs-research): `dbl/e` in the layer of theories, its parameter, width and kernel, the
+	// target's own definitions glued onto it, read by `use` as a program reads a module
+	if _, ok := tgt.Defs["dbl/e"]; !ok {
+		return nil, fmt.Errorf("target %s holds no double word: it is the layer of theories', `glue theory` (theorylibs-research)", tgt.Name)
 	}
-	if PlantDoubleNoCarry {
-		src = strings.Replace(src, "(ah + bh + (s >> width))", "(ah + bh)", 1)
-	}
-	if PlantRecipOneCorrection {
-		src = strings.Replace(src, "q2 = (q1 + c) mod b\n    r2 = (r1 + (c & n)) mod b", "q2 = q1\n    r2 = r1", 1)
-	}
-	forms, err := core.ReadModule(src, "emit/double.oro", "dbl/e")
+	forms, err := core.ReadModule("use dbl/e\n", "double-entry.oro", "dbl/entry")
 	if err != nil {
-		return nil, fmt.Errorf("the double word's theory does not parse: %w", err)
+		return nil, fmt.Errorf("the double word's entry does not parse: %w", err)
 	}
 	name := "dbl-" + fn
 	if special {
@@ -297,4 +282,27 @@ func prepDouble(tgt *Target, fn string) (*doublePrep, error) {
 		name += "@" + mask
 	}
 	return &doublePrep{fn: fn, name: name, forms: forms, pre: pre, konst: konst, params: ty.params, results: ty.results}, nil
+}
+
+// doubleFaults is E's text with its planted faults, applied where targets/theory/double.oro is read (loadTargetFile); each edit
+// finds its text exactly once, or the theory is refused.
+func doubleFaults(src string) (string, error) {
+	var missed []string
+	once := func(src, old, new string) string {
+		if strings.Count(src, old) != 1 {
+			missed = append(missed, old)
+			return src
+		}
+		return strings.Replace(src, old, new, 1)
+	}
+	if PlantDoubleNoCarry {
+		src = once(src, "(ah + bh + (s >> width))", "(ah + bh)")
+	}
+	if PlantRecipOneCorrection {
+		src = once(src, "q2 = (q1 + c) mod b\n        r2 = (r1 + (c & n)) mod b", "q2 = q1\n        r2 = r1")
+	}
+	if len(missed) > 0 {
+		return "", fmt.Errorf("a planted fault of the double word does not find its text once in targets/theory/double.oro: %q", missed[0])
+	}
+	return src, nil
 }

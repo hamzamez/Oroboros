@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -66,6 +67,11 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 		return p
 	})
 	mutate("kept forgotten", add, func(p emit.Prim) emit.Prim { p.Kept = nil; return p })
+	// console's: the value its log was declared to return until 2026-12-11, `undefined` in the standard; a variadic's
+	// member at an arity its name does not say; a trailing optional of the wrong set
+	mutate("console.log returning a value", "js/console.log", func(p emit.Prim) emit.Prim { p.Result = "any"; return p })
+	mutate("log2 at one argument", "js/console.log2", func(p emit.Prim) emit.Prim { p.Args = p.Args[:1]; p.Form = "console.log(%s)"; return p })
+	mutate("time's label of another set", "js/console.time", func(p emit.Prim) emit.Prim { p.Args = []string{"bool"}; return p })
 	// a null dropped: the call declared as itself, with no retraction
 	nn := load()
 	p := nn.Prims[raw]
@@ -121,6 +127,12 @@ func browserMembers(tg *emit.Target) map[string]emit.Prim {
 	out := map[string]emit.Prim{}
 	for n, p := range tg.Prims {
 		d := declOf(n)
+		// THE JAVASCRIPT BASE'S CONSOLE is WHATWG's namespace, in the browser and Node alike, checked here with the
+		// browser's own members (fraghost-research)
+		if c, ok := strings.CutPrefix(d, "js/console."); ok {
+			out["console."+core.Spell(c)] = p
+			continue
+		}
 		if !strings.HasPrefix(d, "browser/") {
 			continue
 		}
@@ -167,6 +179,8 @@ func idlErased(ty string) (ours, ts string, nullable bool) {
 		return "string", "string", nullable
 	case "boolean":
 		return "bool", "boolean", nullable
+	case "any":
+		return "any", "any", nullable
 	case "EventListener":
 		return emit.CallbackPrefix + "browser.EventListener", "EventListenerOrEventListenerObject", nullable
 	default:
@@ -187,15 +201,28 @@ func checkBrowser(tg *emit.Target, rows map[string][2]string) []error {
 	for _, m := range names {
 		p := member[m]
 		row, ok := rows[m]
+		local := m[strings.Index(m, ".")+1:]
+		// A VARIADIC'S FAMILY: `log2` is `log(any... data)`'s member at two arguments, `log` at one, Go's rule for its
+		// variadics (B or Bk is B's family member at arity k); its row is B's
+		if !ok {
+			base := strings.TrimRight(local, "0123456789")
+			if k, err := strconv.Atoi(strings.TrimPrefix(local, base)); err == nil && k >= 2 && len(p.Args) == k {
+				if r, ok2 := rows[m[:strings.Index(m, ".")+1]+base]; ok2 && strings.Contains(r[0], "...") {
+					row, ok, local = r, true, base
+					used[m[:strings.Index(m, ".")+1]+base] = true
+				}
+			}
+		}
 		if !ok {
 			bad("%s has no row", m)
 			continue
 		}
 		used[m] = true
-		local := m[strings.Index(m, ".")+1:]
 		recv, args := "%s", p.Args
 		if strings.HasPrefix(m, "document.") {
 			recv = "document"
+		} else if strings.HasPrefix(m, "console.") {
+			recv = "console" // a namespace, no receiver
 		} else if len(args) > 0 {
 			args = args[1:]
 		}
@@ -239,16 +266,41 @@ func checkBrowser(tg *emit.Target, rows map[string][2]string) []error {
 		tsArgs := strings.Split(tm[2], ", ")
 		holes := []string{}
 		for i, a := range strings.Split(im[3], ", ") {
-			if strings.HasPrefix(a, "optional ") || a == "" {
+			if a == "" {
 				break
 			}
+			// A TRAILING OPTIONAL MAY BE PASSED: the declaration given `label` is the member's restriction to the
+			// calls that pass it, TypeScript's `label?: string`
+			optional := strings.HasPrefix(a, "optional ")
+			if optional && len(want) >= len(args) {
+				break
+			}
+			a = strings.TrimPrefix(a, "optional ")
+			if d := strings.Index(a, " = "); d >= 0 {
+				a = a[:d]
+			}
 			ty, name, _ := strings.Cut(a, " ")
+			// A VARIADIC `T... data` at the declaration's arity k: k arguments of T, TypeScript's `...data: T[]`
+			if et, ok := strings.CutSuffix(ty, "..."); ok {
+				o, tt, _ := idlErased(et)
+				if i >= len(tsArgs) || tsArgs[i] != "..."+name+": "+tt+"[]" {
+					bad("%s: TypeScript's parameter %d is %v, and WebIDL's erased is ...%s: %s[]", m, i+1, tsArgs, name, tt)
+				}
+				for len(want) < len(args) {
+					want, holes = append(want, o), append(holes, "%s")
+				}
+				break
+			}
 			o, tt, n := idlErased(ty)
 			if n {
 				tt += " | null"
 			}
-			if i >= len(tsArgs) || tsArgs[i] != name+": "+tt {
-				bad("%s: TypeScript's parameter %d is %v, and WebIDL's erased is %s: %s", m, i+1, tsArgs, name, tt)
+			tsName := name
+			if optional {
+				tsName += "?"
+			}
+			if i >= len(tsArgs) || tsArgs[i] != tsName+": "+tt {
+				bad("%s: TypeScript's parameter %d is %v, and WebIDL's erased is %s: %s", m, i+1, tsArgs, tsName, tt)
 			}
 			want, holes = append(want, o), append(holes, "%s")
 		}
@@ -332,8 +384,8 @@ func inBrowser(t *testing.T, rows map[string][2]string) {
 		}
 		m := strings.TrimPrefix(r[i+1:], "set_")
 		obj := r[:i] + ".prototype"
-		if r[:i] == "document" {
-			obj = "document"
+		if r[:i] == "document" || r[:i] == "console" {
+			obj = r[:i] // an object, not an interface: its members are its own (console a namespace, WebIDL §2.6)
 		}
 		tests = append(tests, fmt.Sprintf("(%q in %s)", m, obj))
 	}

@@ -5,6 +5,8 @@
 # member's line in each. `: Parent` rows are the interfaces' inheritance. `kept` rows name the sentence that says a
 # function is held after the call that takes it, the DOM standard's, §2.7 (dom.spec.whatwg.org, #eventtarget-event-listener-list,
 # read 2026-11-30 with hamza's permission, the living standard of 25 November 2026). Checked both ways by TestTheBrowsersDeclarationsAreItsInterfaces.
+# The `console.` rows (the JavaScript base's js/console, WHATWG Console, in the browser and Node alike) were read off the same
+# two archives on 2026-12-11, console.idl's namespace and index.d.ts's `interface Console` (fraghost-research).
 # Columns, tab-separated: declaration, WebIDL, TypeScript.
 EventTarget.addEventListener	undefined addEventListener(DOMString type, EventListener? callback, optional (AddEventListenerOptions or boolean) options = {});	addEventListener(type: string, callback: EventListenerOrEventListenerObject | null, options?: AddEventListenerOptions | boolean): void;
 EventTarget.addEventListener kept	Each EventTarget object has an associated event listener list	-
@@ -13,3 +15,8 @@ Node.set_textContent	[CEReactions] attribute DOMString? textContent;	textContent
 Element : Node	interface Element : Node {	interface Element extends Node, ARIAMixin, ARIANotifyMixin, Animatable, ChildNode, NonDocumentTypeChildNode, ParentNode, Slottable {
 document.getElementById	Element? getElementById(DOMString elementId);	getElementById(elementId: string): Element | null;
 EventListener	undefined handleEvent(Event event);	(evt: Event): void;
+console.log	undefined log(any... data);	log(...data: any[]): void;
+console.error	undefined error(any... data);	error(...data: any[]): void;
+console.warn	undefined warn(any... data);	warn(...data: any[]): void;
+console.time	undefined time(optional DOMString label = "default");	time(label?: string): void;
+console.timeEnd	undefined timeEnd(optional DOMString label = "default");	timeEnd(label?: string): void;

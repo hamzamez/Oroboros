@@ -62,13 +62,16 @@ module js/Number {
     pub fn EPSILON() (F64) pure { host expr "Number.EPSILON" }
 }
 
+// WHATWG Console (console.idl), in the browser and Node alike, checked against WebIDL and TypeScript's by
+// TestTheBrowsersDeclarationsAreItsInterfaces: `log(any... data)` a variadic, `log` and `log2` its members at one and two
+// arguments; `time(optional DOMString label)` given its label. Each returns `undefined`, the unit.
 module js/console {
-    pub fn log(a ∈ Any) (Any) { host stmt "console.log(${a})" }
-    pub fn log2(a ∈ Any, b ∈ Any) (Any) { host stmt "console.log(${a}, ${b})" }
-    pub fn error(a ∈ Any) (Any) { host stmt "console.error(${a})" }
-    pub fn warn(a ∈ Any) (Any) { host stmt "console.warn(${a})" }
-    pub fn time(a ∈ String) (Any) { host stmt "console.time(${a})" }
-    pub fn timeEnd(a ∈ String) (Any) { host stmt "console.timeEnd(${a})" }
+    pub fn log(a ∈ Any) () { host stmt "console.log(${a})" }
+    pub fn log2(a ∈ Any, b ∈ Any) () { host stmt "console.log(${a}, ${b})" }
+    pub fn error(a ∈ Any) () { host stmt "console.error(${a})" }
+    pub fn warn(a ∈ Any) () { host stmt "console.warn(${a})" }
+    pub fn time(a ∈ String) () { host stmt "console.time(${a})" }
+    pub fn timeEnd(a ∈ String) () { host stmt "console.timeEnd(${a})" }
 }
 
 module js/Date {

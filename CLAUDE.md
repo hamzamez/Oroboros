@@ -147,7 +147,8 @@ JavaScript's print over `js/console` built and held for chapter 20 §20.1 (excha
 (ADR 0223, hamza 2026-12-11: "a, archive node", and the plain JVM's to follow for Android's), its tests on the browser
 target first ([nodearchive](gauntlet/results/nodearchive-2026-12-11.md)), the deletion after the book's four Node runs move
 (exchange L79); left, the classes D and E (d and the order, realizations, with item 5),
-ReadAt (P4), `js/console`'s check against WebIDL, and Node's, which wait for a typed source); 4. the five embedded libraries (`emit/*.oro`) into the
+ReadAt (P4), and Node's, archived with it; `js/console` checked against WebIDL, its results the unit,
+[jsconsole](gauntlet/results/jsconsole-2026-12-11.md)); 4. the five embedded libraries (`emit/*.oro`) into the
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
 (ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).

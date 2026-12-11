@@ -367,10 +367,15 @@ already checked, and it is checked on the residual, where it is a fact rather
 than a promise. `emit/bignum.oro` uses `loop`, `build`, `let`, `if`, `again` and
 declared ranges — the whole language — and is correct because it covers.
 
-**A target library may not DECLARE.** `def` and `sig`, never `prim`, `type` or
+~~**A target library may not DECLARE.** `def` and `sig`, never `prim`, `type` or
 `structural`; otherwise `P_T` would depend on reduction, and `P_T` is reduction's
 parameter. That is the one genuine restriction and it is a stratification, not a
-taste.
+taste.~~ **Replaced by ADR 0220 (2026-12-11):** the stratification stays and is the
+phase distinction. A target file is the language's static level, closed over the
+target, run as phase 0, its value the model; P_T depends on phase 0's evaluation and
+never on a program's. "May not declare" was that restriction's form under a reducer
+that could not run phase 0 (deleted at step 5). What stays restricted is derived:
+closed over the target, static in a declaration, terminating, no host call at phase 0.
 
 ### 6.4 What it costs and what it risks
 

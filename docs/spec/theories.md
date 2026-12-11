@@ -178,7 +178,10 @@ is an error even when identical, because within a layer a repeat is a mistake.
 ### 5.1 A target is a model
 
 A target `T = (B, ρ_T)` pairs a backend from the closed set `{go, js, java, x86-64}` with
-realizations for declarations left abstract by theories. A target layer's header:
+realizations for declarations left abstract by theories. **Its file is the language's static
+level, closed over the target, run as phase 0, and the model is its value** (ADR 0220): its
+carriers, operations, laws and choices are static values, a set former a static function from
+sets, and P_T depends on phase 0's evaluation, never on a program's. A target layer's header:
 
 ```lisp
 (target go (backend go))

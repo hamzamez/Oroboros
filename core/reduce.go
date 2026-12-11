@@ -1194,6 +1194,9 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		if err == nil && m.record != nil && r.Kind == KName && r.Name != t.Name {
 			*m.record = append(*m.record, r.Name)
 		}
+		if err == nil && r != t && r.Line == 0 { // a fresh name, its line the one it resolves (D's attribute, copied)
+			r.Line = t.Line
+		}
 		return r, err
 
 	case KFn:
@@ -1208,7 +1211,9 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		if err != nil {
 			return nil, err
 		}
-		return Fn(t.Params, b), nil
+		f := Fn(t.Params, b)
+		f.Line = t.Line
+		return f, nil
 	}
 
 	kids := make([]*Term, len(t.Kids))
@@ -1219,7 +1224,7 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		}
 		kids[i] = r
 	}
-	return &Term{Kind: KApp, Kids: kids}, nil
+	return &Term{Kind: KApp, Kids: kids, Line: t.Line}, nil
 }
 
 // resolveName is resolve's rule for one name t, bound the names an enclosing binder binds: the term and the tree resolve
@@ -1858,13 +1863,13 @@ func substAt(t *Term, m map[string]*Term, depth int) *Term {
 	case KInt, KDec, KStr, KBool, KBound:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Params: t.Params, Kids: []*Term{substAt(t.Kids[0], m, depth+1)}}
+		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{substAt(t.Kids[0], m, depth+1)}}
 	case KApp:
 		kids := make([]*Term, len(t.Kids))
 		for i, k := range t.Kids {
 			kids[i] = substAt(k, m, depth)
 		}
-		return &Term{Kind: KApp, Kids: kids}
+		return &Term{Kind: KApp, Kids: kids, Line: t.Line}
 	}
 	return t
 }
@@ -2031,6 +2036,10 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		// PlantLangSetUnbound refuses it again.
 		if w := LangSetWord(t.Name); w != "" && e.Sets[w] && !PlantLangSetUnbound {
 			return nil
+		}
+		// at the name's line, D's attribute (set-aside-2026-12-10 §2)
+		if t.Line > 0 {
+			where = fmt.Sprintf("%s, line %d", where, t.Line)
 		}
 		return fmt.Errorf("%s: %s is not bound — it is not a parameter, not a definition, "+
 			"and not a primitive on this target%s", where, ShowName(t.Name), e.importHint(t.Name))

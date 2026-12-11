@@ -138,26 +138,26 @@
    note: gen-run: 37 of 37 integer operations bounded; 4 of 6 loop(s) proven terminating
    note: gen-main: 61 of 61 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/callbacks/allwindows.oro go refused
-   gen: examples/callbacks/allwindows.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/allwindows.oro: in main, line 33: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/allwindows.oro browser refused
-   gen: examples/callbacks/allwindows.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/allwindows.oro: in main, line 33: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/allwindows.oro java refused
-   gen: examples/callbacks/allwindows.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/allwindows.oro: in main, line 33: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/allwindows.oro windows emitted 2daaabd4f2dcbef94a68cbd2c02baaf395591b9b8ce37f7676d365ceaab2d5c5
    note: gen-main: 14 of 14 integer operations bounded; 10 of 10 loop(s) proven terminating
 == examples/callbacks/caesar.oro go emitted 6767205bb82206becf0f6fba452eae81add9f049d556c4d487e09dbb067e1678
    note: gen-main: 7 of 7 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/callbacks/caesar.oro browser refused
-   gen: examples/callbacks/caesar.oro: in main: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/caesar.oro: in main, line 44: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
 == examples/callbacks/caesar.oro java refused
-   gen: examples/callbacks/caesar.oro: in main: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/caesar.oro: in main, line 44: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
 == examples/callbacks/caesar.oro windows refused
-   gen: examples/callbacks/caesar.oro: in main: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/caesar.oro: in main, line 44: `go/strings`.IndexFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/strings` matched no file on the search path and this target provides no module go/strings either, so every name from it is unbound. Check the path.
 == examples/callbacks/csort.oro go emitted 0538b8e66e5a779e33116c60a3d945f7deadcd33fd6082f2dd723f60c7a845b3
    note: gen-main: 14 of 14 integer operations bounded; 6 of 6 loop(s) proven terminating
@@ -168,15 +168,15 @@
 == examples/callbacks/csort.oro windows emitted e25ec50d8131e2e751a855e7176065159a5c5522770ffd5dcb1497ed741f8421
    note: gen-main: 24 of 24 integer operations bounded; 11 of 11 loop(s) proven terminating
 == examples/callbacks/dyck.oro go refused
-   gen: examples/callbacks/dyck.oro: in by_host: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/dyck.oro: in by_host, line 31: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/dyck.oro browser emitted 451bc63e792bf65bcd8819a4412e75254341264bf1043a77c7b449cbc3426568
    note: gen-main: 11 of 11 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/callbacks/dyck.oro java refused
-   gen: examples/callbacks/dyck.oro: in by_host: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/dyck.oro: in by_host, line 31: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/dyck.oro windows refused
-   gen: examples/callbacks/dyck.oro: in by_host: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/dyck.oro: in by_host, line 31: `js/Array`.forEach is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/horner.oro go emitted fec4e70db5dcbb0d32afd6c54e2348f2767428aa49a471b7b4a0728b0e21ec13
    note: gen-main: 11 of 11 integer operations bounded; 4 of 4 loop(s) proven terminating
@@ -187,68 +187,68 @@
 == examples/callbacks/horner.oro windows emitted 8acd43b3c0b928ef67951b86d4a34597b14ee3c4a2cbf08f9f6d8b098dd653ab
    note: gen-main: 21 of 21 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/callbacks/kadane.oro go refused
-   gen: examples/callbacks/kadane.oro: in by_host: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/kadane.oro: in by_host, line 32: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/kadane.oro browser refused
-   gen: examples/callbacks/kadane.oro: in by_host: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/kadane.oro: in by_host, line 32: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/kadane.oro java emitted a37f8a72c39c934883e7d9d5fbf6aa43b0ca8a7c1b18ee2a107722149f01bcba
    note: gen-main: 13 of 13 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/callbacks/kadane.oro windows refused
-   gen: examples/callbacks/kadane.oro: in by_host: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/kadane.oro: in by_host, line 32: `java/Arrays`.forEachOrdered is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro go refused
-   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/once.oro: in twice, line 20: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro browser refused
-   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/once.oro: in twice, line 20: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro java refused
-   gen: examples/callbacks/once.oro: in twice: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/once.oro: in twice, line 20: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
 == examples/callbacks/once.oro windows emitted 5266bb1b5680add9a1edd4ba87df40ccc64bb1010e127d0d47cd41223ff4ef7e
    note: gen-main: 12 of 12 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/callbacks/prefix.oro go emitted 2e9738496366f2ce76d4b6e0dee6cb7640cc3e56e4b5886d03f112ea340a77fd
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/callbacks/prefix.oro browser refused
-   gen: examples/callbacks/prefix.oro: in main: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/prefix.oro: in main, line 35: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/slices` matched no file on the search path and this target provides no module go/slices either, so every name from it is unbound. Check the path.
 == examples/callbacks/prefix.oro java refused
-   gen: examples/callbacks/prefix.oro: in main: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/prefix.oro: in main, line 35: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/slices` matched no file on the search path and this target provides no module go/slices either, so every name from it is unbound. Check the path.
 == examples/callbacks/prefix.oro windows refused
-   gen: examples/callbacks/prefix.oro: in main: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/prefix.oro: in main, line 35: `go/slices`.EqualFunc is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/slices` matched no file on the search path and this target provides no module go/slices either, so every name from it is unbound. Check the path.
 == examples/callbacks/quantifiers.oro go refused
-   gen: examples/callbacks/quantifiers.oro: in main: `js/Array`.findIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/quantifiers.oro: in main, line 36: `js/Array`.findIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/quantifiers.oro browser emitted c3a11ba2b59b53700935502da96a8dfb2fa473838a039904a256dd57614a3622
    note: gen-main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/callbacks/quantifiers.oro java refused
-   gen: examples/callbacks/quantifiers.oro: in main: `js/Array`.findIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/quantifiers.oro: in main, line 36: `js/Array`.findIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/quantifiers.oro windows refused
-   gen: examples/callbacks/quantifiers.oro: in main: `js/Array`.findIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/quantifiers.oro: in main, line 36: `js/Array`.findIndex is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/Array` matched no file on the search path and this target provides no module js/Array either, so every name from it is unbound. Check the path.
 == examples/callbacks/semilattice.oro go refused
-   gen: examples/callbacks/semilattice.oro: in main: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/semilattice.oro: in main, line 30: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/semilattice.oro browser refused
-   gen: examples/callbacks/semilattice.oro: in main: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/semilattice.oro: in main, line 30: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/semilattice.oro java emitted 6c5f3537b92e6e96bac901e59caafe19147e33a1087fb9483ee054ab3a0aef9b
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/callbacks/semilattice.oro windows refused
-   gen: examples/callbacks/semilattice.oro: in main: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/semilattice.oro: in main, line 30: `java/Arrays`.anyMatch is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Arrays` matched no file on the search path and this target provides no module java/Arrays either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro go refused
-   gen: examples/callbacks/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/visitor.oro: in main, line 48: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro browser refused
-   gen: examples/callbacks/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/visitor.oro: in main, line 48: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro java refused
-   gen: examples/callbacks/visitor.oro: in main: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/callbacks/visitor.oro: in main, line 48: `windows/winuser`.EnumWindows is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/callbacks/visitor.oro windows emitted 2bb3db140f6a35191d192b547a0c51ed1787d74d0eae108425196f269efbdb31
    note: gen-main: 18 of 18 integer operations bounded; 9 of 9 loop(s) proven terminating
@@ -261,26 +261,26 @@
 == examples/case/calendar.oro windows emitted 4919a8ba5cf8f530b8dd86ff82c7c8e1ef27685baba94b2f1e667334b37dd903
    note: gen-main: 33 of 33 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/dot.oro go refused
-   gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/dot.oro browser refused
-   gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/dot.oro java refused
-   gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/dot.oro windows refused
-   gen: examples/dot.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/errors/discard.oro go refused
-   gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+   gen: save, line 13: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 == examples/errors/discard.oro browser refused
-   gen: examples/errors/discard.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/errors/discard.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/errors/discard.oro java refused
-   gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+   gen: save, line 13: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 == examples/errors/discard.oro windows refused
-   gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+   gen: save, line 13: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 == examples/errors/expect.oro go emitted c6a90ee34f9f03fe7fb0a3911feecaa78b18bb61ae373deccf7c6d03c6477e7b
    note: gen-quarter: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/errors/expect.oro browser emitted 8de0366a8ecdef917dbf305d77351c0a85c235bcc9983f25bf96261197301e27
@@ -291,7 +291,7 @@
    note: gen-quarter: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/errors/ignore.oro go emitted cd8a1d605d0d760cb5a630378d2df26673e93f7890cd4674eaa82bc2fd8212fb
 == examples/errors/ignore.oro browser refused
-   gen: examples/errors/ignore.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/errors/ignore.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/errors/ignore.oro java emitted 4d2a4e9db2c14414fed22f576e9093afe8534cef5a610df4be299b813af8354f
 == examples/errors/ignore.oro windows emitted 65f8cfcfb14be6da13239f8954bd35b2479ffa1eb39d543c8ddaf0938352a06b
@@ -308,7 +308,7 @@
 == examples/hash/crc32.oro go emitted c6a1863d9a74eefcdf5b396c64202c94db46cf96873b84768a1d2c080261e942
    note: gen-main: 18 of 18 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/crc32.oro browser refused
-   gen: examples/hash/crc32.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/hash/crc32.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/hash/crc32.oro java emitted 1376657e834a3501b5d95ea766fcdd9ceb0fdf0939b833ed29def75d9a07dba8
    note: gen-main: 18 of 18 integer operations bounded; 3 of 3 loop(s) proven terminating
@@ -320,7 +320,7 @@
    note: gen-main: 18 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/fnv.oro browser refused
-   gen: examples/hash/fnv.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/hash/fnv.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/hash/fnv.oro java emitted 09b6d45b6ca30914f0650dc9c9faa694ea7144f242a203f8bb2fae5769e75826
    note: gen-main: 18 operation(s) or conversion(s) in the unsigned word
@@ -333,13 +333,13 @@
 == examples/hello.oro go emitted 76bcc3555602e66bfee3c80e4a58d6021b99ba9309aa00196f63e3b57160a474
    note: gen-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/hello.oro browser refused
-   gen: examples/hello.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/hello.oro: in main, line 19: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/hello.oro java refused
-   gen: examples/hello.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/hello.oro: in main, line 19: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/hello.oro windows refused
-   gen: examples/hello.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/hello.oro: in main, line 19: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/int/collatz.oro go refused
    gen: gen-collatz: 5 of 5 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
@@ -356,24 +356,24 @@
        · ASK FOR THE TRAP — build with `-checked`, which emits the target's
          own checked arithmetic and fails at run time instead.
 == examples/int/collatz.oro browser refused
-   gen: examples/int/collatz.oro: in collatz: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/collatz.oro: in collatz, line 18: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/collatz.oro java refused
-   gen: examples/int/collatz.oro: in collatz: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/collatz.oro: in collatz, line 18: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/collatz.oro windows refused
-   gen: examples/int/collatz.oro: in collatz: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/collatz.oro: in collatz, line 18: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/digit-sum.oro go emitted 27ad93f977dd179fe9eee49fe7073543a4ec787bac27ea75ab687d43c0273ead
    note: gen-digit-sum: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/int/digit-sum.oro browser refused
-   gen: examples/int/digit-sum.oro: in digit_sum: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/digit-sum.oro: in digit_sum, line 10: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/digit-sum.oro java refused
-   gen: examples/int/digit-sum.oro: in digit_sum: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/digit-sum.oro: in digit_sum, line 10: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/digit-sum.oro windows refused
-   gen: examples/int/digit-sum.oro: in digit_sum: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/digit-sum.oro: in digit_sum, line 10: go.`<=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/fib.oro go refused
    gen: gen-fib: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
@@ -387,24 +387,24 @@
        · ASK FOR THE TRAP — build with `-checked`, which emits the target's
          own checked arithmetic and fails at run time instead.
 == examples/int/fib.oro browser refused
-   gen: examples/int/fib.oro: in fib: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/fib.oro: in fib, line 18: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/fib.oro java refused
-   gen: examples/int/fib.oro: in fib: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/fib.oro: in fib, line 18: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/fib.oro windows refused
-   gen: examples/int/fib.oro: in fib: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/fib.oro: in fib, line 18: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/gcd.oro go emitted 76be6eca288d53039a3334a8c93a4ee41c77060ba57ff31d511e34cbc8e86bda
    note: gen-gcd: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/int/gcd.oro browser refused
-   gen: examples/int/gcd.oro: in gcd: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/gcd.oro: in gcd, line 10: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/gcd.oro java refused
-   gen: examples/int/gcd.oro: in gcd: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/gcd.oro: in gcd, line 10: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/gcd.oro windows refused
-   gen: examples/int/gcd.oro: in gcd: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/gcd.oro: in gcd, line 10: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/power.oro go refused
    gen: gen-power: 3 of 5 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
@@ -420,29 +420,29 @@
        · ASK FOR THE TRAP — build with `-checked`, which emits the target's
          own checked arithmetic and fails at run time instead.
 == examples/int/power.oro browser refused
-   gen: examples/int/power.oro: in power: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/power.oro: in power, line 17: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/power.oro java refused
-   gen: examples/int/power.oro: in power: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/power.oro: in power, line 17: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/power.oro windows refused
-   gen: examples/int/power.oro: in power: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/power.oro: in power, line 17: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/sum-range.oro go emitted 5048dd417f8551e6a9dc56e7f96b9e814e68c0a147af0442b84283fda0a0e59d
    note: gen-sum-range: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/int/sum-range.oro browser refused
-   gen: examples/int/sum-range.oro: in sum_range: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/sum-range.oro: in sum_range, line 8: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/sum-range.oro java refused
-   gen: examples/int/sum-range.oro: in sum_range: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/sum-range.oro: in sum_range, line 8: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/int/sum-range.oro windows refused
-   gen: examples/int/sum-range.oro: in sum_range: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/int/sum-range.oro: in sum_range, line 8: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/io/cmp.oro go emitted a749cf55c113a46ab1a7b5c79dd4bc9da983d0fb96ee35f206f15fc658c90f02
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/io/cmp.oro browser refused
-   gen: examples/io/cmp.oro: in compare: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/io/cmp.oro: in compare, line 42: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/io/cmp.oro java emitted 997b8995da11b1e1e530f3d0ab04f8e9e7d853a5953ae4968e3819f315c70904
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/io/cmp.oro windows emitted 6ee5391c3301892dc81d6ba8f881a5e0bd885606334222c6aeef180091652e64
@@ -452,7 +452,7 @@
 == examples/io/count.oro go emitted 8b08206aacb8eb99c4dc3ef38d6ed8832d3762c4310a615ce015177b99cead70
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/count.oro browser refused
-   gen: examples/io/count.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/io/count.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/io/count.oro java emitted a8f5352d6cab6b8660f96fe0b7f8486d7850eaa3a63756ed4e1acb32e67c7de9
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -463,7 +463,7 @@
 == examples/io/freq.oro go emitted 777651ae09aaf9414527430960d48552b83a5e5a31651f611dcaa0e52891c1f2
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/freq.oro browser refused
-   gen: examples/io/freq.oro: in main: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/io/freq.oro: in main, line 414: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/io/freq.oro java emitted a73b5e5c1898a4f58bba6a203cfb6d1b610fc31722663145ff97a0d3d203c551
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/freq.oro windows emitted ef514ee48b07eab00d4acaa1a6f0d03758101dc65fadcaf7735288ab922a7b07
@@ -473,7 +473,7 @@
 == examples/io/jsonfmt.oro go emitted 9cd01ce88a302154642169eb0911037d52b9a604f5ae0fc8aec93deaf9d3d8b7
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro browser refused
-   gen: examples/io/jsonfmt.oro: in main: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/io/jsonfmt.oro: in main, line 253: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/io/jsonfmt.oro java emitted 93b54872b5bff36d3ab34e2e50c39b03cbdf928bdd9c882a2ec6d5beaa19c5e1
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro windows emitted 9980ba41613a2f9e4c4cfd7de94237c47440a8a835c62e195a27c4f0a4f572f3
@@ -483,7 +483,7 @@
 == examples/io/roundtrip.oro go emitted 01e71c00eafc9bf1f27d674bb1cdd141f0f4f9c219389e8f0f63900e482a68ec
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro browser refused
-   gen: examples/io/roundtrip.oro: in main: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/io/roundtrip.oro: in main, line 53: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/io/roundtrip.oro java emitted b0cad2f57e50ac62a912ca23fabbe7aa456c5fde77ab14e7b9f1b30477792ace
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro windows emitted 9fb00433f4c649481664697136f48304106624d1d68be481ac363d7889230f60
@@ -493,7 +493,7 @@
 == examples/io/wc.oro go emitted 27204f67f36276848fd1342950c8fda50750bcc10ed2234be4f374833a612812
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro browser refused
-   gen: examples/io/wc.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/io/wc.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/io/wc.oro java emitted e9c0ff11f1e960e70a6e0023bdbc78f1c25bbada8d2af166b7287436a431066f
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -539,13 +539,13 @@
        · ASK FOR THE TRAP — build with `-checked`, which emits the target's
          own checked arithmetic and fails at run time instead.
 == examples/kara/core.oro browser refused
-   gen: examples/kara/core.oro: in c4: go.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/kara/core.oro: in c4, line 19: go.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/kara/core.oro java refused
-   gen: examples/kara/core.oro: in c4: go.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/kara/core.oro: in c4, line 19: go.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/kara/core.oro windows refused
-   gen: examples/kara/core.oro: in c4: go.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/kara/core.oro: in c4, line 19: go.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/kara/workspace.oro go emitted 2987fafe9e612b2dc4de56c4e99c7f244fb058e7e3fd3f40ff31ed4727dd4e6d
    note: gen-mac-into: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -562,35 +562,35 @@
 == examples/lines/ages.oro go emitted 2dec7ab7bce2333359d86d70712742be3222e28bc20b67672e8c879923f44013
    note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/ages.oro browser refused
-   gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/ages.oro: in main, line 78: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/lines/ages.oro java refused
-   gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/ages.oro: in main, line 78: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/lines/ages.oro windows refused
-   gen: examples/lines/ages.oro: in main: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/ages.oro: in main, line 78: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/lines/lines.oro go emitted 6f828b4dcc60e5e913d3334c0d92f22b1b5784d7ddcd4a5bd8d09403d3ef7383
    note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/lines.oro browser refused
-   gen: examples/lines/lines.oro: in fail: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/lines.oro: in fail, line 55: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/lines/lines.oro java refused
-   gen: examples/lines/lines.oro: in fail: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/lines.oro: in fail, line 55: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/lines/lines.oro windows refused
-   gen: examples/lines/lines.oro: in fail: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/lines.oro: in fail, line 55: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/lines/shape.oro go emitted e522940d71806dfba96590e59ee80492f3b52b23462bfcb743feaf16d16f0986
    note: gen-main: 4 of 4 integer operations bounded; 0 of 1 loop(s) proven terminating
 == examples/lines/shape.oro browser refused
-   gen: examples/lines/shape.oro: in ending: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/shape.oro: in ending, line 70: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/errors` matched no file on the search path and this target provides no module go/errors either, so every name from it is unbound. Check the path.
 == examples/lines/shape.oro java refused
-   gen: examples/lines/shape.oro: in ending: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/shape.oro: in ending, line 70: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/errors` matched no file on the search path and this target provides no module go/errors either, so every name from it is unbound. Check the path.
 == examples/lines/shape.oro windows refused
-   gen: examples/lines/shape.oro: in ending: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/lines/shape.oro: in ending, line 70: `go/errors`.Is is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/errors` matched no file on the search path and this target provides no module go/errors either, so every name from it is unbound. Check the path.
 == examples/logic/bsearch.oro go emitted 97299c11bb9d5d7cc700fc7ff2fca798e127115300416ead3a58df443645c404
    note: gen-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -635,13 +635,13 @@
 == examples/logic/msort.oro windows emitted 66292e6b178840ad19d1737e0ca0e8b38831baf822a19d2db8f06a973c624d38
    note: gen-main: 27 of 27 integer operations bounded; 10 of 12 loop(s) proven terminating
 == examples/logic/segment.oro go refused
-   gen: examples/logic/segment.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/logic/segment.oro: in main, line 24: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/segment.oro browser refused
-   gen: examples/logic/segment.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/logic/segment.oro: in main, line 24: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/segment.oro java refused
-   gen: examples/logic/segment.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/logic/segment.oro: in main, line 24: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/segment.oro windows emitted efb6dffa4175c684de82e51944b2e93a6e6b0236eef1a64779fe453e32def460
    note: gen-main: 10 of 10 integer operations bounded; 5 of 5 loop(s) proven terminating
@@ -651,13 +651,13 @@
 == examples/logic/sorted.oro windows emitted 9e93926d26d84bb7e07026245cd450b5a0b8cbccfdfe57cdf6fd9e61d0ef0ed8
    note: gen-main: 10 of 10 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/logic/windowtext.oro go refused
-   gen: examples/logic/windowtext.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/logic/windowtext.oro: in main, line 63: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/windowtext.oro browser refused
-   gen: examples/logic/windowtext.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/logic/windowtext.oro: in main, line 63: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/windowtext.oro java refused
-   gen: examples/logic/windowtext.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/logic/windowtext.oro: in main, line 63: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/windowtext.oro windows emitted 479ce5c55688fe9533b1d1268e5add93e6a63d7450502f5d190b332b2c827724
    note: gen-main: 11 of 11 integer operations bounded; 6 of 6 loop(s) proven terminating
@@ -672,13 +672,13 @@
 == examples/map/dynamic.oro go emitted ed0cf3ce0c6db9db2ea54157c6ea3be24274aca4cc7fc4f7b18dd05c201314c0
    note: gen-main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/map/dynamic.oro browser refused
-   gen: examples/map/dynamic.oro: in build3: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/map/dynamic.oro: in build3, line 34: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/map/dynamic.oro java refused
-   gen: examples/map/dynamic.oro: in build3: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/map/dynamic.oro: in build3, line 34: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/map/dynamic.oro windows refused
-   gen: examples/map/dynamic.oro: in build3: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/map/dynamic.oro: in build3, line 34: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/map/twosum.oro go emitted 186a63ddf6fe65f49c2befd34049afe614f199534be1b00073219d4f98b297fa
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
@@ -691,7 +691,7 @@
 == examples/map/words.oro go emitted cec3467247a62b91cf348c0287fc664ab68b1b06da2e377a5561cd635a9739f6
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/map/words.oro browser refused
-   gen: examples/map/words.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/map/words.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/map/words.oro java emitted c70742b9a7aed07b34b83e3dd6eb4605c721a5354b8763b2370d794e4fb1609f
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
@@ -702,25 +702,25 @@
 == examples/match/runs.oro go emitted 30530215149aaf765553609fade8e5fe7636a53f17c6c51fbf7dd5834108d5e1
    note: gen-runs: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/match/runs.oro browser refused
-   gen: examples/match/runs.oro: in runs: go.`%` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/match/runs.oro: in runs, line 14: go.`%` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/match/runs.oro java refused
-   gen: examples/match/runs.oro: in runs: go.`%` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/match/runs.oro: in runs, line 14: go.`%` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/match/runs.oro windows refused
-   gen: examples/match/runs.oro: in runs: go.`%` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/match/runs.oro: in runs, line 14: go.`%` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/modules.oro go refused
-   gen: examples/modules.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/modules.oro: in `num/vec`.dot, line 21: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/modules.oro browser refused
-   gen: examples/modules.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/modules.oro: in `num/vec`.dot, line 21: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/modules.oro java refused
-   gen: examples/modules.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/modules.oro: in `num/vec`.dot, line 21: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/modules.oro windows refused
-   gen: examples/modules.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/modules.oro: in `num/vec`.dot, line 21: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/native/centroid.oro go emitted 09b721ab09eb886b2e99c09a84d132de978f1c27d4260308040fab97985cd650
    note: gen-centroid: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -734,25 +734,25 @@
    note: gen-divmod: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-divmod-sum: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/divmod-go.oro browser refused
-   gen: examples/native/divmod-go.oro: in divmod_sum: go.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/divmod-go.oro: in divmod_sum, line 41: go.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/divmod-go.oro java refused
-   gen: examples/native/divmod-go.oro: in divmod_sum: go.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/divmod-go.oro: in divmod_sum, line 41: go.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/divmod-go.oro windows refused
-   gen: examples/native/divmod-go.oro: in divmod_sum: go.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/divmod-go.oro: in divmod_sum, line 41: go.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/divmod-java.oro go refused
-   gen: examples/native/divmod-java.oro: in divmod_sum: java.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/divmod-java.oro: in divmod_sum, line 31: java.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/divmod-java.oro browser refused
-   gen: examples/native/divmod-java.oro: in divmod_sum: java.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/divmod-java.oro: in divmod_sum, line 31: java.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/divmod-java.oro java emitted ca32b873d660bd2eea5c4a3c525b122e960832de7cbc9562a2a9440a3a7d99bb
    note: gen-divmod: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-divmod-sum: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/divmod-java.oro windows refused
-   gen: examples/native/divmod-java.oro: in divmod_sum: java.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/divmod-java.oro: in divmod_sum, line 31: java.`+` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/dot.oro go emitted 41b541a7d635c7120ddd104e2f172cd50d4ef04674ed50329e1d088cf8e5eee8
    note: gen-dot: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -765,22 +765,22 @@
 == examples/native/filter-go.oro go emitted 01a496cea50a0a6939f83ba66efbbdfc1edb9926eeb3cdf642a2fd45f3889fe8
    note: gen-sum-positive: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/filter-go.oro browser refused
-   gen: examples/native/filter-go.oro: in positive: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/filter-go.oro: in positive, line 22: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/filter-go.oro java refused
-   gen: examples/native/filter-go.oro: in positive: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/filter-go.oro: in positive, line 22: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/filter-go.oro windows refused
-   gen: examples/native/filter-go.oro: in positive: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/filter-go.oro: in positive, line 22: go.`f>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/find-win.oro go refused
-   gen: examples/native/find-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/find-win.oro: in main, line 49: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/find-win.oro browser refused
-   gen: examples/native/find-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/find-win.oro: in main, line 49: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/find-win.oro java refused
-   gen: examples/native/find-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/find-win.oro: in main, line 49: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/find-win.oro windows emitted 8bb19036bf1df164a371f096ec5fc990965f13e71d90087f03c0c41c1f833bfa
    note: gen-main: 5 operation(s) or conversion(s) in the unsigned word
@@ -789,37 +789,37 @@
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-word-tally: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/generic-go.oro browser refused
-   gen: examples/native/generic-go.oro: in reduce_over: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-go.oro: in reduce_over, line 36: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/generic-go.oro java refused
-   gen: examples/native/generic-go.oro: in reduce_over: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-go.oro: in reduce_over, line 36: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/generic-go.oro windows refused
-   gen: examples/native/generic-go.oro: in reduce_over: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-go.oro: in reduce_over, line 36: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/generic-java.oro go refused
-   gen: examples/native/generic-java.oro: in reduce_over: java.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-java.oro: in reduce_over, line 17: java.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/generic-java.oro browser refused
-   gen: examples/native/generic-java.oro: in reduce_over: java.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-java.oro: in reduce_over, line 17: java.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/generic-java.oro java emitted 5398ef7e66c7f6f438904fe02500da37e433ca9c718edd3877ced94285a5aae9
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-word-tally: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/generic-java.oro windows refused
-   gen: examples/native/generic-java.oro: in reduce_over: java.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-java.oro: in reduce_over, line 17: java.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/generic-js.oro go refused
-   gen: examples/native/generic-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-js.oro: in bump, line 26: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/generic-js.oro browser emitted 64bfeef7ba3c8c95c258fb48f958d0bf6643694e517dc85350c4e2a5b32ac281
    note: gen-sum-of: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-word-tally: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/generic-js.oro java refused
-   gen: examples/native/generic-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-js.oro: in bump, line 26: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/generic-js.oro windows refused
-   gen: examples/native/generic-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/generic-js.oro: in bump, line 26: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/generic-win.oro go emitted 0e3f3ed7218c97f722abf0433f4e731f17e1665e4a1cd9b52da41a3a8f209d69
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -834,35 +834,35 @@
    note: gen-sum-of: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally: 15 of 15 integer operations bounded; 26 of 29 loop(s) proven terminating
 == examples/native/header-win.oro go refused
-   gen: examples/native/header-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/header-win.oro: in main, line 25: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/header-win.oro browser refused
-   gen: examples/native/header-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/header-win.oro: in main, line 25: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/header-win.oro java refused
-   gen: examples/native/header-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/header-win.oro: in main, line 25: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/header-win.oro windows emitted f19ee661059b7b54450c849dc5b2135e499335031967a2a53534ac59767c2a4f
    note: gen-main: 10 of 10 integer operations bounded; 13 of 13 loop(s) proven terminating
 == examples/native/hello-win.oro go refused
-   gen: examples/native/hello-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/hello-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/native/hello-win.oro browser refused
-   gen: examples/native/hello-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/hello-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/native/hello-win.oro java refused
-   gen: examples/native/hello-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/hello-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/native/hello-win.oro windows emitted ac32245d35b6370c677e9decfbdf67e37aea5979226a68e4a73bdb661cc30661
    note: gen-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/listview-win.oro go refused
-   gen: examples/native/listview-win.oro: in fill: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/listview-win.oro: in fill, line 69: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
 == examples/native/listview-win.oro browser refused
-   gen: examples/native/listview-win.oro: in fill: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/listview-win.oro: in fill, line 69: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
 == examples/native/listview-win.oro java refused
-   gen: examples/native/listview-win.oro: in fill: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/listview-win.oro: in fill, line 69: `windows/commctrl`.SetItemState is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commctrl` matched no file on the search path and this target provides no module windows/commctrl either, so every name from it is unbound. Check the path.
 == examples/native/listview-win.oro windows emitted 4e6179d093ec3f3ee4bd64e2f3ae74198e7aadaea5b28511edf1f046f67e4c6d
    note: gen-main: 2 operation(s) or conversion(s) in the unsigned word
@@ -870,44 +870,44 @@
 == examples/native/report-go.oro go emitted d07a2e7493b5a89669e16d8efe8482f2c4c3a4a3e94c7e0f163019b2fc42ce86
    note: gen-main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/report-go.oro browser refused
-   gen: examples/native/report-go.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-go.oro: in main, line 52: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/native/report-go.oro java refused
-   gen: examples/native/report-go.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-go.oro: in main, line 52: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/native/report-go.oro windows refused
-   gen: examples/native/report-go.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-go.oro: in main, line 52: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/native/report-java.oro go refused
-   gen: examples/native/report-java.oro: in main: `java/System`.out_println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-java.oro: in main, line 26: `java/System`.out_println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/System` matched no file on the search path and this target provides no module java/System either, so every name from it is unbound. Check the path.
 == examples/native/report-java.oro browser refused
-   gen: examples/native/report-java.oro: in main: `java/System`.out_println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-java.oro: in main, line 26: `java/System`.out_println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/System` matched no file on the search path and this target provides no module java/System either, so every name from it is unbound. Check the path.
 == examples/native/report-java.oro java emitted c70c3c8d3fbb11d2817416e71da49759ea9077ca29aaac324d22bb9c411e8bd9
    note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/report-java.oro windows refused
-   gen: examples/native/report-java.oro: in main: `java/System`.out_println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-java.oro: in main, line 26: `java/System`.out_println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/System` matched no file on the search path and this target provides no module java/System either, so every name from it is unbound. Check the path.
 == examples/native/report-js.oro go refused
-   gen: examples/native/report-js.oro: in main: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-js.oro: in main, line 33: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/console` matched no file on the search path and this target provides no module js/console either, so every name from it is unbound. Check the path.
 == examples/native/report-js.oro browser emitted 44525ec509acedbb3dcdce06c503b52c7145e61331a84fcb48f71055867445fe
    note: gen-main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/report-js.oro java refused
-   gen: examples/native/report-js.oro: in main: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-js.oro: in main, line 33: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/console` matched no file on the search path and this target provides no module js/console either, so every name from it is unbound. Check the path.
 == examples/native/report-js.oro windows refused
-   gen: examples/native/report-js.oro: in main: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/report-js.oro: in main, line 33: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/console` matched no file on the search path and this target provides no module js/console either, so every name from it is unbound. Check the path.
 == examples/native/save-win.oro go refused
-   gen: examples/native/save-win.oro: in load: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/save-win.oro: in load, line 53: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/native/save-win.oro browser refused
-   gen: examples/native/save-win.oro: in load: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/save-win.oro: in load, line 53: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/native/save-win.oro java refused
-   gen: examples/native/save-win.oro: in load: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/save-win.oro: in load, line 53: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/native/save-win.oro windows emitted b2aaaf3a9abe1e41fd23039bb7723f091dd2817734ddb44deb5652e1a9bb214e
    note: gen-main: 10 of 10 integer operations bounded; 5 of 5 loop(s) proven terminating
@@ -922,47 +922,47 @@
 == examples/native/shortcircuit-go.oro go emitted ed45b03ef2d6cc8c1eae98066c55fa642f041d3328623c948c9bd5a7b0b317ff
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/shortcircuit-go.oro browser refused
-   gen: examples/native/shortcircuit-go.oro: in main: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/shortcircuit-go.oro: in main, line 24: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/shortcircuit-go.oro java refused
-   gen: examples/native/shortcircuit-go.oro: in main: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/shortcircuit-go.oro: in main, line 24: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/shortcircuit-go.oro windows refused
-   gen: examples/native/shortcircuit-go.oro: in main: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/shortcircuit-go.oro: in main, line 24: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/shortcircuit-win.oro go refused
-   gen: examples/native/shortcircuit-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/shortcircuit-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/native/shortcircuit-win.oro browser refused
-   gen: examples/native/shortcircuit-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/shortcircuit-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/native/shortcircuit-win.oro java refused
-   gen: examples/native/shortcircuit-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/shortcircuit-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/native/shortcircuit-win.oro windows emitted d3dd2754868b7c0841165d50e04c976a30022fe3a5dfd18901ca8de79b24ae7d
    note: gen-main: 12 of 12 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/native/sieve-java.oro go refused
-   gen: examples/native/sieve-java.oro: in cross: java.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/sieve-java.oro: in cross, line 14: java.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/sieve-java.oro browser refused
-   gen: examples/native/sieve-java.oro: in cross: java.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/sieve-java.oro: in cross, line 14: java.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/sieve-java.oro java emitted 655177b82fd414ec5964949a6ed92bb25b18d7e6b65d97e223e3724d41c18143
    note: gen-sieve-count: 8 of 8 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/sieve-java.oro windows refused
-   gen: examples/native/sieve-java.oro: in cross: java.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/sieve-java.oro: in cross, line 14: java.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/sieve-js.oro go refused
-   gen: examples/native/sieve-js.oro: in cross: js.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/sieve-js.oro: in cross, line 7: js.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/sieve-js.oro browser emitted c376759e70cea5a0e8bfc687ead8a962aedccad98064696f3aa989b695926300
    note: gen-sieve-count: 0 of 0 integer operations bounded; 2 of 3 loop(s) proven terminating
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/sieve-js.oro java refused
-   gen: examples/native/sieve-js.oro: in cross: js.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/sieve-js.oro: in cross, line 7: js.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/sieve-js.oro windows refused
-   gen: examples/native/sieve-js.oro: in cross: js.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/sieve-js.oro: in cross, line 7: js.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/smooth-go.oro go emitted 1ad7b37c59e069e799e84b2a4600b29e925a7e7b55b4066f7bbb6fcc1f6a7b23
    note: gen-smooth: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -977,61 +977,61 @@
    note: gen-smooth: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-smooth-into: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/smooth-java.oro go refused
-   gen: examples/native/smooth-java.oro: in smooth_into: java.set_double is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/smooth-java.oro: in smooth_into, line 34: java.set_double is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/smooth-java.oro browser refused
-   gen: examples/native/smooth-java.oro: in smooth_into: java.set_double is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/smooth-java.oro: in smooth_into, line 34: java.set_double is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/smooth-java.oro java emitted 2e1338a9c36a3ca13199242c443a16c0a232fa538fd4c54cfe497c1ae7bd2328
    note: gen-smooth-alloc: 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-smooth-build: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-smooth-into: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/smooth-java.oro windows refused
-   gen: examples/native/smooth-java.oro: in smooth_into: java.set_double is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/smooth-java.oro: in smooth_into, line 34: java.set_double is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java` matched no file on the search path and this target provides no module java either, so every name from it is unbound. Check the path.
 == examples/native/smooth-js.oro go refused
-   gen: examples/native/smooth-js.oro: in fill_into: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/smooth-js.oro: in fill_into, line 36: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/smooth-js.oro browser emitted 97af54d58d30dcde96c025e25298e5222a64c5c7ae3143e5687d871ffa55786d
    note: gen-smooth: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-smooth-into: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/smooth-js.oro java refused
-   gen: examples/native/smooth-js.oro: in fill_into: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/smooth-js.oro: in fill_into, line 36: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/smooth-js.oro windows refused
-   gen: examples/native/smooth-js.oro: in fill_into: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/smooth-js.oro: in fill_into, line 36: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/status-win.oro go refused
-   gen: examples/native/status-win.oro: in main: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/status-win.oro: in main, line 50: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/native/status-win.oro browser refused
-   gen: examples/native/status-win.oro: in main: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/status-win.oro: in main, line 50: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/native/status-win.oro java refused
-   gen: examples/native/status-win.oro: in main: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/status-win.oro: in main, line 50: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/native/status-win.oro windows emitted 17ab125d17d5cfb21ef8b470a0c1a522923dede04938efcda5084297f54a9aa6
    note: gen-main: 3 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 17 of 17 integer operations bounded; 10 of 10 loop(s) proven terminating
 == examples/native/tail-win.oro go refused
-   gen: examples/native/tail-win.oro: in lines: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/tail-win.oro: in lines, line 45: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/native/tail-win.oro browser refused
-   gen: examples/native/tail-win.oro: in lines: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/tail-win.oro: in lines, line 45: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/native/tail-win.oro java refused
-   gen: examples/native/tail-win.oro: in lines: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/tail-win.oro: in lines, line 45: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/native/tail-win.oro windows emitted 40f9343d7c5b75f60c24ce4977d0efe8889d8921b87d1b4485c4459f5a7d08fa
    note: gen-main: 21 of 21 integer operations bounded; 12 of 12 loop(s) proven terminating
 == examples/native/wndproc-win.oro go refused
-   gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wndproc-win.oro: in main, line 35: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/wndproc-win.oro browser refused
-   gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wndproc-win.oro: in main, line 35: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/wndproc-win.oro java refused
-   gen: examples/native/wndproc-win.oro: in main: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wndproc-win.oro: in main, line 35: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/native/wndproc-win.oro windows emitted 6e2911707365882fe9ec48dbd55e16042988b423bbcce12bc40dfa70183e5ac3
    note: gen-main: 7 operation(s) or conversion(s) in the unsigned word
@@ -1040,36 +1040,36 @@
    note: gen-tally: 1 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally-inc: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/wordcount-go.oro browser refused
-   gen: examples/native/wordcount-go.oro: in bump: go.set_map is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-go.oro: in bump, line 39: go.set_map is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-go.oro java refused
-   gen: examples/native/wordcount-go.oro: in bump: go.set_map is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-go.oro: in bump, line 39: go.set_map is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-go.oro windows refused
-   gen: examples/native/wordcount-go.oro: in bump: go.set_map is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-go.oro: in bump, line 39: go.set_map is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-java.oro go refused
-   gen: examples/native/wordcount-java.oro: in bump: `java/Map`.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-java.oro: in bump, line 18: `java/Map`.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Map` matched no file on the search path and this target provides no module java/Map either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-java.oro browser refused
-   gen: examples/native/wordcount-java.oro: in bump: `java/Map`.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-java.oro: in bump, line 18: `java/Map`.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Map` matched no file on the search path and this target provides no module java/Map either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-java.oro java emitted ca31579b48a700fe9bd44c8586f38241e61544fa6f2f7f5eeffe4cb514d07501
    note: gen-tally: 1 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-tally-merge: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/wordcount-java.oro windows refused
-   gen: examples/native/wordcount-java.oro: in bump: `java/Map`.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-java.oro: in bump, line 18: `java/Map`.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/Map` matched no file on the search path and this target provides no module java/Map either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-js.oro go refused
-   gen: examples/native/wordcount-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-js.oro: in bump, line 22: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-js.oro browser emitted d6ad437b62fbe3b8dfb1cdeda61e48ea16bbd142f130826663ceb8141cadba65
    note: gen-tally: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/wordcount-js.oro java refused
-   gen: examples/native/wordcount-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-js.oro: in bump, line 22: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-js.oro windows refused
-   gen: examples/native/wordcount-js.oro: in bump: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/native/wordcount-js.oro: in bump, line 22: js.put is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
 == examples/native/wordcount-win.oro go refused
    gen: gen-wordcount: a result is [0, 9225469188867358719], which is outside target go's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in the UNSIGNED word, not an `Int` (ADR 0026, ADR 0033).
@@ -1099,7 +1099,7 @@
 == examples/num/ledger.oro go emitted de77c25818dcbf0dd6c49005d4e68bc9f3942006c0c08668ad538436ed5f8afb
    note: gen-main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/ledger.oro browser refused
-   gen: examples/num/ledger.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/num/ledger.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/num/ledger.oro java emitted 06631092c5a7740ffdfd0fed9c1629cc603dd6879d8307d612cd234b35366867
    note: gen-main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
@@ -1118,74 +1118,74 @@
 == examples/os/du.oro go emitted e648dae507be37f6110829d5ed57cba19bf4a680fff91cc6c66bfd0d12e0b49e
    note: gen-main: 8 of 8 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/du.oro browser refused
-   gen: examples/os/du.oro: in contribution: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/du.oro: in contribution, line 51: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
 == examples/os/du.oro java refused
-   gen: examples/os/du.oro: in contribution: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/du.oro: in contribution, line 51: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
 == examples/os/du.oro windows refused
-   gen: examples/os/du.oro: in contribution: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/du.oro: in contribution, line 51: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
 == examples/os/ls.oro go emitted 9b85b719c7e666bad3e8d5e5fbae8f862ba832140eb292f4d22c1001ea74fab3
    note: gen-main: 12 of 12 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/ls.oro browser refused
-   gen: examples/os/ls.oro: in entry: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/ls.oro: in entry, line 58: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
 == examples/os/ls.oro java refused
-   gen: examples/os/ls.oro: in entry: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/ls.oro: in entry, line 58: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
 == examples/os/ls.oro windows refused
-   gen: examples/os/ls.oro: in entry: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/ls.oro: in entry, line 58: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
 == examples/os/tree.oro go emitted e04ec0f2ab6a7635f691d7ba31080cd31134a2c93a11eed9da867800f6b4ed0f
    note: gen-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/os/tree.oro browser refused
-   gen: examples/os/tree.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/tree.oro: in main, line 76: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/os/tree.oro java refused
-   gen: examples/os/tree.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/tree.oro: in main, line 76: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/os/tree.oro windows refused
-   gen: examples/os/tree.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/tree.oro: in main, line 76: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/os/wc-nested.oro go emitted 9ab1b2b46d11c0f2da8376074a1aab50af8a3c233667ee618472a10e02717491
    note: gen-main: 14 of 14 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/wc-nested.oro browser refused
-   gen: examples/os/wc-nested.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/wc-nested.oro: in close, line 72: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
 == examples/os/wc-nested.oro java refused
-   gen: examples/os/wc-nested.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/wc-nested.oro: in close, line 72: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
 == examples/os/wc-nested.oro windows refused
-   gen: examples/os/wc-nested.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/wc-nested.oro: in close, line 72: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
 == examples/os/wc.oro go emitted 705ff84ff742ae0f4e26f598ae4f4fb31fc8a75d2079d1aaf5d0a6096bfd97e3
    note: gen-main: 13 of 13 integer operations bounded; 0 of 1 loop(s) proven terminating
 == examples/os/wc.oro browser refused
-   gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/wc.oro: in close, line 66: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
 == examples/os/wc.oro java refused
-   gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/wc.oro: in close, line 66: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
 == examples/os/wc.oro windows refused
-   gen: examples/os/wc.oro: in close: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/os/wc.oro: in close, line 66: `go/os/File`.Close is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os/File` matched no file on the search path and this target provides no module go/os/File either, so every name from it is unbound. Check the path.
 == examples/page/counter.oro go refused
-   gen: examples/page/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/page/counter.oro: in on, line 30: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/page/counter.oro browser emitted c94b4699f80eab0432f7c00ad7ed77658a5efe99b96c3cd46dfc1229314689e3
    note: gen-main: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/page/counter.oro java refused
-   gen: examples/page/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/page/counter.oro: in on, line 30: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/page/counter.oro windows refused
-   gen: examples/page/counter.oro: in on: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/page/counter.oro: in on, line 30: `browser/document`.getElementById is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use browser/document` matched no file on the search path and this target provides no module browser/document either, so every name from it is unbound. Check the path.
 == examples/pe/pe.oro go emitted 7cd40518d4b90a95eb7b32a40067875fe11e67f371a5e47526766fbafcfcaf92
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 106 of 106 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/pe/pe.oro browser refused
-   gen: examples/pe/pe.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/pe/pe.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/pe/pe.oro java emitted 0827786859abbc3e95e2809119b05da45f1a55cc9439eb5062e0355042316817
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
@@ -1196,49 +1196,49 @@
 == examples/pe/pe.oro node emitted 7d5908d031bf20bf2ff6a7bd0129e8b461637e93ca5b587e76fa9db945cdceaf
    note: gen-main: 105 of 105 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/smooth.oro go refused
-   gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/smooth.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/smooth.oro browser refused
-   gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/smooth.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/smooth.oro java refused
-   gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/smooth.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/smooth.oro windows refused
-   gen: examples/smooth.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/smooth.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == examples/sum/parse.oro go emitted dff7ca1e93fe5532e92a9fcf191aaf6154609cc6a5db58344bb8f0e465ce62c5
    note: gen-step: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/sum/parse.oro browser refused
-   gen: examples/sum/parse.oro: in step: go.`>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/sum/parse.oro: in step, line 19: go.`>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/sum/parse.oro java refused
-   gen: examples/sum/parse.oro: in step: go.`>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/sum/parse.oro: in step, line 19: go.`>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/sum/parse.oro windows refused
-   gen: examples/sum/parse.oro: in step: go.`>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/sum/parse.oro: in step, line 19: go.`>` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/alloc.oro go emitted 664b3d5169366f8a66354627e581664f73c838b823f768b1950e30336da3fdf8
    note: gen-squares: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/table/alloc.oro browser refused
-   gen: examples/table/alloc.oro: in squares: go.`*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/alloc.oro: in squares, line 7: go.`*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/alloc.oro java refused
-   gen: examples/table/alloc.oro: in squares: go.`*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/alloc.oro: in squares, line 7: go.`*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/alloc.oro windows refused
-   gen: examples/table/alloc.oro: in squares: go.`*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/alloc.oro: in squares, line 7: go.`*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/dot.oro go emitted 9ff3e7cc04090b3222479527c6d5ae5938511813948a64687f5058da8cb2a8aa
    note: gen-dot: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/table/dot.oro browser refused
-   gen: examples/table/dot.oro: in dot: go.`f*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/dot.oro: in dot, line 21: go.`f*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/dot.oro java refused
-   gen: examples/table/dot.oro: in dot: go.`f*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/dot.oro: in dot, line 21: go.`f*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/dot.oro windows refused
-   gen: examples/table/dot.oro: in dot: go.`f*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/dot.oro: in dot, line 21: go.`f*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/idot.oro go emitted fe0ffca226e3280bef5434f26f5c70bac4619097ddc9a4f2581b25fd6c8dc970
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
@@ -1281,37 +1281,37 @@
 == examples/table/shoelace.oro windows emitted 8862bd44a899a25e361a4f93f90fdde10a36f53a2f27d3b4625d21b315291e36
    note: gen-main: 10 of 10 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/table/sieve-win.oro go refused
-   gen: examples/table/sieve-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/sieve-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/table/sieve-win.oro browser refused
-   gen: examples/table/sieve-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/sieve-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/table/sieve-win.oro java refused
-   gen: examples/table/sieve-win.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/sieve-win.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == examples/table/sieve-win.oro windows emitted 9aab1beff5337ba790a19dadd8f84cee81891a333e3e76f1d5de22306bcfe8fb
    note: gen-main: 20 of 20 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/table/sieve.oro go emitted c7790be6f279c74c0788c9b0fb5e6702781b70528a350cfaf12188a7b68a2d2c
    note: gen-count-primes: 8 of 8 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/table/sieve.oro browser refused
-   gen: examples/table/sieve.oro: in count_primes: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/sieve.oro: in count_primes, line 29: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/sieve.oro java refused
-   gen: examples/table/sieve.oro: in count_primes: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/sieve.oro: in count_primes, line 29: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/table/sieve.oro windows refused
-   gen: examples/table/sieve.oro: in count_primes: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/table/sieve.oro: in count_primes, line 29: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/tally/tally.oro go refused
-   gen: examples/tally/tally.oro: in tallyhost.compile: `go/regexp`.MustCompile is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/tally/tally.oro: in tallyhost.compile, line 27: `go/regexp`.MustCompile is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/tally/tally.oro browser refused
-   gen: examples/tally/tally.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/tally/tally.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == examples/tally/tally.oro java refused
-   gen: examples/tally/tally.oro: in tallyhost.capture: `java/java/util/regex/Matcher`.find is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/tally/tally.oro: in tallyhost.capture, line 26: `java/java/util/regex/Matcher`.find is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use java/java/util/regex/Matcher` matched no file on the search path and this target provides no module java/java/util/regex/Matcher either, so every name from it is unbound. Check the path.
 == examples/tally/tally.oro windows refused
-   gen: examples/tally/tally.oro: in tally: tallyhost.show is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/tally/tally.oro: in tally, line 204: tallyhost.show is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use tallyhost` matched no file on the search path and this target provides no module tallyhost either, so every name from it is unbound. Check the path.
 == examples/tally/tallyhost/go.oro go refused
    gen: examples\tally\tallyhost\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
@@ -1330,149 +1330,149 @@
 == examples/tally/tallyhost/java.oro windows refused
    gen: examples/tally/tallyhost/java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
 == examples/trp/dialogbytes.oro go refused
-   gen: examples/trp/dialogbytes.oro: in goto.answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/dialogbytes.oro: in goto.answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/dialogbytes.oro browser refused
-   gen: examples/trp/dialogbytes.oro: in goto.answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/dialogbytes.oro: in goto.answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/dialogbytes.oro java refused
-   gen: examples/trp/dialogbytes.oro: in goto.answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/dialogbytes.oro: in goto.answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/dialogbytes.oro windows emitted 69434315bb0bd8ec874c49cf250b6358e6cf7bb8011667bf254d1cb40f5ad146
    note: gen-main: 65 of 65 integer operations bounded; 10 of 10 loop(s) proven terminating
 == examples/trp/dialogs.oro go refused
-   gen: examples/trp/dialogs.oro: in open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/dialogs.oro: in open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/dialogs.oro browser refused
-   gen: examples/trp/dialogs.oro: in open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/dialogs.oro: in open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/dialogs.oro java refused
-   gen: examples/trp/dialogs.oro: in open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/dialogs.oro: in open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/dialogs.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/document.oro go refused
-   gen: examples/trp/document.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/document.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/document.oro browser refused
-   gen: examples/trp/document.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/document.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/document.oro java refused
-   gen: examples/trp/document.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/document.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/document.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/file.oro go refused
-   gen: examples/trp/file.oro: in load_file: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/file.oro: in load_file, line 40: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/trp/file.oro browser refused
-   gen: examples/trp/file.oro: in load_file: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/file.oro: in load_file, line 40: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/trp/file.oro java refused
-   gen: examples/trp/file.oro: in load_file: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/file.oro: in load_file, line 40: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
 == examples/trp/file.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/find.oro go refused
-   gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/find.oro: in find_next, line 34: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/find.oro browser refused
-   gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/find.oro: in find_next, line 34: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/find.oro java refused
-   gen: examples/trp/find.oro: in find_next: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/find.oro: in find_next, line 34: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/find.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/font.oro go refused
-   gen: examples/trp/font.oro: in choose_font: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/font.oro: in choose_font, line 50: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/font.oro browser refused
-   gen: examples/trp/font.oro: in choose_font: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/font.oro: in choose_font, line 50: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/font.oro java refused
-   gen: examples/trp/font.oro: in choose_font: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/font.oro: in choose_font, line 50: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/font.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/goto.oro go refused
-   gen: examples/trp/goto.oro: in answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/goto.oro: in answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/goto.oro browser refused
-   gen: examples/trp/goto.oro: in answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/goto.oro: in answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/goto.oro java refused
-   gen: examples/trp/goto.oro: in answer: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/goto.oro: in answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/goto.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/menus.oro go refused
-   gen: examples/trp/menus.oro: in create: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/menus.oro: in create, line 81: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/menus.oro browser refused
-   gen: examples/trp/menus.oro: in create: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/menus.oro: in create, line 81: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/menus.oro java refused
-   gen: examples/trp/menus.oro: in create: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/menus.oro: in create, line 81: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/menus.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/printing.oro go refused
-   gen: examples/trp/printing.oro: in page: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/printing.oro: in page, line 35: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
 == examples/trp/printing.oro browser refused
-   gen: examples/trp/printing.oro: in page: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/printing.oro: in page, line 35: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
 == examples/trp/printing.oro java refused
-   gen: examples/trp/printing.oro: in page: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/printing.oro: in page, line 35: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
 == examples/trp/printing.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/status.oro go refused
-   gen: examples/trp/status.oro: in caret: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/status.oro: in caret, line 12: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/status.oro browser refused
-   gen: examples/trp/status.oro: in caret: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/status.oro: in caret, line 12: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/status.oro java refused
-   gen: examples/trp/status.oro: in caret: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/status.oro: in caret, line 12: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/status.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/title.oro go refused
-   gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/title.oro: in apply_title, line 47: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/title.oro browser refused
-   gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/title.oro: in apply_title, line 47: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/title.oro java refused
-   gen: examples/trp/title.oro: in apply_title: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/title.oro: in apply_title, line 47: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/trp/title.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/trp/trp.oro go refused
-   gen: examples/trp/trp.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/trp.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/trp.oro browser refused
-   gen: examples/trp/trp.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/trp.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/trp.oro java refused
-   gen: examples/trp/trp.oro: in dialogs.open_with: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/trp.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
 == examples/trp/trp.oro windows emitted 583e79e7f80721326a341b244d74b98d1066a992dfdb71ece01502825221b619
    note: gen-main: 19 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 == examples/trp/window.oro go refused
-   gen: examples/trp/window.oro: in command: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/window.oro: in command, line 159: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro browser refused
-   gen: examples/trp/window.oro: in command: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/window.oro: in command, line 159: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro java refused
-   gen: examples/trp/window.oro: in command: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/trp/window.oro: in command, line 159: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
 == examples/trp/window.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/u128/factorials.oro go emitted a4008882cec43a6e587877614d1ddde107723c273bb979dafa1a524a9e5f6f35
    note: gen-main: 21 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 5 of 5 integer operations bounded; 2 of 3 loop(s) proven terminating
 == examples/u128/factorials.oro browser refused
-   gen: examples/u128/factorials.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/u128/factorials.oro: in main, line 17: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/u128/factorials.oro java refused
-   gen: examples/u128/factorials.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/u128/factorials.oro: in main, line 17: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/u128/factorials.oro windows refused
-   gen: examples/u128/factorials.oro: in main: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: examples/u128/factorials.oro: in main, line 17: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/u128/inz.oro go refused
    gen: gen-add: a result is held in arbitrary precision, which is WIDER than the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615], so on this target it is not an `int` — it is a rung above the host's word (ADR 0026, docs/unbounded-rung.md).
@@ -1986,7 +1986,7 @@
 == gauntlet/differential/cases/quotients.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/read-loop.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/read-loop.oro browser refused
-   gen: gauntlet/differential/cases/read-loop.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/read-loop.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/read-loop.oro java emitted 2c615804f5a7f837419d164183a56ccc495300334ce2c96776998db46f9e8217
 == gauntlet/differential/cases/read-loop.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
@@ -2099,7 +2099,7 @@
 == gauntlet/differential/cases/tail-choice.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/text-of.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/text-of.oro browser refused
-   gen: gauntlet/differential/cases/text-of.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/text-of.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/text-of.oro java emitted 8e88511073a195d1f5869f40b97ca76bae26158bb1700689f1d9dd4042192e8f
 == gauntlet/differential/cases/text-of.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
@@ -2118,23 +2118,23 @@
 == gauntlet/differential/cases/tuple-map.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == gauntlet/differential/cases/u128-fact.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/u128-fact.oro browser refused
-   gen: gauntlet/differential/cases/u128-fact.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/u128-fact.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/u128-fact.oro java refused
-   gen: gauntlet/differential/cases/u128-fact.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/u128-fact.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/u128-fact.oro windows refused
-   gen: gauntlet/differential/cases/u128-fact.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/u128-fact.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/u128-ops.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/u128-ops.oro browser refused
-   gen: gauntlet/differential/cases/u128-ops.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/u128-ops.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/u128-ops.oro java refused
-   gen: gauntlet/differential/cases/u128-ops.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/u128-ops.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/u128-ops.oro windows refused
-   gen: gauntlet/differential/cases/u128-ops.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: gauntlet/differential/cases/u128-ops.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/u64-digits.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/u64-digits.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
@@ -2239,25 +2239,25 @@
    note: gen-decimal: 13 operation(s) or conversion(s) in the unsigned word
    note: gen-decimal: 3 of 3 integer operations bounded; 1 of 2 loop(s) proven terminating
 == lib/num/u128.oro browser refused
-   gen: lib/num/u128.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/num/u128.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == lib/num/u128.oro java refused
-   gen: lib/num/u128.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/num/u128.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == lib/num/u128.oro windows refused
-   gen: lib/num/u128.oro: in `num/u128`.add: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/num/u128.oro: in `num/u128`.add, line 34: `go/math/bits`.Add64 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/math/bits` matched no file on the search path and this target provides no module go/math/bits either, so every name from it is unbound. Check the path.
 == lib/num/vec.oro go refused
-   gen: lib/num/vec.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/num/vec.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == lib/num/vec.oro browser refused
-   gen: lib/num/vec.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/num/vec.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == lib/num/vec.oro java refused
-   gen: lib/num/vec.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/num/vec.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == lib/num/vec.oro windows refused
-   gen: lib/num/vec.oro: in `num/vec`.dot: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/num/vec.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
 == lib/order.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/order.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
@@ -2304,7 +2304,7 @@
    gen: lib\order\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/os.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/os.oro browser refused
-   gen: lib/os.oro: in os.Args: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/os.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == lib/os.oro java emitted 113520fdc630d7533f2dc37b0c1bd77e81b95d1aee78fc9e2ab38cfb2cacebc5
 == lib/os.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
@@ -2346,28 +2346,28 @@
 == lib/result.oro java emitted a55a9cbbc8e4476b44bc5819ff933436d0f1a40a1bd6826111f247eb036c690a
 == lib/result.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == lib/rt/i686.oro go refused
-   gen: lib/rt/i686.oro: in `rt/i686`.`--alldiv`: llvm.trap is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/rt/i686.oro: in `rt/i686`.`--alldiv`, line 74: llvm.trap is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm` matched no file on the search path and this target provides no module llvm either, so every name from it is unbound. Check the path.
 == lib/rt/i686.oro browser refused
-   gen: lib/rt/i686.oro: in `rt/i686`.`--alldiv`: llvm.trap is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/rt/i686.oro: in `rt/i686`.`--alldiv`, line 74: llvm.trap is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm` matched no file on the search path and this target provides no module llvm either, so every name from it is unbound. Check the path.
 == lib/rt/i686.oro java refused
-   gen: lib/rt/i686.oro: in `rt/i686`.`--alldiv`: llvm.trap is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/rt/i686.oro: in `rt/i686`.`--alldiv`, line 74: llvm.trap is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm` matched no file on the search path and this target provides no module llvm either, so every name from it is unbound. Check the path.
 == lib/rt/i686.oro windows refused
-   gen: lib/rt/i686.oro: in `rt/i686`.udiv: `llvm/isa`.udiv_2by1_32 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/rt/i686.oro: in `rt/i686`.udiv, line 40: `llvm/isa`.udiv_2by1_32 is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == lib/sort.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/sort.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/sort.oro java emitted 49f2e287998a5d88387ce4b7997427ab923ae98e9de99868a4ec163a518accd9
 == lib/sort.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == lib/win/print.oro go refused
-   gen: lib/win/print.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/win/print.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == lib/win/print.oro browser refused
-   gen: lib/win/print.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/win/print.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == lib/win/print.oro java refused
-   gen: lib/win/print.oro: in `win/print`.print_str: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   gen: lib/win/print.oro: in `win/print`.print_str, line 47: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.
 == lib/win/print.oro windows emitted b2a86a4637dd396b79502277c4c68ad2a42249aa2f0fb87708e557417ad55a2b
    note: gen-print-str: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating

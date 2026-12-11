@@ -142,3 +142,42 @@ func unlined(t *testing.T) int {
 	t.Logf("%d files read, %d nodes", read, nodes)
 	return total
 }
+
+// forgetLines clears the line of every term reachable from v, in place: a line is a position, not a meaning, so a test of a meaning
+// compares terms without it (the annotated algebra's forgetful map).
+func forgetLines(v any) {
+	seen := map[uintptr]bool{}
+	var walk func(x reflect.Value)
+	walk = func(x reflect.Value) {
+		switch x.Kind() {
+		case reflect.Pointer:
+			if x.IsNil() || seen[x.Pointer()] {
+				return
+			}
+			seen[x.Pointer()] = true
+			if t, ok := x.Interface().(*Term); ok {
+				t.Line = 0
+			}
+			walk(x.Elem())
+		case reflect.Interface:
+			if !x.IsNil() {
+				walk(x.Elem())
+			}
+		case reflect.Struct:
+			for i := 0; i < x.NumField(); i++ {
+				if x.Type().Field(i).IsExported() {
+					walk(x.Field(i))
+				}
+			}
+		case reflect.Slice, reflect.Array:
+			for i := 0; i < x.Len(); i++ {
+				walk(x.Index(i))
+			}
+		case reflect.Map:
+			for _, k := range x.MapKeys() {
+				walk(x.MapIndex(k))
+			}
+		}
+	}
+	walk(reflect.ValueOf(v))
+}

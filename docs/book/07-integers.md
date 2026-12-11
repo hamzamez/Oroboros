@@ -260,7 +260,7 @@ export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 
 <!-- gen go docs/book/code/integers/no-chain.oro -->
 ```
-gen: between: in argument 1 of `<`: a < b is Bool, but Int is required here
+gen: between, line 1: in argument 1 of `<`: a < b is Bool, but Int is required here
 ```
 
 `a < b` is a `Bool` (§5.1), and a `Bool` is not less than anything. C accepts this line and
@@ -360,7 +360,7 @@ export fn top(n ∈ 0..9) (Int) { sup(3..n) }
 
 <!-- gen go docs/book/code/integers/no-range-run.oro -->
 ```
-gen: top: 3..n is a range, a set of integers, a static value: its ends are known at compile time, and n is known only at run time, so the set would depend on the run (Law S, spec/typevalues.md §1, ADR 0213)
+gen: top, line 1: 3..n is a range, a set of integers, a static value: its ends are known at compile time, and n is known only at run time, so the set would depend on the run (Law S, spec/typevalues.md §1, ADR 0213)
 ```
 
 <!-- file docs/book/code/integers/no-range-empty.oro -->
@@ -370,7 +370,7 @@ export fn top() (Int) { sup(3..1) }
 
 <!-- gen go docs/book/code/integers/no-range-empty.oro -->
 ```
-gen: top: sup(3..1) is of a range, which has a greatest element only where it is not empty, and 3..1 is empty
+gen: top, line 1: sup(3..1) is of a range, which has a greatest element only where it is not empty, and 3..1 is empty
 ```
 
 **A range written with its ends reversed is refused.** `9..0` is the empty set, of which no call
@@ -1674,7 +1674,7 @@ export fn of_strings(s ∈ String) (String) { double(s) }
 
 <!-- gen go docs/book/code/integers/no-mixed.oro -->
 ```
-gen: of_strings: in argument 1 of `+`: s is String, but Int is required here
+gen: of_strings, line 1: in argument 1 of `+`: s is String, but Int is required here
 ```
 
 **A λ carries a header too**, and it means what the same header means on a definition: a λ and a

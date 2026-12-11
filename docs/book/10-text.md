@@ -352,7 +352,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-plus.oro -->
 ```
-build: main: in argument 1 of io.print_line: in argument 1 of `+`: a string literal is String, but Int is required here
+build: main, line 4: in argument 1 of io.print_line: in argument 1 of `+`: a string literal is String, but Int is required here
 ```
 
 In JavaScript `"1" + 2` is `"12"` and `"3" - 2` is `1`, and a great many bugs live in that
@@ -370,7 +370,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-mix.oro -->
 ```
-build: main: in argument 1 of io.print_line: in argument 2 of concat: an integer literal is Int, but String is required here
+build: main, line 4: in argument 1 of io.print_line: in argument 2 of concat: an integer literal is Int, but String is required here
 ```
 
 5 is a number, and a number is not text. (`concat` is the compiler's own name for `++`.)
@@ -740,7 +740,7 @@ export fn count(s ∈ String) (Int) { len(s) }
 
 <!-- gen go docs/book/code/text/no-len.oro -->
 ```
-gen: count: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
+gen: count, line 1: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
 ```
 
 Nor is "the character at position i", which has the same three answers:
@@ -752,7 +752,7 @@ export fn first(s ∈ String) (Int) { s[0] }
 
 <!-- gen go docs/book/code/text/no-index.oro -->
 ```
-gen: first: an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
+gen: first, line 1: an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
 ```
 
 Equality is another matter. Two strings are equal when they hold the same characters in the
@@ -1254,7 +1254,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-host.oro -->
 ```
-build: main: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is go.bytestring, but String is required here
+build: main, line 5: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is go.bytestring, but String is required here
 ```
 
 `strings.Repeat` hands back whatever bytes it was given, repeated, so its result is typed as

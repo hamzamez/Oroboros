@@ -1059,7 +1059,7 @@ export fn first_one(t ∈ Array(Int)) (Int) where len(t) > 0 {
 
 <!-- gen go docs/book/code/tour/no-store.oro -->
 ```
-gen: first_one: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: first_one, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 A parameter of set `Array(Int)` is somebody's table, and nobody who holds a table ever sees it
@@ -1476,7 +1476,7 @@ the program with its reason.
 
 <!-- gen go examples/errors/discard.oro -->
 ```
-gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+gen: save, line 13: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
   Dropping it on purpose is written down, `ignore(e)`, where a reader will see it.

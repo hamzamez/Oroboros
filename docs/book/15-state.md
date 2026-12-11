@@ -96,7 +96,7 @@ export fn f(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-write.oro -->
 ```
-gen: f: `:=` writes a `var`, and the place written here, an integer literal, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: f, line 3: `:=` writes a `var`, and the place written here, an integer literal, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 ---
@@ -807,7 +807,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-frozen.oro -->
 ```
-gen: seven: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: seven, line 7: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 "Every other name that shares it would see the write." A table can be passed to ten
@@ -825,7 +825,7 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 
 <!-- gen go docs/book/code/state/no-param.oro -->
 ```
-gen: zero_first: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: zero_first, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 The caller still has `t`, and did not ask for it to be altered. The message says what to do
@@ -886,7 +886,7 @@ export fn two_names(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-alias.oro -->
 ```
-gen: two_names: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
+gen: two_names, line 5: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
 ```
 
 What should `d[0]` be? If `d = b` means "`d` is the table `b` held at that moment", it is 0.
@@ -1122,7 +1122,7 @@ export fn both(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-twice.oro -->
 ```
-gen: both: one place is lent to one call of mix twice (ADR 0205, P2)
+gen: both, line 5: one place is lent to one call of mix twice (ADR 0205, P2)
 ```
 
 Inside `mix`, `a` and `c` would be two names for one buffer: §15.5's alias, arriving through
@@ -1317,7 +1317,7 @@ export fn run() (Int) {
 
 <!-- gen go docs/book/code/state/no-twice-cell.oro -->
 ```
-gen: run: one place is lent to one call of both twice (ADR 0205, P2)
+gen: run, line 5: one place is lent to one call of both twice (ADR 0205, P2)
 ```
 
 A function given beside the cell may read and write *another* cell, by §15.2's rule: its writes
@@ -1356,7 +1356,7 @@ export fn run() (Int) { apply(inc, 7) }
 
 <!-- gen go docs/book/code/state/no-handed.oro -->
 ```
-gen: run: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
+gen: run, line 3: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
 ```
 
 This is also how a function that writes a cell carries a claim. §15.2's `twice` was handed a

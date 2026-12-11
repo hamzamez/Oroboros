@@ -432,7 +432,7 @@ export fn f(n ∈ 0..1000000) (Int) {
 
 <!-- gen go docs/book/code/fail/no-dropped.oro -->
 ```
-gen: f: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+gen: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
 Giving it a name and then not reading the name is the same thing:
@@ -451,7 +451,7 @@ export fn f(n ∈ 0..1000000) (Int) {
 
 <!-- gen go docs/book/code/fail/no-unread.oro -->
 ```
-gen: f: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+gen: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
 ```
 
 "On every path." Looking at the result in one branch of an `if` and not the other leaves a
@@ -471,7 +471,7 @@ export fn f(n ∈ 0..1000000, loud ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/fail/no-one-path.oro -->
 ```
-gen: f: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+gen: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
 ```
 
 Sometimes you really do not care whether it worked: a log message that could not be written,
@@ -782,7 +782,7 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 
 <!-- gen go docs/book/code/fail/no-save.oro -->
 ```
-gen: save: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+gen: save, line 4: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
 This is the fifty-year-old C bug, refused. The program believed it had saved the user's

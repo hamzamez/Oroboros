@@ -439,7 +439,7 @@ export fn main() { io.print_int(seconds('on)) }
 
 <!-- build go docs/book/code/data/no-switch.oro -->
 ```
-build: main: in argument 1 of io.print_int: a `case` takes apart a value of one variant, and this one tests a value of switch for a constructor of light: two variants are two sets, whatever their shapes (ADR 0196)
+build: main, line 6: in argument 1 of io.print_int: a `case` takes apart a value of one variant, and this one tests a value of switch for a constructor of light: two variants are two sets, whatever their shapes (ADR 0196)
 ```
 
 It is worth asking how the compiler could get this wrong. A light is held as a number, 0 for

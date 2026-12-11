@@ -196,7 +196,7 @@ export fn run() (Int) { totl + 1 }
 
 <!-- oro go docs/book/code/compile/no-name.oro -->
 ```
-oro: docs/book/code/compile/no-name.oro: in run: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/compile/no-name.oro: in run, line 1: totl is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 **3. Staging.** This is the step the whole language is built around, and it is simpler than its
@@ -221,7 +221,7 @@ export fn run() { fn(a, b) { a }(1) }
 <!-- oro go docs/book/code/compile/no-arity.oro -->
 ```oro
 run =
-oro: docs/book/code/compile/no-arity.oro: run: a function of 2 argument(s) is given 1
+oro: docs/book/code/compile/no-arity.oro: run, line 1: a function of 2 argument(s) is given 1
 ```
 
 What the compiler writes down is in its own notation, the **IR** (for *intermediate
@@ -340,7 +340,7 @@ export fn main() {
 <!-- portable docs/book/code/compile/upper.oro -->
 ```
   go       accepted  
-  browser  refused   docs/book/code/compile/upper.oro: in main: `go/strings`.ToUpper is not bound — it is not a parameter, not a definition, and not a primitive on this target
+  browser  refused   docs/book/code/compile/upper.oro: in main, line 5: `go/strings`.ToUpper is not bound — it is not a parameter, not a definition, and not a primitive on this target
 …
 portable to go — not browser, java, windows
 ```
@@ -373,7 +373,7 @@ On a real target those names mean nothing, and loading refuses them:
 
 <!-- oro go docs/book/code/compile/shape.oro -->
 ```
-oro: docs/book/code/compile/shape.oro: in shape: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/compile/shape.oro: in shape, line 1: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 And asked to emit code, the tutorial target has nothing to emit with:

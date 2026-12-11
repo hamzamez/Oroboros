@@ -17,7 +17,7 @@ func TestALoadingRefusalSaysTheFile(t *testing.T) {
 		return err
 	}
 	err := gen()
-	if err == nil || !strings.Contains(err.Error(), "p.oro: in main: `go/strings`.ToUpper is not bound") {
+	if err == nil || !strings.Contains(err.Error(), "p.oro: in main, line 5: `go/strings`.ToUpper is not bound") {
 		t.Errorf("want the file before the refusal: %v", err)
 	}
 	eval.PlantLoadingUnfiled = true

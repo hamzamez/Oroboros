@@ -473,7 +473,7 @@ export fn count(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/no-sort.oro -->
 ```
-gen: count: a loop's variable is an integer literal, Int, and a back edge brings a string literal, String: a value is of one sort
+gen: count, line 2: a loop's variable is an integer literal, Int, and a back edge brings a string literal, String: a value is of one sort
 ```
 
 ("Back edge" is the compiler's word for the jump an `again` makes, back to the top.)

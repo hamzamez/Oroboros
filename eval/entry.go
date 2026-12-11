@@ -181,7 +181,13 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 		case restart:
 			more = true
 		case refusal:
-			f, err = nil, fmt.Errorf("%s: %s", core.ShowName(name), x.msg)
+			// A REFUSAL SAYS ITS LINE, the line of the node it was raised in (D's attribute, read into syn's nodes), as resolution's
+			// does (c594a765); a refusal of no node's says none
+			if e.line > 0 && !PlantRefusalLineDropped {
+				f, err = nil, fmt.Errorf("%s, line %d: %s", core.ShowName(name), e.line, x.msg)
+			} else {
+				f, err = nil, fmt.Errorf("%s: %s", core.ShowName(name), x.msg)
+			}
 		case ir.Refused:
 			f, err = nil, fmt.Errorf("%s: lowering: %s", core.ShowName(name), x.Msg)
 		case reshape:
@@ -492,9 +498,7 @@ func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*i
 		f, leg, entry, err = run(tg, r, checked, note, false)
 	}
 	// the IR's name for the entry, `oro-main`, is the program's `main` in what it says (its claims, decided there)
-	if err != nil && strings.HasPrefix(err.Error(), "oro-main: ") {
-		err = fmt.Errorf("main: %s", strings.TrimPrefix(err.Error(), "oro-main: "))
-	}
+	err = renamed(err, "oro-main", "main")
 	return f, leg, entry, err
 }
 
@@ -555,8 +559,8 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		entry = "#run"
 	}
 	named := func(err error) error {
-		if err != nil && entry != program && strings.HasPrefix(err.Error(), core.ShowName(entry)+": ") {
-			return fmt.Errorf("%s: %s", core.ShowName(program), strings.TrimPrefix(err.Error(), core.ShowName(entry)+": "))
+		if entry != program {
+			return renamed(err, core.ShowName(entry), core.ShowName(program))
 		}
 		return err
 	}
@@ -714,4 +718,19 @@ func (e *ev) paramNames(params []ir.V) []string {
 		}
 	}
 	return out
+}
+
+// PlantRefusalLineDropped formats an entry point's refusal without its line (TestARefusalSaysItsLine).
+var PlantRefusalLineDropped bool
+
+// renamed is err said of `to` where it is of `from`: its subject, before `: ` or before its line, `, line N: `.
+func renamed(err error, from, to string) error {
+	if err == nil {
+		return nil
+	}
+	msg := err.Error()
+	if strings.HasPrefix(msg, from+": ") || strings.HasPrefix(msg, from+", line ") {
+		return fmt.Errorf("%s%s", to, msg[len(from):])
+	}
+	return err
 }

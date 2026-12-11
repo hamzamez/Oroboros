@@ -11,12 +11,20 @@ import (
 )
 
 // Exp is a tree of the language whose names are resolved and whose variables are places in their environment.
-type Exp interface{ jumps() bool }
+type Exp interface {
+	jumps() bool
+	at() int32
+}
 
-// jump says whether a tree holds a back edge of the loop around it.
-type jump bool
+// jump says whether a tree holds a back edge of the loop around it, and the source line of the term it was read from (0 where
+// none): the line an attribute every node carries (set-aside-2026-12-10 §2), which a refusal says.
+type jump struct {
+	back bool
+	line int32
+}
 
-func (j jump) jumps() bool { return bool(j) }
+func (j jump) jumps() bool { return j.back }
+func (j jump) at() int32   { return j.line }
 
 type (
 	// Lit is a constant.
@@ -187,6 +195,7 @@ type reader struct {
 	scope [][]string         // the binders' names the term being read is inside, innermost last: what a message names a variable by
 	fns   []*core.Term       // the λ terms those binders are, innermost last: a binder's scope is its body
 	lams  map[int]*core.Term // each λ's term, by its id, for a message to quote it as written
+	line  int32              // the line being read: the nearest enclosing term's that has one
 }
 
 // in reads under a binder of the names ps.
@@ -269,21 +278,26 @@ func (r *reader) id() int { r.n++; return int(nodeSeq.Add(1)) }
 
 var nodeSeq atomic.Int64
 
-func any_(xs ...Exp) jump {
+// any is the jump of a node over xs, at the line being read.
+func (r *reader) any(xs ...Exp) jump {
+	j := jump{line: r.line}
 	for _, x := range xs {
 		if x != nil && x.jumps() {
-			return true
+			j.back = true
 		}
 	}
-	return false
+	return j
 }
+
+// at is a node's jump with no back edge of its own, at the line being read.
+func (r *reader) at(back bool) jump { return jump{back, r.line} }
 
 func (r *reader) all(ts []*core.Term) ([]Exp, jump) {
 	out := make([]Exp, len(ts))
-	var j jump
+	j := r.at(false)
 	for i, t := range ts {
 		out[i] = r.exp(t)
-		j = j || jump(out[i].jumps())
+		j.back = j.back || out[i].jumps()
 	}
 	return out, j
 }
@@ -292,7 +306,13 @@ func (r *reader) exp(t *core.Term) Exp {
 	if x, ok := r.memo[t]; ok {
 		return x
 	}
+	// the line being read is the nearest enclosing term's that has one: D's attribute, read into every node made here
+	saved := r.line
+	if t.Line != 0 && !PlantLineUnread {
+		r.line = t.Line
+	}
 	x := r.read(t)
+	r.line = saved
 	r.memo[t] = x
 	return x
 }
@@ -336,11 +356,11 @@ func setText(t *core.Term) string {
 func (r *reader) read(t *core.Term) Exp {
 	switch t.Kind {
 	case core.KInt, core.KDec, core.KStr, core.KBool:
-		return Lit{T: t}
+		return Lit{jump: r.at(false), T: t}
 	case core.KBound:
-		return Var{D: t.Depth, I: t.Index}
+		return Var{jump: r.at(false), D: t.Depth, I: t.Index}
 	case core.KName:
-		return Glob{Name: t.Name}
+		return Glob{jump: r.at(false), Name: t.Name}
 	case core.KFn:
 		if parts, ok := tupleParts(t); ok {
 			var xs []Exp
@@ -353,10 +373,10 @@ func (r *reader) read(t *core.Term) Exp {
 			r.lams = map[int]*core.Term{}
 		}
 		r.lams[id] = r.named(t, 0)
-		return Lam{id: id, Params: t.Params, Body: r.in(t, func() Exp { return r.exp(t.Closed()) })}
+		return Lam{jump: r.at(false), id: id, Params: t.Params, Body: r.in(t, func() Exp { return r.exp(t.Closed()) })}
 	}
 	if len(t.Kids) == 0 {
-		return Tuple{}
+		return Tuple{jump: r.at(false)}
 	}
 	args := t.Kids[1:]
 	body := func(i int) (Exp, bool) {
@@ -370,7 +390,7 @@ func (r *reader) read(t *core.Term) Exp {
 	case "if":
 		if len(args) == 3 {
 			c, a, b := r.exp(args[0]), r.exp(args[1]), r.exp(args[2])
-			return If{any_(c, a, b), c, a, b}
+			return If{r.any(c, a, b), c, a, b}
 		}
 	case "loop":
 		if len(args) >= 1 && args[0].Kind == core.KFn {
@@ -379,73 +399,73 @@ func (r *reader) read(t *core.Term) Exp {
 		}
 	case "again":
 		xs, _ := r.all(args)
-		return Again{true, xs}
+		return Again{r.at(true), xs}
 	case core.RecName:
 		xs, j := r.all(args[1:])
 		return Rec{j, strings.Fields(args[0].Str), xs}
 	case core.GetName:
 		x := r.exp(args[1])
-		return Get{any_(x), args[0].Str, x}
+		return Get{r.any(x), args[0].Str, x}
 	case core.WithName:
 		x, v := r.exp(args[1]), r.exp(args[2])
-		return With{any_(x, v), args[0].Str, x, v}
+		return With{r.any(x, v), args[0].Str, x, v}
 	case core.CellName, core.PlaceName, core.MapPlaceName:
 		if b, ok := body(1); ok {
 			x := r.exp(args[0])
-			return Cell{any_(x, b), x, b, binderName(args[1]), r.heldElsewhere(args[0])}
+			return Cell{r.any(x, b), x, b, binderName(args[1]), r.heldElsewhere(args[0])}
 		}
 	case core.BorrowName:
 		xs, _ := r.all(args[:len(args)-1])
 		b, _ := body(len(args) - 1)
-		return Borrow{any_(b), xs, b}
+		return Borrow{r.any(b), xs, b}
 	case "build", "build-map":
 		if b, ok := body(1); ok {
 			n := r.exp(args[0])
-			return Build{any_(n, b), n, b, h == "build-map", r.id()}
+			return Build{r.any(n, b), n, b, h == "build-map", r.id()}
 		}
 	case core.AdoptName:
 		if b, ok := body(1); ok {
 			x := r.exp(args[0])
-			return Adopt{any_(x, b), x, b, r.heldElsewhere(args[0])}
+			return Adopt{r.any(x, b), x, b, r.heldElsewhere(args[0])}
 		}
 	case core.OwnedName:
 		x := r.exp(args[0])
-		return Owned{any_(x), x}
+		return Owned{r.any(x), x}
 	case "set":
 		if len(args) == 2 {
 			p, x := r.exp(args[0]), r.exp(args[1])
-			return Assign{any_(x), p, x, core.ShowTerm(args[0])}
+			return Assign{r.any(x), p, x, core.ShowTerm(args[0])}
 		}
 	case core.IgnoreName:
 		x := r.exp(args[0])
-		return Ignore{any_(x), x}
+		return Ignore{r.any(x), x}
 	case core.RequireName:
 		if len(args) == 4 {
 			x := r.exp(args[3])
-			return Require{any_(x), args[0].Str, args[1].Str, args[2].Str, x}
+			return Require{r.any(x), args[0].Str, args[1].Str, args[2].Str, x}
 		}
 	case core.RequireWhereName:
 		if len(args) == 3 {
 			b := r.exp(args[2])
-			return Where{any_(b), args[0].Str, r.exp(args[1]), b, r.opened(args[1])}
+			return Where{r.any(b), args[0].Str, r.exp(args[1]), b, r.opened(args[1])}
 		}
 	case core.ClaimName:
 		if len(args) >= 3 {
 			x := r.exp(args[2])
-			return Claim{any_(x), args[0].Str, r.exp(args[1]), x, r.named(args[1], 0)}
+			return Claim{r.any(x), args[0].Str, r.exp(args[1]), x, r.named(args[1], 0)}
 		}
 	case core.AscribeName:
 		if len(args) == 2 {
 			x := r.exp(args[1])
-			return The{any_(x), r.exp(args[0]), x}
+			return The{r.any(x), r.exp(args[0]), x}
 		}
 	case core.RoundName:
 		if len(args) >= 3 {
 			x := r.exp(args[1])
-			return Round{any_(x), setText(args[0]), args[2].Str, x, len(args) == 4}
+			return Round{r.any(x), setText(args[0]), args[2].Str, x, len(args) == 4}
 		}
 	case "map":
-		m := MapLit{}
+		m := MapLit{jump: r.at(false)}
 		for _, a := range args {
 			if a.Kind == core.KApp && len(a.Kids) == 2 {
 				m.Rows = append(m.Rows, [2]Exp{r.exp(a.Kids[0]), r.exp(a.Kids[1])})
@@ -454,33 +474,36 @@ func (r *reader) read(t *core.Term) Exp {
 		return m
 	case core.SegmentName:
 		if len(args) == 3 {
-			return Segment{false, r.exp(args[0]), r.exp(args[1]), r.exp(args[2])}
+			return Segment{r.at(false), r.exp(args[0]), r.exp(args[1]), r.exp(args[2])}
 		}
 	case core.ZeroName:
 		if len(args) == 1 {
-			return Zero{false, core.TypeName(args[0]), App{false, Glob{Name: core.ZeroName}, []Exp{r.exp(args[0])}, r.id()}}
+			return Zero{r.at(false), core.TypeName(args[0]), App{r.at(false), Glob{jump: r.at(false), Name: core.ZeroName}, []Exp{r.exp(args[0])}, r.id()}}
 		}
 	case core.SpreadName:
 		if len(args) == 1 {
-			return Spread{false, r.exp(args[0])}
+			return Spread{r.at(false), r.exp(args[0])}
 		}
 	case core.OutName:
 		if len(args) == 1 {
-			return Out{false, setText(args[0])}
+			return Out{r.at(false), setText(args[0])}
 		}
 	}
 	f := r.exp(t.Kids[0])
 	xs, j := r.all(args)
 	// a λ applied, or an eliminator given, where it is written runs its body there: a tail's path goes through it
 	if l, ok := f.(Lam); ok && l.Body.jumps() {
-		j = true
+		j.back = true
 	}
 	for _, x := range xs {
 		if l, ok := x.(Lam); ok && l.Body.jumps() {
-			j = true
+			j.back = true
 		}
 	}
 	return App{j, f, xs, r.id()}
 }
 
 func show(t *core.Term) string { return fmt.Sprint(core.ShowTerm(t)) }
+
+// PlantLineUnread reads no term's line into the evaluator's nodes, so a refusal says none (TestARefusalSaysItsLine).
+var PlantLineUnread bool

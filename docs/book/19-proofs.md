@@ -294,7 +294,7 @@ export fn main() { io.print_int(least(array { 3, 1, 2 })) }
 
 <!-- gen go docs/book/code/claims/no-least.oro -->
 ```
-gen: main: least's `where` is false at a call: least requires 0 <= 1 ⇒ a(0) <= a(1), which is false, with a = array { 3, 1, 2 }
+gen: main, line 10: least's `where` is false at a call: least requires 0 <= 1 ⇒ a(0) <= a(1), which is false, with a = array { 3, 1, 2 }
 ```
 
 In a message a read `a[i]` shows as `a(i)`, since a table is a function of its positions (chapter
@@ -350,7 +350,7 @@ export fn main() { io.print_int(max(array { 3, 1, 4, 1, 5, 9, 2, 6 })) }
 
 <!-- gen go docs/book/code/claims/no-max.oro -->
 ```
-gen: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m
+gen: main, line 7: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : a(j) <= m
 ```
 
 With the greater one kept:
@@ -1243,7 +1243,7 @@ export fn plus(n ∈ 0..9) (Int) { n + "one" }
 
 <!-- gen go docs/book/code/claims/no-text.oro -->
 ```
-gen: plus: in argument 2 of `+`: a string literal is String, but Int is required here
+gen: plus, line 1: in argument 2 of `+`: a string literal is String, but Int is required here
 ```
 
 <!-- file docs/book/code/claims/no-number.oro -->
@@ -1263,7 +1263,7 @@ export fn bump(t ∈ Array(Int)) (Int) { t + 1 }
 
 <!-- gen go docs/book/code/claims/no-table.oro -->
 ```
-gen: bump: in argument 1 of `+`: t is a table, but Int is required here
+gen: bump, line 1: in argument 1 of `+`: t is a table, but Int is required here
 ```
 
 "`n` is 0..9, but String is required": a number is not a member of the set of strings. That

@@ -247,7 +247,7 @@ export fn main() {
 
 <!-- build go docs/book/code/numbers/no-int.oro -->
 ```
-build: main: io.print_int's n: 0.5 + 0.5 is N, but Int is required here
+build: main, line 4: io.print_int's n: 0.5 + 0.5 is N, but Int is required here
 ```
 
 `io.print_int`'s header says its parameter is in `Int`, and that is a claim about every call: the
@@ -297,7 +297,7 @@ export fn main() {
 
 <!-- build go docs/book/code/numbers/no-slash.oro -->
 ```
-build: main: in argument 1 of io.print_int: in argument 1 of `/`: 7 * 0.5 is N, but Int is required here
+build: main, line 5: in argument 1 of io.print_int: in argument 1 of `/`: 7 * 0.5 is N, but Int is required here
 ```
 
 `/` is the integer quotient of chapter 7, the one where `7 / 2` is 3. It has no meaning on
@@ -569,7 +569,7 @@ export fn x() { num.decimal(num.base(10, array { 1, 12 }, 0), 0) }
 
 <!-- gen go docs/book/code/numbers/no-digit.oro -->
 ```
-gen: x: num.base's `where` is false at a call: num.base requires digits(1) < b, which is false, with b = 10, digits = array { 1, 12 }
+gen: x, line 3: num.base's `where` is false at a call: num.base requires digits(1) < b, which is false, with b = 10, digits = array { 1, 12 }
 ```
 
 ## 9.5 Rounding: a grid and a direction

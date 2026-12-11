@@ -30,7 +30,11 @@ const (
 // would grow without bound; the flat form is right for the IR file format
 // (ADR 0006) and wrong here. Recorded as a deliberate deviation.
 type Term struct {
-	Kind   Kind
+	Kind Kind
+	// Line is the source line of the tree node this term is D's image of, 0 where none (a term the compiler made): an
+	// attribute of the annotated algebra, copied by each rewrite and read by no meaning, only a refusal's message
+	// (set-aside-2026-12-10 §2). In Kind's padding, so a term is no larger.
+	Line   int32
 	Name   string
 	Str    string
 	Int    int64
@@ -217,6 +221,8 @@ func Bound(depth, index int) *Term { return &Term{Kind: KBound, Depth: depth, In
 // `duplicable` deliberately admits abstractions, because a duplicated λ must be
 // substituted or fusion dies. Moving λs across binder depths is the mechanism
 // this project runs on, and every such move needs a shift.
+// THE LINE IS COPIED BY EACH CLAUSE of a structural rewrite (the annotated algebra, set-aside-2026-12-10 §2): a rebuilt node
+// keeps its line, so closing D's body over its binders (Fn) loses none.
 func shift(t *Term, cutoff, by int) *Term {
 	if by == 0 {
 		return t
@@ -230,13 +236,13 @@ func shift(t *Term, cutoff, by int) *Term {
 	case KName, KInt, KDec, KStr, KBool:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Params: t.Params, Kids: []*Term{shift(t.Kids[0], cutoff+1, by)}}
+		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{shift(t.Kids[0], cutoff+1, by)}}
 	}
 	kids := make([]*Term, len(t.Kids))
 	for i, k := range t.Kids {
 		kids[i] = shift(k, cutoff, by)
 	}
-	return &Term{Kind: KApp, Kids: kids}
+	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
 }
 
 // closeTerm replaces free occurrences of `params` with bound indices.
@@ -245,20 +251,22 @@ func closeTerm(t *Term, params []string, depth int) *Term {
 	case KName:
 		for i, p := range params {
 			if t.Name == p {
-				return Bound(depth, i)
+				b := Bound(depth, i)
+				b.Line = t.Line
+				return b
 			}
 		}
 		return t
 	case KInt, KDec, KStr, KBool, KBound:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Params: t.Params, Kids: []*Term{closeTerm(t.Kids[0], params, depth+1)}}
+		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{closeTerm(t.Kids[0], params, depth+1)}}
 	}
 	kids := make([]*Term, len(t.Kids))
 	for i, k := range t.Kids {
 		kids[i] = closeTerm(k, params, depth)
 	}
-	return &Term{Kind: KApp, Kids: kids}
+	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
 }
 
 // openTerm replaces the bound variables of one binder level with names.
@@ -266,19 +274,21 @@ func openTerm(t *Term, names []string, depth int) *Term {
 	switch t.Kind {
 	case KBound:
 		if t.Depth == depth && t.Index < len(names) {
-			return Name(names[t.Index])
+			n := Name(names[t.Index])
+			n.Line = t.Line
+			return n
 		}
 		return t
 	case KName, KInt, KDec, KStr, KBool:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Params: t.Params, Kids: []*Term{openTerm(t.Kids[0], names, depth+1)}}
+		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{openTerm(t.Kids[0], names, depth+1)}}
 	}
 	kids := make([]*Term, len(t.Kids))
 	for i, k := range t.Kids {
 		kids[i] = openTerm(k, names, depth)
 	}
-	return &Term{Kind: KApp, Kids: kids}
+	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
 }
 
 // OpenWith is β: replace this abstraction's bound variables with terms and drop
@@ -304,13 +314,13 @@ func openWith(t *Term, args []*Term, depth int) *Term {
 	case KName, KInt, KDec, KStr, KBool:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Params: t.Params, Kids: []*Term{openWith(t.Kids[0], args, depth+1)}}
+		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{openWith(t.Kids[0], args, depth+1)}}
 	}
 	kids := make([]*Term, len(t.Kids))
 	for i, k := range t.Kids {
 		kids[i] = openWith(k, args, depth)
 	}
-	return &Term{Kind: KApp, Kids: kids}
+	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
 }
 
 // ParseTerm reads a core term's text, what String prints: the IR's raw

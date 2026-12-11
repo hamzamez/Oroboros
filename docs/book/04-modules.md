@@ -192,7 +192,7 @@ export fn run(u, v) { area(u, v) }
 
 <!-- oro tutorial docs/book/code/no-unqualified.oro -->
 ```
-oro: docs/book/code/no-unqualified.oro: in run: area is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/no-unqualified.oro: in run, line 3: area is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 That is a refusal on purpose. In this language what a name means can already depend on the target
@@ -515,7 +515,7 @@ export fn run(u) { inner.k(u) }
 
 <!-- oro tutorial docs/book/code/no-holder.oro -->
 ```
-oro: docs/book/code/no-holder.oro: in run: inner.k is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/no-holder.oro: in run, line 4: inner.k is not bound — it is not a parameter, not a definition, and not a primitive on this target
   `use inner` matched no file on the search path; the block `module inner { … }` of holder.oro is the module holder/inner, a child of its file (ADR 0166): write `use holder/inner`.
 ```
 
@@ -688,7 +688,7 @@ export fn run(u) { geometrie.area(u, u) }
 
 <!-- oro tutorial docs/book/code/no-typo.oro -->
 ```
-oro: docs/book/code/no-typo.oro: in run: geometrie.area is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/no-typo.oro: in run, line 3: geometrie.area is not bound — it is not a parameter, not a definition, and not a primitive on this target
   `use geometrie` matched no file on the search path and this target provides no module geometrie either, so every name from it is unbound. Check the path.
 ```
 
@@ -705,7 +705,7 @@ export fn run(u) { trig.tan(u) }
 
 <!-- oro tutorial docs/book/code/no-tan.oro -->
 ```
-oro: docs/book/code/no-tan.oro: in run: `math/trig`.tan is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/no-tan.oro: in run, line 3: `math/trig`.tan is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 ## 4.10 The four cells

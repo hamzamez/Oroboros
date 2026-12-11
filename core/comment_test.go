@@ -131,6 +131,8 @@ fn add2(a, b) {
 	for i := range without {
 		without[i].Tree = nil
 	}
+	forgetLines(with) // and the terms' lines, D's attribute of the trees' (lines-2026-12-11)
+	forgetLines(without)
 	if !reflect.DeepEqual(with, without) {
 		t.Errorf("comments must be erased:\n with %v\n without %v", with, without)
 	}

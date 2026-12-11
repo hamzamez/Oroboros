@@ -13,7 +13,8 @@ import (
 
 // ev evaluates one entry point.
 type ev struct {
-	node int // the application being applied, its node in the program's text (factor.go)
+	node int   // the application being applied, its node in the program's text (factor.go)
+	line int32 // the source line of the node being evaluated, 0 where none: what a refusal says (eval)
 	tg   *emit.Target
 	p    *core.Resolved
 	prog *Program
@@ -735,7 +736,20 @@ func (e *ev) evals(ts []Exp, en *env) []Val {
 }
 
 // eval is ⟦t⟧ (spec/eval.md §3).
+// eval is ⟦t⟧ in en, at t's line where it has one: the line of the node being evaluated is what a refusal raised in it says
+// (set-aside-2026-12-10 §2). A refusal leaves the line as it was at the raise; a recovery that resumes restores its own.
 func (e *ev) eval(t Exp, en *env) Val {
+	if l := t.at(); l != 0 && l != e.line {
+		saved := e.line
+		e.line = l
+		v := e.evalAt(t, en)
+		e.line = saved
+		return v
+	}
+	return e.evalAt(t, en)
+}
+
+func (e *ev) evalAt(t Exp, en *env) Val {
 	switch t := t.(type) {
 	case Lit:
 		return lit{t.T}

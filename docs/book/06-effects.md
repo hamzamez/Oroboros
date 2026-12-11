@@ -647,7 +647,7 @@ fn(c) { if c { shout(1); f(2) } else { g(3) } }
 one_armed =
 fn(c) { if c { shout(1); () } else { () }; tick() }
 forgot_the_call =
-oro: docs/book/code/effects/stmt.oro: forgot_the_call: a statement's value is a function, shout, which does nothing until it is applied: call it, `f(…)`, or discard it on purpose with ignore(…) (ADR 0116)
+oro: docs/book/code/effects/stmt.oro: forgot_the_call, line 9: a statement's value is a function, shout, which does nothing until it is applied: call it, `f(…)`, or discard it on purpose with ignore(…) (ADR 0116)
 ```
 
 - `three`: "do this, then that" is two bindings to names nobody reads. They stay, in order,

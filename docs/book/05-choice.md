@@ -198,7 +198,7 @@ export fn run(n ∈ 0..9) (Int) { if n { 1 } else { 0 } }
 
 <!-- gen go docs/book/code/choice/no-truthy.oro -->
 ```
-gen: run: in a condition: n is 0..9, but Bool is required here
+gen: run, line 1: in a condition: n is 0..9, but Bool is required here
 ```
 
 <!-- file docs/book/code/choice/no-truthy-text.oro -->
@@ -208,7 +208,7 @@ export fn run(s ∈ String) (Int) { if s { 1 } else { 0 } }
 
 <!-- gen go docs/book/code/choice/no-truthy-text.oro -->
 ```
-gen: run: in a condition: s is String, but Bool is required here
+gen: run, line 1: in a condition: s is String, but Bool is required here
 ```
 
 Say what you mean: `if n != 0 { … }`. The rule costs four characters, and it removes a whole
@@ -228,7 +228,7 @@ export fn run(c ∈ Bool) { if c { 1 } else { "two" } }
 
 <!-- gen go docs/book/code/choice/no-mixed.oro -->
 ```
-gen: run: the branches of a conditional are Int and String
+gen: run, line 1: the branches of a conditional are Int and String
 ```
 
 ## 5.4 `if` is not a function
@@ -559,7 +559,7 @@ export fn same(p ∈ Bool, n ∈ 0..1) (Bool) { p == n }
 
 <!-- gen go docs/book/code/choice/no-equal.oro -->
 ```
-gen: same: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
+gen: same, line 1: Δ_S is a relation on one sort S, and these are a Bool and an integer, which no value is both of (ADR 0186)
 ```
 
 (`Δ_S` is the diagonal of a set `S`, and a *sort* is a kind of value.) Many languages answer
@@ -605,7 +605,7 @@ export fn same(a ∈ Int) (Bool) {
 
 <!-- gen go docs/book/code/choice/no-fn-equal.oro -->
 ```
-gen: same: two functions are compared, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)
+gen: same, line 4: two functions are compared, and equality of functions is extensional, f = g iff f(x) = g(x) for every x, which no procedure decides (Rice): `==` is the diagonal of every first-order sort, and a function's is not computable (ADR 0186)
 ```
 
 `f` and `g` are the same function: each adds `a`. But to know that, a compiler would have to
@@ -622,7 +622,7 @@ export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 
 <!-- gen go docs/book/code/choice/no-chain.oro -->
 ```
-gen: between: in argument 1 of `<`: a < b is Bool, but Int is required here
+gen: between, line 1: in argument 1 of `<`: a < b is Bool, but Int is required here
 ```
 
 Write `a < b && b < c`. (C accepts the chain, and compares 0 or 1 with `c`.) `<` is the integers'
@@ -833,7 +833,7 @@ export fn alone(c) { if c { shout(1) } }
 <!-- oro tutorial docs/book/code/choice/no-alone.oro -->
 ```oro
 alone =
-oro: docs/book/code/choice/no-alone.oro: alone: one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set
+oro: docs/book/code/choice/no-alone.oro: alone, line 1: one arm of a choice gives the unit () and another a value: 1 = {()} is disjoint from every other set
 ```
 
 Read the end of the message as arithmetic on sets. The set that holds `()` and nothing else is
@@ -851,7 +851,7 @@ export fn sometimes(c ∈ Bool) (Int) { if c { 1 } }
 
 <!-- gen go docs/book/code/choice/no-one-arm.oro -->
 ```
-gen: sometimes: one arm of a choice gives the unit () and another an integer literal: 1 = {()} is disjoint from every other set
+gen: sometimes, line 1: one arm of a choice gives the unit () and another an integer literal: 1 = {()} is disjoint from every other set
 ```
 
 C would return whatever was lying in a register, and Go refuses with *missing return*. The reason

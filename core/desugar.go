@@ -41,9 +41,17 @@ func (d *desugarer) term(a Tail) *Term {
 		return t
 	}
 	t := d.build(a)
+	// A LINE IS AN ATTRIBUTE (set-aside-2026-12-10 §2): D's image of a node carries the node's line, unless it is already an inner
+	// node's, whose line is nearer the text. PlantLineUncarried leaves every term lineless.
+	if l := LineOf(a); l > 0 && t.Line == 0 && !PlantLineUncarried {
+		t.Line = int32(l)
+	}
 	d.memo[a] = t
 	return t
 }
+
+// PlantLineUncarried carries no line through D, so a refusal of the evaluator says none (TestARefusalSaysItsLine).
+var PlantLineUncarried bool
 
 // roundSet is a rounding's set as its canonical type, a string term, as an
 // ascription's is: `Int` is the set int, as in a header.

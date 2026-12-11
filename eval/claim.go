@@ -824,12 +824,12 @@ func conjuncts(t Exp) []Exp {
 
 // assumed states a comparison where the program is, as a value the intervals read; what is no comparison is left to the logic.
 func (e *ev) assumed(c clo, as []Val) {
-	cur, n, st, depth, defs, outer := e.cur, len(e.cur.Stmts), e.store, e.depth, e.defs, len(e.outer)
+	cur, n, st, depth, defs, outer, line := e.cur, len(e.cur.Stmts), e.store, e.depth, e.defs, len(e.outer), e.line
 	defer func() {
 		switch x := recover().(type) {
 		case nil:
 		case refusal, ir.Refused:
-			e.cur, e.store, e.depth, e.defs, e.outer = cur, st, depth, defs, e.outer[:outer]
+			e.cur, e.store, e.depth, e.defs, e.outer, e.line = cur, st, depth, defs, e.outer[:outer], line
 			e.cur.Stmts = e.cur.Stmts[:n]
 		default:
 			panic(x)
@@ -1350,9 +1350,10 @@ func (e *ev) falseInstance(t *core.Term, ns []string, as []Val, depth int) *core
 		ok := true
 		var v Val
 		func() {
+			line := e.line
 			defer func() {
 				if r := recover(); r != nil {
-					ok = false
+					ok, e.line = false, line
 				}
 			}()
 			c := clo{lam: e.rd.exp(core.Fn(ns, core.ProjectBound(core.Unspec(u, e.tg.Spec), bound))).(Lam)}

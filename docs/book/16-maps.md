@@ -694,7 +694,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-map-store.oro -->
 ```
-gen: main: `:=` writes a `var`, and the place written here, a map, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+gen: main, line 3: `:=` writes a `var`, and the place written here, a map, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 `m` in `add` is a parameter bound to a value. To be written, a map is lent, `linear`, as a

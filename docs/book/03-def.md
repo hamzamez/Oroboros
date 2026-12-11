@@ -109,7 +109,7 @@ export fn reversed() {
 
 <!-- oro tutorial docs/book/code/def/no-block-order.oro -->
 ```
-oro: docs/book/code/def/no-block-order.oro: in reversed: a is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/def/no-block-order.oro: in reversed, line 2: a is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 The same two lines the other way round work. §2.12 said a block is a function applied, `{ n = e;
@@ -436,7 +436,7 @@ export fn run() { 1 * 2 }
 
 <!-- oro tutorial docs/book/code/def/no-helper.oro -->
 ```
-oro: docs/book/code/def/no-helper.oro: in helper: qq is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/def/no-helper.oro: in helper, line 1: qq is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 `run` never mentions `helper`. A typo in a function you have not called yet is still a typo.
@@ -1200,7 +1200,7 @@ export fn run() { exp(two, two)(g, 0) }
 <!-- oro tutorial docs/book/code/def/no-exp.oro -->
 ```oro
 run =
-oro: docs/book/code/def/no-exp.oro: run: a function of 2 argument(s) is given 1
+oro: docs/book/code/def/no-exp.oro: run, line 3: a function of 2 argument(s) is given 1
 ```
 
 The application it quotes is `n(m)` with both numerals unfolded: `two`, a function of `s` and `z`,
@@ -1242,7 +1242,7 @@ export fn run() { Y(f) }
 <!-- oro tutorial docs/book/code/def/no-y.oro -->
 ```oro
 run =
-oro: docs/book/code/def/no-y.oro: run: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
+oro: docs/book/code/def/no-y.oro: run, line 1: staging does not end: the depth limit, applying fn(a) { k(a(a)) }
 ```
 
 No definition there mentions itself, so §3.8's check has nothing to refuse; but running `Y(f)`

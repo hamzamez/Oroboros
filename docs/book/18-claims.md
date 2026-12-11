@@ -107,7 +107,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/unread.oro -->
 ```
-build: main: in argument 1 of io.print_int: label's s: an integer literal is Int, but String is required here
+build: main, line 6: in argument 1 of io.print_int: label's s: an integer literal is Int, but String is required here
 ```
 
 The message names the call you wrote, `label`, and its argument. `ignore(label(4))` owes the
@@ -703,7 +703,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-kept.oro -->
 ```
-gen: walk: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i
+gen: walk, line 2: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i
 ```
 
 It holds on entry, and the arm that adds 2 breaks it. Or claim something false from the
@@ -722,7 +722,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-entry.oro -->
 ```
-gen: walk: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0
+gen: walk, line 2: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0
 ```
 
 The message has put the starting values in for you: `s` is 0, and 1 is not at most 0.

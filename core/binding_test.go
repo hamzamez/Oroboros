@@ -40,6 +40,8 @@ func TestABindingIsTheApplicationItMeans(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.explicit, err)
 		}
+		forgetLines(got) // a line is a position, not a meaning
+		forgetLines(want)
 		if !reflect.DeepEqual(got, want) {
 			t.Errorf("%s\n  read as %s\n  want    %s", c.block, got, want)
 		}

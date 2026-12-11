@@ -1,0 +1,76 @@
+// GO'S REALIZATIONS (ADR 0088; plan item 5, realize-research): how each name of the language is computed here, ι : Σ_L → Σ_Go,
+// each Go's own declaration, and its checked form where `-checked` asks for one. Until 2026-12-11 the compiler found them by
+// a search over Go's spellings (emit/opnames.go); they are stated as it found them, one declaration a name.
+realize `%` = go.`%`
+realize `&` = go.`&`
+realize `*` = go.`*` checked lang.`mul-exact`
+realize `+` = go.`+` checked lang.`add-exact`
+realize `-` = go.`-` checked lang.`sub-exact`
+realize `/` = go.`/` checked lang.`div-exact`
+realize `<` = go.`<`
+realize `<<` = go.`<<` checked lang.`shl-exact`
+realize `<=` = go.`<=`
+realize `=` = go.`==`
+realize `>` = go.`>`
+realize `>=` = go.`>=`
+realize `>>` = go.`>>`
+realize `abandon` = go.`abandon`
+realize `ascii` = go.`ascii`
+realize `big%` = go.`big%`
+realize `big%!` = go.`big%!`
+realize `big%-small` = go.`big%-small`
+realize `big&` = go.`big&`
+realize `big*` = go.`big*`
+realize `big*!` = go.`big*!`
+realize `big+` = go.`big+`
+realize `big+!` = go.`big+!`
+realize `big-` = go.`big-`
+realize `big-!` = go.`big-!`
+realize `big-fit` = go.`big-fit` checked lang.`big-fit`
+realize `big-fit-signed` = go.`big-fit-signed` checked lang.`big-fit-signed`
+realize `big-mod` = go.`big-mod`
+realize `big-of` = go.`big-of`
+realize `big-of!` = go.`big-of!`
+realize `big-of-u64` = go.`big-of-u64`
+realize `big-word` = go.`big-word`
+realize `big/` = go.`big/`
+realize `big/!` = go.`big/!`
+realize `big<` = go.`big<`
+realize `big<<` = go.`big<<`
+realize `big<=` = go.`big<=`
+realize `big=` = go.`big=`
+realize `big>` = go.`big>`
+realize `big>=` = go.`big>=`
+realize `big>>` = go.`big>>`
+realize `big|` = go.`big|`
+realize `big~` = go.`big~`
+realize `big⊕` = go.`big⊕`
+realize `concat` = go.`concat`
+realize `decimal` = go.`decimal`
+realize `int-of-u64` = go.`int-of-u64`
+realize `mod` = go.`emod`
+realize `nulfree` = go.`nulfree`
+realize `string-of` = go.`string-of`
+realize `trap-if` = go.`trap-if` checked lang.`trap-if`
+realize `u64%` = go.`u64%`
+realize `u64&` = go.`u64&`
+realize `u64*` = go.`u64*`
+realize `u64+` = go.`u64+`
+realize `u64-` = go.`u64-`
+realize `u64-of` = go.`u64-of`
+realize `u64/` = go.`u64/`
+realize `u64<` = go.`u64<`
+realize `u64<<` = go.`u64<<`
+realize `u64<=` = go.`u64<=`
+realize `u64=` = go.`u64=`
+realize `u64>` = go.`u64>`
+realize `u64>=` = go.`u64>=`
+realize `u64>>` = go.`u64>>`
+realize `u64^` = go.`u64^`
+realize `u64|` = go.`u64|`
+realize `utf8-decode` = go.`utf8-decode`
+realize `utf8-encode` = go.`utf8-encode`
+realize `utf8-valid` = go.`utf8-valid`
+realize `|` = go.`|`
+realize `~` = go.`~`
+realize `⊕` = go.`^`

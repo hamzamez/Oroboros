@@ -52,3 +52,26 @@ arity and sets checked where it is realized), and a planted fault per target, on
 
 Step 1 by the end of 2026-12-12; if a name's statement reads differently from its search, the difference is a finding
 before it is a line.
+
+## 4. Go's lines tried, and what they found (2026-12-11)
+
+Go's 73 lines, generated from §1's dump (kept at [realize-go-2026-12-11/realize.oro.txt](../gauntlet/results/realize-go-2026-12-11/realize.oro.txt)),
+loaded, and the corpus compared with each compiler in its own tree: **7 of 1,080 compiles differ, all Go's**, read one by one:
+
+- **The encoding cut a name** (fixed, landed alone, byte-identical): a realization was stored as `"A,B|checked"`, and Go
+  declares `go.big|`. `JoinRealized`/`SplitRealized`, separators no J name holds; LLVM's names held none, so it never met it.
+- **`mod` is the language's definition, not a host's operation** (generic-win, ledger, bits, bits-edges). The search found
+  `go.emod`, a closure, but nothing computed `mod` by it: ADR 0182 applies the language's `r + m·[r < 0]` over `%` per
+  instance, the remainder alone where the dividend is ≥ 0. Stated as `go.emod`, the closure replaced a plain `%`. Go states
+  it as LLVM does: its definition, then `%` where a ≥ 0 is proven, then by a constant.
+- **A float's comparison is another operation** (search, heron: refused, "> on F64: no realization of target go takes
+  operands of that sort"). The search gave `go.>` for integers; Go's own `go.f>` and its siblings are to be stated beside it,
+  as LLVM's `llvm.sgt, llvm.f_gt`.
+- **A host's ≠ is read by no statement** (shortcircuit, which uses `go.!=`: "IR_P does not verify … π states ne, which its
+  guard does not imply"). The language has no ≠ of its own, `!=` being D's `!` of `==`, so no `realize` names one, and a
+  stating target reads a host operation only by a statement; LLVM's `llvm.ne` has the same gap today. The logic does have
+  ≠ as a relation of its formulas. **A statement for a derived relation**, `realize !=`, its set ¬ ∘ =, is what ADR 0088
+  lacks; an amendment before Go's lines.
+
+**So item 5's step 1 is, in order**: the amendment for ≠; Go's `mod` by its definition and its alternatives; the float
+comparisons; then the 73 lines, byte-identical. The time limit stands: 2026-12-12.

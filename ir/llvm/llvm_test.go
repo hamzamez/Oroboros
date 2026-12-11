@@ -190,8 +190,8 @@ func unstated(tg *emit.Target) string {
 		if !ok {
 			return op + " is not stated"
 		}
-		first, _, _ := strings.Cut(r, "|")
-		first, _, _ = strings.Cut(first, ",")
+		names, _ := emit.SplitRealized(r)
+		first := names[0]
 		// A TERM REALIZES IT (ADR 0089): no template; the IR inlines the term.
 		if tg.IsDefinition(first) {
 			if got := tg.Prims[op].Form; got != "" {

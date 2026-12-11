@@ -44,7 +44,7 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 		// D's refusal of a target's own definition is the target's: DeclTerms ignored it, and the definition vanished
 		// (targetforms-2026-12-11)
 		{"a definition D refuses, a binder of a language name", mod("fn g(`if`) { 1 }"), "a binder in g names `if`"},
-		{"a name realized two ways", "fn a(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nfn b(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nrealize `+` = a\nrealize `+` = b", "is declared as a| and as b|"},
+		{"a name realized two ways", "fn a(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nfn b(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nrealize `+` = a\nrealize `+` = b", "+ is realized two ways, as `a` and as `b`"},
 	} {
 		if _, err := loadOne(t, c.body); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: want it refused saying %q, got %v", c.name, c.says, err)

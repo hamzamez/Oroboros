@@ -486,7 +486,8 @@ type Target struct {
 	RuntimeDLL map[string]string
 	// Realized is what a target STATES about the language's names (ADR 0088,
 	// `realize OP = A, B checked C`): each name's realizations, in order of
-	// preference, then "|" and its checked form. A target that states any
+	// preference, and its checked form, as JoinRealized encodes them (a host's
+	// name may hold any printable character: Go's `big|`). A target that states any
 	// states all, and none of its language names is found by spelling: a host
 	// operation is declared as it is, and which one realizes `<<` is said, not
 	// guessed from a name.
@@ -2402,12 +2403,39 @@ func (tg *Target) Denotes(name string) string {
 	if !ok {
 		return name
 	}
-	names, checked, _ := strings.Cut(r, "|")
-	if checked != "" || strings.Contains(names, ",") || names == "" {
+	names, checked := SplitRealized(r)
+	if checked != "" || len(names) != 1 || names[0] == "" {
 		return name
 	}
-	return names
+	return names[0]
 }
+
+// JoinRealized and SplitRealized encode a stated realization, its declarations in order and its checked form, in one
+// string, separated by characters no name of J holds (a control character is refused by the reader). It was "A,B|checked",
+// and Go's declaration `big|` was cut at its own name (realize-research).
+func JoinRealized(names []string, checked string) string {
+	return strings.Join(names, realizedSep) + checkedSep + checked
+}
+
+func SplitRealized(r string) (names []string, checked string) {
+	ns, checked, _ := strings.Cut(r, checkedSep)
+	return strings.Split(ns, realizedSep), checked
+}
+
+// showRealized is a stated realization as its author writes it, `A, B checked C`.
+func showRealized(r string) string {
+	names, checked := SplitRealized(r)
+	s := strings.Join(names, ", ")
+	if checked != "" {
+		s += " checked " + checked
+	}
+	return s
+}
+
+const (
+	realizedSep = "\x1f"
+	checkedSep  = "\x1e"
+)
 
 // PlantTargetPubUnread reads no target module's interface: every member is every program's, as before.
 var PlantTargetPubUnread bool
@@ -2629,6 +2657,14 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	}
 	if tg.Realized == nil && len(o.Realized) > 0 {
 		tg.Realized = map[string]string{}
+	}
+	// TWO REALIZATIONS OF ONE NAME are refused as they are written, never as they are stored (JoinRealized)
+	if how == glue {
+		for n, v := range o.Realized {
+			if have, dup := tg.Realized[n]; dup && have != v {
+				return fmt.Errorf("%s: %s is realized two ways, as `%s` and as `%s`", from, n, showRealized(have), showRealized(v))
+			}
+		}
 	}
 	if err := combineMap(tg.Realized, o.Realized, "realization", from, how); err != nil {
 		return err
@@ -3322,7 +3358,7 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			if _, dup := frag.Realized[f.Kids[1].Name]; dup {
 				return nil, fmt.Errorf("%s: `%s` is realized twice", path, f.Kids[1].Name)
 			}
-			frag.Realized[f.Kids[1].Name] = strings.Join(names, ",") + "|" + checked
+			frag.Realized[f.Kids[1].Name] = JoinRealized(names, checked)
 		case "link":
 			if len(f.Kids) < 2 {
 				return nil, fmt.Errorf("%s: `link \"library\" …` names at least one library, got %s", path, f)
@@ -5376,8 +5412,8 @@ func (tg *Target) realizedNames(name string) ([]string, string, bool) {
 	if !ok {
 		return nil, "", false
 	}
-	names, checked, _ := strings.Cut(r, "|")
-	return strings.Split(names, ","), checked, true
+	names, checked := SplitRealized(r)
+	return names, checked, true
 }
 
 // stated is the first declaration a target states for the language's name,

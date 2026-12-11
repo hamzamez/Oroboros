@@ -159,6 +159,10 @@ T = t(c) · m · κ · (1 + ε), and a verdict on it is only as good as the cond
   median are paired serially against the baseline's binary, where the machine cancels; paired at 1.25×
   or more, the compiler moved the median, for review ([golibtime-2026-11-28](../results/golibtime-2026-11-28.md):
   the Go target read `lib/result.oro` 328 times a load, and the check said only "not quiet").
+  **Its sweep runs four compiles at once** unless `-jobs` says otherwise (hamza, 2026-12-11, by the algebra,
+  set-aside-2026-12-10 §1): with the instance store off each compile builds its target's instances itself, and twelve
+  at once loaded the machine the gate then judged (1.69×, "not quiet", its pairs 1.00×; 0.51× at four,
+  [timing-2026-12-10](../results/timing-2026-12-10.md)); a compile's time is the compile's, so the rest is held fixed.
   `-timing -accept "why"` moves the table on evidence, and records the
   calibration's reference; it needs no other step, its tree's emission being the baseline's. `-retime`
   goes with `-timing`.

@@ -249,10 +249,12 @@ func main() {
 		fmt.Fprintln(os.Stderr, "check:", err)
 		os.Exit(1)
 	}
+	jobsSet := false
+	flag.Visit(func(f *flag.Flag) { jobsSet = jobsSet || f.Name == "jobs" })
 	c := &checker{
 		root:    root,
 		work:    filepath.Join(root, ".check"),
-		jobs:    *jobs,
+		jobs:    sweepJobsFor(*timing, jobsSet, *jobs),
 		results: map[string]result{},
 		retime:  *retime,
 		retest:  *retest,
@@ -833,4 +835,18 @@ func repoRoot() (string, error) {
 		}
 		dir = parent
 	}
+}
+
+// timingJobs is -timing's sweep (hamza, 2026-12-11, by the algebra, set-aside-2026-12-10 §1): a compile's time is a function of
+// the compile, so its measurement holds the rest fixed, and with the instance store off a sweep of more compiles at once loads the
+// machine itself, the gate then judging the machine (1.69× at 12, "not quiet", its pairs 1.00×; 0.51× at 4, timing-2026-12-10).
+// Four is the largest number at which the sweep and the pairs agree here. The plain check keeps its concurrency: it only notes.
+const timingJobs = 4
+
+// sweepJobsFor is the sweep's concurrency: -jobs where it is given, else timingJobs under -timing, else n, the machine's.
+func sweepJobsFor(timing, set bool, n int) int {
+	if timing && !set {
+		return timingJobs
+	}
+	return n
 }

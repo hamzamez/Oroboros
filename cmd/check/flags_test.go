@@ -52,3 +52,16 @@ func TestTimingJudgesWithTheStoreOff(t *testing.T) {
 		t.Error("a paired compile keeps the instance store")
 	}
 }
+
+// -timing SWEEPS AT FOUR AT ONCE unless -jobs says otherwise (set-aside-2026-12-10 §1): the plain check keeps the machine's.
+func TestTimingSweepsAtFourAtOnce(t *testing.T) {
+	if n := sweepJobsFor(true, false, 12); n != timingJobs {
+		t.Errorf("-timing's sweep: %d at once, want %d", n, timingJobs)
+	}
+	if n := sweepJobsFor(true, true, 7); n != 7 {
+		t.Errorf("-timing -jobs 7: %d at once, want 7", n)
+	}
+	if n := sweepJobsFor(false, false, 12); n != 12 {
+		t.Errorf("the plain check: %d at once, want the machine's 12", n)
+	}
+}

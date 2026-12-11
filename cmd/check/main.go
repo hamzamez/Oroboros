@@ -749,7 +749,7 @@ func (c *checker) evalGate() result {
 		return result{status: fail, detail: err.Error()}
 	}
 	var targets []string
-	for _, t := range []string{"go", "java", "browser", "node", "windows"} {
+	for _, t := range []string{"go", "java", "browser", "windows"} {
 		if seen[t] {
 			targets = append(targets, t)
 		}

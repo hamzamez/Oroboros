@@ -30,7 +30,7 @@ import (
 func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 	// a page has no files and no standard output (ADR 0193), so the browser's part of a
 	// module is what it can be, and that part is the same interface
-	targets := []string{"go", "node", "java", "browser"}
+	targets := []string{"go", "java", "browser"}
 	loaded := map[string]*Target{}
 	for _, n := range targets {
 		tg, err := LoadTargetLayers(n, []string{"../targets"}, []string{"../lib"})

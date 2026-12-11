@@ -58,8 +58,8 @@ func TestAlphaSeesASwapBehindARenaming(t *testing.T) {
 		return text, false
 	}
 	files := []string{"examples_big_fact.go.go", "examples_big_fact.java.java", "examples_big_fact.browser.mjs",
-		"examples_big_fact.windows.ll", "examples_io_freq.go.go", "examples_io_freq.java.java", "examples_io_freq.node.mjs",
-		"examples_io_freq.windows.ll"}
+		"examples_big_fact.windows.ll", "examples_io_freq.go.go", "examples_io_freq.java.java", "examples_json_tree.browser.mjs",
+		"examples_io_freq.windows.ll"} // json/tree's JavaScript where freq's was node's, archived (ADR 0223)
 	swapped := 0
 	for i, f := range files {
 		b, err := os.ReadFile(filepath.Join(dir, f))

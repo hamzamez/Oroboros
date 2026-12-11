@@ -296,7 +296,6 @@
 == examples/errors/ignore.oro java emitted 1243844229fb9fb341ba3ded970506e776b665e5fea65592a9aff83b044e79a5
 == examples/errors/ignore.oro windows emitted 65f8cfcfb14be6da13239f8954bd35b2479ffa1eb39d543c8ddaf0938352a06b
    note: gen-save: 3 of 3 integer operations bounded; 1 of 2 loop(s) proven terminating
-== examples/errors/ignore.oro node emitted 07572c03a3c589d17ab47468b8b6f6a4435bf914e4d0fc3c04f490d87f5df75d
 == examples/errors/slots.oro go emitted 216cb61d1d9911614cbe20faae3125b98d5d463d02760c64a3f9fd5bbb6fcfd9
    note: gen-parse: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/errors/slots.oro browser emitted 943fc46303c988825af0d8b9ca9909321c8ab479b05332071f8b9dc1c2c03657
@@ -314,8 +313,6 @@
    note: gen-main: 18 of 18 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/crc32.oro windows emitted 8085f643bf7442902eb8abeaeb04da5a5aceb682f08b32da1f02bae5d14f3ffa
    note: gen-main: 96 of 96 integer operations bounded; 12 of 13 loop(s) proven terminating
-== examples/hash/crc32.oro node emitted 2c33e5298df2dea374b61a059fbc6e14ce6f4fd52de6567ab8ff6d876de832f8
-   note: gen-main: 18 of 18 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/fnv.oro go emitted af1e424dc9dbe98aae213910aa0d0dab35a61d5f973fb3299c4efd9fbbdcba3c
    note: gen-main: 18 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
@@ -328,8 +325,6 @@
 == examples/hash/fnv.oro windows emitted 31bbeaa37c9d2591e0336fa6033a5b194e60b2714e26a2a9beff78d73464eb1a
    note: gen-main: 18 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 89 of 89 integer operations bounded; 14 of 15 loop(s) proven terminating
-== examples/hash/fnv.oro node emitted d758bc1d87b6305e526d06436db2aee9c9bd387a0e7ddc1899cb8bf995aadaeb
-   note: gen-main: 9 of 9 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hello.oro go emitted 76bcc3555602e66bfee3c80e4a58d6021b99ba9309aa00196f63e3b57160a474
    note: gen-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/hello.oro browser refused
@@ -447,8 +442,6 @@
    note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/io/cmp.oro windows emitted 6ee5391c3301892dc81d6ba8f881a5e0bd885606334222c6aeef180091652e64
    note: gen-main: 94 of 94 integer operations bounded; 17 of 18 loop(s) proven terminating
-== examples/io/cmp.oro node emitted d2338a9cb1136fb0009474896155bd4465b20f6abe3a2d1637000f6fd277e3a4
-   note: gen-main: 7 of 7 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/io/count.oro go emitted 8b08206aacb8eb99c4dc3ef38d6ed8832d3762c4310a615ce015177b99cead70
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/count.oro browser refused
@@ -458,8 +451,6 @@
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/count.oro windows emitted 57e5353fe9d7aeaccef877c4784d964d288ba2cf4c5ce0965043ad4bb84514ba
    note: gen-main: 90 of 90 integer operations bounded; 13 of 14 loop(s) proven terminating
-== examples/io/count.oro node emitted ada02c186b9dfebd6378c465c220de7492001bdd6c6cfbc27faa0302c5f0702d
-   note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/freq.oro go emitted 777651ae09aaf9414527430960d48552b83a5e5a31651f611dcaa0e52891c1f2
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/freq.oro browser refused
@@ -468,8 +459,6 @@
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/freq.oro windows emitted ef514ee48b07eab00d4acaa1a6f0d03758101dc65fadcaf7735288ab922a7b07
    note: gen-main: 131 of 131 integer operations bounded; 25 of 28 loop(s) proven terminating
-== examples/io/freq.oro node emitted 04c21bfaa859c4a128bd5325fc11a499f8946617f4654f3663fe6f250fd25450
-   note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/jsonfmt.oro go emitted 9cd01ce88a302154642169eb0911037d52b9a604f5ae0fc8aec93deaf9d3d8b7
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro browser refused
@@ -478,8 +467,6 @@
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro windows emitted 9980ba41613a2f9e4c4cfd7de94237c47440a8a835c62e195a27c4f0a4f572f3
    note: gen-main: 141 of 141 integer operations bounded; 17 of 18 loop(s) proven terminating
-== examples/io/jsonfmt.oro node emitted 52cc60a4871f00a1c7eda313d0b94bddd7a491e4a6a1fcb354920343d029637d
-   note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/roundtrip.oro go emitted 01e71c00eafc9bf1f27d674bb1cdd141f0f4f9c219389e8f0f63900e482a68ec
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro browser refused
@@ -488,8 +475,6 @@
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro windows emitted 9fb00433f4c649481664697136f48304106624d1d68be481ac363d7889230f60
    note: gen-main: 96 of 96 integer operations bounded; 32 of 34 loop(s) proven terminating
-== examples/io/roundtrip.oro node emitted d04a6f4f7189a3ab3a036a8482577fc63f175774b4f1dbfc83625fc1548c2878
-   note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/wc.oro go emitted 27204f67f36276848fd1342950c8fda50750bcc10ed2234be4f374833a612812
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro browser refused
@@ -499,8 +484,6 @@
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro windows emitted e23f6183222d79b27a87d3720146e3305f549fb5ff92603d8bb42b9a3aaae44b
    note: gen-main: 89 of 89 integer operations bounded; 13 of 14 loop(s) proven terminating
-== examples/io/wc.oro node emitted f0391cc7107751418b6242fefcb5d418e17864a55b6ed58a5fe64ff0c1356677
-   note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/json/tokenize.oro go emitted 68200ac88e2f468a06f05814d35208bbb3583362485ed2817d23d1973ddc5921
    note: gen-tokens: 28 of 28 integer operations bounded; 3 of 3 loop(s) proven terminating
    note: gen-run: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -697,8 +680,6 @@
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/map/words.oro windows emitted 32838d33e84da1a3e7d2009576f23c30a01fd8bdad4c077a22012b6ecf1e486f
    note: gen-main: 97 of 97 integer operations bounded; 38 of 44 loop(s) proven terminating
-== examples/map/words.oro node emitted e59a0c30cb7f1a0cfe04883ab699bd088cc29c8d1e00039605a4d594daf79498
-   note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/match/runs.oro go emitted 30530215149aaf765553609fade8e5fe7636a53f17c6c51fbf7dd5834108d5e1
    note: gen-runs: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/match/runs.oro browser refused
@@ -1105,8 +1086,6 @@
    note: gen-main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/ledger.oro windows emitted 40d38dc7f7692ab03fad015ca91d9fd39898abd857a0cfe6bbf6a0f2c0b31018
    note: gen-main: 128 of 128 integer operations bounded; 15 of 16 loop(s) proven terminating
-== examples/num/ledger.oro node emitted 15a2bed67567a4b24e2d871151fc2d8696928fd7c3afd0c52d52093ed45c1eea
-   note: gen-main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/ybc7289.oro go emitted a6ff3a26f98b3310fbe83ac14b89c883e9606a434554d654ee00af220c6142e9
    note: gen-main: 0 of 0 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/num/ybc7289.oro browser emitted 410d12a6c419d47280b81652cc9956bc88c5716b62948f90681b2766e2f4a471
@@ -1193,8 +1172,6 @@
 == examples/pe/pe.oro windows emitted f4f506b305fba23c38c3f40d76ac1cf3e03c913bdb0562b8d0802ab45ab9f2f4
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 190 of 190 integer operations bounded; 47 of 49 loop(s) proven terminating
-== examples/pe/pe.oro node emitted 7d5908d031bf20bf2ff6a7bd0129e8b461637e93ca5b587e76fa9db945cdceaf
-   note: gen-main: 105 of 105 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/smooth.oro go refused
    gen: examples/smooth.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
@@ -1990,7 +1967,6 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/read-loop.oro java emitted 2c615804f5a7f837419d164183a56ccc495300334ce2c96776998db46f9e8217
 == gauntlet/differential/cases/read-loop.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/read-loop.oro node emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/read-order.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/read-order.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/read-order.oro java emitted 49b38c73a52044a7ac7408e4b58568adf64717ff0e524d15bb302f730af0d9ff
@@ -2103,7 +2079,6 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/text-of.oro java emitted 8e88511073a195d1f5869f40b97ca76bae26158bb1700689f1d9dd4042192e8f
 == gauntlet/differential/cases/text-of.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/text-of.oro node emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/try-loop.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/try-loop.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/try-loop.oro java emitted 0d2df652fd04367563a95b0f092084f9880180667dd3303f18b15171dedc0b05
@@ -2212,14 +2187,6 @@
    gen: lib\io\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/io/js.oro windows refused
    gen: lib\io\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/io/node.oro go refused
-   gen: lib\io\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/io/node.oro browser refused
-   gen: lib/io/node.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== lib/io/node.oro java refused
-   gen: lib\io\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/io/node.oro windows refused
-   gen: lib\io\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/io/windows.oro go refused
    gen: lib\io\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/io/windows.oro browser refused
@@ -2308,7 +2275,6 @@
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
 == lib/os.oro java emitted 113520fdc630d7533f2dc37b0c1bd77e81b95d1aee78fc9e2ab38cfb2cacebc5
 == lib/os.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== lib/os.oro node emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/os/go.oro go refused
    gen: lib\os\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/os/go.oro browser refused
@@ -2324,14 +2290,6 @@
 == lib/os/java.oro java refused
    gen: lib\os\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/os/java.oro windows refused
-   gen: lib\os\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/os/node.oro go refused
-   gen: lib\os\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/os/node.oro browser refused
-   gen: lib/os/node.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== lib/os/node.oro java refused
-   gen: lib\os\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
-== lib/os/node.oro windows refused
    gen: lib\os\windows.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == lib/os/windows.oro go refused
    gen: lib\os\go.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path

@@ -9141,3 +9141,35 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text renamed (α) — `examples/io/freq.oro node`
 - emitted text renamed (α) — `examples/io/jsonfmt.oro node`
 - emitted text renamed (α) — `examples/map/words.oro node`
+
+## 2026-12-11 — on cd903fc0, with uncommitted changes
+
+**Reason:** the node target archived (ADR 0223, hamza 2026-12-11): its 15 compiles beside the browser leave the baseline, every other target's outcome unchanged
+
+1080 runs: 729 emitted, 351 refused; 4955 of 4957 integer operations bounded, 1166 of 1246 loops proven. compiler pass, differential pass, tooling pass.
+
+23 change(s):
+
+- source removed — `examples/errors/ignore.oro node`
+- source removed — `examples/hash/crc32.oro node`
+- source removed — `examples/hash/fnv.oro node`
+- source removed — `examples/io/cmp.oro node`
+- source removed — `examples/io/count.oro node`
+- source removed — `examples/io/freq.oro node`
+- source removed — `examples/io/jsonfmt.oro node`
+- source removed — `examples/io/roundtrip.oro node`
+- source removed — `examples/io/wc.oro node`
+- source removed — `examples/map/words.oro node`
+- source removed — `examples/num/ledger.oro node`
+- source removed — `examples/pe/pe.oro node`
+- source removed — `gauntlet/differential/cases/read-loop.oro node`
+- source removed — `gauntlet/differential/cases/text-of.oro node`
+- source removed — `lib/io/node.oro browser`
+- source removed — `lib/io/node.oro go`
+- source removed — `lib/io/node.oro java`
+- source removed — `lib/io/node.oro windows`
+- source removed — `lib/os.oro node`
+- source removed — `lib/os/node.oro browser`
+- source removed — `lib/os/node.oro go`
+- source removed — `lib/os/node.oro java`
+- source removed — `lib/os/node.oro windows`

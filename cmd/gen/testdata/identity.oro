@@ -1,0 +1,3 @@
+// x · 1 and x · 0 at a value staging cannot fold: the JavaScript printer's identity and absorbing laws (TestJavaScriptHasThePrintersLaws),
+// a program of its own since ledger, which showed x · 1, reads a file and a page has none (ADR 0223).
+export fn f(n ∈ 0..100) (Int) { n * 1 + n * 0 }

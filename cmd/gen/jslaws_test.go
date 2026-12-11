@@ -39,8 +39,8 @@ func TestJavaScriptHasThePrintersLaws(t *testing.T) {
 		{"a realization's x ⊕ 0", "gauntlet/differential/cases/fnv64.oro", "browser", regexp.MustCompile(`\^ 0\)`), &plan.PlantRealizedNoLaw},
 		// the pair's product by a constant whose high digit is 0: the partial product a₀·0 folded to 0, then 0 + x is x
 		{"a folded 0", "gauntlet/differential/cases/fnv64.oro", "browser", regexp.MustCompile(`\(0 \+ `), &js.PlantJSNoFold},
-		// ledger's scale x · 1
-		{"x · 1", "examples/num/ledger.oro", "node", regexp.MustCompile(`\* 1\)`), &js.PlantJSNoIdentity},
+		// x · 1 at a value staging cannot fold: ledger showed it and reads a file, which a page has not (ADR 0223)
+		{"x · 1", "cmd/gen/testdata/identity.oro", "browser", regexp.MustCompile(`\* 1\)`), &js.PlantJSNoIdentity},
 		// json's offsets, 4·i + 0
 		{"x + 0", "examples/json/tree.oro", "browser", regexp.MustCompile(`\+ 0\)\]`), &js.PlantJSNoIdentity},
 	}

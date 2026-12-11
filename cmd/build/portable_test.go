@@ -87,7 +87,6 @@ func TestEveryPortableNameRunsOnEveryHost(t *testing.T) {
 		run              func(artifact string) *exec.Cmd
 	}{
 		{"go", "rt.exe", []string{"go"}, func(a string) *exec.Cmd { return program(a) }},
-		{"node", "rt.mjs", []string{"node"}, func(a string) *exec.Cmd { return program("node", a) }},
 		{"java", "classes", []string{"javac", "java"}, func(a string) *exec.Cmd {
 			return program("java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8",
 				"-Dsun.stdout.encoding=UTF-8", "-cp", a, "Main")
@@ -151,7 +150,6 @@ func TestCmpComparesOnEveryHost(t *testing.T) {
 		run              func(artifact string) *exec.Cmd
 	}{
 		{"go", "cmp.exe", []string{"go"}, func(a string) *exec.Cmd { return program(a) }},
-		{"node", "cmp.mjs", []string{"node"}, func(a string) *exec.Cmd { return program("node", a) }},
 		{"java", "classes", []string{"javac", "java"}, func(a string) *exec.Cmd {
 			return program("java", "-Dfile.encoding=UTF-8", "-Dstdout.encoding=UTF-8", "-cp", a, "Main")
 		}},
@@ -190,25 +188,23 @@ func TestCmpComparesOnEveryHost(t *testing.T) {
 			}
 		})
 	}
-	// THE FAULT: the ensure of ReadAt's components ignored, so its count is
-	// its declared set's, 0..2^53-1 on JavaScript. cmp itself no longer needs
-	// the ensure: its offset is held exactly as JavaScript's pair, and the
-	// guard off < 2^50 bounds what ReadAt is passed (disjuncts-2026-11-27). So
-	// the witness is the count scaled, x · 2^40, stored in a table held in
-	// words (wordTables): in JavaScript's word by n ≤ len(b′) = 4096,
-	// and past it without.
+	// THE FAULT: the ensure of ReadAt's components ignored, so its count is its declared set's, 0..2^63-1 on Go (the
+	// result of File.ReadAt). The witness is the count scaled, x · 2^50, stored in a table held in words (wordTables): in
+	// the word by n ≤ len(b′) = 4096, 2^62, and past it without. Go's alone: windows' ReadAt is a definition in the language
+	// (ADR 0112), inlined, its count bounded by its own loop with no ensure to believe. It was JavaScript's on Node, x · 2^40
+	// in the 53-bit word, until node was archived (ADR 0223): a page has no files.
 	wordTables(t)
 	witness := filepath.Join(t.TempDir(), "readat.oro")
 	if err := os.WriteFile(witness, []byte("use os\nuse io\nuse result\n\n"+
 		"export fn main() {\n    var a := array { 0 : k ∈ 0..4095 }\n    ra = os.ReadAt(\"f\", 0, a)\n"+
 		"    (x, r) = ra\n    case r {\n        result.'err(k) -> 2\n"+
-		"        result.'ok(u) -> {\n            t = { var t := array { 0 }; t[0] := x * 2^40; t }\n"+
+		"        result.'ok(u) -> {\n            t = { var t := array { 0 }; t[0] := x * 2^50; t }\n"+
 		"            io.print_int(t[0])\n            0\n        }\n    }\n}\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	defer func() { ir.PlantComponentEnsuresIgnored = false }()
-	for _, target := range []string{"node"} {
-		out := filepath.Join(t.TempDir(), "readat.mjs")
+	for _, target := range []string{"go"} {
+		out := filepath.Join(t.TempDir(), "readat.go")
 		if err := run("../../targets", witness, target, out, "../../lib", false, false, ""); err != nil {
 			t.Errorf("%s: the count scaled is in the word by ReadAt's ensure: %v", target, err)
 		}

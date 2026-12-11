@@ -67,7 +67,7 @@ import (
 // Kept as an empty map rather than deleted outright so that `render` still has
 // one place to grow if a construct ever needs per-target spelling again.
 var ops = map[string]map[string]string{
-	"go": {}, "browser": {}, "node": {}, "java": {}, "windows": {}, "windows32": {},
+	"go": {}, "browser": {}, "java": {}, "windows": {}, "windows32": {},
 }
 
 // Printing is target-native on every host — it is the one thing a portable
@@ -76,7 +76,6 @@ var ops = map[string]map[string]string{
 var driver = map[string]struct{ uses, print string }{
 	"go":      {"use go\nuse go/fmt", "fmt.Println"},
 	"browser": {"use js\nuse js/console as console", "console.log"},
-	"node":    {"use js\nuse js/console as console", "console.log"},
 	"java":    {"use java\nuse java/System as sys", "sys.out_println"},
 	// WINDOWS (ADR 0080, docs/spec/llvm.md) prints through lib/win/print.oro,
 	// written in the language's operators over WriteFile.
@@ -100,7 +99,6 @@ var driver = map[string]struct{ uses, print string }{
 var stringDriver = map[string]struct{ uses, print string }{
 	"go":        {"use go\nuse go/fmt", "fmt.Println"},
 	"browser":   {"use js\nuse js/console as console", "console.log"},
-	"node":      {"use js\nuse js/console as console", "console.log"},
 	"java":      {"use java\nuse java/System as sys", "sys.out_println"},
 	"windows":   {"use win/print", "print.print_str"},
 	"windows32": {"use win/print", "print.print_str"},
@@ -124,8 +122,8 @@ var artifact = map[string]struct {
 	"go":        {"out.exe", func(o string) *exec.Cmd { return exec.Command(o) }},
 	"windows":   {"out.exe", func(o string) *exec.Cmd { return exec.Command(o) }},
 	"windows32": {"out.exe", func(o string) *exec.Cmd { return exec.Command(o) }},
-	"browser":   {"out.mjs", func(o string) *exec.Cmd { return exec.Command("node", o) }},
-	"node":      {"out.mjs", func(o string) *exec.Cmd { return exec.Command("node", o) }},
+	// the browser's module, run in Node as the engine (ADR 0223)
+	"browser": {"out.mjs", func(o string) *exec.Cmd { return exec.Command("node", o) }},
 	// THE JVM PRINTS IN THE PLATFORM CHARSET unless told otherwise, so a U+FFFD
 	// came out as `?` on Windows (strings.md §5, a property of PRINTING, not of
 	// the program). The output is compared as bytes, so it is asked for in
@@ -405,7 +403,7 @@ func repoRoot() string {
 // allTargets are every target a case may name, in a skip or `// checked:`. The
 // second tier, windows32, runs only when named (cmd/check -tier2).
 var targets = []string{"go", "browser", "java", "windows"}
-var allTargets = []string{"go", "browser", "java", "windows", "windows32", "node"}
+var allTargets = []string{"go", "browser", "java", "windows", "windows32"}
 
 // buildBin is cmd/build, built once into the work directory; caseDir holds
 // the cases (`-cases DIR`, for the harness's own test).
@@ -422,12 +420,8 @@ func runCase(w *strings.Builder, c, work string, keep bool) bool {
 	}
 	src := string(raw)
 
-	// A CASE THAT NEEDS A PROCESS, its arguments or its files, says `// on: node`, and is
-	// built for Node beside the browser, which a skip then says has none
-	targets := targets
-	if strings.Contains(src, "\n// on: node\n") && slices.Contains(targets, "browser") {
-		targets = append(slices.Clone(targets), "node")
-	}
+	// A CASE THAT NEEDS A PROCESS, its arguments or its files, is refused by the browser, which has none (ADR 0223), and
+	// says so by its skip, a claim checked below
 
 	// A case may exclude a target, with the reason in the file. That is a
 	// real answer — a program using a host's own name is not portable and

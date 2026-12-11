@@ -16,7 +16,6 @@
 //
 // inputs: 0 1 2 7 10
 // expect: 0 1 1 4 5
-// on: node
 // skip: browser because "`os/host`.Args is not bound"
 use os
 use result

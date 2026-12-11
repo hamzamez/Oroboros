@@ -85,7 +85,7 @@ var corpus = []struct{ src, target string }{
 	{"examples/native/smooth-go.oro", "go"},
 	{"examples/json/tokenize.oro", "go"},
 	{"examples/json/tree.oro", "go"},
-	{"examples/io/wc.oro", "node"},
+	{"examples/io/wc.oro", "windows"}, // JavaScript's until node was archived (ADR 0223): a page has no files
 	{"examples/big/limbs.oro", "windows"},
 	{"gauntlet/differential/cases/map-dynamic.oro", "java"},
 	{"gauntlet/differential/cases/map-keys.oro", "go"},

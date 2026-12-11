@@ -145,8 +145,8 @@ a throwing call run by its target, ADR 0222, ReadFile and WriteFile over `java.n
 the error kinds by `java.is`, the characteristic function of a subset, [jvmis](gauntlet/results/jvmis-2026-12-11.md);
 JavaScript's print over `js/console`, landed with chapter 20 §20.1's rewrite (the book's B22); the `node` target archived
 (ADR 0223, hamza 2026-12-11: "a, archive node", and the plain JVM's to follow for Android's), its tests on the browser
-target first ([nodearchive](gauntlet/results/nodearchive-2026-12-11.md)), the deletion after the book's four Node runs move
-(exchange L79); left, the classes D and E (d and the order, realizations, with item 5),
+target first ([nodearchive](gauntlet/results/nodearchive-2026-12-11.md)), then deleted once the book's four Node runs had
+moved (exchange L79, the book's B22); left, the classes D and E (d and the order, realizations, with item 5),
 ReadAt (P4), and Node's, archived with it; `js/console` checked against WebIDL, its results the unit,
 [jsconsole](gauntlet/results/jsconsole-2026-12-11.md)); 4. the five embedded libraries (`emit/*.oro`) into the
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
@@ -1073,12 +1073,13 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,290 of 5,292**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **4,955 of 4,957**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,212 of 1,296** loops proven to terminate (size-change termination). Per instance, the count before 5(c), it was
+  **1,166 of 1,246** loops proven to terminate (size-change termination); 5,290 of 5,292 and 1,212 of 1,296 before the
+  `node` target's compiles left the corpus (ADR 0223, nodearchive-2026-12-11). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
-  14,349 and 2,128 of 2,446. The 84 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
-  measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 12 `words`' scans and map; 9
+  14,349 and 2,128 of 2,446. The 80 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
+  measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 10 `words`' scans and map; 7
   `freq`'s; 8 the probes of the language's map on windows (`twosum`, `collatz`, G3's and G4's); 10 windows `os` and `io`
   cell loops and 4 Go `os` reads, whose progress is a count the host returns; 4 binary search's, whose measure hi − lo
   shrinks from both ends; 8 msort's (`examples/logic/msort.oro`, four targets), its width doubled to at most n and its
@@ -1637,7 +1638,7 @@ cd gauntlet/go && go test -bench='TreeGen|TreeFlat$' -benchtime=20000x -count=5 
 | `ir/` | typing, the verifier (W1–W10), the printer and reader; the decision (`decide`, `interval`, `trip`, `sct`), the claims' prover (`prove`, `invariant`, `rank`), the representations (`words`, `big`, `limbs`, `shift`, `numbers`: N's scaled word, `doubles`: F64's realizations, `rho`), outlining (`outline`); `ir/plan` and the four printers `ir/golang`, `ir/js`, `ir/java`, `ir/llvm` |
 | `presburger/` | the Omega test (Pugh 1991) and the simplex, complete over ℤ, the claims' prover's procedures |
 | `emit/` | the target loader (`target`, `companion`, `alias`, `constend`, `hostdef`), its declarations' checks, the layouts (`layout`), the limb library and the theories as sources (`bigrep`, `biglimb`, `natentry`, `doublefunc`, `bignum.oro`), the inventory's tests; the old type checker and refinement layer deleted at step 5's 4b (reducerdel-2026-12-06) |
-| `targets/` | target declarations, data and not Go: `go/`, `js/`, `browser/` and `node/` (each glues `js`, ADR 0193; `node` no first-class target), `java/`, `llvm/` (the LLVM layer, T_LLVM[Σ_OS]: `instructions` Σ_LLVM, `lang` ι's terms, `os` Σ_OS's headers, `str`), `win32/` (the windows family's base, ADR 0122: glues `llvm`; `os` the view over kernel32; Win32 by header, ADR 0126: `minwindef`, `winnt`, `windef`, `basetsd` the type names, `fileapi`, `heapapi`, `winuser`, `wingdi` … the functions), `windows/` (the x86_64 member: glues `win32`; its triple, LLP64's four names in `model.oro`, its address space, `x64.oro` the ISA's operations), `windows32/` (the i686 member: ILP32's four, `x86.oro`'s `divl`, `runtime "rt/i686.ll"`), `windows-v3/` (the x86_64 member at x86-64-v3, `cpu`, ADR 0142); `blas` and the `tutorial*` targets parameterize the normal form for the book |
+| `targets/` | target declarations, data and not Go: `go/`, `js/`, `browser/` (glues `js`, ADR 0193; `node/` archived, ADR 0223), `java/` (to be archived for Android's), `llvm/` (the LLVM layer, T_LLVM[Σ_OS]: `instructions` Σ_LLVM, `lang` ι's terms, `os` Σ_OS's headers, `str`), `win32/` (the windows family's base, ADR 0122: glues `llvm`; `os` the view over kernel32; Win32 by header, ADR 0126: `minwindef`, `winnt`, `windef`, `basetsd` the type names, `fileapi`, `heapapi`, `winuser`, `wingdi` … the functions), `windows/` (the x86_64 member: glues `win32`; its triple, LLP64's four names in `model.oro`, its address space, `x64.oro` the ISA's operations), `windows32/` (the i686 member: ILP32's four, `x86.oro`'s `divl`, `runtime "rt/i686.ll"`), `windows-v3/` (the x86_64 member at x86-64-v3, `cpu`, ADR 0142); `blas` and the `tutorial*` targets parameterize the normal form for the book |
 | `lib/` | library modules: `os`, `io` (portable names over each host), `result`, `num` (`num.oro`: a number's decimal numeral; `num/` the older vectors), `win` (`print`, in the language's operators), `rt` (`i686.oro`: windows32's runtime, ADR 0123) |
 | `cmd/` | `check`, `build`, `gen`, `oro`, `intervals`, `portable` |
 | `examples/` | the programs: `io/` (`wc`, `count`, `jsonfmt`, `roundtrip`, `freq`), `os/` (`du`, `ls`, `wc`), `lines/` (`lines`, `ages`, `shape`), `json/`, `big/`, `hash/` (FNV-1a and CRC-32), `num/` (`ledger`, decimals), `int/` (meant to be refused), `kara/`, `tally/`, `u128/`, `native/` (the gauntlet's sources) |

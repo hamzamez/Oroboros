@@ -63,7 +63,7 @@ The compiler's references (`natPrefix`, `"big/limb"`, `"dbl/e"`) stay module pat
 3. **E**: the layer of theories, glued by four targets, `width` and `kernel` their definitions, byte-identical.
 4. The host conversion as a module when a target first holds both.
 
-Gate: each step byte-identical on all 1,103 compiles (each compiler in its own tree), every theory's instance decided as
+Gate: each step byte-identical on all 1,080 compiles (each compiler in its own tree), every theory's instance decided as
 before, the planted faults witnessed as before.
 
 ## Time limit

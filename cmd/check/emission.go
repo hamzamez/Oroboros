@@ -37,14 +37,8 @@ import (
 // changed its wording shows too.
 
 var targets = []struct{ name, ext string }{
-	{"go", "go"}, {"browser", "mjs"}, {"java", "java"}, {"windows", "ll"}, {"node", "mjs"},
+	{"go", "go"}, {"browser", "mjs"}, {"java", "java"}, {"windows", "ll"},
 }
-
-// beside is a target that is not first class and what it stands beside: it is compiled for
-// the sources its neighbour refuses, and what it refuses too is no outcome of its own. So
-// the programs that read files, which a page has none of, have their JavaScript hashed
-// (ADR 0193; hamza, 2026-11-30), and the rest have it once.
-var beside = map[string]string{"node": "browser"}
 
 type outcome struct {
 	Source  string
@@ -156,9 +150,7 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 			first, _, _ = strings.Cut(string(b), "\n")
 		}
 		for _, t := range targets {
-			if beside[t.name] == "" {
-				jobs = append(jobs, job{len(jobs), s, t.name, needsChecked(s, first)})
-			}
+			jobs = append(jobs, job{len(jobs), s, t.name, needsChecked(s, first)})
 		}
 	}
 	pool := func(jobs []job) []outcome {
@@ -185,20 +177,9 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 		wg.Wait()
 		return outs
 	}
+	// NO TARGET STANDS BESIDE ANOTHER since `node` was archived (ADR 0223): a program the browser refuses, one that reads
+	// files, is that refusal, and its JavaScript is no outcome
 	outs := pool(jobs)
-	for _, t := range targets {
-		var second []job
-		for i, o := range outs {
-			if beside[t.name] != "" && o.Target == beside[t.name] && !o.Emitted {
-				second = append(second, job{len(second), o.Source, t.name, jobs[i].checked})
-			}
-		}
-		for _, o := range pool(second) {
-			if o.Emitted {
-				outs = append(outs, o)
-			}
-		}
-	}
 	return outs, nil
 }
 

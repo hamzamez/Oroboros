@@ -10,37 +10,8 @@ import (
 
 // Each program here is printed by the compiler that ships (compiledCode), its target with its library layers.
 
-// THE TOTALISATION, EMITTED, ON THE HOST THAT SIGNALS FAILURE BY THROWING.
-//
-// A fallible host call is a partial map `A ⇀ B`, which is a total `A → B + E`.
-// No host gives the coproduct: Go gives a product plus a convention and Node
-// throws. So the target declares the CALL that produces the pair and the
-// DISCRIMINATOR that reads it, and the compiler learns nothing about exceptions
-// — which is what this checks, on the emitted text.
-func TestJavaScriptEmitsTheTotalisationAndItsImport(t *testing.T) {
-	out, err := compiledCode(t, "node", `use os
-use result
-export fn main() (Int) { case os.ReadFile("f") { result.'ok(src) -> len(src); result.'err(k) -> 0 } }`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, want := range []string{
-		`let v\d+`, `try \{`, `fs\.readFileSync`, `catch \(e\)`, `=== null`,
-	} {
-		if !regexp.MustCompile(want).MatchString(out) {
-			t.Errorf("missing %s in:\n%s", want, out)
-		}
-	}
-	// THE IMPORT IS THE OTHER HALF, and it is the half this backend did not
-	// have: an `import` is a field Go, Java and x86 all honour and JavaScript
-	// dropped, because no target file for this host had ever declared one.
-	if !emit.JSImports["node:fs"] {
-		t.Error("the declaration's import \"node:fs\" was dropped")
-	}
-	if got := emit.JSImportAlias("node:fs"); got != "fs" {
-		t.Errorf("the alias of node:fs is fs, got %q", got)
-	}
-}
+// THE TOTALISATION ON JAVASCRIPT, a fallible host call run in a `try` and its import (`node:fs`), was Node's: archived
+// (ADR 0223), it is owed to the browser's first fallible declaration, its run stated once as the JVM's is (ADR 0222).
 
 // AND AN IMPORT IS RECORDED WHEREVER A HOST CALL IS RESOLVED, not only on the
 // several-results path: a single-result call, one import, no continuation. The

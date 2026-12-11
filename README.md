@@ -153,22 +153,24 @@ against the SDK's prototypes.
 *Updated 2026-12-11.* The plan set after
 [gauntlet/results/oldway-2026-12-10.md](gauntlet/results/oldway-2026-12-10.md), which asked what is still done the old way,
 and [docs/targetlang-research.md](docs/targetlang-research.md), which asked what part of the language runs in a target file
-(hamza, 2026-12-10); scored at [docs/assessment-2026-12-11.md](docs/assessment-2026-12-11.md). Each earlier plan, and how it
+(hamza, 2026-12-10); scored at [docs/assessment-2026-12-11b.md](docs/assessment-2026-12-11b.md). Each earlier plan, and how it
 ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go first.
 
-1. ~~What describes deleted machinery, made true or removed; a path no compile reaches deleted.~~ Done but eight planted faults,
-   each owed a program or a proof.
+1. ~~What describes deleted machinery, made true or removed; a path no compile reaches deleted.~~ Done but four planted faults,
+   one law of a kept call's class, owed a program or a proof each.
 2. ~~The front end on the trees~~: resolution there, and every refusal of the evaluator with its line, done; the evaluator
    reads the trees only when the encodings are decided to change.
 3. A target file as the language's static level, run as phase 0, its value the model ([ADR 0220](docs/decisions/0220-a-target-file-is-the-static-level-run-as-phase-0.md)):
-   formers begun (a target's own, in any module); next the loader's checks witnessed, then sets, declarations and the model's
-   record at phase 0, emission byte-identical throughout.
-   Then a library fragment read as a module of its target ([ADR 0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)),
-   calling its target's declared API: the 24 `host` templates left in the JVM's, Node's and the browser's fragments each
-   replaced by a declaration of the target's, checked against the host.
+   formers, the loader's checks of meaning witnessed, and the old notation's datums read once into their trees, form by form; a
+   little remains (the host declaration's second half, the model's own words), done where the code reaches it.
+   A library fragment is a module of its target and calls its target's declared API
+   ([ADR 0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)), checked against the host: done for the
+   JVM's print, files and errors and JavaScript's console. Node, no target a program ships to, is archived
+   ([ADR 0223](docs/decisions/0223-node-is-archived-and-runs-the-browsers-output-as-an-engine.md)); plain Java follows for Android's.
 4. ~~The compiler's embedded libraries moved into the targets that use them~~ done 2026-12-11: fixed limbs and the double
    word in a layer of theories every target glues, K(ℕ\*) in the LLVM layer, each one's parameter the target's own definitions.
-5. Every declared target brought to the new state of the language, Go, JavaScript and the JVM stating their realizations.
+5. Every declared target brought to the new state of the language: Go, the browser and Windows stating their realizations of
+   the language's names (the JVM's target is to be archived for Android's). Next.
 6. The integer representations stated as each target's data.
 7. The specification in J.
 

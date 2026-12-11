@@ -35,7 +35,6 @@ var owed = map[string]string{
 	"PlantNumeralOnFixedLimbs": "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantStmtValueApart":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantTableInvariant":      "compatible accepts two integer tables of one realization first; no flow of the corpus or its test meets two realizations (readers-2026-12-10)",
-	"PlantTermClosedCounted":   "sets a term's closed operation exact and keeps it from the count; limb-subdiv's count and text the same with it on (owedsweep)",
 	"PlantUnitIsArgument":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantWidthAtKeptCall":     "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantWidthConflictUnseen": "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",

@@ -169,7 +169,19 @@ the outcomes (none lost), the proofs (consistent). Its run time on windows32 is 
   `new` and `set`. The two operations were deleted from the IR with every rule over them
   ([deadscope](deadscope-2026-12-11.md)), this fault with them.
 
-The owed list 15 → 9.
+- **TermClosedCounted**: the decision's rule that a term's operation closed on the word, under `-checked`, is no obligation of
+  the program. Its fault changed no compile of the 744 under `-checked` (text, verdicts and counts; the java class name, the
+  output's, aside), since a term is substituted after the decision (ADR 0089) and none reaches it unproven. And its direction
+  was misread: its loss counts and traps more, a weakening, never a wrong program accepted. A weakening rule nothing needs
+  is deleted, with its fault.
+
+The owed list 15 → 8. The three left of the unsound guard one law, a value's class agreeing across a kept call
+(ADR 0214): NumeralOnFixedLimbs (a caller on fixed limbs reading a kept numeral), WidthAtKeptCall (a narrower table at a
+kept function's parameter) and WidthConflictUnseen (one value fixed at two widths). A probe on windows of the first, a kept
+`big(n) (Nat)` called from a loop whose other values are bounded, kept `big` and left the caller on K(ℕ*): the caller's
+rung is decided by its own values, the kept call's numeral among them, so the rule's premise did not arise, and the text was
+the same with the fault on. ADR 0214's keeping requires its calls of one class, which may already imply all three; that is
+owed as a proof, or a program for each.
 
 ## Not reached in the experiment's time
 
@@ -187,11 +199,11 @@ The owed list 15 → 9.
 | compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset), −35 (the result's range stated once) |
 | test lines | four witness tests (+130), the witnesses table +6 |
 | refusals changed | none; windows32: `pe` newly emitted |
-| faults | the owed list 40 → 9 (15 on 12-10, then three witnessed, one moved, two deleted with their rules, 12-11): five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
+| faults | the owed list 40 → 8 (15 on 12-10, then three witnessed, one moved, three deleted with their rules, 12-11): five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed
 
-The 9 (15 on 12-10; SegmentsOverlap, SpecComputed, LatentUnread and ClaimResultUndemanded witnessed, LentPure and ScopeNoJoin deleted, 12-11): five kept as the only statement of their law, four unsound to lose (NumeralOnFixedLimbs, TermClosedCounted, WidthAtKeptCall, WidthConflictUnseen), none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
+The 8 (15 on 12-10; SegmentsOverlap, SpecComputed, LatentUnread and ClaimResultUndemanded witnessed, LentPure, ScopeNoJoin and TermClosedCounted deleted, 12-11): five kept as the only statement of their law, three unsound to lose (NumeralOnFixedLimbs, WidthAtKeptCall, WidthConflictUnseen), none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
 - ~~`alloc`, `build` and `set`'s declared length postconditions, perhaps stated twice~~ done (2026-12-11): all three removed at
   once, a full check passed but for the pins of those three claims, emission byte-identical and every test, the book and

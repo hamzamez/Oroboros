@@ -60,7 +60,8 @@ func TestModIsExpandedByItsDefinition(t *testing.T) {
 // the wrapped sum and the operands; under -checked, a sum of two whole words handed to a host's `int` (strconv.Itoa, a word
 // by its declaration, so not ℤ's, ADR 0150) is that term, and the program's count is its one addition. On the compiler that
 // ships the term is substituted after the decision (ADR 0089), so its operations never reach the count: the pass order is
-// the rule, and PlantTermClosedCounted's site, the old route's, is reached by nothing here (viagen-2026-12-06).
+// the rule. The decision's own rule for a term's closed operation, the old route's, was reached by nothing (viagen-2026-12-06)
+// and changed no compile of the corpus under -checked; deleted with its fault (owedsweep-2026-12-10).
 func TestATermsClosedOperationIsNotTheProgramsTerm(t *testing.T) {
 	src := "use go/strconv\n\nexport fn f(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (String) {\n    strconv.Itoa(a + b)\n}\n"
 	c, err := compiledWith(t, "go", src, "-checked")

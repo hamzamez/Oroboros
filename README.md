@@ -150,18 +150,19 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-10.* The plan set after
+*Updated 2026-12-11.* The plan set after
 [gauntlet/results/oldway-2026-12-10.md](gauntlet/results/oldway-2026-12-10.md), which asked what is still done the old way,
 and [docs/targetlang-research.md](docs/targetlang-research.md), which asked what part of the language runs in a target file
-(hamza, 2026-12-10). Before it, the plan of [docs/assessment-2026-12-09.md](docs/assessment-2026-12-09.md); each earlier
-plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go
-first.
+(hamza, 2026-12-10); scored at [docs/assessment-2026-12-11.md](docs/assessment-2026-12-11.md). Each earlier plan, and how it
+ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go first.
 
-1. What describes deleted machinery, made true or removed; a path no compile reaches deleted.
-2. The front end on the trees: resolution there, names as positions and every node with its line, the evaluator reading the
-   trees.
-3. A target file as the language's static level, run as phase 0, its value the model: an ADR, then the loader rewritten in
-   four steps (formers, sets, declarations, the model's record), emission byte-identical throughout.
+1. ~~What describes deleted machinery, made true or removed; a path no compile reaches deleted.~~ Done but eight planted faults,
+   each owed a program or a proof.
+2. ~~The front end on the trees~~: resolution there, and every refusal of the evaluator with its line, done; the evaluator
+   reads the trees only when the encodings are decided to change.
+3. A target file as the language's static level, run as phase 0, its value the model ([ADR 0220](docs/decisions/0220-a-target-file-is-the-static-level-run-as-phase-0.md)):
+   formers begun (a target's own, in any module); next the loader's checks witnessed, then sets, declarations and the model's
+   record at phase 0, emission byte-identical throughout.
 4. The compiler's embedded libraries moved into the targets that use them.
 5. Every declared target brought to the new state of the language, Go, JavaScript and the JVM stating their realizations.
 6. The integer representations stated as each target's data.

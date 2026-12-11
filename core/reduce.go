@@ -2139,6 +2139,9 @@ func (e *Env) Shadowed() []string {
 	return out
 }
 
+// PlantHintPrimsOnly says a module the target provides by definitions alone is none (TestAModuleOfDefinitionsIsProvided).
+var PlantHintPrimsOnly bool
+
 // importHint explains an unresolved qualified name when the cause is an import
 // that matched nothing at all.
 //
@@ -2158,6 +2161,16 @@ func (e *Env) importHint(name string) string {
 	for p := range e.Prim {
 		if strings.HasPrefix(p, path+".") {
 			return "" // the target does provide this module, just not this member
+		}
+	}
+	// A MODULE OF THE TARGET'S OWN LIBRARY PROVIDES IT TOO, D_T, by definitions (ADR 0221: a fragment calls its target's
+	// declared API, so its members are definitions, no primitive): the browser's io, whose print_line is one, was said to
+	// be no module at all beside a refusal of io.print (fraghost-research). PlantHintPrimsOnly looks at the primitives alone.
+	if !PlantHintPrimsOnly {
+		for d := range e.Defs {
+			if strings.HasPrefix(d, path+".") && !strings.Contains(d[len(path)+1:], ".") {
+				return ""
+			}
 		}
 	}
 	// A CHILD OF A FILE READ (ADR 0166): a block `module X { … }` in a

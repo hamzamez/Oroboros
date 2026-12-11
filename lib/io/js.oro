@@ -11,7 +11,14 @@
 // (integers.md §0a) rather than every consumer having to know.
 provides js io {
     use io
-    pub fn print_line(s ∈ String) (String) { host stmt "console.log(${s})" }
+    use js/console
+    // THE TARGET'S DECLARED API (ADR 0221): js/console's log (targets/js/namespaces.oro), WHATWG Console's
+    // `log(any... data)` at one argument, in the browser and Node alike, checked against WebIDL and TypeScript's
+    // (jsconsole-2026-12-11).
+    pub fn print_line(s ∈ String) (String) {
+        ignore(console.log(s))
+        s
+    }
 
     // PRINT_INT IS OVER ℤ (integers-boundary §3): its line is the integer's
     // decimal numeral, one function, realized by the value's representation:

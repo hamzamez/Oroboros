@@ -35,8 +35,22 @@ Three mistakes, each made and each refused: `log` returning a value (the declara
 | tests | the browser check's namespace, variadic and optional cases; five evidence rows; three mutations |
 | a rule made less general | none |
 
+## And lib/io's JavaScript print over it
+
+Held for chapter 20 §20.1 (exchange L78), which now teaches a host declaration from `js/console`'s own line (the book's
+c5ac11b9, B22): `lib/io/js.oro`'s `print_line` is `ignore(console.log(s)); s`, the target's declared API.
+
+**What failed first, and what I misread.** 7 JavaScript compiles differed, and I had diffed one (`freq` on node: its values
+renumbered, one more bound) and called all seven that. Three were (`freq`, `jsonfmt`, `words` on node, α-equivalent); the
+other four were the browser's refusals of `io.print` (`cmp`, `freq`, `jsonfmt`, `roundtrip`), each now ending in a false
+hint, "`use io` matched no file … and this target provides no module io either". `print_line` had been a primitive, and
+the hint (`core.importHint`) asked whether the target provides a module by its primitives alone; a module of the target's
+own library provides names by definitions too. Fixed: a module with a member in `Defs` is provided
+(`PlantHintPrimsOnly`, `TestAModuleOfDefinitionsIsProvided`); the four refusals are their old text, and the change is the
+three node texts alone.
+
 ## Not built
 
-`lib/io/js.oro`'s `print_line` over `js/console.log`, held for chapter 20 §20.1 (exchange L78); the rest of
+The rest of
 `targets/js/namespaces.oro` (`Math`, `Number`, `String`, `Date`, `JSON`), ECMAScript's, not WebIDL's, checked by nothing yet:
 its typed source is TypeScript's `lib.es*.d.ts`, which the archives do not hold.

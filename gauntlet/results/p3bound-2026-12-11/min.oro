@@ -1,0 +1,62 @@
+use io
+fn g(u, v) { w = (u * 3 + v) mod 97; w * w + u }
+export fn f(n ∈ 0..9) (Int) {
+    var a := 0
+    var b := 1
+    var t := array { (k * 7) mod 97 : k ∈ 0..9 }
+    var r := record { x : 3, y : 4 }
+    var o := 'none
+    if n > 100 { o := 'some(1) } else { () }
+    u1 = loop i2 = 0 {
+        i2 >= 10 -> {
+            u3 = loop i4 = 0 {
+                i4 >= 10 -> {
+                }
+                else -> {
+                }
+            }
+            ((if r.y < 4 { { ignore(io.print_int((4) mod 97)); t[7] } } else { g((t[n]) mod 97, (a) mod 97) })) mod 97
+        }
+        else -> {
+        }
+    }
+    case o {
+        'some(v5) -> {
+            h = if n == b { 'some((t[n]) mod 97) } else { 'none }
+            case h {
+                'some(v6) -> {
+                }
+                'none -> {
+                    case h {
+                        'some(v7) -> {
+                        }
+                        'none -> {
+                            t[9] := (((if (r.x == 8 && a == 33) { n } else { t[3] }) + n)) mod 97
+                        }
+                    }
+                }
+            }
+            case h {
+                'some(v8) -> {
+                    w9 = loop i9 = 0, p = if b > a { record { x : ({ ignore(io.print_int((t[n]) mod 97)); n }) mod 97, y : (t[4]) mod 97 } } else { record { x : (n) mod 97, y : ((t[n] + r.x)) mod 97 } } {
+                        else -> {
+                        }
+                    }
+                    b := (b + v8) mod 97
+                }
+                'none -> {
+                    loop i10 = 0 {
+                        else -> {
+                            case {
+                            else -> {
+                            }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        'none -> {
+        }
+    }
+}

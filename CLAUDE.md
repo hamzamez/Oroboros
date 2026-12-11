@@ -143,7 +143,7 @@ five classes; the fragments read by the module table, built, [fragmodule](gauntl
 JVM's declarations checked against the JDK, lib/io's print and Getenv over them, [jvmhand](gauntlet/results/jvmhand-2026-12-11.md);
 a throwing call run by its target, ADR 0222, ReadFile and WriteFile over `java.nio.file`, [jvmthrows](gauntlet/results/jvmthrows-2026-12-11.md);
 the error kinds by `java.is`, the characteristic function of a subset, [jvmis](gauntlet/results/jvmis-2026-12-11.md);
-JavaScript's print over `js/console` built and held for chapter 20 §20.1 (exchange L78); the `node` target archived
+JavaScript's print over `js/console`, landed with chapter 20 §20.1's rewrite (the book's B22); the `node` target archived
 (ADR 0223, hamza 2026-12-11: "a, archive node", and the plain JVM's to follow for Android's), its tests on the browser
 target first ([nodearchive](gauntlet/results/nodearchive-2026-12-11.md)), the deletion after the book's four Node runs move
 (exchange L79); left, the classes D and E (d and the order, realizations, with item 5),
@@ -152,6 +152,10 @@ ReadAt (P4), and Node's, archived with it; `js/console` checked against WebIDL, 
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
 (ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
+
+**Ahead of the plan, found 2026-12-11** ([p3bound](gauntlet/results/p3bound-2026-12-11.md)): a correct random program
+refused by P3 (ADR 0205), a bound read of a buffer, never used, judged as made after a store on one path; rare (1 seed;
+0 of 128 more), at the last assessment's commit too; reduced to 62 lines, the fix owed to reading `eval`'s places.
 
 **The current assessment is [assessment-2026-12-11.md](docs/assessment-2026-12-11.md)** (due by count, 27 commits; the balance 25.3 → 25.4 : 1; no wrong answer found; the owed faults 40 → 8, resolution on the trees and every refusal's line, `build` deleted from the IR, ADR 0220 written and its first step built, the loader's 164 refusals censused, 111 reached by nothing; `-timing` of this round owed). Its plan: ADR 0220's steps 2–4 (the 56 checks of meaning witnessed first), then items 4–7; the eight faults beside; deliberately not next, Go's packages, the fused reader, a refusal's line on the IR.
 **The one before, [assessment-2026-12-10.md](docs/assessment-2026-12-10.md)** (due by count, 30 commits; the balance 25.5 → 25.3 : 1, the compiler shrinking by deletion; no wrong answer found; the round Go's packages, 60 → 75, then the plan in force set and its item 1 begun: the planted faults' census, 17 read by nothing, a JavaScript test helper that could not fail, the dead linear fragment, ADR 0207's gate retired with each program compiled once by the check, the IR's strings a section of its reader; `-timing` owed). Its plan: the plan in force, item 1's remainder first (40 faults owed a witness), then items 2–7; deliberately not next, Go's packages until the targets are restated, and P2 relaxed (kept, hamza 2026-12-10: "agree, keep P2").

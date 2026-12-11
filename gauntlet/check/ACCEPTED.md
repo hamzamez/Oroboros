@@ -9129,3 +9129,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/map/words.oro java`
 - emitted text changed — `examples/num/ledger.oro java`
 - emitted text changed — `examples/pe/pe.oro java`
+
+## 2026-12-11 — on a721d767, with uncommitted changes
+
+**Reason:** lib/io's JavaScript print over the target's js/console.log (ADR 0221; jsconsole-2026-12-11), with chapter 20 §20.1's rewrite (book c5ac11b9): 3 node texts alpha-renamed, one more value bound; the browser's io.print refusals unchanged once the unbound-module hint reads the target's definitions (a false hint found and fixed)
+
+1103 runs: 744 emitted, 359 refused; 5290 of 5292 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text renamed (α) — `examples/io/freq.oro node`
+- emitted text renamed (α) — `examples/io/jsonfmt.oro node`
+- emitted text renamed (α) — `examples/map/words.oro node`

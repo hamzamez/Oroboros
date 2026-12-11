@@ -1,0 +1,162 @@
+use io
+fn g(u, v) { w = (u * 3 + v) mod 97; w * w + u }
+fn rep(n, f) () { loop a = 0 { a >= 3 -> (); else -> { b = (a + n) mod 97; f(b); again(a + 1) } } }
+fn two(b, f) { a = (b + 1) mod 97; n = f(a); r = f(n); (r + b) mod 97 }
+fn h2(s ∈ record { x ∈ 0..96, y ∈ 0..96 } inout, k ∈ 0..96) (0..96) { s.y := (s.x + k) mod 97; (s.y * 2) mod 97 }
+export fn f(n ∈ 0..9) (Int) {
+    var a := 0
+    var b := 1
+    var t := array { (k * 7) mod 97 : k ∈ 0..9 }
+    var r := record { x : 3, y : 4 }
+    var qs := array { record { x : k, y : 2 * k } : k ∈ 0..9 }
+    var o := 'none
+    if n > 100 { o := 'some(1) } else { () }
+    u1 = loop i2 = 0 {
+        i2 >= 10 -> {
+            u3 = loop i4 = 0 {
+                i4 >= 10 -> {
+                    ignore(io.print_int((n) mod 97))
+                    t[n] := ({ ignore(io.print_int((a) mod 97)); n }) mod 97
+                    ({ ignore(io.print_int((g((n) mod 97, (a) mod 97)) mod 97)); n }) mod 97
+                }
+                else -> {
+                    a := ((case o { 'some(v) -> v; 'none -> i4 })) mod 97
+                    a := (g(({ ignore(io.print_int((9) mod 97)); 0 }) mod 97, (n) mod 97)) mod 97
+                    again(i4 + 1)
+                }
+            }
+            a := (a + u3) mod 97
+            qs[n] := record { x : qs[n].y, y : (r.x) mod 97 }
+            ((if r.y < 4 { { ignore(io.print_int((4) mod 97)); t[7] } } else { g((t[n]) mod 97, (a) mod 97) })) mod 97
+        }
+        else -> {
+            h = if r.y > b { 'some((i2) mod 97) } else { 'none }
+            ()
+            again(i2 + 1)
+        }
+    }
+    a := (a + u1) mod 97
+    qs[n], qs[b mod 10] := qs[b mod 10], qs[n]
+    case o {
+        'some(v5) -> {
+            h = if n == b { 'some((t[n]) mod 97) } else { 'none }
+            case h {
+                'some(v6) -> {
+                    b := (g(((n + 8)) mod 97, ((n + t[n])) mod 97)) mod 97
+                    b := (b + v6) mod 97
+                }
+                'none -> {
+                    case h {
+                        'some(v7) -> {
+                            a := (v5) mod 97
+                            r.y := ((case o { 'some(v) -> v; 'none -> n })) mod 97
+                            b := (b + v7) mod 97
+                        }
+                        'none -> {
+                            b := (r.y) mod 97
+                            t[9] := (((if (r.x == 8 && a == 33) { n } else { t[3] }) + n)) mod 97
+                        }
+                    }
+                    qs[7] := record { x : qs[7].y, y : (n) mod 97 }
+                }
+            }
+            case h {
+                'some(v8) -> {
+                    w9 = loop i9 = 0, p = if b > a { record { x : ({ ignore(io.print_int((t[n]) mod 97)); n }) mod 97, y : (t[4]) mod 97 } } else { record { x : (n) mod 97, y : ((t[n] + r.x)) mod 97 } } {
+                        i9 >= 10 -> (p.x * 2 + p.y) mod 97
+                        else -> {
+                            r := record { x : (b) mod 97, y : ({ ignore(io.print_int((g((8) mod 97, (v5) mod 97)) mod 97)); g((n) mod 97, (r.y) mod 97) }) mod 97 }
+                            a := ((p.y * 2)) mod 97
+                            o := 'none
+                            again(i9 + 1, record { x : (8) mod 97, y : (n) mod 97 })
+                        }
+                    }
+                    a := (a + w9) mod 97
+                    b := (b + v8) mod 97
+                }
+                'none -> {
+                    loop i10 = 0 {
+                        i10 >= 10 -> ()
+                        else -> {
+                            o := 'some(((i10 * 3)) mod 97)
+                            t[7] := ((a * 3)) mod 97
+                            r := if r.x > a { record { x : ((if i10 > 3 { (case o { 'some(v) -> v; 'none -> n }) } else { (a + 1) })) mod 97, y : (t[i10]) mod 97 } } else { record { x : (((n * 2) + { ignore(io.print_int((n) mod 97)); a })) mod 97, y : r.x } }
+                            case {
+                            r.x > 55 -> again(i10 + 1)
+                            else -> {
+                                un = (t[7]) mod 97
+                                ()
+                                ()
+                            }
+                            }
+                        }
+                    }
+                    ignore(io.print_int(((v5 * 2)) mod 97))
+                }
+            }
+            b := (b + v5) mod 97
+        }
+        'none -> {
+            r.y := h2(r, (g(({ ignore(io.print_int((b) mod 97)); r.x }) mod 97, ((case o { 'some(v) -> v; 'none -> n })) mod 97)) mod 97)
+        }
+    }
+    (u11, v11) = loop i12 = 0 {
+        i12 >= 10 -> {
+            (u13, v13) = case o {
+                'some(v14) -> {
+                    if a > 7 {
+                        r := record { x : (t[2]) mod 97, y : ((if r.x <= a { b } else { (if r.x < b { 3 } else { n }) })) mod 97 }
+                        o := 'none
+                        q = record { x : (n) mod 97, y : r.y }
+                        ()
+                    } else {
+                        o := 'some((2) mod 97)
+                        t[n] := (10) mod 97
+                    }
+                    rep(((if v14 < 42 { n } else { r.x })) mod 97, fn(w15) {
+                        ignore(io.print_int((t[n]) mod 97))
+                    })
+                    (({ ignore(io.print_int((g((r.x) mod 97, (n) mod 97)) mod 97)); n }) mod 97, (a) mod 97)
+                }
+                'none -> {
+                    case o {
+                        'some(v16) -> {
+                            o := 'none
+                            ignore(io.print_int(((case o { 'some(v) -> v; 'none -> (n + n) })) mod 97))
+                            r.x := (g((n) mod 97, (3) mod 97)) mod 97
+                            b := (b + v16) mod 97
+                        }
+                        'none -> {
+                            t[n] := ({ ignore(io.print_int((r.y) mod 97)); (t[2] + r.x) }) mod 97
+                            h = if a <= b { 'some((b) mod 97) } else { 'none }
+                            t[5] := (g((g((n) mod 97, (n) mod 97)) mod 97, ({ ignore(io.print_int((t[n]) mod 97)); r.x }) mod 97)) mod 97
+                        }
+                    }
+                    r := record { x : (n) mod 97, y : r.y }
+                    t[n] := (n) mod 97
+                    (({ ignore(io.print_int((a) mod 97)); n }) mod 97, (n) mod 97)
+                }
+            }
+            a := (a + u13 * 3 + v13) mod 97
+            ignore(io.print_int(((if !(b > 8) { (case o { 'some(v) -> v; 'none -> n }) } else { a })) mod 97))
+            r.y := (8) mod 97
+            ((n) mod 97, ((case o { 'some(v) -> v; 'none -> (if b == 57 { n } else { r.y }) })) mod 97)
+        }
+        else -> {
+            r.x, r.y := ({ ignore(io.print_int(((if r.y < a { n } else { t[7] })) mod 97)); 10 }) mod 97, (0) mod 97
+            if (n < a && r.x == a) {
+                r.y := (7) mod 97
+            } else {
+                un = ({ ignore(io.print_int((2) mod 97)); { ignore(io.print_int((n) mod 97)); 4 } }) mod 97
+                pn = ((if (r.y == b && i12 > 47) { (case o { 'some(v) -> v; 'none -> i12 }) } else { (n * 3) })) mod 97
+                ()
+            }
+            a := ({ ignore(io.print_int(((r.x * 2)) mod 97)); 8 }) mod 97
+            again(i12 + 1)
+        }
+    }
+    a := (a + u11 * 3 + v11) mod 97
+    b := ({ ignore(io.print_int((t[6]) mod 97)); r.y }) mod 97
+    (a + b * 100 + t[n] * 10000 + r.x * 3 + r.y * 5 + qs[n].x * 7 + qs[n].y * 11) mod 1000003 + (case o { 'some(v) -> v; 'none -> 0 })
+}
+

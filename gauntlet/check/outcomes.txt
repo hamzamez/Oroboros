@@ -468,7 +468,7 @@
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/freq.oro windows emitted ef514ee48b07eab00d4acaa1a6f0d03758101dc65fadcaf7735288ab922a7b07
    note: gen-main: 131 of 131 integer operations bounded; 25 of 28 loop(s) proven terminating
-== examples/io/freq.oro node emitted dd68b3a21d75f2811f18c0273590db479cdf65dab76cc4f02df9604f2abbb3d1
+== examples/io/freq.oro node emitted 04c21bfaa859c4a128bd5325fc11a499f8946617f4654f3663fe6f250fd25450
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/jsonfmt.oro go emitted 9cd01ce88a302154642169eb0911037d52b9a604f5ae0fc8aec93deaf9d3d8b7
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
@@ -478,7 +478,7 @@
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro windows emitted 9980ba41613a2f9e4c4cfd7de94237c47440a8a835c62e195a27c4f0a4f572f3
    note: gen-main: 141 of 141 integer operations bounded; 17 of 18 loop(s) proven terminating
-== examples/io/jsonfmt.oro node emitted ef40ee1a44929dec0d67d45fea6bb292dff125c1a6444fc950e0aec079cb2de8
+== examples/io/jsonfmt.oro node emitted 52cc60a4871f00a1c7eda313d0b94bddd7a491e4a6a1fcb354920343d029637d
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/roundtrip.oro go emitted 01e71c00eafc9bf1f27d674bb1cdd141f0f4f9c219389e8f0f63900e482a68ec
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -697,7 +697,7 @@
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/map/words.oro windows emitted 32838d33e84da1a3e7d2009576f23c30a01fd8bdad4c077a22012b6ecf1e486f
    note: gen-main: 97 of 97 integer operations bounded; 38 of 44 loop(s) proven terminating
-== examples/map/words.oro node emitted 606b5c3e68393ab87f9a262e268c8eddd8725b5cb329b44dc96e15d56ad7eb0d
+== examples/map/words.oro node emitted e59a0c30cb7f1a0cfe04883ab699bd088cc29c8d1e00039605a4d594daf79498
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/match/runs.oro go emitted 30530215149aaf765553609fade8e5fe7636a53f17c6c51fbf7dd5834108d5e1
    note: gen-runs: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating

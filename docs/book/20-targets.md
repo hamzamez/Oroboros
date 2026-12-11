@@ -74,14 +74,14 @@ console:
 <!-- part targets/js/namespaces.oro -->
 ```oro
 module js/console {
-    pub fn log(a ∈ Any) (Any) { host stmt "console.log(${a})" }
+    pub fn log(a ∈ Any) () { host stmt "console.log(${a})" }
 ```
 
 Read it a piece at a time.
 
 - **`module js/console { … }`**: a module of the target `js`, named after the thing in the host it describes.
-- **`pub fn log(a ∈ Any) (Any)`**: an ordinary header, `pub` so that other files may name it (chapter 4's
-  rule). It takes a value of any kind and gives one back.
+- **`pub fn log(a ∈ Any) ()`**: an ordinary header, `pub` so that other files may name it (chapter 4's
+  rule). It takes a value of any kind and gives back nothing, `()`: the standard's `log` returns `undefined`.
 - **`{ host stmt "console.log(${a})" }`**: where a body would be, there is host
   text. `${a}` is where the argument goes.
 

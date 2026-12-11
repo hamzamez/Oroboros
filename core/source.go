@@ -64,6 +64,12 @@ func ReadTargetSourceIn(im *Imports, text, file, target string) ([]*Term, error)
 	return readTarget(im, text, target, filepath.Dir(file), im.Root(filepath.Dir(file)))
 }
 
+// ReadTargetFormsIn is a target file's forms, its abstract syntax (targetforms.go), within a load: what the target loader
+// folds over. ReadTargetSourceIn is their datums.
+func ReadTargetFormsIn(im *Imports, text, file, target string) ([]TargetForm, error) {
+	return readTargetForms(im, text, target, filepath.Dir(file), im.Root(filepath.Dir(file)))
+}
+
 // IsFragment reports a source holding a target's fragment, `provides T M { … }`:
 // the target loader's to read, no program. It looks for a line that begins
 // with the word, not for a parse, so that a fragment that does not parse is

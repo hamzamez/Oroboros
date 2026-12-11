@@ -22,39 +22,63 @@ func readTarget(im *Imports, src, target, dir, root string) ([]*Term, error) {
 	p := &parser{imports: im, toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true}
 	p.registerSets(src, dir, root)
 	p.x86 = numberedHoles(target)
+	forms, err := p.targetForms()
+	if err != nil {
+		return nil, err
+	}
+	if target == "" {
+		return Data(forms), nil
+	}
+	return []*Term{app(append([]*Term{Name("target"), Name(target)}, Data(forms)...)...)}, nil
+}
+
+// readTargetForms is a target file's forms, its abstract syntax (targetforms.go).
+func readTargetForms(im *Imports, src, target, dir, root string) ([]TargetForm, error) {
+	toks, err := lex(src)
+	if err != nil {
+		return nil, err
+	}
+	p := &parser{imports: im, toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{}, indexed: map[Expr]bool{}, target: true}
+	p.registerSets(src, dir, root)
+	p.x86 = numberedHoles(target)
+	return p.targetForms()
+}
+
+// targetForms is the file's forms, each module's axioms lifted to its top level.
+func (p *parser) targetForms() ([]TargetForm, error) {
 	forms, err := p.targetItems()
 	if err != nil {
 		return nil, err
 	}
-	forms = liftAxioms(forms)
-	if target == "" {
-		return forms, nil
-	}
-	return []*Term{app(append([]*Term{Name("target"), Name(target)}, forms...)...)}, nil
+	return liftAxioms(forms), nil
 }
 
 func app(ks ...*Term) *Term { return &Term{Kind: KApp, Kids: ks} }
 
-func (p *parser) targetItems() ([]*Term, error) {
-	var out []*Term
+func (p *parser) targetItems() ([]TargetForm, error) {
+	var out []TargetForm
 	for {
 		p.endOfStatement()
 		if p.peek().kind == tEOF || p.is("}") {
 			return out, nil
 		}
-		t, err := p.targetItem()
+		f, err := p.targetItem()
 		if err != nil {
 			return nil, err
 		}
 		// AN INLINE CLAIM's own declaration, before the signature that names it
-		out = append(out, p.pending...)
+		for _, c := range p.pending {
+			out = append(out, Datum{c})
+		}
 		p.pending = nil
 		// A DEFINITION WITH A HEADER is two forms, its `sig` and its `def`.
-		if t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == programGroup {
-			out = append(out, t.Kids[1:]...)
+		if t := datumOf(f); t != nil && t.Kind == KApp && len(t.Kids) > 0 && t.Kids[0].Kind == KName && t.Kids[0].Name == programGroup {
+			for _, k := range t.Kids[1:] {
+				out = append(out, Datum{k})
+			}
 			continue
 		}
-		out = append(out, t)
+		out = append(out, f)
 	}
 }
 
@@ -66,31 +90,34 @@ const programGroup = "‹program›"
 // file's top level with its type's whole name, `(implements P.T I…)`, where the
 // loader reads it: one law, ADR 0064 item 9, an inclusion is an axiom of the
 // model, wherever it is written.
-func liftAxioms(forms []*Term) []*Term {
-	var out, lifted []*Term
-	var walk func(t *Term, path string) *Term
-	walk = func(t *Term, path string) *Term {
-		p := t.Kids[1].Name
+func liftAxioms(forms []TargetForm) []TargetForm {
+	var out, lifted []TargetForm
+	var walk func(m ModuleForm, path string) ModuleForm
+	walk = func(m ModuleForm, path string) ModuleForm {
+		p := m.Path
 		if path != "" && !strings.Contains(p, "/") {
 			p = path + "/" + p
 		}
-		kids := []*Term{t.Kids[0], t.Kids[1]}
-		for _, k := range t.Kids[2:] {
-			switch head(k) {
-			case "implements":
-				ax := append([]*Term{k.Kids[0], Name(p + "." + k.Kids[1].Name)}, k.Kids[2:]...)
-				lifted = append(lifted, app(ax...))
-			case "module":
-				kids = append(kids, walk(k, p))
-			default:
-				kids = append(kids, k)
+		kept := ModuleForm{Target: m.Target, Path: m.Path}
+		for _, k := range m.Items {
+			switch k := k.(type) {
+			case ModuleForm:
+				kept.Items = append(kept.Items, walk(k, p))
+				continue
+			case Datum:
+				if head(k.T) == "implements" {
+					ax := append([]*Term{k.T.Kids[0], Name(p + "." + k.T.Kids[1].Name)}, k.T.Kids[2:]...)
+					lifted = append(lifted, Datum{app(ax...)})
+					continue
+				}
 			}
+			kept.Items = append(kept.Items, k)
 		}
-		return app(kids...)
+		return kept
 	}
 	for _, f := range forms {
-		if head(f) == "module" {
-			out = append(out, walk(f, ""))
+		if m, ok := f.(ModuleForm); ok && m.Target == "" {
+			out = append(out, walk(m, ""))
 			continue
 		}
 		out = append(out, f)
@@ -98,29 +125,30 @@ func liftAxioms(forms []*Term) []*Term {
 	return append(out, lifted...)
 }
 
-func (p *parser) targetItem() (*Term, error) {
+func (p *parser) targetItem() (TargetForm, error) {
 	start, marked := p.peek().pos, p.is("pub")
-	t, err := p.targetItemAt()
-	if err == nil && p.pubStarts != nil && !marked && p.inModule > 0 && len(itemNames(t)) > 0 {
+	f, err := p.targetItemAt()
+	if err == nil && p.pubStarts != nil && !marked && p.inModule > 0 && len(itemNames(datumOf(f))) > 0 {
 		*p.pubStarts = append(*p.pubStarts, start)
 	}
-	return t, err
+	return f, err
 }
 
 // A TARGET MODULE'S INTERFACE IS WHAT IT MARKS `pub` (ADR 0078, as every module's; set-aside-2026-12-07 item 1, hamza:
 // "I like pub better it is consistent"): `pub` before a declaration a program may name puts it in the module's
 // interface, a `(pub NAME…)` form beside it, which the loader reads per module (emit's declareModule). An unmarked one is
 // the target's own: its definitions may use it, a program may not name it.
-func (p *parser) pubItem() (*Term, error) {
+func (p *parser) pubItem() (TargetForm, error) {
 	if p.inModule == 0 {
 		return nil, p.errorf("`pub` marks a module's member: a declaration outside a module is the target's realization, " +
 			"no program's to name")
 	}
-	t, err := p.targetItemAt()
+	f, err := p.targetItemAt()
 	if err != nil {
 		return nil, err
 	}
-	names := itemNames(t)
+	t := f.Datum()
+	names := itemNames(datumOf(f))
 	if len(names) == 0 {
 		return nil, p.errorf("`pub` marks a declaration a program may name (a function, a definition, a set, a constant, "+
 			"a spec), not %s", ShowTerm(t))
@@ -135,7 +163,7 @@ func (p *parser) pubItem() (*Term, error) {
 	for _, n := range names {
 		pub = append(pub, Name(n))
 	}
-	return app(append(append([]*Term{Name(programGroup)}, forms...), app(pub...))...), nil
+	return Datum{app(append(append([]*Term{Name(programGroup)}, forms...), app(pub...))...)}, nil
 }
 
 // ItemNames are the names a target item declares that a program may name: a host function's (`sig`), a definition's
@@ -187,7 +215,7 @@ func TargetItemStarts(src, target, dir, root string) ([]int, error) {
 	return starts, nil
 }
 
-func (p *parser) targetItemAt() (*Term, error) {
+func (p *parser) targetItemAt() (TargetForm, error) {
 	switch {
 	case p.accept("pub"):
 		return p.pubItem()
@@ -199,7 +227,7 @@ func (p *parser) targetItemAt() (*Term, error) {
 		if err != nil {
 			return nil, err
 		}
-		return app(append([]*Term{Name("module"), Name(path)}, inner...)...), nil
+		return ModuleForm{Path: path, Items: inner}, nil
 	case p.accept("provides"):
 		target := p.next().text
 		path := p.path()
@@ -212,7 +240,18 @@ func (p *parser) targetItemAt() (*Term, error) {
 		if err != nil {
 			return nil, err
 		}
-		return app(append([]*Term{Name("provides"), Name(target), Name(path)}, inner...)...), nil
+		return ModuleForm{Target: target, Path: path, Items: inner}, nil
+	}
+	t, err := p.targetDatumAt()
+	if err != nil {
+		return nil, err
+	}
+	return Datum{t}, nil
+}
+
+// targetDatumAt reads a form that has no node of its own yet, as its datum.
+func (p *parser) targetDatumAt() (*Term, error) {
+	switch {
 	case p.accept("use"):
 		u := []*Term{Name("use"), Name(p.path())}
 		if p.accept("as") {
@@ -276,7 +315,7 @@ func (p *parser) targetItemAt() (*Term, error) {
 	return nil, p.errorf("%s begins no form of a target file", t)
 }
 
-func (p *parser) bracedItems() ([]*Term, error) {
+func (p *parser) bracedItems() ([]TargetForm, error) {
 	if err := p.expect("{"); err != nil {
 		return nil, err
 	}

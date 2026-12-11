@@ -2248,20 +2248,13 @@ func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 		return nil, fmt.Errorf("%s holds a library's fragment (`provides T M { … }`), not a target's own forms; "+
 			"a fragment is read from the library path", path)
 	}
-	terms, err := core.ReadTargetSourceIn(im, string(src), path, name)
+	// THE FILE'S FORMS, its abstract syntax (core/targetforms.go): the model is named by its directory, and every form is
+	// glued in by the homomorphism parseTarget folds with
+	forms, err := core.ReadTargetFormsIn(im, string(src), path, name)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	if len(terms) == 0 || formWord(terms[0]) != "target" {
-		return nil, fmt.Errorf("%s: a target file begins with (target NAME …)", path)
-	}
-	// THE HEADER NAMES THE MODEL AND EVERY FORM AFTER IT IS GLUED IN. Whether a
-	// form sits inside the header's parentheses or after them is the same fragment
-	// by the homomorphism parseTarget folds with, so both load; the header-only
-	// spelling is theories.md §5.1's.
-	head := *terms[0]
-	head.Kids = append(append([]*core.Term(nil), head.Kids...), terms[1:]...)
-	return parseTarget(&head, path)
+	return parseTarget(name, forms, path)
 }
 
 // Backends is the finite closed set of code generators — target-system.md §1's
@@ -3080,14 +3073,11 @@ func (tg *Target) requirementsMet() error {
 		"an operation a glued layer must give (ADR 0093)", tg.Name, strings.Join(unmet, ", "))
 }
 
-func parseTarget(t *core.Term, path string) (*Target, error) {
-	if t.Kind != core.KApp || t.Kids[0].Kind != core.KName || t.Kids[0].Name != "target" {
-		return nil, fmt.Errorf("%s: expected (target NAME …)", path)
-	}
-	if len(t.Kids) < 2 || t.Kids[1].Kind != core.KName {
+func parseTarget(name string, forms []core.TargetForm, path string) (*Target, error) {
+	if name == "" {
 		return nil, fmt.Errorf("%s: target needs a name", path)
 	}
-	tg := newTarget(t.Kids[1].Name)
+	tg := newTarget(name)
 
 	// A FILE IS THE GLUE OF ITS FORMS, exactly as a directory is the glue of its
 	// files: each form elaborates to a fragment and `merge` folds them. That is the
@@ -3095,7 +3085,19 @@ func parseTarget(t *core.Term, path string) (*Target, error) {
 	// cannot change a target. Assigning fields as they were read did: a second
 	// `(array-type …)` replaced the first in one file and was refused across two
 	// (TestSplittingAFileChangesNothing).
-	for _, f := range t.Kids[2:] {
+	for _, form := range forms {
+		// A MODULE IS A NODE (core.ModuleForm): its forms are folded into the fragment in its scope
+		if m, ok := form.(core.ModuleForm); ok && m.Target == "" {
+			frag := newTarget(tg.Name)
+			if err := declareModuleForm(frag, m, "", path); err != nil {
+				return nil, err
+			}
+			if err := tg.merge(frag, path); err != nil {
+				return nil, err
+			}
+			continue
+		}
+		f := form.Datum()
 		if f.Kind != core.KApp || f.Kids[0].Kind != core.KName {
 			return nil, fmt.Errorf("%s: expected a declaration — `fn …`, `set …`, `repr …`, `module … { … }` — got %s",
 				path, f)
@@ -3267,10 +3269,6 @@ func parseTarget(t *core.Term, path string) (*Target, error) {
 			}
 			frag.SetPrim(p.Name, p)
 			frag.Names = append(frag.Names, p.Name)
-		case "module":
-			if err := declareModule(frag, f, "", path); err != nil {
-				return nil, err
-			}
 		default:
 			return nil, fmt.Errorf("%s: unknown target form %q", path, f.Kids[0].Name)
 		}
@@ -4195,11 +4193,8 @@ func checkVariadic(p Prim, path string) error {
 // `go/io/Writer` without nesting inside a `go/io` it does not declare. This is
 // the `def` shorthand's shape — sugar with a unique expansion, the long form
 // still legal — and not two independent spellings of one construct.
-func declareModule(frag *Target, f *core.Term, prefix, path string) error {
-	if len(f.Kids) < 2 || f.Kids[1].Kind != core.KName {
-		return fmt.Errorf("%s: `module PATH { … }`, got %s", path, f)
-	}
-	mod := f.Kids[1].Name
+func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) error {
+	mod := m.Path
 	if prefix != "" {
 		mod = prefix + "/" + mod
 	}
@@ -4211,13 +4206,16 @@ func declareModule(frag *Target, f *core.Term, prefix, path string) error {
 				"without a leading or trailing `/` (spec/target-files.md §1a)", path, mod)
 		}
 	}
-	for _, inner := range f.Kids[2:] {
-		frag.noteMembers(inner, mod)
-		switch formWord(inner) {
-		case "module":
-			if err := declareModule(frag, inner, mod, path); err != nil {
+	for _, form := range m.Items {
+		if sub, ok := form.(core.ModuleForm); ok && sub.Target == "" {
+			if err := declareModuleForm(frag, sub, mod, path); err != nil {
 				return err
 			}
+			continue
+		}
+		inner := form.Datum()
+		frag.noteMembers(inner, mod)
+		switch formWord(inner) {
 		case "pub":
 			if err := frag.notePub(inner, mod, path); err != nil {
 				return err

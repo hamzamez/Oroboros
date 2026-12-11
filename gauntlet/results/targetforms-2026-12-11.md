@@ -1,0 +1,45 @@
+# A target file's abstract syntax: the carrier, the module its first node (ADR 0220 step 4.1), 2026-12-11
+
+hamza, 2026-12-11: "If that is what the algebra says, go ahead, follow it". Reading the code had shown the meaning of a target's
+static level already computed once (phase0-sets-research §2b, set-aside-2026-12-11 §1): what ADR 0220 still removes is a
+representation, the old notation's datums between J's target reader and the loader. This is the first step of that removal.
+
+## The algebra
+
+A target file is a list of forms, the free monoid over them, and loading it is the monoid homomorphism into fragments under glue,
+load(F₁ ++ F₂) = load(F₁) ⊔ load(F₂) (parseTarget's fold, which TestSplittingAFileChangesNothing holds). Its domain was the
+datums; it becomes the target syntax's own initial algebra (ADR 0050, for targets), one constructor a form, built form by form.
+A form with no node yet travels as its datum, and every node projects back to the datum it replaces, so the readers of the old
+notation (the library fragments' loader, the coverage tool, three tests) read the same terms until the last is converted.
+
+## What was built
+
+- `core/targetforms.go`: `TargetForm` (its `Datum()` the projection), `Datum` (a form not yet a node), and the first node,
+  `ModuleForm` (`module PATH { … }`, and `provides T PATH { … }` with its target), chosen first because it contains forms: a datum
+  cannot hold a node, so the container is converted before what it contains.
+- The reader (`core/jreadtarget.go`): `targetItems`, `targetItem`, `targetItemAt`, `pubItem`, `bracedItems` and `liftAxioms` over
+  forms; `targetDatumAt` reads what is still a datum; `ReadTargetFormsIn` the loader's entry, `ReadTarget*` the projection.
+- The loader (`emit/target.go`): `parseTarget(name, forms, path)` folds over forms, a module by `declareModuleForm`; the datum
+  case `"module"` deleted from both dispatch tables, and the file's `(target NAME …)` wrapper with its refusal (the census's
+  2256, a shape J cannot write).
+
+## Measured
+
+Every program of the corpus, 1,103 compiles on every target, compiled by the commit before and by this tree: **0 differing**
+(the emitted text, and each compile's notes and refusal text). The first comparison counted 40 differences, all a program both
+refused, writing no output, which `diff -rq` reports as differing; corrected, none.
+
+## Paid and bought
+
+| | |
+|---|---|
+| emitted text, refusals | none changed |
+| compile time | none measured to change: the forms are the same terms, one wrapper each |
+| compiler lines | core and emit +116 −73 in 3 files (the nodes, the entry, the reader over forms; the wrapper and two `module` cases gone) |
+| the old notation | its datums for modules no longer read by the loader; the rest next, form by form |
+
+## Next
+
+The set forms (`set S = host`, a former, `set S = T`, a named claim) as nodes, the loader's `parseType`, `aliasOf` and
+`callback-set` reading them; then declarations, the model's words, the program definitions (already trees, flattened by
+`DeclTerms`), and the projection deleted with its last reader.

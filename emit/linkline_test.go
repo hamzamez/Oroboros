@@ -94,11 +94,11 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 // `lib` with no string is refused rather than silently dropped.
 func TestLibAndLinkParse(t *testing.T) {
 	parse := func(src string) (*Target, error) {
-		terms, err := core.ReadTarget(src, "t", ".", ".")
+		forms, err := core.ReadTargetFormsIn(nil, src, "./t.oro", "t")
 		if err != nil {
 			return nil, err
 		}
-		return parseTarget(terms[0], "t.oro")
+		return parseTarget("t", forms, "t.oro")
 	}
 	tg, err := parse(`backend llvm
 link "kernel32" "ucrt"

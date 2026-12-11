@@ -136,9 +136,6 @@ type Prim struct {
 	// with the host's own results, and binds each in-place component to its
 	// argument (ir/lower.go). Empty for every other primitive.
 	InPlace []InPlace
-	// Apart is a derived declaration's claim that two segments of one buffer are
-	// disjoint, among its Where (segment.go), by itself for its refusal.
-	Apart *core.Term
 	// SegForm is the declaration's call over a segment of its argument SegAt, the two
 	// ends the arguments after it, `segment "…"` (ADR 0190 item 1); "" for none.
 	SegAt   int

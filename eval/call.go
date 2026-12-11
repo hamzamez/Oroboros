@@ -308,6 +308,12 @@ func (e *ev) apart(name string, as []Val) {
 					over = over && p.path[i] == q.path[i]
 				}
 				if over && p.of != nil && q.of != nil {
+					// TWO PARTS OF ONE BUFFER LENT AT ONCE ARE APART, hi₁ <= lo₂ or hi₂ <= lo₁: the law's one statement (emit's
+					// derived host variant stated it too, a field nothing read since step 5, owedsweep-2026-12-10).
+					// PlantSegmentsOverlap owes nothing, and b[0:3] and b[2:5] are lent to one RtlMoveMemory (TestTwoSegmentsOfOneBuffer)
+					if PlantSegmentsOverlap {
+						continue
+					}
 					f, args, _ := e.formula(func() Val {
 						a := e.propOf(e.logicPrim("<=", []Val{p.of.hi, q.of.lo}))
 						b := e.propOf(e.logicPrim("<=", []Val{q.of.hi, p.of.lo}))
@@ -360,6 +366,9 @@ func (e *ev) readApart(name string, as []Val) {
 			}
 			held, ok := e.store[p.l].(tab)
 			if !ok || len(p.path) > 0 || !t.live || len(t.cols) == 0 || len(held.cols) == 0 || !same(t.cols[0], held.cols[0], 1<<30) {
+				continue
+			}
+			if PlantSegmentsOverlap && lo != nil && p.of != nil {
 				continue
 			}
 			if lo == nil || p.of == nil {
@@ -1504,3 +1513,6 @@ var PlantAbsentUnequal bool
 
 // PlantPlaceLentTwice lends one place to one call twice (apart).
 var PlantPlaceLentTwice bool
+
+// PlantSegmentsOverlap owes nothing of two parts of one buffer lent at once, or one lent and one read (apart, readApart).
+var PlantSegmentsOverlap bool

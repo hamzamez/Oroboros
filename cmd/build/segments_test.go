@@ -128,6 +128,15 @@ export fn main() {
 		}
 	}
 
+	// the law's fault, where it is decided (the evaluator's apart; emit's own statement of it, read by nothing since step 5,
+	// deleted): two parts that meet owe nothing, and b[0:3] with b[2:5] compiles
+	eval.PlantSegmentsOverlap = true
+	_, err := bothTriples(t, "", over16("    winnt.RtlMoveMemory(b[0:3], b[2:5])\n    print.print_int(b[0])"), "windows")
+	eval.PlantSegmentsOverlap = false
+	if says(err, apart) {
+		t.Errorf("eval.PlantSegmentsOverlap: two parts that meet are still refused, so this test cannot see the law: %v", err)
+	}
+
 	// A CLAIM ON WHAT IS HANDED BACK is of the segment: ∀ i : d'[i] == s[i] over
 	// b[4:7] is b'[4 + i] == s[i], so b[4] is the source's first byte and b[0] is not
 	const claimed = `module windows/mv {
@@ -156,7 +165,7 @@ export fn main() {
 		t.Errorf("a claim of another byte: want it refused, got %v", err)
 	}
 	emit.PlantSegmentBackUnrestricted = true
-	_, err := bothTriples(t, claimed, at("0"), "windows")
+	_, err = bothTriples(t, claimed, at("0"), "windows")
 	emit.PlantSegmentBackUnrestricted = false
 	if err != nil {
 		t.Errorf("the claim read as the whole buffer's: want a false assertion accepted, the fault seen, got %v", err)

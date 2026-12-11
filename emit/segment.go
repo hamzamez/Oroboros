@@ -40,9 +40,6 @@ type SegmentVariant struct {
 // is copied, or read after its buffer was lent (TestTwoSegmentsOfOneBuffer).
 var PlantNoSegmentPair bool
 
-// PlantSegmentsOverlap leaves two segments of one buffer unseparated: RtlCopyMemory
-// over ranges that meet is then accepted (TestTwoSegmentsOfOneBuffer).
-var PlantSegmentsOverlap bool
 
 // restrictable are the table parameters of a C declaration a segment may take: a
 // byte table's address, once among the arguments, whose extent the declaration
@@ -291,14 +288,6 @@ func together(q Prim, as, of int) Prim {
 	v.Where = core.Rename2(q.Where, same)
 	if q.Ensures != nil {
 		v.Ensures = core.Rename2(q.Ensures, same)
-	}
-	le := func(a, b string) *core.Term { return core.App(core.Name("<="), core.Name(a), core.Name(b)) }
-	apart := core.Bool(false)
-	for _, c := range []*core.Term{le(y+"#hi", y+"#lo"), le(x+"#hi", x+"#lo"), le(y+"#hi", x+"#lo"), le(x+"#hi", y+"#lo")} {
-		apart = core.App(core.Name("if"), c, core.Bool(true), apart)
-	}
-	if !PlantSegmentsOverlap {
-		v.Apart = apart // an obligation of its own, decided beside the `where`
 	}
 	return v
 }

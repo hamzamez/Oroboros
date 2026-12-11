@@ -152,8 +152,9 @@ ReadAt (P4), and Node's, archived with it; `js/console` checked against WebIDL, 
 targets as D_T~~ done, each a theory with a parameter and the targets its models ([theorylibs-research](docs/theorylibs-research.md):
 fixed limbs and E in a layer of theories every target glues, K(ℕ\*) in the LLVM layer, each parameter the target's definitions;
 [theorylimb](gauntlet/results/theorylimb-2026-12-11.md), [theorynat](gauntlet/results/theorynat-2026-12-11.md),
-[theorydouble](gauntlet/results/theorydouble-2026-12-11.md); 0 of 1,080 compiles differing at each step); 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
-(ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
+[theorydouble](gauntlet/results/theorydouble-2026-12-11.md); 0 of 1,080 compiles differing at each step); 5. every declared target brought to the new state, Go and the browser stating their realizations (ADR 0088's "until
+restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search finds one declaration a name
+([realize-research](docs/realize-research.md)), Go's 73 lines next; 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
 
 **Found and fixed 2026-12-11, ahead of the plan** ([p3bound](gauntlet/results/p3bound-2026-12-11.md)): a correct random

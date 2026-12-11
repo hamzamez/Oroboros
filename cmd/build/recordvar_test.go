@@ -17,7 +17,7 @@ export fn main() {
     ignore(io.print_int(ps[1].p))
 }
 `
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if got, err := runOn(t, src, target); err != nil || got != "7 8 708" {
 			t.Errorf("%s: %q, %v; want 7 8 708", target, got, err)
 		}

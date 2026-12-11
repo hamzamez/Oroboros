@@ -677,7 +677,7 @@ func runRandom(t *testing.T, seeds []int64) (refused, wrong map[int64]string) {
 		if err := os.WriteFile(f+".oro", []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if err := run("../../targets", f+".oro", "node", f+".mjs", "a", "../../lib", false, ""); err != nil {
+		if err := run("../../targets", f+".oro", "browser", f+".mjs", "a", "../../lib", false, ""); err != nil {
 			refused[seed] = err.Error()
 			continue
 		}

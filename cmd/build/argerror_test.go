@@ -27,7 +27,7 @@ func TestAnArgumentsErrorIsItsCalls(t *testing.T) {
 		{"fn g(n ∈ Int) (Int) { n * n }\nexport fn main() { io.print_int(g(2 + \"x\")) }",
 			"main, line 3: in argument 1 of g: in argument 2 of `+`: a string literal is String, but Int is required here"},
 	} {
-		for _, target := range []string{"go", "node", "java", "windows"} {
+		for _, target := range []string{"go", "browser", "java", "windows"} {
 			if !refusedFor(t, "use io\n"+c.src+"\n", target, c.why) {
 				_, err := runOnMayFail(t, "use io\n"+c.src+"\n", target)
 				t.Errorf("%s: %s\n  got  %v\n  want %s", target, c.src, err, c.why)

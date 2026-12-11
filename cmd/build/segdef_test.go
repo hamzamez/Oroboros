@@ -37,7 +37,7 @@ export fn main() {
 
 func TestASegmentIsLentToADefinition(t *testing.T) {
 	const want = "5 ....XXXXX.AABB.."
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, lentSegments, target); err != nil || out != want {
 			t.Errorf("%s: %q, %v; want %q", target, out, err, want)
 		}
@@ -125,7 +125,7 @@ export fn main() {
 `
 	src = strings.ReplaceAll(src, "PATH", path)
 	const want = "5,1,....ello,....... 2,1,....ld.......... 0,0,................"
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range targetsFor(t, src) {
 		if out, err := runOn(t, src, target); err != nil || out != want {
 			t.Errorf("%s: %q, %v; want %q", target, out, err, want)
 		}

@@ -34,7 +34,7 @@ func TestAReadIsPrintedBeforeTheStoreThatFollowsIt(t *testing.T) {
 	if a != 75 {
 		t.Fatalf("the program's value is %d", a)
 	}
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, readOrderProgram, target); err != nil || out != "75" {
 			t.Errorf("%s: printed %q, %v; want 75", target, out, err)
 		}
@@ -43,7 +43,7 @@ func TestAReadIsPrintedBeforeTheStoreThatFollowsIt(t *testing.T) {
 		return
 	}
 	plan.PlantReadAtItsConsumer = true
-	out, err := runOn(t, readOrderProgram, "node")
+	out, err := runOn(t, readOrderProgram, "browser")
 	plan.PlantReadAtItsConsumer = false
 	if err != nil || out != "112" {
 		t.Errorf("a read printed where its consumer is moved: printed %q, %v; the fault prints 112", out, err)
@@ -70,7 +70,7 @@ export fn main() {
 // exempted it from order, so three targets printed 3 for 1. The faults: β alone, which W7
 // refuses; W7's exemption with it, the wrong answer that shipped.
 func TestAMapsLengthIsReadWhereItIsWritten(t *testing.T) {
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, mapLengthProgram, target); err != nil || out != "1 1 3" {
 			t.Errorf("%s: printed %q, %v; want 1 1 3", target, out, err)
 		}
@@ -107,7 +107,7 @@ export fn main() { row(20) }
 // projection. Without it the store in the next iteration's inner loop owes a length
 // nothing states. C(20, 10) = 184756.
 func TestANestedLoopKeepsItsBuffersLength(t *testing.T) {
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, pascal, target); err != nil || out != "756" {
 			t.Errorf("%s: printed %q, %v; want 756", target, out, err)
 		}
@@ -142,7 +142,7 @@ export fn main() {
 // stand, so β moves none past the store that follows. The faults: β as it was, refused by
 // linearity; a buffer allocated as a rule read as a move of it.
 func TestAValueComputedFromABufferIsBoundWhereItIsWritten(t *testing.T) {
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, computedThenStored, target); err != nil || out != "4 2 1 200" {
 			t.Errorf("%s: printed %q, %v; want 4 2 1 200", target, out, err)
 		}
@@ -172,7 +172,7 @@ export fn main() {
 // index into what a scope, a loop or a call makes owes its domain as any does. The fault
 // leaves it, refused at lowering; and an index past the table's end is refused by name.
 func TestATableIsNamedBeforeItIsRead(t *testing.T) {
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, readWhereMade, target); err != nil || out != "49 7" {
 			t.Errorf("%s: printed %q, %v; want 49 7", target, out, err)
 		}

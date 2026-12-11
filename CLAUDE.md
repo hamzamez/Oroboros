@@ -143,7 +143,10 @@ five classes; the fragments read by the module table, built, [fragmodule](gauntl
 JVM's declarations checked against the JDK, lib/io's print and Getenv over them, [jvmhand](gauntlet/results/jvmhand-2026-12-11.md);
 a throwing call run by its target, ADR 0222, ReadFile and WriteFile over `java.nio.file`, [jvmthrows](gauntlet/results/jvmthrows-2026-12-11.md);
 the error kinds by `java.is`, the characteristic function of a subset, [jvmis](gauntlet/results/jvmis-2026-12-11.md);
-JavaScript's print over `js/console` built and held for chapter 20 §20.1 (exchange L78); left, the classes D and E (d and the order, realizations, with item 5),
+JavaScript's print over `js/console` built and held for chapter 20 §20.1 (exchange L78); the `node` target archived
+(ADR 0223, hamza 2026-12-11: "a, archive node", and the plain JVM's to follow for Android's), its tests on the browser
+target first ([nodearchive](gauntlet/results/nodearchive-2026-12-11.md)), the deletion after the book's four Node runs move
+(exchange L79); left, the classes D and E (d and the order, realizations, with item 5),
 ReadAt (P4), `js/console`'s check against WebIDL, and Node's, which wait for a typed source); 4. the five embedded libraries (`emit/*.oro`) into the
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
 (ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
@@ -1586,6 +1589,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A target file is the language's static level, closed over the target, run as phase 0, its value the model: "a target may not declare" replaced by the phase distinction (Harper, Mitchell and Moggi 1990); a set former a static function from sets | [0220](docs/decisions/0220-a-target-file-is-the-static-level-run-as-phase-0.md) |
 | A library fragment is a module of the target's colimit, its forms a module's, read by one dispatcher; it calls the target's declared API, a `host` template the exception | [0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md) |
 | A throwing method is a Kleisli arrow of the exception monad: a declaration marked `throws` is its call alone, its result `result(B, error)`; the target states the run once, `repr throws host expr "try { ${r}0 = ${call}; … }"` | [0222](docs/decisions/0222-a-throwing-method-is-a-kleisli-arrow-and-its-run-is-the-targets.md) |
+| The `node` target is archived (hamza, 2026-12-11), amending 0193: Node.js runs the browser target's output as an engine; a program that reads files, or prints without a line break, is refused on JavaScript; the plain JVM target follows for Android's | [0223](docs/decisions/0223-node-is-archived-and-runs-the-browsers-output-as-an-engine.md) |
 
 ## Build commands
 

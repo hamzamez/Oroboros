@@ -22,7 +22,7 @@ func onNode(t *testing.T, src string) (string, error) {
 	if err := os.WriteFile(f+".oro", []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if err := run("../../targets", f+".oro", "node", f+".mjs", "a", "../../lib", false, ""); err != nil {
+	if err := run("../../targets", f+".oro", "browser", f+".mjs", "a", "../../lib", false, ""); err != nil {
 		return "", err
 	}
 	main := "const m = await import('./p.mjs'); process.stdout.write(String(Object.values(m)[0](3)));"

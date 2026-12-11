@@ -134,7 +134,7 @@ func TestAParametersSetIsOwedAtTheCall(t *testing.T) {
 		{"a lent buffer", lent, "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9)|f's parameter b is in Array(0..9)", nil},
 		{"a map", valued, "f takes a map whose values are in 0..9, and a value of|the body does not establish its `ensure`, r <= 9", nil},
 	} {
-		for _, target := range []string{"go", "node", "java", "windows"} {
+		for _, target := range []string{"go", "browser", "java", "windows"} {
 			if out, err := runOn(t, c.prog("5"), target); err != nil || out != "5" {
 				t.Errorf("%s, %s: in the set, accepted: %q, %v", c.name, target, out, err)
 			}

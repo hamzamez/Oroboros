@@ -37,7 +37,7 @@ export fn main() {
 }
 `
 	for _, c := range []struct{ src, want string }{{option, "1 2"}, {pair, "12"}, {tuple, "1256"}} {
-		for _, target := range []string{"go", "node", "java", "windows"} {
+		for _, target := range []string{"go", "browser", "java", "windows"} {
 			if got, err := runOn(t, c.src, target); err != nil || got != c.want {
 				t.Errorf("%s: %q, %v; want %q\n%s", target, got, err, c.want, c.src)
 			}

@@ -24,7 +24,7 @@ export fn main() {
 }
 `
 	const want = "same less less less"
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if got, err := runOn(t, src, target); err != nil || got != want {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, want)
 		}

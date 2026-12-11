@@ -23,7 +23,7 @@ func TestAnExitsComponentIsEvaluated(t *testing.T) {
 		"a record's cell beside": f("    var r := record { x : 1, y : 2 }\n    loop i = 0 { i >= 10 -> (); n == i -> { r := record { x : n, y : 3 }; " + pr + "; () }; else -> again(i + 1) }\n    r.x + r.y"),
 		"a scope's":              f("    var o := 1\n    k = { var b := array { 0 : _ ∈ 0..3 }\n b[0] := n\n o := b[0]\n " + pr + "\n 5 }\n    o"),
 	} {
-		for _, tg := range []string{"go", "java", "node"} {
+		for _, tg := range []string{"go", "java", "browser"} {
 			code, err := surfaceGen(t, tg, map[string]string{"p.oro": src})
 			n := strings.Count(code, "Println") + strings.Count(code, "flush()") /* a JVM print, a write and its flush */ + strings.Count(code, "console.log")
 			if err != nil || n != 1 {

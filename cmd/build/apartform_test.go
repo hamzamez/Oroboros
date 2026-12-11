@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -69,9 +70,22 @@ export fn main() {
 
 func everyTarget(t *testing.T, src, want string) {
 	t.Helper()
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range targetsFor(t, src) {
 		if out, err := runOn(t, src, target); err != nil || out != want {
 			t.Errorf("%s: %q, %v; want %q", target, out, err, want)
 		}
 	}
+}
+
+// targetsFor is every target a program is run on: the four, but a program that reads files (`use os`) is refused by the
+// browser, which has none (ADR 0223), and that refusal is checked here instead of its answer.
+func targetsFor(t *testing.T, src string) []string {
+	t.Helper()
+	if !strings.Contains(src, "use os") {
+		return []string{"go", "browser", "java", "windows"}
+	}
+	if _, err := runOn(t, src, "browser"); err == nil || !strings.Contains(err.Error(), "is not bound") {
+		t.Errorf("a program that reads files on the browser: want it refused, a page has no files (ADR 0223), got %v", err)
+	}
+	return []string{"go", "java", "windows"}
 }

@@ -138,7 +138,7 @@ func TestSeeds(t *testing.T) {
 	for _, f := range fs {
 		base := strings.TrimSuffix(filepath.Base(f), ".oro")
 		err := guard(func() error {
-			_, err := compile("node", f, filepath.Join(dir, base+".ev.mjs"), "a", false)
+			_, err := compile("browser", f, filepath.Join(dir, base+".ev.mjs"), "a", false)
 			return err
 		})
 		if err != nil {

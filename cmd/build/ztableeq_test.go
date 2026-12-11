@@ -28,7 +28,7 @@ export fn main() {
 	const want = "same different different same"
 	for _, target := range []string{"go", "java", "browser"} {
 		if target == "browser" {
-			target = "node" // the engine the browser's printer is run in
+			target = "browser" // its printer's output, run in Node as the engine (ADR 0223)
 		}
 		if got, err := runOn(t, src, target); err != nil || got != want {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, want)

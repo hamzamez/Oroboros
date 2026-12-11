@@ -31,7 +31,7 @@ export fn main() {
 }
 `
 	}
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range targetsFor(t, src("use os", `os.ReadAt("`+isDir+`", 0, out set { t ∈ Array(0..255) : len(t) <= 8 })`)) {
 		got, err := runOn(t, src("use os", `os.ReadAt("`+isDir+`", 0, out set { t ∈ Array(0..255) : len(t) <= 8 })`), target)
 		if err != nil {
 			t.Fatalf("%s: %v", target, err)

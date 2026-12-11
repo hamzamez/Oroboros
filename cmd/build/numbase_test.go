@@ -25,7 +25,7 @@ export fn main() {
 `
 	}
 	const want = "1;24,51,10 -1 1.999998304612 2.75"
-	for _, target := range []string{"go", "node", "java", "windows", "windows32"} {
+	for _, target := range []string{"go", "browser", "java", "windows", "windows32"} {
 		if got, err := runOn(t, src("1, 24, 51, 10", "3"), target); err != nil || got != want {
 			t.Errorf("%s: %q, %v; want %q", target, got, err, want)
 		}

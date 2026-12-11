@@ -123,7 +123,7 @@ func TestATableIsRepresentedPositionByPosition(t *testing.T) {
 	}
 	say(a)
 	expect := strings.Join(want, " ")
-	for _, target := range []string{"go", "node", "java"} {
+	for _, target := range []string{"go", "browser", "java"} {
 		if out, err := runOn(t, ztable, target); err != nil || out != expect {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, expect)
 		}
@@ -144,7 +144,7 @@ export fn main() {
     io.print_line(decimal(c[2] + c[3]))
 }
 `
-	for _, target := range []string{"go", "java", "node"} {
+	for _, target := range []string{"go", "java", "browser"} {
 		ir.PlantZeroFillNil = true
 		out, err := runOnMayFail(t, holes, target)
 		ir.PlantZeroFillNil = false
@@ -261,7 +261,7 @@ func TestADoubleWordTable(t *testing.T) {
 	p1 := new(big.Int).Mul(a[1], b[1])
 	p1.Quo(p1.Sub(p1, big.NewInt(17)), new(big.Int).Lsh(big.NewInt(1), 62))
 	want := p1.String() + " " + s.String() + " 3"
-	for _, target := range []string{"go", "node", "java", "windows"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, doubleTable, target); err != nil || out != want {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, want)
 		}

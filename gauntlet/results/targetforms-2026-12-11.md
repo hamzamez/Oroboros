@@ -62,7 +62,32 @@ from the end, taking markers off until something was not one. `core.ClaimForm` h
 is (`inlineClaim`, through `p.pending`, now a list of forms); `declareClaim` reads its fields, the module table's
 `callback-set` case deleted. Of two counts, the first written stands, as the backward reading had it. **0 of 1,103 differing.**
 
+## Step 4.4, phase 1: a host declaration read into its tree by the reader
+
+**What the algebra already had.** A host declaration is a definition with a host body (abstract.md §2.6, ADR 0051): its tree is
+`core.DefDecl` with a `HostBody`, D maps it to the `sig` datum (`core.HostSig`), and the primitive is the same by either reading
+(Theorem D3, TestHostDeclarationsAreDefinitions on every target file). So the `sig` datum is no second representation: it is
+D's image, as a program's core terms are. What was out of order is who made what: the reader built the image by hand, the
+loader read it (`parseSig`), rebuilt the tree from it (`hostDef`) and read the image of the tree (`parseSig(HostSig(def))`),
+three readings of each of 2,717 declarations.
+
+**Phase 1.** `hostDef` moves into core as `HostDefOf`, taking the facts the loader's first reading gave it (the name, the
+parameters' names and count, the static parameters, `variadic`) as arguments, so the reader, which knows them, can call it;
+`StaticParamsOf` and `HasHostBody` move with it, emit's `staticParams`, `hasHostBody` and `StaticParam` now core's. J's reader
+gives each host declaration a node, `core.HostDeclForm{Sig, Def}`, its datum and its tree, and the loader's `declareDef` reads
+the primitive off D's image of the tree once. **All 2,717 declarations get their tree from the reader**, none falling back.
+The datum path stays for what is still a datum (a library fragment's declarations, a deferred one naming a constant at a
+range's end), through the same `HostDefOf`.
+
+**The refusal it would have lost.** A datum with two `where`s, or two `ensure`s, was refused by the first `parseSig`; the tree
+has one precondition and one postcondition, and `HostDefOf` kept the second, so D's image had one and was accepted
+(TestARepeatedWhereOrEnsuresIsRefused). A datum with two is the image of no tree, so the tree's reading refuses it now, the node
+keeps no tree, and the loader's old path gives the old message.
+
+**Measured.** Every target's model by its digest (`LoadedDigest`, every exported field), before and after: **the same, all
+eight**. Every compile of the corpus: **0 of 1,103 differing**. Every test of `emit`, the census's table among them.
+
 ## Next
 
-Declarations (`fn … { host … }`, ~2,700), by their parts; then the model's words, the program definitions (already trees, flattened by
+Phase 2: `hostSigRest` builds the tree directly, the datum it builds by hand deleted and the projection D's image; then the model's words, the program definitions (already trees, flattened by
 `DeclTerms`), and the projection deleted with its last reader.

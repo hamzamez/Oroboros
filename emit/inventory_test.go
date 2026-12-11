@@ -48,6 +48,7 @@ import (
 // loader and reducer, and the target loaders.
 var inventorySources = []string{
 	"../core/read.go", "../core/jparse.go", "../core/jreadtarget.go", "../core/reduce.go", "../core/sum.go", "../core/hygiene.go", "../core/term.go",
+	"../core/hostdef.go", "../core/targetforms.go",
 	"target.go", "companion.go", "alias.go", "constend.go",
 }
 
@@ -62,7 +63,7 @@ func headExpr(e ast.Expr, vars map[string]bool) bool {
 		return x.Sel.Name == "Name" || x.Sel.Name == "Kind"
 	case *ast.CallExpr:
 		id, ok := x.Fun.(*ast.Ident)
-		return ok && id.Name == "formWord"
+		return ok && (id.Name == "formWord" || id.Name == "hostWord") // core's, where a declaration's tree is read (hostdef.go)
 	case *ast.Ident:
 		return vars[x.Name]
 	}

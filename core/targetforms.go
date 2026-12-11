@@ -117,3 +117,73 @@ func binders(ts []*Term) []Binder {
 	}
 	return out
 }
+
+// HostDeclForm is a host declaration, `fn f(x ∈ S, …) (R) clauses { host … }`: a definition with a host body (abstract.md §2.6,
+// ADR 0051). Def is its tree, which the loader reads the primitive off (D's image, HostSig, once); Sig its datum as the reader
+// wrote it, the projection, and what the loader reads where Def is nil (a datum the tree could not be read from, so its
+// refusal is where it always was).
+type HostDeclForm struct {
+	Sig *Term
+	Def *DefDecl
+}
+
+func (h HostDeclForm) Datum() *Term { return h.Sig }
+
+// hostDeclOf is a `sig` with a host body as a node: its tree read by HostDefOf from the datum's own facts, the parameters'
+// names by the loader's rule (a bare or compound set positional, `(x S)` named, `none` none).
+func hostDeclOf(sig *Term) HostDeclForm {
+	n := HostDeclForm{Sig: sig}
+	if len(sig.Kids) < 4 {
+		return n
+	}
+	head := sig.Kids[1]
+	static, err := StaticParamsOf(head)
+	if err != nil {
+		return n
+	}
+	name := head
+	if static != nil {
+		name = head.Kids[0]
+	}
+	if name.Kind != KName {
+		return n
+	}
+	var names []string
+	switch a := sig.Kids[2]; {
+	case a.Kind == KApp:
+		for _, k := range a.Kids {
+			switch {
+			case k.Kind == KName:
+				if k.Name != "none" {
+					names = append(names, "")
+				}
+			case k.Kind == KApp && TypeName(k) != "":
+				names = append(names, "")
+			case k.Kind == KApp && len(k.Kids) == 2 && k.Kids[0].Kind == KName:
+				names = append(names, k.Kids[0].Name)
+			default:
+				return n
+			}
+		}
+	case a.Kind == KName && a.Name != "none":
+		names = []string{""}
+	}
+	variadic := false
+	for _, k := range sig.Kids[4:] {
+		variadic = variadic || k.Kind == KName && k.Name == "variadic"
+	}
+	if def, err := HostDefOf(sig, name.Name, names, len(names), static, variadic, ""); err == nil {
+		n.Def = def
+	}
+	return n
+}
+
+// HasHostBody reports a `sig` form carrying a `host` body: a declaration of a host's, as against a definition's header.
+func HasHostBody(sig *Term) bool {
+	for _, k := range sig.Kids {
+		if hostWord(k) == "host" {
+			return true
+		}
+	}
+	return false
+}

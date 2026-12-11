@@ -248,6 +248,17 @@ func (p *parser) targetItemAt() (TargetForm, error) {
 		return ModuleForm{Target: target, Path: path, Items: inner}, nil
 	case p.is("set") && p.peekN(1).kind != tSym:
 		return p.hostSet()
+	case p.is("fn") && !p.isProgramDef():
+		// A HOST DECLARATION is a definition with a host body, read into its tree (core.HostDeclForm); a header with no
+		// body, an operation symbol (ADR 0093), stays a datum
+		t, err := p.hostFn()
+		if err != nil {
+			return nil, err
+		}
+		if hostWord(t) == "sig" && HasHostBody(t) {
+			return hostDeclOf(t), nil
+		}
+		return Datum{t}, nil
 	}
 	t, err := p.targetDatumAt()
 	if err != nil {

@@ -231,10 +231,7 @@ type Prim struct {
 
 // StaticParam is one static parameter: its name, and the type T when it ranges
 // over (subsets T), 𝒫(⟦T⟧); "" when it ranges over every set.
-type StaticParam struct {
-	Name     string
-	SubsetOf string
-}
+type StaticParam = core.StaticParam
 
 type Target struct {
 	Name  string
@@ -3097,6 +3094,17 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			}
 			continue
 		}
+		// A HOST DECLARATION IS A NODE (core.HostDeclForm), its tree read
+		if hd, ok := form.(core.HostDeclForm); ok {
+			frag := newTarget(tg.Name)
+			if err := frag.declareDef(hd.Sig, hd.Def, "", path); err != nil {
+				return nil, err
+			}
+			if err := tg.merge(frag, path); err != nil {
+				return nil, err
+			}
+			continue
+		}
 		// A SET'S DECLARATION IS A NODE (core.SetForm)
 		if sf, ok := form.(core.SetForm); ok {
 			frag := newTarget(tg.Name)
@@ -3582,21 +3590,19 @@ func parseFact(f *core.Term, frag *Target, path string) error {
 	return nil
 }
 
-// hasHostBody reports a `sig` form carrying a `host` body: a declaration of a
-// host's, as against a definition's header.
-func hasHostBody(f *core.Term) bool {
-	for _, c := range f.Kids {
-		if formWord(c) == "host" {
-			return true
-		}
-	}
-	return false
-}
+// hasHostBody reports a `sig` form carrying a `host` body (core.HasHostBody).
+func hasHostBody(f *core.Term) bool { return core.HasHostBody(f) }
 
 // declare records one primitive under a module path. The name stored is the
 // FULLY QUALIFIED one, because that is what resolution produces and R1 requires
 // targets and libraries to key the same namespace (modules.md §5).
 func (tg *Target) declare(f *core.Term, modPath, file string) error {
+	return tg.declareDef(f, nil, modPath, file)
+}
+
+// declareDef is declare with the declaration's tree where the reader read one (core.HostDeclForm): the primitive is read off
+// D's image of it once, where from the datum it is read, the tree made and its image read again (declaredPrim).
+func (tg *Target) declareDef(f *core.Term, def *core.DefDecl, modPath, file string) error {
 	// `(def NAME term)` and `(use PATH [as A])` are `D_T`, not declarations:
 	// they are the target's own library, and they go to core rather than to the
 	// primitive table (target-system.md §6).
@@ -3631,7 +3637,13 @@ func (tg *Target) declare(f *core.Term, modPath, file string) error {
 		tg.Deferred = append(tg.Deferred, deferred{form: f, mod: modPath, file: file})
 		return nil
 	}
-	p, err := declaredPrim(f, file)
+	var p Prim
+	var err error
+	if def != nil {
+		p, err = parseSig(core.HostSig(def), file)
+	} else {
+		p, err = declaredPrim(f, file)
+	}
 	if err != nil {
 		return err
 	}
@@ -3810,37 +3822,13 @@ func parseSig(f *core.Term, path string) (Prim, error) {
 	return p, nil
 }
 
-// staticParams reads a declaration's head: nil for a bare name, and for
-// `(f B…)` each B, `E` or `(E (subsets T))`.
+// staticParams reads a declaration's head (core.StaticParamsOf), its refusal under the file's name.
 func staticParams(head *core.Term, path string) ([]StaticParam, error) {
-	if head.Kind != core.KApp {
-		return nil, nil
+	s, err := core.StaticParamsOf(head)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
 	}
-	if len(head.Kids) < 2 || head.Kids[0].Kind != core.KName {
-		return nil, fmt.Errorf("%s: a declaration's head is a name, or a λ over its static parameters; got %s", path, head)
-	}
-	var out []StaticParam
-	seen := map[string]bool{}
-	for _, b := range head.Kids[1:] {
-		var sp StaticParam
-		switch {
-		case b.Kind == core.KName:
-			sp.Name = b.Name
-		case b.Kind == core.KApp && len(b.Kids) == 2 && b.Kids[0].Kind == core.KName &&
-			formWord(b.Kids[1]) == "subsets" && len(b.Kids[1].Kids) == 2 && b.Kids[1].Kids[1].Kind == core.KName:
-			sp.Name, sp.SubsetOf = b.Kids[0].Name, b.Kids[1].Kids[1].Name
-		default:
-			return nil, fmt.Errorf("%s: %s: a static parameter is a name, ranging over every set, or "+
-				"`E ⊆ T`, ranging over the subsets of T; got %s (spec/typevalues.md §4)",
-				path, core.ShowTerm(head.Kids[0]), b)
-		}
-		if seen[sp.Name] {
-			return nil, fmt.Errorf("%s: %s binds %s twice", path, core.ShowTerm(head.Kids[0]), sp.Name)
-		}
-		seen[sp.Name] = true
-		out = append(out, sp)
-	}
-	return out, nil
+	return s, nil
 }
 
 // formWord is the head of `(word …)`, or a bare word itself, or "".
@@ -4228,6 +4216,12 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 		}
 		if cf, ok := form.(core.ClaimForm); ok {
 			if err := declareClaim(frag, cf, mod, path); err != nil {
+				return err
+			}
+			continue
+		}
+		if hd, ok := form.(core.HostDeclForm); ok {
+			if err := frag.declareDef(hd.Sig, hd.Def, mod, path); err != nil {
 				return err
 			}
 			continue

@@ -9,3 +9,12 @@ module windows/basetsd {
     pub set LONG_PTR = -2^63..2^63-1
     pub set ULONG_PTR = 0..2^64-1
 }
+
+// K(ℕ*)'S PARAMETER (targets/llvm/nat.oro, ADR 0124): the digit is the triple's native word, 64 bits on x86_64; kd the
+// decimal digits of β = 10^kd, the largest power of 10 below min(B, 2^62), and kdd the decimal digits a digit may hold,
+// ⌊64·log₁₀ 2⌋ + 1. The theory computes the rest of its base from these (theorylibs-research).
+module big/nat {
+    dbits = 64
+    kd = 18
+    kdd = 20
+}

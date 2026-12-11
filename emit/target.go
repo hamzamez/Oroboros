@@ -2263,6 +2263,21 @@ func loadTargetFile(im *core.Imports, path, name string) (*Target, error) {
 	if err != nil {
 		return nil, err
 	}
+	// K(ℕ*)'S PLANTED FAULTS are edits of its theory, read here as any target file is (natFaults, theorylibs-research)
+	if PlantNatBase64 && strings.HasSuffix(filepath.ToSlash(path), "windows32/model.oro") {
+		old := "    dbits = 32\n    kd = 9\n    kdd = 10\n"
+		if strings.Count(string(src), old) != 1 {
+			return nil, fmt.Errorf("PlantNatBase64 does not find windows32's K(ℕ*) parameter once in %s", path)
+		}
+		src = []byte(strings.Replace(string(src), old, "    dbits = 64\n    kd = 18\n    kdd = 20\n", 1))
+	}
+	if strings.HasSuffix(filepath.ToSlash(path), "llvm/nat.oro") {
+		text, err := natFaults(string(src))
+		if err != nil {
+			return nil, err
+		}
+		src = []byte(text)
+	}
 	// A LIBRARY'S FRAGMENT IS NO TARGET FILE: `provides T M { … }` is read from
 	// the library path (loadProvides), and a layer's `T.oro` that holds one is
 	// a fragment found in the wrong place, refused by name.

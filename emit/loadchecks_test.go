@@ -1,6 +1,8 @@
 package emit
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -31,20 +33,50 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 		{"a callback's count of no naturals", mod("fn f(g ∈ fn(x ∈ Int) (Int) calls -1..2) (Int) { host expr \"f(${g})\" }"), "count is a set of naturals"},
 		{"an axiom to no set", mod("set A = host \"a\"\naxiom A ⊆ Nope"), "no set Nope is declared"},
 		{"a realization of no declaration", "fn a(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nrealize `+` = zzz", "the target declares no zzz"},
+		{"Array of two parameters", "set Array(A, B) = host \"x\"", "`set Array(A) = host \"…\"` or"},
+		{"a static parameter's bound no set", mod("fn g(T ⊆ 3) { fn(x ∈ T) (T) pure { host expr \"${x}\" } }"), "a static parameter is a name, ranging over every set"},
+		{"a claim's binder's set no set", mod("fn f(g ∈ fn(x ∈ \"a\") (Int)) (Int) { host expr \"f(${g})\" }"), "is no set a claim can state"},
+		{"a former's parameter no name", mod("set F(3) = host \"x\""), "a former's parameter is a name"},
+		{"structural of a kind that is not", "structural foo expr pure", "which is not structural"},
+		{"index on one parameter", mod("fn at(v ∈ Array(Int)) (Int) pure index { host expr \"${v}[0]\" }"), "is marked index but does not take a container and an index"},
+		{"a segment call over a parameter lent no buffer", mod("fn f(x ∈ Int) () { host stmt \"f(${x})\" segment \"g(${x}, ${x.lo}, ${x.hi})\" }"), "a segment is of a `linear` table"},
+		{"a target with no word", "// no-word\nfn g() (Int) { host expr \"1\" }", "does not say what interval its native integers hold exactly"},
 		{"a name realized two ways", "fn a(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nfn b(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nrealize `+` = a\nrealize `+` = b", "is declared as a| and as b|"},
 	} {
 		if _, err := loadOne(t, c.body); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: want it refused saying %q, got %v", c.name, c.says, err)
 		}
 	}
+	// an empty target directory
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadTargetLayers("x", []string{dir}); err == nil || !strings.Contains(err.Error(), "a target directory needs at least one .oro file") {
+		t.Errorf("an empty target directory: want it refused, got %v", err)
+	}
 	for _, c := range []struct{ name, decl, says string }{
 		{"a C argument of no C type", "    fn F(x ∈ Bool) (Int) { host expr call F(x) }", "argument x's set Bool is no C type"},
 		{"a C string without nulfree", "    fn F(s ∈ String) (Int) { host expr call F(s) }", "so it needs `where nulfree(s)`"},
 		{"len of what is no byte table", "    fn F(s ∈ String) (0..2^32-1) where nulfree(s) && len(s) <= 2^32-1 { host expr call F(s, len(s)) }", "is a byte table's length"},
+		{"a C argument naming no parameter", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(y) }", "a C argument names y, which is no parameter"},
+		{"a C string constant holding a NUL", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(x, \"a\\u{0}b\") }", "a C string constant ends at its first NUL"},
+		{"size of nothing", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(x, size(z)) }", "size(z) names no parameter and no result"},
+		{"ctx of nothing", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(x, ctx(z)) }", "ctx(z) names no callback parameter"},
+		{"len of nothing", "    fn F(x ∈ ptr) (0..2^32-1) { host expr call F(x, len(z)) }", "len(z) names no parameter"},
+		{"a member of a base declared by its arguments", family("call F(a, b)") + "    fn G(a ∈ 0..2^32-1) (0..2^32-1) { host expr call F(a, 7) }", "makes it a member of F's family"},
+		{"a member's constant outside the base's set", family("call F") + "    fn G(a ∈ 0..2^32-1) (0..2^32-1) { host expr call F(a, 1099511627776) }", "is not in F's parameter set"},
+		{"a member's arity", family("call F") + "    fn G(a ∈ 0..2^32-1) (0..2^32-1) { host expr call F(a, 1, 2) }", "passes 3 C arguments, and F's declaration takes 2"},
 		{"kept, of no function and no struct", "    fn F(x ∈ ptr kept) (0..2^32-1) { host expr call F(x) }", "which is no function and no C struct's cell"},
 	} {
 		if _, err := loadCDecl(t, c.decl); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: want it refused saying %q, got %v", c.name, c.says, err)
 		}
 	}
+}
+
+// family is a base C declaration F of two DWORD-sized parameters, its host body `body`: a family's members call it at a
+// constant (ADR 0141).
+func family(body string) string {
+	return "    fn F(a ∈ 0..2^32-1, b ∈ 0..2^32-1) (0..2^32-1) { host expr " + body + " }\n"
 }

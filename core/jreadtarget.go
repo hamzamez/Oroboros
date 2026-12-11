@@ -1125,7 +1125,12 @@ func (p *parser) hostSet() (*Term, error) {
 	if p.accept("(") {
 		hs := []*Term{name}
 		for !p.is(")") {
-			n := p.next().text
+			// A FORMER'S PARAMETER IS A NAME, one a set binds (ADR 0220 item 4): `set F(3)` was read as a parameter named 3
+			if !p.is(")") && p.peekN(0).kind != tIdent {
+				return nil, p.errorf("`set %s(…)`: a former's parameter is a name, one a set binds, not %q", nameTok.text, p.peekN(0).text)
+			}
+			tok := p.next()
+			n := tok.text
 			params = append(params, n)
 			hs = append(hs, Name(n))
 			p.accept(",")

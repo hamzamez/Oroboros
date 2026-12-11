@@ -65,10 +65,28 @@ why, beside a fragment of each loader's kind that loads. Of the 56:
 
 34 remain, owed the same.
 
+**Then the 34** (two more batches the same day):
+- **16 more witnessed**: a C argument naming no parameter, and `size`, `ctx` and `len` of none; a C string constant holding a
+  NUL; the three checks of a family's member (ADR 0141: a base declared by its arguments, a constant outside the base's set, a
+  member's arity); `Array` of two parameters at the root; a static parameter's bound that is no set; a claim's binder's set
+  that is no set; `structural` of a kind that is not; `index` on one parameter; a segment call over a parameter lent no buffer;
+  a target with no word; an empty target directory.
+- **9 more dead**, J's reader refusing first or J not writing the form: `ref(x)` (C's `&x`, ADR 0131), `realize` of a literal,
+  a host claim outside its body, `kept` in a callback's arrow, a `cell(T)` parameter (ADR 0135), a host body of a structural
+  kind (`host loop`), and the two checks that two files or two layers name different targets (J's target is named by its
+  directory, the old notation's header gone). And a former's parameter that is no name: the reader took any token's text as
+  a parameter's name (`set F(3)` loaded), so the reader now refuses it, the loader's check behind it.
+- **4 wrappers** (`%s: %w` at a prototype, a glue, a program's layout twice), no law of their own: each is its inner refusal's.
+- **5 owed**: an unreadable library file (an I/O error), the language's `^` undeclared (the loader's own invariant), a C
+  layout stated twice differently across two layers, a target with no program layout, a runtime outside the library
+  directories. Each needs a test of its own shape (two layers on disk, `WriteProgram`, a runtime path).
+
+So of the 56: **34 witnessed, 13 dead, 4 wrappers, 5 owed.**
+
 ## Paid and bought
 
 | | |
 |---|---|
-| compiler and language | emit +2: the literal check reads J's name; a target declaring `true` or `false` refused again (no target did) |
-| tests | `TestTheLoadersChecksOfMeaningAreMet`, 21 fragments: 19 refused, 2 legal ones loading |
-| owed | 34 of the 56 checks' witnesses; `cmd/build` and `win32hand` in the profile (C's refusals); the coverage build's missing counters |
+| compiler and language | emit +2: the literal check reads J's name, a target declaring `true` or `false` refused again (no target did); core +5: a former's parameter refused by the reader where it is no name |
+| tests | `TestTheLoadersChecksOfMeaningAreMet`: 34 refusals met, 2 legal fragments loading |
+| owed | 5 of the 56 checks' witnesses; `cmd/build` and `win32hand` in the profile (C's refusals); the coverage build's missing counters |

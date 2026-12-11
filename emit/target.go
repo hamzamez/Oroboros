@@ -5505,6 +5505,9 @@ func (tg *Target) RealizedNames(op string) ([]string, string, bool) { return tg.
 // operation the name whose stated list holds it. This is how the IR reads a
 // host operation as the language's operation on its domain (ADR 0089): by
 // the statement, never by the host's name.
+// PlantNotEqualUnstated reads no host operation as ≠ though it is stated (ADR 0224, TestAHostsNotEqualIsAFact).
+var PlantNotEqualUnstated bool
+
 func (tg *Target) StatedOp(name string) (string, bool) {
 	if !tg.States() {
 		return "", false
@@ -5518,6 +5521,9 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 	}
 	sort.Strings(ops)
 	for _, op := range ops {
+		if op == "!=" && PlantNotEqualUnstated {
+			continue
+		}
 		names, _, _ := tg.realizedNames(op)
 		for _, n := range names {
 			if n == name && !tg.IsDefinition(n) {
@@ -5546,7 +5552,8 @@ func (tg *Target) statedRealizations(op string) {
 // checkRealized refuses a stated realization that names a declaration the
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
-	known := map[string]bool{"=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "map-grow": true, "maps-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
+	// `!=` is ≠ = ¬ ∘ =, the one relation derived from a language operation a host declares as its own (ADR 0224)
+	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "map-grow": true, "maps-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)
 		"build-map": true, "insert": true, "read": true, "keys": true, "map-len": true, "map": true}
 	for _, op := range langOps {

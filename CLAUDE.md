@@ -1606,6 +1606,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A library fragment is a module of the target's colimit, its forms a module's, read by one dispatcher; it calls the target's declared API, a `host` template the exception | [0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md) |
 | A throwing method is a Kleisli arrow of the exception monad: a declaration marked `throws` is its call alone, its result `result(B, error)`; the target states the run once, `repr throws host expr "try { ${r}0 = ${call}; … }"` | [0222](docs/decisions/0222-a-throwing-method-is-a-kleisli-arrow-and-its-run-is-the-targets.md) |
 | The `node` target is archived (hamza, 2026-12-11), amending 0193: Node.js runs the browser target's output as an engine; a program that reads files, or prints without a line break, is refused on JavaScript; the plain JVM target follows for Android's | [0223](docs/decisions/0223-node-is-archived-and-runs-the-browsers-output-as-an-engine.md) |
+| A target may state a host's ≠, `realize `!=` = llvm.ne`, the one relation derived from a language operation, ¬ ∘ =, so a guard by it gives its arm the fact; amends 0088 | [0224](docs/decisions/0224-a-target-states-a-hosts-not-equal-the-one-derived-relation.md) |
 
 ## Build commands
 

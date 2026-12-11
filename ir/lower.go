@@ -314,7 +314,7 @@ func termRealized(tg *emit.Target, name string) bool {
 
 // LanguageOp is the IR's operation for each of the language's integer names.
 var LanguageOp = map[string]Op{"+": OAdd, "-": OSub, "*": OMul, "/": ODiv, "%": ORem,
-	"=": OEq, "<": OLt, "<=": OLe, ">": OGt, ">=": OGe,
+	"=": OEq, "!=": ONe, "<": OLt, "<=": OLe, ">": OGt, ">=": OGe,
 	"&": OAnd, "|": OOr, "⊕": OXor, "~": ONot, "<<": OShl, ">>": OShr, "mod": OMod}
 
 // via is the host operation a statement of o is computed by, where it is not

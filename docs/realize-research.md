@@ -73,5 +73,9 @@ loaded, and the corpus compared with each compiler in its own tree: **7 of 1,080
   ≠ as a relation of its formulas. **A statement for a derived relation**, `realize !=`, its set ¬ ∘ =, is what ADR 0088
   lacks; an amendment before Go's lines.
 
-**So item 5's step 1 is, in order**: the amendment for ≠; Go's `mod` by its definition and its alternatives; the float
+**The amendment is built** ([ADR 0224](decisions/0224-a-target-states-a-hosts-not-equal-the-one-derived-relation.md)):
+`!=` a name a target may realize, ¬ ∘ =, the IR's ONe; LLVM states `llvm.ne`. It was a gap of the LLVM family's already: a
+division guarded by `llvm.ne` was refused on windows, and is proven; 0 of 270 windows compiles differ.
+
+**So item 5's step 1 is, in order**: ~~the amendment for ≠~~; Go's `mod` by its definition and its alternatives; the float
 comparisons; then the 73 lines, byte-identical. The time limit stands: 2026-12-12.

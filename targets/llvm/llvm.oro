@@ -84,6 +84,8 @@ realize `*` = llvm.mul checked lang.mul_checked
 realize `/` = lang.div, llvm.sdiv, llvm.sdiv_natk, llvm.udiv_nat checked lang.div_checked
 realize `%` = lang.rem, llvm.srem, llvm.srem_natk, llvm.urem_nat
 realize `=` = llvm.eq, llvm.f_eq
+// ≠ = ¬ ∘ =, derived (ADR 0224): a guard by llvm.ne gives its arm what one by !(a == b) does
+realize `!=` = llvm.ne
 realize `<` = llvm.slt, llvm.f_lt
 realize `<=` = llvm.sle, llvm.f_le
 realize `>` = llvm.sgt, llvm.f_gt

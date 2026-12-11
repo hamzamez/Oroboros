@@ -2835,15 +2835,11 @@ func emptyProduct(t *core.Term) bool {
 }
 
 // UnitValue says a host statement's value is the unit and not an argument: a variadic
-// one's (spec/variadic.md §3), whose argument is the list, and one declared `()`, which
-// is what a host function that returns nothing is.
+// one's (spec/variadic.md §3), whose argument is the list. One declared `()` needs no rule:
+// its call has no result, and the value of none is the empty product, the unit (owedsweep).
 func (p Prim) UnitValue() bool {
-	return p.Kind == "stmt" && (p.Variadic || p.Result == core.UnitType && !PlantUnitIsArgument)
+	return p.Kind == "stmt" && p.Variadic
 }
-
-// PlantUnitIsArgument reads a statement declared `()` as its argument: in an arm's tail
-// the host's object then flows where the unit does (TestAHostStatementsUnit).
-var PlantUnitIsArgument bool
 
 // PlantRefByValue passes a struct under ref(x) by value: on i686 PtInRect's
 // rectangle then goes on the stack where its address is read

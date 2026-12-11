@@ -183,6 +183,28 @@ rung is decided by its own values, the kept call's numeral among them, so the ru
 the same with the fault on. ADR 0214's keeping requires its calls of one class, which may already imply all three; that is
 owed as a proof, or a program for each.
 
+## The five sole statements, read (2026-12-11)
+
+- **UnitIsArgument**, a statement declared `()` its argument where the rule is off: its call has no result, and the value of
+  none is the empty product, the unit, which is what `reflect` gives. The `()` half of `UnitValue` restated that the unit is the
+  empty product; deleted with its fault, the variadic half (a variadic statement's value is the unit, not its list) kept. A
+  join of `sort.Ints(b)` and `()` on Go compiled the same either way.
+- **StmtValueApart**, witnessed: a definition whose result is `out_println(sq(n))`, a value of ℤ, answers it to a caller that
+  divides it; with the fault the statement's value has a row of its own, the word, and the division is refused
+  (TestAStatementsValueInZIsItsArgumentsRow). The test the fault named prints in a `main` that answers ().
+- **CStmtUnconverted**, a value of U at a C function's narrow signed parameter converted at the call: with it off, the IR was
+  the same, the remainder `h % 100` of a value past the signed word already `int-of-u64` where it is made. A value is held as
+  its proven fact's representation where it is made (ADR 0079), and the parameter's range is owed, so nothing at the call is
+  left to convert. Deleted, its fault with it; the unsigned case (`CStmtUUnconverted`, S into a SIZE_T, converted up) is a
+  law of its own and stays.
+- **FnRegionUnworded**, witnessed: a table made and released in EnumWindows's λ, its size known at run time; with the fault
+  the size reaches VirtualAlloc's SIZE_T as the signed word, W5 (TestALambdasRegionIsWorded). The named test's table is the
+  caller's.
+- **TableInvariant**: its premise is WidthAtKeptCall's, a flow meeting two realizations of one table, so it joins the three.
+
+The owed list 8 → 4: TableInvariant, NumeralOnFixedLimbs, WidthAtKeptCall, WidthConflictUnseen, one law, a value's class
+agreeing across a kept call (ADR 0214), owed a proof or a program.
+
 ## Not reached in the experiment's time
 
 - **WidthAtKeptCall**: a kept function reads a table at its parameter's width, so a narrower argument is inlined (P4). It

@@ -1,41 +1,26 @@
 package main
 
 import (
-	"os"
-	"os/exec"
-	"path/filepath"
 	"testing"
+
+	"oroboros/ir"
 )
 
-// A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md), so the rung holds both in one row (finding 241). A `main` whose last statement
-// prints a value of ℤ returns that value; the rung gave the statement's value a row of its own, the word, and the JVM's printer
-// returned a BigInteger from a `long` function, which javac refused. The claim is that the program builds, so javac judges it. Its
-// operand is a parameter's: a closed one the evaluator folds exactly (ADR 0009, 0156), and nothing reaches the rung.
-func TestAStatementsValueIsItsArgumentsRow(t *testing.T) {
-	javac, err := exec.LookPath("javac")
-	if err != nil {
-		t.Skip("no javac")
+// A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md, finding 241), so the rung holds both in one row. A definition whose result is
+// `out_println(sq(n))`, a value of ℤ, answers that value, and its caller divides it: in one row it is ℤ, and the program
+// compiles. Planted: ir.PlantStmtValueApart gives the statement's value a row of its own, the word, and the caller's
+// division is refused as unproven inside the word (owedsweep-2026-12-10: TestAStatementsValueIsItsArgumentsRow's main
+// answers (), so it no longer saw the rule).
+func TestAStatementsValueInZIsItsArgumentsRow(t *testing.T) {
+	const src = "use java/System as sys\n\nfn sq(n ∈ Nat) (Nat) { n * n }\n\nfn show(n ∈ 1..2^41) (Nat) { sys.out_println(sq(n)) }\n\n" +
+		"export fn main(k ∈ 1..2) {\n    x = show(1099511627776 * k)\n    sys.out_println(x / 1099511627776)\n}\n"
+	if _, err := surfaceGen(t, "java", map[string]string{"p.oro": src}); err != nil {
+		t.Fatalf("a statement's value in ℤ, divided by its caller: want it compiled, got %v", err)
 	}
-	dir := t.TempDir()
-	src := filepath.Join(dir, "p.oro")
-	main := "export fn main(k ∈ 1..2) {\n    sys.out_println(sq(1099511627776 * k) / 1099511627776)\n}\n"
-	if err := os.WriteFile(src, []byte("use java/System as sys\n\nfn sq(n ∈ Nat) (Nat) { n * n }\n\n"+main), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	builds := func() error {
-		out := filepath.Join(dir, "Main.java")
-		if err := run("../../targets", src, "java", out, "Main", "../../lib", false, ""); err != nil {
-			t.Fatal(err)
-		}
-		c := exec.Command(javac, "-encoding", "UTF-8", "-d", filepath.Join(dir, "classes"), out)
-		b, err := c.CombinedOutput()
-		if err != nil {
-			t.Logf("%s", b)
-		}
-		return err
-	}
-	// the evaluator's main answers what its header says, (): no statement's value is its result
-	if err := builds(); err != nil {
-		t.Errorf("a main printing a value of ℤ last does not build on the JVM: %v", err)
+	ir.PlantStmtValueApart = true
+	_, err := surfaceGen(t, "java", map[string]string{"p.oro": src})
+	ir.PlantStmtValueApart = false
+	if err == nil {
+		t.Errorf("ir.PlantStmtValueApart: still compiled, so this test cannot see the statement's value in its argument's row")
 	}
 }

@@ -40,6 +40,20 @@ the trees have (frontresolve-2026-12-10); the loader's copy is deleted.
 The evaluator applies a static λ to sets already (`go.as(I, T ⊆ I)`, `errors.AsType(E)`, ADR 0063); a former is such a λ whose body
 is a host atom, `λĀ. host(template[spell(Ā)])`.
 
+## 2a. A program's set definitions are already eliminated, by the reader (found 2026-12-11)
+
+How the language evaluates a set definition today decides what "one evaluation" means for a target's. It is not the evaluator:
+J's reader eliminates a program's set definitions as it reads them (`core/jparse.go`'s `setDefs`, `setFns`), as eliminable
+definitions (Padoa): `set S = T` is unfolded where S is named, `set F(x̄) = e` at each application, F(ā) = e[ā/x̄], and a `pub`
+one across modules (`importSetFns`). A definition of the static level that is eliminable is evaluated by eliminating it, so the
+reader's unfolding is the language's evaluation of a set definition.
+
+A target's are eliminated by another procedure, the loader's δ to a fixed point over the glued target (`unfoldAliases`), and the
+two differ in one thing only, their scope: a target's set definitions span its files and its layers, which are glued after each
+file is read, as a `pub` one spans modules. So sub-step 1 is **a target's set definitions eliminated by the reader's rule, in the
+scope of the glued target**, the loader's δ deleted. The evaluator stages what is not eliminable: a static function applied to
+sets with a body that is no set term (`go.as`, a generic declaration), which step 3 reaches.
+
 ## 3. What stays
 
 - **The spelling homomorphism**, `ty`: the printers need a host spelling, and it is computed from the interpretation, wherever
@@ -52,9 +66,9 @@ is a host atom, `λĀ. host(template[spell(Ā)])`.
 ## 4. The order, and its gate
 
 Each sub-step byte-identical (ADR 0207's gate), each with its result:
-1. **The alias as a static binding.** `set S = T` read by the program reader and staged by the evaluator into `set{ty}`, the
-   loader's `aliasOf` and `unfoldAliases` deleted; their refusals (a cycle, a product, a host spelling written bare) the
-   evaluator's.
+1. **The alias eliminated by the reader's rule** (§2a): `set S = T` unfolded where it is named, as a program's is, in the scope of
+   the glued target; the loader's `aliasOf` and `unfoldAliases` deleted; their refusals (a cycle, a product, a host spelling
+   written bare) the reader's.
 2. **The host atom and the former as static values.** `host "…"` a primitive from a spelling to a set; a former a static λ. The
    loader's `parseType` and the reader's `hostSet` deleted.
 3. **The claim's arrow** as a static value, `claimSet` and its datum deleted.

@@ -362,7 +362,7 @@ func (w *words) declares(ty string) (int, bool) {
 	switch {
 	case w.isU(ty):
 		return upper, true
-	case ty == "int" || w.tg.ValueType(ty) == "int" || w.signedRange(ty) && !PlantCStmtUnconverted:
+	case ty == "int" || w.tg.ValueType(ty) == "int" || w.signedRange(ty):
 		return lower, true
 	}
 	return 0, false
@@ -561,9 +561,9 @@ func (w *words) stmt(s *Stmt) {
 				switch {
 				case p.CSym != "" && w.isU(ty) && !PlantCStmtUUnconverted:
 					s.Args[j] = w.conv(a, rowU, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
-				case p.CSym != "" && w.signedRange(ty) && !PlantCStmtUnconverted:
-					s.Args[j] = w.conv(a, rowS, true, fmt.Sprintf("argument %d of %s", j+1, s.Name))
 				}
+				// a C int's argument needs no conversion here: a value is held as its proven fact's representation where it
+				// is made (ADR 0079), and the parameter's range is owed, so a value proven in it is already the word's
 			default:
 				// §6's DECLARED POSITION, once (rows.go)
 				s.Args[j] = declared(w, a, ty, fmt.Sprintf("argument %d of %s", j+1, s.Name))
@@ -816,12 +816,6 @@ func (w *words) signedRange(ty string) bool {
 	lo, hi, ok := core.IntRangeBig(ty)
 	return ok && lo != nil && hi != nil && lo.Sign() < 0 && lo.Cmp(big.NewInt(w.tg.Word.Lo)) >= 0 && hi.Cmp(big.NewInt(w.tg.Word.Hi)) <= 0
 }
-
-// PlantCStmtUnconverted leaves an unsigned value unconverted at a C
-// function's narrow signed parameter, a `void` one's included, as before: W5
-// then refuses PostQuitMessage(w) with w proven in 0..99
-// (TestAWindowRunsItsMessageLoop).
-var PlantCStmtUnconverted bool
 
 // PlantCStmtUUnconverted leaves a value unconverted at a `void` C function's
 // unsigned parameter, as before: ι_S was stated there and ι_U was not, and W5

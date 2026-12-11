@@ -665,12 +665,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 		p.line("%s[0] = %s;", p.ref(s.Args[0]), p.ref(s.Args[1]))
 	case ir.OLoop:
 		p.loop(s)
-	case ir.OBuild:
-		p.build(s)
-	case ir.OBuildMap:
-		buf := s.Sub[0].Params[0]
-		p.line("final %s %s = new java.util.HashMap<>((int) %s);", p.tyOf(buf), p.name(buf), p.ref(s.Args[0]))
-		p.body(s, buf)
 	case ir.ONew:
 		p.newBuf(s, s.Res[0])
 	case ir.ONewMap:
@@ -947,11 +941,6 @@ const byCodePoint = "(java.util.Comparator<String>) ((String a$, String b$) -> {
 // array of references holds null, and the zero of ℤ is an integer (tables.md §14.3).
 const bigZero = "java.math.BigInteger.ZERO"
 
-func (p *printer) build(s *ir.Stmt) {
-	p.newBuf(s, s.Sub[0].Params[0])
-	p.body(s, s.Sub[0].Params[0])
-}
-
 // newBuf is a buffer's making, a build's or a statement's (spec/eval.md §7).
 func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
 	ty := p.tyOf(buf)
@@ -974,16 +963,6 @@ func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
 			p.line("java.util.Arrays.fill(%s, %s);", p.name(buf), bigZero)
 		}
 	}
-}
-
-func (p *printer) body(s *ir.Stmt, buf ir.V) {
-	if len(s.Res) == 1 && p.pl.YieldsOnly(s.Sub[0], buf) {
-		p.pl.Alias[s.Res[0]] = buf
-		p.with(nil, nil, func() { p.region(s.Sub[0], nil, false) })
-		return
-	}
-	dst, tys := p.declare(s.Res)
-	p.with(dst, tys, func() { p.region(s.Sub[0], nil, false) })
 }
 
 // tabulate fills a table by its rule. The fill index counts to n, which is

@@ -162,7 +162,14 @@ the outcomes (none lost), the proofs (consistent). Its run time on windows32 is 
   linearity, for the in-place binding the old pipeline made, and is deleted with its fault (the fault is the rule's absence,
   so the sweep's every test passing with it on is the deletion's check).
 
-The owed list 15 → 11.
+- **ClaimResultUndemanded**: a λ at WalkDir answering only `'none` is printed `return nil` in Go, Option(error)'s absent
+  point; with the fault `return 0` in a func returning error, a program Go refuses
+  (TestACallbacksNoneIsItsClaimsAbsentPoint).
+- **ScopeNoJoin**: its rule reads a `build` or `build-map` statement, which no compile writes: the evaluator's buffers are
+  `new` and `set`. The two operations were deleted from the IR with every rule over them
+  ([deadscope](deadscope-2026-12-11.md)), this fault with them.
+
+The owed list 15 → 9.
 
 ## Not reached in the experiment's time
 
@@ -180,11 +187,11 @@ The owed list 15 → 11.
 | compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset), −35 (the result's range stated once) |
 | test lines | four witness tests (+130), the witnesses table +6 |
 | refusals changed | none; windows32: `pe` newly emitted |
-| faults | the owed list 40 → 11 (15 on 12-10, then two witnessed, one moved, one deleted with its rule, 12-11): five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
+| faults | the owed list 40 → 9 (15 on 12-10, then three witnessed, one moved, two deleted with their rules, 12-11): five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed
 
-The 11 (15 on 12-10; SegmentsOverlap, SpecComputed and LatentUnread witnessed, LentPure deleted, 12-11): five kept as the only statement of their law, six unsound to lose, none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
+The 9 (15 on 12-10; SegmentsOverlap, SpecComputed, LatentUnread and ClaimResultUndemanded witnessed, LentPure and ScopeNoJoin deleted, 12-11): five kept as the only statement of their law, four unsound to lose (NumeralOnFixedLimbs, TermClosedCounted, WidthAtKeptCall, WidthConflictUnseen), none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
 - ~~`alloc`, `build` and `set`'s declared length postconditions, perhaps stated twice~~ done (2026-12-11): all three removed at
   once, a full check passed but for the pins of those three claims, emission byte-identical and every test, the book and

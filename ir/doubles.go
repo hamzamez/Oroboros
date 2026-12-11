@@ -948,7 +948,7 @@ func (d *doubles) hostDoubles() {
 					changed = from(body.Params, [][]V{s.Args}) || changed
 					changed = from(body.Params, exitsOf(body, TContinue)) || changed
 					changed = from(s.Res, exitsOf(body, TBreak)) || changed
-				case OIf, OBuild, OTabulate:
+				case OIf, OTabulate:
 					for _, sub := range s.Sub {
 						changed = from(s.Res, exitsOf(sub, TYield)) || changed
 					}
@@ -1450,26 +1450,6 @@ func (a *dfacts) stmt(s *Stmt) {
 		}
 	case OLoop:
 		a.loop(s)
-	case OBuild:
-		// A BUILD'S BUFFER BEGINS AS ZEROS, a table's zero on creation, and
-		// holds what its region stores: its table is the buffer the region
-		// yields.
-		fr := &dframe{}
-		a.stack = append(a.stack, fr)
-		for _, sub := range s.Sub {
-			for _, p := range sub.Params {
-				a.set(p, rv{})
-			}
-			a.region(sub)
-		}
-		a.stack = a.stack[:len(a.stack)-1]
-		for j, v := range s.Res {
-			if fr.hasY && j < len(fr.yld) {
-				a.set(v, fr.yld[j])
-			} else {
-				a.set(v, rvF64)
-			}
-		}
 	default:
 		if len(s.Sub) > 0 {
 			fr := &dframe{}

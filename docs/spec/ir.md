@@ -100,8 +100,10 @@ central.
 | `insert` | 2 + n → 1 | no | | a store into a live map buffer, n components of its value (maps.md §2.1) |
 | `if` | 1 → m | yes | 2 | a branch in value position, joined (§1.3) |
 | `loop` | n → m | as its body | 1 | the Elgot iterate of its body |
-| `build` | 1 → m | no | 1 | a scope with one fresh zero-filled buffer (ADR 0018, 0031) |
-| `build-map` | 1 → m | no | 1 | a scope with one fresh empty map buffer, of a capacity |
+| `new` | 1 → 1 | no | | a fresh zero-filled buffer of a length, the evaluator's (spec/eval.md §7), each `set` its next version |
+| `new-map` | 1 → 1 | no | | a fresh empty map buffer, of a capacity |
+| `freeze` | 1 → 1 | no | | the table a buffer holds, its storage the buffer's (ADR 0031) |
+| `copy-map` | 1 → 1 | no | | a map value's copy into a buffer, the host's clone (ADR 0216) |
 | `tabulate` | 1 → 1 | as its body | 1 | the table `Fin n → V` given by its rule: `alloc (table n f)` |
 | `fn τ` | 0 or 1 → 1 | yes | 1 | a λ the host applies during one call (ADR 0143), of callback type τ, its value second-class (W16): used once, as that call's argument. With an operand, `(fn τ %b REGION)`, a lending variant's λ (ADR 0171): its region's last parameter is the lent buffer %b, each exit hands that buffer's version first, and the call's first result b′ is its last version, one type with %b (W4, W5) |
 | `the τ` | 1 → 1 | yes | | ascription: the identity on ⟦τ⟧ (IR_A only, §7) |
@@ -133,7 +135,7 @@ A **region** is a list of parameters, a list of π-parameters (§6), a sequence 
 
 | terminator | meaning | allowed in |
 |---|---|---|
-| `yield v̄` | leave the region with v̄ | a function body, an `if` arm, a `build`'s or `tabulate`'s body |
+| `yield v̄` | leave the region with v̄ | a function body, an `if` arm, a `tabulate`'s body |
 | `break v̄` | leave the innermost loop with v̄: the left injection | a loop body |
 | `continue v̄` | go round the innermost loop with v̄: the right injection | a loop body |
 | `branch c R₁ R₂` | continue in R₁ if c, else in R₂. R₁ and R₂ end in terminators of the same kind | anywhere |
@@ -199,7 +201,7 @@ op       ::= (const LIT) | (global NAME)
            | (read %m %k) | (keys %m) | (set %b %i %x) | (insert %m %k %x)
            | (if %c region region)
            | (loop (init %a…) region)
-           | (build [STORE] %n region) | (build-map %n region) | (tabulate [STORE] %n region)
+           | (tabulate [STORE] %n region)
            | (the τ %a) | (require %c) | (assume %c) | (restrict %t %n)
 term     ::= (yield %a…) | (break %a…) | (continue %a…) | (branch %c region region)
 ARITH    ::= add | sub | mul | neg | div | rem
@@ -288,7 +290,6 @@ written or read, `map any any`.
 
 - `loop`'s region has one parameter per loop variable, and the `loop`'s operands are their initial
   values.
-- `build`'s and `build-map`'s region has one parameter, the buffer.
 - `tabulate`'s region has one parameter, the index.
 - An `if` arm, a `branch` arm and a function body have none. A function's parameters are the `func`'s.
 
@@ -339,9 +340,8 @@ a verifier, run after lowering and after every pass that rewrites the IR.
 - **W3 (terminators).**
   - `break` and `continue` appear only in a loop body's terminator tree: the body's own terminator,
     or recursively the arms of its `branch`es. Their target is that loop.
-  - `yield` appears only in a function body's or an `if`, `build`, `build-map` or `tabulate`
-    region's terminator tree.
-  - A region nested in an operation (`if`, `build`, `tabulate` and the rest) cannot `break` out of an
+  - `yield` appears only in a function body's or an `if` or `tabulate` region's terminator tree.
+  - A region nested in an operation (`if`, `loop`, `tabulate` and the rest) cannot `break` out of an
     enclosing loop (§1.3).
   - `unreachable` ends only a region whose last operation is a `call` of `abandon`, so control cannot
     fall out of it. It contributes no values to W4's arity or to its owner's results; a function body
@@ -379,7 +379,7 @@ a verifier, run after lowering and after every pass that rewrites the IR.
   primitive the target declares (ADR 0002).
 - **W11 (release).** A `call` of `release` on a table t (ADR 0096) frees t's storage, so it needs
   every reference to it dead, which the verifier re-derives independently of the pass that placed it:
-  - t is **owned**: a `build`, `tabulate` or array literal with its storage, a `the` of an owned value,
+  - t is **owned**: a `new`, `tabulate` or array literal with its storage, a `the` of an owned value,
     or a parameter or result every one of whose incoming values is owned and moved in, moved once,
     with no loop between its definition and that move; a struct's table field is moved into its
     `cell-ref` and out at the cell's one `cell-get` of that leaf, in the same region, where the cell
@@ -389,12 +389,8 @@ a verifier, run after lowering and after every pass that rewrites the IR.
     it in an enclosing region, and the release is not inside a loop that t's definition is outside of;
   - **at most one release of t on every path**.
 
-  And `release(p, n, w)` right after a `build` whose storage is p, the build's buffer frozen into
-  none of its results (gauntlet-2026-11-16): a buffer whose scope's value holds no member of own(b),
-  the least set holding the region's buffer and closed under every result that is a buffer or a
-  table derived from a member (by position through a loop, an `if` and a nested build). The verifier
-  re-derives own(b) and requires the release's (n, w) to be p's allocation's, and p named by
-  nothing but the build and the release.
+  (A release right after a `build` scope whose buffer no result froze, gauntlet-2026-11-16, went with
+  the scope: a buffer is `new`'s, and its death is the table's.)
 - **W12 (reuse).** A `call` of `reuse(tok, n, w)` takes a dead table's region as the storage of a new
   table of n elements of w bytes (ADR 0096's reuse), and the verifier re-derives it:
   - n and w are static, and tok is **null**, or **the storage of a table of the same size** (n·w + 8
@@ -604,10 +600,11 @@ if ⟦c⟧ = true and R₂'s otherwise.
   where ⊙ is Kleisli composition and η the unit. That is the least solution of L4, which exists by
   Kleene's theorem because composition is continuous. Termination (sct) is a separate proof that
   f†(ā) ≠ ⊥ for every ā.
-- **`build n R`** allocates a buffer of length n, zero-filled (tables.md §14.3), binds it to R's
-  parameter, and runs R to its `yield`, whose values are the results. A buffer among them is frozen:
-  it is from then on an `(array τ)` (ADR 0031). **`build-map`** is the same for an empty map of
-  capacity n (maps.md §6).
+- **`new n`** allocates a buffer of length n, zero-filled (tables.md §14.3); each `set` is its next
+  version, and `freeze` the table it holds, from then on an `(array τ)` (ADR 0031); **`new-map`** is
+  the same for an empty map of capacity n (maps.md §6). (`build n R` and `build-map n R`, a scope
+  whose region's parameter was the buffer, were the old lowering's; no compile has written them since
+  the evaluator, and they were deleted, owedsweep-2026-12-10.)
 - **`tabulate n R`** is the table i ↦ ⟦R⟧(i) on Fin n (L11).
 - **`read m k`** is (0, m(k)) when k ∈ dom m, and (1, ⊤) otherwise, where ⊤ is a value of V the
   program cannot observe (maps.md: the payload is read only under tag 0).

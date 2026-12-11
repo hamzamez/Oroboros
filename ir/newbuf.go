@@ -45,7 +45,7 @@ func bufRoots(f *Func) func(V) V {
 			switch s.Op {
 			case OSet, OInsert, OFreeze, OThe:
 				joins(s.Res, s.Args[:1])
-			case OIf, OBuild, OBuildMap:
+			case OIf:
 				for _, sub := range s.Sub {
 					for _, e := range exitsOf(sub, TYield) {
 						joins(s.Res, e)
@@ -79,12 +79,18 @@ func bufRoots(f *Func) func(V) V {
 	return root
 }
 
-// hostWritesTo is what hosts may have stored into the buffer b begins, wherever the function calls them.
+// hostWritesTo is what hosts may have stored into the buffer b begins, wherever the function calls them: at any depth of the
+// region tree, a branch's arms included, which are no statement's (p8-2026-11-15: a buffer written by a call in a `branch` arm
+// was read as its zero fill, windows' repair writing through a kept `put` in every arm of its automaton).
 func (a *intervals) hostWritesTo(b V) (iv, bool) {
 	if a.roots == nil {
 		a.roots = bufRoots(a.f)
 		a.written = map[V]iv{}
-		a.f.Walk(func(r *Region) {
+		walk := a.f.Walk
+		if PlantWritesNoBranch {
+			walk = a.f.walkNoArms
+		}
+		walk(func(r *Region) {
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
 				if s.Op != OCall {
@@ -128,4 +134,22 @@ func after(f *Func, s *Stmt) []Stmt {
 		}
 	})
 	return out
+}
+
+// PlantWritesNoBranch walks statements' regions only, a branch's arms unvisited: TestABranchArmsWriteIsSeen must then see a
+// host's write in an arm read as the zero fill.
+var PlantWritesNoBranch bool
+
+// walkNoArms is Walk without a branch's arms, PlantWritesNoBranch's walk.
+func (f *Func) walkNoArms(visit func(r *Region)) {
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		visit(r)
+		for i := range r.Stmts {
+			for _, s := range r.Stmts[i].Sub {
+				walk(s)
+			}
+		}
+	}
+	walk(f.Body)
 }

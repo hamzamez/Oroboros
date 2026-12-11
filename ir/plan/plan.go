@@ -440,7 +440,7 @@ func (p *Plan) liveIn(s *ir.Stmt, uses []int) bool {
 		if !p.PureRegion(s.Sub[0]) || !p.PureRegion(s.Sub[1]) {
 			return true
 		}
-	case ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet, ir.ONew, ir.ONewMap:
+	case ir.OLoop, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet, ir.ONew, ir.ONewMap:
 		return true
 	case ir.OCall:
 		if p.CallEffect(s) {
@@ -464,7 +464,7 @@ func (p *Plan) PureRegion(r *ir.Region) bool {
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
 		switch s.Op {
-		case ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet, ir.ONew, ir.ONewMap:
+		case ir.OLoop, ir.OTabulate, ir.OSet, ir.OInsert, ir.OCellSet, ir.ONew, ir.ONewMap:
 			return false
 		case ir.OCall:
 			if p.CallEffect(s) {
@@ -681,15 +681,12 @@ func (p *Plan) decideReuse(s *ir.Stmt, out *Loop) {
 			for _, v := range b.Res {
 				defs[v] = b
 			}
-			if b.Op == ir.OBuild && len(b.Res) == 1 {
-				builds[b.Res[0]] = b
-			}
 		}
 	})
 	// THE EVALUATOR'S TABLE IS A BUFFER (spec/eval.md §7): `new` its birth, each `set` its next version, `freeze` the table,
 	// one storage throughout; so a frozen table is the build of the `new` its set chain starts at, and Rule R reads it as one
 	// (the theories by the evaluator, 5(e2), had lost the spare: a limb loop allocated at every iteration, irtext's emit tests).
-	// PlantNewNoSpare reads a build alone, as before.
+	// PlantNewNoSpare reads none, the IR's `build` scope having been the only origin before (deleted, written by no compile).
 	if !PlantNewNoSpare {
 		origin := bufferOrigins(p.F, defs)
 		for v, d := range defs {
@@ -1091,7 +1088,7 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		}
 		effect := func(s *ir.Stmt) bool {
 			switch s.Op {
-			case ir.OSet, ir.OInsert, ir.OLoop, ir.OBuild, ir.OBuildMap, ir.OTabulate, ir.OCellSet, ir.ONew, ir.ONewMap:
+			case ir.OSet, ir.OInsert, ir.OLoop, ir.OTabulate, ir.OCellSet, ir.ONew, ir.ONewMap:
 				return true
 			case ir.OCall:
 				return p.CallEffect(s)

@@ -247,7 +247,7 @@ func (x *prover) lengths() {
 						}
 					}
 					x.oneLen(s, TBreak, own)
-				case OIf, OBuild:
+				case OIf:
 					x.oneLen(s, TYield, own)
 				case OCall:
 					// A CALL'S BUFFER RESULT HAS ITS ARGUMENT'S LENGTH WHERE THE CALL WRITES IT IN PLACE: a program's lending call
@@ -305,7 +305,7 @@ func (x *prover) lengths() {
 							check(v, e[k])
 						}
 					}
-				case OIf, OBuild:
+				case OIf:
 					if PlantArmLengthUnchecked {
 						continue
 					}

@@ -213,10 +213,6 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 			case ONew, ONewMap:
 			case OFreeze, OCopyMap:
 				union(s.Res[0], s.Args[0])
-			case OBuild:
-				exits(s.Sub[0], TYield, s.Res)
-			case OBuildMap:
-				exits(s.Sub[0], TYield, s.Res)
 			default:
 				// a host's parameter or result, a callback's, a struct's field, a map's
 				// key list, a comparison of two tables: its representation is another's

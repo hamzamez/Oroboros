@@ -880,13 +880,6 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		p.region(body, exits{brk: &target{slots: s.Res, label: exit}, cont: &target{slots: body.Params, label: head}})
 		p.label(exit)
 		p.load(s.Res)
-	case ir.OBuild:
-		buf := s.Sub[0].Params[0]
-		p.names[buf] = p.table(buf, p.as(s.Args[0], "i64"), s.Store)
-		done := p.fresh("built")
-		p.region(s.Sub[0], inner(x, &target{slots: s.Res, label: done}))
-		p.label(done)
-		p.load(s.Res)
 	case ir.ONew:
 		p.names[s.Res[0]] = p.table(s.Res[0], p.as(s.Args[0], "i64"), s.Store)
 	case ir.OFreeze:

@@ -1274,27 +1274,6 @@ func (a *intervals) stmt(s *Stmt) {
 		default:
 			a.never(s.Res) // neither arm yields: the join of no exits
 		}
-	case OBuild:
-		body := s.Sub[0]
-		ln := meetIV(args[0].v, rangeIV(0, a.maxLen))
-		el := exactIV(0) // zero-filled (tables.md §14.3)
-		// A HOST THAT WRITES THE BUFFER IN PLACE (ADR 0070) stores elements the
-		// stores in this λ do not show: the in-place component is the argument's
-		// own value, so its fact is this one. Its stores are held to its
-		// parameter's declared element set (the declaration is written against
-		// the host, ADR 0022), which joins the zero fill. Without it a
-		// buffer a host filled was read as all zeros (ADR 0084's build: a fresh
-		// `out` region filled by os.ReadAt), and JavaScript's 32-bit `|` was
-		// chosen for a value past 2³².
-		if w, ok := a.hostWrites(body); ok {
-			el = joinIV(el, w)
-		}
-		a.fs[body.Params[0]] = fact{v: ivTop, hasLn: true, ln: ln, hasEl: true, el: el}
-		if y, ok := a.region(body); ok {
-			a.set(s.Res, y)
-		} else {
-			a.never(s.Res)
-		}
 	case OZero:
 		// a slot no constructor selected, which nothing reads (Theorem R): a table of no elements, the join's unit
 		if core.ArrayElem(a.f.Types[s.Res[0]]) != "" {
@@ -1312,13 +1291,6 @@ func (a *intervals) stmt(s *Stmt) {
 		one(fact{v: ivTop, el: ivBot, hasEl: true}) // empty: no cells
 	case OFreeze, OCopyMap: // a copy holds what its source holds
 		one(args[0])
-	case OBuildMap:
-		a.fs[s.Sub[0].Params[0]] = fact{v: ivTop, el: ivBot, hasEl: true} // empty: no cells
-		if y, ok := a.region(s.Sub[0]); ok {
-			a.set(s.Res, y)
-		} else {
-			a.never(s.Res)
-		}
 	case OTabulate:
 		body := s.Sub[0]
 		n := meetIV(args[0].v, rangeIV(0, a.maxLen))
@@ -3340,65 +3312,6 @@ func (a *intervals) exitsNarrow(r *Region, contRecv, yieldRecv []iv) {
 		}
 	}
 }
-
-// hostWrites is the join of the element sets a host may store into a buffer
-// in r, at any depth: for each impure call taking a buffer, its parameter's
-// declared element set there (⊤ when none is declared). A pure call observes
-// and writes nothing (ADR 0069). ok is false when no call writes.
-func (a *intervals) hostWrites(r *Region) (iv, bool) {
-	out, any := ivBot, false
-	if r == nil {
-		return out, false
-	}
-	for i := range r.Stmts {
-		s := &r.Stmts[i]
-		if s.Op == OCall {
-			p, known := a.tg.Prims[s.Name]
-			if !known || !p.Pure {
-				for j, x := range s.Args {
-					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") {
-						continue
-					}
-					// A LENT BUFFER is written by the λ, not the host (lend.go):
-					// its stores are the region's, analysed there, and the
-					// call's b′ is its fixpoint; the host writes none of it
-					if known && p.LendOf != "" && j == p.LendArg {
-						continue
-					}
-					el := ivTop
-					if known && j < len(p.Args) {
-						if d := a.declared(p.Args[j]); d.hasEl {
-							el = d.el
-						}
-					}
-					out, any = joinIV(out, el), true
-				}
-			}
-		}
-		for _, sub := range s.Sub {
-			if w, ok := a.hostWrites(sub); ok {
-				out, any = joinIV(out, w), true
-			}
-		}
-	}
-	// AND A BRANCH'S ARMS, which are no statement's: "at any depth" is the
-	// region tree, terminators included. A buffer written by a call in a
-	// `branch` arm was read as its zero fill (p8-2026-11-15: windows' repair,
-	// writing through a kept `put` in every arm of its automaton).
-	if r.T == TBranch && !PlantWritesNoBranch {
-		for _, arm := range []*Region{r.Then, r.Else} {
-			if w, ok := a.hostWrites(arm); ok {
-				out, any = joinIV(out, w), true
-			}
-		}
-	}
-	return out, any
-}
-
-// PlantWritesNoBranch restores the walk that shipped, statements' regions
-// only: TestABranchArmsWriteIsSeen must then see a host's write in an arm
-// read as the zero fill.
-var PlantWritesNoBranch bool
 
 // PlantLoopThresholdFault widens every loop up to the function's thresholds,
 // as before per-loop thresholds: the length of a table without its trailing zeros is

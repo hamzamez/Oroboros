@@ -283,7 +283,7 @@ func (pr *printer) op(s *Stmt) []string {
 		return wrap("(if "+pr.vs(s.Args), append(pr.region(s.Sub[0]), pr.region(s.Sub[1])...))
 	case OLoop:
 		return wrap("(loop (init"+lead([]string{pr.vs(s.Args)})+")", pr.region(s.Sub[0]))
-	case OBuild, OBuildMap, OTabulate:
+	case OTabulate:
 		return wrap("("+name+pr.store(s)+" "+pr.vs(s.Args), pr.region(s.Sub[0]))
 	case OFn:
 		// a λ during a call, (fn τ REGION): its callback type, then its body;

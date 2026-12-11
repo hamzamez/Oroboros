@@ -290,23 +290,6 @@ func (g *llvm) stmt(s *ir.Stmt, x exits) {
 		g.alias[s.Res[0]] = s.Args[0]
 	case ir.OLen:
 		g.emit("%s = load i64, ptr %s", res(), arg(0))
-	case ir.OBuild:
-		_, _, size := elem(g.f.Types[s.Res[0]])
-		bytes := g.fresh("%n")
-		g.emit("%s = mul nuw nsw i64 %s, %d", bytes, arg(0), size)
-		tot := g.fresh("%n")
-		g.emit("%s = add nuw nsw i64 %s, 8", tot, bytes)
-		p := g.fresh("%a")
-		g.emit("%s = call ptr @VirtualAlloc(ptr null, i64 %s, i32 12288, i32 4)", p, tot)
-		g.emit("store i64 %s, ptr %s", arg(0), p)
-		body := s.Sub[0]
-		g.alias[body.Params[0]] = 0 // replaced below
-		delete(g.alias, body.Params[0])
-		g.emit("%s = getelementptr i8, ptr %s, i64 0", g.val(body.Params[0]), p)
-		join := g.fresh("built")
-		g.region(body, exits{yield: &target{slots: s.Res, label: join}, brk: x.brk, cont: x.cont})
-		g.label(join)
-		g.load(s.Res)
 	case ir.OIf:
 		th, el, join := g.fresh("ifthen"), g.fresh("ifelse"), g.fresh("ifjoin")
 		g.emit("br i1 %s, label %%%s, label %%%s", arg(0), th, el)
@@ -495,14 +478,6 @@ func (g *cprint) stmt(s *ir.Stmt, x cexits) {
 		g.alias[s.Res[0]] = s.Args[0]
 	case ir.OLen:
 		g.emit("%s = *(int64_t *)%s;", res(), arg(0))
-	case ir.OBuild:
-		_, _, size := elem(g.f.Types[s.Res[0]])
-		body := s.Sub[0]
-		g.emit("%s = (char *)VirtualAlloc(0, (size_t)(%s * %d + 8), 0x3000, 4);", g.val(body.Params[0]), arg(0), size)
-		g.emit("*(int64_t *)%s = %s;", g.val(body.Params[0]), arg(0))
-		join := g.fresh("built")
-		g.region(body, cexits{yield: &ctarget{vars: s.Res, label: join}, brk: x.brk, cont: x.cont})
-		g.emit("%s:;", join)
 	case ir.OIf:
 		join := g.fresh("ifjoin")
 		y := &ctarget{vars: s.Res, label: join}

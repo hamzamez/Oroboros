@@ -290,14 +290,6 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				region(sub)
 			}
 			switch {
-			case s.Op == OBuildMap && len(s.Args) == 1 && wide(s.Sub[0].Params[0]):
-				// build-map(c){m. B} ↦ build(cells_w(c, w)){t. h(B)}
-				var w V
-				out, w = konst(out, stride(s.Sub[0].Params[0]))
-				cells := fresh("int")
-				out = call(out, "mapw-cells", []V{s.Args[0], w}, []V{cells})
-				s.Op, s.Args = OBuild, []V{cells}
-				out = append(out, s)
 			case s.Op == OCopyMap:
 				// copy-map(m) ↦ the table of its cells copied, and a string key's String with it (ADR 0216)
 				at := len(out)
@@ -393,13 +385,6 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 				var w V
 				out, w = konst(out, stride(s.Args[0]))
 				out = call(out, "mapw-size", []V{s.Args[0], w}, s.Res)
-			case s.Op == OBuildMap && len(s.Args) == 1:
-				// build-map(c){m. B} ↦ build(cells(c)){t. h(B)}
-				cells := V(len(f.Types))
-				f.Types = append(f.Types, "int")
-				out = inline(out, "build-map", s.Args, []V{cells})
-				s.Op, s.Args = OBuild, []V{cells}
-				out = append(out, s)
 			case s.Op == OInsert:
 				var v V
 				out, v = asCell(out, valueType(s.Args[0], 0), s.Args[2])

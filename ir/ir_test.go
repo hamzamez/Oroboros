@@ -353,30 +353,30 @@ func TestPlantedFaults(t *testing.T) {
 }
 
 // TestPlantedLinearityFaults: W7 on hand-written IR, which also exercises the
-// reader. Each program is first shown to verify without its fault.
+// reader. Each program is first shown to verify without its fault. The buffer
+// is the evaluator's, `new` its birth and `freeze` its table (the IR's `build`
+// scope, written by no compile, deleted).
 func TestPlantedLinearityFaults(t *testing.T) {
 	tg, _ := compile(t, "examples/native/dot.oro", "go")
 	const good = `(ir 1 (target go) (stage A)
-  (ops const set build loop yield break continue branch ge add)
+  (ops const set new freeze loop yield break continue branch ge add)
   (func f (params (%0 int)) (results (array int))
     (region
       (val (%1 int) (const 0))
-      (val (%2 (array int))
-        (build %0
-          (region (params (%3 (buffer int)))
-            (val (%4 (buffer int))
-              (loop (init %3 %1)
-                (region (params (%5 (buffer int)) (%6 int))
-                  (val (%7 bool) (ge %6 %0))
-                  (branch %7
-                    (region (break %5))
-                    (region
-                      (val (%8 (buffer int)) (set %5 %6 %6))
-                      (val (%9 int) (const 1))
-                      (val (%10 int) (add %6 %9))
-                      (continue %8 %10))))))
-            (yield %4))))
-      (yield %2))))`
+      (val (%2 (buffer int)) (new %0))
+      (val (%3 (buffer int))
+        (loop (init %2 %1)
+          (region (params (%4 (buffer int)) (%5 int))
+            (val (%6 bool) (ge %5 %0))
+            (branch %6
+              (region (break %4))
+              (region
+                (val (%7 (buffer int)) (set %4 %5 %5))
+                (val (%8 int) (const 1))
+                (val (%9 int) (add %5 %8))
+                (continue %7 %9))))))
+      (val (%10 (array int)) (freeze %3))
+      (yield %10))))`
 	check := func(src string) error {
 		p, err := Read(src)
 		if err != nil {
@@ -388,11 +388,11 @@ func TestPlantedLinearityFaults(t *testing.T) {
 		t.Fatalf("the unplanted program does not verify: %v", err)
 	}
 	for _, c := range []struct{ name, from, to, rule string }{
-		{"a store into a buffer already consumed", "(set %5 %6 %6)", "(set %3 %6 %6)", "W7"},
-		{"a buffer consumed twice on one path", "(continue %8 %10)", "(continue %5 %10)", "W7"},
-		{"a use outside its scope: the build's result inside its own scope", "(val (%8 (buffer int)) (set %5 %6 %6))", "(val (%8 (buffer int)) (set %2 %6 %6))", "W2"},
-		{"a store into a frozen table (ADR 0031)", "      (yield %2))))", "      (val (%11 (array int)) (set %2 %1 %1))\n      (yield %2))))", "W7"},
-		{"break from an if arm", "(region (break %5))", "(region (val (%11 int) (if %7 (region (break %6)) (region (yield %6)))) (break %5))", "W3"},
+		{"a store into a buffer already consumed", "(set %4 %5 %5)", "(set %2 %5 %5)", "W7"},
+		{"a buffer consumed twice on one path", "(continue %7 %9)", "(continue %4 %9)", "W7"},
+		{"a use outside its scope: the frozen table inside the loop that makes it", "(val (%7 (buffer int)) (set %4 %5 %5))", "(val (%7 (buffer int)) (set %10 %5 %5))", "W2"},
+		{"a store into a frozen table (ADR 0031)", "      (yield %10))))", "      (val (%11 (array int)) (set %10 %1 %1))\n      (yield %10))))", "W7"},
+		{"break from an if arm", "(region (break %4))", "(region (val (%11 int) (if %6 (region (break %5)) (region (yield %5)))) (break %4))", "W3"},
 		{"an operation missing from the header", "(ops const set", "(ops set", "W10"},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -416,27 +416,25 @@ func TestLinearityAcrossIterations(t *testing.T) {
 	tg, _ := compile(t, "examples/native/dot.oro", "go")
 	prog := func(breakArm, contArm string) string {
 		return `(ir 1 (target go) (stage A)
-  (ops const set build loop yield break continue branch ge add)
+  (ops const set new freeze loop yield break continue branch ge add)
   (func g (params (%0 int)) (results (array int))
     (region
       (val (%1 int) (const 0))
-      (val (%2 (array int))
-        (build %0
-          (region (params (%3 (buffer int)))
-            (val (%4 (buffer int))
-              (loop (init %1)
-                (region (params (%5 int))
-                  (val (%6 bool) (ge %5 %0))
-                  (branch %6
-                    (region ` + breakArm + `)
-                    (region ` + contArm + `)))))
-            (yield %4))))
-      (yield %2))))`
+      (val (%2 (buffer int)) (new %0))
+      (val (%3 (buffer int))
+        (loop (init %1)
+          (region (params (%4 int))
+            (val (%5 bool) (ge %4 %0))
+            (branch %5
+              (region ` + breakArm + `)
+              (region ` + contArm + `)))))
+      (val (%6 (array int)) (freeze %3))
+      (yield %6))))`
 	}
-	onBreak := prog(`(val (%7 (buffer int)) (set %3 %5 %5)) (break %7)`,
-		`(val (%8 int) (const 1)) (val (%9 int) (add %5 %8)) (continue %9)`)
-	onContinue := prog(`(break %3)`,
-		`(val (%7 (buffer int)) (set %3 %5 %5)) (val (%8 int) (const 1)) (val (%9 int) (add %5 %8)) (continue %9)`)
+	onBreak := prog(`(val (%7 (buffer int)) (set %2 %4 %4)) (break %7)`,
+		`(val (%8 int) (const 1)) (val (%9 int) (add %4 %8)) (continue %9)`)
+	onContinue := prog(`(break %2)`,
+		`(val (%7 (buffer int)) (set %2 %4 %4)) (val (%8 int) (const 1)) (val (%9 int) (add %4 %8)) (continue %9)`)
 	p, err := Read(onBreak)
 	if err != nil {
 		t.Fatal(err)

@@ -926,7 +926,7 @@ var sigma = map[Op][2]int{
 	OEq: {2, 1}, ONe: {2, 1}, OLt: {2, 1}, OLe: {2, 1}, OGt: {2, 1}, OGe: {2, 1},
 	OIndex: {2, 1}, OLen: {1, 1}, OArray: {-1, 1}, OMap: {-1, 1}, ORead: {2, -1},
 	OKeys: {1, 1}, OSet: {3, 1}, OInsert: {-1, 1},
-	OIf: {1, -1}, OLoop: {-1, -1}, OBuild: {1, -1}, OBuildMap: {1, -1}, OTabulate: {1, 1},
+	OIf: {1, -1}, OLoop: {-1, -1}, OTabulate: {1, 1},
 	OThe: {1, 1}, ORequire: {-1, 0},
 	ORestrict: {2, 1}, OAssume: {1, 0}, OZero: {0, 1},
 	OCellRef: {-1, 1}, OCellFresh: {0, 1}, OCellGet: {1, 1}, OStorage: {1, 1},
@@ -934,7 +934,7 @@ var sigma = map[Op][2]int{
 	ONew: {1, 1}, ONewMap: {1, 1}, OFreeze: {1, 1}, OCopyMap: {1, 1},
 }
 
-var subs = map[Op]int{OIf: 2, OLoop: 1, OBuild: 1, OBuildMap: 1, OTabulate: 1, OFn: 1}
+var subs = map[Op]int{OIf: 2, OLoop: 1, OTabulate: 1, OFn: 1}
 
 func (v *verifier) stmt(s *Stmt) {
 	where := "(" + s.Op.String() + " …)"
@@ -944,7 +944,7 @@ func (v *verifier) stmt(s *Stmt) {
 	// A TABLE'S STORAGE (ADR 0092): one pointer, used by a statement that makes
 	// a table.
 	if len(s.Store) > 0 {
-		if len(s.Store) != 1 || (s.Op != OBuild && s.Op != ONew && s.Op != OTabulate && s.Op != OArray) {
+		if len(s.Store) != 1 || (s.Op != ONew && s.Op != OTabulate && s.Op != OArray) {
 			v.add("W4: %s takes no storage", where)
 		}
 		for _, a := range s.Store {
@@ -1089,7 +1089,7 @@ func (v *verifier) stmt(s *Stmt) {
 		for i, sub := range s.Sub {
 			v.results(v.region(sub, ctx{kind: kArm, guard: s.Args[0], side: i == 0, guarded: true}), s.Res, where)
 		}
-	case OBuild, OBuildMap, OTabulate:
+	case OTabulate:
 		body := s.Sub[0]
 		if len(body.Params) != 1 {
 			v.add("W4: %s's region has %d parameters, not 1", where, len(body.Params))
@@ -1255,7 +1255,7 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 			a := l.region(s.Sub[0], copySet(consumed), loop)
 			b := l.region(s.Sub[1], copySet(consumed), loop)
 			consumed = union(a, b)
-		case OBuild, OBuildMap, OTabulate:
+		case OTabulate:
 			consumed = l.region(s.Sub[0], copySet(consumed), loop)
 		}
 	}

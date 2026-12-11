@@ -531,18 +531,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 		p.line("%s = %s;", p.name(s.Args[0]), p.ref(s.Args[1]))
 	case ir.OLoop:
 		p.loop(s)
-	case ir.OBuild:
-		p.build(s)
-	case ir.OBuildMap:
-		// A plain object; the capacity is the declaration four targets agree on,
-		// and this host has none to give (maps.md §6).
-		buf := s.Sub[0].Params[0]
-		if p.keyedByStrings(buf) {
-			p.line("const %s = new Map();", p.name(buf))
-		} else {
-			p.line("const %s = {};", p.name(buf))
-		}
-		p.body(s, buf)
 	case ir.ONew:
 		if sp, ok := p.spare[s]; ok {
 			p.line("%s.fill(%s);", sp, p.zeroElem(s.Res[0]))
@@ -737,31 +725,6 @@ func (p *printer) newTable(v ir.V, n string) string {
 		return "new " + ta + "(" + n + ")"
 	}
 	return "new Array(" + n + ").fill(" + p.zeroElem(v) + ")"
-}
-
-func (p *printer) build(s *ir.Stmt) {
-	buf := s.Sub[0].Params[0]
-	if sp, ok := p.spare[s]; ok {
-		// A back-edge build writes into its loop's spare; `fill(0)` restores the
-		// zero fill (tables.md §14.3) and keeps the array packed.
-		p.line("%s.fill(%s);", sp, p.zeroElem(buf))
-		p.line("const %s = %s;", p.name(buf), sp)
-	} else {
-		p.line("const %s = %s;", p.name(buf), p.newTable(buf, p.ref(s.Args[0])))
-	}
-	p.body(s, buf)
-}
-
-// body prints a scope's region: a scope whose every yield is its buffer IS
-// its buffer (ADR 0031's freeze copies nothing).
-func (p *printer) body(s *ir.Stmt, buf ir.V) {
-	if len(s.Res) == 1 && p.pl.YieldsOnly(s.Sub[0], buf) {
-		p.pl.Alias[s.Res[0]] = buf
-		p.with(nil, func() { p.region(s.Sub[0], nil, false) })
-		return
-	}
-	dst := p.declare(s.Res)
-	p.with(dst, func() { p.region(s.Sub[0], nil, false) })
 }
 
 func (p *printer) tabulate(s *ir.Stmt) {

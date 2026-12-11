@@ -578,7 +578,7 @@ func (g *bigs) collect(sig *core.Sig) {
 				if g.bigType(s.Type) && (!g.heldInE(s.Args[0]) || PlantAscriptionDemands) {
 					g.dem[s.Args[0]] = true
 				}
-			case s.Op == OIf && len(s.Sub) == 2, isScope(s):
+			case s.Op == OIf && len(s.Sub) == 2:
 				for j, v := range s.Res {
 					var in []V
 					for _, sub := range s.Sub {
@@ -1428,13 +1428,6 @@ func (g *bigs) stmt(s *Stmt) {
 		g.loopParams = append(g.loopParams, body.Params)
 		g.region(body, recv)
 		g.loopParams = g.loopParams[:len(g.loopParams)-1]
-	case isScope(s):
-		for k, a := range s.Args {
-			s.Args[k] = g.word(a, "a table's size")
-		}
-		recv := g.recvOf(s.Res)
-		g.stmts = append(g.stmts, *s)
-		g.region(s.Sub[0], recv)
 	case (s.Op == OSet || s.Op == OIndex || s.Op == OArray || s.Op == OTabulate) && g.exactTable(s):
 		g.tableStmt(s)
 	default:
@@ -1451,17 +1444,6 @@ func (g *bigs) stmt(s *Stmt) {
 		}
 	}
 }
-
-// isScope says s is a buffer's or a map's scope, whose value is what its body yields: a
-// join of one branch, as an `if`'s is of two. Read as a word's position, a product past the
-// word that a program computes inside a scope was refused as the scope's result
-// (TestAScopesValueIsAJoinOfTheRung).
-func isScope(s *Stmt) bool {
-	return (s.Op == OBuild || s.Op == OBuildMap) && len(s.Sub) == 1 && !PlantScopeNoJoin
-}
-
-// PlantScopeNoJoin reads a scope's value as a word's (TestAScopesValueIsAJoinOfTheRung).
-var PlantScopeNoJoin bool
 
 // exactEps says t is a table whose elements are held exactly.
 func (g *bigs) exactEps(t V) bool {

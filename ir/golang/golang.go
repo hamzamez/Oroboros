@@ -934,8 +934,6 @@ func (p *printer) stmt(s *ir.Stmt) {
 		p.loop(s)
 	case ir.OFn:
 		p.fnLit(s)
-	case ir.OBuild, ir.OBuildMap:
-		p.build(s)
 	case ir.ONew:
 		p.newBuf(s, s.Res[0])
 	case ir.ONewMap:
@@ -1221,20 +1219,6 @@ func (p *printer) ifOp(s *ir.Stmt) {
 	p.line("}")
 }
 
-func (p *printer) build(s *ir.Stmt) {
-	buf := s.Sub[0].Params[0]
-	if sp, ok := p.spare[s]; ok {
-		// A back-edge build writes into its loop's spare, cleared because a
-		// build zero-fills (tables.md §14.3) and the program may rely on it.
-		p.line("clear(%s)", sp)
-		p.line("%s := %s", p.name(buf), sp)
-	} else {
-		p.make(s, buf)
-	}
-	p.zeros(s, buf)
-	p.buildBody(s, buf)
-}
-
 // newBuf is a buffer's statement (spec/eval.md §7).
 func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
 	if sp, ok := p.spare[s]; ok {
@@ -1265,19 +1249,6 @@ func (p *printer) zeros(s *ir.Stmt, buf ir.V) {
 		p.ind--
 		p.line("}")
 	}
-}
-
-func (p *printer) buildBody(s *ir.Stmt, buf ir.V) {
-	body := s.Sub[0]
-	// A build whose every yield is its own buffer IS that buffer (ADR 0031's
-	// freeze copies nothing).
-	if len(s.Res) == 1 && p.pl.YieldsOnly(body, buf) {
-		p.pl.Alias[s.Res[0]] = buf
-		p.with(nil, func() { p.region(body, nil, false) })
-		return
-	}
-	dst := p.declare(s.Res)
-	p.with(dst, func() { p.region(body, nil, false) })
 }
 
 // tabulate is `alloc (table n f)`: allocate, then store the rule at every

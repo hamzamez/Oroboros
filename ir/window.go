@@ -133,7 +133,7 @@ func (w *winCtx) scan(r *Region) {
 			if len(s.Sub) > 0 {
 				w.loop(s, s.Sub[0])
 			}
-		case OIf, OBuild, OBuildMap, OTabulate:
+		case OIf, OTabulate:
 			for _, sub := range s.Sub {
 				w.exits(sub, func(x *Region) {
 					if x.T != TYield {

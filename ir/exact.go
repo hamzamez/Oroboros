@@ -340,7 +340,7 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 						sink[a] = true
 					}
 				}
-			case s.Op == OIf && len(s.Sub) == 2, isScope(s):
+			case s.Op == OIf && len(s.Sub) == 2:
 				for j, v := range s.Res {
 					for _, sub := range s.Sub {
 						for _, args := range ownExits(sub, TYield) {

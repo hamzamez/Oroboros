@@ -61,8 +61,6 @@ const (
 	OInsert
 	OIf
 	OLoop
-	OBuild
-	OBuildMap
 	OTabulate
 	OThe
 	ORequire
@@ -126,7 +124,7 @@ var opNames = [numOps]string{
 	OEq: "eq", ONe: "ne", OLt: "lt", OLe: "le", OGt: "gt", OGe: "ge",
 	OCall: "call", OIndex: "index", OLen: "len", OArray: "array", OMap: "map",
 	ORead: "read", OKeys: "keys", OSet: "set", OInsert: "insert",
-	OIf: "if", OLoop: "loop", OBuild: "build", OBuildMap: "build-map", OTabulate: "tabulate",
+	OIf: "if", OLoop: "loop", OTabulate: "tabulate",
 	OThe: "the", ORequire: "require", OZero: "zero",
 	OCellRef: "cell-ref", OCellFresh: "cell-fresh", OCellGet: "cell-get",
 	ORestrict: "restrict", OAssume: "assume", ORound: "round", OQuo: "quo", OStorage: "storage", OFn: "fn", OCellSet: "cell-set",

@@ -528,14 +528,6 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				}
 				yields(body, TContinue, body.Params)
 				yields(body, TBreak, s.Res)
-			case OBuild:
-				is(s.Args[0], "int")
-				zeroFilled = append(zeroFilled, elem(s.Sub[0].Params[0]))
-				yields(s.Sub[0], TYield, s.Res)
-			case OBuildMap:
-				is(s.Args[0], "int")
-				mapOf(s.Sub[0].Params[0])
-				yields(s.Sub[0], TYield, s.Res)
 			case ONew:
 				is(s.Args[0], "int")
 				zeroFilled = append(zeroFilled, elem(s.Res[0]))
@@ -829,8 +821,6 @@ func buffers(tg *emit.Target, f *Func) []bool {
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
 				switch s.Op {
-				case OBuild, OBuildMap:
-					set(s.Sub[0].Params[0], true)
 				case OSet, OInsert, ONew, ONewMap, OCopyMap:
 					set(s.Res[0], true)
 				case OCall:
@@ -1090,10 +1080,6 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 							changed = addD(s.Res[0]) || changed
 						}
 					}
-				case s.Op == OBuild && len(s.Sub) == 1:
-					// a build's table is the buffer its region yields
-					changed = joinFrom(s.Res, exitsOf(s.Sub[0], TYield)) || changed
-					changed = joinD(s.Res, exitsOf(s.Sub[0], TYield)) || changed
 				case s.Op == OTabulate && len(s.Res) == 1 && len(s.Sub) == 1:
 					changed = joinFrom(s.Res, exitsOf(s.Sub[0], TYield)) || changed
 					changed = joinD(s.Res, exitsOf(s.Sub[0], TYield)) || changed

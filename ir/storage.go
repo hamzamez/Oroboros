@@ -59,8 +59,6 @@ func Storage(tg *emit.Target, f *Func) int {
 				continue
 			}
 			switch s.Op {
-			case OBuild:
-				table, count = s.Sub[0].Params[0], s.Args[0]
 			case OTabulate, ONew:
 				table, count = s.Res[0], s.Args[0]
 			case OArray:
@@ -82,7 +80,7 @@ func Storage(tg *emit.Target, f *Func) int {
 			// a rule and an array literal by construction, a build by the
 			// written-prefix theorem.
 			name := "alloc"
-			if termRealized(tg, "alloc-raw") && (s.Op != OBuild && s.Op != ONew || fillDead(f, &s)) {
+			if termRealized(tg, "alloc-raw") && (s.Op != ONew || fillDead(f, &s)) {
 				name = "alloc-raw"
 			}
 			if name == "alloc-raw" {
@@ -176,10 +174,6 @@ func CheckStorageLayout(tg *emit.Target, f *Func) error {
 			}
 			var table V = -1
 			switch s.Op {
-			case OBuild:
-				if len(s.Sub) > 0 && len(s.Sub[0].Params) > 0 {
-					table = s.Sub[0].Params[0]
-				}
 			case OTabulate, OArray, ONew:
 				if len(s.Res) > 0 {
 					table = s.Res[0]

@@ -588,7 +588,7 @@ func (w *words) stmt(s *Stmt) {
 	case s.Op == ONew || s.Op == ONewMap:
 		s.Args[0] = w.conv(s.Args[0], rowS, true, "a size")
 		w.stmts = append(w.stmts, *s)
-	case s.Op == OBuild || s.Op == OTabulate || s.Op == OBuildMap:
+	case s.Op == OTabulate:
 		s.Args[0] = w.conv(s.Args[0], rowS, true, "a size")
 		w.stmts = append(w.stmts, *s)
 		recv := w.recvOf(s.Res)

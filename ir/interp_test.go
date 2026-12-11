@@ -267,21 +267,6 @@ func (in *interp) stmt(s *Stmt) {
 			}
 			cur = ex.args
 		}
-	case OBuild:
-		n := a(0).i
-		if !n.IsInt64() || n.Int64() < 0 || n.Int64() > 1<<20 {
-			panic(fmt.Errorf("build of %s", n))
-		}
-		buf := cval{tab: true, arr: make([]*big.Int, n.Int64())}
-		for k := range buf.arr {
-			buf.arr[k] = new(big.Int)
-		}
-		body := s.Sub[0]
-		in.bind(body.Params[0], buf)
-		ex := in.region(body)
-		for k, v := range s.Res {
-			in.bind(v, ex.args[k])
-		}
 	case ONew:
 		// A BUFFER AS THE EVALUATOR MAKES ONE (spec/eval.md §7): `new` its birth, zero-filled, each `set` its next version
 		// (OSet above, a copy, sound since a buffer is linear) and `freeze` the table it holds

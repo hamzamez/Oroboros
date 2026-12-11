@@ -113,7 +113,7 @@ func (r *reifier) effect(s *Stmt) bool {
 		return !ok || !q.Pure
 	case ORequire, OAssume, OCellSet, OCellRef, OCellFresh, OCellGet, OSet, OInsert:
 		return true
-	case OIf, OLoop, OBuild, OBuildMap, OTabulate:
+	case OIf, OLoop, OTabulate:
 		for _, sub := range s.Sub {
 			if r.acts(sub) {
 				return true

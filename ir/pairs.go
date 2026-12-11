@@ -185,12 +185,6 @@ func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 				leave(put...)
 				leave(read)
 			}
-			if isScope(s) && !PlantPairInTable {
-				leave(s.Res...)
-				for _, args := range ownExits(s.Sub[0], TYield) {
-					leave(args...)
-				}
-			}
 			if s.Name != "" || len(s.Res) != 1 || !langOp(s) || !(s.Op.IsArith() || s.Op.IsBit() || s.Op.IsCmp()) {
 				continue
 			}
@@ -222,7 +216,7 @@ func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 // PlantPairSeedOfBig seeds a pair at a value the rung holds in ℤ, as before.
 var PlantPairSeedOfBig bool
 
-// PlantPairInTable leaves a pair a table's element or a scope's value, for which nothing is
+// PlantPairInTable leaves a pair a table's element, for which nothing is
 // built (TestAResultTableIsRhoOfItsElements).
 var PlantPairInTable bool
 
@@ -983,7 +977,7 @@ func (p *pairs) stmt(s *Stmt, region func(r *Region, yield, brk, cont []bool, fn
 		p.out = append(p.out, *s)
 		region(body, rflags, rflags, cflags, false)
 		return
-	case OBuild, OTabulate, OBuildMap:
+	case OTabulate:
 		if any {
 			p.fail("a value held as a pair enters or leaves a build's region, which is not built (ir/pairs.go)")
 		}

@@ -912,7 +912,7 @@ func bornIn(body []Stmt, v V) bool {
 		for i := range x.Stmts {
 			d := &x.Stmts[i]
 			switch {
-			case d.Op == ONew || d.Op == ONewMap || d.Op == OBuild || d.Op == OBuildMap || d.Op == OArray || d.Op == OTabulate ||
+			case d.Op == ONew || d.Op == ONewMap || d.Op == OArray || d.Op == OTabulate ||
 				d.Op == OCall && (d.Name == "alloc" || d.Name == "alloc-raw"):
 				for _, r := range d.Res {
 					born[r] = true

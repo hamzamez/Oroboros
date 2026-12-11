@@ -568,7 +568,7 @@ func (x *dexp) expandable(r *Region) bool {
 			// A TABLE OF E is its stride (stride): its stores, reads, length, storage and restriction, and its versions
 			// through loops, joins and πs; a call given one, or anything else, is the printer's
 			switch s.Op {
-			case OSet, OIndex, OLen, OBuild, ONew, OArray, ORestrict, OFreeze, OLoop, OIf:
+			case OSet, OIndex, OLen, ONew, OArray, ORestrict, OFreeze, OLoop, OIf:
 			default:
 				return false
 			}
@@ -859,8 +859,7 @@ func (x *dexp) yieldArgs(r *Region, res []V) {
 
 func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 	// a table of E's storage and restriction are twice its length (stride)
-	if (s.Op == OBuild && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 && x.etab(s.Sub[0].Params[0]) ||
-		s.Op == ONew && len(s.Res) == 1 && x.etab(s.Res[0])) && len(s.Args) > 0 {
+	if s.Op == ONew && len(s.Res) == 1 && x.etab(s.Res[0]) && len(s.Args) > 0 {
 		out, s.Args[0] = x.twice(out, s.Args[0])
 	}
 	if s.Op == ORestrict && len(s.Args) == 2 && x.etab(s.Args[0]) {

@@ -5,7 +5,7 @@ import (
 )
 
 // fillOf compiles src on windows by the compiler that ships (viagen_test.go), takes its entry decided, before the release
-// and reuse passes, and answers, for each new buffer or build, whether the written-prefix theorem proves its fill dead.
+// and reuse passes, and answers, for each new buffer, whether the written-prefix theorem proves its fill dead.
 func fillOf(t *testing.T, src string) []bool {
 	t.Helper()
 	c, err := compiled(t, "windows", src)
@@ -16,7 +16,7 @@ func fillOf(t *testing.T, src string) []bool {
 	var out []bool
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			if r.Stmts[i].Op == OBuild || r.Stmts[i].Op == ONew {
+			if r.Stmts[i].Op == ONew {
 				out = append(out, fillDead(f, &r.Stmts[i]))
 			}
 		}

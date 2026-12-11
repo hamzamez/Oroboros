@@ -324,10 +324,6 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 				}
 				edge(s.Sub[0], TContinue, s.Sub[0].Params)
 				edge(s.Sub[0], TBreak, s.Res)
-			case OBuild:
-				b := s.Sub[0].Params[0]
-				sources[b] = rangeSource(tg, f.Types[b])
-				edge(s.Sub[0], TYield, s.Res)
 			case ONew:
 				sources[s.Res[0]] = rangeSource(tg, f.Types[s.Res[0]])
 			case OTabulate:
@@ -464,8 +460,6 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			switch s.Op {
-			case OBuild:
-				place(s.Sub[0].Params[0], exactIV(0)) // zero-filled (tables.md §14.3)
 			case ONew:
 				place(s.Res[0], exactIV(0)) // zero-filled
 			case OSet:

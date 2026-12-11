@@ -132,8 +132,9 @@ header) and the dead path removed (`emit/fact.go` and `lang-facts.oro`, the refi
 trees (resolution there, built; lines, carried through D and `syn` as an attribute, hamza 2026-12-11 by the algebra,
 set-aside-2026-12-10 §2, built: 280 of the corpus's 359 refusals say theirs, [lines](gauntlet/results/lines-2026-12-11.md);
 the evaluator out of the trees only when the encodings are decided to change); 3. a target
-file as the language's static level run as phase 0 (an ADR replacing target-system.md §6.3's "a target may not declare",
-then formers, sets, declarations, the model's record, byte-identical); 4. the five embedded libraries (`emit/*.oro`) into the
+file as the language's static level run as phase 0 (ADR 0220, replacing target-system.md §6.3's "a target may not declare";
+then formers, begun: a target's former in any module, hkdf and pbkdf2 generic, [former](gauntlet/results/former-2026-12-11.md);
+sets, declarations, the model's record, byte-identical); 4. the five embedded libraries (`emit/*.oro`) into the
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
 (ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).

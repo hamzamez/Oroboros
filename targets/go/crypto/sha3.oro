@@ -20,6 +20,7 @@
 // marshalling of a sponge's state.
 module go/crypto/sha3 {
     use result
+    use go/hash
     pub set SHA3 = host "*sha3.SHA3"
     pub set SHAKE = host "*sha3.SHAKE"
     pub fn Sum224(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 28 {
@@ -42,6 +43,8 @@ module go/crypto/sha3 {
     }
     pub fn New224() (SHA3) { host expr "sha3.New224()" import "crypto/sha3" }
     pub fn New256() (SHA3) { host expr "sha3.New256()" import "crypto/sha3" }
+    // New256 as a value, a constructor of SHA3 (`go/hash`.Constructor, ADR 0220 item 4), for a function generic in its hash
+    pub fn New256Func() (`go/hash`.Constructor(SHA3)) pure { host expr "sha3.New256" import "crypto/sha3" }
     pub fn New384() (SHA3) { host expr "sha3.New384()" import "crypto/sha3" }
     pub fn New512() (SHA3) { host expr "sha3.New512()" import "crypto/sha3" }
     pub fn NewSHAKE128() (SHAKE) { host expr "sha3.NewSHAKE128()" import "crypto/sha3" }
@@ -78,4 +81,5 @@ module go/crypto/sha3 {
     // compares Reset's result, the receiver handed on, which is SHA3 here and
     // the interface there (golib-crypto-2026-11-28, owed).
     axiom SHA3 ⊆ `go/io`.Writer
+    axiom SHA3 ⊆ `go/hash`.Hash
 }

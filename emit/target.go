@@ -299,6 +299,12 @@ type Target struct {
 	// every module block is the target's realization or a type named by its whole path, no module's member here
 	Members map[string]map[string]bool
 
+	// Formers are the target's own set formers (ADR 0220 item 4): a static function from sets to a host set, declared
+	// `set F(A, …) = host "…${A}…"` in any module, keyed by its qualified name, its spelling a template of one hole a
+	// parameter in order. `F(A₁, …, Aₙ)`, the canonical spelling of an applied set (core.TypeTerm), is spelled by filling the
+	// template with the arguments' spellings. The language's own formers, Array, Map and cell, are the three fields below.
+	Formers map[string]string
+
 	// ArrayType is how this target spells an array of something — `[]%s` on Go,
 	// `%s[]` on Java. One declaration replaces an entry per element type.
 	// Empty means the target has no types to spell (JavaScript, windows).
@@ -2518,6 +2524,12 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	if err := combineMap(tg.Types, o.Types, "type", from, how); err != nil {
 		return err
 	}
+	if tg.Formers == nil && len(o.Formers) > 0 {
+		tg.Formers = map[string]string{}
+	}
+	if err := combineMap(tg.Formers, o.Formers, "set former", from, how); err != nil {
+		return err
+	}
 	if tg.Aliases == nil && len(o.Aliases) > 0 {
 		tg.Aliases = map[string]string{}
 	}
@@ -3506,6 +3518,18 @@ func parseType(f *core.Term, frag *Target, modPath, path string) error {
 	switch n := f.Kids[1]; {
 	case n.Kind == core.KName:
 		frag.Types[qualify(modPath, n.Name)] = s
+	// A SET FORMER OF THE TARGET'S OWN (ADR 0220 item 4): a static function from sets to a host set, at any name in any module,
+	// `set Constructor(H) = host "func() ${H}"`; only the language's own three formers keep their place at the root.
+	case n.Kind == core.KApp && len(n.Kids) >= 2 && n.Kids[0].Kind == core.KName && !languageFormer(formWord(n)) && !PlantModuleFormerRefused:
+		for _, a := range n.Kids[1:] {
+			if a.Kind != core.KName {
+				return fmt.Errorf("%s: `set %s = host …`: a former's parameters are names, one a set", path, n)
+			}
+		}
+		if frag.Formers == nil {
+			frag.Formers = map[string]string{}
+		}
+		frag.Formers[qualify(modPath, n.Kids[0].Name)] = s
 	case modPath != "":
 		return fmt.Errorf("%s: `set %s = …` in module %s: `Array` and `Map` are the language's own "+
 			"type constructors and a target realizes each once, outside any module (theories.md §5.6)",
@@ -3909,6 +3933,11 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 				p.Names = append(p.Names, a.Kids[0].Name)
 				p.Args = append(p.Args, core.TypeName(a.Kids[1].Kids[1]))
 				p.OptArgs = append(p.OptArgs, len(p.Args)-1)
+			case a.Kind == core.KApp && len(a.Kids) == 2 && a.Kids[0].Kind == core.KName && core.TypeTerm(a.Kids[1]) != "":
+				// A NAMED PARAMETER'S SET APPLIED, F(A, …) (core.TypeTerm: the type of a named parameter admits it), a target's
+				// former's (ADR 0220 item 4): `h ∈ `go/hash`.Constructor(H)`
+				p.Names = append(p.Names, a.Kids[0].Name)
+				p.Args = append(p.Args, core.TypeTerm(a.Kids[1]))
 			default:
 				return Prim{}, fmt.Errorf("%s: %s has a bad argument: %s", path, p.Name, a)
 			}
@@ -4555,6 +4584,16 @@ func (tg *Target) ty(name string) string {
 			return Fill(tg.CellType, tg.ty(elem))
 		}
 		return ""
+	}
+	// AN APPLIED FORMER OF THE TARGET'S, F(A₁, …, Aₙ), is its template filled with the arguments' spellings (ADR 0220 item 4)
+	if ctor, args, ok := core.Applied(name); ok {
+		if form, ok := tg.Formers[ctor]; ok {
+			spelled := make([]string, len(args))
+			for i, a := range args {
+				spelled[i] = tg.ty(a)
+			}
+			return Fill(form, spelled...)
+		}
 	}
 	if elem := core.ArrayElem(name); elem != "" {
 		if tg.ArrayType != "" {
@@ -6183,3 +6222,9 @@ func LoadTarget(path string) (*Target, error) {
 	tg.sealLoad()
 	return tg, nil
 }
+
+// languageFormer says a former's name is the language's own, which a target realizes once at its root.
+func languageFormer(w string) bool { return w == "array" || w == "map" || w == "cell" }
+
+// PlantModuleFormerRefused refuses a former in a module, as before ADR 0220 (TestATargetsFormerIsAStaticFunction).
+var PlantModuleFormerRefused bool

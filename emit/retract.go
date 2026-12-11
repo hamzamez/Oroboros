@@ -547,6 +547,10 @@ func (tg *Target) shapeOf(t *core.Term, mod string) (*shape, error) {
 			}
 			return &shape{option: core.TypeName(t.Kids[1])}, nil
 		}
+		// A TARGET'S OWN FORMER applied is a host set, not a variant (ADR 0220 item 4)
+		if _, ok := tg.Formers[head]; ok {
+			return &shape{ty: core.TypeTerm(t)}, nil
+		}
 		return tg.variantShape(head, t.Kids[1:], mod)
 	}
 	ty := core.TypeName(t)

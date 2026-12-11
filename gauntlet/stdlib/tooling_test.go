@@ -1582,7 +1582,9 @@ var handDeclared = []handEntry{
 		"go/crypto/sha256.NewFunc": "New itself as a value, a constant of go/hash.Factory (2A): Go's sha256.New unapplied, which the survey does not generate",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/sha512.oro", []string{"go/crypto/sha512"}, nil, false, nil, nil, nil},
-	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, map[string]string{
+		"go/crypto/sha3.New256Func": "New256 itself as a value, a constant of go/hash.Constructor(SHA3) (2A, ADR 0220 item 4): Go's sha3.New256 unapplied, which the survey does not generate",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "crypto/hmac.oro", []string{"go/crypto/hmac"}, nil, true, map[string]string{
 		"go/crypto/hmac.New": "its first parameter is a function, func() hash.Hash, a constant of go/hash.Factory (2A), which the survey does not generate",

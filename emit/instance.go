@@ -136,8 +136,12 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 	}
 	q.TypeImports = nil
 	for i, a := range args {
-		q.Form = strings.ReplaceAll(q.Form, fmt.Sprintf("%%t%d", i+1), tg.ty(a))
-		if imp := hostPackage(a); imp != "" && imp != p.Import && !contains(q.TypeImports, imp) {
+		hole := fmt.Sprintf("%%t%d", i+1)
+		spelled := strings.Contains(q.Form, hole)
+		q.Form = strings.ReplaceAll(q.Form, hole, tg.ty(a))
+		// A TYPE'S IMPORT IS WHERE ITS SPELLING IS: the template that writes the set needs its package (`errors.AsType[${E}]`);
+		// one Go infers it in does not, and an unused import is Go's refusal (`hkdf.Key(${h}, …)` at H = hash.Hash)
+		if imp := hostPackage(a); spelled && imp != "" && imp != p.Import && !contains(q.TypeImports, imp) {
 			q.TypeImports = append(q.TypeImports, imp)
 		}
 	}

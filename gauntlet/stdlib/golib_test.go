@@ -2215,6 +2215,9 @@ func pbkdf2Reference() []string {
 		p(bytes.Equal(block(pw, s, 1, 1), key("password", s, 1, 32)), bytes.Equal(block(pw, s, 2, 1), key("password", s, 2, 32)),
 			bytes.Equal(block(pw, s, 7, 1), key("password", s, 7, 32)), bytes.Equal(block([]byte("passwd"), s, 1, 2), v[32:]))
 		p(bytes.Equal(key("passwd", []byte("salt"), 1, 20), v[:20]))
+		w, _ := pbkdf2.Key(sha3.New256, "passwd", []byte("salt"), 3, 32)
+		w20, _ := pbkdf2.Key(sha3.New256, "passwd", []byte("salt"), 3, 20)
+		p(hex.EncodeToString(w), bytes.Equal(w20, w[:20]))
 	})
 }
 
@@ -2460,6 +2463,10 @@ func hkdfReference() []string {
 			over = "refused"
 		}
 		p(bytes.Equal(short, okm[:20]), len(most), over)
+		k3, _ := hkdf.Key(sha3.New256, ikm, salt, string(info), 42)
+		p3, _ := hkdf.Extract(sha3.New256, ikm, salt)
+		e3, _ := hkdf.Expand(sha3.New256, p3, string(info), 42)
+		p(hex.EncodeToString(k3), bytes.Equal(k3, e3))
 	})
 }
 

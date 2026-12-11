@@ -6,9 +6,12 @@
 //   vector    RFC 5869 A.1: PRK = Extract(salt, IKM) and OKM = Expand(PRK, info, 42) the RFC's; Key the composition
 //   ours      HKDF written here from HMAC-SHA256 alone (the stream T(i) = HMAC(PRK, T(i−1) ‖ info ‖ i)) is Go's
 //   prefix    Expand(20) is the first 20 bytes of Expand(42); 255 blocks are the most, 256 refused
+//   generic   the functions a static function of the hash (ADR 0220 item 4): over SHA3-256, Key = Expand ∘ Extract
 use go
 use go/crypto/hkdf
 use go/crypto/sha256
+use go/crypto/sha3
+use go/hash
 use go/encoding/hex
 use go/bytes
 use go/fmt
@@ -50,19 +53,23 @@ export fn main() {
     ikm = unhex("0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b")
     salt = unhex("000102030405060708090a0b0c")
     info = unhex("f0f1f2f3f4f5f6f7f8f9")
-    prk = ok(hkdf.Extract(sha256.NewFunc(), ikm, salt))
-    okm = ok(hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 42))
+    prk = ok(hkdf.Extract(hash.Hash)(sha256.NewFunc(), ikm, salt))
+    okm = ok(hkdf.Expand(hash.Hash)(sha256.NewFunc(), prk, go.string_of_bytes(info), 42))
     // vector
     fmt.Println(hex.EncodeToString(prk))
-    fmt.Println(hex.EncodeToString(okm), bytes.Equal(okm, ok(hkdf.Key(sha256.NewFunc(), ikm, salt, go.string_of_bytes(info), 42))))
+    fmt.Println(hex.EncodeToString(okm), bytes.Equal(okm, ok(hkdf.Key(hash.Hash)(sha256.NewFunc(), ikm, salt, go.string_of_bytes(info), 42))))
     // ours
     extracted = if len(salt) <= 64 && len(ikm) <= 1000 { bytes.Equal(hmac256(salt, ikm), prk) } else { false }
     expanded = if len(prk) == 32 && len(info) <= 1000 { bytes.Equal(expand(prk, info, 42), okm) } else { false }
     fmt.Println(extracted, expanded)
     // prefix
-    short = ok(hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 20))
-    most = case hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 255 * 32) { result.'ok(b) -> len(b); result.'err(x) -> 0 }
-    over = case hkdf.Expand(sha256.NewFunc(), prk, go.string_of_bytes(info), 255 * 32 + 1) { result.'ok(b) -> "accepted"; result.'err(x) -> "refused" }
+    short = ok(hkdf.Expand(hash.Hash)(sha256.NewFunc(), prk, go.string_of_bytes(info), 20))
+    most = case hkdf.Expand(hash.Hash)(sha256.NewFunc(), prk, go.string_of_bytes(info), 255 * 32) { result.'ok(b) -> len(b); result.'err(x) -> 0 }
+    over = case hkdf.Expand(hash.Hash)(sha256.NewFunc(), prk, go.string_of_bytes(info), 255 * 32 + 1) { result.'ok(b) -> "accepted"; result.'err(x) -> "refused" }
     prefix = if len(okm) >= 20 { bytes.Equal(short, array { okm[j] : j ∈ 0..19 }) } else { false }
     fmt.Println(prefix, most, over)
+    // generic
+    k3 = ok(hkdf.Key(sha3.SHA3)(sha3.New256Func(), ikm, salt, go.string_of_bytes(info), 42))
+    p3 = ok(hkdf.Extract(sha3.SHA3)(sha3.New256Func(), ikm, salt))
+    fmt.Println(hex.EncodeToString(k3), bytes.Equal(k3, ok(hkdf.Expand(sha3.SHA3)(sha3.New256Func(), p3, go.string_of_bytes(info), 42))))
 }

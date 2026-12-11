@@ -113,6 +113,11 @@ func mapTypeNames(ty string, f func(string) string) string {
 		for i, a := range args {
 			args[i] = mapTypeNames(a, f)
 		}
+		// the constructor is a name too, a target's former resolved as any set's name (ADR 0220 item 4, ADR 0073); a variant's
+		// resolves to no host set and stays as written. PlantFormerUnresolved leaves it, so `Constructor(Hash)` names nothing
+		if !PlantFormerUnresolved {
+			ctor = f(ctor)
+		}
 		return ctor + "(" + strings.Join(args, ", ") + ")"
 	}
 	return f(ty)
@@ -341,3 +346,7 @@ func (tg *Target) UnfoldType(mod, ty string) string {
 	}
 	return ty
 }
+
+// PlantFormerUnresolved leaves an applied set's constructor unresolved, so a former named bare in its module names nothing
+// (TestATargetsFormerIsAStaticFunction).
+var PlantFormerUnresolved bool

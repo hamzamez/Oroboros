@@ -1156,6 +1156,20 @@ set Map(K, V) = host "map[${K}]${V}"
   the compiler takes the first that holds the element's set.
 - **`set Array(A) = host "[]${A}"`** is how a table is spelled on Go at all.
 
+A target may write formers of its own, in any module: a function from sets to a host set, which a header applies like the
+language's.
+
+<!-- part targets/go/hash.oro -->
+```oro
+    pub set Constructor(H) = host "func() ${H}"
+…
+    pub set Factory = Constructor(Hash)
+```
+
+`Constructor(H)` is Go's `func() H`, and `Factory` its instance at `Hash`. Go's HKDF is generic in its hash, and so is its
+declaration: `hkdf.Key(H ⊆ Hash)` is a function from a set to the operation over `Constructor(H)`, so a program names the
+hash at the call, `hkdf.Key(hash.Hash)(sha256.NewFunc(), …)` or `hkdf.Key(sha3.SHA3)(sha3.New256Func(), …)`.
+
 One more line of Go's file says how a *part* of a table is written:
 
 <!-- part targets/go/go.oro -->

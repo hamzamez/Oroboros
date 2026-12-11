@@ -96,6 +96,9 @@ func (tg *Target) hasType(n string) bool {
 	if _, ok := tg.Types[n]; ok {
 		return true
 	}
+	if _, ok := tg.Formers[n]; ok { // a former, a static function from sets (ADR 0220 item 4)
+		return true
+	}
 	_, ok := tg.Aliases[n]
 	return ok
 }

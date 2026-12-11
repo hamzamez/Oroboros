@@ -230,7 +230,11 @@ func (tg *Target) viewAgrees(sub, iface, local string, want, got Prim) error {
 				core.ShowSet(sub), core.ShowSet(iface), core.ShowName(local), i+1, core.ShowSet(want.Args[i]), core.ShowSet(iface), core.ShowSet(got.Args[i]), core.ShowSet(sub))
 		}
 	}
-	if !compatible(tg, want.Result, got.Result) && !tg.SameHostType(want.Result, got.Result) {
+	// THE RECEIVER HANDED BACK is the state's next value, of the receiver's sort on each side: a view substitutes that sort,
+	// iface ↦ sub, so a result that is each side's receiver agrees, as the receiver argument does (`Reset` returning Hash on Hash
+	// and SHA3 on SHA3)
+	threaded := len(want.Args) > 0 && len(got.Args) > 0 && want.Result == want.Args[0] && got.Result == got.Args[0]
+	if !threaded && !compatible(tg, want.Result, got.Result) && !tg.SameHostType(want.Result, got.Result) {
 		return fmt.Errorf("`axiom %s ⊆ %s`: %s returns %s on %s and %s on %s",
 			core.ShowSet(sub), core.ShowSet(iface), core.ShowName(local), core.ShowSet(want.Result), core.ShowSet(iface), core.ShowSet(got.Result), core.ShowSet(sub))
 	}

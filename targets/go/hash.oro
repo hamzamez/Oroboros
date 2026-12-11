@@ -27,9 +27,12 @@ module go/hash {
     pub set Hash = host "hash.Hash"
     pub set Hash32 = host "hash.Hash32"
     pub set Hash64 = host "hash.Hash64"
-    // a hash's constructor as a value, Go's func() hash.Hash (crypto/hmac's New takes one): no named type of Go's, so named
-    // here; each digest's constructor is a constant of it (the decision 2A, golibseq-2026-11-29)
-    pub set Factory = host "func() hash.Hash"
+    // A CONSTRUCTOR OF H, Go's func() H: a static function from sets to a host set (ADR 0220 item 4), 1 → H. Go's function types
+    // are invariant, so Constructor(T) is no subset of Constructor(Hash) where T ⊆ Hash, and none is derived.
+    pub set Constructor(H) = host "func() ${H}"
+    // a hash's constructor as a value, Go's func() hash.Hash (crypto/hmac's New takes one): the former's instance at Hash; each
+    // digest's constructor is a constant of it (the decision 2A, golibseq-2026-11-29)
+    pub set Factory = Constructor(Hash)
 
     module Hash {
         use result

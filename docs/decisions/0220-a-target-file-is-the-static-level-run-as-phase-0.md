@@ -57,7 +57,8 @@ hash, Go's `func() H`, a set former a module could not declare.
 ## Consequences
 
 - target-system.md §6.3 and theories.md §5 are amended: a target library declares, at phase 0.
-- pbkdf2's `Key` and hkdf's functions become generic over `Constructor(H)` when step 1 is built (owed since golibpbkdf2).
+- pbkdf2's `Key` and hkdf's functions generic over `Constructor(H)`: step 1 built 2026-12-11 ([former](../../gauntlet/results/former-2026-12-11.md)),
+  as a case of the loader whose meaning is item 4's; steps 2–4 make it phase 0's.
 - settypes step 2 ("until a program states a set it cannot write") has its target half here: `func() H` is such a set.
 - How the static program is read (D and `syn` today, or the trees: set-aside-2026-12-10 §2) does not change this decision;
   it changes which front end step 1 is built on.

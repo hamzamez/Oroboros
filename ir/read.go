@@ -402,9 +402,7 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		if o.IsBit() && len(args) > 0 && args[0].Kind == core.KName && !strings.HasPrefix(args[0].Name, "%") && args[0].Name != "via" {
 			s.Name, args = args[0].Name, args[1:]
 		}
-		if len(args) > 1 && args[0].Kind == core.KName && args[0].Name == "via" && args[1].Kind == core.KName {
-			s.Via, args = args[1].Name, args[2:]
-		}
+		s.Via, args = viaOf(args)
 		s.Args, err = rd.values(args)
 		return s, err
 	case OMap:
@@ -539,9 +537,28 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		s.Sub = []*Region{r}
 		return s, nil
 	}
-	if o.IsCmp() && len(args) > 1 && args[0].Kind == core.KName && args[0].Name == "via" && args[1].Kind == core.KName {
-		s.Via, args = args[1].Name, args[2:]
+	if o.IsCmp() {
+		s.Via, args = viaOf(args)
 	}
 	s.Args, err = rd.values(args)
 	return s, err
 }
+
+// viaOf takes `via P` off a statement's arguments: the realization chosen for this instance, written as primText writes a
+// primitive, so a name no program can write is a string (`via "go.f<="`, realizego-2026-12-11).
+func viaOf(args []*core.Term) (string, []*core.Term) {
+	if len(args) < 2 || args[0].Kind != core.KName || args[0].Name != "via" {
+		return "", args
+	}
+	switch p := args[1]; {
+	case p.Kind == core.KName:
+		return p.Name, args[2:]
+	case p.Kind == core.KStr && !PlantViaUnquoted:
+		return p.Str, args[2:]
+	}
+	return "", args
+}
+
+// PlantViaUnquoted reads a chosen realization's name only unquoted, so a double's `<=` on Go does not read back
+// (TestAChosenRealizationReadsBack).
+var PlantViaUnquoted bool

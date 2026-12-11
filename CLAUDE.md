@@ -154,7 +154,8 @@ fixed limbs and E in a layer of theories every target glues, K(ℕ\*) in the LLV
 [theorylimb](gauntlet/results/theorylimb-2026-12-11.md), [theorynat](gauntlet/results/theorynat-2026-12-11.md),
 [theorydouble](gauntlet/results/theorydouble-2026-12-11.md); 0 of 1,080 compiles differing at each step); 5. every declared target brought to the new state, Go and the browser stating their realizations (ADR 0088's "until
 restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search finds one declaration a name
-([realize-research](docs/realize-research.md)), Go's 73 lines next; 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
+([realize-research](docs/realize-research.md)); ~~Go's statements~~ done
+([realizego](gauntlet/results/realizego-2026-12-11.md): no name of the language found by spelling on Go, 0 of 1,890 compiles differing), the browser's next; 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
 
 **Found and fixed 2026-12-11, ahead of the plan** ([p3bound](gauntlet/results/p3bound-2026-12-11.md)): a correct random
@@ -1307,8 +1308,8 @@ option (b), jswitch5b-2026-10-16).
   an interpretation ι : Σ_L → T(Σ_H), the first a host operation or **a term over host operations**,
   a definition the target makes, substituted after the decision (ADR 0089, `ir/realize.go`); each later
   one a host operation chosen per instance where the facts prove its domain. A host operation is
-  declared as it is, its domain its `where`. Built for `windows`; Go, JavaScript and the JVM are found
-  by spelling until restated.
+  declared as it is, its domain its `where`. Built for the LLVM family and Go; JavaScript and the JVM
+  are found by spelling until restated.
 - **Host declarations are written by hand**, by someone who read the host's source, and checked against
   it by the generator, which never claims what it cannot justify (ADR 0022, 0023;
   `gauntlet/stdlib/tooling_test.go`). `fn f(x ∈ S) (R) pure { host expr "F(${x})" import "p" }`; a

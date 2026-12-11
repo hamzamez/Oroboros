@@ -55,8 +55,7 @@ before it is a line.
 
 ## 4. Go's lines tried, and what they found (2026-12-11)
 
-Go's 73 lines, generated from §1's dump (kept at [realize-go-2026-12-11/realize.oro.txt](../gauntlet/results/realize-go-2026-12-11/realize.oro.txt)),
-loaded, and the corpus compared with each compiler in its own tree: **7 of 1,080 compiles differ, all Go's**, read one by one:
+Go's 73 lines, generated from §1's dump, loaded, and the corpus compared with each compiler in its own tree: **7 of 1,080 compiles differ, all Go's**, read one by one:
 
 - **The encoding cut a name** (fixed, landed alone, byte-identical): a realization was stored as `"A,B|checked"`, and Go
   declares `go.big|`. `JoinRealized`/`SplitRealized`, separators no J name holds; LLVM's names held none, so it never met it.
@@ -77,5 +76,7 @@ loaded, and the corpus compared with each compiler in its own tree: **7 of 1,080
 `!=` a name a target may realize, ¬ ∘ =, the IR's ONe; LLVM states `llvm.ne`. It was a gap of the LLVM family's already: a
 division guarded by `llvm.ne` was refused on windows, and is proven; 0 of 270 windows compiles differ.
 
-**So item 5's step 1 is, in order**: ~~the amendment for ≠~~; Go's `mod` by its definition and its alternatives; the float
+**Step 1 is built** ([realizego](../gauntlet/results/realizego-2026-12-11.md)): Go's `mod` is not stated, a derived
+operation left to its definition, rather than stated as LLVM's; a parameter over Any holds every operand. It was to be, in
+order: ~~the amendment for ≠~~; Go's `mod` by its definition and its alternatives; the float
 comparisons; then the 73 lines, byte-identical. The time limit stands: 2026-12-12.

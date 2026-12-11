@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -45,14 +46,20 @@ func TestModIsExpandedByItsDefinition(t *testing.T) {
 			}
 		}
 	}
+	// `mod` LEFT AS AN OPERATION: where the target is read by spelling its primitive prints it, and where the target states its
+	// realizations (Go's, realizego-2026-12-11) none is there to, and the program is refused
 	PlantModPrimitive = true
-	f, err := entryOn(t, "go", "export fn clock(h ∈ -1000..1000) (0..23) { h mod 24 }")
+	f, err := entryOn(t, "java", "export fn clock(h ∈ -1000..1000) (0..23) { h mod 24 }")
+	_, stated := entryOn(t, "go", "export fn clock(h ∈ -1000..1000) (0..23) { h mod 24 }")
 	PlantModPrimitive = false
 	if err != nil {
 		t.Fatal(err)
 	}
 	if mods, _, _ := count(f); mods != 1 {
 		t.Errorf("mod the host's primitive: the operation should stay for the printer, %d left", mods)
+	}
+	if stated == nil || !strings.Contains(stated.Error(), "no spelling for mod") {
+		t.Errorf("go states no mod, so the operation left to its printer should be refused, got %v", stated)
 	}
 }
 

@@ -1,18 +1,22 @@
 // GO'S REALIZATIONS (ADR 0088; plan item 5, realize-research): how each name of the language is computed here, ι : Σ_L → Σ_Go,
 // each Go's own declaration, and its checked form where `-checked` asks for one. Until 2026-12-11 the compiler found them by
-// a search over Go's spellings (emit/opnames.go); they are stated as it found them, one declaration a name.
+// a search over Go's spellings (emit/opnames.go). A comparison is stated for the integers and for F64, two declarations of
+// Go's, chosen by its operands. `mod` is not stated: a derived operation, it is the language's definition over `%` on every
+// target that does not realize it (ADR 0182), the remainder alone where its dividend is proven at least 0.
 realize `%` = go.`%`
 realize `&` = go.`&`
 realize `*` = go.`*` checked lang.`mul-exact`
 realize `+` = go.`+` checked lang.`add-exact`
 realize `-` = go.`-` checked lang.`sub-exact`
 realize `/` = go.`/` checked lang.`div-exact`
-realize `<` = go.`<`
+realize `<` = go.`<`, go.`f<`
 realize `<<` = go.`<<` checked lang.`shl-exact`
-realize `<=` = go.`<=`
+realize `<=` = go.`<=`, go.`f<=`
 realize `=` = go.`==`
-realize `>` = go.`>`
-realize `>=` = go.`>=`
+// ≠ = ¬ ∘ =, derived (ADR 0224)
+realize `!=` = go.`!=`
+realize `>` = go.`>`, go.`f>`
+realize `>=` = go.`>=`, go.`f>=`
 realize `>>` = go.`>>`
 realize `abandon` = go.`abandon`
 realize `ascii` = go.`ascii`
@@ -48,7 +52,6 @@ realize `big⊕` = go.`big⊕`
 realize `concat` = go.`concat`
 realize `decimal` = go.`decimal`
 realize `int-of-u64` = go.`int-of-u64`
-realize `mod` = go.`emod`
 realize `nulfree` = go.`nulfree`
 realize `string-of` = go.`string-of`
 realize `trap-if` = go.`trap-if` checked lang.`trap-if`

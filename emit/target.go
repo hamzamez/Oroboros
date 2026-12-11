@@ -5400,10 +5400,23 @@ func (tg *Target) States() bool { return len(tg.Realized) > 0 }
 // by spelling (the four targets that predate ADR 0088).
 func (tg *Target) lookup(name string, spell func() (Prim, bool)) (Prim, bool) {
 	if tg.States() && !PlantSpellingFault {
-		return tg.stated(name)
+		if p, ok := tg.stated(name); ok {
+			return p, true
+		}
+		// A DERIVED OPERATION IS ITS DEFINITION where the target does not realize it: `mod` over ℤ, its domain m > 0, with no
+		// host form, replaced by r + m·[r < 0] over `%` per instance (ADR 0182, ir/mod.go). A name left out of a stating
+		// target was absent, and every Go program with a `mod` was refused, "mod is not bound" (realize-research).
+		if name == "mod" && !PlantDerivedUnbound {
+			return Prim{Name: "mod", Kind: "expr", Pure: true, Names: []string{"a", "m"}, Args: []string{"int", "int"}, Result: "int",
+				Where: core.App(core.Name(">"), core.Name("m"), core.Int(0))}, true
+		}
+		return Prim{}, false
 	}
 	return spell()
 }
+
+// PlantDerivedUnbound leaves a derived operation a stating target does not realize unbound (TestGoStatesItsRealizations).
+var PlantDerivedUnbound bool
 
 // realizedNames splits a stated realization into its declarations, in order,
 // and its checked form.
@@ -5513,6 +5526,10 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 		return "", false
 	}
 	if _, ok := tg.Realized[name]; ok {
+		return name, true
+	}
+	// the derived operation's own name, where the target leaves it to its definition (lookup)
+	if name == "mod" && !PlantDerivedUnbound {
 		return name, true
 	}
 	ops := make([]string, 0, len(tg.Realized))

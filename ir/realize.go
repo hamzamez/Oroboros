@@ -66,11 +66,19 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 			if readsDouble(s) {
 				continue
 			}
-			// A LANGUAGE NAME THAT IS A CALL (`abandon`, `trap-if`) realized by a
-			// term: its instance, whatever its results.
+			// A LANGUAGE NAME THAT IS A CALL (`abandon`, `trap-if`, a fit) realized by
+			// a term: its instance, whatever its results. A FIT AND A CARRY TRAP ARE
+			// THEIR CHECKED FORMS WHEREVER THEY STAND: each is the partial identity,
+			// its form the identity and its checked form the restriction, so the
+			// checked term is its meaning, as it is where a target is read by
+			// spelling (realizeSpelled).
 			if s.Op == OCall && err == nil {
-				if names, _, ok := tg.RealizedNames(s.Name); ok && tg.IsDefinition(names[0]) {
-					plan[s] = names[0]
+				if names, checked, ok := tg.RealizedNames(s.Name); ok {
+					if checked != "" && emit.IsBigOp(s.Name) && tg.IsDefinition(checked) && !PlantCallCheckUnread {
+						plan[s] = checked
+					} else if tg.IsDefinition(names[0]) {
+						plan[s] = names[0]
+					}
 				}
 				continue
 			}
@@ -82,7 +90,7 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 				continue
 			}
 			if s.Mode == MTrap {
-				if tg.IsDefinition(checked) {
+				if tg.IsDefinition(checked) && !PlantSpelledTermUnread {
 					plan[s] = checked
 				}
 				continue
@@ -174,7 +182,7 @@ func realizeSpelled(tg *emit.Target, f *Func) (int, error) {
 // identity, and a value past its set is returned (TestAFitsCheckIsItsMeaning, cmd/build).
 var PlantCallCheckUnread bool
 
-// PlantSpelledTermUnread prints a spelled checked form that is a term as a
+// PlantSpelledTermUnread prints a checked form that is a term, stated or spelled, as a
 // template, as before templates-research: it has none, and the printer
 // refuses the program (TestACheckedFormIsATerm).
 var PlantSpelledTermUnread bool
@@ -298,12 +306,21 @@ func sortsHold(f *Func, q emit.Prim, s *Stmt) bool {
 		return false
 	}
 	for k, a := range s.Args {
+		// A PARAMETER'S SET HOLDS ITS OPERAND'S: `Any` holds every set's values, F64's and the word's alike (Go's
+		// polymorphic ==, stated for `=`, realize-research); any other parameter is F64 exactly where its operand is
+		if q.Args[k] == "any" && !PlantAnyNoSort {
+			continue
+		}
 		if (q.Args[k] == core.F64Name) != (f.Types[a] == core.F64Name) {
 			return false
 		}
 	}
 	return true
 }
+
+// PlantAnyNoSort takes a parameter over Any for one of integers alone, refusing a double at Go's ==
+// (TestGoStatesItsRealizations).
+var PlantAnyNoSort bool
 
 // PlantRealizeUnasked chooses a later realization without asking whether the
 // operands lie in its parameters' sets: TestADivisionInNIsUnsignedAndOnlyThere

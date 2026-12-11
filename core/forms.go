@@ -18,6 +18,26 @@ func IntLiteral(text string) *Term {
 // and checks.
 func Desugar(a Tail) *Term { return newDesugarer().term(a) }
 
+// DeclForms is D of a module's declarations, each a term and the form it is, its tree with it: what FormsOf gives a
+// program's, and DeclTerms a target's before its definitions carried their trees (ADR 0220 step 4.5).
+func DeclForms(decls []Decl) ([]*Term, []Form, error) {
+	d := newDesugarer()
+	terms, err := d.placed(carryClaims(decls))
+	if err != nil {
+		return nil, nil, err
+	}
+	forms := make([]Form, len(terms))
+	for i, t := range terms {
+		f, err := toForm(t)
+		if err != nil {
+			return nil, nil, err
+		}
+		f.Tree = d.treeOf[t]
+		forms[i] = f
+	}
+	return terms, forms, nil
+}
+
 // DeclTerms is D of a module's declarations: the declaration terms, in the
 // order D gives them (decl.go, placed), as a target file's D_T reads them.
 func DeclTerms(decls []Decl) []*Term {

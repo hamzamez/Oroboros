@@ -3618,17 +3618,7 @@ func (tg *Target) declareDef(f *core.Term, def *core.DefDecl, modPath, file stri
 		if err != nil {
 			return fmt.Errorf("%s: %w", file, err)
 		}
-		if tg.Defs == nil {
-			tg.Defs = map[string][]core.Form{}
-		}
-		for _, g := range tg.Defs[modPath] {
-			if g.Kind == "def" && fm.Kind == "def" && g.Name == fm.Name {
-				return fmt.Errorf("%s: %s is defined twice in this target", file,
-					qualify(modPath, fm.Name))
-			}
-		}
-		tg.Defs[modPath] = append(tg.Defs[modPath], fm)
-		return nil
+		return tg.defineIn(fm, modPath, file)
 	}
 	// A CONSTANT'S NAME AS A RANGE ENDPOINT needs the definiens, which may be
 	// declared in another file or another layer, so the declaration waits for
@@ -4222,6 +4212,12 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 		}
 		if hd, ok := form.(core.HostDeclForm); ok {
 			if err := frag.declareDef(hd.Sig, hd.Def, mod, path); err != nil {
+				return err
+			}
+			continue
+		}
+		if df, ok := form.(core.DefForm); ok {
+			if err := frag.defineIn(df.F, mod, path); err != nil {
 				return err
 			}
 			continue
@@ -6224,5 +6220,20 @@ func declareClaim(frag *Target, cf core.ClaimForm, mod, path string) error {
 		frag.Aliases = map[string]string{}
 	}
 	frag.Aliases[q] = CallbackPrefix + q
+	return nil
+}
+
+// defineIn adds one form of the target's own library, D_T, to its module: a definition's form, with its tree where J's reader
+// read one (core.DefForm), as a program's forms have theirs.
+func (tg *Target) defineIn(fm core.Form, modPath, file string) error {
+	if tg.Defs == nil {
+		tg.Defs = map[string][]core.Form{}
+	}
+	for _, g := range tg.Defs[modPath] {
+		if g.Kind == "def" && fm.Kind == "def" && g.Name == fm.Name {
+			return fmt.Errorf("%s: %s is defined twice in this target", file, qualify(modPath, fm.Name))
+		}
+	}
+	tg.Defs[modPath] = append(tg.Defs[modPath], fm)
 	return nil
 }

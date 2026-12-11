@@ -41,6 +41,9 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 		{"index on one parameter", mod("fn at(v ∈ Array(Int)) (Int) pure index { host expr \"${v}[0]\" }"), "is marked index but does not take a container and an index"},
 		{"a segment call over a parameter lent no buffer", mod("fn f(x ∈ Int) () { host stmt \"f(${x})\" segment \"g(${x}, ${x.lo}, ${x.hi})\" }"), "a segment is of a `linear` table"},
 		{"a target with no word", "// no-word\nfn g() (Int) { host expr \"1\" }", "does not say what interval its native integers hold exactly"},
+		// D's refusal of a target's own definition is the target's: DeclTerms ignored it, and the definition vanished
+		// (targetforms-2026-12-11)
+		{"a definition D refuses, a binder of a language name", mod("fn g(`if`) { 1 }"), "a binder in g names `if`"},
 		{"a name realized two ways", "fn a(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nfn b(x ∈ Int, y ∈ Int) (Int) pure { host expr \"${x}+${y}\" }\nrealize `+` = a\nrealize `+` = b", "is declared as a| and as b|"},
 	} {
 		if _, err := loadOne(t, c.body); err == nil || !strings.Contains(err.Error(), c.says) {

@@ -187,3 +187,12 @@ func HasHostBody(sig *Term) bool {
 	}
 	return false
 }
+
+// DefForm is one form of a program's definition in a target, D_T (target-system.md §6): read by the program reader into its
+// trees and given by D as a program's are, its form with its tree (Form.Tree). T is the term, the projection.
+type DefForm struct {
+	T *Term
+	F Form
+}
+
+func (d DefForm) Datum() *Term { return d.T }

@@ -157,7 +157,9 @@ func (p *parser) pubItem() (TargetForm, error) {
 			"a spec), not %s", ShowTerm(t))
 	}
 	var forms formGroup
-	if d := datumOf(f); d != nil && d.Kind == KApp && len(d.Kids) > 0 && d.Kids[0].Kind == KName && d.Kids[0].Name == programGroup {
+	if g, ok := f.(formGroup); ok {
+		forms = append(forms, g...) // a definition's forms
+	} else if d := datumOf(f); d != nil && d.Kind == KApp && len(d.Kids) > 0 && d.Kids[0].Kind == KName && d.Kids[0].Name == programGroup {
 		for _, k := range d.Kids[1:] {
 			forms = append(forms, Datum{k})
 		}
@@ -248,6 +250,25 @@ func (p *parser) targetItemAt() (TargetForm, error) {
 		return ModuleForm{Target: target, Path: path, Items: inner}, nil
 	case p.is("set") && p.peekN(1).kind != tSym:
 		return p.hostSet()
+	case p.is("fn") && p.isProgramDef(),
+		(p.peek().kind == tIdent || p.peek().kind == tQuoted) && p.peekN(1).text == "=" && p.peekN(1).kind == tSym:
+		// A PROGRAM'S DEFINITION IN A TARGET, D_T (target-system.md §6): the program reader's, its forms D's with their
+		// trees (core.DefForm), as a program's are; ALL of them, a header with its body (llvm-2026-11-02)
+		ds, _, err := p.item()
+		if err != nil {
+			return nil, err
+		}
+		// D'S REFUSAL IS THE TARGET'S: DeclTerms ignored it, so a definition D refused (a binder of a language name, a local
+		// recursion) vanished, and a program calling it heard only "not bound" (targetforms-2026-12-11)
+		ts, fs, err := DeclForms(ds)
+		if err != nil {
+			return nil, err
+		}
+		g := make(formGroup, len(ts))
+		for i := range ts {
+			g[i] = DefForm{T: ts[i], F: fs[i]}
+		}
+		return g, nil
 	case p.is("fn") && !p.isProgramDef():
 		// A HOST DECLARATION is a definition with a host body, read into its tree (core.HostDeclForm); a header with no
 		// body, an operation symbol (ADR 0093), stays a datum
@@ -276,21 +297,6 @@ func (p *parser) targetDatumAt() (*Term, error) {
 			u = append(u, Name("as"), Name(p.next().text))
 		}
 		return app(u...), nil
-	case p.is("fn") && p.isProgramDef(),
-		(p.peek().kind == tIdent || p.peek().kind == tQuoted) && p.peekN(1).text == "=" && p.peekN(1).kind == tSym:
-		// A program's definition in a fragment, D_T (target-system.md §6): the
-		// program reader's, and today's loader reads it as D of its datum.
-		ds, _, err := p.item()
-		if err != nil {
-			return nil, err
-		}
-		// ALL OF ITS FORMS: a header was dropped here, taking `[0]`, so a
-		// definition with one lost its body (llvm-2026-11-02).
-		ts := DeclTerms(ds)
-		if len(ts) == 1 {
-			return ts[0], nil
-		}
-		return app(append([]*Term{Name(programGroup)}, ts...)...), nil
 	case p.is("fn"):
 		return p.hostFn()
 	case p.is("spec") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(":

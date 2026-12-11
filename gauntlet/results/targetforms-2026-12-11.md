@@ -87,6 +87,22 @@ keeps no tree, and the loader's old path gives the old message.
 **Measured.** Every target's model by its digest (`LoadedDigest`, every exported field), before and after: **the same, all
 eight**. Every compile of the corpus: **0 of 1,103 differing**. Every test of `emit`, the census's table among them.
 
+## Step 4.5: a target's program definitions as forms, with their trees
+
+A program definition in a target, D_T, was read by the program reader into its trees, flattened by D to terms (`DeclTerms`), and
+the terms read back into forms by the loader (`core.ToForm`): a round trip, where a program's definitions go from trees to forms
+(`FormsOf`) and keep their trees. The two maps are one, `toForm ∘ placed`, but for the tree. So the reader gives each form with
+its tree (`core.DefForm`, by `DeclForms`), and the loader adds it to the module's D_T (`defineIn`): one reading of a definition,
+a program's or a target's.
+
+**A refusal that had vanished.** `DeclTerms` ignored D's error, so a target's definition D refuses (a binder of a language name,
+ADR 0159; a local recursion) was dropped without a word, and a program calling it heard only "not bound". At the commit before,
+`fn g(`if`) { 1 }` in a target's module loaded with no refusal; now the target is refused with D's reason (a case of
+TestTheLoadersChecksOfMeaningAreMet).
+
+**Measured.** 0 of 1,103 compiles differing, with resolution on the trees compared at each (`ORO_TREECOMPARE`). The targets'
+digests differ, as they must: a definition's form now holds its tree, an exported field.
+
 ## Next
 
 Phase 2: `hostSigRest` builds the tree directly, the datum it builds by hand deleted and the projection D's image; then the model's words, the program definitions (already trees, flattened by

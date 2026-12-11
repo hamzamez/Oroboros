@@ -20,6 +20,8 @@ package golang
 
 import (
 	"fmt"
+	"go/ast"
+	"go/parser"
 	"go/scanner"
 	"go/token"
 	"math"
@@ -1046,7 +1048,7 @@ func (p *printer) call(s *ir.Stmt) {
 			}
 		}
 		if !used {
-			p.line("%s", expr)
+			p.line("%s", discard(expr, len(s.Res)))
 			return
 		}
 		p.line("%s := %s", strings.Join(recv, ", "), expr)
@@ -1070,7 +1072,7 @@ func (p *printer) call(s *ir.Stmt) {
 		// below kept `int(` of a scalar one and lost its `)` (ADR 0070's write-
 		// borrows were the first unused integer results to reach here).
 		if p.pl.Uses[p.pl.Res(s.Res[0])] == 0 {
-			p.line("%s", expr)
+			p.line("%s", discard(expr, 1))
 			return
 		}
 		if scalarRange(q.Result) {
@@ -1469,3 +1471,46 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	p.ind--
 	p.line("}")
 }
+
+// discard is an unused value of n results kept for its effect, as a statement. Go's ExpressionStmt is a call or a receive
+// (the spec's "Expression statements"), parenthesized or not, and not of a built-in that may not stand there (len, cap,
+// append …): those are the expression alone; any other expression is assigned to the blank identifier, `_ = e`, one blank
+// a result. An unread `os.Args()` printed `os.Args`, which Go refuses (targetforms-2026-12-11). PlantDiscardBare prints
+// every one alone, as before.
+func discard(expr string, n int) string {
+	if PlantDiscardBare || statementExpr(expr) {
+		return expr
+	}
+	return strings.TrimSuffix(strings.Repeat("_, ", max(n, 1)), ", ") + " = " + expr
+}
+
+// PlantDiscardBare prints an unused value alone whatever it is (TestAnUnusedHostValueIsAStatement).
+var PlantDiscardBare bool
+
+func statementExpr(expr string) bool {
+	e, err := parser.ParseExpr(expr)
+	if err != nil {
+		return true // not Go's to judge here: kept as written
+	}
+	for {
+		pe, ok := e.(*ast.ParenExpr)
+		if !ok {
+			break
+		}
+		e = pe.X
+	}
+	switch x := e.(type) {
+	case *ast.CallExpr:
+		if id, ok := x.Fun.(*ast.Ident); ok && notStatementBuiltin[id.Name] {
+			return false
+		}
+		return true
+	case *ast.UnaryExpr:
+		return x.Op == token.ARROW
+	}
+	return false
+}
+
+// notStatementBuiltin are the built-ins Go does not permit in statement context (the spec's "Expression statements").
+var notStatementBuiltin = map[string]bool{"append": true, "cap": true, "complex": true, "imag": true, "len": true,
+	"make": true, "max": true, "min": true, "new": true, "real": true}

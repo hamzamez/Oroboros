@@ -704,3 +704,37 @@ func TestAFragmentIsItsPackages(t *testing.T) {
 		t.Errorf("m.f should be the program's own, the nearer root's: %q", p.Form)
 	}
 }
+
+// A FRAGMENT IS A MODULE OF THE TARGET'S COLIMIT (ADR 0221): its forms are a module's, read by the module table, so a set, a
+// named claim and a host type's niche load in `provides T M { … }` as in `module M { … }`; and the target's root's own words
+// stay refused there, as in any module. PlantFragmentDispatch is the fragment's own loop, which refused the set.
+func TestAFragmentIsAModule(t *testing.T) {
+	root := t.TempDir()
+	targets, lib := filepath.Join(root, "targets"), filepath.Join(root, "lib")
+	writeTarget(t, filepath.Join(targets, "x"), "a", `backend go`)
+	writeTarget(t, filepath.Join(lib, "m"), "x", "provides x m {\n"+
+		"    pub set Handle = host \"*os.File\"\n"+
+		"    pub fn stdout() (Handle) { host expr \"os.Stdout\" import \"os\" }\n"+
+		"}")
+	tg, err := LoadTargetLayers("x", []string{targets}, []string{lib})
+	if err != nil {
+		t.Fatalf("a host set in a fragment is a module's: %v", err)
+	}
+	if got := tg.Types["m.Handle"]; got != "*os.File" {
+		t.Errorf("m.Handle should be the fragment's host type, got %q (types %v)", got, tg.Types)
+	}
+	if _, ok := tg.Prims["m.stdout"]; !ok {
+		t.Errorf("m.stdout should be declared")
+	}
+	PlantFragmentDispatch = true
+	_, err = LoadTargetLayers("x", []string{targets}, []string{lib})
+	PlantFragmentDispatch = false
+	if err == nil || !strings.Contains(err.Error(), "expected a host declaration") {
+		t.Errorf("the fragment's own loop refused a set: want that refusal, got %v", err)
+	}
+	// the model's words are the root's: a fragment, a module, refuses them
+	writeTarget(t, filepath.Join(lib, "m"), "x", "provides x m {\n    backend go\n}")
+	if _, err = LoadTargetLayers("x", []string{targets}, []string{lib}); err == nil {
+		t.Errorf("`backend` in a fragment is the target root's word: want a refusal")
+	}
+}

@@ -884,7 +884,7 @@ func (p *printer) call(s *ir.Stmt) {
 			e = "(" + p.int32 + ") " + e // the host's integer, held as Java's int by its range
 		}
 		if !p.pl.Read(s.Res[0]) {
-			p.line("%s;", expr)
+			p.line("%s", discard(expr))
 			return
 		}
 		p.define(s.Res[0], e)
@@ -1221,3 +1221,138 @@ var PlantJavaHolderCopied bool
 
 // PlantFoldedEffectDropped skips a call with an effect whose value an alias folded, as before.
 var PlantFoldedEffectDropped bool
+
+// discard is an unused value kept for its effect, as a statement. Java's ExpressionStatement is an assignment, an increment
+// or decrement, a method invocation or an instance creation (JLS §14.8); any other expression is bound in a block of its own,
+// `{ var oroD = e; }`, Java having no blank identifier. An unread `os.Args()` printed `oroArgs;`, which javac refuses
+// (targetforms-2026-12-11). PlantDiscardBare prints every one alone.
+func discard(expr string) string {
+	if PlantDiscardBare || statementExpr(expr) {
+		return expr + ";"
+	}
+	return "{ var oroD = " + expr + "; }"
+}
+
+// PlantDiscardBare prints an unused value alone whatever it is (TestAnUnusedHostValueIsAStatement).
+var PlantDiscardBare bool
+
+// statementExpr decides JLS §14.8's StatementExpression on a template's text: outer parentheses stripped, `new …`, a
+// top-level assignment or ++/--, or, with no other top-level operator, a method invocation: a final `)` whose `(` follows a
+// name, the head no cast `(T) e`.
+func statementExpr(expr string) bool {
+	e := strings.TrimSpace(expr)
+	for len(e) > 1 && e[0] == '(' && match(e, 0) == len(e)-1 {
+		e = strings.TrimSpace(e[1 : len(e)-1])
+	}
+	if strings.HasPrefix(e, "new ") {
+		return true
+	}
+	ops := topOperators(e)
+	if ops.assign {
+		return true
+	}
+	if ops.other || e == "" || e[len(e)-1] != ')' {
+		return false
+	}
+	if e[0] == '(' { // a cast `(T) e`, unless a parenthesized receiver `(…).m(…)`
+		if m := match(e, 0); m < 0 || m+1 >= len(e) || e[m+1] != '.' {
+			return false
+		}
+	}
+	open := matchBack(e, len(e)-1)
+	if open <= 0 {
+		return false
+	}
+	c := e[open-1]
+	return c == '_' || c == '$' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9'
+}
+
+type operators struct{ assign, other bool }
+
+// topOperators finds the operators at depth 0, outside brackets and literals: an assignment (`=`, `+=` …), ++ or --, and
+// any other binary or conditional operator (`->` a lambda's arrow, counted as other).
+func topOperators(e string) operators {
+	var o operators
+	depth := 0
+	for i := 0; i < len(e); i++ {
+		c := e[i]
+		switch {
+		case c == '"' || c == '\'':
+			i = skipLiteral(e, i)
+			continue
+		case c == '(' || c == '[' || c == '{':
+			depth++
+			continue
+		case c == ')' || c == ']' || c == '}':
+			depth--
+			continue
+		}
+		if depth != 0 || !strings.ContainsRune("=+-*/%<>&|^?:!~", rune(c)) {
+			continue
+		}
+		two := ""
+		if i+1 < len(e) {
+			two = e[i : i+2]
+		}
+		switch {
+		case two == "++" || two == "--":
+			o.assign = true
+			i++
+		case two == "==" || two == "!=" || two == "<=" || two == ">=" || two == "->" || two == "&&" || two == "||":
+			o.other = true
+			i++
+		case c == '=':
+			o.assign = true
+		case two != "" && two[1] == '=' && strings.ContainsRune("+-*/%&|^", rune(c)):
+			o.assign = true
+			i++
+		default:
+			o.other = true
+		}
+	}
+	return o
+}
+
+// match is the index of the bracket closing e[i], -1 if none.
+func match(e string, i int) int {
+	depth := 0
+	for j := i; j < len(e); j++ {
+		switch c := e[j]; {
+		case c == '"' || c == '\'':
+			j = skipLiteral(e, j)
+		case c == '(' || c == '[' || c == '{':
+			depth++
+		case c == ')' || c == ']' || c == '}':
+			depth--
+			if depth == 0 {
+				return j
+			}
+		}
+	}
+	return -1
+}
+
+// matchBack is the index of the bracket opening e[i], -1 if none: the last bracket whose match is i.
+func matchBack(e string, i int) int {
+	for j := i - 1; j >= 0; j-- {
+		if (e[j] == '(' || e[j] == '[' || e[j] == '{') && match(e, j) == i {
+			return j
+		}
+	}
+	return -1
+}
+
+// skipLiteral is the index of the quote closing the string or character literal opened at e[i].
+func skipLiteral(e string, i int) int {
+	q := e[i]
+	for j := i + 1; j < len(e); j++ {
+		if e[j] == '\\' {
+			j++
+			continue
+		}
+		if e[j] == q {
+			return j
+		}
+	}
+	return len(e)
+}

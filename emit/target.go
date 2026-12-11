@@ -1222,21 +1222,17 @@ func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []s
 			if PlantFragment != nil {
 				src = []byte(PlantFragment(filepath.ToSlash(fp), string(src)))
 			}
-			terms, err := core.ReadTargetSourceIn(im, string(src), fp, "")
+			forms, err := core.ReadTargetFormsIn(im, string(src), fp, "")
 			if err != nil {
 				return fmt.Errorf("%s: a library fragment does not parse, so nothing it provides "+
 					"exists: %w", fp, err)
 			}
-			for _, t := range terms {
-				if t.Kind != core.KApp || len(t.Kids) < 3 || t.Kids[0].Kind != core.KName ||
-					t.Kids[0].Name != "provides" {
+			for _, form := range forms {
+				m, ok := form.(core.ModuleForm)
+				if !ok || m.Target != name {
 					continue
 				}
-				if t.Kids[1].Kind != core.KName || t.Kids[1].Name != name ||
-					t.Kids[2].Kind != core.KName {
-					continue
-				}
-				mod := t.Kids[2].Name
+				mod := m.Path
 				if !PlantFragmentAnyPackage {
 					if modulePackage(mod) != pkg {
 						continue // another package's module: named by notePlaced
@@ -1247,21 +1243,26 @@ func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []s
 					}
 					owner[modulePackage(mod)] = di
 				}
-				// A DECLARATION THAT DOES NOT LOAD IS AN ERROR HERE TOO. Both used to
-				// vanish: anything but a `prim` was skipped and a declaration that
-				// failed ended the file's walk in silence, so a library's native fast
-				// path could disappear with no diagnostic (theories.md §10.1, D1).
-				for _, inner := range t.Kids[3:] {
-					out.noteMembers(inner, mod)
-					if formWord(inner) == "pub" {
-						if err := out.notePub(inner, mod, fp); err != nil {
+				// A FRAGMENT IS A MODULE OF THE TARGET'S COLIMIT (ADR 0221): its forms are a module's, read by the module
+				// table, so what a target's `module M { … }` may declare, `provides T M { … }` may. Its own loop took
+				// host declarations, definitions and `use` and refused a set ("expected a host declaration").
+				// A DECLARATION THAT DOES NOT LOAD IS AN ERROR HERE TOO (theories.md §10.1, D1).
+				if PlantFragmentDispatch {
+					for _, inner := range m.Items {
+						d := inner.Datum()
+						out.noteMembers(d, mod)
+						if formWord(d) == "pub" {
+							if err := out.notePub(d, mod, fp); err != nil {
+								return err
+							}
+							continue
+						}
+						if err := out.declare(d, mod, fp); err != nil {
 							return err
 						}
-						continue
 					}
-					if err := out.declare(inner, mod, fp); err != nil {
-						return err
-					}
+				} else if err := declareModuleForm(out, core.ModuleForm{Path: mod, Items: m.Items}, "", fp); err != nil {
+					return err
 				}
 				from = append(from, fp)
 			}
@@ -1317,6 +1318,10 @@ func (tg *Target) notePlaced(m, fp string) {
 	}
 	tg.Misplaced[m] = append(tg.Misplaced[m], filepath.ToSlash(fp))
 }
+
+// PlantFragmentDispatch reads a fragment by its own loop, as before ADR 0221: a host declaration, a definition or `use`,
+// and a set refused (TestAFragmentIsAModule).
+var PlantFragmentDispatch bool
 
 // PlantFragmentAnyPackage reads a fragment wherever it lies, as before: a copy
 // of lib/ beside a source glues io twice (TestAFragmentIsItsPackages).

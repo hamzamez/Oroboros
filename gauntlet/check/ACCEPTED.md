@@ -9044,3 +9044,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `lib/win/print.oro browser`
 - compiler output changed — `lib/win/print.oro go`
 - compiler output changed — `lib/win/print.oro java`
+
+## 2026-12-11 — on 655c752a, with uncommitted changes
+
+**Reason:** judged on a quiet machine at four at once, the store off: the median 0.47x, none slower (3 suspects cleared paired at 1.00-1.11x), 116 faster; the table moved to the tree of 655c752a
+
+1103 runs: 744 emitted, 359 refused; 5290 of 5292 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling skip.
+
+
+1 compile-time entr(ies) corrected, each cleared by a pair:
+
+- `examples/trp/goto.oro windows` 78 → 386 ms; paired 312 → 328 ms, 1.05x
+
+## 2026-12-11 — on 655c752a, with uncommitted changes
+
+**Reason:** the table re-recorded on a quiet machine at four at once, the store off: the median 0.47x, none slower, 116 faster (timing-2026-12-11)
+
+1103 runs: 744 emitted, 359 refused; 5290 of 5292 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling skip.
+
+
+1 compile(s) accepted SLOWER — compile time 0.48x the baseline (median of 177 compiles over 300 ms); the calibration 734 ms on one P-core; a second sweep kept 1 of 15 suspect(s); not paired against the baseline's binary: gauntlet/check/compiletime.txt has uncommitted changes, so no commit holds its compiler; 111 compile(s) read FASTER than the baseline — -accept records those a pair confirms, so a regression back to the old time is caught; the step's phases: sweep 1m14s, second sweep 1m14s, 1 pair(s), at most 3 rounds, 0s; a faster compile is recorded only when a pair confirms it, and none was made; not paired against the baseline's binary: gauntlet/check/compiletime.txt has uncommitted changes, so no commit holds its compiler:
+
+- `gauntlet/differential/cases/utf8-widths.oro go` 93 → 343 ms, 3.70x

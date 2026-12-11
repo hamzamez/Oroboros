@@ -54,6 +54,28 @@ file is read, as a `pub` one spans modules. So sub-step 1 is **a target's set de
 scope of the glued target**, the loader's δ deleted. The evaluator stages what is not eliminable: a static function applied to
 sets with a body that is no set term (`go.as`, a generic declaration), which step 3 reaches.
 
+## 2b. A target's set definitions are eliminated in the colimit, because a target is a theory with a parameter (found the same day)
+
+§2a would eliminate a target's set definitions as each file is read. A survey of the 87 target set definitions refutes it: the four
+pointer-width names of basetsd.h (`ULONG_PTR` and its siblings) are defined by each windows member's `model.oro`, 0..2^64-1 on
+`windows` and 0..2^32-1 on `windows32`, and used by the shared `win32` headers. The `win32` layer is a theory with a parameter
+(ADR 0093, 0122, 0126): its files name a set that only the member glued after it defines. A `win32` header read alone cannot know
+what `ULONG_PTR` is.
+
+So a target's definitions are eliminated **in the colimit**, the glued target, where the parameter is instantiated: that is
+where the loader's δ runs, and the place is forced. A program is closed, with no parameter, so eliminating per file is
+eliminating in its colimit. The two are one δ, applied to two objects, each at the only place it can be. For sets, then, there
+are not two evaluations of one meaning: one elimination, written twice in code.
+
+**What that leaves of step 2.** The decision (a) of set-aside-2026-12-11 §1, phase 0 in `eval`, stands where the evaluator
+genuinely evaluates: a static value that is not eliminable, a declaration as a static λ, a generic declaration, a former whose
+body is not a set term (step 3). For sets, step 2 is:
+1. **the names**: a target's set names resolved by the trees' rule (frontresolve) and not by names.go's copy, the one place where
+   the target's rule is a second statement of the program's;
+2. **the δ shared**: one elimination procedure over canonical set terms, which the loader runs in the colimit and which a
+   program's cross-module `pub set S = T` (a set function of arity 0, beside `importSetFns`'s) can run too;
+3. the reader's datums for sets go with the model's record, step 4.
+
 ## 3. What stays
 
 - **The spelling homomorphism**, `ty`: the printers need a host spelling, and it is computed from the interpretation, wherever
@@ -66,9 +88,8 @@ sets with a body that is no set term (`go.as`, a generic declaration), which ste
 ## 4. The order, and its gate
 
 Each sub-step byte-identical (ADR 0207's gate), each with its result:
-1. **The alias eliminated by the reader's rule** (§2a): `set S = T` unfolded where it is named, as a program's is, in the scope of
-   the glued target; the loader's `aliasOf` and `unfoldAliases` deleted; their refusals (a cycle, a product, a host spelling
-   written bare) the reader's.
+1. ~~The alias eliminated by the reader's rule~~ (§2a, refuted by §2b: a target is a theory with a parameter). **The names**: a
+   target's set names resolved by the trees' rule, names.go's copy deleted.
 2. **The host atom and the former as static values.** `host "…"` a primitive from a spelling to a set; a former a static λ. The
    loader's `parseType` and the reader's `hostSet` deleted.
 3. **The claim's arrow** as a static value, `claimSet` and its datum deleted.

@@ -24,7 +24,7 @@ type parser struct {
 	claims map[string]bool
 	// pending are forms a declaration makes beside itself, an inline claim's
 	// own declaration (ADR 0175), emitted before it
-	pending []*Term
+	pending []TargetForm
 	// pubStarts, where it is set, records the offset of each item a module or a fragment declares that a program may
 	// name: where `pub` goes (TargetItemStarts, the migration to ADR 0078's rule for targets)
 	pubStarts *[]int

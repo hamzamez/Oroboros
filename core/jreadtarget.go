@@ -67,9 +67,7 @@ func (p *parser) targetItems() ([]TargetForm, error) {
 			return nil, err
 		}
 		// AN INLINE CLAIM's own declaration, before the signature that names it
-		for _, c := range p.pending {
-			out = append(out, Datum{c})
-		}
+		out = append(out, p.pending...)
 		p.pending = nil
 		// A `pub` DECLARATION is its forms and its marker
 		if g, ok := f.(formGroup); ok {
@@ -1189,11 +1187,7 @@ func (p *parser) hostSet() (TargetForm, error) {
 	// header without a body, the set of the operators of that shape, read
 	// (callback-set Q (x "S")… (r "R")).
 	if p.is("fn") && p.peekN(1).text == "(" {
-		c, err := p.claimSet(name)
-		if err != nil {
-			return nil, err
-		}
-		return Datum{c}, nil
+		return p.claimSet(name)
 	}
 	if p.is("host") {
 		h, err := p.hostBodyDatum(params, nil, "")
@@ -1223,7 +1217,7 @@ func declName(head *Term) string {
 // the parameter is recorded as a's element (elems, one entry per claim
 // parameter, "" for none); `calls lo..len(a)` is the count `lo..` with a's
 // length its bound (counts). Every other set and marker is claimSet's.
-func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (*Term, []string, []string, error) {
+func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (TargetForm, []string, []string, error) {
 	p.next() // fn
 	if err := p.expect("("); err != nil {
 		return nil, nil, nil, err
@@ -1313,6 +1307,7 @@ func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (*T
 		}
 		kids = append(kids, app(Name(r), p.setDatum(s, "")))
 	}
+	bEnd := len(kids) // the binders and the result end here; the markers follow
 	// THE MARKERS, `calls K` with K's upper end a table's length among them
 	var counts []string
 	for !p.peek().nl && !p.is(",") && !p.is(")") {
@@ -1358,12 +1353,12 @@ func (p *parser) inlineClaim(cname string, earlier []string, params []*Term) (*T
 	if allNone {
 		elems = nil
 	}
-	return app(kids...), elems, counts, nil
+	return ClaimForm{Name: cname, Binders: binders(kids[2:bEnd]), Markers: kids[bEnd:]}, elems, counts, nil
 }
 
 // claimSet reads a named claim's header after `set Q =`: its parameters,
 // each with its set, and its one result, `(r ∈ R)` or `(R)`.
-func (p *parser) claimSet(name *Term) (*Term, error) {
+func (p *parser) claimSet(name *Term) (TargetForm, error) {
 	p.next() // fn
 	if err := p.expect("("); err != nil {
 		return nil, err
@@ -1401,7 +1396,7 @@ func (p *parser) claimSet(name *Term) (*Term, error) {
 	// (forEach, LineDDAProc's VOID) answers 1's one value (data.md §3.6)
 	if p.accept(")") {
 		kids = append(kids, app(Name("#result"), Name("prod()")))
-		return p.claimMarkers(kids)
+		return p.claimMarkers(name.Name, kids[2:])
 	}
 	p.open(true)
 	r := "#result"
@@ -1419,7 +1414,7 @@ func (p *parser) claimSet(name *Term) (*Term, error) {
 		return nil, p.errorf("a claim has one result, `(r ∈ R)`")
 	}
 	kids = append(kids, app(Name(r), p.setDatum(s, "")))
-	return p.claimMarkers(kids)
+	return p.claimMarkers(name.Name, kids[2:])
 }
 
 // specForm reads a spec with no body, `spec f(x ∈ S, …) (R)` (ADR 0200): a symbol
@@ -1475,13 +1470,14 @@ func (p *parser) specForm() (*Term, error) {
 //
 // And first A CLAIM'S `where` (ADR 0200): the host calls the λ only where φ holds
 // of what it gives it, so it is assumed there, as a definition's is in its body.
-func (p *parser) claimMarkers(kids []*Term) (*Term, error) {
+func (p *parser) claimMarkers(name string, bs []*Term) (TargetForm, error) {
+	c := ClaimForm{Name: name, Binders: binders(bs)}
 	if p.accept("where") {
 		e, err := p.rawExprTerm()
 		if err != nil {
 			return nil, err
 		}
-		kids = append(kids, app(Name("where"), e))
+		c.Where = e
 	}
 	for !p.peek().nl {
 		switch {
@@ -1491,15 +1487,15 @@ func (p *parser) claimMarkers(kids []*Term) (*Term, error) {
 			if err != nil {
 				return nil, err
 			}
-			kids = append(kids, app(Name("calls"), p.setDatum(k, "")))
+			c.Markers = append(c.Markers, app(Name("calls"), p.setDatum(k, "")))
 		case p.is("ordered"):
 			p.next()
-			kids = append(kids, app(Name("ordered")))
+			c.Markers = append(c.Markers, app(Name("ordered")))
 		default:
-			return app(kids...), nil
+			return c, nil
 		}
 	}
-	return app(kids...), nil
+	return c, nil
 }
 
 // hostConst reads `N ∈ set { v } = host "s" clauses` into today's `const`.

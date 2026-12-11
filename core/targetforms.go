@@ -80,3 +80,40 @@ func (f SetForm) Datum() *Term {
 type formGroup []TargetForm
 
 func (g formGroup) Datum() *Term { return app(append([]*Term{Name(programGroup)}, Data(g)...)...) }
+
+// ClaimForm is a named claim (ADR 0053, 0133, 0143): `set Q = fn(x ∈ S, …) (r ∈ R) where φ calls K ordered`, or the claim an arrow
+// written as a parameter's set is, named by the reader. It is an arrow-set, Π over its binders into its result, and the host's
+// promises: where the datum held binders and markers in one list, which the loader took apart from its end, the node holds them
+// apart.
+type ClaimForm struct {
+	Name    string
+	Binders []Binder // the parameters, then the result, `#result` where it is unnamed
+	Where   *Term    // the claim's `where`, nil for none
+	Markers []*Term  // `calls K` and `ordered`, in the order written
+}
+
+// Binder is `x ∈ S`, its set as written.
+type Binder struct {
+	Name string
+	Set  *Term
+}
+
+func (c ClaimForm) Datum() *Term {
+	kids := []*Term{Name("callback-set"), Name(c.Name)}
+	for _, b := range c.Binders {
+		kids = append(kids, app(Name(b.Name), b.Set))
+	}
+	if c.Where != nil {
+		kids = append(kids, app(Name("where"), c.Where))
+	}
+	return app(append(kids, c.Markers...)...)
+}
+
+// binders is a claim's binders from the reader's `(x S)` terms.
+func binders(ts []*Term) []Binder {
+	out := make([]Binder, len(ts))
+	for i, t := range ts {
+		out[i] = Binder{t.Kids[0].Name, t.Kids[1]}
+	}
+	return out
+}

@@ -53,7 +53,16 @@ Every compile of the corpus, against the commit before: **0 of 1,103 differing**
 with every check since passing: the vet step ran `go vet` only. It now runs gofmt over the module's own tracked Go files too, a
 file of another module (each `go.mod` below the root) that module's (TestTheVetStepListsAnUnformattedFile).
 
+## Step 4.3: the named claim a node
+
+A claim is an arrow-set: Π over its binders into its result, and the host's promises. Its datum held binders and markers in one
+list, `(callback-set Q (x S)… (r R) [(where φ)] [(calls K)]… [(ordered)]…)`, and the loader recovered the structure by reading
+from the end, taking markers off until something was not one. `core.ClaimForm` holds them apart (binders, then the result,
+`where`, the markers as written), built by both producers, the named claim (`claimSet`) and the claim an arrow at a parameter
+is (`inlineClaim`, through `p.pending`, now a list of forms); `declareClaim` reads its fields, the module table's
+`callback-set` case deleted. Of two counts, the first written stands, as the backward reading had it. **0 of 1,103 differing.**
+
 ## Next
 
-The named claim (`callback-set`) as a node; then declarations, the model's words, the program definitions (already trees, flattened by
+Declarations (`fn … { host … }`, ~2,700), by their parts; then the model's words, the program definitions (already trees, flattened by
 `DeclTerms`), and the projection deleted with its last reader.

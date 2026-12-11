@@ -4226,6 +4226,12 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			}
 			continue
 		}
+		if cf, ok := form.(core.ClaimForm); ok {
+			if err := declareClaim(frag, cf, mod, path); err != nil {
+				return err
+			}
+			continue
+		}
 		switch formWord(inner) {
 		case "pub":
 			if err := frag.notePub(inner, mod, path); err != nil {
@@ -4253,65 +4259,6 @@ func declareModuleForm(frag *Target, m core.ModuleForm, prefix, path string) err
 			if err := frag.declareSpec(inner, mod, path); err != nil {
 				return err
 			}
-		case "callback-set":
-			// `set Q = fn(x ∈ S, …) (r ∈ R)`: a named claim, Q's set the
-			// operators of that shape (ADR 0053, 0133)
-			if len(inner.Kids) < 3 || inner.Kids[1].Kind != core.KName {
-				return fmt.Errorf("%s: `set Q = fn(x ∈ S, …) (r ∈ R)`, got %s", path, inner)
-			}
-			q := qualify(mod, inner.Kids[1].Name)
-			c := CallbackSig{Mod: mod, Params: []string{}}
-			bs := inner.Kids[2:]
-			// the host's promises (ADR 0143), read after the result
-			for len(bs) > 0 {
-				last := bs[len(bs)-1]
-				if formWord(last) == "ordered" {
-					c.Ordered = true
-				} else if formWord(last) == "where" && len(last.Kids) == 2 {
-					c.Where = last.Kids[1]
-				} else if formWord(last) == "calls" && len(last.Kids) == 2 {
-					c.Calls = core.TypeName(last.Kids[1])
-					if n, err := strconv.ParseInt(c.Calls, 10, 64); err == nil {
-						c.Calls = fmt.Sprintf("int %d %d", n, n) // a count is a set: 1 is {1}
-					}
-					if lo, _, ok := core.IntRangeBig(c.Calls); !ok || lo == nil || lo.Sign() < 0 {
-						return fmt.Errorf("%s: %s's count is a set of naturals, `calls 1`, `0..1` or `0..` (ADR 0143), not %s", path, q, c.Calls)
-					}
-				} else {
-					break
-				}
-				bs = bs[:len(bs)-1]
-			}
-			for i, b := range bs {
-				if b.Kind != core.KApp || len(b.Kids) != 2 || b.Kids[0].Kind != core.KName {
-					return fmt.Errorf("%s: %s's binder %s is `x ∈ S`", path, q, b)
-				}
-				// an applied set is one, Option(E) (ADR 0190 item 2); a set the
-				// reader does not know was the empty string, an unknown type,
-				// which every λ has
-				ty := core.TypeTerm(b.Kids[1])
-				if PlantClaimSetUnread {
-					ty = core.TypeName(b.Kids[1])
-				} else if ty == "" {
-					return fmt.Errorf("%s: in %s, %s is no set a claim can state", path, q, core.ShowTerm(b.Kids[1]))
-				}
-				if i == len(bs)-1 {
-					c.Result = ty
-					break
-				}
-				c.Params = append(c.Params, b.Kids[0].Name)
-				c.Types = append(c.Types, ty)
-			}
-			if frag.Callbacks == nil {
-				frag.Callbacks = map[string]CallbackSig{}
-			}
-			old := frag.Callbacks[q]
-			c.Order, c.Conv = old.Order, old.Conv
-			frag.Callbacks[q] = c
-			if frag.Aliases == nil {
-				frag.Aliases = map[string]string{}
-			}
-			frag.Aliases[q] = CallbackPrefix + q
 		case "repr":
 			// `repr T niche host expr "…"`: the absent point of the module's own
 			// host type T (spec/errors.md §4.1), by T's qualified name
@@ -6231,3 +6178,57 @@ func languageFormer(w string) bool { return w == "array" || w == "map" || w == "
 
 // PlantModuleFormerRefused refuses a former in a module, as before ADR 0220 (TestATargetsFormerIsAStaticFunction).
 var PlantModuleFormerRefused bool
+
+// declareClaim is a named claim (core.ClaimForm): `set Q = fn(x ∈ S, …) (r ∈ R)`, Q's set the operators of that shape (ADR 0053,
+// 0133), with the host's promises (ADR 0143).
+func declareClaim(frag *Target, cf core.ClaimForm, mod, path string) error {
+	q := qualify(mod, cf.Name)
+	c := CallbackSig{Mod: mod, Params: []string{}}
+	if cf.Where != nil {
+		c.Where = cf.Where
+	}
+	// the host's promises, each read; of two counts the first written stands
+	for k := len(cf.Markers) - 1; k >= 0; k-- {
+		m := cf.Markers[k]
+		switch {
+		case formWord(m) == "ordered":
+			c.Ordered = true
+		case formWord(m) == "calls" && len(m.Kids) == 2:
+			c.Calls = core.TypeName(m.Kids[1])
+			if n, err := strconv.ParseInt(c.Calls, 10, 64); err == nil {
+				c.Calls = fmt.Sprintf("int %d %d", n, n) // a count is a set: 1 is {1}
+			}
+			if lo, _, ok := core.IntRangeBig(c.Calls); !ok || lo == nil || lo.Sign() < 0 {
+				return fmt.Errorf("%s: %s's count is a set of naturals, `calls 1`, `0..1` or `0..` (ADR 0143), not %s", path, q, c.Calls)
+			}
+		}
+	}
+	for i, b := range cf.Binders {
+		// an applied set is one, Option(E) (ADR 0190 item 2); a set the
+		// reader does not know was the empty string, an unknown type,
+		// which every λ has
+		ty := core.TypeTerm(b.Set)
+		if PlantClaimSetUnread {
+			ty = core.TypeName(b.Set)
+		} else if ty == "" {
+			return fmt.Errorf("%s: in %s, %s is no set a claim can state", path, q, core.ShowTerm(b.Set))
+		}
+		if i == len(cf.Binders)-1 {
+			c.Result = ty
+			break
+		}
+		c.Params = append(c.Params, b.Name)
+		c.Types = append(c.Types, ty)
+	}
+	if frag.Callbacks == nil {
+		frag.Callbacks = map[string]CallbackSig{}
+	}
+	old := frag.Callbacks[q]
+	c.Order, c.Conv = old.Order, old.Conv
+	frag.Callbacks[q] = c
+	if frag.Aliases == nil {
+		frag.Aliases = map[string]string{}
+	}
+	frag.Aliases[q] = CallbackPrefix + q
+	return nil
+}

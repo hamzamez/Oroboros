@@ -89,24 +89,9 @@ export fn main() {
 Fourteen `the`s: ten in "it was the", and four more near the end. Below the top five, many
 words occur twice, and the report shows the first five of them in alphabetical order, which
 §23.5 arranges on purpose. The same on a Windows executable, where the map is this language's own
-table and not the host's, and in a JavaScript engine:
+table and not the host's:
 
 <!-- run windows docs/book/code/words/tale.oro -->
-```
-14	the
-12	of
-11	was
-10	it
-4	we
-2	age
-2	all
-2	before
-2	direct
-2	epoch
-58 distinct words
-```
-
-<!-- run node docs/book/code/words/tale.oro -->
 ```
 14	the
 12	of

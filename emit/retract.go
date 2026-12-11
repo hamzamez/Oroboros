@@ -729,3 +729,47 @@ func (s *shape) onePerComponent() bool {
 // sentinel, −1 as NULL: CreateFileA of a missing file then answers 'some, and
 // the program opens what does not exist (TestAHandleIsAHostTypeAndItsFailureANiche).
 var PlantNicheSwapped bool
+
+// composeThrows composes each raw call of a declaration marked `throws` with the target's run (ADR 0222): a method that
+// throws is a Kleisli arrow A → T B of the exception monad T X = X + E, the declaration's coproduct result(B, error)
+// retracted to its raw call with two destinations, the value and the error; the run, the same natural transformation
+// at every such call, puts the call in its `${call}` and the destinations in `${r}0` and `${r}1`. Call keeps the call
+// alone for the host checks. A `throws` declaration whose raw call is not of two destinations, or on a target that
+// states no run, is refused. PlantThrowsUnrun leaves the call alone, unrun.
+func (tg *Target) composeThrows() error {
+	var names []string
+	for n, p := range tg.Prims {
+		if p.Throws {
+			names = append(names, n)
+		}
+	}
+	sort.Strings(names)
+	for _, n := range names {
+		p := tg.Prims[n]
+		if !strings.HasPrefix(n, "#raw:") {
+			if _, retracted := tg.Prims[RawName(n)]; retracted {
+				continue // the declaration, defined over its raw call
+			}
+			return fmt.Errorf("%s throws, and its result is no result(B, error): a throwing call's run gives its value or "+
+				"its error (ADR 0222), and nothing reads which", core.ShowName(n))
+		}
+		run, ok := tg.Runs["throws"]
+		if !ok {
+			return fmt.Errorf("%s throws, and target %s states no run: write `repr throws host expr \"…\"` (ADR 0222)",
+				core.ShowName(n), tg.Name)
+		}
+		if len(p.Results) != 2 || p.Kind != "expr" {
+			return fmt.Errorf("%s throws and gives %d results: the run is built for a value and its error (ADR 0222), "+
+				"a call of no value not yet", core.ShowName(n), len(p.Results))
+		}
+		p.Call = p.Form
+		if !PlantThrowsUnrun {
+			p.Form = strings.NewReplacer("${call}", p.Form, "${r}0", "%r0", "${r}1", "%r1").Replace(run)
+		}
+		tg.SetPrim(n, p)
+	}
+	return nil
+}
+
+// PlantThrowsUnrun leaves a throwing declaration's call unrun: the call alone, nothing caught (TestAThrowingCallIsRun).
+var PlantThrowsUnrun bool

@@ -27,26 +27,31 @@ provides java os/host {
     // lib/result's sum, read off the host through `error`'s niche (errors.md §4).
     use result
     use java/java/lang/System as sys
-    // `%r0` and `%r1` are the DESTINATIONS. A `try`/`catch` is a statement and not
-    // an expression yielding a pair, so a host that signals failure out of band has
-    // to be given somewhere to put its two values — the second of the format's two
-    // multi-result shapes, and the one every throwing host needs. The emitter
-    // declares them and javac's definite-assignment check then enforces that every
-    // arm writes every one.
-    //
-    // `$oroB`/`$oroI`/`$oroE` are scoped to the `try` block and are spelled so they
-    // cannot collide with an emitted local: Java forbids shadowing one, and
-    // `javaMangle` never produces a name starting with `$oro`.
-    pub fn ReadFile(path ∈ String) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
-        host expr "try { ${r}0 = Files.readAllBytes(Path.of(${path})); ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }" import "java.nio.file.*"
+    use java/java/nio/file/Path as pth
+    use java/java/nio/file/Files as files
+    // GET AND PUT ON THE STORE (lib/os/go.oro), over the JDK's own declarations
+    // (targets/java/java/nio/file.oro, checked against it): Path.of parses the
+    // name and Files reads or writes, each a throwing call, a Kleisli arrow of
+    // the exception monad, run by the target's one `repr throws` (ADR 0222). A
+    // failure of either is the result's error, so the two compose by the
+    // result's bind, written out as a case. Path.of's own failure
+    // (InvalidPathException) is caught as the old template's one `try` caught it.
+    // `Files.write` creates with 0666 before the umask, as the other two hosts do.
+    pub fn ReadFile(path ∈ String) (result.Result(Array(0..255), error)) {
+        case pth.of(path, array {}) {
+            result.'ok(p) -> files.readAllBytes(p)
+            result.'err(e) -> result.'err(e)
+        }
     }
 
-    // Put on the store (lib/os/go.oro). The holes are filled in the ARGUMENT
-    // order, so the path is named first: this template once named the data
-    // first, took the path as a short[], and never compiled. `Files.write`
-    // creates with 0666 before the umask, as the other two hosts do.
-    pub fn WriteFile(path ∈ String, data ∈ Array(0..255)) (r ∈ result.Result((), error)) ensure data' == data {
-        host expr "try { final Path $oroP = Path.of(${path}); Files.write($oroP, ${data}); ${r}0 = null; } catch (Exception $oroE) { ${r}0 = $oroE; }" import "java.nio.file.*"
+    pub fn WriteFile(path ∈ String, data ∈ Array(0..255)) (result.Result((), error)) {
+        case pth.of(path, array {}) {
+            result.'ok(p) -> case files.write(p, data, array {}) {
+                result.'ok(q) -> result.'ok(())
+                result.'err(e) -> result.'err(e)
+            }
+            result.'err(e) -> result.'err(e)
+        }
     }
 
     // Read at an offset (lib/os/go.oro): FileChannel's positional read, pread,

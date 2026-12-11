@@ -1,5 +1,10 @@
 # A library fragment's host templates, by what each one is (ADR 0221 item 2), 2026-12-11
 
+**Status**: §4's step 1 built ([jvmhand](../gauntlet/results/jvmhand-2026-12-11.md)), step 2 built with
+[ADR 0222](decisions/0222-a-throwing-method-is-a-kleisli-arrow-and-its-run-is-the-targets.md)
+([jvmthrows](../gauntlet/results/jvmthrows-2026-12-11.md)); ReadAt kept a template (its ByteBuffer keeps the lent buffer, P4).
+Next step 3.
+
 ADR 0221 item 2: a fragment calls its target's declared API, a `host` template the exception. 24 templates remain, all in the
 JVM's, Node's and the browser's fragments (Go's and windows' call their targets' declarations already). Before any is moved,
 what each one *is*: five classes, each decided by a different piece of algebra, and one fact about the targets that

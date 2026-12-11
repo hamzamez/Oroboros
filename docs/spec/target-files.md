@@ -205,6 +205,11 @@ specified in August and which nothing parsed: the same library is a host call on
 a target that provides one and a portable definition — unfolded by δ — on a
 target that does not.
 
+**A fragment is a module of the target's colimit** (ADR 0221): its forms are a module's, read by the module table, so a
+host set, a claim, a niche or a layout may be declared in `provides T M { … }` as in `module M { … }`; the target's root's
+own words (`backend`, `repr … word`, `realize`, `triple`) are refused there as in any module. A fragment calls its
+target's declared API, a `host` template the exception.
+
 > **Adding one is monotone on COVERAGE and not on EMISSION** (target-system.md
 > T5′). A name in `P_T ∩ D` takes the native, so shipping a `provides` changes
 > what an existing program compiles to. That is conditional lowering working as
@@ -542,6 +547,29 @@ Worth **19.8% of Go's callable standard library** on its own, and more than that
 indirectly: `(T, error)` is Go's constructor idiom, so it also unlocks the types
 those calls return and the methods on them
 ([multiresult-2026-09-06](../../gauntlet/results/multiresult-2026-09-06.md)).
+
+### A host that throws: `throws` and the target's run (ADR 0222)
+
+```oro
+// targets/java/java.oro, once
+repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }"
+
+// targets/java/java/nio/file.oro, each call alone
+pub fn readAllBytes(p ∈ file.Path) (r ∈ result.result(Array(0..255), error)) throws ensure r ↦ _ {
+    host expr "java.nio.file.Files.readAllBytes(${p})"
+}
+```
+
+Go gives a failure as the second of two results; the JVM and JavaScript throw it. **A method that throws is a Kleisli
+arrow A → T B of the exception monad T X = X + E, and catching is its run**, the bijection Kl(T)(A, B) ≅ Set(A, B + E),
+the same at every such method. So a declaration says only what the host says, `throws` after its header, its template the
+call alone and its result the coproduct `result.result(B, error)`; and the target states the run once, `repr throws host
+expr "…"`, with `${call}` the declaration's call and `${r}0`, `${r}1` the value's and the error's destinations (the several
+results above). Once the target is glued, each raw call of a `throws` declaration is the run with its call substituted;
+the call alone is kept for the host checks (`TestJVMHandDeclarationsAreTheHosts` compares it with the JDK's member).
+
+**Refused**: `throws` on a target that states no run (naming the missing `repr throws`); `throws` on a declaration whose
+result is no `result(B, error)`; a call of no value (a `void` method), whose run is not built.
 
 ### A borrowed buffer: the header is the caller's view (ADR 0070)
 

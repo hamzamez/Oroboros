@@ -738,3 +738,38 @@ func TestAFragmentIsAModule(t *testing.T) {
 		t.Errorf("`backend` in a fragment is the target root's word: want a refusal")
 	}
 }
+
+// A THROWING CALL IS RUN BY ITS TARGET (ADR 0222): a declaration marked `throws` is its call alone, composed once the
+// target is glued with the target's `repr throws`, the exception monad's run, its value and error the retraction's two
+// destinations; Call keeps the call for the host checks. PlantThrowsUnrun leaves the call unrun.
+func TestAThrowingCallIsRun(t *testing.T) {
+	base := "backend java\nset error = host \"Exception\"\nrepr error niche host expr \"%s == null\"\n"
+	run := "repr throws host expr \"try { ${r}0 = ${call}; ${r}1 = null; } catch (Exception e) { ${r}0 = null; ${r}1 = e; }\"\n"
+	decl := "module m {\n    use result\n    pub fn f(a ∈ Int) (r ∈ result.result(Int, error)) throws ensure r ↦ _ { host expr \"F(${a})\" }\n}\n"
+	load := func(src string) (*Target, error) {
+		root := t.TempDir()
+		writeTarget(t, filepath.Join(root, "x"), "a", src)
+		return LoadTargetLayers("x", []string{root}, []string{"../lib"})
+	}
+	tg, err := load(base + run + decl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := tg.Prims[RawName("m.f")]
+	if want := "try { %r0 = F(%s); %r1 = null; } catch (Exception e) { %r0 = null; %r1 = e; }"; p.Form != want || p.Call != "F(%s)" {
+		t.Errorf("the call should be run by the target's run:\n form %q\n call %q\nwant %q and F(%%s)", p.Form, p.Call, want)
+	}
+	PlantThrowsUnrun = true
+	tg, err = load(base + run + decl)
+	PlantThrowsUnrun = false
+	if err != nil || tg.Prims[RawName("m.f")].Form != "F(%s)" {
+		t.Errorf("with the run left out the call stands alone: %v", err)
+	}
+	if _, err := load(base + decl); err == nil || !strings.Contains(err.Error(), "states no run") {
+		t.Errorf("a throwing declaration on a target with no run: want a refusal naming it, got %v", err)
+	}
+	bare := "module m {\n    pub fn g(a ∈ Int) (Int) throws { host expr \"G(${a})\" }\n}\n"
+	if _, err := load(base + run + bare); err == nil || !strings.Contains(err.Error(), "no result(B, error)") {
+		t.Errorf("a throwing declaration whose result is no coproduct: want a refusal, got %v", err)
+	}
+}

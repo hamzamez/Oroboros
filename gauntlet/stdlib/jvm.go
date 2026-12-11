@@ -379,7 +379,19 @@ func argList(s string) []string {
 	if strings.TrimSpace(s) == "" {
 		return nil
 	}
-	return splitTop(s)
+	ps := splitTop(s)
+	// A VARIADIC IS ONE DECLARATION OVER A TABLE (ADR 0046), and on the JVM that is the method's own descriptor:
+	// `String...` is the parameter `String[]` with ACC_VARARGS, and a call may pass the array. jdk/Dump.java writes the
+	// array type after the dots, `...java.lang.String[]`, so the parameter is read as that array, its type named and
+	// judged as every array is. The reason it replaced, "one declaration per arity, as Println/Println2/Println3 are",
+	// was the format's before ADR 0046 (fraghost-research). Its witness is TestJVMHandDeclarationsAreTheHosts: Path.of and
+	// Files.write are variadic, and without this have no member to be checked against.
+	for i, p := range ps {
+		if q, ok := strings.CutPrefix(strings.TrimSpace(p), "..."); ok {
+			ps[i] = q
+		}
+	}
+	return ps
 }
 
 // ------------------------------------------------------------------ the verdict

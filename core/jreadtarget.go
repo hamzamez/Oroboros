@@ -759,7 +759,8 @@ func (p *parser) hostSigRest(head *Term, statics []string) (*Term, error) {
 	}
 	for {
 		switch {
-		case p.is("pure") || p.is("index") || p.is("variadic"):
+		case p.is("pure") || p.is("index") || p.is("variadic") || p.is("throws"):
+			// `throws`: the host signals failure by throwing, the declaration a Kleisli arrow whose run is the target's (ADR 0222)
 			sig = append(sig, Name(p.next().text))
 			continue
 		case p.accept("where"):

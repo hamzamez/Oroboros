@@ -9109,3 +9109,23 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/table/magic.oro java`
 - emitted text changed — `examples/table/pascal.oro java`
 - emitted text changed — `examples/table/shoelace.oro java`
+
+## 2026-12-11 — on a86eeca0, with uncommitted changes
+
+**Reason:** a throwing call run by its target (ADR 0222, jvmthrows-2026-12-11): the JVM's ReadFile and WriteFile over Path.of and Files, each call in the target's one repr throws; 11 JVM texts, outcomes and notes identical, 3,000 reads no slower
+
+1103 runs: 744 emitted, 359 refused; 5290 of 5292 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+11 change(s):
+
+- emitted text changed — `examples/errors/ignore.oro java`
+- emitted text changed — `examples/hash/crc32.oro java`
+- emitted text changed — `examples/hash/fnv.oro java`
+- emitted text changed — `examples/io/count.oro java`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/jsonfmt.oro java`
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/io/wc.oro java`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/pe/pe.oro java`

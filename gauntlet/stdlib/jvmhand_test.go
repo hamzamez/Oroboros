@@ -25,13 +25,16 @@ import (
 //     reading of the body, as on Go);
 //   - a table by its element's carrier: byte[] holds -128..127 and 0..255 under two readings of one bit pattern
 //     (targets/java/java.oro, ADR 0083), so a byte table is either set;
-//   - an Option of a reference type at the host's type of it, null its niche (ADR 0164): the hand's stronger reading.
+//   - an Option of a reference type at the host's type of it, null its niche (ADR 0164): the hand's stronger reading;
+//   - a declaration marked `throws` (ADR 0222) by its call alone, its value against the host's result: the run around it
+//     is the target's, and the error is what the host throws.
 var jvmHand = []struct {
 	file    string            // the survey's file, by the package's path
 	modules []string          // the hand modules checked against it
 	exempt  map[string]string // "module.name": why the survey lacks it
 }{
 	{"java/io.oro", []string{"java/java/io/PrintStream"}, nil},
+	{"java/nio/file.oro", []string{"java/java/nio/file/Path", "java/java/nio/file/Files"}, nil},
 	{"java/lang.oro", []string{"java/java/lang/System"}, map[string]string{
 		"java/java/lang/System.out": "a static FIELD; the survey reflects methods and constructors",
 	}},
@@ -111,6 +114,7 @@ var jvmMistakes = map[string]func(m map[string]emit.Prim) bool{
 	"a member the host lacks": func(m map[string]emit.Prim) bool {
 		return first(m, func(n string, p emit.Prim) (emit.Prim, bool) {
 			p.Form = strings.Replace(p.Form, "(", "Bogus(", 1)
+			p.Call = strings.Replace(p.Call, "(", "Bogus(", 1)
 			return p, strings.Contains(p.Form, "(")
 		})
 	},
@@ -144,6 +148,15 @@ var jvmMistakes = map[string]func(m map[string]emit.Prim) bool{
 				return p, false
 			}
 			p.Args = p.Args[:len(p.Args)-1]
+			return p, true
+		})
+	},
+	"a throwing call's value the host does not return": func(m map[string]emit.Prim) bool {
+		return first(m, func(n string, p emit.Prim) (emit.Prim, bool) {
+			if !p.Throws || len(p.Results) != 2 {
+				return p, false
+			}
+			p.Results = []string{"string", p.Results[1]}
 			return p, true
 		})
 	},
@@ -191,11 +204,15 @@ func jvmAgreeAll(module string, hand, host map[string]emit.Prim, handTg, hostTg 
 			continue
 		}
 		h := hand[n]
+		form := h.Form
+		if h.Throws {
+			form = h.Call // the call the target's run composes (ADR 0222)
+		}
 		var why []string
 		matched := false
 		for _, gn := range sortedKeys(host) {
 			g := host[gn]
-			if g.Form != h.Form || len(g.Args) != len(h.Args) {
+			if g.Form != form || len(g.Args) != len(h.Args) {
 				continue
 			}
 			err := jvmAgree(h, g, handTg, hostTg)
@@ -207,7 +224,7 @@ func jvmAgreeAll(module string, hand, host map[string]emit.Prim, handTg, hostTg 
 		}
 		if !matched {
 			if len(why) == 0 {
-				errs = append(errs, fmt.Errorf("%s.%s calls %q, which the host has no member of %d parameters for", module, n, h.Form, len(h.Args)))
+				errs = append(errs, fmt.Errorf("%s.%s calls %q, which the host has no member of %d parameters for", module, n, form, len(h.Args)))
 			} else {
 				errs = append(errs, fmt.Errorf("%s.%s disagrees with the host's %s", module, n, strings.Join(why, "; ")))
 			}
@@ -233,6 +250,16 @@ func jvmAgree(h, g emit.Prim, handTg, hostTg *emit.Target) error {
 		if err := jvmSetAgrees(h.Args[i], g.Args[i], handTg, hostTg); err != nil {
 			return fmt.Errorf("parameter %d: %v", i+1, err)
 		}
+	}
+	if h.Throws {
+		// a value and its error: the value is the host's result, the error what it throws (`error`, Exception)
+		if len(h.Results) != 2 || h.Results[1] != "error" {
+			return fmt.Errorf("it throws, and its results are %v, not a value and an error", h.Results)
+		}
+		if err := jvmSetAgrees(h.Results[0], g.Result, handTg, hostTg); err != nil {
+			return fmt.Errorf("its value: %v", err)
+		}
+		return nil
 	}
 	if err := jvmSetAgrees(h.Result, g.Result, handTg, hostTg); err != nil {
 		return fmt.Errorf("its result: %v", err)

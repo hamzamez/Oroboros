@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 178 |
+| `specified` — a spec states it | 179 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -231,6 +231,7 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | word | status | where |
 |---|---|---|
 | `pure` | specified | [effects.md](effects.md) |
+| `throws` | specified — a host declaration whose host signals failure by throwing: a Kleisli arrow A → B + E of the exception monad, its template the call alone, its result `result(B, error)`, run by the target's `repr throws host expr "…${call}…"` once the target is glued (ADR 0222) | [target-files.md](target-files.md) §3 |
 | `variadic` | specified — the host function takes a list as its last parameter, f : X × T* → B: the parameter a table, the template spreading it (`%s...`); a call's trailing arguments are the list | [variadic.md](variadic.md) |
 | `callback-set` | specified — the reader's form of a named claim, `set Q = fn(x ∈ S, …) (r ∈ R)`, read (callback-set Q (x "S")… (r "R")): a callback type, its set `callback Q` (ADR 0053, 0133); `fn(x ∈ S, …) ()` a callback whose value its host ignores, the unit's (forEach, a VOID callback), read (#result "prod()") | [ADR 0133](../decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md), [llvm.md](llvm.md) §6c |
 | `conv` | specified — the reader's form of a callback's convention after its C signature, `repr Q c(x, …) stdcall`, read (conv "stdcall") | [llvm.md](llvm.md) §6c |

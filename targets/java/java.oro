@@ -84,6 +84,11 @@ set error = host "Exception"
 // nothing was thrown. 1 + E with null the absent point, a NICHE (spec/errors.md
 // §4.1), through which a fallible declaration's failure is read.
 repr error niche host expr "%s == null"
+// A THROWING CALL'S RUN (ADR 0222). A method that throws is a Kleisli arrow A → T B of the exception monad
+// T X = X + E, and catching is its run, Kl(T)(A, B) ≅ Set(A, B + E): the same at every such method, so stated
+// once here, and a declaration marked `throws` is its call alone. `Exception` is what `error` holds; an Error
+// (out of memory) is no value of the call's coproduct, and is not caught.
+repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }"
 // A STRING's absent point is null too: no value of the language's String is null on this target (a literal, a
 // concatenation, a decode), so 1 + String is a String reference with null the extra point (ADR 0164's niche), what the
 // JDK's partial maps return (System.getenv, Map.get).

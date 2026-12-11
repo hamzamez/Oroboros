@@ -293,7 +293,7 @@
 == examples/errors/ignore.oro browser refused
    gen: examples/errors/ignore.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/errors/ignore.oro java emitted 4d2a4e9db2c14414fed22f576e9093afe8534cef5a610df4be299b813af8354f
+== examples/errors/ignore.oro java emitted 1243844229fb9fb341ba3ded970506e776b665e5fea65592a9aff83b044e79a5
 == examples/errors/ignore.oro windows emitted 65f8cfcfb14be6da13239f8954bd35b2479ffa1eb39d543c8ddaf0938352a06b
    note: gen-save: 3 of 3 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/errors/ignore.oro node emitted 07572c03a3c589d17ab47468b8b6f6a4435bf914e4d0fc3c04f490d87f5df75d
@@ -310,7 +310,7 @@
 == examples/hash/crc32.oro browser refused
    gen: examples/hash/crc32.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/hash/crc32.oro java emitted 0e117ba752b3f0a8724a46683a35224a728bfe882a030bd8098cfc5b89356147
+== examples/hash/crc32.oro java emitted 51f2b14318e57b8783746310be5fa37eed0fe91d8448e93e1e50aff3624a4fe3
    note: gen-main: 18 of 18 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/crc32.oro windows emitted 8085f643bf7442902eb8abeaeb04da5a5aceb682f08b32da1f02bae5d14f3ffa
    note: gen-main: 96 of 96 integer operations bounded; 12 of 13 loop(s) proven terminating
@@ -322,7 +322,7 @@
 == examples/hash/fnv.oro browser refused
    gen: examples/hash/fnv.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/hash/fnv.oro java emitted fa9ec02d432bda20deb2e232d21c45e9b1996318724926d64d289c013152be81
+== examples/hash/fnv.oro java emitted 7bc7e5c147aae6b759c9fcfba986eb54303f56ec511e52afe30fe1e2ebd23b5d
    note: gen-main: 18 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/hash/fnv.oro windows emitted 31bbeaa37c9d2591e0336fa6033a5b194e60b2714e26a2a9beff78d73464eb1a
@@ -454,7 +454,7 @@
 == examples/io/count.oro browser refused
    gen: examples/io/count.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/io/count.oro java emitted 967c3db40b3593db2abbd206532c52e179204c2a6a2f8371e5b670c18e7f460f
+== examples/io/count.oro java emitted 494e94b136ced2f2a19c499ed5f6b0ff645cd9ad0ab5022a56210ba4bb5c6cc0
    note: gen-main: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/count.oro windows emitted 57e5353fe9d7aeaccef877c4784d964d288ba2cf4c5ce0965043ad4bb84514ba
    note: gen-main: 90 of 90 integer operations bounded; 13 of 14 loop(s) proven terminating
@@ -464,7 +464,7 @@
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/freq.oro browser refused
    gen: examples/io/freq.oro: in main, line 414: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
-== examples/io/freq.oro java emitted 5a0224e566382d1df78b477dd54e1ec978082f691888548d88fa70be281ebaa9
+== examples/io/freq.oro java emitted 53c9e09b3eea5f15df760f3338bf94215a69706f2d9a7485c96e126b6aef718e
    note: gen-main: 53 of 53 integer operations bounded; 14 of 16 loop(s) proven terminating
 == examples/io/freq.oro windows emitted ef514ee48b07eab00d4acaa1a6f0d03758101dc65fadcaf7735288ab922a7b07
    note: gen-main: 131 of 131 integer operations bounded; 25 of 28 loop(s) proven terminating
@@ -474,7 +474,7 @@
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro browser refused
    gen: examples/io/jsonfmt.oro: in main, line 253: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
-== examples/io/jsonfmt.oro java emitted 83c9603f6df4731cf950fc647a8f89e21b78604def779adec863b75379069a40
+== examples/io/jsonfmt.oro java emitted a7b8b71046b13d6bdbe9c5a7b9cb1de5d7ff6c38a772e9f254bfb2b9a580909b
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro windows emitted 9980ba41613a2f9e4c4cfd7de94237c47440a8a835c62e195a27c4f0a4f572f3
    note: gen-main: 141 of 141 integer operations bounded; 17 of 18 loop(s) proven terminating
@@ -484,7 +484,7 @@
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro browser refused
    gen: examples/io/roundtrip.oro: in main, line 53: io.print is not bound — it is not a parameter, not a definition, and not a primitive on this target
-== examples/io/roundtrip.oro java emitted 56610b138930750e9a593ce0d0a81d0deb3df1f55675b69080ae366644f0cf23
+== examples/io/roundtrip.oro java emitted 4777edc7a7eef53853f1a6e58686b653e4d91d1156a1ead9a5e45c3279da8833
    note: gen-main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro windows emitted 9fb00433f4c649481664697136f48304106624d1d68be481ac363d7889230f60
    note: gen-main: 96 of 96 integer operations bounded; 32 of 34 loop(s) proven terminating
@@ -495,7 +495,7 @@
 == examples/io/wc.oro browser refused
    gen: examples/io/wc.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/io/wc.oro java emitted 0424f7d7375b92f2e2684fa4f279e9e18ecfc9f390a6de258ba122d409229eb8
+== examples/io/wc.oro java emitted c59beab75f5e65eeea8f5eec66096b3b7078af6e1243ead7773e6dc4dc857170
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro windows emitted e23f6183222d79b27a87d3720146e3305f549fb5ff92603d8bb42b9a3aaae44b
    note: gen-main: 89 of 89 integer operations bounded; 13 of 14 loop(s) proven terminating
@@ -693,7 +693,7 @@
 == examples/map/words.oro browser refused
    gen: examples/map/words.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/map/words.oro java emitted d2d50a7993c08510e9136f21f8a44f2ec5b125d592d79278b81b429c83f8ef4b
+== examples/map/words.oro java emitted 93e5e819db0bbc17ca953d5d07f8887f7c25de89d7716b1e5c9158c100b40213
    note: gen-main: 19 of 19 integer operations bounded; 5 of 7 loop(s) proven terminating
 == examples/map/words.oro windows emitted 32838d33e84da1a3e7d2009576f23c30a01fd8bdad4c077a22012b6ecf1e486f
    note: gen-main: 97 of 97 integer operations bounded; 38 of 44 loop(s) proven terminating
@@ -1101,7 +1101,7 @@
 == examples/num/ledger.oro browser refused
    gen: examples/num/ledger.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/num/ledger.oro java emitted 568ec2781054fe6360104745bad887bf0bf686c3abc2943088be3667e2ff7002
+== examples/num/ledger.oro java emitted a6ecb9c7051efeff3745cc237ea7b734224556f7a9867006fbef1be404315d11
    note: gen-main: 50 of 50 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/ledger.oro windows emitted 40d38dc7f7692ab03fad015ca91d9fd39898abd857a0cfe6bbf6a0f2c0b31018
    note: gen-main: 128 of 128 integer operations bounded; 15 of 16 loop(s) proven terminating
@@ -1187,7 +1187,7 @@
 == examples/pe/pe.oro browser refused
    gen: examples/pe/pe.oro: in os.Args, line 72: `os/host`.Args is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use os/host` matched no file on the search path and this target provides no module os/host either, so every name from it is unbound. Check the path.
-== examples/pe/pe.oro java emitted 9f4bcebad5491297c21b287f7e7011ce0eee5796b045e29aa38c8caf9e545944
+== examples/pe/pe.oro java emitted e176df5cf751b4544e0acec92da755197b8b4c531b8406ee69fe50ce075876a9
    note: gen-main: 14 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 106 of 106 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/pe/pe.oro windows emitted f4f506b305fba23c38c3f40d76ac1cf3e03c913bdb0562b8d0802ab45ab9f2f4

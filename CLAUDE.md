@@ -138,7 +138,11 @@ sets, declarations, the model's record, byte-identical; phase 0's meaning found 
 datums removed form by form, [targetforms](gauntlet/results/targetforms-2026-12-11.md), hamza 2026-12-11); 3b. a library
 fragment a module of the target's colimit, read by the module table, and calling its target's declared API, its 24 `host`
 templates (the JVM's, Node's, the browser's) each replaced by a declaration of the target's, checked (ADR 0221, hamza
-2026-12-11: "in a library it is preferable to call the target API already declared"); 4. the five embedded libraries (`emit/*.oro`) into the
+2026-12-11: "in a library it is preferable to call the target API already declared"; [fraghost-research](docs/fraghost-research.md):
+five classes; the fragments read by the module table, built, [fragmodule](gauntlet/results/fragmodule-2026-12-11.md); the
+JVM's declarations checked against the JDK, lib/io's print and Getenv over them, [jvmhand](gauntlet/results/jvmhand-2026-12-11.md);
+a throwing call run by its target, ADR 0222, ReadFile and WriteFile over `java.nio.file`, [jvmthrows](gauntlet/results/jvmthrows-2026-12-11.md);
+next the error kinds' `instanceof`; Node's wait for a typed source); 4. the five embedded libraries (`emit/*.oro`) into the
 targets as D_T; 5. every declared target brought to the new state, Go, JavaScript and the JVM stating their realizations
 (ADR 0088's "until restated"); 6. ρ and ι as each target's data (ADR 0083 item 1); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
@@ -1070,7 +1074,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   shrinks from both ends; 8 msort's (`examples/logic/msort.oro`, four targets), its width doubled to at most n and its
   run position moved to the next run's end, measures size-change termination does not see; 2 `pe`'s; TinyRetroPad's message loop, whose end is Windows'; and 5 others (`shape`, `sieve-js`,
   `factorials`, `inz`'s `decimal`, `u128`). A program refused counts the entry points decided before its refusal. Both counts are pinned by `cmd/check`.
-- **Host APIs** (surveys, declarable / usable): Go 88.2% / 61.0% (87.8% / 60.5% before a Go array was a table of a fixed length, fixedtable-2026-12-09), the JVM 81.4% / 60.9%, Win32 91.2%
+- **Host APIs** (surveys, declarable / usable): Go 88.2% / 61.0% (87.8% / 60.5% before a Go array was a table of a fixed length, fixedtable-2026-12-09), the JVM 81.6% / 61.0% (81.4% / 60.9% before a variadic was its array, jvmthrows-2026-12-11), Win32 91.2%
   declarable and 30.4% callable and linkable by today's model, 35.4% callable, 46.2% if every struct were
   declared (12,444 entry points, hostpin-2026-12-01, a function pointer counted since callbacks-2026-11-20,
   a record under any of its typedef names since callbacks-written-2026-11-20, a handle a kind of its own
@@ -1579,6 +1583,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A host method that writes a value of the language is the function it computes, its receiver fresh: math/big's `z.Sqrt(x)` is `Sqrt(x ∈ big)`, `new(big.Int).Sqrt(…)`, an out parameter a result, a nil answer an Option by comma-ok, a `big` parameter taking any integer; not a handle, which would alias the language's shared `*big.Int` | [0219](docs/decisions/0219-a-host-method-that-writes-a-value-is-the-function-it-computes.md) |
 | A target file is the language's static level, closed over the target, run as phase 0, its value the model: "a target may not declare" replaced by the phase distinction (Harper, Mitchell and Moggi 1990); a set former a static function from sets | [0220](docs/decisions/0220-a-target-file-is-the-static-level-run-as-phase-0.md) |
 | A library fragment is a module of the target's colimit, its forms a module's, read by one dispatcher; it calls the target's declared API, a `host` template the exception | [0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md) |
+| A throwing method is a Kleisli arrow of the exception monad: a declaration marked `throws` is its call alone, its result `result(B, error)`; the target states the run once, `repr throws host expr "try { ${r}0 = ${call}; … }"` | [0222](docs/decisions/0222-a-throwing-method-is-a-kleisli-arrow-and-its-run-is-the-targets.md) |
 
 ## Build commands
 

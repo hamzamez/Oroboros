@@ -67,6 +67,11 @@ type Prim struct {
 	// silently reached 666 of 4,093 callable Win32 names (target-files.md §6a).
 	Lib  string
 	Pure bool // declared `pure`; DEFAULTS TO FALSE, deliberately — see below
+	// Throws: the host signals failure by throwing (ADR 0222). The declaration is a Kleisli arrow A → B + E, its Form the
+	// call alone until the finished target composes it with the target's run (composeThrows); Call keeps the call, which
+	// the host checks compare.
+	Throws bool
+	Call   string
 	// Spec is a symbol of the logic, with no form and computed by nothing (ADR 0200);
 	// SpecBool says its set is Bool, read as 0..1 by χ.
 	Spec, SpecBool bool
@@ -502,6 +507,9 @@ type Target struct {
 	// value space, `(repr error (niche (host expr "%s == nil")))`: the
 	// template tests for the absent point (spec/errors.md §4.1).
 	Niches map[string]string
+	// Runs are how the target runs a monad its host signals out of band, by name: "throws", the exception monad's run
+	// Kl(T)(A, B) ≅ Set(A, B + E), `repr throws host expr "try { ${r}0 = ${call}; … }"` (ADR 0222).
+	Runs map[string]string
 	// retracted is each raw call's declaration (retract.go), for its lending
 	// variant's definition
 	retracted map[string]retracted
@@ -715,6 +723,11 @@ func (tg *Target) finish(wrap func(error) error) error {
 		return wrap(err)
 	}
 	if err := tg.retractions(); err != nil {
+		return wrap(err)
+	}
+	// A THROWING DECLARATION'S RAW CALL, run by the target (ADR 0222), after the retraction made it its call with
+	// destinations
+	if err := tg.composeThrows(); err != nil {
 		return wrap(err)
 	}
 	// The raw calls' derived types name manifest types (`go.int64`) the earlier
@@ -2571,6 +2584,12 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	if err := combineMap(tg.Niches, o.Niches, "niche", from, how); err != nil {
 		return err
 	}
+	if tg.Runs == nil && len(o.Runs) > 0 {
+		tg.Runs = map[string]string{}
+	}
+	if err := combineMap(tg.Runs, o.Runs, "run", from, how); err != nil {
+		return err
+	}
 	if tg.Realized == nil && len(o.Realized) > 0 {
 		tg.Realized = map[string]string{}
 	}
@@ -3320,6 +3339,22 @@ func parseRepr(f *core.Term, frag *Target, path string) error {
 		return bad("(repr SUBJECT CHOICE)")
 	}
 	subj, choice := f.Kids[1], f.Kids[2]
+	// THE EXCEPTION MONAD'S RUN (ADR 0222): `repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch …"`, the
+	// one natural transformation from a throwing call to the coproduct its declaration states
+	if subj.Kind == core.KName && subj.Name == "throws" {
+		if formWord(choice) != "host" || len(choice.Kids) != 3 || choice.Kids[2].Kind != core.KStr ||
+			!strings.Contains(choice.Kids[2].Str, "${call}") || !strings.Contains(choice.Kids[2].Str, "${r}0") || !strings.Contains(choice.Kids[2].Str, "${r}1") {
+			return bad(`repr throws host expr "…${r}0 = ${call}… ${r}1 …", the run of a throwing call into its value ${r}0 and its error ${r}1`)
+		}
+		if frag.Runs == nil {
+			frag.Runs = map[string]string{}
+		}
+		if _, dup := frag.Runs["throws"]; dup {
+			return fmt.Errorf("%s: a second `repr throws`", path)
+		}
+		frag.Runs["throws"] = choice.Kids[2].Str
+		return nil
+	}
 	// A NICHE: `(repr error (niche (host expr "%s == nil")))`. The host's type
 	// is 1 + E, its absent point inside its own values (spec/errors.md §4.1).
 	if formWord(choice) == "niche" {
@@ -3689,7 +3724,7 @@ var respelled = map[string]string{
 // about, one host (theories.md §5.2). Keeping the second set inside `(host …)` is
 // what makes "no host clause" mean "no claim about any host".
 var (
-	sigWords  = map[string]bool{"pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "kept": true, "over": true, "calls-len": true}
+	sigWords  = map[string]bool{"throws": true, "pure": true, "variadic": true, "index": true, "where": true, "ensures": true, "length": true, "length-of": true, "inplace": true, "outs": true, "kept": true, "over": true, "calls-len": true}
 	hostWords = map[string]bool{"import": true, "lib": true, "checked": true, "comma-ok": true, "call": true, "niche": true, "segment": true}
 )
 
@@ -3989,6 +4024,8 @@ func primOf(nameT, argsT, resultT, kindT *core.Term, rest []*core.Term, path str
 			p.Form = rest.Str
 		case rest.Kind == core.KName && rest.Name == "pure":
 			p.Pure = true
+		case rest.Kind == core.KName && rest.Name == "throws":
+			p.Throws = true
 		case rest.Kind == core.KName && rest.Name == "variadic":
 			p.Variadic = true
 		case rest.Kind == core.KApp && rest.Kids[0].Kind == core.KName &&

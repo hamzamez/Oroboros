@@ -65,14 +65,6 @@ prints a string and ends the line; `io.print` prints it and does not.
 The last line is not a trick. A literal may hold any character of any writing system, and it
 prints the same on every target:
 
-<!-- run node docs/book/code/text/hello.oro -->
-```
-hello, world
-
-no line break after this, so this continues it
-café 日本 🙂
-```
-
 <!-- run windows docs/book/code/text/hello.oro -->
 ```
 hello, world

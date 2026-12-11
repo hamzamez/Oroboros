@@ -752,21 +752,15 @@ out of date. Here it is answered by a set, and a `case` that forgets a member do
 compile. The three named kinds are the ones a program can usually do something about. The
 fourth, `'other`, carries the host's own error for everything else.
 
-<!-- run node docs/book/code/fail/file.oro -->
-```
-12
--1
-```
-
 <!-- run windows docs/book/code/fail/file.oro -->
 ```
 12
 -1
 ```
 
-One source, three hosts. Go reports a missing file as a returned value, JavaScript throws
-an exception for it, and the Windows system call returns 0 and leaves a code to be fetched.
-The `os` module turns each into the same `os.'not_found`.
+One source, and hosts that disagree about how a failure is reported. Go reports a missing file
+as a returned value, the JVM throws an exception for it, and the Windows system call returns 0
+and leaves a code to be fetched. The `os` module turns each into the same `os.'not_found`.
 
 Writing a file can fail too, and that result is `relevant`:
 
@@ -809,22 +803,10 @@ func FailSave(v0 string, v1 []byte) int {
 }
 ```
 
-<!-- gen node docs/book/code/fail/save.oro -->
-```js
-export function failSave(v0, v1) {
-    let v2;
-    try { fs.writeFileSync(v0, Buffer.from(v1)); v2 = null; } catch (e) { v2 = e; }
-    if ((v2 === null)) {
-        return 0;
-    }
-    return 1;
-}
-```
-
 On Go, `os.WriteFile` returns an `error` that is `nil` when all went well, and the `case` is
-the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On
-JavaScript the host throws, and the one `try`/`catch` in the emitted code is the bridge that
-turns the exception back into a value. (`'ok(u)` carries the empty tuple `()`: a write that
+the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On a host
+that throws, the JVM for one, the emitted code has one `try`/`catch` around the call, and that is
+the bridge that turns the exception back into a value ([chapter 20](20-targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
 worked has nothing to report.)
 
 ---

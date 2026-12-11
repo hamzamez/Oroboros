@@ -68,35 +68,30 @@ export function hostsMain() {
 
 The same two lines became `fmt.Println` on Go and `console.log` on JavaScript, and Go got an
 `import "fmt"` at the top. Nothing in the compiler knows the words `fmt` or `console`. They
-come from small files in the library. Here is JavaScript's:
+come from small files that describe each host. Here is the one for JavaScript's
+console:
 
-<!-- part lib/io/js.oro -->
+<!-- part targets/js/namespaces.oro -->
 ```oro
-provides js io {
-    use io
-    pub fn print_line(s ∈ String) (String) { host stmt "console.log(${s})" }
-…
-    pub fn print_int(n ∈ Int) (Int) {
-        ignore(io.print_line(decimal(n)))
-        n
-    }
-}
+module js/console {
+    pub fn log(a ∈ Any) (Any) { host stmt "console.log(${a})" }
 ```
 
 Read it a piece at a time.
 
-- **`provides js io { … }`**: on the target `js`, the module `io` has these members.
-- **`pub fn print_line(s ∈ String) (String)`**: an ordinary header, `pub` so that a program may name it (chapter 4's
-  rule, which a fragment's module keeps too). It takes a string and gives one back.
-- **`{ host stmt "console.log(${s})" }`**: where a body would be, there is host
-  text. `${s}` is where the argument goes.
+- **`module js/console { … }`**: a module of the target `js`, named after the thing in the host it describes.
+- **`pub fn log(a ∈ Any) (Any)`**: an ordinary header, `pub` so that other files may name it (chapter 4's
+  rule). It takes a value of any kind and gives one back.
+- **`{ host stmt "console.log(${a})" }`**: where a body would be, there is host
+  text. `${a}` is where the argument goes.
 
 A function whose body is `host …` is a **declaration**. It does not say how to print. It
 says: *the host can do this; here is how to ask, and here is what I claim about it.*
 The compiler stops at a declared name and writes the call down, because there is no body to run. That is the precise
 meaning of chapter 2's "until only what the target provides is left".
 
-Go's file declares nothing, because Go's `fmt` is already declared, with the rest of Go's library:
+`io` itself declares nothing. It is a library written over declarations like that one, a small file for each
+target. Here is Go's:
 
 <!-- part lib/io/go.oro -->
 ```oro
@@ -108,8 +103,9 @@ provides go io {
     pub fn print_line(s ∈ String) (String) { fmt.Println(s); s }
 ```
 
-So on Go `io.print_line` is an ordinary definition: call `fmt.Println`, and be the string. The text `fmt.Println(…)` is
-written once, in the file that declares it:
+**`provides go io { … }`** says: on the target `go`, the module `io` has these members. And `print_line` there is an
+ordinary definition: call `fmt.Println`, and be the string. JavaScript's file says the same of `console.log`. The
+text `fmt.Println(…)` is written once, in the file that declares Go's `fmt`:
 
 <!-- part targets/go/fmt.oro -->
 ```oro
@@ -119,8 +115,21 @@ written once, in the file that declares it:
 `import "fmt"` is what the emitted file must import for that text to mean anything. A program that never prints never
 imports it.
 
-`print_int` is not a declaration either. It is a definition, written over the others: print the
-integer's `decimal` text, chapter 7's rendering of any integer, and be that integer. `decimal`
+`print_int` is a definition too, and the same one in every target's file. JavaScript's:
+
+<!-- part lib/io/js.oro -->
+```oro
+provides js io {
+    use io
+…
+    pub fn print_int(n ∈ Int) (Int) {
+        ignore(io.print_line(decimal(n)))
+        n
+    }
+}
+```
+
+Print the integer's `decimal` text, chapter 7's rendering of any integer, and be that integer. `decimal`
 is the target's in turn: on a value its facts keep in the word it is the host's own formatting,
 `strconv.Itoa` and `String`, which is why those appear above, and on a value above the word the
 host's big integer's. One name, `n ∈ Int`, prints every integer.
@@ -1322,6 +1331,31 @@ export fn main() {
 string, a Boolean or a double has one Go type and needs no saying. `Unmarshal` goes the other way. It is given a *place*,
 the cell `n`, and reads from the note that it holds an integer.
 
+### A host that fails by throwing
+
+Go hands a failure back as a value, and chapter 17's `result` is read straight off it. Java does not: a method that
+cannot open a file *throws*, and control leaves the call. A declaration says so with one word after its header:
+
+<!-- part targets/java/java/nio/file.oro -->
+```oro
+    pub fn readAllBytes(p ∈ file.Path) (r ∈ result.result(Array(0..255), error)) throws ensure r ↦ _ {
+        host expr "java.nio.file.Files.readAllBytes(${p})"
+    }
+```
+
+The host text is the call and nothing else. The result is a `result`: the bytes, or the error that was thrown. What
+turns one into the other is the same at every method that throws, so the target says it once:
+
+<!-- part targets/java/java.oro -->
+```oro
+repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }"
+```
+
+Run the call; if it returns, the error is `null`; if it throws, catch what was thrown and make *it* the error. That
+`try` is written around every call of a declaration marked `throws`, and after it the program has an ordinary value to
+take apart with `case`, as on Go. A target with no such line refuses the word, and so does a declaration whose result
+is not a `result`.
+
 ## 20.8 The four targets
 
 | target | the host | a program becomes |
@@ -1349,9 +1383,9 @@ the target's data, as everything in this section is. `windows` names none, and r
 64-bit Windows.
 
 JavaScript is a layer: `js` is the language and what every place that runs it has, and `browser` glues it, as
-`windows` glues Win32. `node` glues it too, with files and the process. A program that reads a file is therefore
-refused for the browser, which has none, and the same program builds for `node`, which runs JavaScript where a
-test or a tool needs it and is not one of the four.
+`windows` glues Win32. A page has no files and no process, so a program that reads a file is refused for the
+browser, and so is one that prints without ending the line (`io.print`): a page's console writes whole lines.
+Node.js is used here only as an engine, to run the browser's module where no page is open.
 
 The first three are languages with large libraries of their own, and a program for them is
 mostly calls into what is already there. The last is different in kind. There is no
@@ -1473,7 +1507,9 @@ checked by a tool that claims nothing it cannot justify
 module keeps the host's path ([0025](../decisions/0025-a-module-path-is-the-hosts.md)) and a
 library's part for one target lives in its own package
 ([0184](../decisions/0184-a-fragment-is-its-packages.md),
-[0195](../decisions/0195-an-arguments-error-is-reported-at-its-call.md)); a function the host
+[0195](../decisions/0195-an-arguments-error-is-reported-at-its-call.md)), where it calls what its
+target already declares ([0221](../decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)); a host
+that fails by throwing ([0222](../decisions/0222-a-throwing-method-is-a-kleisli-arrow-and-its-run-is-the-targets.md)); a function the host
 calls during the call, and its promises
 ([0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md),
 [0171](../decisions/0171-a-buffer-written-in-an-ordered-hosts-lambda-is-lent-to-the-call.md),

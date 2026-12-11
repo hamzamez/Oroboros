@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"strings"
@@ -188,6 +189,8 @@ func jvmSurveyTarget(t *testing.T, file string) (*emit.Target, error) {
 		if err != nil {
 			return nil, err
 		}
+		// the base's sets, not its layers: a `glue` names a layer this temporary root has not (the layer of theories)
+		b = regexp.MustCompile(`(?m)^glue .*$`).ReplaceAll(b, nil)
 		if err := os.WriteFile(filepath.Join(dir, dst), b, 0o644); err != nil {
 			return nil, err
 		}

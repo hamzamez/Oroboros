@@ -6,6 +6,7 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1444,8 +1445,14 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 				continue
 			}
 			lib.Name = name
+			// A MODULE'S MISPLACED FRAGMENTS ARE A SET OF FILES: the library is walked once for each layer name in the
+			// chain, and each walk finds the same files, so a target gluing a second layer (`glue theory`) named one twice
 			for m, fs := range lib.Misplaced {
-				misplaced[m] = append(misplaced[m], fs...)
+				for _, f := range fs {
+					if !slices.Contains(misplaced[m], f) {
+						misplaced[m] = append(misplaced[m], f)
+					}
+				}
 			}
 			if len(lib.Prims) == 0 && len(lib.Defs) == 0 {
 				continue

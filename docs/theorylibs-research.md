@@ -1,5 +1,7 @@
 # The compiler's four theories into the targets: a theory with a parameter, its models the targets (plan item 4), 2026-12-11
 
+**Status**: step 1 built ([theorylimb](../gauntlet/results/theorylimb-2026-12-11.md)).
+
 The plan in force's item 4 (oldway-2026-12-10 row D; target-system.md §6.4, 2026-09-16: "Not done: moving the three
 `//go:embed` libraries"). Four files of the language live inside the compiler behind `//go:embed`, 2,300 lines:
 

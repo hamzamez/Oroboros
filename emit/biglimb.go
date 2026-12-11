@@ -66,18 +66,6 @@ import (
 // is what inlines it, and `core.Normalize` on an application of a closed
 // definition to residual arguments is exactly that.
 
-//go:embed bignum.oro
-var bigLimbSrc string
-
-// bigLimbHostSrc is the conversion back to the host's own bignum, kept apart
-// because it NAMES one: a target that declares no arbitrary-precision integer
-// cannot even load it, and that target can still do the arithmetic. Computing
-// in limbs and rendering the result are two capabilities, and only one of them
-// needs a host bignum.
-//
-//go:embed bignum-host.oro
-var bigLimbHostSrc string
-
 // natNumSrc is K(ℕ*), numerals of any length in base 2^dbits with the signed
 // size last (ADR 0099): the integers on a target with no bignum, for a set
 // with no bound.
@@ -352,15 +340,24 @@ func limbLimit(bits, w int) int64 {
 	return int64(1) << uint(bits-limbBits*(w-1))
 }
 
-// limbForms is the fixed limbs' library read, with the host's conversions where the target has a bignum.
-func limbForms(tgt *Target) ([]core.Form, error) {
-	src := bigLimbSrc
-	if tgt.HasBig() {
-		src += "\n" + bigLimbHostSrc
+// limbForms is an entry that uses the target's fixed limbs: the theory is the target's own library, `big/limb` in the layer
+// of theories every target that may hold limbs glues (targets/theory/limb.oro, theorylibs-research), read by `use` as a
+// program reads a module, and its conversion to the host's bignum `big/limb/host`, a module of its own, used for `to-host`
+// alone. It was embedded in the compiler, its host half appended to its text where the target had a bignum.
+func limbForms(tgt *Target, fn string) ([]core.Form, error) {
+	if _, ok := tgt.Defs["big/limb"]; !ok {
+		return nil, fmt.Errorf("target %s holds no fixed limbs: they are the layer of theories', `glue theory` (theorylibs-research)", tgt.Name)
 	}
-	forms, err := core.ReadModule(src, "emit/bignum.oro", "big/limb")
+	src := "use big/limb\n"
+	if fn == "to-host" {
+		src += "use big/limb/host\n"
+	}
+	forms, err := core.ReadModule(src, "limb-entry.oro", "big/entry")
 	if err != nil {
-		return nil, fmt.Errorf("the built-in bignum does not parse: %w", err)
+		return nil, fmt.Errorf("the fixed limbs' entry does not parse: %w", err)
 	}
 	return forms, nil
 }
+
+// limbHostPrefix is the conversion's module, big/limb/host.
+const limbHostPrefix = "big/limb/host."

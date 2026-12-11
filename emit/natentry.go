@@ -66,7 +66,7 @@ func LimbEntry(tgt *Target, fn string, n int, lim int64) (*core.Resolved, *core.
 	if !ok {
 		return nil, nil, nil, fmt.Errorf("the limb library has no %s", fn)
 	}
-	forms, err := limbForms(tgt)
+	forms, err := limbForms(tgt, fn)
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -76,7 +76,11 @@ func LimbEntry(tgt *Target, fn string, n int, lim int64) (*core.Resolved, *core.
 	if err != nil {
 		return nil, nil, nil, fmt.Errorf("the built-in bignum does not load: %w", err)
 	}
-	t, sig, err := libEntry(r.Defs, limbPrefix, fn, ty, []*core.Term{core.Int(int64(n)), core.Int(lim)})
+	prefix := limbPrefix
+	if fn == "to-host" {
+		prefix = limbHostPrefix
+	}
+	t, sig, err := libEntry(r.Defs, prefix, fn, ty, []*core.Term{core.Int(int64(n)), core.Int(lim)})
 	if err != nil {
 		return nil, nil, nil, err
 	}

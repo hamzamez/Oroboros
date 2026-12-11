@@ -17,6 +17,8 @@
 // result itself, so it may be several instructions; `${#}` is a number unique to
 // the expansion, for the template's own registers and blocks. An `import` is a
 // line of the module, written once: a `declare`, a global, or a helper `define`.
+// THE LAYER OF THEORIES (theorylibs-research): the compiler's own theories in the language, fixed limbs among them.
+glue theory
 backend llvm
 
 // NO HOST SHIPS A MAP AT THIS LAYER, so the language supplies one: the table

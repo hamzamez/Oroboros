@@ -23,6 +23,8 @@
 // target declares what it can hold and the range picks. This is the same fact
 // CLAUDE.md records as "the JVM has no unsigned types", stated where it can be
 // acted on.
+// THE LAYER OF THEORIES (theorylibs-research): the compiler's own theories in the language, fixed limbs among them.
+glue theory
 repr -128..127 host "byte"
 // AND THE SAME byte READ UNSIGNED (ADR 0083): a host type and a second
 // abstraction function, σ_u, so 0..255 is a byte[] and not a short[] — half

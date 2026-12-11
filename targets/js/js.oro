@@ -23,6 +23,8 @@
 // JavaScript has ONE number type, so `int` and `f64` are both `number` here —
 // and that mismatch is the whole reason js/builtin.oro declares arithmetic on
 // `any` rather than on a numeric type.
+// THE LAYER OF THEORIES (theorylibs-research): the compiler's own theories in the language, fixed limbs among them.
+glue theory
 set Int = host "number"
 // THE WORD (ADR 0026): a Number is a binary64, whose integers are exact to
 // ±(2^53−1) and no further — the one host whose word is not 64 bits, and the

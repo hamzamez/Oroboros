@@ -341,19 +341,11 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 // funcPure says f's body calls nothing impure: a call of it is then pure, and
 // otherwise it keeps its place among its caller's effects (ADR 0010, 0113).
 func funcPure(tg *emit.Target, f *Func) bool {
-	if PlantLentPure {
-		goto calls
-	}
-	// A LENT BUFFER IS WRITTEN: B ⊸ B ⊗ R is an effect on it, so a caller's
-	// facts of its contents must take the callee's writes (hostWrites joins a
-	// buffer argument's declared elements at an impure call), and a call that
-	// lends one is never pure, whatever else its body does (ADR 0113).
-	for _, p := range f.Params {
-		if strings.HasPrefix(f.Types[p], "buffer") {
-			return false
-		}
-	}
-calls:
+	// A LENT BUFFER IS THREADED, NOT AN EFFECT: on the IR the call is B × X → B × R (ADR 0113, Proposition C), its buffer argument
+	// one version and its result the next, so the write is in the data flow and orders the calls by itself, two calls of one version
+	// being one by linearity (eval's versions, PlantVersionStands). The rule that a call lending a buffer is impure stated that law
+	// again, for the deleted in-place binding: since ADR 0214 the decision is the program's inlined, the kept staging deciding nothing,
+	// and its fault changed no compile of the 48 on windows that keep 150 such functions (owedsweep-2026-12-10)
 	pure := true
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
@@ -366,12 +358,6 @@ calls:
 	})
 	return pure
 }
-
-// PlantLentPure lets a call that lends a buffer be pure when its body calls
-// nothing impure: TestALentBufferIsWrittenByItsCall must then see the caller
-// keep its buffer's element facts across the write and accept an index the
-// callee's write has put out of range.
-var PlantLentPure bool
 
 // programFuncs are the program functions registered on any target: K(ℕ*)'s
 // instances and the definitions a program keeps (ADR 0113).

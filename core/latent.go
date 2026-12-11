@@ -15,8 +15,8 @@ package core
 // FnCallName marks the head of a call of a variable whose function may do something, and that variable handed on.
 const FnCallName = "#fn"
 
-// PlantLatentUnread calls a function not yet known pure, as before: `rep(fn(w) { io.print_int(w) })` prints
-// nothing (TestACallOfAnUnknownFunctionIsMade).
+// PlantLatentUnread calls a function not yet known pure, as before: a constant `x = call(io.print_int)` is accepted, its print dropped
+// (TestACallOfAnUnknownFunctionIsMade).
 var PlantLatentUnread bool
 
 func isFnCall(op *Term) bool {

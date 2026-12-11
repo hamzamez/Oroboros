@@ -57,10 +57,10 @@ export fn main() {
 // definition that lends b is B × X → B × R written in place, so after the call
 // the caller knows of b's contents only the elements' declared set, 0..255,
 // and show(2^63 - 11 + b[0] + n), n ∈ 0..9 by the result's hull, is refused,
-// as it is inlined, where b[0] is the body's 150. THE PLANTED FAULT lets the
-// call be pure, as its body calls nothing impure: the caller then keeps b's
-// facts from before the call, its zero fill, proves the argument in show's
-// set, and the program calls show outside it.
+// as it is inlined, where b[0] is the body's 150. Since the evaluator the
+// definition is inlined, the decision the program's, and the fault the loop's
+// exit read inside its body (a lending call's purity, the fault this test was
+// written for, was a second statement of the threading, deleted, owedsweep-2026-12-10).
 func TestALentBufferIsWrittenByItsCall(t *testing.T) {
 	const src = fillSrc + `
 fn show(x ∈ 0..9223372036854775807) (Bool) { print.print_int(x) }

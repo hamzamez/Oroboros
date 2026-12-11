@@ -141,6 +141,29 @@ tier the fix moved two counts, both on windows and both by operations the differ
 Accepted on that evidence, the first tier's two counts and windows32's baseline: the answers (its differential 113 of 113),
 the outcomes (none lost), the proofs (consistent). Its run time on windows32 is not measured, owed.
 
+## The ten, read one at a time (2026-12-11)
+
+- **SegmentsOverlap** switched off a field, `Apart`, of emit's derived host variant for a segment, which nothing has read since
+  step 5: the census's reader test passed it, read by shipping code, and its rule decided nothing. The evaluator's `apart`
+  is the law's one statement (b[0:3] and b[2:5] lent to one RtlMoveMemory refused there); the field and its formula deleted,
+  the fault moved there and witnessed in TestTwoSegmentsOfOneBuffer. **A reader is necessary, not sufficient**: only the
+  witness relation says a rule decides something.
+- **SpecComputed**: `winuser.code(1, 2, 3)` printed is refused as the logic's; with the fault the lowering refuses it for a
+  template it has none of, the reason lost (TestASpecInAComputationIsRefusedAsTheLogics).
+- **LatentUnread**: its one reader since step 5 is `CheckDefs`, a constant bound to a computation refused. `x =
+  call(io.print_int)`, f applied to 7 in `call`, is refused; with the fault accepted and its print dropped, no `Println`
+  in the Go (TestACallOfAnUnknownFunctionIsMade).
+- **LentPure**: a kept function lending a buffer called impure, for the caller's facts of its contents. Read on windows by 150
+  such functions in 48 compiles (a log of `funcPure` over the 194 windows sources), none of whose text or verdicts the fault
+  changes; nor do a kept writer called twice at one argument, or in a loop at a buffer's zero fill. The IR threads the
+  buffer, `%v5` → `%v20` → `%v25` (B × X → B × R, ADR 0113's Proposition C): the write is in the data flow, which orders the
+  calls; two calls of one version are one by linearity (eval's versions, PlantVersionStands); and since ADR 0214 the decision
+  is the program's inlined, the kept staging deciding nothing, its ranges the inlined decision's. The rule restated
+  linearity, for the in-place binding the old pipeline made, and is deleted with its fault (the fault is the rule's absence,
+  so the sweep's every test passing with it on is the deletion's check).
+
+The owed list 15 → 11.
+
 ## Not reached in the experiment's time
 
 - **WidthAtKeptCall**: a kept function reads a table at its parameter's width, so a narrower argument is inlined (P4). It
@@ -157,11 +180,11 @@ the outcomes (none lost), the proofs (consistent). Its run time on windows32 is 
 | compiler lines | emit −20 (insert's copy of the law); ir +8 (the fault at the prover's rule); core +18 (the names a subset), −35 (the result's range stated once) |
 | test lines | four witness tests (+130), the witnesses table +6 |
 | refusals changed | none; windows32: `pe` newly emitted |
-| faults | the owed list 40 → 15: five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
+| faults | the owed list 40 → 11 (15 on 12-10, then two witnessed, one moved, one deleted with its rule, 12-11): five witnessed by their own tests, six directly, six by switching every weakening and every unsound fault on, one moved to where its law is decided, six deleted with their rules, one a switch; 1 new, `PlantUnknownPlantSkipped` |
 
 ## Owed
 
-The 15: five kept as the only statement of their law, ten unsound to lose, none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
+The 11 (15 on 12-10; SegmentsOverlap, SpecComputed and LatentUnread witnessed, LentPure deleted, 12-11): five kept as the only statement of their law, six unsound to lose, none exercised by any program of the project, each owed a program with the fault truly on, each to be read for its program; the rest whose test was deleted
 or never named. The windows32 baseline, run and accepted after its differences are read.
 - ~~`alloc`, `build` and `set`'s declared length postconditions, perhaps stated twice~~ done (2026-12-11): all three removed at
   once, a full check passed but for the pins of those three claims, emission byte-identical and every test, the book and

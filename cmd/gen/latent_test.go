@@ -3,6 +3,8 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"oroboros/core"
 )
 
 // A CALL OF A FUNCTION NOT YET KNOWN IS MADE (the book's finding 235), once, where it is written: a definition's parameter, what hands one on, a
@@ -42,6 +44,19 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 		if n := strings.Count(code, "Println"); err != nil || n != c.calls {
 			t.Errorf("%s: it prints in %d places, want %d: %v", what, n, c.calls, err)
 		}
+	}
+	// A CONSTANT HANDED AN EFFECT BY NAME IS A COMPUTATION: `x = call(io.print_int)` would print at each unfolding, so it is refused
+	// (CheckDefs, the latent effect the one reader of PlantLatentUnread since step 5); with the fault the call is pure, the constant
+	// accepted and its print dropped
+	const handed = "use io\nfn call(f) { f(7) }\nx = call(io.print_int)\nexport fn main() { ignore(x); ignore(x) }\n"
+	if _, err := onGo(t, handed); err == nil || !strings.Contains(err.Error(), "the body of x is a computation") {
+		t.Errorf("a constant handed io.print_int: want it refused as a computation, got %v", err)
+	}
+	core.PlantLatentUnread = true
+	_, err := onGo(t, handed)
+	core.PlantLatentUnread = false
+	if err != nil && strings.Contains(err.Error(), "is a computation") {
+		t.Errorf("core.PlantLatentUnread: still refused, so this test cannot see the latent effect: %v", err)
 	}
 	// in the order written
 	code, err := onGo(t, "use io\nfn two(f) { a = f(100)\n b = f(200)\n b - a }\n"+main("two("+twice+")"))

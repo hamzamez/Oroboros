@@ -33,8 +33,6 @@ var owed = map[string]string{
 	"PlantCStmtUnconverted":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
 	"PlantClaimResultUndemanded": "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantFnRegionUnworded":      "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",
-	"PlantLatentUnread":          "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
-	"PlantLentPure":              "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantNumeralOnFixedLimbs":   "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantScopeNoJoin":           "its rule unsound to lose, and no compile, test, book listing, acceptance program or differential case fails with it on (owedsweep): owed a program",
 	"PlantStmtValueApart":        "the only statement of its law, and no compile, test, book listing or acceptance program changes with it on (owedsweep): owed a program",

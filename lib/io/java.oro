@@ -23,20 +23,29 @@
 // with `write(byte[])` on one stream is a real hazard, and using one path for
 // every name removes it rather than reasoning about it.
 //
-// A LAMBDA APPLIED AT THE CALL SITE, for `text-of`'s reason in `os.oro`: `%s` is
-// an arbitrary expression and the byte array must be measured as well as written,
-// so a template mentioning it twice would evaluate it twice. Bound to a parameter
-// it is evaluated once. callbacks.md tier 1 — the lambda never becomes a value in
-// our residual, the host closes over it, and C2 inlines it.
+// THE TARGET'S DECLARED API (ADR 0221): utf8_encode, the language's isomorphism
+// Σ* ≅ V (ADR 0187), realized on this target by `getBytes(UTF_8)`; then
+// System.out's write of the bytes and its flush, declared by hand at the JDK's
+// own paths and checked against it (targets/java/java/, fraghost-research). It was
+// a template applying a lambda here, for one evaluation of its operand; a
+// binding is that evaluation.
 provides java io {
     use io
+    use java/java/lang/System as sys
+    use java/java/io/PrintStream as ps
+
     pub fn print_line(s ∈ String) (String) {
-        host stmt "((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(${s} + \"\\n\")" import "java.nio.charset.StandardCharsets"
+        ignore(print(s ++ "\n"))
+        s
     }
 
     // ---- and the same without the newline
     pub fn print(s ∈ String) (String) {
-        host stmt "((java.util.function.Consumer<String>) ($oroS) -> { final byte[] $oroB = $oroS.getBytes(StandardCharsets.UTF_8); System.out.write($oroB, 0, $oroB.length); System.out.flush(); }).accept(${s})" import "java.nio.charset.StandardCharsets"
+        b = utf8_encode(s)
+        o = sys.out()
+        ignore(ps.write(o, b, 0, len(b)))
+        ignore(ps.flush(o))
+        s
     }
 
     // `%s + "\n"` on a `long` is `String.valueOf(long)` and a concatenation. The

@@ -26,6 +26,7 @@ provides java os/host {
     // there over the three predicates below. A fallible call's result is a value of
     // lib/result's sum, read off the host through `error`'s niche (errors.md §4).
     use result
+    use java/java/lang/System as sys
     // `%r0` and `%r1` are the DESTINATIONS. A `try`/`catch` is a statement and not
     // an expression yielding a pair, so a host that signals failure out of band has
     // to be given somewhere to put its two values — the second of the format's two
@@ -104,6 +105,10 @@ provides java os/host {
     pub fn Args() (r ∈ Array(String)) ensure r ↦ _ { host expr "oroArgs" }
     // Impure, as on every host: a read of the environment (lib/os/go.oro). The
     // JVM's environment is fixed for the process, so here the bit is the
-    // interface's, not the host's.
-    pub fn Getenv(k ∈ String) (String) { host expr "System.getenv().getOrDefault(${k}, \"\")" }
+    // interface's, not the host's. E(k), the JDK's partial map, total into
+    // 1 + String with null its none (targets/java/java/lang.oro), composed with
+    // none ↦ "": the target's declared API (ADR 0221), as Go's is gos.Getenv.
+    pub fn Getenv(k ∈ String) (String) {
+        case sys.getenv(k) { 'some(v) -> v; 'none -> "" }
+    }
 }

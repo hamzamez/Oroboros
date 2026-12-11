@@ -84,6 +84,10 @@ set error = host "Exception"
 // nothing was thrown. 1 + E with null the absent point, a NICHE (spec/errors.md
 // §4.1), through which a fallible declaration's failure is read.
 repr error niche host expr "%s == null"
+// A STRING's absent point is null too: no value of the language's String is null on this target (a literal, a
+// concatenation, a decode), so 1 + String is a String reference with null the extra point (ADR 0164's niche), what the
+// JDK's partial maps return (System.getenv, Map.get).
+repr String niche host expr "%s == null"
 
 set jint = host "int"
 set char = host "char"

@@ -1,0 +1,12 @@
+// java.lang, DECLARED BY HAND at the host's path: see java/io.oro for how each declaration is checked.
+module java/java/lang/System {
+    use java/java/io
+
+    // THE PROCESS'S OUTPUT STREAM, a static field (the survey reflects methods, not fields, so it is exempt from the check
+    // with that reason). No program here can call setOut, so a read of it is pure, as Go's os.Stdout is (targets/go/os.oro).
+    pub fn out() (io.PrintStream) pure { host expr "java.lang.System.out" }
+
+    // E(k) where the environment holds k, and null where it does not: a partial map Env ⇀ String, total into 1 + String
+    // with null the absent point (ADR 0164's niche). lib/os's Getenv is it composed with none ↦ "".
+    pub fn getenv(k ∈ String) (r ∈ Option(String)) { host expr "java.lang.System.getenv(${k})" }
+}

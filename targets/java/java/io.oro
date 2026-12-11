@@ -1,0 +1,24 @@
+// java.io, DECLARED BY HAND at the host's path (ADR 0025, 0221): each declaration read off the JDK 17 API and checked
+// against the survey's reflection of it (gauntlet/stdlib/jvm.go, TestJVMHandDeclarationsAreTheHosts), matched by the
+// member it calls and its parameters' host types: Java overloads a name, and a symbol here is ours, a method's identity
+// its descriptor (fraghost-research §2).
+//
+// THE ALGEBRA. A PrintStream is a sink of bytes, a monoid action of (B*, ++) on the stream's state: write(b) then write(c)
+// is write(b ++ c), and flush the identity on what was written, pushing it to the device. `write(byte[], int, int)` is the
+// write of a segment b[off, off + len) (ADR 0132's (pointer, count), here an array and two ints).
+//
+// A byte[] HOLDS 0..255 AND -128..127: one carrier under two readings (targets/java/java.oro, ADR 0083), the bits the same,
+// so a byte table's set is whichever the program means. A write reads only the bits, so its table is 0..255, the
+// language's bytes, as utf8_encode gives them.
+module java/java/io {
+    pub set PrintStream = host "java.io.PrintStream"
+}
+
+module java/java/io/PrintStream {
+    // b[off, off + n), written, and b only read (OutputStream.write's contract). Java's ints: a table's length on this target is below 2^31.
+    pub fn write(self ∈ PrintStream, b ∈ Array(0..255), off ∈ 0..2^31-1, n ∈ 0..2^31-1) (PrintStream)
+        where off + n <= len(b) ensure b' == b {
+        host stmt "${self}.write(${b}, ${off}, ${n})"
+    }
+    pub fn flush(self ∈ PrintStream) (PrintStream) { host stmt "${self}.flush()" }
+}

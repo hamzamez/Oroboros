@@ -1610,6 +1610,13 @@ func (p *parser) modelForm() (*Term, error) {
 			out = append(out, Name(p.next().text))
 		case word != "fact" && word != "lemma" && p.peek().kind == tIdent && !strings.Contains("0123456789", p.peek().text[:1]) &&
 			p.peekN(1).text != ".." && p.peekN(1).text != "(":
+			if word == "repr" && len(out) == 1 {
+				// A REPR'S SUBJECT IS A SET, named as a set is: `String` the language's string (setName), as at a binder;
+				// read as the bare word it was a name no lookup found, so `repr String niche` registered a niche nothing
+				// asked for (fraghost-research)
+				out = append(out, Name(p.setName(p.next().text)))
+				break
+			}
 			out = append(out, Name(Unspell(p.next().text)))
 		case word == "fact" || word == "lemma":
 			// A FACT'S OPERANDS are formulas: its guard and its conclusion.

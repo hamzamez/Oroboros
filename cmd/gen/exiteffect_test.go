@@ -25,7 +25,7 @@ func TestAnExitsComponentIsEvaluated(t *testing.T) {
 	} {
 		for _, tg := range []string{"go", "java", "node"} {
 			code, err := surfaceGen(t, tg, map[string]string{"p.oro": src})
-			n := strings.Count(code, "Println") + strings.Count(code, "System.out.write") + strings.Count(code, "console.log")
+			n := strings.Count(code, "Println") + strings.Count(code, "flush()") /* a JVM print, a write and its flush */ + strings.Count(code, "console.log")
 			if err != nil || n != 1 {
 				t.Errorf("%s, on %s: it prints in %d places, want one: %v", what, tg, n, err)
 			}

@@ -9066,3 +9066,46 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 compile(s) accepted SLOWER — compile time 0.48x the baseline (median of 177 compiles over 300 ms); the calibration 734 ms on one P-core; a second sweep kept 1 of 15 suspect(s); not paired against the baseline's binary: gauntlet/check/compiletime.txt has uncommitted changes, so no commit holds its compiler; 111 compile(s) read FASTER than the baseline — -accept records those a pair confirms, so a regression back to the old time is caught; the step's phases: sweep 1m14s, second sweep 1m14s, 1 pair(s), at most 3 rounds, 0s; a faster compile is recorded only when a pair confirms it, and none was made; not paired against the baseline's binary: gauntlet/check/compiletime.txt has uncommitted changes, so no commit holds its compiler:
 
 - `gauntlet/differential/cases/utf8-widths.oro go` 93 → 343 ms, 3.70x
+
+## 2026-12-11 — on 490d90b3, with uncommitted changes
+
+**Reason:** the JVM's print and Getenv over its checked declarations (ADR 0221, jvmhand-2026-12-11): utf8_encode, PrintStream.write and flush, System.getenv's Option, where a template applied a lambda; 34 JVM texts, outputs identical, 0.98x on 400,000 prints
+
+1103 runs: 744 emitted, 359 refused; 5290 of 5292 integer operations bounded, 1212 of 1296 loops proven. compiler pass, differential pass, tooling pass.
+
+34 change(s):
+
+- emitted text changed — `examples/big/popcount.oro java`
+- emitted text changed — `examples/big/stein.oro java`
+- emitted text changed — `examples/callbacks/csort.oro java`
+- emitted text changed — `examples/callbacks/horner.oro java`
+- emitted text changed — `examples/callbacks/kadane.oro java`
+- emitted text changed — `examples/callbacks/semilattice.oro java`
+- emitted text changed — `examples/case/calendar.oro java`
+- emitted text changed — `examples/hash/crc32.oro java`
+- emitted text changed — `examples/hash/fnv.oro java`
+- emitted text changed — `examples/io/cmp.oro java`
+- emitted text changed — `examples/io/count.oro java`
+- emitted text changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/jsonfmt.oro java`
+- emitted text changed — `examples/io/roundtrip.oro java`
+- emitted text changed — `examples/io/wc.oro java`
+- emitted text changed — `examples/logic/bsearch.oro java`
+- emitted text changed — `examples/logic/leap.oro java`
+- emitted text changed — `examples/logic/maximum.oro java`
+- emitted text changed — `examples/logic/merge.oro java`
+- emitted text changed — `examples/logic/midpoint.oro java`
+- emitted text changed — `examples/logic/msort.oro java`
+- emitted text changed — `examples/logic/sorted.oro java`
+- emitted text changed — `examples/map/collatz.oro java`
+- emitted text changed — `examples/map/twosum.oro java`
+- emitted text changed — `examples/map/words.oro java`
+- emitted text changed — `examples/num/closest.oro java`
+- emitted text changed — `examples/num/heron.oro java`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ybc7289.oro java`
+- emitted text changed — `examples/pe/pe.oro java`
+- emitted text changed — `examples/table/idot.oro java`
+- emitted text changed — `examples/table/magic.oro java`
+- emitted text changed — `examples/table/pascal.oro java`
+- emitted text changed — `examples/table/shoelace.oro java`

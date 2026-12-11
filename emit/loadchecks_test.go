@@ -80,3 +80,15 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 func family(body string) string {
 	return "    fn F(a ∈ 0..2^32-1, b ∈ 0..2^32-1) (0..2^32-1) { host expr " + body + " }\n"
 }
+
+// AND TWO OF THE MODEL'S OWN, met on a constructed target: a runtime under none of its library directories (ADR 0123), and a
+// target with no program layout, which no backend lays out.
+func TestTheModelsLayoutChecksAreMet(t *testing.T) {
+	tg := &Target{Name: "x", Runtime: "rt/none.ll", LibDirs: []string{t.TempDir()}}
+	if _, err := tg.RuntimeText(); err == nil || !strings.Contains(err.Error(), "is under none of its library directories") {
+		t.Errorf("a runtime under no library directory: want it refused, got %v", err)
+	}
+	if err := (&Target{Name: "x", Backend: "nowhere"}).WriteProgram(t.TempDir(), "", "main"); err == nil || !strings.Contains(err.Error(), "has no program layout") {
+		t.Errorf("a target no backend lays out: want it refused, got %v", err)
+	}
+}

@@ -83,10 +83,16 @@ why, beside a fragment of each loader's kind that loads. Of the 56:
 
 So of the 56: **34 witnessed, 13 dead, 4 wrappers, 5 owed.**
 
+Two of the five then met on a constructed target (TestTheModelsLayoutChecksAreMet): a runtime under none of the library
+directories, a target no backend lays out. **36 witnessed, 3 owed**: an unreadable library file (an I/O error a test cannot make
+portably on this machine: a directory named `.oro` is skipped by the walk, and a broken link needs a privilege), the language's
+`^` undeclared (the loader's own invariant over its embedded library), and a C layout stated twice differently, which needs two
+layers each declaring one struct.
+
 ## Paid and bought
 
 | | |
 |---|---|
 | compiler and language | emit +2: the literal check reads J's name, a target declaring `true` or `false` refused again (no target did); core +5: a former's parameter refused by the reader where it is no name |
 | tests | `TestTheLoadersChecksOfMeaningAreMet`: 34 refusals met, 2 legal fragments loading |
-| owed | 5 of the 56 checks' witnesses; `cmd/build` and `win32hand` in the profile (C's refusals); the coverage build's missing counters |
+| owed | 3 of the 56 checks' witnesses; `cmd/build` and `win32hand` in the profile (C's refusals); the coverage build's missing counters |

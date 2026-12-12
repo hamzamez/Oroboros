@@ -126,6 +126,12 @@ func (d *desugarer) placed(decls []Decl) ([]*Term, error) {
 				e.Kids = append(e.Kids, Name(n))
 			}
 			ts = append(ts, placed{dc.At, e})
+		case *LogicDecl:
+			e := &Term{Kind: KApp, Kids: []*Term{Name("logic"), Name(dc.Kind)}}
+			for _, n := range dc.Names {
+				e.Kids = append(e.Kids, Name(n))
+			}
+			ts = append(ts, placed{dc.At, e})
 		case *TermDecl:
 			ts = append(ts, placed{dc.At, d.term(dc.E)})
 		case *ForeignDecl:

@@ -583,6 +583,32 @@
    note: gen-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/logic/bsearch.oro windows emitted 465ee708d38199ef3256d19c4880a4e99690104bc2338ba2cce9310aa8260a7a
    note: gen-main: 19 of 19 integer operations bounded; 5 of 6 loop(s) proven terminating
+== examples/logic/horner.oro go emitted 357c425b3271a9239f685135cd7d9eee4b8d82b7a7c9103f1356a8f8bcf5e3e7
+   note: gen-value: 2 operation(s) past every word and the double word, held exactly: r * x; r * x + t[i - 1]
+   note: gen-value: 2 operation(s) in arbitrary precision
+   note: gen-main: 2 operation(s) in arbitrary precision
+   note: gen-value: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/logic/horner.oro browser emitted 4272d6ca50fffffef807867f5a4909074579a9c335a39a035d4ad30110b9bc8a
+   note: gen-value: 2 operation(s) past every word and the double word, held exactly: r * x; r * x + t[i - 1]
+   note: gen-value: 2 operation(s) in arbitrary precision
+   note: gen-main: 2 operation(s) in arbitrary precision
+   note: gen-value: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/logic/horner.oro java emitted 61e8ffa911c0144ac8c76f885b545bdd7c8526b7f834b49998f9504e492a5649
+   note: gen-value: 2 operation(s) past every word and the double word, held exactly: r * x; r * x + t[i - 1]
+   note: gen-value: 2 operation(s) in arbitrary precision
+   note: gen-main: 2 operation(s) in arbitrary precision
+   note: gen-value: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/logic/horner.oro windows emitted cf26e8b6cac3a80e995572545eb33c1bb0b217a1a007a5a5b259d427a0812ba3
+   note: gen-value: 2 operation(s) past every word and the double word, held exactly: r * x; r * x + t[i - 1]
+   note: gen-value: 5 operation(s) in arbitrary precision
+   note: gen-main: 2 operation(s) past every word and the double word, held exactly: result / 2; m / 10
+   note: gen-main: 27 operation(s) in arbitrary precision
+   note: gen-main: 207 operation(s) or conversion(s) in the unsigned word
+   note: gen-value: 9 of 9 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: gen-main: 59 of 59 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/logic/leap.oro go emitted 7d888b947367677f8f85d08640452886bb659e71311f36a2727ea23abba44d65
 == examples/logic/leap.oro browser emitted f181675d41aaa993e0527cabf90e64a6eb37dadd17becbeacbcd8c1196f82c8a
 == examples/logic/leap.oro java emitted 0e5b6f78159b99bb89985c27b4567d9a6e35f042a548e2f95f561a53d99a106c
@@ -632,6 +658,18 @@
 == examples/logic/sorted.oro browser emitted bdc143e56c1d21d26a5219edba5925de8df6106ecb69954b579b88c66ec40548
 == examples/logic/sorted.oro java emitted c7503a431614293a407fee36d7613a6c89b84f8aa96bb81593c74c6a3c232283
 == examples/logic/sorted.oro windows emitted 9e93926d26d84bb7e07026245cd450b5a0b8cbccfdfe57cdf6fd9e61d0ef0ed8
+   note: gen-main: 10 of 10 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/logic/sum.oro go emitted 20e14f458fb06cdbd9d3898bb2ec941df0ade22ca2ff3966f6744c317724c329
+   note: gen-mark: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/logic/sum.oro browser emitted aceaa9d184f05653e84ee71fa5dbaa5b6ba313cdc7832e886b3f4a5193625be9
+   note: gen-mark: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/logic/sum.oro java emitted 98af278456c37595e2f12a816ce27d1c5f5c535fdfaaa6ec56cac94d224e2093
+   note: gen-mark: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/logic/sum.oro windows emitted 0b131c3b421b179be4021060724912eeed7cd243bd3cf52ca0e42ffddbb82057
+   note: gen-mark: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-main: 10 of 10 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/logic/windowtext.oro go refused
    gen: examples/logic/windowtext.oro: in main, line 63: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target

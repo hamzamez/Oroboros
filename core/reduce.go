@@ -15,6 +15,8 @@ import (
 // end's half the plan moves to the trees (oldway-2026-12-10, item 2).
 
 type Program struct {
+	// Logic are the definitions that are the logic's, by qualified name: "spec" or "lemma" (ADR 0062, 0145).
+	Logic map[string]string
 	// keptCells are the cells a kept λ captures, by definition and name (kept.go).
 	// hostCells are the cells whose address a host keeps, each with its C type
 	// (core/keptstruct.go).
@@ -99,7 +101,8 @@ type Env struct {
 	// parameter (ADR 0069): pure, with scalar results. An application of one to
 	// a bound variable is a read of a table through it, as `(b i)` is (§7c).
 	Observe map[string]bool
-	Rec     map[string]bool // recursive definitions are never δ-reduced
+	Rec     map[string]bool   // recursive definitions are never δ-reduced
+	Logic   map[string]string // the logic's definitions, which may mention themselves
 	// Kept names the definitions kept as functions (ADR 0113, P8): never
 	// δ-reduced at a call, each normalized once as its own function. Which
 	// they are is the compiler's choice and changes no answer (ADR 0102,
@@ -335,6 +338,7 @@ type Module struct {
 	Path    string
 	Uses    map[string]string // alias -> module path
 	Exports map[string]bool   // its entry points: compiled when this module is (ADR 0078)
+	Logic   map[string]string // its definitions that are the logic's, "spec" or "lemma"
 	// Pub is its interface, the names an importer may use, and HasPub whether it
 	// has one: a module read from J always does, and an empty one hides every
 	// name. One with none (a core term written by hand) shows everything.
@@ -961,6 +965,12 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			}
 			p.Defs[q] = body
 			p.Order = append(p.Order, q)
+			if k := m.Logic[n]; k != "" {
+				if p.Logic == nil {
+					p.Logic = map[string]string{}
+				}
+				p.Logic[q] = k
+			}
 		}
 	}
 	for _, m := range mods {
@@ -1138,6 +1148,13 @@ func partition(forms []Form) ([]*Module, []entry, error) {
 		case "export":
 			for _, n := range f.Names {
 				cur.Exports[n] = true
+			}
+		case "logic":
+			if cur.Logic == nil {
+				cur.Logic = map[string]string{}
+			}
+			for _, n := range f.Names {
+				cur.Logic[n] = f.Name
 			}
 		case "pub":
 			cur.HasPub = true
@@ -1565,6 +1582,14 @@ func (e *Env) MarkRecursive() { e.markRecursive() }
 
 func (e *Env) markRecursive() {
 	for name := range e.Defs {
+		// A SPEC OR A LEMMA MAY MENTION ITSELF (ADR 0145 L3): it is never unfolded by δ, and each mention is owed at a smaller argument
+		// (eval/lemma.go). Through another definition it may not.
+		if e.Logic[name] != "" {
+			if e.reachesThroughAnother(name) {
+				e.Rec[name] = true
+			}
+			continue
+		}
 		if e.Prim[name] {
 			// The target provides this name natively, so δ never unfolds the
 			// definition and its cycle is unreachable — ADR 0002's "compiling
@@ -1576,6 +1601,22 @@ func (e *Env) markRecursive() {
 			e.Rec[name] = true
 		}
 	}
+}
+
+// reachesThroughAnother is whether name's body leads back to it other than by its own mentions of itself.
+func (e *Env) reachesThroughAnother(name string) bool {
+	found := false
+	var walk func(t *Term)
+	walk = func(t *Term) {
+		if t.Kind == KName && t.Name != name && e.Defs[t.Name] != nil && !e.Prim[t.Name] && e.reaches(t.Name, name, map[string]bool{}) {
+			found = true
+		}
+		for _, k := range t.Kids {
+			walk(k)
+		}
+	}
+	walk(e.Defs[name])
+	return found
 }
 
 func (e *Env) reaches(from, target string, seen map[string]bool) bool {
@@ -2079,7 +2120,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
-			t.Name == CbFnName || IsFormulaHead(t.Name) {
+			t.Name == CbFnName || t.Name == QedName || IsFormulaHead(t.Name) {
 			// a callback's state, its slot and a cell parameter's reference
 			// (ADR 0133, core/slot.go); and the logic's four formers (ADR 0145),
 			// which only a claim's condition holds

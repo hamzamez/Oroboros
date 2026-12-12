@@ -239,9 +239,12 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	e.places(name, v, as)
 	e.given(name, as)
 	as = e.header(c, as)
+	if p.logicKind(name) == "lemma" { // its steps are its proof's, owed here and nowhere else
+		e.proving, e.provingAt, e.given_ = name, as, false
+	}
 	before := e.reads(as)
 	r := e.eval(c.lam.Body, &env{as, c.env})
-	if !e.cur.closed {
+	if !e.cur.closed && e.proving == "" { // a lemma's conclusion was owed at its proof's ends
 		e.given_ = false
 		e.owesOwn(name, sig, as, before, r)
 	}
@@ -260,10 +263,13 @@ func (u unknowns) Error() string { return u.msg }
 
 // Kinds refuses a definition nothing calls whose body takes a value of one kind for another: every value of its sets does (ADR 0204).
 func (p *Program) Kinds() error {
+	if err := p.proveLogic(); err != nil {
+		return err
+	}
 	var ns []string
 	for n, sig := range p.Sigs {
 		d := p.Defs[n]
-		if _, host := p.Target.Prims[n]; host || d == nil || sig == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
+		if _, host := p.Target.Prims[n]; host || p.Logic[n] != "" || d == nil || sig == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
 			continue
 		}
 		stated := true
@@ -432,6 +438,10 @@ func (e *ev) ofResult(name string, sig *core.Sig, t *core.Term, as, before []Val
 	}
 	c := e.over(name+"#ensure", t, ns)
 	c.said = sig.Said
+	if assumed { // proven where the definition is, so true of every run
+		defer func(was bool) { e.theorem = was }(e.theorem)
+		e.theorem = true
+	}
 	e.holds(c, vs, name, assumed)
 }
 

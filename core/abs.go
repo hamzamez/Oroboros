@@ -638,6 +638,17 @@ type ExportDecl struct {
 	Names []string
 	At    int
 }
+
+// LogicDecl marks definitions that are the logic's (ADR 0062 item 5): a spec's value a function of claims, a lemma's its proof.
+type LogicDecl struct {
+	Pos
+	Kind  string // "spec" or "lemma"
+	Names []string
+	At    int
+}
+
+func (*LogicDecl) declSort() {}
+
 type ForeignDecl struct {
 	Pos
 	E  Expr

@@ -1,0 +1,27 @@
+// horner: A POLYNOMIAL'S VALUE BY HORNER'S RULE, proven the value of its powers (ADR 0145 L3, ADR 0230).
+//
+//   t[0] + t[1]·x + … + t[m-1]·x^(m-1)  =  t[0] + x·(t[1] + x·(… + x·t[m-1]))
+//
+// The left side is what a polynomial means, `poly`, and takes a power at each term. The right side is what the loop does, a product and a sum at
+// each term and no power. What it keeps as i falls is that what is done and what is left make the whole: r·xⁱ + poly(t, x, i) = poly(t, x, m).
+use io
+
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+
+spec poly(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { poly(t, x, n - 1) + t[n - 1] * pow(x, n - 1) } }
+
+// a power of a sum is the powers' product
+lemma powers(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
+    if b > 0 { assert powers(x, a, b - 1) }
+}
+
+fn horner(t ∈ Array(-99..99), x ∈ -9..9) (r ∈ Int) where len(t) <= 8 ensure r == poly(t, x, len(t)) {
+    loop i = len(t), r = 0 invariant 0 <= i && i <= len(t) && r * pow(x, i) + poly(t, x, i) == poly(t, x, len(t)) {
+        i <= 0 -> r
+        else -> again(i - 1, r * x + t[i - 1])
+    }
+}
+
+export fn value(t ∈ Array(-99..99), x ∈ -9..9) (Int) where len(t) <= 8 { horner(t, x) }
+
+export fn main() { io.print_int(horner(array { 5, -3, 0, 2 }, 4)) }

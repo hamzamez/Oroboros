@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 180 |
+| `specified` — a spec states it | 181 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -97,6 +97,7 @@ text), D's output, and the module loader's dispatch.
 | `success` | specified — a variant's role marker, `(success c)`, J's `success 'c` after the union: the constructor `try` continues on; reserved as a constructor name | [errors.md](errors.md) §2 |
 | `relevant` | specified — a variant's role marker, `(relevant)`, J's `relevant`: a value of the type must be used; reserved as a constructor name | [errors.md](errors.md) §2, §7 |
 | `module`, `use`, `export` | specified — the same words in J; `export` the entry points (ADR 0078); `module` in a target too | [modules.md](modules.md) |
+| `logic` | specified — D's mark of the definitions that are the logic's, `(logic spec f …)` and `(logic lemma L …)`; J writes `spec f(x ∈ S) (R) { e }` and `lemma L(x ∈ S) where φ ensure ψ { steps }` (ADR 0230) | [claims.md](claims.md) |
 | `pub` | specified — a module's interface, `(pub n…)`, J's `pub` marker: the names an importer may use; apart from the entry points | [ADR 0078](../decisions/0078-a-modules-interface-is-what-it-marks-pub.md) |
 | `as` | specified — `use PATH as ALIAS` | [state.md](state.md) |
 | `provides` | specified — a target fragment written where a library lives, which may hold definitions; the same word in J | [target-system.md](target-system.md), [theories.md](theories.md) |

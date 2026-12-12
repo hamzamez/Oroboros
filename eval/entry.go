@@ -20,7 +20,10 @@ type Program struct {
 	Target     *emit.Target
 	rd         *reader
 	claimed    map[string]status
-	unfolded   map[string]string // each set read through its names (denotes)
+	unfolded   map[string]string   // each set read through its names (denotes)
+	specs      map[string]*ir.Spec // the logic's functions, each with its equation (lemma.go)
+	inProof    map[string]bool     // the lemmas being proven
+	speaks     map[string]bool     // whether a definition speaks of one
 	tags       map[string]string
 	tagOf      map[*core.Term]string
 	env        *core.Env

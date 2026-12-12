@@ -18,6 +18,17 @@ func (e *ev) header(f clo, as []Val) []Val {
 		return as
 	}
 	out := append([]Val(nil), as...)
+	if e.logic == nil && !e.cur.closed && e.prog.speaksOfSpec(f.def) {
+		// A SPEC IS OF A TABLE, and what staging knows as a literal or a rule is one once it is made: the definition's claims then read the one
+		// the program does (ADR 0230)
+		for i, a := range out {
+			switch e.read(a).(type) {
+			case rule, graph, seg:
+				out[i] = e.table(e.read(a))
+			}
+		}
+		as = out
+	}
 	for i, p := range sig.Params {
 		if pl, ok := as[i].(place); ok {
 			e.lentAt(pl, p.Type)
@@ -422,6 +433,12 @@ func (e *ev) where(t Where, en *env) {
 	}
 	if e.logic != nil {
 		return
+	}
+	if a, ok := t.Cond.(App); ok && t.Def == core.AssertDef { // a lemma used (lemma.go)
+		if g, ok := a.F.(Glob); ok && e.prog.logicKind(g.Name) == "lemma" {
+			e.useLemma(g.Name, e.evals(a.Args, en))
+			return
+		}
 	}
 	// A BINDER'S TABLE OR MAP CLAIM (ADR 0170, 0197): `x ∈ Array(0..9) = e` is D's typing mark #in(S, x, 1) on the binder, the
 	// formula of x's elements' set, owed as a parameter's is. Read as a call, #in was no name. PlantBinderMarkUnread.

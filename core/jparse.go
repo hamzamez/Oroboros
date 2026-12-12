@@ -65,6 +65,8 @@ type parser struct {
 	// union of tags (ADR 0064 item 7): an abbreviation over parameters,
 	// F(ā) unfolded to e[ā/x̄] where it is used (substExpr)
 	setFns map[string]setFn
+	// proof is whether a lemma's block is being read, its statements the steps
+	proof bool
 	// defining is the set a `set Head = S` is defining, and selfRef whether
 	// S mentioned it: a recursive type (data.md §1)
 	defining string
@@ -454,6 +456,11 @@ func (p *parser) interfaceDecls(library bool, marked map[string][]string) []Decl
 	if len(marked["export"]) > 0 {
 		out = append(out, &ExportDecl{Names: marked["export"], At: p.nextAt()})
 	}
+	for _, kind := range []string{"spec", "lemma"} {
+		if len(marked[kind]) > 0 {
+			out = append(out, &LogicDecl{Kind: kind, Names: marked[kind], At: p.nextAt()})
+		}
+	}
 	return out
 }
 
@@ -546,6 +553,43 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			lam.Claim.At = claimAt
 		}
 		public(name)
+		return []Decl{&DefDecl{Name: name, Value: lam, At: p.nextAt()}}, marked, nil
+	case (p.is("spec") || p.is("lemma")) && p.peekN(1).kind == tIdent && p.peekN(2).text == "(":
+		// THE LOGIC'S DEFINITIONS (ADR 0062 item 5, 0145 L3 and L4): `spec f(x̄ ∈ S̄) (R) { e }` a function of claims, `lemma L(x̄ ∈ S̄) where φ
+		// ensure ψ { steps }` a theorem, its block its proof. Each is a named λ with its claims as a definition is, marked for what it is:
+		// never run, and allowed to mention itself where each mention is at a smaller argument (eval/lemma.go).
+		kind := p.next().text
+		if export {
+			return nil, nil, p.errorf("a %s is the logic's: it is never run, so it is no entry point", kind)
+		}
+		name := p.name()
+		claimAt := p.nextAt()
+		was := p.proof
+		p.proof = kind == "lemma"
+		lam, err := p.lamHeader(false)
+		p.proof = was
+		if err != nil {
+			return nil, nil, err
+		}
+		if lam.Claim == nil {
+			return nil, nil, p.errorf("%s %s states no sets: `%s`", kind, Spell(name), logicForm[kind])
+		}
+		lam.Claim.At = claimAt
+		switch {
+		case kind == "lemma" && lam.Claim.Post == nil:
+			return nil, nil, p.errorf("lemma %s concludes nothing: `%s`", Spell(name), logicForm[kind])
+		case kind == "lemma" && lam.Claim.Result != nil:
+			return nil, nil, p.errorf("lemma %s answers a value, and a lemma's is its conclusion: `%s`", Spell(name), logicForm[kind])
+		case kind == "spec" && lam.Claim.Result == nil:
+			return nil, nil, p.errorf("spec %s says no set its values are in: `%s`", Spell(name), logicForm[kind])
+		case kind == "spec" && (lam.Claim.Pre != nil || lam.Claim.Post != nil):
+			return nil, nil, p.errorf("spec %s has a `where` or an `ensure`: a spec is a total function of the logic, and what is true of it is a lemma's to say (ADR 0062)", Spell(name))
+		}
+		if kind == "lemma" {
+			lam.Claim.Result = &Apply{Fn: &Var{Name: "tuple"}}
+		}
+		public(name)
+		marked[kind] = append(marked[kind], name)
 		return []Decl{&DefDecl{Name: name, Value: lam, At: p.nextAt()}}, marked, nil
 	case p.is("set") && p.peekN(1).kind == tIdent && p.peekN(2).text == "=" && p.peekN(3).kind != tTag:
 		// A SET DEFINITION, `set Head = S`: ⟦Head⟧ = ⟦S⟧, unfolded where it is
@@ -1232,6 +1276,12 @@ var PlantSetFnsUnimported bool
 // ∈ Order(Int)` is then a name no set denotes (TestASetValuedFunctionIsUnfolded).
 var PlantSetFnUnfolded bool
 
+// logicForm is how each of the logic's definitions is written.
+var logicForm = map[string]string{
+	"spec":  "spec f(x ∈ S) (R) { e }",
+	"lemma": "lemma L(x ∈ S) where φ ensure ψ { steps }",
+}
+
 // setName is a set's name in the abstract syntax: the language's and the
 // variants' by the convention's inverse, a host's as written.
 func (p *parser) setName(n string) string {
@@ -1286,13 +1336,51 @@ func (p *parser) blockUnlined() (Tail, error) {
 	p.close()
 	p.next()
 	if len(stmts) == 0 {
+		if p.proof {
+			return qed(), nil
+		}
 		return &Apply{Fn: &Var{Name: "tuple"}}, nil
 	}
 	return p.foldStmts(stmts)
 }
 
+// QedName is the end of a lemma's proof, or of one of its cases: what it concludes is owed there (eval/lemma.go).
+const QedName = "#qed"
+
+func qed() Expr {
+	return &Apply{Fn: &Var{Name: QedName}, Args: []Expr{&Apply{Fn: &Var{Name: "tuple"}}}}
+}
+
+func isQed(t Tail) bool {
+	a, ok := t.(*Apply)
+	if !ok {
+		return false
+	}
+	v, ok := a.Fn.(*Var)
+	return ok && v.Name == QedName
+}
+
 func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 	last := stmts[len(stmts)-1]
+	if p.proof {
+		// A PROOF BY CASES SHOWS ITS CONCLUSION IN EACH: the end of a lemma's block, and of each arm of a choice that ends it, is where what
+		// it concludes is owed (#qed), since what an arm's steps show is known in the arm. A choice before the end would show nothing after it.
+		for _, s := range stmts[:len(stmts)-1] {
+			if _, choice := s.value.(*If); choice && s.kind == "expr" {
+				return nil, fmt.Errorf("line %d: a choice in a lemma is its last step, and shows the conclusion in each of its arms: what an arm "+
+					"shows is known in the arm alone (ADR 0230)", s.line)
+			}
+		}
+		if _, choice := last.value.(*If); !choice || last.kind != "expr" {
+			if last.kind == "expr" && !isQed(last.value) {
+				return nil, fmt.Errorf("line %d: a lemma's step is `assert φ`, a lemma used by `assert L(…)`, or a choice of steps; its block has no value (ADR 0230)", last.line)
+			}
+			if last.kind != "expr" {
+				last = stmt{line: last.line, kind: "expr", value: qed()}
+				stmts = append(stmts, last)
+			}
+		}
+	}
 	if last.kind != "expr" {
 		return nil, fmt.Errorf("a block ends in a %s, not a value", last.kind)
 	}
@@ -2416,6 +2504,9 @@ func (p *parser) ifAnyUnlined() (Tail, error) {
 		return nil, err
 	}
 	var b Tail = &Apply{Fn: &Var{Name: "tuple"}}
+	if p.proof {
+		b = qed()
+	}
 	if p.accept("else") {
 		if p.accept("if") {
 			b, err = p.ifAny()

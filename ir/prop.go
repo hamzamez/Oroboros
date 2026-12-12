@@ -39,6 +39,8 @@ type Expr struct {
 	L, R *Expr
 	Args []*Expr
 	Cond *Prop
+	// Spec is what the symbol is, where it is a program's spec (spec.go): nil for a host's function, of which nothing is said but its set
+	Spec *Spec
 }
 
 // PropKind is a formula's former.
@@ -144,6 +146,9 @@ type Claim struct {
 	Of, What string
 	// Assumed is a fact, and not an obligation: proven elsewhere, or a host's word.
 	Assumed bool
+	// Theorem is an assumed fact the compiler has proven elsewhere, a lemma's conclusion or a definition's own claim, and no host's word
+	// or caller's: an oracle holds it true of every run (TestWhatIsProvenOfASpecIsTrue).
+	Theorem bool
 	// Say is what the claim's kind says where it is not proven, False where its negation is (a binding's `the claim k ∈ S
 	// is false`, a call's `g's `where` is false`, a result's `the body does not establish φ`); "" says it by What
 	Say, False string

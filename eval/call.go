@@ -744,6 +744,13 @@ func (e *ev) prim(name string, as []Val) Val {
 	if known && p.Spec && !PlantSpecComputed {
 		e.refuse("%s is the logic's: a spec with no body is computed by nothing (ADR 0200)", core.ShowName(name))
 	}
+	if name == core.QedName { // a proof's end, or a case's (lemma.go)
+		e.concludes()
+		return tup{}
+	}
+	if !known && e.prog.logicKind(name) == "spec" && !PlantSpecComputed {
+		e.refuse("%s is a spec, a function of the logic: it is never run, and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0145)", core.ShowName(name))
+	}
 	if !known {
 		switch name {
 		case core.ZeroName:

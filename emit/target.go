@@ -6280,7 +6280,7 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 	for n, sig := range p.Sigs {
 		p.Sigs[n] = hullSig(tg, sig)
 	}
-	e := &core.Env{Defs: p.Defs, Prim: map[string]bool{}, Pure: map[string]bool{}, Rec: map[string]bool{}, Word: tg.Word}
+	e := &core.Env{Defs: p.Defs, Prim: map[string]bool{}, Pure: map[string]bool{}, Rec: map[string]bool{}, Word: tg.Word, Logic: p.Logic}
 	e.SetUnresolved(p.Unresolved)
 	e.Misplaced = tg.Misplaced
 	e.Sets, e.Static = map[string]bool{}, map[string]int{}

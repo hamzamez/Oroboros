@@ -197,6 +197,10 @@ examples/logic/bsearch.oro go 3859
 examples/logic/bsearch.oro browser 1203
 examples/logic/bsearch.oro java 3218
 examples/logic/bsearch.oro windows 2765
+examples/logic/horner.oro go 390
+examples/logic/horner.oro browser 234
+examples/logic/horner.oro java 218
+examples/logic/horner.oro windows 4609
 examples/logic/leap.oro go 171
 examples/logic/leap.oro browser 78
 examples/logic/leap.oro java 78
@@ -225,6 +229,10 @@ examples/logic/sorted.oro go 250
 examples/logic/sorted.oro browser 62
 examples/logic/sorted.oro java 31
 examples/logic/sorted.oro windows 562
+examples/logic/sum.oro go 359
+examples/logic/sum.oro browser 109
+examples/logic/sum.oro java 93
+examples/logic/sum.oro windows 328
 examples/logic/windowtext.oro go 156
 examples/logic/windowtext.oro browser 78
 examples/logic/windowtext.oro java 31

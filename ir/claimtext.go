@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -14,13 +15,17 @@ import (
 // memory. They had been dropped, a claim read back as `(require)` with no operand (viagen-2026-12-06), since IR_A was a
 // stage only memory held.
 //
-//	claim := (claim [assumed] (of S) (what S) (say S) (refuted S) (parts S…) (saypart S) (falsepart S) PROP)
+//	claim := (claim [assumed [theorem]] (of S) (what S) (say S) (refuted S) (parts S…) (saypart S) (falsepart S) PROP)
 //	PROP  := true | false | (cmp REL E E) | (bool E) | (and P…) | (or P…) | (not P) | (forall S P P) | (exists S P P)
 //	       | (set E S)
 //	E     := (const S) | (arg N) | (var S) | (add E E) | (sub E E) | (mul E E) | (div E E) | (rem E E) | (mod E E)
 //	       | (len E) | (at E E) | (sym S E…) | (ite P E E)
+//	       | (spec S (params S…) E E…), a spec applied, its equation the first E, in which (sym S E…) is the spec
 //
 // S is a string; a constant is its decimal in a string, any size.
+
+// PlantSpecUnprinted writes a spec's application as a symbol's, its equation lost (TestWhatIsProvenOfASpecIsTrue).
+var PlantSpecUnprinted bool
 
 // PlantClaimUnprinted prints a claim's require as its operands alone, as the text had (TestAClaimIsReadBackWhole).
 var PlantClaimUnprinted bool
@@ -32,6 +37,9 @@ func claimText(c *Claim) string {
 	b.WriteString("(claim")
 	if c.Assumed {
 		b.WriteString(" assumed")
+	}
+	if c.Theorem {
+		b.WriteString(" theorem")
 	}
 	field := func(name, v string) {
 		if v != "" {
@@ -55,14 +63,19 @@ func claimText(c *Claim) string {
 	return b.String()
 }
 
-func propText(p *Prop) string {
+func propText(p *Prop) string { return specsOpen{}.prop(p) }
+
+// specsOpen are the specs whose equation is being written: an application inside one names it, and one outside carries it.
+type specsOpen []*Spec
+
+func (o specsOpen) prop(p *Prop) string {
 	if p == nil {
 		return "true"
 	}
 	subs := func(head string) string {
 		parts := []string{head}
 		for _, s := range p.Subs {
-			parts = append(parts, propText(s))
+			parts = append(parts, o.prop(s))
 		}
 		return "(" + strings.Join(parts, " ") + ")"
 	}
@@ -72,9 +85,9 @@ func propText(p *Prop) string {
 	case PFalse:
 		return "false"
 	case PCmp:
-		return "(cmp " + p.Rel + " " + exprText(p.L) + " " + exprText(p.R) + ")"
+		return "(cmp " + p.Rel + " " + o.expr(p.L) + " " + o.expr(p.R) + ")"
 	case PBool:
-		return "(bool " + exprText(p.L) + ")"
+		return "(bool " + o.expr(p.L) + ")"
 	case PAnd:
 		return subs("and")
 	case POr:
@@ -82,16 +95,16 @@ func propText(p *Prop) string {
 	case PNot:
 		return subs("not")
 	case PForall:
-		return "(forall " + quote(p.X) + " " + propText(p.Subs[0]) + " " + propText(p.Subs[1]) + ")"
+		return "(forall " + quote(p.X) + " " + o.prop(p.Subs[0]) + " " + o.prop(p.Subs[1]) + ")"
 	case PExists:
-		return "(exists " + quote(p.X) + " " + propText(p.Subs[0]) + " " + propText(p.Subs[1]) + ")"
+		return "(exists " + quote(p.X) + " " + o.prop(p.Subs[0]) + " " + o.prop(p.Subs[1]) + ")"
 	case PSet:
-		return "(set " + exprText(p.L) + " " + quote(p.X) + ")"
+		return "(set " + o.expr(p.L) + " " + quote(p.X) + ")"
 	}
 	panic(fmt.Sprintf("a proposition of kind %d has no text", p.K))
 }
 
-func exprText(x *Expr) string {
+func (o specsOpen) expr(x *Expr) string {
 	switch x.K {
 	case EConst:
 		return "(const " + quote(x.N.String()) + ")"
@@ -100,18 +113,25 @@ func exprText(x *Expr) string {
 	case EVar:
 		return "(var " + quote(x.X) + ")"
 	case ELen:
-		return "(len " + exprText(x.L) + ")"
+		return "(len " + o.expr(x.L) + ")"
 	case ESym:
 		parts := []string{"sym", quote(x.X)}
+		if x.Spec != nil && !slices.Contains(o, x.Spec) && !PlantSpecUnprinted {
+			ps := make([]string, len(x.Spec.Params))
+			for i, p := range x.Spec.Params {
+				ps[i] = quote(p)
+			}
+			parts = []string{"spec", quote(x.X), "(params " + strings.Join(ps, " ") + ")", append(slices.Clip(o), x.Spec).expr(x.Spec.Body)}
+		}
 		for _, a := range x.Args {
-			parts = append(parts, exprText(a))
+			parts = append(parts, o.expr(a))
 		}
 		return "(" + strings.Join(parts, " ") + ")"
 	case EIte:
-		return "(ite " + propText(x.Cond) + " " + exprText(x.L) + " " + exprText(x.R) + ")"
+		return "(ite " + o.prop(x.Cond) + " " + o.expr(x.L) + " " + o.expr(x.R) + ")"
 	}
 	if op, ok := exprOps[x.K]; ok {
-		return "(" + op + " " + exprText(x.L) + " " + exprText(x.R) + ")"
+		return "(" + op + " " + o.expr(x.L) + " " + o.expr(x.R) + ")"
 	}
 	panic(fmt.Sprintf("an expression of kind %d has no text", x.K))
 }
@@ -128,6 +148,10 @@ func readClaim(t *core.Term) (*Claim, error) {
 		kids = kids[1:]
 		if k.Kind == core.KName && k.Name == "assumed" {
 			c.Assumed = true
+			continue
+		}
+		if k.Kind == core.KName && k.Name == "theorem" {
+			c.Theorem = true
 			continue
 		}
 		strs, err := strArgs(k)
@@ -185,7 +209,12 @@ func strArgs(t *core.Term) ([]string, error) {
 	return out, nil
 }
 
-func readProp(t *core.Term) (*Prop, error) {
+func readProp(t *core.Term) (*Prop, error) { return specsRead{}.prop(t) }
+
+// specsRead are the specs whose equation is being read, by name.
+type specsRead map[string]*Spec
+
+func (o specsRead) prop(t *core.Term) (*Prop, error) {
 	if t.Kind == core.KName {
 		switch t.Name {
 		case "true":
@@ -207,7 +236,7 @@ func readProp(t *core.Term) (*Prop, error) {
 	subs := func() ([]*Prop, error) {
 		var out []*Prop
 		for _, a := range args {
-			p, err := readProp(a)
+			p, err := o.prop(a)
 			if err != nil {
 				return nil, err
 			}
@@ -220,11 +249,11 @@ func readProp(t *core.Term) (*Prop, error) {
 		if len(args) != 3 || args[0].Kind != core.KName {
 			return nil, fmt.Errorf("(cmp REL E E)")
 		}
-		l, err := readExpr(args[1])
+		l, err := o.expr(args[1])
 		if err != nil {
 			return nil, err
 		}
-		r, err := readExpr(args[2])
+		r, err := o.expr(args[2])
 		if err != nil {
 			return nil, err
 		}
@@ -233,7 +262,7 @@ func readProp(t *core.Term) (*Prop, error) {
 		if len(args) != 1 {
 			return nil, fmt.Errorf("(bool E)")
 		}
-		l, err := readExpr(args[0])
+		l, err := o.expr(args[0])
 		return &Prop{K: PBool, L: l}, err
 	case "and", "or", "not":
 		ss, err := subs()
@@ -249,11 +278,11 @@ func readProp(t *core.Term) (*Prop, error) {
 		if len(args) != 3 || args[0].Kind != core.KStr {
 			return nil, fmt.Errorf("(%s S P P)", h)
 		}
-		d, err := readProp(args[1])
+		d, err := o.prop(args[1])
 		if err != nil {
 			return nil, err
 		}
-		b, err := readProp(args[2])
+		b, err := o.prop(args[2])
 		if err != nil {
 			return nil, err
 		}
@@ -266,13 +295,13 @@ func readProp(t *core.Term) (*Prop, error) {
 		if len(args) != 2 || args[1].Kind != core.KStr {
 			return nil, fmt.Errorf("(set E S)")
 		}
-		l, err := readExpr(args[0])
+		l, err := o.expr(args[0])
 		return &Prop{K: PSet, L: l, X: args[1].Str}, err
 	}
 	return nil, fmt.Errorf("(%s …) is not a proposition", head(t))
 }
 
-func readExpr(t *core.Term) (*Expr, error) {
+func (o specsRead) expr(t *core.Term) (*Expr, error) {
 	if t.Kind != core.KApp || len(t.Kids) < 2 {
 		return nil, fmt.Errorf("%s is not an expression", t)
 	}
@@ -281,11 +310,11 @@ func readExpr(t *core.Term) (*Expr, error) {
 		if len(args) != 2 {
 			return nil, fmt.Errorf("(%s E E)", head(t))
 		}
-		l, err := readExpr(args[0])
+		l, err := o.expr(args[0])
 		if err != nil {
 			return nil, err
 		}
-		r, err := readExpr(args[1])
+		r, err := o.expr(args[1])
 		return &Expr{K: k, L: l, R: r}, err
 	}
 	switch h := head(t); h {
@@ -312,15 +341,41 @@ func readExpr(t *core.Term) (*Expr, error) {
 		if len(args) != 1 {
 			return nil, fmt.Errorf("(len E)")
 		}
-		l, err := readExpr(args[0])
+		l, err := o.expr(args[0])
 		return &Expr{K: ELen, L: l}, err
+	case "spec": // an application with its equation, in which the name alone is the spec again
+		if len(args) < 3 || args[0].Kind != core.KStr {
+			return nil, fmt.Errorf("(spec S (params S…) E E…)")
+		}
+		ps, err := strArgs(args[1])
+		if err != nil || head(args[1]) != "params" {
+			return nil, fmt.Errorf("(params S…)")
+		}
+		sp := &Spec{Name: args[0].Str, Params: ps}
+		in := specsRead{}
+		for n, q := range o {
+			in[n] = q
+		}
+		in[sp.Name] = sp
+		if sp.Body, err = in.expr(args[2]); err != nil {
+			return nil, err
+		}
+		x := &Expr{K: ESym, X: sp.Name, Spec: sp}
+		for _, a := range args[3:] {
+			e, err := o.expr(a)
+			if err != nil {
+				return nil, err
+			}
+			x.Args = append(x.Args, e)
+		}
+		return x, nil
 	case "sym":
 		if len(args) < 1 || args[0].Kind != core.KStr {
 			return nil, fmt.Errorf("(sym S E…)")
 		}
-		x := &Expr{K: ESym, X: args[0].Str}
+		x := &Expr{K: ESym, X: args[0].Str, Spec: o[args[0].Str]}
 		for _, a := range args[1:] {
-			e, err := readExpr(a)
+			e, err := o.expr(a)
 			if err != nil {
 				return nil, err
 			}
@@ -331,15 +386,15 @@ func readExpr(t *core.Term) (*Expr, error) {
 		if len(args) != 3 {
 			return nil, fmt.Errorf("(ite P E E)")
 		}
-		c, err := readProp(args[0])
+		c, err := o.prop(args[0])
 		if err != nil {
 			return nil, err
 		}
-		l, err := readExpr(args[1])
+		l, err := o.expr(args[1])
 		if err != nil {
 			return nil, err
 		}
-		r, err := readExpr(args[2])
+		r, err := o.expr(args[2])
 		return &Expr{K: EIte, Cond: c, L: l, R: r}, err
 	default:
 		for k, op := range exprOps {

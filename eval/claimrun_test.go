@@ -33,6 +33,8 @@ type rfn struct {
 }
 
 type runner struct {
+	deep  int  // the specs being computed
+	kept  bool // a kept definition's value was made up
 	tg    *emit.Target
 	rnd   *rand.Rand
 	f     *ir.Func
@@ -312,7 +314,8 @@ func (r *runner) stmt(s *ir.Stmt, e renv) {
 			return
 		}
 		ok := r.prop(s.Claim.P, s.Args, e, nil)
-		if s.Claim.Assumed {
+		if s.Claim.Assumed && (!s.Claim.Theorem || r.kept) { // a theorem is a claim of every run, and a caller's or a host's word is not, nor one of a value this
+			// model made up for a kept definition's
 			if !ok {
 				r.stop("an assumption")
 			}
@@ -387,6 +390,9 @@ func leafTypes(ty string) []string {
 func (r *runner) host(s *ir.Stmt, e renv) {
 	if r.tg.IsBottom(s.Name) {
 		r.stop("the program's end")
+	}
+	if _, known := r.tg.Prims[s.Name]; !known {
+		r.kept = true // a definition kept as a function of its own, which this model answers for with any value
 	}
 	var lent []any
 	for _, a := range s.Args {
@@ -513,7 +519,7 @@ func (r *runner) compare(rel string, a, b any) bool {
 	return false
 }
 
-func (r *runner) prop(p *ir.Prop, args []ir.V, e renv, env map[string]*big.Int) bool {
+func (r *runner) prop(p *ir.Prop, args []ir.V, e renv, env map[string]any) bool {
 	r.tick()
 	switch p.K {
 	case ir.PTrue:
@@ -546,17 +552,22 @@ func (r *runner) prop(p *ir.Prop, args []ir.V, e renv, env map[string]*big.Int) 
 		return !r.prop(p.Subs[0], args, e, env)
 	case ir.PForall, ir.PExists:
 		// the domain is a range: its elements are found by walking from 0 both ways as far as the tables reach
+		past := false // the domain goes on where the walk stops
 		for k := int64(-6); k <= 60; k++ {
-			in := map[string]*big.Int{p.X: big.NewInt(k)}
+			in := map[string]any{p.X: big.NewInt(k)}
 			for x, v := range env {
 				in[x] = v
 			}
 			if !r.prop(p.Subs[0], args, e, in) {
 				continue
 			}
+			past = past || k == -6 || k == 60
 			if b := r.prop(p.Subs[1], args, e, in); b != (p.K == ir.PForall) {
 				return b
 			}
+		}
+		if past && p.K == ir.PExists { // 2000 == 4 * k has a k, and not among these
+			r.stop("a witness past the model")
 		}
 		return p.K == ir.PForall
 	}
@@ -564,7 +575,7 @@ func (r *runner) prop(p *ir.Prop, args []ir.V, e renv, env map[string]*big.Int) 
 	return false
 }
 
-func (r *runner) term(x *ir.Expr, args []ir.V, e renv, env map[string]*big.Int) any {
+func (r *runner) term(x *ir.Expr, args []ir.V, e renv, env map[string]any) any {
 	n := func(y *ir.Expr) *big.Int { return num(r, r.term(y, args, e, env)) }
 	z := new(big.Int)
 	switch x.K {
@@ -605,6 +616,21 @@ func (r *runner) term(x *ir.Expr, args []ir.V, e renv, env map[string]*big.Int) 
 			r.stop("a read in a formula")
 		}
 		return t.els[i.Int64()]
+	case ir.ESym: // a spec is computed, by its recursion (ADR 0230)
+		if x.Spec == nil {
+			r.stop("a term")
+		}
+		r.tick()
+		if r.deep++; r.deep > 4000 { // past its set it has no base
+			r.stop("a spec past its set")
+		}
+		in := map[string]any{}
+		for i, a := range x.Args {
+			in[x.Spec.Params[i]] = r.term(a, args, e, env)
+		}
+		v := r.term(x.Spec.Body, args, e, in)
+		r.deep--
+		return v
 	case ir.EIte:
 		if r.prop(x.Cond, args, e, env) {
 			return r.term(x.L, args, e, env)

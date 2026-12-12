@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 396 planted faults, registered so that a memo can key on the active ones.
+// 403 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -113,6 +113,7 @@ func init() {
 		"PlantEnsurePremiseUnread":          &PlantEnsurePremiseUnread,
 		"PlantEntryIntegersUnchecked":       &PlantEntryIntegersUnchecked,
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
+		"PlantEquationUnmultiplied":         &PlantEquationUnmultiplied,
 		"PlantEveryLoopSearched":            &PlantEveryLoopSearched,
 		"PlantExactDemandOff":               &PlantExactDemandOff,
 		"PlantExpansionRedecided":           &PlantExpansionRedecided,
@@ -254,6 +255,8 @@ func init() {
 		"PlantPredictedTwice":               &PlantPredictedTwice,
 		"PlantProductByLcm":                 &PlantProductByLcm,
 		"PlantProductOpaque":                &PlantProductOpaque,
+		"PlantProductSided":                 &PlantProductSided,
+		"PlantProductUnexpanded":            &PlantProductUnexpanded,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
 		"PlantQuotientFault":                &PlantQuotientFault,
 		"PlantQuotientNoCompose":            &PlantQuotientNoCompose,
@@ -320,6 +323,10 @@ func init() {
 		"PlantSinkReads":                    &PlantSinkReads,
 		"PlantSlotsUntyped":                 &PlantSlotsUntyped,
 		"PlantSortFault":                    &PlantSortFault,
+		"PlantSpecNoEquation":               &PlantSpecNoEquation,
+		"PlantSpecTableIncongruent":         &PlantSpecTableIncongruent,
+		"PlantSpecUnprinted":                &PlantSpecUnprinted,
+		"PlantSpecWrongArgument":            &PlantSpecWrongArgument,
 		"PlantSpelledTermUnread":            &PlantSpelledTermUnread,
 		"PlantSquareAbsUnread":              &PlantSquareAbsUnread,
 		"PlantSquareBox":                    &PlantSquareBox,

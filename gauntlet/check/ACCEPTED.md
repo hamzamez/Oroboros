@@ -9285,3 +9285,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/num/cash.oro go`
 - new source — `examples/num/cash.oro java`
 - new source — `examples/num/cash.oro windows`
+
+## 2026-12-12 — on 4db7df27, with uncommitted changes
+
+**Reason:** examples/logic/sum.oro and horner.oro join the corpus on four targets (ADR 0230); no existing program changed
+
+1116 runs: 765 emitted, 351 refused; 5456 of 5458 integer operations bounded, 1252 of 1332 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- new source — `examples/logic/horner.oro browser`
+- new source — `examples/logic/horner.oro go`
+- new source — `examples/logic/horner.oro java`
+- new source — `examples/logic/horner.oro windows`
+- new source — `examples/logic/sum.oro browser`
+- new source — `examples/logic/sum.oro go`
+- new source — `examples/logic/sum.oro java`
+- new source — `examples/logic/sum.oro windows`

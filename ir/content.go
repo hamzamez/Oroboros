@@ -417,7 +417,13 @@ func (x *prover) symbol(n, f string, args []V) {
 
 func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger.Lin) {
 	var as []presburger.Lin
+	f := e.X
 	for _, a := range e.Args {
+		// A SPEC OF A TABLE is a function for each table: sum(t, i) and sum(t, j) are one value where i = j, and t is one (ADR 0230)
+		if e.Spec != nil && a.K == EArg && !isZ(x.f.Types[args[a.I]]) && !PlantSpecTableIncongruent {
+			f += "|" + x.valueName(args[a.I])
+			continue
+		}
 		if a.K == EArg && !isZ(x.f.Types[args[a.I]]) || a.K == ESym && len(a.Args) == 0 {
 			return
 		}
@@ -427,8 +433,14 @@ func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger
 		}
 		as = append(as, cs[0].l)
 	}
-	x.symAt(n, e.X, as)
+	x.symAt(n, f, as)
 }
+
+// PlantProductSided compares two products' factors side by side, as before (TestALoopComputesItsSpec).
+var PlantProductSided bool
+
+// PlantSpecTableIncongruent leaves a spec of a table out of congruence (TestASpecIsItsEquation).
+var PlantSpecTableIncongruent bool
 
 func (x *prover) symAt(n, f string, as []presburger.Lin) {
 	if _, ok := x.syms[n]; !ok && len(as) > 0 {
@@ -455,6 +467,14 @@ func (q *query) symbols() []sym {
 				continue
 			}
 			q.read[a+"="+b] = true
+			// A PRODUCT COMMUTES: p·x and x·r are compared by the factor they share, whichever side each has it, or p = r is never asked
+			// (Horner's step, lemma-2026-12-12). PlantProductSided compares them side by side.
+			if s.f == "#mul" && len(s.as) == 2 && !PlantProductSided {
+				same := func(i, j int) bool { return s.as[i].String() == t.as[j].String() }
+				if !same(0, 0) && !same(1, 1) && (same(0, 1) || same(1, 0)) {
+					t.as = []presburger.Lin{t.as[1], t.as[0]}
+				}
+			}
 			or := []*presburger.Formula{presburger.EqF(presburger.Var(a).Add(presburger.Var(b), -1))}
 			for k := range s.as {
 				or = append(or, presburger.Not(presburger.EqF(s.as[k].Add(t.as[k], -1))))

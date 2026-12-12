@@ -1,0 +1,159 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/eval"
+	"oroboros/ir"
+)
+
+const sumSpec = "spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n"
+const powSpecs = "spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }\n" +
+	"spec poly(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { poly(t, x, n - 1) + t[n - 1] * pow(x, n - 1) } }\n"
+
+type logicCase struct{ what, src, want string }
+
+func logicGen(t *testing.T, src string) error {
+	_, err := surfaceGen(t, "go", map[string]string{"p.oro": src + "\n"})
+	return err
+}
+
+func logicAsk(t *testing.T, cases []logicCase) {
+	t.Helper()
+	for _, c := range cases {
+		switch err := logicGen(t, c.src); {
+		case c.want == "" && err != nil:
+			t.Errorf("%s: %v", c.what, err)
+		case c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)):
+			t.Errorf("%s: want %q, got %v", c.what, c.want, err)
+		}
+	}
+}
+
+func logicPlanted(t *testing.T, p *bool, what, src, want string) {
+	t.Helper()
+	*p = true
+	defer func() { *p = false }()
+	if err := logicGen(t, src); want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {
+		t.Errorf("%s: want %q, got %v", what, want, err)
+	}
+}
+
+// A LEMMA IS AN INDUCTION (ADR 0230; eval/lemma.go): proven once at unknowns, its conclusion owed at the end of each case, and used at a smaller argument
+// inside its own proof. Each way to prove a false one is asked.
+func TestALemmaIsAnInduction(t *testing.T) {
+	const g = "export fn g(n ∈ 0..9) (Int) { n }"
+	b := func(ensure, steps string) string {
+		return sumSpec + "lemma b(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure " + ensure + " { " + steps + " }\n"
+	}
+	const le, step = "sum(t, n) <= 100 * n", "if n > 0 { assert b(t, n - 1) }"
+	const isFalse = "lemma f(n ∈ Nat) ensure n < 0 { assert f(n - 1) }\n"
+	logicAsk(t, []logicCase{
+		{"a bound", b(le, step) + g, ""},
+		{"a bound too tight", b("sum(t, n) <= 99 * n", step) + g, "b: the body does not establish its `ensure`, sum(t, n) <= 99 * n"},
+		{"no step", b(le, "") + g, "does not establish its `ensure`"},
+		{"itself at itself", b(le, "if n > 0 { assert b(t, n) }") + g, "no parameter of it falls at every mention"},
+		{"itself at a larger", b(le, "if n > 0 { assert b(t, n + 1) }") + g, "b uses itself where n does not fall: n + 1 < n is false"},
+		{"itself below its set", b(le, "assert b(t, n - 1)") + g, "b's parameter n is in"},
+		{"a premise owed", b(le, step) + "export fn h(t ∈ Array(0..100), n ∈ 0..9) (Int) { assert b(t, n); n }", "b requires n <= len(t), which does not follow"},
+		{"a set owed", b(le, step) + "export fn h(t ∈ Array(0..200)) (Int) { assert b(t, 0); 1 }", "b's parameter t is in Array(0..100)"},
+		{"a false one unused", isFalse + g, "f's parameter n is in"},
+		{"two by each other", "lemma a(n ∈ Nat) ensure n < 0 { assert c(n) }\nlemma c(n ∈ Nat) ensure n < 0 { assert a(n) }\n" + g, "a, c are mutually recursive"},
+		{"one by another", "lemma a(n ∈ Nat) ensure n >= 0 { }\nlemma c(n ∈ Nat) ensure n + 1 > 0 { assert a(n) }\n" + g, ""},
+		{"a choice before the end", "lemma a(n ∈ Nat) ensure n >= 0 { if n > 0 { assert n > 0 }; assert n >= 0 }\n" + g, "a choice in a lemma is its last step"},
+		{"two cases", "lemma a(n ∈ 0..99) ensure n / 2 * 2 == n || n / 2 * 2 == n - 1 { if n % 2 == 0 { assert n / 2 * 2 == n } else { assert n / 2 * 2 == n - 1 } }\n" + g, ""},
+		{"of no set", "lemma a(n) ensure n >= 0 { }\n" + g, "says nothing of n"},
+		{"of no conclusion", "lemma a(n ∈ Nat) { }\n" + g, "concludes nothing"},
+		{"as a value", "lemma a(n ∈ Nat) ensure n >= 0 { }\nexport fn h(n ∈ 0..9) (Int) { x = a(n); n }", "a is a lemma, a theorem and no value"},
+		{"as an entry point", "export lemma a(n ∈ Nat) ensure n >= 0 { }\n" + g, "it is no entry point"},
+		{"the sum of 1..n", "spec tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }\nlemma gauss(n ∈ Nat) ensure 2 * tri(n) == n * (n + 1) { if n > 0 { assert gauss(n - 1) } }\n" + g, ""},
+		{"a wrong one", "spec tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }\nlemma gauss(n ∈ Nat) ensure 2 * tri(n) == n * (n + 2) { if n > 0 { assert gauss(n - 1) } }\n" + g, "does not establish its `ensure`"},
+		{"the sum of squares", "spec sq(n ∈ Nat) (Int) { if n == 0 { 0 } else { sq(n - 1) + n * n } }\nlemma pyramid(n ∈ Nat) ensure 6 * sq(n) == n * (n + 1) * (2 * n + 1) { if n > 0 { assert pyramid(n - 1) } }\n" + g, ""},
+		{"the law of powers", powSpecs + "lemma law(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) { if b > 0 { assert law(x, a, b - 1) } }\n" + g, ""},
+		{"a false one of powers", powSpecs + "lemma law(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) + pow(x, b) { if b > 0 { assert law(x, a, b - 1) } }\n" + g, "does not establish its `ensure`"},
+	})
+	// what keeps a false theorem out: with a mention's argument unowed, `n < 0` of every n proves itself, and reads past a table
+	const used = "lemma f(n ∈ Int) ensure n < 0 { assert f(n) }\nexport fn h(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 3 { assert f(n); t[n] }"
+	logicAsk(t, []logicCase{{"a false theorem by itself", used, "no parameter of it falls at every mention"}})
+	logicPlanted(t, &eval.PlantInductionUngrounded, "with no descent owed, a false theorem is proven", strings.Replace(used, "n ∈ Int) ensure", "n ∈ 0..9) ensure", 1), "no parameter of it falls")
+	logicPlanted(t, &eval.PlantInductionUngrounded, "with no descent owed, a false bound is proven", b("sum(t, n) <= 99 * n", "if n > 0 { assert b(t, n + 0) }")+g, "")
+}
+
+// A SPEC IS A SYMBOL WITH ITS EQUATION (ir/spec.go), a function because every application inside it is at a smaller argument.
+func TestASpecIsItsEquation(t *testing.T) {
+	const g = "export fn g(n ∈ 0..9) (Int) { n }"
+	const tri = "spec tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }\n"
+	logicAsk(t, []logicCase{
+		{"unfolded twice", tri + "export fn h() (Int) { assert tri(1) == 1; 1 }", ""},
+		{"past its fuel", tri + "export fn h() (Int) { assert tri(9) == 45; 1 }", "does not follow"},
+		{"a false value", tri + "export fn h() (Int) { assert tri(1) == 2; 1 }", "`assert`"},
+		{"equal arguments", tri + "export fn h(a ∈ 0..9, b ∈ 0..9) (Int) where a == b { assert tri(a) == tri(b); 1 }", ""},
+		{"of one table", sumSpec + "export fn h(t ∈ Array(0..9), i ∈ 0..9) (Int) where i == len(t) { assert sum(t, i) == sum(t, len(t)); 1 }", ""},
+		{"of two tables", sumSpec + "export fn h(t ∈ Array(0..9), u ∈ Array(0..9)) (Int) where len(t) == 3 && len(u) == 3 { assert sum(t, 3) == sum(u, 3); 1 }", "does not follow"},
+		{"of itself at itself", "spec bad(n ∈ Nat) (Int) { bad(n) + 1 }\n" + g, "no parameter of it falls"},
+		{"of itself at a larger", "spec bad(n ∈ Nat) (Int) { bad(n + 1) + 1 }\n" + g, "(n + 1) < n is false, so its equation defines nothing"},
+		{"of itself past its least", "spec bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }\n" + g, "may define nothing"},
+		{"run", tri + "export fn h(n ∈ 0..9) (Int) { tri(n) }", "tri is a spec, a function of the logic: it is never run"},
+		{"of no set", "spec s(n ∈ Nat) { n }\n" + g, "says no set its values are in"},
+		{"of a premise", "spec s(n ∈ Nat) (Int) where n > 0 { n }\n" + g, "a spec is a total function"},
+		{"in a set smaller than ℤ", "spec s(n ∈ Nat) (Nat) { n }\n" + g, "a spec's values are integers, `(Int)`"},
+	})
+	logicPlanted(t, &ir.PlantSpecNoEquation, "with no equation", tri+"export fn h() (Int) { assert tri(1) == 1; 1 }", "does not follow")
+	logicPlanted(t, &ir.PlantSpecWrongArgument, "with the equation at its own argument", "spec c(n ∈ Nat) (Int) { if n == 0 { 0 } else { c(n - 1) } }\nexport fn h() (Int) { assert c(1) == 0; 1 }", "does not follow")
+	logicPlanted(t, &ir.PlantSpecTableIncongruent, "with a table's spec out of congruence", sumSpec+"export fn h(t ∈ Array(0..9), i ∈ 0..9) (Int) where i == len(t) { assert sum(t, i) == sum(t, len(t)); 1 }", "does not follow")
+}
+
+// A LOOP COMPUTES ITS SPEC: its invariant says how much of the function is done, and its step is the function's equation.
+func TestALoopComputesItsSpec(t *testing.T) {
+	total := func(step string) string {
+		return sumSpec + "fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {\n" +
+			"    loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) { i >= len(t) -> s; else -> again(i + 1, " + step + ") }\n}\n" +
+			"export fn f(t ∈ Array(0..100)) (Int) where len(t) <= 1000 { total(t) }"
+	}
+	horner := func(step string) string {
+		return powSpecs + "fn horner(t ∈ Array(-9..9), x ∈ -3..3) (r ∈ Int) where len(t) <= 8 ensure r == poly(t, x, len(t)) {\n" +
+			"    loop i = len(t), r = 0 invariant 0 <= i && i <= len(t) && r * pow(x, i) + poly(t, x, i) == poly(t, x, len(t)) { i <= 0 -> r; else -> again(i - 1, " + step + ") }\n}\n" +
+			"export fn f(t ∈ Array(-9..9), x ∈ -3..3) (Int) where len(t) <= 8 { horner(t, x) }"
+	}
+	own := "spec h(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { h(t, x, n - 1) * x + t[n - 1] } }\n" +
+		"export fn f(t ∈ Array(-9..9), x ∈ -3..3) (r ∈ Int) where len(t) <= 8 ensure r == h(t, x, len(t)) {\n" +
+		"    loop i = 0, r = 0 invariant i <= len(t) && r == h(t, x, i) { i >= len(t) -> r; else -> again(i + 1, r * x + t[i]) }\n}"
+	fib := func(next string) string {
+		return "spec fib(n ∈ Nat) (Int) { if n < 2 { n } else { fib(n - 1) + fib(n - 2) } }\n" +
+			"export fn f(n ∈ 0..80) (r ∈ Int) ensure r == fib(n) { loop i = 0, a = 0, b = 1 invariant i <= n && a == fib(i) && b == fib(i + 1) { i >= n -> a; else -> again(i + 1, b, " + next + ") } }"
+	}
+	const kept = "a loop's invariant does not hold at every iteration"
+	logicAsk(t, []logicCase{
+		{"a sum", total("s + t[i]"), ""},
+		{"a sum of the first", total("s + t[0]"), kept},
+		{"a sum and one", total("s + t[i] + 1"), kept},
+		{"Horner's rule and the powers", horner("r * x + t[i - 1]"), ""},
+		{"Horner's and one", horner("r * x + t[i - 1] + 1"), kept},
+		{"Horner's without its factor", horner("r + t[i - 1]"), kept},
+		{"Horner's own recursion", own, ""},
+		{"Fibonacci's", fib("a + b"), ""},
+		{"not Fibonacci's", fib("a + b + 1"), kept},
+	})
+	logicPlanted(t, &ir.PlantEquationUnmultiplied, "with no equation multiplied", powSpecs+"lemma law(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) "+
+		"{ if b > 0 { assert law(x, a, b - 1) } }\nexport fn g(n ∈ 0..9) (Int) { n }", "does not establish its `ensure`")
+	const swapped = "export fn f(a ∈ 0..99, x ∈ 0..99, b ∈ 0..99) (Int) where a == b { assert a * x == x * b; 1 }"
+	logicAsk(t, []logicCase{{"a product's factors by the one they share", swapped, ""}})
+	logicPlanted(t, &ir.PlantProductSided, "with products compared side by side", swapped, "does not follow")
+}
+
+// A POLYNOMIAL IDENTITY IS DECIDED (ir/prove.go, expanded): a product of sums is the sum of its monomials, each in one order.
+func TestAPolynomialIdentityIsDecided(t *testing.T) {
+	of := func(claim string) string {
+		return "export fn f(a ∈ -99..99, b ∈ -99..99) (Int) { assert " + claim + "; 1 }"
+	}
+	logicAsk(t, []logicCase{
+		{"a square of a sum", of("(a + b) * (a + b) == a * a + 2 * a * b + b * b"), ""},
+		{"a wrong one", of("(a + b) * (a + b) == a * a + a * b + b * b"), "`assert`"},
+		{"a difference of squares", of("(a + b) * (a - b) == a * a - b * b"), ""},
+		{"a cube", of("(a + b) * (a + b) * (a + b) == a * a * a + 3 * a * a * b + 3 * a * b * b + b * b * b"), ""},
+		{"a wrong cube", of("(a + b) * (a + b) * (a + b) == a * a * a + 3 * a * a * b + 2 * a * b * b + b * b * b"), "`assert`"},
+		{"factors in another order", of("a * b * a == b * a * a"), ""},
+	})
+	logicPlanted(t, &ir.PlantProductUnexpanded, "with products opaque", of("(a + b) * (a - b) == a * a - b * b"), "does not follow")
+}

@@ -63,40 +63,43 @@ type ev struct {
 	// inInvariant is whether a loop's invariant is being decided (ADR 0200 item 6)
 	inInvariant bool
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
-	inv      *clo
-	again    func([]Val)
-	gone     map[ir.V]string // a buffer's version that is written over, and by what (P3)
-	log      []ir.V
-	sorts    map[ir.V]string
-	konst    map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
-	tagsOf   map[ir.V]string
-	rel      map[*Val]bool
-	watch    *seen
-	consts_  map[constKey]tab  // a table of constants, made once where it is (constTable)
-	hoisted  []ir.Stmt         // what constTable made, for the body's top
-	loaded   map[string]loaded // each slot leaf's last read and its stamp (slots.go, set ∘ get)
-	leafSets map[string]int    // each slot leaf's writes so far
-	hostN    int
-	entryOf  string
-	defs     int                     // how many definitions the point is in, the entry point not counted
-	run      map[int]bool            // the places that are for the whole run
-	slotOK   map[int]bool            // the places bound where the code runs once per run, a staged definition's body among them
-	binder   map[ir.V]string         // the name each value was first bound to (ADR 0212)
-	truthOf  map[ir.V]bool           // a condition's truth in the arm being evaluated (L1, join.go's branch)
-	constPhi map[ir.V]constChoice    // a φ of a choice whose two arms are integer constants (L4, join.go's branch)
-	phiArms  map[ir.V]phiArm         // a φ of a choice whose arms are values made before it (L5)
-	negOf    map[ir.V]ir.V           // a condition L4 made as another's negation
-	nwrites  int                     // the places written so far, for L6 to see that none was between two choices
-	lastIf   map[*region]*lastChoice // each region's choice last staged, which a choice on its condition right after it joins (L6)
-	handed   map[ir.V]handing        // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
-	handing  []handing               // what the host call being made hands on, marked when it is done
-	consts   map[ir.V]Val
-	lens     map[ir.V]Val        // how long a table is, where it was made of a known length
-	fname    string              // the function being made
-	given_   bool                // a definition's body at unknowns: what it owes is its calls'
-	unkMod   string              // the module a target definition at its unknowns names its sets in
-	names    map[ir.V]*core.Term // how a message shows a value
-	conds    map[string]clo      // a condition over names, read
+	inv       *clo
+	again     func([]Val)
+	gone      map[ir.V]string // a buffer's version that is written over, and by what (P3)
+	log       []ir.V
+	sorts     map[ir.V]string
+	konst     map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
+	tagsOf    map[ir.V]string
+	rel       map[*Val]bool
+	watch     *seen
+	consts_   map[constKey]tab  // a table of constants, made once where it is (constTable)
+	hoisted   []ir.Stmt         // what constTable made, for the body's top
+	loaded    map[string]loaded // each slot leaf's last read and its stamp (slots.go, set ∘ get)
+	leafSets  map[string]int    // each slot leaf's writes so far
+	hostN     int
+	entryOf   string
+	defs      int                     // how many definitions the point is in, the entry point not counted
+	run       map[int]bool            // the places that are for the whole run
+	slotOK    map[int]bool            // the places bound where the code runs once per run, a staged definition's body among them
+	binder    map[ir.V]string         // the name each value was first bound to (ADR 0212)
+	truthOf   map[ir.V]bool           // a condition's truth in the arm being evaluated (L1, join.go's branch)
+	constPhi  map[ir.V]constChoice    // a φ of a choice whose two arms are integer constants (L4, join.go's branch)
+	phiArms   map[ir.V]phiArm         // a φ of a choice whose arms are values made before it (L5)
+	negOf     map[ir.V]ir.V           // a condition L4 made as another's negation
+	nwrites   int                     // the places written so far, for L6 to see that none was between two choices
+	lastIf    map[*region]*lastChoice // each region's choice last staged, which a choice on its condition right after it joins (L6)
+	handed    map[ir.V]handing        // a buffer's storage handed on to a host's call that may keep it (ADR 0191): the call
+	handing   []handing               // what the host call being made hands on, marked when it is done
+	consts    map[ir.V]Val
+	lens      map[ir.V]Val // how long a table is, where it was made of a known length
+	fname     string       // the function being made
+	proving   string       // the lemma whose proof is being read, and its parameters there (lemma.go)
+	provingAt []Val
+	given_    bool                // a definition's body at unknowns: what it owes is its calls'
+	theorem   bool                // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
+	unkMod    string              // the module a target definition at its unknowns names its sets in
+	names     map[ir.V]*core.Term // how a message shows a value
+	conds     map[string]clo      // a condition over names, read
 }
 
 // refusal is a program staging has no value for.
@@ -1336,12 +1339,18 @@ func (e *ev) global(n string) Val {
 		return glob{n}
 	}
 	switch n {
-	case core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon":
+	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon":
 		return glob{n}
 	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)
 		if !PlantOpenEndUnbound {
 			return glob{n}
 		}
+	}
+	switch e.prog.logicKind(n) {
+	case "spec": // a symbol of the logic, with its equation (lemma.go)
+		return glob{n}
+	case "lemma":
+		e.refuse("%s is a lemma, a theorem and no value: it is used by `assert %s(…)` (ADR 0145)", core.ShowName(n), core.ShowName(n))
 	}
 	if d := e.p.Defs[n]; d != nil {
 		e.depth++

@@ -1,0 +1,26 @@
+// sum: A TABLE'S SUM, what it is, how it is computed, and how large it can be, each proven (ADR 0145 L3 and L4, ADR 0230).
+//
+// `sum` is a function of the logic: its definition by recursion is the sum's, and it is never run. `bounded` is a theorem about it, by induction
+// on how many elements are added. `total` is the program: one loop, whose value is the sum by its invariant, and in 0..100000 by the theorem.
+use io
+
+// t[0] + … + t[n-1]
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure 0 <= sum(t, n) && sum(t, n) <= 100 * n {
+    if n > 0 { assert bounded(t, n - 1) }
+}
+
+fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) && 0 <= r && r <= 100000 {
+    loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
+        i >= len(t) -> { assert bounded(t, i); s }
+        else -> again(i + 1, s + t[i])
+    }
+}
+
+export fn mark(t ∈ Array(0..100)) (0..100000) where len(t) <= 1000 { total(t) }
+
+export fn main() {
+    marks = array { 71, 100, 58, 93 }
+    io.print_int(total(marks))
+}

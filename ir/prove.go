@@ -52,9 +52,14 @@ type prover struct {
 	rules        []V                              // the rules' tables, in program order
 	syms1        map[*presburger.Formula][]string // each formula's free symbols, and
 	names1       map[*presburger.Formula][]string // its propositions
-	tabText      map[V]string                     // each one's term
-	syms         map[string]sym                   // a pure function at arguments
-	ranks        map[string]*rankInfo             // a comparator's rank, licensed or not (rank.go)
+	specs        map[string]*specUse              // the specs' applications met, by their value's variable
+	specEq       map[string]*presburger.Formula
+	specDepth    int
+	monos        map[string][]string       // each product of variables, its factors in order
+	polys        map[string]presburger.Lin // each product of sums, its monomials
+	tabText      map[V]string              // each one's term
+	syms         map[string]sym            // a pure function at arguments
+	ranks        map[string]*rankInfo      // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
 	inside       map[*Stmt]bool // the joins being made
 	ctx          *presburger.Context
@@ -725,6 +730,21 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 		case OMod:
 			out = append(out, presburger.Implies(pos, presburger.And(presburger.Ge(l), presburger.Ge(b.Add(l, -1).Add(presburger.Const(1), -1)))))
 		case OMul:
+			if e, ok := x.expanded(a, b); ok {
+				out = append(out, presburger.EqF(l.Add(e, -1)))
+			}
+			if !PlantProductUnexpanded { // 0 · x = 0, the base of an induction over a product, and 1 · x = x where there are specs, a power's
+				one := func(a, b presburger.Lin) {
+					out = append(out, presburger.Implies(presburger.EqF(a), presburger.EqF(l)))
+					if x.specs != nil {
+						out = append(out, presburger.Implies(presburger.EqF(a.Add(presburger.Const(1), -1)), presburger.EqF(l.Add(b, -1))))
+					}
+				}
+				one(a, b)
+				if a.String() != b.String() {
+					one(b, a)
+				}
+			}
 			if a.String() == b.String() && !PlantSquareAbsUnread { // x² ≥ |x| on the integers
 				return append(out, presburger.Ge(l.Add(a, -1)), presburger.Ge(l.Add(a, 1)))
 			}
@@ -1191,6 +1211,7 @@ func (x *prover) way(r *Region, at int, top *Region) []step {
 
 // query is one decision's: the hypotheses, the variables they are of, and where the point is.
 type query struct {
+	times int // the equations multiplied (spec.go)
 	x     *prover
 	way   map[*Region]int
 	hyps  []*presburger.Formula
@@ -1277,6 +1298,9 @@ func (q *query) spread(n int) {
 				continue
 			}
 			for _, f := range p.sides {
+				q.add(f)
+			}
+			if f := q.x.specEquation(v); f != nil {
 				q.add(f)
 			}
 			for _, s := range p.ss {
@@ -1683,6 +1707,136 @@ func (x *prover) native(p *Prop, args []V, env map[string]presburger.Lin) *presb
 	return x.formula(p, false, args, env)
 }
 
+// expanded is a·b as the sum of its monomials, where a or b is a sum: a·b = Σ aᵢbⱼ·vᵢvⱼ, each monomial its factors in one order, the normal form
+// of ℤ[v̄]. So two products that are one polynomial are one linear term, and the linear decision decides the ring's identities: n·(n + 1)
+// and (n − 1)·n + 2·n (lemma-2026-12-12). The product keeps its own variable and the equation is a fact beside it, so what is known of the
+// product as it is written is known still. Past 16 monomials it is left as it is. PlantProductUnexpanded.
+func (x *prover) expanded(a, b presburger.Lin) (presburger.Lin, bool) {
+	var l presburger.Lin
+	ok := false
+	// a coefficient past int64 is no linear term, and the product is left as it is: (2⁶³ − 1 − i)², whose overflow let out of here made every
+	// decision that met it unknown, 0 ≥ 0 included (TestACubeIsPrintedOnWindows)
+	if !fits(func() { l, ok = x.expand(a, b) }) {
+		return l, false
+	}
+	if ok { // and in a product of this one, its expansion is what is multiplied
+		if x.polys == nil {
+			x.polys = map[string]presburger.Lin{}
+		}
+		x.polys[fmt.Sprintf("%s(%s,%s)", OMul, a, b)] = l
+	}
+	return l, ok
+}
+
+// spread out each product among a term's variables by its expansion.
+func (x *prover) polynomial(l presburger.Lin) presburger.Lin {
+	out := presburger.ConstBig(presburger.KOf(l))
+	for v, c := range l.Coef {
+		p, ok := x.polys[v]
+		if !ok {
+			p = presburger.Var(v)
+		}
+		s, fits := times(p, c)
+		if !fits {
+			return l
+		}
+		out = out.Add(s, 1)
+	}
+	return out
+}
+
+func (x *prover) expand(a, b presburger.Lin) (presburger.Lin, bool) {
+	was := fmt.Sprintf("%s(%s,%s)", OMul, a, b)
+	a, b = x.polynomial(a), x.polynomial(b)
+	terms := func(l presburger.Lin) int {
+		n := len(l.Coef)
+		if presburger.KOf(l).Sign() != 0 {
+			n++
+		}
+		return n
+	}
+	if PlantProductUnexpanded || len(a.Coef) == 0 || len(b.Coef) == 0 || terms(a)*terms(b) > 16 {
+		return presburger.Lin{}, false
+	}
+	if v, ok := alone(a); ok { // a monomial already: its equation only where its factors are not in order
+		if w, ok := alone(b); ok {
+			m := x.monomial(v, w)
+			if n, ok := alone(m); ok && n == was {
+				return m, false
+			}
+			return m, true
+		}
+	}
+	scaled := func(l presburger.Lin, k *big.Int) (presburger.Lin, bool) {
+		if !k.IsInt64() {
+			return l, false
+		}
+		return times(l, k.Int64())
+	}
+	out, ok := scaled(b, presburger.KOf(a)) // a₀·b
+	if !ok {
+		return out, false
+	}
+	plus := func(l presburger.Lin, k *big.Int) bool {
+		s, ok := scaled(l, k)
+		if ok {
+			out = out.Add(s, 1)
+		}
+		return ok
+	}
+	av := a.Add(presburger.ConstBig(presburger.KOf(a)), -1)
+	if !plus(av, presburger.KOf(b)) { // a's variables, by b₀
+		return out, false
+	}
+	for v, c := range a.Coef {
+		for w, d := range b.Coef {
+			if !plus(x.monomial(v, w), new(big.Int).Mul(big.NewInt(c), big.NewInt(d))) {
+				return out, false
+			}
+		}
+	}
+	return out, true
+}
+
+// monomial is v·w, each a variable or a monomial already, as the product of its factors in order.
+func (x *prover) monomial(v, w string) presburger.Lin {
+	factors := func(v string) []string {
+		if fs, ok := x.monos[v]; ok {
+			return fs
+		}
+		return []string{v}
+	}
+	fs := append(append([]string(nil), factors(v)...), factors(w)...)
+	sort.Strings(fs)
+	l := presburger.Var(fs[0])
+	if x.monos == nil {
+		x.monos = map[string][]string{}
+	}
+	for i, f := range fs[1:] {
+		a, b := l, presburger.Var(f)
+		if a.String() > b.String() {
+			a, b = b, a
+		}
+		x.monos[fmt.Sprintf("%s(%s,%s)", OMul, a, b)] = fs[:i+2] // before it is made: its own equation asks
+		l = x.arith(OMul, l, presburger.Var(f))
+	}
+	return l
+}
+
+// alone is the variable l is, where it is one and nothing else.
+func alone(l presburger.Lin) (string, bool) {
+	if len(l.Coef) != 1 || presburger.KOf(l).Sign() != 0 {
+		return "", false
+	}
+	for v, c := range l.Coef {
+		return v, c == 1
+	}
+	return "", false
+}
+
+// PlantProductUnexpanded leaves a product of sums a symbol, as before (TestAPolynomialIdentityIsDecided).
+var PlantProductUnexpanded bool
+
 // witnesses are values to try for an ∃ whose formula multiplies its variable, which no linear procedure solves: ∃ k ∈ 0..9 : y == k·k of a y the
 // program computed as n·n is shown by n. They are the operands y is computed from, a few steps back. φ(w) ⇒ ∃ x : φ(x), so the
 // disjunction is the ∃ itself wherever it stands. PlantNoWitness tries none.
@@ -1952,6 +2106,7 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 		}
 		n := "s" + x.exprName(e, args, env)
 		x.symbolOf(n, e, args, env)
+		x.specMet(n, e, args, env)
 		return one(x.variable(n, nil, func(l presburger.Lin) []*presburger.Formula { return x.codomain(e.X, l) }))
 	case EIte:
 		c := x.native(e.Cond, args, env)
@@ -2064,6 +2219,9 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 			for n := 0; n < 8 && q.contents(); n++ {
 				q.spread(2)
 			}
+			for n := 0; n < 2 && q.multiplied(); n++ {
+				q.spread(1)
+			}
 		}
 		x.lastHyps = q.hyps
 		if x.Trace != nil {
@@ -2092,7 +2250,7 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 			continue
 		}
 		if k < 2 && len(q.hyps) > 40 || k >= 2 && (!x.final || len(q.hyps) > 120) {
-			if fs := x.cone(q.hyps); !PlantNoCone && k >= 2 && x.final && len(fs) <= 240 && presburger.SatisfiesAll(x.opened(last(fs))) == presburger.Unsat {
+			if fs := x.cone(q.hyps); !PlantNoCone && k == 3 && x.final && len(fs) <= 240 && presburger.SatisfiesAll(x.opened(last(fs))) == presburger.Unsat {
 				return k/2 + 1
 			}
 			continue

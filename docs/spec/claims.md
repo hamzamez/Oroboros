@@ -135,9 +135,43 @@ Each answer is the compiler's, asked 2026-12-12.
 | an exported definition's parameter with no set | *"a compiled entry point is called from outside the program, which cannot see what is asked of it"* |
 | `∃ k ∈ 0..len(t)-1 : t[k] == t[k]` of any table | refused: an empty table has no element |
 
-## 7. Deliberately not specified, or not built
+## 7. Induction: `spec` and `lemma`
+
+A fact about every length is shown by induction, and the logic has two definitions for it
+([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md)).
+
+```oro
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure sum(t, n) <= 100 * n {
+    if n > 0 { assert bounded(t, n - 1) }
+}
+
+export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) && r <= 100000 {
+    loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
+        i >= len(t) -> { assert bounded(t, i); s }
+        else -> again(i + 1, s + t[i])
+    }
+}
+```
+
+- **A `spec` is a function of claims**, defined by its equation and never run. It may apply itself. (D marks such
+  definitions for the loader, `(logic spec sum)`.)
+- **A `lemma` is a theorem**: its premise, its conclusion, and its steps. `assert L(ā)` owes the premise at ā and gives the conclusion.
+- **Each mention of itself is at a smaller argument**, one integer parameter with a least value falling, or it is refused.
+- **The conclusion is owed at the end of each case**: a lemma's last step may be a choice, and what an arm shows is known there.
+
+| written | the compiler's answer |
+|---|---|
+| `lemma b(…) … { if n > 0 { assert b(t, n) } }` | *"no parameter of it falls at every mention"* |
+| `assert b(t, n + 1)` in b | *"b uses itself where n does not fall: n + 1 < n is false, so this is no induction"* |
+| `spec bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }` | *"its equation may define nothing"*: it has no base |
+| a spec in a computation | *"a function of the logic: it is never run"* |
+| `x = L(n)`, L a lemma | *"a theorem and no value"* |
+| a lemma that is false, used or not | *"the body does not establish its `ensure`"* |
+
+## 8. Deliberately not specified, or not built
 
 - **A claim checked at run time** because it was not proven: it would be an assertion, and the program says which it wants (ADR 0019).
-- **Recursion in the logic** (`spec`, `lemma`), so a fact that needs induction over a table's length is a loop's invariant or is not had
-  (ADR 0145, stage 5).
+- **A spec of truth values**, and one applied under a quantifier to its variable (ADR 0230).
 - **Axioms of the program's.** A host's `ensure` is believed, with its evidence; nothing else is.

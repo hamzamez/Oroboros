@@ -631,6 +631,12 @@ func toForm(t *Term) (Form, error) {
 			return Form{}, fmt.Errorf("export: %w", err)
 		}
 		return Form{Kind: "export", Names: names}, nil
+	case "logic": // (logic spec f …): which definitions are the logic's
+		names, err := nameList(t.Kids[1:])
+		if err != nil || len(names) < 2 {
+			return Form{}, fmt.Errorf("logic: want a kind and its names, got %s", t)
+		}
+		return Form{Kind: "logic", Name: names[0], Names: names[1:]}, nil
 	case "pub":
 		// A module's interface (ADR 0078), apart from its entry points.
 		names, err := nameList(t.Kids[1:])

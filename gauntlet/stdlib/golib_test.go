@@ -1,6 +1,7 @@
 package stdlib
 
 import (
+	"archive/tar"
 	"archive/zip"
 	"bufio"
 	"bytes"
@@ -2566,6 +2567,87 @@ func zipReference() []string {
 		} else {
 			p("reader", "err")
 		}
+	})
+}
+
+// tarReference is acceptance/tar.oro's expected output: the same sections in Go.
+func tarReference() []string {
+	return lines(func(p func(a ...any)) {
+		text := []byte("an entry of text")
+		run := make([]byte, 1000)
+		for j := range run {
+			run[j] = byte((7*j + 3) % 251)
+		}
+		add := func(w *tar.Writer, name string, mode int64, c []byte) {
+			if err := w.WriteHeader(&tar.Header{Name: name, Mode: mode, Size: int64(len(c))}); err != nil {
+				p("header", "err")
+				return
+			}
+			if _, err := w.Write(c); err != nil {
+				p("write", "err")
+			}
+		}
+		next := func(r *tar.Reader, name string, mode int64, c []byte) bool {
+			h, err := r.Next()
+			if err != nil {
+				return false
+			}
+			got, err := io.ReadAll(r)
+			return err == nil && h.Name == name && h.Mode == mode && h.Size == int64(len(c)) && bytes.Equal(got, c)
+		}
+		how := func(err error) string {
+			switch err {
+			case nil:
+				return "ok"
+			case io.EOF:
+				return "EOF"
+			case tar.ErrHeader:
+				return "ErrHeader"
+			case tar.ErrWriteTooLong:
+				return "ErrWriteTooLong"
+			}
+			return "err"
+		}
+		end := func(r *tar.Reader) string {
+			if _, err := r.Next(); err != nil {
+				return how(err)
+			}
+			return "entry"
+		}
+		var sink bytes.Buffer
+		w := tar.NewWriter(&sink)
+		add(w, "a.txt", 0o644, text)
+		add(w, "b/c.bin", 0o755, run)
+		add(w, "empty", 0o600, nil)
+		w.Close()
+		data := bytes.Clone(sink.Bytes())
+		// each entry's end: the program's own bytes are the archive's where it prints these
+		block := func(n int) int { return 512 + (n+511)/512*512 }
+		p1 := block(len(text))
+		p2 := p1 + block(len(run))
+		p3 := p2 + block(0)
+		p(p1, p2, p3, bytes.Equal(data[p3:], make([]byte, len(data)-p3)), len(data))
+		r := tar.NewReader(bytes.NewReader(data))
+		p(next(r, "a.txt", 0o644, text), next(r, "b/c.bin", 0o755, run), next(r, "empty", 0o600, nil), end(r))
+		var s1 bytes.Buffer
+		w1 := tar.NewWriter(&s1)
+		add(w1, "x", 0o644, text)
+		w1.Flush()
+		w2 := tar.NewWriter(&s1)
+		add(w2, "x", 0o644, run)
+		w2.Close()
+		q := tar.NewReader(&s1)
+		p(next(q, "x", 0o644, text), next(q, "x", 0o644, run), end(q))
+		bent := bytes.Clone(data)
+		bent[3] ^= 1
+		p(end(tar.NewReader(bytes.NewReader(bent))))
+		w3 := tar.NewWriter(io.Discard)
+		w3.WriteHeader(&tar.Header{Name: "y", Mode: 0o644, Size: 4})
+		m, err := w3.Write(text)
+		p(m, how(err))
+		w4 := tar.NewWriter(io.Discard)
+		w4.WriteHeader(&tar.Header{Name: "y", Mode: 0o644, Size: 4})
+		p(how(w4.Close()))
 	})
 }
 

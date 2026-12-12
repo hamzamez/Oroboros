@@ -1,0 +1,167 @@
+// ACCEPTANCE: archive/tar, declared BY HAND (targets/go/archive/tar.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is tarReference in
+// golib_test.go. The format is written here from its definition, every byte of it, and held to Go's.
+//
+//   bytes     an archive of three entries (a text, 1,000 bytes, an empty one) is the one computed here: each header's 512
+//             bytes with its check, each content, its padding, and two blocks of zeros; and its length, 3·512 + 512 + 1024 + 1024
+//   inverse   Next and Read give the word of entries back, names, modes, sizes and contents, in order, then io.EOF
+//   monoid    two bodies, one after the other, are the body of both: the first flushed and not closed, the second's bytes added
+//   word      one name twice is two entries, where a map would have one
+//   checked   a byte of a header changed: tar.ErrHeader
+//   length    a Write past the size the header says: tar.ErrWriteTooLong; a Close short of it fails
+use go
+use go/archive/tar
+use go/archive/tar/Header as th
+use go/archive/tar/Writer as tw
+use go/archive/tar/Reader as tr
+use go/io
+use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+use result
+
+fn text() { utf8_encode("an entry of text") }
+fn run() { array { (7 * j + 3) % 251 : j ∈ 0..999 } }
+
+// the j-th byte of v written in w bytes: w − 1 octal digits and a zero
+fn oct(v ∈ 0..2^20, w ∈ 8..12, j ∈ 0..11) (0..255) {
+    if j >= w - 1 { 0 } else { 48 + (v >> (3 * (w - 2 - j))) % 8 }
+}
+
+// the k-th byte of a regular file's header, its check read as eight spaces (the USTAR format, POSIX.1-1988)
+fn raw(name ∈ Array(0..255), mode ∈ 0..4095, size ∈ 0..2^20, k ∈ 0..511) (0..255) {
+    case {
+        k < 100 -> if k < len(name) { name[k] } else { 0 }
+        k < 108 -> oct(mode, 8, k - 100)
+        k < 116 -> oct(0, 8, k - 108)
+        k < 124 -> oct(0, 8, k - 116)
+        k < 136 -> oct(size, 12, k - 124)
+        k < 148 -> oct(0, 12, k - 136)
+        k < 156 -> 32
+        k == 156 -> 48
+        k < 257 -> 0
+        k < 265 -> array { 117, 115, 116, 97, 114, 0, 48, 48 }[k - 257]
+        k < 329 -> 0
+        k < 337 -> oct(0, 8, k - 329)
+        k < 345 -> oct(0, 8, k - 337)
+        else -> 0
+    }
+}
+
+// the sum of the header's bytes, its check
+fn check(name ∈ Array(0..255), mode ∈ 0..4095, size ∈ 0..2^20) (0..130560) {
+    loop k = 0, s = 0 {
+        k >= 512 -> s
+        else -> again(k + 1, s + raw(name, mode, size, k))
+    }
+}
+
+// the entry's bytes at `at` in data are its header, its content and zeros to the block: the place after it, or −1
+fn entry(data ∈ Array(0..255), at ∈ -1..2^30, name ∈ Array(0..255), mode ∈ 0..4095, c ∈ Array(0..255)) (-1..2^40) where len(c) <= 4096 {
+    size = len(c)
+    sum = check(name, mode, size)
+    whole = 512 + (size + 511) / 512 * 512
+    if at < 0 || at + whole > len(data) { -1 } else {
+        loop k = 0 {
+            k >= whole -> at + whole
+            else -> {
+                want = case {
+                    k < 148 -> raw(name, mode, size, k)
+                    k < 154 -> 48 + (sum >> (3 * (153 - k))) % 8
+                    k == 154 -> 0
+                    k == 155 -> 32
+                    k < 512 -> raw(name, mode, size, k)
+                    k - 512 < size -> c[k - 512]
+                    else -> 0
+                }
+                if data[at + k] == want { again(k + 1) } else { -1 }
+            }
+        }
+    }
+}
+
+fn zeros(data ∈ Array(0..255), from ∈ -1..2^40) (Bool) {
+    if from < 0 { false } else {
+        loop k = from { k >= len(data) -> true; else -> if data[k] == 0 { again(k + 1) } else { false } }
+    }
+}
+
+fn add(w ∈ tar.Writer, name ∈ go.bytestring, mode ∈ 0..4095, c ∈ Array(0..255)) {
+    case tw.WriteHeader(w, tar.HeaderOf(name, mode, len(c))) {
+        result.'ok(u) -> { (n, e) = tw.Write(w, c); case e { result.'ok(v) -> (); result.'err(x) -> fmt.Println("write", "err") } }
+        result.'err(x) -> fmt.Println("header", "err")
+    }
+}
+
+// the next entry is this one
+fn next(r ∈ tar.Reader, name ∈ go.bytestring, mode ∈ 0..4095, c ∈ Array(0..255)) (Bool) {
+    case tr.Next(r) {
+        result.'ok(h) -> {
+            same = go.`==`(th.Name(h), name) && th.Mode(h) == mode && th.Size(h) == len(c)
+            (got, e) = io.ReadAll(r)
+            case e { result.'ok(u) -> same && bytes.Equal(got, c); result.'err(x) -> false }
+        }
+        result.'err(e) -> false
+    }
+}
+
+fn how(r) {
+    case r {
+        result.'ok(u) -> "ok"
+        result.'err(e) -> case {
+            go.`==`(e, io.EOF()) -> "EOF"
+            go.`==`(e, tar.ErrHeader()) -> "ErrHeader"
+            go.`==`(e, tar.ErrWriteTooLong()) -> "ErrWriteTooLong"
+            else -> "err"
+        }
+    }
+}
+
+fn end(r ∈ tar.Reader) { case tr.Next(r) { result.'ok(h) -> "entry"; result.'err(e) -> how(result.'err(e)) } }
+
+export fn main() {
+    sink = bytes.NewBufferString("")
+    w = tar.NewWriter(sink)
+    add(w, "a.txt", 420, text())
+    add(w, "b/c.bin", 493, run())
+    add(w, "empty", 384, utf8_encode(""))
+    ignore(tw.Close(w))
+    data = bytes.Clone(buf.Bytes(sink))
+    // bytes
+    p1 = entry(data, 0, utf8_encode("a.txt"), 420, text())
+    p2 = entry(data, if p1 > 2^30 { -1 } else { p1 }, utf8_encode("b/c.bin"), 493, run())
+    p3 = entry(data, if p2 > 2^30 { -1 } else { p2 }, utf8_encode("empty"), 384, utf8_encode(""))
+    fmt.Println(p1, p2, p3, zeros(data, p3), len(data))
+    // inverse
+    r = tar.NewReader(bytes.NewReader(data))
+    r1 = next(r, "a.txt", 420, text())
+    r2 = next(r, "b/c.bin", 493, run())
+    r3 = next(r, "empty", 384, utf8_encode(""))
+    fmt.Println(r1, r2, r3, end(r))
+    // monoid and word: the first body flushed, the second archive after it, a name of the first's again
+    s1 = bytes.NewBufferString("")
+    w1 = tar.NewWriter(s1)
+    add(w1, "x", 420, text())
+    ignore(tw.Flush(w1))
+    w2 = tar.NewWriter(s1)
+    add(w2, "x", 420, run())
+    ignore(tw.Close(w2))
+    q = tar.NewReader(s1)
+    q1 = next(q, "x", 420, text())
+    q2 = next(q, "x", 420, run())
+    fmt.Println(q1, q2, end(q))
+    // checked
+    n = len(data)
+    bent = array { if j == 3 { data[j] ⊕ 1 } else { data[j] } : j ∈ 0..n - 1 }
+    fmt.Println(end(tar.NewReader(bytes.NewReader(bent))))
+    // length
+    s3 = bytes.NewBufferString("")
+    w3 = tar.NewWriter(s3)
+    ignore(tw.WriteHeader(w3, tar.HeaderOf("y", 420, 4)))
+    (m, e) = tw.Write(w3, text())
+    fmt.Println(m, how(e))
+    w4 = tar.NewWriter(s3)
+    ignore(tw.WriteHeader(w4, tar.HeaderOf("y", 420, 4)))
+    fmt.Println(how(tw.Close(w4)))
+}

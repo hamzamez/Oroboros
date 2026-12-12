@@ -1,0 +1,54 @@
+// archive/tar, DECLARED BY HAND, in part: writing an archive and reading it back. Read off src/archive/tar (writer.go, reader.go,
+// format.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An entry is a header, one block of 512 bytes, and its content padded with zeros to a whole number of blocks, and an
+// archive is a word of entries: the encoding e(a₁ … aₙ) = b(a₁) ++ … ++ b(aₙ) ++ z, z two blocks of zeros. So
+//   - b is a homomorphism of free monoids, entries to bytes: two bodies written one after the other are the body of the two words'
+//     product, and |b(a)| = 512 + 512·⌈size / 512⌉;
+//   - a header holds its own check, the sum of its 512 bytes with the check's eight read as spaces, so a header changed in one byte is
+//     refused;
+//   - Next is the free monoid's uncons, the first entry's header and the rest, io.EOF at the empty word, and the Reader is then the
+//     entry's content: Read ∘ Write is the identity on the word, names repeated and their order kept, where a zip is a map;
+//   - the header says the content's length before it, so a Write past it fails, and a Close short of it.
+//
+// WHAT IS NOT DECLARED: the header's other fields (owners, times, links, devices, PAX records), FileInfoHeader, AddFS, the formats, until
+// a program needs them. A header made here is a regular file's, which Go writes in the first format that holds it, USTAR.
+module go/archive/tar {
+    use result
+    pub set Header = host "*tar.Header"
+    pub set Writer = host "*tar.Writer"
+    pub set Reader = host "*tar.Reader"
+    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "tar.NewWriter(${w})" import "archive/tar" }
+    pub fn NewReader(r ∈ `go/io`.Reader) (Reader) { host expr "tar.NewReader(${r})" import "archive/tar" }
+    // a regular file's header, the struct's literal at three of its fields
+    pub fn HeaderOf(name ∈ bytestring, mode ∈ Word, size ∈ Word) (Header) where mode >= 0 && size >= 0 {
+        host expr "&tar.Header{Name: ${name}, Mode: int64(${mode}), Size: int64(${size})}" import "archive/tar"
+    }
+    pub fn ErrHeader() (error) pure { host expr "tar.ErrHeader" import "archive/tar" }
+    pub fn ErrWriteTooLong() (error) pure { host expr "tar.ErrWriteTooLong" import "archive/tar" }
+    module Header {
+        pub fn Name(self ∈ Header) (bytestring) { host expr "${self}.Name" import "archive/tar" }
+        pub fn Mode(self ∈ Header) (Word) { host expr "int(${self}.Mode)" import "archive/tar" }
+        pub fn Size(self ∈ Header) (Word) { host expr "int(${self}.Size)" import "archive/tar" }
+    }
+    module Writer {
+        use result
+        pub fn WriteHeader(self ∈ Writer, h ∈ Header) (result.Result((), error)) { host expr "${self}.WriteHeader(${h})" import "archive/tar" }
+        pub fn Write(self ∈ Writer, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ {
+            host expr "${self}.Write(${b})" import "archive/tar"
+        }
+        pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "archive/tar" }
+        pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "archive/tar" }
+    }
+    module Reader {
+        use result
+        pub fn Next(self ∈ Reader) (result.Result(Header, error)) { host expr "${self}.Next()" import "archive/tar" }
+        pub fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+                ensure n <= len(b') && len(b') == len(b) {
+            host expr "${self}.Read(${b})" import "archive/tar"
+        }
+    }
+}
+
+axiom `go/archive/tar`.Writer ⊆ `go/io`.Writer
+axiom `go/archive/tar`.Reader ⊆ `go/io`.Reader

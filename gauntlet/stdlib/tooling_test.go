@@ -781,6 +781,7 @@ func acceptance() map[string]accept {
 		"list":            {host: "go", target: "go", layer: "tg", flags: checked, want: listReference()},
 		"netip":           {host: "go", target: "go", layer: "tg", flags: checked, want: netipReference()},
 		"zip":             {host: "go", target: "go", layer: "tg", flags: checked, want: zipReference()},
+		"tar":             {host: "go", target: "go", layer: "tg", flags: checked, want: tarReference()},
 		"ed25519":         {host: "go", target: "go", layer: "tg", flags: checked, want: ed25519Reference()},
 		"ecdh":            {host: "go", target: "go", layer: "tg", flags: checked, want: ecdhReference()},
 		"hkdf":            {host: "go", target: "go", layer: "tg", flags: checked, want: hkdfReference()},
@@ -1636,6 +1637,12 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader"}, nil, true, map[string]string{
 		"go/archive/zip/Reader.Comment": "a field read, the struct's projection; the survey generates its literal, not its projections",
+	}, nil, nil},
+	{"go", "targets/go", "archive/tar.oro", []string{"go/archive/tar", "go/archive/tar/Header", "go/archive/tar/Writer", "go/archive/tar/Reader"}, nil, true, map[string]string{
+		"go/archive/tar.HeaderOf":    "a regular file's header, &tar.Header{Name, Mode, Size}: the struct's literal at three of its fields, by the language's names; the survey generates it at all of them",
+		"go/archive/tar/Header.Name": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/tar/Header.Mode": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/tar/Header.Size": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
 	{"go", "targets/go", "net/netip.oro", []string{"go/net/netip", "go/net/netip/Addr", "go/net/netip/Prefix"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "container/list.oro", []string{"go/container/list", "go/container/list/List", "go/container/list/Element"}, nil, true, map[string]string{

@@ -49,7 +49,8 @@ type prover struct {
 	divs         []division
 	cells        map[V]int // how many calls are given a host's cell
 	tables       map[V]V
-	firstOf      map[string]V
+	rules        []V                  // the rules' tables, in program order
+	tabText      map[V]string         // each one's term
 	syms         map[string]sym       // a pure function at arguments
 	ranks        map[string]*rankInfo // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
@@ -126,7 +127,7 @@ type read struct {
 func newProver(tg *emit.Target, f *Func) *prover {
 	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
-		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, firstOf: map[string]V{}}
+		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}}
 	for _, p := range f.Params {
 		x.home[p] = f.Body
 	}
@@ -140,6 +141,9 @@ func newProver(tg *emit.Target, f *Func) *prover {
 			s := &r.Stmts[i]
 			for k, v := range s.Res {
 				x.def[v], x.pos[v], x.home[v], x.nth[v] = s, i, r, k
+				if s.Op == OTabulate {
+					x.rules = append(x.rules, v)
+				}
 			}
 			for j, q := range s.Sub {
 				g := rgn{in: r, at: i, s: s}
@@ -192,14 +196,15 @@ func (x *prover) rep(v V) V {
 				return w
 			}
 			x.tables[v] = v
-			c := &canon{x: x, at: map[V]int{}}
-			c.stmt(s)
-			if !c.bad {
-				text := c.b.String()
-				if w, ok := x.firstOf[text]; ok {
-					x.tables[v] = w
-				} else {
-					x.firstOf[text] = v
+			if text := x.tableText(v); text != "" {
+				for _, w := range x.rules {
+					if w == v {
+						break
+					}
+					if x.computedBefore(w, v) && x.tableText(w) == text {
+						x.tables[v] = w
+						break
+					}
 				}
 			}
 			return x.tables[v]
@@ -207,6 +212,44 @@ func (x *prover) rep(v V) V {
 		return v
 	}
 }
+
+// tableText is a rule's table as its term, "" where it has none.
+func (x *prover) tableText(v V) string {
+	if t, ok := x.tabText[v]; ok {
+		return t
+	}
+	x.tabText[v] = ""
+	c := &canon{x: x, at: map[V]int{}}
+	c.stmt(x.def[v])
+	if !c.bad {
+		x.tabText[v] = c.b.String()
+	}
+	return x.tabText[v]
+}
+
+// computedBefore is whether w is computed on every way to v, before it. Two tables of one term are one value wherever each is, and the one that stands
+// for both must be one whose facts v's claims can read: the first made stood for every other, and where it was in the other arm of an `if` the
+// second arm's claim was refused, its table's elements known nowhere on the way (golibtar-2026-12-12). PlantTwinOfAnotherArm.
+func (x *prover) computedBefore(w, v V) bool {
+	if PlantTwinOfAnotherArm {
+		return true
+	}
+	r, at := x.home[v], x.pos[v]
+	for r != nil {
+		if x.home[w] == r {
+			return x.pos[w] < at
+		}
+		g, ok := x.up[r]
+		if !ok {
+			return false
+		}
+		r, at = g.in, g.at
+	}
+	return false
+}
+
+// PlantTwinOfAnotherArm lets a table stand for another of its term wherever it is, as before (TestATwinInAnotherArmIsProven).
+var PlantTwinOfAnotherArm bool
 
 // keepsLength says a call's buffer result is its buffer argument's next version, of its length: any call but a host's
 // expression, whose buffer result is a table the host made, unless its declaration writes the buffer in place.
@@ -543,6 +586,28 @@ func (x *prover) valueName(v V) string {
 	}
 	return fmt.Sprintf("v%d", v)
 }
+
+// codomain is what a host's pure function gives, read of its symbol in a claim. A pure f : A → R with R not empty has a total extension into R,
+// so f(x) ∈ R may be assumed of the symbol wherever it stands, whether or not x ∈ A is known there; the call's own `where` is still its call's.
+// The same f on the IR has its declared set by its transfer, so `i = strings.Index(s, "a"); assert i >= -1` was proven and
+// `assert strings.Index(s, "a") >= -1` refused (golibtar-2026-12-12). PlantSymbolNoCodomain.
+func (x *prover) codomain(f string, l presburger.Lin) []*presburger.Formula {
+	if x.tg == nil || PlantSymbolNoCodomain {
+		return nil
+	}
+	p, ok := x.tg.Prims[f]
+	if !ok || !p.Pure || len(p.Results) > 1 {
+		return nil
+	}
+	lo, hi, ok := core.IntRange(p.Result)
+	if i := rangeIV(lo, hi); ok && !i.bot {
+		return boundsOf(i, l)
+	}
+	return nil
+}
+
+// PlantSymbolNoCodomain leaves a host's function in a claim a symbol of congruence alone (TestAHostsFunctionInAClaimHasItsSet).
+var PlantSymbolNoCodomain bool
 
 // isInt says a value of type t is an integer to the logic: a range, the word, and the unsigned word U = [0, 2⁶⁴), a set of
 // integers whose operations are ℤ's exact ones while claims are decided (fusion's wrapping comes after them). U read as no
@@ -1696,7 +1761,7 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 		}
 		n := "s" + x.exprName(e, args, env)
 		x.symbolOf(n, e, args, env)
-		return one(x.variable(n, nil, nil))
+		return one(x.variable(n, nil, func(l presburger.Lin) []*presburger.Formula { return x.codomain(e.X, l) }))
 	case EIte:
 		c := x.native(e.Cond, args, env)
 		var out []termCase

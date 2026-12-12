@@ -1,0 +1,75 @@
+// certified: A SUDOKU'S ANSWER IS A SOLVED BOARD, by its type, and checked where it is made (ADR 0232).
+//
+//   oro-build -checked -o certified.exe examples/table/certified.oro
+//
+// That a search is right is a theorem about the search. That what it found is right is a question about 81 digits, with an answer: each of nine digits in each of 27 lines.
+// So `Solved` says it, `solve` gives an Option(Solved), and the claim, which the compiler does not prove, is run at the one place a board is given
+// out: a program that certifies its answer (Blum and Kannan 1995; McConnell et al. 2011). Built without -checked it is refused, and
+// says what does not follow. Whoever takes a Solved has it for a fact, and nothing after it is checked again.
+use io
+
+set Board = set { b ∈ Array(0..9) : len(b) == 81 }
+
+// the cell of b that is the k-th of the n-th of the 27 lines: nine rows, nine columns, nine boxes
+fn at(n ∈ 0..26, k ∈ 0..8) (0..80) {
+    case {
+        n < 9 -> 9 * n + k
+        n < 18 -> 9 * k + n - 9
+        else -> ((n - 18) / 3 * 3 + k / 3) * 9 + (n - 18) % 3 * 3 + k % 3
+    }
+}
+
+// every digit in every line
+set Solved = set { b ∈ Board : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b[at(n, k)] == d }
+
+// a digit d may stand at cell i: no other cell of its row, its column or its box holds it
+fn fits(b ∈ Board, i ∈ 0..80, d ∈ 1..9) (Bool) {
+    (r, c) = (i / 9, i % 9)
+    (p, q) = (r / 3 * 3, c / 3 * 3)
+    loop k = 0 {
+        k >= 9 -> true
+        r * 9 + k != i && b[r * 9 + k] == d -> false
+        k * 9 + c != i && b[k * 9 + c] == d -> false
+        (p + k / 3) * 9 + q + k % 3 != i && b[(p + k / 3) * 9 + q + k % 3] == d -> false
+        else -> again(k + 1)
+    }
+}
+
+// the least digit above d that fits at i, or 0
+fn next(b ∈ Board, i ∈ 0..80, d ∈ 0..9) (0..9) {
+    loop e = d + 1 { e > 9 -> 0; fits(b, i, e) -> e; else -> again(e + 1) }
+}
+
+// the answer, or none. That it is one is no fact of the search's the compiler finds: it is run, once, where `'some(b)` is given (-checked)
+fn solve(given ∈ Board) (r ∈ Option(Solved)) {
+    var b := alloc(given)
+    done = loop at = 0, fwd = true, fuel = 10000000 {
+        at > 80 -> true
+        at < 0 || fuel <= 0 -> false
+        given[at] != 0 -> again(if fwd { at + 1 } else { at - 1 }, fwd, fuel - 1)
+        else -> {
+            e = next(b, at, b[at])
+            b[at] := e
+            if e != 0 { again(at + 1, true, fuel - 1) } else { again(at - 1, false, fuel - 1) }
+        }
+    }
+    if done { 'some(b) } else { 'none }
+}
+
+fn show(b ∈ Solved) {
+    loop r = 0 {
+        r >= 9 -> ()
+        else -> {
+            io.print_line(ascii(array { b[9 * r + j] + 48 : j ∈ 0..8 }, 0, 9))
+            again(r + 1)
+        }
+    }
+}
+
+export fn main() {
+    t = utf8_encode("530070000600195000098000060800060003400803001700020006060000280000419005000080079")
+    case solve(array { if t[i] >= 48 && t[i] <= 57 { t[i] - 48 } else { 0 } : i ∈ 0..80 }) {
+        'some(b) -> show(b)
+        'none -> io.print_line("none")
+    }
+}

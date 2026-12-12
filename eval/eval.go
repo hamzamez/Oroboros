@@ -96,6 +96,7 @@ type ev struct {
 	proving   string       // the lemma whose proof is being read, and its parameters there (lemma.go)
 	provingAt []Val
 	given_    bool                // a definition's body at unknowns: what it owes is its calls'
+	saidClaim map[string]int      // under -checked, how many claims have said each thing (keyOf)
 	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
 	owesBody  bool                // and its body's claims are owed there, all of them (whole),
 	believed  bool                // and taken at a call of it
@@ -842,6 +843,8 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		return v
 	case If:
 		return e.branch(e.eval(t.C, en), func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) })
+	case Native:
+		return t.F(e, en)
 	case Loop:
 		v := e.loop(t, en)
 		e.filledLoop(t, en, v)

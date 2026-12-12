@@ -175,7 +175,9 @@ func (p *Program) decideClaim(name string) status {
 		panic(refusal{msg: msg, sort: true})
 	}
 	if err == nil {
-		if why := ir.ProveDefinition(p.Target, f); why != nil {
+		if why := ir.ProveDefinition(p.Target, f); why != nil && p.checked && !PlantOpenRefused && p.logicKind(name) != "lemma" { // its claims are each call's, and run there; a theorem is of no call
+			return p.claimed[name]
+		} else if why != nil {
 			// the definition's name, once: the claim's function is its own (claim-f), which the message need not name again
 			panic(refusal{msg: fmt.Sprintf("%s: %s", core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name+": "))})
 		}

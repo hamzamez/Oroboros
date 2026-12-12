@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -43,12 +44,19 @@ func (p *Program) outlineAt(backend string) int {
 var OutlineAt = 8
 
 // Compile takes every entry point of a program through staging, the decision, the representations and the target's printer.
-func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string)) ([]Unit, error) {
-	us, err := compile(tg, r, prefix, checked, note, true)
-	if err != nil && byBlocks(tg) && !PlantGeneralVerdict { // the size dial never changes a verdict (general)
-		ir.ForgetBlocked(tg)
-		return compile(tg, r, prefix, checked, note, false)
-	}
+func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string)) (us []Unit, err error) {
+	err = ran(checked, note, func(run map[string]bool) error {
+		us, err = compile(tg, r, prefix, checked, note, true, run)
+		var o *ir.OpenClaims
+		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
+			ir.ForgetBlocked(tg)
+			us, err = compile(tg, r, prefix, checked, note, false, run)
+		}
+		if err != nil && byBlocks(tg) {
+			ir.ForgetBlocked(tg)
+		}
+		return err
+	})
 	return us, err
 }
 
@@ -77,7 +85,7 @@ var PlantUncanonical bool
 // PlantGeneralVerdict lets the size dial refuse a program that its specialized code would compile.
 var PlantGeneralVerdict bool
 
-func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string), general bool) ([]Unit, error) {
+func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string), general bool, run map[string]bool) ([]Unit, error) {
 	backend, err := tg.ResolveBackend()
 	if err != nil {
 		return nil, err
@@ -96,7 +104,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		return nil, loading(err)
 	}
 	p := New(tg, r)
-	p.checked = checked
+	p.checked, p.run = checked, run
 	p.env = env
 	defer p.noteCounts(note)
 	p.general = p.general && general
@@ -288,6 +296,11 @@ func (p *Program) factor(entries [][2]string, sigs []*core.Sig, checked bool) (m
 		// UNDER -checked A TRAP IS A SITE'S, which the second staging could not find again: such a program is compiled as before
 		if err == nil && (leg.Trapped > 0 || leg.Closed > 0) {
 			err = fmt.Errorf("%d operation(s) trapped", leg.Trapped+leg.Closed)
+		}
+		// AND A CLAIM'S CHECK IS A SITE'S (runclaim.go): the second staging takes every claim for decided, so one that is run was run the first time alone, and
+		// windows read past a table where Go stopped (openclaim-2026-12-12). PlantCheckStagedOver.
+		if err == nil && len(p.run) > 0 && !PlantCheckStagedOver {
+			err = fmt.Errorf("%d claim(s) run", len(p.run))
 		}
 		if err != nil {
 			trace("factor: %s's legality: %v", q, err)

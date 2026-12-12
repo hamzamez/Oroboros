@@ -453,6 +453,10 @@ examples/table/alloc.oro go 218
 examples/table/alloc.oro browser 78
 examples/table/alloc.oro java 46
 examples/table/alloc.oro windows 125
+examples/table/certified.oro go 2265
+examples/table/certified.oro browser 1906
+examples/table/certified.oro java 1953
+examples/table/certified.oro windows 4156
 examples/table/dot.oro go 187
 examples/table/dot.oro browser 46
 examples/table/dot.oro java 31

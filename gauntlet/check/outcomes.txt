@@ -1268,6 +1268,14 @@
 == examples/table/alloc.oro windows refused
    gen: examples/table/alloc.oro: in squares, line 7: go.`*` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/table/certified.oro go refused
+   gen: solve: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
+== examples/table/certified.oro browser refused
+   gen: solve: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
+== examples/table/certified.oro java refused
+   gen: solve: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
+== examples/table/certified.oro windows refused
+   gen: solve: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
 == examples/table/dot.oro go emitted 9ff3e7cc04090b3222479527c6d5ae5938511813948a64687f5058da8cb2a8aa
    note: gen-dot: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/table/dot.oro browser refused

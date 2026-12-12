@@ -33,7 +33,10 @@ func (q *query) contents() bool {
 	if len(rs) > 60 && x.places() == 24 {
 		return false
 	}
-	full := len(rs) > 240
+	full := len(rs) > mostReads
+	if full { // compared in pairs, so as many as are compared: a claim of nine digits in twenty-seven lines read a thousand and had a million pairs
+		rs = rs[:mostReads]
+	}
 	syms := q.symbols()
 	old := q.early
 	if q.round < 2 {
@@ -735,6 +738,9 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 // PlantGuardEndsUntried instantiates a ∀ at nothing where nothing is read, as before (TestAnExistentialIsTriedAtItsEnds).
 var PlantGuardEndsUntried bool
 
+// Mentions is whether a term has the variable v in it.
+func (e *Expr) Mentions(v string) bool { return e.mentions(v) }
+
 func (e *Expr) mentions(v string) bool {
 	if e == nil {
 		return false
@@ -828,6 +834,9 @@ var PlantConstantIndicesUnread bool
 // PlantArmConstantsUnread reads a table of constants' indices before a join's arms are found, as before
 // (TestAJoinsConstantArmIsReadAtItsIndices).
 var PlantArmConstantsUnread bool
+
+// mostReads is how many reads a claim's last attempt compares.
+const mostReads = 240
 
 // places is how many indices a ∀ is instantiated at: at the last attempt more, where what is asked of the instances is chosen. Cut at 24, what was left out
 // hung on the order of their names, so a claim proven alone was refused after another (preorderlaw-2026-12-12). PlantPlacesFew.

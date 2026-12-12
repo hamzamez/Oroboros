@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -1618,6 +1619,46 @@ func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.L
 		}
 		return f
 	}
+	// WHAT IS KNOWN IN SO MANY WORDS IS KNOWN: a quantified claim is a proposition too, one for one text of the same values, so a claim stated before, or run,
+	// proves it again without being taken apart. ∀ n ∀ d ∃ k : b[at(n, k)] == d, known of a board, was not followed by itself
+	// (certified-2026-12-12). PlantClaimUnnamed.
+	if len(env) == 0 && !PlantClaimUnnamed && hasReads(p) {
+		w := presburger.Prop("⊢" + x.worded(p, args))
+		if no {
+			w = presburger.Not(w)
+		}
+		return presburger.And(x.quantified(p, no, args, env), w)
+	}
+	return x.quantified(p, no, args, env)
+}
+
+// PlantClaimUnnamed takes every quantified claim apart and names none (TestAClaimKnownIsKnown).
+var PlantClaimUnnamed bool
+
+// worded is a closed formula's text, its values by what they are and its variables by where they are bound.
+func (x *prover) worded(p *Prop, args []V) string {
+	n := 0
+	var of func(p *Prop) *Prop
+	of = func(p *Prop) *Prop {
+		c := *p
+		if p.K == PForall || p.K == PExists {
+			to := fmt.Sprintf("·%d", n)
+			n++
+			c.X, c.Subs = to, []*Prop{renameVar(p.Subs[0], p.X, to), renameVar(p.Subs[1], p.X, to)}
+		}
+		for i, s := range c.Subs {
+			if i == 0 {
+				c.Subs = append([]*Prop(nil), c.Subs...)
+			}
+			c.Subs[i] = of(s)
+		}
+		return &c
+	}
+	return of(p).Show(func(i int) string { return x.valueName(args[i]) })
+}
+
+// quantified is formula of ∀ or ∃.
+func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburger.Lin) *presburger.Formula {
 	all := (p.K == PForall) != no
 	if !all {
 		k := x.newVar(nil)
@@ -2428,6 +2469,9 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 	return &x.Stats, open
 }
 
+// PlantFalseRun leaves a claim that is false to the program's run, under -checked (TestAnOpenClaimIsRun).
+var PlantFalseRun bool
+
 // ProofRegion is the type of a region that is a proof's, an `fn` nothing applies: a claim's calls run at elements of its sets (eval/element.go).
 const ProofRegion = "proof-region"
 
@@ -2477,6 +2521,24 @@ var (
 
 // decideClaims decides f's claims and takes them out, or says the first not proven.
 func decideClaims(tg *emit.Target, f *Func, checked bool) error {
+	var keys []string
+	err := provenOr(tg, f, checked, &keys)
+	if err != nil && len(keys) > 0 {
+		return &OpenClaims{Keys: keys, Err: err}
+	}
+	return err
+}
+
+// OpenClaims says that claims of a program built with -checked are not proven and none of them is false, by the names they were given (Claim.Key): the program is
+// staged again running them (eval/runclaim.go). Err is the refusal it is without that.
+type OpenClaims struct {
+	Keys []string
+	Err  error
+}
+
+func (o *OpenClaims) Error() string { return o.Err.Error() }
+
+func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	n := 0
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -2529,6 +2591,23 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 		ProveOpen = append(ProveOpen, fmt.Sprintf("%s: %s: %s: %s", ProveWhere, f.Name, s.Claim.Of, s.Claim.What))
 	}
 	if len(open) > 0 {
+		for i, o := range open {
+			if !checked || o.Claim.Key == "" {
+				*keys = nil
+				break
+			}
+			// FALSE IS NOT OPEN: refused, and not left to stop the program. PlantFalseRun runs it.
+			p := o.Claim.P
+			o.Claim.P = Neg(p)
+			_, again := Prove(tg, f)
+			o.Claim.P = p
+			if !slices.Contains(again, o) && !PlantFalseRun {
+				open[0], open[i] = open[i], open[0]
+				*keys = nil
+				break
+			}
+			*keys = append(*keys, o.Claim.Key)
+		}
 		c := open[0].Claim
 		whole := c.Known
 		// what is known where it does not follow, said after it (known.go)

@@ -309,3 +309,16 @@ func TestEveryConstantIsTried(t *testing.T) {
 		}
 	}
 }
+
+// A CLAIM KNOWN IS KNOWN: what a value's set says of it in so many words it says again at the next call, without being taken apart and put together.
+func TestAClaimKnownIsKnown(t *testing.T) {
+	const of = "fn at(n ∈ 0..8, k ∈ 0..8) (0..80) { if n < 5 { 9 * n + k } else { 9 * k + n } }\n" +
+		"set Full = set { b ∈ Array(0..9) : len(b) == 81 && (∀ n ∈ 0..8 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b[at(n, k)] == d) }\n"
+	same := of + "fn g(b ∈ Full) (Int) { 1 }\nexport fn f(b ∈ Array(0..9)) (Int) where b ∈ Full { g(b) }"
+	same = strings.Replace(same, "where b ∈ Full", "where len(b) == 81 && (∀ m ∈ 0..8 : ∀ e ∈ 1..9 : ∃ i ∈ 0..8 : b[at(m, i)] == e)", 1)
+	logicAsk(t, []logicCase{
+		{"word for word", same, ""},
+		{"of another digit", strings.Replace(same, "∀ e ∈ 1..9", "∀ e ∈ 1..8", 1), "does not follow"},
+	})
+	logicPlanted(t, &ir.PlantClaimUnnamed, "with no claim named", same, "does not follow")
+}

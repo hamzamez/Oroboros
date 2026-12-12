@@ -164,8 +164,9 @@ program"; "I agree, that is the plan"), a linear extension of dependence, each i
 former~~ done (ADR 0228, [lift](gauntlet/results/lift-2026-12-12.md), `examples/table/sudoku.oro`; 1b ~~a table inside a table~~ done, [nested](gauntlet/results/nested-2026-12-12.md): its cells' range and its rows' length known, and a wrong answer fixed); 2. ~~replacement `set { e : x ∈ S }`, and a
 static set claimed by a definition's own binder~~ done (ADR 0229, [image](gauntlet/results/image-2026-12-12.md), `examples/num/cash.oro`; D(k, R) is its definition, F64's has its variable in an exponent); 3. ~~`spec` and recursive `lemma` (ADR 0145 L3, L4)~~ done (ADR 0230,
 [lemma](gauntlet/results/lemma-2026-12-12.md), `examples/logic/sum.oro` and `horner.oro`; a spec of truth values not built); 4. ~~`sort.by`'s `ensure` (ADR 0181), `freq`'s law proven first~~ done (ADR 0231,
-[preorderlaw](gauntlet/results/preorderlaw-2026-12-12.md), `examples/logic/lookup.oro`; a permutation, and stability, not promised); 5. `-checked`'s bounded
-∀ as a loop (L6): the sudoku's checker; 6. P4, the mode `kept`: TinyRetroPad's find and replace. Go's packages between them, where they
+[preorderlaw](gauntlet/results/preorderlaw-2026-12-12.md), `examples/logic/lookup.oro`; a permutation, and stability, not promised); 5. ~~`-checked`'s bounded
+∀ as a loop (L6): the sudoku's checker~~ done (ADR 0232, [openclaim](gauntlet/results/openclaim-2026-12-12.md), `examples/table/certified.oro`); 6. ~~P4, the mode `kept`: TinyRetroPad's find and replace~~ found done, since 2026-11-30 (ADR 0191,
+[trpfind](gauntlet/results/trpfind-2026-11-30.md), [keptstruct](gauntlet/results/keptstruct-2026-11-30.md)): the plan had it from a line no one had struck. **This plan is finished.** Go's packages between them, where they
 exercise the item in hand. The plain JVM kept until Android's first program runs; a union of two sorts waits (set-aside-2026-12-12).
 
 **Found and fixed 2026-12-11, ahead of the plan** ([p3bound](gauntlet/results/p3bound-2026-12-11.md)): a correct random
@@ -564,8 +565,7 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
      TinyRetroPad's save and load on both triples; a block's components given the strongest
      postcondition of its spine (finding 105); struct fields wait on ADR 0136's optional field;
    - ~~two segments of one buffer lent at once when proven disjoint~~ done ([segments](gauntlet/results/segments-2026-11-29.md)), wc's tail on Go with ADR 0190 item 1;
-   - P4, a pointer the host keeps, the mode `kept` (hamza), §14.18's protocol over ADR 0133's slot;
-     TinyRetroPad's find and replace;
+   - ~~P4, a pointer the host keeps, the mode `kept`~~ done ([trpfind](gauntlet/results/trpfind-2026-11-30.md), [keptstruct](gauntlet/results/keptstruct-2026-11-30.md));
    with TinyRetroPad's modules;
 2′. **the windows toolchain, LLVM's alone** (hamza, 2026-11-24: "I agree, to both the link and
    dropping the sdk library, so a user will not need to download the sdk to compile windows
@@ -706,8 +706,7 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    - P5, SendMessageA's members, built (ADR 0141);
    - P3, handles, built (ADR 0146);
    - ~~two segments of one buffer lent at once when proven disjoint~~ done ([segments](gauntlet/results/segments-2026-11-29.md)), wc's tail on Go with ADR 0190 item 1;
-   - P4, a pointer the host keeps, the mode `kept` (hamza), §14.18's protocol over ADR 0133's slot;
-     TinyRetroPad's find and replace;
+   - ~~P4, a pointer the host keeps, the mode `kept`~~ done ([trpfind](gauntlet/results/trpfind-2026-11-30.md), [keptstruct](gauntlet/results/keptstruct-2026-11-30.md));
 2. **`lib/num/u128.oro` in the language's own operations**: U₆₄ ↪ ℤ built (2026-12-04, `big-of-u64`), so `inz.oro` replaces it next; was blocked on U₆₄ ↪ ℤ, the unsigned word
    widened into the rung above (u128-2026-11-19), four realizations owed;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
@@ -1636,6 +1635,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A replacement is a separation of the least set that holds its image, {e : x̄ ∈ S̄} = {y ∈ B : ∃ x̄ ∈ S̄ : y = e}: a shifted range its range, a·x + c its hull and a divisibility with no ∃, ÷ d its grid; a quantifier's set a set position; membership a test where the formula runs; builds 0061 item 2 | [0229](docs/decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md) |
 | A spec is a symbol of the logic with its defining equation, taken two deep, and a lemma a definition never run: proven once at unknowns, its conclusion owed at the end of each case, used by `assert L(ā)`, the rule of a call; each mention of itself owed at a smaller argument of one integer parameter; products expanded into monomials; builds 0145 L3 and L4 | [0230](docs/decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md) |
 | A sort owes an order of its table's own elements, `c ∈ order.Preorder(elems(t))`, and promises them in it: `elems(t)` t's image, owed along t's indices and assumed as a predicate; a claim that calls a function with a loop proven at its elements, the call run in the proof's own region; a body that takes a function, or states an invariant under a promise, proven once and stored by its text; the prover's facts chosen by counterexample; completes 0177 and 0181 | [0231](docs/decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md) |
+| Under `-checked` every claim is proven, run or refused: one not proven whose quantifiers range over finitely many integers is computed where it is stated, whatever states it, and is a fact after; a false one is refused, and one of every integer or of a `spec`; a claim known word for word is known; builds 0145 L6 | [0232](docs/decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md) |
 
 ## Build commands
 

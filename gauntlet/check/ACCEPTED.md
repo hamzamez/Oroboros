@@ -9336,3 +9336,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text renamed (α) — `gauntlet/differential/cases/lexorder.oro go`
 - emitted text renamed (α) — `gauntlet/differential/cases/lexorder.oro java`
 - emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`
+
+## 2026-12-12 — on 276ce95e, with uncommitted changes
+
+**Reason:** examples/table/certified.oro joins the corpus, refused without -checked and run with it (ADR 0232); no existing program changed
+
+1124 runs: 769 emitted, 355 refused; 5548 of 5550 integer operations bounded, 1255 of 1347 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/table/certified.oro browser`
+- new source — `examples/table/certified.oro go`
+- new source — `examples/table/certified.oro java`
+- new source — `examples/table/certified.oro windows`

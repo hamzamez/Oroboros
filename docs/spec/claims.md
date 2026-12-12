@@ -30,7 +30,7 @@ says what a greatest element is, no other exceeds it and it is one of them, and 
 ## 1. What a claim is
 
 A claim is a formula the program states about its own values. It is **decided while compiling**: proven, or the program is refused. It
-never runs, chooses no representation (ADR 0150), and leaves nothing in what is emitted.
+never runs (but under `-checked`, §4), chooses no representation (ADR 0150), and leaves nothing in what is emitted.
 
 | written | claims |
 |---|---|
@@ -103,8 +103,20 @@ So a claim may be true and not proven. The refusal says it **does not follow**, 
 calls has its claims decided. A claim on an instance of a generic definition is decided at each.
 
 An operation's own domain is a claim the language makes for the program: an index inside its table, a divisor not 0, an arithmetic result
-inside the word where it must enter one ([integers.md](integers.md)). Under `-checked` one of these that is not proven is a check at run
-time, and the program stops where it fails; a claim the program states is never left to run.
+inside the word where it must enter one ([integers.md](integers.md)).
+
+**Under `-checked` every claim is proven, run or refused** ([ADR 0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)). One that is not proven, the
+program's or the language's, is computed where it is stated if it can be, and the program stops there where it is false, saying it. After it the claim is a fact, so what
+follows from it is proven. It can be computed where each quantifier is over `lo..hi` with both ends said, or a table's elements, and it speaks of no function of the logic.
+
+| under `-checked` | |
+|---|---|
+| `assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 8`, not proven | a loop over t, which stops the program at a 9 |
+| the same, proven | nothing |
+| `t[n]`, n not proven inside t | n compared with t's length |
+| `assert 1 == 2` | refused, as without |
+| `∀ k ∈ Int : …`, not proven | refused: *"it is of every integer, or of a set without end"* |
+| a claim of a `spec`, not proven | refused: *"it speaks of sum, a function of the logic"* |
 
 ## 5. Two lemmas the rules rest on
 
@@ -199,6 +211,6 @@ export fn same(a ∈ Array(0..255), b ∈ Array(0..255)) (Int) {
 
 ## 9. Deliberately not specified, or not built
 
-- **A claim checked at run time** because it was not proven: it would be an assertion, and the program says which it wants (ADR 0019).
+- **A claim checked at run time without being asked for**: a program that may stop is built with `-checked` (ADR 0019, ADR 0232).
 - **A spec of truth values**, and one applied under a quantifier to its variable (ADR 0230).
 - **Axioms of the program's.** A host's `ensure` is believed, with its evidence; nothing else is.

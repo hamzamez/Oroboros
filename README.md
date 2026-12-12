@@ -188,8 +188,9 @@ Next, set 2026-12-12, in the order each rests on the one before, each with the p
    `examples/logic/sum.oro`, and `examples/logic/horner.oro`, Horner's rule proven the value of the polynomial's powers.
 4. ~~The sort's guarantee, its comparison's laws proven~~ done 2026-12-12 ([ADR 0231](docs/decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md)):
    `sort.by` promises its result in order and asks that the comparison be one, `freq`'s words included; `examples/logic/lookup.oro`.
-5. A claim over a range, run as a loop under `-checked`.
-6. A pointer Windows keeps: TinyRetroPad's find and replace.
+5. ~~Claims the compiler cannot prove, checked while the program runs, with `-checked`~~ done 2026-12-12
+   ([ADR 0232](docs/decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)): `examples/table/certified.oro`, a sudoku whose answer is checked where it is given.
+6. ~~A pointer Windows keeps: TinyRetroPad's find and replace~~ was already done, 2026-11-30.
 
 The Go packages go on between them, each by a program that states the package's algebra as laws against Go.
 

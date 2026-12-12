@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"errors"
 	"fmt"
 	"math/big"
 	"os"
@@ -14,6 +15,7 @@ import (
 
 // Program is a program being staged for a target.
 type Program struct {
+	run     map[string]bool         // -checked: the claims found open when the program was staged before, run now (runclaim.go)
 	checked bool                    // -checked: an unproven operation traps at run time (ADR 0217 item 7: no loop is run by staging)
 	ran     map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish
 	*core.Resolved
@@ -633,17 +635,27 @@ var PlantUnknownSumPlain bool
 // Run is the program's run as a function: its entry point `main`, and on a target printed as LLVM IR the process's end after it
 // (ADR 0093), decided.
 func Run(tg *emit.Target, r *core.Resolved, checked bool, note func(string)) (*ir.Func, *ir.Legality, string, error) {
-	f, leg, entry, err := run(tg, r, checked, note, true)
-	if err != nil && byBlocks(tg) && !PlantGeneralVerdict { // the size dial never changes a verdict (general)
-		ir.ForgetBlocked(tg)
-		f, leg, entry, err = run(tg, r, checked, note, false)
-	}
+	var f *ir.Func
+	var leg *ir.Legality
+	var entry string
+	err := ran(checked, note, func(open map[string]bool) (err error) {
+		f, leg, entry, err = run(tg, r, checked, note, true, open)
+		var o *ir.OpenClaims
+		if err != nil && byBlocks(tg) && !PlantGeneralVerdict && !errors.As(err, &o) { // the size dial never changes a verdict (general)
+			ir.ForgetBlocked(tg)
+			f, leg, entry, err = run(tg, r, checked, note, false, open)
+		}
+		if err != nil && byBlocks(tg) {
+			ir.ForgetBlocked(tg)
+		}
+		return err
+	})
 	// the IR's name for the entry, `oro-main`, is the program's `main` in what it says (its claims, decided there)
 	err = renamed(err, "oro-main", "main")
 	return f, leg, entry, err
 }
 
-func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), general bool) (*ir.Func, *ir.Legality, string, error) {
+func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), general bool, open map[string]bool) (*ir.Func, *ir.Legality, string, error) {
 	entry := ""
 	for _, q := range r.Exports {
 		if q == "main" || strings.HasSuffix(q, ".main") {
@@ -672,7 +684,7 @@ func run(tg *emit.Target, r *core.Resolved, checked bool, note func(string), gen
 		return nil, nil, "", loading(err)
 	}
 	p := New(tg, r)
-	p.checked = checked
+	p.checked, p.run = checked, open
 	p.env = env
 	p.general = p.general && general
 	if entry == "" {
@@ -865,13 +877,22 @@ func (e *ev) paramNames(params []ir.V) []string {
 var PlantRefusalLineDropped bool
 
 // renamed is err said of `to` where it is of `from`: its subject, before `: ` or before its line, `, line N: `.
+// toldAs is an error said in other words, and still the error it is.
+type toldAs struct {
+	msg string
+	err error
+}
+
+func (t *toldAs) Error() string { return t.msg }
+func (t *toldAs) Unwrap() error { return t.err }
+
 func renamed(err error, from, to string) error {
 	if err == nil {
 		return nil
 	}
 	msg := err.Error()
 	if strings.HasPrefix(msg, from+": ") || strings.HasPrefix(msg, from+", line ") {
-		return fmt.Errorf("%s%s", to, msg[len(from):])
+		return &toldAs{to + msg[len(from):], err}
 	}
 	return err
 }

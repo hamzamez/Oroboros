@@ -123,6 +123,11 @@ type (
 		// Said is the place as the statement wrote it, for a refusal (the book's finding 313): the syntax's variables have no names
 		Said string
 	}
+	// Native is a value the evaluator computes by F, standing in a tree it writes itself (runclaim.go)
+	Native struct {
+		jump
+		F func(*ev, *env) Val
+	}
 	Ignore struct {
 		jump
 		X Exp

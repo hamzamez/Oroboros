@@ -96,6 +96,13 @@ type ev struct {
 	proving   string       // the lemma whose proof is being read, and its parameters there (lemma.go)
 	provingAt []Val
 	given_    bool                // a definition's body at unknowns: what it owes is its calls'
+	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
+	owesBody  bool                // and its body's claims are owed there, all of them (whole),
+	believed  bool                // and taken at a call of it
+	owning    bool                // a table's own elements are being stated (ownElements),
+	saidElems map[ir.V]bool       // and these tables' are, at the head
+	assuming  bool                // a formula being made is assumed, not owed (elems: logic.go)
+	byCode    *coded              // a claim being proven at its elements, its calls run (element.go)
 	theorem   bool                // what is assumed now is proven elsewhere in the program (ir.Claim.Theorem)
 	unkMod    string              // the module a target definition at its unknowns names its sets in
 	names     map[ir.V]*core.Term // how a message shows a value
@@ -405,8 +412,66 @@ func (e *ev) fill(b tab, n Val, f Val) tab {
 	for _, r := range res {
 		out.cols = append(out.cols, dyn{r})
 	}
+	e.filled(out, n, f)
 	return out
 }
+
+// filled states what a rule's loop leaves: b[k] = f(k) for k ∈ 0..n - 1, its meaning, which a table made whole says of itself (OTabulate) and a buffer's
+// loop said only where f is affine in k (rows-2026-12-06). Where f reads a table: `var a := array { t[k] : … }` did not give a[i] == t[i]
+// (preorderlaw-2026-12-12). A theorem of the compiler's own loop. PlantFillUnstated.
+func (e *ev) filled(b tab, n, f Val) {
+	if PlantFillUnstated || e.logic != nil || e.cur.closed || e.prog.normal {
+		return
+	}
+	p, args, _ := e.formula(func() Val {
+		k := term{&ir.Expr{K: ir.EVar, X: "k"}}
+		dom := ir.All(ir.Cmp("le", ir.Const(0), k.x), ir.Cmp("lt", k.x, e.termOf(n)))
+		return prop{&ir.Prop{K: ir.PForall, X: "k", Subs: []*ir.Prop{dom, e.propOf(e.logicCompare("eq", e.elementAt(b, k), e.fillAt(f, k)))}}}
+	})
+	if p == nil || len(p.Subs) != 2 || !ir.ReadsTable(p.Subs[1], "k") {
+		return
+	}
+	defer func(was bool) { e.theorem = was }(e.theorem)
+	e.theorem = true
+	e.assumeThat(p, args, "#filled")
+}
+
+// fillAt is the element f gives at k: a rule's, or the loop's own, under its two variables.
+func (e *ev) fillAt(f, k Val) Val {
+	if c, ok := f.(clo); ok && len(c.lam.Params) == 2 {
+		return e.eval(c.lam.Body, &env{[]Val{k, absent{}}, c.env})
+	}
+	return e.apply(f, []Val{k})
+}
+
+// filledLoop is filled of the loop D writes for a `var`'s rule (core's localBinder): #i from 0 while #i < n, b[#i] := f(#i).
+func (e *ev) filledLoop(t Loop, en *env, v Val) {
+	if len(t.Params) != 2 || t.Params[0] != "#i" || e.logic != nil || e.cur.closed {
+		return
+	}
+	b, ok := v.(tab)
+	if !ok {
+		return
+	}
+	i, ok := t.Body.(If)
+	if !ok {
+		return
+	}
+	c, ok1 := i.C.(App)
+	a, ok2 := i.B.(Again)
+	if !ok1 || !ok2 || len(c.Args) != 2 || len(a.Args) != 2 {
+		return
+	}
+	set, ok := a.Args[1].(App)
+	if !ok || len(set.Args) != 3 {
+		return
+	}
+	n := e.eval(c.Args[1], &env{[]Val{absent{}, absent{}}, en})
+	e.filled(b, n, clo{lam: Lam{Params: []string{"#i", "#b"}, Body: set.Args[2]}, env: en})
+}
+
+// PlantFillUnstated says nothing of what a rule's loop leaves (TestAVarBeginsAsItsRule).
+var PlantFillUnstated bool
 
 // freeze is a buffer's table, read and no more written.
 func (e *ev) freeze(b tab) tab {
@@ -778,7 +843,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 	case If:
 		return e.branch(e.eval(t.C, en), func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) })
 	case Loop:
-		return e.loop(t, en)
+		v := e.loop(t, en)
+		e.filledLoop(t, en, v)
+		return v
 	case Again:
 		e.refuse("`again` is a jump, and stands only in a tail")
 	case Rec:
@@ -1338,7 +1405,15 @@ func (e *ev) global(n string) Val {
 		}
 		return glob{n}
 	}
+	if n == "elems" && e.p.Defs[n] == nil { // a set former's argument, whose names no module resolved
+		n = core.ElemsName
+	}
 	switch n {
+	case core.ElemsName:
+		if e.logic == nil {
+			e.refuse("elems(t) is the set of t's elements, and stands in a claim: in a computation a set has no representation (ADR 0049)")
+		}
+		return glob{n}
 	case core.QedName, core.QuoName, "inf", "sup", "..", "array", "map", "table", "len", "alloc", "abandon":
 		return glob{n}
 	case "+inf", "-inf": // a quantifier's open end, ℕ's +inf (core.quantifierSet), which the logic reads (openEnd)
@@ -1660,6 +1735,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 	if len(as) == 1 && e.sortOf(f) == "string" && !PlantStringIndexed {
 		e.refuse("an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)")
 	}
+	if v, ok := e.ran(f, as); ok {
+		return v
+	}
 	switch f := f.(type) {
 	case choice:
 		return e.branch(f.c, func() Val { return e.apply(f.a, as) }, func() Val { return e.apply(f.b, as) })
@@ -1670,6 +1748,15 @@ func (e *ev) apply(f Val, as []Val) Val {
 		e.depth++
 		if e.depth > 5000 { // said by what is applied again and again, as written
 			e.refuse("staging does not end: the depth limit, applying %s", e.nameOf(f))
+		}
+		believed := e.believed
+		if f.given && !PlantArgumentBelieved { // a call's own function, whose claims are the call's
+			e.believed = false
+			defer func() { e.believed = believed }()
+		}
+		now := e.believed
+		if f.domT != nil && e.logic == nil && !believed {
+			e.owesElements(f.domOf, f.domParam, f.domT, as)
 		}
 		if f.dom != nil && e.logic == nil {
 			as = append([]Val(nil), as...)
@@ -1694,7 +1781,11 @@ func (e *ev) apply(f Val, as []Val) Val {
 			if k, ok := e.keptCall(f.def, as); ok {
 				v = k
 			} else {
+				if e.logic == nil && !e.takes() && e.prog.takesFunction(f.def) && e.prog.whole(f.def) {
+					e.believed = true
+				}
 				v = e.blockOf(f.def, as, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })
+				e.believed = now
 			}
 			e.defs--
 		} else {

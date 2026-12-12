@@ -32,7 +32,7 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 	}{
 		{"../examples/case/calendar.oro", &eval.PlantUncanonical, "PlantUncanonical"},
 		{"../examples/errors/ignore.oro", &ir.PlantPiKept, "PlantPiKept"},
-		{"../examples/map/words.oro", &ir.PlantSameUnread, "PlantSameUnread"},
+		{"testdata/pass/words.oro", &ir.PlantSameUnread, "PlantSameUnread"},
 	}
 	// holds says every function of src's file is its text's print, or why not
 	holds := func(src string) error {

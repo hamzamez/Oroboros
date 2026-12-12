@@ -120,13 +120,13 @@ func GenRun(v0 int) int {
 	var v121 int
 	for ; ; v122 = (v122 + 1) {
 		if (v122 >= len(v118)) {
-			var v129 int
+			var v135 int
 			if (v122 >= len(v119)) {
-				v129 = 0
+				v135 = 0
 			} else {
-				v129 = -1
+				v135 = -1
 			}
-			v121 = v129
+			v121 = v135
 			break
 		}
 		if (v122 >= len(v119)) {
@@ -136,84 +136,84 @@ func GenRun(v0 int) int {
 		if (int(v118[v122]) == int(v119[v122])) {
 			continue
 		}
-		var v157 int
+		var v163 int
 		if (int(v118[v122]) < int(v119[v122])) {
-			v157 = -1
+			v163 = -1
 		} else {
-			v157 = 1
+			v163 = 1
 		}
-		v121 = v157
+		v121 = v163
 		break
 	}
-	v165 := (v0 & 3)
-	v167 := (v0 % 3)
-	v169 := (v0 & 1)
-	var v172 int = 0
-	var v171 int
-	for ; ; v172 = (v172 + 1) {
-		if (v172 >= 3) {
-			var v178 int
-			if (v172 >= 3) {
-				v178 = 0
+	v171 := (v0 & 3)
+	v173 := (v0 % 3)
+	v175 := (v0 & 1)
+	var v178 int = 0
+	var v177 int
+	for ; ; v178 = (v178 + 1) {
+		if (v178 >= 3) {
+			var v190 int
+			if (v178 >= 3) {
+				v190 = 0
 			} else {
-				v178 = -1
+				v190 = -1
 			}
-			v171 = v178
+			v177 = v190
 			break
 		}
-		if (v172 >= 3) {
-			v171 = 1
+		if (v178 >= 3) {
+			v177 = 1
 			break
 		}
-		v190 := []byte{byte(v165), 2, byte(v167)}
-		v194 := []byte{byte(v169), 2, 1}
-		if (int(v190[v172]) == int(v194[v172])) {
+		v202 := []byte{byte(v171), 2, byte(v173)}
+		v206 := []byte{byte(v175), 2, 1}
+		if (int(v202[v178]) == int(v206[v178])) {
 			continue
 		}
-		v204 := []byte{byte(v165), 2, byte(v167)}
-		v208 := []byte{byte(v169), 2, 1}
-		var v211 int
-		if (int(v204[v172]) < int(v208[v172])) {
-			v211 = -1
+		v216 := []byte{byte(v171), 2, byte(v173)}
+		v220 := []byte{byte(v175), 2, 1}
+		var v223 int
+		if (int(v216[v178]) < int(v220[v178])) {
+			v223 = -1
 		} else {
-			v211 = 1
+			v223 = 1
 		}
-		v171 = v211
+		v177 = v223
 		break
 	}
-	v219 := (2 * v0)
-	v224 := ((3 * v0) + (v0 & 1))
-	var v227 int = 0
-	var v226 int
-	for ; ; v227 = (v227 + 1) {
-		if (v227 >= 4) {
-			var v233 int
-			if (v227 >= 4) {
-				v233 = 0
+	v231 := (2 * v0)
+	v236 := ((3 * v0) + (v0 & 1))
+	var v239 int = 0
+	var v238 int
+	for ; ; v239 = (v239 + 1) {
+		if (v239 >= 4) {
+			var v251 int
+			if (v239 >= 4) {
+				v251 = 0
 			} else {
-				v233 = -1
+				v251 = -1
 			}
-			v226 = v233
+			v238 = v251
 			break
 		}
-		if (v227 >= 4) {
-			v226 = 1
+		if (v239 >= 4) {
+			v238 = 1
 			break
 		}
-		v246 := []byte{0, byte(v0), byte(v219), byte(v224)}
-		if ((v227 * v0) == int(v246[v227])) {
+		v264 := []byte{0, byte(v0), byte(v231), byte(v236)}
+		if ((v239 * v0) == int(v264[v239])) {
 			continue
 		}
-		v257 := []byte{0, byte(v0), byte(v219), byte(v224)}
-		var v260 int
-		if ((v227 * v0) < int(v257[v227])) {
-			v260 = -1
+		v275 := []byte{0, byte(v0), byte(v231), byte(v236)}
+		var v278 int
+		if ((v239 * v0) < int(v275[v239])) {
+			v278 = -1
 		} else {
-			v260 = 1
+			v278 = 1
 		}
-		v226 = v260
+		v238 = v278
 		break
 	}
-	return ((((int(strings.Compare(v3, v64)) + 1) + (3 * (v121 + 1))) + (9 * (v171 + 1))) + (27 * (v226 + 1)))
+	return ((((int(strings.Compare(v3, v64)) + 1) + (3 * (v121 + 1))) + (9 * (v177 + 1))) + (27 * (v238 + 1)))
 }
 

@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 155 planted faults, registered so that a memo can key on the active ones.
+// 167 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentUnequal":            &PlantAbsentUnequal,
@@ -17,6 +17,7 @@ func init() {
 		"PlantAnyIsUnstated":            &PlantAnyIsUnstated,
 		"PlantAppendResultUnbound":      &PlantAppendResultUnbound,
 		"PlantArgPurityUnowed":          &PlantArgPurityUnowed,
+		"PlantArgumentBelieved":         &PlantArgumentBelieved,
 		"PlantArgumentUnplaced":         &PlantArgumentUnplaced,
 		"PlantArithAnyKind":             &PlantArithAnyKind,
 		"PlantArmConstantTested":        &PlantArmConstantTested,
@@ -25,8 +26,10 @@ func init() {
 		"PlantAscribedConstantUnread":   &PlantAscribedConstantUnread,
 		"PlantAssertUnwritten":          &PlantAssertUnwritten,
 		"PlantBeforeAlways":             &PlantBeforeAlways,
+		"PlantBelievedWhole":            &PlantBelievedWhole,
 		"PlantBinderMarkUnread":         &PlantBinderMarkUnread,
 		"PlantBinderSetUnbound":         &PlantBinderSetUnbound,
+		"PlantBodyProvenEachCall":       &PlantBodyProvenEachCall,
 		"PlantBorrowUnowned":            &PlantBorrowUnowned,
 		"PlantBoundNameOfPhiOnly":       &PlantBoundNameOfPhiOnly,
 		"PlantBoxTakesAnyTable":         &PlantBoxTakesAnyTable,
@@ -41,6 +44,9 @@ func init() {
 		"PlantChoiceOfPlainTestOnly":    &PlantChoiceOfPlainTestOnly,
 		"PlantChoiceOfTruthKept":        &PlantChoiceOfTruthKept,
 		"PlantChoicesApart":             &PlantChoicesApart,
+		"PlantClaimCallsUnrun":          &PlantClaimCallsUnrun,
+		"PlantClaimEffectRun":           &PlantClaimEffectRun,
+		"PlantClaimHalfProven":          &PlantClaimHalfProven,
 		"PlantClaimSaidAsParameter":     &PlantClaimSaidAsParameter,
 		"PlantClaimUnsaid":              &PlantClaimUnsaid,
 		"PlantClaimWriteTaken":          &PlantClaimWriteTaken,
@@ -55,6 +61,8 @@ func init() {
 		"PlantDiscardedChoiceJoined":    &PlantDiscardedChoiceJoined,
 		"PlantDomainUnsaid":             &PlantDomainUnsaid,
 		"PlantElementClaimUnowed":       &PlantElementClaimUnowed,
+		"PlantElementsUnstated":         &PlantElementsUnstated,
+		"PlantElemsDomainUnowed":        &PlantElemsDomainUnowed,
 		"PlantElemsUnassumed":           &PlantElemsUnassumed,
 		"PlantEmptyRangeEnd":            &PlantEmptyRangeEnd,
 		"PlantEntriesTwoSorts":          &PlantEntriesTwoSorts,
@@ -64,6 +72,7 @@ func init() {
 		"PlantFactoredClaimsOwed":       &PlantFactoredClaimsOwed,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
 		"PlantFieldUnsaid":              &PlantFieldUnsaid,
+		"PlantFillUnstated":             &PlantFillUnstated,
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
@@ -78,10 +87,12 @@ func init() {
 		"PlantImpureArrowUndecided":     &PlantImpureArrowUndecided,
 		"PlantInductionUngrounded":      &PlantInductionUngrounded,
 		"PlantInstanceUnsaid":           &PlantInstanceUnsaid,
+		"PlantInvariantEachCall":        &PlantInvariantEachCall,
 		"PlantJoinGuardsAtCondition":    &PlantJoinGuardsAtCondition,
 		"PlantKeptPlaceAnywhere":        &PlantKeptPlaceAnywhere,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLineUnread":               &PlantLineUnread,
+		"PlantLiteralByIndex":           &PlantLiteralByIndex,
 		"PlantLiteralCore":              &PlantLiteralCore,
 		"PlantLoadingUnfiled":           &PlantLoadingUnfiled,
 		"PlantLoopNeverRun":             &PlantLoopNeverRun,
@@ -113,6 +124,7 @@ func init() {
 		"PlantPredicateKept":            &PlantPredicateKept,
 		"PlantPrimeIsBefore":            &PlantPrimeIsBefore,
 		"PlantProgramTableUnboxed":      &PlantProgramTableUnboxed,
+		"PlantPromiseWhole":             &PlantPromiseWhole,
 		"PlantRangeAsPair":              &PlantRangeAsPair,
 		"PlantRangeByName":              &PlantRangeByName,
 		"PlantRangeUnowed":              &PlantRangeUnowed,

@@ -24,6 +24,8 @@ type Program struct {
 	specs      map[string]*ir.Spec // the logic's functions, each with its equation (lemma.go)
 	inProof    map[string]bool     // the lemmas being proven
 	speaks     map[string]bool     // whether a definition speaks of one
+	wholes     map[string]bool     // the definitions proven whole, their bodies' claims with them (element.go)
+	owing      bool                // one is being
 	tags       map[string]string
 	tagOf      map[*core.Term]string
 	env        *core.Env

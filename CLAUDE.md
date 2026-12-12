@@ -163,7 +163,8 @@ restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search 
 program"; "I agree, that is the plan"), a linear extension of dependence, each item's program written first: 1. ~~a separation inside a
 former~~ done (ADR 0228, [lift](gauntlet/results/lift-2026-12-12.md), `examples/table/sudoku.oro`; 1b ~~a table inside a table~~ done, [nested](gauntlet/results/nested-2026-12-12.md): its cells' range and its rows' length known, and a wrong answer fixed); 2. ~~replacement `set { e : x ∈ S }`, and a
 static set claimed by a definition's own binder~~ done (ADR 0229, [image](gauntlet/results/image-2026-12-12.md), `examples/num/cash.oro`; D(k, R) is its definition, F64's has its variable in an exponent); 3. ~~`spec` and recursive `lemma` (ADR 0145 L3, L4)~~ done (ADR 0230,
-[lemma](gauntlet/results/lemma-2026-12-12.md), `examples/logic/sum.oro` and `horner.oro`; a spec of truth values not built); 4. `sort.by`'s `ensure` (ADR 0181), `freq`'s law proven first; 5. `-checked`'s bounded
+[lemma](gauntlet/results/lemma-2026-12-12.md), `examples/logic/sum.oro` and `horner.oro`; a spec of truth values not built); 4. ~~`sort.by`'s `ensure` (ADR 0181), `freq`'s law proven first~~ done (ADR 0231,
+[preorderlaw](gauntlet/results/preorderlaw-2026-12-12.md), `examples/logic/lookup.oro`; a permutation, and stability, not promised); 5. `-checked`'s bounded
 ∀ as a loop (L6): the sudoku's checker; 6. P4, the mode `kept`: TinyRetroPad's find and replace. Go's packages between them, where they
 exercise the item in hand. The plain JVM kept until Android's first program runs; a union of two sorts waits (set-aside-2026-12-12).
 
@@ -1102,16 +1103,16 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,456 of 5,458**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,548 of 5,550**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,252 of 1,332** loops proven to terminate (size-change termination); 5,364 of 5,366 and 1,232 of 1,312 before `sum` and `horner` joined the corpus (2026-12-12); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
+  **1,255 of 1,347** loops proven to terminate (size-change termination); 5,456 of 5,458 and 1,252 of 1,332 before `lookup` joined and `sort.by` was proven (2026-12-12); 5,364 of 5,366 and 1,232 of 1,312 before `sum` and `horner` joined the corpus (2026-12-12); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
   `node` target's compiles left the corpus (ADR 0223, nodearchive-2026-12-11). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
-  14,349 and 2,128 of 2,446. The 80 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
+  14,349 and 2,128 of 2,446. The 92 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
   measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 10 `words`' scans and map; 7
   `freq`'s; 8 the probes of the language's map on windows (`twosum`, `collatz`, G3's and G4's); 10 windows `os` and `io`
-  cell loops and 4 Go `os` reads, whose progress is a count the host returns; 4 binary search's, whose measure hi − lo
-  shrinks from both ends; 8 msort's (`examples/logic/msort.oro`, four targets), its width doubled to at most n and its
+  cell loops and 4 Go `os` reads, whose progress is a count the host returns; 8 binary search's (`bsearch`, `lookup`), whose measure hi − lo
+  shrinks from both ends; 16 the merge sort's (`examples/logic/msort.oro` and `lookup`'s, four targets), its width doubled to at most n and its
   run position moved to the next run's end, measures size-change termination does not see; 2 `pe`'s; TinyRetroPad's message loop, whose end is Windows'; and 5 others (`shape`, `sieve-js`,
   `factorials`, `inz`'s `decimal`, `u128`). A program refused counts the entry points decided before its refusal. Both counts are pinned by `cmd/check`.
 - **Host APIs** (surveys, declarable / usable): Go 88.2% / 61.0% (87.8% / 60.5% before a Go array was a table of a fixed length, fixedtable-2026-12-09), the JVM 81.6% / 61.0% (81.4% / 60.9% before a variadic was its array, jvmthrows-2026-12-11), Win32 91.2%
@@ -1634,6 +1635,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A separation inside a former is its predicate lifted, F({x ∈ S : φ}) = {y ∈ F(S) : F̂(φ)(y)}: φ at a component, under its tag, ∀ over a table's elements; the base S is what a representation is chosen from, the claim a conjunct of the header's; a map's and a constructor's own refused; completes 0061 item 1 | [0228](docs/decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md) |
 | A replacement is a separation of the least set that holds its image, {e : x̄ ∈ S̄} = {y ∈ B : ∃ x̄ ∈ S̄ : y = e}: a shifted range its range, a·x + c its hull and a divisibility with no ∃, ÷ d its grid; a quantifier's set a set position; membership a test where the formula runs; builds 0061 item 2 | [0229](docs/decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md) |
 | A spec is a symbol of the logic with its defining equation, taken two deep, and a lemma a definition never run: proven once at unknowns, its conclusion owed at the end of each case, used by `assert L(ā)`, the rule of a call; each mention of itself owed at a smaller argument of one integer parameter; products expanded into monomials; builds 0145 L3 and L4 | [0230](docs/decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md) |
+| A sort owes an order of its table's own elements, `c ∈ order.Preorder(elems(t))`, and promises them in it: `elems(t)` t's image, owed along t's indices and assumed as a predicate; a claim that calls a function with a loop proven at its elements, the call run in the proof's own region; a body that takes a function, or states an invariant under a promise, proven once and stored by its text; the prover's facts chosen by counterexample; completes 0177 and 0181 | [0231](docs/decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md) |
 
 ## Build commands
 

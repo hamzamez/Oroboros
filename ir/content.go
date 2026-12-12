@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"oroboros/core"
 	"oroboros/presburger"
 )
 
@@ -27,9 +28,12 @@ func (q *query) contents() bool {
 			rs = append(rs, x.reads[n])
 		}
 	}
-	if len(rs) > 60 {
+	// PAST SO MANY READS nothing more is read; at the last attempt more, and those there are are compared first, t[i] and t[j] one value where i = j: a claim
+	// was refused by values that gave t two at one index (preorderlaw-2026-12-12). PlantPlacesFew.
+	if len(rs) > 60 && x.places() == 24 {
 		return false
 	}
+	full := len(rs) > 240
 	syms := q.symbols()
 	old := q.early
 	if q.round < 2 {
@@ -74,6 +78,9 @@ func (q *query) contents() bool {
 				presburger.EqF(presburger.Var(a.q).Add(presburger.Var(b.q), -1)), presburger.EqF(presburger.Var(a.r).Add(presburger.Var(b.r), -1)))))
 		}
 	}
+	if full {
+		return false
+	}
 	for _, s := range x.sch {
 		if x.Trace != nil && q.seen["?"+s.proxy] {
 			var rt []V
@@ -82,12 +89,17 @@ func (q *query) contents() bool {
 			}
 			x.Trace(fmt.Sprint("SCH ", s.proxy, " ", s.x, " args ", s.args, " reads of ", rt, " at ", x.matching(s, rs, syms, old, q.seen)))
 		}
+		// OF PAIRS, ∀ p ∀ q, is for a claim: a candidate of the invariants' search is a bound of one value, asked by the thousand, and `r` in order is
+		// a fact of every two of its elements (a sort's promise kept in scope made freq 2.3 times slower to compile). PlantPairsSearched.
+		if x.quick && !PlantPairsSearched && nested(s.body) {
+			continue
+		}
 		if !q.seen["?"+s.proxy] || x.lawSchema(s) { // a licensed comparator's law: the rank makes its instances needless
 			continue
 		}
 		for _, i := range x.matching(s, rs, syms, old, q.seen) {
 			k := s.proxy + "@" + i.String()
-			if q.read[k] || len(q.hyps) > 600 {
+			if q.read[k] || len(q.hyps) > q.x.pool() {
 				continue
 			}
 			q.read[k] = true
@@ -105,7 +117,7 @@ func (x *prover) indices(rs []*read, syms []sym, seen map[string]bool) []presbur
 	var out []presburger.Lin
 	had := map[string]bool{}
 	add := func(l presburger.Lin) {
-		if k := l.String(); !had[k] && len(out) < 24 {
+		if k := l.String(); !had[k] && len(out) < x.places() {
 			had[k] = true
 			out = append(out, l)
 		}
@@ -420,7 +432,7 @@ func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger
 	f := e.X
 	for _, a := range e.Args {
 		// A SPEC OF A TABLE is a function for each table: sum(t, i) and sum(t, j) are one value where i = j, and t is one (ADR 0230)
-		if e.Spec != nil && a.K == EArg && !isZ(x.f.Types[args[a.I]]) && !PlantSpecTableIncongruent {
+		if (e.Spec != nil || e.X == core.ElemsName) && a.K == EArg && !isZ(x.f.Types[args[a.I]]) && !PlantSpecTableIncongruent {
 			f += "|" + x.valueName(args[a.I])
 			continue
 		}
@@ -459,8 +471,17 @@ func (q *query) symbols() []sym {
 			ns, out = append(ns, n), append(out, x.syms[n])
 		}
 	}
+	// of each function so many; of a comparator read through its rank the rank's are what decides, and its own cost (the sort's proof 7.5 s with all of
+	// them compared, 2.9 s with the first few)
+	of := map[string]int{}
 	for i, a := range ns {
-		for j := 0; j < i && i < 24; j++ {
+		f := x.syms[a].f
+		nth, most := of[f], x.places()
+		of[f]++
+		if r := x.ranks[f]; r != nil && r.ok {
+			most = 8
+		}
+		for j := 0; j < i && nth < most; j++ {
 			b := ns[j]
 			s, t := x.syms[a], x.syms[b]
 			if s.f != t.f || len(s.as) != len(t.as) || q.read[a+"="+b] {
@@ -503,9 +524,13 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	// A READ AT AN OFFSET, a(c + x) or a(x − c): the instance a read a(t) asks for is x := t − c or t + c, Bradley and Manna's
 	// fragment with its offsets, each still a term of the read set's. Only x := t was made, so a host's claim on a segment
 	// lent at b[4:7], b'(4 + i) == s(i), never met b(4) (TestTwoSegmentsOfOneBuffer). PlantOffsetUninstantiated.
+	//
+	// AND AT A MULTIPLE, a(k·x + c), a table of pairs' at 2·x and 2·x + 1: an index is an affine function of x, and the instances a read a(t) asks for are
+	// its solutions, x := (t − c) / k where k divides every part of t − c, none where it does not. A fact about every row said nothing of a
+	// row chosen, ∀ i : sp[i][0] <= sp[i][1] at u (preorderlaw-2026-12-12). PlantStrideUninstantiated.
 	type offset struct {
-		c    *Expr
-		sign int64
+		k int64
+		c *Expr
 	}
 	offs := map[V][]offset{}
 	fs := map[string]map[int]bool{}
@@ -523,17 +548,8 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 				if e.L.K == EArg {
 					t := x.rep(s.args[e.L.I])
 					tables[t] = true
-					if r := e.R; (r.K == EAdd || r.K == ESub) && !PlantOffsetUninstantiated {
-						switch {
-						case r.R.K == EVar && r.R.X == s.x && !mentions(r.L) && r.K == EAdd: // c + x
-							offs[t] = append(offs[t], offset{r.L, 1})
-						case r.L.K == EVar && r.L.X == s.x && !mentions(r.R): // x + c, x − c
-							sign := int64(1)
-							if r.K == ESub {
-								sign = -1
-							}
-							offs[t] = append(offs[t], offset{r.R, sign})
-						}
+					if k, c, ok := e.R.affine(s.x); ok && (k != 1 || c != nil) && !PlantOffsetUninstantiated && !(PlantStrideUninstantiated && k != 1 && k != -1) {
+						offs[t] = append(offs[t], offset{k, c})
 					}
 				} else {
 					other = true
@@ -575,7 +591,7 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	var out []presburger.Lin
 	had := map[string]bool{}
 	add := func(l presburger.Lin) {
-		if k := l.String(); !had[k] && len(out) < 24 {
+		if k := l.String(); !had[k] && len(out) < x.places() {
 			had[k] = true
 			out = append(out, l)
 		}
@@ -609,8 +625,16 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		if tables[r.t] {
 			add(r.i)
 			for _, o := range offs[r.t] {
-				if cs := x.term(o.c, s.args, s.env); len(cs) == 1 && len(cs[0].when) == 0 && len(cs[0].ex) == 0 {
-					add(r.i.Add(cs[0].l, -o.sign))
+				at := r.i
+				if o.c != nil {
+					cs := x.term(o.c, s.args, s.env)
+					if len(cs) != 1 || len(cs[0].when) > 0 || len(cs[0].ex) > 0 {
+						continue
+					}
+					at = at.Add(cs[0].l, -1)
+				}
+				if l, ok := divided(at, o.k); ok {
+					add(l)
 				}
 			}
 		}
@@ -726,13 +750,113 @@ func (e *Expr) mentions(v string) bool {
 	return false
 }
 
+// affine is e as k·x + c, k a constant other than 0 and c of no x, nil for 0.
+func (e *Expr) affine(x string) (k int64, c *Expr, ok bool) {
+	if e == nil {
+		return 0, nil, false
+	}
+	if !e.mentions(x) {
+		return 0, e, true
+	}
+	sum := func(l, r *Expr, op ExprKind) *Expr {
+		switch {
+		case r == nil:
+			return l
+		case l == nil && op == EAdd:
+			return r
+		case l == nil:
+			l = Const(0)
+		}
+		return Binary(op, l, r)
+	}
+	switch e.K {
+	case EVar:
+		return 1, nil, true
+	case EAdd, ESub:
+		i, a, ok1 := e.L.affine(x)
+		j, b, ok2 := e.R.affine(x)
+		if e.K == ESub {
+			j = -j
+		}
+		return i + j, sum(a, b, e.K), ok1 && ok2 && i+j != 0
+	case EMul:
+		l, r := e.L, e.R
+		if r.K == EConst {
+			l, r = r, l
+		}
+		if l.K != EConst || !l.N.IsInt64() || l.N.Sign() == 0 || l.N.BitLen() > 20 {
+			return 0, nil, false
+		}
+		i, a, ok := r.affine(x)
+		if a != nil {
+			a = Binary(EMul, l, a)
+		}
+		return i * l.N.Int64(), a, ok && i > -1<<20 && i < 1<<20
+	}
+	return 0, nil, false
+}
+
+// divided is l / k where k divides every coefficient of l and its constant.
+func divided(l presburger.Lin, k int64) (presburger.Lin, bool) {
+	if k == 1 {
+		return l, true
+	}
+	q, r := new(big.Int).QuoRem(presburger.KOf(l), big.NewInt(k), new(big.Int))
+	if r.Sign() != 0 {
+		return l, false
+	}
+	out := presburger.ConstBig(q)
+	for v, c := range l.Coef {
+		if c%k != 0 {
+			return l, false
+		}
+		out = out.Add(presburger.Var(v), c/k)
+	}
+	return out, true
+}
+
+// PlantStrideUninstantiated instantiates nothing at a read of an index that is a multiple of the variable (TestAFactOfEveryRowIsOfARow).
+var PlantStrideUninstantiated bool
+
 // PlantOffsetUninstantiated instantiates a quantified hypothesis read at an offset only at the read indices themselves
 // (TestTwoSegmentsOfOneBuffer's claim on what is handed back).
 var PlantOffsetUninstantiated bool
 
-// PlantConstantIndicesUnread instantiates a ∀ over a table of constants only at the indices read (TestTinyRetroPadLoadsAFile).
+// PlantConstantIndicesUnread instantiates a ∀ over a table of constants only at the indices read (TestEveryConstantIsTried).
 var PlantConstantIndicesUnread bool
 
 // PlantArmConstantsUnread reads a table of constants' indices before a join's arms are found, as before
 // (TestAJoinsConstantArmIsReadAtItsIndices).
 var PlantArmConstantsUnread bool
+
+// places is how many indices a ∀ is instantiated at: at the last attempt more, where what is asked of the instances is chosen. Cut at 24, what was left out
+// hung on the order of their names, so a claim proven alone was refused after another (preorderlaw-2026-12-12). PlantPlacesFew.
+func (x *prover) places() int {
+	if x.final && !x.quick && !PlantPlacesFew {
+		return 96
+	}
+	return 24
+}
+
+// PlantPlacesFew instantiates a ∀ at 24 indices at every attempt (TestAClaimMayCallWhatLoops).
+var PlantPlacesFew bool
+
+// PoolBound is how many facts a claim's decision gathers at most, where what is asked of them is chosen (presburger's Lazily); 600 where all are asked;
+// and 300 of a candidate of the invariants' search, of which there are thousands, each a small question.
+var PoolBound = 4000
+
+func (x *prover) pool() int {
+	switch {
+	case x.quick:
+		return 300
+	case x.final && !PlantNoLazy:
+		return PoolBound
+	}
+	return 600
+}
+
+// PlantPairsSearched gives the invariants' search the facts of pairs (TestACallHasASortsPromise).
+var PlantPairsSearched bool
+
+// nested is whether p is a quantified formula itself.
+func nested(p *Prop) bool { return p != nil && (p.K == PForall || p.K == PExists) }

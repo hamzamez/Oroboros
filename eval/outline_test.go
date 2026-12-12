@@ -214,8 +214,9 @@ func TestATableOfConstantsIsStaticData(t *testing.T) {
 	}
 	ir.PlantGlobalFactsDeclared = true
 	defer func() { ir.PlantGlobalFactsDeclared = false }()
-	if _, err := compileWith("go", "../docs/book/code/claims/max.oro", "", "a", false, nil); err == nil {
-		t.Error("PlantGlobalFactsDeclared: max.oro is still proven, so this test cannot see the fault")
+	// what a call owes of a literal table: its body's own claims are proven where the definition is (ADR 0231), as max.oro's are
+	if _, err := compileWith("go", "../examples/logic/sum.oro", "", "a", false, nil); err == nil {
+		t.Error("PlantGlobalFactsDeclared: sum.oro is still proven, so this test cannot see the fault")
 	}
 }
 

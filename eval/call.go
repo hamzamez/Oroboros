@@ -737,6 +737,10 @@ func (e *ev) prim(name string, as []Val) Val {
 	if e.logic != nil {
 		return e.logicPrim(name, as)
 	}
+	if ts := e.arrowDom[name]; ts != nil {
+		q := strings.TrimPrefix(name, "#arrow:")
+		e.owesElements(q, q, ts, as)
+	}
 	name = e.byBuffer(name, as)
 	p, known := e.tg.Prims[name]
 	// A SPEC IS THE LOGIC'S (ADR 0200 item 1): a symbol with no body, computed by nothing, standing in a `where`, an `ensure` or

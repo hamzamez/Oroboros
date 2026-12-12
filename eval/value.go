@@ -58,7 +58,11 @@ type (
 		said map[string]string
 		// dom is the arrow a definition's parameter binds it at, `g ∈ fn(x ∈ 0..9) (Int)`: each argument's set, "" where it
 		// says nothing, owed where the λ is applied (id_T ∘ f ∘ id_S), said as domOf's parameter domParam
-		dom             []string
+		dom []string
+		// given says it is the function a call gave a definition's arrow (element.go, whole)
+		given bool
+		// domT is, of each argument, the table whose elements it is one of, `c ∈ fn(u ∈ elems(t), …)`, nil where its set is another
+		domT            []Val
 		domOf, domParam string
 	}
 	// part is a primitive or a definition applied to some of its arguments.

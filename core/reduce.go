@@ -292,13 +292,17 @@ const (
 	IffName     = "#iff"
 )
 
+// ElemsName is THE SET OF A TABLE'S ELEMENTS, elems(t) = {t[k] : k ∈ 0..len(t) - 1}, t's image (j.md §2.4, ADR 0231): (#elems t) the set, and
+// (#elems t e) e's membership. The logic's: in a computation a set has no representation.
+const ElemsName = "#elems"
+
 // AssertDef labels an assertion's mark, (#reqw AssertDef φ rest): φ decided at
 // its point and assumed in rest (ADR 0145, spec/abstract.md §7).
 const AssertDef = "an assertion"
 
 // IsFormulaHead reports one of the logic's four formers.
 func IsFormulaHead(n string) bool {
-	return n == ForallName || n == ExistsName || n == ImpliesName || n == IffName || n == MemberName
+	return n == ForallName || n == ExistsName || n == ImpliesName || n == IffName || n == MemberName || n == ElemsName
 }
 
 // HasFormula reports whether a term holds one of the logic's formers: a
@@ -1376,6 +1380,9 @@ func (m *Module) resolveName(t *Term, bound map[string]bool, mods []*Module) (*T
 		// the two are one case
 		return nil, fmt.Errorf("%s is not bound — it is not a parameter, not a definition, "+
 			"and not a primitive on this target", ShowName(t.Name))
+	}
+	if t.Name == "elems" { // the set of a table's elements, where nothing else has the name
+		return Name(ElemsName), nil
 	}
 	return t, nil // a primitive, or free
 }

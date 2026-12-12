@@ -5,15 +5,22 @@
 //   κ(a·s, b·t) = κ_ℤ(a, b) where that is not 0, and κ(s, t) where it is.
 //
 // κ is a total order, its zero ADR 0186's diagonal: compare(a, b) == 0 exactly
-// when a == b. Those laws are a lemma of this definition, owed until the logic
-// proves by induction (stage 5). A rule is compared as it is read, so comparing
-// two rules builds no table.
+// when a == b. ITS `ensure` SAYS WHERE TWO TABLES FIRST DIFFER, and the laws
+// follow from that with no induction (ADR 0231): u before v at i and v before w
+// at j are u before w at the lesser of i and j. A rule is compared as it is
+// read, so comparing two rules builds no table.
 //
 // The clauses in this order cost one comparison per equal position: a's end,
 // then b's, then `==`, and `<` only where the elements differ.
 
-pub fn compare(a ∈ Array(Int), b ∈ Array(Int)) (-1..1) {
-    loop i = 0 {
+pub fn compare(a ∈ Array(Int), b ∈ Array(Int)) (r ∈ -1..1)
+    ensure (r == 0 ⇒ len(a) == len(b) && (∀ i ∈ 0..len(a) - 1 : a[i] == b[i])) &&
+        (r < 0 ⇒ (∃ k ∈ 0..len(a) : k <= len(b) && (∀ i ∈ 0..k - 1 : a[i] == b[i]) &&
+            (k == len(a) && k < len(b) || k < len(a) && k < len(b) && a[k] < b[k]))) &&
+        (r > 0 ⇒ (∃ k ∈ 0..len(b) : k <= len(a) && (∀ i ∈ 0..k - 1 : a[i] == b[i]) &&
+            (k == len(b) && k < len(a) || k < len(a) && k < len(b) && b[k] < a[k])))
+{
+    loop i = 0 invariant 0 <= i && i <= len(a) && i <= len(b) && (∀ j ∈ 0..i - 1 : a[j] == b[j]) {
         i >= len(a) -> if i >= len(b) { 0 } else { -1 }
         i >= len(b) -> 1
         a[i] == b[i] -> again(i + 1)

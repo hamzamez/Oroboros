@@ -186,7 +186,8 @@ Next, set 2026-12-12, in the order each rests on the one before, each with the p
    `examples/num/cash.oro`, a total paid in coins with nothing left over, proven.
 3. ~~`spec` and `lemma`, proofs by induction~~ done 2026-12-12 ([ADR 0230](docs/decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md)):
    `examples/logic/sum.oro`, and `examples/logic/horner.oro`, Horner's rule proven the value of the polynomial's powers.
-4. The sort's guarantee, its comparison's laws proven.
+4. ~~The sort's guarantee, its comparison's laws proven~~ done 2026-12-12 ([ADR 0231](docs/decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md)):
+   `sort.by` promises its result in order and asks that the comparison be one, `freq`'s words included; `examples/logic/lookup.oro`.
 5. A claim over a range, run as a loop under `-checked`.
 6. A pointer Windows keeps: TinyRetroPad's find and replace.
 

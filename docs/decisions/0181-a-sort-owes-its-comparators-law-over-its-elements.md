@@ -6,7 +6,7 @@ Status: Accepted (hamza, 2026-11-26, on [sortensure-research.md](../sortensure-r
 [ADR 0177](0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md) decision 1 and
 [ADR 0180](0180-a-preorder-is-read-through-its-rank-licensed-by-a-proof.md) item 3. **Built**:
 item 2, the guarded rank ([rankrange](../../gauntlet/results/rankrange-2026-11-26.md)); the rest in
-the order below.
+the order below, all of it by [ADR 0231](0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md), which found freq's law needs no induction.
 
 ## Context
 

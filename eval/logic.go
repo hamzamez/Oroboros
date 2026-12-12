@@ -2,6 +2,8 @@ package eval
 
 import (
 	"fmt"
+	"math/big"
+	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -19,9 +21,10 @@ type (
 
 // claimant collects a formula's operands.
 type claimant struct {
-	args []ir.V
-	n    int
-	base int // the places that were before the formula: what it may read and never write (ADR 0049)
+	elems []Val // the tables whose elements it speaks of as a set
+	args  []ir.V
+	n     int
+	base  int // the places that were before the formula: what it may read and never write (ADR 0049)
 }
 
 func (c *claimant) arg(v ir.V) *ir.Expr {
@@ -64,6 +67,13 @@ func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 			panic(x)
 		}
 		args = c.args
+		if was == nil && !e.assuming && !e.owning && len(c.elems) > 0 && !e.cur.closed {
+			e.owning = true
+			for _, t := range c.elems {
+				e.ownElements(t)
+			}
+			e.owning = false
+		}
 	}()
 	return e.propOf(t()), nil, ""
 }
@@ -75,6 +85,9 @@ func (e *ev) require(p *ir.Prop, args []ir.V, of, what string) {
 
 // requireSaying owes p, saying say where it is not proven and false where its negation is (ir.Claim).
 func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string) {
+	if e.unneeded(p) {
+		return
+	}
 	if p.K == ir.PTrue {
 		return
 	}
@@ -90,16 +103,19 @@ func (e *ev) requireSaying(p *ir.Prop, args []ir.V, of, what, say, false_ string
 			parts = append(parts, e.what(q, args))
 		}
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_ || e.decided(), Say: say, False: false_, Parts: parts}})
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_, Parts: parts}})
 }
 
 // requireParts owes a conjunction said by a sentence, each conjunct with its own text for the sentence to name the one that fails.
 func (e *ev) requireParts(p *ir.Prop, args []ir.V, of, what, say, false_ string, parts []string, sayPart, falsePart string) {
+	if e.unneeded(p) {
+		return
+	}
 	if PlantClaimUnsaid {
 		e.requireSaying(p, args, of, what, say, false_)
 		return
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.given_ || e.decided(), Say: say, False: false_,
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, What: what, Assumed: e.takes(), Theorem: e.believed, Say: say, False: false_,
 		Parts: parts, SayPart: sayPart, FalsePart: falsePart}})
 }
 
@@ -123,10 +139,10 @@ func (e *ev) assumeThat(p *ir.Prop, args []ir.V, of string) {
 	if p != nil && ir.PlantEnsureAffineUnread {
 		p = withoutAffine(p)
 	}
-	if p == nil || p.K == ir.PTrue {
+	if p == nil || p.K == ir.PTrue || e.unneeded(p) {
 		return
 	}
-	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, Assumed: true, Theorem: e.theorem}})
+	e.emit(ir.Stmt{Op: ir.ORequire, Args: args, Claim: &ir.Claim{P: p, Of: of, Assumed: true, Theorem: e.theorem || e.believed}})
 }
 
 // propOf is a value of the logic as a formula.
@@ -203,6 +219,11 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		return term{ir.Binary(k, e.termOf(as[0]), e.termOf(as[1]))}
 	}
 	switch name {
+	case core.ElemsName:
+		if len(as) == 1 {
+			return elemsOf{as[0]}
+		}
+		return prop{e.isElement(as[0], as[1])}
 	case core.ForallName, core.ExistsName:
 		return e.quantified(name, as)
 	case core.MemberName:
@@ -349,6 +370,27 @@ func (e *ev) quantified(name string, as []Val) Val {
 	if p, ok := e.each(name, as); ok {
 		return prop{p}
 	}
+	// ∀ u ∈ elems(t) : φ(u) IS ∀ k ∈ 0..len(t) - 1 : φ(t[k]), and ∃ alike, the quantifier along t : [0, n) → S, its image's: where it is owed. Where it is
+	// assumed, u ∈ elems(t) is a predicate of t and u with t's reads in it (isElement), which says no more: what is proven of every set that
+	// holds t's elements is proven of the least (ADR 0231)
+	if s, ok := as[0].(elemsOf); ok && !e.assuming {
+		e.logic.n++
+		k := term{&ir.Expr{K: ir.EVar, X: fmt.Sprintf("x%d", e.logic.n)}}
+		t := e.read(s.t)
+		if in := e.among(t, k); in != nil {
+			kind := ir.PForall
+			if name == core.ExistsName {
+				kind = ir.PExists
+			}
+			return prop{&ir.Prop{K: kind, X: k.x.X, Subs: []*ir.Prop{in, e.propOf(e.apply(as[1], []Val{k}))}}}
+		}
+		dom := ir.All(ir.Cmp("le", ir.Const(0), k.x), ir.Cmp("lt", k.x, e.termOf(e.length(t))))
+		kind := ir.PForall
+		if name == core.ExistsName {
+			kind = ir.PExists
+		}
+		return prop{&ir.Prop{K: kind, X: k.x.X, Subs: []*ir.Prop{dom, e.propOf(e.apply(as[1], []Val{e.elementAt(t, k)}))}}}
+	}
 	e.logic.n++
 	x := fmt.Sprintf("x%d", e.logic.n)
 	v := term{&ir.Expr{K: ir.EVar, X: x}}
@@ -377,6 +419,8 @@ func (e *ev) member(v Val, s Val) *ir.Prop {
 		}
 	case set:
 		return e.inSet(v, s.ty)
+	case elemsOf:
+		return e.isElement(s.t, v)
 	case lit:
 		if s.t.Kind == core.KStr {
 			return e.inSet(v, s.t.Str)
@@ -384,6 +428,92 @@ func (e *ev) member(v Val, s Val) *ir.Prop {
 	}
 	panic(undecided{"a quantifier over " + kind(s)})
 }
+
+// among is x ∈ {v₁, …, vₙ}, t a literal table of integers written out, nil where it is another: one of so many values, between the least and the greatest of them.
+// Read at an index, each element is a choice of n, and the law of an order, of three of them, n³ terms: forty numbers sorted took gigabytes
+// (preorderlaw-2026-12-12). PlantLiteralByIndex.
+func (e *ev) among(t, x Val) *ir.Prop {
+	g, ok := t.(graph)
+	if !ok || len(g.vs) == 0 || PlantLiteralByIndex {
+		return nil
+	}
+	var ns []*big.Int
+	seen := map[string]bool{}
+	for _, v := range g.vs {
+		n, ok := intOf(v)
+		if !ok {
+			return nil
+		}
+		if !seen[n.String()] {
+			seen[n.String()] = true
+			ns = append(ns, n)
+		}
+	}
+	sort.Slice(ns, func(i, j int) bool { return ns[i].Cmp(ns[j]) < 0 })
+	var one []*ir.Prop
+	for _, n := range ns {
+		one = append(one, ir.Cmp("eq", e.termOf(x), ir.ConstBig(n)))
+	}
+	return ir.All(ir.Cmp("le", ir.ConstBig(ns[0]), e.termOf(x)), ir.Cmp("le", e.termOf(x), ir.ConstBig(ns[len(ns)-1])), ir.Any(one...))
+}
+
+// PlantLiteralByIndex reads a literal table's element in a claim by its index (TestASortIsOfALiteralTable).
+var PlantLiteralByIndex bool
+
+// elemsOf is a table's elements, as a set.
+type elemsOf struct{ t Val }
+
+// isElement is u ∈ elems(t), a predicate the logic knows of what it is told: an element read of t is one (elementsOf), and what is moved is.
+func (e *ev) isElement(t, u Val) *ir.Prop {
+	e.logic.elems = append(e.logic.elems, e.read(t))
+	return ir.Cmp("eq", &ir.Expr{K: ir.ESym, X: core.ElemsName, Args: []*ir.Expr{e.termOf(e.read(t)), e.termOf(u)}}, ir.Const(1))
+}
+
+// elementsOf states of each table whose elements a header speaks of that they are: ∀ k ∈ 0..len(t) - 1 : t[k] ∈ elems(t).
+func (e *ev) elementsOf(sig *core.Sig, as []Val) {
+	if sig == nil || sig.Written == nil || PlantElementsUnstated {
+		return
+	}
+	for i, q := range sig.Params {
+		if core.ArrayElem(q.Type) == "" || !core.SpeaksOfElems(sig.Written, q.Name) {
+			continue
+		}
+		t := e.read(as[i])
+		e.ownElements(t)
+		if n, ok := tableOf(t); ok {
+			if e.saidElems == nil {
+				e.saidElems = map[ir.V]bool{}
+			}
+			e.saidElems[n] = true // said once, at the head
+		}
+	}
+}
+
+// ownElements states of a table that each element of it is one.
+func (e *ev) ownElements(t Val) {
+	if n, ok := tableOf(t); !ok || e.saidElems[n] || PlantElementsUnstated {
+		return
+	}
+	p, args, _ := e.formula(func() Val {
+		k := term{&ir.Expr{K: ir.EVar, X: "k"}}
+		dom := ir.All(ir.Cmp("le", ir.Const(0), k.x), ir.Cmp("lt", k.x, e.termOf(e.length(t))))
+		return prop{&ir.Prop{K: ir.PForall, X: "k", Subs: []*ir.Prop{dom, e.isElement(t, e.elementAt(t, k))}}}
+	})
+	e.assumeThat(p, args, "#elems")
+}
+
+// tableOf is the value a table is, where it is one column.
+func tableOf(t Val) (ir.V, bool) {
+	if t, ok := t.(tab); ok && len(t.cols) == 1 {
+		if d, ok := t.cols[0].(dyn); ok {
+			return d.v, true
+		}
+	}
+	return 0, false
+}
+
+// PlantElementsUnstated says nothing of a table's own elements (TestASortOwesAnOrderOfItsElements).
+var PlantElementsUnstated bool
 
 func openEnd(v Val) bool {
 	g, ok := v.(glob)

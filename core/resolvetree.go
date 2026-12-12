@@ -100,6 +100,18 @@ func (m *Module) treeResolve(e any, mods []*Module) ([]string, int, error) {
 			if r.Kind == KName && r.Name != name {
 				out = append(out, r.Name)
 			}
+		case *Apply:
+			// e ∈ elems(t): D writes the membership (member.go), so ∈ is no name here
+			if v, ok := x.Fn.(*Var); ok && (v.Name == "∈" || v.Name == "∉") && len(x.Args) == 2 {
+				if s, ok := x.Args[1].(*Apply); ok && len(s.Args) == 1 {
+					if f, ok := s.Fn.(*Var); ok && f.Name == "elems" {
+						walk(x.Args[0], bound)
+						walk(s, bound)
+						return
+					}
+				}
+			}
+			reflectEach(n, func(k any) { walk(k, bound) })
 		case *Lit, *Claim:
 		case *The:
 			walk(x.E, bound)

@@ -14,8 +14,40 @@ package core
 // 0 ≤ x ∧ x ≤ 9. A set χ cannot test, a variant's tags or a product, is left as
 // written, and refused as what it is (setInTerm).
 
+// ElemsOf is the table a set elems(t) is of.
+func ElemsOf(s *Term) (string, bool) {
+	if s != nil && s.Kind == KApp && len(s.Kids) == 2 && s.Kids[0].Kind == KName && (s.Kids[0].Name == "elems" || s.Kids[0].Name == ElemsName) && s.Kids[1].Kind == KName {
+		return s.Kids[1].Name, true
+	}
+	return "", false
+}
+
+// SpeaksOfElems is whether a condition speaks of elems(t).
+func SpeaksOfElems(c *Term, t string) bool {
+	if c == nil {
+		return false
+	}
+	if c.Kind == KApp && len(c.Kids) >= 2 && c.Kids[0].Kind == KName && (c.Kids[0].Name == "elems" || c.Kids[0].Name == ElemsName) &&
+		c.Kids[1].Kind == KName && c.Kids[1].Name == t {
+		return true
+	}
+	for _, k := range c.Kids {
+		if SpeaksOfElems(k, t) {
+			return true
+		}
+	}
+	return false
+}
+
 // membership is D of e ∈ S, or of e ∉ S when not.
 func membership(not bool, e, s *Term) *Term {
+	if s.Kind == KApp && len(s.Kids) == 2 && s.Kids[0].Kind == KName && (s.Kids[0].Name == "elems" || s.Kids[0].Name == ElemsName) {
+		t := App(s.Kids[0], s.Kids[1], e) // of a table's own elements: the logic's
+		if not {
+			t = App(Name("if"), t, Bool(false), Bool(true))
+		}
+		return t
+	}
 	// a name or a literal is read where χ reads it: no binding, so a claim's
 	// formula keeps the atoms the logic decides, 0 ≤ x ∧ x ≤ 9
 	if e.Kind == KName || e.Kind == KInt {

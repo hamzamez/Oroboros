@@ -205,6 +205,10 @@ examples/logic/leap.oro go 171
 examples/logic/leap.oro browser 78
 examples/logic/leap.oro java 78
 examples/logic/leap.oro windows 593
+examples/logic/lookup.oro go 9625
+examples/logic/lookup.oro browser 13062
+examples/logic/lookup.oro java 10109
+examples/logic/lookup.oro windows 13890
 examples/logic/maximum.oro go 171
 examples/logic/maximum.oro browser 62
 examples/logic/maximum.oro java 46

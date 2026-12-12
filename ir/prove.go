@@ -2230,13 +2230,21 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 				x.Trace("   " + h.String())
 			}
 		}
-		if x.ctx.Quick(q.hyps) == presburger.Unsat {
+		// all of them at once; where they are many, so for a few choices, and then those a counterexample breaks (lazy.go), which is asked of few too at the last
+		many := len(q.hyps) > 300 && k >= 2 && !x.quick && !PlantNoLazy
+		if many && (x.ctx.Within(q.hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(q.hyps, x.final) == presburger.Unsat) {
+			return k/2 + 1
+		}
+		if !many && x.ctx.Quick(q.hyps) == presburger.Unsat {
 			if ProveSay != nil {
 				ProveSay(fmt.Sprint("PROVEN at ", k))
 				for _, h := range q.hyps {
 					ProveSay("   " + h.String())
 				}
 			}
+			return k/2 + 1
+		}
+		if !many && x.final && k >= 2 && len(q.hyps) > 40 && !PlantNoLazy && x.ctx.Lazily(q.hyps, true) == presburger.Unsat {
 			return k/2 + 1
 		}
 		if upto < 4 || x.quick {
@@ -2266,6 +2274,12 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 	}
 	return 0
 }
+
+// QuickChoices is how many choices the search over every fact makes before facts are chosen.
+var QuickChoices = 60
+
+// PlantNoLazy asks no counterexample which facts to take (TestASortOwesAnOrderOfItsElements).
+var PlantNoLazy bool
 
 // cone is the hypotheses of what the claim, fs[0], is computed from alone: each variable's operands, and theirs (pvar.of), and of these the
 // facts that speak of nothing else. Past a size the exact decision is not asked, and what filled it here was the uses of a claim's values, not
@@ -2414,12 +2428,15 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 	return &x.Stats, open
 }
 
+// ProofRegion is the type of a region that is a proof's, an `fn` nothing applies: a claim's calls run at elements of its sets (eval/element.go).
+const ProofRegion = "proof-region"
+
 // EraseClaims takes f's claims out of it.
-func EraseClaims(f *Func) {
+func EraseClaims(f *Func) { // and a proof's own regions with them
 	f.Walk(func(r *Region) {
 		out := r.Stmts[:0]
 		for _, s := range r.Stmts {
-			if s.Op == ORequire && s.Claim != nil && !IsBlockMark(&s) {
+			if s.Op == ORequire && s.Claim != nil && !IsBlockMark(&s) || s.Op == OFn && s.Type == ProofRegion {
 				continue
 			}
 			out = append(out, s)

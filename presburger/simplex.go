@@ -359,6 +359,9 @@ type Context struct {
 	ints  int
 	local []int32 // where a form is in the decision in hand
 	used  []int
+	most  int    // how many choices a search may make, 0 for no bound (Within)
+	want  bool   // the values a search ends with are asked for (lazy.go),
+	found *model // and are these
 }
 
 // MemoBound is how many formulas a context's conversion memo holds before it starts afresh; 0 holds every one, as before.
@@ -374,6 +377,7 @@ type quick struct {
 	*Context
 	limit int64 // a bound past it is not read
 	cut   bool
+	made  int // the choices made
 }
 
 func (q *Context) variable(x string) int {
@@ -776,20 +780,31 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	if ok, why := q.check(); !ok {
 		return true, why
 	}
-	if depth >= 60 {
+	if depth >= q.deepest() {
 		panic(errBudget)
 	}
 	if len(ors) == 0 {
 		return q.integers(8, depth)
 	}
-	best := 0
+	// WHAT THE VALUES IN HAND SATISFY NEEDS NO CHOICE: a disjunction is branched on where they break it, the smallest first, and where they break none and
+	// are integers they are a model. Every disjunction was chosen in before, so a hundred facts that held already were a hundred decisions and past
+	// the budget (preorderlaw-2026-12-12). Unsat is still said of a search that tried every side. PlantEveryChoiceMade.
+	best, broken := -1, false
 	for i, o := range ors {
-		if len(o.f.xs) < len(ors[best].f.xs) {
-			best = i
+		b := PlantEveryChoiceMade || !q.met(o.f)
+		if best < 0 || b && !broken || b == broken && len(o.f.xs) < len(ors[best].f.xs) {
+			best, broken = i, b
 		}
 	}
+	if !broken && q.whole() {
+		q.values()
+		return false, 0
+	}
+	if q.made++; q.most > 0 && q.made > q.most {
+		panic(errBudget)
+	}
 	rest := append(append([]due(nil), ors[:best]...), ors[best+1:]...)
-	me := uint64(1) << depth
+	me := bit(depth)
 	all := ors[best].dep
 	for _, x := range ors[best].f.xs {
 		mark := len(q.trail)
@@ -801,14 +816,85 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 		if why&me == 0 {
 			return true, why
 		}
-		all |= why &^ me
+		all |= why &^ own(depth)
 	}
 	return true, all
 }
 
+// PlantEveryChoiceMade branches on a disjunction the values satisfy as on any (TestAChoiceTheValuesMeetIsNotMade).
+var PlantEveryChoiceMade bool
+
+// met is whether the values in hand satisfy a formula; a proposition nothing has said is false.
+func (q *quick) met(f *qf) bool {
+	switch f.k {
+	case qBound:
+		if f.b > q.limit || f.b < -q.limit {
+			return true
+		}
+		v, b := q.val[q.at_(f.v)], rat{f.b, 1}
+		if f.hi {
+			return !b.less(v)
+		}
+		return !v.less(b)
+	case qProp:
+		return q.props[f.v] > 0 != f.neg
+	case qAnd:
+		for _, x := range f.xs {
+			if !q.met(x) {
+				return false
+			}
+		}
+		return true
+	case qOr:
+		for _, x := range f.xs {
+			if q.met(x) {
+				return true
+			}
+		}
+		return false
+	}
+	return true
+}
+
+// whole is whether every value is an integer.
+func (q *quick) whole() bool {
+	for v := range q.val {
+		if q.val[v].d != 1 {
+			return false
+		}
+	}
+	return true
+}
+
+// A DECISION IS A BIT of what a conflict rests on, and those past the sixtieth share the last one, never taken out of it: a conflict that rests on one
+// of them is said to rest on all, so each is asked the other way where it need not be, and none is passed over that must be.
+const ownBits = 60
+
+func bit(depth int) uint64 { return uint64(1) << min(depth, ownBits) }
+
+// own is the decision's bit where it is its alone.
+func own(depth int) uint64 {
+	if depth >= ownBits {
+		return 0
+	}
+	return bit(depth)
+}
+
+// deepest is how many decisions a search may stand on: more where it chooses its facts (lazy.go), each of which may be a choice.
+func (q *quick) deepest() int {
+	if q.want && !PlantLazyShallow {
+		return 240
+	}
+	return ownBits
+}
+
+// PlantLazyShallow gives a search that chooses its facts no more decisions than another (TestASortOwesAnOrderOfItsElements).
+var PlantLazyShallow bool
+
 // integers branches on a variable whose value is no integer, a few times.
 func (q *quick) integers(n, depth int) (bool, uint64) {
-	if n == 0 || depth >= 60 {
+	if n == 0 || depth >= q.deepest() {
+		q.values()
 		return false, 0
 	}
 	for v := range q.val {
@@ -816,7 +902,7 @@ func (q *quick) integers(n, depth int) (bool, uint64) {
 			continue
 		}
 		f := q.val[v].floor()
-		me := uint64(1) << depth
+		me := bit(depth)
 		side := func(hi bool, k int64) (bool, uint64) {
 			mark := len(q.trail)
 			defer q.back(mark)
@@ -836,13 +922,41 @@ func (q *quick) integers(n, depth int) (bool, uint64) {
 		if !ok || more&me == 0 {
 			return ok, more
 		}
-		return true, (why | more) &^ me
+		return true, (why | more) &^ own(depth)
 	}
+	q.values()
 	return false, 0
+}
+
+// values keeps what the search ends with, where it is asked for: what satisfies every formula it was given.
+func (q *quick) values() {
+	if !q.want || q.found != nil {
+		return
+	}
+	m := &model{ints: map[string]*big.Rat{}, props: map[string]bool{}}
+	for x, g := range q.vars {
+		if g < len(q.local) && q.local[g] > 0 {
+			v := q.val[q.local[g]-1]
+			m.ints[x] = big.NewRat(v.n, v.d)
+		}
+	}
+	for p, i := range q.ps {
+		if i < len(q.props) && q.props[i] > 0 {
+			m.props[p] = true
+		}
+	}
+	q.found = m
 }
 
 // Quick decides that a conjunction has no integer model, or does not know. What it does not read it takes as true.
 func Quick(fs []*Formula) Result { return NewContext().Quick(fs) }
+
+// Within is Quick with so many choices and no more: what many facts settle at once they settle in few, and what takes more is asked another way (lazy.go).
+func (c *Context) Within(fs []*Formula, choices int) Result {
+	c.most = choices
+	defer func() { c.most = 0 }()
+	return c.Quick(fs)
+}
 
 // Quick decides it with what the context has read.
 func (c *Context) Quick(fs []*Formula) Result {

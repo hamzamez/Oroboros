@@ -150,6 +150,16 @@ func (p *Program) claim(name string) status {
 func (p *Program) decideClaim(name string) status {
 	p.claimed[name] = each
 	defer p.arrows(name)()
+	if p.takesFunction(name) && !PlantBodyProvenEachCall {
+		whole := ir.Theorem(p.Target, name, p.reads(name), func() bool { return p.proveWhole(name) })
+		if whole {
+			if p.wholes == nil {
+				p.wholes = map[string]bool{}
+			}
+			p.claimed[name], p.wholes[name] = proven, true
+			return proven
+		}
+	}
 	f, err := p.atUnknowns(name)
 	if err != nil && os.Getenv("ORO_DEF") != "" {
 		fmt.Println("DEF", name, err)
@@ -237,10 +247,18 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		as = append(as, e.unknown(q.Type, &params))
 	}
 	e.places(name, v, as)
+	e.elementsOf(sig, as)
 	e.given(name, as)
 	as = e.header(c, as)
 	if p.logicKind(name) == "lemma" { // its steps are its proof's, owed here and nowhere else
 		e.proving, e.provingAt, e.given_ = name, as, false
+	}
+	e.owesBody = p.owing
+	e.arrowDom = map[string][]Val{}
+	for i, q := range sig.Params {
+		if q.Arrow != nil {
+			e.arrowDom[arrowName(q.Name)] = elemsDomain(sig, i, as)
+		}
 	}
 	before := e.reads(as)
 	r := e.eval(c.lam.Body, &env{as, c.env})
@@ -611,17 +629,18 @@ func (p *Program) arrows(name string) func() {
 			pr.Args = append(pr.Args, "int")
 		}
 		for _, s := range sets {
-			ok = ok && overInts(s)
+			_, of := core.ElemsOf(s) // a table's elements, whose arrow is of integers (the table's set says which)
+			ok = ok && (overInts(s) || of)
 		}
 		if n := arrowName(q.Name); ok {
 			pr.Name = n
-			p.Target.Prims[n] = pr
+			p.Target.SetPrim(n, pr)
 			ns = append(ns, n)
 		}
 	}
 	return func() {
 		for _, n := range ns {
-			delete(p.Target.Prims, n)
+			p.Target.DeletePrim(n)
 		}
 	}
 }

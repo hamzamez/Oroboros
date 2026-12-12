@@ -170,7 +170,34 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
 | `x = L(n)`, L a lemma | *"a theorem and no value"* |
 | a lemma that is false, used or not | *"the body does not establish its `ensure`"* |
 
-## 8. Deliberately not specified, or not built
+## 8. A function in a claim, and a table's elements
+
+([ADR 0231](../decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md)).
+
+```oro
+use order
+
+export fn same(a ∈ Array(0..255), b ∈ Array(0..255)) (Int) {
+    assert order.compare(a, b) == -order.compare(b, a)
+    order.compare(a, b)
+}
+```
+
+- **A claim may call a definition**, with a loop or without. What it has of the call is what the definition's header says, so a fact the header leaves out does not follow.
+  The call is never run for it: nothing of a claim is printed.
+- **`elems(t)`** is the set of t's elements. `∀ u ∈ elems(t) : φ`, `x ∈ elems(t)`, and a function's parameter, `c ∈ fn(u ∈ elems(t), v ∈ elems(t)) (Int) pure`.
+- **A definition that takes a function, or states a loop's invariant under an `ensure`, is proven once**, of every argument its header admits. A call owes the
+  header's premises, and what the function it gives owes.
+
+| written | the compiler's answer |
+|---|---|
+| `sort.by(t, fn(u, v) { u - v + 1 })` | *"sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not follow here"* |
+| `sort.by(t, fn(u, v) { if u > 99 { 7 } else { u - v } })`, t in 0..99 | accepted: it orders t's elements |
+| `c(5000, 1)` in a definition whose c takes elements of t | *"takes elements of a table, and argument 1 of it here is not proven one"* |
+| `fn(u ∈ Digitz) (Int)`, Digitz nothing | *"names Digitz, which is no set"* |
+| `x = elems(t)` | *"in a computation a set has no representation"* |
+
+## 9. Deliberately not specified, or not built
 
 - **A claim checked at run time** because it was not proven: it would be an assertion, and the program says which it wants (ADR 0019).
 - **A spec of truth values**, and one applied under a quantifier to its variable (ADR 0230).

@@ -1,0 +1,402 @@
+package eval
+
+import (
+	"fmt"
+	"os"
+	"sort"
+	"strings"
+
+	"oroboros/core"
+	"oroboros/ir"
+)
+
+// A CLAIM THAT CALLS A FUNCTION IS PROVEN AT ITS ELEMENTS (ADR 0231). ∀ x ∈ S : φ(x) is φ at an element of S nothing more is known of, and where φ calls
+// a definition with a loop the logic has no term for it: it has what the definition says of itself, its `ensure`. So the claim is proven as a program is:
+// in a region of the proof's own, x a parameter in S, each call in φ is run as code, its claims owed and gained as anywhere, and φ is asked of the
+// values. Nothing reads the region, and it is erased with the claims (ir.ProofRegion): it is never run.
+//
+// A TABLE HANDED TO A CLAIMED DEFINITION THERE IS A TABLE OF ITS OWN, whatever rule made it, one for one rule: what the definition says holds of every
+// table, and said of a rule's formula it would be of the formula's parts, w(u)(i) the text at u's start and i.
+
+// byElements proves c at as, so, false where its parts are no formula even then: why says which.
+func (e *ev) byElements(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) (why string) {
+	if PlantClaimCallsUnrun || e.logic != nil || e.takes() || e.prog.normal || e.cur.closed {
+		return loopInFormula
+	}
+	was := e.byCode
+	e.byCode = &coded{}
+	defer func() { e.byCode = was }()
+	defer func() {
+		if r := recover(); r != nil {
+			u, ok := r.(undecided)
+			if !ok {
+				panic(r)
+			}
+			why = u.what
+		}
+	}()
+	e.inProof(nil, func() { e.atElement(x, en, claim) })
+	return ""
+}
+
+// takes is whether a claim met here is taken and not owed: a definition's body at unknowns, whose claims are its calls', a program decided already, and
+// the body of a definition proven whole.
+func (e *ev) takes() bool { return e.given_ && !e.owesBody || e.decided() || e.believed }
+
+// A DEFINITION THAT TAKES A FUNCTION IS PROVEN WHOLE (ADR 0231; Hoare's rule of a procedure, of one with a procedure for its argument): its body's
+// claims, its loops' invariants, its assertions, its indices and stores, once at unknowns of its sets with its function a symbol of which its header
+// says what is known. A call then owes the header, and the claims of the function it gives, and the body's are true there: they were proven of
+// every function the header admits. Owed again at the call they would be of the λ's own body, which a formula may not hold (a loop).
+func (p *Program) whole(name string) bool {
+	if PlantBodyProvenEachCall || p.claim(name) != proven {
+		return false
+	}
+	return p.wholes[name]
+}
+
+// proveWhole proves a definition's body's claims with its own.
+func (p *Program) proveWhole(name string) bool {
+	p.owing = true
+	f, err := p.atUnknowns(name)
+	p.owing = false
+	if err == nil {
+		err = ir.ProveDefinition(p.Target, f)
+	}
+	if err != nil && os.Getenv("ORO_DEF") != "" {
+		fmt.Println("NOT WHOLE", name, err)
+		for _, o := range ir.ProveOpen {
+			fmt.Println("  OPEN", o)
+		}
+	}
+	return err == nil
+}
+
+// reads is everything of the program a definition's proof reads: it and each definition it names, through every other, as written, with
+// their headers, and the program's variants.
+func (p *Program) reads(name string) string {
+	seen := map[string]bool{}
+	var ns []string
+	var of func(n string)
+	walk := func(t *core.Term) {
+		var in func(t *core.Term)
+		in = func(t *core.Term) {
+			if t == nil {
+				return
+			}
+			if t.Kind == core.KName {
+				of(t.Name)
+			}
+			for _, k := range t.Kids {
+				in(k)
+			}
+		}
+		in(t)
+	}
+	of = func(n string) {
+		if seen[n] || p.Defs[n] == nil {
+			return
+		}
+		seen[n] = true
+		ns = append(ns, n)
+		walk(p.Defs[n])
+		if sig := p.Sigs[n]; sig != nil {
+			walk(sig.Written)
+			walk(sig.Stated())
+		}
+	}
+	of(name)
+	sort.Strings(ns)
+	var b strings.Builder
+	for _, n := range ns {
+		fmt.Fprintf(&b, "%s %s = %s\n", p.Logic[n], n, p.Defs[n])
+		if sig := p.Sigs[n]; sig != nil {
+			for _, q := range sig.Params {
+				fmt.Fprintf(&b, "  %s : %s %v\n", q.Name, q.Type, q.Arrow)
+			}
+			fmt.Fprintf(&b, "  %s %v where %v ensure %v\n", sig.Result, sig.Results, sig.Written, sig.Stated())
+		}
+	}
+	var sums []string
+	for n, s := range p.Resolved.Sums {
+		sums = append(sums, fmt.Sprintf("%s %+v", n, *s))
+	}
+	sort.Strings(sums)
+	b.WriteString(strings.Join(sums, "\n"))
+	return b.String()
+}
+
+// unneeded is whether a fact of a body proven whole is left out where it is called: one of every element, a step of the proof that is done. What the
+// call has is its `ensure`, stated after it. The bounds of an index and the like stay, which the intervals read.
+func (e *ev) unneeded(p *ir.Prop) bool { return e.believed && !PlantBelievedWhole && ir.Quantified(p) }
+
+// PlantBelievedWhole states every step of a whole proof at each call again (TestACallHasASortsPromise counts them).
+var PlantBelievedWhole bool
+
+// takesFunction is whether a definition has a parameter that is a pure function its header states a law of.
+func (p *Program) takesFunction(name string) bool {
+	sig := p.Sigs[name]
+	if sig == nil {
+		return false
+	}
+	// AND ONE WITH A LOOP WHOSE INVARIANT IT STATES, and a promise: the steps between are its own, the same at every call. order.compare's
+	// were owed again at each of the calls freq makes of it.
+	if sig.Stated() != nil && statesInvariant(p.Defs[name]) && !PlantInvariantEachCall {
+		return true
+	}
+	if sig.Written == nil {
+		return false
+	}
+	for _, q := range sig.Params {
+		if q.Arrow != nil {
+			if _, _, pure := core.ArrowParts(q.Arrow); pure && core.Occurs(sig.Written, q.Name) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// statesInvariant is whether a body has a loop with an `invariant`.
+func statesInvariant(t *core.Term) bool {
+	if t == nil {
+		return false
+	}
+	if t.Kind == core.KStr && t.Str == core.LoopInvariantDef {
+		return true
+	}
+	for _, k := range t.Kids {
+		if statesInvariant(k) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantInvariantEachCall proves whole only a definition that takes a function (TestALoopsInvariantIsProvenOnce).
+var PlantInvariantEachCall bool
+
+// PlantBodyProvenEachCall owes a body's claims at each call of it, as before (TestASortOwesAnOrderOfItsElements).
+var PlantBodyProvenEachCall bool
+
+// PlantArgumentBelieved takes the claims of the function a call gives with the body's (TestASortOwesAnOrderOfItsElements).
+var PlantArgumentBelieved bool
+
+// elemsDomain is, of each argument of the function at parameter i, the table whose elements it is declared to be one of; nil where none is.
+func elemsDomain(sig *core.Sig, i int, as []Val) []Val {
+	q := sig.Params[i]
+	if q.Arrow == nil || !core.IsArrowSet(q.Arrow) || PlantElemsDomainUnowed {
+		return nil
+	}
+	doms, _, _ := core.ArrowParts(q.Arrow)
+	var out []Val
+	any := false
+	for _, d := range doms {
+		out = append(out, nil)
+		if t, ok := core.ElemsOf(d); ok {
+			for j, r := range sig.Params {
+				if r.Name == t && j < len(as) {
+					out[len(out)-1], any = as[j], true
+				}
+			}
+		}
+	}
+	if !any {
+		return nil
+	}
+	return out
+}
+
+// owesElements owes that a function is applied to what its header says it takes, an element of a table (a range's is owed as any parameter's, apply): its
+// laws are of those and say nothing of another, sort.by's `c(5000, 1)`. PlantElemsDomainUnowed.
+func (e *ev) owesElements(def, param string, ts, as []Val) {
+	for j, t := range ts {
+		if t == nil || j >= len(as) || e.cur.closed {
+			continue
+		}
+		x := as[j]
+		p, args, why := e.formula(func() Val { return prop{e.isElement(t, x)} })
+		if p == nil { // a rule, or a literal, is no table the logic has a name for: x is one of its elements where some index gives it
+			p, args, why = e.formula(func() Val {
+				r := e.read(t)
+				if in := e.among(r, x); in != nil {
+					return prop{in}
+				}
+				e.logic.n++
+				k := term{&ir.Expr{K: ir.EVar, X: fmt.Sprintf("x%d", e.logic.n)}}
+				in := ir.All(ir.Cmp("le", ir.Const(0), k.x), ir.Cmp("lt", k.x, e.termOf(e.length(r))))
+				return prop{&ir.Prop{K: ir.PExists, X: k.x.X, Subs: []*ir.Prop{in, e.propOf(e.logicCompare("eq", e.elementAt(r, k), x))}}}
+			})
+		}
+		said := fmt.Sprintf("%s's parameter %s takes elements of a table, and argument %d of it here", core.ShowName(def), core.ShowName(param), j+1)
+		if p == nil {
+			if e.takes() {
+				continue
+			}
+			e.refuse("%s is not decided: %s", said, why)
+		}
+		e.requireSaying(p, args, def, e.what(p, args), said+" is not proven one", "")
+	}
+}
+
+// PlantElemsDomainUnowed applies a function of a table's elements to anything (TestASortOwesAnOrderOfItsElements).
+var PlantElemsDomainUnowed bool
+
+// loopInFormula is why a claim has no formula where a function it calls loops: the one reason it is proven at its elements instead.
+const loopInFormula = "a loop in a formula"
+
+// PlantClaimEffectRun runs a claim's call whatever it does (TestAClaimMayCallWhatLoops).
+var PlantClaimEffectRun bool
+
+// coded is what a proof at elements has made.
+type coded struct {
+	asked bool  // the claim's own formula is being made, whose calls are run; a claim met while running them makes its own
+	rules []Val // each rule given to a claimed definition,
+	tabs  []Val // and the table it is
+}
+
+// inProof is a region of a proof's own, of its parameters: what is made in it nothing reads.
+func (e *ev) inProof(ps []ir.V, f func()) {
+	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, fn: true}
+	e.within(body, func() {
+		f()
+		if e.cur.closed {
+			body.T = ir.TUnreachable
+		}
+	})
+	e.one(ir.Stmt{Op: ir.OFn, Type: ir.ProofRegion, Sub: []*ir.Region{body.Region}})
+}
+
+// atElement proves one part of a claim, each ∀ at an element of its set.
+func (e *ev) atElement(x Exp, en *env, claim func(p *ir.Prop, args []ir.V)) {
+	switch t := x.(type) {
+	case If: // φ ∧ ψ, ψ where φ holds
+		if b, ok := t.B.(Lit); ok && b.T.Kind == core.KBool && !b.T.IsTrue() {
+			if !PlantClaimHalfProven {
+				e.atElement(t.C, en, claim)
+			}
+			e.atElement(t.A, en, claim)
+			return
+		}
+	case App:
+		g, ok := t.F.(Glob)
+		l, isFn := ofOne(t)
+		if !ok || g.Name != core.ForallName || !isFn {
+			break
+		}
+		u := e.b.Fresh()
+		e.b.Declare(u, "int")
+		if s, ok := t.Args[0].(App); ok && len(s.Args) == 1 {
+			if f, ok := s.F.(Glob); ok && (f.Name == core.ElemsName || f.Name == "elems" && e.p.Defs["elems"] == nil) { // of a table's elements, at an index of it
+				e.inProof([]ir.V{u}, func() {
+					tab := e.read(e.eval(s.Args[0], en))
+					if p, args, _ := e.formula(func() Val {
+						if in := e.among(tab, dyn{u}); in != nil {
+							return prop{in}
+						}
+						panic(undecided{"no literal"})
+					}); p != nil { // one of a literal's values is an element as it is
+						e.assumeThat(p, args, "#element")
+						e.atElement(l.Body, &env{[]Val{dyn{u}}, en}, claim)
+						return
+					}
+					p, args, why := e.formula(func() Val {
+						return prop{ir.All(ir.Cmp("le", ir.Const(0), e.termOf(dyn{u})), ir.Cmp("lt", e.termOf(dyn{u}), e.termOf(e.length(tab))))}
+					})
+					if p == nil {
+						panic(undecided{why})
+					}
+					e.assumeThat(p, args, "#element")
+					e.atElement(l.Body, &env{[]Val{e.apply(tab, []Val{dyn{u}})}, en}, claim)
+				})
+				return
+			}
+		}
+		e.inProof([]ir.V{u}, func() {
+			v := dyn{u}
+			p, args, why := e.formula(func() Val { return prop{e.member(v, e.eval(t.Args[0], en))} })
+			if p == nil {
+				panic(undecided{why})
+			}
+			e.assumeThat(p, args, "#element")
+			e.atElement(l.Body, &env{[]Val{v}, en}, claim)
+		})
+		return
+	}
+	e.byCode.asked = true
+	p, args, why := e.formula(func() Val { return e.eval(x, en) })
+	e.byCode.asked = false
+	if p == nil {
+		panic(undecided{why})
+	}
+	claim(p, args)
+}
+
+func ofOne(t App) (Lam, bool) {
+	if len(t.Args) != 2 {
+		return Lam{}, false
+	}
+	l, ok := t.Args[1].(Lam)
+	return l, ok && len(l.Params) == 1
+}
+
+// ran is a call in a claim, run: its value, where every argument is one of the program's.
+func (e *ev) ran(f Val, as []Val) (Val, bool) {
+	_, ok := f.(clo)
+	if !ok || e.byCode == nil || !e.byCode.asked || e.logic == nil {
+		return nil, false
+	}
+	// A CLAIM HAS NO EFFECT (ADR 0049): a call that writes, or runs a host's, is not run for it, and one lent a place is not
+	if !PlantClaimEffectRun && e.impurity(f, map[string]bool{}) != "" {
+		return nil, false
+	}
+	vs := make([]Val, len(as))
+	for i, a := range as {
+		switch a := a.(type) {
+		case term, prop:
+			return nil, false
+		case place:
+			if !PlantClaimEffectRun {
+				return nil, false
+			}
+			vs[i] = a
+		default:
+			vs[i] = a
+		}
+	}
+	logic := e.logic
+	e.logic, e.byCode.asked = nil, false
+	defer func() { e.logic, e.byCode.asked = logic, true }()
+	return e.apply(f, vs), true
+}
+
+// asTables gives a claimed definition its tables, in a proof at elements.
+func (e *ev) asTables(as []Val) []Val {
+	out := append([]Val(nil), as...)
+	for i, a := range out {
+		r := e.read(a)
+		switch r.(type) {
+		case rule, graph, seg:
+		default:
+			continue
+		}
+		found := false
+		for k, was := range e.byCode.rules {
+			if same(was, r, 1<<30) {
+				out[i], found = e.byCode.tabs[k], true
+				break
+			}
+		}
+		if !found {
+			t := e.table(r)
+			e.byCode.rules, e.byCode.tabs = append(e.byCode.rules, r), append(e.byCode.tabs, t)
+			out[i] = t
+		}
+	}
+	return out
+}
+
+// PlantClaimHalfProven proves of φ ∧ ψ, at elements, ψ alone (TestAClaimMayCallWhatLoops).
+var PlantClaimHalfProven bool
+
+// PlantClaimCallsUnrun refuses a claim that calls a definition with a loop, as before (TestAClaimMayCallWhatLoops).
+var PlantClaimCallsUnrun bool

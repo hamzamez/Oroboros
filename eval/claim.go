@@ -28,6 +28,9 @@ func (e *ev) header(f clo, as []Val) []Val {
 			}
 		}
 		as = out
+	} else if e.byCode != nil && e.logic == nil && !e.cur.closed && sig.Stated() != nil {
+		out = e.asTables(out)
+		as = out
 	}
 	for i, p := range sig.Params {
 		if pl, ok := as[i].(place); ok {
@@ -50,6 +53,14 @@ func (e *ev) header(f clo, as []Val) []Val {
 		// AN ARROW'S DOMAIN IS OWED WHERE IT IS APPLIED (id_T ∘ f ∘ id_S): a λ given at `g ∈ fn(x ∈ 0..9) (Int)` carries the
 		// domain, and `g(500)` in the body owes 500 ∈ 0..9. Applied bare, the λ took 500 (TestAnArrowsDomainIsOwedWhereItIsApplied).
 		// PlantArrowDomainUnread.
+		if c, ok := out[i].(clo); ok && p.Arrow != nil && !e.believed { // within a body proven whole it is its caller's still
+			c.given = true
+			c.domT = elemsDomain(sig, i, out)
+			if c.domOf == "" {
+				c.domOf, c.domParam = f.def, p.Name
+			}
+			out[i] = c
+		}
 		if c, ok := out[i].(clo); ok && p.Arrow != nil && core.IsArrowSet(p.Arrow) && !PlantArrowDomainUnread {
 			doms, _, _ := core.ArrowParts(p.Arrow)
 			if len(doms) == len(c.lam.Params) {
@@ -137,7 +148,7 @@ func (e *ev) answers(f clo, as, before []Val, v Val) Val {
 	if e.prog.normal { // a normal form decides no claim (ADR 0212): the value is what the call gives
 		return v
 	}
-	if e.prog.claim(f.def) == each && !e.given_ {
+	if e.prog.claim(f.def) == each && (!e.given_ || e.owesBody) && !e.believed {
 		e.owesOwn(f.def, sig, as, before, v)
 	} else if t := sig.Stated(); t != nil {
 		defer func() {
@@ -331,8 +342,15 @@ func (e *ev) what(p *ir.Prop, args []ir.V) string {
 	return p.Show(func(i int) string { return core.ShowTerm(e.shown(args[i])) })
 }
 
+// PlantPromiseWhole gives a promise whole or not at all (TestASortIsOfALiteralTable).
+var PlantPromiseWhole bool
+
 // holds owes or assumes a condition at arguments.
 func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
+	defer func(was bool) { e.assuming = was }(e.assuming)
+	// proven where the definition is, of every argument, or decided when the program was staged first
+	assumed = assumed || e.believed || e.decided()
+	e.assuming = assumed || e.given_ && !e.owesBody
 	p, args, why := e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, as) })
 	// A TABLE OF THE COMPILER'S IS A TABLE IN A CONDITION, as at a set (tableIn): a literal argument is no term of the logic until
 	// it is made, the table of constants whose facts are its literal's (ADR 0209). `g(array { 104, 105 })` at `where
@@ -350,8 +368,27 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 			p, args, why = e.formula(func() Val { return e.apply(clo{lam: c.lam, env: c.env}, made) })
 		}
 	}
+	if p == nil && !assumed && why == loopInFormula {
+		// what the logic has no formula of is proven at its elements, its calls run (element.go)
+		if w := e.byElements(c.lam.Body, &env{as, c.env}, func(p *ir.Prop, args []ir.V) { e.owesSaid(c, as, of, p, args) }); w == "" {
+			return
+		} else if os.Getenv("ORO_DEF") != "" {
+			fmt.Println("AT ELEMENTS", of, w)
+		}
+	}
 	switch {
 	case p == nil && assumed:
+		// φ ∧ ψ GIVES ψ where φ has no formula here: sort.by's promise of a literal table says of its elements that they are the table's, which the
+		// compiler's own table has no name for, and that they are in order, which it has (preorderlaw-2026-12-12). PlantPromiseWhole.
+		if cs := conjuncts(c.lam.Body); len(cs) > 1 && !PlantPromiseWhole {
+			for _, q := range cs {
+				one := c
+				one.lam.Body = q
+				one.key = ""
+				e.holds(one, as, of, true)
+			}
+			return
+		}
 		if os.Getenv("ORO_DEF") != "" {
 			fmt.Println("DROPPED", of, why)
 		}
@@ -360,69 +397,74 @@ func (e *ev) holds(c clo, as []Val, of string, assumed bool) {
 	case assumed:
 		e.assumeThat(p, args, of)
 	default:
-		say, false_ := "", ""
-		switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
-		case k == "where" && c.src != nil:
-			said := e.saidAt(c, as)
-			at := core.ShowTerm(said)
-			say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), at)
-			false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), at)
-			// each conjunct as written at the call, so the refusal names the one that fails (ir.Claim.SayPart)
-			if cs := termConjuncts(said); len(cs) > 1 && p.K == ir.PAnd && len(cs) == len(p.Subs) {
-				var parts []string
-				for _, t := range cs {
-					parts = append(parts, part(core.ShowTerm(t)))
-				}
-				e.requireParts(p, args, of, e.what(p, args), say, false_, parts,
-					strings.ReplaceAll(core.ShowName(of), "%", "%%")+" requires %s, which does not follow here",
-					strings.ReplaceAll(fmt.Sprintf("%s's `where` is false at a call: %s requires ", core.ShowName(of), core.ShowName(of)), "%", "%%")+"%s, which does not hold")
-				return
-			}
-		case k == "ensure" && c.src != nil:
-			say = fmt.Sprintf("the body does not establish its `ensure`, %s", c.shown())
-		case (k == "invariant" || k == "entry") && c.src != nil && !PlantAssertUnwritten:
-			// A LOOP'S INVARIANT is owed on entry and by every `again` (Hoare's rule): said by which, and as written
-			if k == "entry" { // at the initial values, as the old compiler said it (`1 <= 0 && 0 <= 2 * 0`)
-				say = "a loop's invariant does not hold on entry: " + core.ShowTerm(e.saidAt(c, as))
-			} else {
-				say = "a loop's invariant does not hold at every iteration: it is not kept by every `again`, " + core.ShowTerm(c.src)
-			}
-			false_ = say
-		}
-		if p.K == ir.PFalse && strings.HasPrefix(say, "a loop's invariant") {
-			e.refuse("%s", say)
-		}
-		if p.K == ir.PFalse {
-			// FALSE AT ITS ARGUMENTS: the condition as written, and what its names are here
-			if c.src != nil && !PlantFalseUnsaid {
-				var at []string
-				for i, n := range c.ns {
-					if i < len(as) && core.Occurs(c.src, n) {
-						at = append(at, c.nameOf(n)+" = "+e.showVal(as[i]))
-					}
-				}
-				if strings.HasSuffix(c.key, "#where") {
-					// THE INSTANCE THAT IS FALSE: a conjunct, and in a ∀ over a range its first false instance, a witness of ¬∀
-					// (finitely many where the range's ends are known), said by its parameters (the old compiler's words)
-					if inst := e.falseInstance(c.src, c.ns, as, 0); inst != nil && !PlantInstanceUnsaid {
-						with := ""
-						if len(at) > 0 {
-							with = ", with " + strings.Join(at, ", ")
-						}
-						e.refuse("%s's `where` is false at a call: %s requires %s, which is false%s", core.ShowName(of), core.ShowName(of),
-							core.ShowTerm(inst), with) // by its parameters' names, and what they are here
-					}
-					e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold, with %s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
-				}
-				if strings.HasSuffix(c.key, "#ensure") { // an `ensure` false where it is decided: the body's, by its kind
-					e.refuse("%s: the body does not establish its `ensure`, %s, which is false here: %s", core.ShowName(of), c.shown(), strings.Join(at, ", "))
-				}
-				e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
-			}
-			e.refuse("%s requires what does not hold here", core.ShowName(of))
-		}
-		e.requireSaying(p, args, of, e.what(p, args), say, false_)
+		e.owesSaid(c, as, of, p, args)
 	}
+}
+
+// owes is a condition's formula p owed, said as the condition is written.
+func (e *ev) owesSaid(c clo, as []Val, of string, p *ir.Prop, args []ir.V) {
+	say, false_ := "", ""
+	switch k := c.key[strings.LastIndex(c.key, "#")+1:]; {
+	case k == "where" && c.src != nil:
+		said := e.saidAt(c, as)
+		at := core.ShowTerm(said)
+		say = fmt.Sprintf("%s requires %s, which does not follow here", core.ShowName(of), at)
+		false_ = fmt.Sprintf("%s's `where` is false at a call: %s requires %s, which does not hold", core.ShowName(of), core.ShowName(of), at)
+		// each conjunct as written at the call, so the refusal names the one that fails (ir.Claim.SayPart)
+		if cs := termConjuncts(said); len(cs) > 1 && p.K == ir.PAnd && len(cs) == len(p.Subs) {
+			var parts []string
+			for _, t := range cs {
+				parts = append(parts, part(core.ShowTerm(t)))
+			}
+			e.requireParts(p, args, of, e.what(p, args), say, false_, parts,
+				strings.ReplaceAll(core.ShowName(of), "%", "%%")+" requires %s, which does not follow here",
+				strings.ReplaceAll(fmt.Sprintf("%s's `where` is false at a call: %s requires ", core.ShowName(of), core.ShowName(of)), "%", "%%")+"%s, which does not hold")
+			return
+		}
+	case k == "ensure" && c.src != nil:
+		say = fmt.Sprintf("the body does not establish its `ensure`, %s", c.shown())
+	case (k == "invariant" || k == "entry") && c.src != nil && !PlantAssertUnwritten:
+		// A LOOP'S INVARIANT is owed on entry and by every `again` (Hoare's rule): said by which, and as written
+		if k == "entry" { // at the initial values, as the old compiler said it (`1 <= 0 && 0 <= 2 * 0`)
+			say = "a loop's invariant does not hold on entry: " + core.ShowTerm(e.saidAt(c, as))
+		} else {
+			say = "a loop's invariant does not hold at every iteration: it is not kept by every `again`, " + core.ShowTerm(c.src)
+		}
+		false_ = say
+	}
+	if p.K == ir.PFalse && strings.HasPrefix(say, "a loop's invariant") {
+		e.refuse("%s", say)
+	}
+	if p.K == ir.PFalse {
+		// FALSE AT ITS ARGUMENTS: the condition as written, and what its names are here
+		if c.src != nil && !PlantFalseUnsaid {
+			var at []string
+			for i, n := range c.ns {
+				if i < len(as) && core.Occurs(c.src, n) {
+					at = append(at, c.nameOf(n)+" = "+e.showVal(as[i]))
+				}
+			}
+			if strings.HasSuffix(c.key, "#where") {
+				// THE INSTANCE THAT IS FALSE: a conjunct, and in a ∀ over a range its first false instance, a witness of ¬∀
+				// (finitely many where the range's ends are known), said by its parameters (the old compiler's words)
+				if inst := e.falseInstance(c.src, c.ns, as, 0); inst != nil && !PlantInstanceUnsaid {
+					with := ""
+					if len(at) > 0 {
+						with = ", with " + strings.Join(at, ", ")
+					}
+					e.refuse("%s's `where` is false at a call: %s requires %s, which is false%s", core.ShowName(of), core.ShowName(of),
+						core.ShowTerm(inst), with) // by its parameters' names, and what they are here
+				}
+				e.refuse("%s's `where` is false at a call: %s requires %s, which does not hold, with %s", core.ShowName(of), core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+			}
+			if strings.HasSuffix(c.key, "#ensure") { // an `ensure` false where it is decided: the body's, by its kind
+				e.refuse("%s: the body does not establish its `ensure`, %s, which is false here: %s", core.ShowName(of), c.shown(), strings.Join(at, ", "))
+			}
+			e.refuse("%s requires %s, which is false here: %s", core.ShowName(of), core.ShowTerm(c.src), strings.Join(at, ", "))
+		}
+		e.refuse("%s requires what does not hold here", core.ShowName(of))
+	}
+	e.requireSaying(p, args, of, e.what(p, args), say, false_)
 }
 
 // where is a claim the program writes: an assertion, a case's coverage, a loop's invariant.
@@ -484,7 +526,15 @@ func (e *ev) where(t Where, en *env) {
 		}
 	}
 	p, args, why := e.formula(func() Val { return e.eval(t.Cond, en) })
+	if p == nil && (e.believed || e.decided()) { // a claim of a body proven whole, which has no formula at this call's arguments
+		return
+	}
 	if p == nil {
+		if why == loopInFormula && e.byElements(t.Cond, en, func(p *ir.Prop, args []ir.V) {
+			e.requireSaying(p, args, t.Def, e.what(p, args), "an `assert` does not follow at its point: "+core.ShowTerm(t.Src), "")
+		}) == "" {
+			return
+		}
 		e.refuse("%s is not decided: %s", t.Def, why)
 	}
 	// as the language says each claim a program writes (emit/requires.go): a case's coverage, an assertion

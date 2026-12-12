@@ -31,7 +31,7 @@ var witnesses = []struct{ dir, plant, test string }{
 	{"cmd/gen", "emit.PlantNoTelescopeHull", "TestATelescopeIsASeparation"},
 	{"cmd/gen", "ir.PlantPairResultAnySet", "TestAnEntryPointsResultIsItsDeclaredSets"},
 	{"cmd/gen", "emit.PlantVariantNoSet", "TestAClaimOverASumIsItsCases"},
-	{"cmd/build", "ir.PlantConstantIndicesUnread", "TestTinyRetroPadLoadsAFile"},
+	{"cmd/gen", "ir.PlantConstantIndicesUnread", "TestEveryConstantIsTried"},
 	{"cmd/build", "emit.PlantGivenBackConsumed", "TestACallThatGivesATableBackReadsIt"},
 	{"cmd/build", "ir.PlantInlinedHeld", "TestASignedQuotientReachingTheWordsEndIsTheTheorys"},
 	{"cmd/build", "ir.PlantLentFactFromOperand", "TestABufferWrittenInAnOrderedHost"},

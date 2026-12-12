@@ -41,7 +41,8 @@ func TestALentBufferIsNoalias(t *testing.T) {
 		eval.PlantVersionStands = true // a version read after it was written over
 		_, err := buildAndRunNoExec(t, aliased, "windows")
 		eval.PlantVersionStands = false
-		if says(err, "ADR 0205, P3") {
+		// the IR's W7 refuses it after (specj-2026-12-12), in words of its own: the evaluator's are what the fault takes away
+		if says(err, "ADR 0205, P3") && !says(err, "the IR's W7") {
 			t.Errorf("eval.PlantVersionStands: refused still for P3, the plant unseen: %v", err)
 		}
 	}

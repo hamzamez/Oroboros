@@ -262,3 +262,49 @@ func (p *Prop) exprs(f func(*Expr)) {
 		s.exprs(f)
 	}
 }
+
+// ReadsTable is whether a side of p, an equation or several, reads a table at x other than the one it defines: its right side does.
+func ReadsTable(p *Prop, x string) bool {
+	found := false
+	var of func(e *Expr)
+	of = func(e *Expr) {
+		if e == nil {
+			return
+		}
+		if e.K == EAt && e.R.mentions(x) {
+			found = true
+		}
+		of(e.L)
+		of(e.R)
+		for _, a := range e.Args {
+			of(a)
+		}
+		if e.Cond != nil {
+			e.Cond.exprs(of)
+		}
+	}
+	var at func(p *Prop)
+	at = func(p *Prop) {
+		if p.K == PCmp {
+			of(p.R)
+		}
+		for _, q := range p.Subs {
+			at(q)
+		}
+	}
+	at(p)
+	return found
+}
+
+// Quantified is whether p has a ∀ or an ∃ in it.
+func Quantified(p *Prop) bool {
+	if p.K == PForall || p.K == PExists {
+		return true
+	}
+	for _, q := range p.Subs {
+		if Quantified(q) {
+			return true
+		}
+	}
+	return false
+}

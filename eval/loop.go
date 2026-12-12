@@ -119,7 +119,7 @@ func (e *ev) loop(t Loop, en *env) Val {
 	inv := e.inv
 	e.inv = nil
 	if e.logic != nil {
-		panic(undecided{"a loop in a formula"})
+		panic(undecided{loopInFormula})
 	}
 	inits := e.evals(t.Inits, en)
 	if e.cur.closed {

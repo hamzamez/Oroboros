@@ -175,6 +175,28 @@ func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.S
 			core.ShowName(name), where, core.ShowName(atom), tg.Name)
 	}
 	for i, p := range sig.Params {
+		// AN ARROW'S SETS ARE NAMES TOO: `c ∈ fn(u ∈ Digitz) (Int)` was a function of anything, its domain owed nowhere
+		// (preorderlaw-2026-12-12). elems(t) is of a parameter. PlantArrowSetUnasked.
+		if p.Arrow != nil && core.IsArrowSet(p.Arrow) && !PlantArrowSetUnasked {
+			doms, res, _ := core.ArrowParts(p.Arrow)
+			for _, d := range append(append([]*core.Term(nil), doms...), res) {
+				if t, ok := core.ElemsOf(d); ok {
+					known := false
+					for _, q := range sig.Params[:i] {
+						known = known || q.Name == t
+					}
+					if !known {
+						return refuse("parameter "+core.ShowName(p.Name), "elems("+t+")", "elems("+t+")")
+					}
+					continue
+				}
+				if ty := core.TypeTerm(d); ty != "" {
+					if u := tg.unboundSet(tg.UnfoldType(moduleOf(name), ty), sums); u != "" {
+						return refuse("parameter "+core.ShowName(p.Name), ty, u)
+					}
+				}
+			}
+		}
 		if u := tg.unboundSet(p.Type, sums); u != "" {
 			what := "parameter " + core.ShowName(p.Name)
 			if p.Name == "" {
@@ -197,6 +219,9 @@ func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.S
 // PlantVariantNoSet takes no program's variant for a set, as before: a definition over one that declares its result's set is refused
 // (TestAClaimOverASumIsItsCases).
 var PlantVariantNoSet bool
+
+// PlantArrowSetUnasked asks nothing of a function parameter's sets, as before (TestAnArrowsSetsAreSets).
+var PlantArrowSetUnasked bool
 
 // declaredSets refuses a declaration of the target that names a set nothing gives (ADR 0073), when the target is loaded and whatever program
 // is built: a program's headers were asked and a target's not, so `fn twice(n ∈ Nosuch)` reached the IR's verifier at its first call

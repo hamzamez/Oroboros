@@ -1,0 +1,311 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/core"
+	"oroboros/emit"
+	"oroboros/eval"
+	"oroboros/ir"
+	"oroboros/presburger"
+)
+
+const (
+	cmpSrc = "use order\n"
+	// words as freq has them: each a slice of one text, by a table of pairs
+	wordSrc = "fn fold(b) { if b >= 65 && b <= 90 { b + 32 } else { b } }\n" +
+		"fn word(src, sp, w) { array { fold(src[sp[w][0] + k]) : k ∈ 0..sp[w][1] - sp[w][0] - 1 } }\n" +
+		"fn wcmp(src, sp, u, v) { order.compare(word(src, sp, u), word(src, sp, v)) }\n"
+	wordHead = "export fn f(src ∈ Array(0..255), sp ∈ Array((Int, Int))) (Int)\n" +
+		"  where len(sp) == 100 && (∀ i ∈ 0..99 : 0 <= sp[i][0] && sp[i][0] <= sp[i][1] && sp[i][1] <= len(src)) "
+	sortSrc = "use sort\n"
+)
+
+// A CLAIM MAY CALL WHAT LOOPS (ADR 0231; eval/element.go): the call is run at an element of each ∀'s set, in a region of the proof's own, and what the claim has of it
+// is what the definition says. The order on tables' laws, of any tables, and of words, which are formulas over one text.
+func TestAClaimMayCallWhatLoops(t *testing.T) {
+	two := func(claim string) string {
+		return cmpSrc + "export fn f(a ∈ Array(0..255), b ∈ Array(0..255), c ∈ Array(0..255)) (Int) { assert " + claim + "; 1 }"
+	}
+	words := func(claim string) string { return cmpSrc + wordSrc + wordHead + "{ assert " + claim + "; 1 }" }
+	const anti = "∀ u ∈ 0..99 : ∀ v ∈ 0..99 : wcmp(src, sp, u, v) == -wcmp(src, sp, v, u)"
+	const trans = "∀ u ∈ 0..99 : ∀ v ∈ 0..99 : ∀ w ∈ 0..99 : wcmp(src, sp, u, v) <= 0 && wcmp(src, sp, v, w) <= 0 ⇒ wcmp(src, sp, u, w) <= 0"
+	logicAsk(t, []logicCase{
+		{"turned round", two("order.compare(a, b) == -order.compare(b, a)"), ""},
+		{"the same", two("order.compare(a, b) == order.compare(b, a)"), "`assert`"},
+		{"a chain", two("order.compare(a, b) <= 0 && order.compare(b, c) <= 0 ⇒ order.compare(a, c) <= 0"), ""},
+		{"a chain too strict", two("order.compare(a, b) <= 0 && order.compare(b, c) <= 0 ⇒ order.compare(a, c) < 0"), "`assert`"},
+		{"words turned round", words(anti), ""},
+		{"words in a chain", words(trans), ""},
+		{"words too strict", words(strings.TrimSuffix(trans, "<= 0") + "< 0"), "`assert`"},
+		{"a word that is not", words(strings.Replace(anti, "0..99", "0..100", 1)), "does not follow"},
+	})
+	// the calls are the proof's: nothing of them is printed
+	out, err := surfaceGen(t, "go", map[string]string{"p.oro": two("order.compare(a, b) == -order.compare(b, a)") + "\n"})
+	if err != nil || strings.Contains(out, "for ") {
+		t.Errorf("a claim's calls are in what is printed: %v\n%s", err, out)
+	}
+	law := cmpSrc + "fn g(t ∈ Array(0..99), c ∈ order.Preorder(0..99)) (r ∈ Int) where len(t) > 2\n  ensure c(t[0], t[1]) <= 0 && c(t[1], t[2]) <= 0 ⇒ c(t[0], t[2]) <= 0 { 1 }\n" +
+		wordSrc + wordHead + "{ g(array { 5, 3, 7 }, fn(u, v) { wcmp(src, sp, u, v) }) }"
+	logicAsk(t, []logicCase{{"the law", law, ""}, {"no law", strings.Replace(law, "wcmp(src, sp, u, v) }) }", "wcmp(src, sp, u, v) + 1 }) }", 1), "does not hold"}})
+	logicPlanted(t, &eval.PlantClaimCallsUnrun, "with a claim's calls not run", law, "a loop in a formula")
+	// what is proven of a claim does not hang on what was proven before it, nor on how its values are named
+	after := words(anti + "; assert " + trans)
+	logicAsk(t, []logicCase{{"one after another", after, ""}})
+	logicPlanted(t, &ir.PlantPlacesFew, "with the reads and the places there are cut short", after, "does not follow")
+	// A CLAIM HAS NO EFFECT: a call that prints, or writes what it is lent, is not run for it, whether it loops or not
+	say := "use io\nfn say(n ∈ 0..9) (r ∈ Int) ensure r == n { loop i = 0 invariant i <= n { i >= n -> i; else -> { io.print_int(i); again(i + 1) } } }\n" +
+		"export fn main() { assert say(2) == 2; io.print_int(7) }"
+	up := "use io\nfn up(n ∈ 0..99 inout) (r ∈ Int) ensure r == 3 { loop i = 0 invariant i <= 3 { i >= 3 -> i; else -> { n := i; again(i + 1) } } }\n" +
+		"export fn main() { var n := 50; assert up(n) == 3; io.print_int(n) }"
+	logicAsk(t, []logicCase{{"that prints", say, "is not decided"}, {"that writes", up, "is not decided"}})
+	logicPlanted(t, &eval.PlantClaimEffectRun, "with a claim's calls run whatever they do", say, "")
+	// half of a conjunction proven is a comparator that is no order accepted
+	logicPlanted(t, &eval.PlantClaimHalfProven, "with φ ∧ ψ proven by ψ", strings.Replace(law, "wcmp(src, sp, u, v) }) }", "wcmp(src, sp, u, v) + 1 }) }", 1), "")
+}
+
+// A SORT OWES AN ORDER OF ITS TABLE'S ELEMENTS, AND PROMISES THEM IN IT (ADR 0181, ADR 0231). Its body is proven once, of every order; a call proves the comparator it
+// gives to be one, on the elements there are and no others.
+func TestASortOwesAnOrderOfItsElements(t *testing.T) {
+	by := func(c, body string) string {
+		return sortSrc + "export fn f(t ∈ Array(0..99)) (Int) where len(t) > 3 { r = sort.by(t, fn(u, v) { " + c + " }); " + body + " }"
+	}
+	words := func(n, c string) string {
+		return sortSrc + cmpSrc + wordSrc + wordHead + "{ sort.by(array { k : k ∈ 0.." + n + " }, fn(u, v) { " + c + " })[0] }"
+	}
+	const w = "wcmp(src, sp, u, v)"
+	logicAsk(t, []logicCase{
+		{"in order", by("u - v", "assert r[0] <= r[3]; 1"), ""},
+		{"strictly", by("u - v", "assert r[0] < r[3]; 1"), "`assert`"},
+		{"downward", by("v - u", "assert r[0] >= r[3]; 1"), ""},
+		{"downward read up", by("v - u", "assert r[0] <= r[3]; 1"), "`assert`"},
+		{"its elements", by("u - v", "assert r[0] ∈ elems(t); 1"), ""},
+		{"not another's", by("u - v", "assert 5 ∈ elems(t); 1"), "5 ∈ elems(t)"},
+		{"by a digit", by("u % 10 - v % 10", "assert r[0] % 10 <= r[3] % 10; 1"), ""},
+		{"no order", by("u - v + 1", "1"), "sort.by requires"},
+		{"an order on them alone", by("if u > 99 { 7 } else { u - v }", "1"), ""},
+		{"no order on them", by("if u > 98 { 7 } else { u - v }", "1"), "sort.by requires"},
+		{"words", words("99", w), ""},
+		{"a word out of order", words("99", "if u == 7 { 1 } else { "+w+" }"), "sort.by requires"},
+		{"a word that is not", words("100", w), "does not follow"},
+	})
+	const undecided = "" // any refusal: the program is correct
+	refused := func(p *bool, what, src string) {
+		t.Helper()
+		*p = true
+		defer func() { *p = false }()
+		if err := logicGen(t, src); err == nil {
+			t.Errorf("%s: accepted, so the rule is needed by nothing here%s", what, undecided)
+		}
+	}
+	refused(&eval.PlantBodyProvenEachCall, "with the body's claims owed at each call", words("99", w))
+	refused(&eval.PlantElementsUnstated, "with a table's own elements not said to be", words("99", w))
+	// each of the prover's three, without which the body is not proven of every order
+	refused(&ir.PlantNoLazy, "with every fact asked at once", words("99", w))
+	refused(&ir.PlantPlacesFew, "with the applications and the places there are cut short", words("99", w))
+	refused(&presburger.PlantLazyShallow, "with a search of few choices", words("99", w))
+
+	// THE FUNCTION A CALL GIVES IS THE CALL'S TO ANSWER FOR: applied off the elements it is refused, and believed with the body it reads past a table
+	off := cmpSrc + "fn g(t ∈ Array(0..9), c ∈ order.Preorder(elems(t))) (r ∈ Int) ensure 0 <= len(t) { c(5000, 5000) }\n" +
+		"export fn f(s ∈ Array(0..9), t ∈ Array(0..9)) (Int) where len(s) == 10 { g(t, fn(u, v) { s[u] - s[v] }) }"
+	logicAsk(t, []logicCase{{"off the elements", off, "takes elements of a table, and argument 1 of it here is not proven one"}})
+	logicPlanted(t, &eval.PlantElemsDomainUnowed, "with its domain unowed", off, "s[5000] is an indexing")
+	eval.PlantArgumentBelieved = true
+	logicPlanted(t, &eval.PlantElemsDomainUnowed, "and believed with the body", off, "")
+	eval.PlantArgumentBelieved = false
+}
+
+// A CALL HAS A SORT'S PROMISE and not the steps of its proof, which are what a body proven whole keeps to itself.
+func TestACallHasASortsPromise(t *testing.T) {
+	src := sortSrc + "export fn f(t ∈ Array(0..99)) (Int) where len(t) > 3 { r = sort.by(t, fn(u, v) { u - v }); assert r[0] <= r[3]; 1 }"
+	count := func() (n int) {
+		ir.ProveHook = func(_ *emit.Target, f *ir.Func) {
+			if strings.HasPrefix(f.Name, "claim-") {
+				return
+			}
+			f.Walk(func(r *ir.Region) {
+				for i := range r.Stmts {
+					if s := &r.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && s.Claim.P != nil && ir.Quantified(s.Claim.P) {
+						n++
+					}
+				}
+			})
+		}
+		defer func() { ir.ProveHook = nil }()
+		if err := logicGen(t, src); err != nil {
+			t.Error(err)
+		}
+		return n
+	}
+	few := count()
+	eval.PlantBelievedWhole = true
+	all := count()
+	eval.PlantBelievedWhole = false
+	if few == 0 || all <= few {
+		t.Errorf("%d claims of every element at the call, and %d with the proof's steps stated there again: want fewer, and some", few, all)
+	}
+	// and the promise is a fact of pairs, which the invariants' search is not asked (a claim is)
+	ir.PlantPairsSearched = true
+	defer func() { ir.PlantPairsSearched = false }()
+	if err := logicGen(t, src); err != nil {
+		t.Errorf("with pairs searched the program is slower and no less right: %v", err)
+	}
+}
+
+// A SORT IS OF A LITERAL TABLE too: the part of its promise the logic has no name for there, whose elements they are, is no reason to lose the rest.
+func TestASortIsOfALiteralTable(t *testing.T) {
+	src := sortSrc + "export fn main() (Int) { r = sort.by(array { 503, 87, 512, 61 }, fn(u, v) { u - v }); assert ∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ r[p] <= r[q]; 1 }"
+	logicAsk(t, []logicCase{{"a literal", src, ""}})
+	logicPlanted(t, &eval.PlantPromiseWhole, "with a promise given whole or not at all", src, "does not follow")
+	// AN ELEMENT OF A LITERAL IS ONE OF ITS VALUES, one variable and n conditions on it: read by its index it is a choice of n, and an order's law of three n³
+	of := func(bad string) string {
+		return sortSrc + "export fn main() (Int) { sort.by(array { 3, 9, 27, 81, 243, 729, 187, 561, 683, 49 }, fn(x, y) { if x == " + bad + " { 1 } else { x % 10 - y % 10 } })[0] }"
+	}
+	logicAsk(t, []logicCase{{"out of order at a value there", of("27"), "sort.by requires"}, {"out of order at one that is not", of("28"), ""}})
+	choices := func() (n int) {
+		ir.ProveHook = func(_ *emit.Target, f *ir.Func) {
+			if !strings.HasPrefix(f.Name, "claim-") {
+				n += strings.Count(ir.Print(&ir.Program{Target: "go", Stage: ir.StageA, Funcs: []*ir.Func{f}}), "(ite ")
+			}
+		}
+		defer func() { ir.ProveHook = nil }()
+		logicGen(t, of("28"))
+		return n
+	}
+	few := choices()
+	eval.PlantLiteralByIndex = true
+	defer func() { eval.PlantLiteralByIndex = false }()
+	if all := choices(); all < few+20 {
+		t.Errorf("the claims of a literal of ten have %d choices, and %d where it is read by its index: want many more", few, all)
+	}
+}
+
+// AN ARROW'S SETS ARE SETS (ADR 0073): `fn(u ∈ Digitz) (Int)` took anything, its domain owed nowhere.
+func TestAnArrowsSetsAreSets(t *testing.T) {
+	src := func(s string) string {
+		return "fn g(t ∈ Array(0..9), c ∈ fn(u ∈ " + s + ") (Int) pure) (Int) { c(200) }\nexport fn f(t ∈ Array(0..9)) (Int) { g(t, fn(x) { x }) }"
+	}
+	logicAsk(t, []logicCase{
+		{"a set that is none", src("Digitz"), "names Digitz, which is no set"},
+		{"of a table that is none", src("elems(s)"), "which is no set"},
+		{"a range", src("0..9"), "a call passes 200"},
+	})
+	logicPlanted(t, &emit.PlantArrowSetUnasked, "with an arrow's sets not asked", src("Digitz"), "")
+	logicAsk(t, []logicCase{{"in a computation", "export fn f(t ∈ Array(0..9)) (Int) { x = elems(t); 1 }", "in a computation a set has no representation"}})
+}
+
+// A FACT OF EVERY ROW IS OF A ROW (ir/content.go, matching): a table of pairs is read at 2·x and 2·x + 1, and a fact about every x is one about the x a read solves for.
+func TestAFactOfEveryRowIsOfARow(t *testing.T) {
+	src := func(c string) string {
+		return "export fn f(sp ∈ Array((Int, Int)), u ∈ 0..99) (Int) where len(sp) == 100 && (∀ i ∈ 0..99 : sp[i][0] <= sp[i][1]) { assert " + c + "; 1 }"
+	}
+	logicAsk(t, []logicCase{{"a row", src("sp[u][0] <= sp[u][1]"), ""}, {"too strict", src("sp[u][0] < sp[u][1]"), "`assert`"}, {"across rows", src("sp[0][0] <= sp[u][1]"), "`assert`"}})
+	logicPlanted(t, &ir.PlantStrideUninstantiated, "with an index that is a multiple matched by nothing", src("sp[u][0] <= sp[u][1]"), "`assert`")
+}
+
+// A VAR BEGINS AS ITS RULE: `var a := array { t[k] : … }` gives a[i] == t[i], the loop that fills it being the compiler's own.
+func TestAVarBeginsAsItsRule(t *testing.T) {
+	src := func(e, c string) string {
+		return "export fn f(t ∈ Array(0..9)) (Int) { var a := array { " + e + " : k ∈ 0..len(t) - 1 }; assert ∀ i ∈ 0..len(t) - 1 : " + c + "; 1 }"
+	}
+	logicAsk(t, []logicCase{
+		{"a copy", src("t[k]", "a[i] == t[i]"), ""},
+		{"a term", src("2 * t[k] + 1", "a[i] == 2 * t[i] + 1"), ""},
+		{"another", src("t[k]", "a[i] == t[i] + 1"), "`assert`"},
+		{"not once written", "export fn f(t ∈ Array(0..9)) (Int) where len(t) > 0 { var a := array { t[k] : k ∈ 0..len(t) - 1 }; a[0] := 77; assert ∀ i ∈ 0..len(t) - 1 : a[i] == t[i]; 1 }", "`assert`"},
+	})
+	logicPlanted(t, &eval.PlantFillUnstated, "with what the loop leaves unsaid", src("t[k]", "a[i] == t[i]"), "`assert`")
+}
+
+// A LOOP'S INVARIANT IS PROVEN ONCE, where its definition is, and a call does not owe it again.
+func TestALoopsInvariantIsProvenOnce(t *testing.T) {
+	src := "fn up(n ∈ 0..1000) (r ∈ Int) ensure r == n { loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) } }\n" +
+		"export fn f(a ∈ 0..9, b ∈ 0..99) (Int) { up(a) + up(b) }"
+	owed := func() (n int) {
+		ir.ProveHook = func(_ *emit.Target, f *ir.Func) {
+			if strings.HasPrefix(f.Name, "claim-") {
+				return
+			}
+			f.Walk(func(r *ir.Region) {
+				for i := range r.Stmts {
+					if s := &r.Stmts[i]; s.Op == ir.ORequire && s.Claim != nil && !s.Claim.Assumed && s.Claim.Of == core.LoopInvariantDef {
+						n++
+					}
+				}
+			})
+		}
+		defer func() { ir.ProveHook = nil }()
+		if err := logicGen(t, src); err != nil {
+			t.Error(err)
+		}
+		return n
+	}
+	if n := owed(); n != 0 {
+		t.Errorf("%d of the loop's invariants are owed at the calls, want none", n)
+	}
+	eval.PlantInvariantEachCall = true
+	defer func() { eval.PlantInvariantEachCall = false }()
+	if n := owed(); n == 0 {
+		t.Error("with the rule off the calls owe nothing either: the witness cannot fail")
+	}
+}
+
+// A STORED THEOREM IS ITS TEXT'S (ir/theorem.go): an edit proves again, and keyed by its name alone a definition is proven by what it was.
+func TestAStoredTheoremIsItsTexts(t *testing.T) {
+	t.Setenv("ORO_CACHE_DIR", t.TempDir())
+	src := func(ensure string) string {
+		return "fn up(n ∈ 0..1000) (r ∈ Int) ensure " + ensure + " { loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) } }\nexport fn f(a ∈ 0..9) (Int) { up(a) }"
+	}
+	ask := func() (first, again, edited error) {
+		first = logicGen(t, src("r == n"))
+		h := ir.CacheStats.Hits
+		again = logicGen(t, src("r == n"))
+		if ir.CacheStats.Hits == h && again == nil {
+			t.Error("the second compile proved it again")
+		}
+		return first, again, logicGen(t, src("r == n + 1"))
+	}
+	if a, b, c := ask(); a != nil || b != nil || c == nil || !strings.Contains(c.Error(), "does not establish") {
+		t.Errorf("as it is, again and edited: %v, %v, %v", a, b, c)
+	}
+	ir.PlantTheoremKeyedByName = true
+	defer func() { ir.PlantTheoremKeyedByName = false }()
+	if _, _, c := ask(); c != nil {
+		t.Errorf("keyed by its name, the edited definition should be taken for proven: %v", c)
+	}
+}
+
+// A SORT IS TWO BUFFERS: the tables its proof keeps are erased before a table has storage, whose release would read them.
+func TestASortIsTwoBuffers(t *testing.T) {
+	src := sortSrc + "export fn f(t ∈ Array(0..99)) (Int) where len(t) > 0 && len(t) <= 8 { sort.by(t, fn(u, v) { u - v })[0] }\n"
+	tables := func() int {
+		out, err := surfaceGen(t, "windows", map[string]string{"p.oro": src})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Count(out, "@\"lang.allocate")
+	}
+	two := tables()
+	ir.PlantGhostsAfterStorage = true
+	defer func() { ir.PlantGhostsAfterStorage = false }()
+	if all := tables(); all <= two {
+		t.Errorf("with the proof's tables looked for once they have storage there are %d allocations, and %d without: want more", all, two)
+	}
+}
+
+// EVERY CONSTANT IS TRIED (ir/content.go, matching; consttables-research): a table of constants is read at each of its indices, so one that holds a 0 in its midst is
+// seen to. TinyRetroPad's path, which the rule was made for, has its 0 last, and an ∃ is tried at its ends since (TestAnExistentialIsTriedAtItsEnds).
+func TestEveryConstantIsTried(t *testing.T) {
+	const g = "fn g(p ∈ Array(0..255)) (Int) where (∃ i ∈ 0..len(p) - 1 : p[i] == 0) { 1 }\n"
+	for _, c := range []logicCase{
+		{"in its midst", g + "export fn main() (Int) { x = alloc(array { 65, 66, 0, 67 }); g(x) }", ""},
+		{"in one of two", g + "export fn f(c ∈ 0..1) (Int) { x = if c == 1 { array { 65, 66, 0, 67 } } else { array { 70, 0, 66 } }; g(x) }", ""},
+		{"in neither", g + "export fn f(c ∈ 0..1) (Int) { x = if c == 1 { array { 65, 66, 0, 67 } } else { array { 70, 1, 66 } }; g(x) }", "does not follow"},
+	} {
+		logicAsk(t, []logicCase{c})
+		if c.want == "" {
+			logicPlanted(t, &ir.PlantConstantIndicesUnread, c.what+", its indices not tried", c.src, "does not follow")
+		}
+	}
+}

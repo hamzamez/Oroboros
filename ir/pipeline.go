@@ -216,6 +216,9 @@ func holdProven(tg *emit.Target, f *Func) {
 // refused (TestTheSignedReadingOfAnUnsignedWordCompiles).
 var PlantRepresentationRedecided bool
 
+// PlantGhostsAfterStorage looks for the logic's tables once each has its storage, where a release reads it (TestASortIsTwoBuffers).
+var PlantGhostsAfterStorage bool
+
 func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked bool, leg *Legality, note func(Note)) (*Legality, error) {
 	// THE DOUBLE WORD (ADR 0103, 0105, ir/double.go), FIRST: an intermediate
 	// outside both words that its term reads back into one, computed in i128
@@ -300,6 +303,14 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// function: each operation by the narrowest stated realization its facts
 	// prove, a term's instance inlined; the decision taken again decides the
 	// instances' word arithmetic under the site's facts.
+	//
+	// THE LOGIC'S OWN TABLES GO FIRST, with the assumptions that alone read them (ADR 0177 item 4), every verdict taken: once a table has storage, its
+	// release reads it, and sort.by's run tables stayed in windows' program, filled and merged beside the two buffers, so long as
+	// they were looked for after (preorderlaw-2026-12-12). PlantGhostsAfterStorage.
+	if !PlantGhostsAfterStorage && EraseGhosts(tg, f) {
+		PruneDecided(tg, f.Body)
+		leg = Decide(tg, f, checked)
+	}
 	// A TABLE'S STORAGE AS AN OPERATION (ADR 0092), before ι substitutes the
 	// allocator's term into it; and again for the tables a substituted term
 	// makes (a crash's newline), until none is left: the allocator's own term

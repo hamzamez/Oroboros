@@ -1,0 +1,33 @@
+// lookup: A TABLE PUT IN ORDER, AND SEARCHED BY HALVES (ADR 0181, ADR 0231).
+//
+// Binary search is right of a table in order and wrong of another, and it cannot tell: it answers either way. So `find` asks for the order, and
+// `sort.by` promises it, and the compiler has the one from the other: given the table as it came, or in the opposite order, the call is
+// refused. What `find` answers is proven both ways, a place where x is, or that x is nowhere.
+use io
+use sort
+
+fn find(t ∈ Array(0..1000), x ∈ 0..1000) (r ∈ Int)
+    where (∀ p ∈ 0..len(t) - 1 : ∀ q ∈ 0..len(t) - 1 : p <= q ⇒ t[p] <= t[q]) && len(t) <= 1000
+    ensure -1 <= r && r < len(t) && (r >= 0 ⇒ t[r] == x) && (r < 0 ⇒ (∀ k ∈ 0..len(t) - 1 : t[k] != x))
+{
+    loop lo = 0, hi = len(t)
+        invariant 0 <= lo && lo <= hi && hi <= len(t) &&
+            (∀ k ∈ 0..lo - 1 : t[k] < x) && (∀ k ∈ hi..len(t) - 1 : x < t[k])
+    {
+        lo >= hi -> -1
+        else -> {
+            mid = lo + (hi - lo) / 2
+            v = t[mid]
+            if v == x { mid } else { if v < x { again(mid + 1, hi) } else { again(lo, mid) } }
+        }
+    }
+}
+
+// for any table there is, not only the one below
+export fn rank(t ∈ Array(0..1000), x ∈ 0..1000) (Int) where len(t) <= 1000 { find(sort.by(t, fn(u, v) { u - v }), x) }
+
+export fn main() {
+    r = sort.by(array { 503, 87, 512, 61, 908, 170, 897, 275 }, fn(u, v) { u - v })
+    io.print_int(find(r, 170))
+    io.print_int(find(r, 500))
+}

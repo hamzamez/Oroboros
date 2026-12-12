@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 403 planted faults, registered so that a memo can key on the active ones.
+// 409 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -134,6 +134,7 @@ func init() {
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
 		"PlantGhostKept":                    &PlantGhostKept,
+		"PlantGhostsAfterStorage":           &PlantGhostsAfterStorage,
 		"PlantGlobalClassWord":              &PlantGlobalClassWord,
 		"PlantGlobalFactsDeclared":          &PlantGlobalFactsDeclared,
 		"PlantGlobalNotLifted":              &PlantGlobalNotLifted,
@@ -212,6 +213,7 @@ func init() {
 		"PlantNoCone":                       &PlantNoCone,
 		"PlantNoHornerBound":                &PlantNoHornerBound,
 		"PlantNoInlineFallback":             &PlantNoInlineFallback,
+		"PlantNoLazy":                       &PlantNoLazy,
 		"PlantNoNatFallback":                &PlantNoNatFallback,
 		"PlantNoProductBound":               &PlantNoProductBound,
 		"PlantNoRecombine":                  &PlantNoRecombine,
@@ -241,6 +243,7 @@ func init() {
 		"PlantPairUnsignedReading":          &PlantPairUnsignedReading,
 		"PlantPairWordUnascribed":           &PlantPairWordUnascribed,
 		"PlantPairsKeepAll":                 &PlantPairsKeepAll,
+		"PlantPairsSearched":                &PlantPairsSearched,
 		"PlantParamSetsUnassumed":           &PlantParamSetsUnassumed,
 		"PlantParamlessLoopHalts":           &PlantParamlessLoopHalts,
 		"PlantPathSpelled":                  &PlantPathSpelled,
@@ -249,6 +252,7 @@ func init() {
 		"PlantPiKept":                       &PlantPiKept,
 		"PlantPiLate":                       &PlantPiLate,
 		"PlantPiOfAnInteger":                &PlantPiOfAnInteger,
+		"PlantPlacesFew":                    &PlantPlacesFew,
 		"PlantPointUndecided":               &PlantPointUndecided,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,
 		"PlantPowLemmaUnread":               &PlantPowLemmaUnread,
@@ -344,6 +348,7 @@ func init() {
 		"PlantStrElemUnborrowed":            &PlantStrElemUnborrowed,
 		"PlantStrElemsEscape":               &PlantStrElemsEscape,
 		"PlantStrideSwapped":                &PlantStrideSwapped,
+		"PlantStrideUninstantiated":         &PlantStrideUninstantiated,
 		"PlantStringEscapes":                &PlantStringEscapes,
 		"PlantStringUnescaped":              &PlantStringUnescaped,
 		"PlantStructCellArmsUnread":         &PlantStructCellArmsUnread,
@@ -363,6 +368,7 @@ func init() {
 		"PlantTaintThroughRem":              &PlantTaintThroughRem,
 		"PlantTargetKept":                   &PlantTargetKept,
 		"PlantTheUnconverted":               &PlantTheUnconverted,
+		"PlantTheoremKeyedByName":           &PlantTheoremKeyedByName,
 		"PlantTheoryOrdersKept":             &PlantTheoryOrdersKept,
 		"PlantTokHeldApart":                 &PlantTokHeldApart,
 		"PlantTokenAnyBuild":                &PlantTokenAnyBuild,

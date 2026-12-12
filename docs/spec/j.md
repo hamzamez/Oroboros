@@ -319,7 +319,8 @@ arrow       ::= "fn" params result? clause*
   parameter (ADR 0052). A mode is what a program observes of a binder; how a C function receives a
   struct, its value or `const T*`, is not, and is the call's argument term `ref(x)` (ADR 0130).
 - **The arrow is a λ's header without its body**, used as a binder's set:
-  `cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (Int) pure` (ADR 0066 item 4). **Built at a host
+  `cmp ∈ fn(a ∈ elems(x), b ∈ elems(x)) (Int) pure` (ADR 0066 item 4). **Built in a definition's
+  arrow, a set given to another and a claim** (ADR 0231, `c ∈ order.Preorder(elems(t))`), **and at a host
   declaration's callback parameter** (ADR 0175): `f ∈ fn(x ∈ elems(a)) () ordered calls 0..len(a)`,
   `elems(a)` the image of an earlier binder a, its set a's element set, and `calls 0..len(a)` the
   host's count bounded by a's length. **At a program's own definition** (ADR 0178): `c ∈ fn(u ∈ S,

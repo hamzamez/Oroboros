@@ -20,7 +20,18 @@ pub set Preorder(S) = set { c ∈ fn(u ∈ S, v ∈ S) (Int) pure :
 // order/lex's, written in the language, one meaning on every target, and
 // measured faster than each host's own on Go (slices.Compare, 1.6×) and no
 // slower on the JVM (Arrays.compare, within the noise): order-2026-11-27.
-pub fn compare(a ∈ Array(Int), b ∈ Array(Int)) (-1..1) { lex.compare(a, b) }
+//
+// What it promises is where the two first differ, k: equal before it, and there
+// a ends first or is the less. A caller has the order's laws from it.
+pub fn compare(a ∈ Array(Int), b ∈ Array(Int)) (r ∈ -1..1)
+    ensure (r == 0 ⇒ len(a) == len(b) && (∀ i ∈ 0..len(a) - 1 : a[i] == b[i])) &&
+        (r < 0 ⇒ (∃ k ∈ 0..len(a) : k <= len(b) && (∀ i ∈ 0..k - 1 : a[i] == b[i]) &&
+            (k == len(a) && k < len(b) || k < len(a) && k < len(b) && a[k] < b[k]))) &&
+        (r > 0 ⇒ (∃ k ∈ 0..len(b) : k <= len(a) && (∀ i ∈ 0..k - 1 : a[i] == b[i]) &&
+            (k == len(b) && k < len(a) || k < len(a) && k < len(b) && b[k] < a[k])))
+{
+    lex.compare(a, b)
+}
 
 // THE ORDER ON STRINGS is the tables' pulled back along UTF-8:
 //

@@ -9302,3 +9302,37 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/logic/sum.oro go`
 - new source — `examples/logic/sum.oro java`
 - new source — `examples/logic/sum.oro windows`
+
+## 2026-12-12 — on 120fcc9d, with uncommitted changes
+
+**Reason:** sort.by promises its result in order and asks that its comparator be one (ADR 0231): freq, words, msort, the orders, and lookup.oro new; go, java and browser texts the same or a renaming, windows' sort one function where it was three and without the proof's tables
+
+1120 runs: 769 emitted, 351 refused; 5548 of 5550 integer operations bounded, 1255 of 1347 loops proven. compiler pass, differential pass, tooling pass.
+
+25 change(s), 7 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text renamed (α) — `examples/io/freq.oro go`
+- compiler output changed — `examples/io/freq.oro go`
+- emitted text renamed (α) — `examples/io/freq.oro java`
+- compiler output changed — `examples/io/freq.oro java`
+- emitted text changed — `examples/io/freq.oro windows`
+- compiler output changed — `examples/io/freq.oro windows`
+- new source — `examples/logic/lookup.oro browser`
+- new source — `examples/logic/lookup.oro go`
+- new source — `examples/logic/lookup.oro java`
+- new source — `examples/logic/lookup.oro windows`
+- compiler output changed — `examples/logic/msort.oro browser`
+- compiler output changed — `examples/logic/msort.oro go`
+- compiler output changed — `examples/logic/msort.oro java`
+- emitted text changed — `examples/logic/msort.oro windows`
+- compiler output changed — `examples/logic/msort.oro windows`
+- emitted text renamed (α) — `examples/map/words.oro go`
+- compiler output changed — `examples/map/words.oro go`
+- emitted text renamed (α) — `examples/map/words.oro java`
+- compiler output changed — `examples/map/words.oro java`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/lexorder.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/lexorder.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/lexorder.oro java`
+- emitted text changed — `gauntlet/differential/cases/lexorder.oro windows`

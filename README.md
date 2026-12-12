@@ -196,7 +196,7 @@ The Go packages go on between them, each by a program that states the package's 
 
 **Finished 2026-12-12**, and scored in the same assessment. Next, from its §5:
 
-1. What the compiler believes of code that is never run (a claim's calls, a lemma's), each belief's reason asked by a program that tries to break it.
+1. ~~What the compiler believes of code that is never run~~ done 2026-12-12 ([result](gauntlet/results/unrun-2026-12-12.md)): a proof with an endless loop proved anything, and is refused.
 2. The list of what is not built, checked by programs, so that it cannot go stale.
 3. On Windows, a table of integers of any size, as on the other targets: the numbers of partitions.
 4. A sort that promises its result holds the same elements: anagrams.

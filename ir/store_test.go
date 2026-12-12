@@ -92,8 +92,9 @@ func sameValue(a, b reflect.Value, path string) string {
 // encoded and decoded, are their built function in every field but the facts. Func's fields are counted, so one added later is
 // stored or named here. THE PLANTED FAULT stores no statement as Held, and the comparison must see it.
 func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
-	if n := reflect.TypeOf(Func{}).NumField(); n != 22 {
-		t.Errorf("Func has %d fields where the store was written for 22: store the new one (store.go) or say why not", n)
+	// Unrun is not stored: it marks a lemma's proof, which is no instance, so it is false of every one, read back too
+	if n := reflect.TypeOf(Func{}).NumField(); n != 23 {
+		t.Errorf("Func has %d fields where the store was written for 23: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

@@ -2470,31 +2470,48 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 }
 
 // WHAT A FUNCTION SAYS OF ITS RESULT IS SO WHERE IT HAS ONE (Hoare's partial correctness). A program is past a call only if the call ended, so a promise proven of every
-// end is a fact there; a claim's call is never run (eval/element.go), and of a function with no end every promise is proven: `assert bad(n) <= 100 && n < 0` was
-// accepted of an n in 0..9. So a claim calls what ends: each loop in a proof's region is proven to, or the claim is refused. PlantEndlessInClaim.
-func endsInClaims(f *Func) error {
+// end is a fact there. Two things are believed and never run: the calls of a claim proven at its elements (eval/element.go), and a lemma. Of a function with no end
+// every promise is proven, and of one that stops the program its promise at what stopped it: `assert bad(n) <= 100 && n < 0` was accepted of an n in 0..9, and a lemma's
+// `ensure n < 0` of every n, a read past a table's end compiled. So what is not run ends and does nothing, or is refused. PlantEndlessInClaim, PlantEndlessInLemma,
+// PlantStopInLemma.
+func endsUnrun(tg *emit.Target, f *Func) error {
+	if f.Unrun {
+		if name, ok := firstEffect(tg, f.Body); ok && !PlantStopInLemma {
+			return fmt.Errorf("%s: a lemma calls %s, which has an effect, and a lemma is never run: a proof does nothing and stops nothing (ADR 0230)", f.Name, core.ShowName(name))
+		}
+		if endless(f.Body) && !PlantEndlessInLemma {
+			return fmt.Errorf("%s: a loop in a lemma is not proven to end, and a lemma is never run: what is known after a loop is so only where it has an end (ADR 0230)", f.Name)
+		}
+		return nil
+	}
 	var why error
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			if s.Op != OFn || s.Type != ProofRegion || why != nil || PlantEndlessInClaim {
-				continue
+			if s := &r.Stmts[i]; s.Op == OFn && s.Type == ProofRegion && why == nil && endless(s.Sub[0]) && !PlantEndlessInClaim {
+				why = fmt.Errorf("%s: a claim calls a function with a loop that is not proven to end, and the claim is not run: what a function says of its result is "+
+					"so only where it has one (ADR 0231)", f.Name)
 			}
-			(&Func{Body: s.Sub[0]}).Walk(func(r *Region) {
-				for j := range r.Stmts {
-					if l := &r.Stmts[j]; l.Op == OLoop && !l.Halts {
-						why = fmt.Errorf("%s: a claim calls a function with a loop that is not proven to end, and the claim is not run: what a function says of its result is "+
-							"so only where it has one (ADR 0231)", f.Name)
-					}
-				}
-			})
 		}
 	})
 	return why
 }
 
+// endless is whether a region has a loop the decision did not prove to end.
+func endless(body *Region) (found bool) {
+	(&Func{Body: body}).Walk(func(r *Region) {
+		for i := range r.Stmts {
+			found = found || r.Stmts[i].Op == OLoop && !r.Stmts[i].Halts
+		}
+	})
+	return found
+}
+
 // PlantEndlessInClaim takes what a function that may not end says of its result for a fact in a claim (TestAClaimCallsWhatEnds).
 var PlantEndlessInClaim bool
+
+// PlantEndlessInLemma takes what is known after a loop that may not end for a lemma's proof, PlantStopInLemma what is known after a call that may stop the program
+// (TestALemmaEndsAndDoesNothing).
+var PlantEndlessInLemma, PlantStopInLemma bool
 
 // PlantFalseRun leaves a claim that is false to the program's run, under -checked (TestAnOpenClaimIsRun).
 var PlantFalseRun bool
@@ -2608,7 +2625,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		}
 	})
 	Decide(tg, f, checked)
-	if err := endsInClaims(f); err != nil {
+	if err := endsUnrun(tg, f); err != nil {
 		return err
 	}
 	st, open := Prove(tg, f)

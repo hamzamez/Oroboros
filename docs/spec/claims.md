@@ -180,6 +180,8 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
 | `spec bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }` | *"its equation may define nothing"*: it has no base |
 | a spec in a computation | *"a function of the logic: it is never run"* |
 | `x = L(n)`, L a lemma | *"a theorem and no value"* |
+| a lemma with a loop that may not end | *"a loop in a lemma is not proven to end, and a lemma is never run"* |
+| a lemma that calls what has an effect, `abandon` included | *"a proof does nothing and stops nothing"* |
 | a lemma that is false, used or not | *"the body does not establish its `ensure`"* |
 
 ## 8. A function in a claim, and a table's elements

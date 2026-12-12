@@ -273,7 +273,10 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	e.top(body.Region)
 	ir.Prune(p.Target, body.Region, params)
-	return e.b.Finish("claim-"+name, params, body.Region)
+	if f, err = e.b.Finish("claim-"+name, params, body.Region); err == nil {
+		f.Unrun = p.logicKind(name) == "lemma" // here, whichever way its claims are then decided
+	}
+	return f, err
 }
 
 // unknowns is a refusal a definition's body met at unknowns.

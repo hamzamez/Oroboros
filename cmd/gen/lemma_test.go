@@ -157,3 +157,28 @@ func TestAPolynomialIdentityIsDecided(t *testing.T) {
 	})
 	logicPlanted(t, &ir.PlantProductUnexpanded, "with products opaque", of("(a + b) * (a - b) == a * a - b * b"), "does not follow")
 }
+
+// WHAT IS BELIEVED AND NEVER RUN ENDS, AND DOES NOTHING (ADR 0230; ir/prove.go's endsUnrun): after a loop with no end everything is proven, and after a call that stopped the
+// program what stopped it is not so. A program that runs either is not past it; a lemma is never run, and gave its conclusion: t[n + 50] of a table of 10 compiled.
+func TestALemmaEndsAndDoesNothing(t *testing.T) {
+	const loop = "loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) }"
+	const bad = "fn bad(n ∈ Int) (r ∈ Int) ensure r <= 100 && n < r - 1000 { " + loop + " }\n"
+	const need = "fn need(n ∈ Int) (r ∈ Int) ensure r >= 5 { if n < 5 { abandon(\"never\") } else { n } }\n"
+	use := func(i string) string {
+		return "\nexport fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 { assert no(n); t[" + i + "] }"
+	}
+	own := "lemma no(n ∈ Int) ensure n < 0 { x = " + loop + "; assert x <= 100 && n < x - 1000 }" + use("n + 50")
+	called := bad + "lemma no(n ∈ Int) ensure n < 0 { x = bad(n); assert x <= 100 && n < x - 1000 }" + use("n + 50")
+	stops := need + "lemma no(n ∈ Int) ensure n >= 5 { x = need(n); assert x >= 5 && x == n }" + use("14 - n")
+	logicAsk(t, []logicCase{
+		{"its own loop", own, "a loop in a lemma is not proven to end"},
+		{"a called function's", called, "a loop in a lemma is not proven to end"},
+		{"a call that stops", stops, "which has an effect, and a lemma is never run"},
+		{"a loop that ends", "lemma up(n ∈ 0..9) ensure n <= 9 { x = loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) }; assert x == n }\n" +
+			"export fn f(n ∈ 0..9) (Int) { assert up(n); n }", ""},
+		{"the stop in a program, run", need + "export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 { x = need(n); assert x == n; t[14 - n] }", ""},
+	})
+	logicPlanted(t, &ir.PlantEndlessInLemma, "with a lemma's loop believed to end", own, "")
+	logicPlanted(t, &ir.PlantEndlessInLemma, "with a called function's believed to", called, "")
+	logicPlanted(t, &ir.PlantStopInLemma, "with a lemma's stop believed passed", stops, "")
+}

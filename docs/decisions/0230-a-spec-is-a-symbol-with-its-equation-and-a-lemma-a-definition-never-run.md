@@ -24,6 +24,9 @@ lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure sum(t, n)
    two deep along a chain (limited functions, Amin, Leino and Rompf 2014). Following a chain as long as an argument is a lemma's work.
 2. **A lemma is a definition that is never run.** Proven once, at unknowns of its parameters' sets, by what proves any definition's claim (ADR 0072). `assert L(ā)` is the
    rule of a call (ADR 0028): its sets and premise are owed at ā and its conclusion is a fact after. Every lemma of a program is proven, used or not.
+   **Its proof ends and does nothing**: each loop in it, a called function's included, is proven to end, and it calls nothing with an effect. What is known after a loop or a
+   call is so where they ended, and a lemma is never run. (Added the same day: a lemma with an endless loop proved `n < 0` of every n,
+   [unrun](../../gauntlet/results/unrun-2026-12-12.md).)
 3. **A proof is steps, and a choice of steps at its end.** A step is `assert φ` or a lemma used. What an arm of a choice shows is known in that arm, so the conclusion is
    owed **at the end of each arm**, a proof by cases, and a choice before the end is refused.
 4. **One order makes both sound.** A spec's application of itself, and a lemma's use of itself, is at a smaller argument: below its parameter, for the first integer

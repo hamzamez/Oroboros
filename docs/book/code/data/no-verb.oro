@@ -1,0 +1,6 @@
+export fn code(verb ∈ String) (0..3) {
+    case verb {
+        "get" -> 1
+        "put" -> 2
+    }
+}

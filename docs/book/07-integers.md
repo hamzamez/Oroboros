@@ -722,6 +722,39 @@ func IntegersTeenOrDigit(v0 int) bool {
 expression on the left is computed once, however many comparisons read it. The same test works
 in a claim, `where x ∈ 0..9`, where the compiler reads it as the two comparisons it is.
 
+The same operators build a set in a header, and that lets a set have a hole. A divisor may be anything but zero
+(§7.2), and "−9 to 9, without 0" is a set you can write:
+
+<!-- file docs/book/code/integers/nonzero.oro -->
+```oro
+export fn inv(n ∈ 0..1000, d ∈ -9..9 ∖ 0..0) (Int) { n / d }
+```
+
+<!-- gen go docs/book/code/integers/nonzero.oro -->
+```go
+…
+func IntegersInv(v0 int, v1 int) int {
+    return (v0 / v1)
+}
+```
+
+`∖` is set difference: the first set minus the second. The division is proven, with no test left in the code, because
+zero is not in the divisor's set. The set is a claim like any other, so a caller owes it:
+
+<!-- file docs/book/code/integers/no-nonzero.oro -->
+```oro
+fn inv(n ∈ 0..1000, d ∈ -9..9 ∖ 0..0) (Int) { n / d }
+export fn main(k ∈ -9..9) (Int) { inv(100, k) }
+```
+
+<!-- gen go docs/book/code/integers/no-nonzero.oro -->
+```
+gen: integers-main: inv requires -9 <= d && d <= -1 || 1 <= d && d <= 9, which does not follow here
+  known: 0 <= k + 9, k <= 9
+```
+
+The message spells the set out as its two pieces, and `k` may be 0. A guard `if k != 0` around the call pays it.
+
 A fact also survives a function, since the compiler runs a function where it is called (§2.2):
 
 <!-- file docs/book/code/integers/clamp.oro -->

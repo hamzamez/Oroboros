@@ -1,0 +1,16 @@
+use io
+
+fn code(verb ∈ String) (0..3) {
+    case verb {
+        "get"    -> 1
+        "put"    -> 2
+        "delete" -> 3
+        _        -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(code("put"))
+    io.print_int(code("delete"))
+    io.print_int(code("patch"))
+}

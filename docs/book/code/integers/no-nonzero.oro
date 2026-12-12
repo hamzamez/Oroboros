@@ -1,0 +1,2 @@
+fn inv(n ∈ 0..1000, d ∈ -9..9 ∖ 0..0) (Int) { n / d }
+export fn main(k ∈ -9..9) (Int) { inv(100, k) }

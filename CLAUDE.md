@@ -161,7 +161,7 @@ restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search 
 
 **The plan after it, set 2026-12-12** (hamza: "let the algebra decide what to build next, if a program is needed you come up with the
 program"; "I agree, that is the plan"), a linear extension of dependence, each item's program written first: 1. ~~a separation inside a
-former~~ done (ADR 0228, [lift](gauntlet/results/lift-2026-12-12.md), `examples/table/sudoku.oro`; a table inside a table keeping its inner range next, 1b); 2. replacement `set { e : x ∈ S }`, and a
+former~~ done (ADR 0228, [lift](gauntlet/results/lift-2026-12-12.md), `examples/table/sudoku.oro`; 1b ~~a table inside a table~~ done, [nested](gauntlet/results/nested-2026-12-12.md): its cells' range and its rows' length known, and a wrong answer fixed); 2. replacement `set { e : x ∈ S }`, and a
 static set claimed by a definition's own binder: F64 and D(k, R) defined in `lib/num.oro`; 3. `spec` and recursive `lemma` (ADR 0145 L3, L4): a
 table's sum by induction, then Horner's rule its polynomial; 4. `sort.by`'s `ensure` (ADR 0181), `freq`'s law proven first; 5. `-checked`'s bounded
 ∀ as a loop (L6): the sudoku's checker; 6. P4, the mode `kept`: TinyRetroPad's find and replace. Go's packages between them, where they
@@ -878,6 +878,8 @@ printed and not where an expression is, since 2026-10-27; a product fused under 
 ~~a variant's payload's set owed at no call~~ refused (ADR 0227, [sumclaims](gauntlet/results/sumclaims-2026-12-12.md)): `t[g(result.'ok(n))]` at
 g(r ∈ result.Result(0..3, Int)) read past t's end, an `Option` alone owed. ~~a tag taken by a variable of its name~~ fixed (the same): `fn pick(blue ∈ C) (C)
 { 'blue }` gave back its argument, since the surface had tags.
+~~a row of a table of tables read at another width than it was stored~~ fixed ([nested](gauntlet/results/nested-2026-12-12.md)): on windows
+`t = alloc(array { array { b[3 * r + c] : c ∈ 0..2 } : r ∈ 0..2 })` of bytes was read eight bytes a cell, since a rule's table was a value; the verifier checks it now.
 Random terms of ADR 0082's operations with an exact oracle since ([randombits](gauntlet/results/randombits-2026-12-12.md)): 2,516 terms on JavaScript, 1,008 on Go and windows, no wrong answer; a Go program that did not build and four refusals fixed.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
@@ -1100,9 +1102,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,191 of 5,193**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,239 of 5,241**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,198 of 1,278** loops proven to terminate (size-change termination); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
+  **1,202 of 1,282** loops proven to terminate (size-change termination); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
   `node` target's compiles left the corpus (ADR 0223, nodearchive-2026-12-11). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
   14,349 and 2,128 of 2,446. The 80 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose

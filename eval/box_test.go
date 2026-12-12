@@ -92,19 +92,19 @@ func TestTheUnsignedWordIsAnIntegerToTheLogic(t *testing.T) {
 }
 
 // A HOST'S ANSWER IS IN ITS DECLARED SET (ADR 0123), so a claim on it is that set's inclusion in the claimed one: bytes.Join of
-// bytes.Split's parts owes ∀ i, j : parts[i][j] ∈ 0..255, Split's Array(Array(0..255)) itself, which the decision's element
-// intervals do not reach below one table (bytes and regexp's acceptance programs, the evaluator by default). PlantHostSetUnread
-// owes it of the formula.
+// bytes.Split's parts owes ∀ i, j : parts[i][j] ∈ 0..255, Split's Array(Array(0..255)) itself. A rule of the evaluator's decided it by the two
+// sets' construction while the decision's element range stopped at one table; that range is of the innermost integers now (ir/interval.go
+// innermost, nested-2026-12-12), and the rule is gone. PlantInnerRangeUnread stops it at one again.
 func TestAHostsAnswerIsInItsSet(t *testing.T) {
 	const reason = "argument 1 of `go/bytes`.Join is in Array(Array(0..255))" // its sentence (stepfive, (d)(iii))
 	if _, err := compileWith("go", "testdata/box/join.oro", "", "gen", false, nil); err != nil {
 		t.Errorf("join.oro: %v; want it compiled, the parts in Split's set", err)
 	}
-	eval.PlantHostSetUnread = true
+	ir.PlantInnerRangeUnread = true
 	_, err := compileWith("go", "testdata/box/join.oro", "", "gen", false, nil)
-	eval.PlantHostSetUnread = false
+	ir.PlantInnerRangeUnread = false
 	if err == nil || !strings.Contains(err.Error(), reason) {
-		t.Errorf("PlantHostSetUnread: join.oro %v, so this test cannot see the host's set read", err)
+		t.Errorf("PlantInnerRangeUnread: join.oro %v, so this test cannot see the host's set read", err)
 	}
 }
 

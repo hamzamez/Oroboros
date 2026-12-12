@@ -6,6 +6,10 @@ use io
 
 set Board = set { b ∈ Array(0..9) : len(b) == 81 }
 
+// the same cells as nine rows of nine
+set Row = set { r ∈ Array(0..9) : len(r) == 9 }
+set Grid = set { g ∈ Array(Row) : len(g) == 9 }
+
 // a digit d may stand at cell i: no other cell of its row, its column or its box holds it
 fn fits(b ∈ Board, i ∈ 0..80, d ∈ 1..9) (Bool) {
     (r, c) = (i / 9, i % 9)
@@ -40,11 +44,33 @@ fn solve(given ∈ Board) (Option(Board)) {
     if done { 'some(b) } else { 'none }
 }
 
-fn show(b ∈ Board) {
+fn rows(b ∈ Board) (Grid) { array { array { b[9 * r + c] : c ∈ 0..8 } : r ∈ 0..8 } }
+
+// the n-th of the 27 lines every digit stands in once: nine rows, nine columns, nine boxes
+fn cell(g ∈ Grid, n ∈ 0..26, k ∈ 0..8) (0..9) {
+    case {
+        n < 9 -> g[n][k]
+        n < 18 -> g[k][n - 9]
+        else -> g[(n - 18) / 3 * 3 + k / 3][(n - 18) % 3 * 3 + k % 3]
+    }
+}
+
+// is each of 1..9 in every line: a line's digits are nine, so each is there once
+fn solved(g ∈ Grid) (Bool) {
+    loop n = 0, d = 1, k = 0 {
+        n >= 27 -> true
+        d > 9 -> again(n + 1, 1, 0)
+        k >= 9 -> false
+        cell(g, n, k) == d -> again(n, d + 1, 0)
+        else -> again(n, d, k + 1)
+    }
+}
+
+fn show(g ∈ Grid) {
     loop r = 0 {
         r >= 9 -> ()
         else -> {
-            io.print_line(ascii(array { b[r * 9 + j] + 48 : j ∈ 0..8 }, 0, 9))
+            io.print_line(ascii(array { g[r][j] + 48 : j ∈ 0..8 }, 0, 9))
             again(r + 1)
         }
     }
@@ -53,7 +79,11 @@ fn show(b ∈ Board) {
 export fn main() {
     t = utf8_encode("530070000600195000098000060800060003400803001700020006060000280000419005000080079")
     case solve(array { if t[i] >= 48 && t[i] <= 57 { t[i] - 48 } else { 0 } : i ∈ 0..80 }) {
-        'some(b) -> show(b)
+        'some(b) -> {
+            g = alloc(rows(b))
+            show(g)
+            io.print_line(if solved(g) { "solved" } else { "not solved" })
+        }
         'none -> io.print_line("none")
     }
 }

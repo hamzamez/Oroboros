@@ -958,11 +958,20 @@ func (p *printer) newBuf(s *ir.Stmt, buf ir.V) {
 		p.line("final %s %s = %s;", ty, p.name(buf), sp)
 	} else {
 		size := p.asInt32(s.Args[0])
-		p.line("final %s %s = new %s[%s];", ty, p.name(buf), p.elemTy(buf), size)
+		p.line("final %s %s = new %s;", ty, p.name(buf), newOf(p.elemTy(buf), size))
 		if ir.ExactElems(p.f.Types[buf]) && !ir.PlantZeroFillNil && !ir.FillDead(p.f, s) {
 			p.line("java.util.Arrays.fill(%s, %s);", p.name(buf), bigZero)
 		}
 	}
+}
+
+// newOf is an array of n elements: of arrays, `new long[n][]`, the size first (JLS §15.10.1).
+func newOf(elem, n string) string {
+	at := len(elem)
+	for strings.HasSuffix(elem[:at], "[]") {
+		at -= 2
+	}
+	return elem[:at] + "[" + n + "]" + elem[at:]
 }
 
 // tabulate fills a table by its rule. The fill index counts to n, which is
@@ -978,7 +987,7 @@ func (p *printer) tabulate(s *ir.Stmt) {
 		ety = p.tyOf(y[0])
 	}
 	p.line("final int %s = %s;", n, p.asInt32(s.Args[0]))
-	p.line("final %s %s = new %s[%s];", p.tyOf(s.Res[0]), t, elem, n)
+	p.line("final %s %s = new %s;", p.tyOf(s.Res[0]), t, newOf(elem, n))
 	p.line("for (%s %s = 0; %s < %s; %s++) {", p.tyOf(s.Sub[0].Params[0]), i, i, n, i)
 	p.ind++
 	p.line("%s %s = %s;", ety, e, zeroOf(ety))

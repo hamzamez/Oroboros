@@ -9251,3 +9251,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/table/sudoku.oro go`
 - new source — `examples/table/sudoku.oro java`
 - new source — `examples/table/sudoku.oro windows`
+
+## 2026-12-12 — on ce5bcdc5, with uncommitted changes
+
+**Reason:** examples/table/sudoku.oro lays its answer out as a grid and checks it, and the case nested-rows joins (a table of tables read at its rows' width); no other program changed
+
+1104 runs: 753 emitted, 351 refused; 5239 of 5241 integer operations bounded, 1202 of 1282 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- emitted text changed — `examples/table/sudoku.oro browser`
+- compiler output changed — `examples/table/sudoku.oro browser`
+- emitted text changed — `examples/table/sudoku.oro go`
+- compiler output changed — `examples/table/sudoku.oro go`
+- emitted text changed — `examples/table/sudoku.oro java`
+- compiler output changed — `examples/table/sudoku.oro java`
+- emitted text changed — `examples/table/sudoku.oro windows`
+- compiler output changed — `examples/table/sudoku.oro windows`
+- new source — `gauntlet/differential/cases/nested-rows.oro browser`
+- new source — `gauntlet/differential/cases/nested-rows.oro go`
+- new source — `gauntlet/differential/cases/nested-rows.oro java`
+- new source — `gauntlet/differential/cases/nested-rows.oro windows`

@@ -4,7 +4,7 @@ public final class examples_table_sudoku.java {
     private static final byte[] orotbl50ff596eecf0f849_byte__ = new byte[]{(byte) 110, (byte) 111, (byte) 110, (byte) 101, (byte) 10};
     private static final byte[] orotbl9ec5ea2706316fb8_byte__ = new byte[]{53, 51, 48, 48, 55, 48, 48, 48, 48, 54, 48, 48, 49, 57, 53, 48, 48, 48, 48, 57, 56, 48, 48, 48, 48, 54, 48, 56, 48, 48, 48, 54, 48, 48, 48, 51, 52, 48, 48, 56, 48, 51, 48, 48, 49, 55, 48, 48, 48, 50, 48, 48, 48, 54, 48, 54, 48, 48, 48, 48, 50, 56, 48, 48, 48, 48, 52, 49, 57, 48, 48, 53, 48, 48, 48, 48, 56, 48, 48, 55, 57};
 
-	public static void genMain() {
+	public static String genMain() {
 		final int n1 = 81;
 		final byte[] v1 = new byte[n1];
 		for (int v2 = 0; v2 < n1; v2++) {
@@ -217,39 +217,132 @@ public final class examples_table_sudoku.java {
 			v233 = null;
 		}
 		if (v39) {
-			int v239 = 0;
-			for (;; v239 = (v239 + 1)) {
-				final boolean v241 = (v239 >= 9);
-				if (v241) {
+			final int n3 = 9;
+			final byte[][] v239 = new byte[n3][];
+			for (int v240 = 0; v240 < n3; v240++) {
+				byte[] e4 = null;
+				final int n5 = 9;
+				final byte[] v242 = new byte[n5];
+				for (int v243 = 0; v243 < n5; v243++) {
+					int e6 = 0;
+					final int v245 = (9 * v240);
+					final int v246 = (v245 + v243);
+					final int v247 = v233[v246];
+					e6 = v247;
+					v242[v243] = (byte) (e6);
+				}
+				e4 = v242;
+				v239[v240] = e4;
+			}
+			int v249 = 0;
+			for (;; v249 = (v249 + 1)) {
+				final boolean v251 = (v249 >= 9);
+				if (v251) {
 					break;
 				}
-				final int n3 = 9;
-				final byte[] v245 = new byte[n3];
-				for (int v246 = 0; v246 < n3; v246++) {
-					int e4 = 0;
-					final int v248 = (v239 * 9);
-					final int v249 = (v248 + v246);
-					final int v250 = v233[v249];
-					final int v252 = (v250 + 48);
-					e4 = v252;
-					v245[v246] = (byte) (e4);
+				final int n7 = 9;
+				final byte[] v255 = new byte[n7];
+				for (int v256 = 0; v256 < n7; v256++) {
+					int e8 = 0;
+					final byte[] v257 = v239[v249];
+					final int v258 = v257[v256];
+					final int v260 = (v258 + 48);
+					e8 = v260;
+					v255[v256] = (byte) (e8);
 				}
-				final String v255 = (new String(v245, (int) (0), (int) (9), java.nio.charset.StandardCharsets.US_ASCII));
-				final String v257 = (v255.concat("\n"));
-				final byte[] v258 = (v257.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-				final java.io.PrintStream v259 = (java.lang.System.out);
-				final int v260 = v258.length;
-				v259.write(v258, 0, v260);
-				v259.flush();
+				final String v263 = (new String(v255, (int) (0), (int) (9), java.nio.charset.StandardCharsets.US_ASCII));
+				final String v265 = (v263.concat("\n"));
+				final byte[] v266 = (v265.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				final java.io.PrintStream v267 = (java.lang.System.out);
+				final int v268 = v266.length;
+				v267.write(v266, 0, v268);
+				v267.flush();
 				continue;
 			}
-		} else {
-			final java.io.PrintStream v266 = (java.lang.System.out);
-			final byte[] v267 = orotbl50ff596eecf0f849_byte__;
-			v266.write(v267, 0, 5);
-			v266.flush();
+			int v278 = 0;
+			int v279 = 1;
+			int v280 = 0;
+			boolean v277 = false;
+			for (;;) {
+				final boolean v282 = (v278 >= 27);
+				if (v282) {
+					v277 = true;
+					break;
+				}
+				final boolean v287 = (v279 > 9);
+				if (v287) {
+					final int v290 = (v278 + 1);
+					v278 = v290;
+					v279 = 1;
+					v280 = 0;
+					continue;
+				}
+				final boolean v295 = (v280 >= 9);
+				if (v295) {
+					v277 = false;
+					break;
+				}
+				final boolean v300 = (v278 < 9);
+				int v301 = 0;
+				if (v300) {
+					final byte[] v303 = v239[v278];
+					final int v304 = v303[v280];
+					v301 = v304;
+				} else {
+					final boolean v307 = (v278 < 18);
+					int v308 = 0;
+					if (v307) {
+						final byte[] v310 = v239[v280];
+						final int v312 = (v278 - 9);
+						final int v313 = v310[v312];
+						v308 = v313;
+					} else {
+						final int v316 = (v278 - 18);
+						final int v318 = (v316 / 3);
+						final int v320 = (v318 * 3);
+						final int v322 = (v280 / 3);
+						final int v323 = (v320 + v322);
+						final byte[] v324 = v239[v323];
+						final int v326 = (v278 - 18);
+						final int v328 = (v326 % 3);
+						final int v330 = (v328 * 3);
+						final int v332 = (v280 % 3);
+						final int v333 = (v330 + v332);
+						final int v334 = v324[v333];
+						v308 = v334;
+					}
+					v301 = v308;
+				}
+				final boolean v335 = (v301 == v279);
+				if (v335) {
+					final int v339 = (v279 + 1);
+					v279 = v339;
+					v280 = 0;
+					continue;
+				}
+				final int v344 = (v280 + 1);
+				v280 = v344;
+				continue;
+			}
+			String v345 = "";
+			if (v277) {
+				v345 = "solved";
+			} else {
+				v345 = "not solved";
+			}
+			final String v349 = (v345.concat("\n"));
+			final byte[] v350 = (v349.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v351 = (java.lang.System.out);
+			final int v352 = v350.length;
+			v351.write(v350, 0, v352);
+			v351.flush();
+			return v345;
 		}
-		return;
+		final java.io.PrintStream v356 = (java.lang.System.out);
+		final byte[] v357 = orotbl50ff596eecf0f849_byte__;
+		v356.write(v357, 0, 5);
+		v356.flush();
+		return "none";
 	}
 
 }

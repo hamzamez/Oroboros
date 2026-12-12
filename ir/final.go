@@ -358,6 +358,67 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			}
 		}
 	})
+	// WHAT A TABLE HOLDS AT ITS POSITIONS IS ONE CLASS (ADR 0189 item 1: ρ([0, n) → S) = [0, n) → ρ(S)): the tables stored in a table of
+	// tables, and the ones read out of it, are read at one width, through the outer table, whose type names one. Apart, a row of bytes was
+	// held a byte an integer and read eight: windows printed `1 0 0 1` for `0 2 1 1`, and Go and the JVM did not build it
+	// (nested-2026-12-12). A representation fixed on the outer table fixes its rows'. Least fixed point: a union joins two outer classes, and then
+	// their rows. PlantRowsApart.
+	var held []holding
+	if !PlantRowsApart {
+		held = holdings(tg, f)
+	}
+	for again := len(held) > 0; again; {
+		again = false
+		// A TABLE DECLARED TO HOLD SOMETHING ELSE IS NO TABLE OF TABLES: `fmt.Println`'s arguments are Array(Value), each entry boxed, and the
+		// literal's type here is its first entry's. Joined, a row of strings and one of integers were one class (regexp's program)
+		boxed := map[V]bool{}
+		for v, ty := range fixedAt {
+			if el := ElemOf(tg, unbuffer(ty)); el != "" && ElemOf(tg, unbuffer(el)) == "" {
+				boxed[find(v)] = true
+			}
+		}
+		kept := held[:0:0]
+		for _, h := range held {
+			if !boxed[find(h.t)] {
+				kept = append(kept, h)
+			}
+		}
+		held = kept
+		first := map[V]V{}
+		for _, h := range held {
+			r := find(h.t)
+			e, ok := first[r]
+			if !ok {
+				first[r] = h.e
+				continue
+			}
+			if find(e) != find(h.e) {
+				union(e, h.e)
+				again = true
+			}
+		}
+		for _, h := range held {
+			r := find(h.t)
+			for v := 0; v < nv; v++ {
+				if !isTable(V(v)) || find(V(v)) != r {
+					continue
+				}
+				if tainted[V(v)] && !tainted[h.e] {
+					tainted[h.e], again = true, true
+				}
+				ty, fixed := fixedAt[V(v)]
+				if _, unstated := free[V(v)]; !fixed || unstated {
+					continue
+				}
+				if el := core.ArrayElem(unbuffer(ty)); el != "" && fixedAt[h.e] != el && declaresTable(tg, el) {
+					if fixAt(h.e, el, false); fixedAt[h.e] != el {
+						fixedAt[h.e] = el
+					}
+					again = true
+				}
+			}
+		}
+	}
 	// Classes: their fixed representation, and the hull of their sources.
 	classes := map[V]*tclass{}
 	get := func(v V) *tclass {
@@ -443,8 +504,12 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			taintedClass[find(x)] = true
 		}
 	}
+	from := map[V]bool{}   // the classes a table from outside is in
 	outside := func(v V) { // a table from outside: what its declaration says
-		if fs[v].hasEl {
+		if v >= 0 && isTable(v) {
+			from[find(v)] = true
+		}
+		if fs[v].hasEl && !holdsTables(tg, f, v) {
 			place(v, fs[v].el)
 		} else {
 			place(v, ivTop)
@@ -497,6 +562,16 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			}
 		}
 	})
+	// a row of a table from outside is from outside; any other row read is one stored here, placed where it was made
+	for moved := !PlantRowsApart; moved; {
+		moved = false
+		for _, h := range held {
+			if from[find(h.t)] && !from[find(h.e)] {
+				outside(h.e)
+				moved = true
+			}
+		}
+	}
 	if len(conflicts) > 0 {
 		return fmt.Errorf("Theorem D′: a table class with two fixed representations: %s", strings.Join(conflicts, "; "))
 	}
@@ -613,6 +688,29 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			}
 		}
 	}
+	// a table of tables' type is of its rows' representation, the innermost first
+	for n := 0; n < 8; n++ {
+		moved := false
+		for _, h := range held {
+			if c, ok := classes[find(h.t)]; ok && c.fixed != "" || taintedClass[find(h.t)] {
+				continue
+			}
+			for v := 0; v < nv; v++ {
+				if x := V(v); isTable(x) && find(x) == find(h.t) && core.ArrayElem(unbuffer(f.Types[x])) != "" {
+					prefix := "array "
+					if strings.HasPrefix(f.Types[x], "buffer ") {
+						prefix = "buffer "
+					}
+					if want := prefix + unbuffer(f.Types[h.e]); f.Types[x] != want {
+						f.Types[x], moved = want, true
+					}
+				}
+			}
+		}
+		if !moved {
+			break
+		}
+	}
 	for j := range given {
 		f.Results[j] = unbuffer(f.Types[freeAt[j]])
 	}
@@ -686,6 +784,44 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 	}
 	return nil
 }
+
+// holding is a table e held at a position of a table of tables t: stored, yielded by its rule, or read out of it.
+type holding struct{ t, e V }
+
+func holdings(tg *emit.Target, f *Func) []holding {
+	var out []holding
+	add := func(t, e V) {
+		if holdsTables(tg, f, t) && e >= 0 && int(e) < len(f.Types) && ElemOf(tg, unbuffer(f.Types[e])) != "" {
+			out = append(out, holding{t, e})
+		}
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			switch s := &r.Stmts[i]; s.Op {
+			case OIndex:
+				if len(s.Res) == 1 {
+					add(s.Args[0], s.Res[0])
+				}
+			case OSet:
+				add(s.Args[0], s.Args[2])
+			case OArray:
+				for _, a := range s.Args {
+					add(s.Res[0], a)
+				}
+			case OTabulate:
+				for _, y := range exitsOf(s.Sub[0], TYield) {
+					if len(y) == 1 {
+						add(s.Res[0], y[0])
+					}
+				}
+			}
+		}
+	})
+	return out
+}
+
+// PlantRowsApart chooses a width for each row of a table of tables by itself, as before (TestATableOfTablesIsReadAtItsRowsWidth).
+var PlantRowsApart bool
 
 // untypedValue refuses the first value of f whose type is still open, naming
 // the operation that defines it.

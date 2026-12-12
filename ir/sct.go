@@ -185,6 +185,8 @@ func (a *intervals) terminates(s *Stmt, cur []fact, lc *exitFacts) bool {
 	// where it never falls, and +1 as the guess otherwise (a division's step
 	// is read by the descent laws, which ask for +1).
 	orient := make([]int, n)
+	wavers := make([]bool, n) // it rises across one back edge and falls across another
+	any := false
 	for j := range orient {
 		joined := ivBot
 		for _, cr := range taken {
@@ -195,21 +197,46 @@ func (a *intervals) terminates(s *Stmt, cur []fact, lc *exitFacts) bool {
 			orient[j] = -1
 		default:
 			orient[j] = +1
+			wavers[j] = !joined.bot && (joined.phi || joined.hi.sign() > 0)
+			any = any || wavers[j]
 		}
 	}
+	if a.changesSize(body, cur, taken, step, orient, nil) {
+		return true
+	}
+	// A VARIABLE THAT GOES BOTH WAYS HAS TWO MEASURES, p and −p (nested-2026-12-12): the theorem is of any finite set of measures, and the one
+	// orientation above is a guess for it. `k` of a scan inside a scan rises to its end and is set to 0 as the outer one moves, so −k is
+	// what falls within a round; guessed +1, no loop over rows and cells written as one was proven to end. PlantOneOrientation guesses.
+	return any && !PlantOneOrientation && a.changesSize(body, cur, taken, step, orient, wavers)
+}
+
+// PlantOneOrientation gives a variable that rises and falls one measure, as before (TestARestartedCounterEnds).
+var PlantOneOrientation bool
+
+// changesSize is the theorem over a loop's measures: σⱼ·pⱼ for each parameter, and both signs for one that wavers.
+func (a *intervals) changesSize(body *Region, cur []fact, taken []*Region, step func(*Region, int, int) iv, orient []int, wavers []bool) bool {
+	type measure struct{ p, sign int }
+	var ms []measure
+	for j, o := range orient {
+		ms = append(ms, measure{j, o})
+		if wavers != nil && wavers[j] {
+			ms = append(ms, measure{j, -o})
+		}
+	}
+	n := len(ms)
 	var edges []scGraph
 	for _, cr := range taken {
 		g := newSCGraph(n)
 		for i := 0; i < n; i++ {
 			for j := 0; j < n; j++ {
-				if orient[i] != orient[j] {
+				if ms[i].sign != ms[j].sign {
 					continue
 				}
-				d := step(cr, i, j)
+				d := step(cr, ms[i].p, ms[j].p)
 				if d.bot {
 					continue
 				}
-				if orient[j] > 0 {
+				if ms[j].sign > 0 {
 					switch {
 					case !d.phi && d.hi.lt(ep{}):
 						g.set(i, j, scStrict)
@@ -228,11 +255,11 @@ func (a *intervals) terminates(s *Stmt, cur []fact, lc *exitFacts) bool {
 		}
 		edges = append(edges, g)
 	}
-	floored := func(j int) bool {
-		if orient[j] > 0 {
-			return !cur[j].v.nlo && !cur[j].v.bot
+	return sizeChangeTerminates(edges, func(j int) bool {
+		v := cur[ms[j].p].v
+		if ms[j].sign > 0 {
+			return !v.nlo && !v.bot
 		}
-		return !cur[j].v.phi && !cur[j].v.bot
-	}
-	return sizeChangeTerminates(edges, floored)
+		return !v.phi && !v.bot
+	})
 }

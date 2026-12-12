@@ -681,7 +681,7 @@ func (w *words) elemU(s *Stmt) bool {
 		return false
 	}
 	x := w.fs[s.Res[0]]
-	return x.hasEl && x.el.within(ep{}, u64Max) && !x.el.within(w.s, w.S)
+	return !holdsTables(w.tg, w.f, s.Res[0]) && x.hasEl && x.el.within(ep{}, u64Max) && !x.el.within(w.s, w.S)
 }
 
 func (w *words) recvOf(res []V) []bool {

@@ -805,6 +805,10 @@ gauntlet/differential/cases/negative-zero.oro go 171
 gauntlet/differential/cases/negative-zero.oro browser 109
 gauntlet/differential/cases/negative-zero.oro java 62
 gauntlet/differential/cases/negative-zero.oro windows 109
+gauntlet/differential/cases/nested-rows.oro go 281
+gauntlet/differential/cases/nested-rows.oro browser 62
+gauntlet/differential/cases/nested-rows.oro java 93
+gauntlet/differential/cases/nested-rows.oro windows 140
 gauntlet/differential/cases/nonempty.oro go 171
 gauntlet/differential/cases/nonempty.oro browser 109
 gauntlet/differential/cases/nonempty.oro java 93

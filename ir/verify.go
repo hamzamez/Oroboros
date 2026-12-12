@@ -215,6 +215,25 @@ func (v *verifier) ty(x V) string {
 	return v.f.Types[x]
 }
 
+// rows is W5 for a table of tables, once each representation is chosen: what it holds at a position is a table of its element type, as wide.
+// A row stored a byte an integer and read through a type of eight was a wrong answer on windows (nested-2026-12-12). It re-derives what
+// Finalize chose. PlantRowWidthUnchecked.
+func (v *verifier) rows() {
+	if v.p.Stage != StageP || PlantRowWidthUnchecked {
+		return
+	}
+	for _, h := range holdings(v.tg, v.f) {
+		row, want := unbuffer(v.f.Types[h.e]), ElemOf(v.tg, unbuffer(v.f.Types[h.t]))
+		hr, hw := v.tg.HostType(row), v.tg.HostType(want)
+		if ElemBytes(v.tg, row) != ElemBytes(v.tg, want) || hr != hw && hr != "" && hw != "" {
+			v.add("W5: %%%d, of type %s, is held in the table of tables %%%d, whose element is %s", h.e, row, h.t, want)
+		}
+	}
+}
+
+// PlantRowWidthUnchecked leaves a row's width unchecked (TestATableOfTablesIsReadAtItsRowsWidth).
+var PlantRowWidthUnchecked bool
+
 // double is W14 (ADR 0103): a value of the double word is read only inside
 // its term, by + − · neg, by a quotient, remainder, `mod` or right shift of
 // which it is the dividend, by a comparison, or by a π, itself the double
@@ -222,6 +241,7 @@ func (v *verifier) ty(x V) string {
 // in a word. And it is held there only on a target that declares the double
 // word. It re-derives what SelectDouble chose, independently of it.
 func (v *verifier) double() {
+	v.rows()
 	v.dbl = Doubles(v.f)
 	// A TABLE'S ELEMENT IN THE DOUBLE WORD is read as one: its read's type is its element's,
 	// two digits that a word's read of the same region would take for one

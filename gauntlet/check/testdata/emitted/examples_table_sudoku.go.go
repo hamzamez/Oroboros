@@ -6,7 +6,7 @@ import "fmt"
 
 var oroGentbl9ec5ea2706316fb8___byte = []byte{53, 51, 48, 48, 55, 48, 48, 48, 48, 54, 48, 48, 49, 57, 53, 48, 48, 48, 48, 57, 56, 48, 48, 48, 48, 54, 48, 56, 48, 48, 48, 54, 48, 48, 48, 51, 52, 48, 48, 56, 48, 51, 48, 48, 49, 55, 48, 48, 48, 50, 48, 48, 48, 54, 48, 54, 48, 48, 48, 48, 50, 56, 48, 48, 48, 48, 52, 49, 57, 48, 48, 53, 48, 48, 48, 48, 56, 48, 48, 55, 57}
 
-func GenMain() {
+func GenMain() string {
 	var n1 int = 81
 	v1 := make([]byte, n1)
 	for v2 := 0; v2 < n1; v2++ {
@@ -132,24 +132,81 @@ func GenMain() {
 		v233 = nil
 	}
 	if v39 {
-		var v239 int = 0
-		for ; ; v239 = (v239 + 1) {
-			if (v239 >= 9) {
+		var n239 int = 9
+		v239 := make([][]byte, n239)
+		for v240 := 0; v240 < n239; v240++ {
+			var e239 []byte
+			var n242 int = 9
+			v242 := make([]byte, n242)
+			for v243 := 0; v243 < n242; v243++ {
+				var e242 int
+				e242 = int(v233[((9 * v240) + v243)])
+				v242[v243] = byte(e242)
+			}
+			e239 = v242
+			v239[v240] = e239
+		}
+		var v249 int = 0
+		for ; ; v249 = (v249 + 1) {
+			if (v249 >= 9) {
 				break
 			}
-			var n245 int = 9
-			v245 := make([]byte, n245)
-			for v246 := 0; v246 < n245; v246++ {
-				var e245 int
-				e245 = (int(v233[((v239 * 9) + v246)]) + 48)
-				v245[v246] = byte(e245)
+			var n255 int = 9
+			v255 := make([]byte, n255)
+			for v256 := 0; v256 < n255; v256++ {
+				var e255 int
+				e255 = (int(v239[v249][v256]) + 48)
+				v255[v256] = byte(e255)
 			}
-			fmt.Println((string(v245[0:(0)+(9)])))
+			fmt.Println((string(v255[0:(0)+(9)])))
 			continue
 		}
-	} else {
-		fmt.Println("none")
+		var v272 int = 0
+		var v273 int = 1
+		var v274 int = 0
+		var v271 bool
+		for {
+			if (v272 >= 27) {
+				v271 = true
+				break
+			}
+			if (v273 > 9) {
+				v272, v273, v274 = (v272 + 1), 1, 0
+				continue
+			}
+			if (v274 >= 9) {
+				v271 = false
+				break
+			}
+			var v295 int
+			if (v272 < 9) {
+				v295 = int(v239[v272][v274])
+			} else {
+				var v302 int
+				if (v272 < 18) {
+					v302 = int(v239[v274][(v272 - 9)])
+				} else {
+					v302 = int(v239[((((v272 - 18) / 3) * 3) + (v274 / 3))][((((v272 - 18) % 3) * 3) + (v274 % 3))])
+				}
+				v295 = v302
+			}
+			if (v295 == v273) {
+				v273, v274 = (v273 + 1), 0
+				continue
+			}
+			v274 = (v274 + 1)
+			continue
+		}
+		var v339 string
+		if v271 {
+			v339 = "solved"
+		} else {
+			v339 = "not solved"
+		}
+		fmt.Println(v339)
+		return v339
 	}
-	return 
+	fmt.Println("none")
+	return "none"
 }
 

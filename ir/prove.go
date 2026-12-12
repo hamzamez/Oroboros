@@ -862,6 +862,10 @@ func (x *prover) length(t V) presburger.Lin {
 			if len(s.Args) == 3 {
 				return x.lin(s.Args[2]).Add(x.lin(s.Args[1]), -1)
 			}
+		case OIndex:
+			if l, ok := x.lengthOfElement(s); ok {
+				return l
+			}
 		case OZero:
 			if isTable(x.f.Types[r]) {
 				return presburger.Const(0)
@@ -882,6 +886,59 @@ func (x *prover) length(t V) presburger.Lin {
 	}
 	return l
 }
+
+// innerRange is what is known of t(i)(j) in a claim, e the read whole: the range of t's innermost integers.
+func (x *prover) innerRange(e *Expr, args []V, l presburger.Lin) []*presburger.Formula {
+	n := 0
+	for ; e.K == EAt; e = e.L {
+		n++
+	}
+	if e.K != EArg {
+		return nil
+	}
+	v := args[e.I]
+	ty, k := x.f.Types[v], 0
+	for el := ElemOf(x.tg, unbuffer(ty)); el != ""; el = ElemOf(x.tg, unbuffer(el)) {
+		k++
+	}
+	if f := x.fact(v); n == k && holdsTables(x.tg, x.f, v) && f.hasEl && !f.el.bot {
+		return boundsOf(f.el, l)
+	}
+	return nil
+}
+
+// lengthOfElement is len(t[i]) of a table of tables made here: len((λk. e)(i)) is len(e) at k = i, and of a literal whose tables are of one
+// length, that length (nested-2026-12-12). PlantInnerLengthUnread leaves it a length of which nothing is known.
+func (x *prover) lengthOfElement(s *Stmt) (presburger.Lin, bool) {
+	return x.lengthAt(s.Args[0], x.lin(s.Args[1]))
+}
+
+func (x *prover) lengthAt(t V, i presburger.Lin) (presburger.Lin, bool) {
+	d := x.def[x.rep(t)]
+	if d == nil || PlantInnerLengthUnread || !holdsTables(x.tg, x.f, t) {
+		return presburger.Lin{}, false
+	}
+	switch d.Op {
+	case OTabulate:
+		if b := d.Sub[0]; b.T == TYield && len(b.Args) == 1 {
+			return x.instance(x.length(b.Args[0]), b, i)
+		}
+	case OArray:
+		var one presburger.Lin
+		for j, a := range d.Args {
+			l := x.length(a)
+			if _, known := number(l); !known || j > 0 && l.String() != one.String() {
+				return presburger.Lin{}, false
+			}
+			one = l
+		}
+		return one, len(d.Args) > 0
+	}
+	return presburger.Lin{}, false
+}
+
+// PlantInnerLengthUnread leaves the length of a table a table holds unknown (TestATableOfTablesKeepsItsCellsRange).
+var PlantInnerLengthUnread bool
 
 // read is t[i], one variable for each version of t and each index written alike.
 func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
@@ -1740,6 +1797,14 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 			n := "n" + x.exprName(e.L, args, env)
 			return one(x.variable(n, nil, func(l presburger.Lin) []*presburger.Formula { return []*presburger.Formula{presburger.Ge(l)} }))
 		}
+		if e.L.K == EAt && e.L.L.K == EArg { // len(t(i)) of a claim, as t[i]'s of the program is
+			if cs := x.term(e.L.R, args, env); len(cs) == 1 {
+				if l, ok := x.lengthAt(args[e.L.L.I], cs[0].l); ok {
+					cs[0].l = l
+					return cs
+				}
+			}
+		}
 		return one(x.variable("n"+x.exprName(e.L, args, env), nil, nil))
 	case EAt:
 		var out []termCase
@@ -1747,7 +1812,9 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 			if e.L.K == EArg {
 				c.l = x.read(args[e.L.I], c.l)
 			} else {
-				c.l = x.variable("e"+x.exprName(e.L, args, env)+"["+c.l.String()+"]", nil, nil)
+				c.l = x.variable("e"+x.exprName(e.L, args, env)+"["+c.l.String()+"]", nil, func(l presburger.Lin) []*presburger.Formula {
+					return x.innerRange(e, args, l)
+				})
 			}
 			out = append(out, c)
 		}

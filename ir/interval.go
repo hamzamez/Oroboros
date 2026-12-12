@@ -689,6 +689,12 @@ func (a *intervals) declared(ty string) fact {
 	if e := ElemOf(a.tg, unbuffer(ty)); e != "" {
 		out.hasLn, out.ln = true, rangeIV(0, a.maxLen)
 		out.hasEl, out.el = true, a.rangeOf(e)
+		if x, nested := innermost(a.tg, e); nested { // a table's elements, tables: the range is of the integers in them
+			out.el = a.signedOr(a.rangeOf(x))
+			if x == "int" {
+				out.el = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
+			}
+		}
 		// A TABLE'S ELEMENT IS HELD IN A WORD (tables.md §2.3, the book's §13):
 		// every store into one owes its value in the word, and a host's table
 		// is its word's array, so an `Array(Int)`'s element, ℤ by its set since
@@ -718,6 +724,56 @@ func (a *intervals) declared(ty string) fact {
 	}
 	return out
 }
+
+// innermost is the set of the integers a set of tables of tables holds, nested false where ty is no table.
+//
+// A TABLE OF TABLES' RANGE IS OF ITS INNERMOST INTEGERS (nested-2026-12-12). t ∈ [0, n) → ([0, m) → S) is t ∈ Σᵢ[0, mᵢ) → S by currying, and
+// the analysis's `el` is the hull of its image; indexed once it is a table of the same hull. Held as ⊤, the range of a grid's cells was lost
+// and `g[r][c]` of g ∈ Array(Array(0..9)) was any integer. Who reads `el` to choose how an element is held asks holdsTables first: there the
+// element is a table. PlantInnerRangeUnread holds it as ⊤.
+func innermost(tg *emit.Target, ty string) (string, bool) {
+	nested := false
+	for !PlantInnerRangeUnread {
+		e := ElemOf(tg, unbuffer(ty))
+		if e == "" {
+			break
+		}
+		ty, nested = e, true
+	}
+	return ty, nested
+}
+
+// holdsTables is whether v is a table whose elements are tables.
+func holdsTables(tg *emit.Target, f *Func, v V) bool {
+	if v < 0 || int(v) >= len(f.Types) {
+		return false
+	}
+	e := ElemOf(tg, unbuffer(f.Types[v]))
+	return e != "" && ElemOf(tg, unbuffer(e)) != ""
+}
+
+// cells is what v puts in a table that holds it: the integer, or a table's own.
+func (a *intervals) cells(v V, f fact) iv {
+	if PlantInnerRangeUnread || v < 0 || int(v) >= len(a.f.Types) || ElemOf(a.tg, unbuffer(a.f.Types[v])) == "" {
+		return f.v
+	}
+	if !f.hasEl {
+		return ivTop
+	}
+	return a.signedOr(f.el)
+}
+
+// signedOr is x where it lies in the signed word, and no fact where it does not: an element in the unsigned word or past it is held by its
+// table's class (words.go, ztable.go), which reads one level.
+func (a *intervals) signedOr(x iv) iv {
+	if x.bot || x.within(ei(a.tg.Word.Lo), ei(a.tg.Word.Hi)) {
+		return x
+	}
+	return ivTop
+}
+
+// PlantInnerRangeUnread holds nothing of a table inside a table (TestATableOfTablesKeepsItsCellsRange).
+var PlantInnerRangeUnread bool
 
 // PlantTableSetUnassumed reads a declared table's element as ⊤, its set unassumed; PlantTableSetNarrowed narrows it by one at
 // its top (emit's TestATablesSetIsAFormula, the old layer's faults of the same names moved to the compiler that ships).
@@ -1142,9 +1198,12 @@ func (a *intervals) stmt(s *Stmt) {
 		}
 	case OIndex:
 		t := args[0]
-		if t.hasEl {
+		switch {
+		case t.hasEl && holdsTables(a.tg, a.f, s.Args[0]) && !PlantInnerRangeUnread:
+			one(fact{v: ivTop, hasLn: true, ln: rangeIV(0, a.maxLen), hasEl: true, el: t.el}) // the inner table, its integers the whole's
+		case t.hasEl:
 			one(fact{v: t.el})
-		} else {
+		default:
 			one(topFact)
 		}
 	case OLen:
@@ -1155,8 +1214,8 @@ func (a *intervals) stmt(s *Stmt) {
 		one(out)
 	case OArray:
 		out := fact{v: ivTop, hasLn: true, ln: exactIV(int64(len(args))), hasEl: true, el: ivBot}
-		for _, x := range args {
-			out.el = joinIV(out.el, x.v)
+		for j, x := range args {
+			out.el = joinIV(out.el, a.cells(s.Args[j], x))
 		}
 		one(out)
 	case OMap, OKeys:
@@ -1179,7 +1238,7 @@ func (a *intervals) stmt(s *Stmt) {
 	case OSet:
 		out := args[0]
 		if out.hasEl {
-			out.el = joinIV(out.el, args[2].v) // a weak update: smashing
+			out.el = joinIV(out.el, a.cells(s.Args[2], args[2])) // a weak update: smashing
 		}
 		one(out)
 	case OInsert:
@@ -1305,8 +1364,12 @@ func (a *intervals) stmt(s *Stmt) {
 		a.fs[body.Params[0]] = fact{v: i}
 		y, ok := a.region(body)
 		out := fact{v: ivTop, hasLn: true, ln: n, hasEl: true, el: ivTop}
-		if ok && len(y) == 1 {
+		switch {
+		case !ok || len(y) != 1:
+		case !holdsTables(a.tg, a.f, s.Res[0]) || PlantInnerRangeUnread:
 			out.el = y[0].v
+		case y[0].hasEl: // each element a table, its integers the whole's
+			out.el = a.signedOr(y[0].el)
 		}
 		one(out)
 	case OLoop:
@@ -1392,7 +1455,7 @@ func (a *intervals) fn(s *Stmt) {
 				a.fs[q] = a.declared(a.f.Types[q])
 			}
 			if i < len(over) && over[i] >= 0 {
-				if t := a.fs[over[i]]; t.hasEl {
+				if t := a.fs[over[i]]; t.hasEl && !holdsTables(a.tg, a.f, over[i]) {
 					a.fs[q].v = meetIV(a.fs[q].v, t.el)
 				}
 			}

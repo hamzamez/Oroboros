@@ -127,24 +127,68 @@ export function genMain() {
 		v233 = null;
 	}
 	if (v39) {
-		let v239 = 0;
-		for (;; v239 = (v239 + 1)) {
-			if ((v239 >= 9)) {
+		const n3 = 9;
+		const v239 = new Array(n3).fill(0);
+		for (let v240 = 0; v240 < n3; v240++) {
+			let e4;
+			const n5 = 9;
+			const v242 = new Uint8Array(n5);
+			for (let v243 = 0; v243 < n5; v243++) {
+				let e6;
+				e6 = v233[((9 * v240) + v243)];
+				v242[v243] = e6;
+			}
+			e4 = v242;
+			v239[v240] = e4;
+		}
+		let v249 = 0;
+		for (;; v249 = (v249 + 1)) {
+			if ((v249 >= 9)) {
 				break;
 			}
-			const n3 = 9;
-			const v245 = new Uint8Array(n3);
-			for (let v246 = 0; v246 < n3; v246++) {
-				let e4;
-				e4 = (v233[((v239 * 9) + v246)] + 48);
-				v245[v246] = e4;
+			const n7 = 9;
+			const v255 = new Uint8Array(n7);
+			for (let v256 = 0; v256 < n7; v256++) {
+				let e8;
+				e8 = (v239[v249][v256] + 48);
+				v255[v256] = e8;
 			}
-			console.log((new TextDecoder().decode(Uint8Array.from(v245.slice(0, (0) + (9))))));
+			console.log((new TextDecoder().decode(Uint8Array.from(v255.slice(0, (0) + (9))))));
 			continue;
 		}
-	} else {
-		console.log("none");
+		let v271 = 0;
+		let v272 = 1;
+		let v273 = 0;
+		let v270;
+		for (;;) {
+			if ((v271 >= 27)) {
+				v270 = true;
+				break;
+			}
+			if ((v272 > 9)) {
+				v271 = (v271 + 1);
+				v272 = 1;
+				v273 = 0;
+				continue;
+			}
+			if ((v273 >= 9)) {
+				v270 = false;
+				break;
+			}
+			const v294 = ((v271 < 9) ? v239[v271][v273] : ((v271 < 18) ? v239[v273][(v271 - 9)] : v239[((((Math.trunc((v271 - 18) / 3) + 0)) * 3) + ((Math.trunc(v273 / 3) + 0)))][((((((v271 - 18) % 3) + 0)) * 3) + (((v273 % 3) + 0)))]));
+			if ((v294 === v272)) {
+				v272 = (v272 + 1);
+				v273 = 0;
+				continue;
+			}
+			v273 = (v273 + 1);
+			continue;
+		}
+		const v338 = (v270 ? "solved" : "not solved");
+		console.log(v338);
+		return v338;
 	}
-	return;
+	console.log("none");
+	return "none";
 }
 

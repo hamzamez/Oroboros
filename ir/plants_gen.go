@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 389 planted faults, registered so that a memo can key on the active ones.
+// 394 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -150,6 +150,8 @@ func init() {
 		"PlantIfResultFirst":                &PlantIfResultFirst,
 		"PlantInlineAll":                    &PlantInlineAll,
 		"PlantInlinedHeld":                  &PlantInlinedHeld,
+		"PlantInnerLengthUnread":            &PlantInnerLengthUnread,
+		"PlantInnerRangeUnread":             &PlantInnerRangeUnread,
 		"PlantInsertUnbounded":              &PlantInsertUnbounded,
 		"PlantInstanceKeyNoPlants":          &PlantInstanceKeyNoPlants,
 		"PlantInstanceUnfixed":              &PlantInstanceUnfixed,
@@ -219,6 +221,7 @@ func init() {
 		"PlantNumeralsApartBySort":          &PlantNumeralsApartBySort,
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOldVersionUnsaid":             &PlantOldVersionUnsaid,
+		"PlantOneOrientation":               &PlantOneOrientation,
 		"PlantOneVersion":                   &PlantOneVersion,
 		"PlantOperandPastTheWord":           &PlantOperandPastTheWord,
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
@@ -293,6 +296,8 @@ func init() {
 		"PlantRoundingUnset":                &PlantRoundingUnset,
 		"PlantRowHullOff":                   &PlantRowHullOff,
 		"PlantRowStoreUnread":               &PlantRowStoreUnread,
+		"PlantRowWidthUnchecked":            &PlantRowWidthUnchecked,
+		"PlantRowsApart":                    &PlantRowsApart,
 		"PlantRuleElemSigned":               &PlantRuleElemSigned,
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,

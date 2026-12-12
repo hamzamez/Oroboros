@@ -1,0 +1,23 @@
+// A TABLE OF TABLES IS READ AT ITS ROWS' WIDTH (ADR 0189 item 1;
+// nested-2026-12-12). g's rows are bytes, stored by one rule and read through
+// the outer table: windows read them eight bytes a cell, and Go and the JVM did
+// not build them. t's rows are of five lengths, the r-th of r + 1 cells, and of
+// one width, the widest's.
+//
+// opaque
+// inputs: 0 1 2 50 99 200 255
+// expect: 8408500 8708555 9008610 23411250 38113945 42819500 33722525
+set Row = set { r ∈ Array(0..255) : len(r) == 3 }
+set Grid = set { g ∈ Array(Row) : len(g) == 3 }
+
+fn trace(g ∈ Grid) (0..765) { g[0][0] + g[1][1] + g[2][2] }
+
+fn run(n ∈ 0..255) (Int) {
+    g = alloc(array { array { (n + 7 * (3 * r + c)) % 256 : c ∈ 0..2 } : r ∈ 0..2 })
+    t = alloc(array { array { (r + 1) * (100 * c + n) : c ∈ 0..r } : r ∈ 0..4 })
+    s = loop i = 0, s = 0 {
+        i > 4 -> s
+        else -> again(i + 1, s + (loop j = 0, u = 0 { j > i -> u; else -> again(j + 1, u + t[i][j]) }))
+    }
+    trace(g) * 100000 + s
+}

@@ -157,7 +157,7 @@ restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search 
 ([realize-research](docs/realize-research.md)); ~~Go's statements~~ done
 ([realizego](gauntlet/results/realizego-2026-12-11.md)), ~~the browser's~~ done ([realizejs](gauntlet/results/realizejs-2026-12-12.md), ADR 0225): no operation of the language found by spelling but on the plain JVM; 6. ~~ρ and ι as each target's data (ADR 0083 item 1)~~ done ([statedforms](gauntlet/results/statedforms-2026-12-12.md), ADR 0226: what was still read off a declaration's name, stated; the plain JVM's search left); 7. ~~the specification in J~~ done ([specj](gauntlet/results/specj-2026-12-12.md),
 [sumclaims](gauntlet/results/sumclaims-2026-12-12.md)): 19 files records, saying so; the rest in J, their examples read and compiled by
-`TestTheSpecificationsBlocksAreJ`. Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
+`TestTheSpecificationsBlocksAreJ`; `-timing` judged, none slower, 0.76× the table, a suspect paired with the compiler its own line is of ([timing](gauntlet/results/timing-2026-12-12.md)). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
 
 **Found and fixed 2026-12-11, ahead of the plan** ([p3bound](gauntlet/results/p3bound-2026-12-11.md)): a correct random
 program refused by P3 (ADR 0205): two choices on one test fused, the second's arm reading a version only the first's other

@@ -169,7 +169,7 @@ T = t(c) · m · κ · (1 + ε), and a verdict on it is only as good as the cond
 
 Run `-timing` when the machine is quiet: before an assessment, after a change to a compile's hot path,
 or when the plain check notes compiles far from the table. A regression under the plain check's notice
-is found at the next timing check and placed by its pair, which is against the baseline's commit.
+is found at the next timing check and placed by its pair, which is against the commit its number is of.
 
 What follows is the timing check's rule.
 
@@ -222,8 +222,10 @@ taken in the low mode makes every ordinary run a suspect. Hence:
   to the per-compile minimum. A clean run pays nothing for this. The second sweep also compares the
   two sweeps' emission, which is the only place the check runs the emitter twice;
 - **a suspect both sweeps keep is PAIRED against the baseline's own binary.**
-  - That binary is `gen` built from the commit that last wrote `compiletime.txt`, in a tree extracted
-    with `git archive`, so it reads its own targets and sources.
+  - That binary is `gen` built from the commit that last wrote **that suspect's line** of
+    `compiletime.txt`, in a tree extracted with `git archive`, so it reads its own targets and sources.
+    A number is an entry's, so its commit is: the file's last commit may have added another case's
+    lines alone, and is then the compiler being judged (timing-2026-12-12).
   - It and this run's `gen` compile the suspect alternately and serially, with `GOMAXPROCS=1`. gen is
     single-threaded, so one P changes only how its collector is scheduled, and CPU time becomes the
     compile's work.

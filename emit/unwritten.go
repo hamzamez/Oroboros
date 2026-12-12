@@ -130,6 +130,7 @@ func (tg *Target) inheritUnwritten() {
 		subs = append(subs, s)
 	}
 	sort.Strings(subs)
+	under := namesByModule(tg)
 	for _, sub := range subs {
 		subComp, ok := companionOf(sub)
 		if !ok {
@@ -140,7 +141,7 @@ func (tg *Target) inheritUnwritten() {
 			if !ok || iface == sub {
 				continue
 			}
-			for _, m := range namesUnder(tg, ifComp) {
+			for _, m := range under[ifComp] {
 				local := m[len(ifComp)+1:]
 				_, ip, ok1 := method(ifComp, local)
 				n, p, ok2 := method(subComp, local)

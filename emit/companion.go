@@ -145,6 +145,24 @@ func namesUnder(tg *Target, mod string) []string {
 	return out
 }
 
+// namesByModule is namesUnder of every module, in one pass over the target's names: a check that asks an interface's for each edge scanned
+// every name for each, a fifth of a small Go compile's load (timing-2026-12-12). Read while no name is added.
+func namesByModule(tg *Target) map[string][]string {
+	by := map[string][]string{}
+	for n := range tg.Prims {
+		if d, ok := DeclaredName(n); ok {
+			n = d
+		}
+		if i := strings.LastIndexByte(n, '.'); i >= 0 {
+			by[n[:i]] = append(by[n[:i]], n)
+		}
+	}
+	for _, ns := range by {
+		sort.Strings(ns)
+	}
+	return by
+}
+
 // checkViews is §6.1: an `implements` edge is a VIEW from the interface's
 // companion to the subject's, and a view is CHECKED rather than believed. For
 // every term `m` the interface's companion declares, the subject's companion must
@@ -155,6 +173,7 @@ func namesUnder(tg *Target, mod string) []string {
 // is nothing to compare. What the check refuses is a claim made where the
 // declarations are present to contradict it.
 func (tg *Target) checkViews() error {
+	under := namesByModule(tg)
 	var subs []string
 	for s := range tg.Implements {
 		subs = append(subs, s)
@@ -170,7 +189,7 @@ func (tg *Target) checkViews() error {
 			if !ok {
 				continue
 			}
-			for _, m := range namesUnder(tg, ifComp) {
+			for _, m := range under[ifComp] {
 				local := m[len(ifComp)+1:]
 				if strings.Contains(local, "#") {
 					continue // a call over a segment is derived from a method, and is none (segment.go)

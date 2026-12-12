@@ -399,7 +399,7 @@ func (c *checker) confirmFaster() error {
 	c.phases = append(c.phases, fmt.Sprintf("%d faster pair(s), at most %d rounds, %s", len(keys), pairRounds, time.Since(t0).Round(time.Second)))
 	var notReal []slowCompile
 	c.fast, notReal = pairedFaster(candidates, pairs)
-	c.timeNote += fmt.Sprintf("; of %d faster compile(s), %d confirmed against the baseline's binary (%s)", screened, len(c.fast), commit[:7])
+	c.timeNote += fmt.Sprintf("; of %d faster compile(s), %d confirmed against the baseline's binary (%s)", screened, len(c.fast), commit)
 	for _, s := range notReal {
 		c.timeNote += fmt.Sprintf(", %s not faster at %.2fx paired", s.key, s.pairRatio())
 	}
@@ -467,10 +467,10 @@ func (c *checker) compileTime(baseDir string, outs []outcome) (note string, slow
 				c.medianMovedBy = r
 				return fmt.Sprintf("the calibration %d ms on one P-core is quiet and the median compile %.2fx the table; "+
 					"paired serially against the baseline's binary (%s)%s, the compiles at the median read %.2fx: "+
-					"the COMPILER moved every compile, not the machine", calib/time.Millisecond, med0, commit[:7], c.pinNote, r), at, nil
+					"the COMPILER moved every compile, not the machine", calib/time.Millisecond, med0, commit, c.pinNote, r), at, nil
 			} else {
 				why += fmt.Sprintf("; paired serially against the baseline's binary (%s)%s, the compiles at the median "+
-					"read %.2fx: the sweep's load, which one core cannot see, not the compiler", commit[:7], c.pinNote, r)
+					"read %.2fx: the sweep's load, which one core cannot see, not the compiler", commit, c.pinNote, r)
 			}
 		}
 		c.unquiet = why

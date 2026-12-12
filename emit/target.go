@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"oroboros/core"
 )
@@ -1141,40 +1142,22 @@ func loadFragment(im *core.Imports, path string) (*Target, error) {
 	return nil, &fs.PathError{Op: "open", Path: path, Err: fs.ErrNotExist}
 }
 
-// loadProvides is the LIBRARY layer — target-system.md §8, and modules.md §6's
-// `(provides …)`, specified since August and never parsed.
-//
-// ALGEBRAICALLY IT IS NOT A NEW THING. `(provides T M decl…)` is exactly
-// `(target T (module M decl…))` written in a library file, so it needs no new
-// operation, no new precedence and no new cell in the four-cell table: it is a
-// target FRAGMENT, and §7.2 already says a target is the glue of its fragments.
-// The only thing that changes is WHERE fragments are found.
-//
-// That is what makes a portable library with native fast paths a one-file job:
-// `mylib/mylib.oro` holds the portable definitions, `mylib/go.oro` holds
-// `(provides go …)`, and the library author never edits `targets/`.
-//
-// It is the LOWEST layer. A `provides` is a library's opinion about a host; the
-// target's own files are the authority on that host, so if both name the same
-// thing the target wins — which is `▷` with the library on the right.
-//
-// A FRAGMENT IS ITS PACKAGE'S (ADR 0184). The namespace is a forest of module
-// paths (ADR 0025, 0166), each tree a package, the path's first segment; a
-// file under a root r is the node of its path relative to r. A fragment
-// `provides T M` belongs to M only where its file lies in M's package tree:
-// `lib/io/go.oro` provides io, `lib/os/go.oro` os/host. A library may say what
-// its own modules are on a host, and no other's. And between roots the
-// nearer owns a package (▷, as the module resolver takes the first root that
-// has a path). Walking each root whole and reading every fragment made the
-// layer a function of the disk under the program's directory, not of the
-// program: a copy of lib/ beside a source glued io twice, "io.print-line is
-// declared twice" (templates-2026-11-26, the plan's item 3′). A fragment out
-// of its package is not read, before it is parsed, and is named where its
-// module is then found unbound (Misplaced).
-func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []string, error) {
-	out := &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{}}
-	var from []string
-	owner := map[string]int{} // a package's root, the nearest with a fragment of it
+// libFragment is one library file that declares a fragment, as the walk found it: its root's place on the path, its package, its forms.
+type libFragment struct {
+	root  int
+	fp    string
+	pkg   string
+	forms []core.TargetForm
+}
+
+// placedAt is a module and the file, out of its package, that provides it.
+type placedAt struct{ mod, fp string }
+
+// libraryFragments walks a library's roots once, reading every fragment there is, whatever target each is of. ONE WALK SERVES EVERY NAME OF A
+// CHAIN: a target reads its own name's fragments and each glued name's, and walking the library again for each made a glued layer cost a
+// walk, 17 ms of a small windows compile for each of plan item 4's three (timing-2026-12-12).
+func libraryFragments(im *core.Imports, libDirs []string) (found []libFragment, misplaced []placedAt, err error) {
+	LibraryWalks.Add(1)
 	// A FILE IS READ ONCE, HOWEVER MANY ROOTS REACH IT. The search path is a list
 	// of module roots, and two may overlap: a driver puts the entry's own
 	// directory first and `-path lib` after it, so an entry in lib/ gives
@@ -1223,7 +1206,7 @@ func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []s
 				case PlantFragmentAnyPackage || modulePackage(m) == pkg:
 					mine = true
 				default:
-					out.notePlaced(m, fp)
+					misplaced = append(misplaced, placedAt{m, fp})
 				}
 			}
 			if !mine {
@@ -1238,49 +1221,96 @@ func loadProvides(im *core.Imports, name string, libDirs []string) (*Target, []s
 				return fmt.Errorf("%s: a library fragment does not parse, so nothing it provides "+
 					"exists: %w", fp, err)
 			}
-			for _, form := range forms {
-				m, ok := form.(core.ModuleForm)
-				if !ok || m.Target != name {
-					continue
-				}
-				mod := m.Path
-				if !PlantFragmentAnyPackage {
-					if modulePackage(mod) != pkg {
-						continue // another package's module: named by notePlaced
-					}
-					// the nearer root owns the package
-					if r, ok := owner[modulePackage(mod)]; ok && r != di {
-						continue
-					}
-					owner[modulePackage(mod)] = di
-				}
-				// A FRAGMENT IS A MODULE OF THE TARGET'S COLIMIT (ADR 0221): its forms are a module's, read by the module
-				// table, so what a target's `module M { … }` may declare, `provides T M { … }` may. Its own loop took
-				// host declarations, definitions and `use` and refused a set ("expected a host declaration").
-				// A DECLARATION THAT DOES NOT LOAD IS AN ERROR HERE TOO (theories.md §10.1, D1).
-				if PlantFragmentDispatch {
-					for _, inner := range m.Items {
-						d := inner.Datum()
-						out.noteMembers(d, mod)
-						if formWord(d) == "pub" {
-							if err := out.notePub(d, mod, fp); err != nil {
-								return err
-							}
-							continue
-						}
-						if err := out.declare(d, mod, fp); err != nil {
-							return err
-						}
-					}
-				} else if err := declareModuleForm(out, core.ModuleForm{Path: mod, Items: m.Items}, "", fp); err != nil {
-					return err
-				}
-				from = append(from, fp)
-			}
+			found = append(found, libFragment{di, fp, pkg, forms})
 			return nil
 		})
 		if err != nil {
 			return nil, nil, err
+		}
+	}
+	return found, misplaced, nil
+}
+
+// LibraryWalks counts the walks, so a test can see one serve a whole chain (TestALoadWalksTheLibraryOnce).
+var LibraryWalks atomic.Int64
+
+// loadProvides is the LIBRARY layer — target-system.md §8, and modules.md §6's
+// `(provides …)`, specified since August and never parsed.
+//
+// ALGEBRAICALLY IT IS NOT A NEW THING. `(provides T M decl…)` is exactly
+// `(target T (module M decl…))` written in a library file, so it needs no new
+// operation, no new precedence and no new cell in the four-cell table: it is a
+// target FRAGMENT, and §7.2 already says a target is the glue of its fragments.
+// The only thing that changes is WHERE fragments are found.
+//
+// That is what makes a portable library with native fast paths a one-file job:
+// `mylib/mylib.oro` holds the portable definitions, `mylib/go.oro` holds
+// `(provides go …)`, and the library author never edits `targets/`.
+//
+// It is the LOWEST layer. A `provides` is a library's opinion about a host; the
+// target's own files are the authority on that host, so if both name the same
+// thing the target wins — which is `▷` with the library on the right.
+//
+// A FRAGMENT IS ITS PACKAGE'S (ADR 0184). The namespace is a forest of module
+// paths (ADR 0025, 0166), each tree a package, the path's first segment; a
+// file under a root r is the node of its path relative to r. A fragment
+// `provides T M` belongs to M only where its file lies in M's package tree:
+// `lib/io/go.oro` provides io, `lib/os/go.oro` os/host. A library may say what
+// its own modules are on a host, and no other's. And between roots the
+// nearer owns a package (▷, as the module resolver takes the first root that
+// has a path). Walking each root whole and reading every fragment made the
+// layer a function of the disk under the program's directory, not of the
+// program: a copy of lib/ beside a source glued io twice, "io.print-line is
+// declared twice" (templates-2026-11-26, the plan's item 3′). A fragment out
+// of its package is not read, before it is parsed, and is named where its
+// module is then found unbound (Misplaced).
+func loadProvides(name string, found []libFragment, misplaced []placedAt) (*Target, []string, error) {
+	out := &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{}}
+	var from []string
+	owner := map[string]int{} // a package's root, the nearest with a fragment of it
+	for _, p := range misplaced {
+		out.notePlaced(p.mod, p.fp)
+	}
+	for _, frag := range found {
+		di, fp, pkg := frag.root, frag.fp, frag.pkg
+		for _, form := range frag.forms {
+			m, ok := form.(core.ModuleForm)
+			if !ok || m.Target != name {
+				continue
+			}
+			mod := m.Path
+			if !PlantFragmentAnyPackage {
+				if modulePackage(mod) != pkg {
+					continue // another package's module: named by notePlaced
+				}
+				// the nearer root owns the package
+				if r, ok := owner[modulePackage(mod)]; ok && r != di {
+					continue
+				}
+				owner[modulePackage(mod)] = di
+			}
+			// A FRAGMENT IS A MODULE OF THE TARGET'S COLIMIT (ADR 0221): its forms are a module's, read by the module
+			// table, so what a target's `module M { … }` may declare, `provides T M { … }` may. Its own loop took
+			// host declarations, definitions and `use` and refused a set ("expected a host declaration").
+			// A DECLARATION THAT DOES NOT LOAD IS AN ERROR HERE TOO (theories.md §10.1, D1).
+			if PlantFragmentDispatch {
+				for _, inner := range m.Items {
+					d := inner.Datum()
+					out.noteMembers(d, mod)
+					if formWord(d) == "pub" {
+						if err := out.notePub(d, mod, fp); err != nil {
+							return nil, nil, err
+						}
+						continue
+					}
+					if err := out.declare(d, mod, fp); err != nil {
+						return nil, nil, err
+					}
+				}
+			} else if err := declareModuleForm(out, core.ModuleForm{Path: mod, Items: m.Items}, "", fp); err != nil {
+				return nil, nil, err
+			}
+			from = append(from, fp)
 		}
 	}
 	for m, fs := range out.Defs {
@@ -1432,9 +1462,18 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 		}
 	}
 	misplaced := map[string][]string{}
+	walked := make([][]libFragment, len(libDirs))
+	outOf := make([][]placedAt, len(libDirs))
+	for li, lds := range libDirs {
+		found, mis, err := libraryFragments(im, lds)
+		if err != nil {
+			return nil, err
+		}
+		walked[li], outOf[li] = found, mis
+	}
 	for _, pn := range provNames {
-		for _, lds := range libDirs {
-			lib, _, err := loadProvides(im, pn, lds)
+		for li := range libDirs {
+			lib, _, err := loadProvides(pn, walked[li], outOf[li])
 			if err != nil {
 				return nil, err
 			}
@@ -1442,8 +1481,8 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 				continue
 			}
 			lib.Name = name
-			// A MODULE'S MISPLACED FRAGMENTS ARE A SET OF FILES: the library is walked once for each layer name in the
-			// chain, and each walk finds the same files, so a target gluing a second layer (`glue theory`) named one twice
+			// A MODULE'S MISPLACED FRAGMENTS ARE A SET OF FILES: each layer name in the chain is told of the same ones, so a target
+			// gluing a second layer (`glue theory`) named one twice
 			for m, fs := range lib.Misplaced {
 				for _, f := range fs {
 					if !slices.Contains(misplaced[m], f) {

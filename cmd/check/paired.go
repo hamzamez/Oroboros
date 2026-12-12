@@ -36,9 +36,13 @@ import (
 // serial time held against the SWEEP baseline would let a 1.47x regression
 // through the 1.5 rule. Only a pair compares like with like.
 //
-// THE BASELINE'S BINARY is gen built from the commit that last wrote
-// compiletime.txt — the commit whose compiler those numbers are of — in a tree
-// extracted from it, where it reads its own target files and its own sources.
+// THE BASELINE'S BINARY is gen built from the commit that last wrote THE
+// SUSPECT'S LINE of compiletime.txt — the commit whose compiler that number is
+// of — in a tree extracted from it, where it reads its own target files and its
+// own sources. A number is an entry's, so its commit is: read off the file's
+// last commit, an accept that only added a new case's lines moved it for every
+// entry, and a suspect was paired against the compiler under judgement, "0
+// confirmed" of itself (timing-2026-12-12).
 
 // pairRounds is how many (baseline, this) pairs are timed at most; the estimate
 // for each side is the minimum, as everywhere else in this gate.
@@ -144,26 +148,37 @@ func pairedVerdict(suspects []slowCompile, pairs map[timeKey]pairedSide) (kept, 
 	return kept, cleared
 }
 
-// baselineCommit is the commit that last wrote base's compiletime.txt. A
+// entryCommits is the commit that last wrote each entry's line of base's compiletime.txt. A
 // baseline with uncommitted changes has no binary to pair against.
-func baselineCommit(root, base string) (string, error) {
+func entryCommits(root, base string) (map[timeKey]string, error) {
 	file := base + "/compiletime.txt"
 	st, err := exec.Command("git", "-C", root, "status", "--porcelain", "--", file).Output()
 	if err != nil {
-		return "", fmt.Errorf("git status: %v", err)
+		return nil, fmt.Errorf("git status: %v", err)
 	}
 	if len(strings.TrimSpace(string(st))) > 0 {
-		return "", fmt.Errorf("%s has uncommitted changes, so no commit holds its compiler", file)
+		return nil, fmt.Errorf("%s has uncommitted changes, so no commit holds its compiler", file)
 	}
-	out, err := exec.Command("git", "-C", root, "log", "-1", "--format=%H", "--", file).Output()
+	out, err := exec.Command("git", "-C", root, "blame", "-l", "-s", "--root", "HEAD", "--", file).Output()
 	if err != nil {
-		return "", fmt.Errorf("git log: %v", err)
+		return nil, fmt.Errorf("git blame: %v", err)
 	}
-	h := strings.TrimSpace(string(out))
-	if h == "" {
-		return "", fmt.Errorf("%s was never committed", file)
+	m := map[timeKey]string{}
+	for _, line := range strings.Split(strings.ReplaceAll(string(out), "\r\n", "\n"), "\n") {
+		head, text, ok := strings.Cut(line, ") ") // `<commit> <line>) <text>`
+		if !ok || strings.HasPrefix(text, "#") {
+			continue
+		}
+		h, f := strings.Fields(head), strings.Fields(text)
+		if len(h) == 0 || len(f) < 3 {
+			continue
+		}
+		m[timeKey{f[0], f[1]}] = h[0]
 	}
-	return h, nil
+	if len(m) == 0 {
+		return nil, fmt.Errorf("%s was never committed", file)
+	}
+	return m, nil
 }
 
 // extractCommit writes the tree of commit into dir, from `git archive`: no
@@ -273,42 +288,37 @@ func (c *checker) pairSuspects(suspects []slowCompile) (kept, cleared []slowComp
 	for _, s := range suspects {
 		keys = append(keys, s.key)
 	}
-	pairs, commit, why := c.pairMeasure(keys)
+	pairs, commits, why := c.pairMeasure(keys)
 	if pairs == nil {
 		return suspects, nil, why
 	}
 	kept, cleared = pairedVerdict(suspects, pairs)
-	note = fmt.Sprintf("; paired serially against the baseline's binary (%s)%s, %d confirmed",
-		commit[:7], c.pinNote, len(kept))
+	note = fmt.Sprintf("; paired serially, each against the compiler its number is of (%s)%s, %d confirmed",
+		commits, c.pinNote, len(kept))
 	for _, s := range cleared {
 		note += fmt.Sprintf(", %s cleared at %.2fx paired", s.key, s.pairRatio())
 	}
 	return kept, cleared, note
 }
 
-// pairMeasure times keys on the baseline's binary and this one. With no pair to
-// be made it returns nil and a sentence saying why.
-func (c *checker) pairMeasure(keys []timeKey) (pairs map[timeKey]pairedSide, commit, why string) {
-	commit, err := baselineCommit(c.root, c.baseRel())
+// pairMeasure times keys on the baseline's binary and this one, each key on the compiler its own number is of. With no pair to
+// be made it returns nil and a sentence saying why; a key no entry holds is left unpaired, and stands.
+func (c *checker) pairMeasure(keys []timeKey) (pairs map[timeKey]pairedSide, commits, why string) {
+	of, err := entryCommits(c.root, c.baseRel())
 	if err != nil {
 		return nil, "", "; not paired against the baseline's binary: " + err.Error()
 	}
-	tb := time.Now()
-	tree := filepath.Join(c.work, "baseline-tree")
-	defer os.RemoveAll(tree)
-	if err := extractCommit(c.root, commit, tree); err != nil {
-		return nil, "", "; not paired: extracting " + commit[:7] + ": " + err.Error()
+	by := map[string][]timeKey{}
+	for _, k := range keys {
+		if h := of[k]; h != "" {
+			by[h] = append(by[h], k)
+		}
 	}
-	baseGen := filepath.Join(c.work, "bin", "gen-baseline")
-	if runtime.GOOS == "windows" {
-		baseGen += ".exe"
+	var order []string
+	for h := range by {
+		order = append(order, h)
 	}
-	build := exec.Command("go", "build", "-o", baseGen, "./cmd/gen")
-	build.Dir = tree
-	if out, err := build.CombinedOutput(); err != nil {
-		return nil, "", fmt.Sprintf("; not paired: building gen at %s: %v %s", commit[:7], err, strings.TrimSpace(string(out)))
-	}
-	c.phases = append(c.phases, fmt.Sprintf("the baseline's gen extracted and built %s", time.Since(tb).Round(time.Second)))
+	sort.Strings(order)
 	gen := filepath.Join(c.work, "bin", "gen")
 	if runtime.GOOS == "windows" {
 		gen += ".exe"
@@ -316,7 +326,6 @@ func (c *checker) pairMeasure(keys []timeKey) (pairs map[timeKey]pairedSide, com
 	if err := os.MkdirAll(filepath.Join(c.work, "paired"), 0o755); err != nil {
 		return nil, "", "; not paired: " + err.Error()
 	}
-	sort.Slice(keys, func(i, j int) bool { return keys[i].String() < keys[j].String() })
 	c.pairCPU, c.pinNote = -1, "; unpinned: the system listed no processor"
 	if cpu, ok := chooseCPU(systemCPUSets()); ok {
 		c.pairCPU, c.pinNote = cpu, fmt.Sprintf(" on logical processor %d", cpu)
@@ -327,11 +336,47 @@ func (c *checker) pairMeasure(keys []timeKey) (pairs map[timeKey]pairedSide, com
 		}
 		return pinnedAgreement
 	}
-	pairs, err = pairedTimes(c.timeCompile, baseGen, tree, gen, c.root, keys, pairRounds, agree)
-	if err != nil {
-		return nil, "", "; not paired: " + err.Error()
+	pairs = map[timeKey]pairedSide{}
+	var said []string
+	for _, commit := range order {
+		ks := by[commit]
+		sort.Slice(ks, func(i, j int) bool { return ks[i].String() < ks[j].String() })
+		got, err := c.pairAt(commit, gen, ks, agree)
+		if err != nil {
+			// this commit's entries stand unpaired, the rest are still measured
+			said = append(said, commit[:7]+" not paired: "+err.Error())
+			continue
+		}
+		for k, p := range got {
+			pairs[k] = p
+		}
+		said = append(said, fmt.Sprintf("%s for %d", commit[:7], len(ks)))
 	}
-	return pairs, commit, ""
+	if len(pairs) == 0 {
+		return nil, "", "; not paired: " + strings.Join(said, "; ")
+	}
+	return pairs, strings.Join(said, ", "), ""
+}
+
+// pairAt pairs keys against the compiler of one commit, built in its own tree.
+func (c *checker) pairAt(commit, gen string, keys []timeKey, agree func() float64) (map[timeKey]pairedSide, error) {
+	tb := time.Now()
+	tree := filepath.Join(c.work, "baseline-tree")
+	defer os.RemoveAll(tree)
+	if err := extractCommit(c.root, commit, tree); err != nil {
+		return nil, fmt.Errorf("extracting: %v", err)
+	}
+	baseGen := filepath.Join(c.work, "bin", "gen-baseline")
+	if runtime.GOOS == "windows" {
+		baseGen += ".exe"
+	}
+	build := exec.Command("go", "build", "-o", baseGen, "./cmd/gen")
+	build.Dir = tree
+	if out, err := build.CombinedOutput(); err != nil {
+		return nil, fmt.Errorf("building gen: %v %s", err, strings.TrimSpace(string(out)))
+	}
+	c.phases = append(c.phases, fmt.Sprintf("gen of %s extracted and built %s", commit[:7], time.Since(tb).Round(time.Second)))
+	return pairedTimes(c.timeCompile, baseGen, tree, gen, c.root, keys, pairRounds, agree)
 }
 
 // pairedText is the pair's figure for a report line, or nothing if none was made.

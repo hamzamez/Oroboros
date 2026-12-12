@@ -54,7 +54,7 @@ Some thirty refusals say what the program wrote: *"one arm of a choice gives a v
 | proofs | the new differential case's alone |
 | refusals | items 3 to 7 of programs accepted before; items 8 to 11 accepted |
 | compiler lines | about 700 |
-| compile time | owed, with `-timing` |
+| compile time | judged: none slower, 0.76× the table ([timing](timing-2026-12-12.md)) |
 | a rule made less general | none |
 
 ## Not built

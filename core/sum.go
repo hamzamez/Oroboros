@@ -347,6 +347,22 @@ func (s *Sum) SlotTypes(args []string) []string {
 	return out
 }
 
+// Payloads are the constructors' payload sets under σ = [args/Params], by constructor.
+func (s *Sum) Payloads(args []string) map[string]string {
+	out := map[string]string{}
+	for i, p := range s.Params {
+		if i >= len(args) {
+			break
+		}
+		for _, v := range s.Variants {
+			if v.Payload == p {
+				out[v.Name] = args[i]
+			}
+		}
+	}
+	return out
+}
+
 func (s *Sum) payloadOf(variant string) string {
 	for _, v := range s.Variants {
 		if v.Name == variant {

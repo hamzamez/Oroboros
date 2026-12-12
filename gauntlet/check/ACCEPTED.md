@@ -9238,3 +9238,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/tagname.oro go`
 - new source — `gauntlet/differential/cases/tagname.oro java`
 - new source — `gauntlet/differential/cases/tagname.oro windows`
+
+## 2026-12-12 — on cc1540b1, with uncommitted changes
+
+**Reason:** examples/table/sudoku.oro joins the corpus on four targets (ADR 0228); no existing program changed
+
+1100 runs: 749 emitted, 351 refused; 5191 of 5193 integer operations bounded, 1198 of 1278 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/table/sudoku.oro browser`
+- new source — `examples/table/sudoku.oro go`
+- new source — `examples/table/sudoku.oro java`
+- new source — `examples/table/sudoku.oro windows`

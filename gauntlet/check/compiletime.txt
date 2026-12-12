@@ -465,6 +465,10 @@ examples/table/sieve.oro go 171
 examples/table/sieve.oro browser 46
 examples/table/sieve.oro java 46
 examples/table/sieve.oro windows 109
+examples/table/sudoku.oro go 765
+examples/table/sudoku.oro browser 421
+examples/table/sudoku.oro java 531
+examples/table/sudoku.oro windows 1140
 examples/tally/tally.oro go 250
 examples/tally/tally.oro browser 62
 examples/tally/tally.oro java 46

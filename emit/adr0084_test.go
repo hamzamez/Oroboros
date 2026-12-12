@@ -43,11 +43,10 @@ func TestASeparationIsItsSetAndItsFormula(t *testing.T) {
 	refuses(t, "a result outside its separation",
 		"fn h(y ∈ 0..5) (r ∈ set { z ∈ Int : z >= 10 }) { y }\nexport fn g() (Int) { h(3) }",
 		"does not establish")
-	// A separation by any other formula is still a formula, refused where it
-	// would claim it of every element or stand as a value.
-	refuses(t, "a separation inside a former",
-		"fn h(t ∈ Array(set { z ∈ Int : z * z >= 10 })) (Int) { len(t) }\nexport fn g() (Int) { 1 }",
-		"a binder's whole set")
+	// A separation by any other formula is still a formula: inside a former it is lifted (ADR 0228; cmd/gen's
+	// TestASeparationInsideAFormer), and as a value it is refused.
+	accepts(t, "a separation inside a former",
+		"fn h(t ∈ Array(set { z ∈ Int : z * z >= 10 })) (Int) { len(t) }\nexport fn g() (Int) { 1 }")
 	refuses(t, "a separation in a computation",
 		"export fn g() (Int) { x = set { z ∈ Int : z * z >= 10 }; 1 }", "set { x ∈ S : φ }")
 	refuses(t, "replacement", "set S = set { x * 2 : x ∈ 0..9 }\nexport fn g() (Int) { 1 }", "replacement")

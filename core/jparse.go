@@ -985,6 +985,10 @@ func (p *parser) variant() (*VariantDecl, error) {
 				return nil, err
 			}
 			it.Payload = p.toSet(s, "")
+			if holdsSep(it.Payload) { // a payload is a set's name, with no contract to decide a claim by (data.md §5.5.3)
+				return nil, p.errorf("a constructor's payload is a set with no claim of its own, and '%s's holds a separation, set { x ∈ S : φ }: make "+
+					"it the variant's parameter, `set R(T) = '%s(T) ∪ …`, and write R(that set) where it is claimed", Spell(it.Ctor), Spell(it.Ctor))
+			}
 			p.close()
 			if err := p.expect(")"); err != nil {
 				return nil, err
@@ -2888,21 +2892,17 @@ func (p *parser) separationUnlined() (Expr, error) {
 	return sep, nil
 }
 
-// nestedSep refuses a separation anywhere but a binder's whole set. Inside a
-// former, Array({x ∈ S : φ}), it would claim φ of every element, a ∀ over the
-// table, which the claims do not state yet (settypes-research's array property
-// fragment).
+// nestedSep refuses a separation where its claim would be read by nobody: among a map's values, of which the logic has no formula, and in a
+// variant's own constructors, whose payloads are sets every program of the variant shares. Anywhere else inside a former it is the predicate
+// lifted (lift.go, ADR 0228).
 func (p *parser) nestedSep(e Expr, top bool) error {
 	a, ok := e.(*Apply)
 	if !ok {
 		return nil
 	}
-	if v, ok := a.Fn.(*Var); ok && v.Name == SepName && len(a.Args) == 3 {
-		if !top {
-			return p.errorf("a separation, set { x ∈ S : φ }, is a binder's whole set; inside a former it " +
-				"would claim φ of every element, a ∀ the claims do not state yet")
-		}
-		return p.nestedSep(a.Args[1], false)
+	if v, ok := a.Fn.(*Var); ok && v.Name == "map" && holdsSep(a) {
+		return p.errorf("a separation, set { x ∈ S : φ }, among a map's keys or values: what a map holds is claimed of each value put in it, " +
+			"and a formula of them is not built (ADR 0228)")
 	}
 	for _, x := range a.Args {
 		if err := p.nestedSep(x, false); err != nil {

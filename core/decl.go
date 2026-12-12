@@ -439,11 +439,24 @@ func separated(c *Claim) *Claim {
 			out.Params[i].Set = s
 			out.Pre = and(phi, out.Pre)
 		}
+		// A SEPARATION INSIDE A FORMER, the predicate lifted (lift.go)
+		if s, claim := lifted(out.Params[i].Set, &Var{Name: p.Name}); claim != nil && p.Name != "" {
+			out.Params[i].Set = s
+			if !PlantSeparationErased {
+				out.Pre = and(claim, out.Pre)
+			}
+		}
 		earlier[p.Name] = true
 	}
 	if x, s, phi, ok := separation(out.Result); ok {
 		out.Result = s
 		out.Post = and(renameExpr(phi, map[string]string{x: ResultName}), out.Post)
+	}
+	if s, claim := lifted(out.Result, &Var{Name: ResultName}); claim != nil {
+		out.Result = s
+		if !PlantSeparationErased {
+			out.Post = and(claim, out.Post)
+		}
 	}
 	return &out
 }

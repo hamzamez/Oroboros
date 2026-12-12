@@ -205,6 +205,8 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	switch name {
 	case core.ForallName, core.ExistsName:
 		return e.quantified(name, as)
+	case core.MemberName:
+		return prop{e.inLifted(as)}
 	case core.ImpliesName:
 		return prop{ir.Implies(e.propOf(as[0]), e.propOf(as[1]))}
 	case core.IffName:
@@ -515,7 +517,7 @@ func (e *ev) logicAt(t Val, i Val) Val {
 func logicName(n string) bool {
 	_, op := logicOps[n]
 	_, cmp := cmpOf(n)
-	return op || cmp || n == core.ForallName || n == core.ExistsName || n == core.ImpliesName || n == core.IffName
+	return op || cmp || core.IsFormulaHead(n)
 }
 
 // each is a quantifier over a few known elements, where what it says of each is known: a literal table's.

@@ -1279,6 +1279,14 @@
 == examples/table/sieve.oro windows refused
    gen: examples/table/sieve.oro: in count_primes, line 29: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/table/sudoku.oro go emitted a46e5e71c1bcb5cf7453eaecbe8c46f1150b53073e441571007404a51a5dbc96
+   note: gen-main: 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/table/sudoku.oro browser emitted 91045a77e0535c88db0ed028fdaea60779bfddf4759d9f94f3e3bcaad8e99a2f
+   note: gen-main: 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/table/sudoku.oro java emitted a388f5592408a87a3fc59d19ee5c10da1968d628a71b5467ccbf57940a6449dd
+   note: gen-main: 39 of 39 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/table/sudoku.oro windows emitted e5eaf4a74179f072f838d23b5ed4ad3e7d0347e0f66290dd4389d39ab4337cae
+   note: gen-main: 40 of 40 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/tally/tally.oro go refused
    gen: examples/tally/tally.oro: in tallyhost.compile, line 27: `go/regexp`.MustCompile is not bound — it is not a parameter, not a definition, and not a primitive on this target
 == examples/tally/tally.oro browser refused

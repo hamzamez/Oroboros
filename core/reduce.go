@@ -295,7 +295,7 @@ const AssertDef = "an assertion"
 
 // IsFormulaHead reports one of the logic's four formers.
 func IsFormulaHead(n string) bool {
-	return n == ForallName || n == ExistsName || n == ImpliesName || n == IffName
+	return n == ForallName || n == ExistsName || n == ImpliesName || n == IffName || n == MemberName
 }
 
 // HasFormula reports whether a term holds one of the logic's formers: a
@@ -1233,6 +1233,13 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 	}
 	if i := claimSetAt(t); i > 0 && !PlantBinderAliasUnresolved {
 		kids[i] = Str(m.claimSet(kids[i].Str))
+	}
+	if IsMember(t) { // its set, and each separation's (lift.go)
+		for i := 1; i < len(kids); i += 2 {
+			if kids[i].Kind == KStr {
+				kids[i] = Str(m.claimSet(kids[i].Str))
+			}
+		}
 	}
 	return &Term{Kind: KApp, Kids: kids, Line: t.Line}, nil
 }

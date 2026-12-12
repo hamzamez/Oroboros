@@ -109,6 +109,9 @@ func (d *desugarer) build(a Tail) *Term {
 		if v, ok := a.Fn.(*Var); ok && (v.Name == "∈" || v.Name == "∉") && len(a.Args) == 2 {
 			return membership(v.Name == "∉", d.term(a.Args[0]), d.term(a.Args[1]))
 		}
+		if v, ok := a.Fn.(*Var); ok && v.Name == MemberName && len(a.Args) == 2 {
+			return d.member(a.Args[0], a.Args[1]) // a separation inside a former (lift.go)
+		}
 		// THE PRODUCT FORMER, Σ₀'s `tuple`: a tuple is a function on Fin n, and
 		// its Church presentation makes the eliminator β itself (data.md §1).
 		// `#k` starts no identifier, so nothing a program writes is captured.
@@ -229,6 +232,13 @@ func (d *desugarer) build(a Tail) *Term {
 			if x, base, phi, ok := separation(s); ok {
 				return App(Fn([]string{a.Name}, App(Name(RequireWhereName), Str(BinderClaim+a.Name),
 					d.term(renameExpr(phi, map[string]string{x: a.Name})), Name(a.Name))), d.term(&The{Set: base, E: a.E, Name: a.Name}))
+			}
+			if base, claim := lifted(s, &Var{Name: a.Name}); claim != nil {
+				if PlantSeparationErased {
+					return d.term(&The{Set: base, E: a.E, Name: a.Name})
+				}
+				return App(Fn([]string{a.Name}, App(Name(RequireWhereName), Str(BinderClaim+a.Name), d.term(claim), Name(a.Name))),
+					d.term(&The{Set: base, E: a.E, Name: a.Name}))
 			}
 			if s != a.Set {
 				return d.term(&The{Set: s, E: a.E, Name: a.Name})

@@ -180,7 +180,8 @@ ended, is in the assessments in [docs/](docs/). The order is the algebra's depen
 
 Next, set 2026-12-12, in the order each rests on the one before, each with the program that needs it written first:
 
-1. A set described by a condition (`set { x ∈ S : φ }`) inside a tuple, a record, a variant or a table: a sudoku.
+1. ~~A set described by a condition (`set { x ∈ S : φ }`) inside a tuple, a record, a variant or a table~~ done 2026-12-12
+   ([ADR 0228](docs/decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md)): `examples/table/sudoku.oro`, a board of 81 cells or none.
 2. A set made by a formula, `set { e : x ∈ S }`: the sets of doubles and decimals, written in the library.
 3. `spec` and `lemma`, proofs by induction: a table's sum, then Horner's rule.
 4. The sort's guarantee, its comparison's laws proven.

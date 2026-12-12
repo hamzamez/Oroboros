@@ -518,6 +518,13 @@ type Target struct {
 	// LibDirs are the library directories this target was loaded with, where
 	// a retraction finds the variant a declaration names (retract.go).
 	LibDirs []string
+	// OwnLibs is where what the target itself names is found: the `lib` beside each of its layers' `targets`, and then LibDirs.
+	//
+	// A TARGET'S TERM IS OVER THE TARGET'S OWN MODULES (ADR 0161: a program and its target share Σ_L and nothing else). A realization
+	// (`==` at a table is `eq.of_table`), the variant a declaration answers, the triple's runtime: each names a module of the library
+	// the target was written against, and LibDirs begins at the program's folder. A file eq.oro beside a program was then its `==`, and two
+	// tables that differ were equal (ownlib-2026-12-12). PlantProgramsLibFirst reads LibDirs alone.
+	OwnLibs []string
 	// libForms memoizes readVariant: a library module's forms by its path, read
 	// once per load. Within one load the files are fixed, so readVariant is a
 	// function of (LibDirs, path, name) and the memo changes no answer; before
@@ -618,6 +625,32 @@ var structuralKinds = map[string]bool{
 	// name differs from the primitive name because `loop` was already taken as
 	// the kind of `fold-range`.
 	"iterate": true,
+}
+
+// PlantProgramsLibFirst looks for what the target names along the program's path (TestATargetsTermIsItsOwnLibrarys).
+var PlantProgramsLibFirst bool
+
+// ownLibs sets OwnLibs, from the directories the layers were read from.
+func (tg *Target) ownLibs(layers []string) {
+	seen := map[string]bool{}
+	add := func(ds []string) {
+		for _, d := range ds {
+			k := d
+			if a, err := filepath.Abs(d); err == nil {
+				k = a
+			}
+			if !seen[k] {
+				seen[k] = true
+				tg.OwnLibs = append(tg.OwnLibs, d)
+			}
+		}
+	}
+	if !PlantProgramsLibFirst {
+		for _, d := range layers {
+			add(siblingLib(d))
+		}
+	}
+	add(tg.LibDirs)
 }
 
 // siblingLib is the library path a target loaded with none is given: the `lib`
@@ -1526,6 +1559,7 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 			out.LibDirs = append(out.LibDirs, siblingLib(d)...)
 		}
 	}
+	out.ownLibs(dirs)
 	if err := out.finish(func(err error) error { return err }); err != nil {
 		return nil, err
 	}
@@ -5007,13 +5041,13 @@ func (tg *Target) DigitBits() (int, error) {
 // RuntimeText is the triple's runtime module, `runtime`'s file found under the
 // target's library directories (ADR 0123).
 func (tg *Target) RuntimeText() ([]byte, error) {
-	for _, d := range tg.LibDirs {
+	for _, d := range tg.OwnLibs {
 		if b, err := os.ReadFile(filepath.Join(d, filepath.FromSlash(tg.Runtime))); err == nil {
 			return b, nil
 		}
 	}
 	return nil, fmt.Errorf("target %s: `runtime %q` is under none of its library directories %v; "+
-		"it is written by `bash gauntlet/regen.sh` (ADR 0123)", tg.Name, tg.Runtime, tg.LibDirs)
+		"it is written by `bash gauntlet/regen.sh` (ADR 0123)", tg.Name, tg.Runtime, tg.OwnLibs)
 }
 
 // PlantRuntimeUnlinked builds a program without its triple's runtime:
@@ -6352,6 +6386,7 @@ func LoadTarget(path string) (*Target, error) {
 		return nil, err
 	}
 	tg.LibDirs = siblingLib(path)
+	tg.ownLibs(nil)
 	if err := tg.finish(func(err error) error { return fmt.Errorf("%s: %w", path, err) }); err != nil {
 		return nil, err
 	}

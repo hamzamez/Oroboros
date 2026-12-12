@@ -661,7 +661,7 @@ func (tg *Target) readVariant(path, name string) (*core.Sum, error) {
 		tg.libForms[path] = m
 	}
 	if !m.found {
-		return nil, fmt.Errorf("library module %s is not on the library path %v", path, tg.LibDirs)
+		return nil, fmt.Errorf("library module %s is not on the library path %v", path, tg.OwnLibs)
 	}
 	if m.err != nil {
 		return nil, m.err
@@ -680,7 +680,7 @@ var libReads int
 // readLibModule reads the library module at path from the first library
 // directory that holds it, by its exact name.
 func (tg *Target) readLibModule(path string) libModule {
-	for _, d := range tg.LibDirs {
+	for _, d := range tg.OwnLibs {
 		file := filepath.Join(d, filepath.FromSlash(path)+".oro")
 		if !core.ExactFile(d, path+".oro") {
 			continue

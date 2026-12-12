@@ -886,6 +886,8 @@ g(r ∈ result.Result(0..3, Int)) read past t's end, an `Option` alone owed. ~~a
 ~~a row of a table of tables read at another width than it was stored~~ fixed ([nested](gauntlet/results/nested-2026-12-12.md)): on windows
 `t = alloc(array { array { b[3 * r + c] : c ∈ 0..2 } : r ∈ 0..2 })` of bytes was read eight bytes a cell, since a rule's table was a value; the verifier checks it now.
 Random terms of ADR 0082's operations with an exact oracle since ([randombits](gauntlet/results/randombits-2026-12-12.md)): 2,516 terms on JavaScript, 1,008 on Go and windows, no wrong answer; a Go program that did not build and four refusals fixed.
+~~a file beside a program read as the target's own module~~ fixed ([ownlib](gauntlet/results/ownlib-2026-12-12.md)): beside an `eq.oro` two tables that differ were `==` on windows, and on
+Go past the word, since a realization could be a library's term (2026-11-27).
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 
@@ -1107,14 +1109,14 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,548 of 5,550**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,595 of 5,597**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,255 of 1,347** loops proven to terminate (size-change termination); 5,456 of 5,458 and 1,252 of 1,332 before `lookup` joined and `sort.by` was proven (2026-12-12); 5,364 of 5,366 and 1,232 of 1,312 before `sum` and `horner` joined the corpus (2026-12-12); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
+  **1,281 of 1,381** loops proven to terminate (size-change termination); 5,548 of 5,550 and 1,255 of 1,347 before `eq` and `table-eq` compiled (ownlib-2026-12-12); 5,456 of 5,458 and 1,252 of 1,332 before `lookup` joined and `sort.by` was proven (2026-12-12); 5,364 of 5,366 and 1,232 of 1,312 before `sum` and `horner` joined the corpus (2026-12-12); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
   `node` target's compiles left the corpus (ADR 0223, nodearchive-2026-12-11). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
-  14,349 and 2,128 of 2,446. The 92 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
+  14,349 and 2,128 of 2,446. The 100 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
   measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 10 `words`' scans and map; 7
-  `freq`'s; 8 the probes of the language's map on windows (`twosum`, `collatz`, G3's and G4's); 10 windows `os` and `io`
+  `freq`'s; 16 the probes of the language's map on windows (`twosum`, `collatz`, `eq`, G3's and G4's); 10 windows `os` and `io`
   cell loops and 4 Go `os` reads, whose progress is a count the host returns; 8 binary search's (`bsearch`, `lookup`), whose measure hi − lo
   shrinks from both ends; 16 the merge sort's (`examples/logic/msort.oro` and `lookup`'s, four targets), its width doubled to at most n and its
   run position moved to the next run's end, measures size-change termination does not see; 2 `pe`'s; TinyRetroPad's message loop, whose end is Windows'; and 5 others (`shape`, `sieve-js`,

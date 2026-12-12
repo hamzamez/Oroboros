@@ -59,6 +59,9 @@ normal form's parameter (ADR 0002). Those are the shared part by the author's in
    program for a target and forget R_T. `PlantRealizationCaptures` is the fault, and under it
    `big_of(5)` prints 5 again.
 
+6. **A target's term names the target's modules** (added 2026-12-12, [ownlib](../../gauntlet/results/ownlib-2026-12-12.md)). What a realization, a declaration's variant
+   or the runtime names is looked for in the library the target was written against before the program's folder. A file `eq.oro` beside a program had been its `==`.
+
 ## Why not
 
 - **Refuse a program's definition of a name in R_T.** It is not fresh then, and which spellings are

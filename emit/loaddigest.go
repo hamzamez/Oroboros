@@ -75,7 +75,7 @@ func (tg *Target) sealLoad() {
 // were equal (natmemo-2026-11-28); TestAnInstanceIsAFunctionOfItsTargetsValue
 // answers an instance across two library paths and compares it with a fresh
 // build.
-var digestExcluded = map[string]bool{"LibDirs": true}
+var digestExcluded = map[string]bool{"LibDirs": true, "OwnLibs": true}
 
 // PlantDigestWholeTarget digests every key and element, a program's additions
 // included: two programs' targets then differ, and the memo never hits

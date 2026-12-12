@@ -9349,3 +9349,18 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/table/certified.oro go`
 - new source — `examples/table/certified.oro java`
 - new source — `examples/table/certified.oro windows`
+
+## 2026-12-12 — on 0ab97648, with uncommitted changes
+
+**Reason:** the differential cases eq and table-eq compile: a case named eq.oro was read as the compiler's own module eq, and the baseline had the refusals (ownlib-2026-12-12); no program that compiled changed
+
+1124 runs: 774 emitted, 350 refused; 5595 of 5597 integer operations bounded, 1281 of 1381 loops proven. compiler pass, differential pass, tooling pass.
+
+6 change(s):
+
+- now emits — `gauntlet/differential/cases/eq.oro browser`
+- now emits — `gauntlet/differential/cases/eq.oro windows`
+- now emits — `gauntlet/differential/cases/table-eq.oro browser`
+- now emits — `gauntlet/differential/cases/table-eq.oro go`
+- now emits — `gauntlet/differential/cases/table-eq.oro java`
+- compiler output changed — `gauntlet/differential/cases/table-eq.oro windows`

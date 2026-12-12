@@ -175,7 +175,7 @@ arm wrote over; the fused arm's path its own, as its store already was.
 
 **The current assessment is [assessment-2026-12-12.md](docs/assessment-2026-12-12.md)** (two plans finished, 24 commits; the balance 25.6 → 25.4 : 1; a claim that
 calls a function with no end refused, a wrong belief of ADR 0231's found by asking what it rests on; `not-built.md` and this file found stale in five entries; `-timing` owed). Its
-plan: 1. ~~what is assumed of what is not run~~ done ([unrun](gauntlet/results/unrun-2026-12-12.md): a lemma with an endless loop, or one that stops, proved anything; a proof ends and does nothing); 2. `not-built.md`'s entries asked by programs the check runs; 3. a
+plan: 1. ~~what is assumed of what is not run~~ done ([unrun](gauntlet/results/unrun-2026-12-12.md): a lemma with an endless loop, or one that stops, proved anything; a proof ends and does nothing); 2. ~~`not-built.md`'s entries asked by programs the check runs~~ done ([notbuilt](gauntlet/results/notbuilt-2026-12-12.md), `gauntlet/notbuilt.txt`: a new entry a program can show comes with its program); 3. a
 table inside a table on windows, by the numbers of partitions; 4. a `spec` at a quantifier's variable, and a sort that promises a permutation, by anagrams; 5. findings 315
 and 316; 6. Go's packages; Q, `-timing`. Deliberately not next: its list.
 **The one before, [assessment-2026-12-11b.md](docs/assessment-2026-12-11b.md)** (due by count, 28 commits; the

@@ -1,0 +1,175 @@
+What is not built, each thing asked by a program (cmd/gen/notbuilt_test.go; docs/decisions/not-built.md).
+
+A case is `## NAME TARGET`, what is missing, `refused: ` and a part of the refusal it meets, then the program. The day one compiles the test says so: the thing is
+built, so its entry is struck in not-built.md, its program moves to the thing's own test, and the case goes. A refusal that has changed is read before it is copied
+here: a program refused for another reason asks nothing.
+
+## loop-arm-pattern go
+A loop's arm given by a pattern (ADR 0056, 0162).
+refused: "with an arm that jumps is a tail"
+export fn f(n ∈ 0..9) (Int) { loop i = 0 { case i { 0 -> again(1); 1 -> again(2); x ∈ 0..9 -> x } } }
+
+## assert-before-jump go
+An obligation before a jump (ADR 0056).
+refused: "an `assert` before a jump is not built"
+export fn f(n ∈ 0..9) (Int) { loop i = 0 { i >= n -> i; else -> { assert i < n; again(i + 1) } } }
+
+## try-else go
+`try … else` (ADR 0057).
+refused: "\"else\" where \"=\" was expected"
+use result
+fn g(n ∈ 0..9) (result.Result(Int, Int)) { if n > 3 { result.'ok(n) } else { result.'error(n) } }
+export fn f(r ∈ 0..9) (Int) { x = try g(r) else 3; x }
+
+## replacement-of-pairs go
+A replacement whose values are no integers and no grid (ADR 0061, 0229).
+refused: "is not found from its formula"
+set P = set { (a, a + 1) : a ∈ 0..9 }
+export fn f(p ∈ P) (Int) { (a, b) = p; b - a }
+
+## separation-in-a-map go
+A separation among a map's values (ADR 0061, 0228).
+refused: "among a map's keys or values"
+set V = set { v ∈ 0..9 : v != 5 }
+export fn f(m ∈ Map(Int, V)) (Int) { case m[3] { 'some(v) -> 100 / (v - 5); 'none -> 0 } }
+
+## separation-in-a-constructor go
+A separation in a variant's own constructor (ADR 0061, 0228).
+refused: "a constructor's payload is a set with no claim of its own"
+set V = set { v ∈ 0..9 : v != 5 }
+set W = 'some_(V) ∪ 'no
+export fn f(n ∈ V) (W) { W.'some_(n) }
+
+## membership-in-a-variant go
+Membership in a set that is not of integers (ADR 0061).
+refused: "built for a set of integers"
+set C = 'red ∪ 'blue
+export fn f(n ∈ 0..1) (Bool) { c = if n == 0 { C.'red } else { C.'blue }; c ∈ C }
+
+## spec-of-truth-values go
+A `spec` of another sort than ℤ (ADR 0062, 0230).
+refused: "one of another sort is not built"
+spec up(n ∈ Nat) (Bool) { if n == 0 { true } else { up(n - 1) } }
+export fn f() (Int) { assert up(3); 1 }
+
+## mutual-specs go
+Two specs defined by each other (ADR 0062, 0230).
+refused: "mutually recursive"
+spec ev(n ∈ Nat) (Int) { if n == 0 { 1 } else { od(n - 1) } }
+spec od(n ∈ Nat) (Int) { if n == 0 { 0 } else { ev(n - 1) } }
+export fn f() (Int) { assert ev(2) == 1; 1 }
+
+## static-argument-inference go
+A set argument found from the others (ADR 0063, 0066).
+refused: "names S, which is no set"
+fn id(S) { fn(x ∈ S) (S) { x } }
+export fn f(n ∈ 0..9) (Int) { id(n) }
+
+## subset-binder go
+A binder of a set below another, `S ⊆ T`, in a program (ADR 0063).
+refused: "\"⊆\" where \")\" was expected"
+fn id(S ⊆ Int) { fn(x) { x } }
+export fn f(n ∈ 0..9) (Int) { id(0..9)(n) }
+
+## pipe go
+A pipe (ADR 0066).
+refused: "\">\" begins no expression"
+fn inc(x ∈ 0..9) (Int) { x + 1 }
+export fn f(n ∈ 0..9) (Int) { n |> inc }
+
+## quantifier-of-two go
+A quantifier with several binders (ADR 0145).
+refused: "a quantifier ranges over a set"
+export fn f(t ∈ Array(0..9)) (Int) where ∀ i, j ∈ 0..len(t) - 1 : t[i] <= t[j] { 1 }
+
+## set-of-another-module go
+A module's set named from another, `m.T` (ADR 0063's algebra of sorts; ADR 0021's manifest types).
+refused: "is the algebra of sorts'"
+module m { pub set T = 0..4 }
+use m
+export fn f(n ∈ m.T) (Int) { n }
+
+## variant-at-an-entry-point go
+A variant as an entry point's parameter (ADR 0165).
+refused: "as a parameter it is not built"
+set S = 'a ∪ 'b(Int)
+export fn f(s ∈ S) (Int) { case s { 'a -> 0; 'b(n) -> n } }
+
+## big-value-in-a-map go
+A map's values held past the word (ADR 0189).
+refused: "cannot be proven to stay inside the word"
+export fn f(n ∈ 0..200) (Int) { var m := map(4); x = loop i = 0, x = 1 { i >= n -> x; else -> again(i + 1, x * 3) }; m[1] := x; case m[1] { 'some(v) -> v; 'none -> 0 } }
+
+## big-key go
+A map read with a key of any size (finding 111).
+refused: "an operand of read is held in arbitrary precision"
+export fn f(k ∈ Int) (Int) { var m := map(4); m[3] := 7; case m[k] { 'some(v) -> v; 'none -> 0 } }
+
+## big-table windows
+A table of integers past the words on windows (ADR 0189 item 6).
+refused: "only a value in the signed word widens into arbitrary precision"
+use io
+export fn main() () { var b := array { 1 : _ ∈ 0..200 }; loop i = 1 { i > 200 -> (); else -> { b[i] := b[i - 1] * 2; again(i + 1) } }; ignore(io.print_int(b[100])) }
+
+## big-at-a-windows-export windows
+An integer of any size at a windows export (finding 113).
+refused: "takes no integer above its word"
+export fn f(n ∈ Int) (Int) { n }
+
+## directed-rounding go
+A rounding onto F64 by a directed mode (ADR 0086).
+refused: "no target realizes a rounding onto F64 but to the nearest"
+export fn f(x ∈ 0..9) (F64) { round(F64, x / 3, down) }
+
+## rounding-a-double go
+An exact interior: a term of a double held exactly and rounded once (ADR 0086).
+refused: "of a double known at run time is not built"
+export fn f(x ∈ F64) (Int) { round(Int, x) }
+
+## decimal-to-double go
+A rounding onto F64 of a decimal (numbers.md §6).
+refused: "no declaration of target go realizes it"
+export fn f(x ∈ D(2, 0..1000)) (F64) { round(F64, x) }
+
+## float-set go
+`float(b, p, emin, emax)`, a floating-point format as a set (ADR 0188).
+refused: "is not a type"
+export fn f(x ∈ float(10, 7, -95, 96)) (Int) { 1 }
+
+## f32 go
+F32 (numbers.md §6).
+refused: "names F32, which is no set"
+export fn f(x ∈ 0..9) (F32) { round(F32, x / 3) }
+
+## print-a-double windows
+A double printed on windows (numbers.md).
+refused: "but -2^63..2^63-1 is required here"
+use io
+export fn main() () { io.print_line(decimal(round(F64, 1 / 3))) }
+
+## stateful-claimed-lambda go
+A claimed λ that captures state (ADR 0158).
+refused: "a λ that claims is a definition, and state reaches a definition only as its parameter"
+export fn f(n ∈ 0..9) (Int) { var c := 0; g = fn(x ∈ 0..9) (Int) { c := c + 1; x }; y = g(n); y + c }
+
+## mode-on-a-lambda go
+A mode on an anonymous λ's parameter (ADR 0158).
+refused: "on an anonymous λ's parameter x"
+export fn f(n ∈ 0..9) (Int) { g = fn(x ∈ 0..9 inout) () { x := 3 }; var c := 1; g(c); c }
+
+## payload-of-two-parts go
+A constructor's payload of several parts.
+refused: "\",\" where \")\" was expected"
+set S = 'point(Int, Int) ∪ 'no
+export fn f(n ∈ 0..9) (Int) { s = if n > 3 { S.'point(n, 2) } else { S.'no }; case s { 'point(a, b) -> a + b; 'no -> 0 } }
+
+## label-as-data go
+A label as data, a function on a static set of labels.
+refused: "is no constructor of a set in scope"
+fn field(l) { fn(r) { r.l } }
+export fn f(n ∈ 0..9) (Int) { r = record { a : n }; field('a)(r) }
+
+## map-of-pairs-at-an-entry-point go
+A header's `Map(K, A × B)`.
+refused: "is not a type"
+export fn f(m ∈ Map(Int, (0..9, 0..9))) (Int) { case m[3] { 'some(p) -> { (a, b) = p; a + b }; 'none -> 0 } }

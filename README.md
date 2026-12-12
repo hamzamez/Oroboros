@@ -175,8 +175,8 @@ ended, is in the assessments in [docs/](docs/). The order is the algebra's depen
    checked against exact integers.
 6. ~~The integer representations stated as each target's data~~ done 2026-12-12 ([ADR 0226](docs/decisions/0226-a-target-states-its-residues-its-shift-and-its-equalities.md)):
    nothing a target computes with is found by the spelling of its name.
-7. The specification in J: every example of `docs/spec` read by the compiler, and compiled where it is a program. Under way, 14 of its
-   files left to move.
+7. ~~The specification in J~~ done 2026-12-12: every example of `docs/spec`'s live documents read by the compiler, and compiled where it is a
+   program. Writing them found two wrong programs, fixed ([sumclaims](gauntlet/results/sumclaims-2026-12-12.md)).
 
 Then the Go packages resume, each by a program that states the package's algebra as laws against Go.
 

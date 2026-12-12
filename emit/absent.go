@@ -160,7 +160,7 @@ func (tg *Target) encodeCallback(q string, f *core.Term, lent bool) (*core.Term,
 		}
 		// ONE VALUE, its tag computed (core/outcell.go, optionRetraction): a
 		// conditional of two sums would copy f's body once per Option
-		tag := core.App(core.Name("if"), core.App(core.Name(nicheName(k)), x), core.Name("none#tag"), core.Name("some#tag"))
+		tag := core.App(core.Name("if"), core.App(core.Name(nicheName(k)), x), core.Name(core.NoneTag()), core.Name(core.SomeTag()))
 		call.Kids = append(call.Kids, core.Fn([]string{core.TupleBinder}, core.App(core.Name(core.TupleBinder), tag, x)))
 	}
 	body := call
@@ -178,8 +178,8 @@ func (tg *Target) encodeCallback(q string, f *core.Term, lent bool) (*core.Term,
 			return v
 		}
 		return core.App(core.Name("case"), v,
-			core.App(core.Name("some"), core.Name("#e")), core.Name("#e"),
-			core.Name("none"), none)
+			core.App(core.Name(core.SomeName()), core.Name("#e")), core.Name("#e"),
+			core.Name(core.NoneName()), none)
 	}
 	switch {
 	case !lent:

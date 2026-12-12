@@ -6,7 +6,7 @@ use go/fmt
 use result
 export fn main() {
     r = loop i = 0, r = bin.ReadUvarint(gstr.NewReader("\u{AC}\u{2}")) {
-        i < 1 -> again(i + 1, bin.ReadUvarint(gstr.NewReader("\u{AC}\u{2}")))
+        i < 1 -> { ignore(r); again(i + 1, bin.ReadUvarint(gstr.NewReader("\u{AC}\u{2}"))) }
         else -> r
     }
     case r {

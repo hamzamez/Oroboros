@@ -439,14 +439,14 @@ func monadForm(t *Term, look ctorLookup) (*Term, error) {
 	}
 	s := ref.ref.sum
 	if s.Success == "" {
-		return nil, fmt.Errorf("%s: variant %s declares no (success …) constructor, so it is "+
-			"not a model of the exception monad (spec/errors.md §2)", form, s.Name)
+		return nil, fmt.Errorf("%s: %s does not say which of its values is the success, the one %s goes on with: its set marks "+
+			"it, set %s = 'c(T) ∪ … success 'c (spec/errors.md §2)", form, SetJName(s.Name), form, SetJName(s.Name))
 	}
 	if ref.local != s.Success {
-		return nil, fmt.Errorf("%s: %s is not the success constructor of variant %s, which is %s: "+
+		return nil, fmt.Errorf("%s: '%s is not the success of %s, which is '%s: "+
 			"%s continues on success alone", form, ref.local, s.Name, s.Success, form)
 	}
-	prefix := strings.TrimSuffix(spelling, ref.local)
+	prefix := strings.TrimSuffix(TagWord(spelling), ref.local)
 	value, body := t.Kids[2], t.Kids[3]
 	var why *Term
 	if form == "expect" {
@@ -457,14 +457,14 @@ func monadForm(t *Term, look ctorLookup) (*Term, error) {
 		if v.Name == s.Success {
 			continue
 		}
-		c := Name(prefix + v.Name)
+		c := Name(TagSym(prefix + v.Name))
 		var lhs, rhs *Term
 		if v.Payload == "" {
 			lhs, rhs = c, c
 		} else {
 			y := Name("#e")
 			lhs = &Term{Kind: KApp, Kids: []*Term{c, y}}
-			rhs = &Term{Kind: KApp, Kids: []*Term{Name(prefix + v.Name), y}}
+			rhs = &Term{Kind: KApp, Kids: []*Term{Name(TagSym(prefix + v.Name)), y}}
 		}
 		if form == "expect" {
 			rhs = &Term{Kind: KApp, Kids: []*Term{Name("abandon"), why}}

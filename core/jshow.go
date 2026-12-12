@@ -60,6 +60,9 @@ func ShowName(n string) string {
 	n = strings.TrimSuffix(n, OwnSuffix)
 	// an arm's binder named apart is the one the program wrote (armApart)
 	n = strings.Replace(n, armBinderSuffix, "", 1)
+	if w := TagWord(n); w != n { // a tag, quoted (tagsym.go)
+		return tagJ(w)
+	}
 	return Spell(n)
 }
 
@@ -602,6 +605,7 @@ func showPat(p *Term) string {
 
 // tagJ is a tag, `'name`, or `alias.'name` for a qualified one.
 func tagJ(n string) string {
+	n = TagWord(n) // a tag quoted already is itself (tagsym.go)
 	if i := strings.LastIndexByte(n, '.'); i > 0 {
 		return ShowName(n[:i]) + ".'" + word(n[i+1:], true)
 	}

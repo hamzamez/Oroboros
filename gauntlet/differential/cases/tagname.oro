@@ -1,0 +1,28 @@
+// A TAG IS NO NAME (ADR 0059, core/tagsym.go). `'blue` is a symbol and `blue` a
+// variable, so a parameter, a block's name and a loop's variable of a tag's
+// spelling leave it alone. D erased the quote, and `pick` gave back its
+// argument.
+//
+// And a variant in a variant (eval/sumclaim.go): the payload's set is owed
+// under its tag at any depth, and an unselected slot owes nothing.
+//
+// opaque
+// inputs: 0 1 2 3 4 5 8
+// expect: 2200 2101 2202 2103 2194 2194 2194
+set C = 'red ∪ 'blue
+
+fn pick(blue ∈ C) (C) { 'blue }
+
+fn code(c ∈ C) (Int) { case c { 'red -> 1; 'blue -> 2 } }
+
+fn inner(n ∈ 0..99) (Option(Option(1..4))) {
+    if n > 3 { 'none } else { if n % 2 == 0 { 'some('none) } else { 'some('some(n + 1)) } }
+}
+
+fn run(n ∈ 0..99) (Int) {
+    blue = 'red
+    a = code(pick(blue))
+    b = code(loop red = 'blue, i = 0 { i > 2 -> if n % 2 == 0 { 'blue } else { 'red }; else -> again(red, i + 1) })
+    c = case inner(n) { 'some('some(k)) -> k - 1; 'some('none) -> n; 'none -> -6 }
+    if n > 3 { a * 1000 + 200 + c } else { a * 1000 + b * 100 + c }
+}

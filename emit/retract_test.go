@@ -48,11 +48,11 @@ func TestARetractionSplitsADeclarationIntoItsRawCallAndADefinition(t *testing.T)
 		def       string
 	}{
 		{`fn f(n ∈ Int) (result.Result(Int, error)) { host expr "f(${n})" }`, "#raw:m:f",
-			[]string{"int", "error"}, "(if (#niche:error #h2) (result.ok #h1) (result.err #h2))"},
+			[]string{"int", "error"}, "(if (#niche:error #h2) (result.'ok #h1) (result.'err #h2))"},
 		{`fn g(n ∈ Int) (result.Result((), error)) { host expr "g(${n})" }`, "#raw:m:g",
-			[]string{"error"}, "(if (#niche:error #h1) (result.ok (fn (#k) (#k))) (result.err #h1))"},
+			[]string{"error"}, "(if (#niche:error #h1) (result.'ok (fn (#k) (#k))) (result.'err #h1))"},
 		{`fn h(n ∈ Int) (Int × Option(error)) { host expr "h(${n})" }`, "#raw:m:h",
-			[]string{"int", "error"}, "(fn (#k) (#k #h1 (if (#niche:error #h2) none (some #h2))))"},
+			[]string{"int", "error"}, "(fn (#k) (#k #h1 (if (#niche:error #h2) 'none ('some #h2))))"},
 	} {
 		tg, err := retractTarget(t, c.decl)
 		if err != nil {

@@ -141,7 +141,7 @@ func (e *ev) section(v Val, x, path string) Val {
 	if !ok || len(t.vs) != 2 {
 		e.refuse("%s is an Option, and is given %s", path, kind(v))
 	}
-	some := e.global("some#tag")
+	some := e.global(core.SomeTag())
 	return e.branch(e.prim("=", []Val{t.vs[0], some}), func() Val {
 		if x != "string" {
 			return t.vs[1]
@@ -160,7 +160,7 @@ func (e *ev) section(v Val, x, path string) Val {
 
 // retraction is r : the pointer → Option(X), NULL's none, its tag computed.
 func (e *ev) retraction(h Val, x string) Val {
-	tag := e.branch(e.prim(core.IsNullName(x), []Val{h}), func() Val { return e.global("none#tag") }, func() Val { return e.global("some#tag") })
+	tag := e.branch(e.prim(core.IsNullName(x), []Val{h}), func() Val { return e.global(core.NoneTag()) }, func() Val { return e.global(core.SomeTag()) })
 	return tup{[]Val{tag, h}}
 }
 
@@ -231,7 +231,7 @@ func (e *ev) zeroLeaves(d core.CellDecl, i int, rec_ string) Val {
 			} else if strings.HasPrefix(t, "int") {
 				vs[k] = integer(0)
 			} else if x := core.OptionElem(t); x != "" {
-				vs[k] = e.global("none")
+				vs[k] = e.global(core.NoneName())
 			} else {
 				vs[k] = absent{}
 			}

@@ -1387,7 +1387,7 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 	var out *Target
 	var found []string
 	im := core.NewImports() // one load: its reader's imports memoized (core.Imports)
-	for _, d := range dirs {
+	for i, d := range dirs {
 		if d == "" {
 			continue
 		}
@@ -1399,7 +1399,7 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 			}
 			return nil, err
 		}
-		if err := frag.glueIn(im, d, p, map[string]bool{name: true}); err != nil {
+		if err := frag.glueIn(im, dirs[i:], p, map[string]bool{name: true}); err != nil {
 			return nil, err
 		}
 		found = append(found, p)
@@ -1491,6 +1491,9 @@ func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 		return nil, err
 	}
 	out.sealLoad()
+	if err := out.declaredSets(); err != nil {
+		return nil, err
+	}
 	return out, nil
 }
 
@@ -2453,13 +2456,8 @@ func (tg *Target) ResolveBackend() (string, error) {
 		"  Add `backend NAME` to the target file, where NAME is one of: %s\n"+
 		"  A backend is compiler code rather than data, so the set is closed.\n"+
 		"\n"+
-		"  Declaring none is legitimate: a target is a capability set first, and one\n"+
-		"  that only parameterises the NORMAL FORM (ADR 0002) works with cmd/oro and"+
-		"\n  has nothing to emit with. `blas` and the tutorial targets are exactly\n"+
-		"  that. What is refused is emitting from such a target, which used to fall\n"+
-		"  through to whichever generator the -target flag resembled — and is how a\n"+
-		"  windows target once emitted Go control flow with x86 templates spliced\n"+
-		"  into it (win32-2026-09-06 §6).",
+		"  Declaring none is legitimate: a target is a capability set first, and one that only parameterises the normal\n"+
+		"  form (ADR 0002) works with cmd/oro and has nothing to emit with (`blas`).",
 		tg.Name, strings.Join(Backends, ", "))
 }
 
@@ -3077,6 +3075,9 @@ func hasConjunct(where *core.Term, pred, name string) bool {
 	return false
 }
 
+// PlantGlueOneLayer looks for a glued target in its gluer's own layer alone, as before (TestAProjectsTargetGluesABuiltInOne).
+var PlantGlueOneLayer bool
+
 // PlantGlueFault glues two headers of one name without comparing them, the
 // sheaf condition dropped: TestATargetIsTheGlueOfItsLayers must catch it.
 var PlantGlueFault bool
@@ -3098,10 +3099,14 @@ func sigText(s *core.Sig) string {
 	return b.String()
 }
 
-// glueIn glues the fragments of the targets this one names (ADR 0093), each
-// found in dir, the layer this fragment came from, and each glued once; the
-// glued targets' own `glue` lines are followed, and a cycle is refused.
-func (tg *Target) glueIn(im *core.Imports, dir, from string, seen map[string]bool) error {
+// glueIn glues the fragments of the targets this one names (ADR 0093), each glued once; the glued targets' own `glue` lines are followed,
+// and a cycle is refused. A GLUED NAME IS A TARGET'S, so it is what that target is on the search path from this fragment's layer on, the
+// chain of its layers (target-system.md §7.2): a program's own target may say `glue go` beside the built-in one. It was looked for in
+// this fragment's own layer alone (specj, 2026-12-12). PlantGlueOneLayer looks there alone again.
+func (tg *Target) glueIn(im *core.Imports, dirs []string, from string, seen map[string]bool) error {
+	if PlantGlueOneLayer {
+		dirs = dirs[:1]
+	}
 	done := map[string]bool{}
 	for {
 		var next string
@@ -3118,22 +3123,41 @@ func (tg *Target) glueIn(im *core.Imports, dir, from string, seen map[string]boo
 		if seen[next] {
 			return fmt.Errorf("%s: `glue %s` is a cycle: %s glues itself", from, next, next)
 		}
-		frag, err := loadFragment(im, filepath.Join(dir, next))
-		if err != nil {
-			return fmt.Errorf("%s: `glue %s`: %w", from, next, err)
-		}
 		inner := map[string]bool{}
 		for k := range seen {
 			inner[k] = true
 		}
 		inner[next] = true
-		if err := frag.glueIn(im, dir, filepath.Join(dir, next), inner); err != nil {
-			return err
+		var frag *Target
+		at := ""
+		for i, d := range dirs {
+			if d == "" {
+				continue
+			}
+			p := filepath.Join(d, next)
+			one, err := loadFragment(im, p)
+			if os.IsNotExist(err) && (i < len(dirs)-1 || frag != nil) {
+				continue // this layer does not have it
+			}
+			if err != nil {
+				return fmt.Errorf("%s: `glue %s`: %w", from, next, err)
+			}
+			if err := one.glueIn(im, dirs[i:], p, inner); err != nil {
+				return err
+			}
+			if frag == nil {
+				frag, at = one, p
+			} else if err := frag.combine(one, p, override); err != nil {
+				return err
+			}
 		}
 		for _, g := range frag.Glue {
 			done[g] = true
 		}
-		if err := tg.combine(frag, filepath.Join(dir, next), glue); err != nil {
+		if b, err := frag.ResolveBackend(); err == nil && !PlantGlueOneLayer {
+			frag.Backend = b // a target's own, where it is the backend's by its name (`go`), is its gluer's too
+		}
+		if err := tg.combine(frag, at, glue); err != nil {
 			return err
 		}
 	}
@@ -6284,7 +6308,7 @@ func LoadTarget(path string) (*Target, error) {
 	if err != nil {
 		return nil, err
 	}
-	if err := tg.glueIn(im, filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator))), path,
+	if err := tg.glueIn(im, []string{filepath.Dir(strings.TrimSuffix(path, string(filepath.Separator)))}, path,
 		map[string]bool{filepath.Base(strings.TrimSuffix(path, ".oro")): true}); err != nil {
 		return nil, err
 	}
@@ -6293,6 +6317,9 @@ func LoadTarget(path string) (*Target, error) {
 		return nil, err
 	}
 	tg.sealLoad()
+	if err := tg.declaredSets(); err != nil {
+		return nil, err
+	}
 	return tg, nil
 }
 

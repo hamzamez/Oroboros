@@ -1,223 +1,95 @@
-# Callbacks — what refusing closures actually costs
+# Callbacks
 
-hamza's question: the Windows API, Go and JavaScript all use higher-order functions. Does refusing
-closures cost us access to them?
+Status: built at a host's callback parameter on every target, at a C struct's field on windows, and kept on JavaScript
+([ADR 0053](../decisions/0053-the-arrow-is-a-claim-on-a-host-parameter.md),
+[0133](../decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md),
+[0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md),
+[0175](../decisions/0175-a-callbacks-tables-are-its-arrows-sets.md), [0192](../decisions/0192-a-visitors-calls-are-its-answer.md),
+[0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md)); what is not is §11. Rewritten in J 2026-12-12; the
+document in the notation J replaced is in git, at 5982cfeb. A block marked `oro` is read, and one with an entry point compiled, by
+`TestTheSpecificationsBlocksAreJ`.
 
-**Short answer: much less than it looks, and the current refusal is broader than the design needs.**
-Three tiers, and only the third is a genuine closure.
+```oro
+use go/strings
 
-> **How a declaration states a callback's shape** is decided by
-> [ADR 0053](../decisions/0053-the-arrow-is-a-claim-on-a-host-parameter.md)
-> ([arrow-research.md](../arrow-research.md)): the parameter's set is a claim, a λ's header without a
-> body, meaning a function space Π(P). R with markers for call count, escape and no captured buffer.
-> A function the host returns is a host type whose eliminator is application, not a callback.
->
-> **Tier 1 is researched** in [callbacks-tier1-research.md](../callbacks-tier1-research.md)
-> (2026-11-18, no decision): a callback applied only during the call is a second-class value, a
-> region of the call read as a loop whose trip count is the host's; its markers a usage in 𝕌 and an
-> order; §4's buffer hazard belongs to escaping callbacks. The window procedure, an installed
-> handler, is [callbacks-research.md](../callbacks-research.md).
+export fn first_digit(s ∈ String) (Int) { strings.IndexFunc(s, fn(c) { 48 <= c && c <= 57 }) }
+```
 
-> **Tier 2 is decided for the window procedure** by [ADR 0133](../decisions/0133-the-window-procedure-is-a-lambda-at-the-hosts-field-over-a-cell-in-scope.md)
-> (hamza, 2026-11-18, on [callbacks-sketches.md](../callbacks-sketches.md)): a closed λ or a
-> definition at a claim's field, lifted and printed at the claim's C convention
-> ([llvm.md](llvm.md) §6c); its state a cell in scope that the λ captures, lent to every host call
-> in the scope. §7 below states it.
+A host that asks for a function is given a λ, printed as the host's own function value.
 
 ---
 
-## 1. The refusal is broader than "no closures"
+## 1. Functions in the language, and at a host
 
-A **closure** is a function value carrying an environment — free variables from an enclosing scope,
-outliving it. A **function pointer** is a function value with *no* free variables. Every one of our
-four hosts can express a function pointer; three can express a closure.
+A function is a value of the **static level** (closures-direction.md): it is bound, passed, returned and chosen while compiling, and applied by then.
+None is left when the program runs, so the language allocates no environment and calls through no pointer:
 
-Today we refuse both, with one message:
+```oro
+fn adder(n) { fn(x) { x + n } }
 
-```lisp
-(def twice  (fn (x) (go.* x 2)))
-(def get-fn (fn (a) twice))
-```
-```
-gen: a bare abstraction reached the emitter: (fn (x) (go.* x 2))
-  This is an escaping closure.
+export fn f(a ∈ 0..9, c ∈ Bool) (Int) {
+    g = if c { adder(a) } else { fn(x) { x } }
+    g(1) + g(2)
+}
 ```
 
-**`twice` is not a closure.** It has no free variables, and it is exactly `func twice(x int) int`
-in Go, `twice` in JavaScript, a static method on Java and a label on x86. The diagnostic is wrong
-and the refusal costs more than [ADR 0018](../decisions/0018-immutable-values-linear-buffers.md)
-needs, which is only that a *buffer* cannot be captured.
+is two additions. A host's function that takes a function is the one place a λ meets the running program, and there the λ is not a value of ours: it is
+code the host is given.
 
----
+## 2. Three places a λ may stand
 
-## 2. Three tiers
-
-### Tier 1 — the lambda is written at the call site, and the HOST closes over it
-
-This is most callback APIs, and it needs **no function values in our language at all**.
-
-```lisp
-(go.go     (fn () body))                    →  go func() { body }()
-(go.defer  (fn () body))                    →  defer func() { body }()
-(sort.Slice a (fn (i j) less))              →  sort.Slice(a, func(i, j int) bool { return less })
-(js.addEventListener el "click" (fn (e) b)) →  el.addEventListener("click", (e) => { b })
-(js.setTimeout (fn () b) 100)               →  setTimeout(() => { b }, 100)
-```
-
-The lambda never becomes a value in *our* residual. It sits in a **structural position** — the same
-kind of position a `loop`'s body or a `let`'s continuation sits in, which the backends already read
-positionally and never treat as a value (§14.1 of [tables.md](tables.md)). The backend emits the
-body inside the **host's own** lambda syntax, and **the host does the capture**.
-
-That last point is the one that matters: Go's closure, V8's closure and the JVM's lambda are all
-free to us and are exactly what hand-written code would use, so the result is at parity by
-construction rather than by analysis.
-
-**What it needs:** a *callback hole* in the template language — a `%s` that receives a lambda's
-parameter names and its emitted body rather than an expression. That is a mechanism the target file
-format does not have and is not a language change.
-
-**On x86 there are no lambdas**, so a callback hole must lower differently: emit a separate
-procedure and pass its address, with captures made explicit (§2.2). That is a backend difference,
-not a capability gap.
-
-### Tier 2 — a function pointer, no capture
-
-```lisp
-(win.EnumWindows my-callback context)
-(js.addEventListener el "click" on-click)
-(qsort a n size compare)
-```
-
-A top-level definition with no free variables, referenced by name. All four hosts have this and
-none of them needs a heap environment.
-
-**And the Win32 API is designed for exactly this.** C has no closures, so every Windows callback
-takes a bare function pointer plus an explicit context word:
-
-```c
-BOOL EnumWindows(WNDENUMPROC lpEnumFunc, LPARAM lParam);
-HANDLE CreateThread(…, LPTHREAD_START_ROUTINE lpStartAddress, LPVOID lpParameter, …);
-void qsort_s(…, int (*compare)(void*, const void*, const void*), void *context);
-```
-
-The `LPARAM` / `lpParameter` / `context` **is the environment, passed explicitly**. So the OS API
-that looks most hostile to a closure-free language is the one best suited to it — the C convention
-*is* closure conversion done by hand, and it is what we would have had to invent.
-
-The same convention appears wherever C does: POSIX `pthread_create`, `bsearch`, signal handlers,
-`SetConsoleCtrlHandler`, window procedures.
-
-**What it needs:** the ability to reference a top-level function by name in an argument position —
-that the emitter emits `twice` as a real function and passes `twice` rather than inlining it. This
-is *not* a closure and should not be refused. It is the cheapest thing in this document to fix and
-the one with the clearest payoff.
-
-### Tier 3 — a genuine closure that escapes
-
-```lisp
-(def make-adder (fn (n) (fn (x) (+ x n))))      ; n is captured and outlives make-adder
-```
-
-**Refused, and it stays refused.** This is what needs a heap environment, and it is what
-[g6](../derivations/g6-escaping-closures.md) priced and
-[ADR 0018](../decisions/0018-immutable-values-linear-buffers.md) depends on not existing.
-
-The mitigation, where the host would have used one, is the Tier 2 convention: pass a function and a
-context explicitly. That is not a workaround — it is what C, Win32 and every OS API already do.
-
----
-
-## 3. What is actually lost
-
-Going through the APIs that matter:
-
-| | reachable? | how |
+| | the host | the λ |
 |---|---|---|
-| **Windows** callbacks — `EnumWindows`, `CreateThread`, `SetConsoleCtrlHandler`, `WndProc` | **yes** | Tier 2; the API already passes context explicitly |
-| **Go** `go func(){}`, `defer func(){}` | **yes** | Tier 1 — these are *syntax*, not values |
-| **Go** `sort.Slice`, `http.HandleFunc`, `sync.Once.Do`, `time.AfterFunc` | **yes** | Tier 1 |
-| **JS** `addEventListener`, `setTimeout`, `fs.readFile`, `.then` | **yes** | Tier 1 |
-| **Java** `Runnable`, `Comparator`, `CompletableFuture` | **yes** | Tier 1 |
-| **JS** array methods — `map`, `filter`, `reduce`, `sort` | Tier 1, and **we do not want them** | measured **3.6×–133× slower than a loop** (js-toplevel-2026-08-18) |
-| **Go** `strings.FieldsFunc`, `TrimFunc`, `IndexFunc` | Tier 1 | |
-| storing a handler **in a table** for dispatch | **no** | needs Tier 3 |
-| a **partially applied** function handed to the host | **no** | needs Tier 3 |
-| currying, function factories, combinators as values | **no** | needs Tier 3 |
+| **a parameter** (§8) | applies it during the call, and keeps nothing | a region of the call |
+| **a field of a struct** (§7), or a parameter `kept` (§9) | holds it, and applies it later | a procedure of the module, its state static |
+| **a value of the program's** | | refused where it would be one at run time |
 
-**The pattern: a callback written at the call site is reachable; a callback *manufactured* and
-handed over is not.** Almost every host API is the first kind, because almost every host API is
-called from the place that knows what to do.
+The first is most of what hosts ask: of the 150 of Go's functions that take one, 105 (callbacks-tier1-research). Closure conversion into the context word a
+C function passes along is the windows printer's, so a λ that reads its scope is given to `EnumWindows` as one is to `slices.IndexFunc`.
 
-And one of the "losses" is a win already measured: the JS array methods are declared in
-`targets/js/methods.oro` and recorded as uncallable, and
-[js-toplevel-2026-08-18](../../gauntlet/results/js-toplevel-2026-08-18.md) puts them at **3.6× to
-133× slower than a loop**. The one thing the language cannot reach on that host is the one thing
-not worth reaching.
+## 3. What a λ may read
 
----
+Any value of its scope, which it holds as of the call; a table among them, which is immutable. A cell or a buffer it only reads is read at the call too.
 
-## 4. Two hazards to write down before any of this is built
+## 4. What a λ may write
 
-**A callback body must not capture a buffer.** If a lambda body is emitted inside a *host* closure,
-the host closure captures our locals — and if one is a `(buffer V)`, two goroutines could hold it
-and ADR 0018's linearity is gone:
+A place of the caller's, where the host promises its calls come one after another, `ordered` (§8): the cell or the buffer is lent to the call, and what the
+λ left there is what the caller reads after it:
 
-```lisp
-(go.go (fn () (set b 0 1.0)))          ; MUST BE REFUSED
+```oro
+use go/slices
+
+export fn compared(a ∈ Array(0..9), b ∈ Array(0..9)) (Int) {
+    var n := 0
+    ignore(slices.EqualFunc(a, b, fn(x, y) { n := n + 1; x == y }))
+    n
+}
 ```
 
-The check is the occurrence machinery ADR 0018 already needs: **the free variables of a callback
-body may not include a buffer.** Tables are fine — they are immutable and freely shareable, which
-is precisely the property that makes concurrency safe here.
+Given to a host that promises nothing, a λ that writes is refused: the answer would be the host's accident. And a λ that might run while the caller does, on another
+thread, has no declaration yet.
 
-**A host closure allocates, and that is correct.** Emitting `go func(){…}()` lets Go build an
-environment record. That is hidden allocation, which this project warns about — but it is *the
-host's own idiom*, it is what hand-written code does at that call site, and it is therefore at
-parity by construction. The rule against hidden allocation is about the **core**; this is the
-parasite model using the host's machinery where the host has it.
+## 5. A definition given by name
 
----
+`strings.IndexFunc(s, digit)` is `strings.IndexFunc(s, fn(c) { digit(c) })`: the definition's header is owed of what the host may give, so a
+`digit(c ∈ 0..9)` is refused where the host promises an `int32`.
 
-## 5. What this means for concurrency
+## 6. The shape of a claim
 
-[ADR 0018](../decisions/0018-immutable-values-linear-buffers.md) was written partly so that
-concurrency would be safe when it arrives: tables are immutable and shareable, buffers are linear
-and never shared. **Every concurrency entry point on every target is Tier 1 or Tier 2** —
-`go func(){}`, `CreateThread(fn, ctx)`, `new Thread(runnable)`, `new Worker(url)` — so the closure
-refusal does not block it.
+A declaration says what it takes and what it wants back by an arrow, named or in place:
 
-Which is the answer to the question in one line: **the refusal costs us function values, not host
-APIs**, and the two places it genuinely bites — dispatch tables and manufactured callbacks — are
-places this language has other reasons not to go.
+```oro
+module go/strings {
+    pub set RunePred = fn(r ∈ -2^31..2^31-1) (b ∈ Bool)
+    pub fn IndexFunc(s ∈ bytestring, f ∈ RunePred) (-1..2^63-1) pure {
+        host expr "strings.IndexFunc(${s}, ${f})" import "strings"
+    }
+}
+```
 
----
+The λ's parameters are assumed in the arrow's sets, the host's promise, and its result is owed in the arrow's result set, decided as any claim is.
 
-## 6. Recommendation
-
-**Fix the diagnostic and Tier 2; specify Tier 1 when a program needs it; keep Tier 3 refused.**
-
-1. **Stop calling a closed lambda a closure.** `emit/*.go` should distinguish a lambda with free
-   variables from one without, and say which:
-   ```
-   in get-fn: `twice` is returned as a value.
-     A function with no captured variables can be passed to a target that asks for one,
-     but it cannot be returned from an exported function — the caller is host code.
-   ```
-2. **Allow a top-level function to be referenced by name** where a target primitive declares a
-   function parameter. Emit it as a real function and pass its name. No closure, no environment,
-   four targets, and it is what every C-style API wants.
-3. **Add a callback hole to the target file format** when a program needs Tier 1 — a `%s` that
-   takes a lambda's parameters and body. Target-native, capability-graph territory, no language
-   change. With the buffer-capture check of §4.
-4. **Tier 3 stays refused**, and if it is ever revisited, ADR 0018 must be revisited with it.
-
-None of this is a language change. All of it is emitter and target-file work, which is the shape
-of change this project handles well.
-
----
-
-## 7. Tier 2, as decided (ADR 0133)
+## 7. A function at a C struct's field
 
 **A claim at a struct's field.** A host header declares a callback type as a named claim and its C
 signature (llvm.md §6c):
@@ -282,11 +154,11 @@ fn step(s ∈ S inout, h ∈ windef.HWND, m ∈ minwindef.UINT, w ∈ minwindef.
 
 **Refused**: a λ that captures a value of its scope other than a cell it passes to a step; a captured
 cell passed to no cell parameter, whose set nothing states; a λ of the wrong arity; a field value
-that is no λ. An ordinary cell, one no λ at a field captures, may be passed to a step too: local.md
-§5. A message after the cell's scope runs the λ on the state the scope left, the slot being
-static (ADR 0133's question set aside for hamza).
+that is no λ. An ordinary cell, one no λ at a field captures, may be passed to a step too
+([local.md](local.md) §5). A message after the cell's scope runs the λ on the state the scope left, the slot being
+static.
 
-## 8. Tier 1's markers, as decided (ADR 0143, 0175, 0192)
+## 8. What a host promises of its calls
 
 A λ written at a host's callback parameter is a region of the call: the host's activations are a
 loop whose trip count is the host's (ADR 0143). What may be done in it, and what is known in it,
@@ -333,13 +205,27 @@ every caller gives it one (the same least fixpoint). It is the cell's slot, held
 memory, its determined fields written once, each table field's buffer static and of a constant length. `fr.l` is a load at l's
 offset, an Option's retraction, a table's copy; `fr.l := e` writes l alone, a table owing the buffer's length.
 
-**Not built**: `kept` at a callback parameter on Go, the JVM and LLVM (there its code is lifted as at a field, §7, and a C struct holds it);
-taking a kept function back (`removeEventListener`), where the host compares functions by identity.
-
-## What the host gives the λ (ADR 0200)
+## 10. What the host gives the λ
 
 A claim has a `where` after its result, over its parameters: `set WNDPROC = fn(h ∈ HWND, m ∈ UINT, w ∈ WPARAM, l ∈ LPARAM) (r ∈ LRESULT) where
 message(m, w, l)`. It is the host's promise, assumed where the λ is decided, as a definition's `where` is in its body; nobody owes it, and it is
 only a host's claim that has one. `message` is a `spec` with no body: a fact that only this promise gives, and that each declaration reading what `l`
 is the address of asks for, with its message's number. A definition the λ calls may state it in its header, and is then a function; one that does not is
 expanded where its claims need it.
+
+## 11. Edge cases, and what each says
+
+Each answer is the compiler's, asked 2026-12-12.
+
+| written | answer |
+|---|---|
+| a definition whose answer is a λ, at an entry point | *"a function is a value of staging, and here the program would hold one"* |
+| `t = array { fn(x) { x + 1 }, fn(x) { x + 2 } }; t[a](1)`, a known only at run time | *"which function a choice gives is not known before the program runs …: apply it in each arm"* |
+| a λ that writes a cell, given to `strings.IndexFunc` | *"… writes a place, and the host does not promise the order of its calls (ADR 0143)"* |
+| `strings.IndexFunc(s, fn(r) { r })` | *"the function given to `go/strings`.IndexFunc answers: r is Int, but Bool is required here"* |
+| `strings.IndexFunc(s, fn(r, q) { … })` | refused: a function of two arguments is given one |
+| `fn digit(c ∈ 0..9)` given by name | *"digit's parameter c is in 0..9, which is not proven here"* |
+
+**Not built**: a function a host returns, which is a host's value whose one use is application ([arrow-research.md](../arrow-research.md)); `kept` at a
+parameter on Go, the JVM and windows; taking a kept function back (`removeEventListener`), where the host compares functions by identity; a callback
+on another thread; a lower end to the number of calls.

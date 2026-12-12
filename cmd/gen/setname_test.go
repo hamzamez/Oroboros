@@ -33,3 +33,30 @@ func TestASetsNameIsItsSpelling(t *testing.T) {
 		t.Error("with a variant's name lower-cased the two should be one name, the fault seen")
 	}
 }
+
+// TestAModulesNameIsOneThing: a set and a value are both a module's constants, so a name is one or the other (typevalues.md §2), and a name
+// of another module is another name. A `host` form in a program says where it belongs.
+func TestAModulesNameIsOneThing(t *testing.T) {
+	const f = "export fn f(n ∈ 0..9) (Int) { 1 }\n"
+	gen := func(src string) error {
+		_, err := surfaceGen(t, "go", map[string]string{"p.oro": src + f})
+		return err
+	}
+	for _, src := range []string{"set g = 0..9\nfn g(y) { y }\n", "fn g(y) { y }\nset g = record { x ∈ Int }\n", "set Reply = 'fine ∪ 'wrong\nReply = 3\n"} {
+		if err := gen(src); err == nil || !strings.Contains(err.Error(), "a name is one or the other") {
+			t.Errorf("%q: want one name refused for two things, got %v", src, err)
+		}
+		core.PlantSetAndValueOneName = true
+		err := gen(src)
+		core.PlantSetAndValueOneName = false
+		if err != nil && strings.Contains(err.Error(), "a name is one or the other") {
+			t.Errorf("%q: with the fault the same refusal", src)
+		}
+	}
+	if err := gen("module a { set P = 0..9 }\nfn P(y) { y }\n"); err != nil {
+		t.Errorf("a name of another module: %v", err)
+	}
+	if err := gen("fn g(x ∈ 0..9) (Int) { host expr \"g(${x})\" }\n"); err == nil || !strings.Contains(err.Error(), "stands in a target's file or in a library's") {
+		t.Errorf("a host form in a program: %v", err)
+	}
+}

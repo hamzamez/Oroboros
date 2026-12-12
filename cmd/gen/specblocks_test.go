@@ -20,9 +20,8 @@ var (
 	specRecords = []string{"arithmetic", "bitwise", "booleans", "build", "construction", "core-0", "data-model", "loops", "match", "pcf", "postconditions", "q5-do-we-need-rules",
 		"q5b-filter", "q5c-representation-choice", "refinements", "target-native", "types", "values", "windows-target"}
 	// specToMove are live and still show the old notation.
-	specToMove = []string{"abstract", "callbacks", "data", "def", "effects", "errors", "integers", "local",
-		"modules", "tables", "target-files", "target-system", "theories", "typevalues"}
-	specCore = []string{"ir"}
+	specToMove = []string{}
+	specCore   = []string{"ir"}
 )
 
 // specBlock is a fenced block: its file, its line, its tag and its text.

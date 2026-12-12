@@ -55,3 +55,50 @@ func TestATargetIsTheGlueOfItsLayers(t *testing.T) {
 		t.Errorf("with the headers not compared the disagreement should pass, so the test reaches the rule; got %v", err)
 	}
 }
+
+// A PROJECT'S OWN TARGET GLUES A BUILT-IN ONE (target-system.md §7.2): a glued name is that target as the search path has it from the gluer's
+// layer on, the chain of its layers, and its backend with it. Looked for in the gluer's own folder, `glue go` was refused, or found the
+// project's few declarations of go and not go's.
+func TestAProjectsTargetGluesABuiltInOne(t *testing.T) {
+	dir := t.TempDir()
+	put := func(name, body string) {
+		t.Helper()
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	load := func() (*Target, error) { return LoadTargetLayers("mine", []string{dir, "../targets"}) }
+	put("mine/mine.oro", "glue go\nmodule my/host {\n    pub fn twice(n ∈ 0..9) (0..18) pure { host expr \"(2 * ${n})\" }\n}\n")
+	tg, err := load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := tg.Prims["go/strings.ToUpper"]; !ok {
+		t.Error("go's declarations are not the gluing target's")
+	}
+	if b, err := tg.ResolveBackend(); err != nil || b != "go" {
+		t.Errorf("its backend: want go's, got %q, %v", b, err)
+	}
+	// the project's own layer of go goes over go's
+	put("go/mine.oro", "module go/strings {\n    pub fn ToUpper(s ∈ String) (String) pure { host expr \"mine(${s})\" }\n}\n")
+	if tg, err = load(); err != nil {
+		t.Fatal(err)
+	}
+	if p := tg.Prims["go/strings.ToUpper"]; !strings.Contains(p.Form, "mine(") {
+		t.Errorf("the nearer layer of a glued target does not win: %s", p.Form)
+	}
+	if _, ok := tg.Prims["go/strings.TrimSpace"]; !ok {
+		t.Error("the farther layer of a glued target is lost")
+	}
+	PlantGlueOneLayer = true
+	defer func() { PlantGlueOneLayer = false }()
+	if tg, err = load(); err == nil {
+		if _, ok := tg.Prims["go/strings.TrimSpace"]; ok {
+			t.Error("looked for in one layer, go's declarations should be lost, the fault seen")
+		}
+	}
+}

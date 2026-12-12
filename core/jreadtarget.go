@@ -953,7 +953,11 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 		}
 		out = append(out, app(c...))
 	} else if p.peek().kind == tString {
-		out = append(out, Str(positionalHoles(p.next().text, params, statics, result, p.x86, p.resultHoles)))
+		tpl := p.next().text
+		if h := strayHole(tpl, params, statics, result, p.resultHoles); h != "" && !PlantStrayHoleKept {
+			return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", h, saidNames(params))
+		}
+		out = append(out, Str(positionalHoles(tpl, params, statics, result, p.x86, p.resultHoles)))
 	}
 	for !p.is("}") && !p.lineEnds() {
 		switch {
@@ -1013,6 +1017,9 @@ func (p *parser) hostBodyDatum(params, statics []string, result string) (*Term, 
 			tpl = strings.NewReplacer("${"+b+".lo}", "${`"+b+".lo`}", "${"+b+".hi}", "${`"+b+".hi`}").Replace(tpl)
 			ps := append([]string(nil), params[:at+1]...)
 			ps = append(append(ps, b+".lo", b+".hi"), params[at+1:]...)
+			if h := strayHole(tpl, ps, statics, result, p.resultHoles); h != "" && !PlantStrayHoleKept {
+				return nil, p.errorf("the template's ${%s} is no parameter's place: its header has %s; a `${` of the host's own is written `$${`", h, saidNames(params))
+			}
 			out = append(out, app(Name("segment"), Int(int64(at)),
 				Str(positionalHoles(tpl, ps, statics, result, p.x86, p.resultHoles))))
 		case p.accept("niche"):
@@ -1104,6 +1111,50 @@ func positionalHoles(tpl string, params, statics []string, result string, x86 bo
 	}
 	return b.String()
 }
+
+// strayHole is the first splice of a template that is none of its declaration's names, "" where each is. It was written into what is emitted
+// as it stood, `(2 * ${m})` (target-files.md §10, 2026-12-12).
+func strayHole(tpl string, params, statics []string, result string, multi map[string]string) string {
+	for i := 0; i < len(tpl); i++ {
+		if strings.HasPrefix(tpl[i:], "$${") {
+			i += 2
+			continue
+		}
+		if !strings.HasPrefix(tpl[i:], "${") {
+			continue
+		}
+		end := strings.IndexByte(tpl[i:], '}')
+		if end < 0 {
+			return tpl[i+2:]
+		}
+		inner := tpl[i+2 : i+end]
+		i += end
+		name := inner
+		if k := strings.IndexByte(name, ':'); k >= 0 {
+			name = name[:k]
+		}
+		if len(name) > 1 && name[0] == '`' && name[len(name)-1] == '`' {
+			name = name[1 : len(name)-1]
+		} else {
+			name = Unspell(name)
+		}
+		if h := hole(name, "", params, statics, result, false, multi); strings.HasPrefix(h, "${") {
+			return inner
+		}
+	}
+	return ""
+}
+
+// saidNames is a header's names in a message.
+func saidNames(ns []string) string {
+	if len(ns) == 0 {
+		return "none"
+	}
+	return strings.Join(ShowNames(ns), ", ")
+}
+
+// PlantStrayHoleKept writes a splice of no parameter as it stands, as before (TestATemplatesHoleIsAParameters).
+var PlantStrayHoleKept bool
 
 // inOrder reports a template whose parameter splices are a prefix of params,
 // in order, each once.

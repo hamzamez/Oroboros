@@ -74,9 +74,15 @@ func (d *desugarer) terms(as []Expr) []*Term {
 	return out
 }
 
+// PlantBinderSetDropped reads a binder's separation as a type's spelling, as before (TestABindersSetIsOwed).
+var PlantBinderSetDropped bool
+
 func (d *desugarer) build(a Tail) *Term {
 	switch a := a.(type) {
 	case *Var:
+		if a.Tag {
+			return Name(TagSym(a.Name)) // a tag, which no binder binds (tagsym.go)
+		}
 		return Name(a.Name)
 	case *Lit:
 		return a.T
@@ -212,6 +218,22 @@ func (d *desugarer) build(a Tail) *Term {
 		// lowering, the rung above the word). Written as a term, a program's
 		// `(the (int 0 9) e)` lowered `int` as a value and was refused
 		// (examples/os/du.oro, the first program to write one).
+		// A BINDER IN A SEPARATION, or in a union, an intersection or a difference of ranges (setalg.go): x ∈ {t ∈ S : φ} = e is
+		// x ∈ S = e and φ[x/t], owed where it is written, as a call owes a parameter's (separated). Read as a type's spelling, a
+		// union's claim was dropped: `x ∈ 0..3 ∪ 5..9 = a` compiled for a = 4 (specj-2026-12-12). PlantBinderSetDropped.
+		if a.Name != "" && !PlantBinderSetDropped {
+			s := a.Set
+			if n, ok := algebraic(s); ok {
+				s = n
+			}
+			if x, base, phi, ok := separation(s); ok {
+				return App(Fn([]string{a.Name}, App(Name(RequireWhereName), Str(BinderClaim+a.Name),
+					d.term(renameExpr(phi, map[string]string{x: a.Name})), Name(a.Name))), d.term(&The{Set: base, E: a.E, Name: a.Name}))
+			}
+			if s != a.Set {
+				return d.term(&The{Set: s, E: a.E, Name: a.Name})
+			}
+		}
 		set := d.term(a.Set)
 		ty := TypeTerm(set)
 		if a.Name != "" {

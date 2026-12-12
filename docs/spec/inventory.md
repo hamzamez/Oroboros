@@ -138,7 +138,7 @@ J names the base sets `Int`, `F64`, `Bool`, `String` and the formers `Array(V)` 
 | `array` | specified — a table type, J's `Array(V)`, and the injected graph constructor, J's `array { … }` | [tables.md](tables.md) |
 | `map` | specified — a type, J's `Map(K, V)`, the injected constructor, and `repr map …` | [maps.md](maps.md) |
 | `buffer` | specified — a linear parameter type, the core's, J's `b ∈ Array(V) linear`; written `buffer(V)` at a J binder it is refused naming `linear` (ADR 0135) | [ADR 0020](../decisions/0020-uniqueness-on-parameters.md) |
-| `cell` | specified — `(cell T)`, the core's, J's `x ∈ T inout`; written `cell(T)` at a J binder it is refused naming `inout` (ADR 0135): the address of a T the host may read and write during the call and does not keep; `(cell go.Value)` a cell of any type in Go's box. Also a target's `(type (cell A) (host …))` | [local.md](local.md) §5 |
+| `cell` | specified — `(cell T)`, the core's, J's `x ∈ T inout`; written `cell(T)` at a J binder it is refused naming `inout` (ADR 0135): the address of a T the host may read and write during the call and does not keep; `(cell go.Value)` a cell of any type in Go's box. Also a target's `(type (cell A) (host …))` | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `record` | specified — a record set's former, `record { l ∈ S }`, and a value's, `record { l : e }`; built (ADR 0128) | [data.md](data.md) §4 |
 | `prod` | recorded — the internal spelling of a tuple type (`prod(A, B)`), J's `A × B`, reserved as a type former so no variant can take the name | `core/read.go` `TypeName` |
 
@@ -166,9 +166,9 @@ A target may not declare one, and declaring one is an **error**.
 | `^`, `÷`, `round` | specified — `^` the power, the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·) under `where n >= 0` (ADR 0185); `÷` the quotient in ℚ, exact (ADR 0188); `round(S, e, mode)` a number's one lossy operation, onto S (ADR 0086). Words of Σ_L the inventory missed until the reducer's deletion moved their reading to the evaluator (reducerdel-2026-12-06) | [numbers.md](numbers.md), [ADR 0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md), [ADR 0188](../decisions/0188-the-numeric-sort-is-the-field-q.md) |
 | `table`, `len` | specified — `table`, a table by its rule, J's `array { e : k ∈ 0..n-1 }`; `len` the same in J | [tables.md](tables.md) |
 | `alloc`, `set` | specified — `set`, a store into a live buffer, J's `b[i] := v` | [tables.md](tables.md), [ADR 0018](../decisions/0018-immutable-values-linear-buffers.md) |
-| `local` | specified — a scope of local state, J's `var x := e` in a block: a binder initialized by a table is a buffer; by anything else, a cell, written in program order and translated into loop variables at load, so nothing below the loader sees one | [local.md](local.md) |
+| `local` | specified — a scope of local state, J's `var x := e` in a block: a binder initialized by a table is a buffer; by anything else, a cell, written in program order and translated into loop variables at load, so nothing below the loader sees one | [local.md](local.md), [ADR 0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md) |
 | `out` | specified — `(out τ)`, J's `out T` as an argument, at a cell parameter: a cell for that one call, holding τ's zero; the call's value is the cells' values, then the declared result's components. Anywhere else an ordinary application | [local.md](local.md) §6 |
-| `#ref`, `#fresh`, `#deref` | specified — the cell translation's own: a reference to a fresh copy of a value, one to a type's zero, and the value a reference holds; impure, injected into every target, and out of a program's reach | [local.md](local.md) §5 |
+| `#ref`, `#fresh`, `#deref` | specified — the cell translation's own: a reference to a fresh copy of a value, one to a type's zero, and the value a reference holds; impure, injected into every target, and out of a program's reach | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `#store-ref` | specified — a write through a reference, `(#store-ref r v)`, its value the unit: a cell a λ the host applies during a call writes, threaded in the host's order (ADR 0143, Theorem T₁); impure, and out of a program's reach | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `build` | specified — the scoped buffer's core form `(build n (fn (b) …))`, made from J's `var`; also a target file's `build "cmd"` and a retired structural kind | [tables.md](tables.md), [build.md](build.md) |
 | `build-map`, `insert`, `keys` | specified — `build-map` made from J's `var m := map(cap)`, `insert` from `m[k] := v` | [maps.md](maps.md) |
@@ -245,8 +245,8 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `spec` | specified — in a target file, a symbol of the logic with no body, `spec f(x ∈ S, …) (R)`, what the host's claims say of it all that is known (j.md J5, J7; callbacks.md) | [ADR 0200](../decisions/0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md) |
 | `kept` | specified — on a host's callback parameter, `f ∈ Q kept`, read `(kept i…)`: the host holds the function after the call (ADR 0191, 0193), its state a cell of `main`'s block | [callbacks.md](callbacks.md) §9 |
 | `callbacks` | specified — the loader's form for a host operation's callback parameters, `(callbacks i o …)`, each index and 1 where its host promises its order, handed from the target as `cells` is: the state translation threads a cell a λ there writes only under the promise | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
-| `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5 |
-| `borrows` | specified — the loader's form for a declaration that borrows a buffer, `(borrows RESULTS i…)`: its `(buffer V)` parameters, handed back first, and its result's other components, handed from the target as `cells` is | [local.md](local.md) §2.1 |
+| `cells` | specified — the loader's form for a declaration's cell parameters, `(cells ARITY LIST i…)`, handed from the target as `variadic` is | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
+| `borrows` | specified — the loader's form for a declaration that borrows a buffer, `(borrows RESULTS i…)`: its `(buffer V)` parameters, handed back first, and its result's other components, handed from the target as `cells` is | [local.md](local.md) §5 |
 | `index` | specified | [target-files.md](target-files.md) |
 | `import` | specified | [target-files.md](target-files.md) |
 | `lib` | specified | [target-files.md](target-files.md) |
@@ -258,9 +258,9 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `outs` | specified — a C declaration's header clause `(outs i…)`, the positions of the results written `&r`, each a trailing cell parameter the loader fills with `out T` | [ADR 0131](../decisions/0131-an-out-parameter-is-a-result.md), [llvm.md](llvm.md) §6a |
 | `segments` | specified — the loader's form `(segments i "F#seg")`: a call whose argument i is a segment b[lo:hi] is the declaration's segment variant's, rewritten before the state translation | [ADR 0132](../decisions/0132-a-c-functions-pointer-and-count-are-one-segment.md), [llvm.md](llvm.md) §6a |
 | `checked` | specified | [target-files.md](target-files.md) |
-| `comma-ok` | specified — J's `comma_ok`: the host gives a declared `(option E)` as Go's pair (v, ok): H = [E, bool], r(e, b) = `some e` if b, else `none` | [typevalues.md](typevalues.md) §7 |
+| `comma-ok` | specified — J's `comma_ok`: the host gives a declared `(option E)` as Go's pair (v, ok): H = [E, bool], r(e, b) = `some e` if b, else `none` | [typevalues.md](typevalues.md) §7, [ADR 0063](../decisions/0063-a-type-is-a-static-value-and-instantiation-is-application.md) |
 | `NULL` | specified — in a C declaration's host clause, `niche NULL`: the declaration's failure is C's NULL, its `Option` result's none (ADR 0146 item 4); among a C call's arguments the written form of `null` | [ADR 0146](../decisions/0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) |
-| `subsets` | specified — a static parameter's set in a declaration's head, `(E (subsets T))`, J's `E ⊆ T`, ranging over 𝒫(⟦T⟧); abstract.md's Σ₀ constant | [typevalues.md](typevalues.md) §4 |
+| `subsets` | specified — a static parameter's set in a declaration's head, `(E (subsets T))`, J's `E ⊆ T`, ranging over 𝒫(⟦T⟧); abstract.md's Σ₀ constant | [typevalues.md](typevalues.md) §4, [ADR 0063](../decisions/0063-a-type-is-a-static-value-and-instantiation-is-application.md) |
 
 ### Kinds
 
@@ -282,7 +282,7 @@ What a declaration's `host KIND …` or a `structural NAME KIND` may say.
 | `big` | specified — `repr big host` or `repr big limbs` | [target-files.md](target-files.md) |
 | `emulated` | specified — `(repr divide emulated)`, a 2-by-1 division the printer emulates (the JVM's); see `divide` | [reciprocal-2026-12-03](../../gauntlet/results/reciprocal-2026-12-03.md) |
 | `limbs` | specified | [target-files.md](target-files.md) |
-| `shift` | specified — `repr shift N by SHR, AND`, the host's shift and mask for x / 2^k and x % 2^k on [0, 2^N) (ADR 0226) | [theories.md](theories.md) |
+| `shift` | specified — `repr shift N by SHR, AND`, the host's shift and mask for x / 2^k and x % 2^k on [0, 2^N) (ADR 0226) | [target-files.md](target-files.md) |
 | `narrow` | specified — `(repr narrow (host …))` | [theories.md](theories.md) |
 | `segment` | specified — `(repr segment (host "…"))`, a host's value for b[lo:hi], the same storage, with holes `${b}`, `${lo}` and `${hi}`, and `(repr (segment narrow) (host "…"))`, of the tables a narrow representation holds alone, `(repr (segment read) (host "…"))`, as it is written for a host that only reads it; in a host body, `segment "…"`, the declaration's call over a segment of the one parameter whose ends it names, `${b.lo}` and `${b.hi}` | [theories.md](theories.md) §5.10, [ADR 0190](../decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
 | `read`, `write` | specified — `repr LO..HI host "T" read "…" write "…"`, a host type's second reading (ADR 0083) | [integers.md](integers.md) §0b |

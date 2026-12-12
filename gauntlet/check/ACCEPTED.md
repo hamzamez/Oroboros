@@ -9225,3 +9225,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/strpat.oro go`
 - new source — `gauntlet/differential/cases/strpat.oro java`
 - new source — `gauntlet/differential/cases/strpat.oro windows`
+
+## 2026-12-12 — on 1a18f537, with uncommitted changes
+
+**Reason:** one new differential case, tagname: a tag and a variable of its spelling, and a variant in a variant, one answer on four targets (ADR 0227, sumclaims-2026-12-12); every existing file byte-identical
+
+1096 runs: 745 emitted, 351 refused; 5034 of 5036 integer operations bounded, 1178 of 1258 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `gauntlet/differential/cases/tagname.oro browser`
+- new source — `gauntlet/differential/cases/tagname.oro go`
+- new source — `gauntlet/differential/cases/tagname.oro java`
+- new source — `gauntlet/differential/cases/tagname.oro windows`

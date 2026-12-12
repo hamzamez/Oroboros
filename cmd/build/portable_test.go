@@ -57,7 +57,7 @@ func TestEveryPortableNameRunsOnEveryHost(t *testing.T) {
 	for _, f := range osForms {
 		if f.Kind == "pub" {
 			for _, n := range f.Names {
-				sigma = append(sigma, "os."+n)
+				sigma = append(sigma, "os."+core.TagWord(n)) // a kind is a tag, `'exists`
 			}
 		}
 	}

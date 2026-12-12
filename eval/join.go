@@ -96,7 +96,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		return tup{parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(tup)
 			if !ok || len(w.vs) != len(f.vs) {
-				e.refuse("one arm of a choice gives %s and another %s", kind(first), kind(v))
+				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
 			}
 			return w.vs[i]
 		})}
@@ -104,7 +104,7 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 		return rec{f.labels, parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(rec)
 			if !ok || len(w.vs) != len(f.vs) {
-				e.refuse("one arm of a choice gives %s and another %s", kind(first), kind(v))
+				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
 			}
 			for k, l := range f.labels {
 				if w.labels[k] != l {
@@ -210,6 +210,16 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 			// is one, `fmt.Println(1, utf16.EncodeRune(r))` (TestAHostsProductIsSeveralValues)
 			if u, ok := v.(tup); ok && len(u.vs) > 1 && e.shaping > 0 {
 				e.refuse("a tuple of %d is %d values where one is wanted: an entry of a table is one value", len(u.vs), len(u.vs))
+			}
+			// two kinds, said both: `if b { 'ok(n) } else { 0 }`, whose one arm gives a variant's value (specj-2026-12-12)
+			for _, w := range vs {
+				if _, gone := w.(absent); !gone && kind(w) != kind(v) {
+					a, b := v, w
+					if t, ok := a.(tup); !ok || e.tagOf(t.vs[0]) == "" { // the variant first, where one is
+						a, b = w, v
+					}
+					e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(a), e.armSaid(b))
+				}
 			}
 			e.refuse("a choice gives %s", kind(v))
 		}

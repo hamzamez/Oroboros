@@ -202,6 +202,7 @@ func TestNoVerdictReadsProse(t *testing.T) {
 	exempt := map[string]string{
 		"emit/inventory_test.go: spec.md":    "TestTheInventoryCheckFails writes spec.md in t.TempDir()",
 		"cmd/check/emission.go: ACCEPTED.md": "the accept's log, appended write-only, read by no step",
+		"cmd/gen/specblocks_test.go: *.md":   "docs/spec alone, whose files are in the base and no prose (keys.go)",
 	}
 	used := map[string]bool{}
 	scanned := 0

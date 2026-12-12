@@ -379,6 +379,7 @@ func openEnd(v Val) bool {
 
 // inSet is v ∈ ty as a formula: a range's ends, a product's components, a table's elements.
 func (e *ev) inSet(v Val, ty string) *ir.Prop {
+	ty = e.prog.denotes(ty)
 	if cs := core.ProdTypes(ty); cs != nil {
 		if t, ok := v.(tup); ok && len(t.vs) == len(cs) {
 			var ps []*ir.Prop
@@ -400,6 +401,9 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		}
 		return ir.True
 	}
+	if vr, ok := e.prog.variant(ty); ok && !PlantVariantSaysNothing {
+		return e.inVariant(v, vr)
+	}
 	if lo, hi, ok := core.RangeEnds(ty); ok {
 		var ps []*ir.Prop
 		if lo != nil {
@@ -413,7 +417,7 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 	if ofNumbers(ty) {
 		return e.inNumbers(v, ty)
 	}
-	if el := core.ArrayElem(ty); el != "" && saysOf(el) {
+	if el := core.ArrayElem(ty); el != "" && e.prog.saysOf(el) {
 		e.logic.n++
 		x := fmt.Sprintf("x%d", e.logic.n)
 		i := term{&ir.Expr{K: ir.EVar, X: x}}

@@ -2,7 +2,7 @@
 
 package core
 
-// 72 planted faults, registered so that a memo can key on the active ones.
+// 78 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":        &PlantAddressSetFree,
@@ -10,6 +10,8 @@ func init() {
 		"PlantAliasRaw":              &PlantAliasRaw,
 		"PlantArmBinderShared":       &PlantArmBinderShared,
 		"PlantArrowCodomainDropped":  &PlantArrowCodomainDropped,
+		"PlantBinderAliasUnresolved": &PlantBinderAliasUnresolved,
+		"PlantBinderSetDropped":      &PlantBinderSetDropped,
 		"PlantBinderTableUnowed":     &PlantBinderTableUnowed,
 		"PlantCStringNulDropped":     &PlantCStringNulDropped,
 		"PlantCStringPartUnclaimed":  &PlantCStringPartUnclaimed,
@@ -59,14 +61,18 @@ func init() {
 		"PlantRefusalUnlined":        &PlantRefusalUnlined,
 		"PlantResultEndsDropped":     &PlantResultEndsDropped,
 		"PlantSelfSetAccepted":       &PlantSelfSetAccepted,
+		"PlantSetAlgebraUnread":      &PlantSetAlgebraUnread,
+		"PlantSetAndValueOneName":    &PlantSetAndValueOneName,
 		"PlantSetFnUnfolded":         &PlantSetFnUnfolded,
 		"PlantSetFnsUnimported":      &PlantSetFnsUnimported,
 		"PlantSigAliasUnresolved":    &PlantSigAliasUnresolved,
 		"PlantSinglePieceDropped":    &PlantSinglePieceDropped,
 		"PlantSpecComputed":          &PlantSpecComputed,
+		"PlantStrayHoleKept":         &PlantStrayHoleKept,
 		"PlantStringPointNoLead":     &PlantStringPointNoLead,
 		"PlantStructuredClaimUnowed": &PlantStructuredClaimUnowed,
 		"PlantSumParamRefused":       &PlantSumParamRefused,
+		"PlantTagIsAName":            &PlantTagIsAName,
 		"PlantTelescopeRefused":      &PlantTelescopeRefused,
 		"PlantTopClaimRefused":       &PlantTopClaimRefused,
 		"PlantTreeParamsUnbound":     &PlantTreeParamsUnbound,

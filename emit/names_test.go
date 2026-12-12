@@ -23,7 +23,8 @@ func loadNames(t *testing.T, files map[string]string) (*Target, error) {
 }
 
 func TestABareTypeResolvesInItsOwnModule(t *testing.T) {
-	tg, err := loadNames(t, map[string]string{"m": `module m {
+	tg, err := loadNames(t, map[string]string{"m": `set error = host "error"
+module m {
     set T = host "t"
     fn f(a ∈ T) (T × error) pure { host expr "f(${a})" }
 }`})

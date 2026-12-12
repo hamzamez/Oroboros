@@ -68,7 +68,7 @@ func TestAClaimInsideTheWordIsKeptByTheRung(t *testing.T) {
 // t ∈ Array(0..9), owed where it is written. The evaluator owed nothing past the tag, so a definition proven at its unknowns
 // assumed what no call owed. PlantPayloadUnowed owes nothing again: the program is refused later, at the index, or not at all.
 func TestAnOptionOwesItsPayloadsSet(t *testing.T) {
-	const reason = "f's parameter m is in Array(0..9)" // the payload's claim, by its sentence
+	const reason = "f's parameter `m'some` is in Array(0..9)" // the payload's claim, by its sentence
 	if _, err := compileWith("go", "testdata/claims/payload.oro", "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), reason) {
 		t.Errorf("payload.oro: %v; want it refused at the call, %q", err, reason)
 	}

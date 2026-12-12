@@ -20,6 +20,7 @@ type Program struct {
 	Target     *emit.Target
 	rd         *reader
 	claimed    map[string]status
+	unfolded   map[string]string // each set read through its names (denotes)
 	tags       map[string]string
 	tagOf      map[*core.Term]string
 	env        *core.Env
@@ -74,7 +75,7 @@ func New(tg *emit.Target, p *core.Resolved) *Program {
 }
 
 // flat is a header whose records and products are their components, in order: a boundary's are a value's atoms.
-func flat(tg *emit.Target, sig *core.Sig) *core.Sig {
+func (pr *Program) flat(tg *emit.Target, sig *core.Sig) *core.Sig {
 	if sig == nil {
 		return nil
 	}
@@ -97,7 +98,7 @@ func flat(tg *emit.Target, sig *core.Sig) *core.Sig {
 	}
 	var out []string
 	for _, r := range rs {
-		out = append(out, leaves(r)...)
+		out = append(out, pr.resultLeaves(r)...)
 	}
 	s.Result, s.Results = "", nil
 	if len(out) == 1 {
@@ -106,6 +107,121 @@ func flat(tg *emit.Target, sig *core.Sig) *core.Sig {
 		s.Results = out
 	}
 	return &s
+}
+
+// parts are the sets of a composite value's components, nil for a set whose values are one atom: a record's fields', a product's
+// factors', and a variant's, its tag's and its slots' (ADR 0042), whose payload may be any of these again.
+func (pr *Program) parts(ty string) []string {
+	if core.IsRecord(ty) {
+		_, ts := core.RecordFields(ty)
+		return ts
+	}
+	if cs := core.ProdTypes(ty); cs != nil {
+		return cs
+	}
+	if PlantPayloadOneSlot {
+		return nil
+	}
+	if v, ok := pr.variant(ty); ok {
+		return append([]string{"int"}, v.slots...)
+	}
+	return nil
+}
+
+// PlantAnswerMiscounted counts an entry point's results where its header declares one, as before (TestAnEntrysAnswerIsItsHeaders).
+var PlantAnswerMiscounted bool
+
+// PlantPayloadOneSlot gives a variant inside a variant one result, as before (TestAVariantInAVariantCrossesAsItsParts).
+var PlantPayloadOneSlot bool
+
+// payloadParts is whether a declared variant's slot is of several parts.
+func (pr *Program) payloadParts(tys []string) bool {
+	for i, ty := range tys {
+		if i > 0 && pr.parts(ty) != nil {
+			return true
+		}
+	}
+	return false
+}
+
+// resultLeaves are the sets of a result's atoms, in order.
+func (pr *Program) resultLeaves(ty string) []string {
+	ts := pr.parts(ty)
+	if ts == nil {
+		return []string{ty}
+	}
+	var out []string
+	for _, t := range ts {
+		out = append(out, pr.resultLeaves(t)...)
+	}
+	return out
+}
+
+// answers are the atoms an entry point gives for a value of its declared results (data.md §5.5.5): a slot the tag does not select holds
+// one atom whatever its set, the zero, and a payload of several parts is several results, each its own zero. Counted by the value alone,
+// `(Option(Option(Int)))` was refused for giving 3 of 2, or at 'none printed a Go file that does not build.
+func (e *ev) entryAnswers(v Val, tys []string) []Val {
+	i := 0
+	var of func(v Val, ty string) []Val
+	of = func(v Val, ty string) []Val {
+		ts := e.prog.parts(ty)
+		if ts == nil {
+			return e.results(tup{[]Val{v}})
+		}
+		var vs []Val
+		switch w := e.read(v).(type) {
+		case tup:
+			vs = w.vs
+		case rec:
+			vs = w.vs
+		}
+		if len(vs) == 0 { // the slot's one zero
+			out := make([]Val, len(e.prog.resultLeaves(ty)))
+			for j := range out {
+				out[j] = v
+				if u, ok := v.(tup); ok && len(u.vs) == 0 {
+					out[j] = integer(0)
+				}
+			}
+			return out
+		}
+		if len(vs) != len(ts) {
+			return e.results(v)
+		}
+		var out []Val
+		for j, x := range vs {
+			out = append(out, of(x, ts[j])...)
+		}
+		return out
+	}
+	var walk func(v Val) []Val
+	walk = func(v Val) []Val {
+		if i >= len(tys) {
+			return e.results(v)
+		}
+		if e.prog.parts(tys[i]) == nil {
+			if t, ok := e.read(v).(tup); ok && len(t.vs) > 0 { // a product's factor that is a variant, its tag and slots declared in place
+				var out []Val
+				for _, x := range t.vs {
+					out = append(out, walk(x)...)
+				}
+				return out
+			}
+		}
+		i++
+		return of(v, tys[i-1])
+	}
+	if len(tys) == 1 {
+		return of(v, tys[0])
+	}
+	if t, ok := e.read(v).(tup); ok {
+		var out []Val
+		for _, x := range t.vs {
+			out = append(out, walk(x)...)
+		}
+		return out
+	}
+	return e.results(v)
 }
 
 func leaves(ty string) []string {
@@ -168,11 +284,11 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 		for i := range s.Params {
 			s.Params[i].Type, s.Params[i].Unstated = ts[i], false
 		}
-		sig = flat(p.Target, &s)
+		sig = p.flat(p.Target, &s)
 	} else if p.theory && !PlantTheoryHeaderIsHosts {
-		sig = flat(p.Target, p.Sigs[name])
+		sig = p.flat(p.Target, p.Sigs[name])
 	} else {
-		sig = emit.EntrySig(p.Target, flat(p.Target, p.Sigs[name]))
+		sig = emit.EntrySig(p.Target, p.flat(p.Target, p.Sigs[name]))
 	}
 	e := p.ev(sig)
 	defer func() {
@@ -201,6 +317,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	e.fname, e.entryOf = irName, name
 	var params []ir.V
 	var val Val
+	lentBack := 0 // what it hands back of what it was lent, before its value
 	run := func() {
 		v := e.eval(p.rd.exp(def), nil)
 		if c, ok := v.(clo); ok {
@@ -235,6 +352,7 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 					back = append(back, e.read(as[i]))
 				}
 			}
+			lentBack = len(back)
 			if len(back) > 0 {
 				u, unit := v.(tup)
 				if unit && len(u.vs) == 0 {
@@ -276,7 +394,25 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 	if body.closed {
 		body.T = ir.TUnreachable
 	} else {
-		for _, a := range e.results(val) {
+		vals := e.results(val)
+		if s := p.Sigs[name]; s != nil && p.typesOf[name] == nil && !p.theory && !PlantPayloadOneSlot {
+			tys := s.Results
+			if len(tys) == 0 && s.Result != "" {
+				tys = []string{s.Result}
+			}
+			// only where a declared result is a variant in another, whose parts a value alone does not say
+			if pr := p.payloadParts(tys); pr {
+				vals = e.entryAnswers(val, tys)
+			}
+		}
+		// SEVERAL VALUES WHERE ONE IS DECLARED, said of the header and not of the count of results
+		if s := p.Sigs[name]; s != nil && p.typesOf[name] == nil && !p.theory && !s.Unstated && len(s.Results) == 0 && s.Result != "" && p.parts(s.Result) == nil &&
+			s.Result != core.UnitType && !PlantAnswerMiscounted {
+			if t, ok := e.read(val).(tup); ok && len(t.vs) > 1 && lentBack == 0 {
+				e.refuse("its header says it answers %s, and its body gives %s", core.ShowSet(s.Result), e.armSaid(t))
+			}
+		}
+		for _, a := range vals {
 			body.Args = append(body.Args, e.atom(a))
 		}
 	}
@@ -413,8 +549,8 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 	// there was applied to a `case`'s arms, so the definition was not decided at its unknowns and its claim fell back to each
 	// call's own argument: `f(m ∈ Option(0..9)) (1..9)` answering 0 for 'none was accepted. PlantUnknownSumPlain makes it plain.
 	if f, args, ok := core.Applied(ty); ok && f == "option" && len(args) == 1 && !PlantUnknownSumPlain {
-		some, ok1 := intOf(e.global("some#tag"))
-		none, ok2 := intOf(e.global("none#tag"))
+		some, ok1 := intOf(e.global(core.SomeTag()))
+		none, ok2 := intOf(e.global(core.NoneTag()))
 		if ok1 && ok2 {
 			lo, hi := some, none
 			if lo.Cmp(hi) > 0 {
@@ -424,7 +560,7 @@ func (e *ev) unknown(ty string, params *[]ir.V) Val {
 			*params = append(*params, t)
 			e.b.Declare(t, "int "+lo.String()+" "+hi.String())
 			e.sorts[t] = "int"
-			e.tagsOf[t] = e.prog.tagSets()["some#tag"]
+			e.tagsOf[t] = e.prog.tagSets()[core.SomeTag()]
 			return tup{[]Val{dyn{t}, e.unknown(args[0], params)}}
 		}
 	}
@@ -463,7 +599,7 @@ func (e *ev) unknownSum(ty string, params *[]ir.V) (Val, bool) {
 	}
 	var lo, hi *big.Int
 	for _, v := range s.Variants {
-		t, ok := intOf(e.global(path + v.Name + "#tag"))
+		t, ok := intOf(e.global(path + core.TagSym(v.Name) + "#tag"))
 		if !ok {
 			return nil, false
 		}

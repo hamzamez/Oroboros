@@ -1299,7 +1299,7 @@ export fn zero(n ∈ 0..9) (Int) { 0 }
 
 <!-- gen go docs/book/code/data/no-recursive.oro.txt -->
 ```
-gen: docs/book/code/data/no-recursive.oro.txt: variant List: constructor more carries a List, so the type contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
+gen: docs/book/code/data/no-recursive.oro.txt: set List: 'more carries a List, so the set is defined by itself, which the language has not: recursive data is a flat table and indices into it (type-algebra.md §3.1)
 ```
 
 A list, a tree, a document: anything of unbounded size is a *table* here, and a "pointer" to
@@ -1321,7 +1321,7 @@ export fn zero(n ∈ 0..9) (Int) { 0 }
 
 <!-- gen go docs/book/code/data/no-single.oro.txt -->
 ```
-gen: docs/book/code/data/no-single.oro.txt: variant Wrapped: a variant type has two or more constructors; one is just the payload
+gen: docs/book/code/data/no-single.oro.txt: set Wrapped: a variant has two constructors or more: one alone says nothing its payload does not
 ```
 
 **No names for a tuple's parts.** A tuple with named parts is a *record* (a `struct`), and it is

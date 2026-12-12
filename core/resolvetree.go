@@ -85,15 +85,19 @@ func (m *Module) treeResolve(e any, mods []*Module) ([]string, int, error) {
 		}
 		switch x := n.(type) {
 		case *Var:
-			if bound[x.Name] {
+			name := x.Name
+			if x.Tag {
+				name = TagSym(name)
+			}
+			if bound[name] {
 				return
 			}
-			r, err := m.resolveName(Name(x.Name), bound, mods)
+			r, err := m.resolveName(Name(name), bound, mods)
 			if err != nil {
 				firstErr, errLine = err, LineOf(x)
 				return
 			}
-			if r.Kind == KName && r.Name != x.Name {
+			if r.Kind == KName && r.Name != name {
 				out = append(out, r.Name)
 			}
 		case *Lit, *Claim:

@@ -832,6 +832,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 				var flat []string
 				var tags []*TagSet
 				changed := false
+				var whole []string
 				places := map[string]string{} // a claim's component, by its place once flattened
 				for j, r := range sig.Results {
 					inst, err := m.instance(q, r, byPath)
@@ -844,16 +845,18 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 							"tag and its slots: a claim on it is not built", ShowName(q), ShowSet(r))
 					}
 					if inst == nil {
+						whole = append(whole, r)
 						flat = append(flat, r)
 						tags = append(tags, nil)
 						continue
 					}
 					changed = true
+					whole = append(whole, inst.key)
 					flat = append(append(flat, "int"), inst.slots...)
 					tags = append(append(tags, inst.sum.TagSet(inst.key)), make([]*TagSet, len(inst.slots))...)
 				}
 				if changed {
-					sig.Results, sig.Tags = flat, tags
+					sig.Results, sig.Tags, sig.Whole = flat, tags, whole
 					sig.Ensures = renameFree(sig.Ensures, places)
 				}
 				continue
@@ -872,6 +875,7 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			sig.Result = ""
 			sig.Results = append([]string{"int"}, inst.slots...)
 			sig.Tags = []*TagSet{inst.sum.TagSet(inst.key)}
+			sig.Whole = []string{inst.key}
 		}
 	}
 
@@ -885,6 +889,9 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			sig.Result = res(sig.Result)
 			for i := range sig.Results {
 				sig.Results[i] = res(sig.Results[i])
+			}
+			for i := range sig.Whole {
+				sig.Whole[i] = res(sig.Whole[i])
 			}
 			for i := range sig.Params {
 				sig.Params[i].Type = res(sig.Params[i].Type)
@@ -1163,8 +1170,8 @@ func partition(forms []Form) ([]*Module, []entry, error) {
 			order, defs := f.Sum.Defs(sumKey(cur.Path, f.Sum))
 			for _, n := range order {
 				if _, dup := cur.Defs[n]; dup {
-					return nil, nil, fmt.Errorf("%s is defined twice — sum %s declares a "+
-						"variant of that name", qualify(cur.Path, n), f.Name)
+					return nil, nil, fmt.Errorf("%s is a constructor of two sets of one module, %s and another: a tag is of one set, so "+
+						"name one of them apart, or declare the sets in two modules (ADR 0196)", ShowName(qualify(cur.Path, n)), SetJName(f.Name))
 				}
 				cur.Defs[n] = defs[n]
 				cur.Order = append(cur.Order, n)
@@ -1224,8 +1231,55 @@ func (m *Module) resolve(t *Term, bound map[string]bool, mods []*Module) (*Term,
 		}
 		kids[i] = r
 	}
+	if i := claimSetAt(t); i > 0 && !PlantBinderAliasUnresolved {
+		kids[i] = Str(m.claimSet(kids[i].Str))
+	}
 	return &Term{Kind: KApp, Kids: kids, Line: t.Line}, nil
 }
+
+// claimSetAt is the kid of a claim's mark in a body that is its set's spelling, 0 for any other term.
+func claimSetAt(t *Term) int {
+	at := 0
+	if t.Kids[0].Kind == KName {
+		switch t.Kids[0].Name {
+		case AscribeName, SortClaimName:
+			at = 1
+		case RequireName:
+			at = 3
+		}
+	}
+	if at == 0 || at >= len(t.Kids) || t.Kids[at].Kind != KStr {
+		return 0
+	}
+	return at
+}
+
+// claimSet is ρ_m on a binder's set, `r ∈ windef.RECT = e`, as a header's is resolved: a host set or a variant through its import, and the
+// module's own variant, by its path. A body's were left as written, so a claim of one was read by nobody (specj-2026-12-12).
+func (m *Module) claimSet(ty string) string {
+	if m.Path != "" && len(m.Sums) > 0 {
+		var b strings.Builder
+		start := 0
+		for i := 0; i <= len(ty); i++ {
+			if i == len(ty) || strings.IndexByte(" (),", ty[i]) >= 0 {
+				w := ty[start:i]
+				if s, ok := m.Sums[w]; ok {
+					w = sumKey(m.Path, s)
+				}
+				b.WriteString(w)
+				if i < len(ty) {
+					b.WriteByte(ty[i])
+				}
+				start = i + 1
+			}
+		}
+		ty = b.String()
+	}
+	return m.resolveSetAliases(ty)
+}
+
+// PlantBinderAliasUnresolved leaves a binder's set as it is written (TestABindersSetIsOwed).
+var PlantBinderAliasUnresolved bool
 
 // resolveName is resolve's rule for one name t, bound the names an enclosing binder binds: the term and the tree resolve
 // by it alike (frontend-research step 3), so it is stated once.
@@ -1322,9 +1376,10 @@ var PlantOwnHostUnbound bool
 // else is in scope: a constructor another module declares is reachable only
 // through a `use`, exactly as a function it defines is.
 func (m *Module) constructor(sp string, byPath map[string]*Module, mods []*Module) (ctorRef, error) {
+	sp = TagWord(sp)
 	owner, local, err := m.scope(sp, byPath)
 	if err == nil && owner != m {
-		err = checkExported(mods, owner.Path, local)
+		err = checkExported(mods, owner.Path, TagSym(local))
 	}
 	if err != nil {
 		return ctorRef{}, err
@@ -1332,13 +1387,13 @@ func (m *Module) constructor(sp string, byPath map[string]*Module, mods []*Modul
 	for _, s := range owner.Sums {
 		if s.has(local) {
 			return ctorRef{ref: sumRef{key: sumKey(owner.Path, s), sum: s},
-				local: local, tag: sp + "#tag"}, nil
+				local: local, tag: TagSym(sp) + "#tag"}, nil
 		}
 	}
 	if owner == m {
 		for k, s := range langSums {
 			if s.has(sp) {
-				return ctorRef{ref: sumRef{key: k, sum: s}, local: sp, tag: sp + "#tag"}, nil
+				return ctorRef{ref: sumRef{key: k, sum: s}, local: sp, tag: TagSym(sp) + "#tag"}, nil
 			}
 		}
 		for _, other := range mods {
@@ -1373,13 +1428,12 @@ func (m *Module) instance(q, ty string, byPath map[string]*Module) (*sumRef, err
 	case !ok:
 		return nil, nil
 	case len(args) != len(ref.sum.Params) && !applied:
-		return nil, fmt.Errorf("%s returns %s, which takes %d type argument%s — write (%s %s) "+
-			"with its argument%s (spec/data.md §5.5.3)", q, head, len(ref.sum.Params),
-			plural(len(ref.sum.Params), "", "s"), head, strings.Join(ref.sum.Params, " "),
-			plural(len(ref.sum.Params), "", "s"))
+		return nil, fmt.Errorf("%s: its header says %s, which is a function of %d set%s: write %s(%s) with %s (spec/data.md §5.5.3)",
+			ShowName(q), SetJName(head), len(ref.sum.Params), plural(len(ref.sum.Params), "", "s"), SetJName(head),
+			strings.Join(ref.sum.Params, ", "), plural(len(ref.sum.Params), "its set", "its sets"))
 	case len(args) != len(ref.sum.Params):
-		return nil, fmt.Errorf("%s returns %s, but %s takes %d type argument%s, not %d",
-			q, ty, ref.key, len(ref.sum.Params), plural(len(ref.sum.Params), "", "s"), len(args))
+		return nil, fmt.Errorf("%s: its header says %s, and %s is a function of %d set%s, not %d (spec/data.md §5.5.3)",
+			ShowName(q), ShowSet(ty), ref.key, len(ref.sum.Params), plural(len(ref.sum.Params), "", "s"), len(args))
 	}
 	if !applied {
 		ref.slots = ref.sum.SlotTypes(nil)
@@ -2041,6 +2095,10 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 		if t.Line > 0 {
 			where = fmt.Sprintf("%s, line %d", where, t.Line)
 		}
+		if TagWord(t.Name) != t.Name {
+			return fmt.Errorf("%s: %s is no constructor of a set in scope: declare it, set S = %s ∪ …, or name the module it is of, "+
+				"alias.%s (ADR 0059)", where, ShowName(t.Name), ShowName(t.Name), ShowName(t.Name[strings.LastIndexByte(t.Name, '.')+1:]))
+		}
 		return fmt.Errorf("%s: %s is not bound — it is not a parameter, not a definition, "+
 			"and not a primitive on this target%s", where, ShowName(t.Name), e.importHint(t.Name))
 	case KFn:
@@ -2273,7 +2331,7 @@ func (m *Module) resolveSetAliases(ty string) string {
 func isSumMember(m *Module, name string) bool {
 	for _, s := range m.Sums {
 		for _, v := range s.Variants {
-			if v.Name == name {
+			if TagSym(v.Name) == name {
 				return true
 			}
 		}

@@ -74,6 +74,9 @@ type Sig struct {
 	// Tags are, beside Results, the set of each that is a variant's tag (ADR
 	// 0196), a variant's result being its tag and its slots.
 	Tags []*TagSet
+	// Whole are the results as declared, a variant among them one set where Results has its tag and its slots; empty where no
+	// result is a variant. A claim on a variant is on its slots under its tag, which the flattened list cannot say.
+	Whole []string
 	// Unstated is a header that states no result: no claim (ADR 0062 item 8),
 	// so the result's arity is the body's. Result is then `any`, as every
 	// reader of an absent type expects; `(Any)` written is one result.
@@ -797,12 +800,12 @@ func readSum(t *Term) (*Sum, error) {
 		distinct := map[string]bool{sum.Name: true}
 		for _, p := range h.Kids[1:] {
 			if p.Kind != KName {
-				return nil, fmt.Errorf("variant %s: a type parameter is a name — a parameter that "+
-					"is itself applied is higher-kinded, which is refused; got %s", sum.Name, p)
+				return nil, fmt.Errorf("set %s: its parameter is a name, and %s is none: a parameter that is itself applied "+
+					"would range over functions of sets, which the language has not (data.md §5.5.4)", SetJName(sum.Name), ShowTerm(p))
 			}
 			if distinct[p.Name] {
-				return nil, fmt.Errorf("variant %s: type parameter %s is declared twice, or has "+
-					"the type's own name", sum.Name, p.Name)
+				return nil, fmt.Errorf("set %s: its parameter %s is declared twice, or has the set's own name",
+					SetJName(sum.Name), p.Name)
 			}
 			distinct[p.Name] = true
 			sum.Params = append(sum.Params, p.Name)
@@ -820,20 +823,20 @@ func readSum(t *Term) (*Sum, error) {
 			switch k.Kids[0].Name {
 			case "success":
 				if len(k.Kids) != 2 || k.Kids[1].Kind != KName {
-					return nil, fmt.Errorf("variant %s: (success c) names one constructor; got %s", sum.Name, k)
+					return nil, fmt.Errorf("set %s: success names one constructor, success 'c; got %s", SetJName(sum.Name), ShowTerm(k))
 				}
 				if sum.Success != "" {
-					return nil, fmt.Errorf("variant %s: a variant has one success constructor, and "+
-						"declares %s and %s", sum.Name, sum.Success, k.Kids[1].Name)
+					return nil, fmt.Errorf("set %s: one of its values is the success, and two are marked, '%s and '%s",
+						SetJName(sum.Name), sum.Success, k.Kids[1].Name)
 				}
 				sum.Success = k.Kids[1].Name
 				continue
 			case "relevant":
 				if len(k.Kids) != 1 {
-					return nil, fmt.Errorf("variant %s: (relevant) takes nothing; got %s", sum.Name, k)
+					return nil, fmt.Errorf("set %s: relevant takes nothing; got %s", SetJName(sum.Name), ShowTerm(k))
 				}
 				if sum.Relevant {
-					return nil, fmt.Errorf("variant %s: (relevant) is declared twice", sum.Name)
+					return nil, fmt.Errorf("set %s: relevant is written twice", SetJName(sum.Name))
 				}
 				sum.Relevant = true
 				continue
@@ -873,35 +876,30 @@ func readSum(t *Term) (*Sum, error) {
 				"'ok(Int); got %s", SetJName(sum.Name), ShowTerm(k))
 		}
 		if seen[v.Name] {
-			return nil, fmt.Errorf("variant %s: %s is declared twice", sum.Name, v.Name)
+			return nil, fmt.Errorf("set %s: '%s is declared twice: a tag says which of the set's values it is", SetJName(sum.Name), v.Name)
 		}
 		if v.Name == "success" || v.Name == "relevant" {
-			return nil, fmt.Errorf("variant %s: %s is reserved for a role marker, (success c) or "+
-				"(relevant), and is not a constructor name (spec/errors.md §2)", sum.Name, v.Name)
-		}
-		if v.Name == sum.Name {
-			return nil, fmt.Errorf("variant %s: a constructor may not have the type's own name, "+
-				"because the constructor and the type would be one name", sum.Name)
+			return nil, fmt.Errorf("set %s: '%s is a marker's word, as in success 'ok and relevant, and is no constructor's name "+
+				"(spec/errors.md §2)", SetJName(sum.Name), v.Name)
 		}
 		seen[v.Name] = true
 		sum.Variants = append(sum.Variants, v)
 	}
 	if len(sum.Variants) < 2 {
-		return nil, fmt.Errorf("variant %s: a variant type has two or more constructors; one "+
-			"is just the payload", sum.Name)
+		return nil, fmt.Errorf("set %s: a variant has two constructors or more: one alone says nothing its payload does not",
+			SetJName(sum.Name))
 	}
 	if sum.Success != "" && !seen[sum.Success] {
-		return nil, fmt.Errorf("variant %s: (success %s) names no constructor of the variant",
-			sum.Name, sum.Success)
+		return nil, fmt.Errorf("set %s: success '%s names no constructor of it (spec/errors.md §2)",
+			SetJName(sum.Name), sum.Success)
 	}
 	used := map[string]bool{}
 	for _, v := range sum.Variants {
 		// A DECLARATION MAY NOT MENTION ITSELF: that is μ, which the well-founded
 		// order of declarations refuses (theories.md §1.3, type-algebra.md §3.1).
 		if v.Payload == sum.Name {
-			return nil, fmt.Errorf("variant %s: constructor %s carries a %s, so the type "+
-				"contains itself. That is a recursive type, which is refused; recursive data is a "+
-				"flat table plus indices (type-algebra.md §3.1)", sum.Name, v.Name, sum.Name)
+			return nil, fmt.Errorf("set %s: '%s carries a %s, so the set is defined by itself, which the language has not: "+
+				"recursive data is a flat table and indices into it (type-algebra.md §3.1)", SetJName(sum.Name), v.Name, SetJName(sum.Name))
 		}
 		used[v.Payload] = true
 	}
@@ -910,8 +908,8 @@ func readSum(t *Term) (*Sum, error) {
 		// that occurs in no payload would make two instances with equal values
 		// different types for no reason a program has shown.
 		if !used[p] {
-			return nil, fmt.Errorf("variant %s: type parameter %s occurs in no constructor's "+
-				"payload, and a phantom parameter is refused until a program needs one", sum.Name, p)
+			return nil, fmt.Errorf("set %s: no constructor carries its parameter %s, so two of its instances would differ in nothing",
+				SetJName(sum.Name), p)
 		}
 	}
 	return sum, nil
@@ -1033,12 +1031,12 @@ func (s *Sum) Defs(key string) ([]string, map[string]*Term) {
 			}
 		}
 		if v.Payload == "" {
-			defs[v.Name] = Fn([]string{k}, &Term{Kind: KApp, Kids: kids})
+			defs[TagSym(v.Name)] = Fn([]string{k}, &Term{Kind: KApp, Kids: kids})
 		} else {
-			defs[v.Name] = Fn([]string{"#p"}, Fn([]string{k}, &Term{Kind: KApp, Kids: kids}))
+			defs[TagSym(v.Name)] = Fn([]string{"#p"}, Fn([]string{k}, &Term{Kind: KApp, Kids: kids}))
 		}
-		defs[v.Name+"#tag"] = tag
-		order = append(order, v.Name, v.Name+"#tag")
+		defs[TagSym(v.Name)+"#tag"] = tag
+		order = append(order, TagSym(v.Name), TagSym(v.Name)+"#tag")
 	}
 	return order, defs
 }

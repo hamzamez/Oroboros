@@ -1,59 +1,52 @@
 # Integers
 
-**Status, 2026-08-20. Specification. §5 built while writing it; §11 and the rest of §13 are not.**
+Status: built, but for what §13 names. Decided by [ADR 0026](../decisions/0026-an-int-is-an-integer.md) (an integer is an integer),
+[0079](../decisions/0079-a-declared-set-is-a-claim-and-the-facts-choose-the-representation.md) and
+[0150](../decisions/0150-a-set-is-a-claim-and-rho-alone-chooses.md) (a set is a claim, the facts choose how a value is held),
+[0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) (the bits),
+[0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md) (constants) and
+[0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md) (the power). Rewritten in J 2026-12-12, section numbers kept; the document
+in the notation J replaced, written when the language's integer was ±(2⁵³−1) on every target, is in git at 5982cfeb with its measurements of the hosts. A
+block marked `oro` is read, and one with an entry point compiled, by `TestTheSpecificationsBlocksAreJ`.
 
-> **Superseded in part, 2026-09-22, by [ADR 0026](../decisions/0026-an-int-is-an-integer.md).** The
-> measurements below stand, and so do the semantics: exact integers, truncating division, the
-> dividend's sign. What changed is that ±(2⁵³−1) is no longer the language's `int` on every target.
-> It is JavaScript's WORD. Each target declares its own, `(repr (int LO HI) word)`: int64 on Go, the
-> JVM and windows, and Go also realizes [0, 2⁶⁴−1] as `uint64`. Legality is per (program, target),
-> and the old window survives as W(S) = ⋂ word_T, a number `cmd/portable` reports. Where this
-> document says "the portable window" as a language constant, read "the target's word"
-> ([word-2026-09-22](../../gauntlet/results/word-2026-09-22.md)). Written before the code that is not yet
-written, which is the order [strings.md](strings.md) exists to enforce and the order booleans
-followed.
+```oro
+export fn mean(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1) (-2^63..2^63-1) { (a + b) / 2 }
 
-[data-model.md §7](data-model.md) listed eleven questions that must be settled before any integer
-is implemented, on the grounds that choosing a representation drags all of them behind it and each
-has hosts that disagree. This settles them.
+export fn factorial(n ∈ 0..1000) (Int) {
+    loop i = 1, p = 1 { i > n -> p; else -> again(i + 1, p * i) }
+}
+```
 
-**Everything below is measured on all four targets.** Where the hosts agree, the agreement is a
-measurement and not a reading of four specifications — this project has been wrong about that
-before ([ADR 0008](../decisions/0008-measurement-over-principle.md)). The x86 column was produced
-by our own compiler.
+Both are right for every argument: the sum in `mean` may leave the machine's word and is held in two, and the product in `factorial` is as long as
+it is.
 
 ---
 
-## 0a. The operators are the language's now
+## 0. What an integer is
 
-Everything below was written when `=` was the only integer operator the language
-owned and every other one was target-native: `(+ 1 2)` was *"not bound"*, and
-each answer here was really an answer about `go.+`. `+ - * / % < <= > >=` are
-the language's as of 2026-08-31, found per target the way `=` always was — so
-these eleven answers are now the LANGUAGE's guarantees rather than four parallel
-host facts.
+An element of ℤ, and an operation on integers is ℤ's. No program of the language sees a width: how a value is held, the host's word, its unsigned word, two
+words, or the host's integers of any size, is chosen by what is proven of it (§1a), and the choice changes no answer. A program asks for the machine's
+wrapping by its name, `mod 2^64` (§0b).
 
-**One host needed a declaration rather than a rename.** JavaScript's `/` is
-float division — `7 / 2` is 3.5 — so `targets/js` declares `idiv` as
-`Math.trunc(a / b)` and the language's `/` resolves to it there. `Math.trunc`
-and not `| 0`, because the bitwise form coerces to int32 and would silently wrap
-every value past 2³¹, well inside the window.
+## 0a. The operators
 
-**Reversed by [ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md)
-(2026-10-27, not built):** the bitwise operations are ℤ's own, 2-adic and width-free, and V8's int32
-coercion is a lowering cost, not a disagreement of meaning. What follows is the original reasoning.
+| J | on ℤ | defined where |
+|---|---|---|
+| `a + b`, `a - b`, `a * b`, `-a` | ℤ's | everywhere |
+| `a / b` | the quotient, rounded toward 0 (§3) | b ≠ 0 |
+| `a % b` | a − b · (a / b), of a's sign (§4) | b ≠ 0 |
+| `a mod m` | the remainder in [0, m) | m > 0 |
+| `a ^ n` | the power (§0c) | n ≥ 0 |
+| `a & b`, `a \| b`, `a ⊕ b`, `~a`, `a << k`, `a >> k` | ℤ's bits (§0b) | k ≥ 0 |
+| `==`, `!=`, `<`, `<=`, `>`, `>=` | ℤ's order | everywhere |
 
-**Bitwise and shifts are NOT promoted**, and §12's third question is why: V8
-coerces both operands to int32 for `& | ^ << >>` (uint32 for `>>>`), so
-`(2³²) & -1` is **0** there and 4294967296 on Go, Java and x86. That is an
-observable disagreement *inside* the window, which is exactly what makes a
-construct Tier 2. Promoting them conditionally, when a declared range fits
-int32, is a real design and is not made.
+They are the language's, on every target; each target says which of its own operations computes each, and where
+([ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md)). What an operation is defined on is an obligation,
+proven where it is written ([claims.md](claims.md)).
 
 ## 0b. The Boolean operations, the shifts and `mod` (ADR 0082)
 
-**Status 2026-11-19: built** on every target's word (bits-2026-10-27) and above it on the host bignums
-and K(ℕ*) (bigbits-2026-11-19); not on the fixed limbs.
+Built on every target's word and above it, but on the fixed limbs.
 
 **Meaning, independently of any target.** Read an integer as its 2-adic expansion, an eventually
 constant bit string (bits-research.md §1.5). Then, for all a, b ∈ ℤ:
@@ -84,13 +77,13 @@ the product or the floor by the shift's power interval; `a mod m ∈ [0, m − 1
 
 **Each target realizes them** (each target's `realize` lines, the first where no later one's sets hold the facts, ADR 0088 and 0225; the plain JVM's found by spelling until it is archived):
 
-| | Go | Java / ART | JavaScript | windows (MASM, retired 2026-11-03; LLVM's in `targets/windows/windows.oro`'s `realize`) |
+| | Go | Java / ART | JavaScript | windows, LLVM's |
 |---|---|---|---|---|
 | `&` `\|` `⊕` | `&` `\|` `^` | `&` `\|` `^` | `&` `\|` `^` where the result is proven in S₃₂; with `>>> 0` where it is proven in U₃₂; otherwise, in W, by the split x = h·2³² + l (`and_s53`, `or_s53`, `xor_s53`: (hₓ ∘ h_y)·2³² + (lₓ ∘ l_y), l = ToUint32(x), each step exact below 2⁵³; pairsel-2026-11-21) | `and` `or` `xor` |
-| `~` | `^a` | `~a` | `-a - 1` | `not` |
+| `~` | `^a` | `~a` | `-a - 1` | `xor` with −1 |
 | `<<` | `<<` | `<<` | `a * 2 ** k` | `shl` |
-| `>>` | `>>` (a count of 64 or more fills with the sign, as ℤ's floor does) | `a >> Math.min(k, 63)` | `Math.floor(a / 2 ** Math.min(k, 64))` | `sar`, count at most 63 |
-| `mod` | `r := a % m; if r < 0 { r += m }` | `Math.floorMod` | `((r) => r < 0 ? r + m : r)(a % m)` | `idiv`, then add m to a negative remainder |
+| `>>` | `>>` (a count of 64 or more fills with the sign, as ℤ's floor does) | `a >> Math.min(k, 63)` | `Math.floor(a / 2 ** Math.min(k, 64))` | `ashr`, count at most 63 |
+| `mod` | `r := a % m; if r < 0 { r += m }` | `Math.floorMod` | `((r) => r < 0 ? r + m : r)(a % m)` | `srem`, then add m to a negative remainder |
 
 JavaScript's operators compute π₃₂ˢ of the true result for any integer operands, because `ToInt32` is
 π₃₂ˢ and the Boolean operations descend to ℤ/2³² (bits-research.md §1.3); so the result's fact, not the
@@ -145,33 +138,16 @@ on every target; no target declares `^` (its own `^` is the host's XOR, the lang
   them. Under `-checked` a product leaving the word traps, and by the lemma's contrapositive xⁿ
   leaves it too, so no trap is spurious. The loop takes 63 digits where n < 2⁶³ is proven.
 
-## 0. What does not change
+## 1. How a value is held
 
-[ADR 0012](../decisions/0012-portable-integer-range.md) stands, and this specification is mostly
-its consequences worked out:
-
-> An `int` is a mathematical integer. Arithmetic on it is exact. The portable range is
-> −(2⁵³−1) … 2⁵³−1. Outside that range the behaviour is the target's, differs between targets, and
-> carries no portability claim.
-
-The window is JavaScript's, and §7 shows it pays for itself somewhere unexpected.
-
-## 1. Representation
-
-| | Go | JavaScript | Java | x86-64 |
+| set | Go | the browser | the JVM | windows |
 |---|---|---|---|---|
-| | `int` (64-bit) | `number` (binary64) | `long` | `qword` |
+| S, the word | `int`, 64 bits | a number, ±(2⁵³ − 1) | `long`, or `int` | `i64`, or `i32` on i686 |
+| U, 0..2⁶⁴ − 1 | `uint64` | two numbers of 32 bits | | `i64` read unsigned |
+| E, two words | two `uint64` | | two `long` | `i128` |
+| ℤ | `*big.Int` | `BigInt` | `BigInteger` | §1b, §1c |
 
-**Decision: the target's machine word, and no second representation.** A bignum is a separate
-decision with its own ADR, and this specification is deliberately writable without it.
-
-**Why not decide the bignum now.** Because its price is a 3× spread —
-[overflow-2026-08-19](../../gauntlet/results/overflow-2026-08-19.md) measured the fixnum check at
-1.31× on Java, ~1× on x86, 2.61× on Go and 3.74× on JavaScript — and
-[data-model.md §0](data-model.md) says a name whose price differs by that much across targets does
-not mean the same thing on all of them. Deciding it needs the *product* type first, because a
-usable bignum keeps its small case inline in the value, and `math/big` without one is 38.9× even
-used perfectly.
+The smallest that holds what is proven of the value and computes what is asked of it.
 
 ## 1a. A declared set is a claim, and the facts choose the representation
 
@@ -303,81 +279,27 @@ fixed points: a store, a literal's entry and a rule's value join into it, and it
 - **On JavaScript a value of U is a pair and a table holds none**, so what is stored past S is in ℤ.
 - **A scope's value is a join** of the rung, as an `if`'s is.
 
-## 2. Overflow
+## 2. Leaving the word
 
-**Decision: outside the window there is no portable meaning, and the compiler can be asked to say
-so at run time.**
+An operation whose result is not proven in S, U or E is computed in ℤ, and the compiler says so (*"1 operation(s) past every word and the double word, held
+exactly"*); `-words` refuses it instead. It is refused only where the value must be a word: where a claim says so, at an entry point's result of a set, at a host's
+parameter, in a table that is fixed (§1d).
 
-- **By default**, the behaviour is the target's — wrapping on Go, Java and x86, silent precision
-  loss on JavaScript. That is ADR 0012 unchanged.
-- **`-checked`** rewrites every operation the compiler cannot prove stays in the window to the
-  target's declared checked form, which **traps**
-  ([selection-2026-08-19](../../gauntlet/results/selection-2026-08-19.md)). **Every counted
-  operation is then proven, trapped, or closed on the word, or the program is refused**, naming the
-  operations the target has no checked form for (`ir.CheckedRefusal`;
-  [checked-2026-11-18](../../gauntlet/results/checked-2026-11-18.md), the book's finding 93).
-  - **Lemma C (closed on the word).** By induction, when every counted operation is proven or
-    trapped, every value held in the word W is in W at run time. So an operation mapping Wⁿ into W
-    needs no trap: on a two's-complement word, `~`, `&`, `|`, `⊕`, `>>` and `mod`; on JavaScript's
-    symmetric ±(2⁵³−1), negation, `/`, `>>` and `mod`, but not the Boolean operations
-    (−(2⁵³−1) & −2 = −2⁵³). Such an operation is counted apart, closed and not proven.
-  - **The checked forms**: Go and the JVM check `+ − × /` and `<<` (and the JVM a host's `neg`);
-    JavaScript checks `+ − ×`, `<<` and `~` by its own result, since for safe integers a, b,
-    fl(a ∘ b) is safe iff a ∘ b is, and then exact (Lemma S, in `targets/js/builtin.oro`); the LLVM
-    layer by its overflow intrinsics.
+**`-checked`** keeps every value in the word, and turns an operation that is not proven to stay there into one that stops the program with its reason. Every operation is
+then proven, trapped, or closed on the word, or the program is refused. **Closed on the word** (Lemma C): where every other operation is proven or trapped, each value
+held is in W at run time, so an operation from W into W needs no trap: on a two's-complement word `~`, `&`, `|`, `⊕`, `>>` and `mod`; on JavaScript's symmetric one
+negation, `/`, `>>` and `mod`, and not the bits, −(2⁵³ − 1) & −2 being −2⁵³. Trapping costs 1.2 to 4.5 times
+([checkcost](../../gauntlet/results/checkcost-2026-08-19.md)), so it is asked for.
 
-The compiler can prove a great deal: **100% of integer operations in the corpus once one range is
-declared, 54% with nothing declared**
-([sct-2026-08-19](../../gauntlet/results/sct-2026-08-19.md)).
+## 3. Division rounds toward zero
 
-**Why not trap by default.** Three reasons, and the first is decisive.
-[checkcost-2026-08-19](../../gauntlet/results/checkcost-2026-08-19.md) measures the cost at
-**1.23× to 4.54×**, and a 4.54× regression for a program that asked for nothing breaches
-requirement 5. Second, when this was decided **JavaScript declared no checked form**, so trapping
-by default would have made the same program trap on three targets and go silently wrong on the
-fourth (it declares them since checked-2026-11-18). Third, it reverses a written ADR, and doing that accidentally is what
-[assessment-2026-08-20 §2](../assessment-2026-08-20.md) exists to record.
+−7 / 2 is −3 and 7 / −2 is −3, as on every host. The quotient that rounds down is `(a - a mod m) / m`, and for a power of two `a >> k`.
 
-**Why not promote to a bignum.** §1.
+## 4. The remainder takes the dividend's sign
 
-## 3. Division: rounding
+−7 % 2 is −1, so (a / b) · b + a % b = a. `mod` is the one in [0, m).
 
-Measured, `-7 / 2` and `7 / -2`:
-
-| | Go | JavaScript | Java | x86-64 |
-|---|---|---|---|---|
-| `-7 / 2` | −3 | −3 | −3 | **−3** |
-| `7 / -2` | −3 | −3 | −3 | **−3** |
-
-**Decision: truncation toward zero.** All four hosts agree, so this costs nothing anywhere.
-
-**Why not floor division**, which Python, Haskell's `div` and mathematics generally prefer, and
-which has the better property that the remainder is always non-negative? Because **no target does
-it**, so every division would need a correction — a comparison and an adjust — on all four hosts, to
-buy a convention that only matters for negative operands. Knuth prefers floored division in TAOCP
-and he is arguing about mathematics; we are arguing about four instruction sets that all made the
-other choice.
-
-If a program wants floored division it is four lines and it says so.
-
-## 4. Division: the sign of the remainder
-
-| | Go | JavaScript | Java | x86-64 |
-|---|---|---|---|---|
-| `-7 % 2` | −1 | −1 | −1 | **−1** |
-| `7 % -2` | 1 | 1 | 1 | **1** |
-
-**Decision: the remainder takes the sign of the dividend**, which is what truncation forces, and
-the identity holds on every target:
-
-```
-(a / b) * b + a % b  ==  a
-```
-
-Verified on Go, Java and x86. It is the same choice as C99, Java, Go and every mainstream
-instruction set, and it is not independent of §3 — pick truncation and this follows.
-
-## 4a. The quotient at the word's corner (plan item 8, quotient-2026-11-03)
+## 4a. The quotient at the word's corner
 
 **Theorem.** For b ≠ 0, |a / b| ≤ |a|, with equality iff |b| = 1; and |a % b| < |b|. *Proof*:
 |a / b| = ⌊|a| / |b|⌋ under truncation, and |a| / |b| ≤ |a| with equality iff |b| = 1; the remainder
@@ -386,10 +308,10 @@ is a − b·(a / b), of the dividend's sign and smaller than |b| (§4). ∎
 So on a word [−2ⁿ⁻¹, 2ⁿ⁻¹ − 1] a quotient leaves it at exactly one point, −2ⁿ⁻¹ / −1 = 2ⁿ⁻¹, and a
 remainder never does. On a symmetric word (JavaScript's ±(2⁵³ − 1)) neither leaves it.
 
-| −2⁶³ by −1 | Go | Java | x86-64 | LLVM |
-|---|---|---|---|---|
-| `/` (ℤ: 2⁶³) | −2⁶³ | −2⁶³ | #DE | `sdiv` undefined |
-| `%` (ℤ: 0) | 0 | 0 | **#DE** | `srem` undefined |
+| −2⁶³ by −1 | Go | the JVM | LLVM |
+|---|---|---|---|
+| `/` (ℤ: 2⁶³) | −2⁶³ | −2⁶³ | `sdiv` undefined |
+| `%` (ℤ: 0) | 0 | 0 | `srem` undefined |
 
 **Decision: `/` is decided like `+`** (§2, ADR 0019): the quotient's interval is computed exactly and
 the operation is refused unless it is proven inside the word, or trapped under `-checked` by the
@@ -398,290 +320,59 @@ truncating division is monotone in each argument, so its extremes are at the reg
 divisor straddling 0 is two regions, [lo, −1] and [1, hi] (b ≠ 0 is §5's obligation). A quotient is
 refused exactly when the facts allow a = −2⁶³ and b = −1. **`%` is not counted**, since it cannot
 leave the word; a target whose instruction is undefined or traps at the corner realizes it with −1
-as its own arm (a % −1 = 0), as windows' `lang.rem` does (and MASM's `irem` did, until it retired).
+as its own arm (a % −1 = 0), as windows' `lang.rem` does.
 
 The checked forms: Go's tests `b == −1 && a != 0 && a == −a` (−2⁶³ is the one nonzero x with
 x = −x in two's complement), the JVM's `Math.negateExact` at −1 (JDK 18's `Math.divideExact`,
-written for 17), and LLVM's arm at −1 is `0 − a` by `ssub.with.overflow`, a trap when it overflows
-(on MASM, until it retired, x86's `idiv` was its own: it raises #DE at the corner and nowhere else).
+written for 17), and LLVM's arm at −1 is `0 − a` by `ssub.with.overflow`, a trap when it overflows.
 
 ## 5. Division by zero
 
-**This is the sharpest divergence in the whole numeric story, and it does not go away.**
+A zero divisor is outside `/`, `%` and `mod`: `b != 0` is an obligation, and a program that does not establish it is refused, wherever it would have stopped or, on
+JavaScript, gone on with `Infinity`.
 
-| | Go | JavaScript | Java | x86-64 |
-|---|---|---|---|---|
-| `1 / 0` | panic | **`Infinity`** | `ArithmeticException` | #DE, process dies |
-| `1 % 0` | panic | **`NaN`** | `ArithmeticException` | #DE |
-
-Three targets stop the program. JavaScript **produces a number and keeps going**, and that number
-is not an integer.
-
-**Decision: a zero divisor is a precondition, not a behaviour.**
-
-```lisp
-(prim / ((a int) (b int)) int expr "%s / %s" pure (where (!= b 0)))
+```oro
+export fn share(total ∈ 0..999, n ∈ 0..9) (Int) { if n == 0 { 0 } else { total / n } }
 ```
 
-An undischarged obligation is **reported, never assumed** — the rule
-[refinements.md](refinements.md) already runs on. That means a program dividing by a variable gets
-a diagnostic until it proves the divisor non-zero, exactly as one indexing an array does.
+Its header may say it, `where n != 0` or `n ∈ 1..9`, and the caller then owes it.
 
-**Why not specify a value.** Because to specify one is to emulate it: JavaScript would need a
-branch on every division to trap, and the other three would need a branch to produce `Infinity` —
-which is not even representable in an `int`. Both directions pay everywhere for a case no correct
-program has.
+## 5a. There is one zero
 
-**Why not leave it undefined.** Because it is *checkable*, and the machinery to check it exists.
-`d ≠ 0` is a **disjunction** — `d < 0 ∨ d > 0` — and the fragment in `emit/linear.go` is
-conjunctions of linear inequalities. It is discharged by **case split**: prove either disjunct
-([types-direction.md §6.7](../types-direction.md)). That is cheap and complete for this shape.
+−1 / 2 is 0 on every target. JavaScript's own quotient is −0, printed as `-0`, so its realization adds 0, which maps −0 to 0 and every other number to itself. It shows only
+where the quotient is printed as it comes, which is what the differential case `negative-zero` prints.
 
-**And the JavaScript hazard is named rather than hidden.** On that target a division by zero is
-silently wrong, and no check we can afford will find it. A program that divides by a value it has
-not bounded is not portable to JavaScript, and covering should eventually say so.
+## 6. Integers and numbers
 
-## 5a. Negative zero, which is the divergence that was actually live
+`Int` is a subset of the language's numbers ([numbers.md](numbers.md)), so `n == 1.0` is asked in ℚ, where 1 and 1.0 are one number. **A double of the host's is a number with a
+rounding**: an integer enters F64 exactly within ±2⁵³, and what is computed of a double and an integer is rounded where the program says, `round(F64, a + x)`; unrounded
+it is refused. A number becomes an integer by `round(Int, x)`, whose mode may be given, defined for every number, there being no NaN and no infinity among them.
 
-§5's hazard turned out to be closed. This one was not, and it arrived with the fix for a different
-problem — JavaScript's `/` being float division, so the language's `/` lowers to `Math.trunc(a / b)`
-there.
+## 11. Constants
 
-| | Go | JavaScript | Java | x86-64 |
-|---|---|---|---|---|
-| `-1 / 2` | `0` | **`-0`** | `0` | `0` |
-| `-2 % 2` | `0` | **`-0`** | `0` | `0` |
+`2^62 + 2^62` is 2⁶³ while compiling as when run: closed arithmetic is ℤ's at every size, and a constant past the word is the host's integer, made once
+([ADR 0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)). A division by a constant 0 is not computed but refused where it is.
 
-Wherever the true result is zero and the dividend is negative, V8 yields negative zero — from
-`Math.trunc` and from `%` alike.
+## 12. Edge cases, and what each says
 
-**It hides almost everywhere**, which is what makes it dangerous rather than merely untidy:
-`-0 === 0` is true, `String(-0)` is `"0"`, and every arithmetic operation normalises it, so
-`-0 + 5` is `5`. The one thing that shows it is printing the value unmodified, where `console.log`
-gives `-0`. **The same program printed `0` on three targets and `-0` on one.**
+Each answer is the compiler's, asked 2026-12-12.
 
-**Decision: normalise at the target, with `+ 0`.** `targets/js` declares
-
-```lisp
-(prim idiv ((a any) (b any)) any expr "(Math.trunc(%s / %s) + 0)" pure (where (!= b 0)))
-(prim irem ((a any) (b any)) any expr "((%s %% %s) + 0)"          pure (where (!= b 0)))
-```
-
-`+ 0` maps `-0` to `0` and is the identity on every other value, negatives included — `-1 + 0` is
-`-1`. One addition, no branch, and it is exact for every integer in the window.
-
-The host's own `js./` and `js.%` are left alone: a program that names them has chosen JavaScript and
-should get JavaScript. It is the LANGUAGE's `/` and `%` that must agree on four hosts.
-
-**The differential case has to print the value raw**, and that is the part worth keeping: a case
-that folded the quotient into a larger answer would pass with the bug present, because the addition
-would normalise the sign away. `gauntlet/differential/cases/negative-zero.oro` returns the division
-itself, and it fails with the `+ 0` removed.
-
-## 6. Comparing an `int` with an `f64`
-
-| | Go | JavaScript | Java | x86-64 |
-|---|---|---|---|---|
-| `1 == 1.0` | does not compile | **`true`** | does not compile (needs a cast) | different registers |
-
-**Decision: refused. There is no mixed comparison and no implicit conversion.**
-
-The checker already enforces it — `int` and `f64` are distinct type names and `(== 1 1.0)` is a
-type error — and this specification is confirming that rather than changing it.
-
-**Why not allow it, since JavaScript does?** Because JavaScript is the *only* target that can, and
-allowing it would mean a portable name whose meaning on three of four targets is "will not compile".
-That is not a portability claim, it is a compile error waiting for a change of target.
-
-**Why not insert a conversion.** Because the conversion is §7 or §8, and §8 has a precondition. An
-implicit conversion would hide a precondition, which is the one thing
-[data-model.md §0](data-model.md) forbids.
-
-## 7. `int` → `f64`
-
-| | Go | JavaScript | Java | x86-64 |
-|---|---|---|---|---|
-| `2⁵³−1` round-trips exactly | **yes** | **yes** | **yes** | yes |
-
-**Decision: total and exact for every portable `int`. It needs no precondition.**
-
-This is the window paying for itself somewhere nobody chose it for. 2⁵³ is where a binary64 stops
-representing consecutive integers, and the portable range was set to JavaScript's number type —
-so **the range of a portable `int` is exactly the range in which `int → f64` is lossless.** The
-constraint that looked like a concession to the weakest host turns out to make the one conversion
-everybody needs free and total on all four.
-
-## 8. `f64` → `int`
-
-Measured, and this is where the hosts fall apart:
-
-| | Go | JavaScript | Java | x86-64 |
-|---|---|---|---|---|
-| `1.9` | 1 | 1 | 1 | 1 |
-| `-1.9` | −1 | −1 | −1 | −1 |
-| `NaN` | **−9223372036854775808** | **`NaN`** | **0** | 0x8000…0 |
-| `1e300` | **−9223372036854775808** | **`1e300`** | **9223372036854775807** | 0x8000…0 |
-
-Three hosts, three answers, and JavaScript does not return an integer at all.
-
-**Decision: truncation toward zero, with a precondition that the value is finite and inside the
-window.**
-
-```lisp
-(prim int-of-f64 ((x f64)) int expr "int64(%s)" pure
-  (where (and (<= -9007199254740991.0 x) (<= x 9007199254740991.0))))
-```
-
-In the domain, all four agree exactly. Outside it, they disagree three ways and the specification
-claims nothing.
-
-**Why not clamp**, as Java does? Because Go and x86 do not, so clamping costs two comparisons and a
-select on the two targets that are fastest at everything else — to make a wrong answer uniform
-rather than to prevent one.
-
-**Why not define NaN as zero**, as Java does? Same reason, and worse: it makes a *type error*
-silently produce a plausible number.
-
-## 9. Equality
-
-**Decision:**
-
-- On `int`, equality is mathematical equality. All four hosts agree inside the window; outside it
-  the values are not portable anyway (§2).
-- On `f64`, equality is **IEEE-754** — because every host's `==` is. So `NaN == NaN` is false, float
-  equality is not reflexive and not an equivalence relation, and any refinement mentioning it falls
-  outside the decidable fragment: an opaque atom, matched by name or refused (refinements.md §3a). That is already recorded in
-  [ADR 0012](../decisions/0012-portable-integer-range.md) and is restated here because it is a
-  consequence people forget.
-- **Never between the two** (§6).
-
-## 10. Ordering
-
-**Decision: `int` is totally ordered; `f64` is not.**
-
-IEEE-754 comparison is a partial order — `NaN` is unordered with everything including itself, so
-exactly one of `a < b`, `a == b`, `a > b` is *not* guaranteed to hold. Every host is like this and
-nothing can be done about it cheaply.
-
-The practical consequence, and the reason this is worth writing down: **a sort or a `min`/`max`
-over `f64` has no portable meaning in the presence of NaN**, and any such library must say what it
-does. On `int` there is no such problem and none of this applies.
-
-## 11. Constant folding
-
-**Superseded by [ADR 0156](../decisions/0156-an-integer-constant-is-an-element-of-z.md)** (intconst-2026-11-22): an
-integer constant is an element of ℤ, folded exactly at every size, a value past the word its numeral,
-not left alone outside the window as below. The section is kept as the specification first built (stale line corrected 2026-11-24, not-built.md §6).
-
-**Decision: fold when every operand is a literal AND the result is inside the window. Otherwise
-leave the term alone.**
-
-The condition is what makes it sound, and it is exactly
-[ADR 0009](../decisions/0009-staging-preserves-results.md)'s rule applied to integers:
-
-> Staging must not change an answer.
-
-Inside the window, arbitrary-precision arithmetic and every target's machine arithmetic agree
-exactly — that is what the window *means*. Outside it they do not: folding `2⁶² + 2⁶²` at arbitrary
-precision gives 2⁶³ where an `int64` wraps, which is `0.1 + 0.2` in integer clothing and is the bug
-ADR 0009 exists to prevent.
-
-**The target must declare which primitive is which operation.** The language has no arithmetic;
-`go.+` means *Go's* `+`, and only the target knows that. So folding is opt-in per primitive, the
-way `checked` is:
-
-```lisp
-(prim + (int int) int expr "%s + %s" pure (fold add) (checked add-exact))
-```
-
-**Why not fold by name.** `emit/linear.go` already maps `+` → `add` for the decision procedure, and
-that is a heuristic which is fine for an *analysis* — being wrong makes it prove less. Folding is
-not an analysis; being wrong changes the answer. A heuristic must not be load-bearing for
-correctness.
-
-**Why bother.** Because it is visible in emitted code today. A three-layer byte-accessor library
-fuses to one expression and leaves this behind:
-
-```go
-var i int = (0 + 2)
-return (((((b[0]) << 8) | (b[(0 + 1)])) << 16) | (((b[i]) << 8) | (b[(i + 1)])))
-```
-
-Go's compiler folds `0 + 1`; the windows target has nothing that will. And the unfolded `(0 + 2)`
-is not *duplicable*, so call-by-need bound it to a name — a `let` that exists only because a
-constant was not a constant.
-
-**And it does not contradict "no primitive is ever evaluated"** as much as it looks. That rule
-([state.md §3](state.md)) is about the *language* not knowing arithmetic, and it still will not:
-folding happens only where a target has declared what its primitive means, which is the same
-mechanism as every other thing a target declares.
-
----
-
-## 12. The three questions
-
-[state.md §6](state.md) demands these of every addition.
-
-**1. What does it mean, independently of any target?** An `int` is a mathematical integer.
-Arithmetic is exact within ±(2⁵³−1). Division truncates toward zero and the remainder takes the
-dividend's sign. `int → f64` is exact; `f64 → int` truncates within a precondition. Equality and
-ordering on `int` are mathematical and total; on `f64` they are IEEE's.
-
-**2. What does each target do with it, and do they agree?** Measured throughout. They agree on
-everything in the window: arithmetic, division rounding, remainder sign, `int → f64`, and
-truncation of an in-domain float.
-
-**3. If they disagree, is the disagreement observable?** Yes, in exactly three places, and each is
-handled by refusing to claim rather than by emulating:
-
-| | handled by |
+| written | answer |
 |---|---|
-| outside the window | no portable claim; `-checked` reports it at run time (§2) |
-| division by zero | a precondition, and a named JavaScript hazard (§5) |
-| `f64 → int` out of domain | a precondition (§8) |
+| `x + 1`, x in the whole word, answered in the word | *"the body does not establish … its result is [-9223372036854775807, 9223372036854775808]"* |
+| the same answered as `Int` | accepted: the host's integer |
+| `a / b`, b in −9..9 | *"`/` requires b != 0, which does not follow here"* |
+| `a / b`, a in the whole word and b ≠ 0, answered in the word | refused: −2⁶³ / −1 is 2⁶³ (§4a) |
+| `1 << a`, a any integer | *"`<<` requires a >= 0"* |
+| `a mod 0` | *"mod requires m > 0, which is false, with m = 0"* |
+| `a ^ n`, n in −1..9 | *"`^` requires n >= 0"* |
+| `a ∈ 9..0` | *"the set 9..0 is empty"* |
+| `a + x`, x a double | *"a number of N made from doubles and not rounded"*: round it |
+| `a ∈ Int` at an entry point on windows | refused: its callers are C's, and C has no integer of any size |
 
-Strings passed this test "only by having almost no operations". Integers pass it by having a
-**window**, and by turning the three edges into obligations the compiler can check.
+## 13. Not built
 
-## 13. What this specification asks to be built
-
-In order, and none of it is a language change:
-
-1. ~~**The `!=` discharge**~~ — **built**. A disequality is a two-case split against the fragment
-   that already existed. Writing it found two further gaps, both of which had been silently costing
-   the checker everything on the native targets: **a plain `if` did not assume its guard at all**
-   (only a loop's clause chain did), and **`negate` did not resolve a target's own spelling**, so
-   `go.<` negated to nothing and the second half of Hoare logic never fired where programs live.
-2. ~~**`(where …)` on division**~~ — **built**, on all four native targets. `(if (== b 0) 0 (/ a b))`
-   discharges; `(/ a b)` with nothing known is refused. **`f64 → int` is not yet declared.**
-3. ~~**`(fold OP)`**, per §11~~ — **built**, and it needed the operators to be
-   the LANGUAGE's first. Folding `go.+` would have meant assuming one host's
-   semantics; `+` has semantics this document verified on all four. **A fold
-   is an equation of ℤ at every size** (ADR 0156, 2026-11-22): a result past
-   the word is the integer it is, written as its numeral past `int64`, since
-   every target computes ℤ (ADR 0026, 0150); the window this item once kept,
-   ADR 0009's, held the compiler's carrier for the language's meaning.
-   Division by zero is **not** folded: it is a precondition, so the decision
-   refuses it with the call site rather than the compiler panicking.
-4. ~~**Covering for the JavaScript division hazard**~~ — **already closed, and more strongly than
-   this asked for.** It wanted a program dividing by an unbounded value to be *told it is not
-   portable* on JavaScript. What actually happens is that the program is **refused on every
-   target**, because the precondition is discharged at the call site and an unproven one is an
-   error rather than a note. Verified across the boundary:
-
-   | what is known about `n` in `(/ a n)` | |
-   |---|---|
-   | nothing | **refused** — *"`/` requires `(!= n 0)`, which does not follow"* |
-   | `(where (<= 0 n))` | **refused** — `n` may still be 0, which is the right answer |
-   | `(where (< 0 n))` | accepted |
-   | `(where (!= n 0))` | accepted |
-   | `(if (= n 0) 0 (/ a n))` | accepted — the guard discharges it |
-
-   So `1 / 0` cannot reach a backend, and JavaScript's `Infinity` is unreachable rather than
-   merely reported. Portability does not need computing here because the divergent state is one
-   the program has already been refused for being able to enter.
-
-5. ~~**Negative zero on JavaScript**~~ — **found and closed 2026-08-31**, §5a.
-
-What it does **not** ask for: a bignum, a second integer type, fixed-width types, or any change to
-the reader, the reducer, or the term language.
+- The bits above the word on fixed limbs.
+- A shift by a count of any size: `k ∈ Nat`, whose own set is past the word, is refused where `k ∈ 0..` a bound is not.
+- A value proven in U and held in ℤ brought down to the unsigned word.
+- A table inside a table of integers of any size on windows (§1d).

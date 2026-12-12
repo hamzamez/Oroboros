@@ -1,16 +1,10 @@
 # Abstract Oroboros
 
-Status: **decided; steps 1a, 1b and 1c built** ([abstract1-2026-10-11](../../gauntlet/results/abstract1-2026-10-11.md):
-the computation's terms, `core/abs.go`, `core/mu.go`, `core/desugar.go`;
-[abstract1b-2026-10-11](../../gauntlet/results/abstract1b-2026-10-11.md): program declarations, `core/decl.go`,
-with [ADR 0051](../decisions/0051-a-definition-is-a-named-lambda.md)'s definition as a named λ;
-[abstract1c-2026-10-11](../../gauntlet/results/abstract1c-2026-10-11.md): target files' declarations as
-definitions with a host body, usage as modes, `emit/hostdef.go`).
-Written 2026-10-10 on hamza's request ("specify. always mathematical
-and algebraic"); [ADR 0050](../decisions/0050-the-abstract-syntax-fits-the-semantics.md) decides it
-with [fit-research.md](../fit-research.md) §7 decisions 1–6, as recommended. The surface notation is
-not decided (syntax-research.md), and §9.4's spellings are illustrations. The semantics is the language's as it stands,
-ADR 0049's included. Only the presentation is new, except where §11 names a change.
+Status: the trees and D are built (`core/abs.go`, `core/decl.go`, `core/desugar.go`), relevance is read off the trees (`core/usage.go`), and ε and 𝒪 are the
+evaluator's, which makes each claim a statement where it stands ([eval.md](eval.md) §5). Decided by
+[ADR 0050](../decisions/0050-the-abstract-syntax-fits-the-semantics.md) with [fit-research.md](../fit-research.md). The surface is J ([j.md](j.md)), one rendering of these trees
+(§9). Brought up to date 2026-12-12: the two sample notations of §9.4 and the map from the notation J replaced, §10, are in git at 5982cfeb. A core term is written as the compiler writes
+it, `(if c a b)`, since D's image is core terms.
 
 The language is specified here as an algebra of trees, with no notation. A notation (§9) is a
 printer and a parser of these trees, and each meaning (§5–§8) is a homomorphism out of them.
@@ -21,20 +15,19 @@ printer and a parser of these trees, and each meaning (§5–§8) is a homomorph
    sorts, thirteen primitive constructors of expressions, six derived ones, each with its defining
    equation, and three kinds of binder.
 2. **Well-formedness is eleven syntactic conditions** (§3), decidable in one pass. Several rules that
-   today's compiler enforces by walkers are here the sort discipline itself, among them the tail rule
+   a compiler would enforce by walkers are here the sort discipline itself, among them the tail rule
    (ADR 0015) and the claim-only forms.
 3. **Four meanings, each defined by structural recursion, so each is the unique homomorphism with its
    clauses:**
    - erasure ε, which removes the logic (§5);
-   - desugaring D, into today's core (§6);
+   - desugaring D, into the core (§6);
    - obligations 𝒪, which hand the logic its sequents (§7);
    - usage 𝒰 and effects 𝓔, the modalities (§8).
 4. **The meaning of a program is ⟦D(ε(P))⟧**, the atom's reduction of its erased desugaring. So the
    logic is inert by construction (Theorem E), and ADR 0009's staging law for claims is a definition,
    not a property to maintain.
 5. **A notation is a rendering** (§9): a parser and a printer satisfying two round-trip laws, with
-   comments attached to positions. Today's notation is not a rendering but maps into this algebra by μ
-   (§10). The build check is that μ followed by D reproduces today's reader byte for byte.
+   comments attached to positions. J is one.
 
 ## 1. Preliminaries
 
@@ -84,7 +77,7 @@ spellings of one name.
 
 Everything else is a **name applied to arguments**: integer arithmetic and comparison, `=`, `tuple`,
 a variant's constructors (generated definitions, sums.md §3), `array`, `table`, `len`, `alloc`, a
-buffer's threaded store `store` (today's three-argument `set`), `map`, `insert`, `keys`, `concat`, `string-of`, `abandon`, `ignore`. On the logic's
+buffer's threaded store `store`, `map`, `insert`, `keys`, `concat`, `string-of`, `abandon`, `ignore`. On the logic's
 side, the set operations are names too: `int`, `f64`, `bool`, `string`, ranges, ∪ ∩ ∖, the set former
 `set(…)`, ×, `Array` (ADR 0059; `Seq` until then), `Map`, `option`, `subsets`. These are constants of a first-order signature Σ₀ that
 the language owns and injects into every target (state.md §1), plus the names a program or a target
@@ -131,15 +124,9 @@ Bind ::= p = e            definitional:  p denotes e's value           (let; a l
        | f ∈ λ(b̄; r; φ; ψ)  ranging over operators: f ∈ Π(P). R, a claim used as a set (ADR 0053)
 ```
 
-> **Amended by [ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), built** (storeorder-2026-10-15, with J) (stale line corrected 2026-11-24, not-built.md §6).
-> A buffer is a **state** binder whose value is a table, `b := table(n; f)`, written in program order:
-> `assign(b[i]; e)` writes an element, `assign(b; e)` the whole value. A definitional binder holding a
-> table is an immutable table. `linear` is written only on a ranging binder, a parameter, where it is
-> a borrow passed by reference. Linearity through a body follows from R0–R4: a buffer's value is fresh,
-> it is named only by its binder, a call borrows it and is never handed it twice, no closure over it
-> survives its scope, and the scope's value freezes it. Σ₀'s `store` leaves the source signature and
-> stays in Λ⁺ as D's image. This section, §2.4 and §9.4's `local` and store rows are rewritten when the
-> surface is built.
+A buffer is a **state** binder whose value is a table ([ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md)), `b := table(n; f)`, written in
+program order: `assign(b[i]; e)` an element, `assign(b; e)` the whole. A definitional binder holding a table is a table that never changes. `linear` is written on a ranging binder
+alone, a parameter, where it is a borrow. A buffer's value is used once because it is fresh, is named only by its binder, is lent and never handed over, and is frozen at its scope's end.
 
 **Modes** μ (fit-research §3.2, decision 2, ADR 0050):
 
@@ -159,15 +146,14 @@ translation (§6) and are kept.
 ```
 Pat ::= _                 wildcard
       | x                 a name
-      | k                 a literal, k ∈ ℤ ∪ 𝔹 (match.md §2: no float or string patterns)
+      | k                 a literal, k ∈ ℤ ∪ 𝔹 ∪ Σ* (ADR 0162; a number with a fraction is compared by a guard)
       | c(p̄)              a constructor of a declared variant
       | tuple(p̄)          a product
       | x ∈ S             a set test that binds x at S's sort: occurrence typing (settypes §2.2)
 ```
 
 bv(p) is the set of names a pattern binds. A pattern is **irrefutable** if it is `_`, a name, or a
-tuple of irrefutable patterns. A constructor pattern's sub-patterns are names or `_` today (sums.md),
-and §12 names nesting as an extension.
+tuple of irrefutable patterns. Patterns nest at any depth (ADR 0162).
 
 ### 2.4 Expressions
 
@@ -179,15 +165,15 @@ The thirteen primitive operators, with arities written as in §1.1, and a name f
 | **lam**(b̄; r; φ; ψ; e) | (Bind*. (Bind. (Formula, Formula, Expr))) → Expr | the λ; its binders are ranging, with an optional set and mode, and it carries what it claims: the result binder r with its set, a precondition φ and a postcondition ψ (ADR 0051). The binders are a telescope: bᵢ's names are bound in the sets of bᵢ₊₁ … (ADR 0062). Static: erased by staging (closures-direction.md) |
 | **app**(e; ā) | (Expr, Arg*) → Expr | application, of a definition, a host name, a λ, or an owned name |
 | **index**(e; e′) | (Expr, Expr) → Expr | a table's or map's application to a point (fit-research §3.8, decision 6, ADR 0050) |
-| **let**(b̄; e) | (Bind*. Expr) → Expr | definitional binders, sequential: bᵢ's names are bound in bᵢ₊₁ … and in e. ADR 0054 (built with J): `let` and `local` are one scope, scope(b̄; e), whose binders are definitional or state, each by its operator; a scope is the free monoid of binder words acting on expressions |
+| **let**(b̄; e) | (Bind*. Expr) → Expr | definitional binders, sequential: bᵢ's names are bound in bᵢ₊₁ … and in e. ADR 0054: `let` and `local` are one scope, scope(b̄; e), whose binders are definitional or state, each by its operator; a scope is the free monoid of binder words acting on expressions |
 | **case**(e; ā) | (Expr, Arm*) → Expr | choice: the first arm whose pattern matches e's value and whose guard holds |
 | **loop**(s̄; I; ā) | (Bind*. (Formula, Arm*)) → Expr | iteration: definitional binders s̄, bound at entry by their initializers and at each again by its arguments, by application (ADR 0055); invariant I; arms with Tail bodies (ADR 0015) |
-| **local**(b̄; e) | (Bind*. Expr) → Expr | local state: buffer binders (definitional, linear) and cell binders (state); ADR 0047. ADR 0052 (built): both are state binders, a buffer the one whose value is a fresh table. ADR 0054 (not built): merged into `let`'s scope |
+| **local**(b̄; e) | (Bind*. Expr) → Expr | local state: buffer binders (definitional, linear) and cell binders (state); ADR 0047. ADR 0052 (built): both are state binders, a buffer the one whose value is a fresh table. ADR 0054: one scope with `let`'s |
 | **assign**(x; e) | (𝒩, Expr) → Expr | a cell's write in program order; value the unit (local.md §3) |
 | **compr**(p ∈ S; φ) | (Expr, Pat. Formula) → Expr | the set {p ∈ S : φ}, a static value: separation |
 | **image**(p̄ ∈ S̄; e) | (Expr*, Pat*. Expr) → Expr | the set {e : p̄ ∈ S̄}, a static value: replacement (ADR 0061) |
 | **mem**(e; S) | (Expr, Expr) → Expr | membership as a test, where S is decidable at run time (W6) |
-| **the**(S; e) | (Expr, Expr) → Expr | a claim: e's value lies in S; the value is e's. Not in the surface (ADR 0062): μ's image of today's `(the S e)`; a notation states it as a binder's set |
+| **the**(S; e) | (Expr, Expr) → Expr | a claim: e's value lies in S; the value is e's. J states it as a binder's set, `x ∈ S = e` (ADR 0062) |
 | **assert**(φ; e) | (Formula, Expr) → Expr | a claim: φ holds here, then e (settypes §6.3) |
 
 ```
@@ -197,7 +183,7 @@ Arm ::= p ⟨if φ⟩ → body                  body : Expr in case, Tail in loo
 ```
 
 In a loop, an arm's pattern is matched against the tuple of the state variables. A pattern of `_`s
-is today's guarded clause, and any other pattern is `match` (match.md: a match is a loop whose
+is a guarded clause, and any other is a match on the state (a match is a loop whose
 scrutinees are its variables). So **`match` is not an operator. It is a loop whose arms have
 patterns.**
 
@@ -246,9 +232,9 @@ Module ::= module(path; decl*) | use(path; alias?) | export(f̄) | provides(targ
   definitional binders. **A function's definition is a named λ, and the λ carries its claims**
   (ADR 0051, D1): its binders' sets, the result binder r with its set U, φ and ψ. A constant is a name
   bound to any other value (def.md §4). The binders' names and r are bound in φ, ψ and body. φ is the
-  precondition, a comprehension over the parameter tuple: today's `where` and `requires`. U and ψ are
-  the result's set and the postcondition, a comprehension over the result: today's result type and
-  `ensures`. **The tree keeps a set per binder; the meaning is two sets** (D2), P = {x̄ ∈ S̄ : φ} and
+  precondition, a comprehension over the parameter tuple: J's `where`. U and ψ are
+  the result's set and the postcondition, a comprehension over the result: J's result set and
+  `ensure`. **The tree keeps a set per binder; the meaning is two sets** (D2), P = {x̄ ∈ S̄ : φ} and
   R = {r ∈ U : ψ}, since ρ chooses each value's representation from its own set and ADR 0028 checks a
   parameter's set on its argument. **The result binder's pattern may be a tuple** (D3),
   `tuple(q, r) ∈ int × int`, which names several results. So a λ with its claims states one
@@ -319,7 +305,7 @@ environment of resolution (ADR 0011).
 | **W3** | **the tail rule**: `again` occurs only as a Tail of the nearest enclosing loop's arm, with \|ā\| = \|s̄\|, and no λ lies between them | iteration.md; four walkers |
 | **W4** | **a loop is total**: its last arm's pattern is irrefutable and its guard is absent (`else`, iteration.md §2) | the reader |
 | **W5** | **a cell is written in its scope**: assign(x; e) has x a state binder of an enclosing local (ADR 0054: of an enclosing scope); a λ between them is an elimination's, a let's or an arm's, or is marked for the reducer's decision on a normal form (local.md §3, `#elim`) | the cell translation |
-| **W6** | **the logic stays in the logic**: a Formula-only operator (∀, ∃, ≐ off ℤ, a spec's call) occurs only in a claim position: a binder's set, φ, U, ψ, the, assert, an invariant, a lemma; mem(e; S) and compr in a computation need S's membership decidable at run time | new |
+| **W6** | **the logic stays in the logic**: a Formula-only operator (∀, ∃, ≐ off ℤ, a spec's call) occurs only in a claim position: a binder's set, φ, U, ψ, the, assert, an invariant, a lemma; mem(e; S) and compr in a computation need S's membership decidable at run time | [claims.md](claims.md) |
 | **W7** | **modes where they mean something**: `inout` on a host def's or a program def's parameter (ADR 0133 item 6, ADR 0135), `out` only on a host def's; out(S) and a cell only as arguments at such a parameter; `linear` only on a ranging binder of a def or λ; a claim as a binder's set only on a host def's parameter, or as a named claim's value | local.md §5–6, ADR 0020, ADR 0053 |
 | **W8** | **no recursion**: the dependency graph of defs is acyclic (ADR 0014); a spec may refer to itself and to other specs, and a lemma's steps to itself and to other lemmas, and each owes a well-foundedness obligation (§7) | the front end |
 | **W9** | **stratification**: a binder's set is a set of values or a set of sets of values, never higher; no set contains a set of its own level. Beside them, not above: a claim whose binders range over sets of values, meaning a set of operators (ADR 0053) | new (ADR 0049 §5: no Type : Type) |
@@ -331,13 +317,13 @@ builds trees of these sorts cannot produce a violation. **Today they are enforce
 "one that misses a form is unsound, not imprecise" (CLAUDE.md). This is the main structural gain of
 the abstract syntax (fit-research §3.10).
 
-**Built (step 1a): the walkers are deleted.** In a reader that builds trees bottom-up, as today's
+**No walker enforces it.** In a reader that builds trees bottom-up, as ours
 reads, an `again` is built before the form around it is known. So a constructor that needs an Expr
 where it receives a Tail *demotes* it to the free name `again` applied, and marks the tree stray; a
 loop refuses a stray clause body. Within a loop the sort decides, and outside every loop a demoted
 `again` is the unbound name it is.
 
-**A λ applied by hand is no binding** (ADR 0051, D5, refused since step 1b): `((fn (x) (again x)) e)`
+**A λ applied by hand is no binding** (ADR 0051, D5, refused): `((fn (x) (again x)) e)`
 puts a λ between a loop and its jump. Today's walker accepted it, because it could not tell it from the
 redex a `let` reads as; in the tree `let` is its own operator, and `let` is how a jump is bound.
 
@@ -393,19 +379,19 @@ which by ADR 0049 §1 changes no answer.
 
 ## 6. Desugaring
 
-D : A → Λ⁺ maps into **today's core**: the atom (seven term kinds, state.md §1) extended with the
+D : A → Λ⁺ maps into **the core**: the atom (seven term kinds, state.md §1) extended with the
 forms `Load` still expands. These are `case`, `try` and `expect` (sums.md §3, errors.md §5, §8); the
 cell form `#cell` and the state-passing translation S⟦·⟧ (local.md §3); `build` and `build-map`
 (tables.md §2.4, maps.md); and the variadic, `spread` and `out` rewrites (variadic.md, local.md §6).
 Choosing Λ⁺ and not the bare atom makes D the reader's output, so every later stage stays as it is.
 
 **D carries claims; ε is applied after the logic has read them** (corrected 2026-10-11, abstract1). A
-claim operator maps to today's mark: `the(S; e)` to `(the S e)`, which the checker reads
-(`emit.KeepSortAscriptions`) and emission erases, and a definition's claims to its `sig` (step 1b).
+claim operator maps to the core's mark: `the(S; e)` to `(the S e)`, which the evaluator
+reads as a statement, and a definition's claims to its `sig`.
 This is ADR 0037's pattern, obligations in the residual. Theorem E is unchanged: every mark is erased
 before a file is printed, so the printed program is D(ε(P))'s.
 
-D is the homomorphism with these clauses (⌜S⌝ is S in today's type spelling, §10):
+D is the homomorphism with these clauses (⌜S⌝ is S in the core's spelling):
 
 ```
 D(x) = x        D(k) = k
@@ -423,7 +409,7 @@ D(case(e; ā))                = let s = D(e) in T(s; ā)        otherwise, a dec
     T(s; p if φ → b, ā′)     = (if ⌈p⌉ₛ ∧ φ then b else T(s; ā′))   first match
     T(s; )                   = unreachable by exhaustiveness (§7)
     ⌈_⌉ₛ = ⌈x⌉ₛ = true,  ⌈k⌉ₛ = (= s k),  ⌈true⌉ₛ = s,  ⌈false⌉ₛ = (not s),
-    ⌈x ∈ S⌉ₛ = the tag test of S's sort (settypes §6.4; not built)
+    ⌈x ∈ S⌉ₛ = S's characteristic function, S a set of integers (ADR 0162)
 
 D(loop(x̄ = z̄; _; ā))         = (loop (fn (x̄) C(ā)) z̄)       ā with only _ patterns
     C(_ if φ → t, ā′)        = (if φ D(t) C(ā′))       C(_ → t) = D(t)
@@ -440,7 +426,7 @@ D(expect(s(x̄); e; w; b))     = (expect (s x̄) D(e) D(w) D(b))
 D(derived o)                 = D(its definition, §2.7), except if, which is (if D(c) D(a) D(b))
 ```
 
-Host definitions go to today's target-file form, with modes read back into today's type formers:
+Host definitions go to the core's target form, with modes read back into its type formers:
 
 ```
 D(def(f; b̄; …; host(kind; τ; cl)))  = (sig f (D(b₁) …) ⌜U⌝ markers (host kind τ cl…))
@@ -460,10 +446,8 @@ conditional's laws (booleans.md: `(if (not c) a b)` is built as `(if c b a)`, an
 `(if true a b) → a`). For try and expect, by errors.md §5 and §8's expansions, which are Load's. For
 the connectives, by booleans.md §4.2. ∎
 
-**Theorem D3 (conservativity over today's language), the build check.** For every program t of the
-corpus, D(ε(μ(t))) ≡_α read_T(t), where μ is §10's map from today's notation and read_T is today's
-reader. **It is not proven here. It is the test of the first build step** (§13): implement μ and D,
-and require `cmd/check` byte-identical on every emitted file, refusal and proof count.
+**D's image is checked by what reads it**: every program of the corpus is compiled from its tree, and a definition read back from its core term prints the J it came from
+(`TestShowTermReadsBackToItsTerm`).
 
 ## 7. Obligations
 
@@ -472,8 +456,7 @@ by the procedures of settypes §5 or the program is refused (ADR 0049 §2). 𝒪
 generator in the tradition of Floyd ("Assigning meanings to programs", 1967), Hoare (1969) and
 Dijkstra's weakest preconditions (1975), presented as one clause per operator. Γ grows along a path
 with the facts each binder and test establishes. 𝓕(e) denotes the strongest set the decided fragment
-states for e's value: today's interval and refinement facts, and Presburger once ADR 0049's checker
-is built.
+states for e's value: the intervals of the IR, and Presburger's.
 
 ```
 𝒪(lam(x̄ ∈ S̄; r ∈ U; φ; ψ; e))
@@ -641,7 +624,7 @@ c = (a, g) with g : Pos(a) → Gap*, Pos(a) the positions of a's subtrees. The m
 and abs_R(a, g) = a forgets the decoration. **A gap never changes the abstract tree**: abs_R ignores g
 by definition. That is ADR 0024's principle ("a comment never carries meaning") as a property of
 abs_R, so it needs no grammar rule to protect it. Today it is protected by refusing `#;`, because
-today's forms are told apart by parity (fit-research §3.6).
+a notation whose forms are told apart by parity cannot have it (fit-research §3.6).
 
 ### 9.2 Translation between renderings
 
@@ -660,79 +643,42 @@ before is that they rewrote text, not decorated trees.
 
 ### 9.3 Spelling
 
-Each rendering has an injective spelling σ_R : 𝒩 → Identifiers_R per program. For example, M′ maps
+Each rendering has an injective spelling σ_R : 𝒩 → Identifiers_R per program. J maps
 `-` to `_`, because `-` is subtraction there. A program whose spelling collides in R
 (`best-name` and `best_name` both present) is not printable in R, and the translator refuses it,
 naming the pair.
 
-### 9.4 Two renderings
+### 9.4 J
 
-T′ (fitted prefix) and M′ (fitted mathematics), from fit-research §5. Each row is one operator.
-print_R is the second or third column, and parse_R its inverse.
+| operator | J |
+|---|---|
+| lam(x ∈ S, y; e) | `fn(x ∈ S, y) { e }` |
+| app(f; a, b) | `f(a, b)` |
+| index(t; i) | `t[i]` |
+| let(x = e, tuple(a, b) = e′; e″) | `{ x = e; (a, b) = e′; e″ }` |
+| case(e; c(x) → a, _ → b) | `case e { 'c(x) -> a; _ -> b }` |
+| an arm's guard | `'c(x) if φ -> a` |
+| cond(φ → a, else → b) | `case { φ -> a; else -> b }` |
+| loop(i = 0, s = 0; I; φ → t, _ → t′) | `loop i = 0, s = 0 invariant I { φ -> t; else -> t′ }` |
+| again(a, b) | `again(a, b)` |
+| local(b := table(n; f), x := 0; e) | `{ var b := array { f(k) : k ∈ 0..n-1 }; var x := 0; e }` |
+| assign(x; e) | `x := e`, `b[i] := e` |
+| compr(x ∈ S; φ) | `set { x ∈ S : φ }` |
+| mem(e; S) | `e ∈ S` |
+| the(S; e) | `x ∈ S = e`, a binder's set |
+| assert(φ; e) | `{ assert φ; e }` |
+| def(f; x ∈ S; φ; r ∈ U; ψ; e) | `fn f(x ∈ S) (r ∈ U) where φ ensure ψ { e }` |
+| try, expect | `try 'c(x) = e { b }`, `expect 'c(x) = e else "why"` |
+| the modes | `b ∈ Array(S) linear`, `x ∈ S inout`, `out S` |
+| ∀ x ∈ S. φ | `∀ x ∈ S : φ` |
+| a tag | `'c`, a symbol no binder binds (data.md §2.1) |
 
-| operator | T′ | M′ |
-|---|---|---|
-| lam(x ∈ S, y; e) | `(fn ((x S) y) e)` | `λ x ∈ S, y : e` |
-| app(f; a, b) | `(f a b)` | `f(a, b)` |
-| index(t; i) | `(at t i)` | `t[i]` |
-| let(x = e, tuple(a, b) = e′; e″) | `(let ((x e) ((tuple a b) e′)) e″)` | `LET x == e, ⟨a, b⟩ == e′ IN e″` |
-| case(e; c(x) → a, _ → b) | `(case e ((c x) → a) (_ → b))` | `CASE e OF c(x) → a [] OTHER → b` |
-| case arm with guard | `((c x) if φ → a)` | `c(x) ∧ φ → a` |
-| loop(i = 0, s = 0; I; _ if φ → t, _ → t′) | `(loop ((i 0) (s 0)) (invariant I) (φ → t) (else → t′))` | `LOOP i == 0, s == 0 INVARIANT I : φ → t [] OTHER → t′` |
-| again(a, b) | `(again a b)` | `AGAIN(a, b)` |
-| local(b =₁ table(n; f), x := 0; e) | `(local ((b (table n f)) (x := 0)) e)` | `LOCAL b == [i ∈ 0..n-1 ↦ f(i)], x := 0 IN e` |
-| assign(x; e) | `(set! x e)` | `x := e` |
-| compr(x ∈ S; φ) | `(where (x S) φ)` | `{x ∈ S : φ}` |
-| mem(e; S) | `(in e S)` | `e ∈ S` |
-| the(S; e) | `(the S e)` | `(e ∈ S)` as an annotation, `e ∷ S` |
-| assert(φ; e) | `(assert φ e)` | `ASSERT φ; e` |
-| def(f; x ∈ S; φ; r ∈ U; ψ; e) | `(def f ((x S)) U (requires φ) (ensures ψ) e)` | `f(x ∈ S) ∈ U WHERE φ ENSURE ψ == e` |
-| mode inout | `(a go.Value inout)` | `a ∈ go.Value INOUT` |
-| out(S) | `(out S)` | `OUT S` |
-| ∀ x ∈ S. φ | `(forall ((x S)) φ)` | `∀ x ∈ S : φ` |
-| set(1, 2) | `(set 1 2)` | `{1, 2}` |
+Its lexical level, its precedence and its grammar are [j.md](j.md)'s. The printer is `core.ShowTerm`.
 
-The two columns are two printings of one tree. In T′, assign is `set!` and the buffer's store is
-`store`, because `set` is the set former: one spelling per operator, Scheme's convention for a write.
-The precondition is `requires`, because `where` is the comprehension. The spellings are illustrative.
-Choosing them is syntax-research's decision, and this spec does not depend on it.
+## 10. The reader
 
-## 10. Today's notation, and the map μ
-
-**Today's notation T is not a rendering of A.** Its forms are told apart by arity and parity (ADR
-0024), and two of them are homonyms resolved by position: `set` with two arguments writes a cell and
-with three stores into a buffer, and a literal in `(table n v)` is a constant function. But T maps
-into A by a function μ : T → A, total on the corpus, which the first build step implements:
-
-| today's form | μ | |
-|---|---|---|
-| `(def f (x…) e)`, `(def c e)` | def(f; λ(x̄). μe), def(c; μe) | ADR 0051 |
-| `(sig f ((x S)…) U (where φ) (ensures ψ))` beside its def | the claim of the def's λ: x̄ ∈ S̄, result ∈ U, φ, ψ; kept apart when the name has no λ definition of its arity, or two claims or two definitions | decision 3, ADR 0051 |
-| `(sig f … (host k τ …))` in a target | def(f; …; host(k; τ; …)) | |
-| `(variant (n T…) (c S…)… (success c) (relevant))` | variant(n; T̄; c(S̄)…; c; relevant) | |
-| `(fn (x…) e)`, `(λ (x…) e)` | lam(x̄; μe) | |
-| `(f a…)` | app(μf; μā) | whether f is a table is a fact about its value, known after reduction, so μ cannot produce index from this notation; index is built by a rendering that marks data application (corrected 2026-10-11) |
-| `(let x e … b)`, `(let (tuple a b) e … b)` | let(x = μe, tuple(a, b) = …; μb) | |
-| `(seq a b)` | seq(μa; μb) | derived |
-| `(if c a b)`, `(and …)`, `(or …)`, `(not a)`, `(cond …)` | if, ∧, ∨, ¬, cond | derived |
-| `(case e (c x…) b …)` | case(μe; c(x̄) → μb, …) | |
-| `(try (s x) e b)`, `(expect (s x) e w b)` | try, expect | derived |
-| `(match (e…) p… (when c) b … else b)` | loop(x̄ = ē; ⊤; tuple(p̄) if c → b, …, _ → b) | match.md §4 |
-| `(loop ((x z)…) c e … else e)`, `(again a…)` | loop(x̄ = z̄; ⊤; _ if c → e, …, _ → e), again(ā) | |
-| `(local b (table n f) … x e … body)` | local(b =₁ table(n; f), …, x := e, …; μbody) | ADR 0047's rule: by the initializer's form |
-| `(set c v)`, c a cell | assign(c; μv) | the homonym split |
-| `(set b i v)`, b a buffer | app(store; b, i, v) | Σ₀'s threaded store |
-| `(build n (fn (b) …))`, `(build-map m cap …)` | local(b =₁ table(n; 0); …), local(m =₁ map(cap); …) | core forms, kept in Λ⁺ |
-| `(the S e)` | the(⌜S⌝⁻¹; μe) | |
-| `(out τ)`, `(spread xs)` | out(S), spread(μxs) | |
-| `(int LO HI)`, `(array V)`, `(map K V)`, `(tuple A…)` | the names of Σ₀: the range LO..HI, Array(V), Map(K, V), A × … | |
-| `(buffer V)` at a parameter | x ∈ Array(V) linear | decision 2 |
-| `(cell T)` at a parameter, `(array (cell T))` variadic | x ∈ T inout, each trailing argument | decision 2 |
-| `pure`, `variadic`, `index` | markers of the def | |
-| `(module …)`, `(use p as a)`, `(export …)`, `(provides …)` | module, use, export, provides | |
-
-Theorem D3 is the statement that μ followed by ε and D is the identity on meaning: D(ε(μ(t))) ≡_α
-read_T(t).
+`core/jparse.go` builds the tree of sort Tail or Expr as it reads, so a jump where no tail is has no tree (W3), and `core/desugar.go` is D. Every node a program wrote has the line it was
+read at, which D carries to its image.
 
 ## 11. Laws
 
@@ -756,122 +702,54 @@ same ⟦·⟧. Each follows from D's clauses and a reduction rule of the atom, o
 These are the refactorings a program, a rendering's formatter or a translator may apply without
 changing the meaning. A tool that applies any other rewrite has to prove it.
 
-## 12. The worked example
+## 12. A worked example
 
-The sum of a table, with its claims, from fit-research §5:
-
-```
-def( total;
-     xs ∈ Array(0..1000);
-     ⊤;
-     r ∈ Nat;
-     ⊤;
-     loop( i = 0, s = 0;
-           s ≐ sum(xs, 0, i);                                   I, with sum a spec
-           _ if i ≥ len(xs) → s,
-           _               → again(i + 1, s + index(xs; i)) ) )
-
-spec( sum; a ∈ Array(Int), i ∈ Nat, j ∈ Nat; r ∈ Int; ⊤; ⊤;
-      if(i ≥ j; 0; index(a; i) + sum(a, i + 1, j)) )
+```oro
+export fn total(xs ∈ Array(0..1000)) (Nat) {
+    loop i = 0, s = 0 invariant 0 <= s {
+        i >= len(xs) -> s
+        else         -> again(i + 1, s + xs[i])
+    }
+}
 ```
 
-**Well formed**:
-- the again is a Tail of its loop's last arm, with 2 arguments for 2 state variables (W3);
-- `sum` occurs only in the invariant, a claim position (W6);
-- the last arm is `_` with no guard (W4).
+is the tree
 
-**Erased**: ε gives def(total; xs; ⊤; r; ⊤; loop(i = 0, s = 0; ⊤; …)), and the spec is removed.
-
-**Desugared** (§6):
-
-```lisp
-(def total (fn (xs) (loop (fn (i s) (if (>= i (len xs)) s (again (+ i 1) (+ s (xs i))))) 0 0)))
+```
+def(total; xs ∈ Array(0..1000); ⊤; r ∈ Nat; ⊤;
+    loop(i = 0, s = 0; 0 ≤ s;  _ if i ≥ len(xs) → s,  _ → again(i + 1, s + index(xs; i))))
 ```
 
-That is what today's reader makes of `(def total (xs) (loop ((i 0) (s 0)) (>= i (len xs)) s else
-(again (+ i 1) (+ s (xs i)))))`, as Theorem D3 requires.
+**Well formed**: the `again` is a Tail of its loop's last arm, with 2 arguments for 2 variables (W3), and that arm has no guard (W4).
 
-**Obligations** (§7), Γ₀ = xs ∈ Array(0..1000):
+**Desugared**: `(fn (xs) (loop (fn (i s) (if (>= i (len xs)) s (again (+ i 1) (+ s (xs i))))) 0 0))`, its invariant and its sets beside it as marks.
+
+**Obligations**, Γ₀ = xs ∈ Array(0..1000), I = 0 ≤ s:
 
 | sequent | decided by |
 |---|---|
-| Γ₀ ⊢ 0 ≐ sum(xs, 0, 0) | the spec's definition, one unfolding |
-| Γ₀, I, ¬(i ≥ len xs) ⊢ 0 ≤ i < len(xs) | Presburger |
-| Γ₀, I, ¬(i ≥ len xs) ⊢ s + xs[i] ≐ sum(xs, 0, i + 1) | **not decided**: induction over sum. Climbed by the lemma sum(a, 0, i + 1) ≐ sum(a, 0, i) + a[i], whose own proof unfolds the spec (settypes §6.3) |
-| Γ₀, I, i ≥ len xs ⊢ s ∈ Nat | needs s ≥ 0, which I does not state: the analysis infers it as an invariant (s + xs[i] ≥ 0 since xs[i] ∈ 0..1000, the array property fragment), or the programmer strengthens I to s ≐ sum(xs, 0, i) ∧ s ≥ 0 |
+| Γ₀ ⊢ 0 ≤ 0 | evaluation |
+| Γ₀, I, i < len(xs) ⊢ 0 ≤ i < len(xs) | i's interval and the guard |
+| Γ₀, I, i < len(xs) ⊢ 0 ≤ s + xs[i] | xs's set at i, and I |
+| Γ₀, I, i ≥ len(xs) ⊢ s ∈ Nat | I |
 
-**Usage**: no binder has a usage mode, so 𝒰 asks nothing. **Effects**: pure.
+**Usage**: no binder has a mode, so 𝒰 asks nothing. **Effects**: none.
 
-**Rendered**, T′ and M′ are fit-research §5's two printings. Today's T is μ's preimage.
+## 13. What is built
 
-## 13. What is new, and the order to build it
-
-**New in meaning: nothing**, by Theorem E and Theorem D3.
-
-**New in structure:**
-- the tail rule and the logic's boundary become sorts (§3);
-- a claim becomes one operator with an erasure;
-- modes are on binders;
-- a comment is a decoration on a position (§9);
-- the homonym `set` is split into two operators (§10).
-
-**New constructs, not built:**
-- index as its own operator (ADR 0050, decision 6);
-- arm guards on case (today only `match` has `when`);
-- set patterns `x ∈ S` and mem tests (settypes §6.4, after Theorem P is built);
-- spec, lemma, assert and invariant (settypes §8 step 4);
-- comprehension (settypes §8 step 3).
-
-**The order, each step program-first and emission byte-identical:**
-1. **A as a Go type, μ from today's reader, and D.** The reader builds trees of A, and D produces
-   what it produces today. `cmd/check` must report no difference anywhere (Theorem D3), and each
-   W-condition gets a planted fault that the parser or the check refuses. The walkers that enforce W3
-   are then redundant, and they are deleted only after a planted fault shows that the sort catches what
-   they caught.
-   - **1a, built** ([abstract1-2026-10-11](../../gauntlet/results/abstract1-2026-10-11.md)): the
-     computation's terms. Every `.oro` file and 1,032 test snippets read identically, messages
-     included; emission byte-identical; the W3 walkers deleted, nine planted faults caught.
-   - **1b, built** ([abstract1b-2026-10-11](../../gauntlet/results/abstract1b-2026-10-11.md)):
-     program declarations as trees, a `sig` the claim of its definition's λ (ADR 0051), the
-     hand-written redex refused. The corpus and every test snippet read identically; seven planted
-     faults caught.
-   - **1c, built** ([abstract1c-2026-10-11](../../gauntlet/results/abstract1c-2026-10-11.md)): every
-     target declaration (876) passes through its tree, a definition with a host body whose claim
-     carries modes (`linear`, `inout`) in place of `(buffer V)` and `(cell T)`; every primitive
-     identical; emission byte-identical; eight planted faults caught.
-   - **2, built** ([abstract2-2026-10-11](../../gauntlet/results/abstract2-2026-10-11.md)): relevant
-     usage on trees, agreeing with the reducer on 630 corpus parameters; it found and fixed a soundness
-     hole in the relevance check at `again`; 𝓔 is the core's judgement pulled back along D; `linear`
-     corrected to an ordering, its tree version deferred (§8.1).
-   - **3a, built** ([presburger-2026-10-11](../../gauntlet/results/presburger-2026-10-11.md)): the Omega
-     test, a complete procedure over ℤ, measured beside today's entailment on the corpus. It changes no
-     outcome, so ε and 𝒪 on trees wait for claims that carry sets: **next**, types as static values
-     and the Boolean algebra of sorts, demanded by `errors.AsType` (settypes §8, reordered).
-   - **Deferred to the step that consumes them**: `assign`, which needs the scope above it and has no
-     consumer before step 2; a `case` pattern resolved into Pat, which needs Load's declaration
-     environment and belongs with the step that moves Load onto trees.
-2. **𝒰 and 𝓔 on A**, checked against CheckLinear, relevance and pureTerm on the corpus. A
-   disagreement is a bug in one of them, and errors.md §7.4's named gaps become decidable.
-3. **ε and 𝒪 on A**, as ADR 0049's checker is built (settypes §8): obligations generated from trees
-   with claims, decided by the Presburger core.
-4. **A rendering**, once syntax-research decides the notation: print_R and parse_R, laws R1 and R2
-   checked by printing and reparsing the corpus, and the translator, which carries every comment.
-
-The alternatives to decisions 2–6 (usage as set formers, `sig` beside `def`, literal singletons by
-position, structure by parity, uniform application) and why each was rejected are in ADR 0050's
-"Why not".
+| | where |
+|---|---|
+| A, its sorts and W1 to W11 | `core/abs.go`, the reader, `core/decl.go` |
+| D | `core/desugar.go` |
+| usage, relevance | `core/usage.go`, and the evaluator's walk held to it by a test |
+| claims as statements, ε and 𝒪 | `eval/claim.go` ([eval.md](eval.md) §5); a sequent decided on the IR (`ir/prove.go`) |
+| assert, invariant, ∀ and ∃, comprehension, set patterns | yes |
+| spec with a body, lemma | not built ([ADR 0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md), stages 4 to 6) |
+| image, {e : x ∈ S} | not built ([ADR 0061](../decisions/0061-separation-and-replacement-by-the-binders-place.md)) |
+| the evaluator reading the trees and not D's image | when the encodings are decided to change (frontend-research) |
 
 ## 14. Not here
 
-- **Records**, `with` and views (data.md; records and `with` built by ADR 0128, views not): one more product with field names, a Σ₀ name and
-  a pattern.
-- **Nested patterns**: compiled to decision trees by the standard algorithms (Wadler 1987; Maranget,
-  "Compiling pattern matching to good decision trees", ML Workshop 2008). They need no new operator,
-  only a recursive Pat.
-- **Buffers in program order**: decided by
-  [ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), and built with the
-  surface (§2.2's note).
-- **Callbacks, tiers 1 and 2** (callbacks.md): a λ argument to a host name, which W5 and 𝒰's
-  [0,∞] scaling already describe.
-- **Temporal formulas for concurrency** (settypes §10): a further sort of Formula.
-- **Σ_T, the target signature**: unchanged, specified by target-files.md.
+- **Temporal formulas for concurrency** (settypes-research §10): a further sort of Formula.
+- **Σ_T, the target's signature**: [target-files.md](target-files.md)'s.
+- **Views**, `with` a name ([theories.md](theories.md) §6.3).

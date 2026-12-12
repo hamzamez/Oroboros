@@ -58,7 +58,7 @@ func (e *ev) header(f clo, as []Val) []Val {
 				}
 			}
 		}
-		if e.logic == nil && !e.cur.closed && saysOf(p.Type) {
+		if e.logic == nil && !e.cur.closed && e.prog.saysOf(p.Type) {
 			switch w := e.read(as[i]).(type) {
 			case tab, rule, graph, seg:
 				e.tableIn(w, p.Type, f.def, p.Name)
@@ -169,39 +169,15 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 	}
 	// A SET'S NAME DENOTES ITS SET (ADR 0073; the book's finding 176): `go.Word` is -2^63..2^63-1, owed at a call as the range
 	// written out is. Read as written, its name had no range, and `g(2^63 + n)` at `v ∈ go.Word` owed nothing.
-	if u := e.tg.UnfoldType("", ty); u != "" && u != ty && strings.HasPrefix(u, "int") && !PlantSetNameUnfolded {
-		ty = u
-	}
+	ty = e.prog.denotes(ty)
 	switch w := v.(type) {
 	case tup:
 		// AN OPTION OWES ITS PAYLOAD'S SET UNDER ITS TAG (ADR 0165, 0170, 0204): m ∈ Option(Array(0..9)) at a call is, where m is
 		// 'some(t), t ∈ Array(0..9), owed there as any argument's set is; a definition proven at its unknowns assumes it. The
 		// evaluator owed nothing past the tag (TestATableOfProductsOwesItsElements). A tag known only at run time is the general
 		// variant's set, owed (stepfive §(d)(i)). PlantPayloadUnowed owes nothing again.
-		if f, args, ok := core.Applied(ty); ok && f == "option" && len(args) == 1 && len(w.vs) == 2 && def != "" && e.logic == nil && !PlantPayloadUnowed {
-			if t, known := intOf(w.vs[0]); known {
-				if s, isSome := intOf(e.global("some#tag")); isSome && t.Cmp(s) == 0 {
-					pay := e.in(w.vs[1], args[0], def, param+"'some") // the payload, said as the old compiler said it: `o'some`
-					if core.ArrayElem(args[0]) != "" && saysOf(args[0]) {
-						switch tv := e.read(pay).(type) {
-						case tab, rule, graph, seg:
-							e.tableIn(tv, args[0], def, param)
-						}
-					}
-					return tup{[]Val{w.vs[0], pay}}
-				}
-			} else if s, isSome := intOf(e.global("some#tag")); isSome && s.IsInt64() && saysOf(args[0]) && core.ArrayElem(args[0]) == "" && !PlantPayloadUnowed {
-				// A TAG KNOWN ONLY AT RUN TIME (a map's read): the claim is tag = 'some ⇒ payload ∈ S, a formula as any other.
-				// `f(m[1])` of m ∈ Map(Int, Int) at f(o ∈ Option(0..9)) owed nothing (TestAClaimActsOnItsSetsComponents).
-				p, pargs, _ := e.formula(func() Val {
-					isSome := e.propOf(e.logicPrim("=", []Val{w.vs[0], integer(s.Int64())}))
-					return prop{ir.Any(ir.Neg(isSome), e.inSet(e.read(w.vs[1]), args[0]))}
-				})
-				if p != nil {
-					said := fmt.Sprintf("%s's parameter %s is in %s", core.ShowName(def), core.ShowName(param+"'some"), core.ShowSet(args[0]))
-					e.requireSaying(p, pargs, def, e.what(p, pargs)+" at "+core.ShowName(param), said+", which is not proven here", said+", and is given a value outside it")
-				}
-			}
+		if vr, ok := e.prog.variant(ty); ok && len(w.vs) == len(vr.slots)+1 && def != "" && e.logic == nil && !PlantPayloadUnowed {
+			return e.payloads(w, vr, def, param)
 		}
 		if cs := core.ProdTypes(ty); len(cs) == len(w.vs) && cs != nil {
 			vs := make([]Val, len(cs))
@@ -304,7 +280,7 @@ func (e *ev) zero(ty string) Val {
 		}
 		return integer(0)
 	case strings.HasPrefix(ty, "option"):
-		return e.global("none")
+		return e.global(core.NoneName())
 	case ty == "ptr":
 		return e.prim("llvm.null", nil)
 	case ty == "f64" || ty == core.NumType:
@@ -500,6 +476,15 @@ func (e *ev) where(t Where, en *env) {
 	// `lpstrFilter requires lpstrFilter[i][0] != ""`, where its value has no name the program wrote (finding 313)
 	if of, said, ok := strings.Cut(t.Def, core.SaidSep); ok {
 		e.requireSaying(p, args, of, e.what(p, args), of+" requires "+said+", which does not follow here", of+" requires "+said+", which is false")
+		return
+	}
+	// A BINDER IN A SEPARATION (core/desugar.go): its formula, as written
+	if strings.HasPrefix(t.Def, core.BinderClaim) {
+		at := e.what(p, args)
+		if t.Src != nil {
+			at = core.ShowTerm(t.Src)
+		}
+		e.requireSaying(p, args, t.Def, e.what(p, args), t.Def+" is in its set is not proven: "+at+" does not follow", t.Def+" is in its set is false: "+at)
 		return
 	}
 	switch t.Def {
@@ -724,7 +709,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 				}
 			}
 		}
-		if core.ArrayElem(ty) != "" && saysOf(ty) && !e.hostWide(ty) {
+		if core.ArrayElem(ty) != "" && e.prog.saysOf(ty) && !e.hostWide(ty) {
 			if e.hostIn(e.read(a), ty) {
 				continue
 			}

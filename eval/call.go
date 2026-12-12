@@ -1100,6 +1100,10 @@ func (e *ev) storeInto(b, i, x Val) Val {
 			return tup{vs}
 		}
 	}
+	if k := e.sortOf(b); k == "table" {
+		e.refuse("`:=` writes a `var`, and what is written here is a table, a value, which never changes (ADR 0018, 0047): make it a buffer where " +
+			"it is bound, `var t := …`")
+	}
 	e.refuse("a store into %s, which is no buffer", kind(b))
 	return nil
 }

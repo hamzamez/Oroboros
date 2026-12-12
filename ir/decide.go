@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -364,6 +365,24 @@ func inOrder(f *Func, visit func(s *Stmt)) {
 	walk(f.Body)
 }
 
+// frozenTwice is whether one version of a buffer is frozen twice in one region, `(b, b)`, where a version kept past a store is another.
+func frozenTwice(f *Func) bool {
+	twice := false
+	f.Walk(func(r *Region) {
+		seen := map[V]bool{}
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OFreeze {
+				twice = twice || seen[s.Args[0]]
+				seen[s.Args[0]] = true
+			}
+		}
+	})
+	return twice
+}
+
+// PlantOldVersionUnsaid leaves a version kept past a store to the verifier's words (TestAnOldVersionKeptIsSaid).
+var PlantOldVersionUnsaid bool
+
 // PlantQuotientFault restores the bug as it shipped: `/` not counted, so
 // −2⁶³ / −1 is decided by nothing (TestAQuotientOutsideTheWordIsRefused).
 var PlantQuotientFault bool
@@ -505,6 +524,18 @@ func ToP(tg *emit.Target, f *Func) error {
 		return fmt.Errorf("%s: %v", f.Name, err)
 	}
 	if err := Verify(tg, p); err != nil {
+		// A VERSION KEPT PAST A STORE, returned or the value of a choice, is P3's as a read of it is, and is met here because what was
+		// written over is known only once what nothing reads is gone: `c = b; b[0] := 8; c` keeps b as it was, the store read by
+		// nothing. Said in the program's words (specj-2026-12-12); PlantOldVersionUnsaid leaves the verifier's, "W7: buffer %4 is
+		// used after it was consumed".
+		if strings.Contains(err.Error(), "is consumed twice on one path") && frozenTwice(f) && !PlantOldVersionUnsaid {
+			return fmt.Errorf("%s: a scope gives one buffer twice, `(b, b)`: give it once, and name it twice where it is received "+
+				"(ADR 0031)", f.Name)
+		}
+		if strings.Contains(err.Error(), "W7: buffer") && strings.Contains(err.Error(), "used after it was consumed") && !PlantOldVersionUnsaid {
+			return fmt.Errorf("%s: a buffer is kept here as it was before a later store into it, and that store wrote over it: copy it "+
+				"before the store, `c = alloc(b)` (ADR 0205, P3; the IR's W7)", f.Name)
+		}
 		return fmt.Errorf("%s: IR_P does not verify:\n%v", f.Name, err)
 	}
 	return nil

@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -27,6 +28,11 @@ import (
 // Before ADR 0073 an unbound name was an opaque type: `fn f(x ∈ Array(Nonesuch))`
 // printed Go's `[]/*Nonesuch?*/`, which does not build, and `fn g(x ∈ Nonesuch)`
 // was refused at its first use as though Nonesuch were a set.
+
+// UnboundSet is unboundSet for a claim in a body.
+func (tg *Target) UnboundSet(ty string, sums map[string]*core.Sum) string {
+	return tg.unboundSet(ty, sums)
+}
 
 // unboundSet returns the first atom of the canonical set ty that Γ_T does not
 // bind, or "" when ⊢ ty set.
@@ -95,6 +101,14 @@ func (tg *Target) unboundSet(ty string, sums map[string]*core.Sum) string {
 		return ""
 	}
 	if head, args, ok := core.Applied(ty); ok {
+		if _, former := tg.Formers[head]; former { // the target's own function of sets (ADR 0220), a set where its arguments are
+			for _, a := range args {
+				if u := tg.unboundSet(a, sums); u != "" {
+					return u
+				}
+			}
+			return ""
+		}
 		if s := sums[head]; s != nil && len(s.Params) == len(args) && !PlantVariantNoSet {
 			for _, a := range args {
 				if u := tg.unboundSet(a, sums); u != "" {
@@ -183,3 +197,40 @@ func (tg *Target) headerSets(name string, sig *core.Sig, sums map[string]*core.S
 // PlantVariantNoSet takes no program's variant for a set, as before: a definition over one that declares its result's set is refused
 // (TestAClaimOverASumIsItsCases).
 var PlantVariantNoSet bool
+
+// declaredSets refuses a declaration of the target that names a set nothing gives (ADR 0073), when the target is loaded and whatever program
+// is built: a program's headers were asked and a target's not, so `fn twice(n ∈ Nosuch)` reached the IR's verifier at its first call
+// (target-files.md §10, 2026-12-12). A callback's claim is an arrow the target's own table holds, and a declaration over sets is asked at
+// each instance. PlantDeclaredSetUnasked asks nothing.
+func (tg *Target) declaredSets() error {
+	if PlantDeclaredSetUnasked {
+		return nil
+	}
+	// A FRAGMENT IS NOT A MODEL: a package's declarations loaded alone, as the host surveys load each, name sets that another fragment
+	// gives, so their names are decided where the target is whole, which is where it has a backend to emit with.
+	if _, err := tg.ResolveBackend(); err != nil {
+		return nil
+	}
+	var bad []string
+	for q, p := range tg.Prims {
+		if len(p.Static) > 0 || strings.HasPrefix(q, "#") { // a declaration over sets; the compiler's own
+			continue
+		}
+		for _, tys := range [][]string{p.Args, p.Results, {p.Result}} {
+			for _, ty := range tys {
+				if u := tg.unboundSet(ty, nil); u != "" && core.LangSetName(u) == "" && !strings.HasPrefix(u, core.CallbackPrefix) {
+					bad = append(bad, fmt.Sprintf("%s names %s", core.ShowName(q), core.ShowName(u)))
+				}
+			}
+		}
+	}
+	if len(bad) == 0 {
+		return nil
+	}
+	sort.Strings(bad)
+	return fmt.Errorf("target %s: %s, which is no set: not one of the language's and not declared by the target (spec/typevalues.md §1a, ADR 0073)",
+		tg.Name, bad[0])
+}
+
+// PlantDeclaredSetUnasked loads a target whose declarations name no set, as before (TestATargetsDeclarationNamesASet).
+var PlantDeclaredSetUnasked bool

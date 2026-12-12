@@ -390,6 +390,9 @@ func unsetName(s string) string {
 	return b.String()
 }
 
+// PlantSetAndValueOneName lets a set and a value of one module share a name, as before (TestAModulesNameIsOneThing).
+var PlantSetAndValueOneName bool
+
 // PlantVariantLowered lower-cases a variant's name, as before (TestASetsNameIsItsSpelling).
 var PlantVariantLowered bool
 
@@ -399,14 +402,39 @@ var PlantVariantLowered bool
 func (p *parser) items() ([]Decl, map[string][]string, error) {
 	var out []Decl
 	marked := map[string][]string{}
+	kinds := map[string]string{} // each name this module gives, a set's or a value's
 	for {
 		p.endOfStatement()
 		if p.peek().kind == tEOF || p.is("}") {
 			return out, marked, nil
 		}
+		at := p.i
+		for at < len(p.toks) && p.toks[at].kind == tIdent && (p.toks[at].text == "pub" || p.toks[at].text == "export") {
+			at++
+		}
 		ds, names, err := p.item()
 		if err != nil {
 			return nil, nil, err
+		}
+		// ONE NAMESPACE (typevalues.md §2): a set and a value are both a module's constants, so a name is one or the other. `set g = 0..9`
+		// beside `fn g(y) { y }` was accepted, the set unfolded where a set is read and the function applied elsewhere. PlantSetAndValueOneName.
+		if !p.target && !PlantSetAndValueOneName {
+			if at+1 < len(p.toks) && p.toks[at].text == "set" && p.toks[at+1].kind == tIdent {
+				if n := p.toks[at+1].text; kinds[n] == "value" {
+					return nil, nil, fmt.Errorf("line %d: %s is a set here and a value above, in one module: a name is one or the other", p.toks[at+1].line, n)
+				} else {
+					kinds[n] = "set"
+				}
+			}
+			for _, d := range ds {
+				if def, ok := d.(*DefDecl); ok {
+					n := Spell(def.Name)
+					if kinds[n] == "set" {
+						return nil, nil, fmt.Errorf("line %d: %s is a value here and a set above, in one module: a name is one or the other", p.toks[at].line, n)
+					}
+					kinds[n] = "value"
+				}
+			}
 		}
 		out = append(out, ds...)
 		for k, v := range names {
@@ -590,7 +618,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		}
 		for _, it := range v.Items {
 			if it.Ctor != "" {
-				public(it.Ctor)
+				public(TagSym(it.Ctor))
 			}
 		}
 		return []Decl{v}, marked, nil
@@ -974,7 +1002,7 @@ func (p *parser) variant() (*VariantDecl, error) {
 		case p.accept("relevant"):
 			v.Items = append(v.Items, VariantItem{Relevant: true})
 			if !p.lineEnds() && !p.is("success") && !p.is("relevant") && !p.is("}") && !p.is(";") && p.peek().kind != tEOF {
-				return nil, p.errorf("variant %s: (relevant) takes nothing; got %s", v.Name, p.peek())
+				return nil, p.errorf("variant %s: relevant takes nothing; got %s", v.Name, p.peek())
 			}
 		default:
 			// The line is the declaration: a token after its tags and markers
@@ -1230,6 +1258,10 @@ func (p *parser) blockUnlined() (Tail, error) {
 		}
 		stmts = append(stmts, s)
 		if !p.is("}") && !p.is(";") && !p.peek().nl {
+			if p.i > 0 && p.toks[p.i-1].text == "host" && (p.is("expr") || p.is("stmt") || p.peek().kind == tString) {
+				return nil, p.errorf("a `host` form is how a target does an operation: it stands in a target's file or in a library's " +
+					"`provides T M { … }` (target-system.md §8.1), and a program calls what one declares")
+			}
 			return nil, p.errorf("%s after a statement; a statement ends at a line break or `;`", p.peek())
 		}
 	}

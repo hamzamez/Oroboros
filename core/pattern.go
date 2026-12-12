@@ -1066,7 +1066,7 @@ func witness(P [][]*pnode, n int) []*pnode {
 		tagged := func(c int, kids []*pnode) *pnode {
 			v := sum.Variants[c].Name
 			r := proto.ref
-			r.tag = strings.TrimSuffix(r.tag, r.local) + v
+			r.tag = TagSym(strings.TrimSuffix(strings.TrimSuffix(r.tag, "#tag"), TagSym(r.local))+v) + "#tag"
 			r.local = v
 			t := &pnode{kind: pTag, ref: r, idx: c}
 			if arity(c) == 1 {

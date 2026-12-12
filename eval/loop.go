@@ -22,6 +22,7 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 	switch t := t.(type) {
 	case Again:
 		vs := e.evals(t.Args, en)
+		e.carried(vs)
 		if e.again != nil {
 			e.again(vs)
 		}
@@ -68,12 +69,18 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		e.tail(t.X, en, xs, cs)
 	case App:
 		f, as := e.call(t, en)
+		if !PlantTailBindsUnread {
+			e.functionStatement(t, as)
+		}
 		for {
 			switch g := f.(type) {
 			case clo:
 				as = e.header(g, as)
 				if len(g.lam.Params) != len(as) {
 					e.refuse("a function of %d argument(s) is given %d", len(g.lam.Params), len(as))
+				}
+				if !PlantTailBindsUnread {
+					e.binds(g, as)
 				}
 				e.tail(g.lam.Body, &env{as, g.env}, xs, cs)
 				return
@@ -121,6 +128,10 @@ func (e *ev) loop(t Loop, en *env) Val {
 	if !t.Body.jumps() {
 		return e.eval(t.Body, &env{inits, en})
 	}
+	wasTurn := e.turn
+	e.turn = &t
+	defer func() { e.turn = wasTurn }()
+	e.carried(inits)
 	if v, ok := e.staticLoop(t, en, inits, inv); ok {
 		return v
 	}
@@ -640,3 +651,20 @@ func (e *ev) ranLoop(node int) {
 	}
 	e.prog.ran[e.fname][node] = true
 }
+
+// carried is what a loop owes of the values its variables take, at entry and at each jump: a relevant one is used on every path of a
+// round (errors.md §7.1), the loop's λ binding it as any λ does. `loop r = os.WriteFile(p, b) { i > 3 -> 0; else -> again(…) }` looked at
+// none of its results and compiled (specj-2026-12-12). PlantLoopVariableUnowed.
+func (e *ev) carried(vs []Val) {
+	if e.turn == nil || PlantLoopVariableUnowed || e.logic != nil {
+		return
+	}
+	for i, v := range vs {
+		if i < len(e.turn.Params) {
+			e.bound(e.turn.Params[i], v, e.turn.Body, i)
+		}
+	}
+}
+
+// PlantLoopVariableUnowed lets a loop's variable drop a relevant value, as before (TestAFailureDroppedBeforeAJump).
+var PlantLoopVariableUnowed bool

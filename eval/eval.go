@@ -45,6 +45,7 @@ type ev struct {
 	heldInit  map[int]bool // a cell whose initial value a name still holds: lent to be written, it is copied, never moved
 	// piSrc is the value a π narrows, for a message
 	piSrc map[ir.V]ir.V
+	turn  *Loop // the loop whose round is evaluated (carried)
 	// relFrom is the definition whose result a relevant value is, for a message
 	relFrom map[*Val]string
 	// hostTy is the type a host declared of a value it gave, the one a box reads (ADR 0045, 0190 item 4)
@@ -874,29 +875,7 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
 		}
 		f, as := e.call(t, en)
-		// A STATEMENT WHOSE VALUE IS A FUNCTION (ADR 0116): a statement is a binding whose name is discarded, and a function does
-		// nothing until it is applied, so discarding one is dead code no program means (`io.print_line` on a line of its own).
-		// The evaluator dropped it. PlantFunctionStatementDropped drops it again.
-		if l, ok := t.F.(Lam); ok && !PlantFunctionStatementDropped {
-			for i, p := range l.Params {
-				if i < len(as) && strings.HasPrefix(p, "#_") {
-					var name string
-					switch g := as[i].(type) {
-					case glob:
-						name = core.ShowName(g.name)
-					case clo:
-						name = "a λ"
-						if g.def != "" {
-							name = core.ShowName(g.def)
-						}
-					default:
-						continue
-					}
-					e.refuse("a statement's value is a function, %s, which does nothing until it is applied: call it, `f(…)`, or "+
-						"discard it on purpose with ignore(…) (ADR 0116)", name)
-				}
-			}
-		}
+		e.functionStatement(t, as)
 		at := e.node
 		e.node = t.node
 		v := e.apply(f, as)
@@ -1276,9 +1255,18 @@ func (e *ev) tableLike(v Val) Val {
 }
 
 // the is a claim a program or the compiler makes of a value.
+// PlantBinderSetUnbound reads a binder's claim on a name that is no set as no claim, as before (TestABindersSetIsOwed).
+var PlantBinderSetUnbound bool
+
 func (e *ev) the(t The, en *env) Val {
 	v := e.eval(t.X, en)
 	if l, ok := t.Set.(Lit); ok && l.T.Kind == core.KStr {
+		// A SET'S NAME DENOTES A SET (ADR 0073), a binder's as a header's: `x ∈ Nosuch = e` compiled, its claim read by nobody
+		// (specj-2026-12-12). PlantBinderSetUnbound.
+		if u := e.tg.UnboundSet(l.T.Str, e.p.Sums); u != "" && !PlantBinderSetUnbound {
+			e.refuse("the claim ∈ %s names %s, which is no set: not one of the language's and not declared by target %s "+
+				"(spec/typevalues.md §1a)", core.ShowSet(l.T.Str), core.ShowName(u), e.tg.Name)
+		}
 		return e.in(v, l.T.Str, core.ClaimDef, "the value")
 	}
 	return v
@@ -1656,34 +1644,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		as = e.header(f, as)
 		before := e.before(f, as)
-		for i, a := range as {
-			if e.logic == nil {
-				e.bound(f.lam.Params[i], a, f.lam.Body, i)
-			}
-		}
-		for i, a := range as {
-			if strings.HasPrefix(f.lam.Params[i], "#") {
-				continue
-			}
-			switch w := a.(type) {
-			case dyn:
-				e.nameBound(w.v, f.lam.Params[i])
-				// the name a value is first bound to, a block's or a definition's parameter's, kept for reading the residual
-				// back (ADR 0212)
-				if _, had := e.binder[e.name(w.v)]; !had {
-					if e.binder == nil {
-						e.binder = map[ir.V]string{}
-					}
-					e.binder[e.name(w.v)] = f.lam.Params[i]
-				}
-			case tab: // a table by its binder's name, `len(p)`
-				if len(w.cols) == 1 {
-					if d, ok := w.cols[0].(dyn); ok && d.v >= 0 {
-						e.nameBound(d.v, f.lam.Params[i])
-					}
-				}
-			}
-		}
+		e.binds(f, as)
 		if f.def != "" && f.def != e.entryOf {
 			e.defs++
 		}
@@ -1726,6 +1687,20 @@ func (e *ev) apply(f Val, as []Val) Val {
 			if k, ok := as[0].(clo); ok && eliminator(k) && len(k.lam.Params) != len(f.vs) && !PlantCaseShapeUnsaid {
 				e.refuse("a `case` takes apart a value of one variant, and this one is given %s, of another variant's shape: two "+
 					"variants are two sets, whatever their shapes (ADR 0196)", e.showVal(f))
+			}
+			// A VARIANT HAS NO COMPONENTS A PROGRAM MAY ASK FOR: its tag and its slots are how it is held (ADR 0042), and `'some(n)[0]`
+			// answered the tag. PlantVariantProjected.
+			at := e.read(as[0])
+			_, isNum := intOf(at)
+			_, isDyn := at.(dyn)
+			if e.variantTuple(f) && (isNum || isDyn) && !PlantVariantProjected {
+				e.refuse("%s is taken apart by `case`, and is no function: which payload it has is its tag's to say", e.armSaid(f))
+			}
+			// A PRODUCT'S COMPONENT is asked for by a number written out: each is of a set of its own, so an index known only at run time
+			// would have no set (data.md §3.2)
+			if isDyn && !PlantVariantProjected {
+				e.refuse("a tuple's component is asked for by a number written out, p[0], and %s is known only when the program runs: "+
+					"where every component is of one set, a table, array { … }, is read so (data.md §3.2)", e.showVal(as[0]))
 			}
 			if l, ok := as[0].(lit); ok && l.t.Kind == core.KInt { // a component by its place
 				if l.t.Int < 0 || l.t.Int >= int64(len(f.vs)) {
@@ -1771,6 +1746,9 @@ func (e *ev) apply(f Val, as []Val) Val {
 	// arrow, and its application is residual, read back as `plus(1, 2)`
 	if d, ok := f.(dyn); ok && e.prog.normal && e.logic == nil {
 		return e.one(ir.Stmt{Op: ir.OCall, Name: ir.ApplyName, Args: append([]ir.V{e.name(d.v)}, e.atoms(as)...)})
+	}
+	if t, ok := f.(tup); ok && e.variantTuple(t) {
+		e.refuse("%s is taken apart by `case`, and is no function: which payload it has is its tag's to say", e.armSaid(t))
 	}
 	e.refuse("%s is applied to %d argument(s)", kind(f), len(as))
 	return nil
@@ -1844,7 +1822,7 @@ func (e *ev) index(t, i Val) Val {
 		return e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(t), e.atom(i)}})
 	case mapv:
 		if t.shape == nil {
-			return e.global("none")
+			return e.global(core.NoneName())
 		}
 		n := len(atoms(t.shape))
 		res := e.b.FreshN(1 + n)
@@ -1854,7 +1832,7 @@ func (e *ev) index(t, i Val) Val {
 		// (TestAVariantsTagIsNoOthers). PlantMapReadTagless.
 		if !PlantMapReadTagless {
 			e.sorts[res[0]] = "int"
-			e.tagsOf[res[0]] = e.prog.tagSets()["some#tag"]
+			e.tagsOf[res[0]] = e.prog.tagSets()[core.SomeTag()]
 		}
 		vs := make([]Val, n)
 		for k := range vs {
@@ -1871,11 +1849,11 @@ func (e *ev) index(t, i Val) Val {
 					break
 				}
 				if rk.t.Equal(k.t) {
-					return e.apply(e.global("some"), []Val{r[1]})
+					return e.apply(e.global(core.SomeName()), []Val{r[1]})
 				}
 			}
 			if known {
-				return e.global("none")
+				return e.global(core.NoneName())
 			}
 		}
 		// A LITERAL MAP OF PRODUCTS (mapvalue-2026-11-18): its values' shape is the map's, so it is made as a map buffer of that
@@ -2220,3 +2198,72 @@ func (e *ev) nameBound(v ir.V, x string) {
 
 // PlantBoundNameOfPhiOnly names a bound value only as the φ it was, as before (TestACaseOverAChoiceIsDecidedInItsArms).
 var PlantBoundNameOfPhiOnly bool
+
+// PlantTailBindsUnread runs a loop's tail's application with no check of its binders, as before (TestAFailureDroppedBeforeAJump).
+var PlantTailBindsUnread bool
+
+// binds is what a λ owes of the values its binders take, and their names: a relevant value used on every path (errors.md §7), each value
+// named by the name it is first bound to. One function for an application and for a loop's tail, which had neither: a failure dropped
+// before a jump compiled (specj-2026-12-12). PlantTailBindsUnread leaves a tail's as it was.
+func (e *ev) binds(f clo, as []Val) {
+	for i, a := range as {
+		if e.logic == nil {
+			e.bound(f.lam.Params[i], a, f.lam.Body, i)
+		}
+	}
+	for i, a := range as {
+		if strings.HasPrefix(f.lam.Params[i], "#") {
+			continue
+		}
+		switch w := a.(type) {
+		case dyn:
+			e.nameBound(w.v, f.lam.Params[i])
+			// the name a value is first bound to, a block's or a definition's parameter's, kept for reading the residual
+			// back (ADR 0212)
+			if _, had := e.binder[e.name(w.v)]; !had {
+				if e.binder == nil {
+					e.binder = map[ir.V]string{}
+				}
+				e.binder[e.name(w.v)] = f.lam.Params[i]
+			}
+		case tab: // a table by its binder's name, `len(p)`
+			if len(w.cols) == 1 {
+				if d, ok := w.cols[0].(dyn); ok && d.v >= 0 {
+					e.nameBound(d.v, f.lam.Params[i])
+				}
+			}
+		}
+	}
+}
+
+// functionStatement refuses A STATEMENT WHOSE VALUE IS A FUNCTION (ADR 0116): a statement is a binding whose name is discarded, and a function does
+// nothing until it is applied, so discarding one is dead code no program means (`io.print_line` on a line of its own).
+// The evaluator dropped it. PlantFunctionStatementDropped drops it again.
+func (e *ev) functionStatement(t App, as []Val) {
+	if l, ok := t.F.(Lam); ok && !PlantFunctionStatementDropped {
+		for i, p := range l.Params {
+			if i < len(as) && strings.HasPrefix(p, "#_") {
+				var name string
+				switch g := as[i].(type) {
+				case glob:
+					name = core.ShowName(g.name)
+				case clo:
+					name = "a λ"
+					if g.def != "" {
+						name = core.ShowName(g.def)
+					}
+				default:
+					continue
+				}
+				e.refuse("a statement's value is a function, %s, which does nothing until it is applied: call it, `f(…)`, or "+
+					"discard it on purpose with ignore(…) (ADR 0116)", name)
+			}
+		}
+	}
+}
+
+// variantTuple is whether a tuple is a variant's value.
+func (e *ev) variantTuple(t tup) bool { return len(t.vs) > 0 && e.tagOf(t.vs[0]) != "" }
+
+// PlantVariantProjected answers a variant's tag and slots at an index, as before (TestAVariantHasNoComponents).
+var PlantVariantProjected bool

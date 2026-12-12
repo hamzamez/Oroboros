@@ -2350,6 +2350,9 @@ func resultSaid(f *Func, s *Stmt) string {
 			if strings.HasSuffix(c.What, "of its result's values") {
 				return ": its values are " + termShow(r)
 			}
+			if !strings.Contains(c.Say, " in Array(") {
+				return ": a value in it is in " + termShow(r) // a variant's payload, a record's field
+			}
 			return ": its elements are " + termShow(r)
 		}
 		return ""

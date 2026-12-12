@@ -408,18 +408,6 @@ func formed(name string, x Expr) Expr { return &Apply{Fn: &Var{Name: name}, Args
 // which is ADR 0062 item 1 read backwards: a header is f ∈ Π(x̄ ∈ {x̄ ∈ S̄ : φ}).
 // {r ∈ U : ψ}, and a separation on one binder is its share of φ or ψ.
 func separated(c *Claim) *Claim {
-	sep := func(e Expr) (x string, s Expr, phi Expr, ok bool) {
-		a, isApp := e.(*Apply)
-		if !isApp || len(a.Args) != 3 {
-			return "", nil, nil, false
-		}
-		v, isVar := a.Fn.(*Var)
-		b, isBinder := a.Args[0].(*Var)
-		if !isVar || v.Name != SepName || !isBinder {
-			return "", nil, nil, false
-		}
-		return b.Name, a.Args[1], a.Args[2], true
-	}
 	and := func(a, b Expr) Expr {
 		if b == nil {
 			return a
@@ -428,9 +416,18 @@ func separated(c *Claim) *Claim {
 	}
 	out := *c
 	out.Params = append([]ClaimParam(nil), c.Params...)
+	// A SET WRITTEN WITH ∪, ∩ AND ∖ over integer ranges is its normal form, a range or a separation (setalg.go)
+	for i, p := range out.Params {
+		if s, ok := algebraic(p.Set); ok {
+			out.Params[i].Set = s
+		}
+	}
+	if s, ok := algebraic(out.Result); ok {
+		out.Result = s
+	}
 	earlier := map[string]bool{}
 	for i, p := range out.Params {
-		if x, s, phi, ok := sep(p.Set); ok && p.Name != "" {
+		if x, s, phi, ok := separation(p.Set); ok && p.Name != "" {
 			out.Params[i].Set = s
 			out.Pre = and(renameExpr(phi, map[string]string{x: p.Name}), out.Pre)
 		}
@@ -444,7 +441,7 @@ func separated(c *Claim) *Claim {
 		}
 		earlier[p.Name] = true
 	}
-	if x, s, phi, ok := sep(out.Result); ok {
+	if x, s, phi, ok := separation(out.Result); ok {
 		out.Result = s
 		out.Post = and(renameExpr(phi, map[string]string{x: ResultName}), out.Post)
 	}
@@ -560,3 +557,17 @@ func ensures(d *desugarer, c *Claim) *Term {
 
 // PlantEnsureUnsaid drops the way back to a result's name, so a refusal says `result` where the program named its result.
 var PlantEnsureUnsaid bool
+
+// separation is { x ∈ S : φ } taken apart.
+func separation(e Expr) (x string, s Expr, phi Expr, ok bool) {
+	a, isApp := e.(*Apply)
+	if !isApp || len(a.Args) != 3 {
+		return "", nil, nil, false
+	}
+	v, isVar := a.Fn.(*Var)
+	b, isBinder := a.Args[0].(*Var)
+	if !isVar || v.Name != SepName || !isBinder {
+		return "", nil, nil, false
+	}
+	return b.Name, a.Args[1], a.Args[2], true
+}

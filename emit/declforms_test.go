@@ -31,6 +31,7 @@ func TestASigSeparatesItsTwoKindsOfClaim(t *testing.T) {
     ensure 0 <= r {
     host expr "G(${a}, ${b})" import "g" checked g
 }
+set ptr = host "ptr"
 fn null() (ptr) pure { host expr "0" }`)
 	if err != nil {
 		t.Fatal(err)
@@ -567,8 +568,8 @@ func TestATargetsDefinitionsGlueAndOverride(t *testing.T) {
 // the nested spelling and the flat one must load to the SAME target, not to
 // targets that behave alike.
 func TestANestedModuleIsItsParentsPathAndItsOwn(t *testing.T) {
-	nested := "set Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n}\nmodule go/encoding/hex {\n    fn EncodeToString(src ∈ Array(Int)) (String) pure { host expr \"hex.EncodeToString(${src})\" }\n    module InvalidByteError {\n        fn Error(self ∈ `go/encoding/hex`.InvalidByteError) (String) pure {\n            host expr \"${self}.Error()\"\n        }\n    }\n    module Dumper {\n        fn Close(self ∈ `go/io`.Writer) (Int) { host expr \"${self}.Close()\" }\n    }\n}"
-	flat := "set Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n}\nmodule go/encoding/hex {\n    fn EncodeToString(src ∈ Array(Int)) (String) pure { host expr \"hex.EncodeToString(${src})\" }\n}\nmodule go/encoding/hex/InvalidByteError {\n    fn Error(self ∈ `go/encoding/hex`.InvalidByteError) (String) pure {\n        host expr \"${self}.Error()\"\n    }\n}\nmodule go/encoding/hex/Dumper {\n    fn Close(self ∈ `go/io`.Writer) (Int) { host expr \"${self}.Close()\" }\n}"
+	nested := "set Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n}\nmodule go/encoding/hex {\n    set InvalidByteError = host \"hex.InvalidByteError\"\n    fn EncodeToString(src ∈ Array(Int)) (String) pure { host expr \"hex.EncodeToString(${src})\" }\n    module InvalidByteError {\n        fn Error(self ∈ `go/encoding/hex`.InvalidByteError) (String) pure {\n            host expr \"${self}.Error()\"\n        }\n    }\n    module Dumper {\n        fn Close(self ∈ `go/io`.Writer) (Int) { host expr \"${self}.Close()\" }\n    }\n}"
+	flat := "set Int = host \"int\"\nmodule go/io {\n    set Writer = host \"io.Writer\"\n}\nmodule go/encoding/hex {\n    set InvalidByteError = host \"hex.InvalidByteError\"\n    fn EncodeToString(src ∈ Array(Int)) (String) pure { host expr \"hex.EncodeToString(${src})\" }\n}\nmodule go/encoding/hex/InvalidByteError {\n    fn Error(self ∈ `go/encoding/hex`.InvalidByteError) (String) pure {\n        host expr \"${self}.Error()\"\n    }\n}\nmodule go/encoding/hex/Dumper {\n    fn Close(self ∈ `go/io`.Writer) (Int) { host expr \"${self}.Close()\" }\n}"
 	a, err := loadOne(t, nested)
 	if err != nil {
 		t.Fatalf("nested: %v", err)

@@ -459,6 +459,13 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			switch s.Op {
 			case ONew:
 				place(s.Res[0], exactIV(0)) // zero-filled
+			case OZero:
+				// a slot no constructor selected, read by nobody: a table of no elements, the join's unit (as ir/interval.go has
+				// it). Unplaced, a class of it alone was of any integer: `result.'err(n)` at an entry point's (Result(Array(0..255),
+				// Int)) was refused (specj-2026-12-12). PlantZeroTableUnplaced.
+				if !PlantZeroTableUnplaced {
+					place(s.Res[0], ivBot)
+				}
 			case OSet:
 				place(s.Args[0], fs[s.Args[2]].v)
 			case OArray:
@@ -848,3 +855,6 @@ var bitName = map[Op]string{OAnd: "&", OOr: "|", OXor: "⊕", ONot: "~", OShl: "
 // PlantGlobalClassWord gives a table of constants' global no source, so it keeps its declared word (emit's
 // TestALiteralTableTakesTheHullOfItsElements).
 var PlantGlobalClassWord bool
+
+// PlantZeroTableUnplaced leaves an unselected table slot's elements unknown, as before (TestAVariantsClaimIsItsPayloads).
+var PlantZeroTableUnplaced bool

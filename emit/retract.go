@@ -271,8 +271,8 @@ func (tg *Target) retract(q string) error {
 		// a handle or a pointer passed where an option is wanted is the
 		// checker's to refuse, in its words (caseOnNoVariant)
 		args[i] = core.App(core.Name("case"), args[i],
-			core.App(core.Name("some"), core.Name(h)), core.Name(h),
-			core.Name("none"), none)
+			core.App(core.Name(core.SomeName()), core.Name(h)), core.Name(h),
+			core.Name(core.NoneName()), none)
 	}
 	// A CALLBACK WHOSE CLAIM HAS OPTIONS is composed with their encodings
 	// (ADR 0190 item 2, absent.go), and the raw call takes the host's function.
@@ -506,10 +506,10 @@ func (s *shape) build(hs []string, next *int) *core.Term {
 		return take()
 	case s.option != "" && s.flag:
 		e, ok := take(), take()
-		return core.App(core.Name("if"), ok, core.App(core.Name("some"), e), core.Name("none"))
+		return core.App(core.Name("if"), ok, core.App(core.Name(core.SomeName()), e), core.Name(core.NoneName()))
 	case s.option != "":
 		e := take()
-		return core.App(core.Name("if"), niche(s.option, e), core.Name("none"), core.App(core.Name("some"), e))
+		return core.App(core.Name("if"), niche(s.option, e), core.Name(core.NoneName()), core.App(core.Name(core.SomeName()), e))
 	case s.elems != nil:
 		kids := []*core.Term{core.Name("#k")}
 		for _, e := range s.elems {
@@ -605,7 +605,7 @@ func (tg *Target) variantShape(head string, args []*core.Term, mod string) (*sha
 		}
 		return core.Name(payload), true
 	}
-	s := &shape{succ: alias + "." + sum.Success}
+	s := &shape{succ: core.TagSym(alias + "." + sum.Success)}
 	var others []core.Variant
 	for _, v := range sum.Variants {
 		if v.Name == sum.Success {
@@ -632,7 +632,7 @@ func (tg *Target) variantShape(head string, args []*core.Term, mod string) (*sha
 		return nil, fmt.Errorf("variant %s's failure constructor %s carries nothing, so it cannot "+
 			"carry the host's error", head, others[0].Name)
 	}
-	s.fail = alias + "." + others[0].Name
+	s.fail = core.TagSym(alias + "." + others[0].Name)
 	s.err = core.TypeName(et)
 	return s, nil
 }

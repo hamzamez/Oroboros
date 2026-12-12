@@ -24,15 +24,17 @@ const (
 )
 
 // claims is whether a header says anything of what its definition gives.
-func claims(sig *core.Sig) bool { return claimsBy(sig, func(ty string) string { return ty }) }
+func (p *Program) claims(sig *core.Sig) bool {
+	return p.claimsBy(sig, func(ty string) string { return ty })
+}
 
 // claimsBy is claims with each set read through unfold, what a set's name denotes on the target (ADR 0073): `(go.Word)` is
 // -2^63..2^63-1, a claim, where read as written it was none and `fn f(n ∈ Int) (go.Word) { n }` returned 2^70 (finding 176).
 func (p *Program) claimsOf(sig *core.Sig) bool {
 	if PlantSetNameUnfolded {
-		return claims(sig)
+		return p.claims(sig)
 	}
-	return claimsBy(sig, func(ty string) string {
+	return p.claimsBy(sig, func(ty string) string {
 		if u := p.Target.UnfoldType("", ty); u != "" && strings.HasPrefix(u, "int") {
 			return u
 		}
@@ -54,8 +56,8 @@ func (p *Program) variantResult(sig *core.Sig) bool {
 	return false
 }
 
-func claimsBy(sig *core.Sig, unfold func(string) string) bool {
-	saysOf := func(ty string) bool { return saysOf(unfold(ty)) }
+func (pr *Program) claimsBy(sig *core.Sig, unfold func(string) string) bool {
+	saysOf := func(ty string) bool { return pr.saysOf(unfold(ty)) }
 	if sig == nil || sig.Derived {
 		return false
 	}
@@ -71,6 +73,11 @@ func claimsBy(sig *core.Sig, unfold func(string) string) bool {
 		}
 	}
 	says := func(ty string) bool { return saysOf(ty) }
+	for _, r := range sig.Whole {
+		if says(r) {
+			return true
+		}
+	}
 	for _, r := range sig.Results {
 		if says(r) {
 			return true
@@ -80,29 +87,37 @@ func claimsBy(sig *core.Sig, unfold func(string) string) bool {
 }
 
 // saysOf is whether being in a set says more than its kind: a range, or a product, a record or a table of one.
-func saysOf(ty string) bool {
+func (pr *Program) saysOf(ty string) bool {
+	ty = pr.denotes(ty)
 	if lo, hi, ok := core.RangeEnds(ty); ok {
 		return lo != nil || hi != nil
 	}
 	if core.IsRecord(ty) {
 		_, ts := core.RecordFields(ty)
 		for _, t := range ts {
-			if saysOf(t) {
+			if pr.saysOf(t) {
 				return true
 			}
 		}
 		return false
 	}
 	for _, c := range core.ProdTypes(ty) {
-		if saysOf(c) {
+		if pr.saysOf(c) {
 			return true
 		}
 	}
 	if el := core.ArrayElem(ty); el != "" {
-		return saysOf(el)
+		return pr.saysOf(el)
 	}
 	if _, x, ok := core.MapTypes(ty); ok && !PlantMapResultUnclaimed { // a map's values, as a table's elements
-		return saysOf(x)
+		return pr.saysOf(x)
+	}
+	if v, ok := pr.variant(ty); ok && !PlantVariantSaysNothing { // a variant, its payloads'
+		for _, t := range v.slots {
+			if pr.saysOf(t) {
+				return true
+			}
+		}
 	}
 	return false
 }
@@ -173,7 +188,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		// proven at its unknowns would assume them of every call, and `f(m ∈ Map(Int, 0..9)) ensure r <= 9` given 500 was
 		// believed in 0..9, a read past a table proven by it. Decided at each call instead, its claim is owed of what the call
 		// gives (TestAParametersSetIsOwedAtTheCall). PlantMapValuesAssumed.
-		if _, x, ok := core.MapTypes(p.Target.UnfoldType("", q.Type)); ok && saysOf(x) && !PlantMapValuesAssumed {
+		if _, x, ok := core.MapTypes(p.Target.UnfoldType("", q.Type)); ok && p.saysOf(x) && !PlantMapValuesAssumed {
 			return nil, fmt.Errorf("a map's values")
 		}
 		// A PARAMETER WITH NO SET has no unknowns to range over: the claim is of each call's argument, decided at each instance
@@ -296,7 +311,19 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 			}
 		}
 	}
-	if len(sig.Results) > 1 {
+	if len(sig.Whole) > 0 && !PlantVariantSaysNothing {
+		// A VARIANT AMONG THE RESULTS is one set, its claim its payloads' under its tag (sumclaim.go), where the flattened slots
+		// were each claimed whatever the tag was: 'none of Option(1..9) was refused, its unselected slot the integer 0
+		if len(sig.Whole) == 1 {
+			e.owesSet(name, r, sig.Whole[0])
+		} else if t, ok := e.read(r).(tup); ok && len(t.vs) == len(sig.Whole) {
+			for i, x := range t.vs {
+				e.claimPart = i + 1
+				e.owesSet(name, x, sig.Whole[i])
+			}
+			e.claimPart = 0
+		}
+	} else if len(sig.Results) > 1 {
 		if t, ok := r.(tup); ok && len(t.vs) == len(sig.Results) {
 			for i, x := range t.vs {
 				e.claimPart = i + 1
@@ -308,7 +335,7 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 		e.owesSet(name, r, sig.Result)
 	}
 	for i, p := range sig.Params { // what is left in what it was lent
-		if _, ok := as[i].(place); ok && core.ArrayElem(p.Type) != "" && saysOf(p.Type) {
+		if _, ok := as[i].(place); ok && core.ArrayElem(p.Type) != "" && e.prog.saysOf(p.Type) {
 			e.owesSet(name, as[i], p.Type)
 		}
 		// AND IN A CELL (ADR 0197; spec/local.md §5): `x ∈ S inout` lends a place whose every value is in S, the caller's
@@ -320,7 +347,7 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 			if _, held := e.store[pl.l].(slot); held {
 				continue
 			}
-			if el := core.CellElem(p.Type); el != "" && saysOf(el) {
+			if el := core.CellElem(p.Type); el != "" && e.prog.saysOf(el) {
 				if u := e.tg.UnfoldType("", el); u != "" && strings.HasPrefix(u, "int") {
 					el = u
 				}
@@ -339,10 +366,8 @@ func (e *ev) owesOwn(name string, sig *core.Sig, as, before []Val, r Val) {
 }
 
 func (e *ev) owesSet(name string, v Val, ty string) {
-	if u := e.tg.UnfoldType("", ty); u != "" && strings.HasPrefix(u, "int") && !PlantSetNameUnfolded { // a set's name, its range
-		ty = u
-	}
-	if !saysOf(ty) {
+	ty = e.prog.denotes(ty)
+	if !e.prog.saysOf(ty) {
 		return
 	}
 	// A MAP'S VALUES ARE CLAIMED OF EACH VALUE PUT IN IT (ADR 0072, the book's finding 177): the logic has no formula of a map's

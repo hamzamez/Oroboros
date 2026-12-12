@@ -156,7 +156,7 @@ func (p *Program) tagSets() map[string]string {
 				path = key[:i+1]
 			}
 			for _, v := range s.Variants {
-				p.tags[path+v.Name+"#tag"] = key
+				p.tags[path+core.TagSym(v.Name)+"#tag"] = key
 			}
 		}
 	}
@@ -243,9 +243,17 @@ func (e *ev) bound(x string, v Val, body Exp, i int) {
 
 // everyPath is whether every path through a tree that ends uses the variable (d, i).
 func everyPath(x Exp, d, i int, unrun func(App, int) bool) bool {
+	return pathsUse(x, d, i, unrun, false)
+}
+
+// PlantAgainUses reads a jump round the loop a variable is bound in as a use of it, as before (TestAFailureDroppedBeforeAJump).
+var PlantAgainUses bool
+
+// pathsUse is everyPath, inner where the tree is inside a loop the variable is bound outside of.
+func pathsUse(x Exp, d, i int, unrun func(App, int) bool, inner bool) bool {
 	any := func(ts ...Exp) bool {
 		for _, t := range ts {
-			if t != nil && everyPath(t, d, i, unrun) {
+			if t != nil && pathsUse(t, d, i, unrun, inner) {
 				return true
 			}
 		}
@@ -257,10 +265,10 @@ func everyPath(x Exp, d, i int, unrun func(App, int) bool) bool {
 	case Glob:
 		return t.Name == "abandon"
 	case Lam:
-		return everyPath(t.Body, d+1, i, unrun)
+		return pathsUse(t.Body, d+1, i, unrun, inner)
 	case Tuple:
 		for _, y := range t.Xs {
-			if everyPath(y, d+1, i, unrun) {
+			if pathsUse(y, d+1, i, unrun, inner) {
 				return true
 			}
 		}
@@ -283,9 +291,13 @@ func everyPath(x Exp, d, i int, unrun func(App, int) bool) bool {
 		}
 		return any(t.C) || any(t.A) && any(t.B)
 	case Loop:
-		return any(t.Inits...) || everyPath(t.Body, d+1, i, unrun)
+		return any(t.Inits...) || pathsUse(t.Body, d+1, i, unrun, true)
 	case Again:
-		return true // a path that goes round ends at another's
+		// A JUMP (errors.md §7.1). For a variable bound outside the loop it goes round, a path that goes round ends at another's,
+		// so its use is asked of the exits. One bound inside the round ends at the jump: it is used by what the jump is given or
+		// not at all. Every jump counted as a use, so `{ os.WriteFile(p, b); again(i + 1) }` dropped the failure in silence, the
+		// rule abstract2-2026-10-11 had built and the evaluator lost.
+		return inner || PlantAgainUses || any(t.Args...)
 	case Rec:
 		return any(t.Xs...)
 	case Get:
@@ -293,13 +305,13 @@ func everyPath(x Exp, d, i int, unrun func(App, int) bool) bool {
 	case With:
 		return any(t.X, t.V)
 	case Cell:
-		return any(t.Init) || everyPath(t.Body, d+1, i, unrun)
+		return any(t.Init) || pathsUse(t.Body, d+1, i, unrun, inner)
 	case Borrow:
-		return any(t.Xs...) || everyPath(t.Body, d+1, i, unrun)
+		return any(t.Xs...) || pathsUse(t.Body, d+1, i, unrun, inner)
 	case Build:
-		return any(t.N) || everyPath(t.Body, d+1, i, unrun)
+		return any(t.N) || pathsUse(t.Body, d+1, i, unrun, inner)
 	case Adopt:
-		return any(t.X) || everyPath(t.Body, d+1, i, unrun)
+		return any(t.X) || pathsUse(t.Body, d+1, i, unrun, inner)
 	case Assign:
 		return any(t.P, t.X)
 	case Ignore:

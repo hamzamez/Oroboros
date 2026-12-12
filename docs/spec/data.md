@@ -1,323 +1,148 @@
 # Data: functions on a domain
 
-**Status, 2026-09-17: partly built.** `variant` (with type arguments) and `tuple` are built under these
-names ([respell-2026-09-15](../../gauntlet/results/respell-2026-09-15.md),
-[typeargs-2026-09-15](../../gauntlet/results/typeargs-2026-09-15.md)); records, symbols and `with` are not.
-**2026-11-17: §4 is restated in J and extended by [ADR 0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md)**
-(the whole record: override along paths, `zero`, three positions lifted for tuples too), being built.
-Written when four of the six forms existed only under older spellings. This document fixes the spelling, and says what each form is and what it
-lowers to. The design came from [theories.md](../theories.md) §4 and
-[theories-b-or-c.md](../theories-b-or-c.md) §8, and the vocabulary was agreed with hamza on
-2026-09-15. The declaration forms that *name* these types are specified in [theories.md](theories.md).
+Status: built, but for what §11 names ([ADR 0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md),
+[0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md),
+[0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md),
+[0196](../decisions/0196-a-tag-is-an-element-of-its-variants-set.md),
+[0227](../decisions/0227-a-variants-claim-is-its-payloads-each-under-its-tag.md)). Rewritten in J 2026-12-12, section numbers kept; the document in
+the notation J replaced is in git, at 5982cfeb. A block marked `oro` is read, and one with an entry point compiled, by
+`TestTheSpecificationsBlocksAreJ`. The surface is [j.md](j.md)'s; arrays are [tables.md](tables.md)'s, maps [maps.md](maps.md)'s, and a variant's
+elimination [sums.md](sums.md)'s and [choice.md](choice.md)'s.
 
-> **1. What does it mean, independently of any target?** Every data form is a function. The six
-> forms differ only in their **domain** and in **when that domain is known** (§1).
->
-> **2. What does each target do with it, and do they agree?** Nothing new. Every form here lowers to
-> a mechanism that already exists on all four targets and already has a conformance case:
-> - a tuple to values.md's multiple results and products.md's flattening;
-> - a record to the tuple of its canonical order;
-> - a variant to sums.md;
-> - a symbol to nothing, because it does not survive staging (§7).
->
-> **3. Is any disagreement observable?** None is possible: no backend receives anything it did not
-> receive before. **Tier 1.** §9's conformance cases check it anyway, and each one can fail.
+```oro
+set Shape = 'circle(Int) ∪ 'box(Size)
+set Size = record { w ∈ Int, h ∈ Int }
 
----
+fn area(s ∈ Shape) (Int) {
+    case s {
+        'circle(r) -> 3 * r * r
+        'box(b)    -> b.w * b.h
+    }
+}
 
-## 0. The vocabulary
-
-| form | is | today |
-|---|---|---|
-| `(fn (x…) e)` | a function on the whole of a type | built |
-| `(array V)` | a function on `[0, len)`, homogeneous, length known at run time | built ([tables.md](tables.md)) |
-| `(map K V)` | a function on a finite subset of `K`, known at run time | built ([maps.md](maps.md)) |
-| `(tuple A B …)` | a function on `{0, …, n−1}`, known statically | built as `values` and as `(array A B)` |
-| `(record ('x A) …)` | a function on a static set of labels | built (ADR 0128), J's `record { l ∈ S }` |
-| `(variant NAME (c A) …)` | a function defined at **exactly one** label | built as `sum` ([sums.md](sums.md)) |
-| `'x` | a label: a name used as data | **not built** |
-
-**Retired when this is built:** `sum`, `values`, the type `(array A B)`, and the heterogeneous
-literal `(array a b)`. Each retired spelling is refused with a message naming its replacement (§10).
+export fn f(n ∈ 0..99) (Int) { area('circle(n)) + area('box(record { w : n, h : 2 })) }
+```
 
 ---
 
-## 1. The semantics: everything is a function
+## 1. Everything is a function
 
-### 1.1 Six forms, one question
+A value of every form here is a function, and the forms differ in their domain and in when it is known (Lamport, *Specifying Systems*, 2002):
 
-A value of every form here is a function, and what distinguishes the forms is the domain:
-
-| form | domain | domain known | application `(v k)` is defined when | discharged by |
+| form | its domain | known | reading it | what makes the reading defined |
 |---|---|---|---|---|
-| `fn` | all of `A` | statically | always | the type |
-| `tuple` | `{0 … n−1}` | statically | `k` is a literal in range | the type |
-| `record` | a label set `L` | statically | `k` is a label in `L` | the type |
-| `array` | `[0, len)` | at run time | `0 ≤ k < len` | a proof (the refinement layer) |
-| `map` | a finite `S ⊆ K` | at run time | `k ∈ S` | a **value**: the result is an `option` |
-| `variant` | one label of `L` | at run time | `k` is *that* label | a **branch**: `case` |
+| `fn(x) { e }` | a whole set | while compiling | `f(a)` | its header |
+| a tuple `(a, b)` | 0..n−1 | while compiling | `p[0]` | the number written |
+| a record `record { l : e }` | a set of labels | while compiling | `r.l` | the label written |
+| a table `array { … }` | 0..len−1 | at run time | `t[i]` | a proof, 0 <= i < len(t) |
+| a map `map { k : v }` | a finite set of keys | at run time | `m[k]` | a value: the answer is an `Option` |
+| a variant `'c(x)` | one label of several | at run time | `case` | a branch |
 
-This extends [tables.md](tables.md) §1.1's three points (function, array, map) to six. It is the
-mathematics of TLA+, where a record `[x ↦ 1, y ↦ 2]` is a function on `{"x", "y"}` and a tuple
-`⟨a, b⟩` is a function on `1..2` (Lamport, *Specifying Systems*, 2002).
+**A variant is a function defined at one point.** (l, t) ↦ {l ↦ t} is a bijection of Σ_l T_l with the functions f whose domain is one l of L and f(l) ∈ T_l:
+the function says its one point and its value there, and nothing else. So a record is defined at every label and a variant at one, which is why a record is
+read by `.` and a variant by `case`: which label it has is not known, and is asked.
 
-### 1.2 A variant is a function defined at one point
+**Not here**: a set defined by itself, since recursive data is a flat table and indices into it (type-algebra.md §3.1); a union that does not say which
+side it is of, A ∪ A being A; and a record of more labels where fewer are asked.
 
-The sum `Σ_{l ∈ L} T_l` is ordinarily defined as a set of pairs `(l, t)` with `t ∈ T_l`.
+## 2. Labels and tags
 
-**Theorem V.** The map `(l, t) ↦ {l ↦ t}` is a bijection from `Σ_{l∈L} T_l` to the set of
-dependent functions `f` with `dom f ⊆ L`, `|dom f| = 1` and `f(l) ∈ T_l`.
+A label is a name written where a name is wanted, `r.w`, `record { w : 3 }`. **A tag is a quoted symbol**, `'circle`, written so wherever it is, its
+module's name before it, `result.'ok`.
 
-*Proof.* The map is injective: the singleton function `{l ↦ t}` determines both `l` (its only
-domain point) and `t` (its value there). It is surjective: a function `f` with `dom f = {l}`
-is the image of `(l, f(l))`. ∎
+### 2.1 A tag is of its own sort
 
-So a record and a variant are the same kind of object. **A record is defined at every label, and
-a variant at exactly one.** Eliminating a record needs no decision, because every label is known to
-be in the domain. Eliminating a variant must first find *which* label is in the domain, which is a
-branch on a fact the compiler does not have — sums-research.md's *"the tag is information the caller
-does not have"*. That is why the surface has projection for records and `case` for variants, and
-no application form for a variant (§5.4).
+A binder binds names, and a tag is none: `blue = 'red; 'blue` is the tag `'blue`, whatever the name `blue` is. A function and a tag may share a spelling.
 
-### 1.3 What is not here, and why
+### 2.2 Why `'`
 
-- **Recursive types.** A type whose definition mentions itself breaks the well-founded order of
-  declarations ([theories.md](theories.md) §2). Refused, as in type-algebra.md §3.1.
-- **Untagged unions.** A set union is idempotent, `A ∪ A = A`, so it is not a coproduct. TLA+ can
-  use one because it is untyped. Refused, as in type-algebra.md §3.3.
-- **Width subtyping on records.** A record with more labels is not usable where fewer are expected.
-  Subtyping is refused in general (type-algebra.md §3.2). The host-interface case is a *view*,
-  specified in [theories.md](theories.md), not a record rule.
+It is quotation, the symbol itself and not what the name stands for, as Lisp has it. `'` is followed by an identifier; nothing else is quoted.
 
----
+### 2.4 What staging leaves of them
 
-## 2. Symbols
+Nothing of a label. Of a tag, its place in its set's declaration, an integer (§5.5.5), which no program sees.
 
-### 2.1 What a symbol is
+### 2.5 Their order
 
-```
-symbol ::= ' identifier
-```
-
-A **symbol** is a name used as data rather than as a reference: `'x` means *the name x*, while `x`
-means *the value bound to x*. That is the use–mention distinction, and it is exactly what a label
-is: `(p 'x)` asks for the component named `x`, not for a component whose index is the value of a
-variable `x`.
-
-The spelling of a symbol is its identifier, a non-empty sequence of identifier characters with no
-whitespace. **A symbol is not a string value.** Strings are elements of `Scalar*` that exist at run
-time ([string-literals.md](string-literals.md)). A symbol exists only at compile time (§2.4).
-
-### 2.2 Why `'` and not `:`
-
-The two candidates cost the same: neither `'` nor `:` is an identifier character today
-(`core/read.go`, `symbolChars`). So the choice turns on what the character means to a reader:
-
-- **`'` is quotation.** In Lisp and Scheme `'x` is `(quote x)`, *the symbol x itself*. That is the
-  use–mention reading of §2.1, in the syntax family this language already belongs to.
-- **`:x` is a keyword in Clojure, Elixir and Ruby**, where it is a *run-time value*: interned,
-  comparable, storable. A label here never exists at run time, so that reading would be the wrong
-  one.
-- **`:` stays free** for anything a later design wants, and ascription is already spelled
-  `(the T e)`.
-
-**`'` is restricted to a symbol.** In Scheme `'(1 2)` quotes a list. Here `'` must be followed
-directly by an identifier; `'(…)`, `'3` and `'"s"` are errors that say so. Quoting a general datum
-would be staging, and staging in this language is reduction, not quotation (the-atom.md).
-
-**`'` inside an identifier is reserved.** `x'` is not legal today and stays illegal, so a later
-decision to allow mathematical primes is not blocked.
-
-### 2.3 How it reads
-
-`'x` and `(quote x)` read to the same thing. Internally the reader produces an application of the
-injected name `quote` to the string literal of the spelling. So:
-- **the term language keeps seven kinds** (state.md §1);
-- the spelling is never resolved as a variable, because it is a string inside the reader's output
-  rather than a name.
-
-`quote` joins `if`, `let` and `loop` as a name the compiler injects into every target, which a
-target may not declare. A `quote` whose argument is not a literal identifier is refused by `Load`.
-
-### 2.4 A symbol does not survive staging
-
-A symbol may appear as:
-- a record label in a type, a literal, a projection or an update (§4);
-- nothing else.
-
-A symbol that reaches the residual in any other position is refused, with the same diagnostic
-shape as a closure that survives. That is callbacks.md's rule — *free at the static level, refused at
-the dynamic one* — applied to the smallest possible value. A later design may give a surviving
-symbol a representation, such as a string or an integer tag. None is given here, because no program
-has needed one.
-
-> **A tag is a symbol** ([ADR 0059](../decisions/0059-a-tag-is-a-quoted-symbol-and-collections-have-one-former.md),
-> not built): the surface writes a variant's constructor `'name`, `'fine(x)`, `'none`. A variant is Σ over
-> a finite set of names and a record is Π over one, so a tag and a label are one kind of thing. A tag
-> survives staging as ADR 0042's integer tag, the representation §2.4 left open; a label still does not.
-
-### 2.5 Order
-
-Symbols are totally ordered by comparing their spellings as sequences of Unicode scalar values,
-lexicographically. §4.4 needs a total order; the lesson of structlit-2026-09-10 was that a *partial*
-order in the emitter makes its output depend on something other than its input.
-
----
+Labels are ordered by their spellings, as sequences of characters: §4.4 needs one order, and not the order something was written in.
 
 ## 3. Tuples
 
 ### 3.1 Surface
 
-| | |
+```oro
+fn divide(a ∈ Nat, b ∈ 1..) (Nat, Nat) { (a / b, a % b) }
+
+export fn f(a ∈ 0..999, b ∈ 1..99) (Int) {
+    (q, r) = divide(a, b)
+    p = (q, r)
+    q * b + r - p[0]
+}
+```
+
+`(a, b)` is a tuple, A × B or `(A, B)` its set, `(x, y) = p` its taking apart and `p[0]` a component. One component is no tuple, `(a)` being a; none is
+the unit, §3.6.
+
+### 3.2 Two ways to take one apart
+
+They are a product's two eliminations: its projections, `p[0]`, and the universal property, `(x, y) = p`, a name for each. A component is asked for by a
+number written out: each is of a set of its own, so an index known only at run time would have no set. Where every component is of one set, the value
+is a table.
+
+### 3.3 Where a product may appear
+
+| position | how it is held |
 |---|---|
-| type | `(tuple T₀ … Tₙ₋₁)`, n ≥ 2, or `(tuple)`, the unit (§3.6) |
-| introduction | `(tuple e₀ … eₙ₋₁)` |
-| projection | `(t k)`, `k` an integer **literal** with `0 ≤ k < n` |
-| destructuring | `(let (tuple x₀ … xₙ₋₁) t body)`, which reads as `(t (fn (x₀ … xₙ₋₁) body))` ([binding.md §5](binding.md)) |
-| update | `(with t (k e) …)` (§4.3) |
-
-`n = 1` is refused because `(tuple T)` ≅ `T` and the form would mean nothing. **`n = 0` is the unit**,
-§3.6. It was refused until 2026-10-06 because nothing had asked for a unit value. The error model did:
-a host call whose success carries nothing has the type 1 + E (errors.md §3).
-
-### 3.2 Two eliminators, both of them the product's
-
-A product `A × B` has two equivalent elimination principles:
-- **the projections** `π₀ : A × B → A` and `π₁ : A × B → B`;
-- **the universal property**, currying: `(A × B → C) ≅ (A → B → C)`.
-
-`(t 0)` is the first. `(t (fn (a b) body))` is the second, and it is values.md's elimination,
-`((values a b) (fn (x y) …))`, kept as it was. Which one an application means is decided by its
-argument, and no argument can be both: a projection's argument is an integer literal and a
-destructuring's is a function of arity `n`.
-
-**A dynamic index is refused.** `(t i)` with `i` a variable would need every component to have
-the same type, and a homogeneous family indexed at run time is an `array`
-(tables.md §5.3: *a dynamic index forces homogeneity*). The diagnostic says to write an array.
-
-### 3.3 Where a tuple may appear
-
-This is products.md §3, unchanged, and the reasons are unchanged:
-
-| position | allowed | lowered as |
-|---|---|---|
-| consumed within one reduction | yes | nothing: it reduces away (β, β-tab) |
-| a function's result | yes | several results (values.md): Go's multiple returns, a generated Java `record`, a JS object, `rax`/`rdx` |
-| an element of `(array …)` or `(buffer …)` | yes | the flat stride (products.md §4) |
-| a parameter at an export | **yes**, ADR 0128 (was no: "a bare product has no width caller and callee could agree on") | per component by ρ (ADR 0079): a record's labels and sets are the agreement; Go a struct, Java a record class, JavaScript an object, LLVM its components |
-| a value in a `map` | **yes**, ADR 0128 (was no: a map is not an array); built (mapvalue-2026-11-18) but for a header's declared `Map(K, A × B)` | its components (maps.md §2.1): Go a struct, the JVM a record, JavaScript an array, windows n cells of its slot (ADR 0120) |
-| a component that is itself a product, at a representation position | **yes**, ADR 0128 (was deferred by products.md §7) | flattened by associativity, A × (B × C) ≅ A × B × C |
-
-### 3.4 Reduction
-
-- **Projection** is β-tab (tables.md §4): `((tuple e₀ … eₙ₋₁) k) → eₖ` for a literal `k`. It is
-  exactly the clause that folds `((array a b) 0)` today.
-- **Destructuring** is `((tuple e₀ … eₙ₋₁) (fn (x₀ … xₙ₋₁) b)) → ((fn (x₀ … xₙ₋₁) b) e₀ … eₙ₋₁)`.
-  Today values.md obtains it for free, because `(values …)` reads as `(fn (#k) (#k e…))` and the
-  rule is β.
-
-**Decided, by the acceptance test: the Church term** ([respell-2026-09-15](../../gauntlet/results/respell-2026-09-15.md)).
-One spelling has to serve both eliminators. The reader keeps `(tuple e…)` as `(fn (#k) (#k e…))`,
-the term `values` always read as, so destructuring is β, every backend's multiple return is
-unchanged, and the product pass recognises a stored tuple with the same matcher the backends use.
-The other choice, a table literal, would have needed destructuring as a clause beside β-tab and every
-backend's several-results path taught a second shape. With the Church term every emitted file is
-byte-identical. **Projection of a literal tuple by an integer, `((tuple a b) 0)`, is not reduced yet**:
-no program writes it, and it is one clause when one does.
-
-A type is built from a term, so `TypeName` inverts the reading: `(fn (#k) (#k A B))` in a type
-position is the type `(tuple A B)`. `#k` cannot be written in source, so nothing else has that shape.
+| made and taken apart inside the program | not at all |
+| a definition's parameter or result | not at all |
+| an entry point's result | several results: Go's, a generated class on the JVM, an object on JavaScript, an aggregate on windows |
+| an entry point's parameter, where it is a record | a parameter a component |
+| a table's element | its components, one after another ([tables.md](tables.md)) |
+| a map's value | a struct on Go, a record on the JVM, an array on JavaScript, cells of the slot on windows |
+| a component of another | flattened, A × (B × C) ≅ A × B × C |
+| a variant's payload | a record by its set's name; §5.4 |
 
 ### 3.5 Laws
 
-For a tuple `t = (tuple e₀ … eₙ₋₁)`:
+`(e₀, …, eₙ₋₁)[k]` is eₖ; `(x₀, …, xₙ₋₁) = (e₀, …, eₙ₋₁); b` is b with each xᵢ bound to eᵢ, in order; and `(t[0], …, t[n-1])` is t. A component with an effect
+is evaluated once, where the tuple is written ([effects.md](effects.md)).
 
-```
-(t k)                                   = eₖ
-(t (fn (x₀ … xₙ₋₁) b))                  = b[x₀ := (t 0), …, xₙ₋₁ := (t n−1)]      (for pure eᵢ)
-(tuple (t 0) … (t n−1))                 = t                                        η
-```
+### 3.6 The unit
 
-The second law holds only for pure components, for effects.md's reason. An impure component is
-evaluated once at the tuple's construction, and duplicating it into several projections would
-evaluate it several times.
+`()` is the product of no factors, the set of one element, and for every A there is one function A → `()`. So A × () ≅ A, and it is held by nothing:
 
-The η law is built in the reducer (state.md, sumloop-2026-10-06): a binding whose value has every tail
-an n-tuple is taken apart where it stands, so each elimination of the bound name is a β-redex.
-
-### 3.6 The unit: `(tuple)`, the terminal object 1
-
-**What it is.** The product of no factors, 1 = Π_{i∈∅} Vᵢ: a set with exactly one element, written
-`(tuple)`. It is the **terminal object**: for every type A there is exactly one function A → 1, and
-the empty tuple is the dual of `abandon`'s 0, the empty coproduct with exactly one function 0 → A
-(errors.md §8). Its laws are the semiring's units, as type isomorphisms (type-algebra.md):
-
-```
-A × 1 ≅ A          1 × A ≅ A          |1| = 1
-A + E at A = 1  is  1 + E,  the exception monad's value type for a computation with no result
-```
-
-**The term** is the Church tuple at n = 0, `(tuple)` ⟶ `(fn (#k) (#k))`: it answers whichever
-observation it is given, with nothing. Destructuring is β at arity 0, `((tuple) (fn () b)) → b`.
-**η at n = 0** says every t : 1 equals `(tuple)`: a value of the unit carries no information, so no
-program can tell two apart, and a binder of type 1 may always be replaced by `(tuple)`.
-
-**The type** is `(tuple)`, canonically `prod()`, the product spelling with no components.
-
-**Representation: zero components, everywhere.** This follows from A × 1 ≅ A at every position a
-product has a representation:
-
-| position | 1 is |
+| position | the unit |
 |---|---|
-| consumed within one reduction | nothing: it reduces away, as every tuple does |
-| a variant's payload | **no slot.** §5.5.5's encoding has one slot per distinct payload type, and a payload of type 1 adds none: `dec` applies its constructor to `(tuple)` without reading a slot (Theorem R holds, since it reads only the selected slot and here selects none). So `(result (tuple) E)` is `(tag, E)`, k = 1 |
-| a type argument | a type like any other: `(result (tuple) error)` |
-| a function's result | **zero results**: Go `func f(…)`, Java `void`, JavaScript no value, x86 no result register |
-| an element of `(array …)` | **refused**: a table of units is its length alone, and `(array (tuple))` would store nothing at a cost. Write the length |
-| a value in a `(map K …)` | **refused**, for the same reason: a map to units is a set of keys, which `keys` already gives |
+| an entry point's result | no result |
+| a variant's payload, `Result((), error)` | a slot that holds 0 |
+| a table's element, a map's value | refused: such a table is its length, and such a map its keys |
 
-**Built** (unit-2026-10-06): the term, the type `prod()`, a type argument, and a payload eliminated
-within the program, where reduction removes the unit with the sum (`cases/unit.oro`, on four targets).
-An array or map of units is refused as a type. **Not built**, each refused by name:
-- **zero results** at a function boundary.
-
-**A payload of type 1 at a boundary or a join point is built** (ADR 0042): its value is represented by
-0, so `(result (tuple) E)` at a signature is `(int, int, E)`, its unit slot an `int` that holds 0. The
-"no slot" row above is the representation's ideal, and dropping the slot is the sharing optimisation
-§5.5.5 names.
-
-**What builds on it.** `(result (tuple) error)` is the type of a host call that succeeds with nothing,
-`os.WriteFile`, `File.Close`, `Writer.Flush`, read through the niche (errors.md §4). `try` on it is
-written with a pattern that binds nothing, `(try (result.ok _) (os.WriteFile p d) body)`.
-
----
+It is the value of a statement, of `ignore(e)`, and of a host's operation that answers nothing.
 
 ## 4. Records
 
-J's spelling ([ADR 0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md)).
-The core forms below are what D writes; no program writes them.
-
 ### 4.1 Surface
 
-| | J | the core (D's) |
-|---|---|---|
-| the set | `record { l₁ ∈ S₁, …, lₙ ∈ Sₙ }`, n ≥ 1, labels distinct identifiers | the type `record(l₁: S₁, …, lₙ: Sₙ)`, labels in ascending order |
-| a value | `record { l₁ : e₁, …, lₙ : eₙ }`, every label of its set given once | `(#rec "l₁ … lₙ" e₁ … eₙ)`, labels ascending, components in their order |
-| projection | `r.l`, and through nested records `r.l.m` | `(#get "l" r)` |
-| update | `r with { p₁ : e₁, …, pₖ : eₖ }`, each pᵢ a path `l` or `l.m…` | `(#with "l" r e)`, a path composed (§4.3) |
-| the zero | `zero(T)` | the value of §4.6, computed from T |
-| a name | `set point = record { x ∈ Int, y ∈ Int }`, an abbreviation (ADR 0073) | |
-| a cell's component | `p.l := e`, `p.l.m := e` (G6's place, extended) | the state translation's `with` |
+| | |
+|---|---|
+| a set | `record { l ∈ S, … }`, a label or more, each once |
+| a value | `record { l : e, … }`, every label of its set |
+| a component | `r.l`, and through nested records `r.l.m` |
+| an update | `r with { p : e, … }`, each p a path, `l` or `l.m` |
+| the zero | `zero(T)` |
+| in a cell | `p.l := e` |
 
-`r.l` is application to a label. A record is a function on its labels, and TLA+ writes `r.l` for
-`r["l"]` (*Specifying Systems* §5.2). The binder decides what `a.b` is: a value is projected, and a
-module is qualified (one namespace, typevalues.md §2).
+```oro
+set Point = record { x ∈ Int, y ∈ Int }
+set Line = record { from ∈ Point, to ∈ Point }
 
-The token after a label in a former tells a set from a value:
-- `∈` makes a set, a family of membership claims;
-- `:` makes a value, a graph (ADR 0061's pair).
+export fn slide(l ∈ Line, d ∈ 0..9) (Line) {
+    l with { from.x : l.from.x + d, to.x : l.to.x + d }
+}
+```
 
-**A former mixing the two is refused** (X9).
+`∈` after a label makes a set, a family of claims, and `:` a value, a graph; one former with both is refused (X9). `a.b` is a component where a is a value and a
+module's member where a is a module.
 
 ### 4.2 Well-formedness, derived rather than listed
 
@@ -392,15 +217,11 @@ bijection is fixed, the tuple's positions and lowerings (§3.3) apply unchanged.
 **The hazard, stated because a conformance case must catch it.** An emitter that used *written*
 order would store a record value written `record { x : 1, y : 2 }` and read one written
 `record { y : …, x : … }` at the wrong slots. That is a silent wrong answer on every target at once,
-which the differential suite would not see as a disagreement. §9's `record-order` catches it.
+which comparing the targets would not show; the differential case `record-order` states the answer.
 
 ### 4.5 Where a record may appear
 
-**Wherever a tuple may (§3.3).** ADR 0128 item 7 also lifts §3.3's three refused positions, for
-records and tuples both:
-- a product nested in a product;
-- an export's parameter;
-- a map's value.
+Wherever a tuple may (§3.3).
 
 ### 4.6 The zero
 
@@ -416,348 +237,126 @@ A table has none, as a string has none: its empty value is a real answer. A C st
 bytes' (C's `{0}`), so a table field of one, a (pointer, count) of zeros, is the empty table there and
 nowhere else (the book's finding 306).
 
-### 4.7 Where labels become positions
+### 4.7 When labels are gone
 
-Projection needs the operand's label set, as in every structural record calculus (TAPL §11.8). It is
-known statically in two places:
-- **In the reducer, at a visible value.** `(#get "l" (#rec L e…))` reduces to the component, and
-  `(#with "l" (#rec L e…) x)` to the value with x in l's place. These are the lens laws read as
-  δ-rules, and they erase every record built and consumed in one reduction, as a tuple's β does.
-- **On the residual, by the set of each term**, computed forward from its values, its declared sets
-  and its loops' initializers. The residual is closed, first-order and monomorphic (ADR 0036), so
-  each term's label set is determined.
-
-At the residual, the bijection of §4.4 is applied once, **before the checker, where products.md's
-flattening pass runs**:
-- `#rec` becomes the tuple of its canonical order;
-- `#get` becomes the projection at its label's position;
-- `#with` becomes the tuple rebuilt;
-- each record set becomes a product.
-
-No backend learns that records exist.
+A record built and read inside the program leaves nothing. Elsewhere the evaluator holds it as its components in the labels' order, so no pass below and no
+printer knows of records.
 
 ## 5. Variants
 
 ### 5.1 Surface
 
-```lisp
-(variant result (ok int) (err int))             ; a named variant type with two constructors
-(variant colour red green blue)                 ; no payloads
-(variant (option T) none (some T))              ; a type parameter — §5.3
+```oro
+set Colour = 'red ∪ 'green ∪ 'blue
+set Reading(T) = 'got(T) ∪ 'missing success 'got relevant
 
-(ok 42)                                          ; construct: a constructor is a function
-(case r
-  (ok v)  (+ v 1)
-  (err e) (- 0 e))                               ; eliminate
+export fn code(n ∈ 0..2) (Int) {
+    c = case n { 0 -> 'red; 1 -> 'green; _ -> 'blue }
+    case c { 'red -> 10; 'green -> 20; 'blue -> 30 }
+}
 ```
 
-This is [sums.md](sums.md) with `sum` renamed to `variant`. Constructors are generated definitions,
-`case` expands in `Load`, a missing case is an error, and the last case needs no test. Nothing about
-the reduction, the representation or case-of-case changes.
+A set of tags joined by `∪`, each with a payload's set or none. `success` and `relevant` are roles a failure's set declares ([errors.md](errors.md) §2).
 
-### 5.2 Why the name is `variant`
+### 5.2 What it is called
 
-`sum` is correct mathematics and reads as arithmetic to a programmer. The replacement had to name a
-*tagged* choice and pair with `record`:
+A **variant**, the word for a choice that says which (Pierce, *Types and Programming Languages*, §11.10; C++'s, OCaml's, COM's). `union` is untagged in C,
+`enum` is a list of integers in every host's headers here, and `sum` reads as arithmetic.
 
-| word | why not |
-|---|---|
-| `union` | untagged in C and TypeScript, which is what §1.3 refuses |
-| `enum` | integer constants in C, Java, Go and every Win32 header this repository declares |
-| `data` | Haskell's recursive sum of products |
-| `choice`, `oneof` | tied to F#'s `Choice` and protobuf's `oneof` |
+### 5.3 A variant is its declaration
 
-`variant` is tagged everywhere it is used (C++'s `std::variant`, OCaml, Pascal's variant records,
-COM's `VARIANT`), and **record and variant are the textbook pair** (Pierce, *Types and Programming
-Languages*, §11.8 and §11.10; Cardelli & Wegner 1985).
-
-### 5.3 Variants are nominal, and may take type parameters
-
-A variant type is **named** by its declaration, and two declarations with the same constructors are
-different types. The reason is sums.md §2's and ML's: `(ok 3)` alone does not determine its type,
-and structural variants need row polymorphism to infer (Garrigue, *Programming with polymorphic
-variants*, 1998), which this language does not have.
-
-**Type parameters**, `(variant (option T) none (some T))`, make a family of variant types, one per
-argument. Staging makes every use monomorphic, so no parameter survives to the checker.
-**Built since:** `option` is one declaration in `lang`, and a module's own declaration shadows it (§5.5.2) (stale line corrected 2026-11-24, not-built.md §6).
+Two sets with the same tags are two sets: `'ok(3)` alone does not say its set, its module does. A variant may be a function of sets, `Reading(T)`, and
+`Reading(Int)` is its value at one.
 
 ### 5.4 Payloads
 
-- **No payload:** `red`, a constructor of arity zero.
-- **One payload:** `(ok int)`.
-- **Several:** `(point int int)` means the payload is `(tuple int int)`. The constructor takes two
-  arguments, and the pattern `(point x y)` destructures. **Not built:** sums.md's constructors take
-  one payload today.
+None, or one value of a named set: `'circle(Int)`, `'box(Size)`, `'some(T)`. A payload of several parts is a record, which names them; `'box((Int, Int))` is
+refused. A range is claimed where the value is made, or of the whole, `Option(1..9)`.
 
-**No application form.** `(v 'ok)` is not a surface form. By §1.2 it would be application at a
-single point whose identity is a run-time fact, so its domain condition is a branch, and the branch
-is `case`.
+A variant has no components a program may ask for: `o[0]` is refused, its tag and slots being how it is held.
 
 ### 5.5 Across modules and at boundaries
 
-The questions here were spec/theories.md §11's gap. Answering them turned up a bug that was live at
-HEAD (§5.5.2).
+#### 5.5.1 Its identity
 
-#### 5.5.1 What a variant type is
+Its declaration's module and name, and the sets it is given: `a.Result(Int, String)` and `b.Result(Int, String)` are two sets, and `Option(Int)` is one wherever it is
+written. `Option` is the language's; a module may declare its own, which is another.
 
-A variant **declaration** introduces a type constructor, of kind `type` or `type → … → type`. A
-variant **type** is that constructor applied to its arguments, and it is identified by **the
-qualified name of its declaration together with its arguments**:
+#### 5.5.2 Its tags
 
-```
-    a/result(int, string)          b/result(int, string)          lang.option(int)
-```
+A module's own and the language's are written bare, and an imported module's through it, `os.'not_found`. A `case`'s tags are of one set
+([ADR 0196](../decisions/0196-a-tag-is-an-element-of-its-variants-set.md)). A module's tags are distinct, two of its sets sharing none.
 
-- **Nominal in the declaration.** `a/result` and `b/result` are different types even when their
-  constructors are spelled alike. That is §5.3's reason: `(ok 3)` alone does not determine a type.
-- **Applicative in the arguments.** Two occurrences of `(option int)` resolving to one declaration
-  are the **same type**, because instantiation is resolution and names the instance by its diagram
-  (theories-b-or-c.md §3.2, I3).
-- **`option` is one declaration, in `lang`.** Built 2026-09-15: every module held its own copy
-  (`a.some`, `b.some`, …) compared by name; now the program holds the constructors once, under the bare
-  names the compiler's map reads already produce. The main module's names are unqualified like
-  `lang`'s, so it may not declare `option`, `some` or `none`; a `(module …)` may, and shadows.
+#### 5.5.3 Its sets are given, never guessed
 
-The canonical spelling of an applied type uses products.md §2's delimited form, `a/result(int,
-string)`, because an argument may itself contain spaces: `(int 0 255)`.
+Inside the program nothing asks for them: `'some(3)` is of `Option(Int)` by its payload. A header says them, `(Option(Int))`, whole: `Option` alone is refused, and so is
+the wrong number.
 
-#### 5.5.2 Resolution, and the bug it closes
+#### 5.5.4 A variant's parameter
 
-**Constructors are names**, resolved lexically like every other name (spec/theories.md §3.4). A
-`case` clause's pattern resolves to a constructor, and all of a `case`'s clauses must resolve to
-constructors of **one declaration**, compared by identity rather than by spelling.
+It ranges over sets, not over functions of sets; it occurs in some payload, or two instances would differ in nothing; and no payload is a set the variant is
+part of, nor a buffer, whose one name a `case` would copy.
 
-**A module's own declaration shadows `lang`'s**, as any inner name shadows an outer one. Passing a
-map read (a `lang.option`) where a module's own `option` is wanted is a type error, reported in both
-spellings (spec/theories.md §10, D4): *"option (my/opt.option) is not option (lang.option)"*.
+#### 5.5.5 How a value is held
 
-**The bug.** `Load` kept every module's sums in one table keyed by the **bare** name, and checked only
-that no constructor belonged to two differently named sums. Two modules each declaring `result` passed
-that check, and the later declaration **overwrote** the earlier. A signature returning `result` then
-took its payload type from whichever module loaded last. Measured 2026-09-15:
-
-| order | emitted on Go | our checker | Go |
-|---|---|---|---|
-| module `a` (`ok int`) before `b` (`ok string`) | `func GenPick(n int) (int, string)` | accepted | refused |
-| `b` before `a` | `func GenPick(n int) (int, int)` | accepted | accepted |
-
-JavaScript emitted the first without complaint, since it declares no types. Inside a program the
-confusion is invisible, because reduction erases a payload's type; that is why no program in the
-corpus ever showed it.
-
-**Built 2026-09-15, replacing the interim rule**
-([qualvariant-2026-09-15](../../gauntlet/results/qualvariant-2026-09-15.md)). A variant type is keyed
-by its qualified declaration name, so the two `result`s are two types and both load in either order.
-The fix is one law: resolution must be **injective on declarations that differ**, and the bare-name
-key was resolution composed with forgetting the module. Measuring what else that table did found that
-`case` patterns were the one kind of name that ignored scope:
-
-| written in module `b` | before | now |
-|---|---|---|
-| `ok`, declared by the root module, not imported | captured: the tag resolved by δ to the root's definition | refused, naming the declaration and its module |
-| `ok`, declared by `a`, imported as `a` | accepted, residual `(if (= 0 ok#tag) n 0)` with the tag free | refused: *"write the pattern through its alias"* |
-| `a.ok` | refused as *"not a variant of any sum"* | resolved; a static case reduces to nothing |
-
-A pattern now resolves by `Module.resolve`'s own rule, and the tag `c#tag` is exported exactly when
-`c` is. **Then, the same day**: `option` is one declaration in `lang` and a module's own declaration
-shadows it (§5.5.1). **Not yet built**: the two-spelling type error of this section's second
-paragraph, which needs typed variant values at a boundary, and type arguments (§5.5.3).
-
-#### 5.5.3 Type arguments are never inferred
-
-> **Built 2026-09-15, `k = 1`** ([typeargs-2026-09-15](../../gauntlet/results/typeargs-2026-09-15.md)).
-> `(variant (F T…) …)` declares a constructor, an instance is the substitution `[A⃗/T⃗]` on its
-> payloads, spelled `F(A, B)` and keyed applicatively. `option` is `(option T)`, so `(sig f … (option
-> int))` is expressible for the first time. §5.5.4's rules and this section's errors are refused by
-> name. **Built since**: `k > 1` (sumrep-2026-10-06), and an applied type at a definition's
-> parameter (ADR 0165; at an entry point's not). **Not built**: a payload that is itself an applied
-> type (stale line corrected 2026-11-24, not-built.md §6).
->
-> **The grammar is ambiguous without position.** A parameter is `TYPE | (NAME TYPE)`, and `(i int)` is
-> both a named parameter and `i` applied to `int`. So the applied production is admitted only where a
-> named parameter cannot stand — a result, the type of a named parameter, and inside a type argument —
-> and the parameter-list reader keeps exactly the language it had. The first build admitted it
-> everywhere, and fourteen emit tests failed on refinements that had lost their parameter names.
-
-- **Inside a program they are not needed.** A constructor is a Church term polymorphic in its payload,
-  `some = λp.λk. k tag p`, and reduction erases every variant that does not cross a boundary. By the
-  time anything checks a type, the term is monomorphic (decidability-map.md).
-- **At a boundary the signature writes them.** `(sig lookup ((k int)) (option int))`. So the only
-  place an argument is needed is the only place one is written, and no inference, unification or
-  Hindley–Milner is involved.
-- **Errors:**
-  - a parameterised variant named without its arguments at a boundary, as in `(sig f … option)`, is
-    refused with *"write (option T) with its argument"*;
-  - the wrong number of arguments is refused, naming the declaration's arity.
-
-#### 5.5.4 Well-formed parameters
-
-Each rule is the consequence of one stated elsewhere:
-
-- **A parameter has kind `type`.** A parameter that is itself applied, `(variant (wrap F) (w (F int)))`,
-  is higher-kinded, and is refused: there is no demand, and it is where module systems become research
-  projects (theories-b-or-c.md §6.1).
-- **A declaration may not mention itself**, applied or not. `(variant (list T) nil (cons T (list T)))`
-  is μ, which the well-founded order of declarations refuses (spec/theories.md §1.3, type-algebra.md
-  §3.1). A parameter does not smuggle recursion back in.
-- **A payload may not be a buffer.** A payload is an element position: `case` binds it, and binding is
-  an observation. ADR 0020 rule 6, *a buffer may not be an element type*, is what keeps an observation
-  from extracting an alias, and the same reasoning applies here.
-- **Every parameter occurs in some payload.** A phantom parameter is refused until a program needs one.
-
-#### 5.5.5 At a boundary: one slot per distinct payload type
-
-> **Built 2026-10-06, at every join point** ([ADR 0042](../decisions/0042-a-variants-value-is-its-tag-and-its-slots.md),
-> [sumrep-2026-10-06](../../gauntlet/results/sumrep-2026-10-06.md)). One amendment to the encoding
-> below: the slots are the **declaration's** distinct payload types, in declaration order, and an
-> instance substitutes into them. A constructor's term is built before any instance exists, so it
-> must have one shape in all of them. `(result int int)` is therefore `(tag, int, int)`, and merging
-> the two is the sharing corollary below, an optimisation not yet taken. An unselected slot holds
-> `#any`, the zero of its type. A loop's exit, a scope's and a signature are all places where a sum
-> must exist as data, and the encoding is the same at each. The unit's payload is 0 (§3.6).
-
-This is the representation question, and it is answered from what a variant **is**, not from what
-any target can hold.
-
-**The encoding.** Let a variant type have constructors `c₀ … cₘ₋₁` in declaration order. After
-instantiation, let `S₁ … Sₖ` be the **distinct** payload types, in canonical order (the total order on
-canonical type spellings; §4.4's reason). Then a value crossing a boundary is
+Where a variant must be held (an entry point's result, a loop's variable, a join of two arms, a table's element) it is **its tag and a slot for each distinct
+payload set of its declaration**, in the order written (ADR 0042):
 
 ```
-    (tuple tag S₁ … Sₖ)          tag = the constructor's index, as sums.md's tags already are
+Result(T, E)  ↦  (tag, T, E)        Option(T)  ↦  (tag, T)        Colour  ↦  (tag, 0)
 ```
 
-A value built by `cᵢ` with payload type `Sⱼ` stores its payload in slot `j`. Its other slots are
-**unconstrained**.
+**It is faithful whatever the unused slots hold**: the tag says which constructor, the constructor which slot, and nothing reads another. They hold the zero of their
+host's type, and nothing is claimed of them: `'none` is of `Option(1..9)`
+([ADR 0227](../decisions/0227-a-variants-claim-is-its-payloads-each-under-its-tag.md)). Two constructors of one payload set share its slot.
 
-> **Theorem R (faithfulness).** Let `enc(cᵢ v)` put `i` in the tag and `v` in slot `j(i)`, and let
-> `dec` read the tag, then read slot `j(tag)` and apply `c_tag`. Then `dec ∘ enc = id`, whatever the
-> unused slots hold.
->
-> *Proof.* Tags are distinct, so the tag determines `i`. `i` determines `j(i)`. Slot `j(i)` holds `v`
-> by construction, and `dec` reads no other slot. ∎
+A payload that is a variant or a record is held by its parts, so an entry point answering `Option(Option(Int))` gives the tag, the inner tag and the integer. A host that
+has a spare value of its own is given it ([ADR 0164](../decisions/0164-an-option-at-a-pointer-field-is-a-niche-at-null.md)).
 
-**Consequences:**
-- **The unused slots may hold anything**, so a backend may leave each at its host's zero or default
-  value. Nothing reads it, because `case` reads only the slot its tag selects.
-- **`k = 1` is exactly today's representation**, sums.md's `(tag, payload)`. The existing refusal,
-  *"variants carry different payload types"*, becomes the special case `k > 1` not yet built. **Every
-  emitted file for an existing program is unchanged.**
-- **`k = 0`**, a variant with no payloads, is the tag alone.
-- **Sharing a slot is sound.** Two constructors with the same payload type use one slot, and the tag
-  still tells them apart. That is why slots are per *type*, not per *constructor*: `(result int int)`
-  is `(tag, int)`, not `(tag, int, int)`.
-- **A niche encoding is an optimisation of this representation, never a replacement for it.** A
-  target may declare one where the host already represents the extra point, as `boxed`'s `Long` does
-  with `null` (spec/theories.md §5.7). Without a declaration, Theorem R's encoding is used.
+## 6. Tables and maps
 
-**Lowering is the tuple's** (§3.3): a variant result is a tuple result, and a variant table element is
-a flat stride of `1 + k` slots, under products.md §4's rule that a component with no flat
-representation is refused.
+A table's elements are of one set: `array { 1, "two" }` is refused, and a tuple holds the two. Their reading, making and writing are [tables.md](tables.md)'s and
+[maps.md](maps.md)'s.
 
-**A target does not get to bound `k`.** A tuple of any width is the language's (values.md: *"if several
-results go into the language, Java gets a generated record and windows gets a register or stack
-convention, and finding those is the compiler's job, not the target author's"*). A backend that has
-not yet built a convention for a given width reports a **compiler limitation**, named as one. It is
-never a rule of this specification, and never a reason to narrow what a variant may carry.
+## 8. Laws
 
-#### 5.5.6 Conformance
-
-| case | what it checks | fails against |
-|---|---|---|
-| `variant-two-payloads` | an exported function returning `(result int string)` along both constructors, called by a host driver on every target that can print both | slot assignment by constructor rather than by type, or slots in written order rather than canonical order |
-| `variant-shared-slot` | `(result int int)` returned along both constructors | a shared slot overwritten, or the tag ignored |
-| `variant-two-modules` | two modules each declaring a different `result`, used at a boundary | today's global table; after the loader, qualified names |
-
----
-
-## 6. Arrays and maps
-
-Unchanged ([tables.md](tables.md), [maps.md](maps.md)), except that **the array literal becomes
-homogeneous only**. `(array 1 2 3)` is an array. `(array 1 "two")` is refused with *"a heterogeneous
-literal is a tuple; write (tuple 1 "two")"*, and the type `(array A B)` is refused the same way.
-
-The collision this removes is real. `(array int)` has meant both *a table of ints* and *a product
-with one component*, and products.md's `(array int string)` in a result position was read as three
-results. Arity was asked to carry a meaning that a name should carry.
-
----
-
-## 7. Across targets
-
-**No backend learns anything.** After reduction:
-- a tuple is what `values` or a flattened product already is;
-- a record is a tuple under §4.4's bijection, done before the type checker, exactly where
-  products.md's flattening pass runs (§4.7);
-- a variant is what `sum` already generates;
-- a symbol has been consumed or refused (§2.4).
-
-The emitted code for a program written in the old spelling and the same program respelled must be
-**byte-identical**. That is the acceptance test for the whole document.
-
----
-
-## 8. Laws the implementation must keep
-
-Each is checkable, and §9 names a case for each one that could break:
-
-1. **Order independence.** A record value is the same whatever order its literal was written in, at
-   every position where it can be observed: consumed statically, returned, stored in a table.
-2. **The lens laws** of §4.3.
-3. **Tuple η and destructuring** of §3.5, for pure components.
-4. **Respelling preserves emission** (§7).
-5. **A symbol never reaches a backend** (§2.4).
-
----
+1. A record is the same whatever order its labels were written in.
+2. Override's laws, §4.3.
+3. A tuple's, §3.5.
+4. A `case` on a constructor is its arm, and a `case` of a `case` is the cases of its arms ([sums.md](sums.md)).
+5. No label and no set is left when staging is done.
 
 ## 9. Conformance
 
-Every case is a differential case on all four targets, and each is written so that it **fails**
-against the bug it exists for:
+Each a differential case on every target, and each stating its answer: `record-order`, `record-lens`, `record-path`, `record-zero`, `record-loop`, `record-map`,
+`product-nested`, `sum-slots`, `unit`, `tagname`.
 
-| case | what it prints | the bug it fails against |
-|---|---|---|
-| `record-order` | a table of records filled with literals written in one label order and read through literals and projections written in the other | an emitter using written order: wrong slots on every target |
-| `record-lens` | each of the four lens laws evaluated on a record whose fields have *different* values | an update that writes the wrong label, or all of them |
-| `record-path` | a `with` along two disjoint paths into nested records, against nested `with`s | a path composed in the wrong order, or applied to the outer record |
-| `record-zero` | `zero(T) with { … }` on a record with a nested record and an `Option` | a zero that is not every component's |
-| `record-loop` | a record carried by a loop and by a cell, its projections read after | labels lost at a residual variable |
-| `product-nested`, `product-export`, `product-map` | each lifted position of §3.3, for a tuple and for a record | the position's representation on each target |
-| `tuple-destructure` | a function returning a tuple, consumed once by projection and once by destructuring, both printed | the two eliminators disagreeing about position |
-| `variant-payloads` | a constructor with two payloads, matched and printed in both orders | payload order swapped |
-| `respell` | not a program: every existing example respelled, emitted, and compared byte for byte | any change in emission |
+## 10. Edge cases, and what each says
 
----
+Each answer is the compiler's, asked 2026-12-12.
 
-## 10. Migration
+| written | answer |
+|---|---|
+| `p = (n, 2); p[n]` | *"a tuple's component is asked for by a number written out, p[0], and n is known only when the program runs"* |
+| `p[2]`, of two | *"a tuple of 2 has no component 2"* |
+| `(a, b, c) = (n, 2)` | *"a pattern of 3 name(s) takes apart a value of 2 components"* |
+| `array { 1, "two" }` | *"a table's elements are of one sort, and its entry 1 is an integer and its entry 2 a String"* |
+| `record { x : 1, x : 2 }` | refused, X1: a function has one value at each point |
+| `record { x : n }` where x and y are wanted | refused, X2: a record is total on its labels |
+| `r.z`, `r with { z : 1 }` | *"a record of x, y has no z"*, X3 |
+| `r with { y : e, y.z : 1 }` | refused, X10: one path writes part of what the other does |
+| `zero(P)`, P with a `String` | refused, X11, naming the component |
+| `'some(n)[0]` | *"an Option is taken apart by `case`, and is no function"* |
+| `set L = 'nil ∪ 'cons(L)` | *"the set is defined by itself, which the language has not"* |
+| `set L = 'one(Int)` | *"a variant has two constructors or more: one alone says nothing its payload does not"* |
+| two sets of a module with a tag `'a` | *"a tag is of one set"* |
+| a header `(Option)` | *"which is a function of 1 set: write Option(T) with its set"* |
+| `'x`, of no set in scope | *"'x is no constructor of a set in scope"* |
 
-> **Built 2026-09-15** ([respell-2026-09-15](../../gauntlet/results/respell-2026-09-15.md)): `variant`,
-> `tuple` as term and type, and `(tuple A B)` for several results in a program's `sig` and a target's.
-> The old spellings are refused with the message below. Records and `with` are built since (ADR 0128);
-> symbols and the heterogeneous `(array a b)` *literal* refusal (which needs types, so it belongs to the
-> checker) are not (stale line corrected 2026-11-24, not-built.md §6).
+In the core a variant's declaration is `variant`, and a tuple `tuple`; no program writes either.
 
-| old | new | refused with |
-|---|---|---|
-| `(sum S …)` | `(variant S …)` | *"`sum` is spelled `variant` (spec/data.md §5.2)"* |
-| `(values a b)` | `(tuple a b)` | *"`values` is spelled `tuple` (spec/data.md §3)"* |
-| type `(array A B)` | `(tuple A B)` | §6 |
-| literal `(array a b)` with components of different types | `(tuple a b)` | §6 |
-| result list `(A B)` in a `sig` or host declaration | `(tuple A B)` | *"a result list is a tuple type"* |
-| `(let VALUE (fn (x) …))` | `(let x VALUE BODY)` | *"the old `(let VALUE (fn (x) …))` spelling is refused"* ([binding.md §7](binding.md)) |
+## 11. Not built
 
-The old spellings are removed rather than kept as aliases. The rewrite is mechanical, and two
-spellings for one construct is the shape `merge` had before target-system.md separated its two
-operations.
-
----
-
-## 11. Open
-
-- **§3.4's representation of `(tuple …)` in the reader**: a Church term or a table literal. Decided by
-  the byte-identical test.
-- **Nested products at representation positions** (products.md §7): unchanged, and still waiting for
-  a program that wants one.
-- **A symbol that survives staging**: no representation until a program needs one.
-- ~~**A `with` that changes several levels at once**~~: decided, a path (§4.3, ADR 0128).
+- A variant as an entry point's parameter.
+- A payload that is a tuple.
+- `Array(())`, `Map(K, ())`: refused by name, the length and the keys saying as much.

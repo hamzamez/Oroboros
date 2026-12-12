@@ -31,7 +31,9 @@ type Plan struct {
 	F     *ir.Func
 	Alias []ir.V // a π is its source; a store's or statement's value is its buffer
 	Uses  []int  // reads of each value (after aliasing), the least fixpoint of liveness
-	Const map[ir.V]*core.Term
+	// Closed are the values Fold computed, each written as its literal: their operations read nothing.
+	Closed map[ir.V]bool
+	Const  map[ir.V]*core.Term
 	// Zero holds each value that is the zero of a non-scalar type (ir.OZero):
 	// a slot its tag does not select. A printer spells its host's zero there.
 	Zero  map[ir.V]bool
@@ -466,7 +468,7 @@ func (p *Plan) liveIn(s *ir.Stmt, uses []int) bool {
 		}
 	}
 	for _, r := range s.Res {
-		if uses[p.Res(r)] > 0 {
+		if uses[p.Res(r)] > 0 && !p.Closed[p.Res(r)] {
 			return true
 		}
 	}

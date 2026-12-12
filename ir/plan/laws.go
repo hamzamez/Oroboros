@@ -84,12 +84,25 @@ func (p *Plan) Fold(residue Residue, keep func(s *ir.Stmt) bool) map[ir.V]*big.I
 			}
 		}
 	})
+	// A CLOSED VALUE READS NOTHING: its literal is written where it is read and its operation nowhere, so what it alone read is
+	// unread now, and liveness, the least fixpoint, is taken again. Counted before the folding, `0 & (b mod m)` left the
+	// remainder's variable on Go, "declared and not used" (randombits-2026-12-12).
+	if len(out) > 0 && !PlantFoldedReads {
+		p.Closed = make(map[ir.V]bool, len(out))
+		for v := range out {
+			p.Closed[v] = true
+		}
+		p.CountUses()
+	}
 	return out
 }
 
 // Identity is the other operand where s is a monoid's operation with its identity element: x + 0, 0 + x, x − 0, x | 0, x ⊕ 0,
 // x · 1, x & m with m all ones in x's type (ones), and a shift by zero, the identity action of (ℕ, +); and the absorbing element
 // itself where it is one operand: x · 0 = 0 and x & 0 = 0, ℤ's 0 being absorbing for its product and for & (which
+// PlantFoldedReads counts a closed value's operands as read (TestWhatAClosedValueReadIsUnread).
+var PlantFoldedReads bool
+
 // PlantNoAbsorbing leaves to the operation); for the IR's operations
 // and, where calls says, U's (u64+ … u64>>). constOf is an operand's integer where it is closed; same says an operand's
 // representation is the result's, which a shift asks of its shifted operand alone.

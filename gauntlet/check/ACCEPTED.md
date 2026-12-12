@@ -9186,3 +9186,21 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/bits-arm.oro go`
 - new source — `gauntlet/differential/cases/bits-arm.oro java`
 - new source — `gauntlet/differential/cases/bits-arm.oro windows`
+
+## 2026-12-12 — on c6e66f4f, with uncommitted changes
+
+**Reason:** the report of what is held exactly names shifts and bit operations too, popcount's and stein's 9 compiles (randombits-2026-12-12): each was held so before and not named; no emitted text changes
+
+1084 runs: 733 emitted, 351 refused; 4992 of 4994 integer operations bounded, 1166 of 1246 loops proven. compiler pass, differential pass, tooling pass.
+
+9 change(s):
+
+- compiler output changed — `examples/big/popcount.oro browser`
+- compiler output changed — `examples/big/popcount.oro go`
+- compiler output changed — `examples/big/popcount.oro java`
+- compiler output changed — `examples/big/popcount.oro windows`
+- compiler output changed — `examples/big/stein.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro browser`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`

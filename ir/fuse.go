@@ -7,6 +7,14 @@ import (
 	"oroboros/emit"
 )
 
+// inTheWord says the integer c is an element of target tg's signed word.
+func inTheWord(tg *emit.Target, c *big.Int) bool {
+	return c.IsInt64() && c.Int64() >= tg.Word.Lo && c.Int64() <= tg.Word.Hi
+}
+
+// PlantWideLiteralKept leaves a fused term's literal outside the word as it is (TestAFusedLiteralIsItsResidue).
+var PlantWideLiteralKept bool
+
 // FUSION (ADR 0082 item 3, bits-research.md §1.5).
 //
 // π_n(x) = x mod 2ⁿ is at once a ring homomorphism ℤ → ℤ/2ⁿ and a Boolean
@@ -181,9 +189,11 @@ func Fuse(tg *emit.Target, f *Func) int {
 			return false
 		}
 		if c, isConst := constant(v); isConst {
-			// a literal is its own residue's source; a closed term of literals is
-			// folded to its residue, read by the term as it is
-			if d.Op != OConst {
+			// a literal of the word is its own residue's source; a closed term of literals, and A LITERAL THE WORD DOES NOT
+			// HOLD, is folded to its residue, read by the term as it is. Staging folds exactly (ADR 0156), so a pair's digit
+			// shifted up is such a literal, (2^32 − 1)·2^24 under `mod 2^32`: left so, JavaScript refused `(a | c) << 24` under
+			// `mod 2^40`, an operand outside its word (randombits-2026-12-12)
+			if d.Op != OConst || !inTheWord(tg, c) && !PlantWideLiteralKept {
 				residue(d, c, width, mode == MWrap)
 			}
 			return false

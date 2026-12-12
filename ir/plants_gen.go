@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 374 planted faults, registered so that a memo can key on the active ones.
+// 377 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -30,6 +30,7 @@ func init() {
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
 		"PlantBitTermsApart":                &PlantBitTermsApart,
+		"PlantBitsNotTheLanguages":          &PlantBitsNotTheLanguages,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
 		"PlantBodyKeyNoZone":                &PlantBodyKeyNoZone,
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
@@ -186,6 +187,7 @@ func init() {
 		"PlantMapStrideOne":                 &PlantMapStrideOne,
 		"PlantMapsUnrealized":               &PlantMapsUnrealized,
 		"PlantModFoldUnproven":              &PlantModFoldUnproven,
+		"PlantModOutsideU":                  &PlantModOutsideU,
 		"PlantModPrimitive":                 &PlantModPrimitive,
 		"PlantMoveInLoopRefused":            &PlantMoveInLoopRefused,
 		"PlantNarrowNumeral":                &PlantNarrowNumeral,
@@ -360,6 +362,7 @@ func init() {
 		"PlantW14TableUnread":               &PlantW14TableUnread,
 		"PlantW15Strict":                    &PlantW15Strict,
 		"PlantW5DoubleJoinRange":            &PlantW5DoubleJoinRange,
+		"PlantWideLiteralKept":              &PlantWideLiteralKept,
 		"PlantWidthAtKeptCall":              &PlantWidthAtKeptCall,
 		"PlantWidthConflictUnseen":          &PlantWidthConflictUnseen,
 		"PlantWindowBackEdge":               &PlantWindowBackEdge,

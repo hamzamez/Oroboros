@@ -392,9 +392,17 @@ func langOp(s *Stmt) bool {
 	switch op.Name {
 	case "+", "-", "*", "/", "%", "<", "<=", ">", ">=", "=":
 		return true
+	case "&", "|", "⊕", "~", "<<", ">>", "mod", emit.PowerName:
+		// ADR 0082's and 0185's, on ℤ as the others are: left out until 2026-12-12, so `(a << 20) mod 1000` past the word was
+		// refused where `(a * 2^20) % 1000` is held exactly (randombits-2026-12-12)
+		return !PlantBitsNotTheLanguages
 	}
 	return false
 }
+
+// PlantBitsNotTheLanguages takes ADR 0082's operations for a host's at the rung, as before
+// (TestAShiftPastTheWordIsTheIntegersOwn).
+var PlantBitsNotTheLanguages bool
 
 // collect reads the constraints off f once: the operations, the joins, the
 // fixed demands and the seeds.

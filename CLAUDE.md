@@ -866,6 +866,7 @@ since effects. ~~a definition's local read for a cell~~ fixed (the same, 234): a
 ~~an operation in a conditional's arm printed by its default form~~ fixed ([exprform](gauntlet/results/exprform-2026-12-12.md)):
 on JavaScript `x = if a > b { a & b } else { 7 }; x + b` at (2^32 − 1, 2^32 − 2) answered 2^32 less, the chosen form read where a statement is
 printed and not where an expression is, since 2026-10-27; a product fused under `mod 2^32` likewise rounded.
+Random terms of ADR 0082's operations with an exact oracle since ([randombits](gauntlet/results/randombits-2026-12-12.md)): 2,516 terms on JavaScript, 1,008 on Go and windows, no wrong answer; a Go program that did not build and four refusals fixed.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 

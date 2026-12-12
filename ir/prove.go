@@ -2469,6 +2469,33 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 	return &x.Stats, open
 }
 
+// WHAT A FUNCTION SAYS OF ITS RESULT IS SO WHERE IT HAS ONE (Hoare's partial correctness). A program is past a call only if the call ended, so a promise proven of every
+// end is a fact there; a claim's call is never run (eval/element.go), and of a function with no end every promise is proven: `assert bad(n) <= 100 && n < 0` was
+// accepted of an n in 0..9. So a claim calls what ends: each loop in a proof's region is proven to, or the claim is refused. PlantEndlessInClaim.
+func endsInClaims(f *Func) error {
+	var why error
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op != OFn || s.Type != ProofRegion || why != nil || PlantEndlessInClaim {
+				continue
+			}
+			(&Func{Body: s.Sub[0]}).Walk(func(r *Region) {
+				for j := range r.Stmts {
+					if l := &r.Stmts[j]; l.Op == OLoop && !l.Halts {
+						why = fmt.Errorf("%s: a claim calls a function with a loop that is not proven to end, and the claim is not run: what a function says of its result is "+
+							"so only where it has one (ADR 0231)", f.Name)
+					}
+				}
+			})
+		}
+	})
+	return why
+}
+
+// PlantEndlessInClaim takes what a function that may not end says of its result for a fact in a claim (TestAClaimCallsWhatEnds).
+var PlantEndlessInClaim bool
+
 // PlantFalseRun leaves a claim that is false to the program's run, under -checked (TestAnOpenClaimIsRun).
 var PlantFalseRun bool
 
@@ -2581,6 +2608,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		}
 	})
 	Decide(tg, f, checked)
+	if err := endsInClaims(f); err != nil {
+		return err
+	}
 	st, open := Prove(tg, f)
 	ProveTotal.Claims += st.Claims
 	ProveTotal.Near += st.Near

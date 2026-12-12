@@ -196,7 +196,8 @@ export fn same(a ∈ Array(0..255), b ∈ Array(0..255)) (Int) {
 ```
 
 - **A claim may call a definition**, with a loop or without. What it has of the call is what the definition's header says, so a fact the header leaves out does not follow.
-  The call is never run for it: nothing of a claim is printed.
+  The call is never run for it: nothing of a claim is printed. So each loop it would run is proven to end, or the claim is refused: what a function says of its result is
+  so only where it has one.
 - **`elems(t)`** is the set of t's elements. `∀ u ∈ elems(t) : φ`, `x ∈ elems(t)`, and a function's parameter, `c ∈ fn(u ∈ elems(t), v ∈ elems(t)) (Int) pure`.
 - **A definition that takes a function, or states a loop's invariant under an `ensure`, is proven once**, of every argument its header admits. A call owes the
   header's premises, and what the function it gives owes.
@@ -208,6 +209,7 @@ export fn same(a ∈ Array(0..255), b ∈ Array(0..255)) (Int) {
 | `c(5000, 1)` in a definition whose c takes elements of t | *"takes elements of a table, and argument 1 of it here is not proven one"* |
 | `fn(u ∈ Digitz) (Int)`, Digitz nothing | *"names Digitz, which is no set"* |
 | `x = elems(t)` | *"in a computation a set has no representation"* |
+| a claim that calls a function whose loop may not end | *"a claim calls a function with a loop that is not proven to end"* |
 
 ## 9. Deliberately not specified, or not built
 

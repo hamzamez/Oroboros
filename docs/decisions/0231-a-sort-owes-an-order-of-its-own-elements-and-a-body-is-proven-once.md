@@ -18,7 +18,9 @@ Asked, neither was so. What was missing is that a claim could say nothing of a c
    the logic knows that each t[k] has it: what is proven of every set holding t's elements is proven of the least.
 3. **A claim that calls a function with a loop is proven at its elements.** ∀ x ∈ S : φ(x) is φ at an x of S of which nothing more is known, so φ's calls are run there as
    code, in a region of the proof's own, their claims owed and their promises gained as anywhere. The region is erased with the claims. What a claim has of such a call
-   is what the definition says of itself, its `ensure`, and no more.
+   is what the definition says of itself, its `ensure`, and no more. **And it calls what ends**: each loop of the region is proven to end, or the claim is refused. An
+   `ensure` is proven of every end a function has (partial correctness), which a program that is past the call has seen, and a claim, whose call is not run, has not: of a
+   function with no end every promise is proven. (Added the same day: `assert bad(n) <= 100 && n < 0` had been accepted of an n in 0..9.)
 4. **`order.compare` says where two tables first differ**, and the order's laws follow without induction: u before v at i, v before w at j, so u before w at the
    lesser of i and j.
 5. **A body is proven once** (Hoare's rule of a procedure), where a definition takes a function its header states a law of, or promises something and states a loop's invariant: its

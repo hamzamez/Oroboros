@@ -322,3 +322,20 @@ func TestAClaimKnownIsKnown(t *testing.T) {
 	})
 	logicPlanted(t, &ir.PlantClaimUnnamed, "with no claim named", same, "does not follow")
 }
+
+// A CLAIM CALLS WHAT ENDS (ADR 0231; ir/prove.go): what a function says of its result is proven of every end it has, so of one with none it is anything. Where a program runs the call
+// it is harmless, nothing after it being reached; a claim's is not run, and would believe it.
+func TestAClaimCallsWhatEnds(t *testing.T) {
+	// i is even in every round, so the loop has no end and nothing the compiler sees says so; its promise is proven of none
+	const bad = "fn bad(n ∈ Int) (r ∈ Int) ensure r <= 100 && n < r - 1000 {\n" +
+		"    loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) }\n}\n"
+	const stops = "fn small(n ∈ Int) (r ∈ Int) ensure r == 1 { if n > 5 { abandon(\"no\") } else { loop i = 0 invariant i <= 1 { i >= 1 -> i; else -> again(i + 1) } } }\n"
+	claim := bad + "export fn f(n ∈ 0..9) (Int) { assert bad(n) <= 100 && n < 0; 1 }"
+	logicAsk(t, []logicCase{
+		{"one with no end", claim, "a loop that is not proven to end"},
+		{"its run", bad + "export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) { z = bad(n); t[n] }", ""}, // nothing is reached after it
+		{"one that stops the program", stops + "export fn f(n ∈ 0..9) (Int) { assert small(n) == 1 && n <= 5; 1 }", "is not decided"},
+		{"a comparison with no end", sortSrc + bad + "export fn f(t ∈ Array(0..9)) (Int) where len(t) == 1 { sort.by(t, fn(u, v) { z = bad(u); u - v + 1 + z - z })[0] }", "a loop that is not proven to end"},
+	})
+	logicPlanted(t, &ir.PlantEndlessInClaim, "with the promise of one with no end believed", claim, "")
+}

@@ -21,6 +21,8 @@ needed was to be asked.
   A false program asked beside each true one found it at once. It is a planted fault now (`PlantClaimHalfProven`).
 - **A claim that writes was accepted**: run for the claim, `assert w(n) == 5` wrote n. A call with an effect is not run for one, and it is refused as it was
   (`TestAnAssertionIsNeverRun`, which the whole package's run found and the new tests had not).
+- **A claim believed what a function that never ends says of its result**, found the same evening by asking what the rule rests on, and after the commit: partial correctness is
+  enough of a call that was run, and a claim's is not. No program of the corpus had one. It calls what is proven to end now (`TestAClaimCallsWhatEnds`).
 - **Four planted faults were seen by nothing**, two of them before this: `PlantVersionStands` and `PlantConstantIndicesUnread` since earlier the same day, their witnesses
   refused or accepted by a later rule; `PlantGlobalFactsDeclared` and `PlantSameUnread` since a body is proven once. Each has a program that needs its rule, the old sort among
   them (`eval/testdata/pass`). They are asked by the daily run alone, so a change to the prover is checked with `-full`.
@@ -50,7 +52,7 @@ needed was to be asked.
 | corpus | of 1,116 compiles, those of the six programs that sort or compare changed, and no other |
 | compiler | `eval/element.go` 374 lines, `presburger/lazy.go` 154, `ir/theorem.go` 41, and about 800 added and 160 taken elsewhere |
 | language lines | `lib/sort.oro` 74 → 137, `examples/logic/lookup.oro` 33 |
-| faults | twenty-one, each with a program that needs the rule |
+| faults | twenty-two, each with a program that needs the rule |
 
 ## Not built
 

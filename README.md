@@ -153,7 +153,7 @@ against the SDK's prototypes.
 *Updated 2026-12-12.* The plan set after
 [gauntlet/results/oldway-2026-12-10.md](gauntlet/results/oldway-2026-12-10.md), which asked what is still done the old way,
 and [docs/targetlang-research.md](docs/targetlang-research.md), which asked what part of the language runs in a target file
-(hamza, 2026-12-10); scored at [docs/assessment-2026-12-11b.md](docs/assessment-2026-12-11b.md). Each earlier plan, and how it
+(hamza, 2026-12-10); scored at [docs/assessment-2026-12-12.md](docs/assessment-2026-12-12.md). Each earlier plan, and how it
 ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go first.
 
 1. ~~What describes deleted machinery, made true or removed; a path no compile reaches deleted.~~ Done but four planted faults,
@@ -193,6 +193,14 @@ Next, set 2026-12-12, in the order each rests on the one before, each with the p
 6. ~~A pointer Windows keeps: TinyRetroPad's find and replace~~ was already done, 2026-11-30.
 
 The Go packages go on between them, each by a program that states the package's algebra as laws against Go.
+
+**Finished 2026-12-12**, and scored in the same assessment. Next, from its §5:
+
+1. What the compiler believes of code that is never run (a claim's calls, a lemma's), each belief's reason asked by a program that tries to break it.
+2. The list of what is not built, checked by programs, so that it cannot go stale.
+3. On Windows, a table of integers of any size, as on the other targets: the numbers of partitions.
+4. A sort that promises its result holds the same elements: anagrams.
+5. Clearer facts in a refusal, then more Go packages.
 
 ## Try it
 

@@ -173,7 +173,12 @@ exercise the item in hand. The plain JVM kept until Android's first program runs
 program refused by P3 (ADR 0205): two choices on one test fused, the second's arm reading a version only the first's other
 arm wrote over; the fused arm's path its own, as its store already was.
 
-**The current assessment is [assessment-2026-12-11b.md](docs/assessment-2026-12-11b.md)** (due by count, 28 commits; the
+**The current assessment is [assessment-2026-12-12.md](docs/assessment-2026-12-12.md)** (two plans finished, 24 commits; the balance 25.6 → 25.4 : 1; a claim that
+calls a function with no end refused, a wrong belief of ADR 0231's found by asking what it rests on; `not-built.md` and this file found stale in five entries; `-timing` owed). Its
+plan: 1. what is assumed of what is not run, each belief's reason and a program that tries to break it; 2. `not-built.md`'s entries asked by programs the check runs; 3. a
+table inside a table on windows, by the numbers of partitions; 4. a `spec` at a quantifier's variable, and a sort that promises a permutation, by anagrams; 5. findings 315
+and 316; 6. Go's packages; Q, `-timing`. Deliberately not next: its list.
+**The one before, [assessment-2026-12-11b.md](docs/assessment-2026-12-11b.md)** (due by count, 28 commits; the
 balance 25.4 → 25.6 : 1; no wrong answer found; the old notation's datums removed form by form, fragments modules of their
 target calling its declared API (ADR 0221), a throwing call run by its target (ADR 0222), the JVM's and `js/console`'s
 declarations checked, the four embedded theories the targets' own, Node archived (ADR 0223), a fused choice's arm on its own
@@ -652,7 +657,7 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
    `lib/num/u128.oro` in the language's own operations (U₆₄ ↪ ℤ built 2026-12-04, `examples/u128/inz.oro` compiles; its replacement next);
-6. **a table of integers of any size, a research note first** (hamza, 2026-11-22: "put the
+6. ~~**a table of integers of any size, a research note first**~~ done but on windows (ADR 0189, [ztable](gauntlet/results/ztable-2026-11-30.md)) (hamza, 2026-11-22: "put the
    research note on the plan", the book's finding 119): `Array(Int)` is [0, n) → ℤ, and
    integers.md §1a makes a table's element and a map's value words by storage, so a store is a sink
    whatever its set and the tour's `prefix_sums` is refused; by ADR 0150 an element's
@@ -887,9 +892,9 @@ and what a message's lParam is the address of, with what a program sends, asked 
 **Owed from finished steps** (each named in its result document):
 - noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
   another module's operation through its import;
-- segments (ADR 0084 item 6, 0070, 0191): two written segments of one buffer, a definition with two segment parameters, a
-  statement lending two buffers; a kept definition's table parameter as a read; a buffer read in the bounds of a segment
-  the call lends (`b[b[0]:n]`);
+- segments (ADR 0084 item 6, 0070, 0191): a host function that writes two tables; a kept definition's table
+  parameter as a read (a definition lent two written segments, a statement lending two buffers and a buffer read in the bounds it is lent by
+  were asked 2026-12-12 and are built);
 - claimfacts ([claimfacts](gauntlet/results/claimfacts-2026-11-29.md)): a claim on a result that is a variant; a cell's read in a definition decided alone
   is its set (`s := n; s + n` in 0..20 refused as 0..1010);
 - sigmart (ADR 0194): a large inline array copied by text, a load and a store a word (a loop past a size); an import
@@ -1135,7 +1140,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   on Go, Java and windows with one output; a page has no files (ADR 0223).
 - **The balance**, named in every assessment: the compiler grows faster than the code written in the
   language. `python gauntlet/balance.py [--nodes] [REV…]` reproduces every assessment's table; the
-  latest is [assessment-2026-12-11b](docs/assessment-2026-12-11b.md) §3.1 (overall 25.6 : 1). The
+  latest is [assessment-2026-12-12](docs/assessment-2026-12-12.md) §3.1 (overall 25.4 : 1). The
   largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
 
 ## The compiler

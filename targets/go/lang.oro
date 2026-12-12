@@ -1,5 +1,5 @@
 // THE CHECKED FORMS AS TERMS OVER GO'S OWN OPERATIONS (templates-research §2,
-// ADR 0089 found by spelling): each a derived operation of Go's signature,
+// ADR 0089, stated in realize.oro): each a derived operation of Go's signature,
 // written in the language, checked as a program is, and inlined by the IR
 // where the decision traps (ir/realize.go's realizeSpelled), as LLVM's `lang`
 // is over `llvm`. A template, an immediately applied closure, was a term the

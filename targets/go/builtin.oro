@@ -42,7 +42,7 @@
 // a rounding correction -- so the compiler rewrites it into one wherever it
 // can PROVE the dividend is non-negative and fits this many bits
 // (shiftdiv-2026-09-03). Go's `>>` on an `int` is a 64-bit arithmetic shift.
-repr shift 63
+repr shift 63 by go.`>>`, go.`&`
 
 // ═══ WHERE THIS HOST'S OPERATORS WRAP (ADR 0082 item 3): at 64 bits, two's
 // complement, so a term under `mod 2^n`, n ≤ 64, is computed in them, fused.
@@ -236,7 +236,7 @@ module go {
     pub fn err_nil(e ∈ error) (Bool) pure { host expr "${e} == nil" }
 
     // ---- THE CRASH (spec/errors.md §8, §9): crash : E → 0, ending the process
-    // with the reason. The language's `abandon`, found by spelling; it never
+    // with the reason. The language's `abandon`, stated in realize.oro; it never
     // returns, so the IR ends its region with `unreachable`.
     pub fn abandon(why ∈ String) (Any) { host stmt "panic(${why})" }
 
@@ -248,7 +248,7 @@ module go {
     // sort's. A string is its UTF-8, injective on Σ*; slices.Equal and
     // maps.Equal are the length's and every element's, the domain's and every
     // value's, over elements Go compares as the integers, Booleans and strings
-    // they are. Found by spelling.
+    // they are. Stated in realize.oro.
     pub fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} == ${b})" }
     pub fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} == ${b})" }
     // Δ at bytestring (ADR 0186): a Go string is its bytes, so its `==` is the diagonal of byte sequences (emit.HostDiagonal)
@@ -256,10 +256,10 @@ module go {
     pub fn eq_table(a ∈ Any, b ∈ Any) (Bool) pure { host expr "slices.Equal(${a}, ${b})" import "slices" }
     pub fn eq_map(a ∈ Any, b ∈ Any) (Bool) pure { host expr "maps.Equal(${a}, ${b})" import "maps" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
-    // string is a C string iff it holds no NUL. Found by spelling.
+    // string is a C string iff it holds no NUL. Stated in realize.oro.
     pub fn nulfree(s ∈ String) (Bool) pure { host expr "(strings.IndexByte(${s}, 0) < 0)" import "strings" }
     // V, THE VALID UTF-8 (ADR 0112, strings.md §11): Table 3-7's automaton, which
-    // Go's utf8.Valid runs. Found by spelling, as the next one is.
+    // Go's utf8.Valid runs. Stated in realize.oro, as the next one is.
     pub fn utf8_valid(b ∈ Array(0..255)) (Bool) pure { host expr "utf8.Valid(${b})" import "unicode/utf8" }
     // e : Σ* → V, Σ*'s UTF-8 (ADR 0187): an injective, monotone monoid
     // homomorphism onto V. Go's string is its UTF-8, so the bytes are a copy.

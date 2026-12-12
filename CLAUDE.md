@@ -155,7 +155,7 @@ fixed limbs and E in a layer of theories every target glues, K(ℕ\*) in the LLV
 [theorydouble](gauntlet/results/theorydouble-2026-12-11.md); 0 of 1,080 compiles differing at each step); 5. every declared target brought to the new state, Go and the browser stating their realizations (ADR 0088's "until
 restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search finds one declaration a name
 ([realize-research](docs/realize-research.md)); ~~Go's statements~~ done
-([realizego](gauntlet/results/realizego-2026-12-11.md)), ~~the browser's~~ done ([realizejs](gauntlet/results/realizejs-2026-12-12.md), ADR 0225): no operation of the language found by spelling but on the plain JVM; 6. ρ and ι as each target's data (ADR 0083 item 1; first, what is still read off a declaration's name); 7. the specification in J (38 of 51
+([realizego](gauntlet/results/realizego-2026-12-11.md)), ~~the browser's~~ done ([realizejs](gauntlet/results/realizejs-2026-12-12.md), ADR 0225): no operation of the language found by spelling but on the plain JVM; 6. ~~ρ and ι as each target's data (ADR 0083 item 1)~~ done ([statedforms](gauntlet/results/statedforms-2026-12-12.md), ADR 0226: what was still read off a declaration's name, stated; the plain JVM's search left); 7. the specification in J (38 of 51
 files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
 
 **Found and fixed 2026-12-11, ahead of the plan** ([p3bound](gauntlet/results/p3bound-2026-12-11.md)): a correct random
@@ -1314,7 +1314,8 @@ option (b), jswitch5b-2026-10-16).
   one a host operation chosen per instance where the facts prove its domain. A host operation is
   declared as it is, its domain its `where`. A later one is chosen where the operands' facts lie in its
   parameters' sets and the result's in its result's (ADR 0225). Built on every target but the plain JVM, whose are
-  found by spelling until it is archived.
+  found by spelling until it is archived. Stated too are a residue's operation, `wrap W`, the shift and mask of a quotient by 2^k,
+  `repr shift N by SHR, AND`, and each sort's equality (ADR 0226).
 - **Host declarations are written by hand**, by someone who read the host's source, and checked against
   it by the generator, which never claims what it cannot justify (ADR 0022, 0023;
   `gauntlet/stdlib/tooling_test.go`). `fn f(x ∈ S) (R) pure { host expr "F(${x})" import "p" }`; a
@@ -1614,6 +1615,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | The `node` target is archived (hamza, 2026-12-11), amending 0193: Node.js runs the browser target's output as an engine; a program that reads files, or prints without a line break, is refused on JavaScript; the plain JVM target follows for Android's | [0223](docs/decisions/0223-node-is-archived-and-runs-the-browsers-output-as-an-engine.md) |
 | A target may state a host's ≠, `realize `!=` = llvm.ne`, the one relation derived from a language operation, ¬ ∘ =, so a guard by it gives its arm the fact; amends 0088 | [0224](docs/decisions/0224-a-target-states-a-hosts-not-equal-the-one-derived-relation.md) |
 | A host operation q : A → R realizes the language's where the operands' facts lie in A and the result's in R (JavaScript's `&` the and reduced into S₃₂), the narrowest chosen, one rule for every target; a first realization holds on the word and a constant outside it is refused; amends 0088 | [0225](docs/decisions/0225-a-realization-holds-where-its-result-is-in-its-codomain.md) |
+| A target states its residues (`realize `*` = js.`*` wrap js.mul_wrap`, π ∘ op on every operand, its result's set the window of `repr wrap`), its shift and mask of x / 2^k (`repr shift 31 by …`), a word's rendering (a later `decimal`) and each sort's equality (`realize eq_string`), read off declarations' names until then; amends 0088 | [0226](docs/decisions/0226-a-target-states-its-residues-its-shift-and-its-equalities.md) |
 
 ## Build commands
 

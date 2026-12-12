@@ -103,6 +103,12 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 				}
 				continue
 			}
+			// A RESIDUE'S OPERATION (fused, ADR 0082 item 3) is the one the target states for it, π_W ∘ op on every operand (ADR
+			// 0226); where it states none its first wraps at W itself
+			if w := tg.Wrapping(opLanguageName(s.Op)); s.Mode == MWrap && w != "" && !PlantWrapUnstated {
+				s.Via = w
+				continue
+			}
 			if v := narrowest(tg, f, names[1:], s, fs); v != "" {
 				s.Via = v
 				continue
@@ -154,6 +160,10 @@ func outsideTheWord(tg *emit.Target, f *Func, s *Stmt, fs []fact, konst map[V]bo
 	}
 	return 0, false
 }
+
+// PlantWrapUnstated computes a residue by the operation itself, so a product past 2^53 under `mod 2^32` is a double's, rounded
+// (TestTheResiduesOperationIsStated).
+var PlantWrapUnstated bool
 
 // PlantOperandPastTheWord prints a first realization whatever its operands' facts, as a stating target did
 // (TestAFusedLiteralIsItsResidue).

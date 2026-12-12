@@ -54,11 +54,10 @@ repr -32768..32767 host "i16"
 repr 0..2^32-1 host "i32"
 repr -2^31..2^31-1 host "i32"
 
-// THE SHIFT, THE WRAP AND THE RUNG ABOVE: a shift is exact for a count up to 63;
+// THE WRAP AND THE RUNG ABOVE: a quotient by 2^k is LLVM's own to make a shift, so no `repr shift` is stated;
 // LLVM's operators without a flag wrap at 64 bits, so a term under `mod 2ⁿ`,
 // n ≤ 64, is computed in them (ADR 0082); no host bignum, so fixed limbs (ADR
 // 0035) are the rung above the word.
-repr shift 63
 repr wrap 64
 // an intermediate the decision proves in E = (−2¹²⁶, 2¹²⁶), read back into the
 // word, computed in i128 (ADR 0103, llvm.md §3c)
@@ -159,3 +158,6 @@ module dbl/e {
     width = 64
     kernel = true
 }
+// Δ at each sort the layer computes (ADR 0186, 0226): a Boolean's comparison, a string's its UTF-8 table's
+realize eq_bool = llvm.eq_bool
+realize eq_string = lang.eq_string

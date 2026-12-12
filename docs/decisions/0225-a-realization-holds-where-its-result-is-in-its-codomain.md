@@ -43,7 +43,7 @@ windows. The LLVM family's and Go's choices are unchanged: 0 of their compiles d
 
 - No operation of the language is found by spelling on Go, the browser or the LLVM family. The search and `opAlias` serve the plain
   JVM alone and go when it is archived. Still read off a declaration's name on every target: a fused operation's form (`mul_wrap`),
-  a word's rendering (`decimal_word`), the shift and mask of a quotient by 2^k, and a sort's equality (`eq_string`), plan item 6's. `selectRealizations`, the second rule, served JavaScript alone and is deleted, with the IR text's
+  a word's rendering (`decimal_word`), the shift and mask of a quotient by 2^k, and a sort's equality (`eq_string`), plan item 6's, stated since [ADR 0226](0226-a-target-states-its-residues-its-shift-and-its-equalities.md). `selectRealizations`, the second rule, served JavaScript alone and is deleted, with the IR text's
   bare realization name: a choice is `via NAME` on every target.
 - **A first realization holds on the word**, so a constant outside the target's words is refused there (an operation's result
   outside them is the decision's to refuse): the second

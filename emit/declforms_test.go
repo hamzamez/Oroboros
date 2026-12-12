@@ -111,6 +111,7 @@ func TestReprAndFactAreRefusedOffTheirShapes(t *testing.T) {
 		`repr big medium`:                   "(repr big host) or (repr big limbs)",
 		`repr 5..1 host "x"`:                "is empty",
 		`repr shift 64`:                     "1 <= N <= 63",
+		`repr shift 31`:                     "`repr shift N by SHR, AND`",
 		"repr `map` hash":                   "`repr map` is retired",
 		`repr float host "double"`:          "(repr (int LO HI)",
 		`fact f (a ∈ Array(A)) len(a) < 3`:  "facts are specified",
@@ -124,14 +125,16 @@ func TestReprAndFactAreRefusedOffTheirShapes(t *testing.T) {
 		}
 	}
 	tg, err := loadOne(t, `repr big limbs
-repr shift 31
+repr shift 31 by shr, msk
+fn shr(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} >> ${b}" }
+fn msk(a ∈ Int, b ∈ Int) (Int) pure { host expr "${a} & ${b}" }
 repr ref(Int) host "Long"
 fact max_len (xs ∈ Array(A)) len(xs) <= (2^31-1)
 set Map(K, V) = host "M<${K},${V}>"`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if tg.BigRepr != "limbs" || tg.ShiftWidth != 31 || tg.Boxed["int"] != "Long" ||
+	if tg.BigRepr != "limbs" || tg.ShiftWidth != 31 || tg.ShiftBy != [2]string{"shr", "msk"} || tg.Boxed["int"] != "Long" ||
 		tg.MaxLen != 2147483647 || tg.MapType != "M<%s,%s>" {
 		t.Errorf("a declaration was lost: %+v", tg)
 	}

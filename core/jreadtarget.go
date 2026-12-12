@@ -1602,6 +1602,13 @@ func (p *parser) modelForm() (*Term, error) {
 				return nil, err
 			}
 			out = append(out, e)
+		case word == "repr" && len(out) == 3 && p.accept("by"):
+			// `repr shift N by SHR, AND`: the two host operations a quotient and a remainder by 2^k are computed by (ADR 0226)
+			by := []*Term{Name("by"), p.declName()}
+			for p.accept(",") {
+				by = append(by, p.declName())
+			}
+			out = append(out, app(by...))
 		case p.peek().kind == tString:
 			out = append(out, Str(p.next().text))
 		case word != "fact" && word != "lemma" && p.peek().kind == tQuoted &&
@@ -1637,9 +1644,9 @@ func (p *parser) modelForm() (*Term, error) {
 	return app(out...), nil
 }
 
-// realizeForm reads `realize OP = A, B … [checked C]` (ADR 0088): the
-// declarations that realize the language's name OP on this target, in order,
-// and its checked form, as `(realize OP A B … (checked C))`.
+// realizeForm reads `realize OP = A, B … [wrap W] [checked C]` (ADR 0088, 0226):
+// the declarations that realize the language's name OP on this target, in order,
+// its residue's and its checked form, as `(realize OP A B … (wrap W) (checked C))`.
 func (p *parser) realizeForm() (*Term, error) {
 	p.next()
 	t := p.next()
@@ -1660,8 +1667,10 @@ func (p *parser) realizeForm() (*Term, error) {
 			break
 		}
 	}
-	if p.accept("checked") {
-		out = append(out, app(Name("checked"), p.declName()))
+	for _, clause := range []string{"wrap", "checked"} {
+		if p.accept(clause) {
+			out = append(out, app(Name(clause), p.declName()))
+		}
 	}
 	return app(out...), nil
 }

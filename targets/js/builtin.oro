@@ -22,11 +22,11 @@
 // coerces both operands of `>>` and `&` to int32, so the rewrite is sound
 // here only below 2^31. Declaring the width rather than excluding the host
 // is what lets a program whose values provably fit get it anyway.
-repr shift 31
+repr shift 31 by js.`>>`, js.`&`
 
 // ═══ WHERE THIS HOST'S OPERATORS WRAP (ADR 0082 item 3): JavaScript's `+` and
 // `*` do not wrap at all, so it declares 32, the width of its int32 forms, and
-// each fusable operation's wrapping form below (`add_wrap`). Each computes the
+// each fusable operation's wrapping form below (`add_wrap`), stated in realize.oro (ADR 0226). Each computes the
 // signed 32-bit residue of ℤ's result for operands anywhere in its word: `| 0`
 // and `Math.imul` apply ToInt32, which is π₃₂ˢ, first.
 repr wrap 32
@@ -37,7 +37,7 @@ module js {
     // function takes all of it
     pub set Word = -9007199254740991..2^53-1
     // ---- THE CRASH (spec/errors.md §8, §9): crash : E → 0, ending the process
-    // with the reason. The language's `abandon`, found by spelling; it never
+    // with the reason. The language's `abandon`, stated in realize.oro; it never
     // returns, so the IR ends its region with `unreachable`.
     pub fn abandon(why ∈ String) (Any) { host stmt "throw new Error(${why})" }
 
@@ -59,11 +59,11 @@ module js {
     // is its UTF-16, injective on Σ* (a scalar has one encoding), and a Boolean
     // is one of two values. A table's or a map's `===` is the reference's, no
     // diagonal of their values, so theirs is the language's term (lib/eq).
-    // Found by spelling.
+    // Stated in realize.oro.
     pub fn eq_bool(a ∈ Bool, b ∈ Bool) (Bool) pure { host expr "(${a} === ${b})" }
     pub fn eq_string(a ∈ String, b ∈ String) (Bool) pure { host expr "(${a} === ${b})" }
     // ¬ν, ν : Σ* → (𝔹, ∨) the homomorphism true exactly on U+0000 (ADR 0091): a
-    // string is a C string iff it holds no NUL. Found by spelling.
+    // string is a C string iff it holds no NUL. Stated in realize.oro.
     pub fn nulfree(s ∈ String) (Bool) pure { host expr "!${s}.includes(String.fromCharCode(0))" }
 
     // V, THE VALID UTF-8 (ADR 0112, strings.md §11): the WHATWG decoder with
@@ -239,12 +239,12 @@ module js {
     // ToInt32 and `>>` are on S₃₂, for a count below 32, which JavaScript masks.
     pub fn sar_u32(a ∈ 0..2^32-1, b ∈ 0..31) (0..2^32-1) pure { host expr "(${a} >>> ${b})" }
     pub fn sar_s32(a ∈ -2^31..2^31-1, b ∈ 0..31) (-2^31..2^31-1) pure { host expr "(${a} >> ${b})" }
-    pub fn add_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(((${a} | 0) + (${b} | 0)) | 0)" }
-    pub fn sub_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(((${a} | 0) - (${b} | 0)) | 0)" }
-    pub fn mul_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "Math.imul(${a}, ${b})" }
-    pub fn neg_wrap(a ∈ Word) (Word) pure { host expr "((-(${a} | 0)) | 0)" }
-    pub fn not_wrap(a ∈ Word) (Word) pure { host expr "(~${a})" }
-    pub fn shl_wrap(a ∈ Word, b ∈ Word) (Word) pure { host expr "(${a} << ${b})" }
+    pub fn add_wrap(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(((${a} | 0) + (${b} | 0)) | 0)" }
+    pub fn sub_wrap(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(((${a} | 0) - (${b} | 0)) | 0)" }
+    pub fn mul_wrap(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "Math.imul(${a}, ${b})" }
+    pub fn neg_wrap(a ∈ Word) (-2^31..2^31-1) pure { host expr "((-(${a} | 0)) | 0)" }
+    pub fn not_wrap(a ∈ Word) (-2^31..2^31-1) pure { host expr "(~${a})" }
+    pub fn shl_wrap(a ∈ Word, b ∈ Word) (-2^31..2^31-1) pure { host expr "(${a} << ${b})" }
     // A PAIR LEAVING ITS DIGITS (ADR 0083, ir/pairs.go): as a decimal string
     // where a host takes any value, which prints as the integer does on every
     // other target, and as the BigInt an entry point's caller holds.

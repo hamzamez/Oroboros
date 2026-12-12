@@ -408,6 +408,8 @@ type Target struct {
 	// language for. So JavaScript declares 31 and gets the rewrite on values
 	// that provably fit, rather than being excluded.
 	ShiftWidth int64
+	// ShiftBy are the two host operations it states for them, the shift and the mask.
+	ShiftBy [2]string
 
 	// WrapWidth is W, the width at which this host's integer operators wrap:
 	// they compute the signed W-bit residue of ℤ's result (ADR 0082 item 3).
@@ -479,7 +481,7 @@ type Target struct {
 	// export's name.
 	RuntimeDLL map[string]string
 	// Realized is what a target STATES about the language's names (ADR 0088,
-	// `realize OP = A, B checked C`): each name's realizations, in order of
+	// `realize OP = A, B wrap W checked C`): each name's realizations, in order of
 	// preference, and its checked form, as JoinRealized encodes them (a host's
 	// name may hold any printable character: Go's `big|`). A target that states any
 	// states all, and none of its language names is found by spelling: a host
@@ -2391,29 +2393,33 @@ func (tg *Target) Denotes(name string) string {
 	if !ok {
 		return name
 	}
-	names, checked := SplitRealized(r)
-	if checked != "" || len(names) != 1 || names[0] == "" {
+	names, wrap, checked := SplitRealized(r)
+	if wrap != "" || checked != "" || len(names) != 1 || names[0] == "" {
 		return name
 	}
 	return names[0]
 }
 
-// JoinRealized and SplitRealized encode a stated realization, its declarations in order and its checked form, in one
-// string, separated by characters no name of J holds (a control character is refused by the reader). It was "A,B|checked",
+// JoinRealized and SplitRealized encode a stated realization, its declarations in order, its residue's and its checked form, in
+// one string, separated by characters no name of J holds (a control character is refused by the reader). It was "A,B|checked",
 // and Go's declaration `big|` was cut at its own name (realize-research).
-func JoinRealized(names []string, checked string) string {
-	return strings.Join(names, realizedSep) + checkedSep + checked
+func JoinRealized(names []string, wrap, checked string) string {
+	return strings.Join(names, realizedSep) + checkedSep + wrap + checkedSep + checked
 }
 
-func SplitRealized(r string) (names []string, checked string) {
-	ns, checked, _ := strings.Cut(r, checkedSep)
-	return strings.Split(ns, realizedSep), checked
+func SplitRealized(r string) (names []string, wrap, checked string) {
+	ns, rest, _ := strings.Cut(r, checkedSep)
+	wrap, checked, _ = strings.Cut(rest, checkedSep)
+	return strings.Split(ns, realizedSep), wrap, checked
 }
 
-// showRealized is a stated realization as its author writes it, `A, B checked C`.
+// showRealized is a stated realization as its author writes it, `A, B wrap W checked C`.
 func showRealized(r string) string {
-	names, checked := SplitRealized(r)
+	names, wrap, checked := SplitRealized(r)
 	s := strings.Join(names, ", ")
+	if wrap != "" {
+		s += " wrap " + wrap
+	}
 	if checked != "" {
 		s += " checked " + checked
 	}
@@ -2695,6 +2701,9 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 		if err := combineOne(f.dst, f.src, f.what, from, how); err != nil {
 			return err
 		}
+	}
+	if err := combineOne(&tg.ShiftBy, o.ShiftBy, "shift", from, how); err != nil {
+		return err
 	}
 	// THE SIGNED WORD GLUES LIKE ANY SCALAR; the unsigned realization is a
 	// member of a SET of realizations, so two fragments may each say what they
@@ -3324,18 +3333,20 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			}
 			frag.Data = append(frag.Data, f.Kids[1].Str)
 		case "realize":
-			// (realize OP A B … (checked C)), core/jreadtarget.go's realizeForm
+			// (realize OP A B … (wrap W) (checked C)), core/jreadtarget.go's realizeForm
 			if len(f.Kids) < 3 || f.Kids[1].Kind != core.KName {
 				return nil, fmt.Errorf("%s: `realize OP = DECLARATION, …` names a language name and a declaration, got %s", path, f)
 			}
 			var names []string
-			checked := ""
+			wrap, checked := "", ""
 			for _, k := range f.Kids[2:] {
 				switch {
 				case k.Kind == core.KName:
 					names = append(names, k.Name)
 				case k.Kind == core.KApp && len(k.Kids) == 2 && k.Kids[0].Name == "checked" && k.Kids[1].Kind == core.KName:
 					checked = k.Kids[1].Name
+				case k.Kind == core.KApp && len(k.Kids) == 2 && k.Kids[0].Name == "wrap" && k.Kids[1].Kind == core.KName:
+					wrap = k.Kids[1].Name
 				default:
 					return nil, fmt.Errorf("%s: `realize`: %s is no declaration's name", path, k)
 				}
@@ -3346,7 +3357,7 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 			if _, dup := frag.Realized[f.Kids[1].Name]; dup {
 				return nil, fmt.Errorf("%s: `%s` is realized twice", path, f.Kids[1].Name)
 			}
-			frag.Realized[f.Kids[1].Name] = JoinRealized(names, checked)
+			frag.Realized[f.Kids[1].Name] = JoinRealized(names, wrap, checked)
 		case "link":
 			if len(f.Kids) < 2 {
 				return nil, fmt.Errorf("%s: `link \"library\" …` names at least one library, got %s", path, f)
@@ -3396,6 +3407,13 @@ func lastKid(t *core.Term) *core.Term {
 // has, so it composes by override like every other declaration.
 func parseRepr(f *core.Term, frag *Target, path string) error {
 	bad := func(want string) error { return fmt.Errorf("%s: %s, got %s", path, want, f) }
+	by := []string(nil)
+	if len(f.Kids) == 4 && f.Kids[1].Kind == core.KName && f.Kids[1].Name == "shift" && formWord(f.Kids[3]) == "by" {
+		for _, k := range f.Kids[3].Kids[1:] {
+			by = append(by, k.Name)
+		}
+		f = core.App(f.Kids[0], f.Kids[1:3]...)
+	}
 	if len(f.Kids) != 3 {
 		return bad("(repr SUBJECT CHOICE)")
 	}
@@ -3517,7 +3535,10 @@ func parseRepr(f *core.Term, frag *Target, path string) error {
 		if subj.Kind != core.KName || choice.Kind != core.KInt || choice.Int < 1 || choice.Int > 63 {
 			return bad("(repr shift N) with 1 <= N <= 63")
 		}
-		frag.ShiftWidth = choice.Int
+		if len(by) != 2 {
+			return bad("`repr shift N by SHR, AND`, the host operations x / 2^k and x % 2^k are computed by")
+		}
+		frag.ShiftWidth, frag.ShiftBy = choice.Int, [2]string{by[0], by[1]}
 	case "wrap":
 		// W, the width the host's operators wrap at (ADR 0082 item 3): the
 		// word's, 64, or JavaScript's int32 forms.
@@ -5300,38 +5321,16 @@ func (tg *Target) reprBytes(lo, hi int64) int {
 	return 0
 }
 
-// ShiftNames are this target's own spellings of a right shift and a bitwise
-// and, found the way `=` and `+` are found — by spelling, at the right arity,
-// so a target says how it does it in its own file.
-//
-// They are NOT promoted to the language and this does not make them portable:
-// integers.md §0a keeps bitwise operators out for a measured reason, and that
-// reason stands. What this does is let the COMPILER use a host's own shift
-// where it has proved the rewrite changes no answer, which is the parasite rule
-// (`emit at the highest layer the target natively provides`) applied to an
-// operation a program may not write.
+// ShiftNames are the host operations the target states for a quotient and a remainder by 2^k of a natural inside its
+// `repr shift N by SHR, AND`: on [0, 2^N) the host's shift is the floor and its mask the remainder (ADR 0226). They were found by
+// spelling, `>>`, `shr` or `sar` and `&` or `and` in whichever module came first.
 func (tg *Target) ShiftNames() (shr, and string, ok bool) {
-	find := func(spellings ...string) (string, bool) {
-		for _, want := range spellings {
-			// `shr` before `sar` on x86: both are correct on a non-negative
-			// value and the logical one says so.
-			for _, p := range tg.spelled(want) {
-				// THE LANGUAGE'S OWN `>>` AND `&` (ADR 0082) are not this rewrite's:
-				// it writes the host's operator on a value it proved non-negative.
-				if core.LanguageSignature[p.key] {
-					continue
-				}
-				if len(p.Args) == 2 && p.Kind == "expr" &&
-					p.Args[0] != "bool" && p.Args[1] != "bool" {
-					return p.Name, true
-				}
-			}
+	for _, n := range tg.ShiftBy {
+		if _, have := tg.Prims[n]; !have {
+			return "", "", false
 		}
-		return "", false
 	}
-	shr, okS := find(">>", "shr", "sar")
-	and, okA := find("&", "and")
-	return shr, and, okS && okA
+	return tg.ShiftBy[0], tg.ShiftBy[1], true
 }
 
 func allStrings(ts []*core.Term) bool {
@@ -5413,8 +5412,15 @@ func (tg *Target) realizedNames(name string) ([]string, string, bool) {
 	if !ok {
 		return nil, "", false
 	}
-	names, checked := SplitRealized(r)
+	names, _, checked := SplitRealized(r)
 	return names, checked, true
+}
+
+// Wrapping is the host operation the target states for the residue of the language's operation name, π_W ∘ op with W its
+// wrap-width (`realize `*` = … wrap js.mul_wrap`, ADR 0226), or "" where its first realization wraps at W itself, as Go's `+` does.
+func (tg *Target) Wrapping(name string) string {
+	_, wrap, _ := SplitRealized(tg.Realized[name])
+	return wrap
 }
 
 // stated is the first declaration a target states for the language's name,
@@ -5544,6 +5550,8 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 func (tg *Target) checkRealized() error {
 	// `!=` is ≠ = ¬ ∘ =, the one relation derived from a language operation a host declares as its own (ADR 0224)
 	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "map-grow": true, "maps-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
+		// Δ at each sort whose equality a host computes or a target defines (ADR 0186, 0226)
+		"eq-bool": true, "eq-string": true, "eq-table": true, "eq-map": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)
 		"build-map": true, "insert": true, "read": true, "keys": true, "map-len": true, "map": true}
 	for _, op := range langOps {
@@ -5554,6 +5562,11 @@ func (tg *Target) checkRealized() error {
 	}
 	for _, op := range bigOps {
 		known[op.name] = true
+	}
+	for _, n := range tg.ShiftBy {
+		if _, ok := tg.Prims[n]; !ok && tg.ShiftWidth > 0 {
+			return fmt.Errorf("`repr shift %d`: the target declares no %s", tg.ShiftWidth, core.ShowName(n))
+		}
 	}
 	ops := make([]string, 0, len(tg.Realized))
 	for op := range tg.Realized {
@@ -5567,6 +5580,19 @@ func (tg *Target) checkRealized() error {
 		names, checked, _ := tg.realizedNames(op)
 		if checked != "" {
 			names = append(names, checked)
+		}
+		// THE RESIDUE'S REALIZATION IS ONE OF THE TARGET'S WIDTH (ADR 0226): a host operation whose result's set is the signed
+		// window of W bits, the representatives π_W answers
+		if w := tg.Wrapping(op); w != "" {
+			q, ok := tg.Prims[w]
+			if !ok {
+				return fmt.Errorf("`realize %s`: the target declares no %s", op, w)
+			}
+			lo, hi, ranged := core.IntRange(q.Result)
+			if tg.WrapWidth < 2 || tg.WrapWidth > 63 || !ranged || lo != -1<<(tg.WrapWidth-1) || hi != 1<<(tg.WrapWidth-1)-1 {
+				return fmt.Errorf("`realize %s … wrap %s`: the residue at this target's %d bits is in -2^%d..2^%d-1, and %s declares its result %s",
+					op, core.ShowName(w), tg.WrapWidth, tg.WrapWidth-1, tg.WrapWidth-1, core.ShowName(w), core.ShowSet(q.Result))
+			}
 		}
 		for i, n := range names {
 			if _, ok := tg.Prims[n]; ok {
@@ -6120,10 +6146,13 @@ func DiagonalKey(ty string) string {
 	return ""
 }
 
+// PlantDiagonalSpelled finds a stating target's equality at a sort by its name, as before (TestAStatingTargetsFormsAreStated).
+var PlantDiagonalSpelled bool
+
 // Diagonal is Δ's realization at the sort key on this target. WHERE THE HOST'S
 // EQUALITY COMPUTES IT: a representation d injective on the sort makes the
 // carrier's equality the sort's, d(x) = d(y) ⇔ x = y, so the host's own is
-// declared by spelling, eq_KEY, or the generic eq_table and eq_map (Go's
+// stated, `realize eq_KEY`, or the generic eq_table and eq_map (Go's
 // slices.Equal and maps.Equal, the JVM's Arrays.equals and Map.equals). WHERE
 // IT DOES NOT, the derived term: the target's definition eq_KEY (the LLVM
 // layer's string, its UTF-8 table's equality), else the language's, lib/eq's
@@ -6137,6 +6166,20 @@ func (tg *Target) Diagonal(key string) (name string, def bool) {
 		try = append(try, "eq-table")
 	case "map_bools", "map_strings", "smap", "smap_bools", "smap_strings":
 		try = append(try, "eq-map")
+	}
+	// A TARGET THAT STATES ITS REALIZATIONS states each sort's (ADR 0226), `realize eq_table = go.eq_table`, a host operation or a
+	// definition of its own; a sort it states none of is the language's term
+	if tg.States() && !PlantDiagonalSpelled {
+		for _, n := range try {
+			names, _, ok := tg.RealizedNames(n)
+			if ok && tg.IsDefinition(names[0]) {
+				return names[0], true
+			}
+			if ok && (!PlantDiagonalDerivedEverywhere || key == "bool" || key == "string") {
+				return names[0], false
+			}
+		}
+		return "eq.of-" + strings.ReplaceAll(key, "_", "-"), true
 	}
 	for _, n := range try {
 		for _, p := range tg.spelled(n) {

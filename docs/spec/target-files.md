@@ -44,7 +44,7 @@ decl        ::= (backend NAME)                   ; which code generator compiles
               | (repr (ref T) (host "spelling")) ; the boxed spelling, theories.md §5.7
               | (repr big host) | (repr big limbs)
               ; (repr map …) is retired: a map is realized by `realize` lines (ADR 0120)
-              | (repr shift N)
+              | (repr shift N (by SHR AND))
               | (repr narrow (host "template"))  ; how this host restricts a container
               | (repr segment (host "template")) ; a host's value for b[lo:hi] (theories.md §5.10)
               | (repr TYPE (niche (host expr "template")))  ; TYPE is 1 + E: its absent point (errors.md §4.1)
@@ -472,9 +472,9 @@ bound, and therefore the answer, is the same either way.
 
 ## 2e. `(repr shift N)` — how wide a shift is exact here
 
-```lisp
-(repr shift 63)    ; Go, the JVM, x86 — a 64-bit shift
-(repr shift 31)    ; JavaScript — V8 coerces `>>` and `&` to int32
+```oro
+repr shift 63 by go.`>>`, go.`&`     // Go, the JVM: a 64-bit shift
+repr shift 31 by js.`>>`, js.`&`     // JavaScript: V8 coerces `>>` and `&` to int32
 ```
 
 **Optional.** A target that declares nothing gets no rewrite, which is the safe
@@ -484,8 +484,8 @@ default for a third-party target.
 rounding correction, and all three of Go, the JVM and x86 emit one even for a
 constant power-of-two divisor. Where the compiler can PROVE the dividend
 non-negative, it rewrites the division into a shift and the remainder into a
-mask, using this target's own spelling of each — found by spelling the way `=`
-and `+` are. Measured at **2.39x** on our fixed-limb factorial, which is the
+mask, by the two host operations the line states (ADR 0226); the LLVM family states
+none, the rewrite being LLVM's own. Measured at **2.39x** on our fixed-limb factorial, which is the
 dominant cost in that program
 ([shiftdiv-2026-09-03](../../gauntlet/results/shiftdiv-2026-09-03.md)).
 

@@ -370,7 +370,7 @@ projection, `extractvalue j` (ADR 0090). **A host operation into ∅** (`llvm.tr
 holds and a declaration cannot: where an `add`, `sub`, `mul` or `shl` is proven, the printer writes them
 after the template's first word, `add nuw nsw i64 …`. A template of several instructions takes none.
 
-**A realization is stated** (ADR 0088): `realize OP = A, B … [checked C]` in the target file names the
+**A realization is stated** (ADR 0088): `realize OP = A, B … [wrap W] [checked C]` in the target file names the
 declarations that interpret the language's name OP: the first everywhere, a host operation or **a term
 over host operations** (ADR 0089, inlined after the decision, its header OP's domain); each later one a
 host operation, where its domain (parameters' sets and `where`) holds of the operands' proven facts,

@@ -150,7 +150,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-11.* The plan set after
+*Updated 2026-12-12.* The plan set after
 [gauntlet/results/oldway-2026-12-10.md](gauntlet/results/oldway-2026-12-10.md), which asked what is still done the old way,
 and [docs/targetlang-research.md](docs/targetlang-research.md), which asked what part of the language runs in a target file
 (hamza, 2026-12-10); scored at [docs/assessment-2026-12-11b.md](docs/assessment-2026-12-11b.md). Each earlier plan, and how it
@@ -169,10 +169,13 @@ ended, is in the assessments in [docs/](docs/). The order is the algebra's depen
    ([ADR 0223](docs/decisions/0223-node-is-archived-and-runs-the-browsers-output-as-an-engine.md)); plain Java follows for Android's.
 4. ~~The compiler's embedded libraries moved into the targets that use them~~ done 2026-12-11: fixed limbs and the double
    word in a layer of theories every target glues, K(ℕ\*) in the LLVM layer, each one's parameter the target's own definitions.
-5. Every declared target brought to the new state of the language: Go, the browser and Windows stating their realizations of
-   the language's names (the JVM's target is to be archived for Android's). Next.
-6. The integer representations stated as each target's data.
-7. The specification in J.
+5. ~~Every declared target brought to the new state of the language~~ done 2026-12-12: Go, the browser and Windows state which of
+   their operations realizes each of the language's, and one rule chooses among several (the JVM's target is to be archived for
+   Android's). On the way, a wrong answer on JavaScript, found and fixed, and random programs of the integers' operations since,
+   checked against exact integers.
+6. ~~The integer representations stated as each target's data~~ done 2026-12-12 ([ADR 0226](docs/decisions/0226-a-target-states-its-residues-its-shift-and-its-equalities.md)):
+   nothing a target computes with is found by the spelling of its name.
+7. The specification in J. Next.
 
 Then the Go packages resume, each by a program that states the package's algebra as laws against Go.
 

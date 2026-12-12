@@ -5,17 +5,18 @@
 // A LATER REALIZATION IS CHOSEN BY PROOF, its parameters' sets holding the operands' facts and its result's set the result's:
 // JavaScript's `&` is the and reduced into S₃₂ (ToInt32 descends to ℤ/2³²), so it is the and exactly where the result is
 // proven there, `>>> 0` reads it in U₃₂, and the split by 2³² computes it on the whole word, the first everywhere.
+// `wrap W` IS THE RESIDUE'S (ADR 0226): under `mod 2^n` a product is computed mod 2^32, Math.imul, where JavaScript's `*` rounds.
 // `mod` is not stated: a derived operation, the language's definition over `%` (ADR 0182).
 realize `%` = js.irem
-realize `&` = js.and_s53, js.and, js.and_u32
-realize `|` = js.or_s53, js.or, js.or_u32
-realize `⊕` = js.xor_s53, js.xor, js.xor_u32
-realize `~` = js.not checked lang.not_exact
-realize `<<` = js.shl checked lang.shl_exact
+realize `&` = js.and_s53, js.and, js.and_u32 wrap js.and
+realize `|` = js.or_s53, js.or, js.or_u32 wrap js.or
+realize `⊕` = js.xor_s53, js.xor, js.xor_u32 wrap js.xor
+realize `~` = js.not wrap js.not_wrap checked lang.not_exact
+realize `<<` = js.shl wrap js.shl_wrap checked lang.shl_exact
 realize `>>` = js.sar, js.sar_s32, js.sar_u32
-realize `+` = js.`+` checked lang.add_exact
-realize `-` = js.`-` checked lang.sub_exact
-realize `*` = js.`*` checked lang.mul_exact
+realize `+` = js.`+` wrap js.add_wrap checked lang.add_exact
+realize `-` = js.`-` wrap js.sub_wrap checked lang.sub_exact
+realize `*` = js.`*` wrap js.mul_wrap checked lang.mul_exact
 realize `/` = js.idiv
 realize `=` = js.`===`
 // ≠ = ¬ ∘ =, derived (ADR 0224)
@@ -50,7 +51,7 @@ realize `big|` = js.`big|`
 realize `big~` = js.`big~`
 realize `big⊕` = js.`big⊕`
 realize `concat` = js.`concat`
-realize `decimal` = js.`decimal`
+realize decimal = js.decimal, js.decimal_word
 realize `nulfree` = js.`nulfree`
 realize `pair-bigint` = js.`pair-bigint`
 realize `pair-box` = js.`pair-box`
@@ -61,3 +62,6 @@ realize `trap-if` = js.`trap-if` checked lang.`trap-if`
 realize `utf8-decode` = js.`utf8-decode`
 realize `utf8-encode` = js.`utf8-encode`
 realize `utf8-valid` = js.`utf8-valid`
+// Δ at each sort `===` computes (ADR 0186, 0226): a table's and a map's are the language's terms, `===` being the reference's
+realize eq_bool = js.eq_bool
+realize eq_string = js.eq_string

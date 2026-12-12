@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 179 |
+| `specified` — a spec states it | 180 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -217,7 +217,7 @@ From `core/jreadtarget.go`, which reads a target file's J into these forms, and 
 | `artifact` | specified | [build.md](build.md) |
 | `data` | specified | [windows-target.md](windows-target.md) |
 | `link` | specified | [target-files.md](target-files.md) |
-| `realize` | specified — `realize OP = A, B … [checked C]`, a target's stated interpretation of a language name (ADR 0088) | [ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [llvm.md](llvm.md) §6 |
+| `realize` | specified — `realize OP = A, B … [wrap W] [checked C]`, a target's stated interpretation of a language name (ADR 0088), its residue's operation W (ADR 0226) | [ADR 0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md), [llvm.md](llvm.md) §6 |
 | `glue` | specified — `glue TARGET`, that target's fragments glued into this one (⊔, agreement required); a header with no body is an operation a glued layer must define | [ADR 0093](../decisions/0093-the-llvm-layer-is-a-theory-with-a-parameter-and-windows-instantiates-it.md), [target-system.md](target-system.md) §2.1, §5.2a |
 | `triple` | specified — an LLVM target's triple, target data, never a default | [ADR 0093](../decisions/0093-the-llvm-layer-is-a-theory-with-a-parameter-and-windows-instantiates-it.md), [llvm.md](llvm.md) §2 |
 | `cpu` | specified — `cpu "NAME"`, the LLVM CPU a triple's ISA is taken at, printed as every function's `"target-cpu"`; empty is the baseline | [ADR 0142](../decisions/0142-a-targets-cpu-is-data-of-its-triples-model.md) |
@@ -282,12 +282,13 @@ What a declaration's `host KIND …` or a `structural NAME KIND` may say.
 | `big` | specified — `repr big host` or `repr big limbs` | [target-files.md](target-files.md) |
 | `emulated` | specified — `(repr divide emulated)`, a 2-by-1 division the printer emulates (the JVM's); see `divide` | [reciprocal-2026-12-03](../../gauntlet/results/reciprocal-2026-12-03.md) |
 | `limbs` | specified | [target-files.md](target-files.md) |
-| `shift` | specified — `(repr shift N)` | [theories.md](theories.md) |
+| `shift` | specified — `repr shift N by SHR, AND`, the host's shift and mask for x / 2^k and x % 2^k on [0, 2^N) (ADR 0226) | [theories.md](theories.md) |
 | `narrow` | specified — `(repr narrow (host …))` | [theories.md](theories.md) |
 | `segment` | specified — `(repr segment (host "…"))`, a host's value for b[lo:hi], the same storage, with holes `${b}`, `${lo}` and `${hi}`, and `(repr (segment narrow) (host "…"))`, of the tables a narrow representation holds alone, `(repr (segment read) (host "…"))`, as it is written for a host that only reads it; in a host body, `segment "…"`, the declaration's call over a segment of the one parameter whose ends it names, `${b.lo}` and `${b.hi}` | [theories.md](theories.md) §5.10, [ADR 0190](../decisions/0190-a-value-reaches-a-host-by-a-stated-representation.md) |
 | `read`, `write` | specified — `repr LO..HI host "T" read "…" write "…"`, a host type's second reading (ADR 0083) | [integers.md](integers.md) §0b |
 | `pair` | specified — `repr 0..2^64-1 pair`, the unsigned word as two 32-bit digits of a narrower word (ADR 0083, `ir/pairs.go`) | [integers.md](integers.md) §0b |
-| `wrap` | specified — `(repr wrap W)`, the width a target's operators wrap at (ADR 0082) | [integers.md](integers.md) §0b |
+| `by` | specified — `repr shift N by SHR, AND`, the two host operations (ADR 0226) | [target-files.md](target-files.md) §2e |
+| `wrap` | specified — `(repr wrap W)`, the width a target's operators wrap at (ADR 0082); in a `realize`, the residue's operation (ADR 0226) | [integers.md](integers.md) §0b |
 | `double` | specified — `(repr double 128)`, the double word an intermediate above the word is computed in (ADR 0103) | [llvm.md](llvm.md) §3c |
 | `divide` | specified — `(repr divide host)`, the double word's 2-by-1 division the target's printer computes itself, Go's `bits.Div64` (ADR 0149); `(repr divide emulated)`, the JVM's, by Knuth's division in base 2³², no instruction, so a quotient by a constant is its reciprocal's product (`emit/double.oro`'s `divqr`, reciprocal-2026-12-03) | [ADR 0149](../decisions/0149-the-double-word-is-every-hosts.md) |
 | `scalar` | specified — `(repr scalar 32)`, a member whose preferred scalar width is 32 holds a value proven in S₃₂ in an i32 (ADR 0127) | [llvm.md](llvm.md) §3e |

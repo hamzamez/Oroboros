@@ -1617,10 +1617,17 @@ var PlantResultIntIsTheWord bool
 // print (TestIntIsTheIntegersAtTheBoundary's emitted text).
 var PlantDecimalAlwaysBig bool
 
-// decimalWord is the target's rendering of a word, `decimal-word` under its
-// host module's name (go.decimal-word), found by its spelling as the language's
-// names are on a target that states no realization.
+// decimalWord is the target's rendering of a word: the later realization it states for `decimal` whose parameter is the word
+// (`realize decimal = go.decimal, go.decimal_word`, ADR 0226), or, on one that states none, `decimal-word` by its spelling.
 func decimalWord(tg *emit.Target) (string, bool) {
+	if names, _, ok := tg.RealizedNames("decimal"); ok {
+		for _, n := range names[1:] {
+			if q := tg.Prims[n]; len(q.Args) == 1 && tg.ValueType(q.Args[0]) == "int" {
+				return n, true
+			}
+		}
+		return "", false
+	}
 	if _, ok := tg.Prims["decimal-word"]; ok {
 		return "decimal-word", true
 	}

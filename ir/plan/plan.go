@@ -206,8 +206,24 @@ func (p *Plan) Read(v ir.V) bool { return p.Uses[p.Res(v)] > 0 }
 // primitive declared on integers is preferred to one overloaded over `any`
 // (Go's `!=`); among equals the choice is by name, so a printer is a function
 // of its input.
+//
+// A TARGET THAT STATES ITS REALIZATIONS IS READ BY THE STATEMENT (ADR 0088): the first declaration's form and the checked one's,
+// none where a term realizes the name, whose instance the IR put in its place (ADR 0089). Searched, windows' `/` had `sdiv`, a
+// partial operation the target states for proven operands only, ready for any `/` a pass left unrealized.
 func Spellings(tg *emit.Target) map[ir.Op][2]string {
 	out := map[ir.Op][2]string{}
+	if tg.States() && !PlantFormsSearched {
+		for name, o := range ir.LanguageOp {
+			names, checked, ok := tg.RealizedNames(name)
+			if !ok {
+				continue
+			}
+			if form := [2]string{tg.Prims[names[0]].Form, tg.Prims[checked].Form}; form != [2]string{} {
+				out[o] = form
+			}
+		}
+		return out
+	}
 	names := make([]string, 0, len(tg.Prims))
 	for n := range tg.Prims {
 		names = append(names, n)
@@ -273,22 +289,6 @@ func Spellings(tg *emit.Target) map[ir.Op][2]string {
 	return out
 }
 
-// wrapName is the key of the target's wrapping form of o, `js.mul-wrap`, or "".
-func (p *Plan) wrapName(o ir.Op) string {
-	want := o.String() + "-wrap"
-	names := make([]string, 0, 1)
-	for n := range p.Tg.Prims {
-		if n == want || strings.HasSuffix(n, "."+want) {
-			names = append(names, n)
-		}
-	}
-	sort.Strings(names)
-	if len(names) == 0 {
-		return ""
-	}
-	return names[0]
-}
-
 // BitNames are the language's names of the operations ADR 0082 added.
 var BitNames = map[ir.Op]string{ir.OAnd: "&", ir.OOr: "|", ir.OXor: "⊕", ir.ONot: "~", ir.OShl: "<<",
 	ir.OShr: ">>", ir.OMod: "mod"}
@@ -301,14 +301,6 @@ func (p *Plan) Form(s *ir.Stmt) [2]string {
 	// trapped operation is its language operation's checked form.
 	if s.Via != "" && s.Mode != ir.MTrap {
 		if q, ok := p.Tg.Prims[s.Via]; ok {
-			return [2]string{q.Form, ""}
-		}
-	}
-	// A FUSED OPERATION (mode wrap) is spelled by the target's wrapping form
-	// where it declares one (JavaScript's `mul_wrap`, Math.imul); elsewhere its
-	// plain operator wraps at the target's width already.
-	if s.Mode == ir.MWrap {
-		if q, ok := p.Tg.Prims[p.wrapName(s.Op)]; ok {
 			return [2]string{q.Form, ""}
 		}
 	}
@@ -328,6 +320,9 @@ func (p *Plan) ExprForm(s *ir.Stmt) string {
 // PlantExprDefaultForm writes an operation inside an expression by its default spelling, whatever the IR chose
 // (TestAnOperationInAnExpressionIsTheOneChosen).
 var PlantExprDefaultForm bool
+
+// PlantFormsSearched finds a stating target's forms by the names of its declarations, as before (TestAStatingTargetsFormsAreStated).
+var PlantFormsSearched bool
 
 func open(ty string) bool { return ty == "" || ty == "any" }
 

@@ -1,5 +1,5 @@
 // JAVASCRIPT'S DERIVED OPERATIONS AS TERMS OVER ITS OWN (templates-research
-// §2, ADR 0089 found by spelling): each written in the language and inlined by
+// §2, ADR 0089, stated in realize.oro): each written in the language and inlined by
 // the IR where it stands (ir/realize.go), as Go's targets/go/lang.oro is. A
 // function applied at once was a term the compiler could not see.
 

@@ -50,7 +50,7 @@ realize `big|` = go.`big|`
 realize `big~` = go.`big~`
 realize `big⊕` = go.`big⊕`
 realize `concat` = go.`concat`
-realize `decimal` = go.`decimal`
+realize decimal = go.decimal, go.decimal_word
 realize `int-of-u64` = go.`int-of-u64`
 realize `nulfree` = go.`nulfree`
 realize `string-of` = go.`string-of`
@@ -77,3 +77,8 @@ realize `utf8-valid` = go.`utf8-valid`
 realize `|` = go.`|`
 realize `~` = go.`~`
 realize `⊕` = go.`^`
+// Δ at each sort Go's own equality computes (ADR 0186, 0226)
+realize eq_bool = go.eq_bool
+realize eq_string = go.eq_string
+realize eq_table = go.eq_table
+realize eq_map = go.eq_map

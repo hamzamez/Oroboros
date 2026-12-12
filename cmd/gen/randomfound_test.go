@@ -81,19 +81,32 @@ func TestAFusedLiteralIsItsResidue(t *testing.T) {
 	if err != nil || !strings.Contains(out, "-16777216 |") {
 		t.Errorf("the digit's residue, -2^24: %v\n%s", err, out)
 	}
-	// WITH THE LITERAL KEPT, the theory's instance at that digit is refused, an operand no word holds, and the general instance is
-	// taken, a shift of the digit; with the refusal gone too the literal is `|`'s operand, and f(0) is 4278190080 where
-	// 1099494850560 is meant
 	const wide = "72057594021150720"
-	ir.PlantWideLiteralKept = true
-	out, err = surfaceGen(t, "browser", map[string]string{"p.oro": src})
-	if err != nil || strings.Contains(out, wide) {
-		t.Errorf("with the literal past the word kept, no operation should take it: %v\n%s", err, out)
+	gen := func(plants ...*bool) string {
+		for _, p := range plants {
+			*p = true
+		}
+		out, err := surfaceGen(t, "browser", map[string]string{"p.oro": src})
+		for _, p := range plants {
+			*p = false
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
 	}
-	ir.PlantOperandPastTheWord = true
-	out, err = surfaceGen(t, "browser", map[string]string{"p.oro": src})
-	ir.PlantWideLiteralKept, ir.PlantOperandPastTheWord = false, false
-	if err != nil || !strings.Contains(out, wide) {
-		t.Errorf("with the operand unasked too, the literal should be an operand of |: %v\n%s", err, out)
+	// WITH THE LITERAL KEPT it is `|`'s operand, and right still: the residue's operation is stated (ADR 0226), and ToInt32 of the
+	// literal is its residue
+	if out := gen(&ir.PlantWideLiteralKept); !strings.Contains(out, wide) {
+		t.Errorf("with the literal past the word kept it should be |'s operand:\n%s", out)
+	}
+	// WITHOUT THAT STATEMENT the first realization, the split, would take it, wrong: f(0) is 4278190080 where 1099494850560 is meant.
+	// The theory's instance at that digit is refused, an operand no word holds, and the general instance taken; with the refusal
+	// gone too the split takes the literal.
+	if out := gen(&ir.PlantWideLiteralKept, &ir.PlantWrapUnstated); strings.Contains(out, wide) {
+		t.Errorf("an operand no word holds should reach no first realization:\n%s", out)
+	}
+	if out := gen(&ir.PlantWideLiteralKept, &ir.PlantWrapUnstated, &ir.PlantOperandPastTheWord); !strings.Contains(out, "})("+wide) {
+		t.Errorf("with the operand unasked too, the split should take the literal:\n%s", out)
 	}
 }

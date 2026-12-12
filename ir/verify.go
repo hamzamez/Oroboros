@@ -1050,7 +1050,7 @@ func (v *verifier) stmt(s *Stmt) {
 	// and printed `v3 = "x"` into a Go int (emitstaged-2026-12-06). PlantConstKindUnchecked.
 	if s.Op == OConst && s.Lit != nil && len(s.Res) == 1 && !PlantConstKindUnchecked {
 		lk := map[core.Kind]string{core.KStr: "string", core.KBool: "bool", core.KInt: "integer"}[s.Lit.Kind]
-		if tk := valueKind(v.ty(s.Res[0])); lk != "" && tk != "" && lk != tk && !(lk == "integer" && (tk == "bool" || tk == core.F64Name)) {
+		if tk := valueKind(v.ty(s.Res[0])); lk != "" && tk != "" && lk != tk && !(lk == "integer" && (tk == "bool" || tk == core.F64Name || numeralIn(v.tg, v.ty(s.Res[0]), s.Lit))) { // an integer held as a numeral is its digits (ADR 0157), a small one too
 			v.add("W5: %%%d is %s and holds the %s literal %s", s.Res[0], v.ty(s.Res[0]), lk, s.Lit)
 		}
 	}
@@ -1465,3 +1465,26 @@ var PlantGrowNotConsumed bool
 
 // PlantIfResultFirst reads a choice's first yield as each of its results' (Theorem E's routes).
 var PlantIfResultFirst bool
+
+// numeralIn is whether ty is a table whose elements hold every digit of the constant c's numeral: the numeral's own type, or the range the last pass proved of its digits.
+func numeralIn(tg *emit.Target, ty string, c *core.Term) bool {
+	k, ok := ConstValue(c)
+	e := ElemOf(tg, unbuffer(ty))
+	if !ok || e == "" {
+		return false
+	}
+	if ty == NumeralType(tg) {
+		return true
+	}
+	lo, hi, ranged := core.IntRangeBig(e)
+	bits, err := tg.DigitBits()
+	if !ranged || err != nil {
+		return false
+	}
+	for _, d := range NumeralOf(k, bits) {
+		if x := new(big.Int).SetUint64(d); x.Cmp(lo) < 0 || x.Cmp(hi) > 0 {
+			return false
+		}
+	}
+	return true
+}

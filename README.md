@@ -198,9 +198,9 @@ The Go packages go on between them, each by a program that states the package's 
 
 1. ~~What the compiler believes of code that is never run~~ done 2026-12-12 ([result](gauntlet/results/unrun-2026-12-12.md)): a proof with an endless loop proved anything, and is refused.
 2. ~~The list of what is not built, checked by programs, so that it cannot go stale~~ done 2026-12-12 ([result](gauntlet/results/notbuilt-2026-12-12.md)).
-3. On Windows, a table of integers of any size, as on the other targets: the numbers of partitions.
+3. ~~On Windows, a table of integers of any size, as on the other targets~~ done 2026-12-12 ([result](gauntlet/results/numerals-2026-12-12.md)): the numbers of partitions, `examples/big/partitions.oro`.
 4. A sort that promises its result holds the same elements: anagrams.
-5. Clearer facts in a refusal, then more Go packages.
+5. ~~Clearer facts in a refusal~~ done 2026-12-12, then more Go packages.
 
 ## Try it
 

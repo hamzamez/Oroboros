@@ -100,7 +100,7 @@ func TestEachFaultFailsItsWitness(t *testing.T) {
 }
 
 // corpusWitnesses are faults whose witness is a program of the corpus (the check's emission step): with the fault on, gen
-// refuses it or emits other than the baseline's text (gauntlet/check/testdata/emitted); with it off, the baseline's own. Found
+// refuses it or emits another text than this tree does with it off. Found
 // by sweeping the emission step under each fault (witnesses-2026-12-10), and each fault over the compiles that reach its
 // code (readers-2026-12-10).
 var corpusWitnesses = []struct {
@@ -138,10 +138,6 @@ func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
 		return
 	}
 	for _, w := range corpusWitnesses {
-		want, err := os.ReadFile(filepath.Join("../../gauntlet/check/testdata/emitted", w.emitted))
-		if err != nil {
-			t.Fatalf("%s's baseline: %v", w.src, err)
-		}
 		gen := func(env []string) ([]byte, error) {
 			out := filepath.Join(t.TempDir(), w.emitted)
 			args := []string{"run", "./cmd/gen"}
@@ -156,12 +152,15 @@ func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
 			}
 			return os.ReadFile(out)
 		}
-		if got, err := gen(witnessEnv("")); err != nil || !bytes.Equal(got, want) {
-			t.Errorf("%s on %s without the fault is not its baseline (the entry is stale): %v", w.src, w.target, err)
+		// the program's text is what this tree gives without the fault: whether that is the baseline is the emission step's to judge, and a tree whose accept is being asked has
+		// another (numerals-2026-12-12)
+		want, err := gen(witnessEnv(""))
+		if err != nil {
+			t.Errorf("%s on %s without the fault: %v\n%s", w.src, w.target, err, want)
 			continue
 		}
 		if got, err := gen(witnessEnv(w.plant)); err == nil && bytes.Equal(got, want) {
-			t.Errorf("%s on %s with %s on is its baseline: the fault is witnessed by nothing", w.src, w.target, w.plant)
+			t.Errorf("%s on %s with %s on is its text without it: the fault is witnessed by nothing", w.src, w.target, w.plant)
 		}
 	}
 }

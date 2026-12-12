@@ -46,4 +46,11 @@ export fn main() {
 		!strings.Contains(err.Error(), "of [-inf, +inf] against") {
 		t.Errorf("planted: %v", err)
 	}
+	// a small constant held as its numeral, read by the last pass as a word: windows32's digits are below 2^32, and nothing says these are
+	ir.PlantSmallNumeralAWord = true
+	_, err = runOn(t, src, "windows32")
+	ir.PlantSmallNumeralAWord = false
+	if err == nil || !strings.Contains(err.Error(), "its elements are only known to lie in") {
+		t.Errorf("planted: a small numeral read as a word: %v", err)
+	}
 }

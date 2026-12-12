@@ -447,7 +447,7 @@ export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where x + 
 <!-- gen go docs/book/code/claims/no-combine.oro -->
 ```
 gen: claims-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
-  known: 0 < len(t), 0 <= x, x <= 100, x + y < len(t), 0 <= 2 * x, 2 * x <= 200, 0 <= y, y <= 100
+  known: 0 < len(t), 0 <= x, x <= 100, x + y < len(t), 0 <= y, y <= 100
 ```
 
 <!-- file docs/book/code/claims/no-strict.oro -->
@@ -609,7 +609,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 <!-- gen go docs/book/code/claims/no-saved.oro -->
 ```
 gen: claims-walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
-  known: 200 < len(board), len(board) <= 201, 0 <= s, s <= 20100, 0 <= saved, saved <= 200, 201 == len(board)
+  known: 0 <= s, s <= 20100, 0 <= saved, saved <= 200, 201 == len(board)
 ```
 
 It is as safe as before, for nearly the same reason: each turn adds at most two to the counter

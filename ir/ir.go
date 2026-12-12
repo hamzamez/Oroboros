@@ -322,7 +322,9 @@ type Func struct {
 	Body       *Region
 	// Unrun says the function is a lemma's proof, believed and never run (endsUnrun). In memory only.
 	Unrun bool
-	Types []string // every value's type, canonical spelling, indexed by V
+	// numTables says the function holds a table of numerals (numeralTables), whose contents it keeps by ownnum.go's invariant. In memory only.
+	numTables bool
+	Types     []string // every value's type, canonical spelling, indexed by V
 	// facts is the interval domain's answer from Decide, kept in memory so the
 	// step to IR_P does not recompute it when nothing between has changed a
 	// value (Finalize). Never printed.

@@ -191,7 +191,7 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 			s := &r.Stmts[i]
 			switch s.Op {
 			case OConst:
-				if s.Lit.Kind == core.KInt {
+				if s.Lit.Kind == core.KInt && (ElemOf(tg, f.Types[s.Res[0]]) == "" || PlantSmallNumeralAWord) { // a small one may be held as its numeral too
 					intConsts[s.Res[0]] = s.Lit
 				} else if c, ok := ConstValue(s.Lit); ok && ElemOf(tg, f.Types[s.Res[0]]) != "" {
 					// A NUMERAL IN READ-ONLY DATA (ADR 0157): its entries, known
@@ -874,6 +874,9 @@ func rangeSource(tg *emit.Target, ty string) tclass {
 	}
 	return tclass{sawAny: true} // not an integer table: nothing to narrow
 }
+
+// PlantSmallNumeralAWord reads a small constant held as its numeral as a word: its digits have no range, and windows32 refuses a cube's printing (TestACubeIsPrintedOnWindows).
+var PlantSmallNumeralAWord bool
 
 func joinConst(c tclass, k *big.Int) tclass {
 	if c.lo == nil || k.Cmp(c.lo) < 0 {

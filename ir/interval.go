@@ -690,7 +690,7 @@ func (a *intervals) declared(ty string) fact {
 		out.hasLn, out.ln = true, rangeIV(0, a.maxLen)
 		out.hasEl, out.el = true, a.rangeOf(e)
 		if x, nested := innermost(a.tg, e); nested { // a table's elements, tables: the range is of the integers in them
-			out.el = a.signedOr(a.rangeOf(x))
+			out.el = a.signedOr(a.rangeOf(x), ty)
 			if x == "int" {
 				out.el = rangeIV(a.tg.Word.Lo, a.tg.Word.Hi)
 			}
@@ -752,25 +752,32 @@ func holdsTables(tg *emit.Target, f *Func, v V) bool {
 	return e != "" && ElemOf(tg, unbuffer(e)) != ""
 }
 
-// cells is what v puts in a table that holds it: the integer, or a table's own.
-func (a *intervals) cells(v V, f fact) iv {
+// cells is what v puts in the table t that holds it: the integer, or a table's own, held as t's type says its rows are.
+func (a *intervals) cells(t, v V, f fact) iv {
 	if PlantInnerRangeUnread || v < 0 || int(v) >= len(a.f.Types) || ElemOf(a.tg, unbuffer(a.f.Types[v])) == "" {
 		return f.v
 	}
 	if !f.hasEl {
 		return ivTop
 	}
-	return a.signedOr(f.el)
+	return a.signedOr(f.el, a.f.Types[t])
 }
 
 // signedOr is x where it lies in the signed word, and no fact where it does not: an element in the unsigned word or past it is held by its
-// table's class (words.go, ztable.go), which reads one level.
-func (a *intervals) signedOr(x iv) iv {
+// table's class (words.go, ztable.go), which reads one level. Where the rows' own type says the unsigned word, as a numeral's digits' does
+// (K(ℕ*), ADR 0106), every row is held so and the range is a fact: a table of numerals' digits (ADR 0189 item 6). PlantRowDigitsUnread.
+func (a *intervals) signedOr(x iv, ty string) iv {
 	if x.bot || x.within(ei(a.tg.Word.Lo), ei(a.tg.Word.Hi)) {
+		return x
+	}
+	if e, _ := innermost(a.tg, ty); ty != "" && x.within(ep{}, u64Max) && a.tg.ValueType(e) == core.U64Type && !PlantRowDigitsUnread {
 		return x
 	}
 	return ivTop
 }
+
+// PlantRowDigitsUnread has no range of a row's digits in the unsigned word (TestATableOfNumerals).
+var PlantRowDigitsUnread bool
 
 // PlantInnerRangeUnread holds nothing of a table inside a table (TestATableOfTablesKeepsItsCellsRange).
 var PlantInnerRangeUnread bool
@@ -954,7 +961,7 @@ func (a *intervals) stmt(s *Stmt) {
 	case OConst:
 		// an integer literal first: the analysis's fixed point meets every
 		// constant at every iteration, and this is its one cheap path
-		if s.Lit.Kind == core.KInt {
+		if s.Lit.Kind == core.KInt && !strings.HasPrefix(a.f.Types[s.Res[0]], "array ") { // a small one may be held as its numeral too
 			one(fact{v: exactIV(s.Lit.Int)})
 			break
 		}
@@ -1215,7 +1222,7 @@ func (a *intervals) stmt(s *Stmt) {
 	case OArray:
 		out := fact{v: ivTop, hasLn: true, ln: exactIV(int64(len(args))), hasEl: true, el: ivBot}
 		for j, x := range args {
-			out.el = joinIV(out.el, a.cells(s.Args[j], x))
+			out.el = joinIV(out.el, a.cells(s.Res[0], s.Args[j], x))
 		}
 		one(out)
 	case OMap, OKeys:
@@ -1238,7 +1245,7 @@ func (a *intervals) stmt(s *Stmt) {
 	case OSet:
 		out := args[0]
 		if out.hasEl {
-			out.el = joinIV(out.el, a.cells(s.Args[2], args[2])) // a weak update: smashing
+			out.el = joinIV(out.el, a.cells(s.Args[0], s.Args[2], args[2])) // a weak update: smashing
 		}
 		one(out)
 	case OInsert:
@@ -1369,7 +1376,7 @@ func (a *intervals) stmt(s *Stmt) {
 		case !holdsTables(a.tg, a.f, s.Res[0]) || PlantInnerRangeUnread:
 			out.el = y[0].v
 		case y[0].hasEl: // each element a table, its integers the whole's
-			out.el = a.signedOr(y[0].el)
+			out.el = a.signedOr(y[0].el, a.f.Types[s.Res[0]])
 		}
 		one(out)
 	case OLoop:

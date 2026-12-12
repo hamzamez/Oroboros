@@ -39,3 +39,40 @@ func TestARefusalSaysWhatIsKnown(t *testing.T) {
 		t.Errorf("under PlantKnownUnfiltered the word's bounds should be said, got %v", err)
 	}
 }
+
+// A REFUSAL SAYS NO FACT TWICE, AND NO NAME THE PROGRAM DOES NOT HAVE (the book's findings 315 and 316; ir/known.go): a bound beside a tighter one of the same terms, or beside the
+// equation that gives it, is left out; a value only the compiler named is no subject. The faults say each.
+func TestARefusalSaysNoFactTwice(t *testing.T) {
+	const src = "export fn get(t ∈ Array(0..9), i ∈ 0..50) (Int) where len(t) == 10 && i <= 13 { if i <= 11 { t[i] } else { 0 } }\n"
+	_, err := genGo(t, src)
+	if err == nil || !strings.Contains(err.Error(), "i <= 11") || strings.Contains(err.Error(), "i <= 13") || strings.Contains(err.Error(), "i <= 50") || strings.Contains(err.Error(), "9 < len(t)") {
+		t.Errorf("want the tightest bounds alone, got %v", err)
+	}
+	ir.PlantKnownImplied = true
+	_, err = genGo(t, src)
+	ir.PlantKnownImplied = false
+	if err == nil || !strings.Contains(err.Error(), "i <= 13") {
+		t.Errorf("with the implied facts said: want i <= 13, got %v", err)
+	}
+	// the count a host's call answered, which the program named r and the fact reaches by the compiler's `result#1` alone
+	const win = `use windows/winuser
+use windows/windef
+use windows/fileapi
+fn touch(w ∈ windef.HWND) {
+    (b, r) = { var t := array { 0 : _ ∈ 0..63 }; n = winuser.GetWindowTextA(w, t); (t, n) }
+    case { r >= 0 -> ignore(fileapi.DeleteFileA(b)); else -> () }
+}
+export fn main() {
+    case winuser.CreateWindowExA(0, "STATIC", "x", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) { 'some(w) -> touch(w); 'none -> () }
+}
+`
+	if _, err := genWin(t, win); err == nil || !strings.Contains(err.Error(), "which does not follow here") || strings.Contains(err.Error(), "#1`") {
+		t.Errorf("want the refusal with no name of the compiler's, got %v", err)
+	}
+	ir.PlantKnownCompilersName = true
+	_, err = genWin(t, win)
+	ir.PlantKnownCompilersName = false
+	if err == nil || !strings.Contains(err.Error(), "result#1") {
+		t.Errorf("with the compiler's names said: want result#1, got %v", err)
+	}
+}

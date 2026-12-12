@@ -93,8 +93,9 @@ func sameValue(a, b reflect.Value, path string) string {
 // stored or named here. THE PLANTED FAULT stores no statement as Held, and the comparison must see it.
 func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// Unrun is not stored: it marks a lemma's proof, which is no instance, so it is false of every one, read back too
-	if n := reflect.TypeOf(Func{}).NumField(); n != 23 {
-		t.Errorf("Func has %d fields where the store was written for 23: store the new one (store.go) or say why not", n)
+	// numTables neither: no instance of the numerals' theory or of a realization holds a table of numerals
+	if n := reflect.TypeOf(Func{}).NumField(); n != 24 {
+		t.Errorf("Func has %d fields where the store was written for 24: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

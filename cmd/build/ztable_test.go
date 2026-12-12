@@ -123,7 +123,7 @@ func TestATableIsRepresentedPositionByPosition(t *testing.T) {
 	}
 	say(a)
 	expect := strings.Join(want, " ")
-	for _, target := range []string{"go", "browser", "java"} {
+	for _, target := range []string{"go", "browser", "java", "windows", "windows32"} { // numerals on windows (ADR 0189 item 6)
 		if out, err := runOn(t, ztable, target); err != nil || out != expect {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, expect)
 		}
@@ -144,7 +144,7 @@ export fn main() {
     io.print_line(decimal(c[2] + c[3]))
 }
 `
-	for _, target := range []string{"go", "java", "browser"} {
+	for _, target := range []string{"go", "java", "browser", "windows"} {
 		ir.PlantZeroFillNil = true
 		out, err := runOnMayFail(t, holes, target)
 		ir.PlantZeroFillNil = false
@@ -213,7 +213,7 @@ export fn f(n ∈ 0..10^12) (Int) {
 export fn main() { io.print_line(decimal(f(10^12))) }
 `
 	const want = "1000000000000000000000000000000000001"
-	for _, target := range []string{"go", "browser", "java"} {
+	for _, target := range []string{"go", "browser", "java", "windows"} {
 		if out, err := runOn(t, src, target); err != nil || out != want {
 			t.Errorf("%s: printed %q, %v; want %s", target, out, err, want)
 		}
@@ -246,7 +246,7 @@ export fn main() { sums(array { 2^61 + 5, -2^60, 7 }, array { 2^62 - 1, 2^61 + 3
 // E computes is held as two digits a position, the residue map applied position by position,
 // on Go, the JVM and windows, whose LLVM holds an i128; in ℤ on JavaScript, which has no E.
 // The values are math/big's. The faults: no table the double word's, held in ℤ on Go and
-// refused on windows; the digits stored swapped; W14 reading no such table, which must
+// as numerals on windows; the digits stored swapped; W14 reading no such table, which must
 // refuse the store.
 func TestADoubleWordTable(t *testing.T) {
 	a := []*big.Int{new(big.Int).Add(new(big.Int).Lsh(big.NewInt(1), 61), big.NewInt(5)),
@@ -271,13 +271,13 @@ func TestADoubleWordTable(t *testing.T) {
 	}
 	ir.PlantTableNoDouble = true
 	out, err := runOn(t, doubleTable, "go")
-	_, errWin := runOn(t, doubleTable, "windows")
+	outWin, errWin := runOn(t, doubleTable, "windows")
 	ir.PlantTableNoDouble = false
 	if err != nil || out != want {
 		t.Errorf("no double word: Go should hold the table in ℤ: printed %q, %v", out, err)
 	}
-	if errWin == nil {
-		t.Error("no double word: windows should refuse the table")
+	if errWin != nil || outWin != want {
+		t.Errorf("no double word: windows should hold the table as numerals: printed %q, %v", outWin, errWin)
 	}
 	// on Go and the JVM the table is the theory's stride (PlantStrideSwapped, TestTheDoubleWordIsItsTheoryOnGo, since jvmlaws);
 	// W14 where a printer holds a table of the double word itself, LLVM's i128 on windows

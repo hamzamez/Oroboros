@@ -5646,7 +5646,7 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
 	// `!=` is ≠ = ¬ ∘ =, the one relation derived from a language operation a host declares as its own (ADR 0224)
-	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "map-grow": true, "maps-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
+	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "release-numeral": true, "map-grow": true, "maps-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
 		// Δ at each sort whose equality a host computes or a target defines (ADR 0186, 0226)
 		"eq-bool": true, "eq-string": true, "eq-table": true, "eq-map": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)

@@ -399,7 +399,7 @@ Chapter 11: a `case` answers for every tag.
 <!-- gen go docs/book/code/whole/no-end.oro -->
 ```
 gen: whole-main: src[i] is an indexing, and i < len(src) does not follow
-  known: 0 <= i, i <= 65536, i <= 65535
+  known: 0 <= i, i <= 65535
 ```
 
 Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
@@ -409,7 +409,7 @@ Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is
 <!-- gen go docs/book/code/whole/no-places.oro -->
 ```
 gen: whole-main: price's parameter places is in 0..2, which is not proven here
-  known: 0 <= i, i <= 65536, i <= 65535, 0 <= sum, 0 <= 33 * sum, 0 <= 33 * sum + 1, sum <= 2000000000000, sum <= 999999999999
+  known: 0 <= i, i <= 65535, 0 <= sum, sum <= 999999999999
 ```
 
 Chapter 7: a parameter's set is an obligation at the call. Without the guard, `places` can

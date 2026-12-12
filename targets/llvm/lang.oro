@@ -754,6 +754,10 @@ module lang {
         }
     }
 
+    // A NUMERAL A TABLE HELD (ADR 0189 item 6): its storage given back, n digits of w bytes. One digit long is the zero, which every fresh table of numerals holds in
+    // each place and is read-only data.
+    fn num_free(p ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if n > 1 { release(p, n, w) } else { true } }
+
     // ---- A MAP'S TABLE GROWS WITH ITS CONTENTS (ADR 0215). An insert first grows a table the new key could carry past
     // load ½: twice the slots, each used one reinserted by its key's hash, the count carried, the old table's storage given
     // back. The rehash is the identity on the abstraction d, and linear probing into a fresh table leaves no gap before a key

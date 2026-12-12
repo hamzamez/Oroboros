@@ -91,8 +91,9 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	// data, a table no birth makes and no death releases; on fixed limbs, whose
 	// layout is the instance's own, its spine, as before
 	numConsts := map[V]bool{}
+	read := map[V]bool{}
 	if nat && !PlantConstantSpined {
-		read := onlyBorrowed(f)
+		read = onlyBorrowed(f)
 		f.Walk(func(r *Region) {
 			for _, s := range r.Stmts {
 				if _, ok := ConstValue(s.Lit); ok && s.Op == OConst && len(s.Res) == 1 && f.Types[s.Res[0]] == core.BigType &&
@@ -103,6 +104,10 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 		})
 	}
 	spineConsts(f, numConsts)
+	zeros, err := numeralTables(f, nat) // after the spines, which write the statements anew
+	if err != nil {
+		return 0, err
+	}
 	fs := analyse(tg, f)
 	def := map[V]*Stmt{}
 	f.Walk(func(r *Region) {
@@ -138,7 +143,6 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	}
 	plan := map[*Stmt]use{}
 	var widenings []*Stmt
-	var err error
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -250,8 +254,15 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			}
 		}
 	}
+	constants := map[*Stmt]*Stmt{}
 	for _, s := range widenings {
 		if uses[s.Res[0]] == 0 {
+			continue
+		}
+		// A CONSTANT OF THE WORD WIDENED IS A CONSTANT OF ℤ (ADR 0157): its numeral in read-only data where it is only read
+		if k := widenedConst(s, def); k != nil && read[s.Res[0]] && !PlantChoiceOfBorrowsOwned {
+			numConsts[s.Res[0]] = true
+			constants[s] = k
 			continue
 		}
 		v := s.Args[0]
@@ -278,7 +289,7 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	}
 	// a function whose one value held exactly is a constant has no call, and
 	// its numeral still takes the numeral's type below
-	if len(plan) == 0 && len(numConsts) == 0 {
+	if len(plan) == 0 && len(numConsts) == 0 && zeros == nil {
 		return 0, nil
 	}
 	callees := map[string]*Func{}
@@ -308,6 +319,8 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			if numConsts[V(v)] {
 				f.Types[v] = NumeralType(tg)
 			}
+		} else if ExactElems(ty) {
+			f.Types[v] = strings.TrimSuffix(ty, core.BigType) + NumeralType(tg)
 		}
 	}
 	// AND ON K(ℕ*) A RESULT HELD EXACTLY IS A NUMERAL'S TABLE, its digits in
@@ -341,7 +354,15 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 				region(sub)
 			}
 			u, ok := plan[s]
+			if k := constants[s]; k != nil {
+				out = append(out, Stmt{Op: OConst, Lit: k.Lit, Res: s.Res, Src: s.Src})
+				continue
+			}
 			if !ok {
+				if zeros[s] {
+					out = numeralZeros(tg, f, out, *s)
+					continue
+				}
 				out = append(out, *s)
 				continue
 			}

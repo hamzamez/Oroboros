@@ -108,11 +108,39 @@ func NumeralOf(c *big.Int, bits int) []uint64 {
 // read so, and nothing else; one nothing reads prints nothing. A program function's result is a birth its caller owns and
 // releases (the frame rule, ADR 0101), so a numeral leaving by a yield, a join
 // or a store must be fresh storage, its spine.
+//
+// A CHOICE AMONG BORROWS IS A BORROW: `if c { t[i] } else { 0 }`, each arm a constant, an element read or such a choice again, and the choice itself only read, has nobody's
+// storage in it. Its constant spelled as fresh storage made the choice a value with an owner, and the element was copied to agree, once a round of the numbers of partitions'
+// inner loop (numerals-2026-12-12). PlantChoiceOfBorrowsOwned.
 func onlyBorrowed(f *Func) map[V]bool {
+	choice := borrowedChoices(f)
+	inChoice := map[*Region]bool{} // the yields an `if` takes, asked of it above
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OIf {
+				for _, sub := range s.Sub {
+					for _, y := range yieldsOf(sub) {
+						inChoice[y] = true
+					}
+				}
+			}
+		}
+	})
 	other := map[V]bool{}
 	var walk func(r *Region)
 	walk = func(r *Region) {
 		for _, s := range r.Stmts {
+			if s.Op == OIf {
+				for _, sub := range s.Sub {
+					for _, args := range exitsOf(sub, TYield) {
+						for j, a := range args {
+							if j >= len(s.Res) || !choice[s.Res[j]] {
+								other[a] = true
+							}
+						}
+					}
+				}
+			}
 			for _, a := range s.Args {
 				if !(s.Op == OCall && (strings.HasPrefix(s.Name, "big") || s.Name == "decimal")) {
 					other[a] = true
@@ -123,7 +151,7 @@ func onlyBorrowed(f *Func) map[V]bool {
 			}
 		}
 		for _, a := range r.Args {
-			other[a] = true
+			other[a] = other[a] || r.T != TYield || !inChoice[r]
 		}
 		if r.T == TBranch {
 			other[r.Cond] = true
@@ -140,6 +168,89 @@ func onlyBorrowed(f *Func) map[V]bool {
 	}
 	return out
 }
+
+// borrowedChoices are the results of choices each of whose arms is a constant, an element read out of a table or such a result, and which are read by the rung's operations or
+// taken by such a choice: the greatest set closed so.
+func borrowedChoices(f *Func) map[V]bool {
+	set := map[V]bool{}
+	if PlantChoiceOfBorrowsOwned {
+		return set
+	}
+	defs := map[V]*Stmt{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, v := range s.Res {
+				defs[v] = s
+				if s.Op == OIf && f.Types[v] == core.BigType {
+					set[v] = true
+				}
+			}
+		}
+	})
+	for changed := true; changed; {
+		changed = false
+		drop := func(v V) {
+			if set[v] {
+				delete(set, v)
+				changed = true
+			}
+		}
+		f.Walk(func(r *Region) {
+			for _, p := range r.Pis {
+				drop(p.Of) // a renaming with a fact: not followed
+			}
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				for _, a := range s.Args {
+					if !(s.Op == OCall && (strings.HasPrefix(s.Name, "big") || s.Name == "decimal")) {
+						drop(a)
+					}
+				}
+				for _, sub := range s.Sub {
+					for _, y := range yieldsOf(sub) {
+						for j, a := range y.Args {
+							to := s.Op == OIf && j < len(s.Res) && set[s.Res[j]]
+							if !to {
+								drop(a)
+							}
+							if d := defs[a]; to && !(set[a] || d != nil && (d.Op == OConst || widenedConst(d, defs) != nil || d.Op == OIndex && len(d.Args) == 2 && ExactElems(f.Types[d.Args[0]]))) {
+								drop(s.Res[j])
+							}
+						}
+					}
+				}
+			}
+			if r.T == TBreak || r.T == TContinue {
+				for _, a := range r.Args {
+					drop(a)
+				}
+			}
+		})
+		for _, y := range yieldsOf(f.Body) {
+			for _, a := range y.Args {
+				drop(a)
+			}
+		}
+	}
+	return set
+}
+
+// widenedConst is the constant a widening takes up into ℤ, nil where d is none.
+func widenedConst(d *Stmt, defs map[V]*Stmt) *Stmt {
+	if d == nil || d.Op != OCall || d.Name != "big-of" && d.Name != "big-of-u64" || len(d.Args) != 1 {
+		return nil
+	}
+	if k := defs[d.Args[0]]; k != nil && k.Op == OConst {
+		if _, ok := ConstValue(k.Lit); ok {
+			return k
+		}
+	}
+	return nil
+}
+
+// PlantChoiceOfBorrowsOwned spells every constant a choice yields as fresh storage (TestATableOfNumerals).
+var PlantChoiceOfBorrowsOwned bool
 
 // PlantStaticNumeralEscapes keeps a numeral static where it leaves its
 // function: the caller releases read-only data (TestAStaticNumeralIsNeverReleased).

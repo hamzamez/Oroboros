@@ -388,6 +388,11 @@ a verifier, run after lowering and after every pass that rewrites the IR.
     it in an enclosing region, and the release is not inside a loop that t's definition is outside of;
   - **at most one release of t on every path**.
 
+  **A table of numerals owns what it holds** (ADR 0189 item 6, `ir/ownnum.go`), an invariant of the type, re-derived whole:
+  - each numeral **put** in one (a store's value, a rule's yield, a literal's entry) is owned and moved there, or is the zero in read-only data;
+  - each **read** out of one is used before any point where its table may be written, a store or a call it is lent to, and is not what the function answers;
+  - `release-numeral` stands only right before the store that writes over the place it frees, or in the loop that drops a table right before its own release.
+
   (A release right after a `build` scope whose buffer no result froze, gauntlet-2026-11-16, went with
   the scope: a buffer is `new`'s, and its death is the table's.)
 - **W12 (reuse).** A `call` of `reuse(tok, n, w)` takes a dead table's region as the storage of a new

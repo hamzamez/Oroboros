@@ -232,7 +232,7 @@ export fn main() {
 <!-- gen go docs/book/code/claims/no-assert.oro -->
 ```
 gen: claims-main: an `assert` does not follow at its point: 2 * m == lo + hi
-  known: 0 <= k, k <= 4, k <= 3, k <= 1000, k <= 5
+  known: 0 <= k, k <= 3
 ```
 
 For k = 1, `lo + hi` is 11, and no m has 2m = 11: the midpoint is 5. What does hold is that m is between the two,
@@ -457,7 +457,7 @@ first position *not* in the part still to search, and `m - 1` has not been looke
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
 gen: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
-  known: 0 <= lo, lo <= 0, lo < hi, lo <= hi, lo <= hi + 1, 0 <= lo + 1, 0 < hi, hi <= 6 (and 1 more)
+  known: 0 <= lo, lo <= 0, lo < hi, 0 < hi, hi <= 6
 ```
 
 Refused. With `hi` at `m - 1` the second `∀` would claim that `a[m - 1]` is too large, and
@@ -513,7 +513,7 @@ export fn main() {
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
 gen: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
-  known: 0 < i, i <= 5, i <= 4, i <= 6
+  known: 0 < i, i <= 4
 ```
 
 With the greater one stored:

@@ -332,7 +332,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
 <!-- gen go docs/book/code/state/no-distinct.oro -->
 ```
 gen: state-distinct: a map's capacity requires len(m) < 16, which does not follow
-  known: 0 <= i, i <= len(t), i <= len(t) + 1, i <= 17, i <= 16, i < len(t), len(t) <= 17
+  known: 0 <= i, i <= 16, i < len(t), len(t) <= 17
 ```
 
 Seventeen different values would be seventeen keys. When nothing bounds the input, ask the

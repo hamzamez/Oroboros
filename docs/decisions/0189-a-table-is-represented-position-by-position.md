@@ -35,7 +35,8 @@ which maps.md refuses, is checked by nothing (below).
    reported, and `-words` refuses it.
 5. **LLVM declares i16 and i32, signed and unsigned, beside i8**, exports included.
 6. **Where a target has no representation the program is refused by name**: an unbounded element on windows, until a
-   table inside a table.
+   table inside a table. (Built 2026-12-12, [numerals](../../gauntlet/results/numerals-2026-12-12.md): a table of numerals, each the table's alone or the one zero in
+   read-only data, an invariant of the type kept by copying what is not the table's to take. An entry point's stays the word's.)
 7. **A map is a finite partial function K ⇀ V for every K with Δ_K** ([0186](0186-equality-is-the-diagonal.md)), its
    values by item 1. Its operations ask for what each needs: read, insert and `len` a dictionary whose equality is Δ_K;
    `keys` the order of K ([0187](0187-utf-8-is-an-isomorphism-and-the-order-is-its-pullback.md)); windows a hash of K

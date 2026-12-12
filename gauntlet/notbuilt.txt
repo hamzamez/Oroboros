@@ -105,12 +105,6 @@ A map read with a key of any size (finding 111).
 refused: "an operand of read is held in arbitrary precision"
 export fn f(k ∈ Int) (Int) { var m := map(4); m[3] := 7; case m[k] { 'some(v) -> v; 'none -> 0 } }
 
-## big-table windows
-A table of integers past the words on windows (ADR 0189 item 6).
-refused: "only a value in the signed word widens into arbitrary precision"
-use io
-export fn main() () { var b := array { 1 : _ ∈ 0..200 }; loop i = 1 { i > 200 -> (); else -> { b[i] := b[i - 1] * 2; again(i + 1) } }; ignore(io.print_int(b[100])) }
-
 ## big-at-a-windows-export windows
 An integer of any size at a windows export (finding 113).
 refused: "takes no integer above its word"

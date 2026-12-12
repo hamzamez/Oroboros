@@ -260,7 +260,7 @@ fixed points: a store, a literal's entry and a rule's value join into it, and it
 | in S, or in U where the target has it | the word |
 | in E, where every read is one E computes | the double word: two digits a position, one region of 2n words, [0, n) → (W × W) curried (Go `[]uint64`, the JVM `long[]`); LLVM's `i128` |
 | past that, on a target with a bignum | the host's integers, `[]*big.Int`, `BigInteger[]`, an `Array` of BigInt, reported, and refused by `-words` |
-| past that, on a target with none | refused by name (a table inside a table is not built) |
+| past that, on a target with none | a table of numerals, K(ℕ\*)'s, each in storage of its own that the table owns: a store frees what it writes over, and the table's death what it holds. At an entry point, whose callers are C's, the word, and refused past it |
 
 - **A class is free unless something fixes it**: an export's parameter, a result declared with a set of
   its own, a host's parameter or result, a callback's table, a struct's field, a kept definition's
@@ -375,4 +375,3 @@ Each answer is the compiler's, asked 2026-12-12.
 - The bits above the word on fixed limbs.
 - A shift by a count of any size: `k ∈ Nat`, whose own set is past the word, is refused where `k ∈ 0..` a bound is not.
 - A value proven in U and held in ℤ brought down to the unsigned word.
-- A table inside a table of integers of any size on windows (§1d).

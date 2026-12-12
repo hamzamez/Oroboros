@@ -858,7 +858,7 @@ export fn sign(n ∈ -9..9) (Int) {
 <!-- gen go docs/book/code/data/no-guard-cover.oro -->
 ```
 gen: data-sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
-  known: 0 <= n + 9, n <= 9, n <= 0
+  known: 0 <= n + 9, n <= 0
 …
 ```
 

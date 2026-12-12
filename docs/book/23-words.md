@@ -209,7 +209,7 @@ folding away and cut the word from the raw file instead:
 <!-- gen go docs/book/code/words/no-fold.oro -->
 ```
 gen: words-main: argument 1 of ascii is in Array(0..127), which is not proven here
-  known: 0 <= i, 0 <= i + 1, i <= 16777216, i <= 16777215
+  known: 0 <= i, i <= 16777215
 ```
 
 A file's bytes run to 255, and `ascii` will not have them. The decision that "café" is "caf" and the

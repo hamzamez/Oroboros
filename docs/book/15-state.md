@@ -611,7 +611,7 @@ export fn main() {
 <!-- gen go docs/book/code/state/no-digits.oro -->
 ```
 gen: state-main: h[`…`] is an indexing, and `…` < len(h) does not follow
-  known: 0 <= i, i <= 12, i <= 13, i <= 11
+  known: 0 <= i, i <= 11
 ```
 
 `histogram` is a definition, so it is checked where it is unfolded (§3.3), here at one table

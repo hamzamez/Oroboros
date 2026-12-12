@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 416 planted faults, registered so that a memo can key on the active ones.
+// 428 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -58,6 +58,7 @@ func init() {
 		"PlantCellStepUnit":                 &PlantCellStepUnit,
 		"PlantCellTop":                      &PlantCellTop,
 		"PlantCellTripsIgnored":             &PlantCellTripsIgnored,
+		"PlantChoiceOfBorrowsOwned":         &PlantChoiceOfBorrowsOwned,
 		"PlantClaimAtRunTime":               &PlantClaimAtRunTime,
 		"PlantClaimErasedAtTheRung":         &PlantClaimErasedAtTheRung,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
@@ -116,6 +117,7 @@ func init() {
 		"PlantEnsurePremiseUnread":          &PlantEnsurePremiseUnread,
 		"PlantEntryIntegersUnchecked":       &PlantEntryIntegersUnchecked,
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
+		"PlantEntryTableOfNumerals":         &PlantEntryTableOfNumerals,
 		"PlantEquationUnmultiplied":         &PlantEquationUnmultiplied,
 		"PlantEveryLoopSearched":            &PlantEveryLoopSearched,
 		"PlantExactDemandOff":               &PlantExactDemandOff,
@@ -169,6 +171,8 @@ func init() {
 		"PlantKeyNotMoved":                  &PlantKeyNotMoved,
 		"PlantKeyReadUnborrowed":            &PlantKeyReadUnborrowed,
 		"PlantKeyStrideLost":                &PlantKeyStrideLost,
+		"PlantKnownCompilersName":           &PlantKnownCompilersName,
+		"PlantKnownImplied":                 &PlantKnownImplied,
 		"PlantKnownUnfiltered":              &PlantKnownUnfiltered,
 		"PlantKnownUnsaid":                  &PlantKnownUnsaid,
 		"PlantLastProductIsTheLargest":      &PlantLastProductIsTheLargest,
@@ -227,8 +231,12 @@ func init() {
 		"PlantNoWordsOnImage":               &PlantNoWordsOnImage,
 		"PlantNumberReturned":               &PlantNumberReturned,
 		"PlantNumeralOnFixedLimbs":          &PlantNumeralOnFixedLimbs,
+		"PlantNumeralPutUncopied":           &PlantNumeralPutUncopied,
+		"PlantNumeralReadKept":              &PlantNumeralReadKept,
+		"PlantNumeralReadUnborrowed":        &PlantNumeralReadUnborrowed,
 		"PlantNumeralResultInt":             &PlantNumeralResultInt,
 		"PlantNumeralsApartBySort":          &PlantNumeralsApartBySort,
+		"PlantNumeralsUnowned":              &PlantNumeralsUnowned,
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOldVersionUnsaid":             &PlantOldVersionUnsaid,
 		"PlantOneOrientation":               &PlantOneOrientation,
@@ -236,6 +244,7 @@ func init() {
 		"PlantOperandPastTheWord":           &PlantOperandPastTheWord,
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
 		"PlantOverIgnored":                  &PlantOverIgnored,
+		"PlantOverwrittenKept":              &PlantOverwrittenKept,
 		"PlantPairCompareLowOnly":           &PlantPairCompareLowOnly,
 		"PlantPairEntryAsWord":              &PlantPairEntryAsWord,
 		"PlantPairInTable":                  &PlantPairInTable,
@@ -308,6 +317,7 @@ func init() {
 		"PlantRoundOfADouble":               &PlantRoundOfADouble,
 		"PlantRoundUnprinted":               &PlantRoundUnprinted,
 		"PlantRoundingUnset":                &PlantRoundingUnset,
+		"PlantRowDigitsUnread":              &PlantRowDigitsUnread,
 		"PlantRowHullOff":                   &PlantRowHullOff,
 		"PlantRowStoreUnread":               &PlantRowStoreUnread,
 		"PlantRowWidthUnchecked":            &PlantRowWidthUnchecked,
@@ -332,6 +342,7 @@ func init() {
 		"PlantSinkNothing":                  &PlantSinkNothing,
 		"PlantSinkReads":                    &PlantSinkReads,
 		"PlantSlotsUntyped":                 &PlantSlotsUntyped,
+		"PlantSmallNumeralAWord":            &PlantSmallNumeralAWord,
 		"PlantSortFault":                    &PlantSortFault,
 		"PlantSpecNoEquation":               &PlantSpecNoEquation,
 		"PlantSpecTableIncongruent":         &PlantSpecTableIncongruent,
@@ -395,6 +406,7 @@ func init() {
 		"PlantUpsertNone":                   &PlantUpsertNone,
 		"PlantViaUnquoted":                  &PlantViaUnquoted,
 		"PlantW11EscapeUnread":              &PlantW11EscapeUnread,
+		"PlantW11MovedUnread":               &PlantW11MovedUnread,
 		"PlantW14JoinsUnread":               &PlantW14JoinsUnread,
 		"PlantW14TableUnread":               &PlantW14TableUnread,
 		"PlantW15Strict":                    &PlantW15Strict,

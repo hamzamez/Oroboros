@@ -78,6 +78,7 @@ type relCtx struct {
 	strOwns     map[V]bool    // the classes of tables of Strings whose every element stored is a word or the empty literal
 	stored      []storedAt    // each String put in a table: a set's element, a rule's yield, a literal's entry
 	unknownFill map[V]bool    // the tables of Strings whose contents something this function does not see may hold (filled)
+	numRead     []elemAt      // each numeral read out of a table of them
 	users       map[V][]*Stmt // each value's statement uses
 	defOf       map[V]*Stmt   // each value's defining statement
 }
@@ -460,6 +461,7 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 	walk(f.Body)
 	c.filled()
 	c.containStrings()
+	c.containNumerals()
 	c.extendBorrows()
 	return c
 }
@@ -719,7 +721,7 @@ func (c *relCtx) extendBorrows() {
 				for _, u := range append([]use(nil), c.uses[m]...) {
 					// a borrower's own release reads its storage, not the borrows in it
 					if st := stmtAt(u.at); st != nil && st.FromTerm && (st.Op == OStorage || st.Op == OLen ||
-						st.Op == OCall && (st.Name == "release" || st.Name == "release-keys" || st.Name == "release-strings" || st.Name == "llvm/str.utf8")) {
+						st.Op == OCall && (st.Name == "release" || st.Name == "release-keys" || st.Name == "release-strings" || st.Name == "release-numeral" || st.Name == "llvm/str.utf8")) {
 						continue
 					}
 					k := use{at: u.at, kind: useBorrow}
@@ -1175,6 +1177,7 @@ func Release(tg *emit.Target, f *Func) int {
 	if !termRealized(tg, "release") {
 		return 0
 	}
+	freeOverwritten(tg, f)
 	c := newRelCtx(tg, f)
 	owned := c.ownership()
 	c.dropOf = c.drops(func(v V) bool { return owned[v] })
@@ -1213,6 +1216,9 @@ func Release(tg *emit.Target, f *Func) int {
 			for _, v := range sortedVs(at[i]) {
 				// a String is released through its bytes, ρ the identity on its storage (llvm/str.utf8)
 
+				if c.holdsNumerals(v) && !PlantNumeralsUnowned {
+					out = dropNumerals(tg, f, out, v)
+				}
 				if c.dropOf[v] == -1 {
 					ok := fresh("bool")
 					out = append(out, Stmt{Op: OCall, Name: "release-strings", Args: []V{v}, Res: []V{ok}, FromTerm: true})
@@ -1415,6 +1421,9 @@ func sortedVs(vs []V) []V {
 	return out
 }
 
+// PlantW11MovedUnread has W11 take a value as owned whatever is done with it after it is moved (TestWhatIsMovedIsNoLongerOurs).
+var PlantW11MovedUnread bool
+
 // CheckReleases is W11 (ir.md §3), re-derived from the IR alone, apart from
 // the pass: every release frees a table that is owned, moved nowhere, used by
 // nothing after the release, released once on every path, and released in the
@@ -1474,6 +1483,15 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 				}
 			}
 		}
+		// WHAT IS MOVED ON IS THE OTHER'S FROM THE MOVE: moved once on every path, and used by nothing after. Asked of a join's sources alone, a word put in a table and read
+		// after the table's death was accepted (numerals-2026-12-12). PlantW11MovedUnread asks it of them alone.
+		if !PlantW11MovedUnread {
+			for _, m := range c.moves[v] {
+				if !c.moveOK(v, m) {
+					return false
+				}
+			}
+		}
 		if c.births[v] {
 			return true
 		}
@@ -1503,6 +1521,9 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 			}
 		}
 		return true
+	}
+	if err := c.checkNumerals(func(v V) bool { return owned(v, map[V]bool{}) }); err != nil {
+		return err
 	}
 	// A DROP GLUE IS ITS TABLE'S RELEASE, re-derived (containment-research §3 item 5): release_keys(t, s) stands right
 	// before t's release, and t's class has span s and owns every String moved into it, so each key it releases is its own.

@@ -298,7 +298,7 @@ export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
 <!-- gen go docs/book/code/tables/no-off-by-one.oro -->
 ```
 gen: tables-total: t[i] is an indexing, and i < len(t) does not follow
-  known: len(t) <= 1000000, 0 <= i, i <= 1000001, i <= 1000000, i <= len(t), i <= len(t) + 1
+  known: len(t) <= 1000000, 0 <= i, i <= 1000000, i <= len(t)
 ```
 
 `<=` lets `i` reach `len(t)`, one past the end. This is the **off-by-one error**, the most
@@ -881,7 +881,7 @@ export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 
 <!-- gen go docs/book/code/tables/no-dot.oro -->
 ```
 gen: tables-dot: b[i] is an indexing, and i < len(b) does not follow
-  known: 0 <= i, i <= 1000000, i <= 999999, i < len(a), i <= len(a), i <= len(a) + 1, i <= len(b), len(a) <= 1000000
+  known: 0 <= i, i <= 999999, i < len(a), i <= len(b), len(a) <= 1000000
 ```
 
 A function that walks two tables in step is making an assumption about their lengths. In

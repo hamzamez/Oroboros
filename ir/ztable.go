@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"fmt"
 	"strings"
 
 	"oroboros/core"
@@ -91,11 +92,17 @@ func resultFixes(sig *core.Sig, j int) bool {
 var PlantTableResultFixed bool
 
 func tableClasses(tg *emit.Target, f *Func, sig *core.Sig) *tclassOf {
-	if PlantTableIsAWord || WordsOnly || !tg.HasBig() || tg.BigRepr == "limbs" {
+	if PlantTableIsAWord || WordsOnly || !tg.HoldsZ() || tg.HasBig() && tg.BigRepr == "limbs" {
 		return nil
 	}
-	return classesOf(tg, f, func(j int) bool { return resultFixes(sig, j) }, true)
+	// AN ENTRY POINT'S TABLE IS ITS CALLER'S: C has no integer past the two words (entryIntegersAreC), so a result table is held in them and what leaves them is refused at
+	// the operation that does, by its name. PlantEntryTableOfNumerals answers C a table of the program's own numerals.
+	ours := !tg.HasBig() && sig != nil && sig.Entry && !PlantEntryTableOfNumerals
+	return classesOf(tg, f, func(j int) bool { return ours || resultFixes(sig, j) }, true)
 }
+
+// PlantEntryTableOfNumerals lets an entry point answer a table of numerals on a target with no integer of any size (TestATableOfNumeralsStaysInside).
+var PlantEntryTableOfNumerals bool
 
 // doubleClasses are f's classes a double word may hold (double.go): every boundary fixes
 // one, a host having no such element, and a rule's table, whose element is a region's.
@@ -389,3 +396,60 @@ func (c *tclassOf) elements(s *Stmt) (eps V, put []V, read V) {
 
 // PlantDiagonalSidesApart leaves Δ's two sides in classes of their own (TestUTF8IsAnIsomorphism).
 var PlantDiagonalSidesApart bool
+
+// A TABLE OF NUMERALS (ADR 0189 item 6, bigtables-research Theorem 2): where a target has no integer of any size of its own, an element past the word is K(ℕ*)'s
+// numeral, itself a table, so the class is a table of tables. A numeral is never written into, so an element read is the numeral and a store is of its address.
+
+// numeralTables are the fresh tables of integers of any size whose zeros are read, true, or not; nil where f has no table of them. Fixed limbs have no such table: a
+// numeral has its own length and they have the program's.
+func numeralTables(f *Func, nat bool) (map[*Stmt]bool, error) {
+	any := false
+	for _, ty := range f.Types {
+		any = any || ExactElems(ty)
+	}
+	if !any {
+		return nil, nil
+	}
+	if !nat {
+		return nil, fmt.Errorf("%w: a table of integers past the word", ErrNoLimbForm)
+	}
+	f.numTables = true
+	zeros := map[*Stmt]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ONew && ExactElems(f.Types[s.Res[0]]) && !PlantZeroFillNil {
+				zeros[s] = true // whatever the program then stores: a store frees what it writes over, so a fresh table holds numerals before its first
+			}
+		}
+	})
+	return zeros, nil
+}
+
+// numeralZeros is a fresh table with ℤ's zero at each index: its region's zeros are no numeral's address. The zero is one numeral in read-only data, and the fill a
+// loop of the program's, which the decision reads and the written-prefix theorem frees of the region's own.
+func numeralZeros(tg *emit.Target, f *Func, out []Stmt, s Stmt) []Stmt {
+	fresh := func(ty string) V {
+		f.Types = append(f.Types, ty)
+		return V(len(f.Types) - 1)
+	}
+	buf, ty := s.Res[0], f.Types[s.Res[0]]
+	made, z, i0 := fresh(ty), fresh(NumeralType(tg)), fresh("int")
+	s.Res = []V{made}
+	i, b, n, done := fresh("int"), fresh(ty), fresh("int"), fresh("bool")
+	one, next, set := fresh("int"), fresh("int"), fresh(ty)
+	body := &Region{Params: []V{i, b}, Stmts: []Stmt{
+		{Op: OLen, Args: []V{b}, Res: []V{n}, FromTerm: true},
+		{Op: OGe, Args: []V{i, n}, Res: []V{done}, FromTerm: true},
+	}, T: TBranch, Cond: done,
+		Then: &Region{T: TBreak, Args: []V{b}},
+		Else: &Region{Stmts: []Stmt{
+			{Op: OSet, Args: []V{b, i, z}, Res: []V{set}, FromTerm: true},
+			{Op: OConst, Lit: core.Int(1), Res: []V{one}, FromTerm: true},
+			{Op: OAdd, Args: []V{i, one}, Res: []V{next}, FromTerm: true},
+		}, T: TContinue, Args: []V{next, set}},
+	}
+	return append(out, s,
+		Stmt{Op: OConst, Lit: core.Int(0), Res: []V{z}, FromTerm: true},
+		Stmt{Op: OConst, Lit: core.Int(0), Res: []V{i0}, FromTerm: true},
+		Stmt{Op: OLoop, Args: []V{i0, made}, Res: []V{buf}, Sub: []*Region{body}, FromTerm: true})
+}

@@ -9364,3 +9364,30 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - now emits — `gauntlet/differential/cases/table-eq.oro go`
 - now emits — `gauntlet/differential/cases/table-eq.oro java`
 - compiler output changed — `gauntlet/differential/cases/table-eq.oro windows`
+
+## 2026-12-12 — on c457b9e2, with uncommitted changes
+
+**Reason:** Array(Int) on windows is the integers (ADR 0189 item 6): examples/big/partitions.oro joins, pascal and table-eq compile there, and a constant beside a large integer is read-only data, a choice among borrows a borrow
+
+1128 runs: 780 emitted, 348 refused; 5735 of 5737 integer operations bounded, 1317 of 1421 loops proven. compiler pass, differential pass, tooling pass.
+
+18 change(s):
+
+- new source — `examples/big/partitions.oro browser`
+- new source — `examples/big/partitions.oro go`
+- new source — `examples/big/partitions.oro java`
+- new source — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- compiler output changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- compiler output changed — `examples/logic/horner.oro windows`
+- now emits — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- compiler output changed — `gauntlet/differential/cases/mod64.oro windows`
+- now emits — `gauntlet/differential/cases/table-eq.oro windows`

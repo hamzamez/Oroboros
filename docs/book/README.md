@@ -1523,10 +1523,12 @@ named by the numbers of 2026-12-01 from here on.
      pass of the block; a kept function that captures one is refused by L37's rule and its reason. Chapter 15 §15.2 shows one.
 315. **A `known:` line names a value the program did not** (2026-12-09): chapter 21's `CreateFileA` refusal lists
      `` 0 <= `result#1`, 0 <= `result#1` + 2147483648, `result#1` <= 2147483647 ``, a host call's result by the compiler's
-     own name, and none of the three touches the goal (`∃ i : p(i) == 0`, about a buffer's contents). Open.
+     own name, and none of the three touches the goal (`∃ i : p(i) == 0`, about a buffer's contents). **Fixed** (2026-12-12,
+     numerals-2026-12-12): a value only the compiler named is said of nowhere.
 316. **A `known:` line repeats a bound in weaker forms** (2026-12-09): `i <= 12, i <= 13, i <= 11` (chapter 15), `i <= 65536,
      i <= 65535` (22), `i <= len(t), i <= len(t) + 1` beside `i < len(t)` (14, 16), `0 <= 33 * sum, 0 <= 33 * sum + 1` (22). The
-     eight places go to facts the strongest one implies, and the fact that matters may be the one left out. Open.
+     eight places go to facts the strongest one implies, and the fact that matters may be the one left out. **Fixed** (the same):
+     a fact another listed one gives by itself, the same terms at a tighter constant or an equation of them, is left out.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

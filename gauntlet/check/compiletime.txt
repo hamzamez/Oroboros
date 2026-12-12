@@ -21,6 +21,10 @@ examples/big/pair.oro go 218
 examples/big/pair.oro browser 78
 examples/big/pair.oro java 46
 examples/big/pair.oro windows 8796
+examples/big/partitions.oro go 406
+examples/big/partitions.oro browser 187
+examples/big/partitions.oro java 171
+examples/big/partitions.oro windows 5406
 examples/big/popcount.oro go 1104
 examples/big/popcount.oro browser 546
 examples/big/popcount.oro java 612

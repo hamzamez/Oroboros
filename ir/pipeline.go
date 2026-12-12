@@ -330,6 +330,11 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		// A TABLE'S RELEASE AT ITS DEATH (ADR 0096), placed once the program's
 		// tables have their storage and before ι substitutes the terms, and
 		// checked there by W11, independently of the pass.
+		if round == 0 {
+			if _, err := OwnNumerals(tg, f); err != nil {
+				return nil, fmt.Errorf("%s: %v", name, err)
+			}
+		}
 		if round == 0 && Release(tg, f) > 0 {
 			if err := CheckReleases(tg, f); err != nil {
 				return nil, fmt.Errorf("%s: %v", name, err)

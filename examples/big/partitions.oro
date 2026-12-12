@@ -1,0 +1,39 @@
+// THE NUMBERS OF PARTITIONS: p(n) is how many ways n is a sum of positive integers, whatever the order: p(4) = 5, as 4, 3+1, 2+2, 2+1+1, 1+1+1+1.
+//
+// Euler's pentagonal number theorem is an equation between power series, ∏ (1 − xᵏ) · Σ p(n)xⁿ = 1, the product being Σ (−1)ᵏ x^(k(3k−1)/2) over every integer k.
+// Read at xⁿ it gives each p(n) by those before it, p(n) = Σ_{k ≥ 1} (−1)^(k+1) · (p(n − k(3k−1)/2) + p(n − k(3k+1)/2)), so the numbers are a table, each entry written
+// once from the ones below it. p(1000) has 32 digits (Hardy and Ramanujan 1918: p(n) ~ e^(π√(2n/3)) / (4n√3)), so no word holds them.
+use io
+
+pub top = 1000
+
+// the table p(0) … p(top)
+fn partitions() (Array(Int)) {
+    var p := array { 0 : _ ∈ 0..top }
+    p[0] := 1
+    loop n = 1 {
+        n > top -> ()
+        else -> {
+            // k's pair of pentagonal numbers, a = k(3k − 1)/2 and a + k, while a <= n
+            s = loop k = 1, a = 1, s = 0 invariant 1 <= k && k <= a {
+                a > n -> s
+                else -> {
+                    one = p[n - a]
+                    two = if a + k <= n { p[n - a - k] } else { 0 }
+                    again(k + 1, a + 3 * k + 1, if k % 2 == 1 { s + one + two } else { s - one - two })
+                }
+            }
+            p[n] := s
+            again(n + 1)
+        }
+    }
+    p
+}
+
+export fn main() () {
+    p = partitions()
+    loop i = 1 {
+        i > top -> ()
+        else -> { ignore(io.print_int(p[i])); again(i * 10) }
+    }
+}

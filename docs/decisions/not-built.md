@@ -75,7 +75,7 @@ and built; what remains is j.md's not-built column.
 | [0146](0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) | GetStdHandle's two sentinels (a two-point niche); pseudo-handles (`HWND_TOPMOST`); the other results' failures (a struct's handle field built by ADR 0164 and swept, optsweep-2026-11-24) | **trigger** |
 | [0165](0165-a-sum-at-a-definitions-parameter-is-reduced-away.md) | a sum at an entry point's parameter, its tag and slots curried into several parameters | **trigger**: a caller of another language that passes one |
 | [0164](0164-an-option-at-a-pointer-field-is-a-niche-at-null.md) | an Option of a struct at a `const T*` argument (CreateFileA's security attributes); a brush or a system colour, `(HBRUSH)(COLOR_WINDOW + 1)`; an Option of a table field | **trigger**: a program passing one |
-| [0189](0189-a-table-is-represented-position-by-position.md) | a table of integers past the words on windows, a table inside a table (built on the other targets); a map's values held past the word | the first **plan**, assessment-2026-12-12 §5 item 3; the second **trigger** |
+| [0189](0189-a-table-is-represented-position-by-position.md) | a map's values held past the word | **trigger** |
 
 ### Integers and representations
 

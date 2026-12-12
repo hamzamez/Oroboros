@@ -73,12 +73,28 @@ func (x *prover) known(hs []*presburger.Formula) string {
 		}
 		return idx[a] < idx[b]
 	})
-	var said []string
+	type saying struct {
+		s string
+		f *presburger.Formula
+	}
+	var says []saying
 	seen := map[string]bool{}
 	for _, i := range idx {
 		if s := x.sayFact(hs[i]); s != "" && !seen[s] {
 			seen[s] = true
-			said = append(said, s)
+			says = append(says, saying{s, hs[i]})
+		}
+	}
+	// A FACT ANOTHER FACT GIVES IS NOT SAID (the book's finding 316): `i <= 13` beside `i <= 11`, `9 < len(t)` beside `10 == len(t)`. The line has eight places, and a bound
+	// the analysis widened on its way took three of them. PlantKnownImplied says each.
+	var said []string
+	for i, a := range says {
+		given := false
+		for j, b := range says {
+			given = given || i != j && !PlantKnownImplied && implied(b.f, a.f) && !(implied(a.f, b.f) && i < j)
+		}
+		if !given {
+			said = append(said, a.s)
 		}
 	}
 	if len(said) == 0 {
@@ -89,6 +105,71 @@ func (x *prover) known(hs []*presburger.Formula) string {
 		out += fmt.Sprintf(" (and %d more)", len(said)-knownMax)
 	}
 	return out
+}
+
+// PlantKnownImplied says a fact though another said gives it (TestARefusalSaysNoFactTwice).
+var PlantKnownImplied bool
+
+// PlantKnownCompilersName says a fact of a value the compiler named (the same test).
+var PlantKnownCompilersName bool
+
+// implied is whether the linear atom g gives f by itself: the same terms at a constant no larger, or an equation of them.
+func implied(g, f *presburger.Formula) bool {
+	gt, gk := lowest(g)
+	ft, fk := lowest(f)
+	same := func(sign int64) bool {
+		if len(gt) != len(ft) {
+			return false
+		}
+		for v, c := range gt {
+			if ft[v] != sign*c {
+				return false
+			}
+		}
+		return true
+	}
+	switch {
+	case f.Kind == presburger.FEq:
+		return g.Kind == presburger.FEq && (same(1) && gk.Cmp(fk) == 0 || same(-1) && gk.Cmp(new(big.Int).Neg(fk)) == 0)
+	case same(1): // T + gk >= 0, or = 0, gives T + fk >= 0 where fk >= gk
+		return fk.Cmp(gk) >= 0
+	case g.Kind == presburger.FEq && same(-1): // -T' + gk = 0 for f's T', so T' = gk and T' + fk >= 0 where fk >= -gk
+		return new(big.Int).Add(fk, gk).Sign() >= 0
+	}
+	return false
+}
+
+// lowest is a linear atom's terms in lowest terms with its constant, an inequality's taken down to an integer's.
+func lowest(f *presburger.Formula) (map[string]int64, *big.Int) {
+	k := new(big.Int)
+	if f.T.K != nil {
+		k.Set(f.T.K)
+	}
+	d := int64(0)
+	for _, c := range f.T.Coef {
+		for a := c; a != 0; {
+			d, a = a, d%a
+		}
+	}
+	if d < 0 {
+		d = -d
+	}
+	out := map[string]int64{}
+	for v, c := range f.T.Coef {
+		if c != 0 {
+			out[v] = c / max(d, 1)
+		}
+	}
+	if d > 1 {
+		q, r := new(big.Int).DivMod(k, big.NewInt(d), new(big.Int)) // floor, d > 0
+		if f.Kind == presburger.FGe || r.Sign() == 0 {
+			return out, q
+		}
+		for v, c := range out { // an equation no integers satisfy stays as it was
+			out[v] = c * d
+		}
+	}
+	return out, k
 }
 
 // sayFact is a linear atom in the program's notation, "" where it is no linear atom or a variable of it has no name.
@@ -219,7 +300,7 @@ func (x *prover) sourceName(v V) string {
 		})
 	}
 	for i := 0; i < 64; i++ {
-		if n := x.binders[v]; n != "" {
+		if n := x.binders[v]; n != "" && (!strings.Contains(n, "#") || PlantKnownCompilersName) { // a name the compiler made is none of the program's (finding 315)
 			return core.ShowName(n)
 		}
 		if s := x.def[v]; s != nil && s.Src != nil {

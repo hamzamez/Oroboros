@@ -236,6 +236,6 @@ Each answer is the compiler's, asked 2026-12-12.
 | `array { 1, "two" }` | *"a table's elements are of one sort"* |
 | `array { }` | the empty table, of length 0 |
 | `(b, b)` of one buffer, from a scope | *"a scope gives one buffer twice"* |
-| a table of integers past the word, on windows | refused: it has no integer of any size to put in one |
+| a table of integers past the word, answered by an entry point on windows | refused at the operation that leaves the word: its caller is C's, which has none |
 
 **Not built**: a buffer that grows; a copy of a table into a buffer by the host's own copy where that is faster, an element at a time today.

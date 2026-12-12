@@ -26,7 +26,7 @@ export fn main() {
 }
 `
 	const want = "same different different same"
-	for _, target := range []string{"go", "java", "browser"} {
+	for _, target := range []string{"go", "java", "browser", "windows"} {
 		if target == "browser" {
 			target = "browser" // its printer's output, run in Node as the engine (ADR 0223)
 		}

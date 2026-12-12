@@ -337,6 +337,16 @@ func holdsWide(tg *emit.Target, f *Func) *core.Term {
 						}
 					}
 				}
+				// AND A HOST'S RESULT IN IT: the host answers its integer of any size, held in ℤ whatever the program does with it, so
+				// `bi.SetBytes(b) > 0`, where nothing else is past the word, took no rung and its comparison was the word's, of a
+				// value typed `big` (the verifier's W5; golibecdsa-2026-12-12). PlantHostBigResultUnasked asks nothing.
+				if p, ok := tg.Prims[s.Name]; ok && !PlantHostBigResultUnasked {
+					for _, r := range append([]string{p.Result}, p.Results...) {
+						if r != "" && tg.ValueType(r) == core.BigType {
+							out = core.App(core.Name(core.AscribeName), core.Str(core.BigType), core.Int(0))
+						}
+					}
+				}
 			case OThe:
 				if t := core.App(core.Name(core.AscribeName), core.Str(s.Type), core.Int(0)); emit.MentionsBig(tg.Word, t) {
 					out = t
@@ -346,6 +356,9 @@ func holdsWide(tg *emit.Target, f *Func) *core.Term {
 	})
 	return out
 }
+
+// PlantHostBigResultUnasked asks for no rung where a host answers an integer of any size (TestAHostsBigIsAnIntegerToTheLogic).
+var PlantHostBigResultUnasked bool
 
 // PlantUnitOneComponent reads a declared `()` as one result, which the evaluator's unit, no component, does not yield
 // (TestTheUnitIsNoInteger).

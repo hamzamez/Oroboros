@@ -147,7 +147,7 @@ func (q *query) defined(r *read) {
 	eq := func(l presburger.Lin) *presburger.Formula { return presburger.EqF(v.Add(l, -1)) }
 	switch s.Op {
 	case OSet:
-		if !isInt(x.f.Types[s.Args[2]]) {
+		if !isZ(x.f.Types[s.Args[2]]) {
 			return
 		}
 		j := x.lin(s.Args[1])
@@ -164,7 +164,7 @@ func (q *query) defined(r *read) {
 		q.add(presburger.Or(presburger.And(at, eq(x.lin(s.Args[2]))), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i)))))
 	case OTabulate:
 		b := s.Sub[0]
-		if b.T != TYield || len(b.Args) != 1 || !isInt(x.f.Types[b.Args[0]]) {
+		if b.T != TYield || len(b.Args) != 1 || !isZ(x.f.Types[b.Args[0]]) {
 			return
 		}
 		if l, ok := x.instance(x.lin(b.Args[0]), b, r.i); ok {
@@ -174,7 +174,7 @@ func (q *query) defined(r *read) {
 	case ONew, OZero:
 		q.add(eq(presburger.Const(0)))
 	case OArray:
-		if len(s.Args) == 0 || len(s.Args) > 32 || !isInt(x.f.Types[s.Args[0]]) {
+		if len(s.Args) == 0 || len(s.Args) > 32 || !isZ(x.f.Types[s.Args[0]]) {
 			return
 		}
 		var ds []*presburger.Formula
@@ -301,7 +301,7 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 		add(e, 0, 0)
 		add(e.Add(one, 1), 0, 0)
 		for j, w := range body.Params {
-			if j < len(s.Args) && isInt(x.f.Types[w]) {
+			if j < len(s.Args) && isZ(x.f.Types[w]) {
 				add(x.lin(w).Add(e, -1), 0, 0)
 				add(x.lin(w).Add(e, -1).Add(one, -1), 0, 0)
 			}
@@ -407,7 +407,7 @@ type sym struct {
 func (x *prover) symbol(n, f string, args []V) {
 	var as []presburger.Lin
 	for _, a := range args {
-		if !isInt(x.f.Types[a]) {
+		if !isZ(x.f.Types[a]) {
 			return
 		}
 		as = append(as, x.lin(a))
@@ -418,7 +418,7 @@ func (x *prover) symbol(n, f string, args []V) {
 func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger.Lin) {
 	var as []presburger.Lin
 	for _, a := range e.Args {
-		if a.K == EArg && !isInt(x.f.Types[args[a.I]]) || a.K == ESym && len(a.Args) == 0 {
+		if a.K == EArg && !isZ(x.f.Types[args[a.I]]) || a.K == ESym && len(a.Args) == 0 {
 			return
 		}
 		cs := x.term(a, args, env)

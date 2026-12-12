@@ -16,10 +16,13 @@ import (
 	"crypto/cipher"
 	"crypto/des"
 	"crypto/ecdh"
+	"crypto/ecdsa"
 	"crypto/ed25519"
+	"crypto/elliptic"
 	"crypto/hkdf"
 	"crypto/hmac"
 	"crypto/md5"
+	"crypto/mlkem"
 	"crypto/pbkdf2"
 	crand "crypto/rand"
 	"crypto/rc4"
@@ -47,6 +50,7 @@ import (
 	"html"
 	"image"
 	"image/color"
+	"image/color/palette"
 	"image/draw"
 	"image/gif"
 	"image/png"
@@ -59,6 +63,7 @@ import (
 	"math/bits"
 	"math/rand/v2"
 	"mime"
+	"mime/multipart"
 	"mime/quotedprintable"
 	"net/mail"
 	"net/netip"
@@ -2567,6 +2572,197 @@ func zipReference() []string {
 		} else {
 			p("reader", "err")
 		}
+	})
+}
+
+// multipartReference is acceptance/multipart.oro's expected output: the same sections in Go.
+func multipartReference() []string {
+	return lines(func(p func(a ...any)) {
+		say := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "ok"
+		}
+		next := func(r *multipart.Reader, name, as, value string) bool {
+			q, err := r.NextPart()
+			if err != nil {
+				return false
+			}
+			got, err := io.ReadAll(q)
+			return err == nil && q.FormName() == name && q.FileName() == as && string(got) == value
+		}
+		end := func(r *multipart.Reader) string {
+			switch _, err := r.NextPart(); err {
+			case nil:
+				return "part"
+			case io.EOF:
+				return "EOF"
+			}
+			return "err"
+		}
+		var s bytes.Buffer
+		w := multipart.NewWriter(&s)
+		p(say(w.SetBoundary("next part")), w.FormDataContentType())
+		p(say(w.WriteField("title", "a message")), say(w.SetBoundary("late")))
+		f, _ := w.CreateFormFile("doc", "notes.txt")
+		n, err := io.WriteString(f, "two\r\nlines\r\n")
+		p(n, say(err))
+		p(say(w.WriteField("empty", "")), say(w.Close()))
+		p(true, s.Len()) // the program's own text is Go's message
+		r := multipart.NewReader(&s, "next part")
+		p(next(r, "title", "", "a message"), next(r, "doc", "notes.txt", "two\r\nlines\r\n"), next(r, "empty", "", ""), end(r))
+		for _, c := range []string{"x--B\r\ny", "x\r\n--By", "x\r\n--C\r\ny", "x\r\n--B\r\ny", "x\r\n--B--\r\ny", "--B\r\ny", "x\r\n--B"} {
+			var s bytes.Buffer
+			w := multipart.NewWriter(&s)
+			w.SetBoundary("B")
+			w.WriteField("a", c)
+			w.WriteField("b", "z")
+			w.Close()
+			r := multipart.NewReader(&s, "B")
+			one, two := next(r, "a", "", c), next(r, "b", "", "z")
+			p(one, two, end(r))
+		}
+		digits := strings.Repeat("0123456789", 7)
+		for _, b := range []string{"aZ09'()+_,-./:=?", "in side", "ends ", "", "a;b", digits, digits + "0"} {
+			w := multipart.NewWriter(io.Discard)
+			err := w.SetBoundary(b)
+			p(say(err), w.Boundary() == b)
+		}
+	})
+}
+
+// paletteReference is acceptance/palette.oro's expected output: Go's palettes against the loops that generated them (gen.go).
+func paletteReference() []string {
+	return lines(func(p func(a ...any)) {
+		web, plan := color.Palette(palette.WebSafe), color.Palette(palette.Plan9)
+		ws, wr, ps, pr, hits := 0, 0, 0, 0, 0
+		for n, c := range web {
+			if c == (color.RGBA{uint8(51 * (n / 36)), uint8(51 * (n / 6 % 6)), uint8(51 * (n % 6)), 255}) {
+				ws++
+			}
+			if web.Index(c) == n {
+				wr++
+			}
+		}
+		for r, i := 0, 0; r != 4; r++ {
+			for v := 0; v != 4; v, i = v+1, i+16 {
+				for g, j := 0, v-r; g != 4; g++ {
+					for b := 0; b != 4; b, j = b+1, j+1 {
+						want := color.RGBA{uint8(17 * v), uint8(17 * v), uint8(17 * v), 255}
+						if d := max(r, g, b); d > 0 {
+							top := 17 * (4*d + v)
+							want = color.RGBA{uint8(r * top / d), uint8(g * top / d), uint8(b * top / d), 255}
+						}
+						if plan[i+(j&15)] == want {
+							ps++
+						}
+					}
+				}
+			}
+		}
+		for n, c := range plan {
+			if plan.Index(c) == n {
+				pr++
+			}
+		}
+		for n := range 4096 {
+			r, g, b := n/256*17, n/16%16*17, n%16*17
+			if web.Index(color.RGBA{uint8(r), uint8(g), uint8(b), 255}) == 36*((r+25)/51)+6*((g+25)/51)+(b+25)/51 {
+				hits++
+			}
+		}
+		p(len(web), ws, len(plan), ps)
+		p(wr, pr)
+		p(hits)
+	})
+}
+
+// mlkemReference is acceptance/mlkem.oro's expected output: the same sections in Go.
+func mlkemReference() []string {
+	return lines(func(p func(a ...any)) {
+		say := func(err error) string {
+			if err != nil {
+				return "err"
+			}
+			return "ok"
+		}
+		s := make([]byte, 64)
+		for j := range s {
+			s[j] = byte((j*37 + 5) % 256)
+		}
+		d, _ := mlkem.NewDecapsulationKey768(s)
+		e := d.EncapsulationKey()
+		sent, rej := 0, 0
+		for n := range 20 {
+			key, c := e.Encapsulate()
+			if k, err := d.Decapsulate(c); err == nil && bytes.Equal(k, key) {
+				sent++
+			}
+			c[n*53] ^= 1
+			want := sha3.SumSHAKE256(append(bytes.Clone(s[32:]), c...), 32)
+			if k, err := d.Decapsulate(c); err == nil && bytes.Equal(k, want) && !bytes.Equal(k, key) {
+				rej++
+			}
+		}
+		p(sent, rej)
+		_, c := e.Encapsulate()
+		_, err := d.Decapsulate(c[:len(c)-1])
+		p(say(err))
+		pk := e.Bytes()
+		rho := sha3.Sum512(append(bytes.Clone(s[:32]), 3))
+		p(bytes.Equal(d.Bytes(), s), bytes.Equal(pk[1152:], rho[:32]))
+		h := sha3.Sum256(pk)
+		p(hex.EncodeToString(h[:]))
+		q, err := mlkem.NewEncapsulationKey768(pk)
+		same := err == nil && bytes.Equal(q.Bytes(), pk)
+		bad := bytes.Clone(pk)
+		bad[0], bad[1] = 255, bad[1]|15
+		_, err = mlkem.NewEncapsulationKey768(bad)
+		p(same, say(err))
+		d4, _ := mlkem.GenerateKey1024()
+		sent = 0
+		for range 20 {
+			key, c := d4.EncapsulationKey().Encapsulate()
+			if k, err := d4.Decapsulate(c); err == nil && bytes.Equal(k, key) {
+				sent++
+			}
+		}
+		p(sent)
+		_, err = mlkem.NewDecapsulationKey1024(s[:63])
+		p(say(err))
+	})
+}
+
+// ecdsaReference is acceptance/ecdsa.oro's expected output: the same sections in Go, its group by the curves' own methods.
+func ecdsaReference() []string {
+	return lines(func(p func(a ...any)) {
+		for _, c := range []elliptic.Curve{elliptic.P224(), elliptic.P256(), elliptic.P384(), elliptic.P521()} {
+			q := c.Params()
+			x, y := c.ScalarBaseMult(q.N.Bytes())
+			s, t := c.ScalarBaseMult(new(big.Int).Add(q.N, big.NewInt(1)).Bytes())
+			p(q.Name, q.BitSize, x.Sign() == 0 && y.Sign() == 0, s.Cmp(q.Gx) == 0 && t.Cmp(q.Gy) == 0)
+		}
+		hexInt := func(s string) *big.Int { n, _ := new(big.Int).SetString(s, 16); return n }
+		d := hexInt("C9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721")
+		key, err := ecdsa.ParseRawPrivateKey(elliptic.P256(), d.Bytes())
+		if err != nil {
+			p("err")
+			return
+		}
+		own, _ := key.PublicKey.Bytes()
+		x, y := elliptic.P256().ScalarBaseMult(d.Bytes())
+		p(bytes.Equal(own, append(append([]byte{4}, x.FillBytes(make([]byte, 32))...), y.FillBytes(make([]byte, 32))...)))
+		r := hexInt("EFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716")
+		s := hexInt("F7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8")
+		p(true, true) // the program's own signature is RFC 6979's
+		h, o := sha256.Sum256([]byte("sample")), sha256.Sum256([]byte("another"))
+		is, not := ecdsa.Verify(&key.PublicKey, h[:], r, s), ecdsa.Verify(&key.PublicKey, o[:], r, s)
+		p(is, is, not, not)
+		t := new(big.Int).Sub(elliptic.P256().Params().N, s)
+		twin := ecdsa.Verify(&key.PublicKey, h[:], r, t)
+		p(t.Cmp(s) != 0, twin, twin)
+		p(5) // Go's signatures verified by the program and the program's by Go
 	})
 }
 

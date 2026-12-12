@@ -1,0 +1,55 @@
+// mime/multipart, DECLARED BY HAND, in part: writing a message of parts and reading it back. Read off src/mime/multipart (writer.go,
+// multipart.go) in the Go 1.27 toolchain (RFC 2046 §5.1, RFC 7578).
+//
+// THE ALGEBRA. A message is a word of parts, each a header and a content, coded by a DELIMITER: for a boundary B, with δ = CRLF "--" B,
+//   m(c₁ … cₙ) = "--" B CRLF h₁ CRLF c₁ · δ CRLF h₂ CRLF c₂ · … · δ "--" CRLF
+// where a tar entry says its length before it and a zip file its directory after it. A code by a delimiter is uniquely read only where no
+// content holds one, so reading is not the inverse on every word:
+//   - where no cᵢ holds δ before a space, a tab, a line's end, "--" or the end (δ followed by another character is a longer boundary's, so
+//     content), read ∘ write is the identity on the word;
+//   - a content that does is cut there, and what follows it is read as the message's. A content begins after a line's end, so "--" B at its
+//     start is δ's end too. The random boundary of 120 bits is what makes this not happen: no content holds it but by 2⁻¹²⁰'s chance.
+// A BOUNDARY is 1 to 70 of RFC 2046's 74 characters, not ending in a space; SetBoundary refuses any other, and any from the
+// first part until Close.
+//
+// WHAT IS NOT DECLARED: CreatePart, the part's Header and NextRawPart, over net/textproto's MIMEHeader, a map keyed by strings whose values
+// are tables; ReadForm, Form, FileHeader and File, over maps of those and the disk.
+module go/mime/multipart {
+    use result
+    pub set Writer = host "*multipart.Writer"
+    pub set Reader = host "*multipart.Reader"
+    pub set Part = host "*multipart.Part"
+    pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "multipart.NewWriter(${w})" import "mime/multipart" }
+    pub fn NewReader(r ∈ `go/io`.Reader, boundary ∈ bytestring) (Reader) { host expr "multipart.NewReader(${r}, ${boundary})" import "mime/multipart" }
+    pub fn FileContentDisposition(fieldname ∈ bytestring, filename ∈ bytestring) (bytestring) pure {
+        host expr "multipart.FileContentDisposition(${fieldname}, ${filename})" import "mime/multipart"
+    }
+    module Writer {
+        use result
+        pub fn Boundary(self ∈ Writer) (bytestring) { host expr "${self}.Boundary()" import "mime/multipart" }
+        pub fn SetBoundary(self ∈ Writer, boundary ∈ bytestring) (result.Result((), error)) { host expr "${self}.SetBoundary(${boundary})" import "mime/multipart" }
+        pub fn FormDataContentType(self ∈ Writer) (bytestring) { host expr "${self}.FormDataContentType()" import "mime/multipart" }
+        pub fn CreateFormField(self ∈ Writer, fieldname ∈ bytestring) (result.Result(`go/io`.Writer, error)) { host expr "${self}.CreateFormField(${fieldname})" import "mime/multipart" }
+        pub fn CreateFormFile(self ∈ Writer, fieldname ∈ bytestring, filename ∈ bytestring) (result.Result(`go/io`.Writer, error)) {
+            host expr "${self}.CreateFormFile(${fieldname}, ${filename})" import "mime/multipart"
+        }
+        pub fn WriteField(self ∈ Writer, fieldname ∈ bytestring, value ∈ bytestring) (result.Result((), error)) { host expr "${self}.WriteField(${fieldname}, ${value})" import "mime/multipart" }
+        pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "mime/multipart" }
+    }
+    module Reader {
+        use result
+        pub fn NextPart(self ∈ Reader) (result.Result(Part, error)) { host expr "${self}.NextPart()" import "mime/multipart" }
+    }
+    module Part {
+        use result
+        pub fn Read(self ∈ Part, d ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+                ensure n <= len(d') && len(d') == len(d) {
+            host expr "${self}.Read(${d})" import "mime/multipart"
+        }
+        pub fn FormName(self ∈ Part) (bytestring) { host expr "${self}.FormName()" import "mime/multipart" }
+        pub fn FileName(self ∈ Part) (bytestring) { host expr "${self}.FileName()" import "mime/multipart" }
+        pub fn Close(self ∈ Part) (result.Result((), error)) { host expr "${self}.Close()" import "mime/multipart" }
+    }
+}
+
+axiom `go/mime/multipart`.Part ⊆ `go/io`.Reader

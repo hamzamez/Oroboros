@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 386 planted faults, registered so that a memo can key on the active ones.
+// 389 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -27,6 +27,7 @@ func init() {
 		"PlantAscriptionOpaque":             &PlantAscriptionOpaque,
 		"PlantAssumedDiffUnnegated":         &PlantAssumedDiffUnnegated,
 		"PlantAssumedOneAtATime":            &PlantAssumedOneAtATime,
+		"PlantBigNoInteger":                 &PlantBigNoInteger,
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
 		"PlantBitTermsApart":                &PlantBitTermsApart,
@@ -143,6 +144,7 @@ func init() {
 		"PlantHandleEqAsInteger":            &PlantHandleEqAsInteger,
 		"PlantHeadedLoopResult":             &PlantHeadedLoopResult,
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
+		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
 		"PlantHostBigUnwidened":             &PlantHostBigUnwidened,
 		"PlantHostDiagonalUnread":           &PlantHostDiagonalUnread,
 		"PlantIfResultFirst":                &PlantIfResultFirst,
@@ -282,6 +284,7 @@ func init() {
 		"PlantResultSetUnstated":            &PlantResultSetUnstated,
 		"PlantResultUnasked":                &PlantResultUnasked,
 		"PlantResultUnproven":               &PlantResultUnproven,
+		"PlantResultsLengthNoFact":          &PlantResultsLengthNoFact,
 		"PlantReuseKeepRelease":             &PlantReuseKeepRelease,
 		"PlantReuseNoDiscard":               &PlantReuseNoDiscard,
 		"PlantReuseSize":                    &PlantReuseSize,

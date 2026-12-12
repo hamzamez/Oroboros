@@ -21,6 +21,13 @@ func TestAnAppendsLengthIsItsClaim(t *testing.T) {
 		"    assert len(b) == 0\n    fmt.Println(len(b))\n}\n"
 	const read = "use go/strconv\nuse go/fmt\n\nexport fn main() {\n    var b := utf8_encode(\"\")\n    strconv.AppendInt(b, 42, 10)\n" +
 		"    fmt.Println(b[0], len(b))\n}\n"
+	// a relation of two lengths neither of which is known, which the logic holds and the intervals cannot: b[0] is proven by them too, since
+	// they read a result's declared length (golibmlkem-2026-12-12), so it no longer shows what the logic lost
+	const grew = "use go/strconv\nuse go/bytes\nuse go/fmt\n\nexport fn main() {\n    var b := bytes.ToUpper(utf8_encode(\"abc\"))\n    n = len(b)\n" +
+		"    strconv.AppendInt(b, 42, 10)\n    assert len(b) > n\n    fmt.Println(len(b))\n}\n"
+	if out, err := runOn(t, grew, "go"); err != nil || out != "5" {
+		t.Errorf("an append makes its buffer longer: want 5, got %q, %v", out, err)
+	}
 	if out, err := runOn(t, falseAssert, "go"); err == nil || !strings.Contains(err.Error(), "an `assert` is false: len(b) == 0") {
 		t.Errorf("after an append to an empty buffer, len(b) == 0 should be refused as false, got %q, %v", out, err)
 	}
@@ -34,9 +41,9 @@ func TestAnAppendsLengthIsItsClaim(t *testing.T) {
 		t.Errorf("with every call keeping its argument's length the false assertion is accepted, as it shipped, printing 2: %q, %v", out, err)
 	}
 	eval.PlantAppendResultUnbound = true
-	_, err = runOn(t, read, "go")
+	_, err = runOn(t, grew, "go")
 	eval.PlantAppendResultUnbound = false
 	if err == nil || !strings.Contains(err.Error(), "does not follow") {
-		t.Errorf("with the append's result unbound its claim is dropped, and b[0] should not follow: %v", err)
+		t.Errorf("with the append's result unbound its claim is dropped, and len(b) > n should not follow: %v", err)
 	}
 }

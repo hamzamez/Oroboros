@@ -29,7 +29,7 @@ func (n *numbers) scaled(p *Prop, args []V) *Prop {
 		return Cmp(p.Rel, n.raised(p.L, args, k), n.raised(p.R, args, k))
 	case PSet:
 		d, lo, hi, ok := gridOf(p.X)
-		if !ok || p.L.K != EArg || !n.isNum(args[p.L.I]) && !isInt(n.f.Types[args[p.L.I]]) || n.inf[args[p.L.I]] {
+		if !ok || p.L.K != EArg || !n.isNum(args[p.L.I]) && !isZ(n.f.Types[args[p.L.I]]) || n.inf[args[p.L.I]] {
 			return p
 		}
 		v := args[p.L.I]

@@ -1,0 +1,168 @@
+// ACCEPTANCE: crypto/ecdsa and crypto/elliptic, declared BY HAND (targets/go/crypto).
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the expected output is ecdsaReference in golib_test.go. The
+// group, the signature and its verification are written here over the language's integers, at any of the curves.
+//
+//   group      N·G is the point at infinity and (N + 1)·G is G, at the four curves
+//   key        d·G computed here is the public key Go derives from d (RFC 6979 A.2.5's key)
+//   vector     RFC 6979's signature of "sample": computed here from its k, accepted here and by Go, and refused of another digest
+//   twin       (r, N − s) is a signature too, here and by Go
+//   signed     what Go signs is verified here, and what is signed here Go verifies
+use go
+use go/crypto/elliptic
+use go/crypto/elliptic/Curve as cv
+use go/crypto/elliptic/CurveParams as cp
+use go/crypto/ecdsa
+use go/crypto/ecdsa/PrivateKey as sk
+use go/crypto/ecdsa/PublicKey as pk
+use go/crypto/rand
+use go/crypto/sha256
+use go/math/big/Int as bi
+use go/bytes
+use go/fmt
+use result
+
+// a point (X, Y, Z) is (X/Z², Y/Z³), and any with Z = 0 the point at infinity
+set Point = (Int, Int, Int)
+
+// 2·(x, y, z) on y² = x³ − 3x + b mod p
+fn double(p ∈ Int, x ∈ Int, y ∈ Int, z ∈ Int) (Point) where p > 0 {
+    (d, g) = (z * z mod p, y * y mod p)
+    b = x * g mod p
+    a = 3 * (x - d) * (x + d) mod p
+    u = (a * a - 8 * b) mod p
+    (u, (a * (4 * b - u) - 8 * g * g) mod p, 2 * y * z mod p)
+}
+
+// the group's sum
+fn add(p ∈ Int, x ∈ Int, y ∈ Int, z ∈ Int, q ∈ Int, r ∈ Int, s ∈ Int) (Point) where p > 0 {
+    (d, e) = (z * z mod p, s * s mod p)
+    (u, v) = (x * e mod p, q * d mod p)
+    (g, h) = (y * e * s mod p, r * d * z mod p)
+    case {
+        z == 0 -> (q, r, s)
+        s == 0 -> (x, y, z)
+        u == v && g == h -> double(p, x, y, z)
+        u == v -> (1, 1, 0)
+        else -> {
+            (a, b) = ((v - u) mod p, (h - g) mod p)
+            (c, w) = (a * a * a mod p, u * a * a mod p)
+            t = (b * b - c - 2 * w) mod p
+            (t, (b * (w - t) - g * c) mod p, a * z * s mod p)
+        }
+    }
+}
+
+// k·(x, y), by k's bits from the highest
+fn times(p ∈ Int, k ∈ Int, bits ∈ 0..1024, x ∈ Int, y ∈ Int) (Point) where p > 0 {
+    loop i = bits, u = 1, v = 1, w = 0 {
+        i <= 0 -> (u, v, w)
+        else -> {
+            (a, b, c) = double(p, u, v, w)
+            (d, e, f) = if k >> (i - 1) & 1 == 1 { add(p, a, b, c, x, y, 1) } else { (a, b, c) }
+            again(i - 1, d, e, f)
+        }
+    }
+}
+
+// a^(m − 2) = a⁻¹ mod a prime m (Fermat)
+fn inverse(a ∈ Int, m ∈ Int, bits ∈ 0..1024) (Int) where m > 0 {
+    loop i = bits, r = 1 {
+        i <= 0 -> r
+        else -> {
+            t = r * r mod m
+            again(i - 1, if (m - 2) >> (i - 1) & 1 == 1 { t * a mod m } else { t })
+        }
+    }
+}
+
+// a point's (x, y)
+fn affine(p ∈ Int, bits ∈ 0..1024, x ∈ Int, y ∈ Int, z ∈ Int) (Int, Int) where p > 0 {
+    i = inverse(z, p, bits)
+    (x * i * i mod p, y * i * i * i mod p)
+}
+
+// a curve's constant, which is positive
+fn positive(n ∈ Int) (1..) { if n > 0 { n } else { abandon("a curve's constant is positive") } }
+
+// the group's order at G, as the generator's multiples say it
+fn order(c ∈ elliptic.Curve) {
+    q = cv.Params(c)
+    (p, n, x, y) = (positive(cp.P(q)), cp.N(q), cp.Gx(q), cp.Gy(q))
+    (a, b, z) = times(p, n, 528, x, y)
+    (d, e, f) = times(p, n + 1, 528, x, y)
+    (s, t) = affine(p, 528, d, e, f)
+    fmt.Println(go.text(cp.Name(q)), cp.BitSize(q), z == 0, s == x && t == y)
+}
+
+// is (r, s) a signature of e by the key (x, y), over P-256
+fn verified(x ∈ Int, y ∈ Int, e ∈ Int, r ∈ Int, s ∈ Int) (Bool) {
+    q = cv.Params(elliptic.P256())
+    (p, n) = (positive(cp.P(q)), positive(cp.N(q)))
+    if 0 < r && r < n && 0 < s && s < n {
+        i = inverse(s, n, 256)
+        (a, b, c) = times(p, e * i mod n, 256, cp.Gx(q), cp.Gy(q))
+        (t, u, v) = times(p, r * i mod n, 256, x, y)
+        (f, g, h) = add(p, a, b, c, t, u, v)
+        if h == 0 { false } else { (k, l) = affine(p, 256, f, g, h); k mod n == r }
+    } else { false }
+}
+
+// the signature of e by the key d with the nonce k, over P-256
+fn signed(d ∈ Int, e ∈ Int, k ∈ Int) (Int, Int) {
+    q = cv.Params(elliptic.P256())
+    (p, n) = (positive(cp.P(q)), positive(cp.N(q)))
+    (a, b, c) = times(p, k, 256, cp.Gx(q), cp.Gy(q))
+    (x, y) = affine(p, 256, a, b, c)
+    r = x mod n
+    (r, inverse(k, n, 256) * (e + r * d) mod n)
+}
+
+// the 32 bytes of an integer below 2²⁵⁶, big-endian
+fn bytes32(v ∈ Int) { alloc(array { v >> (8 * (31 - j)) & 255 : j ∈ 0..31 }) }
+
+fn digest(s ∈ String) { sha256.Sum256(utf8_encode(s)) }
+
+export fn main() {
+    order(elliptic.P224())
+    order(elliptic.P256())
+    order(elliptic.P384())
+    order(elliptic.P521())
+    // key
+    d = 0xC9AFA9D845BA75166B5C215767B1D6934E50C3DB36E89B127B8A622B120F6721
+    q = cv.Params(elliptic.P256())
+    p = positive(cp.P(q))
+    case ecdsa.ParseRawPrivateKey(elliptic.P256(), bytes32(d)) {
+        result.'ok(key) -> {
+            own = case pk.Bytes(sk.PublicKey(key)) { result.'ok(b) -> b; result.'err(e) -> utf8_encode("") }
+            (a, b, c) = times(p, d, 256, cp.Gx(q), cp.Gy(q))
+            (x, y) = affine(p, 256, a, b, c)
+            (xs, ys) = (bytes32(x), bytes32(y))
+            fmt.Println(bytes.Equal(own, alloc(array { case { j == 0 -> 4; j <= 32 -> xs[j - 1]; else -> ys[j - 33] } : j ∈ 0..64 })))
+            // vector
+            h = digest("sample")
+            e = bi.SetBytes(h)
+            (r, s) = signed(d, e, 0xA6E3C57DD01ABE90086538398355DD4C3B17AA873382B0F24D6129493D8AAD60)
+            fmt.Println(r == 0xEFD48B2AACB6A8FD1140DD9CD45E81D69D2C877B56AAF991C34D0EA84EAF3716, s == 0xF7CB1C942D657C41D436C7A1B6E29F65F3E900DBB9AFF4064DC4AB2F843ACDA8)
+            other = digest("another")
+            fmt.Println(verified(x, y, e, r, s), ecdsa.Verify(sk.PublicKey(key), h, r, s),
+                verified(x, y, bi.SetBytes(other), r, s), ecdsa.Verify(sk.PublicKey(key), other, r, s))
+            // twin
+            t = cp.N(q) - s
+            fmt.Println(t != s, verified(x, y, e, r, t), ecdsa.Verify(sk.PublicKey(key), h, r, t))
+            // signed
+            good = loop i = 0, k = 0 {
+                i >= 5 -> k
+                else -> {
+                    m = sha256.Sum256(array { (i * 31 + j) % 256 : j ∈ 0..99 })
+                    (u, v, w) = ecdsa.Sign(rand.Reader(), key, m)
+                    ours = case w { result.'ok(o) -> verified(x, y, bi.SetBytes(m), u, v); result.'err(z) -> false }
+                    (f, g) = signed(d, bi.SetBytes(m), bi.SetBytes(digest("nonce")) + i)
+                    again(i + 1, if ours && ecdsa.Verify(sk.PublicKey(key), m, f, g) { k + 1 } else { k })
+                }
+            }
+            fmt.Println(good)
+        }
+        result.'err(e) -> fmt.Println("err")
+    }
+}

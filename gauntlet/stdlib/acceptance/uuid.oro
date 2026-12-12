@@ -1,0 +1,111 @@
+// ACCEPTANCE: Go's uuid, declared BY HAND (targets/go/uuid.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is uuidReference in golib_test.go.
+//
+//   bytes      Bytes ∘ UUIDOf is the identity on Array₁₆(0..255)
+//   section    String is the text written here from its definition, and Parse ∘ String is the identity
+//   spellings  braced, as a URN, bare and in capitals, one UUID is read; a letter past f, a dash out of its place and a text one short fail
+//   order      Compare is the lexicographic order of the bytes, and the order of the texts; Nil and Max are its ends
+//   generated  100 of version 4 hold their version and variant; 100 of version 7 likewise, and ascend
+use go
+use go/uuid
+use go/uuid/UUID as id
+use go/bytes
+use go/strings
+use go/fmt
+use order
+use result
+
+// sixteen bytes spread by n
+fn sample(n ∈ 0..255) { array { (n * (2 * j + 37) + 11 * j) % 256 : j ∈ 0..15 } }
+
+// a digit's code: 0 to 9, then a to f
+fn digit(d ∈ 0..15) (48..102) { if d < 10 { 48 + d } else { 87 + d } }
+
+// the digit at place i of the 32, the high half of a byte before the low
+fn half(b ∈ Array(0..255), i ∈ 0..31) (0..15) where len(b) == 16 { if i % 2 == 0 { b[i / 2] / 16 } else { b[i / 2] % 16 } }
+
+// the 36 codes of the text: a dash at 8, 13, 18 and 23, and the digits in order between them
+fn text(b ∈ Array(0..255)) where len(b) == 16 {
+    array {
+        case {
+            k < 8 -> digit(half(b, k))
+            k == 8 || k == 13 || k == 18 || k == 23 -> 45
+            k < 13 -> digit(half(b, k - 1))
+            k < 18 -> digit(half(b, k - 2))
+            k < 23 -> digit(half(b, k - 3))
+            else -> digit(half(b, k - 4))
+        } : k ∈ 0..35
+    }
+}
+
+fn reads(s ∈ go.bytestring, u ∈ uuid.UUID) (Bool) {
+    case uuid.Parse(s) {
+        result.'ok(v) -> id.Compare(u, v) == 0
+        result.'err(e) -> false
+    }
+}
+
+fn fails(s ∈ go.bytestring) (Bool) {
+    case uuid.Parse(s) {
+        result.'ok(v) -> false
+        result.'err(e) -> true
+    }
+}
+
+// the version in byte 6 and the variant in byte 8
+fn made(u ∈ uuid.UUID, version ∈ 0..15) (Bool) {
+    b = id.Bytes(u)
+    b[6] / 16 == version && b[8] / 64 == 2
+}
+
+export fn main() {
+    // bytes, section
+    (same, texts, back) = loop n = 0, same = 0, texts = 0, back = 0 {
+        n >= 64 -> (same, texts, back)
+        else -> {
+            b = alloc(sample(n))
+            u = uuid.UUIDOf(b)
+            s = id.String(u)
+            again(n + 1,
+                if bytes.Equal(id.Bytes(u), b) { same + 1 } else { same },
+                if bytes.Equal(go.bytes_of_string(s), text(b)) { texts + 1 } else { texts },
+                if reads(s, u) { back + 1 } else { back })
+        }
+    }
+    fmt.Println(same, texts, back)
+    // spellings
+    f = uuid.UUIDOf(array { 248, 29, 79, 174, 125, 236, 17, 208, 167, 101, 0, 160, 201, 30, 107, 246 })
+    fmt.Println(id.String(f), reads("{f81d4fae-7dec-11d0-a765-00a0c91e6bf6}", f), reads("urn:uuid:f81d4fae-7dec-11d0-a765-00a0c91e6bf6", f))
+    fmt.Println(reads("f81d4fae7dec11d0a76500a0c91e6bf6", f), reads("F81D4FAE-7DEC-11D0-A765-00A0C91E6BF6", f))
+    fmt.Println(fails("g81d4fae-7dec-11d0-a765-00a0c91e6bf6"), fails("f81d4fae7-dec-11d0-a765-00a0c91e6bf6"), fails("f81d4fae-7dec-11d0-a765-00a0c91e6bf"))
+    // order
+    (lex, mono, ends) = loop n = 0, lex = 0, mono = 0, ends = 0 {
+        n >= 256 -> (lex, mono, ends)
+        else -> {
+            a = alloc(sample(n % 16))
+            b = alloc(array { if j == n / 16 { n % 7 * 41 } else { a[j] } : j ∈ 0..15 })
+            u = uuid.UUIDOf(a)
+            v = uuid.UUIDOf(b)
+            c = id.Compare(u, v)
+            again(n + 1,
+                if c == order.compare(a, b) { lex + 1 } else { lex },
+                if c == strings.Compare(id.String(u), id.String(v)) { mono + 1 } else { mono },
+                if id.Compare(uuid.Nil(), u) <= 0 && id.Compare(u, uuid.Max()) <= 0 { ends + 1 } else { ends })
+        }
+    }
+    fmt.Println(lex, mono, ends)
+    // generated
+    four = loop n = 0, k = 0 {
+        n >= 100 -> k
+        else -> again(n + 1, if made(uuid.New(), 4) && made(uuid.NewV4(), 4) { k + 1 } else { k })
+    }
+    (seven, up, last) = loop n = 0, k = 0, up = 0, last = uuid.Nil() {
+        n >= 100 -> (k, up, last)
+        else -> {
+            u = uuid.NewV7()
+            again(n + 1, if made(u, 7) { k + 1 } else { k }, if id.Compare(last, u) < 0 { up + 1 } else { up }, u)
+        }
+    }
+    fmt.Println(four, seven, up, id.Compare(last, uuid.Max()))
+}

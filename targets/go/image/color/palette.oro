@@ -1,0 +1,15 @@
+// image/color/palette, DECLARED BY HAND, the whole package: its two palettes, each a variable no program writes. Read off
+// src/image/color/palette (palette.go and gen.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. WEBSAFE is a product, {0, 51, …, 255}³, its n-th colour the digits of n in base 6. The distance a palette's Index minimizes
+// is a sum over the channels, and the least of a sum of terms of independent variables is the sum of their least, so the nearest colour of
+// a product is found channel by channel: Index(c) = 36·⌊(r + 25) / 51⌋ + 6·⌊(g + 25) / 51⌋ + ⌊(b + 25) / 51⌋, the nearest multiple of 51,
+// unique as 51 is odd.
+//
+// PLAN9 is a bijection of {0..3}⁴ with 0..255: a hue (r, g, b) of 4×4×4 and one of 4 shades v, held at
+// 16·(4r + v) + (4g + b + v − r) mod 16. With d = max(r, g, b) its colour is (r, g, b)·⌊17(4d + v)⌋ / d, the cube's point scaled so that its
+// greatest channel is 17(4d + v), and 17v·(1, 1, 1) at d = 0: 16 greys, where WebSafe has 6.
+module go/image/color/palette {
+    pub fn Plan9() (Array(`go/image/color`.Color)) pure { host expr "palette.Plan9" import "image/color/palette" }
+    pub fn WebSafe() (Array(`go/image/color`.Color)) pure { host expr "palette.WebSafe" import "image/color/palette" }
+}

@@ -1,0 +1,82 @@
+// ACCEPTANCE: crypto/mlkem, declared BY HAND (targets/go/crypto/mlkem.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is mlkemReference in golib_test.go.
+//
+//   inverse    Decapsulate ∘ Encapsulate gives the key back, 20 times, for both sizes
+//   rejection  one bit of a ciphertext changed: no error, and the key is SHAKE256(z ‖ c, 32), computed here from the seed
+//   length     a ciphertext one byte short is the one error
+//   seed       the key of a seed has that seed, its public key's last 32 bytes the first of SHA3-512(d ‖ k)
+//   encoding   a public key read from its bytes has them, and one of a coefficient past 3328 is refused
+use go
+use go/crypto/mlkem
+use go/crypto/mlkem/DecapsulationKey768 as dk
+use go/crypto/mlkem/EncapsulationKey768 as ek
+use go/crypto/mlkem/DecapsulationKey1024 as dk4
+use go/crypto/mlkem/EncapsulationKey1024 as ek4
+use go/crypto/sha3
+use go/encoding/hex
+use go/bytes
+use go/fmt
+use result
+
+fn seed() { array { (j * 37 + 5) % 256 : j ∈ 0..63 } }
+
+// the key a ciphertext opens to is this one
+fn opens(r, key ∈ Array(0..255)) (Bool) { case r { result.'ok(k) -> bytes.Equal(k, key); result.'err(e) -> false } }
+
+// c with one bit of its k-th byte changed
+fn bent(c ∈ Array(0..255), k ∈ 0..1087) { alloc(array { if j == k { c[j] ⊕ 1 } else { c[j] } : j ∈ 0..len(c)-1 }) }
+
+// the key of a ciphertext that was not sent: SHAKE256 of z and it
+fn rejected(s ∈ Array(0..255), c ∈ Array(0..255)) where len(s) == 64 && len(c) <= 1568 {
+    sha3.SumSHAKE256(alloc(array { if j < 32 { s[32 + j] } else { c[j - 32] } : j ∈ 0..len(c)+31 }), 32)
+}
+
+export fn main() {
+    s = alloc(seed())
+    case mlkem.NewDecapsulationKey768(s) {
+        result.'ok(d) -> {
+            e = dk.EncapsulationKey(d)
+            // inverse, rejection
+            (sent, rej) = loop n = 0, sent = 0, rej = 0 {
+                n >= 20 -> (sent, rej)
+                else -> {
+                    (key, c) = ek.Encapsulate(e)
+                    b = bent(c, n * 53)
+                    again(n + 1, if opens(dk.Decapsulate(d, c), key) { sent + 1 } else { sent },
+                        if opens(dk.Decapsulate(d, b), rejected(s, b)) && !opens(dk.Decapsulate(d, b), key) { rej + 1 } else { rej })
+                }
+            }
+            fmt.Println(sent, rej)
+            // length
+            (key, c) = ek.Encapsulate(e)
+            fmt.Println(case dk.Decapsulate(d, c[0:len(c) - 1]) { result.'ok(k) -> "ok"; result.'err(x) -> "err" })
+            // seed
+            pk = ek.Bytes(e)
+            rho = sha3.Sum512(alloc(array { if j < 32 { s[j] } else { 3 } : j ∈ 0..32 }))
+            fmt.Println(bytes.Equal(dk.Bytes(d), s), bytes.Equal(pk[1152:1184], rho[0:32]))
+            fmt.Println(hex.EncodeToString(sha3.Sum256(pk)))
+            // encoding: the first coefficient, 12 bits, made 4095
+            fmt.Println(case mlkem.NewEncapsulationKey768(pk) { result.'ok(q) -> bytes.Equal(ek.Bytes(q), pk); result.'err(x) -> false },
+                case mlkem.NewEncapsulationKey768(alloc(array { case { j == 0 -> 255; j == 1 -> pk[1] | 15; else -> pk[j] } : j ∈ 0..1183 })) {
+                    result.'ok(q) -> "ok"
+                    result.'err(x) -> "err"
+                })
+        }
+        result.'err(x) -> fmt.Println("err")
+    }
+    case mlkem.GenerateKey1024() {
+        result.'ok(d) -> {
+            sent = loop n = 0, k = 0 {
+                n >= 20 -> k
+                else -> {
+                    (key, c) = ek4.Encapsulate(dk4.EncapsulationKey(d))
+                    again(n + 1, if opens(dk4.Decapsulate(d, c), key) { k + 1 } else { k })
+                }
+            }
+            fmt.Println(sent)
+        }
+        result.'err(x) -> fmt.Println("err")
+    }
+    fmt.Println(case mlkem.NewDecapsulationKey1024(s[0:63]) { result.'ok(d) -> "ok"; result.'err(x) -> "err" })
+}

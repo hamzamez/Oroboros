@@ -1130,7 +1130,7 @@ func (a *intervals) stmt(s *Stmt) {
 		// lent (cmp on JavaScript, probes-2026-11-19)
 		if !PlantComponentEnsuresIgnored {
 			switch raw, ok := a.tg.Prims[strings.TrimPrefix(s.Name, "#host:")]; {
-			case p.Ensures != nil && len(s.Res) > 1:
+			case p.Ensures != nil && (len(s.Res) > 1 || len(s.Res) == 1 && len(p.Results) <= 1 && !PlantResultsLengthNoFact):
 				a.componentEnsures(p, s.Args, args, s.Res, nil)
 			case strings.HasPrefix(s.Name, "#host:") && ok && raw.Ensures != nil && len(raw.InPlace) > 0:
 				// the host's call of a borrow (threadedCall): the core's
@@ -3581,6 +3581,9 @@ func (a *intervals) componentEnsures(p emit.Prim, vs []V, args []fact, res []V, 
 	}
 	flat(p.Ensures)
 	component := func(t *core.Term) (int, bool) {
+		if t.Kind == core.KName && t.Name == core.ResultName && len(slots) == 1 {
+			return 0, true // one result is the product of one
+		}
 		if t.Kind != core.KName || !strings.HasPrefix(t.Name, core.ResultName+"#") {
 			return 0, false
 		}
@@ -3714,9 +3717,21 @@ func (a *intervals) componentEnsures(p emit.Prim, vs []V, args []fact, res []V, 
 		}
 		rel := emit.CmpOp(c.Op().Name)
 		l, r := c.Args()[0], c.Args()[1]
-		j, ok := component(l)
+		// A COMPONENT'S LENGTH IS BOUNDED AS ITS VALUE IS: `len(c) ⋈ E` is of the set Array(V) what `c ⋈ E` is of ℤ. Only a length
+		// equal to an argument's was read, so a digest's `len(r) == 32` bounded nothing, and a size made of it, len(r) + 32, was refused
+		// as past the word (golibmlkem-2026-12-12). PlantResultsLengthNoFact.
+		ofLen := false
+		side := func(t *core.Term) (int, bool) {
+			ofLen = false
+			if x, is := lenOf(t); is && !PlantResultsLengthNoFact {
+				ofLen = true
+				return component(x)
+			}
+			return component(t)
+		}
+		j, ok := side(l)
 		if !ok {
-			if j, ok = component(r); !ok {
+			if j, ok = side(r); !ok {
 				continue
 			}
 			l, r, rel = r, l, flip(rel)
@@ -3738,11 +3753,23 @@ func (a *intervals) componentEnsures(p emit.Prim, vs []V, args []fact, res []V, 
 			continue
 		}
 		if f, ok := get(j); ok && slots[j].v >= 0 {
-			f.v = meetIV(f.v, b)
+			switch {
+			case !ofLen:
+				f.v = meetIV(f.v, b)
+			case b.nlo && b.phi: // nothing is known of E
+			case f.hasLn:
+				f.ln = meetIV(f.ln, b)
+			default:
+				f.ln, f.hasLn = meetIV(b, rangeIV(0, a.maxLen)), true
+			}
 			put(j, f)
 		}
 	}
 }
+
+// PlantResultsLengthNoFact reads no bound on a result's length but an argument's length, as before
+// (TestAResultsLengthBoundsItsSize).
+var PlantResultsLengthNoFact bool
 
 // PlantCellTop reads what a host wrote in a cell of an `Int` as ⊤: a sum of it with a word
 // is then refused as an operand of no range (TestATableEntersABoxByItsHostType).

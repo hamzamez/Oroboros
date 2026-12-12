@@ -56,7 +56,7 @@ func (x *prover) state(s *Stmt, vs []V) map[string]presburger.Lin {
 	out := map[string]presburger.Lin{}
 	for k, p := range s.Sub[0].Params {
 		switch {
-		case isInt(x.f.Types[p]):
+		case isZ(x.f.Types[p]):
 			out[fmt.Sprintf("v%d", p)] = x.lin(vs[k])
 		case isSized(x.f.Types[p]) && x.lroot(p) == p:
 			out[fmt.Sprintf("n%d", p)] = x.length(vs[k])
@@ -167,7 +167,7 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 	nexts := exitsOf(body, TContinue)
 	var ms []move
 	for k, p := range body.Params {
-		if !isInt(x.f.Types[p]) || k >= len(s.Args) {
+		if !isZ(x.f.Types[p]) || k >= len(s.Args) {
 			continue
 		}
 		m := move{p: x.lin(p), z: x.lin(s.Args[k]), known: true}
@@ -285,7 +285,7 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 	// buffer, which the reducer's refinement layer inferred and this search did not (theoryentry-2026-12-04, `render`).
 	// PlantArmBoundUnproposed.
 	for k, p := range body.Params {
-		if k >= len(s.Args) || !isInt(x.f.Types[p]) || PlantArmBoundUnproposed {
+		if k >= len(s.Args) || !isZ(x.f.Types[p]) || PlantArmBoundUnproposed {
 			continue
 		}
 		z := x.rep(s.Args[k])
@@ -294,7 +294,7 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 			continue
 		}
 		for _, r := range d.Sub {
-			if r.T != TYield || x.nth[z] >= len(r.Args) || !isInt(x.f.Types[r.Args[x.nth[z]]]) {
+			if r.T != TYield || x.nth[z] >= len(r.Args) || !isZ(x.f.Types[r.Args[x.nth[z]]]) {
 				continue
 			}
 			y := x.lin(r.Args[x.nth[z]])
@@ -342,7 +342,7 @@ func (x *prover) sides(v V, depth int, f func(presburger.Lin)) {
 	}
 	switch s.Op {
 	case OEq, ONe, OLt, OLe, OGt, OGe:
-		if isInt(x.f.Types[s.Args[0]]) && isInt(x.f.Types[s.Args[1]]) {
+		if isZ(x.f.Types[s.Args[0]]) && isZ(x.f.Types[s.Args[1]]) {
 			f(x.lin(s.Args[1]).Add(x.lin(s.Args[0]), -1))
 		}
 	case OIf:
@@ -551,7 +551,7 @@ func (x *prover) houdini(open []*Stmt) {
 		x.f.Walk(func(r *Region) {
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
-				if s.Op != OSet || !isInt(x.f.Types[s.Args[2]]) {
+				if s.Op != OSet || !isZ(x.f.Types[s.Args[2]]) {
 					continue
 				}
 				for _, c := range tabs[n:] {

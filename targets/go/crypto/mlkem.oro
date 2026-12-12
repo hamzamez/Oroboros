@@ -1,0 +1,77 @@
+// crypto/mlkem, DECLARED BY HAND, the whole package but its crypto interface. Read off src/crypto/mlkem/mlkem.go and
+// src/crypto/internal/fips140/mlkem in the Go 1.27 toolchain (FIPS 203).
+//
+// THE ALGEBRA. A key encapsulation is two maps over a pair of keys. ENCAPSULATE, from the public one, draws a message m and gives a shared
+// key K and its ciphertext c; DECAPSULATE, from the secret one, is a TOTAL function of the ciphertexts of its length:
+//   - Decapsulate(Encapsulate's c) = its K, the inverse law;
+//   - of any other c it is J(z ‖ c) = SHAKE256(z ‖ c, 32 bytes), z the seed's second half: a key no one sent, and no error, so a sender
+//     learns nothing from a refusal (the Fujisaki–Okamoto transform with implicit rejection). Only a wrong length is an error.
+// A DECAPSULATION KEY is the function of its 64 bytes d ‖ z: NewDecapsulationKey ∘ Bytes = id, and its public key is d's alone. The
+// public key is k polynomials of 256 coefficients in ℤ/3329, each in 12 bits, then the 32 bytes ρ of SHA3-512(d ‖ k) that the matrix is
+// grown from; NewEncapsulationKey refuses a coefficient of 3329 or more, so one polynomial has one encoding.
+// k is 3 for ML-KEM-768 and 4 for ML-KEM-1024.
+//
+// Generate and Encapsulate read the system's randomness, so neither is pure.
+//
+// WHAT IS NOT DECLARED: Encapsulator, EncapsulationKey again at the crypto package's interface.
+module go/crypto/mlkem {
+    use result
+    pub set DecapsulationKey768 = host "*mlkem.DecapsulationKey768"
+    pub set EncapsulationKey768 = host "*mlkem.EncapsulationKey768"
+    pub set DecapsulationKey1024 = host "*mlkem.DecapsulationKey1024"
+    pub set EncapsulationKey1024 = host "*mlkem.EncapsulationKey1024"
+    pub SharedKeySize ∈ set { 32 } = host "mlkem.SharedKeySize" import "crypto/mlkem"
+    pub SeedSize ∈ set { 64 } = host "mlkem.SeedSize" import "crypto/mlkem"
+    pub CiphertextSize768 ∈ set { 1088 } = host "mlkem.CiphertextSize768" import "crypto/mlkem"
+    pub EncapsulationKeySize768 ∈ set { 1184 } = host "mlkem.EncapsulationKeySize768" import "crypto/mlkem"
+    pub fn GenerateKey768() (result.Result(DecapsulationKey768, error)) { host expr "mlkem.GenerateKey768()" import "crypto/mlkem" }
+    pub fn NewDecapsulationKey768(seed ∈ Array(0..255)) (result.Result(DecapsulationKey768, error)) pure ensure seed' ↦ _ {
+        host expr "mlkem.NewDecapsulationKey768(${seed})" import "crypto/mlkem"
+    }
+    pub fn NewEncapsulationKey768(encapsulationKey ∈ Array(0..255)) (result.Result(EncapsulationKey768, error)) pure ensure encapsulationKey' ↦ _ {
+        host expr "mlkem.NewEncapsulationKey768(${encapsulationKey})" import "crypto/mlkem"
+    }
+    module DecapsulationKey768 {
+        use result
+        // the seed d ‖ z
+        pub fn Bytes(self ∈ DecapsulationKey768) (r ∈ Array(0..255)) pure ensure len(r) == 64 && r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn Decapsulate(self ∈ DecapsulationKey768, ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) pure
+                ensure ciphertext' ↦ _ && r ↦ _ {
+            host expr "${self}.Decapsulate(${ciphertext})"
+        }
+        pub fn EncapsulationKey(self ∈ DecapsulationKey768) (EncapsulationKey768) pure { host expr "${self}.EncapsulationKey()" }
+    }
+    module EncapsulationKey768 {
+        pub fn Bytes(self ∈ EncapsulationKey768) (r ∈ Array(0..255)) pure ensure len(r) == 1184 && r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn Encapsulate(self ∈ EncapsulationKey768) (sharedKey ∈ Array(0..255), ciphertext ∈ Array(0..255))
+                ensure len(sharedKey) == 32 && len(ciphertext) == 1088 && sharedKey ↦ _ && ciphertext ↦ _ {
+            host expr "${self}.Encapsulate()"
+        }
+    }
+    pub CiphertextSize1024 ∈ set { 1568 } = host "mlkem.CiphertextSize1024" import "crypto/mlkem"
+    pub EncapsulationKeySize1024 ∈ set { 1568 } = host "mlkem.EncapsulationKeySize1024" import "crypto/mlkem"
+    pub fn GenerateKey1024() (result.Result(DecapsulationKey1024, error)) { host expr "mlkem.GenerateKey1024()" import "crypto/mlkem" }
+    pub fn NewDecapsulationKey1024(seed ∈ Array(0..255)) (result.Result(DecapsulationKey1024, error)) pure ensure seed' ↦ _ {
+        host expr "mlkem.NewDecapsulationKey1024(${seed})" import "crypto/mlkem"
+    }
+    pub fn NewEncapsulationKey1024(encapsulationKey ∈ Array(0..255)) (result.Result(EncapsulationKey1024, error)) pure ensure encapsulationKey' ↦ _ {
+        host expr "mlkem.NewEncapsulationKey1024(${encapsulationKey})" import "crypto/mlkem"
+    }
+    module DecapsulationKey1024 {
+        use result
+        // the seed d ‖ z
+        pub fn Bytes(self ∈ DecapsulationKey1024) (r ∈ Array(0..255)) pure ensure len(r) == 64 && r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn Decapsulate(self ∈ DecapsulationKey1024, ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) pure
+                ensure ciphertext' ↦ _ && r ↦ _ {
+            host expr "${self}.Decapsulate(${ciphertext})"
+        }
+        pub fn EncapsulationKey(self ∈ DecapsulationKey1024) (EncapsulationKey1024) pure { host expr "${self}.EncapsulationKey()" }
+    }
+    module EncapsulationKey1024 {
+        pub fn Bytes(self ∈ EncapsulationKey1024) (r ∈ Array(0..255)) pure ensure len(r) == 1568 && r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn Encapsulate(self ∈ EncapsulationKey1024) (sharedKey ∈ Array(0..255), ciphertext ∈ Array(0..255))
+                ensure len(sharedKey) == 32 && len(ciphertext) == 1568 && sharedKey ↦ _ && ciphertext ↦ _ {
+            host expr "${self}.Encapsulate()"
+        }
+    }
+}

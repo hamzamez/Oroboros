@@ -1,0 +1,101 @@
+// ACCEPTANCE: mime/multipart, declared BY HAND (targets/go/mime/multipart.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is multipartReference in golib_test.go.
+//
+//   bytes     two fields and a file, written here from the format's definition, are the message Go writes
+//   inverse   each part read back, its name, its file's name and its content, in order, and then the end
+//   code      what a content that holds the delimiter reads back as, beside contents that almost hold it
+//   boundary  the set of boundaries: what SetBoundary takes, and what it refuses
+use go
+use go/mime/multipart as mp
+use go/mime/multipart/Writer as mw
+use go/mime/multipart/Reader as mr
+use go/mime/multipart/Part as pt
+use go/io
+use go/io/Writer as iw
+use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+use result
+
+// a field of the message as the format writes it, after the delimiter's end
+fn field(name ∈ String, value ∈ String) (String) {
+    "\r\nContent-Disposition: form-data; name=\"" ++ name ++ "\"\r\n\r\n" ++ value
+}
+
+fn file(name ∈ String, as ∈ String, value ∈ String) (String) {
+    "\r\nContent-Disposition: form-data; name=\"" ++ name ++ "\"; filename=\"" ++ as ++ "\"\r\nContent-Type: application/octet-stream\r\n\r\n" ++ value
+}
+
+fn say(r) { case r { result.'ok(u) -> "ok"; result.'err(e) -> "err" } }
+
+// the next part is this one
+fn next(r ∈ mp.Reader, name ∈ go.bytestring, as ∈ go.bytestring, value ∈ String) (Bool) {
+    case mr.NextPart(r) {
+        result.'ok(p) -> {
+            same = go.`==`(pt.FormName(p), name) && go.`==`(pt.FileName(p), as)
+            (got, e) = io.ReadAll(p)
+            case e { result.'ok(u) -> same && bytes.Equal(got, utf8_encode(value)); result.'err(x) -> false }
+        }
+        result.'err(e) -> false
+    }
+}
+
+fn end(r ∈ mp.Reader) (String) {
+    case mr.NextPart(r) { result.'ok(p) -> "part"; result.'err(e) -> if go.`==`(e, io.EOF()) { "EOF" } else { "err" } }
+}
+
+// a content written as one field, then another field: is each read back, and how does the message end
+fn trip(value ∈ String) {
+    s = bytes.NewBufferString("")
+    w = mp.NewWriter(s)
+    ignore(mw.SetBoundary(w, "B"))
+    ignore(mw.WriteField(w, "a", value))
+    ignore(mw.WriteField(w, "b", "z"))
+    ignore(mw.Close(w))
+    r = mp.NewReader(s, "B")
+    one = next(r, "a", "", value)
+    two = next(r, "b", "", "z")
+    fmt.Println(one, two, end(r))
+}
+
+// SetBoundary's answer, and the type it gives
+fn bound(b ∈ go.bytestring) {
+    w = mp.NewWriter(bytes.NewBufferString(""))
+    fmt.Println(say(mw.SetBoundary(w, b)), go.`==`(mw.Boundary(w), b))
+}
+
+export fn main() {
+    // bytes
+    s = bytes.NewBufferString("")
+    w = mp.NewWriter(s)
+    fmt.Println(say(mw.SetBoundary(w, "next part")), mw.FormDataContentType(w))
+    fmt.Println(say(mw.WriteField(w, "title", "a message")), say(mw.SetBoundary(w, "late")))
+    case mw.CreateFormFile(w, "doc", "notes.txt") {
+        result.'ok(f) -> { (n, e) = iw.Write(f, utf8_encode("two\r\nlines\r\n")); fmt.Println(n, say(e)) }
+        result.'err(e) -> fmt.Println("err")
+    }
+    fmt.Println(say(mw.WriteField(w, "empty", "")), say(mw.Close(w)))
+    want = "--next part" ++ field("title", "a message") ++ "\r\n--next part" ++ file("doc", "notes.txt", "two\r\nlines\r\n") ++ "\r\n--next part" ++
+        field("empty", "") ++ "\r\n--next part--\r\n"
+    fmt.Println(bytes.Equal(buf.Bytes(s), utf8_encode(want)), len(buf.Bytes(s)))
+    // inverse
+    r = mp.NewReader(s, "next part")
+    fmt.Println(next(r, "title", "", "a message"), next(r, "doc", "notes.txt", "two\r\nlines\r\n"), next(r, "empty", "", ""), end(r))
+    // code
+    trip("x--B\r\ny")
+    trip("x\r\n--By")
+    trip("x\r\n--C\r\ny")
+    trip("x\r\n--B\r\ny")
+    trip("x\r\n--B--\r\ny")
+    trip("--B\r\ny")
+    trip("x\r\n--B")
+    // boundary
+    bound("aZ09'()+_,-./:=?")
+    bound("in side")
+    bound("ends ")
+    bound("")
+    bound("a;b")
+    bound("0123456789012345678901234567890123456789012345678901234567890123456789")
+    bound("01234567890123456789012345678901234567890123456789012345678901234567890")
+}

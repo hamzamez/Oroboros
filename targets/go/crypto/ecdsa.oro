@@ -1,0 +1,48 @@
+// crypto/ecdsa, DECLARED BY HAND, in part. Read off src/crypto/ecdsa (ecdsa.go, ecdsa_legacy.go) in the Go 1.27 toolchain (FIPS 186-5).
+//
+// THE ALGEBRA. Over elliptic's cyclic group E of order N, a private key is a scalar d and its public key the point Q = d·G. With e the
+// digest's leftmost bits as an integer, a signature of e is a pair (r, s) in [1, N)² such that
+//   r = x((e·s⁻¹)·G + (r·s⁻¹)·Q) mod N,    x a point's first coordinate,
+// a relation: Sign draws k and gives r = x(k·G), s = k⁻¹(e + r·d), one of many for a digest, and Verify is the relation's characteristic
+// function. Since x(−P) = x(P), (r, s) is in it iff (r, N − s) is: a signature can be changed into another of the same digest without the
+// key, so it names no message uniquely. Only s is inverted, so it is in no signature that s is 0.
+//
+// Sign and SignASN1 read randomness, so neither is pure; Verify and the encodings are.
+//
+// WHAT IS NOT DECLARED: Equal, Public and PrivateKey.Sign (the crypto package's interfaces), the keys' embedded Curve and their raw
+// coordinates X, Y and D (Go deprecates them for Bytes), ECDH.
+module go/crypto/ecdsa {
+    use result
+    pub set PublicKey = host "*ecdsa.PublicKey"
+    pub set PrivateKey = host "*ecdsa.PrivateKey"
+    pub fn GenerateKey(c ∈ `go/crypto/elliptic`.Curve, r ∈ `go/io`.Reader) (result.Result(PrivateKey, error)) { host expr "ecdsa.GenerateKey(${c}, ${r})" import "crypto/ecdsa" }
+    // the scalar's key, its bytes as many as N's, big-endian; refused out of [1, N)
+    pub fn ParseRawPrivateKey(curve ∈ `go/crypto/elliptic`.Curve, data ∈ Array(0..255)) (result.Result(PrivateKey, error)) pure ensure data' ↦ _ {
+        host expr "ecdsa.ParseRawPrivateKey(${curve}, ${data})" import "crypto/ecdsa"
+    }
+    // the point's key, 4 ‖ x ‖ y; refused where it is not on the curve
+    pub fn ParseUncompressedPublicKey(curve ∈ `go/crypto/elliptic`.Curve, data ∈ Array(0..255)) (result.Result(PublicKey, error)) pure ensure data' ↦ _ {
+        host expr "ecdsa.ParseUncompressedPublicKey(${curve}, ${data})" import "crypto/ecdsa"
+    }
+    pub fn Sign(rand ∈ `go/io`.Reader, priv ∈ PrivateKey, hash ∈ Array(0..255)) (r ∈ big, s ∈ big, e ∈ result.Result((), error)) ensure hash' == hash && hash' ↦ _ {
+        host expr "ecdsa.Sign(${rand}, ${priv}, ${hash})" import "crypto/ecdsa"
+    }
+    pub fn Verify(pub_ ∈ PublicKey, hash ∈ Array(0..255), r ∈ big, s ∈ big) (Bool) pure ensure hash' ↦ _ { host expr "ecdsa.Verify(${pub_}, ${hash}, ${r}, ${s})" import "crypto/ecdsa" }
+    // (r, s) as ASN.1's SEQUENCE { INTEGER, INTEGER }
+    pub fn SignASN1(rand ∈ `go/io`.Reader, priv ∈ PrivateKey, hash ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure hash' == hash && hash' ↦ _ {
+        host expr "ecdsa.SignASN1(${rand}, ${priv}, ${hash})" import "crypto/ecdsa"
+    }
+    pub fn VerifyASN1(pub_ ∈ PublicKey, hash ∈ Array(0..255), sig ∈ Array(0..255)) (Bool) pure ensure hash' ↦ _ && sig' ↦ _ {
+        host expr "ecdsa.VerifyASN1(${pub_}, ${hash}, ${sig})" import "crypto/ecdsa"
+    }
+    module PublicKey {
+        use result
+        pub fn Bytes(self ∈ PublicKey) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto/ecdsa" }
+    }
+    module PrivateKey {
+        use result
+        pub fn Bytes(self ∈ PrivateKey) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto/ecdsa" }
+        // d·G: the struct's embedded public key, its address
+        pub fn PublicKey(self ∈ PrivateKey) (`go/crypto/ecdsa`.PublicKey) pure { host expr "&${self}.PublicKey" import "crypto/ecdsa" }
+    }
+}

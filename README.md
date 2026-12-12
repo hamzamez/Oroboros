@@ -178,7 +178,16 @@ ended, is in the assessments in [docs/](docs/). The order is the algebra's depen
 7. ~~The specification in J~~ done 2026-12-12: every example of `docs/spec`'s live documents read by the compiler, and compiled where it is a
    program. Writing them found two wrong programs, fixed ([sumclaims](gauntlet/results/sumclaims-2026-12-12.md)).
 
-Then the Go packages resume, each by a program that states the package's algebra as laws against Go.
+Next, set 2026-12-12, in the order each rests on the one before, each with the program that needs it written first:
+
+1. A set described by a condition (`set { x ∈ S : φ }`) inside a tuple, a record, a variant or a table: a sudoku.
+2. A set made by a formula, `set { e : x ∈ S }`: the sets of doubles and decimals, written in the library.
+3. `spec` and `lemma`, proofs by induction: a table's sum, then Horner's rule.
+4. The sort's guarantee, its comparison's laws proven.
+5. A claim over a range, run as a loop under `-checked`.
+6. A pointer Windows keeps: TinyRetroPad's find and replace.
+
+The Go packages go on between them, each by a program that states the package's algebra as laws against Go.
 
 ## Try it
 

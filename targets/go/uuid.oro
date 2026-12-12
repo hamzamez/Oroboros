@@ -1,0 +1,33 @@
+// uuid, DECLARED BY HAND, the whole package but its encoding interfaces. Read off src/uuid/uuid.go in the Go 1.27 toolchain (RFC 9562).
+//
+// THE ALGEBRA. A UUID is an element of B¹⁶, sixteen bytes, the integers below 2¹²⁸ by their big-endian digits: UUIDOf and Bytes are the
+// bijection with the tables of length 16, each the other's inverse, as netip's AddrFrom4 and As4 are. On it
+//   - STRING is a section, its 32 digits lower case and four dashes at 8, 13, 18 and 23, and PARSE its retraction, Parse ∘ String = id. Parse
+//     reads three more spellings of the same UUID, braced, as a URN and bare, the digits in either case, so String ∘ Parse is the idempotent
+//     that gives a spelling's normal form; any other text fails;
+//   - COMPARE is the lexicographic order on B¹⁶, which is the integers' order, total, NIL its least element and MAX its greatest. The digits
+//     and then the letters ascend as their codes do, and the dashes stand at fixed places, so String is monotone: the order on the
+//     spellings is the order on the UUIDs;
+//   - a generated one holds its VERSION in the high half of byte 6 and its VARIANT, 2, in the top two bits of byte 8: two residues, which
+//     leave 122 bits random at version 4. At version 7 the first 48 bits are the time, and the calls' answers ascend.
+//
+// New, NewV4 and NewV7 read the system's randomness and its clock, so none is pure.
+//
+// WHAT IS NOT DECLARED: MarshalText, AppendText and UnmarshalText, String and Parse again over bytes, for Go's encoding interfaces; and
+// MustParse, which panics where Parse answers its error (a program writes expect).
+module go/uuid {
+    use result
+    pub set UUID = host "uuid.UUID"
+    pub fn UUIDOf(b ∈ Array(0..255)) (UUID) pure where len(b) == 16 { host expr "uuid.UUID(${b})" import "uuid" }
+    pub fn Parse(s ∈ bytestring) (result.Result(UUID, error)) pure { host expr "uuid.Parse(${s})" import "uuid" }
+    pub fn Nil() (UUID) pure { host expr "uuid.Nil()" import "uuid" }
+    pub fn Max() (UUID) pure { host expr "uuid.Max()" import "uuid" }
+    pub fn New() (UUID) { host expr "uuid.New()" import "uuid" }
+    pub fn NewV4() (UUID) { host expr "uuid.NewV4()" import "uuid" }
+    pub fn NewV7() (UUID) { host expr "uuid.NewV7()" import "uuid" }
+    module UUID {
+        pub fn Bytes(self ∈ UUID) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "[16]byte(${self})" import "uuid" }
+        pub fn String(self ∈ UUID) (bytestring) pure { host expr "${self}.String()" import "uuid" }
+        pub fn Compare(self ∈ UUID, v ∈ UUID) (-1..1) pure { host expr "${self}.Compare(${v})" import "uuid" }
+    }
+}

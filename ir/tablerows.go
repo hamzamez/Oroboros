@@ -121,7 +121,7 @@ func (x *prover) rowCands(s *Stmt, root func(V) V) []*cand {
 	// the loop's state variables, and which move by exactly one on every way back
 	stateVar := map[string]int{}
 	for k, p := range body.Params {
-		if isInt(x.f.Types[p]) && k < len(s.Args) {
+		if isZ(x.f.Types[p]) && k < len(s.Args) {
 			stateVar[fmt.Sprintf("v%d", p)] = k
 		}
 	}
@@ -151,7 +151,7 @@ func (x *prover) rowCands(s *Stmt, root func(V) V) []*cand {
 		for _, st := range x.way(conts[0], len(conts[0].Stmts), body) {
 			for i := 0; i < st.at && i < len(st.r.Stmts); i++ {
 				t := &st.r.Stmts[i]
-				if t.Op != OSet || root(t.Args[0]) != root(p) || !isInt(x.f.Types[t.Args[2]]) {
+				if t.Op != OSet || root(t.Args[0]) != root(p) || !isZ(x.f.Types[t.Args[2]]) {
 					continue
 				}
 				idx := x.lin(t.Args[1])

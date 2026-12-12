@@ -1,0 +1,63 @@
+// ACCEPTANCE: image/color/palette, declared BY HAND (targets/go/image/color/palette.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is paletteReference in golib_test.go.
+//
+//   definition  each of WebSafe's 216 colours and Plan9's 256 is the one its formula gives at its index
+//   product     the nearest colour of WebSafe is the nearest multiple of 51 at each channel, over 16³ colours
+//   retraction  each colour of either is its own nearest, at its own index
+use go
+use go/image/color
+use go/image/color/RGBA as rgba
+use go/image/color/Color as col
+use go/image/color/Palette as pal
+use go/image/color/palette
+use go/fmt
+
+fn max3(a ∈ 0..3, b ∈ 0..3, c ∈ 0..3) (0..3) { m = if a > b { a } else { b }; if m > c { m } else { c } }
+
+// WebSafe's n-th colour
+fn web(n ∈ 0..215) { rgba.new(51 * (n / 36), 51 * (n / 6 % 6), 51 * (n % 6), 255) }
+
+// Plan9's n-th: its shade and its hue read off its index, then the cube's point scaled
+fn plan(n ∈ 0..255) {
+    (r, v) = (n / 64, n / 16 % 4)
+    j = (n % 16 - v + r + 16) % 16
+    (g, b) = (j / 4, j % 4)
+    d = max3(r, g, b)
+    if d == 0 { rgba.new(17 * v, 17 * v, 17 * v, 255) } else {
+        top = 17 * (4 * d + v)
+        rgba.new(r * top / d % 256, g * top / d % 256, b * top / d % 256, 255)
+    }
+}
+
+fn alike(c ∈ color.Color, d ∈ color.RGBA) (Bool) {
+    (r, g, b, a) = col.RGBA(c)
+    (s, h, e, z) = rgba.RGBA(d)
+    r == s && g == h && b == e && a == z
+}
+
+fn near(x ∈ 0..255) (0..5) { (x + 25) / 51 }
+
+export fn main() {
+    w = palette.WebSafe()
+    p = palette.Plan9()
+    (wp, pp) = (color.PaletteOf(w), color.PaletteOf(p))
+    (ws, wr) = loop n = 0, k = 0, i = 0 {
+        n >= len(w) || n > 215 -> (k, i)
+        else -> again(n + 1, if alike(w[n], web(n)) { k + 1 } else { k }, if pal.Index(wp, w[n]) == n { i + 1 } else { i })
+    }
+    (ps, pr) = loop n = 0, k = 0, i = 0 {
+        n >= len(p) || n > 255 -> (k, i)
+        else -> again(n + 1, if alike(p[n], plan(n)) { k + 1 } else { k }, if pal.Index(pp, p[n]) == n { i + 1 } else { i })
+    }
+    fmt.Println(len(w), ws, len(p), ps)
+    fmt.Println(wr, pr)
+    hits = loop n = 0, k = 0 {
+        n >= 4096 -> k
+        else -> {
+            (r, g, b) = (n / 256 * 17, n / 16 % 16 * 17, n % 16 * 17)
+            again(n + 1, if pal.Index(wp, rgba.new(r, g, b, 255)) == 36 * near(r) + 6 * near(g) + near(b) { k + 1 } else { k })
+        }
+    }
+    fmt.Println(hits)
+}

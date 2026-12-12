@@ -565,7 +565,7 @@ func (x *prover) names(vs []V) string {
 }
 
 func (x *prover) valueName(v V) string {
-	if isInt(x.f.Types[v]) {
+	if isZ(x.f.Types[v]) {
 		return x.lin(v).String()
 	}
 	v = x.rep(v)
@@ -615,6 +615,15 @@ var PlantSymbolNoCodomain bool
 func isInt(t string) bool {
 	return strings.HasPrefix(t, "int") || t == core.U64Type && !PlantU64NoInteger
 }
+
+// isZ says a value of type t is an integer to the logic, whatever will hold it: isInt's, and a host's integer of any size, typed `big` (ADR
+// 0219: the host's integers and the language's are one set). Read as no integer, `p > 0` of `bi.SetBytes(b)` was a proposition of its own, and
+// a call under that very guard was refused its `where p > 0` (golibecdsa-2026-12-12). A pass that chooses what holds a value asks isInt.
+// PlantBigNoInteger.
+func isZ(t string) bool { return isInt(t) || t == core.BigType && !PlantBigNoInteger }
+
+// PlantBigNoInteger reads a host's integer of any size as no integer in a claim, as before (TestAHostsBigIsAnIntegerToTheLogic).
+var PlantBigNoInteger bool
 
 // PlantConditionByTouch takes a region's condition only where it touches what the goal is of (TestALoopsCountIsReadThroughItsJoin).
 var PlantConditionByTouch bool
@@ -908,7 +917,7 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				return presburger.Or()
 			}
 		case OEq, ONe, OLt, OLe, OGt, OGe:
-			if isInt(x.f.Types[s.Args[0]]) && isInt(x.f.Types[s.Args[1]]) {
+			if isZ(x.f.Types[s.Args[0]]) && isZ(x.f.Types[s.Args[1]]) {
 				return compare(relName(s.Op), x.lin(s.Args[0]), x.lin(s.Args[1]))
 			}
 			if x.f.Types[s.Args[0]] == "bool" && (s.Op == OEq || s.Op == ONe) && depth < 6 {
@@ -1007,7 +1016,7 @@ func (x *prover) say(r *Region) {
 		switch {
 		case p.Len:
 			l = x.length(p.Of)
-		case isInt(x.f.Types[p.Of]):
+		case isZ(x.f.Types[p.Of]):
 			l = x.lin(p.Of)
 			for _, f := range boundsOf(x.fact(p.V).v, l) {
 				add(-1, false, f)
@@ -1015,7 +1024,7 @@ func (x *prover) say(r *Region) {
 		default:
 			continue
 		}
-		if p.Other < 0 || !isInt(x.f.Types[p.Other]) {
+		if p.Other < 0 || !isZ(x.f.Types[p.Other]) {
 			continue
 		}
 		add(-1, p.Rel == "ne", compare(p.Rel, l, x.lin(p.Other)))
@@ -1036,7 +1045,7 @@ func (x *prover) say(r *Region) {
 	for i := range r.Stmts {
 		s := &r.Stmts[i]
 		for _, v := range s.Res {
-			if !isInt(x.f.Types[v]) {
+			if !isZ(x.f.Types[v]) {
 				continue
 			}
 			switch s.Op {
@@ -1054,7 +1063,7 @@ func (x *prover) say(r *Region) {
 				add(i, true, x.truthOf(s.Args[0]))
 			}
 		case s.Op == OThe:
-			if lo, hi, ok := core.RangeEnds(s.Type); ok && isInt(x.f.Types[s.Res[0]]) {
+			if lo, hi, ok := core.RangeEnds(s.Type); ok && isZ(x.f.Types[s.Res[0]]) {
 				l := x.lin(s.Args[0])
 				if lo != nil {
 					add(i, false, presburger.Ge(l.Add(presburger.ConstBig(lo), -1)))
@@ -1392,7 +1401,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 					continue
 				}
 				switch {
-				case isInt(x.f.Types[v]):
+				case isZ(x.f.Types[v]):
 					q.add(presburger.EqF(x.atomOf(v).Add(x.lin(r.Args[k]), -1)))
 				case isSized(x.f.Types[v]) && x.lroot(v) == v:
 					q.add(presburger.EqF(x.length(v).Add(x.length(r.Args[k]), -1)))
@@ -1630,7 +1639,7 @@ func (x *prover) same(rel string, l, r *Expr, args []V, env map[string]presburge
 		return ""
 	}
 	a, b := sort(l), sort(r)
-	if a == "" && b == "" || (isInt(a) || a == "") && (isInt(b) || b == "") || rel != "eq" && rel != "ne" {
+	if a == "" && b == "" || (isZ(a) || a == "") && (isZ(b) || b == "") || rel != "eq" && rel != "ne" {
 		return nil
 	}
 	var f *presburger.Formula
@@ -2324,7 +2333,7 @@ func x_(q *query, s *Stmt) *Region { return q.x.home[s.Res[0]] }
 
 // byFact is a comparison of a value with a constant, where the intervals say it.
 func (x *prover) byFact(p *Prop, args []V) bool {
-	if p.K != PCmp || p.L.K != EArg || p.R.K != EConst || !isInt(x.f.Types[args[p.L.I]]) {
+	if p.K != PCmp || p.L.K != EArg || p.R.K != EConst || !isZ(x.f.Types[args[p.L.I]]) {
 		return false
 	}
 	i := x.fact(args[p.L.I]).v

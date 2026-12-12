@@ -782,6 +782,11 @@ func acceptance() map[string]accept {
 		"netip":           {host: "go", target: "go", layer: "tg", flags: checked, want: netipReference()},
 		"zip":             {host: "go", target: "go", layer: "tg", flags: checked, want: zipReference()},
 		"tar":             {host: "go", target: "go", layer: "tg", flags: checked, want: tarReference()},
+		"ecdsa":           {host: "go", target: "go", layer: "tg", flags: checked, want: ecdsaReference()},
+		"mlkem":           {host: "go", target: "go", layer: "tg", flags: checked, want: mlkemReference()},
+		"palette":         {host: "go", target: "go", layer: "tg", flags: checked, want: paletteReference()},
+		"multipart":       {host: "go", target: "go", layer: "tg", flags: checked, want: multipartReference()},
+		"uuid":            {host: "go", target: "go", layer: "tg", flags: checked, want: uuidReference()},
 		"ed25519":         {host: "go", target: "go", layer: "tg", flags: checked, want: ed25519Reference()},
 		"ecdh":            {host: "go", target: "go", layer: "tg", flags: checked, want: ecdhReference()},
 		"hkdf":            {host: "go", target: "go", layer: "tg", flags: checked, want: hkdfReference()},
@@ -1638,6 +1643,26 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader"}, nil, true, map[string]string{
 		"go/archive/zip/Reader.Comment": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
+	{"go", "targets/go", "uuid.oro", []string{"go/uuid", "go/uuid/UUID"}, nil, true, map[string]string{
+		"go/uuid.UUIDOf":     "Go's conversion uuid.UUID(b) of sixteen bytes, total where len(b) == 16; the survey generates no conversion",
+		"go/uuid/UUID.Bytes": "Go's conversion [16]byte(u), the type's underlying array; the survey generates no conversion",
+	}, nil, nil},
+	{"go", "targets/go", "mime/multipart.oro", []string{"go/mime/multipart", "go/mime/multipart/Writer", "go/mime/multipart/Reader", "go/mime/multipart/Part"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "image/color/palette.oro", []string{"go/image/color/palette"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/mlkem.oro", []string{"go/crypto/mlkem", "go/crypto/mlkem/DecapsulationKey768", "go/crypto/mlkem/EncapsulationKey768", "go/crypto/mlkem/DecapsulationKey1024", "go/crypto/mlkem/EncapsulationKey1024"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "crypto/elliptic.oro", []string{"go/crypto/elliptic", "go/crypto/elliptic/Curve", "go/crypto/elliptic/CurveParams"}, nil, true, map[string]string{
+		"go/crypto/elliptic/Curve":               "Params alone of the interface's six methods, the others deprecated; the survey generates none of an interface whose methods it cannot spell whole",
+		"go/crypto/elliptic/CurveParams.P":       "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/elliptic/CurveParams.N":       "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/elliptic/CurveParams.B":       "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/elliptic/CurveParams.Gx":      "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/elliptic/CurveParams.Gy":      "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/elliptic/CurveParams.BitSize": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/elliptic/CurveParams.Name":    "a field read, the struct's projection; the survey generates its literal, not its projections",
+	}, nil, nil},
+	{"go", "targets/go", "crypto/ecdsa.oro", []string{"go/crypto/ecdsa", "go/crypto/ecdsa/PublicKey", "go/crypto/ecdsa/PrivateKey"}, nil, true, map[string]string{
+		"go/crypto/ecdsa/PrivateKey.PublicKey": "a field read, &priv.PublicKey, the embedded public key's address; the survey generates no projection of an embedded struct",
+	}, nil, nil},
 	{"go", "targets/go", "archive/tar.oro", []string{"go/archive/tar", "go/archive/tar/Header", "go/archive/tar/Writer", "go/archive/tar/Reader"}, nil, true, map[string]string{
 		"go/archive/tar.HeaderOf":    "a regular file's header, &tar.Header{Name, Mode, Size}: the struct's literal at three of its fields, by the language's names; the survey generates it at all of them",
 		"go/archive/tar/Header.Name": "a field read, the struct's projection; the survey generates its literal, not its projections",
@@ -2250,7 +2275,13 @@ func TestHandDeclarationsAgreeWithTheHost(t *testing.T) {
 		}
 		t.Run(name, func(t *testing.T) {
 			s := surveyOf(t, h.host)
-			hostTg, err := emit.LoadTarget(filepath.Join(s.runs[0].emit, h.generated))
+			// A PACKAGE OF VARIABLES ALONE, image/color/palette, has no file of the survey's, which generates no variable: each
+			// name is checked against Go's manifest (agreeVariable), and the survey's io stands for what else the host is.
+			generated, variables := h.generated, len(h.modules) == 1 && packageOfVariables(h.modules[0])
+			if variables {
+				generated = "io.oro"
+			}
+			hostTg, err := emit.LoadTarget(filepath.Join(s.runs[0].emit, generated))
 			if err != nil {
 				t.Fatalf("the %s survey's %s: %v", h.host, h.generated, err)
 			}
@@ -2274,7 +2305,7 @@ func TestHandDeclarationsAgreeWithTheHost(t *testing.T) {
 					}
 					continue
 				}
-				if len(host) == 0 {
+				if len(host) == 0 && !variables {
 					t.Fatalf("the survey declares nothing in %s, so nothing is checked", module)
 				}
 				for n := range h.exempt {
@@ -2553,6 +2584,68 @@ func (h handEntry) judgeSpreads(word core.Word, module string, hand, host map[st
 		out = append(out, e)
 	}
 	return append(out, extra...)
+}
+
+// packageOfVariables is whether all Go's manifest lists of a package is variables, one at least.
+func packageOfVariables(module string) bool {
+	n := 0
+	for v := range manifestVars() {
+		if strings.HasPrefix(v, module+".") {
+			n++
+		}
+	}
+	for c := range manifestConsts() {
+		if strings.HasPrefix(c, module+".") {
+			return false
+		}
+	}
+	return n > 0 && !manifestDeclares(module)
+}
+
+// manifestDeclares is whether the manifest lists a function or a type of a package.
+func manifestDeclares(module string) bool {
+	manifestDeclOnce.Do(func() {
+		manifestDecl = map[string]bool{}
+		out, err := exec.Command("go", "env", "GOROOT").Output()
+		if err != nil {
+			return
+		}
+		files, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(out)), "api", "go*.txt"))
+		re := regexp.MustCompile(`(?m)^pkg ([a-z0-9/]+), (?:func|type|method) `)
+		for _, f := range files {
+			b, _ := os.ReadFile(f)
+			for _, m := range re.FindAllStringSubmatch(string(b), -1) {
+				manifestDecl["go/"+m[1]] = true
+			}
+		}
+	})
+	return manifestDecl[module]
+}
+
+var (
+	manifestDeclOnce sync.Once
+	manifestDecl     map[string]bool
+)
+
+// TestAPackageOfVariablesIsChecked: image/color/palette alone, its declarations as written passing, and one of another type caught.
+func TestAPackageOfVariablesIsChecked(t *testing.T) {
+	for m, want := range map[string]bool{"go/image/color/palette": true, "go/io": false, "go/unicode": false, "go/nowhere": false} {
+		if packageOfVariables(m) != want {
+			t.Errorf("packageOfVariables(%s) is %v", m, !want)
+		}
+	}
+	const m = "go/image/color/palette"
+	ty := manifestVars()[m+".WebSafe"]
+	good := emit.Prim{Form: "palette.WebSafe", Result: goToHandIn("palette", ty)}
+	same := func(s string) string { return s }
+	if err := agreeVariable(m, "WebSafe", good, ty, same); err != nil {
+		t.Errorf("WebSafe as declared: %v", err)
+	}
+	for _, bad := range []emit.Prim{{Form: "palette.Plan9", Result: good.Result}, {Form: good.Form, Result: "string"}} {
+		if err := agreeVariable(m, "WebSafe", bad, ty, same); err == nil {
+			t.Errorf("WebSafe declared as %q of %q: want it caught", bad.Form, bad.Result)
+		}
+	}
 }
 
 // agreeVariable checks a hand declaration of a package variable: no arguments,

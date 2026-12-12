@@ -8,12 +8,14 @@
 // longer texts"), so no length is claimed but the bound the 128 bits give: the alphabet is ASCII, a byte a character, and
 // 26 ≤ len(utf8_encode(s)).
 //
-// WHAT IS NOT DECLARED: Int and Prime, whose integers are *big.Int, the rung above the word as a host type (not declared as
-// a package), and Reader, a package variable no program has asked for.
+// WHAT IS NOT DECLARED: Int and Prime, whose integers are *big.Int, the rung above the word (math/big), until a program
+// needs them.
 module go/crypto/rand {
     use result
     pub fn Read(b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(b) && len(b') == len(b) {
         host expr "rand.Read(${b})" import "crypto/rand"
     }
+    // the source itself, what crypto/ecdsa draws its nonce from: a package variable, which a program does not write
+    pub fn Reader() (`go/io`.Reader) pure { host expr "rand.Reader" import "crypto/rand" }
     pub fn Text() (s ∈ String) ensure len(utf8_encode(s)) >= 26 { host expr "rand.Text()" import "crypto/rand" }
 }

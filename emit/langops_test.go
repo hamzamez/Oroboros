@@ -165,17 +165,18 @@ func TestTheBitOperationsAreTheLanguagesOnEveryTarget(t *testing.T) {
 	// word, where only the split is (integers.md §0b, pairsel-2026-11-21)
 	windows := map[string][2]int64{"": {-1 << 31, 1<<31 - 1}, "-u32": {0, 1<<32 - 1}, "-s53": {-(1<<53 - 1), 1<<53 - 1}}
 	for _, op := range []string{"&", "|", "⊕"} {
-		rs := js.Realize[op]
+		rs, _, _ := js.RealizedNames(op)
 		if len(rs) != 3 {
-			t.Errorf("js: %q has realizations %v, want the S₃₂, the U₃₂ and the whole word's", op, rs)
+			t.Errorf("js: %q has realizations %v, want the whole word's, the S₃₂ and the U₃₂", op, rs)
 			continue
 		}
+		// THE FIRST HOLDS ON THE WHOLE WORD (ADR 0088 item 4), the later ones in
+		// their windows (ADR 0225)
 		for i, name := range rs {
-			suffix := ""
-			if i > 0 {
-				suffix = rs[i][len(rs[0]):]
+			w := windows[name[len(rs[1]):]]
+			if whole := windows["-s53"]; (i == 0) != (w == whole) {
+				t.Errorf("js: %q's realization %d is %s, and the first alone holds on the whole word", op, i+1, name)
 			}
-			w := windows[suffix]
 			lo, hi, ok := core.IntRange(js.Prims[name].Result)
 			// A REALIZATION DECLARED OVER THE WHOLE WORD would let the IR pick it
 			// for a 40-bit and, and V8 would truncate it: the planted fault this

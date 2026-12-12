@@ -1,0 +1,63 @@
+// JAVASCRIPT'S REALIZATIONS (ADR 0088; plan item 5, realize-research): how each name of the language is computed on this
+// engine, ι : Σ_L → Σ_JS, the browser's and any page's, which glue this layer. Each is JavaScript's own declaration with its
+// checked form where `-checked` asks for one. Until 2026-12-12 the compiler found them by a search over spellings.
+//
+// A LATER REALIZATION IS CHOSEN BY PROOF, its parameters' sets holding the operands' facts and its result's set the result's:
+// JavaScript's `&` is the and reduced into S₃₂ (ToInt32 descends to ℤ/2³²), so it is the and exactly where the result is
+// proven there, `>>> 0` reads it in U₃₂, and the split by 2³² computes it on the whole word, the first everywhere.
+// `mod` is not stated: a derived operation, the language's definition over `%` (ADR 0182).
+realize `%` = js.irem
+realize `&` = js.and_s53, js.and, js.and_u32
+realize `|` = js.or_s53, js.or, js.or_u32
+realize `⊕` = js.xor_s53, js.xor, js.xor_u32
+realize `~` = js.not checked lang.not_exact
+realize `<<` = js.shl checked lang.shl_exact
+realize `>>` = js.sar, js.sar_s32, js.sar_u32
+realize `+` = js.`+` checked lang.add_exact
+realize `-` = js.`-` checked lang.sub_exact
+realize `*` = js.`*` checked lang.mul_exact
+realize `/` = js.idiv
+realize `=` = js.`===`
+// ≠ = ¬ ∘ =, derived (ADR 0224)
+realize `!=` = js.`!==`
+realize `<` = js.`<`
+realize `<=` = js.`<=`
+realize `>` = js.`>`
+realize `>=` = js.`>=`
+realize abandon = js.abandon
+realize ascii = js.ascii
+realize `big%` = js.`big%`
+realize `big%-small` = js.`big%-small`
+realize `big&` = js.`big&`
+realize `big*` = js.`big*`
+realize `big+` = js.`big+`
+realize `big-` = js.`big-`
+realize `big-box` = js.`big-box`
+realize `big-fit` = js.`big-fit` checked lang.`big-fit`
+realize `big-fit-signed` = js.`big-fit-signed` checked lang.`big-fit-signed`
+realize `big-mod` = js.`big-mod`
+realize `big-of` = js.`big-of`
+realize `big-word` = js.`big-word`
+realize `big/` = js.`big/`
+realize `big<` = js.`big<`
+realize `big<<` = js.`big<<`
+realize `big<=` = js.`big<=`
+realize `big=` = js.`big=`
+realize `big>` = js.`big>`
+realize `big>=` = js.`big>=`
+realize `big>>` = js.`big>>`
+realize `big|` = js.`big|`
+realize `big~` = js.`big~`
+realize `big⊕` = js.`big⊕`
+realize `concat` = js.`concat`
+realize `decimal` = js.`decimal`
+realize `nulfree` = js.`nulfree`
+realize `pair-bigint` = js.`pair-bigint`
+realize `pair-box` = js.`pair-box`
+realize `pair-hi` = js.`pair-hi`
+realize `pair-lo` = js.`pair-lo`
+realize `string-of` = js.`string-of`
+realize `trap-if` = js.`trap-if` checked lang.`trap-if`
+realize `utf8-decode` = js.`utf8-decode`
+realize `utf8-encode` = js.`utf8-encode`
+realize `utf8-valid` = js.`utf8-valid`

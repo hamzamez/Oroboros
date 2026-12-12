@@ -399,9 +399,6 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 				s.Mode, args = MDouble, args[1:]
 			}
 		}
-		if o.IsBit() && len(args) > 0 && args[0].Kind == core.KName && !strings.HasPrefix(args[0].Name, "%") && args[0].Name != "via" {
-			s.Name, args = args[0].Name, args[1:]
-		}
 		s.Via, args = viaOf(args)
 		s.Args, err = rd.values(args)
 		return s, err

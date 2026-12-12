@@ -293,9 +293,8 @@ func (p *Plan) wrapName(o ir.Op) string {
 var BitNames = map[ir.Op]string{ir.OAnd: "&", ir.OOr: "|", ir.OXor: "⊕", ir.ONot: "~", ir.OShl: "<<",
 	ir.OShr: ">>", ir.OMod: "mod"}
 
-// Form is the spelling of an integer operation s: its realization's, where the
-// IR recorded one it chose by the proven result (ADR 0083 item 2), else the
-// target's for the operation.
+// Form is the spelling of an integer operation s: the realization's the IR
+// recorded, else the target's for the operation.
 func (p *Plan) Form(s *ir.Stmt) [2]string {
 	// THE HOST OPERATION THE IR RECORDED (ADR 0089): a stated realization
 	// whose domain the facts prove, or one a realization's term names. A
@@ -310,11 +309,6 @@ func (p *Plan) Form(s *ir.Stmt) [2]string {
 	// plain operator wraps at the target's width already.
 	if s.Mode == ir.MWrap {
 		if q, ok := p.Tg.Prims[p.wrapName(s.Op)]; ok {
-			return [2]string{q.Form, ""}
-		}
-	}
-	if s.Op.IsBit() && s.Name != "" && s.Mode != ir.MTrap {
-		if q, ok := p.Tg.Prims[s.Name]; ok {
 			return [2]string{q.Form, ""}
 		}
 	}

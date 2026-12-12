@@ -164,7 +164,7 @@ func TestATargetStatesItsRealizations(t *testing.T) {
 	if why := unstated(tg); why != "" {
 		t.Error(why)
 	}
-	if rs := tg.Realize["<<"]; len(rs) != 2 || rs[1] != "llvm.shl" {
+	if rs, _, _ := tg.RealizedNames("<<"); len(rs) != 2 || rs[1] != "llvm.shl" {
 		t.Errorf("<<'s realizations are %v, want lang.shl then llvm.shl", rs)
 	}
 	if c := tg.Prims["+"].Checked; c != "lang.add-checked" {

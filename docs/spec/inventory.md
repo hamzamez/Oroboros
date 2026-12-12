@@ -161,8 +161,8 @@ A target may not declare one, and declaring one is an **error**.
 |---|---|---|
 | `if` | specified — the same word in J | [ADR 0017](../decisions/0017-booleans-are-in-the-language.md), [booleans.md](booleans.md) |
 | `=` | specified — the diagonal of every first-order sort (ADR 0186); J's `==` | [match.md](match.md) |
-| `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` | specified — found per target by spelling | [integers.md](integers.md) |
-| `&`, `\|`, `⊕`, `~`, `<<`, `>>`, `mod` | specified — found per target by spelling; on JavaScript per result window (ADR 0082) | [integers.md](integers.md) §0b |
+| `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` | specified — realized by each target's `realize` (ADR 0088), on the plain JVM by spelling | [integers.md](integers.md) |
+| `&`, `\|`, `⊕`, `~`, `<<`, `>>`, `mod` | specified — realized as the operators above; on JavaScript per result window (ADR 0082, 0225) | [integers.md](integers.md) §0b |
 | `^`, `÷`, `round` | specified — `^` the power, the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·) under `where n >= 0` (ADR 0185); `÷` the quotient in ℚ, exact (ADR 0188); `round(S, e, mode)` a number's one lossy operation, onto S (ADR 0086). Words of Σ_L the inventory missed until the reducer's deletion moved their reading to the evaluator (reducerdel-2026-12-06) | [numbers.md](numbers.md), [ADR 0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md), [ADR 0188](../decisions/0188-the-numeric-sort-is-the-field-q.md) |
 | `table`, `len` | specified — `table`, a table by its rule, J's `array { e : k ∈ 0..n-1 }`; `len` the same in J | [tables.md](tables.md) |
 | `alloc`, `set` | specified — `set`, a store into a live buffer, J's `b[i] := v` | [tables.md](tables.md), [ADR 0018](../decisions/0018-immutable-values-linear-buffers.md) |
@@ -302,7 +302,7 @@ What a declaration's `host KIND …` or a `structural NAME KIND` may say.
 
 ### Names a target declares for the compiler to find
 
-The integer operators and `=` above are found by spelling in the same way. These are `abandon`, and the arbitrary-
+A target states which of its declarations each name is, `realize NAME = …` (ADR 0088); the plain JVM's are found by spelling, with the integer operators and `=` above. These are `abandon`, and the arbitrary-
 precision names the host rung needs: the target declares them, and the compiler selects and emits them.
 
 | word | status | where |

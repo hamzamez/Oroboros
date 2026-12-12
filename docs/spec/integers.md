@@ -82,7 +82,7 @@ are proven at no cost; `<<` is a product and can. JavaScript's word is symmetric
 the product or the floor by the shift's power interval; `a mod m ∈ [0, m − 1]`, and `a` itself when
 `0 ≤ a < m`.
 
-**Each target realizes them** (the realization a target declares, found by spelling, ADR 0083 item 2):
+**Each target realizes them** (each target's `realize` lines, the first where no later one's sets hold the facts, ADR 0088 and 0225; the plain JVM's found by spelling until it is archived):
 
 | | Go | Java / ART | JavaScript | windows (MASM, retired 2026-11-03; LLVM's in `targets/windows/windows.oro`'s `realize`) |
 |---|---|---|---|---|

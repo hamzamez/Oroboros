@@ -81,10 +81,19 @@ func TestAFusedLiteralIsItsResidue(t *testing.T) {
 	if err != nil || !strings.Contains(out, "-16777216 |") {
 		t.Errorf("the digit's residue, -2^24: %v\n%s", err, out)
 	}
+	// WITH THE LITERAL KEPT, the theory's instance at that digit is refused, an operand no word holds, and the general instance is
+	// taken, a shift of the digit; with the refusal gone too the literal is `|`'s operand, and f(0) is 4278190080 where
+	// 1099494850560 is meant
+	const wide = "72057594021150720"
 	ir.PlantWideLiteralKept = true
-	_, err = surfaceGen(t, "browser", map[string]string{"p.oro": src})
-	ir.PlantWideLiteralKept = false
-	if err == nil {
-		t.Error("with the literal past the word kept, its operation should be refused")
+	out, err = surfaceGen(t, "browser", map[string]string{"p.oro": src})
+	if err != nil || strings.Contains(out, wide) {
+		t.Errorf("with the literal past the word kept, no operation should take it: %v\n%s", err, out)
+	}
+	ir.PlantOperandPastTheWord = true
+	out, err = surfaceGen(t, "browser", map[string]string{"p.oro": src})
+	ir.PlantWideLiteralKept, ir.PlantOperandPastTheWord = false, false
+	if err != nil || !strings.Contains(out, wide) {
+		t.Errorf("with the operand unasked too, the literal should be an operand of |: %v\n%s", err, out)
 	}
 }

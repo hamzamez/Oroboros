@@ -123,7 +123,7 @@ func Identity(s *ir.Stmt, constOf func(ir.V) *big.Int, same func(a, res ir.V) bo
 		if op, ok = u[s.Name]; !ok || !calls && op != ir.OShl && op != ir.OShr {
 			return 0, false
 		}
-	} else if s.Name != "" && PlantRealizedNoLaw {
+	} else if s.Via != "" && PlantRealizedNoLaw {
 		// AN OPERATION'S REALIZATION IS THE OPERATION on its proven domain (ADR 0088: js.xor-u32 is ℤ's ⊕ on [0, 2³²)), so its laws
 		// are the operation's
 		return 0, false
@@ -174,7 +174,7 @@ func Identity(s *ir.Stmt, constOf func(ir.V) *big.Int, same func(a, res ir.V) bo
 	return 0, false
 }
 
-// PlantRealizedNoLaw keeps an operation with a realization's name from the identity laws, as before (TestJavaScriptHasThePrintersLaws).
+// PlantRealizedNoLaw keeps an operation by a chosen realization from the identity laws, as before (TestJavaScriptHasThePrintersLaws).
 var PlantRealizedNoLaw bool
 
 // PlantNoAbsorbing leaves x · 0 and x & 0 to their operation (TestJavaScriptHasThePrintersLaws).

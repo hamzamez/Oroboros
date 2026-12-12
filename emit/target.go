@@ -456,12 +456,6 @@ type Target struct {
 	Prims map[string]Prim
 	Names []string // every primitive name, for core.Env
 
-	// Realize lists, for each of the language's Boolean operations, the
-	// target's realizations in order of preference: the declaration found by
-	// spelling, then those named after it with a suffix (`and_u32`), each
-	// holding the results its declared result set says (ADR 0083 item 2). The
-	// IR picks the first whose result set holds the proven result.
-	Realize map[string][]string
 	// Glue is the targets whose fragments this one glues in, found beside it on
 	// the same layer (ADR 0093): Δ = Δ_NAME ⊔ Δ_self, §2.1's agreement, never an
 	// override. Resolved when the fragment is loaded (glueIn).
@@ -1857,7 +1851,6 @@ func (tg *Target) addCore() {
 			n = 2
 		}
 		if p, ok := tg.lookup(op.name, func() (Prim, bool) { return tg.findOpBySpelling(op.spellings, op.result, n) }); ok {
-			found := p.key
 			p.Name = op.name
 			p.Args = []string{"int", "int"}[:n]
 			if op.result != "" {
@@ -1866,11 +1859,6 @@ func (tg *Target) addCore() {
 			p.Pure = true
 			tg.SetPrim(op.name, p)
 			tg.Names = append(tg.Names, op.name)
-			if tg.States() {
-				tg.statedRealizations(op.name)
-			} else {
-				tg.realizations(op.name, found, p, n)
-			}
 		}
 	}
 	// THE POWER IS THE LANGUAGE'S (ADR 0185): xⁿ, the monoid homomorphism of
@@ -5551,21 +5539,6 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 	return "", false
 }
 
-// statedRealizations records the realizations a target states for op, the
-// first the default, each a declaration whose parameter and result sets say
-// where it holds (ADR 0083 item 2): the IR picks, per instance, the narrowest
-// whose sets hold the proven facts (ir/final.go's selectRealizations).
-func (tg *Target) statedRealizations(op string) {
-	names, _, _ := tg.realizedNames(op)
-	if len(names) < 2 {
-		return
-	}
-	if tg.Realize == nil {
-		tg.Realize = map[string][]string{}
-	}
-	tg.Realize[op] = names
-}
-
 // checkRealized refuses a stated realization that names a declaration the
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
@@ -5608,28 +5581,6 @@ func (tg *Target) checkRealized() error {
 		}
 	}
 	return nil
-}
-
-// realizations records the language operation op's realizations: base, the
-// declaration found by spelling, and every declaration of the same module and
-// arity named base_SUFFIX in J (base-SUFFIX in the core's spelling), sorted. Only an operation with more than one is
-// recorded; the others are the found declaration alone.
-func (tg *Target) realizations(op, base string, p Prim, n int) {
-	var more []string
-	for name, q := range tg.Prims {
-		// a wrapping form (`not_wrap`, ADR 0082 item 3) is fusion's, not a realization
-		if strings.HasPrefix(name, base+"-") && !strings.HasSuffix(name, "-wrap") && len(q.Args) == n && q.Kind == "expr" {
-			more = append(more, name)
-		}
-	}
-	if len(more) == 0 {
-		return
-	}
-	sort.Strings(more)
-	if tg.Realize == nil {
-		tg.Realize = map[string][]string{}
-	}
-	tg.Realize[op] = append([]string{base}, more...)
 }
 
 // CArg is one C argument of a call written as a term over its parameters

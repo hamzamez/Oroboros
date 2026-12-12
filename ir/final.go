@@ -86,9 +86,6 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 	if rewrites > 0 || len(fs) != nv {
 		fs = analyse(tg, f)
 	}
-	if err := selectRealizations(tg, f, fs); err != nil {
-		return err
-	}
 	tainted := map[V]bool{} // a table a host call may write through an unfixed argument
 	parent := make([]V, nv)
 	for i := range parent {
@@ -843,90 +840,6 @@ func eraseTheIf(f *Func, drop func(*Stmt) bool, renumber bool) {
 	if renumber {
 		Canonicalize(f)
 	}
-}
-
-// selectRealizations chooses, for each Boolean operation the target realizes
-// more than one way, a realization whose declared parameter sets hold the
-// operands' facts and whose declared result set holds the result's (ADR 0083
-// item 2), the narrowest such, and records it in the statement, where the
-// printers read it (ADR 0038). The one found by spelling wins a tie and is left
-// unrecorded, so a program that needs no other prints as before. JavaScript is
-// the case: its `&` is the and only where the result is proven in S₃₂, and
-// `>>> 0` reads it in U₃₂; its `>>` is `>>>` on an operand proven in U₃₂ and a
-// count below 32, `Math.floor` of a quotient elsewhere. A result no
-// realization holds is refused, naming the sets.
-func selectRealizations(tg *emit.Target, f *Func, fs []fact) error {
-	// A TARGET THAT STATES ITS REALIZATIONS chose them on the decided function
-	// (RealizeOps, ADR 0089).
-	if tg.States() {
-		return nil
-	}
-	var err error
-	word := func(ty string) (*big.Int, *big.Int) {
-		if lo, hi, ok := core.IntRangeBig(ty); ok && lo != nil && hi != nil {
-			return lo, hi
-		}
-		return big.NewInt(tg.Word.Lo), big.NewInt(tg.Word.Hi)
-	}
-	holds := func(ty string, x iv) bool {
-		lo, hi := word(ty)
-		l, ok1 := fromBig(lo)
-		h, ok2 := fromBig(hi)
-		return ok1 && ok2 && x.within(l, h)
-	}
-	width := func(ty string) *big.Int {
-		lo, hi := word(ty)
-		return new(big.Int).Sub(hi, lo)
-	}
-	f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			s := &r.Stmts[i]
-			// A TRAPPED OPERATION (-checked) is its default's checked form: its
-			// result is not proven, so no realization's result set holds it.
-			if !s.Op.IsBit() || len(s.Res) != 1 || err != nil || s.Mode == MTrap {
-				continue
-			}
-			rs := tg.Realize[bitName[s.Op]]
-			if len(rs) == 0 {
-				continue
-			}
-			best, bestW := -1, (*big.Int)(nil)
-			var sets []string
-			for j, name := range rs {
-				q := tg.Prims[name]
-				lo, hi := word(q.Result)
-				sets = append(sets, fmt.Sprintf("%s..%s", lo, hi))
-				if !holds(q.Result, fs[s.Res[0]].v) {
-					continue
-				}
-				w := width(q.Result)
-				fits := true
-				for k, a := range s.Args {
-					if k < len(q.Args) {
-						if !holds(q.Args[k], fs[a].v) {
-							fits = false
-						}
-						w.Add(w, width(q.Args[k]))
-					}
-				}
-				if fits && (best < 0 || w.Cmp(bestW) < 0) {
-					best, bestW = j, w
-				}
-			}
-			if best > 0 {
-				s.Name = rs[best]
-			}
-			// A STATED FIRST REALIZATION HOLDS EVERYWHERE (ADR 0088 item 4): the
-			// later ones are where a proof allows a narrower form.
-			if best >= 0 || tg.States() {
-				continue
-			}
-			err = fmt.Errorf("the result of `%s` lies in %s, and target %s computes `%s` only where the result is "+
-				"proven in one of %s (integers.md §0b); narrow its operands' sets",
-				bitName[s.Op], show(fs[s.Res[0]].v), tg.Name, bitName[s.Op], strings.Join(sets, ", "))
-		}
-	})
-	return err
 }
 
 // bitName is each of ADR 0082's operations by the language's name.

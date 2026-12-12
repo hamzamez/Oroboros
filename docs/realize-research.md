@@ -80,3 +80,7 @@ division guarded by `llvm.ne` was refused on windows, and is proven; 0 of 270 wi
 operation left to its definition, rather than stated as LLVM's; a parameter over Any holds every operand. It was to be, in
 order: ~~the amendment for ≠~~; Go's `mod` by its definition and its alternatives; the float
 comparisons; then the 73 lines, byte-identical. The time limit stands: 2026-12-12.
+
+**Step 2 is built** ([realizejs](../gauntlet/results/realizejs-2026-12-12.md), [ADR 0225](decisions/0225-a-realization-holds-where-its-result-is-in-its-codomain.md)):
+§1 counted one declaration a name and missed that four of JavaScript's are several, chosen by a second rule on the result. Step 3 waits
+for the plain JVM's archiving.

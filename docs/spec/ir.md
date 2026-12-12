@@ -207,16 +207,15 @@ term     ::= (yield %a…) | (break %a…) | (continue %a…) | (branch %c regio
 ARITH    ::= add | sub | mul | neg | div | rem
 CMP      ::= eq | ne | lt | le | gt | ge
 MODE     ::= exact | trap                                      §4.4; absent only in IR_A
-REALIZ   ::= NAME | via NAME                                   the realization chosen, below
+REALIZ   ::= via NAME                                          the realization chosen, below
 STORE    ::= store %p                                          a table's storage, below
 ```
 
-**A realization the IR chose is the printers' input, as a mode is.** `NAME` after a Boolean operation's
-mode is the one chosen by its proven result (ADR 0083 item 2, `(and exact js.and-u32 %1 %2)`). `via
-NAME` is the host operation an integer operation is computed by on a target that states its
-realizations (ADR 0088, 0089): a later stated realization whose domain the facts prove, or one a
-realization's term names, `(shl exact via llvm.shl %1 %2)`. Its meaning is the operation's; `via` says
-only which host operation computes it.
+**A realization the IR chose is the printers' input, as a mode is.** `via NAME` is the host operation an
+integer operation is computed by on a target that states its realizations (ADR 0088, 0089): a later stated
+realization whose sets hold the operands' facts and the result's (ADR 0225), `(and exact via js.and-u32 %1
+%2)`, or one a realization's term names, `(shl exact via llvm.shl %1 %2)`. Its meaning is the operation's;
+`via` says only which host operation computes it. A name no program can write is a string, `via "go.f<="`.
 
 **A table's storage** (ADR 0092): on a target that realizes the allocator by a term, `store %p` names
 the value `alloc(n, w)` answered, the region a `build`, `tabulate` or array literal makes its table in.

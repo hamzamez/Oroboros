@@ -228,12 +228,9 @@ func (pr *printer) op(s *Stmt) []string {
 		if s.Mode == MExact || s.Mode == MTrap || s.Mode == MWrap || s.Mode == MWrapPair || s.Mode == MDouble {
 			m = " " + s.Mode.String()
 		}
-		// A Boolean operation's REALIZATION, where the target has more than one
-		// and the IR chose by the proven result (ADR 0083 item 2), is the
-		// printer's input like the mode: `(and exact js.and-u32 %1 %2)`.
-		if s.Op.IsBit() && s.Name != "" {
-			m += " " + primText(s.Name)
-		}
+		// THE REALIZATION THE IR CHOSE, where it is not the target's first
+		// (ADR 0088, 0225), is the printer's input like the mode:
+		// `(and exact via js.and-u32 %1 %2)`.
 		if s.Via != "" {
 			m += " via " + primText(s.Via)
 		}

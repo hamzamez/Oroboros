@@ -59,6 +59,14 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 		}
 		return s.Mode == MDouble
 	}
+	konst := map[V]bool{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OConst && len(s.Res) == 1 {
+				konst[s.Res[0]] = true
+			}
+		}
+	})
 	var err error
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -107,6 +115,14 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 					opLanguageName(s.Op), tg.Name)
 				continue
 			}
+			// AND ON THE WORD ONLY: a first realization holds everywhere on it, and a constant outside it is no value of the word,
+			// whatever a pass took it for (an operation's result outside it is the decision's to refuse). Refused, since printed it is a wrong answer (randombits-2026-12-12: 2^56 - 2^24
+			// at JavaScript's `|`, the pair's digit not read as its residue).
+			if k, ok := outsideTheWord(tg, f, s, fs, konst); ok && !PlantOperandPastTheWord {
+				err = fmt.Errorf("operand %d of `%s` is %s, no value of target %s's word, %d..%d, where its realization %s computes it",
+					k+1, opLanguageName(s.Op), show(fs[s.Args[k]].v), tg.Name, tg.Word.Lo, tg.Word.Hi, core.ShowName(names[0]))
+				continue
+			}
 			if tg.IsDefinition(names[0]) {
 				plan[s] = names[0]
 			}
@@ -117,6 +133,31 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 	}
 	return inlinePlan(tg, f, plan, fs)
 }
+
+// outsideTheWord is s's first operand that is a constant, an integer held in the word, and no value of the target's words, S or U.
+func outsideTheWord(tg *emit.Target, f *Func, s *Stmt, fs []fact, konst map[V]bool) (int, bool) {
+	for k, a := range s.Args {
+		if !konst[a] {
+			continue
+		}
+		if t := f.Types[a]; t != "int" && !strings.HasPrefix(t, "int ") || int(a) >= len(fs) {
+			continue
+		}
+		x := fs[a].v
+		hi := ei(tg.Word.Hi)
+		if tg.Word.Unsigned {
+			hi = u64Max
+		}
+		if !x.bot && (!x.nlo && hi.lt(x.lo) || !x.phi && x.hi.lt(ei(tg.Word.Lo))) {
+			return k, true
+		}
+	}
+	return 0, false
+}
+
+// PlantOperandPastTheWord prints a first realization whatever its operands' facts, as a stating target did
+// (TestAFusedLiteralIsItsResidue).
+var PlantOperandPastTheWord bool
 
 // A CHECKED FORM FOUND BY SPELLING MAY BE A TERM (templates-research §3): on a
 // target that states no realizations, a trapped operation is its spelled
@@ -352,6 +393,14 @@ func narrowest(tg *emit.Target, f *Func, names []string, s *Stmt, fs []fact) str
 			}
 			w.Add(w, new(big.Int).Sub(hi.b, lo.b))
 		}
+		// AND WHERE ITS RESULT'S SET HOLDS THE OPERATION'S (ADR 0225): q : A → R is the operation reduced into R, so on A it is the
+		// operation exactly where op(x̄) ∈ R. Of a host's exact operation that is a theorem; JavaScript's `&` is ToInt32 of the
+		// and, and its `>>> 0` form ToUint32 of it, each the and only where the result is proven in its window (ADR 0083 item 2).
+		if fits && len(s.Res) == 1 && s.Op.IsArith() && q.Result != core.F64Name && !PlantResultUnasked && !PlantRealizeUnasked {
+			lo, hi := setEnds(tg, q.Result)
+			fits = fs[s.Res[0]].v.within(lo.ep, hi.ep)
+			w.Add(w, new(big.Int).Sub(hi.b, lo.b))
+		}
 		if !fits || (q.Where != nil && whereHolds(q.Where, q.Names, s.Args, fs) != yes) {
 			continue
 		}
@@ -378,6 +427,10 @@ func (x iv) point() (int64, bool) {
 	}
 	return lo, true
 }
+
+// PlantResultUnasked chooses a later realization by its operands alone, so JavaScript's 32-bit `&` computes an and past 32
+// bits (TestTheBrowserStatesItsRealizations).
+var PlantResultUnasked bool
 
 type end struct {
 	ep ep

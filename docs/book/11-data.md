@@ -669,7 +669,7 @@ Every form on the left of an arrow **names a subset of the value's set**:
 |---|---|---|
 | `_` | all of them | binds nothing |
 | `x` | all of them | calls the value `x` |
-| `2` | {2} | an integer or `true`/`false` |
+| `2` | {2} | an integer, `true`/`false`, or a string in quotes |
 | `x ∈ 1..12` | those in the range | and `x` is known to be in it |
 | `'c(p)` | the tag `c`, with a payload `p` matches | `p` is one of the four above |
 | `(p, q)` | the pairs whose parts `p` and `q` match | the product of the two sets |
@@ -756,6 +756,56 @@ gen: docs/book/code/data/no-dead-arm.oro: f: case: the arm 5 can never be chosen
 This is the warning chapter 5's `wrong_order` could not get. There the guards were arbitrary
 conditions. Here the patterns are sets, and "is this one inside the union of those" is a question
 with an answer.
+
+A string in quotes is a pattern too, the set holding that one string. There are more strings than anyone can list,
+so arms of literals alone never cover them:
+
+<!-- file docs/book/code/data/no-verb.oro -->
+```oro
+export fn code(verb ∈ String) (0..3) {
+    case verb {
+        "get" -> 1
+        "put" -> 2
+    }
+}
+```
+
+<!-- gen go docs/book/code/data/no-verb.oro -->
+```
+gen: data-code: a case is not proven exhaustive: what its other arms leave is not inside its last arm: verb = "put" does not follow
+```
+
+The last arm must take everything that is left: `_`, a name, or `else`.
+
+<!-- file docs/book/code/data/verb.oro -->
+```oro
+use io
+
+fn code(verb ∈ String) (0..3) {
+    case verb {
+        "get"    -> 1
+        "put"    -> 2
+        "delete" -> 3
+        _        -> 0
+    }
+}
+
+export fn main() {
+    io.print_int(code("put"))
+    io.print_int(code("delete"))
+    io.print_int(code("patch"))
+}
+```
+
+<!-- run go docs/book/code/data/verb.oro -->
+```
+2
+3
+0
+```
+
+Each arm's test is the `==` of chapter 10, so two strings match when they are the same characters, on every target.
+A string written twice is a dead arm, as `5` was above.
 
 ### Guards
 
@@ -1359,7 +1409,7 @@ export fn main() {
 ```
 
 A call with a value of another variant is refused where the two meet, as in §11.5: `wait('on)`,
-with `'on` a `Switch`'s, is *a value of switch ('off, 'on)* tested *for a constructor of light*.
+with `'on` a `Switch`'s, is *a value of Switch* tested *for a constructor of Light*.
 What is not built is the same header on an `export`. A host calls an entry point with the host's
 own values, a variant would have to arrive as its tag number and its slots (§11.10 shows that
 form for a result), and that arrangement for a parameter is decided and not built. Until it is,
@@ -1457,8 +1507,6 @@ Not built, each waiting for a program that needs it:
 
 - **A variant as an entry point's parameter** (§11.12): a definition takes one, an `export`
   does not yet.
-- **A literal string in a pattern**, `case s { "yes" -> … }`: strings have an equality (chapter
-  10), and patterns do not use it yet.
 - **A guard chain's dead arm** is not refused, though a pattern's is (§11.8, chapter 5).
 - **Symbols**, tags that belong to no declared variant, are specified and not built.
 

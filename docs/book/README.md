@@ -367,7 +367,8 @@ Chapter 8 (2026-11-16) found seven, none fixed, each avoided in the chapter:
 34. **`mod` of a value in the unsigned word is refused where `%` compiles**, on Go:
     `(a * b) mod 7` with `a, b ∈ 0..2^32-1` is *held in the UNSIGNED word, not an `Int`*, and
     `(a * b) % 7` is accepted. And `(a * b / 3) mod 2^64` over `0..2^64-1` is refused with the
-    advice *reduce it with `mod 2^64`*, which the program does.
+    advice *reduce it with `mod 2^64`*, which the program does. **Fixed** (2026-12-12, the compiler's
+    session, exchange L85).
 35. **A shift count declared `Nat` is refused**, *an operand of shr is held in arbitrary
     precision*, though integers.md §0b gives `>>`'s count no upper bound; `k ∈ 0..1000` compiles.
     A question: a count past the word is decided by saturation, so the count's representation
@@ -403,7 +404,7 @@ Chapter 9 (2026-11-16) found eight, none fixed, each avoided in the chapter:
     built*; small `k` works, so `sum.oro` and `ring.oro` run on Go and windows. And a decimal
     whose numerator passes 2⁵³ (`n * 0.01 + 0.005 < 3`, `n ∈ 0..10^15`) is refused on JavaScript
     as *a comparison of a value held in the unsigned word as a pair is not built*, not as an
-    operation outside the word, so `portable` reports a wall where the reader expects a width.
+    operation outside the word, so `portable` reports a wall where the reader expects a width. **Fixed** (2026-12-12, the compiler's session, exchange L85).
 43. **A double cannot be printed.** `num.decimal(round(F64, 0.1), 3)` is refused with
     `num.digits`'s internal obligations (*requires 0 <= a / 1000 …*), and no library renders a
     double (the gauntlet's wall G5). The chapter compares doubles with exact numerals instead.

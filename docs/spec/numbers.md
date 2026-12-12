@@ -51,9 +51,9 @@ Each of these is a set of N, with a characteristic function the compiler decides
 definitions belong in `lib/num.oro`, with a test checking the compiler's procedure against each
 definition on a small instance (ADR 0035's "a theory checked once").
 
-**Built so far, and what waits** (grids-2026-11-01): the definitions are not yet written in
-`lib/num.oro`, because J cannot state them. F(p, …) is a replacement set, the image
-{ m·2^(e−p+1) : m, e } (ADR 0061, not built), and its separation form needs ∃ or a logarithm. Until then
+**Built so far, and what waits** (grids-2026-11-01, image-2026-12-12): D(k, R) is its definition, `set { m ÷ 10^k : m ∈ … }` (ADR 0229), one type by
+either spelling (`TestTheDecimalsAreTheirDefinition`). F(p, …) is the image { m·2^(e−p+1) : m, e }, whose variable is in an exponent, which no
+procedure here decides, and its separation form needs a logarithm. So for it
 **one procedure decides every grid** (`core/grid.go`), and its test stands in for the library's
 definition: `TestTheGridIsItsDefinition` enumerates F(3, −2, 2) from the definition above and checks
 every mode at every quarter of the finest spacing, and `TestF64IsBinary64` checks the p = 53 instance

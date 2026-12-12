@@ -49,10 +49,12 @@ type prover struct {
 	divs         []division
 	cells        map[V]int // how many calls are given a host's cell
 	tables       map[V]V
-	rules        []V                  // the rules' tables, in program order
-	tabText      map[V]string         // each one's term
-	syms         map[string]sym       // a pure function at arguments
-	ranks        map[string]*rankInfo // a comparator's rank, licensed or not (rank.go)
+	rules        []V                              // the rules' tables, in program order
+	syms1        map[*presburger.Formula][]string // each formula's free symbols, and
+	names1       map[*presburger.Formula][]string // its propositions
+	tabText      map[V]string                     // each one's term
+	syms         map[string]sym                   // a pure function at arguments
+	ranks        map[string]*rankInfo             // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
 	inside       map[*Stmt]bool // the joins being made
 	ctx          *presburger.Context
@@ -1216,13 +1218,12 @@ func (x *prover) query(way []step, hard bool) *query {
 // add takes a hypothesis and the variables it is of.
 func (q *query) add(f *presburger.Formula) {
 	q.hyps = append(q.hyps, f)
-	for v := range f.Free() {
+	for _, v := range q.x.symbols(f) {
 		q.see(v)
 	}
-	var box func(f *presburger.Formula)
-	box = func(f *presburger.Formula) {
-		if s := q.x.boxed[f.Name]; s != nil && !q.seen[f.Name] { // what is said of every element is of the table
-			q.seen[f.Name] = true
+	for _, name := range q.x.named(f) {
+		if s := q.x.boxed[name]; s != nil && !q.seen[name] { // what is said of every element is of the table
+			q.seen[name] = true
 			for _, a := range s.args {
 				if isTable(q.x.f.Types[a]) {
 					q.seen[tableMark(q.x.rep(a))] = true
@@ -1237,11 +1238,7 @@ func (q *query) add(f *presburger.Formula) {
 				}
 			}
 		}
-		for _, g := range f.Xs {
-			box(g)
-		}
 	}
-	box(f)
 }
 
 // see takes a variable, and what it is computed of.
@@ -1393,11 +1390,11 @@ func (q *query) about(s *stated) bool {
 }
 
 func (q *query) touches(f *presburger.Formula) bool {
-	vs := f.Free()
+	vs := q.x.symbols(f)
 	if len(vs) == 0 {
 		return true
 	}
-	for v := range vs {
+	for _, v := range vs {
 		if q.seen[v] {
 			return true
 		}
@@ -1413,6 +1410,50 @@ func (q *query) touches(f *presburger.Formula) bool {
 		}
 	}
 	return false
+}
+
+// symbols are f's free symbols, f's own and kept with it: a formula is not changed once made, and the decision asks the same hypotheses of every
+// goal in turn. Walked anew at each asking, they were three quarters of a refusal of 70 s (quickno-2026-12-12).
+func (x *prover) symbols(f *presburger.Formula) []string {
+	if vs, ok := x.syms1[f]; ok {
+		return vs
+	}
+	m := f.Free()
+	vs := make([]string, 0, len(m))
+	for v := range m {
+		vs = append(vs, v)
+	}
+	sort.Strings(vs)
+	if x.syms1 == nil {
+		x.syms1 = map[*presburger.Formula][]string{}
+	}
+	x.syms1[f] = vs
+	return vs
+}
+
+// named are the propositions in f, in its order, kept with it as its symbols are.
+func (x *prover) named(f *presburger.Formula) []string {
+	if ns, ok := x.names1[f]; ok {
+		return ns
+	}
+	var ns []string
+	seen := map[string]bool{}
+	var walk func(f *presburger.Formula)
+	walk = func(f *presburger.Formula) {
+		if f.Name != "" && !seen[f.Name] {
+			seen[f.Name] = true
+			ns = append(ns, f.Name)
+		}
+		for _, g := range f.Xs {
+			walk(g)
+		}
+	}
+	walk(f)
+	if x.names1 == nil {
+		x.names1 = map[*presburger.Formula][]string{}
+	}
+	x.names1[f] = ns
+	return ns
 }
 
 // joined is what a conditional's or a loop's results are: one of its exits, each with what holds there.
@@ -1571,7 +1612,16 @@ func (x *prover) formula(p *Prop, no bool, args []V, env map[string]presburger.L
 		if no {
 			b = presburger.Not(b)
 		}
-		return presburger.Forall(bv, presburger.Implies(d, b))
+		out := []*presburger.Formula{presburger.Forall(bv, presburger.Implies(d, b))}
+		for _, w := range x.witnesses(p, args) { // its instances, which it implies
+			e := extend(env, p.X, w)
+			b := x.native(p.Subs[1], args, e)
+			if no {
+				b = presburger.Not(b)
+			}
+			out = append(out, presburger.Implies(x.native(p.Subs[0], args, e), b))
+		}
+		return presburger.And(out...)
 	}
 	x.fresh++
 	s := &schema{proxy: fmt.Sprintf("∀%d", x.fresh), x: p.X, dom: p.Subs[0], body: p.Subs[1], neg: no, args: args, env: env, done: map[string]bool{}}
@@ -1621,11 +1671,76 @@ func (x *prover) native(p *Prop, args []V, env map[string]presburger.Lin) *presb
 		if p.K == PForall {
 			return presburger.Forall(bv, presburger.Implies(d, b))
 		}
-		return presburger.Exists(bv, presburger.And(d, b))
+		out := []*presburger.Formula{presburger.Exists(bv, presburger.And(d, b))}
+		for _, w := range x.witnesses(p, args) {
+			e := extend(env, p.X, w)
+			out = append(out, presburger.And(x.native(p.Subs[0], args, e), x.native(p.Subs[1], args, e)))
+		}
+		return presburger.Or(out...)
 	case PCmp:
 		return x.atom(p.Rel, p.L, p.R, args, env)
 	}
 	return x.formula(p, false, args, env)
+}
+
+// witnesses are values to try for an ∃ whose formula multiplies its variable, which no linear procedure solves: ∃ k ∈ 0..9 : y == k·k of a y the
+// program computed as n·n is shown by n. They are the operands y is computed from, a few steps back. φ(w) ⇒ ∃ x : φ(x), so the
+// disjunction is the ∃ itself wherever it stands. PlantNoWitness tries none.
+func (x *prover) witnesses(p *Prop, args []V) []presburger.Lin {
+	if PlantNoWitness || !multiplies(p.Subs[1], p.X) {
+		return nil
+	}
+	var out []presburger.Lin
+	seen := map[V]bool{}
+	var back func(v V, depth int)
+	back = func(v V, depth int) {
+		v = x.rep(v)
+		s := x.def[v]
+		if s == nil || depth == 0 || len(out) >= 6 {
+			return
+		}
+		switch s.Op {
+		case OMul, OAdd, OSub:
+			for _, a := range s.Args {
+				if a = x.rep(a); !seen[a] && isZ(x.f.Types[a]) && len(out) < 6 {
+					seen[a] = true
+					out = append(out, x.lin(a))
+				}
+				back(a, depth-1)
+			}
+		}
+	}
+	for _, a := range args {
+		if a >= 0 && int(a) < len(x.f.Types) && isZ(x.f.Types[a]) {
+			back(a, 3)
+		}
+	}
+	return out
+}
+
+// PlantNoWitness tries no value for an ∃ over a product (TestAReplacementIsItsImage).
+var PlantNoWitness bool
+
+// multiplies is whether p holds a product of two terms of the variable v.
+func multiplies(p *Prop, v string) bool {
+	var of func(e *Expr) bool
+	of = func(e *Expr) bool {
+		if e == nil {
+			return false
+		}
+		if e.K == EVar {
+			return e.X == v
+		}
+		for _, a := range e.Args {
+			if of(a) {
+				return true
+			}
+		}
+		return of(e.L) || of(e.R)
+	}
+	found := false
+	p.exprs(func(e *Expr) { found = found || e.K == EMul && of(e.L) && of(e.R) })
+	return found
 }
 
 func hasReads(p *Prop) bool {
@@ -1977,9 +2092,12 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 			continue
 		}
 		if k < 2 && len(q.hyps) > 40 || k >= 2 && (!x.final || len(q.hyps) > 120) {
+			if fs := x.cone(q.hyps); !PlantNoCone && k >= 2 && x.final && len(fs) <= 240 && presburger.SatisfiesAll(x.opened(last(fs))) == presburger.Unsat {
+				return k/2 + 1
+			}
 			continue
 		}
-		switch presburger.SatisfiesAll(opened(last(q.hyps))) {
+		switch presburger.SatisfiesAll(q.x.opened(last(q.hyps))) {
 		case presburger.Unsat:
 			return k/2 + 1
 		case presburger.Unknown: // what is large is left out, which only weakens what is known
@@ -1991,18 +2109,69 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 	return 0
 }
 
+// cone is the hypotheses of what the claim, fs[0], is computed from alone: each variable's operands, and theirs (pvar.of), and of these the
+// facts that speak of nothing else. Past a size the exact decision is not asked, and what filled it here was the uses of a claim's values, not
+// their making: two prices printed, a division and a remainder a digit, hid `f % 500 % 200 % 100 == 0` of an f = c − c % 100
+// (image-2026-12-12). Fewer hypotheses say less, so a refutation by them is one. PlantNoCone decides nothing there.
+func (x *prover) cone(fs []*presburger.Formula) []*presburger.Formula {
+	if len(fs) == 0 {
+		return fs
+	}
+	in := map[string]bool{}
+	pair := map[string]division{} // a quotient and its remainder are one definition, a = k·q + r
+	for _, d := range x.divs {
+		pair[d.q], pair[d.r] = d, d
+	}
+	var take func(v string)
+	take = func(v string) {
+		if in[v] {
+			return
+		}
+		in[v] = true
+		if d, ok := pair[v]; ok {
+			take(d.q)
+			take(d.r)
+			for w := range d.a.Coef {
+				take(w)
+			}
+		}
+		if p := x.vars[v]; p != nil {
+			for _, w := range p.of {
+				take(w)
+			}
+		}
+	}
+	for _, v := range x.symbols(fs[0]) {
+		take(v)
+	}
+	out := fs[:1:1]
+	for _, f := range fs[1:] {
+		whole := true
+		for _, v := range x.symbols(f) {
+			whole = whole && in[v]
+		}
+		if whole {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// PlantNoCone leaves a claim past the decision's size undecided, as before (TestAClaimIsDecidedByWhatItIsComputedFrom).
+var PlantNoCone bool
+
 // opened is fs, the negated claim last, without its closed hypotheses. A hypothesis with no free symbol is a factor of its own
 // (presburger.SatisfiesAll), so it refutes the claim's negation only by being unsatisfiable itself, Γ inconsistent, which a
 // sound fact never is: a table's elements' ∀ is one. Dropping a hypothesis weakens Γ, so it is sound, and it loses only a
 // refutation by an inconsistent Γ, a refused program's later claim. Deciding one, a ∀ over a table's remainders, ran the
 // Omega test past any budget beside a claim over a host's fact (golibcbc-2026-12-09). PlantClosedHypsDecided keeps them.
-func opened(fs []*presburger.Formula) []*presburger.Formula {
+func (x *prover) opened(fs []*presburger.Formula) []*presburger.Formula {
 	if PlantClosedHypsDecided || len(fs) == 0 {
 		return fs
 	}
 	out := make([]*presburger.Formula, 0, len(fs))
 	for _, f := range fs[:len(fs)-1] {
-		if len(f.Free()) > 0 {
+		if len(x.symbols(f)) > 0 {
 			out = append(out, f)
 		}
 	}

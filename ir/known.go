@@ -34,7 +34,7 @@ func (x *prover) known(hs []*presburger.Formula) string {
 	// the facts by their distance from the goal's variables, breadth first over shared variables
 	dist := map[int]int{}
 	reached := map[string]bool{}
-	for v := range hs[0].Free() {
+	for _, v := range x.symbols(hs[0]) {
 		reached[v] = true
 	}
 	for d := 1; ; d++ {
@@ -45,13 +45,13 @@ func (x *prover) known(hs []*presburger.Formula) string {
 				continue
 			}
 			touches := PlantKnownUnfiltered
-			for v := range hs[i].Free() {
+			for _, v := range x.symbols(hs[i]) {
 				touches = touches || reached[v]
 			}
 			if touches {
 				dist[i] = d
 				grew = true
-				for v := range hs[i].Free() {
+				for _, v := range x.symbols(hs[i]) {
 					add = append(add, v)
 				}
 			}

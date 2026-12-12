@@ -15,13 +15,13 @@ func TestAClosedHypothesisIsNotDecided(t *testing.T) {
 	closed := presburger.Forall("y", presburger.Or(presburger.Ge(y), presburger.Ge(y.Scale(-1))))
 	open := presburger.Ge(presburger.Var("a"))
 	goal := presburger.Not(presburger.Ge(presburger.Var("a").Add(presburger.Const(1), 1)))
-	got := opened([]*presburger.Formula{closed, open, goal})
+	got := (&prover{}).opened([]*presburger.Formula{closed, open, goal})
 	if len(got) != 2 || got[0] != open || got[1] != goal {
 		t.Errorf("opened kept %d formulas; want the open hypothesis and the negated claim", len(got))
 	}
 	PlantClosedHypsDecided = true
 	defer func() { PlantClosedHypsDecided = false }()
-	if got := opened([]*presburger.Formula{closed, open, goal}); len(got) != 3 {
+	if got := (&prover{}).opened([]*presburger.Formula{closed, open, goal}); len(got) != 3 {
 		t.Errorf("planted (closed hypotheses kept): %d formulas, so this test cannot see it", len(got))
 	}
 }

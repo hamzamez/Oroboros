@@ -296,6 +296,17 @@ func chi(s, v *Term) (*Term, error) {
 			}
 		}
 		return andTerm(lo, hi), nil
+	case headIs(s, SepName) && len(s.Kids) == 4 && s.Kids[1].Kind == KName && !HasFormula(s.Kids[3]) && !PlantSeparationUntested:
+		// {y ∈ B : φ} IS TESTED BY χ_B ∧ φ where φ runs, a quantifier never (ADR 0229)
+		base, err := chi(s.Kids[2], v)
+		if err != nil {
+			return nil, err
+		}
+		phi := App(Fn([]string{s.Kids[1].Name}, s.Kids[3]), v)
+		if v.Kind == KName {
+			phi = renameFree(s.Kids[3], map[string]string{s.Kids[1].Name: v.Name})
+		}
+		return andTerm(base, phi), nil
 	case (headIs(s, "∪") || headIs(s, "∩") || headIs(s, "∖")) && len(s.Kids) == 3:
 		a, err := chi(s.Kids[1], v)
 		if err != nil {
@@ -319,6 +330,9 @@ func chi(s, v *Term) (*Term, error) {
 	return nil, fmt.Errorf("case: a pattern's set is an integer range or a union, intersection or "+
 		"difference of them, so that membership is a test; got %s", ShowSet(TypeTerm(s)))
 }
+
+// PlantSeparationUntested refuses a separation as a test, as before (TestAReplacementIsItsImage).
+var PlantSeparationUntested bool
 
 // PlantNoStringPattern refuses a string literal as a pattern, as before (TestAStringLiteralIsAPattern).
 var PlantNoStringPattern bool

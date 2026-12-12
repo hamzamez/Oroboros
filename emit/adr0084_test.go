@@ -49,7 +49,7 @@ func TestASeparationIsItsSetAndItsFormula(t *testing.T) {
 		"fn h(t ∈ Array(set { z ∈ Int : z * z >= 10 })) (Int) { len(t) }\nexport fn g() (Int) { 1 }")
 	refuses(t, "a separation in a computation",
 		"export fn g() (Int) { x = set { z ∈ Int : z * z >= 10 }; 1 }", "set { x ∈ S : φ }")
-	refuses(t, "replacement", "set S = set { x * 2 : x ∈ 0..9 }\nexport fn g() (Int) { 1 }", "replacement")
+	accepts(t, "replacement", "set S = set { x * 2 : x ∈ 0..9 }\nexport fn g() (Int) { 1 }") // ADR 0229
 }
 
 // A RULE KEEPS ITS DOMAIN: ((table n f) i) is (f i) for i ∈ [0, n) only. The

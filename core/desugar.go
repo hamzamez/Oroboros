@@ -31,7 +31,21 @@ type desugarer struct {
 	lifting bool
 	roots   map[*Lam]bool
 	claimed []*Lam
+	bound   []string // the enclosing λs' parameters, the innermost last
 }
+
+// binds is whether x is a parameter of a λ around the term in hand.
+func (d *desugarer) binds(x string) bool {
+	for _, y := range d.bound {
+		if y == x {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantStaticSetUnread reads a binder's set that its definition is given as a set's name (TestABinderClaimsTheSetItsDefinitionIsGiven).
+var PlantStaticSetUnread bool
 
 func newDesugarer() *desugarer { return &desugarer{memo: map[Tail]*Term{}, roots: map[*Lam]bool{}} }
 
@@ -89,7 +103,9 @@ func (d *desugarer) build(a Tail) *Term {
 	case *EmptyList:
 		return &Term{Kind: KApp}
 	case *Lam:
+		d.bound = append(d.bound, a.Params...)
 		body := d.term(a.Body)
+		d.bound = d.bound[:len(d.bound)-len(a.Params)]
 		if a.Claim != nil && d.lifting && !d.roots[a] {
 			// A CLAIMED λ is marked with its claim's index, and placed lifts it
 			d.claimed = append(d.claimed, a)
@@ -221,6 +237,11 @@ func (d *desugarer) build(a Tail) *Term {
 		// lowering, the rung above the word). Written as a term, a program's
 		// `(the (int 0 9) e)` lowered `int` as a value and was refused
 		// (examples/os/du.oro, the first program to write one).
+		// A SET THE DEFINITION IS GIVEN, `fn id(E) { fn(v) { x ∈ E = v; x } }` (set-aside-2026-12-12 §3): E is a variable here, a static
+		// set at each application (ADR 0213), so the ascription carries it and not a spelling; the evaluator reads the set it is.
+		if v, ok := a.Set.(*Var); ok && d.binds(v.Name) && !PlantStaticSetUnread {
+			return &Term{Kind: KApp, Kids: []*Term{Name(AscribeName), Name(v.Name), d.term(a.E)}}
+		}
 		// A BINDER IN A SEPARATION, or in a union, an intersection or a difference of ranges (setalg.go): x ∈ {t ∈ S : φ} = e is
 		// x ∈ S = e and φ[x/t], owed where it is written, as a call owes a parameter's (separated). Read as a type's spelling, a
 		// union's claim was dropped: `x ∈ 0..3 ∪ 5..9 = a` compiled for a = 4 (specj-2026-12-12). PlantBinderSetDropped.

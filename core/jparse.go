@@ -1103,6 +1103,20 @@ func (p *parser) set(e Expr) Expr {
 			// { x ∈ S : φ }: the binder and the formula are no sets.
 			return &Apply{Fn: v, Args: []Expr{e.Args[0], p.set(e.Args[1]), e.Args[2]}}
 		}
+		if v.Name == ImageName { // a replacement's formula and binders are no sets, each binder's set one
+			args := append([]Expr(nil), e.Args...)
+			for i := 2; i < len(args); i += 2 {
+				args[i] = p.set(args[i])
+				if n, ok := algebraic(args[i]); ok {
+					args[i] = n
+				}
+			}
+			out := &Apply{Fn: v, Args: args}
+			if s, err := p.imageSet(args); err == nil {
+				return s
+			}
+			return out // refused where a set is checked (nestedSep)
+		}
 		args := make([]Expr, len(e.Args))
 		for i, a := range e.Args {
 			args[i] = p.set(a)
@@ -1954,7 +1968,7 @@ func (p *parser) unaryUnlined() (Expr, error) {
 		if err != nil {
 			return nil, err
 		}
-		return &Apply{Fn: &Var{Name: q}, Args: []Expr{set, &Lam{Params: []string{x}, Body: body}}}, nil
+		return p.quantified(q, x, set, body)
 	case p.is("~"):
 		// not on ℤ, −x − 1 (ADR 0082), folded on a literal as `-` is.
 		p.next()
@@ -2854,8 +2868,7 @@ func (p *parser) separationUnlined() (Expr, error) {
 	p.open(true)
 	defer p.close()
 	if p.peek().kind != tIdent || p.peekN(1).text != "∈" {
-		return nil, p.errorf("set { e : x ∈ S } is replacement, the image of S under x ↦ e, which is " +
-			"not built (ADR 0061); separation is set { x ∈ S : φ }")
+		return p.replacement()
 	}
 	x := Unspell(p.next().text)
 	p.next() // ∈
@@ -2892,6 +2905,36 @@ func (p *parser) separationUnlined() (Expr, error) {
 	return sep, nil
 }
 
+// replacement reads `set { e : x ∈ S, … }` from its formula on, the binders after the colon (ADR 0061 item 2).
+func (p *parser) replacement() (Expr, error) {
+	e, err := p.expr()
+	if err != nil {
+		return nil, err
+	}
+	if err := p.expect(":"); err != nil {
+		return nil, p.errorf("a set is written by its condition, `set { x ∈ S : φ }`, by its values, `set { e : x ∈ S }`, or between its ends, lo..hi")
+	}
+	args := []Expr{e}
+	for {
+		x := p.name()
+		if x == "" || !p.accept("∈") {
+			return nil, p.errorf("a replacement's binders follow its colon, `set { 3 * k : k ∈ 0..9 }` (ADR 0229)")
+		}
+		s, err := p.expr()
+		if err != nil {
+			return nil, err
+		}
+		args = append(args, &Var{Name: x}, s)
+		if !p.accept(",") {
+			break
+		}
+	}
+	if err := p.expect("}"); err != nil {
+		return nil, err
+	}
+	return &Apply{Fn: &Var{Name: ImageName}, Args: args}, nil
+}
+
 // nestedSep refuses a separation where its claim would be read by nobody: among a map's values, of which the logic has no formula, and in a
 // variant's own constructors, whose payloads are sets every program of the variant shares. Anywhere else inside a former it is the predicate
 // lifted (lift.go, ADR 0228).
@@ -2899,6 +2942,11 @@ func (p *parser) nestedSep(e Expr, top bool) error {
 	a, ok := e.(*Apply)
 	if !ok {
 		return nil
+	}
+	if args, ok := isImage(a); ok { // no normal form: say why
+		if _, err := p.imageSet(args); err != nil {
+			return p.errorf("%s", err)
+		}
 	}
 	if v, ok := a.Fn.(*Var); ok && v.Name == "map" && holdsSep(a) {
 		return p.errorf("a separation, set { x ∈ S : φ }, among a map's keys or values: what a map holds is claimed of each value put in it, " +

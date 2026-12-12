@@ -1061,6 +1061,18 @@
    note: gen-wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-win.oro windows emitted c737bf7df0ff8768a3b94fbe73f812efcad57b261df75b2084a3d02147fb7671
    note: gen-wordcount: 11 of 11 integer operations bounded; 25 of 28 loop(s) proven terminating
+== examples/num/cash.oro go emitted 9ed80d446198ba54feac7ab9a1a2c2ba8eb211d81f23da105acbd8dfb425130e
+   note: gen-receipt: 31 of 31 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/num/cash.oro browser emitted 1bcd78709b0c0724c5efdae804e937ce3fdf46d25fd2cf712d7c16b1a8a0ccad
+   note: gen-receipt: 31 of 31 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/num/cash.oro java emitted 1e3972fead9e24d75b69d08b75941075c7a54aa1ffedd1d5401a5eb5a4aa4f31
+   note: gen-receipt: 31 of 31 integer operations bounded; 1 of 1 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/num/cash.oro windows emitted ec669167b9cdfcf7a25f6f3f81087bd0259e682a025708bc070332eedf99ddf0
+   note: gen-receipt: 32 of 32 integer operations bounded; 19 of 19 loop(s) proven terminating
+   note: gen-main: 0 of 0 integer operations bounded; 8 of 8 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/num/closest.oro browser emitted b2d2b1e9d09991e36b1fef29d767cc5dc336a0de0869187b969d095967b64d59

@@ -9272,3 +9272,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/nested-rows.oro go`
 - new source — `gauntlet/differential/cases/nested-rows.oro java`
 - new source — `gauntlet/differential/cases/nested-rows.oro windows`
+
+## 2026-12-12 — on a3ae4229, with uncommitted changes
+
+**Reason:** examples/num/cash.oro joins the corpus on four targets (ADR 0229); no existing program changed
+
+1108 runs: 757 emitted, 351 refused; 5364 of 5366 integer operations bounded, 1232 of 1312 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/num/cash.oro browser`
+- new source — `examples/num/cash.oro go`
+- new source — `examples/num/cash.oro java`
+- new source — `examples/num/cash.oro windows`

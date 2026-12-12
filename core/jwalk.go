@@ -282,6 +282,19 @@ func substExpr(e Expr, m map[string]Expr) (Expr, bool) {
 			phi, ok2 := substExpr(t.Args[2], drop(m, x.Name))
 			return &Apply{Fn: v, Args: []Expr{x, s, phi}}, ok1 && ok2
 		}
+		if v, isVar := t.Fn.(*Var); isVar && v.Name == ImageName { // its binders bind its formula, not their own sets
+			bound := make([]string, 0, len(t.Args)/2)
+			args := append([]Expr(nil), t.Args...)
+			good := true
+			for i := 1; i+1 < len(args); i += 2 {
+				bound = append(bound, args[i].(*Var).Name)
+				s, ok := substExpr(args[i+1], m)
+				args[i+1], good = s, good && ok
+			}
+			body, ok := substExpr(args[0], drop(m, bound...))
+			args[0] = body
+			return &Apply{Fn: v, Args: args}, good && ok
+		}
 		fn, ok1 := substExpr(t.Fn, m)
 		args, ok2 := all(t.Args, m)
 		return &Apply{Fn: fn, Args: args}, ok1 && ok2

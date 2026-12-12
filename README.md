@@ -182,7 +182,8 @@ Next, set 2026-12-12, in the order each rests on the one before, each with the p
 
 1. ~~A set described by a condition (`set { x ∈ S : φ }`) inside a tuple, a record, a variant or a table~~ done 2026-12-12
    ([ADR 0228](docs/decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md)): `examples/table/sudoku.oro`, a board of 81 cells or none.
-2. A set made by a formula, `set { e : x ∈ S }`: the sets of doubles and decimals, written in the library.
+2. ~~A set made by a formula, `set { e : x ∈ S }`~~ done 2026-12-12 ([ADR 0229](docs/decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md)):
+   `examples/num/cash.oro`, a total paid in coins with nothing left over, proven.
 3. `spec` and `lemma`, proofs by induction: a table's sum, then Horner's rule.
 4. The sort's guarantee, its comparison's laws proven.
 5. A claim over a range, run as a loop under `-checked`.

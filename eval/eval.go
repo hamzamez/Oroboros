@@ -1269,7 +1269,35 @@ func (e *ev) the(t The, en *env) Val {
 		}
 		return e.in(v, l.T.Str, core.ClaimDef, "the value")
 	}
+	if _, ok := t.Set.(Var); ok { // a set the definition is given (core/desugar.go)
+		ty, why := e.givenSet(e.eval(t.Set, en))
+		if why != "" {
+			e.refuse("the claim names what the definition is given, and that is %s", why)
+		}
+		return e.in(v, ty, core.ClaimDef, "the value")
+	}
 	return v
+}
+
+// givenSet is a static set's spelling, or what the value is where it is none.
+func (e *ev) givenSet(v Val) (string, string) {
+	switch s := e.read(v).(type) {
+	case set:
+		return s.ty, ""
+	case tup: // a range, its ends (ADR 0213)
+		if len(s.vs) == 2 {
+			lo, ok1 := intOf(s.vs[0])
+			hi, ok2 := intOf(s.vs[1])
+			if ok1 && ok2 {
+				if lo.Cmp(hi) > 0 {
+					return "", "∅, a range whose ends cross"
+				}
+				return "int " + lo.String() + " " + hi.String(), ""
+			}
+			return "", "a pair, or a range whose ends are known only when the program runs"
+		}
+	}
+	return "", kind(v) + ", which is no set"
 }
 
 func (e *ev) round(t Round, en *env) Val {

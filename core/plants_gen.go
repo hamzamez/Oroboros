@@ -2,7 +2,7 @@
 
 package core
 
-// 79 planted faults, registered so that a memo can key on the active ones.
+// 82 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":        &PlantAddressSetFree,
@@ -58,10 +58,12 @@ func init() {
 		"PlantPlaceWrittenTwice":     &PlantPlaceWrittenTwice,
 		"PlantPrefixMinusUnary":      &PlantPrefixMinusUnary,
 		"PlantProjectionAsImport":    &PlantProjectionAsImport,
+		"PlantQuantifierSetUnread":   &PlantQuantifierSetUnread,
 		"PlantRefusalUnlined":        &PlantRefusalUnlined,
 		"PlantResultEndsDropped":     &PlantResultEndsDropped,
 		"PlantSelfSetAccepted":       &PlantSelfSetAccepted,
 		"PlantSeparationErased":      &PlantSeparationErased,
+		"PlantSeparationUntested":    &PlantSeparationUntested,
 		"PlantSetAlgebraUnread":      &PlantSetAlgebraUnread,
 		"PlantSetAndValueOneName":    &PlantSetAndValueOneName,
 		"PlantSetFnUnfolded":         &PlantSetFnUnfolded,
@@ -69,6 +71,7 @@ func init() {
 		"PlantSigAliasUnresolved":    &PlantSigAliasUnresolved,
 		"PlantSinglePieceDropped":    &PlantSinglePieceDropped,
 		"PlantSpecComputed":          &PlantSpecComputed,
+		"PlantStaticSetUnread":       &PlantStaticSetUnread,
 		"PlantStrayHoleKept":         &PlantStrayHoleKept,
 		"PlantStringPointNoLead":     &PlantStringPointNoLead,
 		"PlantStructuredClaimUnowed": &PlantStructuredClaimUnowed,

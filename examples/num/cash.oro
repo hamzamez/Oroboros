@@ -1,0 +1,51 @@
+// cash: A TOTAL PAID IN COINS, rounded to five cents as Swiss tills do, and the coins of it.
+//
+// Three sets say what the program is about, each by a formula of its elements (ADR 0229):
+//   Price   the amounts of whole cents, m ÷ 100
+//   Cash    the amounts coins can pay, in cents, the multiples of five
+//   Franc   those with no smaller coin left to pay, the multiples of a hundred
+// and the claims follow from them: the rounding of any total is an amount coins can pay, and paying it leaves nothing.
+use io
+use num
+
+set Price = set { m ÷ 100 : m ∈ 0..100000 }
+set Cents = 0..100000
+set Cash = set { 5 * n : n ∈ 0..20000 }
+set Franc = set { 100 * f : f ∈ 0..1000 }
+
+// the nearest amount coins can pay: never half way between two, five being odd
+fn rounded(c ∈ Cents) (Cash) { (c + 2) / 5 * 5 }
+
+// what is left of an amount once its francs are paid, and the francs
+fn francs(c ∈ Cash) (Franc, set { 5 * n : n ∈ 0..19 }) { (c - c % 100, c % 100) }
+
+fn price(c ∈ Cents) (Price) { c ÷ 100 }
+
+fn coin(n ∈ 0..1000, what ∈ String) {
+    if n > 0 {
+        io.print_line(decimal(n) ++ " x " ++ what)
+        ()
+    } else { () }
+}
+
+fn pay(c ∈ Cash) {
+    (f, rest) = francs(c)
+    coin(f / 500, "5.00")
+    coin(f % 500 / 200, "2.00")
+    coin(f % 500 % 200 / 100, "1.00")
+    assert f % 500 % 200 % 100 == 0
+    coin(rest / 50, "0.50")
+    coin(rest % 50 / 20, "0.20")
+    coin(rest % 50 % 20 / 10, "0.10")
+    assert rest % 50 % 20 % 10 % 5 == 0
+    coin(rest % 50 % 20 % 10 / 5, "0.05")
+}
+
+export fn receipt(total ∈ 0..100000) {
+    c = rounded(total)
+    io.print_line("total " ++ num.decimal(price(total), 2))
+    io.print_line("cash  " ++ num.decimal(price(c), 2))
+    pay(c)
+}
+
+export fn main() { receipt(1295 + 480 + 1033) }

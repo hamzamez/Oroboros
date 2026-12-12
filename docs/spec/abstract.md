@@ -745,7 +745,7 @@ def(total; xs ∈ Array(0..1000); ⊤; r ∈ Nat; ⊤;
 | claims as statements, ε and 𝒪 | `eval/claim.go` ([eval.md](eval.md) §5); a sequent decided on the IR (`ir/prove.go`) |
 | assert, invariant, ∀ and ∃, comprehension, set patterns | yes |
 | spec with a body, lemma | not built ([ADR 0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md), stages 4 to 6) |
-| image, {e : x ∈ S} | not built ([ADR 0061](../decisions/0061-separation-and-replacement-by-the-binders-place.md)) |
+| image, {e : x ∈ S} | built as a separation, {y ∈ B : ∃ x ∈ S : y = e} ([ADR 0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md)) |
 | the evaluator reading the trees and not D's image | when the encodings are decided to change (frontend-research) |
 
 ## 14. Not here

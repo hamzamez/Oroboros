@@ -13,7 +13,7 @@ module go/crypto/pbkdf2 {
     use go/hash
     pub fn Key(H ⊆ `go/hash`.Hash) {
         fn(h ∈ `go/hash`.Constructor(H), password ∈ bytestring, salt ∈ Array(0..255), iter ∈ Word, keyLength ∈ Word)
-                (r ∈ result.result(Array(0..255), error)) pure where iter >= 1 && keyLength >= 1 ensure r ↦ _ && salt' ↦ _ {
+                (r ∈ result.Result(Array(0..255), error)) pure where iter >= 1 && keyLength >= 1 ensure r ↦ _ && salt' ↦ _ {
             host expr "pbkdf2.Key(${h}, ${password}, ${salt}, int(${iter}), int(${keyLength}))" import "crypto/pbkdf2"
         }
     }

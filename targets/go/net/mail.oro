@@ -16,9 +16,9 @@ module go/net/mail {
     pub fn ErrHeaderNotPresent() (error) pure { host expr "mail.ErrHeaderNotPresent" import "net/mail" }
     // the address (name, addr) as a value: the struct literal
     pub fn AddressOf(name ∈ bytestring, addr ∈ bytestring) (Address) pure { host expr "&mail.Address{Name: ${name}, Address: ${addr}}" import "net/mail" }
-    pub fn ParseAddress(address ∈ bytestring) (result.result(Address, error)) pure { host expr "mail.ParseAddress(${address})" import "net/mail" }
-    pub fn ParseDate(date ∈ bytestring) (result.result(`go/time`.Time, error)) pure { host expr "mail.ParseDate(${date})" import "net/mail" }
-    pub fn ReadMessage(r ∈ `go/io`.Reader) (result.result(Message, error)) { host expr "mail.ReadMessage(${r})" import "net/mail" }
+    pub fn ParseAddress(address ∈ bytestring) (result.Result(Address, error)) pure { host expr "mail.ParseAddress(${address})" import "net/mail" }
+    pub fn ParseDate(date ∈ bytestring) (result.Result(`go/time`.Time, error)) pure { host expr "mail.ParseDate(${date})" import "net/mail" }
+    pub fn ReadMessage(r ∈ `go/io`.Reader) (result.Result(Message, error)) { host expr "mail.ReadMessage(${r})" import "net/mail" }
     module Address {
         pub fn String(self ∈ `go/net/mail`.Address) (bytestring) pure { host expr "${self}.String()" import "net/mail" }
         // the fields, the struct's projections
@@ -33,6 +33,6 @@ module go/net/mail {
         use result
         // the first value of the key, canonicalized; "" where it is missing
         pub fn Get(self ∈ `go/net/mail`.Header, key ∈ bytestring) (bytestring) pure { host expr "${self}.Get(${key})" import "net/mail" }
-        pub fn Date(self ∈ `go/net/mail`.Header) (result.result(`go/time`.Time, error)) pure { host expr "${self}.Date()" import "net/mail" }
+        pub fn Date(self ∈ `go/net/mail`.Header) (result.Result(`go/time`.Time, error)) pure { host expr "${self}.Date()" import "net/mail" }
     }
 }

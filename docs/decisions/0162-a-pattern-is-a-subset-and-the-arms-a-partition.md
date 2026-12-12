@@ -80,6 +80,12 @@ of the arms above it (ADR 0145).
    integer is left to the obligation. `PlantSinglePieceDropped` is the cut's fault, and
    `PlantNestedTagBinds` restores the inner tag read as a binder.
 
+9. **A string literal is a pattern** (amended 2026-12-12, by the algebra, specj-2026-12-12): ⟦"a"⟧ = {"a"} ⊆ Σ*, its test
+   Δ_{Σ*}'s, `s == "a"` ([ADR 0186](0186-equality-is-the-diagonal.md)). Σ* is an infinite discrete set, as ℤ is, so items 2 and 4 decide it as
+   they decide integers: s ↦ the integer the bytes 1·utf8(s) spell in base 256 is injective, and an arm's region is that point. No
+   finite set of literals covers Σ*, so a case on a string ends in `_`, a name or `else`, or its last arm is an obligation no path proves.
+   `PlantStringPointNoLead` is the injection's fault: without the leading 1, "" and "\u{0}" are one point and the second is called dead.
+
 ## Why not
 
 - **Require `else` on every case with a literal** (C's `default`, Go's `switch`). It would leave a
@@ -93,9 +99,9 @@ of the arms above it (ADR 0145).
   at a literal argument every arm but one is unreachable. Only P ⊆ ∪Pⱼ, true of every call, is refused.
 - **A decision tree by tag** (Maranget 2008). It copies a catch-all's body into each tag's branch for a
   saving no measurement has asked for. The arms stay a chain in written order.
-- **Literal patterns on strings and numbers.** The language has equality on integers and Booleans
-  only (book §5.7), and an F64's NaN is no equivalence.
-
+- **Literal patterns on numbers with a fraction.** A number is compared after a rounding or not at all, and a guard says which
+  comparison is meant. (Strings were here too, the language having equality on integers and Booleans alone when this was written; since
+  ADR 0186 equality is every first-order sort's, and item 9 has them.)
 ## Consequences
 
 - The book's §11.8 teaches the law on `days`, ℤ/7, FizzBuzz and a payload's patterns; chapter 11's

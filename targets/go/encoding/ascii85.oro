@@ -27,7 +27,7 @@ module go/encoding/ascii85 {
     }
     // A PARTIAL SUCCESS: the counts written and consumed, with the error.
     pub fn Decode(dst ∈ Array(0..255) linear, src ∈ Array(0..255), flush ∈ Bool)
-            (ndst ∈ 0..2^63-1, nsrc ∈ 0..2^63-1, r ∈ result.result((), error))
+            (ndst ∈ 0..2^63-1, nsrc ∈ 0..2^63-1, r ∈ result.Result((), error))
             ensure ndst <= len(dst') && nsrc <= len(src) && len(dst') == len(dst) && src' == src {
         host expr "ascii85.Decode(${dst}, ${src}, ${flush})" import "encoding/ascii85"
     }

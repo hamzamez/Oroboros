@@ -1,5 +1,7 @@
 # Constructing data
 
+**Record**: how the portable layer built an array, 2026-08-15; a table's rule and a `var` are [tables.md](tables.md)'s. Its text and its notation are what they were when it was written.
+
 Written before the code, per [state.md §6](state.md).
 
 > **Status, 2026-08-15. Built, on all three targets.** `examples/build-vec.oro` (deleted with the portable layer in portable-2026-09-29; in git at 870de46) constructed an

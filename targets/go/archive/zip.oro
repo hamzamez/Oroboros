@@ -14,17 +14,17 @@ module go/archive/zip {
     pub set Writer = host "*zip.Writer"
     pub set Reader = host "*zip.Reader"
     pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zip.NewWriter(${w})" import "archive/zip" }
-    pub fn NewReader(r ∈ `go/io`.ReaderAt, size ∈ Word) (result.result(Reader, error)) where size >= 0 { host expr "zip.NewReader(${r}, int64(${size}))" import "archive/zip" }
+    pub fn NewReader(r ∈ `go/io`.ReaderAt, size ∈ Word) (result.Result(Reader, error)) where size >= 0 { host expr "zip.NewReader(${r}, int64(${size}))" import "archive/zip" }
     module Writer {
         use result
-        pub fn Create(self ∈ Writer, name ∈ bytestring) (result.result(`go/io`.Writer, error)) { host expr "${self}.Create(${name})" import "archive/zip" }
-        pub fn SetComment(self ∈ Writer, c ∈ bytestring) (result.result((), error)) { host expr "${self}.SetComment(${c})" import "archive/zip" }
-        pub fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "archive/zip" }
-        pub fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "archive/zip" }
+        pub fn Create(self ∈ Writer, name ∈ bytestring) (result.Result(`go/io`.Writer, error)) { host expr "${self}.Create(${name})" import "archive/zip" }
+        pub fn SetComment(self ∈ Writer, c ∈ bytestring) (result.Result((), error)) { host expr "${self}.SetComment(${c})" import "archive/zip" }
+        pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "archive/zip" }
+        pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "archive/zip" }
     }
     module Reader {
         use result
-        pub fn Open(self ∈ Reader, name ∈ bytestring) (result.result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "archive/zip" }
+        pub fn Open(self ∈ Reader, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "archive/zip" }
         // the field: the archive's comment
         pub fn Comment(self ∈ Reader) (bytestring) { host expr "${self}.Comment" import "archive/zip" }
     }

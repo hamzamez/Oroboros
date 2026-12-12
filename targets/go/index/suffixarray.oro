@@ -20,7 +20,7 @@ module go/index/suffixarray {
         pub fn Lookup(self ∈ Index, s ∈ Array(0..255), n ∈ Word) (r ∈ Array(Word)) pure ensure (n >= 0 ⇒ len(r) <= n) && s' ↦ _ {
             host expr "${self}.Lookup(${s}, ${n})" import "index/suffixarray"
         }
-        pub fn Write(self ∈ Index, w ∈ `go/io`.Writer) (result.result((), error)) { host expr "${self}.Write(${w})" import "index/suffixarray" }
-        pub fn Read(self ∈ Index, r ∈ `go/io`.Reader) (result.result((), error)) { host expr "${self}.Read(${r})" import "index/suffixarray" }
+        pub fn Write(self ∈ Index, w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "${self}.Write(${w})" import "index/suffixarray" }
+        pub fn Read(self ∈ Index, r ∈ `go/io`.Reader) (result.Result((), error)) { host expr "${self}.Read(${r})" import "index/suffixarray" }
     }
 }

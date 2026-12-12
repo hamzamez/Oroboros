@@ -109,51 +109,51 @@ module go/fmt {
     // ------------------------------------------------------------- to a Writer
     // The pair is handed back: n, the bytes written, and the write's error.
     pub fn Fprint(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic ensure a' == a {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a {
         host expr "fmt.Fprint(${w}, ${a}...)" import "fmt"
     }
     pub fn Fprintln(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic ensure a' == a {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a {
         host expr "fmt.Fprintln(${w}, ${a}...)" import "fmt"
     }
     pub fn Fprintf(w ∈ `go/io`.Writer, format ∈ bytestring,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.result((), error)) variadic ensure a' == a {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a {
         host expr "fmt.Fprintf(${w}, ${format}, ${a}...)" import "fmt"
     }
 
     // ---------------------------------------------------- scanning, into cells
-    pub fn Scan(a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+    pub fn Scan(a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Scan(${a}...)" import "fmt"
     }
-    pub fn Scanln(a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+    pub fn Scanln(a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Scanln(${a}...)" import "fmt"
     }
     pub fn Scanf(format ∈ bytestring,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Scanf(${format}, ${a}...)" import "fmt"
     }
     pub fn Sscan(str ∈ bytestring,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Sscan(${str}, ${a}...)" import "fmt"
     }
     pub fn Sscanln(str ∈ bytestring,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Sscanln(${str}, ${a}...)" import "fmt"
     }
     pub fn Sscanf(str ∈ bytestring, format ∈ bytestring,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Sscanf(${str}, ${format}, ${a}...)" import "fmt"
     }
     pub fn Fscan(r ∈ `go/io`.Reader,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Fscan(${r}, ${a}...)" import "fmt"
     }
     pub fn Fscanln(r ∈ `go/io`.Reader,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Fscanln(${r}, ${a}...)" import "fmt"
     }
     pub fn Fscanf(r ∈ `go/io`.Reader, format ∈ bytestring,
-        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.result((), error)) variadic {
+        a ∈ Array(cell(go.Value))) (0..2^63-1 × result.Result((), error)) variadic {
         host expr "fmt.Fscanf(${r}, ${format}, ${a}...)" import "fmt"
     }
 

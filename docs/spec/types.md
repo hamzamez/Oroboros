@@ -1,5 +1,7 @@
 # Types, layer 1
 
+**Record**: the type checker, deleted with the old compiler, 2026-12-06 ([ADR 0203](../decisions/0203-staging-is-evaluation.md)); a value's sort is the evaluator's as it stages, and every flow the IR's verifier's ([ir.md](ir.md) W5). Its text and its notation are what they were when it was written.
+
 Written before the code, per [state.md §6](state.md). The argument is in
 [types-direction.md](../types-direction.md); the picture is in [types-sketch.md](../types-sketch.md).
 

@@ -610,6 +610,14 @@ func (e *ev) blockOf(name string, as []Val, f func() Val) Val {
 	return v
 }
 
+// condition refuses what is no truth value where a choice is made (ADR 0017): an integer or a string chooses nothing, where it
+// reached the IR's verifier (W5). PlantConditionAnyKind takes it so again.
+func (e *ev) condition(c Val) {
+	if s := e.sortOf(c); s != "" && s != "bool" && e.tagOf(c) == "" && !PlantConditionAnyKind {
+		e.refuse("in a condition: %s is %s, but Bool is required here", e.nameOf(c), e.setShownOf(c))
+	}
+}
+
 // branch is the choice of c between a and b, each evaluated from here, and their join.
 func (e *ev) branch(c Val, a, b func() Val) Val {
 	// A CONDITION IS KNOWN IN ITS ARMS (L1, the book's 5.10): in `if c { A } else { B }`, c is true throughout A and false
@@ -629,11 +637,7 @@ func (e *ev) branch(c Val, a, b func() Val) Val {
 	if e.logic != nil {
 		return e.logicIf(c, a, b)
 	}
-	// A CONDITION IS A TRUTH VALUE (ADR 0017): an integer or a string chooses nothing, where it reached the IR's verifier (W5).
-	// PlantConditionAnyKind takes it so again.
-	if s := e.sortOf(c); s != "" && s != "bool" && e.tagOf(c) == "" && !PlantConditionAnyKind {
-		e.refuse("in a condition: %s is %s, but Bool is required here", e.nameOf(c), e.setShownOf(c))
-	}
+	e.condition(c)
 	cv := e.atom(c)
 	if v, ok := e.fuse(cv, a, b); ok {
 		return v
@@ -1022,10 +1026,16 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 	if !ok || !okk || k.t.Kind != core.KInt {
 		return nil, false
 	}
+	same := func(a, b *core.Term) bool { return core.ShowTerm(a) == core.ShowTerm(b) }
 	v := e.name(x.v) // what it is here: inside an arm L6 joined, the first choice's φ is that arm's yield
 	var cc constChoice
 	found := false
 	for i := 0; i < 64; i++ {
+		// AND WHERE THAT YIELD IS A CONSTANT it is compared as one: past the first arm of a `case` L6 staged in the choice's, the
+		// next tag was still tested, `2 == 1` at run time (specj-2026-12-12). PlantArmConstantTested tests it.
+		if t, ok := e.konst[v]; ok && !PlantArmConstantTested {
+			return boolean(same(k.t, t)), true
+		}
 		if cc, found = e.constPhi[v]; found {
 			break
 		}
@@ -1038,7 +1048,6 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 	if !found {
 		return nil, false
 	}
-	same := func(a, b *core.Term) bool { return core.ShowTerm(a) == core.ShowTerm(b) }
 	// where c is known the φ is one of its constants, and the comparison is decided (L5 on constants)
 	if t, known := e.truthOf[cc.c]; known && !PlantPhiUnderConditionKept {
 		return boolean(same(k.t, map[bool]*core.Term{true: cc.k0, false: cc.k1}[t])), true
@@ -1082,6 +1091,9 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 	}
 	return n, true
 }
+
+// PlantArmConstantTested tests an arm's constant against a constant, as before (TestACaseOverAChoiceIsDecidedInItsArms).
+var PlantArmConstantTested bool
 
 // PlantConstChoiceTested tests a φ of constants against a constant, as before the book's finding 310.
 var PlantConstChoiceTested bool

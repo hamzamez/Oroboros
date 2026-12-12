@@ -9204,3 +9204,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/big-popcount.oro go`
 - compiler output changed — `gauntlet/differential/cases/big-popcount.oro java`
 - compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`
+
+## 2026-12-12 — on 6e4d4083, with uncommitted changes
+
+**Reason:** two new differential cases, strpat (a case on a string) and mod64 (a remainder by 2^64 of a quotient); windows' codecs and pe shorter by 85 lines each, a helper at a constant width folded where its constant was compared with a constant at run time (specj-2026-12-12): correct and no slower, instructions gone; a variant named as its program spells it in a refusal
+
+1092 runs: 741 emitted, 351 refused; 5034 of 5036 integer operations bounded, 1178 of 1258 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- compiler output changed — `gauntlet/differential/cases/codecs.oro windows`
+- new source — `gauntlet/differential/cases/mod64.oro browser`
+- new source — `gauntlet/differential/cases/mod64.oro go`
+- new source — `gauntlet/differential/cases/mod64.oro java`
+- new source — `gauntlet/differential/cases/mod64.oro windows`
+- new source — `gauntlet/differential/cases/strpat.oro browser`
+- new source — `gauntlet/differential/cases/strpat.oro go`
+- new source — `gauntlet/differential/cases/strpat.oro java`
+- new source — `gauntlet/differential/cases/strpat.oro windows`

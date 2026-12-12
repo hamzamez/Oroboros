@@ -1,5 +1,7 @@
 # What the core actually is: PCF with a parameterised constant set
 
+**Record**: how the core was identified, 2026-08; what it is now is [abstract.md](abstract.md)'s §2. Its text and its notation are what they were when it was written.
+
 This supersedes [core-0 §0](core-0.md), which claimed three departures from λ-calculus. **All
 three are wrong.** Recording the correction, and the algebra questions it answers.
 

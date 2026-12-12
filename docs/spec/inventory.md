@@ -122,7 +122,7 @@ text), D's output, and the module loader's dispatch.
 | `spread` | specified — `(spread xs)`, J's `f(xs...)`, passes a table as a variadic call's list; the sole argument after the fixed ones; rewritten by the loader, so nothing below it sees one | [variadic.md](variadic.md) |
 | `ignore` | specified — !_A : A → 1, `ignore(e)`: runs e's effects and has the unit as its value, the one way to discard a value of a `(relevant)` type; erased by the reducer (the eliminator with a constant body, by the terminal object's universal property), so no target sees it | [errors.md](errors.md) §7.3 |
 | `loop`, `again` | specified — the same words in J; also the retired layer's structural kind `loop` | [ADR 0015](../decisions/0015-loop-and-again.md), [iteration.md](iteration.md) |
-| `true`, `false` | specified — the boolean literals | [booleans.md](booleans.md) |
+| `true`, `false` | specified — the boolean literals | [choice.md](choice.md) §1 |
 
 ### The type language
 
@@ -133,7 +133,7 @@ J names the base sets `Int`, `F64`, `Bool`, `String` and the formers `Array(V)` 
 |---|---|---|
 | `int` | specified — and `(int LO HI)`, a range, J's `LO..HI`; also the subject of `repr LO..HI …` | [integers.md](integers.md) |
 | `f64` | specified | [arithmetic.md](arithmetic.md) |
-| `bool` | specified | [booleans.md](booleans.md) |
+| `bool` | specified | [choice.md](choice.md) §1 |
 | `string` | specified | [strings.md](strings.md) |
 | `array` | specified — a table type, J's `Array(V)`, and the injected graph constructor, J's `array { … }` | [tables.md](tables.md) |
 | `map` | specified — a type, J's `Map(K, V)`, the injected constructor, and `repr map …` | [maps.md](maps.md) |
@@ -159,8 +159,8 @@ A target may not declare one, and declaring one is an **error**.
 
 | word | status | where |
 |---|---|---|
-| `if` | specified — the same word in J | [ADR 0017](../decisions/0017-booleans-are-in-the-language.md), [booleans.md](booleans.md) |
-| `=` | specified — the diagonal of every first-order sort (ADR 0186); J's `==` | [match.md](match.md) |
+| `if` | specified — the same word in J | [ADR 0017](../decisions/0017-booleans-are-in-the-language.md), [choice.md](choice.md) §1 |
+| `=` | specified — the diagonal of every first-order sort (ADR 0186); J's `==` | [ADR 0186](../decisions/0186-equality-is-the-diagonal.md), [choice.md](choice.md) §1 |
 | `+`, `-`, `*`, `/`, `%`, `<`, `<=`, `>`, `>=` | specified — realized by each target's `realize` (ADR 0088), on the plain JVM by spelling | [integers.md](integers.md) |
 | `&`, `\|`, `⊕`, `~`, `<<`, `>>`, `mod` | specified — realized as the operators above; on JavaScript per result window (ADR 0082, 0225) | [integers.md](integers.md) §0b |
 | `^`, `÷`, `round` | specified — `^` the power, the monoid homomorphism n ↦ xⁿ of (ℕ, +) into (ℤ, ·) under `where n >= 0` (ADR 0185); `÷` the quotient in ℚ, exact (ADR 0188); `round(S, e, mode)` a number's one lossy operation, onto S (ADR 0086). Words of Σ_L the inventory missed until the reducer's deletion moved their reading to the evaluator (reducerdel-2026-12-06) | [numbers.md](numbers.md), [ADR 0185](../decisions/0185-the-power-is-the-monoid-homomorphism-of-n-into-z.md), [ADR 0188](../decisions/0188-the-numeric-sort-is-the-field-q.md) |

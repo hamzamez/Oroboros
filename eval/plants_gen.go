@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 142 planted faults, registered so that a memo can key on the active ones.
+// 146 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentUnequal":            &PlantAbsentUnequal,
@@ -17,6 +17,7 @@ func init() {
 		"PlantArgPurityUnowed":          &PlantArgPurityUnowed,
 		"PlantArgumentUnplaced":         &PlantArgumentUnplaced,
 		"PlantArithAnyKind":             &PlantArithAnyKind,
+		"PlantArmConstantTested":        &PlantArmConstantTested,
 		"PlantArmLengthUnread":          &PlantArmLengthUnread,
 		"PlantArrowDomainUnread":        &PlantArrowDomainUnread,
 		"PlantAscribedConstantUnread":   &PlantAscribedConstantUnread,
@@ -58,12 +59,14 @@ func init() {
 		"PlantEveryPathOneArm":          &PlantEveryPathOneArm,
 		"PlantFactoredClaimsOwed":       &PlantFactoredClaimsOwed,
 		"PlantFalseUnsaid":              &PlantFalseUnsaid,
+		"PlantFieldUnsaid":              &PlantFieldUnsaid,
 		"PlantFoldImpure":               &PlantFoldImpure,
 		"PlantFoldedUnnamed":            &PlantFoldedUnnamed,
 		"PlantFunctionStatementDropped": &PlantFunctionStatementDropped,
 		"PlantFusedArmStale":            &PlantFusedArmStale,
 		"PlantFusedChoiceUnrecorded":    &PlantFusedChoiceUnrecorded,
 		"PlantGeneralVerdict":           &PlantGeneralVerdict,
+		"PlantGuardUnchecked":           &PlantGuardUnchecked,
 		"PlantHandedOnUsed":             &PlantHandedOnUsed,
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
 		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
@@ -97,6 +100,7 @@ func init() {
 		"PlantOwnEachRound":             &PlantOwnEachRound,
 		"PlantPartEscaped":              &PlantPartEscaped,
 		"PlantPatternArityUnsaid":       &PlantPatternArityUnsaid,
+		"PlantPatternShapeUnsaid":       &PlantPatternShapeUnsaid,
 		"PlantPayloadUnowed":            &PlantPayloadUnowed,
 		"PlantPhiUnderConditionKept":    &PlantPhiUnderConditionKept,
 		"PlantPlaceLentTwice":           &PlantPlaceLentTwice,

@@ -155,8 +155,9 @@ fixed limbs and E in a layer of theories every target glues, K(ℕ\*) in the LLV
 [theorydouble](gauntlet/results/theorydouble-2026-12-11.md); 0 of 1,080 compiles differing at each step); 5. every declared target brought to the new state, Go and the browser stating their realizations (ADR 0088's "until
 restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search finds one declaration a name
 ([realize-research](docs/realize-research.md)); ~~Go's statements~~ done
-([realizego](gauntlet/results/realizego-2026-12-11.md)), ~~the browser's~~ done ([realizejs](gauntlet/results/realizejs-2026-12-12.md), ADR 0225): no operation of the language found by spelling but on the plain JVM; 6. ~~ρ and ι as each target's data (ADR 0083 item 1)~~ done ([statedforms](gauntlet/results/statedforms-2026-12-12.md), ADR 0226: what was still read off a declaration's name, stated; the plain JVM's search left); 7. the specification in J (38 of 51
-files). Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
+([realizego](gauntlet/results/realizego-2026-12-11.md)), ~~the browser's~~ done ([realizejs](gauntlet/results/realizejs-2026-12-12.md), ADR 0225): no operation of the language found by spelling but on the plain JVM; 6. ~~ρ and ι as each target's data (ADR 0083 item 1)~~ done ([statedforms](gauntlet/results/statedforms-2026-12-12.md), ADR 0226: what was still read off a declaration's name, stated; the plain JVM's search left); 7. the specification in J, begun
+([specj](gauntlet/results/specj-2026-12-12.md)): 19 files records, saying so; the live ones' examples read and compiled by
+`TestTheSpecificationsBlocksAreJ`, 6 moved or written ([choice](docs/spec/choice.md), [claims](docs/spec/claims.md)), 14 left. Then the Go packages resume. The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
 
 **Found and fixed 2026-12-11, ahead of the plan** ([p3bound](gauntlet/results/p3bound-2026-12-11.md)): a correct random
 program refused by P3 (ADR 0205): two choices on one test fused, the second's arm reading a version only the first's other
@@ -887,7 +888,7 @@ and what a message's lParam is the address of, with what a program sends, asked 
   given an object and answering a table read from their sources; `TestANarrowedLoopInitialiserIsCast` skips itself, its
   program having no wide local left;
 - chapters (item 6): a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,
-  the Omega test's validity); literal string patterns, ADR 0162's premise gone since ADR 0186;
+  the Omega test's validity);
   ADR 0067's hexadecimal premise gone since ADR 0082;
 - order (ADR 0187): `order/lex`'s laws, a lemma owed until stage 5, and freq's sort law after it; the
   JVM's string cell on ASCII (140 ns where the language's form is 39);
@@ -1088,9 +1089,9 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **4,992 of 4,994**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,034 of 5,036**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,166 of 1,246** loops proven to terminate (size-change termination); 4,955 of 4,957 before `bits-arm` joined the corpus (exprform-2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
+  **1,178 of 1,258** loops proven to terminate (size-change termination); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
   `node` target's compiles left the corpus (ADR 0223, nodearchive-2026-12-11). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
   14,349 and 2,128 of 2,446. The 80 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose

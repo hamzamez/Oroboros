@@ -16,19 +16,19 @@ module go/crypto/hkdf {
     use result
     use go/hash
     pub fn Extract(H ⊆ `go/hash`.Hash) {
-        fn(h ∈ `go/hash`.Constructor(H), secret ∈ Array(0..255), salt ∈ Array(0..255)) (r ∈ result.result(Array(0..255), error)) pure
+        fn(h ∈ `go/hash`.Constructor(H), secret ∈ Array(0..255), salt ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) pure
                 ensure r ↦ _ && secret' ↦ _ && salt' ↦ _ {
             host expr "hkdf.Extract(${h}, ${secret}, ${salt})" import "crypto/hkdf"
         }
     }
     pub fn Expand(H ⊆ `go/hash`.Hash) {
-        fn(h ∈ `go/hash`.Constructor(H), pseudorandomKey ∈ Array(0..255), info ∈ bytestring, keyLength ∈ Word) (r ∈ result.result(Array(0..255), error)) pure
+        fn(h ∈ `go/hash`.Constructor(H), pseudorandomKey ∈ Array(0..255), info ∈ bytestring, keyLength ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure
                 where keyLength >= 0 ensure r ↦ _ && pseudorandomKey' ↦ _ {
             host expr "hkdf.Expand(${h}, ${pseudorandomKey}, ${info}, int(${keyLength}))" import "crypto/hkdf"
         }
     }
     pub fn Key(H ⊆ `go/hash`.Hash) {
-        fn(h ∈ `go/hash`.Constructor(H), secret ∈ Array(0..255), salt ∈ Array(0..255), info ∈ bytestring, keyLength ∈ Word) (r ∈ result.result(Array(0..255), error)) pure
+        fn(h ∈ `go/hash`.Constructor(H), secret ∈ Array(0..255), salt ∈ Array(0..255), info ∈ bytestring, keyLength ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure
                 where keyLength >= 0 ensure r ↦ _ && secret' ↦ _ && salt' ↦ _ {
             host expr "hkdf.Key(${h}, ${secret}, ${salt}, ${info}, int(${keyLength}))" import "crypto/hkdf"
         }

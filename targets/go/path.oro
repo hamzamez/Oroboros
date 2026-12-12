@@ -45,7 +45,7 @@ module go/path {
     pub fn Dir(path ∈ bytestring) (bytestring) pure { host expr "path.Dir(${path})" import "path" }
     pub fn Ext(path ∈ bytestring) (bytestring) pure { host expr "path.Ext(${path})" import "path" }
     pub fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "path.IsAbs(${path})" import "path" }
-    pub fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.result(Bool, error)) pure {
+    pub fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.Result(Bool, error)) pure {
         host expr "path.Match(${pattern}, ${name})" import "path"
     }
     // A package VARIABLE, fixed for the process.

@@ -24,10 +24,10 @@ module go/compress/flate {
     pub DefaultCompression ∈ set { -1 } = host "flate.DefaultCompression" import "compress/flate"
     pub HuffmanOnly ∈ set { -2 } = host "flate.HuffmanOnly" import "compress/flate"
 
-    pub fn NewWriter(w ∈ `go/io`.Writer, level ∈ Word) (result.result(Writer, error)) {
+    pub fn NewWriter(w ∈ `go/io`.Writer, level ∈ Word) (result.Result(Writer, error)) {
         host expr "flate.NewWriter(${w}, ${level})" import "compress/flate"
     }
-    pub fn NewWriterDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.result(Writer, error)) ensure dict' == dict {
+    pub fn NewWriterDict(w ∈ `go/io`.Writer, level ∈ Word, dict ∈ Array(0..255)) (result.Result(Writer, error)) ensure dict' == dict {
         host expr "flate.NewWriterDict(${w}, ${level}, ${dict})" import "compress/flate"
     }
     pub fn NewReader(r ∈ `go/io`.Reader) (`go/io`.ReadCloser) { host expr "flate.NewReader(${r})" import "compress/flate" }
@@ -36,9 +36,9 @@ module go/compress/flate {
     }
     module Writer {
         use result
-        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) { host expr "${self}.Write(${p})" import "compress/flate" }
-        pub fn Flush(self ∈ Writer) (result.result((), error)) { host expr "${self}.Flush()" import "compress/flate" }
-        pub fn Close(self ∈ Writer) (result.result((), error)) { host expr "${self}.Close()" import "compress/flate" }
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) { host expr "${self}.Write(${p})" import "compress/flate" }
+        pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "compress/flate" }
+        pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "compress/flate" }
         pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/flate" }
     }
     module CorruptInputError {

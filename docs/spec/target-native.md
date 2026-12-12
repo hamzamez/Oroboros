@@ -1,5 +1,7 @@
 # Target-native modules, and the prices
 
+**Record**: an experiment as it was run, 2026-08; a target's modules are [target-files.md](target-files.md)'s. Its text and its notation are what they were when it was written.
+
 > **Status, 2026-09-30.** §1's per-element-type names (`go.at-float64`, `go.make-bool`,
 > `go.set-int`, …) and their `slice-*` types were **removed** from the Go target
 > ([gotarget-2026-09-30](../../gauntlet/results/gotarget-2026-09-30.md)): the language's own table,

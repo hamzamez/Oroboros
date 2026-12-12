@@ -108,7 +108,7 @@ func sumKey(path string, s *Sum) string { return qualify(path, s.Name) }
 
 func caseForm(t *Term, look ctorLookup) (*Term, error) {
 	if len(t.Kids) < 4 {
-		return nil, fmt.Errorf("case takes a scrutinee and at least two clauses: %s", t)
+		return nil, fmt.Errorf("a `case` has at least one arm, `PATTERN -> VALUE`: with none it has no value")
 	}
 	scrut, err := expandCase(t.Kids[1], look)
 	if err != nil {

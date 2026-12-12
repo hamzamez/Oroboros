@@ -1,0 +1,36 @@
+// A CASE ON A STRING (ADR 0162 item 9): each arm's test is Σ*'s diagonal, ADR 0186, which a host computes by its own equality, UTF-8
+// on Go, UTF-16 on JavaScript and the JVM, and windows by the bytes' comparison. Beside a tag's payload and a tuple's part, a string
+// longer than a word, one with a NUL, one past the basic plane, and the empty one.
+// opaque
+// inputs: 0 1 2 3 4 5 6
+// expect: 1 2 3 4 5 6 0
+set Word = 'text(String) ∪ 'end
+
+fn verb(w ∈ Word, n ∈ 0..6) (Int) {
+    case w {
+        'text("") -> 1
+        'text("get") -> 2
+        'text("\u{0}") -> 3
+        'text("a much longer word than eight bytes") -> 4
+        'text("𝔹") -> 5
+        'text(_) -> n
+        'end -> 0
+    }
+}
+
+export fn run(n ∈ 0..6) (Int) {
+    s = case n {
+        0 -> ""
+        1 -> "get"
+        2 -> "\u{0}"
+        3 -> "a much longer word than eight bytes"
+        4 -> "𝔹"
+        _ -> "ge"
+    }
+    // the sixth input reads a string no literal is, and answers its own number plus one
+    case n {
+        6 -> verb('end, 0)
+        5 -> verb('text(s), n) + 1
+        _ -> verb('text(s), n)
+    }
+}

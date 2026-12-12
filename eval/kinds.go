@@ -123,6 +123,12 @@ func (e *ev) sortStmt(s *ir.Stmt) {
 		set("bool")
 	case ir.OConst:
 		set(e.sortOf(lit{s.Lit}))
+		if len(s.Res) == 1 {
+			if e.konst == nil {
+				e.konst = map[ir.V]*core.Term{}
+			}
+			e.konst[s.Res[0]] = s.Lit
+		}
 	case ir.ORound, ir.OQuo:
 		if s.Op == ir.ORound && sortIn(s.Type) == "int" {
 			set("int")

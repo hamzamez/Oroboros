@@ -115,7 +115,7 @@ claim carries usage as modes (`core/jreadtarget.go`, `emit/hostdef.go`).
 | `{ e; body }`, a statement | `((fn (_) body) e)`, a binding whose name is discarded | [binding.md §6](binding.md), [effects.md §5](effects.md) |
 | `{ var b := array { 0 : _ ∈ 0..n-1 }; b[i] := v; … }` | per binder, by its initializer: a fresh table makes a **buffer**, the core's `(build n (fn (b) …))`, its stores in program order threaded by S, the state translation (`core/place.go`, R0–R4); `map(cap)` a **map buffer**, `(build-map cap (fn (m) …))`; anything else a **cell**, translated into loop variables after `case` expands, so nothing below the loader learns cells exist, each elimination it assumes marked `((#elim op) λ)` and decided on op's normal form | [local.md](local.md), [ADR 0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md), [ADR 0052](../decisions/0052-a-buffer-is-a-state-binder-holding-a-table.md), [ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md) |
 | `a && b`, `a \|\| b`, `!a`, `a != b`, `case { φ -> a; else -> b }` | `if`; and `(if (not c) a b)` is built as `(if c b a)`, unless a branch is a boolean literal and the term is a connective | [booleans.md §4.2](booleans.md) |
-| `(a, b)`, `()` | `(fn (k) (k a b))`, `(tuple)` | [data.md](data.md), [values.md](values.md) |
+| `(a, b)`, `()` | `(fn (k) (k a b))`, `(tuple)` | [data.md](data.md) §3 |
 | `loop x = z { φ -> again(e); else -> r }` | `(loop (fn (x…) …) z…)` | [iteration.md](iteration.md), [ADR 0015](../decisions/0015-loop-and-again.md); `again` may sit under a binding ([ADR 0027](../decisions/0027-a-host-calls-continuation-is-a-tail.md)), in a `try` or `expect` success arm ([ADR 0041](../decisions/0041-a-success-arm-is-a-tail.md)), and in each arm of a `case` in a tail ([ADR 0076](../decisions/0076-a-case-in-a-tail-is-a-tail-when-its-arms-are.md)) |
 | `case e { 'c(x) -> a; else -> b }` | `if` over a tag comparison, **in `Load`**, because the variant may be declared in another file | [sums.md](sums.md) |
 | `try p = e { body }`, `expect p = e else why` | a `case` in `Load`, on a variant marked `success`: `try` returns every other constructor unchanged, `expect` crashes with `why` through `abandon` | [errors.md](errors.md) §5, §8 |
@@ -124,9 +124,9 @@ claim carries usage as modes (`core/jreadtarget.go`, `emit/hostdef.go`).
 | `f(x, ys...)`, `f(out S)` | `(f x (spread ys))`, `(f (out S))`, rewritten by the loader | [variadic.md](variadic.md), [local.md §6](local.md) |
 
 **A `loop` with no `again` is not a loop.** The name is dropped, and what remains is a β-redex
-([match.md §5b](match.md)).
+([match.md §5b](match.md), a record).
 
-What J does not build yet (`spec`, `lemma`, a case arm's guard, `try`'s handlers) is j.md's status
+What J does not build yet (`spec`, `lemma`, `try`'s handlers) is j.md's status
 table.
 
 ### Names the language owns

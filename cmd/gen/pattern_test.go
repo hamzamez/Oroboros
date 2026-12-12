@@ -19,7 +19,7 @@ func TestAPatternsRefusals(t *testing.T) {
 		{"a pair no arm matches", "fn g(a, b) {\n    case (a, b) {\n        ('some(x), 'some(y)) -> x + y\n        ('none, _) -> 0\n    }\n}\n\nexport fn f() (Int) { g('none, 'none) }\n", "('some(_), 'none) is matched by no arm"},
 		{"a nested arm the arms above take", "set K = 'a ∪ 'b\nset B = 'full(K) ∪ 'none2\n\nfn g(x) {\n    case x {\n        'full(_) -> 1\n        'full('a) -> 2\n        'none2 -> 3\n    }\n}\n\nexport fn f() (Int) { g('none2) }\n", "the arm 'full('a) can never be chosen"},
 		{"a number", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        1.5 -> 1\n        else -> 2\n    }\n}\n", "is no literal pattern"},
-		{"a string", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        \"x\" -> 1\n        else -> 2\n    }\n}\n", "is no literal pattern"},
+		{"a string at an integer", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        \"x\" -> 1\n        else -> 2\n    }\n}\n", "which no value is both of"},
 		{"an expression", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        n + 1 -> 1\n        else -> 2\n    }\n}\n", "is no pattern"},
 		{"integers and Booleans", "export fn f(n ∈ 0..100) (Int) {\n    case n {\n        1 -> 1\n        true -> 2\n        else -> 3\n    }\n}\n", "do not mix"},
 		{"a product the arms do not cover", "export fn f(n ∈ 0..1000) (Int) {\n    case (n % 2, n % 3) {\n        (0, 0) -> 1\n        (0, 1) -> 2\n        (1, 0) -> 4\n        (1, 1) -> 5\n        (1, 2) -> 6\n    }\n}\n", "part 1 == 1 && part 2 == 2 does not follow|n % 2 = 1 && n % 3 = 2) does not follow"},

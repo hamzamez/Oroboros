@@ -184,98 +184,14 @@ entry:
   ret i64 %v11
 }
 
-define internal range(i64 4294967295, 4294967296) i64 @"bytes.maxu~85ff5b4b0d"() #0 {
-entry:
-  %.s5 = alloca i64
-  %.s10 = alloca i64
-  %.s15 = alloca i64
-  %.s20 = alloca i64
-  %.s25 = alloca i64
-  %.s30 = alloca i64
-  %.s35 = alloca i64
-  %v2 = icmp eq i64 4, 1
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  store i64 255, ptr %.s5
-  br label %.join4
-.else3:
-  %v8 = icmp eq i64 4, 2
-  br i1 %v8, label %.then7, label %.else8
-.then7:
-  store i64 65535, ptr %.s10
-  br label %.join9
-.else8:
-  %v14 = icmp eq i64 4, 3
-  br i1 %v14, label %.then12, label %.else13
-.then12:
-  store i64 16777215, ptr %.s15
-  br label %.join14
-.else13:
-  %v20 = icmp eq i64 4, 4
-  br i1 %v20, label %.then17, label %.else18
-.then17:
-  store i64 4294967295, ptr %.s20
-  br label %.join19
-.else18:
-  %v26 = icmp eq i64 4, 5
-  br i1 %v26, label %.then22, label %.else23
-.then22:
-  store i64 1099511627775, ptr %.s25
-  br label %.join24
-.else23:
-  %v32 = icmp eq i64 4, 6
-  br i1 %v32, label %.then27, label %.else28
-.then27:
-  store i64 281474976710655, ptr %.s30
-  br label %.join29
-.else28:
-  %v38 = icmp eq i64 4, 7
-  br i1 %v38, label %.then32, label %.else33
-.then32:
-  store i64 72057594037927935, ptr %.s35
-  br label %.join34
-.else33:
-  %v45 = mul nuw nsw i64 18446, 1000000000000000
-  %v47 = add nsw i64 %v45, 744073709551615
-  store i64 %v47, ptr %.s35
-  br label %.join34
-.join34:
-  %v39 = load i64, ptr %.s35
-  store i64 %v39, ptr %.s30
-  br label %.join29
-.join29:
-  %v33 = load i64, ptr %.s30
-  store i64 %v33, ptr %.s25
-  br label %.join24
-.join24:
-  %v27 = load i64, ptr %.s25
-  store i64 %v27, ptr %.s20
-  br label %.join19
-.join19:
-  %v21 = load i64, ptr %.s20
-  store i64 %v21, ptr %.s15
-  br label %.join14
-.join14:
-  %v15 = load i64, ptr %.s15
-  store i64 %v15, ptr %.s10
-  br label %.join9
-.join9:
-  %v9 = load i64, ptr %.s10
-  store i64 %v9, ptr %.s5
-  br label %.join4
-.join4:
-  %v3 = load i64, ptr %.s5
-  ret i64 %v3
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"bytes.put~a1c7650944"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bytes.put~1240ec4652"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
   %.s9 = alloca ptr
-  %.s21 = alloca i64
-  %.s22 = alloca ptr
-  %.s34 = alloca ptr
+  %.s20 = alloca i64
+  %.s21 = alloca ptr
+  %.s33 = alloca ptr
   %v2 = load i64, ptr %v0
   %v4 = call ptr @"lang.allocate_raw~bdee3ac52f"(i64 %v2)
   store i64 %v2, ptr %v4
@@ -305,38 +221,37 @@ entry:
   br label %.head2
 .exit3:
   %v7 = load ptr, ptr %.s9
-  %v20 = call i64 @"bytes.maxu~85ff5b4b0d"()
-  %v21 = and i64 3735928559, %v20
-  store i64 0, ptr %.s21
-  store ptr %v7, ptr %.s22
-  br label %.head19
-.head19:
-  %v24 = load i64, ptr %.s21
-  %v25 = load ptr, ptr %.s22
+  %v21 = and i64 3735928559, 4294967295
+  store i64 0, ptr %.s20
+  store ptr %v7, ptr %.s21
+  br label %.head18
+.head18:
+  %v24 = load i64, ptr %.s20
+  %v25 = load ptr, ptr %.s21
   %v27 = icmp samesign slt i64 %v24, 4
-  br i1 %v27, label %.then24, label %.else25
-.then24:
+  br i1 %v27, label %.then23, label %.else24
+.then23:
   %v30 = mul nuw nsw i64 8, %v24
   %v31 = ashr i64 %v21, %v30
   %v33 = and i64 %v31, 255
   %v35 = add nuw nsw i64 0, %v24
-  %.d30 = getelementptr inbounds i8, ptr %v25, i64 8
-  %.e31 = getelementptr inbounds i8, ptr %.d30, i64 %v35
-  %.z32 = trunc i64 %v33 to i8
-  store i8 %.z32, ptr %.e31
+  %.d29 = getelementptr inbounds i8, ptr %v25, i64 8
+  %.e30 = getelementptr inbounds i8, ptr %.d29, i64 %v35
+  %.z31 = trunc i64 %v33 to i8
+  store i8 %.z31, ptr %.e30
   %v38 = add nuw nsw i64 %v24, 1
-  store i64 %v38, ptr %.s21
-  store ptr %v25, ptr %.s22
-  br label %.head19
-.else25:
-  store ptr %v25, ptr %.s34
-  br label %.exit20
-.exit20:
-  %v23 = load ptr, ptr %.s34
+  store i64 %v38, ptr %.s20
+  store ptr %v25, ptr %.s21
+  br label %.head18
+.else24:
+  store ptr %v25, ptr %.s33
+  br label %.exit19
+.exit19:
+  %v23 = load ptr, ptr %.s33
   ret ptr %v23
 }
 
-define internal range(i64 0, 16777216) i64 @"copies~ba91361fb6"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 0, 16777216) i64 @"copies~6d7aad608e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s8 = alloca i64
   %v1 = call ptr @"bytes.copy~20bd125c31"(ptr %v0)
@@ -351,7 +266,7 @@ entry:
   store i64 0, ptr %.s8
   br label %.join7
 .else6:
-  %v15 = call ptr @"bytes.put~a1c7650944"(ptr %v1)
+  %v15 = call ptr @"bytes.put~1240ec4652"(ptr %v1)
   %.d10 = getelementptr inbounds i8, ptr %v15, i64 8
   %.e11 = getelementptr inbounds i8, ptr %.d10, i64 0
   %.b12 = load i8, ptr %.e11
@@ -468,7 +383,7 @@ entry:
 .join29:
   %v27 = load i64, ptr %.s30
   %v29 = call i64 @"sum~9bba76989e"(ptr %v1)
-  %v30 = call i64 @"copies~ba91361fb6"(ptr %v1)
+  %v30 = call i64 @"copies~6d7aad608e"(ptr %v1)
   %v33 = icmp samesign sle i64 32, 63
   br i1 %v33, label %.then34, label %.else35
 .then34:

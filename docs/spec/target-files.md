@@ -553,10 +553,15 @@ those calls return and the methods on them
 ```oro
 // targets/java/java.oro, once
 repr throws host expr "try { ${r}0 = ${call}; ${r}1 = null; } catch (Exception $oroE) { ${r}0 = null; ${r}1 = $oroE; }"
+```
 
+```oro
 // targets/java/java/nio/file.oro, each call alone
-pub fn readAllBytes(p ∈ file.Path) (r ∈ result.result(Array(0..255), error)) throws ensure r ↦ _ {
-    host expr "java.nio.file.Files.readAllBytes(${p})"
+module java/java/nio/file {
+    use result
+    pub fn readAllBytes(p ∈ Path) (r ∈ result.Result(Array(0..255), error)) throws ensure r ↦ _ {
+        host expr "java.nio.file.Files.readAllBytes(${p})"
+    }
 }
 ```
 

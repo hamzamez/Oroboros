@@ -29,21 +29,21 @@ module go/os/exec {
     pub fn Command(name ∈ bytestring, arg ∈ Array(bytestring)) (Cmd) variadic ensure arg' == arg {
         host expr "exec.Command(${name}, ${arg}...)" import "os/exec"
     }
-    pub fn LookPath(file ∈ bytestring) (result.result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }
+    pub fn LookPath(file ∈ bytestring) (result.Result(bytestring, error)) { host expr "exec.LookPath(${file})" import "os/exec" }
     pub fn ErrNotFound() (error) pure { host expr "exec.ErrNotFound" import "os/exec" }
     pub fn ErrDot() (error) pure { host expr "exec.ErrDot" import "os/exec" }
     pub fn ErrWaitDelay() (error) pure { host expr "exec.ErrWaitDelay" import "os/exec" }
 
     module Cmd {
         use result
-        pub fn Run(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Run()" import "os/exec" }
-        pub fn Start(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Start()" import "os/exec" }
-        pub fn Wait(self ∈ Cmd) (result.result((), error)) { host expr "${self}.Wait()" import "os/exec" }
-        pub fn Output(self ∈ Cmd) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Output()" import "os/exec" }
-        pub fn CombinedOutput(self ∈ Cmd) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ { host expr "${self}.CombinedOutput()" import "os/exec" }
-        pub fn StdoutPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StdoutPipe()" import "os/exec" }
-        pub fn StderrPipe(self ∈ Cmd) (result.result(`go/io`.ReadCloser, error)) { host expr "${self}.StderrPipe()" import "os/exec" }
-        pub fn StdinPipe(self ∈ Cmd) (result.result(`go/io`.WriteCloser, error)) { host expr "${self}.StdinPipe()" import "os/exec" }
+        pub fn Run(self ∈ Cmd) (result.Result((), error)) { host expr "${self}.Run()" import "os/exec" }
+        pub fn Start(self ∈ Cmd) (result.Result((), error)) { host expr "${self}.Start()" import "os/exec" }
+        pub fn Wait(self ∈ Cmd) (result.Result((), error)) { host expr "${self}.Wait()" import "os/exec" }
+        pub fn Output(self ∈ Cmd) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Output()" import "os/exec" }
+        pub fn CombinedOutput(self ∈ Cmd) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.CombinedOutput()" import "os/exec" }
+        pub fn StdoutPipe(self ∈ Cmd) (result.Result(`go/io`.ReadCloser, error)) { host expr "${self}.StdoutPipe()" import "os/exec" }
+        pub fn StderrPipe(self ∈ Cmd) (result.Result(`go/io`.ReadCloser, error)) { host expr "${self}.StderrPipe()" import "os/exec" }
+        pub fn StdinPipe(self ∈ Cmd) (result.Result(`go/io`.WriteCloser, error)) { host expr "${self}.StdinPipe()" import "os/exec" }
         pub fn String(self ∈ Cmd) (bytestring) { host expr "${self}.String()" import "os/exec" }
         pub fn Environ(self ∈ Cmd) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "${self}.Environ()" import "os/exec" }
     }

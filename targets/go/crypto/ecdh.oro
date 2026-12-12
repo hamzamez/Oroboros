@@ -24,12 +24,12 @@ module go/crypto/ecdh {
     module Curve {
         use result
         // the scalar's key: refused where the bytes are no scalar of the curve (X25519 takes any 32)
-        pub fn NewPrivateKey(self ∈ `go/crypto/ecdh`.Curve, key ∈ Array(0..255)) (result.result(`go/crypto/ecdh`.PrivateKey, error)) pure
+        pub fn NewPrivateKey(self ∈ `go/crypto/ecdh`.Curve, key ∈ Array(0..255)) (result.Result(`go/crypto/ecdh`.PrivateKey, error)) pure
                 ensure key' ↦ _ {
             host expr "${self}.NewPrivateKey(${key})"
         }
         // a point's key: refused where the bytes are no point of the curve
-        pub fn NewPublicKey(self ∈ `go/crypto/ecdh`.Curve, key ∈ Array(0..255)) (result.result(`go/crypto/ecdh`.PublicKey, error)) pure
+        pub fn NewPublicKey(self ∈ `go/crypto/ecdh`.Curve, key ∈ Array(0..255)) (result.Result(`go/crypto/ecdh`.PublicKey, error)) pure
                 ensure key' ↦ _ {
             host expr "${self}.NewPublicKey(${key})"
         }
@@ -41,7 +41,7 @@ module go/crypto/ecdh {
         // a·G, the orbit map
         pub fn PublicKey(self ∈ `go/crypto/ecdh`.PrivateKey) (`go/crypto/ecdh`.PublicKey) pure { host expr "${self}.PublicKey()" }
         // a·B, refused where it is the identity (a point of small order)
-        pub fn ECDH(self ∈ `go/crypto/ecdh`.PrivateKey, remote ∈ `go/crypto/ecdh`.PublicKey) (r ∈ result.result(Array(0..255), error)) pure
+        pub fn ECDH(self ∈ `go/crypto/ecdh`.PrivateKey, remote ∈ `go/crypto/ecdh`.PublicKey) (r ∈ result.Result(Array(0..255), error)) pure
                 ensure r ↦ _ {
             host expr "${self}.ECDH(${remote})"
         }

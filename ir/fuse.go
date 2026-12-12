@@ -12,6 +12,9 @@ func inTheWord(tg *emit.Target, c *big.Int) bool {
 	return c.IsInt64() && c.Int64() >= tg.Word.Lo && c.Int64() <= tg.Word.Hi
 }
 
+// PlantMod64Kept leaves `mod 2^64` of what is no fused term a remainder, as before (TestAModOfTheUnsignedWordIsItsRemainder).
+var PlantMod64Kept bool
+
 // PlantWideLiteralKept leaves a fused term's literal outside the word as it is (TestAFusedLiteralIsItsResidue).
 var PlantWideLiteralKept bool
 
@@ -294,6 +297,25 @@ func Fuse(tg *emit.Target, f *Func) int {
 			s.Op, s.Name, s.Args = OAnd, "", []V{s.Args[0], mask}
 		case rw.root && (tg.Word.Unsigned || tg.Word.Pair):
 			s.Op, s.Mode, s.Name, s.Args = OCall, MNone, "u64-of", []V{s.Args[0]}
+		case rw.n == 64 && tg.Word.Unsigned && !PlantMod64Kept:
+			// THE SAME FUNCTION ONE BIT ON: 2⁶⁴ − 1 is a constant of U, U's own literal (ADR 0211), held as the core holds one past
+			// int64, a spine. Left a `mod`, `(a * b / 3) mod 2^64` was refused with the advice to reduce it with `mod 2^64` (the
+			// book's finding 34, specj-2026-12-12)
+			e15 := big.NewInt(1_000_000_000_000_000)
+			hi, lo := new(big.Int).QuoRem(new(big.Int).SetUint64(1<<64-1), e15, new(big.Int))
+			konst := func(c int64) V {
+				v := V(len(f.Types))
+				f.Types = append(f.Types, "int")
+				before[s] = append(before[s], Stmt{Op: OConst, Lit: core.Int(c), Res: []V{v}})
+				return v
+			}
+			prod, mask := V(len(f.Types)), V(len(f.Types)+1)
+			f.Types = append(f.Types, "int", "int")
+			args := []V{konst(hi.Int64()), konst(e15.Int64())}
+			before[s] = append(before[s], Stmt{Op: OMul, Mode: MExact, Args: args, Res: []V{prod}})
+			l := konst(lo.Int64())
+			before[s] = append(before[s], Stmt{Op: OAdd, Mode: MExact, Args: []V{prod, l}, Res: []V{mask}})
+			s.Op, s.Name, s.Args = OAnd, "", []V{s.Args[0], mask}
 		default:
 			continue
 		}

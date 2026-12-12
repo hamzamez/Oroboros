@@ -1,0 +1,14 @@
+// A REMAINDER BY 2^64 of what is no fused term, a quotient's and a shift's (the book's finding 34): x mod 2^64 = x & (2^64 - 1) on every
+// integer, the low digit of a double word. The answers are Python's.
+// opaque
+// inputs: 0 1 2 3
+// expect: 654695722 843902877 843902877 654695722
+as_ = array { 0, 12345678901234567, 9223372036854775807, 4611686018427387904 }
+
+export fn run(n ∈ 0..3) (Int) {
+    a = as_[n] * 2 + 1
+    b = as_[3 - n] * 2 + 1
+    q = (a * b / 3) mod 2^64
+    s = (a * b >> 5) mod 2^64
+    q mod 1000000007 + s mod 1000000009
+}

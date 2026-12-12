@@ -24,7 +24,7 @@ module java/java/nio/file/Path {
     use result
 
     // first joined with more by the platform's separator; `more` the variadic's table (ADR 0046), only read
-    pub fn of(first ∈ String, more ∈ Array(String)) (r ∈ result.result(file.Path, error)) throws ensure more' == more && r ↦ _ {
+    pub fn of(first ∈ String, more ∈ Array(String)) (r ∈ result.Result(file.Path, error)) throws ensure more' == more && r ↦ _ {
         host expr "java.nio.file.Path.of(${first}, ${more})"
     }
 }
@@ -34,13 +34,13 @@ module java/java/nio/file/Files {
     use result
 
     // F(p), the file's bytes. A byte[] holds 0..255 under its second reading (targets/java/java.oro).
-    pub fn readAllBytes(p ∈ file.Path) (r ∈ result.result(Array(0..255), error)) throws ensure r ↦ _ {
+    pub fn readAllBytes(p ∈ file.Path) (r ∈ result.Result(Array(0..255), error)) throws ensure r ↦ _ {
         host expr "java.nio.file.Files.readAllBytes(${p})"
     }
 
     // F[p ↦ d], created with 0666 before the umask, truncated if it exists (no options: CREATE, TRUNCATE_EXISTING,
     // WRITE); d and opts only read. The host's value is p again.
-    pub fn write(p ∈ file.Path, d ∈ Array(0..255), opts ∈ Array(file.OpenOption)) (r ∈ result.result(file.Path, error)) throws
+    pub fn write(p ∈ file.Path, d ∈ Array(0..255), opts ∈ Array(file.OpenOption)) (r ∈ result.Result(file.Path, error)) throws
         ensure d' == d && opts' == opts && r ↦ _ {
         host expr "java.nio.file.Files.write(${p}, ${d}, ${opts})"
     }

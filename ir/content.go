@@ -659,8 +659,37 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 			}
 		}
 	}
+	// AN EXISTENTIAL TO PROVE IS TRIED AT ITS SET'S ENDS where nothing is read yet: the index set is never empty, the guards' own ends
+	// being in it (Bradley, Manna and Sipma 2006). `∃ k ∈ 0..len(t) - 1 : t[k] == t[0]`, negated, reads t(0) only under its own
+	// binder, so no instance was ever made and the claim was refused (specj-2026-12-12). A hypothesis's ∀ is left to the reads there
+	// are: at its ends too the procedure would be complete, and merge's and msort's sequents pass their budget (both refused,
+	// measured). PlantGuardEndsUntried.
+	if len(out) == 0 && s.neg && !PlantGuardEndsUntried {
+		var ends func(p *Prop)
+		ends = func(p *Prop) {
+			if p.K == PAnd {
+				for _, q := range p.Subs {
+					ends(q)
+				}
+			}
+			if p.K != PCmp {
+				return
+			}
+			for _, e := range []struct{ v, at *Expr }{{p.L, p.R}, {p.R, p.L}} {
+				if e.v.K == EVar && e.v.X == s.x && !e.at.mentions(s.x) && (p.Rel == "le" || p.Rel == "ge") {
+					if cs := x.term(e.at, s.args, s.env); len(cs) == 1 && len(cs[0].when) == 0 && len(cs[0].ex) == 0 {
+						add(cs[0].l)
+					}
+				}
+			}
+		}
+		ends(s.dom)
+	}
 	return out
 }
+
+// PlantGuardEndsUntried instantiates a ∀ at nothing where nothing is read, as before (TestAnExistentialIsTriedAtItsEnds).
+var PlantGuardEndsUntried bool
 
 func (e *Expr) mentions(v string) bool {
 	if e == nil {

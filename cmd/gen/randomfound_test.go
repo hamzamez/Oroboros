@@ -70,6 +70,17 @@ func TestAModOfTheUnsignedWordIsItsRemainder(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "UNSIGNED word") {
 			t.Errorf("%s: with the mod left to the signed word: want it refused, got %v", target, err)
 		}
+		// BY 2^64 IT IS THE MASK, the same function on every integer, where the dividend is no fused term: a quotient's (the book's 34)
+		const low = "export fn f(a ∈ 0..2^64-1, b ∈ 0..2^64-1) (0..2^64-1) { (a * b / 3) mod 2^64 }\n"
+		if _, err := surfaceGen(t, target, map[string]string{"p.oro": low}); err != nil {
+			t.Errorf("%s: %v", target, err)
+		}
+		ir.PlantMod64Kept = true
+		_, err = surfaceGen(t, target, map[string]string{"p.oro": low})
+		ir.PlantMod64Kept = false
+		if err == nil || !strings.Contains(err.Error(), "where mod is not built") {
+			t.Errorf("%s: with the mod by 2^64 kept: want it refused, got %v", target, err)
+		}
 	}
 }
 

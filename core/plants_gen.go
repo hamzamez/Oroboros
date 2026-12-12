@@ -2,7 +2,7 @@
 
 package core
 
-// 69 planted faults, registered so that a memo can key on the active ones.
+// 72 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":        &PlantAddressSetFree,
@@ -45,6 +45,7 @@ func init() {
 		"PlantModuleNoClose":         &PlantModuleNoClose,
 		"PlantNearestWins":           &PlantNearestWins,
 		"PlantNestedTagBinds":        &PlantNestedTagBinds,
+		"PlantNoStringPattern":       &PlantNoStringPattern,
 		"PlantNumeralByParts":        &PlantNumeralByParts,
 		"PlantOpenEndUnbound":        &PlantOpenEndUnbound,
 		"PlantOutsUnfilled":          &PlantOutsUnfilled,
@@ -63,6 +64,7 @@ func init() {
 		"PlantSigAliasUnresolved":    &PlantSigAliasUnresolved,
 		"PlantSinglePieceDropped":    &PlantSinglePieceDropped,
 		"PlantSpecComputed":          &PlantSpecComputed,
+		"PlantStringPointNoLead":     &PlantStringPointNoLead,
 		"PlantStructuredClaimUnowed": &PlantStructuredClaimUnowed,
 		"PlantSumParamRefused":       &PlantSumParamRefused,
 		"PlantTelescopeRefused":      &PlantTelescopeRefused,
@@ -72,6 +74,7 @@ func init() {
 		"PlantUnitNoClaim":           &PlantUnitNoClaim,
 		"PlantUnknownPlantSkipped":   &PlantUnknownPlantSkipped,
 		"PlantUnstatedParamIsAny":    &PlantUnstatedParamIsAny,
+		"PlantVariantLowered":        &PlantVariantLowered,
 		"PlantZAscribedAsWord":       &PlantZAscribedAsWord,
 		"plantSpacingFault":          &plantSpacingFault,
 	})

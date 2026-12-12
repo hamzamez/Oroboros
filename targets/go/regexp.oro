@@ -43,20 +43,20 @@ module go/regexp {
     use result
     pub set Regexp = host "*regexp.Regexp"
 
-    pub fn Compile(expr ∈ bytestring) (result.result(Regexp, error)) pure {
+    pub fn Compile(expr ∈ bytestring) (result.Result(Regexp, error)) pure {
         host expr "regexp.Compile(${expr})" import "regexp"
     }
-    pub fn CompilePOSIX(expr ∈ bytestring) (result.result(Regexp, error)) pure {
+    pub fn CompilePOSIX(expr ∈ bytestring) (result.Result(Regexp, error)) pure {
         host expr "regexp.CompilePOSIX(${expr})" import "regexp"
     }
-    pub fn MatchString(pattern ∈ bytestring, s ∈ bytestring) (result.result(Bool, error)) pure {
+    pub fn MatchString(pattern ∈ bytestring, s ∈ bytestring) (result.Result(Bool, error)) pure {
         host expr "regexp.MatchString(${pattern}, ${s})" import "regexp"
     }
-    pub fn Match(pattern ∈ bytestring, b ∈ Array(0..255)) (result.result(Bool, error)) pure {
+    pub fn Match(pattern ∈ bytestring, b ∈ Array(0..255)) (result.Result(Bool, error)) pure {
         host expr "regexp.Match(${pattern}, ${b})" import "regexp"
     }
     pub fn QuoteMeta(s ∈ bytestring) (bytestring) pure { host expr "regexp.QuoteMeta(${s})" import "regexp" }
-    pub fn MatchReader(pattern ∈ bytestring, r ∈ `go/io`.RuneReader) (result.result(Bool, error)) {
+    pub fn MatchReader(pattern ∈ bytestring, r ∈ `go/io`.RuneReader) (result.Result(Bool, error)) {
         host expr "regexp.MatchReader(${pattern}, ${r})" import "regexp"
     }
 
@@ -149,8 +149,8 @@ module go/regexp {
             host expr "${self}.ExpandString(${dst}, ${template}, ${src}, ${match})" import "regexp"
         }
         // The pattern's text; never an error (src/regexp/regexp.go).
-        pub fn MarshalText(self ∈ Regexp) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "regexp" }
-        pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.result((), error))
+        pub fn MarshalText(self ∈ Regexp) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "regexp" }
+        pub fn AppendText(self ∈ Regexp, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendText(${b})" import "regexp"
         }

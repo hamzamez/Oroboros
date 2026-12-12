@@ -1,5 +1,7 @@
 # Bytes, words, and bitwise operations
 
+**Record**: research, 2026-08-19, decided by [ADR 0082](../decisions/0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md); the rules are [integers.md](integers.md) §0b's. Its text and its notation are what they were when it was written.
+
 **Status, 2026-08-19. Research and candidates. Nothing built.** Written before any code, per the
 rule [strings.md](strings.md) exists to enforce. **Its candidates are superseded by
 [bits-research.md](../bits-research.md) (2026-10-27)**, written after the language gained sets as types,

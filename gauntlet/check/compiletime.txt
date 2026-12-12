@@ -789,6 +789,10 @@ gauntlet/differential/cases/mersenne-hash.oro go 156
 gauntlet/differential/cases/mersenne-hash.oro browser 93
 gauntlet/differential/cases/mersenne-hash.oro java 46
 gauntlet/differential/cases/mersenne-hash.oro windows 125
+gauntlet/differential/cases/mod64.oro go 437
+gauntlet/differential/cases/mod64.oro browser 140
+gauntlet/differential/cases/mod64.oro java 156
+gauntlet/differential/cases/mod64.oro windows 1812
 gauntlet/differential/cases/narrow-from-wide.oro go 250
 gauntlet/differential/cases/narrow-from-wide.oro browser 125
 gauntlet/differential/cases/narrow-from-wide.oro java 46
@@ -897,6 +901,10 @@ gauntlet/differential/cases/string-escapes.oro go 156
 gauntlet/differential/cases/string-escapes.oro browser 140
 gauntlet/differential/cases/string-escapes.oro java 62
 gauntlet/differential/cases/string-escapes.oro windows 140
+gauntlet/differential/cases/strpat.oro go 328
+gauntlet/differential/cases/strpat.oro browser 156
+gauntlet/differential/cases/strpat.oro java 156
+gauntlet/differential/cases/strpat.oro windows 390
 gauntlet/differential/cases/sum-case.oro go 187
 gauntlet/differential/cases/sum-case.oro browser 62
 gauntlet/differential/cases/sum-case.oro java 62

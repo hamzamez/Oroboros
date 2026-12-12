@@ -732,17 +732,17 @@ use go/os
 use go/fmt
 use result
 
-fn size_or_zero(path ∈ bytestring) (n ∈ 0..2^63-1) {
-    try result.'ok(data) = os.ReadFile(path) else result.'err(e) -> { ignore(e); 0 } {
-        len(data)
+fn size_or_zero(path ∈ String) (n ∈ 0..2^63-1) {
+    case os.ReadFile(path) {
+        result.'ok(data) -> len(data)
+        result.'err(e)   -> { ignore(e); 0 }
     }
 }
 
 export fn main() {
-    av = os.Args()
-    loop i = 1 {
-        i >= len(av) -> ()
-        else         -> { fmt.Println(av[i], size_or_zero(av[i])); again(i + 1) }
+    loop i = 0 {
+        i >= 3 -> ()
+        else   -> { fmt.Println(size_or_zero("notes.txt")); again(i + 1) }
     }
 }
 ```

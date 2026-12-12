@@ -12,7 +12,7 @@
 // a package), and Reader, a package variable no program has asked for.
 module go/crypto/rand {
     use result
-    pub fn Read(b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(b) && len(b') == len(b) {
+    pub fn Read(b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(b) && len(b') == len(b) {
         host expr "rand.Read(${b})" import "crypto/rand"
     }
     pub fn Text() (s ∈ String) ensure len(utf8_encode(s)) >= 26 { host expr "rand.Text()" import "crypto/rand" }

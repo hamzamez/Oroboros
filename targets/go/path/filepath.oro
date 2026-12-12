@@ -47,11 +47,11 @@
 module go/path/filepath {
     use result
     use go/io/fs
-    pub fn WalkDir(root ∈ bytestring, f ∈ fs.WalkDirFunc) (result.result((), error)) {
+    pub fn WalkDir(root ∈ bytestring, f ∈ fs.WalkDirFunc) (result.Result((), error)) {
         host expr "filepath.WalkDir(${root}, ${f})" import "path/filepath"
     }
     pub set WalkFunc = fn(path ∈ bytestring, info ∈ Option(fs.FileInfo), err ∈ Option(error)) (r ∈ Option(error)) ordered
-    pub fn Walk(root ∈ bytestring, f ∈ WalkFunc) (result.result((), error)) {
+    pub fn Walk(root ∈ bytestring, f ∈ WalkFunc) (result.Result((), error)) {
         host expr "filepath.Walk(${root}, ${f})" import "path/filepath"
     }
 
@@ -77,22 +77,22 @@ module go/path/filepath {
     }
     pub fn IsAbs(path ∈ bytestring) (Bool) pure { host expr "filepath.IsAbs(${path})" import "path/filepath" }
     pub fn IsLocal(path ∈ bytestring) (Bool) pure { host expr "filepath.IsLocal(${path})" import "path/filepath" }
-    pub fn Localize(path ∈ bytestring) (result.result(bytestring, error)) pure {
+    pub fn Localize(path ∈ bytestring) (result.Result(bytestring, error)) pure {
         host expr "filepath.Localize(${path})" import "path/filepath"
     }
-    pub fn Rel(basepath ∈ bytestring, targpath ∈ bytestring) (result.result(bytestring, error)) pure {
+    pub fn Rel(basepath ∈ bytestring, targpath ∈ bytestring) (result.Result(bytestring, error)) pure {
         host expr "filepath.Rel(${basepath}, ${targpath})" import "path/filepath"
     }
-    pub fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.result(Bool, error)) pure {
+    pub fn Match(pattern ∈ bytestring, name ∈ bytestring) (result.Result(Bool, error)) pure {
         host expr "filepath.Match(${pattern}, ${name})" import "path/filepath"
     }
-    pub fn Abs(path ∈ bytestring) (result.result(bytestring, error)) {
+    pub fn Abs(path ∈ bytestring) (result.Result(bytestring, error)) {
         host expr "filepath.Abs(${path})" import "path/filepath"
     }
-    pub fn EvalSymlinks(path ∈ bytestring) (result.result(bytestring, error)) {
+    pub fn EvalSymlinks(path ∈ bytestring) (result.Result(bytestring, error)) {
         host expr "filepath.EvalSymlinks(${path})" import "path/filepath"
     }
-    pub fn Glob(pattern ∈ bytestring) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ {
+    pub fn Glob(pattern ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ {
         host expr "filepath.Glob(${pattern})" import "path/filepath"
     }
 

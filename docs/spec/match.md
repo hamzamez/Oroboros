@@ -1,5 +1,7 @@
 # `match`
 
+**Record**: the word `match`, sugar for `loop`, withdrawn when J became the surface (ADR 0068); a case on a value is [choice.md](choice.md)'s and `==` is [ADR 0186](../decisions/0186-equality-is-the-diagonal.md)'s. Its text and its notation are what they were when it was written.
+
 **Status**: built, 2026-08-22. Reader sugar. Zero reduction rules, zero term kinds.
 
 `match` is `loop`. It desugars to one in the reader, and that is the entire implementation —

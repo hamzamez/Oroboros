@@ -13,7 +13,7 @@ module go/net/netip {
     pub set Addr = host "netip.Addr"
     pub set Prefix = host "netip.Prefix"
     pub fn AddrFrom4(b ∈ Array(0..255)) (Addr) pure where len(b) == 4 { host expr "netip.AddrFrom4([4]uint8(${b}))" import "net/netip" }
-    pub fn ParseAddr(s ∈ bytestring) (result.result(Addr, error)) pure { host expr "netip.ParseAddr(${s})" import "net/netip" }
+    pub fn ParseAddr(s ∈ bytestring) (result.Result(Addr, error)) pure { host expr "netip.ParseAddr(${s})" import "net/netip" }
     pub fn PrefixFrom(a ∈ Addr, bits ∈ Word) (Prefix) pure { host expr "netip.PrefixFrom(${a}, ${bits})" import "net/netip" }
     module Addr {
         pub fn As4(self ∈ Addr) (r ∈ Array(0..255)) pure ensure len(r) == 4 { host expr "${self}.As4()" import "net/netip" }

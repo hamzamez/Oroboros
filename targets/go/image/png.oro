@@ -9,8 +9,8 @@
 // WHAT IS NOT DECLARED: the Encoder with its CompressionLevel and buffer pool, DecodeConfig, and the error types as types.
 module go/image/png {
     use result
-    pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image) (result.result((), error)) {
+    pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image) (result.Result((), error)) {
         host expr "png.Encode(${w}, ${m})" import "image/png"
     }
-    pub fn Decode(r ∈ `go/io`.Reader) (result.result(`go/image`.Image, error)) { host expr "png.Decode(${r})" import "image/png" }
+    pub fn Decode(r ∈ `go/io`.Reader) (result.Result(`go/image`.Image, error)) { host expr "png.Decode(${r})" import "image/png" }
 }

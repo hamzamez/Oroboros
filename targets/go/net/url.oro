@@ -43,16 +43,16 @@ module go/net/url {
     pub set InvalidHostError = host "url.InvalidHostError"
 
     pub fn QueryEscape(s ∈ bytestring) (String) pure { host expr "url.QueryEscape(${s})" import "net/url" }
-    pub fn QueryUnescape(s ∈ bytestring) (result.result(bytestring, error)) pure { host expr "url.QueryUnescape(${s})" import "net/url" }
+    pub fn QueryUnescape(s ∈ bytestring) (result.Result(bytestring, error)) pure { host expr "url.QueryUnescape(${s})" import "net/url" }
     pub fn PathEscape(s ∈ bytestring) (String) pure { host expr "url.PathEscape(${s})" import "net/url" }
-    pub fn PathUnescape(s ∈ bytestring) (result.result(bytestring, error)) pure { host expr "url.PathUnescape(${s})" import "net/url" }
-    pub fn Parse(rawURL ∈ bytestring) (result.result(URL, error)) pure { host expr "url.Parse(${rawURL})" import "net/url" }
-    pub fn ParseRequestURI(rawURL ∈ bytestring) (result.result(URL, error)) pure {
+    pub fn PathUnescape(s ∈ bytestring) (result.Result(bytestring, error)) pure { host expr "url.PathUnescape(${s})" import "net/url" }
+    pub fn Parse(rawURL ∈ bytestring) (result.Result(URL, error)) pure { host expr "url.Parse(${rawURL})" import "net/url" }
+    pub fn ParseRequestURI(rawURL ∈ bytestring) (result.Result(URL, error)) pure {
         host expr "url.ParseRequestURI(${rawURL})" import "net/url"
     }
     // A PARTIAL SUCCESS: the pairs parsed before a malformed one come with the error.
-    pub fn ParseQuery(query ∈ bytestring) (Values × result.result((), error)) { host expr "url.ParseQuery(${query})" import "net/url" }
-    pub fn JoinPath(base ∈ bytestring, elem ∈ Array(bytestring)) (result.result(bytestring, error)) pure variadic {
+    pub fn ParseQuery(query ∈ bytestring) (Values × result.Result((), error)) { host expr "url.ParseQuery(${query})" import "net/url" }
+    pub fn JoinPath(base ∈ bytestring, elem ∈ Array(bytestring)) (result.Result(bytestring, error)) pure variadic {
         host expr "url.JoinPath(${base}, ${elem}...)" import "net/url"
     }
     pub fn User(username ∈ bytestring) (Userinfo) pure { host expr "url.User(${username})" import "net/url" }
@@ -73,11 +73,11 @@ module go/net/url {
         pub fn RequestURI(self ∈ URL) (bytestring) pure { host expr "${self}.RequestURI()" import "net/url" }
         pub fn IsAbs(self ∈ URL) (Bool) pure { host expr "${self}.IsAbs()" import "net/url" }
         pub fn Query(self ∈ URL) (Values) { host expr "${self}.Query()" import "net/url" }
-        pub fn Parse(self ∈ URL, ref ∈ bytestring) (result.result(URL, error)) pure { host expr "${self}.Parse(${ref})" import "net/url" }
+        pub fn Parse(self ∈ URL, ref ∈ bytestring) (result.Result(URL, error)) pure { host expr "${self}.Parse(${ref})" import "net/url" }
         pub fn ResolveReference(self ∈ URL, ref ∈ URL) (URL) pure { host expr "${self}.ResolveReference(${ref})" import "net/url" }
         pub fn Clone(self ∈ URL) (URL) pure { host expr "${self}.Clone()" import "net/url" }
-        pub fn MarshalBinary(self ∈ URL) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/url" }
-        pub fn AppendBinary(self ∈ URL, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.result((), error))
+        pub fn MarshalBinary(self ∈ URL) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/url" }
+        pub fn AppendBinary(self ∈ URL, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 ensure len(b') >= len(b) {
             host expr "${self}.AppendBinary(${b})" import "net/url"
         }

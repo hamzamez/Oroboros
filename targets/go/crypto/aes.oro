@@ -8,7 +8,7 @@
 module go/crypto/aes {
     use result
     pub BlockSize ∈ set { 16 } = host "aes.BlockSize" import "crypto/aes"
-    pub fn NewCipher(key ∈ Array(0..255)) (result.result(`go/crypto/cipher`.Block, error)) pure {
+    pub fn NewCipher(key ∈ Array(0..255)) (result.Result(`go/crypto/cipher`.Block, error)) pure {
         host expr "aes.NewCipher(${key})" import "crypto/aes"
     }
 }

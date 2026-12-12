@@ -1338,7 +1338,7 @@ cannot open a file *throws*, and control leaves the call. A declaration says so 
 
 <!-- part targets/java/java/nio/file.oro -->
 ```oro
-    pub fn readAllBytes(p ∈ file.Path) (r ∈ result.result(Array(0..255), error)) throws ensure r ↦ _ {
+    pub fn readAllBytes(p ∈ file.Path) (r ∈ result.Result(Array(0..255), error)) throws ensure r ↦ _ {
         host expr "java.nio.file.Files.readAllBytes(${p})"
     }
 ```

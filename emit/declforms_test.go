@@ -748,7 +748,7 @@ func TestAFragmentIsAModule(t *testing.T) {
 func TestAThrowingCallIsRun(t *testing.T) {
 	base := "backend java\nset error = host \"Exception\"\nrepr error niche host expr \"%s == null\"\n"
 	run := "repr throws host expr \"try { ${r}0 = ${call}; ${r}1 = null; } catch (Exception e) { ${r}0 = null; ${r}1 = e; }\"\n"
-	decl := "module m {\n    use result\n    pub fn f(a ∈ Int) (r ∈ result.result(Int, error)) throws ensure r ↦ _ { host expr \"F(${a})\" }\n}\n"
+	decl := "module m {\n    use result\n    pub fn f(a ∈ Int) (r ∈ result.Result(Int, error)) throws ensure r ↦ _ { host expr \"F(${a})\" }\n}\n"
 	load := func(src string) (*Target, error) {
 		root := t.TempDir()
 		writeTarget(t, filepath.Join(root, "x"), "a", src)

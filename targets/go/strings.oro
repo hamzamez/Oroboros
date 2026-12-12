@@ -319,7 +319,7 @@ module go/strings {
             host expr "${self}.Replace(${s})" import "strings"
         }
         pub fn WriteString(self ∈ Replacer, w ∈ `go/io`.Writer,
-            s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
+            s ∈ bytestring) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.WriteString(${w}, ${s})" import "strings"
         }
     }
@@ -329,25 +329,25 @@ module go/strings {
         pub fn Len(self ∈ Reader) (0..2^63-1) { host expr "${self}.Len()" import "strings" }
         pub fn Size(self ∈ Reader) (0..2^63-1) { host expr "${self}.Size()" import "strings" }
         // Write-borrows, B ⊸ B ⊗ int ⊗ error, as os's File.Read.
-        pub fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ Reader, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.Read(${b})" import "strings"
         }
         pub fn ReadAt(self ∈ Reader, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
-                (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n <= len(b') && len(b') == len(b) {
+                (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadAt(${b}, int64(${off}))" import "strings"
         }
-        pub fn ReadByte(self ∈ Reader) (result.result(0..255, error)) {
+        pub fn ReadByte(self ∈ Reader) (result.Result(0..255, error)) {
             host expr "${self}.ReadByte()" import "strings"
         }
         // A scalar value or U+FFFD, and its width, 0 at the end.
-        pub fn ReadRune(self ∈ Reader) (result.result(0..1114111 × 0..4, error)) {
+        pub fn ReadRune(self ∈ Reader) (result.Result(0..1114111 × 0..4, error)) {
             host expr "${self}.ReadRune()" import "strings"
         }
-        pub fn UnreadByte(self ∈ Reader) (result.result((), error)) {
+        pub fn UnreadByte(self ∈ Reader) (result.Result((), error)) {
             host expr "${self}.UnreadByte()" import "strings"
         }
-        pub fn UnreadRune(self ∈ Reader) (result.result((), error)) {
+        pub fn UnreadRune(self ∈ Reader) (result.Result((), error)) {
             host expr "${self}.UnreadRune()" import "strings"
         }
         pub fn Reset(self ∈ Reader, s ∈ bytestring) (Reader) {
@@ -356,10 +356,10 @@ module go/strings {
         // whence is io.SeekStart, SeekCurrent or SeekEnd; anything else is an
         // error the host returns, not a panic, so no precondition.
         pub fn Seek(self ∈ Reader, offset ∈ -2^63..2^63-1,
-            whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
+            whence ∈ Word) (result.Result(-2^63..2^63-1, error)) {
             host expr "${self}.Seek(int64(${offset}), ${whence})" import "strings"
         }
-        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (-2^63..2^63-1 × result.result((), error)) {
+        pub fn WriteTo(self ∈ Reader, w ∈ `go/io`.Writer) (-2^63..2^63-1 × result.Result((), error)) {
             host expr "${self}.WriteTo(${w})" import "strings"
         }
     }

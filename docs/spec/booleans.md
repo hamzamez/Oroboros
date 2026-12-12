@@ -1,5 +1,7 @@
 # Booleans and control flow
 
+**Record**: how Booleans and control flow came into the language, 2026-08-19 ([ADR 0017](../decisions/0017-booleans-are-in-the-language.md)); the rules are [choice.md](choice.md)'s. Its text and its notation are what they were when it was written.
+
 **Status, 2026-08-19. Built** — [ADR 0017](../decisions/0017-booleans-are-in-the-language.md).
 Candidate C, as specified in §4, with the falsifier of §6 run first. Written before any code, which
 is the order [strings.md](strings.md) exists to enforce, and the specification is unchanged by the

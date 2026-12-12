@@ -345,7 +345,7 @@ export fn stop(n ∈ 0..2) (Bool) {
 
 <!-- gen go docs/book/code/data/no-missing.oro -->
 ```
-gen: docs/book/code/data/no-missing.oro: stop: case on light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
+gen: docs/book/code/data/no-missing.oro: stop: case on Light is not exhaustive: amber is unmatched. Add it a clause, or an `else`
 ```
 
 This is the property that makes variants worth having. Add `'flashing` to `Light` next year
@@ -417,7 +417,7 @@ export fn stop(n ∈ 0..2) (Bool) {
 
 <!-- gen go docs/book/code/data/no-dead.oro -->
 ```
-gen: docs/book/code/data/no-dead.oro: stop: case on light: every variant is matched, so `else` is dead code — remove it
+gen: docs/book/code/data/no-dead.oro: stop: case on Light: every variant is matched, so `else` is dead code — remove it
 ```
 
 Look again at the Go for `partial.oro`: `v0 == 0`. There is no light in it. That is 11.9.
@@ -439,7 +439,7 @@ export fn main() { io.print_int(seconds('on)) }
 
 <!-- build go docs/book/code/data/no-switch.oro -->
 ```
-build: main, line 6: in argument 1 of io.print_int: a `case` takes apart a value of one variant, and this one tests a value of switch for a constructor of light: two variants are two sets, whatever their shapes (ADR 0196)
+build: main, line 6: in argument 1 of io.print_int: a `case` takes apart a value of one variant, and this one tests a value of Switch for a constructor of Light: two variants are two sets, whatever their shapes (ADR 0196)
 ```
 
 It is worth asking how the compiler could get this wrong. A light is held as a number, 0 for
@@ -1299,7 +1299,7 @@ export fn zero(n ∈ 0..9) (Int) { 0 }
 
 <!-- gen go docs/book/code/data/no-recursive.oro.txt -->
 ```
-gen: docs/book/code/data/no-recursive.oro.txt: variant list: constructor more carries a list, so the type contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
+gen: docs/book/code/data/no-recursive.oro.txt: variant List: constructor more carries a List, so the type contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
 ```
 
 A list, a tree, a document: anything of unbounded size is a *table* here, and a "pointer" to
@@ -1321,7 +1321,7 @@ export fn zero(n ∈ 0..9) (Int) { 0 }
 
 <!-- gen go docs/book/code/data/no-single.oro.txt -->
 ```
-gen: docs/book/code/data/no-single.oro.txt: variant wrapped: a variant type has two or more constructors; one is just the payload
+gen: docs/book/code/data/no-single.oro.txt: variant Wrapped: a variant type has two or more constructors; one is just the payload
 ```
 
 **No names for a tuple's parts.** A tuple with named parts is a *record* (a `struct`), and it is

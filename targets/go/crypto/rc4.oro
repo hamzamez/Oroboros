@@ -13,7 +13,7 @@
 module go/crypto/rc4 {
     use result
     pub set Cipher = host "*rc4.Cipher"
-    pub fn NewCipher(key ∈ Array(0..255)) (result.result(Cipher, error)) ensure key' == key && key' ↦ _ { host expr "rc4.NewCipher(${key})" import "crypto/rc4" }
+    pub fn NewCipher(key ∈ Array(0..255)) (result.Result(Cipher, error)) ensure key' == key && key' ↦ _ { host expr "rc4.NewCipher(${key})" import "crypto/rc4" }
     module Cipher {
         // the next len(src) bytes of the keystream, ⊕ src, written to dst; the statement's value its receiver
         pub fn XORKeyStream(self ∈ `go/crypto/rc4`.Cipher, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (`go/crypto/rc4`.Cipher)

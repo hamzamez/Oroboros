@@ -1,5 +1,7 @@
 # Settling the pull → push conversion
 
+**Record**: an open question settled on paper, 2026-08, and not built: the language's one collection is the table. Its text and its notation are what they were when it was written.
+
 [q5b](q5b-filter.md) established two dual collection representations — pull for `zip` and random
 access, push for `filter` and friends — and left one thing open:
 

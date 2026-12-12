@@ -1,5 +1,7 @@
 # Loops: candidates
 
+**Record**: the candidates for a loop, 2026-08-18, decided by [ADR 0015](../decisions/0015-loop-and-again.md); the rules are [iteration.md](iteration.md)'s. Its text and its notation are what they were when it was written.
+
 > **Reordered 2026-08-18 by measurement, then corrected the same day.**
 >
 > The three top-level experiments measured a sieve at 445×–1117× against hand-written code and this

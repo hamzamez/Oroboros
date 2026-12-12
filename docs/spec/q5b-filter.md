@@ -1,5 +1,7 @@
 # Does `filter` break the δ+β result?
 
+**Record**: an open question settled on paper, 2026-08: a filter is a push representation. Its text and its notation are what they were when it was written.
+
 [q5](q5-do-we-need-rules.md) concluded that δ over `def` covers all lowering *and* fusion, given
 a delayed vector representation — then flagged its own weak point:
 

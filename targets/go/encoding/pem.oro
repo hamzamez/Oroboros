@@ -13,7 +13,7 @@ module go/encoding/pem {
     pub set Block = host "*pem.Block"
     repr Block niche host expr "%s == nil"
     pub fn Decode(data ∈ Array(0..255)) (p ∈ Option(Block), rest ∈ Array(0..255)) pure { host expr "pem.Decode(${data})" import "encoding/pem" }
-    pub fn Encode(out ∈ `go/io`.Writer, b ∈ Block) (result.result((), error)) { host expr "pem.Encode(${out}, ${b})" import "encoding/pem" }
+    pub fn Encode(out ∈ `go/io`.Writer, b ∈ Block) (result.Result((), error)) { host expr "pem.Encode(${out}, ${b})" import "encoding/pem" }
     pub fn EncodeToMemory(b ∈ Block) (Array(0..255)) pure { host expr "pem.EncodeToMemory(${b})" import "encoding/pem" }
     module Block {
         // the pairing: the struct literal's ADDRESS, &pem.Block{…}, which every function of the package takes (the survey's

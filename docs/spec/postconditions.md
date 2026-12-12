@@ -1,5 +1,7 @@
 # Postconditions
 
+**Record**: how a result's claim was first decided, by the refinement layer, deleted with the old compiler, 2026-12-06; the rules are [claims.md](claims.md)'s. Its text and its notation are what they were when it was written.
+
 A `where` says what a call **requires**. An `ensures` says what it **guarantees**.
 
 ```lisp

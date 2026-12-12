@@ -12,15 +12,15 @@ module go/os/user {
     pub set User = host "*user.User"
     pub set Group = host "*user.Group"
 
-    pub fn Current() (result.result(User, error)) { host expr "user.Current()" import "os/user" }
-    pub fn Lookup(username ∈ bytestring) (result.result(User, error)) { host expr "user.Lookup(${username})" import "os/user" }
-    pub fn LookupId(uid ∈ bytestring) (result.result(User, error)) { host expr "user.LookupId(${uid})" import "os/user" }
-    pub fn LookupGroup(name ∈ bytestring) (result.result(Group, error)) { host expr "user.LookupGroup(${name})" import "os/user" }
-    pub fn LookupGroupId(gid ∈ bytestring) (result.result(Group, error)) { host expr "user.LookupGroupId(${gid})" import "os/user" }
+    pub fn Current() (result.Result(User, error)) { host expr "user.Current()" import "os/user" }
+    pub fn Lookup(username ∈ bytestring) (result.Result(User, error)) { host expr "user.Lookup(${username})" import "os/user" }
+    pub fn LookupId(uid ∈ bytestring) (result.Result(User, error)) { host expr "user.LookupId(${uid})" import "os/user" }
+    pub fn LookupGroup(name ∈ bytestring) (result.Result(Group, error)) { host expr "user.LookupGroup(${name})" import "os/user" }
+    pub fn LookupGroupId(gid ∈ bytestring) (result.Result(Group, error)) { host expr "user.LookupGroupId(${gid})" import "os/user" }
 
     module User {
         use result
-        pub fn GroupIds(self ∈ User) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.GroupIds()" import "os/user" }
+        pub fn GroupIds(self ∈ User) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ { host expr "${self}.GroupIds()" import "os/user" }
         pub fn Uid(self ∈ User) (bytestring) pure { host expr "${self}.Uid" import "os/user" }
         pub fn Gid(self ∈ User) (bytestring) pure { host expr "${self}.Gid" import "os/user" }
         pub fn Username(self ∈ User) (bytestring) pure { host expr "${self}.Username" import "os/user" }

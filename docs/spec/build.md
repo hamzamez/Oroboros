@@ -1,5 +1,7 @@
 # Building
 
+**Record**: `cmd/build`'s first requirements, 2026-08-15; what it does now is in [README.md](../../README.md) and [llvm.md](llvm.md). Its text and its notation are what they were when it was written.
+
 Written before the code, per [state.md §6](state.md).
 
 > **Status, 2026-08-15. Built, for Go.** `cmd/build` follows imports, reduces the export named

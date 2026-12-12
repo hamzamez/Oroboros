@@ -1,0 +1,143 @@
+# Claims: sets, `where`, `ensure`, `invariant` and `assert`
+
+Status: built. Decided by [ADR 0028](../decisions/0028-a-definitions-contract-is-checked-at-its-calls.md),
+[0072](../decisions/0072-a-declared-result-is-a-claim-decided-at-its-definition.md),
+[0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md),
+[0197](../decisions/0197-a-headers-set-is-a-claim-whatever-it-is-of.md) and
+[0204](../decisions/0204-a-line-owes-what-it-says-where-it-says-it.md). Written 2026-12-12 from those and from the compiler; it takes the
+place of [postconditions.md](postconditions.md) and [refinements.md](refinements.md), the records of the layer that first decided claims. A
+block marked `oro` is read, and one with an entry point compiled, by `TestTheSpecificationsBlocksAreJ`.
+
+```oro
+export fn max(t ∈ Array(Int)) (r ∈ Int)
+    where len(t) > 0
+    ensure (∀ k ∈ 0..len(t)-1 : t[k] <= r) && (∃ k ∈ 0..len(t)-1 : t[k] == r)
+{
+    loop i = 1, m = t[0]
+        invariant 1 <= i && i <= len(t) && (∀ k ∈ 0..i-1 : t[k] <= m) && (∃ k ∈ 0..i-1 : t[k] == m)
+    {
+        i >= len(t) -> m
+        t[i] > m    -> again(i + 1, t[i])
+        else        -> again(i + 1, m)
+    }
+}
+```
+
+says what a greatest element is, no other exceeds it and it is one of them, and the compiler has proven it.
+
+---
+
+## 1. What a claim is
+
+A claim is a formula the program states about its own values. It is **decided while compiling**: proven, or the program is refused. It
+never runs, chooses no representation (ADR 0150), and leaves nothing in what is emitted.
+
+| written | claims |
+|---|---|
+| `x ∈ S`, a parameter's | what a caller gives is in S |
+| `where φ` | φ of the parameters, at every call |
+| `(r ∈ S)`, a result's | what the body makes is in S |
+| `ensure ψ` | ψ of the parameters and the result |
+| `x ∈ S = e`, a binding's | e is in S |
+| `invariant I`, a loop's | I at every round |
+| `assert φ` | φ here |
+
+A set is a claim whatever it is of: an integer's range, a table's elements, `Array(0..255)`, a map's values, a function's domain and
+codomain ([ADR 0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md)). `Int` claims
+nothing: it is every integer.
+
+## 2. The contract, and who owes it
+
+A definition f with parameters x̄, precondition P (its sets and `where`) and postcondition Q (its result's set and `ensure`) states
+
+> **C(f) = ∀ x̄ : P(x̄) ⇒ Q(x̄, f(x̄))**
+
+and whichever side of a boundary the compiler sees is the side that owes:
+
+| of | P | Q |
+|---|---|---|
+| an **exported** definition | **assumed**: its caller is outside the program | **owed** by its body |
+| a definition **of the program** | **owed** at every call, and assumed in its body | **owed** by its body, called or not |
+| a **host's** declaration | **owed** at every call | **believed** once P is proven: the host's own promise, its evidence kept with the declaration |
+
+So a claim is owed where it can be seen, and nothing is assumed that is not owed somewhere or the host's to keep. An exported
+definition's parameters each state a set, since nothing else says what it is given
+([ADR 0206](../decisions/0206-an-entry-point-states-its-sets.md)).
+
+```oro
+fn half(n ∈ 0..99) (r ∈ 0..49) where n % 2 == 0 ensure 2 * r == n { n / 2 }
+
+export fn same(a ∈ 0..9) (Int) {
+    assert 2 * half(2 * a) == 2 * a
+    half(2 * a)
+}
+```
+
+## 3. Formulas
+
+A formula is the computation's own terms, its comparisons, `&&`, `||` and `!`, and beside them
+
+```
+φ ⇒ ψ     φ ⇔ ψ     ∀ x ∈ S : φ     ∃ x ∈ S : φ
+```
+
+Every quantifier is over a set. In a formula `t[k]` is t's value at k, `f(x̄)` a pure function's, and an `ensure` may name a lent buffer
+after the call, `b'` ([callbacks.md](callbacks.md), ADR 0140).
+
+**What decides them** is the compiler's own ([ADR 0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md): no solver beside
+it). Linear arithmetic over ℤ, with division by a constant, is decided completely: the Omega test (Pugh 1991), quantifiers by Cooper's
+elimination. Over it:
+
+- a table's reads are equal at equal indices, and a ∀ over an index is tried at the indices there are: those read, and the ends of its own
+  set (the array property fragment, Bradley, Manna and Sipma 2006);
+- a pure function is a symbol, equal at equal arguments, and what its header says of it is tried at the arguments there are;
+- what a loop keeps is found where it can be, differences and bounds of its variables and the lengths they are read against, and stated
+  where it cannot, by `invariant`;
+- a product of two unknowns is a term of its own, bounded by their intervals.
+
+So a claim may be true and not proven. The refusal says it **does not follow**, and what is known of the names in it.
+
+## 4. Where a claim is decided
+
+**A line owes what it says, where it says it, read or not**: `x = a / 0` is refused though nothing reads `x`, and a definition nobody
+calls has its claims decided. A claim on an instance of a generic definition is decided at each.
+
+An operation's own domain is a claim the language makes for the program: an index inside its table, a divisor not 0, an arithmetic result
+inside the word where it must enter one ([integers.md](integers.md)). Under `-checked` one of these that is not proven is a check at run
+time, and the program stops where it fails; a claim the program states is never left to run.
+
+## 5. Two lemmas the rules rest on
+
+**An assumption needs its precondition.** If P(ā) is not proven, Q(ā, y) may not be assumed. C(f) is an implication, and from an unknown
+antecedent nothing follows: with f the identity, P the claim x > 0 and Q the claim r > 0, assuming Q at f(−5) puts a false fact in the
+context, from which everything follows. So a call's P is decided first, and a refusal ends the program before Q is used.
+
+**What a call made is known of the value, not of the call's text.** Two calls of an impure function with one argument are two values. What
+its `ensure` says is said of the name each result is given. A pure function's two are one value, so it is said of the term.
+
+## 6. Edge cases, and what each says
+
+Each answer is the compiler's, asked 2026-12-12.
+
+| written | answer |
+|---|---|
+| `fn clamp(n ∈ 0..999) (r ∈ 0..50) { if n > 100 { 100 } else { n } }` | *"the body does not establish 0 <= result && result <= 50; its result is [0, 100]"* |
+| `fn bad(x ∈ 0..100) (0..5) { x + 10 }`, called by nothing | the same: it is decided at the definition |
+| `f(a)`, where f has `where n % 2 == 0` and a is any of 0..99 | *"f requires n % 2 == 0, which does not follow here"*, and *"known: 0 <= a, a <= 99"* |
+| `f(100)`, where f takes `n ∈ 0..99` | *"f's parameter n is declared in 0..99, and a call passes 100"* |
+| `ensure r > a`, of a body `a` | *"the body does not establish its `ensure`, r > a"* |
+| `assert a < 9`, where `a ∈ 0..9` | *"an `assert` does not follow at its point: a < 9"* |
+| `x ∈ 0..5 = a`, where `a ∈ 0..9` | *"the claim x ∈ 0..5 is not proven"* |
+| `a / (a - 3)`, where `a ∈ 0..9` | *"`/` requires a - 3 != 0, which does not follow here"* |
+| `app(fn(x) { x * 20 }, a)`, where app takes `f ∈ fn(x ∈ 0..9) (0..99)` | *"app's `where` is false at a call: app requires f(5) <= 99, which is false"*: a witness |
+| `a ∈ 5..1` | *"the set 5..1 is empty: no integer is at least 5 and at most 1 … Write the smaller end first"* |
+| `a ∈ Intt` | *"its header's parameter a names Intt, which is no set"* |
+| an exported definition's parameter with no set | *"a compiled entry point is called from outside the program, which cannot see what is asked of it"* |
+| `∃ k ∈ 0..len(t)-1 : t[k] == t[k]` of any table | refused: an empty table has no element |
+
+## 7. Deliberately not specified, or not built
+
+- **A claim checked at run time** because it was not proven: it would be an assertion, and the program says which it wants (ADR 0019).
+- **Recursion in the logic** (`spec`, `lemma`), so a fact that needs induction over a table's length is a loop's invariant or is not had
+  (ADR 0145, stage 5).
+- **Axioms of the program's.** A host's `ensure` is believed, with its evidence; nothing else is.

@@ -71,7 +71,7 @@ module go/io/fs {
     repr DirEntry niche host expr "%s == nil"
     repr FileInfo niche host expr "%s == nil"
     pub set WalkDirFunc = fn(path ∈ bytestring, d ∈ Option(DirEntry), err ∈ Option(error)) (r ∈ Option(error)) ordered
-    pub fn WalkDir(fsys ∈ FS, root ∈ bytestring, f ∈ WalkDirFunc) (result.result((), error)) {
+    pub fn WalkDir(fsys ∈ FS, root ∈ bytestring, f ∈ WalkDirFunc) (result.Result((), error)) {
         host expr "fs.WalkDir(${fsys}, ${root}, ${f})" import "io/fs"
     }
     // The mode's bits, each 2^k, held as integers of [0, 2^32) (os.oro's).
@@ -100,19 +100,19 @@ module go/io/fs {
     pub fn SkipAll() (error) pure { host expr "fs.SkipAll" import "io/fs" }
 
     pub fn ValidPath(name ∈ bytestring) (Bool) pure { host expr "fs.ValidPath(${name})" import "io/fs" }
-    pub fn ReadFile(fsys ∈ FS, name ∈ bytestring) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ {
+    pub fn ReadFile(fsys ∈ FS, name ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "fs.ReadFile(${fsys}, ${name})" import "io/fs"
     }
-    pub fn ReadDir(fsys ∈ FS, name ∈ bytestring) (r ∈ result.result(Array(DirEntry), error)) ensure r ↦ _ {
+    pub fn ReadDir(fsys ∈ FS, name ∈ bytestring) (r ∈ result.Result(Array(DirEntry), error)) ensure r ↦ _ {
         host expr "fs.ReadDir(${fsys}, ${name})" import "io/fs"
     }
-    pub fn Stat(fsys ∈ FS, name ∈ bytestring) (result.result(FileInfo, error)) { host expr "fs.Stat(${fsys}, ${name})" import "io/fs" }
-    pub fn Lstat(fsys ∈ FS, name ∈ bytestring) (result.result(FileInfo, error)) { host expr "fs.Lstat(${fsys}, ${name})" import "io/fs" }
-    pub fn ReadLink(fsys ∈ FS, name ∈ bytestring) (result.result(bytestring, error)) {
+    pub fn Stat(fsys ∈ FS, name ∈ bytestring) (result.Result(FileInfo, error)) { host expr "fs.Stat(${fsys}, ${name})" import "io/fs" }
+    pub fn Lstat(fsys ∈ FS, name ∈ bytestring) (result.Result(FileInfo, error)) { host expr "fs.Lstat(${fsys}, ${name})" import "io/fs" }
+    pub fn ReadLink(fsys ∈ FS, name ∈ bytestring) (result.Result(bytestring, error)) {
         host expr "fs.ReadLink(${fsys}, ${name})" import "io/fs"
     }
-    pub fn Sub(fsys ∈ FS, dir ∈ bytestring) (result.result(FS, error)) { host expr "fs.Sub(${fsys}, ${dir})" import "io/fs" }
-    pub fn Glob(fsys ∈ FS, pattern ∈ bytestring) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ {
+    pub fn Sub(fsys ∈ FS, dir ∈ bytestring) (result.Result(FS, error)) { host expr "fs.Sub(${fsys}, ${dir})" import "io/fs" }
+    pub fn Glob(fsys ∈ FS, pattern ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ {
         host expr "fs.Glob(${fsys}, ${pattern})" import "io/fs"
     }
     pub fn FileInfoToDirEntry(info ∈ FileInfo) (DirEntry) pure { host expr "fs.FileInfoToDirEntry(${info})" import "io/fs" }
@@ -123,16 +123,16 @@ module go/io/fs {
     // Close (a host's FS, os.DirFS; a program-made one is cause B).
     module FS {
         use result
-        pub fn Open(self ∈ FS, name ∈ bytestring) (result.result(File, error)) { host expr "${self}.Open(${name})" }
+        pub fn Open(self ∈ FS, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" }
     }
     module File {
         use result
-        pub fn Read(self ∈ File, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ File, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }
-        pub fn Stat(self ∈ File) (result.result(FileInfo, error)) { host expr "${self}.Stat()" }
-        pub fn Close(self ∈ File) (result.result((), error)) { host expr "${self}.Close()" }
+        pub fn Stat(self ∈ File) (result.Result(FileInfo, error)) { host expr "${self}.Stat()" }
+        pub fn Close(self ∈ File) (result.Result((), error)) { host expr "${self}.Close()" }
     }
     axiom File ⊆ `go/io`.Reader ∩ `go/io`.Closer
 
@@ -148,7 +148,7 @@ module go/io/fs {
         pub fn IsDir(self ∈ DirEntry) (Bool) pure { host expr "${self}.IsDir()" }
         pub fn Type(self ∈ DirEntry) (FileMode) pure { host expr "${self}.Type()" }
         // A SUM: the metadata, or the error of a node gone since the directory read.
-        pub fn Info(self ∈ DirEntry) (result.result(FileInfo, error)) { host expr "${self}.Info()" }
+        pub fn Info(self ∈ DirEntry) (result.Result(FileInfo, error)) { host expr "${self}.Info()" }
     }
 
     module FileInfo {

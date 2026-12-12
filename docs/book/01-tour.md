@@ -1348,7 +1348,7 @@ export fn round?(s ∈ shapes.Shape) (Bool) {
 
 <!-- gen go docs/book/code/tour/no-case.oro -->
 ```
-gen: docs/book/code/tour/no-case.oro: round?: case on shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
+gen: docs/book/code/tour/no-case.oro: round?: case on Shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
 ```
 
 (A name may end in one `?`, the convention for a predicate. A tag from another module is qualified

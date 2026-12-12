@@ -40,6 +40,11 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 			}
 			return
 		}
+		// A LOOP'S GUARD IS A CONDITION as an `if`'s is: unchecked, an integer guard was the IR verifier's to refuse, "a branch on
+		// %4, which is big" (specj-2026-12-12). PlantGuardUnchecked leaves it so.
+		if !PlantGuardUnchecked {
+			e.condition(c)
+		}
 		cv := e.atom(c)
 		if e.cur.closed {
 			e.cur.T = ir.TUnreachable
@@ -97,6 +102,9 @@ func (e *ev) tail(t Exp, en *env, xs, cs *[]exit) {
 		e.refuse("a loop's arm goes round where no tail is")
 	}
 }
+
+// PlantGuardUnchecked leaves a loop's guard of any kind to the IR's verifier (TestARefusalIsInTheProgramsWords).
+var PlantGuardUnchecked bool
 
 // loop is an iteration (spec/eval.md §4): its state the variables and what the places hold, each leaf of it a back edge changes a
 // variable of the IR's loop, the least such set, found from below.

@@ -1,5 +1,7 @@
 # Settling open question 5: does δ over `def` remove the need for rules?
 
+**Record**: an open question settled on paper, 2026-08: the language has no `rule`. Its text and its notation are what they were when it was written.
+
 [core-0 §7](core-0.md) asks whether the language needs a separate `rule` construct, or whether
 δ-reduction over `def` already covers every lowering in the derivations. If δ suffices, a whole
 layer of machinery disappears and the `?x` metavariable sigil is unnecessary.

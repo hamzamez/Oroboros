@@ -40,7 +40,7 @@ module go/log {
     pub fn SetPrefix(prefix ∈ bytestring) (bytestring) { host stmt "log.SetPrefix(${prefix})" import "log" }
     pub fn Writer() (`go/io`.Writer) { host expr "log.Writer()" import "log" }
     pub fn SetOutput(w ∈ `go/io`.Writer) (`go/io`.Writer) { host stmt "log.SetOutput(${w})" import "log" }
-    pub fn Output(calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) { host expr "log.Output(${calldepth}, ${s})" import "log" }
+    pub fn Output(calldepth ∈ Word, s ∈ bytestring) (result.Result((), error)) { host expr "log.Output(${calldepth}, ${s})" import "log" }
 
     module Logger {
         use result
@@ -50,7 +50,7 @@ module go/log {
         pub fn SetPrefix(self ∈ Logger, prefix ∈ bytestring) (Logger) { host stmt "${self}.SetPrefix(${prefix})" import "log" }
         pub fn Writer(self ∈ Logger) (`go/io`.Writer) { host expr "${self}.Writer()" import "log" }
         pub fn SetOutput(self ∈ Logger, w ∈ `go/io`.Writer) (Logger) { host stmt "${self}.SetOutput(${w})" import "log" }
-        pub fn Output(self ∈ Logger, calldepth ∈ Word, s ∈ bytestring) (result.result((), error)) {
+        pub fn Output(self ∈ Logger, calldepth ∈ Word, s ∈ bytestring) (result.Result((), error)) {
             host expr "${self}.Output(${calldepth}, ${s})" import "log"
         }
     }

@@ -67,6 +67,7 @@ type ev struct {
 	gone     map[ir.V]string // a buffer's version that is written over, and by what (P3)
 	log      []ir.V
 	sorts    map[ir.V]string
+	konst    map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
 	tagsOf   map[ir.V]string
 	rel      map[*Val]bool
 	watch    *seen
@@ -678,7 +679,12 @@ func (e *ev) get(v Val, l string) Val {
 	case slot:
 		return r.in(l)
 	}
-	e.refuse(".%s of %s", l, kind(v))
+	// PlantFieldUnsaid says only the two words, as before (TestARefusalIsInTheProgramsWords)
+	if PlantFieldUnsaid {
+		e.refuse(".%s of %s", l, kind(v))
+	}
+	e.refuse("`.%s` reads a record's field, and %s is %s: what a host's value does is a function of its module's, called with it, `%s(%s, …)`",
+		l, e.nameOf(v), e.setShownOf(v), l, e.nameOf(v))
 	return nil
 }
 
@@ -1770,10 +1776,32 @@ func (e *ev) apply(f Val, as []Val) Val {
 	return nil
 }
 
+// PlantFieldUnsaid says only `.x of a value` of a dot on no record.
+var PlantFieldUnsaid bool
+
+// shownParams are a λ's parameters as its source writes them, `_` for one the reader named.
+func shownParams(ps []string) []string {
+	out := make([]string, len(ps))
+	for i, p := range ps {
+		if out[i] = core.ShowName(p); strings.HasPrefix(p, "#") {
+			out[i] = "_"
+		}
+	}
+	return out
+}
+
+// PlantPatternShapeUnsaid says only that a value is applied to a function, as before (TestARefusalIsInTheProgramsWords).
+var PlantPatternShapeUnsaid bool
+
 // index is a table's or a map's value at i.
 func (e *ev) index(t, i Val) Val {
 	switch i.(type) {
 	case clo, glob:
+		// A PATTERN OF SEVERAL NAMES IS A PRODUCT'S ELIMINATOR, `(x, y) = t` its application: over one value it takes nothing apart
+		if c, ok := i.(clo); ok && len(c.lam.Params) > 1 && !PlantPatternShapeUnsaid {
+			e.refuse("a pattern of %d names takes apart a product, and %s is %s, one value: `(%s) = …` needs a value of %d components (products.md)",
+				len(c.lam.Params), e.nameOf(t), e.setShownOf(t), strings.Join(shownParams(c.lam.Params), ", "), len(c.lam.Params))
+		}
 		e.refuse("%s is applied to a function", kind(t))
 	}
 	e.within_(t, i)

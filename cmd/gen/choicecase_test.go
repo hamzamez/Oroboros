@@ -54,6 +54,19 @@ func TestACaseOverAChoiceIsDecidedInItsArms(t *testing.T) {
 			t.Errorf("%s off: want %q in\n%s", c.name, c.shows, body(out))
 		}
 	}
+	// AN ARM'S CONSTANT TAG IS COMPARED AS ONE, past the case's first arm too: 'square tested of 'point was `2 == 1` at run time
+	const later = "set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'point\n\n" +
+		"export fn pick(n ∈ 0..1000) (Int) {\n    s = if n > 10 { 'circle(n) } else { 'point }\n" +
+		"    case s { 'circle(r) -> r * r; 'square(w) -> w; 'point -> 7 }\n}\n"
+	if out, err := genGo(t, later); err != nil || strings.Contains(body(out), "==") {
+		t.Errorf("a constant tag is tested at run time: %v\n%s", err, out)
+	}
+	eval.PlantArmConstantTested = true
+	out, err = genGo(t, later)
+	eval.PlantArmConstantTested = false
+	if err != nil || !strings.Contains(body(out), "(2 == 1)") {
+		t.Errorf("with the arm's constant tested the tag's test should show: %v\n%s", err, out)
+	}
 	// L6: a payload an arm computes, read by the case in that arm; and a variant nested in another, every tag gone
 	const digit = "set Maybe(T) = 'just(T) ∪ 'nothing\n\n" +
 		"fn digit_of(c ∈ 0..127) { if c >= 48 && c <= 57 { 'just(c - 48) } else { 'nothing } }\n\n" +

@@ -107,20 +107,20 @@ module go/io {
     // A write-borrow, B ⊸ B ⊗ int ⊗ error, as os's File.Read.
     module Reader {
         use result
-        pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})"
         }
     }
     module Writer {
         use result
-        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) ensure p' == p && p' ↦ _ {
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})"
         }
     }
     module Closer {
         use result
-        pub fn Close(self ∈ Closer) (result.result((), error)) { host expr "${self}.Close()" }
+        pub fn Close(self ∈ Closer) (result.Result((), error)) { host expr "${self}.Close()" }
     }
     module ReadCloser {
         include `go/io/Reader` `go/io/Closer`
@@ -133,60 +133,60 @@ module go/io {
     }
     module ByteReader {
         use result
-        pub fn ReadByte(self ∈ ByteReader) (result.result(0..255, error)) {
+        pub fn ReadByte(self ∈ ByteReader) (result.Result(0..255, error)) {
             host expr "${self}.ReadByte()"
         }
     }
     module ByteWriter {
         use result
-        pub fn WriteByte(self ∈ ByteWriter, c ∈ 0..255) (result.result((), error)) {
+        pub fn WriteByte(self ∈ ByteWriter, c ∈ 0..255) (result.Result((), error)) {
             host expr "${self}.WriteByte(uint8(${c}))"
         }
     }
     module Seeker {
         use result
-        pub fn Seek(self ∈ Seeker, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
+        pub fn Seek(self ∈ Seeker, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.Result(-2^63..2^63-1, error)) {
             host expr "${self}.Seek(int64(${offset}), ${whence})"
         }
     }
     module ReaderAt {
         use result
         pub fn ReadAt(self ∈ ReaderAt, p ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
-                (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n <= len(p') && len(p') == len(p) {
+                (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.ReadAt(${p}, int64(${off}))"
         }
     }
     module WriterAt {
         use result
-        pub fn WriteAt(self ∈ WriterAt, p ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) ensure p' == p && p' ↦ _ {
+        pub fn WriteAt(self ∈ WriterAt, p ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.WriteAt(${p}, int64(${off}))"
         }
     }
     module ReaderFrom {
         use result
-        pub fn ReadFrom(self ∈ ReaderFrom, r ∈ Reader) (0..2^63-1 × result.result((), error)) {
+        pub fn ReadFrom(self ∈ ReaderFrom, r ∈ Reader) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.ReadFrom(${r})"
         }
     }
     module WriterTo {
         use result
-        pub fn WriteTo(self ∈ WriterTo, w ∈ Writer) (0..2^63-1 × result.result((), error)) {
+        pub fn WriteTo(self ∈ WriterTo, w ∈ Writer) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.WriteTo(${w})"
         }
     }
     module RuneReader {
         use result
-        pub fn ReadRune(self ∈ RuneReader) (result.result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" }
+        pub fn ReadRune(self ∈ RuneReader) (result.Result(0..1114111 × 0..4, error)) { host expr "${self}.ReadRune()" }
     }
     module RuneScanner {
         use result
         include `go/io/RuneReader`
-        pub fn UnreadRune(self ∈ RuneScanner) (result.result((), error)) { host expr "${self}.UnreadRune()" }
+        pub fn UnreadRune(self ∈ RuneScanner) (result.Result((), error)) { host expr "${self}.UnreadRune()" }
     }
     module ByteScanner {
         use result
         include `go/io/ByteReader`
-        pub fn UnreadByte(self ∈ ByteScanner) (result.result((), error)) { host expr "${self}.UnreadByte()" }
+        pub fn UnreadByte(self ∈ ByteScanner) (result.Result((), error)) { host expr "${self}.UnreadByte()" }
     }
     module ReadSeeker {
         include `go/io/Reader` `go/io/Seeker`
@@ -206,7 +206,7 @@ module go/io {
 
     module StringWriter {
         use result
-        pub fn WriteString(self ∈ StringWriter, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
+        pub fn WriteString(self ∈ StringWriter, s ∈ bytestring) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.WriteString(${s})"
         }
     }
@@ -228,25 +228,25 @@ module go/io {
 
     // ------------------------------------------------------------ the folds
     // Copy's count is every byte written, never negative.
-    pub fn Copy(dst ∈ Writer, src ∈ Reader) (0..2^63-1 × result.result((), error)) {
+    pub fn Copy(dst ∈ Writer, src ∈ Reader) (0..2^63-1 × result.Result((), error)) {
         host expr "io.Copy(${dst}, ${src})" import "io"
     }
-    pub fn CopyN(dst ∈ Writer, src ∈ Reader, n ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) {
+    pub fn CopyN(dst ∈ Writer, src ∈ Reader, n ∈ -2^63..2^63-1) (0..2^63-1 × result.Result((), error)) {
         host expr "io.CopyN(${dst}, ${src}, int64(${n}))" import "io"
     }
-    pub fn ReadAll(r ∈ Reader) (t ∈ Array(0..255), e ∈ result.result((), error)) ensure t ↦ _ {
+    pub fn ReadAll(r ∈ Reader) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ {
         host expr "io.ReadAll(${r})" import "io"
     }
     // Write-borrows: the host fills buf and returns the count.
-    pub fn ReadFull(r ∈ Reader, buf ∈ Array(0..255) linear) (n ∈ 0..2^63-1, e ∈ result.result((), error))
+    pub fn ReadFull(r ∈ Reader, buf ∈ Array(0..255) linear) (n ∈ 0..2^63-1, e ∈ result.Result((), error))
             ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "io.ReadFull(${r}, ${buf})" import "io"
     }
     pub fn ReadAtLeast(r ∈ Reader, buf ∈ Array(0..255) linear, min ∈ Int)
-            (n ∈ 0..2^63-1, e ∈ result.result((), error)) ensure n <= len(buf') && len(buf') == len(buf) {
+            (n ∈ 0..2^63-1, e ∈ result.Result((), error)) ensure n <= len(buf') && len(buf') == len(buf) {
         host expr "io.ReadAtLeast(${r}, ${buf}, ${min})" import "io"
     }
-    pub fn WriteString(w ∈ Writer, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
+    pub fn WriteString(w ∈ Writer, s ∈ bytestring) (0..2^63-1 × result.Result((), error)) {
         host expr "io.WriteString(${w}, ${s})" import "io"
     }
 
@@ -299,26 +299,26 @@ module go/io {
     }
     module PipeReader {
         use result
-        pub fn Read(self ∈ PipeReader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ PipeReader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "io"
         }
-        pub fn Close(self ∈ PipeReader) (result.result((), error)) {
+        pub fn Close(self ∈ PipeReader) (result.Result((), error)) {
             host expr "${self}.Close()" import "io"
         }
-        pub fn CloseWithError(self ∈ PipeReader, err ∈ error) (result.result((), error)) {
+        pub fn CloseWithError(self ∈ PipeReader, err ∈ error) (result.Result((), error)) {
             host expr "${self}.CloseWithError(${err})" import "io"
         }
     }
     module PipeWriter {
         use result
-        pub fn Write(self ∈ PipeWriter, b ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) {
+        pub fn Write(self ∈ PipeWriter, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.Write(${b})" import "io"
         }
-        pub fn Close(self ∈ PipeWriter) (result.result((), error)) {
+        pub fn Close(self ∈ PipeWriter) (result.Result((), error)) {
             host expr "${self}.Close()" import "io"
         }
-        pub fn CloseWithError(self ∈ PipeWriter, err ∈ error) (result.result((), error)) {
+        pub fn CloseWithError(self ∈ PipeWriter, err ∈ error) (result.Result((), error)) {
             host expr "${self}.CloseWithError(${err})" import "io"
         }
     }

@@ -37,22 +37,22 @@ module go/encoding/csv {
 
     module Reader {
         use result
-        pub fn Read(self ∈ Reader) (t ∈ Array(bytestring), e ∈ result.result((), error)) ensure t ↦ _ { host expr "${self}.Read()" import "encoding/csv" }
-        pub fn ReadAll(self ∈ Reader) (r ∈ result.result(Array(Array(bytestring)), error)) ensure r ↦ _ { host expr "${self}.ReadAll()" import "encoding/csv" }
+        pub fn Read(self ∈ Reader) (t ∈ Array(bytestring), e ∈ result.Result((), error)) ensure t ↦ _ { host expr "${self}.Read()" import "encoding/csv" }
+        pub fn ReadAll(self ∈ Reader) (r ∈ result.Result(Array(Array(bytestring)), error)) ensure r ↦ _ { host expr "${self}.ReadAll()" import "encoding/csv" }
         // The line and column, 1-based, of field i of the record Read returned.
         pub fn FieldPos(self ∈ Reader, field ∈ Word) (Word × Word) { host expr "${self}.FieldPos(${field})" import "encoding/csv" }
         pub fn InputOffset(self ∈ Reader) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/csv" }
     }
     module Writer {
         use result
-        pub fn Write(self ∈ Writer, record ∈ Array(bytestring)) (result.result((), error)) ensure (record' == record) {
+        pub fn Write(self ∈ Writer, record ∈ Array(bytestring)) (result.Result((), error)) ensure (record' == record) {
             host expr "${self}.Write(${record})" import "encoding/csv"
         }
-        pub fn WriteAll(self ∈ Writer, records ∈ Array(Array(bytestring))) (result.result((), error)) ensure records' == records {
+        pub fn WriteAll(self ∈ Writer, records ∈ Array(Array(bytestring))) (result.Result((), error)) ensure records' == records {
             host expr "${self}.WriteAll(${records})" import "encoding/csv"
         }
         pub fn Flush(self ∈ Writer) (Writer) { host stmt "${self}.Flush()" import "encoding/csv" }
-        pub fn Error(self ∈ Writer) (result.result((), error)) { host expr "${self}.Error()" import "encoding/csv" }
+        pub fn Error(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Error()" import "encoding/csv" }
     }
     module ParseError {
         pub fn Error(self ∈ ParseError) (bytestring) pure { host expr "${self}.Error()" import "encoding/csv" }

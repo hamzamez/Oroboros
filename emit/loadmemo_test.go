@@ -31,7 +31,7 @@ func primsShown(tg *Target) string {
 // functions of their paths and memoizing them is the identity on answers:
 // the target loaded with each memo planted off is the same target, read with
 // more reads. Before the memos a Go compile read and parsed lib/result.oro
-// once per declaration whose result is a result.result(…), and lexed it twice
+// once per declaration whose result is a result.Result(…), and lexed it twice
 // per `use result` in each target file; the night of the Go library took a Go
 // compile from 132 to 275 ms that way, every other target unchanged.
 func TestALoadReadsEachImportOnce(t *testing.T) {

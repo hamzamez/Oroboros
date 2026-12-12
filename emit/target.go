@@ -521,7 +521,7 @@ type Target struct {
 	// once per load. Within one load the files are fixed, so readVariant is a
 	// function of (LibDirs, path, name) and the memo changes no answer; before
 	// it, lib/result.oro was read and parsed once per declaration with a
-	// result.result(…) result, hundreds of times a Go compile (golibtime-2026-11-28).
+	// result.Result(…) result, hundreds of times a Go compile (golibtime-2026-11-28).
 	libForms map[string]libModule
 	// dom is the target's domain as loaded, for its value's digest (loaddigest.go)
 	dom *loadDom

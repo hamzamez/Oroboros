@@ -1,5 +1,7 @@
 # Refinements
 
+**Record**: the refinement layer, deleted with the old compiler, 2026-12-06 ([ADR 0203](../decisions/0203-staging-is-evaluation.md)); a claim is now a statement decided on the IR ([claims.md](claims.md), [eval.md](eval.md) §5, [ADR 0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)). Its text and its notation are what they were when it was written.
+
 Written before the code, per [state.md §6](state.md). Layer 1's second half; the first half is
 [types.md](types.md).
 

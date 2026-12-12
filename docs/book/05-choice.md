@@ -727,7 +727,7 @@ export fn run(c, d) { case { c -> 1; d -> 2 } }
 
 <!-- oro tutorial docs/book/code/choice/no-else.oro.txt -->
 ```
-oro: docs/book/code/choice/no-else.oro.txt: line 1: the last arm of case must be `else`, and only the last, so that the choice has a value whatever its guards are (booleans.md §4)
+oro: docs/book/code/choice/no-else.oro.txt: line 1: the last arm of case must be `else`, and only the last, so that the choice has a value whatever its guards are (choice.md §2)
 ```
 
 <!-- file docs/book/code/choice/no-else-first.oro.txt -->
@@ -737,7 +737,7 @@ export fn run(c) { case { else -> 2; c -> 1 } }
 
 <!-- oro tutorial docs/book/code/choice/no-else-first.oro.txt -->
 ```
-oro: docs/book/code/choice/no-else-first.oro.txt: line 1: the last arm of case must be `else`, and only the last, so that the choice has a value whatever its guards are (booleans.md §4)
+oro: docs/book/code/choice/no-else-first.oro.txt: line 1: the last arm of case must be `else`, and only the last, so that the choice has a value whatever its guards are (choice.md §2)
 ```
 
 A function that has an answer for every input is called **total**. C's `switch` with no

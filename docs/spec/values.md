@@ -1,5 +1,7 @@
 # `values` — several results, and why it is not a tuple
 
+**Record**: several results under their first name, `values`, 2026-08; a tuple is [data.md](data.md) §3's and [products.md](products.md)'s, and taking one apart [binding.md](binding.md) §5's. Its text and its notation are what they were when it was written.
+
 > **Respelled 2026-09-15 — [data.md](data.md) §3,
 > [respell-2026-09-15](../../gauntlet/results/respell-2026-09-15.md).** `values` is now `tuple`, and the
 > result list `(A B)` is the type `(tuple A B)`; read those wherever this document writes the old forms.

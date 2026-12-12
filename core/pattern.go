@@ -140,9 +140,9 @@ func (p *parser) patternOf(x Expr, root bool, line int) (Expr, error) {
 		return &Var{Name: e.Name}, nil // a binder below the root, or `_`
 	case *Lit:
 		_, integer := closedBig(e.T)
-		if !integer && e.T.Kind != KBool {
-			return nil, fmt.Errorf("line %d: %s is no literal pattern: a literal pattern is an integer or a "+
-				"Boolean, the sets whose equality the language has (book §5.7)", line, ShowTerm(e.T))
+		if !integer && e.T.Kind != KBool && (e.T.Kind != KStr || PlantNoStringPattern) {
+			return nil, fmt.Errorf("line %d: %s is no literal pattern: a literal pattern is an integer, a Boolean or a string, "+
+				"whose equality is one of values; a number with a fraction is compared by a guard (ADR 0162)", line, ShowTerm(e.T))
 		}
 		return &Apply{Fn: &Var{Name: PatLitMark}, Args: []Expr{e}}, nil
 	case *Apply:
@@ -320,6 +320,13 @@ func chi(s, v *Term) (*Term, error) {
 		"difference of them, so that membership is a test; got %s", ShowSet(TypeTerm(s)))
 }
 
+// PlantNoStringPattern refuses a string literal as a pattern, as before (TestAStringLiteralIsAPattern).
+var PlantNoStringPattern bool
+
+// PlantStringPointNoLead reads a string's bytes as a number with no leading 1, so "" and "\u{0}" are one point and the second's arm
+// is said to be dead (TestAStringLiteralIsAPattern).
+var PlantStringPointNoLead bool
+
 // ---- the elimination ----
 
 // scalar is a pattern on one value: a name, a literal or a set, any of them absent
@@ -375,6 +382,15 @@ func (s scalar) region() (region, bool) {
 		if s.lit.IsTrue() {
 			n = big.NewInt(1)
 		}
+		return region{{n, n}}, true
+	case s.lit != nil && s.lit.Kind == KStr:
+		// A STRING LITERAL IS A POINT of Σ*, an infinite discrete set, and s ↦ the integer 1·bytes(s) reads in base 256 is injective
+		// (the leading 1 keeps a first NUL), so the coverage decided on integer points is exact on strings (ADR 0162 item 9)
+		lead := []byte{1}
+		if PlantStringPointNoLead {
+			lead = nil
+		}
+		n := new(big.Int).SetBytes(append(lead, s.lit.Str...))
 		return region{{n, n}}, true
 	case s.lit != nil:
 		n, ok := closedBig(s.lit)

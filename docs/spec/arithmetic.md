@@ -1,5 +1,7 @@
 # Arithmetic, booleans, and comparison
 
+**Record**: the arithmetic the portable layer had, 2026-08; the rules are [integers.md](integers.md)'s and [numbers.md](numbers.md)'s. Its text and its notation are what they were when it was written.
+
 Written before the code, per [state.md §6](state.md). Decision recorded as
 [ADR 0012](../decisions/0012-portable-integer-range.md).
 

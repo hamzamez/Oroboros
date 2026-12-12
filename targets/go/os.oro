@@ -139,17 +139,17 @@ module go/os {
     // A file is bytes: the element range is declared, which is what gives the
     // emitted []byte (elemwidth-2026-08-27). The length needs no declaration:
     // `len` is bounded at both ends (tables.md §2.3.1).
-    pub fn ReadFile(name ∈ bytestring) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ {
+    pub fn ReadFile(name ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "os.ReadFile(${name})" import "os"
     }
     pub fn WriteFile(name ∈ bytestring, data ∈ Array(0..255),
-        perm ∈ 0..2^32-1) (result.result((), error)) ensure data' == data {
+        perm ∈ 0..2^32-1) (result.Result((), error)) ensure data' == data {
         host expr "os.WriteFile(${name}, ${data}, os.FileMode(${perm}))" import "os"
     }
-    pub fn Open(name ∈ bytestring) (result.result(File, error)) {
+    pub fn Open(name ∈ bytestring) (result.Result(File, error)) {
         host expr "os.Open(${name})" import "os"
     }
-    pub fn Create(name ∈ bytestring) (result.result(File, error)) {
+    pub fn Create(name ∈ bytestring) (result.Result(File, error)) {
         host expr "os.Create(${name})" import "os"
     }
     // A DIRECTORY'S ENTRIES, sorted by name. A PARTIAL SUCCESS (ADR 0044): "If an
@@ -160,88 +160,88 @@ module go/os {
     // "If the file is a symbolic link, the returned FileInfo describes the
     // symbolic link. Lstat makes no attempt to follow the link" (src/os/stat.go).
     // A sum: the metadata, or the path's error.
-    pub fn Lstat(name ∈ bytestring) (result.result(`go/io/fs`.FileInfo, error)) {
+    pub fn Lstat(name ∈ bytestring) (result.Result(`go/io/fs`.FileInfo, error)) {
         host expr "os.Lstat(${name})" import "os"
     }
-    pub fn ReadDir(name ∈ bytestring) (t ∈ Array(`go/io/fs`.DirEntry), e ∈ result.result((), error)) ensure t ↦ _ {
+    pub fn ReadDir(name ∈ bytestring) (t ∈ Array(`go/io/fs`.DirEntry), e ∈ result.Result((), error)) ensure t ↦ _ {
         host expr "os.ReadDir(${name})" import "os"
     }
-    pub fn Remove(name ∈ bytestring) (result.result((), error)) {
+    pub fn Remove(name ∈ bytestring) (result.Result((), error)) {
         host expr "os.Remove(${name})" import "os"
     }
-    pub fn RemoveAll(path ∈ bytestring) (result.result((), error)) {
+    pub fn RemoveAll(path ∈ bytestring) (result.Result((), error)) {
         host expr "os.RemoveAll(${path})" import "os"
     }
-    pub fn Rename(oldpath ∈ bytestring, newpath ∈ bytestring) (result.result((), error)) {
+    pub fn Rename(oldpath ∈ bytestring, newpath ∈ bytestring) (result.Result((), error)) {
         host expr "os.Rename(${oldpath}, ${newpath})" import "os"
     }
-    pub fn OpenFile(name ∈ bytestring, flag ∈ Word, perm ∈ 0..2^32-1) (result.result(File, error)) {
+    pub fn OpenFile(name ∈ bytestring, flag ∈ Word, perm ∈ 0..2^32-1) (result.Result(File, error)) {
         host expr "os.OpenFile(${name}, ${flag}, os.FileMode(${perm}))" import "os"
     }
-    pub fn CreateTemp(dir ∈ bytestring, pattern ∈ bytestring) (result.result(File, error)) {
+    pub fn CreateTemp(dir ∈ bytestring, pattern ∈ bytestring) (result.Result(File, error)) {
         host expr "os.CreateTemp(${dir}, ${pattern})" import "os"
     }
-    pub fn Stat(name ∈ bytestring) (result.result(`go/io/fs`.FileInfo, error)) {
+    pub fn Stat(name ∈ bytestring) (result.Result(`go/io/fs`.FileInfo, error)) {
         host expr "os.Stat(${name})" import "os"
     }
     pub fn SameFile(fi1 ∈ `go/io/fs`.FileInfo, fi2 ∈ `go/io/fs`.FileInfo) (Bool) pure {
         host expr "os.SameFile(${fi1}, ${fi2})" import "os"
     }
-    pub fn Chmod(name ∈ bytestring, mode ∈ 0..2^32-1) (result.result((), error)) {
+    pub fn Chmod(name ∈ bytestring, mode ∈ 0..2^32-1) (result.Result((), error)) {
         host expr "os.Chmod(${name}, os.FileMode(${mode}))" import "os"
     }
-    pub fn Chtimes(name ∈ bytestring, atime ∈ `go/time`.Time, mtime ∈ `go/time`.Time) (result.result((), error)) {
+    pub fn Chtimes(name ∈ bytestring, atime ∈ `go/time`.Time, mtime ∈ `go/time`.Time) (result.Result((), error)) {
         host expr "os.Chtimes(${name}, ${atime}, ${mtime})" import "os"
     }
-    pub fn Chown(name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.result((), error)) {
+    pub fn Chown(name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) {
         host expr "os.Chown(${name}, ${uid}, ${gid})" import "os"
     }
-    pub fn Lchown(name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.result((), error)) {
+    pub fn Lchown(name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) {
         host expr "os.Lchown(${name}, ${uid}, ${gid})" import "os"
     }
-    pub fn Truncate(name ∈ bytestring, size ∈ -2^63..2^63-1) (result.result((), error)) {
+    pub fn Truncate(name ∈ bytestring, size ∈ -2^63..2^63-1) (result.Result((), error)) {
         host expr "os.Truncate(${name}, int64(${size}))" import "os"
     }
-    pub fn Link(oldname ∈ bytestring, newname ∈ bytestring) (result.result((), error)) {
+    pub fn Link(oldname ∈ bytestring, newname ∈ bytestring) (result.Result((), error)) {
         host expr "os.Link(${oldname}, ${newname})" import "os"
     }
-    pub fn Symlink(oldname ∈ bytestring, newname ∈ bytestring) (result.result((), error)) {
+    pub fn Symlink(oldname ∈ bytestring, newname ∈ bytestring) (result.Result((), error)) {
         host expr "os.Symlink(${oldname}, ${newname})" import "os"
     }
-    pub fn Readlink(name ∈ bytestring) (result.result(bytestring, error)) {
+    pub fn Readlink(name ∈ bytestring) (result.Result(bytestring, error)) {
         host expr "os.Readlink(${name})" import "os"
     }
     pub fn IsPathSeparator(c ∈ 0..255) (Bool) pure { host expr "os.IsPathSeparator(uint8(${c}))" import "os" }
     // Two ends of one pipe, a fresh pair.
-    pub fn Pipe() (result.result(File × File, error)) { host expr "os.Pipe()" import "os" }
-    pub fn UserHomeDir() (result.result(bytestring, error)) { host expr "os.UserHomeDir()" import "os" }
-    pub fn UserCacheDir() (result.result(bytestring, error)) { host expr "os.UserCacheDir()" import "os" }
-    pub fn UserConfigDir() (result.result(bytestring, error)) { host expr "os.UserConfigDir()" import "os" }
+    pub fn Pipe() (result.Result(File × File, error)) { host expr "os.Pipe()" import "os" }
+    pub fn UserHomeDir() (result.Result(bytestring, error)) { host expr "os.UserHomeDir()" import "os" }
+    pub fn UserCacheDir() (result.Result(bytestring, error)) { host expr "os.UserCacheDir()" import "os" }
+    pub fn UserConfigDir() (result.Result(bytestring, error)) { host expr "os.UserConfigDir()" import "os" }
     // A ROOT: names resolved inside the directory, never escaping it.
-    pub fn OpenRoot(name ∈ bytestring) (result.result(Root, error)) { host expr "os.OpenRoot(${name})" import "os" }
+    pub fn OpenRoot(name ∈ bytestring) (result.Result(Root, error)) { host expr "os.OpenRoot(${name})" import "os" }
     // The directory as an FS (io/fs.oro), names resolved below it.
     pub fn DirFS(dir ∈ bytestring) (`go/io/fs`.FS) pure { host expr "os.DirFS(${dir})" import "os" }
     // Every file of fsys copied below dir, which must not hold them already.
-    pub fn CopyFS(dir ∈ bytestring, fsys ∈ `go/io/fs`.FS) (result.result((), error)) {
+    pub fn CopyFS(dir ∈ bytestring, fsys ∈ `go/io/fs`.FS) (result.Result((), error)) {
         host expr "os.CopyFS(${dir}, ${fsys})" import "os"
     }
-    pub fn OpenInRoot(dir ∈ bytestring, name ∈ bytestring) (result.result(File, error)) {
+    pub fn OpenInRoot(dir ∈ bytestring, name ∈ bytestring) (result.Result(File, error)) {
         host expr "os.OpenInRoot(${dir}, ${name})" import "os"
     }
 
     // ---------------------------------------------------------- directories
-    pub fn Mkdir(name ∈ bytestring, perm ∈ 0..2^32-1) (result.result((), error)) {
+    pub fn Mkdir(name ∈ bytestring, perm ∈ 0..2^32-1) (result.Result((), error)) {
         host expr "os.Mkdir(${name}, os.FileMode(${perm}))" import "os"
     }
-    pub fn MkdirAll(path ∈ bytestring, perm ∈ 0..2^32-1) (result.result((), error)) {
+    pub fn MkdirAll(path ∈ bytestring, perm ∈ 0..2^32-1) (result.Result((), error)) {
         host expr "os.MkdirAll(${path}, os.FileMode(${perm}))" import "os"
     }
-    pub fn MkdirTemp(dir ∈ bytestring, pattern ∈ bytestring) (result.result(bytestring, error)) {
+    pub fn MkdirTemp(dir ∈ bytestring, pattern ∈ bytestring) (result.Result(bytestring, error)) {
         host expr "os.MkdirTemp(${dir}, ${pattern})" import "os"
     }
     pub fn TempDir() (bytestring) { host expr "os.TempDir()" import "os" }
-    pub fn Getwd() (result.result(bytestring, error)) { host expr "os.Getwd()" import "os" }
-    pub fn Chdir(dir ∈ bytestring) (result.result((), error)) {
+    pub fn Getwd() (result.Result(bytestring, error)) { host expr "os.Getwd()" import "os" }
+    pub fn Chdir(dir ∈ bytestring) (result.Result((), error)) {
         host expr "os.Chdir(${dir})" import "os"
     }
 
@@ -259,10 +259,10 @@ module go/os {
     pub fn LookupEnv(key ∈ bytestring) (bytestring × Bool) {
         host expr "os.LookupEnv(${key})" import "os"
     }
-    pub fn Setenv(key ∈ bytestring, value ∈ bytestring) (result.result((), error)) {
+    pub fn Setenv(key ∈ bytestring, value ∈ bytestring) (result.Result((), error)) {
         host expr "os.Setenv(${key}, ${value})" import "os"
     }
-    pub fn Unsetenv(key ∈ bytestring) (result.result((), error)) {
+    pub fn Unsetenv(key ∈ bytestring) (result.Result((), error)) {
         host expr "os.Unsetenv(${key})" import "os"
     }
     pub fn Environ() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "os.Environ()" import "os" }
@@ -296,11 +296,11 @@ module go/os {
     pub fn Geteuid() (Word) { host expr "os.Geteuid()" import "os" }
     pub fn Getgid() (Word) { host expr "os.Getgid()" import "os" }
     pub fn Getegid() (Word) { host expr "os.Getegid()" import "os" }
-    pub fn Getgroups() (r ∈ result.result(Array(Word), error)) ensure r ↦ _ { host expr "os.Getgroups()" import "os" }
+    pub fn Getgroups() (r ∈ result.Result(Array(Word), error)) ensure r ↦ _ { host expr "os.Getgroups()" import "os" }
     pub fn Getpagesize() (Word) pure { host expr "os.Getpagesize()" import "os" }
-    pub fn FindProcess(pid ∈ Word) (result.result(Process, error)) { host expr "os.FindProcess(${pid})" import "os" }
-    pub fn Hostname() (result.result(bytestring, error)) { host expr "os.Hostname()" import "os" }
-    pub fn Executable() (result.result(bytestring, error)) { host expr "os.Executable()" import "os" }
+    pub fn FindProcess(pid ∈ Word) (result.Result(Process, error)) { host expr "os.FindProcess(${pid})" import "os" }
+    pub fn Hostname() (result.Result(bytestring, error)) { host expr "os.Hostname()" import "os" }
+    pub fn Executable() (result.Result(bytestring, error)) { host expr "os.Executable()" import "os" }
 
     // ------------------------------------------------------------------ errors
     // Pure functions of the error value: each inspects what it is handed.
@@ -317,79 +317,79 @@ module go/os {
         // first, so the error is a relevant 1 + E beside them, not a sum (errors.md §4.3).
         // The law, as its header's `ensure`: q is p handed back, so of p's length,
         // and n ≤ len q (ownbuf-2026-10-21, defect 2).
-        pub fn Read(self ∈ File, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ File, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "os"
         }
         // io.Writer's contract: n = len b exactly when err is nil.
-        pub fn Write(self ∈ File, b ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) ensure b' == b {
+        pub fn Write(self ∈ File, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b {
             host expr "${self}.Write(${b})" import "os"
         }
-        pub fn WriteString(self ∈ File, s ∈ bytestring) (0..2^63-1 × result.result((), error)) {
+        pub fn WriteString(self ∈ File, s ∈ bytestring) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.WriteString(${s})" import "os"
         }
         // Succeeds with nothing: 1 + E, the unit beside the error (data.md §3.6).
-        pub fn Close(self ∈ File) (result.result((), error)) { host expr "${self}.Close()" import "os" }
+        pub fn Close(self ∈ File) (result.Result((), error)) { host expr "${self}.Close()" import "os" }
         // The name Open was given: fixed for the handle, so pure.
         pub fn Name(self ∈ File) (bytestring) pure { host expr "${self}.Name()" import "os" }
         // io's positioned half (io.oro), partial successes.
         pub fn ReadAt(self ∈ File, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
-                (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n <= len(b') && len(b') == len(b) {
+                (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) {
             host expr "${self}.ReadAt(${b}, int64(${off}))" import "os"
         }
-        pub fn WriteAt(self ∈ File, b ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.result((), error)) ensure b' == b {
+        pub fn WriteAt(self ∈ File, b ∈ Array(0..255), off ∈ -2^63..2^63-1) (0..2^63-1 × result.Result((), error)) ensure b' == b {
             host expr "${self}.WriteAt(${b}, int64(${off}))" import "os"
         }
-        pub fn Seek(self ∈ File, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.result(-2^63..2^63-1, error)) {
+        pub fn Seek(self ∈ File, offset ∈ -2^63..2^63-1, whence ∈ Word) (result.Result(-2^63..2^63-1, error)) {
             host expr "${self}.Seek(int64(${offset}), ${whence})" import "os"
         }
-        pub fn ReadFrom(self ∈ File, r ∈ `go/io`.Reader) (0..2^63-1 × result.result((), error)) {
+        pub fn ReadFrom(self ∈ File, r ∈ `go/io`.Reader) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.ReadFrom(${r})" import "os"
         }
-        pub fn WriteTo(self ∈ File, w ∈ `go/io`.Writer) (0..2^63-1 × result.result((), error)) {
+        pub fn WriteTo(self ∈ File, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.WriteTo(${w})" import "os"
         }
-        pub fn Stat(self ∈ File) (result.result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Stat()" import "os" }
-        pub fn Sync(self ∈ File) (result.result((), error)) { host expr "${self}.Sync()" import "os" }
-        pub fn Truncate(self ∈ File, size ∈ -2^63..2^63-1) (result.result((), error)) {
+        pub fn Stat(self ∈ File) (result.Result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Stat()" import "os" }
+        pub fn Sync(self ∈ File) (result.Result((), error)) { host expr "${self}.Sync()" import "os" }
+        pub fn Truncate(self ∈ File, size ∈ -2^63..2^63-1) (result.Result((), error)) {
             host expr "${self}.Truncate(int64(${size}))" import "os"
         }
-        pub fn Chmod(self ∈ File, mode ∈ 0..2^32-1) (result.result((), error)) {
+        pub fn Chmod(self ∈ File, mode ∈ 0..2^32-1) (result.Result((), error)) {
             host expr "${self}.Chmod(os.FileMode(${mode}))" import "os"
         }
-        pub fn Chown(self ∈ File, uid ∈ Word, gid ∈ Word) (result.result((), error)) {
+        pub fn Chown(self ∈ File, uid ∈ Word, gid ∈ Word) (result.Result((), error)) {
             host expr "${self}.Chown(${uid}, ${gid})" import "os"
         }
-        pub fn Chdir(self ∈ File) (result.result((), error)) { host expr "${self}.Chdir()" import "os" }
+        pub fn Chdir(self ∈ File) (result.Result((), error)) { host expr "${self}.Chdir()" import "os" }
         // A DIRECTORY'S CURSOR: at most n more entries, all for n <= 0, partial
         // successes (src/os/dir.go).
-        pub fn Readdirnames(self ∈ File, n ∈ Word) (t ∈ Array(bytestring), e ∈ result.result((), error)) ensure t ↦ _ {
+        pub fn Readdirnames(self ∈ File, n ∈ Word) (t ∈ Array(bytestring), e ∈ result.Result((), error)) ensure t ↦ _ {
             host expr "${self}.Readdirnames(${n})" import "os"
         }
-        pub fn ReadDir(self ∈ File, n ∈ Word) (t ∈ Array(`go/io/fs`.DirEntry), e ∈ result.result((), error)) ensure t ↦ _ {
+        pub fn ReadDir(self ∈ File, n ∈ Word) (t ∈ Array(`go/io/fs`.DirEntry), e ∈ result.Result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadDir(${n})" import "os"
         }
-        pub fn Readdir(self ∈ File, n ∈ Word) (t ∈ Array(`go/io/fs`.FileInfo), e ∈ result.result((), error)) ensure t ↦ _ {
+        pub fn Readdir(self ∈ File, n ∈ Word) (t ∈ Array(`go/io/fs`.FileInfo), e ∈ result.Result((), error)) ensure t ↦ _ {
             host expr "${self}.Readdir(${n})" import "os"
         }
         // A deadline on a file that cannot be polled is ErrNoDeadline.
-        pub fn SetDeadline(self ∈ File, t ∈ `go/time`.Time) (result.result((), error)) {
+        pub fn SetDeadline(self ∈ File, t ∈ `go/time`.Time) (result.Result((), error)) {
             host expr "${self}.SetDeadline(${t})" import "os"
         }
-        pub fn SetReadDeadline(self ∈ File, t ∈ `go/time`.Time) (result.result((), error)) {
+        pub fn SetReadDeadline(self ∈ File, t ∈ `go/time`.Time) (result.Result((), error)) {
             host expr "${self}.SetReadDeadline(${t})" import "os"
         }
-        pub fn SetWriteDeadline(self ∈ File, t ∈ `go/time`.Time) (result.result((), error)) {
+        pub fn SetWriteDeadline(self ∈ File, t ∈ `go/time`.Time) (result.Result((), error)) {
             host expr "${self}.SetWriteDeadline(${t})" import "os"
         }
     }
 
     module Process {
         use result
-        pub fn Kill(self ∈ Process) (result.result((), error)) { host expr "${self}.Kill()" import "os" }
-        pub fn Release(self ∈ Process) (result.result((), error)) { host expr "${self}.Release()" import "os" }
-        pub fn Signal(self ∈ Process, sig ∈ Signal) (result.result((), error)) { host expr "${self}.Signal(${sig})" import "os" }
-        pub fn Wait(self ∈ Process) (result.result(ProcessState, error)) { host expr "${self}.Wait()" import "os" }
+        pub fn Kill(self ∈ Process) (result.Result((), error)) { host expr "${self}.Kill()" import "os" }
+        pub fn Release(self ∈ Process) (result.Result((), error)) { host expr "${self}.Release()" import "os" }
+        pub fn Signal(self ∈ Process, sig ∈ Signal) (result.Result((), error)) { host expr "${self}.Signal(${sig})" import "os" }
+        pub fn Wait(self ∈ Process) (result.Result(ProcessState, error)) { host expr "${self}.Wait()" import "os" }
         // The struct literal &Process{Pid: pid}.
         pub fn new(pid ∈ Word) (Process) { host expr "(&os.Process{Pid: ${pid}})" import "os" }
     }
@@ -437,51 +437,51 @@ module go/os {
         use result
         pub fn Name(self ∈ Root) (bytestring) pure { host expr "${self}.Name()" import "os" }
         pub fn FS(self ∈ Root) (`go/io/fs`.FS) pure { host expr "${self}.FS()" import "os" }
-        pub fn Close(self ∈ Root) (result.result((), error)) { host expr "${self}.Close()" import "os" }
-        pub fn Open(self ∈ Root, name ∈ bytestring) (result.result(File, error)) { host expr "${self}.Open(${name})" import "os" }
-        pub fn Create(self ∈ Root, name ∈ bytestring) (result.result(File, error)) { host expr "${self}.Create(${name})" import "os" }
-        pub fn OpenFile(self ∈ Root, name ∈ bytestring, flag ∈ Word, perm ∈ 0..2^32-1) (result.result(File, error)) {
+        pub fn Close(self ∈ Root) (result.Result((), error)) { host expr "${self}.Close()" import "os" }
+        pub fn Open(self ∈ Root, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Open(${name})" import "os" }
+        pub fn Create(self ∈ Root, name ∈ bytestring) (result.Result(File, error)) { host expr "${self}.Create(${name})" import "os" }
+        pub fn OpenFile(self ∈ Root, name ∈ bytestring, flag ∈ Word, perm ∈ 0..2^32-1) (result.Result(File, error)) {
             host expr "${self}.OpenFile(${name}, ${flag}, os.FileMode(${perm}))" import "os"
         }
-        pub fn OpenRoot(self ∈ Root, name ∈ bytestring) (result.result(Root, error)) { host expr "${self}.OpenRoot(${name})" import "os" }
-        pub fn ReadFile(self ∈ Root, name ∈ bytestring) (r ∈ result.result(Array(0..255), error)) ensure r ↦ _ {
+        pub fn OpenRoot(self ∈ Root, name ∈ bytestring) (result.Result(Root, error)) { host expr "${self}.OpenRoot(${name})" import "os" }
+        pub fn ReadFile(self ∈ Root, name ∈ bytestring) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
             host expr "${self}.ReadFile(${name})" import "os"
         }
-        pub fn WriteFile(self ∈ Root, name ∈ bytestring, data ∈ Array(0..255), perm ∈ 0..2^32-1) (result.result((), error)) ensure data' == data {
+        pub fn WriteFile(self ∈ Root, name ∈ bytestring, data ∈ Array(0..255), perm ∈ 0..2^32-1) (result.Result((), error)) ensure data' == data {
             host expr "${self}.WriteFile(${name}, ${data}, os.FileMode(${perm}))" import "os"
         }
-        pub fn Mkdir(self ∈ Root, name ∈ bytestring, perm ∈ 0..2^32-1) (result.result((), error)) {
+        pub fn Mkdir(self ∈ Root, name ∈ bytestring, perm ∈ 0..2^32-1) (result.Result((), error)) {
             host expr "${self}.Mkdir(${name}, os.FileMode(${perm}))" import "os"
         }
-        pub fn MkdirAll(self ∈ Root, name ∈ bytestring, perm ∈ 0..2^32-1) (result.result((), error)) {
+        pub fn MkdirAll(self ∈ Root, name ∈ bytestring, perm ∈ 0..2^32-1) (result.Result((), error)) {
             host expr "${self}.MkdirAll(${name}, os.FileMode(${perm}))" import "os"
         }
-        pub fn Remove(self ∈ Root, name ∈ bytestring) (result.result((), error)) { host expr "${self}.Remove(${name})" import "os" }
-        pub fn RemoveAll(self ∈ Root, name ∈ bytestring) (result.result((), error)) { host expr "${self}.RemoveAll(${name})" import "os" }
-        pub fn Rename(self ∈ Root, oldname ∈ bytestring, newname ∈ bytestring) (result.result((), error)) {
+        pub fn Remove(self ∈ Root, name ∈ bytestring) (result.Result((), error)) { host expr "${self}.Remove(${name})" import "os" }
+        pub fn RemoveAll(self ∈ Root, name ∈ bytestring) (result.Result((), error)) { host expr "${self}.RemoveAll(${name})" import "os" }
+        pub fn Rename(self ∈ Root, oldname ∈ bytestring, newname ∈ bytestring) (result.Result((), error)) {
             host expr "${self}.Rename(${oldname}, ${newname})" import "os"
         }
-        pub fn Stat(self ∈ Root, name ∈ bytestring) (result.result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Stat(${name})" import "os" }
-        pub fn Lstat(self ∈ Root, name ∈ bytestring) (result.result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Lstat(${name})" import "os" }
-        pub fn Chmod(self ∈ Root, name ∈ bytestring, mode ∈ 0..2^32-1) (result.result((), error)) {
+        pub fn Stat(self ∈ Root, name ∈ bytestring) (result.Result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Stat(${name})" import "os" }
+        pub fn Lstat(self ∈ Root, name ∈ bytestring) (result.Result(`go/io/fs`.FileInfo, error)) { host expr "${self}.Lstat(${name})" import "os" }
+        pub fn Chmod(self ∈ Root, name ∈ bytestring, mode ∈ 0..2^32-1) (result.Result((), error)) {
             host expr "${self}.Chmod(${name}, os.FileMode(${mode}))" import "os"
         }
-        pub fn Chtimes(self ∈ Root, name ∈ bytestring, atime ∈ `go/time`.Time, mtime ∈ `go/time`.Time) (result.result((), error)) {
+        pub fn Chtimes(self ∈ Root, name ∈ bytestring, atime ∈ `go/time`.Time, mtime ∈ `go/time`.Time) (result.Result((), error)) {
             host expr "${self}.Chtimes(${name}, ${atime}, ${mtime})" import "os"
         }
-        pub fn Chown(self ∈ Root, name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.result((), error)) {
+        pub fn Chown(self ∈ Root, name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) {
             host expr "${self}.Chown(${name}, ${uid}, ${gid})" import "os"
         }
-        pub fn Lchown(self ∈ Root, name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.result((), error)) {
+        pub fn Lchown(self ∈ Root, name ∈ bytestring, uid ∈ Word, gid ∈ Word) (result.Result((), error)) {
             host expr "${self}.Lchown(${name}, ${uid}, ${gid})" import "os"
         }
-        pub fn Link(self ∈ Root, oldname ∈ bytestring, newname ∈ bytestring) (result.result((), error)) {
+        pub fn Link(self ∈ Root, oldname ∈ bytestring, newname ∈ bytestring) (result.Result((), error)) {
             host expr "${self}.Link(${oldname}, ${newname})" import "os"
         }
-        pub fn Symlink(self ∈ Root, oldname ∈ bytestring, newname ∈ bytestring) (result.result((), error)) {
+        pub fn Symlink(self ∈ Root, oldname ∈ bytestring, newname ∈ bytestring) (result.Result((), error)) {
             host expr "${self}.Symlink(${oldname}, ${newname})" import "os"
         }
-        pub fn Readlink(self ∈ Root, name ∈ bytestring) (result.result(bytestring, error)) {
+        pub fn Readlink(self ∈ Root, name ∈ bytestring) (result.Result(bytestring, error)) {
             host expr "${self}.Readlink(${name})" import "os"
         }
     }

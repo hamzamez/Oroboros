@@ -36,7 +36,7 @@ module go/hash {
 
     module Hash {
         use result
-        pub fn Write(self ∈ Hash, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Write(self ∈ Hash, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n == len(p) {
             host expr "${self}.Write(${p})"
         }

@@ -13,11 +13,11 @@
 module go/crypto/des {
     use result
     pub BlockSize ∈ set { 8 } = host "des.BlockSize" import "crypto/des"
-    pub fn NewCipher(key ∈ Array(0..255)) (result.result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
+    pub fn NewCipher(key ∈ Array(0..255)) (result.Result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
         host expr "des.NewCipher(${key})" import "crypto/des"
     }
     // three keys of 8 bytes, k1 ‖ k2 ‖ k3
-    pub fn NewTripleDESCipher(key ∈ Array(0..255)) (result.result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
+    pub fn NewTripleDESCipher(key ∈ Array(0..255)) (result.Result(`go/crypto/cipher`.Block, error)) pure ensure key' ↦ _ {
         host expr "des.NewTripleDESCipher(${key})" import "crypto/des"
     }
 }

@@ -22,18 +22,18 @@ module go/mime/quotedprintable {
     module Reader {
         use result
         // Decode's bytes, as many as fit: n of them written at p's front
-        pub fn Read(self ∈ `go/mime/quotedprintable`.Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ `go/mime/quotedprintable`.Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "mime/quotedprintable"
         }
     }
     module Writer {
         use result
-        pub fn Write(self ∈ `go/mime/quotedprintable`.Writer, p ∈ Array(0..255)) (0..2^63-1 × result.result((), error)) ensure p' == p && p' ↦ _ {
+        pub fn Write(self ∈ `go/mime/quotedprintable`.Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})" import "mime/quotedprintable"
         }
         // the last line's soft break, and the rest flushed
-        pub fn Close(self ∈ `go/mime/quotedprintable`.Writer) (result.result((), error)) { host expr "${self}.Close()" import "mime/quotedprintable" }
+        pub fn Close(self ∈ `go/mime/quotedprintable`.Writer) (result.Result((), error)) { host expr "${self}.Close()" import "mime/quotedprintable" }
         // the field Binary written: true, the bytes as they are; false, a line end written CRLF
         pub fn SetBinary(self ∈ `go/mime/quotedprintable`.Writer, b ∈ Bool) (`go/mime/quotedprintable`.Writer) {
             host stmt "${self}.Binary = ${b}" import "mime/quotedprintable"

@@ -198,7 +198,7 @@ func ReadProgram(src, module, dir, root string) ([]Decl, error) {
 func (p *parser) nextAt() int { p.at++; return p.at }
 
 // registerSets knows a set's J name from its declaration in this file or in an
-// imported library: `set OsError = …` names `os-error`.
+// imported library.
 func (p *parser) registerSets(src, dir, root string) {
 	toks := p.toks
 	for i := 0; i+1 < len(toks); i++ {
@@ -364,12 +364,18 @@ func (im *Imports) variants(path, dir, root string) []string {
 	return nil
 }
 
-// unsetName inverts SetName on a variant's name: OsError is os-error.
+// unsetName is a set's name in the core: the language's own by its table, any other ITSELF (j.md §1.5, σ_J injective and reading
+// nothing from case). A variant's was lower-cased, `set Reply` the core's `reply`, so a program's set and its function of that
+// spelling were one name, refused where the set was a header's, and a message said *case on shape* of the program's `Shape`
+// (specj-2026-12-12). PlantVariantLowered lowers it.
 func unsetName(s string) string {
 	for t, l := range langSets {
 		if l == s {
 			return t
 		}
+	}
+	if !PlantVariantLowered {
+		return s
 	}
 	var b strings.Builder
 	for i, r := range s {
@@ -383,6 +389,9 @@ func unsetName(s string) string {
 	}
 	return b.String()
 }
+
+// PlantVariantLowered lower-cases a variant's name, as before (TestASetsNameIsItsSpelling).
+var PlantVariantLowered bool
 
 // items reads declarations to the end of the file or a closing brace. In a
 // "pub" the names marked `pub`, the module's interface, and "export" the ones
@@ -2433,7 +2442,7 @@ func (p *parser) caseAnyUnlined() (Tail, error) {
 		for i, arm := range arms {
 			if (arm.Guard == nil) != (i == len(arms)-1) {
 				return nil, fmt.Errorf("line %d: the last arm of case must be `else`, and only the last, "+
-					"so that the choice has a value whatever its guards are (booleans.md §4)", line)
+					"so that the choice has a value whatever its guards are (choice.md §2)", line)
 			}
 		}
 		if jumps {

@@ -128,13 +128,13 @@ module go/time {
     }
 
     // ------------------------------------------------------- parsing, a sum
-    pub fn Parse(layout ∈ bytestring, value ∈ bytestring) (result.result(Time, error)) pure {
+    pub fn Parse(layout ∈ bytestring, value ∈ bytestring) (result.Result(Time, error)) pure {
         host expr "time.Parse(${layout}, ${value})" import "time"
     }
-    pub fn ParseInLocation(layout ∈ bytestring, value ∈ bytestring, loc ∈ Location) (result.result(Time, error)) pure {
+    pub fn ParseInLocation(layout ∈ bytestring, value ∈ bytestring, loc ∈ Location) (result.Result(Time, error)) pure {
         host expr "time.ParseInLocation(${layout}, ${value}, ${loc})" import "time"
     }
-    pub fn ParseDuration(s ∈ bytestring) (result.result(-2^63..2^63-1, error)) pure {
+    pub fn ParseDuration(s ∈ bytestring) (result.Result(-2^63..2^63-1, error)) pure {
         host expr "time.ParseDuration(${s})" import "time"
     }
 
@@ -145,7 +145,7 @@ module go/time {
         host expr "time.FixedZone(${name}, ${offset})" import "time"
     }
     // Reads the zone database, an effect.
-    pub fn LoadLocation(name ∈ bytestring) (result.result(Location, error)) {
+    pub fn LoadLocation(name ∈ bytestring) (result.Result(Location, error)) {
         host expr "time.LoadLocation(${name})" import "time"
     }
 
@@ -237,14 +237,14 @@ module go/time {
         pub fn UnixMicro(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixMicro()" }
         pub fn UnixNano(self ∈ Time) (-2^63..2^63-1) pure { host expr "${self}.UnixNano()" }
         // The encodings, sums: each fails only past the representable years.
-        pub fn MarshalText(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
-        pub fn MarshalJSON(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalJSON()" }
-        pub fn MarshalBinary(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
-        pub fn GobEncode(self ∈ Time) (result.result(Array(0..255), error)) pure { host expr "${self}.GobEncode()" }
-        pub fn AppendText(self ∈ Time, b ∈ Array(0..255)) (result.result(Array(0..255), error)) pure {
+        pub fn MarshalText(self ∈ Time) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" }
+        pub fn MarshalJSON(self ∈ Time) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalJSON()" }
+        pub fn MarshalBinary(self ∈ Time) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" }
+        pub fn GobEncode(self ∈ Time) (result.Result(Array(0..255), error)) pure { host expr "${self}.GobEncode()" }
+        pub fn AppendText(self ∈ Time, b ∈ Array(0..255)) (result.Result(Array(0..255), error)) pure {
             host expr "${self}.AppendText(${b})"
         }
-        pub fn AppendBinary(self ∈ Time, b ∈ Array(0..255)) (result.result(Array(0..255), error)) pure {
+        pub fn AppendBinary(self ∈ Time, b ∈ Array(0..255)) (result.Result(Array(0..255), error)) pure {
             host expr "${self}.AppendBinary(${b})"
         }
     }

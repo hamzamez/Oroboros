@@ -1,6 +1,8 @@
 package eval_test
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -36,6 +38,35 @@ func TestARefusalSaysWhatTheOldSaid(t *testing.T) {
 		*c.plant = false
 		if err != nil && strings.Contains(err.Error(), c.want) {
 			t.Errorf("%s: under its fault it still says %q, so this test cannot see it", c.src, c.want)
+		}
+	}
+}
+
+// A REFUSAL IS IN THE PROGRAM'S WORDS, found writing the specification's edge cases from the compiler (specj-2026-12-12): a pattern
+// of two names over one value was "a value is applied to a function", and a loop's integer guard the IR verifier's "a branch on
+// %4, which is big".
+func TestARefusalIsInTheProgramsWords(t *testing.T) {
+	for _, c := range []struct {
+		src, want string
+		plant     *bool
+	}{
+		{"export fn f(a ∈ Int) (Int) { (x, y) = a; x }", "a pattern of 2 names takes apart a product, and a is Int, one value", &eval.PlantPatternShapeUnsaid},
+		{"export fn f(a ∈ Int) (Int) { a.size }", "`.size` reads a record's field, and a is Int", &eval.PlantFieldUnsaid},
+		{"export fn f(n ∈ 0..9) (Int) { loop i = 0 { n -> i; else -> again(i + 1) } }", "in a condition: n is 0..9, but Bool is required here", &eval.PlantGuardUnchecked},
+		{"export fn f(n ∈ 0..9) (Int) { loop i = n { i -> i; else -> again(i + 1) } }", "in a condition: n is 0..9, but Bool is required here", &eval.PlantGuardUnchecked},
+	} {
+		src := filepath.Join(t.TempDir(), "p.oro")
+		if err := os.WriteFile(src, []byte(c.src+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := compileWith("go", src, "", "gen", false, nil); err == nil || !strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: %v; want it refused saying %q", c.src, err, c.want)
+		}
+		*c.plant = true
+		_, err := compileWith("go", src, "", "gen", false, nil)
+		*c.plant = false
+		if err == nil || strings.Contains(err.Error(), c.want) {
+			t.Errorf("%s: under its fault: %v; this test cannot see it", c.src, err)
 		}
 	}
 }

@@ -54,7 +54,7 @@ module go/crypto/sha3 {
 
     module SHA3 {
         use result
-        pub fn Write(self ∈ SHA3, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(p) {
+        pub fn Write(self ∈ SHA3, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) {
             host expr "${self}.Write(${p})" import "crypto/sha3"
         }
         pub fn Sum(self ∈ SHA3, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear) ensure len(b') >= len(b) {
@@ -66,11 +66,11 @@ module go/crypto/sha3 {
     }
     module SHAKE {
         use result
-        pub fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.result((), error)) ensure n == len(p) && p' == p {
+        pub fn Write(self ∈ SHAKE, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) && p' == p {
             host expr "${self}.Write(${p})" import "crypto/sha3"
         }
         // The extendable output: len p more bytes of the stream, never an error.
-        pub fn Read(self ∈ SHAKE, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.result((), error))
+        pub fn Read(self ∈ SHAKE, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "crypto/sha3"
         }

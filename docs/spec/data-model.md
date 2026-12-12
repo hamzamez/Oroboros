@@ -1,5 +1,7 @@
 # Integers, strings, and binaries
 
+**Record**: research, 2026-08-19; what was decided is in [integers.md](integers.md), [strings.md](strings.md) and [data.md](data.md). Its text and its notation are what they were when it was written.
+
 **Status, 2026-08-19. Research. Nothing built.** Written before any code, per the rule
 [strings.md](strings.md) exists to enforce.
 

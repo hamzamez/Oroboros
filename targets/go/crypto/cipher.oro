@@ -41,7 +41,7 @@ module go/crypto/cipher {
     pub spec overhead(a ∈ AEAD) (0..2^63-1)
     pub spec modes(m ∈ BlockMode) (1..2^63-1)
 
-    pub fn NewGCM(b ∈ Block) (result.result(AEAD, error)) pure {
+    pub fn NewGCM(b ∈ Block) (result.Result(AEAD, error)) pure {
         host expr "cipher.NewGCM(${b})" import "crypto/cipher"
     }
     pub fn NewCTR(b ∈ Block, iv ∈ Array(0..255)) (s ∈ Stream) where len(iv) == blocks(b) ensure s ↦ _ && iv' == iv && iv' ↦ _ {
@@ -88,7 +88,7 @@ module go/crypto/cipher {
             host expr "${self}.Seal(${dst}, ${nonce}, ${plaintext}, ${ad})"
         }
         pub fn Open(self ∈ AEAD, dst ∈ Array(0..255) linear, nonce ∈ Array(0..255), ciphertext ∈ Array(0..255),
-                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) linear, r ∈ result.result((), error))
+                ad ∈ Array(0..255)) (dst' ∈ Array(0..255) linear, r ∈ result.Result((), error))
                 where len(nonce) == `go/crypto/cipher`.nonces(self)
                 ensure nonce' == nonce && nonce' ↦ _ && ciphertext' == ciphertext && ciphertext' ↦ _ && ad' == ad && ad' ↦ _ {
             host expr "${self}.Open(${dst}, ${nonce}, ${ciphertext}, ${ad})"

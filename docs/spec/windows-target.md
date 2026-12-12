@@ -1,5 +1,7 @@
 # The windows target: a host with no expressions
 
+**Record**: the MASM target, retired 2026-11-03 ([ADR 0080](../decisions/0080-the-native-targets-print-llvm-ir.md)); windows is [llvm.md](llvm.md)'s. Its text and its notation are what they were when it was written.
+
 **Superseded 2026-11-03: MASM retired** (ADR 0080 item 5, mastretire-2026-11-03). `targets/windows/`
 is now printed as LLVM IR ([llvm.md](llvm.md)), and this document is the record of the MASM target.
 

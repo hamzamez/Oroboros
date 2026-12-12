@@ -1,5 +1,7 @@
 # Core specification, draft 0
 
+**Record**: the first writing down of the atom, 2026-08-14; the core's terms are [abstract.md](abstract.md)'s and their staging [eval.md](eval.md)'s. Its text and its notation are what they were when it was written.
+
 The atom, written down. See [the-atom.md](../the-atom.md) for why this is the atom rather than a
 vocabulary.
 

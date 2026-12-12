@@ -238,7 +238,7 @@ export fn f(n ∈ 0..1) (Light) { try 'red = pick(n) { 'green } }
 
 <!-- gen go docs/book/code/fail/no-success.oro -->
 ```
-gen: docs/book/code/fail/no-success.oro: f: try: variant light declares no (success …) constructor, so it is not a model of the exception monad (spec/errors.md §2)
+gen: docs/book/code/fail/no-success.oro: f: try: variant Light declares no (success …) constructor, so it is not a model of the exception monad (spec/errors.md §2)
 ```
 
 and `try` may name only the case that is marked:
@@ -256,7 +256,7 @@ export fn f(n ∈ 0..1000000) (result.Result(Int, Int)) {
 
 <!-- gen go docs/book/code/fail/no-err.oro -->
 ```
-gen: docs/book/code/fail/no-err.oro: f: try: err is not the success constructor of variant result, which is ok: try continues on success alone
+gen: docs/book/code/fail/no-err.oro: f: try: err is not the success constructor of variant Result, which is ok: try continues on success alone
 ```
 
 ("The exception monad" in the first message is the mathematicians' name for exactly this

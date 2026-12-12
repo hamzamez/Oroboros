@@ -78,10 +78,10 @@ module go/encoding/binary {
 
     // FROM A STREAM, one byte at a time: IMPURE, each call consumes what it reads.
     // On an error the value is whatever was accumulated — still in U.
-    pub fn ReadUvarint(r ∈ `go/io`.ByteReader) (result.result(uint64, error)) {
+    pub fn ReadUvarint(r ∈ `go/io`.ByteReader) (result.Result(uint64, error)) {
         host expr "binary.ReadUvarint(${r})" import "encoding/binary"
     }
-    pub fn ReadVarint(r ∈ `go/io`.ByteReader) (result.result(int64, error)) {
+    pub fn ReadVarint(r ∈ `go/io`.ByteReader) (result.Result(int64, error)) {
         host expr "binary.ReadVarint(${r})" import "encoding/binary"
     }
 
@@ -104,10 +104,10 @@ module go/encoding/binary {
     // "Write writes the binary representation of data into w." "Read reads structured binary data
     // from r into data." "Size returns how many bytes Write would generate to encode the value v,
     // which must be a fixed-size value or a slice of fixed-size values […] returns -1."
-    pub fn Write(w ∈ `go/io`.Writer, order ∈ ByteOrder, data ∈ go.Value) (result.result((), error)) {
+    pub fn Write(w ∈ `go/io`.Writer, order ∈ ByteOrder, data ∈ go.Value) (result.Result((), error)) {
         host expr "binary.Write(${w}, ${order}, ${data})" import "encoding/binary"
     }
-    pub fn Read(r ∈ `go/io`.Reader, order ∈ ByteOrder, data ∈ go.Value inout) (result.result((), error)) {
+    pub fn Read(r ∈ `go/io`.Reader, order ∈ ByteOrder, data ∈ go.Value inout) (result.Result((), error)) {
         host expr "binary.Read(${r}, ${order}, ${data})" import "encoding/binary"
     }
     pub fn Size(v ∈ go.Value) (-1..2^63-1) pure { host expr "binary.Size(${v})" import "encoding/binary" }

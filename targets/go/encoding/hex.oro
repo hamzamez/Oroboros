@@ -83,7 +83,7 @@ module go/encoding/hex {
     // dst[i] for i < ⌊len src / 2⌋ and no further, so the exact requirement is
     // ⌊s/2⌋ ≤ d, which over the integers is s ≤ 2d + 1 — linear again. The count
     // is the number of whole pairs decoded before the first bad byte.
-    pub fn Decode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..2^62-1, r ∈ result.result((), error))
+    pub fn Decode(dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (n ∈ 0..2^62-1, r ∈ result.Result((), error))
         where len(src) <= 2 * len(dst) + 1 ensure len(dst') == len(dst) && src' == src {
         host expr "hex.Decode(${dst}, ${src})" import "encoding/hex"
     }
@@ -91,12 +91,12 @@ module go/encoding/hex {
     // CONSUME AND RETURN with a fallible result: the decoded prefix is appended
     // either way.
     pub fn AppendDecode(dst ∈ Array(0..255) linear, src ∈ Array(0..255))
-            (dst' ∈ Array(0..255) linear, r ∈ result.result((), error)) ensure len(dst') >= len(dst) && src' == src {
+            (dst' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(dst') >= len(dst) && src' == src {
         host expr "hex.AppendDecode(${dst}, ${src})" import "encoding/hex"
     }
 
     // G from text into fresh storage: the prefix it decoded, and the error.
-    pub fn DecodeString(s ∈ bytestring) (Array(0..255) × result.result((), error)) pure {
+    pub fn DecodeString(s ∈ bytestring) (Array(0..255) × result.Result((), error)) pure {
         host expr "hex.DecodeString(${s})" import "encoding/hex"
     }
 

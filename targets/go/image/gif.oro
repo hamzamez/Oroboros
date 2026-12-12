@@ -20,11 +20,11 @@ module go/image/gif {
     pub spec frames(g ∈ GIF) (0..2^63-1)
     // Options with NumColors n and Go's default quantizer and drawer
     pub fn OptionsOf(n ∈ 1..256) (Options) pure { host expr "&gif.Options{NumColors: int(${n})}" import "image/gif" }
-    pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image, o ∈ Options) (result.result((), error)) {
+    pub fn Encode(w ∈ `go/io`.Writer, m ∈ `go/image`.Image, o ∈ Options) (result.Result((), error)) {
         host expr "gif.Encode(${w}, ${m}, ${o})" import "image/gif"
     }
-    pub fn Decode(r ∈ `go/io`.Reader) (result.result(`go/image`.Image, error)) { host expr "gif.Decode(${r})" import "image/gif" }
-    pub fn DecodeAll(r ∈ `go/io`.Reader) (result.result(GIF, error)) { host expr "gif.DecodeAll(${r})" import "image/gif" }
+    pub fn Decode(r ∈ `go/io`.Reader) (result.Result(`go/image`.Image, error)) { host expr "gif.Decode(${r})" import "image/gif" }
+    pub fn DecodeAll(r ∈ `go/io`.Reader) (result.Result(GIF, error)) { host expr "gif.DecodeAll(${r})" import "image/gif" }
     module GIF {
         // the field Image, by its length and its frames
         pub fn Frames(self ∈ `go/image/gif`.GIF) (r ∈ 0..2^63-1) pure ensure r == `go/image/gif`.frames(self) { host expr "len(${self}.Image)" import "image/gif" }

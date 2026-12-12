@@ -38,7 +38,7 @@ module go/strconv {
     // {false, true} ↔ {"false", "true"}; ParseBool also accepts 1, t, T, TRUE,
     // True and their negations, so ParseBool ∘ FormatBool = id and not conversely.
     pub fn FormatBool(b ∈ Bool) (String) pure { host expr "strconv.FormatBool(${b})" import "strconv" }
-    pub fn ParseBool(s ∈ bytestring) (result.result(Bool, error)) pure {
+    pub fn ParseBool(s ∈ bytestring) (result.Result(Bool, error)) pure {
         host expr "strconv.ParseBool(${s})" import "strconv"
     }
     // CONSUME AND RETURN, B ⊸ B: appends, growing dst when it must.
@@ -71,16 +71,16 @@ module go/strconv {
     // P_b. No precondition: a bad base or bitSize is an ERROR value, not a panic.
     // The result is the host's int64 — the word — received as Go's int, which is
     // the same 64 bits on this target.
-    pub fn ParseInt(s ∈ bytestring, base ∈ Word, bitSize ∈ Word) (int64 × result.result((), error)) pure {
+    pub fn ParseInt(s ∈ bytestring, base ∈ Word, bitSize ∈ Word) (int64 × result.Result((), error)) pure {
         host expr "strconv.ParseInt(${s}, ${base}, ${bitSize})" import "strconv"
     }
     // …and over U, returned as the uint64 it is.
     pub fn ParseUint(s ∈ bytestring, base ∈ Word,
-        bitSize ∈ Word) (uint64 × result.result((), error)) pure {
+        bitSize ∈ Word) (uint64 × result.Result((), error)) pure {
         host expr "strconv.ParseUint(${s}, ${base}, ${bitSize})" import "strconv"
     }
     // P_10 into Go's int.
-    pub fn Atoi(s ∈ bytestring) (Word × result.result((), error)) pure {
+    pub fn Atoi(s ∈ bytestring) (Word × result.Result((), error)) pure {
         host expr "strconv.Atoi(${s})" import "strconv"
     }
 
@@ -96,7 +96,7 @@ module go/strconv {
         where 64 <= bitSize && bitSize <= 64 ensure len(dst') > len(dst) {
         host expr "strconv.AppendFloat(${dst}, ${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
-    pub fn ParseFloat(s ∈ bytestring, bitSize ∈ Word) (F64 × result.result((), error)) pure {
+    pub fn ParseFloat(s ∈ bytestring, bitSize ∈ Word) (F64 × result.Result((), error)) pure {
         host expr "strconv.ParseFloat(${s}, ${bitSize})" import "strconv"
     }
 
@@ -158,10 +158,10 @@ module go/strconv {
     // takes a stray byte as RuneError. So on B* it can hand back invalid bytes,
     // and its result is the host's. It maps V into V, which one `sig` cannot
     // also say.
-    pub fn Unquote(s ∈ bytestring) (result.result(bytestring, error)) pure {
+    pub fn Unquote(s ∈ bytestring) (result.Result(bytestring, error)) pure {
         host expr "strconv.Unquote(${s})" import "strconv"
     }
-    pub fn QuotedPrefix(s ∈ bytestring) (result.result(bytestring, error)) pure {
+    pub fn QuotedPrefix(s ∈ bytestring) (result.Result(bytestring, error)) pure {
         host expr "strconv.QuotedPrefix(${s})" import "strconv"
     }
     // ONE STEP of Unquote. The rune is a decoded UTF-8 scalar (RuneError at
@@ -171,7 +171,7 @@ module go/strconv {
     // source rather than assumed. The tail is a factor of s, so it is the host's
     // string, as s is.
     pub fn UnquoteChar(s ∈ bytestring,
-        quote ∈ uint8) (result.result(0..1114111 × Bool × bytestring, error)) pure {
+        quote ∈ uint8) (result.Result(0..1114111 × Bool × bytestring, error)) pure {
         host expr "strconv.UnquoteChar(${s}, uint8(${quote}))" import "strconv"
     }
 

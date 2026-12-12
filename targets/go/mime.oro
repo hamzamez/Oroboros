@@ -25,10 +25,10 @@ module go/mime {
     pub QEncoding ∈ set { 113 } = host "int32(mime.QEncoding)" import "mime"
 
     pub fn TypeByExtension(ext ∈ bytestring) (bytestring) { host expr "mime.TypeByExtension(${ext})" import "mime" }
-    pub fn ExtensionsByType(typ ∈ bytestring) (r ∈ result.result(Array(bytestring), error)) ensure r ↦ _ {
+    pub fn ExtensionsByType(typ ∈ bytestring) (r ∈ result.Result(Array(bytestring), error)) ensure r ↦ _ {
         host expr "mime.ExtensionsByType(${typ})" import "mime"
     }
-    pub fn AddExtensionType(ext ∈ bytestring, typ ∈ bytestring) (result.result((), error)) {
+    pub fn AddExtensionType(ext ∈ bytestring, typ ∈ bytestring) (result.Result((), error)) {
         host expr "mime.AddExtensionType(${ext}, ${typ})" import "mime"
     }
     // The two encoders, Q and B: WordEncoder is a byte, 'q' or 'b'.
@@ -44,10 +44,10 @@ module go/mime {
         use result
         // The zero decoder, UTF-8, ISO-8859-1 and US-ASCII only.
         pub fn new() (WordDecoder) pure { host expr "new(mime.WordDecoder)" import "mime" }
-        pub fn Decode(self ∈ WordDecoder, word ∈ bytestring) (result.result(bytestring, error)) pure {
+        pub fn Decode(self ∈ WordDecoder, word ∈ bytestring) (result.Result(bytestring, error)) pure {
             host expr "${self}.Decode(${word})" import "mime"
         }
-        pub fn DecodeHeader(self ∈ WordDecoder, header ∈ bytestring) (result.result(bytestring, error)) pure {
+        pub fn DecodeHeader(self ∈ WordDecoder, header ∈ bytestring) (result.Result(bytestring, error)) pure {
             host expr "${self}.DecodeHeader(${header})" import "mime"
         }
     }

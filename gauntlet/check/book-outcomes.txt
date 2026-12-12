@@ -207,6 +207,7 @@ go	docs/book/code/data/no-nested-cover.oro	1	gen: docs/book/code/data/no-nested-
 go	docs/book/code/data/no-sum-param.oro	1	gen: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int) is a variant, and first_or is an entry point: a variant crosses an entry point as a result, its tag and its slots, and a
 go	docs/book/code/data/no-switch.oro	1	gen: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (
 go	docs/book/code/data/no-tag.oro	1	gen: docs/book/code/data/no-tag.oro: stop: case: 'yellow is not a constructor of any variant type in scope. A variant type is declared `set S = 'c(T) ∪ …` (ADR 0064 item 7)
+go	docs/book/code/data/no-verb.oro	1	gen: gen-code: a case is not proven exhaustive: what its other arms leave is not inside its last arm: verb = "put" does not follow
 go	docs/book/code/data/option.oro	0	
 go	docs/book/code/data/partial.oro	0	
 go	docs/book/code/data/payloads.oro	0	
@@ -217,6 +218,7 @@ go	docs/book/code/data/sum-param.oro	0
 go	docs/book/code/data/tag-in-tag.oro	0	
 go	docs/book/code/data/uses-shapes.oro	0	
 go	docs/book/code/data/value.oro	0	
+go	docs/book/code/data/verb.oro	0	
 go	docs/book/code/def/alias.oro	1	gen: docs/book/code/def/alias.oro: in square: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/def/block-order.oro	1	gen: docs/book/code/def/block-order.oro: in as_functions: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
 go	docs/book/code/def/block-outer.oro	1	gen: docs/book/code/def/block-outer.oro: in reversed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -389,6 +391,7 @@ go	docs/book/code/integers/no-lambda-context.oro	1	gen: the λ at line 3: the bo
 go	docs/book/code/integers/no-lambda-result.oro	1	gen: the λ at line 1: the body does not establish 0 <= result && result <= 9; its result is [-inf, +inf]   A definition's declared result is a claim about every argument its parameters' sets admit (AD
 go	docs/book/code/integers/no-limit.oro	1	gen: half: the claim half ∈ 0..100 is false: its value is 200
 go	docs/book/code/integers/no-mixed.oro	1	gen: of-strings: in argument 1 of `+`: s is String, but Int is required here
+go	docs/book/code/integers/no-nonzero.oro	1	  known: 0 <= k + 9, k <= 9
 go	docs/book/code/integers/no-power.oro	1	gen: gen-power: `^` requires -n <= 0, which does not follow   known: assumed -n + -2 <= 0, assumed n + -10 <= 0
 go	docs/book/code/integers/no-result.oro	1	gen: result: the body does not establish 0 <= result && result <= 5; its result is [0, 9]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow
 go	docs/book/code/integers/no-square.oro	1	gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its
@@ -399,6 +402,7 @@ go	docs/book/code/integers/no-where.oro	1	gen: gen-run: span requires a <= b at 
 go	docs/book/code/integers/no-wide.oro	1	gen: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]   A definition's declared result is a claim about every argument its parameters' se
 go	docs/book/code/integers/no-zero-literal.oro	1	gen: gen-one-over-nothing: `/` requires 0 != 0, which is false at this call
 go	docs/book/code/integers/no-zero.oro	1	gen: gen-share: `/` requires people != 0, which does not follow   known: assumed -total <= 0, assumed total + -100 <= 0, assumed -people <= 0, assumed people + -100 <= 0
+go	docs/book/code/integers/nonzero.oro	0	
 go	docs/book/code/integers/open.oro	0	
 go	docs/book/code/integers/pair.oro	0	
 go	docs/book/code/integers/past-e.oro	0	
@@ -895,6 +899,7 @@ windows	docs/book/code/data/no-nested-cover.oro	1	gen: docs/book/code/data/no-ne
 windows	docs/book/code/data/no-sum-param.oro	1	gen: docs/book/code/data/no-sum-param.oro: first_or's parameter x ∈ Option(Int) is a variant, and first_or is an entry point: a variant crosses an entry point as a result, its tag and its slots, and a
 windows	docs/book/code/data/no-switch.oro	1	gen: a `case` takes apart a value of one variant, and this one tests a value of switch ('off, 'on) for a constructor of light ('red, 'green, 'amber): two variants are two sets, whatever their shapes (
 windows	docs/book/code/data/no-tag.oro	1	gen: docs/book/code/data/no-tag.oro: stop: case: 'yellow is not a constructor of any variant type in scope. A variant type is declared `set S = 'c(T) ∪ …` (ADR 0064 item 7)
+windows	docs/book/code/data/no-verb.oro	1	gen: gen-code: a case is not proven exhaustive: what its other arms leave is not inside its last arm: verb = "put" does not follow
 windows	docs/book/code/data/option.oro	0	
 windows	docs/book/code/data/partial.oro	0	
 windows	docs/book/code/data/payloads.oro	0	
@@ -905,6 +910,7 @@ windows	docs/book/code/data/sum-param.oro	0
 windows	docs/book/code/data/tag-in-tag.oro	0	
 windows	docs/book/code/data/uses-shapes.oro	0	
 windows	docs/book/code/data/value.oro	0	
+windows	docs/book/code/data/verb.oro	0	
 windows	docs/book/code/def/alias.oro	1	gen: docs/book/code/def/alias.oro: in square: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
 windows	docs/book/code/def/block-order.oro	1	gen: docs/book/code/def/block-order.oro: in as_functions: h is not bound — it is not a parameter, not a definition, and not a primitive on this target
 windows	docs/book/code/def/block-outer.oro	1	gen: docs/book/code/def/block-outer.oro: in reversed: f is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1077,6 +1083,7 @@ windows	docs/book/code/integers/no-lambda-context.oro	1	gen: the λ at line 3: t
 windows	docs/book/code/integers/no-lambda-result.oro	1	gen: the λ at line 1: the body does not establish 0 <= result && result <= 9; its result is [-inf, +inf]   A definition's declared result is a claim about every argument its parameters' sets admit (AD
 windows	docs/book/code/integers/no-limit.oro	1	gen: half: the claim half ∈ 0..100 is false: its value is 200
 windows	docs/book/code/integers/no-mixed.oro	1	gen: of-strings: in argument 1 of `+`: s is String, but Int is required here
+windows	docs/book/code/integers/no-nonzero.oro	1	  known: 0 <= k + 9, k <= 9
 windows	docs/book/code/integers/no-power.oro	1	gen: gen-power: `^` requires -n <= 0, which does not follow   known: assumed -n + -2 <= 0, assumed n + -10 <= 0
 windows	docs/book/code/integers/no-result.oro	1	gen: result: the body does not establish 0 <= result && result <= 5; its result is [0, 9]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow
 windows	docs/book/code/integers/no-square.oro	1	gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its
@@ -1087,6 +1094,7 @@ windows	docs/book/code/integers/no-where.oro	1	gen: gen-run: span requires a <= 
 windows	docs/book/code/integers/no-wide.oro	1	gen: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]   A definition's declared result is a claim about every argument its parameters' se
 windows	docs/book/code/integers/no-zero-literal.oro	1	gen: gen-one-over-nothing: `/` requires 0 != 0, which is false at this call
 windows	docs/book/code/integers/no-zero.oro	1	gen: gen-share: `/` requires people != 0, which does not follow   known: assumed -total <= 0, assumed total + -100 <= 0, assumed -people <= 0, assumed people + -100 <= 0
+windows	docs/book/code/integers/nonzero.oro	0	
 windows	docs/book/code/integers/open.oro	1	gen: gen-from-five: type big has no LLVM type on target windows
 windows	docs/book/code/integers/pair.oro	0	
 windows	docs/book/code/integers/past-e.oro	0	

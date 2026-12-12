@@ -69,16 +69,17 @@ type relCtx struct {
 	// THE CONTAINMENT (containment-research §3): each String moved into a map's cell, by its address; the tables a
 	// borrow read out of a map is stored into, whose uses are the map's too; and, after ownership, the slot span of each
 	// table released by its drop glue
-	keysIn   []keyMove
-	borrows  []borrowExt
-	dropOf   map[V]int
-	borrowOf map[V]V       // a String read out of a table's cell: its owner, the table
-	elemRead []elemAt      // each String read out of a table of Strings, a borrow where the table owns its elements
-	strIn    []keyMove     // each String moved into a table of Strings that owns its elements
-	strOwns  map[V]bool    // the classes of tables of Strings whose every element stored is a word or the empty literal
-	stored   []storedAt    // each String stored into a table, a set's element
-	users    map[V][]*Stmt // each value's statement uses
-	defOf    map[V]*Stmt   // each value's defining statement
+	keysIn      []keyMove
+	borrows     []borrowExt
+	dropOf      map[V]int
+	borrowOf    map[V]V       // a String read out of a table's cell: its owner, the table
+	elemRead    []elemAt      // each String read out of a table of Strings, a borrow where the table owns its elements
+	strIn       []keyMove     // each String moved into a table of Strings that owns its elements
+	strOwns     map[V]bool    // the classes of tables of Strings whose every element stored is a word or the empty literal
+	stored      []storedAt    // each String put in a table: a set's element, a rule's yield, a literal's entry
+	unknownFill map[V]bool    // the tables of Strings whose contents something this function does not see may hold (filled)
+	users       map[V][]*Stmt // each value's statement uses
+	defOf       map[V]*Stmt   // each value's defining statement
 }
 
 // keyMove is a String k moved into table tab's cell (its address, ptrtoint, the cell's one use a `set`).
@@ -457,6 +458,7 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 		}
 	}
 	walk(f.Body)
+	c.filled()
 	c.containStrings()
 	c.extendBorrows()
 	return c
@@ -476,13 +478,21 @@ func (c *relCtx) containStrings() {
 	for _, st := range c.stored {
 		stores[find(c.rootOf(st.via))] = append(stores[find(c.rootOf(st.via))], st)
 	}
+	theirs := map[V]bool{}
+	for v := range c.unknownFill {
+		theirs[find(c.rootOf(v))] = true
+	}
 
 	for cls, sts := range stores {
-		ok := true
+		ok := !theirs[cls] || PlantFillUnread && !c.w11
+		put := map[storedAt]bool{}
 		for _, st := range sts {
 			if !c.births[st.a] && !c.emptyLiteral(st.a) {
 				ok = false
 			}
+			k := storedAt{a: st.a, at: st.at} // one value at two places of a literal is neither's
+			ok = ok && (!put[k] || c.emptyLiteral(st.a))
+			put[k] = true
 		}
 		if !ok && !(PlantStrDropAny && !c.w11) {
 			continue
@@ -513,6 +523,73 @@ func (c *relCtx) containStrings() {
 		}
 	}
 }
+
+// EVERY WAY INTO A TABLE IS READ (ownfill-2026-12-12). A table owns what it holds where each thing in it was moved in, so what filled it is known whole: a store; the
+// elements a rule yields and a literal lists, which were read as escapes of their own and never as the table's; and where its storage came from a call, nothing is
+// known, the callee having filled it. With a store alone read, `if c { alloc(array { t[i] : … }) } else { v }`, v a table of words moved in, was one class that owned
+// its words, and the drop freed t's while t was read after: on windows a program printed blanks. PlantFillUnread reads the stores alone, and W11 refuses it.
+func (c *relCtx) filled() {
+	c.unknownFill = map[V]bool{}
+	holds := func(v V) bool { return c.table(v) && strings.HasSuffix(unbuffer(c.f.Types[v]), "array string") }
+	put := func(a, via V, at loc) {
+		if a = c.rootOf(a); c.table(a) && isString(c.f.Types[a]) && !(PlantFillUnread && !c.w11) {
+			c.stored = append(c.stored, storedAt{a, via, at})
+		}
+	}
+	c.f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			for _, v := range s.Res {
+				if !holds(v) {
+					continue
+				}
+				switch s.Op {
+				case OTabulate:
+					for _, y := range yieldsOf(s.Sub[0]) {
+						for _, a := range y.Args {
+							put(a, v, loc{y, len(y.Stmts)})
+						}
+					}
+				case OArray:
+					for _, a := range s.Args {
+						put(a, v, loc{r, i})
+					}
+				case ONew, OSet, OFreeze, OThe, OLoop, OIf: // the zero table, and the moves of one
+				default:
+					c.unknownFill[v] = true
+				}
+			}
+			// WHAT A CALL ANSWERS MAY BE A PART OF WHAT IT WAS GIVEN: `fn pick(t) (String) { t[0] }` kept as a function answers t's word, and one answering a table may
+			// put t's words in it. W13 has the callee return no argument, and says nothing of what an argument holds.
+			if s.Op == OCall && c.tg.Prims[s.Name].Program {
+				for _, v := range s.Res {
+					if !holds(v) && !isString(c.f.Types[v]) {
+						continue
+					}
+					for _, a := range s.Args {
+						if holds(a) {
+							c.unknownFill[c.rootOf(a)] = true
+						}
+					}
+				}
+			}
+		}
+	})
+}
+
+// yieldsOf are the regions r ends in by a yield of its own.
+func yieldsOf(r *Region) []*Region {
+	switch r.T {
+	case TBranch:
+		return append(yieldsOf(r.Then), yieldsOf(r.Else)...)
+	case TYield:
+		return []*Region{r}
+	}
+	return nil
+}
+
+// PlantFillUnread reads a table of Strings as filled by its stores alone (TestATableOwnsWhatWasMovedIn).
+var PlantFillUnread bool
 
 // emptyLiteral says v is the constant "", static data a table of Strings may be born full of.
 func (c *relCtx) emptyLiteral(v V) bool {

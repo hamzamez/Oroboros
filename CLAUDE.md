@@ -888,6 +888,8 @@ g(r ∈ result.Result(0..3, Int)) read past t's end, an `Option` alone owed. ~~a
 Random terms of ADR 0082's operations with an exact oracle since ([randombits](gauntlet/results/randombits-2026-12-12.md)): 2,516 terms on JavaScript, 1,008 on Go and windows, no wrong answer; a Go program that did not build and four refusals fixed.
 ~~a file beside a program read as the target's own module~~ fixed ([ownlib](gauntlet/results/ownlib-2026-12-12.md)): beside an `eq.oro` two tables that differ were `==` on windows, and on
 Go past the word, since a realization could be a library's term (2026-11-27).
+~~a table's words freed while another table held them~~ fixed ([ownfill](gauntlet/results/ownfill-2026-12-12.md)): on windows `if c { alloc(array { t[3 - i] : i ∈ 0..3 }) } else { v }`, v a table of
+words written, freed t's words at its death, since 2026-12-07; every way into a table is read now, and random tables of words run against Go.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 

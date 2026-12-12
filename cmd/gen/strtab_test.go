@@ -94,3 +94,24 @@ func TestATableOfStringsOwnsItsWords(t *testing.T) {
 		}
 	}
 }
+
+// A TABLE OF WORDS IS ONE CLASS WITH WHAT IT IS JOINED WITH (ir/segtab.go's closure; cmd/build's TestATableOfWordsIsOneClass runs one). The fault grows the class along the flow
+// alone, and the program is refused.
+func TestAJoinedTableOfWordsIsOneClass(t *testing.T) {
+	const src = `export fn f(src ∈ Array(0..127), q ∈ 0..9) (Int) where len(src) == 200 {
+    var b := array { "" : _ ∈ 0..3 }
+    r = if q > 5 { { u = if q > 3 { { var z := array { "" : _ ∈ 0..3 }; z[2] := ascii(src, 31 + q, 0); z } } else { alloc(array { b[3], ascii(src, 23 + q, 7), b[3], "" }) }
+        if u[3] == u[1] { 1 } else { 2 } } } else { b[q % 3] := ascii(src, q, 3); 0 }
+    if b[1] == "x" { r } else { r + 5 }
+}
+`
+	if _, err := genWin(t, src); err != nil {
+		t.Error(err)
+	}
+	ir.PlantSegmentForwardOnly = true
+	_, err := genWin(t, src)
+	ir.PlantSegmentForwardOnly = false
+	if err == nil {
+		t.Error("with the class grown along the flow alone, the join of two representations should be refused")
+	}
+}

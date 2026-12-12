@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -67,7 +68,9 @@ func segmentTable(f *Func, born V) bool {
 			}
 		}
 	})
-	// THE CLASS: the values the table's storage flows through, by stores, a freeze, π's and its loops' carrying
+	// THE CLASS: the values the table's storage flows through, by stores, a freeze, π's, its loops' carrying and its joins, and every table that flows into one of them:
+	// one representation (Theorem D′). Grown only along the flow, the two arms of `if c { a table of words } else { alloc(array { … }) }` were two classes, and the join held
+	// a pair's table and a String's: a correct program refused by W5 (ownfill-2026-12-12). PlantSegmentForwardOnly grows it so.
 	class := map[V]bool{born: true}
 	ok := true
 	for grew := true; grew; {
@@ -77,40 +80,43 @@ func segmentTable(f *Func, born V) bool {
 				class[v], grew = true, true
 			}
 		}
+		link := func(to, from V) {
+			if class[from] {
+				add(to)
+			}
+			if class[to] && !PlantSegmentForwardOnly {
+				add(from)
+			}
+		}
 		f.Walk(func(r *Region) {
 			for _, p := range r.Pis {
-				if class[p.Of] {
-					add(p.V)
-				}
+				link(p.V, p.Of)
 			}
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
 				switch s.Op {
 				case OSet, OFreeze:
-					if len(s.Args) > 0 && class[s.Args[0]] {
-						add(s.Res[0])
+					if len(s.Args) > 0 {
+						link(s.Res[0], s.Args[0])
 					}
 				case OLoop:
 					for k, a := range s.Args {
-						if class[a] && k < len(s.Sub[0].Params) {
-							add(s.Sub[0].Params[k])
+						if k < len(s.Sub[0].Params) {
+							link(s.Sub[0].Params[k], a)
 						}
 					}
 					body := s.Sub[0]
 					var exits func(x *Region)
 					exits = func(x *Region) {
 						for k, a := range x.Args {
-							if !class[a] {
-								continue
-							}
 							switch x.T {
 							case TContinue:
 								if k < len(body.Params) {
-									add(body.Params[k])
+									link(body.Params[k], a)
 								}
 							case TBreak:
 								if k < len(s.Res) {
-									add(s.Res[k])
+									link(s.Res[k], a)
 								}
 							}
 						}
@@ -133,8 +139,8 @@ func segmentTable(f *Func, born V) bool {
 						yields = func(x *Region) {
 							if x.T == TYield {
 								for k, a := range x.Args {
-									if class[a] && k < len(s.Res) {
-										add(s.Res[k])
+									if k < len(s.Res) {
+										link(s.Res[k], a)
 									}
 								}
 							}
@@ -149,6 +155,32 @@ func segmentTable(f *Func, born V) bool {
 			}
 		})
 	}
+	// EACH TABLE THAT FLOWS IN IS ONE MADE HERE: a literal, a rule, a call's and a parameter are Strings already. born is the first of them, and the rest are as it is
+	borns := []V{}
+	named := map[V]bool{} // what a loop's region and a π name
+	f.Walk(func(r *Region) {
+		for _, p := range r.Pis {
+			named[p.V] = true
+		}
+		for i := range r.Stmts {
+			if st := &r.Stmts[i]; st.Op == OLoop {
+				for _, q := range st.Sub[0].Params {
+					named[q] = true
+				}
+			}
+		}
+	})
+	for v := range class {
+		switch d := defs[v]; {
+		case d != nil && d.Op == ONew && len(d.Args) == 1:
+			borns = append(borns, v)
+		case d != nil && (d.Op == OSet || d.Op == OFreeze || d.Op == OLoop || d.Op == OIf), d == nil && named[v]:
+		default:
+			ok = ok && PlantSegmentForwardOnly
+		}
+	}
+	sort.Slice(borns, func(i, j int) bool { return borns[i] < borns[j] })
+
 	// THE USES: each a store, a read, a length, a freeze, or a carrying; and the text the words are of
 	var src V = -1
 	var reads, lens []key
@@ -232,13 +264,14 @@ func segmentTable(f *Func, born V) bool {
 	ins := map[key][]Stmt{}
 	del := map[key]bool{}
 	// the length twice
-	if d := defs[born]; d != nil && len(d.Args) == 1 {
+	isBorn := map[V]bool{}
+	for _, b := range borns {
+		d := defs[b]
 		k2, two := konst(2)
 		l2 := fresh("int")
-		ins[defAt[born]] = append(ins[defAt[born]], k2, Stmt{Op: OMul, Args: []V{d.Args[0], two}, Res: []V{l2}, FromTerm: true})
+		ins[defAt[b]] = append(ins[defAt[b]], k2, Stmt{Op: OMul, Args: []V{d.Args[0], two}, Res: []V{l2}, FromTerm: true})
 		d.Args = []V{l2}
-	} else {
-		return false
+		isBorn[b] = true
 	}
 	// A STORE OF "" WHERE THE TABLE IS STILL ZERO IS THE IDENTITY (zerofill-2026-12-07): a pair's zero, (0, 0), is "", and
 	// `new` is the zero table, so fill(0) ∘ zero = zero. The zero values are a greatest fixed point: the fresh table; a store
@@ -328,7 +361,7 @@ func segmentTable(f *Func, born V) bool {
 					}
 				default:
 					for _, v := range s.Res {
-						if v != born {
+						if !isBorn[v] {
 							drop(v)
 						}
 					}
@@ -459,6 +492,9 @@ func segmentTable(f *Func, born V) bool {
 // PlantZeroAnyEmpty deletes every store of "" into a table of words, as if the table were zero wherever one is stored: a word
 // a program writes over with "" keeps the word, and the answer changes (TestATableOfWordsIsTheTableOfTheirSegments).
 var PlantZeroAnyEmpty bool
+
+// PlantSegmentForwardOnly grows a table's class along the flow alone, the other tables a join takes in left Strings (TestATableOfWordsIsOneClass).
+var PlantSegmentForwardOnly bool
 
 // PlantSegmentTablesOff keeps every table of words a table of copies, as before: G3's 65,536 words a call made and freed.
 var PlantSegmentTablesOff bool

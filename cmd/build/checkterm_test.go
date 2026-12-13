@@ -9,11 +9,12 @@ import (
 // checkedProducts stores four products into a table, a sink, so each is a
 // word and, unproven, trapped under -checked; the operands are read from a
 // table at a loop's counter, so nothing folds. A loop is the dynamic level, which no compiler unrolls; read at literal
-// indices, the evaluator folds the product, exact at every size (ADR 0009, 0156), and nothing runs to trap.
+// indices, the evaluator folds the product, exact at every size (ADR 0009, 0156), and nothing runs to trap. The counter takes two
+// values, so the operands are two entries of the table each and not known: a read at a known index is its entry (intdecimal-2026-12-13).
 func checkedProducts(a, b string) string {
-	return "use io\n\nexport fn main() {\n    xs = array { " + a + ", " + b + ", 3, 4 }\n" +
-		"    var t := array { 0, 0 }\n" +
-		"    loop k = 0 {\n        k < 1 -> { t[1] := xs[k + 2] * xs[k + 3]; t[0] := xs[k] * xs[k + 1]; again(k + 1) }\n" +
+	return "use io\n\nexport fn main() {\n    xs = array { " + a + ", " + b + ", 3, 4, 1, 1, 1, 1 }\n" +
+		"    var t := array { 0, 0, 0, 0 }\n" +
+		"    loop k = 0 {\n        k < 2 -> { t[2 * k + 1] := xs[4 * k + 2] * xs[4 * k + 3]; t[2 * k] := xs[4 * k] * xs[4 * k + 1]; again(k + 1) }\n" +
 		"        else -> ()\n    }\n" +
 		"    io.print_int(t[1])\n    io.print_int(t[0])\n}\n"
 }

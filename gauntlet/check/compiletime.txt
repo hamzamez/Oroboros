@@ -729,6 +729,10 @@ gauntlet/differential/cases/fnv64.oro go 187
 gauntlet/differential/cases/fnv64.oro browser 156
 gauntlet/differential/cases/fnv64.oro java 62
 gauntlet/differential/cases/fnv64.oro windows 109
+gauntlet/differential/cases/int-decimal.oro go 437
+gauntlet/differential/cases/int-decimal.oro browser 265
+gauntlet/differential/cases/int-decimal.oro java 265
+gauntlet/differential/cases/int-decimal.oro windows 6937
 gauntlet/differential/cases/joins.oro go 281
 gauntlet/differential/cases/joins.oro browser 156
 gauntlet/differential/cases/joins.oro java 93
@@ -1049,6 +1053,10 @@ lib/eq.oro go 156
 lib/eq.oro browser 62
 lib/eq.oro java 46
 lib/eq.oro windows 125
+lib/int.oro go 296
+lib/int.oro browser 78
+lib/int.oro java 140
+lib/int.oro windows 187
 lib/io/go.oro go 15
 lib/io/go.oro browser 46
 lib/io/go.oro java 31
@@ -1069,10 +1077,6 @@ lib/num.oro go 218
 lib/num.oro browser 93
 lib/num.oro java 31
 lib/num.oro windows 93
-lib/num/text.oro go 312
-lib/num/text.oro browser 46
-lib/num/text.oro java 46
-lib/num/text.oro windows 140
 lib/num/u128.oro go 359
 lib/num/u128.oro browser 62
 lib/num/u128.oro java 31

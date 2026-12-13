@@ -3,9 +3,8 @@
 export function genMain() {
 	console.log((String(354224848179261915075n)));
 	console.log((String(7896325826131730509282738943634332893686268675876375n)));
-	const v23 = (String(1));
-	console.log(v23);
-	return v23;
+	console.log("1");
+	return "1";
 }
 
 export function genRun(v0, v1) {

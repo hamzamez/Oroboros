@@ -1330,10 +1330,8 @@ export fn main() {
 ```go
 …
 func TablesMain() int {
-    v1 := (strconv.Itoa(49))
-    fmt.Println(v1)
-    v5 := (strconv.Itoa(285))
-    fmt.Println(v5)
+    fmt.Println("49")
+    fmt.Println("285")
     return 285
 }
 ```

@@ -60,7 +60,7 @@ func TestACallOfAnUnknownFunctionIsMade(t *testing.T) {
 	}
 	// in the order written
 	code, err := onGo(t, "use io\nfn two(f) { a = f(100)\n b = f(200)\n b - a }\n"+main("two("+twice+")"))
-	if a, b := strings.Index(code, "(100)"), strings.Index(code, "(200)"); err != nil || a < 0 || a > b {
+	if a, b := strings.Index(code, `("100")`), strings.Index(code, `("200")`); err != nil || a < 0 || a > b {
 		t.Errorf("two calls in order: %v\n%s", err, code)
 	}
 }

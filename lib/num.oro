@@ -9,7 +9,9 @@
 //
 // This module holds what is written over them: a number's decimal numeral, from
 // the ring's own operations and one rounding, so it prints the same on every
-// target, exactly.
+// target, exactly. ℤ is the grid of no places, so its numeral is int's, at every
+// size, and decimal(n, 0) is int.decimal(n).
+use int
 
 // pow10 is 10ᵏ, read from its graph.
 fn pow10(k ∈ 0..18) (1..10^18) {
@@ -18,11 +20,10 @@ fn pow10(k ∈ 0..18) (1..10^18) {
         1000000000000000, 10000000000000000, 100000000000000000, 1000000000000000000 }[k]
 }
 
-// digits is n's decimal digits, at least `width` of them, zeros in front. A
-// number below 2⁶³ has at most 19 digits, which bounds the count.
-fn digits(n ∈ 0..2^63-1, width ∈ 0..19) (String) {
+// places is n's decimal digits, exactly k of them, zeros in front: the digits after the point, n below 10ᵏ.
+fn places(n ∈ 0..10^18-1, k ∈ 1..18) (String) {
     loop i = 0, m = n, s = "" {
-        i < 19 && (i < width || m > 0) -> again(i + 1, m / 10, string_of(48 + m % 10) ++ s)
+        i < k -> again(i + 1, m / 10, string_of(48 + m % 10) ++ s)
         else -> s
     }
 }
@@ -36,8 +37,8 @@ pub fn decimal(x, k ∈ 0..18) (String) {
     n = round(Int, x * p)
     a = if n < 0 { 0 - n } else { n }
     sign = if n < 0 { "-" } else { "" }
-    whole = digits(a / p, 1)
-    if k == 0 { sign ++ whole } else { sign ++ whole ++ "." ++ digits(a % p, k) }
+    whole = int.decimal(a / p)
+    if k == 0 { sign ++ whole } else { sign ++ whole ++ "." ++ places(a % p, k) }
 }
 
 // base is the number a numeral in base b writes, its last `places` digits after the point (ADR 0188 item 3):
@@ -57,10 +58,18 @@ fn pow60(k ∈ 0..10) (1..60^10) {
         10077696000000000, 604661760000000000 }[k]
 }
 
-// sixties is n's digits in base 60, at least `width` of them, each in decimal and set off by commas.
-fn sixties(n ∈ 0..2^63-1, width ∈ 0..11) (String) {
-    loop i = 0, m = n, s = "" {
-        i < 11 && (i < width || m > 0) -> again(i + 1, m / 60, if i == 0 { digits(m % 60, 1) } else { digits(m % 60, 1) ++ "," ++ s })
+// sixties is n's digits in base 60, each in decimal and set off by commas, the last first: m runs out, so it ends.
+fn sixties(n ∈ Nat) (String) {
+    loop m = n / 60, s = int.decimal(n % 60) {
+        m > 0 -> again(m / 60, int.decimal(m % 60) ++ "," ++ s)
+        else -> s
+    }
+}
+
+// sixtieths is exactly k digits of n in base 60, zeros in front: the digits after the point, n below 60ᵏ.
+fn sixtieths(n ∈ 0..60^10-1, k ∈ 1..10) (String) {
+    loop i = 1, m = n / 60, s = int.decimal(n % 60) {
+        i < k -> again(i + 1, m / 60, int.decimal(m % 60) ++ "," ++ s)
         else -> s
     }
 }
@@ -72,5 +81,5 @@ pub fn sexagesimal(x, k ∈ 0..10) (String) {
     n = round(Int, x * p)
     a = if n < 0 { 0 - n } else { n }
     sign = if n < 0 { "-" } else { "" }
-    if k == 0 { sign ++ sixties(a, 1) } else { sign ++ sixties(a / p, 1) ++ ";" ++ sixties(a % p, k) }
+    if k == 0 { sign ++ sixties(a) } else { sign ++ sixties(a / p) ++ ";" ++ sixtieths(a % p, k) }
 }

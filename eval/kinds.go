@@ -45,10 +45,13 @@ func (e *ev) sortOf(v Val) string {
 	return ""
 }
 
+// PlantBigNoKind gives a target's integers of any size, what `decimal` and math/big take, no kind: anything passes for one, and `decimal(())` printed 0 (TestAnIntegerOfAnySizeIsAnInteger).
+var PlantBigNoKind bool
+
 // sortIn is the kind a set's elements are of.
 func sortIn(ty string) string {
 	switch {
-	case ty == "int" || strings.HasPrefix(ty, "int "):
+	case ty == "int" || strings.HasPrefix(ty, "int "), ty == core.BigType && !PlantBigNoKind:
 		return "int"
 	case ty == "string" || ty == "bool":
 		return ty
@@ -96,7 +99,14 @@ func (e *ev) fits(v Val, ty, where string) {
 	if show[have] == "" { // a handle's kind
 		show[have] = core.ShowSet(have)
 	}
-	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here", where, e.nameOf(v), show[have], core.ShowSet(ty)), true, false})
+	set, more := core.ShowSet(ty), ""
+	if ty == core.BigType {
+		set = "Int"
+	}
+	if have == "num" && where == "in argument 1 of decimal" {
+		more = ": a number with a fraction has a numeral for each count of places, num.decimal(x, 2)"
+	}
+	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here%s", where, e.nameOf(v), show[have], set, more), true, false})
 }
 
 // sortStmt gives what a statement makes its kind.

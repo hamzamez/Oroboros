@@ -9637,3 +9637,73 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - `examples/big/partitions.oro windows` 5406 → 36218 ms; paired 22140 → 21828 ms, 0.99x
 - `examples/logic/horner.oro windows` 4609 → 35978 ms; paired 21359 → 23171 ms, 1.08x
 - `gauntlet/differential/cases/mod64.oro windows` 1812 → 11645 ms; paired 6500 → 6750 ms, 1.04x
+
+## 2026-12-13 — on a131bf4f, with uncommitted changes
+
+**Reason:** ADR 0235: a constant's numeral is a constant, so every constant printed is its text; num.decimal and num.sexagesimal are written over int.decimal (ledger, cash); a read of a literal table at a known index is that entry, so a narrower range; lib/int in, lib/num/text out; int-decimal a new case
+
+1140 runs: 804 emitted, 336 refused; 5641 of 5643 integer operations bounded, 1270 of 1380 loops proven. compiler pass, differential pass, tooling pass.
+
+61 change(s):
+
+- emitted text changed — `examples/big/popcount.oro browser`
+- emitted text changed — `examples/big/popcount.oro go`
+- emitted text changed — `examples/big/popcount.oro java`
+- emitted text changed — `examples/big/stein.oro browser`
+- emitted text changed — `examples/big/stein.oro go`
+- emitted text changed — `examples/big/stein.oro java`
+- emitted text changed — `examples/callbacks/horner.oro browser`
+- emitted text changed — `examples/callbacks/horner.oro go`
+- emitted text changed — `examples/callbacks/horner.oro java`
+- emitted text changed — `examples/case/calendar.oro browser`
+- emitted text changed — `examples/case/calendar.oro go`
+- emitted text changed — `examples/case/calendar.oro java`
+- emitted text changed — `examples/logic/bsearch.oro browser`
+- emitted text changed — `examples/logic/bsearch.oro go`
+- emitted text changed — `examples/logic/bsearch.oro java`
+- emitted text changed — `examples/logic/horner.oro browser`
+- emitted text changed — `examples/logic/horner.oro go`
+- emitted text changed — `examples/logic/horner.oro java`
+- emitted text changed — `examples/logic/leap.oro browser`
+- emitted text changed — `examples/logic/leap.oro go`
+- emitted text changed — `examples/logic/leap.oro java`
+- emitted text changed — `examples/logic/maximum.oro browser`
+- emitted text changed — `examples/logic/maximum.oro go`
+- emitted text changed — `examples/logic/maximum.oro java`
+- emitted text changed — `examples/logic/midpoint.oro browser`
+- emitted text changed — `examples/logic/midpoint.oro go`
+- emitted text changed — `examples/logic/midpoint.oro java`
+- emitted text changed — `examples/logic/sorted.oro browser`
+- emitted text changed — `examples/logic/sorted.oro go`
+- emitted text changed — `examples/logic/sorted.oro java`
+- emitted text changed — `examples/num/cash.oro browser`
+- emitted text changed — `examples/num/cash.oro go`
+- emitted text changed — `examples/num/cash.oro java`
+- emitted text changed — `examples/num/cash.oro windows`
+- compiler output changed — `examples/num/cash.oro windows`
+- emitted text changed — `examples/num/ledger.oro go`
+- emitted text changed — `examples/num/ledger.oro java`
+- emitted text changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/num/ybc7289.oro browser`
+- compiler output changed — `examples/num/ybc7289.oro go`
+- compiler output changed — `examples/num/ybc7289.oro java`
+- compiler output changed — `examples/num/ybc7289.oro windows`
+- emitted text changed — `examples/table/magic.oro browser`
+- emitted text changed — `examples/table/magic.oro go`
+- emitted text changed — `examples/table/magic.oro java`
+- emitted text changed — `examples/table/shoelace.oro browser`
+- emitted text changed — `examples/table/shoelace.oro go`
+- emitted text changed — `examples/table/shoelace.oro java`
+- new source — `gauntlet/differential/cases/int-decimal.oro browser`
+- new source — `gauntlet/differential/cases/int-decimal.oro go`
+- new source — `gauntlet/differential/cases/int-decimal.oro java`
+- new source — `gauntlet/differential/cases/int-decimal.oro windows`
+- new source — `lib/int.oro browser`
+- new source — `lib/int.oro go`
+- new source — `lib/int.oro java`
+- new source — `lib/int.oro windows`
+- source removed — `lib/num/text.oro browser`
+- source removed — `lib/num/text.oro go`
+- source removed — `lib/num/text.oro java`
+- source removed — `lib/num/text.oro windows`

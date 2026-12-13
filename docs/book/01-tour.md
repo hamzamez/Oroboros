@@ -420,10 +420,8 @@ export fn main() {
 <!-- gen go docs/book/code/tour/mid.oro -->
 ```go
 func TourMain() int {
-    v1 := (strconv.Itoa(6))
-    fmt.Println(v1)
-    v5 := (strconv.Itoa(995))
-    fmt.Println(v5)
+    fmt.Println("6")
+    fmt.Println("995")
     return 995
 }
 ```
@@ -471,10 +469,9 @@ of that same limit.) Here the product is 10²⁰, exactly, on every host:
 <!-- gen go docs/book/code/tour/square.oro -->
 ```go
 func TourMain() *big.Int {
-    v1 := (strconv.Itoa(144))
-    fmt.Println(v1)
-    v7 := (oroTourBig0.String())
-    fmt.Println(v7)
+    fmt.Println("144")
+    v6 := (oroTourBig0.String())
+    fmt.Println(v6)
     return new(big.Int).Set(oroTourBig0)
 }
 
@@ -771,12 +768,9 @@ export fn main() {
 <!-- gen go docs/book/code/tour/kept.oro -->
 ```go
 func TourMain() int {
-    v1 := (strconv.Itoa(45))
-    fmt.Println(v1)
-    v5 := (strconv.Itoa(4950))
-    fmt.Println(v5)
-    v9 := (strconv.Itoa(10))
-    fmt.Println(v9)
+    fmt.Println("45")
+    fmt.Println("4950")
+    fmt.Println("10")
     return 10
 }
 ```
@@ -936,10 +930,9 @@ export fn main() {
 <!-- gen go docs/book/code/tour/fact.oro -->
 ```go
 func TourMain() *big.Int {
-    v1 := (strconv.Itoa(21))
-    fmt.Println(v1)
-    v9 := (oroTourBig0.String())
-    fmt.Println(v9)
+    fmt.Println("21")
+    v8 := (oroTourBig0.String())
+    fmt.Println(v8)
     return new(big.Int).Set(oroTourBig0)
 }
 ```
@@ -1382,12 +1375,9 @@ export fn main() {
 <!-- gen go docs/book/code/tour/pick.oro -->
 ```go
 func TourMain() int {
-    v1 := (strconv.Itoa(144))
-    fmt.Println(v1)
-    v5 := (strconv.Itoa(0))
-    fmt.Println(v5)
-    v9 := (strconv.Itoa(1200))
-    fmt.Println(v9)
+    fmt.Println("144")
+    fmt.Println("0")
+    fmt.Println("1200")
     return 1200
 }
 ```
@@ -1590,12 +1580,9 @@ export fn main() {
 <!-- gen go docs/book/code/tour/records.oro -->
 ```go
 func TourMain() int {
-    v1 := (strconv.Itoa(2))
-    fmt.Println(v1)
-    v5 := (strconv.Itoa(1))
-    fmt.Println(v5)
-    v9 := (strconv.Itoa(0))
-    fmt.Println(v9)
+    fmt.Println("2")
+    fmt.Println("1")
+    fmt.Println("0")
     return 0
 }
 ```

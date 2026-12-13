@@ -51,7 +51,7 @@ func run(w io.Writer, targetDir, src, target string, steps bool, path string, as
 	if err != nil {
 		return err
 	}
-	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, filepath.SplitList(path)))
+	forms, err := core.ReadCompiled(string(text), src, filepath.SplitList(path))
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
 	}

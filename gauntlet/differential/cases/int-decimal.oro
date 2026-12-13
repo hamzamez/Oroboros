@@ -1,0 +1,42 @@
+// AN INTEGER'S NUMERAL (ADR 0235): int.decimal is the language's `decimal` by its path, a target's own rendering, and here
+// its meaning beside it: the digits by division, the least first. Each answer counts the laws that hold at n:
+//
+//   1   int.decimal(n) is the digits' numeral, and 900719925474099·n's, sixteen digits of the word
+//   2   decimal, bare, is int.decimal
+//   4   num.decimal(n, 0) is int.decimal(n): ℤ is the grid of no places
+//   8   a `decimal` of this module's own calls int's by its path, a pair of digits its integer's
+//   16  at n · 2^100 + n, past every target's words, the first and the third again
+//
+// opaque
+// inputs: -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
+// expect: 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31
+use int
+use num
+
+fn digits(m ∈ Nat) (String) {
+    loop i = 0, m = m, s = "" {
+        i < 60 && m > 0 -> again(i + 1, m / 10, string_of(48 + m % 10) ++ s)
+        else -> s
+    }
+}
+
+fn written(n ∈ Int) (String) { if n < 0 { "-" ++ digits(0 - n) } else { if n == 0 { "0" } else { digits(n) } } }
+
+fn bare(n ∈ Int) (String) { decimal(n) }
+
+module pair {
+    use int
+    pub fn decimal(h ∈ Int, l ∈ 0..9) (String) { int.decimal(h * 10 + l) }
+}
+use pair
+
+export fn run(n ∈ -10..10) (0..31) {
+    m = n * 900719925474099
+    big = n * 2^100 + n
+    a = if int.decimal(n) == written(n) && int.decimal(m) == written(m) { 1 } else { 0 }
+    b = if bare(n) == int.decimal(n) { 2 } else { 0 }
+    c = if num.decimal(n, 0) == int.decimal(n) && num.decimal(m, 0) == int.decimal(m) { 4 } else { 0 }
+    d = if pair.decimal(m / 100, 7) == int.decimal(m / 100 * 10 + 7) { 8 } else { 0 }
+    e = if int.decimal(big) == written(big) && num.decimal(big, 0) == int.decimal(big) { 16 } else { 0 }
+    a + b + c + d + e
+}

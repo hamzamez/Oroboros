@@ -47,12 +47,10 @@ export fn main() {
 <!-- gen go docs/book/code/hosts/hello.oro -->
 ```go
 import "fmt"
-import "strconv"
 
 func HostsMain() int {
     fmt.Println("hello")
-    v4 := (strconv.Itoa(42))
-    fmt.Println(v4)
+    fmt.Println("42")
     return 42
 }
 ```
@@ -61,7 +59,7 @@ func HostsMain() int {
 ```js
 export function hostsMain() {
     console.log("hello");
-    console.log((String(42)));
+    console.log("42");
     return 42;
 }
 ```

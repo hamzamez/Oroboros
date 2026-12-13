@@ -33,9 +33,14 @@ export fn main() {
 	if _, err := buildAndRunNoExec(t, src("1, 24, 60, 10", "3"), "go"); err == nil || !strings.Contains(err.Error(), "num.base") {
 		t.Errorf("a digit 60 in base 60: want num.base's `where` refused, got %v", err)
 	}
+	// the numeral read is bounded by its digits, so it passes where a word is asked; the printing asks none since ADR 0235
+	const bounded = "use io\nuse num\nfn word(n ∈ 0..2^62) (Int) { n }\nexport fn main() {\n    x = num.base(60, array { 1, 24, 51, 10 }, 3)\n    io.print_int(word(round(Int, x * 216000)))\n}\n"
+	if got, err := runOn(t, bounded, "go"); err != nil || got != "305470" {
+		t.Errorf("a numeral in base 60 where a word is asked: %q, %v; want 305470", got, err)
+	}
 	ir.PlantNoHornerBound = true
 	defer func() { ir.PlantNoHornerBound = false }()
-	if _, err := buildAndRunNoExec(t, src("1, 24, 51, 10", "3"), "go"); err == nil || !strings.Contains(err.Error(), "num.sixties") {
-		t.Errorf("with no bound on p · f + g, want the printing's word refused, got %v: the case cannot fail", err)
+	if _, err := buildAndRunNoExec(t, bounded, "go"); err == nil || !strings.Contains(err.Error(), "word") {
+		t.Errorf("with no bound on p · f + g, want the word refused, got %v: the case cannot fail", err)
 	}
 }

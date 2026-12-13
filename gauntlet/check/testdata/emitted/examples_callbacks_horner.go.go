@@ -8,64 +8,61 @@ import "strconv"
 var oroGentblcef1671a06574f07___int8 = []int8{3, -2, 0, 5, -1, 7}
 
 func GenMain() int {
-	v1 := (strconv.Itoa(89))
-	fmt.Println(v1)
+	fmt.Println("89")
+	var v5 int = 0
 	var v6 int = 0
-	var v7 int = 0
-	for ; ; v6 = (v6 + 1) {
-		if (v6 <= 9) {
+	for ; ; v5 = (v5 + 1) {
+		if (v5 <= 9) {
+			var v15 int = 0
 			var v16 int = 0
-			var v17 int = 0
-			for ; ; v16 = (v16 + 1) {
-				if (v16 < 6) {
-					v21 := oroGentblcef1671a06574f07___int8
-					v22 := int(v21[v16])
-					var v32 int
-					if ((-1000000000 < v17) && (v17 < 1000000000)) {
-						v32 = ((v17 * v6) + v22)
+			for ; ; v15 = (v15 + 1) {
+				if (v15 < 6) {
+					v20 := oroGentblcef1671a06574f07___int8
+					v21 := int(v20[v15])
+					var v31 int
+					if ((-1000000000 < v16) && (v16 < 1000000000)) {
+						v31 = ((v16 * v5) + v21)
 					} else {
-						v32 = v17
+						v31 = v16
 					}
-					v17 = v32
+					v16 = v31
 					continue
 				}
 				break
 			}
+			var v42 int = 0
 			var v43 int = 0
-			var v44 int = 0
-			for ; ; v43 = (v43 + 1) {
-				if ((v43 < 6) && (v43 < 9)) {
-					var v59 int = 0
-					var v60 int = 1
-					for ; ; v59 = (v59 + 1) {
-						if ((v59 < (5 - v43)) && (v60 < 1000000)) {
-							v60 = (v60 * v6)
+			for ; ; v42 = (v42 + 1) {
+				if ((v42 < 6) && (v42 < 9)) {
+					var v58 int = 0
+					var v59 int = 1
+					for ; ; v58 = (v58 + 1) {
+						if ((v58 < (5 - v42)) && (v59 < 1000000)) {
+							v59 = (v59 * v5)
 							continue
 						}
 						break
 					}
-					v81 := oroGentblcef1671a06574f07___int8
-					v44 = (v44 + (int(v81[v43]) * v60))
+					v80 := oroGentblcef1671a06574f07___int8
+					v43 = (v43 + (int(v80[v42]) * v59))
 					continue
 				}
 				break
 			}
-			var v95 int
-			if ((v17 == v44) && (v7 < 10)) {
-				v95 = (v7 + 1)
+			var v94 int
+			if ((v16 == v43) && (v6 < 10)) {
+				v94 = (v6 + 1)
 			} else {
-				v95 = v7
+				v94 = v6
 			}
-			v7 = v95
+			v6 = v94
 			continue
 		}
-		fmt.Println((strconv.Itoa(v7)))
+		fmt.Println((strconv.Itoa(v6)))
 		break
 	}
-	v106 := (strconv.Itoa(7))
-	fmt.Println(v106)
-	v110 := (strconv.Itoa(2))
-	fmt.Println(v110)
+	fmt.Println("7")
+	fmt.Println("2")
 	return 2
 }
 

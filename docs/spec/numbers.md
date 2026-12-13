@@ -354,7 +354,7 @@ With the sort ℚ (§10):
    - `round`, `÷` and the modes;
    - `D(k, R)`;
    - ℤ ≤ N in the checker and the IR's literal sorts;
-   - the scaled word (§6.1, `ir/numbers.go`), its obligations, and `lib/num`'s `decimal`;
+   - the scaled word (§6.1, `ir/numbers.go`), its obligations, and `lib/num`'s `decimal`, over `int.decimal`, at any size (ADR 0235);
    - `examples/num/ledger.oro`, equal to hand-written Go on three targets.
 
    Found and repaired on the way:

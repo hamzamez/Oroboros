@@ -141,7 +141,7 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			"so there is no program here to build", src)
 	}
 	// THE PROGRAM, READ IN J (spec/j.md, ADR 0068).
-	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, filepath.SplitList(path)))
+	forms, err := core.ReadCompiled(string(text), src, filepath.SplitList(path))
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
 	}

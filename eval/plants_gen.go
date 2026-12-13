@@ -4,7 +4,7 @@ package eval
 
 import "oroboros/core"
 
-// 172 planted faults, registered so that a memo can key on the active ones.
+// 175 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentUnequal":            &PlantAbsentUnequal,
@@ -27,6 +27,7 @@ func init() {
 		"PlantAssertUnwritten":          &PlantAssertUnwritten,
 		"PlantBeforeAlways":             &PlantBeforeAlways,
 		"PlantBelievedWhole":            &PlantBelievedWhole,
+		"PlantBigNoKind":                &PlantBigNoKind,
 		"PlantBinderMarkUnread":         &PlantBinderMarkUnread,
 		"PlantBinderSetUnbound":         &PlantBinderSetUnbound,
 		"PlantBodyProvenEachCall":       &PlantBodyProvenEachCall,
@@ -87,6 +88,7 @@ func init() {
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
 		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
 		"PlantHostStringTaken":          &PlantHostStringTaken,
+		"PlantHostsOwnUnsaid":           &PlantHostsOwnUnsaid,
 		"PlantImpureArrowUndecided":     &PlantImpureArrowUndecided,
 		"PlantInductionUngrounded":      &PlantInductionUngrounded,
 		"PlantInstanceUnsaid":           &PlantInstanceUnsaid,
@@ -115,6 +117,7 @@ func init() {
 		"PlantNoStaticTables":           &PlantNoStaticTables,
 		"PlantNodesUnraised":            &PlantNodesUnraised,
 		"PlantNormalFormNoEta":          &PlantNormalFormNoEta,
+		"PlantNumeralAtRunTime":         &PlantNumeralAtRunTime,
 		"PlantOpenBelieved":             &PlantOpenBelieved,
 		"PlantOpenEndUnbound":           &PlantOpenEndUnbound,
 		"PlantOpenRefused":              &PlantOpenRefused,

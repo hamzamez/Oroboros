@@ -3,49 +3,49 @@
 const orotblcef1671a06574f07_Int8Array = Int8Array.of(3, -2, 0, 5, -1, 7);
 
 export function genMain() {
-	console.log((String(89)));
+	console.log("89");
+	let v4 = 0;
 	let v5 = 0;
-	let v6 = 0;
-	for (;; v5 = (v5 + 1)) {
-		if ((v5 <= 9)) {
+	for (;; v4 = (v4 + 1)) {
+		if ((v4 <= 9)) {
+			let v14 = 0;
 			let v15 = 0;
-			let v16 = 0;
-			for (;; v15 = (v15 + 1)) {
-				if ((v15 < 6)) {
-					const v20 = orotblcef1671a06574f07_Int8Array;
-					const v21 = v20[v15];
-					v16 = (((-1000000000 < v16) && (v16 < 1000000000)) ? ((v16 * v5) + v21) : v16);
+			for (;; v14 = (v14 + 1)) {
+				if ((v14 < 6)) {
+					const v19 = orotblcef1671a06574f07_Int8Array;
+					const v20 = v19[v14];
+					v15 = (((-1000000000 < v15) && (v15 < 1000000000)) ? ((v15 * v4) + v20) : v15);
 					continue;
 				}
 				break;
 			}
+			let v41 = 0;
 			let v42 = 0;
-			let v43 = 0;
-			for (;; v42 = (v42 + 1)) {
-				if (((v42 < 6) && (v42 < 9))) {
-					let v58 = 0;
-					let v59 = 1;
-					for (;; v58 = (v58 + 1)) {
-						if (((v58 < (5 - v42)) && (v59 < 1000000))) {
-							v59 = (v59 * v5);
+			for (;; v41 = (v41 + 1)) {
+				if (((v41 < 6) && (v41 < 9))) {
+					let v57 = 0;
+					let v58 = 1;
+					for (;; v57 = (v57 + 1)) {
+						if (((v57 < (5 - v41)) && (v58 < 1000000))) {
+							v58 = (v58 * v4);
 							continue;
 						}
 						break;
 					}
-					const v80 = orotblcef1671a06574f07_Int8Array;
-					v43 = (v43 + (v80[v42] * v59));
+					const v79 = orotblcef1671a06574f07_Int8Array;
+					v42 = (v42 + (v79[v41] * v58));
 					continue;
 				}
 				break;
 			}
-			v6 = (((v16 === v43) && (v6 < 10)) ? (v6 + 1) : v6);
+			v5 = (((v15 === v42) && (v5 < 10)) ? (v5 + 1) : v5);
 			continue;
 		}
-		console.log((String(v6)));
+		console.log((String(v5)));
 		break;
 	}
-	console.log((String(7)));
-	console.log((String(2)));
+	console.log("7");
+	console.log("2");
 	return 2;
 }
 

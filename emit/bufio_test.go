@@ -33,7 +33,7 @@ func TestAConditionalJoinsAtTheLarger(t *testing.T) {
 		// the evaluator's words for the two host types: a File is three atoms, a Writer one, and a value is of one shape
 		says := func(err error) bool {
 			return strings.Contains(err.Error(), c.refused) || strings.Contains(c.refused, "the branches of a conditional are") &&
-				strings.Contains(err.Error(), "several values where one is wanted")
+				(strings.Contains(err.Error(), "several values where one is wanted") || strings.Contains(err.Error(), "is a tuple, but error is required here"))
 		}
 		switch {
 		case c.refused == "" && err != nil:

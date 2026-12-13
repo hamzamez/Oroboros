@@ -4,7 +4,6 @@ package gauntlet
 
 import "fmt"
 import "math/big"
-import "strconv"
 
 var oroGenBig0, _ = new(big.Int).SetString("354224848179261915075", 10)
 var oroGenBig1, _ = new(big.Int).SetString("7896325826131730509282738943634332893686268675876375", 10)
@@ -14,9 +13,8 @@ func GenMain() string {
 	fmt.Println(v5)
 	v21 := (oroGenBig1.String())
 	fmt.Println(v21)
-	v25 := (strconv.Itoa(1))
-	fmt.Println(v25)
-	return v25
+	fmt.Println("1")
+	return "1"
 }
 
 func GenRun(v0 int, v1 int) *big.Int {

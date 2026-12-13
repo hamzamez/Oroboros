@@ -20,7 +20,7 @@
 // B²: a + b + 1 < 2B, a·w + c ≤ (B − 1)² + (B − 1) = B² − B, and r·B + a < y·B, whose quotient
 // by y is a digit. B² = 2^128 is the double word's, every target's two registers, and a
 // digit is read off as t % B and t / B.
-use num/text as t
+use int
 
 // ι(a) + ι(b) → (h, l, carry out of the top digit).
 pub export fn add(ah ∈ 0..2^64-1, al ∈ 0..2^64-1, bh ∈ 0..2^64-1,
@@ -45,4 +45,4 @@ pub export fn divw(ah ∈ 0..2^64-1, al ∈ 0..2^64-1,
 }
 
 // ι(h, l) in decimal.
-pub export fn decimal(h ∈ 0..2^64-1, l ∈ 0..2^64-1) (String) { t.numeral(h * 2^64 + l) }
+pub export fn decimal(h ∈ 0..2^64-1, l ∈ 0..2^64-1) (String) { int.decimal(h * 2^64 + l) }

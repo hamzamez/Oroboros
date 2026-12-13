@@ -1,5 +1,0 @@
-// THE LANGUAGE'S RENDERING OF ℤ, BY A NAME OF ITS OWN: `decimal` is a name a module may
-// take for what it renders (ADR 0161), as num/u128 and num do, and in such a module the
-// language's is this one's.
-
-pub fn numeral(n ∈ Int) (String) { decimal(n) }

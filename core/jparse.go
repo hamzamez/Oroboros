@@ -36,6 +36,8 @@ type parser struct {
 	// a block's scope is its braces (j.md §2.1), so its close restores the
 	// enclosing module (book finding 15)
 	mods []string
+	// file is the module the file itself is, "" for a program: what a block at its top closes into
+	file string
 	// consts are the file's integer constants by J name, `cap = 100`, which
 	// a range's end may name (Padoa's eliminability, as setDefs)
 	consts map[string]*big.Int
@@ -156,6 +158,7 @@ func ReadProgram(src, module, dir, root string) ([]Decl, error) {
 	p := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{},
 		indexed: map[Expr]bool{}}
 	p.registerSets(src, dir, root)
+	p.file = module
 	var decls []Decl
 	if module != "" {
 		decls = append(decls, &ModuleDecl{Path: module, At: p.nextAt()})
@@ -445,6 +448,9 @@ func (p *parser) items() ([]Decl, map[string][]string, error) {
 	}
 }
 
+// PlantBlockClosesToRoot ends a library file's block in the program and not in the file (TestALibraryFilesBlockClosesIntoIt).
+var PlantBlockClosesToRoot bool
+
 // interfaceDecls are a module's two relations (ADR 0078): its interface, always
 // present for a library or a nested module so that an empty one hides every
 // name, and its entry points when it marks any.
@@ -517,7 +523,12 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		}
 		p.open(false)
 		m := &ModuleDecl{Path: path, At: p.nextAt()}
-		enclosing := ""
+		// the file's own module, where the block is at its top: a library's was the program's, so what followed a block in a library file was dropped in silence and its `pub`
+		// reached no module, which then hid nothing (intdecimal-2026-12-13)
+		enclosing := p.file
+		if PlantBlockClosesToRoot {
+			enclosing = ""
+		}
 		if n := len(p.mods); n > 0 {
 			enclosing = p.mods[n-1]
 		}

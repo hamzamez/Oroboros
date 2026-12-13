@@ -3,6 +3,10 @@
 public final class examples_num_cash.java {
     private static final byte[] orotbl2b4789cd92543fc3_byte__ = new byte[]{(byte) 99, (byte) 97, (byte) 115, (byte) 104, (byte) 32, (byte) 32, (byte) 50, (byte) 56, (byte) 46, (byte) 49, (byte) 48, (byte) 10};
     private static final byte[] orotbl9450bd81b73bfe6c_byte__ = new byte[]{(byte) 116, (byte) 111, (byte) 116, (byte) 97, (byte) 108, (byte) 32, (byte) 50, (byte) 56, (byte) 46, (byte) 48, (byte) 56, (byte) 10};
+    private static final byte[] orotblaff604bf7c508457_byte__ = new byte[]{(byte) 49, (byte) 32, (byte) 120, (byte) 32, (byte) 48, (byte) 46, (byte) 49, (byte) 48, (byte) 10};
+    private static final byte[] orotblc66fc6518653101d_byte__ = new byte[]{(byte) 53, (byte) 32, (byte) 120, (byte) 32, (byte) 53, (byte) 46, (byte) 48, (byte) 48, (byte) 10};
+    private static final byte[] orotble5ae4f9d94fffe23_byte__ = new byte[]{(byte) 49, (byte) 32, (byte) 120, (byte) 32, (byte) 49, (byte) 46, (byte) 48, (byte) 48, (byte) 10};
+    private static final byte[] orotblf2602ef478809acd_byte__ = new byte[]{(byte) 49, (byte) 32, (byte) 120, (byte) 32, (byte) 50, (byte) 46, (byte) 48, (byte) 48, (byte) 10};
 
 	public static void genMain() {
 		final java.io.PrintStream v0 = (java.lang.System.out);
@@ -13,42 +17,22 @@ public final class examples_num_cash.java {
 		final byte[] v7 = orotbl2b4789cd92543fc3_byte__;
 		v6.write(v7, 0, 12);
 		v6.flush();
-		final String v13 = (Long.toString(5));
-		final String v15 = (v13.concat(" x "));
-		final String v17 = (v15.concat("5.00"));
-		final String v19 = (v17.concat("\n"));
-		final byte[] v20 = (v19.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v21 = (java.lang.System.out);
-		final int v22 = v20.length;
-		v21.write(v20, 0, v22);
-		v21.flush();
-		final String v27 = (Long.toString(1));
-		final String v29 = (v27.concat(" x "));
-		final String v31 = (v29.concat("2.00"));
-		final String v33 = (v31.concat("\n"));
-		final byte[] v34 = (v33.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v35 = (java.lang.System.out);
-		final int v36 = v34.length;
-		v35.write(v34, 0, v36);
-		v35.flush();
-		final String v41 = (Long.toString(1));
-		final String v43 = (v41.concat(" x "));
-		final String v45 = (v43.concat("1.00"));
-		final String v47 = (v45.concat("\n"));
-		final byte[] v48 = (v47.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v49 = (java.lang.System.out);
-		final int v50 = v48.length;
-		v49.write(v48, 0, v50);
-		v49.flush();
-		final String v55 = (Long.toString(1));
-		final String v57 = (v55.concat(" x "));
-		final String v59 = (v57.concat("0.10"));
-		final String v61 = (v59.concat("\n"));
-		final byte[] v62 = (v61.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v63 = (java.lang.System.out);
-		final int v64 = v62.length;
-		v63.write(v62, 0, v64);
-		v63.flush();
+		final java.io.PrintStream v12 = (java.lang.System.out);
+		final byte[] v13 = orotblc66fc6518653101d_byte__;
+		v12.write(v13, 0, 9);
+		v12.flush();
+		final java.io.PrintStream v18 = (java.lang.System.out);
+		final byte[] v19 = orotblf2602ef478809acd_byte__;
+		v18.write(v19, 0, 9);
+		v18.flush();
+		final java.io.PrintStream v24 = (java.lang.System.out);
+		final byte[] v25 = orotble5ae4f9d94fffe23_byte__;
+		v24.write(v25, 0, 9);
+		v24.flush();
+		final java.io.PrintStream v30 = (java.lang.System.out);
+		final byte[] v31 = orotblaff604bf7c508457_byte__;
+		v30.write(v31, 0, 9);
+		v30.flush();
 		return;
 	}
 
@@ -94,240 +78,204 @@ public final class examples_num_cash.java {
 			v34 = "";
 		}
 		final long v40 = (v27 / 100);
-		int v44 = 0;
-		long v45 = v40;
-		String v46 = "";
-		for (;; v44 = (v44 + 1)) {
-			final boolean v48 = (v44 < 19);
-			final boolean v49 = (v48 && ((v44 < 1) || (v45 > 0)));
-			if (v49) {
-				final long v65 = (v45 / 10);
-				final long v67 = (v45 % 10);
-				final long v69 = (48 + v67);
-				final String v70 = (new String(Character.toChars((int) v69)));
-				final String v71 = (v70.concat(v46));
-				v45 = v65;
-				v46 = v71;
+		final String v41 = (Long.toString(v40));
+		final String v42 = (v34.concat(v41));
+		final String v44 = (v42.concat("."));
+		final long v46 = (v27 % 100);
+		int v50 = 0;
+		long v51 = v46;
+		String v52 = "";
+		for (;; v50 = (v50 + 1)) {
+			final boolean v54 = (v50 < 2);
+			if (v54) {
+				final long v59 = (v51 / 10);
+				final long v61 = (v51 % 10);
+				final long v63 = (48 + v61);
+				final String v64 = (new String(Character.toChars((int) v63)));
+				final String v65 = (v64.concat(v52));
+				v51 = v59;
+				v52 = v65;
 				continue;
 			}
 			break;
 		}
-		final String v72 = (v34.concat(v46));
-		final String v74 = (v72.concat("."));
-		final long v76 = (v27 % 100);
-		int v80 = 0;
-		long v81 = v76;
-		String v82 = "";
-		for (;; v80 = (v80 + 1)) {
-			final boolean v84 = (v80 < 19);
-			final boolean v85 = (v84 && ((v80 < 2) || (v81 > 0)));
-			if (v85) {
-				final long v101 = (v81 / 10);
-				final long v103 = (v81 % 10);
-				final long v105 = (48 + v103);
-				final String v106 = (new String(Character.toChars((int) v105)));
-				final String v107 = (v106.concat(v82));
-				v81 = v101;
-				v82 = v107;
-				continue;
-			}
-			break;
-		}
-		final String v108 = (v74.concat(v82));
-		final String v110 = ("total ".concat(v108));
-		final String v112 = (v110.concat("\n"));
-		final byte[] v113 = (v112.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v114 = (java.lang.System.out);
-		final int v115 = v113.length;
-		v114.write(v113, 0, v115);
-		v114.flush();
-		final long v121 = (v6 * 100);
-		final long v123 = (v121 % 100);
-		final long v124 = (v121 - v123);
-		final long v125 = (v124 / 100);
-		final long v128 = (v123 * 2);
-		final boolean v129 = (v128 > 100);
-		final boolean v130 = (v128 == 100);
-		long v131 = 0;
-		if (v129) {
-			final long v132 = (v125 + 1);
-			v131 = v132;
+		final String v67 = (v44.concat(v52));
+		final String v69 = ("total ".concat(v67));
+		final String v71 = (v69.concat("\n"));
+		final byte[] v72 = (v71.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v73 = (java.lang.System.out);
+		final int v74 = v72.length;
+		v73.write(v72, 0, v74);
+		v73.flush();
+		final long v80 = (v6 * 100);
+		final long v82 = (v80 % 100);
+		final long v83 = (v80 - v82);
+		final long v84 = (v83 / 100);
+		final long v87 = (v82 * 2);
+		final boolean v88 = (v87 > 100);
+		final boolean v89 = (v87 == 100);
+		long v90 = 0;
+		if (v88) {
+			final long v91 = (v84 + 1);
+			v90 = v91;
 		} else {
-			long v133 = 0;
-			if (v130) {
-				final long v135 = (v125 & 1);
-				final long v136 = (v125 + v135);
-				v133 = v136;
+			long v92 = 0;
+			if (v89) {
+				final long v94 = (v84 & 1);
+				final long v95 = (v84 + v94);
+				v92 = v95;
 			} else {
-				v133 = v125;
+				v92 = v84;
 			}
-			v131 = v133;
+			v90 = v92;
 		}
-		final boolean v138 = (v131 < 0);
-		long v139 = 0;
-		if (v138) {
-			final long v142 = (0 - v131);
-			v139 = v142;
+		final boolean v97 = (v90 < 0);
+		long v98 = 0;
+		if (v97) {
+			final long v101 = (0 - v90);
+			v98 = v101;
 		} else {
-			v139 = v131;
+			v98 = v90;
 		}
-		final boolean v145 = (v131 < 0);
-		String v146 = "";
-		if (v145) {
-			v146 = "-";
+		final boolean v104 = (v90 < 0);
+		String v105 = "";
+		if (v104) {
+			v105 = "-";
 		} else {
-			v146 = "";
+			v105 = "";
 		}
-		final long v152 = (v139 / 100);
-		int v156 = 0;
-		long v157 = v152;
-		String v158 = "";
-		for (;; v156 = (v156 + 1)) {
-			final boolean v160 = (v156 < 19);
-			final boolean v161 = (v160 && ((v156 < 1) || (v157 > 0)));
-			if (v161) {
-				final long v177 = (v157 / 10);
-				final long v179 = (v157 % 10);
-				final long v181 = (48 + v179);
-				final String v182 = (new String(Character.toChars((int) v181)));
-				final String v183 = (v182.concat(v158));
-				v157 = v177;
-				v158 = v183;
+		final long v111 = (v98 / 100);
+		final String v112 = (Long.toString(v111));
+		final String v113 = (v105.concat(v112));
+		final String v115 = (v113.concat("."));
+		final long v117 = (v98 % 100);
+		int v121 = 0;
+		long v122 = v117;
+		String v123 = "";
+		for (;; v121 = (v121 + 1)) {
+			final boolean v125 = (v121 < 2);
+			if (v125) {
+				final long v130 = (v122 / 10);
+				final long v132 = (v122 % 10);
+				final long v134 = (48 + v132);
+				final String v135 = (new String(Character.toChars((int) v134)));
+				final String v136 = (v135.concat(v123));
+				v122 = v130;
+				v123 = v136;
 				continue;
 			}
 			break;
 		}
-		final String v184 = (v146.concat(v158));
-		final String v186 = (v184.concat("."));
-		final long v188 = (v139 % 100);
-		int v192 = 0;
-		long v193 = v188;
-		String v194 = "";
-		for (;; v192 = (v192 + 1)) {
-			final boolean v196 = (v192 < 19);
-			final boolean v197 = (v196 && ((v192 < 2) || (v193 > 0)));
-			if (v197) {
-				final long v213 = (v193 / 10);
-				final long v215 = (v193 % 10);
-				final long v217 = (48 + v215);
-				final String v218 = (new String(Character.toChars((int) v217)));
-				final String v219 = (v218.concat(v194));
-				v193 = v213;
-				v194 = v219;
-				continue;
-			}
-			break;
+		final String v138 = (v115.concat(v123));
+		final String v140 = ("cash  ".concat(v138));
+		final String v142 = (v140.concat("\n"));
+		final byte[] v143 = (v142.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		final java.io.PrintStream v144 = (java.lang.System.out);
+		final int v145 = v143.length;
+		v144.write(v143, 0, v145);
+		v144.flush();
+		final long v150 = (v6 % 100);
+		final long v151 = (v6 - v150);
+		final long v153 = (v6 % 100);
+		final long v155 = (v151 / 500);
+		final boolean v157 = (v155 > 0);
+		if (v157) {
+			final String v159 = (Long.toString(v155));
+			final String v161 = (v159.concat(" x "));
+			final String v163 = (v161.concat("5.00"));
+			final String v165 = (v163.concat("\n"));
+			final byte[] v166 = (v165.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v167 = (java.lang.System.out);
+			final int v168 = v166.length;
+			v167.write(v166, 0, v168);
+			v167.flush();
 		}
-		final String v220 = (v186.concat(v194));
-		final String v222 = ("cash  ".concat(v220));
-		final String v224 = (v222.concat("\n"));
-		final byte[] v225 = (v224.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		final java.io.PrintStream v226 = (java.lang.System.out);
-		final int v227 = v225.length;
-		v226.write(v225, 0, v227);
-		v226.flush();
-		final long v232 = (v6 % 100);
-		final long v233 = (v6 - v232);
-		final long v235 = (v6 % 100);
-		final long v237 = (v233 / 500);
-		final boolean v239 = (v237 > 0);
-		if (v239) {
-			final String v241 = (Long.toString(v237));
-			final String v243 = (v241.concat(" x "));
-			final String v245 = (v243.concat("5.00"));
-			final String v247 = (v245.concat("\n"));
-			final byte[] v248 = (v247.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v249 = (java.lang.System.out);
-			final int v250 = v248.length;
-			v249.write(v248, 0, v250);
-			v249.flush();
+		final long v174 = (v151 % 500);
+		final long v176 = (v174 / 200);
+		final boolean v178 = (v176 > 0);
+		if (v178) {
+			final String v180 = (Long.toString(v176));
+			final String v182 = (v180.concat(" x "));
+			final String v184 = (v182.concat("2.00"));
+			final String v186 = (v184.concat("\n"));
+			final byte[] v187 = (v186.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v188 = (java.lang.System.out);
+			final int v189 = v187.length;
+			v188.write(v187, 0, v189);
+			v188.flush();
 		}
-		final long v256 = (v233 % 500);
-		final long v258 = (v256 / 200);
-		final boolean v260 = (v258 > 0);
-		if (v260) {
-			final String v262 = (Long.toString(v258));
-			final String v264 = (v262.concat(" x "));
-			final String v266 = (v264.concat("2.00"));
-			final String v268 = (v266.concat("\n"));
-			final byte[] v269 = (v268.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v270 = (java.lang.System.out);
-			final int v271 = v269.length;
-			v270.write(v269, 0, v271);
-			v270.flush();
+		final long v195 = (v151 % 500);
+		final long v197 = (v195 % 200);
+		final long v199 = (v197 / 100);
+		final boolean v201 = (v199 > 0);
+		if (v201) {
+			final String v203 = (Long.toString(v199));
+			final String v205 = (v203.concat(" x "));
+			final String v207 = (v205.concat("1.00"));
+			final String v209 = (v207.concat("\n"));
+			final byte[] v210 = (v209.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v211 = (java.lang.System.out);
+			final int v212 = v210.length;
+			v211.write(v210, 0, v212);
+			v211.flush();
 		}
-		final long v277 = (v233 % 500);
-		final long v279 = (v277 % 200);
-		final long v281 = (v279 / 100);
-		final boolean v283 = (v281 > 0);
-		if (v283) {
-			final String v285 = (Long.toString(v281));
-			final String v287 = (v285.concat(" x "));
-			final String v289 = (v287.concat("1.00"));
-			final String v291 = (v289.concat("\n"));
-			final byte[] v292 = (v291.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v293 = (java.lang.System.out);
-			final int v294 = v292.length;
-			v293.write(v292, 0, v294);
-			v293.flush();
+		final long v218 = (v153 / 50);
+		final boolean v220 = (v218 > 0);
+		if (v220) {
+			final String v222 = (Long.toString(v218));
+			final String v224 = (v222.concat(" x "));
+			final String v226 = (v224.concat("0.50"));
+			final String v228 = (v226.concat("\n"));
+			final byte[] v229 = (v228.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v230 = (java.lang.System.out);
+			final int v231 = v229.length;
+			v230.write(v229, 0, v231);
+			v230.flush();
 		}
-		final long v300 = (v235 / 50);
-		final boolean v302 = (v300 > 0);
-		if (v302) {
-			final String v304 = (Long.toString(v300));
-			final String v306 = (v304.concat(" x "));
-			final String v308 = (v306.concat("0.50"));
-			final String v310 = (v308.concat("\n"));
-			final byte[] v311 = (v310.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v312 = (java.lang.System.out);
-			final int v313 = v311.length;
-			v312.write(v311, 0, v313);
-			v312.flush();
+		final long v237 = (v153 % 50);
+		final long v239 = (v237 / 20);
+		final boolean v241 = (v239 > 0);
+		if (v241) {
+			final String v243 = (Long.toString(v239));
+			final String v245 = (v243.concat(" x "));
+			final String v247 = (v245.concat("0.20"));
+			final String v249 = (v247.concat("\n"));
+			final byte[] v250 = (v249.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v251 = (java.lang.System.out);
+			final int v252 = v250.length;
+			v251.write(v250, 0, v252);
+			v251.flush();
 		}
-		final long v319 = (v235 % 50);
-		final long v321 = (v319 / 20);
-		final boolean v323 = (v321 > 0);
-		if (v323) {
-			final String v325 = (Long.toString(v321));
-			final String v327 = (v325.concat(" x "));
-			final String v329 = (v327.concat("0.20"));
-			final String v331 = (v329.concat("\n"));
-			final byte[] v332 = (v331.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v333 = (java.lang.System.out);
-			final int v334 = v332.length;
-			v333.write(v332, 0, v334);
-			v333.flush();
+		final long v258 = (v153 % 50);
+		final long v260 = (v258 % 20);
+		final long v262 = (v260 / 10);
+		final boolean v264 = (v262 > 0);
+		if (v264) {
+			final String v266 = (Long.toString(v262));
+			final String v268 = (v266.concat(" x "));
+			final String v270 = (v268.concat("0.10"));
+			final String v272 = (v270.concat("\n"));
+			final byte[] v273 = (v272.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v274 = (java.lang.System.out);
+			final int v275 = v273.length;
+			v274.write(v273, 0, v275);
+			v274.flush();
 		}
-		final long v340 = (v235 % 50);
-		final long v342 = (v340 % 20);
-		final long v344 = (v342 / 10);
-		final boolean v346 = (v344 > 0);
-		if (v346) {
-			final String v348 = (Long.toString(v344));
-			final String v350 = (v348.concat(" x "));
-			final String v352 = (v350.concat("0.10"));
-			final String v354 = (v352.concat("\n"));
-			final byte[] v355 = (v354.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v356 = (java.lang.System.out);
-			final int v357 = v355.length;
-			v356.write(v355, 0, v357);
-			v356.flush();
-		}
-		final long v363 = (v235 % 50);
-		final long v365 = (v363 % 20);
-		final long v367 = (v365 % 10);
-		final long v369 = (v367 / 5);
-		final boolean v371 = (v369 > 0);
-		if (v371) {
-			final String v373 = (Long.toString(v369));
-			final String v375 = (v373.concat(" x "));
-			final String v377 = (v375.concat("0.05"));
-			final String v379 = (v377.concat("\n"));
-			final byte[] v380 = (v379.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-			final java.io.PrintStream v381 = (java.lang.System.out);
-			final int v382 = v380.length;
-			v381.write(v380, 0, v382);
-			v381.flush();
+		final long v281 = (v153 % 50);
+		final long v283 = (v281 % 20);
+		final long v285 = (v283 % 10);
+		final long v287 = (v285 / 5);
+		final boolean v289 = (v287 > 0);
+		if (v289) {
+			final String v291 = (Long.toString(v287));
+			final String v293 = (v291.concat(" x "));
+			final String v295 = (v293.concat("0.05"));
+			final String v297 = (v295.concat("\n"));
+			final byte[] v298 = (v297.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+			final java.io.PrintStream v299 = (java.lang.System.out);
+			final int v300 = v298.length;
+			v299.write(v298, 0, v300);
+			v299.flush();
 		}
 		return;
 	}

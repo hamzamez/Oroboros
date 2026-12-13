@@ -195,7 +195,7 @@ func rounded(set, mode string, x Val) (Val, bool) {
 
 // foldStr is the free monoid's (strings.md): `++` of two constants their concatenation, `string_of` of a constant scalar its
 // generator, inside its domain [0, D7FF] ∪ [E000, 10FFFF]; outside it the code's `where` decides as before.
-func foldStr(name string, as []Val) (Val, bool) {
+func (e *ev) foldStr(name string, as []Val) (Val, bool) {
 	if PlantRationalUnfolded {
 		return nil, false
 	}
@@ -219,9 +219,18 @@ func foldStr(name string, as []Val) (Val, bool) {
 				return lit{core.Str(string(rune(n)))}, true
 			}
 		}
+	// ℤ's NUMERAL IS ONE TEXT ON EVERY TARGET (ADR 0095, 0235), so a constant's is a constant: `num.decimal(1 ÷ 8, 2)` is "0.12". One past the target's word asks for the integers
+	// above it, which what else reads the constant then has, so it is left to the code.
+	case name == "decimal" && len(as) == 1 && !PlantNumeralAtRunTime:
+		if n, ok := intOf(as[0]); ok && n.IsInt64() && n.Int64() >= e.tg.Word.Lo && n.Int64() <= e.tg.Word.Hi {
+			return lit{core.Str(n.String())}, true
+		}
 	}
 	return nil, false
 }
+
+// PlantNumeralAtRunTime leaves every constant's numeral to the code (TestAConstantsNumeralIsAConstant).
+var PlantNumeralAtRunTime bool
 
 // foldedOf records that the constant v is what the term src, as the program wrote it, folded to.
 func (e *ev) foldedOf(v Val, src *core.Term) Val {

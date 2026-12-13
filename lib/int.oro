@@ -1,0 +1,17 @@
+// ℤ's OWN FUNCTIONS, BY THEIR PATH (ADR 0235).
+//
+// decimal writes an integer in base 10: "-" and the digits of its magnitude, none of them a leading zero, "0" for 0. It is
+// a bijection of ℤ onto those numerals, so no two integers print alike, and it is defined at every size.
+//
+// It is a function over the language and no part of it: /, % and ++ define it (Knuth, TAOCP vol. 2 §4.4, method 1a),
+// and a target writes it as its host does, by how the integer is held (ADR 0147). A program calls it with no `use`, as
+// `decimal`, the one name open to every module; a module that defines a `decimal` of its own, as num does, calls this
+// one by its path.
+use int/text as t
+
+pub fn decimal(n ∈ Int) (String) { t.numeral(n) }
+
+// where the name is still the one every module is given
+module text {
+    pub fn numeral(n ∈ Int) (String) { decimal(n) }
+}

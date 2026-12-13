@@ -716,6 +716,34 @@ func (e *ev) inDomain(t, i Val, what string) {
 		esc+", and %s does not follow", esc+", and %s is false here")
 }
 
+// hostsOwn refuses a number, a text, a truth value or a tuple of the language at a set of the host's own (`big.Rat`, `time.Time`), whose values only the host makes, unless
+// the target says the language's are among them (`axiom String ⊆ bytestring`). It had reached the IR's verifier, in its words: W5, `%0 is int 7 7 and flows into`.
+func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
+	_, _, host := e.tg.HostDiagonal(ty)
+	if !host || PlantHostsOwnUnsaid || e.tg.IsEmptyInterface(ty) || e.tagOf(a) != "" {
+		return
+	}
+	if _, given := e.hostGiven(a); given {
+		return
+	}
+	sort := e.sortOf(a)
+	is := map[string]string{"int": "Int", "string": "String", "bool": "Bool", "num": "N", "tuple": "a tuple", "table": "a table"}[sort]
+	of := sort // its type, by the relation the verifier asks (W5), so nothing it takes is refused here
+	switch sort {
+	case "num":
+		of = core.F64Name
+	case "table":
+		of = e.tableType(e.read(a))
+	}
+	if is == "" || of == "" || sort != "tuple" && e.tg.Agrees(of, ty) {
+		return
+	}
+	e.refuse("in argument %d of %s: %s is %s, but %s is required here, whose values only the host's functions make", i+1, core.ShowName(name), e.nameOf(a), is, core.ShowSet(ty))
+}
+
+// PlantHostsOwnUnsaid leaves such an argument to the IR's verifier (TestAnIntegerOfAnySizeIsAnInteger).
+var PlantHostsOwnUnsaid bool
+
 // PlantDomainUnsaid says an index's or a store's domain by its formula alone, `a store requires false` (TestAStoreIsDefinedOnItsTablesDomain).
 var PlantDomainUnsaid bool
 
@@ -730,6 +758,7 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		}
 		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
 			e.fits(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
+			e.hostsOwn(a, ty, i, name)
 			// A HOST'S STRING IS THE HOST'S (ADR 0030): go.bytestring is entered as a String only by its decode, go.text, so where
 			// the language's String is wanted a host's is another set, where it reached the IR's verifier (W5, `strings.Repeat`
 			// given to ++). PlantHostStringTaken takes it so again.

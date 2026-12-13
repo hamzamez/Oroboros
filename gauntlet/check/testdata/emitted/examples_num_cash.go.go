@@ -8,22 +8,10 @@ import "strconv"
 func GenMain() {
 	fmt.Println("total 28.08")
 	fmt.Println("cash  28.10")
-	v7 := (strconv.Itoa(5))
-	v9 := (v7 + " x ")
-	v11 := (v9 + "5.00")
-	fmt.Println(v11)
-	v15 := (strconv.Itoa(1))
-	v17 := (v15 + " x ")
-	v19 := (v17 + "2.00")
-	fmt.Println(v19)
-	v23 := (strconv.Itoa(1))
-	v25 := (v23 + " x ")
-	v27 := (v25 + "1.00")
-	fmt.Println(v27)
-	v31 := (strconv.Itoa(1))
-	v33 := (v31 + " x ")
-	v35 := (v33 + "0.10")
-	fmt.Println(v35)
+	fmt.Println("5 x 5.00")
+	fmt.Println("1 x 2.00")
+	fmt.Println("1 x 1.00")
+	fmt.Println("1 x 0.10")
 	return 
 }
 
@@ -58,106 +46,86 @@ func GenReceipt(v0 int) {
 	} else {
 		v34 = ""
 	}
-	var v44 int = 0
-	var v45 int = (v27 / 100)
-	var v46 string = ""
-	for ; ; v44 = (v44 + 1) {
-		if ((v44 < 19) && ((v44 < 1) || (v45 > 0))) {
-			v45, v46 = (v45 / 10), ((string(rune((48 + (v45 % 10))))) + v46)
+	var v50 int = 0
+	var v51 int = (v27 % 100)
+	var v52 string = ""
+	for ; ; v50 = (v50 + 1) {
+		if (v50 < 2) {
+			v51, v52 = (v51 / 10), ((string(rune((48 + (v51 % 10))))) + v52)
 			continue
 		}
 		break
 	}
-	var v80 int = 0
-	var v81 int = (v27 % 100)
-	var v82 string = ""
-	for ; ; v80 = (v80 + 1) {
-		if ((v80 < 19) && ((v80 < 2) || (v81 > 0))) {
-			v81, v82 = (v81 / 10), ((string(rune((48 + (v81 % 10))))) + v82)
-			continue
-		}
-		break
-	}
-	fmt.Println(("total " + (((v34 + v46) + ".") + v82)))
-	v115 := (v6 * 100)
-	v117 := (v115 % 100)
-	v119 := ((v115 - v117) / 100)
-	v122 := (v117 * 2)
-	v124 := (v122 == 100)
-	var v125 int
-	if (v122 > 100) {
-		v125 = (v119 + 1)
+	fmt.Println(("total " + (((v34 + (strconv.Itoa((v27 / 100)))) + ".") + v52)))
+	v74 := (v6 * 100)
+	v76 := (v74 % 100)
+	v78 := ((v74 - v76) / 100)
+	v81 := (v76 * 2)
+	v83 := (v81 == 100)
+	var v84 int
+	if (v81 > 100) {
+		v84 = (v78 + 1)
 	} else {
-		var v127 int
-		if v124 {
-			v127 = (v119 + (v119 & 1))
+		var v86 int
+		if v83 {
+			v86 = (v78 + (v78 & 1))
 		} else {
-			v127 = v119
+			v86 = v78
 		}
-		v125 = v127
+		v84 = v86
 	}
-	var v133 int
-	if (v125 < 0) {
-		v133 = (0 - v125)
+	var v92 int
+	if (v84 < 0) {
+		v92 = (0 - v84)
 	} else {
-		v133 = v125
+		v92 = v84
 	}
-	var v140 string
-	if (v125 < 0) {
-		v140 = "-"
+	var v99 string
+	if (v84 < 0) {
+		v99 = "-"
 	} else {
-		v140 = ""
+		v99 = ""
 	}
-	var v150 int = 0
-	var v151 int = (v133 / 100)
-	var v152 string = ""
-	for ; ; v150 = (v150 + 1) {
-		if ((v150 < 19) && ((v150 < 1) || (v151 > 0))) {
-			v151, v152 = (v151 / 10), ((string(rune((48 + (v151 % 10))))) + v152)
+	var v115 int = 0
+	var v116 int = (v92 % 100)
+	var v117 string = ""
+	for ; ; v115 = (v115 + 1) {
+		if (v115 < 2) {
+			v116, v117 = (v116 / 10), ((string(rune((48 + (v116 % 10))))) + v117)
 			continue
 		}
 		break
 	}
-	var v186 int = 0
-	var v187 int = (v133 % 100)
-	var v188 string = ""
-	for ; ; v186 = (v186 + 1) {
-		if ((v186 < 19) && ((v186 < 2) || (v187 > 0))) {
-			v187, v188 = (v187 / 10), ((string(rune((48 + (v187 % 10))))) + v188)
-			continue
-		}
-		break
+	fmt.Println(("cash  " + (((v99 + (strconv.Itoa((v92 / 100)))) + ".") + v117)))
+	v139 := (v6 - (v6 % 100))
+	v141 := (v6 % 100)
+	v143 := (v139 / 500)
+	if (v143 > 0) {
+		fmt.Println((((strconv.Itoa(v143)) + " x ") + "5.00"))
 	}
-	fmt.Println(("cash  " + (((v140 + v152) + ".") + v188)))
-	v221 := (v6 - (v6 % 100))
-	v223 := (v6 % 100)
-	v225 := (v221 / 500)
-	if (v225 > 0) {
-		fmt.Println((((strconv.Itoa(v225)) + " x ") + "5.00"))
+	v158 := ((v139 % 500) / 200)
+	if (v158 > 0) {
+		fmt.Println((((strconv.Itoa(v158)) + " x ") + "2.00"))
 	}
-	v240 := ((v221 % 500) / 200)
-	if (v240 > 0) {
-		fmt.Println((((strconv.Itoa(v240)) + " x ") + "2.00"))
+	v175 := (((v139 % 500) % 200) / 100)
+	if (v175 > 0) {
+		fmt.Println((((strconv.Itoa(v175)) + " x ") + "1.00"))
 	}
-	v257 := (((v221 % 500) % 200) / 100)
-	if (v257 > 0) {
-		fmt.Println((((strconv.Itoa(v257)) + " x ") + "1.00"))
+	v188 := (v141 / 50)
+	if (v188 > 0) {
+		fmt.Println((((strconv.Itoa(v188)) + " x ") + "0.50"))
 	}
-	v270 := (v223 / 50)
-	if (v270 > 0) {
-		fmt.Println((((strconv.Itoa(v270)) + " x ") + "0.50"))
+	v203 := ((v141 % 50) / 20)
+	if (v203 > 0) {
+		fmt.Println((((strconv.Itoa(v203)) + " x ") + "0.20"))
 	}
-	v285 := ((v223 % 50) / 20)
-	if (v285 > 0) {
-		fmt.Println((((strconv.Itoa(v285)) + " x ") + "0.20"))
+	v220 := (((v141 % 50) % 20) / 10)
+	if (v220 > 0) {
+		fmt.Println((((strconv.Itoa(v220)) + " x ") + "0.10"))
 	}
-	v302 := (((v223 % 50) % 20) / 10)
-	if (v302 > 0) {
-		fmt.Println((((strconv.Itoa(v302)) + " x ") + "0.10"))
-	}
-	v321 := ((((v223 % 50) % 20) % 10) / 5)
-	if (v321 > 0) {
-		fmt.Println((((strconv.Itoa(v321)) + " x ") + "0.05"))
+	v239 := ((((v141 % 50) % 20) % 10) / 5)
+	if (v239 > 0) {
+		fmt.Println((((strconv.Itoa(v239)) + " x ") + "0.05"))
 	}
 	return 
 }

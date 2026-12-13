@@ -4,11 +4,9 @@ package gauntlet
 
 import "fmt"
 import "math/big"
-import "strconv"
 
 func GenMain() int {
-	v1 := (strconv.Itoa(121))
-	fmt.Println(v1)
+	fmt.Println("121")
 	return 121
 }
 

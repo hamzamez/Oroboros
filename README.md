@@ -204,6 +204,15 @@ The Go packages go on between them, each by a program that states the package's 
 6. ~~A test of an integer of any size makes it a machine word in the arm it guards~~ done 2026-12-13 ([ADR 0234](docs/decisions/0234-a-test-narrows-how-a-value-is-held.md)): `examples/map/hailstone.oro`.
 7. More Go packages.
 
+**Next, set 2026-12-13**, each by a famous program:
+
+1. ~~An integer's text by a name of its own, `int.decimal`, and prices of any size~~ done 2026-12-13 ([ADR 0235](docs/decisions/0235-decimal-is-the-integers-own-function-by-its-path.md)).
+2. On Windows, a text built piece by piece in a loop is freed as it goes.
+3. A sort that keeps equal elements in order: radix sort, as punched-card machines did it.
+4. An assessment.
+5. Faster integers of any size on Windows: the digits of π.
+6. A map holding integers of any size.
+
 ## Try it
 
 You need Go 1.26 or newer. For the other platforms:

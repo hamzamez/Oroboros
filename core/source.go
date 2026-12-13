@@ -50,6 +50,25 @@ func ReadModule(text, file, module string) ([]Form, error) {
 	return FormsOf(decls)
 }
 
+// ReadCompiled reads the file a driver is given. A library file compiled directly is the module it is to a program that uses it, so its blocks are its children there too, P/X (ADR
+// 0166): named X alone, the file that says `use P/X` was read a second time beside itself.
+func ReadCompiled(text, file string, libraries []string) ([]Form, error) {
+	path := ModulePath(file, libraries)
+	forms, err := ReadModule(text, file, path)
+	if err != nil || path == "" || PlantEntryBlocksAbsolute {
+		return forms, err
+	}
+	for i, f := range forms {
+		if f.Kind == "module" && f.Name != "" && f.Name != path {
+			forms[i].Name = path + "/" + f.Name
+		}
+	}
+	return forms, nil
+}
+
+// PlantEntryBlocksAbsolute names a compiled library's blocks by their own names alone (TestALibraryFilesBlockClosesIntoIt).
+var PlantEntryBlocksAbsolute bool
+
 // ReadTargetSource reads a target file or a fragment: the model's forms, in a
 // `(target T …)` wrapper when target names the model whose directory or file
 // it is (ADR 0064 item 9: the target is its directory), as the target loader

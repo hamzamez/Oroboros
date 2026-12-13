@@ -54,7 +54,7 @@ normal form's parameter (ADR 0002). Those are the shared part by the author's in
    that holds the name and on one that does not.
 4. **`decimal` is a prelude name.** A program may call it undefined; its own definition shadows it in
    its module, and a library's calls keep the language's. It stays out of Σ_L: no reader writes it,
-   and `num.decimal` has always shadowed it this way.
+   and `num.decimal` has always shadowed it this way. Its path, for a module that does, is `int.decimal` (ADR 0235).
 5. **`LoadWithDefs` takes the target's theory, not its library alone**, so no caller can load a
    program for a target and forget R_T. `PlantRealizationCaptures` is the fault, and under it
    `big_of(5)` prints 5 again.

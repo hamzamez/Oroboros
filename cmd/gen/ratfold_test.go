@@ -29,8 +29,9 @@ func TestAConstantOfQIsItsValue(t *testing.T) {
 	}
 	var got []string
 	for _, l := range strings.Split(out, "\n") {
-		if i := strings.Index(l, "strconv.Itoa("); i >= 0 {
-			got = append(got, strings.TrimSuffix(strings.TrimSpace(l[i+len("strconv.Itoa("):]), "))"))
+		// an integer's numeral is a constant too (ADR 0235)
+		if i := strings.Index(l, `fmt.Println("`); i >= 0 && !strings.Contains(l, "0.12") {
+			got = append(got, strings.TrimSuffix(strings.TrimSpace(l[i+len(`fmt.Println("`):]), `")`))
 		}
 	}
 	if want := "-2 -3 -3 -2 -2 -3 3"; strings.Join(got, " ") != want || !strings.Contains(out, `fmt.Println("0.12 0.38")`) || strings.Contains(out, "for ") {

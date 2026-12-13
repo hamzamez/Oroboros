@@ -406,10 +406,8 @@ written. Here is everything that is left of the program above:
 <!-- gen go docs/book/code/state/closure.oro -->
 ```go
 func StateMain() int {
-    v1 := (strconv.Itoa(1))
-    fmt.Println(v1)
-    v5 := (strconv.Itoa(3))
-    fmt.Println(v5)
+    fmt.Println("1")
+    fmt.Println("3")
     return 3
 }
 ```

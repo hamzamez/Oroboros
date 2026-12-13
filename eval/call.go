@@ -799,7 +799,7 @@ func (e *ev) prim(name string, as []Val) Val {
 	fv, ok := fold(name, as)
 	if !ok {
 		if fv, ok = foldRat(name, as); !ok {
-			fv, ok = foldStr(name, as)
+			fv, ok = e.foldStr(name, as)
 		}
 		if ok {
 			fv = e.foldedOf(fv, e.said_(name, as))

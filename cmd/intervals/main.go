@@ -54,7 +54,7 @@ func run(targetDir, src, target, path string, verbose bool) error {
 	if err != nil {
 		return err
 	}
-	forms, err := core.ReadModule(string(text), src, core.ModulePath(src, filepath.SplitList(path)))
+	forms, err := core.ReadCompiled(string(text), src, filepath.SplitList(path))
 	if err != nil {
 		return err
 	}

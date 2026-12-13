@@ -763,6 +763,33 @@ func (a *intervals) cells(t, v V, f fact) iv {
 	return a.signedOr(f.el, a.f.Types[t])
 }
 
+// entries is what a literal table t may hold at an index in i: t(i) ∈ hull t([a, b]) for i ∈ [a, b], where the whole table's hull is the image of all its indices (α of a
+// composite is below the composite of the αs). At a known index it is that entry: a power of ten read from its table at 0 was known as 1..10^18 where an inlined definition is a
+// block and its argument a value, and a product by it left the words (intdecimal-2026-12-13). ⊤ where t is no literal, or is a place, whose entries a store may have changed, and past 64 indices.
+func (a *intervals) entries(t V, i iv) iv {
+	t = a.pl(t)
+	d := a.def[t]
+	if d == nil || d.Op != OArray || len(d.Res) != 1 || d.Res[0] != t || !strings.HasPrefix(a.f.Types[t], "array ") || PlantEntryIsTheTables {
+		return ivTop
+	}
+	i = meetIV(i, rangeIV(0, int64(len(d.Args))-1))
+	if i.bot || !i.finite() {
+		return ivTop
+	}
+	lo, hi := i.lo.big().Int64(), i.hi.big().Int64()
+	if hi-lo > 64 {
+		return ivTop
+	}
+	out := ivBot
+	for _, v := range d.Args[lo : hi+1] {
+		out = joinIV(out, a.cells(t, v, a.fs[v]))
+	}
+	return out
+}
+
+// PlantEntryIsTheTables knows a read of a literal table at a known index by the whole table's range (TestAReadOfALiteralTableIsItsEntries).
+var PlantEntryIsTheTables bool
+
 // signedOr is x where it lies in the signed word, and no fact where it does not: an element in the unsigned word or past it is held by its
 // table's class (words.go, ztable.go), which reads one level. Where the rows' own type says the unsigned word, as a numeral's digits' does
 // (K(ℕ*), ADR 0106), every row is held so and the range is a fact: a table of numerals' digits (ADR 0189 item 6). PlantRowDigitsUnread.
@@ -1209,7 +1236,7 @@ func (a *intervals) stmt(s *Stmt) {
 		case t.hasEl && holdsTables(a.tg, a.f, s.Args[0]) && !PlantInnerRangeUnread:
 			one(fact{v: ivTop, hasLn: true, ln: rangeIV(0, a.maxLen), hasEl: true, el: t.el}) // the inner table, its integers the whole's
 		case t.hasEl:
-			one(fact{v: t.el})
+			one(fact{v: meetIV(t.el, a.entries(s.Args[0], args[1].v))})
 		default:
 			one(topFact)
 		}

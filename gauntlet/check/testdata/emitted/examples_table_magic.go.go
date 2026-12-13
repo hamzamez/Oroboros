@@ -3,13 +3,10 @@
 package gauntlet
 
 import "fmt"
-import "strconv"
 
 func GenMain() int {
-	v1 := (strconv.Itoa(8))
-	fmt.Println(v1)
-	v5 := (strconv.Itoa(9))
-	fmt.Println(v5)
+	fmt.Println("8")
+	fmt.Println("9")
 	return 9
 }
 

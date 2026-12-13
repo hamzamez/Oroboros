@@ -4,6 +4,7 @@ package gauntlet
 
 import "fmt"
 import "os"
+import "strconv"
 import "unicode/utf8"
 
 func GenMain() int {
@@ -89,187 +90,157 @@ func GenMain() int {
 							} else {
 								v99 = ""
 							}
-							var v109 int = 0
-							var v110 int = (v92 / 100)
-							var v111 string = ""
-							for ; ; v109 = (v109 + 1) {
-								if ((v109 < 19) && ((v109 < 1) || (v110 > 0))) {
-									v110, v111 = (v110 / 10), ((string(rune((48 + (v110 % 10))))) + v111)
+							var v115 int = 0
+							var v116 int = (v92 % 100)
+							var v117 string = ""
+							for ; ; v115 = (v115 + 1) {
+								if (v115 < 2) {
+									v116, v117 = (v116 / 10), ((string(rune((48 + (v116 % 10))))) + v117)
 									continue
 								}
 								break
 							}
-							var v145 int = 0
-							var v146 int = (v92 % 100)
-							var v147 string = ""
-							for ; ; v145 = (v145 + 1) {
-								if ((v145 < 19) && ((v145 < 2) || (v146 > 0))) {
-									v146, v147 = (v146 / 10), ((string(rune((48 + (v146 % 10))))) + v147)
-									continue
-								}
-								break
-							}
-							fmt.Println(("subtotal " + (((v99 + v111) + ".") + v147)))
-							v179 := (v66 * 100)
-							v181 := (v179 % 100)
-							v183 := ((v179 - v181) / 100)
-							v186 := (v181 * 2)
-							v188 := (v186 == 100)
-							var v189 int
-							if (v186 > 100) {
-								v189 = (v183 + 1)
+							fmt.Println(("subtotal " + (((v99 + (strconv.Itoa((v92 / 100)))) + ".") + v117)))
+							v138 := (v66 * 100)
+							v140 := (v138 % 100)
+							v142 := ((v138 - v140) / 100)
+							v145 := (v140 * 2)
+							v147 := (v145 == 100)
+							var v148 int
+							if (v145 > 100) {
+								v148 = (v142 + 1)
 							} else {
-								var v191 int
-								if v188 {
-									v191 = (v183 + (v183 & 1))
+								var v150 int
+								if v147 {
+									v150 = (v142 + (v142 & 1))
 								} else {
-									v191 = v183
+									v150 = v142
 								}
-								v189 = v191
+								v148 = v150
 							}
-							var v197 int
-							if (v189 < 0) {
-								v197 = (0 - v189)
+							var v156 int
+							if (v148 < 0) {
+								v156 = (0 - v148)
 							} else {
-								v197 = v189
+								v156 = v148
 							}
-							var v204 string
-							if (v189 < 0) {
-								v204 = "-"
+							var v163 string
+							if (v148 < 0) {
+								v163 = "-"
 							} else {
-								v204 = ""
+								v163 = ""
 							}
-							var v214 int = 0
-							var v215 int = (v197 / 100)
-							var v216 string = ""
-							for ; ; v214 = (v214 + 1) {
-								if ((v214 < 19) && ((v214 < 1) || (v215 > 0))) {
-									v215, v216 = (v215 / 10), ((string(rune((48 + (v215 % 10))))) + v216)
+							var v179 int = 0
+							var v180 int = (v156 % 100)
+							var v181 string = ""
+							for ; ; v179 = (v179 + 1) {
+								if (v179 < 2) {
+									v180, v181 = (v180 / 10), ((string(rune((48 + (v180 % 10))))) + v181)
 									continue
 								}
 								break
 							}
-							var v250 int = 0
-							var v251 int = (v197 % 100)
-							var v252 string = ""
-							for ; ; v250 = (v250 + 1) {
-								if ((v250 < 19) && ((v250 < 2) || (v251 > 0))) {
-									v251, v252 = (v251 / 10), ((string(rune((48 + (v251 % 10))))) + v252)
-									continue
-								}
-								break
-							}
-							fmt.Println(("tax      " + (((v204 + v216) + ".") + v252)))
-							v285 := ((v48 + v66) * 100)
-							v287 := (v285 % 100)
-							v289 := ((v285 - v287) / 100)
-							v292 := (v287 * 2)
-							v294 := (v292 == 100)
-							var v295 int
-							if (v292 > 100) {
-								v295 = (v289 + 1)
+							fmt.Println(("tax      " + (((v163 + (strconv.Itoa((v156 / 100)))) + ".") + v181)))
+							v203 := ((v48 + v66) * 100)
+							v205 := (v203 % 100)
+							v207 := ((v203 - v205) / 100)
+							v210 := (v205 * 2)
+							v212 := (v210 == 100)
+							var v213 int
+							if (v210 > 100) {
+								v213 = (v207 + 1)
 							} else {
-								var v297 int
-								if v294 {
-									v297 = (v289 + (v289 & 1))
+								var v215 int
+								if v212 {
+									v215 = (v207 + (v207 & 1))
 								} else {
-									v297 = v289
+									v215 = v207
 								}
-								v295 = v297
+								v213 = v215
 							}
-							var v303 int
-							if (v295 < 0) {
-								v303 = (0 - v295)
+							var v221 int
+							if (v213 < 0) {
+								v221 = (0 - v213)
 							} else {
-								v303 = v295
+								v221 = v213
 							}
-							var v310 string
-							if (v295 < 0) {
-								v310 = "-"
+							var v228 string
+							if (v213 < 0) {
+								v228 = "-"
 							} else {
-								v310 = ""
+								v228 = ""
 							}
-							var v320 int = 0
-							var v321 int = (v303 / 100)
-							var v322 string = ""
-							for ; ; v320 = (v320 + 1) {
-								if ((v320 < 19) && ((v320 < 1) || (v321 > 0))) {
-									v321, v322 = (v321 / 10), ((string(rune((48 + (v321 % 10))))) + v322)
+							var v244 int = 0
+							var v245 int = (v221 % 100)
+							var v246 string = ""
+							for ; ; v244 = (v244 + 1) {
+								if (v244 < 2) {
+									v245, v246 = (v245 / 10), ((string(rune((48 + (v245 % 10))))) + v246)
 									continue
 								}
 								break
 							}
-							var v356 int = 0
-							var v357 int = (v303 % 100)
-							var v358 string = ""
-							for ; ; v356 = (v356 + 1) {
-								if ((v356 < 19) && ((v356 < 2) || (v357 > 0))) {
-									v357, v358 = (v357 / 10), ((string(rune((48 + (v357 % 10))))) + v358)
-									continue
-								}
-								break
-							}
-							fmt.Println(("total    " + (((v310 + v322) + ".") + v358)))
+							fmt.Println(("total    " + (((v228 + (strconv.Itoa((v221 / 100)))) + ".") + v246)))
 						}
 						break
 					}
-					var v393 int
+					var v270 int
 					if (v42 < len(v17)) {
-						v393 = int(v17[v42])
+						v270 = int(v17[v42])
 					} else {
-						v393 = 10
+						v270 = 10
 					}
-					if (v393 == 10) {
-						var v415 int
+					if (v270 == 10) {
+						var v292 int
 						if ((v47 == 1) && (v48 < 1000000000000)) {
-							var v420 int
+							var v297 int
 							if (v44 == 2) {
-								v420 = v43
+								v297 = v43
 							} else {
-								var v427 int
+								var v304 int
 								if (v44 == 1) {
-									v427 = v43
+									v304 = v43
 								} else {
-									v427 = (v43 * 10)
+									v304 = (v43 * 10)
 								}
-								v420 = (v427 * 10)
+								v297 = (v304 * 10)
 							}
-							v415 = (v48 + (v420 * v46))
+							v292 = (v48 + (v297 * v46))
 						} else {
-							v415 = v48
+							v292 = v48
 						}
-						v43, v44, v45, v46, v47, v48, v49 = 0, 0, false, 0, 0, v415, (((v47 == 0) && (v43 > 0)) || v49)
+						v43, v44, v45, v46, v47, v48, v49 = 0, 0, false, 0, 0, v292, (((v47 == 0) && (v43 > 0)) || v49)
 						continue
 					}
-					if ((v393 == 32) && (v47 == 0)) {
+					if ((v270 == 32) && (v47 == 0)) {
 						v47 = 1
 						continue
 					}
-					if ((v393 == 46) && ((v47 == 0) && (!v45))) {
+					if ((v270 == 46) && ((v47 == 0) && (!v45))) {
 						v45 = true
 						continue
 					}
-					if (((v393 >= 48) && (v393 <= 57)) && ((v47 == 0) && ((v43 < 1000000) && (v44 < 2)))) {
-						var v531 int
+					if (((v270 >= 48) && (v270 <= 57)) && ((v47 == 0) && ((v43 < 1000000) && (v44 < 2)))) {
+						var v408 int
 						if v45 {
-							v531 = (v44 + 1)
+							v408 = (v44 + 1)
 						} else {
-							v531 = v44
+							v408 = v44
 						}
-						v43, v44 = ((v43 * 10) + (v393 - 48)), v531
+						v43, v44 = ((v43 * 10) + (v270 - 48)), v408
 						continue
 					}
-					if (((v393 >= 48) && (v393 <= 57)) && ((v47 == 1) && (v46 < 100))) {
-						v46 = ((v46 * 10) + (v393 - 48))
+					if (((v270 >= 48) && (v270 <= 57)) && ((v47 == 1) && (v46 < 100))) {
+						v46 = ((v46 * 10) + (v270 - 48))
 						continue
 					}
-					var v569 bool
-					if (v393 == 13) {
-						v569 = v49
+					var v446 bool
+					if (v270 == 13) {
+						v446 = v49
 					} else {
-						v569 = true
+						v446 = true
 					}
-					v49 = v569
+					v49 = v446
 					continue
 				}
 			}

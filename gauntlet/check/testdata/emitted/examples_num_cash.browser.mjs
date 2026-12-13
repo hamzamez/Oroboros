@@ -3,10 +3,10 @@
 export function genMain() {
 	console.log("total 28.08");
 	console.log("cash  28.10");
-	console.log((((String(5)) + " x ") + "5.00"));
-	console.log((((String(1)) + " x ") + "2.00"));
-	console.log((((String(1)) + " x ") + "1.00"));
-	console.log((((String(1)) + " x ") + "0.10"));
+	console.log("5 x 5.00");
+	console.log("1 x 2.00");
+	console.log("1 x 1.00");
+	console.log("1 x 0.10");
 	return;
 }
 
@@ -19,88 +19,66 @@ export function genReceipt(v0) {
 	const v18 = (v16 === 100);
 	const v19 = ((v16 > 100) ? (v13 + 1) : (v18 ? (v13 + ((v13 & 1))) : v13));
 	const v27 = ((v19 < 0) ? (0 - v19) : v19);
-	let v44 = 0;
-	let v45 = ((Math.trunc(v27 / 100) + 0));
-	let v46 = "";
-	for (;; v44 = (v44 + 1)) {
-		if (((v44 < 19) && ((v44 < 1) || (v45 > 0)))) {
-			v46 = ((String.fromCodePoint((48 + (((v45 % 10) + 0))))) + v46);
-			v45 = ((Math.trunc(v45 / 10) + 0));
+	let v50 = 0;
+	let v51 = (((v27 % 100) + 0));
+	let v52 = "";
+	for (;; v50 = (v50 + 1)) {
+		if ((v50 < 2)) {
+			v52 = ((String.fromCodePoint((48 + (((v51 % 10) + 0))))) + v52);
+			v51 = ((Math.trunc(v51 / 10) + 0));
 			continue;
 		}
 		break;
 	}
-	let v80 = 0;
-	let v81 = (((v27 % 100) + 0));
-	let v82 = "";
-	for (;; v80 = (v80 + 1)) {
-		if (((v80 < 19) && ((v80 < 2) || (v81 > 0)))) {
-			v82 = ((String.fromCodePoint((48 + (((v81 % 10) + 0))))) + v82);
-			v81 = ((Math.trunc(v81 / 10) + 0));
+	console.log(("total " + (((((v19 < 0) ? "-" : "") + (String(((Math.trunc(v27 / 100) + 0))))) + ".") + v52)));
+	const v73 = (v6 * 100);
+	const v75 = (((v73 % 100) + 0));
+	const v77 = ((Math.trunc((v73 - v75) / 100) + 0));
+	const v80 = (v75 * 2);
+	const v82 = (v80 === 100);
+	const v83 = ((v80 > 100) ? (v77 + 1) : (v82 ? (v77 + ((v77 & 1))) : v77));
+	const v91 = ((v83 < 0) ? (0 - v83) : v83);
+	let v114 = 0;
+	let v115 = (((v91 % 100) + 0));
+	let v116 = "";
+	for (;; v114 = (v114 + 1)) {
+		if ((v114 < 2)) {
+			v116 = ((String.fromCodePoint((48 + (((v115 % 10) + 0))))) + v116);
+			v115 = ((Math.trunc(v115 / 10) + 0));
 			continue;
 		}
 		break;
 	}
-	console.log(("total " + (((((v19 < 0) ? "-" : "") + v46) + ".") + v82)));
-	const v114 = (v6 * 100);
-	const v116 = (((v114 % 100) + 0));
-	const v118 = ((Math.trunc((v114 - v116) / 100) + 0));
-	const v121 = (v116 * 2);
-	const v123 = (v121 === 100);
-	const v124 = ((v121 > 100) ? (v118 + 1) : (v123 ? (v118 + ((v118 & 1))) : v118));
-	const v132 = ((v124 < 0) ? (0 - v124) : v124);
-	let v149 = 0;
-	let v150 = ((Math.trunc(v132 / 100) + 0));
-	let v151 = "";
-	for (;; v149 = (v149 + 1)) {
-		if (((v149 < 19) && ((v149 < 1) || (v150 > 0)))) {
-			v151 = ((String.fromCodePoint((48 + (((v150 % 10) + 0))))) + v151);
-			v150 = ((Math.trunc(v150 / 10) + 0));
-			continue;
-		}
-		break;
+	console.log(("cash  " + (((((v83 < 0) ? "-" : "") + (String(((Math.trunc(v91 / 100) + 0))))) + ".") + v116)));
+	const v137 = (v6 - (((v6 % 100) + 0)));
+	const v139 = (((v6 % 100) + 0));
+	const v141 = ((Math.trunc(v137 / 500) + 0));
+	if ((v141 > 0)) {
+		console.log((((String(v141)) + " x ") + "5.00"));
 	}
-	let v185 = 0;
-	let v186 = (((v132 % 100) + 0));
-	let v187 = "";
-	for (;; v185 = (v185 + 1)) {
-		if (((v185 < 19) && ((v185 < 2) || (v186 > 0)))) {
-			v187 = ((String.fromCodePoint((48 + (((v186 % 10) + 0))))) + v187);
-			v186 = ((Math.trunc(v186 / 10) + 0));
-			continue;
-		}
-		break;
+	const v155 = ((Math.trunc((((v137 % 500) + 0)) / 200) + 0));
+	if ((v155 > 0)) {
+		console.log((((String(v155)) + " x ") + "2.00"));
 	}
-	console.log(("cash  " + (((((v124 < 0) ? "-" : "") + v151) + ".") + v187)));
-	const v219 = (v6 - (((v6 % 100) + 0)));
-	const v221 = (((v6 % 100) + 0));
-	const v223 = ((Math.trunc(v219 / 500) + 0));
-	if ((v223 > 0)) {
-		console.log((((String(v223)) + " x ") + "5.00"));
+	const v171 = ((Math.trunc(((((((v137 % 500) + 0)) % 200) + 0)) / 100) + 0));
+	if ((v171 > 0)) {
+		console.log((((String(v171)) + " x ") + "1.00"));
 	}
-	const v237 = ((Math.trunc((((v219 % 500) + 0)) / 200) + 0));
-	if ((v237 > 0)) {
-		console.log((((String(v237)) + " x ") + "2.00"));
+	const v183 = ((Math.trunc(v139 / 50) + 0));
+	if ((v183 > 0)) {
+		console.log((((String(v183)) + " x ") + "0.50"));
 	}
-	const v253 = ((Math.trunc(((((((v219 % 500) + 0)) % 200) + 0)) / 100) + 0));
-	if ((v253 > 0)) {
-		console.log((((String(v253)) + " x ") + "1.00"));
+	const v197 = ((Math.trunc((((v139 % 50) + 0)) / 20) + 0));
+	if ((v197 > 0)) {
+		console.log((((String(v197)) + " x ") + "0.20"));
 	}
-	const v265 = ((Math.trunc(v221 / 50) + 0));
-	if ((v265 > 0)) {
-		console.log((((String(v265)) + " x ") + "0.50"));
+	const v213 = ((Math.trunc(((((((v139 % 50) + 0)) % 20) + 0)) / 10) + 0));
+	if ((v213 > 0)) {
+		console.log((((String(v213)) + " x ") + "0.10"));
 	}
-	const v279 = ((Math.trunc((((v221 % 50) + 0)) / 20) + 0));
-	if ((v279 > 0)) {
-		console.log((((String(v279)) + " x ") + "0.20"));
-	}
-	const v295 = ((Math.trunc(((((((v221 % 50) + 0)) % 20) + 0)) / 10) + 0));
-	if ((v295 > 0)) {
-		console.log((((String(v295)) + " x ") + "0.10"));
-	}
-	const v313 = ((Math.trunc((((((((((v221 % 50) + 0)) % 20) + 0)) % 10) + 0)) / 5) + 0));
-	if ((v313 > 0)) {
-		console.log((((String(v313)) + " x ") + "0.05"));
+	const v231 = ((Math.trunc((((((((((v139 % 50) + 0)) % 20) + 0)) % 10) + 0)) / 5) + 0));
+	if ((v231 > 0)) {
+		console.log((((String(v231)) + " x ") + "0.05"));
 	}
 	return;
 }

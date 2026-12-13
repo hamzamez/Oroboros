@@ -1,0 +1,157 @@
+// ACCEPTANCE: crypto/rsa, declared BY HAND (targets/go/crypto/rsa.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is rsaReference in golib_test.go. The key is
+// Go's, new at each run; the power, both paddings and their verification are written here over the language's integers.
+//
+//   key       n = p·q, e·d ≡ 1 mod lcm(p − 1, q − 1), and an element of ℤ/n is 256 bytes
+//   inverse   (x^e)^d = x on ℤ/n, and x^d by its parts mod p and mod q is x^d
+//   product   (x·y)^e = x^e·y^e, so the product of two signatures is a power's, and no padding: refused here and by Go
+//   pkcs1     the digest's one signature, made here, is Go's byte for byte; each accepts the other's, and neither another digest's
+//   pss       what Go signs is verified here, and what is signed here Go verifies; another digest's is refused by both
+//   secret    what Go encrypts is opened here by x^d, and what is padded and raised here Go opens
+use go
+use go/crypto as c
+use go/crypto/rsa
+use go/crypto/rsa/PrivateKey as sk
+use go/crypto/rsa/PublicKey as pk
+use go/crypto/rand
+use go/crypto/sha256
+use go/math/big/Int as bi
+use go/bytes
+use go/fmt
+use result
+
+// x^k mod n, by k's bits from the highest
+fn pow(x ∈ Int, k ∈ Int, n ∈ Int) (Int) where n > 0 {
+    loop i = 2048, r = 1 {
+        i <= 0 -> r mod n
+        else -> {
+            t = r * r mod n
+            again(i - 1, if k >> (i - 1) & 1 == 1 { t * x mod n } else { t })
+        }
+    }
+}
+
+fn gcd(a ∈ Int, b ∈ Int) (Int) {
+    loop i = 0, a = a, b = b {
+        b <= 0 || i >= 5000 -> a
+        else -> again(i + 1, b, a mod b)
+    }
+}
+
+fn positive(n ∈ Int) (1..) { if n > 0 { n } else { abandon("a modulus is positive") } }
+
+// v's 256 bytes, big-endian
+fn bytes256(v ∈ Int) { alloc(array { v >> (8 * (255 - j)) & 255 : j ∈ 0..255 }) }
+
+fn digest(s ∈ String) { sha256.Sum256(utf8_encode(s)) }
+
+// PKCS #1 v1.5: 00 01 FF … FF 00, SHA-256's name in ASN.1, the digest
+fn padded(h ∈ Array(0..255)) where len(h) == 32 {
+    name = array { 0x30, 0x31, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20 }
+    alloc(array { case { j == 0 -> 0; j == 1 -> 1; j < 204 -> 255; j == 204 -> 0; j < 224 -> name[j - 205]; else -> h[j - 224] } : j ∈ 0..255 })
+}
+
+// MGF1: h(seed ‖ 0) ‖ h(seed ‖ 1) ‖ …, its first 223 bytes
+fn mask(seed ∈ Array(0..255)) (r ∈ Array(0..255)) where len(seed) == 32 ensure len(r) == 223 {
+    var m := array { 0 : _ ∈ 0..222 }
+    loop k = 0 {
+        k > 6 -> ()
+        else -> {
+            d = sha256.Sum256(array { if j < 32 { seed[j] } else { if j < 35 { 0 } else { k } } : j ∈ 0..35 })
+            loop i = 0 { i > 31 || 32 * k + i > 222 -> (); else -> { m[32 * k + i] := d[i]; again(i + 1) } }
+            again(k + 1)
+        }
+    }
+    m
+}
+
+// H = h(0⁸ ‖ digest ‖ salt)
+fn salted(h ∈ Array(0..255), salt ∈ Array(0..255)) (r ∈ Array(0..255)) where len(h) == 32 && len(salt) == 32 ensure len(r) == 32 {
+    sha256.Sum256(array { case { j < 8 -> 0; j < 40 -> h[j - 8]; else -> salt[j - 40] } : j ∈ 0..71 })
+}
+
+// PSS's EM: (0 … 0 01 ‖ salt) ⊕ mask, its top bit cleared, then H and BC
+fn pss(h ∈ Array(0..255), salt ∈ Array(0..255)) where len(h) == 32 && len(salt) == 32 {
+    d = salted(h, salt)
+    m = mask(d)
+    alloc(array {
+        case {
+            j < 223 -> { b = (case { j < 190 -> 0; j == 190 -> 1; else -> salt[j - 191] }) ⊕ m[j]; if j == 0 { b & 127 } else { b } }
+            j < 255 -> d[j - 223]
+            else -> 0xbc
+        } : j ∈ 0..255
+    })
+}
+
+// is em a digest's PSS
+fn pss?(em ∈ Array(0..255), h ∈ Array(0..255)) (Bool) where len(em) == 256 && len(h) == 32 {
+    d = alloc(array { em[223 + j] : j ∈ 0..31 })
+    m = mask(d)
+    db = alloc(array { if j == 0 { (em[0] ⊕ m[0]) & 127 } else { em[j] ⊕ m[j] } : j ∈ 0..222 })
+    zeros = loop i = 0 { i >= 190 -> true; db[i] != 0 -> false; else -> again(i + 1) }
+    em[255] == 0xbc && em[0] < 128 && zeros && db[190] == 1 && salted(h, array { db[191 + j] : j ∈ 0..31 }) == d
+}
+
+// the digest's name
+fn sha() { c.HashOf(c.SHA256) }
+
+fn good(r ∈ result.Result((), error)) (Bool) { case r { result.'ok(_) -> true; result.'err(_) -> false } }
+
+export fn main() {
+    case rsa.GenerateKey(rand.Reader(), 2048) {
+        result.'err(e) -> fmt.Println("err")
+        result.'ok(key) -> {
+            pub_ = sk.PublicKey(key)
+            (n, e, d) = (positive(pk.N(pub_)), pk.E(pub_), sk.D(key))
+            ps = sk.Primes(key)
+            (p, q) = if len(ps) == 2 { (positive(ps[0]), positive(ps[1])) } else { (1, 1) }
+            // key
+            l = (p - 1) * (q - 1) / positive(gcd(p - 1, q - 1))
+            fmt.Println("key", p * q == n, l > 0 && e * d mod positive(l) == 1, pk.Size(pub_))
+            // inverse
+            x = bi.SetBytes(digest("x")) * 2^1700 + 12345
+            y = bi.SetBytes(digest("y")) * 2^900 + 6789
+            s = pow(x, d, n)
+            // Garner: s mod p and s mod q give s
+            (a, b) = (pow(x, d mod positive(p - 1), p), pow(x, d mod positive(q - 1), q))
+            t = b + q * ((a - b) * pow(q, p - 2, p) mod p)
+            fmt.Println("inverse", pow(pow(x, e, n), d, n) == x, pow(s, e, n) == x, t == s)
+            // product
+            (h, o) = (digest("a message"), digest("another"))
+            (f, g) = (pow(bi.SetBytes(padded(h)), d, n), pow(bi.SetBytes(padded(o)), d, n))
+            forged = f * g mod n
+            fmt.Println("product", pow(x * y mod n, e, n) == pow(x, e, n) * pow(y, e, n) mod n,
+                pow(forged, e, n) == bi.SetBytes(padded(h)) * bi.SetBytes(padded(o)) mod n,
+                good(rsa.VerifyPKCS1v15(pub_, sha(), h, bytes256(forged))))
+            // pkcs1
+            case rsa.SignPKCS1v15(rand.Reader(), key, sha(), h) {
+                result.'err(z) -> fmt.Println("err")
+                result.'ok(sig) -> fmt.Println("pkcs1", bytes.Equal(sig, bytes256(f)), pow(bi.SetBytes(sig), e, n) == bi.SetBytes(padded(h)),
+                    good(rsa.VerifyPKCS1v15(pub_, sha(), h, bytes256(f))), good(rsa.VerifyPKCS1v15(pub_, sha(), o, bytes256(f))))
+            }
+            // pss
+            w = pow(bi.SetBytes(pss(h, digest("salt"))), d, n)
+            case rsa.SignPSS(rand.Reader(), key, sha(), h, rsa.PSSOptionsOf(32)) {
+                result.'err(z) -> fmt.Println("err")
+                result.'ok(sig) -> {
+                    em = bytes256(pow(bi.SetBytes(sig), e, n))
+                    fmt.Println("pss", pss?(em, h), pss?(em, o), good(rsa.VerifyPSS(pub_, sha(), h, bytes256(w), rsa.PSSOptionsOf(32))),
+                        good(rsa.VerifyPSS(pub_, sha(), o, bytes256(w), rsa.PSSOptionsOf(32))))
+                }
+            }
+            // secret: 00 02, no zero, 00, the message
+            msg = utf8_encode("meet me at noon")
+            opened = case rsa.EncryptPKCS1v15(rand.Reader(), pub_, msg) {
+                result.'err(z) -> false
+                result.'ok(u) -> {
+                    em = bytes256(pow(bi.SetBytes(u), d, n))
+                    k = loop i = 2 { i > 255 -> 255; em[i] == 0 -> i; else -> again(i + 1) }
+                    em[0] == 0 && em[1] == 2 && bytes.Equal(array { em[k + 1 + j] : j ∈ 0..254 - k }, msg)
+                }
+            }
+            raised = pow(bi.SetBytes(array { case { j == 0 -> 0; j == 1 -> 2; j < 240 -> 1 + j % 255; j == 240 -> 0; else -> msg[j - 241] } : j ∈ 0..255 }), e, n)
+            fmt.Println("secret", opened, case rsa.DecryptPKCS1v15(rand.Reader(), key, bytes256(raised)) { result.'ok(v) -> bytes.Equal(v, msg); result.'err(z) -> false })
+        }
+    }
+}

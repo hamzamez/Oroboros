@@ -15,10 +15,12 @@ use go/net/netip/Prefix as px
 use go/bytes
 use go/fmt
 
-// the address's integer: its four bytes as base-256 digits
+// the address's integer: its four bytes as base-256 digits. Next past the top is no address, and As4 of it a panic, so Is4 is asked
 fn ival(a ∈ netip.Addr) (0..2^32-1) {
-    r = ad.As4(a)
-    r[0] * 16777216 + r[1] * 65536 + r[2] * 256 + r[3]
+    if ad.Is4(a) {
+        r = ad.As4(a)
+        r[0] * 16777216 + r[1] * 65536 + r[2] * 256 + r[3]
+    } else { 0 }
 }
 
 // the address of an integer, its base-256 digits

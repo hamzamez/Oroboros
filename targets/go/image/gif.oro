@@ -7,7 +7,7 @@
 // diffusion, which is no retraction pointwise), and the identity holds of what that made. DecodeAll reads every frame, each with
 // its delay in hundredths of a second, and the animation's LoopCount.
 //
-// WHAT IS NOT DECLARED: EncodeAll and a GIF's construction (a Go table of *image.Paletted), DecodeConfig, the Options' Quantizer
+// WHAT IS NOT DECLARED: EncodeAll and a GIF's construction (a Go table of *image.Paletted), the Options' Quantizer
 // and Drawer (draw's interfaces), until a program needs them.
 module go/image/gif {
     use result
@@ -24,6 +24,8 @@ module go/image/gif {
         host expr "gif.Encode(${w}, ${m}, ${o})" import "image/gif"
     }
     pub fn Decode(r ∈ `go/io`.Reader) (result.Result(`go/image`.Image, error)) { host expr "gif.Decode(${r})" import "image/gif" }
+    // the header alone
+    pub fn DecodeConfig(r ∈ `go/io`.Reader) (result.Result(`go/image`.Config, error)) { host expr "gif.DecodeConfig(${r})" import "image/gif" }
     pub fn DecodeAll(r ∈ `go/io`.Reader) (result.Result(GIF, error)) { host expr "gif.DecodeAll(${r})" import "image/gif" }
     module GIF {
         // the field Image, by its length and its frames

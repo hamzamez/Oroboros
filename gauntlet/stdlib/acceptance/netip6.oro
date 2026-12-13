@@ -1,0 +1,128 @@
+// ACCEPTANCE: net/netip's IPv6, declared BY HAND (targets/go/net/netip.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is netip6Reference in
+// golib_test.go.
+//
+//   integer    an address is its integer in [0, 2¹²⁸): As16 ∘ AddrFrom16 = id, Next its successor, the carry crossing 2⁶⁴, and
+//              nothing after the top
+//   canonical  RFC 5952's text written here in the language is the host's at each of the 256 patterns of zero groups, and
+//              ParseAddr reads it back; a text that is not canonical is read and normalized
+//   mapped     n ↦ ffff·2³² + n, As4 and Unmap its partial inverse
+//   classes    multicast, private, link-local and loopback are the prefixes ff00::/8, fc00::/7, fe80::/10 and ::1/128, as sets
+//   intervals  a /61 holds 8·2⁶⁴ addresses: its first and last are inside, the ones beside are not
+//   zones      a zone is kept by the address and dropped by its prefix
+//   ports      an address × a port, its text and back; 5 bytes are no address
+use go
+use go/net/netip
+use go/net/netip/Addr as ad
+use go/net/netip/Prefix as px
+use go/net/netip/AddrPort as ap
+use go/bytes
+use go/fmt
+use result
+
+fn text(s ∈ String) (go.bytestring) { go.string_of_bytes(utf8_encode(s)) }
+
+// the address of an integer, its base-256 digits, and back
+fn addr6(n ∈ 0..2^128-1) (netip.Addr) { netip.AddrFrom16(array { (n >> (120 - 8 * k)) % 256 : k ∈ 0..15 }) }
+fn int6(a ∈ netip.Addr) (Int) {
+    r = ad.As16(a)
+    loop i = 0, n = 0 { i >= 16 -> n; else -> again(i + 1, n * 256 + r[i]) }
+}
+
+// a group's numeral in base 16, lower case, no leading zeros
+fn digit(d ∈ 0..15) (String) { string_of(if d < 10 { 48 + d } else { 87 + d }) }
+fn hextet(h ∈ 0..65535) (String) {
+    if h >= 4096 { digit(h / 4096) ++ digit(h / 256 % 16) ++ digit(h / 16 % 16) ++ digit(h % 16) }
+    else { if h >= 256 { digit(h / 256) ++ digit(h / 16 % 16) ++ digit(h % 16) }
+    else { if h >= 16 { digit(h / 16) ++ digit(h % 16) } else { digit(h) } } }
+}
+
+// RFC 5952 §4: the first longest run of two zero groups or more is `::`
+fn canonical(g ∈ Array(0..65535)) (String) where len(g) == 8 {
+    (at, w) = loop i = 0, run = 0, at = 8, w = 1 {
+        i >= 8 -> (at, w)
+        g[i] != 0 -> again(i + 1, 0, at, w)
+        run + 1 > w -> again(i + 1, run + 1, i - run, run + 1)
+        else -> again(i + 1, run + 1, at, w)
+    }
+    loop i = 0, s = "", first = true {
+        i >= 8 -> s
+        i == at -> again(i + w, s ++ "::", true)
+        else -> again(i + 1, s ++ (if first { "" } else { ":" }) ++ hextet(g[i]), false)
+    }
+}
+
+fn parsed(s ∈ String) (String) {
+    case netip.ParseAddr(text(s)) { result.'ok(a) -> go.text(ad.String(a)); result.'err(e) -> "no address" }
+}
+
+// x is in the prefix p written as text
+fn within(p ∈ String, x ∈ netip.Addr) (Bool) {
+    case netip.ParsePrefix(text(p)) { result.'ok(q) -> px.Contains(q, x); result.'err(e) -> false }
+}
+
+export fn main() {
+    // integer
+    same = loop i = 0, k = 0 {
+        i >= 200 -> k
+        else -> {
+            n = (i * 0x10000000000000001 * 0x9E3779B97F4A7C15) % (2^128 - 1)
+            a = addr6(n)
+            again(i + 1, if int6(a) == n && int6(ad.Next(a)) == n + 1 && ad.Compare(ad.Prev(ad.Next(a)), a) == 0 { k + 1 } else { k })
+        }
+    }
+    top = ad.Next(addr6(2^128 - 1))
+    fmt.Println(same, go.text(ad.String(ad.Next(addr6(2^64 - 1)))), ad.IsValid(top), ad.BitLen(top), ad.BitLen(addr6(0)))
+    // canonical
+    agree = loop m = 0, k = 0 {
+        m >= 256 -> k
+        else -> {
+            g = alloc(array { if (m >> i) % 2 == 1 { (m * 259 + i * 4099) % 65535 + 1 } else { 0 } : i ∈ 0..7 })
+            a = netip.AddrFrom16(array { if j % 2 == 0 { g[j / 2] / 256 } else { g[j / 2] % 256 } : j ∈ 0..15 })
+            s = canonical(g)
+            again(m + 1, if s == go.text(ad.String(a)) && parsed(s) == s { k + 1 } else { k })
+        }
+    }
+    fmt.Println(agree, parsed("2001:DB8:0:0:1:0:0:1"), parsed("0:0:0:0:0:0:0:0"), parsed("1::2::3"), parsed("::ffff:c000:0201"),
+        go.text(ad.StringExpanded(netip.IPv6Loopback())))
+    // mapped
+    v4 = netip.AddrFrom4(array { 192, 0, 2, 1 })
+    emb = addr6(0xffff * 2^32 + 0xC0000201)
+    back = if ad.Is4In6(emb) { bytes.Equal(ad.As4(emb), ad.As4(v4)) && bytes.Equal(ad.As4(ad.Unmap(emb)), ad.As4(v4)) } else { false }
+    fmt.Println(back, ad.Compare(ad.Unmap(emb), v4), ad.Compare(emb, v4), ad.Is4In6(v4), int6(v4) == int6(emb))
+    // classes
+    classes = loop i = 0, k = 0 {
+        i >= 256 -> k
+        else -> {
+            a = addr6(i * 2^120 + (i * 37 % 256) * 2^112 + 1)
+            multi = ad.IsMulticast(a) == within("ff00::/8", a)
+            private = ad.IsPrivate(a) == within("fc00::/7", a)
+            link = ad.IsLinkLocalUnicast(a) == within("fe80::/10", a)
+            own = ad.IsLoopback(a) == within("::1/128", a)
+            again(i + 1, if multi && private && link && own { k + 1 } else { k })
+        }
+    }
+    fmt.Println(classes, ad.IsLoopback(addr6(1)), ad.IsPrivate(addr6(0xfd * 2^120)), ad.IsUnspecified(addr6(0)), ad.IsGlobalUnicast(addr6(0x2001 * 2^112)))
+    // intervals
+    case ad.Prefix(addr6(0x20010db8 * 2^96 + 0x1234567 * 2^40), 61) {
+        result.'ok(p) -> {
+            lo = int6(px.Addr(p))
+            hi = lo + 2^67 - 1
+            if lo >= 1 && hi < 2^128 - 1 {
+                fmt.Println(go.text(px.String(p)), lo % 2^67 == 0, px.Contains(p, addr6(lo)), px.Contains(p, addr6(hi)), px.Contains(p, addr6(lo - 1)),
+                    px.Contains(p, addr6(hi + 1)), px.IsSingleIP(p))
+            } else { fmt.Println("at an end") }
+        }
+        result.'err(e) -> fmt.Println("no prefix")
+    }
+    // zones
+    z = ad.WithZone(addr6(0xfe80 * 2^112 + 1), text("eth0"))
+    fmt.Println(go.text(ad.String(z)), go.text(ad.Zone(z)), go.text(px.String(netip.PrefixFrom(z, 64))), px.IsValid(netip.PrefixFrom(z, 129)),
+        ad.Compare(z, addr6(0xfe80 * 2^112 + 1)))
+    // ports
+    e = netip.AddrPortFrom(netip.IPv6Loopback(), 8080)
+    again_ = case netip.ParseAddrPort(ap.String(e)) { result.'ok(f) -> ap.Compare(e, f); result.'err(x) -> 9 }
+    five = case netip.AddrFromSlice(array { 1, 2, 3, 4, 5 }) { 'some(a) -> true; 'none -> false }
+    fmt.Println(go.text(ap.String(e)), ap.Port(e), again_, five, len(ad.AsSlice(ap.Addr(e))))
+}

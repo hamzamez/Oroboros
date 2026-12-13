@@ -12,6 +12,7 @@ import (
 	"compress/zlib"
 	"container/list"
 	"container/ring"
+	"crypto"
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/des"
@@ -26,6 +27,7 @@ import (
 	"crypto/pbkdf2"
 	crand "crypto/rand"
 	"crypto/rc4"
+	"crypto/rsa"
 	"crypto/sha1"
 	"crypto/sha256"
 	"crypto/sha3"
@@ -53,6 +55,7 @@ import (
 	"image/color/palette"
 	"image/draw"
 	"image/gif"
+	"image/jpeg"
 	"image/png"
 	"index/suffixarray"
 	"io"
@@ -2227,6 +2230,62 @@ func pbkdf2Reference() []string {
 	})
 }
 
+// jpegReference is acceptance/jpeg.oro's expected output: what the host gives back, counted in Go; the law's 256 is the program's claim of it.
+func jpegReference() []string {
+	return lines(func(p func(a ...any)) {
+		encode := func(m image.Image, q int) []byte {
+			var b bytes.Buffer
+			jpeg.Encode(&b, m, &jpeg.Options{Quality: q})
+			return b.Bytes()
+		}
+		grey := func(m image.Image, x, y int) int { return int(color.GrayModel.Convert(m.At(x, y)).(color.Gray).Y) }
+		sent := func(c, q int) int {
+			m := image.NewGray(image.Rect(0, 0, 8, 8))
+			for i := range m.Pix {
+				m.Pix[i] = byte(c)
+			}
+			d, err := jpeg.Decode(bytes.NewReader(encode(m, q)))
+			if err != nil {
+				return 0
+			}
+			return grey(d, 3, 5)
+		}
+		qualities := []int{1, 10, 25, 50, 75, 90, 100}
+		for i, q := range qualities {
+			kept, far, twice := 0, 0, 0
+			for c := range 256 {
+				v := sent(c, q)
+				if v == c {
+					kept++
+				}
+				far = max(far, v-c, c-v)
+				if sent(v, q) == v {
+					twice++
+				}
+			}
+			p(q, []int{255, 80, 32, 16, 8, 3, 1}[i], 256, kept, far, twice)
+		}
+		m := image.NewGray(image.Rect(0, 0, 64, 64))
+		for i := range m.Pix {
+			m.Pix[i] = byte(i%64*(i/64)/8 + i%64*3)
+		}
+		size, was := 0, 1<<40
+		for _, q := range qualities {
+			b := encode(m, q)
+			d, _ := jpeg.Decode(bytes.NewReader(b))
+			e := 0
+			for i, w := range m.Pix {
+				x := grey(d, i%64, i/64) - int(w)
+				e += x * x
+			}
+			p(q, len(b), e, len(b) > size, e < was)
+			size, was = len(b), e
+		}
+		c, _ := jpeg.DecodeConfig(bytes.NewReader(encode(image.NewGray(image.Rect(0, 0, 33, 17)), 75)))
+		p(fmt.Sprintf("%dx%d", c.Width, c.Height), "no image", "no header", jpeg.DefaultQuality)
+	})
+}
+
 // gifReference is acceptance/gif.oro's expected output: the same sections in Go.
 func gifReference() []string {
 	return lines(func(p func(a ...any)) {
@@ -2442,6 +2501,70 @@ func mathbigReference() []string {
 		p(c, c.Cmp(new(big.Int).Quo(new(big.Int).MulRange(26, 50), new(big.Int).MulRange(1, 25))) == 0,
 			pow(2, 100).BitLen(), pow(2, 100).TrailingZeroBits(), pow(2, 100).Bit(100),
 			new(big.Int).Rsh(new(big.Int).Lsh(n(5), 200), 199), neg.Sign(), pr.Cmp(pow(2, 127)))
+	})
+}
+
+// mathbigratReference is acceptance/mathbigrat.oro's expected output: the same sections in Go's destination-passing form.
+func mathbigratReference() []string {
+	return lines(func(p func(a ...any)) {
+		n := big.NewInt
+		pow := func(b, e int64) *big.Int { return new(big.Int).Exp(n(b), n(e), nil) }
+		R := func() *big.Rat { return new(big.Rat) }
+		u := R().SetFrac(new(big.Int).Mul(n(6), pow(10, 30)), new(big.Int).Mul(n(-4), pow(10, 30)))
+		p(u, u.Num(), u.Denom(), u.Cmp(big.NewRat(-3, 2)), R().SetFrac(u.Num(), u.Denom()).Cmp(u))
+		x := R().SetFrac(new(big.Int).Add(pow(2, 89), n(1)), pow(3, 40))
+		y := R().SetFrac(new(big.Int).Neg(pow(7, 30)), pow(2, 70))
+		z := big.NewRat(1, 3)
+		p(R().Mul(x, R().Add(y, z)).Cmp(R().Add(R().Mul(x, y), R().Mul(x, z))))
+		p(R().Mul(x, R().Inv(x)).RatString())
+		p(R().Quo(x, y).Cmp(R().Mul(x, R().Inv(y))))
+		p("0 has no inverse")
+		h := R()
+		for k := int64(1); k <= 30; k++ {
+			h.Add(h, big.NewRat(1, k))
+		}
+		p(h.RatString(), h.FloatString(20), strings.Replace(h.FloatString(20), ".", "", 1))
+		cross := 0
+		if new(big.Int).Mul(x.Num(), y.Denom()).Cmp(new(big.Int).Mul(y.Num(), x.Denom())) > 0 {
+			cross = 1
+		}
+		p(x.Cmp(y), cross, y.Sign(), y.IsInt(), R().SetInt(pow(10, 30)).IsInt())
+		read := func(s string) string {
+			if v, ok := R().SetString(s); ok {
+				return v.String()
+			}
+			return "refused"
+		}
+		p(read("3.125e-2"), read("22/7"), read("-0.75"), read("1/0"), read("1/"))
+		n6, e6 := big.NewRat(1, 6).FloatPrec()
+		n8, e8 := big.NewRat(1, 8).FloatPrec()
+		p(n6, e6, n8, e8, big.NewRat(-1, 1000).FloatString(1), big.NewRat(1, 8).FloatString(2))
+		t := R().SetFloat64(0.1)
+		back, exact := t.Float64()
+		p(t, t.Cmp(big.NewRat(1, 10)), back == 0.1, exact)
+		third, whole := z.Float64()
+		p(third, whole, "no rational")
+		convergents := func(x *big.Rat, k int) {
+			y, a, b, a1, b1 := R().Set(x), n(1), n(0), n(0), n(1)
+			for i := 0; i < k; i++ {
+				c := new(big.Int).Div(y.Num(), y.Denom())
+				an := new(big.Int).Add(new(big.Int).Mul(c, a), a1)
+				bn := new(big.Int).Add(new(big.Int).Mul(c, b), b1)
+				y.Sub(y, R().SetInt(c))
+				near := R().Sub(x, R().SetFrac(an, bn))
+				near.Abs(near)
+				if y.Sign() == 0 {
+					p(an, bn, "exact", near.Sign())
+					return
+				}
+				y.Inv(y)
+				next := new(big.Int).Add(new(big.Int).Mul(new(big.Int).Div(y.Num(), y.Denom()), bn), b)
+				p(an, bn, new(big.Int).Sub(new(big.Int).Mul(an, b), new(big.Int).Mul(a, bn)), near.Cmp(R().SetFrac(n(1), next.Mul(next, bn))) <= 0)
+				a, b, a1, b1 = an, bn, a, b
+			}
+		}
+		convergents(R().SetFloat64(math.Pi), 8)
+		convergents(big.NewRat(649, 200), 8)
 	})
 }
 
@@ -2766,6 +2889,50 @@ func ecdsaReference() []string {
 	})
 }
 
+// rsaReference is acceptance/rsa.oro's expected output: the same laws of a key of Go's own, its powers math/big's, its paddings the package's.
+func rsaReference() []string {
+	return lines(func(p func(a ...any)) {
+		key, err := rsa.GenerateKey(crand.Reader, 2048)
+		if err != nil {
+			p("err")
+			return
+		}
+		one := big.NewInt(1)
+		n, e, d := key.N, big.NewInt(int64(key.E)), key.D
+		P, q := key.Primes[0], key.Primes[1]
+		p1, q1 := new(big.Int).Sub(P, one), new(big.Int).Sub(q, one)
+		l := new(big.Int).Div(new(big.Int).Mul(p1, q1), new(big.Int).GCD(nil, nil, p1, q1))
+		p("key", new(big.Int).Mul(P, q).Cmp(n) == 0, new(big.Int).Mod(new(big.Int).Mul(e, d), l).Cmp(one) == 0, key.Size())
+		pow := func(x, k *big.Int) *big.Int { return new(big.Int).Exp(x, k, n) }
+		at := func(s string, k uint, c int64) *big.Int {
+			h := sha256.Sum256([]byte(s))
+			x := new(big.Int).SetBytes(h[:])
+			return x.Add(x.Lsh(x, k), big.NewInt(c))
+		}
+		x, y := at("x", 1700, 12345), at("y", 900, 6789)
+		s := pow(x, d)
+		a, b := new(big.Int).Exp(x, new(big.Int).Mod(d, p1), P), new(big.Int).Exp(x, new(big.Int).Mod(d, q1), q)
+		t := new(big.Int).Mul(new(big.Int).Sub(a, b), new(big.Int).ModInverse(q, P))
+		t.Add(b, new(big.Int).Mul(q, t.Mod(t, P)))
+		p("inverse", pow(pow(x, e), d).Cmp(x) == 0, pow(s, e).Cmp(x) == 0, t.Cmp(s) == 0)
+		mul := func(x, y *big.Int) *big.Int { return new(big.Int).Mod(new(big.Int).Mul(x, y), n) }
+		h, o := sha256.Sum256([]byte("a message")), sha256.Sum256([]byte("another"))
+		f, _ := rsa.SignPKCS1v15(nil, key, crypto.SHA256, h[:])
+		g, _ := rsa.SignPKCS1v15(nil, key, crypto.SHA256, o[:])
+		F, G := new(big.Int).SetBytes(f), new(big.Int).SetBytes(g)
+		good := func(err error) bool { return err == nil }
+		p("product", pow(mul(x, y), e).Cmp(mul(pow(x, e), pow(y, e))) == 0, pow(mul(F, G), e).Cmp(mul(pow(F, e), pow(G, e))) == 0,
+			good(rsa.VerifyPKCS1v15(&key.PublicKey, crypto.SHA256, h[:], mul(F, G).FillBytes(make([]byte, 256)))))
+		p("pkcs1", true, true, good(rsa.VerifyPKCS1v15(&key.PublicKey, crypto.SHA256, h[:], f)), good(rsa.VerifyPKCS1v15(&key.PublicKey, crypto.SHA256, o[:], f)))
+		w, _ := rsa.SignPSS(crand.Reader, key, crypto.SHA256, h[:], &rsa.PSSOptions{SaltLength: 32})
+		is, not := good(rsa.VerifyPSS(&key.PublicKey, crypto.SHA256, h[:], w, &rsa.PSSOptions{SaltLength: 32})), good(rsa.VerifyPSS(&key.PublicKey, crypto.SHA256, o[:], w, &rsa.PSSOptions{SaltLength: 32}))
+		p("pss", is, not, is, not)
+		u, _ := rsa.EncryptPKCS1v15(crand.Reader, &key.PublicKey, []byte("meet me at noon"))
+		v, err := rsa.DecryptPKCS1v15(nil, key, u)
+		p("secret", err == nil && string(v) == "meet me at noon", true)
+	})
+}
+
 // tarReference is acceptance/tar.oro's expected output: the same sections in Go.
 func tarReference() []string {
 	return lines(func(p func(a ...any)) {
@@ -2886,6 +3053,77 @@ func netipReference() []string {
 		p16 := netip.PrefixFrom(netip.AddrFrom4([4]byte{10, 1, 2, 3}), 16).Masked()
 		q := netip.PrefixFrom(netip.AddrFrom4([4]byte{10, 1, 3, 0}), 24).Masked()
 		p(p16.Contains(pf.Addr()), p16.Overlaps(pf), pf.Overlaps(p16), pf.Overlaps(q), p16.Contains(q.Addr()))
+	})
+}
+
+// netip6Reference is acceptance/netip6.oro's expected output: the same sections in Go, an address's integer a *big.Int.
+func netip6Reference() []string {
+	return lines(func(p func(a ...any)) {
+		pow := func(e uint) *big.Int { return new(big.Int).Lsh(big.NewInt(1), e) }
+		addr := func(n *big.Int) netip.Addr {
+			var b [16]byte
+			n.FillBytes(b[:])
+			return netip.AddrFrom16(b)
+		}
+		num := func(a netip.Addr) *big.Int { b := a.As16(); return new(big.Int).SetBytes(b[:]) }
+		at := func(v int64, e uint) netip.Addr { return addr(new(big.Int).Lsh(big.NewInt(v), e)) }
+		one := big.NewInt(1)
+		mix := new(big.Int).Mul(new(big.Int).Add(pow(64), one), new(big.Int).SetUint64(0x9E3779B97F4A7C15))
+		last := new(big.Int).Sub(pow(128), one)
+		same := 0
+		for i := range 200 {
+			n := new(big.Int).Mul(big.NewInt(int64(i)), mix)
+			a := addr(n.Mod(n, last))
+			if num(a).Cmp(n) == 0 && num(a.Next()).Cmp(new(big.Int).Add(n, one)) == 0 && a.Next().Prev() == a {
+				same++
+			}
+		}
+		top := addr(last).Next()
+		p(same, addr(new(big.Int).Sub(pow(64), one)).Next(), top.IsValid(), top.BitLen(), addr(new(big.Int)).BitLen())
+		parsed := func(s string) string {
+			if a, err := netip.ParseAddr(s); err == nil {
+				return a.String()
+			}
+			return "no address"
+		}
+		agree := 0
+		for m := range 256 {
+			var b [16]byte
+			for i := range 8 {
+				if m>>i&1 == 1 {
+					v := (m*259+i*4099)%65535 + 1
+					b[2*i], b[2*i+1] = byte(v>>8), byte(v)
+				}
+			}
+			if a := netip.AddrFrom16(b); parsed(a.String()) == a.String() {
+				agree++
+			}
+		}
+		p(agree, parsed("2001:DB8:0:0:1:0:0:1"), parsed("0:0:0:0:0:0:0:0"), parsed("1::2::3"), parsed("::ffff:c000:0201"), netip.IPv6Loopback().StringExpanded())
+		v4 := netip.AddrFrom4([4]byte{192, 0, 2, 1})
+		emb := netip.AddrFrom16(v4.As16())
+		p(emb.Is4In6() && emb.As4() == v4.As4() && emb.Unmap().As4() == v4.As4(), emb.Unmap().Compare(v4), emb.Compare(v4), v4.Is4In6(), num(v4).Cmp(num(emb)) == 0)
+		in := func(q string, a netip.Addr) bool { return netip.MustParsePrefix(q).Contains(a) }
+		classes := 0
+		for i := range 256 {
+			a := netip.AddrFrom16([16]byte{byte(i), byte(i * 37), 15: 1})
+			if a.IsMulticast() == in("ff00::/8", a) && a.IsPrivate() == in("fc00::/7", a) && a.IsLinkLocalUnicast() == in("fe80::/10", a) && a.IsLoopback() == in("::1/128", a) {
+				classes++
+			}
+		}
+		p(classes, at(1, 0).IsLoopback(), at(0xfd, 120).IsPrivate(), at(0, 0).IsUnspecified(), at(0x2001, 112).IsGlobalUnicast())
+		base := new(big.Int).Add(new(big.Int).Lsh(big.NewInt(0x20010db8), 96), new(big.Int).Lsh(big.NewInt(0x1234567), 40))
+		q, _ := addr(base).Prefix(61)
+		lo := num(q.Addr())
+		hi := new(big.Int).Sub(new(big.Int).Add(lo, pow(67)), one)
+		p(q, new(big.Int).Mod(lo, pow(67)).Sign() == 0, q.Contains(addr(lo)), q.Contains(addr(hi)), q.Contains(addr(new(big.Int).Sub(lo, one))), q.Contains(addr(new(big.Int).Add(hi, one))), q.IsSingleIP())
+		plain := netip.MustParseAddr("fe80::1")
+		z := plain.WithZone("eth0")
+		p(z, z.Zone(), netip.PrefixFrom(z, 64), netip.PrefixFrom(z, 129).IsValid(), z.Compare(plain))
+		e := netip.AddrPortFrom(netip.IPv6Loopback(), 8080)
+		f, _ := netip.ParseAddrPort(e.String())
+		_, five := netip.AddrFromSlice([]byte{1, 2, 3, 4, 5})
+		p(e, e.Port(), e.Compare(f), five, len(e.Addr().AsSlice()))
 	})
 }
 

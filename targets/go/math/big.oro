@@ -12,8 +12,11 @@
 // Division comes twice, as Go has it: Quo and Rem are T-division, the language's `/` and `%`; Div and Mod are Euclidean,
 // 0 <= Mod(x, y) < |y|, which differ on a negative x or y.
 //
-// WHAT IS NOT DECLARED: Rat (ℚ's realization on Go, ADR 0188) and Float (`float`, not built), each by ADR 0219 when a program
-// asks; Rand (a random source), Format, Scan and the Gob, JSON and text marshalers (Go's interfaces), Bits and SetBits (the
+// Rat IS ℚ, held as one pair in lowest terms: SetFrac : ℤ × (ℤ ∖ 0) → Rat is the quotient by (a, b) ~ (ac, bc), and (Num, Denom) its
+// section, gcd(Num, Denom) = 1 and Denom > 0. The language's ℚ is the pairs themselves (ADR 0188), so a Rat is a host's value, reached
+// by SetFrac and left by Num and Denom; equality is Cmp's, `==` on a pointer being identity and refused.
+//
+// WHAT IS NOT DECLARED: Float (`float`, not built), by ADR 0219 when a program asks; Rand (a random source), Format, Scan and the Gob, JSON and text marshalers (Go's interfaces), Bits and SetBits (the
 // host's limbs), FillBytes and Append (a buffer written), Set, SetInt64 and SetUint64 (the identity and `big-of`).
 module go/math/big {
     // the largest base Text and SetString take: 10 digits and 52 letters
@@ -99,5 +102,51 @@ module go/math/big {
         pub fn String(self ∈ big) (bytestring) pure { host expr "${self}.String()" import "math/big" }
         // |x| big-endian
         pub fn Bytes(self ∈ big) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "math/big" }
+    }
+
+    pub set Rat = host "*big.Rat"
+    // x's sign, which only the host can say (ADR 0200): ℚ has no zero divisors, so what is not 0 is known through the field's operations
+    pub spec sign(x ∈ Rat) (-1..1)
+    // a/b in lowest terms; Go panics on a denominator of 0
+    pub fn NewRat(a ∈ Word, b ∈ Word) (r ∈ Rat) pure where b != 0 ensure sign(r) == 0 ⇔ a == 0 { host expr "big.NewRat(int64(${a}), int64(${b}))" import "math/big" }
+
+    module Rat {
+        // ═══ INTO ℚ: the quotient map, its restrictions to ℤ, and the doubles, each of which is a rational
+        pub fn SetFrac(a ∈ big, b ∈ big) (r ∈ Rat) pure where b != 0 ensure `go/math/big`.sign(r) == 0 ⇔ a == 0 { host expr "new(big.Rat).SetFrac(${a}, ${b})" import "math/big" }
+        pub fn SetFrac64(a ∈ Word, b ∈ Word) (r ∈ Rat) pure where b != 0 ensure `go/math/big`.sign(r) == 0 ⇔ a == 0 { host expr "new(big.Rat).SetFrac64(int64(${a}), int64(${b}))" import "math/big" }
+        pub fn SetInt(x ∈ big) (r ∈ Rat) pure ensure `go/math/big`.sign(r) == 0 ⇔ x == 0 { host expr "new(big.Rat).SetInt(${x})" import "math/big" }
+        pub fn SetInt64(x ∈ Word) (Rat) pure { host expr "new(big.Rat).SetInt64(int64(${x}))" import "math/big" }
+        pub fn SetUint64(x ∈ 0..2^64-1) (Rat) pure { host expr "new(big.Rat).SetUint64(uint64(${x}))" import "math/big" }
+        // a finite double exactly; none where f is ∞ or no number, which no F64 of the language is and a host's may be
+        pub fn SetFloat64(f ∈ F64) (Option(Rat)) pure {
+            host expr "func() (*big.Rat, bool) { r := new(big.Rat).SetFloat64(${f}); return r, r != nil }()" import "math/big" comma_ok
+        }
+        // "a/b", or a decimal with an exponent, whole; none where s is neither
+        pub fn SetString(s ∈ bytestring) (Option(Rat)) pure { host expr "new(big.Rat).SetString(${s})" import "math/big" comma_ok }
+
+        // ═══ THE FIELD: the function computed, the receiver fresh; Inv and Quo on ℚ ∖ 0, which Sign decides
+        pub fn Abs(x ∈ Rat) (Rat) pure { host expr "new(big.Rat).Abs(${x})" import "math/big" }
+        pub fn Neg(x ∈ Rat) (r ∈ Rat) pure ensure `go/math/big`.sign(r) == -`go/math/big`.sign(x) { host expr "new(big.Rat).Neg(${x})" import "math/big" }
+        pub fn Add(x ∈ Rat, y ∈ Rat) (Rat) pure { host expr "new(big.Rat).Add(${x}, ${y})" import "math/big" }
+        pub fn Sub(x ∈ Rat, y ∈ Rat) (Rat) pure { host expr "new(big.Rat).Sub(${x}, ${y})" import "math/big" }
+        pub fn Mul(x ∈ Rat, y ∈ Rat) (r ∈ Rat) pure ensure `go/math/big`.sign(r) == 0 ⇔ `go/math/big`.sign(x) == 0 || `go/math/big`.sign(y) == 0 { host expr "new(big.Rat).Mul(${x}, ${y})" import "math/big" }
+        pub fn Inv(x ∈ Rat) (r ∈ Rat) pure where `go/math/big`.sign(x) != 0 ensure `go/math/big`.sign(r) == `go/math/big`.sign(x) { host expr "new(big.Rat).Inv(${x})" import "math/big" }
+        pub fn Quo(x ∈ Rat, y ∈ Rat) (r ∈ Rat) pure where `go/math/big`.sign(y) != 0 ensure `go/math/big`.sign(r) == 0 ⇔ `go/math/big`.sign(x) == 0 { host expr "new(big.Rat).Quo(${x}, ${y})" import "math/big" }
+
+        // ═══ OUT OF ℚ
+        pub fn Num(self ∈ Rat) (r ∈ big) pure ensure r == 0 ⇔ `go/math/big`.sign(self) == 0 { host expr "${self}.Num()" import "math/big" }
+        pub fn Denom(self ∈ Rat) (r ∈ big) pure ensure r >= 1 { host expr "${self}.Denom()" import "math/big" }
+        pub fn Sign(self ∈ Rat) (r ∈ -1..1) pure ensure r == `go/math/big`.sign(self) { host expr "${self}.Sign()" import "math/big" }
+        pub fn IsInt(self ∈ Rat) (Bool) pure { host expr "${self}.IsInt()" import "math/big" }
+        pub fn Cmp(self ∈ Rat, y ∈ Rat) (-1..1) pure { host expr "${self}.Cmp(${y})" import "math/big" }
+        // the nearest double, ±∞ past the largest, and whether it is the rational itself
+        pub fn Float64(self ∈ Rat) (F64 × Bool) pure { host expr "${self}.Float64()" import "math/big" }
+        // "a/b", and "a" where b is 1
+        pub fn String(self ∈ Rat) (bytestring) pure { host expr "${self}.String()" import "math/big" }
+        pub fn RatString(self ∈ Rat) (bytestring) pure { host expr "${self}.RatString()" import "math/big" }
+        // to prec places, halves away from zero; a negative that rounds to 0 keeps its sign, "-0.0"
+        pub fn FloatString(self ∈ Rat, prec ∈ Word) (bytestring) pure where prec >= 0 { host expr "${self}.FloatString(int(${prec}))" import "math/big" }
+        // (n, exact): the places before the decimal repeats, and whether it ends there
+        pub fn FloatPrec(self ∈ Rat) (0..2^63-1 × Bool) pure { host expr "${self}.FloatPrec()" import "math/big" }
     }
 }

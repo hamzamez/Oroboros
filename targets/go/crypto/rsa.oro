@@ -1,0 +1,57 @@
+// crypto/rsa, DECLARED BY HAND, in part. Read off src/crypto/rsa (rsa.go, fips.go, pkcs1v15.go) in the Go 1.27 toolchain (RFC 8017).
+//
+// THE ALGEBRA. n = p·q of two primes, and e, d with e·d ≡ 1 mod lcm(p − 1, q − 1). Then on ℤ/n
+//   x ↦ x^e   is a permutation, and x ↦ x^d its inverse  (Euler's theorem at each prime, and the Chinese remainder theorem),
+// each a homomorphism of the product: (x·y)^e = x^e·y^e. So a power alone signs nothing well: from signatures of x and y anyone makes
+// one of x·y. A scheme pads the digest into an element of ℤ/n first, so that products are no paddings:
+//   PKCS #1 v1.5   EM = 00 01 FF … FF 00 ‖ T,  T the digest after its function's name in ASN.1: one for a digest, so signing is a function
+//   PSS            EM = (DB ⊕ mgf(H)) ‖ H ‖ BC,  H = h(0⁸ ‖ digest ‖ salt),  DB = 0 … 0 01 ‖ salt: one for a digest and a salt
+// and verifying is x ↦ x^e and looking at what is there.
+//
+// The Sign and Encrypt that take randomness are impure, SignPKCS1v15 as Go declares it though it reads none; Verify and Decrypt are pure.
+//
+// WHAT IS NOT DECLARED: Equal, Public, PrivateKey.Sign and Decrypt (the crypto package's interfaces), the precomputed values, the
+// several-prime keys (Go deprecates them), DecryptPKCS1v15SessionKey (it writes a key it is given), the options' structs but PSS's.
+module go/crypto/rsa {
+    use result
+    use go/crypto as c
+    pub set PublicKey = host "*rsa.PublicKey"
+    pub set PrivateKey = host "*rsa.PrivateKey"
+    pub fn GenerateKey(random ∈ `go/io`.Reader, bits ∈ Word) (result.Result(PrivateKey, error)) { host expr "rsa.GenerateKey(${random}, ${bits})" import "crypto/rsa" }
+    // the digest's one signature under the key
+    pub fn SignPKCS1v15(random ∈ `go/io`.Reader, priv ∈ PrivateKey, hash ∈ c.Hash, hashed ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure hashed' == hashed && hashed' ↦ _ {
+        host expr "rsa.SignPKCS1v15(${random}, ${priv}, ${hash}, ${hashed})" import "crypto/rsa"
+    }
+    pub fn VerifyPKCS1v15(pub_ ∈ PublicKey, hash ∈ c.Hash, hashed ∈ Array(0..255), sig ∈ Array(0..255)) (result.Result((), error)) pure ensure hashed' ↦ _ && sig' ↦ _ {
+        host expr "rsa.VerifyPKCS1v15(${pub_}, ${hash}, ${hashed}, ${sig})" import "crypto/rsa"
+    }
+    // the options at their one field a program gives, how many bytes of salt
+    pub set PSSOptions = host "*rsa.PSSOptions"
+    pub fn PSSOptionsOf(saltLength ∈ Word) (PSSOptions) pure { host expr "&rsa.PSSOptions{SaltLength: ${saltLength}}" import "crypto/rsa" }
+    // a digest's signature with a salt of Go's choice
+    pub fn SignPSS(random ∈ `go/io`.Reader, priv ∈ PrivateKey, hash ∈ c.Hash, digest ∈ Array(0..255), opts ∈ PSSOptions) (result.Result(Array(0..255), error)) ensure digest' == digest && digest' ↦ _ {
+        host expr "rsa.SignPSS(${random}, ${priv}, ${hash}, ${digest}, ${opts})" import "crypto/rsa"
+    }
+    pub fn VerifyPSS(pub_ ∈ PublicKey, hash ∈ c.Hash, digest ∈ Array(0..255), sig ∈ Array(0..255), opts ∈ PSSOptions) (result.Result((), error)) pure ensure digest' ↦ _ && sig' ↦ _ {
+        host expr "rsa.VerifyPSS(${pub_}, ${hash}, ${digest}, ${sig}, ${opts})" import "crypto/rsa"
+    }
+    pub fn EncryptPKCS1v15(random ∈ `go/io`.Reader, pub_ ∈ PublicKey, msg ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure msg' == msg && msg' ↦ _ {
+        host expr "rsa.EncryptPKCS1v15(${random}, ${pub_}, ${msg})" import "crypto/rsa"
+    }
+    pub fn DecryptPKCS1v15(random ∈ `go/io`.Reader, priv ∈ PrivateKey, ciphertext ∈ Array(0..255)) (result.Result(Array(0..255), error)) ensure ciphertext' == ciphertext && ciphertext' ↦ _ {
+        host expr "rsa.DecryptPKCS1v15(${random}, ${priv}, ${ciphertext})" import "crypto/rsa"
+    }
+    module PublicKey {
+        pub fn N(self ∈ PublicKey) (big) pure { host expr "${self}.N" import "crypto/rsa" }
+        pub fn E(self ∈ PublicKey) (Word) pure { host expr "${self}.E" import "crypto/rsa" }
+        // the bytes of an element of ℤ/n
+        pub fn Size(self ∈ PublicKey) (0..2^31-1) pure { host expr "${self}.Size()" import "crypto/rsa" }
+    }
+    module PrivateKey {
+        use result
+        pub fn D(self ∈ PrivateKey) (big) pure { host expr "${self}.D" import "crypto/rsa" }
+        pub fn Primes(self ∈ PrivateKey) (r ∈ Array(big)) pure ensure r ↦ _ { host expr "${self}.Primes" import "crypto/rsa" }
+        pub fn Validate(self ∈ PrivateKey) (result.Result((), error)) pure { host expr "${self}.Validate()" import "crypto/rsa" }
+        pub fn PublicKey(self ∈ PrivateKey) (`go/crypto/rsa`.PublicKey) pure { host expr "&${self}.PublicKey" import "crypto/rsa" }
+    }
+}

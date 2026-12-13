@@ -1,0 +1,22 @@
+// crypto, DECLARED BY HAND, in part. Read off src/crypto/crypto.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A finite set of names for digests, h ↦ the digest's function and the length of its answer. What signs a digest takes
+// the name beside it, so that the signature says which function made it.
+//
+// WHAT IS NOT DECLARED: New and Available (the registry: a digest is made by its own package), RegisterHash, the interfaces PublicKey,
+// PrivateKey, Signer, Decrypter and their options, which the host asks a program's own values for.
+module go/crypto {
+    pub set Hash = host "crypto.Hash"
+    // the names' numbers, and a number as the host's type
+    pub SHA1 ∈ set { 3 } = host "crypto.SHA1" import "crypto"
+    pub SHA224 ∈ set { 4 } = host "crypto.SHA224" import "crypto"
+    pub SHA256 ∈ set { 5 } = host "crypto.SHA256" import "crypto"
+    pub SHA384 ∈ set { 6 } = host "crypto.SHA384" import "crypto"
+    pub SHA512 ∈ set { 7 } = host "crypto.SHA512" import "crypto"
+    pub fn HashOf(n ∈ 1..19) (Hash) pure { host expr "crypto.Hash(${n})" import "crypto" }
+    module Hash {
+        // the length of the digest it names
+        pub fn Size(self ∈ Hash) (0..64) pure { host expr "${self}.Size()" import "crypto" }
+        pub fn String(self ∈ Hash) (bytestring) pure { host expr "${self}.String()" import "crypto" }
+    }
+}

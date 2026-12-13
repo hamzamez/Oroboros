@@ -1,0 +1,88 @@
+// ACCEPTANCE: math/big's Rat, declared BY HAND (targets/go/math/big.oro): ℚ in lowest terms (ADR 0219).
+//
+// Each section is a LAW, and the host is the oracle: the expected output is mathbigratReference in golib_test.go.
+//
+//   quotient     (a, b) ~ (ac, bc): 6/−4 and −3/2 are one Rat; gcd(Num, Denom) = 1, Denom > 0; SetFrac ∘ (Num, Denom) = id
+//   field        x·x⁻¹ = 1, x·(y + z) = xy + xz, x/y = x·y⁻¹, at rationals past the word; no inverse of 0, its Sign asked
+//   two ℚs       H₃₀ = 1 + 1/2 + … + 1/30 by Rat, and by the language's own ℚ: one numeral to twenty places
+//   order        Cmp is the cross products' order
+//   numerals     "3.125e-2" and "22/7" read, "1/0" and "1/" refused; what each prints; the places before a decimal repeats
+//   doubles      a double is a rational: 0.1's is not 1/10, and Float64 ∘ SetFloat64 = id; 1/3 is no double
+//   convergents  the continued fraction of the double nearest π: 3, 22/7, 333/106, 355/113, …, p·q′ − p′·q = ±1 at each step, and
+//                |x − p/q| <= 1/(q·q″), q″ the next one's denominator, equal where the next is x itself
+use go
+use go/math
+use go/math/big
+use go/math/big/Rat as rat
+use go/math/big/Int as bi
+use go/fmt
+
+fn text(s ∈ String) (go.bytestring) { go.string_of_bytes(utf8_encode(s)) }
+
+fn read(s ∈ String) (String) {
+    case rat.SetString(text(s)) { 'some(v) -> decimal(rat.Num(v)) ++ "/" ++ decimal(rat.Denom(v)); 'none -> "refused" }
+}
+
+// the continued fraction of x, k terms of it: x = a + 1/x′, p = a·p′ + p″
+fn convergents(x ∈ big.Rat, k ∈ 1..20) () {
+    loop i = 0, y = x, p = 1, q = 0, p1 = 0, q1 = 1 {
+        i >= k -> ()
+        else -> {
+            a = bi.Div(rat.Num(y), rat.Denom(y))
+            pn = a * p + p1
+            qn = a * q + q1
+            rest = rat.Sub(y, rat.SetInt(a))
+            near = if qn > 0 { rat.Abs(rat.Sub(x, rat.SetFrac(pn, qn))) } else { x }
+            if rat.Sign(rest) != 0 {
+                next = rat.Inv(rest)
+                b = bi.Div(rat.Num(next), rat.Denom(next))
+                bound = qn * (b * qn + q)
+                small = if bound > 0 { rat.Cmp(near, rat.SetFrac(1, bound)) <= 0 } else { false }
+                fmt.Println(decimal(pn), decimal(qn), decimal(pn * q - p * qn), small)
+                again(i + 1, next, pn, qn, p, q)
+            } else {
+                fmt.Println(decimal(pn), decimal(qn), "exact", rat.Sign(near))
+            }
+        }
+    }
+}
+
+export fn main() {
+    // quotient
+    u = rat.SetFrac(6 * 10^30, -4 * 10^30)
+    fmt.Println(rat.String(u), decimal(rat.Num(u)), decimal(rat.Denom(u)), rat.Cmp(u, big.NewRat(-3, 2)),
+        rat.Cmp(rat.SetFrac(rat.Num(u), rat.Denom(u)), u))
+    // field
+    x = rat.SetFrac(2^89 + 1, 3^40)
+    y = rat.SetFrac(-7^30, 2^70)
+    z = big.NewRat(1, 3)
+    fmt.Println(rat.Cmp(rat.Mul(x, rat.Add(y, z)), rat.Add(rat.Mul(x, y), rat.Mul(x, z))))
+    if rat.Sign(x) != 0 { fmt.Println(rat.RatString(rat.Mul(x, rat.Inv(x)))) } else { fmt.Println("0 has no inverse") }
+    if rat.Sign(y) != 0 { fmt.Println(rat.Cmp(rat.Quo(x, y), rat.Mul(x, rat.Inv(y)))) } else { fmt.Println("no quotient by 0") }
+    none = rat.Sub(z, z)
+    if rat.Sign(none) != 0 { fmt.Println(rat.RatString(rat.Inv(none))) } else { fmt.Println("0 has no inverse") }
+    // two ℚs
+    h = loop k = 1, s = rat.SetInt64(0) { k > 30 -> s; else -> again(k + 1, rat.Add(s, big.NewRat(1, k))) }
+    own = loop k = 1, s = 0 ÷ 1 { k > 30 -> s; else -> again(k + 1, s + 1 ÷ k) }
+    fmt.Println(rat.RatString(h), rat.FloatString(h, 20), decimal(round(Int, own * 10^20)))
+    // order
+    fmt.Println(rat.Cmp(x, y), if rat.Num(x) * rat.Denom(y) > rat.Num(y) * rat.Denom(x) { 1 } else { 0 }, rat.Sign(y), rat.IsInt(y), rat.IsInt(rat.SetInt(10^30)))
+    // numerals
+    fmt.Println(read("3.125e-2"), read("22/7"), read("-0.75"), read("1/0"), read("1/"))
+    (n6, e6) = rat.FloatPrec(big.NewRat(1, 6))
+    (n8, e8) = rat.FloatPrec(big.NewRat(1, 8))
+    fmt.Println(n6, e6, n8, e8, rat.FloatString(big.NewRat(-1, 1000), 1), rat.FloatString(big.NewRat(1, 8), 2))
+    // doubles
+    case rat.SetFloat64(round(F64, 0.1)) {
+        'some(t) -> {
+            (back, exact) = rat.Float64(t)
+            fmt.Println(rat.String(t), rat.Cmp(t, big.NewRat(1, 10)), math.Float64bits(back) == math.Float64bits(round(F64, 0.1)), exact)
+        }
+        'none -> fmt.Println("no rational")
+    }
+    (third, whole) = rat.Float64(z)
+    fmt.Println(third, whole, case rat.SetFloat64(math.Inf(1)) { 'some(t) -> "a rational"; 'none -> "no rational" })
+    // convergents
+    case rat.SetFloat64(math.Pi()) { 'some(t) -> convergents(t, 8); 'none -> () }
+    convergents(big.NewRat(649, 200), 8)
+}

@@ -18,3 +18,15 @@ windows/commdlg.GetSaveFileNameA	r != 0 ⇒ (∃ i ∈ 0..len(o.lpstrFile) - 1 :
 go/unicode/utf8.DecodeRune	r1 <= len(p)	https://pkg.go.dev/unicode/utf8#DecodeRune	DecodeRune unpacks the first UTF-8 encoding in p and returns the rune and its width in bytes.
 go/unicode/utf8.DecodeRune	len(p) > 0 ⇒ 1 <= r1	https://pkg.go.dev/unicode/utf8#DecodeRune	If p is empty it returns (RuneError, 0). Otherwise, if the encoding is invalid, it returns (RuneError, 1).
 go/index/suffixarray/Index.Lookup	n >= 0 ⇒ len(r) <= n	https://pkg.go.dev/index/suffixarray#Index.Lookup	Lookup returns an unsorted list of at most n indices where the byte string s occurs in the indexed data.
+go/math/big.NewRat	`go/math/big`.sign(r) == 0 ⇔ a == 0	https://pkg.go.dev/math/big#NewRat	NewRat creates a new Rat with numerator a and denominator b.
+go/math/big/Rat.SetFrac	`go/math/big`.sign(r) == 0 ⇔ a == 0	https://pkg.go.dev/math/big#Rat.SetFrac	SetFrac sets z to a/b and returns z.
+go/math/big/Rat.SetFrac64	`go/math/big`.sign(r) == 0 ⇔ a == 0	https://pkg.go.dev/math/big#Rat.SetFrac64	SetFrac64 sets z to a/b and returns z.
+go/math/big/Rat.SetInt	`go/math/big`.sign(r) == 0 ⇔ x == 0	https://pkg.go.dev/math/big#Rat.SetInt	SetInt sets z to x (by making a copy of x) and returns z.
+go/math/big/Rat.Mul	`go/math/big`.sign(r) == 0 ⇔ `go/math/big`.sign(x) == 0 || `go/math/big`.sign(y) == 0	https://pkg.go.dev/math/big#Rat.Mul	Mul sets z to the product x*y and returns z.
+go/math/big/Rat.Quo	`go/math/big`.sign(r) == 0 ⇔ `go/math/big`.sign(x) == 0	https://pkg.go.dev/math/big#Rat.Quo	Quo sets z to the quotient x/y and returns z.
+go/math/big/Rat.Num	r == 0 ⇔ `go/math/big`.sign(self) == 0	https://pkg.go.dev/math/big#Rat.Num	Num returns the numerator of x; it may be <= 0.
+go/net/netip/Addr.Is4	r ⇔ `go/net/netip`.bits(self) == 32	https://pkg.go.dev/net/netip#Addr.BitLen	BitLen returns the number of bits in the IP address: 128 for IPv6, 32 for IPv4, and 0 for the zero Addr.
+go/net/netip/Addr.Is6	r ⇔ `go/net/netip`.bits(self) == 128	https://pkg.go.dev/net/netip#Addr.Is6	Is6 reports whether ip is an IPv6 address, including IPv4-mapped IPv6 addresses.
+go/net/netip/Addr.IsValid	r ⇔ `go/net/netip`.bits(self) != 0	https://pkg.go.dev/net/netip#Addr.IsValid	IsValid reports whether the Addr is an initialized address (not the zero Addr).
+go/net/netip/Addr.Is4In6	r ⇔ `go/net/netip`.mapped(self) == 1	https://pkg.go.dev/net/netip#Addr.Is4In6	Is4In6 reports whether ip is an "IPv4-mapped IPv6 address" as defined by RFC 4291.
+go/net/netip/Addr.Unmap	`go/net/netip`.mapped(self) == 1 ⇒ `go/net/netip`.bits(r) == 32	https://pkg.go.dev/net/netip#Addr.Unmap	if ip is an IPv6 address wrapping an IPv4 address, it returns the wrapped IPv4 address.

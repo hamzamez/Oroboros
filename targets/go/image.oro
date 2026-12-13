@@ -30,6 +30,8 @@ module go/image {
     pub set Uniform = host "*image.Uniform"
     pub set Paletted = host "*image.Paletted"
     pub set Image = host "image.Image"
+    // an image's size and colour model, read from its header
+    pub set Config = host "image.Config"
     pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (Rectangle) pure {
         host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
     }
@@ -94,6 +96,11 @@ module go/image {
         use go/image/color
         pub fn Bounds(self ∈ Image) (Rectangle) { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ Image, x ∈ Word, y ∈ Word) (color.Color) { host expr "${self}.At(${x}, ${y})" import "image" }
+    }
+    module Config {
+        // the fields Width and Height
+        pub fn Width(self ∈ Config) (Word) pure { host expr "${self}.Width" import "image" }
+        pub fn Height(self ∈ Config) (Word) pure { host expr "${self}.Height" import "image" }
     }
     axiom RGBA ⊆ Image
     axiom Gray ⊆ Image

@@ -1,0 +1,106 @@
+// ACCEPTANCE: image/jpeg, declared BY HAND (targets/go/image/jpeg.oro).
+//
+// Each section is a LAW (the file's header), and the host is the oracle: the expected output is jpegReference in golib_test.go.
+//
+//   flat        a grey of one value is its mean, so one step decides what comes back: computed here, 128 + s·⌊8(c − 128)/s⌉/8, and the
+//               host's for each of the 256 greys at seven qualities; how many greys come back as they were, and the farthest moved
+//   projection  what came back, sent again at the same quality, is itself
+//   quality     a textured image: the squared error falls and the bytes grow as the quality does
+//   header      DecodeConfig is the size, and bytes that are no JPEG are refused, its header and its image
+use go
+use go/image
+use go/image/Gray as gr
+use go/image/Image as im
+use go/image/Config as cf
+use go/image/jpeg
+use go/image/color
+use go/image/color/Gray as g8
+use go/image/color/Color as col
+use go/bytes
+use go/bytes/Buffer as buf
+use go/fmt
+use result
+
+// the step of a flat block's one coordinate at quality q, the standard table's 16 scaled, in 1..255
+fn step(q ∈ 1..100) (1..255) {
+    scale = if q < 50 { 5000 / q } else { 200 - 2 * q }
+    s = (16 * scale + 50) / 100
+    if s < 1 { 1 } else { if s > 255 { 255 } else { s } }
+}
+
+// the grey that comes back for c, by the algebra: to the nearest multiple of s, halves away from 0; the decoder's eighths rounded up at a half
+fn flat(c ∈ 0..255, s ∈ 1..255) (0..255) {
+    x = 8 * (c - 128)
+    k = if x >= 0 { (x + s / 2) / s } else { -((-x + s / 2) / s) }
+    v = 128 + ((k * s + 4) >> 3)
+    if v < 0 { 0 } else { if v > 255 { 255 } else { v } }
+}
+
+// the pixel's grey, 0 where nothing was decoded
+fn grey(m ∈ image.Image, x ∈ 0..63, y ∈ 0..63) (0..255) {
+    (r, g, b, a) = col.RGBA(im.At(m, x, y))
+    r >> 8 & 255
+}
+
+fn encoded(m ∈ image.Image, q ∈ 1..100) {
+    sink = bytes.NewBufferString("")
+    ignore(jpeg.Encode(sink, m, jpeg.OptionsOf(q)))
+    bytes.Clone(buf.Bytes(sink))
+}
+
+// an 8 × 8 grey of one value, there and back
+fn sent(c ∈ 0..255, q ∈ 1..100) (0..255) {
+    m = image.NewGray(image.Rect(0, 0, 8, 8))
+    loop k = 0 { k >= 64 -> (); else -> { ignore(gr.SetGray(m, k % 8, k / 8, g8.new(c))); again(k + 1) } }
+    case jpeg.Decode(bytes.NewReader(encoded(m, q))) { result.'ok(d) -> grey(d, 3, 5); result.'err(e) -> 0 }
+}
+
+fn qualities(k ∈ 0..6) (1..100) { t = array { 1, 10, 25, 50, 75, 90, 100 }; t[k] }
+
+export fn main() {
+    // flat
+    loop k = 0 {
+        k >= 7 -> ()
+        else -> {
+            q = qualities(k)
+            s = step(q)
+            (law, kept, far, twice) = loop c = 0, law = 0, kept = 0, far = 0, twice = 0 {
+                c >= 256 -> (law, kept, far, twice)
+                else -> {
+                    v = sent(c, q)
+                    d = if v > c { v - c } else { c - v }
+                    // projection
+                    w = sent(v, q)
+                    again(c + 1, if v == flat(c, s) { law + 1 } else { law }, if v == c { kept + 1 } else { kept }, if d > far { d } else { far },
+                        if w == v { twice + 1 } else { twice })
+                }
+            }
+            fmt.Println(q, s, law, kept, far, twice)
+            again(k + 1)
+        }
+    }
+    // quality
+    m = image.NewGray(image.Rect(0, 0, 64, 64))
+    loop k = 0 { k >= 4096 -> (); else -> { ignore(gr.SetGray(m, k % 64, k / 64, g8.new((k % 64 * (k / 64) / 8 + k % 64 * 3) % 256))); again(k + 1) } }
+    loop k = 0, size = 0, err = 2^40 {
+        k >= 7 -> ()
+        else -> {
+            b = encoded(m, qualities(k))
+            e = case jpeg.Decode(bytes.NewReader(b)) {
+                result.'ok(d) -> loop i = 0, e = 0 {
+                    i >= 4096 -> e
+                    else -> { x = grey(d, i % 64, i / 64) - (i % 64 * (i / 64) / 8 + i % 64 * 3) % 256; again(i + 1, e + x * x) }
+                }
+                result.'err(x) -> 0
+            }
+            fmt.Println(qualities(k), len(b), e, len(b) > size, e < err)
+            again(k + 1, len(b), e)
+        }
+    }
+    // header
+    fmt.Println(case jpeg.DecodeConfig(bytes.NewReader(encoded(image.NewGray(image.Rect(0, 0, 33, 17)), 75))) {
+        result.'ok(c) -> decimal(cf.Width(c)) ++ "x" ++ decimal(cf.Height(c))
+        result.'err(e) -> "none"
+    }, case jpeg.Decode(bytes.NewReader(array { 255, 216, 255 })) { result.'ok(d) -> "an image"; result.'err(e) -> "no image" },
+       case jpeg.DecodeConfig(bytes.NewReader(array { 137, 80, 78, 71 })) { result.'ok(d) -> "a header"; result.'err(e) -> "no header" }, jpeg.DefaultQuality)
+}

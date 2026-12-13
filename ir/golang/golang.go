@@ -610,6 +610,9 @@ func (p *printer) define(v ir.V, expr string) {
 // bareName is a variable's name alone: a value's (v12, its digits v12h and v12l) or a parameter's.
 var bareName = regexp.MustCompile(`^\(?v[0-9]+[hl]?\)?$`)
 
+// PlantChainPastAVariable skips a variable a conversion bound (TestGuardsOverTheIntegers).
+var PlantChainPastAVariable bool
+
 // PlantCopyBound binds a copy of a variable to a variable of its own, as before (TestAValueReadOnceIsWrittenAtItsRead).
 var PlantCopyBound bool
 
@@ -660,7 +663,7 @@ func (p *printer) identity(s *ir.Stmt) (ir.V, bool) {
 		return big.NewInt(-1)
 	}
 	same := func(a, res ir.V) bool { return p.typeOf(a) == p.typeOf(res) }
-	return plan.Identity(s, p.constOf, same, ones, false)
+	return plan.Identity(s, p.constOf, same, ones, !PlantUnsignedNoLaw)
 }
 
 // constOf is v's integer where it is a constant or a folded value.
@@ -674,6 +677,9 @@ func (p *printer) constOf(v ir.V) *big.Int {
 	}
 	return nil
 }
+
+// PlantUnsignedNoLaw keeps the unsigned word's operations from the identity laws, as before: `v & uint64(18446744073709551615)` (TestAnUnsignedWordsLaws).
+var PlantUnsignedNoLaw bool
 
 // PlantNoIdentity prints an operation with its identity element as written (TestAValueReadOnceIsWrittenAtItsRead).
 var PlantNoIdentity bool
@@ -880,6 +886,13 @@ func (p *printer) stmt(s *ir.Stmt) {
 			// system of representatives, U's or S's, and r_A ∘ r_B = r_A; where the source is in the result's row, the identity
 			if !ok {
 				src = s.Args[0]
+			}
+			// and a source that is an expression, not a variable, was written where the conversion between bound it: the chain starts at that variable, or the expression is
+			// copied and the variable read by nothing, which Go refuses (guards-2026-12-13). PlantChainPastAVariable.
+			if _, pend := p.pending[p.pl.Res(src)]; pend && !PlantChainPastAVariable {
+				if _, pend := p.pending[p.pl.Res(s.Args[0])]; !pend {
+					src = s.Args[0]
+				}
 			}
 			e := p.typeOf(s.Res[0]) + "(" + p.ref(src) + ")"
 			if p.typeOf(src) == p.typeOf(s.Res[0]) {
@@ -1371,8 +1384,14 @@ func (p *printer) Len(v ir.V, t string) string {
 	return "len(" + t + ")"
 }
 
+// PlantArrayInAnArm writes a call answering `[n]E` inside `&&` as it is, an array where a slice is wanted, so the program does not build (TestAFixedTableInAnArm).
+var PlantArrayInAnArm bool
+
 func (p *printer) Call(s *ir.Stmt, args []string) string {
 	q := p.tg.Prims[s.Name]
+	if isArrayN(q) && !PlantArrayInAnArm {
+		return "" // received and sliced, in a statement: Go slices no call's result (call)
+	}
 	p.importsOf(q)
 	e := "(" + emit.Fill(q.Form, args...) + ")"
 	if scalarRange(q.Result) {

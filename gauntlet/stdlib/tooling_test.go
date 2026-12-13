@@ -780,9 +780,11 @@ func acceptance() map[string]accept {
 		"ring":            {host: "go", target: "go", layer: "tg", flags: checked, want: ringReference()},
 		"list":            {host: "go", target: "go", layer: "tg", flags: checked, want: listReference()},
 		"netip":           {host: "go", target: "go", layer: "tg", flags: checked, want: netipReference()},
+		"netip6":          {host: "go", target: "go", layer: "tg", flags: checked, want: netip6Reference()},
 		"zip":             {host: "go", target: "go", layer: "tg", flags: checked, want: zipReference()},
 		"tar":             {host: "go", target: "go", layer: "tg", flags: checked, want: tarReference()},
 		"ecdsa":           {host: "go", target: "go", layer: "tg", flags: checked, want: ecdsaReference()},
+		"rsa":             {host: "go", target: "go", layer: "tg", flags: checked, want: rsaReference()},
 		"mlkem":           {host: "go", target: "go", layer: "tg", flags: checked, want: mlkemReference()},
 		"palette":         {host: "go", target: "go", layer: "tg", flags: checked, want: paletteReference()},
 		"multipart":       {host: "go", target: "go", layer: "tg", flags: checked, want: multipartReference()},
@@ -791,10 +793,12 @@ func acceptance() map[string]accept {
 		"ecdh":            {host: "go", target: "go", layer: "tg", flags: checked, want: ecdhReference()},
 		"hkdf":            {host: "go", target: "go", layer: "tg", flags: checked, want: hkdfReference()},
 		"mathbig":         {host: "go", target: "go", layer: "tg", flags: checked, want: mathbigReference()},
+		"mathbigrat":      {host: "go", target: "go", layer: "tg", flags: checked, want: mathbigratReference()},
 		"des":             {host: "go", target: "go", layer: "tg", flags: checked, want: desReference()},
 		"quotedprintable": {host: "go", target: "go", layer: "tg", flags: checked, want: quotedprintableReference()},
 		"rc4":             {host: "go", target: "go", layer: "tg", flags: checked, want: rc4Reference()},
 		"gif":             {host: "go", target: "go", layer: "tg", flags: checked, want: gifReference()},
+		"jpeg":            {host: "go", target: "go", layer: "tg", flags: checked, want: jpegReference()},
 		"pbkdf2":          {host: "go", target: "go", layer: "tg", flags: checked, want: pbkdf2Reference()},
 		"mail":            {host: "go", target: "go", layer: "tg", flags: checked, want: mailReference()},
 		// encoding/binary's varint half: a prefix-free code over U and the
@@ -1597,7 +1601,10 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	{"go", "targets/go", "crypto/aes.oro", []string{"go/crypto/aes"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/rand.oro", []string{"go/crypto/rand"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Rectangle", "go/image/RGBA", "go/image/Gray", "go/image/NRGBA", "go/image/Uniform", "go/image/Paletted"}, nil, true, nil, []string{"go/image/Image"}, nil},
+	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Rectangle", "go/image/RGBA", "go/image/Gray", "go/image/NRGBA", "go/image/Uniform", "go/image/Paletted", "go/image/Config"}, nil, true, map[string]string{
+		"go/image/Config.Width":  "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/image/Config.Height": "a field read, the struct's projection; the survey generates its literal, not its projections",
+	}, []string{"go/image/Image"}, nil},
 	{"go", "targets/go", "image/draw.oro", []string{"go/image/draw"}, nil, true, map[string]string{
 		"go/image/draw.Over": "an Op constant the survey does not generate (a named type), held as its integer",
 		"go/image/draw.Src":  "an Op constant the survey does not generate (a named type), held as its integer",
@@ -1617,7 +1624,7 @@ var handDeclared = []handEntry{
 		"go/image/color/RGBA64.G":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/image/color/RGBA64.B":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/image/color/RGBA64.A":  "a field read, the struct's projection; the survey generates its literal, not its projections",
-	}, []string{"go/image/color/Color"}, nil},
+	}, []string{"go/image/color/Color", "go/image/color/Model"}, nil},
 	{"go", "targets/go", "image/png.oro", []string{"go/image/png"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "net/mail.oro", []string{"go/net/mail", "go/net/mail/Address", "go/net/mail/Message", "go/net/mail/Header"}, nil, true, map[string]string{
 		"go/net/mail.AddressOf":       "the struct literal &mail.Address{Name: n, Address: a}; the survey generates no constructor of a struct",
@@ -1632,12 +1639,15 @@ var handDeclared = []handEntry{
 		"go/image/gif/GIF.Frame":     "a field read, g.Image[i], the struct's projection",
 		"go/image/gif/GIF.LoopCount": "a field read, the struct's projection",
 	}, nil, nil},
+	{"go", "targets/go", "image/jpeg.oro", []string{"go/image/jpeg"}, nil, true, map[string]string{
+		"go/image/jpeg.OptionsOf": "the struct literal &jpeg.Options{Quality: q}; the survey generates no constructor of a struct",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/rc4.oro", []string{"go/crypto/rc4", "go/crypto/rc4/Cipher"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "mime/quotedprintable.oro", []string{"go/mime/quotedprintable", "go/mime/quotedprintable/Reader", "go/mime/quotedprintable/Writer"}, nil, true, map[string]string{
 		"go/mime/quotedprintable/Writer.SetBinary": "a field's write, w.Binary = b; the survey generates no assignment",
 	}, nil, nil},
 	{"go", "targets/go", "crypto/des.oro", []string{"go/crypto/des"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader"}, nil, true, map[string]string{
@@ -1660,6 +1670,17 @@ var handDeclared = []handEntry{
 		"go/crypto/elliptic/CurveParams.BitSize": "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/crypto/elliptic/CurveParams.Name":    "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
+	{"go", "targets/go", "crypto.oro", []string{"go/crypto", "go/crypto/Hash"}, nil, true, map[string]string{
+		"go/crypto.HashOf": "the number of a digest's name as the host's type, crypto.Hash(n), a conversion",
+	}, nil, nil},
+	{"go", "targets/go", "crypto/rsa.oro", []string{"go/crypto/rsa", "go/crypto/rsa/PublicKey", "go/crypto/rsa/PrivateKey"}, nil, true, map[string]string{
+		"go/crypto/rsa.PSSOptionsOf":         "the struct's literal at one of its fields, &rsa.PSSOptions{SaltLength: n}; the survey generates it at all of them",
+		"go/crypto/rsa/PublicKey.N":          "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/rsa/PublicKey.E":          "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/rsa/PrivateKey.D":         "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/rsa/PrivateKey.Primes":    "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/crypto/rsa/PrivateKey.PublicKey": "a field read, &priv.PublicKey, the embedded public key's address; the survey generates no projection of an embedded struct",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/ecdsa.oro", []string{"go/crypto/ecdsa", "go/crypto/ecdsa/PublicKey", "go/crypto/ecdsa/PrivateKey"}, nil, true, map[string]string{
 		"go/crypto/ecdsa/PrivateKey.PublicKey": "a field read, &priv.PublicKey, the embedded public key's address; the survey generates no projection of an embedded struct",
 	}, nil, nil},
@@ -1669,7 +1690,7 @@ var handDeclared = []handEntry{
 		"go/archive/tar/Header.Mode": "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/archive/tar/Header.Size": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
-	{"go", "targets/go", "net/netip.oro", []string{"go/net/netip", "go/net/netip/Addr", "go/net/netip/Prefix"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "net/netip.oro", []string{"go/net/netip", "go/net/netip/Addr", "go/net/netip/Prefix", "go/net/netip/AddrPort"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "container/list.oro", []string{"go/container/list", "go/container/list/List", "go/container/list/Element"}, nil, true, map[string]string{
 		"go/container/list/Element.Value":     "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/container/list/List.PushBack":     "a parameter or result of Go's any, which the survey does not generate; declared over go.Value, the host's empty interface (ADR 0045)",
@@ -1750,7 +1771,7 @@ var handDeclared = []handEntry{
 		"go/os.Stdin":             "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/os.Stdout":            "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/os.Stderr":            "a package VARIABLE; the survey generates functions, methods and constants",
-	}, nil, nil},
+	}, []string{"go/os/Signal"}, nil},
 	{"go", "targets/go", "strings.oro", []string{"go/strings", "go/strings/Builder", "go/strings/Reader", "go/strings/Replacer"},
 		stringsMistakes, true, map[string]string{
 			"go/strings.NewBuilder": "new(strings.Builder): Go's zero value is a construct, not a name",
@@ -1820,7 +1841,7 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	// PROGRAM FIRST (examples/os/wc.oro): a word count's predicate, χ of
 	// Unicode's White_Space, the second package of K with a file.
-	{"go", "targets/go", "unicode.oro", []string{"go/unicode"}, unicodeMistakes, true, nil, nil, nil},
+	{"go", "targets/go", "unicode.oro", []string{"go/unicode", "go/unicode/SpecialCase"}, unicodeMistakes, true, nil, nil, nil},
 	// PROGRAM FIRST (observer-2026-10-21): what examples/lines/shape.oro's
 	// segments are built on. The segments themselves are checked against these by
 	// TestASegmentIsItsFunctionRestricted.

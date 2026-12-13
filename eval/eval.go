@@ -95,6 +95,8 @@ type ev struct {
 	fname     string       // the function being made
 	proving   string       // the lemma whose proof is being read, and its parameters there (lemma.go)
 	provingAt []Val
+	unknowns  *[]ir.V             // its unknowns, which a case of its proof adds to (cases),
+	rounds    int                 // and how many loops the proof is inside
 	given_    bool                // a definition's body at unknowns: what it owes is its calls'
 	saidClaim map[string]int      // under -checked, how many claims have said each thing (keyOf)
 	arrowDom  map[string][]Val    // of each function that is a symbol here, what elemsDomain says
@@ -842,11 +844,16 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		}
 		return v
 	case If:
+		if v, ok := e.cases(t, en, func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) }); ok {
+			return v
+		}
 		return e.branch(e.eval(t.C, en), func() Val { return e.eval(t.A, en) }, func() Val { return e.eval(t.B, en) })
 	case Native:
 		return t.F(e, en)
 	case Loop:
+		e.rounds++
 		v := e.loop(t, en)
+		e.rounds--
 		e.filledLoop(t, en, v)
 		return v
 	case Again:
@@ -2316,6 +2323,9 @@ func (e *ev) discarding(x Exp, en *env, relevance bool) Val {
 			}
 			return unit()
 		}
+	}
+	if v, ok := e.cases(i, en, arm(i.A), arm(i.B)); ok {
+		return v
 	}
 	return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
 }

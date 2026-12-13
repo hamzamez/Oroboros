@@ -1,0 +1,119 @@
+// THE SIEVE OF ERATOSTHENES, proven: what it leaves is prime, and no prime is gone. Around 240 BC, and still how the primes below a bound are found.
+//
+// Strike out every multiple of 2 but 2, then of the next number left, 3, then of 5, and so on. Two shortcuts make it fast. The multiples of p are struck from p times p on,
+// the smaller ones being gone by their other factor. And the striking stops when p times p reaches the end. Both are theorems here, `before` and `after`.
+use io
+
+// DIVIDING, BY SUBTRACTION: what is left of n when k is taken from it as often as it can be, and how often that is. k divides n where nothing is left
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+
+// 1 where nothing in 2..k divides n, and 0 where something does: n is prime where clean(n, n - 1) is 1
+spec clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 0 } else { clean(n, k - 1) } }
+
+lemma less(n ∈ Nat, k ∈ 1..) where n >= k ensure left(n, k) == left(n - k, k) { }
+lemma whole(n ∈ Nat, k ∈ 1..) ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }
+lemma times(q ∈ Nat, k ∈ 1..) ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }
+
+// a sum of two multiples of q is one, so what divides a divisor of n divides n
+lemma sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0
+{
+    if b >= q { assert less(b, q); assert sum(a, b - q, q); assert less(a + b, q) }
+}
+lemma through(n ∈ Nat, k ∈ 1.., q ∈ 1..) where left(n, k) == 0 && left(k, q) == 0 ensure left(n, q) == 0
+{
+    if n >= k { assert less(n, k); assert through(n - k, k, q); assert sum(n - k, k, q) }
+}
+// and from one multiple of p to the next there is none
+lemma between(m ∈ Nat, p ∈ 1..) where left(m, p) == 0 ensure ∀ i ∈ m..m + p - 1 : left(i, p) == i - m
+{
+    if m >= p { assert less(m, p); assert between(m - p, p) }
+}
+
+// clean is 1 or 0; once 0 it stays 0; and where it is 1, nothing in 2..k divides n
+lemma bit(n ∈ Nat, k ∈ Nat) ensure clean(n, k) == 0 || clean(n, k) == 1 { if k >= 2 { assert bit(n, k - 1) } }
+lemma falls(n ∈ Nat, j ∈ Nat, k ∈ Nat) where j <= k && clean(n, j) == 0 ensure clean(n, k) == 0 { if k > j { assert falls(n, j, k - 1) } }
+lemma below(n ∈ Nat, k ∈ Nat, q ∈ 2..) where clean(n, k) == 1 && q <= k ensure left(n, q) != 0 { if q < k { assert below(n, k - 1, q) } }
+
+// A NUMBER ALREADY STRUCK HAS NOTHING LEFT TO STRIKE: what divides p divides every multiple of p
+lemma passes(i ∈ Nat, p ∈ 1.., k ∈ Nat) where left(i, p) == 0 && clean(p, k) == 0 ensure clean(i, k) == 0
+{
+    if k >= 2 { if left(p, k) == 0 { assert through(i, p, k) } else { assert passes(i, p, k - 1) } }
+}
+lemma already(n ∈ Nat, p ∈ 2..) where clean(p, p - 1) == 0 ensure ∀ i ∈ p..n : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
+{
+    if n >= p { assert already(n - 1, p); if left(n, p) == 0 { assert passes(n, p, p - 1) } }
+}
+
+// THE OTHER FACTOR: where k divides n, n is q times k, q = many(n, k), and q divides n too
+lemma other(n ∈ 1.., k ∈ 1..) where left(n, k) == 0 ensure many(n, k) >= 1 && left(n, many(n, k)) == 0
+{
+    assert whole(n, k)
+    assert many(n, k) >= 1
+    assert times(k, many(n, k))
+}
+// it is above 1 where n is above k, and below p where n is below p times p and k is not
+lemma pos(a ∈ Nat, b ∈ Nat) ensure a * b >= 0 { if a > 0 { assert pos(a - 1, b) } }
+lemma least(q ∈ 1.., k ∈ Nat) where q * k > k ensure q >= 2 { if q < 2 { assert pos(1 - q, k) } }
+lemma most(q ∈ 1.., k ∈ Nat, p ∈ Nat) where q * k < p * p && k >= p ensure q < p { if q >= p { assert pos(q - p, k); assert pos(p, k - p) } }
+lemma small(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && k < i && p <= k && left(i, k) == 0 ensure clean(i, p - 1) == 0
+{
+    if clean(i, p - 1) == 1 {
+        assert other(i, k)
+        assert whole(i, k)
+        assert least(many(i, k), k)
+        assert most(many(i, k), k, p)
+        assert below(i, p - 1, many(i, k))
+    } else { assert bit(i, p - 1) }
+}
+
+// WHERE STRIKING STARTS: a multiple of p below p times p is gone already
+lemma before(p ∈ 2.., n ∈ Nat) where n <= p * p ensure ∀ i ∈ p + 1..n - 1 : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
+{
+    if n > p + 1 { assert before(p, n - 1); if left(n - 1, p) == 0 { assert small(n - 1, p, p) } }
+}
+// WHERE IT STOPS: what is left at p, and is below p times p, is prime
+lemma stays(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && p - 1 <= k && k < i ensure clean(i, k) == clean(i, p - 1)
+{
+    if k >= p {
+        assert stays(i, p, k - 1)
+        if left(i, k) == 0 { assert small(i, p, k) }
+    }
+}
+lemma after(p ∈ 2.., n ∈ Nat) where n <= p * p ensure ∀ i ∈ p..n - 1 : clean(i, i - 1) == clean(i, p - 1)
+{
+    if n > p { assert after(p, n - 1); assert stays(n - 1, p, n - 2) }
+}
+
+// t[i] is 1 where i is prime
+fn sieve(n ∈ 2..10000000) (t ∈ Array(0..1)) ensure len(t) == n && (∀ i ∈ 2..n - 1 : t[i] == clean(i, i - 1))
+{
+    var t := array { 1 : _ ∈ 0..n - 1 }
+    loop p = 2
+        invariant 2 <= p && p <= n && len(t) == n &&
+            (∀ i ∈ 2..p - 1 : t[i] == clean(i, i - 1)) && (∀ i ∈ p..n - 1 : t[i] == clean(i, p - 1))
+    {
+        p * p >= n -> { assert after(p, n); t }
+        t[p] == 0 -> { assert already(n, p); again(p + 1) }
+        else -> {
+            assert before(p, p * p)
+            assert times(p, p)
+            assert pos(p - 2, p)
+            loop m = p * p
+                invariant p * p <= m && len(t) == n && left(m, p) == 0 && (∀ i ∈ 2..p : t[i] == clean(i, i - 1)) &&
+                    (∀ i ∈ p + 1..n - 1 : i < m ⇒ t[i] == clean(i, p)) && (∀ i ∈ m..n - 1 : t[i] == clean(i, p - 1))
+            {
+                m >= n -> ()
+                else -> { assert between(m, p); t[m] := 0; again(m + p) }
+            }
+            again(p + 1)
+        }
+    }
+}
+
+export fn main() () {
+    t = sieve(100)
+    ignore(io.print_line(loop i = 2, s = "" { i >= len(t) -> s; else -> again(i + 1, if t[i] == 1 { s ++ (if i == 2 { "" } else { " " }) ++ decimal(i) } else { s }) }))
+    u = sieve(1000000)
+    ignore(io.print_int(loop i = 2, c = 0 { i >= len(u) -> c; else -> again(i + 1, c + u[i]) }))
+}

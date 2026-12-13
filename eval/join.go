@@ -903,6 +903,11 @@ func sameArms(a, b *ir.Region, va, vb Val) bool {
 			len(s.Res) != len(t.Res) || len(s.Sub) > 0 || len(t.Sub) > 0 {
 			return false
 		}
+		// AN ARM'S CLAIM IS ITS OWN: `if c { assert x >= 0; x } else { assert x > 5; x }` leaves x either way and owes another thing in each, and merged into
+		// the first it owed the second's of nobody: a false assertion, and a call's `where` that does not hold, were accepted from 2026-12-05 (sieve). PlantArmsClaimsLost.
+		if !s.Claim.Same(t.Claim) && !PlantArmsClaimsLost {
+			return false
+		}
 		if (s.Lit == nil) != (t.Lit == nil) || s.Lit != nil && s.Lit.String() != t.Lit.String() {
 			return false
 		}
@@ -925,6 +930,9 @@ func sameArms(a, b *ir.Region, va, vb Val) bool {
 	}
 	return false
 }
+
+// PlantArmsClaimsLost merges two arms that owe different things (TestAnArmOwesItsOwnClaim).
+var PlantArmsClaimsLost bool
 
 // PlantSameArmsKept keeps a choice of one arm twice (TestAChoicesLaws).
 var PlantSameArmsKept bool

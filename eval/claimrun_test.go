@@ -628,6 +628,10 @@ func (r *runner) term(x *ir.Expr, args []ir.V, e renv, env map[string]any) any {
 		for i, a := range x.Args {
 			in[x.Spec.Params[i]] = r.term(a, args, e, env)
 		}
+		if x.Spec.In != nil && !r.prop(x.Spec.In, args, e, in) { // past its sets it is any function, this one 0
+			r.deep--
+			return big.NewInt(0)
+		}
 		v := r.term(x.Spec.Body, args, e, in)
 		r.deep--
 		return v

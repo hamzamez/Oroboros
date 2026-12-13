@@ -615,6 +615,14 @@
    note: gen-main: 9 of 9 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/logic/cards.oro windows emitted 7161d60fd171de788083a1d9ff14b5dfc78d54c9ce5e90a8a40628600825a966
    note: gen-main: 10 of 10 integer operations bounded; 11 of 11 loop(s) proven terminating
+== examples/logic/eratosthenes.oro go emitted a47543c51b6f33cbf33b8156a68559a5bca499e76b09a30e3e411e7cb522e76d
+   note: gen-main: 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/logic/eratosthenes.oro browser emitted eae3dad5fc8c8bddf41fef1f4555baf4014fbb491bae67162a74fe254d0717f1
+   note: gen-main: 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/logic/eratosthenes.oro java emitted 91ff0fc0e2c49926d60241b11a4598486122b0c9ed669c05e73f2db0b8a7cba9
+   note: gen-main: 9 of 9 integer operations bounded; 5 of 5 loop(s) proven terminating
+== examples/logic/eratosthenes.oro windows emitted 2ddf5ec2d2c8e7b2c5d879c418df099f034effc69362002706a0b81643b3d72a
+   note: gen-main: 10 of 10 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/logic/horner.oro go emitted 7577b304a53ca7eb856624e5d7234bd742ceae4150b9a7d83a86e1c97b145713
    note: gen-value: 2 operation(s) past every word and the double word, held exactly: r * x; r * x + t[i - 1]
    note: gen-value: 2 operation(s) in arbitrary precision

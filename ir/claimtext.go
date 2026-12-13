@@ -63,6 +63,14 @@ func claimText(c *Claim) string {
 	return b.String()
 }
 
+// Same is whether two claims, each over its statement's operands, say one thing: one formula, owed by both or believed by both.
+func (c *Claim) Same(d *Claim) bool {
+	if c == nil || d == nil {
+		return c == d
+	}
+	return c.Assumed == d.Assumed && propText(c.P) == propText(d.P)
+}
+
 func propText(p *Prop) string { return specsOpen{}.prop(p) }
 
 // specsOpen are the specs whose equation is being written: an application inside one names it, and one outside carries it.
@@ -121,7 +129,7 @@ func (o specsOpen) expr(x *Expr) string {
 			for i, p := range x.Spec.Params {
 				ps[i] = quote(p)
 			}
-			parts = []string{"spec", quote(x.X), "(params " + strings.Join(ps, " ") + ")", append(slices.Clip(o), x.Spec).expr(x.Spec.Body)}
+			parts = []string{"spec", quote(x.X), "(params " + strings.Join(ps, " ") + ")", append(slices.Clip(o), x.Spec).prop(x.Spec.In), append(slices.Clip(o), x.Spec).expr(x.Spec.Body)}
 		}
 		for _, a := range x.Args {
 			parts = append(parts, o.expr(a))
@@ -344,8 +352,8 @@ func (o specsRead) expr(t *core.Term) (*Expr, error) {
 		l, err := o.expr(args[0])
 		return &Expr{K: ELen, L: l}, err
 	case "spec": // an application with its equation, in which the name alone is the spec again
-		if len(args) < 3 || args[0].Kind != core.KStr {
-			return nil, fmt.Errorf("(spec S (params S…) E E…)")
+		if len(args) < 4 || args[0].Kind != core.KStr {
+			return nil, fmt.Errorf("(spec S (params S…) PROP E E…)")
 		}
 		ps, err := strArgs(args[1])
 		if err != nil || head(args[1]) != "params" {
@@ -357,11 +365,14 @@ func (o specsRead) expr(t *core.Term) (*Expr, error) {
 			in[n] = q
 		}
 		in[sp.Name] = sp
-		if sp.Body, err = in.expr(args[2]); err != nil {
+		if sp.In, err = in.prop(args[2]); err != nil {
+			return nil, err
+		}
+		if sp.Body, err = in.expr(args[3]); err != nil {
 			return nil, err
 		}
 		x := &Expr{K: ESym, X: sp.Name, Spec: sp}
-		for _, a := range args[3:] {
+		for _, a := range args[4:] {
 			e, err := o.expr(a)
 			if err != nil {
 				return nil, err

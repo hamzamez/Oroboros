@@ -209,6 +209,10 @@ examples/logic/cards.oro go 22515
 examples/logic/cards.oro browser 30765
 examples/logic/cards.oro java 23640
 examples/logic/cards.oro windows 31937
+examples/logic/eratosthenes.oro go 6937
+examples/logic/eratosthenes.oro browser 6687
+examples/logic/eratosthenes.oro java 6765
+examples/logic/eratosthenes.oro windows 7640
 examples/logic/horner.oro go 390
 examples/logic/horner.oro browser 234
 examples/logic/horner.oro java 218

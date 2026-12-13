@@ -130,6 +130,79 @@ func (e *ev) concludes() {
 	e.ofResult(e.proving, sig, sig.Stated(), e.provingAt, e.provingAt, tup{}, false)
 }
 
+// A PROOF MAY BE BY CASES OF WHAT NO MACHINE DECIDES. A lemma is never run, so its choice asks nothing of its condition but that it is a formula: φ ∨ ¬φ, and what follows in each case
+// follows. `if left(p, k) == 0 { assert through(i, p, k) } else { assert passes(i, p, k - 1) }`, left a spec, was refused as a spec in a computation (sieve). The condition is an unknown
+// truth value b, one more of the proof's, with φ assumed in the first arm and ¬φ in the second: an instance of b ⇔ φ, which some b satisfies at every value of φ's variables.
+// b is one value, so φ must be one too: in a loop's round it is another each time, and one b of two rounds where φ differs would be a contradiction, from which anything follows. There it
+// is refused. PlantCaseWithoutItsNegation leaves the second arm unsaid, PlantCaseInALoop takes a loop's.
+func (e *ev) cases(t If, en *env, a, b func() Val) (Val, bool) {
+	if e.proving == "" || e.logic != nil || e.unknowns == nil {
+		return nil, false
+	}
+	if !e.ofLogic(t.C) {
+		return nil, false
+	}
+	if e.rounds > 0 && !PlantCaseInALoop {
+		e.refuse("a choice by a claim inside a lemma's loop: the claim is another at each round, and a proof by cases is of one. Prove it by a lemma of its own (claims.md §7)")
+	}
+	p, args, why := e.formula(func() Val { return e.eval(t.C, en) })
+	if p == nil {
+		e.refuse("a lemma's choice is by a claim that is not decided: %s", why)
+	}
+	c := e.unknown("Bool", e.unknowns)
+	not := ir.Neg(p)
+	return e.branch(c, func() Val {
+		e.assumeThat(p, args, e.proving)
+		return a()
+	}, func() Val {
+		if !PlantCaseWithoutItsNegation {
+			e.assumeThat(not, args, e.proving)
+		}
+		return b()
+	}), true
+}
+
+// ofLogic is whether x is a term or a claim no machine computes: a spec, or a quantifier, is in it.
+func (e *ev) ofLogic(x Exp) bool {
+	is := false
+	walkExp(x, 0, func(x Exp, _ int) bool {
+		if g, ok := x.(Glob); ok && (e.prog.logicKind(g.Name) == "spec" || core.IsFormulaHead(g.Name)) {
+			is = true
+		}
+		return !is
+	})
+	return is
+}
+
+// terms is a lemma's arguments. A LEMMA IS OF EVERY ELEMENT OF ITS SETS, the logic's own terms among them: in a proof `assert turn(many(n, k), k)` names the integer many(n, k), an
+// unknown of the proof with what it is for a fact, and the lemma is used at it. One name is one value, so in a loop's round it is refused, as a case is.
+func (e *ev) terms(xs []Exp, en *env) []Val {
+	if e.proving == "" || e.unknowns == nil {
+		return e.evals(xs, en)
+	}
+	out := make([]Val, len(xs))
+	for i, x := range xs {
+		if !e.ofLogic(x) {
+			out[i] = e.eval(x, en)
+			continue
+		}
+		if e.rounds > 0 {
+			e.refuse("a lemma used at a spec's value inside a lemma's loop: the value is another at each round, and its name is of one. Prove it by a lemma of its own (claims.md §7)")
+		}
+		u := e.unknown("int", e.unknowns)
+		p, args, why := e.formula(func() Val { return prop{ir.Cmp("eq", e.termOf(u), e.termOf(e.eval(x, en)))} })
+		if p == nil {
+			e.refuse("a lemma is used at what is no term of the logic: %s", why)
+		}
+		e.assumeThat(p, args, e.proving)
+		out[i] = u
+	}
+	return out
+}
+
+// PlantCaseWithoutItsNegation and PlantCaseInALoop: see cases (TestALemmaIsProvenByCases).
+var PlantCaseWithoutItsNegation, PlantCaseInALoop bool
+
 // useLemma is `assert L(ā)`.
 func (e *ev) useLemma(name string, as []Val) {
 	sig := e.p.Sigs[name]
@@ -166,6 +239,9 @@ func (p *Program) proveLemma(name string) {
 		}
 	}
 	if p.claim(name) != proven && !p.normal {
+		if r, ok := p.notProven[name]; ok {
+			panic(r)
+		}
 		_, err := p.atUnknowns(name)
 		if u, ok := err.(unknowns); ok {
 			panic(u.refusal)
@@ -235,7 +311,22 @@ func (p *Program) spec(name string) *ir.Spec {
 	if q == nil || len(args) > 0 {
 		panic(refusal{msg: fmt.Sprintf("spec %s is no term of the logic: %s", core.ShowName(name), why)})
 	}
+	in, args, why := e.formula(func() Val {
+		var ps []*ir.Prop
+		for i, q := range sig.Params {
+			if p.saysOf(p.denotes(q.Type)) {
+				ps = append(ps, e.inSet(as[i], q.Type))
+			}
+		}
+		return prop{ir.All(ps...)}
+	})
+	if in == nil || len(args) > 0 {
+		panic(refusal{msg: fmt.Sprintf("spec %s's sets are no formula of the logic: %s", core.ShowName(name), why)})
+	}
 	s.Body = q.L
+	if in.K != ir.PTrue {
+		s.In = in
+	}
 	s.Footprint()
 	return s
 }

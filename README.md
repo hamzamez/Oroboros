@@ -210,7 +210,7 @@ The Go packages go on between them, each by a program that states the package's 
 2. ~~On Windows, a text built piece by piece in a loop is freed as it goes~~ done 2026-12-13 ([result](gauntlet/results/textloop-2026-12-13.md)).
 3. ~~A sort that keeps equal elements in order: radix sort, as punched-card machines did it~~ done 2026-12-13 ([ADR 0236](docs/decisions/0236-a-stable-sort-is-a-sort-of-the-positions.md)): `examples/logic/cards.oro`.
 4. ~~An assessment~~ done 2026-12-13 ([assessment](docs/assessment-2026-12-13.md)), from which the rest:
-5. The sieve of Eratosthenes, proven: what is left is prime, and no prime is missing.
+5. ~~The sieve of Eratosthenes, proven: what is left is prime, and no prime is missing~~ done 2026-12-13 ([result](gauntlet/results/sieve-2026-12-13.md)).
 6. Faster integers of any size on Windows: the digits of π.
 7. A map holding integers of any size: Catalan's numbers.
 8. A refusal that says no sooner, by finding the case that breaks the claim.

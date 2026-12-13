@@ -171,7 +171,10 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
   definitions for the loader, `(logic spec sum)`.)
 - **A `lemma` is a theorem**: its premise, its conclusion, and its steps. `assert L(ā)` owes the premise at ā and gives the conclusion.
 - **Each mention of itself is at a smaller argument**, one integer parameter with a least value falling, or it is refused.
-- **The conclusion is owed at the end of each case**: a lemma's last step may be a choice, and what an arm shows is known there.
+- **The conclusion is owed at the end of each case**: a lemma's last step may be a choice, and what an arm shows is known there. The choice may be by a claim, `if left(n, k) == 0 { … } else { … }`, since a lemma
+  is never run ([ADR 0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)).
+- **A lemma may be used at a spec's value**, `assert times(k, many(n, k))`.
+- **A spec's equation is of its parameters' sets**. Past them its value is some integer nothing is known of: with `many(n ∈ Nat, k ∈ 1..)`, `many(n, 0) == many(n, 0)` follows and no more does.
 
 - **A spec that reads its table below its count has a frame** ([ADR 0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)): where each read in its equation is `t[n - c]`, c > 0, and t goes on
   to the spec itself at n or below, a store `b[k] := v` with `n <= k` leaves `sum(b, n)` as it was. It is read off the equation, so a loop that fills a table can say what
@@ -183,6 +186,7 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
 | `assert b(t, n + 1)` in b | *"b uses itself where n does not fall: n + 1 < n is false, so this is no induction"* |
 | `spec bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }` | *"its equation may define nothing"*: it has no base |
 | a spec in a computation | *"a function of the logic: it is never run"* |
+| a choice by a claim, or a lemma at a spec's value, in a loop a lemma runs | *"the claim is another at each round, and a proof by cases is of one"* |
 | `x = L(n)`, L a lemma | *"a theorem and no value"* |
 | a lemma with a loop that may not end | *"a loop in a lemma is not proven to end, and a lemma is never run"* |
 | a lemma that calls what has an effect, `abandon` included | *"a proof does nothing and stops nothing"* |

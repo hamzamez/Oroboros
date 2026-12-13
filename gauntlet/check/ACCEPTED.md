@@ -9736,3 +9736,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/sort-places.oro go`
 - new source — `gauntlet/differential/cases/sort-places.oro java`
 - new source — `gauntlet/differential/cases/sort-places.oro windows`
+
+## 2026-12-13 — on 3e195c23, with uncommitted changes
+
+**Reason:** ADR 0237: examples/logic/eratosthenes.oro is new, on its four targets; no other text, outcome or count differs
+
+1152 runs: 816 emitted, 336 refused; 5823 of 5825 integer operations bounded, 1326 of 1444 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/logic/eratosthenes.oro browser`
+- new source — `examples/logic/eratosthenes.oro go`
+- new source — `examples/logic/eratosthenes.oro java`
+- new source — `examples/logic/eratosthenes.oro windows`

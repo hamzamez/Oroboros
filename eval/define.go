@@ -179,7 +179,12 @@ func (p *Program) decideClaim(name string) status {
 			return p.claimed[name]
 		} else if why != nil {
 			// the definition's name, once: the claim's function is its own (claim-f), which the message need not name again
-			panic(refusal{msg: fmt.Sprintf("%s: %s", core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name+": "))})
+			r := refusal{msg: fmt.Sprintf("%s: %s", core.ShowLifted(name), strings.TrimPrefix(why.Error(), f.Name+": "))}
+			if p.notProven == nil {
+				p.notProven = map[string]refusal{}
+			}
+			p.notProven[name] = r // for who asks again: a lemma used by another's proof was "not proven: <nil>" the second time
+			panic(r)
 		}
 		p.claimed[name] = proven
 	}
@@ -254,6 +259,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	as = e.header(c, as)
 	if p.logicKind(name) == "lemma" { // its steps are its proof's, owed here and nowhere else
 		e.proving, e.provingAt, e.given_ = name, as, false
+		e.unknowns = &params
 	}
 	e.owesBody = p.owing
 	e.arrowDom = map[string][]Val{}

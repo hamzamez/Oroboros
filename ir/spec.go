@@ -16,6 +16,10 @@ type Spec struct {
 	Name   string
 	Params []string
 	Body   *Expr // over EVar of Params
+	// In is its parameters' sets, over the same, nil where they say nothing. ITS EQUATION IS OF THEM (sieve): the descent that makes it define a function is proven there alone, and
+	// past them it may be a contradiction, many(n, k) = many(n − k, k) + 1 at k = 0 says x = x + 1, from which `10 / k` was proven never to divide by zero, since 2026-12-12. Outside
+	// them f is some function no one says anything of, so x̄ ∈ S̄ ⇒ f(x̄) = e is a true hypothesis at every x̄.
+	In *Prop
 	// Below is, for a table parameter's place, the place of the count it is read below (footprint).
 	Below map[int]int
 }
@@ -455,8 +459,58 @@ func (x *prover) specEquation(v string) *presburger.Formula {
 		fs = append(fs, presburger.Implies(presburger.And(c.when...), presburger.And(append(append([]*presburger.Formula(nil), c.def...), eq)...)))
 	}
 	f := presburger.And(fs...)
+	if in := u.e.Spec.In; in != nil && !PlantSpecPastItsSets {
+		out := []*presburger.Formula{f}
+		for _, c := range conjunctsOf(in) {
+			if !x.inSetByFact(c, m, u.args) {
+				out = append(out, x.formula(c.at(m), true, u.args, u.env))
+			}
+		}
+		f = presburger.Or(out...)
+	}
 	x.specEq[v] = f
 	return f
+}
+
+// PlantSpecPastItsSets takes a spec's equation wherever it is applied, in its parameters' sets or not (TestASpecsEquationIsOfItsSets).
+var PlantSpecPastItsSets bool
+
+func conjunctsOf(p *Prop) []*Prop {
+	if p.K == PAnd {
+		var out []*Prop
+		for _, s := range p.Subs {
+			out = append(out, conjunctsOf(s)...)
+		}
+		return out
+	}
+	return []*Prop{p}
+}
+
+// inSetByFact is whether what is known of an argument by its interval puts it in its set's end c, x >= k or x <= k, m the arguments by their parameters' names.
+func (x *prover) inSetByFact(c *Prop, m map[string]*Expr, args []V) bool {
+	if c.K != PCmp || c.L.K != EVar || c.R.K != EConst {
+		return false
+	}
+	a := m[c.L.X]
+	if a == nil {
+		return false
+	}
+	lo, hi := a.N, a.N
+	if a.K == EArg && a.I < len(args) {
+		f := x.fact(args[a.I]).v
+		if f.bot {
+			return false
+		}
+		if !f.nlo {
+			lo = f.lo.big()
+		}
+		if !f.phi {
+			hi = f.hi.big()
+		}
+	} else if a.K != EConst {
+		return false
+	}
+	return c.Rel == "ge" && lo != nil && lo.Cmp(c.R.N) >= 0 || c.Rel == "le" && hi != nil && hi.Cmp(c.R.N) <= 0
 }
 
 // self is the wrong equation of PlantSpecWrongArgument: each application inside e read at the whole's own arguments.

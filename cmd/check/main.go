@@ -719,7 +719,13 @@ func (c *checker) evalGate() result {
 				}
 				switch {
 				case code != 0 && code != 1: // a refusal is 1; a crash is no outcome, refused or not
-					diffs[i] = fmt.Sprintf("%s on %s crashed (exit %d): %s", j.src, j.target, code, last)
+					// its whole text is kept, and its first line shown: what died is said there, and the last is the end of a stack (sieve-2026-12-13)
+					log := filepath.Join(c.work, "logs", "eval-crash-"+name+".log")
+					if err := os.WriteFile(log, stderr.Bytes(), 0o644); err != nil {
+						log = err.Error()
+					}
+					first, _, _ := strings.Cut(strings.TrimSpace(stderr.String()), "\n")
+					diffs[i] = fmt.Sprintf("%s on %s crashed (exit %d): %s — %s", j.src, j.target, code, first, filepath.ToSlash(log))
 				case code == 1 && j.emitted:
 					diffs[i] = fmt.Sprintf("%s on %s is refused, and the book has it emitted: %s", j.src, j.target, last)
 				case code == 0 && !j.emitted:

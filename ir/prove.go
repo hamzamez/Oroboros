@@ -1487,6 +1487,9 @@ func (q *query) about(s *stated) bool {
 	return false
 }
 
+// PlantSpecPremiseByValue: see touches.
+var PlantSpecPremiseByValue bool
+
 func (q *query) touches(f *presburger.Formula) bool {
 	vs := q.x.symbols(f)
 	if len(vs) == 0 {
@@ -1494,6 +1497,11 @@ func (q *query) touches(f *presburger.Formula) bool {
 	}
 	for _, v := range vs {
 		if q.seen[v] {
+			return true
+		}
+		// WHAT IS SAID OF A SPEC BEARS ON EVERY APPLICATION OF IT: its equation relates one to the next, so left(b, q) == 0 is of the goal left(b - q, q) == 0,
+		// whose value is another (sieve). PlantSpecPremiseByValue takes it only where the value is the goal's.
+		if s, ok := q.x.syms[v]; ok && q.hard && q.x.specs[v] != nil && q.seen["F"+s.f] && !PlantSpecPremiseByValue {
 			return true
 		}
 		if r := q.x.reads[v]; r != nil && q.seen["every"+tableMark(r.t)] { // an element of a table something is said of every element of
@@ -2627,6 +2635,7 @@ func EraseClaims(f *Func) { // and a proof's own regions with them
 		}
 		r.Stmts = out
 	})
+	joinAlike(f)
 }
 
 // AfterName names an OThe that is its operand after a call wrote it in place: the same storage, whose contents are another's. It is for

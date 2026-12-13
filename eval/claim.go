@@ -497,7 +497,7 @@ func (e *ev) where(t Where, en *env) {
 	}
 	if a, ok := t.Cond.(App); ok && t.Def == core.AssertDef { // a lemma used (lemma.go)
 		if g, ok := a.F.(Glob); ok && e.prog.logicKind(g.Name) == "lemma" {
-			e.useLemma(g.Name, e.evals(a.Args, en))
+			e.useLemma(g.Name, e.terms(a.Args, en))
 			return
 		}
 	}

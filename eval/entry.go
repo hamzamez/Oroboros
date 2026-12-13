@@ -25,6 +25,7 @@ type Program struct {
 	unfolded   map[string]string   // each set read through its names (denotes)
 	specs      map[string]*ir.Spec // the logic's functions, each with its equation (lemma.go)
 	inProof    map[string]bool     // the lemmas being proven
+	notProven  map[string]refusal  // why a definition's claims were not
 	speaks     map[string]bool     // whether a definition speaks of one
 	wholes     map[string]bool     // the definitions proven whole, their bodies' claims with them (element.go)
 	owing      bool                // one is being

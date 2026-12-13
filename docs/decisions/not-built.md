@@ -10,6 +10,10 @@ its build markers ("not built", "owed", "waits", "Built …") and every candidat
 state is cross-checked against [spec/j.md](../spec/j.md)'s status table and CLAUDE.md's plan and
 "waiting on a trigger" list. The citation after each item is where the ADR says it.
 
+**Read again 2026-12-13** against the 100 notes (§7), and what was kept in CLAUDE.md alone brought here (§8 what finished steps owe, §9 what waits for a program, in its words there). Struck then, as built or withdrawn: a portable library outside the targets
+(`lib/sort.oro`, ADR 0184), `case` and `match` as one (J), a growable table (growth.md §8), a refusal's line (lines-2026-12-11), a helper's `(Int)` as the consent (ADR 0150), `(fails (sentinel s) …)` (niches, ADR 0146), an unsigned word's rendering on windows
+(ADR 0234).
+
 **Asked by programs since 2026-12-12** ([notbuilt](../../gauntlet/results/notbuilt-2026-12-12.md)): each entry a program can show has one in
 [gauntlet/notbuilt.txt](../../gauntlet/notbuilt.txt), with the refusal it meets, and the check says so the day one compiles. The entry is struck here then. A
 new entry a program can show is written with its program.
@@ -68,7 +72,7 @@ and built; what remains is j.md's not-built column.
 | [0021](0021-declarations-are-theories.md) | named views: instantiation along a view (C1) and views as objects (C2); the loader's program half (`const` and manifest types in a program module). Its status says "specified, not built"; theories.md says "mostly BUILT" | named views are **deliberately not next** (CLAUDE.md) |
 | [0029](0029-above-the-word-one-set-on-every-representation.md) | a declared big result narrower than the program's widest is not enforced at its own bound; ℕ's sign on the unbounded rung, O(1) | **trigger**: "No program in the corpus declares two big bounds" |
 | [0031](0031-a-builds-result-is-a-product.md) | Div64's quotient bound as a component fact, which would prove `decimal`'s loop terminates; the law is "built for each producer when a program needs it" | **trigger** |
-| [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md) | a host function that writes two tables, of one buffer or of two (a program's own definition may, 2026-12-12); a segment moved out; a product of codecs; P6's epoch (a view lent until a named call); shared and atomic views; page tables; uninit as a typestate (U1) | Two written: **trigger**. P6: **hamza** (the scope form, scopeforms-research). Shared/atomic: **dependency** on 0081. Page tables: an OS target. U1: **measurement** |
+| [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md) | a host function that writes two tables, of one buffer or of two (a program's own definition may, 2026-12-12); a segment moved out; a product of codecs; P6's epoch (a view lent until a named call); shared and atomic views; page tables; uninit as a typestate (U1) | Two written: **trigger**. P6: **trigger**, a clipboard reader (hamza, 2026-11-29: a formula on the declarations, ADR 0191 item 3). Shared/atomic: **dependency** on 0081. Page tables: an OS target. U1: **measurement** |
 | [0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md), [0097](0097-a-table-born-full-takes-a-region-with-no-zero-fill.md), [0100](0100-a-dead-region-serves-a-request-it-fits.md) | the rest of R1: frame slots for a nested loop's first iteration, a token across a branch | **trigger** (input-driven programs on windows) or a **measurement** naming one |
 | [0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md) | unions and bit-fields | **trigger** |
 | [0129](0129-a-struct-parameter-is-its-prototype.md) | a struct returned by value (the hidden-pointer return); struct by value on Go, the JVM and JavaScript | **trigger**: one Win32 entry point needs it; no host declaration has one |
@@ -81,21 +85,20 @@ and built; what remains is j.md's not-built column.
 
 | ADR | not built | blocker |
 |---|---|---|
-| [0082](0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) | fusion past JavaScript's 32 bits; decision procedures beyond intervals (BAPA for popcount, Büchi arithmetic, 𝔽₂-linear lemmas) | **trigger**: "not built until a program asks" (item 7) |
+| [0082](0082-wrapping-is-the-residue-map-and-the-bits-are-the-integers.md) | fusion past 64 bits on JavaScript; decision procedures beyond intervals (BAPA for popcount, Büchi arithmetic, 𝔽₂-linear lemmas) | **trigger**: "not built until a program asks" (item 7) |
 | [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md) | exact interiors (a term of N held exactly and rounded once); `F(p, emin, emax)` as a set; `sqrt` and fma; the directed modes; `-checked` for a rounding | **trigger**: a correctly rounded sum or dot product, an exact geometric predicate; the cost of exact interiors is a **measurement** owed (a sum 2.96× scalar) |
 | [0086](0086-a-number-is-an-element-of-z-tenth-and-a-rounding-is-its-one-lossy-operation.md), numbers.md §6.3 | the host's double as its own type, every target's float declarations and the surveys' `float64 → F64` moved to it, and its decode, letting NaN in where a program asks (Java's and JavaScript's need an option of a double); `num.of_double` | **trigger**: a program reading a host's double into N (doubles-2026-11-01) |
 | [0188](0188-the-numeric-sort-is-the-field-q.md) | `float(b, …)`, decimal floats and a based literal | **trigger** |
 | numbers.md §6, §7 | F32; a rounding onto F64 of a decimal; the transcendentals (refused, "not built"); `f64 → int` (integers.md §13, not declared) | **trigger** each |
 | numbers.md §2, ADR 0061 | F64 defined in `lib/num.oro` as a set, {m·2^(e−p+1)}, its variable in an exponent (D(k, R) is, ADR 0229); N's subsets at the checker's boundaries (grids-2026-11-01) | **trigger** |
 | printing-research §2.3, gauntlet.md | **an F64 printed on windows**: the gauntlet's program 5 does not run there; the digits are the shortest decimal that rounds back, the closest among the shortest (Steele and White 1990; Ryū, Schubfach), written once in the language; and the hosts disagree on the digits today (2e23 is `1.9999999999999998E23` on JDK 17 and ART, `2.0E23` on JDK 21; −0 is `0` in JavaScript), so one rendering on every target is owed too | **wall** on windows (CLAUDE.md, the gauntlet); printing's P3, its portable rendering library, a **hamza** decision (printing-research §5) |
-| [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up; a π or an `if`'s result in E | **trigger** |
+| [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up; a name a test gives a value of E (`product-tested`, §7) | **trigger** |
 | [0109](0109-a-product-is-evaluation-and-interpolation-and-its-levels-are-a-tensor-power.md) | subtractive in-place Karatsuba with the threshold re-measured, the leaf as LLVM's wide product, Toom-3, a subquadratic division at a node, printing's remaining 5–6× | **measurement**: postponed, in order (CLAUDE.md, the standing measure) |
 | [0113](0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md), [0155](0155-a-kept-definitions-parameter-is-no-sink.md) | a finer search when keeping refuses (one definition dropped at a time); a kept definition's parameter above the word; keeping on Go, the JVM and JavaScript | **trigger**; the other hosts **dependency**: a printer of theirs that learns functions |
 | [0102](0102-factoring-never-changes-an-answer-or-a-verdict.md) | lifted preconditions (P3) | **measurement**: "built when M-S1 and M-S2 say they pay" |
 | [0115](0115-a-rule-at-an-exports-boundary-is-its-extension.md) | a segment passed to a kept function (`pe`) | **trigger** |
 | [0127](0127-a-scalar-in-s32-is-held-in-an-i32-where-the-triple-prefers-it.md) | K(ℕ\*)'s digits in i32 on i686 (U₃₂); a 32-bit scalar on x86-64 | U₃₂: **measurement** (windows32's big-integer gap). x86-64: **trigger** (a program the gauntlet's JSON does not slow). |
 | [0147](0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md) | an integer of any size at a windows export (a parameter, a result past the word) | **hamza**, 2026-11-21: "leave it this for now until there is demand" |
-| [0148](0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md) | a helper's `(Int)` as the consent | **dependency**: a rung demand that prefers U |
 | [0151](0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) | JavaScript's pair: short division by a constant below 2²¹, a variable shift, a build's region; E as four 32-bit digits; a residue divided by a non-power of two | **hamza**, 2026-11-21: "optimizations for another time"; the residue **trigger** |
 | [0152](0152-the-one-set-is-checked-where-it-claims.md) | each claim at its own set's width, stricter than the one set | **trigger**: "kept as a candidate, owed to a program that meets it" |
 | [0157](0157-a-constant-of-z-is-the-hosts-own.md) | a static numeral that leaves its function (a result the caller does not own); the decision's ends past 192 bits, so a closed term past 2¹⁹¹ is a point | **trigger**; the first a change to the frame rule |
@@ -106,8 +109,7 @@ and built; what remains is j.md's not-built column.
 |---|---|---|
 | [0030](0030-a-hosts-string-is-the-hosts.md) | JS and Java strings' lone surrogates read against rule 2 | **trigger**: "when a program first needs one" |
 | [0091](0091-a-c-string-is-the-kernel-of-the-nul-homomorphism.md) | a C string from Win32 into a `String` (the code page's decode, partial; its bytes back to Windows built by ADR 0168, e_B); a list of C strings read back from a host; the `W` functions' UTF-16 (the list passed to C built by ADR 0163) | **trigger**: a program using Windows' text as text, an environment block or `REG_MULTI_SZ` read, a `W` function |
-| [0095](0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) | ν on ι (`nulfree(ascii(b, lo, n))` from b's elements); `big_str` of a U value past 2⁶³ on windows; the general map Scalar^[0,n) → Σ\*; one integer rendering on Go, the JVM and JavaScript | **trigger**: printing's P3 for the rendering |
-| [0112](0112-os-on-windows-is-a-library-over-kernel32-and-valid-utf-8-is-recognized-by-its-monoid.md) | errors.md §4.4's `(fails (sentinel s) (error GetLastError))` | **trigger** |
+| [0095](0095-text-from-ascii-is-the-inclusion-and-rendering-is-integers-at-every-sort.md) | ν on ι (`nulfree(ascii(b, lo, n))` from b's elements); the general map Scalar^[0,n) → Σ\*; one integer rendering on Go, the JVM and JavaScript | **trigger**: printing's P3 for the rendering |
 | (no ADR) | refinement sorts for `strings` over V ⊂ B\* | **trigger**: a program paying for `go.text` right after a `strings` call |
 
 ### Hosts, targets and calls
@@ -131,7 +133,7 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0037](0037-a-programs-obligations-are-in-its-residual.md) | a host function's interval `where` by the IR's intervals | **trigger**: "no program refuses for want of it" |
-| [0069](0069-an-observer-at-a-host-parameter.md) | `lent`, a borrow a later call ends | **trigger**: `Peek` and `Scanner.Bytes`; borrow-research |
+| [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered` |
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |
 
@@ -171,14 +173,10 @@ code or a result before it was kept.
 | maps.md §2.1 | a header's declared `Map(K, A × B)`; a hull per component of a map's slot | **trigger**: a program the one hull refuses |
 | maps.md §7.4–7.5 | a commutative fold over a map skipping the key sort; windows' keys by a counting sort, not rank | **measurement** |
 | postconditions.md §3, §7 | a contract over a function, decided per instance; ⊢ e ≥ v, the small syntactic rule set "the next thing" | **trigger** |
-| sums.md, "The unification" | `case` and `match`, two eliminators, merged | **trigger**: a parser whose state is a sum, `again` over a sum |
 | tables.md §2.5 | a scope whose value is a function term (a variant or a closure carrying a buffer, R1) | **trigger** |
-| tables.md §14.3 | the growable table, a second construct beside `array {}` | **trigger**: a real program |
 | target-system.md §11 (its §5.4) | the interface/implementation split of a target family | **hamza**: its trigger, "a second Windows ISA", is met by windows32; whether to build it |
-| target-system.md §8, modules.md §6 | a portable library outside every target's folder | **trigger** |
 | theories.md §8.3, §5.4 | `const` and manifest types in a program module; "a target-provided module may not declare a new name" | **trigger** |
 | theories.md §7 | F3/F4 (`isqrt`, reserved); `length` respelled as `ensures`; facts in target layers beyond `max-len`; a proof that used one target's fact reported as not portable (§7.7; facts.md) | **trigger** each |
-| theories.md §10.6 | positions on terms, owed as a decision of their own | **hamza** |
 | types.md §3.1, §3.2 | a table whose first constraint is a read and second a store, solved by the store; a map's value type solved where it is read; a join of a concrete type and its interface held at the interface | **trigger** each |
 | values.md §5 | a multi-result signature's types checked, not only its arity | **trigger** |
 | data-structures.md D-D | a named record whose layout the target chooses, array of structs or struct of arrays (aossoa-2026-09-11) | **trigger** |
@@ -186,7 +184,7 @@ code or a result before it was kept.
 | callbacks-sketches.md | per-window state at `GWLP_USERDATA` (two windows that share none; ADR 0084 item 5); a host object holding our code (`bufio.Scanner.Split`); Win32's documentation pages kept as evidence for a callback's marker, fetched with permission | **trigger** each |
 | pointers-research.md §20–22 | uninitialized memory, U1 (a region not zeroed), on a measured trigger; a typestate in the surface; a segment as a moved result, (base, offset, length) on LLVM; sums in codecs (file formats, Win32's unions) | **measurement** for U1; **trigger** the rest |
 | outparams-research.md | the JVM's out-cell as a holder the escape analysis replaces | **trigger**: a JDK or Android API that needs it |
-| integers-boundary-research.md §8 | `io.print_int` as `print_line(decimal(n))` timed against the direct call; an export's parameter above the word accepting the host's word | **measurement**; **hamza** |
+| integers-boundary-research.md §8 | an export's parameter above the word accepting the host's word | **hamza** |
 | design-direction.md §1 | `i32`/`u8` as sugar for ranges, and wrapping operations as a type ℤ/2ⁿ | deliberately **not next** (ADR 0082: wrapping is the residue map) |
 | inventory.md, j.md | §1.4's reservation of J's words; a quantifier with several binders; `print_J`, the lossless printer; static argument inference (ADR 0066 item 2) | **trigger** |
 
@@ -207,3 +205,211 @@ note where it stood (a research note keeps its text, its status line updated):
   built), products.md §10, integers-boundary-research §7 (ADR 0150);
 - windows-target.md's "not built" row is the retired MASM target's (mastretire-2026-11-03), and the
   document already says so at its head.
+
+## 7. Found in the notes, 2026-12-13
+
+hamza: "what else is in the research documents and not in the not built list?" The 100 notes were read again, 19 days and 200 commits after §5, by three readers, each item looked for in the code, the decisions and the results; those a small program can show were asked
+of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four that the notes call missing were found to work, and nine rows above were struck or corrected.
+
+**Correct programs refused**, which is worse than a thing not built:
+
+| case | what | why |
+|---|---|---|
+| `product-tested` | `p = a * b; if p > 2^62 { p / 2^62 } else { 0 }`, a and b to 2^62. `(a * b) / 2^62` compiles, so the test makes it refused | no fact is lost (measured 2026-12-13): the double word has a list of the uses it takes, and a value seen after a test is not on it |
+| `product-rem-windows`, `signed-product-rem` | `(a * 3) % w` and `(a * b) % w` on windows, w known at run time; Go compiles both | not yet traced |
+| (the book's finding 222) | `CreateWindowExA` of a class that needs a parameter (`"MDICLIENT"`) is accepted with none, and crashes | **hamza**, "not now" (2026-12-01): a class that is not a kind |
+| `eq-tables-of-tables` | `==` on tables of tables: the compiler's own check fails, "IR_P does not verify" | ADR 0186 owed |
+
+**Decided and not built**:
+
+| where | what | blocker |
+|---|---|---|
+| targetlang-research §6 steps 2–4, phase0-sets-research (ADR 0220) | target declarations read as trees, the old notation's datums and names.go's copy of resolution deleted, the model's record | none: begun 2026-12-11 and dropped out of the next two plans |
+| sendmessage-research §6 (ADR 0191 item 4) | a variadic of places as a mode on its list, `a ∈ Array(go.Value) inout variadic`; `cell(T)` out of the target files | none: hamza, 2026-11-29 |
+| pointers-research §3.5 (ADR 0084 item 9) | what a host call does with a pointer, told to LLVM: `captures(none)`, `readonly`, `writeonly`, `initializes`, `dereferenceable` on a host's declaration | none; speed alone |
+| bits-research B4, B5 (ADR 0082 items 4, 5) | `lib/bits`: the signed residue, popcount, bit length, leading and trailing zeros, rotations, byte swap | **trigger** |
+| records-research §9 (ADR 0190 item 4) | a record entering Go's `any` as a Go struct | **trigger**: `json.Marshal` of a record |
+| widths-research W3 (ADR 0083 item 3) | a finite set past the word in LLVM's own iN, the limbs retired there | **measurement** |
+
+**Memory and hosts**:
+
+| where | what | blocker |
+|---|---|---|
+| win32-audit A1, general-purpose §9.3 | an owned thing that is no table: `FindClose(h ∈ FIND linear)`, acquire and release | **trigger**: a search or a block held across functions |
+| views-finish §4 | FINDREPLACE's view given back at FR_DIALOGTERM: a second dialog while it is lent is not refused | **trigger**; nothing checks it |
+| window-research | a lent host object (`json.Decoder.Buffered`) | **trigger** |
+| callbacks-buffer §8 | two buffers, or a map buffer, written in one λ | **trigger** |
+| browser-research, callbacks-research §4 | a λ the host keeps on Go, the JVM and Windows (`http.HandleFunc`); `removeEventListener`; one a list item | **trigger** |
+| browser-research Theorem 3 | asynchronous browser functions, `fetch` and files | **dependency** on 0081 |
+| containment-research §4, §7 | on windows a word overwritten in a table, or moved out of a dying one, released; an arena a map | **trigger**: a leak, no wrong answer |
+| factor-research (ADR 0214) | a kept definition that answers a table, a string, a record or a variant, or takes one | **trigger**: ybc7289; the largest compile time left on windows |
+| android-research §5–7 | class files in place of Java's source; ART in the differential suite; the first Activity | **trigger** |
+| outparams §5.7, §6.4 | an address a host keeps (`flag.IntVar`); a cell a host writes, on JavaScript | **trigger** |
+
+**The language and the logic**:
+
+| case or place | what | blocker |
+|---|---|---|
+| `map-remove` | a key removed from a map | **trigger** |
+| `map-by-bool`, `map-by-pair` | a map keyed by a truth value or a pair | **trigger** |
+| `rational-in-a-table` | a number that is no integer in a table, a map or a cell | **trigger** |
+| `cell-set` | a set on a cell, `var c ∈ S := e` | **trigger** |
+| `order-on-strings` | `<` on strings and tables (`order.compare` is the library's) | **trigger** |
+| `fixed-table-in-record` | a set of tables of a fixed length, in a record | **trigger** (hamza, 2026-12-08) |
+| `string-set` | a set of strings, `{ "GET", "POST" }`, a date's, decided by automata (settypes §5) | **trigger** |
+| `keys-ascending`, `spec-of-a-map` | what is known of a map's keys and values: ascending, `∀ k ∈ keys(m)` (array-facts §6, settypes §5) | **trigger** |
+| `declared-measure` | a loop whose end the program gives by a measure (facts §8) | **trigger**: since ADR 0231 a claim may not call a loop not proven to end |
+| `lexicographic-lemma` | a `spec` or a `lemma` that descends by two arguments | **trigger** |
+| rows-research §4 | a relation between two tables' rows, of two loops in turn, of a loop that falls | **trigger** |
+| typevars §2 | a set of types (`cmp.Ordered`), a host's generic type | **trigger** |
+| `trailing-block` | `f(a) { x -> b }`, and the formers (formers-research) | **hamza**: "let see the demand for it" |
+| design-direction §3 | a library declared portable, a name that is not refused in it | **trigger** |
+
+**Smaller, each waiting for a measurement or a program**: small float formats, stochastic rounding and an accuracy claim (floats §18.6); vector instructions as host primitives (vectors §9); a table of numerals as one flat row (bigtables Theorem 1); one expansion for
+every carrier of several components (iota §5); a table of strings as static data (consttables §3); `math/big`'s Float (mathbig §3); a layout library and format strings read by staging (printing §3); receiver auto-dereference, 52 Go types (struct-literals §6);
+parameters' conversions out of about 80 Go templates (set-aside-2026-12-09 §2); `ascii` as `utf8_decode`'s case (words-audit §6.5); two parameter theories sharing one name (theories-b-or-c §6.1); `Sscanf`'s format checked against its cells (outparams §7).
+
+## 8. Owed from finished steps
+
+Each is named in its result document. Brought from CLAUDE.md as it stood on 2026-12-13.
+
+- noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
+  another module's operation through its import;
+- segments (ADR 0084 item 6, 0070, 0191): a host function that writes two tables; a kept definition's table
+  parameter as a read (a definition lent two written segments, a statement lending two buffers and a buffer read in the bounds it is lent by
+  were asked 2026-12-12 and are built);
+- claimfacts ([claimfacts](../../gauntlet/results/claimfacts-2026-11-29.md)): a claim on a result that is a variant; a cell's read in a definition decided alone
+  is its set (`s := n; s + n` in 0..20 refused as 0..1010);
+- sigmart (ADR 0194): a large inline array copied by text, a load and a store a word (a loop past a size); an import
+  library written by the compiler instead of by `llvm-dlltool`, 49 ms a library; the differential's printing, each host's
+  own call, so no case holds ℤ beside a double (pastword);
+- window, unwritten, modes (ADR 0191): a result and a parameter of one name refused (`FindReaderIndex(self, r ∈ …) (r ∈ …)`
+  printed broken Go); the prototypes' check of `const`, which the survey strips; a call that lends a place expanded where
+  its λ writes a cell (ADR 0144), refused until then; a lent object (`json.Decoder.Buffered`); the 32 pure declarations
+  given an object and answering a table read from their sources; `TestANarrowedLoopInitialiserIsCast` skips itself, its
+  program having no wide local left;
+- chapters (item 6): a guard chain's dead arm, ADR 0162 item 4 for guards (Dᵢ = Gᵢ ∧ ¬G₁ ∧ … empty,
+  the Omega test's validity);
+  ADR 0067's hexadecimal premise gone since ADR 0082;
+- order (ADR 0187): `order/lex`'s laws, a lemma owed until stage 5, and freq's sort law after it; the
+  JVM's string cell on ASCII (140 ns where the language's form is 39);
+- eq (ADR 0186): an option read
+  inside its map buffer's own scope is no product an eliminator takes apart (`case` too, HEAD's); the
+  conformance suite run by nothing in `cmd/check`; tables and maps of tables, Δ of Δ;
+- powers (ADR 0185): a one-sided constant `where` (n ≥ 0, a shift's count) read by the IR as a
+  half-line, so a count from a literal table is decided; a definition's parameter set, proven at
+  the call, assumed for the operations inside its inlined body (`p(n ∈ 0..15)` and its `^` still
+  owing `ns[i] >= 0`); windows' fixed-limb result at a kept export through `decimal` (plain
+  products alike, `pow-big` skipped);
+- fragments (ADR 0184): the library layer read from the program's packages alone, so the walk touches
+  only their folders (41 s for a program in a folder holding seven worktrees); the target is read once
+  through `Library()` before the program, so it needs the layer built lazily or the `use` closure first;
+- disjuncts (ADR 0183): a region the decision proves dead printed as `unreachable`, not as its code with
+  ⊥ facts (a `long` and a cast on the JVM, no flags on LLVM); a `-timing` judgement of its compile time
+  (1.08–1.39× serial on the programs measured);
+- split53: every differential case opaque (`// opaque`, inputs unknown at compile time): the
+  windows and JVM failures fixed (keptnum-2026-11-22, the four big cases opaque and `map-built`
+  new); quotient-corner, sum-slots, record-map and tuple-map prove only at their literal inputs
+  (the last two a built map's value facts); the default stays literal until they are settled;
+  the split at 26.7 ns against its eight operations; ir/final.go's bit refusal reached by no
+  program on JavaScript;
+- sortclaim (ADR 0154): a term a message quotes shown reduced (finding 110's other half); a claim's
+  copy that does not reduce or shape alone left to the body (a record read through a table rule); a
+  claim reduced to a literal after it was made kept to the checker; `normalizeStep`'s frame within 8
+  bytes of Ω's stack at `MaxDepth` (HEAD's too); a range by an alias (`c ∈ error`) no argument mark;
+- keptnum (hamza, 2026-11-22: "put them on the list, we will get to them in time"): record-map
+  and tuple-map opaque, a map built in a loop carrying its values' facts to a read (`r.x * 3 +
+  r.y` proven only at the literal inputs); a kept numeral's facts at its call, its post's
+  interval (stein's `gcd` and popcount's `ones` still inlined by P4, the numeral ⊤ at the
+  caller); a kept definition's parameter above the word; `TestAnIdentityCoercionMovesItsTable`
+  failing once under load (`lang.cat`'s `utf8_valid`, the obligation `emit.PlantCatValid`
+  turns off, which `TestATermsHostWhereIsDecided` sets in the same process), not reproduced;
+- pairsel (ADR 0151): a residue divided by a non-power of two; the ascriptions on K(ℕ\*), where
+  stein's compile did not end with them; a planted fault for SCT's reading of `the` as the identity;
+  pairentry: the choice at an entry point by cost (≈ 25 ns a call at the boundary, a one-operation
+  export 2–3× a BigInt's); oneset (ADR 0152): each claim at its own set's width, stricter than the one
+  set, a candidate;
+- handle (ADR 0146): a struct's handle field as `Option(K)` (ADR 0136's optional field); the
+  results' niches no program has met (GetStdHandle's two sentinels a two-point niche); Windows'
+  pseudo-handles (HWND_TOPMOST); an `Option` and a code crossing a join point together blew the
+  reduction's step limit (lib/os's `open`, eliminated at its introduction instead); the book's
+  finding 107, a wrong argument refused first by the facts;
+- logic3: a C string from Win32 into a `String`, the code page's
+  decode (since ADR 0168 needed by no program: a buffer holding a 0 goes back to Windows as one); ~~reads over writes under a ∀ (an invariant over a buffer written in the loop)~~ (ADR 0177); a
+  quantifier with several binders; a read and a literal table printed as J writes them (finding 104);
+- callbacks (ADR 0133): a slot's facts between two reads; the words audit's full pass ([words-audit.md](../words-audit.md): `inout`, `jump`,
+  `underlying`, `cdecl` for hamza);
+- ccall: a local buffer lent to a host in a scope that ends in further host statements is refused
+  as a function term (R1), older than ADR 0131; a segment with no derived variant refused by
+  the borrow's arity, not by a message naming the segment;
+- invariant: ~~an invariant over a buffer's elements~~ (ADR 0177), a cell's value;
+- checks: the plant audit done (probes §3: four baselines, `PlantResultUnproven` witnessed by a hand-built
+  instance, `PlantRecordLetWhole` witnessed by a record loop variable);
+- capacity: presence facts, a borrowed map's capacity, an O(1) windows `len`; maprealize: the
+  windows map 1.22× Go's (mapvalue's three refusals prove on HEAD as reconstructed, probes-2026-11-19,
+  so they wait on a refusing program);
+- store: the builder, K(ℕ\*)'s carrier as a set, the `abandon` arm in a borrowed buffer's code;
+- strings (ADR 0117): ι_V as the identity, large string terms called as functions;
+- P8 (ADR 0113): ~~a segment at a kept boundary (`pe`)~~ (pe on windows compiles since ADR 0176, its
+  rule at a host's argument), affine templates, instances for U, per-call fallback; a rule inside a
+  record's field at a C call (ADR 0176);
+- u128: a constant above the word, unclaimed, under `-checked` reached Go's printer as an `int`
+  (Lemma C's gap, no wrong answer); print: ~~an exit into ∅ under a tuple pattern refused by
+  `CheckJoins`' arity rule~~ built (crashstore-2026-11-24: the crash its own component, the joined
+  facts kept, `sum`'s `(0..200)` proven; tried 2026-11-19: with the exit's
+  projection itself, `CheckJoins` accepts it and the joined values' facts are lost, `a + b` ⊤
+  where a tuple exit in its place proves it; not built);
+- bigbits (ADR 0082 above the word, [bigbits](../../gauntlet/results/bigbits-2026-11-19.md)): a kept definition returning a numeral typed as its table
+  at the caller, so `decimal` of it inlines the program whole; a loop's counter bounded by its trip
+  count in the body (`ones(1)`); the seven on the fixed limbs; a word mask on a host bignum
+  (`y & 1` as `Bit(0)`); Stein's loops' termination on numerals.
+
+## 9. Waiting for a program
+
+Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
+
+- **numbers' exact interiors** (numbers.md §5), an optimization since the rational of any size holds one: a term of N held exactly and rounded once; trigger a
+  correctly rounded sum or dot product, or an exact geometric predicate (floats-research §18);
+- **numbers' loose ends** (doubles-2026-11-01, grids-2026-11-01): the host's double as its own type
+  and `num.of_double`; N's subsets at the checker's boundaries; `F(p, emin, emax)` as a set a program
+  names; `sqrt` and fma as realizations, the directed modes, `-checked` for a rounding; F and D's
+  definitions in `lib/num.oro` (ADR 0061's replacement sets); each its trigger in its result;
+- **Win32's strings, the rest of ADR 0091**: a C string from Win32 into a `String`, dec ∘ e_B,
+  partial (trigger a program using Windows' text as text: ADR 0168 sends its bytes back as a C
+  string, the trigger `GetWindowTextA` named met without it), a list of C strings read back from a
+  host, the `W` functions' UTF-16 (trigger a `W` function);
+- **one integer rendering on every target** (ADR 0095): since ADR 0147 a word is rendered by the
+  host's own (`strconv.Itoa`, `Long.toString`, `String(n)`) and a value above it by its bignum, two
+  renderings where the ADR has one; trigger printing's P3;
+- **storage, the rest of R1** (ADR 0096, 0097, 0100): frame slots for a nested loop's first iteration, a token across a branch; trigger input-driven
+  programs on windows, or a measurement naming one;
+- **a 32-bit scalar on x86-64** (ADR 0127 item 5): built for i686 only; `wc`'s 64-bit lanes
+  (files-2026-11-16, 1.43× C's work) are a vector's width (ADR 0085), and a scalar by use, never an
+  address, is the measured candidate; trigger a program the gauntlet's JSON does not slow; a second
+  candidate since, `idot`'s tables of 0..65535 in i64 elements: ours is C's at i64 and both lose
+  to Go's scalar loop (SSE2 has no 64-bit lane product), and C at 16-bit elements is 0.74×. A table
+  element by its set on LLVM changes llvm.md §4's layout: for hamza
+  ([cpu](../../gauntlet/results/cpu-2026-11-19.md));
+- **JavaScript's pair, the rest** (ADR 0151's "Why not", hamza 2026-11-21: "optimizations for
+  another time"): short division by a constant below 2²¹ on the digits (4.3× BigInt on
+  u64repr-2026-09-22's kernel, 1.6× on pairsel's digit sum), a variable shift, a build's region;
+  and E on JavaScript as four 32-bit digits, BigInt today; trigger
+  a program the selection sends to ℤ and a measurement that asks;
+- **U₃₂ on i686** (ADR 0127's "Why not"): K(ℕ\*)'s digit in an i32 read unsigned; trigger the next
+  measurement of windows32's big-integer gap;
+- **integers' four old mechanisms as (H, d) data** (ADR 0083 item 1); trigger the next change to any
+  of them, or a second string encoding;
+- **refinement sorts for `strings` over V ⊂ B\*** (Freeman and Pfenning 1991); trigger a program
+  paying for `go.text` right after a `strings` call;
+- **an integer of any size at a Windows export** (the book's §21.10 and finding 113, hamza
+  2026-11-21: "leave it this for now until there is demand"): a parameter refused, a result `Int`
+  past the word refused, a result `Nat` returned as the program's own numeral; the boundary format,
+  a C struct of digits and count or decimal text, decided both ways at once; trigger a library that
+  hands such integers to C callers;
+- **a callback on another thread while the call blocks** (Go's `T.Run`, the JVM's parallel streams:
+  `t.Parallel` lets f outlive the call, `FailNow`'s exit into ∅ skips the cell's store), kept until
+  concurrency is in the language (hamza, 2026-11-20);
+- **concurrency's** six questions (ADR 0081), **Android's toolkit**'s six decisions
+  ([android-research.md](../android-research.md)), **printing**'s three algebras
+  ([printing-research.md](../printing-research.md)), a borrow a later call ends
+  ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.

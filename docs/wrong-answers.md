@@ -1,0 +1,139 @@
+# The wrong answers, and what let each through
+
+Every program that compiled and answered wrongly, every false claim that was proven, and the correct programs refused that were found beside them, since 2026-11-16. **One found goes ahead of the plan** (assessment-2026-11-16 §3.4). It was kept in CLAUDE.md until
+2026-12-13 and is brought here as it stood; a new one is added at the end with its result, and with its cause, since the causes are few:
+
+| what was lost | among them |
+|---|---|
+| **where a fact holds**: said of every index, of every name, or past the sets it was proven in | the spec past its sets, two elements of a rule, the invariant of what is made later, a choice's range (2026-12-13); a buffer's old length (2026-12-09); a lemma with no end (2026-12-12) |
+| **how a value is held**, decided in one place and read in another | the operation in a conditional's arm, the row of a table of tables (2026-12-12); `m / 2^32` (2026-12-13) |
+| **who owns a storage** | the table of words freed while another held them (2026-12-12) |
+| **a claim**, owed and asked of no one | a variant's payload (2026-12-12), an arm's own (2026-12-13), a λ's set, a table's elements (2026-11-25) |
+| **whose name it is** | a tag taken by a variable, a file beside the program read as the target's (2026-12-12) |
+
+They are the reason for the plan set on 2026-12-13: what is known is to be carried, and not worked out again.
+
+---
+
+- **80/81, a false claim accepted** done ([claims](../gauntlet/results/claims-2026-11-16.md)).
+- **93, `-checked` not trapping** done ([checked](../gauntlet/results/checked-2026-11-18.md)): wider than
+JavaScript (an unproven `<<` unchecked on Go and the JVM too); under `-checked` every operation is
+proven, trapped or closed on the word (Lemma C), or the program is refused.
+- **the JVM's `os.ReadAt` reporting a missing file as `other`** done, found by `cmp`
+([cmpprog](../gauntlet/results/cmpprog-2026-11-19.md)): it reads through `FileChannel`, whose `open`
+throws `java.nio.file`'s exceptions, as the kinds read.
+- **windows' `print_int` printing the low 20 digits of a value above the words** fail-stop
+([print](../gauntlet/results/print-2026-11-19.md)): 25! printed 10043330985984000000; the body's 20-digit
+field now stops the program with its reason; total on ℤ since U₆₄ ↪ ℤ (2026-12-04).
+- **a λ bound to a name writing a cell** refused
+([callbacks-derivation](../gauntlet/results/callbacks-derivation-2026-11-20.md)):
+`add = fn(x) { n := n + x }; add(1); add(2)` printed n as 0, and `get = fn() { n }` a stale value;
+the state translation's let kept a λ argument for β without local.md §3's check.
+- **JavaScript printing a constant between its word and `int64` rounded** done
+([intconst](../gauntlet/results/intconst-2026-11-22.md), ADR 0156): `io.print_int(4611686018427387904)`
+printed 4611686018427388000; a constant outside S is supply, held exactly where a call or the
+result reads it.
+- **JavaScript's literal table past its word read rounded** refused
+([hostconst](../gauntlet/results/hostconst-2026-11-23.md)): `[9223372036854775807, …]` was Numbers.
+- **a binder of a language name capturing its construct** refused
+([nobinder](../gauntlet/results/nobinder-2026-11-23.md)): `fn(`if`) { if c { 1 } else { 2 } }(fn(x, a, b) { 7 })`
+compiled to `return 7` whatever c was.
+- **a kept definition read as the target's operation** fixed
+([sigma](../gauntlet/results/sigma-2026-11-23.md)): `fn lt(a, b) { a > b }` kept on windows was read as
+`<`, and a table read it guarded compiled and read past the table's end.
+- **a definition captured by
+a representation operator** fixed ([apart](../gauntlet/results/apart-2026-11-23.md), ADR 0161):
+`fn big_of(x) { x + 1 }` then `decimal(big_of(5))` printed 5 on Go, and a kept `big_mod` crashed windows' limb pass.
+- **a tag inside a tag's pattern read as a binder** refused ([patterns](../gauntlet/results/patterns-2026-11-23.md), ADR 0162):
+`'full('a)` matched `'full('b)`.
+- **a dropped argument taking its marks** fixed ([tableset](../gauntlet/results/tableset-2026-11-25.md)):
+`fn g(x ∈ 0..15) { 0 }` accepted g(20), and `array { 0 : k ∈ 0..15 }` read at 20 compiled to 0.
+- **a table's element set unowed at a call** fixed ([elemclaim](../gauntlet/results/elemclaim-2026-11-25.md), ADR
+0170): `fn g(t ∈ Array(0..9))` accepted `g(array { 3, 10 })`.
+- **an unread call whose λ writes a cell
+dropped** fixed ([over](../gauntlet/results/over-2026-11-25.md), the book's finding 139): `same =
+slices.EqualFunc(a, b, fn(x, y) { k := k + 1; x == y })`, `same` unread, printed k as 0 on Go and
+JavaScript's `every` likewise, since callbacks-written; a λ's latent effect is its call's.
+- **Go's checked product** fixed ([templates](../gauntlet/results/templates-2026-11-26.md)): (−1)·(−2⁶³)
+under `-checked` printed −2⁶³, the template's `t/a != b` blind at Go's −2⁶³ / −1.
+- **a definition's false
+claim on a rounding accepted** fixed ([numberclaim](../gauntlet/results/numberclaim-2026-11-29.md)): `fn tax(cents ∈ 0..10^12)
+(0..5) { round(Int, cents * 0.08) }` printed 800000000, the claim decided before the numbers are integers, where a
+rounding had no rule and its fact was the unset [0, 0].
+- **the decision
+reading `a ∧ (c ∨ y)` failing as ¬a** fixed (ADR 0183, [disjuncts](../gauntlet/results/disjuncts-2026-11-27.md)):
+`m > 0 && (x < 10 || x > 20) -> …; m == 1 -> { t[0] := 1000 }` printed 232 on windows and −24 on
+the JVM; an arm's value is its yield, a condition the join of its disjuncts (the zone's
+differences among them), the enclosing lossy conditions applied again (Granger), and a proven
+invariant assumed at its loop's head, so the 12 programs that leaned on the misreading (`repair`,
+Go's `os/wc`) are proven by their stated invariants.
+- **a write through a mode lost**
+refused ([modes](../gauntlet/results/modes-2026-11-29.md)): `both(n, n)` on two `inout` parameters kept one write, a definition
+with a mode bound or handed on wrote to a copy, a λ writing a cell at a call that lends a place was dropped; a mode is
+read at a call, by the name of what is called, and what a call is lent it owns.
+- **a map keyed by strings** refused, then built (mapstrings-2026-11-30)
+([mapkey](../gauntlet/results/mapkey-2026-11-29.md)): JavaScript's `{}` answered for `toString`; `MapKeyOK` had said so and
+nothing called it.
+- **a variant read as another**
+refused (ADR 0196, [tagset](../gauntlet/results/tagset-2026-11-29.md)): a tag was its place, so `f('x(5))` of a program's own
+`'y ∪ 'x(Int)` at `f(o ∈ Option(Int))` printed 7, since variants were built.
+- **a double of an integer a BigInt on JavaScript** fixed
+([pastword](../gauntlet/results/pastword-2026-11-29.md)): `js.fint`'s set passed the word by a point, so 1 ÷ 1 == 1 was false.
+- **a read printed after the store that follows it** fixed ([readorder](../gauntlet/results/readorder-2026-11-30.md)): on
+JavaScript `x = t[0] + t[1]; t[0] := t[1]; t[1] := x` read `t[0]` after its store.
+- **a map's length read after the inserts
+that follow it** fixed (the same), on every target: W7 exempted every `len`, true of a table's.
+- **a premise assumed and never owed** refused (ADR 0197,
+[setclaims](../gauntlet/results/setclaims-2026-11-30.md)): a parameter in the whole word, a lent buffer's and a map's set, unchecked
+at the call, made an `ensure` a false fact, and a read past a table's end compiled.
+- **a length taken from one
+arm where the other's is unknown** fixed (the same): `if c { a } else { strings.Fields(s) }` had `len(a)`.
+- **a record reading its
+next version's field** fixed ([openapart](../gauntlet/results/openapart-2026-12-01.md), found asking where else the law a random program broke was not kept): a rule opened a binder by its hint where its body
+mentioned that name, and a block's `p.y` was the new `p.x` squared, since records were built.
+- **two facts'
+constants added and wrapped** fixed ([exactcomb](../gauntlet/results/exactcomb-2026-12-01.md)): `t[k]` at a window message's answer compiled,
+`k <= 2^63-1` beside `-32 <= 0` read as `k <= -2^63+31`.
+- **a C struct's
+field claimed by nothing** fixed ([structleaf](../gauntlet/results/structleaf-2026-12-01.md)): 2^32 + 1 at a POINT's LONG was 1, since structs
+were built.
+- **what a value's own call wrote in a record lost** fixed ([putorder](../gauntlet/results/putorder-2026-12-01.md)): `s.a := bump(s)` put
+the old `s.b` back, `s.a, s.b := 1, 2` left `s.a`, `i, b[i] := 2, 8` wrote `b[2]`, on every target, since records and concurrent writes were built.
+- **a table of products' elements owed at no call**
+refused ([prodelems](../gauntlet/results/prodelems-2026-12-01.md)): `f(t ∈ Array((0..9, 0..9))) (r ∈ 0..9)` of a table of others was believed in 0..9, and a
+read past a table's end compiled.
+- **an address made by a program** refused
+([noaddress](../gauntlet/results/noaddress-2026-12-01.md)): `str.at(1234567)` was a String, `HeapFree` twice of a block corrupted the heap, a
+window procedure read memory at its `lParam`, since the LLVM layer; the set `ptr` is abstract outside a target's own layers (ADR 0084 item 3).
+- **a claim on what a body does not read, past the word** refused ([tails](../gauntlet/results/tails-2026-12-01.md), finding 224): `f(n ∈ 0..2^64-1)
+ensure r <= n`, n unread, owed nothing of x ∈ -5..5, and `t[x]` after `f(x)` compiled, since 11-16; a parameter only an invariant or a ∀ read owed nothing either.
+- **an effect at a loop's exit dropped** fixed ([effects](../gauntlet/results/effects-2026-12-01.md), finding 227): `{ o := 2; ignore(io.print_int(n)); () }` at an exit printed
+nothing where o alone is read after.
+- **both arms of a tuple pattern's conditional written** fixed (the same, 229): `(a, b) = if c { o := 2; (7, 2) } else { (1, 2) }` wrote o whatever c was,
+on every target, since cells.
+- **a call of a function not yet known dropped** fixed ([latent](../gauntlet/results/latent-2026-12-01.md), finding 235): `rep(fn(w) { ignore(io.print_int(w)) })` printed nothing,
+since effects.
+- **a definition's local read for a cell** fixed (the same, 234): a definition applied to a λ that reads a cell of one of its locals' name.
+- **an operation in a conditional's arm printed by its default form** fixed ([exprform](../gauntlet/results/exprform-2026-12-12.md)):
+on JavaScript `x = if a > b { a & b } else { 7 }; x + b` at (2^32 − 1, 2^32 − 2) answered 2^32 less, the chosen form read where a statement is
+printed and not where an expression is, since 2026-10-27; a product fused under `mod 2^32` likewise rounded.
+- **a variant's payload's set owed at no call** refused (ADR 0227, [sumclaims](../gauntlet/results/sumclaims-2026-12-12.md)): `t[g(result.'ok(n))]` at
+g(r ∈ result.Result(0..3, Int)) read past t's end, an `Option` alone owed.
+- **a tag taken by a variable of its name** fixed (the same): `fn pick(blue ∈ C) (C)
+{ 'blue }` gave back its argument, since the surface had tags.
+- **a row of a table of tables read at another width than it was stored** fixed ([nested](../gauntlet/results/nested-2026-12-12.md)): on windows
+`t = alloc(array { array { b[3 * r + c] : c ∈ 0..2 } : r ∈ 0..2 })` of bytes was read eight bytes a cell, since a rule's table was a value; the verifier checks it now.
+Random terms of ADR 0082's operations with an exact oracle since ([randombits](../gauntlet/results/randombits-2026-12-12.md)): 2,516 terms on JavaScript, 1,008 on Go and windows, no wrong answer; a Go program that did not build and four refusals fixed.
+- **a file beside a program read as the target's own module** fixed ([ownlib](../gauntlet/results/ownlib-2026-12-12.md)): beside an `eq.oro` two tables that differ were `==` on windows, and on
+Go past the word, since a realization could be a library's term (2026-11-27).
+- **a table's words freed while another table held them** fixed ([ownfill](../gauntlet/results/ownfill-2026-12-12.md)): on windows `if c { alloc(array { t[3 - i] : i ∈ 0..3 }) } else { v }`, v a table of
+words written, freed t's words at its death, since 2026-12-07; every way into a table is read now, and random tables of words run against Go.
+- **a quotient by 2^32 of a word below 2^31 its dividend** fixed ([guards](../gauntlet/results/guards-2026-12-13.md)): on JavaScript `m / 2^32` was `m >> 32`, which is m, a shift's count read modulo 32, since 2026-09.
+- **a map literal's run-time key its name** fixed (the same): on JavaScript `map { n : 20 }` was `{v0: 20}`, read nowhere, since 2026-09-25.
+- **a spec's equation believed past its sets** fixed ([sieve](../gauntlet/results/sieve-2026-12-13.md)): `many(n, k) = many(n - k, k) + 1` at k = 0 proved `10 / k`
+never divides by zero, since 2026-12-12.
+- **an arm's claim lost** fixed (the same): `if c { assert x >= 0; x } else { assert x > 5; x }` was one arm, the second's claim owed by nobody, since 2026-12-05.
+- **two elements of a rule's table equal** fixed ([rules](../gauntlet/results/rules-2026-12-13.md)): `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … }); assert h[0] == h[1]` was proven, since 2026-12-01.
+- **a loop's invariant of what is made after it** fixed (the same), found by false claims drawn at random: a 5 and a 7 proven equal.
+and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
+[lent](../gauntlet/results/lent-2026-12-01.md)).

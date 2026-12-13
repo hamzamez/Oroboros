@@ -157,3 +157,86 @@ export fn f(n ∈ 0..9) (Int) { r = record { a : n }; field('a)(r) }
 A header's `Map(K, A × B)`.
 refused: "is not a type"
 export fn f(m ∈ Map(Int, (0..9, 0..9))) (Int) { case m[3] { 'some(p) -> { (a, b) = p; a + b }; 'none -> 0 } }
+
+## product-tested go
+A product of two words, tested and then divided back into one; untested it compiles (the plan of 2026-12-13, item 1).
+refused: "cannot be proven to stay inside the word"
+export fn f(a ∈ 0..2^62, b ∈ 0..2^62) (0..2^62) { p = a * b; if p > 2^62 { p / 2^62 } else { 0 } }
+
+## product-rem-windows windows
+A product past the word, its remainder by a word of the run, on windows (the same).
+refused: "cannot be proven to stay inside the word"
+export fn f(a ∈ 0..2^63-1, w ∈ 1..2^63-1) (0..2^63-1) { (a * 3) % w }
+
+## signed-product-rem windows
+The same, signed.
+refused: "cannot be proven to stay inside the word"
+export fn f(a ∈ -2^62..2^62, b ∈ -2^62..2^62, w ∈ 1..2^62) (-2^62..2^62) { (a * b) % w }
+
+## eq-tables-of-tables go
+Equality of tables of tables (ADR 0186), where the compiler's own check fails.
+refused: "IR_P does not verify"
+export fn f(a ∈ Array(Array(0..9)), b ∈ Array(Array(0..9))) (Bool) { a == b }
+
+## map-remove go
+A key removed from a map (maps.md §3.4).
+refused: "remove is not bound"
+export fn f(n ∈ 0..9) (Int) { var m := map(8); m[n] := 1; remove(m, n); len(m) }
+
+## map-by-bool go
+A map keyed by a truth value (maps.md §2).
+refused: "a map's key is an integer or a string"
+export fn f(c ∈ Bool) (Int) { var m := map(2); m[c] := 1; len(m) }
+
+## map-by-pair go
+A map keyed by a pair.
+refused: "a tuple of 2 is several values where one is wanted"
+export fn f(n ∈ 0..9) (Int) { var m := map(2); m[(n, 1)] := 1; len(m) }
+
+## rational-in-a-table go
+A number that is no integer in a table (numbers.md §9).
+refused: "in a table, a map or a cell is not built"
+export fn f(n ∈ 1..9) (Int) { t = alloc(array { i ÷ 3 : i ∈ 0..n }); round(Int, t[1] + t[2]) }
+
+## cell-set go
+A set on a cell (local.md §8).
+refused: "\"∈\" where \":=\" was expected"
+export fn f(n ∈ 0..9) (Int) { var c ∈ 0..20 := n; c := c + 1; c }
+
+## order-on-strings go
+The order by its sign at strings (ADR 0187 has it a library's).
+refused: "a is String, but Int is required here"
+export fn f(a ∈ String, b ∈ String) (Bool) { a < b }
+
+## string-set go
+A set of strings (settypes-research §5).
+refused: "after a statement"
+set M = { "GET", "POST" }
+export fn f(m ∈ M) (Int) { 1 }
+
+## keys-ascending go
+That a map's keys ascend, a fact of the logic (array-facts §6).
+refused: "does not follow at its point"
+export fn f(n ∈ 0..9) (Int) { var m := map(8); m[n] := 1; m[3] := 2; ks = keys(m); assert ∀ i ∈ 0..len(ks) - 1 : ∀ j ∈ 0..len(ks) - 1 : i <= j ⇒ ks[i] <= ks[j]; len(ks) }
+
+## spec-of-a-map go
+A claim of every key of a map (settypes-research §5).
+refused: "an assertion is not decided"
+export fn f(n ∈ 0..9) (Int) { var m := map(8); m[n] := 5; assert ∀ k ∈ keys(m) : m[k] == 'some(5); len(m) }
+
+## declared-measure go
+A loop whose end the program gives by a measure (facts.md §8).
+refused: "\"decreases\" where"
+export fn f(n ∈ 1..1000) (Int) { loop x = n decreases x { x <= 1 -> x; else -> again(x / 2) } }
+
+## lexicographic-lemma go
+A spec that descends by two arguments (ADR 0230).
+refused: "so its equation may define nothing"
+spec ack(m ∈ Nat, n ∈ Nat) (Int) { if m == 0 { n + 1 } else if n == 0 { ack(m - 1, 1) } else { ack(m, n - 1) } }
+export fn f(n ∈ 0..9) (Int) { n }
+
+## trailing-block go
+A block given to a definition after its arguments (formers-research).
+refused: "after a statement"
+fn twice(g) { g(1) + g(2) }
+export fn f(n ∈ 0..9) (Int) { twice() { x -> x + n } }

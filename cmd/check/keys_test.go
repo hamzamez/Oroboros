@@ -203,6 +203,10 @@ func TestNoVerdictReadsProse(t *testing.T) {
 		"emit/inventory_test.go: spec.md":    "TestTheInventoryCheckFails writes spec.md in t.TempDir()",
 		"cmd/check/emission.go: ACCEPTED.md": "the accept's log, appended write-only, read by no step",
 		"cmd/gen/specblocks_test.go: *.md":   "docs/spec alone, whose files are in the base and no prose (keys.go)",
+		"cmd/check/claudemd.go: CLAUDE.md":   "the endings step's, which reads every file and is never reused",
+	}
+	if isBaseStep("endings") {
+		t.Error("the endings step is reused on the base, which holds no prose, and it reads CLAUDE.md")
 	}
 	used := map[string]bool{}
 	scanned := 0

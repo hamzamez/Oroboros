@@ -212,9 +212,15 @@ The Go packages go on between them, each by a program that states the package's 
 4. ~~An assessment~~ done 2026-12-13 ([assessment](docs/assessment-2026-12-13.md)), from which the rest:
 5. ~~The sieve of Eratosthenes, proven: what is left is prime, and no prime is missing~~ done 2026-12-13 ([result](gauntlet/results/sieve-2026-12-13.md)).
    With it, tables made by a rule are fully known to the prover, and the check now asks it 150 random false claims a run ([result](gauntlet/results/rules-2026-12-13.md)).
-6. Faster integers of any size: the digits of π. On Go as fast as by hand since 2026-12-13 ([result](gauntlet/results/pidigits-2026-12-13.md)); Windows next.
-7. A map holding integers of any size: Catalan's numbers.
-8. A refusal that says no sooner, by finding the case that breaks the claim.
+6. ~~On Go, loops over integers of any size as fast as by hand: the digits of π~~ done 2026-12-13 ([ADR 0238](docs/decisions/0238-a-loops-integers-live-in-objects-that-go-round-with-it.md)): `examples/big/pidigits.oro`.
+
+**Now, set 2026-12-13.** Five false claims were found accepted in two days, and a few correct programs refused, all for one reason: something the compiler knows is thrown away and worked out again elsewhere. So:
+
+1. A study, before anything is built, of carrying what is known in place of working it out again: a small core for the prover, every claim counted, one decision, one set of ownership rules.
+2. The digits of π on Windows, where integers of any size are still slower than Go's, and the correct programs Windows refuses.
+3. A map holding integers of any size: Catalan's numbers.
+4. A refusal that says no sooner, by finding the case that breaks the claim.
+5. More Go packages, between.
 
 ## Try it
 

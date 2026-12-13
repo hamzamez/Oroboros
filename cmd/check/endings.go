@@ -85,5 +85,8 @@ func (c *checker) endings() result {
 			"rewrite each with LF (rm it and `git checkout -- PATH` restores the index's LF)", len(bad)),
 			log: "   " + strings.Join(bad, "\n   ")}
 	}
-	return result{status: pass, detail: fmt.Sprintf("no carriage return in the %d tracked eol=lf files", n)}
+	if bad := claudeMd(c.root); len(bad) > 0 { // the one step that reads prose
+		return result{status: fail, detail: "CLAUDE.md states where the project is, and not how it got there", log: "   " + strings.Join(bad, "\n   ")}
+	}
+	return result{status: pass, detail: fmt.Sprintf("no carriage return in the %d tracked eol=lf files; CLAUDE.md a state", n)}
 }

@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 465 planted faults, registered so that a memo can key on the active ones.
+// 470 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -59,6 +59,7 @@ func init() {
 		"PlantCellStepUnit":                 &PlantCellStepUnit,
 		"PlantCellTop":                      &PlantCellTop,
 		"PlantCellTripsIgnored":             &PlantCellTripsIgnored,
+		"PlantChoiceBoundsEverywhere":       &PlantChoiceBoundsEverywhere,
 		"PlantChoiceOfBorrowsOwned":         &PlantChoiceOfBorrowsOwned,
 		"PlantClaimAtRunTime":               &PlantClaimAtRunTime,
 		"PlantClaimErasedAtTheRung":         &PlantClaimErasedAtTheRung,
@@ -242,6 +243,7 @@ func init() {
 		"PlantNoInlineFallback":             &PlantNoInlineFallback,
 		"PlantNoLazy":                       &PlantNoLazy,
 		"PlantNoNatFallback":                &PlantNoNatFallback,
+		"PlantNoPool":                       &PlantNoPool,
 		"PlantNoProductBound":               &PlantNoProductBound,
 		"PlantNoRecombine":                  &PlantNoRecombine,
 		"PlantNoRetractionOntoU":            &PlantNoRetractionOntoU,
@@ -281,6 +283,7 @@ func init() {
 		"PlantParamSetsUnassumed":           &PlantParamSetsUnassumed,
 		"PlantParamlessLoopHalts":           &PlantParamlessLoopHalts,
 		"PlantPastTheWordTested":            &PlantPastTheWordTested,
+		"PlantPastValueAlive":               &PlantPastValueAlive,
 		"PlantPathSpelled":                  &PlantPathSpelled,
 		"PlantPendingAllRoots":              &PlantPendingAllRoots,
 		"PlantPiFault":                      &PlantPiFault,
@@ -290,6 +293,8 @@ func init() {
 		"PlantPlacelessIsConstant":          &PlantPlacelessIsConstant,
 		"PlantPlacesFew":                    &PlantPlacesFew,
 		"PlantPointUndecided":               &PlantPointUndecided,
+		"PlantPoolLive":                     &PlantPoolLive,
+		"PlantPoolStored":                   &PlantPoolStored,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,
 		"PlantPowLemmaUnread":               &PlantPowLemmaUnread,
 		"PlantPredictedTwice":               &PlantPredictedTwice,

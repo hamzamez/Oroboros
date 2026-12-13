@@ -132,9 +132,13 @@ func reuseBig(tg *emit.Target, f *Func) {
 		}
 	}
 	walk(f.Body)
-	for _, l := range loops {
-		u.loop(l)
+	pre := map[*Stmt][]Stmt{}
+	for _, l := range loops { // the inner first
+		if !u.pooled(l, pre) {
+			u.loop(l)
+		}
 	}
+	insertBefore(f, pre)
 }
 
 // obj follows a value to the one it renames: a π's source. (A continue's

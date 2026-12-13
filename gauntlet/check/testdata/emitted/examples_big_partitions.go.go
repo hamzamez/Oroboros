@@ -20,40 +20,44 @@ func GenMain() {
 			break
 		}
 		v17 := (big.NewInt(int64(0)))
-		var v19 int = 1
-		var v20 int = 1
-		v21 := v17
-		for ; ; v19 = (v19 + 1) {
-			if (v20 > v8) {
+		v19 := (big.NewInt(int64(0)))
+		var v21 int = 1
+		var v22 int = 1
+		v23 := v17
+		v24 := v19
+		for ; ; v21 = (v21 + 1) {
+			if (v22 > v8) {
 				break
 			}
-			v31 := v9[(v8 - v20)]
-			var v34 *big.Int
-			if ((v20 + v19) <= v8) {
-				v34 = v9[((v8 - v20) - v19)]
+			v34 := v9[(v8 - v22)]
+			var v37 *big.Int
+			if ((v22 + v21) <= v8) {
+				v37 = v9[((v8 - v22) - v21)]
 			} else {
-				v43 := (big.NewInt(int64(0)))
-				v34 = v43
+				v46 := (big.NewInt(int64(0)))
+				v37 = v46
 			}
-			var v55 *big.Int
-			if ((v19 & 1) == 1) {
-				v55 = (new(big.Int).Add((new(big.Int).Add(v21, v31)), v34))
+			var v58 *big.Int
+			if ((v21 & 1) == 1) {
+				v60 := (v24.Add(v23, v34))
+				v58 = (new(big.Int).Add(v60, v37))
 			} else {
-				v55 = (new(big.Int).Sub((new(big.Int).Sub(v21, v31)), v34))
+				v63 := (v24.Sub(v23, v34))
+				v58 = (new(big.Int).Sub(v63, v37))
 			}
-			v20, v21 = ((v20 + (3 * v19)) + 1), v55
+			v22, v23 = ((v22 + (3 * v21)) + 1), v58
 			continue
 		}
-		v9[v8] = v21
+		v9[v8] = v23
 		continue
 	}
-	var v67 int = 1
+	var v70 int = 1
 	for {
-		if (v67 > 1000) {
+		if (v70 > 1000) {
 			break
 		}
-		fmt.Println((v9[v67].String()))
-		v67 = (v67 * 10)
+		fmt.Println((v9[v70].String()))
+		v70 = (v70 * 10)
 		continue
 	}
 	return 

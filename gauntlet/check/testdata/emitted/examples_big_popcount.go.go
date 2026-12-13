@@ -10,23 +10,26 @@ var oroGenBig0, _ = new(big.Int).SetString("285542542228279613901563566102164008
 func GenMain() string {
 	fmt.Println("758")
 	v357 := (big.NewInt(int64(0)))
-	var v359 *big.Int = oroGenBig0
-	v360 := v357
+	v359 := (big.NewInt(int64(0)))
+	var v361 *big.Int = oroGenBig0
+	v362 := v357
+	v363 := v359
 	for {
-		v362 := (big.NewInt(int64(0)))
-		if (v359.Cmp(v362) == 0) {
+		v365 := (big.NewInt(int64(0)))
+		if (v361.Cmp(v365) == 0) {
 			break
 		}
-		v365 := (big.NewInt(int64(1)))
-		v367 := (new(big.Int).And(v359, (new(big.Int).Sub(v359, v365))))
-		v369 := (big.NewInt(int64(1)))
-		v370 := (v360.Add(v360, v369))
-		v359, v360 = v367, v370
+		v368 := (big.NewInt(int64(1)))
+		v369 := (v363.Sub(v361, v368))
+		v370 := (new(big.Int).And(v361, v369))
+		v372 := (big.NewInt(int64(1)))
+		v373 := (v362.Add(v362, v372))
+		v361, v362, v363 = v370, v373, v369
 		continue
 	}
-	v371 := (v360.String())
-	fmt.Println(v371)
-	return v371
+	v374 := (v362.String())
+	fmt.Println(v374)
+	return v374
 }
 
 func GenRun(v0 int, v1 bool) *big.Int {
@@ -34,49 +37,55 @@ func GenRun(v0 int, v1 bool) *big.Int {
 		v3 := (big.NewInt(int64(1)))
 		v6 := (big.NewInt(int64(1)))
 		v9 := (big.NewInt(int64(0)))
-		v11 := (new(big.Int).Sub((new(big.Int).Lsh(v3, uint(v0))), v6))
-		v12 := v9
+		v11 := (big.NewInt(int64(0)))
+		v13 := (new(big.Int).Sub((new(big.Int).Lsh(v3, uint(v0))), v6))
+		v14 := v9
+		v15 := v11
 		for {
-			v14 := (big.NewInt(int64(0)))
-			if (v11.Cmp(v14) == 0) {
+			v17 := (big.NewInt(int64(0)))
+			if (v13.Cmp(v17) == 0) {
 				break
 			}
-			v17 := (big.NewInt(int64(1)))
-			v19 := (new(big.Int).And(v11, (new(big.Int).Sub(v11, v17))))
-			v21 := (big.NewInt(int64(1)))
-			v22 := (v12.Add(v12, v21))
-			v11, v12 = v19, v22
+			v20 := (big.NewInt(int64(1)))
+			v21 := (v15.Sub(v13, v20))
+			v22 := (new(big.Int).And(v13, v21))
+			v24 := (big.NewInt(int64(1)))
+			v25 := (v14.Add(v14, v24))
+			v13, v14, v15 = v22, v25, v21
 			continue
 		}
-		return v12
+		return v14
 	}
-	v24 := (big.NewInt(int64(1)))
-	v27 := v24
-	var v28 int = 0
-	for ; ; v28 = (v28 + 1) {
-		if (v28 >= v0) {
+	v27 := (big.NewInt(int64(1)))
+	v30 := v27
+	var v31 int = 0
+	for ; ; v31 = (v31 + 1) {
+		if (v31 >= v0) {
 			break
 		}
-		v35 := (big.NewInt(int64(3)))
-		v36 := (v27.Mul(v27, v35))
-		v27 = v36
+		v38 := (big.NewInt(int64(3)))
+		v39 := (v30.Mul(v30, v38))
+		v30 = v39
 		continue
 	}
-	v40 := (big.NewInt(int64(0)))
-	v42 := v27
-	v43 := v40
+	v43 := (big.NewInt(int64(0)))
+	v45 := (big.NewInt(int64(0)))
+	v47 := v30
+	v48 := v43
+	v49 := v45
 	for {
-		v45 := (big.NewInt(int64(0)))
-		if (v42.Cmp(v45) == 0) {
+		v51 := (big.NewInt(int64(0)))
+		if (v47.Cmp(v51) == 0) {
 			break
 		}
-		v48 := (big.NewInt(int64(1)))
-		v50 := (new(big.Int).And(v42, (new(big.Int).Sub(v42, v48))))
-		v52 := (big.NewInt(int64(1)))
-		v53 := (v43.Add(v43, v52))
-		v42, v43 = v50, v53
+		v54 := (big.NewInt(int64(1)))
+		v55 := (v49.Sub(v47, v54))
+		v56 := (new(big.Int).And(v47, v55))
+		v58 := (big.NewInt(int64(1)))
+		v59 := (v48.Add(v48, v58))
+		v47, v48, v49 = v56, v59, v55
 		continue
 	}
-	return v43
+	return v48
 }
 

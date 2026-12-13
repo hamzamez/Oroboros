@@ -7,18 +7,20 @@ import "math/big"
 func GenPair(v0 int) *big.Int {
 	v2 := (big.NewInt(int64(2)))
 	v4 := (big.NewInt(int64(1)))
-	v7 := v2
-	v8 := v4
-	var v9 int = 0
-	for ; ; v9 = (v9 + 1) {
-		if (v9 >= v0) {
+	v7 := (big.NewInt(int64(0)))
+	v9 := v2
+	v10 := v4
+	var v11 int = 0
+	v12 := v7
+	for ; ; v11 = (v11 + 1) {
+		if (v11 >= v0) {
 			break
 		}
-		v15 := (new(big.Int).Mul(v7, v8))
-		v16 := (v7.Add(v8, v7))
-		v7, v8 = v15, v16
+		v18 := (v12.Mul(v9, v10))
+		v19 := (v10.Add(v10, v9))
+		v9, v10, v12 = v18, v19, v9
 		continue
 	}
-	return v8
+	return v10
 }
 

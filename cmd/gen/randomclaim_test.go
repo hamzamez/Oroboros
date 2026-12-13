@@ -348,7 +348,7 @@ func TestNoFalseClaimIsProven(t *testing.T) {
 	}
 }
 
-// The search finds each of the four that were accepted: these seeds' claims are proven with the fault, and refused without it. Where what a seed draws changes, they are to be found again: each
+// The search finds each of the five that were accepted: these seeds' claims are proven with the fault, and refused without it. Where what a seed draws changes, they are to be found again: each
 // fault is met by 6 to 70 of 1,000.
 func TestTheSearchFindsAFalseClaim(t *testing.T) {
 	for _, c := range []struct {
@@ -359,7 +359,8 @@ func TestTheSearchFindsAFalseClaim(t *testing.T) {
 		{"two elements of a rule are one", &ir.PlantPlacelessIsConstant, []int64{342, 738, 786}},
 		{"a spec's equation past its sets", &ir.PlantSpecPastItsSets, []int64{103, 118, 171}},
 		{"an arm's claim lost", &eval.PlantArmsClaimsLost, []int64{4, 21, 67}},
-		{"an invariant of what is made after its loop", &ir.PlantHeadedOfLater, []int64{388947167}}, // which the search found, one in 21,000
+		{"an invariant of what is made after its loop", &ir.PlantHeadedOfLater, []int64{388947167}},   // which the search found, one in 21,000
+		{"a choice's range said of every index", &ir.PlantChoiceBoundsEverywhere, []int64{672084049}}, // and this, in the check that followed
 	} {
 		for _, s := range c.seeds {
 			*c.p = true

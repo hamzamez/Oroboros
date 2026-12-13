@@ -18,235 +18,250 @@ func GenMain() {
 		if (v7 > 1000) {
 			break
 		}
-		v20 := (big.NewInt(int64(v7)))
-		var v21 int = 0
-		var v19 int
-		for ; ; v21 = (v21 + 1) {
-			if (v21 >= 5000) {
-				v19 = v21
+		v20 := (big.NewInt(int64(0)))
+		v22 := (big.NewInt(int64(v7)))
+		var v23 int = 0
+		v24 := v20
+		var v21 int
+		for ; ; v23 = (v23 + 1) {
+			if (v23 >= 5000) {
+				v21 = v23
 				break
 			}
-			v27 := (big.NewInt(int64(9223372036854775807)))
-			var v29 int
-			var v30 int
-			if (v20.Cmp(v27) <= 0) {
-				v31 := (int(v20.Int64()))
-				if (v31 >= -9223372036854775808) {
-					v36, ok35 := v8[v31]
-					v35 := 1
-					if ok35 {
-						v35 = 0
+			v30 := (big.NewInt(int64(9223372036854775807)))
+			var v32 int
+			var v33 int
+			if (v22.Cmp(v30) <= 0) {
+				v34 := (int(v22.Int64()))
+				if (v34 >= -9223372036854775808) {
+					v39, ok38 := v8[v34]
+					v38 := 1
+					if ok38 {
+						v38 = 0
 					}
-					v29, v30 = v35, v36
+					v32, v33 = v38, v39
 				} else {
-					v29, v30 = 1, 0
+					v32, v33 = 1, 0
 				}
 			} else {
-				v29, v30 = 1, 0
+				v32, v33 = 1, 0
 			}
-			if (v29 == 0) {
-				v19 = (v21 + v30)
+			if (v32 == 0) {
+				v21 = (v23 + v33)
 				break
 			}
-			var v50 *big.Int
-			if ((int(new(big.Int).Rem(v20, big.NewInt(int64(2))).Int64())) == 0) {
-				v53 := (big.NewInt(int64(2)))
-				v50 = (new(big.Int).Quo(v20, v53))
+			var v53 *big.Int
+			if ((int(new(big.Int).Rem(v22, big.NewInt(int64(2))).Int64())) == 0) {
+				v56 := (big.NewInt(int64(2)))
+				v53 = (new(big.Int).Quo(v22, v56))
 			} else {
-				v57 := (big.NewInt(int64(3)))
-				v60 := (big.NewInt(int64(1)))
-				v50 = (new(big.Int).Add((new(big.Int).Mul(v57, v20)), v60))
+				v60 := (big.NewInt(int64(3)))
+				v61 := (v24.Mul(v60, v22))
+				v63 := (big.NewInt(int64(1)))
+				v53 = (new(big.Int).Add(v61, v63))
 			}
-			v20 = v50
+			v22 = v53
 			continue
 		}
-		var v66 int
-		if (v19 <= 1000) {
-			v66 = v19
+		var v69 int
+		if (v21 <= 1000) {
+			v69 = v21
 		} else {
-			v66 = 1000
+			v69 = 1000
 		}
-		v8[v7] = v66
+		v8[v7] = v69
 		continue
 	}
-	v75 := (big.NewInt(int64(27)))
-	v78 := v75
-	var v79 int = 0
-	var v77 int
-	for ; ; v79 = (v79 + 1) {
-		if (v79 >= 5000) {
-			v77 = v79
+	v78 := (big.NewInt(int64(27)))
+	v81 := (big.NewInt(int64(0)))
+	v83 := v78
+	var v84 int = 0
+	v85 := v81
+	var v82 int
+	for ; ; v84 = (v84 + 1) {
+		if (v84 >= 5000) {
+			v82 = v84
 			break
 		}
-		v85 := (big.NewInt(int64(9223372036854775807)))
-		var v87 int
-		var v88 int
-		if (v78.Cmp(v85) <= 0) {
-			v89 := (int(v78.Int64()))
-			if (v89 >= -9223372036854775808) {
-				v94, ok93 := v8[v89]
-				v93 := 1
-				if ok93 {
-					v93 = 0
+		v91 := (big.NewInt(int64(9223372036854775807)))
+		var v93 int
+		var v94 int
+		if (v83.Cmp(v91) <= 0) {
+			v95 := (int(v83.Int64()))
+			if (v95 >= -9223372036854775808) {
+				v100, ok99 := v8[v95]
+				v99 := 1
+				if ok99 {
+					v99 = 0
 				}
-				v87, v88 = v93, v94
+				v93, v94 = v99, v100
 			} else {
-				v87, v88 = 1, 0
+				v93, v94 = 1, 0
 			}
 		} else {
-			v87, v88 = 1, 0
+			v93, v94 = 1, 0
 		}
-		if (v87 == 0) {
-			v77 = (v79 + v88)
+		if (v93 == 0) {
+			v82 = (v84 + v94)
 			break
 		}
-		var v108 *big.Int
-		if ((int(new(big.Int).Rem(v78, big.NewInt(int64(2))).Int64())) == 0) {
-			v111 := (big.NewInt(int64(2)))
-			v108 = (new(big.Int).Quo(v78, v111))
+		var v114 *big.Int
+		if ((int(new(big.Int).Rem(v83, big.NewInt(int64(2))).Int64())) == 0) {
+			v117 := (big.NewInt(int64(2)))
+			v114 = (new(big.Int).Quo(v83, v117))
 		} else {
-			v115 := (big.NewInt(int64(3)))
-			v118 := (big.NewInt(int64(1)))
-			v108 = (new(big.Int).Add((new(big.Int).Mul(v115, v78)), v118))
+			v121 := (big.NewInt(int64(3)))
+			v122 := (v85.Mul(v121, v83))
+			v124 := (big.NewInt(int64(1)))
+			v114 = (new(big.Int).Add(v122, v124))
 		}
-		v78 = v108
+		v83 = v114
 		continue
 	}
-	fmt.Println((strconv.Itoa(v77)))
-	var v132 *big.Int = oroGenBig0
-	var v133 int = 0
-	var v131 int
-	for ; ; v133 = (v133 + 1) {
-		if (v133 >= 5000) {
-			v131 = v133
+	fmt.Println((strconv.Itoa(v82)))
+	v138 := (big.NewInt(int64(0)))
+	var v140 *big.Int = oroGenBig0
+	var v141 int = 0
+	v142 := v138
+	var v139 int
+	for ; ; v141 = (v141 + 1) {
+		if (v141 >= 5000) {
+			v139 = v141
 			break
 		}
-		v139 := (big.NewInt(int64(9223372036854775807)))
-		var v141 int
-		var v142 int
-		if (v132.Cmp(v139) <= 0) {
-			v143 := (int(v132.Int64()))
-			if (v143 >= -9223372036854775808) {
-				v148, ok147 := v8[v143]
-				v147 := 1
-				if ok147 {
-					v147 = 0
+		v148 := (big.NewInt(int64(9223372036854775807)))
+		var v150 int
+		var v151 int
+		if (v140.Cmp(v148) <= 0) {
+			v152 := (int(v140.Int64()))
+			if (v152 >= -9223372036854775808) {
+				v157, ok156 := v8[v152]
+				v156 := 1
+				if ok156 {
+					v156 = 0
 				}
-				v141, v142 = v147, v148
+				v150, v151 = v156, v157
 			} else {
-				v141, v142 = 1, 0
+				v150, v151 = 1, 0
 			}
 		} else {
-			v141, v142 = 1, 0
+			v150, v151 = 1, 0
 		}
-		if (v141 == 0) {
-			v131 = (v133 + v142)
+		if (v150 == 0) {
+			v139 = (v141 + v151)
 			break
 		}
-		var v162 *big.Int
-		if ((int(new(big.Int).Rem(v132, big.NewInt(int64(2))).Int64())) == 0) {
-			v165 := (big.NewInt(int64(2)))
-			v162 = (new(big.Int).Quo(v132, v165))
+		var v171 *big.Int
+		if ((int(new(big.Int).Rem(v140, big.NewInt(int64(2))).Int64())) == 0) {
+			v174 := (big.NewInt(int64(2)))
+			v171 = (new(big.Int).Quo(v140, v174))
 		} else {
-			v169 := (big.NewInt(int64(3)))
-			v172 := (big.NewInt(int64(1)))
-			v162 = (new(big.Int).Add((new(big.Int).Mul(v169, v132)), v172))
+			v178 := (big.NewInt(int64(3)))
+			v179 := (v142.Mul(v178, v140))
+			v181 := (big.NewInt(int64(1)))
+			v171 = (new(big.Int).Add(v179, v181))
 		}
-		v132 = v162
+		v140 = v171
 		continue
 	}
-	fmt.Println((strconv.Itoa(v131)))
-	var v206 *big.Int = oroGenBig1
-	var v207 int = 0
-	var v205 int
-	for ; ; v207 = (v207 + 1) {
-		if (v207 >= 5000) {
-			v205 = v207
+	fmt.Println((strconv.Itoa(v139)))
+	v215 := (big.NewInt(int64(0)))
+	var v217 *big.Int = oroGenBig1
+	var v218 int = 0
+	v219 := v215
+	var v216 int
+	for ; ; v218 = (v218 + 1) {
+		if (v218 >= 5000) {
+			v216 = v218
 			break
 		}
-		v213 := (big.NewInt(int64(9223372036854775807)))
-		var v215 int
-		var v216 int
-		if (v206.Cmp(v213) <= 0) {
-			v217 := (int(v206.Int64()))
-			if (v217 >= -9223372036854775808) {
-				v222, ok221 := v8[v217]
-				v221 := 1
-				if ok221 {
-					v221 = 0
+		v225 := (big.NewInt(int64(9223372036854775807)))
+		var v227 int
+		var v228 int
+		if (v217.Cmp(v225) <= 0) {
+			v229 := (int(v217.Int64()))
+			if (v229 >= -9223372036854775808) {
+				v234, ok233 := v8[v229]
+				v233 := 1
+				if ok233 {
+					v233 = 0
 				}
-				v215, v216 = v221, v222
+				v227, v228 = v233, v234
 			} else {
-				v215, v216 = 1, 0
+				v227, v228 = 1, 0
 			}
 		} else {
-			v215, v216 = 1, 0
+			v227, v228 = 1, 0
 		}
-		if (v215 == 0) {
-			v205 = (v207 + v216)
+		if (v227 == 0) {
+			v216 = (v218 + v228)
 			break
 		}
-		var v236 *big.Int
-		if ((int(new(big.Int).Rem(v206, big.NewInt(int64(2))).Int64())) == 0) {
-			v239 := (big.NewInt(int64(2)))
-			v236 = (new(big.Int).Quo(v206, v239))
+		var v248 *big.Int
+		if ((int(new(big.Int).Rem(v217, big.NewInt(int64(2))).Int64())) == 0) {
+			v251 := (big.NewInt(int64(2)))
+			v248 = (new(big.Int).Quo(v217, v251))
 		} else {
-			v243 := (big.NewInt(int64(3)))
-			v246 := (big.NewInt(int64(1)))
-			v236 = (new(big.Int).Add((new(big.Int).Mul(v243, v206)), v246))
+			v255 := (big.NewInt(int64(3)))
+			v256 := (v219.Mul(v255, v217))
+			v258 := (big.NewInt(int64(1)))
+			v248 = (new(big.Int).Add(v256, v258))
 		}
-		v206 = v236
+		v217 = v248
 		continue
 	}
-	fmt.Println((strconv.Itoa(v205)))
-	v254 := (big.NewInt(int64(18446)))
-	v256 := (big.NewInt(int64(1000000000000000)))
-	v257 := (new(big.Int).Mul(v254, v256))
-	v259 := (big.NewInt(int64(744073709551615)))
-	v260 := (new(big.Int).Add(v257, v259))
-	v263 := v260
-	var v264 int = 0
-	var v262 int
-	for ; ; v264 = (v264 + 1) {
-		if (v264 >= 5000) {
-			v262 = v264
+	fmt.Println((strconv.Itoa(v216)))
+	v266 := (big.NewInt(int64(18446)))
+	v268 := (big.NewInt(int64(1000000000000000)))
+	v269 := (new(big.Int).Mul(v266, v268))
+	v271 := (big.NewInt(int64(744073709551615)))
+	v272 := (new(big.Int).Add(v269, v271))
+	v275 := (big.NewInt(int64(0)))
+	v277 := v272
+	var v278 int = 0
+	v279 := v275
+	var v276 int
+	for ; ; v278 = (v278 + 1) {
+		if (v278 >= 5000) {
+			v276 = v278
 			break
 		}
-		v270 := (big.NewInt(int64(9223372036854775807)))
-		var v272 int
-		var v273 int
-		if (v263.Cmp(v270) <= 0) {
-			v274 := (int(v263.Int64()))
-			if (v274 >= -9223372036854775808) {
-				v279, ok278 := v8[v274]
-				v278 := 1
-				if ok278 {
-					v278 = 0
+		v285 := (big.NewInt(int64(9223372036854775807)))
+		var v287 int
+		var v288 int
+		if (v277.Cmp(v285) <= 0) {
+			v289 := (int(v277.Int64()))
+			if (v289 >= -9223372036854775808) {
+				v294, ok293 := v8[v289]
+				v293 := 1
+				if ok293 {
+					v293 = 0
 				}
-				v272, v273 = v278, v279
+				v287, v288 = v293, v294
 			} else {
-				v272, v273 = 1, 0
+				v287, v288 = 1, 0
 			}
 		} else {
-			v272, v273 = 1, 0
+			v287, v288 = 1, 0
 		}
-		if (v272 == 0) {
-			v262 = (v264 + v273)
+		if (v287 == 0) {
+			v276 = (v278 + v288)
 			break
 		}
-		var v293 *big.Int
-		if ((int(new(big.Int).Rem(v263, big.NewInt(int64(2))).Int64())) == 0) {
-			v296 := (big.NewInt(int64(2)))
-			v293 = (new(big.Int).Quo(v263, v296))
+		var v308 *big.Int
+		if ((int(new(big.Int).Rem(v277, big.NewInt(int64(2))).Int64())) == 0) {
+			v311 := (big.NewInt(int64(2)))
+			v308 = (new(big.Int).Quo(v277, v311))
 		} else {
-			v300 := (big.NewInt(int64(3)))
-			v303 := (big.NewInt(int64(1)))
-			v293 = (new(big.Int).Add((new(big.Int).Mul(v300, v263)), v303))
+			v315 := (big.NewInt(int64(3)))
+			v316 := (v279.Mul(v315, v277))
+			v318 := (big.NewInt(int64(1)))
+			v308 = (new(big.Int).Add(v316, v318))
 		}
-		v263 = v293
+		v277 = v308
 		continue
 	}
-	fmt.Println((strconv.Itoa(v262)))
+	fmt.Println((strconv.Itoa(v276)))
 	return 
 }
 

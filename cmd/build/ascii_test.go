@@ -77,8 +77,14 @@ func TestTheLimbRenderIsTheHostsNumeral(t *testing.T) {
 	}
 	// AND IT IS THE LIBRARY'S, not the host's by another road: the emitted Go
 	// imports no math/big, which the conversion through the host would.
-	if emitted := keptGo(t, src); strings.Contains(emitted, "math/big") {
+	emitted := keptGo(t, src)
+	if strings.Contains(emitted, "math/big") {
 		t.Errorf("render through the limb library still converts through math/big")
+	}
+	// A carry past the last limb stops the program. What is declared is proven, so in a program that compiles none does, and no answer shows the check missing (ir.PlantCallCheckUnread): it is asked of the
+	// text. Until golang.PlantUnreadLeft the fault was seen by accident, the carry it left unread refused by Go.
+	if !strings.Contains(emitted, "bignum overflow") {
+		t.Errorf("no check of the last carry in the limb library's Go")
 	}
 }
 

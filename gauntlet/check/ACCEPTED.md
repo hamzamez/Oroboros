@@ -9749,3 +9749,26 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/logic/eratosthenes.oro go`
 - new source — `examples/logic/eratosthenes.oro java`
 - new source — `examples/logic/eratosthenes.oro windows`
+
+## 2026-12-13 — on db5e29ac, with uncommitted changes
+
+**Reason:** ADR 0238: on Go alone, ten programs whose loops compute integers past the words write them into objects that go round (pair, partitions, popcount, power, stein, hailstone, factorials, big-popcount, big-stein, int-decimal); pidigits is new on its four targets
+
+1156 runs: 820 emitted, 336 refused; 5862 of 5864 integer operations bounded, 1332 of 1450 loops proven. compiler pass, differential pass, tooling pass.
+
+14 change(s):
+
+- emitted text changed — `examples/big/pair.oro go`
+- emitted text changed — `examples/big/partitions.oro go`
+- new source — `examples/big/pidigits.oro browser`
+- new source — `examples/big/pidigits.oro go`
+- new source — `examples/big/pidigits.oro java`
+- new source — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro go`
+- emitted text changed — `examples/big/power.oro go`
+- emitted text changed — `examples/big/stein.oro go`
+- emitted text changed — `examples/map/hailstone.oro go`
+- emitted text changed — `examples/u128/factorials.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro go`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro go`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro go`

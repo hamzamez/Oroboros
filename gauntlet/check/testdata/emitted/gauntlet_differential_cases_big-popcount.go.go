@@ -22,101 +22,113 @@ func GenCalc(v0 int) *big.Int {
 			continue
 		}
 		v20 := (big.NewInt(int64(0)))
-		v22 := v8
-		v23 := v20
+		v22 := (big.NewInt(int64(0)))
+		v24 := v8
+		v25 := v20
+		v26 := v22
 		for {
-			v25 := (big.NewInt(int64(0)))
-			if (v22.Cmp(v25) == 0) {
+			v28 := (big.NewInt(int64(0)))
+			if (v24.Cmp(v28) == 0) {
 				break
 			}
-			v28 := (big.NewInt(int64(1)))
-			v30 := (new(big.Int).And(v22, (new(big.Int).Sub(v22, v28))))
-			v32 := (big.NewInt(int64(1)))
-			v33 := (v23.Add(v23, v32))
-			v22, v23 = v30, v33
+			v31 := (big.NewInt(int64(1)))
+			v32 := (v26.Sub(v24, v31))
+			v33 := (new(big.Int).And(v24, v32))
+			v35 := (big.NewInt(int64(1)))
+			v36 := (v25.Add(v25, v35))
+			v24, v25, v26 = v33, v36, v32
 			continue
 		}
-		return v23
+		return v25
 	}
 	if (v0 == 1) {
-		v392 := (big.NewInt(int64(0)))
-		var v394 *big.Int = oroGenBig0
-		v395 := v392
+		v395 := (big.NewInt(int64(0)))
+		v397 := (big.NewInt(int64(0)))
+		var v399 *big.Int = oroGenBig0
+		v400 := v395
+		v401 := v397
 		for {
-			v397 := (big.NewInt(int64(0)))
-			if (v394.Cmp(v397) == 0) {
+			v403 := (big.NewInt(int64(0)))
+			if (v399.Cmp(v403) == 0) {
 				break
 			}
-			v400 := (big.NewInt(int64(1)))
-			v402 := (new(big.Int).And(v394, (new(big.Int).Sub(v394, v400))))
-			v404 := (big.NewInt(int64(1)))
-			v405 := (v395.Add(v395, v404))
-			v394, v395 = v402, v405
+			v406 := (big.NewInt(int64(1)))
+			v407 := (v401.Sub(v399, v406))
+			v408 := (new(big.Int).And(v399, v407))
+			v410 := (big.NewInt(int64(1)))
+			v411 := (v400.Add(v400, v410))
+			v399, v400, v401 = v408, v411, v407
 			continue
 		}
-		return v395
+		return v400
 	}
 	if (v0 == 2) {
-		v411 := (big.NewInt(int64(0)))
-		return v411
+		v417 := (big.NewInt(int64(0)))
+		return v417
 	}
 	if (v0 == 3) {
-		var v419 int = 1
-		var v420 int = 0
-		for ; ; v420 = (v420 + 1) {
-			if (v419 == 0) {
+		var v425 int = 1
+		var v426 int = 0
+		for ; ; v426 = (v426 + 1) {
+			if (v425 == 0) {
 				break
 			}
-			v419 = (v419 & (v419 - 1))
+			v425 = (v425 & (v425 - 1))
 			continue
 		}
-		return (big.NewInt(int64(v420)))
+		return (big.NewInt(int64(v426)))
 	}
 	if (v0 == 4) {
-		v436 := (big.NewInt(int64(1)))
-		v439 := v436
-		var v440 int = 0
-		for ; ; v440 = (v440 + 1) {
-			if (v440 >= 4999) {
+		v442 := (big.NewInt(int64(1)))
+		v445 := v442
+		var v446 int = 0
+		for ; ; v446 = (v446 + 1) {
+			if (v446 >= 4999) {
 				break
 			}
-			v446 := (big.NewInt(int64(3)))
-			v447 := (v439.Mul(v439, v446))
-			v439 = v447
+			v452 := (big.NewInt(int64(3)))
+			v453 := (v445.Mul(v445, v452))
+			v445 = v453
 			continue
 		}
-		v451 := (big.NewInt(int64(0)))
-		v453 := v439
-		v454 := v451
+		v457 := (big.NewInt(int64(0)))
+		v459 := (big.NewInt(int64(0)))
+		v461 := v445
+		v462 := v457
+		v463 := v459
 		for {
-			v456 := (big.NewInt(int64(0)))
-			if (v453.Cmp(v456) == 0) {
+			v465 := (big.NewInt(int64(0)))
+			if (v461.Cmp(v465) == 0) {
 				break
 			}
-			v459 := (big.NewInt(int64(1)))
-			v461 := (new(big.Int).And(v453, (new(big.Int).Sub(v453, v459))))
-			v463 := (big.NewInt(int64(1)))
-			v464 := (v454.Add(v454, v463))
-			v453, v454 = v461, v464
+			v468 := (big.NewInt(int64(1)))
+			v469 := (v463.Sub(v461, v468))
+			v470 := (new(big.Int).And(v461, v469))
+			v472 := (big.NewInt(int64(1)))
+			v473 := (v462.Add(v462, v472))
+			v461, v462, v463 = v470, v473, v469
 			continue
 		}
-		return v454
+		return v462
 	}
-	v868 := (big.NewInt(int64(0)))
-	var v870 *big.Int = oroGenBig1
-	v871 := v868
+	v877 := (big.NewInt(int64(0)))
+	v879 := (big.NewInt(int64(0)))
+	var v881 *big.Int = oroGenBig1
+	v882 := v877
+	v883 := v879
 	for {
-		v873 := (big.NewInt(int64(0)))
-		if (v870.Cmp(v873) == 0) {
+		v885 := (big.NewInt(int64(0)))
+		if (v881.Cmp(v885) == 0) {
 			break
 		}
-		v876 := (big.NewInt(int64(1)))
-		v878 := (new(big.Int).And(v870, (new(big.Int).Sub(v870, v876))))
-		v880 := (big.NewInt(int64(1)))
-		v881 := (v871.Add(v871, v880))
-		v870, v871 = v878, v881
+		v888 := (big.NewInt(int64(1)))
+		v889 := (v883.Sub(v881, v888))
+		v890 := (new(big.Int).And(v881, v889))
+		v892 := (big.NewInt(int64(1)))
+		v893 := (v882.Add(v882, v892))
+		v881, v882, v883 = v890, v893, v889
 		continue
 	}
-	return v871
+	return v882
 }
 

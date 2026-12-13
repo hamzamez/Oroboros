@@ -75,40 +75,43 @@ func GenRun(v0 int, v1 int) *big.Int {
 				}
 				break
 			}
-			v74 := v50
-			v75 := v62
-			var v73 *big.Int
+			v74 := (big.NewInt(int64(0)))
+			v76 := v50
+			v77 := v62
+			v78 := v74
+			var v75 *big.Int
 			for {
-				if (v74.Cmp(v75) == 0) {
-					v73 = (new(big.Int).Mul(v48, v74))
+				if (v76.Cmp(v77) == 0) {
+					v80 := (v78.Mul(v48, v76))
+					v75 = v80
 					break
 				}
-				if (v74.Cmp(v75) > 0) {
-					v81 := (new(big.Int).Sub(v74, v75))
+				if (v76.Cmp(v77) > 0) {
+					v84 := (new(big.Int).Sub(v76, v77))
 					for {
-						v83 := (big.NewInt(int64(1)))
-						if ((int((new(big.Int).And(v81, v83)).Int64())) == 0) {
-							v81 = (new(big.Int).Rsh(v81, uint(1)))
+						v86 := (big.NewInt(int64(1)))
+						if ((int((new(big.Int).And(v84, v86)).Int64())) == 0) {
+							v84 = (new(big.Int).Rsh(v84, uint(1)))
 							continue
 						}
 						break
 					}
-					v74 = v81
+					v76 = v84
 					continue
 				}
-				v94 := (new(big.Int).Sub(v75, v74))
+				v97 := (new(big.Int).Sub(v77, v76))
 				for {
-					v96 := (big.NewInt(int64(1)))
-					if ((int((new(big.Int).And(v94, v96)).Int64())) == 0) {
-						v94 = (new(big.Int).Rsh(v94, uint(1)))
+					v99 := (big.NewInt(int64(1)))
+					if ((int((new(big.Int).And(v97, v99)).Int64())) == 0) {
+						v97 = (new(big.Int).Rsh(v97, uint(1)))
 						continue
 					}
 					break
 				}
-				v75 = v94
+				v77 = v97
 				continue
 			}
-			v43 = v73
+			v43 = v75
 		}
 		v39 = v43
 	}

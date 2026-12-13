@@ -42,7 +42,7 @@ var CompilerOps = func() map[string]bool {
 	m := map[string]bool{}
 	for _, n := range strings.Fields(`
 		big+ big- big* big/ big% big< big<= big> big>= big= big& big| big⊕ big~ big<< big>>
-		big-mod big-of big-of-small big-word big-unsigned big-box big%-small big-fit big-fit-signed decimal
+		big-mod big-of big-of! big-of-small big-word big-unsigned big-box big%-small big-fit big-fit-signed decimal
 		u64+ u64- u64* u64/ u64% u64< u64<= u64> u64>= u64= u64& u64| u64^ u64<< u64>>
 		u64-of int-of-u64 big-of-u64 pair-bigint pair-box pair-hi pair-lo
 		release release-keys release-strings release-numeral map-grow maps-grow discard reuse reuse-raw reuse-fit reuse-fit-raw alloc-raw`) {

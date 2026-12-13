@@ -25,6 +25,10 @@ examples/big/partitions.oro go 406
 examples/big/partitions.oro browser 187
 examples/big/partitions.oro java 171
 examples/big/partitions.oro windows 36218
+examples/big/pidigits.oro go 375
+examples/big/pidigits.oro browser 93
+examples/big/pidigits.oro java 140
+examples/big/pidigits.oro windows 4031
 examples/big/popcount.oro go 1104
 examples/big/popcount.oro browser 546
 examples/big/popcount.oro java 612

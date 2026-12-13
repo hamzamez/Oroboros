@@ -139,69 +139,72 @@ func GenRun(v0 int) int {
 	var v236 string
 	if (v11.Cmp(v234) < 0) {
 		v238 := (big.NewInt(int64(0)))
-		var v243 int = 0
-		v244 := (new(big.Int).Sub(v238, v11))
-		var v245 string = ""
-		for ; ; v243 = (v243 + 1) {
-			if ((v243 < 60) && (v244.Cmp((big.NewInt(int64(0)))) > 0)) {
-				v260 := (big.NewInt(int64(10)))
-				v244, v245 = (new(big.Int).Quo(v244, v260)), ((string(rune((48 + (int(new(big.Int).Rem(v244, big.NewInt(int64(10))).Int64())))))) + v245)
+		v243 := (big.NewInt(int64(0)))
+		var v245 int = 0
+		v246 := (new(big.Int).Sub(v238, v11))
+		var v247 string = ""
+		v248 := v243
+		for ; ; v245 = (v245 + 1) {
+			if ((v245 < 60) && (v246.Cmp((big.NewInt(int64(0)))) > 0)) {
+				v263 := (big.NewInt(int64(10)))
+				v264 := (v248.Quo(v246, v263))
+				v246, v247, v248 = v264, ((string(rune((48 + (int(new(big.Int).Rem(v246, big.NewInt(int64(10))).Int64())))))) + v247), v246
 				continue
 			}
 			break
 		}
-		v236 = ("-" + v245)
+		v236 = ("-" + v247)
 	} else {
-		v271 := (big.NewInt(int64(0)))
-		var v273 string
-		if (v11.Cmp(v271) == 0) {
-			v273 = "0"
+		v274 := (big.NewInt(int64(0)))
+		var v276 string
+		if (v11.Cmp(v274) == 0) {
+			v276 = "0"
 		} else {
-			var v278 int = 0
-			v279 := v11
-			var v280 string = ""
-			for ; ; v278 = (v278 + 1) {
-				if ((v278 < 60) && (v279.Cmp((big.NewInt(int64(0)))) > 0)) {
-					v295 := (big.NewInt(int64(10)))
-					v279, v280 = (new(big.Int).Quo(v279, v295)), ((string(rune((48 + (int(new(big.Int).Rem(v279, big.NewInt(int64(10))).Int64())))))) + v280)
+			var v281 int = 0
+			v282 := v11
+			var v283 string = ""
+			for ; ; v281 = (v281 + 1) {
+				if ((v281 < 60) && (v282.Cmp((big.NewInt(int64(0)))) > 0)) {
+					v298 := (big.NewInt(int64(10)))
+					v282, v283 = (new(big.Int).Quo(v282, v298)), ((string(rune((48 + (int(new(big.Int).Rem(v282, big.NewInt(int64(10))).Int64())))))) + v283)
 					continue
 				}
 				break
 			}
-			v273 = v280
+			v276 = v283
 		}
-		v236 = v273
+		v236 = v276
 	}
-	var v304 bool
+	var v307 bool
 	if ((v232 == v236)) {
-		v306 := (big.NewInt(int64(1)))
-		v307 := (new(big.Int).Mul(v11, v306))
-		v309 := (big.NewInt(int64(0)))
-		var v311 *big.Int
-		if (v307.Cmp(v309) < 0) {
-			v313 := (big.NewInt(int64(0)))
-			v311 = (new(big.Int).Sub(v313, v307))
+		v309 := (big.NewInt(int64(1)))
+		v310 := (new(big.Int).Mul(v11, v309))
+		v312 := (big.NewInt(int64(0)))
+		var v314 *big.Int
+		if (v310.Cmp(v312) < 0) {
+			v316 := (big.NewInt(int64(0)))
+			v314 = (new(big.Int).Sub(v316, v310))
 		} else {
-			v311 = v307
+			v314 = v310
 		}
-		v316 := (big.NewInt(int64(0)))
-		var v318 string
-		if (v307.Cmp(v316) < 0) {
-			v318 = "-"
+		v319 := (big.NewInt(int64(0)))
+		var v321 string
+		if (v310.Cmp(v319) < 0) {
+			v321 = "-"
 		} else {
-			v318 = ""
+			v321 = ""
 		}
-		v322 := (big.NewInt(int64(1)))
-		v304 = (((v318 + ((new(big.Int).Quo(v311, v322)).String())) == (v11.String())))
+		v325 := (big.NewInt(int64(1)))
+		v307 = (((v321 + ((new(big.Int).Quo(v314, v325)).String())) == (v11.String())))
 	} else {
-		v304 = false
+		v307 = false
 	}
-	var v329 int
-	if v304 {
-		v329 = 16
+	var v332 int
+	if v307 {
+		v332 = 16
 	} else {
-		v329 = 0
+		v332 = 0
 	}
-	return ((((v156 + v162) + v211) + v229) + v329)
+	return ((((v156 + v162) + v211) + v229) + v332)
 }
 

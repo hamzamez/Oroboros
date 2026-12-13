@@ -499,7 +499,14 @@ func (x *prover) chosenAt(v string, b *Region, i presburger.Lin) (presburger.Lin
 	}
 	// A CHOICE OF FACTS IS TAKEN LAST, as a join's is for a claim of one element: one for each read of such a table, they made freq's order on windows, which needs none, a search with no end
 	n := "c:" + v + "[" + i.String() + "]"
-	l := x.compound(n, of, func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(p.v).v, l) })
+	// ITS DEFINITION IS ALL THAT IS SO EVERYWHERE. What is known of the choice in the rule is known where the rule came to it: in `if a[i] > 5 { (if c { a[i] } else { 7 }) } else { 0 }` the inner one is
+	// above 5 at the indices that arrive there, and said of every index it contradicts a[i] == 2, from which anything follows (a false claim of 139 in the check's own search). PlantChoiceBoundsEverywhere.
+	l := x.compound(n, of, func(l presburger.Lin) []*presburger.Formula {
+		if PlantChoiceBoundsEverywhere {
+			return boundsOf(x.fact(p.v).v, l)
+		}
+		return nil
+	})
 	if d := x.vars[n]; d.late == nil {
 		d.late = []*presburger.Formula{presburger.Or(
 			presburger.And(c, presburger.EqF(l.Add(arms[0], -1))),
@@ -507,6 +514,9 @@ func (x *prover) chosenAt(v string, b *Region, i presburger.Lin) (presburger.Lin
 	}
 	return l, true
 }
+
+// PlantChoiceBoundsEverywhere: see chosenAt (TestTwoElementsOfARuleAreTwo).
+var PlantChoiceBoundsEverywhere bool
 
 // PlantInstanceOfNoChoice instantiates no choice (TestATableMadeByARuleIsTheRule).
 var PlantInstanceOfNoChoice bool

@@ -27,6 +27,13 @@ func TestTwoElementsOfARuleAreTwo(t *testing.T) {
 		{"a choice in a choice", of("if a[i] < 10 { 0 } else if a[i] < 100 { 1 } else { 2 }", "∀ i ∈ 0..n - 1 : h[i] == 1 ⇔ a[i] >= 10 && a[i] < 100"), ""},
 		{"by the index", of("if i == 0 { 0 } else { a[i - 1] }", "∀ i ∈ 1..n - 1 : h[i] == a[i - 1]"), ""},
 	})
+	// what is known of a choice where the rule comes to it is not known of every index
+	const inner = "if a[i] > 5 { (if k > 3 { a[i] } else { 7 }) } else { 0 }"
+	logicAsk(t, []logicCase{
+		{"a choice under another's condition", of(inner, "a[0] == 2 ⇒ h[0] == 1"), no},
+		{"one that is never come to", of("if k > 2000 { (if k == 6 { i } else { 0 + i }) } else { 3 - n }", "h[0] < h[1]"), "is false"},
+	})
+	logicPlanted(t, &ir.PlantChoiceBoundsEverywhere, "with its range said of every index", of("if k > 2000 { (if k == 6 { i } else { 0 + i }) } else { 3 - n }", "h[0] < h[1]"), "")
 	logicPlanted(t, &ir.PlantPlacelessIsConstant, "with what has no place the same at every index", of(past, "h[0] == h[1]"), "")
 	logicPlanted(t, &ir.PlantInstanceOfNoChoice, "with no choice instantiated", of(past, "∀ i ∈ 0..n - 1 : h[i] == 1 ⇔ a[i] > 5"), no)
 }

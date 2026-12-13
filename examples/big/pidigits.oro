@@ -1,0 +1,26 @@
+// THE DIGITS OF π, one after another with no end fixed beforehand: Gibbons' spigot (2006), the benchmarks game's `pidigits`.
+//
+// π = 2 + 1/3 (2 + 2/5 (2 + 3/7 (2 + …))), and x ↦ 2 + k/(2k + 1) · x is a matrix on fractions, (q, r; 0, t). The stream composes the
+// matrices one by one, and a digit may be let out when the composition sends both ends of [3, 4] to it: what is still to come can change it no more.
+use io
+
+fn digits(count ∈ 1..100000) () {
+    loop q = 1, r = 0, t = 1, k = 1, n = 0, line = "" {
+        n >= count || k >= 1000000 -> ()
+        else -> {
+            d = (3 * q + r) / t
+            e = d * t
+            if 4 * q + r - t < e {
+                more = line ++ decimal(d)
+                full = (n + 1) % 50 == 0 || n + 1 == count
+                if full { ignore(io.print_line(more)) } else { () }
+                again(10 * q, 10 * (r - e), t, k, n + 1, if full { "" } else { more })
+            } else {
+                l = 2 * k + 1
+                again(q * k, (2 * q + r) * l, t * l, k + 1, n, line)
+            }
+        }
+    }
+}
+
+export fn main() () { digits(1000) }

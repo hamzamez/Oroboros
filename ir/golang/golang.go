@@ -470,7 +470,7 @@ func (p *printer) function() (string, error) {
 	p.region(p.f.Body, nil, true)
 	p.ind--
 	p.line("}")
-	return p.b.String(), p.err
+	return unreadSaid(p.b.String()), p.err
 }
 
 // loopCtx is what a loop's body needs at its exits.

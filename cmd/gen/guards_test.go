@@ -88,9 +88,9 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	if out, err := genGo(t, chain); err != nil || unread(out) != 0 {
 		t.Errorf("a variable nothing reads: %v\n%s", err, out)
 	}
-	golang.PlantChainPastAVariable = true
+	golang.PlantChainPastAVariable, golang.PlantUnreadLeft = true, true
 	out, err = genGo(t, chain)
-	golang.PlantChainPastAVariable = false
+	golang.PlantChainPastAVariable, golang.PlantUnreadLeft = false, false
 	if err != nil || unread(out) == 0 {
 		t.Errorf("with the chain past the variable, want one unread: %v", err)
 	}

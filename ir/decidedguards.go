@@ -22,6 +22,9 @@ var PlantDeadComputed bool
 // PlantDividedByNegative divides by a negative constant as it is written: windows refuses `x % -5` of a numeral (TestGuardsOverTheIntegers).
 var PlantDividedByNegative bool
 
+// PlantPastValueAlive computes what stands in an arm a value past the words rules out (TestAValuePastTheWordsDecides).
+var PlantPastValueAlive bool
+
 // PlantPastTheWordTested leaves such a test a test (TestGuardsOverTheIntegers).
 var PlantPastTheWordTested bool
 
@@ -120,6 +123,47 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		return true
 	}
 	leaves := func(v V) bool { return !alive(v, 12).within(ei(tg.Word.Lo), ei(tg.Word.Hi)) }
+	// AN ARM A VALUE PAST THE WORDS RULES OUT: `b < 0` of a b from 10^30 up. The test stays, since what it says is read after the rung, but held exactly it is the host's call, whose answer nothing knows,
+	// so what stands in the arm was decided as if it ran, and the `a * k` in it refused (pidigits-2026-12-13). PlantPastValueAlive.
+	ruled := map[*Region]bool{}
+	far := func(v V) bool {
+		x := fs[v].v
+		return holdsAnInteger(tg, f, v) && !x.bot && !x.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) && !x.within(ep{}, u64Max)
+	}
+	var under_ func(r *Region)
+	under_ = func(r *Region) {
+		ruled[r] = true
+		for i := range r.Stmts {
+			for _, q := range r.Stmts[i].Sub {
+				under_(q)
+			}
+		}
+		if r.T == TBranch {
+			under_(r.Then)
+			under_(r.Else)
+		}
+	}
+	rule := func(c V, yes, no *Region) {
+		d := def[c]
+		if d == nil || !d.Op.IsCmp() || len(d.Args) != 2 || d.Name != "" || !(far(d.Args[0]) || far(d.Args[1])) || fs[d.Args[0]].v.bot || fs[d.Args[1]].v.bot || PlantPastValueAlive {
+			return
+		}
+		if is := decided(d.Op, fs[d.Args[0]].v, fs[d.Args[1]].v); is != nil && *is {
+			under_(no)
+		} else if is != nil {
+			under_(yes)
+		}
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OIf {
+				rule(s.Args[0], s.Sub[0], s.Sub[1])
+			}
+		}
+		if r.T == TBranch {
+			rule(r.Cond, r.Then, r.Else)
+		}
+	})
 	found := false
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -132,7 +176,7 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 				if c, ok := ConstValue(s.Lit); ok {
 					g.konst[s.Res[0]] = c
 				}
-			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && fs[s.Res[0]].v.bot && !closed(s) && leaves(s.Res[0]) && !PlantDeadComputed:
+			case exact && (s.Op.IsArith() || s.Op.IsBit()) && holdsAnInteger(tg, f, s.Res[0]) && fs[s.Res[0]].v.bot && !closed(s) && (leaves(s.Res[0]) || ruled[r]) && !PlantDeadComputed:
 				*s = Stmt{Op: OConst, Lit: core.Int(0), Res: s.Res, Src: s.Src}
 				dead = true
 			case (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && len(s.Args) == 2 && s.Mode != MWrap && s.Mode != MWrapPair:

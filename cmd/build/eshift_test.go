@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/ir/golang"
 	"oroboros/ir/plan"
 	"oroboros/planted"
 )
@@ -48,8 +49,8 @@ func TestTheSelectionsOperationsAreTheDoubleWords(t *testing.T) {
 		return
 	}
 	// a read-back nothing uses reads no digit: shru's product keeps only its high digit
-	plan.PlantDeadReadsDigits = true
-	defer func() { plan.PlantDeadReadsDigits = false }()
+	plan.PlantDeadReadsDigits, golang.PlantUnreadLeft = true, true // which would be said to be unread, and compile
+	defer func() { plan.PlantDeadReadsDigits, golang.PlantUnreadLeft = false, false }()
 	if _, err := runOnMayFail(t, src, "go"); err == nil {
 		t.Error("with PlantDeadReadsDigits, Go should refuse the unread digit, so the witness can fail")
 	}

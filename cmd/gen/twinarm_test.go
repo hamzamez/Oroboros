@@ -34,13 +34,13 @@ func TestATwinInAnotherArmIsProven(t *testing.T) {
 	if err := gen(strings.Replace(siblings, "% 251 : j ∈ 0..999 }) } else { false }\n    a", "% 257 : j ∈ 0..999 }) } else { false }\n    a", 1)); err == nil || !strings.Contains(err.Error(), want) {
 		t.Errorf("a table that leaves the bytes: want it refused, got %v", err)
 	}
-	const choice = "array { if j > 500 { (7 * j + 3) % 251 } else { j % 100 } : j ∈ 0..999 }"
+	const choice = "array { loop q = 0, s = j % 100 { q >= 3 -> s; else -> again(q + 1, (s * 7 + q) % 251) } : j ∈ 0..999 }"
 	if err := gen(strings.ReplaceAll(siblings, rule, choice)); err != nil {
-		t.Errorf("one table with a choice in its rule, in two arms: %v", err)
+		t.Errorf("one table with a loop in its rule, in two arms: %v", err)
 	}
 	ir.PlantTwinOfAnotherArm = true
 	defer func() { ir.PlantTwinOfAnotherArm = false }()
-	// (by a rule with a choice in it: one with a remainder is known at every index by itself, stablesort-2026-12-13)
+	// (by a rule with a loop in it: one with a remainder or a choice is known at every index by itself, stablesort-2026-12-13, rules-2026-12-13)
 	chosen := strings.ReplaceAll(siblings, rule, choice)
 	if err := gen(chosen); err == nil || !strings.Contains(err.Error(), want) {
 		t.Errorf("with the first twin standing for both, want the second arm's claim refused, got %v", err)

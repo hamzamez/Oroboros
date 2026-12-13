@@ -126,6 +126,14 @@ func (x *prover) headed(s *Stmt, l presburger.Lin) bool {
 			if r := x.vars[w]; r != nil && r.home != nil && !on[r.home] {
 				return false
 			}
+			// AND WHAT IT IS COMPUTED OF IS MADE BEFORE THE LOOP TOO: x mod 4 has no place, and x, a later loop's result named by its text, none either, so t0's elements were taken to be at most
+			// x mod 4 of an x computed from t0 after it, and `t2[1] == t0[1]` was proven of a 5 and a 7 (rules-2026-12-13). PlantHeadedOfLater.
+			if r := x.vars[w]; r != nil && r.v >= 0 && (!before(r.v) || !on[x.home[r.v]]) && !PlantHeadedOfLater {
+				return false
+			}
+			if r := x.reads[w]; r != nil && !before(r.t) && !PlantHeadedOfLater {
+				return false
+			}
 		}
 	}
 	return true
@@ -765,3 +773,6 @@ var PlantArmBoundUnproposed bool
 // PlantHeadedLoopResult lets a loop's candidate speak of the loop's own results at its head, as before (emit's
 // TestRecordFactsStaged).
 var PlantHeadedLoopResult bool
+
+// PlantHeadedOfLater: see headed (TestAnInvariantIsOfWhatIsMadeBefore).
+var PlantHeadedOfLater bool

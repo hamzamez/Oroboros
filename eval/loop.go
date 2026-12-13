@@ -549,7 +549,10 @@ func (e *ev) staticLoop(t Loop, en *env, inits []Val, inv *clo) (Val, bool) {
 			e.within(body, func() {
 				e.store = copyStore(store)
 				// its invariant at the state it reached: owed on entry and at each back edge, here at each state the run reaches
-				e.invariant(inv, state, true, round == 0)
+				// (where it is proven of every state, and is believed, a state that is known tells nothing by it: said, it was a statement, and the run was none)
+				if !e.believed && !e.decided() {
+					e.invariant(inv, state, true, round == 0)
+				}
 				e.again = func([]Val) {}
 				e.tail(t.Body, &env{state, en}, &xs, &cs)
 			})

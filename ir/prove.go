@@ -110,8 +110,9 @@ type pvar struct {
 	home  *Region
 	of    []string // what it is computed of
 	sides []*presburger.Formula
-	s     *Stmt   // the conditional or the loop it is a result of
-	ss    []*Stmt // those it is a result of, computed alike
+	late  []*presburger.Formula // and what is taken at a claim's last attempt alone (chosenAt)
+	s     *Stmt                 // the conditional or the loop it is a result of
+	ss    []*Stmt               // those it is a result of, computed alike
 	v     V
 }
 
@@ -1370,6 +1371,11 @@ func (q *query) spread(n int) {
 			}
 			for _, f := range p.sides {
 				q.add(f)
+			}
+			if q.last {
+				for _, f := range p.late {
+					q.add(f)
+				}
 			}
 			if f := q.x.specEquation(v); f != nil {
 				q.add(f)

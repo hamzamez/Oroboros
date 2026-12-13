@@ -146,6 +146,27 @@ var (
 	False = &Formula{Kind: FFalse}
 )
 
+// Terms is f with each atom's term replaced by what to says, false where f is of more than atoms and connectives.
+func (f *Formula) Terms(to func(Lin) (Lin, bool)) (*Formula, bool) {
+	g := *f
+	ok := true
+	switch f.Kind {
+	case FTrue, FFalse:
+	case FGe, FEq, FDiv:
+		g.T, ok = to(f.T)
+	case FNot, FAnd, FOr:
+		g.Xs = make([]*Formula, len(f.Xs))
+		for i := range f.Xs {
+			if g.Xs[i], ok = f.Xs[i].Terms(to); !ok {
+				break
+			}
+		}
+	default:
+		ok = false
+	}
+	return &g, ok
+}
+
 // Ge is t ≥ 0.
 func Ge(t Lin) *Formula { return &Formula{Kind: FGe, T: t} }
 

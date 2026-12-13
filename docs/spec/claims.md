@@ -174,6 +174,7 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
 - **The conclusion is owed at the end of each case**: a lemma's last step may be a choice, and what an arm shows is known there. The choice may be by a claim, `if left(n, k) == 0 { … } else { … }`, since a lemma
   is never run ([ADR 0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)).
 - **A lemma may be used at a spec's value**, `assert times(k, many(n, k))`.
+- **A spec may be applied to a rule**: with `h = array { a[i] % 10 : i ∈ 0..n - 1 }`, `sum(h, i)` is of the table h is, and no table is made. One over a name the claim quantifies is refused.
 - **A spec's equation is of its parameters' sets**. Past them its value is some integer nothing is known of: with `many(n ∈ Nat, k ∈ 1..)`, `many(n, 0) == many(n, 0)` follows and no more does.
 
 - **A spec that reads its table below its count has a frame** ([ADR 0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)): where each read in its equation is `t[n - c]`, c > 0, and t goes on

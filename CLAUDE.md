@@ -174,7 +174,7 @@ program refused by P3 (ADR 0205): two choices on one test fused, the second's ar
 arm wrote over; the fused arm's path its own, as its store already was.
 
 **The current assessment is [assessment-2026-12-13.md](docs/assessment-2026-12-13.md)** (a plan finished, 13 commits; the balance 25.4 → 25.3 : 1; a fact belongs to a name that begins where it does; windows' texts freed; two accepts'
-reasons wrong, the disk left to fill). Its plan: 1. the **sieve of Eratosthenes** ~~proven~~ done (ADR 0237, [sieve](gauntlet/results/sieve-2026-12-13.md), `examples/logic/eratosthenes.oro`; two false claims accepted until then, a spec's equation past its sets and an arm's claim lost), which needed neither a rule as a table in a claim nor a choice in a rule known, both next; 2. K(ℕ\*) on windows by the **digits of π** (Gibbons), a profile first;
+reasons wrong, the disk left to fill). Its plan: 1. the **sieve of Eratosthenes** ~~proven~~ done (ADR 0237, [sieve](gauntlet/results/sieve-2026-12-13.md), `examples/logic/eratosthenes.oro`; two false claims accepted until then, a spec's equation past its sets and an arm's claim lost), which needed neither a rule as a table in a claim nor a choice in a rule known, both ~~next~~ done ([rules](gauntlet/results/rules-2026-12-13.md)), with a third false claim accepted until then, and a search for such that found a fourth, 150 false claims a check (`cmd/gen/randomclaim_test.go`); 2. K(ℕ\*) on windows by the **digits of π** (Gibbons), a profile first;
 3. a map's values of any size, by Catalan's numbers; 4. a refusal that finds its counterexample; 5. Go's packages. Small, when by: `build` reads `ORO_PLANTS`; a constant past the word nothing asks for; `compiletime.txt`'s
 outcome. Deliberately not next: its list.
 **The one before, [assessment-2026-12-12.md](docs/assessment-2026-12-12.md)** (two plans finished, 24 commits; the balance 25.6 → 25.4 : 1; a claim that
@@ -901,6 +901,7 @@ words written, freed t's words at its death, since 2026-12-07; every way into a 
 ~~a map literal's run-time key its name~~ fixed (the same): on JavaScript `map { n : 20 }` was `{v0: 20}`, read nowhere, since 2026-09-25.
 ~~a spec's equation believed past its sets~~ fixed ([sieve](gauntlet/results/sieve-2026-12-13.md)): `many(n, k) = many(n - k, k) + 1` at k = 0 proved `10 / k`
 never divides by zero, since 2026-12-12. ~~an arm's claim lost~~ fixed (the same): `if c { assert x >= 0; x } else { assert x > 5; x }` was one arm, the second's claim owed by nobody, since 2026-12-05.
+~~two elements of a rule's table equal~~ fixed ([rules](gauntlet/results/rules-2026-12-13.md)): `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … }); assert h[0] == h[1]` was proven, since 2026-12-01. ~~a loop's invariant of what is made after it~~ fixed (the same), found by false claims drawn at random: a 5 and a 7 proven equal.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 

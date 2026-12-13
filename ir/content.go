@@ -402,14 +402,114 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 				return l, false
 			}
 			out = out.Add(w, k)
-		case x.vars[v] != nil && in[x.vars[v].home]:
-			return l, false
+		case x.dependsOn(v, p, in, map[string]bool{}):
+			w, ok := x.chosenAt(v, b, i)
+			if !ok {
+				return l, false
+			}
+			out = out.Add(w, k)
 		default:
 			out = out.Add(presburger.Var(v), k)
 		}
 	}
 	return out, true
 }
+
+// dependsOn is whether a value's name is of the rule's index p, or of anything made in the rule's body: asked of what it is computed from, and not of where it was made alone. A VALUE NAMED BY
+// ITS TEXT, a choice or a loop, or by its parts, a | b, has no place of its own, and no place was read as "the same at every index": `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … })`
+// had h[0] == h[1], a false claim accepted since 2026-12-01 (rules-2026-12-13). PlantPlacelessIsConstant.
+func (x *prover) dependsOn(v, p string, in map[*Region]bool, seen map[string]bool) bool {
+	if v == p {
+		return true
+	}
+	d := x.vars[v]
+	if d == nil || seen[v] {
+		return false
+	}
+	seen[v] = true
+	if d.home != nil && in[d.home] {
+		return true
+	}
+	if PlantPlacelessIsConstant {
+		return false
+	}
+	if d.v >= 0 && in[x.home[x.rep(d.v)]] {
+		return true
+	}
+	for _, s := range d.ss {
+		if in[x.home[s.Res[0]]] {
+			return true
+		}
+	}
+	of := func(l presburger.Lin) bool {
+		for w := range l.Coef {
+			if x.dependsOn(w, p, in, seen) {
+				return true
+			}
+		}
+		return false
+	}
+	if r := x.reads[v]; r != nil && (in[x.home[r.t]] || of(r.i)) {
+		return true
+	}
+	if s, ok := x.syms[v]; ok {
+		for _, a := range s.as {
+			if of(a) {
+				return true
+			}
+		}
+	}
+	for _, w := range d.of {
+		if x.dependsOn(w, p, in, seen) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantPlacelessIsConstant: see dependsOn (TestTwoElementsOfARuleAreTwo).
+var PlantPlacelessIsConstant bool
+
+// chosenAt is the instance of a choice: (c ? a : b)[i] = c[i] ? a[i] : b[i]. A table made by a rule with a choice in it, `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … })`, was one of which
+// nothing was known but its elements' hull. The instance is a value of its own, equal to each arm's where the condition, at i too, is that arm's. PlantInstanceOfNoChoice.
+func (x *prover) chosenAt(v string, b *Region, i presburger.Lin) (presburger.Lin, bool) {
+	p := x.vars[v]
+	if PlantInstanceOfNoChoice || p.v < 0 || !isZ(x.f.Types[p.v]) {
+		return presburger.Lin{}, false
+	}
+	s := x.def[x.rep(p.v)]
+	if s == nil || s.Op != OIf || len(s.Sub) != 2 || s.Sub[0].T != TYield || s.Sub[1].T != TYield {
+		return presburger.Lin{}, false
+	}
+	at := func(l presburger.Lin) (presburger.Lin, bool) { return x.instance(l, b, i) }
+	c, ok := x.truth(s.Args[0], 0).Terms(at)
+	if !ok {
+		return presburger.Lin{}, false
+	}
+	var arms [2]presburger.Lin
+	k := x.nth[x.rep(p.v)]
+	for j, r := range s.Sub {
+		if arms[j], ok = at(x.lin(r.Args[k])); !ok {
+			return presburger.Lin{}, false
+		}
+	}
+	of := []presburger.Lin{arms[0], arms[1]}
+	for n := range c.Free() {
+		of = append(of, presburger.Var(n))
+	}
+	// A CHOICE OF FACTS IS TAKEN LAST, as a join's is for a claim of one element: one for each read of such a table, they made freq's order on windows, which needs none, a search with no end
+	n := "c:" + v + "[" + i.String() + "]"
+	l := x.compound(n, of, func(l presburger.Lin) []*presburger.Formula { return boundsOf(x.fact(p.v).v, l) })
+	if d := x.vars[n]; d.late == nil {
+		d.late = []*presburger.Formula{presburger.Or(
+			presburger.And(c, presburger.EqF(l.Add(arms[0], -1))),
+			presburger.And(presburger.Not(c), presburger.EqF(l.Add(arms[1], -1))))}
+	}
+	return l, true
+}
+
+// PlantInstanceOfNoChoice instantiates no choice (TestATableMadeByARuleIsTheRule).
+var PlantInstanceOfNoChoice bool
 
 // composed says v is an operation of terms: a quotient or a remainder by a constant, or a pure function at its arguments.
 func (x *prover) composed(v string) bool {

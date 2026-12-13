@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 462 planted faults, registered so that a memo can key on the active ones.
+// 465 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -164,6 +164,7 @@ func init() {
 		"PlantGuardZoneUnrecorded":          &PlantGuardZoneUnrecorded,
 		"PlantHandleEqAsInteger":            &PlantHandleEqAsInteger,
 		"PlantHeadedLoopResult":             &PlantHeadedLoopResult,
+		"PlantHeadedOfLater":                &PlantHeadedOfLater,
 		"PlantHeldTakenExactly":             &PlantHeldTakenExactly,
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
@@ -176,6 +177,7 @@ func init() {
 		"PlantInnerRangeUnread":             &PlantInnerRangeUnread,
 		"PlantInsertUnbounded":              &PlantInsertUnbounded,
 		"PlantInstanceKeyNoPlants":          &PlantInstanceKeyNoPlants,
+		"PlantInstanceOfNoChoice":           &PlantInstanceOfNoChoice,
 		"PlantInstanceOfSumsAlone":          &PlantInstanceOfSumsAlone,
 		"PlantInstanceUnfixed":              &PlantInstanceUnfixed,
 		"PlantInvariantUnassumed":           &PlantInvariantUnassumed,
@@ -285,6 +287,7 @@ func init() {
 		"PlantPiKept":                       &PlantPiKept,
 		"PlantPiLate":                       &PlantPiLate,
 		"PlantPiOfAnInteger":                &PlantPiOfAnInteger,
+		"PlantPlacelessIsConstant":          &PlantPlacelessIsConstant,
 		"PlantPlacesFew":                    &PlantPlacesFew,
 		"PlantPointUndecided":               &PlantPointUndecided,
 		"PlantPowBoundClipped":              &PlantPowBoundClipped,

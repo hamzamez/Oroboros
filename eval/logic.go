@@ -294,7 +294,7 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		}
 		xs := make([]*ir.Expr, len(as))
 		for i, a := range as {
-			xs[i] = e.termOf(e.read(a))
+			xs[i] = e.termOf(e.ruled(e.read(a)))
 		}
 		return term{&ir.Expr{K: ir.ESym, X: name, Args: xs, Spec: s}}
 	}
@@ -334,6 +334,75 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		xs = append(xs, e.termOf(e.read(a)))
 	}
 	return term{&ir.Expr{K: ir.ESym, X: name, Args: xs}}
+}
+
+// ruled is a table a spec is applied to. A RULE IS A TABLE, and a spec of one is of its values: `h = array { a[i] % 10 : … }; assert sum(h, n) <= 9 * n` had no form, h being the
+// compiler's own function and a formula's operands values of the program. It is named here as the table it is, before the claim, which is the only thing that reads it, so it is gone with the claim
+// and nothing of it is computed (rules-2026-12-13). A rule over a formula's own variable is another table at each of its values, and has no name.
+func (e *ev) ruled(v Val) Val {
+	switch v.(type) {
+	case rule, graph, seg, shifted:
+	default:
+		return v
+	}
+	was := e.logic
+	e.logic = nil
+	defer func() {
+		e.logic = was
+		if x := recover(); x != nil {
+			why := ""
+			switch x := x.(type) {
+			case refusal:
+				why = x.msg
+			case undecided:
+				why = x.what
+			default:
+				panic(x)
+			}
+			panic(undecided{"a spec is applied to a rule that is no table of the program's by itself, where one over a name the claim quantifies is another at each of its values: " + why})
+		}
+	}()
+	// its ends as the formula says them, `0..len(t) - 1` in an `ensure`, computed
+	switch r := v.(type) {
+	case rule:
+		v = rule{e.computed(r.n, was), r.f}
+	case seg:
+		r.lo, r.hi = e.computed(r.lo, was), e.computed(r.hi, was)
+		v = r
+	case graph:
+		vs := make([]Val, len(r.vs))
+		for i, x := range r.vs {
+			vs[i] = e.computed(x, was)
+		}
+		v = graph{vs}
+	}
+	return e.alloc(v)
+}
+
+// computed is a term of a formula as the program computes it, its operands c's.
+func (e *ev) computed(v Val, c *claimant) Val {
+	t, ok := v.(term)
+	if !ok {
+		return v
+	}
+	var of func(x *ir.Expr) Val
+	of = func(x *ir.Expr) Val {
+		switch x.K {
+		case ir.EConst:
+			return num{x.N}
+		case ir.EArg:
+			return dyn{c.args[x.I]}
+		case ir.ELen:
+			return e.length(of(x.L))
+		}
+		for op, k := range logicOps {
+			if k == x.K {
+				return e.prim(op, []Val{of(x.L), of(x.R)})
+			}
+		}
+		panic(undecided{"a term of the logic as a value"})
+	}
+	return of(t.x)
 }
 
 // logicCompare is a comparison, a product's componentwise.

@@ -649,11 +649,40 @@ func (e *ev) claimed(t Claim, en *env) Val {
 			return inf
 		}
 		if d, ok := v.(dyn); ok {
-			return e.in(d, "int "+end(r.vs[0], "-inf")+" "+end(r.vs[1], "+inf"), "", "")
+			w := e.in(d, "int "+end(r.vs[0], "-inf")+" "+end(r.vs[1], "+inf"), "", "")
+			return e.endsOf(t.Set, en, d, w)
 		}
 	}
 	return v
 }
+
+// endsOf gives w, the name of d in lo..hi, its ends where one is computed: `at ∈ 0..n - 1 = m` is a name of m that the intervals know to be below n, so at + 1 fits (ADR 0236 item 4). The
+// fact is the NAME's and so begins here: said of m itself, as an assumption, it was known before its own proof and proved it (stablesort-2026-12-13). PlantComputedEndUnread.
+func (e *ev) endsOf(set Exp, en *env, d dyn, w Val) Val {
+	a, ok := set.(App)
+	if g, is := a.F.(Glob); !ok || !is || g.Name != "int" || len(a.Args) != 2 || PlantComputedEndUnread {
+		return w
+	}
+	ends := []ir.V{d.v}
+	computed := false
+	for _, x := range a.Args {
+		v := e.eval(x, en)
+		_, known := intOf(v)
+		_, run := v.(dyn)
+		if !known && !run {
+			return w
+		}
+		computed = computed || run
+		ends = append(ends, e.atom(v))
+	}
+	if !computed {
+		return w
+	}
+	return e.one(ir.Stmt{Op: ir.OThe, Type: "int", Args: ends})
+}
+
+// PlantComputedEndUnread tells the intervals a claimed binder's constant ends alone (TestABindersComputedEndIsKnown).
+var PlantComputedEndUnread bool
 
 // within_ owes an index its table's domain.
 func (e *ev) within_(t, i Val) {

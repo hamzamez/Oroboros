@@ -1,0 +1,109 @@
+// RADIX SORT, as Hollerith's machine sorted the cards of the 1890 census: run the deck through, each card falling in the pocket of one column's digit, pick the pockets up in
+// order, and do it again for the next column, THE LAST COLUMN FIRST. No two cards are ever compared. It looks wrong, and it is right by one property of a run: cards that fall in
+// one pocket stay in the order they came in. What is proven here is that property, and that three runs of it sort a deck and lose no card.
+//
+// THE ALGEBRA. Let the deck be in order by a key k, and d be the pocket. A run gives it in order by the pair (d, k): by the pocket, and within one by what it was ordered by. So runs
+// by the digits d₀, d₁, d₂ order it by (d₂, (d₁, d₀)), and the order of those triples is the numbers', since x % 100 = d₁(x)·10 + d₀(x) and x = d₂(x)·100 + x % 100. `run` is proven
+// once for every d and every k, which is all there is to prove: the columns are three calls.
+//
+// THE SAME CARDS. Each x is in the deck as often after a run as before it: when the pockets below v are picked up, the cards x with d(x) < v are all there, and the others not yet.
+use io
+use sort
+
+// of the first n cards, whose pockets h holds, how many fall before pocket v, and how many in it
+spec before(h ∈ Array(Int), n ∈ Nat, v ∈ Int) (Int) { if n == 0 { 0 } else { before(h, n - 1, v) + (if h[n - 1] < v { 1 } else { 0 }) } }
+spec within(h ∈ Array(Int), n ∈ Nat, v ∈ Int) (Int) { if n == 0 { 0 } else { within(h, n - 1, v) + (if h[n - 1] == v { 1 } else { 0 }) } }
+
+lemma next(h ∈ Array(Int), n ∈ Nat, v ∈ Int) where n <= len(h) ensure before(h, n, v + 1) == before(h, n, v) + within(h, n, v)
+{
+    if n > 0 { assert next(h, n - 1, v) }
+}
+
+lemma some(h ∈ Array(Int), n ∈ Nat, v ∈ Int) where n <= len(h)
+    ensure 0 <= before(h, n, v) && 0 <= within(h, n, v) && before(h, n, v) + within(h, n, v) <= n
+{
+    if n > 0 { assert some(h, n - 1, v) }
+}
+
+// a card of pocket v still to come has a place after those before it
+lemma room(h ∈ Array(Int), n ∈ Nat, i ∈ Nat, v ∈ Int) where n <= len(h) && i < n && h[i] == v ensure before(h, n, v) + within(h, i, v) < n
+{
+    if i < n - 1 { assert room(h, n - 1, i, v) } else { assert some(h, n - 1, v) }
+}
+
+lemma all(h ∈ Array(0..9), n ∈ Nat) where n <= len(h) ensure before(h, n, 10) == n && before(h, n, 0) == 0
+{
+    if n > 0 { assert all(h, n - 1) }
+}
+
+// one run: a deck in order by k comes out in order by (d, k), the same cards
+fn run(a ∈ Array(0..999), d ∈ fn(x ∈ 0..999) (0..9) pure, k ∈ fn(x ∈ 0..999) (0..999) pure) (r ∈ Array(0..999))
+    where ∀ p ∈ 0..len(a) - 1 : ∀ q ∈ 0..len(a) - 1 : p <= q ⇒ k(a[p]) <= k(a[q])
+    ensure len(r) == len(a) &&
+        (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ d(r[p]) < d(r[q]) || d(r[p]) == d(r[q]) && k(r[p]) <= k(r[q])) &&
+        (∀ x ∈ 0..999 : sort.count(r, len(r), x) == sort.count(a, len(a), x))
+{
+    n = len(a)
+    h = alloc(array { d(a[i]) : i ∈ 0..n - 1 })
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    assert all(h, n)
+    loop v = 0, m = 0
+        invariant 0 <= v && v <= 10 && len(b) == n && m == before(h, n, v) &&
+            (∀ p ∈ 0..m - 1 : d(b[p]) < v) &&
+            (∀ x ∈ 0..999 : d(x) < v ⇒ sort.count(b, m, x) == sort.count(a, n, x)) &&
+            (∀ x ∈ 0..999 : d(x) >= v ⇒ sort.count(b, m, x) == 0) &&
+            (∀ p ∈ 0..m - 1 : ∀ q ∈ 0..m - 1 : p <= q ⇒ d(b[p]) < d(b[q]) || d(b[p]) == d(b[q]) && k(b[p]) <= k(b[q]))
+    {
+        v > 9 -> b
+        else -> {
+            // pocket v, picked up after those before it: the deck's cards of v, in the deck's order
+            m = loop i = 0, m = m
+                invariant 0 <= i && i <= n && len(b) == n && m == before(h, n, v) + within(h, i, v) &&
+                    (∀ p ∈ 0..m - 1 : d(b[p]) <= v) &&
+                    (∀ x ∈ 0..999 : d(x) < v ⇒ sort.count(b, m, x) == sort.count(a, n, x)) &&
+                    (∀ x ∈ 0..999 : d(x) == v ⇒ sort.count(b, m, x) == sort.count(a, i, x)) &&
+                    (∀ x ∈ 0..999 : d(x) > v ⇒ sort.count(b, m, x) == 0) &&
+                    (∀ p ∈ 0..m - 1 : ∀ s ∈ i..n - 1 : d(b[p]) == v ⇒ k(b[p]) <= k(a[s])) &&
+                    (∀ p ∈ 0..m - 1 : ∀ q ∈ 0..m - 1 : p <= q ⇒ d(b[p]) < d(b[q]) || d(b[p]) == d(b[q]) && k(b[p]) <= k(b[q]))
+            {
+                i >= n -> m
+                h[i] == v -> {
+                    assert room(h, n, i, v)
+                    assert some(h, i, v)
+                    at ∈ 0..n - 1 = m
+                    b[at] := a[i]
+                    again(i + 1, at + 1)
+                }
+                else -> again(i + 1, m)
+            }
+            assert next(h, n, v)
+            again(v + 1, m)
+        }
+    }
+}
+
+// three columns, the last first
+fn sorted(a ∈ Array(0..999)) (r ∈ Array(0..999))
+    ensure len(r) == len(a) && (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ r[p] <= r[q]) &&
+        (∀ x ∈ 0..999 : sort.count(r, len(r), x) == sort.count(a, len(a), x))
+{
+    ones = run(a, fn(x) { x % 10 }, fn(x) { 0 })
+    tens = run(ones, fn(x) { x / 10 % 10 }, fn(x) { x % 10 })
+    assert ∀ p ∈ 0..len(tens) - 1 : tens[p] % 100 == tens[p] / 10 % 10 * 10 + tens[p] % 10
+    all = run(tens, fn(x) { x / 100 }, fn(x) { x % 100 })
+    assert ∀ p ∈ 0..len(all) - 1 : all[p] == all[p] / 100 * 100 + all[p] % 100
+    all
+}
+
+fn say(t ∈ Array(0..999)) () {
+    ignore(io.print_line(loop i = 0, s = "" { i >= len(t) -> s; else -> again(i + 1, s ++ (if i == 0 { "" } else { " " }) ++ decimal(t[i])) }))
+}
+
+export fn main() () {
+    deck = alloc(array { i * 389 % 1000 : i ∈ 0..19 })
+    say(deck)
+    ones = run(deck, fn(x) { x % 10 }, fn(x) { 0 })
+    say(ones)
+    say(run(ones, fn(x) { x / 10 % 10 }, fn(x) { x % 10 }))
+    say(sorted(deck))
+}

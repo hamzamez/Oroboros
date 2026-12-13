@@ -396,6 +396,12 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 				return l, false
 			}
 			out = out.Add(x.read(r.t, j), k)
+		case !PlantInstanceOfSumsAlone && x.composed(v):
+			w, ok := x.composedAt(v, b, i)
+			if !ok {
+				return l, false
+			}
+			out = out.Add(w, k)
 		case x.vars[v] != nil && in[x.vars[v].home]:
 			return l, false
 		default:
@@ -404,6 +410,54 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 	}
 	return out, true
 }
+
+// composed says v is an operation of terms: a quotient or a remainder by a constant, or a pure function at its arguments.
+func (x *prover) composed(v string) bool {
+	if _, ok := x.syms[v]; ok {
+		return true
+	}
+	return x.divided(v) != nil
+}
+
+func (x *prover) divided(v string) *division {
+	if v == "" || v[0] != 'q' && v[0] != 'r' {
+		return nil
+	}
+	for i := range x.divs {
+		if d := &x.divs[i]; d.q == v || d.r == v {
+			return d
+		}
+	}
+	return nil
+}
+
+// composedAt is v's instance: substitution is a homomorphism, (a / k)[i] = a[i] / k and f(a)[i] = f(a[i]). It stopped at a sum, so a table made by a rule with a quotient, a remainder or
+// a function in it was a table of which nothing was known: `h = alloc(array { a[i] % 10 : … })`, and h[i] == a[i] % 10 not (stablesort-2026-12-13).
+func (x *prover) composedAt(v string, b *Region, i presburger.Lin) (presburger.Lin, bool) {
+	if d := x.divided(v); d != nil {
+		a, ok := x.instance(d.a, b, i)
+		if !ok {
+			return a, false
+		}
+		op := map[string]Op{"tq": ODiv, "tr": ORem, "fq": OShr, "fr": OMod}[d.kind+v[:1]]
+		return x.divide(op, a, d.k), true
+	}
+	s := x.syms[v]
+	as, n := make([]presburger.Lin, len(s.as)), "s:"+s.f
+	for j, a := range s.as {
+		w, ok := x.instance(a, b, i)
+		if !ok {
+			return w, false
+		}
+		as[j], n = w, n+","+w.String()
+	}
+	l := x.compound(n, as, func(presburger.Lin) []*presburger.Formula { return nil })
+	x.symAt(n, s.f, as)
+	return l, true
+}
+
+// PlantInstanceOfSumsAlone instantiates no quotient, remainder or function (TestATableMadeByARuleIsTheRule).
+var PlantInstanceOfSumsAlone bool
 
 // division is a quotient by a constant and its remainder, a function of what it divides.
 type division struct {

@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 456 planted faults, registered so that a memo can key on the active ones.
+// 459 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -77,6 +77,7 @@ func init() {
 		"PlantConstKindUnchecked":           &PlantConstKindUnchecked,
 		"PlantConstantInTheWord":            &PlantConstantInTheWord,
 		"PlantConstantIndicesUnread":        &PlantConstantIndicesUnread,
+		"PlantConstantJoinsAsItIs":          &PlantConstantJoinsAsItIs,
 		"PlantConstantNoSupplyToAJoin":      &PlantConstantNoSupplyToAJoin,
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
 		"PlantConstantSpined":               &PlantConstantSpined,
@@ -174,10 +175,12 @@ func init() {
 		"PlantInnerRangeUnread":             &PlantInnerRangeUnread,
 		"PlantInsertUnbounded":              &PlantInsertUnbounded,
 		"PlantInstanceKeyNoPlants":          &PlantInstanceKeyNoPlants,
+		"PlantInstanceOfSumsAlone":          &PlantInstanceOfSumsAlone,
 		"PlantInstanceUnfixed":              &PlantInstanceUnfixed,
 		"PlantInvariantUnassumed":           &PlantInvariantUnassumed,
 		"PlantJoinMovesTwice":               &PlantJoinMovesTwice,
 		"PlantJoinOfHostsExact":             &PlantJoinOfHostsExact,
+		"PlantJoinsForBuffersAlone":         &PlantJoinsForBuffersAlone,
 		"PlantKernelWordsExpanded":          &PlantKernelWordsExpanded,
 		"PlantKeyNotMoved":                  &PlantKeyNotMoved,
 		"PlantKeyReadUnborrowed":            &PlantKeyReadUnborrowed,

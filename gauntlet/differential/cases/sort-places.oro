@@ -1,0 +1,19 @@
+// THE POSITIONS OF A SORTED TABLE, ties as they stood (ADR 0236): sort.places by the last digit, then by the tens of what it
+// gives, is in order by the last two digits, whatever the first sort did with ties being what the second one reads.
+//
+// prints: n, the number of neighbours out of order by x % 100
+// opaque
+// inputs: 0 1 2 3 4 5 6 7 8 9 10 11 12
+// expect: 0 0 0 0 0 0 0 0 0 0 0 0 0
+use sort
+
+export fn run(n ∈ 0..12) (Int) {
+    t = alloc(array { (i * 377 + n * 91) % 1000 : i ∈ 0..n * 5 })
+    p = sort.places(t, fn(x, y) { x % 10 - y % 10 })
+    u = alloc(array { t[p[i]] : i ∈ 0..len(p) - 1 })
+    q = sort.places(u, fn(x, y) { x / 10 % 10 - y / 10 % 10 })
+    loop i = 1, wrong = 0 {
+        i >= len(q) -> wrong
+        else -> again(i + 1, if u[q[i - 1]] % 100 > u[q[i]] % 100 { wrong + 1 } else { wrong })
+    }
+}

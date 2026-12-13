@@ -152,3 +152,14 @@ pub fn by(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
         }
     }
 }
+
+// THE POSITIONS OF t IN c's ORDER, TIES AS THEY STOOD: p[0] is where the first is, p[1] the second. Where c calls two
+// elements beside each other, the one that came first in t comes first here, which is what a stable sort is, and here it
+// is a promise (ADR 0236). It needs no other sort: positions compared by c and then by themselves have no ties, so their
+// order is by's. Sort a table by a second key and then by a first, and it is in order by both.
+pub fn places(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (p ∈ Array(Int))
+    ensure len(p) == len(t) && (∀ i ∈ 0..len(p) - 1 : 0 <= p[i] && p[i] < len(t)) &&
+        (∀ i ∈ 0..len(p) - 1 : ∀ j ∈ 0..len(p) - 1 : i <= j ⇒ c(t[p[i]], t[p[j]]) < 0 || c(t[p[i]], t[p[j]]) == 0 && p[i] <= p[j])
+{
+    by(array { k : k ∈ 0..len(t) - 1 }, fn(i, j) { d = c(t[i], t[j]); if d != 0 { d } else { i - j } })
+}

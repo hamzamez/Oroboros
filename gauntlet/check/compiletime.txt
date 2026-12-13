@@ -205,6 +205,10 @@ examples/logic/bsearch.oro go 234
 examples/logic/bsearch.oro browser 78
 examples/logic/bsearch.oro java 62
 examples/logic/bsearch.oro windows 281
+examples/logic/cards.oro go 22515
+examples/logic/cards.oro browser 30765
+examples/logic/cards.oro java 23640
+examples/logic/cards.oro windows 31937
 examples/logic/horner.oro go 390
 examples/logic/horner.oro browser 234
 examples/logic/horner.oro java 218
@@ -937,6 +941,10 @@ gauntlet/differential/cases/sort-by.oro go 7703
 gauntlet/differential/cases/sort-by.oro browser 11843
 gauntlet/differential/cases/sort-by.oro java 8718
 gauntlet/differential/cases/sort-by.oro windows 11765
+gauntlet/differential/cases/sort-places.oro go 22609
+gauntlet/differential/cases/sort-places.oro browser 25859
+gauntlet/differential/cases/sort-places.oro java 22328
+gauntlet/differential/cases/sort-places.oro windows 28031
 gauntlet/differential/cases/string-escapes.oro go 156
 gauntlet/differential/cases/string-escapes.oro browser 140
 gauntlet/differential/cases/string-escapes.oro java 62

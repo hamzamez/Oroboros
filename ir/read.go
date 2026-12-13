@@ -465,8 +465,8 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 		s.Args, err = rd.values(args)
 		return s, err
 	case OThe:
-		if len(args) != 2 {
-			return s, fmt.Errorf("(the τ %%a)")
+		if len(args) != 2 && len(args) != 4 { // a claimed binder's has its two ends (eval's endsOf)
+			return s, fmt.Errorf("(the τ %%a) or (the τ %%a %%lo %%hi)")
 		}
 		if s.Type, err = typeOf(args[0]); err != nil {
 			return s, err

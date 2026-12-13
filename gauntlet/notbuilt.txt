@@ -9,11 +9,6 @@ A loop's arm given by a pattern (ADR 0056, 0162).
 refused: "with an arm that jumps is a tail"
 export fn f(n ∈ 0..9) (Int) { loop i = 0 { case i { 0 -> again(1); 1 -> again(2); x ∈ 0..9 -> x } } }
 
-## assert-before-jump go
-An obligation before a jump (ADR 0056).
-refused: "an `assert` before a jump is not built"
-export fn f(n ∈ 0..9) (Int) { loop i = 0 { i >= n -> i; else -> { assert i < n; again(i + 1) } } }
-
 ## try-else go
 `try … else` (ADR 0057).
 refused: "\"else\" where \"=\" was expected"

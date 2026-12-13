@@ -140,6 +140,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	a := runAnalysis(tg, f) // analysismemo.go
 	fs := a.fs
 	f.facts = fs
+	settleEnds(tg, f)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == OLoop {
@@ -596,4 +597,16 @@ func (l *Legality) SizeRefusal(what string, tg *emit.Target) error {
 		"  A table's length is exactly its size (tables.md §2.3.1), and outside that range the host allocates\n"+
 		"  a different length or traps. Narrow the size, or declare the range it is computed from.",
 		what, len(l.SizeUnproven), tg.MaxLenOf(), tg.Name, l.SizeUnproven[0])
+}
+
+// settleEnds gives a claimed binder with computed ends (eval's endsOf) the range its ends were found to make, an ascription of constants as any other: what reads one after reads this, and
+// the ends, read by nothing else, are no code's.
+func settleEnds(tg *emit.Target, f *Func) {
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OThe && len(s.Args) == 3 {
+				s.Type, s.Args = factType(tg, f.facts[s.Res[0]].v), s.Args[:1:1]
+			}
+		}
+	})
 }

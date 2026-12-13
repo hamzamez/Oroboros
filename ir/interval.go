@@ -1337,7 +1337,9 @@ func (a *intervals) stmt(s *Stmt) {
 		// 0029 item 2: α of it is ℤ), so it tells nothing either: read as its
 		// type, an export's own `Nat` result proved its own claim
 		// (resultclaim-2026-11-02).
-		if s.Name == AfterName || a.tg.Word.Exceeds(s.Type) || core.UnboundedRange(s.Type) {
+		if len(s.Args) == 3 { // a claimed binder with a computed end (eval's endsOf): between what its ends are known to be
+			one(meetF(args[0], fact{v: iv{lo: args[1].v.lo, hi: args[2].v.hi, bot: args[1].v.bot || args[2].v.bot}}))
+		} else if s.Name == AfterName || a.tg.Word.Exceeds(s.Type) || core.UnboundedRange(s.Type) {
 			one(args[0])
 		} else {
 			one(meetF(args[0], a.declared(s.Type)))

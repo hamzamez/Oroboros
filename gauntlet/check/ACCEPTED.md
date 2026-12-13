@@ -9707,3 +9707,32 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - source removed — `lib/num/text.oro go`
 - source removed — `lib/num/text.oro java`
 - source removed — `lib/num/text.oro windows`
+
+## 2026-12-13 — on 883b6044, with uncommitted changes
+
+**Reason:** ADR 0236: lib/sort has places, cards and sort-places new; on windows a constant joins texts made here as a copy and a text moves once on every path, so what a loop or a choice built is released; a claimed binder's computed end and a rule's quotient are known, so a range may be narrower
+
+1148 runs: 812 emitted, 336 refused; 5786 of 5788 integer operations bounded, 1302 of 1420 loops proven. compiler pass, differential pass, tooling pass.
+
+20 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text renamed (α) — `examples/lines/shape.oro go`
+- new source — `examples/logic/cards.oro browser`
+- new source — `examples/logic/cards.oro go`
+- new source — `examples/logic/cards.oro java`
+- new source — `examples/logic/cards.oro windows`
+- emitted text changed — `examples/native/status-win.oro windows`
+- emitted text changed — `examples/num/cash.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text renamed (α) — `examples/os/wc-nested.oro go`
+- emitted text renamed (α) — `examples/os/wc.oro go`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`
+- new source — `gauntlet/differential/cases/sort-places.oro browser`
+- new source — `gauntlet/differential/cases/sort-places.oro go`
+- new source — `gauntlet/differential/cases/sort-places.oro java`
+- new source — `gauntlet/differential/cases/sort-places.oro windows`

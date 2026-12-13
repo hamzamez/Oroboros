@@ -207,8 +207,8 @@ The Go packages go on between them, each by a program that states the package's 
 **Next, set 2026-12-13**, each by a famous program:
 
 1. ~~An integer's text by a name of its own, `int.decimal`, and prices of any size~~ done 2026-12-13 ([ADR 0235](docs/decisions/0235-decimal-is-the-integers-own-function-by-its-path.md)).
-2. On Windows, a text built piece by piece in a loop is freed as it goes.
-3. A sort that keeps equal elements in order: radix sort, as punched-card machines did it.
+2. ~~On Windows, a text built piece by piece in a loop is freed as it goes~~ done 2026-12-13 ([result](gauntlet/results/textloop-2026-12-13.md)).
+3. ~~A sort that keeps equal elements in order: radix sort, as punched-card machines did it~~ done 2026-12-13 ([ADR 0236](docs/decisions/0236-a-stable-sort-is-a-sort-of-the-positions.md)): `examples/logic/cards.oro`.
 4. An assessment.
 5. Faster integers of any size on Windows: the digits of π.
 6. A map holding integers of any size.

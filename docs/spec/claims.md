@@ -40,7 +40,7 @@ never runs (but under `-checked`, §4), chooses no representation (ADR 0150), an
 | `ensure ψ` | ψ of the parameters and the result |
 | `x ∈ S = e`, a binding's | e is in S |
 | `invariant I`, a loop's | I at every round |
-| `assert φ` | φ here |
+| `assert φ` | φ here, before a jump too (ADR 0236) |
 
 A set is a claim whatever it is of: an integer's range, a table's elements, `Array(0..255)`, a map's values, a function's domain and
 codomain ([ADR 0178](../decisions/0178-a-function-parameters-set-is-an-arrow-and-a-pure-one-is-a-symbol-of-the-logic.md)). `Int` claims

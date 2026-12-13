@@ -108,10 +108,11 @@ func TestAClaimsTableIsNotTheProgramsOwn(t *testing.T) {
 		return strings.Count(out, "make([]")
 	}
 	own := tables()
+	// with the claims' table given to the program, sort.places, which sorts a rule itself, is not proven, and the library says so first
 	eval.PlantClaimsTableRun = true
-	given := tables()
+	out, err := genGo(t, src)
 	eval.PlantClaimsTableRun = false
-	if own != 2 || given <= own {
-		t.Errorf("want the sort's two tables, got %d, and %d with the claims' given it", own, given)
+	if given := strings.Count(out, "make([]"); own != 2 || err == nil && given <= own || err != nil && !strings.Contains(err.Error(), "sort.places") {
+		t.Errorf("want the sort's two tables, got %d, and %d with the claims' given it, %v", own, given, err)
 	}
 }

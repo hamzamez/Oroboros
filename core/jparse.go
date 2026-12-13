@@ -1475,8 +1475,17 @@ func (p *parser) foldStmts(stmts []stmt) (Tail, error) {
 			// the rest of the block under the assertion's mark, its value the
 			// rest's: (#reqw "an assertion" φ rest)
 			if !isExpr {
-				return nil, fmt.Errorf("an `assert` before a jump is not built: write it after the jump's " +
-					"arguments are computed, or as a loop's `invariant`")
+				// BEFORE A JUMP, WHAT A CLAIM IS: a statement (ADR 0203, 0204), the one before it, its value the unit. It was refused as long as a claim was a mark about the rest of
+				// its block, which a jump cannot be under (ADR 0056); what it proves is known to what follows it in the arm, the jump's arguments included.
+				here := &Apply{Fn: &Var{Name: RequireWhereName}, Args: []Expr{&Lit{T: Str(AssertDef)}, s.value.(Expr), &Apply{Fn: &Var{Name: "tuple"}}}}
+				if ts, ok := acc.(*TSeq); ok {
+					acc = &TSeq{Xs: append([]Expr{here}, ts.Xs...), Last: ts.Last}
+				} else {
+					acc = &TSeq{Xs: []Expr{here}, Last: acc}
+				}
+				markLine(here, s.line)
+				markLine(acc, s.line)
+				continue
 			}
 			acc = &Apply{Fn: &Var{Name: RequireWhereName}, Args: []Expr{&Lit{T: Str(AssertDef)}, s.value.(Expr), body}}
 		case "expect":

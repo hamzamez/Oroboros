@@ -157,7 +157,7 @@ restated"; not the JVM, to be archived, hamza 2026-12-11): measured, the search 
 ([realize-research](docs/realize-research.md)); ~~Go's statements~~ done
 ([realizego](gauntlet/results/realizego-2026-12-11.md)), ~~the browser's~~ done ([realizejs](gauntlet/results/realizejs-2026-12-12.md), ADR 0225): no operation of the language found by spelling but on the plain JVM; 6. ~~ρ and ι as each target's data (ADR 0083 item 1)~~ done ([statedforms](gauntlet/results/statedforms-2026-12-12.md), ADR 0226: what was still read off a declaration's name, stated; the plain JVM's search left); 7. ~~the specification in J~~ done ([specj](gauntlet/results/specj-2026-12-12.md),
 [sumclaims](gauntlet/results/sumclaims-2026-12-12.md)): 19 files records, saying so; the rest in J, their examples read and compiled by
-`TestTheSpecificationsBlocksAreJ`; `-timing` judged, none slower, 0.76× the table, a suspect paired with the compiler its own line is of ([timing](gauntlet/results/timing-2026-12-12.md)). Then the Go packages, resumed (archive/tar, [golibtar](gauntlet/results/golibtar-2026-12-12.md): a word of entries encoded byte for byte; a table's twin in another arm, and a host's function in a claim, proven; [uuid](gauntlet/results/golibuuid-2026-12-12.md); [mime/multipart](gauntlet/results/golibmultipart-2026-12-12.md), a code by a delimiter; [image/color/palette](gauntlet/results/golibpalettes-2026-12-12.md); [crypto/mlkem](gauntlet/results/golibmlkem-2026-12-12.md), a result's declared length a fact of the intervals; [crypto/ecdsa and crypto/elliptic](gauntlet/results/golibecdsa-2026-12-12.md), the signature verified over the language's integers, a host's integer of any size ℤ to the logic). The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
+`TestTheSpecificationsBlocksAreJ`; `-timing` judged, none slower, 0.76× the table, a suspect paired with the compiler its own line is of ([timing](gauntlet/results/timing-2026-12-12.md)). Then the Go packages, resumed (archive/tar, [golibtar](gauntlet/results/golibtar-2026-12-12.md): a word of entries encoded byte for byte; a table's twin in another arm, and a host's function in a claim, proven; [uuid](gauntlet/results/golibuuid-2026-12-12.md); [mime/multipart](gauntlet/results/golibmultipart-2026-12-12.md), a code by a delimiter; [image/color/palette](gauntlet/results/golibpalettes-2026-12-12.md); [crypto/mlkem](gauntlet/results/golibmlkem-2026-12-12.md), a result's declared length a fact of the intervals; [crypto/ecdsa and crypto/elliptic](gauntlet/results/golibecdsa-2026-12-12.md), the signature verified over the language's integers, a host's integer of any size ℤ to the logic; [crypto/rsa](gauntlet/results/golibrsa-2026-12-13.md), a permutation and its inverse, a call past a crash the crash; [math/big's Rat](gauntlet/results/golibrat-2026-12-13.md), ℚ in lowest terms, its zero a symbol only the host decides; [net/netip's IPv6](gauntlet/results/golibnetip6-2026-12-13.md), an address an integer below 2¹²⁸, `As4`'s panic now a condition; [image/jpeg](gauntlet/results/golibjpeg-2026-12-13.md), a projection, a flat grey's return computed). The target-file decision: hamza, 2026-12-10, "I agree" (targetlang-research §7).
 
 **The plan after it, set 2026-12-12** (hamza: "let the algebra decide what to build next, if a program is needed you come up with the
 program"; "I agree, that is the plan"), a linear extension of dependence, each item's program written first: 1. ~~a separation inside a
@@ -177,7 +177,7 @@ arm wrote over; the fused arm's path its own, as its store already was.
 calls a function with no end refused, a wrong belief of ADR 0231's found by asking what it rests on; `not-built.md` and this file found stale in five entries; `-timing` owed). Its
 plan: 1. ~~what is assumed of what is not run~~ done ([unrun](gauntlet/results/unrun-2026-12-12.md): a lemma with an endless loop, or one that stops, proved anything; a proof ends and does nothing); 2. ~~`not-built.md`'s entries asked by programs the check runs~~ done ([notbuilt](gauntlet/results/notbuilt-2026-12-12.md), `gauntlet/notbuilt.txt`: a new entry a program can show comes with its program); 3. ~~a
 table inside a table on windows, by the numbers of partitions~~ done ([numerals](gauntlet/results/numerals-2026-12-12.md), `examples/big/partitions.oro`: `Array(Int)` on every target, a table of numerals owning each), and two wrong answers met on the way; 4. ~~a `spec` at a quantifier's variable, and a sort that promises a permutation, by anagrams~~ done (ADR 0233, [permutation](gauntlet/results/permutation-2026-12-13.md), `examples/logic/anagram.oro`); 5. ~~findings 315
-and 316~~ done (the same result); 6. Go's packages; Q, `-timing`. Deliberately not next: its list.
+and 316~~ done (the same result); 5b. (found by item 3) ~~a test narrows how a value is held~~ done (ADR 0234, [guards](gauntlet/results/guards-2026-12-13.md), `examples/map/hailstone.oro`), with random guards over ℤ in the check; 6. Go's packages; Q, `-timing`. Deliberately not next: its list.
 **The one before, [assessment-2026-12-11b.md](docs/assessment-2026-12-11b.md)** (due by count, 28 commits; the
 balance 25.4 → 25.6 : 1; no wrong answer found; the old notation's datums removed form by form, fragments modules of their
 target calling its declared API (ADR 0221), a throwing call run by its target (ADR 0222), the JVM's and `js/console`'s
@@ -656,7 +656,7 @@ TinyRetroPad's text rests on it and nothing in "Build all 5" blocks it), in orde
    `lib/order.oro`; decisions 1–3 for hamza; then the run table (item 4), binary search. ~~finding 140, a valid assertion refused after a proven one~~ fixed on the way
    ([factors](gauntlet/results/factors-2026-11-25.md)): Γ ∧ ¬φ decided factor by factor;
 5. **TinyRetroPad's body in J** (the 11-18 plan's item 1), module by module; then
-   `lib/num/u128.oro` in the language's own operations (U₆₄ ↪ ℤ built 2026-12-04, `examples/u128/inz.oro` compiles; its replacement next);
+   ~~`lib/num/u128.oro` in the language's own operations~~ done ([u128lang](gauntlet/results/u128lang-2026-12-13.md));
 6. ~~**a table of integers of any size, a research note first**~~ done but on windows (ADR 0189, [ztable](gauntlet/results/ztable-2026-11-30.md)) (hamza, 2026-11-22: "put the
    research note on the plan", the book's finding 119): `Array(Int)` is [0, n) → ℤ, and
    integers.md §1a makes a table's element and a map's value words by storage, so a store is a sink
@@ -712,8 +712,8 @@ ADR 0135, 0139, the pairs, windows32's tier, 0138, 0137; ADR 0140 and 0141 built
    - P3, handles, built (ADR 0146);
    - ~~two segments of one buffer lent at once when proven disjoint~~ done ([segments](gauntlet/results/segments-2026-11-29.md)), wc's tail on Go with ADR 0190 item 1;
    - ~~P4, a pointer the host keeps, the mode `kept`~~ done ([trpfind](gauntlet/results/trpfind-2026-11-30.md), [keptstruct](gauntlet/results/keptstruct-2026-11-30.md));
-2. **`lib/num/u128.oro` in the language's own operations**: U₆₄ ↪ ℤ built (2026-12-04, `big-of-u64`), so `inz.oro` replaces it next; was blocked on U₆₄ ↪ ℤ, the unsigned word
-   widened into the rung above (u128-2026-11-19), four realizations owed;
+2. ~~**`lib/num/u128.oro` in the language's own operations**~~ done ([u128lang](gauntlet/results/u128lang-2026-12-13.md)): digit by digit, each intermediate the double word's, on
+   every target; ℤ ⇀ U built, and the two-digit lemma at a remainder by the divisor;
 3. **ADR 0136's struct forms**, with TinyRetroPad's modules (plan item 1).
 
 **To discuss with hamza**: a dialog as a value (217, agreed, its surface first). Agreed and to be built ([set-aside-2026-12-01.md](docs/set-aside-2026-12-01.md)): a file search as a scope and the global heap the target's (219, 220), FindTextEx's zero the target's (218); not now, a window of any class (222). A message's lParam is built (ADR 0200), and the kinds of a window's class, a search and a block of memory (ADR 0201). Every earlier decision was answered on 2026-11-29, ADR 0189–0195 and the table at the
@@ -890,6 +890,8 @@ Random terms of ADR 0082's operations with an exact oracle since ([randombits](g
 Go past the word, since a realization could be a library's term (2026-11-27).
 ~~a table's words freed while another table held them~~ fixed ([ownfill](gauntlet/results/ownfill-2026-12-12.md)): on windows `if c { alloc(array { t[3 - i] : i ∈ 0..3 }) } else { v }`, v a table of
 words written, freed t's words at its death, since 2026-12-07; every way into a table is read now, and random tables of words run against Go.
+~~a quotient by 2^32 of a word below 2^31 its dividend~~ fixed ([guards](gauntlet/results/guards-2026-12-13.md)): on JavaScript `m / 2^32` was `m >> 32`, which is m, a shift's count read modulo 32, since 2026-09.
+~~a map literal's run-time key its name~~ fixed (the same): on JavaScript `map { n : 20 }` was `{v0: 20}`, read nowhere, since 2026-09-25.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](gauntlet/results/lent-2026-12-01.md)).
 
@@ -974,8 +976,6 @@ and what a message's lParam is the address of, with what a program sends, asked 
 - P8 (ADR 0113): ~~a segment at a kept boundary (`pe`)~~ (pe on windows compiles since ADR 0176, its
   rule at a host's argument), affine templates, instances for U, per-call fallback; a rule inside a
   record's field at a C call (ADR 0176);
-- harness: `u128-fact` and `u128-ops` run everywhere once `lib/num/u128.oro` is rewritten in the
-  language (hamza, 2026-11-19), which waited on U₆₄ ↪ ℤ (u128-2026-11-19), built 2026-12-04: next;
 - u128: a constant above the word, unclaimed, under `-checked` reached Go's printer as an `int`
   (Lemma C's gap, no wrong answer); print: ~~an exit into ∅ under a tuple pattern refused by
   `CheckJoins`' arity rule~~ built (crashstore-2026-11-24: the crash its own component, the joined
@@ -1041,23 +1041,10 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   not now): {t ∈ Array(V) : len(t) = n} = [0, n) → V, ADR 0061's separation as a record component's set, a claim on that
   part, its zero pointwise, λk. zero(V), as a record's is componentwise; accepted today only as a binder's whole set; trigger a
   program with a fixed-size table inside a record (a page, a C struct's inline buffer);
-- **a map read with a key of any size** (the book's finding 111, hamza 2026-11-22: "add it under
-  waiting on a trigger"): refused as an operand held above the word, a correct program; every key
-  enters a map as a word, so dom(m) ⊆ S and m(k) = m(ρ(k)) if k ∈ S, else 'none: a read is no sink
-  for its key (an insert stays one). The build: the rung pass branches a read whose key is held
-  above the word on its fit, the key's π under the branch the word by ρ, a conversion from the
-  big integer to the word on each target (whether ρ narrows at a π is the first measurement); an
-  ADR amending 0147/0150, its planted fault the branch dropped; chapter 16's `lookup` then takes
-  `k ∈ Int`; trigger a program reading a map at a key computed past the word;
 - **printing an integer on Go** (intboundary-2026-11-21): `strconv.Itoa` then `fmt.Println(s)`
   where it was `fmt.Println(n)`, 52 ns against 36 into `io.Discard`, inside the noise into a file
   (the write's system call); trigger a program printing in a measured loop;
-- **`print_int`'s arm above the word on windows** (intboundary-2026-11-21): every program that
-  prints carries it, dead where the argument is a word, which LLVM removes (`maximum`'s `.ll`
-  1,119 → 3,021 lines, its binary 4,096 bytes before and after); the cure an instance of
-  `print_int` by its argument's set (ADR 0101); trigger a compile-time measurement naming it;
-- **storage, the rest of R1** (ADR 0096, 0097, 0100): the helpers' strings, a table inside a table,
-  frame slots for a nested loop's first iteration, a token across a branch; trigger input-driven
+- **storage, the rest of R1** (ADR 0096, 0097, 0100): frame slots for a nested loop's first iteration, a token across a branch; trigger input-driven
   programs on windows, or a measurement naming one;
 - **a 32-bit scalar on x86-64** (ADR 0127 item 5): built for i686 only; `wc`'s 64-bit lanes
   (files-2026-11-16, 1.43× C's work) are a vector's width (ADR 0085), and a scalar by use, never an
@@ -1111,18 +1098,17 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `cmd/check`'s `gauntlet` step; windows' harness is `gauntlet/windows/`.
 - **Provability**, by the evaluator, **counted once a definition** since 5(c) ([percount](gauntlet/results/percount-2026-12-08.md)):
   the count is the quotient of the staged instances by their syntax node, a node proven iff every instance of it is, an
-  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,796 of 5,798**
+  instance of no node (a theory's expansion, ι's terms, a storage term's loops) counted as it stands, what the representations add their terms' operations (owedsweep: windows32's runtime had read 10 of 5). **5,509 of 5,511**
   integer operations proven inside their target's word, the two left a host map's count (`wordcount` on Go and the JVM);
-  **1,329 of 1,441** loops proven to terminate (size-change termination); 5,735 of 5,737 and 1,317 of 1,421 before `anagram` joined (permutation-2026-12-13); 5,595 of 5,597 and 1,281 of 1,381 before `partitions` joined and `pascal` and `table-eq` compiled on windows (numerals-2026-12-12); 5,548 of 5,550 and 1,255 of 1,347 before `eq` and `table-eq` compiled (ownlib-2026-12-12); 5,456 of 5,458 and 1,252 of 1,332 before `lookup` joined and `sort.by` was proven (2026-12-12); 5,364 of 5,366 and 1,232 of 1,312 before `sum` and `horner` joined the corpus (2026-12-12); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
+  **1,225 of 1,335** loops proven to terminate (size-change termination); 5,796 of 5,798 and 1,329 of 1,441 before windows' `print_int` became the language's rendering and `inz` left the corpus (guards-2026-12-13); 5,735 of 5,737 and 1,317 of 1,421 before `anagram` joined (permutation-2026-12-13); 5,595 of 5,597 and 1,281 of 1,381 before `partitions` joined and `pascal` and `table-eq` compiled on windows (numerals-2026-12-12); 5,548 of 5,550 and 1,255 of 1,347 before `eq` and `table-eq` compiled (ownlib-2026-12-12); 5,456 of 5,458 and 1,252 of 1,332 before `lookup` joined and `sort.by` was proven (2026-12-12); 5,364 of 5,366 and 1,232 of 1,312 before `sum` and `horner` joined the corpus (2026-12-12); 5,034 of 5,036 and 1,178 of 1,258 before the sudoku joined the corpus (2026-12-12); 4,955 of 4,957 and 1,166 of 1,246 before `bits-arm`, `strpat` and `mod64` joined the corpus (2026-12-12); 5,290 of 5,292 and 1,212 of 1,296 before the
   `node` target's compiles left the corpus (ADR 0223, nodearchive-2026-12-11). Per instance, the count before 5(c), it was
   15,633 of 15,635 and 2,458 of 2,784, and before the switch to the evaluator (2026-12-05) the old compiler's 14,335 of
-  14,349 and 2,128 of 2,446. The 112 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
+  14,349 and 2,128 of 2,446. The 110 left, each once a program and target (percount's table, and msort's since runtable-2026-12-08; three at literal inputs now run by staging, their run the proof, and the operations of every loop so run no target's, ADR 0217): 24 Stein's and popcount's loops over numerals, whose
   measures (a halving, a falling maximum, a bit cleared) size-change termination does not see; 10 `words`' scans and map; 7
-  `freq`'s; 16 the probes of the language's map on windows (`twosum`, `collatz`, `eq`, G3's and G4's); 10 windows `os` and `io`
-  cell loops and 4 Go `os` reads, whose progress is a count the host returns; 8 binary search's (`bsearch`, `lookup`), whose measure hi − lo
+  `freq`'s; 17 the probes of the language's map on windows (`twosum`, `collatz`, `hailstone`, `eq`, G3's and G4's); 10 windows `os` and `io`
+  cell loops and 4 Go `os` reads, whose progress is a count the host returns; 5 binary search's (`bsearch`, `lookup`), whose measure hi − lo
   shrinks from both ends; 24 the merge sort's (`examples/logic/msort.oro`, `lookup`'s and `anagram`'s, four targets), its width doubled to at most n and its
-  run position moved to the next run's end, measures size-change termination does not see; 2 `pe`'s; TinyRetroPad's message loop, whose end is Windows'; `partitions`' counter times 10, on four targets; and 5 others (`shape`, `sieve-js`,
-  `factorials`, `inz`'s `decimal`, `u128`). A program refused counts the entry points decided before its refusal. Both counts are pinned by `cmd/check`.
+  run position moved to the next run's end, measures size-change termination does not see; 2 `pe`'s; TinyRetroPad's message loop, whose end is Windows'; `partitions`' counter times 10, on four targets; and 2 others (`shape`, `sieve-js`). A program refused counts the entry points decided before its refusal. Both counts are pinned by `cmd/check`.
 - **Host APIs** (surveys, declarable / usable): Go 88.2% / 61.0% (87.8% / 60.5% before a Go array was a table of a fixed length, fixedtable-2026-12-09), the JVM 81.6% / 61.0% (81.4% / 60.9% before a variadic was its array, jvmthrows-2026-12-11), Win32 91.2%
   declarable and 30.4% callable and linkable by today's model, 35.4% callable, 46.2% if every struct were
   declared (12,444 entry points, hostpin-2026-12-01, a function pointer counted since callbacks-2026-11-20,
@@ -1138,7 +1124,7 @@ contract gap (ADR 0028); named views (records and `with` decided whole by ADR 01
   `io/fs`, `os`, `bufio`, `time`, `regexp`, `html`, `sort`, `text/tabwriter`, `net/url`, `mime`,
   the five compressors, `log`, `os/exec`, `os/user`; **partial and checked**: `fmt`, `errors`, `encoding/json`'s byte
   level, `image`, `image/color`, `image/png` begun by a program ([golibimage](gauntlet/results/golibimage-2026-12-09.md): a Mandelbrot set written as a PNG, checked against Go since golibcipher; Gray and its luma since [golibgray](gauntlet/results/golibgray-2026-12-09.md), NRGBA and the colours premultiplication loses since [golibnrgba](gauntlet/results/golibnrgba-2026-12-09.md), the models and Go's type assertion `go.as(I, T ⊆ I)`, the retraction of an inclusion, since [golibmodel](gauntlet/results/golibmodel-2026-12-09.md), 45 of their 274 names), and `crypto/aes`, `crypto/cipher`, `crypto/rand` ([golibcipher](gauntlet/results/golibcipher-2026-12-09.md), CBC and CTR's laws since [golibcbc](gauntlet/results/golibcbc-2026-12-09.md): FIPS 197's vector, GCM's `Open ∘ Seal = id`, a keystream twice the identity; a block's size, an AEAD's nonce length and overhead the host's `spec`s). A package variable and a constant are checked against Go's manifest
-  (golib-tables, golib-time); 2,005 of the coverage tool's 2,865 names in 82 packages, 70.0% (1,662 of 1,983 in 52, 83.8%, before the image packages entered); Win32 by header, 126 declarations in 19
+  (golib-tables, golib-time); 2,103 of the coverage tool's 2,945 names in 85 packages, 71.4% (1,662 of 1,983 in 52, 83.8%, before the image packages entered); Win32 by header, 126 declarations in 19
   headers checked against their prototypes, 10 exempt (ADR 0126, `TestWin32DeclarationsAreTheirPrototypes`,
   2026-12-01). The portable `os` (`lib/os.oro`) runs
   on Go, Java and windows with one output; a page has no files (ADR 0223).
@@ -1646,6 +1632,7 @@ Read the ADR, and its "Why not", before relitigating one.
 | A sort owes an order of its table's own elements, `c ∈ order.Preorder(elems(t))`, and promises them in it: `elems(t)` t's image, owed along t's indices and assumed as a predicate; a claim that calls a function with a loop proven at its elements, the call run in the proof's own region; a body that takes a function, or states an invariant under a promise, proven once and stored by its text; the prover's facts chosen by counterexample; completes 0177 and 0181 | [0231](docs/decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md) |
 | Under `-checked` every claim is proven, run or refused: one not proven whose quantifiers range over finitely many integers is computed where it is stated, whatever states it, and is a fact after; a false one is refused, and one of every integer or of a `spec`; a claim known word for word is known; builds 0145 L6 | [0232](docs/decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md) |
 | A spec that reads its table below its count is unchanged by a store at or past it, a frame read off its equation and no axiom; a ∀ is asked at what a spec is applied to; after a choice holds the arm taken's facts, whatever it answers; `sort.by` promises each x as often in its result as in its table; completes 0231 | [0233](docs/decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md) |
+| A name a test gives a value is held by what the test shows, r(x) at the arm's head, and the taint of a use as a word stops there; a word against a constant past the words is decided, and its dead arm dropped; a rem −k is a rem k; a target renders the unsigned word by a later `decimal`, and windows' `io.print_int` is `decimal`; amends 0150, completes 0095 | [0234](docs/decisions/0234-a-test-narrows-how-a-value-is-held.md) |
 
 ## Build commands
 

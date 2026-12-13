@@ -3,6 +3,7 @@ package golang
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/ir"
@@ -153,9 +154,17 @@ func (p *printer) back(res ir.V, u64 string) string {
 	return p.tg.HostType("int") + "(" + u64 + ")"
 }
 
+// PlantBitsAlways imports math/bits for every operation of the double word, written with it or not (TestGuardsOverTheIntegers).
+var PlantBitsAlways bool
+
 // dop prints s, a kernel operation of the double word (kernel).
 func (p *printer) dop(s *ir.Stmt) {
-	p.imps["math/bits"] = true
+	// the package where an operation of it is written: a closed operation is its digits, and a program of those alone did not build (guards-2026-12-13)
+	defer func(before int) {
+		if strings.Contains(p.b.String()[before:], "bits.") || PlantBitsAlways {
+			p.imps["math/bits"] = true
+		}
+	}(p.b.Len())
 	res := s.Res[0]
 	n := p.name(res)
 	inter := s.Mode == ir.MDouble

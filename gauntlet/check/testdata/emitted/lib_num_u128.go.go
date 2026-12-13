@@ -2,74 +2,81 @@
 
 package gauntlet
 
+import "math/big"
 import "math/bits"
-import "strconv"
+
+var oroGenBig0, _ = new(big.Int).SetString("18446744073709551616", 10)
 
 func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, int) {
-	v6h, v7h := bits.Add64(uint64(v1), uint64(v3), uint64(uint64(0)))
-	v6 := uint64(v6h)
-	v7 := uint64(v7h)
-	v8h, v9h := bits.Add64(uint64(v0), uint64(v2), uint64(v7))
-	v8 := uint64(v8h)
-	v9 := uint64(v9h)
-	return v8, v6, int(v9)
+	v4l, v4c := bits.Add64(v1, v3, 0)
+	v4h := v4c
+	v16l, v16c := bits.Add64(v0, v2, 0)
+	v16h := v16c
+	v35l, v35c := bits.Add64(v16l, v4h, 0)
+	v35h := v35c
+	v38 := int(v16h)
+	v40 := int(v35h)
+	v41 := (v38 + v40)
+	return v35l, v4l, int(uint64(v41))
 }
 
 func GenDecimal(v0 uint64, v1 uint64) string {
-	v4 := v0
-	v5 := v1
-	var v6 string = ""
-	var v3 string
-	for {
-		if (((v4 == uint64(0))) && ((v5 < uint64(1000000000000000000)))) {
-			v3 = ((strconv.FormatUint(uint64(v5), 10)) + v6)
-			break
-		}
-		v25 := ((v4 / uint64(1000000000000000000)))
-		v29 := ((v4 % uint64(1000000000000000000)))
-		v33h, _ := bits.Div64(uint64(v29), uint64(v5), uint64(uint64(1000000000000000000)))
-		v33 := uint64(v33h)
-		var v42 int = 0
-		var v43 int = int((bits.Rem64(uint64(v4), uint64(v5), uint64(uint64(1000000000000000000)))))
-		var v44 string = ""
-		for ; ; v42 = (v42 + 1) {
-			if (v42 >= 18) {
-				break
-			}
-			v43, v44 = (v43 / 10), ((string(rune((48 + (v43 % 10))))) + v44)
-			continue
-		}
-		v4, v5, v6 = v25, v33, (v44 + v6)
-		continue
-	}
-	return v3
+	return ((new(big.Int).Add((new(big.Int).Mul((new(big.Int).SetUint64(v0)), oroGenBig0)), (new(big.Int).SetUint64(v1)))).String())
 }
 
 func GenDivw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, uint64) {
-	v5h, _ := bits.Div64(uint64(uint64(0)), uint64(v0), uint64(v2))
-	v5 := uint64(v5h)
-	v10h, v11h := bits.Div64(uint64((bits.Rem64(uint64(uint64(0)), uint64(v0), uint64(v2)))), uint64(v1), uint64(v2))
-	v10 := uint64(v10h)
-	v11 := uint64(v11h)
-	return v5, v10, v11
+	v9 := int(((v0 % v2)))
+	var v37 uint64
+	if ((uint64(v9) < v2)) {
+		v41l := uint64(0)
+		v41h := uint64(v9)
+		v42l := (v41l | v1)
+		v42h := (v41h | uint64(0))
+		v43q, _ := bits.Div64(v42h, v42l, uint64(v2))
+		v43 := v43q
+		v37 = v43
+	} else {
+		panic("the double word's division by a word: its high digit is not below the divisor")
+	}
+	var v53 uint64
+	if ((uint64(0) < v2)) {
+		v53 = ((uint64(v9) / v2))
+	} else {
+		panic("the double word's division by a word: its high digit is not below the divisor")
+	}
+	v64 := (int(v53) * int(v2))
+	v66 := (v9 - v64)
+	var v69 uint64
+	if ((uint64(v66) < v2)) {
+		v73l := uint64(0)
+		v73h := uint64(v66)
+		v74l := (v73l | v1)
+		v74h := (v73h | uint64(0))
+		v75q, _ := bits.Div64(v74h, v74l, uint64(v2))
+		v75 := v75q
+		v69 = v75
+	} else {
+		panic("the double word's division by a word: its high digit is not below the divisor")
+	}
+	v82 := (int(v69) * int(v2))
+	v84 := (int(v1) - v82)
+	return ((v0 / v2)), v37, uint64(v84)
 }
 
 func GenMulw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, int) {
-	v3h, v4h := bits.Mul64(uint64(v1), uint64(v2))
-	v3 := uint64(v3h)
-	v4 := uint64(v4h)
-	v5h, v6h := bits.Mul64(uint64(v0), uint64(v2))
-	v5 := uint64(v5h)
-	v6 := uint64(v6h)
-	v9h, v10h := bits.Add64(uint64(v6), uint64(v3), uint64(uint64(0)))
-	v9 := uint64(v9h)
-	v10 := uint64(v10h)
-	var v22 int
-	if (((v5 == uint64(0))) && ((int(v10)) == 0)) {
-		v22 = 0
+	v3h, v3l := bits.Mul64(v1, v2)
+	v15h, v15l := bits.Mul64(v0, v2)
+	v32l, v32c := bits.Add64(v15l, v3h, 0)
+	v32h := v32c
+	v35 := int(v15h)
+	v37 := int(v32h)
+	v38 := (v35 + v37)
+	var v73 int
+	if ((uint64(v38) == uint64(0))) {
+		v73 = 0
 	} else {
-		v22 = 1
+		v73 = 1
 	}
-	return v9, v4, v22
+	return v32l, v3l, v73
 }
 

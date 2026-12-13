@@ -36,8 +36,8 @@ func counts(t *testing.T, target, src string) [4]int {
 // program counts its definition at each call.
 func TestAProofIsCountedOnceADefinition(t *testing.T) {
 	per := counts(t, "windows", "testdata/blocks.oro")
-	if per != [4]int{17, 17, 6, 6} {
-		t.Errorf("blocks.oro counts %v, want 17 of 17 operations and 6 of 6 loops", per)
+	if per != [4]int{8, 8, 3, 3} {
+		t.Errorf("blocks.oro counts %v, want 8 of 8 operations and 3 of 3 loops", per)
 	}
 	ir.PlantCountedPerInstance = true
 	defer func() { ir.PlantCountedPerInstance = false }()

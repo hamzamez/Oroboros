@@ -128,7 +128,7 @@ export fn main() {
 	ir.PlantRungOpaque, eval.Factor = true, false
 	defer func() { ir.PlantRungOpaque, eval.Factor = false, true }()
 	for _, target := range []string{"go", "windows"} {
-		if out, err := runOn(t, src, target); err == nil {
+		if out, err := runOn(t, byDigits(src), target); err == nil {
 			t.Errorf("%s: with the remainder ⊤ the program should be refused, and answered %q", target, out)
 		}
 	}

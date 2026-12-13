@@ -100,6 +100,9 @@ func Storage(tg *emit.Target, f *Func) int {
 // layout the allocation and every access read (llvm.md §4): a byte for a
 // Boolean and for a range the target holds in one, eight otherwise.
 func ElemBytes(tg *emit.Target, t string) int {
+	if isString(t) && !PlantTextWidthOfAWord { // a text is the table of its UTF-8 (ADR 0117)
+		return 1
+	}
 	e := ElemOf(tg, t)
 	if e == "bool" || tg.ValueType(e) == "bool" {
 		return 1
@@ -115,6 +118,9 @@ func ElemBytes(tg *emit.Target, t string) int {
 	return 8
 }
 
+// PlantTextWidthOfAWord takes a text's storage for words: W12 refuses a token of it handed to a text's request (TestEachFaultChangesItsCorpusWitness).
+var PlantTextWidthOfAWord bool
+
 // PlantElemsByteOrWord holds every integer element wider than a byte in a word, as before
 // ADR 0189 item 5 (TestAnElementIsHeldInItsCarrier).
 var PlantElemsByteOrWord bool
@@ -124,20 +130,26 @@ var PlantElemsByteOrWord bool
 // allocated 8 bytes an element and released by its caller as 1.
 var PlantStorageWidthIRA bool
 
+// PlantLayoutRenumbered takes a table's layout from a copy whose ascriptions are erased (TestAFileReadIsReleasedByItsOwnLayout).
+var PlantLayoutRenumbered bool
+
 // finalTableTypes writes onto each table of f the type Finalize will give it:
 // Theorem D′ computed on a copy of f, whose numbering is f's. A function
 // Finalize would refuse keeps its types; the refusal is Finalize's to make.
 //
-// It reports whether it did: false where Finalize refuses the copy or the copy
-// is numbered otherwise, and then the tables keep their first types.
+// It reports whether it did: false where Finalize refuses the copy, and then
+// the tables keep their first types.
 func finalTableTypes(tg *emit.Target, f *Func) bool {
 	c := f.Clone()
 	c.facts = f.facts
-	if err := finalizeFunc(tg, c); err != nil {
-		return false
+	// The types alone, with no ascription erased: erasing one renumbers the copy, and this pass then kept every table's first type, in silence. A file of 8,191 bytes was
+	// asked at eight bytes an element and given back at one (guards-2026-12-13). PlantLayoutRenumbered finalizes the copy whole.
+	finalize := finalTypes
+	if PlantLayoutRenumbered {
+		finalize = finalizeFunc
 	}
-	if len(c.Types) < len(f.Types) {
-		return false // numbered otherwise, its indices not f's: the first types stand
+	if err := finalize(tg, c); err != nil || len(c.Types) < len(f.Types) {
+		return false
 	}
 	// A PARAMETER'S TYPE IS ITS DECLARATION, the callers' contract (ADR 0101,
 	// 0113): narrowing a kept definition's buffer parameter to its body's hull

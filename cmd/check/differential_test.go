@@ -59,8 +59,7 @@ func TestTheParallelDifferentialStillFails(t *testing.T) {
 
 // A SKIP IS A CHECKED CLAIM (gauntlet-2026-11-16's successor, the harness): the
 // skipped target is built and run, and must fail for the reason the skip
-// states. u128-fact, refused on JavaScript for Go's `math/bits`, which its
-// library calls (it is written against Go), is the control, and passes. THE PLANTED FAULTS: a skip on a case that agrees on
+// states. read-loop, refused on a page, which has no arguments (ADR 0223), is the control, and passes. THE PLANTED FAULTS: a skip on a case that agrees on
 // every target (stale, the species that hid the JVM's unsigned word for a
 // month), the control's skip given a reason that is not its failure, and a
 // skip that states none.
@@ -75,10 +74,10 @@ func TestASkipIsACheckedClaim(t *testing.T) {
 		}
 		return string(b)
 	}
-	good, digits := read("alloc-copies"), read("u128-fact")
-	const skip = "// skip: browser because \"`go/math/bits`.Add64 is not bound\""
-	if !strings.Contains(digits, skip+"\n") {
-		t.Fatal("u128-fact no longer skips JavaScript for Go's math/bits: restate the control")
+	good, control := read("alloc-copies"), read("read-loop")
+	const skip = "// skip: browser because \"`os/host`.Args is not bound\""
+	if !strings.Contains(control, skip+"\n") {
+		t.Fatal("read-loop no longer skips the browser for its arguments: restate the control")
 	}
 	dir := t.TempDir()
 	write := func(name, src string) {
@@ -86,9 +85,9 @@ func TestASkipIsACheckedClaim(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("a-control", digits)
+	write("a-control", control)
 	write("b-stale", "// skip: java because \"anything\"\n"+good)
-	write("c-wrong-reason", plantOnce(t, digits, skip, "// skip: browser because \"a reason it does not have\""))
+	write("c-wrong-reason", plantOnce(t, control, skip, "// skip: browser because \"a reason it does not have\""))
 	write("d-no-reason", "// skip: windows\n"+good)
 	cmd := exec.Command("go", "run", "run.go", "-j", "4", "-cases", dir)
 	cmd.Dir = "../../gauntlet/differential"

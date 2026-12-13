@@ -9,12 +9,12 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare void @llvm.trap()
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fill~3db992eb87"(i64 range(i64 0, 256) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fill~637cb4d172"(i64 range(i64 0, 256) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
   %.s20 = alloca ptr
-  %v3 = call ptr @"lang.allocate~ecbcfd0817"()
+  %v3 = call ptr @"lang.allocate~fd46a2443b"()
   store i64 64, ptr %v3
   store i64 0, ptr %.s4
   store ptr %v3, ptr %.s5
@@ -53,7 +53,7 @@ entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
   %.s16 = alloca i64
-  %v1 = call ptr @"fill~3db992eb87"(i64 %v0)
+  %v1 = call ptr @"fill~637cb4d172"(i64 %v0)
   store i64 0, ptr %.s4
   store i64 2166136261, ptr %.s5
   br label %.head2
@@ -82,11 +82,11 @@ entry:
   %v4 = load i64, ptr %.s16
   %v21 = getelementptr i8, ptr %v1, i64 0
   %v22 = load i64, ptr %v1
-  %v24 = call i64 @"lang.release~dccf69fb54"(i64 %v22, ptr %v21)
+  %v24 = call i64 @"lang.release~c294380359"(i64 %v22, ptr %v21)
   ret i64 %v4
 }
 
-define internal ptr @"lang.allocate~ecbcfd0817"() #0 {
+define internal ptr @"lang.allocate~fd46a2443b"() #0 {
 entry:
   %.s8 = alloca i1
   %.s25 = alloca ptr
@@ -101,8 +101,8 @@ entry:
   %.s70 = alloca i64
   %.s75 = alloca i64
   %.s83 = alloca ptr
-  %v3 = icmp samesign sge i64 8, 1
-  %v5 = icmp samesign sle i64 8, 16
+  %v3 = icmp samesign sge i64 1, 1
+  %v5 = icmp samesign sle i64 1, 16
   %v7 = icmp samesign sge i64 64, 0
   br i1 %v7, label %.then4, label %.else5
 .then4:
@@ -116,7 +116,7 @@ entry:
   %v8 = load i1, ptr %.s8
   br i1 %v8, label %.then9, label %.else10
 .then9:
-  %v18 = mul nuw nsw i64 64, 8
+  %v18 = mul nuw nsw i64 64, 1
   %v20 = add nuw nsw i64 %v18, 9
   %v22 = icmp samesign sle i64 %v20, 140737488355328
   br i1 %v22, label %.then15, label %.else16
@@ -145,19 +145,19 @@ entry:
   store i64 128, ptr %.s35
   br label %.join34
 .else33:
-  %v48 = icmp samesign sle i64 %v20, 256
+  %v48 = icmp sle i64 %v20, 256
   br i1 %v48, label %.then37, label %.else38
 .then37:
   store i64 256, ptr %.s40
   br label %.join39
 .else38:
-  %v54 = icmp samesign sle i64 %v20, 512
+  %v54 = icmp sle i64 %v20, 512
   br i1 %v54, label %.then42, label %.else43
 .then42:
   store i64 512, ptr %.s45
   br label %.join44
 .else43:
-  %v60 = icmp samesign sle i64 %v20, 1024
+  %v60 = icmp sle i64 %v20, 1024
   br i1 %v60, label %.then47, label %.else48
 .then47:
   store i64 1024, ptr %.s50
@@ -261,15 +261,15 @@ entry:
   ret ptr %v15
 }
 
-define internal i64 @"lang.release~dccf69fb54"(i64 range(i64 64, 65) %v0, ptr %v1) #0 {
+define internal i64 @"lang.release~c294380359"(i64 range(i64 64, 65) %v0, ptr %v1) #0 {
 entry:
   %.s14 = alloca i64
   %.s21 = alloca i1
   %v4 = icmp samesign sge i64 %v0, 0
   %v6 = icmp samesign sle i64 %v0, 140737488355319
-  %v8 = icmp samesign sge i64 8, 1
-  %v10 = icmp samesign sle i64 8, 16
-  %v11 = mul nuw nsw i64 %v0, 8
+  %v8 = icmp samesign sge i64 1, 1
+  %v10 = icmp samesign sle i64 1, 16
+  %v11 = mul nuw nsw i64 %v0, 1
   %v13 = add nuw nsw i64 %v11, 9
   %v15 = icmp samesign sge i64 %v13, 65536
   br i1 %v15, label %.then8, label %.else9

@@ -1,0 +1,43 @@
+// hailstone: THE STOPPING TIMES OF NUMBERS NO WORD HOLDS, the small ones remembered.
+//
+// WHAT IT IS. The Collatz map sends an even n to n/2 and an odd one to 3n + 1, and L(n) is
+// the steps to 1 (collatz.oro). From 2^100 + 1 the numbers met pass every word for hundreds
+// of steps, and every walk ends among the small ones, whose times are in a map: so each number
+// met, of any size, is asked of the map, and the walk ends at the first that is there.
+//
+// A KEY OF ANY SIZE (the book's finding 111, ADR 0234): every key enters a map as a word, so a
+// number no word holds is in none, and the read is the test of it and then the read.
+use io
+
+top = 1000   // L(1) … L(top) are remembered
+
+// the steps from n to a number the map has, and that one's
+fn steps(m ∈ Map(Int, 0..1000), n ∈ Int) (Nat) {
+    loop x = n, k = 0 {
+        k >= 5000 -> k
+        else -> case m[x] {
+            'some(l) -> k + l
+            'none -> again(if x % 2 == 0 { x / 2 } else { 3 * x + 1 }, k + 1)
+        }
+    }
+}
+
+export fn main() () {
+    m = {
+        var m := map(top)
+        m[1] := 0
+        loop n = 2 invariant 2 <= n && len(m) < n {
+            n > top -> ()
+            else -> {
+                l = steps(m, n)
+                m[n] := if l <= 1000 { l } else { 1000 }
+                again(n + 1)
+            }
+        }
+        m
+    }
+    ignore(io.print_int(steps(m, 27)))            // 111, the famous long one
+    ignore(io.print_int(steps(m, 2^100 + 1)))
+    ignore(io.print_int(steps(m, 3^200)))
+    ignore(io.print_int(steps(m, 2^64 - 1)))
+}

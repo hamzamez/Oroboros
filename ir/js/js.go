@@ -34,6 +34,10 @@ import (
 
 // Func prints one IR_P function. Imports go to emit.JSImports, which the file
 // writer reads, as the term backend does.
+
+// PlantMapKeyNamed writes a map literal's key as it is printed elsewhere (TestAMapLiteralsKeyIsItsValue).
+var PlantMapKeyNamed bool
+
 func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p := &printer{tg: tg, f: f, pl: plan.New(tg, f), pending: map[ir.V]string{}, own: ir.OwnReferences(f), defs: map[ir.V]*ir.Stmt{}}
 	f.Walk(func(r *ir.Region) {
@@ -440,7 +444,13 @@ func (p *printer) stmt(s *ir.Stmt) {
 			return
 		}
 		for j := 0; j+1 < len(s.Args); j += 2 {
-			rows = append(rows, p.ref(s.Args[j])+": "+p.ref(s.Args[j+1]))
+			// A KEY IS WHAT IT IS, AND NOT ITS NAME: `{v0: 20}` has the key "v0", and `{-1: 10}` is no JavaScript, so a key that is not a numeral written out is computed,
+			// `{[v0]: 20}`. `map { n : 20 }` read at n was 'none (guards-2026-12-13). PlantMapKeyNamed.
+			k := p.ref(s.Args[j])
+			if strings.Trim(k, "0123456789") != "" && !PlantMapKeyNamed {
+				k = "[" + k + "]"
+			}
+			rows = append(rows, k+": "+p.ref(s.Args[j+1]))
 		}
 		p.define(s.Res[0], "{"+strings.Join(rows, ", ")+"}")
 	case ir.ORead:

@@ -100,11 +100,6 @@ A map's values held past the word (ADR 0189).
 refused: "cannot be proven to stay inside the word"
 export fn f(n ∈ 0..200) (Int) { var m := map(4); x = loop i = 0, x = 1 { i >= n -> x; else -> again(i + 1, x * 3) }; m[1] := x; case m[1] { 'some(v) -> v; 'none -> 0 } }
 
-## big-key go
-A map read with a key of any size (finding 111).
-refused: "an operand of read is held in arbitrary precision"
-export fn f(k ∈ Int) (Int) { var m := map(4); m[3] := 7; case m[k] { 'some(v) -> v; 'none -> 0 } }
-
 ## big-at-a-windows-export windows
 An integer of any size at a windows export (finding 113).
 refused: "takes no integer above its word"

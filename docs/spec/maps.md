@@ -112,6 +112,8 @@ type, `(array e…)` a term — and is disambiguated the same way: **a type has 
 literal has parenthesised pairs.** There is no collision with `js.map` or any host `map`, because
 `tg.Prims` is keyed by the **qualified** name, which is the reason match.md gives for `=` being safe.
 
+**A read is at a key of any size** (ADR 0234): every key enters a map as a word, so dom(m) ⊆ S, and m[k] = m[r(k)] where k ∈ S and 'none elsewhere. An insert's key is a word's.
+
 **Duplicate keys are an error**, by match.md's precedent for a repeated name in one clause. A graph
 is a function; two rows for one key is not one.
 

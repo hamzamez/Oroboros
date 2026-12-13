@@ -3,13 +3,16 @@
 package gauntlet
 
 import "fmt"
-import "math/bits"
-import "strconv"
+import "math/big"
+
+var oroGenBig0, _ = new(big.Int).SetString("18446744073709551616", 10)
 
 func GenMain() int {
+	v2 := (big.NewInt(int64(0)))
+	v4 := (big.NewInt(int64(1)))
 	var v7 int = 0
-	v8 := uint64(0)
-	v9 := uint64(1)
+	v8 := v2
+	v9 := v4
 	var v10 int = 0
 	var v6 int
 	for ; ; v7 = (v7 + 1) {
@@ -22,50 +25,27 @@ func GenMain() int {
 			v6 = 0
 			break
 		}
-		v25 := v8
-		v26 := v9
-		var v27 string = ""
-		var v24 string
-		for {
-			if (((v25 == uint64(0))) && ((v26 < uint64(1000000000000000000)))) {
-				v24 = ((strconv.FormatUint(uint64(v26), 10)) + v27)
-				break
-			}
-			v46 := ((v25 / uint64(1000000000000000000)))
-			v50 := ((v25 % uint64(1000000000000000000)))
-			v54h, _ := bits.Div64(uint64(v50), uint64(v26), uint64(uint64(1000000000000000000)))
-			v54 := uint64(v54h)
-			var v63 int = 0
-			var v64 int = int((bits.Rem64(uint64(v25), uint64(v26), uint64(uint64(1000000000000000000)))))
-			var v65 string = ""
-			for ; ; v63 = (v63 + 1) {
-				if (v63 >= 18) {
-					break
-				}
-				v64, v65 = (v64 / 10), ((string(rune((48 + (v64 % 10))))) + v65)
-				continue
-			}
-			v25, v26, v27 = v46, v54, (v65 + v27)
-			continue
-		}
-		fmt.Println(v7, v24)
-		v84 := (v7 + 1)
-		v86h, v87h := bits.Mul64(uint64(v9), uint64(uint64(v84)))
-		v86 := uint64(v86h)
-		v87 := uint64(v87h)
-		v89h, v90h := bits.Mul64(uint64(v8), uint64(uint64(v84)))
-		v89 := uint64(v89h)
-		v90 := uint64(v90h)
-		v93h, v94h := bits.Add64(uint64(v90), uint64(v86), uint64(uint64(0)))
-		v93 := uint64(v93h)
-		v94 := uint64(v94h)
-		var v106 int
-		if (((v89 == uint64(0))) && ((int(v94)) == 0)) {
-			v106 = 0
+		fmt.Println(v7, ((new(big.Int).Add((new(big.Int).Mul(v8, oroGenBig0)), v9)).String()))
+		v36 := (v7 + 1)
+		v38 := (new(big.Int).Mul(v9, (big.NewInt(int64(v36)))))
+		v45 := (new(big.Int).Add((new(big.Int).Mul(v8, (big.NewInt(int64(v36))))), (big.NewInt(int64((int((new(big.Int).Rsh(v38, uint(64))).Int64())))))))
+		v47 := (big.NewInt(int64(18446)))
+		v49 := (big.NewInt(int64(1000000000000000)))
+		v50 := (new(big.Int).Mul(v47, v49))
+		v52 := (big.NewInt(int64(744073709551615)))
+		v53 := (new(big.Int).Add(v50, v52))
+		v56 := (big.NewInt(int64(18446)))
+		v58 := (big.NewInt(int64(1000000000000000)))
+		v59 := (new(big.Int).Mul(v56, v58))
+		v61 := (big.NewInt(int64(744073709551615)))
+		v62 := (new(big.Int).Add(v59, v61))
+		var v69 int
+		if ((int((new(big.Int).Rsh(v45, uint(64))).Int64())) == 0) {
+			v69 = 0
 		} else {
-			v106 = 1
+			v69 = 1
 		}
-		v8, v9, v10 = v93, v87, v106
+		v8, v9, v10 = (new(big.Int).And(v45, v53)), (new(big.Int).And(v38, v62)), v69
 		continue
 	}
 	return v6

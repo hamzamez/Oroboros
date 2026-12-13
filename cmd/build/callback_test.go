@@ -309,7 +309,7 @@ func TestACellWrittenInACallbackOnEveryTarget(t *testing.T) {
 		t.Error("with the λ's store dropped the count should change, so the witness can fail")
 	}
 	ir.PlantCallbackWidenedPlainly = true
-	_, err = buildOnly(t, string(src), "windows")
+	_, err = buildOnly(t, byDigits(string(src)), "windows")
 	ir.PlantCallbackWidenedPlainly = false
 	// the old names the count's interval; the evaluator what the unbounded count reaches, print_int's arm past the word
 	if !says(err, "[0, +inf]|, +inf], which is not inside target windows's signed word") {

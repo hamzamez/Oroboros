@@ -4,7 +4,10 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"oroboros/ir"
 )
 
 // A TABLE'S STORAGE IS ITS FINAL LAYOUT, across a kept function's boundary
@@ -14,7 +17,8 @@ import (
 // caller released it as bytes. At 8 191 bytes the allocation, 8 191·8 + 8 =
 // 2¹⁶, was VirtualAlloc's, the release HeapFree's, and the process faulted:
 // freq and jsonfmt crashed on any input past 8 KiB. THE PLANTED FAULT takes the
-// width before the classes again, and the program must not give the file back.
+// width before the classes again, and the program must not give the file back;
+// so does one that lays a table out from a renumbered copy (guards-2026-12-13).
 func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 	const src = "use os\nuse io\nuse result\n\nexport fn main() {\n" +
 		"    av = os.Args()\n" +
@@ -37,13 +41,25 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 		}
 		exe := filepath.Join(dir, "p.exe")
 		if err := run("../../targets", path, "windows", exe, "../../lib", false, false, ""); err != nil {
-			t.Fatal(err)
+			return "", err
 		}
 		out, err := program(exe, in).Output()
 		return string(out), err
 	}
 	if out, err := build(); err != nil || out != string(want) {
 		t.Fatalf("8 191 bytes read and printed: %v, %d bytes back; want the file", err, len(out))
+	}
+	// THE FAULT: the layout taken from a copy whose ascriptions are erased, so numbered otherwise, and given up in silence. The release's checker refuses it, saying both widths.
+	ir.PlantLayoutRenumbered = true
+	defer func() { ir.PlantLayoutRenumbered = false }()
+	if _, err := build(); err == nil || !strings.Contains(err.Error(), "is asked at 8 bytes an element and given back at 1") {
+		t.Fatalf("the first types kept: %v; want W11 to refuse the two widths", err)
+	}
+	// AND WHAT THE CHECKER REFUSES IS REAL: with the widths unread the process faults.
+	ir.PlantReleaseWidthUnread = true
+	defer func() { ir.PlantReleaseWidthUnread = false }()
+	if _, err := build(); err == nil {
+		t.Fatal("the two widths unread: the program ran; want its release to fault")
 	}
 }
 

@@ -489,15 +489,29 @@ func (x *prover) lin(v V) presburger.Lin {
 			if n := constOf(s.Lit); n != nil {
 				return presburger.ConstBig(n)
 			}
-		case OAdd:
-			return x.lin(s.Args[0]).Add(x.lin(s.Args[1]), 1)
-		case OSub:
-			return x.lin(s.Args[0]).Add(x.lin(s.Args[1]), -1)
-		case ONeg:
-			return x.lin(s.Args[0]).Scale(-1)
-		case OMul, ODiv, ORem, OMod, OAnd, OShl, OShr:
-			a, b := x.lin(s.Args[0]), x.lin(s.Args[1])
-			return x.arith(s.Op, a, b)
+		case OAdd, OSub, ONeg, OMul, ODiv, ORem, OMod, OAnd, OShl, OShr:
+			// A TERM WHOSE COEFFICIENTS LEAVE THE PROVER'S WORDS IS NO LINEAR TERM, and its value one it knows by its range: taken for the proof's failure, it left every claim of the
+			// program unproven, `2^40 != 0` among them, for one w * w of w = 2^31·(n − m) (guards-2026-12-13). PlantOverflowEndsTheProof.
+			var l presburger.Lin
+			of := func() {
+				switch a := x.lin(s.Args[0]); s.Op {
+				case OAdd:
+					l = a.Add(x.lin(s.Args[1]), 1)
+				case OSub:
+					l = a.Add(x.lin(s.Args[1]), -1)
+				case ONeg:
+					l = a.Scale(-1)
+				default:
+					l = x.arith(s.Op, a, x.lin(s.Args[1]))
+				}
+			}
+			if PlantOverflowEndsTheProof {
+				of()
+				return l
+			}
+			if fits(of) {
+				return l
+			}
 		case OOr, OXor:
 			if !PlantBitTermsApart {
 				return x.arith(s.Op, x.lin(s.Args[0]), x.lin(s.Args[1]))
@@ -2460,7 +2474,28 @@ func last(fs []*presburger.Formula) []*presburger.Formula {
 }
 
 // Prove decides f's claims and takes them out of it: what it returns is the claims not proven, each as a message has it.
-func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
+func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) { return proveOf(tg, f, nil) }
+
+// proves says whether s's claim follows, the one claim asked: what a refusal says of a claim that does not, which of its parts fails and whether it is false, is asked of it alone. Asked by
+// proving the function again, each question was every claim of it and the search of every loop's invariants, and a sort with one line left out took four minutes to be refused
+// (refusaltime-2026-12-13). PlantEveryClaimAsked.
+func proves(tg *emit.Target, f *Func, s *Stmt) bool {
+	only := s
+	if PlantEveryClaimAsked {
+		only = nil
+	}
+	_, open := proveOf(tg, f, only)
+	return !slices.Contains(open, s)
+}
+
+// PlantEveryClaimAsked proves the function again for each question of a refusal (TestARefusalAsksOneClaim).
+var PlantEveryClaimAsked bool
+
+// ClaimsAsked counts the claims proven or left open, for TestARefusalAsksOneClaim.
+var ClaimsAsked int
+
+// proveOf is Prove of the claim of only, or of every one.
+func proveOf(tg *emit.Target, f *Func, only *Stmt) (*ProveStats, []*Stmt) {
 	var x *prover
 	if !fits(func() { x = newProver(tg, f) }) {
 		x = &prover{f: f}
@@ -2478,9 +2513,10 @@ func Prove(tg *emit.Target, f *Func) (*ProveStats, []*Stmt) {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op != ORequire || s.Claim == nil || s.Claim.Assumed {
+			if s.Op != ORequire || s.Claim == nil || s.Claim.Assumed || only != nil && s != only {
 				continue
 			}
+			ClaimsAsked++
 			x.Stats.Claims++
 			x.claimAt[s] = step{r, i}
 			switch x.prove(r, i, s.Claim.P, s.Args) {
@@ -2706,9 +2742,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			// FALSE IS NOT OPEN: refused, and not left to stop the program. PlantFalseRun runs it.
 			p := o.Claim.P
 			o.Claim.P = Neg(p)
-			_, again := Prove(tg, f)
+			false_ := proves(tg, f, o)
 			o.Claim.P = p
-			if !slices.Contains(again, o) && !PlantFalseRun {
+			if false_ && !PlantFalseRun {
 				open[0], open[i] = open[i], open[0]
 				*keys = nil
 				break
@@ -2736,14 +2772,9 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			follows := func(q *Prop) bool {
 				p := c.P
 				c.P = q
-				_, again := Prove(tg, f)
+				ok := proves(tg, f, open[0])
 				c.P = p
-				for _, s := range again {
-					if s == open[0] {
-						return false
-					}
-				}
-				return true
+				return ok
 			}
 			said := func(what string, q *Prop, k string) error {
 				if !PlantRefutationUntried && follows(Neg(q)) {
@@ -2766,23 +2797,13 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			p := c.P
 			for i, q := range p.Subs {
 				c.P = q
-				_, again := Prove(tg, f)
-				failed := false
-				for _, s := range again {
-					failed = failed || s == open[0]
-				}
-				if !failed {
+				if proves(tg, f, open[0]) {
 					continue
 				}
 				part := c.Known
 				if c.FalsePart != "" && !PlantRefutationUntried {
 					c.P = Neg(q)
-					_, again = Prove(tg, f)
-					refuted := true
-					for _, s := range again {
-						refuted = refuted && s != open[0]
-					}
-					if refuted {
+					if proves(tg, f, open[0]) {
 						c.P = p
 						return fmt.Errorf("%s: %s", f.Name, fmt.Sprintf(c.FalsePart, c.Parts[i]))
 					}
@@ -2796,12 +2817,8 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		if c.False != "" && !PlantRefutationUntried {
 			p := c.P
 			c.P = Neg(p)
-			_, again := Prove(tg, f)
+			refuted := proves(tg, f, open[0])
 			c.P = p
-			refuted := true
-			for _, s := range again {
-				refuted = refuted && s != open[0]
-			}
 			if refuted {
 				return fmt.Errorf("%s: %s", f.Name, c.False)
 			}
@@ -2953,6 +2970,9 @@ func (x *prover) byFact(p *Prop, args []V) bool {
 	}
 	return false
 }
+
+// PlantOverflowEndsTheProof ends a program's whole proof at a term whose coefficients leave the words (TestGuardsOverTheIntegers).
+var PlantOverflowEndsTheProof bool
 
 // times is k·a, where its coefficients stay words.
 func times(a presburger.Lin, k int64) (l presburger.Lin, ok bool) {

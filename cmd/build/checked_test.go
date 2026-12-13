@@ -122,7 +122,7 @@ func TestCheckedStopsOnEveryTarget(t *testing.T) {
 	func() {
 		ir.PlantTrapWordUnmet = true
 		defer func() { ir.PlantTrapWordUnmet = false }()
-		if _, _, err := runChecked(t, cases[0].src, "windows"); err == nil || !strings.Contains(err.Error(), "widens into arbitrary precision") {
+		if _, _, err := runChecked(t, byDigits(cases[0].src), "windows"); err == nil || !strings.Contains(err.Error(), "widens into arbitrary precision") {
 			t.Errorf("with a word-held value's fact unmet with W, windows should refuse the arm above the word: %v", err)
 		}
 	}()

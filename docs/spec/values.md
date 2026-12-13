@@ -156,7 +156,7 @@ func UAdd(ah uint64, al uint64, bh uint64, bl uint64) (uint64, uint64, int) {
 }
 ```
 
-(`lib/num/u128.oro`'s `add`, as emitted. The wrapper is `targets/go/math/bits.oro`'s, which receives
+(`lib/num/u128.oro`'s `add` as it was emitted while it was written over Go's `math/bits`, until u128lang-2026-12-13. The wrapper is `targets/go/math/bits.oro`'s, which receives
 the carry as an `int` because its declared range is `(int 0 1)`. **Each result is returned in the type
 that holds its value**, `int` here, not the `byte` a table would store it in. Spelled with the storage
 type, the signature was a type error on Go and the record a type error on Java.)

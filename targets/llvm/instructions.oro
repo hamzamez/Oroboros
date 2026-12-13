@@ -108,6 +108,10 @@ module llvm {
     // udiv and urem are undefined for a zero divisor, the one point of their domain.
     pub fn u_div(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "udiv ${a}, ${b:v}" }
     pub fn u_rem(a ∈ u64, b ∈ u64) (u64) pure where `!=`(b, 0) { host expr "urem ${a}, ${b:v}" }
+    // by a b of the signed word both answers are the signed word's: a quotient by 2 or more is at
+    // most (2⁶⁴ − 1) / 2, and a remainder is below b.
+    pub fn udiv_by(a ∈ u64, b ∈ 2..2^63-1) (0..2^63-1) pure { host expr "udiv ${a}, ${b:v}" }
+    pub fn urem_by(a ∈ u64, b ∈ 1..2^63-1) (r ∈ 0..2^63-2) pure ensure r < b { host expr "urem ${a}, ${b:v}" }
     pub fn u_lt(a ∈ u64, b ∈ u64) (Bool) pure { host expr "icmp ult ${a}, ${b:v}" }
     pub fn u_le(a ∈ u64, b ∈ u64) (Bool) pure { host expr "icmp ule ${a}, ${b:v}" }
     pub fn u_gt(a ∈ u64, b ∈ u64) (Bool) pure { host expr "icmp ugt ${a}, ${b:v}" }

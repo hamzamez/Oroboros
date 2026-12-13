@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/eval"
+	"oroboros/ir"
 	"oroboros/planted"
 )
 
@@ -31,9 +32,10 @@ export fn main() {
 	if !planted.Due(t) {
 		return
 	}
-	eval.PlantTheoryHeaderIsHosts = true
+	// the release's two widths (W11) are compared first and differ too, so they are unread here
+	eval.PlantTheoryHeaderIsHosts, ir.PlantReleaseWidthUnread = true, true
 	_, err := runOn(t, src, "windows")
-	eval.PlantTheoryHeaderIsHosts = false
+	eval.PlantTheoryHeaderIsHosts, ir.PlantReleaseWidthUnread = false, false
 	if err == nil || !strings.Contains(err.Error(), "W5") || !strings.Contains(err.Error(), "array int -inf +inf") {
 		t.Errorf("planted: %v", err)
 	}

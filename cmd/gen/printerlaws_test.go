@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"oroboros/ir/golang"
+	"oroboros/ir/plan"
 )
 
 // THE GO PRINTER'S LAWS ARE ITS ALGEBRAS' (the book session's B11, assessment-2026-12-03 §5 item 2): a shift by zero is the
@@ -45,6 +46,32 @@ func TestAPrintersLawsAreItsAlgebras(t *testing.T) {
 		*c.plant = false
 		if !strings.Contains(text, c.form) {
 			t.Errorf("%s: with the fault, %q is not printed, so this test cannot see it", c.src, c.form)
+		}
+	}
+}
+
+// AND THE UNSIGNED WORD'S (u128lang-2026-12-13): x & (2^64 − 1) is x where x is a uint64, 0 + x and 0 | x too, and ⌊x / 2^64⌋ is 0.
+func TestAnUnsignedWordsLaws(t *testing.T) {
+	const src = "export fn f(h ∈ 0..2^64-1, a ∈ 0..2^64-1, y ∈ 1..2^64-1) (0..2^64-1 × 0..2^64-1) { s = a + h; d = (h % y << 64) + a; (s & (2^64 - 1), d % y) }\n"
+	ask := func() string {
+		out, err := genGo(t, src)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out
+	}
+	for _, c := range []struct {
+		form  string
+		plant *bool
+	}{{"uint64(18446744073709551615)", &golang.PlantUnsignedNoLaw}, {">> 64)", &plan.PlantNoAbsorbing}} {
+		if out := ask(); strings.Contains(out, c.form) {
+			t.Errorf("still prints %q:\n%s", c.form, out)
+		}
+		*c.plant = true
+		out := ask()
+		*c.plant = false
+		if !strings.Contains(out, c.form) {
+			t.Errorf("with the fault, %q is not printed, so this test cannot see it:\n%s", c.form, out)
 		}
 	}
 }

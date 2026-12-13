@@ -86,8 +86,28 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 		if !(s.Op.IsArith() || s.Op.IsBit()) {
 			return
 		}
+		// what the program decided inlined proved in its word is a word's, whatever this staging's facts forget (ADR 0214): jsonfmt's counters, read through their tests, were held
+		// exactly here and the whole program inlined for it (TestTheSecondStagingDecidesNothing)
+		if s.Held && !PlantHeldTakenExactly {
+			return
+		}
 		v := s.Res[0]
 		x := fs[v].v
+		// A DIVISION OF WHAT NO WORD HOLDS BY AN UNSIGNED WORD, where the double word has none (its divisor is a constant, or its quotient a word): exact, and its answer, proven in a
+		// word, comes back into it. `a % y` at a below 2^128 and y below 2^64 was refused, held in two words that agree on no order (u128lang-2026-12-13). PlantDivisorPastTheWord.
+		if (s.Op == ODiv || s.Op == ORem) && len(s.Args) == 2 && !x.bot && !PlantDivisorPastTheWord {
+			a, b := fs[s.Args[0]].v, fs[s.Args[1]].v
+			words := func(y iv) bool { return y.within(sLo, sHi) || y.within(ei(0), u64Max) }
+			if !a.bot && !words(a) && b.within(ei(0), u64Max) && !b.within(sLo, sHi) && !x.within(sLo, sHi) {
+				if e == nil {
+					e = predictedDoubles(tg, f)
+				}
+				if !e[v] && !(e[s.Args[0]] && oneDigit(f, fs, tg, s)) {
+					out[v] = true
+				}
+				return
+			}
+		}
 		if x.bot || x.within(sLo, sHi) || inU(v, x) {
 			return
 		}
@@ -174,6 +194,34 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 	}
 	return out, rep
 }
+
+// oneDigit is whether the double word's 2-by-1 division computes s: a division or a remainder whose quotient by that divisor is proven a digit (double.go's byWord).
+func oneDigit(f *Func, fs []fact, tg *emit.Target, s *Stmt) bool {
+	found := false
+	if HasTwoByOne(tg) && !digitQuotient(tg, f, fs, s) {
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				q := &r.Stmts[i]
+				found = found || q.Op == ODiv && len(q.Args) == 2 && q.Args[0] == s.Args[0] && q.Args[1] == s.Args[1] && fs[q.Res[0]].v.within(ep{}, u64Max)
+			}
+		})
+	}
+	return found || HasTwoByOne(tg) && digitQuotient(tg, f, fs, s)
+}
+
+// digitQuotient is the two-digit lemma at s's operands: the quotient of the one by the other is a digit (interval.go's numeralQuotient).
+func digitQuotient(tg *emit.Target, f *Func, fs []fact, s *Stmt) bool {
+	a := newIntervals(tg, f)
+	a.fs = fs
+	_, ok := a.numeralQuotient(s.Args[0], s.Args[1])
+	return ok
+}
+
+// PlantHeldTakenExactly asks an operation held as proven for its facts again (TestTheSecondStagingDecidesNothing).
+var PlantHeldTakenExactly bool
+
+// PlantDivisorPastTheWord leaves such a division to the words (TestAnExactValueComesBackIntoTheUnsignedWord).
+var PlantDivisorPastTheWord bool
 
 // constUsesOutsideThePair are the values some use of which the pair does not
 // compute as an operation of U: a call's argument (a host's, `decimal`'s, a
@@ -404,6 +452,9 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	var pis [][2]V
 	f.Walk(func(r *Region) {
 		for _, pi := range r.Pis {
+			if narrows(tg, f, fs, pi) && !PlantTaintThroughATest {
+				continue // a name its test put in the word is one, whatever holds its source (ADR 0234)
+			}
 			pis = append(pis, [2]V{pi.V, pi.Of})
 		}
 	})
@@ -443,3 +494,7 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	}
 	return t
 }
+
+// PlantTaintThroughATest carries a use as a word back through the test that made the name one: `y = n * n * n; if y >= 0 && y < 10 { t[y] }` is then refused
+// (TestATestNarrowsHowAValueIsHeld).
+var PlantTaintThroughATest bool

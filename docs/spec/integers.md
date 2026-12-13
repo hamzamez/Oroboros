@@ -176,13 +176,18 @@ ADR 0019's rung above the word, chosen on the IR (ADR 0034, 0035). What decides 
   is a word by storage; a table's element is held as §1d says.
 - **A value held above the word comes back into it where its fact is inside the word** (ADR 0079
   item 4; built 2026-11-15, [chapters56-2026-11-15](../../gauntlet/results/chapters56-2026-11-15.md)):
-  at a word position, a value whose proven fact is in S is r(v), `big-word`, the retraction ℤ ⇀ S that
+  at a word position, a value whose proven fact is in S is r(v), `big-word` (in U and not in S, `big-unsigned`, ℤ ⇀ U, on a target that has the unsigned word, ADR 0234), the retraction ℤ ⇀ S that
   is the inclusion `big-of`'s partial inverse, so r ∘ ι = id_S and r is the identity on every value
   the decision lets reach it. It is not the silent narrowing [unbounded-rung.md](../unbounded-rung.md)
   §3 refuses: that one is applied without a proof and loses a value; this one is applied only with
   one and loses nothing. Each host's is exact on S (`Int64()`, `Number`, `longValue()`; K(ℕ\*)'s
   `word` reads its first digit and its sign). A value whose fact leaves the word is refused as
   before. From fixed limbs it is refused by name, owed.
+- **A name a test gives a value is held by what the test shows** (ADR 0234): in the arm of `if n >= 0 && n <= 1000`, with n of any size, n is a word, r(n) taken at the
+  arm's head, and the arm's arithmetic is the word's. Where the arm wants n itself it has it. A use as a word, an index or a host's parameter, asks nothing of the value the
+  word was tested of: `y = n * n * n; if y >= 0 && y < 10 { t[y] }` holds y exactly.
+- **A word against a constant past the words is decided** (ADR 0234): s < c for every s ∈ S where c is above S, so the test is its answer and the arm it rules out is dropped. What is
+  computed where no execution arrives is any number, 0. A test between two words stays a test.
 
 | | ρ |
 |---|---|
@@ -374,4 +379,3 @@ Each answer is the compiler's, asked 2026-12-12.
 
 - The bits above the word on fixed limbs.
 - A shift by a count of any size: `k ∈ Nat`, whose own set is past the word, is refused where `k ∈ 0..` a bound is not.
-- A value proven in U and held in ℤ brought down to the unsigned word.

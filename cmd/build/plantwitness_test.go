@@ -124,6 +124,7 @@ var corpusWitnesses = []struct {
 	{"ir.PlantSignFault", "gauntlet/differential/cases/big-sign.oro", "windows", "gauntlet_differential_cases_big-sign.windows.ll", true},
 	{"ir.PlantStaticNumeralEscapes", "gauntlet/differential/cases/big-bits.oro", "windows", "gauntlet_differential_cases_big-bits.windows.ll", true},
 	{"ir.PlantStructCellArmsUnread", "examples/native/find-win.oro", "windows", "examples_native_find-win.windows.ll", false},
+	{"ir.PlantTextWidthOfAWord", "examples/logic/anagram.oro", "windows", "examples_logic_anagram.windows.ll", false},
 	{"ir.PlantTheoryOrdersKept", "gauntlet/differential/cases/double-word.oro", "go", "gauntlet_differential_cases_double-word.go.go", true},
 }
 

@@ -200,7 +200,9 @@ The Go packages go on between them, each by a program that states the package's 
 2. ~~The list of what is not built, checked by programs, so that it cannot go stale~~ done 2026-12-12 ([result](gauntlet/results/notbuilt-2026-12-12.md)).
 3. ~~On Windows, a table of integers of any size, as on the other targets~~ done 2026-12-12 ([result](gauntlet/results/numerals-2026-12-12.md)): the numbers of partitions, `examples/big/partitions.oro`.
 4. ~~A sort that promises its result holds the same elements~~ done 2026-12-13 ([ADR 0233](docs/decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)): `examples/logic/anagram.oro`.
-5. ~~Clearer facts in a refusal~~ done 2026-12-12, then more Go packages.
+5. ~~Clearer facts in a refusal~~ done 2026-12-12.
+6. ~~A test of an integer of any size makes it a machine word in the arm it guards~~ done 2026-12-13 ([ADR 0234](docs/decisions/0234-a-test-narrows-how-a-value-is-held.md)): `examples/map/hailstone.oro`.
+7. More Go packages.
 
 ## Try it
 

@@ -2046,6 +2046,8 @@ var bigOps = []struct {
 	// (ADR 0079 item 4): not a narrowing of a value that may leave the word,
 	// which unbounded-rung.md §3 forbids, but the identity on S
 	{"big-word", 1, true},
+	// and the retraction onto the unsigned word, ℤ ⇀ U, where the value is proven in it (integers.md §1a)
+	{"big-unsigned", 1, true},
 	// and, on a target whose unsigned word is a pair (JavaScript's), a value of
 	// U held exactly at a host's parameter of any type: its decimal string, as
 	// `pair-box` gives it on the digits (ADR 0151)
@@ -5567,6 +5569,23 @@ func (tg *Target) defSig(name string) *core.Sig {
 	return nil
 }
 
+// DecimalAtU is the target's rendering of a value of its unsigned word, the later realization of `decimal` whose parameter's set is that word, or "".
+func (tg *Target) DecimalAtU() string {
+	names, _, ok := tg.realizedNames("decimal")
+	if !ok || !tg.Word.Unsigned {
+		return ""
+	}
+	for _, n := range names[1:] {
+		if q, ok := tg.Prims[n]; ok && len(q.Args) == 1 && tg.ValueType(q.Args[0]) == core.U64Type {
+			return n
+		}
+		if sig := tg.defSig(n); sig != nil && len(sig.Params) == 1 && tg.ValueType(sig.Params[0].Type) == core.U64Type {
+			return n
+		}
+	}
+	return ""
+}
+
 // PlantBottomFault restores the rule as it was: only `abandon` never returns.
 var PlantBottomFault bool
 
@@ -5698,6 +5717,10 @@ func (tg *Target) checkRealized() error {
 			// A TERM MAY BE THE FIRST REALIZATION OR THE CHECKED ONE (ADR 0089);
 			// a later one is a host operation, chosen where its domain is proven.
 			if tg.IsDefinition(n) && (i == 0 || n == checked) {
+				continue
+			}
+			// AND RENDERING, ℤ's AT EVERY SORT (ADR 0095), is a term at each word: the later one is the unsigned word's (ADR 0234)
+			if op == "decimal" && n == tg.DecimalAtU() {
 				continue
 			}
 			return fmt.Errorf("`realize %s`: the target declares no %s", op, n)

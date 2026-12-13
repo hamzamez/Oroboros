@@ -947,7 +947,13 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 			}
 			return e.branch(e.eval(i.C, en), arm(i.A), arm(i.B))
 		}
+		was := e.cur.closed
 		f, as := e.call(t, en)
+		// A CALL WHOSE ARGUMENT NEVER RETURNS IS THAT (ADR 0090, k ∘ h = h at an application's head and at its arguments): nothing of the call's is owed, for nothing reaches it.
+		// `pow(b, positive(p - 1), p)` in the arm where p is 1 asked pow's `where` of no value, and the program was refused (golibrsa-2026-12-13)
+		if !was && e.cur.closed && e.logic == nil && !PlantCallPastACrash {
+			return nil
+		}
 		e.functionStatement(t, as)
 		at := e.node
 		e.node = t.node
@@ -958,6 +964,9 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 	e.refuse("a tree the evaluator does not know: %T", t)
 	return nil
 }
+
+// PlantCallPastACrash applies a function to an argument that never returned (TestACallPastACrashIsTheCrash).
+var PlantCallPastACrash bool
 
 // cell is the environment a state binder's scope runs in.
 func (e *ev) cell(t Cell, en *env) *env {

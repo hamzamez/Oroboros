@@ -264,7 +264,8 @@ module lang {
     // digits are ASCII, so the text is ι of them, taken while b is live.
     pub fn render(n ∈ -2^63..2^63-1) (String) {
         case {
-            n < -9223372036854775807 -> "-9223372036854775808"
+            // a copy, as every other numeral is a table made here: of a choice of one and a literal, the program's one copy, neither is the choice's to release
+            n < -9223372036854775807 -> ascii(utf8_encode("-9223372036854775808"), 0, 20)
             else -> {
                 var b := array { 48 : _ ∈ 0..19 }
                 loop m = if n < 0 { 0 - n } else { n }, k = 0, top = 19 invariant 1 <= top {
@@ -275,6 +276,20 @@ module lang {
                         again(llvm.sdiv(m, 10), k + 1, if m > 0 { 19 - k } else { top })
                     }
                 }
+            }
+        }
+    }
+
+    // AT THE UNSIGNED WORD: the last digit by LLVM's unsigned division, and what is
+    // left, below 2⁶⁴ / 10, is the signed word's. At most 20 digits, no sign.
+    pub fn render_u(n ∈ u64) (String) {
+        var b := array { 48 : _ ∈ 0..19 }
+        b[19] := 48 + llvm.urem_by(n, 10)
+        loop m = llvm.udiv_by(n, 10), k = 1, top = 19 invariant 0 <= top {
+            k > 19 -> ascii(b, top, 20 - top)
+            else -> {
+                b[19 - k] := 48 + llvm.srem(m, 10)
+                again(llvm.sdiv(m, 10), k + 1, if m > 0 { 19 - k } else { top })
             }
         }
     }

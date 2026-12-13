@@ -1,94 +1,48 @@
-// A 128-BIT UNSIGNED INTEGER, written in the language over Go's math/bits and strconv.
+// A 128-BIT UNSIGNED INTEGER, written in the language's own operations, on every
+// target (hamza, 2026-11-19: "if we want to make work on every platform we rewrite
+// it in the language"; u128lang-2026-12-13). Until then it was written over Go's
+// math/bits and strconv, and resolved on Go alone.
 //
 // THE ALGEBRA.
 //   V = [0, 2^128), represented by pairs (h, l) ∈ U × U through
-//       ι(h, l) = h·2^64 + l,
-//   a bijection: positional notation in base 2^64 with two digits. Every operation
-//   below is an operation on V computed digit by digit, and its law is stated on ι.
+//       ι(h, l) = h·B + l,   B = 2^64,
+//   a bijection: positional notation in base B with two digits. ι is the abstraction
+//   function, and each operation below is ℤ's on ι's image:
 //
-//   add   ι(s) + c·2^128 = ι(a) + ι(b),   c ∈ {0, 1}
-//         Two Add64 steps, the low carry feeding the high one — schoolbook addition
-//         in base 2^64 (Knuth, TAOCP vol. 2, §4.3.1, Algorithm A).
-//   mulw  ι(a)·w = ι(p) + k·2^128, and the result is exact iff k = 0
-//         The partial products Mul64(al, w) and Mul64(ah, w), the second shifted by
-//         one digit; it overflows iff the top word of the second is non-zero or the
-//         middle addition carries (Algorithm M with a one-digit multiplier).
+//   add   ι(s) + c·B² = ι(a) + ι(b),   c ∈ {0, 1}
+//   mulw  ι(a)·w = ι(p) + k·B²,  and the result is exact iff k = 0
 //   divw  ι(a) = ι(q)·y + r,   0 ≤ r < y,   for y ≥ 1
-//         Short division (§4.3.1, exercise 16): divide the high digit, then the low
-//         digit with the first remainder as its high word. Div64 needs that high word
-//         < y, which is a law of Div64's own tuple and cannot be stated — so the
-//         remainder is taken from Rem64, whose `ensures (< result y)` IS stated, and
-//         the precondition is PROVEN rather than guarded (mathbits-2026-09-23).
-//   decimal  V → strings, by repeated short division by 10^18: the base-10^18
-//         digits, the leading one through strconv, each lower one written as
-//         exactly 18 decimal digits.
+//   decimal  ℤ's own rendering, of ι(h, l)
 //
-// Go only: it is written over go/math/bits, whose U is native there
-// (ADR 0026 (10)); on a target without it the module does not resolve.
-use go/math/bits as b
-use go/strconv as sc
+// BY DIGITS, AND NOT BY ι⁻¹(ι(a) ∘ ι(b)). Written so, each is its definition, and asks
+// for 2^129 or 2^192, which only an integer of any size holds. Digit by digit, Knuth's
+// algorithms A, M and D at one digit (TAOCP vol. 2, §4.3.1), every intermediate is below
+// B²: a + b + 1 < 2B, a·w + c ≤ (B − 1)² + (B − 1) = B² − B, and r·B + a < y·B, whose quotient
+// by y is a digit. B² = 2^128 is the double word's, every target's two registers, and a
+// digit is read off as t % B and t / B.
+use num/text as t
 
 // ι(a) + ι(b) → (h, l, carry out of the top digit).
 pub export fn add(ah ∈ 0..2^64-1, al ∈ 0..2^64-1, bh ∈ 0..2^64-1,
     bl ∈ 0..2^64-1) (0..2^64-1 × 0..2^64-1 × 0..1) {
-    (l, c) = b.Add64(al, bl, 0)
-    (h, c2) = b.Add64(ah, bh, c)
-    (h, l, c2)
+    l = al + bl
+    h = ah + bh + (l >> 64)
+    (h & (2^64 - 1), l & (2^64 - 1), h >> 64)
 }
 
 // ι(a)·w → (h, l, overflow): overflow is 1 exactly when ι(a)·w ≥ 2^128.
 pub export fn mulw(ah ∈ 0..2^64-1, al ∈ 0..2^64-1, w ∈ 0..2^64-1) (0..2^64-1 × 0..2^64-1 × 0..1) {
-    (p1h, p1l) = b.Mul64(al, w)
-    (p2h, p2l) = b.Mul64(ah, w)
-    (h, c) = b.Add64(p2l, p1h, 0)
-    (h, p1l, if p2h == 0 && c == 0 { 0 } else { 1 })
+    l = al * w
+    h = ah * w + (l >> 64)
+    (h & (2^64 - 1), l & (2^64 - 1), if h >> 64 == 0 { 0 } else { 1 })
 }
 
 // ι(a) ÷ y → (qh, ql, r) with ι(a) = ι(qh, ql)·y + r and 0 ≤ r < y.
 pub export fn divw(ah ∈ 0..2^64-1, al ∈ 0..2^64-1,
     y ∈ 1..2^64-1) (0..2^64-1 × 0..2^64-1 × 0..18446744073709551614) {
-    (qh, rh) = b.Div64(0, ah, y)
-    (ql, r) = b.Div64(b.Rem64(0, ah, y), al, y)
-    (qh, ql, r)
+    a = (ah % y << 64) + al
+    (ah / y, a / y, a % y)
 }
 
-// A base-10^18 digit as exactly 18 decimal digits, most significant first.
-fn digits18(g ∈ 0..999999999999999999) (String) {
-    loop i = 0, v = g, s = "" {
-        i >= 18 -> s
-        else -> again(i + 1, v / 10, string_of(48 + v % 10) ++ s)
-    }
-}
-
-// ι(h, l) in decimal, by repeated short division by G = 10^18.
-//
-// Each part of the next state is written as what it is: the high quotient is
-// h / G, plain division in U; the low quotient is the first component of
-// Div64(h mod G, l, G); and the digit group is Rem64(h, l, G), whose `ensures`
-// states the bound digits18 declares. `divw`'s own remainder would do the same
-// job, but its bound r < y is a law of Div64's tuple, which cannot be stated.
-//
-// Div64's precondition here is h mod G < G, the remainder law F6 at the literal G,
-// proven now that a remainder by a literal is an atom of the linear fragment. G is
-// 10^18 rather than 10^19, the largest power of ten in U, because a literal past
-// int64 is a Horner spine the fragment cannot read: its constants are int64.
-//
-// THE LOOP IS NOT PROVEN TO TERMINATE, and it does: ι(h, l) falls by a factor of G
-// each step, lexicographically — h to h / G, or with h = 0, l to l / G. The second
-// is a component of Div64's tuple, whose law cannot be stated, so size-change sees
-// nothing decrease (u128-2026-09-23).
-//
-// BOTH HALVES ARE IN U, and that is a declaration, not a convenience: `decimal`
-// passes `h mod G` to Div64, which takes a uint64, and with no signature h was
-// an `int` whose negative values the unsigned word's selection converted by the
-// residue map into digits of a different number. Declared, the membership is an
-// obligation at every call (ADR 0028) instead of a silent conversion (ADR 0033).
-pub export fn decimal(h ∈ 0..2^64-1, l ∈ 0..2^64-1) (String) {
-    loop h = h, l = l, s = "" {
-        h == 0 && l < 1000000000000000000 -> sc.FormatUint(l, 10) ++ s
-        else ->
-            again(h / 1000000000000000000,
-                { (q, r) = b.Div64(h % 1000000000000000000, l, 1000000000000000000); q },
-                digits18(b.Rem64(h, l, 1000000000000000000)) ++ s)
-    }
-}
+// ι(h, l) in decimal.
+pub export fn decimal(h ∈ 0..2^64-1, l ∈ 0..2^64-1) (String) { t.numeral(h * 2^64 + l) }

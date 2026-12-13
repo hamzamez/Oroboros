@@ -88,7 +88,7 @@ type words struct {
 	// loopParams is the stack of enclosing loops' parameters, which a
 	// continue's arguments are received in; region rebuilds one region.
 	loopParams [][]V
-	region     func(r *Region, recv []bool)
+	region     func(r *Region, recv []int)
 	// convOf is each conversion's source. The residue maps between U and S
 	// are mutually inverse bijections, so a conversion of a conversion back is
 	// its source: u64-of ∘ int-of-u64 is the identity on U, and the reverse on
@@ -150,6 +150,9 @@ func (w *words) choose() {
 			s := &r.Stmts[i]
 			if s.Op == OCall {
 				p := w.tg.Prims[s.Name]
+				if s.Name == rowConv[[2]int{rowZ, rowU}] {
+					supply(s.Res[0])
+				}
 				for j, v := range s.Res {
 					ty := p.Result
 					if len(p.Results) >= 2 && j < len(p.Results) {
@@ -278,6 +281,7 @@ const (
 	rowS = 0 // the signed word
 	rowU = 1 // the unsigned word
 	rowZ = 2 // ℤ, the rung (big.go)
+	rowE = 3 // the double word (double.go), read by the walk alone
 )
 
 type intRow struct {
@@ -288,7 +292,7 @@ type intRow struct {
 
 var intRows = []intRow{{ty: "int"}, {ty: "u64", ops: wordOp, bits: wordBit}, {ty: core.BigType, ops: zOp, bits: zBit}}
 
-var rowConv = map[[2]int]string{{rowS, rowU}: "u64-of", {rowU, rowS}: "int-of-u64", {rowS, rowZ}: "big-of", {rowZ, rowS}: "big-word",
+var rowConv = map[[2]int]string{{rowS, rowU}: "u64-of", {rowU, rowS}: "int-of-u64", {rowS, rowZ}: "big-of", {rowZ, rowS}: "big-word", {rowZ, rowU}: "big-unsigned",
 	{rowU, rowZ}: "big-of-u64"}
 
 // zOp is ℤ's ring, its quotient and remainder, and its order; − of one operand is 0 − a. zBit is ℤ's 2-adic and, or, xor and not,
@@ -411,19 +415,19 @@ func (w *words) rewrite() {
 				w.f.Types[v] = "u64"
 			}
 		},
-		exit: func(a V, recv []bool, j int, what string) V {
-			if j < len(recv) {
-				return w.conv(a, rowOf(recv[j]), true, what)
+		exit: func(a V, recv []int, j int, what string) V {
+			if j < len(recv) && recv[j] != rowE {
+				return w.conv(a, recv[j], true, what)
 			}
 			return a
 		},
-		held: func(p V) bool { return w.at[p] == rowU },
+		held: w.rowAt,
 	}
 	region := walk.region
 	w.region = region
-	resU := make([]bool, len(w.f.Results))
+	resU := make([]int, len(w.f.Results))
 	for j, ty := range w.f.Results {
-		resU[j] = w.isU(ty) || ty == "u64"
+		resU[j] = rowOf(w.isU(ty) || ty == "u64")
 	}
 	region(w.f.Body, resU)
 }
@@ -564,6 +568,12 @@ func (w *words) stmt(s *Stmt) {
 			}
 			ty := p.Args[j]
 			switch {
+			case s.Name == rowConv[[2]int{rowS, rowZ}] && w.at[a] == rowU && w.has(rowConv[[2]int{rowU, rowZ}]) && !PlantWidenedFromOneWord:
+				// AN INCLUSION IS FROM THE WORD THE VALUE IS HELD IN: the rung widened a value the tests around it put in the signed word, and the tests it computes exactly no longer
+				// say so to this pass, which holds it in the unsigned one (guards-2026-12-13)
+				s.Name = rowConv[[2]int{rowU, rowZ}]
+			case s.Name == "decimal" && w.at[a] == rowU && w.tg.DecimalAtU() != "" && !PlantDecimalOneWord:
+				// rendering is ℤ's at every sort (ADR 0095), the unsigned word's its own (ADR 0234)
 			case p.Kind == "stmt":
 				// a template statement's first argument is its value; a C
 				// function's are its arguments, a `void` one's too (ADR 0094),
@@ -606,7 +616,7 @@ func (w *words) stmt(s *Stmt) {
 			// A RULE'S BODY IS ITS TABLE'S ELEMENTS, as a store's value is (ADR
 			// 0083 item 5, ADR 0106): its yield is received by ρ of the table's
 			// element hull, the body's image, not by the table value itself
-			recv = []bool{w.elemU(s)}
+			recv = []int{rowOf(w.elemU(s))}
 		}
 		for _, sub := range s.Sub {
 			w.region(sub, recv)
@@ -625,7 +635,7 @@ func (w *words) stmt(s *Stmt) {
 	case s.Op == OLoop:
 		body := s.Sub[0]
 		for j, a := range s.Args {
-			if j < len(body.Params) {
+			if j < len(body.Params) && w.rowAt(body.Params[j]) != rowE {
 				s.Args[j] = received(w, a, body.Params[j], "a loop's initial value")
 			}
 		}
@@ -648,10 +658,10 @@ func (w *words) stmt(s *Stmt) {
 		// declared position is converted as anywhere, a host call's SIZE_T included (a release's VirtualFree in a λ had
 		// kept its int, W5, since λs at callbacks were built), and its yield is received by the claim's result
 		w.stmts = append(w.stmts, *s)
-		recv := []bool{false}
+		recv := []int{rowS}
 		if d, _, ok := w.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok {
 			if r, ok := w.declares(d.Result); ok {
-				recv = []bool{r == upper}
+				recv = []int{rowOf(r == upper)}
 			}
 		}
 		outer := w.loopParams
@@ -684,13 +694,31 @@ func (w *words) elemU(s *Stmt) bool {
 	return !holdsTables(w.tg, w.f, s.Res[0]) && x.hasEl && x.el.within(ep{}, u64Max) && !x.el.within(w.s, w.S)
 }
 
-func (w *words) recvOf(res []V) []bool {
-	out := make([]bool, len(res))
+func (w *words) recvOf(res []V) []int {
+	out := make([]int, len(res))
 	for j, v := range res {
-		out[j] = (w.at[v] == rowU)
+		out[j] = w.rowAt(v)
 	}
 	return out
 }
+
+// rowAt is v's row: the unsigned word, the signed one, or the double word, whose join takes a word of either as it is, the printer extending it by its type (ADR 0153): an
+// unsigned word yielded beside a signed one into a join E holds was converted to the signed word and refused (guards-2026-12-13). PlantDoubleJoinsWords.
+func (w *words) rowAt(v V) int {
+	if w.dbl == nil {
+		w.dbl = Doubles(w.f)
+	}
+	if w.dbl[v] && !PlantDoubleJoinsWords {
+		return rowE
+	}
+	return rowOf(w.at[v] == rowU)
+}
+
+// PlantWidenedFromOneWord widens a value of the unsigned word as the signed one's, and it is refused (TestGuardsOverTheIntegers).
+var PlantWidenedFromOneWord bool
+
+// PlantDoubleJoinsWords converts what a join of the double word's takes to the signed word (TestAJoinOfTwoWordsIsTheIntegers).
+var PlantDoubleJoinsWords bool
 
 // WordOps counts the unsigned word's operations and conversions in f, as the
 // note reports them: what the selection left.

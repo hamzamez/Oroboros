@@ -141,7 +141,11 @@ func TestACountKeptInAMapIsBounded(t *testing.T) {
 		"PlantMapReadFactLost": {&ir.PlantMapReadFactLost, "windows"},
 	} {
 		*f.plant = true
-		_, err := runOn(t, countInMap, f.target)
+		src := countInMap
+		if f.target == "windows" { // whose printing asks nothing of a count
+			src = byDigits(src)
+		}
+		_, err := runOn(t, src, f.target)
 		*f.plant = false
 		if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
 			t.Errorf("%s: the count should not be proven: %v", name, err)

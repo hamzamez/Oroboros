@@ -55,9 +55,10 @@ func TestARawRegionsZeroByteIsAtItsLayout(t *testing.T) {
 			}
 		}
 	}
-	ir.PlantW15Strict = true
+	// A table is asked at its final width since guards-2026-12-13, so a narrowed one is the fault that gives the final width up, and W11, which compares the two widths at the release, is off
+	ir.PlantW15Strict, ir.PlantLayoutRenumbered, ir.PlantReleaseWidthUnread = true, true, true
 	_, err = buildAndRunNoExec(t, string(src), "windows")
-	ir.PlantW15Strict = false
+	ir.PlantW15Strict, ir.PlantLayoutRenumbered, ir.PlantReleaseWidthUnread = false, false, false
 	if err == nil || !strings.Contains(err.Error(), "W15") {
 		t.Errorf("with W15 asking the exact width, a narrowed byte table should be reported, so the test reaches the rule; got %v", err)
 	}

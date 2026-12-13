@@ -148,6 +148,11 @@ module big/nat {
         }
     }
 
+    // and onto the unsigned word, where a is proven in [0, 2^64): its digit, or its two at 32 bits
+    fn unsigned(ml, a) {
+        if dbits == 64 { dig(a, 0) & dm } else { (dig(a, 0) & dm) + (dig(a, 1) & dm) * bq * 4 }
+    }
+
     // |a| against |b|: the size first, which the normal form makes decisive, then
     // the digits from the top
     fn mcmp(ml, a, b) {

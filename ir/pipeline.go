@@ -311,6 +311,18 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		PruneDecided(tg, f.Body)
 		leg = Decide(tg, f, checked)
 	}
+	// THE OPERATIONS THAT MAKE A TEXT ARE THEIR TERMS FIRST (stringbirths-2026-12-13): a ++ b, the numeral of a word, a scalar's text, ι's copy and a table's are each a table made and
+	// handed on as its String, with what they made on the way, so as terms each is a table of the function's, born here and released where it dies. Left to ι's turn, after the release
+	// pass, the buffer a numeral was written in and the text itself were no one's, and a program that printed kept both for every line.
+	for n := 1; n > 0 && Textual(tg) && !PlantTextsAfterRelease; {
+		var err error
+		if n, err = realizeOnly(tg, f, textMakers); err != nil {
+			return nil, fmt.Errorf("%s: %v", name, err)
+		}
+		if n > 0 {
+			leg = Decide(tg, f, checked)
+		}
+	}
 	// A TABLE'S STORAGE AS AN OPERATION (ADR 0092), before ι substitutes the
 	// allocator's term into it; and again for the tables a substituted term
 	// makes (a crash's newline), until none is left: the allocator's own term

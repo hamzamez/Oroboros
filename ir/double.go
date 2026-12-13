@@ -243,6 +243,10 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			if s.Op == ODiv && len(s.Res) == 1 && inU(s.Res[0]) {
 				quot[[2]V{s.Args[0], s.Args[1]}] = true
 			}
+			// a remainder whose quotient is asked by nothing: the lemma itself says the quotient is a digit
+			if s.Op == ORem && len(s.Args) == 2 && twoByOne && cand[s.Args[0]] && !quot[[2]V{s.Args[0], s.Args[1]}] && digitQuotient(tg, f, fs, s) {
+				quot[[2]V{s.Args[0], s.Args[1]}] = true
+			}
 		}
 	})
 	byWord := func(s *Stmt) bool {

@@ -984,9 +984,10 @@ point too, found eleven, four fixed:
 111. **A map read with a key of any size is refused.** `lookup(k ∈ Int)` over `map { 1 : 10, …
      }` is refused as *an operand of read is held in arbitrary precision*: the key is a
      `*big.Int` since ADR 0147, and a map's keys are words. Its answer is known, `'none` for a key
-     outside the word, which no map holds, so the refusal is of a correct program. Not fixed: the
-     read needs a branch on the key's fit, `k ∈ S ? m[ρ(k)] : 'none`, written by the rung pass.
-     Chapter 15's `lookup` takes `k ∈ 0..1000` and says so.
+     outside the word, which no map holds, so the refusal is of a correct program. **Fixed**
+     (2026-12-13, guards-2026-12-13, ADR 0234 item 8): the read is the key's test and the read of
+     what the test shows a word, `k ∈ S ? m[ρ(k)] : 'none`. Chapter 15's `lookup` takes
+     `k ∈ 0..1000` and says so, which it may stop doing.
 112. **`-checked` traps on windows what the other targets compute.** The tour's `grow.oro`, 3
      squared seven times and printed, prints 3¹²⁸ on Go, JavaScript and the JVM under `-checked`
      and stops on windows: there the unproven product is marked a trap before the rung, which on

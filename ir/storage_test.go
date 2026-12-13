@@ -59,12 +59,13 @@ func TestATablesStorageIsItsLayout(t *testing.T) {
 	}
 
 	// THE PLANTED FAULT: every table one byte an element.
-	PlantStorageFault = true
-	defer func() { PlantStorageFault = false }()
+	// The release's checker refuses it first, the widths asked at and given back at two (TestAFileReadIsReleasedByItsOwnLayout), so it is off here.
+	PlantStorageFault, PlantReleaseWidthUnread = true, true
+	defer func() { PlantStorageFault, PlantReleaseWidthUnread = false, false }()
 	if got := widths("export fn f(n ∈ 1..100) (Int) { var t := array { 0 : _ ∈ 0..n-1 }; t[0] := n * 1000; t[n - 1] }"); len(got) == 1 && got[0] == 4 {
 		t.Error("with every table one byte an element the integer table's width should be wrong, so the test reaches the pass")
 	}
-	PlantStorageFault = false
+	PlantStorageFault, PlantReleaseWidthUnread = false, false
 	// AND THE SECOND PLANTED FAULT, the width taken before Theorem D′'s classes:
 	// the table of bytes is allocated 8 bytes an element again
 	PlantStorageWidthIRA = true

@@ -41,7 +41,22 @@ import (
 // statement takes the checked form, inlined when it is a term. It reports how
 // many it substituted; the decision is to be taken again, which decides the
 // instances' word arithmetic under the site's facts.
-func RealizeOps(tg *emit.Target, f *Func) (int, error) {
+func RealizeOps(tg *emit.Target, f *Func) (int, error) { return realizeOnly(tg, f, nil) }
+
+// textMakers are the language's operations that answer a text, or the table it is, on a layer where a text is a table (ADR 0117).
+var textMakers = map[string]bool{"concat": true, "decimal": true, "string-of": true, "ascii": true, "utf8-decode": true, "utf8-encode": true}
+
+// Textual says the target's texts are tables of its own, whose operations are terms it states.
+func Textual(tg *emit.Target) bool {
+	names, _, ok := tg.RealizedNames("concat")
+	return ok && tg.IsDefinition(names[0])
+}
+
+// PlantTextsAfterRelease substitutes the texts' terms with the others, after the release pass (TestATextMadeIsReleased).
+var PlantTextsAfterRelease bool
+
+// realizeOnly is RealizeOps of the operations only names, or of every one.
+func realizeOnly(tg *emit.Target, f *Func, only map[string]bool) (int, error) {
 	if !tg.States() {
 		return realizeSpelled(tg, f)
 	}
@@ -71,7 +86,7 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if readsDouble(s) {
+			if readsDouble(s) || only != nil && !(s.Op == OCall && only[s.Name]) {
 				continue
 			}
 			// A LANGUAGE NAME THAT IS A CALL (`abandon`, `trap-if`, a fit) realized by
@@ -84,6 +99,8 @@ func RealizeOps(tg *emit.Target, f *Func) (int, error) {
 				if names, checked, ok := tg.RealizedNames(s.Name); ok {
 					if checked != "" && emit.IsBigOp(s.Name) && tg.IsDefinition(checked) && !PlantCallCheckUnread {
 						plan[s] = checked
+					} else if u := tg.DecimalAtU(); u != "" && s.Name == "decimal" && tg.ValueType(f.Types[s.Args[0]]) == core.U64Type {
+						plan[s] = u // rendering at the unsigned word
 					} else if tg.IsDefinition(names[0]) {
 						plan[s] = names[0]
 					}

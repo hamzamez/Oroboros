@@ -23,6 +23,27 @@ use windows/handleapi
 use windows/processenv
 use win/print
 
+// a number written digit by digit, each on a word, as windows' print_int was until ADR 0234: what reads a word as one
+fn show(n ∈ Int) {
+    case {
+        n < -9223372036854775808 -> ignore(print.print_str(decimal(n)))
+        n > 9223372036854775807 && n / 2 > 9223372036854775807 -> ignore(print.print_str(decimal(n)))
+        n < -9223372036854775807 -> ignore(print.print_str("-9223372036854775808"))
+        else -> {
+            (b, start) = {
+                var b := array { 48 : _ ∈ 0..21 }
+                loop m = if n < 0 { 0 - n } else { n }, k = 0, p = 20 {
+                    k > 19 && m > 0 -> (b, 0 - 1)
+                    k > 19 && n < 0 -> { b[p] := 45; (b, p) }
+                    k > 19 -> (b, p + 1)
+                    else -> { b[21 - k] := 48 + m % 10; again(m / 10, k + 1, if m > 0 { 20 - k } else { p }) }
+                }
+            }
+            if start < 0 || start > 21 { abandon("more than 20 digits") } else { ignore(print.print_str(ascii(b, start, 22 - start))) }
+        }
+    }
+}
+
 cap = 16
 text = "one\nthree\neleven-long\n1\nnine-long\n10-is-here\nend\nseven-7\nrest"
 
@@ -43,7 +64,7 @@ fn lines(out ∈ winnt.HANDLE, b, n ∈ 0..cap) {
     loop i = 0, from = 0 {
         i >= n -> from
         b[i] == 10 -> {
-            ignore(print.print_int(from))
+            show(from)
             again(i + 1, i + 1)
         }
         else -> again(i + 1, from)
@@ -77,8 +98,8 @@ export fn main() {
             n = read_all(h, out)
             ignore(handleapi.CloseHandle(h))
             ignore(fileapi.DeleteFileA("oro-tail.tmp"))
-            print.print_int(n)
+            show(n)
         }
-        'none -> print.print_int(0 - 1)
+        'none -> show(0 - 1)
     }
 }

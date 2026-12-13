@@ -1086,7 +1086,7 @@ func (a *intervals) stmt(s *Stmt) {
 				}
 			}
 			switch s.Name {
-			case "big-of", "big-word", "big-of-u64":
+			case "big-of", "big-word", "big-unsigned", "big-of-u64":
 				// the inclusion ι : S ↪ ℤ and its retraction r on S: each the
 				// identity on the integer, so the result's fact is the
 				// argument's (ADR 0079 item 4; r is placed only where that
@@ -2757,6 +2757,11 @@ func (a *intervals) numeralQuotient(t, d V) (ep, bool) {
 			pi, isPi = a.piRel[u]
 		}
 		below := isPi && a.pl(a.unconv(pi.Other)) == a.pl(dd) && pi.Rel == "lt"
+		// or u IS A REMAINDER BY d, below it by Euclid's theorem: the long division's step, (r·C + w) / d at r = x % d, with no test to say so (u128lang-2026-12-13)
+		if r := a.def[a.pl(u)]; r != nil && len(r.Args) == 2 && !PlantQuotientRemainderUnread && !PlantQuotientWordOnly {
+			rem := r.Op == ORem || r.Op == OMod || r.Op == OCall && r.Name == "u64%"
+			below = below || rem && a.pl(a.unconv(r.Args[1])) == a.pl(dd)
+		}
 		if below || PlantQuotientUnasked {
 			return top, true
 		}
@@ -2774,6 +2779,9 @@ func (a *intervals) isAdd(d *Stmt) bool {
 func (a *intervals) isMul(d *Stmt) bool {
 	return d.Op == OMul || !PlantQuotientWordOnly && d.Op == OCall && d.Name == "u64*"
 }
+
+// PlantQuotientRemainderUnread asks a test of a top digit that is a remainder by the divisor (TestALongDivisionsStepIsADigit).
+var PlantQuotientRemainderUnread bool
 
 // PlantQuotientNoCompose reads the lemma on a product and a sum alone, as before: the double word's 2-by-1 division by a
 // run-time word, ((h << 64) | l) / w under h < w, is undecided (TestTheDoubleWordsTheoryIsTheIntegers).
@@ -2810,6 +2818,10 @@ func (a *intervals) scaled(m V) (V, *big.Int, bool) {
 				return u, new(big.Int).Mul(big.NewInt(c), c2), true
 			}
 			return d.Args[k], big.NewInt(c), true
+		}
+		// a constant past the word, `2^64`, is a sum of its digits on the IR: one integer, by its fact
+		if x := a.fs[d.Args[1-k]].v; x.finite() && !x.bot && x.lo == x.hi && x.lo.sign() > 0 && !PlantQuotientRemainderUnread {
+			return d.Args[k], x.lo.big(), true
 		}
 	}
 	return 0, nil, false

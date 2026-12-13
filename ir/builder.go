@@ -266,6 +266,12 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if RecombineYields(tg, f, sig) {
 		leg = Decide(tg, f, checked)
 	}
+	if testKeys(tg, f) {
+		leg = Decide(tg, f, checked)
+	}
+	if decideGuards(tg, f) {
+		leg = Decide(tg, f, checked)
+	}
 	if d, rep := exactDemand(tg, f, sig); len(d) > 0 {
 		f.exactDemand = d
 		if !plan.Holds() {

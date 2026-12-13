@@ -100,7 +100,8 @@ var natSigs = map[string]struct {
 	"bmod": {[]string{"array int", "array int"}, "array int", false},
 	// r : ℤ ⇀ S onto the signed word, the partial inverse of `of`, called only
 	// where the value is proven in S (ADR 0079 item 4)
-	"word": {[]string{"array int"}, "int", false},
+	"word":     {[]string{"array int"}, "int", false},
+	"unsigned": {[]string{"array int"}, "u64", false},
 }
 
 // LimbShape reports how the limb rung takes a host-shaped bignum operation:

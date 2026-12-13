@@ -158,6 +158,12 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			switch s.Name {
 			case "big-of", "big-of-u64":
 				widenings = append(widenings, s)
+			case "big-unsigned":
+				if nat {
+					plan[s] = use{"unsigned", s.Args}
+				} else {
+					err = fmt.Errorf("%w: a value above the word brought back into it, from fixed limbs", ErrNoLimbForm)
+				}
 			case "big-word":
 				// r onto the word (ADR 0079 item 4): K(ℕ*)'s one digit and its
 				// sign; fixed limbs, whose word the instance does not know,

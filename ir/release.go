@@ -216,6 +216,14 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 					c.alias[pi.V] = root(pi.Of)
 				}
 			}
+			// and so is a text's name for its table (llvm/str.text): made in an arm and yielded there, a numeral was two arms' escapes
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				if s.Op == OCall && len(s.Args) == 1 && len(s.Res) == 1 && identityCoercion(tg.Prims[s.Name]) && c.table(root(s.Args[0])) &&
+					!PlantStringEscapes && !PlantCoercionLate && !(PlantCoercionBorrows && !c.w11) {
+					c.alias[s.Res[0]] = root(s.Args[0])
+				}
+			}
 		})
 	}
 	var walk func(r *Region)
@@ -1424,6 +1432,58 @@ func sortedVs(vs []V) []V {
 // PlantW11MovedUnread has W11 take a value as owned whatever is done with it after it is moved (TestWhatIsMovedIsNoLongerOurs).
 var PlantW11MovedUnread bool
 
+// PlantReleaseWidthUnread compares no widths (TestAFileReadIsReleasedByItsOwnLayout).
+var PlantReleaseWidthUnread bool
+
+// sameWidths is whether each release's width is that of every birth that may reach it.
+func sameWidths(c *relCtx, f *Func, relOf map[loc]V) error {
+	def := map[V]*Stmt{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				def[v] = &r.Stmts[i]
+			}
+		}
+	})
+	konst := func(v V) (int64, bool) {
+		if d := def[v]; d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt {
+			return d.Lit.Int, true
+		}
+		return 0, false
+	}
+	for at, root := range relOf {
+		w, ok := konst(at.r.Stmts[at.i].Args[2])
+		if !ok {
+			continue
+		}
+		seen := map[V]bool{}
+		var walk func(v V) error
+		walk = func(v V) error {
+			if seen[v] {
+				return nil
+			}
+			seen[v] = true
+			if d := def[v]; c.births[v] && d != nil && len(d.Store) == 1 {
+				if p := def[d.Store[0]]; p != nil && p.Op == OCall && len(p.Args) > 1 {
+					if a, ok := konst(p.Args[len(p.Args)-1]); ok && a != w {
+						return fmt.Errorf("W11: table %%%d is asked at %d bytes an element and given back at %d", v, a, w)
+					}
+				}
+			}
+			for _, s := range c.edges[v] {
+				if err := walk(c.rootOf(s)); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+		if err := walk(root); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // CheckReleases is W11 (ir.md §3), re-derived from the IR alone, apart from
 // the pass: every release frees a table that is owned, moved nowhere, used by
 // nothing after the release, released once on every path, and released in the
@@ -1464,6 +1524,11 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 	walk(f.Body)
 	if len(errs) > 0 {
 		return fmt.Errorf("%s", errs[0])
+	}
+	// A TABLE IS GIVEN BACK AT THE WIDTH IT WAS ASKED AT: the allocator chooses between the heap and whole pages by n·w, and so does the release, so two widths are two allocators.
+	// Asked at 8 bytes an element and given back at 1, a text of 8,191 bytes was VirtualAlloc's and HeapFree's, and the process faulted after its last line (guards-2026-12-13).
+	if err := sameWidths(c, f, relOf); err != nil && !PlantReleaseWidthUnread {
+		return err
 	}
 	// owned, re-derived: a birth, or an edge target every source of which is
 	// owned and moved in once, with nothing after the move and no loop between.
@@ -1638,6 +1703,9 @@ var PlantW11EscapeUnread bool
 // PlantStringEscapes reads a coercion between a table and its String as an escape, as before containment-research: no
 // string made at run time is released.
 var PlantStringEscapes bool
+
+// PlantCoercionLate reads a text's name for its table when its statement is met, after the choice that yields it (TestATextMadeIsReleased).
+var PlantCoercionLate bool
 
 // PlantAddressBorrows reads `ptrtoint`'s argument as borrowed: a map's key is released under the map that holds its
 // address, and W11 refuses it.

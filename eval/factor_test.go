@@ -90,6 +90,7 @@ func TestTheSecondStagingDecidesNothing(t *testing.T) {
 		byKept    bool // the fault inlines a definition, where the others make the program fall back
 	}{{"its claims owed", "../examples/map/twosum.oro", &eval.PlantFactoredClaimsOwed, true},
 		{"its operations decided anew", "../examples/io/jsonfmt.oro", &ir.PlantFactoredOpsUnheld, false},
+		{"its operations taken exactly", "../examples/io/jsonfmt.oro", &ir.PlantHeldTakenExactly, false},
 		{"its calls' sets owed", "../examples/callbacks/horner.oro", &ir.PlantFactoredCallsOwed, false}} {
 		src := read(c.src)
 		n, back, code, err := factored(t, src)
@@ -134,21 +135,22 @@ export fn main() {
 }
 
 // P4's NET (ADR 0102): a definition whose passes refuse at its hull is inlined, and the program is compiled as before; the
-// planted fault takes the refusal for the program's. tokenize's `tokens` holds its count in ℤ at its hull.
+// planted fault takes the refusal for the program's. once's `twice` answers a count its callers read as a numeral, at its hull.
+// (tokenize's `tokens` was the witness until a test took its count down into the word, ADR 0234.)
 func TestAKeptDefinitionThatRefusesIsInlined(t *testing.T) {
-	src, err := os.ReadFile("../examples/json/tokenize.oro")
+	src, err := os.ReadFile("../examples/callbacks/once.oro")
 	if err != nil {
 		t.Fatal(err)
 	}
 	if _, _, _, err := factored(t, string(src)); err != nil {
-		t.Fatalf("tokenize: %v", err)
+		t.Fatalf("once: %v", err)
 	}
 	// the size dial's second compile (Compile's general) would hide the verdict: it is the first compile's here
 	eval.PlantShapeNetOff, eval.PlantGeneralVerdict = true, true
 	_, _, _, err = factored(t, string(src))
 	eval.PlantShapeNetOff, eval.PlantGeneralVerdict = false, false
 	if err == nil {
-		t.Errorf("a kept definition's refusal taken for the program's: tokenize compiled")
+		t.Errorf("a kept definition's refusal taken for the program's: once compiled")
 	}
 }
 

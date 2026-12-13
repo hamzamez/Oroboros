@@ -129,6 +129,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 		eraseTheIf(f, g.erasable, true) // a claim inside the word stays (below)
 		return 0, nil
 	}
+	g.takeDown()
 	g.uses = useCounts(f)
 	g.rewrite(sig)
 	if g.err != nil {
@@ -179,6 +180,10 @@ type bigs struct {
 	b, dem map[V]bool // B, and the demanded values; keyed by root
 	// widenAtCall: a host's parameter in the rung takes an argument here, a widening the rewrite makes whatever is held exactly
 	widenAtCall bool
+	// lits are the closed constants, by their numbers
+	lits map[V]*big.Int
+	// below are the names a guard gave a value inside the word, each with the value (narrows)
+	below map[V]V
 	// resDem are the yields a result declared `Int` demanded, and nothing else
 	resDem []V
 	// exact are the values that can be held exactly (anyExactable), once
@@ -336,12 +341,14 @@ func (g *bigs) bigType(ty string) bool {
 }
 
 // integer reports a value of the integer sort.
-func (g *bigs) integer(v V) bool {
-	if v < 0 || int(v) >= len(g.f.Types) {
+func (g *bigs) integer(v V) bool { return holdsAnInteger(g.tg, g.f, v) }
+
+func holdsAnInteger(tg *emit.Target, f *Func, v V) bool {
+	if v < 0 || int(v) >= len(f.Types) {
 		return false
 	}
-	ty := g.f.Types[v]
-	switch g.tg.ValueType(ty) {
+	ty := f.Types[v]
+	switch tg.ValueType(ty) {
 	case "int", core.U64Type, core.BigType:
 		return true
 	}
@@ -466,12 +473,18 @@ func (g *bigs) collect(sig *core.Sig) {
 		}
 	}
 	g.tables = tableClasses(g.tg, f, sig)
+	g.below = map[V]V{}
 	g.hull = map[V]fact{}
 	consts := map[V]*big.Int{}
+	g.lits = consts
 	constB := map[V]*Stmt{} // the closed constant terms the rule below holds exactly
 	def := map[V]*Stmt{}
 	f.Walk(func(r *Region) {
 		for _, pi := range r.Pis {
+			if narrows(g.tg, f, g.fs, pi) {
+				g.below[pi.V] = pi.Of
+				continue
+			}
 			g.root[pi.V] = pi.Of
 		}
 		for i := range r.Stmts {
@@ -562,7 +575,8 @@ func (g *bigs) collect(sig *core.Sig) {
 				// (a dead arm's π is ⊥, inside S: windows' print_int sends a
 				// value of U to its field, its `decimal` arms dead for it, and
 				// the dead arm asks for no rung, holdsWide)
-				if s.Name == "decimal" && len(s.Args) == 1 && !g.fits(s.Args[0]) {
+				// and a value of U is rendered by the target's rendering of one, where it has one (ADR 0234)
+				if s.Name == "decimal" && len(s.Args) == 1 && !g.fits(s.Args[0]) && !(g.fs[s.Args[0]].v.within(ep{}, u64Max) && g.tg.DecimalAtU() != "" && !PlantDecimalOneWord) {
 					g.dem[s.Args[0]] = true
 				}
 				for j, v := range s.Res {
@@ -791,6 +805,99 @@ func (g *bigs) solve() {
 	sys.solve()
 }
 
+// A TEST NARROWS HOW A VALUE IS HELD (ADR 0234). ρ of a value is its proven fact's, and a guard's arm proves another: where x is past the word and the arm's own fact of it is
+// inside, the name the arm has for it (its π) is ρ of that fact, a word, and the retraction r : ℤ ⇀ S that takes it down stands at the arm's head, its premise the guard. So
+// an operation on it is the word's, where one operand held exactly had made each operation after it exact: windows' print_int tested that a number fits a word and then made its
+// twenty digits by numerals, 6,800 lines of them for each kind of number it was given. What is wanted exactly there is the value itself, nothing converted back.
+//
+// So a narrowed name is also where exactness stops going backward (tainted): a table's index is a word, and the index is the name, whatever holds the value it was tested of.
+func narrows(tg *emit.Target, f *Func, fs []fact, pi Pi) bool {
+	if PlantGuardKeepsRow || pi.Len || pi.V < 0 || pi.Of < 0 || int(pi.V) >= len(fs) || int(pi.Of) >= len(fs) || !holdsAnInteger(tg, f, pi.V) || !holdsAnInteger(tg, f, pi.Of) {
+		return false
+	}
+	_, ok := tg.Prims["big-word"]
+	in := func(v V) bool { return fs[v].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) }
+	return (ok || !tg.HasBig()) && !fs[pi.V].v.bot && in(pi.V) && !in(pi.Of)
+}
+
+// PlantGuardKeepsRow keeps a value's row in an arm that has proven it a word's (TestATestNarrowsHowAValueIsHeld).
+var PlantGuardKeepsRow bool
+
+// takeDown writes each narrowed name's retraction at its arm's head, where the value is held exactly.
+func (g *bigs) takeDown() {
+	// a name nothing but a fact reads is the value's: taken down, it was a statement in the middle of `a && b`
+	read := map[V]bool{}
+	chain := map[V]V{}
+	g.f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			chain[pi.V] = pi.Of
+		}
+		for i := range r.Stmts {
+			for _, a := range r.Stmts[i].Args {
+				read[a] = true
+			}
+			for _, a := range r.Stmts[i].Store {
+				read[a] = true
+			}
+		}
+		for _, a := range r.Args {
+			read[a] = true
+		}
+	})
+	for v := range chain {
+		for w := v; read[v]; {
+			of, ok := chain[w]
+			if !ok {
+				break
+			}
+			read[of] = true
+			w = of
+		}
+	}
+	for v, of := range g.below {
+		if !read[v] && g.isB(of) {
+			g.root[v] = of
+			delete(g.below, v)
+		}
+	}
+	g.f.Walk(func(r *Region) {
+		var pre []Stmt
+		here := map[V]V{} // the names this arm takes down
+		out := r.Pis[:0]
+		for _, pi := range r.Pis {
+			of, ok := g.below[pi.V]
+			if !ok || !g.isB(of) {
+				if ok {
+					delete(g.below, pi.V) // a word already
+				}
+				// a name of the same arm is of the value, where what it is of or compared with stands now below the arm's names
+				if w, down := here[pi.Other]; down {
+					pi.Other = w
+				}
+				if _, down := g.below[g.r(pi.V)]; down && g.bigType(g.f.Types[pi.V]) {
+					g.f.Types[pi.V] = "int" // a further name of one taken down, whose set was its source's
+				}
+				if _, down := here[pi.Of]; down {
+					pre = append(pre, Stmt{Op: OThe, Name: backName, Type: wordType(g.fs[pi.V].v), Args: []V{pi.Of}, Res: []V{pi.V}})
+					continue
+				}
+				out = append(out, pi)
+				continue
+			}
+			here[pi.V] = of
+			g.f.Types[pi.V] = "int"
+			g.stmts = nil
+			g.back(of, pi.V, g.fs[pi.V].v) // the arm's own fact of it
+			pre = append(pre, g.stmts...)
+			g.stmts = nil
+		}
+		r.Pis = out
+		if len(pre) > 0 {
+			r.Stmts = append(pre, r.Stmts...)
+		}
+	})
+}
+
 // anyExactable reports some input that can be held exactly: one already in B,
 // a language operation's result, or a join one of whose inputs is, the least
 // fixed point over the joins.
@@ -804,6 +911,13 @@ func (g *bigs) anyExactable(in []V, promotable map[V]bool) bool {
 		}
 		for _, s := range g.bitops {
 			g.exact[g.r(s.Res[0])] = true
+		}
+		if !PlantConstantNoSupplyToAJoin {
+			for v := range g.lits { // a constant past the signed word is spelled exactly (widen)
+				if !g.fits(v) {
+					g.exact[g.r(v)] = true
+				}
+			}
 		}
 		for grew := true; grew; {
 			grew = false
@@ -827,6 +941,9 @@ func (g *bigs) anyExactable(in []V, promotable map[V]bool) bool {
 	}
 	return false
 }
+
+// PlantConstantNoSupplyToAJoin holds no join exactly for a constant of it: `if c { -5 } else { 2^53 + 1 }` is refused on the browser (TestGuardsOverTheIntegers).
+var PlantConstantNoSupplyToAJoin bool
 
 // PlantJoinOfHostsExact takes a demanded join of host results exact, as
 // before: examples/native/sieve-js is then refused on JavaScript
@@ -868,7 +985,7 @@ func (g *bigs) bit(s *Stmt) {
 		g.fs[t] = g.fs[v]
 		op.Res = []V{t}
 		g.stmts = append(g.stmts, op)
-		g.back(t, v)
+		g.back(t, v, g.fs[t].v)
 		return
 	}
 	g.f.Types[v] = core.BigType
@@ -976,7 +1093,7 @@ func (g *bigs) admits(v V, r int, s *Stmt) bool {
 
 func (g *bigs) up(v V, where string) V   { return g.widen(v, where) }
 func (g *bigs) down(v V, where string) V { return g.word(v, where) }
-func (g *bigs) downInto(q, res V)        { g.back(q, res) }
+func (g *bigs) downInto(q, res V)        { g.back(q, res, g.fs[q].v) }
 func (g *bigs) upperRow() intRow         { return intRows[rowZ] }
 
 func (g *bigs) call(s *Stmt, name string, args []V) {
@@ -1001,6 +1118,9 @@ func (g *bigs) call(s *Stmt, name string, args []V) {
 		Stmt{Op: OCall, Name: g.fit, Args: []V{t, k}, Res: []V{v}})
 }
 
+// PlantRemainderUnsaid says nothing of an exact value's remainder by a word (TestGuardsOverTheIntegers).
+var PlantRemainderUnsaid bool
+
 // asConstant: A CLOSED TERM HELD EXACTLY IS ITS CONSTANT (ADR 0157): an operation whose fact is one integer is that integer,
 // the host's own constant, not an operation computed where it is read (a point of U on a target with an unsigned word or a
 // pair is a word's constant, held as the unsigned word or the pair hold it)
@@ -1020,7 +1140,17 @@ func (g *bigs) asConstant(s *Stmt) bool {
 func (g *bigs) lowerRing(s *Stmt) {
 	if s.Op == ORem && len(s.Args) == 2 && g.isB(s.Args[0]) && langOp(s) {
 		g.ops++
-		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: s.Res, Src: s.Src})
+		// a word computed of a value held exactly, with what was proven of it said beside it, as the retraction says it (back): (m - m) % 2^32 is 0 by a relation of m to itself, and
+		// after the rung any remainder
+		x := g.fs[s.Res[0]].v
+		ty := wordType(x)
+		if ty == "" || PlantRemainderUnsaid {
+			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: s.Res, Src: s.Src})
+			return
+		}
+		w := g.fresh("int")
+		g.fs[w] = fact{v: x}
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: []V{w}, Src: s.Src}, Stmt{Op: OThe, Name: backName, Type: ty, Args: []V{w}, Res: s.Res})
 		return
 	}
 	for k, a := range s.Args {
@@ -1056,6 +1186,9 @@ func (g *bigs) widen(v V, where string) V {
 	// declared `big`) needs no inclusion
 	if v < 0 || g.isB(v) || !g.integer(v) || g.bigType(g.f.Types[v]) {
 		return v
+	}
+	if of, ok := g.below[g.r(v)]; ok && !PlantGuardKeepsRow { // a guard's name of a value held exactly: that value
+		return of
 	}
 	if !g.fits(v) && g.err == nil && !PlantConstantNotSpined {
 		// A CONSTANT PAST THE WORD is a value, not an operation: c, exact in
@@ -1160,14 +1293,14 @@ func wordType(x iv) string {
 // back is r : ℤ ⇀ S at v, the identity on S, with the FACT that placed it stated
 // on the word: proven before the rung was chosen, and lost by an analysis of the
 // call after it (the numeral's remainder is a library's function on windows).
-func (g *bigs) back(v, out V) {
-	ty := wordType(g.fs[v].v)
+func (g *bigs) back(v, out V, x iv) {
+	ty := wordType(x)
 	if ty == "" || PlantRungOpaque {
 		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowZ, rowS}], Args: []V{v}, Res: []V{out}})
 		return
 	}
 	w := g.fresh("int")
-	g.fs[w] = fact{v: g.fs[v].v}
+	g.fs[w] = fact{v: x}
 	g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowZ, rowS}], Args: []V{v}, Res: []V{w}},
 		Stmt{Op: OThe, Name: backName, Type: ty, Args: []V{w}, Res: []V{out}})
 }
@@ -1188,13 +1321,29 @@ func (g *bigs) word(v V, where string) V {
 		if _, ok := g.tg.Prims["big-word"]; ok || !g.tg.HasBig() {
 			out := g.fresh("int")
 			g.fs[out] = fact{v: g.fs[v].v} // r is the identity on S
-			g.back(v, out)
+			g.back(v, out, g.fs[v].v)
+			return out
+		}
+	}
+	// AND INTO THE UNSIGNED WORD, ℤ ⇀ U, where the fact is inside it and the target has one: what reads the word asks whether it may be that one (the words pass, by its facts)
+	if g.fs[v].v.within(ep{}, u64Max) && g.tg.Word.Unsigned && !PlantNoRetractionOntoU && !PlantNarrowRefused {
+		n := rowConv[[2]int{rowZ, rowU}]
+		if _, ok := g.tg.Prims[n]; ok || !g.tg.HasBig() {
+			out := g.fresh("u64")
+			g.fs[out] = fact{v: g.fs[v].v}
+			w := g.fresh("u64")
+			g.fs[w] = fact{v: g.fs[v].v}
+			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: n, Args: []V{v}, Res: []V{w}},
+				Stmt{Op: OThe, Name: backName, Type: "int " + g.fs[v].v.lo.big().String() + " " + g.fs[v].v.hi.big().String(), Args: []V{w}, Res: []V{out}})
 			return out
 		}
 	}
 	g.refuseWord(v, where)
 	return v
 }
+
+// PlantNoRetractionOntoU refuses a value of ℤ proven in the unsigned word where one is wanted (TestAnExactValueComesBackIntoTheUnsignedWord).
+var PlantNoRetractionOntoU bool
 
 // PlantNarrowRefused refuses every value of B at a word position, its fact
 // unread, as before (TestAValueProvenInTheWordComesBackIntoIt).
@@ -1243,7 +1392,7 @@ func (g *bigs) rewrite(sig *core.Sig) {
 			f.Types[p] = core.BigType
 		}
 	}
-	recv := make([]bool, len(f.Results))
+	recv := make([]int, len(f.Results))
 	for j := range f.Results {
 		big := g.bigType(f.Results[j])
 		if sig != nil {
@@ -1278,7 +1427,9 @@ func (g *bigs) rewrite(sig *core.Sig) {
 				f.Results[j] = "array " + core.BigType
 			}
 		}
-		recv[j] = big
+		if big {
+			recv[j] = rowZ
+		}
 	}
 	g.region(f.Body, recv)
 	g.typeTables()
@@ -1286,7 +1437,7 @@ func (g *bigs) rewrite(sig *core.Sig) {
 
 // region rebuilds a region; recv is, for each value its yields or breaks
 // hand over, whether the receiver holds it exactly (nil: a word receiver).
-func (g *bigs) region(r *Region, recv []bool) {
+func (g *bigs) region(r *Region, recv []int) {
 	walk := &rowWalk{stmts: &g.stmts, loops: &g.loopParams, stmt: g.stmt,
 		pi: func(v V) {
 			if g.isB(v) {
@@ -1294,22 +1445,30 @@ func (g *bigs) region(r *Region, recv []bool) {
 			}
 		},
 		// a value leaving is widened where its receiver is exact, taken back into the word where not (a refusal if it cannot be)
-		exit: func(a V, recv []bool, j int, what string) V {
-			if j < len(recv) && recv[j] {
+		exit: func(a V, recv []int, j int, what string) V {
+			if j < len(recv) && recv[j] == rowZ {
 				return g.widen(a, what)
 			}
 			return g.word(a, what)
 		},
-		held: g.isB,
+		held: g.rowAt,
 	}
 	walk.region(r, recv)
 }
 
-func (g *bigs) recvOf(res []V) []bool {
-	out := make([]bool, len(res))
+// rowAt is v's row as the rung has it: ℤ's, or the word's.
+func (g *bigs) rowAt(v V) int {
+	if g.isB(v) {
+		return rowZ
+	}
+	return rowS
+}
+
+func (g *bigs) recvOf(res []V) []int {
+	out := make([]int, len(res))
 	for j, v := range res {
-		out[j] = g.isB(v)
-		if out[j] {
+		out[j] = g.rowAt(v)
+		if out[j] == rowZ {
 			g.f.Types[v] = core.BigType
 		}
 	}
@@ -1379,6 +1538,10 @@ func (g *bigs) stmt(s *Stmt) {
 			// AND ON A HOST WITH ONE, a value its facts keep in the word is
 			// rendered by the host's own integer formatting, `decimal-word`
 			// (integers-boundary §3): no widening paid to print a word
+			if s.Name == "decimal" && !g.isB(a) && g.integer(a) && !PlantDecimalAlwaysBig && !PlantDecimalOneWord && !g.fits(a) && g.fs[a].v.within(ep{}, u64Max) && g.tg.DecimalAtU() != "" {
+				s.Name = g.tg.DecimalAtU() // the unsigned word's, the words pass holding its argument there
+				continue
+			}
 			if s.Name == "decimal" && !g.isB(a) && g.integer(a) && g.tg.ValueType(g.f.Types[a]) == "int" && !PlantDecimalAlwaysBig {
 				if n, ok := decimalWord(g.tg); ok {
 					s.Name = n
@@ -1484,7 +1647,7 @@ func (g *bigs) tableStmt(s *Stmt) {
 			s.Args[k] = g.word(a, "a table's size")
 		}
 		g.stmts = append(g.stmts, *s)
-		g.region(s.Sub[0], []bool{true})
+		g.region(s.Sub[0], []int{rowZ})
 		return
 	}
 	g.stmts = append(g.stmts, *s)
@@ -1638,6 +1801,9 @@ func decimalWord(tg *emit.Target) (string, bool) {
 	}
 	return "", false
 }
+
+// PlantDecimalOneWord renders a value of the unsigned word as any past the signed one is (TestAnUnsignedWordIsRendered).
+var PlantDecimalOneWord bool
 
 // spine is the constant c held exactly, Horner's form over 10¹⁵: c's digits
 // d_k … d_0 in that base (truncated, so each has c's sign), each a word

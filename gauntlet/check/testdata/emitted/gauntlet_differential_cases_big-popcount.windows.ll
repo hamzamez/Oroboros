@@ -58,7 +58,7 @@ entry:
   %v14 = icmp eq i64 %v0, 2
   br i1 %v14, label %.then11, label %.else12
 .then11:
-  %v17 = call i64 @"ones~e9127d74e2"()
+  %v17 = call i64 @"ones~9874bbecd6"()
   %v20 = call ptr @"lang.allocate_raw~51d5e3bbe1"()
   store i64 3, ptr %v20
   store i64 0, ptr %.s17
@@ -24411,6 +24411,33 @@ entry:
 .exit76:
   %v94 = load ptr, ptr %.s229
   ret ptr %v94
+}
+
+define internal range(i64 0, 1) i64 @"ones~9874bbecd6"() #0 {
+entry:
+  %.s3 = alloca i64
+  %.s4 = alloca i64
+  %.s8 = alloca i64
+  store i64 0, ptr %.s3
+  store i64 0, ptr %.s4
+  br label %.head1
+.head1:
+  %v3 = load i64, ptr %.s3
+  %v4 = load i64, ptr %.s4
+  %v6 = icmp eq i64 %v3, 0
+  br i1 %v6, label %.then6, label %.else7
+.then6:
+  store i64 %v4, ptr %.s8
+  br label %.exit2
+.else7:
+  %v10 = sub nsw i64 %v3, 1
+  %v13 = add nuw nsw i64 %v4, 1
+  store i64 0, ptr %.s3
+  store i64 %v13, ptr %.s4
+  br label %.head1
+.exit2:
+  %v2 = load i64, ptr %.s8
+  ret i64 %v2
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"ones~dcc75001e7"() #0 {
@@ -53849,34 +53876,6 @@ entry:
 .exit6838:
   %v9689 = load ptr, ptr %.s6991
   ret ptr %v9689
-}
-
-define internal range(i64 0, 1) i64 @"ones~e9127d74e2"() #0 {
-entry:
-  %.s3 = alloca i64
-  %.s4 = alloca i64
-  %.s8 = alloca i64
-  store i64 0, ptr %.s3
-  store i64 0, ptr %.s4
-  br label %.head1
-.head1:
-  %v3 = load i64, ptr %.s3
-  %v4 = load i64, ptr %.s4
-  %v6 = icmp eq i64 %v3, 0
-  br i1 %v6, label %.then6, label %.else7
-.then6:
-  store i64 %v4, ptr %.s8
-  br label %.exit2
-.else7:
-  %v10 = sub nsw i64 %v3, 1
-  %v11 = and i64 %v3, %v10
-  %v13 = add nuw nsw i64 %v4, 1
-  store i64 %v11, ptr %.s3
-  store i64 %v13, ptr %.s4
-  br label %.head1
-.exit2:
-  %v2 = load i64, ptr %.s8
-  ret i64 %v2
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"pow3~8356182791"(i64 range(i64 1000, 5000) %v0) #0 {

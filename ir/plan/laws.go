@@ -50,6 +50,13 @@ func (p *Plan) Fold(residue Residue, keep func(s *ir.Stmt) bool) map[ir.V]*big.I
 				// THE ABSORBING ELEMENT: x · 0 = 0 and x & 0 = 0 for every x, closed or not, an operation of the IR's (or its
 				// realization's) whatever its mode, 0 being every residue system's representative of 0
 				zero := func(j int) bool { return args[j] != nil && args[j].Sign() == 0 }
+				// and ⌊x / 2^k⌋ = 0 for x a word of 64 bits and k ≥ 64, the carry out of a digit that was no sum
+				if s.Op == ir.OCall && s.Name == "u64>>" && len(args) == 2 && args[1] != nil && args[1].Cmp(big.NewInt(64)) >= 0 && !PlantNoAbsorbing {
+					if y, ok := residue(s.Res[0], new(big.Int)); ok {
+						out[s.Res[0]] = y
+					}
+					continue
+				}
 				if len(args) != 2 || s.Op != ir.OMul && s.Op != ir.OAnd || s.Mode == ir.MDouble || PlantNoAbsorbing || !zero(0) && !zero(1) {
 					continue
 				}

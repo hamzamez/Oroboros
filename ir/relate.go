@@ -240,7 +240,7 @@ func (a *intervals) mayRelate(v V) bool {
 }
 
 // relWord is the unsigned word's and the rung's operations lin unfolds.
-var relWord = map[string]bool{"u64-of": true, "int-of-u64": true, "big-of": true, "big-word": true,
+var relWord = map[string]bool{"u64-of": true, "int-of-u64": true, "big-of": true, "big-word": true, "big-unsigned": true,
 	"u64+": true, "u64-": true, "u64/": true}
 
 // PlantRelateOff skips relate: Bloch's midpoint over full words is then
@@ -316,7 +316,7 @@ func (tr *relTr) lin(v V, top bool) presburger.Lin {
 			return l
 		}
 		switch d.Name {
-		case "u64-of", "int-of-u64", "big-of", "big-word":
+		case "u64-of", "int-of-u64", "big-of", "big-word", "big-unsigned":
 			if len(d.Args) == 1 {
 				return tr.lin(d.Args[0], false)
 			}

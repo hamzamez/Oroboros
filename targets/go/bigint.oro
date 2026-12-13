@@ -109,6 +109,8 @@ module go {
     // decimal of a value its facts keep in the word: the host's own formatting
     // (integers-boundary §3), the same digits
     pub fn decimal_word(x ∈ Word) (String) pure { host expr "strconv.Itoa(${x})" import "strconv" }
+    // and of a value they keep in the unsigned word
+    pub fn decimal_unsigned(x ∈ uint64) (String) pure { host expr "strconv.FormatUint(${x}, 10)" import "strconv" }
 
     // THE REMAINDER BY A WORD IS A WORD. ir/big.go selects it for a % k with a
     // held exactly and k proven in S, and its result is in S because |r| < |k|
@@ -121,6 +123,8 @@ module go {
     // signed word S and used only where the decision proves the value inside
     // it (ADR 0079 item 4, ir/big.go's word): r ∘ ι = id, so nothing is lost.
     pub fn `big-word`(a ∈ big) (Int) pure { host expr "int(${a}.Int64())" import "math/big" }
+    // and onto the unsigned word, where it is proven inside it
+    pub fn `big-unsigned`(a ∈ big) (uint64) pure { host expr "${a}.Uint64()" import "math/big" }
 
     pub fn `big%-small`(a ∈ big, k ∈ Int) (Int) pure
         where `!=`(k, 0) {

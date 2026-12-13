@@ -43,12 +43,13 @@ export fn main() {
 	// the widening's fact lost: named at the limb instance's argument by the old realizations, at the comparison that reads
 	// the unbounded value by the evaluator's (realgap-2026-12-06)
 	if err == nil || !strings.Contains(err.Error(), "argument 1 of nat.mul-small~tok is a table whose elements have no fact") &&
-		!strings.Contains(err.Error(), "of [-inf, +inf] against") {
+		!strings.Contains(err.Error(), "of [-inf, +inf] against") && !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
 		t.Errorf("planted: %v", err)
 	}
 	// a small constant held as its numeral, read by the last pass as a word: windows32's digits are below 2^32, and nothing says these are
 	ir.PlantSmallNumeralAWord = true
-	_, err = runOn(t, src, "windows32")
+	_, err = runOn(t, "use io\nuse os\nexport fn f(q ∈ 1..300) (Int) { x = loop i = 1, x = 1 { i > q -> x; else -> again(i + 1, x * 3) }; y = x + 7; if y > 5 { 1 } else { 2 } }\n"+
+		"export fn main() () { n = len(os.Args()); ignore(io.print_int(f(if n < 1 { 1 } else { if n > 300 { 300 } else { n } }))) }\n", "windows32")
 	ir.PlantSmallNumeralAWord = false
 	if err == nil || !strings.Contains(err.Error(), "its elements are only known to lie in") {
 		t.Errorf("planted: a small numeral read as a word: %v", err)

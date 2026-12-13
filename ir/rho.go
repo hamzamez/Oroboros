@@ -176,11 +176,11 @@ type rowWalk struct {
 	loops *[][]V
 	stmt  func(s *Stmt)
 	pi    func(v V)
-	exit  func(a V, recv []bool, j int, what string) V
-	held  func(p V) bool // a loop variable's receiver
+	exit  func(a V, recv []int, j int, what string) V // recv: each receiver's row
+	held  func(p V) int                               // a loop variable's row
 }
 
-func (w *rowWalk) region(r *Region, recv []bool) {
+func (w *rowWalk) region(r *Region, recv []int) {
 	for _, pi := range r.Pis {
 		w.pi(pi.V)
 	}
@@ -198,7 +198,7 @@ func (w *rowWalk) region(r *Region, recv []bool) {
 	case TContinue:
 		if n := len(*w.loops); n > 0 {
 			ps := (*w.loops)[n-1]
-			pr := make([]bool, len(ps))
+			pr := make([]int, len(ps))
 			for j, p := range ps {
 				pr[j] = w.held(p)
 			}

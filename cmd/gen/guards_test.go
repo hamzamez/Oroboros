@@ -1,0 +1,97 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"oroboros/ir"
+	"oroboros/ir/golang"
+)
+
+// GUARDS OVER THE INTEGERS (guards-2026-12-13): each a correct program one target refused, reduced from a random one (cmd/build's TestRandomGuards), with the fault that refuses it
+// again. A test against a constant no word holds is its answer (ir/decidedguards.go); a join of an unsigned word and a negative one is held where both are; a name a test put in the
+// word is one, whatever holds its source; a remainder by −k is by k.
+func TestGuardsOverTheIntegers(t *testing.T) {
+	ask := func(src, target string) error {
+		dir := t.TempDir()
+		path := filepath.Join(dir, "p.oro")
+		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return run("../../targets", path, target, filepath.Join(dir, "p.out"), "p", "../../lib", false, "")
+	}
+	for _, c := range []struct {
+		what, target, src string
+		plant             *bool
+	}{
+		{"a remainder against a constant past the words, in an arm of a value past them", "browser",
+			"export fn f(m ∈ Int) (Int) { if m == 2^64 { v = m % 10; if v == 18446744073709551615 { 10 } else { 1 } } else { 1 } }", nil},
+		{"the same in the second of two tests", "go",
+			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = m % 3; if v > m && v < 18446744073709551615 { m } else { n } }", &ir.PlantPastTheWordTested},
+		{"a choice of an unsigned word and a negative one, in the double word", "go",
+			"export fn f(k ∈ 0..9) (Int) { x = if k == 0 { 9223372036854775809 } else { -5 }; x * 3 }", &ir.PlantDoubleJoinsWords},
+		{"a choice of a constant past the word and a negative one", "browser",
+			"export fn f(k ∈ 0..9, q ∈ 0..3) (Int) { x = if k == 0 { -5 } else { 9007199254740993 }; loop i = 0, x = x { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }",
+			&ir.PlantConstantNoSupplyToAJoin},
+		{"a numeral's remainder by a negative constant", "windows",
+			"export fn f(q ∈ 1..300) (Int) { x = loop i = 1, x = 1 { i > q -> x; else -> again(i + 1, x * -3) }; if x % -5 == 3 { 1 } else { 0 } }", &ir.PlantDividedByNegative},
+		{"an unsigned word's remainder by a negative constant", "go",
+			"export fn f(x ∈ 0..2^64-1) (Int) { x % -5 + x / -7 }", &ir.PlantDividedByNegative},
+		{"a constant divisor, beside a product the prover's arithmetic does not hold", "go",
+			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = n / 1099511627776; if v == n { w = 2147483648 * (n - m); m + w * w } else { n } }", &ir.PlantOverflowEndsTheProof},
+		{"a product where nothing arrives", "go",
+			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed},
+		{"a remainder known by a relation", "go",
+			"export fn f(m ∈ Int) (Int) { v = (m - m) % 4294967296; if m > 2 { w = 1 - 2147483648 * v; w * 4 } else { m } }", &ir.PlantRemainderUnsaid},
+		{"a value the tests around it put in the signed word, held in the unsigned one", "go",
+			"export fn f(n ∈ Int, m ∈ 2^32..2^63-1) (Int) { v = 7 * m; if v < 9007199254740992 { n * (m + m) } else { n + v } }", &ir.PlantWidenedFromOneWord},
+	} {
+		if err := ask(c.src, c.target); err != nil {
+			t.Errorf("%s, on %s: %v", c.what, c.target, err)
+		}
+		if c.plant == nil {
+			continue
+		}
+		*c.plant = true
+		err := ask(c.src, c.target)
+		*c.plant = false
+		if err == nil {
+			t.Errorf("%s, on %s: accepted with the rule off", c.what, c.target)
+		}
+	}
+	// a closed operation of the double word is its digits, and a program of those alone imports nothing for them
+	const closed = "export fn f(n ∈ Int, m ∈ Int) (Int) { if n > 2 { v = n; if n <= 2^63 - 1 { (v - v) * (n * n) } else { m } } else { m } }\n"
+	unused := func(out string) bool { return strings.Contains(out, `"math/bits"`) && !strings.Contains(out, "bits.") }
+	if out, err := genGo(t, closed); err != nil || unused(out) {
+		t.Errorf("math/bits imported and not used: %v\n%s", err, out)
+	}
+	golang.PlantBitsAlways = true
+	out, err := genGo(t, closed)
+	golang.PlantBitsAlways = false
+	if err != nil || !unused(out) {
+		t.Errorf("with the import taken for every operation, want it unused: %v\n%s", err, out)
+	}
+	// and a conversion's chain starts at a variable it passes, or the variable is read by nothing (cmd/build's TestAConversionChainStartsAtItsVariable runs it)
+	const chain = "use io\nexport fn f(n ∈ Int, q ∈ 0..2, k ∈ 0..1) () { m = loop i = 0, x = if k == 0 { 2^63 } else { -1 } { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) }; " +
+		"ignore(io.print_int(if n == 2^63 - 1 { if m < 2^62 { 1 } else { (n - m) + m } } else { 1 })) }\n"
+	unread := func(out string) (n int) {
+		for _, m := range regexp.MustCompile(`(?m)^\s*(v\d+) := `).FindAllStringSubmatch(out, -1) {
+			if len(regexp.MustCompile(`\b`+m[1]+`\b`).FindAllString(out, -1)) == 1 {
+				n++
+			}
+		}
+		return n
+	}
+	if out, err := genGo(t, chain); err != nil || unread(out) != 0 {
+		t.Errorf("a variable nothing reads: %v\n%s", err, out)
+	}
+	golang.PlantChainPastAVariable = true
+	out, err = genGo(t, chain)
+	golang.PlantChainPastAVariable = false
+	if err != nil || unread(out) == 0 {
+		t.Errorf("with the chain past the variable, want one unread: %v", err)
+	}
+}

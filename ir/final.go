@@ -59,6 +59,27 @@ type tclass struct {
 }
 
 func finalizeFunc(tg *emit.Target, f *Func) error {
+	if err := finalTypes(tg, f); err != nil {
+		return err
+	}
+	// `the` is erased: its result is renamed to its operand, and the statement
+	// is dropped. Uses are rewritten through the renaming.
+	eraseThe(f)
+	if sinkJumps(f, f.Body) {
+		Canonicalize(f)
+	}
+	// A VALUE NOTHING TYPES, like a parameter, has no final type on a target
+	// that types its values. Said here, in words, before W9 says it in a rule
+	// number: a refusal names what the program lacks, and a verifier failure
+	// is the compiler's (localtab-2026-10-14).
+	if Typed(tg) {
+		return untypedValue(f)
+	}
+	return nil
+}
+
+// finalTypes writes each value's final type and renumbers nothing: f's own values keep their numbers, and a restriction's come after them.
+func finalTypes(tg *emit.Target, f *Func) error {
 	// A PARAMETER NOTHING TYPES has no final type on a target that types its
 	// values: no signature declares it and no operation it reaches fixes it.
 	// Said here, in words, before W9 says it in a rule number.
@@ -768,19 +789,6 @@ func finalizeFunc(tg *emit.Target, f *Func) error {
 		if r.finite() && r.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
 			f.Types[x] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}
-	}
-	// `the` is erased: its result is renamed to its operand, and the statement
-	// is dropped. Uses are rewritten through the renaming.
-	eraseThe(f)
-	if sinkJumps(f, f.Body) {
-		Canonicalize(f)
-	}
-	// A VALUE NOTHING TYPES, like a parameter, has no final type on a target
-	// that types its values. Said here, in words, before W9 says it in a rule
-	// number: a refusal names what the program lacks, and a verifier failure
-	// is the compiler's (localtab-2026-10-14).
-	if Typed(tg) {
-		return untypedValue(f)
 	}
 	return nil
 }

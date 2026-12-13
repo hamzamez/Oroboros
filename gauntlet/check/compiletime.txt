@@ -257,6 +257,10 @@ examples/map/dynamic.oro go 281
 examples/map/dynamic.oro browser 78
 examples/map/dynamic.oro java 31
 examples/map/dynamic.oro windows 156
+examples/map/hailstone.oro go 453
+examples/map/hailstone.oro browser 125
+examples/map/hailstone.oro java 125
+examples/map/hailstone.oro windows 4750
 examples/map/twosum.oro go 671
 examples/map/twosum.oro browser 484
 examples/map/twosum.oro java 531
@@ -565,10 +569,6 @@ examples/u128/factorials.oro go 640
 examples/u128/factorials.oro browser 78
 examples/u128/factorials.oro java 46
 examples/u128/factorials.oro windows 109
-examples/u128/inz.oro go 187
-examples/u128/inz.oro browser 140
-examples/u128/inz.oro java 62
-examples/u128/inz.oro windows 78
 gauntlet/differential/cases/alloc-copies.oro go 187
 gauntlet/differential/cases/alloc-copies.oro browser 93
 gauntlet/differential/cases/alloc-copies.oro java 46
@@ -1069,6 +1069,10 @@ lib/num.oro go 218
 lib/num.oro browser 93
 lib/num.oro java 31
 lib/num.oro windows 93
+lib/num/text.oro go 312
+lib/num/text.oro browser 46
+lib/num/text.oro java 46
+lib/num/text.oro windows 140
 lib/num/u128.oro go 359
 lib/num/u128.oro browser 62
 lib/num/u128.oro java 31

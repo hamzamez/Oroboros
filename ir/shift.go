@@ -13,13 +13,20 @@ import (
 // Truncating division is the floor on x ≥ 0, and ⌊x / 2ᵏ⌋ drops x's low k
 // bits, which the remainder is. w is the target's `shift-width`, the range on
 // which its `>>` and `&` are exact (V8 coerces both operands to int32, so it
-// declares 31), and the dividend must be a word.
+// declares 31), and the dividend must be a word. THE COUNT IS OF THAT RANGE TOO:
+// where k ≥ w the quotient is 0 = x >> w, and the shift is by w. JavaScript reads
+// a count modulo 32, so `m / 2^32` at m below 2³¹ was `m >> 32`, which is m
+// (shiftcount-2026-12-13). The mask 2ᵏ − 1 past the width is all ones there, and
+// x & it is x.
 //
 // The facts stay valid: ⌊x/2ᵏ⌋ and x >> k have one interval (divIV's corners
 // are shrIV's), and so do x rem 2ᵏ and x & (2ᵏ − 1) (remIV, andIV), so the
 // step to IR_P reuses them. The divisor's literal becomes k or 2ᵏ − 1 in place
 // when nothing else reads it, which keeps the value numbering the term route
 // had; otherwise a new literal is added. It returns how many were rewritten.
+// PlantShiftPastTheWidth shifts by k whatever the width (TestAQuotientByAPowerPastTheShift).
+var PlantShiftPastTheWidth bool
+
 func SelectShifts(tg *emit.Target, f *Func) int {
 	if tg.ShiftWidth == 0 {
 		return 0
@@ -89,6 +96,9 @@ func SelectShifts(tg *emit.Target, f *Func) int {
 			k := int64(0)
 			for b := c; b > 1; b >>= 1 {
 				k++
+			}
+			if !PlantShiftPastTheWidth {
+				k = min(k, tg.ShiftWidth)
 			}
 			p := plan{s: s, lit: k, name: shr, inPlace: reads[s.Args[1]] == 1, r: r, index: i}
 			if s.Op == ORem {

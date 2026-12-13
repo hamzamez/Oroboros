@@ -157,7 +157,17 @@ func TestACallHasASortsPromise(t *testing.T) {
 func TestASortIsOfALiteralTable(t *testing.T) {
 	src := sortSrc + "export fn main() (Int) { r = sort.by(array { 503, 87, 512, 61 }, fn(u, v) { u - v }); assert ∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ r[p] <= r[q]; 1 }"
 	logicAsk(t, []logicCase{{"a literal", src, ""}})
-	logicPlanted(t, &eval.PlantPromiseWhole, "with a promise given whole or not at all", src, "does not follow")
+	// of a definition that says no count of its table: where one does, as the sort (ADR 0233), the literal is a table with a name, and the whole promise has a formula
+	pick := `use order
+fn pick(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int)) where len(t) > 0 ensure r[0] ∈ elems(t) && len(r) == len(t) && c(r[0], t[0]) <= 0 {
+    var b := array { t[k] : k ∈ 0..len(t) - 1 }
+    loop i = 1 invariant 1 <= i && b[0] ∈ elems(t) && c(b[0], t[0]) <= 0 { i >= len(b) -> (); else -> { b[i] := t[i]; again(i + 1) } }
+    b
+}
+export fn main() (Int) { r = pick(array { 503, 87, 512, 61 }, fn(u, v) { u - v }); assert r[0] <= 503; 1 }
+`
+	logicAsk(t, []logicCase{{"a literal, its elements unnamed", pick, ""}})
+	logicPlanted(t, &eval.PlantPromiseWhole, "with a promise given whole or not at all", pick, "does not follow")
 	// AN ELEMENT OF A LITERAL IS ONE OF ITS VALUES, one variable and n conditions on it: read by its index it is a choice of n, and an order's law of three n³
 	of := func(bad string) string {
 		return sortSrc + "export fn main() (Int) { sort.by(array { 3, 9, 27, 81, 243, 729, 187, 561, 683, 49 }, fn(x, y) { if x == " + bad + " { 1 } else { x % 10 - y % 10 } })[0] }"
@@ -170,7 +180,9 @@ func TestASortIsOfALiteralTable(t *testing.T) {
 			}
 		}
 		defer func() { ir.ProveHook = nil }()
-		logicGen(t, of("28"))
+		// asked by a definition that says nothing else of its table: a count of t is of a table, so the sort's t is read by its index (ADR 0233), where the law is one ∀ of reads
+		logicGen(t, "use order\nfn first(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (Int) where len(t) > 0 { if c(t[0], t[0]) == 0 { t[0] } else { 1 } }\n"+
+			"export fn main() (Int) { first(array { 3, 9, 27, 81, 243, 729, 187, 561, 683, 49 }, fn(x, y) { x % 10 - y % 10 }) }")
 		return n
 	}
 	few := choices()

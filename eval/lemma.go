@@ -236,6 +236,7 @@ func (p *Program) spec(name string) *ir.Spec {
 		panic(refusal{msg: fmt.Sprintf("spec %s is no term of the logic: %s", core.ShowName(name), why)})
 	}
 	s.Body = q.L
+	s.Footprint()
 	return s
 }
 

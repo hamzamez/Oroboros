@@ -559,12 +559,22 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 				}
 			}
 		case ESym:
+			nth := -1
 			for i, a := range e.Args {
+				// a spec of a table is a function for each table, its arguments the rest (symbolOf): ∀ x : count(a, n, x) == count(b, n, x) is asked at each x a count of
+				// any table is taken of. PlantSpecUnmatched counts the table among them, and the ∀ was asked at nothing.
+				if e.Spec != nil && a.K == EArg && !isZ(x.f.Types[s.args[a.I]]) && !PlantSpecUnmatched {
+					continue
+				}
+				nth++
+				if e.Spec == nil || PlantSpecUnmatched {
+					nth = i
+				}
 				if a.K == EVar && a.X == s.x {
 					if fs[e.X] == nil {
 						fs[e.X] = map[int]bool{}
 					}
-					fs[e.X][i] = true
+					fs[e.X][nth] = true
 				} else if mentions(a) && a.K != EAt && a.K != EVar {
 					other = true
 				}
@@ -700,8 +710,12 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		syms = old
 	}
 	for _, f := range syms {
+		name, _, _ := strings.Cut(f.f, "|")
+		if PlantSpecUnmatched {
+			name = f.f
+		}
 		for i, a := range f.as {
-			if fs[f.f][i] {
+			if fs[name][i] {
 				add(a)
 			}
 		}
@@ -734,6 +748,9 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	}
 	return out
 }
+
+// PlantSpecUnmatched instantiates no ∀ at what a spec of a table is applied to (TestASpecReadsBelowItsCount).
+var PlantSpecUnmatched bool
 
 // PlantGuardEndsUntried instantiates a ∀ at nothing where nothing is read, as before (TestAnExistentialIsTriedAtItsEnds).
 var PlantGuardEndsUntried bool

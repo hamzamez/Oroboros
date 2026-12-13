@@ -197,6 +197,10 @@ examples/lines/shape.oro go 875
 examples/lines/shape.oro browser 62
 examples/lines/shape.oro java 46
 examples/lines/shape.oro windows 125
+examples/logic/anagram.oro go 13046
+examples/logic/anagram.oro browser 16687
+examples/logic/anagram.oro java 12593
+examples/logic/anagram.oro windows 20046
 examples/logic/bsearch.oro go 3859
 examples/logic/bsearch.oro browser 1203
 examples/logic/bsearch.oro java 3218

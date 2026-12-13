@@ -11,6 +11,25 @@ import (
 	"oroboros/ir"
 )
 
+// PlantClaimsTableRun gives a body the table its claims made of a rule (TestAClaimsTableIsNotTheProgramsOwn).
+var PlantClaimsTableRun bool
+
+// ownRules are the arguments of a body that is proven already: a rule or a literal given is its own, for the body has no claim left to read the table that was made of it, which
+// is the claims' at the call alone and is erased with them. Given the table instead, freq made one of `array { k : k ∈ 0..n-1 }` and copied it, for a claim (ADR 0049: the logic
+// never prints; permutation-2026-12-13).
+func (e *ev) ownRules(given, as []Val) []Val {
+	out := append([]Val(nil), as...)
+	for i, a := range given {
+		switch e.read(a).(type) {
+		case rule, graph, seg:
+			if i < len(out) {
+				out[i] = a
+			}
+		}
+	}
+	return out
+}
+
 // header is a definition's arguments as its header says they are: each in its parameter's set (spec/eval.md §5).
 func (e *ev) header(f clo, as []Val) []Val {
 	sig := e.p.Sigs[f.def]

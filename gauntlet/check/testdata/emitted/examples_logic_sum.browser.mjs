@@ -3,18 +3,18 @@
 const orotbl7310a82cbddcd863_Uint8Array = Uint8Array.of(71, 100, 58, 93);
 
 export function genMain() {
-	const v0 = orotbl7310a82cbddcd863_Uint8Array;
+	let v3 = 0;
 	let v4 = 0;
-	let v5 = 0;
-	for (;; v4 = (v4 + 1)) {
-		if ((v4 >= 4)) {
+	for (;; v3 = (v3 + 1)) {
+		if ((v3 >= 4)) {
 			break;
 		}
-		v5 = (v5 + v0[v4]);
+		const v13 = orotbl7310a82cbddcd863_Uint8Array;
+		v4 = (v4 + v13[v3]);
 		continue;
 	}
-	console.log((String(v5)));
-	return v5;
+	console.log((String(v4)));
+	return v4;
 }
 
 export function genMark(v0) {

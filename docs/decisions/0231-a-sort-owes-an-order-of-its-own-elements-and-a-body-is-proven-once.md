@@ -43,5 +43,5 @@ Asked, neither was so. What was missing is that a claim could say nothing of a c
 
 - A comparator not proven an order is refused at `sort.by`, saying the law and what is known. No notation is new.
 - A caller has the order: `find(sort.by(t, …), x)` gives a binary search the premise it asks (`examples/logic/lookup.oro`).
-- **Not promised**: that the result is a permutation of t, each element as often as in t, which is a statement of counts; and stability.
+- **Not promised**: that the result is a permutation of t, each element as often as in t, which is a statement of counts (promised since 2026-12-13, [0233](0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)); and stability.
 - `sort.by` on a table of other than integers waits for a program, as before.

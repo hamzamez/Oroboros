@@ -16,7 +16,149 @@ type Spec struct {
 	Name   string
 	Params []string
 	Body   *Expr // over EVar of Params
+	// Below is, for a table parameter's place, the place of the count it is read below (footprint).
+	Below map[int]int
 }
+
+// A SPEC'S FOOTPRINT (ADR 0233): f(t, n, x̄) reads t below n alone where its equation does: each read is t(n − c), c > 0, and t goes on only to f itself at n − c, c ≥ 0.
+// By induction on n, which its descent has proven to end, two tables that agree below n have one value of f: a read of the equation is at a place below n, and an application
+// in it is at a count no larger. So a store at k ≥ n changes no f(t, n, x̄), the frame of a count, a sum, a fold over a prefix. Footprint finds each table's count.
+func (s *Spec) Footprint() {
+	s.Below = map[int]int{}
+	for i, t := range s.Params {
+		for j, n := range s.Params {
+			if i != j && readsBelow(s.Body, s.Name, t, n, i, j) {
+				s.Below[i] = j
+				break
+			}
+		}
+	}
+}
+
+// offsetOf is c where e is x + c.
+func offsetOf(e *Expr, x string) (int64, bool) {
+	switch {
+	case e == nil:
+	case e.K == EVar:
+		return 0, e.X == x
+	case (e.K == EAdd || e.K == ESub) && e.R != nil && e.R.K == EConst && e.R.N.IsInt64():
+		c, ok := offsetOf(e.L, x)
+		k := e.R.N.Int64()
+		if k > 1<<30 || k < -1<<30 {
+			return 0, false
+		}
+		if e.K == ESub {
+			k = -k
+		}
+		return c + k, ok
+	}
+	return 0, false
+}
+
+func readsBelow(e *Expr, f, t, n string, i, j int) bool {
+	if e == nil {
+		return true
+	}
+	isT := func(x *Expr) bool { return x != nil && x.K == EVar && x.X == t }
+	ok := true
+	switch {
+	case isT(e):
+		return false // the table itself, its length, or given to something else
+	case e.K == EAt && isT(e.L):
+		c, is := offsetOf(e.R, n)
+		return is && c < 0
+	case e.K == ESym && e.X == f && i < len(e.Args) && j < len(e.Args) && isT(e.Args[i]):
+		c, is := offsetOf(e.Args[j], n)
+		ok = is && c <= 0
+		for k, a := range e.Args {
+			ok = ok && (k == i || readsBelow(a, f, t, n, i, j))
+		}
+		return ok
+	}
+	for _, a := range append([]*Expr{e.L, e.R}, e.Args...) {
+		ok = ok && readsBelow(a, f, t, n, i, j)
+	}
+	return ok && readsBelowP(e.Cond, f, t, n, i, j)
+}
+
+func readsBelowP(p *Prop, f, t, n string, i, j int) bool {
+	if p == nil {
+		return true
+	}
+	ok := readsBelow(p.L, f, t, n, i, j) && readsBelow(p.R, f, t, n, i, j)
+	for _, s := range p.Subs {
+		ok = ok && readsBelowP(s, f, t, n, i, j)
+	}
+	return ok
+}
+
+// specTables adds what an application of a spec at a table that was written, or that a choice or a loop answers, has to do with one at the table before: the frame of a store past
+// its count, and at each exit the value at what that exit gives. A read's own rules (defined), of a function of the table's prefix.
+func (q *query) specTables(v string) {
+	x := q.x
+	u := x.specs[v]
+	if u == nil || PlantSpecFrameless {
+		return
+	}
+	for i, a := range u.e.Args {
+		if a.K != EArg || a.I >= len(u.args) || ElemOf(x.tg, unbuffer(x.f.Types[u.args[a.I]])) == "" {
+			continue
+		}
+		t := x.rep(u.args[a.I])
+		d := x.def[t]
+		if d == nil {
+			continue
+		}
+		// the same application at table w
+		at := func(w V) (presburger.Lin, bool) {
+			e := *u.e
+			e.Args = append([]*Expr(nil), u.e.Args...)
+			e.Args[i] = &Expr{K: EArg, I: len(u.args)}
+			cs := x.term(&e, append(append([]V(nil), u.args...), w), u.env)
+			if len(cs) != 1 || len(cs[0].when) > 0 || len(cs[0].ex) > 0 {
+				return presburger.Lin{}, false
+			}
+			return cs[0].l, true
+		}
+		eq := func(l presburger.Lin) *presburger.Formula { return presburger.EqF(presburger.Var(v).Add(l, -1)) }
+		switch d.Op {
+		case OSet:
+			j, ok := u.e.Spec.Below[i]
+			if !ok {
+				continue
+			}
+			n := x.term(u.e.Args[j], u.args, u.env)
+			if len(n) != 1 || len(n[0].when) > 0 || len(n[0].ex) > 0 {
+				continue
+			}
+			if l, ok := at(d.Args[0]); ok {
+				past := presburger.Ge(x.lin(d.Args[1]).Add(n[0].l, -1)) // the store's place is at or past the count
+				if PlantSpecFrameWide {
+					past = presburger.And()
+				}
+				q.add(presburger.Or(presburger.Not(past), eq(l)))
+			}
+		case OIf, OLoop:
+			if q.withinLoop(d) {
+				continue
+			}
+			q.add(x.joined(d, q.depth))
+			k, n := x.nth[t], 0
+			x.exits(d, func(e *Region, _ *Region) {
+				p := presburger.Prop(exitName(d, n))
+				n++
+				if k < len(e.Args) {
+					if l, ok := at(e.Args[k]); ok {
+						q.add(presburger.Or(presburger.Not(p), eq(l)))
+					}
+				}
+			})
+		}
+	}
+}
+
+// PlantSpecFrameless has an application at a written table be no other's. PlantSpecFrameWide takes every store for one past the count (TestASpecReadsBelowItsCount).
+var PlantSpecFrameless, PlantSpecFrameWide bool
 
 // SpecFuel is how many times a spec's equation is taken along one chain of applications.
 var SpecFuel = 2

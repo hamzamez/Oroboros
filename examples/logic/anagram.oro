@@ -1,0 +1,42 @@
+// ANAGRAMS: two words are anagrams where each letter is as often in one as in the other. They are found by sorting the letters of both and comparing, and what is proven is
+// what an anagram is: no letter is named in the program, and the claim is of every one.
+//
+// THE ALGEBRA. A word is a list of letters, a list's bag forgets its order, and two lists are anagrams where their bags are equal. A sort gives a list of the same bag
+// (sort.by's promise, each x as often in its result as in its table), so words whose sorted letters are equal have equal bags. The other way, equal bags sort to one list, is
+// true of a total order and is not claimed here: the program says no only where it found a place they differ.
+//
+// A letter here is a byte of the word's UTF-8, which for the words below is the letter.
+use io
+use sort
+
+fn anagrams(a ∈ Array(0..255), b ∈ Array(0..255)) (r ∈ Bool)
+    ensure r ⇒ len(a) == len(b) && (∀ x ∈ Int : sort.count(a, len(a), x) == sort.count(b, len(b), x))
+{
+    if len(a) != len(b) { false } else {
+        n = len(a)
+        s = sort.by(a, fn(u, v) { u - v })
+        t = sort.by(b, fn(u, v) { u - v })
+        // how far the two are alike
+        k = loop k = 0 invariant 0 <= k && k <= n && (∀ i ∈ 0..k - 1 : s[i] == t[i]) {
+            k < n && s[k] == t[k] -> again(k + 1)
+            else -> k
+        }
+        assert sort.alike(s, t, k)
+        k == n
+    }
+}
+
+fn say(a ∈ String, b ∈ String) () {
+    same = anagrams(utf8_encode(a), utf8_encode(b))
+    ignore(io.print_line(a ++ (if same { " and " } else { " but not " }) ++ b))
+}
+
+export fn main() () {
+    say("listen", "silent")
+    say("triangle", "integral")
+    say("conversation", "conservation")
+    say("apple", "papel")
+    say("binary", "brainy")
+    say("sorted", "stored.")
+    say("aab", "abb")
+}

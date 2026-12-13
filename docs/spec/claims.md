@@ -173,6 +173,10 @@ export fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r =
 - **Each mention of itself is at a smaller argument**, one integer parameter with a least value falling, or it is refused.
 - **The conclusion is owed at the end of each case**: a lemma's last step may be a choice, and what an arm shows is known there.
 
+- **A spec that reads its table below its count has a frame** ([ADR 0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)): where each read in its equation is `t[n - c]`, c > 0, and t goes on
+  to the spec itself at n or below, a store `b[k] := v` with `n <= k` leaves `sum(b, n)` as it was. It is read off the equation, so a loop that fills a table can say what
+  the part it has filled adds up to, or how often it holds each x.
+
 | written | the compiler's answer |
 |---|---|
 | `lemma b(…) … { if n > 0 { assert b(t, n) } }` | *"no parameter of it falls at every mention"* |
@@ -201,6 +205,8 @@ export fn same(a ∈ Array(0..255), b ∈ Array(0..255)) (Int) {
   The call is never run for it: nothing of a claim is printed. So each loop it would run is proven to end, or the claim is refused: what a function says of its result is
   so only where it has one.
 - **`elems(t)`** is the set of t's elements. `∀ u ∈ elems(t) : φ`, `x ∈ elems(t)`, and a function's parameter, `c ∈ fn(u ∈ elems(t), v ∈ elems(t)) (Int) pure`.
+- **`sort.by(t, c)` is t in another order**: its result is as long as t, in c's order, each of its elements one of t's, and each x in it as often as in t,
+  `∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x)` (ADR 0233). `sort.alike(a, b, n)` says that two tables alike below n hold each x as often there.
 - **A definition that takes a function, or states a loop's invariant under an `ensure`, is proven once**, of every argument its header admits. A call owes the
   header's premises, and what the function it gives owes.
 
@@ -216,5 +222,5 @@ export fn same(a ∈ Array(0..255), b ∈ Array(0..255)) (Int) {
 ## 9. Deliberately not specified, or not built
 
 - **A claim checked at run time without being asked for**: a program that may stop is built with `-checked` (ADR 0019, ADR 0232).
-- **A spec of truth values**, and one applied under a quantifier to its variable (ADR 0230).
+- **A spec of truth values** (ADR 0230).
 - **Axioms of the program's.** A host's `ensure` is believed, with its evidence; nothing else is.

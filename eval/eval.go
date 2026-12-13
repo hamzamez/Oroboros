@@ -1769,6 +1769,7 @@ func (e *ev) apply(f Val, as []Val) Val {
 				}
 			}
 		}
+		given := as
 		as = e.header(f, as)
 		before := e.before(f, as)
 		e.binds(f, as)
@@ -1780,11 +1781,16 @@ func (e *ev) apply(f Val, as []Val) Val {
 		}
 		var v Val
 		if f.def != "" && f.def != e.entryOf {
-			as := e.general(f.def, as)
+			whole := e.logic == nil && e.prog.takesFunction(f.def) && e.prog.whole(f.def)
+			as := as
+			if whole && !PlantClaimsTableRun {
+				as = e.ownRules(given, as)
+			}
+			as = e.general(f.def, as)
 			if k, ok := e.keptCall(f.def, as); ok {
 				v = k
 			} else {
-				if e.logic == nil && !e.takes() && e.prog.takesFunction(f.def) && e.prog.whole(f.def) {
+				if whole && !e.takes() {
 					e.believed = true
 				}
 				v = e.blockOf(f.def, as, func() Val { return e.eval(f.lam.Body, &env{as, f.env}) })

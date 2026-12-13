@@ -9391,3 +9391,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
 - compiler output changed — `gauntlet/differential/cases/mod64.oro windows`
 - now emits — `gauntlet/differential/cases/table-eq.oro windows`
+
+## 2026-12-13 — on e3582372, with uncommitted changes
+
+**Reason:** examples/logic/anagram.oro joins: sort.by promises its table's own elements (ADR 0233); a body proven already reads the literal it is given and not the table its claims made of it, so examples/logic/horner.oro's is computed while compiling (121) and examples/logic/sum.oro names its table in its loop, as freq does; every other program byte-identical
+
+1132 runs: 784 emitted, 348 refused; 5796 of 5798 integer operations bounded, 1329 of 1441 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s):
+
+- new source — `examples/logic/anagram.oro browser`
+- new source — `examples/logic/anagram.oro go`
+- new source — `examples/logic/anagram.oro java`
+- new source — `examples/logic/anagram.oro windows`
+- emitted text changed — `examples/logic/horner.oro browser`
+- compiler output changed — `examples/logic/horner.oro browser`
+- emitted text changed — `examples/logic/horner.oro go`
+- compiler output changed — `examples/logic/horner.oro go`
+- emitted text changed — `examples/logic/horner.oro java`
+- compiler output changed — `examples/logic/horner.oro java`
+- emitted text changed — `examples/logic/sum.oro browser`
+- emitted text changed — `examples/logic/sum.oro go`
+- emitted text changed — `examples/logic/sum.oro java`

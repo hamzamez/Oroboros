@@ -4,24 +4,12 @@ package gauntlet
 
 import "fmt"
 import "math/big"
+import "strconv"
 
-var oroGentbl615e7ee1afa2a936___int8 = []int8{5, -3, 0, 2}
-
-func GenMain() *big.Int {
-	v0 := oroGentbl615e7ee1afa2a936___int8
-	v3 := (big.NewInt(int64(0)))
-	var v5 int = 4
-	v6 := v3
-	for {
-		if (v5 <= 0) {
-			break
-		}
-		v18 := (big.NewInt(int64(4)))
-		v5, v6 = (v5 - 1), (new(big.Int).Add((new(big.Int).Mul(v6, v18)), (big.NewInt(int64(int(v0[(v5 - 1)]))))))
-		continue
-	}
-	fmt.Println((v6.String()))
-	return v6
+func GenMain() int {
+	v1 := (strconv.Itoa(121))
+	fmt.Println(v1)
+	return 121
 }
 
 func GenValue(v0 []int8, v1 int) *big.Int {

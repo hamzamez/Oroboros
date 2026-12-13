@@ -4,27 +4,27 @@ public final class examples_logic_sum.java {
     private static final byte[] orotbl7310a82cbddcd863_byte__ = new byte[]{71, 100, 58, 93};
 
 	public static long genMain() {
-		final byte[] v0 = orotbl7310a82cbddcd863_byte__;
+		int v3 = 0;
 		int v4 = 0;
-		int v5 = 0;
-		for (;; v4 = (v4 + 1)) {
-			final boolean v9 = (v4 >= 4);
-			if (v9) {
+		for (;; v3 = (v3 + 1)) {
+			final boolean v8 = (v3 >= 4);
+			if (v8) {
 				break;
 			}
-			final int v14 = v0[v4];
-			final int v15 = (v5 + v14);
-			v5 = v15;
+			final byte[] v13 = orotbl7310a82cbddcd863_byte__;
+			final int v14 = v13[v3];
+			final int v15 = (v4 + v14);
+			v4 = v15;
 			continue;
 		}
-		final String v16 = (Long.toString(v5));
+		final String v16 = (Long.toString(v4));
 		final String v18 = (v16.concat("\n"));
 		final byte[] v19 = (v18.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		final java.io.PrintStream v20 = (java.lang.System.out);
 		final int v21 = v19.length;
 		v20.write(v19, 0, v21);
 		v20.flush();
-		return v5;
+		return v4;
 	}
 
 	public static int genMark(byte[] v0) {

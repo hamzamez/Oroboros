@@ -4,10 +4,11 @@
 //   use sort
 //   r = sort.by(t, fn(x, y) { x % 10 - y % 10 })
 //
-// WHAT IT PROMISES (ADR 0181, 0231): the result is as long as t, each of its
-// elements is one of t's, and any two of them are in c's order. And what it asks:
-// that c is an order on t's elements (order.Preorder), which a call proves of the
-// comparator it gives, at two and three elements of t.
+// WHAT IT PROMISES (ADR 0181, 0231, 0233): the result is as long as t, each of its
+// elements is one of t's, any two of them are in c's order, and each x is in it as
+// often as in t: it is t in another order, nothing lost and nothing made. And what
+// it asks: that c is an order on t's elements (order.Preorder), which a call proves
+// of the comparator it gives, at two and three elements of t.
 //
 // THE ALGEBRA. A comparator c : X × X → ℤ is read through its sign, and
 // x ≲ y :⇔ c(x, y) ≤ 0. Where ≲ is a total preorder (antisymmetric in sign,
@@ -37,6 +38,10 @@
 //   (P) rs[i] ≤ i < rs[i] + w, each position within w of its run's start;
 //   (F) rs[i] ≤ j < rs[i] + w ⇒ rs[j] = rs[i], a run is whole;
 //   (S) i ≤ j ∧ rs[i] = rs[j] ⇒ c(a[i], a[j]) ≤ 0, a run is sorted.
+// And a fourth, of what a holds and not of its order:
+//   (C) ∀ x : count(a, n, x) = count(t, n, x),
+// which a merge keeps because each step takes one element over:
+// count(b, i + (j − mid), x) = count(a, i, x) + count(a, j, x) − count(a, mid, x).
 // A pass writes rt, b's runs at width 2w, beside the merges. At the end, w ≥ n,
 // (F) at 0 puts every position in run 0, and (S) is the promise. NOTHING COMPUTED
 // READS rs OR rt, so they are erased with the claims: what is printed is the two
@@ -44,6 +49,16 @@
 // prover looks for a fact where one is named.
 
 use order
+
+// how many of the first n elements of t are x
+pub spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+
+// two tables alike below n hold each x as often there
+pub lemma alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k])
+    ensure ∀ x ∈ Int : count(a, n, x) == count(b, n, x)
+{
+    if n > 0 { assert alike(a, b, n - 1) }
+}
 
 // min(n, lo + d), computed so that no intermediate passes n. Written
 // min(n, lo + d), lo + d reaches 2n − 2 for a table past 2⁶², outside the word,
@@ -59,17 +74,18 @@ use order
 // where j − mid stays in [−n, n].
 // t sorted by c, stably: a new table, t as it was.
 pub fn by(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
-    ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) &&
+    ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) && (∀ x ∈ Int : count(r, len(r), x) == count(t, len(t), x)) &&
         (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ c(r[p], r[q]) <= 0)
 {
     n = len(t)
     var a := array { t[k] : k ∈ 0..n - 1 }
+    assert alike(a, t, n)
     var b := array { 0 : _ ∈ 0..n - 1 }
     var rs := array { k : k ∈ 0..n - 1 }
     var rt := array { 0 : _ ∈ 0..n - 1 }
     loop w = 1
         invariant 1 <= w && len(a) == n && len(b) == n && len(rs) == n && len(rt) == n &&
-            (∀ i ∈ 0..n - 1 : a[i] ∈ elems(t)) &&
+            (∀ i ∈ 0..n - 1 : a[i] ∈ elems(t)) && (∀ x ∈ Int : count(a, n, x) == count(t, n, x)) &&
             (∀ i ∈ 0..n - 1 : 0 <= rs[i] && rs[i] <= i && i < rs[i] + w) &&
             (∀ i ∈ 0..n - 1 : ∀ j ∈ 0..n - 1 : rs[i] <= j && j < rs[i] + w ⇒ rs[j] == rs[i]) &&
             (∀ i ∈ 0..n - 1 : ∀ j ∈ 0..n - 1 : i <= j && rs[i] == rs[j] ⇒ c(a[i], a[j]) <= 0)
@@ -78,7 +94,7 @@ pub fn by(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
         else -> {
             loop lo = 0
                 invariant 0 <= lo && lo <= n &&
-                    (∀ i ∈ 0..lo - 1 : b[i] ∈ elems(t)) &&
+                    (∀ i ∈ 0..lo - 1 : b[i] ∈ elems(t)) && (∀ x ∈ Int : count(b, lo, x) == count(a, lo, x)) &&
                     (lo == n || rs[lo] == lo) &&
                     (lo == n || (∀ i ∈ 0..lo - 1 : rt[i] + 2 * w <= lo)) &&
                     (∀ i ∈ 0..lo - 1 : 0 <= rt[i] && rt[i] <= i && i < rt[i] + 2 * w) &&
@@ -100,6 +116,7 @@ pub fn by(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
                     loop i = lo, j = mid
                         invariant lo <= i && i <= mid && mid <= j && j <= hi &&
                             (∀ p ∈ 0..i + (j - mid) - 1 : b[p] ∈ elems(t)) &&
+                            (∀ x ∈ Int : count(b, i + (j - mid), x) == count(a, i, x) + count(a, j, x) - count(a, mid, x)) &&
                             (∀ p ∈ 0..lo - 1 : ∀ q ∈ 0..lo - 1 : p <= q && rt[p] == rt[q] ⇒ c(b[p], b[q]) <= 0) &&
                             (∀ p ∈ lo..i + (j - mid) - 1 : ∀ q ∈ lo..i + (j - mid) - 1 : p <= q ⇒ c(b[p], b[q]) <= 0) &&
                             (∀ p ∈ lo..i + (j - mid) - 1 : ∀ s ∈ i..mid - 1 : c(b[p], a[s]) <= 0) &&

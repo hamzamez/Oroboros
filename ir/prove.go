@@ -36,6 +36,7 @@ type prover struct {
 	// what one decision collects
 	sch          []*schema
 	boxed        map[string]*schema // by its proxy
+	choices      map[string]*Stmt   // a truth value's choice, by its name in a formula
 	reads        map[string]*read
 	order        []string
 	Open         []string // the claims not proven
@@ -981,6 +982,38 @@ func (x *prover) read(t V, i presburger.Lin) presburger.Lin {
 	})
 }
 
+// PlantTruthArmsForgotten keeps of a truth value's choice its value alone (TestWhatAnArmShowedIsKnown).
+var PlantTruthArmsForgotten bool
+
+// statesAll says an arm of a choice states something of every element.
+func (x *prover) statesAll(s *Stmt) bool {
+	found := false
+	var of func(r *Region)
+	of = func(r *Region) {
+		for _, f := range x.facts[r] {
+			if f.p != nil && f.p.p != nil {
+				var all func(p *Prop) bool
+				all = func(p *Prop) bool {
+					if p.K == PForall || p.K == PExists {
+						return true
+					}
+					for _, q := range p.Subs {
+						if all(q) {
+							return true
+						}
+					}
+					return false
+				}
+				found = found || all(f.p.p)
+			}
+		}
+	}
+	for _, r := range s.Sub {
+		of(r)
+	}
+	return found
+}
+
 // truthOf is a truth value as a formula.
 func (x *prover) truthOf(v V) *presburger.Formula { return x.truth(v, 0) }
 
@@ -1033,7 +1066,19 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				a, ok1 := arm(s.Sub[0])
 				b, ok2 := arm(s.Sub[1])
 				if ok1 && ok2 {
-					return presburger.Or(presburger.And(c, a), presburger.And(presburger.Not(c), b))
+					f := presburger.Or(presburger.And(c, a), presburger.And(presburger.Not(c), b))
+					// WHAT AN ARM SHOWED IS KNOWN WHERE ITS ANSWER IS (the strongest postcondition of a choice, (c ∧ Q₁) ∨ (¬c ∧ Q₂)): a number's or a table's choice brings
+					// its arms' facts with it (joined), and a truth value's brought its value alone, so `if n != m { false } else { …; assert ∀ …; k == n }` gave what was asserted
+					// to nothing after it (permutation-2026-12-13). Asked where an arm states a ∀, which no fact outside it gives again. PlantTruthArmsForgotten.
+					if x.statesAll(s) && !PlantTruthArmsForgotten {
+						name := fmt.Sprintf("choice%d", s.Res[0])
+						if x.choices == nil {
+							x.choices = map[string]*Stmt{}
+						}
+						x.choices[name] = s
+						return presburger.And(f, presburger.Prop(name)) // asserted where it is met (query.add)
+					}
+					return f
 				}
 			}
 		case OCall:
@@ -1220,6 +1265,8 @@ type query struct {
 	todo  []string
 	used  map[*Region][]bool
 	hard  bool
+	last  bool // the last attempt
+	ofAll bool // of a claim that says something of every element
 	n     int
 	cands map[*cand]bool
 	early []sym
@@ -1244,6 +1291,15 @@ func (q *query) add(f *presburger.Formula) {
 		q.see(v)
 	}
 	for _, name := range q.x.named(f) {
+		if s := q.x.choices[name]; s != nil && !q.seen[name] {
+			q.seen[name] = true
+			q.add(presburger.Prop(name))
+			// for a claim, and no candidate of the invariants' search, a bound of one value asked by the thousand (freq took six times as long to compile); and for a claim of
+			// one element at the last attempt alone
+			if q.hard && !q.x.quick && (q.last || q.ofAll) && !q.x.inside[s] && !q.withinLoop(s) {
+				q.add(q.x.joined(s, q.depth))
+			}
+		}
 		if s := q.x.boxed[name]; s != nil && !q.seen[name] { // what is said of every element is of the table
 			q.seen[name] = true
 			for _, a := range s.args {
@@ -1303,6 +1359,9 @@ func (q *query) spread(n int) {
 			}
 			if f := q.x.specEquation(v); f != nil {
 				q.add(f)
+			}
+			if q.hard && q.x.specs[v] != nil {
+				q.specTables(v)
 			}
 			for _, s := range p.ss {
 				if _, in := q.way[x_(q, s)]; in && q.hard && !q.x.inside[s] && !q.withinLoop(s) {
@@ -2254,6 +2313,7 @@ func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
 		n    int
 	}{{false, 1}, {false, 4}, {true, 2}, {true, 12}}[:upto] {
 		q := x.query(way, try.hard)
+		q.last, q.ofAll = k == 3, len(x.named(neg)) > 0
 		q.add(neg)
 		q.spread(try.n)
 		if try.hard {

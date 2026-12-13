@@ -216,7 +216,7 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | case | what | why |
 |---|---|---|
 | `product-tested` | `p = a * b; if p > 2^62 { p / 2^62 } else { 0 }`, a and b to 2^62. `(a * b) / 2^62` compiles, so the test makes it refused | no fact is lost (measured 2026-12-13): the double word has a list of the uses it takes, and a value seen after a test is not on it |
-| `product-rem-windows`, `signed-product-rem` | `(a * 3) % w` and `(a * b) % w` on windows, w known at run time; Go compiles both | not yet traced |
+| `product-rem-windows`, `signed-product-rem` | `(a * 3) % w` and `(a * b) % w` on windows, w known at run time; Go compiles both | the numerals' own division, proven in their library, copied in and decided again where r < k is not found ([carried-research](../carried-research.md) §1) |
 | (the book's finding 222) | `CreateWindowExA` of a class that needs a parameter (`"MDICLIENT"`) is accepted with none, and crashes | **hamza**, "not now" (2026-12-01): a class that is not a kind |
 | `eq-tables-of-tables` | `==` on tables of tables: the compiler's own check fails, "IR_P does not verify" | ADR 0186 owed |
 

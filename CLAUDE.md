@@ -93,6 +93,7 @@ Read these before planning anything in their area. A document stays here until e
 | [spec/abstract.md](docs/spec/abstract.md): the language as the initial algebra of a binding signature, its meanings homomorphisms | ADR 0050 | erasure and obligations on the trees |
 | [pointers-research.md](docs/pointers-research.md): an address is an offset in a region, ownership a view in the logic | ADR 0084, 0191 | what a host call does with a pointer, told to LLVM; memory lent until a later call; layouts as codecs; **the same views inside the compiler** |
 | [rho-research.md](docs/rho-research.md): a representation is (H, d), chosen once by the least fixed point of its uses | ADR 0083, 0210 | the passes that choose it, each followed by the whole decision. Its §12 judged their merging needless, by the corpus: that has proved wrong |
+| [carried-research.md](docs/carried-research.md): a value's fact, representation and owner are its type; a fact has a support and a place; a claim is counted | hamza, not yet | all of it |
 | [rewrite-research.md](docs/rewrite-research.md) §2–3: the compiler's faults by their algebra, and its design | ADR 0203 to 0207 | §3.6 and §3.7, one decision and one choice of representation |
 | [targetlang-research.md](docs/targetlang-research.md): a target file is the static level, run as phase 0 | ADR 0220 | steps 2 to 4: target declarations read as trees |
 | [bases-research.md](docs/bases-research.md): a number has no base; grids, formats, ℚ their union | ADR 0188 | `float`, at its trigger |
@@ -120,11 +121,10 @@ proven programs of the corpus (`examples/logic/`).
 hamza: "you are not making general algebraic solutions, patching? … take at the system as a whole, its parts, how they fit together … rewrites are not an issue." One mistake stands behind the round's faults: something is
 worked out once, thrown away, and worked out again or guessed elsewhere.
 
-1. **A research note, before anything is built**, on carrying what is known in place of working it out again, with the measurements that could show it wrong, to hamza:
+1. **What is known is carried** ([carried-research.md](docs/carried-research.md), written, its §6 hamza's to decide, nothing built): in place of working it out again,
    - **a small core for the prover**: every fact built by a few rules, carrying what it depends on and where it holds;
    - **every claim counted**: proven, run or refused, or the compile stops;
-   - **one decision**: each value carries its fact, its representation and its owner, each pass translates them, and a check replaces deciding again (ADR 0210's principle, held today by marks; rho-research §12 judged the merging
-     needless by the corpus, and was wrong within ten days);
+   - **one decision**: what is proven stays proven where it is copied, and each value carries its fact, its representation, by one table of rows, and its owner (windows refuses 4 of 10 random correct programs for want of it);
    - **one set of ownership rules** for Go's objects and the LLVM layer's regions (ADR 0084's views inside the compiler).
 2. **The digits of π on windows**, 2.4 times Go by hand, and the correct programs windows refuses among the random ones ([pidigits](gauntlet/results/pidigits-2026-12-13.md)).
 3. **A map's values of any size**, by Catalan's numbers.

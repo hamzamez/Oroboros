@@ -1030,10 +1030,10 @@ func (c *relCtx) moveOK(v V, m use) bool {
 	return true
 }
 
-// oneJoin says a buffer of the evaluator's is moved once on every path: its moves each on a path of its own, none of them
+// oneJoin says a table is moved once on every path: its moves each on a path of its own, none of them
 // possibly followed by another (a `set` in one arm of a choice and a yield in the other), as a single move is.
 func (c *relCtx) oneJoin(v V) bool {
-	if !c.news || PlantJoinMovesTwice || len(c.moves[v]) == 0 {
+	if !c.news && PlantJoinsForBuffersAlone || PlantJoinMovesTwice || len(c.moves[v]) == 0 {
 		return false
 	}
 	d := c.def[v].r
@@ -1047,6 +1047,10 @@ func (c *relCtx) oneJoin(v V) bool {
 	}
 	return true
 }
+
+// PlantJoinsForBuffersAlone asks it only in a function that holds a buffer, as it was while two compilers made them: a text handed to an inner loop on one path and left as the result on the
+// other had no owner, and none of its rounds' was freed (TestATextBuiltInALoopIsReleased).
+var PlantJoinsForBuffersAlone bool
 
 // PlantJoinMovesTwice reads a buffer yielded from two arms as moved twice, as before: it is never released.
 var PlantJoinMovesTwice bool
@@ -1566,7 +1570,7 @@ func CheckReleases(tg *emit.Target, f *Func) error {
 		}
 		for _, s := range srcs {
 			ms := c.moves[s]
-			if !owned(s, seen) || len(ms) == 0 || len(ms) > 1 && (!c.news || PlantJoinMovesTwice) {
+			if !owned(s, seen) || len(ms) == 0 || len(ms) > 1 && (!c.news && PlantJoinsForBuffersAlone || PlantJoinMovesTwice) {
 				return false
 			}
 			d := c.def[s].r

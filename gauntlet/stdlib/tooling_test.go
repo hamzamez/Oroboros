@@ -798,6 +798,7 @@ func acceptance() map[string]accept {
 		"quotedprintable": {host: "go", target: "go", layer: "tg", flags: checked, want: quotedprintableReference()},
 		"rc4":             {host: "go", target: "go", layer: "tg", flags: checked, want: rc4Reference()},
 		"gif":             {host: "go", target: "go", layer: "tg", flags: checked, want: gifReference()},
+		"textlaws":        {host: "go", target: "go", layer: "tg", flags: checked, want: textlawsReference()},
 		"jpeg":            {host: "go", target: "go", layer: "tg", flags: checked, want: jpegReference()},
 		"pbkdf2":          {host: "go", target: "go", layer: "tg", flags: checked, want: pbkdf2Reference()},
 		"mail":            {host: "go", target: "go", layer: "tg", flags: checked, want: mailReference()},
@@ -1639,6 +1640,9 @@ var handDeclared = []handEntry{
 		"go/image/gif/GIF.Frame":     "a field read, g.Image[i], the struct's projection",
 		"go/image/gif/GIF.LoopCount": "a field read, the struct's projection",
 	}, nil, nil},
+	{"go", "targets/go", "go/version.oro", []string{"go/go/version"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "text/template.oro", []string{"go/text/template"}, nil, true, nil, nil, nil},
+	{"go", "targets/go", "net/textproto.oro", []string{"go/net/textproto"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "image/jpeg.oro", []string{"go/image/jpeg"}, nil, true, map[string]string{
 		"go/image/jpeg.OptionsOf": "the struct literal &jpeg.Options{Quality: q}; the survey generates no constructor of a struct",
 	}, nil, nil},

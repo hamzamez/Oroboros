@@ -1,0 +1,14 @@
+// text/template, DECLARED BY HAND, in part: its escapers of a string. Read off src/text/template/funcs.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. HTMLEscapeString is the homomorphism of B* that html.EscapeString is, and at the byte 0 the text of U+FFFD, so it is that function on
+// the strings without a NUL and injective there alone. JSEscapeString is a homomorphism of the scalars: a quote, a backslash, <, >, & and =
+// are written by an escape, a control character and a scalar that does not print by `\u` and its number in hexadecimal, at least
+// four digits. JAVASCRIPT READS EXACTLY FOUR, so a scalar past U+FFFF that does not print comes back as two others, and the map is not
+// injective: U+E0001 and "\uE000" followed by "1" have one image.
+//
+// WHAT IS NOT DECLARED: templates, which read a Go value by reflection; HTMLEscaper, JSEscaper and URLQueryEscaper, fmt.Sprint of
+// any values first; HTMLEscape and JSEscape, the same to a Writer; IsTrue, reflection's.
+module go/text/template {
+    pub fn HTMLEscapeString(s ∈ bytestring) (bytestring) pure { host expr "template.HTMLEscapeString(${s})" import "text/template" }
+    pub fn JSEscapeString(s ∈ bytestring) (bytestring) pure { host expr "template.JSEscapeString(${s})" import "text/template" }
+}

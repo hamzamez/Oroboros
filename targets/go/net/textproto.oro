@@ -1,0 +1,11 @@
+// net/textproto, DECLARED BY HAND, in part: its functions of a string. Read off src/net/textproto in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. CANONICALMIMEHEADERKEY is a retraction onto the canonical keys, f ∘ f = f, constant on the spellings of one key that differ in case: each
+// letter that begins the key or follows a hyphen upper case, the rest lower. A string that is no key, one with a space or a byte no
+// header field has, is its own class and itself. TRIMSTRING is a retraction onto the strings with no ASCII space at either end.
+//
+// WHAT IS NOT DECLARED: TrimBytes, a window of its argument; Conn, Reader, Writer and Pipeline, a connection's; MIMEHeader, a map of tables.
+module go/net/textproto {
+    pub fn CanonicalMIMEHeaderKey(s ∈ bytestring) (bytestring) pure { host expr "textproto.CanonicalMIMEHeaderKey(${s})" import "net/textproto" }
+    pub fn TrimString(s ∈ bytestring) (bytestring) pure { host expr "textproto.TrimString(${s})" import "net/textproto" }
+}

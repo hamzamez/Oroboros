@@ -5,6 +5,7 @@ import (
 	"archive/zip"
 	"bufio"
 	"bytes"
+	"cmp"
 	"compress/bzip2"
 	"compress/flate"
 	"compress/gzip"
@@ -43,6 +44,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"go/version"
 	"hash"
 	"hash/adler32"
 	"hash/crc32"
@@ -70,6 +72,7 @@ import (
 	"mime/quotedprintable"
 	"net/mail"
 	"net/netip"
+	"net/textproto"
 	"net/url"
 	"os"
 	"os/exec"
@@ -82,6 +85,7 @@ import (
 	"strings"
 	"testing"
 	"text/tabwriter"
+	"text/template"
 	"time"
 	"unicode"
 	"unicode/utf16"
@@ -2227,6 +2231,79 @@ func pbkdf2Reference() []string {
 		w, _ := pbkdf2.Key(sha3.New256, "passwd", []byte("salt"), 3, 32)
 		w20, _ := pbkdf2.Key(sha3.New256, "passwd", []byte("salt"), 3, 20)
 		p(hex.EncodeToString(w), bytes.Equal(w20, w[:20]))
+	})
+}
+
+// textlawsReference is acceptance/textlaws.oro's expected output: the same sections in Go, JavaScript's reading of a string's escapes by hand.
+func textlawsReference() []string {
+	return lines(func(p func(a ...any)) {
+		names := []string{"go1", "go1.0", "go1.9", "go1.10", "go1.20", "go1.20.0", "go1.21", "go1.21rc1", "go1.21rc2", "go1.21.0", "go1.21.3", "go1.21.3-mine", "go2", "1.21", "", "go1.x"}
+		c := version.Compare
+		rank := func(x string) (n int) {
+			for _, z := range names {
+				if c(z, x) < 0 {
+					n++
+				}
+			}
+			return
+		}
+		anti, trans, ranks, langs := 0, 0, 0, 0
+		for _, x := range names {
+			for _, y := range names {
+				if c(x, y) == -c(y, x) {
+					anti++
+				}
+				if cmp.Compare(rank(x), rank(y)) == c(x, y) {
+					ranks++
+				}
+				for _, z := range names {
+					if c(x, y) > 0 || c(y, z) > 0 || c(x, z) <= 0 {
+						trans++
+					}
+				}
+			}
+			if l := version.Lang(x); version.IsValid(x) && version.Lang(l) == l && c(l, x) <= 0 || !version.IsValid(x) && l == "" {
+				langs++
+			}
+		}
+		p(anti, trans, ranks, langs, version.Lang("go1.21.3-mine"), c("go1.21", "go1.21rc1"), c("go1.20", "go1.20.0"))
+		canon := textproto.CanonicalMIMEHeaderKey
+		key := canon("content-LENGTH")
+		p(key, key == "Content-Length", canon(key) == key, canon("x-a1-B") == canon("X-A1-b"), canon("no key"), textproto.TrimString("\t a b \n"))
+		samples := []string{"a<b>&\"c'", "plain", "x\\y=z", "tab\tline\n", "&lt;", ""}
+		hom, same, undone, hom2, back := 0, 0, 0, 0, 0
+		read := func(s string) string { // `\uXXXX` and `\c`, over the four digits JavaScript takes
+			var b strings.Builder
+			for i := 0; i < len(s); i++ {
+				if s[i] != '\\' {
+					b.WriteByte(s[i])
+				} else if i++; s[i] == 'u' {
+					n, _ := strconv.ParseUint(s[i+1:i+5], 16, 16)
+					b.WriteRune(rune(n))
+					i += 4
+				} else {
+					b.WriteByte(s[i])
+				}
+			}
+			return b.String()
+		}
+		for _, x := range samples {
+			for _, y := range samples {
+				e, j := template.HTMLEscapeString(x+y), template.JSEscapeString(x+y)
+				for _, k := range []struct {
+					ok bool
+					n  *int
+				}{{e == template.HTMLEscapeString(x)+template.HTMLEscapeString(y), &hom}, {e == html.EscapeString(x+y), &same}, {html.UnescapeString(e) == x+y, &undone},
+					{j == template.JSEscapeString(x)+template.JSEscapeString(y), &hom2}, {read(j) == x+y, &back}} {
+					if k.ok {
+						*k.n++
+					}
+				}
+			}
+		}
+		p(hom, same, undone, template.HTMLEscapeString("a\x00b"), template.HTMLEscapeString("a\x00b") == html.EscapeString("a\x00b"))
+		one := template.JSEscapeString("\U000E0001")
+		p(hom2, back, template.JSEscapeString(samples[0]), one, one == template.JSEscapeString("\uE0001"))
 	})
 }
 

@@ -1,0 +1,11 @@
+// go/version, DECLARED BY HAND, the whole package. Read off src/go/version and src/internal/gover in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. COMPARE is a total preorder on strings: a version is its tuple (major, minor, patch, kind, pre), ordered lexicographically with
+// a missing patch below "0" from 1.21 on and release candidates between, and everything that is no version is one class below them
+// all. So it is ℤ's order pulled back by a rank. A name after a hyphen is not read. LANG is a retraction onto the language versions,
+// Lang ∘ Lang = Lang and Lang(x) at most x, "" where x is no version. ISVALID is the versions' characteristic function.
+module go/go/version {
+    pub fn Compare(x ∈ bytestring, y ∈ bytestring) (-1..1) pure { host expr "version.Compare(${x}, ${y})" import "go/version" }
+    pub fn IsValid(x ∈ bytestring) (Bool) pure { host expr "version.IsValid(${x})" import "go/version" }
+    pub fn Lang(x ∈ bytestring) (bytestring) pure { host expr "version.Lang(${x})" import "go/version" }
+}

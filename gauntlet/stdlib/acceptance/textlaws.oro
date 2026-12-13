@@ -1,0 +1,122 @@
+// ACCEPTANCE: go/version, net/textproto and text/template's escapers, declared BY HAND.
+//
+// Each section is a LAW (the files' headers), and the host is the oracle: the expected output is textlawsReference in golib_test.go.
+//
+//   versions   Compare is a total preorder on 16 strings: c(x, y) = −c(y, x), transitive at every triple, and ℤ's order of the rank
+//              #{z : z < x}; Lang a retraction, at most its argument, on the versions
+//   keys       CanonicalMIMEHeaderKey written here in the language is the host's, idempotent, one on the spellings of a key; TrimString
+//   html       f(x ++ y) = f(x) ++ f(y), html.EscapeString's without a NUL, undone by UnescapeString; with one, neither
+//   script     JSEscapeString a homomorphism, JavaScript's reading written here its left inverse but past U+FFFF: two strings, one image
+use go
+use go/go/version
+use go/net/textproto
+use go/text/template
+use go/html
+use go/fmt
+
+fn text(s ∈ String) (go.bytestring) { go.string_of_bytes(utf8_encode(s)) }
+fn join(a ∈ go.bytestring, b ∈ go.bytestring) (go.bytestring) { text(go.text(a) ++ go.text(b)) }
+
+fn named(k ∈ 0..15) (String) {
+    t = array { "go1", "go1.0", "go1.9", "go1.10", "go1.20", "go1.20.0", "go1.21", "go1.21rc1", "go1.21rc2", "go1.21.0", "go1.21.3", "go1.21.3-mine", "go2",
+        "1.21", "", "go1.x" }
+    t[k]
+}
+
+// the canonical key: a letter begins the key or follows a hyphen, upper case, else lower
+fn canonical(s ∈ String) (String) {
+    b = utf8_encode(s)
+    loop i = 0, first = true, out = "" {
+        i >= len(b) -> out
+        else -> {
+            c = b[i]
+            d = if first && c >= 97 && c <= 122 { c - 32 } else { if !first && c >= 65 && c <= 90 { c + 32 } else { c } }
+            again(i + 1, c == 45, out ++ string_of(d % 128))
+        }
+    }
+}
+
+fn nibble(c ∈ 0..255) (0..15) { if c >= 48 && c <= 57 { c - 48 } else { if c >= 65 && c <= 70 { c - 55 } else { 0 } } }
+
+// what JavaScript reads in a string literal of these escapes: `\uXXXX`, four digits, and `\c` is c
+fn read(s ∈ String) (String) {
+    b = utf8_encode(s)
+    loop i = 0, out = "" {
+        i >= len(b) -> out
+        b[i] == 92 && i + 5 < len(b) && b[i + 1] == 117 -> {
+            u = nibble(b[i + 2]) * 4096 + nibble(b[i + 3]) * 256 + nibble(b[i + 4]) * 16 + nibble(b[i + 5])
+            again(i + 6, out ++ (if u < 55296 || u > 57343 { string_of(u) } else { "?" }))
+        }
+        b[i] == 92 && i + 1 < len(b) -> again(i + 2, out ++ string_of(b[i + 1] % 128))
+        else -> again(i + 1, out ++ string_of(b[i] % 128))
+    }
+}
+
+fn sample(k ∈ 0..5) (String) {
+    t = array { "a<b>&\"c'", "plain", "x\\y=z", "tab\tline\n", "&lt;", "" }
+    t[k]
+}
+
+export fn main() {
+    // versions
+    (anti, trans, ranks, langs) = loop i = 0, anti = 0, trans = 0, ranks = 0, langs = 0 {
+        i >= 16 -> (anti, trans, ranks, langs)
+        else -> {
+            x = text(named(i))
+            (a, t, r) = loop j = 0, a = 0, t = 0, r = 0 {
+                j >= 16 -> (a, t, r)
+                else -> {
+                    y = text(named(j))
+                    (t1, rx, ry) = loop k = 0, t1 = 0, rx = 0, ry = 0 {
+                        k >= 16 -> (t1, rx, ry)
+                        else -> {
+                            z = text(named(k))
+                            again(k + 1, if version.Compare(x, y) > 0 || version.Compare(y, z) > 0 || version.Compare(x, z) <= 0 { t1 + 1 } else { t1 },
+                                if version.Compare(z, x) < 0 { rx + 1 } else { rx }, if version.Compare(z, y) < 0 { ry + 1 } else { ry })
+                        }
+                    }
+                    o = if rx < ry { -1 } else { if rx > ry { 1 } else { 0 } }
+                    again(j + 1, if version.Compare(x, y) == -version.Compare(y, x) { a + 1 } else { a }, t + t1, if o == version.Compare(x, y) { r + 1 } else { r })
+                }
+            }
+            l = version.Lang(x)
+            ok = if version.IsValid(x) { go.`==`(version.Lang(l), l) && version.Compare(l, x) <= 0 } else { go.`==`(l, text("")) }
+            again(i + 1, anti + a, trans + t, ranks + r, if ok { langs + 1 } else { langs })
+        }
+    }
+    fmt.Println(anti, trans, ranks, langs, go.text(version.Lang(text("go1.21.3-mine"))), version.Compare(text("go1.21"), text("go1.21rc1")),
+        version.Compare(text("go1.20"), text("go1.20.0")))
+    // keys
+    key = textproto.CanonicalMIMEHeaderKey(text("content-LENGTH"))
+    fmt.Println(go.text(key), go.text(key) == canonical("content-LENGTH"), go.`==`(textproto.CanonicalMIMEHeaderKey(key), key),
+        go.text(textproto.CanonicalMIMEHeaderKey(text("x-a1-B"))) == canonical("X-A1-b"), go.text(textproto.CanonicalMIMEHeaderKey(text("no key"))),
+        go.text(textproto.TrimString(text("\t a b \n"))))
+    // html
+    (hom, same, undone) = loop i = 0, hom = 0, same = 0, undone = 0 {
+        i >= 36 -> (hom, same, undone)
+        else -> {
+            x = text(sample(i / 6))
+            y = text(sample(i % 6))
+            xy = join(x, y)
+            e = template.HTMLEscapeString(xy)
+            again(i + 1, if go.`==`(e, join(template.HTMLEscapeString(x), template.HTMLEscapeString(y))) { hom + 1 } else { hom },
+                if go.`==`(e, html.EscapeString(xy)) { same + 1 } else { same }, if go.`==`(html.UnescapeString(e), xy) { undone + 1 } else { undone })
+        }
+    }
+    nul = go.string_of_bytes(array { 97, 0, 98 })
+    fmt.Println(hom, same, undone, go.text(template.HTMLEscapeString(nul)), go.`==`(template.HTMLEscapeString(nul), html.EscapeString(nul)))
+    // script
+    (hom2, back) = loop i = 0, hom2 = 0, back = 0 {
+        i >= 36 -> (hom2, back)
+        else -> {
+            x = text(sample(i / 6))
+            y = text(sample(i % 6))
+            e = template.JSEscapeString(join(x, y))
+            again(i + 1, if go.`==`(e, join(template.JSEscapeString(x), template.JSEscapeString(y))) { hom2 + 1 } else { hom2 },
+                if read(go.text(e)) == go.text(join(x, y)) { back + 1 } else { back })
+        }
+    }
+    one = template.JSEscapeString(text(string_of(0xE0001)))
+    two = template.JSEscapeString(text(string_of(0xE000) ++ "1"))
+    fmt.Println(hom2, back, go.text(template.JSEscapeString(text(sample(0)))), go.text(one), go.`==`(one, two))
+}

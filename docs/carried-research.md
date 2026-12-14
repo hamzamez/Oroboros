@@ -213,6 +213,8 @@ Steps 1, 2, 3 and 5 ([fits](../gauntlet/results/fits-2026-12-14.md), [names](../
 
 Step 4, its first part ([known](../gauntlet/results/known-2026-12-14.md)): `ir/known`, a fact that cannot be made without its place. Listing the places that make one found a fourth false claim, a law its own proof ([laws](../gauntlet/results/laws-2026-12-14.md)). The false claims, half of them proven ones changed, found a fifth, an invariant proven on entry by what it is assumed for ([claims](../gauntlet/results/claims-2026-12-14.md)). The rest ([core](../gauntlet/results/core-2026-12-14.md)) is not as written above in two ways: an instance still replaces names, and one not shown to be from outside the rule has none; and the intervals keep their store, its law asked after every region. Step 4 is built, but for the 50,000 claims in one night.
 
+Step 6 begun ([evidence](../gauntlet/results/evidence-2026-12-14.md)): `ir/judge` reads each text once and believes none of the passes. Of 408,519 ranges 96 in 100 follow from their own statement with nothing written for it, none is denied, and 16,954 are owed a reason, most of them a table's length or a cell's range its type does not say.
+
 ## 7. What the review changed, and where I hold to the first version
 
 **Taken, and the note is better for it**: the law as a test, which shows faults a count of refusals cannot; one store of facts, where the first version's core covered one and its table read the other; the carrier and its readings, where I had the matter backwards; a library's *facts* carried and not its verdict; claims numbered from the

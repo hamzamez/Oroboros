@@ -12,6 +12,7 @@ import (
 	"oroboros/ir/golang"
 	"oroboros/ir/java"
 	"oroboros/ir/js"
+	"oroboros/ir/judge"
 	"oroboros/ir/llvm"
 )
 
@@ -53,6 +54,9 @@ func (c *checker) ir() result {
 	var missing, stray, failed, drift, unfactored []string
 	targets := map[string]*emit.Target{}
 	lowered, funcs, stmts, empty := 0, 0, 0, 0
+	var judged judge.Report
+	var denied []string
+	owed := 0
 	for _, o := range c.emitted {
 		file := filepath.Join(dir, irName(o.Source, o.Target))
 		_, errIR := os.Stat(file)
@@ -84,7 +88,7 @@ func (c *checker) ir() result {
 				failed = append(failed, fmt.Sprintf("%s %s: %v", o.Source, o.Target, err))
 				continue
 			}
-			got, err := printText(targets, o.Source, o.Target, p)
+			got, seen, err := printText(targets, o.Source, o.Target, p)
 			if err != nil {
 				unfactored = append(unfactored, fmt.Sprintf("%s %s: %s", o.Source, o.Target, firstLines(err.Error(), 2)))
 				continue
@@ -94,6 +98,11 @@ func (c *checker) ir() result {
 				continue
 			}
 			lowered++
+			judged.Said, judged.By = judged.Said+seen.Said, judged.By+seen.By
+			owed += len(seen.Owed)
+			for _, w := range seen.Wrong {
+				denied = append(denied, o.Source+" "+o.Target+" "+w.String())
+			}
 			funcs += len(p.Funcs)
 			if len(p.Funcs) == 0 {
 				empty++
@@ -109,7 +118,11 @@ func (c *checker) ir() result {
 	// sweep compiles EXPORTS").
 	summary := fmt.Sprintf("%d of %d emitted programs lowered and verified (%d of them emit no function): %d functions, %d operations; round trip exact; every printer reproduces its file from the text",
 		lowered, countEmittedN(c.emitted), empty, funcs, stmts)
+	summary += fmt.Sprintf("; %d of %d ranges given by their own statement, %d owed a reason", judged.By, judged.Said, owed)
 	var bad []string
+	if owed > mostOwed {
+		bad = append(bad, fmt.Sprintf("%d ranges are said with no reason in the text, and there were %d (mostOwed): the text is to say why, or the range is not so", owed, mostOwed))
+	}
 	for _, g := range []struct {
 		what string
 		list []string
@@ -119,6 +132,7 @@ func (c *checker) ir() result {
 		{"refused but an IR was written", stray},
 		{"print ∘ read ∘ print ≠ print", drift},
 		{"the printer does not factor through the text", unfactored},
+		{"a range its own statement denies (ir/judge)", denied},
 	} {
 		if len(g.list) == 0 {
 			continue
@@ -142,6 +156,9 @@ func (c *checker) ir() result {
 	return result{status: pass, detail: summary}
 }
 
+// mostOwed is how many ranges the corpus's texts say that no statement of them gives (ir/judge). It only falls, as the text comes to say the reason (carried-research step 6).
+const mostOwed = 16954
+
 func countEmittedN(outs []outcome) int {
 	n := 0
 	for _, o := range outs {
@@ -163,38 +180,51 @@ func firstLines(s string, n int) string {
 // printText prints a program read from its IR_P text with its target's printer,
 // and wraps it as gen does. The target is loaded as gen loads it, once per
 // layer set; the printer is handed the reader's program and nothing else.
-func printText(targets map[string]*emit.Target, source, target string, p *ir.Program) (string, error) {
+func printText(targets map[string]*emit.Target, source, target string, p *ir.Program) (string, judge.Report, error) {
 	if p.Stage != ir.StageP {
-		return "", fmt.Errorf("the file is stage %s; a printer reads only P", p.Stage)
+		return "", judge.Report{}, fmt.Errorf("the file is stage %s; a printer reads only P", p.Stage)
 	}
 	layers, err := emit.SearchPath(source, "targets")
 	if err != nil {
-		return "", err
+		return "", judge.Report{}, err
 	}
 	libs := []string{filepath.Dir(source), "lib"}
 	key := target + "|" + strings.Join(layers, "|") + "|" + strings.Join(libs, "|")
 	tg := targets[key]
 	if tg == nil {
 		if tg, err = emit.LoadTargetLayers(target, layers, libs); err != nil {
-			return "", err
+			return "", judge.Report{}, err
 		}
 		targets[key] = tg
 	}
 	backend, err := tg.ResolveBackend()
 	if err != nil {
-		return "", err
+		return "", judge.Report{}, err
 	}
 	// An instance is named by its declaration and its sets, so the text's name
 	// is all the printer needs to rebuild it (spec/typevalues.md §5, ADR 0038).
 	if err := tg.Instances(p.Calls()); err != nil {
-		return "", err
+		return "", judge.Report{}, err
 	}
 	// A PROGRAM FUNCTION IS IN THE TEXT (ADR 0101): registered from its own
 	// signature before any call to it is verified or printed.
 	ir.RegisterProgram(tg, p)
 	if err := ir.Verify(tg, p); err != nil {
-		return "", err
+		return "", judge.Report{}, err
 	}
+	// THE TEXT'S RANGES, READ BY ONE WHO BELIEVES NONE (ir/judge, carried-research step 6): each asked of its own statement
+	seen := judge.Read(p, tg.MaxLenOf(), func(name string) judge.Call {
+		d, ok := tg.Prims[name]
+		switch {
+		case !ok:
+			return judge.Call{}
+		case d.Kind == "stmt":
+			return judge.Call{IsArg: true, Arg: d.Value}
+		case len(d.Results) > 0:
+			return judge.Call{Results: d.Results}
+		}
+		return judge.Call{Results: []string{d.Result}}
+	})
 	emit.ResetImports()
 	// the unit gen printed the sweep's files under, which names none (emit.GoUnit)
 	emit.GoUnit = emit.GoUnitOf("")
@@ -212,18 +242,18 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 		case "go":
 			code, err = golang.Func(tg, f)
 		default:
-			return "", fmt.Errorf("no printer for backend %q", backend)
+			return "", judge.Report{}, fmt.Errorf("no printer for backend %q", backend)
 		}
 		if err != nil {
-			return "", err
+			return "", judge.Report{}, err
 		}
 		funcs[f.Name] = code
 	}
 	switch backend {
 	case "js":
-		return emit.JSFile(funcs), nil
+		return emit.JSFile(funcs), seen, nil
 	case "java":
-		return emit.JavaFile(strings.TrimSuffix(emittedName(source, target), ".java"), funcs), nil
+		return emit.JavaFile(strings.TrimSuffix(emittedName(source, target), ".java"), funcs), seen, nil
 	case "llvm":
 		// the functions the text marks internal stay so, as the file has them (the evaluator's callees)
 		inner := map[string]bool{}
@@ -232,7 +262,7 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 				inner[f.Name] = true
 			}
 		}
-		return llvm.FileOf(tg, funcs, "", inner), nil
+		return llvm.FileOf(tg, funcs, "", inner), seen, nil
 	}
-	return emit.File("gauntlet", funcs), nil
+	return emit.File("gauntlet", funcs), seen, nil
 }

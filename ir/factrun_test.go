@@ -539,9 +539,9 @@ func TestRunningTheFactsFindsAFalseOne(t *testing.T) {
 		if err := os.WriteFile(f, []byte(c.src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		*c.p = true
+		*c.p, PlantLaterKnown = true, c.p == &PlantHeadedOfLater // two rules over one hole (known-2026-12-14)
 		o, err := runFacts(t, f, "go", 300, 1)
-		*c.p = false
+		*c.p, PlantLaterKnown = false, false
 		t.Logf("%s: %v, %d facts, %d false: %.200v", c.what, err, o.said, len(o.bad), o.bad)
 		if len(o.bad) == 0 {
 			t.Errorf("%s: running the facts finds none false (%d said, %d not): %v", c.what, o.said, o.silent, err)

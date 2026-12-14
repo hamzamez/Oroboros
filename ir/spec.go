@@ -140,7 +140,7 @@ func (q *query) specTables(v string) {
 				if PlantSpecFrameWide {
 					past = presburger.And()
 				}
-				q.where(x.home[t], presburger.Or(presburger.Not(past), eq(l)))
+				q.said(t, presburger.Or(presburger.Not(past), eq(l)))
 			}
 		case OIf, OLoop:
 			if q.withinLoop(d) {
@@ -153,7 +153,7 @@ func (q *query) specTables(v string) {
 				n++
 				if k < len(e.Args) {
 					if l, ok := at(e.Args[k]); ok {
-						q.where(x.home[t], presburger.Or(presburger.Not(p), eq(l)))
+						q.said(t, presburger.Or(presburger.Not(p), eq(l)))
 					}
 				}
 			})
@@ -262,7 +262,7 @@ func (q *query) multiplied() bool {
 		}
 	}
 	grew := false
-	for _, h := range append([]*presburger.Formula(nil), q.hyps[1:]...) {
+	for _, h := range append([]*presburger.Formula(nil), q.known.All()[1:]...) {
 		for _, p := range parts {
 			if q.times >= 48 {
 				return grew
@@ -278,7 +278,8 @@ func (q *query) multiplied() bool {
 				continue
 			}
 			q.times++
-			q.add(f)
+			q.known.Follows(f)
+			q.sees(f)
 			grew = true
 		}
 	}

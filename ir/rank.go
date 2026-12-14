@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 
+	"oroboros/ir/known"
 	"oroboros/presburger"
 )
 
@@ -23,9 +24,10 @@ import (
 // preorder, and its chain of two is refused. Off S the lemma says nothing, hence the guard (ADR 0181).
 type rankInfo struct {
 	ok   bool
-	x    string // the domain's variable
-	dom  *Prop  // the domain over x; nil is ℤ
-	args []V    // the operands the domain is over
+	x    string       // the domain's variable
+	dom  *Prop        // the domain over x; nil is ℤ
+	args []V          // the operands the domain is over
+	by   []known.Fact // the laws it is found from
 }
 
 // PlantRankAxiomUnread gives no comparator its rank (TestAPreorderIsReadThroughItsRank, by the evaluator).
@@ -81,17 +83,14 @@ func (q *query) laws(f string) (laws []*stated) {
 		q.lawsOf = map[string][]*stated{}
 	}
 	defer func() { q.lawsOf[f] = laws }()
-	at, on := q.way[q.x.f.Body]
-	if !on && !PlantLawsAnywhere {
-		return nil
-	}
+	body := q.x.place[q.x.f.Body]
 	for _, ft := range q.x.facts[q.x.f.Body] {
-		if ft.p == nil || ft.p.no || ft.at >= at && !PlantLawsAnywhere {
+		if ft.p == nil || ft.p.no || !q.known.Here(body.Past(ft.at)) && !PlantLawsAnywhere {
 			continue
 		}
 		for _, c := range propConjuncts(ft.p.p) {
 			if lawOf(c, f) {
-				laws = append(laws, &stated{p: c, args: ft.p.args})
+				laws = append(laws, &stated{p: c, args: ft.p.args, at: body.Past(ft.at)})
 			}
 		}
 	}
@@ -138,7 +137,11 @@ func (q *query) rank(f string) *rankInfo {
 	}
 	by := x.query(nil, true)
 	for _, l := range laws {
-		by.add(x.formula(l.p, false, l.args, nil))
+		f := x.formula(l.p, false, l.args, nil)
+		by.suppose(f)
+		if !PlantLawsAnywhere {
+			r.by = append(r.by, known.Said(l.at, f))
+		}
 	}
 	sk := func() string { k := x.newVar(nil); x.skolems = append(x.skolems, k); return k }
 	u, v, w := sk(), sk(), sk()
@@ -154,10 +157,10 @@ func (q *query) rank(f string) *rankInfo {
 		presburger.And(le0(uv), presburger.Not(ge0(vu))),
 		presburger.And(presburger.Not(le0(uv)), ge0(vu)),
 		presburger.And(le0(uv), le0(vw), presburger.Not(le0(uw)))))
-	by.add(neg)
+	by.suppose(neg)
 	for n := 0; n < 8 && by.contents(); n++ {
 	}
-	if x.ctx.Quick(by.hyps) == presburger.Unsat || presburger.SatisfiesAll(last(by.hyps)) == presburger.Unsat {
+	if hyps := by.known.All(); x.ctx.Quick(hyps) == presburger.Unsat || presburger.SatisfiesAll(last(hyps)) == presburger.Unsat {
 		r.ok = true
 	}
 	return r

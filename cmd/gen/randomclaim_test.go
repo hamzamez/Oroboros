@@ -66,9 +66,9 @@ func TestTheSearchFindsAFalseClaim(t *testing.T) {
 		{"a choice's range said of every index", &ir.PlantChoiceBoundsEverywhere, []int64{672084049}}, // and this, in the check that followed
 	} {
 		for _, s := range c.seeds {
-			*c.p = true
+			*c.p, ir.PlantLaterKnown = true, c.p == &ir.PlantHeadedOfLater // two rules over one hole (known-2026-12-14)
 			with, _ := accepted(t, s, 1, false)
-			*c.p = false
+			*c.p, ir.PlantLaterKnown = false, false
 			if without, _ := accepted(t, s, 1, true); with != 1 || without != 0 {
 				t.Errorf("%s: seed %d's false claim is to be proven with the fault, got %d, and refused without, got %d", c.what, s, with, without)
 			}

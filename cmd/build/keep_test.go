@@ -80,9 +80,10 @@ export fn main() {
 	}
 	// its fault: the loop's exit read inside its body, a contradiction from which the buffer's elements were believed below
 	// the loop's own result; the candidate that spoke of that result is refused at the loop's head too since
-	// emitstaged-2026-12-06 (ir.PlantHeadedLoopResult), two rules over one hole, so both are planted to see either
-	ir.PlantLoopExitInside, ir.PlantHeadedLoopResult = true, true
-	defer func() { ir.PlantLoopExitInside, ir.PlantHeadedLoopResult = false, false }()
+	// emitstaged-2026-12-06 (ir.PlantHeadedLoopResult), and inside its body a loop has not ended, so what it ended with is not
+	// known (ir.PlantLaterKnown, known-2026-12-14): three rules over one hole, so all are planted to see any
+	ir.PlantLoopExitInside, ir.PlantHeadedLoopResult, ir.PlantLaterKnown = true, true, true
+	defer func() { ir.PlantLoopExitInside, ir.PlantHeadedLoopResult, ir.PlantLaterKnown = false, false, false }()
 	exe, err := buildAndRunNoExec(t, src, "windows")
 	if err != nil {
 		t.Fatalf("with the lending call pure: %v; want the stale zero fill to prove the sum", err)

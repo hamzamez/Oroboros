@@ -9,6 +9,7 @@ import (
 
 	"oroboros/core"
 	"oroboros/emit"
+	"oroboros/ir/known"
 	"oroboros/presburger"
 )
 
@@ -26,10 +27,11 @@ type prover struct {
 	pos   map[V]int     // the statement's place in its region
 	home  map[V]*Region // the region a value is of
 	pi    map[V]Pi
-	up    map[*Region]rgn // a region's place
-	param map[V]*Stmt     // a loop's parameter ↦ its loop
-	nth   map[V]int       // which of its loop's parameters, or results
-	lenTo map[V]V         // a table ↦ one of the same length
+	up    map[*Region]rgn          // a region's place in the text, and
+	place map[*Region]*known.Place // as what is known holds there
+	param map[V]*Stmt              // a loop's parameter ↦ its loop
+	nth   map[V]int                // which of its loop's parameters, or results
+	lenTo map[V]V                  // a table ↦ one of the same length
 	facts map[*Region][]fct
 	vars  map[string]*pvar
 	fresh int
@@ -106,6 +108,7 @@ type stated struct {
 	p    *Prop
 	args []V
 	no   bool
+	at   known.Point // where a law is stated (rank.go)
 }
 
 // pvar is a variable of the arithmetic: where it is of, and what is known of it.
@@ -138,7 +141,7 @@ type read struct {
 }
 
 func newProver(tg *emit.Target, f *Func) *prover {
-	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{},
+	x := &prover{tg: tg, f: f, def: map[V]*Stmt{}, pos: map[V]int{}, home: map[V]*Region{}, pi: map[V]Pi{}, up: map[*Region]rgn{}, place: map[*Region]*known.Place{f.Body: known.Body()},
 		param: map[V]*Stmt{}, nth: map[V]int{}, lenTo: map[V]V{}, facts: map[*Region][]fct{}, vars: map[string]*pvar{},
 		reads: map[string]*read{}, inv: map[*Stmt][]*cand{}, claimAt: map[*Stmt]step{}, same_: map[V]string{}, texts: map[string]int{}, ctx: presburger.NewContext(), inside: map[*Stmt]bool{}, syms: map[string]sym{}, ranks: map[string]*rankInfo{}, tables: map[V]V{}, tabText: map[V]string{}}
 	for _, p := range f.Params {
@@ -170,12 +173,20 @@ func newProver(tg *emit.Target, f *Func) *prover {
 					}
 				}
 				x.up[q] = g
+				x.place[q] = x.place[r].Part(x.came(s, q))
 				walk(q)
 			}
 		}
 		if r.T == TBranch {
 			x.up[r.Then] = rgn{in: r, at: len(r.Stmts), cond: r.Cond, sense: 1}
 			x.up[r.Else] = rgn{in: r, at: len(r.Stmts), cond: r.Cond, sense: -1}
+			of := r // the arm's or the body's own region, and the statement it is of
+			for x.up[of].s == nil && x.up[of].in != nil {
+				of = x.up[of].in
+			}
+			for _, arm := range []*Region{r.Then, r.Else} {
+				x.place[arm] = x.place[r].Arm(x.came(x.up[of].s, arm))
+			}
 			walk(r.Then)
 			walk(r.Else)
 		}
@@ -1277,8 +1288,7 @@ type query struct {
 	times int // the equations multiplied (spec.go)
 	x     *prover
 	way   map[*Region]int
-	from  *Region // where the point is
-	hyps  []*presburger.Formula
+	known *known.Set
 	seen  map[string]bool
 	todo  []string
 	used  map[*Region][]bool
@@ -1298,25 +1308,60 @@ type query struct {
 
 func (x *prover) query(way []step, hard bool) *query {
 	q := &query{x: x, way: map[*Region]int{}, seen: map[string]bool{}, used: map[*Region][]bool{}, hard: hard, cands: map[*cand]bool{}, read: map[string]bool{}}
+	var at []known.Point
 	for _, s := range way {
 		q.way[s.r] = s.at
+		at = append(at, x.place[s.r].Past(s.at))
 	}
-	if len(way) > 0 {
-		q.from = way[0].r
-	}
+	q.known = known.At(at)
 	return q
 }
 
-// add takes a hypothesis and the variables it is of.
-func (q *query) add(f *presburger.Formula) {
-	q.hyps = append(q.hyps, f)
+// add takes a fact, where it holds, and the variables it is of. Nothing else adds to what a question knows but what it supposes.
+func (q *query) add(x known.Fact) {
+	if f, ok := q.known.Add(x); ok {
+		q.sees(f)
+	}
+}
+
+// suppose takes what is to be refuted.
+func (q *query) suppose(f *presburger.Formula) {
+	q.known.Suppose(f)
+	q.sees(f)
+}
+
+// madeAt is the point past which a value is.
+func (x *prover) madeAt(v V) (known.Point, bool) {
+	p := x.place[x.home[v]]
+	if p == nil {
+		return known.Point{}, false
+	}
+	if i, ok := x.pos[v]; ok && !PlantLaterKnown {
+		return p.Past(i), true
+	}
+	return p.Head(), true // a parameter, or a name an arm gives
+}
+
+// PlantLaterKnown has what a statement makes known from its region's head, before the statement too. Three faults of what is made later, each once accepted, are refused by this alone (known-2026-12-14), so each is planted with it to be seen (TestAnInvariantIsOfWhatIsMadeBefore, TestALentBufferIsWrittenByItsCall, TestRecordFactsStaged).
+var PlantLaterKnown bool
+
+// of is f known of value v, where v is made; a value of no region is anyone's.
+func (x *prover) of(v V, f *presburger.Formula) known.Fact {
+	if p, ok := x.madeAt(v); ok {
+		return known.Said(p, f)
+	}
+	return known.Always(f)
+}
+
+// sees takes the variables a formula is of.
+func (q *query) sees(f *presburger.Formula) {
 	for _, v := range q.x.symbols(f) {
 		q.see(v)
 	}
 	for _, name := range q.x.named(f) {
 		if s := q.x.choices[name]; s != nil && !q.seen[name] {
 			q.seen[name] = true
-			q.add(presburger.Prop(name))
+			q.add(known.Always(presburger.Prop(name))) // a name for the choice, defined where it was come to (joined)
 			// for a claim, and no candidate of the invariants' search, a bound of one value asked by the thousand (freq took six times as long to compile); and for a claim of
 			// one element at the last attempt alone
 			if q.hard && !q.x.quick && (q.last || q.ofAll) && !q.x.inside[s] && !q.withinLoop(s) {
@@ -1365,7 +1410,7 @@ func (q *query) see(v string) {
 // spread takes what is known of the variables there are, and of what that is of, as far as n rounds.
 func (q *query) spread(n int) {
 	for k := 0; k < n; k++ {
-		before := len(q.hyps)
+		before := q.known.Len()
 		sort.Strings(q.todo)
 		todo := q.todo
 		q.todo = nil
@@ -1377,16 +1422,20 @@ func (q *query) spread(n int) {
 			if _, in := q.way[p.home]; !in && p.home != nil {
 				continue
 			}
+			side := known.Always
+			if h := q.x.place[p.home]; h != nil {
+				side = func(f *presburger.Formula) known.Fact { return known.Said(h.Head(), f) }
+			}
 			for _, f := range p.sides {
-				q.add(f)
+				q.add(side(f))
 			}
 			if q.last {
 				for _, f := range p.late {
-					q.add(f)
+					q.add(side(f))
 				}
 			}
 			if f := q.x.specEquation(v); f != nil {
-				q.add(f)
+				q.add(known.Always(f))
 			}
 			if q.hard && q.x.specs[v] != nil {
 				q.specTables(v)
@@ -1422,7 +1471,7 @@ func (q *query) spread(n int) {
 				// seen (reducerdel-2026-12-06 §4c). PlantConditionByTouch takes it only where it touches, as before.
 				if q.touches(f.f) || f.p != nil && q.about(f.p) || f.cond && q.hard && !PlantConditionByTouch {
 					q.used[r][i] = true
-					q.add(f.f)
+					q.add(known.Said(q.x.place[r].Past(f.at), f.f))
 				}
 			}
 			if s := q.x.up[r].s; s != nil && s.Op == OLoop {
@@ -1430,12 +1479,12 @@ func (q *query) spread(n int) {
 					if !c.dead && !q.cands[c] && q.touches(c.head) {
 						q.cands[c] = true
 						q.x.assumes(c)
-						q.add(c.head)
+						q.add(known.Said(q.x.place[r].Head(), c.head))
 					}
 				}
 			}
 		}
-		if len(q.hyps) == before && len(q.todo) == 0 || len(q.hyps) > 400 {
+		if q.known.Len() == before && len(q.todo) == 0 || q.known.Len() > 400 {
 			return
 		}
 	}
@@ -1614,15 +1663,16 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 			}
 			q := x.query(x.way(r, len(r.Stmts), sub), true)
 			q.depth = depth + 1
+			end := x.place[r].Past(len(r.Stmts) - 1)
 			for k, v := range s.Res {
 				if k >= len(r.Args) {
 					continue
 				}
 				switch {
 				case isZ(x.f.Types[v]):
-					q.add(presburger.EqF(x.atomOf(v).Add(x.lin(r.Args[k]), -1)))
+					q.add(known.Said(end, presburger.EqF(x.atomOf(v).Add(x.lin(r.Args[k]), -1))))
 				case isSized(x.f.Types[v]) && x.lroot(v) == v:
-					q.add(presburger.EqF(x.length(v).Add(x.length(r.Args[k]), -1)))
+					q.add(known.Said(end, presburger.EqF(x.length(v).Add(x.length(r.Args[k]), -1))))
 				}
 			}
 			if s.Op == OIf {
@@ -1630,7 +1680,7 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 				if j == 1 {
 					c = presburger.Not(c)
 				}
-				q.add(c)
+				q.add(known.Said(x.place[sub].Head(), c))
 			}
 			for _, st := range x.way(r, len(r.Stmts), sub) {
 				if g := x.up[st.r]; g.sense != 0 && st.r != sub {
@@ -1638,11 +1688,11 @@ func (x *prover) joined(s *Stmt, depth int) *presburger.Formula {
 					if g.sense < 0 {
 						c = presburger.Not(c)
 					}
-					q.add(c)
+					q.add(known.Said(x.place[st.r].Head(), c))
 				}
 			}
 			q.spread(3)
-			ds = append(ds, presburger.And(append(q.hyps, presburger.Prop(exitName(s, exit)))...))
+			ds = append(ds, presburger.And(append(q.known.All(), presburger.Prop(exitName(s, exit)))...))
 			exit++
 		}
 		walk(sub)
@@ -2338,7 +2388,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 	}{{false, 1}, {false, 4}, {true, 2}, {true, 12}}[:upto] {
 		q := x.query(way, try.hard)
 		q.last, q.ofAll = k == 3, len(x.named(neg)) > 0
-		q.add(neg)
+		q.suppose(neg)
 		q.spread(try.n)
 		if try.hard {
 			for n := 0; n < 8 && q.contents(); n++ {
@@ -2348,51 +2398,52 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 				q.spread(1)
 			}
 		}
-		x.lastHyps = q.hyps
+		hyps := q.known.All()
+		x.lastHyps = hyps
 		if x.Trace != nil {
-			x.Trace(fmt.Sprintf("try %d: %d hypotheses", k, len(q.hyps)))
-			for _, h := range q.hyps {
+			x.Trace(fmt.Sprintf("try %d: %d hypotheses", k, len(hyps)))
+			for _, h := range hyps {
 				x.Trace("   " + h.String())
 			}
 		}
 		// all of them at once; where they are many, so for a few choices, and then those a counterexample breaks (lazy.go), which is asked of few too at the last
-		many := len(q.hyps) > 300 && k >= 2 && !x.quick && !PlantNoLazy
-		if many && (x.ctx.Within(q.hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(q.hyps, x.final) == presburger.Unsat) {
+		many := len(hyps) > 300 && k >= 2 && !x.quick && !PlantNoLazy
+		if many && (x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, x.final) == presburger.Unsat) {
 			return k/2 + 1
 		}
-		if !many && x.ctx.Quick(q.hyps) == presburger.Unsat {
+		if !many && x.ctx.Quick(hyps) == presburger.Unsat {
 			if ProveSay != nil {
 				ProveSay(fmt.Sprint("PROVEN at ", k))
-				for _, h := range q.hyps {
+				for _, h := range hyps {
 					ProveSay("   " + h.String())
 				}
 			}
 			return k/2 + 1
 		}
-		if !many && x.final && k >= 2 && len(q.hyps) > 40 && !PlantNoLazy && x.ctx.Lazily(q.hyps, true) == presburger.Unsat {
+		if !many && x.final && k >= 2 && len(hyps) > 40 && !PlantNoLazy && x.ctx.Lazily(hyps, true) == presburger.Unsat {
 			return k/2 + 1
 		}
 		if upto < 4 || x.quick || x.asked {
-			if ProveWhy != nil && dbg < 0 && k >= 2 && presburger.SatisfiesAll(last(q.hyps)) == presburger.Unsat {
+			if ProveWhy != nil && dbg < 0 && k >= 2 && presburger.SatisfiesAll(last(hyps)) == presburger.Unsat {
 				dbg++
 				ProveWhy("MISSED")
-				for _, h := range q.hyps {
+				for _, h := range hyps {
 					ProveWhy("M  " + h.String())
 				}
 			}
 			continue
 		}
-		if k < 2 && len(q.hyps) > 40 || k >= 2 && (!x.final || len(q.hyps) > 120) {
-			if fs := x.cone(q.hyps); !PlantNoCone && k == 3 && x.final && len(fs) <= 240 && presburger.SatisfiesAll(x.opened(last(fs))) == presburger.Unsat {
+		if k < 2 && len(hyps) > 40 || k >= 2 && (!x.final || len(hyps) > 120) {
+			if fs := x.cone(hyps); !PlantNoCone && k == 3 && x.final && len(fs) <= 240 && presburger.SatisfiesAll(x.opened(last(fs))) == presburger.Unsat {
 				return k/2 + 1
 			}
 			continue
 		}
-		switch presburger.SatisfiesAll(q.x.opened(last(q.hyps))) {
+		switch presburger.SatisfiesAll(q.x.opened(last(hyps))) {
 		case presburger.Unsat:
 			return k/2 + 1
 		case presburger.Unknown: // what is large is left out, which only weakens what is known
-			if fs := modest(last(q.hyps)); len(fs) < len(q.hyps) && presburger.SatisfiesAll(fs) == presburger.Unsat {
+			if fs := modest(last(hyps)); len(fs) < len(hyps) && presburger.SatisfiesAll(fs) == presburger.Unsat {
 				return k/2 + 1
 			}
 		}

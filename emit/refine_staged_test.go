@@ -289,6 +289,11 @@ export fn f(t ∈ Array(0..2^40), u ∈ Array(0..255)) (Int) where len(u) == 5 {
 	})
 	ir.PlantHeadedLoopResult = true
 	defer func() { ir.PlantHeadedLoopResult = false }()
+	if _, err := compileOn(t, "go", spans("(w + 1, w)", "")); err == nil {
+		t.Error("a later loop's results let into a candidate, and what made them not known there: the read of src[−1] is to be refused by that alone")
+	}
+	ir.PlantLaterKnown = true
+	defer func() { ir.PlantLaterKnown = false }()
 	if _, err := compileOn(t, "go", spans("(w + 1, w)", "")); err != nil {
 		t.Errorf("with a later loop's results let into a candidate the read of src[−1] should compile again, so the test sees the rule: %v", err)
 	}

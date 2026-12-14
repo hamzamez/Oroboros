@@ -211,6 +211,8 @@ Steps 1, 2, 3 and 5 ([fits](../gauntlet/results/fits-2026-12-14.md), [names](../
 - §2.3 was met in the code the same day, three times, in both stores of facts: what a loop in the arm not taken had kept true, what its table held, and what its invariant said of a value from outside ([reached](../gauntlet/results/reached-2026-12-14.md), [holds](../gauntlet/results/holds-2026-12-14.md)), the last a wrong answer. The intervals have the same
   law to keep as the prover, so step 4's core is to be the one maker of both.
 
+Step 4, its first part ([known](../gauntlet/results/known-2026-12-14.md)): `ir/known`, a fact that cannot be made without its place. Listing the places that make one found a fourth false claim, a law its own proof ([laws](../gauntlet/results/laws-2026-12-14.md)). Left of it: an instance as an application, the intervals' facts by the same package, and the 50,000 false claims.
+
 ## 7. What the review changed, and where I hold to the first version
 
 **Taken, and the note is better for it**: the law as a test, which shows faults a count of refusals cannot; one store of facts, where the first version's core covered one and its table read the other; the carrier and its readings, where I had the matter backwards; a library's *facts* carried and not its verdict; claims numbered from the

@@ -69,7 +69,7 @@ func (q *query) rowAt(c *cand, rd *read) {
 			continue
 		}
 		x.assumes(c)
-		q.where(x.home[rd.t], c.rowFormula(x, rd.t, k, presburger.Var(r.w)))
+		q.said(rd.t, c.rowFormula(x, rd.t, k, presburger.Var(r.w)))
 	}
 }
 

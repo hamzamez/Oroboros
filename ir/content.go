@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"oroboros/core"
+	"oroboros/ir/known"
 	"oroboros/presburger"
 )
 
@@ -21,7 +22,7 @@ const elemVar = "@"
 // contents adds the axioms of the reads and the ∀s there are, and whether there was any to add.
 func (q *query) contents() bool {
 	x := q.x
-	before := len(q.hyps)
+	before := q.known.Len()
 	var rs []*read
 	for _, n := range x.order {
 		if q.seen[n] {
@@ -61,7 +62,7 @@ func (q *query) contents() bool {
 			}
 			q.read[k] = true
 			same := presburger.EqF(presburger.Var(a.name).Add(presburger.Var(b.name), -1))
-			q.add(presburger.Or(presburger.Not(presburger.EqF(a.i.Add(b.i, -1))), same))
+			q.add(known.Always(presburger.Or(presburger.Not(presburger.EqF(a.i.Add(b.i, -1))), same)))
 		}
 	}
 	var ds []division
@@ -77,8 +78,8 @@ func (q *query) contents() bool {
 				continue
 			}
 			q.read[k] = true
-			q.add(presburger.Or(presburger.Not(presburger.EqF(a.a.Add(b.a, -1))), presburger.And(
-				presburger.EqF(presburger.Var(a.q).Add(presburger.Var(b.q), -1)), presburger.EqF(presburger.Var(a.r).Add(presburger.Var(b.r), -1)))))
+			q.add(known.Always(presburger.Or(presburger.Not(presburger.EqF(a.a.Add(b.a, -1))), presburger.And(
+				presburger.EqF(presburger.Var(a.q).Add(presburger.Var(b.q), -1)), presburger.EqF(presburger.Var(a.r).Add(presburger.Var(b.r), -1))))))
 		}
 	}
 	q.galois()
@@ -103,17 +104,17 @@ func (q *query) contents() bool {
 		}
 		for _, i := range x.matching(s, rs, syms, old, q.seen) {
 			k := s.proxy + "@" + i.String()
-			if q.read[k] || len(q.hyps) > q.x.pool() {
+			if q.read[k] || q.known.Len() > q.x.pool() {
 				continue
 			}
 			q.read[k] = true
 			e := extend(s.env, s.x, i)
 			dom := x.formula(s.dom, true, s.args, e)
 			body := x.formula(s.body, s.neg, s.args, e)
-			q.add(presburger.Or(presburger.Not(presburger.Prop(s.proxy)), dom, body))
+			q.add(known.Always(presburger.Or(presburger.Not(presburger.Prop(s.proxy)), dom, body))) // where ∀ is so, an instance is; the name of ∀ is known at its own place
 		}
 	}
-	return len(q.hyps) > before
+	return q.known.Len() > before
 }
 
 // galois is the quotient's own law at the numbers a quotient by an unknown is compared with: for a ≥ 0 and b > 0, m ≤ a / b exactly where m·b ≤ a, ⌊· / b⌋ being the right adjoint of · b. A product of two unknowns is
@@ -128,11 +129,11 @@ func (q *query) galois() {
 	if !met || PlantQuotientUnbounded {
 		return
 	}
-	for i := 0; i < len(q.hyps); i++ {
+	for i := 0; i < q.known.Len(); i++ {
 		if i > 200 {
 			return
 		}
-		x.compared(q.hyps[i], func(n string, m *big.Int) {
+		x.compared(q.known.All()[i], func(n string, m *big.Int) {
 			s, ok := x.syms[n]
 			if !ok || s.f != "#div" || len(s.as) != 2 || m.Sign() <= 0 {
 				return
@@ -145,7 +146,7 @@ func (q *query) galois() {
 			a, b, M := s.as[0], s.as[1], presburger.ZBig(m)
 			least := presburger.Ge(presburger.Var(n).Add(presburger.ConstBig(m), -1))
 			times := presburger.Ge(a.Plus(b, M.Neg()))
-			q.add(presburger.Implies(presburger.And(presburger.Ge(a), presburger.Ge(b.Add(presburger.Const(1), -1))), presburger.Iff(least, times)))
+			q.add(known.Always(presburger.Implies(presburger.And(presburger.Ge(a), presburger.Ge(b.Add(presburger.Const(1), -1))), presburger.Iff(least, times))))
 		})
 	}
 }
@@ -206,11 +207,11 @@ func (x *prover) indices(rs []*read, syms []sym, seen map[string]bool) []presbur
 	return out
 }
 
-// defined is what a read's table says of it, each thing where the table was made (where).
+// defined is what a read's table says of it, each thing where the table was made (said).
 func (q *query) defined(r *read) {
 	x := q.x
 	v := presburger.Var(r.name)
-	say := func(f *presburger.Formula) { q.where(x.home[r.t], f) }
+	say := func(f *presburger.Formula) { q.said(r.t, f) }
 	for _, c := range x.tabs[r.t] {
 		if !c.dead && !q.off[c] {
 			if c.row != nil {
@@ -298,70 +299,46 @@ func (q *query) defined(r *read) {
 func (q *query) joined(s *Stmt) {
 	f := q.x.joined(s, q.depth)
 	if PlantJoinAnywhere {
-		q.add(f)
+		q.add(known.Always(f))
 		return
 	}
-	if c := q.reached(q.x.home[s.Res[0]]); c != nil {
-		f = presburger.Or(presburger.Not(c), f)
-	}
-	q.add(f)
+	q.add(q.x.of(s.Res[0], f))
 }
 
-// where adds f, which is known at region r, and so only if r was come to. EVERYTHING SAID OF A TABLE, A CHOICE OR A LOOP GOES THROUGH HERE, with the region that made it: a value has its own (pvar.home), and one whose region is not on the way says nothing. A table had none, and what the loop of an arm
-// not taken had kept of its table's elements was known of them anywhere: they are no one's elements there, and two things said of them that no table can be, one more than 5 and less than a length, made anything true (holds-2026-12-14).
-func (q *query) where(r *Region, f *presburger.Formula) {
-	if c := q.reached(r); c != nil && !PlantTableAnywhere {
-		f = presburger.Or(presburger.Not(c), f)
+// said is f of what table t holds, known where t was made. A table had no place, and what the loop of an arm not taken had kept of its table's elements was known of them anywhere: they are no one's elements there, and two things said of them that no table can be, one more than 5 and less than a length, made anything true (holds-2026-12-14).
+func (q *query) said(t V, f *presburger.Formula) {
+	if PlantTableAnywhere {
+		q.add(known.Always(f))
+		return
 	}
-	q.add(f)
+	q.add(q.x.of(t, f))
 }
 
 // PlantJoinAnywhere takes what a statement ended with as known whether it was come to or not (TestALoopNotComeToSaysNothing). PlantTableAnywhere, what a table holds (TestATableNotMadeSaysNothing).
 var PlantJoinAnywhere, PlantTableAnywhere bool
 
-// reached is that region r was come to, nil where it is on the way: for an arm or a body, that its statement was left by an exit that is in it, and was itself come to.
-func (q *query) reached(r *Region) *presburger.Formula {
-	x := q.x
-	if _, on := q.way[r]; on || r == nil {
-		return nil
-	}
-	for at := q.from; at != nil; at = x.up[at].in { // on the way to the point, past where this question's own way begins (a choice's arm, joined)
-		if at == r {
-			return nil
+// came is region r's being come to, where its statement s was: that s was left by an exit that is in it; never, where s has no exits or no name for them.
+func (x *prover) came(s *Stmt, r *Region) func() *presburger.Formula {
+	return func() *presburger.Formula {
+		var ways []*presburger.Formula
+		if s != nil && (s.Op == OIf || s.Op == OLoop) && len(s.Res) > 0 {
+			n := 0
+			x.exits(s, func(e, sub *Region) {
+				p := presburger.Prop(exitName(s, n))
+				n++
+				for at := e; at != nil; at = x.up[at].in {
+					if at == r {
+						ways = append(ways, p)
+						break
+					}
+					if at == sub {
+						break
+					}
+				}
+			})
 		}
+		return presburger.Or(ways...)
 	}
-	in := r // the arm's or the body's own region, and the statement it is of
-	for x.up[in].s == nil {
-		g, ok := x.up[in]
-		if !ok || g.in == nil {
-			return presburger.Or() // nowhere known
-		}
-		in = g.in
-	}
-	of := x.up[in].s
-	if of.Op != OIf && of.Op != OLoop || len(of.Res) == 0 {
-		return presburger.Or()
-	}
-	var ways []*presburger.Formula
-	n := 0
-	x.exits(of, func(e *Region, _ *Region) {
-		p := presburger.Prop(exitName(of, n))
-		n++
-		for at := e; at != nil; at = x.up[at].in {
-			if at == r {
-				ways = append(ways, p)
-				break
-			}
-			if at == in {
-				break
-			}
-		}
-	})
-	c := presburger.Or(ways...)
-	if outer := q.reached(x.up[in].in); outer != nil {
-		c = presburger.And(c, outer)
-	}
-	return c
 }
 
 func exitName(s *Stmt, n int) string { return fmt.Sprintf("exit%d.%d", s.Res[0], n) }
@@ -807,7 +784,7 @@ func (q *query) symbols() []sym {
 			for k := range s.as {
 				or = append(or, presburger.Not(presburger.EqF(s.as[k].Add(t.as[k], -1))))
 			}
-			q.add(presburger.Or(or...))
+			q.add(known.Always(presburger.Or(or...)))
 		}
 	}
 	// a comparator's rank (rank.go): each of its applications there is given the axiom, once
@@ -818,7 +795,7 @@ func (q *query) symbols() []sym {
 		}
 		q.read["rank@"+n] = true
 		if r := q.rank(s.f); r.ok {
-			q.add(x.rankAxiom(r, s.f, n, s.as[0], s.as[1]))
+			q.add(known.From(x.rankAxiom(r, s.f, n, s.as[0], s.as[1]), r.by...))
 		}
 	}
 	return out

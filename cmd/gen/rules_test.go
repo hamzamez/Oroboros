@@ -72,5 +72,8 @@ func TestAnInvariantIsOfWhatIsMadeBefore(t *testing.T) {
 			"    x = loop i = 0, s = 0 { i >= n -> s; else -> again(i + 1, t0[i] mod 3) }\n    t2 = { var w := array { (x mod 4) : i ∈ 0..n - 1 }; w[1] := 5; w }\n    assert " + claim + "\n    n\n}"
 	}
 	logicAsk(t, []logicCase{{"a 5 and a 7", src("t2[1] == t0[1]"), "is false"}, {"each", src("t0[1] == 7 && t2[1] == 5"), ""}})
-	logicPlanted(t, &ir.PlantHeadedOfLater, "with an invariant of what is made after its loop", src("t2[1] == t0[1]"), "")
+	logicPlanted(t, &ir.PlantHeadedOfLater, "with an invariant of what is made after its loop, whose making is still not known there", src("t2[1] == t0[1]"), "is false")
+	ir.PlantLaterKnown = true
+	defer func() { ir.PlantLaterKnown = false }()
+	logicPlanted(t, &ir.PlantHeadedOfLater, "and where it is", src("t2[1] == t0[1]"), "")
 }

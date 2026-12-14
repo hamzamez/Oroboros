@@ -1,9 +1,14 @@
 package ir
 
 import (
+	"fmt"
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"oroboros/emit"
+	"oroboros/internal/randclaim"
 )
 
 // AN ASSUMPTION AFTER WHAT MAY NOT END says nothing of before (holds.go): the loop goes round for ever at a p past 999, so what is past it has a p below 1000, and what was made before it has not. After a loop that ends, p is below 1000 from where it is made.
@@ -94,5 +99,51 @@ func TestAnAssumptionAtALoopsHeadIsOfTheLoop(t *testing.T) {
 	PlantAssumptionLeftEarly = false
 	if x == ei(18) {
 		t.Error("with a loop's head left with its loop, n + n after it is not to be known")
+	}
+}
+
+// EVALUATING A REGION LEAVES WHAT IS OUTSIDE IT AS IT WAS (holds.go, RegionLeft), asked after each region of the corpus and of random programs. The fault of 2026-12-07, a narrowing that stayed, is found by it in what any program does, and not where a claim or an operation leans on it.
+func TestARegionLeavesWhatIsOutsideAsItWas(t *testing.T) {
+	asked := func(what string, each func()) (bad []string) {
+		regions := 0
+		RegionLeft = func(f *Func, r *Region, v V, was, is string) {
+			if len(bad) < 5 {
+				bad = append(bad, fmt.Sprintf("%s: %s: %%%d was %s, and is %s", what, f.Name, v, was, is))
+			}
+			regions++
+		}
+		each()
+		RegionLeft = nil
+		return bad
+	}
+	dir := t.TempDir()
+	random := func() {
+		for s := int64(0); s < 25; s++ {
+			p := filepath.Join(dir, "p.oro")
+			if err := os.WriteFile(p, []byte(randclaim.Ran(s)), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			_ = CompileWhole(p, "go")
+		}
+	}
+	for _, b := range asked("random", random) {
+		t.Error(b)
+	}
+	files, _ := filepath.Glob("../examples/logic/*.oro")
+	more, _ := filepath.Glob("../gauntlet/differential/cases/*.oro")
+	by := time.Now().Add(30 * time.Second)
+	for _, p := range sampleOf(t, append(files, more...)) {
+		if inSample() && time.Now().After(by) {
+			break
+		}
+		for _, b := range asked(filepath.Base(p), func() { _ = CompileWhole(p, "go") }) {
+			t.Error(b)
+		}
+	}
+	PlantAssumptionStays = true
+	bad := asked("random", random)
+	PlantAssumptionStays = false
+	if len(bad) == 0 {
+		t.Error("an assumption that stays is not seen in 25 programs")
 	}
 }

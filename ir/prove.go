@@ -117,6 +117,7 @@ type pvar struct {
 	of    []string // what it is computed of
 	sides []*presburger.Formula
 	late  []*presburger.Formula // and what is taken at a claim's last attempt alone (chosenAt)
+	free  bool                  // a name the question gives to any value, of nothing the program makes
 	s     *Stmt                 // the conditional or the loop it is a result of
 	ss    []*Stmt               // those it is a result of, computed alike
 	v     V
@@ -475,7 +476,7 @@ func (x *prover) compound(name string, of []presburger.Lin, make func(l presburg
 func (x *prover) newVar(home *Region) string {
 	x.fresh++
 	n := fmt.Sprintf("k%d", x.fresh)
-	x.vars[n] = &pvar{home: home, v: -1}
+	x.vars[n] = &pvar{home: home, v: -1, free: home == nil}
 	return n
 }
 

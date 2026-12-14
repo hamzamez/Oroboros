@@ -510,8 +510,9 @@ type intervals struct {
 	cur  *Region
 	cmps map[*Region][]assumedCmp
 	// frame is the region being evaluated with what leaving it takes back, and made is where each value is made (holds.go)
-	frame *frame
-	made  map[V]place
+	frame  *frame
+	made   map[V]place
+	stayed map[V]*Region // what a region was let change outside it, and up to which region, nil for wherever it is read; for a test
 	// roots and written are what hosts write, by buffer (newbuf.go)
 	roots   func(V) V
 	written map[V]iv
@@ -911,6 +912,9 @@ func (a *intervals) set(res []V, fs []fact) {
 
 // region evaluates r and returns what it yields.
 func (a *intervals) region(r *Region) ([]fact, bool) {
+	if RegionLeft != nil {
+		defer a.leaves(r)()
+	}
 	var saved []savedFact
 	for _, pi := range r.Pis {
 		x := a.fs[pi.Of]

@@ -516,7 +516,7 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 				return l, false
 			}
 			out = out.Plus(w, k)
-		case x.dependsOn(v, p, in, map[string]bool{}):
+		case !x.fixed(v, p, in, map[string]bool{}):
 			w, ok := x.chosenAt(v, b, i)
 			if !ok {
 				return l, false
@@ -529,59 +529,73 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 	return out, true
 }
 
-// dependsOn is whether a value's name is of the rule's index p, or of anything made in the rule's body: asked of what it is computed from, and not of where it was made alone. A VALUE NAMED BY
-// ITS TEXT, a choice or a loop, or by its parts, a | b, has no place of its own, and no place was read as "the same at every index": `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … })`
-// had h[0] == h[1], a false claim accepted since 2026-12-01 (rules-2026-12-13). PlantPlacelessIsConstant.
-func (x *prover) dependsOn(v, p string, in map[*Region]bool, seen map[string]bool) bool {
+// fixed is whether a name is the same at every index of a rule: SHOWN to be of nothing its body makes, by where it is and what it is computed from, all the way down. Asked the other way, whether it is seen to be of the rule's index, every kind of name not thought of was the same at every index: a choice or a loop, named by its
+// text, and a | b, named by its parts, have no place of their own, and `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … })` had h[0] == h[1], a false claim accepted since 2026-12-01 (rules-2026-12-13). A name of which nothing here is known has no instance. PlantPlacelessIsConstant, PlantUnknownIsConstant.
+func (x *prover) fixed(v, p string, in map[*Region]bool, seen map[string]bool) bool {
 	if v == p {
-		return true
-	}
-	d := x.vars[v]
-	if d == nil || seen[v] {
 		return false
+	}
+	if seen[v] {
+		return true // asked already, and what else it is of is asked where it was
 	}
 	seen[v] = true
+	d := x.vars[v]
+	if d == nil {
+		return PlantUnknownIsConstant
+	}
 	if d.home != nil && in[d.home] {
-		return true
+		return false
 	}
 	if PlantPlacelessIsConstant {
-		return false
-	}
-	if d.v >= 0 && in[x.home[x.rep(d.v)]] {
 		return true
 	}
-	for _, s := range d.ss {
-		if in[x.home[s.Res[0]]] {
-			return true
-		}
-	}
+	shown := d.home != nil || d.free
+	outside := func(r *Region) bool { shown = shown || r != nil; return !in[r] }
 	of := func(l presburger.Lin) bool {
+		shown = true
 		for w := range l.Coef {
-			if x.dependsOn(w, p, in, seen) {
-				return true
+			if !x.fixed(w, p, in, seen) {
+				return false
 			}
 		}
+		return true
+	}
+	if d.v >= 0 && !outside(x.home[x.rep(d.v)]) {
 		return false
 	}
-	if r := x.reads[v]; r != nil && (in[x.home[r.t]] || of(r.i)) {
-		return true
+	for _, s := range d.ss {
+		if !outside(x.home[s.Res[0]]) {
+			return false
+		}
+	}
+	if r := x.reads[v]; r != nil && !(outside(x.home[r.t]) && of(r.i)) {
+		return false
 	}
 	if s, ok := x.syms[v]; ok {
 		for _, a := range s.as {
-			if of(a) {
-				return true
+			if !of(a) {
+				return false
 			}
 		}
 	}
 	for _, w := range d.of {
-		if x.dependsOn(w, p, in, seen) {
-			return true
+		if shown = true; !x.fixed(w, p, in, seen) {
+			return false
 		}
 	}
-	return false
+	if !shown && UnknownName != nil {
+		UnknownName(v)
+	}
+	return shown || PlantUnknownIsConstant
 }
 
-// PlantPlacelessIsConstant: see dependsOn (TestTwoElementsOfARuleAreTwo).
+// UnknownName, when a test sets it, is given a name of which nothing says where it is from.
+var UnknownName func(v string)
+
+// PlantUnknownIsConstant has a name of which nothing is known be the same at every index, as before.
+var PlantUnknownIsConstant bool
+
+// PlantPlacelessIsConstant: see fixed (TestTwoElementsOfARuleAreTwo).
 var PlantPlacelessIsConstant bool
 
 // chosenAt is the instance of a choice: (c ? a : b)[i] = c[i] ? a[i] : b[i]. A table made by a rule with a choice in it, `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … })`, was one of which

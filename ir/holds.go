@@ -65,6 +65,9 @@ func (a *intervals) learn(v V, f fact) {
 	if a.frame != nil && !PlantAssumptionStays {
 		if fr := a.until(v); fr != nil {
 			fr.saved = append(fr.saved, savedFact{v: v, f: a.fs[v]})
+			a.stays(v, fr.r)
+		} else {
+			a.stays(v, nil)
 		}
 	}
 	a.fs[v] = f
@@ -141,3 +144,63 @@ var PlantClaimEnds bool
 
 // PlantEveryStatementEnds keeps an assumption's narrowing of a value made before a loop that may not end (TestAnAssumptionHoldsWhereItIs).
 var PlantEveryStatementEnds bool
+
+// RegionLeft, when a test sets it, is told of each value from outside a region whose fact the region left changed. EVALUATING A REGION LEAVES WHAT IS OUTSIDE IT AS IT WAS, but for what learn says holds further out, up to the region it does: every other write of a fact is of a value the region makes. Asked of the store after each region, whoever wrote.
+var RegionLeft func(f *Func, r *Region, v V, was, is string)
+
+// stays notes that what was learned of v holds until region up is left, or wherever it is read.
+func (a *intervals) stays(v V, up *Region) {
+	if RegionLeft == nil {
+		return
+	}
+	if a.stayed == nil {
+		a.stayed = map[V]*Region{}
+	}
+	if was, ok := a.stayed[v]; !ok || was != nil {
+		a.stayed[v] = up
+	}
+}
+
+// leaves is what region r is to have left alone, asked when it is left.
+func (a *intervals) leaves(r *Region) func() {
+	was, stayed := append([]fact(nil), a.fs...), a.stayed
+	a.stayed = nil
+	return func() {
+		inside := map[*Region]bool{}
+		var walk func(r *Region)
+		walk = func(r *Region) {
+			if r == nil {
+				return
+			}
+			inside[r] = true
+			walk(r.Then)
+			walk(r.Else)
+			for i := range r.Stmts {
+				for _, s := range r.Stmts[i].Sub {
+					walk(s)
+				}
+			}
+		}
+		walk(r)
+		for v, f := range was {
+			p, ok := a.made[V(v)]
+			if up, kept := a.stayed[V(v)]; !ok || inside[p.r] || kept && up != r || a.fs[v] == f {
+				continue
+			}
+			RegionLeft(a.f, r, V(v), show(f.v), show(a.fs[v].v))
+		}
+		for v, up := range a.stayed { // what holds further out is the region's about it to ask
+			if up == r {
+				delete(a.stayed, v)
+			}
+		}
+		for v, up := range stayed {
+			if a.stayed == nil {
+				a.stayed = map[V]*Region{}
+			}
+			if now, ok := a.stayed[v]; !ok || now != nil {
+				a.stayed[v] = up
+			}
+		}
+	}
+}

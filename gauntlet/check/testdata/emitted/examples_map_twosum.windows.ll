@@ -1755,7 +1755,7 @@ entry:
   ret ptr %v24
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~83317a0db7"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~92d1d2d500"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s12 = alloca i64
   %v4 = icmp samesign sge i64 0, 0
@@ -1943,7 +1943,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~58d7283e4a"(i64 range(i64 -1, 16) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~4cec05dd2d"(i64 range(i64 -1, 16) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1962,7 +1962,7 @@ entry:
   %v6 = icmp slt i64 %v0, -9223372036854775807
   br i1 %v6, label %.then4, label %.else5
 .then4:
-  %v12 = call ptr @"lang.ascii_of~83317a0db7"(ptr @orotblf1762ea766a0d3c6_i8)
+  %v12 = call ptr @"lang.ascii_of~92d1d2d500"(ptr @orotblf1762ea766a0d3c6_i8)
   store ptr %v12, ptr %.s8
   br label %.join6
 .else5:
@@ -2644,7 +2644,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 -1, 16) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~58d7283e4a"(i64 %v0)
+  %v1 = call ptr @"lang.render~4cec05dd2d"(i64 %v0)
   %v3 = call ptr @"lang.cat~d594e19e11"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

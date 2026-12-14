@@ -436,10 +436,10 @@ These are the language's types (types.md), with the range written out. `string` 
   integer whose range no definition declared.
 - A bare NAME is a type the target declares: a host's own type (`go.bytestring`, `go/os.File`), or
   a representation above the word (`u64`, `big`).
-- A table's type is its elements', and its length is said apart, `(long (%N lo hi)…)` on the function, where ways meet: a
-  loop's variable, a choice's or a loop's result, a parameter of an internal function, a call's result, of those a `len` is
-  read of. One made by a statement is as long as the statement says. It is evidence, as an integer's range at a join is: no
-  printer reads it, and `ir/judge` asks it of each way in.
+- A table's type is its elements', and its length is said apart, `(long (%N lo hi)…)` on the function, where the reading is
+  cut: a loop's variable, a parameter of an internal function, a call's result. One made by a statement is as long as the
+  statement says, and a choice's or a loop's result as long as its ways are. It is evidence, as an integer's range at a loop's
+  head is: no printer reads it, and `ir/judge` asks it of what comes in.
 - `(callback "Q")` is the claim Q of a λ a host applies (ADR 0143). Its name is in quotes, as a
   call's callee is: a lending variant's, `Q#lend` (ADR 0171), is no identifier.
 - `any` is written for a value no equation reached (§2.2), in IR_A only.

@@ -243,7 +243,7 @@ entry:
   %v117 = zext i8 %.b35 to i64
   %v118 = add nuw nsw i64 %v115, %v117
   %v119 = icmp eq i64 %v118, %v104
-  %v120 = call i1 @"yes~191b1c24e4"(i64 %v118, i64 %v104)
+  %v120 = call i1 @"yes~1ac9b5fc03"(i64 %v118, i64 %v104)
   ret i1 %v120
 }
 
@@ -1404,7 +1404,7 @@ entry:
   ret ptr %v24
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~83317a0db7"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~92d1d2d500"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s12 = alloca i64
   %v4 = icmp samesign sge i64 0, 0
@@ -1674,7 +1674,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~cc79284716"(i64 range(i64 0, 2) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~4a9464f642"(i64 range(i64 0, 2) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1693,7 +1693,7 @@ entry:
   %v6 = icmp slt i64 %v0, -9223372036854775807
   br i1 %v6, label %.then4, label %.else5
 .then4:
-  %v12 = call ptr @"lang.ascii_of~83317a0db7"(ptr @orotblf1762ea766a0d3c6_i8)
+  %v12 = call ptr @"lang.ascii_of~92d1d2d500"(ptr @orotblf1762ea766a0d3c6_i8)
   store ptr %v12, ptr %.s8
   br label %.join6
 .else5:
@@ -1890,7 +1890,7 @@ entry:
   br label %.join3
 .join3:
   %v1 = load i64, ptr %.s4
-  %v4 = call ptr @"lang.render~cc79284716"(i64 %v1)
+  %v4 = call ptr @"lang.render~4a9464f642"(i64 %v1)
   %v6 = call ptr @"lang.cat~d594e19e11"(ptr %v4)
   %v7 = getelementptr i8, ptr %v6, i64 0
   %v8 = load i64, ptr %v7
@@ -1898,7 +1898,7 @@ entry:
   ret i1 %v9
 }
 
-define internal i1 @"yes~191b1c24e4"(i64 range(i64 0, 4) %v0, i64 range(i64 0, 4) %v1) #0 {
+define internal i1 @"yes~1ac9b5fc03"(i64 range(i64 0, 4) %v0, i64 range(i64 0, 4) %v1) #0 {
 entry:
   %.s5 = alloca i64
   %v2 = icmp eq i64 %v0, %v1
@@ -1911,7 +1911,7 @@ entry:
   br label %.join4
 .join4:
   %v3 = load i64, ptr %.s5
-  %v10 = call ptr @"lang.render~cc79284716"(i64 %v3)
+  %v10 = call ptr @"lang.render~4a9464f642"(i64 %v3)
   %v12 = call ptr @"lang.cat~d594e19e11"(ptr %v10)
   %v13 = getelementptr i8, ptr %v12, i64 0
   %v14 = load i64, ptr %v13

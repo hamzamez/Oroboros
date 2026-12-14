@@ -588,6 +588,14 @@ func (o *outliner) shape(f *Func, r *Region, at, end int, name string) *block {
 		fn.Results = append(fn.Results, f.Types[v])
 	}
 	fn.Types = types
+	for i, v := range of {
+		if l, ok := f.Long[v]; ok {
+			if fn.Long == nil {
+				fn.Long = map[V][2]int64{}
+			}
+			fn.Long[V(i)] = l
+		}
+	}
 	// its constants in the order of its statements, and its key with them and its ranges abstracted
 	key := &Func{Params: fn.Params, Body: cloneRegion(fn.Body), Types: make([]string, len(types))}
 	for i, t := range types {
@@ -675,6 +683,7 @@ func (o *outliner) group(bs []*block) {
 			for i, t := range b.fn.Results {
 				g.Results[i] = hullType(g.Results[i], t)
 			}
+			g.joinLengths(b.fn)
 		}
 		// a constant they disagree on is a parameter, and its statement leaves the body
 		ci := 0
@@ -825,6 +834,7 @@ func (o *outliner) reuse(k string, cl []*block) bool {
 					sh.g.Results[i] = hullType(sh.g.Results[i], t)
 				}
 			}
+			sh.g.joinLengths(b.fn)
 			o.callOf(b, sh.g, sh.varies)
 		}
 		registerProgramFunc(o.tg, sh.g)

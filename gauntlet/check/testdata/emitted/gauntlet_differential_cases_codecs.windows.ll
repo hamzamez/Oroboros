@@ -38,7 +38,7 @@ entry:
   ret { i64, i1 } %.r14
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~ac4c5923a4"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bytes.copy~e685d8c458"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -185,7 +185,7 @@ entry:
   ret i64 %v11
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bytes.put~70328dc9d0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bytes.put~c653fdf0ed"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -252,11 +252,11 @@ entry:
   ret ptr %v23
 }
 
-define internal range(i64 0, 16777216) i64 @"copies~f88fe9dae9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 0, 16777216) i64 @"copies~15bbdc97c0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s8 = alloca i64
-  %v1 = call ptr @"bytes.copy~ac4c5923a4"(ptr %v0)
-  %v2 = call ptr @"bytes.copy~ac4c5923a4"(ptr %v0)
+  %v1 = call ptr @"bytes.copy~e685d8c458"(ptr %v0)
+  %v2 = call ptr @"bytes.copy~e685d8c458"(ptr %v0)
   %v3 = load i64, ptr %v0
   %v4 = getelementptr i8, ptr %v0, i64 0
   %v5 = load i64, ptr %v0
@@ -267,7 +267,7 @@ entry:
   store i64 0, ptr %.s8
   br label %.join7
 .else6:
-  %v15 = call ptr @"bytes.put~70328dc9d0"(ptr %v1)
+  %v15 = call ptr @"bytes.put~c653fdf0ed"(ptr %v1)
   %.d10 = getelementptr inbounds i8, ptr %v15, i64 8
   %.e11 = getelementptr inbounds i8, ptr %.d10, i64 0
   %.b12 = load i8, ptr %.e11
@@ -300,7 +300,7 @@ entry:
   ret i64 %v10
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fill~4227dd1589"(i64 range(i64 0, 256) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fill~e04f47f013"(i64 range(i64 0, 256) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -343,7 +343,7 @@ define range(i64 0, 4294967296) i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
   %.s30 = alloca i64
   %.s39 = alloca i64
-  %v1 = call ptr @"fill~4227dd1589"(i64 %v0)
+  %v1 = call ptr @"fill~e04f47f013"(i64 %v0)
   %.d2 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e3 = getelementptr inbounds i8, ptr %.d2, i64 0
   %.b4 = load i8, ptr %.e3
@@ -384,7 +384,7 @@ entry:
 .join29:
   %v27 = load i64, ptr %.s30
   %v29 = call i64 @"sum~9bba76989e"(ptr %v1)
-  %v30 = call i64 @"copies~f88fe9dae9"(ptr %v1)
+  %v30 = call i64 @"copies~15bbdc97c0"(ptr %v1)
   %v33 = icmp samesign sge i64 32, 0
   %v35 = icmp samesign sle i64 32, 63
   br i1 %v35, label %.then35, label %.else36

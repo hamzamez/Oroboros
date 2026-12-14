@@ -9918,3 +9918,85 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-14 — on c343a486, with uncommitted changes
+
+**Reason:** A table's length is said where the reading is cut (a loop's variable, an internal function's argument, a call's result) and goes with a block made a function: 73 windows texts change in the names of their functions, made of their texts, and their order, and in no instruction
+
+1156 runs: 820 emitted, 336 refused; 5859 of 5861 integer operations bounded, 1332 of 1450 loops proven. compiler pass, differential pass, tooling pass.
+
+73 change(s):
+
+- emitted text changed — `examples/big/limbs.oro windows`
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/callbacks/allwindows.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- emitted text changed — `examples/callbacks/once.oro windows`
+- emitted text changed — `examples/callbacks/visitor.oro windows`
+- emitted text changed — `examples/case/calendar.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/json/tree.oro windows`
+- emitted text changed — `examples/kara/workspace.oro windows`
+- emitted text changed — `examples/logic/anagram.oro windows`
+- emitted text changed — `examples/logic/bsearch.oro windows`
+- emitted text changed — `examples/logic/cards.oro windows`
+- emitted text changed — `examples/logic/eratosthenes.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/logic/leap.oro windows`
+- emitted text changed — `examples/logic/lookup.oro windows`
+- emitted text changed — `examples/logic/maximum.oro windows`
+- emitted text changed — `examples/logic/merge.oro windows`
+- emitted text changed — `examples/logic/midpoint.oro windows`
+- emitted text changed — `examples/logic/msort.oro windows`
+- emitted text changed — `examples/logic/segment.oro windows`
+- emitted text changed — `examples/logic/sorted.oro windows`
+- emitted text changed — `examples/logic/sum.oro windows`
+- emitted text changed — `examples/logic/windowtext.oro windows`
+- emitted text changed — `examples/map/collatz.oro windows`
+- emitted text changed — `examples/map/hailstone.oro windows`
+- emitted text changed — `examples/map/twosum.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/native/header-win.oro windows`
+- emitted text changed — `examples/native/listview-win.oro windows`
+- emitted text changed — `examples/native/save-win.oro windows`
+- emitted text changed — `examples/native/shortcircuit-win.oro windows`
+- emitted text changed — `examples/native/smooth-go.oro windows`
+- emitted text changed — `examples/native/status-win.oro windows`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/native/wndproc-win.oro windows`
+- emitted text changed — `examples/num/cash.oro windows`
+- emitted text changed — `examples/num/closest.oro windows`
+- emitted text changed — `examples/num/heron.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/table/idot.oro windows`
+- emitted text changed — `examples/table/magic.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `examples/table/shoelace.oro windows`
+- emitted text changed — `examples/table/sieve-win.oro windows`
+- emitted text changed — `examples/table/sudoku.oro windows`
+- emitted text changed — `examples/trp/dialogbytes.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-divmod.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/bytes-table.oro windows`
+- emitted text changed — `gauntlet/differential/cases/codecs.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/limb-subdiv.oro windows`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`
+- emitted text changed — `gauntlet/differential/cases/sort-places.oro windows`
+- emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`

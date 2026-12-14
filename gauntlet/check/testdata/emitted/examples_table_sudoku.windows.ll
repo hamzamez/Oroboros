@@ -80,7 +80,7 @@ entry:
   %.s10 = alloca i64
   %.s17 = alloca i64
   %.s36 = alloca ptr
-  %.agg1 = call { i1, ptr } @"solve~6616a1cebe"()
+  %.agg1 = call { i1, ptr } @"solve~1344f0ca19"()
   %v0 = extractvalue { i1, ptr } %.agg1, 0
   %v1 = extractvalue { i1, ptr } %.agg1, 1
   br i1 %v0, label %.then3, label %.else4
@@ -128,7 +128,7 @@ entry:
   store i64 %.k30, ptr %.s10
   br label %.tab6
 .tabdone9:
-  %v16 = call i64 @"show~b1255ed405"(ptr %v4)
+  %v16 = call i64 @"show~0d372ecbed"(ptr %v4)
   %v17 = call i1 @"solved~2b7d079d30"(ptr %v4)
   br i1 %v17, label %.then33, label %.else34
 .then33:
@@ -1021,7 +1021,7 @@ entry:
   ret i64 %v5
 }
 
-define internal i64 @"show~b1255ed405"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"show~0d372ecbed"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -1141,7 +1141,7 @@ entry:
   ret i1 %v4
 }
 
-define internal { i1, ptr } @"solve~6616a1cebe"() #0 {
+define internal { i1, ptr } @"solve~1344f0ca19"() #0 {
 entry:
   %.s6 = alloca i64
   %.s19 = alloca i1

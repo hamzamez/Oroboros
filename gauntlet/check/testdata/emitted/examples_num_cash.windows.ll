@@ -34,31 +34,12 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [5 x i8] } { i64 4, [5 x i8] c"5.00\00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [5 x i8] } { i64 4, [5 x i8] c"0.50\00" }, align 8
 
-define internal i64 @"coin~21212725b1"(i64 range(i64 0, 3) %v0) #0 {
+define internal i64 @"coin~057587d54f"(i64 range(i64 0, 2) %v0) #0 {
 entry:
   %v2 = icmp samesign sgt i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v4 = call ptr @"lang.render~cc3e4680f5"(i64 %v0)
-  %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
-  %v8 = call ptr @"lang.cat~35b611785d"(ptr %v6)
-  %v9 = getelementptr i8, ptr %v8, i64 0
-  %v10 = load i64, ptr %v9
-  %v11 = call i64 @"win/print.write~07c8b27b6a"(ptr %v9, ptr %v8)
-  %v12 = call i64 @"win/print.write~76a6a97a8b"()
-  br label %.join4
-.else3:
-  br label %.join4
-.join4:
-  ret i64 0
-}
-
-define internal i64 @"coin~2742fa17fc"(i64 range(i64 0, 2) %v0) #0 {
-entry:
-  %v2 = icmp samesign sgt i64 %v0, 0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v4 = call ptr @"lang.render~cc3e4680f5"(i64 %v0)
+  %v4 = call ptr @"lang.render~f0ce825fed"(i64 %v0)
   %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
   %v8 = call ptr @"lang.cat~2a3b38e201"(ptr %v6)
   %v9 = getelementptr i8, ptr %v8, i64 0
@@ -72,14 +53,14 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"coin~4bc810c955"(i64 range(i64 0, 2) %v0) #0 {
+define internal i64 @"coin~25b785eb66"(i64 range(i64 0, 3) %v0) #0 {
 entry:
   %v2 = icmp samesign sgt i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v4 = call ptr @"lang.render~cc3e4680f5"(i64 %v0)
+  %v4 = call ptr @"lang.render~f0ce825fed"(i64 %v0)
   %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
-  %v8 = call ptr @"lang.cat~2a98c9d91f"(ptr %v6)
+  %v8 = call ptr @"lang.cat~35b611785d"(ptr %v6)
   %v9 = getelementptr i8, ptr %v8, i64 0
   %v10 = load i64, ptr %v9
   %v11 = call i64 @"win/print.write~07c8b27b6a"(ptr %v9, ptr %v8)
@@ -91,31 +72,12 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"coin~6ead38df7d"(i64 range(i64 0, 3) %v0) #0 {
+define internal i64 @"coin~3d5a0886c9"(i64 range(i64 0, 2) %v0) #0 {
 entry:
   %v2 = icmp samesign sgt i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v4 = call ptr @"lang.render~cc3e4680f5"(i64 %v0)
-  %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
-  %v8 = call ptr @"lang.cat~52f4b75ac0"(ptr %v6)
-  %v9 = getelementptr i8, ptr %v8, i64 0
-  %v10 = load i64, ptr %v9
-  %v11 = call i64 @"win/print.write~07c8b27b6a"(ptr %v9, ptr %v8)
-  %v12 = call i64 @"win/print.write~76a6a97a8b"()
-  br label %.join4
-.else3:
-  br label %.join4
-.join4:
-  ret i64 0
-}
-
-define internal i64 @"coin~7323c8fb37"(i64 range(i64 0, 2) %v0) #0 {
-entry:
-  %v2 = icmp samesign sgt i64 %v0, 0
-  br i1 %v2, label %.then2, label %.else3
-.then2:
-  %v4 = call ptr @"lang.render~cc3e4680f5"(i64 %v0)
+  %v4 = call ptr @"lang.render~f0ce825fed"(i64 %v0)
   %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
   %v8 = call ptr @"lang.cat~04b2bd2e02"(ptr %v6)
   %v9 = getelementptr i8, ptr %v8, i64 0
@@ -129,12 +91,12 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"coin~7dab9fce8a"(i64 range(i64 0, 2) %v0) #0 {
+define internal i64 @"coin~8cbb8aad9c"(i64 range(i64 0, 2) %v0) #0 {
 entry:
   %v2 = icmp samesign sgt i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v4 = call ptr @"lang.render~cc3e4680f5"(i64 %v0)
+  %v4 = call ptr @"lang.render~f0ce825fed"(i64 %v0)
   %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
   %v8 = call ptr @"lang.cat~6c4be2e333"(ptr %v6)
   %v9 = getelementptr i8, ptr %v8, i64 0
@@ -148,14 +110,52 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"coin~9d846b2183"(i64 range(i64 0, 201) %v0) #0 {
+define internal i64 @"coin~a74977269c"(i64 range(i64 0, 2) %v0) #0 {
 entry:
   %v2 = icmp samesign sgt i64 %v0, 0
   br i1 %v2, label %.then2, label %.else3
 .then2:
-  %v4 = call ptr @"lang.render~cc3e4680f5"(i64 %v0)
+  %v4 = call ptr @"lang.render~f0ce825fed"(i64 %v0)
+  %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
+  %v8 = call ptr @"lang.cat~2a98c9d91f"(ptr %v6)
+  %v9 = getelementptr i8, ptr %v8, i64 0
+  %v10 = load i64, ptr %v9
+  %v11 = call i64 @"win/print.write~07c8b27b6a"(ptr %v9, ptr %v8)
+  %v12 = call i64 @"win/print.write~76a6a97a8b"()
+  br label %.join4
+.else3:
+  br label %.join4
+.join4:
+  ret i64 0
+}
+
+define internal i64 @"coin~b1f783b144"(i64 range(i64 0, 201) %v0) #0 {
+entry:
+  %v2 = icmp samesign sgt i64 %v0, 0
+  br i1 %v2, label %.then2, label %.else3
+.then2:
+  %v4 = call ptr @"lang.render~f0ce825fed"(i64 %v0)
   %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
   %v8 = call ptr @"lang.cat~5e957e6e31"(ptr %v6)
+  %v9 = getelementptr i8, ptr %v8, i64 0
+  %v10 = load i64, ptr %v9
+  %v11 = call i64 @"win/print.write~07c8b27b6a"(ptr %v9, ptr %v8)
+  %v12 = call i64 @"win/print.write~76a6a97a8b"()
+  br label %.join4
+.else3:
+  br label %.join4
+.join4:
+  ret i64 0
+}
+
+define internal i64 @"coin~c4cf97cac7"(i64 range(i64 0, 3) %v0) #0 {
+entry:
+  %v2 = icmp samesign sgt i64 %v0, 0
+  br i1 %v2, label %.then2, label %.else3
+.then2:
+  %v4 = call ptr @"lang.render~f0ce825fed"(i64 %v0)
+  %v6 = call ptr @"lang.cat~6ec6158d93"(ptr %v4)
+  %v8 = call ptr @"lang.cat~52f4b75ac0"(ptr %v6)
   %v9 = getelementptr i8, ptr %v8, i64 0
   %v10 = load i64, ptr %v9
   %v11 = call i64 @"win/print.write~07c8b27b6a"(ptr %v9, ptr %v8)
@@ -178,19 +178,19 @@ entry:
   %v2 = add nuw nsw i64 %v0, 2
   %v4 = sdiv i64 %v2, 5
   %v6 = mul nuw nsw i64 %v4, 5
-  %v8 = call ptr @"num.decimal~139c7251a6"(i64 %v0)
+  %v8 = call ptr @"num.decimal~90709e323a"(i64 %v0)
   %v10 = call ptr @"lang.cat~2dda0aa676"(ptr %v8)
   %v11 = getelementptr i8, ptr %v10, i64 0
   %v12 = load i64, ptr %v11
   %v13 = call i64 @"win/print.write~07c8b27b6a"(ptr %v11, ptr %v10)
   %v14 = call i64 @"win/print.write~76a6a97a8b"()
-  %v16 = call ptr @"num.decimal~139c7251a6"(i64 %v6)
+  %v16 = call ptr @"num.decimal~90709e323a"(i64 %v6)
   %v18 = call ptr @"lang.cat~b32b85b8a9"(ptr %v16)
   %v19 = getelementptr i8, ptr %v18, i64 0
   %v20 = load i64, ptr %v19
   %v21 = call i64 @"win/print.write~07c8b27b6a"(ptr %v19, ptr %v18)
   %v22 = call i64 @"win/print.write~76a6a97a8b"()
-  %v23 = call i64 @"pay~1e5f2151b3"(i64 %v6)
+  %v23 = call i64 @"pay~ca7555b9b0"(i64 %v6)
   ret void
 }
 
@@ -987,7 +987,7 @@ entry:
   ret ptr %v24
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~940c6ae85b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~baf2f1cbaa"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s12 = alloca i64
   %v4 = icmp samesign sge i64 0, 0
@@ -2575,7 +2575,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~cc3e4680f5"(i64 range(i64 0, 1001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~f0ce825fed"(i64 range(i64 0, 1001) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -2594,7 +2594,7 @@ entry:
   %v6 = icmp slt i64 %v0, -9223372036854775807
   br i1 %v6, label %.then4, label %.else5
 .then4:
-  %v12 = call ptr @"lang.ascii_of~940c6ae85b"(ptr @orotblf1762ea766a0d3c6_i8)
+  %v12 = call ptr @"lang.ascii_of~baf2f1cbaa"(ptr @orotblf1762ea766a0d3c6_i8)
   store ptr %v12, ptr %.s8
   br label %.join6
 .else5:
@@ -2710,7 +2710,7 @@ entry:
   ret ptr %v7
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"num.decimal~139c7251a6"(i64 range(i64 0, 100001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"num.decimal~90709e323a"(i64 range(i64 0, 100001) %v0) #0 {
 entry:
   %.s12 = alloca i64
   %.s18 = alloca i64
@@ -2766,7 +2766,7 @@ entry:
 .join28:
   %v27 = load ptr, ptr %.s29
   %v33 = sdiv i64 %v20, 100
-  %v34 = call ptr @"lang.render~cc3e4680f5"(i64 %v33)
+  %v34 = call ptr @"lang.render~f0ce825fed"(i64 %v33)
   %v35 = call ptr @"lang.cat~f223e4f510"(ptr %v27, ptr %v34)
   %v37 = call ptr @"lang.cat~1e110527e3"(ptr %v35)
   %v39 = srem i64 %v20, 100
@@ -2811,37 +2811,6 @@ entry:
   ret ptr %v5
 }
 
-define internal i64 @"pay~1e5f2151b3"(i64 range(i64 0, 100001) %v0) #0 {
-entry:
-  %v2 = srem i64 %v0, 100
-  %v3 = sub nsw i64 %v0, %v2
-  %v5 = srem i64 %v0, 100
-  %v7 = sdiv i64 %v3, 500
-  %v8 = call i64 @"coin~9d846b2183"(i64 %v7)
-  %v10 = srem i64 %v3, 500
-  %v12 = sdiv i64 %v10, 200
-  %v13 = call i64 @"coin~21212725b1"(i64 %v12)
-  %v15 = srem i64 %v3, 500
-  %v17 = srem i64 %v15, 200
-  %v19 = sdiv i64 %v17, 100
-  %v20 = call i64 @"coin~7323c8fb37"(i64 %v19)
-  %v22 = sdiv i64 %v5, 50
-  %v23 = call i64 @"coin~7dab9fce8a"(i64 %v22)
-  %v25 = srem i64 %v5, 50
-  %v27 = sdiv i64 %v25, 20
-  %v28 = call i64 @"coin~6ead38df7d"(i64 %v27)
-  %v30 = srem i64 %v5, 50
-  %v32 = srem i64 %v30, 20
-  %v34 = sdiv i64 %v32, 10
-  %v35 = call i64 @"coin~2742fa17fc"(i64 %v34)
-  %v37 = srem i64 %v5, 50
-  %v39 = srem i64 %v37, 20
-  %v41 = srem i64 %v39, 10
-  %v43 = sdiv i64 %v41, 5
-  %v44 = call i64 @"coin~4bc810c955"(i64 %v43)
-  ret i64 0
-}
-
 define internal i64 @"pay~a6ee8069ef"() #0 {
 entry:
   %v1 = getelementptr i8, ptr @.str.14, i64 0
@@ -2860,6 +2829,37 @@ entry:
   %v17 = load i64, ptr %v16
   %v18 = call i64 @"win/print.write~3039689f36"(ptr %v16)
   %v19 = call i64 @"win/print.write~76a6a97a8b"()
+  ret i64 0
+}
+
+define internal i64 @"pay~ca7555b9b0"(i64 range(i64 0, 100001) %v0) #0 {
+entry:
+  %v2 = srem i64 %v0, 100
+  %v3 = sub nsw i64 %v0, %v2
+  %v5 = srem i64 %v0, 100
+  %v7 = sdiv i64 %v3, 500
+  %v8 = call i64 @"coin~b1f783b144"(i64 %v7)
+  %v10 = srem i64 %v3, 500
+  %v12 = sdiv i64 %v10, 200
+  %v13 = call i64 @"coin~25b785eb66"(i64 %v12)
+  %v15 = srem i64 %v3, 500
+  %v17 = srem i64 %v15, 200
+  %v19 = sdiv i64 %v17, 100
+  %v20 = call i64 @"coin~3d5a0886c9"(i64 %v19)
+  %v22 = sdiv i64 %v5, 50
+  %v23 = call i64 @"coin~8cbb8aad9c"(i64 %v22)
+  %v25 = srem i64 %v5, 50
+  %v27 = sdiv i64 %v25, 20
+  %v28 = call i64 @"coin~c4cf97cac7"(i64 %v27)
+  %v30 = srem i64 %v5, 50
+  %v32 = srem i64 %v30, 20
+  %v34 = sdiv i64 %v32, 10
+  %v35 = call i64 @"coin~057587d54f"(i64 %v34)
+  %v37 = srem i64 %v5, 50
+  %v39 = srem i64 %v37, 20
+  %v41 = srem i64 %v39, 10
+  %v43 = sdiv i64 %v41, 5
+  %v44 = call i64 @"coin~a74977269c"(i64 %v43)
   ret i64 0
 }
 

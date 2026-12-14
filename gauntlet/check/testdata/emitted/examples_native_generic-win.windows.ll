@@ -10,7 +10,7 @@ declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
 
-define internal { i64, ptr } @"fields~34668aa81b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @"fields~740bcc9a99"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca i64
   %.s7 = alloca ptr
@@ -300,7 +300,7 @@ entry:
   %.s865 = alloca i64
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign sle i64 %v1, 1048576
-  %.agg2 = call { i64, ptr } @"fields~34668aa81b"(ptr %v0)
+  %.agg2 = call { i64, ptr } @"fields~740bcc9a99"(ptr %v0)
   %v4 = extractvalue { i64, ptr } %.agg2, 0
   %v5 = extractvalue { i64, ptr } %.agg2, 1
   %v9 = icmp samesign sge i64 1048576, 0

@@ -30,7 +30,7 @@ entry:
   ret i64 %v14
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bn_div_small~ae811eb803"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bn_div_small~dd0c626286"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -74,7 +74,7 @@ entry:
   ret ptr %v8
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bn_of~4dce64c79b"(i64 range(i64 14000000, 1000000000000000) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bn_of~4179170856"(i64 range(i64 14000000, 1000000000000000) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -112,7 +112,7 @@ entry:
   ret ptr %v6
 }
 
-define internal { ptr, ptr } @"bn_sub~08d37e090e"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { ptr, ptr } @"bn_sub~25f6b55673"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -184,12 +184,12 @@ entry:
 
 define i64 @gen_run(i64 range(i64 0, 3) %v0) #0 {
 entry:
-  %v2 = call ptr @"bn_of~4dce64c79b"(i64 999999999999999)
-  %v4 = call ptr @"bn_of~4dce64c79b"(i64 14000000)
-  %.agg3 = call { ptr, ptr } @"bn_sub~08d37e090e"(ptr %v2, ptr %v4)
+  %v2 = call ptr @"bn_of~4179170856"(i64 999999999999999)
+  %v4 = call ptr @"bn_of~4179170856"(i64 14000000)
+  %.agg3 = call { ptr, ptr } @"bn_sub~25f6b55673"(ptr %v2, ptr %v4)
   %v5 = extractvalue { ptr, ptr } %.agg3, 0
   %v6 = extractvalue { ptr, ptr } %.agg3, 1
-  %v7 = call ptr @"bn_div_small~ae811eb803"(ptr %v5, ptr %v6)
+  %v7 = call ptr @"bn_div_small~dd0c626286"(ptr %v5, ptr %v6)
   %v8 = call i64 @"at#kept"(ptr %v7, i64 %v0)
   %v10 = add nuw nsw i64 %v0, 1
   %v11 = call i64 @"at#kept"(ptr %v7, i64 %v10)

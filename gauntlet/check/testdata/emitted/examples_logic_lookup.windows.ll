@@ -115,7 +115,7 @@ entry:
 
 define range(i64 -1, 12) i64 @gen_main() #0 {
 entry:
-  %v1 = call ptr @"sort.by~48a1c36808"(ptr @orotbl9e4f253df84fc472_i16)
+  %v1 = call ptr @"sort.by~50f384c1ff"(ptr @orotbl9e4f253df84fc472_i16)
   %v3 = call i64 @"find#kept"(ptr %v1, i64 170)
   %v4 = call i64 @"io.print_int#kept"(i64 %v3)
   %v6 = call i64 @"find#kept"(ptr %v1, i64 500)
@@ -130,7 +130,7 @@ define i64 @gen_rank(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0
 entry:
   %v2 = load i64, ptr %v0
   %v4 = icmp samesign sle i64 %v2, 1000
-  %v5 = call ptr @"sort.by~6116ff52d0"(ptr %v0)
+  %v5 = call ptr @"sort.by~bc35af750d"(ptr %v0)
   %v6 = call i64 @"find~827de9bfca"(ptr %v5, i64 %v1)
   ret i64 %v6
 }
@@ -1433,7 +1433,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~83317a0db7"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~92d1d2d500"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s12 = alloca i64
   %v4 = icmp samesign sge i64 0, 0
@@ -1662,7 +1662,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~5ee62dbc35"(i64 range(i64 -1, 12) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~fd9d910b62"(i64 range(i64 -1, 12) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1681,7 +1681,7 @@ entry:
   %v6 = icmp slt i64 %v0, -9223372036854775807
   br i1 %v6, label %.then4, label %.else5
 .then4:
-  %v12 = call ptr @"lang.ascii_of~83317a0db7"(ptr @orotblf1762ea766a0d3c6_i8)
+  %v12 = call ptr @"lang.ascii_of~92d1d2d500"(ptr @orotblf1762ea766a0d3c6_i8)
   store ptr %v12, ptr %.s8
   br label %.join6
 .else5:
@@ -1797,7 +1797,7 @@ entry:
   ret ptr %v7
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~48a1c36808"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~50f384c1ff"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -2033,7 +2033,7 @@ entry:
   ret ptr %v25
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~6116ff52d0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~bc35af750d"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -2272,7 +2272,7 @@ entry:
 
 define internal i1 @"win/print.print_int#kept"(i64 range(i64 -1, 12) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~5ee62dbc35"(i64 %v0)
+  %v1 = call ptr @"lang.render~fd9d910b62"(i64 %v0)
   %v3 = call ptr @"lang.cat~d594e19e11"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

@@ -509,3 +509,24 @@ func TestTheBitOperationsAreSound(t *testing.T) {
 		}
 	}
 }
+
+// A MEET KEEPS WHAT EITHER SAYS: x ∧ ⊤ = x in each part of a fact, a length and an element with the value (ir/interval.go).
+func TestAMeetKeepsWhatEitherSays(t *testing.T) {
+	digits := fact{v: ivTop, ln: rangeIV(0, 9), hasLn: true, el: rangeIV(0, 255), hasEl: true}
+	word := fact{v: rangeIV(-5, 5)}
+	ok := func(f fact) bool {
+		return f.hasLn && f.hasEl && f.ln.hi == ei(9) && f.el.hi == ei(255) && f.v.hi == ei(5)
+	}
+	if f := meetF(digits, word); !ok(f) {
+		t.Errorf("%+v", f)
+	}
+	if f := meetF(word, digits); !ok(f) {
+		t.Errorf("the other way round: %+v", f)
+	}
+	PlantMeetForgets = true
+	f := meetF(digits, word)
+	PlantMeetForgets = false
+	if ok(f) {
+		t.Error("with what one does not say forgotten, it is still said")
+	}
+}

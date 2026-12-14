@@ -127,7 +127,7 @@ entry:
   %v21 = call i64 @SendMessageA(ptr %v5, i32 1079, i64 0, i64 %.c21)
   %v22 = call i64 @"status~55076b41bb"(ptr %v5)
   %v23 = call i64 @SendMessageA(ptr %v5, i32 186, i64 0, i64 0)
-  %v24 = call ptr @"lang.render~6b814efd65"(i64 %v23)
+  %v24 = call ptr @"lang.render~383d85bf15"(i64 %v23)
   %v26 = call ptr @"lang.cat~d594e19e11"(ptr %v24)
   %v27 = getelementptr i8, ptr %v26, i64 0
   %v28 = load i64, ptr %v27
@@ -1639,7 +1639,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~6b814efd65"(i64 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~383d85bf15"(i64 %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64

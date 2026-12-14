@@ -98,7 +98,7 @@ func (c *checker) ir() result {
 				continue
 			}
 			lowered++
-			judged.Said, judged.By = judged.Said+seen.Said, judged.By+seen.By
+			judged.Said, judged.By, judged.Related = judged.Said+seen.Said, judged.By+seen.By, judged.Related+seen.Related
 			owed += len(seen.Owed)
 			for _, w := range seen.Wrong {
 				denied = append(denied, o.Source+" "+o.Target+" "+w.String())
@@ -118,7 +118,7 @@ func (c *checker) ir() result {
 	// sweep compiles EXPORTS").
 	summary := fmt.Sprintf("%d of %d emitted programs lowered and verified (%d of them emit no function): %d functions, %d operations; round trip exact; every printer reproduces its file from the text",
 		lowered, countEmittedN(c.emitted), empty, funcs, stmts)
-	summary += fmt.Sprintf("; %d of %d ranges given by their own statement, %d owed a reason", judged.By, judged.Said, owed)
+	summary += fmt.Sprintf("; of %d ranges %d given by their own statement, %d by how values are to each other, %d owed a reason", judged.Said, judged.By, judged.Related, owed)
 	var bad []string
 	if owed > mostOwed {
 		bad = append(bad, fmt.Sprintf("%d ranges are said with no reason in the text, and there were %d (mostOwed): the text is to say why, or the range is not so", owed, mostOwed))
@@ -157,7 +157,7 @@ func (c *checker) ir() result {
 }
 
 // mostOwed is how many ranges the corpus's texts say that no statement of them gives (ir/judge). It only falls, as the text comes to say the reason (carried-research step 6).
-const mostOwed = 10413
+const mostOwed = 1580
 
 func countEmittedN(outs []outcome) int {
 	n := 0
@@ -213,18 +213,7 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 		return "", judge.Report{}, err
 	}
 	// THE TEXT'S RANGES, READ BY ONE WHO BELIEVES NONE (ir/judge, carried-research step 6): each asked of its own statement
-	seen := judge.Read(p, tg.MaxLenOf(), func(name string) judge.Call {
-		d, ok := tg.Prims[name]
-		switch {
-		case !ok:
-			return judge.Call{}
-		case d.Kind == "stmt":
-			return judge.Call{IsArg: true, Arg: d.Value}
-		case len(d.Results) > 0:
-			return judge.Call{Results: d.Results}
-		}
-		return judge.Call{Results: []string{d.Result}}
-	})
+	seen := judge.Read(p, judge.HostOf(tg))
 	emit.ResetImports()
 	// the unit gen printed the sweep's files under, which names none (emit.GoUnit)
 	emit.GoUnit = emit.GoUnitOf("")

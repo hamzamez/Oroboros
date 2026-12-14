@@ -7,7 +7,7 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare void @llvm.trap()
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fill_into~b319f9e351"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355318) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fill_into~ba7cf4c619"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 140737488355318) %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca ptr
@@ -226,7 +226,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"materialize~a47af93ef1"(i64 range(i64 0, 140737488355318) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"materialize~829cf79a5d"(i64 range(i64 0, 140737488355318) %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -265,7 +265,7 @@ entry:
   %v3 = icmp samesign sge i64 %v1, 2
   %v4 = load i64, ptr %v0
   %v6 = sub nuw nsw i64 %v4, 2
-  %v7 = call ptr @"materialize~a47af93ef1"(i64 %v6, ptr %v0)
+  %v7 = call ptr @"materialize~829cf79a5d"(i64 %v6, ptr %v0)
   ret ptr %v7
 }
 
@@ -278,7 +278,7 @@ entry:
   %v7 = icmp eq i64 %v5, %v6
   %v8 = load i64, ptr %v1
   %v10 = sub nuw nsw i64 %v8, 2
-  %v11 = call ptr @"fill_into~b319f9e351"(ptr %v0, i64 %v10, ptr %v1)
+  %v11 = call ptr @"fill_into~ba7cf4c619"(ptr %v0, i64 %v10, ptr %v1)
   ret ptr %v11
 }
 

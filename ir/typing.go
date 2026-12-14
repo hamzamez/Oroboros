@@ -578,7 +578,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OCellGet:
 				if s.Lit != nil {
 					// a struct cell's leaf, the leaf's set (llvm.md §6b)
-					if lt := structLeafType(tg, f, s); lt != "" {
+					if lt := PartOf(tg, f, s); lt != "" {
 						is(s.Res[0], lt)
 					}
 				} else {
@@ -1140,9 +1140,9 @@ func roundsToZ(ty string) bool {
 // one 64-bit element (TestATableFieldIsCopiedWithItsStruct).
 var PlantTableFieldWide bool
 
-// structLeafType is the set leaf Lit of a struct cell holds, read off the
+// PartOf is the set leaf Lit of a struct cell holds, read off the
 // statement that made the cell's reference.
-func structLeafType(tg *emit.Target, f *Func, s *Stmt) string {
+func PartOf(tg *emit.Target, f *Func, s *Stmt) string {
 	st := structOfCell(tg, f, s.Args[0])
 	if st == "" || s.Lit == nil {
 		return ""

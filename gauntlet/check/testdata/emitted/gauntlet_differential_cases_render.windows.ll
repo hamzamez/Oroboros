@@ -18,7 +18,7 @@ declare void @llvm.trap()
 @.str.2 = private unnamed_addr constant { i64, [47 x i8] } { i64 46, [47 x i8] c"string_of: a scalar's UTF-8 is not valid UTF-8\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [49 x i8] } { i64 48, [49 x i8] c"bignum overflow: the declared range is too small\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"digits~8afc063ad6"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"digits~a28aaf6e51"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s7 = alloca ptr
@@ -659,7 +659,7 @@ entry:
   ret ptr %v7
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fact~02b4cbe3dd"(i64 range(i64 25, 41) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fact~46b9b6da93"(i64 range(i64 25, 41) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -844,8 +844,8 @@ entry:
 define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 0, 16) %v0) #0 {
 entry:
   %v2 = add nuw nsw i64 25, %v0
-  %v3 = call ptr @"fact~02b4cbe3dd"(i64 %v2)
-  %v4 = call ptr @"render~e42c5ed963"(ptr %v3)
+  %v3 = call ptr @"fact~46b9b6da93"(i64 %v2)
+  %v4 = call ptr @"render~9483600a6f"(ptr %v3)
   ret ptr %v4
 }
 
@@ -2618,7 +2618,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"render~e42c5ed963"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"render~9483600a6f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -2852,7 +2852,7 @@ entry:
   store ptr %v150, ptr %.s114
   br label %.join111
 .else110:
-  %v151 = call ptr @"digits~8afc063ad6"(ptr %v0)
+  %v151 = call ptr @"digits~a28aaf6e51"(ptr %v0)
   store ptr %v151, ptr %.s114
   br label %.join111
 .join111:

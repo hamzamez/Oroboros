@@ -43,7 +43,7 @@ entry:
   br label %.tab4
 .tabdone7:
   %v16 = load i64, ptr %v6
-  %v17 = call ptr @"sort.by~135e9f78fa"(ptr %v6)
+  %v17 = call ptr @"sort.by~48f0b96a63"(ptr %v6)
   %v18 = load i64, ptr %v17
   %v20 = call ptr @"lang.allocate_raw~06c670f6e8"(i64 %v18)
   store i64 %v18, ptr %v20
@@ -78,7 +78,7 @@ entry:
   %v29 = getelementptr i8, ptr %v17, i64 0
   %v30 = load i64, ptr %v17
   %v32 = load i64, ptr %v20
-  %v33 = call ptr @"sort.by~1f825cb5bb"(ptr %v20, i64 %v30, ptr %v29)
+  %v33 = call ptr @"sort.by~c07a4b139e"(ptr %v20, i64 %v30, ptr %v29)
   store i64 1, ptr %.s40
   store i64 0, ptr %.s41
   br label %.head38
@@ -1384,7 +1384,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~135e9f78fa"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~48f0b96a63"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -1640,7 +1640,7 @@ entry:
   ret ptr %v22
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~1f825cb5bb"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 62) %v1, ptr %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sort.by~c07a4b139e"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 1, 62) %v1, ptr %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr

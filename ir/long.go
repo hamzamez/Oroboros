@@ -2,72 +2,18 @@ package ir
 
 import "oroboros/emit"
 
-// A TABLE'S LENGTH IS SAID WHERE WAYS MEET (carried-research step 6, lengths-2026-12-14). An integer's type is its range; a table's is its elements', and of its length the text said nothing, so a `len` of 55 was 55 for no reason there is in the text. A statement that makes a table says how long it is. Where one is from more ways than one, a loop's
-// variable, a choice's or a loop's result, an argument, a call's result, the text says the length's range, `(long (%v lo hi) …)` on the function, as it says an integer's there, and who reads the text asks it of each way in (ir/judge). Of those only that a `len` is of. No printer reads it.
+// A TABLE'S LENGTH IS SAID WHERE THE READING IS CUT (carried-research step 6, lengths-2026-12-14). An integer's type is its range; a table's is its elements', and of its length the text said nothing, so a `len` of 55 was 55 for no reason there is in the text. A statement that makes a table says how long it is, and one from a choice or a loop is as
+// long as what each way gives. A loop's variable, an argument and a call's result are from where the reading is not: of those the text says the length's range, `(long (%v lo hi) …)` on the function, as it says an integer's there, and who reads the text asks it of what comes in (ir/judge). No printer reads it.
 
-// sayLengths puts on f the length's range of each table that a length is read of and no one statement gives.
-func (f *Func) sayLengths(tg *emit.Target, fs []fact) {
+// knowLengths keeps on f the length's range of each table, its facts fs having one. What is cut of a function and what is joined to another takes its tables' with it (outline.go).
+func (f *Func) knowLengths(tg *emit.Target, fs []fact) {
 	f.Long = nil
 	if PlantLengthUnsaid {
 		return
 	}
-	from := map[V][]V{} // where a table's length is from
-	meets := map[V]bool{}
-	var want []V
-	flow := func(args, into []V) {
-		for k, a := range args {
-			if k < len(into) {
-				from[into[k]], meets[into[k]] = append(from[into[k]], a), true
-			}
-		}
-	}
-	if f.Internal { // an entry's argument is its caller's, and what its `where` says is assumed in the body
-		for _, p := range f.Params {
-			meets[p] = true
-		}
-	}
-	f.Walk(func(r *Region) {
-		for _, p := range r.Pis {
-			from[p.V] = append(from[p.V], p.Of)
-		}
-		for i := range r.Stmts {
-			switch s := &r.Stmts[i]; s.Op {
-			case OLen:
-				want = append(want, s.Args[0])
-			case OFreeze, OSet, OThe:
-				from[s.Res[0]] = append(from[s.Res[0]], s.Args[0])
-			case OLoop:
-				body := s.Sub[0]
-				flow(s.Args, body.Params)
-				for _, args := range ownExits(body, TContinue) {
-					flow(args, body.Params)
-				}
-				for _, args := range ownExits(body, TBreak) {
-					flow(args, s.Res)
-				}
-			case OIf:
-				for _, sub := range s.Sub {
-					for _, args := range ownExits(sub, TYield) {
-						flow(args, s.Res)
-					}
-				}
-			case OCall:
-				for _, v := range s.Res {
-					meets[v] = true
-				}
-			}
-		}
-	})
-	seen := map[V]bool{}
-	for len(want) > 0 {
-		v := want[len(want)-1]
-		want = want[:len(want)-1]
-		if seen[v] {
-			continue
-		}
-		seen[v] = true
-		want = append(want, from[v]...)
-		if !meets[v] || !isTable(f.Types[v]) || int(v) >= len(fs) || !fs[v].hasLn {
+	for i, t := range f.Types {
+		v := V(i)
+		if !isTable(t) || i >= len(fs) || !fs[v].hasLn {
 			continue
 		}
 		l := fs[v].ln
@@ -83,5 +29,46 @@ func (f *Func) sayLengths(tg *emit.Target, fs []fact) {
 	}
 }
 
-// PlantLengthUnsaid says no table's length, as before (TestATablesLengthIsSaidWhereWaysMeet).
+// joinLengths takes into f the lengths g's tables are of, value for value: of one both have, the least range over the two, and of any other nothing.
+func (f *Func) joinLengths(g *Func) {
+	for v, l := range f.Long {
+		m, ok := g.Long[v]
+		if !ok {
+			delete(f.Long, v)
+			continue
+		}
+		f.Long[v] = [2]int64{min(l[0], m[0]), max(l[1], m[1])}
+	}
+}
+
+// saidLengths are the tables whose length the text says: those that come from where the reading is not.
+func (f *Func) saidLengths() map[V]bool {
+	if len(f.Long) == 0 {
+		return nil
+	}
+	out := map[V]bool{}
+	cut := func(vs []V) {
+		for _, v := range vs {
+			if _, known := f.Long[v]; known {
+				out[v] = true
+			}
+		}
+	}
+	if f.Internal { // an entry's argument is its caller's, and what its `where` says is assumed in the body
+		cut(f.Params)
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			switch s := &r.Stmts[i]; s.Op {
+			case OLoop:
+				cut(s.Sub[0].Params)
+			case OCall:
+				cut(s.Res)
+			}
+		}
+	})
+	return out
+}
+
+// PlantLengthUnsaid says no table's length, as before (TestATablesLengthIsSaidWhereTheReadingIsCut).
 var PlantLengthUnsaid bool

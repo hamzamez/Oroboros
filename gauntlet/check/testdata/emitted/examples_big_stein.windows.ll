@@ -21,7 +21,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.1 = private unnamed_addr constant { i64, [23 x i8] } { i64 22, [23 x i8] c"a negative shift count\00" }, align 8
 @.str.2 = private unnamed_addr constant { i64, [55 x i8] } { i64 54, [55 x i8] c"not a numeral: a numeral's table holds its signed size\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fib~48db714aac"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 97, 1001) %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fib~088c0c81db"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 97, 1001) %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -349,7 +349,7 @@ entry:
   ret ptr %v188
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fib~674abea8da"(i64 range(i64 1, 1001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fib~29f30572e7"(i64 range(i64 1, 1001) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -677,7 +677,7 @@ entry:
   ret ptr %v186
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"fib~e89eea88bd"(i64 range(i64 89, 751) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"fib~644091ae6d"(i64 range(i64 89, 751) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -2572,8 +2572,8 @@ entry:
 
 define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
 entry:
-  %v2 = call ptr @"fib~e89eea88bd"(i64 300)
-  %v3 = call ptr @"fib~e89eea88bd"(i64 200)
+  %v2 = call ptr @"fib~644091ae6d"(i64 300)
+  %v3 = call ptr @"fib~644091ae6d"(i64 200)
   %v4 = call ptr @"gcd~361d6a5296"(ptr %v2, ptr %v3)
   %v5 = call ptr @nat.render(ptr %v4)
   %v6 = getelementptr i8, ptr %v4, i64 0
@@ -2582,8 +2582,8 @@ entry:
   %v10 = load i64, ptr %v9
   %v11 = call i64 @"win/print.write~3039689f36"(ptr %v9)
   %v13 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %v16 = call ptr @"fib~48db714aac"(i64 %v7, ptr %v6, i64 1000)
-  %v17 = call ptr @"fib~e89eea88bd"(i64 750)
+  %v16 = call ptr @"fib~088c0c81db"(i64 %v7, ptr %v6, i64 1000)
+  %v17 = call ptr @"fib~644091ae6d"(i64 750)
   %v18 = call ptr @"gcd~361d6a5296"(ptr %v16, ptr %v17)
   %v19 = call ptr @nat.render(ptr %v18)
   %v20 = getelementptr i8, ptr %v18, i64 0
@@ -2592,8 +2592,8 @@ entry:
   %v24 = load i64, ptr %v23
   %v25 = call i64 @"win/print.write~3039689f36"(ptr %v23)
   %v27 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %v30 = call ptr @"fib~48db714aac"(i64 %v21, ptr %v20, i64 97)
-  %v31 = call ptr @"fib~e89eea88bd"(i64 89)
+  %v30 = call ptr @"fib~088c0c81db"(i64 %v21, ptr %v20, i64 97)
+  %v31 = call ptr @"fib~644091ae6d"(i64 89)
   %v32 = call ptr @"gcd~361d6a5296"(ptr %v30, ptr %v31)
   %v33 = call ptr @nat.render(ptr %v32)
   %v34 = getelementptr i8, ptr %v32, i64 0
@@ -2608,8 +2608,8 @@ entry:
 
 define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 1, 1001) %v0, i64 range(i64 1, 1001) %v1) #0 {
 entry:
-  %v2 = call ptr @"fib~674abea8da"(i64 %v0)
-  %v3 = call ptr @"fib~674abea8da"(i64 %v1)
+  %v2 = call ptr @"fib~29f30572e7"(i64 %v0)
+  %v3 = call ptr @"fib~29f30572e7"(i64 %v1)
   %v4 = call ptr @"gcd~361d6a5296"(ptr %v2, ptr %v3)
   ret ptr %v4
 }

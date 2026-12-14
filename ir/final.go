@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -247,7 +248,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 					}
 				}
 				if s.Op == OCellGet && s.Lit != nil {
-					if lt := structLeafType(tg, f, s); core.ArrayElem(lt) != "" {
+					if lt := PartOf(tg, f, s); core.ArrayElem(lt) != "" {
 						fix(s.Res[0], lt)
 						if args, ok := structRefs[s.Args[0]]; ok && int(s.Lit.Int) < len(args) {
 							union(s.Res[0], args[s.Lit.Int])
@@ -565,6 +566,13 @@ func finalTypes(tg *emit.Target, f *Func) error {
 					}
 				}
 			case OCall, OKeys, OGlobal:
+				// CONSTANTS HOLD WHAT THEY ARE WHERE NO RUN COMES TOO: there every fact is of nothing, which said of a table of 44 to 93 that it
+				// holds 0 and no more (found by ir/judge, related-2026-12-14). PlantDeadTableHoldsNothing.
+				if xs, ok := GlobalInts(s); ok && len(xs) > 0 && !PlantDeadTableHoldsNothing {
+					from[find(s.Res[0])] = true
+					place(s.Res[0], rangeIV(slices.Min(xs), slices.Max(xs)))
+					continue
+				}
 				for j, v := range s.Res {
 					if s.Op == OCall && j == 0 && tg.Prims[s.Name].LendOf != "" {
 						continue // b′: the lent buffer's own class, its stores the λ's
@@ -790,7 +798,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			f.Types[x] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}
 	}
-	f.sayLengths(tg, fs)
+	f.knowLengths(tg, fs)
 	return nil
 }
 
@@ -976,6 +984,9 @@ var bitName = map[Op]string{OAnd: "&", OOr: "|", OXor: "⊕", ONot: "~", OShl: "
 // PlantGlobalClassWord gives a table of constants' global no source, so it keeps its declared word (emit's
 // TestALiteralTableTakesTheHullOfItsElements).
 var PlantGlobalClassWord bool
+
+// PlantDeadTableHoldsNothing says a table of constants holds 0 where no run comes to it (TestATableOfConstantsHoldsThemWhereNoRunComes).
+var PlantDeadTableHoldsNothing bool
 
 // PlantZeroTableUnplaced leaves an unselected table slot's elements unknown, as before (TestAVariantsClaimIsItsPayloads).
 var PlantZeroTableUnplaced bool

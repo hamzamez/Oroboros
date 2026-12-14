@@ -127,9 +127,9 @@ func funcLines(f *Func) []string {
 	if f.Internal {
 		head += " (internal)"
 	}
-	if len(f.Long) > 0 {
+	if said := f.saidLengths(); len(said) > 0 {
 		var vs []V
-		for v := range f.Long {
+		for v := range said {
 			if int(v) < len(pr.num) && pr.num[v] >= 0 {
 				vs = append(vs, v)
 			}

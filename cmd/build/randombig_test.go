@@ -373,3 +373,23 @@ func TestWhatNothingReadsIsSaidSo(t *testing.T) {
 		golang.PlantUnreadLeft = false
 	}
 }
+
+// A NUMERAL SAID ONCE MORE TO BE AN INT KEEPS ITS DIGITS (meetF, whose fault TestAMeetKeepsWhatEitherSays plants): what the random loops found, cut down. Its remainder compares the digits of two numerals, and one's were of any size.
+func TestAnIntSaidAgainKeepsItsDigits(t *testing.T) {
+	const src = `use io
+export fn main() () {
+    loop q = 0 {
+        q >= 4 -> ()
+        else -> {
+            last = loop i = 0, b = 4 { i >= q -> b; else -> again(i + 1, ((q + 1) % 7 - (2 + b)) % 10^300) }
+            ignore(io.print_int(last))
+            again(q + 1)
+        }
+    }
+}
+`
+	out, err := buildAndRun(t, src, "windows", "")
+	if got := strings.Join(strings.Fields(out), " "); err != nil || got != "4 -4 4 -2" {
+		t.Errorf("%q %v", got, err)
+	}
+}

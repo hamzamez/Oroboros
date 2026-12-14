@@ -1,0 +1,36 @@
+package judge
+
+import (
+	"math/big"
+	"strings"
+
+	"oroboros/emit"
+	"oroboros/ir"
+)
+
+// HostOf is what a target says of itself and of its operations, which the judge believes: its word, the longest table it holds, what each host operation gives and which of the language's it realizes.
+func HostOf(tg *emit.Target) Host {
+	wrap := int(tg.WrapWidth)
+	if wrap == 0 {
+		wrap = 64
+	}
+	h := Host{MaxLen: tg.MaxLenOf(), Lo: big.NewInt(tg.Word.Lo), Hi: big.NewInt(tg.Word.Hi), Wrap: wrap, Unsigned: tg.Word.Unsigned}
+	h.Part = func(f *ir.Func, s *ir.Stmt) string { return ir.PartOf(tg, f, s) }
+	h.Call = func(name string) Call {
+		d, ok := tg.Prims[name]
+		as, stated := tg.StatedOp(name)
+		if !stated && !tg.States() { // the plain JVM's are found by spelling (ADR 0088)
+			as = name[strings.LastIndex(name, ".")+1:]
+		}
+		switch {
+		case !ok:
+			return Call{As: as}
+		case d.Kind == "stmt":
+			return Call{IsArg: true, Arg: d.Value}
+		case len(d.Results) > 0:
+			return Call{As: as, Results: d.Results}
+		}
+		return Call{As: as, Results: []string{d.Result}}
+	}
+	return h
+}

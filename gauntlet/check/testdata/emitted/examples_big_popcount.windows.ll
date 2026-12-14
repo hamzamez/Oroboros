@@ -24,8 +24,8 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 
 define nonnull dereferenceable(8) align 8 ptr @gen_main() #0 {
 entry:
-  %v1 = call ptr @"pow3~92ab2d93bc"()
-  %v2 = call ptr @"ones~62fdb550e1"(ptr %v1)
+  %v1 = call ptr @"pow3~bb856194f7"()
+  %v2 = call ptr @"ones~7eddf564b5"(ptr %v1)
   %v3 = call ptr @nat.render(ptr %v2)
   %v4 = getelementptr i8, ptr %v2, i64 0
   %v5 = load i64, ptr %v2
@@ -33,7 +33,7 @@ entry:
   %v8 = load i64, ptr %v7
   %v9 = call i64 @"win/print.write~3039689f36"(ptr %v7)
   %v11 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %v13 = call ptr @"run~076a7c9d2d"(ptr %v4, i64 %v5)
+  %v13 = call ptr @"run~39108a8cf2"(ptr %v4, i64 %v5)
   %v14 = call ptr @nat.render(ptr %v13)
   %v15 = getelementptr i8, ptr %v13, i64 0
   %v16 = load i64, ptr %v13
@@ -53,11 +53,11 @@ entry:
   %v7 = call ptr @nat.sub(ptr %v4, ptr @.num.0)
   %v8 = getelementptr i8, ptr %v4, i64 0
   %v9 = load i64, ptr %v4
-  %v11 = call ptr @"ones~58ade26488"(i64 %v9, ptr %v8, ptr %v7)
+  %v11 = call ptr @"ones~6c99e72717"(i64 %v9, ptr %v8, ptr %v7)
   ret ptr %v11
 .else2:
-  %v12 = call ptr @"pow3~29083fe496"(i64 %v0)
-  %v13 = call ptr @"ones~62fdb550e1"(ptr %v12)
+  %v12 = call ptr @"pow3~a9da43f5d6"(i64 %v0)
+  %v13 = call ptr @"ones~7eddf564b5"(ptr %v12)
   ret ptr %v13
 }
 
@@ -43247,7 +43247,7 @@ entry:
   ret ptr %v748
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"ones~58ade26488"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"ones~6c99e72717"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -43724,7 +43724,7 @@ entry:
   ret ptr %v96
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"ones~62fdb550e1"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"ones~7eddf564b5"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -44201,7 +44201,7 @@ entry:
   ret ptr %v94
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"pow3~29083fe496"(i64 range(i64 0, 5001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"pow3~a9da43f5d6"(i64 range(i64 0, 5001) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -44382,7 +44382,7 @@ entry:
   ret ptr %v95
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"pow3~92ab2d93bc"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"pow3~bb856194f7"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -44563,13 +44563,13 @@ entry:
   ret ptr %v95
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"run~076a7c9d2d"(ptr %v0, i64 range(i64 0, 140737488355320) %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"run~39108a8cf2"(ptr %v0, i64 range(i64 0, 140737488355320) %v1) #0 {
 entry:
   %v5 = call ptr @nat.bshl(ptr @.num.0, i64 4423)
   %v8 = call ptr @"nat.sub~tok"(ptr %v5, ptr @.num.0, ptr %v0, i64 %v1)
   %v9 = getelementptr i8, ptr %v5, i64 0
   %v10 = load i64, ptr %v5
-  %v12 = call ptr @"ones~58ade26488"(i64 %v10, ptr %v9, ptr %v8)
+  %v12 = call ptr @"ones~6c99e72717"(i64 %v10, ptr %v9, ptr %v8)
   ret ptr %v12
 }
 

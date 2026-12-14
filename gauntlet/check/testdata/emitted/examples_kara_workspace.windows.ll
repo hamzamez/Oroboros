@@ -15,7 +15,7 @@ entry:
   %v7 = icmp samesign sle i64 65536, %v5
   %v10 = call ptr @"lang.allocate_raw~cb0c499098"()
   store i64 65536, ptr %v10
-  %v12 = call ptr @"mac~e5ff44c722"(ptr %v10, ptr %v0, ptr %v1)
+  %v12 = call ptr @"mac~8299886e6e"(ptr %v10, ptr %v0, ptr %v1)
   ret ptr %v12
 }
 
@@ -27,7 +27,7 @@ entry:
   %v8 = icmp samesign sle i64 65536, %v6
   %v9 = load i64, ptr %v2
   %v11 = icmp samesign sle i64 65536, %v9
-  %v12 = call ptr @"mac~e5ff44c722"(ptr %v0, ptr %v1, ptr %v2)
+  %v12 = call ptr @"mac~8299886e6e"(ptr %v0, ptr %v1, ptr %v2)
   ret ptr %v12
 }
 
@@ -219,7 +219,7 @@ entry:
   ret ptr %v17
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"mac~e5ff44c722"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"mac~8299886e6e"(ptr noalias nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca ptr

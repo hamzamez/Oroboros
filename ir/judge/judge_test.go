@@ -1,12 +1,16 @@
 package judge_test
 
 import (
+	"math"
+	"math/big"
 	"strings"
 	"testing"
 
 	"oroboros/ir"
 	"oroboros/ir/judge"
 )
+
+var host = judge.Host{MaxLen: 1<<31 - 1, Lo: big.NewInt(math.MinInt64), Hi: big.NewInt(math.MaxInt64), Wrap: 64, Call: func(string) judge.Call { return judge.Call{} }}
 
 // WHAT THE TEXT SAYS IS ASKED, AND NOT BELIEVED: each of these says a range its statements do not give, or one they deny, or no more than they do.
 func TestTheTextIsAsked(t *testing.T) {
@@ -28,7 +32,7 @@ func TestTheTextIsAsked(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.what, err)
 		}
-		r := judge.Read(p, 1<<31-1, func(string) judge.Call { return judge.Call{} })
+		r := judge.Read(p, host)
 		got := ""
 		switch {
 		case len(r.Wrong) > 0:
@@ -42,26 +46,28 @@ func TestTheTextIsAsked(t *testing.T) {
 	}
 }
 
-// A TABLE'S LENGTH IS ASKED WHERE WAYS MEET, as an integer's range is: what the text says of it, (long (%v lo hi)), is asked of each way in, and a length read of it is then given (ir/long.go).
-func TestALengthIsAskedWhereWaysMeet(t *testing.T) {
+// A TABLE'S LENGTH IS ASKED WHERE THE READING IS CUT, as an integer's range is: what the text says of it, (long (%v lo hi)), is asked of what comes in, and a length read of it is then given (ir/long.go). Of a choice it is each way's.
+func TestALengthIsAskedWhereTheReadingIsCut(t *testing.T) {
 	src := func(long, made, call string) string {
 		return `(ir 1 (target go) (stage P) (ops const add ge len new set call if loop yield break continue branch)
 (func f (params (%0 (int 0 9)) (%1 bool)) (results int) ` + long + ` (region (val (%2 (int 3 3)) (const 3)) (val (%3 (int ` + made + ` ` + made + `)) (const ` + made + `))
   (val (%4 (buffer (int 0 9))) (new %2)) (val (%5 (buffer (int 0 9))) (new %3))
-  (val (%6 (buffer (int 0 9))) (if %1 (region (yield %4)) (region (yield %5)))) (val (%7 (int 3 3)) (len %6)) ` + call + `(yield %7)))
+  (val (%6 (buffer (int 0 9))) (if %1 (region (yield %4)) (region (yield %5))))
+  (val (%7 (int 3 3)) (loop (init %6) (region (params (%8 (buffer (int 0 9)))) (val (%9 (int 3 3)) (len %8)) (branch %1 (region (break %9)) (region (continue %4)))))) ` + call + `(yield %7)))
 (func g (params (%0 (buffer (int 0 9)))) (results int) (internal) (long (%0 3 3)) (region (val (%1 (int 3 3)) (len %0)) (yield %1))))`
 	}
 	for _, c := range []struct {
 		what, long, made, call string
 		owed, wrong            int
 	}{
-		{"said, and so", "(long (%6 3 3))", "3", "", 0, 0},
+		{"said, and so", "(long (%8 3 3))", "3", "", 0, 0},
 		{"not said", "", "3", "", 1, 0},
-		{"said, and one way is longer", "(long (%6 3 3))", "4", "", 0, 1},
-		{"said wide", "(long (%6 3 4))", "4", "", 1, 0},
-		{"given to one that says it", "(long (%6 3 3))", "3", "(val (%8 int) (call g %6)) ", 0, 0},
-		{"given another to one that says it", "(long (%6 3 4))", "4", "(val (%8 int) (call g %6)) ", 2, 0},
-		{"given one it denies", "(long (%6 3 4))", "4", "(val (%8 int) (call g %5)) ", 1, 1},
+		{"said, and one way in is longer", "(long (%8 3 3))", "4", "", 1, 0},
+		{"said wide", "(long (%8 3 4))", "4", "", 1, 0},
+		{"said of none there is", "(long (%8 5 5))", "3", "", 0, 3},
+		{"a choice given to one that says it", "(long (%8 3 3))", "3", "(val (%10 int) (call g %6)) ", 0, 0},
+		{"a choice of which one way is longer", "(long (%8 3 4))", "4", "(val (%10 int) (call g %6)) ", 2, 0},
+		{"given one it denies", "(long (%8 3 4))", "4", "(val (%10 int) (call g %5)) ", 1, 1},
 	} {
 		p, err := ir.Read(src(c.long, c.made, c.call))
 		if err != nil {
@@ -70,8 +76,64 @@ func TestALengthIsAskedWhereWaysMeet(t *testing.T) {
 		if again, err := ir.Read(ir.Print(p)); err != nil || ir.Print(again) != ir.Print(p) || c.long != "" && !strings.Contains(ir.Print(p), c.long) {
 			t.Errorf("%s: the text does not come back: %v\n%s", c.what, err, ir.Print(p))
 		}
-		if r := judge.Read(p, 1<<31-1, func(string) judge.Call { return judge.Call{} }); len(r.Owed) != c.owed || len(r.Wrong) != c.wrong {
+		if r := judge.Read(p, host); len(r.Owed) != c.owed || len(r.Wrong) != c.wrong {
 			t.Errorf("%s: owed %v, denied %v; want %d and %d", c.what, r.Owed, r.Wrong, c.owed, c.wrong)
+		}
+	}
+}
+
+// HOW VALUES ARE TO EACH OTHER IS ASKED OF THE TEXT (relate.go): each pair is a range that is so by what two values and more are together, and by no range alone, and one that is a number short of it.
+func TestHowValuesAreToEachOther(t *testing.T) {
+	const under = `(val (%10 bool) (lt %0 %1)) (val (%11 int) (if %10 (region (pi %12 (int 0 8) (%0 lt %1)) (pi %13 (int 1 9) (%1 gt %12)) BODY (yield %12)) (region (yield %0))))`
+	const both = `(val (%10 bool) (le %2 %0)) (val (%11 bool) (if %10 (region (val (%14 bool) (lt %0 %1)) (yield %14)) (region (val (%15 bool) (const false)) (yield %15)))) (val (%16 int) (if %11 (region BODY (yield %0)) (region (yield %1))))`
+	const either = `(val (%10 bool) (lt %0 %1)) (val (%11 (int 0 9)) (if %10 (region (yield %0)) (region (yield %1)))) `
+	body := func(in, body string) string { return strings.Replace(in, "BODY", body, 1) }
+	counts := func(step string) string { // an index to %0, and a count that goes up by 1, or by 2, at some of its rounds
+		return strings.Replace(`(val (%20 (int 0 0)) (const 0)) (val (%21 (int 0 9)) (loop (init %20 %20) (region (params (%22 (int 0 9)) (%23 (int 0 9))) (val (%24 bool) (ge %22 %0)) (branch %24 (region (break %23))
+		  (region (pi %25 (int 0 8) (%22 lt %0)) (val (%26 (int 1 1)) (const 1)) (val (%31 (int 1 1)) (const 1)) (val (%32 (int 2 2)) (const 2)) (val (%27 (int 1 9)) (add exact %25 %26)) (val (%28 bool) (lt %1 %2))
+		    (val (%29 (int 0 9)) (if %28 (region (val (%30 (int 1 9)) (add exact %23 STEP)) (yield %30)) (region (yield %23)))) (continue %27 %29))))))`, "STEP", step, 1)
+	}
+	for _, c := range []struct{ what, true_, false_ string }{
+		{"a difference of two, one below the other", body(under, `(val (%20 (int 1 9)) (sub exact %13 %12))`), body(under, `(val (%20 (int 2 9)) (sub exact %13 %12))`)},
+		{"a difference, the test not come out so", body(under, `(val (%20 (int 1 9)) (sub exact %13 %12))`), body(strings.Replace(under, "(yield %0))))", `(val (%21 (int 1 9)) (sub exact %1 %0)) (yield %0))))`, 1), ``)},
+		{"two tests in one truth value", body(both, `(val (%20 (int 0 9)) (sub exact %0 %2)) (val (%21 (int 1 9)) (sub exact %1 %2))`), body(both, `(val (%20 (int 0 9)) (sub exact %0 %2)) (val (%21 (int 2 9)) (sub exact %1 %2))`)},
+		{"the lesser of two", either + `(val (%20 (int 0 9)) (sub exact %1 %11))`, either + `(val (%20 (int 0 9)) (sub exact %11 %1))`},
+		{"what is left of a quotient", `(val (%10 (int 3 3)) (const 3)) (val (%11 (int 0 3)) (div exact %0 %10)) (val (%12 (int 0 9)) (mul exact %11 %10)) (val (%13 (int 0 2)) (sub exact %0 %12))`,
+			`(val (%10 (int 3 3)) (const 3)) (val (%11 (int 0 3)) (div exact %0 %10)) (val (%12 (int 0 9)) (mul exact %11 %10)) (val (%13 (int 0 1)) (sub exact %0 %12))`},
+		{"no more left than there was", `(val (%10 (int 1 10)) (add exact %1 %3)) (val (%11 (int 0 9)) (rem exact %0 %10)) (val (%12 (int 0 9)) (sub exact %0 %11))`,
+			`(val (%10 (int 1 10)) (add exact %1 %3)) (val (%11 (int 0 9)) (rem exact %0 %10)) (val (%12 (int 1 9)) (sub exact %0 %11))`},
+		{"a sum and back, at a width it fits", `(val (%10 (int 0 18)) (add wrap %0 %1)) (val (%11 (int 0 9)) (sub exact %10 %1))`, `(val (%10 (int 0 18)) (add wrap %0 %1)) (val (%11 (int 0 8)) (sub exact %10 %1))`},
+		{"a product's low word is not the product", `(val (%10 (int 4294967296 4294967296)) (const 4294967296)) (val (%11 (int 0 38654705664)) (mul exact %0 %10))`,
+			`(val (%10 (int 4294967296 4294967296)) (const 4294967296)) (val (%11 (int 0 38654705664)) (mul exact %0 %10)) (val (%12 (int 1 4294967295)) (mul wrap %11 %10))`},
+		{"a length that is said to be one below", `(val (%10 (int 2 5)) (len %4)) (val (%11 (int 2 2)) (const 2)) (val (%12 bool) (le %11 %10)) (do (assume %12)) (val (%13 (int 5 5)) (const 5)) (val (%14 bool) (le %10 %13)) (do (assume %14))`,
+			`(val (%10 (int 2 4)) (len %4)) (val (%11 (int 2 2)) (const 2)) (val (%12 bool) (le %11 %10)) (do (assume %12)) (val (%13 (int 5 5)) (const 5)) (val (%14 bool) (le %10 %13)) (do (assume %14))`},
+		{"a length read again, each the other's reason", `(val (%10 (int 0 2147483647)) (len %4)) (val (%11 (int 0 2147483647)) (len %4)) (val (%12 bool) (le %10 %11)) (do (assume %12))`,
+			`(val (%10 (int 1 1000)) (len %4)) (val (%11 (int 1 1000)) (len %4)) (val (%12 bool) (le %10 %11)) (do (assume %12))`},
+		{"an assumption past a call that may not come back", `(val (%10 (int 0 2147483647)) (len %4)) (val (%13 (int 5 5)) (const 5)) (val (%9 int) (call g)) (val (%14 bool) (le %10 %13)) (do (assume %14)) (val (%15 (int 0 5)) (len %4))`,
+			`(val (%10 (int 0 5)) (len %4)) (val (%13 (int 5 5)) (const 5)) (val (%9 int) (call g)) (val (%14 bool) (le %10 %13)) (do (assume %14))`},
+		{"a tabulation's index", `(val (%10 (array (int 0 18))) (tabulate %3 (region (params (%11 (int 0 0))) (yield %0))))`, `(val (%10 (array (int 0 18))) (tabulate %0 (region (params (%11 (int 0 7))) (yield %0))))`},
+		{"what a table is filled with", `(val (%10 (array (int 0 9))) (tabulate %3 (region (params (%11 (int 0 0))) (yield %0))))`, `(val (%10 (array (int 0 8))) (tabulate %3 (region (params (%11 (int 0 0))) (yield %0))))`},
+		{"what is stored in one", `(val (%10 (buffer (int 0 9))) (new %0)) (val (%11 (buffer (int 0 9))) (set %10 %1 %0))`, `(val (%10 (buffer (int 0 8))) (new %0)) (val (%11 (buffer (int 0 8))) (set %10 %1 %0))`},
+		{"a new one holds 0", `(val (%10 (buffer (int 0 9))) (new %0))`, `(val (%10 (buffer (int 1 9))) (new %0))`},
+		{"what a cell is given", `(val (%10 (cell int 0 9)) (cell-ref %0))`, `(val (%10 (cell int 0 8)) (cell-ref %0))`},
+		{"a count that goes up no more than the index", counts("%31"), counts("%32")},
+		{"one that is said a number short", counts("%31"), strings.Replace(counts("%31"), "(%23 (int 0 9))", "(%23 (int 0 8))", 1)},
+		{"what comes round one and comes out the other", `(val (%20 (int 0 0)) (const 0)) (val (%21 (int 0 9)) (loop (init %0 %20) (region (params (%22 (int 0 9)) (%23 (int 0 9))) (val (%24 bool) (le %22 %20)) (branch %24 (region (break %23)) (region (pi %25 (int 1 9) (%22 gt %20)) (val (%26 (int 1 1)) (const 1)) (val (%27 (int 0 8)) (sub exact %25 %26)) (val (%28 (int 1 9)) (add exact %23 %26)) (continue %27 %28))))))`,
+			`(val (%20 (int 0 0)) (const 0)) (val (%21 (int 0 9)) (loop (init %0 %20) (region (params (%22 (int 0 9)) (%23 (int 0 9))) (val (%24 bool) (le %22 %20)) (branch %24 (region (break %23)) (region (pi %25 (int 1 9) (%22 gt %20)) (val (%26 (int 1 1)) (const 1)) (val (%27 (int 0 8)) (sub exact %25 %26)) (val (%28 (int 1 9)) (add exact %23 %26)) (continue %25 %28))))))`},
+		{"an operation in its word", `(val (%10 (int 1000000000000000000 1000000000000000000)) (const 1000000000000000000)) (val (%11 int) (mul exact %0 %10))`,
+			`(val (%10 (int 2000000000000000000 2000000000000000000)) (const 2000000000000000000)) (val (%11 int) (mul exact %0 %10))`},
+		{"what a function gives", `(val (%10 (int 7 9)) (call g))`, `(val (%10 (int 7 8)) (call g))`},
+	} {
+		for k, b := range []string{c.true_, c.false_} {
+			p, err := ir.Read("(ir 1 (target go) (stage P) (ops const add sub mul div rem lt le len new set call assume tabulate cell-ref if ge gt loop yield break continue branch)\n(func f (params (%0 (int 0 9)) (%1 (int 0 9)) (%2 (int 0 9)) (%3 (int 1 1)) (%4 (array (int 0 9)))) (results int) (region " + b + " (yield %0)))\n" +
+				"(func g (params) (results (int 7 9)) (internal) (region (val (%0 (int 7 9)) (const 9)) (yield %0))))")
+			if err != nil {
+				t.Fatalf("%s: %v", c.what, err)
+			}
+			r := judge.Read(p, host)
+			if bad := len(r.Owed)+len(r.Wrong) > 0; bad != (k == 1) {
+				t.Errorf("%s, %v: owed %v, denied %v", c.what, k == 0, r.Owed, r.Wrong)
+			}
 		}
 	}
 }

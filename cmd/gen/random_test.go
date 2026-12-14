@@ -12,6 +12,9 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/emit"
+	"oroboros/ir"
+	"oroboros/ir/judge"
 )
 
 // RANDOM PROGRAMS WITH AN ORACLE (loopcarry-2026-12-01 §4). A generator writes each construct as a pair, its text in J and its
@@ -677,8 +680,15 @@ func runRandom(t *testing.T, seeds []int64) (refused, wrong map[int64]string) {
 		if err := os.WriteFile(f+".oro", []byte(src), 0o644); err != nil {
 			t.Fatal(err)
 		}
-		if err := run("../../targets", f+".oro", "browser", f+".mjs", "a", "../../lib", false, ""); err != nil {
+		irOut = f + ".ir"
+		err := run("../../targets", f+".oro", "browser", f+".mjs", "a", "../../lib", false, "")
+		irOut = ""
+		if err != nil {
 			refused[seed] = err.Error()
+			continue
+		}
+		if w := deniedIn(t, f+".ir"); w != "" {
+			wrong[seed] = w + "\n" + src
 			continue
 		}
 		meaning[seed] = val
@@ -707,6 +717,31 @@ func runRandom(t *testing.T, seeds []int64) (refused, wrong map[int64]string) {
 		}
 	}
 	return refused, wrong
+}
+
+// deniedIn is what the judge says a program's text has wrong (ir/judge, carried-research step 6): a range that no number of what is said of it is in.
+func deniedIn(t *testing.T, file string) string {
+	t.Helper()
+	text, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, err := ir.Read(string(text))
+	if err != nil {
+		t.Fatal(err)
+	}
+	tg, err := emit.LoadTargetLayers(p.Target, []string{"../../targets"}, []string{"../../lib"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tg.Instances(p.Calls()); err != nil {
+		t.Fatal(err)
+	}
+	ir.RegisterProgram(tg, p)
+	for _, o := range judge.Read(p, judge.HostOf(tg)).Wrong {
+		return "the text denies itself: " + o.String()
+	}
+	return ""
 }
 
 // The programs of a fixed range of seeds, and of a fresh one's: every one accepted answers what it means, and most are accepted. Under

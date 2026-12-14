@@ -9,13 +9,13 @@ declare dllimport ptr @HeapAlloc(ptr, i32, i64)
 declare dllimport ptr @VirtualAlloc(ptr, i64, i32, i32)
 declare void @llvm.trap()
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bn_fact~c90797ba8c"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bn_fact~be573e308f"() #0 {
 entry:
   %.s5 = alloca ptr
   %.s6 = alloca i64
   %.s7 = alloca ptr
   %.s12 = alloca ptr
-  %v0 = call ptr @"bn_of~8862058a59"()
+  %v0 = call ptr @"bn_of~6f38424f88"()
   %v2 = getelementptr i8, ptr null, i64 0
   store ptr %v0, ptr %.s5
   store i64 2, ptr %.s6
@@ -32,7 +32,7 @@ entry:
   store ptr %v4, ptr %.s12
   br label %.exit4
 .else10:
-  %.agg13 = call { ptr, ptr } @"bn_mul_small~e4dcb5b320"(ptr %v6, ptr %v4, i64 %v5)
+  %.agg13 = call { ptr, ptr } @"bn_mul_small~f3f1d590bf"(ptr %v6, ptr %v4, i64 %v5)
   %v14 = extractvalue { ptr, ptr } %.agg13, 0
   %v15 = extractvalue { ptr, ptr } %.agg13, 1
   %v17 = add nuw nsw i64 %v5, 1
@@ -45,7 +45,7 @@ entry:
   ret ptr %v3
 }
 
-define internal { ptr, ptr } @"bn_mul_small~e4dcb5b320"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 2, 201) %v2) #0 {
+define internal { ptr, ptr } @"bn_mul_small~f3f1d590bf"(ptr %v0, ptr nonnull dereferenceable(8) align 8 %v1, i64 range(i64 2, 201) %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -93,7 +93,7 @@ entry:
   ret { ptr, ptr } %.r23
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"bn_of~8862058a59"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"bn_of~6f38424f88"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -133,7 +133,7 @@ entry:
 
 define i64 @gen_limb(i64 range(i64 0, 64) %v0) #0 {
 entry:
-  %v1 = call ptr @"bn_fact~c90797ba8c"()
+  %v1 = call ptr @"bn_fact~be573e308f"()
   %.d2 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e3 = getelementptr inbounds i32, ptr %.d2, i64 %v0
   %.b4 = load i32, ptr %.e3

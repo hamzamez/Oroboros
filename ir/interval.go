@@ -494,14 +494,26 @@ func widenF(old, nw fact) fact {
 
 func meetF(a, b fact) fact {
 	out := fact{v: meetIV(a.v, b.v)}
-	if a.hasLn && b.hasLn {
-		out.ln, out.hasLn = meetIV(a.ln, b.ln), true
+	// WHAT ONE OF THEM DOES NOT SAY IT KNOWS NOTHING OF, and x ∧ ⊤ = x: what the other says stays. Forgotten, a numeral said once more to be an `Int`
+	// had digits of any size (related-2026-12-14). PlantMeetForgets.
+	one := func(x, y iv, hasX, hasY bool) (iv, bool) {
+		switch {
+		case hasX && hasY:
+			return meetIV(x, y), true
+		case hasX && !PlantMeetForgets:
+			return x, true
+		case hasY && !PlantMeetForgets:
+			return y, true
+		}
+		return iv{}, false
 	}
-	if a.hasEl && b.hasEl {
-		out.el, out.hasEl = meetIV(a.el, b.el), true
-	}
+	out.ln, out.hasLn = one(a.ln, b.ln, a.hasLn, b.hasLn)
+	out.el, out.hasEl = one(a.el, b.el, a.hasEl, b.hasEl)
 	return out
 }
+
+// PlantMeetForgets has the meet of two facts say nothing of a length or an element only one of them knows of (TestAMeetKeepsWhatEitherSays).
+var PlantMeetForgets bool
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
@@ -1333,7 +1345,7 @@ func (a *intervals) stmt(s *Stmt) {
 		}
 		// A STRUCT CELL'S LEAF: its set (llvm.md §6b).
 		if s.Lit != nil {
-			if lt := structLeafType(a.tg, a.f, s); lt != "" {
+			if lt := PartOf(a.tg, a.f, s); lt != "" {
 				one(a.declared(lt))
 				return
 			}

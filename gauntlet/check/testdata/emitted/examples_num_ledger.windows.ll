@@ -68,7 +68,7 @@ entry:
   %.s195 = alloca i1
   %.s196 = alloca i1
   %.s206 = alloca i1
-  %v1 = call ptr @"os/host.Args~36c8a8d5c1"()
+  %v1 = call ptr @"os/host.Args~403b2fbe73"()
   %v2 = load i64, ptr %v1
   %v4 = icmp samesign slt i64 %v2, 2
   br i1 %v4, label %.then3, label %.else4
@@ -187,20 +187,20 @@ entry:
   br label %.join62
 .join62:
   %v83 = load i64, ptr %.s64
-  %v90 = call ptr @"num.decimal~b0165c41e1"(i64 %v61)
+  %v90 = call ptr @"num.decimal~9397ea5dff"(i64 %v61)
   %v92 = call ptr @"lang.cat~5e14d9aa0e"(ptr %v90)
   %v93 = getelementptr i8, ptr %v92, i64 0
   %v94 = load i64, ptr %v93
   %v95 = call i64 @"win/print.write~6d66e01b01"(ptr %v93, ptr %v92)
   %v96 = call i64 @"win/print.write~76a6a97a8b"()
-  %v97 = call ptr @"num.decimal~b0165c41e1"(i64 %v83)
+  %v97 = call ptr @"num.decimal~9397ea5dff"(i64 %v83)
   %v99 = call ptr @"lang.cat~d915c9ef5d"(ptr %v97)
   %v100 = getelementptr i8, ptr %v99, i64 0
   %v101 = load i64, ptr %v100
   %v102 = call i64 @"win/print.write~6d66e01b01"(ptr %v100, ptr %v99)
   %v103 = call i64 @"win/print.write~76a6a97a8b"()
   %v104 = add nuw nsw i64 %v61, %v83
-  %v105 = call ptr @"num.decimal~b0165c41e1"(i64 %v104)
+  %v105 = call ptr @"num.decimal~9397ea5dff"(i64 %v104)
   %v107 = call ptr @"lang.cat~b8437db1fd"(ptr %v105)
   %v108 = getelementptr i8, ptr %v107, i64 0
   %v109 = load i64, ptr %v108
@@ -1823,44 +1823,6 @@ entry:
   ret ptr %v24
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~940c6ae85b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s12 = alloca i64
-  %v4 = icmp samesign sge i64 0, 0
-  %v6 = icmp samesign sle i64 0, 9223372036854775807
-  %v8 = icmp samesign sge i64 20, 0
-  %v10 = icmp samesign sle i64 20, 9223372036854775807
-  %v11 = add nuw nsw i64 0, 20
-  %v12 = load i64, ptr %v0
-  %v13 = icmp sle i64 %v11, %v12
-  %v15 = call ptr @"lang.allocate_raw~460fc0fef1"(i64 20)
-  store i64 20, ptr %v15
-  store i64 0, ptr %.s12
-  br label %.tab8
-.tab8:
-  %v17 = load i64, ptr %.s12
-  %.c13 = icmp slt i64 %v17, 20
-  br i1 %.c13, label %.tabbody9, label %.tabdone11
-.tabbody9:
-  %v18 = add nsw i64 0, %v17
-  %.d15 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e16 = getelementptr inbounds i8, ptr %.d15, i64 %v18
-  %.b17 = load i8, ptr %.e16
-  %v19 = zext i8 %.b17 to i64
-  %.d18 = getelementptr inbounds i8, ptr %v15, i64 8
-  %.e19 = getelementptr inbounds i8, ptr %.d18, i64 %v17
-  %.z20 = trunc i64 %v19 to i8
-  store i8 %.z20, ptr %.e19
-  br label %.tabnext10
-.tabnext10:
-  %.k21 = add nuw nsw i64 %v17, 1
-  store i64 %.k21, ptr %.s12
-  br label %.tab8
-.tabdone11:
-  %v20 = getelementptr i8, ptr %v15, i64 0
-  ret ptr %v20
-}
-
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~b82f961c5d"(i64 range(i64 1, 20) %v0, i64 range(i64 1, 20) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s12 = alloca i64
@@ -1900,6 +1862,44 @@ entry:
   %v23 = call i64 @"lang.release~5eba3ea963"(i64 %v21, ptr %v20)
   %v24 = getelementptr i8, ptr %v15, i64 0
   ret ptr %v24
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.ascii_of~baf2f1cbaa"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+entry:
+  %.s12 = alloca i64
+  %v4 = icmp samesign sge i64 0, 0
+  %v6 = icmp samesign sle i64 0, 9223372036854775807
+  %v8 = icmp samesign sge i64 20, 0
+  %v10 = icmp samesign sle i64 20, 9223372036854775807
+  %v11 = add nuw nsw i64 0, 20
+  %v12 = load i64, ptr %v0
+  %v13 = icmp sle i64 %v11, %v12
+  %v15 = call ptr @"lang.allocate_raw~460fc0fef1"(i64 20)
+  store i64 20, ptr %v15
+  store i64 0, ptr %.s12
+  br label %.tab8
+.tab8:
+  %v17 = load i64, ptr %.s12
+  %.c13 = icmp slt i64 %v17, 20
+  br i1 %.c13, label %.tabbody9, label %.tabdone11
+.tabbody9:
+  %v18 = add nsw i64 0, %v17
+  %.d15 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e16 = getelementptr inbounds i8, ptr %.d15, i64 %v18
+  %.b17 = load i8, ptr %.e16
+  %v19 = zext i8 %.b17 to i64
+  %.d18 = getelementptr inbounds i8, ptr %v15, i64 8
+  %.e19 = getelementptr inbounds i8, ptr %.d18, i64 %v17
+  %.z20 = trunc i64 %v19 to i8
+  store i8 %.z20, ptr %.e19
+  br label %.tabnext10
+.tabnext10:
+  %.k21 = add nuw nsw i64 %v17, 1
+  store i64 %.k21, ptr %.s12
+  br label %.tab8
+.tabdone11:
+  %v20 = getelementptr i8, ptr %v15, i64 0
+  ret ptr %v20
 }
 
 define internal nonnull dereferenceable(8) align 8 ptr @"lang.cat~100ffb1e40"() #0 {
@@ -2969,7 +2969,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~1ea1c8bf24"(i64 range(i64 0, 21650000001) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~a78f5997fc"(i64 range(i64 0, 21650000001) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -2988,7 +2988,7 @@ entry:
   %v6 = icmp slt i64 %v0, -9223372036854775807
   br i1 %v6, label %.then4, label %.else5
 .then4:
-  %v12 = call ptr @"lang.ascii_of~940c6ae85b"(ptr @orotblf1762ea766a0d3c6_i8)
+  %v12 = call ptr @"lang.ascii_of~baf2f1cbaa"(ptr @orotblf1762ea766a0d3c6_i8)
   store ptr %v12, ptr %.s8
   br label %.join6
 .else5:
@@ -3305,7 +3305,7 @@ entry:
   ret i1 %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"num.decimal~b0165c41e1"(i64 range(i64 0, 2165000000002) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"num.decimal~9397ea5dff"(i64 range(i64 0, 2165000000002) %v0) #0 {
 entry:
   %.s12 = alloca i64
   %.s18 = alloca i64
@@ -3361,7 +3361,7 @@ entry:
 .join28:
   %v27 = load ptr, ptr %.s29
   %v33 = sdiv i64 %v20, 100
-  %v34 = call ptr @"lang.render~1ea1c8bf24"(i64 %v33)
+  %v34 = call ptr @"lang.render~a78f5997fc"(i64 %v33)
   %v35 = call ptr @"lang.cat~86de486dd1"(ptr %v27, ptr %v34)
   %v37 = call ptr @"lang.cat~a5429667f2"(ptr %v35)
   %v39 = srem i64 %v20, 100
@@ -3432,7 +3432,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.Args~36c8a8d5c1"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.Args~403b2fbe73"() #0 {
 entry:
   %.s6 = alloca i64
   %.s11 = alloca i64
@@ -3467,7 +3467,7 @@ entry:
   %.c15 = getelementptr inbounds i8, ptr %v17, i64 8
   %.c16 = trunc i64 %v20 to i32
   %v21 = call ptr @lstrcpynA(ptr %.c15, ptr %v0, i32 %.c16)
-  %.agg17 = call { i64, ptr, ptr } @"os/host.argv~bfab75280f"(ptr %v17, i64 %v4)
+  %.agg17 = call { i64, ptr, ptr } @"os/host.argv~4e31081c54"(ptr %v17, i64 %v4)
   %v23 = extractvalue { i64, ptr, ptr } %.agg17, 0
   %v24 = extractvalue { i64, ptr, ptr } %.agg17, 1
   %v25 = extractvalue { i64, ptr, ptr } %.agg17, 2
@@ -3483,7 +3483,7 @@ entry:
   %v30 = call i64 @"os/host.arg_lo~57e99cd55d"(i64 %v29, ptr %v25)
   %v31 = call i64 @"os/host.arg_hi~b517c4d3fb"(i64 %v29, ptr %v25)
   %v32 = call ptr @"os/host.slice~b4e1f94d1b"(i64 %v31, i64 %v30, ptr %v24)
-  %v33 = call ptr @"os/host.text_of~0ddda5fcc5"(ptr %v32)
+  %v33 = call ptr @"os/host.text_of~1cc5c2b0fe"(ptr %v32)
   %.d30 = getelementptr inbounds i8, ptr %v27, i64 8
   %.e31 = getelementptr inbounds ptr, ptr %.d30, i64 %v29
   store ptr %v33, ptr %.e31
@@ -3597,7 +3597,7 @@ entry:
   ret i64 %v10
 }
 
-define internal { i64, ptr, ptr } @"os/host.argv~bfab75280f"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 32768) %v1) #0 {
+define internal { i64, ptr, ptr } @"os/host.argv~4e31081c54"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 32768) %v1) #0 {
 entry:
   %.s5 = alloca i64
   %.s10 = alloca i64
@@ -4473,7 +4473,7 @@ entry:
   ret { i64, i64, ptr } %.r57
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.repair~3f8cf2ea0a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.repair~8e17d22bd4"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell11 = alloca i32
   %.cell18 = alloca i32
@@ -5045,7 +5045,7 @@ entry:
   ret ptr %v19
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.text_of~0ddda5fcc5"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.text_of~1cc5c2b0fe"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s11 = alloca i64
   %.s21 = alloca ptr
@@ -5085,7 +5085,7 @@ entry:
   store ptr %v10, ptr %.s21
   br label %.join4
 .else3:
-  %v11 = call ptr @"os/host.repair~3f8cf2ea0a"(ptr %v0)
+  %v11 = call ptr @"os/host.repair~8e17d22bd4"(ptr %v0)
   %v12 = call i1 @"lang.v_accepts~8f2476e9f9"(ptr %v11)
   br i1 %v12, label %.then24, label %.else25
 .then24:

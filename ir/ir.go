@@ -384,7 +384,7 @@ type Func struct {
 	// function the evaluator's entries call, an outlined block, named by its text, which another library may hold too
 	// (llvm.FileOf's inner). In the text as `(internal)`, since the printer reads it (ADR 0038).
 	Internal bool
-	// Long is the range of a table's length where no one statement gives it, as the text says it (long.go)
+	// Long is the range of each table's length, where one is known; the text says it of those saidLengths are (long.go)
 	Long map[V][2]int64
 	// final says f is IR_P, taken there with its facts (Final): ToP leaves it as it is. In memory only.
 	final bool

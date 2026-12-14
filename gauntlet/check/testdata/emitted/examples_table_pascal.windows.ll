@@ -25,7 +25,7 @@ entry:
   %.s11 = alloca i1
   %.s30 = alloca i64
   %.s34 = alloca i1
-  %v1 = call ptr @"row~8d2fc899fb"()
+  %v1 = call ptr @"row~ac3dd65fe6"()
   %.d2 = getelementptr inbounds i8, ptr %v1, i64 8
   %.e3 = getelementptr inbounds ptr, ptr %.d2, i64 100
   %v3 = load ptr, ptr %.e3
@@ -58,8 +58,8 @@ entry:
   %v22 = load i64, ptr %v21
   %v23 = call i64 @"win/print.write~3039689f36"(ptr %v21)
   %v25 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %v27 = call ptr @"row~bf3b06d533"()
-  %v28 = call ptr @"sum~089644f24e"(ptr %v27)
+  %v27 = call ptr @"row~ec1d6b42e1"()
+  %v28 = call ptr @"sum~6378c53836"(ptr %v27)
   %v29 = call ptr @nat.render(ptr %v28)
   %v30 = getelementptr i8, ptr %v28, i64 0
   %v31 = load i64, ptr %v28
@@ -67,7 +67,7 @@ entry:
   %v34 = load i64, ptr %v33
   %v35 = call i64 @"win/print.write~3039689f36"(ptr %v33)
   %v37 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %.agg25 = call { ptr, ptr } @"partitions~f2b357ee85"(ptr %v18, i64 %v31, ptr %v30)
+  %.agg25 = call { ptr, ptr } @"partitions~39e98a09c1"(ptr %v18, i64 %v31, ptr %v30)
   %v39 = extractvalue { ptr, ptr } %.agg25, 0
   %v40 = extractvalue { ptr, ptr } %.agg25, 1
   %v41 = call ptr @nat.render(ptr %v40)
@@ -24362,7 +24362,7 @@ entry:
   ret ptr %v10368
 }
 
-define internal { ptr, ptr } @"partitions~f2b357ee85"(ptr %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2) #0 {
+define internal { ptr, ptr } @"partitions~39e98a09c1"(ptr %v0, i64 range(i64 0, 140737488355320) %v1, ptr %v2) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -24620,7 +24620,7 @@ entry:
   ret { ptr, ptr } %.r129
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"row~8d2fc899fb"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"row~ac3dd65fe6"() #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -24862,7 +24862,7 @@ entry:
   ret ptr %v115
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"row~bf3b06d533"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"row~ec1d6b42e1"() #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca ptr
@@ -25104,7 +25104,7 @@ entry:
   ret ptr %v115
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"sum~089644f24e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"sum~6378c53836"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr

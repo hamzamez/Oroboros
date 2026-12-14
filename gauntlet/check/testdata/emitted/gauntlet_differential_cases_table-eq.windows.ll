@@ -15,7 +15,7 @@ declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [56 x i8] } { i64 55, [56 x i8] c"out of memory: an integer longer than the largest table\00" }, align 8
 @.str.1 = private unnamed_addr constant { i64, [55 x i8] } { i64 54, [55 x i8] c"not a numeral: a numeral's table holds its signed size\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"cube~74b407b8ce"(i64 range(i64 9000000000000, 9000000000108) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"cube~6041828c2f"(i64 range(i64 9000000000000, 9000000000108) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -282,7 +282,7 @@ entry:
 .tabbody3:
   %v7 = add nuw nsw i64 9000000000000, %v0
   %v8 = add nuw nsw i64 %v7, %v5
-  %v9 = call ptr @"cube~74b407b8ce"(i64 %v8)
+  %v9 = call ptr @"cube~6041828c2f"(i64 %v8)
   %.d11 = getelementptr inbounds i8, ptr %v3, i64 8
   %.e12 = getelementptr inbounds ptr, ptr %.d11, i64 %v5
   store ptr %v9, ptr %.e12
@@ -303,7 +303,7 @@ entry:
 .tabbody16:
   %v16 = add nuw nsw i64 9000000000000, %v0
   %v17 = add nuw nsw i64 %v16, %v14
-  %v18 = call ptr @"cube~74b407b8ce"(i64 %v17)
+  %v18 = call ptr @"cube~6041828c2f"(i64 %v17)
   %.d24 = getelementptr inbounds i8, ptr %v12, i64 8
   %.e25 = getelementptr inbounds ptr, ptr %.d24, i64 %v14
   store ptr %v18, ptr %.e25
@@ -334,7 +334,7 @@ entry:
 .join38:
   %v28 = load i64, ptr %.s39
   %v32 = add nuw nsw i64 %v25, %v28
-  %v33 = call ptr @"cube~74b407b8ce"(i64 %v32)
+  %v33 = call ptr @"cube~6041828c2f"(i64 %v32)
   %.d42 = getelementptr inbounds i8, ptr %v21, i64 8
   %.e43 = getelementptr inbounds ptr, ptr %.d42, i64 %v23
   store ptr %v33, ptr %.e43

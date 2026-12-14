@@ -243,7 +243,7 @@ var laws = []struct {
 		return p.with(p.read(p.e.String())), p.with(p.read("(" + b.String() + ")"))
 	}},
 	{"a product over a sum, x * (y + z) = x * y + x * z", true, "", distributed},
-	{"the same where its value is two words'", true, "the double word is ℤ/2¹²⁸, and is chosen only where each intermediate lies in it, not where the value does (ADR 0239, step 7's table)", distributed},
+	{"the same where its value is two words'", true, "", distributed},
 	{"a set said of a subterm, e = { x ∈ Int = e; x }", true, "", func(p *lawProgram) (string, string) {
 		s, put := p.g.subterm(p.e)
 		return p.with(p.read(p.e.String())), p.with("x ∈ Int = " + s.String() + "; " + p.read(put(&lterm{leaf: "x"}).String()))
@@ -266,7 +266,7 @@ var laws = []struct {
 }
 
 // lawWitness are seeds whose programs fail an owed law. Where what a seed draws changes, they are found again by ORO_LAWS=200.
-var lawWitness = map[string][]int64{"the same where its value is two words'": {174104547765}}
+var lawWitness = map[string][]int64{}
 
 // lawFailures are the seeds at which a law fails on target, and how many were asked.
 func lawFailures(t *testing.T, k int, target string, from, n int64) (bad []string, asked int) {

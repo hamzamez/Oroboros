@@ -10000,3 +10000,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/render.oro windows`
 - emitted text changed — `gauntlet/differential/cases/sort-places.oro windows`
 - emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
+
+## 2026-12-14 — on 4de01440, with uncommitted changes
+
+**Reason:** Two generators of random numbers modulo 2^128 are new programs (examples/hash/random.oro), and a shift by nothing is its operand: one case's text without its shifts by 0, and three renamed alone
+
+1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- new source — `examples/hash/random.oro browser`
+- new source — `examples/hash/random.oro go`
+- new source — `examples/hash/random.oro java`
+- new source — `examples/hash/random.oro windows`
+- compiler output changed — `gauntlet/differential/cases/ascription-double.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/bits-edges.oro browser`
+- compiler output changed — `gauntlet/differential/cases/bits-edges.oro browser`
+- emitted text renamed (α) — `gauntlet/differential/cases/bits-edges.oro go`
+- compiler output changed — `gauntlet/differential/cases/bits-edges.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/bits-edges.oro java`
+- compiler output changed — `gauntlet/differential/cases/bits-edges.oro java`
+- emitted text changed — `gauntlet/differential/cases/bits-edges.oro windows`
+- compiler output changed — `gauntlet/differential/cases/bits-edges.oro windows`

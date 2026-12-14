@@ -108,7 +108,8 @@ func TestTheSieveIsProven(t *testing.T) {
 	}
 	logicAsk(t, []logicCase{
 		{"the sieve", string(b), ""},
-		{"stopping one early, which leaves a square", with("p * p >= n ->", "p * p >= n - 1 ->"), "after requires"},
+		// of 101, where the square of 10 is left: of 100 it is no mistake, since p * p >= 99 only where p is 10
+		{"stopping one early, which leaves a square", strings.Replace(with("p * p >= n ->", "p * p >= n - 1 ->"), "sieve(100)", "sieve(101)", 1), "after requires"},
 		{"starting past the square", with("loop m = p * p\n", "loop m = p * p + p\n"), "does not hold on entry"},
 		{"a multiple in two", with("again(m + p)", "again(m + p + p)"), "not kept by every `again`"},
 		{"the bound itself", with("where i < p * p && p - 1 <= k && k < i", "where i <= p * p && p - 1 <= k && k < i"), "small requires"},

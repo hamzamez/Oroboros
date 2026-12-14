@@ -190,14 +190,15 @@ type bigs struct {
 	bits  int
 	fit   string
 	// the constraints, collected once
-	ariths []*Stmt
-	bitops []*Stmt // ADR 0082's operations
-	cmps   []*Stmt
-	joins  []bigJoin
-	tables *tclassOf  // the classes of tables (ztable.go), and
-	hull   map[V]fact // each class's element, the join of what is stored there
-	err    error
-	ops    int
+	ariths   []*Stmt
+	bitops   []*Stmt // ADR 0082's operations
+	residues []*Stmt // the residues mod 2⁶⁴ of a target with no unsigned word
+	cmps     []*Stmt
+	joins    []bigJoin
+	tables   *tclassOf  // the classes of tables (ztable.go), and
+	hull     map[V]fact // each class's element, the join of what is stored there
+	err      error
+	ops      int
 	// the rewrite
 	stmts      []Stmt
 	loopParams [][]V
@@ -543,8 +544,13 @@ func (g *bigs) collect(sig *core.Sig) {
 				g.cmps = append(g.cmps, s)
 			case s.Op == OCall:
 				p := g.tg.Prims[s.Name]
+				if s.Name == "u64-of" && !g.tg.Word.Unsigned && !PlantResidueRetracted {
+					g.residues = append(g.residues, s)
+				}
+				// a value of the unsigned word, where the target renders one, is asked for in ℤ by nothing (ADR 0234)
+				atU := s.Name == "decimal" && len(s.Args) == 1 && !g.fits(s.Args[0]) && g.fs[s.Args[0]].v.within(ep{}, u64Max) && g.tg.DecimalAtU() != "" && !PlantDecimalOneWord
 				for j, a := range s.Args {
-					if j < len(p.Args) && p.Kind != "stmt" && g.bigType(p.Args[j]) {
+					if j < len(p.Args) && p.Kind != "stmt" && g.bigType(p.Args[j]) && !atU {
 						g.dem[a] = true
 						// A HOST'S PARAMETER IN THE RUNG WIDENS ITS ARGUMENT, whatever the argument's fact: a word that fits is
 						// widened at the call (ADR 0219 item 5), so the rewrite runs though nothing is held exactly. math/big's
@@ -567,7 +573,7 @@ func (g *bigs) collect(sig *core.Sig) {
 				// value of U to its field, its `decimal` arms dead for it, and
 				// the dead arm asks for no rung, holdsWide)
 				// and a value of U is rendered by the target's rendering of one, where it has one (ADR 0234)
-				if s.Name == "decimal" && len(s.Args) == 1 && !g.fits(s.Args[0]) && !(g.fs[s.Args[0]].v.within(ep{}, u64Max) && g.tg.DecimalAtU() != "" && !PlantDecimalOneWord) {
+				if s.Name == "decimal" && len(s.Args) == 1 && !g.fits(s.Args[0]) && !atU {
 					g.dem[s.Args[0]] = true
 				}
 				for j, v := range s.Res {
@@ -797,6 +803,9 @@ func (g *bigs) solve() {
 		sys.flow(v, bitOperands(s), func() bool { return !g.fits(v) })
 		sys.take(v, demanded(v))
 		sys.need(v, bitOperands(s))
+	}
+	for _, s := range g.residues { // and the residue of an exact value, where no word of the target holds it
+		sys.flow(s.Res[0], s.Args, nil)
 	}
 	for _, s := range g.cmps {
 		if langOp(s) {
@@ -1369,6 +1378,9 @@ func (g *bigs) word(v V, where string) V {
 	return v
 }
 
+// PlantResidueRetracted takes the residue of a value held exactly for its retraction onto the word, as before (TestTheResidueOfAnIntegerHeldExactly).
+var PlantResidueRetracted bool
+
 // PlantNoRetractionOntoU refuses a value of ℤ proven in the unsigned word where one is wanted (TestAnExactValueComesBackIntoTheUnsignedWord).
 var PlantNoRetractionOntoU bool
 
@@ -1544,6 +1556,24 @@ func (g *bigs) stmt(s *Stmt) {
 		s.Args[0] = g.word(s.Args[0], "an operand of "+s.Op.String())
 		s.Args[1] = g.word(s.Args[1], "an operand of "+s.Op.String())
 		g.stmts = append(g.stmts, *s)
+	case s.Op == OCall && s.Name == "u64-of" && len(s.Args) == 1 && len(s.Res) == 1 && g.isB(s.Args[0]) && !PlantResidueRetracted:
+		// THE RESIDUE OF A VALUE HELD EXACTLY IS ITS LOW 64 BITS, x & (2⁶⁴ − 1), and not its retraction: r is of the word alone, and a sum fused under `mod 2^64` whose operand is
+		// held exactly is computed exactly, so it is any integer, whatever its mode says of its window. Retracted, (v + q) mod 2^64 lost its top bit on windows, and on Go was what
+		// math/big calls undefined (wrapbig-2026-12-14).
+		c, t := g.fresh(core.BigType), s.Res[0]
+		g.fs[c] = fact{v: iv{lo: u64Max, hi: u64Max}}
+		if !g.isB(t) {
+			t = g.fresh(core.BigType)
+			g.fs[t] = fact{v: iv{hi: u64Max}}
+		} else {
+			g.f.Types[t] = core.BigType
+		}
+		g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: intLit(u64Max.big()), Res: []V{c}},
+			Stmt{Op: OCall, Name: "big&", Args: []V{s.Args[0], c}, Res: []V{t}, Src: s.Src})
+		if t != s.Res[0] {
+			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowZ, rowU}], Args: []V{t}, Res: s.Res, Src: s.Src})
+		}
+		g.ops++
 	case s.Op == OCall:
 		p := g.tg.Prims[s.Name]
 		for j, a := range s.Args {

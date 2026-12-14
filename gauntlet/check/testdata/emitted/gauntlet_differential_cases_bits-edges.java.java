@@ -6,141 +6,141 @@ public final class gauntlet_differential_cases_bits-edges.java {
 	public static long genRun(int v0) {
 		final long[] v1 = orotbl604e6c1ed01a097f_long__;
 		final long v2 = v1[v0];
-		final long v6 = (v2 % 1000000007);
-		final boolean v8 = (v6 < 0);
-		long v9 = 0;
-		if (v8) {
-			final long v10 = (v6 + 1000000007);
-			v9 = v10;
+		final long v5 = (v2 % 1000000007);
+		final boolean v7 = (v5 < 0);
+		long v8 = 0;
+		if (v7) {
+			final long v9 = (v5 + 1000000007);
+			v8 = v9;
 		} else {
-			v9 = v6;
+			v8 = v5;
 		}
-		final long v12 = (v2 >> Math.min(1, 63));
-		final long v14 = (v12 % 1000000007);
-		final boolean v16 = (v14 < 0);
-		long v17 = 0;
-		if (v16) {
-			final long v18 = (v14 + 1000000007);
-			v17 = v18;
+		final long v11 = (v2 >> Math.min(1, 63));
+		final long v13 = (v11 % 1000000007);
+		final boolean v15 = (v13 < 0);
+		long v16 = 0;
+		if (v15) {
+			final long v17 = (v13 + 1000000007);
+			v16 = v17;
 		} else {
-			v17 = v14;
+			v16 = v13;
 		}
-		final long v19 = (v9 + v17);
-		final long v21 = (v2 >> Math.min(31, 63));
-		final long v23 = (v21 % 1000000007);
-		final boolean v25 = (v23 < 0);
-		long v26 = 0;
-		if (v25) {
-			final long v27 = (v23 + 1000000007);
-			v26 = v27;
+		final long v18 = (v8 + v16);
+		final long v20 = (v2 >> Math.min(31, 63));
+		final long v22 = (v20 % 1000000007);
+		final boolean v24 = (v22 < 0);
+		long v25 = 0;
+		if (v24) {
+			final long v26 = (v22 + 1000000007);
+			v25 = v26;
 		} else {
-			v26 = v23;
+			v25 = v22;
 		}
-		final long v28 = (v19 + v26);
-		final long v30 = (v2 >> Math.min(32, 63));
-		final long v32 = (v30 % 1000000007);
-		final boolean v34 = (v32 < 0);
-		long v35 = 0;
-		if (v34) {
-			final long v36 = (v32 + 1000000007);
-			v35 = v36;
+		final long v27 = (v18 + v25);
+		final long v29 = (v2 >> Math.min(32, 63));
+		final long v31 = (v29 % 1000000007);
+		final boolean v33 = (v31 < 0);
+		long v34 = 0;
+		if (v33) {
+			final long v35 = (v31 + 1000000007);
+			v34 = v35;
 		} else {
-			v35 = v32;
+			v34 = v31;
 		}
-		final long v37 = (v28 + v35);
-		final long v39 = (v2 >> Math.min(63, 63));
-		final long v41 = (v39 % 1000000007);
-		final boolean v43 = (v41 < 0);
-		long v44 = 0;
-		if (v43) {
-			final long v45 = (v41 + 1000000007);
-			v44 = v45;
+		final long v36 = (v27 + v34);
+		final long v38 = (v2 >> Math.min(63, 63));
+		final long v40 = (v38 % 1000000007);
+		final boolean v42 = (v40 < 0);
+		long v43 = 0;
+		if (v42) {
+			final long v44 = (v40 + 1000000007);
+			v43 = v44;
 		} else {
-			v44 = v41;
+			v43 = v40;
 		}
-		final long v46 = (v37 + v44);
-		final long v48 = (v2 >> Math.min(64, 63));
-		final long v50 = (v48 % 1000000007);
-		final boolean v52 = (v50 < 0);
-		long v53 = 0;
-		if (v52) {
-			final long v54 = (v50 + 1000000007);
-			v53 = v54;
+		final long v45 = (v36 + v43);
+		final long v47 = (v2 >> Math.min(64, 63));
+		final long v49 = (v47 % 1000000007);
+		final boolean v51 = (v49 < 0);
+		long v52 = 0;
+		if (v51) {
+			final long v53 = (v49 + 1000000007);
+			v52 = v53;
 		} else {
-			v53 = v50;
+			v52 = v49;
 		}
-		final long v55 = (v46 + v53);
-		final long v57 = (v2 >> Math.min(100, 63));
-		final long v59 = (v57 % 1000000007);
-		final boolean v61 = (v59 < 0);
-		long v62 = 0;
-		if (v61) {
-			final long v63 = (v59 + 1000000007);
-			v62 = v63;
+		final long v54 = (v45 + v52);
+		final long v56 = (v2 >> Math.min(100, 63));
+		final long v58 = (v56 % 1000000007);
+		final boolean v60 = (v58 < 0);
+		long v61 = 0;
+		if (v60) {
+			final long v62 = (v58 + 1000000007);
+			v61 = v62;
 		} else {
-			v62 = v59;
+			v61 = v58;
 		}
-		final long v64 = (v55 + v62);
-		final long v65 = (~v2);
-		final long v67 = (v65 % 1000000007);
-		final boolean v69 = (v67 < 0);
-		long v70 = 0;
-		if (v69) {
-			final long v71 = (v67 + 1000000007);
-			v70 = v71;
+		final long v63 = (v54 + v61);
+		final long v64 = (~v2);
+		final long v66 = (v64 % 1000000007);
+		final boolean v68 = (v66 < 0);
+		long v69 = 0;
+		if (v68) {
+			final long v70 = (v66 + 1000000007);
+			v69 = v70;
 		} else {
-			v70 = v67;
+			v69 = v66;
 		}
-		final long v73 = (v2 % 7);
-		final boolean v75 = (v73 < 0);
-		long v76 = 0;
-		if (v75) {
-			final long v77 = (v73 + 7);
-			v76 = v77;
+		final long v72 = (v2 % 7);
+		final boolean v74 = (v72 < 0);
+		long v75 = 0;
+		if (v74) {
+			final long v76 = (v72 + 7);
+			v75 = v76;
 		} else {
-			v76 = v73;
+			v75 = v72;
 		}
-		final long v79 = (v2 % 1000000007);
-		final boolean v81 = (v79 < 0);
-		long v82 = 0;
-		if (v81) {
-			final long v83 = (v79 + 1000000007);
-			v82 = v83;
+		final long v78 = (v2 % 1000000007);
+		final boolean v80 = (v78 < 0);
+		long v81 = 0;
+		if (v80) {
+			final long v82 = (v78 + 1000000007);
+			v81 = v82;
 		} else {
-			v82 = v79;
+			v81 = v78;
 		}
-		final long v84 = (v76 + v82);
-		final long v86 = (v2 & 1099511627775L);
-		final long v88 = (v86 % 1000000007);
-		final long v89 = (v84 + v88);
-		final long v91 = (v2 & 65535);
-		final long v93 = (v2 & 65535);
-		final long v95 = (v93 | 65536);
-		final long v96 = (v91 + v95);
-		final long v98 = (v2 & 16777215);
-		final long v100 = (v98 ^ 1193046);
-		final long v101 = (v96 + v100);
-		final long v103 = (v2 & 4294967295L);
-		final long v105 = (v103 ^ 2147483648L);
-		final long v107 = (v105 % 1000000007);
-		final long v109 = (v2 >> Math.min(20, 63));
-		final long v111 = (v109 << 3);
-		final long v113 = (v111 % 1000000007);
-		final boolean v115 = (v113 < 0);
-		long v116 = 0;
-		if (v115) {
-			final long v117 = (v113 + 1000000007);
-			v116 = v117;
+		final long v83 = (v75 + v81);
+		final long v85 = (v2 & 1099511627775L);
+		final long v87 = (v85 % 1000000007);
+		final long v88 = (v83 + v87);
+		final long v90 = (v2 & 65535);
+		final long v92 = (v2 & 65535);
+		final long v94 = (v92 | 65536);
+		final long v95 = (v90 + v94);
+		final long v97 = (v2 & 16777215);
+		final long v99 = (v97 ^ 1193046);
+		final long v100 = (v95 + v99);
+		final long v102 = (v2 & 4294967295L);
+		final long v104 = (v102 ^ 2147483648L);
+		final long v106 = (v104 % 1000000007);
+		final long v108 = (v2 >> Math.min(20, 63));
+		final long v110 = (v108 << 3);
+		final long v112 = (v110 % 1000000007);
+		final boolean v114 = (v112 < 0);
+		long v115 = 0;
+		if (v114) {
+			final long v116 = (v112 + 1000000007);
+			v115 = v116;
 		} else {
-			v116 = v113;
+			v115 = v112;
 		}
-		final long v118 = (v64 + v70);
-		final long v119 = (v118 + v89);
-		final long v120 = (v119 + v101);
-		final long v121 = (v120 + v107);
-		final long v122 = (v121 + v116);
-		final int v124 = (int) ((v122 % 1000000007));
-		return v124;
+		final long v117 = (v63 + v69);
+		final long v118 = (v117 + v88);
+		final long v119 = (v118 + v100);
+		final long v120 = (v119 + v106);
+		final long v121 = (v120 + v115);
+		final int v123 = (int) ((v121 % 1000000007));
+		return v123;
 	}
 
 }

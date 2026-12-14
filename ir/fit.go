@@ -15,6 +15,9 @@ import (
 // PlantFitUnasked asks the prover of no operation's fit (TestAFitIsAClaim).
 var PlantFitUnasked bool
 
+// PlantFitOfOneWord asks whether a value fits one word and never whether it fits two (TestTheDoubleWordsRing).
+var PlantFitOfOneWord bool
+
 // PlantQuestionBelieved has a question taken as known by what is asked after it, as a program's claims are, one of which unproven refuses the program: 10^30 was then in a word (TestAFitIsAClaim).
 var PlantQuestionBelieved bool
 
@@ -60,6 +63,10 @@ func AskFits(tg *emit.Target, f *Func) int {
 			}
 			if tg.Word.Unsigned { // whatever the interval says of its sign: c − b + (b + c) is 2c
 				a.ws = append(a.ws, natural)
+			}
+			if tg.DoubleWidth == 128 && !inDouble(v) && !PlantFitOfOneWord { // and the two words', a signed one's high digit times 2⁶⁴ too (RingDouble's)
+				low, _ := fromBig(new(big.Int).Add(s128.neg().big(), u64Max.big()))
+				a.ws = append(a.ws, iv{hi: u128}, iv{lo: low, hi: s128})
 			}
 			for _, w := range a.ws {
 				a.cs = append(a.cs, &Claim{Of: "a fit", What: "a fit", Asked: true, P: All(
@@ -140,6 +147,11 @@ func decideFits(tg *emit.Target, f *Func, checked bool) *Legality {
 		leg = Decide(tg, f, checked)
 	}
 	if leg.Proven < leg.Ops && SelectRing(tg, f) > 0 {
+		leg = Decide(tg, f, checked)
+	}
+	// and of two words: its digits' residues are fusion's
+	if leg.Proven < leg.Ops && RingDouble(tg, f) > 0 {
+		Fuse(tg, f)
 		leg = Decide(tg, f, checked)
 	}
 	return leg

@@ -1,0 +1,39 @@
+// TWO GENERATORS OF RANDOM NUMBERS WHOSE STATE IS A NUMBER MODULO 2^128, each step
+// a product in that ring (gauntlet/results/ringdouble-2026-12-14.md).
+//
+// Lehmer's (1951): s := s * m mod 2^128, the answer the state's high word. And
+// PCG's 64 bits (O'Neill 2014): s := s * m + c mod 2^128, m of 126 bits, the answer
+// the xor of the state's two words turned right by its six high bits.
+//
+// The program says what it means, a number modulo 2^128, and no word of it.
+use io
+
+fn lehmer(n ∈ 0..2000000000) (0..2^64-1) {
+    loop i = 0, s = 0x9E3779B97F4A7C15 {
+        i >= n -> s >> 64
+        else -> again(i + 1, (s * 0xda942042e4dd58b5) mod 2^128)
+    }
+}
+
+fn pcg(n ∈ 0..2000000000) (0..2^64-1) {
+    s = loop i = 0, s = 42 {
+        i >= n -> s
+        else -> again(i + 1, (s * 0x2360ed051fc65da44385df649fccf645 + 0x5851f42d4c957f2d14057b7ef767814f) mod 2^128)
+    }
+    x = (s >> 64) ⊕ (s mod 2^64)
+    r = s >> 122
+    ((x >> r) | (x << ((64 - r) mod 64))) mod 2^64
+}
+
+export fn main() () {
+    loop n = 0 {
+        n > 5 -> ()
+        else -> {
+            ignore(io.print_line(decimal(lehmer(n))))
+            ignore(io.print_line(decimal(pcg(n))))
+            again(n + 1)
+        }
+    }
+    ignore(io.print_line(decimal(lehmer(1000000))))
+    ignore(io.print_line(decimal(pcg(1000000))))
+}

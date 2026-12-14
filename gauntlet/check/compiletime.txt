@@ -121,6 +121,10 @@ examples/hash/fnv.oro go 218
 examples/hash/fnv.oro browser 46
 examples/hash/fnv.oro java 109
 examples/hash/fnv.oro windows 4250
+examples/hash/random.oro go 765
+examples/hash/random.oro browser 406
+examples/hash/random.oro java 375
+examples/hash/random.oro windows 1125
 examples/hello.oro go 187
 examples/hello.oro browser 62
 examples/hello.oro java 93

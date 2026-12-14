@@ -256,6 +256,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if !plan.Holds() {
 		eraseWide(tg, f)
 	}
+	shiftsByNothing(f)
 	Fuse(tg, f)
 	leg := decideFits(tg, f, checked)
 	if err := CheckCallbackResults(tg, f); err != nil {

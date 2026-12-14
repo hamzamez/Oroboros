@@ -12,6 +12,9 @@ func inTheWord(tg *emit.Target, c *big.Int) bool {
 	return c.IsInt64() && c.Int64() >= tg.Word.Lo && c.Int64() <= tg.Word.Hi
 }
 
+// PlantShiftByAConstantOnly fuses no shift by a count that is proven below the width and is no constant (TestARotationIsAWords).
+var PlantShiftByAConstantOnly bool
+
 // PlantMod64Kept leaves `mod 2^64` of what is no fused term a remainder, as before (TestAModOfTheUnsignedWordIsItsRemainder).
 var PlantMod64Kept bool
 
@@ -66,6 +69,16 @@ func Fuse(tg *emit.Target, f *Func) int {
 			}
 		}
 	})
+	// counts are the facts of the function, where a shift's count under a `mod` is no constant
+	var counts []fact
+	shifts, mods := false, false
+	for _, d := range def {
+		shifts = shifts || d.Op == OShl && d.Name == "" && len(d.Args) == 2 && def[d.Args[1]] != nil && def[d.Args[1]].Op != OConst
+		mods = mods || d.Op == OMod && d.Name == ""
+	}
+	if shifts && mods && !PlantShiftByAConstantOnly {
+		counts = analyse(tg, f)
+	}
 	// constant is the value of a closed term of integer constants, which is how
 	// the core holds a literal past int64 (`2^64` is 18446·10¹⁵ + 744…).
 	var constant func(v V) (*big.Int, bool)
@@ -207,7 +220,12 @@ func Fuse(tg *emit.Target, f *Func) int {
 			// by a constant count below W: a wrapping shift by W or more is the
 			// host's own business (JavaScript masks by 31, x86 by 63)
 			k, ok := constant(d.Args[1])
-			if !ok || k.Sign() < 0 || k.Cmp(big.NewInt(width)) >= 0 {
+			if !ok { // or one that is known to lie there: a rotation's, x << ((64 - r) mod 64)
+				if c := d.Args[1]; int(c) >= len(counts) || counts[c].v.bot || !counts[c].v.within(ep{}, ei(width-1)) ||
+					counts[v].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) { // one that fits is exact, and more is known of it so
+					return false
+				}
+			} else if k.Sign() < 0 || k.Cmp(big.NewInt(width)) >= 0 {
 				return false
 			}
 		default:
@@ -344,3 +362,35 @@ func Fuse(tg *emit.Target, f *Func) int {
 	f.facts = nil
 	return fused
 }
+
+// A SHIFT BY NOTHING IS ITS OPERAND, x · 2⁰ = ⌊x / 2⁰⌋ = x, and no operation of any representation: the double word's theory on Go has shifts of 1 to 127, and (a * b) >> 0 was refused in the compiler's words (ringdouble-2026-12-14). PlantShiftByNothingKept.
+func shiftsByNothing(f *Func) {
+	if PlantShiftByNothingKept {
+		return
+	}
+	zero, is := map[V]bool{}, names{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OConst && s.Lit != nil && s.Lit.Kind == core.KInt && s.Lit.Int == 0 {
+				zero[s.Res[0]] = true
+			}
+		}
+	})
+	f.Walk(func(r *Region) {
+		out := r.Stmts[:0:0]
+		for _, s := range r.Stmts {
+			if (s.Op == OShl || s.Op == OShr) && s.Name == "" && len(s.Args) == 2 && len(s.Res) == 1 && zero[s.Args[1]] {
+				is[s.Res[0]] = s.Args[0]
+				continue
+			}
+			out = append(out, s)
+		}
+		r.Stmts = out
+	})
+	if len(is) > 0 {
+		f.rename(is)
+	}
+}
+
+// PlantShiftByNothingKept leaves x >> 0 a shift (TestTheDoubleWordsRing).
+var PlantShiftByNothingKept bool

@@ -150,7 +150,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-12.* The plan set after
+*Updated 2026-12-14.* The plan set after
 [gauntlet/results/oldway-2026-12-10.md](gauntlet/results/oldway-2026-12-10.md), which asked what is still done the old way,
 and [docs/targetlang-research.md](docs/targetlang-research.md), which asked what part of the language runs in a target file
 (hamza, 2026-12-10); scored at [docs/assessment-2026-12-12.md](docs/assessment-2026-12-12.md). Each earlier plan, and how it
@@ -216,9 +216,10 @@ The Go packages go on between them, each by a program that states the package's 
 
 **Now, set 2026-12-13.** Five false claims were found accepted in two days, and a few correct programs refused, all for one reason: something the compiler knows is thrown away and worked out again elsewhere. So:
 
-1. What the compiler knows is carried in place of being worked out again, decided 2026-12-14 ([ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)) after a study, in seven steps. Six are done 2026-12-14
-   ([law](gauntlet/results/law-2026-12-14.md), [fits](gauntlet/results/fits-2026-12-14.md), [names](gauntlet/results/names-2026-12-14.md)): tests that rewriting a program without changing its meaning does not change whether it is accepted; the prover asked whether an operation fits its word; and the proof owed where a value is used, so
-   `x * y - x * y + 1` is four machine operations. They found a memory fault on Windows, false claims the compiler accepted and a wrong answer ([reached](gauntlet/results/reached-2026-12-14.md), [holds](gauntlet/results/holds-2026-12-14.md), [laws](gauntlet/results/laws-2026-12-14.md), [claims](gauntlet/results/claims-2026-12-14.md)), all fixed, and made one wrong answer of their own ([modes](gauntlet/results/modes-2026-12-14.md)), fixed the same day. And the prover has a small core, in which a fact cannot be written without saying where it holds ([core](gauntlet/results/core-2026-12-14.md)). Next, the evidence for each proof in the compiler's own text, read by a checker of its own.
+1. What the compiler knows is carried in place of being worked out again, decided 2026-12-14 ([ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)) after a study, in seven steps. Six are done, and half of the seventh:
+   rewriting a program without changing its meaning does not change whether it is accepted, eleven such laws each tried on random programs ([law](gauntlet/results/law-2026-12-14.md)); the proof that a number fits is owed where the number is used, so `x * y - x * y + 1` is four machine operations ([fits](gauntlet/results/fits-2026-12-14.md));
+   a small reader of the final text proves its ranges again and believes nothing that made it ([related](gauntlet/results/related-2026-12-14.md)); and numbers modulo 2^128 are computed as by hand, two random number generators among them ([ringdouble](gauntlet/results/ringdouble-2026-12-14.md)). On the way, wrong answers and false claims accepted, each found
+   and listed in [docs/wrong-answers.md](docs/wrong-answers.md). Left: who owns a value's memory, said once for every kind of value ([ownership-research.md](docs/ownership-research.md)).
 2. The digits of π on Windows, where integers of any size are still slower than Go's.
 3. A map holding integers of any size: Catalan's numbers.
 4. A refusal that says no sooner, by finding the case that breaks the claim.

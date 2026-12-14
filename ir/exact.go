@@ -42,10 +42,9 @@ var WordsOnly bool
 // trapped where it leaves the word (TestAnIntermediatePastEIsTheIntegersOwn).
 var PlantTaintIgnored bool
 
-// PlantTaintThroughRem taints a remainder's dividend as well as its divisor:
-// a·b·c % 7 returned as a word is then refused, though the rung computes it
-// (TestAnIntermediatePastEIsTheIntegersOwn).
-var PlantTaintThroughRem bool
+// PlantTaintThroughAWord taints what a value proven in a word is made of: a·b·c % 7 returned as a word is then refused, though the rung computes it (TestTheResidueOfAnIntegerIsAWord,
+// TestAnIntermediatePastEIsTheIntegersOwn).
+var PlantTaintThroughAWord bool
 
 // PlantPairSinks keeps a host's any and a result declared in U sinks on a
 // target whose U is a pair: a division of a value of U printed is then refused
@@ -348,6 +347,11 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	// string in either representation (`pair-box`, `big-box`), and a result
 	// declared in U, which is the host's BigInt in either (`pair-bigint`)
 	inU := func(v V) bool { return tg.Word.Pair && !PlantPairSinks && fs[v].v.within(ei(0), u64Max) }
+	_, back := tg.Prims[rowConv[[2]int{rowZ, rowU}]]
+	inWord := func(v V) bool {
+		x := fs[v].v
+		return !x.bot && (x.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) || tg.Word.Unsigned && (back || !tg.HasBig()) && x.within(ep{}, u64Max))
+	}
 	anyArg := func(p emit.Prim, j int) bool {
 		return j < len(p.Args) && (p.Args[j] == "any" || p.Args[j] == "Any" || p.Kind == "stmt" && p.Args[j] == "")
 	}
@@ -383,16 +387,11 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 			}
 			switch {
 			case len(s.Res) == 1 && s.Name == "" && (s.Op.IsArith() || s.Op.IsBit()):
-				// THE RUNG'S CLOSURE, as solve has it: a remainder is exact only
-				// where its divisor is (an exact dividend's remainder by a word is
-				// a word, big%-small), and a bit operation whose result lies in S
-				// is read back into the word; every other operation is exact where
-				// an operand is
+				// THE RUNG'S CLOSURE, as solve has it: an operation is exact where an operand is. But WHAT IS PROVEN IN A WORD COMES BACK INTO ONE, whatever made it (big.go's retractions, onto either
+				// word), so no sink it reaches is given ℤ, and what it is made of may be. Once a list of operations, a remainder and a bit operation inside S: a mask's result was no word's where it
+				// was the unsigned one's, and v mod 2^64 of an integer of any size was refused (ringdouble-2026-12-14).
 				args := s.Args
-				switch {
-				case s.Op == ORem && len(s.Args) == 2 && !PlantTaintThroughRem:
-					args = s.Args[1:]
-				case s.Op.IsBit() && fs[s.Res[0]].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)):
+				if inWord(s.Res[0]) && !PlantTaintThroughAWord {
 					args = nil
 				}
 				operands = append(operands, [2][]V{args, {s.Res[0]}})

@@ -144,5 +144,7 @@ integers' library were proven from.
 - **a product's low word taken for the product** fixed ([modes](../gauntlet/results/modes-2026-12-14.md)), a wrong answer: `(a * b) mod 2^40 + (a * b) mod 890181671`, its second remainder of the low word, on Go and windows, on 2026-12-14 alone; found by random terms.
 - **a value given twice by one jump freed twice** fixed ([law](../gauntlet/results/law-2026-12-14.md), [ADR 0240](decisions/0240-a-value-given-and-kept-is-copied.md)): on windows `again(i + 1, b4, b3, b4, b1)` over integers of any size printed its answers and died of a corrupt heap, since
 2026-12-07; found by the first run there of the random programs of big integers. A value used after a loop or a choice had taken it was never freed.
+- **the residue of an integer of any size without its top bit** fixed ([ringdouble](../gauntlet/results/ringdouble-2026-12-14.md)): on windows `(v + q) mod 2^64` of a v of any size was 2^63 short wherever it is 2^63 or more, since 2026-11-15: the sum, computed exactly, was brought back by the map that is only defined on a word. On Go the same line read
+  `big.Int.Int64()` outside its range, which its documentation calls undefined and which gave the right bits. Found by a generator of random numbers, PCG's.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](../gauntlet/results/lent-2026-12-01.md)).

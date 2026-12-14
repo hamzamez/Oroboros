@@ -54,9 +54,9 @@ func TestAnIntermediatePastEIsTheIntegersOwn(t *testing.T) {
 		t.Errorf("on Go, want the product a *big.Int: %v\n%s", err, code)
 	}
 	for name, plant := range map[string]*bool{
-		"PlantExactDemandOff":  &ir.PlantExactDemandOff,
-		"WordsOnly":            &ir.WordsOnly,
-		"PlantTaintThroughRem": &ir.PlantTaintThroughRem,
+		"PlantExactDemandOff":    &ir.PlantExactDemandOff,
+		"WordsOnly":              &ir.WordsOnly,
+		"PlantTaintThroughAWord": &ir.PlantTaintThroughAWord,
 	} {
 		*plant = true
 		_, err := onGo(t, volume)

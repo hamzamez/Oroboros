@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 507 planted faults, registered so that a memo can key on the active ones.
+// 516 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -158,6 +158,7 @@ func init() {
 		"PlantFirstFactorIsTheLargest":      &PlantFirstFactorIsTheLargest,
 		"PlantFitCount":                     &PlantFitCount,
 		"PlantFitEveryOp":                   &PlantFitEveryOp,
+		"PlantFitOfOneWord":                 &PlantFitOfOneWord,
 		"PlantFitUnasked":                   &PlantFitUnasked,
 		"PlantFitUnchecked":                 &PlantFitUnchecked,
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
@@ -323,6 +324,7 @@ func init() {
 		"PlantProductByLcm":                 &PlantProductByLcm,
 		"PlantProductOpaque":                &PlantProductOpaque,
 		"PlantProductSided":                 &PlantProductSided,
+		"PlantProductUnbounded":             &PlantProductUnbounded,
 		"PlantProductUnexpanded":            &PlantProductUnexpanded,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
@@ -362,6 +364,7 @@ func init() {
 		"PlantReportFirstFour":              &PlantReportFirstFour,
 		"PlantRepresentationRedecided":      &PlantRepresentationRedecided,
 		"PlantResidueRedecided":             &PlantResidueRedecided,
+		"PlantResidueRetracted":             &PlantResidueRetracted,
 		"PlantResultDemandDropped":          &PlantResultDemandDropped,
 		"PlantResultIntIsTheWord":           &PlantResultIntIsTheWord,
 		"PlantResultIntervalUnsaid":         &PlantResultIntervalUnsaid,
@@ -372,8 +375,11 @@ func init() {
 		"PlantReuseKeepRelease":             &PlantReuseKeepRelease,
 		"PlantReuseNoDiscard":               &PlantReuseNoDiscard,
 		"PlantReuseSize":                    &PlantReuseSize,
+		"PlantRingDoubleCarryLost":          &PlantRingDoubleCarryLost,
+		"PlantRingDoubleNatural":            &PlantRingDoubleNatural,
 		"PlantRingForgets":                  &PlantRingForgets,
 		"PlantRingNoJoins":                  &PlantRingNoJoins,
+		"PlantRingOfOneWordOnly":            &PlantRingOfOneWordOnly,
 		"PlantRingOperandUnasked":           &PlantRingOperandUnasked,
 		"PlantRingReadByAny":                &PlantRingReadByAny,
 		"PlantRingUnread":                   &PlantRingUnread,
@@ -399,6 +405,8 @@ func init() {
 		"PlantSetValueUnchecked":            &PlantSetValueUnchecked,
 		"PlantShapeOneClassOff":             &PlantShapeOneClassOff,
 		"PlantSharedConstantMoved":          &PlantSharedConstantMoved,
+		"PlantShiftByAConstantOnly":         &PlantShiftByAConstantOnly,
+		"PlantShiftByNothingKept":           &PlantShiftByNothingKept,
 		"PlantShiftPastTheWidth":            &PlantShiftPastTheWidth,
 		"PlantSignFault":                    &PlantSignFault,
 		"PlantSignSignedOnly":               &PlantSignSignedOnly,
@@ -456,7 +464,7 @@ func init() {
 		"PlantTailIfKept":                   &PlantTailIfKept,
 		"PlantTaintIgnored":                 &PlantTaintIgnored,
 		"PlantTaintThroughATest":            &PlantTaintThroughATest,
-		"PlantTaintThroughRem":              &PlantTaintThroughRem,
+		"PlantTaintThroughAWord":            &PlantTaintThroughAWord,
 		"PlantTargetKept":                   &PlantTargetKept,
 		"PlantTextWidthOfAWord":             &PlantTextWidthOfAWord,
 		"PlantTextsAfterRelease":            &PlantTextsAfterRelease,
@@ -477,6 +485,7 @@ func init() {
 		"PlantUnclaimedResultInS":           &PlantUnclaimedResultInS,
 		"PlantUnitOneComponent":             &PlantUnitOneComponent,
 		"PlantUnknownIsConstant":            &PlantUnknownIsConstant,
+		"PlantUnsignedNotDouble":            &PlantUnsignedNotDouble,
 		"PlantUnstatedResultFixes":          &PlantUnstatedResultFixes,
 		"PlantUntrappedAccepted":            &PlantUntrappedAccepted,
 		"PlantUpsertAcross":                 &PlantUpsertAcross,

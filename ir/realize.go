@@ -100,7 +100,11 @@ func realizeOnly(tg *emit.Target, f *Func, only map[string]bool) (int, error) {
 					if checked != "" && emit.IsBigOp(s.Name) && tg.IsDefinition(checked) && !PlantCallCheckUnread {
 						plan[s] = checked
 					} else if u := tg.DecimalAtU(); u != "" && s.Name == "decimal" && tg.ValueType(f.Types[s.Args[0]]) == core.U64Type {
-						plan[s] = u // rendering at the unsigned word
+						if tg.IsDefinition(u) {
+							plan[s] = u // rendering at the unsigned word, the target's term
+						} else {
+							s.Name = u // or the host's own
+						}
 					} else if tg.IsDefinition(names[0]) {
 						plan[s] = names[0]
 					}

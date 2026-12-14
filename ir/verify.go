@@ -425,6 +425,9 @@ func (v *verifier) flow(x V, want, where string) {
 	}
 }
 
+// PlantUnsignedNotDouble lets no unsigned word into a loop's variable of two (TestTheDoubleWordsRing).
+var PlantUnsignedNotDouble bool
+
 // flowDeclared is W5 on an edge into a DECLARED type: a primitive's argument
 // or the function's result. That a value lies in a declared range is an
 // obligation (ADR 0028) the pipeline discharged before IR_P; the IR's own
@@ -442,6 +445,11 @@ func (v *verifier) flowDeclared(x V, want, where string) {
 func (v *verifier) agrees(got, want string) bool {
 	if v.p.Stage == StageP {
 		if subtype(v.tg, got, want) {
+			return true
+		}
+		// A WORD OF THE UNSIGNED ONE IS ONE OF TWO: what the double word holds holds each natural of 64 bits, its high digit 0 (a loop in it begun at a word past 2⁶³,
+		// ringdouble-2026-12-14). PlantUnsignedNotDouble.
+		if got == "u64" && v.tg.DoubleWidth == 128 && pastBothWords(want) && subtype(v.tg, "int 0 18446744073709551615", want) && !PlantUnsignedNotDouble {
 			return true
 		}
 		// A value above the word held as LIMBS is a table on this target

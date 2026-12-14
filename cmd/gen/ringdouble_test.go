@@ -1,0 +1,109 @@
+package main
+
+import (
+	"strings"
+	"testing"
+
+	"oroboros/ir"
+)
+
+// codeOf is what gen writes of src for target.
+func codeOf(t *testing.T, target, src string) (string, error) {
+	t.Helper()
+	return surfaceGen(t, target, map[string]string{"p.oro": src})
+}
+
+// THE DOUBLE WORD'S RING IS COMPUTED IN WORDS (ir/ringdouble.go): a number modulo 2^128 by its two digits, one product of two words held in two and the rest in one, whatever the term comes to on the way; and so is a value proven in two words whose term leaves them. Each of these was refused, or an integer of any size, and is again where a part of it is
+// taken away. That each answers right is cmd/build's (TestRandomResiduesAnswer).
+func TestTheDoubleWordsRing(t *testing.T) {
+	const word, set = "a ∈ 0..2^63-1, b ∈ 0..2^63-1, c ∈ 0..2^63-1, d ∈ 0..2^63-1", "0..2^64-1"
+	state := func(step, read string) string {
+		return "export fn f(n ∈ 0..1000000) (" + set + ") { s = loop i = 0, s = 0x9E3779B97F4A7C15 { i >= n -> s; else -> again(i + 1, " + step + ") }; " + read + " }"
+	}
+	for _, c := range []struct {
+		what, src, needs string // what Go's text holds where it is computed in words
+		plant            *bool
+	}{
+		{"a product modulo 2^128", state("(s * 0xda942042e4dd58b5) mod 2^128", "s >> 64"), "bits.Mul64", &ir.PlantRingOfOneWordOnly},
+		{"its state's high digit by a division", state("(s * 0xda942042e4dd58b5) mod 2^128", "s / 2^64"), "bits.Mul64", &ir.PlantRingOfOneWordOnly},
+		{"a square and a number of two words", state("(s * s + 0x5851f42d4c957f2d14057b7ef767814f) mod 2^128", "s >> 64"), "bits.Add64", &ir.PlantRingOfOneWordOnly},
+		{"a modulus between the words", state("(s * s - 3) mod 2^96", "s >> 64"), "bits.Sub64", &ir.PlantRingOfOneWordOnly},
+		{"a value in two words, its term in none", "export fn f(" + word + ") (0..2^62-1) { (a * b * 4 + c * d * 4 - c * d * 4) / 2^66 }", "bits.Mul64", &ir.PlantFitOfOneWord},
+		{"one that may be negative", "export fn f(" + word + ") (-2^62..2^62) { (a * b * 4 + c * d * 2 - a * b * 5) >> 66 }", "bits.Mul64", &ir.PlantFitOfOneWord},
+		{"a rotation of a word", "export fn f(x ∈ " + set + ", r ∈ 0..63) (" + set + ") { ((x >> r) | (x << ((64 - r) mod 64))) mod 2^64 }", "<<", &ir.PlantShiftByAConstantOnly},
+		{"a shift by nothing", "export fn f(" + word + ") (0..2^44-1) { ((a * b) >> 0) mod 2^44 }", "*", &ir.PlantShiftByNothingKept},
+	} {
+		code, err := codeOf(t, "go", c.src)
+		if err != nil || strings.Contains(code, "big.") || !strings.Contains(code, c.needs) {
+			t.Errorf("%s is to be computed in words, by %s: %v\n%s", c.what, c.needs, err, code)
+		}
+		if _, err := codeOf(t, "windows", c.src); err != nil {
+			t.Errorf("%s, on windows: %v", c.what, err)
+		}
+		*c.plant = true
+		code, err = codeOf(t, "go", c.src)
+		*c.plant = false
+		if err == nil && !strings.Contains(code, "big.") {
+			t.Errorf("%s: with the fault it is computed in words still\n%s", c.what, code)
+		}
+	}
+	// a word of the unsigned one goes into a loop's variable of two
+	ir.PlantUnsignedNotDouble = true
+	_, err := codeOf(t, "windows", state("(s * 5) mod 2^128", "s >> 64"))
+	ir.PlantUnsignedNotDouble = false
+	if err == nil || !strings.Contains(err.Error(), "flows into a loop parameter") {
+		t.Errorf("with no unsigned word let into two: %v", err)
+	}
+}
+
+// v mod 2^64 of an integer of any size is an unsigned word (ir/exact.go): what it is made of is held exactly, and the word it is proven in is what a caller is given.
+func TestTheResidueOfAnIntegerIsAWord(t *testing.T) {
+	const src = "export fn f(a ∈ 0..2^64-1, n ∈ 0..9) (0..2^64-1) { v = loop j = 0, v = a + 1 { j >= n -> v; else -> again(j + 1, (0 - v) * 7) }; v mod 2^64 }"
+	for _, target := range []string{"go", "windows"} {
+		if _, err := codeOf(t, target, src); err != nil {
+			t.Errorf("on %s: %v", target, err)
+		}
+	}
+	ir.PlantTaintThroughAWord = true
+	_, err := codeOf(t, "go", src)
+	ir.PlantTaintThroughAWord = false
+	if err == nil {
+		t.Error("with a word's value taken for ℤ's carrier it is accepted still")
+	}
+}
+
+// THE RESIDUE OF AN INTEGER HELD EXACTLY IS ITS LOW BITS, and not its retraction onto a word (ir/big.go): (v + q) mod 2^64 of a v of any size lost its top bit on windows, and on Go read what math/big calls undefined.
+func TestTheResidueOfAnIntegerHeldExactly(t *testing.T) {
+	const src = "export fn f(q ∈ 0..9, n ∈ 0..9) (0..2^64-1) { v = loop i = 0, v = q + 3 { i >= n -> v; else -> again(i + 1, v * 0xda942042e4dd58b5da942042e4dd58b5) }; (v / 3 + q) mod 2^64 }"
+	code, err := codeOf(t, "go", src)
+	if err != nil || strings.Contains(code, ".Int64()") || !strings.Contains(code, ".And(") || !strings.Contains(code, ".Uint64()") {
+		t.Errorf("the low bits are to be taken, by And and Uint64: %v\n%s", err, code)
+	}
+	ir.PlantResidueRetracted = true
+	code, err = codeOf(t, "go", src)
+	ir.PlantResidueRetracted = false
+	if err == nil && !strings.Contains(code, ".Int64()") {
+		t.Errorf("with the residue taken for the retraction:\n%s", code)
+	}
+}
+
+// A PRODUCT IS BOUNDED BY ITS FACTORS (ir/prove.go, envelope; McCormick 1976): a claim of one past a word is proven from the two sets, and one that is a number too small is not.
+func TestAProductIsBoundedByItsFactors(t *testing.T) {
+	of := func(claim string) string {
+		return "export fn f(s ∈ 0..2^20, c ∈ -2^30..2^30, d ∈ 0..1) (Int) { assert " + claim + "; s + c + d }"
+	}
+	for _, c := range []struct {
+		claim string
+		holds bool
+	}{{"s * (c + d) <= 2^50 + 2^20", true}, {"s * (c + d) >= 0 - 2^50", true}, {"s * (c + d) <= 2^50", false}, {"s * (c - d) >= 0 - 2^50", false}} {
+		if _, err := codeOf(t, "go", of(c.claim)); (err == nil) != c.holds {
+			t.Errorf("%s: %v", c.claim, err)
+		}
+	}
+	ir.PlantProductUnbounded = true
+	_, err := codeOf(t, "go", of("s * (c + d) <= 2^50 + 2^20"))
+	ir.PlantProductUnbounded = false
+	if err == nil {
+		t.Error("with a product known by its signs alone, its bound is proven still")
+	}
+}

@@ -121,6 +121,8 @@ type pvar struct {
 	s     *Stmt                 // the conditional or the loop it is a result of
 	ss    []*Stmt               // those it is a result of, computed alike
 	v     V
+	// lo and hi are a product's ends, by its factors' (envelope); nil for any other
+	lo, hi *big.Int
 }
 
 type schema struct {
@@ -777,6 +779,7 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 					one(b, a)
 				}
 			}
+			out = append(out, x.envelope(l, a, b)...)
 			if a.String() == b.String() && !PlantSquareAbsUnread { // x² ≥ |x| on the integers
 				return append(out, presburger.Ge(l.Add(a, -1)), presburger.Ge(l.Add(a, 1)))
 			}
@@ -824,6 +827,74 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 		return out
 	})
 }
+
+// envelope bounds a product of two numbers by their ends (McCormick 1976): where a ≥ A and b ≥ B, (a − A)·(b − B) ≥ 0, and a·b ≥ B·a + A·b − A·B, which is linear; and so at each of the four corners. Each is a law, its premises in it, so it holds wherever it stands; only which A and B are worth asking is read off the intervals. No claim s * c <= 2^125 of
+// an s below 2^63 and a c below 2^62 was proven, the prover knowing a product by its sign (ringdouble-2026-12-14). PlantProductUnbounded.
+func (x *prover) envelope(l, a, b presburger.Lin) []*presburger.Formula {
+	al, ah, ok := x.ends(a)
+	bl, bh, ok2 := x.ends(b)
+	if !ok || !ok2 || PlantProductUnbounded {
+		return nil
+	}
+	var out []*presburger.Formula
+	corner := func(A, B *big.Int, up, right int64) { // up and right are 1 where the end is the lower one
+		p, q := a.Add(presburger.ConstBig(A), -1).Scale(up), b.Add(presburger.ConstBig(B), -1).Scale(right)
+		// (a − A)·(b − B) = l − B·a − A·b + A·B
+		w := l.Plus(a, presburger.ZBig(new(big.Int).Neg(B))).Plus(b, presburger.ZBig(new(big.Int).Neg(A))).Add(presburger.ConstBig(new(big.Int).Mul(A, B)), 1)
+		out = append(out, presburger.Implies(presburger.And(presburger.Ge(p), presburger.Ge(q)), presburger.Ge(w.Scale(up*right))))
+	}
+	for n := range l.Coef {
+		if p := x.vars[n]; p != nil && len(l.Coef) == 1 {
+			for _, e := range [][2]*big.Int{{al, bl}, {al, bh}, {ah, bl}, {ah, bh}} {
+				v := new(big.Int).Mul(e[0], e[1])
+				if p.lo == nil || v.Cmp(p.lo) < 0 {
+					p.lo = v
+				}
+				if p.hi == nil || v.Cmp(p.hi) > 0 {
+					p.hi = v
+				}
+			}
+		}
+	}
+	corner(al, bl, 1, 1)
+	corner(al, bh, 1, -1)
+	corner(ah, bl, -1, 1)
+	corner(ah, bh, -1, -1)
+	return out
+}
+
+// ends are the ends of a linear term, by the intervals of the values it is of; not ok where one has none.
+func (x *prover) ends(t presburger.Lin) (lo, hi *big.Int, ok bool) {
+	lo, hi = new(big.Int).Set(presburger.KOf(t)), new(big.Int).Set(presburger.KOf(t))
+	for n, c := range t.Coef {
+		p := x.vars[n]
+		if p == nil {
+			return nil, nil, false
+		}
+		from, upto := p.lo, p.hi // a product's own, by its corners
+		if from == nil {
+			if p.v < 0 {
+				return nil, nil, false
+			}
+			r := x.fact(p.v).v
+			if !r.finite() || r.bot {
+				return nil, nil, false
+			}
+			from, upto = r.lo.big(), r.hi.big()
+		}
+		k := c.Big()
+		at, to := new(big.Int).Mul(k, from), new(big.Int).Mul(k, upto)
+		if k.Sign() < 0 {
+			at, to = to, at
+		}
+		lo.Add(lo, at)
+		hi.Add(hi, to)
+	}
+	return lo, hi, true
+}
+
+// PlantProductUnbounded knows a product by its factors' signs alone (TestAProductIsBoundedByItsFactors).
+var PlantProductUnbounded bool
 
 func foldInt(o Op, a, b *big.Int) (*big.Int, bool) {
 	z := new(big.Int)

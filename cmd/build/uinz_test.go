@@ -26,8 +26,13 @@ func TestTheUnsignedWordIsIncludedInZ(t *testing.T) {
 			t.Errorf("%s: %q, %v; want %s", tg, got, err, want)
 		}
 	}
+	// and where it is multiplied past every word, which is ℤ's (printed, it is the unsigned word's own)
+	cube := strings.Replace(src, "io.print_int(h(7))", "z = h(7); io.print_int(z * z * z)", 1)
+	if got, err := runOnMayFail(t, cube, "go"); err != nil || strings.TrimSpace(got) != "862650175432387822606872047370510369503340038260554760704" {
+		t.Errorf("a cube of it: %q, %v", got, err)
+	}
 	ir.PlantUNoInclusion = true
-	_, err := runOnMayFail(t, src, "go")
+	_, err := runOnMayFail(t, cube, "go")
 	ir.PlantUNoInclusion = false
 	if err == nil || !strings.Contains(err.Error(), "only a value in the signed word widens") {
 		t.Errorf("PlantUNoInclusion: %v, so this test cannot see the inclusion", err)

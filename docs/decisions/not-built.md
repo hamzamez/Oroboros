@@ -416,4 +416,4 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 [ADR 0240](0240-a-value-given-and-kept-is-copied.md); and the one rule of copying is written in three passes (`ir/contract.go`, `ownnum.go`, `textown.go`), one when ownership is (ADR 0239, the note's step 7).
 
 **From the fits** ([fits](../../gauntlet/results/fits-2026-12-14.md)): a product over a sum whose value is two words' is an integer of any size where a part of it is not (`cmd/gen/law_test.go` has its seed); an `Int` result between the words is computed as one where its last operation makes it, three big integers for one; on the browser
-`loop … again(i + 1, (s + a) mod 2^64)` at an `Int` is refused.
+`loop … again(i + 1, (s + a) mod 2^64)` at an `Int` is refused; and random false claims of a function that is given ([laws](../../gauntlet/results/laws-2026-12-14.md)).

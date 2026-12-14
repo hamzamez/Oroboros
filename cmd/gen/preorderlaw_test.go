@@ -116,6 +116,24 @@ func TestASortOwesAnOrderOfItsElements(t *testing.T) {
 	eval.PlantArgumentBelieved = false
 }
 
+// A LAW IS NOT ITS OWN PROOF (ir/rank.go, laws): a body proven once, of every function it may be given, promised that the function is an order. Nothing says so but the promise, which licensed the rank it was proven by, and a call with one that is always 7 was accepted (laws-2026-12-14).
+func TestALawIsNotItsOwnProof(t *testing.T) {
+	const le, ge = "(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) <= 0 ⇒ c(y, x) >= 0)", "(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) >= 0 ⇒ c(y, x) <= 0)"
+	const trans = "(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : ∀ z ∈ 0..9 : c(x, y) <= 0 && c(y, z) <= 0 ⇒ c(x, z) <= 0)"
+	src := func(where, ensure, c string) string {
+		return "fn g(c ∈ fn(u ∈ 0..9, v ∈ 0..9) (Int) pure, t ∈ Array(0..9), n ∈ 0..9) (r ∈ Int) where len(t) >= 2" + where + " ensure r == n && " + ensure + " {\n    loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) }\n}\n" +
+			"export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) >= 2 { g(fn(u, v) { " + c + " }, t, n) }"
+	}
+	const all, two = le + " && " + ge + " && " + trans, "(c(t[0], t[1]) <= 0 || c(t[1], t[0]) <= 0)"
+	logicAsk(t, []logicCase{
+		{"the laws, promised of any function", src("", all, "7"), "does not establish its `ensure`"},
+		{"what follows from them, promised before them", src("", two+" && "+all, "7"), "does not establish its `ensure`"},
+		{"what follows, of a function that has them", src(" && "+all, two, "u - v"), ""},
+		{"and given one that has not", src(" && "+all, two, "7"), "g requires"},
+	})
+	logicPlanted(t, &ir.PlantLawsAnywhere, "with a law known wherever it is stated", src("", all, "7"), "")
+}
+
 // A CALL HAS A SORT'S PROMISE and not the steps of its proof, which are what a body proven whole keeps to itself.
 func TestACallHasASortsPromise(t *testing.T) {
 	src := sortSrc + "export fn f(t ∈ Array(0..99)) (Int) where len(t) > 3 { r = sort.by(t, fn(u, v) { u - v }); assert r[0] <= r[3]; 1 }"

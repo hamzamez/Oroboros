@@ -71,19 +71,22 @@ func lawOf(p *Prop, f string) bool {
 	return found && only
 }
 
-// rank is f's rank, licensed or not, proven once.
-func (x *prover) rank(f string) *rankInfo {
-	if r, ok := x.ranks[f]; ok {
-		return r
+// laws are what is known of f for every argument where q is: A LAW IS A FACT AS ANY, known past the statement that states it. Those of the whole body licensed a rank for every claim of it, the law's own among them, so a body that promised an order of any function given it was believed, and by a call with one that is
+// no order (core-2026-12-14). PlantLawsAnywhere.
+func (q *query) laws(f string) (laws []*stated) {
+	if l, ok := q.lawsOf[f]; ok {
+		return l
 	}
-	r := &rankInfo{}
-	x.ranks[f] = r // not licensed while it is proven
-	if PlantRankAxiomUnread {
-		return r
+	if q.lawsOf == nil {
+		q.lawsOf = map[string][]*stated{}
 	}
-	var laws []*stated
-	for _, ft := range x.facts[x.f.Body] {
-		if ft.p == nil || ft.p.no {
+	defer func() { q.lawsOf[f] = laws }()
+	at, on := q.way[q.x.f.Body]
+	if !on && !PlantLawsAnywhere {
+		return nil
+	}
+	for _, ft := range q.x.facts[q.x.f.Body] {
+		if ft.p == nil || ft.p.no || ft.at >= at && !PlantLawsAnywhere {
 			continue
 		}
 		for _, c := range propConjuncts(ft.p.p) {
@@ -92,7 +95,26 @@ func (x *prover) rank(f string) *rankInfo {
 			}
 		}
 	}
-	if len(laws) == 0 {
+	return laws
+}
+
+// PlantLawsAnywhere takes a law wherever in the body it is stated (TestALawIsNotItsOwnProof).
+var PlantLawsAnywhere bool
+
+// ranked is f's rank as it was found for as many laws, which are the first so many of the body's; nil where it was not asked.
+func (q *query) ranked(f string) *rankInfo {
+	return q.x.ranks[fmt.Sprintf("%s@%d", f, len(q.laws(f)))]
+}
+
+// rank is f's rank where q is, licensed or not, proven once for the laws there are.
+func (q *query) rank(f string) *rankInfo {
+	if r := q.ranked(f); r != nil {
+		return r
+	}
+	x, laws := q.x, q.laws(f)
+	r := &rankInfo{}
+	x.ranks[fmt.Sprintf("%s@%d", f, len(laws))] = r // not licensed while it is proven
+	if PlantRankAxiomUnread || len(laws) == 0 {
 		return r
 	}
 	// the domain, the same in every law's every quantifier
@@ -114,9 +136,9 @@ func (x *prover) rank(f string) *rankInfo {
 		r.ok = true
 		return r
 	}
-	q := x.query(nil, true)
+	by := x.query(nil, true)
 	for _, l := range laws {
-		q.add(x.formula(l.p, false, l.args, nil))
+		by.add(x.formula(l.p, false, l.args, nil))
 	}
 	sk := func() string { k := x.newVar(nil); x.skolems = append(x.skolems, k); return k }
 	u, v, w := sk(), sk(), sk()
@@ -132,10 +154,10 @@ func (x *prover) rank(f string) *rankInfo {
 		presburger.And(le0(uv), presburger.Not(ge0(vu))),
 		presburger.And(presburger.Not(le0(uv)), ge0(vu)),
 		presburger.And(le0(uv), le0(vw), presburger.Not(le0(uw)))))
-	q.add(neg)
-	for n := 0; n < 8 && q.contents(); n++ {
+	by.add(neg)
+	for n := 0; n < 8 && by.contents(); n++ {
 	}
-	if x.ctx.Quick(q.hyps) == presburger.Unsat || presburger.SatisfiesAll(last(q.hyps)) == presburger.Unsat {
+	if x.ctx.Quick(by.hyps) == presburger.Unsat || presburger.SatisfiesAll(last(by.hyps)) == presburger.Unsat {
 		r.ok = true
 	}
 	return r
@@ -205,15 +227,20 @@ func (x *prover) rankAxiom(r *rankInfo, f, n string, s, t presburger.Lin) *presb
 }
 
 // lawSchema is whether a schema is a law of a licensed comparator, whose instances the rank makes needless.
-func (x *prover) lawSchema(s *schema) bool {
+func (q *query) lawSchema(s *schema) bool {
 	if s.neg {
 		return false
 	}
 	p := &Prop{K: PForall, X: s.x, Subs: []*Prop{s.dom, s.body}}
-	for f, r := range x.ranks {
-		if r.ok && lawOf(p, f) {
-			return true
+	of := ""
+	s.body.exprs(func(e *Expr) {
+		if e.K == ESym && of == "" && lawOf(p, e.X) {
+			of = e.X
 		}
+	})
+	if of == "" {
+		return false
 	}
-	return false
+	r := q.ranked(of)
+	return r != nil && r.ok
 }

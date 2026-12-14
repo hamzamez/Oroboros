@@ -1292,6 +1292,8 @@ type query struct {
 	read  map[string]bool // the axioms added
 	off   map[*cand]bool
 	depth int
+	// lawsOf is what is known of a function for every argument, where the point is (rank.go)
+	lawsOf map[string][]*stated
 }
 
 func (x *prover) query(way []step, hard bool) *query {

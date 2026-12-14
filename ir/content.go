@@ -98,7 +98,7 @@ func (q *query) contents() bool {
 		if x.quick && !PlantPairsSearched && nested(s.body) {
 			continue
 		}
-		if !q.seen["?"+s.proxy] || x.lawSchema(s) { // a licensed comparator's law: the rank makes its instances needless
+		if !q.seen["?"+s.proxy] || q.lawSchema(s) { // a licensed comparator's law: the rank makes its instances needless
 			continue
 		}
 		for _, i := range x.matching(s, rs, syms, old, q.seen) {
@@ -785,7 +785,7 @@ func (q *query) symbols() []sym {
 		f := x.syms[a].f
 		nth, most := of[f], x.places()
 		of[f]++
-		if r := x.ranks[f]; r != nil && r.ok {
+		if r := q.ranked(f); r != nil && r.ok {
 			most = 8
 		}
 		for j := 0; j < i && nth < most; j++ {
@@ -817,7 +817,7 @@ func (q *query) symbols() []sym {
 			continue
 		}
 		q.read["rank@"+n] = true
-		if r := x.rank(s.f); r.ok {
+		if r := q.rank(s.f); r.ok {
 			q.add(x.rankAxiom(r, s.f, n, s.as[0], s.as[1]))
 		}
 	}

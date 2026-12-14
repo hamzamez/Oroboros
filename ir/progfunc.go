@@ -495,6 +495,8 @@ func sortFuncs(fs []*Func) {
 // RegisterProgram registers every program function a program's text holds,
 // so a printer reprints a call from the text alone (ADR 0038).
 func RegisterProgram(tg *emit.Target, p *Program) {
+	slots := map[slotLeaf]string{}
+	var order []slotLeaf
 	// A FUNCTION ANOTHER FUNCTION OF THE TEXT CALLS is a program function: K(ℕ*)'s
 	// instances by their prefix, a kept definition by being called (ADR 0113).
 	called := map[string]bool{}
@@ -547,11 +549,48 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 				if ty == "u64" {
 					ty = "int 0 18446744073709551615"
 				}
-				_ = tg.RegisterSlotLeaf(n, k, ty)
+				at := slotLeaf{n, k}
+				if was, ok := slots[at]; ok {
+					ty = hullText(was, ty)
+				} else {
+					order = append(order, at)
+				}
+				slots[at] = ty
 			}
 		})
 	}
+	for _, at := range order {
+		_ = tg.RegisterSlotLeaf(at.n, at.k, slots[at])
+	}
 }
+
+// slotLeaf is a leaf of a slot, which the text names and says no set of: it holds what each of its uses gives it or takes from it. Read off its first use alone, one that begins at 0 and counts to 1000 held 0..0 (found by ir/judge, evidence-2026-12-14).
+type slotLeaf struct {
+	n string
+	k int
+}
+
+// hullText is the least range over two, each a type as the text says it; the first where either is no range.
+func hullText(a, b string) string {
+	lo, hi, ok := core.IntRangeBig(a)
+	l, h, ok2 := core.IntRangeBig(b)
+	if !ok || !ok2 || PlantSlotIsItsFirstUse {
+		if a == "int" || b == "int" && ok && !PlantSlotIsItsFirstUse {
+			return "int"
+		}
+		return a
+	}
+	if l.Cmp(lo) < 0 {
+		lo = l
+	}
+	if h.Cmp(hi) > 0 {
+		hi = h
+	}
+	return "int " + lo.String() + " " + hi.String()
+}
+
+// PlantSlotIsItsFirstUse has a slot read back hold what its first use does (TestASlotReadBackHoldsAllItsUses).
+var PlantSlotIsItsFirstUse bool
 
 // slotLeafOf reads a slot leaf's primitive name, `n~k~get` or `n~k~set`.
 func slotLeafOf(name string) (string, int, string, bool) {

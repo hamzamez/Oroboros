@@ -635,7 +635,9 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 		}
 		for i := range r.Stmts {
 			for _, v := range r.Stmts[i].Res {
-				a.def[v] = &r.Stmts[i]
+				if r.Stmts[i].isTerm() {
+					a.def[v] = &r.Stmts[i]
+				}
 			}
 		}
 	})

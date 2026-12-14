@@ -157,7 +157,10 @@ func newProver(tg *emit.Target, f *Func) *prover {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			for k, v := range s.Res {
-				x.def[v], x.pos[v], x.home[v], x.nth[v] = s, i, r, k
+				x.pos[v], x.home[v], x.nth[v] = i, r, k
+				if s.isTerm() {
+					x.def[v] = s
+				}
 				if s.Op == OTabulate {
 					x.rules = append(x.rules, v)
 				}

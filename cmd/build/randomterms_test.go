@@ -58,7 +58,7 @@ func termsProgram(seeds []int64) (src string, want []string) {
 // double word, the fused products, and LLVM's shifts, poison past the width, each chosen by proof. ORO_SEED repeats a run, ORO_SEEDS
 // is its length.
 func TestRandomTermsAnswerOnGoAndWindows(t *testing.T) {
-	fresh, count := rand.Int63n(1<<40), int64(16)
+	fresh, count := rand.Int63n(1<<40), int64(72)
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}

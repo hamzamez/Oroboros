@@ -251,6 +251,22 @@ func TestAnInvariantIsNotItsOwnEntry(t *testing.T) {
 	logicPlanted(t, &ir.PlantClaimEnds, "with what it assumes known before it is claimed", src("i == n", "t[n] + x"), "")
 }
 
+// A WRAPPED OPERATION IS NOT ITS TERM (ir/names.go, isTerm): one product read mod 2^40, by its low word, and mod 890181671, whole. The first is in a word, and for the prover both were a · b, so the second was proven to be: a wrong answer of 2026-12-14 alone, found by random terms (modes-2026-12-14).
+func TestAWrappedOperationIsNotItsTerm(t *testing.T) {
+	const src = "export fn f(a ∈ 0..4294967295, b ∈ 0..1099511627776) (Int) { (a * b) mod 1099511627776 + (a * b) mod 890181671 }"
+	const oneWord = "(v0 * v1) % 890181671"
+	out, err := genGo(t, src)
+	if err != nil || strings.Contains(out, oneWord) || !strings.Contains(out, "bits.Mul64") {
+		t.Errorf("the product's remainder is of the whole product: %v\n%s", err, out)
+	}
+	ir.PlantWrapIsItsTerm = true
+	out, err = genGo(t, src)
+	ir.PlantWrapIsItsTerm = false
+	if err != nil || !strings.Contains(out, oneWord) {
+		t.Errorf("with the wrapped product taken for the term, the remainder is of its low word: %v\n%s", err, out)
+	}
+}
+
 // AN `Int` RESULT BETWEEN THE TWO WORDS IS AN INTEGER as one past both is (ir/exact.go, ir/big.go): refused on windows where an operation made it, and on every target where a loop did.
 func TestAnIntResultBetweenTheWords(t *testing.T) {
 	const op, loop = "export fn f(a ∈ 0..2^63-1, c ∈ 1..2^40) (Int) { a + c }", "export fn f(a ∈ 0..2^63-1, n ∈ 0..9) (Int) { loop i = 0, s = a { i >= n -> s; else -> again(i + 1, (s + a) mod 2^64) } }"

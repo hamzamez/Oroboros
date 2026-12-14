@@ -509,6 +509,9 @@ type intervals struct {
 	// cur is the region being evaluated, and cmps the comparisons assumed in each (propagate.go)
 	cur  *Region
 	cmps map[*Region][]assumedCmp
+	// frame is the region being evaluated with what leaving it takes back, and made is where each value is made (holds.go)
+	frame *frame
+	made  map[V]place
 	// roots and written are what hosts write, by buffer (newbuf.go)
 	roots   func(V) V
 	written map[V]iv
@@ -608,8 +611,21 @@ func analyseTrips(tg *emit.Target, f *Func) ([]fact, map[*Stmt]*big.Int) {
 func newIntervals(tg *emit.Target, f *Func) *intervals {
 	a := &intervals{tg: tg, f: f, maxLen: tg.Word.Hi, fs: make([]fact, f.NV()), def: map[V]*Stmt{}, piOf: names{},
 		halts: map[*Stmt]bool{}, trips: map[*Stmt]*big.Int{}}
+	a.made = map[V]place{}
+	for _, v := range f.Params {
+		a.made[v] = place{f.Body, -1}
+	}
 	f.Walk(func(r *Region) {
+		for _, v := range r.Params {
+			a.made[v] = place{r, -1}
+		}
+		for i := range r.Stmts {
+			for _, v := range r.Stmts[i].Res {
+				a.made[v] = place{r, i}
+			}
+		}
 		for _, pi := range r.Pis {
+			a.made[pi.V] = place{r, -1}
 			a.piOf[pi.V] = pi.Of
 			if a.piRel == nil {
 				a.piRel = map[V]Pi{}
@@ -924,16 +940,20 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 			return nil, false
 		}
 	}
-	defer a.restore(saved)
+	fr := &frame{r: r, saved: saved, out: a.frame}
+	a.frame = fr
+	defer func() { a.frame = fr.out; a.restore(fr.saved) }()
 	outer := a.cur
 	a.cur = r
 	// THE COMPARISONS ASSUMED IN THIS PASS ALONE: a loop's body is evaluated once a round, and a comparison of the last round reads
 	// terms whose facts are that round's until this one reaches them (propagate.go)
 	delete(a.cmps, r)
 	for i := range r.Stmts {
+		fr.at = i
 		a.stmt(&r.Stmts[i])
 		a.cur = r
 	}
+	fr.at = len(r.Stmts)
 	a.cur = outer
 	switch r.T {
 	case TYield:
@@ -1960,8 +1980,8 @@ func (a *intervals) loop(s *Stmt) {
 // assume is the abstract semantics of `assume c` (Theorem E's reasoning):
 // every execution past it satisfies c, so each conjunct comparing a value, or
 // a table's length, with another value narrows that value's fact. An `assume`
-// sits at the function's entry and values are immutable, so the narrowed fact
-// holds wherever the value is used.
+// sits at the function's entry, in an arm or at a loop's head, and what it
+// narrows holds past it there: elsewhere only as learn says (holds.go).
 func (a *intervals) assume(c V) { a.assumeAs(c, true) }
 
 // assumeAs is `assume` of c having the value holds. A conjunction's shape is
@@ -2000,8 +2020,7 @@ func (a *intervals) assumeAs(c V, holds bool) {
 }
 
 // assumeDiff records x rel y as x − y ∈ diffOf(rel), met with what is known.
-// An `assume` sits at the function's entry and values are immutable, so, as
-// for narrowAssumed, the difference holds wherever the two values are used.
+// As narrowAssumed's, the difference holds where the assumption does (holds.go).
 // Bloch's midpoint, `lo + (hi - lo) / 2` under `where lo <= hi`, is
 // hi − lo ∈ [0, 2⁶⁴ − 1] this way, inside the unsigned word, where the
 // intervals alone give [−2⁶⁴ + 1, 2⁶⁴ − 1], inside no word.
@@ -2014,9 +2033,9 @@ func (a *intervals) assumeDiff(x, y V, rel string) {
 	}
 	k := [2]V{a.pl(x), a.pl(y)}
 	if old, ok := a.assumed[k]; ok {
-		a.assumed[k] = meetIV(old, diffOf(rel))
+		a.learnDiff(k, meetIV(old, diffOf(rel)))
 	} else {
-		a.assumed[k] = diffOf(rel)
+		a.learnDiff(k, diffOf(rel))
 	}
 }
 
@@ -2058,8 +2077,9 @@ func (a *intervals) narrowAssumed(x V, rel string, o iv) {
 		// renamed on an arm, of one length (below), so a `where` on len(t)
 		// bounds the length every later use of the table reads.
 		for t, seen := d.Args[0], 0; seen < 64; seen++ {
-			if a.fs[t].hasLn {
-				a.fs[t].ln = narrowIV(a.fs[t].ln, rel, o)
+			if f := a.fs[t]; f.hasLn {
+				f.ln = narrowIV(f.ln, rel, o)
+				a.learn(t, f)
 			}
 			src, ok := a.piOf[t]
 			if !ok {
@@ -2067,10 +2087,10 @@ func (a *intervals) narrowAssumed(x V, rel string, o iv) {
 			}
 			t = src
 		}
-		a.fs[x].v = narrowIV(a.fs[x].v, rel, o)
+		a.learnV(x, narrowIV(a.fs[x].v, rel, o))
 		return
 	}
-	a.fs[x].v = narrowIV(a.fs[x].v, rel, o)
+	a.learnV(x, narrowIV(a.fs[x].v, rel, o))
 	// A QUOTIENT'S OPERAND, by the preimage. y >> k = ⌊y / 2^k⌋ is monotone on ℤ, so y >> k ∈ [l, h] iff
 	// y ∈ [l·2^k, h·2^k + 2^k − 1]; and y / c, c ≥ 1, truncates toward 0, monotone too, its preimage of [l, h] the same
 	// but at a negative h, whose top is h·c, and at a non-positive l, whose bottom is l·c − (c − 1). An end at infinity
@@ -3396,7 +3416,7 @@ func (a *intervals) exitsNarrow(r *Region, contRecv, yieldRecv []iv) {
 		a.exitsNarrow(r.Else, contRecv, yieldRecv)
 	}
 	for j, x := range r.Args {
-		if j < len(recv) && defined[x] {
+		if j < len(recv) && defined[x] && a.comesTo(r, a.made[x].at+1, len(r.Stmts)) {
 			a.fs[x].v = meetIV(a.fs[x].v, recv[j])
 		}
 	}

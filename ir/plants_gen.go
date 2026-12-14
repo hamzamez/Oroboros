@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 490 planted faults, registered so that a memo can key on the active ones.
+// 494 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -28,6 +28,8 @@ func init() {
 		"PlantAscriptionOpaque":             &PlantAscriptionOpaque,
 		"PlantAssumedDiffUnnegated":         &PlantAssumedDiffUnnegated,
 		"PlantAssumedOneAtATime":            &PlantAssumedOneAtATime,
+		"PlantAssumptionLeftEarly":          &PlantAssumptionLeftEarly,
+		"PlantAssumptionStays":              &PlantAssumptionStays,
 		"PlantBigNoInteger":                 &PlantBigNoInteger,
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
@@ -134,6 +136,7 @@ func init() {
 		"PlantEquationUnmultiplied":         &PlantEquationUnmultiplied,
 		"PlantEveryClaimAsked":              &PlantEveryClaimAsked,
 		"PlantEveryLoopSearched":            &PlantEveryLoopSearched,
+		"PlantEveryStatementEnds":           &PlantEveryStatementEnds,
 		"PlantExactDemandOff":               &PlantExactDemandOff,
 		"PlantExpansionRedecided":           &PlantExpansionRedecided,
 		"PlantFactoredCallsOwed":            &PlantFactoredCallsOwed,
@@ -428,6 +431,7 @@ func init() {
 		"PlantStringUnescaped":              &PlantStringUnescaped,
 		"PlantStructCellArmsUnread":         &PlantStructCellArmsUnread,
 		"PlantSymbolNoCodomain":             &PlantSymbolNoCodomain,
+		"PlantTableAnywhere":                &PlantTableAnywhere,
 		"PlantTableEndsUnread":              &PlantTableEndsUnread,
 		"PlantTableEntriesUnread":           &PlantTableEntriesUnread,
 		"PlantTableFieldWide":               &PlantTableFieldWide,

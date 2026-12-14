@@ -206,10 +206,11 @@ func (x *prover) indices(rs []*read, syms []sym, seen map[string]bool) []presbur
 	return out
 }
 
-// defined is what a read's table says of it.
+// defined is what a read's table says of it, each thing where the table was made (where).
 func (q *query) defined(r *read) {
 	x := q.x
 	v := presburger.Var(r.name)
+	say := func(f *presburger.Formula) { q.where(x.home[r.t], f) }
 	for _, c := range x.tabs[r.t] {
 		if !c.dead && !q.off[c] {
 			if c.row != nil {
@@ -217,7 +218,7 @@ func (q *query) defined(r *read) {
 				continue
 			}
 			x.assumes(c)
-			q.add(c.of(r.i, v, x.length(r.t), nil))
+			say(c.of(r.i, v, x.length(r.t), nil))
 		}
 	}
 	s := x.def[r.t]
@@ -234,14 +235,14 @@ func (q *query) defined(r *read) {
 		d := r.i.Add(j, -1)
 		if n, ok := number(d); ok {
 			if n.Sign() == 0 {
-				q.add(eq(x.lin(s.Args[2])))
+				say(eq(x.lin(s.Args[2])))
 			} else {
-				q.add(eq(x.read(s.Args[0], r.i)))
+				say(eq(x.read(s.Args[0], r.i)))
 			}
 			return
 		}
 		at := presburger.EqF(d)
-		q.add(presburger.Or(presburger.And(at, eq(x.lin(s.Args[2]))), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i)))))
+		say(presburger.Or(presburger.And(at, eq(x.lin(s.Args[2]))), presburger.And(presburger.Not(at), eq(x.read(s.Args[0], r.i)))))
 	case OTabulate:
 		b := s.Sub[0]
 		if b.T != TYield || len(b.Args) != 1 || !isZ(x.f.Types[b.Args[0]]) {
@@ -249,10 +250,10 @@ func (q *query) defined(r *read) {
 		}
 		if l, ok := x.instance(x.lin(b.Args[0]), b, r.i); ok {
 			out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(x.lin(s.Args[0]), -1)))
-			q.add(presburger.Or(out, eq(l)))
+			say(presburger.Or(out, eq(l)))
 		}
 	case ONew, OZero:
-		q.add(eq(presburger.Const(0)))
+		say(eq(presburger.Const(0)))
 	case OArray:
 		if len(s.Args) == 0 || len(s.Args) > 32 || !isZ(x.f.Types[s.Args[0]]) {
 			return
@@ -262,7 +263,7 @@ func (q *query) defined(r *read) {
 			ds = append(ds, presburger.And(presburger.EqF(r.i.Add(presburger.Const(int64(k)), -1)), eq(x.lin(a))))
 		}
 		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(presburger.Const(int64(len(s.Args))), -1)))
-		q.add(presburger.Or(append(ds, out)...))
+		say(presburger.Or(append(ds, out)...))
 	case OGlobal:
 		// a table of constants as static data reads as the `array` of its constants does (consttables-research)
 		xs, ok := GlobalInts(s)
@@ -274,7 +275,7 @@ func (q *query) defined(r *read) {
 			ds = append(ds, presburger.And(presburger.EqF(r.i.Add(presburger.Const(int64(k)), -1)), eq(presburger.Const(c))))
 		}
 		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(presburger.Const(int64(len(xs))), -1)))
-		q.add(presburger.Or(append(ds, out)...))
+		say(presburger.Or(append(ds, out)...))
 	case OIf, OLoop:
 		if q.withinLoop(s) { // a loop's exit is not read inside its body (withinLoop)
 			return
@@ -285,7 +286,7 @@ func (q *query) defined(r *read) {
 			p := presburger.Prop(exitName(s, n))
 			n++
 			if k := x.nth[r.t]; k < len(e.Args) {
-				q.add(presburger.Or(presburger.Not(p), eq(x.read(e.Args[k], r.i))))
+				say(presburger.Or(presburger.Not(p), eq(x.read(e.Args[k], r.i))))
 			}
 		})
 	}
@@ -296,19 +297,31 @@ func (q *query) defined(r *read) {
 // Taken as one, `t = if q > 5 { … loop … i < q … } else { … }; assert t[0] < 0 || q > 0` was accepted, and a division by the q it was not true of, from 2026-12-01 (reached-2026-12-14).
 func (q *query) joined(s *Stmt) {
 	f := q.x.joined(s, q.depth)
-	if c := q.reached(s); c != nil && !PlantJoinAnywhere {
+	if PlantJoinAnywhere {
+		q.add(f)
+		return
+	}
+	if c := q.reached(q.x.home[s.Res[0]]); c != nil {
 		f = presburger.Or(presburger.Not(c), f)
 	}
 	q.add(f)
 }
 
-// PlantJoinAnywhere takes what a statement ended with as known whether it was come to or not (TestALoopNotComeToSaysNothing).
-var PlantJoinAnywhere bool
+// where adds f, which is known at region r, and so only if r was come to. EVERYTHING SAID OF A TABLE, A CHOICE OR A LOOP GOES THROUGH HERE, with the region that made it: a value has its own (pvar.home), and one whose region is not on the way says nothing. A table had none, and what the loop of an arm
+// not taken had kept of its table's elements was known of them anywhere: they are no one's elements there, and two things said of them that no table can be, one more than 5 and less than a length, made anything true (holds-2026-12-14).
+func (q *query) where(r *Region, f *presburger.Formula) {
+	if c := q.reached(r); c != nil && !PlantTableAnywhere {
+		f = presburger.Or(presburger.Not(c), f)
+	}
+	q.add(f)
+}
 
-// reached is that s was come to, nil where it is on the way: for one inside a choice or a loop, that it was left by an exit that s is on the way to, and that it was itself come to.
-func (q *query) reached(s *Stmt) *presburger.Formula {
+// PlantJoinAnywhere takes what a statement ended with as known whether it was come to or not (TestALoopNotComeToSaysNothing). PlantTableAnywhere, what a table holds (TestATableNotMadeSaysNothing).
+var PlantJoinAnywhere, PlantTableAnywhere bool
+
+// reached is that region r was come to, nil where it is on the way: for an arm or a body, that its statement was left by an exit that is in it, and was itself come to.
+func (q *query) reached(r *Region) *presburger.Formula {
 	x := q.x
-	r := x.home[s.Res[0]]
 	if _, on := q.way[r]; on || r == nil {
 		return nil
 	}
@@ -326,28 +339,26 @@ func (q *query) reached(s *Stmt) *presburger.Formula {
 		in = g.in
 	}
 	of := x.up[in].s
+	if of.Op != OIf && of.Op != OLoop || len(of.Res) == 0 {
+		return presburger.Or()
+	}
 	var ways []*presburger.Formula
 	n := 0
-	if of.Op == OIf || of.Op == OLoop {
-		x.exits(of, func(e *Region, _ *Region) {
-			p := presburger.Prop(exitName(of, n))
-			n++
-			for at := e; at != nil; at = x.up[at].in {
-				if at == r {
-					ways = append(ways, p)
-					break
-				}
-				if at == in {
-					break
-				}
+	x.exits(of, func(e *Region, _ *Region) {
+		p := presburger.Prop(exitName(of, n))
+		n++
+		for at := e; at != nil; at = x.up[at].in {
+			if at == r {
+				ways = append(ways, p)
+				break
 			}
-		})
-	}
+			if at == in {
+				break
+			}
+		}
+	})
 	c := presburger.Or(ways...)
-	if len(of.Res) == 0 {
-		return c
-	}
-	if outer := q.reached(of); outer != nil {
+	if outer := q.reached(x.up[in].in); outer != nil {
 		c = presburger.And(c, outer)
 	}
 	return c

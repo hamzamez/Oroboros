@@ -25,7 +25,7 @@ entry:
   %.s4 = alloca i64
   %.s17 = alloca i64
   %.s21 = alloca i1
-  %v0 = call ptr @"partitions~9672ca0edb"()
+  %v0 = call ptr @"partitions~96c25f7022"()
   store i64 1, ptr %.s4
   br label %.head2
 .head2:
@@ -23044,7 +23044,7 @@ entry:
   ret ptr %v460
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"partitions~9672ca0edb"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"partitions~96c25f7022"() #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr

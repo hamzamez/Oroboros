@@ -14,8 +14,7 @@ package ir
 // contains them, and the sequence decreases, so it ends (bounded here at four rounds).
 //
 // The comparisons propagated together are those assumed in one region, in the pass of it being evaluated: each holds of the values
-// it reads wherever they are read (narrowAssumed's premise: an assumption sits where its values are made, and they are
-// immutable), and its terms' facts are this pass's. Kept from a loop's earlier round, a comparison read its terms' facts of that
+// it reads past the assumption, in that region (holds.go says what is kept of it outside), and its terms' facts are this pass's. Kept from a loop's earlier round, a comparison read its terms' facts of that
 // round, and the binary search's lo, hi and m stayed at their first state, the loop's result [3, 3] for every search.
 
 // assumedCmp is a comparison assumed to hold: x rel y.
@@ -70,7 +69,7 @@ func (a *intervals) forward(v V, depth int) iv {
 	}
 	cur := a.fs[v].v
 	d := a.def[v]
-	if depth <= 0 || d == nil || len(d.Res) != 1 || d.Name != "" || d.Mode != MExact && d.Mode != MNone {
+	if depth <= 0 || d == nil || len(d.Res) != 1 || d.Name != "" || d.Mode != MExact && d.Mode != MNone && d.Mode != MTrap {
 		return cur
 	}
 	var got iv
@@ -92,7 +91,7 @@ func (a *intervals) forward(v V, depth int) iv {
 	if m.bot {
 		return cur // the assumption makes this point unreachable: left to the decision, which reads its guards
 	}
-	a.fs[v].v = m
+	a.learnV(v, m)
 	return m
 }
 
@@ -110,13 +109,13 @@ func (a *intervals) revise(v V, z iv, depth int) bool {
 	}
 	changed := m != cur
 	if changed {
-		a.fs[v].v = m
+		a.learnV(v, m)
 		if src, ok := a.piOf[v]; ok {
 			a.revise(src, m, depth)
 		}
 	}
 	d := a.def[v]
-	if d == nil || len(d.Res) != 1 || d.Name != "" || d.Mode != MExact && d.Mode != MNone {
+	if d == nil || len(d.Res) != 1 || d.Name != "" || d.Mode != MExact && d.Mode != MNone && d.Mode != MTrap {
 		return changed
 	}
 	arg := func(i int) iv { return a.fs[d.Args[i]].v }

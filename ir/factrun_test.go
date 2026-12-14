@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"oroboros/emit"
+	"oroboros/internal/randclaim"
 	"oroboros/presburger"
 )
 
@@ -160,6 +161,7 @@ func (e *evalAt) formula(f *presburger.Formula) fact3 {
 // factRuns is what running a function's facts came to.
 type factRuns struct {
 	runs, points, said, silent int
+	inside                     int // runs whose every value was asked of its interval fact
 	bad                        []string
 	ends                       map[string]int // how runs that did not end did not
 }
@@ -182,13 +184,15 @@ func runFacts(t *testing.T, path, target string, n int, seed int64) (out factRun
 	rnd := rand.New(rand.NewSource(seed))
 	was := ProveHook
 	ProveHook = func(tg *emit.Target, f *Func) {
-		for k := 0; k < n && (k == 0 || len(f.Params) > 0); k++ {
+		// THE INTERVALS' FACTS ARE ASKED AS THE PROVER'S ARE (holds-2026-12-14): a value outside its own is a wrong answer with no claim in it, an operation taken for one that fits
+		facts := analyse(tg, f)
+		for k, by := 0, time.Now().Add(4*time.Second); k < n && (k == 0 || len(f.Params) > 0) && time.Now().Before(by); k++ {
 			args, ok := randomArgs(rnd, f)
 			if !ok {
 				out.ends[f.Name+": a parameter of a kind not made"]++
 				return
 			}
-			e := runFactsOnce(f, args, func(s *Stmt, env []cval) {
+			off, e := runFactsOnce(f, facts, args, func(s *Stmt, env []cval) {
 				// and the claim itself, by its own words and not the prover's: two values under one name are an equation no formula states
 				if propAt(s.Claim.P, s.Args, env, nil) == isFalse && len(out.bad) < 20 {
 					out.bad = append(out.bad, fmt.Sprintf("%s: with %s the claim %q is false, and proven", f.Name, argsText(args), s.Claim.What))
@@ -215,6 +219,10 @@ func runFacts(t *testing.T, path, target string, n int, seed int64) (out factRun
 			})
 			if e == nil {
 				out.runs++
+				out.inside++
+				if off != nil && len(out.bad) < 20 {
+					out.bad = append(out.bad, fmt.Sprintf("%s: with %s the value %v", f.Name, argsText(args), off))
+				}
 			} else {
 				out.ends[f.Name+": "+e.Error()]++
 				// A PARTIAL OPERATION'S CLAIM IS ITS DOMAIN: run outside it, the claim was false, or was never made
@@ -235,8 +243,8 @@ var CompileWhole func(path, target string) error
 var errOutside = errors.New("outside the function's `where`")
 
 // runFactsOnce runs f, asking see at each statement that owes a claim; a run that breaks what f assumes is none.
-func runFactsOnce(f *Func, args []cval, see func(s *Stmt, env []cval)) (err error) {
-	in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, versions: true}
+func runFactsOnce(f *Func, facts []fact, args []cval, see func(s *Stmt, env []cval)) (off, err error) {
+	in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, versions: true, facts: facts}
 	for i, p := range f.Params {
 		in.bind(p, args[i])
 	}
@@ -262,7 +270,7 @@ func runFactsOnce(f *Func, args []cval, see func(s *Stmt, env []cval)) (err erro
 		}
 	}()
 	in.region(f.Body)
-	return nil
+	return in.off, nil
 }
 
 // propAt is a formula's truth at a run. A quantifier's variable is tried over the indices of what a run holds, where its domain is inside them.
@@ -523,6 +531,8 @@ func TestRunningTheFactsFindsAFalseOne(t *testing.T) {
 	}{
 		{"an invariant of what is made after its loop", &PlantHeadedOfLater, made},
 		{"a choice's range said of every index", &PlantChoiceBoundsEverywhere, rule("if k > 2000 { (if k == 6 { i } else { 0 + i }) } else { 3 - n }", "h[0] < h[1]")},
+		{"an assumption of an arm's loop everywhere", &PlantAssumptionStays,
+			"export fn f(p ∈ 0..9999) (Int) {\n    y = if p / 2 >= 500 { 1 } else { loop i = 0 invariant p / 2 < 500 { i >= 3 -> i; else -> again(i + 1) } }\n    assert y >= 0\n    p * p + y\n}"},
 		{"two elements of a rule are one", &PlantPlacelessIsConstant, rule("if a[i] > 5 { 1 } else { 0 }", "h[0] == h[1]")},
 	} {
 		f := filepath.Join(t.TempDir(), "p.oro")
@@ -536,6 +546,48 @@ func TestRunningTheFactsFindsAFalseOne(t *testing.T) {
 		if len(o.bad) == 0 {
 			t.Errorf("%s: running the facts finds none false (%d said, %d not): %v", c.what, o.said, o.silent, err)
 		}
+	}
+}
+
+// EVERY VALUE IS INSIDE WHAT IS KNOWN OF IT, in programs drawn at random whose arms' loops assume what their arm showed (holds-2026-12-14): a false claim has to lean on a false fact to find it, and a run does not.
+func TestEveryValueIsInsideItsFact(t *testing.T) {
+	n, from := 40, rand.Int63()
+	if v, _ := strconv.Atoi(os.Getenv("ORO_FACTS")); v > 0 {
+		n = v
+	}
+	ran := func(from int64, n int) (runs int, bad []string) {
+		for s := from; s < from+int64(n); s++ {
+			f, src := filepath.Join(t.TempDir(), "p.oro"), randclaim.Ran(s)
+			if err := os.WriteFile(f, []byte(src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			o, err := runFacts(t, f, "go", 40, s)
+			if err != nil {
+				continue // an invariant that its arm's condition does not show the prover
+			}
+			runs += o.runs
+			for _, b := range o.bad {
+				bad = append(bad, fmt.Sprintf("seed %d: %s\n%s", s, b, src))
+			}
+		}
+		return
+	}
+	runs, bad := ran(from, n)
+	if runs < 10*n {
+		t.Errorf("%d programs had %d runs: the test sees nothing", n, runs)
+	}
+	for i, b := range bad {
+		if i < 5 {
+			t.Error(b)
+		}
+	}
+	t.Logf("%d programs, %d runs", n, runs)
+	PlantAssumptionStays = true
+	_, bad = ran(1, 120)
+	PlantAssumptionStays = false
+	t.Logf("what an arm's loop assumes left everywhere: %d values outside their facts in 120 programs", len(bad))
+	if len(bad) == 0 {
+		t.Error("an assumption known everywhere is not found by running 120 programs")
 	}
 }
 

@@ -30,7 +30,7 @@ declare void @llvm.trap()
 @.str.6 = private unnamed_addr constant { i64, [50 x i8] } { i64 49, [50 x i8] c"os.text_of: the repair left an ill-formed subpart\00" }, align 8
 @.str.7 = private unnamed_addr constant { i64, [1 x i8] } { i64 0, [1 x i8] c"\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"count~559bcf6511"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"count~aac32d21a6"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca i64
   %.s18 = alloca i64
@@ -784,7 +784,7 @@ entry:
   %v45 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   ret ptr @.str.1
 .else24:
-  %v48 = call ptr @"count~559bcf6511"(ptr %v28)
+  %v48 = call ptr @"count~aac32d21a6"(ptr %v28)
   %v49 = call ptr @"report~24d9d35c5e"(ptr %v48)
   ret ptr %v49
 .else21:

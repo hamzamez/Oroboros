@@ -158,7 +158,7 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,110 of the 3,041 names of 88 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), and random claims that are false,
-  which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run).
+  which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
 - **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 25.3 : 1 in the latest. The largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
 
 ## The compiler
@@ -402,7 +402,7 @@ Each has bitten more than once; the instances are in the results named.
 - **An empty case read as "everything"**: an interface with no names showed every name (ADR 0078); a
   `where` over an unbound name was assumed at an entry point (defects-2026-10-26).
 - **A comment stating what code does is not a review of whether it should**; a rule's comment can state
-  a premise that is no longer true (`WiderThanWord`, claimset-2026-10-26). Only a planted fault shows
+  a premise that is no longer true (`WiderThanWord`, claimset-2026-10-26; "an assume sits at the function's entry", holds-2026-12-14). Only a planted fault shows
   whether a rule's conclusions are true.
 - **A context keyed by name is captured by the name alone**, and `Body()` and `openFresh` rebuild terms:
   a map keyed by a term pointer answers about a copy (bufio-2026-10-01, localtab-2026-10-14).

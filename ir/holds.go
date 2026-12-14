@@ -1,0 +1,135 @@
+package ir
+
+// A FACT HOLDS WHERE ITS DERIVATION DOES (ADR 0239, holds-2026-12-14). a.fs has one fact for a value, read wherever the value is in scope, by the evaluation, the decision, the prover and the choice of a representation. An assumption holds past its point: of the runs that come to it.
+// So what it narrows of a value v stays only where every run that makes v comes to it, nothing between them that may not come to its end, or not at all; and else is taken back when the region it holds in is left, as an arm's guard is (back, restore).
+//
+// It stayed always, "an assumption sits at the function's entry", which was so when a `where` was the only one. An invariant is one at its loop's head, in an arm or not: past `if p / 2 >= 500 { 1 } else { loop … invariant p / 2 < 500 … }` p was below 1000 in both arms and after, and p · p · 4 of a p up to 2^40 was a word's.
+
+// place is where a value is made: region r, by its statement at, or at its head (-1).
+type place struct {
+	r  *Region
+	at int
+}
+
+// frame is a region being evaluated: its statement, what leaving it takes back, and up to which statement it is known to come to its end.
+type frame struct {
+	r     *Region
+	at    int
+	saved []savedFact
+	out   *frame
+	seen  int // the statements before it are looked at
+	stop  int // one past the last of them that may not come to its end
+}
+
+// until is the region on leaving which what is learned here of the values vs is to be taken back: nil where it holds wherever they are read, every run that makes the last of them coming here.
+//
+// A LOOP'S HEAD IS COME TO WHERE THE LOOP IS, once at least, so what is assumed there holds from the loop on, of the region the loop is in; an arm is not, nor a table's rule. A loop's variables are narrowed by what is known of them in a round, and each round's facts have the first head's values among them, for which the assumption is true:
+// so is what it says of a value from outside.
+func (a *intervals) until(vs ...V) *frame {
+	fr := a.frame
+	for {
+		for ; fr.seen < fr.at; fr.seen++ {
+			if !a.ends(&fr.r.Stmts[fr.seen]) {
+				fr.stop = fr.seen + 1
+			}
+		}
+		made := false
+		for _, v := range vs {
+			if p, ok := a.made[v]; ok && p.r == fr.r {
+				if made = true; p.at+1 >= fr.stop { // made by the one that may not end, v is made where it does
+					return nil
+				}
+			}
+		}
+		if made || fr.stop > 0 || fr.out == nil || PlantAssumptionLeftEarly {
+			return fr
+		}
+		if fr.out.at >= len(fr.out.r.Stmts) {
+			return fr
+		}
+		if s := &fr.out.r.Stmts[fr.out.at]; s.Op != OLoop || s.Sub[0] != fr.r {
+			return fr
+		}
+		fr = fr.out
+	}
+}
+
+// PlantAssumptionLeftEarly takes back what a loop's head assumes on leaving the loop (TestAnAssumptionAtALoopsHeadIsOfTheLoop).
+var PlantAssumptionLeftEarly bool
+
+// learn is every write of what an assumption narrows.
+func (a *intervals) learn(v V, f fact) {
+	if a.fs[v] == f {
+		return
+	}
+	if a.frame != nil && !PlantAssumptionStays {
+		if fr := a.until(v); fr != nil {
+			fr.saved = append(fr.saved, savedFact{v: v, f: a.fs[v]})
+		}
+	}
+	a.fs[v] = f
+}
+
+func (a *intervals) learnV(v V, x iv) {
+	f := a.fs[v]
+	f.v = x
+	a.learn(v, f)
+}
+
+// learnDiff is learn of a difference, which is of both its values: read where both are.
+func (a *intervals) learnDiff(k [2]V, x iv) {
+	old, had := a.assumed[k]
+	if had && old == x {
+		return
+	}
+	if a.frame != nil && !PlantAssumptionStays {
+		if fr := a.until(k[0], k[1]); fr != nil {
+			fr.saved = append(fr.saved, savedFact{diff: true, dk: k, dv: old, dhad: had})
+		}
+	}
+	a.assumed[k] = x
+}
+
+// PlantAssumptionStays keeps what an assumption narrows wherever the value is read (TestAnAssumptionHoldsWhereItIs).
+var PlantAssumptionStays bool
+
+// comesTo is whether a run at r's statement from always comes to its statement to.
+func (a *intervals) comesTo(r *Region, from, to int) bool {
+	for i := from; i < to; i++ {
+		if !a.ends(&r.Stmts[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+// ends is whether s always comes to its end: a loop proven to, and a host's pure function. ARITHMETIC ALWAYS DOES, under -checked too: a fact is of the run over ℤ, where no operation traps, and the run on the target is that one up to its first trap, so each value it makes is the other's. The intervals take nothing from a trap, which is what it rests on.
+// An exit or a back edge inside s leaves a loop that is in it.
+func (a *intervals) ends(s *Stmt) bool {
+	if PlantEveryStatementEnds {
+		return true
+	}
+	switch {
+	case s.Op == OLoop && !a.halts[s]:
+		return false
+	case s.Op == OCall:
+		p, ok := a.tg.Prims[s.Name]
+		return ok && p.Pure
+	}
+	for _, r := range s.Sub {
+		if !a.regionEnds(r) {
+			return false
+		}
+	}
+	return true
+}
+
+func (a *intervals) regionEnds(r *Region) bool {
+	if r == nil {
+		return true
+	}
+	return a.comesTo(r, 0, len(r.Stmts)) && a.regionEnds(r.Then) && a.regionEnds(r.Else)
+}
+
+// PlantEveryStatementEnds keeps an assumption's narrowing of a value made before a loop that may not end (TestAnAssumptionHoldsWhereItIs).
+var PlantEveryStatementEnds bool

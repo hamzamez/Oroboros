@@ -140,7 +140,7 @@ func (q *query) specTables(v string) {
 				if PlantSpecFrameWide {
 					past = presburger.And()
 				}
-				q.add(presburger.Or(presburger.Not(past), eq(l)))
+				q.where(x.home[t], presburger.Or(presburger.Not(past), eq(l)))
 			}
 		case OIf, OLoop:
 			if q.withinLoop(d) {
@@ -153,7 +153,7 @@ func (q *query) specTables(v string) {
 				n++
 				if k < len(e.Args) {
 					if l, ok := at(e.Args[k]); ok {
-						q.add(presburger.Or(presburger.Not(p), eq(l)))
+						q.where(x.home[t], presburger.Or(presburger.Not(p), eq(l)))
 					}
 				}
 			})

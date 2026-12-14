@@ -314,15 +314,18 @@ func TestAChangeThatKeepsTheMeaningKeepsTheVerdict(t *testing.T) {
 			asked := n
 			if l.owed == "" {
 				bad, _ = lawFailures(t, k, target, fresh, n)
-			} else if os.Getenv("ORO_LAWS") != "" {
-				bad, _ = lawFailures(t, k, target, 0, n)
-			} else { // the seeds that show it
+			} else { // the seeds that show it, always: a law owed may hold of any number of others
+				asked = 0
+				if os.Getenv("ORO_LAWS") != "" {
+					bad, _ = lawFailures(t, k, target, 0, n)
+					asked = n
+				}
 				for _, s := range lawWitness[l.name] {
 					b, _ := lawFailures(t, k, target, s, 1)
 					if testing.Verbose() {
 						t.Log(b)
 					}
-					bad, asked = append(bad, b...), int64(len(lawWitness[l.name]))
+					bad, asked = append(bad, b...), asked+1
 				}
 			}
 			t.Logf("%-58s %-8s %3d of %d fail", l.name, target, len(bad), asked)

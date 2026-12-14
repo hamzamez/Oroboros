@@ -9800,3 +9800,15 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
 - emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+
+## 2026-12-14 — on 98d6cc06, with uncommitted changes
+
+**Reason:** an assumption holds where it is (holds-2026-12-14): three windows programs name their outlined definitions otherwise, a fact in the typed text each name is a hash of having changed; their code is the same
+
+1156 runs: 820 emitted, 336 refused; 5859 of 5861 integer operations bounded, 1332 of 1450 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`

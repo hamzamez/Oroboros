@@ -45,6 +45,10 @@ type interp struct {
 	host func(name string, args []cval) ([]cval, bool)
 	// versions keeps each version of a buffer, for what a proof says of one after the next is made (factrun_test.go).
 	versions bool
+	// facts, when set, is each value's interval fact, and off the first value found outside its own (factrun_test.go)
+	facts []fact
+	off   error
+	asked map[V]int
 }
 
 var errUnsupported = fmt.Errorf("unsupported")
@@ -83,6 +87,20 @@ func runFunc(f *Func, args []cval) (map[V]*obs, error) {
 func (in *interp) bind(v V, x cval) {
 	in.env[v] = x
 	if in.versions { // a run's own values alone are asked
+		if in.facts != nil && in.off == nil {
+			switch {
+			case x.i != nil && !x.tab:
+				if !member(x.i, in.facts[v].v) {
+					in.off = contained(in.f, in.facts, map[V]*obs{v: {ints: []*big.Int{x.i}}})
+				}
+			case x.tab && in.asked[v] < 4: // a table's elements, and a loop makes one a round
+				if in.asked == nil {
+					in.asked = map[V]int{}
+				}
+				in.asked[v]++
+				in.off = contained(in.f, in.facts, map[V]*obs{v: {lens: []int{len(x.arr)}, elems: x.arr}})
+			}
+		}
 		return
 	}
 	o := in.seen[v]

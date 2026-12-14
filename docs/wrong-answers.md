@@ -5,7 +5,7 @@ Every program that compiled and answered wrongly, every false claim that was pro
 
 | what was lost | among them |
 |---|---|
-| **where a fact holds**: said of every index, of every name, or past the sets it was proven in | the spec past its sets, two elements of a rule, the invariant of what is made later, a choice's range (2026-12-13); a buffer's old length (2026-12-09); a lemma with no end (2026-12-12) |
+| **where a fact holds**: said of every index, of every name, or past the sets it was proven in | the spec past its sets, two elements of a rule, the invariant of what is made later, a choice's range (2026-12-13); a loop, a table and an assumption of the arm not taken (2026-12-14); a buffer's old length (2026-12-09); a lemma with no end (2026-12-12) |
 | **how a value is held**, decided in one place and read in another | the operation in a conditional's arm, the row of a table of tables (2026-12-12); `m / 2^32` (2026-12-13) |
 | **who owns a storage** | the table of words freed while another held them (2026-12-12) |
 | **a claim**, owed and asked of no one | a variant's payload (2026-12-12), an arm's own (2026-12-13), a λ's set, a table's elements (2026-11-25) |
@@ -137,6 +137,8 @@ never divides by zero, since 2026-12-12.
 - **a loop's invariant of what is made after it** fixed (the same), found by false claims drawn at random: a 5 and a 7 proven equal.
 - **what a loop in the arm not taken ended with, believed** fixed ([reached](../gauntlet/results/reached-2026-12-14.md)): `t = if q > 5 { … loop … invariant i < q … } else { … }; assert t[0] < 0 || q > 0` was accepted of a q in 0..9, and the division by it, since 2026-12-01; found by running what the fits of the
 integers' library were proven from.
+- **an assumption known outside its arm** fixed ([holds](../gauntlet/results/holds-2026-12-14.md)), **a wrong answer with no false claim**: `y = if p / 2 >= 500 { 1 } else { loop … invariant p / 2 < 500 … }; p * p * 4 + y` was made in a word for a p up to 2^40, since 2026-12-07; and with it false claims, 13 of 9,000 drawn at random.
+  What a table of the arm not taken holds was known outside it too.
 - **a value given twice by one jump freed twice** fixed ([law](../gauntlet/results/law-2026-12-14.md), [ADR 0240](decisions/0240-a-value-given-and-kept-is-copied.md)): on windows `again(i + 1, b4, b3, b4, b1)` over integers of any size printed its answers and died of a corrupt heap, since
 2026-12-07; found by the first run there of the random programs of big integers. A value used after a loop or a choice had taken it was never freed.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,

@@ -199,6 +199,43 @@ func TestALoopNotComeToSaysNothing(t *testing.T) {
 	logicPlanted(t, &ir.PlantJoinAnywhere, "with a loop's end known anywhere", src("t[0] < 0 || q > 0"), "")
 }
 
+// WHAT A TABLE HOLDS IS KNOWN WHERE IT WAS MADE (ir/content.go, where): the loop of the arm not taken kept its table's elements above 5 and below a length, which no table's are anywhere else, and from the two anything followed (holds-2026-12-14).
+func TestATableNotMadeSaysNothing(t *testing.T) {
+	src := func(claim string) string {
+		return "export fn f(a ∈ Array(0..9), k ∈ 0..9) (Int) where len(a) >= 2 && len(a) <= 50 {\n    n = len(a)\n    t = if k < k { var w := array { 0 : _ ∈ 0..n - 1 }; loop i = 0 invariant k < k { i >= n -> (); else -> { w[i] := 1; again(i + 1) } }; w } else { alloc(array { n : i ∈ 0..n - 1 }) }\n" +
+			"    assert " + claim + "\n    n\n}"
+	}
+	logicAsk(t, []logicCase{
+		{"of a table not made", src("t[0] >= 6"), "does not follow at its point"},
+		{"of the one that was", src("t[0] >= 2"), ""},
+	})
+	logicPlanted(t, &ir.PlantTableAnywhere, "with what a table holds known anywhere", src("t[0] >= 6"), "")
+}
+
+// AN ASSUMPTION HOLDS WHERE IT IS (ir/holds.go): an invariant of a loop in one arm says nothing of the other, nor of what is after. Taken for known everywhere, p was below 1000 and p · p · 4 a word's: an accepted program, with no false claim in it, that answered 1 for 2^40 (holds-2026-12-14).
+func TestAnAssumptionHoldsWhereItIs(t *testing.T) {
+	const squares = "export fn f(p ∈ 0..2^40) (Int) {\n    y = if p / 2 >= 500 { 1 } else { loop i = 0 invariant p / 2 < 500 { i >= 3 -> i; else -> again(i + 1) } }\n    p * p * 4 + y\n}"
+	for _, target := range []string{"go", "windows", "browser"} {
+		if h, err := heldBy(t, target, squares); err != nil || h == inWords {
+			t.Errorf("%s: a square of 2^40 held in words, or refused: %v, %v", target, h, err)
+		}
+	}
+	ir.PlantAssumptionStays = true
+	h, err := heldBy(t, "go", squares)
+	ir.PlantAssumptionStays = false
+	if err != nil || h != inWords {
+		t.Errorf("with an assumption known everywhere, the square is to be a word's: %v, %v", h, err)
+	}
+	src := func(claim string) string {
+		return "export fn f(p ∈ -5..5) (Int) {\n    y = if p / 2 >= 0 { 9 } else { loop i = 0 invariant p / 2 < 0 { i >= 3 -> (); else -> again(i + 1) }; p }\n    assert " + claim + "\n    y\n}"
+	}
+	logicAsk(t, []logicCase{
+		{"past the arm", src("p < 0"), "does not follow at its point"},
+		{"of what the arm gave", src("y == 9 || y < 0"), ""},
+	})
+	logicPlanted(t, &ir.PlantAssumptionStays, "past the arm, with it known everywhere", src("p < 0"), "")
+}
+
 // AN `Int` RESULT BETWEEN THE TWO WORDS IS AN INTEGER as one past both is (ir/exact.go, ir/big.go): refused on windows where an operation made it, and on every target where a loop did.
 func TestAnIntResultBetweenTheWords(t *testing.T) {
 	const op, loop = "export fn f(a ∈ 0..2^63-1, c ∈ 1..2^40) (Int) { a + c }", "export fn f(a ∈ 0..2^63-1, n ∈ 0..9) (Int) { loop i = 0, s = a { i >= n -> s; else -> again(i + 1, (s + a) mod 2^64) } }"

@@ -25,7 +25,7 @@ declare { i8, i64 } @llvm.x86.subborrow.64(i8, i64, i64)
 @.str.4 = private unnamed_addr constant { i64, [47 x i8] } { i64 46, [47 x i8] c"string_of: a scalar's UTF-8 is not valid UTF-8\00" }, align 8
 @.str.5 = private unnamed_addr constant { i64, [55 x i8] } { i64 54, [55 x i8] c"not a numeral: a numeral's table holds its signed size\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"digits~29e12ce944"(i64 range(i64 1, 9007199254740991) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"digits~4bfcaaf994"(i64 range(i64 1, 9007199254740991) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -2464,7 +2464,7 @@ entry:
   %v197 = load i64, ptr %v107
   %v199 = call i64 @"lang.release~ccf0894628"(i64 %v197, ptr %v196, i64 8)
   %v200 = call ptr @"lang.render~f717545a35"(i64 %v0)
-  %v201 = call ptr @"written~651d4b527d"(i64 %v0)
+  %v201 = call ptr @"written~50499e6cc6"(i64 %v0)
   %v202 = getelementptr i8, ptr %v200, i64 0
   %v203 = getelementptr i8, ptr %v201, i64 0
   %v204 = load i64, ptr %v202
@@ -2529,7 +2529,7 @@ entry:
   br i1 %v207, label %.then185, label %.else186
 .then185:
   %v251 = call ptr @"lang.render~f717545a35"(i64 %v2)
-  %v252 = call ptr @"written~651d4b527d"(i64 %v2)
+  %v252 = call ptr @"written~50499e6cc6"(i64 %v2)
   %v253 = getelementptr i8, ptr %v251, i64 0
   %v254 = getelementptr i8, ptr %v252, i64 0
   %v255 = load i64, ptr %v253
@@ -38077,7 +38077,7 @@ entry:
   ret { i64, ptr, i64 } %.r44
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"written~651d4b527d"(i64 range(i64 -9007199254740990, 9007199254740991) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"written~50499e6cc6"(i64 range(i64 -9007199254740990, 9007199254740991) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s14 = alloca ptr
@@ -38085,7 +38085,7 @@ entry:
   br i1 %v2, label %.then2, label %.else3
 .then2:
   %v6 = sub nsw i64 0, %v0
-  %v7 = call ptr @"digits~29e12ce944"(i64 %v6)
+  %v7 = call ptr @"digits~4bfcaaf994"(i64 %v6)
   %v9 = call ptr @"lang.cat~63a3a3fde5"(ptr %v7)
   store ptr %v9, ptr %.s8
   br label %.join4
@@ -38097,7 +38097,7 @@ entry:
   store ptr %v17, ptr %.s14
   br label %.join12
 .else11:
-  %v19 = call ptr @"digits~29e12ce944"(i64 %v0)
+  %v19 = call ptr @"digits~4bfcaaf994"(i64 %v0)
   store ptr %v19, ptr %.s14
   br label %.join12
 .join12:

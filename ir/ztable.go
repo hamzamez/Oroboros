@@ -323,7 +323,7 @@ func (g *bigs) exactDiagonals() (bool, error) {
 	}
 	region(g.f.Body)
 	if any {
-		renameAway(g.f, ren)
+		g.f.rename(ren)
 	}
 	return any, err
 }

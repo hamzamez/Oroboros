@@ -205,7 +205,7 @@ func sinkWord(c *relCtx, f *Func, r *Region, i int) bool {
 			q.Stmts = out
 		}
 	})
-	renameAway(f, ren)
+	f.rename(ren)
 	return true
 }
 

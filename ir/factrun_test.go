@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"oroboros/emit"
 	"oroboros/presburger"
@@ -44,7 +45,7 @@ func (e *evalAt) lin(l presburger.Lin) *big.Int {
 		if v == nil {
 			return nil
 		}
-		out.Add(out, new(big.Int).Mul(presburger.BigOf(c), v))
+		out.Add(out, new(big.Int).Mul(c.Big(), v))
 	}
 	return out
 }
@@ -75,9 +76,9 @@ func (e *evalAt) name(n string) *big.Int {
 		}
 		q, m := new(big.Int), new(big.Int)
 		if d.kind == "f" {
-			q.DivMod(a, presburger.BigOf(d.k), m)
+			q.DivMod(a, d.k.Big(), m)
 		} else {
-			q.QuoRem(a, presburger.BigOf(d.k), m)
+			q.QuoRem(a, d.k.Big(), m)
 		}
 		if n == d.q {
 			return q
@@ -216,6 +217,10 @@ func runFacts(t *testing.T, path, target string, n int, seed int64) (out factRun
 				out.runs++
 			} else {
 				out.ends[f.Name+": "+e.Error()]++
+				// A PARTIAL OPERATION'S CLAIM IS ITS DOMAIN: run outside it, the claim was false, or was never made
+				if o := (outsideDomain{}); errors.As(e, &o) && len(out.bad) < 20 {
+					out.bad = append(out.bad, fmt.Sprintf("%s: with %s it comes to %v, and no claim stopped it", f.Name, argsText(args), e))
+				}
 			}
 		}
 		at = map[*Stmt][]used{}
@@ -532,4 +537,154 @@ func TestRunningTheFactsFindsAFalseOne(t *testing.T) {
 			t.Errorf("%s: running the facts finds none false (%d said, %d not): %v", c.what, o.said, o.silent, err)
 		}
 	}
+}
+
+// A PARTIAL OPERATION NO ONE ASKED ABOUT is found by running it: an index whose claim the evaluator did not make was an accepted program.
+func TestRunningFindsAnOperationNotAsked(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "p.oro")
+	if err := os.WriteFile(f, []byte("export fn f(a ∈ Array(0..9), i ∈ 0..9, k ∈ 1..9) (Int) where len(a) >= 1 { assert i + k >= 1; a[i] }"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runFacts(t, f, "go", 1, 1); err == nil {
+		t.Fatal("an index past its table is accepted")
+	}
+	DomainsUnowed(true)
+	o, err := runFacts(t, f, "go", 200, 1)
+	DomainsUnowed(false)
+	if err != nil || len(o.bad) == 0 {
+		t.Errorf("with the index's claim not made, its run is to say so: %v, %v", err, o.bad)
+	}
+}
+
+// DomainsUnowed plants the evaluator's fault, set by the external test that links it.
+var DomainsUnowed func(on bool)
+
+// WHAT A FIT WAS PROVEN BY IS RUN TOO, and the fit (ir/fit.go). Each step of K(ℕ*) is run on random numerals: an operation proven to be in a word is in it, and each thing its proof took as known is so.
+func TestWhatALibrarysFitTakesIsSo(t *testing.T) {
+	type used struct {
+		x     *prover
+		known []*presburger.Formula
+	}
+	rnd := rand.New(rand.NewSource(time.Now().UnixNano()))
+	for _, tg := range numeralTargets(t) {
+		base := new(big.Int).Add(digitMax(tg).big(), big.NewInt(1))
+		digit := func() *big.Int {
+			switch rnd.Intn(4) {
+			case 0:
+				return big.NewInt(int64(rnd.Intn(3)))
+			case 1:
+				return new(big.Int).Sub(base, big.NewInt(int64(rnd.Intn(3)+1)))
+			}
+			return new(big.Int).Rand(rnd, base)
+		}
+		numeral := func() cval { // its digits, a normal top one, what is past it 0, and the header 2m + s
+			m, spare := rnd.Intn(5), rnd.Intn(3)
+			c := cval{tab: true}
+			for k := 0; k < m; k++ {
+				c.arr = append(c.arr, digit())
+			}
+			if m > 0 && c.arr[m-1].Sign() == 0 {
+				c.arr[m-1] = big.NewInt(1)
+			}
+			for k := 0; k < spare; k++ {
+				c.arr = append(c.arr, new(big.Int))
+			}
+			h := int64(2 * m)
+			if m > 0 && rnd.Intn(2) == 0 {
+				h++
+			}
+			c.arr = append(c.arr, big.NewInt(h))
+			return c
+		}
+		for _, fn := range sampleOf(t, emit.NatSteps()) {
+			at := map[V][]used{}
+			FactsUsed = func(x *prover, p step, known []*presburger.Formula) {
+				for i := p.at - 1; i >= 0; i-- { // the operation the question stands after
+					if s := &p.r.Stmts[i]; s.Op != ORequire {
+						if len(s.Res) == 1 {
+							at[s.Res[0]] = append(at[s.Res[0]], used{x, append([]*presburger.Formula(nil), known...)})
+						}
+						return
+					}
+				}
+			}
+			said, runs, bad := 0, 0, map[string]bool{}
+			FitsAsked = func(tg *emit.Target, f *Func) {
+				a := &intervals{tg: tg}
+				for k := 0; k < 60; k++ {
+					var args []cval
+					for _, p := range f.Params {
+						switch ty := f.Types[p]; {
+						case isTable(ty):
+							args = append(args, numeral())
+						default:
+							w := a.rangeOf(ty)
+							lo, hi := big.NewInt(-1<<63), big.NewInt(1<<62)
+							if !w.nlo {
+								lo = w.lo.big()
+							}
+							if !w.phi {
+								hi = w.hi.big()
+							}
+							if rnd.Intn(2) == 0 && hi.Cmp(big.NewInt(200)) > 0 {
+								hi = big.NewInt(200)
+							}
+							args = append(args, cval{i: new(big.Int).Add(lo, new(big.Int).Rand(rnd, new(big.Int).Add(new(big.Int).Sub(hi, lo), big.NewInt(1))))})
+							if lo.Sign() < 0 && rnd.Intn(2) == 0 {
+								args[len(args)-1] = cval{i: big.NewInt(int64(rnd.Intn(200)))}
+							}
+						}
+					}
+					in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, versions: true}
+					for i, p := range f.Params {
+						in.bind(p, args[i])
+					}
+					in.after = func(s *Stmt, env []cval) {
+						if len(s.Res) != 1 || !s.Lemma && !s.Digit {
+							return
+						}
+						v := env[s.Res[0]].i
+						if w := a.rangeOf(s.Type); s.Lemma && v != nil && (v.Cmp(w.lo.big()) < 0 || v.Cmp(w.hi.big()) > 0) && len(bad) < 6 {
+							bad[fmt.Sprintf("%s %s is %v, and was proven in %s", s.Op, termText(s), v, s.Type)] = true
+						}
+						for _, u := range at[s.Res[0]] {
+							ev := &evalAt{x: u.x, env: env, div: map[string]division{}, in: map[string]bool{}}
+							for _, d := range u.x.divs {
+								ev.div[d.q], ev.div[d.r] = d, d
+							}
+							for _, g := range u.known {
+								switch ev.formula(g) {
+								case isTrue:
+									said++
+								case isFalse:
+									if len(bad) < 6 {
+										bad[fmt.Sprintf("at %s %s, with %s, it is not so that %s", s.Op, termText(s), argsText(args), g)] = true
+									}
+								}
+							}
+						}
+					}
+					func() {
+						defer func() { _ = recover() }()
+						in.region(f.Body)
+						runs++
+					}()
+				}
+				at = map[V][]used{}
+			}
+			_, err := buildNatCallee(tg, fn, "nat."+fn)
+			FactsUsed, FitsAsked = nil, nil
+			t.Logf("%s %s: %d runs, %d facts true (%.60v)", tg.Name, fn, runs, said, err)
+			for b := range bad {
+				t.Errorf("%s, %s: %.700s", tg.Name, fn, b)
+			}
+		}
+	}
+}
+
+func termText(s *Stmt) string {
+	if s.Src != nil {
+		return s.Src.String()
+	}
+	return ""
 }

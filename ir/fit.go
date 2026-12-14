@@ -1,0 +1,224 @@
+package ir
+
+import (
+	"math/big"
+
+	"oroboros/emit"
+)
+
+// A FIT IS A CLAIM (ADR 0239, carried-research §2.1). The decision places an operation in its word by its interval, and an interval knows no relation. The claims' prover does, and was never asked: `assert a - c + b <= 1000
+// && a - c + b >= 0` was proven, and `a - c + b` on the next line refused. So an operation whose interval is in no word is asked of the prover as any claim is, `lo ≤ v ≤ hi` at its place, and what is proven is kept on the
+// operation, its Lemma, where every decision after reads it as a fact of the value.
+//
+// Asked where an interval has failed, so nothing that was accepted pays.
+
+// PlantFitUnasked asks the prover of no operation's fit (TestAFitIsAClaim).
+var PlantFitUnasked bool
+
+// PlantQuestionBelieved has a question taken as known by what is asked after it, as a program's claims are, one of which unproven refuses the program: 10^30 was then in a word (TestAFitIsAClaim).
+var PlantQuestionBelieved bool
+
+// fitsAsked is how many operations of one function are asked.
+const fitsAsked = 24
+
+// AskFits asks of each counted operation of f that its interval leaves in no word whether it is in one, and says how many are. f's claims are decided before.
+func AskFits(tg *emit.Target, f *Func) int {
+	if PlantFitUnasked || len(f.facts) != f.NV() {
+		return 0
+	}
+	s64 := iv{lo: ei(tg.Word.Lo), hi: ei(tg.Word.Hi)}
+	in := func(v iv, w iv) bool { return v.within(w.lo, w.hi) }
+	natural := iv{hi: u64Max}
+	type ask struct {
+		r  *Region
+		i  int
+		ws []iv
+		cs []*Claim
+		// digit says the question is of the quotient of a remainder
+		digit bool
+	}
+	var asks []ask
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op == ORem && len(s.Args) == 2 && len(asks) < fitsAsked && !s.Digit && HasTwoByOne(tg) && digitAsked(tg, f, s) {
+				// its quotient is a digit: 0 ≤ x < d·2⁶⁴ (a quotient's law)
+				asks = append(asks, ask{r: r, i: i, digit: true, cs: []*Claim{{Of: "a fit", What: "a digit", Asked: true, P: All(Cmp("ge", &Expr{K: EArg}, Const(0)),
+					Cmp("lt", &Expr{K: EArg}, Binary(EMul, &Expr{K: EArg, I: 1}, ConstBig(new(big.Int).Add(u64Max.big(), big.NewInt(1))))))}}})
+			}
+			if !countedOp(s) && s.Op != ORem && s.Op != OMod || len(s.Res) != 1 || s.Lemma || len(asks) >= fitsAsked || !isZ(f.Types[s.Res[0]]) {
+				continue
+			}
+			v := f.facts[s.Res[0]].v
+			if v.bot || in(v, s64) || tg.Word.Unsigned && in(v, natural) {
+				continue
+			}
+			// for both words, the signed one first: a natural of it is in the unsigned word too, and any use reads it
+			a := ask{r: r, i: i, ws: []iv{s64}}
+			if !v.nlo && v.lo.sign() >= 0 {
+				a.ws[0].lo = ep{}
+			}
+			if tg.Word.Unsigned { // whatever the interval says of its sign: c − b + (b + c) is 2c
+				a.ws = append(a.ws, natural)
+			}
+			for _, w := range a.ws {
+				a.cs = append(a.cs, &Claim{Of: "a fit", What: "a fit", Asked: true, P: All(
+					Cmp("ge", &Expr{K: EArg}, ConstBig(w.lo.big())), Cmp("le", &Expr{K: EArg}, ConstBig(w.hi.big())))})
+			}
+			asks = append(asks, a)
+		}
+	})
+	if len(asks) == 0 {
+		return 0
+	}
+	// each a statement after its operation, and out again: the facts are the decision's, by the values, which a claim defines none of
+	at := map[*Region]map[int][]*Claim{}
+	of := map[*Claim][]V{}
+	for _, a := range asks {
+		if at[a.r] == nil {
+			at[a.r] = map[int][]*Claim{}
+		}
+		at[a.r][a.i] = append(at[a.r][a.i], a.cs...)
+		for _, c := range a.cs {
+			s := &a.r.Stmts[a.i]
+			if of[c] = []V{s.Res[0]}; a.digit {
+				of[c] = []V{s.Args[0], s.Args[1]}
+			}
+		}
+	}
+	was := map[*Region][]Stmt{}
+	for r, cs := range at {
+		was[r] = r.Stmts
+		var out []Stmt
+		for i, s := range r.Stmts {
+			out = append(out, s)
+			for _, c := range cs[i] {
+				out = append(out, Stmt{Op: ORequire, Claim: c, Args: of[c], Src: s.Src})
+			}
+		}
+		r.Stmts = out
+	}
+	_, open := proveWith(tg, f, nil, true)
+	left := map[*Claim]bool{}
+	for _, s := range open {
+		left[s.Claim] = true
+	}
+	for r, ss := range was {
+		r.Stmts = ss
+	}
+	if FitsAsked != nil {
+		defer func() { FitsAsked(tg, f) }()
+	}
+	n := 0
+	for _, a := range asks {
+		for k, c := range a.cs {
+			if !left[c] {
+				s := &a.r.Stmts[a.i]
+				n++
+				if a.digit {
+					s.Digit = true
+					break
+				}
+				s.Lemma, s.Type = true, rangeText(meetIV(f.facts[s.Res[0]].v, a.ws[k]))
+				break
+			}
+		}
+	}
+	return n
+}
+
+// digitAsked says a remainder is of what no word holds by a positive word, and no lemma says its quotient is a digit.
+func digitAsked(tg *emit.Target, f *Func, s *Stmt) bool {
+	x, d := f.facts[s.Args[0]].v, f.facts[s.Args[1]].v
+	return x.finite() && !x.lo.lt(ep{}) && !x.within(ep{}, u64Max) && d.within(ei(1), u64Max) && !digitQuotient(tg, f, f.facts, s)
+}
+
+// decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
+func decideFits(tg *emit.Target, f *Func, checked bool) *Legality {
+	leg := DecideExpanded(tg, f, checked)
+	if leg.Proven < leg.Ops && AskFits(tg, f) > 0 {
+		leg = Decide(tg, f, checked)
+	}
+	if leg.Proven < leg.Ops && SelectRing(tg, f) > 0 {
+		leg = Decide(tg, f, checked)
+	}
+	return leg
+}
+
+// FitsAsked, when a test sets it, is given a function whose fits are asked, each proven one on its operation (factrun_test.go).
+var FitsAsked func(tg *emit.Target, f *Func)
+
+// rangeText is a finite interval as a set of the IR's types.
+func rangeText(v iv) string { return "int " + v.lo.big().String() + " " + v.hi.big().String() }
+
+// A LIBRARY'S FACTS GO WITH ITS COPY (ADR 0239 item 2). An instance is decided once, under its parameters' sets, and what is proven of it there holds of every copy whose arguments are in those sets, since the proof used nothing
+// else. Decided again at its place it knew less: the intervals of its loop begin again, among the program's. So each operation of it carries its fact.
+
+// carry gives c its parameters' sets, proves what it can of its operations' fits, and leaves on each its fact.
+func (c *Func) carry(tg *emit.Target, sets []string) {
+	if PlantLibraryFactsLeft {
+		return
+	}
+	was := append([]string(nil), c.Types...)
+	for i, p := range c.Params {
+		c.Types[p] = sets[i]
+	}
+	c.facts = nil
+	Decide(tg, c, false)
+	AskFits(tg, c)
+	fs := analyse(tg, c)
+	c.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if len(s.Res) != 1 || !countedOp(s) && s.Op != ORem && s.Op != OMod || s.Type != "" && !s.Lemma {
+				continue
+			}
+			if v := fs[s.Res[0]].v; !v.bot && v.finite() && v.hi.big().BitLen() <= factBits && v.lo.big().BitLen() <= factBits {
+				s.Lemma, s.Type = true, rangeText(v)
+			}
+		}
+	})
+	copy(c.Types, was)
+	c.assumes = sets
+	c.facts = nil
+}
+
+// factBits is the largest end of a fact worth carrying, past the double word's.
+const factBits = 256
+
+// PlantLibraryFactsLeft copies a library's instance without what was proven of it (TestALibrarysFactsGoWithItsCopy).
+var PlantLibraryFactsLeft bool
+
+// holdsAt says args are in the sets c's facts were proven under, by the facts fs of the function it is copied into.
+func (c *Func) holdsAt(tg *emit.Target, f *Func, args []V, fs []fact) bool {
+	a := &intervals{tg: tg}
+	for i, set := range c.assumes {
+		if i >= len(args) {
+			return false
+		}
+		if isTable(set) { // a numeral's, by its type: every digit the library writes is one
+			if f.Types[args[i]] != set && f.Types[args[i]] != "array int" {
+				return false
+			}
+			continue
+		}
+		w := a.rangeOf(set)
+		if v := args[i]; int(v) >= len(fs) || w.nlo || w.phi || !fs[v].v.within(w.lo, w.hi) {
+			return false
+		}
+	}
+	return true
+}
+
+// uncarried is c with no fact carried, for a place that is not in its sets.
+func (c *Func) uncarried() *Func {
+	g := c.Clone()
+	g.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Lemma {
+				s.Lemma, s.Type = false, ""
+			}
+		}
+	})
+	return g
+}

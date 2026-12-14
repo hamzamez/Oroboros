@@ -49,6 +49,11 @@ type interp struct {
 
 var errUnsupported = fmt.Errorf("unsupported")
 
+// outsideDomain is a partial operation run where it has no value, which no program accepted may do.
+type outsideDomain struct{ error }
+
+func outside(f string, as ...any) error { return outsideDomain{fmt.Errorf(f, as...)} }
+
 type exit struct {
 	t    Term
 	args []cval
@@ -174,7 +179,7 @@ func (in *interp) stmt(s *Stmt) {
 	case OShl, OShr:
 		k := a(1).i
 		if k.Sign() < 0 || !k.IsInt64() || k.Int64() > 1<<16 {
-			panic(fmt.Errorf("a shift by %s, outside its `where`", k))
+			panic(outside("a shift by %s", k))
 		}
 		if s.Op == OShl {
 			one(cval{i: new(big.Int).Lsh(a(0).i, uint(k.Int64()))})
@@ -183,12 +188,12 @@ func (in *interp) stmt(s *Stmt) {
 		}
 	case OMod:
 		if a(1).i.Sign() <= 0 {
-			panic(fmt.Errorf("mod by %s, outside its `where`", a(1).i))
+			panic(outside("mod by %s", a(1).i))
 		}
 		one(cval{i: new(big.Int).Mod(a(0).i, a(1).i)})
 	case ODiv, ORem:
 		if a(1).i.Sign() == 0 {
-			panic(fmt.Errorf("division by zero"))
+			panic(outside("a division by 0"))
 		}
 		if s.Op == ODiv {
 			one(cval{i: new(big.Int).Quo(a(0).i, a(1).i)})
@@ -211,7 +216,7 @@ func (in *interp) stmt(s *Stmt) {
 	case OIndex:
 		t, k := a(0), a(1).i
 		if !k.IsInt64() || k.Int64() < 0 || k.Int64() >= int64(len(t.arr)) {
-			panic(fmt.Errorf("index %s out of [0, %d)", k, len(t.arr)))
+			panic(outside("an index %s of a table of %d", k, len(t.arr)))
 		}
 		one(cval{i: t.arr[k.Int64()]})
 	case OLen:
@@ -225,7 +230,7 @@ func (in *interp) stmt(s *Stmt) {
 	case OSet:
 		t, k := a(0), a(1).i
 		if !k.IsInt64() || k.Int64() < 0 || k.Int64() >= int64(len(t.arr)) {
-			panic(fmt.Errorf("store %s out of [0, %d)", k, len(t.arr)))
+			panic(outside("a store at %s of a table of %d", k, len(t.arr)))
 		}
 		if in.versions {
 			if in.steps += len(t.arr) / 8; in.steps > 200000 {
@@ -373,14 +378,14 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 		name := s.Name[3:]
 		if op, ok := bigOp[name]; ok && len(s.Args) == 2 {
 			if (name == "/" || name == "%") && a(1).i.Sign() == 0 {
-				panic(fmt.Errorf("division by zero"))
+				panic(outside("a division by 0"))
 			}
 			return cval{i: op(new(big.Int), a(0).i, a(1).i)}
 		}
 		if n := len(name); n > 1 && name[n-1] == '!' && len(s.Args) == 3 {
 			if op, ok := bigOp[name[:n-1]]; ok {
 				if (name[:n-1] == "/" || name[:n-1] == "%") && a(2).i.Sign() == 0 {
-					panic(fmt.Errorf("division by zero"))
+					panic(outside("a division by 0"))
 				}
 				d := a(0).i
 				op(d, a(1).i, a(2).i)
@@ -392,7 +397,7 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 			return cval{i: new(big.Int).Set(a(0).i)}
 		case "%-small":
 			if a(1).i.Sign() == 0 {
-				panic(fmt.Errorf("division by zero"))
+				panic(outside("a division by 0"))
 			}
 			return cval{i: new(big.Int).Rem(a(0).i, a(1).i)}
 		case "<", "<=", ">", ">=", "=":
@@ -426,7 +431,7 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 		return cval{i: rU(new(big.Int).Mul(a(0).i, a(1).i))}
 	case "u64/", "u64%":
 		if a(1).i.Sign() == 0 {
-			panic(fmt.Errorf("division by zero"))
+			panic(outside("a division by 0"))
 		}
 		if s.Name == "u64/" {
 			return cval{i: new(big.Int).Quo(a(0).i, a(1).i)}

@@ -178,7 +178,7 @@ func TestAnInlinedBranchIsAnIf(t *testing.T) {
 		Types: []string{"int", "int", "int"}, Body: &Region{T: TYield, Args: []V{2}}}
 	ren := map[V]V{}
 	caller.Body.Stmts = inlineInto(caller, nil, callee, []V{1, 0}, []V{2}, ren)
-	renameAway(caller, ren)
+	caller.rename(ren)
 	for _, c := range [][2]int64{{3, 9}, {9, 3}, {5, 5}, {-4, 2}} {
 		got, err := runResult(caller, []cval{intv(c[0]), intv(c[1])})
 		want := c[0]

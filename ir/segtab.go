@@ -461,31 +461,7 @@ func segmentTable(f *Func, born V) bool {
 			q.Stmts = out
 		}
 	})
-	if len(ren) > 0 {
-		to := func(v V) V {
-			for {
-				u, ok := ren[v]
-				if !ok {
-					return v
-				}
-				v = u
-			}
-		}
-		f.Walk(func(q *Region) {
-			for i := range q.Stmts {
-				for j, a := range q.Stmts[i].Args {
-					q.Stmts[i].Args[j] = to(a)
-				}
-			}
-			for j, a := range q.Args {
-				q.Args[j] = to(a)
-			}
-			q.Cond = to(q.Cond)
-			for j := range q.Pis {
-				q.Pis[j].Of, q.Pis[j].Other = to(q.Pis[j].Of), to(q.Pis[j].Other)
-			}
-		})
-	}
+	f.rename(ren)
 	return true
 }
 

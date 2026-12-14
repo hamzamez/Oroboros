@@ -339,10 +339,10 @@ func (v *verifier) double() {
 					ok = ok && !v.dbl[m] && v.natural(m)
 				case ODiv, ORem:
 					// by a constant, or by a word through the triple's 2-by-1
-					// division, whose quotient's type says it is a word
+					// division, whose quotient's type says it is a word, or whose remainder does
 					ok = ok && j == 0
 					if d := v.def[s.Args[1]]; ok && (d == nil || d.Op != OConst) {
-						ok = HasTwoByOne(v.tg) && !v.dbl[s.Args[1]] && v.quotientInWord(s.Args[0], s.Args[1])
+						ok = HasTwoByOne(v.tg) && !v.dbl[s.Args[1]] && (s.Digit && s.Op == ORem || v.quotientInWord(s.Args[0], s.Args[1]))
 					}
 				case OMod, OShr:
 					ok = ok && j == 0

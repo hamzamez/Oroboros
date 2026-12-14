@@ -71,7 +71,8 @@ func TestAnInstanceItsContractDoesNotProveIsInlined(t *testing.T) {
 	const src = "export fn f(n ∈ 0..100) (String) {\n" +
 		"    decimal(loop a = 0, b = 1, i = 0 { i >= n -> a; else -> again(b, a + b, i + 1) } / 7)\n}\n"
 	PlantNatCalled = "div-small" // a switch, so the compiler the test runs takes it too (viagen_test.go)
-	defer func() { PlantNatCalled = "" }()
+	PlantFitUnasked = true       // asked of the prover it is proven since 2026-12-14 (fit.go), and no step of the library is left that is not
+	defer func() { PlantNatCalled, PlantFitUnasked = "", false }()
 	calls, err := callsOn(t, src)
 	if err != nil {
 		t.Fatalf("an instance its contract does not prove refuses the program: %v", err)

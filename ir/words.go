@@ -843,7 +843,7 @@ func dropDecidedPis(f *Func, guards map[V]bool, pairs [][2]V) {
 			drop(r.Else)
 		}
 	})
-	renameAway(f, ren)
+	f.rename(ren)
 }
 
 // signedRange says ty is a range inside the target's signed word with a

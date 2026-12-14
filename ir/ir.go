@@ -235,6 +235,9 @@ type Stmt struct {
 	// term proves where the intervals cannot: a power's square-and-multiply,
 	// each product x^k with k ≤ n (pow.go). In memory only, as FromTerm.
 	Lemma bool
+	// Digit marks a remainder whose quotient, which nothing computes, the prover says is a natural of the word (fit.go): the one
+	// condition of a host's division of two words by one. Evidence, and written: `(rem digit %x %d)`, which W14 reads (spec §4.4).
+	Digit bool
 	// Claim is an ORequire's formula over its operands (prop.go), where it is not one truth value: the evaluator's claims. In memory only,
 	// and gone once decided.
 	Claim *Claim
@@ -324,7 +327,11 @@ type Func struct {
 	Unrun bool
 	// numTables says the function holds a table of numerals (numeralTables), whose contents it keeps by ownnum.go's invariant. In memory only.
 	numTables bool
-	Types     []string // every value's type, canonical spelling, indexed by V
+	// claims is how many claims the function was made with that it owes (claimsOwed), which the decision finds again or stops. In memory only.
+	claims int
+	// assumes are the sets a library's instance was proven under, and its operations' facts with them (fit.go). In memory only.
+	assumes []string
+	Types   []string // every value's type, canonical spelling, indexed by V
 	// facts is the interval domain's answer from Decide, kept in memory so the
 	// step to IR_P does not recompute it when nothing between has changed a
 	// value (Finalize). Never printed.

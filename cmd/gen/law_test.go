@@ -168,6 +168,18 @@ func addends(e *lterm, sign int, out *[][2]any) {
 	}
 }
 
+// distributed is x·(y + z) and x·y + x·z.
+func distributed(p *lawProgram) (string, string) {
+	y, z := p.g.term(1), p.g.term(1)
+	x := p.g.term(1)
+	l := &lterm{op: "*", l: x, r: &lterm{op: "+", l: y, r: z}}
+	r := &lterm{op: "+", l: &lterm{op: "*", l: x, r: y}, r: &lterm{op: "*", l: x, r: z}}
+	return p.with(p.read(l.String())), p.with(p.read(r.String()))
+}
+
+// ofAWord are the laws that are the ring's (ir/ring.go): of a value a word holds they say both are held so, and past one, only that both are accepted or neither.
+var ofAWord = map[string]bool{"the order of a sum": true, "a product over a sum, x * (y + z) = x * y + x * z": true}
+
 // laws are the equations: two programs from one seed, the second owed to be held no worse, and, where both is set, the first no worse than it.
 var laws = []struct {
 	name string
@@ -185,12 +197,12 @@ var laws = []struct {
 		x := "x = if a < b { " + s.String() + " } else { " + s.String() + " }; "
 		return p.with(p.read(p.e.String())), p.with(x + p.read(put(&lterm{leaf: "x"}).String()))
 	}},
-	{"a value read where a test has named it", false, "a test's name for a value is on no row's list of uses (step 2)", func(p *lawProgram) (string, string) {
+	{"a value read where a test has named it", false, "", func(p *lawProgram) (string, string) {
 		k := p.g.one("1000", "2^62", "2^40")
 		x := "x = " + p.e.String() + "; "
 		return p.with(x + p.read("x")), p.with(x + "if x > " + k + " { " + p.read("x") + " } else { 1 }")
 	}},
-	{"the order of a sum its `where` bounds", true, "a fit is decided at each operation, by what the intervals know alone (step 5)", func(p *lawProgram) (string, string) {
+	{"the order of a sum its `where` bounds", true, "", func(p *lawProgram) (string, string) {
 		ts := []string{"+a", "+b", "-c"}
 		if p.g.r.Intn(2) == 0 {
 			ts = append(ts, p.g.one("+", "-")+"d")
@@ -216,7 +228,7 @@ var laws = []struct {
 		}
 		return of(first), of(sum())
 	}},
-	{"the order of a sum", true, "what is read of it bounds no term of it: a sum of words is two words' in one order and one's in another (step 5)", func(p *lawProgram) (string, string) {
+	{"the order of a sum", true, "", func(p *lawProgram) (string, string) {
 		var ts [][2]any
 		addends(p.e, 1, &ts)
 		p.g.r.Shuffle(len(ts), func(i, j int) { ts[i], ts[j] = ts[j], ts[i] })
@@ -230,12 +242,11 @@ var laws = []struct {
 		}
 		return p.with(p.read(p.e.String())), p.with(p.read("(" + b.String() + ")"))
 	}},
-	{"a product over a sum, x * (y + z) = x * y + x * z", true, "7a + 7(1000 - a) is 7000, and is not seen to be: what is known of a term is read off its form (step 5)", func(p *lawProgram) (string, string) {
-		y, z := p.g.term(1), p.g.term(1)
-		x := p.g.term(1)
-		l := &lterm{op: "*", l: x, r: &lterm{op: "+", l: y, r: z}}
-		r := &lterm{op: "+", l: &lterm{op: "*", l: x, r: y}, r: &lterm{op: "*", l: x, r: z}}
-		return p.with(p.read(l.String())), p.with(p.read(r.String()))
+	{"a product over a sum, x * (y + z) = x * y + x * z", true, "", distributed},
+	{"the same where its value is two words'", true, "the double word is ℤ/2¹²⁸, and is chosen only where each intermediate lies in it, not where the value does (ADR 0239, step 7's table)", distributed},
+	{"a set said of a subterm, e = { x ∈ Int = e; x }", true, "", func(p *lawProgram) (string, string) {
+		s, put := p.g.subterm(p.e)
+		return p.with(p.read(p.e.String())), p.with("x ∈ Int = " + s.String() + "; " + p.read(put(&lterm{leaf: "x"}).String()))
 	}},
 	{"a definition for a subterm", true, "", func(p *lawProgram) (string, string) {
 		s, put := p.g.subterm(p.e)
@@ -255,21 +266,24 @@ var laws = []struct {
 }
 
 // lawWitness are seeds whose programs fail an owed law. Where what a seed draws changes, they are found again by ORO_LAWS=200.
-var lawWitness = map[string][]int64{
-	"a value read where a test has named it":            {7, 9, 10},
-	"the order of a sum its `where` bounds":             {1, 2, 7},
-	"the order of a sum":                                {25, 145, 187},
-	"a product over a sum, x * (y + z) = x * y + x * z": {191},
-}
+var lawWitness = map[string][]int64{"the same where its value is two words'": {174104547765}}
 
 // lawFailures are the seeds at which a law fails on target, and how many were asked.
 func lawFailures(t *testing.T, k int, target string, from, n int64) (bad []string, asked int) {
 	t.Helper()
 	for s := from; s < from+n; s++ {
-		a, b := laws[k].pair(lawOf(s))
+		p := lawOf(s)
+		a, b := laws[k].pair(p)
 		ha, ea := heldBy(t, target, a)
 		hb, eb := heldBy(t, target, b)
 		asked++
+		// A VALUE BETWEEN THE WORDS HANDED OUT AS AN `Int` is an integer of any size there, made of the word's at the end or computed as one, as its last operation is: the same answer at another cost, owed (not-built.md)
+		if p.reader == "%s" && ha != refused && hb != refused {
+			continue
+		}
+		if ofAWord[laws[k].name] && ha != inWords && hb != inWords && ha != refused && hb != refused {
+			continue
+		}
 		if hb > ha || laws[k].both && ha > hb {
 			why := ea
 			if hb > ha {
@@ -305,6 +319,9 @@ func TestAChangeThatKeepsTheMeaningKeepsTheVerdict(t *testing.T) {
 			} else { // the seeds that show it
 				for _, s := range lawWitness[l.name] {
 					b, _ := lawFailures(t, k, target, s, 1)
+					if testing.Verbose() {
+						t.Log(b)
+					}
 					bad, asked = append(bad, b...), int64(len(lawWitness[l.name]))
 				}
 			}

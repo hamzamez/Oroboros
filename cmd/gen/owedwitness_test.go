@@ -38,9 +38,9 @@ func TestALoopWhoseExitsAreInfeasibleNeverYields(t *testing.T) {
 	if err != nil || strings.Contains(code, "math/big") {
 		t.Fatalf("the product after a loop that never yields should be in the word: %v\n%s", err, code)
 	}
-	ir.PlantNeverIsTop = true
+	ir.PlantNeverIsTop, ir.PlantFitUnasked = true, true
 	code, err = onGo(t, src)
-	ir.PlantNeverIsTop = false
+	ir.PlantNeverIsTop, ir.PlantFitUnasked = false, false
 	if err == nil && !strings.Contains(code, "math/big") {
 		t.Error("ir.PlantNeverIsTop: the product is still in the word, so this test cannot see the rule")
 	}

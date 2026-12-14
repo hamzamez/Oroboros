@@ -205,6 +205,11 @@ The digits of π on windows after step 2, since their speed asks first for progr
 
 **Built**: step 0 ([law](../gauntlet/results/law-2026-12-14.md)). It corrects one thing above: the library's step that windows refuses, `r * 2^64 + d` of the division by a word, was not proven and then lost. On windows it is proven nowhere, not under its own parameters' sets either, so step 1 begins by proving it.
 
+Steps 1, 2, 3 and 5 ([fits](../gauntlet/results/fits-2026-12-14.md), [names](../gauntlet/results/names-2026-12-14.md)). Step 5 came before the core, since a fit had to be a claim for step 1 to end. Three things are not as written above:
+- The orders of a sum needed only to be asked, not the ring. The ring is for what is in no word in between.
+- Claims are not numbered from the text (step 3). What makes one is total, a function counts those it is made with, and a partial operation run outside its domain is a failure: the three ways one could be missing.
+- §2.3 was met in the code the same day, and older than the note: what a loop in the arm not taken had kept true was a fact outside it ([reached](../gauntlet/results/reached-2026-12-14.md)).
+
 ## 7. What the review changed, and where I hold to the first version
 
 **Taken, and the note is better for it**: the law as a test, which shows faults a count of refusals cannot; one store of facts, where the first version's core covered one and its table read the other; the carrier and its readings, where I had the matter backwards; a library's *facts* carried and not its verdict; claims numbered from the

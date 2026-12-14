@@ -34,9 +34,9 @@ func TestAQuotientsResultIsBoundedByItsInvariant(t *testing.T) {
 			t.Errorf("%s: %v", target, err)
 		}
 	}
-	ir.PlantAssumedOneAtATime = true
+	ir.PlantAssumedOneAtATime, ir.PlantFitUnasked = true, true // the prover, asked the fit, knows the invariant whole
 	_, err := compile("go", p, "", "gen", false)
-	ir.PlantAssumedOneAtATime = false
+	ir.PlantAssumedOneAtATime, ir.PlantFitUnasked = false, false
 	if err == nil || !strings.Contains(err.Error(), "arbitrary precision") {
 		t.Errorf("PlantAssumedOneAtATime: want the result refused as arbitrary precision, got %v", err)
 	}

@@ -547,7 +547,7 @@ func handleEqs(tg *emit.Target, f *Func) bool {
 		}
 		r.Pis = out
 	})
-	renameAway(f, ren)
+	f.rename(ren)
 	return true
 }
 
@@ -644,7 +644,7 @@ func diagonals(tg *emit.Target, f *Func) (bool, error) {
 		}
 		r.Pis = out
 	})
-	renameAway(f, ren)
+	f.rename(ren)
 	return true, nil
 }
 

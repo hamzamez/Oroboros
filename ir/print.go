@@ -234,6 +234,9 @@ func (pr *printer) op(s *Stmt) []string {
 		if s.Via != "" {
 			m += " via " + primText(s.Via)
 		}
+		if s.Digit {
+			m += " digit"
+		}
 		return []string{"(" + name + m + " " + pr.vs(s.Args) + ")"}
 	case OMap:
 		rows := make([]string, 0, len(s.Args)/2)

@@ -92,7 +92,7 @@ and built; what remains is j.md's not-built column.
 | numbers.md §6, §7 | F32; a rounding onto F64 of a decimal; the transcendentals (refused, "not built"); `f64 → int` (integers.md §13, not declared) | **trigger** each |
 | numbers.md §2, ADR 0061 | F64 defined in `lib/num.oro` as a set, {m·2^(e−p+1)}, its variable in an exponent (D(k, R) is, ADR 0229); N's subsets at the checker's boundaries (grids-2026-11-01) | **trigger** |
 | printing-research §2.3, gauntlet.md | **an F64 printed on windows**: the gauntlet's program 5 does not run there; the digits are the shortest decimal that rounds back, the closest among the shortest (Steele and White 1990; Ryū, Schubfach), written once in the language; and the hosts disagree on the digits today (2e23 is `1.9999999999999998E23` on JDK 17 and ART, `2.0E23` on JDK 21; −0 is `0` in JavaScript), so one rendering on every target is owed too | **wall** on windows (CLAUDE.md, the gauntlet); printing's P3, its portable rendering library, a **hamza** decision (printing-research §5) |
-| [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up; a name a test gives a value of E (`product-tested`, §7) | **trigger** |
+| [0103](0103-an-intermediate-above-the-word-is-computed-in-the-double-word.md), [0153](0153-the-double-word-holds-a-loops-variable.md) | the same construction one width up | **trigger** |
 | [0109](0109-a-product-is-evaluation-and-interpolation-and-its-levels-are-a-tensor-power.md) | subtractive in-place Karatsuba with the threshold re-measured, the leaf as LLVM's wide product, Toom-3, a subquadratic division at a node, printing's remaining 5–6× | **measurement**: postponed, in order (CLAUDE.md, the standing measure) |
 | [0113](0113-a-programs-definitions-are-kept-as-functions-where-the-target-prints-them.md), [0155](0155-a-kept-definitions-parameter-is-no-sink.md) | a finer search when keeping refuses (one definition dropped at a time); a kept definition's parameter above the word; keeping on Go, the JVM and JavaScript | **trigger**; the other hosts **dependency**: a printer of theirs that learns functions |
 | [0102](0102-factoring-never-changes-an-answer-or-a-verdict.md) | lifted preconditions (P3) | **measurement**: "built when M-S1 and M-S2 say they pay" |
@@ -215,8 +215,6 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 
 | case | what | why |
 |---|---|---|
-| `product-tested` | `p = a * b; if p > 2^62 { p / 2^62 } else { 0 }`, a and b to 2^62. `(a * b) / 2^62` compiles, so the test makes it refused | no fact is lost (measured 2026-12-13): the double word has a list of the uses it takes, and a value seen after a test is not on it |
-| `product-rem-windows`, `signed-product-rem` | `(a * 3) % w` and `(a * b) % w` on windows, w known at run time; Go compiles both | the numerals' own division, proven in their library, copied in and decided again where r < k is not found ([carried-research](../carried-research.md) §1) |
 | (the book's finding 222) | `CreateWindowExA` of a class that needs a parameter (`"MDICLIENT"`) is accepted with none, and crashes | **hamza**, "not now" (2026-12-01): a class that is not a kind |
 | `eq-tables-of-tables` | `==` on tables of tables: the compiler's own check fails, "IR_P does not verify" | ADR 0186 owed |
 
@@ -416,3 +414,6 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 
 **From the law as tests** ([law](../../gauntlet/results/law-2026-12-14.md)): a text used after a loop or a choice has taken it is given no owner and never freed, as integers of any size were until
 [ADR 0240](0240-a-value-given-and-kept-is-copied.md); and the one rule of copying is written in three passes (`ir/contract.go`, `ownnum.go`, `textown.go`), one when ownership is (ADR 0239, the note's step 7).
+
+**From the fits** ([fits](../../gauntlet/results/fits-2026-12-14.md)): a product over a sum whose value is two words' is an integer of any size where a part of it is not (`cmd/gen/law_test.go` has its seed); an `Int` result between the words is computed as one where its last operation makes it, three big integers for one; on the browser
+`loop … again(i + 1, (s + a) mod 2^64)` at an `Int` is refused; and random false claims whose tables come from a choice, with a loop in an arm of it.

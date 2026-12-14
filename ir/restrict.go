@@ -25,7 +25,7 @@ import "oroboros/core"
 // restrictLoops applies the rewrite everywhere it is justified, and reports
 // how many tables it restricted.
 func restrictLoops(f *Func) int {
-	alias := map[V]V{}
+	alias := names{}
 	def := map[V]*Stmt{}
 	f.Walk(func(r *Region) {
 		for _, pi := range r.Pis {
@@ -37,15 +37,7 @@ func restrictLoops(f *Func) int {
 			}
 		}
 	})
-	root := func(v V) V {
-		for {
-			w, ok := alias[v]
-			if !ok {
-				return v
-			}
-			v = w
-		}
-	}
+	root := alias.root
 	le := assumedLengths(f, def, root)
 	n := 0
 	var walk func(r *Region)

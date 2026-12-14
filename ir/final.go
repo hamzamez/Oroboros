@@ -948,7 +948,7 @@ func keeping(s *Stmt) bool { return !s.Realized && s.Name != backName }
 // eraseTheIf erases the ascriptions drop says, renaming each to its operand, and renumbers the function when renumber says
 // (a caller holding facts in its numbering renumbers later).
 func eraseTheIf(f *Func, drop func(*Stmt) bool, renumber bool) {
-	ren := map[V]V{}
+	ren := names{}
 	f.Walk(func(r *Region) {
 		out := r.Stmts[:0]
 		for _, s := range r.Stmts {
@@ -963,34 +963,7 @@ func eraseTheIf(f *Func, drop func(*Stmt) bool, renumber bool) {
 	if len(ren) == 0 {
 		return
 	}
-	m := func(v V) V {
-		for {
-			w, ok := ren[v]
-			if !ok {
-				return v
-			}
-			v = w
-		}
-	}
-	ms := func(vs []V) []V {
-		out := make([]V, len(vs))
-		for i, v := range vs {
-			out[i] = m(v)
-		}
-		return out
-	}
-	f.Walk(func(r *Region) {
-		for i := range r.Pis {
-			r.Pis[i].Of, r.Pis[i].Other = m(r.Pis[i].Of), m(r.Pis[i].Other)
-		}
-		for i := range r.Stmts {
-			r.Stmts[i].Args = ms(r.Stmts[i].Args)
-		}
-		r.Args = ms(r.Args)
-		if r.T == TBranch {
-			r.Cond = m(r.Cond)
-		}
-	})
+	f.rename(ren)
 	if renumber {
 		Canonicalize(f)
 	}

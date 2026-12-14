@@ -63,6 +63,7 @@ type prover struct {
 	syms         map[string]sym            // a pure function at arguments
 	ranks        map[string]*rankInfo      // a comparator's rank, licensed or not (rank.go)
 	symOrder     []string
+	quots        []string       // the quotients by an unknown (galois)
 	inside       map[*Stmt]bool // the joins being made
 	ctx          *presburger.Context
 	same_        map[V]string
@@ -73,6 +74,7 @@ type prover struct {
 	// lastHyps are the hypotheses of the last attempt decide made, the negated goal first, for a refusal's `known:` (known.go)
 	lastHyps  []*presburger.Formula
 	searching bool // the invariants' search, whose candidates are not yet facts
+	asked     bool // its claims are questions, which may be left unanswered (fit.go)
 	shownVars map[string]string
 	binders   map[V]string
 	piOf      map[V]V
@@ -473,12 +475,13 @@ func number(l presburger.Lin) (*big.Int, bool) {
 	return nil, false
 }
 
-func small(l presburger.Lin) (int64, bool) {
+// constantZ is a constant as a coefficient.
+func constantZ(l presburger.Lin) (presburger.Z, bool) {
 	n, ok := number(l)
-	if !ok || !n.IsInt64() || n.Int64() > 1<<32 || n.Int64() < -(1<<32) {
-		return 0, false
+	if !ok {
+		return presburger.Z{}, false
 	}
-	return n.Int64(), true
+	return presburger.ZBig(n), true
 }
 
 // lin is an integer value as a linear term.
@@ -672,7 +675,7 @@ var PlantU64NoInteger bool
 // arith is a product, a quotient or a bit operation: exact by a constant, and a variable with what is known of it.
 func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 	ka, oka := number(a)
-	k, ok := small(b)
+	k, ok := constantZ(b)
 	if kb, okb := number(b); oka && okb {
 		if v, ok := foldInt(o, ka, kb); ok {
 			return presburger.ConstBig(v)
@@ -681,14 +684,10 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 	switch o {
 	case OMul:
 		if ok {
-			if l, fits := times(a, k); fits {
-				return l
-			}
+			return a.Times(k)
 		}
-		if k, ok := small(a); ok {
-			if l, fits := times(b, k); fits {
-				return l
-			}
+		if k, ok := constantZ(a); ok {
+			return b.Times(k)
 		}
 		if a.String() > b.String() {
 			a, b = b, a
@@ -698,24 +697,24 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 			a, b = b, a
 		}
 	case OShl:
-		if ok && k >= 0 && k < 62 {
-			if l, fits := times(a, 1<<k); fits {
-				return l
-			}
+		if n, w := k.Int64(); ok && w && n >= 0 && n <= shiftsRead {
+			return a.Times(presburger.ZBig(new(big.Int).Lsh(big.NewInt(1), uint(n))))
 		}
 	case OShr:
-		if ok && k >= 0 && k < 32 {
-			return x.divide(OShr, a, 1<<k)
+		if n, w := k.Int64(); ok && w && n >= 0 && n <= shiftsRead {
+			return x.divide(OShr, a, presburger.ZBig(new(big.Int).Lsh(big.NewInt(1), uint(n))))
 		}
 	case OAnd:
-		if ok && k > 0 && (k+1)&k == 0 {
-			return x.divide(OMod, a, k+1)
+		if m, is := mask(k); ok && is {
+			return x.divide(OMod, a, m)
 		}
-		if k, ok := small(a); ok && k > 0 && (k+1)&k == 0 {
-			return x.divide(OMod, b, k+1)
+		if k, ok := constantZ(a); ok {
+			if m, is := mask(k); is {
+				return x.divide(OMod, b, m)
+			}
 		}
 	case ODiv, ORem, OMod:
-		if ok && k > 0 {
+		if ok && k.Sign() > 0 {
 			return x.divide(o, a, k)
 		}
 	}
@@ -833,9 +832,9 @@ func foldInt(o Op, a, b *big.Int) (*big.Int, bool) {
 }
 
 // divide is a ÷ k, k > 0: a = k·q + r, r's range by the operation and, where it truncates, by a's sign.
-func (x *prover) divide(o Op, a presburger.Lin, k int64) presburger.Lin {
+func (x *prover) divide(o Op, a presburger.Lin, k presburger.Z) presburger.Lin {
 	floor := o == OMod || o == OShr
-	if k == 1 {
+	if k.Is1() {
 		if o == ODiv || o == OShr {
 			return a
 		}
@@ -845,16 +844,17 @@ func (x *prover) divide(o Op, a presburger.Lin, k int64) presburger.Lin {
 	if floor {
 		kind = "f"
 	}
-	key := fmt.Sprintf("%s%d(%s)", kind, k, a)
+	key := fmt.Sprintf("%s%s(%s)", kind, k, a)
 	q, r := presburger.Var("q"+key), presburger.Var("r"+key)
 	if x.vars["q"+key] == nil {
 		x.divs = append(x.divs, division{kind: kind, k: k, a: a, q: "q" + key, r: "r" + key})
 	}
-	eq := presburger.EqF(a.Add(q.Scale(k), -1).Add(r, -1))
-	up := presburger.And(presburger.Ge(r), presburger.Ge(presburger.Const(k-1).Add(r, -1)))
+	top := presburger.ConstBig(k.Big()).Add(presburger.Const(1), -1)
+	eq := presburger.EqF(a.Plus(q, k.Neg()).Add(r, -1))
+	up := presburger.And(presburger.Ge(r), presburger.Ge(top.Add(r, -1)))
 	side := up
 	if !floor {
-		down := presburger.And(presburger.Ge(r.Scale(-1)), presburger.Ge(presburger.Const(k-1).Add(r, 1)))
+		down := presburger.And(presburger.Ge(r.Scale(-1)), presburger.Ge(top.Add(r, 1)))
 		side = presburger.Or(presburger.And(presburger.Ge(a), up), presburger.And(presburger.Ge(a.Scale(-1).Add(presburger.Const(1), -1)), down))
 	}
 	all := []*presburger.Formula{eq, side}
@@ -1197,6 +1197,7 @@ func (x *prover) say(r *Region) {
 			}
 		}
 		switch {
+		case s.Op == ORequire && s.Claim != nil && s.Claim.Asked && !PlantQuestionBelieved:
 		case s.Op == ORequire && s.Claim != nil:
 			out = append(out, fct{at: i, p: &stated{p: s.Claim.P, args: s.Args}, hard: !conjunctive(s.Claim.P)})
 		case s.Op == ORequire || s.Op == OAssume:
@@ -1276,6 +1277,7 @@ type query struct {
 	times int // the equations multiplied (spec.go)
 	x     *prover
 	way   map[*Region]int
+	from  *Region // where the point is
 	hyps  []*presburger.Formula
 	seen  map[string]bool
 	todo  []string
@@ -1297,6 +1299,9 @@ func (x *prover) query(way []step, hard bool) *query {
 	for _, s := range way {
 		q.way[s.r] = s.at
 	}
+	if len(way) > 0 {
+		q.from = way[0].r
+	}
 	return q
 }
 
@@ -1313,7 +1318,7 @@ func (q *query) add(f *presburger.Formula) {
 			// for a claim, and no candidate of the invariants' search, a bound of one value asked by the thousand (freq took six times as long to compile); and for a claim of
 			// one element at the last attempt alone
 			if q.hard && !q.x.quick && (q.last || q.ofAll) && !q.x.inside[s] && !q.withinLoop(s) {
-				q.add(q.x.joined(s, q.depth))
+				q.joined(s)
 			}
 		}
 		if s := q.x.boxed[name]; s != nil && !q.seen[name] { // what is said of every element is of the table
@@ -1386,11 +1391,11 @@ func (q *query) spread(n int) {
 			}
 			for _, s := range p.ss {
 				if _, in := q.way[x_(q, s)]; in && q.hard && !q.x.inside[s] && !q.withinLoop(s) {
-					q.add(q.x.joined(s, q.depth))
+					q.joined(s)
 				}
 			}
 			if p.s != nil && q.hard && !q.x.inside[p.s] && !q.withinLoop(p.s) {
-				q.add(q.x.joined(p.s, q.depth))
+				q.joined(p.s)
 			}
 		}
 		for _, r := range q.regions() {
@@ -1865,11 +1870,7 @@ func (x *prover) polynomial(l presburger.Lin) presburger.Lin {
 		if !ok {
 			p = presburger.Var(v)
 		}
-		s, fits := times(p, c)
-		if !fits {
-			return l
-		}
-		out = out.Add(s, 1)
+		out = out.Plus(p, c)
 	}
 	return out
 }
@@ -1896,32 +1897,12 @@ func (x *prover) expand(a, b presburger.Lin) (presburger.Lin, bool) {
 			return m, true
 		}
 	}
-	scaled := func(l presburger.Lin, k *big.Int) (presburger.Lin, bool) {
-		if !k.IsInt64() {
-			return l, false
-		}
-		return times(l, k.Int64())
-	}
-	out, ok := scaled(b, presburger.KOf(a)) // a₀·b
-	if !ok {
-		return out, false
-	}
-	plus := func(l presburger.Lin, k *big.Int) bool {
-		s, ok := scaled(l, k)
-		if ok {
-			out = out.Add(s, 1)
-		}
-		return ok
-	}
+	out := b.Times(presburger.ZBig(presburger.KOf(a))) // a₀·b
 	av := a.Add(presburger.ConstBig(presburger.KOf(a)), -1)
-	if !plus(av, presburger.KOf(b)) { // a's variables, by b₀
-		return out, false
-	}
+	out = out.Plus(av, presburger.ZBig(presburger.KOf(b))) // a's variables, by b₀
 	for v, c := range a.Coef {
 		for w, d := range b.Coef {
-			if !plus(x.monomial(v, w), new(big.Int).Mul(big.NewInt(c), big.NewInt(d))) {
-				return out, false
-			}
+			out = out.Plus(x.monomial(v, w), c.Mul(d))
 		}
 	}
 	return out, true
@@ -1958,7 +1939,7 @@ func alone(l presburger.Lin) (string, bool) {
 		return "", false
 	}
 	for v, c := range l.Coef {
-		return v, c == 1
+		return v, c.Is1()
 	}
 	return "", false
 }
@@ -2262,19 +2243,20 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 				c.l = a.l.Add(b.l, -1)
 			default:
 				o := map[ExprKind]Op{EMul: OMul, EDiv: ODiv, ERem: ORem, EMod: OMod}[e.K]
-				if k, ok := small(b.l); ok && k > 1 && e.K != EMul && bvars(a.l) {
+				if k, ok := constantZ(b.l); ok && k.Cmp(presburger.ZOf(1)) > 0 && e.K != EMul && bvars(a.l) {
 					// under a quantifier the quotient is the quantifier's
 					x.fresh++
 					q, r := fmt.Sprintf("x%dq", x.fresh), fmt.Sprintf("x%dr", x.fresh)
 					Q, R := presburger.Var(q), presburger.Var(r)
-					up := presburger.And(presburger.Ge(R), presburger.Ge(presburger.Const(k-1).Add(R, -1)))
+					top := presburger.ConstBig(k.Big()).Add(presburger.Const(1), -1)
+					up := presburger.And(presburger.Ge(R), presburger.Ge(top.Add(R, -1)))
 					side := up
 					if e.K != EMod {
-						down := presburger.And(presburger.Ge(R.Scale(-1)), presburger.Ge(presburger.Const(k-1).Add(R, 1)))
+						down := presburger.And(presburger.Ge(R.Scale(-1)), presburger.Ge(top.Add(R, 1)))
 						side = presburger.Or(presburger.And(presburger.Ge(a.l), up), presburger.And(presburger.Ge(a.l.Scale(-1).Add(presburger.Const(1), -1)), down))
 					}
 					c.ex = append(c.ex, q, r)
-					c.def = append(c.def, presburger.EqF(a.l.Add(Q.Scale(k), -1).Add(R, -1)), side)
+					c.def = append(c.def, presburger.EqF(a.l.Plus(Q, k.Neg()).Add(R, -1)), side)
 					c.l = R
 					if e.K == EDiv {
 						c.l = Q
@@ -2388,7 +2370,7 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if !many && x.final && k >= 2 && len(q.hyps) > 40 && !PlantNoLazy && x.ctx.Lazily(q.hyps, true) == presburger.Unsat {
 			return k/2 + 1
 		}
-		if upto < 4 || x.quick {
+		if upto < 4 || x.quick || x.asked {
 			if ProveWhy != nil && dbg < 0 && k >= 2 && presburger.SatisfiesAll(last(q.hyps)) == presburger.Unsat {
 				dbg++
 				ProveWhy("MISSED")
@@ -2522,8 +2504,13 @@ var ClaimsAsked int
 
 // proveOf is Prove of the claim of only, or of every one.
 func proveOf(tg *emit.Target, f *Func, only *Stmt) (*ProveStats, []*Stmt) {
+	return proveWith(tg, f, only, false)
+}
+
+// proveWith is proveOf, and of questions (fit.go) where asked: one that the simplex does not answer is left, where a claim, which refuses its program, is given to the Omega test and its whole budget.
+func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, []*Stmt) {
 	var x *prover
-	if !fits(func() { x = newProver(tg, f) }) {
+	if !fits(func() { x = newProver(tg, f); x.asked = asked && !PlantQuestionPursued }) {
 		x = &prover{f: f}
 		var all []*Stmt
 		f.Walk(func(r *Region) {
@@ -2643,6 +2630,7 @@ const ProofRegion = "proof-region"
 
 // EraseClaims takes f's claims out of it.
 func EraseClaims(f *Func) { // and a proof's own regions with them
+	f.claims = 0
 	f.Walk(func(r *Region) {
 		out := r.Stmts[:0]
 		for _, s := range r.Stmts {
@@ -2696,6 +2684,38 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	return err
 }
 
+// claimsOwed counts the claims f owes. EVERY CLAIM MADE IS ENDED (carried-research §2.4): proven, run or refused. Nothing may take one out between the staging that makes it and this decision, and what does is heard, since the numbers differ.
+func claimsOwed(f *Func) int {
+	n := 0
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed {
+				n++
+			}
+		}
+	})
+	return n
+}
+
+// PlantQuestionPursued gives a question the Omega test's whole budget, as a claim (TestAQuestionIsLeft).
+var PlantQuestionPursued bool
+
+// PlantClaimLost loses a claim before it is decided, and PlantClaimsUncounted counts none (TestALostClaimIsHeard).
+var PlantClaimLost, PlantClaimsUncounted bool
+
+func loseClaim(f *Func) {
+	done := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; !done && s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed {
+				done = true
+				r.Stmts = append(append([]Stmt(nil), r.Stmts[:i]...), r.Stmts[i+1:]...)
+				return
+			}
+		}
+	})
+}
+
 // OpenClaims says that claims of a program built with -checked are not proven and none of them is false, by the names they were given (Claim.Key): the program is
 // staged again running them (eval/runclaim.go). Err is the refusal it is without that.
 type OpenClaims struct {
@@ -2706,6 +2726,14 @@ type OpenClaims struct {
 func (o *OpenClaims) Error() string { return o.Err.Error() }
 
 func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
+	owed := claimsOwed(f)
+	if PlantClaimLost && owed > 0 {
+		loseClaim(f)
+		owed--
+	}
+	if owed != f.claims && f.claims > 0 && !PlantClaimsUncounted {
+		return fmt.Errorf("internal: %s was made with %d claim(s) and %d are here to decide: one was lost, and what it asked is not known (ir/prove.go, claimsOwed)", f.Name, f.claims, owed)
+	}
 	n := 0
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -2720,14 +2748,6 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 	}
 	// NOTHING TO PROVE where every claim is assumed (a host's `ensure`, a program staged again whose claims were proven inlined,
 	// factor-research §2): the decision is taken for the prover alone, so it is not taken, and the claims go as they would
-	owed := 0
-	f.Walk(func(r *Region) {
-		for i := range r.Stmts {
-			if s := &r.Stmts[i]; s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed {
-				owed++
-			}
-		}
-	})
 	if owed == 0 {
 		if ProveHook != nil {
 			ProveHook(tg, f)
@@ -3003,10 +3023,14 @@ func (x *prover) byFact(p *Prop, args []V) bool {
 // PlantOverflowEndsTheProof ends a program's whole proof at a term whose coefficients leave the words (TestGuardsOverTheIntegers).
 var PlantOverflowEndsTheProof bool
 
-// times is k·a, where its coefficients stay words.
-func times(a presburger.Lin, k int64) (l presburger.Lin, ok bool) {
-	ok = fits(func() { l = a.Scale(k) })
-	return l, ok
+// shiftsRead is the largest count of a shift read as a power of two.
+const shiftsRead = 4096
+
+// mask is k + 1 where k is 2ⁿ − 1, n > 0.
+func mask(k presburger.Z) (presburger.Z, bool) {
+	b := k.Big()
+	m := new(big.Int).Add(b, big.NewInt(1))
+	return presburger.ZBig(m), b.Sign() > 0 && new(big.Int).And(m, b).Sign() == 0
 }
 
 // ProveHook is given a function whose claims are proven, before they are taken out of it.

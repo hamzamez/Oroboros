@@ -29,25 +29,17 @@ export function genWordcount(v0) {
 		continue;
 	}
 	const v70 = [...v10.keys()].sort((a, b) => { const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const x = a.charCodeAt(i), y = b.charCodeAt(i); if (x !== y) { const f = c => c < 0xD800 ? c : c < 0xE000 ? c + 0x2000 : c - 0x800; return f(x) - f(y); } } return a.length - b.length; });
+	let v74 = 0;
 	let v75 = 0;
-	let v76 = 0;
-	let v73;
-	let v74;
-	for (;; v75 = (v75 + 1)) {
-		if ((v75 >= v70.length)) {
-			const v82 = (v76 * 2097152);
-			const v83 = v70.length;
-			const v92 = ((((v82 & 4294967295) >>> 0)) + (((v83 & 4294967295) >>> 0)));
-			v73 = ((((((((((((Math.floor(v82 / 2 ** Math.min(32, 64))) | 0) + ((Math.floor(v83 / 2 ** Math.min(32, 64))) | 0)) | 0)) | 0) + ((Math.floor(v92 / 2 ** Math.min(32, 64))) | 0)) | 0)) & 4294967295) >>> 0));
-			v74 = (((v92 & 4294967295) >>> 0));
-			break;
+	for (;; v74 = (v74 + 1)) {
+		if ((v74 >= v70.length)) {
+			return ((v75 * 2097152) + v70.length);
 		}
-		const r2 = v10.get(v70[v75]);
-		const v106 = r2 === undefined ? 1 : 0;
-		const v107 = r2 ?? 0;
-		v76 = ((((v76 + ((v106 === 0) ? (v107 * v107) : 0)) % 1000000007) + 0));
+		const r2 = v10.get(v70[v74]);
+		const v89 = r2 === undefined ? 1 : 0;
+		const v90 = r2 ?? 0;
+		v75 = ((((v75 + ((v89 === 0) ? (v90 * v90) : 0)) % 1000000007) + 0));
 		continue;
 	}
-	return ((BigInt(v73) * 4294967296n + BigInt(v74)));
 }
 

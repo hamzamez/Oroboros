@@ -64,7 +64,7 @@ type relCtx struct {
 	births map[V]bool       // a build, tabulate or array literal with its storage
 	edges  map[V][]V        // a parameter's or result's incoming values
 	moves  map[V][]use      // each table's moves
-	alias  map[V]V          // a π's name: the reference it renames
+	alias  names            // a π's name: the reference it renames
 	w11    bool             // W11's context: the pass's planted faults are not its
 	// THE CONTAINMENT (containment-research §3): each String moved into a map's cell, by its address; the tables a
 	// borrow read out of a map is stored into, whose uses are the map's too; and, after ownership, the slot span of each
@@ -114,15 +114,7 @@ const (
 var PlantNewUnreleased bool
 
 // rootOf is the reference a π's name renames, or v.
-func (c *relCtx) rootOf(v V) V {
-	for {
-		a, ok := c.alias[v]
-		if !ok {
-			return v
-		}
-		v = a
-	}
-}
+func (c *relCtx) rootOf(v V) V { return c.alias.root(v) }
 
 func (c *relCtx) table(v V) bool {
 	return v >= 0 && int(v) < len(c.f.Types) && (strings.HasPrefix(c.f.Types[v], "array") ||
@@ -173,15 +165,7 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 	})
 	// A π IS A RENAMING WITH A FACT: its name is the same reference as its
 	// source, so its uses are the source's, at their own points.
-	root := func(v V) V {
-		for {
-			a, ok := c.alias[v]
-			if !ok {
-				return v
-			}
-			v = a
-		}
-	}
+	root := c.rootOf
 	edge := func(to, from V) { c.edges[to] = append(c.edges[to], root(from)) }
 	add := func(v V, u use) {
 		v = root(v)

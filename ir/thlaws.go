@@ -218,7 +218,7 @@ func boolLaws(f *Func) {
 			}
 			r.Stmts = out
 		})
-		renameAway(f, ren)
+		f.rename(ren)
 	}
 }
 

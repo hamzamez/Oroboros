@@ -239,16 +239,8 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 	// what such a test told its arm says nothing that is not known
 	f.Walk(func(r *Region) {
 		out := r.Pis[:0]
-		here := map[V]V{} // a name of this arm's is asked as what it was before the arm: what is known of it is what the arm's tests say, this one among them
-		before := func(v V) V {
-			for {
-				w, ok := here[v]
-				if !ok {
-					return v
-				}
-				v = w
-			}
-		}
+		here := names{} // a name of this arm's is asked as what it was before the arm: what is known of it is what the arm's tests say, this one among them
+		before := here.root
 		for _, pi := range r.Pis {
 			here[pi.V] = pi.Of
 			if op, ok := opOfRel[pi.Rel]; ok && !pi.Len {
@@ -262,7 +254,7 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 		r.Pis = out
 	})
 	g.region(f.Body)
-	renameAway(f, g.ren)
+	f.rename(g.ren)
 	Canonicalize(f)
 	f.facts = nil
 	return true
@@ -343,14 +335,7 @@ func (g *guards) region(r *Region) {
 
 // known is a truth value's answer, followed through the names given it.
 func (g *guards) known(v V) (bool, bool) {
-	for {
-		w, ok := g.ren[v]
-		if !ok {
-			break
-		}
-		v = w
-	}
-	yes, ok := g.yes[v]
+	yes, ok := g.yes[names(g.ren).root(v)]
 	return yes, ok
 }
 

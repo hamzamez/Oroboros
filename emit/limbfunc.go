@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"sort"
 	"strings"
 
 	"oroboros/core"
@@ -102,6 +103,16 @@ var natSigs = map[string]struct {
 	// where the value is proven in S (ADR 0079 item 4)
 	"word":     {[]string{"array int"}, "int", false},
 	"unsigned": {[]string{"array int"}, "u64", false},
+}
+
+// NatSteps is every step of K(ℕ*) a program may take, by its name.
+func NatSteps() []string {
+	var out []string
+	for n := range natSigs {
+		out = append(out, n)
+	}
+	sort.Strings(out)
+	return out
 }
 
 // LimbShape reports how the limb rung takes a host-shaped bignum operation:

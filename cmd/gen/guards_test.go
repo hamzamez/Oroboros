@@ -9,6 +9,7 @@ import (
 
 	"oroboros/ir"
 	"oroboros/ir/golang"
+	"oroboros/presburger"
 )
 
 // GUARDS OVER THE INTEGERS (guards-2026-12-13): each a correct program one target refused, reduced from a random one (cmd/build's TestRandomGuards), with the fault that refuses it
@@ -26,28 +27,29 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	for _, c := range []struct {
 		what, target, src string
 		plant             *bool
+		with              []*bool // what knows it too, off with it
 	}{
 		{"a remainder against a constant past the words, in an arm of a value past them", "browser",
-			"export fn f(m ∈ Int) (Int) { if m == 2^64 { v = m % 10; if v == 18446744073709551615 { 10 } else { 1 } } else { 1 } }", nil},
+			"export fn f(m ∈ Int) (Int) { if m == 2^64 { v = m % 10; if v == 18446744073709551615 { 10 } else { 1 } } else { 1 } }", nil, nil},
 		{"the same in the second of two tests", "go",
-			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = m % 3; if v > m && v < 18446744073709551615 { m } else { n } }", &ir.PlantPastTheWordTested},
+			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = m % 3; if v > m && v < 18446744073709551615 { m } else { n } }", &ir.PlantPastTheWordTested, nil},
 		{"a choice of an unsigned word and a negative one, in the double word", "go",
-			"export fn f(k ∈ 0..9) (Int) { x = if k == 0 { 9223372036854775809 } else { -5 }; x * 3 }", &ir.PlantDoubleJoinsWords},
+			"export fn f(k ∈ 0..9) (Int) { x = if k == 0 { 9223372036854775809 } else { -5 }; x * 3 }", &ir.PlantDoubleJoinsWords, nil},
 		{"a choice of a constant past the word and a negative one", "browser",
 			"export fn f(k ∈ 0..9, q ∈ 0..3) (Int) { x = if k == 0 { -5 } else { 9007199254740993 }; loop i = 0, x = x { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }",
-			&ir.PlantConstantNoSupplyToAJoin},
+			&ir.PlantConstantNoSupplyToAJoin, nil},
 		{"a numeral's remainder by a negative constant", "windows",
-			"export fn f(q ∈ 1..300) (Int) { x = loop i = 1, x = 1 { i > q -> x; else -> again(i + 1, x * -3) }; if x % -5 == 3 { 1 } else { 0 } }", &ir.PlantDividedByNegative},
+			"export fn f(q ∈ 1..300) (Int) { x = loop i = 1, x = 1 { i > q -> x; else -> again(i + 1, x * -3) }; if x % -5 == 3 { 1 } else { 0 } }", &ir.PlantDividedByNegative, []*bool{&ir.PlantOnePassByAnyWord, &ir.PlantFitUnasked}},
 		{"an unsigned word's remainder by a negative constant", "go",
-			"export fn f(x ∈ 0..2^64-1) (Int) { x % -5 + x / -7 }", &ir.PlantDividedByNegative},
+			"export fn f(x ∈ 0..2^64-1) (Int) { x % -5 + x / -7 }", &ir.PlantDividedByNegative, []*bool{&ir.PlantFitUnasked}},
 		{"a constant divisor, beside a product the prover's arithmetic does not hold", "go",
-			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = n / 1099511627776; if v == n { w = 2147483648 * (n - m); m + w * w } else { n } }", &ir.PlantOverflowEndsTheProof},
+			"export fn f(n ∈ Int, m ∈ Int) (Int) { v = n / 1099511627776; if v == n { w = 2^63 * (n - m); m + w * w } else { n } }", &ir.PlantOverflowEndsTheProof, []*bool{&presburger.PlantCoefficientWord}},
 		{"a product where nothing arrives", "go",
-			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed},
+			"export fn f(m ∈ 0..9, n ∈ Int) (Int) { v = 0 * n; if v > 2147483648 { n - 2^62 * m * 8 } else { 5 } }", &ir.PlantDeadComputed, nil},
 		{"a remainder known by a relation", "go",
-			"export fn f(m ∈ Int) (Int) { v = (m - m) % 4294967296; if m > 2 { w = 1 - 2147483648 * v; w * 4 } else { m } }", &ir.PlantRemainderUnsaid},
+			"export fn f(m ∈ Int) (Int) { v = (m - m) % 4294967296; if m > 2 { w = 1 - 2147483648 * v; w * 4 } else { m } }", &ir.PlantRemainderUnsaid, nil},
 		{"a value the tests around it put in the signed word, held in the unsigned one", "go",
-			"export fn f(n ∈ Int, m ∈ 2^32..2^63-1) (Int) { v = 7 * m; if v < 9007199254740992 { n * (m + m) } else { n + v } }", &ir.PlantWidenedFromOneWord},
+			"export fn f(n ∈ Int, m ∈ 2^32..2^63-1) (Int) { v = 7 * m; if v < 9007199254740992 { n * (m + m) } else { n + v } }", &ir.PlantWidenedFromOneWord, nil},
 	} {
 		if err := ask(c.src, c.target); err != nil {
 			t.Errorf("%s, on %s: %v", c.what, c.target, err)
@@ -55,9 +57,13 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 		if c.plant == nil {
 			continue
 		}
-		*c.plant = true
+		for _, p := range append(c.with, c.plant) {
+			*p = true
+		}
 		err := ask(c.src, c.target)
-		*c.plant = false
+		for _, p := range append(c.with, c.plant) {
+			*p = false
+		}
 		if err == nil {
 			t.Errorf("%s, on %s: accepted with the rule off", c.what, c.target)
 		}
@@ -68,9 +74,9 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	if out, err := genGo(t, closed); err != nil || unused(out) {
 		t.Errorf("math/bits imported and not used: %v\n%s", err, out)
 	}
-	golang.PlantBitsAlways = true
+	golang.PlantBitsAlways, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = true, true, true, true // with no double word chosen there is nothing to import for
 	out, err := genGo(t, closed)
-	golang.PlantBitsAlways = false
+	golang.PlantBitsAlways, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = false, false, false, false
 	if err != nil || !unused(out) {
 		t.Errorf("with the import taken for every operation, want it unused: %v\n%s", err, out)
 	}

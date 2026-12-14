@@ -158,21 +158,6 @@ A header's `Map(K, A × B)`.
 refused: "is not a type"
 export fn f(m ∈ Map(Int, (0..9, 0..9))) (Int) { case m[3] { 'some(p) -> { (a, b) = p; a + b }; 'none -> 0 } }
 
-## product-tested go
-A product of two words, tested and then divided back into one; untested it compiles (the plan of 2026-12-13, item 1).
-refused: "cannot be proven to stay inside the word"
-export fn f(a ∈ 0..2^62, b ∈ 0..2^62) (0..2^62) { p = a * b; if p > 2^62 { p / 2^62 } else { 0 } }
-
-## product-rem-windows windows
-A product past the word, its remainder by a word of the run, on windows (the same).
-refused: "cannot be proven to stay inside the word"
-export fn f(a ∈ 0..2^63-1, w ∈ 1..2^63-1) (0..2^63-1) { (a * 3) % w }
-
-## signed-product-rem windows
-The same, signed.
-refused: "cannot be proven to stay inside the word"
-export fn f(a ∈ -2^62..2^62, b ∈ -2^62..2^62, w ∈ 1..2^62) (-2^62..2^62) { (a * b) % w }
-
 ## eq-tables-of-tables go
 Equality of tables of tables (ADR 0186), where the compiler's own check fails.
 refused: "IR_P does not verify"

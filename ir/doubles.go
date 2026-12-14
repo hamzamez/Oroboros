@@ -339,6 +339,9 @@ func (d *doubles) region(r *Region) {
 			d.compare(r, s)
 		case s.Op == ORequire && s.Claim != nil && s.Claim.P.K == PSet && s.Claim.P.L.K == EArg &&
 			d.isDouble(s.Args[s.Claim.P.L.I]) && core.IsF64Set(s.Claim.P.X):
+			if !s.Claim.Assumed && d.f.claims > 0 {
+				d.f.claims-- // ended here, its obligation the double's own (claimsOwed)
+			}
 			if b, ok := f64Bounds(s.Claim.P.X); ok && !s.Claim.Assumed {
 				d.within = append(d.within, inSet{v: s.Args[s.Claim.P.L.I], in: b, what: core.ShowName(s.Claim.Of)})
 			}

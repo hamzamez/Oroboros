@@ -1070,7 +1070,7 @@ windows	docs/book/code/integers/literals.oro	0
 windows	docs/book/code/integers/membership.oro	0	
 windows	docs/book/code/integers/mid-signed.oro	0	
 windows	docs/book/code/integers/midpoint.oro	0	
-windows	docs/book/code/integers/next-int.oro	1	gen: gen-next: a result is [1, 9223372036854775808], which is outside target windows's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in th
+windows	docs/book/code/integers/next-int.oro	0	
 windows	docs/book/code/integers/next-u.oro	0	
 windows	docs/book/code/integers/no-2038.oro	1	gen: next-second: the body does not establish 0 <= result && result <= 2147483647; its result is [1, 2147483648]   A definition's declared result is a claim about every argument its parameters' sets a
 windows	docs/book/code/integers/no-chain.oro	1	gen: between: in argument 1 of `<`: `<` is Bool, but Int is required here
@@ -1088,7 +1088,7 @@ windows	docs/book/code/integers/no-power.oro	1	gen: gen-power: `^` requires -n <
 windows	docs/book/code/integers/no-result.oro	1	gen: result: the body does not establish 0 <= result && result <= 5; its result is [0, 9]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072): narrow
 windows	docs/book/code/integers/no-square.oro	1	gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]   A definition's declared result is a claim about every argument its
 windows	docs/book/code/integers/no-tight.oro	1	gen: too-tight: the body does not establish 1 <= result && result <= 149; its result is [1, 150]   A definition's declared result is a claim about every argument its parameters' sets admit (ADR 0072):
-windows	docs/book/code/integers/no-unsigned.oro	1	gen: gen-square: a result is [0, 18446744065119617025], which is outside target windows's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in
+windows	docs/book/code/integers/no-unsigned.oro	0	
 windows	docs/book/code/integers/no-untyped.oro	1	gen: gen-inc: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target windows, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]   + [-inf, +inf] in n + 
 windows	docs/book/code/integers/no-where.oro	1	gen: gen-run: span requires a <= b at a call, which does not follow   known: assumed -a <= 0, assumed a + -10 <= 0, assumed -b <= 0, assumed b + -10 <= 0   A definition's declared parameter range and 
 windows	docs/book/code/integers/no-wide.oro	1	gen: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]   A definition's declared result is a claim about every argument its parameters' se

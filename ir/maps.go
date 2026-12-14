@@ -468,7 +468,7 @@ func RealizeMaps(tg *emit.Target, f *Func) (int, error) {
 			}
 		}
 	}
-	renameAway(f, ren)
+	f.rename(ren)
 	Canonicalize(f)
 	f.facts = nil
 	return count, nil

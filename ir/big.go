@@ -107,7 +107,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 		fs = analyse(tg, f)
 	}
 	g := &bigs{tg: tg, f: f, fs: fs, sLo: ei(tg.Word.Lo), sHi: ei(tg.Word.Hi),
-		root: map[V]V{}, b: map[V]bool{}, dem: map[V]bool{}, bits: bits, closed: closed}
+		root: names{}, b: map[V]bool{}, dem: map[V]bool{}, bits: bits, closed: closed}
 	if bits > 0 {
 		g.fit = "big-fit"
 		if signed {
@@ -122,10 +122,9 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 		f.facts, f.predictedE = nil, nil
 		return selectBig(tg, f, sig, bits, signed, closed)
 	}
-	// Nothing held exactly and nothing demanded: no widening either. A demand
-	// only a result declared `Int` made, with nothing held exactly, is met by
-	// the word: every yield fits.
-	if len(g.b) == 0 && (len(g.dem) == 0 || g.onlyResultDemands()) && !g.widenAtCall {
+	// Nothing held exactly and nothing demanded: no widening either. A result declared `Int` demands what its own fact does not keep in the word (collect), and is widened where it is yielded: read as met by the word, a
+	// loop's result between the two words was refused (`(Int) { loop … again(i + 1, (s + a) mod 2^64) }`, ring-2026-12-14). PlantResultDemandDropped.
+	if len(g.b) == 0 && (len(g.dem) == 0 || g.onlyResultDemands() && !g.resultBetween()) && !g.widenAtCall {
 		eraseTheIf(f, g.erasable, true) // a claim inside the word stays (below)
 		return 0, nil
 	}
@@ -176,7 +175,7 @@ type bigs struct {
 	sLo, sHi ep
 	// root identifies a value with the one it renames: a π with its source,
 	// a `the` with its operand. They are one object, so one representation.
-	root   map[V]V
+	root   names
 	b, dem map[V]bool // B, and the demanded values; keyed by root
 	// widenAtCall: a host's parameter in the rung takes an argument here, a widening the rewrite makes whatever is held exactly
 	widenAtCall bool
@@ -316,15 +315,7 @@ type bigJoin struct {
 	in []V
 }
 
-func (g *bigs) r(v V) V {
-	for {
-		w, ok := g.root[v]
-		if !ok {
-			return v
-		}
-		v = w
-	}
-}
+func (g *bigs) r(v V) V { return g.root.root(v) }
 
 func (g *bigs) isB(v V) bool { return v >= 0 && g.b[g.r(v)] }
 
@@ -597,7 +588,9 @@ func (g *bigs) collect(sig *core.Sig) {
 				g.root[s.Res[0]] = s.Args[0]
 				// AN ASCRIPTION CHOOSES NOTHING (ADR 0208; ADR 0150: no declared set consents): a value the double word holds
 				// is E's, so the ascription demands ℤ only of a value the double word's selection does not take
-				if g.bigType(s.Type) && (!g.heldInE(s.Args[0]) || PlantAscriptionDemands) {
+				// and one the unsigned word holds is U's: `x ∈ Int = 1000 + c` past 2^63 was an integer of any size, and `1000 + c` a word (the law of a set said of a subterm)
+				inU := g.tg.Word.Unsigned && !g.fact(s.Args[0]).v.bot && g.fact(s.Args[0]).v.within(ep{}, u64Max)
+				if g.bigType(s.Type) && (!g.heldInE(s.Args[0]) && !inU || PlantAscriptionDemands) {
 					g.dem[s.Args[0]] = true
 				}
 			case s.Op == OIf && len(s.Sub) == 2:
@@ -689,6 +682,24 @@ func (g *bigs) collect(sig *core.Sig) {
 		}
 	}
 }
+
+// between says a value is known to lie past the signed word and in the unsigned one: a word to the word's operations, and an integer of any size where ℤ is asked for. Of a value of unknown size, a host's, nothing is known and the word it is in is kept.
+func (g *bigs) between(v V) bool {
+	return !PlantResultDemandDropped && isInt(g.f.Types[v]) && !g.fits(v) && !g.fact(v).v.bot && g.fact(v).v.within(ep{}, u64Max)
+}
+
+// resultBetween says a result declared `Int` is given such a value.
+func (g *bigs) resultBetween() bool {
+	for _, v := range g.resDem {
+		if g.between(v) {
+			return true
+		}
+	}
+	return false
+}
+
+// PlantResultDemandDropped takes a result's demand for an integer of any size as met by the word, where nothing else is held exactly (TestAnIntResultBetweenTheWords).
+var PlantResultDemandDropped bool
 
 // onlyResultDemands reports every demand to be one a result declared `Int`
 // made (collect's resDem), and none an operation's or a host's.
@@ -1118,6 +1129,9 @@ func (g *bigs) call(s *Stmt, name string, args []V) {
 		Stmt{Op: OCall, Name: g.fit, Args: []V{t, k}, Res: []V{v}})
 }
 
+// PlantOnePassByAnyWord takes the one-pass remainder whatever its divisor is (TestARemainderByAWordOfAnySign).
+var PlantOnePassByAnyWord bool
+
 // PlantRemainderUnsaid says nothing of an exact value's remainder by a word (TestGuardsOverTheIntegers).
 var PlantRemainderUnsaid bool
 
@@ -1144,6 +1158,19 @@ func (g *bigs) lowerRing(s *Stmt) {
 		// after the rung any remainder
 		x := g.fs[s.Res[0]].v
 		ty := wordType(x)
+		// THE ONE-PASS STEP IS OF ITS SET (fit.go): on K(ℕ*) the remainder by a word is proven of a divisor in 1..2²⁸−1, and by any other, (i − k)·(i − k) + 3 whose interval begins below 0, it is the library's
+		// remainder of two numerals, back in the word. PlantOnePassByAnyWord.
+		if d := g.fs[s.Args[1]].v; !g.tg.HasBig() && g.tg.HoldsZ() && ty != "" && !d.within(ei(1), smallWord) && !PlantOnePassByAnyWord {
+			k := g.widen(s.Args[1], "a divisor")
+			t := g.fresh(core.BigType)
+			g.fs[t] = fact{v: x}
+			w := g.fresh("int")
+			g.fs[w] = fact{v: x}
+			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%", Args: []V{s.Args[0], k}, Res: []V{t}, Src: s.Src})
+			g.back(t, w, x)
+			g.stmts = append(g.stmts, Stmt{Op: OThe, Name: backName, Type: ty, Args: []V{w}, Res: s.Res})
+			return
+		}
 		if ty == "" || PlantRemainderUnsaid {
 			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: s.Res, Src: s.Src})
 			return
@@ -1414,7 +1441,7 @@ func (g *bigs) rewrite(sig *core.Sig) {
 		inU := g.tg.Word.Pair && g.tg.ValueType(f.Results[j]) == core.U64Type && !PlantPairSinks
 		if !big && (resultUnclaimed(sig, j) || resultIsZ(sig, j) || inU) {
 			for _, args := range ownExits(f.Body, TYield) {
-				if j < len(args) && g.isB(args[j]) {
+				if j < len(args) && (g.isB(args[j]) || resultIsZ(sig, j) && g.between(args[j])) {
 					big = true
 				}
 			}
@@ -1686,42 +1713,7 @@ func (g *bigs) stripPis() {
 		}
 		r.Pis = out
 	})
-	renameAway(g.f, ren)
-}
-
-// renameAway replaces every use of a key of ren by its value, transitively.
-func renameAway(f *Func, ren map[V]V) {
-	if len(ren) == 0 {
-		return
-	}
-	m := func(v V) V {
-		for {
-			w, ok := ren[v]
-			if !ok {
-				return v
-			}
-			v = w
-		}
-	}
-	f.Walk(func(r *Region) {
-		for i := range r.Pis {
-			r.Pis[i].Of, r.Pis[i].Other = m(r.Pis[i].Of), m(r.Pis[i].Other)
-		}
-		for i := range r.Stmts {
-			for j, a := range r.Stmts[i].Args {
-				r.Stmts[i].Args[j] = m(a)
-			}
-			for j, a := range r.Stmts[i].Store {
-				r.Stmts[i].Store[j] = m(a)
-			}
-		}
-		for j, a := range r.Args {
-			r.Args[j] = m(a)
-		}
-		if r.T == TBranch {
-			r.Cond = m(r.Cond)
-		}
-	})
+	g.f.rename(ren)
 }
 
 // BigOps counts the operations f computes exactly, as the note reports them.

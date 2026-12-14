@@ -518,7 +518,7 @@ type intervals struct {
 	fs      []fact
 	loops   []*exitFacts
 	def     map[V]*Stmt
-	piOf    map[V]V  // a π-parameter's source: the same value, renamed on an arm
+	piOf    names    // a π-parameter's source: the same value, renamed on an arm
 	piRel   map[V]Pi // a π-parameter itself: its guard's relation and other side
 	thresh  []ep     // the widening's thresholds (widenIVT), the function's
 	// loopT is each loop's own structural thresholds, its constants and its
@@ -606,7 +606,7 @@ func analyseTrips(tg *emit.Target, f *Func) ([]fact, map[*Stmt]*big.Int) {
 
 // newIntervals prepares the analysis of f without running it.
 func newIntervals(tg *emit.Target, f *Func) *intervals {
-	a := &intervals{tg: tg, f: f, maxLen: tg.Word.Hi, fs: make([]fact, f.NV()), def: map[V]*Stmt{}, piOf: map[V]V{},
+	a := &intervals{tg: tg, f: f, maxLen: tg.Word.Hi, fs: make([]fact, f.NV()), def: map[V]*Stmt{}, piOf: names{},
 		halts: map[*Stmt]bool{}, trips: map[*Stmt]*big.Int{}}
 	f.Walk(func(r *Region) {
 		for _, pi := range r.Pis {
@@ -973,7 +973,13 @@ func (a *intervals) region(r *Region) ([]fact, bool) {
 
 func (a *intervals) stmt(s *Stmt) {
 	args := a.facts(s.Args)
-	one := func(f fact) { a.fs[s.Res[0]] = f }
+	one := func(f fact) {
+		// A STATEMENT'S LEMMA IS A FACT OF ITS VALUE: a power's product's (pow.go), what the prover says of an operation's fit, and what a library's step was proven with (fit.go)
+		if s.Lemma && s.Type != "" {
+			f.v = meetIV(f.v, a.rangeOf(s.Type))
+		}
+		a.fs[s.Res[0]] = f
+	}
 	if s.Mode == MWrapPair && len(s.Res) == 1 {
 		one(fact{v: rangeE(ep{}, u64Max)}) // the unsigned residue mod 2⁶⁴ (Fuse, pairs.go)
 		return
@@ -1040,12 +1046,6 @@ func (a *intervals) stmt(s *Stmt) {
 			v = a.relate(s, sqIV(args[0].v)) // one operand twice: its square
 		} else {
 			v = a.relate(s, mulIV(args[0].v, args[1].v))
-		}
-		// A TERM'S PRODUCT BOUNDED BY ITS LEMMA (pow.go): each of a power's
-		// products, a square among them, is x^k with k ≤ n, in the bound its
-		// expansion carries
-		if s.Lemma && s.Type != "" {
-			v = meetIV(v, a.rangeOf(s.Type))
 		}
 		one(fact{v: v})
 	case OPow:
@@ -2871,15 +2871,7 @@ func (a *intervals) unconv(v V) V {
 	return v
 }
 
-func (a *intervals) pl(v V) V {
-	for {
-		src, ok := a.piOf[v]
-		if !ok {
-			return v
-		}
-		v = src
-	}
-}
+func (a *intervals) pl(v V) V { return a.piOf.root(v) }
 
 func (a *intervals) constOf(v V) (int64, bool) {
 	d := a.def[v]

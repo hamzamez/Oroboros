@@ -34,9 +34,9 @@ func TestAnAscriptionIsReadThrough(t *testing.T) {
 	if _, err := gen("windows"); err != nil {
 		t.Errorf("on windows: %v", err)
 	}
-	ir.PlantAscriptionOpaque = true
+	ir.PlantAscriptionOpaque, ir.PlantFitUnasked = true, true
 	code, err = gen("go")
-	ir.PlantAscriptionOpaque = false
+	ir.PlantAscriptionOpaque, ir.PlantFitUnasked = false, false
 	if err != nil || !strings.Contains(code, "big.Int") {
 		t.Errorf("with PlantAscriptionOpaque, a + b should be held in ℤ on Go, so the witness can fail: %v\n%s", err, code)
 	}

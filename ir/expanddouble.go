@@ -47,7 +47,7 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 	if len(dbl) == 0 {
 		return false, nil
 	}
-	x := &dexp{tg: tg, f: f, dbl: dbl, dig: map[V][2]V{}, ren: map[V]V{}, alias: map[V]V{}, def: map[V]*Stmt{}}
+	x := &dexp{tg: tg, f: f, dbl: dbl, dig: map[V][2]V{}, ren: map[V]V{}, alias: names{}, def: map[V]*Stmt{}}
 	x.fs = analyse(tg, f)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -84,7 +84,7 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 			}
 		}
 	})
-	renameAway(f, x.ren)
+	f.rename(x.ren)
 	// THE ORDERS OF ℤ/2⁶⁴ on what the theory wrote (thlaws.go): a translated comparison is S's, one with 0 decided
 	orderLaws(f)
 	Canonicalize(f)
@@ -99,7 +99,7 @@ type dexp struct {
 	dbl   map[V]bool
 	dig   map[V][2]V // a value of E's digits, (h, l)
 	ren   map[V]V    // a result renamed to an inlined body's value
-	alias map[V]V    // a π of E, its source
+	alias names      // a π of E, its source
 	loops [][]V      // the loops' variables, innermost last
 	def   map[V]*Stmt
 	err   error
@@ -523,15 +523,7 @@ func (x *dexp) split(out []Stmt, v V, h, l V) []Stmt {
 	return out
 }
 
-func (x *dexp) root(v V) V {
-	for {
-		w, ok := x.alias[v]
-		if !ok {
-			return v
-		}
-		v = w
-	}
-}
+func (x *dexp) root(v V) V { return x.alias.root(v) }
 
 func (x *dexp) isE(v V) bool { return v >= 0 && x.dbl[x.root(v)] }
 

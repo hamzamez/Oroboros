@@ -47,7 +47,7 @@ import (
 
 // A Constraint is Σ Coef[x]·x + K ≥ 0, or = 0 when Eq.
 type Constraint struct {
-	Coef map[string]int64
+	Coef map[string]Z
 	K    *big.Int // nil is 0
 	Eq   bool
 }
@@ -108,9 +108,9 @@ func satisfiable(cs []Constraint, pl *pool) (r Result) {
 	}()
 	p := make([]row, 0, len(cs))
 	for _, c := range cs {
-		r := row{coef: map[string]int64{}, k: kOf(c.K), eq: c.Eq}
+		r := row{coef: map[string]Z{}, k: kOf(c.K), eq: c.Eq}
 		for x, a := range c.Coef {
-			if a != 0 {
+			if !a.Zero() {
 				r.coef[x] = a
 			}
 		}
@@ -123,7 +123,7 @@ func satisfiable(cs []Constraint, pl *pool) (r Result) {
 }
 
 type row struct {
-	coef map[string]int64
+	coef map[string]Z
 	k    *big.Int // never written in place: a row's constant may be shared
 	eq   bool
 }
@@ -137,7 +137,7 @@ func (r row) String() string {
 }
 
 func (r row) clone() row {
-	c := row{coef: make(map[string]int64, len(r.coef)), k: r.k, eq: r.eq}
+	c := row{coef: make(map[string]Z, len(r.coef)), k: r.k, eq: r.eq}
 	for x, a := range r.coef {
 		c.coef[x] = a
 	}
@@ -202,13 +202,13 @@ func normalize(p []row) ([]row, bool) {
 			}
 			continue
 		}
-		g := int64(0)
+		g := Z{}
 		for _, a := range r.coef {
-			g = gcd(g, abs(a))
+			g = gcdZ(g, a)
 		}
-		if g > 1 {
+		if !g.Is1() {
 			r = r.clone() // rows are shared between branches: never divide one in place
-			G := big.NewInt(g)
+			G := g.Big()
 			if r.eq {
 				q, m := new(big.Int).QuoRem(r.k, G, new(big.Int))
 				if m.Sign() != 0 {
@@ -219,7 +219,7 @@ func normalize(p []row) ([]row, bool) {
 				r.k = new(big.Int).Div(r.k, G) // Euclidean, so ⌊k/g⌋ for g > 0
 			}
 			for x, a := range r.coef {
-				r.coef[x] = a / g
+				r.coef[x] = a.Over(g)
 			}
 		}
 		out = append(out, r)
@@ -231,19 +231,19 @@ func normalize(p []row) ([]row, bool) {
 // solved for; otherwise Pugh's mod-hat step makes one.
 func (s *solver) eliminateEquality(p []row, i int) []row {
 	e := p[i]
-	k, ak := "", int64(0)
+	k, ak := "", Z{}
 	for _, x := range sortedVars(e.coef) {
 		a := e.coef[x]
-		if ak == 0 || abs(a) < abs(ak) {
+		if ak.Zero() || a.Abs().Cmp(ak.Abs()) < 0 {
 			k, ak = x, a
 		}
 	}
-	if abs(ak) == 1 {
+	if ak.Abs().Is1() {
 		// xₖ = −(Σ_{j≠k} aⱼxⱼ + c)/aₖ, and aₖ = ±1.
-		def := row{coef: map[string]int64{}, k: new(big.Int).Mul(e.k, big.NewInt(-ak))}
+		def := row{coef: map[string]Z{}, k: new(big.Int).Mul(e.k, ak.Neg().Big())}
 		for x, a := range e.coef {
 			if x != k {
-				def.coef[x] = mul(-a, ak)
+				def.coef[x] = a.Neg().Mul(ak)
 			}
 		}
 		out := make([]row, 0, len(p)-1)
@@ -258,18 +258,15 @@ func (s *solver) eliminateEquality(p []row, i int) []row {
 	//   m·σ = Σᵢ (aᵢ mod̂ m)·xᵢ + (c mod̂ m),
 	// in which aₖ mod̂ m = −sign(aₖ), so
 	//   xₖ = sign(aₖ)·(Σ_{i≠k} (aᵢ mod̂ m)·xᵢ + (c mod̂ m) − m·σ).
-	m := abs(ak) + 1
-	sign := int64(1)
-	if ak < 0 {
-		sign = -1
-	}
+	m := ak.Abs().Add(zOne)
+	sign := ZOf(int64(ak.Sign()))
 	s.fresh++
 	sigma := fmt.Sprintf("σ%d", s.fresh)
-	def := row{coef: map[string]int64{sigma: mul(-m, sign)}, k: new(big.Int).Mul(modHatBig(e.k, m), big.NewInt(sign))}
+	def := row{coef: map[string]Z{sigma: m.Neg().Mul(sign)}, k: new(big.Int).Mul(modHat(e.k, m.Big()), sign.Big())}
 	for x, a := range e.coef {
 		if x != k {
-			if h := modHat(a, m); h != 0 {
-				def.coef[x] = mul(h, sign)
+			if h := ZBig(modHat(a.Big(), m.Big())); !h.Zero() {
+				def.coef[x] = h.Mul(sign)
 			}
 		}
 	}
@@ -280,14 +277,8 @@ func (s *solver) eliminateEquality(p []row, i int) []row {
 	return out
 }
 
-// modHat is Pugh's symmetric residue, a − m·⌊a/m + 1/2⌋.
-func modHat(a, m int64) int64 {
-	return a - m*floorDiv(add(mul(2, a), m), mul(2, m))
-}
-
-// modHatBig is modHat of an integer of any size; its value lies in (−m/2, m/2].
-func modHatBig(a *big.Int, m int64) *big.Int {
-	M := big.NewInt(m)
+// modHat is Pugh's symmetric residue, a − m·⌊a/m + 1/2⌋; its value lies in (−m/2, m/2].
+func modHat(a, M *big.Int) *big.Int {
 	num := new(big.Int).Add(new(big.Int).Mul(big.NewInt(2), a), M)
 	q := new(big.Int).Div(num, new(big.Int).Mul(big.NewInt(2), M)) // ⌊·⌋, 2m > 0
 	return new(big.Int).Sub(a, new(big.Int).Mul(M, q))
@@ -303,12 +294,13 @@ func substitute(r row, x string, def row) row {
 	out := r.clone()
 	delete(out.coef, x)
 	for y, b := range def.coef {
-		out.coef[y] = add(out.coef[y], mul(a, b))
-		if out.coef[y] == 0 {
+		if c := out.coef[y].Add(a.Mul(b)); c.Zero() {
 			delete(out.coef, y)
+		} else {
+			out.coef[y] = c
 		}
 	}
-	out.k = new(big.Int).Add(out.k, new(big.Int).Mul(big.NewInt(a), def.k))
+	out.k = new(big.Int).Add(out.k, new(big.Int).Mul(a.Big(), def.k))
 	return out
 }
 
@@ -322,7 +314,7 @@ func (s *solver) solveInequalities(p []row) bool {
 	lower, upper := map[string]int{}, map[string]int{}
 	for _, r := range p {
 		for x, a := range r.coef {
-			if a > 0 {
+			if a.Sign() > 0 {
 				lower[x]++
 			} else {
 				upper[x]++
@@ -352,7 +344,7 @@ func (s *solver) solveInequalities(p []row) bool {
 	z, exact := pickVariable(p, lower, upper)
 	var los, ups, rest []row
 	for _, r := range p {
-		switch a := r.coef[z]; {
+		switch a := r.coef[z].Sign(); {
 		case a > 0:
 			los = append(los, r)
 		case a < 0:
@@ -367,28 +359,28 @@ func (s *solver) solveInequalities(p []row) bool {
 		for _, lo := range los {
 			a := lo.coef[z]
 			for _, up := range ups {
-				b := -up.coef[z]
+				b := up.coef[z].Neg()
 				// lo: a·z + L ≥ 0, up: −b·z + U ≥ 0, so b·L' … : the
 				// combination b·lo + a·up eliminates z.
-				r := row{coef: map[string]int64{}}
+				r := row{coef: map[string]Z{}}
 				for x, c := range lo.coef {
 					if x != z {
-						r.coef[x] = add(r.coef[x], mul(b, c))
+						r.coef[x] = r.coef[x].Add(b.Mul(c))
 					}
 				}
 				for x, c := range up.coef {
 					if x != z {
-						r.coef[x] = add(r.coef[x], mul(a, c))
+						r.coef[x] = r.coef[x].Add(a.Mul(c))
 					}
 				}
 				for x, c := range r.coef {
-					if c == 0 {
+					if c.Zero() {
 						delete(r.coef, x)
 					}
 				}
-				r.k = new(big.Int).Add(new(big.Int).Mul(big.NewInt(b), lo.k), new(big.Int).Mul(big.NewInt(a), up.k))
+				r.k = new(big.Int).Add(new(big.Int).Mul(b.Big(), lo.k), new(big.Int).Mul(a.Big(), up.k))
 				if dark {
-					r.k = new(big.Int).Sub(r.k, big.NewInt(mul(a-1, b-1)))
+					r.k = new(big.Int).Sub(r.k, a.Sub(zOne).Mul(b.Sub(zOne)).Big())
 				}
 				out = append(out, r)
 			}
@@ -407,15 +399,18 @@ func (s *solver) solveInequalities(p []row) bool {
 	// THE SPLINTERS. An integer solution of the real shadow that the dark
 	// shadow misses lies close to a lower bound: a·z = −L' + i for some i in
 	// 0 … ⌊(a·m − a − m)/m⌋, m the largest upper coefficient of z.
-	m := int64(0)
+	m := Z{}
 	for _, up := range ups {
-		if b := -up.coef[z]; b > m {
+		if b := up.coef[z].Neg(); b.Cmp(m) > 0 {
 			m = b
 		}
 	}
 	for _, lo := range los {
 		a := lo.coef[z]
-		top := floorDiv(add(mul(a, m), -add(a, m)), m)
+		top, ok := a.Mul(m).Sub(a.Add(m)).floorBy(m).Int64()
+		if !ok {
+			panic(errBudget)
+		}
 		for i := int64(0); i <= top; i++ {
 			eq := lo.clone()
 			eq.eq = true
@@ -466,11 +461,14 @@ func parallel(p []row) ([]row, bool) {
 var PlantParallelTouching bool
 
 // vecKey is a coefficient vector times sign, printed in its variables' order.
-func vecKey(c map[string]int64, sign int64) string {
+func vecKey(c map[string]Z, sign int64) string {
 	xs := sortedVars(c)
 	var b strings.Builder
 	for _, x := range xs {
-		fmt.Fprintf(&b, "%s:%d,", x, sign*c[x])
+		b.WriteString(x)
+		b.WriteByte(':')
+		b.WriteString(c[x].Mul(ZOf(sign)).String())
+		b.WriteByte(',')
 	}
 	return b.String()
 }
@@ -482,9 +480,9 @@ func pickVariable(p []row, lower, upper map[string]int) (string, bool) {
 	for _, x := range sortedKeys(lower, upper) {
 		exact := true
 		for _, r := range p {
-			if a := r.coef[x]; a > 1 {
+			if a := r.coef[x]; a.Cmp(zOne) > 0 {
 				for _, q := range p {
-					if b := -q.coef[x]; b > 1 {
+					if b := q.coef[x].Neg(); b.Cmp(zOne) > 0 {
 						exact = false
 					}
 				}
@@ -498,7 +496,7 @@ func pickVariable(p []row, lower, upper map[string]int) (string, bool) {
 	return best, bestExact
 }
 
-func sortedVars(m map[string]int64) []string {
+func sortedVars(m map[string]Z) []string {
 	out := make([]string, 0, len(m))
 	for x := range m {
 		out = append(out, x)

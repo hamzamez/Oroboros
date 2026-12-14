@@ -34,15 +34,13 @@ func numeralTargets(t *testing.T) []*emit.Target {
 	return out
 }
 
-// undecidedInstances is every called K(ℕ*) instance (natCalled) that is not
-// decided under its parameters' sets on tg, with its reason.
+// undecidedInstances is every step of K(ℕ*) that is not decided under its parameters' sets on tg, with its reason: those a program calls and those copied
+// into it alike. The copied ones were asked by nothing until 2026-12-14, and the division by a word and its remainder were proven nowhere on x86-64.
 func undecidedInstances(t *testing.T, tg *emit.Target) []string {
 	var bad, all []string
-	for fn := range natCalled {
-		all = append(all, fn)
-	}
+	all = emit.NatSteps()
 	for _, fn := range sampleOf(t, all) {
-		if _, err := buildNatCallee(tg, fn, "nat."+fn); err != nil {
+		if _, err := buildNatCallee(tg, fn, "nat."+fn); err != nil && !strings.Contains(err.Error(), "W13: a program function returns its parameter") { // a bound's check answers what it is given, and is never called
 			s := err.Error()
 			if i := strings.Index(s, "\n"); i > 0 {
 				s = s[:i]
@@ -92,5 +90,39 @@ func TestTheLibraryIsDecidedOnEveryTargetItServes(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "K(ℕ*)'s div is not decided") {
 			t.Errorf("with the lemma on ℤ's operations alone windows32's div should be undecided, so the check reaches the rule; got %v", err)
 		}
+	}
+}
+
+// THE COPY'S ARGUMENTS ARE IN ITS SETS, or it takes no fact with it (ir/fit.go): the division by a word was proven for a divisor in 1..2²⁸−1.
+func TestALibrarysFactsAreOfItsSets(t *testing.T) {
+	tg := numeralTargets(t)[0]
+	c, err := stagedLibrary(tg, true, "div-small", "div-small", "nat-", 0, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	carried := func(c *Func) (n int) {
+		c.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				if r.Stmts[i].Lemma {
+					n++
+				}
+			}
+		})
+		return n
+	}
+	if carried(c) == 0 || len(c.assumes) != 2 {
+		t.Fatalf("%d facts carried under %v", carried(c), c.assumes)
+	}
+	f := &Func{Types: []string{NumeralType(tg), "int"}}
+	for _, w := range []struct {
+		lo, hi int64
+		in     bool
+	}{{1, 9, true}, {1, 1<<28 - 1, true}, {0, 9, false}, {1, 1 << 28, false}, {-3, 9, false}} {
+		if got := c.holdsAt(tg, f, []V{0, 1}, []fact{topFact, {v: rangeIV(w.lo, w.hi)}}); got != w.in {
+			t.Errorf("a divisor in %d..%d: its facts hold: %v, want %v", w.lo, w.hi, got, w.in)
+		}
+	}
+	if n := carried(c.uncarried()); n != 0 {
+		t.Errorf("%d facts left on a copy that is not in its sets", n)
 	}
 }

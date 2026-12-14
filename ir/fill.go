@@ -79,21 +79,7 @@ func fillDead(f *Func, s *Stmt) bool {
 		return 0, false
 	}
 	// a π of a table is the table, renamed on an arm
-	pis := map[V]V{}
-	f.Walk(func(r *Region) {
-		for _, pi := range r.Pis {
-			pis[pi.V] = pi.Of
-		}
-	})
-	table := func(v V) V {
-		for {
-			o, ok := pis[v]
-			if !ok {
-				return v
-			}
-			v = o
-		}
-	}
+	table := namesOf(f).root
 	// n and m denote the same count: one value, two equal constants, or by
 	// CONGRUENCE one pure arithmetic operation on the same counts (in SSA an
 	// operation is a function, so equal arguments give equal results): the
@@ -279,21 +265,11 @@ func loopWritesAll(l *Stmt, k int, n V, same func(a, b V) bool, konst func(V) (i
 // side, ending in a continue: the buffer (parameter bp, the k-th) written at
 // the counter ip without being read, and the counter (the j-th) stepped by one.
 func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) (int64, bool), def map[V]*Stmt) bool {
-	alias := map[V]V{}
+	is := names{}
 	for _, r := range path {
-		for _, pi := range r.Pis {
-			alias[pi.V] = pi.Of
-		}
+		is.say(r)
 	}
-	root := func(v V) V {
-		for {
-			a, ok := alias[v]
-			if !ok {
-				return v
-			}
-			v = a
-		}
-	}
+	root := is.root
 	chain := map[V]bool{bp: true}
 	wrote := false
 	for _, r := range path {
@@ -337,19 +313,9 @@ func pathWritesAt(path []*Region, bp V, k, j int, ip V, asc bool, konst func(V) 
 // buffer (parameter bp) at k + j for every j < c, each value not read from the
 // buffer, before any read of it. A π of the arm names a value within it.
 func exitWritesTail(r *Region, bp, k V, c int64, same func(a, b V) bool, affine func(V) (V, int64)) bool {
-	alias := map[V]V{}
-	for _, pi := range r.Pis {
-		alias[pi.V] = pi.Of
-	}
-	root := func(v V) V {
-		for {
-			a, ok := alias[v]
-			if !ok {
-				return v
-			}
-			v = a
-		}
-	}
+	is := names{}
+	is.say(r)
+	root := is.root
 	bk, ck := affine(root(k))
 	need := map[int64]bool{}
 	for j := int64(0); j < c; j++ {

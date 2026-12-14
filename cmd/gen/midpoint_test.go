@@ -91,8 +91,8 @@ func TestBlochsMidpointIsProven(t *testing.T) {
 	// residue-2026-12-02): that reading now serves an operation ρ's decision decides of its own (a term's, one in U), and
 	// is witnessed here with the program's re-decided too
 	for name, plants := range map[string][]*bool{
-		"PlantRelateOff":         {&ir.PlantRelateOff},
-		"PlantRelateWordsOpaque": {&ir.PlantRelateWordsOpaque, &ir.PlantRepresentationRedecided},
+		"PlantRelateOff":         {&ir.PlantRelateOff, &ir.PlantFitUnasked},
+		"PlantRelateWordsOpaque": {&ir.PlantRelateWordsOpaque, &ir.PlantRepresentationRedecided, &ir.PlantFitUnasked},
 	} {
 		for _, p := range plants {
 			*p = true

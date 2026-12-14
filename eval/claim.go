@@ -694,7 +694,7 @@ func (e *ev) within_(t, i Val) {
 }
 
 func (e *ev) inDomain(t, i Val, what string) {
-	if e.logic != nil || e.cur.closed {
+	if e.logic != nil || e.cur.closed || PlantDomainUnowed {
 		return
 	}
 	if l, ok := i.(lit); ok && l.t.Kind != core.KInt {
@@ -772,6 +772,9 @@ func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
 
 // PlantHostsOwnUnsaid leaves such an argument to the IR's verifier (TestAnIntegerOfAnySizeIsAnInteger).
 var PlantHostsOwnUnsaid bool
+
+// PlantDomainUnowed owes nothing of an index or a store (ir's TestRunningFindsAnOperationNotAsked).
+var PlantDomainUnowed bool
 
 // PlantDomainUnsaid says an index's or a store's domain by its formula alone, `a store requires false` (TestAStoreIsDefinedOnItsTablesDomain).
 var PlantDomainUnsaid bool

@@ -145,13 +145,7 @@ func reuseBig(tg *emit.Target, f *Func) {
 // argument that is a parameter's object is the parameter or a π of it: fits
 // and destinations wrap operations, never a bare parameter.)
 func (u *reuse) obj(v V) V {
-	for {
-		o, ok := u.pis[v]
-		if !ok {
-			return v
-		}
-		v = o
-	}
+	return names(u.pis).root(v)
 }
 
 func destSource(name string) (string, bool) {

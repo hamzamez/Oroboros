@@ -46,13 +46,13 @@ func (c *cand) rowFormula(x *prover, t V, k, w presburger.Lin) *presburger.Formu
 	for v, a := range c.l.Coef {
 		switch {
 		case v == rowIndexVar:
-			l = l.Add(k, a)
+			l = l.Plus(k, a)
 		case len(v) > 1 && v[0] == '@':
 			var j int64
 			fmt.Sscanf(v[1:], "%d", &j)
-			l = l.Add(x.read(t, k.Scale(r.s).Add(presburger.Const(r.b+j), 1)), a)
+			l = l.Plus(x.read(t, k.Scale(r.s).Add(presburger.Const(r.b+j), 1)), a)
 		default:
-			l = l.Add(presburger.Var(v), a)
+			l = l.Plus(presburger.Var(v), a)
 		}
 	}
 	below := presburger.Ge(r.lo.Add(k, -1).Add(presburger.Const(1), -1)) // k < lo
@@ -84,10 +84,10 @@ func rowIndex(l presburger.Lin, s int64) (presburger.Lin, bool) {
 	}
 	out := presburger.ConstBig(new(big.Int).Quo(k, big.NewInt(s)))
 	for v, a := range l.Coef {
-		if a%s != 0 {
+		if !presburger.ZOf(s).Divides(a) {
 			return l, false
 		}
-		out = out.Add(presburger.Var(v), a/s)
+		out = out.Plus(presburger.Var(v), a.Over(presburger.ZOf(s)))
 	}
 	return out, true
 }
@@ -161,7 +161,8 @@ func (x *prover) rowCands(s *Stmt, root func(V) V) []*cand {
 				var w string
 				var a int64
 				for v, c := range idx.Coef {
-					w, a = v, c
+					w = v
+					a, _ = c.Int64()
 				}
 				off := presburger.KOf(idx)
 				if _, ok := stateVar[w]; !ok || a <= 0 || a > 16 || !off.IsInt64() {
@@ -228,7 +229,7 @@ func (x *prover) rowKernel(s *Stmt, p V, w string, stride int64, offs map[int64]
 	for i, it := range items {
 		ms[i].d = make([]*big.Int, len(edges))
 		for e, v := range edges {
-			ms[i].d[e] = big.NewInt(it.Coef[v])
+			ms[i].d[e] = it.Coef[v].Big()
 		}
 	}
 	lo := x.lin(s.Args[stateVar[w]])
@@ -254,7 +255,7 @@ func (x *prover) rowKernel(s *Stmt, p V, w string, stride int64, offs map[int64]
 			rest := presburger.ConstBig(presburger.KOf(items[i]))
 			for v, c := range items[i].Coef {
 				if _, st := stateVar[v]; !st {
-					rest = rest.Add(presburger.Var(v), c)
+					rest = rest.Plus(presburger.Var(v), c)
 				}
 			}
 			konst = konst.Add(rest, a)

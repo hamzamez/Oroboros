@@ -1,6 +1,7 @@
 package presburger
 
 import (
+	"math"
 	"math/big"
 	"math/bits"
 	"sort"
@@ -11,19 +12,62 @@ import (
 // over ℚ, with a bound of an integer form tightened to an integer and a few branches on a value that is none. Unsat is ℤ's: what has no
 // rational model, or none on either side of a branch, has no integer one. Anything else is the Omega test's to say.
 
-type rat struct{ n, d int64 }
+// A rational is two words where they hold it, and a big one where they do not (d = 0): the words' operations are tried, and what passes one is done again exactly (z.go's rule).
+type rat struct {
+	n, d int64
+	r    *big.Rat
+}
 
-var zero_ = rat{0, 1}
+var zero_ = rat{0, 1, nil}
 
-func mul64(a, b int64) int64 {
-	hi, lo := bits.Mul64(abs64(a), abs64(b))
-	if hi != 0 || lo > 1<<62 {
+// ratOf is an integer as a rational.
+func ratOf(a Z) rat {
+	if n, ok := a.Int64(); ok {
+		return rat{n, 1, nil}
+	}
+	return rat{0, 0, new(big.Rat).SetInt(a.Big())}
+}
+
+func (a rat) big() *big.Rat {
+	if a.d == 0 {
+		return a.r
+	}
+	return big.NewRat(a.n, a.d)
+}
+
+// ofBig is r in two words where they hold it.
+func ofBig(r *big.Rat) rat {
+	if PlantCoefficientWord {
 		panic(errOverflow)
 	}
-	if (a < 0) != (b < 0) {
-		return -int64(lo)
+	if r.Num().BitLen() <= 62 && r.Denom().BitLen() <= 62 {
+		return rat{r.Num().Int64(), r.Denom().Int64(), nil}
 	}
-	return int64(lo)
+	if r.Num().BitLen()+r.Denom().BitLen() > 2*coefficientsEnd {
+		panic(errOverflow)
+	}
+	return rat{0, 0, r}
+}
+
+func (a rat) whole() bool { return a.d == 1 || a.d == 0 && a.r.IsInt() }
+
+func (a rat) sign() int {
+	if a.d == 0 {
+		return a.r.Sign()
+	}
+	return Z{n: a.n}.Sign()
+}
+
+// mul64 and add64 are the words' product and sum, false where a word does not hold it.
+func mul64(a, b int64) (int64, bool) {
+	hi, lo := bits.Mul64(abs64(a), abs64(b))
+	if hi != 0 || lo > 1<<62 {
+		return 0, false
+	}
+	if (a < 0) != (b < 0) {
+		return -int64(lo), true
+	}
+	return int64(lo), true
 }
 
 func abs64(a int64) uint64 {
@@ -33,12 +77,9 @@ func abs64(a int64) uint64 {
 	return uint64(a)
 }
 
-func add64(a, b int64) int64 {
+func add64(a, b int64) (int64, bool) {
 	c := a + b
-	if (a > 0) == (b > 0) && (c > 0) != (a > 0) && a != 0 && b != 0 {
-		panic(errOverflow)
-	}
-	return c
+	return c, !((a > 0) == (b > 0) && (c > 0) != (a > 0) && a != 0 && b != 0) && c != math.MinInt64
 }
 
 func gcd64(a, b int64) int64 {
@@ -63,39 +104,65 @@ func mk(n, d int64) rat {
 			n, d = n/g, d/g
 		}
 	}
-	return rat{n, d}
+	return rat{n, d, nil}
 }
 
 func (a rat) add(b rat) rat {
 	if a.d == 1 && b.d == 1 {
-		return rat{add64(a.n, b.n), 1}
+		if n, ok := add64(a.n, b.n); ok {
+			return rat{n, 1, nil}
+		}
+	} else if a.d != 0 && b.d != 0 {
+		x, ok1 := mul64(a.n, b.d)
+		y, ok2 := mul64(b.n, a.d)
+		d, ok3 := mul64(a.d, b.d)
+		if n, ok := add64(x, y); ok && ok1 && ok2 && ok3 {
+			return mk(n, d)
+		}
 	}
-	return mk(add64(mul64(a.n, b.d), mul64(b.n, a.d)), mul64(a.d, b.d))
+	return ofBig(new(big.Rat).Add(a.big(), b.big()))
 }
-func (a rat) neg() rat      { return rat{-a.n, a.d} }
+func (a rat) neg() rat {
+	if a.d == 0 {
+		return rat{0, 0, new(big.Rat).Neg(a.r)}
+	}
+	return rat{-a.n, a.d, nil}
+}
 func (a rat) sub(b rat) rat { return a.add(b.neg()) }
 func (a rat) mul(b rat) rat {
-	if a.d == 1 && b.d == 1 {
-		return rat{mul64(a.n, b.n), 1}
+	if a.d != 0 && b.d != 0 {
+		n, ok := mul64(a.n, b.n)
+		d, ok1 := mul64(a.d, b.d)
+		if ok && ok1 {
+			return mk(n, d)
+		}
 	}
-	return mk(mul64(a.n, b.n), mul64(a.d, b.d))
+	return ofBig(new(big.Rat).Mul(a.big(), b.big()))
 }
-func (a rat) inv() rat { return mk(a.d, a.n) }
+func (a rat) inv() rat {
+	if a.d == 0 {
+		return ofBig(new(big.Rat).Inv(a.r))
+	}
+	return mk(a.d, a.n)
+}
 func (a rat) less(b rat) bool {
 	if a.d == 1 && b.d == 1 {
 		return a.n < b.n
 	}
-	return mul64(a.n, b.d) < mul64(b.n, a.d)
+	if a.d != 0 && b.d != 0 {
+		x, ok := mul64(a.n, b.d)
+		y, ok1 := mul64(b.n, a.d)
+		if ok && ok1 {
+			return x < y
+		}
+	}
+	return a.big().Cmp(b.big()) < 0
 }
-func (a rat) floor() int64 {
-	if a.d == 1 {
-		return a.n
+func (a rat) floor() Z {
+	if a.d != 0 {
+		return Z{n: floorDiv(a.n, a.d)}
 	}
-	q := a.n / a.d
-	if a.n%a.d < 0 {
-		q--
-	}
-	return q
+	return zbig(new(big.Int).Div(a.r.Num(), a.r.Denom()))
 }
 
 type cell struct {
@@ -105,7 +172,7 @@ type cell struct {
 
 type bnd struct {
 	has bool
-	v   int64
+	v   Z
 	dep uint64 // the decisions it is under
 }
 
@@ -167,7 +234,7 @@ func plus(x, y []cell, k rat) []cell {
 			out = append(out, cell{y[j].c, y[j].a.mul(k)})
 			j++
 		default:
-			if a := x[i].a.add(y[j].a.mul(k)); a.n != 0 {
+			if a := x[i].a.add(y[j].a.mul(k)); a.sign() != 0 {
 				out = append(out, cell{x[i].c, a})
 			}
 			i++
@@ -224,8 +291,8 @@ func (s *simplex) move(c int, v rat) {
 	s.val[c] = v
 }
 
-func (s *simplex) below(v int) bool { return s.lo[v].has && s.val[v].less(rat{s.lo[v].v, 1}) }
-func (s *simplex) above(v int) bool { return s.hi[v].has && (rat{s.hi[v].v, 1}).less(s.val[v]) }
+func (s *simplex) below(v int) bool { return s.lo[v].has && s.val[v].less(ratOf(s.lo[v].v)) }
+func (s *simplex) above(v int) bool { return s.hi[v].has && ratOf(s.hi[v].v).less(s.val[v]) }
 
 // check is whether the bounds have a rational model, by Bland's rule, and the decisions of the bounds that say not.
 func (s *simplex) check() (bool, uint64) {
@@ -245,16 +312,16 @@ func (s *simplex) check() (bool, uint64) {
 		}
 		r := s.rowOf[b]
 		up := s.below(b)
-		target := rat{s.hi[b].v, 1}
+		target := ratOf(s.hi[b].v)
 		if up {
-			target = rat{s.lo[b].v, 1}
+			target = ratOf(s.lo[b].v)
 		}
 		c := -1
 		var k rat
 		for _, e := range s.rows[r] {
-			grow := (e.a.n > 0) == up
-			if grow && (!s.hi[e.c].has || s.val[e.c].less(rat{s.hi[e.c].v, 1})) ||
-				!grow && (!s.lo[e.c].has || (rat{s.lo[e.c].v, 1}).less(s.val[e.c])) {
+			grow := (e.a.sign() > 0) == up
+			if grow && (!s.hi[e.c].has || s.val[e.c].less(ratOf(s.hi[e.c].v))) ||
+				!grow && (!s.lo[e.c].has || ratOf(s.lo[e.c].v).less(s.val[e.c])) {
 				c, k = e.c, e.a
 				break
 			}
@@ -265,7 +332,7 @@ func (s *simplex) check() (bool, uint64) {
 				why = s.lo[b].dep
 			}
 			for _, e := range s.rows[r] {
-				if (e.a.n > 0) == up {
+				if (e.a.sign() > 0) == up {
 					why |= s.hi[e.c].dep
 				} else {
 					why |= s.lo[e.c].dep
@@ -280,31 +347,31 @@ func (s *simplex) check() (bool, uint64) {
 }
 
 // assert bounds a variable from one side, and reports a contradiction.
-func (s *simplex) assert(v int, hi bool, k int64, dep uint64) (bool, uint64) {
+func (s *simplex) assert(v int, hi bool, k Z, dep uint64) (bool, uint64) {
 	if hi {
-		if s.hi[v].has && s.hi[v].v <= k {
+		if s.hi[v].has && s.hi[v].v.Cmp(k) <= 0 {
 			return true, 0
 		}
-		if s.lo[v].has && s.lo[v].v > k {
+		if s.lo[v].has && s.lo[v].v.Cmp(k) > 0 {
 			return false, dep | s.lo[v].dep
 		}
 		s.trail = append(s.trail, undo{v: v, hi: true, was: s.hi[v]})
 		s.hi[v] = bnd{true, k, dep}
 		if s.rowOf[v] < 0 && s.above(v) {
-			s.move(v, rat{k, 1})
+			s.move(v, ratOf(k))
 		}
 		return true, 0
 	}
-	if s.lo[v].has && s.lo[v].v >= k {
+	if s.lo[v].has && s.lo[v].v.Cmp(k) >= 0 {
 		return true, 0
 	}
-	if s.hi[v].has && s.hi[v].v < k {
+	if s.hi[v].has && s.hi[v].v.Cmp(k) < 0 {
 		return false, dep | s.hi[v].dep
 	}
 	s.trail = append(s.trail, undo{v: v, was: s.lo[v]})
 	s.lo[v] = bnd{true, k, dep}
 	if s.rowOf[v] < 0 && s.below(v) {
-		s.move(v, rat{k, 1})
+		s.move(v, ratOf(k))
 	}
 	return true, 0
 }
@@ -329,7 +396,7 @@ type qf struct {
 	k   qkind
 	v   int
 	hi  bool
-	b   int64
+	b   Z
 	neg bool
 	xs  []*qf
 }
@@ -375,7 +442,7 @@ func NewContext() *Context {
 type quick struct {
 	simplex
 	*Context
-	limit int64 // a bound past it is not read
+	limit int64 // a bound past it is not read, 0 for none
 	cut   bool
 	made  int // the choices made
 }
@@ -427,34 +494,31 @@ func (q *quick) place(f *qf) {
 }
 
 // form is a linear term as a form and the gcd of its coefficients: t = g·v + k; sign says v is of −t.
-func (q *Context) form(t Lin) (v int, g int64, neg bool, ok bool) {
+func (q *Context) form(t Lin) (v int, g Z, neg bool) {
 	type kv struct {
 		x string
-		c int64
+		c Z
 	}
 	var buf [8]kv
 	cs := buf[:0]
 	for x, c := range t.Coef {
-		if c != 0 {
-			if c > 1<<40 || c < -(1<<40) {
-				return 0, 0, false, false
-			}
+		if !c.Zero() {
 			cs = append(cs, kv{x, c})
-			g = gcd64(g, c)
+			g = gcdZ(g, c)
 		}
 	}
 	if len(cs) == 0 {
-		return -1, 0, false, true
+		return -1, g, false
 	}
 	sort.Slice(cs, func(i, j int) bool { return cs[i].x < cs[j].x })
-	neg = cs[0].c < 0
+	neg = cs[0].c.Sign() < 0
 	if neg {
 		for i := range cs {
-			cs[i].c = -cs[i].c
+			cs[i].c = cs[i].c.Neg()
 		}
 	}
 	if len(cs) == 1 {
-		return q.variable(cs[0].x), g, neg, true
+		return q.variable(cs[0].x), g, neg
 	}
 	var key []byte
 	row := make([]cell, 0, len(cs))
@@ -462,26 +526,28 @@ func (q *Context) form(t Lin) (v int, g int64, neg bool, ok bool) {
 		v := q.variable(e.x)
 		key = strconv.AppendInt(key, int64(v), 10)
 		key = append(key, ':')
-		key = strconv.AppendInt(key, e.c/g, 10)
+		c := e.c.Over(g)
+		if n, ok := c.Int64(); ok {
+			key = strconv.AppendInt(key, n, 10)
+		} else {
+			key = append(key, c.String()...)
+		}
 		key = append(key, ' ')
-		row = append(row, cell{v, rat{e.c / g, 1}})
+		row = append(row, cell{v, ratOf(c)})
 	}
 	if w, ok := q.forms[string(key)]; ok {
-		return w, g, neg, true
+		return w, g, neg
 	}
 	w := len(q.of)
 	q.of = append(q.of, row)
 	q.forms[string(key)] = w
-	return w, g, neg, true
+	return w, g, neg
 }
 
 // ge is t ≥ 0 as a bound: g·v + k ≥ 0 is v ≥ ⌈−k/g⌉, and of −t, v ≤ ⌊k/g⌋.
 func (q *Context) ge(t Lin) *qf {
 	k := kOf(t.K)
-	v, g, neg, ok := q.form(t)
-	if !ok {
-		return &qf{k: qSkip}
-	}
+	v, g, neg := q.form(t)
 	if v < 0 {
 		if k.Sign() >= 0 {
 			return qTrue
@@ -490,14 +556,11 @@ func (q *Context) ge(t Lin) *qf {
 	}
 	b := new(big.Int)
 	if neg {
-		b.Div(k, big.NewInt(g)) // floor, g > 0
+		b.Div(k, g.Big()) // floor, g > 0
 	} else {
-		b.Neg(new(big.Int).Div(k, big.NewInt(g)))
+		b.Neg(new(big.Int).Div(k, g.Big()))
 	}
-	if !b.IsInt64() || b.Int64() > 1<<62 || b.Int64() < -(1<<62) {
-		return &qf{k: qSkip}
-	}
-	return &qf{k: qBound, v: v, hi: neg, b: b.Int64()}
+	return &qf{k: qBound, v: v, hi: neg, b: ZBig(b)}
 }
 
 func plusK(t Lin, k int64) Lin {
@@ -550,7 +613,7 @@ func (q *Context) read(f *Formula, neg bool) *qf {
 		div := (f.Kind == FDiv) != neg
 		all := f.D > 0
 		for _, c := range f.T.Coef {
-			all = all && c%f.D == 0
+			all = all && ZOf(f.D).Divides(c)
 		}
 		if all {
 			if (new(big.Int).Mod(kOf(f.T.K), big.NewInt(f.D)).Sign() == 0) == div {
@@ -609,11 +672,11 @@ func (q *Context) read(f *Formula, neg bool) *qf {
 
 // even is an equation no integer solves, where its coefficients' gcd does not divide its constant.
 func (q *Context) even(t Lin) (*qf, bool) {
-	var g int64
+	var g Z
 	for _, c := range t.Coef {
-		g = gcd64(g, c)
+		g = gcdZ(g, c)
 	}
-	if g > 1 && new(big.Int).Mod(kOf(t.K), big.NewInt(g)).Sign() != 0 {
+	if g.Cmp(zOne) > 0 && new(big.Int).Mod(kOf(t.K), g.Big()).Sign() != 0 {
 		return qFalse, true
 	}
 	return nil, false
@@ -638,27 +701,31 @@ func (f *Formula) rename(x, y string) *Formula {
 }
 
 // truth is what the bounds say of a formula: 1 it holds, −1 it does not, 0 neither; and where it does not, the decisions that say so.
+func (q *quick) far(b Z) bool {
+	return q.limit > 0 && (b.Cmp(Z{n: q.limit}) > 0 || b.Cmp(Z{n: -q.limit}) < 0)
+}
+
 func (q *quick) truth(f *qf) (int8, uint64) {
 	switch f.k {
 	case qBound:
-		if f.b > q.limit || f.b < -q.limit {
+		if q.far(f.b) {
 			q.cut = true
 			return 1, 0
 		}
 		v := q.at_(f.v)
 		if f.hi {
-			if q.hi[v].has && q.hi[v].v <= f.b {
+			if q.hi[v].has && q.hi[v].v.Cmp(f.b) <= 0 {
 				return 1, 0
 			}
-			if q.lo[v].has && q.lo[v].v > f.b {
+			if q.lo[v].has && q.lo[v].v.Cmp(f.b) > 0 {
 				return -1, q.lo[v].dep
 			}
 			return 0, 0
 		}
-		if q.lo[v].has && q.lo[v].v >= f.b {
+		if q.lo[v].has && q.lo[v].v.Cmp(f.b) >= 0 {
 			return 1, 0
 		}
-		if q.hi[v].has && q.hi[v].v < f.b {
+		if q.hi[v].has && q.hi[v].v.Cmp(f.b) < 0 {
 			return -1, q.hi[v].dep
 		}
 		return 0, 0
@@ -719,7 +786,7 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 			switch f.k {
 			case qSkip:
 			case qBound:
-				if f.b > q.limit || f.b < -q.limit {
+				if q.far(f.b) {
 					q.cut = true
 					continue
 				}
@@ -828,10 +895,10 @@ var PlantEveryChoiceMade bool
 func (q *quick) met(f *qf) bool {
 	switch f.k {
 	case qBound:
-		if f.b > q.limit || f.b < -q.limit {
+		if q.far(f.b) {
 			return true
 		}
-		v, b := q.val[q.at_(f.v)], rat{f.b, 1}
+		v, b := q.val[q.at_(f.v)], ratOf(f.b)
 		if f.hi {
 			return !b.less(v)
 		}
@@ -859,7 +926,7 @@ func (q *quick) met(f *qf) bool {
 // whole is whether every value is an integer.
 func (q *quick) whole() bool {
 	for v := range q.val {
-		if q.val[v].d != 1 {
+		if !q.val[v].whole() {
 			return false
 		}
 	}
@@ -898,12 +965,12 @@ func (q *quick) integers(n, depth int) (bool, uint64) {
 		return false, 0
 	}
 	for v := range q.val {
-		if q.val[v].d == 1 {
+		if q.val[v].whole() {
 			continue
 		}
 		f := q.val[v].floor()
 		me := bit(depth)
-		side := func(hi bool, k int64) (bool, uint64) {
+		side := func(hi bool, k Z) (bool, uint64) {
 			mark := len(q.trail)
 			defer q.back(mark)
 			if ok, why := q.assert(v, hi, k, me); !ok {
@@ -918,7 +985,7 @@ func (q *quick) integers(n, depth int) (bool, uint64) {
 		if !ok || why&me == 0 {
 			return ok, why
 		}
-		ok, more := side(false, f+1)
+		ok, more := side(false, f.Add(zOne))
 		if !ok || more&me == 0 {
 			return ok, more
 		}
@@ -937,7 +1004,7 @@ func (q *quick) values() {
 	for x, g := range q.vars {
 		if g < len(q.local) && q.local[g] > 0 {
 			v := q.val[q.local[g]-1]
-			m.ints[x] = big.NewRat(v.n, v.d)
+			m.ints[x] = new(big.Rat).Set(v.big())
 		}
 	}
 	for p, i := range q.ps {
@@ -962,7 +1029,7 @@ func (c *Context) Within(fs []*Formula, choices int) Result {
 func (c *Context) Quick(fs []*Formula) Result {
 	r, cut := c.quickly(fs, 1<<44)
 	if r != Unsat && cut {
-		r, _ = c.quickly(fs, 1<<62)
+		r, _ = c.quickly(fs, 0)
 	}
 	return r
 }

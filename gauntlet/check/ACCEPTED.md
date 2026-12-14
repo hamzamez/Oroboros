@@ -9782,3 +9782,21 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+
+## 2026-12-14 — on 3f002e77, with uncommitted changes
+
+**Reason:** ADR 0239: the library's division by a word is proven and its facts go with each copy, so eight windows programs that divide or shift integers of any size change; on the browser wordcount-win adds a word proven below 2^53 where it added two
+
+1156 runs: 820 emitted, 336 refused; 5859 of 5861 integer operations bounded, 1332 of 1450 loops proven. compiler pass, differential pass, tooling pass.
+
+9 change(s):
+
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/map/hailstone.oro windows`
+- emitted text changed — `examples/native/wordcount-win.oro browser`
+- compiler output changed — `examples/native/wordcount-win.oro browser`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`

@@ -15,6 +15,12 @@ import (
 )
 
 func init() {
+	ir.DomainsUnowed = func(on bool) {
+		eval.PlantDomainUnowed = false
+		if on {
+			eval.PlantDomainUnowed = true
+		}
+	}
 	// a program through the whole compiler, for a test that watches what is done inside it (factrun_test.go)
 	ir.CompileWhole = func(path, target string) error {
 		emit.ResetImports()

@@ -146,7 +146,7 @@ func (q *query) specTables(v string) {
 			if q.withinLoop(d) {
 				continue
 			}
-			q.add(x.joined(d, q.depth))
+			q.joined(d)
 			k, n := x.nth[t], 0
 			x.exits(d, func(e *Region, _ *Region) {
 				p := presburger.Prop(exitName(d, n))
@@ -292,7 +292,7 @@ var PlantEquationUnmultiplied bool
 func (x *prover) timesEquation(h *presburger.Formula, v string, rest []string) (*presburger.Formula, bool) {
 	switch h.Kind {
 	case presburger.FEq:
-		if h.T.Coef[v] == 0 {
+		if h.T.Coef[v].Zero() {
 			return nil, false
 		}
 		out := presburger.Const(0)
@@ -302,25 +302,14 @@ func (x *prover) timesEquation(h *presburger.Formula, v string, rest []string) (
 			w = x.product(w, f)
 		}
 		if k.Sign() != 0 {
-			if !k.IsInt64() {
-				return nil, false
-			}
-			s, ok := times(w, k.Int64())
-			if !ok {
-				return nil, false
-			}
-			out = out.Add(s, 1)
+			out = out.Plus(w, presburger.ZBig(k))
 		}
 		m, ok := alone(w)
 		if !ok {
 			return nil, false
 		}
 		for u, c := range h.T.Coef {
-			s, ok := times(x.monomial(u, m), c)
-			if !ok {
-				return nil, false
-			}
-			out = out.Add(s, 1)
+			out = out.Plus(x.monomial(u, m), c)
 		}
 		return presburger.EqF(out), true
 	case presburger.FAnd:

@@ -122,7 +122,7 @@ func implied(g, f *presburger.Formula) bool {
 			return false
 		}
 		for v, c := range gt {
-			if ft[v] != sign*c {
+			if ft[v].Cmp(c.Mul(presburger.ZOf(sign))) != 0 {
 				return false
 			}
 		}
@@ -140,33 +140,28 @@ func implied(g, f *presburger.Formula) bool {
 }
 
 // lowest is a linear atom's terms in lowest terms with its constant, an inequality's taken down to an integer's.
-func lowest(f *presburger.Formula) (map[string]int64, *big.Int) {
+func lowest(f *presburger.Formula) (map[string]presburger.Z, *big.Int) {
 	k := new(big.Int)
 	if f.T.K != nil {
 		k.Set(f.T.K)
 	}
-	d := int64(0)
+	var d presburger.Z
 	for _, c := range f.T.Coef {
-		for a := c; a != 0; {
-			d, a = a, d%a
-		}
+		d = presburger.Gcd(d, c)
 	}
-	if d < 0 {
-		d = -d
-	}
-	out := map[string]int64{}
+	out := map[string]presburger.Z{}
 	for v, c := range f.T.Coef {
-		if c != 0 {
-			out[v] = c / max(d, 1)
+		if !c.Zero() {
+			out[v] = c.Over(d)
 		}
 	}
-	if d > 1 {
-		q, r := new(big.Int).DivMod(k, big.NewInt(d), new(big.Int)) // floor, d > 0
+	if d.Cmp(presburger.ZOf(1)) > 0 {
+		q, r := new(big.Int).DivMod(k, d.Big(), new(big.Int)) // floor, d > 0
 		if f.Kind == presburger.FGe || r.Sign() == 0 {
 			return out, q
 		}
 		for v, c := range out { // an equation no integers satisfy stays as it was
-			out[v] = c * d
+			out[v] = c.Mul(d)
 		}
 	}
 	return out, k
@@ -179,21 +174,21 @@ func (x *prover) sayFact(f *presburger.Formula) string {
 	}
 	type term struct {
 		name string
-		c    int64
+		c    presburger.Z
 	}
 	var pos, neg []term
 	for v, c := range f.T.Coef {
-		if c == 0 {
+		if c.Zero() {
 			continue
 		}
 		n := x.varName(v)
 		if n == "" {
 			return ""
 		}
-		if c > 0 {
+		if c.Sign() > 0 {
 			pos = append(pos, term{n, c})
 		} else {
-			neg = append(neg, term{n, -c})
+			neg = append(neg, term{n, c.Neg()})
 		}
 	}
 	if len(pos)+len(neg) == 0 {
@@ -207,9 +202,9 @@ func (x *prover) sayFact(f *presburger.Formula) string {
 			k = f.T.K
 		}
 		u := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 64), big.NewInt(1))
-		if len(pos) == 1 && pos[0].c == 1 && (k.Sign() == 0 && strings.HasPrefix(pos[0].name, "len(") ||
+		if len(pos) == 1 && pos[0].c.Is1() && (k.Sign() == 0 && strings.HasPrefix(pos[0].name, "len(") ||
 			k.Cmp(big.NewInt(-x.tg.Word.Lo)) == 0) ||
-			len(neg) == 1 && neg[0].c == 1 && (k.Cmp(big.NewInt(x.tg.Word.Hi)) == 0 || k.Cmp(u) == 0) {
+			len(neg) == 1 && neg[0].c.Is1() && (k.Cmp(big.NewInt(x.tg.Word.Hi)) == 0 || k.Cmp(u) == 0) {
 			return ""
 		}
 	}
@@ -223,10 +218,10 @@ func (x *prover) sayFact(f *presburger.Formula) string {
 	side := func(ts []term, c *big.Int) string {
 		var parts []string
 		for _, t := range ts {
-			if t.c == 1 {
+			if t.c.Is1() {
 				parts = append(parts, t.name)
 			} else {
-				parts = append(parts, fmt.Sprintf("%d * %s", t.c, t.name))
+				parts = append(parts, fmt.Sprintf("%s * %s", t.c, t.name))
 			}
 		}
 		if c.Sign() > 0 || len(parts) == 0 {

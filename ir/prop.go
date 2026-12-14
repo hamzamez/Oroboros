@@ -146,6 +146,8 @@ type Claim struct {
 	Of, What string
 	// Assumed is a fact, and not an obligation: proven elsewhere, or a host's word.
 	Assumed bool
+	// Asked is a question, and no claim: nothing after it may take it as known (fit.go).
+	Asked bool
 	// Theorem is an assumed fact the compiler has proven elsewhere, a lemma's conclusion or a definition's own claim, and no host's word
 	// or caller's: an oracle holds it true of every run (TestWhatIsProvenOfASpecIsTrue).
 	Theorem bool

@@ -164,7 +164,11 @@ func (tr *relTr) box(l presburger.Lin) (iv, bool) {
 		if _, err := fmt.Sscanf(x, "v%d", &p); err != nil {
 			return iv{}, false
 		}
-		out = addIV(out, mulIV(exactIV(c), tr.bound[p]))
+		e, ok := fromBig(c.Big())
+		if !ok {
+			return iv{}, false
+		}
+		out = addIV(out, mulIV(rangeE(e, e), tr.bound[p]))
 	}
 	return out, true
 }

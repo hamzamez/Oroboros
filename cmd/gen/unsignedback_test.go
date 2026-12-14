@@ -39,9 +39,9 @@ func TestALongDivisionsStepIsADigit(t *testing.T) {
 	if out, err := genGo(t, step); err != nil || !strings.Contains(out, "bits.Div64") || strings.Contains(out, "big.") {
 		t.Errorf("want the machine's division alone: %v\n%s", err, out)
 	}
-	ir.PlantQuotientRemainderUnread = true
+	ir.PlantQuotientRemainderUnread, ir.PlantFitUnasked = true, true // the prover has it by the quotient's law
 	_, err := genGo(t, step)
-	ir.PlantQuotientRemainderUnread = false
+	ir.PlantQuotientRemainderUnread, ir.PlantFitUnasked = false, false
 	if err == nil {
 		t.Error("planted: the quotient should not be known a digit")
 	}

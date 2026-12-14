@@ -26,7 +26,7 @@ import (
 // Reify is f's body as a core term: λ params. ⟦body⟧.
 func Reify(tg *emit.Target, f *Func, params []string) *core.Term {
 	r := &reifier{tg: tg, f: f, uses: usesNotPis(f), names: map[V]string{}, taken: map[string]bool{}, inl: map[V]*core.Term{},
-		alias: map[V]V{}}
+		alias: names{}}
 	ps := make([]string, len(f.Params))
 	for i, p := range f.Params {
 		n := ""
@@ -45,7 +45,7 @@ type reifier struct {
 	names map[V]string     // a bound value's name
 	taken map[string]bool  // the names given
 	inl   map[V]*core.Term // a value written at its use: its term
-	alias map[V]V          // an ascription's value is its operand's
+	alias names            // an ascription's value is its operand's
 	fresh int
 }
 
@@ -72,15 +72,7 @@ func (r *reifier) name(v V, want string) string {
 }
 
 // root is the value a π renames, through every π (spec §6).
-func (r *reifier) root(v V) V {
-	for {
-		w, ok := r.alias[v]
-		if !ok {
-			return v
-		}
-		v = w
-	}
-}
+func (r *reifier) root(v V) V { return r.alias.root(v) }
 
 // ref is the term a use of v reads: its term where written at its use, its name where bound.
 func (r *reifier) ref(v V) *core.Term {
@@ -447,21 +439,7 @@ var PlantEffectsReordered bool
 // reads the reads of the value it renames.
 func usesNotPis(f *Func) map[V]int {
 	n := map[V]int{}
-	of := map[V]V{}
-	f.Walk(func(r *Region) {
-		for _, pi := range r.Pis {
-			of[pi.V] = pi.Of
-		}
-	})
-	root := func(v V) V {
-		for {
-			w, ok := of[v]
-			if !ok {
-				return v
-			}
-			v = w
-		}
-	}
+	root := namesOf(f).root
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
 			for _, a := range s.Args {

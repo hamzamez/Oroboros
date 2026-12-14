@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/presburger"
 )
 
 const fifty = "30414093201713378043612608166064768844377641568960512000000000000" // 50!
@@ -83,9 +84,9 @@ func TestAClaimAboveTheWordIsDecided(t *testing.T) {
 		{"the ends saturating at 2^190", &ir.PlantEndsSaturate, sq, true},
 		{"no product bound", &ir.PlantNoProductBound, fact("2^300"), true},
 	} {
-		*f.on = true
+		*f.on, ir.PlantFitUnasked, presburger.PlantCoefficientWord = true, true, true // the prover, asked, knows the product itself
 		_, err := buildAndRunNoExec(t, f.src, "go")
-		*f.on = false
+		*f.on, ir.PlantFitUnasked, presburger.PlantCoefficientWord = false, false, false
 		switch {
 		case f.refuse && err == nil:
 			t.Errorf("%s: the fault should refuse what is proven", f.name)

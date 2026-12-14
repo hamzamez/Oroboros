@@ -400,6 +400,9 @@ func (rd *reader) op(t *core.Term) (Stmt, error) {
 			}
 		}
 		s.Via, args = viaOf(args)
+		if len(args) > 0 && args[0].Kind == core.KName && args[0].Name == "digit" {
+			s.Digit, args = true, args[1:]
+		}
 		s.Args, err = rd.values(args)
 		return s, err
 	case OMap:

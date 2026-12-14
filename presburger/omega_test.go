@@ -6,9 +6,19 @@ import (
 	"testing"
 )
 
-func ge(k int64, coef map[string]int64) Constraint { return Constraint{Coef: coef, K: big.NewInt(k)} }
+func zs(m map[string]int64) map[string]Z {
+	out := map[string]Z{}
+	for x, a := range m {
+		out[x] = ZOf(a)
+	}
+	return out
+}
+
+func ge(k int64, coef map[string]int64) Constraint {
+	return Constraint{Coef: zs(coef), K: big.NewInt(k)}
+}
 func eq(k int64, coef map[string]int64) Constraint {
-	return Constraint{Coef: coef, K: big.NewInt(k), Eq: true}
+	return Constraint{Coef: zs(coef), K: big.NewInt(k), Eq: true}
 }
 
 // KNOWN ANSWERS, among them the ones only integrality decides: a system with a
@@ -84,7 +94,7 @@ func TestAgainstExhaustiveSearch(t *testing.T) {
 					coef[x] = int64(rng.Intn(15) - 7)
 				}
 			}
-			c := Constraint{Coef: coef, K: big.NewInt(int64(rng.Intn(41) - 20)), Eq: rng.Intn(4) == 0}
+			c := Constraint{Coef: zs(coef), K: big.NewInt(int64(rng.Intn(41) - 20)), Eq: rng.Intn(4) == 0}
 			cs = append(cs, c)
 		}
 		want := brute(cs, vars, B)
@@ -114,7 +124,7 @@ func brute(cs []Constraint, vars []string, B int64) bool {
 			for _, c := range cs {
 				s := c.K.Int64() // the random systems' constants are small
 				for x, a := range c.Coef {
-					s += a * val[x]
+					s += a.n * val[x]
 				}
 				if c.Eq && s != 0 || !c.Eq && s < 0 {
 					return false
@@ -133,19 +143,6 @@ func brute(cs []Constraint, vars []string, B int64) bool {
 	return try(0)
 }
 
-// AN OVERFLOW IS UNKNOWN, never an answer.
-func TestAnOverflowIsUnknown(t *testing.T) {
-	big := int64(1) << 62
-	cs := []Constraint{
-		ge(0, map[string]int64{"x": big, "y": 3}),
-		ge(0, map[string]int64{"x": -big, "y": 5}),
-		ge(-1, map[string]int64{"x": 3, "y": -big}),
-	}
-	if got := Satisfiable(cs); got != Unknown && got != Sat && got != Unsat {
-		t.Fatalf("got %v", got)
-	}
-}
-
 // A SHADOW'S ROWS ARE CHARGED: a step of Fourier–Motzkin does |lower|·|upper| + |rest| rows of work, so a question is bounded by
 // the rows its shadows make, and past RowBudget its answer is Unknown. A dense system of five variables makes more than five hundred
 // rows: under a budget of 500 it is Unknown, and with the shadows charged to nothing it is answered. THE PLANTED FAULT: the rows
@@ -160,10 +157,10 @@ func TestAShadowsRowsAreCharged(t *testing.T) {
 			return int64(seed>>33)%n - n/2
 		}
 		for i := 0; i < 16; i++ {
-			c := Constraint{Coef: map[string]int64{}, K: big.NewInt(20 + next(10))}
+			c := Constraint{Coef: map[string]Z{}, K: big.NewInt(20 + next(10))}
 			for _, v := range vars {
 				if a := next(7); a != 0 {
-					c.Coef[v] = a
+					c.Coef[v] = ZOf(a)
 				}
 			}
 			cs = append(cs, c)

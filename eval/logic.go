@@ -608,7 +608,7 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 			}
 			return ir.All(ps...)
 		}
-		return ir.True
+		return e.unsaid(v, ty)
 	}
 	if core.IsRecord(ty) {
 		if r, ok := v.(rec); ok {
@@ -619,9 +619,9 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 			}
 			return ir.All(ps...)
 		}
-		return ir.True
+		return e.unsaid(v, ty)
 	}
-	if vr, ok := e.prog.variant(ty); ok && !PlantVariantSaysNothing {
+	if vr, ok := e.prog.variant(ty); ok && !PlantVariantSaysNothing && !PlantVariantHasNoLine {
 		return e.inVariant(v, vr)
 	}
 	if lo, hi, ok := core.RangeEnds(ty); ok {
@@ -645,8 +645,23 @@ func (e *ev) inSet(v Val, ty string) *ir.Prop {
 		in := ir.All(ir.Cmp("le", ir.Const(0), i.x), ir.Cmp("lt", i.x, e.termOf(e.length(v))))
 		return &ir.Prop{K: ir.PForall, X: x, Subs: []*ir.Prop{in, e.inSet(e.elementAt(v, i), el)}}
 	}
-	return ir.True
+	return e.unsaid(v, ty)
 }
+
+// unsaid is the claim v ∈ ty where this compiler has no line for such a value of such a set. Nothing is claimed where the set says nothing; where it says something the claim is not decided, and its program refused. It was True, for
+// any set there was no line for: a variant's payload was owed by nobody for a week, and nothing said so (ADR 0227). A maker of claims is total, or it is no proof that none is missing. PlantUnsaidIsTrue.
+func (e *ev) unsaid(v Val, ty string) *ir.Prop {
+	if !e.prog.saysOf(ty) || PlantUnsaidIsTrue {
+		return ir.True
+	}
+	panic(undecided{"what " + core.ShowSet(ty) + " says of " + e.showVal(v)})
+}
+
+// PlantVariantHasNoLine takes out the line of a variant, as a set added to the language has none until it is written (TestASetWithNoLineIsHeard).
+var PlantVariantHasNoLine bool
+
+// PlantUnsaidIsTrue claims nothing, and says nothing, where a set has no line (TestASetWithNoLineIsHeard).
+var PlantUnsaidIsTrue bool
 
 // elementAt is a table's element in a formula.
 func (e *ev) elementAt(v Val, i term) Val {

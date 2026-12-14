@@ -717,7 +717,7 @@ func TakeResultToken(tg *emit.Target, f *Func) error {
 func resultAlloc(f *Func) (*Stmt, error) {
 	def := map[V]*Stmt{}
 	inLoop := map[*Stmt]bool{}
-	alias := map[V]V{}
+	alias := names{}
 	var walk func(r *Region, loop bool)
 	walk = func(r *Region, loop bool) {
 		for _, pi := range r.Pis {
@@ -739,15 +739,7 @@ func resultAlloc(f *Func) (*Stmt, error) {
 		}
 	}
 	walk(f.Body, false)
-	root := func(v V) V {
-		for {
-			a, ok := alias[v]
-			if !ok {
-				return v
-			}
-			v = a
-		}
-	}
+	root := alias.root
 	// A RETURNED TABLE'S ORIGINS, the statements that make it: a build or a tabulation, or a new buffer, which a store, a
 	// freeze or a π passes through, an `if`'s value from its arms' yields, a loop's from its breaks, and a loop's variable from
 	// its initial value and its continues (the evaluator's tables are new buffers, step 5(e2)). nil is an origin unknown.

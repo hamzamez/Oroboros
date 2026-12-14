@@ -1,0 +1,218 @@
+package main
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"oroboros/ir"
+	"oroboros/presburger"
+)
+
+// A FIT IS A CLAIM (ir/fit.go, ADR 0239): an operation no interval places in a word is asked of the prover, which knows how its terms are related. Every order of a sum whose value is proven small is a word's.
+func TestAFitIsAClaim(t *testing.T) {
+	sum := func(e string) string {
+		return "export fn f(a ∈ 0..2^63-1, b ∈ 0..2^63-1, c ∈ 0..2^63-1) (0..1000) where a + b - c <= 1000 && a + b - c >= 0 { " + e + " }"
+	}
+	const big = "export fn f(q ∈ 0..2) (Int) { (q + 1) * 10^15 * 10^15 }"
+	for _, target := range []string{"go", "windows"} {
+		for _, e := range []string{"a + b - c", "a - c + b", "b - c + a", "0 - c + a + b", "0 - c + b + a"} {
+			if h, err := heldBy(t, target, sum(e)); h != inWords {
+				t.Errorf("%s on %s: held %v, %v", e, target, h, err)
+			}
+		}
+		if _, err := heldBy(t, target, sum("a - c + b + 1")); err == nil {
+			t.Errorf("a sum one past its bound is accepted on %s", target)
+		}
+		if h, err := heldBy(t, target, big); h != inAnySize {
+			t.Errorf("(q + 1) * 10^30 on %s: held %v, %v", target, h, err)
+		}
+		if target != "go" { // a fault makes every step of windows' library again
+			continue
+		}
+		ir.PlantFitUnasked = true
+		_, err := heldBy(t, target, sum("a - c + b"))
+		ir.PlantFitUnasked = false
+		if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+			t.Errorf("with no fit asked a - c + b is to be refused on %s, got %v", target, err)
+		}
+		// A QUESTION STATES NOTHING: that 10^15·10^15 is in a word is asked, and is false; taken as known by the next question, it put 3·10^30 in a word
+		ir.PlantQuestionBelieved = true
+		h, err := heldBy(t, target, big)
+		ir.PlantQuestionBelieved = false
+		if h == inAnySize {
+			t.Errorf("with a question believed (q + 1) * 10^30 is to be held wrongly on %s, got %v, %v", target, h, err)
+		}
+	}
+}
+
+// A DIGIT OF A LONG DIVISION IS A DIGIT: (r·B + d) / k < B where r < k and d < B, by the quotient's law, and r < k since every turn gives r a remainder by k. The prover finds both.
+func TestADigitOfALongDivisionIsADigit(t *testing.T) {
+	src := func(b, k string) string {
+		return "export fn f(t ∈ Array(0..2^64-1), k ∈ " + k + ") (Int) {\n    loop i = len(t) - 1, r = 0 {\n        i < 0 -> r\n        else -> { cur = r * 2^64 + t[i]; assert cur / k <= " + b + "; again(i - 1, cur % k) }\n    }\n}"
+	}
+	const no = "does not follow at its point"
+	logicAsk(t, []logicCase{
+		{"a digit", src("2^64 - 1", "1..2^28-1"), ""},
+		{"by any word", src("2^64 - 1", "1..2^63-1"), ""},
+		{"less than a digit", src("2^64 - 2", "1..2^28-1"), no},
+	})
+	logicPlanted(t, &ir.PlantQuotientUnbounded, "with the quotient's law unread", src("2^64 - 1", "1..2^28-1"), no)
+	logicPlanted(t, &ir.PlantRemainderUnproposed, "with no remainder's bound proposed", src("2^64 - 1", "1..2^28-1"), no)
+}
+
+// A LIBRARY'S FACTS GO WITH ITS COPY (ir/fit.go, carry): windows divides an integer of any size by a word by a step of its library, and where the word is a loop's variable the program's own facts do not prove it.
+func TestALibrarysFactsGoWithItsCopy(t *testing.T) {
+	const src = "use io\nfn f(n ∈ 0..12, k ∈ 1..9) (Int) { loop i = 0, b = 10^40 { i >= n -> b; else -> again(i + 1, b / k) } }\n" +
+		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(q, q + 1))); again(q + 1) } } }"
+	if _, err := genWin(t, src); err != nil {
+		t.Fatal(err)
+	}
+	ir.PlantLibraryFactsLeft = true
+	_, err := genWin(t, src)
+	ir.PlantLibraryFactsLeft = false
+	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+		t.Errorf("with its facts left behind the library's division is to be refused where it is copied, got %v", err)
+	}
+}
+
+// A TEST'S NAME IS ITS VALUE (ir/names.go): what a value is held in does not change where an arm reads it by the name its test gave. Read as another value, a product of two words tested and then divided was an integer of any size.
+func TestATestsNameIsItsValue(t *testing.T) {
+	src := func(body string) string {
+		return "export fn f(a ∈ 0..2^62, b ∈ 0..2^62) (0..2^62) { " + body + " }"
+	}
+	const named = "x = a * b; if x > 2^40 { x / 2^62 } else { 1 }"
+	for _, body := range []string{named, "x = a * b; if x > 2^40 { if x < 2^100 { x / 2^62 } else { 2 } } else { 1 }", "x = a * b; y = if x > 2^40 { x } else { 2^40 }; y / 2^62"} {
+		for _, target := range []string{"go", "windows"} {
+			if h, err := heldBy(t, target, src(body)); h != inTwoWords {
+				t.Errorf("%s on %s: held %v, %v", body, target, h, err)
+			}
+		}
+	}
+	// and a set said of it chooses nothing
+	const said = "export fn f(c ∈ 0..2^63-1) (-999..999) { x ∈ Int = 1000 + c; x % 1000 }"
+	for _, target := range []string{"go", "windows"} {
+		if h, err := heldBy(t, target, said); h != inWords {
+			t.Errorf("a set said of a word on %s: held %v, %v", target, h, err)
+		}
+	}
+	ir.PlantAscriptionDemands = true
+	if h, _ := heldBy(t, "go", said); h == inWords {
+		t.Error("with a claim's set demanded the word is to be an integer of any size")
+	}
+	ir.PlantAscriptionDemands = false
+	ir.PlantNameIsAValue = true
+	h, err := heldBy(t, "go", src(named))
+	ir.PlantNameIsAValue = false
+	if h <= inTwoWords {
+		t.Errorf("with a name read as another value the product is to be held past two words, or refused, got %v, %v", h, err)
+	}
+}
+
+// A FIT IS OWED WHERE A VALUE IS READ (ir/ring.go): what lies between is the ring's, computed in the word whatever its size, where the value it ends in is proven in the word. Read by a quotient, a comparison or another thing than the ring, it is the integer that is asked for.
+func TestAFitIsOwedWhereAValueIsRead(t *testing.T) {
+	src := func(set, body string) string {
+		return "export fn f(x ∈ 0..2^63-1, y ∈ 0..2^63-1) (" + set + ") { " + body + " }"
+	}
+	for _, target := range []string{"go", "windows"} {
+		for _, c := range []struct {
+			set, body string
+			want      held
+		}{
+			{"0..1", "x * y - x * y + 1", inWords},
+			{"0..1", "(x + y) * (x + y) - x * x - 2 * x * y - y * y + 1", inWords},
+			{"0..7000", "7 * x + 7 * (1000 - x)", inWords},
+			{"Int", "(x * y) / 2^63", inTwoWords},
+			{"Bool", "x * y - x < 7", inTwoWords},
+			{"0..1", "x * y * y - x * y + 1", refused}, // which is none
+		} {
+			if h, err := heldBy(t, target, src(c.set, c.body)); h != c.want {
+				t.Errorf("%s on %s: held %v and want %v, %v", c.body, target, h, c.want, err)
+			}
+		}
+	}
+	ir.PlantRingUnread = true
+	h, _ := heldBy(t, "go", src("0..1", "x * y - x * y + 1"))
+	ir.PlantRingUnread = false
+	if h == inWords {
+		t.Error("with the ring unread x * y is to be held past a word")
+	}
+	// through a choice, a loop's variable and a name
+	for what, src := range map[string]string{
+		"a choice": "export fn f(a ∈ 0..2^62, c ∈ 0..2^63-1) (Bool) { x = if a < c { a + 3 * c } else { 3 * c + a }; x - 3 * c < 1000 }",
+		"a loop":   "export fn f(a ∈ 0..2^63-1, n ∈ 0..9) (0..9) { s = loop i = 0, s = 3 * a { i >= n -> s; else -> again(i + 1, s + 1) }; s - 3 * a }",
+	} {
+		if h, err := heldBy(t, "go", src); h != inWords {
+			t.Errorf("%s: held %v, %v", what, h, err)
+		}
+		ir.PlantRingNoJoins = true
+		h, _ := heldBy(t, "go", src)
+		ir.PlantRingNoJoins = false
+		if h == inWords {
+			t.Errorf("%s: with no join of residues it is to be held past a word", what)
+		}
+	}
+	// what was known of the rest by unfolding the term is carried through the rewrite
+	const rest = "export fn f(a ∈ 0..2^63-1, b ∈ 0..1000) (-2000..0) { 0 - b - a + a - b }"
+	if h, err := heldBy(t, "go", rest); h != inWords {
+		t.Errorf("0 - b - a + a - b: held %v, %v", h, err)
+	}
+	ir.PlantRingForgets = true
+	h, _ = heldBy(t, "go", rest)
+	ir.PlantRingForgets = false
+	if h == inWords {
+		t.Error("with what was known left behind the last of it is to be held past a word")
+	}
+}
+
+// A QUESTION IS LEFT where the simplex does not answer it (ir/prove.go, proveWith): a cube's identity asks of twelve products past 2^120, and each was given the Omega test's whole budget, a minute of it.
+func TestAQuestionIsLeft(t *testing.T) {
+	const cube = "export fn h(x ∈ 0..2^40, y ∈ 0..2^40) (0..2^41) { (x + y) * (x + y) * (x + y) - x * x * x - y * y * y - 3 * x * y * (x + y) + x + y }"
+	t0, n := time.Now(), presburger.ExactN
+	if h, err := heldBy(t, "go", cube); h != inWords || time.Since(t0) > 20*time.Second {
+		t.Errorf("held %v after %v, %v", h, time.Since(t0), err)
+	}
+	left := presburger.ExactN - n
+	steps, rows := presburger.DecisionBudget, presburger.RowBudget
+	presburger.DecisionBudget, presburger.RowBudget, n = 200, 2000, presburger.ExactN // small, or it is the minute
+	ir.PlantQuestionPursued = true
+	_, _ = heldBy(t, "go", cube)
+	ir.PlantQuestionPursued = false
+	presburger.DecisionBudget, presburger.RowBudget = steps, rows
+	if pursued := presburger.ExactN - n; pursued <= left {
+		t.Errorf("%d questions to the exact decision, and %d with every one pursued: want more", left, pursued)
+	}
+}
+
+// WHAT A LOOP ENDED WITH IS KNOWN WHERE IT WAS COME TO (ir/content.go, joined): a table from either arm of a choice, and a claim of it and of something else. What the other arm's loop kept true is no fact of this one. Accepted from 2026-12-01, with the division
+// after it by what may be 0; found by running what the library's fits were proven from (reached-2026-12-14).
+func TestALoopNotComeToSaysNothing(t *testing.T) {
+	src := func(claim string) string {
+		return "export fn f(n ∈ 1..9, q ∈ 0..9) (Int) {\n    t = if q > 5 { var w := array { 0 : _ ∈ 0..n-1 }; loop i = 0 invariant i < q { i >= n || i >= 5 -> (); else -> { w[i] := i; again(i + 1) } }; w } else { alloc(array { 0 : _ ∈ 0..n-1 }) }\n" +
+			"    assert " + claim + "\n    10 / (q + 1)\n}"
+	}
+	logicAsk(t, []logicCase{
+		{"of what the loop was beside", src("t[0] < 0 || q > 0"), "does not follow at its point"},
+		{"where the loop was", src("q > 5 || t[0] == 0"), ""},
+		{"of either arm", src("t[0] >= 0"), ""},
+	})
+	logicPlanted(t, &ir.PlantJoinAnywhere, "with a loop's end known anywhere", src("t[0] < 0 || q > 0"), "")
+}
+
+// AN `Int` RESULT BETWEEN THE TWO WORDS IS AN INTEGER as one past both is (ir/exact.go, ir/big.go): refused on windows where an operation made it, and on every target where a loop did.
+func TestAnIntResultBetweenTheWords(t *testing.T) {
+	const op, loop = "export fn f(a ∈ 0..2^63-1, c ∈ 1..2^40) (Int) { a + c }", "export fn f(a ∈ 0..2^63-1, n ∈ 0..9) (Int) { loop i = 0, s = a { i >= n -> s; else -> again(i + 1, (s + a) mod 2^64) } }"
+	for _, target := range []string{"go", "windows"} {
+		for _, src := range []string{op, loop} {
+			if _, err := heldBy(t, target, src); err != nil {
+				t.Errorf("%s on %s: %v", src, target, err)
+			}
+		}
+	}
+	ir.PlantResultDemandDropped = true
+	_, err := heldBy(t, "go", loop)
+	ir.PlantResultDemandDropped = false
+	if err == nil || !strings.Contains(err.Error(), "outside target go's signed word") {
+		t.Errorf("with the result's demand dropped the loop is to be refused, got %v", err)
+	}
+}

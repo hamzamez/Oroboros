@@ -216,9 +216,10 @@ The Go packages go on between them, each by a program that states the package's 
 
 **Now, set 2026-12-13.** Five false claims were found accepted in two days, and a few correct programs refused, all for one reason: something the compiler knows is thrown away and worked out again elsewhere. So:
 
-1. What the compiler knows is carried in place of being worked out again, decided 2026-12-14 ([ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)) after a study, in seven steps.
-   The first is done ([result](gauntlet/results/law-2026-12-14.md)): tests that rewriting a program without changing its meaning does not change whether it is accepted. They found a memory fault on Windows, fixed.
-2. The digits of π on Windows, where integers of any size are still slower than Go's, and the correct programs Windows refuses.
+1. What the compiler knows is carried in place of being worked out again, decided 2026-12-14 ([ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)) after a study, in seven steps. Five are done 2026-12-14
+   ([law](gauntlet/results/law-2026-12-14.md), [fits](gauntlet/results/fits-2026-12-14.md), [names](gauntlet/results/names-2026-12-14.md)): tests that rewriting a program without changing its meaning does not change whether it is accepted; the prover asked whether an operation fits its word; and the proof owed where a value is used, so
+   `x * y - x * y + 1` is four machine operations. They found a memory fault on Windows and a false claim the compiler accepted ([reached](gauntlet/results/reached-2026-12-14.md)), both fixed. Next, a small core that alone makes the prover's facts.
+2. The digits of π on Windows, where integers of any size are still slower than Go's.
 3. A map holding integers of any size: Catalan's numbers.
 4. A refusal that says no sooner, by finding the case that breaks the claim.
 5. More Go packages, between.

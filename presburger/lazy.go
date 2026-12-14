@@ -121,7 +121,7 @@ func (m *model) holds(f *Formula) (v, known bool) {
 		out := new(big.Rat).SetInt(KOf(t))
 		for x, k := range t.Coef {
 			if y, ok := m.ints[x]; ok {
-				out.Add(out, new(big.Rat).Mul(new(big.Rat).SetInt64(k), y))
+				out.Add(out, new(big.Rat).Mul(new(big.Rat).SetInt(k.Big()), y))
 			}
 		}
 		return out

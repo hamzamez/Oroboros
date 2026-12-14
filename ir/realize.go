@@ -337,7 +337,7 @@ func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int
 	if err != nil {
 		return 0, err
 	}
-	renameAway(f, ren)
+	f.rename(ren)
 	Canonicalize(f)
 	f.facts = nil
 	return count, nil

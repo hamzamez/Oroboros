@@ -147,6 +147,22 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 			rep.past.add(src)
 		}
 	})
+	// A RESULT DECLARED `Int` IS ℤ's (ADR 0147 item 3), and a yield between the two words asks for it as one past both does: the rung meets the demand where it runs (big.go, collect), and where the target holds ℤ by its
+	// own numerals it runs for a demand alone. `(Int) { a + c }` in [1, 2⁶³ + 2⁴⁰) was refused on windows, and accepted with 2⁶⁴ added to it, or with `x ∈ Int` said first (ring-2026-12-14). PlantResultIntIsTheWord.
+	if !tg.HasBig() && !PlantResultIntIsTheWord {
+		for j := range f.Results {
+			if !resultIsZ(sig, j) {
+				continue
+			}
+			for _, args := range ownExits(f.Body, TYield) {
+				if j < len(args) && isInt(f.Types[args[j]]) {
+					if x := fs[args[j]].v; !x.bot && !x.within(sLo, sHi) && x.within(ep{}, u64Max) {
+						out[args[j]] = true
+					}
+				}
+			}
+		}
+	}
 	// THE PAIRS' JOINS: a loop's variable of U the pair cannot divide is
 	// demanded as a value, not counted as an operation
 	for v := range leaving {
@@ -211,6 +227,9 @@ func oneDigit(f *Func, fs []fact, tg *emit.Target, s *Stmt) bool {
 
 // digitQuotient is the two-digit lemma at s's operands: the quotient of the one by the other is a digit (interval.go's numeralQuotient).
 func digitQuotient(tg *emit.Target, f *Func, fs []fact, s *Stmt) bool {
+	if s.Digit {
+		return true
+	}
 	a := newIntervals(tg, f)
 	a.fs = fs
 	_, ok := a.numeralQuotient(s.Args[0], s.Args[1])

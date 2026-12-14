@@ -90,6 +90,7 @@ func Rel(o Op) string          { return cmpRel[o] }
 func (b *Builder) Finish(name string, params []V, body *Region) (f *Func, err error) {
 	sig, tg := b.sig, b.tg
 	f = &Func{Name: name, Params: params, Body: body, Types: make([]string, b.l.nv)}
+	f.claims = claimsOwed(f)
 	var declared []string
 	if sig != nil {
 		declared = sig.Results
@@ -256,7 +257,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 		eraseWide(tg, f)
 	}
 	Fuse(tg, f)
-	leg := DecideExpanded(tg, f, checked)
+	leg := decideFits(tg, f, checked)
 	if err := CheckCallbackResults(tg, f); err != nil {
 		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
 	}
@@ -384,38 +385,6 @@ func eraseWide(tg *emit.Target, f *Func) {
 		r.Stmts = out
 	})
 	f.rename(as)
-}
-
-// rename reads each value of as by the name it is of.
-func (f *Func) rename(as map[V]V) {
-	if len(as) == 0 {
-		return
-	}
-	to := func(v V) V {
-		for {
-			w, ok := as[v]
-			if !ok {
-				return v
-			}
-			v = w
-		}
-	}
-	f.Walk(func(r *Region) {
-		for i := range r.Pis {
-			r.Pis[i].Of, r.Pis[i].Other = to(r.Pis[i].Of), to(r.Pis[i].Other)
-		}
-		for i := range r.Stmts {
-			for j, a := range r.Stmts[i].Args {
-				r.Stmts[i].Args[j] = to(a)
-			}
-		}
-		for j, a := range r.Args {
-			r.Args[j] = to(a)
-		}
-		if r.T == TBranch {
-			r.Cond = to(r.Cond)
-		}
-	})
 }
 
 // PlantBoundaryTableUnasked reads a boundary's table held in ℤ as asking nothing of the rung, as before (emit's

@@ -121,15 +121,12 @@ proven programs of the corpus (`examples/logic/`).
 hamza: "you are not making general algebraic solutions, patching? … take at the system as a whole, its parts, how they fit together … rewrites are not an issue." One mistake stands behind the round's faults: something is
 worked out once, thrown away, and worked out again or guessed elsewhere.
 
-1. **What is known is carried** ([carried-research.md](docs/carried-research.md), [ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)), by its §5's steps, each with what ends it. Step 0 is built: **the law as tests**
-   (`cmd/gen/law_test.go`: equations that keep the meaning keep the verdict and how a value is held, each a theorem or owed), **what a proof takes as known is run** (`ir/factrun_test.go`), and the random programs of big integers run on windows too. In order, then:
-   - **a library's step proven once and its facts copied with it**, a fit asked of the prover as any claim is;
-   - **one rule for what is the identity**, read by every choice of how a value is held;
-   - **claims numbered from the program's text**, each ended;
+1. **What is known is carried** ([carried-research.md](docs/carried-research.md), [ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)), by its §5's steps, each with what ends it. Built: **the law as tests** (`cmd/gen/law_test.go`: a change that keeps the meaning keeps the verdict and how a value is held), what proofs take as known is run
+   (`ir/factrun_test.go`); **a fit is a claim**, asked of the prover where the intervals fail, and a library's facts go with its copy (`ir/fit.go`); **it is owed where a value is read**, +, − and · the ring's (`ir/ring.go`); one value under its names (`ir/names.go`); a claim lost is heard. In order, then:
    - **the prover's core**, a package that alone makes facts, each with the place its derivation gives it;
-   - **one store of facts, and a fit owed where a value is read**, +, − and · the ring's;
-   - **the evidence in the IR's text**, read by a checker beside the passes; then the rest of the table and the one set of ownership rules, by the numbers fixed there.
-2. **The digits of π on windows**, 2.4 times Go by hand, and the correct programs windows refuses among the random ones ([pidigits](gauntlet/results/pidigits-2026-12-13.md)).
+   - **the evidence in the IR's text**, read by a checker beside the passes;
+   - the rest of the table of representations (the double word as ℤ/2¹²⁸ first) and the one set of ownership rules, by the numbers fixed there.
+2. **The digits of π on windows**, 2.4 times Go by hand ([pidigits](gauntlet/results/pidigits-2026-12-13.md)).
 3. **A map's values of any size**, by Catalan's numbers.
 4. **A refusal that finds its counterexample**.
 5. **Go's packages**, between.
@@ -156,7 +153,7 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **5,862 of 5,864** integer operations proven inside their target's word, the two left a host map's count; **1,332 of 1,450** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **5,859 of 5,861** integer operations proven inside their target's word, the two left a host map's count; **1,332 of 1,450** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,110 of the 3,041 names of 88 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.

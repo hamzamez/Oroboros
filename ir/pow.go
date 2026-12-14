@@ -200,7 +200,7 @@ func ExpandPow(tg *emit.Target, f *Func) int {
 	if count == 0 {
 		return 0
 	}
-	renameAway(f, ren)
+	f.rename(ren)
 	Canonicalize(f)
 	f.facts = nil
 	return count

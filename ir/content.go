@@ -73,7 +73,7 @@ func (q *query) contents() bool {
 	for i, a := range ds {
 		for _, b := range ds[:i] {
 			k := a.q + "=" + b.q
-			if a.kind != b.kind || a.k != b.k || q.read[k] || i > 12 {
+			if a.kind != b.kind || a.k.Cmp(b.k) != 0 || q.read[k] || i > 12 {
 				continue
 			}
 			q.read[k] = true
@@ -81,6 +81,7 @@ func (q *query) contents() bool {
 				presburger.EqF(presburger.Var(a.q).Add(presburger.Var(b.q), -1)), presburger.EqF(presburger.Var(a.r).Add(presburger.Var(b.r), -1)))))
 		}
 	}
+	q.galois()
 	if full {
 		return false
 	}
@@ -113,6 +114,70 @@ func (q *query) contents() bool {
 		}
 	}
 	return len(q.hyps) > before
+}
+
+// galois is the quotient's own law at the numbers a quotient by an unknown is compared with: for a ≥ 0 and b > 0, m ≤ a / b exactly where m·b ≤ a, ⌊· / b⌋ being the right adjoint of · b. A product of two unknowns is
+// no linear term, but m is a number wherever the quotient is compared with one, and m·b is one: that a digit of a long division is a digit, (r·B + d) / k < B, is then r·B + d < B·k, which r < k and d < B give.
+// PlantQuotientUnbounded.
+func (q *query) galois() {
+	x := q.x
+	met := false
+	for _, n := range x.quots {
+		met = met || q.seen[n]
+	}
+	if !met || PlantQuotientUnbounded {
+		return
+	}
+	for i := 0; i < len(q.hyps); i++ {
+		if i > 200 {
+			return
+		}
+		x.compared(q.hyps[i], func(n string, m *big.Int) {
+			s, ok := x.syms[n]
+			if !ok || s.f != "#div" || len(s.as) != 2 || m.Sign() <= 0 {
+				return
+			}
+			key := "galois@" + n + "@" + m.String()
+			if q.read[key] {
+				return
+			}
+			q.read[key] = true
+			a, b, M := s.as[0], s.as[1], presburger.ZBig(m)
+			least := presburger.Ge(presburger.Var(n).Add(presburger.ConstBig(m), -1))
+			times := presburger.Ge(a.Plus(b, M.Neg()))
+			q.add(presburger.Implies(presburger.And(presburger.Ge(a), presburger.Ge(b.Add(presburger.Const(1), -1))), presburger.Iff(least, times)))
+		})
+	}
+}
+
+// PlantQuotientUnbounded keeps a quotient by an unknown between 0 and its dividend, and no more (TestADigitOfALongDivisionIsADigit).
+var PlantQuotientUnbounded bool
+
+// compared gives f each variable a formula compares with a number, and the least number the one side says it is at least: v ≥ m, or v ≤ m − 1.
+func (x *prover) compared(h *presburger.Formula, f func(v string, m *big.Int)) {
+	switch h.Kind {
+	case presburger.FGe, presburger.FEq:
+		if len(h.T.Coef) != 1 {
+			return
+		}
+		one := big.NewInt(1)
+		for v, c := range h.T.Coef {
+			k := presburger.KOf(h.T)
+			if !c.Abs().Is1() {
+				return
+			}
+			if c.Sign() < 0 || h.Kind == presburger.FEq { // v ≤ k, or v = ±k
+				f(v, new(big.Int).Add(new(big.Int).Abs(k), one))
+			}
+			if c.Sign() > 0 || h.Kind == presburger.FEq {
+				f(v, new(big.Int).Abs(k))
+			}
+		}
+	case presburger.FNot, presburger.FAnd, presburger.FOr:
+		for _, g := range h.Xs {
+			x.compared(g, f)
+		}
+	}
 }
 
 // indices are the terms a ∀ is instantiated at: what is read at, and what a hypothesis's own variable is.
@@ -214,7 +279,7 @@ func (q *query) defined(r *read) {
 		if q.withinLoop(s) { // a loop's exit is not read inside its body (withinLoop)
 			return
 		}
-		q.add(x.joined(s, q.depth))
+		q.joined(s)
 		n := 0
 		x.exits(s, func(e *Region, _ *Region) {
 			p := presburger.Prop(exitName(s, n))
@@ -224,6 +289,68 @@ func (q *query) defined(r *read) {
 			}
 		})
 	}
+}
+
+// joined adds what a choice or a loop ended with, WHERE IT WAS COME TO (ADR 0239, carried-research §2.3: a fact holds where its derivation does). On the way to the point it was. A table or a truth value may be from either arm
+// of a choice, and a question of it speaks of what each arm did: the loop in the arm not taken ended with nothing, and what it would have ended with, its invariants and all they say of what stands outside it, is no fact here.
+// Taken as one, `t = if q > 5 { … loop … i < q … } else { … }; assert t[0] < 0 || q > 0` was accepted, and a division by the q it was not true of, from 2026-12-01 (reached-2026-12-14).
+func (q *query) joined(s *Stmt) {
+	f := q.x.joined(s, q.depth)
+	if c := q.reached(s); c != nil && !PlantJoinAnywhere {
+		f = presburger.Or(presburger.Not(c), f)
+	}
+	q.add(f)
+}
+
+// PlantJoinAnywhere takes what a statement ended with as known whether it was come to or not (TestALoopNotComeToSaysNothing).
+var PlantJoinAnywhere bool
+
+// reached is that s was come to, nil where it is on the way: for one inside a choice or a loop, that it was left by an exit that s is on the way to, and that it was itself come to.
+func (q *query) reached(s *Stmt) *presburger.Formula {
+	x := q.x
+	r := x.home[s.Res[0]]
+	if _, on := q.way[r]; on || r == nil {
+		return nil
+	}
+	for at := q.from; at != nil; at = x.up[at].in { // on the way to the point, past where this question's own way begins (a choice's arm, joined)
+		if at == r {
+			return nil
+		}
+	}
+	in := r // the arm's or the body's own region, and the statement it is of
+	for x.up[in].s == nil {
+		g, ok := x.up[in]
+		if !ok || g.in == nil {
+			return presburger.Or() // nowhere known
+		}
+		in = g.in
+	}
+	of := x.up[in].s
+	var ways []*presburger.Formula
+	n := 0
+	if of.Op == OIf || of.Op == OLoop {
+		x.exits(of, func(e *Region, _ *Region) {
+			p := presburger.Prop(exitName(of, n))
+			n++
+			for at := e; at != nil; at = x.up[at].in {
+				if at == r {
+					ways = append(ways, p)
+					break
+				}
+				if at == in {
+					break
+				}
+			}
+		})
+	}
+	c := presburger.Or(ways...)
+	if len(of.Res) == 0 {
+		return c
+	}
+	if outer := q.reached(of); outer != nil {
+		c = presburger.And(c, outer)
+	}
+	return c
 }
 
 func exitName(s *Stmt, n int) string { return fmt.Sprintf("exit%d.%d", s.Res[0], n) }
@@ -254,11 +381,11 @@ func (c *cand) of(i, elem, n presburger.Lin, sub map[string]presburger.Lin) *pre
 	for v, k := range c.l.Coef {
 		switch w, ok := sub[v]; {
 		case v == elemVar:
-			l = l.Add(elem, k)
+			l = l.Plus(elem, k)
 		case ok:
-			l = l.Add(w, k)
+			l = l.Plus(w, k)
 		default:
-			l = l.Add(presburger.Var(v), k)
+			l = l.Plus(presburger.Var(v), k)
 		}
 	}
 	f := presburger.Or(presburger.Ge(i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(i.Add(n, -1)), presburger.Ge(l))
@@ -280,8 +407,8 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 		add := func(l presburger.Lin, mod, res int64) {
 			key := fmt.Sprint(p, l, mod, res)
 			c := l.Coef[elemVar]
-			rest := l.Add(presburger.Var(elemVar), -c)
-			if c == 0 || seen[key] || len(out) > 60 || !x.headed(s, rest) {
+			rest := l.Plus(presburger.Var(elemVar), c.Neg())
+			if c.Zero() || seen[key] || len(out) > 60 || !x.headed(s, rest) {
 				return
 			}
 			seen[key] = true
@@ -291,7 +418,7 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 		e := presburger.Var(elemVar)
 		for _, g := range goals { // the length or the bound the claim is under
 			for v, k := range g.Coef {
-				if k > 0 && x.reads[v] == nil && v != elemVar {
+				if k.Sign() > 0 && x.reads[v] == nil && v != elemVar {
 					add(presburger.Var(v).Add(e, -1), 0, 0)
 				}
 			}
@@ -301,7 +428,7 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 			for v := range g.Coef {
 				if r := x.reads[v]; r != nil && root(r.t) == root(p) {
 					read = true
-					l := g.Add(presburger.Var(v), -g.Coef[v]).Add(e, g.Coef[v])
+					l := g.Plus(presburger.Var(v), g.Coef[v].Neg()).Plus(e, g.Coef[v])
 					m, k := stride(r.i)
 					add(l, 0, 0)
 					if m > 1 {
@@ -364,13 +491,12 @@ func (x *prover) keeps(c *cand, r *Region, at int, vs []V) (ok bool) {
 
 // stride is the residue class an index is in: every variable's coefficient a multiple of m.
 func stride(l presburger.Lin) (m, res int64) {
+	var g presburger.Z
 	for _, c := range l.Coef {
-		if c < 0 {
-			c = -c
-		}
-		for c != 0 {
-			m, c = c, m%c
-		}
+		g = presburger.Gcd(g, c)
+	}
+	if n, ok := g.Int64(); ok {
+		m = n
 	}
 	if m <= 1 || m > 64 {
 		return 0, 0
@@ -389,27 +515,27 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 	for v, k := range l.Coef {
 		switch r := x.reads[v]; {
 		case v == p:
-			out = out.Add(i, k)
+			out = out.Plus(i, k)
 		case r != nil && !in[x.home[r.t]]:
 			j, ok := x.instance(r.i, b, i)
 			if !ok {
 				return l, false
 			}
-			out = out.Add(x.read(r.t, j), k)
+			out = out.Plus(x.read(r.t, j), k)
 		case !PlantInstanceOfSumsAlone && x.composed(v):
 			w, ok := x.composedAt(v, b, i)
 			if !ok {
 				return l, false
 			}
-			out = out.Add(w, k)
+			out = out.Plus(w, k)
 		case x.dependsOn(v, p, in, map[string]bool{}):
 			w, ok := x.chosenAt(v, b, i)
 			if !ok {
 				return l, false
 			}
-			out = out.Add(w, k)
+			out = out.Plus(w, k)
 		default:
-			out = out.Add(presburger.Var(v), k)
+			out = out.Plus(presburger.Var(v), k)
 		}
 	}
 	return out, true
@@ -572,7 +698,7 @@ var PlantInstanceOfSumsAlone bool
 // division is a quotient by a constant and its remainder, a function of what it divides.
 type division struct {
 	kind string
-	k    int64
+	k    presburger.Z
 	a    presburger.Lin
 	q, r string
 }
@@ -624,6 +750,9 @@ var PlantSpecTableIncongruent bool
 func (x *prover) symAt(n, f string, as []presburger.Lin) {
 	if _, ok := x.syms[n]; !ok && len(as) > 0 {
 		x.syms[n] = sym{f, as}
+		if f == "#div" {
+			x.quots = append(x.quots, n)
+		}
 		x.symOrder = append(x.symOrder, n)
 	}
 }
@@ -994,10 +1123,10 @@ func divided(l presburger.Lin, k int64) (presburger.Lin, bool) {
 	}
 	out := presburger.ConstBig(q)
 	for v, c := range l.Coef {
-		if c%k != 0 {
+		if !presburger.ZOf(k).Divides(c) {
 			return l, false
 		}
-		out = out.Add(presburger.Var(v), c/k)
+		out = out.Plus(presburger.Var(v), c.Over(presburger.ZOf(k)))
 	}
 	return out, true
 }

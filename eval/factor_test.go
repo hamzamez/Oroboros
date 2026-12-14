@@ -97,9 +97,9 @@ func TestTheSecondStagingDecidesNothing(t *testing.T) {
 		if err != nil || n == 0 || back != 0 {
 			t.Fatalf("%s: factored %d, fell back %d, %v", c.src, n, back, err)
 		}
-		*c.plant = true
+		*c.plant, ir.PlantFitUnasked = true, true // asked of the prover, what is decided again is proven again, its relations being its to know
 		n2, back2, code2, err := factored(t, src)
-		*c.plant = false
+		*c.plant, ir.PlantFitUnasked = false, false
 		switch {
 		case err != nil:
 			t.Errorf("%s: %v", c.name, err)

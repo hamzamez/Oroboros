@@ -228,7 +228,12 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	// an operand of a double-word computation: a word, signed or unsigned
 	// (a natural's zero extension is exact), or a candidate
 	out := map[V]bool{} // the candidates that are not, as the system finds them
-	inE := func(v V) bool { return cand[v] && !out[v] }
+	// AN OPERAND IS THE VALUE IT NAMES: a test's name for a candidate is the candidate. PlantNameIsAValue
+	is := names{}
+	if !PlantNameIsAValue {
+		is = namesOf(f)
+	}
+	inE := func(v V) bool { v = is.root(v); return cand[v] && !out[v] }
 	operand := func(v V) bool { return inE(v) || inWord(v) || inU(v) }
 	// THE 2-BY-1 DIVISION, where the triple has one (targets/windows/x64.oro):
 	// a natural by a positive word whose quotient the decision proves in the
@@ -244,8 +249,9 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 				quot[[2]V{s.Args[0], s.Args[1]}] = true
 			}
 			// a remainder whose quotient is asked by nothing: the lemma itself says the quotient is a digit
-			if s.Op == ORem && len(s.Args) == 2 && twoByOne && cand[s.Args[0]] && !quot[[2]V{s.Args[0], s.Args[1]}] && digitQuotient(tg, f, fs, s) {
+			if s.Op == ORem && len(s.Args) == 2 && twoByOne && cand[is.root(s.Args[0])] && !quot[[2]V{s.Args[0], s.Args[1]}] && digitQuotient(tg, f, fs, s) {
 				quot[[2]V{s.Args[0], s.Args[1]}] = true
+				s.Digit = true
 			}
 		}
 	})
@@ -407,7 +413,7 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if (s.Op == ODiv || s.Op == ORem) && len(s.Res) == 1 && cand[s.Args[0]] && !positive(s.Args[1], 1<<62) {
+			if (s.Op == ODiv || s.Op == ORem) && len(s.Res) == 1 && cand[is.root(s.Args[0])] && !positive(s.Args[1], 1<<62) {
 				if x := fs[s.Res[0]].v; x.finite() {
 					f.Types[s.Res[0]] = fmt.Sprintf("int %d %d", x.lo, x.hi)
 				}
@@ -417,6 +423,9 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	// the facts stay: nothing is renumbered, and each value marked keeps its integer (rhotrace-2026-12-02)
 	return len(cand)
 }
+
+// PlantNameIsAValue reads a test's name for a candidate of the double word as no candidate (TestATestsNameIsItsValue).
+var PlantNameIsAValue bool
 
 // PlantSignedReadNatural reads every word entering the double word as a natural, its high digit 0, where the printers read so
 // only a word the facts prove non-negative (the Go printer's kernel, its halves, since krow; the expansion's digits; ir/java's

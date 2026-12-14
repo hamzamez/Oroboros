@@ -188,26 +188,6 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	if PlantNatFault && fn == "sub" {
 		of = "add" // the planted fault, where the difference is now built
 	}
-	// numeral is a header's sets as the plan reads them: a numeral's table its digits', a word operand the one-pass form's
-	numeral := func(in *core.Sig) core.Sig {
-		sig := *in
-		sig.Params = append([]core.SigParam(nil), in.Params...)
-		for i := range sig.Params {
-			switch {
-			case sig.Params[i].Type == "array int" && PlantNarrowNumeral:
-				sig.Params[i].Type = "array int 0 1"
-			case sig.Params[i].Type == "array int":
-				sig.Params[i].Type = NumeralType(tg)
-			// THE WORD OPERAND'S SET is the one the plan chose the one-pass form for
-			// (limbs.go): a product's any digit, below B, a divisor's [1, 2²⁸)
-			case sig.Params[i].Type == "int" && fn == "mul-small":
-				sig.Params[i].Type = strings.Replace(NumeralType(tg), "array int", "int", 1)
-			case sig.Params[i].Type == "int" && fn == "div-small":
-				sig.Params[i].Type = fmt.Sprintf("int 1 %d", 1<<28-1)
-			}
-		}
-		return sig
-	}
 	tok := []core.SigParam{{Name: "#tok", Type: "ptr"}, {Name: "#ktok", Type: fmt.Sprintf("int 0 %d", tg.MaxLenOf())}}
 	var f *Func
 	var sig core.Sig
@@ -222,7 +202,7 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 		if e != nil {
 			return nil, e
 		}
-		sig = numeral(s)
+		sig = numeralSets(tg, fn, s)
 		r.Defs[theoryEntry], r.Sigs[theoryEntry] = t, &sig
 		if f, err = StageEntry(tg, r, theoryEntry, name); err != nil {
 			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s as a function: %v", fn, err)
@@ -241,7 +221,7 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	if variant {
 		f.ResultTok = append([]V(nil), f.Params[len(f.Params)-2:]...)
 	}
-	leg := DecideExpanded(tg, f, false)
+	leg := decideFits(tg, f, false)
 	if leg, err = afterRung(tg, f, name, &sig, false, leg, func(Note) {}); err != nil {
 		return nil, err
 	}
@@ -265,6 +245,29 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	}
 	SelectShifts(tg, f)
 	return f, nil
+}
+
+// numeralSets is a header's sets as the plan reads them: a numeral's table its digits', a word operand the one-pass form's
+func numeralSets(tg *emit.Target, fn string, in *core.Sig) core.Sig {
+	sig := *in
+	sig.Params = append([]core.SigParam(nil), in.Params...)
+	for i := range sig.Params {
+		switch {
+		case sig.Params[i].Type == "array int" && PlantNarrowNumeral:
+			sig.Params[i].Type = "array int 0 1"
+		case sig.Params[i].Type == "array int":
+			sig.Params[i].Type = NumeralType(tg)
+		case sig.Params[i].Type == "int" && fn == "of": // what is widened is a word
+			sig.Params[i].Type = fmt.Sprintf("int %d %d", tg.Word.Lo, tg.Word.Hi)
+		// THE WORD OPERAND'S SET is the one the plan chose the one-pass form for
+		// (limbs.go): a product's any digit, below B, a divisor's [1, 2²⁸)
+		case sig.Params[i].Type == "int" && fn == "mul-small":
+			sig.Params[i].Type = strings.Replace(NumeralType(tg), "array int", "int", 1)
+		case sig.Params[i].Type == "int" && (fn == "div-small" || fn == "rem-small"):
+			sig.Params[i].Type = fmt.Sprintf("int 1 %d", 1<<28-1)
+		}
+	}
+	return sig
 }
 
 // PlantResultUnproven declares a program function's result a numeral's

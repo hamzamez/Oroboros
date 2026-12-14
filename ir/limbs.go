@@ -188,7 +188,7 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 					plan[s] = use{"mul", s.Args}
 				}
 			case "big/":
-				if k, ok := widened(s.Args[1]); ok {
+				if k, ok := widened(s.Args[1]); ok && (!nat || !fs[k].v.lo.lt(ei(1))) { // the set it is proven for, 1..2²⁸−1
 					plan[s] = use{"div-small", []V{s.Args[0], k}}
 				} else if nat {
 					// Algorithm D, by a numeral (ADR 0099)
@@ -396,6 +396,9 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 				err = e
 				return
 			}
+			if len(c.assumes) > 0 && !c.holdsAt(tg, f, u.args, fs) {
+				c = c.uncarried()
+			}
 			count++
 			if u.fn == "to-host" {
 				// the rendering: the instance converts, and decimal renders
@@ -418,7 +421,7 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	renameAway(f, ren)
+	f.rename(ren)
 	dropDeadWidenings(f)
 	Canonicalize(f)
 	f.facts = nil
@@ -676,6 +679,13 @@ func stagedLibrary(tg *emit.Target, nat bool, fn, nf, prefix string, n int, lim 
 	}
 	if err := decideClaims(tg, c, false); err != nil {
 		return nil, fmt.Errorf("the library's %s does not check: %v", fn, err)
+	}
+	if nat {
+		var sets []string
+		for _, p := range numeralSets(tg, nf, sig).Params {
+			sets = append(sets, p.Type)
+		}
+		c.carry(tg, sets)
 	}
 	return c, nil
 }

@@ -37,22 +37,21 @@ import (
 // ℤ, and a program's facts carry the word's own ends, ±2⁶³, which one negation
 // or one combination by a coefficient 2 takes past int64. Held as a word, the
 // midpoint's lo + (hi − lo)/2 ≤ hi over full words overflowed and was
-// "unknown", so refused (the book's finding 108). The coefficients stay words:
-// they are the program's own, small, and never grow by more than the products
-// an elimination makes, which are checked.
+// "unknown", so refused (the book's finding 108). A COEFFICIENT IS ONE TOO
+// (z.go): a step of long division, r·2⁶⁴ + d, is a term.
 type Lin struct {
-	Coef map[string]int64
+	Coef map[string]Z
 	K    *big.Int // nil is 0
 }
 
 // Const is the constant term k.
-func Const(k int64) Lin { return Lin{Coef: map[string]int64{}, K: big.NewInt(k)} }
+func Const(k int64) Lin { return Lin{Coef: map[string]Z{}, K: big.NewInt(k)} }
 
 // ConstBig is the constant term k, an integer of any size.
-func ConstBig(k *big.Int) Lin { return Lin{Coef: map[string]int64{}, K: new(big.Int).Set(k)} }
+func ConstBig(k *big.Int) Lin { return Lin{Coef: map[string]Z{}, K: new(big.Int).Set(k)} }
 
 // Var is the term x.
-func Var(x string) Lin { return Lin{Coef: map[string]int64{x: 1}, K: new(big.Int)} }
+func Var(x string) Lin { return Lin{Coef: map[string]Z{x: zOne}, K: new(big.Int)} }
 
 // kOf is a constant, nil read as 0; a constant is never written in place, so
 // one may be shared.
@@ -64,7 +63,7 @@ func kOf(k *big.Int) *big.Int {
 }
 
 func (a Lin) clone() Lin {
-	c := Lin{Coef: make(map[string]int64, len(a.Coef)), K: kOf(a.K)}
+	c := Lin{Coef: make(map[string]Z, len(a.Coef)), K: kOf(a.K)}
 	for k, v := range a.Coef {
 		c.Coef[k] = v
 	}
@@ -72,15 +71,19 @@ func (a Lin) clone() Lin {
 }
 
 // Add is a + b·s, checked.
-func (a Lin) Add(b Lin, s int64) Lin {
+func (a Lin) Add(b Lin, s int64) Lin { return a.Plus(b, ZOf(s)) }
+
+// Plus is a + b·s, s any integer.
+func (a Lin) Plus(b Lin, s Z) Lin {
 	c := a.clone()
 	for k, v := range b.Coef {
-		c.Coef[k] = add(c.Coef[k], mul(v, s))
-		if c.Coef[k] == 0 {
+		if e := c.Coef[k].Add(v.Mul(s)); e.Zero() {
 			delete(c.Coef, k)
+		} else {
+			c.Coef[k] = e
 		}
 	}
-	c.K = new(big.Int).Add(kOf(c.K), new(big.Int).Mul(kOf(b.K), big.NewInt(s)))
+	c.K = new(big.Int).Add(kOf(c.K), new(big.Int).Mul(kOf(b.K), s.Big()))
 	if PlantConstantWord && !c.K.IsInt64() {
 		panic(errOverflow)
 	}
@@ -98,6 +101,9 @@ func KOf(a Lin) *big.Int { return kOf(a.K) }
 // Scale is s·a, checked.
 func (a Lin) Scale(s int64) Lin { return Const(0).Add(a, s) }
 
+// Times is s·a, s any integer.
+func (a Lin) Times(s Z) Lin { return Const(0).Plus(a, s) }
+
 func (a Lin) String() string {
 	var ks []string
 	for k := range a.Coef {
@@ -106,7 +112,7 @@ func (a Lin) String() string {
 	sort.Strings(ks)
 	var parts []string
 	for _, k := range ks {
-		parts = append(parts, fmt.Sprintf("%d·%s", a.Coef[k], k))
+		parts = append(parts, a.Coef[k].String()+"·"+k)
 	}
 	parts = append(parts, kOf(a.K).String())
 	return strings.Join(parts, " + ")
@@ -210,6 +216,9 @@ func Valid(hyps []*Formula, goal *Formula) Result {
 	return SatisfiesAll(append(append([]*Formula(nil), hyps...), Not(goal)))
 }
 
+// ExactN counts the questions given to the exact decision, as QuickN the quick one's.
+var ExactN int
+
 // SatisfiesAll decides whether the conjunction of fs has a model, FACTOR BY
 // FACTOR: fs split into the classes of the relation "shares a free symbol"
 // (a variable or a propositional atom), transitively closed, and the factors
@@ -222,6 +231,7 @@ func Valid(hyps []*Formula, goal *Formula) Result {
 // past the budget, once a true hypothesis joined it, and a false one took the
 // budget's whole time to refuse.
 func SatisfiesAll(fs []*Formula) Result {
+	ExactN++
 	if len(fs) == 0 {
 		return Sat
 	}
@@ -343,7 +353,7 @@ func (f *Formula) free(bound, out map[string]bool) {
 	switch f.Kind {
 	case FGe, FEq, FDiv, FNDiv:
 		for x, c := range f.T.Coef {
-			if c != 0 && !bound[x] {
+			if !c.Zero() && !bound[x] {
 				out[x] = true
 			}
 		}
@@ -645,7 +655,7 @@ func rename(f *Formula, x, y string) *Formula {
 		}
 		t := f.T.clone()
 		delete(t.Coef, x)
-		t.Coef[y] = add(t.Coef[y], c)
+		t.Coef[y] = t.Coef[y].Add(c)
 		return &Formula{Kind: f.Kind, D: f.D, T: t}
 	case FAnd, FOr, FNot:
 		xs := make([]*Formula, len(f.Xs))
@@ -691,19 +701,19 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 	// l: the least common multiple of x's coefficients, so every atom's is ±l
 	l := int64(1)
 	walkAtoms(phi, func(a *Formula) {
-		if c := a.T.Coef[x]; c != 0 {
-			l = lcm(l, abs(c))
+		if c := a.T.Coef[x]; !c.Zero() {
+			l = lcm(l, word(c.Abs()))
 		}
 	})
 	// x′ = l·x: each atom scaled to coefficient ±l, then read in x′
 	norm := mapAtoms(phi, func(a *Formula) *Formula {
 		c := a.T.Coef[x]
-		if c == 0 {
+		if c.Zero() {
 			return a
 		}
-		m := l / abs(c)
+		m := l / word(c.Abs())
 		t := a.T.Scale(m)
-		t.Coef[x] = sign(c) // ±1 on x′, named x still
+		t.Coef[x] = ZOf(int64(c.Sign())) // ±1 on x′, named x still
 		switch a.Kind {
 		case FGe:
 			return Ge(t)
@@ -722,14 +732,14 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 	var lower []Lin
 	walkAtoms(norm, func(a *Formula) {
 		c := a.T.Coef[x]
-		if c == 0 {
+		if c.Zero() {
 			return
 		}
 		switch a.Kind {
 		case FDiv, FNDiv:
 			delta = lcm(delta, a.D)
 		case FGe:
-			if c == 1 {
+			if c.Sign() > 0 {
 				// x′ + t ≥ 0 is x′ > −t − 1
 				b := a.T.clone()
 				delete(b.Coef, x)
@@ -743,10 +753,10 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 	// φ at −∞: a lower bound false, an upper bound true, divisibility kept
 	minusInf := mapAtoms(norm, func(a *Formula) *Formula {
 		c := a.T.Coef[x]
-		if a.Kind == FGe && c == 1 {
+		if a.Kind == FGe && c.Sign() > 0 {
 			return False
 		}
-		if a.Kind == FGe && c == -1 {
+		if a.Kind == FGe && c.Sign() < 0 {
 			return True
 		}
 		return a
@@ -768,7 +778,7 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 func splitEq(f *Formula, x string) *Formula {
 	switch f.Kind {
 	case FEq:
-		if f.T.Coef[x] != 0 {
+		if !f.T.Coef[x].Zero() {
 			return And(Ge(f.T), Ge(f.T.Scale(-1)))
 		}
 		return f
@@ -811,12 +821,12 @@ func mapAtoms(f *Formula, fn func(*Formula) *Formula) *Formula {
 func substF(f *Formula, x string, v Lin) *Formula {
 	return mapAtoms(f, func(a *Formula) *Formula {
 		c := a.T.Coef[x]
-		if c == 0 {
+		if c.Zero() {
 			return a
 		}
 		t := a.T.clone()
 		delete(t.Coef, x)
-		return &Formula{Kind: a.Kind, D: a.D, T: t.Add(v, c)}
+		return &Formula{Kind: a.Kind, D: a.D, T: t.Plus(v, c)}
 	})
 }
 
@@ -1038,11 +1048,13 @@ func (d *decider) sat(lits []*Formula) Result {
 // DecisionBudget bounds the Omega test's steps over one decision's leaves, all of them together.
 var DecisionBudget = 4 * Budget
 
-func sign(a int64) int64 {
-	if a < 0 {
-		return -1
+// word is a coefficient Cooper's algorithm divides by, which is counted to: past a word it is past the budget.
+func word(c Z) int64 {
+	n, ok := c.Int64()
+	if !ok {
+		panic(errOverflow)
 	}
-	return 1
+	return n
 }
 
 func lcm(a, b int64) int64 { return mul(a/gcd(a, b), b) }
@@ -1085,7 +1097,7 @@ func (f *Formula) String() string {
 // Large reports a coefficient past n.
 func (f *Formula) Large(n int64) bool {
 	for _, c := range f.T.Coef {
-		if c > n || c < -n {
+		if c.Cmp(ZOf(n)) > 0 || c.Cmp(ZOf(-n)) < 0 {
 			return true
 		}
 	}
@@ -1096,6 +1108,3 @@ func (f *Formula) Large(n int64) bool {
 	}
 	return false
 }
-
-// BigOf is a coefficient as an integer.
-func BigOf(c int64) *big.Int { return big.NewInt(c) }

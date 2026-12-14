@@ -204,7 +204,7 @@ op       ::= (const LIT) | (global NAME)
            | (tabulate [STORE] %n region)
            | (the τ %a) | (require %c) | (assume %c) | (restrict %t %n)
 term     ::= (yield %a…) | (break %a…) | (continue %a…) | (branch %c region region)
-ARITH    ::= add | sub | mul | neg | div | rem
+ARITH    ::= add | sub | mul | neg | div | rem [digit]
 CMP      ::= eq | ne | lt | le | gt | ge
 MODE     ::= exact | trap                                      §4.4; absent only in IR_A
 REALIZ   ::= via NAME                                          the realization chosen, below
@@ -555,6 +555,9 @@ An arithmetic operation carries a **mode**, which is decided by the analyses and
 |---|---|---|
 | `exact` | the result is proven inside ρ_T(result type) | the host's operation, unchecked |
 | `trap` | the program asked for `-checked`, and the result is not proven | the host's checked operation, which traps outside the representation |
+
+`(rem digit %x %d)` says more than its result's: x / d, which nothing computes, is proven a natural of the word. It is the condition of a processor's division of two words by one, whose remainder
+alone is read, and W14 refuses a remainder of a double word by a run-time word without it.
 
 An operation with neither mode is not in IR_P. Such a program is refused, by ADR 0019 as amended by
 0026. A `div` or `rem` by a divisor that may be zero keeps integers.md's meaning, which this

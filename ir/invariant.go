@@ -28,9 +28,9 @@ func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {
 	l := presburger.ConstBig(presburger.KOf(c.l))
 	for v, k := range c.l.Coef {
 		if w, ok := sub[v]; ok {
-			l = l.Add(w, k)
+			l = l.Plus(w, k)
 		} else {
-			l = l.Add(presburger.Var(v), k)
+			l = l.Plus(presburger.Var(v), k)
 		}
 	}
 	f := presburger.Ge(l)
@@ -41,9 +41,9 @@ func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {
 		z := presburger.ConstBig(presburger.KOf(*c.first))
 		for v, k := range c.first.Coef {
 			if w, ok := sub[v]; ok {
-				z = z.Add(w, k)
+				z = z.Plus(w, k)
 			} else {
-				z = z.Add(presburger.Var(v), k)
+				z = z.Plus(presburger.Var(v), k)
 			}
 		}
 		f = presburger.Or(presburger.EqF(z), f)
@@ -310,6 +310,26 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 			add(x.lin(p).Add(y, -1), false)
 		}
 	}
+	// WHAT FLOWS IN IS IN ITS OPERATION'S RANGE: a variable that is given a remainder by d at each turn is below d, d any term of what stands before the loop, as r is in a long division. By a number the intervals say it.
+	for k, p := range body.Params {
+		if !isZ(x.f.Types[p]) || PlantRemainderUnproposed {
+			continue
+		}
+		for _, e := range nexts {
+			d := x.def[x.rep(e[k])]
+			if d == nil || len(d.Args) != 2 || d.Op != ORem && d.Op != OMod {
+				continue
+			}
+			by := x.lin(d.Args[1])
+			if _, n := number(by); n {
+				continue
+			}
+			add(by.Add(x.lin(p), -1).Add(one, -1), false)
+			if d.Op == ORem {
+				add(by.Add(x.lin(p), 1).Add(one, -1), false)
+			}
+		}
+	}
 	// the octagon's differences (Miné 2006): one variable at most another, wherever both stand
 	for i, a := range ms {
 		for j, b := range ms {
@@ -320,6 +340,9 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 	}
 	return out
 }
+
+// PlantRemainderUnproposed proposes no bound of a variable that is given a remainder (TestADigitOfALongDivisionIsADigit).
+var PlantRemainderUnproposed bool
 
 // ratio is the least c for which a gains at most c for each 1 that b gains, b never falling; eq where it is exactly that.
 func ratio(a, b []*big.Int) (c int64, eq, ok bool) {
@@ -565,7 +588,7 @@ func (x *prover) houdini(open []*Stmt) {
 				for _, c := range tabs[n:] {
 					if root(c.tab) == root(s.Args[0]) {
 						k := c.l.Coef[elemVar]
-						goals = append(goals, c.l.Add(presburger.Var(elemVar), -k).Add(x.lin(s.Args[2]), k))
+						goals = append(goals, c.l.Plus(presburger.Var(elemVar), k.Neg()).Plus(x.lin(s.Args[2]), k))
 					}
 				}
 			}

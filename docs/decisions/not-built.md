@@ -413,3 +413,6 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   ([android-research.md](../android-research.md)), **printing**'s three algebras
   ([printing-research.md](../printing-research.md)), a borrow a later call ends
   ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.
+
+**From the law as tests** ([law](../../gauntlet/results/law-2026-12-14.md)): a text used after a loop or a choice has taken it is given no owner and never freed, as integers of any size were until
+[ADR 0240](0240-a-value-given-and-kept-is-copied.md); and the one rule of copying is written in three passes (`ir/contract.go`, `ownnum.go`, `textown.go`), one when ownership is (ADR 0239, the note's step 7).

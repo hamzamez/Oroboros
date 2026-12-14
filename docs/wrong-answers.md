@@ -135,5 +135,7 @@ never divides by zero, since 2026-12-12.
 - **an arm's claim lost** fixed (the same): `if c { assert x >= 0; x } else { assert x > 5; x }` was one arm, the second's claim owed by nobody, since 2026-12-05.
 - **two elements of a rule's table equal** fixed ([rules](../gauntlet/results/rules-2026-12-13.md)): `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … }); assert h[0] == h[1]` was proven, since 2026-12-01.
 - **a loop's invariant of what is made after it** fixed (the same), found by false claims drawn at random: a 5 and a 7 proven equal.
+- **a value given twice by one jump freed twice** fixed ([law](../gauntlet/results/law-2026-12-14.md), [ADR 0240](decisions/0240-a-value-given-and-kept-is-copied.md)): on windows `again(i + 1, b4, b3, b4, b1)` over integers of any size printed its answers and died of a corrupt heap, since
+2026-12-07; found by the first run there of the random programs of big integers. A value used after a loop or a choice had taken it was never freed.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](../gauntlet/results/lent-2026-12-01.md)).

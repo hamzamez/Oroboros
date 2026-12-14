@@ -199,7 +199,11 @@ The digits of π on windows after step 2, since their speed asks first for progr
 
 1. **Steps 0 to 3 first** (days, and no new design), then the core. I had the core first, since a false claim is worse than a refusal. I now think step 0 is how we would know the core is right, and it finds false facts from its first day. Recommended.
 2. **What is owed at the reader and not at each operation** (§2.2, step 5). It changes what the language accepts: programs refused today for an intermediate compile, none that compiles is refused, and no answer changes. Under `-checked` a program stops where a wrong value would be read, not where it was made. Recommended.
-3. Anything here you see otherwise. Nothing is built.
+3. Anything here you see otherwise.
+
+**Decided, 2026-12-14**: both ("yes, I agree to both, go ahead, don't stop, follow the algebra where it leads"), [ADR 0239](decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md).
+
+**Built**: step 0 ([law](../gauntlet/results/law-2026-12-14.md)). It corrects one thing above: the library's step that windows refuses, `r * 2^64 + d` of the division by a word, was not proven and then lost. On windows it is proven nowhere, not under its own parameters' sets either, so step 1 begins by proving it.
 
 ## 7. What the review changed, and where I hold to the first version
 

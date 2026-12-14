@@ -313,6 +313,54 @@ func TestALoopsIntegersGoRound(t *testing.T) {
 	}
 }
 
+// On windows, whose integers of any size are the library's numerals, each program alone: one that is accepted answers right. One that is refused is a correct program refused, and is owed
+// (carried-research §1): a step of the library's, proven nowhere under its own parameters' sets, decided where it is copied.
+func TestALoopsIntegersOnWindows(t *testing.T) {
+	fresh, count := rand.Int63n(1<<40), int64(16)
+	if s := os.Getenv("ORO_SEED"); s != "" {
+		fresh, _ = strconv.ParseInt(s, 10, 64)
+	}
+	if s := os.Getenv("ORO_SEEDS"); s != "" {
+		count, _ = strconv.ParseInt(s, 10, 64)
+	}
+	refused := map[string]int{}
+	n, at := 0, int64(0)
+	defer func() { // a program that dies ends the test where it is run
+		if t.Failed() {
+			t.Logf("at seed %d", at)
+		}
+	}()
+	for s := fresh; s < fresh+count; s++ {
+		at = s
+		src, want := loopsProgram([]int64{s})
+		out, err := buildAndRun(t, src, "windows", "")
+		if err != nil && (strings.Contains(err.Error(), "cannot be proven to stay inside") || strings.Contains(err.Error(), "no realization holds both")) {
+			n++
+			why := "an operation of the library's"
+			for _, l := range strings.Split(err.Error(), "\n") {
+				if strings.HasPrefix(l, "  ") {
+					why = strings.TrimSpace(l)
+					break
+				}
+			}
+			refused[why]++
+			continue
+		}
+		if err != nil {
+			t.Errorf("seed %d: %.900s\n%s", s, err, src)
+			continue
+		}
+		got := strings.Fields(out)
+		for i, w := range want {
+			if i >= len(got) || got[i] != w {
+				t.Errorf("seed %d at point %d: want %.80s, got %.200v\n%s", s, i, w, got, src)
+				break
+			}
+		}
+	}
+	t.Logf("%d programs from seed %d, %d refused: %v", count, fresh, n, refused)
+}
+
 // WHAT NOTHING READS IS SAID SO (ir/golang/unread.go; pidigits-2026-12-13): Go refuses a variable that is not used. A buffer whose every read is known, a loop's variable that is only handed to itself, and a
 // digit of a value in two words, each left one. Found by the random programs.
 func TestWhatNothingReadsIsSaidSo(t *testing.T) {

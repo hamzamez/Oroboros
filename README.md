@@ -216,7 +216,8 @@ The Go packages go on between them, each by a program that states the package's 
 
 **Now, set 2026-12-13.** Five false claims were found accepted in two days, and a few correct programs refused, all for one reason: something the compiler knows is thrown away and worked out again elsewhere. So:
 
-1. A study, before anything is built, of carrying what is known in place of working it out again: a small core for the prover, every claim counted, one decision, one set of ownership rules.
+1. What the compiler knows is carried in place of being worked out again, decided 2026-12-14 ([ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)) after a study, in seven steps.
+   The first is done ([result](gauntlet/results/law-2026-12-14.md)): tests that rewriting a program without changing its meaning does not change whether it is accepted. They found a memory fault on Windows, fixed.
 2. The digits of π on Windows, where integers of any size are still slower than Go's, and the correct programs Windows refuses.
 3. A map holding integers of any size: Catalan's numbers.
 4. A refusal that says no sooner, by finding the case that breaks the claim.

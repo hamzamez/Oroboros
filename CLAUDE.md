@@ -121,11 +121,14 @@ proven programs of the corpus (`examples/logic/`).
 hamza: "you are not making general algebraic solutions, patching? … take at the system as a whole, its parts, how they fit together … rewrites are not an issue." One mistake stands behind the round's faults: something is
 worked out once, thrown away, and worked out again or guessed elsewhere.
 
-1. **What is known is carried** ([carried-research.md](docs/carried-research.md), written, its §6 hamza's to decide, nothing built): in place of working it out again,
-   - **a small core for the prover**: every fact built by a few rules, carrying what it depends on and where it holds;
-   - **every claim counted**: proven, run or refused, or the compile stops;
-   - **one decision**: what is proven stays proven where it is copied, and each value carries its fact, its representation, by one table of rows, and its owner (windows refuses 4 of 10 random correct programs for want of it);
-   - **one set of ownership rules** for Go's objects and the LLVM layer's regions (ADR 0084's views inside the compiler).
+1. **What is known is carried** ([carried-research.md](docs/carried-research.md), [ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)), by its §5's steps, each with what ends it. Step 0 is built: **the law as tests**
+   (`cmd/gen/law_test.go`: equations that keep the meaning keep the verdict and how a value is held, each a theorem or owed), **what a proof takes as known is run** (`ir/factrun_test.go`), and the random programs of big integers run on windows too. In order, then:
+   - **a library's step proven once and its facts copied with it**, a fit asked of the prover as any claim is;
+   - **one rule for what is the identity**, read by every choice of how a value is held;
+   - **claims numbered from the program's text**, each ended;
+   - **the prover's core**, a package that alone makes facts, each with the place its derivation gives it;
+   - **one store of facts, and a fit owed where a value is read**, +, − and · the ring's;
+   - **the evidence in the IR's text**, read by a checker beside the passes; then the rest of the table and the one set of ownership rules, by the numbers fixed there.
 2. **The digits of π on windows**, 2.4 times Go by hand, and the correct programs windows refuses among the random ones ([pidigits](gauntlet/results/pidigits-2026-12-13.md)).
 3. **A map's values of any size**, by Catalan's numbers.
 4. **A refusal that finds its counterexample**.

@@ -72,6 +72,7 @@ type prover struct {
 	Trace        func(string)
 	// lastHyps are the hypotheses of the last attempt decide made, the negated goal first, for a refusal's `known:` (known.go)
 	lastHyps  []*presburger.Formula
+	searching bool // the invariants' search, whose candidates are not yet facts
 	shownVars map[string]string
 	binders   map[V]string
 	piOf      map[V]V
@@ -2327,6 +2328,17 @@ func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
 
 // decide refutes a negated claim with what is known on the way, from near to far: it is how far it went, 0 where it is not refuted.
 func (x *prover) decide(way []step, neg *presburger.Formula, upto int) int {
+	how := x.refute(way, neg, upto)
+	if how > 0 && FactsUsed != nil && !x.searching {
+		FactsUsed(x, way[0], x.lastHyps[1:])
+	}
+	return how
+}
+
+// FactsUsed, when a test sets it, receives what a proof of a claim took as known, and where: each is to be true at a run that comes there (factrun_test.go).
+var FactsUsed func(x *prover, at step, known []*presburger.Formula)
+
+func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 	if x.Trace != nil {
 		x.Trace("goal " + neg.String())
 		x.Trace(fmt.Sprint("facts of ", len(x.f.facts)))
@@ -2923,6 +2935,8 @@ var ProveSay func(string)
 
 // search finds the loops' invariants, none where the arithmetic leaves the word.
 func (x *prover) search(open []*Stmt) {
+	x.searching = true
+	defer func() { x.searching = false }()
 	defer func() {
 		if e := recover(); e != nil {
 			if !presburger.Overflowed(e) {

@@ -9772,3 +9772,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/big-popcount.oro go`
 - emitted text changed — `gauntlet/differential/cases/big-stein.oro go`
 - emitted text changed — `gauntlet/differential/cases/int-decimal.oro go`
+
+## 2026-12-14 — on 872658fb, with uncommitted changes
+
+**Reason:** ADR 0240: int.decimal's number is used after a loop has taken it, so the loop is given a copy, and three more of its values are released
+
+1156 runs: 820 emitted, 336 refused; 5862 of 5864 integer operations bounded, 1332 of 1450 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`

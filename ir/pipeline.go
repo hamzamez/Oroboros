@@ -349,6 +349,10 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			if _, err := OwnNumerals(tg, f); err != nil {
 				return nil, fmt.Errorf("%s: %v", name, err)
 			}
+			// and a value given and kept is copied, so that each has one owner
+			if _, err := Contract(tg, f); err != nil {
+				return nil, fmt.Errorf("%s: %v", name, err)
+			}
 		}
 		if round == 0 && Release(tg, f) > 0 {
 			if err := CheckReleases(tg, f); err != nil {

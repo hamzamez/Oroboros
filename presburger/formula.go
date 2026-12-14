@@ -1096,3 +1096,6 @@ func (f *Formula) Large(n int64) bool {
 	}
 	return false
 }
+
+// BigOf is a coefficient as an integer.
+func BigOf(c int64) *big.Int { return big.NewInt(c) }

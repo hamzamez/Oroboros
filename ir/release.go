@@ -1040,7 +1040,8 @@ func (c *relCtx) oneJoin(v V) bool {
 	ms := c.moves[v]
 	for i := range ms {
 		for j := range ms {
-			if i != j && c.mayFollow(d, ms[i].at, ms[j].at) {
+			// TWO MOVES AT ONE PLACE ARE TWO: one jump that gives a value to two of its loop's variables gives it two owners (law-2026-12-14)
+			if i != j && (ms[i].at == ms[j].at && !(PlantMovesByPlace && !c.w11) || c.mayFollow(d, ms[i].at, ms[j].at)) {
 				return false
 			}
 		}
@@ -1051,6 +1052,9 @@ func (c *relCtx) oneJoin(v V) bool {
 // PlantJoinsForBuffersAlone asks it only in a function that holds a buffer, as it was while two compilers made them: a text handed to an inner loop on one path and left as the result on the
 // other had no owner, and none of its rounds' was freed (TestATextBuiltInALoopIsReleased).
 var PlantJoinsForBuffersAlone bool
+
+// PlantMovesByPlace counts a value's moves by their places and not by how often it is given: `again(i + 1, b, b)` gave one storage to two variables, each of which freed it (TestAValueGivenTwiceHasTwoOwners).
+var PlantMovesByPlace bool
 
 // PlantJoinMovesTwice reads a buffer yielded from two arms as moved twice, as before: it is never released.
 var PlantJoinMovesTwice bool

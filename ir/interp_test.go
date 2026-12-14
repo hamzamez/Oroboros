@@ -43,6 +43,8 @@ type interp struct {
 	// host, when set, gives a host operation's stated meaning: its results,
 	// or a panic for one into ∅ (realize_test.go).
 	host func(name string, args []cval) ([]cval, bool)
+	// versions keeps each version of a buffer, for what a proof says of one after the next is made (factrun_test.go).
+	versions bool
 }
 
 var errUnsupported = fmt.Errorf("unsupported")
@@ -75,6 +77,9 @@ func runFunc(f *Func, args []cval) (map[V]*obs, error) {
 
 func (in *interp) bind(v V, x cval) {
 	in.env[v] = x
+	if in.versions { // a run's own values alone are asked
+		return
+	}
 	o := in.seen[v]
 	if o == nil {
 		o = &obs{}
@@ -221,6 +226,12 @@ func (in *interp) stmt(s *Stmt) {
 		t, k := a(0), a(1).i
 		if !k.IsInt64() || k.Int64() < 0 || k.Int64() >= int64(len(t.arr)) {
 			panic(fmt.Errorf("store %s out of [0, %d)", k, len(t.arr)))
+		}
+		if in.versions {
+			if in.steps += len(t.arr) / 8; in.steps > 200000 {
+				panic(fmt.Errorf("step budget"))
+			}
+			t.arr = append([]*big.Int(nil), t.arr...)
 		}
 		t.arr[k.Int64()] = a(2).i
 		one(t)

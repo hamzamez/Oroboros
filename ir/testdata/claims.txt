@@ -1,0 +1,551 @@
+// Programs the prover's tests prove, one after another between lines of ===, as ORO_HARVEST=DIR of cmd/gen's logicGen leaves them: what changed_test.go changes a claim of.
+===
+export fn f(a ∈ -99..99, b ∈ -99..99) (Int) { assert a * b * a == b * a * a; 1 }
+===
+export fn f(a ∈ -99..99, b ∈ -99..99) (Int) { assert (a + b) * (a - b) == a * a - b * b; 1 }
+===
+export fn f(a ∈ 0..99, x ∈ 0..99, b ∈ 0..99) (Int) where a == b { assert a * x == x * b; 1 }
+===
+export fn f(x ∈ 0..9, c ∈ Bool) (Int) { if c { assert x >= 0; x } else { assert x > 5; x } }
+===
+export fn f(a ∈ -99..99, b ∈ -99..99) (Int) { assert (a + b) * (a + b) == a * a + 2 * a * b + b * b; 1 }
+===
+spec tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }
+export fn h() (Int) { assert tri(1) == 1; 1 }
+===
+lemma a(n ∈ Nat) ensure n >= 0 { }
+lemma c(n ∈ Nat) ensure n + 1 > 0 { assert a(n) }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+use sort
+export fn f(t ∈ Array(0..99)) (Int) where len(t) > 3 { r = sort.by(t, fn(u, v) { u - v }); assert r[0] <= r[3]; 1 }
+===
+export fn f(t ∈ Array(0..9)) (Int) { var a := array { t[k] : k ∈ 0..len(t) - 1 }; assert ∀ i ∈ 0..len(t) - 1 : a[i] == t[i]; 1 }
+===
+export fn f(a ∈ -99..99, b ∈ -99..99) (Int) { assert (a + b) * (a + b) * (a + b) == a * a * a + 3 * a * a * b + 3 * a * b * b + b * b * b; 1 }
+===
+use order
+export fn f(a ∈ Array(0..255), b ∈ Array(0..255), c ∈ Array(0..255)) (Int) { assert order.compare(a, b) == -order.compare(b, a); 1 }
+===
+fn g(p ∈ Array(0..255)) (Int) where (∃ i ∈ 0..len(p) - 1 : p[i] == 0) { 1 }
+export fn main() (Int) { x = alloc(array { 65, 66, 0, 67 }); g(x) }
+===
+export fn f(t ∈ Array(0..9)) (Int) { var a := array { 2 * t[k] + 1 : k ∈ 0..len(t) - 1 }; assert ∀ i ∈ 0..len(t) - 1 : a[i] == 2 * t[i] + 1; 1 }
+===
+export fn f(sp ∈ Array((Int, Int)), u ∈ 0..99) (Int) where len(sp) == 100 && (∀ i ∈ 0..99 : sp[i][0] <= sp[i][1]) { assert sp[u][0] <= sp[u][1]; 1 }
+===
+fn g(x ∈ 0..9) (Int) where x >= 0 { x }
+fn h(x ∈ 0..9) (Int) where x < 10 { x }
+export fn f(x ∈ 0..9, c ∈ Bool) (Int) { if c { g(x) } else { h(x) } }
+===
+spec tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }
+export fn h(a ∈ 0..9, b ∈ 0..9) (Int) where a == b { assert tri(a) == tri(b); 1 }
+===
+fn up(n ∈ 0..1000) (r ∈ Int) ensure r == n { loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) } }
+export fn f(a ∈ 0..9) (Int) { up(a) }
+===
+fn up(n ∈ 0..1000) (r ∈ Int) ensure r == n + 1 { loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) } }
+export fn f(a ∈ 0..9) (Int) { up(a) }
+===
+export fn f(p ∈ -5..5) (Int) {
+    y = if p / 2 >= 0 { 9 } else { loop i = 0 invariant p / 2 < 0 { i >= 3 -> (); else -> again(i + 1) }; p }
+    assert p < 0
+    y
+}
+===
+fn up(n ∈ 0..1000) (r ∈ Int) ensure r == n { loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) } }
+export fn f(a ∈ 0..9, b ∈ 0..99) (Int) { up(a) + up(b) }
+===
+lemma up(n ∈ 0..9) ensure n <= 9 { x = loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) }; assert x == n }
+export fn f(n ∈ 0..9) (Int) { assert up(n); n }
+===
+spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+export fn f(n ∈ 0..9, k ∈ 0..9) (Int) { if k > n { assert many(n, k) == 0; n } else { 0 } }
+===
+use sort
+export fn main() (Int) { r = sort.by(array { 503, 87, 512, 61 }, fn(u, v) { u - v }); assert ∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ r[p] <= r[q]; 1 }
+===
+export fn f(p ∈ -5..5) (Int) {
+    y = if p / 2 >= 0 { 9 } else { loop i = 0 invariant p / 2 < 0 { i >= 3 -> (); else -> again(i + 1) }; p }
+    assert y == 9 || y < 0
+    y
+}
+===
+lemma a(n ∈ 0..99) ensure n / 2 * 2 == n || n / 2 * 2 == n - 1 { if n % 2 == 0 { assert n / 2 * 2 == n } else { assert n / 2 * 2 == n - 1 } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+use order
+export fn f(a ∈ Array(0..255), b ∈ Array(0..255), c ∈ Array(0..255)) (Int) { assert order.compare(a, b) <= 0 && order.compare(b, c) <= 0 ⇒ order.compare(a, c) <= 0; 1 }
+===
+spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+lemma a(n ∈ Nat, k ∈ Int) where k > n ensure many(n, k) == 0 { }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+fn g(p ∈ Array(0..255)) (Int) where (∃ i ∈ 0..len(p) - 1 : p[i] == 0) { 1 }
+export fn f(c ∈ 0..1) (Int) { x = if c == 1 { array { 65, 66, 0, 67 } } else { array { 70, 0, 66 } }; g(x) }
+===
+export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {
+    n = len(a)
+    h = alloc(array { if k > 5 { k } else { 7 } : i ∈ 0..n - 1 })
+    assert h[0] == h[1]
+    len(h)
+}
+===
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+export fn f(a ∈ Array(0..9)) (Int) where len(a) >= 3 { assert sum(a[1:len(a)], 1) == a[1]; 1 }
+===
+export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {
+    n = len(a)
+    h = alloc(array { if a[i] > 5 { 1 } else { 0 } : i ∈ 0..n - 1 })
+    assert h[0] == h[1]
+    len(h)
+}
+===
+fn need(n ∈ Int) (r ∈ Int) ensure r >= 5 { if n < 5 { abandon("never") } else { n } }
+export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 { x = need(n); assert x == n; t[14 - n] }
+===
+spec tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }
+lemma gauss(n ∈ Nat) ensure 2 * tri(n) == n * (n + 1) { if n > 0 { assert gauss(n - 1) } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+use io
+fn say(n ∈ 0..9) (r ∈ Int) ensure r == n { loop i = 0 invariant i <= n { i >= n -> i; else -> { io.print_int(i); again(i + 1) } } }
+export fn main() { assert say(2) == 2; io.print_int(7) }
+===
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+export fn h(t ∈ Array(0..9), i ∈ 0..9) (Int) where i == len(t) { assert sum(t, i) == sum(t, len(t)); 1 }
+===
+export fn f(t ∈ Array(0..2^64-1), k ∈ 1..2^28-1) (Int) {
+    loop i = len(t) - 1, r = 0 {
+        i < 0 -> r
+        else -> { cur = r * 2^64 + t[i]; assert cur / k <= 2^64 - 1; again(i - 1, cur % k) }
+    }
+}
+===
+export fn f(t ∈ Array(0..2^64-1), k ∈ 1..2^63-1) (Int) {
+    loop i = len(t) - 1, r = 0 {
+        i < 0 -> r
+        else -> { cur = r * 2^64 + t[i]; assert cur / k <= 2^64 - 1; again(i - 1, cur % k) }
+    }
+}
+===
+spec sq(n ∈ Nat) (Int) { if n == 0 { 0 } else { sq(n - 1) + n * n } }
+lemma pyramid(n ∈ Nat) ensure 6 * sq(n) == n * (n + 1) * (2 * n + 1) { if n > 0 { assert pyramid(n - 1) } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {
+    n = len(a)
+    h = alloc(array { if a[i] > 5 { 1 } else { 0 } : i ∈ 0..n - 1 })
+    assert ∀ i ∈ 0..n - 1 : h[i] == 1 ⇔ a[i] > 5
+    len(h)
+}
+===
+export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {
+    n = len(a)
+    h = alloc(array { if i == 0 { 0 } else { a[i - 1] } : i ∈ 0..n - 1 })
+    assert ∀ i ∈ 1..n - 1 : h[i] == a[i - 1]
+    len(h)
+}
+===
+export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {
+    n = len(a)
+    h = alloc(array { if a[i] > k { a[i] } else { k } : i ∈ 0..n - 1 })
+    assert ∀ i ∈ 0..n - 1 : h[i] >= a[i] && h[i] >= k
+    len(h)
+}
+===
+export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {
+    n = len(a)
+    h = alloc(array { if k > 2000 { (if k == 6 { i } else { 0 + i }) } else { 3 - n } : i ∈ 0..n - 1 })
+    assert h[0] < h[1]
+    len(h)
+}
+===
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+lemma b(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure sum(t, n) <= 99 * n { if n > 0 { assert b(t, n + 0) } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+lemma b(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure sum(t, n) <= 100 * n { if n > 0 { assert b(t, n - 1) } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+lemma a(t ∈ Array(Int), n ∈ Nat, k ∈ 1..) where n <= len(t) ensure left(n, k) == 0 || left(n, k) != 0 { if left(n, k) == 0 { } else { } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+use order
+fn first(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (Int) where len(t) > 0 { if c(t[0], t[0]) == 0 { t[0] } else { 1 } }
+export fn main() (Int) { first(array { 3, 9, 27, 81, 243, 729, 187, 561, 683, 49 }, fn(x, y) { x % 10 - y % 10 }) }
+===
+fn need(n ∈ Int) (r ∈ Int) ensure r >= 5 { if n < 5 { abandon("never") } else { n } }
+lemma no(n ∈ Int) ensure n >= 5 { x = need(n); assert x >= 5 && x == n }
+export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 { assert no(n); t[14 - n] }
+===
+spec fib(n ∈ Nat) (Int) { if n < 2 { n } else { fib(n - 1) + fib(n - 2) } }
+export fn f(n ∈ 0..80) (r ∈ Int) ensure r == fib(n) { loop i = 0, a = 0, b = 1 invariant i <= n && a == fib(i) && b == fib(i + 1) { i >= n -> a; else -> again(i + 1, b, a + b) } }
+===
+export fn f(a ∈ Array(0..999), k ∈ 0..999) (Int) where len(a) >= 2 {
+    n = len(a)
+    h = alloc(array { if a[i] < 10 { 0 } else if a[i] < 100 { 1 } else { 2 } : i ∈ 0..n - 1 })
+    assert ∀ i ∈ 0..n - 1 : h[i] == 1 ⇔ a[i] >= 10 && a[i] < 100
+    len(h)
+}
+===
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+lemma sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0
+{ if b >= q { assert sum(a, b - q, q) } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+fn bad(n ∈ Int) (r ∈ Int) ensure r <= 100 && n < r - 1000 {
+    loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) }
+}
+export fn f(n ∈ 0..9) (Int) { assert bad(n) <= 100 && n < 0; 1 }
+===
+fn bad(n ∈ Int) (r ∈ Int) ensure r <= 100 && n < r - 1000 {
+    loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) }
+}
+export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) { z = bad(n); t[n] }
+===
+export fn f(n ∈ 1..9, q ∈ 0..9) (Int) {
+    t = if q > 5 { var w := array { 0 : _ ∈ 0..n-1 }; loop i = 0 invariant i < q { i >= n || i >= 5 -> (); else -> { w[i] := i; again(i + 1) } }; w } else { alloc(array { 0 : _ ∈ 0..n-1 }) }
+    assert t[0] >= 0
+    10 / (q + 1)
+}
+===
+export fn f(n ∈ 1..9, q ∈ 0..9) (Int) {
+    t = if q > 5 { var w := array { 0 : _ ∈ 0..n-1 }; loop i = 0 invariant i < q { i >= n || i >= 5 -> (); else -> { w[i] := i; again(i + 1) } }; w } else { alloc(array { 0 : _ ∈ 0..n-1 }) }
+    assert t[0] < 0 || q > 0
+    10 / (q + 1)
+}
+===
+export fn f(n ∈ 1..9, q ∈ 0..9) (Int) {
+    t = if q > 5 { var w := array { 0 : _ ∈ 0..n-1 }; loop i = 0 invariant i < q { i >= n || i >= 5 -> (); else -> { w[i] := i; again(i + 1) } }; w } else { alloc(array { 0 : _ ∈ 0..n-1 }) }
+    assert q > 5 || t[0] == 0
+    10 / (q + 1)
+}
+===
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+lemma a(t ∈ Array(Int), n ∈ Nat, k ∈ 1..) where n <= len(t) ensure (∀ i ∈ 0..n - 1 : t[i] > 0) || (∃ i ∈ 0..n - 1 : t[i] <= 0) { if ∀ i ∈ 0..n - 1 : t[i] > 0 { } else { } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+lemma no(n ∈ Int) ensure n < 0 { x = loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) }; assert x <= 100 && n < x - 1000 }
+export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 { assert no(n); t[n + 50] }
+===
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+fn steps(n ∈ 1..9) (Int) { loop i = 0 { i >= n -> i; else -> { y = if left(i, 2) == 0 { 1 } else { 2 }; again(i + y) } } }
+lemma a(n ∈ 1..9) ensure n > 0 { x = steps(n); assert x >= 0 }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+export fn f(a ∈ Array(0..9), k ∈ 0..9) (Int) where len(a) >= 2 && len(a) <= 50 {
+    n = len(a)
+    t = if k < k { var w := array { 0 : _ ∈ 0..n - 1 }; loop i = 0 invariant k < k { i >= n -> (); else -> { w[i] := 1; again(i + 1) } }; w } else { alloc(array { n : i ∈ 0..n - 1 }) }
+    assert t[0] >= 2
+    n
+}
+===
+export fn f(a ∈ Array(0..9), k ∈ 0..9) (Int) where len(a) >= 2 && len(a) <= 50 {
+    n = len(a)
+    t = if k < k { var w := array { 0 : _ ∈ 0..n - 1 }; loop i = 0 invariant k < k { i >= n -> (); else -> { w[i] := 1; again(i + 1) } }; w } else { alloc(array { n : i ∈ 0..n - 1 }) }
+    assert t[0] >= 6
+    n
+}
+===
+spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+lemma four(n ∈ Nat, k ∈ Nat) ensure k > 0 || many(n, k) == 4 { }
+lemma three(n ∈ Nat, k ∈ Nat) ensure k > 0 || many(n, k) == 3 { }
+export fn f(n ∈ 0..9, k ∈ 0..9) (Int) { assert four(n, k); assert three(n, k); assert k > 0; 10 / k }
+===
+spec h(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { h(t, x, n - 1) * x + t[n - 1] } }
+export fn f(t ∈ Array(-9..9), x ∈ -3..3) (r ∈ Int) where len(t) <= 8 ensure r == h(t, x, len(t)) {
+    loop i = 0, r = 0 invariant i <= len(t) && r == h(t, x, i) { i >= len(t) -> r; else -> again(i + 1, r * x + t[i]) }
+}
+===
+export fn f(a ∈ Array(0..9), k ∈ 0..9) (Int) where len(a) >= 2 && len(a) <= 50 {
+    n = len(a)
+    t0 = { var w := array { 7 : i ∈ 0..n - 1 }; w }
+    x = loop i = 0, s = 0 { i >= n -> s; else -> again(i + 1, t0[i] mod 3) }
+    t2 = { var w := array { (x mod 4) : i ∈ 0..n - 1 }; w[1] := 5; w }
+    assert t2[1] == t0[1]
+    n
+}
+===
+export fn f(a ∈ Array(0..9), k ∈ 0..9) (Int) where len(a) >= 2 && len(a) <= 50 {
+    n = len(a)
+    t0 = { var w := array { 7 : i ∈ 0..n - 1 }; w }
+    x = loop i = 0, s = 0 { i >= n -> s; else -> again(i + 1, t0[i] mod 3) }
+    t2 = { var w := array { (x mod 4) : i ∈ 0..n - 1 }; w[1] := 5; w }
+    assert t0[1] == 7 && t2[1] == 5
+    n
+}
+===
+fn at(n ∈ 0..8, k ∈ 0..8) (0..80) { if n < 5 { 9 * n + k } else { 9 * k + n } }
+set Full = set { b ∈ Array(0..9) : len(b) == 81 && (∀ n ∈ 0..8 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b[at(n, k)] == d) }
+fn g(b ∈ Full) (Int) { 1 }
+export fn f(b ∈ Array(0..9)) (Int) where len(b) == 81 && (∀ m ∈ 0..8 : ∀ e ∈ 1..9 : ∃ i ∈ 0..8 : b[at(m, i)] == e) { g(b) }
+===
+spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+export fn f(k ∈ 0..0) (Int) {
+    var b := array { 0 : _ ∈ 0..1 }
+    loop i = 0 invariant 0 <= i && i <= 1 && len(b) == 2 && count(b, 1, 0) == 1 { i >= 1 -> (); else -> { b[0] := 1; again(i + 1) } }
+    1
+}
+===
+spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+export fn f(k ∈ 0..0) (Int) {
+    var b := array { 0 : _ ∈ 0..1 }
+    loop i = 0 invariant 0 <= i && i <= 1 && len(b) == 2 && count(b, 1, 0) == 1 - i { i >= 1 -> (); else -> { b[0] := 1; again(i + 1) } }
+    1
+}
+===
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+spec poly(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { poly(t, x, n - 1) + t[n - 1] * pow(x, n - 1) } }
+lemma law(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) { if b > 0 { assert law(x, a, b - 1) } }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+fn bad(n ∈ Int) (r ∈ Int) ensure r <= 100 && n < r - 1000 { loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 { i % 2 == 1 -> i; h >= 50 -> again(0, 0); else -> again(i + 2, h + 1) } }
+lemma no(n ∈ Int) ensure n < 0 { x = bad(n); assert x <= 100 && n < x - 1000 }
+export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 { assert no(n); t[n + 50] }
+===
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {
+    loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) { i >= len(t) -> s; else -> again(i + 1, s + t[i]) }
+}
+export fn f(t ∈ Array(0..100)) (Int) where len(t) <= 1000 { total(t) }
+===
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+fn total(t ∈ Array(0..999)) (r ∈ Int) where len(t) <= 100 ensure r == sum(array { t[i] % 10 : i ∈ 0..len(t) - 1 }, len(t)) {
+    h = array { t[i] % 10 : i ∈ 0..len(t) - 1 }
+    loop i = 0, s = 0 invariant i <= len(t) && s == sum(h, i) { i >= len(t) -> s else -> again(i + 1, s + h[i]) }
+}
+export fn f(t ∈ Array(0..999)) (Int) where len(t) <= 100 { total(t) }
+===
+use order
+fn pick(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int)) where len(t) > 0 ensure r[0] ∈ elems(t) && len(r) == len(t) && c(r[0], t[0]) <= 0 {
+    var b := array { t[k] : k ∈ 0..len(t) - 1 }
+    loop i = 1 invariant 1 <= i && b[0] ∈ elems(t) && c(b[0], t[0]) <= 0 { i >= len(b) -> (); else -> { b[i] := t[i]; again(i + 1) } }
+    b
+}
+export fn main() (Int) { r = pick(array { 503, 87, 512, 61 }, fn(u, v) { u - v }); assert r[0] <= 503; 1 }
+===
+fn g(c ∈ fn(u ∈ 0..9, v ∈ 0..9) (Int) pure, t ∈ Array(0..9), n ∈ 0..9) (r ∈ Int) where len(t) >= 2 ensure r == n && (∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) <= 0 ⇒ c(y, x) >= 0) && (∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) >= 0 ⇒ c(y, x) <= 0) && (∀ x ∈ 0..9 : ∀ y ∈ 0..9 : ∀ z ∈ 0..9 : c(x, y) <= 0 && c(y, z) <= 0 ⇒ c(x, z) <= 0) {
+    loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) }
+}
+export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) >= 2 { g(fn(u, v) { 7 }, t, n) }
+===
+use order
+fn fold(b) { if b >= 65 && b <= 90 { b + 32 } else { b } }
+fn word(src, sp, w) { array { fold(src[sp[w][0] + k]) : k ∈ 0..sp[w][1] - sp[w][0] - 1 } }
+fn wcmp(src, sp, u, v) { order.compare(word(src, sp, u), word(src, sp, v)) }
+export fn f(src ∈ Array(0..255), sp ∈ Array((Int, Int))) (Int)
+  where len(sp) == 100 && (∀ i ∈ 0..99 : 0 <= sp[i][0] && sp[i][0] <= sp[i][1] && sp[i][1] <= len(src)) { assert ∀ u ∈ 0..99 : ∀ v ∈ 0..99 : wcmp(src, sp, u, v) == -wcmp(src, sp, v, u); 1 }
+===
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+lemma most(t ∈ Array(Int), n ∈ Nat, c ∈ Int) where n <= len(t) && (∀ i ∈ 0..n - 1 : t[i] <= c) ensure sum(t, n) <= c * n { if n > 0 { assert most(t, n - 1, c) } }
+export fn f(a ∈ Array(0..999)) (r ∈ Int) where len(a) <= 100 ensure r <= 900 {
+    n = len(a)
+    h = array { a[i] % 10 : i ∈ 0..n - 1 }
+    loop i = 0, s = 0 invariant i <= n && s == sum(h, i) { i >= n -> { assert most(h, n, 9); s } else -> again(i + 1, s + h[i]) }
+}
+===
+fn g(c ∈ fn(u ∈ 0..9, v ∈ 0..9) (Int) pure, t ∈ Array(0..9), n ∈ 0..9) (r ∈ Int) where len(t) >= 2 && (∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) <= 0 ⇒ c(y, x) >= 0) && (∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) >= 0 ⇒ c(y, x) <= 0) && (∀ x ∈ 0..9 : ∀ y ∈ 0..9 : ∀ z ∈ 0..9 : c(x, y) <= 0 && c(y, z) <= 0 ⇒ c(x, z) <= 0) ensure r == n && (c(t[0], t[1]) <= 0 || c(t[1], t[0]) <= 0) {
+    loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) }
+}
+export fn f(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) >= 2 { g(fn(u, v) { u - v }, t, n) }
+===
+use order
+fn fold(b) { if b >= 65 && b <= 90 { b + 32 } else { b } }
+fn word(src, sp, w) { array { fold(src[sp[w][0] + k]) : k ∈ 0..sp[w][1] - sp[w][0] - 1 } }
+fn wcmp(src, sp, u, v) { order.compare(word(src, sp, u), word(src, sp, v)) }
+export fn f(src ∈ Array(0..255), sp ∈ Array((Int, Int))) (Int)
+  where len(sp) == 100 && (∀ i ∈ 0..99 : 0 <= sp[i][0] && sp[i][0] <= sp[i][1] && sp[i][1] <= len(src)) { assert ∀ u ∈ 0..99 : ∀ v ∈ 0..99 : ∀ w ∈ 0..99 : wcmp(src, sp, u, v) <= 0 && wcmp(src, sp, v, w) <= 0 ⇒ wcmp(src, sp, u, w) <= 0; 1 }
+===
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+spec poly(t ∈ Array(Int), x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 0 } else { poly(t, x, n - 1) + t[n - 1] * pow(x, n - 1) } }
+fn horner(t ∈ Array(-9..9), x ∈ -3..3) (r ∈ Int) where len(t) <= 8 ensure r == poly(t, x, len(t)) {
+    loop i = len(t), r = 0 invariant 0 <= i && i <= len(t) && r * pow(x, i) + poly(t, x, i) == poly(t, x, len(t)) { i <= 0 -> r; else -> again(i - 1, r * x + t[i - 1]) }
+}
+export fn f(t ∈ Array(-9..9), x ∈ -3..3) (Int) where len(t) <= 8 { horner(t, x) }
+===
+use order
+fn g(t ∈ Array(0..99), c ∈ order.Preorder(0..99)) (r ∈ Int) where len(t) > 2
+  ensure c(t[0], t[1]) <= 0 && c(t[1], t[2]) <= 0 ⇒ c(t[0], t[2]) <= 0 { 1 }
+fn fold(b) { if b >= 65 && b <= 90 { b + 32 } else { b } }
+fn word(src, sp, w) { array { fold(src[sp[w][0] + k]) : k ∈ 0..sp[w][1] - sp[w][0] - 1 } }
+fn wcmp(src, sp, u, v) { order.compare(word(src, sp, u), word(src, sp, v)) }
+export fn f(src ∈ Array(0..255), sp ∈ Array((Int, Int))) (Int)
+  where len(sp) == 100 && (∀ i ∈ 0..99 : 0 <= sp[i][0] && sp[i][0] <= sp[i][1] && sp[i][1] <= len(src)) { g(array { 5, 3, 7 }, fn(u, v) { wcmp(src, sp, u, v) }) }
+===
+use order
+fn fold(b) { if b >= 65 && b <= 90 { b + 32 } else { b } }
+fn word(src, sp, w) { array { fold(src[sp[w][0] + k]) : k ∈ 0..sp[w][1] - sp[w][0] - 1 } }
+fn wcmp(src, sp, u, v) { order.compare(word(src, sp, u), word(src, sp, v)) }
+export fn f(src ∈ Array(0..255), sp ∈ Array((Int, Int))) (Int)
+  where len(sp) == 100 && (∀ i ∈ 0..99 : 0 <= sp[i][0] && sp[i][0] <= sp[i][1] && sp[i][1] <= len(src)) { assert ∀ u ∈ 0..99 : ∀ v ∈ 0..99 : wcmp(src, sp, u, v) == -wcmp(src, sp, v, u); assert ∀ u ∈ 0..99 : ∀ v ∈ 0..99 : ∀ w ∈ 0..99 : wcmp(src, sp, u, v) <= 0 && wcmp(src, sp, v, w) <= 0 ⇒ wcmp(src, sp, u, w) <= 0; 1 }
+===
+use order
+fn g(t ∈ Array(0..99), c ∈ order.Preorder(0..99)) (r ∈ Int) where len(t) > 2
+  ensure c(t[0], t[1]) <= 0 && c(t[1], t[2]) <= 0 ⇒ c(t[0], t[2]) <= 0 { 1 }
+fn fold(b) { if b >= 65 && b <= 90 { b + 32 } else { b } }
+fn word(src, sp, w) { array { fold(src[sp[w][0] + k]) : k ∈ 0..sp[w][1] - sp[w][0] - 1 } }
+fn wcmp(src, sp, u, v) { order.compare(word(src, sp, u), word(src, sp, v)) }
+export fn f(src ∈ Array(0..255), sp ∈ Array((Int, Int))) (Int)
+  where len(sp) == 100 && (∀ i ∈ 0..99 : 0 <= sp[i][0] && sp[i][0] <= sp[i][1] && sp[i][1] <= len(src)) { g(array { 5, 3, 7 }, fn(u, v) { wcmp(src, sp, u, v) + 1 }) }
+===
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+lemma whole(n ∈ Nat, k ∈ 1..) ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }
+lemma times(q ∈ Nat, k ∈ 1..) ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }
+lemma less(n ∈ Nat, k ∈ 1..) where n >= k ensure left(n, k) == left(n - k, k) { }
+lemma other(n ∈ 1.., k ∈ 1..) where left(n, k) == 0 ensure left(n, many(n, k)) == 0 { assert whole(n, k); assert many(n, k) >= 1; assert times(k, many(n, k)) }
+export fn g(n ∈ 0..9) (Int) { n }
+===
+spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+lemma alike(a ∈ Array(Int), b ∈ Array(Int), n ∈ Nat) where n <= len(a) && n <= len(b) && (∀ k ∈ 0..n - 1 : a[k] == b[k]) ensure ∀ x ∈ Int : count(a, n, x) == count(b, n, x) {
+    if n > 0 { assert alike(a, b, n - 1) }
+}
+fn same(a ∈ Array(Int), b ∈ Array(Int)) (r ∈ Bool) ensure r ⇒ (∀ x ∈ Int : count(a, len(a), x) == count(b, len(b), x)) {
+    if len(a) != len(b) { false } else {
+        k = loop k = 0 invariant 0 <= k && k <= len(a) && (∀ i ∈ 0..k - 1 : a[i] == b[i]) { k < len(a) && a[k] == b[k] -> again(k + 1); else -> k }
+        assert alike(a, b, k)
+        k == len(a)
+    }
+}
+export fn f(a ∈ Array(0..9), b ∈ Array(0..9)) (Bool) { same(a, b) }
+===
+spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+fn merge(a ∈ Array(Int), mid ∈ Nat) (r ∈ Array(Int)) where mid <= len(a)
+    ensure len(r) == len(a) && (∀ x ∈ Int : count(r, len(r), x) == count(a, len(a), x))
+{
+    n = len(a)
+    var b := array { 0 : _ ∈ 0..n - 1 }
+    loop i = 0, j = mid
+        invariant 0 <= i && i <= mid && mid <= j && j <= n && len(b) == n &&
+            (∀ x ∈ Int : count(b, i + (j - mid), x) == count(a, i, x) + count(a, j, x) - count(a, mid, x))
+    {
+        i < mid && j < n && a[j] < a[i] -> { b[i + (j - mid)] := a[j]; again(i, j + 1) }
+        i < mid -> { b[i + (j - mid)] := a[i]; again(i + 1, j) }
+        j < n -> { b[j] := a[j]; again(i, j + 1) }
+        else -> b
+    }
+}
+export fn f(t ∈ Array(0..9)) (Int) { len(merge(t, len(t) / 2)) }
+===
+// THE SIEVE OF ERATOSTHENES, proven: what it leaves is prime, and no prime is gone. Around 240 BC, and still how the primes below a bound are found.
+//
+// Strike out every multiple of 2 but 2, then of the next number left, 3, then of 5, and so on. Two shortcuts make it fast. The multiples of p are struck from p times p on,
+// the smaller ones being gone by their other factor. And the striking stops when p times p reaches the end. Both are theorems here, `before` and `after`.
+use io
+
+// DIVIDING, BY SUBTRACTION: what is left of n when k is taken from it as often as it can be, and how often that is. k divides n where nothing is left
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+
+// 1 where nothing in 2..k divides n, and 0 where something does: n is prime where clean(n, n - 1) is 1
+spec clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 0 } else { clean(n, k - 1) } }
+
+lemma less(n ∈ Nat, k ∈ 1..) where n >= k ensure left(n, k) == left(n - k, k) { }
+lemma whole(n ∈ Nat, k ∈ 1..) ensure n == many(n, k) * k + left(n, k) && many(n, k) >= 0 { if n >= k { assert whole(n - k, k) } }
+lemma times(q ∈ Nat, k ∈ 1..) ensure left(q * k, k) == 0 { if q > 0 { assert times(q - 1, k); assert less(q * k, k) } }
+
+// a sum of two multiples of q is one, so what divides a divisor of n divides n
+lemma sum(a ∈ Nat, b ∈ Nat, q ∈ 1..) where left(a, q) == 0 && left(b, q) == 0 ensure left(a + b, q) == 0
+{
+    if b >= q { assert less(b, q); assert sum(a, b - q, q); assert less(a + b, q) }
+}
+lemma through(n ∈ Nat, k ∈ 1.., q ∈ 1..) where left(n, k) == 0 && left(k, q) == 0 ensure left(n, q) == 0
+{
+    if n >= k { assert less(n, k); assert through(n - k, k, q); assert sum(n - k, k, q) }
+}
+// and from one multiple of p to the next there is none
+lemma between(m ∈ Nat, p ∈ 1..) where left(m, p) == 0 ensure ∀ i ∈ m..m + p - 1 : left(i, p) == i - m
+{
+    if m >= p { assert less(m, p); assert between(m - p, p) }
+}
+
+// clean is 1 or 0; once 0 it stays 0; and where it is 1, nothing in 2..k divides n
+lemma bit(n ∈ Nat, k ∈ Nat) ensure clean(n, k) == 0 || clean(n, k) == 1 { if k >= 2 { assert bit(n, k - 1) } }
+lemma falls(n ∈ Nat, j ∈ Nat, k ∈ Nat) where j <= k && clean(n, j) == 0 ensure clean(n, k) == 0 { if k > j { assert falls(n, j, k - 1) } }
+lemma below(n ∈ Nat, k ∈ Nat, q ∈ 2..) where clean(n, k) == 1 && q <= k ensure left(n, q) != 0 { if q < k { assert below(n, k - 1, q) } }
+
+// A NUMBER ALREADY STRUCK HAS NOTHING LEFT TO STRIKE: what divides p divides every multiple of p
+lemma passes(i ∈ Nat, p ∈ 1.., k ∈ Nat) where left(i, p) == 0 && clean(p, k) == 0 ensure clean(i, k) == 0
+{
+    if k >= 2 { if left(p, k) == 0 { assert through(i, p, k) } else { assert passes(i, p, k - 1) } }
+}
+lemma already(n ∈ Nat, p ∈ 2..) where clean(p, p - 1) == 0 ensure ∀ i ∈ p..n : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
+{
+    if n >= p { assert already(n - 1, p); if left(n, p) == 0 { assert passes(n, p, p - 1) } }
+}
+
+// THE OTHER FACTOR: where k divides n, n is q times k, q = many(n, k), and q divides n too
+lemma other(n ∈ 1.., k ∈ 1..) where left(n, k) == 0 ensure many(n, k) >= 1 && left(n, many(n, k)) == 0
+{
+    assert whole(n, k)
+    assert many(n, k) >= 1
+    assert times(k, many(n, k))
+}
+// it is above 1 where n is above k, and below p where n is below p times p and k is not
+lemma pos(a ∈ Nat, b ∈ Nat) ensure a * b >= 0 { if a > 0 { assert pos(a - 1, b) } }
+lemma least(q ∈ 1.., k ∈ Nat) where q * k > k ensure q >= 2 { if q < 2 { assert pos(1 - q, k) } }
+lemma most(q ∈ 1.., k ∈ Nat, p ∈ Nat) where q * k < p * p && k >= p ensure q < p { if q >= p { assert pos(q - p, k); assert pos(p, k - p) } }
+lemma small(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && k < i && p <= k && left(i, k) == 0 ensure clean(i, p - 1) == 0
+{
+    if clean(i, p - 1) == 1 {
+        assert other(i, k)
+        assert whole(i, k)
+        assert least(many(i, k), k)
+        assert most(many(i, k), k, p)
+        assert below(i, p - 1, many(i, k))
+    } else { assert bit(i, p - 1) }
+}
+
+// WHERE STRIKING STARTS: a multiple of p below p times p is gone already
+lemma before(p ∈ 2.., n ∈ Nat) where n <= p * p ensure ∀ i ∈ p + 1..n - 1 : left(i, p) == 0 ⇒ clean(i, p - 1) == 0
+{
+    if n > p + 1 { assert before(p, n - 1); if left(n - 1, p) == 0 { assert small(n - 1, p, p) } }
+}
+// WHERE IT STOPS: what is left at p, and is below p times p, is prime
+lemma stays(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && p - 1 <= k && k < i ensure clean(i, k) == clean(i, p - 1)
+{
+    if k >= p {
+        assert stays(i, p, k - 1)
+        if left(i, k) == 0 { assert small(i, p, k) }
+    }
+}
+lemma after(p ∈ 2.., n ∈ Nat) where n <= p * p ensure ∀ i ∈ p..n - 1 : clean(i, i - 1) == clean(i, p - 1)
+{
+    if n > p { assert after(p, n - 1); assert stays(n - 1, p, n - 2) }
+}
+
+// t[i] is 1 where i is prime
+fn sieve(n ∈ 2..10000000) (t ∈ Array(0..1)) ensure len(t) == n && (∀ i ∈ 2..n - 1 : t[i] == clean(i, i - 1))
+{
+    var t := array { 1 : _ ∈ 0..n - 1 }
+    loop p = 2
+        invariant 2 <= p && p <= n && len(t) == n &&
+            (∀ i ∈ 2..p - 1 : t[i] == clean(i, i - 1)) && (∀ i ∈ p..n - 1 : t[i] == clean(i, p - 1))
+    {
+        p * p >= n -> { assert after(p, n); t }
+        t[p] == 0 -> { assert already(n, p); again(p + 1) }
+        else -> {
+            assert before(p, p * p)
+            assert times(p, p)
+            assert pos(p - 2, p)
+            loop m = p * p
+                invariant p * p <= m && len(t) == n && left(m, p) == 0 && (∀ i ∈ 2..p : t[i] == clean(i, i - 1)) &&
+                    (∀ i ∈ p + 1..n - 1 : i < m ⇒ t[i] == clean(i, p)) && (∀ i ∈ m..n - 1 : t[i] == clean(i, p - 1))
+            {
+                m >= n -> ()
+                else -> { assert between(m, p); t[m] := 0; again(m + p) }
+            }
+            again(p + 1)
+        }
+    }
+}
+
+export fn main() () {
+    t = sieve(100)
+    ignore(io.print_line(loop i = 2, s = "" { i >= len(t) -> s; else -> again(i + 1, if t[i] == 1 { s ++ (if i == 2 { "" } else { " " }) ++ decimal(i) } else { s }) }))
+    u = sieve(1000000)
+    ignore(io.print_int(loop i = 2, c = 0 { i >= len(u) -> c; else -> again(i + 1, c + u[i]) }))
+}

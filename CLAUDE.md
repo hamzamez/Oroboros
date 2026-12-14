@@ -123,7 +123,7 @@ worked out once, thrown away, and worked out again or guessed elsewhere.
 
 1. **What is known is carried** ([carried-research.md](docs/carried-research.md), [ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)), by its §5's steps, each with what ends it. Built: **the law as tests** (`cmd/gen/law_test.go`: a change that keeps the meaning keeps the verdict and how a value is held), what proofs take as known is run
    (`ir/factrun_test.go`); **a fit is a claim**, asked of the prover where the intervals fail, and a library's facts go with its copy (`ir/fit.go`); **it is owed where a value is read**, +, − and · the ring's (`ir/ring.go`); one value under its names (`ir/names.go`); a claim lost is heard. In order, then:
-   - **the prover's core**: `ir/known` is built, a fact that cannot be made without its place ([known](gauntlet/results/known-2026-12-14.md)). Left: an instance as an application, the intervals' facts by it, and 50,000 false claims, half of them proven ones changed;
+   - **the prover's core**: `ir/known` is built, a fact that cannot be made without its place ([known](gauntlet/results/known-2026-12-14.md)). Left: an instance as an application, the intervals' facts by it, and 50,000 false claims in a night ([claims](gauntlet/results/claims-2026-12-14.md));
    - **the evidence in the IR's text**, read by a checker beside the passes;
    - the rest of the table of representations (the double word as ℤ/2¹²⁸ first) and the one set of ownership rules, by the numbers fixed there.
 2. **The digits of π on windows**, 2.4 times Go by hand ([pidigits](gauntlet/results/pidigits-2026-12-13.md)).
@@ -158,7 +158,7 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,110 of the 3,041 names of 88 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), and random claims that are false,
-  which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
+  which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
 - **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 25.3 : 1 in the latest. The largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
 
 ## The compiler

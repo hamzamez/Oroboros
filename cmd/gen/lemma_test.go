@@ -1,6 +1,10 @@
 package main
 
 import (
+	"crypto/sha256"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -16,6 +20,10 @@ type logicCase struct{ what, src, want string }
 
 func logicGen(t *testing.T, src string) error {
 	_, err := surfaceGen(t, "go", map[string]string{"p.oro": src + "\n"})
+	if d := os.Getenv("ORO_HARVEST"); d != "" && err == nil { // the proven ones, for ir/testdata/claims.txt (changed_test.go)
+		h := sha256.Sum256([]byte(src))
+		_ = os.WriteFile(filepath.Join(d, fmt.Sprintf("%x.oro", h[:8])), []byte(src+"\n"), 0o644)
+	}
 	return err
 }
 

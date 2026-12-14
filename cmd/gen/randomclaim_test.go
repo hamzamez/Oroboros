@@ -45,9 +45,10 @@ func TestNoFalseClaimIsProven(t *testing.T) {
 	}
 	_, asked := accepted(t, from, n, true)
 	_, ofArms := acceptedOf(t, randclaim.Arm, from, n/2, true)
-	t.Logf("%d false claims, and %d of either arm of a choice, from seed %d", asked, ofArms, from)
-	if asked < int(n)/2 || ofArms < int(n)/4 {
-		t.Errorf("only %d of %d programs state a false claim, and %d of %d", asked, n, ofArms, n/2)
+	_, ofGiven := acceptedOf(t, randclaim.Given, from, n/2, true)
+	t.Logf("%d false claims, %d of either arm of a choice and %d of a function that is given, from seed %d", asked, ofArms, ofGiven, from)
+	if asked < int(n)/2 || ofArms < int(n)/4 || ofGiven < int(n)/4 {
+		t.Errorf("only %d of %d programs state a false claim, and %d and %d of %d", asked, n, ofArms, ofGiven, n/2)
 	}
 }
 

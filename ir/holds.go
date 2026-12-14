@@ -105,12 +105,17 @@ func (a *intervals) comesTo(r *Region, from, to int) bool {
 
 // ends is whether s always comes to its end: a loop proven to, and a host's pure function. ARITHMETIC ALWAYS DOES, under -checked too: a fact is of the run over ℤ, where no operation traps, and the run on the target is that one up to its first trap, so each value it makes is the other's. The intervals take nothing from a trap, which is what it rests on.
 // An exit or a back edge inside s leaves a loop that is in it.
+//
+// A CLAIM NOT YET PROVEN MAY BE WHERE THE RUN ENDS, so nothing past it is known before it. A loop's invariant is claimed on entry and then assumed at its head, and what the head assumed of a value from before the loop proved the claim: `i == n`, i from 0 and n in 0..1000, made n 0 and itself true, and a table of five was read at n
+// (claims-2026-12-14). Once the claims are proven they are out of the function, and what their assumptions say holds from where the values are made.
 func (a *intervals) ends(s *Stmt) bool {
 	if PlantEveryStatementEnds {
 		return true
 	}
 	switch {
 	case s.Op == OLoop && !a.halts[s]:
+		return false
+	case s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && !PlantClaimEnds:
 		return false
 	case s.Op == OCall:
 		p, ok := a.tg.Prims[s.Name]
@@ -130,6 +135,9 @@ func (a *intervals) regionEnds(r *Region) bool {
 	}
 	return a.comesTo(r, 0, len(r.Stmts)) && a.regionEnds(r.Then) && a.regionEnds(r.Else)
 }
+
+// PlantClaimEnds lets what a claim is assumed for be known before the claim (TestAnInvariantIsNotItsOwnEntry).
+var PlantClaimEnds bool
 
 // PlantEveryStatementEnds keeps an assumption's narrowing of a value made before a loop that may not end (TestAnAssumptionHoldsWhereItIs).
 var PlantEveryStatementEnds bool

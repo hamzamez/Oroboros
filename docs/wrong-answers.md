@@ -140,6 +140,7 @@ integers' library were proven from.
 - **an assumption known outside its arm** fixed ([holds](../gauntlet/results/holds-2026-12-14.md)), **a wrong answer with no false claim**: `y = if p / 2 >= 500 { 1 } else { loop … invariant p / 2 < 500 … }; p * p * 4 + y` was made in a word for a p up to 2^40, since 2026-12-07; and with it false claims, 13 of 9,000 drawn at random.
   What a table of the arm not taken holds was known outside it too.
 - **a comparator's laws proven from themselves** fixed ([laws](../gauntlet/results/laws-2026-12-14.md)): a body that promised of any function given it that it is an order was believed, and called with `fn(u, v) { 7 }`, since 2026-12-05; found by listing every place the prover makes a fact.
+- **an invariant proven on entry by what it is assumed for** fixed ([claims](../gauntlet/results/claims-2026-12-14.md)): `loop i = 0 invariant i == n` of any n was accepted, and then `t[n]` of a table of five, unchecked, since 2026-12-06; found by changing one relation of a proven program.
 - **a value given twice by one jump freed twice** fixed ([law](../gauntlet/results/law-2026-12-14.md), [ADR 0240](decisions/0240-a-value-given-and-kept-is-copied.md)): on windows `again(i + 1, b4, b3, b4, b1)` over integers of any size printed its answers and died of a corrupt heap, since
 2026-12-07; found by the first run there of the random programs of big integers. A value used after a loop or a choice had taken it was never freed.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,

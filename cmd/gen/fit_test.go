@@ -236,6 +236,21 @@ func TestAnAssumptionHoldsWhereItIs(t *testing.T) {
 	logicPlanted(t, &ir.PlantAssumptionStays, "past the arm, with it known everywhere", src("p < 0"), "")
 }
 
+// AN INVARIANT IS NOT ITS OWN ENTRY (ir/holds.go, ends): assumed at the head, `i == n` made an n of 0..1000 the 0 that i begins at, and so was proven on entry, and t[n] read past a table of five. Found by changing one relation of a proven program (claims-2026-12-14).
+func TestAnInvariantIsNotItsOwnEntry(t *testing.T) {
+	src := func(inv, after string) string {
+		return "export fn f(n ∈ 0..1000, t ∈ Array(0..9)) (Int) where len(t) == 5 { x = loop i = 0 invariant " + inv + " { i >= n -> i; else -> again(i + 1) }; " + after + " }"
+	}
+	const entry = "a loop's invariant does not hold on entry"
+	logicAsk(t, []logicCase{
+		{"that its end is its start", src("i == n", "x"), entry},
+		{"by a term of it", src("i == n / 2", "x"), entry},
+		{"and what is read by it", src("i == n", "t[n] + x"), entry},
+		{"one that holds", src("i <= n", "assert x == n; x"), ""},
+	})
+	logicPlanted(t, &ir.PlantClaimEnds, "with what it assumes known before it is claimed", src("i == n", "t[n] + x"), "")
+}
+
 // AN `Int` RESULT BETWEEN THE TWO WORDS IS AN INTEGER as one past both is (ir/exact.go, ir/big.go): refused on windows where an operation made it, and on every target where a loop did.
 func TestAnIntResultBetweenTheWords(t *testing.T) {
 	const op, loop = "export fn f(a ∈ 0..2^63-1, c ∈ 1..2^40) (Int) { a + c }", "export fn f(a ∈ 0..2^63-1, n ∈ 0..9) (Int) { loop i = 0, s = a { i >= n -> s; else -> again(i + 1, (s + a) mod 2^64) } }"

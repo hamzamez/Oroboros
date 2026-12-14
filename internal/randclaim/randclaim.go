@@ -419,3 +419,134 @@ func arm(seed int64, claims bool) (src, at string) {
 	}
 	return "", ""
 }
+
+// law is something said of a function c of two values of 0..9, for all of them.
+type law struct {
+	text string
+	of   func(c func(x, y int) int) bool
+}
+
+func everyPair(f func(x, y int) bool) bool {
+	for x := 0; x < 10; x++ {
+		for y := 0; y < 10; y++ {
+			if !f(x, y) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+var laws = []law{
+	{"(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) == -c(y, x))", func(c func(x, y int) int) bool { return everyPair(func(x, y int) bool { return c(x, y) == -c(y, x) }) }},
+	{"(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) <= 0 ⇒ c(y, x) >= 0)", func(c func(x, y int) int) bool {
+		return everyPair(func(x, y int) bool { return c(x, y) > 0 || c(y, x) >= 0 })
+	}},
+	{"(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) >= 0 ⇒ c(y, x) <= 0)", func(c func(x, y int) int) bool {
+		return everyPair(func(x, y int) bool { return c(x, y) < 0 || c(y, x) <= 0 })
+	}},
+	{"(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : c(x, y) <= 0 || c(y, x) <= 0)", func(c func(x, y int) int) bool {
+		return everyPair(func(x, y int) bool { return c(x, y) <= 0 || c(y, x) <= 0 })
+	}},
+	{"(∀ x ∈ 0..9 : c(x, x) == 0)", func(c func(x, y int) int) bool { return everyPair(func(x, _ int) bool { return c(x, x) == 0 }) }},
+	{"(∀ x ∈ 0..9 : ∀ y ∈ 0..9 : ∀ z ∈ 0..9 : c(x, y) <= 0 && c(y, z) <= 0 ⇒ c(x, z) <= 0)", func(c func(x, y int) int) bool {
+		return everyPair(func(x, y int) bool {
+			for z := 0; z < 10; z++ {
+				if c(x, y) <= 0 && c(y, z) <= 0 && c(x, z) > 0 {
+					return false
+				}
+			}
+			return true
+		})
+	}},
+}
+
+var given = []struct {
+	text string
+	of   func(u, v int) int
+}{
+	{"u - v", func(u, v int) int { return u - v }}, {"v - u", func(u, v int) int { return v - u }}, {"u - v + 1", func(u, v int) int { return u - v + 1 }}, {"7", func(u, v int) int { return 7 }},
+	{"0 - 7", func(u, v int) int { return -7 }}, {"0", func(u, v int) int { return 0 }}, {"u * v", func(u, v int) int { return u * v }}, {"u % 3 - v % 3", func(u, v int) int { return u%3 - v%3 }},
+	{"if u == 4 { 1 } else { u - v }", func(u, v int) int {
+		if u == 4 {
+			return 1
+		}
+		return u - v
+	}},
+}
+
+// Given is a false claim of a function that is given (laws-2026-12-14): a definition proven once, of every function its `where` admits, promises something of it, and is called with one the `where` is true of and the promise is not.
+func Given(seed int64) (src, at string) {
+	r := rand.New(rand.NewSource(seed))
+	g := &cgen{r: r}
+	f := given[r.Intn(len(given))]
+	where := ""
+	for _, k := range r.Perm(len(laws))[:r.Intn(4)] {
+		if laws[k].of(f.of) {
+			where += " && " + laws[k].text
+		}
+	}
+	type said struct {
+		text string
+		of   func(n, k int) bool
+	}
+	arg := func() (string, func(n, k int) int) {
+		switch c := r.Intn(10); r.Intn(4) {
+		case 0, 1:
+			return "n", func(n, _ int) int { return n }
+		case 2:
+			return "k", func(_, k int) int { return k }
+		default:
+			return strconv.Itoa(c), func(_, _ int) int { return c }
+		}
+	}
+	app := func() (string, func(n, k int) int) {
+		a, x := arg()
+		b, y := arg()
+		return "c(" + a + ", " + b + ")", func(n, k int) int { return f.of(x(n, k), y(n, k)) }
+	}
+	atom := func() said {
+		a, x := app()
+		o, c := g.rel(), r.Intn(3)-1
+		if r.Intn(3) == 0 {
+			b, y := app()
+			return said{a + " " + o + " " + b, func(n, k int) bool { return ccmp[o](x(n, k), y(n, k)) }}
+		}
+		return said{fmt.Sprintf("%s %s %d", a, o, c), func(n, k int) bool { return ccmp[o](x(n, k), c) }}
+	}
+	for q := 0; q < 60; q++ {
+		var all []said
+		for p, parts := 0, r.Intn(3)+1; p < parts; p++ {
+			if r.Intn(2) == 0 {
+				l := laws[r.Intn(len(laws))]
+				ok := l.of(f.of)
+				all = append(all, said{l.text, func(int, int) bool { return ok }})
+				continue
+			}
+			s := atom()
+			if r.Intn(2) == 0 {
+				a, b := s, atom()
+				if r.Intn(2) == 0 {
+					s = said{"(" + a.text + " || " + b.text + ")", func(n, k int) bool { return a.of(n, k) || b.of(n, k) }}
+				} else {
+					s = said{"(" + a.text + " ⇒ " + b.text + ")", func(n, k int) bool { return !a.of(n, k) || b.of(n, k) }}
+				}
+			}
+			all = append(all, s)
+		}
+		for n := 0; n < 10; n++ {
+			for k := 0; k < 10; k++ {
+				ok, text := true, ""
+				for _, s := range all {
+					ok = ok && s.of(n, k)
+					text += " && " + s.text
+				}
+				if !ok {
+					return "fn g(c ∈ fn(u ∈ 0..9, v ∈ 0..9) (Int) pure, n ∈ 0..9, k ∈ 0..9) (r ∈ Int) where n >= 0" + where + " ensure r == n" + text +
+						" {\n    loop i = 0 invariant i <= n { i >= n -> i; else -> again(i + 1) }\n}\nexport fn f(n ∈ 0..9, k ∈ 0..9) (Int) { g(fn(u, v) { " + f.text + " }, n, k) }", fmt.Sprintf("n = %d, k = %d", n, k)
+				}
+			}
+		}
+	}
+	return "", ""
+}

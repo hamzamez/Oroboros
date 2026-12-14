@@ -302,6 +302,7 @@ func inlinePlan(tg *emit.Target, f *Func, plan map[*Stmt]string, fs []fact) (int
 				return
 			}
 			count++
+			c = c.whereShown(s, fs)
 			if s.Op == OCall || !s.Op.IsArith() {
 				blocks := blocks && !(s.Op == OCall && tg.IsBottom(s.Name)) // a call into ∅ ends its region, as itself
 				if blocks {

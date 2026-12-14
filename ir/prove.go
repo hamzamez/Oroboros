@@ -2809,6 +2809,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		if ProveHook != nil {
 			ProveHook(tg, f)
 		}
+		f.claimsToCalls(tg)
 		EraseClaims(f)
 		Prune(tg, f.Body, f.Params)
 		f.facts = nil
@@ -2929,6 +2930,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 		}
 		return knownSaid(fmt.Sprintf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0])), whole)
 	}
+	f.claimsToCalls(tg)
 	if ProveHook != nil {
 		ProveHook(tg, f)
 	}

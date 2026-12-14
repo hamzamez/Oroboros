@@ -790,6 +790,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			f.Types[x] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}
 	}
+	f.sayLengths(tg, fs)
 	return nil
 }
 

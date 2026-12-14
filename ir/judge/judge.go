@@ -24,7 +24,7 @@ func said(ty string) (r rng, isInt bool) {
 	if ty == "u64" {
 		return rng{lo: new(big.Int), hi: new(big.Int).SetUint64(1<<64 - 1)}, true
 	}
-	if lo, hi, ok := core.IntRangeBig(ty); ok {
+	if lo, hi, ok := core.RangeEnds(ty); ok { // an end may be none
 		return rng{lo: lo, hi: hi}, true
 	}
 	return rng{}, ty == "int"
@@ -270,30 +270,96 @@ type Owed struct {
 
 // Report is what reading a program comes to.
 type Report struct {
-	Said  int // the ranges it says
-	By    int // those their own statement gives
-	Owed  []Owed
-	Wrong []Owed // those that no number of what their statement gives is in
+	Said int // the ranges it says
+	By   int // those their own statement gives
+	// Assumed is how many assumptions it makes, which are believed
+	Assumed int
+	Owed    []Owed
+	Wrong   []Owed // those that no number of what their statement gives is in
 }
 
 type reader struct {
 	f    *ir.Func
 	call func(name string) Call
-	own  map[ir.V]rng   // what a statement gives of an `int` the text says no more of
-	long map[ir.V]rng   // a table's length, where a statement gives it
-	may  map[ir.V]truth // which of the two a truth value may be, where it is not both
-	max  *big.Int       // the longest table there is
-	out  *Report
+	// the program's functions, what each is found to give of its results' lengths, the regions a function ends in, and what is asked when all are read
+	prog  map[string]*ir.Func
+	gives map[*ir.Func][]rng
+	ends  map[*ir.Region]bool
+	after func(func())
+	own   map[ir.V]rng      // what a statement gives of an `int` the text says no more of
+	now   map[ir.V]rng      // what is assumed of a value, where the reading is
+	def   map[ir.V]*ir.Stmt // what makes a value
+	long  map[ir.V]rng      // a table's length, where a statement gives it
+	may   map[ir.V]truth    // which of the two a truth value may be, where it is not both
+	max   *big.Int          // the longest table there is
+	out   *Report
 }
 
 func (j *reader) at(v ir.V) rng {
 	r, _ := said(j.f.Types[v])
 	if r.all() {
 		if o, ok := j.own[v]; ok {
-			return o
+			r = o
 		}
 	}
+	if n, ok := j.now[v]; ok {
+		r = both(r, n)
+	}
 	return r
+}
+
+// both is what is in the one and the other.
+func both(a, b rng) rng {
+	return under(under(a, "ge", rng{lo: b.lo, none: b.none}), "le", rng{hi: b.hi, none: b.none})
+}
+
+var flip = map[string]string{"lt": "gt", "gt": "lt", "le": "ge", "ge": "le", "eq": "eq", "ne": "ne"}
+
+// assume takes truth value v as it is assumed to be, from here to the region's end: a comparison of what its values then are, and a conjunction's two. An assumption is an axiom of the text, a `where` owed at each call or a claim proven before; the judge counts them and proves none.
+func (j *reader) assume(v ir.V, undo *[]func()) {
+	s := j.def[v]
+	if s == nil {
+		return
+	}
+	learn := func(m map[ir.V]rng, x ir.V, r rng) {
+		was, had := m[x]
+		*undo = append(*undo, func() {
+			if delete(m, x); had {
+				m[x] = was
+			}
+		})
+		m[x] = r
+	}
+	if rel, is := rels[s.Op]; is {
+		a, b := s.Args[0], s.Args[1]
+		_, x := said(j.f.Types[a])
+		_, y := said(j.f.Types[b])
+		if !x || !y {
+			return
+		}
+		ra, rb := j.at(a), j.at(b)
+		for _, o := range []struct {
+			v   ir.V
+			was rng
+			rel string
+			by  rng
+		}{{a, ra, rel[0], rb}, {b, rb, flip[rel[0]], ra}} {
+			r := under(o.was, o.rel, o.by)
+			learn(j.now, o.v, r)
+			if d := j.def[o.v]; d != nil && d.Op == ir.OLen {
+				learn(j.long, d.Args[0], both(j.length(d.Args[0]), r))
+			}
+		}
+		return
+	}
+	if s.Op == ir.OIf && len(s.Sub) == 2 && len(s.Res) == 1 { // x && y is `if x { y } else { false }`
+		if e := s.Sub[1]; e.T == ir.TYield && len(e.Args) == 1 && j.maybe(e.Args[0]) == isFalse {
+			j.assume(s.Args[0], undo)
+			if t := s.Sub[0]; t.T == ir.TYield && len(t.Args) == 1 {
+				j.assume(t.Args[0], undo)
+			}
+		}
+	}
 }
 
 // asks asks v's range of what it was given.
@@ -310,6 +376,10 @@ func (j *reader) ask(what string, v ir.V, has rng, meets bool) {
 		}
 		return
 	}
+	j.tally(what, v, says, has)
+}
+
+func (j *reader) tally(what string, v ir.V, says, has rng) {
 	j.out.Said++
 	o := Owed{j.f.Name, what, v, says.String(), has.String()}
 	switch {
@@ -352,11 +422,30 @@ func (j *reader) comes(r *ir.Region, c ir.V, holds bool) bool {
 	return true
 }
 
+// length is a table's: what the text says where ways meet, what its statement gives where one makes it, and any there is.
 func (j *reader) length(v ir.V) rng {
 	if l, ok := j.long[v]; ok {
 		return l
 	}
+	if l, ok := j.f.Long[v]; ok {
+		return rng{lo: big.NewInt(l[0]), hi: big.NewInt(l[1])}
+	}
 	return rng{lo: new(big.Int), hi: j.max}
+}
+
+// asksLong asks the length the text says of table v of one it comes from.
+func (j *reader) asksLong(what string, v ir.V, has rng) {
+	l, ok := j.f.Long[v]
+	if !ok {
+		return
+	}
+	j.tally(what, v, rng{lo: big.NewInt(l[0]), hi: big.NewInt(l[1])}, has)
+}
+
+// flows asks of v what the text says it is, as it comes from x: an integer its range, a table its length.
+func (j *reader) flows(what string, v, x ir.V) {
+	j.ask(what, v, j.at(x), true)
+	j.asksLong(what+", how long", v, j.length(x))
 }
 
 // region reads r, inside loop s.
@@ -368,10 +457,34 @@ func (j *reader) region(r *ir.Region, s *ir.Stmt) {
 			j.long[p.V] = under(j.length(p.Of), p.Rel, j.at(p.Other))
 		}
 	}
+	var undo []func()
+	defer func() {
+		for i := len(undo) - 1; i >= 0; i-- {
+			undo[i]()
+		}
+	}()
 	for i := range r.Stmts {
-		j.stmt(&r.Stmts[i], s)
+		st := &r.Stmts[i]
+		for _, v := range st.Res {
+			j.def[v] = st
+		}
+		if st.Op == ir.OAssume {
+			j.out.Assumed++
+			j.assume(st.Args[0], &undo)
+			continue
+		}
+		j.stmt(st, s)
 	}
 	switch r.T {
+	case ir.TYield:
+		if s == nil && j.ends[r] {
+			g := j.gives[j.f]
+			for k, x := range r.Args {
+				if k < len(g) {
+					g[k] = hull(g[k], j.length(x))
+				}
+			}
+		}
 	case ir.TBranch:
 		for k, arm := range []*ir.Region{r.Then, r.Else} {
 			if j.comes(arm, r.Cond, k == 0) {
@@ -380,12 +493,12 @@ func (j *reader) region(r *ir.Region, s *ir.Stmt) {
 		}
 	case ir.TContinue:
 		for k, x := range r.Args {
-			j.ask("a loop's variable, going round", s.Sub[0].Params[k], j.at(x), true)
+			j.flows("a loop's variable, going round", s.Sub[0].Params[k], x)
 		}
 	case ir.TBreak:
 		for k, x := range r.Args {
 			if k < len(s.Res) {
-				j.ask("a loop's result", s.Res[k], j.at(x), true)
+				j.flows("a loop's result", s.Res[k], x)
 			}
 		}
 	}
@@ -396,7 +509,7 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 	switch s.Op {
 	case ir.OLoop:
 		for k, p := range s.Sub[0].Params {
-			j.ask("a loop's variable, coming in", p, arg(k), true)
+			j.flows("a loop's variable, coming in", p, s.Args[k])
 		}
 		j.region(s.Sub[0], s)
 		return
@@ -410,7 +523,7 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 			if r.T == ir.TYield {
 				for k, x := range r.Args {
 					if k < len(s.Res) {
-						j.ask("a choice's result", s.Res[k], j.at(x), true)
+						j.flows("a choice's result", s.Res[k], x)
 						some[k] |= j.maybe(x)
 					}
 				}
@@ -434,6 +547,8 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 			if s.Lit.IsTrue() {
 				j.may[s.Res[0]] = isTrue
 			}
+		} else if s.Lit.Kind == core.KStr {
+			j.long[s.Res[0]] = point(big.NewInt(int64(len(s.Lit.Str))))
 		} else if n, ok := core.EvalEndpoint(s.Lit); ok {
 			j.asks(what, s.Res[0], point(n))
 		}
@@ -443,6 +558,9 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 		j.asks(what, s.Res[0], gives(s.Op, arg(0), rng{}))
 	case ir.OIndex:
 		e, _ := said(element(j.f.Types[s.Args[0]]))
+		j.asks(what, s.Res[0], e)
+	case ir.OCellGet: // what a cell holds is of its type
+		e, _ := said(core.CellElem(j.f.Types[s.Args[0]]))
 		j.asks(what, s.Res[0], e)
 	case ir.OLen:
 		j.asks(what, s.Res[0], j.length(s.Args[0]))
@@ -462,11 +580,36 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 		j.long[s.Res[0]] = arg(0)
 	case ir.OArray:
 		j.long[s.Res[0]] = point(big.NewInt(int64(len(s.Args))))
-	case ir.OSet:
+	case ir.OSet, ir.OFreeze:
 		j.long[s.Res[0]] = j.length(s.Args[0])
+	case ir.ORestrict:
+		if len(s.Args) == 3 {
+			j.long[s.Res[0]] = both(add(arg(2), neg(arg(1))), rng{lo: new(big.Int)})
+		}
+	case ir.OGlobal:
+		if xs, ok := ir.GlobalInts(s); ok {
+			j.long[s.Res[0]] = point(big.NewInt(int64(len(xs))))
+		}
 	case ir.OThe:
 		j.asks(what, s.Res[0], arg(0))
 	case ir.OCall:
+		if g := j.prog[s.Name]; g != nil { // the program's own: its parameters are what it says of them where it is called
+			for k, p := range g.Params {
+				if k < len(s.Args) {
+					to := &reader{f: g, out: j.out}
+					if says, isInt := said(g.Types[p]); isInt && !says.all() {
+						to.tally("an argument", p, says, arg(k))
+					}
+					to.asksLong("an argument, how long", p, j.length(s.Args[k]))
+				}
+			}
+			for k, v := range s.Res {
+				if _, ok := j.f.Long[v]; ok {
+					from, g, k, v := *j, g, k, v
+					j.after(func() { from.asksLong("a call's result, how long", v, from.gives[g][k]) })
+				}
+			}
+		}
 		of := j.call(s.Name)
 		for k, v := range s.Res {
 			has := rng{}
@@ -493,6 +636,28 @@ func element(ty string) string {
 	return ""
 }
 
+// hull is the least range over two.
+func hull(a, b rng) rng {
+	if a.none {
+		return b
+	}
+	if b.none {
+		return a
+	}
+	out := rng{}
+	if a.lo != nil && b.lo != nil {
+		if out.lo = a.lo; b.lo.Cmp(a.lo) < 0 {
+			out.lo = b.lo
+		}
+	}
+	if a.hi != nil && b.hi != nil {
+		if out.hi = a.hi; b.hi.Cmp(a.hi) > 0 {
+			out.hi = b.hi
+		}
+	}
+	return out
+}
+
 // Call is what a target declares of an operation: its results' sets, or that its value is one of its arguments, as a store's is.
 type Call struct {
 	Results []string
@@ -503,18 +668,36 @@ type Call struct {
 // Read judges a program of IR_P. maxLen is the longest table its target holds, and call what it declares of each host operation.
 func Read(p *ir.Program, maxLen int64, call func(name string) Call) Report {
 	var out Report
-	own := map[string][]string{}
+	prog, gives := map[string]*ir.Func{}, map[*ir.Func][]rng{}
 	for _, f := range p.Funcs {
-		own[f.Name] = f.Results
+		prog[f.Name] = f
+		for range f.Results {
+			gives[f] = append(gives[f], rng{none: true})
+		}
 	}
+	var last []func() // what a call's result is said to be, asked when every function is read
 	for _, f := range p.Funcs {
-		j := &reader{f: f, own: map[ir.V]rng{}, long: map[ir.V]rng{}, may: map[ir.V]truth{}, max: big.NewInt(maxLen), out: &out, call: func(name string) Call {
-			if r, ok := own[name]; ok {
-				return Call{Results: r}
+		ends := map[*ir.Region]bool{}
+		var end func(r *ir.Region)
+		end = func(r *ir.Region) {
+			if r != nil {
+				ends[r] = true
+				end(r.Then)
+				end(r.Else)
 			}
-			return call(name)
-		}}
+		}
+		end(f.Body)
+		j := &reader{f: f, own: map[ir.V]rng{}, long: map[ir.V]rng{}, now: map[ir.V]rng{}, def: map[ir.V]*ir.Stmt{}, may: map[ir.V]truth{}, max: big.NewInt(maxLen), out: &out,
+			prog: prog, gives: gives, ends: ends, after: func(f func()) { last = append(last, f) }, call: func(name string) Call {
+				if f := prog[name]; f != nil {
+					return Call{Results: f.Results}
+				}
+				return call(name)
+			}}
 		j.region(f.Body, nil)
+	}
+	for _, ask := range last {
+		ask()
 	}
 	return out
 }

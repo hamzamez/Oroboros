@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 500 planted faults, registered so that a memo can key on the active ones.
+// 505 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -28,8 +28,10 @@ func init() {
 		"PlantAscriptionOpaque":             &PlantAscriptionOpaque,
 		"PlantAssumedDiffUnnegated":         &PlantAssumedDiffUnnegated,
 		"PlantAssumedOneAtATime":            &PlantAssumedOneAtATime,
+		"PlantAssumedUnshown":               &PlantAssumedUnshown,
 		"PlantAssumptionLeftEarly":          &PlantAssumptionLeftEarly,
 		"PlantAssumptionStays":              &PlantAssumptionStays,
+		"PlantAssumptionWeighs":             &PlantAssumptionWeighs,
 		"PlantBigNoInteger":                 &PlantBigNoInteger,
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
@@ -66,6 +68,7 @@ func init() {
 		"PlantClaimAtRunTime":               &PlantClaimAtRunTime,
 		"PlantClaimEnds":                    &PlantClaimEnds,
 		"PlantClaimErasedAtTheRung":         &PlantClaimErasedAtTheRung,
+		"PlantClaimForgotten":               &PlantClaimForgotten,
 		"PlantClaimLost":                    &PlantClaimLost,
 		"PlantClaimResultUndemanded":        &PlantClaimResultUndemanded,
 		"PlantClaimUnnamed":                 &PlantClaimUnnamed,
@@ -212,6 +215,7 @@ func init() {
 		"PlantLeavesByContinue":             &PlantLeavesByContinue,
 		"PlantLemmaNoThreshold":             &PlantLemmaNoThreshold,
 		"PlantLenCopiedFree":                &PlantLenCopiedFree,
+		"PlantLengthUnsaid":                 &PlantLengthUnsaid,
 		"PlantLentFactFromOperand":          &PlantLentFactFromOperand,
 		"PlantLentSuccessorStale":           &PlantLentSuccessorStale,
 		"PlantLibraryFactsLeft":             &PlantLibraryFactsLeft,
@@ -277,6 +281,7 @@ func init() {
 		"PlantOneOrientation":               &PlantOneOrientation,
 		"PlantOnePassByAnyWord":             &PlantOnePassByAnyWord,
 		"PlantOneVersion":                   &PlantOneVersion,
+		"PlantOpenSetUnassumed":             &PlantOpenSetUnassumed,
 		"PlantOperandPastTheWord":           &PlantOperandPastTheWord,
 		"PlantOutlineSlashDot":              &PlantOutlineSlashDot,
 		"PlantOverIgnored":                  &PlantOverIgnored,

@@ -157,7 +157,7 @@ func (c *checker) ir() result {
 }
 
 // mostOwed is how many ranges the corpus's texts say that no statement of them gives (ir/judge). It only falls, as the text comes to say the reason (carried-research step 6).
-const mostOwed = 16954
+const mostOwed = 10413
 
 func countEmittedN(outs []outcome) int {
 	n := 0

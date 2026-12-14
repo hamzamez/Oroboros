@@ -127,6 +127,22 @@ func funcLines(f *Func) []string {
 	if f.Internal {
 		head += " (internal)"
 	}
+	if len(f.Long) > 0 {
+		var vs []V
+		for v := range f.Long {
+			if int(v) < len(pr.num) && pr.num[v] >= 0 {
+				vs = append(vs, v)
+			}
+		}
+		sort.Slice(vs, func(i, j int) bool { return pr.num[vs[i]] < pr.num[vs[j]] }) // by the numbers the text has, which are the reader's
+		if len(vs) > 0 {
+			head += " (long"
+			for _, v := range vs {
+				head += fmt.Sprintf(" (%s %d %d)", pr.v(v), f.Long[v][0], f.Long[v][1])
+			}
+			head += ")"
+		}
+	}
 	return wrap(head, pr.region(f.Body))
 }
 
@@ -464,6 +480,15 @@ func Canonicalize(f *Func) {
 			}
 		}
 		f.keyStride = ks
+	}
+	if f.Long != nil {
+		long := map[V][2]int64{}
+		for v, l := range f.Long {
+			if v >= 0 && int(v) < len(pr.num) && pr.num[v] >= 0 {
+				long[V(pr.num[v])] = l
+			}
+		}
+		f.Long = long
 	}
 	if f.origin != nil {
 		origin := make([]V, pr.n)

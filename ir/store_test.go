@@ -95,8 +95,8 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// Unrun is not stored: it marks a lemma's proof, which is no instance, so it is false of every one, read back too
 	// claims neither, an instance's being decided before it is stored; nor assumes, a copied step's, which is made in each process
 	// numTables neither: no instance of the numerals' theory or of a realization holds a table of numerals
-	if n := reflect.TypeOf(Func{}).NumField(); n != 26 {
-		t.Errorf("Func has %d fields where the store was written for 26: store the new one (store.go) or say why not", n)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 27 {
+		t.Errorf("Func has %d fields where the store was written for 27: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

@@ -10,6 +10,7 @@ package ir
 
 import (
 	"fmt"
+	"math/big"
 	"sort"
 
 	"oroboros/core"
@@ -238,6 +239,8 @@ type Stmt struct {
 	// Digit marks a remainder whose quotient, which nothing computes, the prover says is a natural of the word (fit.go): the one
 	// condition of a host's division of two words by one. Evidence, and written: `(rem digit %x %d)`, which W14 reads (spec §4.4).
 	Digit bool
+	// Shown is what claims proven before a call the target realizes by a term say of its arguments, each between two numbers, kept when the claims go (assumed.go). In memory only.
+	Shown []Shown
 	// Claim is an ORequire's formula over its operands (prop.go), where it is not one truth value: the evaluator's claims. In memory only,
 	// and gone once decided.
 	Claim *Claim
@@ -294,6 +297,12 @@ var termNames = [...]string{TYield: "yield", TBreak: "break", TContinue: "contin
 	TUnreachable: "unreachable"}
 
 func (t Term) String() string { return termNames[t] }
+
+// Shown is that a call's argument Arg is between Lo and Hi, either nil where nothing is said.
+type Shown struct {
+	Arg    int
+	Lo, Hi *big.Int
+}
 
 // Pi is a π-parameter (spec §6): V is Of renamed on this arm, where
 // `Of Rel Other` holds, or `(len Of) Rel Other` when Len.
@@ -375,6 +384,8 @@ type Func struct {
 	// function the evaluator's entries call, an outlined block, named by its text, which another library may hold too
 	// (llvm.FileOf's inner). In the text as `(internal)`, since the printer reads it (ADR 0038).
 	Internal bool
+	// Long is the range of a table's length where no one statement gives it, as the text says it (long.go)
+	Long map[V][2]int64
 	// final says f is IR_P, taken there with its facts (Final): ToP leaves it as it is. In memory only.
 	final bool
 	// same says a parameter is another renamed at every call (Outline), as a π is its source: the verifier reads them as one. In memory only.

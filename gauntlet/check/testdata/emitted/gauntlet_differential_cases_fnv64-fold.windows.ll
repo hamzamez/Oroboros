@@ -8,7 +8,7 @@ entry:
   %.s8 = alloca i64
   %.s9 = alloca i64
   %.s25 = alloca i64
-  %.s31 = alloca i64
+  %.s32 = alloca i64
   %v4 = or i64 14695, 0
   %v5 = or i64 1000000000000000, 0
   %v6 = mul i64 %v4, %v5
@@ -43,23 +43,24 @@ entry:
   br label %.exit7
 .exit7:
   %v10 = load i64, ptr %.s25
-  %v37 = icmp samesign sle i64 32, 63
-  br i1 %v37, label %.then27, label %.else28
-.then27:
-  %v40 = lshr i64 %v10, 32
-  store i64 %v40, ptr %.s31
-  br label %.join29
-.else28:
-  %v43 = or i64 0, 0
-  store i64 %v43, ptr %.s31
-  br label %.join29
-.join29:
-  %v38 = load i64, ptr %.s31
-  %v44 = or i64 %v38, 0
-  %v46 = or i64 %v10, 0
-  %v47 = and i64 %v46, 4294967295
-  %v48 = xor i64 %v44, %v47
-  ret i64 %v48
+  %v37 = icmp samesign sge i64 32, 0
+  %v39 = icmp samesign sle i64 32, 63
+  br i1 %v39, label %.then28, label %.else29
+.then28:
+  %v42 = lshr i64 %v10, 32
+  store i64 %v42, ptr %.s32
+  br label %.join30
+.else29:
+  %v45 = or i64 0, 0
+  store i64 %v45, ptr %.s32
+  br label %.join30
+.join30:
+  %v40 = load i64, ptr %.s32
+  %v46 = or i64 %v40, 0
+  %v48 = or i64 %v10, 0
+  %v49 = and i64 %v48, 4294967295
+  %v50 = xor i64 %v46, %v49
+  ret i64 %v50
 }
 
 attributes #0 = { nounwind "no-builtins" }

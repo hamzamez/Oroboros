@@ -8,7 +8,7 @@ entry:
   %.s5 = alloca i64
   %.s6 = alloca i64
   %.s12 = alloca i64
-  %.s18 = alloca i64
+  %.s19 = alloca i64
   %v2 = add nuw nsw i64 %v0, 1
   %v4 = or i64 %v2, 0
   store i64 0, ptr %.s5
@@ -21,7 +21,7 @@ entry:
   br i1 %v9, label %.then8, label %.else9
 .then8:
   %v12 = add nuw nsw i64 %v6, 1
-  %v13 = call i64 @"mix~4af004a346"(i64 %v7, i64 %v6)
+  %v13 = call i64 @"mix~c4cb708a33"(i64 %v7, i64 %v6)
   store i64 %v12, ptr %.s5
   store i64 %v13, ptr %.s6
   br label %.head3
@@ -30,30 +30,31 @@ entry:
   br label %.exit4
 .exit4:
   %v5 = load i64, ptr %.s12
-  %v17 = icmp samesign sle i64 32, 63
-  br i1 %v17, label %.then14, label %.else15
-.then14:
-  %v20 = lshr i64 %v5, 32
-  store i64 %v20, ptr %.s18
-  br label %.join16
-.else15:
-  %v23 = or i64 0, 0
-  store i64 %v23, ptr %.s18
-  br label %.join16
-.join16:
-  %v18 = load i64, ptr %.s18
-  %v24 = or i64 %v18, 0
-  %v26 = or i64 %v5, 0
-  %v27 = and i64 %v26, 4294967295
-  %v28 = xor i64 %v24, %v27
-  ret i64 %v28
+  %v17 = icmp samesign sge i64 32, 0
+  %v19 = icmp samesign sle i64 32, 63
+  br i1 %v19, label %.then15, label %.else16
+.then15:
+  %v22 = lshr i64 %v5, 32
+  store i64 %v22, ptr %.s19
+  br label %.join17
+.else16:
+  %v25 = or i64 0, 0
+  store i64 %v25, ptr %.s19
+  br label %.join17
+.join17:
+  %v20 = load i64, ptr %.s19
+  %v26 = or i64 %v20, 0
+  %v28 = or i64 %v5, 0
+  %v29 = and i64 %v28, 4294967295
+  %v30 = xor i64 %v26, %v29
+  ret i64 %v30
 }
 
-define internal i64 @"mix~4af004a346"(i64 %v0, i64 range(i64 0, 4) %v1) #0 {
+define internal i64 @"mix~c4cb708a33"(i64 %v0, i64 range(i64 0, 4) %v1) #0 {
 entry:
-  %.s36 = alloca i64
-  %.s46 = alloca i64
-  %.s68 = alloca i64
+  %.s37 = alloca i64
+  %.s48 = alloca i64
+  %.s71 = alloca i64
   %v3 = or i64 %v0, 0
   %v4 = mul i64 %v3, -7046029254386353131
   %v5 = add i64 %v4, %v1
@@ -84,64 +85,67 @@ entry:
   %v34 = or i64 %v12, 0
   %v35 = or i64 %v33, %v34
   %v37 = and i64 %v35, 1085102592571150095
-  %v40 = icmp samesign sle i64 7, 63
-  br i1 %v40, label %.then32, label %.else33
-.then32:
-  %v43 = lshr i64 %v24, 7
-  store i64 %v43, ptr %.s36
-  br label %.join34
-.else33:
-  %v46 = or i64 0, 0
-  store i64 %v46, ptr %.s36
-  br label %.join34
-.join34:
-  %v41 = load i64, ptr %.s36
-  %v47 = or i64 %v41, 0
-  %v48 = or i64 %v24, 0
-  %v49 = xor i64 %v48, %v47
-  %v52 = icmp samesign sle i64 33, 63
-  br i1 %v52, label %.then42, label %.else43
-.then42:
-  %v55 = lshr i64 %v24, 33
-  store i64 %v55, ptr %.s46
-  br label %.join44
-.else43:
-  %v58 = or i64 0, 0
-  store i64 %v58, ptr %.s46
-  br label %.join44
-.join44:
-  %v53 = load i64, ptr %.s46
-  %v59 = or i64 %v53, 0
-  %v60 = xor i64 %v49, %v59
-  %v61 = or i64 %v28, 0
-  %v62 = xor i64 %v60, %v61
-  %v64 = or i64 1024, 0
-  %v65 = udiv i64 %v24, %v64
-  %v66 = or i64 %v65, 0
-  %v68 = and i64 %v66, 65535
-  %v69 = xor i64 %v62, %v68
-  %v71 = or i64 %v24, 0
-  %v72 = and i64 %v71, 65535
-  %v73 = xor i64 %v69, %v72
-  %v74 = or i64 %v32, 0
-  %v75 = xor i64 %v73, %v74
-  %v76 = xor i64 %v75, %v37
-  %v79 = icmp samesign sle i64 63, 63
-  br i1 %v79, label %.then64, label %.else65
-.then64:
-  %v82 = lshr i64 %v20, 63
-  store i64 %v82, ptr %.s68
-  br label %.join66
-.else65:
-  %v85 = or i64 0, 0
-  store i64 %v85, ptr %.s68
-  br label %.join66
-.join66:
-  %v80 = load i64, ptr %.s68
-  %v86 = or i64 %v80, 0
-  %v87 = xor i64 %v76, %v86
-  %v88 = or i64 %v87, 0
-  ret i64 %v88
+  %v40 = icmp samesign sge i64 7, 0
+  %v42 = icmp samesign sle i64 7, 63
+  br i1 %v42, label %.then33, label %.else34
+.then33:
+  %v45 = lshr i64 %v24, 7
+  store i64 %v45, ptr %.s37
+  br label %.join35
+.else34:
+  %v48 = or i64 0, 0
+  store i64 %v48, ptr %.s37
+  br label %.join35
+.join35:
+  %v43 = load i64, ptr %.s37
+  %v49 = or i64 %v43, 0
+  %v50 = or i64 %v24, 0
+  %v51 = xor i64 %v50, %v49
+  %v54 = icmp samesign sge i64 33, 0
+  %v56 = icmp samesign sle i64 33, 63
+  br i1 %v56, label %.then44, label %.else45
+.then44:
+  %v59 = lshr i64 %v24, 33
+  store i64 %v59, ptr %.s48
+  br label %.join46
+.else45:
+  %v62 = or i64 0, 0
+  store i64 %v62, ptr %.s48
+  br label %.join46
+.join46:
+  %v57 = load i64, ptr %.s48
+  %v63 = or i64 %v57, 0
+  %v64 = xor i64 %v51, %v63
+  %v65 = or i64 %v28, 0
+  %v66 = xor i64 %v64, %v65
+  %v68 = or i64 1024, 0
+  %v69 = udiv i64 %v24, %v68
+  %v70 = or i64 %v69, 0
+  %v72 = and i64 %v70, 65535
+  %v73 = xor i64 %v66, %v72
+  %v75 = or i64 %v24, 0
+  %v76 = and i64 %v75, 65535
+  %v77 = xor i64 %v73, %v76
+  %v78 = or i64 %v32, 0
+  %v79 = xor i64 %v77, %v78
+  %v80 = xor i64 %v79, %v37
+  %v83 = icmp samesign sge i64 63, 0
+  %v85 = icmp samesign sle i64 63, 63
+  br i1 %v85, label %.then67, label %.else68
+.then67:
+  %v88 = lshr i64 %v20, 63
+  store i64 %v88, ptr %.s71
+  br label %.join69
+.else68:
+  %v91 = or i64 0, 0
+  store i64 %v91, ptr %.s71
+  br label %.join69
+.join69:
+  %v86 = load i64, ptr %.s71
+  %v92 = or i64 %v86, 0
+  %v93 = xor i64 %v80, %v92
+  %v94 = or i64 %v93, 0
+  ret i64 %v94
 }
 
 attributes #0 = { nounwind "no-builtins" }

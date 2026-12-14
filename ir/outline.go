@@ -263,23 +263,68 @@ func markedIn(r *Region) bool {
 	return marked(r.Stmts) || markedIn(r.Then) || markedIn(r.Else)
 }
 
-// size is how many statements there are, their regions' included.
+// size is how many statements there are that make code, their regions' included. AN ASSUMPTION MAKES NONE, nor what is computed for it alone, its constant and its comparison: counted, what is known of a block made it larger, and a shift told that its count is not negative was outlined for it (evidence-2026-12-14). PlantAssumptionWeighs.
 func size(ss []Stmt) int {
-	n := len(ss)
-	for _, s := range ss {
-		for _, sub := range s.Sub {
-			n += regionSize(sub)
+	uses, ghostOf := map[V]int{}, map[V]bool{} // who reads each, and whether an assumption does
+	var all []*Stmt
+	var read func(r *Region)
+	block := func(ss []Stmt) {
+		for i := range ss {
+			s := &ss[i]
+			all = append(all, s)
+			for _, a := range s.Args {
+				uses[a]++
+			}
+			for _, sub := range s.Sub {
+				read(sub)
+			}
+		}
+	}
+	read = func(r *Region) {
+		if r == nil {
+			return
+		}
+		for _, p := range r.Pis {
+			uses[p.Of]++
+			uses[p.Other]++
+		}
+		block(r.Stmts)
+		for _, a := range r.Args {
+			uses[a]++
+		}
+		if r.T == TBranch {
+			uses[r.Cond]++
+		}
+		read(r.Then)
+		read(r.Else)
+	}
+	block(ss)
+	n := len(all)
+	if PlantAssumptionWeighs {
+		return n
+	}
+	for i := len(all) - 1; i >= 0; i-- { // what reads a value is after what makes it
+		s := all[i]
+		for _, v := range s.Res {
+			if d := uses[v]; d != 0 {
+				s = nil // read by what makes code
+				break
+			}
+		}
+		if s == nil || s.Op != OAssume && (s.Op != OConst && !s.Op.IsCmp() || len(s.Res) != 1 || !ghostOf[s.Res[0]]) {
+			continue
+		}
+		n--
+		for _, a := range s.Args {
+			uses[a]--
+			ghostOf[a] = true
 		}
 	}
 	return n
 }
 
-func regionSize(r *Region) int {
-	if r == nil {
-		return 0
-	}
-	return size(r.Stmts) + regionSize(r.Then) + regionSize(r.Else)
-}
+// PlantAssumptionWeighs counts an assumption and what is computed for it as code (TestAnAssumptionWeighsNothing).
+var PlantAssumptionWeighs bool
 
 // guardedIn says the block chooses by a truth value made before it and not by a comparison, whose π-parameters only its making
 // justifies (W6): a parameter would hide it, so the block stays where it is.

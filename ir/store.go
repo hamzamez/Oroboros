@@ -32,6 +32,7 @@ type storedFunc struct {
 	Origin       []V
 	PredictedE   map[V]bool
 	ResultTok    []V
+	Long         map[V][2]int64
 	NonNil       []string // the maps that were non-nil, made again on reading
 }
 
@@ -59,7 +60,7 @@ func EncodeFunc(f *Func) ([]byte, error) {
 	s := storedFunc{Name: f.Name, Params: f.Params, ParamNames: f.ParamNames, Results: f.Results, Body: body, Types: f.Types,
 		Taken: f.taken, ExactDemand: f.exactDemand, KeyStride: f.keyStride, ExactResults: f.exactResults, Undecided: f.undecided,
 		Unstated: f.unstated, Callback: f.Callback, Internal: f.Internal, Final: f.final, Same: f.same, Origin: f.origin,
-		PredictedE: f.predictedE, ResultTok: f.ResultTok}
+		PredictedE: f.predictedE, ResultTok: f.ResultTok, Long: f.Long}
 	for name, nonNil := range map[string]bool{"exactDemand": f.exactDemand != nil, "keyStride": f.keyStride != nil,
 		"exactResults": f.exactResults != nil, "same": f.same != nil, "predictedE": f.predictedE != nil} {
 		if nonNil {
@@ -82,7 +83,7 @@ func DecodeFunc(b []byte) (*Func, error) {
 	f := &Func{Name: s.Name, Params: s.Params, ParamNames: s.ParamNames, Results: s.Results, Body: s.Body, Types: s.Types,
 		taken: s.Taken, exactDemand: s.ExactDemand, keyStride: s.KeyStride, exactResults: s.ExactResults, undecided: s.Undecided,
 		unstated: s.Unstated, Callback: s.Callback, Internal: s.Internal, final: s.Final, same: s.Same, origin: s.Origin,
-		predictedE: s.PredictedE, ResultTok: s.ResultTok}
+		predictedE: s.PredictedE, ResultTok: s.ResultTok, Long: s.Long}
 	if f.Body == nil {
 		f.Body = &Region{}
 	}

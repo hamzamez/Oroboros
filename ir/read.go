@@ -100,7 +100,13 @@ func (rd *reader) program(t *core.Term) (*Program, error) {
 }
 
 func (rd *reader) function(t *core.Term) (*Func, error) {
-	// a function its module keeps internal, `(internal)`, last before the body
+	// the lengths of tables no one statement gives, `(long (%N lo hi) …)`, last before the body (long.go)
+	var long []*core.Term
+	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "long" {
+		long = t.Kids[n-2].Kids[1:]
+		t = &core.Term{Kind: t.Kind, Kids: append(append([]*core.Term(nil), t.Kids[:n-2]...), t.Kids[n-1])}
+	}
+	// a function its module keeps internal, `(internal)`
 	internal := false
 	if n := len(t.Kids); n >= 6 && head(t.Kids[n-2]) == "internal" && len(t.Kids[n-2].Kids) == 1 {
 		internal = true
@@ -122,7 +128,7 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		t = &core.Term{Kind: t.Kind, Kids: append([]*core.Term{t.Kids[0], core.Name(t.Kids[1].Str)}, t.Kids[2:]...)}
 	}
 	if len(t.Kids) != 5 || t.Kids[1].Kind != core.KName || head(t.Kids[2]) != "params" || head(t.Kids[3]) != "results" {
-		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(final)] [(internal)] (region …))")
+		return nil, fmt.Errorf("(func NAME (params …) (results …) [(callback \"Q\")] [(final)] [(internal)] [(long …)] (region …))")
 	}
 	f := &Func{Name: t.Kids[1].Name, Callback: callback, Internal: internal, final: final}
 	rd.f = f
@@ -145,6 +151,19 @@ func (rd *reader) function(t *core.Term) (*Func, error) {
 		return nil, fmt.Errorf("%s: %w", f.Name, err)
 	}
 	f.Body = body
+	for _, l := range long {
+		if l.Kind != core.KApp || len(l.Kids) != 3 || l.Kids[1].Kind != core.KInt || l.Kids[2].Kind != core.KInt || l.Kids[1].Int < 0 || l.Kids[1].Int > l.Kids[2].Int {
+			return nil, fmt.Errorf("%s: %s is not a table's length, (%%N lo hi)", f.Name, l)
+		}
+		v, err := rd.value(l.Kids[0])
+		if err != nil {
+			return nil, err
+		}
+		if f.Long == nil {
+			f.Long = map[V][2]int64{}
+		}
+		f.Long[v] = [2]int64{l.Kids[1].Int, l.Kids[2].Int}
+	}
 	return f, nil
 }
 

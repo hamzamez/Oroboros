@@ -251,6 +251,26 @@ func TestAnInvariantIsNotItsOwnEntry(t *testing.T) {
 	logicPlanted(t, &ir.PlantClaimEnds, "with what it assumes known before it is claimed", src("i == n", "t[n] + x"), "")
 }
 
+// A SIZE IS NOT ITS ALLOCATOR'S TO SHOW: the program owes that it is no less than 0, and on windows the allocator's body, which assumes it, stands where the table is made (lengths-2026-12-14). The same of a map, whose capacity no one owes: an arm that tests it below 0 runs.
+func TestASizeIsNotItsAllocatorsToShow(t *testing.T) {
+	const src = "export fn f(n ∈ -5..5, k ∈ 0..4) (Int) { t = alloc(array { i * k : i ∈ 0..n - 1 }); len(t) }"
+	made := func(target string) error {
+		_, err := surfaceGen(t, target, map[string]string{"p.oro": src + "\n"})
+		return err
+	}
+	for _, target := range []string{"go", "windows"} {
+		if err := made(target); err == nil || !strings.Contains(err.Error(), "cannot be proven to have a size") {
+			t.Errorf("%s: a table of a size in -5..5: %v", target, err)
+		}
+	}
+	ir.PlantAssumedUnshown = true
+	err := made("windows")
+	ir.PlantAssumedUnshown = false
+	if err != nil {
+		t.Errorf("with the allocator's assumption put in unshown, it proves the size: %v", err)
+	}
+}
+
 // A WRAPPED OPERATION IS NOT ITS TERM (ir/names.go, isTerm): one product read mod 2^40, by its low word, and mod 890181671, whole. The first is in a word, and for the prover both were a · b, so the second was proven to be: a wrong answer of 2026-12-14 alone, found by random terms (modes-2026-12-14).
 func TestAWrappedOperationIsNotItsTerm(t *testing.T) {
 	const src = "export fn f(a ∈ 0..4294967295, b ∈ 0..1099511627776) (Int) { (a * b) mod 1099511627776 + (a * b) mod 890181671 }"

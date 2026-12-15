@@ -119,7 +119,3 @@ type CallbackArg struct {
 	// Kept says the host keeps the function past the call (core/kept.go).
 	Kept bool
 }
-
-// LendSuffix names a host operation's lending variant (emit/lend.go): the
-// operation with one more argument, the buffer its λ writes, lent to the call.
-const LendSuffix = "#lend"

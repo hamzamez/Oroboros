@@ -285,14 +285,6 @@ func libDirs(entry, extra string) []string {
 // irOut is -ir's file.
 var irOut string
 
-// firstLine is a message's first line: a definition's fallback reason, said once.
-func firstLine(s string) string {
-	if i := strings.IndexByte(s, '\n'); i >= 0 {
-		return s[:i]
-	}
-	return s
-}
-
 // lastCode is the code the last run emitted: what a test reads to see a
 // plant's effect where running cannot (a callback's convention, which user32
 // tolerates either way on i686).

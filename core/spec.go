@@ -16,12 +16,6 @@ import (
 // χ, THE CHARACTERISTIC FUNCTION, reads one in Bool: Bool ≅ {0, 1}, so `message(…)` in a claim is the linear fragment's
 // message(…) == 1, the symbol's set 0..1. A refusal shows it as it was written (Unspec).
 
-// Specs is what a target declares of the logic.
-type Specs interface {
-	// Spec says whether q is a spec with no body, and whether it is in Bool.
-	Spec(q string) (spec, boolean bool)
-}
-
 // PlantSpecComputed lets a spec stand in a computation (TestASpecIsTheLogics).
 var PlantSpecComputed bool
 

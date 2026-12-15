@@ -28,17 +28,6 @@ func readOne(t *testing.T, src string) string {
 	return ""
 }
 
-func mustFail(t *testing.T, src, want string) {
-	t.Helper()
-	_, err := Read(src)
-	if err == nil {
-		t.Fatalf("expected a refusal mentioning %q", want)
-	}
-	if !strings.Contains(err.Error(), want) {
-		t.Errorf("expected %q, got: %v", want, err)
-	}
-}
-
 // The desugaring, whole. A tag pattern becomes `=`, a name pattern becomes a
 // RENAME (not a `let`), a wildcard becomes nothing at all, and the clause list
 // becomes the `loop`'s clause list unchanged.

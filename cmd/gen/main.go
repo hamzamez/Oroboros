@@ -255,11 +255,6 @@ func checkPackage(backend string) error {
 	return nil
 }
 
-// writeIR is ir.WriteFile on -ir's file.
-func writeIR(tg *emit.Target, p *ir.Program, errs []string) {
-	_ = ir.WriteFile(irOut, tg, p, errs)
-}
-
 // libDirs is the search path: the entry file's own directory first, so a
 // program can keep its modules beside it, then whatever -path adds.
 func libDirs(entry, extra string) []string {
@@ -270,18 +265,6 @@ func libDirs(entry, extra string) []string {
 		}
 	}
 	return dirs
-}
-
-// allSigs is every signature the program declares. The fixed-limb rung's width
-// comes from the whole program rather than from one function, because reduction
-// inlines every non-exported call and `main` has no signature at all — see
-// emit/biglimb.go's LimbWidth.
-func allSigs(p *core.Program) []*core.Sig {
-	out := make([]*core.Sig, 0, len(p.Sigs))
-	for _, s := range p.Sigs {
-		out = append(out, s)
-	}
-	return out
 }
 
 // firstLine is a message's first line: a definition's fallback reason, said once.

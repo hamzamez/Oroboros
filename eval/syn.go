@@ -3,7 +3,6 @@
 package eval
 
 import (
-	"fmt"
 	"strings"
 	"sync/atomic"
 
@@ -507,8 +506,6 @@ func (r *reader) read(t *core.Term) Exp {
 	}
 	return App{j, f, xs, r.id()}
 }
-
-func show(t *core.Term) string { return fmt.Sprint(core.ShowTerm(t)) }
 
 // PlantLineUnread reads no term's line into the evaluator's nodes, so a refusal says none (TestARefusalSaysItsLine).
 var PlantLineUnread bool

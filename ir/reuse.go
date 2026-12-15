@@ -133,16 +133,6 @@ func fitOf(alloc string) string {
 	return "reuse-fit"
 }
 
-// regionOp reports an operation that answers a fresh region of (n, w), its
-// last two arguments: an allocation, or a reuse of a token for one.
-func regionOp(name string) bool {
-	switch name {
-	case "alloc", "alloc-raw", "reuse", "reuse-raw", "reuse-fit", "reuse-fit-raw":
-		return true
-	}
-	return false
-}
-
 // Reuse is the pass. It reports how many allocations take a token.
 func Reuse(tg *emit.Target, f *Func) int {
 	if !termRealized(tg, "reuse") || !termRealized(tg, "discard") {

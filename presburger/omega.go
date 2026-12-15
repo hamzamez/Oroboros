@@ -527,14 +527,6 @@ func sortedKeys(a, b map[string]int) []string {
 // ---- arithmetic, every step checked: an overflow is "unknown", never a
 // wrong answer ----
 
-func add(a, b int64) int64 {
-	c := a + b
-	if (c > a) != (b > 0) {
-		panic(errOverflow)
-	}
-	return c
-}
-
 // Overflowed reports whether a recovered panic is the checked arithmetic's
 // overflow, which a caller reads as "unknown", never as an answer.
 func Overflowed(e any) bool { return e == errOverflow }
@@ -548,16 +540,6 @@ func mul(a, b int64) int64 {
 		panic(errOverflow)
 	}
 	return c
-}
-
-func abs(a int64) int64 {
-	if a == math.MinInt64 {
-		panic(errOverflow)
-	}
-	if a < 0 {
-		return -a
-	}
-	return a
 }
 
 func gcd(a, b int64) int64 {

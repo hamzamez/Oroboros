@@ -75,8 +75,6 @@ func compilePath(t testing.TB, src, target string, opt Options) (*emit.Target, *
 	return c.Target, p, nil
 }
 
-func resolver(dirs []string) core.Resolver { return core.SearchPath(dirs) }
-
 // corpus is a spread of shapes: loops with π, a join point, tables built and
 // read, maps read and built, host calls with several results, big integers.
 var corpus = []struct{ src, target string }{

@@ -1914,26 +1914,6 @@ var bytesMistakes = map[string]func(m map[string]emit.Prim){
 	},
 }
 
-// conjuncts flattens a conjunction, (if a b false), into its conjuncts' texts.
-func conjuncts(t *core.Term) map[string]bool {
-	out := map[string]bool{}
-	var walk func(*core.Term)
-	walk = func(t *core.Term) {
-		if t == nil {
-			return
-		}
-		if t.Kind == core.KApp && len(t.Kids) == 4 && t.Kids[0].Kind == core.KName && t.Kids[0].Name == "if" &&
-			t.Kids[3].Kind == core.KBool && !t.Kids[3].IsTrue() {
-			walk(t.Kids[1])
-			walk(t.Kids[2])
-			return
-		}
-		out[t.String()] = true
-	}
-	walk(t)
-	return out
-}
-
 // mapTerm rebuilds t bottom-up where f answers, and keeps it elsewhere.
 func mapTerm(t *core.Term, f func(*core.Term) *core.Term) *core.Term {
 	if t == nil {
@@ -1950,37 +1930,6 @@ func mapTerm(t *core.Term, f func(*core.Term) *core.Term) *core.Term {
 		kids[i] = mapTerm(k, f)
 	}
 	return &core.Term{Kind: core.KApp, Kids: kids}
-}
-
-// cancelOnBothSides is (ℤ, +)'s cancellation law, x − c = y − c ⟺ x = y.
-func cancelOnBothSides(t *core.Term) *core.Term {
-	if t.Kind != core.KApp || len(t.Kids) != 3 || t.Kids[0].Kind != core.KName || t.Kids[0].Name != "=" {
-		return nil
-	}
-	x, y := t.Kids[1], t.Kids[2]
-	sub := func(z *core.Term) bool {
-		return z.Kind == core.KApp && len(z.Kids) == 3 && z.Kids[0].Kind == core.KName && z.Kids[0].Name == "-"
-	}
-	if sub(x) && sub(y) && x.Kids[2].String() == y.Kids[2].String() {
-		return core.App(core.Name("="), x.Kids[1], y.Kids[1])
-	}
-	return nil
-}
-
-// replaceNth replaces the n-th (from 0) occurrence of old in s.
-func replaceNth(s, old, repl string, n int) string {
-	at := 0
-	for i := 0; i <= n; i++ {
-		j := strings.Index(s[at:], old)
-		if j < 0 {
-			return s
-		}
-		if i == n {
-			return s[:at+j] + repl + s[at+j+len(old):]
-		}
-		at += j + len(old)
-	}
-	return s
 }
 
 // unicodeMistakes: a predicate returning an integer, a predicate over a byte,

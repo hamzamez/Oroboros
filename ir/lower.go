@@ -363,14 +363,6 @@ var PlantInvariantUnassumed bool
 
 // ---------------------------------------------------------------- π-parameters (spec §6)
 
-type guard struct {
-	bound *core.Term // the binder whose frame entry the arm renames
-	of    V
-	rel   string
-	other V
-	len   bool
-}
-
 func flip(rel string) string {
 	switch rel {
 	case "lt":

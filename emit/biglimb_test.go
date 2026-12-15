@@ -145,14 +145,6 @@ func resultSig(t *testing.T, result string) *core.Sig {
 	return nil
 }
 
-func allProgSigs(p *core.Program) []*core.Sig {
-	out := make([]*core.Sig, 0, len(p.Sigs))
-	for _, s := range p.Sigs {
-		out = append(out, s)
-	}
-	return out
-}
-
 // ═══ DIVISION BY A POWER OF TWO BECOMES A SHIFT (shiftdiv-2026-09-03)
 //
 // The measured decomposition of the fixed-limb factorial put 2.39x on this one

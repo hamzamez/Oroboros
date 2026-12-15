@@ -16,64 +16,6 @@ import (
 //	q5   §3      fusion by δ+β, the delayed vector representation
 //	q5b  §3      filter by δ+β, the push representation
 
-// testEnv builds a reduction environment from a bare list of primitive names.
-// Real programs get theirs from a target file; tests do not need one.
-//
-// Primitives are PURE here, the opposite of the target-file default, because
-// almost every test primitive is arithmetic and the alternative is writing the
-// word forty times. A name prefixed with `!` is impure, which is how the
-// effect tests declare one.
-func testEnv(p *Program, prims ...string) *Env {
-	e := &Env{
-		Defs: p.Defs,
-		Prim: map[string]bool{},
-		Pure: map[string]bool{},
-		Rec:  map[string]bool{},
-		// JavaScript's word, the narrowest a target declares, so a test that
-		// folds at all folds on every target (ADR 0026).
-		Word: testJS,
-	}
-	for _, n := range prims {
-		pure := !strings.HasPrefix(n, "!")
-		n = strings.TrimPrefix(n, "!")
-		e.Prim[n] = true
-		e.Pure[n] = pure
-	}
-	e.Prim["let"] = true
-	e.Pure["let"] = true
-	e.MarkRecursive()
-	return e
-}
-
-// splitPrims lifts (prim …) and (target …) lines out of a test program, since
-// programs may no longer declare either — primitives come from a target file.
-// Tests do not need a target file, only a set of names.
-func splitPrims(src, target string) (string, []string) {
-	var body, prims []string
-	for _, line := range strings.Split(src, "\n") {
-		tr := strings.TrimSpace(line)
-		isPrim := strings.HasPrefix(tr, "(prim ")
-		isTarget := strings.HasPrefix(tr, "(target ")
-		if !isPrim && !isTarget {
-			body = append(body, line)
-			continue
-		}
-		words := strings.FieldsFunc(tr, isPunct)
-		// A test may declare several targets; take only the one being reduced.
-		if isTarget && len(words) > 1 && words[1] != target {
-			continue
-		}
-		for _, w := range words {
-			switch w {
-			case "prim", "target", target:
-			default:
-				prims = append(prims, w)
-			}
-		}
-	}
-	return strings.Join(body, "\n"), prims
-}
-
 func isPunct(r rune) bool { return r == '(' || r == ')' || r == ' ' || r == '\t' }
 
 // ---------------------------------------------------------------- core-0 §5.1
@@ -84,20 +26,6 @@ func isPunct(r rune) bool { return r == '(' || r == ')' || r == ' ' || r == '\t'
 //
 // The thesis, executable: one word of target declaration separates a BLAS call
 // from a loop.
-
-const dotProgram = `(target go   (prim add mul alen aindex fold-range))
-(target blas (prim add mul alen aindex fold-range dot))
-fn vec(n, f) { fn(sel) { sel(n, f) } }
-fn vlen(v) { v(fn(n, f) { n }) }
-fn vindex(v, i) { v(fn(n, f) { f })(i) }
-fn of_array(a) { vec(alen(a), fn(i) { aindex(a, i) }) }
-
-fn zip(g, a, b) { vec(vlen(a), fn(i) { g(vindex(a, i), vindex(b, i)) }) }
-fn sum(v) { fold_range(0.0, vlen(v), fn(acc, i) { add(acc, vindex(v, i)) }) }
-fn dot(a, b) { sum(zip(mul, of_array(a), of_array(b))) }
-
-t = dot(p, q)
-`
 
 // ---------------------------------------------------------------- core-0 §5.4
 
@@ -187,26 +115,3 @@ func TestDotIsReserved(t *testing.T) {
 		t.Errorf("1.5 and `go/strings` must still read: %v", err)
 	}
 }
-
-// §5, §6 — the four cells, across a module boundary. This is the case
-// namespacing could have silently broken: `num/vec.dot` is both defined by the
-// library and provided natively by the target, so δ must be inhibited and the
-// native must win. If resolution and declaration keyed different namespaces the
-// intersection would be empty and the fallback would be emitted instead.
-const moduleProgram = `(target go   (prim add mul alen aindex fold-range))
-(target blas (prim add mul alen aindex fold-range num/vec.dot))
-module num/vec {
-    fn vec(n, f) { fn(sel) { sel(n, f) } }
-    fn vlen(v) { v(fn(n, f) { n }) }
-    fn vindex(v, i) { v(fn(n, f) { f })(i) }
-    fn of_array(a) { vec(alen(a), fn(i) { aindex(a, i) }) }
-    fn zip(g, a, b) { vec(vlen(a), fn(i) { g(vindex(a, i), vindex(b, i)) }) }
-    fn sum(v) { fold_range(0.0, vlen(v), fn(acc, i) { add(acc, vindex(v, i)) }) }
-    pub fn dot(a, b) { sum(zip(mul, of_array(a), of_array(b))) }
-}
-
-module main {
-    use num/vec
-    t = vec.dot(p, q)
-}
-`

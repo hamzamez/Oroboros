@@ -37,7 +37,7 @@ func (tg *Target) declareSpec(f *core.Term, mod, file string) error {
 	return nil
 }
 
-// Spec says whether q is a spec with no body, and whether it is in Bool (core.Specs).
+// Spec says whether q is a spec with no body, and whether it is in Bool.
 func (tg *Target) Spec(q string) (bool, bool) {
 	p, ok := tg.Prims[q]
 	return ok && p.Spec, ok && p.SpecBool

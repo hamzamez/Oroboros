@@ -3497,13 +3497,6 @@ func newTarget(name string) *Target {
 	return &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{}}
 }
 
-func lastKid(t *core.Term) *core.Term {
-	if t.Kind != core.KApp || len(t.Kids) == 0 {
-		return t
-	}
-	return t.Kids[len(t.Kids)-1]
-}
-
 // parseRepr reads a representation choice (theories.md §5.5–§5.9). It declares
 // no name: it chooses how this model realizes something the language already
 // has, so it composes by override like every other declaration.

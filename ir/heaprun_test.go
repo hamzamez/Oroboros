@@ -397,9 +397,6 @@ type ownRun struct {
 	cells  int
 }
 
-// runOwned runs f, as the passes of ownership leave it, over a heap.
-func runOwned(tg *emit.Target, f *Func, args []cval) (o ownRun) { return runOwnedIn(tg, f, args, nil) }
-
 // runOwnedIn runs f where a call of one of funcs runs that function's own body, on the same heap: a library's step makes and gives back storage as the program's text says, and the model's layout of a numeral (digits) is
 // only what no function of the program answers. A model that laid a computed zero out in one entry found a leak the library has not: its remainder's zero is its dividend's copy, three long (ownheap-2026-12-15).
 func runOwnedIn(tg *emit.Target, f *Func, args []cval, funcs map[string]*Func) (o ownRun) {

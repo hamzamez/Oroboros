@@ -10,8 +10,6 @@ import (
 // other one unchanged, so a chain of fallible steps reduces to the tests the
 // steps make, with no tag left.
 
-const resultDecl = "use go\nset Result(T, E) = 'ok(T) ∪ 'err(E) success 'ok relevant\nfn half(n) { if go.`>`(go.`%`(n, 2), 0) { 'err(n) } else { 'ok(go.`/`(n, 2)) } }"
-
 // `again` MAY SIT IN A SUCCESS ARM (spec/errors.md §5): the arm binds the
 // payload and runs once, now, a binding's tail. Nowhere else in the form: the
 // value, the pattern and expect's reason are expressions.

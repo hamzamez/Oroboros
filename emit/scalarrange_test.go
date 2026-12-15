@@ -60,35 +60,3 @@ func TestAnEmptyRangeIsRefusedWhereItIsWritten(t *testing.T) {
 		t.Errorf("a single-point range was refused: %v", err)
 	}
 }
-
-func resultSigOf(t *testing.T, param, result string) *core.Sig {
-	t.Helper()
-	src := "fn sq(n ∈ " + param + ") (" + result + ") { n }"
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatalf("read sig %s -> %s: %v", param, result, err)
-	}
-	for _, f := range forms {
-		if f.Sig != nil && f.Name == "sq" {
-			return f.Sig
-		}
-	}
-	t.Fatalf("read %s: no claim", src)
-	return nil
-}
-
-func sigOf(t *testing.T, decl string) *core.Sig {
-	t.Helper()
-	src := "fn sq(n ∈ " + decl + ") (Int) { n }"
-	forms, err := core.Read(src)
-	if err != nil {
-		t.Fatalf("read sig %s: %v", decl, err)
-	}
-	for _, f := range forms {
-		if f.Sig != nil && f.Name == "sq" {
-			return f.Sig
-		}
-	}
-	t.Fatalf("read %s: no claim", src)
-	return nil
-}

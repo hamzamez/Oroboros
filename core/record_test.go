@@ -5,15 +5,6 @@ import (
 	"testing"
 )
 
-func containsAny(s string, ws ...string) bool {
-	for _, w := range ws {
-		if strings.Contains(s, w) {
-			return true
-		}
-	}
-	return false
-}
-
 // A CELL IS A MODE, NOT A SET (ADR 0135): a set ranges over values, and a cell
 // or a buffer is a place, so a binder writes the value's set and the mode,
 // `x ∈ T inout` and `b ∈ Array(V) linear`. The core's formers written at a

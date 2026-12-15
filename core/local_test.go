@@ -10,13 +10,6 @@ import (
 // targets' answers are the differential cases local-cells, local-tables and
 // local-case.
 
-func loopvarOr(s string) string {
-	if s == "" {
-		return "0"
-	}
-	return s
-}
-
 // THE ZERO OF A SORT IS BUILD'S ZERO-FILLED FORM (tables.md §14.3): `false`
 // and `0.0` read as the core form, the buffer ascribed its sort so the
 // literal's claim is still checked. And -0.0 is 0.0: a numeral is an element

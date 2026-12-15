@@ -1,8 +1,6 @@
 package main
 
 import (
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
@@ -126,21 +124,4 @@ func TestABoundedQuotientMovesToTheNumeralsOfAnyLength(t *testing.T) {
 		!strings.Contains(err.Error(), "does not establish") {
 		t.Errorf("the claim 0..2^300, false at n = 2, should be refused at the definition: %v", err)
 	}
-}
-
-// buildAndCrash builds src for windows and runs it, a non-zero exit allowed:
-// its output, whether it built, and the run's error.
-func buildAndCrash(t *testing.T, src string) (string, bool, error) {
-	t.Helper()
-	dir := t.TempDir()
-	path := filepath.Join(dir, "p.oro")
-	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	exe := filepath.Join(dir, "p.exe")
-	if err := run("../../targets", path, "windows", exe, "../../lib", false, false, ""); err != nil {
-		return err.Error(), false, err
-	}
-	out, err := program(exe).CombinedOutput()
-	return string(out), true, err
 }

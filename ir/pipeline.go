@@ -352,16 +352,9 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			if _, err := OwnNumerals(tg, f); err != nil {
 				return nil, fmt.Errorf("%s: %v", name, err)
 			}
-			// and a value given and kept is copied, so that each has one owner; a text's copy a term, as every text's making is, with its storage
-			if n, err := Contract(tg, f); err != nil {
+			// and the one rule of copying, so that each value has one owner (contract.go)
+			if _, err := Contract(tg, f); err != nil {
 				return nil, fmt.Errorf("%s: %v", name, err)
-			} else if n > 0 && Textual(tg) && !PlantTextsAfterRelease {
-				for k := 1; k > 0; {
-					if k, err = realizeOnly(tg, f, textMakers); err != nil {
-						return nil, fmt.Errorf("%s: %v", name, err)
-					}
-				}
-				Storage(tg, f)
 			}
 		}
 		if round == 0 && Release(tg, f) > 0 {

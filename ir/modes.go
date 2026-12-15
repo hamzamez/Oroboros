@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"oroboros/emit"
 	"strings"
 
 	"oroboros/core"
@@ -107,6 +108,10 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V), isText func(V) bool) {
 	p := c.tg.Prims[s.Name]
 	switch {
+	case (s.Name == natPrefix+"copy" || s.Name == textCopyName) && len(s.Res) == 1:
+		// A NUMERAL'S COPY reads its operand and makes its result, whether or not its instance is built yet: the one rule's fixed point asks it of a function whose copies are not made (contract.go)
+		all(borrows)
+		m.made = append(m.made, s.Res[0])
 	case identityCoercion(p):
 		// A TEXT IS ITS TABLE (containment-research §3 item 1): a coercion of a table followed here is another name of it, as a π is, and the storage is given back once, after the last use of either. Of anything else (a literal, a host's string) it is kept.
 		switch {
@@ -131,10 +136,11 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 			first(puts, tab)
 		}
 	case p.Program && !PlantCallArgsEscape:
-		// A PROGRAM FUNCTION'S CALL IS THE FRAME RULE (ADR 0101): its arguments are lent it and what it answers is made here; W13 checks the callee returns no argument of its own.
+		// A PROGRAM FUNCTION'S CALL IS THE FRAME RULE (ADR 0101): its arguments are lent it and what it answers is made here; W13 checks the callee returns no argument of its own. A text is
+		// made here where the callee makes it on every path (Prim.Made): another may answer a literal, static data, and its text is nobody's
 		all(borrows)
-		for _, v := range s.Res {
-			if c.table(v) && !isText(v) {
+		for k, v := range s.Res {
+			if c.table(v) && (!isText(v) || k < len(p.Made) && p.Made[k] && !PlantAnsweredTextsUnowned) {
 				m.made = append(m.made, v)
 			}
 		}
@@ -153,4 +159,50 @@ func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V
 // emptyText says v is the constant "", static data that is nobody's.
 func emptyText(d *Stmt) bool {
 	return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KStr && d.Lit.Str == ""
+}
+
+// PlantAnsweredTextsUnowned reads a text a call answers as nobody's, as before: every text K(ℕ*)'s render answered was kept (TestARenderedTextIsFreed).
+var PlantAnsweredTextsUnowned bool
+
+// answersMade says of each of f's results that f makes it on every path: at each answer, a value born in f, or a join of such values. A function's own text is no birth where it may be a literal,
+// a parameter or a read, and the caller then owns nothing it is answered (the frame rule's half for texts).
+func answersMade(tg *emit.Target, f *Func) []bool {
+	if len(f.Results) == 0 {
+		return nil
+	}
+	c := newRelCtx(tg, f)
+	memo := map[V]int8{} // 1 made, −1 not, 2 being asked: a join's cycle is made where every way into it is (the greatest fixed point)
+	var made func(v V) bool
+	made = func(v V) bool {
+		v = c.rootOf(v)
+		switch memo[v] {
+		case 1, 2:
+			return true
+		case -1:
+			return false
+		}
+		memo[v] = 2
+		ok := c.births[v] || len(c.edges[v]) > 0
+		for _, e := range c.edges[v] {
+			ok = ok && made(e)
+		}
+		if ok {
+			memo[v] = 1
+		} else {
+			memo[v] = -1
+		}
+		return ok
+	}
+	out := make([]bool, len(f.Results))
+	for j := range out {
+		out[j] = true
+	}
+	for _, y := range yieldsOf(f.Body) {
+		for j, a := range y.Args {
+			if j < len(out) {
+				out[j] = out[j] && c.table(c.rootOf(a)) && made(a)
+			}
+		}
+	}
+	return out
 }

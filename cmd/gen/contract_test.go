@@ -63,4 +63,11 @@ func TestAValueGivenAndKeptIsCopied(t *testing.T) {
 			t.Errorf("%s: %d copies, and %d without the rule: want none more", what, with, without)
 		}
 	}
+	// and the fixed point weighs a join's copy: of two constants used once, owning them would free only the copies (contract.go, worthIt)
+	ir.PlantCopyUnweighed = true
+	_, unweighed := count(f("c = if n > 3 { 10^50 } else { 10^60 }; c + k"))
+	ir.PlantCopyUnweighed = false
+	if unweighed == 0 {
+		t.Error("with every owed copy made, a join of two constants is copied no more: the test sees nothing")
+	}
 }

@@ -335,3 +335,26 @@ func TestAZeroMadeIsFreed(t *testing.T) {
 		t.Errorf("leaks: %v", o.leaks)
 	}
 }
+
+// A TEXT K(ℕ*) RENDERS IS FREED (ownrule-2026-12-15): a call's text was nobody's, a callee being free to answer a literal, so every number of any size a program rendered was kept; and render1's
+// quotients were nobody's, its loop begun at its operand. Now a callee that makes its text on every path says so (Prim.Made), and render1 begins at a copy.
+func TestARenderedTextIsFreed(t *testing.T) {
+	const src = "export fn f(k ∈ 1..9) (Int) { s = decimal(k * 10^40 + 7); len(utf8_encode(s)) }"
+	run := func(p *bool) ownedRuns {
+		if p != nil {
+			*p = true
+			defer func() { *p = false }()
+		}
+		o, err := ownedOf(t, program(t, src), [][]cval{ints(3), ints(9)}, nil)
+		if err != nil || len(o.faults) > 0 || o.runs != 2 {
+			t.Fatalf("%v, %v, %d runs %v", err, o.faults, o.runs, o.ended)
+		}
+		return o
+	}
+	if o := run(nil); len(o.leaks) > 0 {
+		t.Errorf("leaks: %v", o.leaks)
+	}
+	if o := run(&PlantAnsweredTextsUnowned); len(o.leaks) == 0 {
+		t.Error("with an answered text nobody's, nothing leaks: the test sees nothing")
+	}
+}

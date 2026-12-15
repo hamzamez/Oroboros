@@ -125,7 +125,7 @@ worked out once, thrown away, and worked out again or guessed elsewhere.
 1. **What is known is carried** ([carried-research.md](docs/carried-research.md), [ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)), by its §5's steps, each with what ends it. Built: **the law as tests** (`cmd/gen/law_test.go`: a change that keeps the meaning keeps the verdict and how a value is held), what proofs take as known is run
    (`ir/factrun_test.go`); **a fit is a claim**, asked of the prover where the intervals fail, and a library's facts go with its copy (`ir/fit.go`); **it is owed where a value is read**, +, − and · the ring's (`ir/ring.go`); one value under its names (`ir/names.go`); a claim lost is heard; **the prover's core**, a fact that cannot be made without its place ([known](gauntlet/results/known-2026-12-14.md), [core](gauntlet/results/core-2026-12-14.md)), 50,000 false claims in a night owed to it. In order, then:
    - **the evidence in the IR's text**, read by a checker beside the passes: `ir/judge` reads each range once, in the check's `ir` step, and each exact operation in its word: 1,582 of 465,213 are owed a reason, none denied, how values are to each other read off the text's own tests and loops and asked of `presburger/` ([related](gauntlet/results/related-2026-12-14.md)). Built;
-   - **the double word is a ring** ([ringdouble](gauntlet/results/ringdouble-2026-12-14.md)), and no law is owed: built. Then **the one set of ownership rules**, by the four steps of [ownership-research.md](docs/ownership-research.md) §4: each operation's modes, and a run of the IR that has storage, the library's steps included, built ([ownheap](gauntlet/results/ownheap-2026-12-15.md)); a text used after a loop took it is copied, and a function's answer is its caller's. Next, step 3's one rule of copying, still written in two passes.
+   - **the double word is a ring** ([ringdouble](gauntlet/results/ringdouble-2026-12-14.md)), and no law is owed: built. Then **the one set of ownership rules**, by the four steps of [ownership-research.md](docs/ownership-research.md) §4: each operation's modes, a run of the IR that has storage, the library's steps included, and the one rule of copying, built ([ownheap](gauntlet/results/ownheap-2026-12-15.md), [ownrule](gauntlet/results/ownrule-2026-12-15.md)). Next, step 4: Go's two passes on the modes.
 2. **The digits of π on windows**, 2.4 times Go by hand ([pidigits](gauntlet/results/pidigits-2026-12-13.md)).
 3. **A map's values of any size**, by Catalan's numbers.
 4. **A refusal that finds its counterexample**.
@@ -186,7 +186,8 @@ finishing together, so the machine's total work is the bound (the compiler step 
 `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));
 an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles
 on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)). A test past five minutes and three
-times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15).
+times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15). **A step is committed to its branch after a precheck and a plain check; the
+check from scratch runs once, before the merge into main** (hamza, 2026-12-15).
 
 **The pipeline.** J's reader (`core/jlex.go`, `jparse.go`, `jreadtarget.go`) builds abstract Oroboros's
 trees, and D (`core/desugar.go`) makes the core term; `LoadResolved` resolves modules and expands `case`,

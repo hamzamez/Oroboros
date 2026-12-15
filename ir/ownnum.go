@@ -160,109 +160,29 @@ func (c *relCtx) outlives(e V, find func(V) V, writes []storedAt) bool {
 	return false
 }
 
-// OwnNumerals keeps the invariant: it copies what is not a table's to take, and says how many copies it made.
+// OwnNumerals keeps a borrow inside its lender's life: a numeral read out of a table and used where the table may have been written since is copied at the read, its every use the copy's. The rest of
+// the invariant, what is put in a table being the table's, is the one rule of copying's (contract.go). It says how many copies it made.
 func OwnNumerals(tg *emit.Target, f *Func) (int, error) {
-	if !f.numTables || PlantNumeralsUnowned || !termRealized(tg, "release") {
+	if !f.numTables || PlantNumeralsUnowned || PlantNumeralReadKept || !termRealized(tg, "release") {
 		return 0, nil
 	}
 	name, err := natCallee(tg, "copy")
 	if err != nil {
 		return 0, err
 	}
-	fresh := func(ty string) V {
-		f.Types = append(f.Types, ty)
-		return V(len(f.Types) - 1)
-	}
 	n := 0
 	for round := 0; round < 4; round++ {
 		c := newRelCtx(tg, f)
 		find := c.classes()
-		owned := c.ownership()
-		read := map[V]bool{} // the classes a read is in
-		for _, e := range c.numRead {
-			read[find(e.res)] = true
-		}
-		born := map[V]bool{}
-		for v := range c.births {
-			born[find(v)] = true
-		}
-		type at struct {
-			r *Region
-			i int
-		}
-		before := map[at][]Stmt{}
-		argOf := map[at]map[V]V{} // the operand of a statement, or of a terminator, its copy
-		copyAt := func(p at, v V) {
-			if argOf[p] == nil {
-				argOf[p] = map[V]V{}
-			}
-			if _, ok := argOf[p][v]; ok {
-				return
-			}
-			w := fresh(NumeralType(tg))
-			before[p] = append(before[p], Stmt{Op: OCall, Name: name, Args: []V{v}, Res: []V{w}, FromTerm: true})
-			argOf[p][v] = w
-		}
 		after := map[V]V{} // a read whose every use is its copy's
-		// a read used past a write of its table
 		writes := c.numWrites()
-		if !PlantNumeralReadKept {
-			for _, e := range c.numRead {
-				if c.outlives(e.res, find, writes) {
-					after[e.res] = fresh(NumeralType(tg))
-				}
+		for _, e := range c.numRead {
+			if c.outlives(e.res, find, writes) {
+				after[e.res] = V(len(f.Types))
+				f.Types = append(f.Types, NumeralType(tg))
 			}
 		}
 		if len(after) == 0 {
-			puts := c.numPuts()
-			two := twice(puts)
-			if !PlantNumeralPutUncopied {
-				f.Walk(func(r *Region) {
-					for i := range r.Stmts {
-						s := &r.Stmts[i]
-						switch {
-						case s.Op == OSet && len(s.Args) == 3 && c.holdsNumerals(s.Args[0]):
-							if v := s.Args[2]; !c.zeroNumeral(v) && !owned[c.rootOf(v)] {
-								copyAt(at{r, i}, v)
-							}
-						case s.Op == OArray && c.holdsNumerals(s.Res[0]):
-							for _, v := range s.Args {
-								if !c.zeroNumeral(v) && (!owned[c.rootOf(v)] || two[storedAt{a: c.rootOf(v), at: loc{r, i}}]) {
-									copyAt(at{r, i}, v)
-								}
-							}
-						case s.Op == OTabulate && c.holdsNumerals(s.Res[0]):
-							for _, y := range yieldsOf(s.Sub[0]) {
-								for _, v := range y.Args {
-									if !c.zeroNumeral(v) && !owned[c.rootOf(v)] {
-										copyAt(at{y, len(y.Stmts)}, v)
-									}
-								}
-							}
-						}
-					}
-				})
-			}
-			// what the function answers, and a read that joins what is born here
-			for _, y := range yieldsOf(f.Body) {
-				for _, v := range y.Args {
-					if c.table(v) && !c.holdsNumerals(v) && read[find(c.rootOf(v))] {
-						copyAt(at{y, len(y.Stmts)}, v)
-					}
-				}
-			}
-			for _, e := range c.numRead {
-				if !born[find(e.res)] {
-					continue
-				}
-				for _, u := range c.uses[e.res] {
-					if u.kind == useMove {
-						copyAt(at{u.at.r, u.at.i}, e.res)
-					}
-				}
-			}
-		}
-		if len(after) == 0 && len(before) == 0 {
 			return n, nil
 		}
 		rename := func(v V) V {
@@ -271,31 +191,10 @@ func OwnNumerals(tg *emit.Target, f *Func) (int, error) {
 			}
 			return v
 		}
-		roots := func(p at, v V) V {
-			if m := argOf[p]; m != nil {
-				if w, ok := m[v]; ok {
-					return w
-				}
-				if w, ok := m[c.rootOf(v)]; ok { // a π's name of what is copied
-					return w
-				}
-			}
-			return v
-		}
 		f.Walk(func(r *Region) {
 			var out []Stmt
 			for i := range r.Stmts {
 				s := r.Stmts[i]
-				p := at{r, i}
-				out = append(out, before[p]...)
-				if len(argOf[p]) > 0 {
-					s.Args = append([]V(nil), s.Args...)
-					for j := range s.Args {
-						if s.Op != OSet || j == 2 {
-							s.Args[j] = roots(p, s.Args[j])
-						}
-					}
-				}
 				for j := range s.Args {
 					s.Args[j] = rename(s.Args[j])
 				}
@@ -307,10 +206,8 @@ func OwnNumerals(tg *emit.Target, f *Func) (int, error) {
 					}
 				}
 			}
-			p := at{r, len(r.Stmts)}
-			out = append(out, before[p]...)
 			for j, a := range r.Args {
-				r.Args[j] = rename(roots(p, a))
+				r.Args[j] = rename(a)
 			}
 			for j := range r.Pis {
 				r.Pis[j].Of, r.Pis[j].Other = rename(r.Pis[j].Of), rename(r.Pis[j].Other)
@@ -318,9 +215,6 @@ func OwnNumerals(tg *emit.Target, f *Func) (int, error) {
 			r.Cond = rename(r.Cond)
 			r.Stmts = out
 		})
-		for _, b := range before {
-			n += len(b)
-		}
 	}
 	return n, fmt.Errorf("%s: a table of numerals does not come to own them (ir/ownnum.go)", f.Name)
 }

@@ -412,7 +412,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   ([printing-research.md](../printing-research.md)), a borrow a later call ends
   ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.
 
-**From the law as tests and the run with storage** ([law](../../gauntlet/results/law-2026-12-14.md), [ownheap](../../gauntlet/results/ownheap-2026-12-15.md)): the one rule of copying is written in two passes (`ir/contract.go`, `ownnum.go`; `textown.go` deleted), one when ownership is (ownership-research §4 step 3), and a value given and read after is copied only where it is a numeral or a text; the run with storage does not model a host's call, `utf8-valid` or a map's growth; Go's two passes on the modes (step 4).
+**From the run with storage and the one rule** ([ownheap](../../gauntlet/results/ownheap-2026-12-15.md), [ownrule](../../gauntlet/results/ownrule-2026-12-15.md)): the run does not model a host's call, so no program that prints runs to its end, nor `utf8-valid` or a map's growth; inside K(ℕ*)'s instances no copy the compiler makes, and no storage a round frees taken by the next round's allocation of its size (the digits of π 21.8 to 23.4 ms on windows, each digit's render now giving back what it leaked); Go's two passes on the modes (step 4).
 
 **From compile time judged** ([fitcost](../../gauntlet/results/fitcost-2026-12-15.md)): on Go a program's own claims ask the solver some 60% more of the same 76 claims since 98d6cc0, and its compile is 1.3 times as long; which part of that commit asks more is owed.
 

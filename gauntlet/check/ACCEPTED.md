@@ -10062,3 +10062,37 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-15 — on 5dea4490, with uncommitted changes
+
+**Reason:** the one rule of copying (ownrule-2026-12-15): a text a K(ℕ*) instance makes is its caller's, and render1 begins at a copy of its operand; windows' rendered texts and their quotients freed
+
+1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-15 — on 5dea4490, with uncommitted changes
+
+**Reason:** render1's first round peeled, so its loop begins at a quotient it made with no copy (ownrule-2026-12-15)
+
+1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`

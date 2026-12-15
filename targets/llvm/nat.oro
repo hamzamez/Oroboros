@@ -746,7 +746,12 @@ module big/nat {
             else -> {
                 f = {
                     var b := array { 48 : _ ∈ 0..n - 1 }
-                    loop k = 0, q = a, off = 0, r = 0 {
+                    // THE FIRST ROUND PEELED (ownrule-2026-12-15): n ≥ kd, so round 0 is a quotient's, and the loop begins at a quotient it made, every q its own and freed when the
+                    // next replaces it. Begun at a, which the caller has, no q was anyone's; begun at a copy of a, every number rendered cost an allocation more
+                    q1 = qrem(ml, a, 0, kb)
+                    d1 = pg(q1, len(q1), 0)
+                    b[n - 1] := 48 + d1 % 10
+                    loop k = 1, q = q1, off = 1, r = d1 / 10 {
                         k >= n - 1 -> b
                         k % kd == 0 -> {
                             q2 = qrem(ml, q, off, kb)

@@ -10116,3 +10116,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `gauntlet/differential/cases/rotate-variable.oro go`
 - new source — `gauntlet/differential/cases/rotate-variable.oro java`
 - new source — `gauntlet/differential/cases/rotate-variable.oro windows`
+
+## 2026-12-15 — on c4ae1f3f, with uncommitted changes
+
+**Reason:** ownership's step 4: Go's math/big passes read the one fixed point of the modes, so a loop computes into objects the passes' own rules did not see owned
+
+1164 runs: 827 emitted, 337 refused; 6035 of 6037 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/render.oro go`

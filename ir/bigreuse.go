@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"oroboros/core"
 	"oroboros/emit"
 )
 
@@ -64,6 +65,8 @@ type reuse struct {
 	uses   map[V]int
 	pis    map[V]V
 	joins  []bigJoin
+	objs   *relCtx // the relations of the host's integers, and who owns one (owners)
+	own    map[V]bool
 }
 
 func reuseBig(tg *emit.Target, f *Func) {
@@ -197,10 +200,80 @@ func (u *reuse) inIteration(r, body *Region) bool {
 func (u *reuse) loop(l *Stmt) {
 	body := l.Sub[0]
 	conts := ownExits(body, TContinue)
+	// WHO OWNS IS THE ONE FIXED POINT (ownership-research §4 step 4): the greatest set the modes allow (release.go, ownership), its resources the host's
+	// integers (newObjCtx). It asks what this pass asked of a loop's variable, an object made in the round, read once and handed to one variable, a
+	// stored one kept, and sees through a choice and a shift, which this pass did not. PlantOwnersOwn asks this pass's own rules, as before.
+	owned := u.owners(l)
+	if len(owned) == 0 {
+		return
+	}
+	for _, args := range conts {
+		taken := map[int]bool{}
+		for _, a := range args {
+			s := u.fresh(a)
+			if s == nil || s.Name == "big-of" {
+				continue
+			}
+			dst, ok := bigDest[s.Name]
+			if _, have := u.tg.Prims[dst]; !ok || !have {
+				continue
+			}
+			at, ok := u.at[s.Res[0]]
+			if !ok || !u.inIteration(at.r, body) {
+				continue
+			}
+			for j, p := range body.Params {
+				if !owned[j] || taken[j] {
+					continue
+				}
+				var recv V = -1
+				for _, x := range s.Args {
+					if u.obj(x) == p {
+						recv = x
+						break
+					}
+				}
+				if recv < 0 || u.readAfter(at.r, at.i, u.holders(p), body) {
+					continue
+				}
+				s.Args = append([]V{recv}, s.Args...)
+				s.Name = dst
+				taken[j] = true
+				break
+			}
+		}
+	}
+}
+
+// owners are the loop's variables that own their objects: the fixed point's (relCtx over the host's integers).
+func (u *reuse) owners(l *Stmt) map[int]bool {
+	body := l.Sub[0]
+	if PlantOwnersOwn {
+		return u.ownersOwn(l)
+	}
+	if u.objs == nil {
+		u.objs = newObjCtx(u.tg, u.f)
+		u.own = u.objs.ownership()
+	}
 	owned := map[int]bool{}
 	for j, p := range body.Params {
-		// A TABLE THAT HOLDS p'S OBJECT holds it after p is written (ztable.go): the
-		// parameter owns nothing it put in one
+		if u.f.Types[p] == core.BigType && u.own[u.objs.rootOf(p)] {
+			owned[j] = true
+		}
+	}
+	return owned
+}
+
+// PlantOwnersOwn asks this pass's own rules of ownership, as before the one fixed point (TestALoopsObjectsAreTheFixedPointsOwners).
+var PlantOwnersOwn bool
+
+// ownersOwn are the owners by this pass's rules, before the one fixed point: an object made in the round through at most one fit, each link read once, or
+// another owned variable's; none handed to two; none a table holds.
+func (u *reuse) ownersOwn(l *Stmt) map[int]bool {
+	body := l.Sub[0]
+	conts := ownExits(body, TContinue)
+	owned := map[int]bool{}
+	for j, p := range body.Params {
 		if u.f.Types[p] == "big" && !(u.stored(p, body) && !PlantStoredStillOwned) {
 			owned[j] = true
 		}
@@ -259,48 +332,10 @@ func (u *reuse) loop(l *Stmt) {
 			}
 		}
 	}
-	if len(owned) == 0 {
-		return
-	}
-	for _, args := range conts {
-		taken := map[int]bool{}
-		for _, a := range args {
-			s := u.fresh(a)
-			if s == nil || s.Name == "big-of" {
-				continue
-			}
-			dst, ok := bigDest[s.Name]
-			if _, have := u.tg.Prims[dst]; !ok || !have {
-				continue
-			}
-			at, ok := u.at[s.Res[0]]
-			if !ok || !u.inIteration(at.r, body) {
-				continue
-			}
-			for j, p := range body.Params {
-				if !owned[j] || taken[j] {
-					continue
-				}
-				var recv V = -1
-				for _, x := range s.Args {
-					if u.obj(x) == p {
-						recv = x
-						break
-					}
-				}
-				if recv < 0 || u.readAfter(at.r, at.i, u.holders(p), body) {
-					continue
-				}
-				s.Args = append([]V{recv}, s.Args...)
-				s.Name = dst
-				taken[j] = true
-				break
-			}
-		}
-	}
+	return owned
 }
 
-// PlantStoredStillOwned writes into the object a table holds: a power's table is then all
+// PlantStoredStillOwned writes into the object a table holds (modes.go: a store borrows it): a power's table is then all
 // its last entry (TestATableIsRepresentedPositionByPosition).
 var PlantStoredStillOwned bool
 

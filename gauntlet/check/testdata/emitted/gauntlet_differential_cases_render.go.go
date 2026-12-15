@@ -21,37 +21,39 @@ func GenRun(v0 int) string {
 	if (v7.Cmp(v19) == 0) {
 		return "0"
 	}
-	var v25 string = ""
-	v26 := v7
-	var v27 int = 0
-	for ; ; v27 = (v27 + 1) {
-		v29 := (big.NewInt(int64(0)))
-		if (v26.Cmp(v29) == 0) {
+	v25 := (big.NewInt(int64(0)))
+	var v27 string = ""
+	v28 := v7
+	var v29 int = 0
+	v30 := v25
+	for ; ; v29 = (v29 + 1) {
+		v32 := (big.NewInt(int64(0)))
+		if (v28.Cmp(v32) == 0) {
 			break
 		}
-		if (v27 >= 32) {
+		if (v29 >= 32) {
 			break
 		}
-		v36 := (big.NewInt(int64(100000000)))
-		v37 := (new(big.Int).Quo(v26, v36))
-		v41 := (big.NewInt(int64(0)))
-		v42 := (v37.Cmp(v41) > 0)
-		var v46 string = ""
-		var v47 int = 0
-		var v48 int = (int(new(big.Int).Rem(v26, big.NewInt(int64(100000000))).Int64()))
-		for ; ; v47 = (v47 + 1) {
-			if (v47 >= 8) {
+		v39 := (big.NewInt(int64(100000000)))
+		v40 := (v30.Quo(v28, v39))
+		v44 := (big.NewInt(int64(0)))
+		v45 := (v40.Cmp(v44) > 0)
+		var v49 string = ""
+		var v50 int = 0
+		var v51 int = (int(new(big.Int).Rem(v28, big.NewInt(int64(100000000))).Int64()))
+		for ; ; v50 = (v50 + 1) {
+			if (v50 >= 8) {
 				break
 			}
-			if ((!v42) && ((v48 == 0) && (v47 > 0))) {
+			if ((!v45) && ((v51 == 0) && (v50 > 0))) {
 				break
 			}
-			v46, v48 = ((string(rune((48 + (v48 % 10))))) + v46), (v48 / 10)
+			v49, v51 = ((string(rune((48 + (v51 % 10))))) + v49), (v51 / 10)
 			continue
 		}
-		v25, v26 = (v46 + v25), v37
+		v27, v28, v30 = (v49 + v27), v40, v28
 		continue
 	}
-	return v25
+	return v27
 }
 

@@ -86,6 +86,10 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 	case OCall:
 		c.callModes(s, &m, all, first, isText)
 	}
+	// AN OBJECT PUT IN A TABLE IS THE TABLE'S (ztable.go): a store, a literal's entry, an insert keep it, so no variable owns it to write into. PlantStoredStillOwned borrows it.
+	if c.objects && PlantStoredStillOwned && (s.Op == OSet || s.Op == OArray || s.Op == OInsert) {
+		all(borrows)
+	}
 	if stringBirth(s) && c.table(s.Res[0]) {
 		m.made = append(m.made, s.Res[0])
 	}
@@ -107,6 +111,10 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 // callModes are a call's.
 func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V), isText func(V) bool) {
 	p := c.tg.Prims[s.Name]
+	if c.objects {
+		c.objectModes(s, m, all, first)
+		return
+	}
 	switch {
 	case (s.Name == natPrefix+"copy" || s.Name == textCopyName) && len(s.Res) == 1:
 		// A NUMERAL'S COPY reads its operand and makes its result, whether or not its instance is built yet: the one rule's fixed point asks it of a function whose copies are not made (contract.go)
@@ -205,4 +213,29 @@ func answersMade(tg *emit.Target, f *Func) []bool {
 		}
 	}
 	return out
+}
+
+// objectModes are a call's on a host's integers that its operations write into (Go's math/big). An arithmetic form reads its operands and makes its result; a
+// destination form, `z.Add(x, y)`, takes z's object into its result and reads the rest, the host's contract letting z be x or y, each read before the write;
+// a fit is another name of its operand; an operation that answers no object reads its operands. Anything else may keep what it is given: a host's call.
+func (c *relCtx) objectModes(s *Stmt, m *modes, all func(mode), first func(mode, V)) {
+	_, arith := bigDest[s.Name]
+	_, dest := destSource(s.Name)
+	answers := false
+	for _, v := range s.Res {
+		answers = answers || c.table(v)
+	}
+	switch {
+	case (arith || s.Name == "big-of" || bigBorrows[s.Name]) && len(s.Res) == 1:
+		all(borrows)
+		m.made = append(m.made, s.Res[0])
+	case (dest || s.Name == "big-of!") && len(s.Args) > 0 && len(s.Res) == 1:
+		all(borrows)
+		first(takes, s.Res[0])
+	case (s.Name == "big-fit" || s.Name == "big-fit-signed") && len(s.Args) > 0 && len(s.Res) == 1:
+		all(borrows)
+		first(renames, s.Res[0])
+	case !answers && c.tg.Prims[s.Name].Pure:
+		all(borrows)
+	}
 }

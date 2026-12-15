@@ -147,20 +147,40 @@ func (p *pool) first(v V) V {
 	return v
 }
 
-// owners is the greatest set of variables and results that own their objects.
+// owners is the greatest set of variables and results that own their objects: the one fixed point's (release.go, ownership; ownership-research §4 step 4),
+// of the results a round may compute into an object of its own. PlantOwnersOwn asks this pass's own rules, as before.
 func (p *pool) owners() {
-	param := map[V]int{}
+	if PlantOwnersOwn {
+		p.ownersOwn()
+		return
+	}
+	u := p.u
+	if u.objs == nil {
+		u.objs = newObjCtx(u.tg, u.f)
+		u.own = u.objs.ownership()
+	}
 	for j, v := range p.body.Params {
-		if p.u.f.Types[v] == "big" && j < len(p.l.Args) && p.u.fresh(p.l.Args[j]) != nil {
-			p.owned[j], param[v] = true, j
+		if u.f.Types[v] == core.BigType && j < len(p.l.Args) && u.own[u.objs.rootOf(v)] {
+			p.owned[j] = true
 		}
 	}
+	for r, s := range p.candidates() {
+		if u.own[u.objs.rootOf(r)] {
+			p.made[r] = s
+		}
+	}
+	p.round()
+}
+
+// candidates are the round's operations that may compute into an object of the pool: one with a destination form, and a word's inclusion the next round has.
+func (p *pool) candidates() map[V]*Stmt {
 	handed := map[V]bool{}
 	for _, args := range ownExits(p.body, TContinue) {
 		for _, a := range args {
 			handed[p.first(a)] = true
 		}
 	}
+	out := map[V]*Stmt{}
 	p.regions(p.body, func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -169,10 +189,34 @@ func (p *pool) owners() {
 			}
 			// A WORD'S OBJECT IS GO'S, unless the next round has it: `big.NewInt(k)` that nothing keeps is on the stack and costs nothing, and written into an object of the heap it made 200! 1.2 times as long
 			if d, ok := bigDest[s.Name]; ok && p.u.tg.Prims[d].Name != "" || s.Name == "big-of" && handed[s.Res[0]] {
-				p.made[s.Res[0]] = s
+				out[s.Res[0]] = s
 			}
 		}
 	})
+	return out
+}
+
+// ownersOwn is owners by this pass's own rules, before the one fixed point.
+func (p *pool) ownersOwn() {
+	for j, v := range p.body.Params {
+		if p.u.f.Types[v] == "big" && j < len(p.l.Args) && p.u.fresh(p.l.Args[j]) != nil {
+			p.owned[j] = true
+		}
+	}
+	p.made = p.candidates()
+	p.round()
+}
+
+// round keeps of the owners those whose objects go round with this loop (the pool's law: the registers are carried by the loop): an object owned may
+// be handed on only through this round's choices, to a variable of the next round that holds it alone, or out at the break; given to an inner loop,
+// a host, a table or another region it is not the round's.
+func (p *pool) round() {
+	param := map[V]int{}
+	for j, v := range p.body.Params {
+		if p.owned[j] {
+			param[v] = j
+		}
+	}
 	// what each object meets: an escape, or a variable of the next round
 	for changed := true; changed; {
 		changed = false

@@ -54,18 +54,21 @@ type loc struct {
 
 // relCtx is the function's region tree and every table's uses.
 type relCtx struct {
-	tg     *emit.Target
-	f      *Func
-	news   bool             // its buffers are the evaluator's, made by `new`
-	parent map[*Region]loc  // the statement or terminator a region is nested in
-	loopOf map[*Region]bool // a loop's body
-	def    map[V]loc        // a value's definition: a statement, or a region's start (i = −1)
-	uses   map[V][]use      // every use of a table
-	births map[V]bool       // a build, tabulate or array literal with its storage
-	edges  map[V][]V        // a parameter's or result's incoming values
-	moves  map[V][]use      // each table's moves
-	alias  names            // a π's name: the reference it renames
-	w11    bool             // W11's context: the pass's planted faults are not its
+	tg   *emit.Target
+	f    *Func
+	news bool // its buffers are the evaluator's, made by `new`
+	// THE KIND IS A PARAMETER (ownership-research §5): what has storage here, the language's tables, texts and numerals, or a host's integers that its
+	// operations write into (Go's *big.Int, its destination forms). The modes and the fixed point are the same; only what a resource is differs.
+	objects bool
+	parent  map[*Region]loc  // the statement or terminator a region is nested in
+	loopOf  map[*Region]bool // a loop's body
+	def     map[V]loc        // a value's definition: a statement, or a region's start (i = −1)
+	uses    map[V][]use      // every use of a table
+	births  map[V]bool       // a build, tabulate or array literal with its storage
+	edges   map[V][]V        // a parameter's or result's incoming values
+	moves   map[V][]use      // each table's moves
+	alias   names            // a π's name: the reference it renames
+	w11     bool             // W11's context: the pass's planted faults are not its
 	// THE CONTAINMENT (containment-research §3): each String moved into a map's cell, by its address; the tables a
 	// borrow read out of a map is stored into, whose uses are the map's too; and, after ownership, the slot span of each
 	// table released by its drop glue
@@ -117,6 +120,9 @@ var PlantNewUnreleased bool
 func (c *relCtx) rootOf(v V) V { return c.alias.root(v) }
 
 func (c *relCtx) table(v V) bool {
+	if c.objects {
+		return v >= 0 && int(v) < len(c.f.Types) && c.f.Types[v] == core.BigType
+	}
 	return v >= 0 && int(v) < len(c.f.Types) && (strings.HasPrefix(c.f.Types[v], "array") ||
 		c.news && strings.HasPrefix(c.f.Types[v], "buffer") || isString(c.f.Types[v]) && !PlantStringEscapes)
 }
@@ -136,8 +142,13 @@ func stringBirth(s *Stmt) bool { return s.Op == OCall && s.Name == "ascii" && le
 func newRelCtx(tg *emit.Target, f *Func) *relCtx { return newRelCtxOf(tg, f, false) }
 
 // newRelCtxOf is newRelCtx, for W11 where w11 holds: the pass's planted faults are then not read.
-func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
-	c := &relCtx{tg: tg, f: f, w11: w11, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
+func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx { return newCtx(tg, f, w11, false) }
+
+// newObjCtx is the relations of f's host integers of any size (bigreuse.go, bigpool.go): what each operation does with an object, and who owns one.
+func newObjCtx(tg *emit.Target, f *Func) *relCtx { return newCtx(tg, f, false, true) }
+
+func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
+	c := &relCtx{tg: tg, f: f, w11: w11, objects: objects, parent: map[*Region]loc{}, loopOf: map[*Region]bool{}, def: map[V]loc{},
 		uses: map[V][]use{}, births: map[V]bool{}, edges: map[V][]V{}, moves: map[V][]use{}, alias: map[V]V{}}
 	c.users, c.defOf = map[V][]*Stmt{}, map[V]*Stmt{}
 	f.Walk(func(r *Region) {
@@ -309,10 +320,12 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 		}
 	}
 	walk(f.Body)
-	c.filled()
-	c.containStrings()
-	c.containNumerals()
-	c.extendBorrows()
+	if !c.objects { // what a table holds, and what it lends, are the language's tables'
+		c.filled()
+		c.containStrings()
+		c.containNumerals()
+		c.extendBorrows()
+	}
 	return c
 }
 

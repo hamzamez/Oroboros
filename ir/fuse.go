@@ -12,6 +12,9 @@ func inTheWord(tg *emit.Target, c *big.Int) bool {
 	return c.IsInt64() && c.Int64() >= tg.Word.Lo && c.Int64() <= tg.Word.Hi
 }
 
+// PlantShiftCountComputedOnly reads a shift's count as no constant only where a statement computes it, as before: a parameter's was never asked (TestARotationIsAWords).
+var PlantShiftCountComputedOnly bool
+
 // PlantShiftByAConstantOnly fuses no shift by a count that is proven below the width and is no constant (TestARotationIsAWords).
 var PlantShiftByAConstantOnly bool
 
@@ -73,7 +76,9 @@ func Fuse(tg *emit.Target, f *Func) int {
 	var counts []fact
 	shifts, mods := false, false
 	for _, d := range def {
-		shifts = shifts || d.Op == OShl && d.Name == "" && len(d.Args) == 2 && def[d.Args[1]] != nil && def[d.Args[1]].Op != OConst
+		// NO CONSTANT, which a parameter is too (the book's finding 322): read as a statement's value alone, `(x << k) mod 2^64` of a parameter k ∈ 0..63 was held exactly where its count was proven
+		// below the width. PlantShiftCountComputedOnly
+		shifts = shifts || d.Op == OShl && d.Name == "" && len(d.Args) == 2 && (def[d.Args[1]] == nil && !PlantShiftCountComputedOnly || def[d.Args[1]] != nil && def[d.Args[1]].Op != OConst)
 		mods = mods || d.Op == OMod && d.Name == ""
 	}
 	if shifts && mods && !PlantShiftByAConstantOnly {

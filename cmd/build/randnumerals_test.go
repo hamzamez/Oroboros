@@ -132,3 +132,22 @@ func TestRandomTablesOwnTheirNumerals(t *testing.T) {
 		}
 	}
 }
+
+// A JOIN OF BORROWED VALUES PUT IN A TABLE IS COPIED (ir/contract.go, owedCopies; ownrule-2026-12-15): `v7 = if q > 0 { b[2] } else { a[0] }; a[0] := v7` is a join, and was taken for the function's
+// to give by its shape; two reads it is not owned, and the table must own what it holds. W11 refused it, on windows32 at seed 306447101.
+func TestAJoinOfReadsPutInATableIsCopied(t *testing.T) {
+	src := randomNumerals(306447101)
+	want, err := runOn(t, src, "go")
+	if err != nil {
+		t.Fatalf("on go: %v", err)
+	}
+	if got, err := runOn(t, src, "windows32"); err != nil || got != want {
+		t.Errorf("on windows32: %v\ngot  %.300s\nwant %.300s", err, got, want)
+	}
+	ir.PlantPutOwnedByShape = true
+	_, err = runOn(t, src, "windows32")
+	ir.PlantPutOwnedByShape = false
+	if err == nil || !strings.Contains(err.Error(), "W11") {
+		t.Errorf("with a put's owner read by shape, W11 is to refuse it, got %v", err)
+	}
+}

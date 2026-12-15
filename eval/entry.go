@@ -347,7 +347,20 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 			e.places(name, v, as)
 			lent := e.modes(name, v)
 			e.given(name, as)
+			// AN EXPORT'S OWN CLAIM IS ITS HOST CALL'S (the book's finding 317, ADR 0232 items 2 and 4): under -checked a claim its body does not establish at its unknowns is each call's, and run
+			// there; an export's call is its host's, which no call of the program stands for, so it is owed here, at the entry, where its body was staged as an anonymous λ and owed
+			// nothing. `export fn r(n ∈ 0..1000) (0..255) { n }` was `return v0` under -checked, with no note. PlantExportClaimLost.
+			own := c
+			own.def = name
+			var before []Val
+			owes := p.checked && !PlantExportClaimLost && p.Sigs[name] != nil && p.claimsOf(p.Sigs[name]) && p.claim(name) == each
+			if owes {
+				before = e.before(own, as)
+			}
 			v = e.apply(v, as)
+			if owes && !e.cur.closed {
+				e.owesOwn(name, p.Sigs[name], as, before, v)
+			}
 			if p.normal && !PlantNormalFormNoEta {
 				v = e.eta(v)
 			}
@@ -897,3 +910,6 @@ func renamed(err error, from, to string) error {
 	}
 	return err
 }
+
+// PlantExportClaimLost owes an export's own result claim nowhere under -checked, as before: false, it was neither run nor refused (TestAnExportsClaimIsItsHostCalls).
+var PlantExportClaimLost bool

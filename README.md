@@ -64,13 +64,14 @@ that stops saying what the compiler gives fails it.
 | | **IV. Claims and proofs** | |
 | 18 | [Claims](docs/book/18-claims.md) | how a header's sets are proven |
 | 19 | [Proofs](docs/book/19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; sound and not complete |
+| 20 | [Induction](docs/book/20-induction.md) | `lemma` and `spec`: a loop and what it means, a sort's promise, the sieve |
 | | **V. Hosts** | |
-| 20 | [Targets](docs/book/20-targets.md) | declaring a platform's function, a function the platform calls, portability computed |
-| 21 | [Calling C](docs/book/21-c.md) | a C function by its prototype; structs are records; a window procedure |
+| 21 | [Targets](docs/book/21-targets.md) | declaring a platform's function, a function the platform calls, portability computed |
+| 22 | [Calling C](docs/book/22-c.md) | a C function by its prototype; structs are records; a window procedure |
 | | **VI. Whole programs** | |
-| 22 | [A whole program](docs/book/22-whole.md) | one real program, read from its first line to its last |
-| 23 | [Counting words](docs/book/23-words.md) | a program that collects: a map and a sort |
-| 24 | [A text editor](docs/book/24-window.md) | a program that waits: a window, its messages and what it remembers |
+| 23 | [A whole program](docs/book/23-whole.md) | one real program, read from its first line to its last |
+| 24 | [Counting words](docs/book/24-words.md) | a program that collects: a map and a sort |
+| 25 | [A text editor](docs/book/25-window.md) | a program that waits: a window, its messages and what it remembers |
 
 ## In an editor
 

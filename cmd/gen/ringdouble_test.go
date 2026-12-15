@@ -32,6 +32,7 @@ func TestTheDoubleWordsRing(t *testing.T) {
 		{"one that may be negative", "export fn f(" + word + ") (-2^62..2^62) { (a * b * 4 + c * d * 2 - a * b * 5) >> 66 }", "bits.Mul64", &ir.PlantFitOfOneWord},
 		{"a rotation of a word", "export fn f(x ∈ " + set + ", r ∈ 0..63) (" + set + ") { ((x >> r) | (x << ((64 - r) mod 64))) mod 2^64 }", "<<", &ir.PlantShiftByAConstantOnly},
 		{"a shift by nothing", "export fn f(" + word + ") (0..2^44-1) { ((a * b) >> 0) mod 2^44 }", "*", &ir.PlantShiftByNothingKept},
+		{"a shift by a parameter (the book's finding 322)", "export fn f(x ∈ " + set + ", k ∈ 0..63) (" + set + ") { (x << k) mod 2^64 }", "<<", &ir.PlantShiftCountComputedOnly},
 	} {
 		code, err := codeOf(t, "go", c.src)
 		if err != nil || strings.Contains(code, "big.") || !strings.Contains(code, c.needs) {

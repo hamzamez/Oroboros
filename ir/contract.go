@@ -32,6 +32,9 @@ var PlantGivenUncopied bool
 // PlantCopyUnweighed makes every owed copy, a join's whether or not it lets anything made be freed (TestAValueGivenAndKeptIsCopied's constant of two).
 var PlantCopyUnweighed bool
 
+// PlantPutOwnedByShape gives a table a join of borrowed values as it is, reading who owns it by its shape, born or joined, and not by ownership (TestRandomTablesOwnTheirNumerals; W11 refuses it).
+var PlantPutOwnedByShape bool
+
 // owed is a copy owed at a place: of v, n of its operands there, given to a join (optional) or to a table or the caller (owed).
 type owed struct {
 	at   loc
@@ -94,6 +97,7 @@ func (c *relCtx) owedCopies() []owed {
 		}
 	}
 	numeral := func(v V) bool { return int(v) < len(f.Types) && f.Types[v] == ty }
+	owned := c.ownership() // a table and the caller free what they hold: what is given them must be owned, a join of borrowed values included
 	answers := map[*Region]bool{}
 	for _, y := range yieldsOf(f.Body) {
 		answers[y] = true
@@ -105,7 +109,7 @@ func (c *relCtx) owedCopies() []owed {
 		}
 		d := c.def[v].r
 		_, lent := c.borrowOf[v]
-		given, join, to := map[loc]int{}, map[loc]bool{}, map[loc][]V{} // HOW MANY TIMES A PLACE GIVES IT, to whichever takers: one jump giving it to two variables gives it twice
+		given, join, to, owes := map[loc]int{}, map[loc]bool{}, map[loc][]V{}, map[loc]bool{} // HOW MANY TIMES A PLACE GIVES IT, to whichever takers: one jump giving it to two variables gives it twice
 		for _, m := range ms {
 			switch {
 			case c.isJoinMove(m):
@@ -119,15 +123,17 @@ func (c *relCtx) owedCopies() []owed {
 				// result its host's
 				if lent {
 					given[m.at]++
+					owes[m.at] = true
 				}
 			case c.putAt(m.at, v) && !PlantNumeralPutUncopied:
 				if !c.zeroNumeral(v) { // the zero in read-only data is every table's, and no death releases it
 					given[m.at]++
+					owes[m.at] = true
 				}
 			}
 		}
 		for at, n := range given {
-			kept := !c.births[v] && len(c.edges[v]) == 0 || c.loopBetween(d, at)
+			kept := !c.births[v] && len(c.edges[v]) == 0 || c.loopBetween(d, at) || owes[at] && !owned[v] && !PlantPutOwnedByShape
 			for _, u := range c.uses[v] {
 				kept = kept || u.at != at && c.mayFollow(d, at, u.at)
 			}

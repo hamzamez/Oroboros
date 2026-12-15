@@ -10096,3 +10096,10 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/table/pascal.oro windows`
 - emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-15 — on 8f594bc0, with uncommitted changes
+
+**Reason:** test weights re-recorded: TestALoopsIntegersOnWindows draws random programs, 142 s alone on main and 137 s on rewrite, 332 s under the check's load; TestTheStorageOfALoopsIntegers, new, twelve programs a run
+
+1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+

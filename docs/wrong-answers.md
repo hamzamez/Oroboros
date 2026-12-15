@@ -8,7 +8,7 @@ Every program that compiled and answered wrongly, every false claim that was pro
 | **where a fact holds**: said of every index, of every name, or past the sets it was proven in | the spec past its sets, two elements of a rule, the invariant of what is made later, a choice's range (2026-12-13); a loop, a table and an assumption of the arm not taken (2026-12-14); a product of a bound variable, said of every value of it, and a definition of a reading that failed (2026-12-15); a buffer's old length (2026-12-09); a lemma with no end (2026-12-12) |
 | **how a value is held**, decided in one place and read in another | the operation in a conditional's arm, the row of a table of tables (2026-12-12); `m / 2^32` (2026-12-13) |
 | **who owns a storage** | the table of words freed while another held them (2026-12-12) |
-| **a claim**, owed and asked of no one | a variant's payload (2026-12-12), an arm's own (2026-12-13), a λ's set, a table's elements (2026-11-25) |
+| **a claim**, owed and asked of no one | a variant's payload (2026-12-12), an arm's own (2026-12-13), an export's own under `-checked` (2026-12-15), a λ's set, a table's elements (2026-11-25) |
 | **whose name it is** | a tag taken by a variable, a file beside the program read as the target's (2026-12-12) |
 
 They are the reason for the plan set on 2026-12-13: what is known is to be carried, and not worked out again.
@@ -148,6 +148,7 @@ integers' library were proven from.
   `big.Int.Int64()` outside its range, which its documentation calls undefined and which gave the right bits. Found by a generator of random numbers, PCG's.
 - **a product of a bound variable one symbol** fixed ([ringrow](../gauntlet/results/ringrow-2026-12-15.md)), a false claim proven: `∃ i ∈ 0..4 : i * (3 + p) != i` of a p ∈ −5..5, false at p = −2. A product is a symbol of the prover's own, one value for every i, and the claim's negation, ∀ i : P = i, a false hypothesis; since
   before 2026-12-14, the oldest compiler asked. Found by a night's search of 47,000 false claims, one of them.
+- **an export's own claim owed by no call under `-checked`** fixed ([bookfind](../gauntlet/results/bookfind-2026-12-15.md)), a false claim shipped: `export fn r(n ∈ 0..1000) (0..255) { n }` under `-checked` was `return v0`, neither tested nor refused, since ADR 0232 (2026-12-11). Found by the book session, its finding 317.
 - **a definition kept from a reading that failed** fixed ([relkey](../gauntlet/results/relkey-2026-12-15.md)), a wrong answer: a loop's residue mod 2^65 of a value past 2^190 printed 0 on Go and windows. The relational decision read past its node budget, which reads a term as 0, and an ascription on the way defined it, falsely; from that the word followed, and the value's
   interval was empty. Since before 2026-12-14. Found by the check's random residues.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,

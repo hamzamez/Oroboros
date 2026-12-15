@@ -219,6 +219,12 @@ var PlantRepresentationRedecided bool
 // PlantGhostsAfterStorage looks for the logic's tables once each has its storage, where a release reads it (TestASortIsTwoBuffers).
 var PlantGhostsAfterStorage bool
 
+// PlantReleasesUnchecked leaves W11 unasked, so that what the run with storage finds is its own (TestTheRunWithStorageFindsTheFaultsOfOwnership).
+var PlantReleasesUnchecked bool
+
+// OwnedHook, when a test sets it, is given a function whose values' storage is decided: who owns it, where it is given back and what takes it (heaprun_test.go).
+var OwnedHook func(tg *emit.Target, f *Func)
+
 func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked bool, leg *Legality, note func(Note)) (*Legality, error) {
 	// THE DOUBLE WORD (ADR 0103, 0105, ir/double.go), FIRST: an intermediate
 	// outside both words that its term reads back into one, computed in i128
@@ -314,9 +320,6 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	// THE OPERATIONS THAT MAKE A TEXT ARE THEIR TERMS FIRST (stringbirths-2026-12-13): a ++ b, the numeral of a word, a scalar's text, ι's copy and a table's are each a table made and
 	// handed on as its String, with what they made on the way, so as terms each is a table of the function's, born here and released where it dies. Left to ι's turn, after the release
 	// pass, the buffer a numeral was written in and the text itself were no one's, and a program that printed kept both for every line.
-	if Textual(tg) && !PlantTextsAfterRelease && ownConstants(tg, f) > 0 {
-		leg = Decide(tg, f, checked)
-	}
 	for n := 1; n > 0 && Textual(tg) && !PlantTextsAfterRelease; {
 		var err error
 		if n, err = realizeOnly(tg, f, textMakers); err != nil {
@@ -349,13 +352,20 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			if _, err := OwnNumerals(tg, f); err != nil {
 				return nil, fmt.Errorf("%s: %v", name, err)
 			}
-			// and a value given and kept is copied, so that each has one owner
-			if _, err := Contract(tg, f); err != nil {
+			// and a value given and kept is copied, so that each has one owner; a text's copy a term, as every text's making is, with its storage
+			if n, err := Contract(tg, f); err != nil {
 				return nil, fmt.Errorf("%s: %v", name, err)
+			} else if n > 0 && Textual(tg) && !PlantTextsAfterRelease {
+				for k := 1; k > 0; {
+					if k, err = realizeOnly(tg, f, textMakers); err != nil {
+						return nil, fmt.Errorf("%s: %v", name, err)
+					}
+				}
+				Storage(tg, f)
 			}
 		}
 		if round == 0 && Release(tg, f) > 0 {
-			if err := CheckReleases(tg, f); err != nil {
+			if err := CheckReleases(tg, f); err != nil && !PlantReleasesUnchecked {
 				return nil, fmt.Errorf("%s: %v", name, err)
 			}
 			// AND A DEAD TABLE'S STORAGE TAKEN BY THE NEXT TABLE OF ITS SIZE
@@ -365,6 +375,9 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 					return nil, fmt.Errorf("%s: %v", name, err)
 				}
 			}
+		}
+		if round == 0 && OwnedHook != nil {
+			OwnedHook(tg, f)
 		}
 		n, err := RealizeOps(tg, f)
 		if err != nil {

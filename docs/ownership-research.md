@@ -56,6 +56,8 @@ So `len : borrows → word`, `set : takes, word, takes → the first's`, `index 
 
 ## 4. The order, each step with what ends it
 
+Status, 2026-12-15 ([ownheap](../gauntlet/results/ownheap-2026-12-15.md)): steps 1 and 2 built, ADR 0240's two faults found by the run alone and the corpus clean under it; of step 3, a text's copy (the third fault) and the constant texts' pass deleted. The copies of a table of numerals are still their own pass, and a value given and read after is copied only where it is a numeral or a text.
+
 1. **The signatures**, and release.go reading them. Ends when no emitted byte changes, and W11 refuses what it refused.
 2. **The signatures are run.** An interpreter that has storage: a made value is a cell, a borrow reads it, a taken one changes hands, a copy is a new one, a death empties it. Reading an empty cell, or emptying one twice, is a fault; a cell left at the end with no name kept is a leak, counted. Random programs of every kind, and each fault planted.
    Ends when the two faults of ADR 0240, planted, are found by it, and the corpus has none.

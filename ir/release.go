@@ -210,6 +210,10 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 			}
 		})
 	}
+	answers := map[*Region]bool{}
+	for _, y := range yieldsOf(f.Body) {
+		answers[y] = true
+	}
 	var walk func(r *Region)
 	walk = func(r *Region) {
 		for _, p := range r.Params {
@@ -245,141 +249,6 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 				}
 			}
 			switch s.Op {
-			case OIndex:
-				for j, a := range s.Args {
-					add(a, use{at: at, kind: map[bool]int{true: useBorrow, false: useEscape}[j == 0]})
-				}
-				if len(s.Res) == 1 && len(s.Args) == 2 && isString(f.Types[s.Res[0]]) && c.table(root(s.Args[0])) {
-					c.elemRead = append(c.elemRead, elemAt{s.Res[0], root(s.Args[0])})
-				}
-			case OLen, OStorage:
-				add(s.Args[0], use{at: at, kind: useBorrow})
-			case OCall:
-				// AN IDENTITY COERCION IS A RENAMING, as a π is
-				// (strings-2026-11-16): llvm/str.text's term is its argument, so
-				// its String is the table's own storage. A String is no table
-				// this pass follows, so the table escapes into it and is never
-				// released, where a borrow would free it under the string.
-				if identityCoercion(tg.Prims[s.Name]) && PlantCoercionBorrows && !c.w11 {
-					for _, a := range s.Args {
-						add(a, use{at: at, kind: useBorrow})
-					}
-					continue
-				}
-				if identityCoercion(tg.Prims[s.Name]) {
-					// A STRING IS ITS TABLE (containment-research §3 item 1): a
-					// coercion of a table the pass follows is a renaming of it, as a
-					// π is, so its String's uses are the table's, and the storage is
-					// released once, after the last of either name. A coercion of
-					// anything else (a literal, a host's string) escapes, as before.
-					if len(s.Args) == 1 && len(s.Res) == 1 && c.table(root(s.Args[0])) && !PlantStringEscapes {
-						c.alias[s.Res[0]] = root(s.Args[0])
-						continue
-					}
-					// A KEY READ OUT OF ITS MAP IS A BORROW (containment-research §2): the String at a cell's address,
-					// str.at(llvm.pointer(t[x])), is the map's, so its uses are t's and t lives through them
-					if t, ok := c.cellRead(s.Args[0]); ok && len(s.Res) == 1 && (!PlantKeyReadUnborrowed || c.w11) {
-						if c.borrowOf == nil {
-							c.borrowOf = map[V]V{}
-						}
-						c.borrowOf[s.Res[0]] = root(t)
-						continue
-					}
-					for _, a := range s.Args {
-						add(a, use{at: at, kind: useEscape})
-					}
-					continue
-				}
-				// A MAP'S GROWTH IS A MOVE (ADR 0215): its result is the table's successor wherever its storage now lies, as a
-				// `set`'s is; the old storage, where it grew, is given back inside the term
-				if (s.Name == "map-grow" || s.Name == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 && (!PlantGrowEscapes || c.w11) {
-					add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
-					edge(s.Res[0], s.Args[0])
-					continue
-				}
-				// AN ADDRESS OUTLIVES ITS CALL: `ptrtoint` (llvm/str.address, a map's key cell)
-				// hands the storage to whatever holds the integer, so its argument escapes;
-				// read as the borrow every other call's argument is, the key is released while
-				// the map still holds it.
-				if strings.HasPrefix(strings.TrimSpace(tg.Prims[s.Name].Form), "ptrtoint") && (!PlantAddressBorrows || c.w11) {
-					// A KEY MOVED INTO ITS MAP (containment-research §3 item 2): the address's one use is a `set` of it
-					// into a table's cell, so the String is that table's from here on, moved and never released by
-					// its own name; the table's drop glue releases it, where every key moved into its storage is owned.
-					if tab, ok := c.cellOf(s.Res[0]); ok && len(s.Args) == 1 && (!PlantKeyNotMoved || c.w11) {
-						add(s.Args[0], use{at: at, kind: useMove})
-						c.keysIn = append(c.keysIn, keyMove{root(s.Args[0]), tab})
-						continue
-					}
-					for _, a := range s.Args {
-						add(a, use{at: at, kind: useEscape})
-					}
-					continue
-				}
-				// A PROGRAM FUNCTION'S CALL IS THE FRAME RULE (ADR 0101): its
-				// arguments are borrowed and its result is a birth, owned here;
-				// W13 checks the callee returns no argument of its own.
-				if tg.Prims[s.Name].Program && !PlantCallArgsEscape {
-					for _, a := range s.Args {
-						add(a, use{at: at, kind: useBorrow})
-					}
-					for _, r := range s.Res {
-						if c.table(r) && !isString(f.Types[r]) {
-							c.births[r] = true
-						}
-					}
-					continue
-				}
-				ret := false
-				// a String answered is no table an argument escapes into: every call answering one copies (ascii,
-				// utf8_decode's text_v, ++), but an identity coercion, a renaming above; so the pass read it before
-				// strings were tables, and so it reads it now
-				for _, r := range s.Res {
-					ret = ret || c.table(r) && !isString(f.Types[r]) || strings.HasPrefix(f.Types[r], "buffer")
-				}
-				for _, a := range s.Args {
-					add(a, use{at: at, kind: map[bool]int{true: useEscape, false: useBorrow}[ret]})
-				}
-			case OCellRef:
-				// A STRUCT'S TABLE FIELD IS MOVED INTO ITS CELL AND OUT AT ITS
-				// READ (ADR 0136 item 1): the copy is written into the struct and
-				// read back as the same storage, so where the cell's one read of
-				// that leaf follows in this region, and the cell meets nothing but
-				// the host's call and its reads, the read is the copy's one owner,
-				// a move as a π's renaming is, across the call that borrows the
-				// cell. Any other use keeps the copy escaping: a leak, never a
-				// use after free.
-				for j, a := range s.Args {
-					if g, ok := c.fieldRead(r, i, j); ok && !PlantFieldCopyEscapes {
-						add(a, use{at: at, kind: useMove, to: g})
-						edge(g, a)
-						continue
-					}
-					add(a, use{at: at, kind: useEscape})
-				}
-			case OThe:
-				add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
-				edge(s.Res[0], s.Args[0])
-			case OSet, OFreeze:
-				if s.Op == OFreeze && c.news && PlantReleaseFrozenBuild {
-					add(s.Args[0], use{at: at, kind: useBorrow}) // the buffer freed after its freeze, the table read after
-					break
-				}
-				if !c.news {
-					for _, a := range s.Args {
-						add(a, use{at: at, kind: useEscape})
-					}
-					break
-				}
-				add(s.Args[0], use{at: at, kind: useMove, to: s.Res[0]})
-				edge(s.Res[0], s.Args[0])
-				for j, a := range s.Args[1:] {
-					// A TABLE OF BORROWS (containment-research §2): a key read out of a map stored into a table is still
-					// the map's, so the map lives while the table's storage is used, and the table owns only itself
-					if j == 1 && s.Op == OSet && c.table(root(a)) && isString(f.Types[a]) {
-						c.stored = append(c.stored, storedAt{root(a), s.Res[0], at})
-					}
-					add(a, use{at: at, kind: useEscape})
-				}
 			case OLoop:
 				body := s.Sub[0]
 				for j, a := range s.Args {
@@ -408,24 +277,7 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 					})
 				}
 			default:
-				for _, a := range s.Args {
-					add(a, use{at: at, kind: useEscape})
-				}
-			}
-			if stringBirth(s) && c.table(s.Res[0]) {
-				c.births[s.Res[0]] = true
-			}
-			// A BIRTH: the one table a storage-bearing statement makes.
-			if len(s.Store) > 0 && (s.Op == OTabulate || s.Op == OArray || s.Op == ONew && c.news) {
-				var made []V
-				for _, v := range s.Res {
-					if c.table(v) {
-						made = append(made, v)
-					}
-				}
-				if len(made) == 1 {
-					c.births[made[0]] = true
-				}
+				c.apply(c.modesOf(r, i), s, at, add, edge)
 			}
 			for _, sub := range s.Sub {
 				walk(sub)
@@ -439,12 +291,18 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 			walk(r.Then)
 			walk(r.Else)
 		case TYield, TBreak, TContinue:
-			// Moves were recorded by their owner; a yield no owner records is
-			// the function's own, its result, which escapes. So is any value a
-			// region yields to an operation that is not an `if` (a build's
-			// buffer, a tabulate's element).
+			// Moves were recorded by their owner; a yield no owner records is the function's own, its answer, or a value a region yields to an operation that is not an `if` (a build's buffer, a tabulate's
+			// element), which escapes.
+			//
+			// THE FUNCTION'S ANSWER IS ITS CALLER'S (ADR 0101's frame rule: a call makes what it answers): a move out of the function, as a loop's exit is a move to its result. Read as an escape, it kept
+			// the value from being owned on every path, and a table answered on one path and dropped on another was freed on neither: nat.bmod's copy of a negative dividend, a word each call
+			// (ownheap-2026-12-15). PlantAnswerEscapes.
 			for _, a := range r.Args {
-				if !c.recorded(root(a), end) {
+				switch {
+				case c.recorded(root(a), end):
+				case r.T == TYield && answers[r] && !PlantAnswerEscapes:
+					add(a, use{at: end, kind: useMove, to: -1})
+				default:
 					add(a, use{at: end, kind: useEscape})
 				}
 			}
@@ -456,6 +314,51 @@ func newRelCtxOf(tg *emit.Target, f *Func, w11 bool) *relCtx {
 	c.containNumerals()
 	c.extendBorrows()
 	return c
+}
+
+// apply records what a statement does with its operands (modes.go) as their uses.
+func (c *relCtx) apply(m modes, s *Stmt, at loc, add func(V, use), edge func(to, from V)) {
+	for j, o := range m.args {
+		a := s.Args[j]
+		switch o.mode {
+		case borrows:
+			add(a, use{at: at, kind: useBorrow})
+		case takes:
+			add(a, use{at: at, kind: useMove, to: o.to})
+			edge(o.to, a)
+		case renames:
+			c.alias[o.to] = c.rootOf(a)
+		case puts:
+			if s.Op == OCall { // a key's address, the text its map's from here on, and never released by its own name
+				add(a, use{at: at, kind: useMove})
+				c.keysIn = append(c.keysIn, keyMove{c.rootOf(a), o.to})
+				break
+			}
+			// A TABLE OF BORROWS (containment-research §2): a key read out of a map stored into a table is still the map's, so the map lives while the table's storage is used, and the table owns only itself
+			if c.table(c.rootOf(a)) && isString(c.f.Types[a]) {
+				c.stored = append(c.stored, storedAt{c.rootOf(a), o.to, at})
+			}
+			add(a, use{at: at, kind: useEscape}) // until the table is found to own what is put in it (containStrings, containNumerals)
+		default:
+			add(a, use{at: at, kind: useEscape})
+		}
+	}
+	for _, v := range m.made {
+		c.births[v] = true
+	}
+	if m.lent < 0 {
+		return
+	}
+	if s.Op == OIndex {
+		if isString(c.f.Types[m.lent]) && c.table(c.rootOf(m.lender)) {
+			c.elemRead = append(c.elemRead, elemAt{m.lent, c.rootOf(m.lender)})
+		}
+		return
+	}
+	if c.borrowOf == nil {
+		c.borrowOf = map[V]V{}
+	}
+	c.borrowOf[m.lent] = c.rootOf(m.lender)
 }
 
 // A TABLE OF STRINGS OWNS ITS WORDS (containment-research §7, plan item 14): where every String stored into a table's class
@@ -587,8 +490,7 @@ var PlantFillUnread bool
 
 // emptyLiteral says v is the constant "", static data a table of Strings may be born full of.
 func (c *relCtx) emptyLiteral(v V) bool {
-	d := c.defOf[v]
-	return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KStr && d.Lit.Str == ""
+	return emptyText(c.defOf[v])
 }
 
 // PlantStrElemUnborrowed reads an element read out of a table of Strings as no one's: the table, and its words, are released
@@ -1036,6 +938,9 @@ func (c *relCtx) oneJoin(v V) bool {
 // PlantJoinsForBuffersAlone asks it only in a function that holds a buffer, as it was while two compilers made them: a text handed to an inner loop on one path and left as the result on the
 // other had no owner, and none of its rounds' was freed (TestATextBuiltInALoopIsReleased).
 var PlantJoinsForBuffersAlone bool
+
+// PlantAnswerEscapes reads the function's answer as an escape, as before: a table answered on one path is freed on none (TestAnAnswerIsMovedToTheCaller).
+var PlantAnswerEscapes bool
 
 // PlantMovesByPlace counts a value's moves by their places and not by how often it is given: `again(i + 1, b, b)` gave one storage to two variables, each of which freed it (TestAValueGivenTwiceHasTwoOwners).
 var PlantMovesByPlace bool

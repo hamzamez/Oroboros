@@ -24,6 +24,10 @@ type cval struct {
 	b   bool
 	arr []*big.Int // a table or a buffer
 	tab bool
+	// where it is, in a run with storage (heaprun_test.go), and what a table of values with storage holds
+	at  *hcell
+	els []cval
+	ptr bool
 }
 
 type obs struct {
@@ -49,6 +53,9 @@ type interp struct {
 	facts []fact
 	off   error
 	asked map[V]int
+	// heap, when set, is where values with storage are (heaprun_test.go)
+	heap *heap
+	tg   *emit.Target
 }
 
 var errUnsupported = fmt.Errorf("unsupported")
@@ -149,6 +156,9 @@ func intv(x int64) cval { return cval{i: big.NewInt(x)} }
 func (in *interp) stmt(s *Stmt) {
 	if in.after != nil {
 		defer in.after(s, in.env)
+	}
+	if in.heap != nil && in.heap.stmt(in, s) {
+		return
 	}
 	a := func(k int) cval { return in.env[s.Args[k]] }
 	one := func(x cval) { in.bind(s.Res[0], x) }

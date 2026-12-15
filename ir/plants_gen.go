@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 522 planted faults, registered so that a memo can key on the active ones.
+// 524 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -15,6 +15,7 @@ func init() {
 		"PlantAnalysisKeyOneVersion":        &PlantAnalysisKeyOneVersion,
 		"PlantAnalysisMemoChecked":          &PlantAnalysisMemoChecked,
 		"PlantAnalysisMemoOff":              &PlantAnalysisMemoOff,
+		"PlantAnswerEscapes":                &PlantAnswerEscapes,
 		"PlantAnswerRowLost":                &PlantAnswerRowLost,
 		"PlantAnyNoSort":                    &PlantAnyNoSort,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
@@ -89,7 +90,6 @@ func init() {
 		"PlantConstKindUnchecked":           &PlantConstKindUnchecked,
 		"PlantConstantInTheWord":            &PlantConstantInTheWord,
 		"PlantConstantIndicesUnread":        &PlantConstantIndicesUnread,
-		"PlantConstantJoinsAsItIs":          &PlantConstantJoinsAsItIs,
 		"PlantConstantNoSupplyToAJoin":      &PlantConstantNoSupplyToAJoin,
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
 		"PlantConstantSpined":               &PlantConstantSpined,
@@ -364,6 +364,7 @@ func init() {
 		"PlantReleaseMoved":                 &PlantReleaseMoved,
 		"PlantReleasePerExit":               &PlantReleasePerExit,
 		"PlantReleaseWidthUnread":           &PlantReleaseWidthUnread,
+		"PlantReleasesUnchecked":            &PlantReleasesUnchecked,
 		"PlantRemainderUnproposed":          &PlantRemainderUnproposed,
 		"PlantRemainderUnsaid":              &PlantRemainderUnsaid,
 		"PlantRenderEverywhere":             &PlantRenderEverywhere,
@@ -474,6 +475,7 @@ func init() {
 		"PlantTargetKept":                   &PlantTargetKept,
 		"PlantTextWidthOfAWord":             &PlantTextWidthOfAWord,
 		"PlantTextsAfterRelease":            &PlantTextsAfterRelease,
+		"PlantTextsUncopied":                &PlantTextsUncopied,
 		"PlantTheUnconverted":               &PlantTheUnconverted,
 		"PlantTheoremKeyedByName":           &PlantTheoremKeyedByName,
 		"PlantTheoryOrdersKept":             &PlantTheoryOrdersKept,

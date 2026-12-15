@@ -412,8 +412,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   ([printing-research.md](../printing-research.md)), a borrow a later call ends
   ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.
 
-**From the law as tests** ([law](../../gauntlet/results/law-2026-12-14.md)): a text used after a loop or a choice has taken it is given no owner and never freed, as integers of any size were until
-[ADR 0240](0240-a-value-given-and-kept-is-copied.md); and the one rule of copying is written in three passes (`ir/contract.go`, `ownnum.go`, `textown.go`), one when ownership is (ADR 0239, the note's step 7).
+**From the law as tests and the run with storage** ([law](../../gauntlet/results/law-2026-12-14.md), [ownheap](../../gauntlet/results/ownheap-2026-12-15.md)): the one rule of copying is written in two passes (`ir/contract.go`, `ownnum.go`; `textown.go` deleted), one when ownership is (ownership-research §4 step 3), and a value given and read after is copied only where it is a numeral or a text; the run with storage does not model a host's call, `utf8-valid` or a map's growth; Go's two passes on the modes (step 4).
 
 **From compile time judged** ([fitcost](../../gauntlet/results/fitcost-2026-12-15.md)): on Go a program's own claims ask the solver some 60% more of the same 76 claims since 98d6cc0, and its compile is 1.3 times as long; which part of that commit asks more is owed.
 

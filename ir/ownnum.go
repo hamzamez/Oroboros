@@ -17,8 +17,9 @@ import (
 //   - WHERE WHAT WAS READ joins what the function made, in a loop's variable or a choice: the join is then one owner's;
 //   - WHERE WHAT WAS READ is used after its place may have been written: a borrow lives to the next store there and no longer.
 //
-// With it a store frees what it writes over, and a table's death frees each numeral it holds. The zero is told by its length, 1: a computed zero is 1 long too and is kept, a
-// leak of one word.
+// With it a store frees what it writes over, and a table's death frees each numeral it holds. The zero is told by its length, 1: the library makes no numeral of one entry
+// (targets/llvm/nat.oro, nroom), so the one is the constant in read-only data. A computed zero one entry long, a remainder's copy of the constant, was kept by every table
+// that held it (ownheap-2026-12-15).
 
 // numeralTableType says ty is a table of numerals.
 func numeralTableType(tg *emit.Target, ty string) bool {

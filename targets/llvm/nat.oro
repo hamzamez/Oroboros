@@ -101,6 +101,10 @@ module big/nat {
     // first argument. A capacity past it is a crash, as a host bignum's allocation
     // failure is, never a numeral cut short; on the path that continues, c ≤ ml.
     fn room(ml, c) { if c > ml || c > 2^31 { abandon("out of memory: an integer longer than the largest table") } else { c } }
+    // A NUMERAL MADE HAS TWO ENTRIES AT LEAST, a digit's and the header's: one entry is the header alone, the zero, and the one
+    // zero of one entry is the constant in read-only data, which no death releases (release-numeral tells it by its length). A
+    // zero made one entry long was kept by every table that held it (ownheap-2026-12-15).
+    fn nroom(ml, c) { room(ml, if c < 2 { 2 } else { c }) }
 
     // a word of either sign: the digits of |v| ≤ 2^63, |−2^63| the unsigned word's.
     // At 64 bits every word is one digit, since |v| < B; at 32, two, |v| mod B and
@@ -356,7 +360,7 @@ module big/nat {
     fn mulm(ml, a, b) {
         ma = size(a)
         mb = size(b)
-        cap = room(ml, ma + mb + 1)
+        cap = nroom(ml, ma + mb + 1)
         la = len(a) - 1
         lb = len(b) - 1
         var o := array { 0 : _ ∈ 0..cap-1 }
@@ -496,7 +500,7 @@ module big/nat {
             l < 0 -> q
             else -> again(l - 1, kup(ml, q, k, klev(s0, l)), k / 3)
         }
-        cap = room(ml, mm + 1)
+        cap = nroom(ml, mm + 1)
         m = if kat(p, mm - 1) == 0 { mm - 1 } else { mm }
         h = signed(sg, m)
         alloc(array { if i == cap - 1 { h } else { kat(p, i) } : i ∈ 0..cap - 1 })
@@ -540,7 +544,7 @@ module big/nat {
     }
     fn sqrm(ml, a) {
         ma = size(a)
-        cap = room(ml, 2 * ma + 1)
+        cap = nroom(ml, 2 * ma + 1)
         la = len(a) - 1
         tr = sqtri(ml, a, la, ma, cap)
         var o := array { 0 : _ ∈ 0..cap - 1 }
@@ -955,12 +959,15 @@ module big/nat {
                                 d = dg(u, lu, i)
                                 q = qhat(v, n, r, d)
                                 t0 = msub(ml, v, n, r, d, q)
+                                // t0 read before fix1 takes it: fix1 answers t0 itself where no correction is owed, and a read after
+                                // that is t0 wanted twice, which left the rounds' remainders with no owner (ownheap-2026-12-15)
+                                b0 = back(t0, n)
                                 t1 = fix1(ml, t0, v, n)
                                 // q̂ − b, b ∈ {0, 1, 2} corrections, and q̂ ≥ b whenever b > 0
                                 // (Theorem B). Split on a constant, which intervals see: for
                                 // q̂ ≥ 2 the difference is in [0, B), and below 2 a word, whose
                                 // clamp at 0 is the identity on every execution
-                                b = back(t0, n) + back(t1, n)
+                                b = b0 + back(t1, n)
                                 o[i] := case {
                                     q >= 2 -> q - b
                                     else -> { qs = q - b; if qs < 0 { 0 } else { qs } }
@@ -1267,7 +1274,9 @@ module big/nat {
     // one that would answer its argument answers this
     fn copy(ml, a) {
         n = len(a)
-        var o := array { 0 : _ ∈ 0..n - 1 }
+        // the zero's copy two entries long, a digit 0 and the header 0 (nroom)
+        m = if n < 2 { 2 } else { n }
+        var o := array { 0 : _ ∈ 0..m - 1 }
         loop i = 0 { i >= n -> o; else -> { o[i] := a[i]; again(i + 1) } }
     }
 

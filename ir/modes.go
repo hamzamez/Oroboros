@@ -1,0 +1,156 @@
+package ir
+
+import (
+	"strings"
+
+	"oroboros/core"
+)
+
+// WHAT AN OPERATION DOES WITH WHAT IT IS GIVEN (ownership-research §2). A value with storage, a table, a text, an integer of any size, is a resource: of its names one owns it, and what may be done with it at a place follows from what each operation does with its operands, which is all an operation has to say. It says it here, once, for every kind of
+// value; who owns, where a copy is owed and where a value dies are worked out from it and from nothing else.
+
+// mode is what an operation does with one operand.
+type mode uint8
+
+const (
+	keeps   mode = iota // it is somewhere no one follows from here on: a host has it, or an address. What is not known of is kept: a leak, and never a use after free
+	borrows             // it is read, and nothing of it is kept
+	takes               // its storage is a result's, or a joined variable's
+	puts                // it is put in a table, which has it from here on where it owns what is put in it
+	renames             // the result is another name of it
+)
+
+// operand is what is done with one, and the value that has it then, or −1.
+type operand struct {
+	mode mode
+	to   V
+}
+
+// modes are an operation's: each operand's, the results that are made here, and the one lent, read out of an operand that has it still.
+type modes struct {
+	args   []operand
+	made   []V
+	lent   V // −1 for none
+	lender V
+}
+
+// modesOf are the modes of statement i of r, what stands around it read where the statement alone does not say (a cell's one read, an address's one use). A loop's and a choice's jumps are no statement's: their operands are taken by what they join (relCtx's walk).
+func (c *relCtx) modesOf(r *Region, i int) modes {
+	s := &r.Stmts[i]
+	m := modes{args: make([]operand, len(s.Args)), lent: -1, lender: -1}
+	for j := range m.args {
+		m.args[j] = operand{keeps, -1}
+	}
+	all := func(md mode) {
+		for j := range m.args {
+			m.args[j].mode = md
+		}
+	}
+	first := func(md mode, to V) { m.args[0] = operand{md, to} }
+	isText := func(v V) bool { return isString(c.f.Types[v]) }
+	switch s.Op {
+	case OIndex: // an element with storage is its table's still
+		first(borrows, -1)
+		if len(s.Res) == 1 && len(s.Args) == 2 {
+			m.lent, m.lender = s.Res[0], s.Args[0]
+		}
+	case OLen, OStorage:
+		first(borrows, -1)
+	case OThe:
+		first(takes, s.Res[0])
+	case OSet:
+		if !c.news { // the old compiler's buffer is one storage under many names
+			break
+		}
+		first(takes, s.Res[0])
+		if len(s.Args) == 3 {
+			m.args[2] = operand{puts, s.Res[0]}
+		}
+	case OFreeze:
+		switch {
+		case !c.news:
+		case PlantReleaseFrozenBuild:
+			first(borrows, -1) // the buffer freed after its freeze, the table read after
+		default:
+			first(takes, s.Res[0])
+		}
+	case OCellRef:
+		// A STRUCT'S TABLE FIELD IS MOVED INTO ITS CELL AND OUT AT ITS READ (ADR 0136 item 1): the copy is written into the struct and read back as the same storage, so where the cell's one read of that leaf follows in this region, and the cell meets nothing but the host's call and its reads, the read is the copy's one owner, across the call that borrows
+		// the cell. Any other use keeps it.
+		for j := range s.Args {
+			if g, ok := c.fieldRead(r, i, j); ok && !PlantFieldCopyEscapes {
+				m.args[j] = operand{takes, g}
+			}
+		}
+	case OCall:
+		c.callModes(s, &m, all, first, isText)
+	}
+	if stringBirth(s) && c.table(s.Res[0]) {
+		m.made = append(m.made, s.Res[0])
+	}
+	// the one table a storage-bearing statement makes
+	if len(s.Store) > 0 && (s.Op == OTabulate || s.Op == OArray || s.Op == ONew && c.news) {
+		var made []V
+		for _, v := range s.Res {
+			if c.table(v) {
+				made = append(made, v)
+			}
+		}
+		if len(made) == 1 {
+			m.made = append(m.made, made[0])
+		}
+	}
+	return m
+}
+
+// callModes are a call's.
+func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V), isText func(V) bool) {
+	p := c.tg.Prims[s.Name]
+	switch {
+	case identityCoercion(p):
+		// A TEXT IS ITS TABLE (containment-research §3 item 1): a coercion of a table followed here is another name of it, as a π is, and the storage is given back once, after the last use of either. Of anything else (a literal, a host's string) it is kept.
+		switch {
+		case PlantCoercionBorrows && !c.w11:
+			all(borrows)
+		case len(s.Args) == 1 && len(s.Res) == 1 && c.table(c.rootOf(s.Args[0])) && !PlantStringEscapes:
+			first(renames, s.Res[0])
+		default:
+			// A KEY READ OUT OF ITS MAP IS A BORROW (containment-research §2): the text at a cell's address, str.at(llvm.pointer(t[x])), is the map's
+			if t, ok := c.cellRead(s.Args[0]); ok && len(s.Res) == 1 && (!PlantKeyReadUnborrowed || c.w11) {
+				first(borrows, -1)
+				m.lent, m.lender = s.Res[0], t
+			}
+		}
+	case (s.Name == "map-grow" || s.Name == "maps-grow") && len(s.Args) == 2 && len(s.Res) == 1 && (!PlantGrowEscapes || c.w11):
+		// A MAP'S GROWTH TAKES IT (ADR 0215): its result is the table's successor wherever its storage now lies; the old storage, where it grew, is given back inside the term
+		first(takes, s.Res[0])
+		m.args[1].mode = borrows
+	case strings.HasPrefix(strings.TrimSpace(p.Form), "ptrtoint") && (!PlantAddressBorrows || c.w11):
+		// AN ADDRESS OUTLIVES ITS CALL (llvm/str.address, a map's key cell): whatever holds the integer has the storage. But where its one use is a `set` of it into a table's cell, the text is that table's (containment-research §3 item 2).
+		if tab, ok := c.cellOf(s.Res[0]); ok && len(s.Args) == 1 && (!PlantKeyNotMoved || c.w11) {
+			first(puts, tab)
+		}
+	case p.Program && !PlantCallArgsEscape:
+		// A PROGRAM FUNCTION'S CALL IS THE FRAME RULE (ADR 0101): its arguments are lent it and what it answers is made here; W13 checks the callee returns no argument of its own.
+		all(borrows)
+		for _, v := range s.Res {
+			if c.table(v) && !isText(v) {
+				m.made = append(m.made, v)
+			}
+		}
+	default:
+		// A HOST'S CALL THAT ANSWERS A TABLE MAY ANSWER WHAT IT WAS GIVEN. One answering a text copies (ascii, utf8_decode, ++), but for an identity coercion, above.
+		answers := false
+		for _, v := range s.Res {
+			answers = answers || c.table(v) && !isText(v) || strings.HasPrefix(c.f.Types[v], "buffer")
+		}
+		if !answers {
+			all(borrows)
+		}
+	}
+}
+
+// emptyText says v is the constant "", static data that is nobody's.
+func emptyText(d *Stmt) bool {
+	return d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KStr && d.Lit.Str == ""
+}

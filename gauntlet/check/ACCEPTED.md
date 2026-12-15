@@ -10029,3 +10029,36 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
 
+
+## 2026-12-15 — on e38b974e, with uncommitted changes
+
+**Reason:** ownership steps 1-2 and a text's copy (ownheap-2026-12-15): int-decimal on windows, a numeral's copy and the empty text in the other order; mod64 on windows, the division's rounds freed, the remainder read before fix1 takes it
+
+1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+3 change(s):
+
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+
+## 2026-12-15 — on e38b974e, with uncommitted changes
+
+**Reason:** ownership steps 1-2, a text's copy, an answer the caller's, the division's read before its give, and no numeral made one entry long (ownheap-2026-12-15): windows' numerals and releases; the digits of π 31.6 to 22.0 ms
+
+1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`

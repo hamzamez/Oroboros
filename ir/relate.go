@@ -189,6 +189,9 @@ func (tr *relTr) key(l presburger.Lin) string {
 	return b.String()
 }
 
+// PlantFailedDefsKept keeps what a reading past the node budget defined (TestARelationIsAskedOfItsWholeQuestion).
+var PlantFailedDefsKept bool
+
 // mayRelate is related's structural premise, read off the term's shape alone
 // before anything is built: an atom's place reached twice, or a place the
 // program compared with another (an entry assumption, or a guard on a π
@@ -316,7 +319,9 @@ func (tr *relTr) lin(v V, top bool) presburger.Lin {
 		// words pass's output by its meaning, and trusts nothing the decision
 		// after it does not already.
 		inU := func(l presburger.Lin) presburger.Lin {
-			tr.defs = append(tr.defs, boundF(l, rangeE(ep{}, u64Max))...)
+			if !tr.failed || PlantFailedDefsKept { // a term read past the budget is 0, and says nothing
+				tr.defs = append(tr.defs, boundF(l, rangeE(ep{}, u64Max))...)
+			}
 			return l
 		}
 		switch d.Name {
@@ -340,7 +345,9 @@ func (tr *relTr) lin(v V, top bool) presburger.Lin {
 	// the word, held in ℤ on the evaluator's route, where (2⁶² − 1)·i is in it (ifjoin). PlantAscriptionOpaque reads it as an atom.
 	if d != nil && d.Op == OThe && len(d.Args) == 1 && len(d.Res) == 1 && !PlantAscriptionOpaque {
 		l := tr.lin(d.Args[0], false)
-		tr.defs = append(tr.defs, boundF(l, a.fs[v].v)...)
+		if !tr.failed || PlantFailedDefsKept {
+			tr.defs = append(tr.defs, boundF(l, a.fs[v].v)...)
+		}
 		return l
 	}
 	if d != nil && d.Mode != MWrap && d.Mode != MWrapPair && d.Name == "" && len(d.Res) == 1 {
@@ -474,9 +481,16 @@ func (tr *relTr) computePairs() []*presburger.Formula {
 					// d − (n − lo) < 0 relates d to n and lo, and lo + d < n
 					// follows; the value is its definition, the guard holds on
 					// the π's arm, so the hypothesis is sound where the term runs
+					// A READING THAT FAILS TAKES ITS DEFINITIONS WITH IT (relkey-2026-12-15): past the node budget lin is 0, and an ascription read on the way had said its operand,
+					// read as 0, was in its fact, 1 ∈ [2, 2]: a false hypothesis kept beside the pair left out, from which a residue mod 2^65 was proven in the word and its value
+					// empty, the constant 0 on Go and windows. PlantFailedDefsKept.
+					n := len(tr.defs)
 					other := tr.lin(pi.Other, false)
-					if !tr.failed {
+					switch {
+					case !tr.failed:
 						out = append(out, boundF(presburger.Var(atomName(a.pl(v))).Add(other, -1), diffOf(pi.Rel))...)
+					case !PlantFailedDefsKept:
+						tr.defs = tr.defs[:n]
 					}
 				}
 			}

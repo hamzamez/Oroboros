@@ -72,7 +72,10 @@ type pool struct {
 	waitsFor []uint64
 }
 
-func newPool(l uint64) *pool { return &pool{size: l / 100 * 85} }
+func newPool(l uint64) *pool { return &pool{size: granted(l)} }
+
+// granted is what of l the processes the check starts may claim: below the nine tenths at which it ends them (watch), by what a claim misses of a peak.
+func granted(l uint64) uint64 { return l / 100 * 85 }
 
 // take waits for n bytes of the pool and returns what gives them back.
 func (p *pool) take(n uint64) func() {
@@ -173,10 +176,11 @@ func watchMemory(l uint64) {
 	}
 }
 
-// sweepJobs is how many of n small processes (a compile, a link) run at once.
+// sweepJobs is how many of n small processes (a compile, a link) run at once: as many claims as what is granted holds. Of all of l, fifteen compiles from scratch at 0.7 GB each passed the nine tenths at which the
+// check ends, and a check from scratch beside the night's searches ended twice in emission (polybox-2026-12-15).
 func sweepJobs(n int, l uint64) int {
 	if l == 0 {
 		return n
 	}
-	return max(1, min(n, int(l/(perProcess/2))))
+	return max(1, min(n, int(granted(l)/(perProcess/2))))
 }

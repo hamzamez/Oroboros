@@ -107,3 +107,37 @@ func TestAProductIsBoundedByItsFactors(t *testing.T) {
 		t.Error("with a product known by its signs alone, its bound is proven still")
 	}
 }
+
+// A CONSTANT DIGIT IS IN ITS ROW (ir/expanddouble.go's inRow; ringrow-2026-12-15): a loop's value of two words given a constant above 2^64 took the double word's instance at constant digits, whose answers are
+// constants of no row, and a loop's digit, unsigned on Go, was given an `int`: IR_P did not verify. Found by the residues' random programs.
+func TestAConstantDigitIsInItsRow(t *testing.T) {
+	const src = `use io
+fn f1(n ∈ 0..4, a ∈ 0..2^64-1, c ∈ -2^63..2^63-1) () {
+    s = loop i = 0, s = 57 { i >= n -> s; else -> again(i + 1, ((((18446744073709551614 - 226524544175929130) + ((54821517857868959973961626522 mod 2^130) >> 37)) + (((c - c) mod 2^128) >> 53)) mod 2^128)) }
+    io.print_int((s >> 57) mod 2^19)
+    io.print_int((s >> 37) mod 2^12)
+    io.print_int((s >> 2) mod 2^32)
+    ()
+}
+export fn main() () {
+    loop q = 0 {
+        q >= 4 -> ()
+        else -> {
+            a = if q == 0 { 0 } else { if q == 1 { 18446744073709551615 } else { 12345678901234567 } }
+            c = if q == 0 { (0 - 9223372036854775808) } else { if q == 1 { 9223372036854775807 } else { 77 } }
+            f1(q + 1, a, c)
+            again(q + 1)
+        }
+    }
+}
+`
+	if _, err := genGo(t, src); err != nil {
+		t.Errorf("on Go: %v", err)
+	}
+	ir.PlantAnswerRowLost = true
+	_, err := genGo(t, src)
+	ir.PlantAnswerRowLost = false
+	if err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("with an answer bound whatever its row, want W5, got %v", err)
+	}
+}

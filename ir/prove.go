@@ -121,8 +121,9 @@ type pvar struct {
 	s     *Stmt                 // the conditional or the loop it is a result of
 	ss    []*Stmt               // those it is a result of, computed alike
 	v     V
-	// lo and hi are a product's ends, by its factors' (envelope); nil for any other
+	// lo and hi are a product's ends, by its factors' (envelope); nil for any other. box is what they rest on: the bounds of the values the factors are of, each a literal of the question where its value is
 	lo, hi *big.Int
+	box    []*presburger.Formula
 }
 
 type schema struct {
@@ -830,21 +831,31 @@ func (x *prover) arith(o Op, a, b presburger.Lin) presburger.Lin {
 
 // envelope bounds a product of two numbers by their ends (McCormick 1976): where a ≥ A and b ≥ B, (a − A)·(b − B) ≥ 0, and a·b ≥ B·a + A·b − A·B, which is linear; and so at each of the four corners. Each is a law, its premises in it, so it holds wherever it stands; only which A and B are worth asking is read off the intervals. No claim s * c <= 2^125 of
 // an s below 2^63 and a c below 2^62 was proven, the prover knowing a product by its sign (ringdouble-2026-12-14). PlantProductUnbounded.
+//
+// ITS PREMISE IS THE BOX OF WHAT THE FACTORS ARE OF, each bound a literal the question has where its value is: a ≥ A of a sum or a product is no literal, and was a case of the search, three for each corner, so that a cube's
+// wrong identity took 25 minutes to refuse (polybox-2026-12-15). Each bound of the box is closed by the unit rule (presburger's propagation) where the question has it, and the corner is left alone. A product's own ends rest on its factors' box, and so on down. The implication is
+// weaker for a premise that is stronger, and as sound. PlantEnvelopeOnItsEnds states the premise on the factors' ends, as before.
 func (x *prover) envelope(l, a, b presburger.Lin) []*presburger.Formula {
 	al, ah, ok := x.ends(a)
 	bl, bh, ok2 := x.ends(b)
 	if !ok || !ok2 || PlantProductUnbounded {
 		return nil
 	}
+	box := x.boxOf(a, b)
 	var out []*presburger.Formula
 	corner := func(A, B *big.Int, up, right int64) { // up and right are 1 where the end is the lower one
 		p, q := a.Add(presburger.ConstBig(A), -1).Scale(up), b.Add(presburger.ConstBig(B), -1).Scale(right)
 		// (a − A)·(b − B) = l − B·a − A·b + A·B
 		w := l.Plus(a, presburger.ZBig(new(big.Int).Neg(B))).Plus(b, presburger.ZBig(new(big.Int).Neg(A))).Add(presburger.ConstBig(new(big.Int).Mul(A, B)), 1)
-		out = append(out, presburger.Implies(presburger.And(presburger.Ge(p), presburger.Ge(q)), presburger.Ge(w.Scale(up*right))))
+		premise := presburger.And(presburger.Ge(p), presburger.Ge(q))
+		if !PlantEnvelopeOnItsEnds {
+			premise = presburger.And(box...)
+		}
+		out = append(out, presburger.Implies(premise, presburger.Ge(w.Scale(up*right))))
 	}
 	for n := range l.Coef {
 		if p := x.vars[n]; p != nil && len(l.Coef) == 1 {
+			p.box = box
 			for _, e := range [][2]*big.Int{{al, bl}, {al, bh}, {ah, bl}, {ah, bh}} {
 				v := new(big.Int).Mul(e[0], e[1])
 				if p.lo == nil || v.Cmp(p.lo) < 0 {
@@ -895,6 +906,48 @@ func (x *prover) ends(t presburger.Lin) (lo, hi *big.Int, ok bool) {
 
 // PlantProductUnbounded knows a product by its factors' signs alone (TestAProductIsBoundedByItsFactors).
 var PlantProductUnbounded bool
+
+// PlantEnvelopeOnItsEnds states a corner's premise on the factors' ends, a ≥ A, which no literal decides (TestAPolynomialIdentityIsDecided's wrong cube, in its time).
+var PlantEnvelopeOnItsEnds bool
+
+// boxOf is the box the terms' ends rest on: of each value they are of, its bounds as its side states them, and of each product its own box; once each.
+func (x *prover) boxOf(ts ...presburger.Lin) []*presburger.Formula {
+	var out []*presburger.Formula
+	seen := map[string]bool{}
+	var of func(t presburger.Lin)
+	of = func(t presburger.Lin) {
+		var ns []string
+		for n := range t.Coef {
+			ns = append(ns, n)
+		}
+		sort.Strings(ns)
+		for _, n := range ns {
+			p := x.vars[n]
+			if p == nil {
+				continue
+			}
+			if p.lo != nil {
+				for _, f := range p.box {
+					if k := f.String(); !seen[k] {
+						seen[k] = true
+						out = append(out, f)
+					}
+				}
+				continue
+			}
+			for _, f := range boundsOf(x.fact(p.v).v, presburger.Var(n)) {
+				if k := f.String(); !seen[k] {
+					seen[k] = true
+					out = append(out, f)
+				}
+			}
+		}
+	}
+	for _, t := range ts {
+		of(t)
+	}
+	return out
+}
 
 func foldInt(o Op, a, b *big.Int) (*big.Int, bool) {
 	z := new(big.Int)
@@ -1897,6 +1950,9 @@ func (x *prover) quantified(p *Prop, no bool, args []V, env map[string]presburge
 		if no {
 			b = presburger.Not(b)
 		}
+		if f, ok := x.bound(p, true, no, bv, d, b, args, env); ok {
+			return f
+		}
 		out := []*presburger.Formula{presburger.Forall(bv, presburger.Implies(d, b))}
 		for _, w := range x.witnesses(p, args) { // its instances, which it implies
 			e := extend(env, p.X, w)
@@ -1953,6 +2009,9 @@ func (x *prover) native(p *Prop, args []V, env map[string]presburger.Lin) *presb
 		bv := fmt.Sprintf("x%d", x.fresh)
 		e := extend(env, p.X, presburger.Var(bv))
 		d, b := x.native(p.Subs[0], args, e), x.native(p.Subs[1], args, e)
+		if f, ok := x.bound(p, p.K == PForall, false, bv, d, b, args, env); ok {
+			return f
+		}
 		if p.K == PForall {
 			return presburger.Forall(bv, presburger.Implies(d, b))
 		}
@@ -1966,6 +2025,106 @@ func (x *prover) native(p *Prop, args []V, env map[string]presburger.Lin) *presb
 		return x.atom(p.Rel, p.L, p.R, args, env)
 	}
 	return x.formula(p, false, args, env)
+}
+
+// A PRODUCT OF A BOUND VARIABLE IS NO PRESBURGER TERM (randomclaim seed 711629754). A product, a quotient or a remainder is a symbol of its own, named by its operands, and its facts are stated beside the
+// question; of a bound variable x, that symbol is one value for every x, so ∀ x ∈ 0..4 : x·y = x read ∀ x : P = x, which is false, and from a false hypothesis anything followed: `∃ i ∈ 0..4 : i · (3 + p) ≠ i`
+// was proven of a p ∈ −5..5, false at p = −2. What a formula reads of x through such a symbol it does not say of x.
+//
+// So a quantifier whose formula does is its instances where its domain has constant ends, at most 32 of them: ∀ their conjunction and ∃ their disjunction, which are it. Elsewhere it is a proposition of its own
+// that nothing constrains, beside the instances that are its consequences (∀) or its witnesses (∃): as a hypothesis it says no more than they do, and as a claim it is proven only by them. PlantBoundInProduct.
+func (x *prover) bound(p *Prop, all, no bool, bv string, d, b *presburger.Formula, args []V, env map[string]presburger.Lin) (*presburger.Formula, bool) {
+	if PlantBoundInProduct || !x.throughCompound(presburger.And(d, b), bv) {
+		return nil, false
+	}
+	inst := func(w presburger.Lin) *presburger.Formula {
+		e := extend(env, p.X, w)
+		bw := x.native(p.Subs[1], args, e)
+		if no {
+			bw = presburger.Not(bw)
+		}
+		dw := x.native(p.Subs[0], args, e)
+		if all {
+			return presburger.Implies(dw, bw)
+		}
+		return presburger.And(dw, bw)
+	}
+	var out []*presburger.Formula
+	if lo, hi, ok := constRange(d, bv); ok && new(big.Int).Sub(hi, lo).Cmp(big.NewInt(32)) < 0 {
+		for c := new(big.Int).Set(lo); c.Cmp(hi) <= 0; c.Add(c, big.NewInt(1)) {
+			out = append(out, inst(presburger.ConstBig(c)))
+		}
+	} else {
+		x.fresh++
+		out = append(out, presburger.Prop(fmt.Sprintf("#q%d", x.fresh)))
+	}
+	// and the instances at the values the program computes it of, which say it of their own products: y == k·k of the k it was made from, where y == c·c of each constant c would need k's every value
+	for _, w := range x.witnesses(p, args) {
+		out = append(out, inst(w))
+	}
+	if all {
+		return presburger.And(out...), true
+	}
+	if len(out) == 0 {
+		return presburger.Or(presburger.Ge(presburger.Const(-1))), true // an empty domain: ∃ is false
+	}
+	return presburger.Or(out...), true
+}
+
+// PlantBoundInProduct reads a quantifier's product of its variable as a symbol of its own, as before: a false claim was proven (TestTheSearchFindsAFalseClaim).
+var PlantBoundInProduct bool
+
+// throughCompound says f reads bv through a symbol computed of it: a product, a quotient, a remainder.
+func (x *prover) throughCompound(f *presburger.Formula, bv string) bool {
+	found := false
+	var walk func(f *presburger.Formula)
+	walk = func(f *presburger.Formula) {
+		if f == nil || found {
+			return
+		}
+		for n := range f.T.Coef {
+			if p := x.vars[n]; p != nil && slices.Contains(p.of, bv) {
+				found = true
+				return
+			}
+		}
+		for _, s := range f.Xs {
+			walk(s)
+		}
+	}
+	walk(f)
+	return found
+}
+
+// constRange is the constant ends a domain states of bv, each an atom of bv alone with a unit coefficient, in a conjunction.
+func constRange(d *presburger.Formula, bv string) (lo, hi *big.Int, ok bool) {
+	var walk func(f *presburger.Formula)
+	walk = func(f *presburger.Formula) {
+		switch f.Kind {
+		case presburger.FAnd:
+			for _, s := range f.Xs {
+				walk(s)
+			}
+		case presburger.FGe:
+			c, only := f.T.Coef[bv]
+			if !only || len(f.T.Coef) != 1 {
+				return
+			}
+			k := presburger.KOf(f.T)
+			switch {
+			case c.Big().Cmp(big.NewInt(1)) == 0: // bv + k ≥ 0
+				if v := new(big.Int).Neg(k); lo == nil || v.Cmp(lo) > 0 {
+					lo = v
+				}
+			case c.Big().Cmp(big.NewInt(-1)) == 0: // k − bv ≥ 0
+				if hi == nil || k.Cmp(hi) < 0 {
+					hi = new(big.Int).Set(k)
+				}
+			}
+		}
+	}
+	walk(d)
+	return lo, hi, lo != nil && hi != nil
 }
 
 // expanded is a·b as the sum of its monomials, where a or b is a sum: a·b = Σ aᵢbⱼ·vᵢvⱼ, each monomial its factors in one order, the normal form

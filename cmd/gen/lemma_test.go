@@ -10,6 +10,7 @@ import (
 
 	"oroboros/eval"
 	"oroboros/ir"
+	"oroboros/presburger"
 )
 
 const sumSpec = "spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n"
@@ -164,6 +165,23 @@ func TestAPolynomialIdentityIsDecided(t *testing.T) {
 		{"factors in another order", of("a * b * a == b * a * a"), ""},
 	})
 	logicPlanted(t, &ir.PlantProductUnexpanded, "with products opaque", of("(a + b) * (a - b) == a * a - b * b"), "does not follow")
+	// AND A PRODUCT'S ENVELOPE IS NO CASE OF THE SEARCH (polybox-2026-12-15): each corner's premise is the box of what its factors are of, a literal of the question each, closed by the unit rule. On its factors' ends, a ≥ A of a sum, no literal decided
+	// it, and every corner was three cases in each of which the Omega test eliminated again: the wrong cube's refusal made 23 times the rows, and took 25 minutes while the test of exactness was quadratic in them
+	wrong := of("(a + b) * (a + b) * (a + b) == a * a * a + 3 * a * a * b + 2 * a * b * b + b * b * b")
+	rows := func(p *bool) int64 {
+		if p != nil {
+			*p = true
+			defer func() { *p = false }()
+		}
+		from := presburger.Rows.Load()
+		if err := logicGen(t, wrong); err == nil || !strings.Contains(err.Error(), "`assert`") {
+			t.Fatalf("the wrong cube: %v", err)
+		}
+		return presburger.Rows.Load() - from
+	}
+	if boxed, ends := rows(nil), rows(&ir.PlantEnvelopeOnItsEnds); 4*boxed > ends {
+		t.Errorf("the wrong cube's refusal made %d rows, and %d with each corner on its factors' ends: want a quarter at most", boxed, ends)
+	}
 }
 
 // WHAT IS BELIEVED AND NEVER RUN ENDS, AND DOES NOTHING (ADR 0230; ir/prove.go's endsUnrun): after a loop with no end everything is proven, and after a call that stopped the

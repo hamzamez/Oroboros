@@ -707,6 +707,28 @@ func (x *dexp) call(out []Stmt, fn string, args, res []V) []Stmt {
 	return x.inline(out, callee, args, res)
 }
 
+// PlantAnswerRowLost binds an instance's answer to the site's result whatever its row, as before (TestAConstantDigitIsInItsRow).
+var PlantAnswerRowLost bool
+
+// inRow is v in the row want: the unsigned word's conversion where v is an integer of the language's and want the unsigned word, or back; v itself where the two agree, or neither is a word's.
+func inRow(f *Func, out []Stmt, v V, want string) ([]Stmt, V) {
+	have := f.Types[v]
+	conv := ""
+	switch {
+	case have == want:
+	case want == "u64" && isIntegerType(have):
+		conv = "u64-of"
+	case have == "u64" && isIntegerType(want):
+		conv = "int-of-u64"
+	}
+	if conv == "" {
+		return out, v
+	}
+	w := V(len(f.Types))
+	f.Types = append(f.Types, want)
+	return append(out, Stmt{Op: OCall, Name: conv, Args: []V{v}, Res: []V{w}, FromTerm: true}), w
+}
+
 // PlantDoubleUnspecialized inlines the theory's general instance at constant digits too: the answers are the same and only
 // the code's size differs (a measurement's switch, as PlantDoubleDivByShiftOff was).
 var PlantDoubleUnspecialized bool
@@ -715,6 +737,13 @@ var PlantDoubleUnspecialized bool
 func (x *dexp) inline(out []Stmt, callee *Func, args, res []V) []Stmt {
 	n := len(out)
 	out = inlineInto(x.f, out, callee, args, res, x.ren)
+	// AN ANSWER IN ITS RESULT'S ROW: an instance at constant digits answers constants, which are no row's (`int`, its results spelled 0..2^64-1), and the site's result is the unsigned word's. Renamed
+	// to the constant as it was, a loop's digit was given an `int` where its parameter is `u64`, and IR_P did not verify (ringrow-2026-12-15). PlantAnswerRowLost.
+	for _, r := range res {
+		if y, ok := x.ren[r]; ok && !PlantAnswerRowLost {
+			out, x.ren[r] = inRow(x.f, out, y, x.f.Types[r])
+		}
+	}
 	// the theory's statements are its term's (FromTerm), decided under the site's facts and counted only if unproven
 	var mark func(ss []Stmt)
 	mark = func(ss []Stmt) {

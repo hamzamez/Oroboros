@@ -289,3 +289,63 @@ export fn main() () {
 		t.Error("with the high digit read as a natural's it answers right still")
 	}
 }
+
+// A READING THAT FAILS TAKES ITS DEFINITIONS WITH IT (ir/relate.go; relkey-2026-12-15): the relational decision, reading a guard's other side past its node budget, kept what an ascription on the way had
+// defined, its operand read as 0 and said to be in its fact, false; from it a residue mod 2^65 of a value past 2^190 was proven in the word, its interval empty, and the loop gave the constant 0 on Go and
+// windows. Found by the residues' random programs, on 2026-12-15.
+func TestAFailedReadingTakesItsDefinitions(t *testing.T) {
+	const src = `use io
+fn f0(n ∈ 0..4, a ∈ 0..2^64-1, c ∈ -2^63..2^63-1) () {
+    s = loop i = 0, s = 20 { i >= n -> s; else -> again(i + 1, ((((130079776020718046 + a) - (18446744073709551615 * 16346792430549468095978799974052207375)) - ((i - a) + (s * 18446744073709551615))) mod 2^65)) }
+    io.print_int((s >> 26) mod 2^54)
+    io.print_int((s >> 80) mod 2^12)
+    io.print_int((s >> 109) mod 2^17)
+    ()
+}
+export fn main() () {
+    loop q = 0 {
+        q >= 4 -> ()
+        else -> {
+            a = if q == 0 { 0 } else { if q == 1 { 18446744073709551615 } else { if q == 2 { 12345678901234567 } else { 9223372036854775808 } } }
+            c = if q == 0 { (0 - 9223372036854775808) } else { if q == 1 { 9223372036854775807 } else { if q == 2 { (0 - 1) } else { 77 } } }
+            f0(q + 1, a, c)
+            again(q + 1)
+        }
+    }
+}
+`
+	M, _ := new(big.Int).SetString("18446744073709551615", 10)
+	K, _ := new(big.Int).SetString("16346792430549468095978799974052207375", 10)
+	MK := new(big.Int).Mul(M, K)
+	var want []string
+	for q, a := range []*big.Int{new(big.Int), M, big.NewInt(12345678901234567), pow2(63)} {
+		s := big.NewInt(20)
+		for i := 0; i <= q; i++ {
+			x := new(big.Int).Add(big.NewInt(130079776020718046), a)
+			x.Sub(x, MK)
+			x.Sub(x, new(big.Int).Add(new(big.Int).Sub(big.NewInt(int64(i)), a), new(big.Int).Mul(s, M)))
+			s = x.Mod(x, pow2(65))
+		}
+		for _, sh := range [][2]int{{26, 54}, {80, 12}, {109, 17}} {
+			want = append(want, new(big.Int).Mod(new(big.Int).Rsh(s, uint(sh[0])), pow2(sh[1])).String())
+		}
+	}
+	run := func(target string) string {
+		out, err := buildAndRun(t, src, target, "")
+		if err != nil {
+			t.Fatalf("%s: %v", target, err)
+		}
+		return strings.Join(strings.Fields(out), " ")
+	}
+	for _, target := range []string{"go", "windows"} {
+		if got := run(target); got != strings.Join(want, " ") {
+			t.Errorf("%s: %s, want %v", target, got, want)
+		}
+	}
+	ir.PlantFailedDefsKept = true
+	got := run("go")
+	ir.PlantFailedDefsKept = false
+	if got == strings.Join(want, " ") {
+		t.Error("with a failed reading's definitions kept, the answers are right: the test sees nothing")
+	}
+}

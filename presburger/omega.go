@@ -43,6 +43,7 @@ import (
 	"math/big"
 	"sort"
 	"strings"
+	"sync/atomic"
 )
 
 // A Constraint is Σ Coef[x]·x + K ≥ 0, or = 0 when Eq.
@@ -159,11 +160,15 @@ var RowBudget = 2000000
 // PlantShadowUncharged charges a shadow's rows to nothing, so a question's work is its steps alone (TestAShadowsRowsAreCharged).
 var PlantShadowUncharged bool
 
+// Rows counts the rows the Omega test has made, in every process's decisions: what its eliminations cost (polybox-2026-12-15).
+var Rows atomic.Int64
+
 func (s *solver) charge(n int) {
 	if PlantShadowUncharged {
 		return
 	}
 	s.rows -= n
+	Rows.Add(int64(n))
 	if s.rows < 0 {
 		panic(errBudget)
 	}
@@ -478,16 +483,15 @@ func vecKey(c map[string]Z, sign int64) string {
 func pickVariable(p []row, lower, upper map[string]int) (string, bool) {
 	best, bestExact, bestCost := "", false, math.MaxInt
 	for _, x := range sortedKeys(lower, upper) {
-		exact := true
+		// EXACT (Pugh 1991) where every lower bound's coefficient or every upper's is one: not exact where some row has x above 1 and some row below −1. Asked of each pair of rows, it was quadratic in them, and a system
+		// of products' envelopes spent its time here (polybox-2026-12-15)
+		above, below := false, false
 		for _, r := range p {
-			if a := r.coef[x]; a.Cmp(zOne) > 0 {
-				for _, q := range p {
-					if b := q.coef[x].Neg(); b.Cmp(zOne) > 0 {
-						exact = false
-					}
-				}
-			}
+			a := r.coef[x]
+			above = above || a.Cmp(zOne) > 0
+			below = below || a.Neg().Cmp(zOne) > 0
 		}
+		exact := !(above && below)
 		cost := lower[x] * upper[x]
 		if best == "" || exact && !bestExact || exact == bestExact && cost < bestCost {
 			best, bestExact, bestCost = x, exact, cost

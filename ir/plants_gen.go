@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 517 planted faults, registered so that a memo can key on the active ones.
+// 521 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -15,6 +15,7 @@ func init() {
 		"PlantAnalysisKeyOneVersion":        &PlantAnalysisKeyOneVersion,
 		"PlantAnalysisMemoChecked":          &PlantAnalysisMemoChecked,
 		"PlantAnalysisMemoOff":              &PlantAnalysisMemoOff,
+		"PlantAnswerRowLost":                &PlantAnswerRowLost,
 		"PlantAnyNoSort":                    &PlantAnyNoSort,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
 		"PlantArmConditionOnce":             &PlantArmConditionOnce,
@@ -42,6 +43,7 @@ func init() {
 		"PlantBodyMemoOff":                  &PlantBodyMemoOff,
 		"PlantBothWideningsDead":            &PlantBothWideningsDead,
 		"PlantBoundEffectWrittenIn":         &PlantBoundEffectWrittenIn,
+		"PlantBoundInProduct":               &PlantBoundInProduct,
 		"PlantBoundaryClassFree":            &PlantBoundaryClassFree,
 		"PlantBoundaryTableUnasked":         &PlantBoundaryTableUnasked,
 		"PlantBoundedAboveTheWordIsTheWord": &PlantBoundedAboveTheWordIsTheWord,
@@ -138,6 +140,7 @@ func init() {
 		"PlantEntryIsTheTables":             &PlantEntryIsTheTables,
 		"PlantEntryParamUnseeded":           &PlantEntryParamUnseeded,
 		"PlantEntryTableOfNumerals":         &PlantEntryTableOfNumerals,
+		"PlantEnvelopeOnItsEnds":            &PlantEnvelopeOnItsEnds,
 		"PlantEquationUnmultiplied":         &PlantEquationUnmultiplied,
 		"PlantEveryClaimAsked":              &PlantEveryClaimAsked,
 		"PlantEveryLoopSearched":            &PlantEveryLoopSearched,
@@ -148,6 +151,7 @@ func init() {
 		"PlantFactoredCallsOwed":            &PlantFactoredCallsOwed,
 		"PlantFactoredOpsUnheld":            &PlantFactoredOpsUnheld,
 		"PlantFactsUnrenumbered":            &PlantFactsUnrenumbered,
+		"PlantFailedDefsKept":               &PlantFailedDefsKept,
 		"PlantFalseRun":                     &PlantFalseRun,
 		"PlantFieldCopyEscapes":             &PlantFieldCopyEscapes,
 		"PlantFieldReadTwice":               &PlantFieldReadTwice,

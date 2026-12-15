@@ -41,6 +41,7 @@ import (
 	"math"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -522,8 +523,57 @@ func (c *checker) compilerStep() result {
 		return result{status: fail, detail: strings.Join(failed, "; ") + " — " + filepath.ToSlash(rel),
 			log: strings.Join(tails, "\n")}
 	}
+	// A TEST'S TIME IS JUDGED (hamza, 2026-12-15): one that took past its budget is a review, kept only by re-recording the weights, `-accept "why" -retest`. A test of the claims' prover took 25 minutes
+	// in a check that passed, and nothing asked why (polybox-2026-12-15)
+	if slow := slowTests(observed, readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))); len(slow) > 0 {
+		c.slowTests = true
+		return result{status: review, detail: fmt.Sprintf("%d test(s) past their budget (%s, and %d times their recorded weight): %s; keep their times with -accept \"why\" -retest — %s",
+			len(slow), testBudget, testBudgetRatio, strings.Join(first(slow, 6), "; "), detail)}
+	}
 	return result{status: pass, detail: detail}
 }
+
+// testBudget and testBudgetRatio are a test's budget: past both, its time is a review. The ratio is over the recorded weight, a time measured in a check like this one, so a load that slows every test slows the
+// weight too; the floor keeps a test of seconds from being judged by its noise.
+const (
+	testBudget      = 5 * time.Minute
+	testBudgetRatio = 3
+)
+
+// slowTests are the tests observed past their budget, the slowest first: past the floor, and past the ratio over their recorded weight, or with none recorded.
+func slowTests(observed, recorded map[testKey]float64) []string {
+	if PlantTestTimesUnjudged {
+		return nil
+	}
+	type slow struct {
+		k   testKey
+		s   float64
+		was float64
+	}
+	var out []slow
+	for k, s := range observed {
+		if s < testBudget.Seconds() {
+			continue
+		}
+		if was, ok := recorded[k]; ok && s <= testBudgetRatio*was {
+			continue
+		}
+		out = append(out, slow{k, s, recorded[k]})
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].s > out[j].s })
+	var names []string
+	for _, x := range out {
+		w := "none recorded"
+		if x.was > 0 {
+			w = fmt.Sprintf("%.0f s recorded", x.was)
+		}
+		names = append(names, fmt.Sprintf("%s.%s %.0f s, %s", path.Base(x.k.pkg), x.k.test, x.s, w))
+	}
+	return names
+}
+
+// PlantTestTimesUnjudged judges no test's time, as before (TestATestPastItsBudgetIsAReview).
+var PlantTestTimesUnjudged bool
 
 // anyFailed says a group's stream reports a failed test.
 func anyFailed(report map[testKey]testEvent) bool {

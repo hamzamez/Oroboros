@@ -2645,7 +2645,17 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		if many && (x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, x.final) == presburger.Unsat) {
 			return k/2 + 1
 		}
-		if !many && x.ctx.Quick(hyps) == presburger.Unsat {
+		quick := presburger.Unknown
+		if !many {
+			quick = x.ctx.Quick(hyps)
+		}
+		// A MODEL OF EVERY HYPOTHESIS IS ONE OF EACH SUBSET (quicksat-2026-12-15): what follows asks the Omega test of these or of fewer, and each
+		// would find one. A false claim's every round asked it, where the products' envelopes made it the cost of the refusal. PlantModelUnbelieved.
+		if quick == presburger.Sat && !PlantModelUnbelieved {
+			ModelsBelieved++
+			continue
+		}
+		if quick == presburger.Unsat {
 			if ProveSay != nil {
 				ProveSay(fmt.Sprint("PROVEN at ", k))
 				for _, h := range hyps {
@@ -2684,6 +2694,26 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 	}
 	return 0
 }
+
+// quickOrExact says hyps have no model: the quick decision's refutation, or the Omega test's where the quick one has found no model.
+func quickOrExact(c *presburger.Context, hyps []*presburger.Formula) bool {
+	switch c.Quick(hyps) {
+	case presburger.Unsat:
+		return true
+	case presburger.Sat:
+		if !PlantModelUnbelieved {
+			ModelsBelieved++
+			return false
+		}
+	}
+	return presburger.SatisfiesAll(last(hyps)) == presburger.Unsat
+}
+
+// PlantModelUnbelieved asks the Omega test of hypotheses the quick decision has found a model of (TestAModelEndsTheRound).
+var PlantModelUnbelieved bool
+
+// ModelsBelieved counts the rounds a model ended, for TestAModelEndsTheRound.
+var ModelsBelieved int
 
 // QuickChoices is how many choices the search over every fact makes before facts are chosen.
 var QuickChoices = 60

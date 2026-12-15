@@ -36,16 +36,22 @@ func TestQuickAgreesWithOmega(t *testing.T) {
 		}
 		return Or(f(d-1), f(d-1))
 	}
-	unsat, missed, sat := 0, 0, 0
+	unsat, missed, sat, models := 0, 0, 0, 0
+	var drawn [][]*Formula
 	for i := 0; i < 20000; i++ {
 		var fs []*Formula
 		for n := 2 + r.Intn(6); n > 0; n-- {
 			fs = append(fs, f(2))
 		}
+		drawn = append(drawn, fs)
 		a, b := Quick(fs), SatisfiesAll(fs)
 		switch {
 		case a == Unsat && b == Sat:
 			t.Fatalf("%v is satisfiable, and the quick decision refutes it", fs)
+		case a == Sat && b == Unsat:
+			t.Fatalf("%v has no model, and the quick decision found one", fs)
+		case a == Sat:
+			models++
 		case a == Unsat:
 			unsat++
 		case b == Unsat:
@@ -57,8 +63,20 @@ func TestQuickAgreesWithOmega(t *testing.T) {
 			sat++
 		}
 	}
-	t.Log(unsat, "refuted,", missed, "missed,", sat, "satisfiable or not known")
-	if unsat < 1000 {
-		t.Fatal("the quick decision refutes too little to be a test of it")
+	t.Log(unsat, "refuted,", missed, "missed,", models, "with a model found,", sat, "satisfiable or not known")
+	if unsat < 1000 || models < 1000 {
+		t.Fatal("the quick decision refutes, or finds models, too little to be a test of it")
+	}
+	// and a model said where there is none is found: Sat wherever no refutation is, its values integers or not
+	PlantQuickModelLoose = true
+	defer func() { PlantQuickModelLoose = false }()
+	caught := 0
+	for _, fs := range drawn[:4000] {
+		if Quick(fs) == Sat && SatisfiesAll(fs) == Unsat {
+			caught++
+		}
+	}
+	if caught == 0 {
+		t.Error("with every search that ends unrefuted called a model, no formula without one is so called: the test sees nothing")
 	}
 }

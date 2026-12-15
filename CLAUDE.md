@@ -185,7 +185,8 @@ any run when the last one from scratch is a day old) it reuses nothing, 22½ min
 finishing together, so the machine's total work is the bound (the compiler step a schedule,
 `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));
 an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles
-on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)).
+on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)). A test past five minutes and three
+times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15).
 
 **The pipeline.** J's reader (`core/jlex.go`, `jparse.go`, `jreadtarget.go`) builds abstract Oroboros's
 trees, and D (`core/desugar.go`) makes the core term; `LoadResolved` resolves modules and expands `case`,

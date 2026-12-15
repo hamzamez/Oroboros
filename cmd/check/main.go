@@ -118,6 +118,7 @@ type checker struct {
 	fast      []slowCompile // compiles read faster; at -accept, those a pair confirmed
 	retime    bool          // -retime: re-record the time baseline though nothing crossed the rule
 	retest    bool          // -retest: re-record the compiler step's test weights from this run
+	slowTests bool          // the compiler step's review is its tests' times alone (groups.go, slowTests)
 	timing    bool          // -timing: judge compile time; the plain check only notes it (quiet.go)
 	unquiet   string        // in -timing, why the machine is not quiet, and so nothing was judged
 	// The memo (keys.go): this tree's keys, the prior record, whether this run
@@ -524,7 +525,10 @@ func main() {
 			}
 		}
 	}
-	if code == 2 {
+	if code == 2 && c.results["compiler"].status == review {
+		fmt.Println("\n   A test took past its budget. Make it faster, or keep its time with -accept \"reason\" -retest.")
+	}
+	if code == 2 && c.results[c.emissionStep()].status == review {
 		fmt.Println("\n   Emission changed. Review it (gauntlet/check/README.md). Keep it with -accept \"reason\"\n" +
 			"   only if it is correct and nothing a benchmark covers got slower; otherwise fix the code.")
 	}
@@ -582,7 +586,8 @@ func (c *checker) acceptRun(reason string) {
 		if c.timing {
 			break
 		}
-		if got := c.results[need]; got.status != pass {
+		// a compiler step whose only review is its tests' times is accepted by recording them
+		if got := c.results[need]; got.status != pass && !(need == "compiler" && got.status == review && c.slowTests && c.retest) {
 			fmt.Printf("\n── accept: refused — %s must pass in the same run, and it is %s\n", need, got.status)
 			c.results[es] = result{status: review,
 				detail: r.detail + fmt.Sprintf(" — NOT accepted: %s is %s", need, got.status)}
@@ -599,7 +604,7 @@ func (c *checker) acceptRun(reason string) {
 		c.results[es] = result{status: fail, detail: "accepting: " + err.Error()}
 		return
 	}
-	if c.retest && c.tier == "" && c.results["compiler"].status == pass {
+	if c.retest && c.tier == "" && (c.results["compiler"].status == pass || c.results["compiler"].status == review && c.slowTests) {
 		// THE COMPILER STEP'S WEIGHTS, re-recorded from the run whose verdicts
 		// this accept uses: its compiler step passed, so every test ran and
 		// was timed (groups.go). Under -retime, which needs -timing and so runs

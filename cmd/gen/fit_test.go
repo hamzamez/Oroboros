@@ -168,19 +168,23 @@ func TestAFitIsOwedWhereAValueIsRead(t *testing.T) {
 // A QUESTION IS LEFT where the simplex does not answer it (ir/prove.go, proveWith): a cube's identity asks of twelve products past 2^120, and each was given the Omega test's whole budget, a minute of it.
 func TestAQuestionIsLeft(t *testing.T) {
 	const cube = "export fn h(x ∈ 0..2^40, y ∈ 0..2^40) (0..2^41) { (x + y) * (x + y) * (x + y) - x * x * x - y * y * y - 3 * x * y * (x + y) + x + y }"
-	t0, n := time.Now(), presburger.ExactN
+	// every question, to either decision; and the rule alone, with no round ended by a model: since quicksat-2026-12-15 a model ends this cube's every round, pursued or left
+	asked := func() int { return presburger.ExactN + presburger.QuickN }
+	ir.PlantModelUnbelieved = true
+	defer func() { ir.PlantModelUnbelieved = false }()
+	t0, n := time.Now(), asked()
 	if h, err := heldBy(t, "go", cube); h != inWords || time.Since(t0) > 20*time.Second {
 		t.Errorf("held %v after %v, %v", h, time.Since(t0), err)
 	}
-	left := presburger.ExactN - n
+	left := asked() - n
 	steps, rows := presburger.DecisionBudget, presburger.RowBudget
-	presburger.DecisionBudget, presburger.RowBudget, n = 200, 2000, presburger.ExactN // small, or it is the minute
+	presburger.DecisionBudget, presburger.RowBudget, n = 200, 2000, asked() // small, or it is the minute
 	ir.PlantQuestionPursued = true
 	_, _ = heldBy(t, "go", cube)
 	ir.PlantQuestionPursued = false
 	presburger.DecisionBudget, presburger.RowBudget = steps, rows
-	if pursued := presburger.ExactN - n; pursued <= left {
-		t.Errorf("%d questions to the exact decision, and %d with every one pursued: want more", left, pursued)
+	if pursued := asked() - n; pursued <= left {
+		t.Errorf("%d questions asked, and %d with every one pursued: want more", left, pursued)
 	}
 }
 

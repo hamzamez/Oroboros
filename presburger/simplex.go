@@ -10,7 +10,9 @@ import (
 
 // THE QUICK DECISION: the simplex method with bounds that are asserted and retracted (Dutertre and de Moura 2006), under DPLL's search,
 // over ℚ, with a bound of an integer form tightened to an integer and a few branches on a value that is none. Unsat is ℤ's: what has no
-// rational model, or none on either side of a branch, has no integer one. Anything else is the Omega test's to say.
+// rational model, or none on either side of a branch, has no integer one. SAT IS A MODEL'S (quicksat-2026-12-15): where the search ends
+// on values that are integers, satisfying every formula it was given, and it read every one whole (no quantifier it leaves to the Omega
+// test, no bound past its limit), those values are a model in ℤ, and the formulas are satisfiable. Anything else is the Omega test's to say.
 
 // A rational is two words where they hold it, and a big one where they do not (d = 0): the words' operations are tried, and what passes one is done again exactly (z.go's rule).
 type rat struct {
@@ -444,7 +446,8 @@ type quick struct {
 	*Context
 	limit int64 // a bound past it is not read, 0 for none
 	cut   bool
-	made  int // the choices made
+	made  int  // the choices made
+	model bool // the search ended on integer values that satisfy everything it read
 }
 
 func (q *Context) variable(x string) int {
@@ -865,6 +868,7 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	}
 	if !broken && q.whole() {
 		q.values()
+		q.model = true
 		return false, 0
 	}
 	if q.made++; q.most > 0 && q.made > q.most {
@@ -992,6 +996,7 @@ func (q *quick) integers(n, depth int) (bool, uint64) {
 		return true, (why | more) &^ own(depth)
 	}
 	q.values()
+	q.model = true // every value an integer
 	return false, 0
 }
 
@@ -1015,7 +1020,7 @@ func (q *quick) values() {
 	q.found = m
 }
 
-// Quick decides that a conjunction has no integer model, or does not know. What it does not read it takes as true.
+// Quick decides that a conjunction has no integer model, or that it has one it found, or does not know. What it does not read it takes as true, and then finds no model.
 func Quick(fs []*Formula) Result { return NewContext().Quick(fs) }
 
 // Within is Quick with so many choices and no more: what many facts settle at once they settle in few, and what takes more is asked another way (lazy.go).
@@ -1064,7 +1069,46 @@ func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 	if ok, _ := q.unsat(all, 0); ok {
 		return Unsat, q.cut
 	}
+	if q.model && !q.cut && !PlantQuickModelLoose && !anyUnread(fs) || PlantQuickModelLoose {
+		return Sat, q.cut
+	}
 	return Unknown, q.cut
+}
+
+// PlantQuickModelLoose calls Sat wherever the search ends without a refutation, its values integers or not, all read or not (TestQuickAgreesWithOmega).
+var PlantQuickModelLoose bool
+
+// anyUnread says the quick decision leaves part of a formula unread: a ∀ asserted, or an ∃ denied, which it takes as true.
+func anyUnread(fs []*Formula) bool {
+	var unread func(f *Formula, neg bool) bool
+	unread = func(f *Formula, neg bool) bool {
+		switch f.Kind {
+		case FGe, FDiv, FNDiv, FProp, FNProp, FTrue, FFalse:
+			return false
+		case FEq:
+			return neg && PlantDisequalityOpaque
+		case FNot:
+			return unread(f.Xs[0], !neg)
+		case FAnd, FOr:
+			for _, x := range f.Xs {
+				if unread(x, neg) {
+					return true
+				}
+			}
+			return false
+		case FExists:
+			return neg || unread(f.Xs[0], neg)
+		case FForall:
+			return !neg || unread(f.Xs[0], neg)
+		}
+		return true
+	}
+	for _, f := range fs {
+		if unread(f, false) {
+			return true
+		}
+	}
+	return false
 }
 
 var QuickN, QuickOver, QuickOut int

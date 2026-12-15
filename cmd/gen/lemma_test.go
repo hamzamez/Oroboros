@@ -182,6 +182,23 @@ func TestAPolynomialIdentityIsDecided(t *testing.T) {
 	if boxed, ends := rows(nil), rows(&ir.PlantEnvelopeOnItsEnds); 4*boxed > ends {
 		t.Errorf("the wrong cube's refusal made %d rows, and %d with each corner on its factors' ends: want a quarter at most", boxed, ends)
 	}
+	// AND A MODEL ENDS THE ROUND (quicksat-2026-12-15): the quick decision's model of every hypothesis is one of each subset the Omega test is asked after it, so a false claim's rounds ask it nothing
+	asked := func(p *bool) (int, int) {
+		if p != nil {
+			*p = true
+			defer func() { *p = false }()
+		}
+		from, models := presburger.ExactN, ir.ModelsBelieved
+		if err := logicGen(t, wrong); err == nil || !strings.Contains(err.Error(), "`assert`") {
+			t.Fatalf("the wrong cube: %v", err)
+		}
+		return presburger.ExactN - from, ir.ModelsBelieved - models
+	}
+	exact, models := asked(nil)
+	unbelieved, _ := asked(&ir.PlantModelUnbelieved)
+	if models == 0 || exact >= unbelieved {
+		t.Errorf("the wrong cube's refusal: %d models ended a round, the Omega test asked %d times, and %d with no model believed", models, exact, unbelieved)
+	}
 }
 
 // WHAT IS BELIEVED AND NEVER RUN ENDS, AND DOES NOTHING (ADR 0230; ir/prove.go's endsUnrun): after a loop with no end everything is proven, and after a call that stopped the

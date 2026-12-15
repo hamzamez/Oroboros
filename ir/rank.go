@@ -160,7 +160,7 @@ func (q *query) rank(f string) *rankInfo {
 	by.suppose(neg)
 	for n := 0; n < 8 && by.contents(); n++ {
 	}
-	if hyps := by.known.All(); x.ctx.Quick(hyps) == presburger.Unsat || presburger.SatisfiesAll(last(hyps)) == presburger.Unsat {
+	if hyps := by.known.All(); quickOrExact(x.ctx, hyps) {
 		r.ok = true
 	}
 	return r

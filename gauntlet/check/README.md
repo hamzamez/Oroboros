@@ -50,6 +50,12 @@ share one `go test`. The partition is checked: every test `go test -list` names 
 `-accept "why" -retest` re-records the table from the run whose verdicts the accept uses, every
 test having run (`-retime` is the compile-time table's, and needs `-timing`, which runs no test).
 
+**A test's time is judged** (hamza, 2026-12-15; [polybox](../results/polybox-2026-12-15.md)): a test that takes past five minutes and
+three times its weight in the table, or past five minutes with none recorded, makes the compiler step a REVIEW naming it. Make it
+faster, or keep its time with `-accept "why" -retest`, which an accept allows where the tests' times are the step's only review. The
+weight is a time measured in a check like this one, so a load that slows every test slows it too, and the floor keeps a test of
+seconds from being judged by its noise. A claims' prover test took 25 minutes in a check that passed, and nothing asked why.
+
 **A planted fault runs daily** (hamza, 2026-11-30): in the run from scratch, and in an incremental run
 for a test file the change edits, by `planted.Due(t)` at the head of the test's faults
 ([checktime](../results/checktime-2026-11-30.md)).

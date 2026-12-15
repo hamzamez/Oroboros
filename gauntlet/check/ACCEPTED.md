@@ -10022,3 +10022,10 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/bits-edges.oro java`
 - emitted text changed — `gauntlet/differential/cases/bits-edges.oro windows`
 - compiler output changed — `gauntlet/differential/cases/bits-edges.oro windows`
+
+## 2026-12-15 — on a609f89e, with uncommitted changes
+
+**Reason:** the test budget's first record: TestASortOwesAnOrderOfItsElements 514 s, 615 s on 2026-12-14, a merge sort's proof; its cost owed (quicksat-2026-12-15)
+
+1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+

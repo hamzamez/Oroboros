@@ -17,6 +17,9 @@ const doublePrefix = "dbl/e."
 // digitSet is a digit's set, the unsigned word's.
 const digitSet = "int 0 18446744073709551615"
 
+// countSet is a shift's count known at run time, [0, 2·w − 1] at the digit's width w (prepDouble).
+const countSet = "count"
+
 // doubleSigs are the theory's operations: each digit parameter's set and the results.
 var doubleSigs = map[string]struct{ params, results []string }{
 	"add":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
@@ -54,6 +57,8 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"exor":  {[]string{digitSet, digitSet, digitSet, digitSet}, []string{digitSet, digitSet}},
 	"enot":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}},
 	"erem":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}}, // erem~k
+	"vshl":  {[]string{digitSet, digitSet, countSet}, []string{digitSet, digitSet}},
+	"vshru": {[]string{digitSet, digitSet, countSet}, []string{digitSet, digitSet}},
 	"modw":  {[]string{digitSet, "int 0 9223372036854775806", "int 1 9223372036854775807"}, []string{"int 0 9223372036854775806"}},
 }
 
@@ -229,6 +234,11 @@ func prepDouble(tgt *Target, fn string) (*doublePrep, error) {
 	}
 	w := DigitWidth(tgt)
 	ty.params, ty.results = mapSets(ty.params, w), mapSets(ty.results, w)
+	for i, s := range ty.params {
+		if s == countSet {
+			ty.params[i] = fmt.Sprintf("int 0 %d", 2*w-1)
+		}
+	}
 	if special {
 		if d := pre[0].Int; d > 0 {
 			ty.params, ty.results = bySpecial(ty.params, d), bySpecial(ty.results, d)

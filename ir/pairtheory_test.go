@@ -13,7 +13,7 @@ import (
 // THE PAIR IS ITS THEORY (iota-research §5 item 3): JavaScript's U, two digits of 32 bits (ADR 0151), is the double word's theory
 // (emit/double.oro) at its parameter width = 32, ℤ/2⁶⁴ over ℤ/2³², each operation an instance decided once under its digits' set
 // and run here against ℤ by the IR's interpreter. Its kernel's product is the schoolbook product by half digits, since two digits'
-// product passes the browser's word; PlantPairKernelHost takes the host's product, as at width 64, and the decision refuses it.
+// product passes the browser's word; a shift by a count known at run time is vshl or vshru, at every count. PlantPairKernelHost takes the host's product, as at width 64, and the decision refuses it.
 func TestThePairIsItsTheory(t *testing.T) {
 	B := new(big.Int).Lsh(big.NewInt(1), 32)
 	M := new(big.Int).Lsh(big.NewInt(1), 64)
@@ -85,6 +85,12 @@ func TestThePairIsItsTheory(t *testing.T) {
 			same(fmt.Sprintf("eshl~%d(%v)", k, x), run(fmt.Sprintf("eshl~%d", k), xh, xl), mod(new(big.Int).Mul(x, p)))
 			same(fmt.Sprintf("eshru~%d(%v)", k, x), run(fmt.Sprintf("eshru~%d", k), xh, xl), new(big.Int).Quo(x, p))
 			same(fmt.Sprintf("erem~%d(%v)", k, x), run(fmt.Sprintf("erem~%d", k), xh, xl), new(big.Int).Mod(x, p))
+		}
+		// a count known at run time (the book's finding 323), each from 0 to 63, k = 0 the identity apart
+		for k := int64(0); k < 64; k++ {
+			p := new(big.Int).Lsh(big.NewInt(1), uint(k))
+			same(fmt.Sprintf("vshl(%v, %d)", x, k), run("vshl", xh, xl, big.NewInt(k)), mod(new(big.Int).Mul(x, p)))
+			same(fmt.Sprintf("vshru(%v, %d)", x, k), run("vshru", xh, xl, big.NewInt(k)), new(big.Int).Quo(x, p))
 		}
 		for _, y := range vals[max(0, i-3) : i+1] {
 			yh, yl := digits(y)

@@ -10103,3 +10103,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 1160 runs: 823 emitted, 337 refused; 6014 of 6016 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
 
+
+## 2026-12-15 — on c01c18e7, with uncommitted changes
+
+**Reason:** the book's findings 318 to 324: a new differential case, a rotation by a variable on every target, the pair's shift by a count known at run time (vshl, vshru)
+
+1164 runs: 827 emitted, 337 refused; 6035 of 6037 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `gauntlet/differential/cases/rotate-variable.oro browser`
+- new source — `gauntlet/differential/cases/rotate-variable.oro go`
+- new source — `gauntlet/differential/cases/rotate-variable.oro java`
+- new source — `gauntlet/differential/cases/rotate-variable.oro windows`

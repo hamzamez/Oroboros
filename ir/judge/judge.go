@@ -284,6 +284,9 @@ type Report struct {
 type reader struct {
 	f    *ir.Func
 	host Host
+	// where in rel each arm read now begins, the innermost last; and what a question about a flow starts from besides its own value (tally)
+	arms []int
+	seed []string
 	// the program's functions, what each is found to give of its results' lengths, and what is asked when all are read
 	prog   map[string]*ir.Func
 	gives  map[*ir.Func][]rng
@@ -404,13 +407,21 @@ func (j *reader) tally(what string, v ir.V, says, has rng, related func() bool) 
 	}
 	j.out.Said++
 	o := Owed{j.f.Name, what, v, says.String(), has.String()}
+	// A FLOW NO RUN TAKES SAYS NOTHING AGAINST THE TEXT: a range apart from what is said is wrong only where the relations known there leave the flow a value.
+	// Asked after the ranges, `if i <= 0 { 4 } else { 1 }` said 1..1 under a test the ranges did not carry and the relations did, i ≥ 2, and the text was judged
+	// to deny itself where the decision was right (random seed 880532552722). PlantApartBeforeRelated.
+	apart := has.apart(says) && !has.none
 	switch {
 	case has.in(says):
 		j.out.By++
-	case has.apart(says) && !has.none:
+	case apart && PlantApartBeforeRelated:
 		j.out.Wrong = append(j.out.Wrong, o)
 	case related():
 		j.out.Related++
+	case apart && !PlantApartBeforeRelated && func() bool { j.seed = j.tests(); defer func() { j.seed = nil }(); return related() }():
+		j.out.Related++ // no run comes to it: the arm's tests, and what they bear on, hold of no values
+	case apart:
+		j.out.Wrong = append(j.out.Wrong, o)
 	default:
 		j.out.Owed = append(j.out.Owed, o)
 	}
@@ -624,9 +635,26 @@ func (j *reader) foresee(ss []ir.Stmt, loop *ir.Stmt, undo *[]func()) {
 // arm reads a region a test leads to.
 func (j *reader) arm(r *ir.Region, loop *ir.Stmt, c ir.V, holds bool) {
 	known := len(j.rel)
+	j.arms = append(j.arms, known)
 	j.tested(c, holds)
 	j.region(r, loop)
+	j.arms = j.arms[:len(j.arms)-1]
 	j.rel = j.rel[:known]
+}
+
+// tests are the names the innermost arm's own tests are of: its condition's, and its names under their tests.
+func (j *reader) tests() []string {
+	if len(j.arms) == 0 {
+		return nil
+	}
+	var out []string
+	for _, r := range j.rel[min(j.arms[len(j.arms)-1], len(j.rel)):] {
+		for x := range r.t.Coef {
+			out = append(out, x)
+		}
+		out = append(out, r.of...)
+	}
+	return out
 }
 
 // within reads a region and asks to of each yield that ends it.
@@ -1001,3 +1029,6 @@ func Read(p *ir.Program, host Host) Report {
 func (o Owed) String() string {
 	return fmt.Sprintf("%s: %%%d, %s, says %s and has %s", o.Func, o.V, o.What, o.Says, o.Has)
 }
+
+// PlantApartBeforeRelated judges a range apart wrong before the relations are asked, as before (TestAFlowNoRunTakesIsNoDenial).
+var PlantApartBeforeRelated bool

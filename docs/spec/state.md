@@ -290,7 +290,7 @@ These are not language, but they decide what is legal.
 | Escaping closures | refused, but for the window procedure (ADR 0133); the tiers are in [callbacks.md](callbacks.md) |
 | Mutation | only of a state binder, `var`, in a block: a buffer, a map buffer or a cell, or of a `linear` parameter (ADR 0018, 0020, 0047, 0052). A cell is a loop variable after translation; a closure over one is refused |
 | Effect types, monads | none. Purity is one declared bit per primitive ([effects.md](effects.md)) |
-| General equality | **built** (ADR 0186): `==` is the diagonal of every first-order sort; tables and maps of integers, Booleans and strings; a table of tables owed, a function refused |
+| General equality | **built** (ADR 0186): `==` is the diagonal of every first-order sort; tables and maps of integers, Booleans and strings; a table of tables row by row, at every depth (the book's finding 319); a function refused |
 | Bitwise operators | **built** (ADR 0082): ℤ's own, the same on every target; JavaScript's 32-bit operators used only where a result is proven to fit ([integers.md §0b](integers.md)) |
 | String indexing, `length` | not in the language: three hosts give three answers, and three text programs needed neither ([strings.md](strings.md)) |
 | Records and `with` | **built** (ADR 0128, §1 above) |

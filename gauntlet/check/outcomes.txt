@@ -2204,6 +2204,24 @@
    note: gen-run: 2 operation(s) past every word and the double word, held exactly: acc * i; v / 100000000
    note: gen-run: 10 operation(s) in arbitrary precision
    note: gen-run: 22 of 22 integer operations bounded; 10 of 10 loop(s) proven terminating
+== gauntlet/differential/cases/rotate-variable.oro go emitted 092f3731baad03a426f9b80809761ecd9dafbcad27f6707d6eaabbf736ddbe78
+   note: gen-rotr: 3 operation(s) or conversion(s) in the unsigned word
+   note: gen-rotl: 3 operation(s) or conversion(s) in the unsigned word
+   note: gen-rotr: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-rotl: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/rotate-variable.oro browser emitted 55f99df0e1e3ad9d123df6a69101abbb65a4a58c8ef9351921daebf2cca755dd
+   note: gen-rotr: 14 of 14 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-rotl: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/rotate-variable.oro java emitted a059105d1e6e461b5c2e7ff4950708149abc6401235a5efe16048387d18067da
+   note: gen-rotr: 3 operation(s) or conversion(s) in the unsigned word
+   note: gen-rotl: 3 operation(s) or conversion(s) in the unsigned word
+   note: gen-rotr: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-rotl: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== gauntlet/differential/cases/rotate-variable.oro windows emitted f8a53fab3b26f2d47e6780315eb8c0cb7a9d088e280ada0529fc249e779cdb36
+   note: gen-rotr: 3 operation(s) or conversion(s) in the unsigned word
+   note: gen-rotl: 3 operation(s) or conversion(s) in the unsigned word
+   note: gen-rotr: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+   note: gen-rotl: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == gauntlet/differential/cases/segment-lent.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/segment-lent.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/segment-lent.oro java emitted 1d929761353e7e08e819fd14780a7e7d4c3893b0d22870efc68822661f955c58

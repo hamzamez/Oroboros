@@ -36,6 +36,18 @@ type tclassOf struct {
 	parent []V
 	free   map[V]bool // a root whose representation nothing fixes, or fixes at ℤ
 	z      map[V]bool // a root a declaration fixes at the host's integers of any size
+	rows   map[V]V    // a table of tables' root: a member of its rows' class (rowsOf)
+}
+
+// rowsOf is a table of tables' row, a member of the class of every row put into or read out of t's class; -1 where t has none.
+func (c *tclassOf) rowsOf(t V) V {
+	if c == nil || t < 0 || int(t) >= len(c.parent) {
+		return -1
+	}
+	if r, ok := c.rows[c.find(t)]; ok {
+		return r
+	}
+	return -1
 }
 
 // PlantTableIsAWord reads every table as fixed at the word, as before: a prefix sum past 2⁶³
@@ -147,7 +159,25 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 		c.parent[i] = V(i)
 	}
 	is := func(v V) bool { return v >= 0 && int(v) < nv && integerTable(tg, f.Types[v]) }
+	// A TABLE OF TABLES IS REPRESENTED POSITION BY POSITION TOO (ADR 0189, the book's finding 320): ρ([0, n) → ([0, m) → ℤ)) = [0, n) → ρ([0, m) → ℤ), so
+	// its element is a class of tables, every row put into or read out of it one class. Apart, a row read knew nothing of the rows stored, and Pascal's
+	// triangle in a buffer of rows was refused at its first sum. Its classes are joined as a table's are; a boundary fixing one fixes its rows.
+	// PlantRowClassesApart.
+	outer := func(v V) bool {
+		if PlantRowClassesApart || v < 0 || int(v) >= nv {
+			return false
+		}
+		e, ok := strings.CutPrefix(unbuffer(f.Types[v]), "array ")
+		return ok && integerTable(tg, e)
+	}
+	fixedOuter := map[V]bool{}
 	union := func(a, b V) {
+		if outer(a) && outer(b) {
+			if ra, rb := c.find(a), c.find(b); ra != rb {
+				c.parent[rb] = ra
+			}
+			return
+		}
 		if is(a) && is(b) {
 			if ra, rb := c.find(a), c.find(b); ra != rb {
 				c.parent[rb] = ra
@@ -158,6 +188,9 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 	fix := func(v V) {
 		if is(v) {
 			fixed[v] = true
+		}
+		if outer(v) {
+			fixedOuter[v] = true
 		}
 	}
 	exits := func(r *Region, k Term, res []V) {
@@ -194,6 +227,13 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 				if !PlantDiagonalSidesApart {
 					union(s.Args[0], s.Args[1])
 				}
+				continue
+			}
+			// A TABLE OF CONSTANTS IS NOT FIXED BY BEING STATIC DATA (the book's finding 320): `(global NAME (array c…))` is the word class's layout of integers that
+			// are ℤ's as much as the word's, so it demands nothing of its class, and where the class is chosen ℤ the rung builds the table of the same constants
+			// (globalInZ). Fixed, `loop up = array { 1, 1 }` held every table the loop carried in the word, and a row that grew past it was refused at its first
+			// operation. PlantGlobalTableFixes.
+			if _, ok := GlobalInts(s); ok && len(s.Res) == 1 && !PlantGlobalTableFixes {
 				continue
 			}
 			switch s.Op {
@@ -248,6 +288,44 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 			}
 		}
 	})
+	// each table of tables' rows: what is put into one, read out of one, or made its element, joined with its class's row
+	c.rows = map[V]V{}
+	row := func(t, r V) {
+		if !outer(t) || !is(r) {
+			return
+		}
+		if had, ok := c.rows[c.find(t)]; ok {
+			union(had, r)
+		} else {
+			c.rows[c.find(t)] = r
+		}
+	}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			switch {
+			case s.Op == OIndex && len(s.Args) == 2 && len(s.Res) == 1:
+				row(s.Args[0], s.Res[0])
+			case s.Op == OSet && len(s.Args) == 3:
+				row(s.Args[0], s.Args[2])
+			case s.Op == OArray && len(s.Res) == 1:
+				for _, a := range s.Args {
+					row(s.Res[0], a)
+				}
+			case s.Op == OTabulate && len(s.Res) == 1 && len(s.Sub) == 1:
+				for _, args := range ownExits(s.Sub[0], TYield) {
+					for _, a := range args {
+						row(s.Res[0], a)
+					}
+				}
+			}
+		}
+	})
+	for v := range fixedOuter {
+		if r, ok := c.rows[c.find(v)]; ok {
+			fix(r)
+		}
+	}
 	for v := range f.Types {
 		if is(V(v)) {
 			c.free[c.find(V(v))] = true
@@ -393,6 +471,12 @@ func (c *tclassOf) elements(s *Stmt) (eps V, put []V, read V) {
 	}
 	return -1, nil, -1
 }
+
+// PlantRowClassesApart leaves a table of tables' rows in classes of their own, as before: a row read is then free of what was stored (TestATableALoopCarriesLeavesTheWord).
+var PlantRowClassesApart bool
+
+// PlantGlobalTableFixes fixes a table of constants at the word, as before: a table a loop carries from a literal cannot leave it (TestATableALoopCarriesLeavesTheWord).
+var PlantGlobalTableFixes bool
 
 // PlantDiagonalSidesApart leaves Δ's two sides in classes of their own (TestUTF8IsAnIsomorphism).
 var PlantDiagonalSidesApart bool

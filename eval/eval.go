@@ -1596,8 +1596,25 @@ func (e *ev) component(t App, en *env) (Val, []Val, bool) {
 	}
 	i, k, x := e.eval(in.Args[0], en), e.eval(t.Args[1], en), e.eval(t.Args[2], en)
 	was := e.apply(b, []Val{i})
+	// A ROW IS A VALUE (the book's finding 318): an element of a table of tables is a table, which never changes, and may be held elsewhere too; `g[1][2] := 5` wrote into its storage as
+	// a buffer's, which W7 refused under -checked, and without it a bound true of the row was given as the reason. Its meaning, g := g[1 ↦ g[1][2 ↦ 5]], is decided for a table of tuples
+	// alone (spec/local.md); for a row it waits for a program (tables.md), and is refused saying so. PlantRowStoredInPlace.
+	// What is read out of a table is an element, never a buffer. A table is a row; an element held as an unknown is a row or a number, which the evaluator does
+	// not tell apart before the function's types are inferred, and neither has a cell to write. A tuple's component is written, and a map element inserted into.
+	if !PlantRowStoredInPlace {
+		switch was.(type) {
+		case tab:
+			e.refuse("a store into one cell of a row of a table of tables is not built: a row is a table, a value; store the row, `g[i] := …`")
+		case dyn:
+			e.refuse("a store into one cell of an element of a table, which is a value: a row of a table of tables, whose store is not built, or a number, " +
+				"which has no cells; store the element, `g[i] := …`")
+		}
+	}
 	return e.callee(t.F.(Glob).Name), []Val{b, i, e.storeInto(was, k, x)}, true
 }
+
+// PlantRowStoredInPlace stores into a row of a table of tables as into a buffer, as before (TestAStoreIntoARowIsRefusedSayingSo).
+var PlantRowStoredInPlace bool
 
 // restricted is a call of a declaration at parts of buffers, b[lo:hi]: its variant over (b, lo, hi) in the part's place (ADR 0132), the
 // one at the most parts, of one buffer first where they are of one.

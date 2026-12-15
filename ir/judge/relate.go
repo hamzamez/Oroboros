@@ -426,6 +426,12 @@ func (j *reader) about(t lin, rel []relation, asked ir.V) (out []presburger.Cons
 		}
 	}
 	meet(t)
+	for _, x := range j.seed {
+		if !seen[x] {
+			seen[x] = true
+			todo = append(todo, x)
+		}
+	}
 	for len(todo) > 0 && len(out) < most {
 		x := todo[0]
 		todo = todo[1:]

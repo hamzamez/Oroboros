@@ -1302,6 +1302,11 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 	if x, ok := a.(tab); ok && len(x.cols) > 1 {
 		return e.pointwise(rule{e.length(x), x}, b), true
 	}
+	// A TABLE OF TABLES IS EQUAL ROW BY ROW (ADR 0186, the book's finding 319): Δ of a table is its length's and its elements', and an element's is its own sort's; a target's equality is of a
+	// table of words, and a table of tables reached the IR's `eq`, which W5 refused. Its type is declared where it is a parameter, so its rows' are known, and so at every depth. PlantRowsEqualAsWords.
+	if ty := e.tableTypeOf(a); ty != "" && core.ArrayElem(core.ArrayElem(ty)) != "" && !PlantRowsEqualAsWords {
+		return e.rowsEqual(a, b, ty), true
+	}
 	if same(a, b, 1<<30) {
 		if _, ok := a.(dyn); !ok {
 			return boolean(true), true
@@ -1310,8 +1315,44 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 	return nil, false
 }
 
+// PlantRowsEqualAsWords leaves `==` of two tables of tables to the target's equality of a table of words, as before: IR_P does not verify (TestATableOfTablesIsEqualRowByRow).
+var PlantRowsEqualAsWords bool
+
+// tableTypeOf is the declared type of a table that is one value, a parameter or what it was given; "" where it is not declared.
+func (e *ev) tableTypeOf(v Val) string {
+	switch t := e.read(v).(type) {
+	case tab:
+		if len(t.cols) == 1 {
+			if d, ok := t.cols[0].(dyn); ok {
+				return unbuffer(e.b.Declared(d.v))
+			}
+		}
+	case dyn:
+		return unbuffer(e.b.Declared(t.v))
+	}
+	return ""
+}
+
+// rowsEqual is Δ of two tables whose type is ty, a table of tables: the same length, and each pair of rows equal by their own type's Δ.
+func (e *ev) rowsEqual(a, b Val, ty string) Val {
+	row := core.ArrayElem(ty)
+	return e.pointwiseBy(rule{e.length(e.read(a)), e.read(a)}, b, func(x, y Val) Val {
+		if core.ArrayElem(core.ArrayElem(row)) != "" {
+			return e.rowsEqual(x, y, row)
+		}
+		return e.prim("=", []Val{x, y})
+	})
+}
+
+func unbuffer(ty string) string { return strings.TrimPrefix(ty, "buffer ") }
+
 // pointwise is Δ of a rule and a table: the same length, and each value equal.
 func (e *ev) pointwise(x rule, b Val) Val {
+	return e.pointwiseBy(x, b, func(p, q Val) Val { return e.prim("=", []Val{p, q}) })
+}
+
+// pointwiseBy is pointwise with each pair of values compared by eq.
+func (e *ev) pointwiseBy(x rule, b Val, eq func(p, q Val) Val) Val {
 	n := x.n
 	return e.branch(e.prim("=", []Val{n, e.length(b)}), func() Val {
 		body := &region{Region: &ir.Region{Params: e.b.FreshN(1)}}
@@ -1325,7 +1366,7 @@ func (e *ev) pointwise(x rule, b Val) Val {
 			e.within(th, func() { e.assume(cv, true); th.Args = []ir.V{e.atom(boolean(true))} })
 			e.within(el, func() {
 				e.assume(cv, false)
-				q := e.atom(e.prim("=", []Val{e.index(x, i), e.index(b, i)}))
+				q := e.atom(eq(e.index(x, i), e.index(b, i)))
 				go_, stop := &region{Region: &ir.Region{T: ir.TContinue}}, &region{Region: &ir.Region{T: ir.TBreak}}
 				el.T, el.Cond, el.Then, el.Else = ir.TBranch, q, go_.Region, stop.Region
 				e.within(go_, func() { go_.Args = []ir.V{e.atom(e.prim("+", []Val{i, integer(1)}))} })

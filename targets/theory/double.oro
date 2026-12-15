@@ -253,6 +253,17 @@ module dbl/e {
         if k < width { (h >> k, (l >> k) | ((h << (width - k)) mod b)) } else { (0, h >> (k - width)) }
     }
 
+    // THE SAME SHIFTS BY A COUNT KNOWN AT RUN TIME, k ∈ [0, 2·width − 1] (the book's finding 323): the instances' cases as branches,
+    // and k = 0 apart, the identity the instances' 1 <= k leaves out, where the carried bits would move by the whole width, which a
+    // host's shift takes modulo it. So each digit moves by a count in [0, width − 1]
+    pub fn vshl(h, l, k) {
+        if k == 0 { (h, l) } else { if k < width { (((h << k) | (l >> (width - k))) mod b, (l << k) mod b) } else { ((l << (k - width)) mod b, 0) } }
+    }
+
+    pub fn vshru(h, l, k) {
+        if k == 0 { (h, l) } else { if k < width { (h >> k, (l >> k) | ((h << (width - k)) mod b)) } else { (0, h >> (k - width)) } }
+    }
+
     // ⌊x / 2^k⌋ of a signed x, the floor: the high digit read signed (sread) and shifted by S's >>, which keeps the sign, its residue
     // the new high digit, taken by & m, the residue of a word (a shift right stops fusion, so `mod B` has no word to take it); from
     // 64 on both digits are the high one's, shifted

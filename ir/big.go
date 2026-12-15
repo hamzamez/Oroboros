@@ -1658,6 +1658,8 @@ func (g *bigs) stmt(s *Stmt) {
 		g.loopParams = g.loopParams[:len(g.loopParams)-1]
 	case (s.Op == OSet || s.Op == OIndex || s.Op == OArray || s.Op == OTabulate) && g.exactTable(s):
 		g.tableStmt(s)
+	case s.Op == OGlobal && len(s.Res) == 1 && g.exactEps(s.Res[0]):
+		g.globalInZ(s)
 	default:
 		// Every other position is the word's: an index, a stored value, a size,
 		// a key, a table's element.
@@ -1710,6 +1712,20 @@ func (g *bigs) tableStmt(s *Stmt) {
 	g.stmts = append(g.stmts, *s)
 }
 
+// globalInZ is a table of constants whose class is held exactly: the same integers, each widened into ℤ, in a table made where it is read (ztable.go,
+// classesOf). Static data is the word class's layout, made never and released never; a table of ℤ is owned, so it is made, as a literal past the word is.
+func (g *bigs) globalInZ(s *Stmt) {
+	xs, _ := GlobalInts(s)
+	args := make([]V, len(xs))
+	for k, x := range xs {
+		c := g.fresh("int")
+		g.fs[c] = fact{v: rangeIV(x, x)}
+		g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: core.Int(x), Res: []V{c}})
+		args[k] = g.widen(c, "a table's element") // a word's constant into ℤ, as a literal's element is: big-of, or a numeral in read-only data
+	}
+	g.stmts = append(g.stmts, Stmt{Op: OArray, Args: args, Res: s.Res})
+}
+
 // typeTables gives each table of a class held exactly its type, ρ position by position.
 func (g *bigs) typeTables() {
 	if g.tables == nil {
@@ -1721,6 +1737,16 @@ func (g *bigs) typeTables() {
 				g.f.Types[v] = "buffer " + core.BigType
 			} else {
 				g.f.Types[v] = "array " + core.BigType
+			}
+		}
+	}
+	// a table of tables whose rows are held exactly is a table of them (ztable.go, rowsOf)
+	for v := range g.tables.parent {
+		if r := g.tables.rowsOf(V(v)); r >= 0 && g.exactEps(r) {
+			if strings.HasPrefix(g.f.Types[v], "buffer ") {
+				g.f.Types[v] = "buffer array " + core.BigType
+			} else {
+				g.f.Types[v] = "array array " + core.BigType
 			}
 		}
 	}

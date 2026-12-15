@@ -1045,6 +1045,19 @@ func (x *prover) length(t V) presburger.Lin {
 			if l, ok := x.lengthOfElement(s); ok {
 				return l
 			}
+			// A TABLE AT ONE INDEX IS ONE VALUE (congruence; the book's finding 324): a table is a function and a value, t(i) = t(i), so every read of a row of one
+			// table at one index has one length, a function of the table and the index. Each read had its own, and `len(g[0]) > 0 && …` said nothing of the arm's
+			// g[0], refused where `top = g[0]; if len(top) > 0 { top[0] }` was proven. A buffer is written between two reads, and keeps a length a read. PlantRowLengthsApart.
+			if len(s.Args) == 2 && strings.HasPrefix(x.f.Types[s.Args[0]], "array ") && !PlantRowLengthsApart {
+				f := x.fact(r)
+				return x.compound("n"+x.valueName(r), []presburger.Lin{x.length(s.Args[0]), x.lin(s.Args[1])}, func(l presburger.Lin) []*presburger.Formula {
+					out := []*presburger.Formula{presburger.Ge(l)}
+					if f.hasLn {
+						out = append(out, boundsOf(f.ln, l)...)
+					}
+					return out
+				})
+			}
 		case OZero:
 			if isTable(x.f.Types[r]) {
 				return presburger.Const(0)
@@ -2708,6 +2721,9 @@ func quickOrExact(c *presburger.Context, hyps []*presburger.Formula) bool {
 	}
 	return presburger.SatisfiesAll(last(hyps)) == presburger.Unsat
 }
+
+// PlantRowLengthsApart gives each read of a row its own length, as before (TestARowsLengthIsItsTables).
+var PlantRowLengthsApart bool
 
 // PlantModelUnbelieved asks the Omega test of hypotheses the quick decision has found a model of (TestAModelEndsTheRound).
 var PlantModelUnbelieved bool

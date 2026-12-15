@@ -1180,6 +1180,19 @@ func (p *pairs) arith(s *Stmt) {
 	switch s.Op {
 	case OShl, OShr, ODiv, ORem, OMod:
 		c, ok := constArg(s.Args[1])
+		// A SHIFT BY A COUNT KNOWN AT RUN TIME (the book's finding 323) is the theory's at that count, vshl or vshru, its cases branches: a rotation by a variable,
+		// `(x >> r) | (x << ((64 - r) mod 64))`, was refused on the browser for how its value is held. The count is a digit's value, proven in [0, 63].
+		// PlantPairShiftByAVariable refuses it again.
+		if k := p.get(s.Args[1]); !ok && (s.Op == OShl || s.Op == OShr) && p.fs[k].v.within(ei(0), ei(63)) && !p.pair[k] && !PlantPairShiftByAVariable {
+			aH, aL := p.toPair(a, s.Op == OShl && (wrap || res), "an operand of "+s.Op.String())
+			fn := "vshru"
+			if s.Op == OShl {
+				fn = "vshl"
+			}
+			d := p.theory(fn, []V{aH, aL, k}, 2)
+			p.setResult(r, d[0], d[1])
+			return
+		}
 		if !ok || c < 0 {
 			p.fail("%s of a value held in the unsigned word as a pair, by %s, not a constant: not built (ir/pairs.go)",
 				s.Op, termShow(p.fs[p.get(s.Args[1])].v))
@@ -1230,6 +1243,9 @@ func (p *pairs) arith(s *Stmt) {
 	}
 	p.out = append(p.out, *s)
 }
+
+// PlantPairShiftByAVariable refuses a shift of a pair by a count known at run time, as before (TestARotationByAVariableIsAPairs).
+var PlantPairShiftByAVariable bool
 
 // PlantPairResultAnySet returns a result held as a pair whatever its declared
 // set, as before: an export declared Int then returns a BigInt on JavaScript

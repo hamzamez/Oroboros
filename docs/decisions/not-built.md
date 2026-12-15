@@ -99,7 +99,7 @@ and built; what remains is j.md's not-built column.
 | [0115](0115-a-rule-at-an-exports-boundary-is-its-extension.md) | a segment passed to a kept function (`pe`) | **trigger** |
 | [0127](0127-a-scalar-in-s32-is-held-in-an-i32-where-the-triple-prefers-it.md) | K(ℕ\*)'s digits in i32 on i686 (U₃₂); a 32-bit scalar on x86-64 | U₃₂: **measurement** (windows32's big-integer gap). x86-64: **trigger** (a program the gauntlet's JSON does not slow). |
 | [0147](0147-int-is-the-integers-at-an-entry-point-and-decimal-renders-them.md) | an integer of any size at a windows export (a parameter, a result past the word) | **hamza**, 2026-11-21: "leave it this for now until there is demand" |
-| [0151](0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) | JavaScript's pair: short division by a constant below 2²¹, a variable shift, a build's region; E as four 32-bit digits; a residue divided by a non-power of two | **hamza**, 2026-11-21: "optimizations for another time"; the residue **trigger** |
+| [0151](0151-a-representation-holds-a-value-only-where-it-computes-its-uses.md) | JavaScript's pair: short division by a constant below 2²¹, a variable shift of a value held exactly (a residue's is the theory's, [bookfaults](../../gauntlet/results/bookfaults-2026-12-15.md)), a build's region; E as four 32-bit digits; a residue divided by a non-power of two | **hamza**, 2026-11-21: "optimizations for another time"; the residue **trigger** |
 | [0152](0152-the-one-set-is-checked-where-it-claims.md) | each claim at its own set's width, stricter than the one set | **trigger**: "kept as a candidate, owed to a program that meets it" |
 | [0157](0157-a-constant-of-z-is-the-hosts-own.md) | a static numeral that leaves its function (a result the caller does not own); the decision's ends past 192 bits, so a closed term past 2¹⁹¹ is a point | **trigger**; the first a change to the frame rule |
 
@@ -216,7 +216,6 @@ of the compiler (a name in `code` is its case in `gauntlet/notbuilt.txt`). Four 
 | case | what | why |
 |---|---|---|
 | (the book's finding 222) | `CreateWindowExA` of a class that needs a parameter (`"MDICLIENT"`) is accepted with none, and crashes | **hamza**, "not now" (2026-12-01): a class that is not a kind |
-| `eq-tables-of-tables` | `==` on tables of tables: the compiler's own check fails, "IR_P does not verify" | ADR 0186 owed |
 
 **Decided and not built**:
 
@@ -390,7 +389,9 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   ([cpu](../../gauntlet/results/cpu-2026-11-19.md));
 - **JavaScript's pair, the rest** (ADR 0151's "Why not", hamza 2026-11-21: "optimizations for
   another time"): short division by a constant below 2²¹ on the digits (4.3× BigInt on
-  u64repr-2026-09-22's kernel, 1.6× on pairsel's digit sum), a variable shift, a build's region;
+  u64repr-2026-09-22's kernel, 1.6× on pairsel's digit sum), a variable shift of a value held
+  exactly, which the selection sends to BigInt (a residue's, under `mod 2⁶⁴`, is the theory's
+  vshl and vshru since bookfaults-2026-12-15), a build's region;
   and E on JavaScript as four 32-bit digits, BigInt today; trigger
   a program the selection sends to ℤ and a measurement that asks;
 - **U₃₂ on i686** (ADR 0127's "Why not"): K(ℕ\*)'s digit in an i32 read unsigned; trigger the next

@@ -342,6 +342,12 @@ func (p *Program) entry(name, irName string) (f *ir.Func, sig *core.Sig, more bo
 					as = append(as, integer(k))
 					continue
 				}
+				// AN ENTRY POINT'S PARAMETER IS ITS HOST'S VALUE (ADR 0178, the book's finding 321): a function's set is a definition's parameter, given a λ at each call,
+				// and a host has no function of the language to give. Its unknown was a table's, and `k(n)` was refused as an indexing. PlantEntryArrowATable.
+				if orig := p.Sigs[name]; orig != nil && orig.Entry && i < len(orig.Params) && core.IsArrowSet(orig.Params[i].Arrow) && !PlantEntryArrowATable {
+					panic(refusal{fmt.Sprintf("%s's parameter %s is a function, and an entry point's parameters are given by its host, which has no function of the "+
+						"language to give: a function is a definition's parameter, given at each call (ADR 0178)", name, orig.Params[i].Name), true, false})
+				}
 				as = append(as, e.unknown(ty, &params))
 			}
 			e.places(name, v, as)
@@ -910,6 +916,9 @@ func renamed(err error, from, to string) error {
 	}
 	return err
 }
+
+// PlantEntryArrowATable makes an entry point's function parameter a table's unknown, as before (TestAnEntryPointsArrowIsRefusedSayingSo).
+var PlantEntryArrowATable bool
 
 // PlantExportClaimLost owes an export's own result claim nowhere under -checked, as before: false, it was neither run nor refused (TestAnExportsClaimIsItsHostCalls).
 var PlantExportClaimLost bool

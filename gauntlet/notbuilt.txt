@@ -158,11 +158,6 @@ A header's `Map(K, A × B)`.
 refused: "is not a type"
 export fn f(m ∈ Map(Int, (0..9, 0..9))) (Int) { case m[3] { 'some(p) -> { (a, b) = p; a + b }; 'none -> 0 } }
 
-## eq-tables-of-tables go
-Equality of tables of tables (ADR 0186), where the compiler's own check fails.
-refused: "IR_P does not verify"
-export fn f(a ∈ Array(Array(0..9)), b ∈ Array(Array(0..9))) (Bool) { a == b }
-
 ## map-remove go
 A key removed from a map (maps.md §3.4).
 refused: "remove is not bound"

@@ -104,7 +104,7 @@ func changedRuns(t *testing.T, r *rand.Rand, n int, by time.Time) (tried, accept
 		t.Fatalf("%d small programs and %d large that claim anything", len(seeds), len(large))
 	}
 	dir := t.TempDir()
-	for tried < n && time.Now().Before(by) {
+	for tried < n && (time.Now().Before(by) || tried < 12) { // a few whatever the machine is doing, or a loaded one sees nothing
 		from := seeds // a refusal is the prover's whole effort, seconds for a large program, so the small ones are asked, and one in thirty of the large
 		if r.Intn(30) == 0 {
 			from = large

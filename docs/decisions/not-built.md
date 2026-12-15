@@ -415,5 +415,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 **From the law as tests** ([law](../../gauntlet/results/law-2026-12-14.md)): a text used after a loop or a choice has taken it is given no owner and never freed, as integers of any size were until
 [ADR 0240](0240-a-value-given-and-kept-is-copied.md); and the one rule of copying is written in three passes (`ir/contract.go`, `ownnum.go`, `textown.go`), one when ownership is (ADR 0239, the note's step 7).
 
+**From compile time judged** ([fitcost](../../gauntlet/results/fitcost-2026-12-15.md)): on Go a program's own claims ask the solver some 60% more of the same 76 claims since 98d6cc0, and its compile is 1.3 times as long; which part of that commit asks more is owed.
+
 **From the fits** ([fits](../../gauntlet/results/fits-2026-12-14.md)): an `Int` result between the words is computed as one where its last operation makes it, three big integers for one; on the browser
 `loop … again(i + 1, (s + a) mod 2^64)` at an `Int` is refused; and 50,000 false claims asked at once, some hours of a night (`ORO_CLAIMS`, `ORO_CHANGED`; [claims](../../gauntlet/results/claims-2026-12-14.md)).

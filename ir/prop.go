@@ -148,6 +148,8 @@ type Claim struct {
 	Assumed bool
 	// Asked is a question, and no claim: nothing after it may take it as known (fit.go).
 	Asked bool
+	// Unsought is a question no loop's invariants are searched for: what is known answers it, or nothing does (fit.go)
+	Unsought bool
 	// Theorem is an assumed fact the compiler has proven elsewhere, a lemma's conclusion or a definition's own claim, and no host's word
 	// or caller's: an oracle holds it true of every run (TestWhatIsProvenOfASpecIsTrue).
 	Theorem bool

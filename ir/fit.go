@@ -41,6 +41,7 @@ func AskFits(tg *emit.Target, f *Func) int {
 		digit bool
 	}
 	var asks []ask
+	var held map[V]bool // what two words hold
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -68,8 +69,15 @@ func AskFits(tg *emit.Target, f *Func) int {
 				low, _ := fromBig(new(big.Int).Add(s128.neg().big(), u64Max.big()))
 				a.ws = append(a.ws, iv{hi: u128}, iv{lo: low, hi: s128})
 			}
+			// WHAT TWO WORDS HOLD IS ASKED OF WHAT IS KNOWN, and no invariant is searched for it: the answer would save a word, and a loop's search is the most a question costs. Which
+			// two words hold is the double word's selection, the greatest set of values whose every use reads them there; what it leaves is searched for, since without a proof it is an
+			// integer of any size, or refused (fitcost-2026-12-15).
+			if held == nil && tg.DoubleWidth == 128 {
+				held = heldInTwoWords(tg, f)
+			}
+			unsought := held[s.Res[0]]
 			for _, w := range a.ws {
-				a.cs = append(a.cs, &Claim{Of: "a fit", What: "a fit", Asked: true, P: All(
+				a.cs = append(a.cs, &Claim{Of: "a fit", What: "a fit", Asked: true, Unsought: unsought, P: All(
 					Cmp("ge", &Expr{K: EArg}, ConstBig(w.lo.big())), Cmp("le", &Expr{K: EArg}, ConstBig(w.hi.big())))})
 			}
 			asks = append(asks, a)
@@ -132,6 +140,14 @@ func AskFits(tg *emit.Target, f *Func) int {
 		}
 	}
 	return n
+}
+
+// heldInTwoWords is the double word's selection on the facts before any question is answered: not the prediction the rung and D_A read (predictedDoubles), which is of the facts the answers make, and is one solution for both.
+func heldInTwoWords(tg *emit.Target, f *Func) map[V]bool {
+	c := f.Clone()
+	c.facts = f.facts
+	SelectDouble(tg, c)
+	return Doubles(c)
 }
 
 // digitAsked says a remainder is of what no word holds by a positive word, and no lemma says its quotient is a digit.

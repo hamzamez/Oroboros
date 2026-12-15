@@ -2673,10 +2673,21 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 			}
 		}
 	})
-	if len(open) > 0 {
-		x.search(open)
+	var sought []*Stmt
+	for _, s := range open {
+		if !s.Claim.Unsought || PlantEveryQuestionSought {
+			sought = append(sought, s)
+		}
+	}
+	if len(sought) > 0 {
+		Searches++
+		x.search(sought)
 		var still []*Stmt
 		for _, s := range open {
+			if s.Claim.Unsought && !PlantEveryQuestionSought {
+				still = append(still, s)
+				continue
+			}
 			at := x.claimAt[s]
 			x.final = true
 			x.lastHyps = nil
@@ -2711,6 +2722,12 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 // every promise is proven, and of one that stops the program its promise at what stopped it: `assert bad(n) <= 100 && n < 0` was accepted of an n in 0..9, and a lemma's
 // `ensure n < 0` of every n, a read past a table's end compiled. So what is not run ends and does nothing, or is refused. PlantEndlessInClaim, PlantEndlessInLemma,
 // PlantStopInLemma.
+// Searches counts the searches for invariants, for a test.
+var Searches int
+
+// PlantEveryQuestionSought searches invariants for every question, as before: a library's step asked of two words is then searched for one, and the integers' library on windows took five times as long to build (fitcost-2026-12-15).
+var PlantEveryQuestionSought bool
+
 func endsUnrun(tg *emit.Target, f *Func) error {
 	if f.Unrun {
 		if name, ok := firstEffect(tg, f.Body); ok && !PlantStopInLemma {

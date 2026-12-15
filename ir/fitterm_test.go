@@ -129,3 +129,36 @@ func TestAFitIsThePartialIdentity(t *testing.T) {
 		}
 	}
 }
+
+// WHAT TWO WORDS HOLD IS ASKED OF WHAT IS KNOWN (fit.go): no loop's invariants are searched for a question whose answer would save a word, the most a question costs, where the double word's selection takes the value; where it does not, they are.
+func TestAQuestionOfTwoWordsIsNotSearchedFor(t *testing.T) {
+	tg, err := emit.LoadTarget("../targets/windows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	searched := func(ty string) int {
+		p, err := Read(`(ir 1 (target windows) (stage A) (ops const add mul div lt loop yield break continue branch)
+  (func f (params (%0 (int 0 4294967295)) (%1 (int 0 9))) (results int)
+    (region (val (%2 int) (const 0))
+      (val (%3 int) (loop (init %2) (region (params (%4 int)) (val (%5 bool) (lt %4 %1))
+        (branch %5 (region (val (%6 int) (const 1)) (val (%7 int) (add %4 %6)) (continue %7)) (region (break %4))))))
+      (val (%8 ` + ty + `) (mul %0 %0)) (val (%9 int) (mul %8 %3)) (val (%10 int) (const 4611686018427387904)) (val (%11 int) (div %9 %10)) (yield %11))))`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := p.Funcs[0]
+		Decide(tg, f, false)
+		was := Searches
+		AskFits(tg, f)
+		return Searches - was
+	}
+	if n := searched("int"); n != 0 {
+		t.Errorf("a product of two words in two words: %d searches", n)
+	}
+	PlantEveryQuestionSought = true
+	n := searched("int")
+	PlantEveryQuestionSought = false
+	if n == 0 {
+		t.Error("with every question searched for, none is")
+	}
+}

@@ -115,21 +115,19 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-13.md](docs/assessment-2026-12-13.md).**
+**The current assessment is [assessment-2026-12-15.md](docs/assessment-2026-12-15.md).**
 
-### The plan in force, set 2026-12-13
+### The plan in force, set 2026-12-15
 
-hamza: "you are not making general algebraic solutions, patching? … take at the system as a whole, its parts, how they fit together … rewrites are not an issue." One mistake stands behind the round's faults: something is
-worked out once, thrown away, and worked out again or guessed elsewhere.
+The last round carried what is known (ADR 0239: the prover's core, `ir/judge`, the double word a ring) and gave ownership one set of rules (steps 1 to 3 of [ownership-research.md](docs/ownership-research.md) §4); it wrote almost
+no program, and the standing measure is behind on the digits of π. By dependence, a wrong answer first, each with its program:
 
-1. **What is known is carried** ([carried-research.md](docs/carried-research.md), [ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)), by its §5's steps, each with what ends it. Built: **the law as tests** (`cmd/gen/law_test.go`: a change that keeps the meaning keeps the verdict and how a value is held), what proofs take as known is run
-   (`ir/factrun_test.go`); **a fit is a claim**, asked of the prover where the intervals fail, and a library's facts go with its copy (`ir/fit.go`); **it is owed where a value is read**, +, − and · the ring's (`ir/ring.go`); one value under its names (`ir/names.go`); a claim lost is heard; **the prover's core**, a fact that cannot be made without its place ([known](gauntlet/results/known-2026-12-14.md), [core](gauntlet/results/core-2026-12-14.md)), 50,000 false claims in a night owed to it. In order, then:
-   - **the evidence in the IR's text**, read by a checker beside the passes: `ir/judge` reads each range once, in the check's `ir` step, and each exact operation in its word: 1,582 of 465,213 are owed a reason, none denied, how values are to each other read off the text's own tests and loops and asked of `presburger/` ([related](gauntlet/results/related-2026-12-14.md)). Built;
-   - **the double word is a ring** ([ringdouble](gauntlet/results/ringdouble-2026-12-14.md)), and no law is owed: built. Then **the one set of ownership rules**, by the four steps of [ownership-research.md](docs/ownership-research.md) §4: each operation's modes, a run of the IR that has storage, the library's steps included, and the one rule of copying, built ([ownheap](gauntlet/results/ownheap-2026-12-15.md), [ownrule](gauntlet/results/ownrule-2026-12-15.md)). Next, step 4: Go's two passes on the modes.
-2. **The digits of π on windows**, 2.4 times Go by hand ([pidigits](gauntlet/results/pidigits-2026-12-13.md)).
-3. **A map's values of any size**, by Catalan's numbers.
-4. **A refusal that finds its counterexample**.
-5. **Go's packages**, between.
+1. **The book's compiler faults** ([docs/book/README.md](docs/book/README.md), findings 318 to 324): an internal message reaching a program (a store into a table of tables under `-checked`; `==` of tables of tables), then the refusals that give the wrong reason.
+2. **Ownership's step 4 and the reuse inside K(ℕ\*)'s instances**: Go's two passes read the modes; a round's freed storage taken by the next allocation of its size. The digits of π on windows measured again at 6,000 digits ([pidigits](gauntlet/results/pidigits-2026-12-13.md): 2.4 times Go by hand), and profiled.
+3. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
+4. **A refusal that finds its counterexample**: the quick decision's model is in hand where it finds one ([quicksat](gauntlet/results/quicksat-2026-12-15.md)).
+5. **A map's values of any size**, by Catalan's numbers.
+6. **Go's packages**, between.
 
 **Deliberately not next**: the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235).
 

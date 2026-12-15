@@ -151,80 +151,17 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-14.* The plan set after
-[gauntlet/results/oldway-2026-12-10.md](gauntlet/results/oldway-2026-12-10.md), which asked what is still done the old way,
-and [docs/targetlang-research.md](docs/targetlang-research.md), which asked what part of the language runs in a target file
-(hamza, 2026-12-10); scored at [docs/assessment-2026-12-12.md](docs/assessment-2026-12-12.md). Each earlier plan, and how it
+*Updated 2026-12-15.* The plan set by [docs/assessment-2026-12-15.md](docs/assessment-2026-12-15.md), which scored the last
+one: what is known is carried through the compiler, and ownership has one set of rules. Each earlier plan, and how it
 ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go first.
 
-1. ~~What describes deleted machinery, made true or removed; a path no compile reaches deleted.~~ Done but four planted faults,
-   one law of a kept call's class, owed a program or a proof each.
-2. ~~The front end on the trees~~: resolution there, and every refusal of the evaluator with its line, done; the evaluator
-   reads the trees only when the encodings are decided to change.
-3. A target file as the language's static level, run as phase 0, its value the model ([ADR 0220](docs/decisions/0220-a-target-file-is-the-static-level-run-as-phase-0.md)):
-   formers, the loader's checks of meaning witnessed, and the old notation's datums read once into their trees, form by form; a
-   little remains (the host declaration's second half, the model's own words), done where the code reaches it.
-   A library fragment is a module of its target and calls its target's declared API
-   ([ADR 0221](docs/decisions/0221-a-library-fragment-is-a-module-of-the-targets-colimit.md)), checked against the host: done for the
-   JVM's print, files and errors and JavaScript's console. Node, no target a program ships to, is archived
-   ([ADR 0223](docs/decisions/0223-node-is-archived-and-runs-the-browsers-output-as-an-engine.md)); plain Java follows for Android's.
-4. ~~The compiler's embedded libraries moved into the targets that use them~~ done 2026-12-11: fixed limbs and the double
-   word in a layer of theories every target glues, K(ℕ\*) in the LLVM layer, each one's parameter the target's own definitions.
-5. ~~Every declared target brought to the new state of the language~~ done 2026-12-12: Go, the browser and Windows state which of
-   their operations realizes each of the language's, and one rule chooses among several (the JVM's target is to be archived for
-   Android's). On the way, a wrong answer on JavaScript, found and fixed, and random programs of the integers' operations since,
-   checked against exact integers.
-6. ~~The integer representations stated as each target's data~~ done 2026-12-12 ([ADR 0226](docs/decisions/0226-a-target-states-its-residues-its-shift-and-its-equalities.md)):
-   nothing a target computes with is found by the spelling of its name.
-7. ~~The specification in J~~ done 2026-12-12: every example of `docs/spec`'s live documents read by the compiler, and compiled where it is a
-   program. Writing them found two wrong programs, fixed ([sumclaims](gauntlet/results/sumclaims-2026-12-12.md)).
-
-Next, set 2026-12-12, in the order each rests on the one before, each with the program that needs it written first:
-
-1. ~~A set described by a condition (`set { x ∈ S : φ }`) inside a tuple, a record, a variant or a table~~ done 2026-12-12
-   ([ADR 0228](docs/decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md)): `examples/table/sudoku.oro`, a board of 81 cells or none.
-2. ~~A set made by a formula, `set { e : x ∈ S }`~~ done 2026-12-12 ([ADR 0229](docs/decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md)):
-   `examples/num/cash.oro`, a total paid in coins with nothing left over, proven.
-3. ~~`spec` and `lemma`, proofs by induction~~ done 2026-12-12 ([ADR 0230](docs/decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md)):
-   `examples/logic/sum.oro`, and `examples/logic/horner.oro`, Horner's rule proven the value of the polynomial's powers.
-4. ~~The sort's guarantee, its comparison's laws proven~~ done 2026-12-12 ([ADR 0231](docs/decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md)):
-   `sort.by` promises its result in order and asks that the comparison be one, `freq`'s words included; `examples/logic/lookup.oro`.
-5. ~~Claims the compiler cannot prove, checked while the program runs, with `-checked`~~ done 2026-12-12
-   ([ADR 0232](docs/decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)): `examples/table/certified.oro`, a sudoku whose answer is checked where it is given.
-6. ~~A pointer Windows keeps: TinyRetroPad's find and replace~~ was already done, 2026-11-30.
-
-The Go packages go on between them, each by a program that states the package's algebra as laws against Go.
-
-**Finished 2026-12-12**, and scored in the same assessment. Next, from its §5:
-
-1. ~~What the compiler believes of code that is never run~~ done 2026-12-12 ([result](gauntlet/results/unrun-2026-12-12.md)): a proof with an endless loop proved anything, and is refused.
-2. ~~The list of what is not built, checked by programs, so that it cannot go stale~~ done 2026-12-12 ([result](gauntlet/results/notbuilt-2026-12-12.md)).
-3. ~~On Windows, a table of integers of any size, as on the other targets~~ done 2026-12-12 ([result](gauntlet/results/numerals-2026-12-12.md)): the numbers of partitions, `examples/big/partitions.oro`.
-4. ~~A sort that promises its result holds the same elements~~ done 2026-12-13 ([ADR 0233](docs/decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)): `examples/logic/anagram.oro`.
-5. ~~Clearer facts in a refusal~~ done 2026-12-12.
-6. ~~A test of an integer of any size makes it a machine word in the arm it guards~~ done 2026-12-13 ([ADR 0234](docs/decisions/0234-a-test-narrows-how-a-value-is-held.md)): `examples/map/hailstone.oro`.
-7. More Go packages.
-
-**Next, set 2026-12-13**, each by a famous program:
-
-1. ~~An integer's text by a name of its own, `int.decimal`, and prices of any size~~ done 2026-12-13 ([ADR 0235](docs/decisions/0235-decimal-is-the-integers-own-function-by-its-path.md)).
-2. ~~On Windows, a text built piece by piece in a loop is freed as it goes~~ done 2026-12-13 ([result](gauntlet/results/textloop-2026-12-13.md)).
-3. ~~A sort that keeps equal elements in order: radix sort, as punched-card machines did it~~ done 2026-12-13 ([ADR 0236](docs/decisions/0236-a-stable-sort-is-a-sort-of-the-positions.md)): `examples/logic/cards.oro`.
-4. ~~An assessment~~ done 2026-12-13 ([assessment](docs/assessment-2026-12-13.md)), from which the rest:
-5. ~~The sieve of Eratosthenes, proven: what is left is prime, and no prime is missing~~ done 2026-12-13 ([result](gauntlet/results/sieve-2026-12-13.md)).
-   With it, tables made by a rule are fully known to the prover, and the check now asks it 150 random false claims a run ([result](gauntlet/results/rules-2026-12-13.md)).
-6. ~~On Go, loops over integers of any size as fast as by hand: the digits of π~~ done 2026-12-13 ([ADR 0238](docs/decisions/0238-a-loops-integers-live-in-objects-that-go-round-with-it.md)): `examples/big/pidigits.oro`.
-
-**Now, set 2026-12-13.** Five false claims were found accepted in two days, and a few correct programs refused, all for one reason: something the compiler knows is thrown away and worked out again elsewhere. So:
-
-1. What the compiler knows is carried in place of being worked out again, decided 2026-12-14 ([ADR 0239](docs/decisions/0239-what-is-known-is-carried-and-a-fit-is-owed-where-a-value-is-read.md)) after a study, in seven steps. Six are done, and half of the seventh:
-   rewriting a program without changing its meaning does not change whether it is accepted, eleven such laws each tried on random programs ([law](gauntlet/results/law-2026-12-14.md)); the proof that a number fits is owed where the number is used, so `x * y - x * y + 1` is four machine operations ([fits](gauntlet/results/fits-2026-12-14.md));
-   a small reader of the final text proves its ranges again and believes nothing that made it ([related](gauntlet/results/related-2026-12-14.md)); and numbers modulo 2^128 are computed as by hand, two random number generators among them ([ringdouble](gauntlet/results/ringdouble-2026-12-14.md)). On the way, wrong answers and false claims accepted, each found
-   and listed in [docs/wrong-answers.md](docs/wrong-answers.md). Left: who owns a value's memory, said once for every kind of value ([ownership-research.md](docs/ownership-research.md)).
-2. The digits of π on Windows, where integers of any size are still slower than Go's.
-3. A map holding integers of any size: Catalan's numbers.
-4. A refusal that says no sooner, by finding the case that breaks the claim.
-5. More Go packages, between.
+1. The book's compiler faults: two internal messages that reach a program, then refusals that give the wrong reason.
+2. The last step of ownership's rules, Go's, and the storage a loop's round frees taken by the next; the digits of π on
+   windows measured against Go again.
+3. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it.
+4. A refusal that says the values that make its claim false.
+5. A map whose values are integers of any size.
+6. Go's packages, between.
 
 ## Try it
 

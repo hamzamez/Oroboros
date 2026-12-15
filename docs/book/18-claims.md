@@ -24,7 +24,7 @@ solving inequalities that is two hundred years old, a sorting method that was wr
 thirteen years, and a way to find out what the compiler knows.
 
 The examples are in [code/claims/](code/claims/). `go run docs/book/check.go
-docs/book/18-claims.md` re-runs every block. Checked 2026-12-07.
+docs/book/18-claims.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -60,18 +60,18 @@ be true at a particular place, and each was a refusal you have seen.
 
 | where | what must hold | chapter |
 |---|---|---|
-| `a + b`, `a * b`, `a - b` | the result fits the target's word | 6 |
-| `a / b`, `a % b` | `b` is not zero | 6 |
-| `a << k`, `a >> k` | `k` is not negative | 7 |
-| a result declared `(S)` | the body's value is in `S` | 6 |
-| `ensure ψ` | ψ holds of the result | 6 |
-| a call `f(e)` where `f(x ∈ S)` | `e` is in `S` | 6 |
-| a call of `f … where φ` | φ holds of the arguments | 6 |
-| `round(S, e)` | the rounded value is in `S` | 8 |
-| `round(F64, x + y)` | the sum is within the doubles' range | 8 |
-| `string_of(n)` | `n` is a scalar value | 9 |
-| a call needing `nulfree(s)` | `s` has no character 0 | 9 |
-| `t[i]` | `0 <= i` and `i < len(t)` | 12 |
+| `a + b`, `a * b`, `a - b`, where a word must hold it | the value fits the target's word | 7 |
+| `a / b`, `a % b` | `b` is not zero | 7 |
+| `a << k`, `a >> k` | `k` is not negative | 8 |
+| a result declared `(S)` | the body's value is in `S` | 7 |
+| `ensure ψ` | ψ holds of the result | 7 |
+| a call `f(e)` where `f(x ∈ S)` | `e` is in `S` | 7 |
+| a call of `f … where φ` | φ holds of the arguments | 7 |
+| `round(S, e)` | the rounded value is in `S` | 9 |
+| `round(F64, x + y)` | the sum is within the doubles' range | 9 |
+| `string_of(n)` | `n` is a scalar value | 10 |
+| a call needing `nulfree(s)` | `s` has no character 0 | 10 |
+| `t[i]` | `0 <= i` and `i < len(t)` | 14 |
 | `x ∈ S = e` | `e` is in `S` | this chapter |
 
 They look different and are one thing. Each is a *formula*, a statement that is true or
@@ -748,9 +748,10 @@ stop with an index out of range. Thirteen years of testing had not found it. Ask
 true every time round* found it, and the repair was one more comparison.
 
 An invariant here is linear arithmetic over the loop's variables, like every fact in this
-chapter. The factorial's real invariant, "`p` is the factorial of `i - 1`", is not that, so
-chapter 13's guard stays a guard. An invariant may also speak of what a buffer the loop fills
-*holds*, which needs a `∀` over its positions, so it waits for chapter 19 (§19.4).
+chapter. It may also speak of what a buffer the loop fills *holds*, which needs a `∀` over its
+positions, so it waits for chapter 19 (§19.4). And it may say what the loop has computed so far,
+"`p` is the factorial of `i - 1`", which needs a word for *factorial* that no formula here has:
+chapter 20 gives it.
 
 ---
 
@@ -776,8 +777,7 @@ func ClaimsTotal(v0 int, v1 int) int {
 }
 ```
 
-The claim was checked and has left no trace. It is not an `assert` that runs: there is no
-test in the Go. Now claim something false:
+The claim was checked and has left no trace: there is no test in the Go. Now claim something false:
 
 <!-- file docs/book/code/claims/no-lemma.oro -->
 ```oro
@@ -800,7 +800,8 @@ the compiler's part ways: the line just above is the last thing you both believe
 
 Mathematicians do the same and call the intermediate statement a *lemma*: a small thing
 proven on the way to a larger one. Proving the lemma once, and then using it, is often what
-turns a proof that will not go through into one that does.
+turns a proof that will not go through into one that does. (When the small thing is wanted in
+several places, or is true of every length, it gets a name and a proof of its own: chapter 20.)
 
 The set's ends may mention other values, as a header's may. This claims that `i` lies in a
 window of the table, and nothing says so:
@@ -867,8 +868,8 @@ or there is no program.
 ## Not built yet, and the decisions
 
 Not built: an invariant that speaks of a cell's value across a loop, and termination by a
-measure the program states (chapter 13). What a claim cannot yet *say* is the next chapter's
-list.
+measure the program states (chapter 13). What a claim can say beyond a range is the next two
+chapters'.
 
 The decisions behind the chapter, each with what was rejected: types are sets, and the claims
 are a second language that never runs
@@ -886,8 +887,8 @@ a condition narrows what is known, case by case
 ([0183](../decisions/0183-a-condition-is-refined-as-the-join-of-its-disjuncts.md)); where
 intervals forget a relation, Presburger arithmetic decides
 ([0148](../decisions/0148-where-the-box-forgets-a-relation-presburger-arithmetic-decides.md)).
-The specifications are [spec/refinements.md](../spec/refinements.md) and
-[facts.md](../facts.md).
+What may be claimed, who owes it and what each refusal says is
+[spec/claims.md](../spec/claims.md).
 
 ---
 

@@ -9,7 +9,7 @@ fn cstrlen(b ∈ Array(0..255), r ∈ Int) (n ∈ Int)
     ensure n == r
 {
     loop i = 0 invariant 0 <= i && i <= r {
-        i < len(b) && b[i] != 0 -> again(i + 1)
+        b[i] != 0 -> again(i + 1)
         else -> i
     }
 }

@@ -20,7 +20,7 @@ saying so: in what order do things happen?
 The examples are in [code/effects/](code/effects/). Most run on the `tutorial` target, where
 `f`, `g`, `h` have no effect and `shout`, `whisper`, `tick` have one; the last sections compile
 real programs that print. `go run docs/book/check.go docs/book/06-effects.md` re-runs every block.
-Checked 2026-12-07.
+Checked 2026-12-15.
 
 ---
 
@@ -614,8 +614,8 @@ it checked: effect types were decided against, and §6.14 says what was bought w
 There is one place the word may be asked for, and it is the other way round: a function you
 *receive*. A definition that takes a function as a parameter may require a pure one, `c ∈
 fn(u ∈ Int, v ∈ Int) (Int) pure`, and then each call owes an argument that reaches no effect.
-That is how a sort can reason about its comparator, and it is chapter 19's, since it needs
-sets. The word is still a claim about what is called, never a declaration that makes
+That is how a sort can reason about its comparator, which must also be proven to stop and to be an
+order, and it is chapter 19's, since it needs sets. The word is still a claim about what is called, never a declaration that makes
 something so.
 
 ## 6.11 A statement is a binding nobody reads

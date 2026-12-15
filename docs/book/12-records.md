@@ -23,7 +23,7 @@ breaks, how two records are compared, what a "zero" value is and why `Bool` has 
 record sets written in different orders are the same set.
 
 The examples are in [code/records/](code/records/). `go run docs/book/check.go docs/book/12-records.md`
-re-runs every block. Checked 2026-12-07.
+re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -700,7 +700,7 @@ object and reads no field: it returns its two arguments the other way round, whi
 mirroring a point is.
 
 (Where a record *is* stored, in a table of records or in a map, it is laid out as its parts side
-by side. Chapters 14 and 15 show it.)
+by side. Chapters 14 and 16 show it.)
 
 ---
 
@@ -877,10 +877,10 @@ Not built, each waiting for a program that needs it:
 - **A record carried by a variant**, `'rect(record { … })`: a variant's payload is one value
   today (§12.10).
 - **A zero for a record with a table in it**: only an integer set holding 0, an `Option` and a
-  record have a zero, so `zero` of a record with a table part is refused, and there is no set of
-  "tables of exactly n elements" to give it one.
+  record have a zero, so `zero` of a record with a table part is refused, even where the part's set
+  says its length, `set { b ∈ Array(0..9) : len(b) == 81 }`.
 - **A record whose layout the program chooses** (which part first, how many bytes each) exists
-  only for a C struct, declared by a target (chapter 21). A program's own record has no layout,
+  only for a C struct, declared by a target (chapter 22). A program's own record has no layout,
   because it has no existence at run time.
 
 Deliberately not in the language: a record whose labels depend on a run-time choice, and a

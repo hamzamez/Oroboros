@@ -1,0 +1,6 @@
+lemma climb(a ∈ Array(Int), n ∈ Nat)
+    where n < len(a) && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
+    ensure a[0] <= a[n]
+{ }
+
+export fn main() (Int) { 0 }

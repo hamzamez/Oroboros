@@ -1,0 +1,18 @@
+use io
+
+lemma climb(a ∈ Array(Int), n ∈ Nat)
+    where n < len(a) && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
+    ensure a[0] <= a[n]
+{
+    if n > 0 { assert climb(a, n - 1) }
+}
+
+fn ends(a ∈ Array(Int)) (r ∈ Bool)
+    where len(a) >= 1 && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
+    ensure r
+{
+    assert climb(a, len(a) - 1)
+    a[0] <= a[len(a) - 1]
+}
+
+export fn main() { io.print_int(if ends(array { 1, 2, 3 }) { 1 } else { 0 }) }

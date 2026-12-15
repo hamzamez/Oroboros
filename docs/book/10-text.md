@@ -30,7 +30,7 @@ have been using since chapter 5, and the one-byte decision in 1972 that security
 still paying for.
 
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/10-text.md`
-re-runs every block. Checked 2026-12-07.
+re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -98,7 +98,7 @@ func TextGreet(v0 string) string {
 ```
 
 A string is a value like any other. An `if` can choose between two, a function can take one
-and return one. `++` joins two strings and is the subject of 9.4. On Go a `String` is Go's own
+and return one. `++` joins two strings and is the subject of §10.4. On Go a `String` is Go's own
 `string` and `++` is Go's own `+`: nothing was wrapped.
 
 ---
@@ -366,7 +366,8 @@ build: main, line 4: in argument 1 of io.print_line: in argument 2 of concat: an
 ```
 
 5 is a number, and a number is not text. (`concat` is the compiler's own name for `++`.)
-Turning one into the other is a computation, and 9.6 does it.
+Turning one into the other is a computation, and `decimal` is the function that does it:
+`"n = " ++ decimal(5)` is `"n = 5"`. §10.6 writes one.
 
 ---
 
@@ -496,7 +497,8 @@ Every claim in those headers was proven. `two(h)` needs `h` in 0..99, and 0..23 
 and the program is refused: a three-digit number has no two-digit numeral.
 
 A number of any size needs repetition: divide by ten until nothing is left. That is chapter
-12's `loop`, and it is what `num.decimal` from chapter 9 does. With it, formatting money is one
+13's `loop`, and it is what the language's own `decimal(n)` does, for an integer of any size, and
+`num.decimal` from chapter 9, for a number with a point. With the second, formatting money is one
 line:
 
 <!-- file docs/book/code/text/price.oro -->
@@ -748,7 +750,7 @@ gen: first, line 1: an index is a table's, and a String is text, the free monoid
 ```
 
 Equality is another matter. Two strings are equal when they hold the same characters in the
-same order: the diagonal of chapter 5, for the free monoid of 9.6. And that has one answer on
+same order: the diagonal of chapter 5, for the free monoid of §10.4. And that has one answer on
 every host, because each host stores text in a way that never gives two different strings the
 same form. UTF-8 and UTF-16 are both one-to-one: a character has exactly one encoding in each, so
 two encodings are equal exactly when the strings are. Each host's own comparison is therefore
@@ -1150,7 +1152,7 @@ turns it into `||`. Both look at each character and ask one question of it: "is 
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
-Chapter 21 needs both at once. Some C functions take a list of strings, each followed by its own
+Chapter 22 needs both at once. Some C functions take a list of strings, each followed by its own
 0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
 and may not be empty, which would end the list early:
 
@@ -1255,7 +1257,7 @@ replaces anything that is not well-formed UTF-8 with the character U+FFFD, `�`
 reserves for "something unreadable was here". It never fails. `strings.ToUpper` needed no such
 step, because Go's source shows it always produces valid text, and its declaration says so.
 
-Chapter 20 is about writing those declarations.
+Chapter 21 is about writing those declarations.
 
 ---
 

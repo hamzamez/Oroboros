@@ -19,14 +19,14 @@ The answer is three sentences.
 > `i`.** A rule takes no memory until something needs it stored.
 >
 > **`t[i]` compiles only where `i` is proven to be a position of `t`.** Nothing is checked
-> when the program runs.
+> when the program runs. (Unless you ask: `-checked` makes a test of what was not proven, §7.8.)
 
 Along the way: why counting starts at zero, the bug that leaked the internet's passwords in
 2014, why a chain of table operations can cost one loop, a search that finds one name among a
 billion in thirty steps, and how to build lists and grids when there are no pointers.
 
 The examples are in [code/tables/](code/tables/). `go run docs/book/check.go
-docs/book/14-tables.md` re-runs every block. Checked 2026-12-07.
+docs/book/14-tables.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -905,9 +905,9 @@ func TablesDot(v0 []uint16, v1 []uint16) int {
 }
 ```
 
-One odd line: `v17 := v1[:len(v0)]`. Go checks every access at run time, and its compiler removes
+One odd line: `v11 := v1[:len(v0)]`. Go checks every access at run time, and its compiler removes
 a check only when it can see for itself that the index is in range. It can see that for
-`v0[v19]`, from the loop's test. It cannot see it for `v1`, because Go knows nothing of our
+`v0[v13]`, from the loop's test. It cannot see it for `v1`, because Go knows nothing of our
 `where`. That line re-cuts `v1` to the length of `v0`, which changes nothing and lets Go's
 compiler see what ours already proved. It is what an expert Go programmer writes by hand to
 make such a loop fast.
@@ -949,7 +949,7 @@ func TablesAllButFirst(v0 []uint16) int {
 
 `rest` is a table in its own right: its positions start at 0 again, and its length is
 `len(t) - 1`. And nothing was copied. A segment is a rule, "position `i` of `rest` is
-position `1 + i` of `t`", and it fused like any rule: the Go reads `v0[(1 + v14)]` directly.
+position `1 + i` of `t`", and it fused like any rule: the Go reads `v0[(1 + v11)]` directly.
 
 Half-open ranges, "from `lo` up to but not including `hi`", are the convention for the same
 reason counting starts at zero. `t[lo:hi]` has `hi - lo` values, `t[0:k]` and `t[k:]` split
@@ -1467,7 +1467,9 @@ func TablesCell(v0 []*big.Int, v1 int, v2 int, v3 int) *big.Int {
 Row 2, column 1 of a grid 3 wide is position 2 × 3 + 1 = 7. Every image, every spreadsheet
 and every matrix in every program is stored this way underneath. The position is tested
 against the length here because it is a product of two unknowns, and the compiler's
-arithmetic reasoning is about sums.
+arithmetic reasoning is about sums. (If the header says that the grid has `height * width` cells and
+that `row < height`, no test is needed, but the reason is an induction and has to be told. Chapter 20
+shows how.)
 
 ### Pairs in a table
 
@@ -1609,7 +1611,9 @@ func TablesMain() {
 }
 ```
 
-And a table of tables may be written out the same way, a square as its rows. Lo Shu, the magic
+### A table of tables
+
+A table's elements may be tables. Written out, it is a square as its rows. Lo Shu, the magic
 square of order 3, has every row, column and diagonal summing to 15:
 
 <!-- file docs/book/code/tables/loshu.oro -->
@@ -1639,16 +1643,67 @@ export fn main() {
 `i` is 0 the first row, if 1 the second, else the third. Each row is a table written out, so each
 read of it is checked against its own length. `i` must still be proven in 0..2, as any index is.
 
+A rule makes one too, a rule of rules. The rows need not have one length. A multiplication table needs
+only its lower half, since 7 × 12 is 12 × 7:
+
+<!-- file docs/book/code/tables/triangle.oro -->
+```oro
+use io
+
+// row i has i + 1 entries: i * 0, i * 1, …, i * i
+fn times_table() (Array(Array(0..144))) {
+    alloc(array { array { i * j : j ∈ 0..i } : i ∈ 0..12 })
+}
+
+export fn main() {
+    t = times_table()
+    row = t[12]
+    io.print_int(len(t[7]))
+    io.print_int(if len(row) > 11 { row[11] } else { 0 })
+}
+```
+
+<!-- run go docs/book/code/tables/triangle.oro -->
+```
+8
+132
+```
+
+The inner rule's end, `0..i`, is the outer rule's position. `times_table`'s header says the entries are in
+0..144 and says nothing of how long a row is, so `main` asks before it reads `row[11]`.
+
+A function may be handed such a table, and a host too. On Go it is a slice of slices:
+
+<!-- file docs/book/code/tables/received.oro -->
+```oro
+export fn corner(g ∈ Array(Array(0..9))) (0..9) where len(g) > 0 {
+    top = g[0]
+    if len(top) > 0 { top[0] } else { 0 }
+}
+```
+
+<!-- gen go docs/book/code/tables/received.oro -->
+```go
+func TablesCorner(v0 [][]byte) int {
+    v5 := v0[0]
+    if (len(v5) > 0) {
+        return int(v5[0])
+    }
+    return 0
+}
+```
+
+`top` is worth its name. The test is of one row, and the read is of the same one: ask `len(g[0]) > 0` and
+read `g[0][0]`, and the compiler does not connect the two.
+
 ---
 
 ## 14.12 What is not here
 
 - **A table cannot be changed.** Building one a piece at a time, or updating a position, is
   chapter 15.
-- **A table of tables is written out, never made by a rule, received or built.** A grid that is
-  computed is one table (§14.11).
-- **`==` on tables of integers, Booleans and strings only.** A table of tables is compared by
-  its rows, in a loop.
+- **`==` does not reach into tables of tables.** Tables of integers, Booleans, strings, tuples and
+  records are compared as they are; a table of tables is compared by its rows, in a loop.
 
 ---
 
@@ -1681,7 +1736,7 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 - **`t[i]` is the value at position `i`; `len(t)` is the number of positions.** Positions are
   0 to len − 1. A table is a function on them.
 - **`t[i]` must be proven inside**: by a `where` in the header, by a test, or by a loop's own
-  guard. Nothing is checked at run time.
+  guard. Nothing is checked at run time, unless you build with `-checked`.
 - **Walk a table with `loop i = 0 { i < len(t) -> … t[i] … again(i + 1) }`.** The guard is the
   proof. `<=` there is refused.
 - **`Array(S)` is the set of tables with elements in `S`**, and `S` picks the storage: a table
@@ -1695,15 +1750,15 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 - **Bytes are `Array(0..255)`**, and text a program examines is handled as bytes.
 - **Binary search**: keep a segment and its midpoint, halve each time. Carry the facts the
   compiler cannot find as a guard, and check termination yourself where it says "0 of 1".
-- **For records, lists, trees and grids, hold positions where others hold pointers.**
+- **For records, lists, trees and grids, hold positions where others hold pointers.** A table of
+  tables may be written out, made by a rule or received; its rows may differ in length.
 
 ## Not built yet, and the decisions
 
 Not built, each waiting for a program that needs it:
 
-- **A table of tables made by a rule, received, or built** (§14.12): one written out as a list
-  works. On the hosts that have their own tables of tables it is a matter of saying so; on
-  Windows it needs storage inside storage, with each inner table released at the right moment.
+- **A store into one cell of a table of tables**, `g[1][2] := 5` (chapter 15): a whole row is stored at a
+  time. Nor is `==` of two tables of tables.
 - **A fold run several elements at a time.** A sum or a comparison over a table is the kind of
   loop a processor's vector instructions do four or eight elements at once; the rule that says
   when that is correct is decided

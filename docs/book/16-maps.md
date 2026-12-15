@@ -25,7 +25,7 @@ wrong, an IBM memorandum from 1953, the one web request that, it was shown in 20
 and the program a map was invented for, counting words.
 
 The examples are in [code/state/](code/state/), with chapter 15's. `go run docs/book/check.go
-docs/book/16-maps.md` re-runs every block. Checked 2026-12-07.
+docs/book/16-maps.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -146,9 +146,33 @@ export function stateLookup(v0) {
 }
 ```
 
-(The key is `0..1000` and not `Int`. A map's keys are held in words, as a table's elements are,
-and a key of any size, `k ∈ Int`, is refused at the read, though its answer outside the word is
-plainly `'none`; that is not built.)
+The key you ask for may be any integer at all, even one that no key of the map could be. A
+web server's reply carries a number, and this is what some of them mean:
+
+<!-- file docs/book/code/state/any-key.oro -->
+```oro
+use io
+
+fn name(codes, n ∈ Int) (String) {
+    case codes[n] { 'some(s) -> s; 'none -> "no such code" }
+}
+
+export fn main() {
+    codes = map { 200 : "OK", 404 : "Not Found", 418 : "I'm a teapot" }
+    io.print_line(name(codes, 404))
+    io.print_line(name(codes, 10^30 + 404))
+}
+```
+
+<!-- run go docs/book/code/state/any-key.oro -->
+```
+Not Found
+no such code
+```
+
+A map's keys are held in machine words. 10³⁰ + 404 fits in none, so it is no key of this map or of any other,
+and the honest answer is `'none`. (A language that cut the number down to its word first would look up some other
+key, and might find it.) To *store* under a key you must show that it is a word.
 
 On Go a map is Go's own `map`, and the lookup is Go's two-result form, `v, ok := m[k]`, which
 is the same "something or nothing" with the flag carried beside the value. JavaScript has
@@ -208,8 +232,8 @@ end
 
 Seven different values, 5 seen three times, 7 never. `look(m, t[i])` reads the count so far
 (0 if the key is new), and the store writes it back one higher. The `if` around `c + 1` is
-chapter 13's stated bound: a value that comes out of a map could be anything, so the program
-says how high a count may go before it stops counting.
+chapter 13's stated bound, how high a count may go before it stops counting. Here it is caution and
+not need: the loop bounds the count by itself, and §16.3 counts without one.
 
 **`keys(m)`** is a table of the map's keys, **in ascending order**. That is a decision worth
 knowing. Most languages hand back a map's keys in whatever order their hash table happens to
@@ -269,7 +293,7 @@ export fn main() {
 gen: state-main: a map's capacity requires len(m) < 2, which does not follow
 ```
 
-(`#vm1` is the compiler's name for the map as it stands after the second store.) Before each
+Before each
 store the compiler must know that there is room: that the map holds fewer keys than its
 capacity. It counts. An empty map has none, and a store adds at most one: at most, because
 storing to a key already present adds nothing. After two stores there may be two, and two
@@ -782,12 +806,13 @@ What maps do not do today, plainly:
 
 Not built, each waiting for a program that needs it:
 
-- **A map read at a key of any size** (§16.1): `m[k]` with `k ∈ Int` is refused as an operand
-  above the word, though no such key can be in the map and the answer is `'none`.
+- **An integer past the word as a key stored, or as a value** (§16.1): reading at one is built.
 - **A key that is neither an integer nor text**: a pair, a record, a Boolean, a table.
 - **A map with no bound at all**, and removing a key.
 - **A number with a point as a map's value** (chapter 9).
-- **A map handed to an entry point by its host**, as Go's own `map[string]int`, is set aside.
+- **A map of pairs handed to an entry point by its host.** One of integers or text is: Go's own
+  `map[string]int` is a `Map(String, Int)`.
+- **A set with a property among a map's values** (chapter 19).
 
 The decisions behind the chapter, each with what was rejected: a map is state in a scope, as a
 buffer is ([ADR 0058](../decisions/0058-a-map-buffer-is-a-state-binder-holding-a-map.md)); its

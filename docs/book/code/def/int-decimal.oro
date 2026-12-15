@@ -1,0 +1,6 @@
+use io
+use int
+
+fn decimal(n) { n * 10 }
+
+export fn main() { io.print_line(int.decimal(decimal(4))) }

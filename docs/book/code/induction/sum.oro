@@ -1,0 +1,12 @@
+use io
+
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {
+    loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
+        i >= len(t) -> s
+        else -> again(i + 1, s + t[i])
+    }
+}
+
+export fn main() { io.print_int(total(array { 71, 100, 58, 93 })) }

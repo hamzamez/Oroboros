@@ -1,0 +1,14 @@
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure 0 <= sum(t, n) && sum(t, n) <= 100 * n {
+    if n > 0 { assert bounded(t, n - 1) }
+}
+
+export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <= 1000 ensure 0 <= r && r <= 100 {
+    s = loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
+        i >= len(t) -> s
+        else -> again(i + 1, s + t[i])
+    }
+    assert bounded(t, len(t))
+    s / len(t)
+}

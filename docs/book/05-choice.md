@@ -18,7 +18,7 @@ The examples are in [code/choice/](code/choice/). Those about the *shape* of a c
 about. Those that compare real integers are compiled for Go, and their headers say which integers
 they take: `score ∈ 0..100` reads *score is one of 0 to 100*, and `p ∈ Bool` reads *p is true or
 false*. Chapter 7 is about that notation; here it is only a label.
-`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-07.
+`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -626,8 +626,8 @@ gen: between, line 1: in argument 1 of `<`: a < b is Bool, but Int is required h
 ```
 
 Write `a < b && b < c`. (C accepts the chain, and compares 0 or 1 with `c`.) `<` is the integers'
-order. An order on other kinds of values is the library's `order.compare`, for tables and
-strings (chapters 10 and 14), and `<` stays the integers'.
+order. An order on other kinds of values is the library's, `order.compare` for tables and
+`order.compare_strings` for strings (chapters 14 and 10), and `<` stays the integers'.
 
 ## 5.8 More than two ways
 

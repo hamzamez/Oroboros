@@ -1,7 +1,7 @@
 use io
 use js/Array
 
-fn histogram(t ∈ Array(Int)) where ∀ k ∈ 0..len(t) - 1 : 0 <= t[k] && t[k] <= 15 {
+fn histogram(t ∈ Array(0..15)) {
     var h := array { 0 : _ ∈ 0..15 }
     Array.forEach(t, fn(x) { h[x] := h[x] + 1 })
     h

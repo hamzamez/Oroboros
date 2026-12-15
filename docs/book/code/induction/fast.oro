@@ -1,0 +1,18 @@
+use io
+
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+
+// x to the 2k is x times x, to the k
+lemma halves(x ∈ Int, k ∈ Nat) ensure pow(x, 2 * k) == pow(x * x, k) {
+    if k > 0 { assert halves(x, k - 1) }
+}
+
+fn power(x ∈ Int, n ∈ 0..1000) (r ∈ Int) ensure r == pow(x, n) {
+    loop b = x, k = n, r = 1 invariant 0 <= k && r * pow(b, k) == pow(x, n) {
+        k <= 0 -> r
+        k % 2 == 0 -> { assert halves(b, k / 2); again(b * b, k / 2, r) }
+        else -> { assert halves(b, k / 2); again(b * b, k / 2, r * b) }
+    }
+}
+
+export fn main() { io.print_int(power(3, 100)) }

@@ -1,0 +1,15 @@
+use io
+
+fn lehmer(n ∈ 0..1000000) (0..2^64-1) {
+    loop i = 0, s = 0x9E3779B97F4A7C15 {
+        i >= n -> s >> 64
+        else -> again(i + 1, (s * 0xDA942042E4DD58B5) mod 2^128)
+    }
+}
+
+export fn main() {
+    loop n = 1 {
+        n > 3 -> ()
+        else -> { io.print_int(lehmer(n)); again(n + 1) }
+    }
+}

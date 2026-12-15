@@ -21,7 +21,7 @@ program analysis there is), preconditions (Hoare, 1969), and the most famous one
 computing, which this language cannot express.
 
 The examples are in [code/integers/](code/integers/), compiled for real targets, mostly Go.
-`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-12-07.
+`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -477,7 +477,7 @@ every Boeing 787 to be switched off and on again at regular intervals: its gener
 control units count time in hundredths of a second in a signed 32-bit word, and 2³¹ hundredths
 of a second is 248 days, 13 hours and some minutes of continuous power, after which all four
 units would shut down together, in flight or not. And Unix time, the count of seconds since 1970 that most of the
-world's computers keep, passes 2³¹ − 1 at 03:14:07 on 19 January 2038. §7.5 writes that one down.
+world's computers keep, passes 2³¹ − 1 at 03:14:07 on 19 January 2038. The end of this section writes that one down.
 
 `square` takes any integer, and `n * n` means the integer n². The compiler cannot prove that it
 fits a word, since it does not, so it does not use one:
@@ -755,6 +755,32 @@ gen: integers-main: inv requires -9 <= d && d <= -1 || 1 <= d && d <= 9, which d
 
 The message spells the set out as its two pieces, and `k` may be 0. A guard `if k != 0` around the call pays it.
 
+A test does more than prove. It also says how the number may be held. `n` here is any integer, so it
+arrives as one of any size, and inside the test it is an ordinary one:
+
+<!-- file docs/book/code/integers/cube.oro -->
+```oro
+export fn cube(n ∈ Int) (Int) {
+    if n >= 0 && n <= 1000 { n * n * n } else { 0 }
+}
+```
+
+<!-- gen go docs/book/code/integers/cube.oro -->
+```go
+…
+func IntegersCube(v0 *big.Int) int {
+    v2 := (big.NewInt(int64(0)))
+    if ((v0.Cmp(v2) >= 0) && (v0.Cmp((big.NewInt(int64(1000)))) <= 0)) {
+        v10 := (int(v0.Int64()))
+        return ((v10 * v10) * v10)
+    }
+    return 0
+}
+```
+
+Past the test `v10` is the same number in a machine word, and the two products are machine
+multiplications. Nothing was cast, in the source: the test said it fits, and the compiler used that.
+
 A fact also survives a function, since the compiler runs a function where it is called (§2.2):
 
 <!-- file docs/book/code/integers/clamp.oro -->
@@ -897,28 +923,56 @@ value needs, and −1000..1000 squared fits the word. `wide` takes an `int`, sin
 and returns Go's `*big.Int`, because its result does not. Write `(Int)` for `wide`'s result and
 it is the same function; `(0..2^80)` says more, and the compiler proves it (§7.10).
 
-**Or ask for the trap.** `-checked` is a flag of the compiler, and it applies where a value must
-be held in a word by something other than a claim: an index of a table (chapter 14) or a
-host's parameter (chapter 20), which the program cannot prove it fits. There it emits the host's
-own checked arithmetic, and the program stops when it runs if the value leaves the word. A claim
-in a header is never a trap: it is decided when the program is compiled, as `square64`'s was.
+**Or ask for a test when the program runs.** `-checked` is a flag of the compiler. What the program
+states and the compiler cannot prove then becomes a test at that place, and the program stops if the
+test fails. The division of §7.7, called with fewer and fewer people:
+
+<!-- file docs/book/code/integers/no-share-run.oro -->
+```oro
+use io
+
+fn share(total ∈ 0..100, people ∈ 0..100) (Int) { total / people }
+
+export fn main() {
+    loop people = 4 {
+        people < 0 -> ()
+        else -> { io.print_int(share(100, people)); again(people - 2) }
+    }
+}
+```
+
+<!-- gen go docs/book/code/integers/no-share-run.oro -->
+```
+gen: integers-main: `/` requires people != 0, which does not follow here
+  known: people <= 4, 0 <= people
+```
+
+<!-- run go docs/book/code/integers/no-share-run.oro -checked -->
+```
+25
+50
+panic: `/`'s `where` is false at a call: `/` requires people != 0, which does not hold
+…
+```
+
+Where a value must be held in a word, as a host's own function asks (chapter 21), the test is
+the host's checked arithmetic. And a claim that the compiler finds to be false, and not merely
+unproven, is refused with the flag as without it: there is nothing to wait for.
 
 | you say | you get | it costs |
 |---|---|---|
 | a narrower set, or a test | the machine's operation, proven | nothing at run time |
 | `Int`, or a set above the word | exact arithmetic of any size | an allocation, where the value leaves the word |
-| `-checked`, where a word is required | the machine's operation, and a stop on overflow | a test per unproven operation |
+| `-checked` | the operation as you wrote it, and a stop where what you stated is false | a test for each thing not proven |
 
 What you cannot get is the fourth thing, the one every host gives by default: the machine's
 operation, unproven and unchecked. Wrapping, where it is meant, is written as the
-remainder it is, `mod 2^64`. And a value inside an expression, which no claim, table or host
-holds, needs none of the three: it is held in the first of the machine's readings that holds it, and
-past them as the integer itself (§7.9).
+remainder it is, `mod 2^64` (chapter 8). And a value inside an expression, which no claim, table or
+host holds, needs none of the three: the compiler finds a way to compute it exactly (§7.9).
 
 ## 7.9 The other half of the word, and a famous bug
 
-The refusals above printed *two* intervals for Go's word: `[-9223372036854775808,
-9223372036854775807]` and `[0, 18446744073709551615]`. The same 64 bits can be read as a signed
+A machine word has a second half that nothing so far has used. The same 64 bits can be read as a signed
 number, −2⁶³ to 2⁶³ − 1, or as an unsigned one, 0 to 2⁶⁴ − 1. Go calls the two readings `int`
 and `uint64`. You never write either. The compiler picks the reading that holds the value:
 
@@ -1046,8 +1100,8 @@ back as its two digits, is Go's (`bits.Add64`, `Sub64`, `Mul64`).
 
 On Windows the double word is LLVM's own 128-bit integer, on the JVM two `long`s; JavaScript has no
 64-bit integer at all and holds both parameters as `BigInt`. The bug is not caught by a clever
-check for averages. It is the ordinary rule: every value is held in the first reading that holds
-it, and here the third does.
+check for averages. It is the ordinary rule: a value that is read, here by the division, is held in
+the first reading that holds it, and here the third does.
 
 **The same rule removes a family of bugs**, each of which, written in C, Java or Go, either wraps
 silently or is undefined:
@@ -1114,11 +1168,46 @@ note: integers-volume: 3 operation(s) in arbitrary precision
 
 The compiler says so and names them: `a * b` and `a * b * c` are held as integers of any size, here
 Go's `*big.Int`, and the remainder by 7 is a word again, which the claim `(-6..6)` says it is. Nothing
-in the program asked for this, and nothing needs to. Every value is held in the first reading that
-holds it, and the last reading, the integer itself, holds every value; it costs an allocation per
-operation, which is why the note names each one. A program that must allocate nothing builds with
+in the program asked for this, and nothing needs to. A value that is read is held in the first
+reading that holds it, and the last reading, the integer itself, holds every value; it costs far more
+than a word does, which is why the note names each operation. A program that must allocate nothing builds with
 `-words`, and then such an operation is refused, as it was before this rule existed. `a * b` alone
 would fit the double word; it is held exactly because its one use, the product with `c`, is.
+
+**A value nobody reads need not fit.** A bank account holds up to 2⁶², and a day's payments in and out
+may each be anything a word can hold. The header says that what is left is a balance again:
+
+<!-- file docs/book/code/integers/balance.oro -->
+```oro
+export fn after(have ∈ 0..2^62, out ∈ 0..2^63-1, got ∈ 0..2^63-1) (0..2^62)
+    where 0 <= have - out + got && have - out + got <= 2^62
+{
+    have + got - out
+}
+```
+
+`have + got` may pass the signed word, and no header says otherwise. But nothing *reads* it: it is not
+compared, divided, printed or returned. It is only on the way to `have + got - out`, which is
+small.
+
+<!-- gen go docs/book/code/integers/balance.oro -->
+```go
+…
+func IntegersAfter(v0 int, v1 int, v2 int) int {
+    v18 := (int(((uint64(v0) + uint64(v2)))) - v1)
+    return v18
+}
+```
+
+An addition and a subtraction. If the sum goes past the top of the word it wraps round, the subtraction
+wraps it back, and the answer is exact. This is a theorem about clocks: add 9 hours and take away 8 in
+either order, and it does not matter whether the hand passed twelve on the way. `+`, `-` and `*` all
+respect it (chapter 8 shows why, at *why the machine may wrap early*). Division and comparison do not:
+whether a sum is *more than 100* depends on the sum and not on where the hand stands. So what must fit
+is a value at the place where it is read, and you may add and subtract in any order you like. A
+C programmer is told to rearrange such a sum by hand, because there a signed overflow is undefined even on
+the way to a small answer. (JavaScript's numbers do not wrap, they round, so in the browser every
+intermediate has to be held exactly.)
 
 **Then the algebra is how a program gets cheaper.** Bloch's other fix measures the distance from
 `lo` and adds half of it:
@@ -1350,7 +1439,7 @@ Here, at last, `n + 1` is the next integer with no "unless". `Int` at an entry p
 same: §7.3's `any` and §7.4's `square` take a `*big.Int`, since a host may pass them any integer.
 
 **A claim above the word is decided when the program is compiled**, as one inside it is (§7.12):
-proven, or the program is refused. Nothing about it is left to the run. `wide` of §7.8, in full:
+proven, or the program is refused. `wide` of §7.8, in full:
 
 <!-- gen go docs/book/code/integers/above.oro -->
 ```go
@@ -1452,8 +1541,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size (chapter 21,
-§21.10, has the
+a Windows program's callers are C's, and C has no integer of any size (chapter 22,
+§22.10, has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
@@ -1791,8 +1880,9 @@ func IntegersRun(v0 int) int {
 }
 ```
 
-How harder claims are proven is [chapter 18](18-claims.md). Where they live: **on a function, in
-its header, named or not, and nowhere else.** An expression carries no annotation.
+How harder claims are proven is [chapter 18](18-claims.md). Most claims live on a function, in its
+header. A binding may carry one too, as `half ∈ 0..cap` did in §7.3, and so may a loop and a point in a
+body (chapters 18 and 19). An expression carries none: there are no casts to write.
 
 ## 7.13 What other languages do
 
@@ -1823,7 +1913,8 @@ say what your numbers are.
 ## What to remember
 
 - **`x ∈ S` in a computation is a test**, the set's characteristic function, on a set of integers:
-  a range, or a union, intersection or difference of ranges. `x ∉ S` is its negation.
+  a range, a union, intersection or difference of ranges, or a set given by a formula (chapter 19).
+  `x ∉ S` is its negation.
 
 - **An integer is an integer.** `Int` is ℤ, everywhere, an `export` included. An operation
   computes the integer it means; a value that must be held in a set it is not proven in is
@@ -1837,15 +1928,17 @@ say what your numbers are.
   values are, never how they are stored.
 - **The machine's word** holds −2⁶³ to 2⁶³ − 1, or 0 to 2⁶⁴ − 1 read unsigned; JavaScript's
   holds ±(2⁵³ − 1). Outside it the machine's arithmetic is not arithmetic.
-- **The compiler proves each operation inside the word by intervals**: add the ends, subtract
+- **The compiler proves a value inside the word by intervals**: add the ends, subtract
   the opposite ends, try the corners of a product. **A condition narrows an interval** in the
-  branch it guards, and its negation narrows the `else`.
+  branch it guards, and its negation narrows the `else`. A number of any size that a test shows to be
+  small is a machine word from there on.
 - **Division requires a divisor that is not zero**, a precondition. Supply the fact by a test,
   a set, or a `where`.
 - **A refusal for size is a false claim or a word that must be held**: a result, a table's element,
   a host's word. Narrow a set or test; claim `Int` or a set above the word, for exact arithmetic;
-  or, where a word is required by a table or a host, build with `-checked`, for a trap. A value
-  inside an expression is never refused for its size.
+  or build with `-checked`, and what was not proven is tested when the program runs. A value
+  inside an expression is never refused for its size, and one that only `+`, `-` and `*` touch on the
+  way to a small answer may wrap and costs nothing.
 - **The compiler chooses the representation**: signed word, unsigned word, double word, or the target's big
   integer, by what it proves. Over naturals `(lo + hi) / 2` is computed in the unsigned word; over
   signed words in the **double word**, two digits h·2⁶⁴ + l holding every integer below 2¹²⁷, which
@@ -1856,7 +1949,8 @@ say what your numbers are.
 - **Where a name repeats, or a `where` relates two names**, intervals forget the relation, and
   the compiler decides the expression in Presburger arithmetic instead.
 - **Above the word** is the host's big integer, or the language's own digits where the host has
-  none. `decimal` gives its text. It does not come back down silently.
+  none. `decimal` gives its text. It comes back down into a word only where it is proven, or tested,
+  to fit.
 - **Portability is computed**: `cmd/portable` says which targets accept a program.
 - **A header's sets, `where` and `ensure` are claims**: obligations on callers, promises about
   the result, proven or refused. A λ's header is a definition's, its result decided for every
@@ -1868,11 +1962,10 @@ Not built, each waiting for a program that needs it:
 
 - **An integer of any size at a Windows export.** A C caller has no such type, so an exported
   parameter that is any integer is refused there, and the format a library would hand one to C in
-  (digits and a count, or text) is undecided. Chapter 21 §21.10.
-- **A map read at a key of any size** is refused as an operand held above the word, though the
-  answer is known: no such key is in the map. Chapter 16.
+  (digits and a count, or text) is undecided. Chapter 22 §22.10.
 - **On JavaScript**, the unsigned word as two halves does not yet divide by a small constant or
-  shift by a variable; those values are `BigInt`s, correct and slower.
+  shift by a variable; those values are `BigInt`s, correct and slower, and a few shifts inside a larger
+  expression are refused (chapter 8).
 - **A dead guard** is not refused (chapter 5).
 
 The decisions behind the chapter, each with what was rejected: an `Int` is an integer

@@ -9,7 +9,7 @@ Like the tour that follows, this chapter is a map, not a brick. It uses words th
 explain (a *range*, a *claim*, *staging*), and each is named here only so you can recognize it
 when the compiler prints it. Every block below is checked: `go run docs/book/check.go
 docs/book/00-compiling.md` re-runs it. The exceptions are the shell commands and the code written
-outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-12-07.
+outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-12-15.
 
 ---
 
@@ -267,7 +267,9 @@ gen: make: a function is a value of staging, and here the program would hold one
 
 **4. Proving the claims.** A header's sets, `n ∈ 0..100` and the result's `(0..150)`, are claims.
 During staging each became a line of its own in what was written down: *this must hold here.*
-Now the compiler proves each one or refuses the program. This one says the result is at most 150,
+Now the compiler proves each one or refuses the program. (A flag, `-checked`, asks for a third
+ending: what is not proven is tested while the program runs. §1.13 shows it and §19.10 explains
+it.) This one says the result is at most 150,
 and `n * 2` reaches 200:
 
 <!-- file docs/book/code/compile/no-claim.oro -->
@@ -494,7 +496,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is chapter 21 §21.10's.
+**Windows.** A function exported for C callers is chapter 22 §22.10's.
 
 ## 0.6 Working outside the repository
 

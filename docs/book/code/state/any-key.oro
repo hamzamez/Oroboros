@@ -1,0 +1,11 @@
+use io
+
+fn name(codes, n ∈ Int) (String) {
+    case codes[n] { 'some(s) -> s; 'none -> "no such code" }
+}
+
+export fn main() {
+    codes = map { 200 : "OK", 404 : "Not Found", 418 : "I'm a teapot" }
+    io.print_line(name(codes, 404))
+    io.print_line(name(codes, 10^30 + 404))
+}

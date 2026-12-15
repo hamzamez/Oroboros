@@ -1,0 +1,12 @@
+use io
+use sort
+
+export fn main() {
+    people = array { "Ada", "Bob", "Cleo", "Dan", "Eve" }
+    ages   = array { 36, 41, 36, 29, 41 }
+    p = sort.places(ages, fn(u, v) { u - v })
+    loop i = 0 {
+        i >= len(p) -> ()
+        else -> { io.print_line(people[p[i]] ++ " " ++ decimal(ages[p[i]])); again(i + 1) }
+    }
+}

@@ -1,0 +1,29 @@
+use io
+
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+// b[j] is the balance after the first j + 1 entries
+fn balances(t ∈ Array(-100..100)) (b ∈ Array(Int))
+    where len(t) <= 1000
+    ensure len(b) == len(t) && (∀ j ∈ 0..len(b) - 1 : b[j] == sum(t, j + 1))
+{
+    var b := array { 0 : _ ∈ 0..len(t) - 1 }
+    loop i = 0, s = 0
+        invariant 0 <= i && i <= len(t) && len(b) == len(t) && s == sum(t, i) &&
+            (∀ j ∈ 0..i - 1 : b[j] == sum(t, j + 1))
+    {
+        i >= len(t) -> b
+        else -> {
+            b[i] := s + t[i]
+            again(i + 1, s + t[i])
+        }
+    }
+}
+
+export fn main() {
+    b = balances(array { 100, -30, -5, 60 })
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { io.print_int(b[i]); again(i + 1) }
+    }
+}

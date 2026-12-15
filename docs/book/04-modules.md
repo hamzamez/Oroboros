@@ -19,7 +19,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/area.oro
 Two targets appear: `tutorial`, from chapters 2 and 3, and `tutorial-native`, which is the same
 target with one more declaration; §4.10 is what that declaration does. A file named `no-…` is
 meant to be refused. `go run docs/book/check.go docs/book/04-modules.md` re-runs every block.
-Checked 2026-12-07.
+Checked 2026-12-15.
 
 ---
 
@@ -304,7 +304,7 @@ oro: docs/book/code/no-member.oro: run, line 3: module geometry has no member vo
 ```
 
 - **Private is the default.** A module's interface is exactly what it marks. `pub` goes on a
-  function, a value or a `set`.
+  function, a value or a `set`, and on the two kinds of definition that chapter 20 adds for proofs.
 - **`pub` controls only the outside view.** Inside the module every definition is in scope: a
   `pub` function may call a private one, and the private one is unfolded into the caller's code
   like any other.

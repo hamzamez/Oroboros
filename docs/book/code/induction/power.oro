@@ -1,0 +1,16 @@
+use io
+
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+
+lemma powers(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
+    if b > 0 { assert powers(x, a, b - 1) }
+}
+
+fn power(x ∈ Int, n ∈ 0..1000) (r ∈ Int) ensure r == pow(x, n) {
+    loop i = 0, r = 1 invariant 0 <= i && i <= n && r == pow(x, i) {
+        i >= n -> r
+        else -> again(i + 1, r * x)
+    }
+}
+
+export fn main() { io.print_int(power(3, 100)) }

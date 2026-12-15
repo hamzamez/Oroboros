@@ -1,0 +1,14 @@
+use io
+
+// if every two neighbours are of one colour, any n horses are
+lemma same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..)
+    where lo + n <= len(t) && (∀ i ∈ 0..len(t) - 2 : t[i] == t[i + 1])
+    ensure ∀ i ∈ lo..lo + n - 1 : t[i] == t[lo]
+{
+    if n > 1 {
+        assert same(t, lo, n - 1)
+        assert same(t, lo + 1, n - 1)
+    }
+}
+
+export fn main() { io.print_int(0) }

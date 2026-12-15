@@ -1,0 +1,10 @@
+use io
+
+fn share(total ∈ 0..100, people ∈ 0..100) (Int) { total / people }
+
+export fn main() {
+    loop people = 4 {
+        people < 0 -> ()
+        else -> { io.print_int(share(100, people)); again(people - 2) }
+    }
+}

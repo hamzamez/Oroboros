@@ -1,0 +1,4 @@
+export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {
+    assert ∀ k ∈ Int : k * a != k * b + 1
+    a
+}

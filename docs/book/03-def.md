@@ -26,7 +26,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/def/name.oro
 the opaque functions `f`, `g` (one argument) and `h` (two), the opaque values `x()`, `y()`, `z()`,
 and `shout`, which has an effect. A file named `no-…` is meant to be refused; one the reader
 itself refuses ends in `.oro.txt`. `go run docs/book/check.go docs/book/03-def.md` re-runs every
-block. Checked 2026-12-07.
+block. Checked 2026-12-15.
 
 ---
 
@@ -611,6 +611,30 @@ export fn main() { io.print_int(2^70 + decimal(4)) }
 The `40` is your `decimal`. The 22 digits are the language's, which `io.print_int` calls inside its
 own module and which your definition did not disturb.
 
+And if you want both in one file? The language's is also a library function, with a path like any
+other, `int.decimal`:
+
+<!-- file docs/book/code/def/int-decimal.oro -->
+```oro
+use io
+use int
+
+fn decimal(n) { n * 10 }
+
+export fn main() { io.print_line(int.decimal(decimal(4))) }
+```
+
+<!-- run go docs/book/code/def/int-decimal.oro -->
+```
+40
+```
+
+Two functions, two names. In C++ or Java the two could share one name and the compiler would choose by
+the kind of argument, which is called *overloading*. Here kinds are sets, and sets overlap: 5 is in
+`0..9` and in `Int`. Of two functions called `f`, one for each set, which is `f(5)`? Either they agree,
+and are one function, or 5 has two answers. So a name means one thing in a place, and where cases
+really differ, a tag says which (chapter 11).
+
 So the full order is:
 
 > **parameter or binding**, then **what the target offers**, then **definition**.
@@ -634,7 +658,8 @@ oro: docs/book/code/def/no-countdown.oro: countdown is recursive: it is defined 
 replaces it by what it abbreviates. An abbreviation that contains itself never finishes being
 written out, and since the compiler runs the program to compile it, a definition it could never
 finish running is a program that never finishes compiling. It is refused at the definition,
-before anything is run.
+before anything is run. (The rule is about what runs. Chapter 20's `spec` is a definition that is only
+reasoned about, and it may mention itself.)
 
 A cycle of any length is found the same way, through functions or values:
 

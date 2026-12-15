@@ -1,0 +1,13 @@
+use io
+
+// row i has i + 1 entries: i * 0, i * 1, …, i * i
+fn times_table() (Array(Array(0..144))) {
+    alloc(array { array { i * j : j ∈ 0..i } : i ∈ 0..12 })
+}
+
+export fn main() {
+    t = times_table()
+    row = t[12]
+    io.print_int(len(t[7]))
+    io.print_int(if len(row) > 11 { row[11] } else { 0 })
+}

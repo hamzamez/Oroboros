@@ -1,0 +1,4 @@
+export fn corner(g ∈ Array(Array(0..9))) (0..9) where len(g) > 0 {
+    top = g[0]
+    if len(top) > 0 { top[0] } else { 0 }
+}

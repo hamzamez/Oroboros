@@ -1,0 +1,5 @@
+set Board = set { b ∈ Array(0..9) : len(b) == 81 }
+
+fn blank(d ∈ 0..9) (Option(Board)) { if d == 0 { 'none } else { 'some(array { d : _ ∈ 0..79 }) } }
+
+export fn count(d ∈ 0..9) (Int) { case blank(d) { 'some(b) -> b[80]; 'none -> 0 } }

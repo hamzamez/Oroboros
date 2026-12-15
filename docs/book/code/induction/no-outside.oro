@@ -1,0 +1,7 @@
+spec times(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { times(n - k, k) + 1 } }
+
+export fn f(n ∈ 0..9) (Int) {
+    assert times(0, 2) == 0
+    assert times(0, 0) == 0
+    n
+}

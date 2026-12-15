@@ -29,7 +29,7 @@ has two names for one thing, a way of finding primes that is twenty-two centurie
 what a compiler really does with your variables.
 
 The examples are in [code/state/](code/state/). `go run docs/book/check.go
-docs/book/15-state.md` re-runs every block. Checked 2026-12-07.
+docs/book/15-state.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -225,7 +225,7 @@ export function stateSummary(v0) {
 With loop variables this would need `again(i + 1, …, …)` spelled out in two arms, one that
 counts and one that does not. With cells, `count` is written where it changes and nowhere
 else, and `again(i + 1)` mentions only the counter. Look at the JavaScript: `count := count +
-1` under an `if` became `v13 = cond ? v13 + 1 : v13`, a new value on one path and the old one
+1` under an `if` became `v6 = cond ? v6 + 1 : v6`, a new value on one path and the old one
 on the other, exactly as described.
 
 A cell may also be bound inside an arm, before its `again`. Its scope is that one trip: each trip
@@ -488,8 +488,8 @@ func StateSquares(v0 int) []int {
 - **`b[i] := i * i`** is a **store**: put this value at position `i`.
 - **`b`**, as the loop's answer, hands the finished table out.
 
-One block of memory was made (`make`), and each store wrote into it directly (`v13[v14] =
-v18`). Nothing was copied.
+One block of memory was made (`make`), and each store wrote into it directly (`v5[v4] = (v4 *
+v4)`). Nothing was copied.
 
 For squares a rule would have done, and better. A buffer earns its keep when *the data
 decides where to write*. Count how often each digit occurs:
@@ -808,7 +808,7 @@ export fn seven(n ∈ 1..100) (Int) {
 gen: seven, line 7: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
-"Every other name that shares it would see the write." A table can be passed to ten
+Every other name that shares the table would see the write. A table can be passed to ten
 functions and stored in ten places, and all of them rely on it staying as it is. So a table
 that anyone else might hold cannot be written. A function's table parameter is such a
 table:
@@ -1105,6 +1105,11 @@ its algorithm's choice. Go's own `slices.SortFunc` is such a sort; on forty numb
 digit it put 34 of them somewhere else than its stable sort did. `sort.by` is written in the
 language, a merge sort (one step merges two sorted halves, the left one winning a tie), so it is
 one program on every target, and its answer is the program's.
+
+The order you give must *be* one: `x % 10 - y % 10 + 1`, which says that 13 comes after 13, is refused at
+the call. And the sort's header promises what a sort is, the same elements in your order, so a program
+may rely on it without looking. Chapter 20 reads that header, and has `sort.places`, which promises
+the order of ties as well.
 
 Lending obeys the one-name rule. The same buffer cannot be lent twice in one call:
 
@@ -1510,6 +1515,9 @@ thousand stores, where testing each number by trial division takes hundreds of t
 remainders. It only works because a store can land anywhere: crossing out the multiples of 7
 writes positions 49, 56, 63, …, scattered across the table.
 
+Two sentences above were reasons, why `cross` may start at `i * i` and why `sieve` may stop early, and you
+took them on trust. Chapter 20 ends with this program and a proof of both.
+
 ---
 
 ## 15.8 A buffer and a count
@@ -1565,9 +1573,9 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 - **A cell or a buffer does not leave its block.** A function may read and write the block's
   `var` (§15.2, §15.3), and so may not be returned or kept by anything that outlives the block.
   A function handed to a platform may write one only where the platform promises the order of
-  its calls (§20.6). To give state to a definition, lend it: a buffer with `linear`, a cell with
+  its calls (§21.6). To give state to a definition, lend it: a buffer with `linear`, a cell with
   `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
-  in a cell of the block around it. Chapter 21.)
+  in a cell of the block around it. Chapter 22.)
 - **No growing.** A buffer's length is fixed where it is made (§15.8). Appending to a table
   that grows is not in the language.
 - **No global variables.** There is nowhere outside a block to put a `var`. Everything a
@@ -1637,9 +1645,10 @@ is the logic chapter 6 met: a thing that must be used exactly once.
 Not built, each waiting for a program that needs it:
 
 - **A table that grows.** A buffer's length is fixed where it is made.
-- **A number with a point in a cell or a buffer** (chapter 9).
+- **A number with a point in a buffer** (chapter 9). A cell holds one.
+- **A store into one cell of a buffer of tables**, `g[1][2] := 5`: store the row.
 - **A borrow that a later call ends**, such as a lock held until an unlock, and a buffer handed
-  to something that keeps it; chapter 21 has the one case built, a window's state.
+  to something that keeps it; chapter 22 has the one case built, a window's state.
 - **Tasks.** Nothing here runs at the same time as anything else. Concurrency is designed, as
   processes that share nothing and send each other messages
   ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), and not built.

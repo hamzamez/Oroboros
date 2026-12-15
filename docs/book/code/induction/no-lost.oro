@@ -1,0 +1,9 @@
+use sort
+
+fn firsts(t ∈ Array(0..9)) (r ∈ Array(Int))
+    ensure len(r) == len(t) && (∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x))
+{
+    alloc(array { t[0] : _ ∈ 0..len(t) - 1 })
+}
+
+export fn main() (Int) { 0 }

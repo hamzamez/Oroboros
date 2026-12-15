@@ -19,7 +19,7 @@ fn fold(c) { if c >= 65 && c <= 90 { c + 32 } else if c < 128 { c } else { 32 } 
 // the position just past the word that starts at i
 fn word_end(src, i) {
     loop j = i + 1 {
-        j < 0 || j >= len(src) -> j
+        j >= len(src) -> j
         letter?(src[j]) -> again(j + 1)
         else -> j
     }
@@ -30,7 +30,7 @@ fn count(src) {
     low = alloc(array { fold(src[i]) : i ∈ 0..n-1 })
     var m := map(wmax)
     loop i = 0 {
-        i < 0 || i >= n || len(m) >= wmax -> ()
+        i >= n || len(m) >= wmax -> ()
         letter?(src[i]) -> {
             e = word_end(src, i)
             w = ascii(src, i, e - i)

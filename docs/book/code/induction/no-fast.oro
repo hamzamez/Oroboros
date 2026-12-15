@@ -1,0 +1,13 @@
+use io
+
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+
+fn power(x ∈ Int, n ∈ 0..1000) (r ∈ Int) ensure r == pow(x, n) {
+    loop b = x, k = n, r = 1 invariant 0 <= k && r * pow(b, k) == pow(x, n) {
+        k <= 0 -> r
+        k % 2 == 0 -> again(b * b, k / 2, r)
+        else -> again(b * b, k / 2, r * b)
+    }
+}
+
+export fn main() { io.print_int(power(3, 100)) }

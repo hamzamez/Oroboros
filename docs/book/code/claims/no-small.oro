@@ -1,0 +1,13 @@
+use io
+
+fn first(t ∈ Array(0..255)) (0..9) where len(t) > 0 {
+    assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 9
+    t[0]
+}
+
+export fn main() {
+    loop n = 1 {
+        n > 20 -> ()
+        else -> { io.print_int(first(alloc(array { n * 3, n }))); again(n + 1) }
+    }
+}

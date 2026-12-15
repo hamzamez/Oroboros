@@ -1,0 +1,5 @@
+export fn after(have ∈ 0..2^62, out ∈ 0..2^63-1, got ∈ 0..2^63-1) (0..2^62)
+    where 0 <= have - out + got && have - out + got <= 2^62
+{
+    have + got - out
+}

@@ -24,7 +24,7 @@ The answer is three sentences.
 > a set.
 >
 > **A statement is proven when the program is compiled, for every input the headers allow, and
-> then erased.** No `assert` runs.
+> then erased.** No `assert` runs, unless you ask for the ones that were not proven to be run.
 >
 > **The compiler never accepts a false statement, and it sometimes refuses a true one.** The
 > last sections say exactly where, and why that cannot be otherwise.
@@ -34,7 +34,7 @@ what it means for a function to obey a law, the theorem that says where every su
 must stop, and what all of this costs when the program runs, which is nothing.
 
 The examples are in [code/claims/](code/claims/), with chapter 18's. `go run docs/book/check.go
-docs/book/19-proofs.md` re-runs every block. Checked 2026-12-07.
+docs/book/19-proofs.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -605,7 +605,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 ```
 
 A "there is" that is *known*, as a promise of one, names its position: a position about which
-exactly that is known, and nothing else. The C chapter's buffers are proven so (§21.9): Windows
+exactly that is known, and nothing else. The C chapter's buffers are proven so (§22.9): Windows
 promises a 0 somewhere in the path it wrote, and that position is the one the claim is proven at.
 
 ## 19.5 A table a function fills
@@ -1004,15 +1004,16 @@ the `where`: its two tables sorted by the λ it passes. The second call sorts by
 21, 31 and 11 tie: the merge keeps them in order, the left table's first, which is what makes a sort
 built from it stable.
 
-A whole sort needs one more idea. `sort.by` merges runs of width 1, then 2, 4, …, and a run starts
+A whole sort needs one more idea. The library's `sort.by` (chapter 15) merges runs of width 1, then 2, 4, …, and a run starts
 at a multiple of the width: "w divides s" for an unknown w is not linear, so no claim over the
 positions alone says where the runs are. A table can: `rs[i]`, the start of the run position i is
 in, written beside each merge, makes "a run is sorted" the linear `i <= j && rs[i] == rs[j] ⇒
-c(a[i], a[j]) <= 0`. `examples/logic/msort.oro` is the library's sort with that table and the
-claim that its result is sorted, proven once. Nothing the program computes reads `rs`: only its
+c(a[i], a[j]) <= 0`. [lib/sort.oro](../../lib/sort.oro) is written so, and `sort.by` promises that its result
+is in order, proven once for every order there is. Nothing the program computes reads `rs`: only its
 invariants and assertions do. A table only the claims read is the logic's, and the logic never
 prints, so once every claim is decided the compiler takes the table out with what wrote it, and
-the Go it prints is the sort without its proof: two tables, and no trace of `rs`.
+the Go it prints is the sort without its proof: two tables, and no trace of `rs`. (A sort promises
+more than order, that nothing is lost. Saying that takes a way to *count*, and chapter 20 has it.)
 
 ---
 
@@ -1029,7 +1030,7 @@ this book has walked into.
 | `row * width + col >= 0` | a product of two unknowns is not linear | chapter 14 |
 | `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | chapter 10 |
 | `hi - lo` shrinks from both ends | termination looks for one variable moving | chapter 13, §19.4 |
-| each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below |
+| each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below, and chapter 20 |
 
 One product is not on the list, and it shows how a wall is taken down:
 
@@ -1067,6 +1068,23 @@ gen: product: the body does not establish 0 <= result && result <= 1000000; its 
 ```
 
 which is right: `x * y` is −1000000 at x = 1000, y = −1000.
+
+What the facts do know of products is how to multiply out. A product of sums is written as a sum of
+products before anything is compared, so an identity of school algebra is proven as it stands:
+
+<!-- file docs/book/code/claims/identity.oro -->
+```oro
+export fn gap(a ∈ 0..1000, b ∈ 0..1000) (r ∈ Int) ensure r == a * a - b * b {
+    (a + b) * (a - b)
+}
+```
+
+<!-- gen go docs/book/code/claims/identity.oro -->
+```go
+func ClaimsGap(v0 int, v1 int) int {
+    return ((v0 + v1) * (v0 - v1))
+}
+```
 
 A second law is stated the same way, and it was on the list until it was written down. Chapter 7
 said `mod` is the remainder that is *never negative*: for n ≥ 1, `x mod n` is in 0..n−1 whatever x
@@ -1137,10 +1155,12 @@ gen: ends: the body does not establish its `ensure`, r
 the last. But that takes one step per position, `a[0] <= a[1] <= … <= a[n-1]`, as many steps as
 the table is long: an induction, and applying the `∀` at a few chosen positions never makes one.
 The read `a[i+1]` is not at the `∀`'s own variable, which is exactly where the theorem above stops.
-Say *sorted* the way §19.4 does, every pair, and it is one step.
+Say *sorted* the way §19.4 does, every pair, and it is one step. Or make the induction yourself:
+chapter 20 gives a proof a name and lets it use itself, and this very program is its first example.
 
-Some of these are gaps that will close, as the square's and `mod`'s did. But the wall as a
-whole is not an accident, and the next section is why.
+Some of these are gaps that will close, as the square's and `mod`'s did, and some are yours to
+close, with a proof of your own. But the wall as a whole is not an accident, and the next section is
+why.
 
 ---
 
@@ -1175,7 +1195,7 @@ That changes how to read a refusal. **"Does not follow" is not "this is wrong".*
 could not show this from what I have". Sometimes the program is wrong, and the compiler has
 just saved you (§18.4's `no-strict`, every off-by-one in chapter 14). Sometimes the program
 is right and the compiler is short of a fact or of a method. You have three responses, and
-you have used all three.
+you have used the first two.
 
 **Say more in a header.** Narrow a parameter's set, add a `where`. It costs nothing at run
 time and makes the function's assumptions part of its interface. Most refusals end here.
@@ -1186,9 +1206,74 @@ condition is false. Chapter 13's "a guard you are sure of" and chapter 14's bina
 are this. It is the right answer when the fact comes from outside, and an honest answer
 when it is true but beyond the method.
 
-**Ask for a trap.** Where a value must be held in a word, as an argument of Go's own function must, and the
-proof that it fits fails, the `-checked` flag emits the host's own overflow check in place of
-the proof:
+**Have it checked while the program runs.** Build with the flag `-checked`, and every claim that is not
+proven becomes a test at the place where it is stated. The program goes on if it is true and stops if
+it is false. Here is a promise that the elements of a table are digits, and tables for which it is
+true at first:
+
+<!-- file docs/book/code/claims/no-small.oro -->
+```oro
+use io
+
+fn first(t ∈ Array(0..255)) (0..9) where len(t) > 0 {
+    assert ∀ i ∈ 0..len(t) - 1 : t[i] <= 9
+    t[0]
+}
+
+export fn main() {
+    loop n = 1 {
+        n > 20 -> ()
+        else -> { io.print_int(first(alloc(array { n * 3, n }))); again(n + 1) }
+    }
+}
+```
+
+<!-- gen go docs/book/code/claims/no-small.oro -->
+```
+gen: claims-main: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
+  known: 2 < 3 * n, 3 * n <= 60
+```
+
+<!-- run go docs/book/code/claims/no-small.oro -checked -->
+```
+3
+6
+9
+panic: an `assert` is false: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
+…
+```
+
+The `∀` has become a loop over the table. At n = 4 the first element is 12, and the program stops
+*before* it uses it, with the sentence that was false. The compiler says how many claims it left
+to be tested:
+
+<!-- gen go docs/book/code/claims/no-small.oro -checked -->
+```
+note: claims-main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: -checked: 1 claim(s) are checks, not proofs
+```
+
+An `assert`, a `where` at a call, a result's set, a position in a table, a divisor: whatever is stated
+and not proven is tested, and whatever *is* proven costs nothing, flag or no flag. After a test the
+claim is a fact, so what follows from it is proven and not tested again. Two kinds are refused all the same. One
+is a claim the compiler knows to be false: there is nothing to wait for. The other is a claim that
+no loop could finish testing:
+
+<!-- file docs/book/code/claims/no-every.oro -->
+```oro
+export fn f(a ∈ 0..9, b ∈ 0..9) (Int) {
+    assert ∀ k ∈ Int : k * a != k * b + 1
+    a
+}
+```
+
+<!-- gen go docs/book/code/claims/no-every.oro -checked -->
+```
+gen: f, line 2: an `assert` does not follow at its point: ∀ k ∈ `Int` : k * a != k * b + 1, and -checked cannot run it: it is of every integer, or of a set without end
+```
+
+Arithmetic is tested the same way. Where a value must be held in a word, as an argument of Go's own
+function must, and the proof that it fits fails, the flag emits the host's own overflow check:
 
 <!-- file docs/book/code/claims/no-add.oro -->
 ```oro
@@ -1218,11 +1303,61 @@ the flag the function is refused. (The language's `decimal` takes any integer, a
 wrapped. Go's `+` wraps, so the check is a fact about the wrapped sum: it left the word exactly when
 its sign is unlike both operands' signs, `((s ^ a) & (s ^ b)) < 0`. That is
 chapter 17's `expect`, supplied by the build line: the program still never computes a wrong
-number, it has only traded a proof for a possible stop. `-checked` covers arithmetic and
-nothing else. A position in a table or a divisor is proven, or guarded by a test you write, and a claim
-in a header is proven: `-checked` does not make `no-digits` above compile.
+number, it has only traded a proof for a possible stop.
 
 The order of those three is the order to try them in.
+
+### An answer that is easier to check than to find
+
+Sometimes the test is the better tool, and not a retreat. A sudoku is a board of 81 cells, some
+filled in, to be completed so that each digit from 1 to 9 stands in every row, every column and every
+box of nine. Finding the answer is a search, with guesses taken back. Proving that the search is right
+would take pages. But an *answer* is 81 digits, and whether they are right can be seen at a glance.
+So state that, as a set:
+
+<!-- part examples/table/certified.oro -->
+```oro
+set Board = set { b ∈ Array(0..9) : len(b) == 81 }
+…
+// every digit in every line
+set Solved = set { b ∈ Board : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b[at(n, k)] == d }
+```
+
+*In each of the 27 lines, for each digit, there is a place that holds it.* (`at(n, k)` is the k-th cell of
+the n-th line.) The solver's header says that what it gives back, if anything, is in that set:
+
+<!-- part examples/table/certified.oro -->
+```oro
+fn solve(given ∈ Board) (r ∈ Option(Solved)) {
+```
+
+The compiler cannot prove it, and says so:
+
+<!-- gen go examples/table/certified.oro -->
+```
+gen: solve: the body does not establish its `ensure`, result ∈ Option(set { b ∈ set { b ∈ Array(0..9) : len(b) == 81 } : ∀ n ∈ 0..26 : ∀ d ∈ 1..9 : ∃ k ∈ 0..8 : b(at(n, k)) == d })
+```
+
+Built with `-checked` it runs, and the board is tested once, at the one place where `solve` gives it
+out:
+
+<!-- run go examples/table/certified.oro -checked -->
+```
+534678912
+672195348
+198342567
+859761423
+426853791
+713924856
+961537284
+287419635
+345286179
+```
+
+There may still be a bug in the search. If there is, the program stops instead of printing a wrong board, and
+everything after `solve` takes a `Solved` for what it says. Such a program is said to **certify** its
+answer. (That a program should check its own work, where checking is easier than working, was proposed by
+Manuel Blum and Sampath Kannan in 1989.)
 
 ---
 
@@ -1282,8 +1417,10 @@ Sets are built with the notation chapter 7 began:
 | `S × T` | pairs (chapter 11) |
 | `'a ∪ 'b(T)` | a variant (chapter 11) |
 | `set { x ∈ S : φ }` | the members of `S` for which φ holds |
+| `set { e : x ∈ S }` | the values of `e`, as x ranges over `S` |
 
-The last is the general one, and it is how mathematics writes a set by a property:
+The last two are the general ones, and they are how mathematics writes a set. The first of them is by
+a property:
 
 <!-- file docs/book/code/claims/types.oro -->
 ```oro
@@ -1303,6 +1440,66 @@ func ClaimsTwice(v0 int) int {
 0..9: `n + n` was proven in 0..18. A set written by a property is a claim like any other.
 Its formula becomes a fact where a value is known to be in the set, and an obligation where
 a value must be shown to be.
+
+The other is by a formula for the elements. The even numbers up to 100 are twice the numbers up to
+50:
+
+<!-- file docs/book/code/claims/multiples.oro -->
+```oro
+set Even = set { 2 * k : k ∈ 0..50 }
+
+export fn half(n ∈ Even) (r ∈ 0..50) ensure 2 * r == n { n / 2 }
+
+export fn both(a ∈ Even, b ∈ Even) (set { 2 * k : k ∈ 0..100 }) { a + b }
+```
+
+<!-- gen go docs/book/code/claims/multiples.oro -->
+```
+note: claims-half: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+…
+note: claims-both: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+```
+
+`half` loses nothing, and is proven to lose nothing, because `n` is even. `both` proves that two even
+numbers make an even number. And a caller that may hold an odd number is told what is missing, as
+arithmetic:
+
+<!-- file docs/book/code/claims/no-multiples.oro -->
+```oro
+set Even = set { 2 * k : k ∈ 0..50 }
+
+fn half(n ∈ Even) (r ∈ 0..50) ensure 2 * r == n { n / 2 }
+
+export fn next(n ∈ 0..20) (Int) { half(n + 1) }
+```
+
+<!-- gen go docs/book/code/claims/no-multiples.oro -->
+```
+gen: claims-next: half requires n % 2 == 0, which does not follow here
+  known: 0 <= n, n <= 20
+```
+
+Membership is a test as well, chapter 7's `∈`, so `if n + 1 ∈ Even { half(n + 1) } else { 0 }` compiles.
+
+A set with a property may stand inside another set. The sudoku's `Option(Board)` is *a table of exactly 81
+digits, or nothing*, and a table one cell short is not in it:
+
+<!-- file docs/book/code/claims/no-board.oro -->
+```oro
+set Board = set { b ∈ Array(0..9) : len(b) == 81 }
+
+fn blank(d ∈ 0..9) (Option(Board)) { if d == 0 { 'none } else { 'some(array { d : _ ∈ 0..79 }) } }
+
+export fn count(d ∈ 0..9) (Int) { case blank(d) { 'some(b) -> b[80]; 'none -> 0 } }
+```
+
+<!-- gen go docs/book/code/claims/no-board.oro -->
+```
+gen: blank: the body does not establish its `ensure`, result ∈ Option(set { b ∈ Array(0..9) : len(b) == 81 })
+```
+
+With `0..80` it compiles, and then `b[80]` in `count` needs no test: whoever holds a `Board` knows its
+length.
 
 ---
 
@@ -1339,7 +1536,7 @@ this chapter: a compiler that sometimes needs to be told a thing you consider ob
 
 | | what can be stated | who checks | when | if it cannot be shown |
 |---|---|---|---|---|
-| Oroboros | sets, ranges, linear relations, and `∀` and `∃` over them | the compiler's own procedures | compiling | refused; add a fact, a test or `-checked` |
+| Oroboros | sets, ranges, linear relations, `∀` and `∃` over them, and functions defined by recursion (chapter 20) | the compiler's own procedures | compiling | refused; add a fact, a proof, a test or `-checked` |
 | C, Go, Java | coarse types | a type checker | compiling | n/a: finer facts cannot be stated |
 | Eiffel, and `assert` anywhere | any condition | the running program | at run time | the program stops |
 | Ada SPARK, Dafny, Why3 | any formula | an external theorem prover (SMT) | compiling | a timeout or "unknown"; add annotations |
@@ -1348,8 +1545,8 @@ this chapter: a compiler that sometimes needs to be told a thing you consider ob
 | Coq, Lean, Agda | anything | a small trusted kernel | compiling | you write the proof yourself |
 
 The nearest relatives are in the fourth and fifth rows: languages where a claim is a
-formula and a machine proves it. They state far more than this language can (loop
-invariants of any shape, properties of data structures), and they pay with an external
+formula and a machine proves it. They state more than this language can (sets and sequences
+as values of a proof, properties of linked structures), and they pay with an external
 solver whose answers depend on its version and its time limit. A proof that went through
 yesterday can time out today.
 
@@ -1371,34 +1568,30 @@ test* (1991), a descendant of Fourier's.
 - **`ensure` and `assert` may say `∀`, `∃`, `⇒` and `⇔`**, over integers, the program's values
   and remainders by constants. Every quantifier ranges over a set you write, and is decided for
   all its values at once.
-- **An `assert` never runs.** It is proven where it stands, or the program is refused.
+- **An `assert` is proven where it stands, or the program is refused.** It does not run.
 - **A `∀` over a table's positions** is proven by applying the known ones at the positions read:
   sortedness in a `where`, and an invariant over the part of a table a loop has walked. A chain
-  of steps, each element against the next, needs induction, which this does not do.
+  of steps, each element against the next, needs induction: chapter 20.
 - **A function may be a parameter**, its set an arrow, `c ∈ fn(u ∈ S, v ∈ S) (Int) pure`, and a
   law it must obey a named set of functions; a call owes the law of what it passes.
 - **The methods are for linear arithmetic.** Products of unknowns, quotients, `mod`, "not
   equal" and "or" are where true things get refused.
 - **The compiler is sound and not complete.** "Does not follow" means "I could not show
-  it". Then: say more in a header; or test, and say what happens otherwise; or, for
-  arithmetic, build with `-checked`.
-- **A type is a set.** A type error is the coarsest kind of refused membership.
+  it". Then: say more in a header; or test, and say what happens otherwise; or build with
+  `-checked`, and every claim not proven is tested where it stands.
+- **A type is a set.** A type error is the coarsest kind of refused membership. A set may be given
+  by a property, `set { x ∈ S : φ }`, or by a formula, `set { e : x ∈ S }`, and stand inside another.
 - **A proven claim is erased.** It costs nothing at run time.
 
 ## Not built yet, and the decisions
 
 Not built, each waiting for its turn in the plan or for a program that needs it:
 
-- **`spec` and `lemma`**: a definition that exists only to be reasoned about, and a statement
-  proven once, by its steps, by induction where it needs it, and then used. Without them a
-  claim that needs induction, such as "the sum of this table is …", cannot be stated.
-- **`-checked` for a bounded `∀`**: running the statement as a loop where it could not be proven.
-- **A quantifier over several names at once.**
-- **A sort's promise.** `sort.by` is used in this book and its result is sorted, but the
-  statement that it is, and is a rearrangement of its input, is not yet a claim the compiler has
-  proven of `sort.by` itself: its comparison may be any function, and `freq`'s is a loop whose
-  law needs induction. The same algorithm with the claim, for every comparison in
-  `order.Preorder(Int)`, is proven in `examples/logic/msort.oro` (§19.8); the rearrangement is not.
+- **A quantifier over several names at once**, `∀ i, j ∈ S`: write one after the other.
+- **A set with a property among a map's values**, or in a constructor you declare: give the variant a
+  parameter, as `Option` has, and put the set there.
+- **`-checked` at an export's result**: a result claim of an exported function that is not proven is
+  neither tested nor refused under the flag. Write the claim as an `assert` in the body.
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
   patterns, which are in the research and not in the language.
 - **A dead guard** is not refused (chapter 5).
@@ -1416,9 +1609,13 @@ a named set of functions, an order read through its rank, and what a sort owes
 [0177](../decisions/0177-the-sorts-ensure-is-a-theorem-in-the-theory-of-a-preorder.md)); a square
 is one number twice ([0110](../decisions/0110-a-square-is-the-products-quadratic-form-by-polarization.md));
 own decision procedures and no external prover, with what that gives up
-([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md)).
+([0049](../decisions/0049-types-are-sets-and-the-logic-never-prints.md)); a claim not proven is run where it can
+be, when asked ([0232](../decisions/0232-a-claim-not-proven-is-run-where-it-can-be-under-checked.md)); a set with a
+property inside another, and a set by its elements' formula
+([0228](../decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md),
+[0229](../decisions/0229-a-replacement-is-a-separation-of-the-least-set-that-holds-its-image.md)).
 
 ---
 
-Next: [chapter 20](20-targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
-function so that the compiler can check what you say about it.
+Next: [chapter 20](20-induction.md), Induction. Over the wall of §19.9: proofs with a name, and a way to
+say what a loop computes.

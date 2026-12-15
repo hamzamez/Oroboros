@@ -1,0 +1,5 @@
+use io
+
+spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
+
+export fn main() { io.print_int(odds(3)) }

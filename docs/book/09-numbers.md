@@ -28,7 +28,7 @@ and why, how a machine holds 12.50 without any "floating point", what a `double`
 and why 0.1 is not one.
 
 The examples are in [code/numbers/](code/numbers/). `go run docs/book/check.go
-docs/book/09-numbers.md` re-runs every block. Checked 2026-12-07.
+docs/book/09-numbers.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -65,7 +65,7 @@ Two things here are new.
 machine has". The number.
 
 **`num.decimal(x, k)`** gives `x` as text with exactly `k` digits after the point. `num` is a
-library module, [lib/num.oro](../../lib/num.oro), forty lines written in the language itself.
+library module, [lib/num.oro](../../lib/num.oro), less than a hundred lines written in the language itself.
 `io.print_int` will not print a number with a point, so this chapter prints with
 `num.decimal`:
 
@@ -1274,7 +1274,8 @@ about 1.8 × 10³⁰⁸. Add two doubles near it and the sum is past the end. IE
 special value called infinity. This language has no infinity: `F64` is a set of numbers, and
 infinity is not a number. So the sum must be proven to fit, and the message says how.
 
-Say how large the inputs really are, with chapter 7's set-builder notation:
+Say how large the inputs really are. `set { x ∈ S : φ }` is the elements of S for which φ holds, as in
+mathematics (chapter 19 has more of it):
 
 <!-- file docs/book/code/numbers/mean.oro -->
 ```oro
@@ -1551,8 +1552,8 @@ Not built, each waiting for a program that needs it:
   would be one; and decimal floating point.
 - **A literal in another base**: `num.base` makes a number from its digits in any base (§9.4),
   and there is no way to write one as a literal, such as a binary or hexadecimal fraction.
-- **A number in a table, a map or a `var`**: a number with a point lives in bindings and
-  parameters today, on a grid it was rounded onto.
+- **A number in a buffer or a map, or in a table read at a position known only when the program
+  runs**: a number with a point lives in bindings, parameters and a `var` today.
 - **`sqrt`, a fused multiply-add, and the directed rounding modes onto `F64`**: only rounding to
   the nearest is realized on every target.
 - **A sum or a dot product rounded once**, exactly: the terms can be held exactly, and the single

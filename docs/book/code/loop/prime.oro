@@ -2,7 +2,6 @@ use io
 
 fn smallest_divisor(n ∈ 2..10^12) (Int) {
     loop d = 2 {
-        d > 10^6 -> n
         d * d > n -> n
         n % d == 0 -> d
         else -> again(d + 1)

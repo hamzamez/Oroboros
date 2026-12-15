@@ -1,6 +1,6 @@
 # 13. `loop`
 
-Ten chapters, and not one program has done anything more than a fixed number of times.
+Twelve chapters, and not one program has done anything more than a fixed number of times.
 Chapter 8 hashed the three letters of `abc` by writing the step out three times. Chapter 10
 turned a two-digit number into text and stopped at two digits. Each time the text said "that
 needs chapter 13".
@@ -27,7 +27,7 @@ Along the way: the oldest algorithm still in use, why a loop is a function that 
 understand that no mathematician can prove ends.
 
 The examples are in [code/loop/](code/loop/). `go run docs/book/check.go docs/book/13-loop.md`
-re-runs every block. Checked 2026-12-07.
+re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -164,7 +164,7 @@ export fn main() {
 
 The Fibonacci numbers: 0, 1, 1, 2, 3, 5, 8, … each the sum of the two before. The loop keeps
 two neighbours, `a` and `b`, and steps them along. (The `b <= 4 * 10^18` is there for the
-compiler, and 12.7 explains it. For `n` up to 90 it is never false.)
+compiler, and §13.7 explains it. For `n` up to 90 it is never false.)
 
 Look at `again(i + 1, b, a + b)`. The new `a` is the old `b`. The new `b` is the old `a` plus
 the old `b`. **All of `again`'s arguments are computed from the current values, and then all
@@ -222,7 +222,7 @@ export function loopGcd(v0, v1) {
 }
 ```
 
-Go can assign two variables at once (`v24, v25 = v25, (v24 % v25)`). JavaScript cannot, so there is
+Go can assign two variables at once (`v3, v4 = v4, (v3 % v4)`). JavaScript cannot, so there is
 `u1`, holding the old value across the overwrite.
 
 ---
@@ -542,7 +542,6 @@ use io
 
 fn smallest_divisor(n ∈ 2..10^12) (Int) {
     loop d = 2 {
-        d > 10^6 -> n
         d * d > n -> n
         n % d == 0 -> d
         else -> again(d + 1)
@@ -574,12 +573,11 @@ export fn main() {
 91 is 7 × 13. 97, a billion and seven, and 999999999989 are prime. The last one made the
 loop go round a million times, and it printed at once.
 
-Three arms leave this loop and one goes round. In a language with `while`, a loop has one
+Two arms leave this loop and one goes round. In a language with `while`, a loop has one
 exit condition at the top, and leaving from the middle takes a `break` or a flag variable.
 Here an exit is just an arm that does not say `again`, and there can be as many as the
-problem has. (The first arm, `d > 10^6`, never fires for these inputs: 10⁶ squared is 10¹²,
-so the second arm always gets there first. It is for the compiler, like `fib`'s extra test,
-and 12.7 is about it.)
+problem has. (Nothing in it says how large `d` can get. The compiler finds it: past the first arm
+`d * d <= n`, and `n` is at most 10¹², so `d` is at most 10⁶.)
 
 A loop's answer can be any value. A tuple, a variant:
 
@@ -708,7 +706,8 @@ gen: sum-to: the body does not establish -9223372036854775808 <= result && resul
 
 With `n` any integer the loop may go round any number of times, so `i` and `s` may grow
 without limit, and the claim is false. (Claim `Int` instead and it compiles, `i` and `s` held as
-Go's `*big.Int`: exact, and an allocation per trip.) With `n ∈ 0..1000` it compiled in the word,
+Go's `*big.Int`: exact, and slower. The loop reuses the objects of the trip before, so it does not
+allocate a new one every time round.) With `n ∈ 0..1000` it compiled in the word,
 and here is the reasoning the compiler did:
 
 - `i` starts at 1 and goes up by 1 while `i <= n`. So inside the arm `i` is at most 1000, and
@@ -758,7 +757,7 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
 }
 ```
 
-`v17` is the high word and `v18` the low one. Each trip adds `i` to the low word with
+`v9` is the high word and `v10` the low one. Each trip adds `i` to the low word with
 `bits.Add64`, which hands back the carry, and adds the carry to the high word. The end takes the
 two words apart into three pieces (the high word, and the low word's two halves of 32 bits) and
 puts them together as an integer, `(h·2³² + m)·2³² + l`, which is the same number written in
@@ -817,7 +816,7 @@ func LoopFact(v0 int) int {
 
 The function is the loop as written, and `p * i` is a machine multiplication, proven not to
 overflow. Where a step's size is not counted like this, a bound you are sure of can be written
-into the loop as a guard, as `fib`'s `b <= 4 * 10^18` and `smallest_divisor`'s `d > 10^6` were. Be
+into the loop as a guard, as `fib`'s `b <= 4 * 10^18` was. Be
 honest with yourself about such a guard. If it *could* be false, the loop stops early and returns
 a wrong answer without a word. Writing it is a claim that it cannot, and the claim is yours.
 
@@ -920,7 +919,7 @@ The argument is the same each time, and it is the only argument there is for a l
 - `down`: `i` itself shrinks and the guard keeps it above 0.
 - `halvings`: `x / 2` is less than `x` when `x > 1`.
 - `meet`: the gap `j - i` shrinks by 2.
-- And Euclid's loop from 12.3: `x % y` is always less than `y`, so `y` shrinks, and it cannot
+- And Euclid's loop from §13.3: `x % y` is always less than `y`, so `y` shrinks, and it cannot
   go below 0. That is Euclid's own proof that his method ends.
 
 Such a number is called a **measure** (or a variant, or a ranking function). When you write a
@@ -1327,7 +1326,8 @@ keyword and refuses it anywhere but last. Scheme's "named `let`" is the ancestor
 The proof assistants at the bottom take the other road on Turing's theorem: every function
 *must* come with a proof that it stops, and the price is that some ordinary programs need a
 real mathematical argument before they compile. This language sits between them and the
-rest: it proves what it can, refuses nothing on that ground, and tells you the score.
+rest: it proves what it can, lets the program run either way, and tells you the score. Only where
+a *claim* rests on a loop must the loop be proven to stop (chapter 20).
 
 ---
 
@@ -1346,12 +1346,14 @@ rest: it proves what it can, refuses nothing on that ground, and tells you the s
 - **Most loops count with one variable and accumulate with another**, starting from the value
   that changes nothing: 0, 1, `""`.
 - **Arithmetic in a loop must still be proven to fit.** A bound on the number of trips bounds
-  a sum. A product needs a bound you state as a guard, or a result above the word.
+  a sum, and a product whose factors are counted. Otherwise state a bound as a guard, or claim a
+  result above the word.
 - **Every loop is checked for stopping**: a whole number that shrinks each trip and has a
   floor. The count "n of m loop(s) proven terminating" is printed. An unproven loop still
   compiles: look at it again.
 - **When no measure exists, make one**: count the steps and give up at a limit.
-- **The compiler does not run loops.** They are what is left for the machine.
+- **The compiler runs a loop only when everything in it is known** (§13.10). The others are what is
+  left for the machine.
 
 ## Not built yet, and the decisions
 
@@ -1363,7 +1365,8 @@ Not built, each waiting for a program that needs it:
   unproven though its author knows why it stops.
 - **A pattern in a loop's arm**, as `case` has them, and a loop over the elements of a table
   without an index.
-- **An unproven loop is reported, never refused** (§13.8); there is no flag yet that refuses it.
+- **An unproven loop is reported and not refused** (§13.8), except where a claim rests on it; there is
+  no flag yet that refuses it.
 
 Deliberately not in the language: `break`, `continue`, `while`, `for`, and recursion.
 

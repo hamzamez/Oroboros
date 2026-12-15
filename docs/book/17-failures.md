@@ -31,7 +31,7 @@ unheard error, why "it cannot fail" should be written down as a sentence in the 
 what a file system can say besides yes.
 
 The examples are in [code/fail/](code/fail/). `go run docs/book/check.go
-docs/book/17-failures.md` re-runs every block. Checked 2026-12-07.
+docs/book/17-failures.md` re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -259,8 +259,7 @@ export fn f(n ∈ 0..1000000) (result.Result(Int, Int)) {
 gen: docs/book/code/fail/no-err.oro: f: try: 'err is not the success of Result, which is 'ok: try continues on success alone
 ```
 
-("The exception monad" in the first message is the mathematicians' name for exactly this
-pattern: computations that either give a value or stop with a reason, chained so that the
+(Mathematicians call this pattern the *exception monad*: computations that either give a value or stop with a reason, chained so that the
 first stop wins.)
 
 ### What it costs
@@ -588,8 +587,9 @@ seven is not even
 The first `expect` held. The second did not: the program printed its reason and ended, and
 the last two lines never ran.
 
-The reason is not optional, and that is the point of the construct. `expect` is the one
-place in the language where you are allowed to say "trust me". The sentence after `else` is
+The reason is not optional, and that is the point of the construct. `expect` is where the language lets
+you say "trust me". (It is written over a smaller thing, `abandon("why")`, which stops the program where it
+stands and may be called by itself; and chapter 19's `-checked` stops one at a claim that fails.) The sentence after `else` is
 you writing down *why* you believe it, for the person who will read it on the day it turns
 out to be false. `"unreachable"` and `"cannot happen"` are bad reasons. `"the config file was
 written by this run"` is a good one.
@@ -806,7 +806,7 @@ func FailSave(v0 string, v1 []byte) int {
 On Go, `os.WriteFile` returns an `error` that is `nil` when all went well, and the `case` is
 the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On a host
 that throws, the JVM for one, the emitted code has one `try`/`catch` around the call, and that is
-the bridge that turns the exception back into a value ([chapter 20](20-targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
+the bridge that turns the exception back into a value ([chapter 21](21-targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
 worked has nothing to report.)
 
 ---
@@ -1000,7 +1000,7 @@ Not built, each waiting for a program that needs it:
 Deliberately not in the language: exceptions, and a `null`.
 
 The decisions behind the chapter, each with what was rejected: a failure is a value of a marked
-variant, `try` passes it on and `expect` is the one way to give up
+variant, `try` passes it on and `expect` gives up with a reason
 ([ADR 0040](../decisions/0040-a-failure-is-a-value-of-a-marked-sum.md),
 [0057](../decisions/0057-the-handled-bind-and-its-tail.md)); a success arm may hold `again`
 ([0041](../decisions/0041-a-success-arm-is-a-tail.md)); a `relevant` value is used on every path

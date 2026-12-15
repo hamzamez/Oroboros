@@ -1,0 +1,19 @@
+use io
+
+spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
+
+lemma square(n ∈ Nat) ensure odds(n) == n * n {
+    if n > 0 { assert square(n - 1) }
+}
+
+fn add_odds(n ∈ 0..1000) (r ∈ Int) ensure r == n * n {
+    loop k = 0, s = 0 invariant 0 <= k && k <= n && s == odds(k) {
+        k >= n -> { assert square(n); s }
+        else -> again(k + 1, s + 2 * k + 1)
+    }
+}
+
+export fn main() {
+    io.print_int(add_odds(3))
+    io.print_int(add_odds(1000))
+}

@@ -1,0 +1,5 @@
+set Even = set { 2 * k : k ∈ 0..50 }
+
+fn half(n ∈ Even) (r ∈ 0..50) ensure 2 * r == n { n / 2 }
+
+export fn next(n ∈ 0..20) (Int) { half(n + 1) }

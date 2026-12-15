@@ -1,0 +1,17 @@
+fn spin(n ∈ Int) (r ∈ Int) ensure n < r - 1000 && r <= 100 {
+    loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 {
+        i % 2 == 1 -> i
+        h >= 50 -> again(0, 0)
+        else -> again(i + 2, h + 1)
+    }
+}
+
+lemma negative(n ∈ Int) ensure n < 0 {
+    x = spin(n)
+    assert x <= 100 && n < x - 1000
+}
+
+export fn at(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 {
+    assert negative(n)
+    t[n + 50]
+}

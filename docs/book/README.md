@@ -3,7 +3,7 @@
 Chapters, in order. Each is written for someone learning the language — human or model — and
 leans on examples rather than explanation.
 
-**Where the book stands, 2026-12-07.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
+**Where the book stands, 2026-12-15.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
 book introduces the language **one brick at a time**: a chapter uses only what the chapters before
 it introduced, opens with the question the last one left, and shows a thing refused before it
 shows it working (hamza, 2026-11-15: the order of Feynman's lectures, where nothing is used before
@@ -42,13 +42,14 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **IV. Claims and proofs** | |
 | 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
 | 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; sound and not complete |
+| 20 | [Induction](20-induction.md) | `lemma` and `spec`; a loop and its meaning; what a sort promises; the sieve proven |
 | | **V. Hosts** | |
-| 20 | [Targets](20-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
-| 21 | [Calling C](21-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
+| 21 | [Targets](21-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
+| 22 | [Calling C](22-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
 | | **VI. Whole programs** | |
-| 22 | [A ledger](22-whole.md) | one real program read line by line |
-| 23 | [Counting words](23-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
-| 24 | [A text editor](24-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
+| 23 | [A ledger](23-whole.md) | one real program read line by line |
+| 24 | [Counting words](24-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 25 | [A text editor](25-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
 
 The book was rewritten for the evaluator on 2026-12-07 (hamza: "a lot has change in the language,
 it is a time for a rewrite of the book"): where chapters 2 to 6 said *reduction*, they now say
@@ -63,7 +64,7 @@ record, finding or result document. Each chapter ends with **"Not built yet, and
 decisions"**: what is specified and not built, and the decisions behind the chapter, with their
 links. A story is told only where its facts are known, and an example only where it was run.
 
-**Renumbered three times.** On 2026-11-20 two chapters were added, Records and Calling C, and the
+**Renumbered four times.** On 2026-11-20 two chapters were added, Records and Calling C, and the
 chapters after each moved up. On 2026-11-23 "From a file to a program" became chapter 0 and every
 chapter after it moved up by one. On 2026-12-01 Maps was split from State and Proofs from Claims,
 and two whole programs were added:
@@ -80,9 +81,13 @@ and two whole programs were added:
 | 20 A whole program | 22 A ledger |
 | | 23 Counting words, 24 A text editor |
 
+On 2026-12-15 Induction was added as chapter 20, when the language had `spec` and `lemma`, and the chapters
+after it moved up by one: Targets is 21, Calling C 22, A ledger 23, Counting words 24, A text editor 25. A
+finding below that names one of those five by number names it by the number it had on the finding's day.
+
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
-chapter (concurrency, `spec` and `lemma`); each is named in the last section of the chapter it
+chapter (concurrency); each is named in the last section of the chapter it
 would belong to.
 
 ```bash
@@ -122,7 +127,7 @@ compiled with `cmd/gen`, built and run with `cmd/build`, and measured with `cmd/
 named `no-…` is meant to be refused, and the chapter prints the refusal. The chapter it replaced was
 about s-expressions, the notation before J, and is in git at `a50bd47`.
 
-Chapters 18 and 19, as they were written, use `cmd/gen` and `cmd/build` rather than `oro`, because the checker lives at the
+Chapters 18 to 20 use `cmd/gen` and `cmd/build` rather than `oro`, because the checker lives at the
 emission boundary and the teaching target emits nothing. That is the lesson, not a workaround.
 
 Chapter 4's library files are real and live in [code/](code/). Its examples run against two
@@ -1531,6 +1536,35 @@ named by the numbers of 2026-12-01 from here on.
      eight places go to facts the strongest one implies, and the fact that matters may be the one left out. **Fixed** (the same):
      a fact another listed one gives by itself, the same terms at a tighter constant or an equation of them, is left out.
 
+Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found these, none fixed:
+
+317. **Under `-checked` an export's own false result is neither tested nor refused.** `export fn r(n ∈ 0..1000) (0..255) { n }`
+     with `gen -checked` on Go is `return v0`, with no note; an `ensure` there the same. Without the flag it is refused, and the
+     same claim on a definition that is not exported is tested at each call. ADR 0232 item 2 lists a result's set and `ensure`.
+318. **A store into a cell of a table of tables, under `-checked`, gives an internal message**: `g[1][2] := 5` of `var g := array {
+     array { … } … }` is *IR_P does not verify … W7 … stores into %9, which is not a live buffer*. Without the flag it is refused
+     as `2 < len(g[1])`, which is true of the rows and not the reason.
+319. **`==` of two tables of tables gives an internal message**, *IR_P does not verify … W5 … flows into (eq …)*, at two parameters
+     `Array(Array(0..9))`.
+320. **A buffer of tables of integers of any size is refused by an operand's range.** Pascal's triangle, each row
+     `t[i] := array { at(j - 1) + at(j) : j ∈ 0..i }` from the row above, is *an operand is [-inf, +inf], which is not inside
+     target go's signed word … only a value in the signed word widens into arbitrary precision*, on Go and windows.
+321. **An arrow at an entry point's parameter is refused as a table**: `export fn f(k ∈ fn(u ∈ 0..9) (Int) pure, n ∈ 0..9) (Int)
+     { k(n) }` is *k[n] is an indexing, and n < len(k) does not follow*. The reason is that a host has no such function to pass.
+322. **`(x << k) mod 2^64` with `k ∈ 0..63` is exact arithmetic**, `big.Int` on Go, where the exchange's L116 says a count proven
+     below 64 is a machine shift. Written `x << (k mod 64)` it is one.
+323. **On the browser a 64-bit rotation by a variable is refused**: `((x >> r) | (x << ((64 - r) mod 64))) mod 2^64` is *shr of a
+     value held in the unsigned word as a pair … not a constant: not built (ir/pairs.go)*. `x >> r` alone is a `BigInt`, so the
+     program is refused on one target for how a value is held. Chapter 8 says so.
+324. **`len(g[0]) > 0` does not prove `g[0][0]`.** Named, `top = g[0]; if len(top) > 0 { top[0] }`, it does. Chapter 14 shows the
+     named form.
+325. **A sort's count does not follow of a table known while compiling.** `r = sort.by(array { 503, 87, … }, …)` and then
+     `assert ∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x)` is refused in `main`, and is proven of the same
+     call in a function whose table is a parameter. It is `sort.by`'s own `ensure`.
+326. **A refused induction says `…`**: `assert square(n + 1)` in `square` is *`…` + 1 < `…` is false*, where the parameter is `n`.
+327. **Termination does not read a callee's `ensure`.** Chapter 24's `count` goes on from `e = word_end(src, i)`; with `ensure r > i`
+     on `word_end`, proven, the loop is still not proven to end.
+
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter
 4's is ML functors, because it turns out we already have them and did not notice; chapter 5's is
@@ -1557,7 +1591,8 @@ monad said as "the first stop wins", relevance as chapter 6's no-dropping rule o
 Erlang's let-it-crash as the case for `expect`; chapter 17's is testing, typing and proving as
 three kinds of knowledge, Fourier–Motzkin elimination by adding inequalities, invariants, and
 sound against complete with Presburger, Matiyasevich and Rice as the reason for the wall;
-chapter 18's is the foreign function interface, the trusted base (with TypeScript's declaration
+chapter 20's is Maurolico's odd numbers and Pólya's horses, binary powering, stability as the reason a card sorter works, and
+Eratosthenes proven; chapter 18's is the foreign function interface, the trusted base (with TypeScript's declaration
 files as the same idea), and one virtual machine against being native to each host.
 
 Chapter 6 also uses [targets/tutorial-sloppy.oro](../../targets/tutorial-sloppy.oro) —

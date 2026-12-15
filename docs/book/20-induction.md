@@ -1,0 +1,1069 @@
+# 20. Induction
+
+[Chapter 19](19-proofs.md) ended at a wall. A table in which *each element is at most the next* has
+a first element that is at most its last. Anybody can see it. The compiler refused it, and said
+why: the reason is a chain, `a[0] <= a[1] <= a[2] <= …`, with as many links as the table is long,
+and no fixed number of facts makes a chain of every length.
+
+Mathematics met the same wall, and has a tool for it. In 1575 Francesco Maurolico, an abbot and
+astronomer in Sicily, printed a book of arithmetic in which he added up the odd numbers: 1 is 1,
+1 + 3 is 4, 1 + 3 + 5 is 9, 1 + 3 + 5 + 7 is 16. The sums are the squares. He did not stop at
+noticing. He showed that *if* it is so as far as one odd number, *then* it is so as far as the next,
+and it is so at the start. Blaise Pascal, eighty years later, said plainly what such an argument
+is worth: the statement has infinitely many cases, and two lines prove them all.
+
+You have used it already. A loop's `invariant` (chapter 18) is proven by those two lines: true on
+entry, and kept by every `again`. The question of this chapter is: **how do you prove something
+about every length when there is no loop to carry it, and how do you say what a loop computes?**
+
+The answer is three sentences.
+
+> **A `lemma` is a theorem.** It has a premise and a conclusion, like any function, and its body is
+> its proof. It may use itself at something smaller, and that is induction.
+>
+> **A `spec` is a function that claims may speak of and no program runs.** It says what a thing
+> *is*, by itself at something smaller; a loop says how to compute it, and the compiler proves that
+> the two agree.
+>
+> **Neither leaves anything in the program.** A proof is read once, by the compiler.
+
+Along the way: the abbot's odd numbers, why all horses are not the same colour, a fast way to raise a
+number to a power that is older than zero, what a sort promises, a machine that sorts without
+comparing, and the sieve of Eratosthenes with nothing left to trust.
+
+The examples are in [code/induction/](code/induction/). `go run docs/book/check.go
+docs/book/20-induction.md` re-runs every block. Checked 2026-12-15.
+
+---
+
+## 20.1 A theorem with a name
+
+Here is the wall again, and the way over it:
+
+<!-- file docs/book/code/induction/climb.oro -->
+```oro
+use io
+
+lemma climb(a ∈ Array(Int), n ∈ Nat)
+    where n < len(a) && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
+    ensure a[0] <= a[n]
+{
+    if n > 0 { assert climb(a, n - 1) }
+}
+
+fn ends(a ∈ Array(Int)) (r ∈ Bool)
+    where len(a) >= 1 && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
+    ensure r
+{
+    assert climb(a, len(a) - 1)
+    a[0] <= a[len(a) - 1]
+}
+
+export fn main() { io.print_int(if ends(array { 1, 2, 3 }) { 1 } else { 0 }) }
+```
+
+<!-- run go docs/book/code/induction/climb.oro -->
+```
+1
+```
+
+`ends` is chapter 19's function, refused there and accepted here. What changed is one line in it,
+`assert climb(a, len(a) - 1)`, and a `lemma` above it.
+
+A lemma's header is a function's. Its `where` is what must be true for the theorem to apply, its
+`ensure` is what the theorem says, and there is no result, because a theorem is not a value. Read
+`climb` aloud: *for every table a and every position n of it, if each element is at most the
+next, then the first is at most the n-th.*
+
+Its body is the proof, and it is one line: *if n is not 0, use this theorem at n − 1.* Follow it as
+the compiler does, for an n about which nothing is known.
+
+- **If n is 0**, the conclusion is `a[0] <= a[0]`. Nothing needs to be said, and the body says nothing.
+- **If n is above 0**, the theorem at `n - 1` gives `a[0] <= a[n - 1]`. The premise, read at
+  position `n - 1`, gives `a[n - 1] <= a[n]`. The two together are the conclusion.
+
+`assert climb(a, n - 1)` is a use of the lemma. It owes what a call owes: the argument's sets and the
+`where`, here `n - 1 < len(a)`. And it gives what a call gives, the `ensure`, as a fact from there on.
+So a lemma is used in a program as it is used in its own proof, and `ends` uses it once, at the last
+position.
+
+Using a theorem inside its own proof looks like cheating. It is not, because `n - 1` is smaller than
+`n`. If you doubt the theorem at 5, it rests on the theorem at 4, which rests on 3, on 2, on 1 and on
+0, and 0 rests on nothing. Every number is some finite number of steps above 0, so every case
+is paid for. That is **induction**, and the usual picture is a row of dominoes: the first one falls,
+and each one knocks down the next.
+
+### Three ways to get it wrong
+
+Take away the step, and the first domino falls alone:
+
+<!-- file docs/book/code/induction/no-step.oro -->
+```oro
+lemma climb(a ∈ Array(Int), n ∈ Nat)
+    where n < len(a) && (∀ i ∈ 0..len(a)-2 : a[i] <= a[i+1])
+    ensure a[0] <= a[n]
+{ }
+
+export fn main() (Int) { 0 }
+```
+
+<!-- gen go docs/book/code/induction/no-step.oro -->
+```
+gen: climb: the body does not establish its `ensure`, a(0) <= a(n)
+```
+
+A lemma is proven whether or not anything uses it, so a program with a false or unproven one does not
+compile.
+
+Use the theorem at the same n, and the proof says "it is true because it is true":
+
+<!-- file docs/book/code/induction/no-self.oro -->
+```oro
+spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
+
+lemma square(n ∈ Nat) ensure odds(n) == n * n + 1 {
+    assert square(n)
+}
+
+export fn main() (Int) { 0 }
+```
+
+<!-- gen go docs/book/code/induction/no-self.oro -->
+```
+gen: square is a lemma defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, `n ∈ Nat`, given a smaller one at each (ADR 0230)
+```
+
+(The `spec` on the first line is §20.2's. The theorem claims one too many, and is false.) The message
+states the rule. One parameter must have a least value, as `Nat` has 0, and every mention of the
+lemma in its own proof must give that parameter something smaller. Going up is refused with the
+reason:
+
+<!-- part docs/book/code/induction/no-up.oro -->
+```oro
+lemma square(n ∈ Nat) ensure odds(n) == n * n + 1 {
+    assert square(n + 1)
+}
+```
+
+<!-- gen go docs/book/code/induction/no-up.oro -->
+```
+gen: square: square uses itself where n does not fall: `…` + 1 < `…` is false, so this is no induction (ADR 0230)
+```
+
+The third mistake is the famous one. *All horses are the same colour.* One horse has the colour of
+itself. Now take n horses. Leave out the last: the rest are n − 1 horses, so of one colour. Leave
+out the first: the rest are of one colour too. So all n are of one colour. George Pólya set a
+version of this in 1954 for students to take apart. Here it is for the compiler, a table of colours
+for the horses:
+
+<!-- file docs/book/code/induction/no-horses.oro -->
+```oro
+// any n horses, the colours t[lo] … t[lo + n - 1], are of one colour
+lemma same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..)
+    where lo + n <= len(t)
+    ensure ∀ i ∈ lo..lo + n - 1 : t[i] == t[lo]
+{
+    if n > 1 {
+        assert same(t, lo, n - 1)
+        assert same(t, lo + 1, n - 1)
+    }
+}
+
+export fn main() (Int) { 0 }
+```
+
+<!-- gen go docs/book/code/induction/no-horses.oro -->
+```
+gen: same: the body does not establish its `ensure`, ∀ i ∈ lo..lo + n - 1 : t(i) == t(lo)
+```
+
+Both uses are allowed, since n falls. The case of one horse is right. The step from 99 horses to 100
+is right too. What fails is one step, from 1 to 2: with two horses, "all but the last" is the first,
+"all but the first" is the second, and no horse is in both groups to carry the colour across. One
+domino is missing, the second, and everything after it stands.
+
+A person can miss that, and many have. The compiler cannot, because it never looks at "the step" in
+general terms. It asks whether the conclusion follows for *every* n of the set, 2 included. Give it
+the missing link, that every two neighbours are alike, and the same two lines are a proof:
+
+<!-- part docs/book/code/induction/horses.oro -->
+```oro
+// if every two neighbours are of one colour, any n horses are
+lemma same(t ∈ Array(Int), lo ∈ Nat, n ∈ 1..)
+    where lo + n <= len(t) && (∀ i ∈ 0..len(t) - 2 : t[i] == t[i + 1])
+    ensure ∀ i ∈ lo..lo + n - 1 : t[i] == t[lo]
+{
+    if n > 1 {
+        assert same(t, lo, n - 1)
+        assert same(t, lo + 1, n - 1)
+    }
+}
+```
+
+---
+
+## 20.2 Saying what a thing is
+
+What did the abbot prove? That the sum of the first n odd numbers is n². To state it you need a
+word for "the sum of the first n odd numbers", and no formula of chapter 19 is one: it is a sum of n
+terms, and n is not known. A `spec` gives the word:
+
+<!-- file docs/book/code/induction/odds.oro -->
+```oro
+use io
+
+spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }
+
+lemma square(n ∈ Nat) ensure odds(n) == n * n {
+    if n > 0 { assert square(n - 1) }
+}
+
+fn add_odds(n ∈ 0..1000) (r ∈ Int) ensure r == n * n {
+    loop k = 0, s = 0 invariant 0 <= k && k <= n && s == odds(k) {
+        k >= n -> { assert square(n); s }
+        else -> again(k + 1, s + 2 * k + 1)
+    }
+}
+
+export fn main() {
+    io.print_int(add_odds(3))
+    io.print_int(add_odds(1000))
+}
+```
+
+<!-- run go docs/book/code/induction/odds.oro -->
+```
+9
+1000000
+```
+
+`odds` is defined the way a mathematician defines it. The sum of no odd numbers is 0. The sum of
+n of them is the sum of n − 1 of them and the n-th, which is 2n − 1. It mentions itself, which
+chapter 2 said a function may not do, and the difference is that this one is never run. Asking for
+its value is refused:
+
+<!-- part docs/book/code/induction/no-run.oro -->
+```oro
+export fn main() { io.print_int(odds(3)) }
+```
+
+<!-- gen go docs/book/code/induction/no-run.oro -->
+```
+gen: main, line 5: odds is a spec, a function of the logic: it is never run, and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0145)
+```
+
+There is no loop hidden in `odds`, no stack, and no cost. It is an equation, and the compiler uses it
+as one: wherever a claim speaks of `odds(n)`, it knows that `odds(n)` is 0 if n is 0 and
+`odds(n - 1) + 2 * n - 1` otherwise.
+
+Now the proof. At n above 0 the theorem one step down gives `odds(n - 1) == (n - 1) * (n - 1)`.
+The equation turns `odds(n)` into `(n - 1) * (n - 1) + 2 * n - 1`. Multiply out: n² − 2n + 1 + 2n − 1,
+which is n². Chapter 19 said a product of two unknowns is outside the method, and it is, but
+*multiplying out* is not: the compiler writes every product of sums as a sum of products, the way you
+would on paper, and compares what is left.
+
+### The loop and its meaning
+
+`add_odds` is the program, and the interesting line is its invariant: `s == odds(k)`. It says what the
+loop has computed so far, in words that are not the loop's. The two halves of chapter 18's proof are
+then small. On entry, `s` is 0 and `odds(0)` is 0. One turn adds `2 * k + 1`, which is the equation of
+`odds` at `k + 1`. And on the way out `k` is n, so `s` is `odds(n)`, and the lemma, used on that arm,
+makes it `n * n`.
+
+Three texts say the same thing in three ways: the `spec` says what is meant, the loop says how it is
+computed, and the lemma says what it comes to. They are checked against each other once. The Go that
+is left is the loop:
+
+<!-- gen go docs/book/code/induction/odds.oro -->
+```go
+note: induction-main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+…
+    for ; ; v3 = (v3 + 1) {
+        if (v3 >= 3) {
+            break
+        }
+        v4 = ((v4 + (2 * v3)) + 1)
+        continue
+    }
+```
+
+### When an equation defines nothing
+
+Not every equation defines something. "`bad(n)` is one more than `bad(n - 1)`" has no start:
+
+<!-- file docs/book/code/induction/no-spec-base.oro -->
+```oro
+spec bad(n ∈ Nat) (Int) { bad(n - 1) + 1 }
+
+export fn main() (Int) { 0 }
+```
+
+<!-- gen go docs/book/code/induction/no-spec-base.oro -->
+```
+gen: spec bad uses itself where n does not fall to a smaller one of its set: (n - 1) < n does not follow, so its equation may define nothing (ADR 0230)
+```
+
+At n = 0 it asks for `bad(-1)`, which is outside `Nat`. This matters more than it looks. An equation
+the compiler accepts is a *fact* it will use, and a contradictory one, `f(n) == f(n) + 1`, would prove
+anything at all. So a spec obeys the lemma's rule: one parameter with a least value, falling at
+every mention. Then there is exactly one function that satisfies the equation, and using it is safe.
+
+And the equation speaks only of the arguments the header admits. Here is division by counting
+subtractions, with a divisor of at least 1:
+
+<!-- file docs/book/code/induction/no-outside.oro -->
+```oro
+spec times(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { times(n - k, k) + 1 } }
+
+export fn f(n ∈ 0..9) (Int) {
+    assert times(0, 2) == 0
+    assert times(0, 0) == 0
+    n
+}
+```
+
+<!-- gen go docs/book/code/induction/no-outside.oro -->
+```
+gen: induction-f: an `assert` does not follow at its point: times(0, 0) == 0
+```
+
+The first assertion holds. The second asks how often 0 can be taken from 0, and the header said that
+is not a question. (With the equation applied there, `times(0, 0)` would be `times(0, 0) + 1`, and
+the compiler would believe that 0 is 1.)
+
+---
+
+## 20.3 The sum of a table
+
+The last chapter's list of things that could not be said began with "the sum of this table is …". Here
+it is said:
+
+<!-- file docs/book/code/induction/sum.oro -->
+```oro
+use io
+
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+fn total(t ∈ Array(0..100)) (r ∈ Int) where len(t) <= 1000 ensure r == sum(t, len(t)) {
+    loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
+        i >= len(t) -> s
+        else -> again(i + 1, s + t[i])
+    }
+}
+
+export fn main() { io.print_int(total(array { 71, 100, 58, 93 })) }
+```
+
+<!-- run go docs/book/code/induction/sum.oro -->
+```
+322
+```
+
+`sum(t, n)` is the sum of the first n elements, and `total`'s promise is that its answer is the sum of
+all of them. No lemma is needed: the loop walks the table in the order the spec does, so each turn is
+the spec's equation, once.
+
+Chapter 14 said the commonest mistake in a loop is being off by one. Start this one at 1 instead of 0:
+
+<!-- part docs/book/code/induction/no-skip.oro -->
+```oro
+    loop i = 1, s = 0 invariant i <= len(t) && s == sum(t, i) {
+```
+
+<!-- gen go docs/book/code/induction/no-skip.oro -->
+```
+gen: induction-main: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
+```
+
+This is a different kind of refusal from chapter 14's. Every index in that loop is inside the table.
+The loop stops. It is perfectly safe, and it computes the wrong number. Only a program that says what
+it *means* can be told so.
+
+### A fact about every sum
+
+Four marks out of 100, and their average. Can the average pass 100?
+
+<!-- file docs/book/code/induction/no-average.oro -->
+```oro
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <= 1000 ensure r <= 100 {
+    s = loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
+        i >= len(t) -> s
+        else -> again(i + 1, s + t[i])
+    }
+    s / len(t)
+}
+```
+
+<!-- gen go docs/book/code/induction/no-average.oro -->
+```
+gen: average: the body does not establish its `ensure`, r <= 100
+```
+
+It cannot, and the reason is an induction: a sum of n marks is at most 100·n, since it was so for n − 1 of
+them and one more adds at most 100. So that is the lemma:
+
+<!-- file docs/book/code/induction/average.oro -->
+```oro
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+lemma bounded(t ∈ Array(0..100), n ∈ Nat) where n <= len(t) ensure 0 <= sum(t, n) && sum(t, n) <= 100 * n {
+    if n > 0 { assert bounded(t, n - 1) }
+}
+
+export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <= 1000 ensure 0 <= r && r <= 100 {
+    s = loop i = 0, s = 0 invariant i <= len(t) && s == sum(t, i) {
+        i >= len(t) -> s
+        else -> again(i + 1, s + t[i])
+    }
+    assert bounded(t, len(t))
+    s / len(t)
+}
+```
+
+<!-- gen go docs/book/code/induction/average.oro -->
+```
+note: induction-average: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+```
+
+The lemma's table is an `Array(0..100)`, and that is part of the theorem. Used on a table of other
+numbers it owes its set, as any call does:
+
+<!-- part docs/book/code/induction/no-premise.oro -->
+```oro
+export fn f(t ∈ Array(0..1000)) (Int) {
+    assert bounded(t, len(t))
+    0
+}
+```
+
+<!-- gen go docs/book/code/induction/no-premise.oro -->
+```
+gen: induction-f: bounded's parameter t is in Array(0..100), which is not proven here
+```
+
+### A bank statement
+
+A loop that fills a table can promise something of each position. After every entry of a bank
+statement stands the balance, the sum so far:
+
+<!-- file docs/book/code/induction/statement.oro -->
+```oro
+use io
+
+spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }
+
+// b[j] is the balance after the first j + 1 entries
+fn balances(t ∈ Array(-100..100)) (b ∈ Array(Int))
+    where len(t) <= 1000
+    ensure len(b) == len(t) && (∀ j ∈ 0..len(b) - 1 : b[j] == sum(t, j + 1))
+{
+    var b := array { 0 : _ ∈ 0..len(t) - 1 }
+    loop i = 0, s = 0
+        invariant 0 <= i && i <= len(t) && len(b) == len(t) && s == sum(t, i) &&
+            (∀ j ∈ 0..i - 1 : b[j] == sum(t, j + 1))
+    {
+        i >= len(t) -> b
+        else -> {
+            b[i] := s + t[i]
+            again(i + 1, s + t[i])
+        }
+    }
+}
+
+export fn main() {
+    b = balances(array { 100, -30, -5, 60 })
+    loop i = 0 {
+        i >= len(b) -> ()
+        else -> { io.print_int(b[i]); again(i + 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/induction/statement.oro -->
+```
+100
+70
+65
+125
+```
+
+The invariant has two parts that speak of the sum, one of the running total and one of every balance
+already written. It is chapter 19's running maximum with a word for what is being kept.
+
+### The grid
+
+Chapter 14 laid a grid out as one table, row after row, and left a debt: cell (row, col) is at position
+`row * width + col`, and the program *tested* that this is inside. Surely it must be, if the table has
+`height * width` cells, `row` is below `height` and `col` below `width`:
+
+<!-- file docs/book/code/induction/no-grid.oro -->
+```oro
+export fn cell(grid ∈ Array(0..255), height ∈ 1..1000, width ∈ 1..1000, row ∈ 0..999, col ∈ 0..999) (Int)
+    where len(grid) == height * width && row < height && col < width
+{
+    grid[row * width + col]
+}
+```
+
+<!-- gen go docs/book/code/induction/no-grid.oro -->
+```
+gen: induction-cell: grid[row * width + col] is an indexing, and row * width + col < len(grid) does not follow
+  known: 0 < len(grid), len(grid) <= 1000000, 0 <= col, col <= 999, col < width, 0 < width, width <= 1000, 0 <= row (and 4 more)
+```
+
+What is missing is that *more rows are at least as many cells*: if a ≤ b then a·w ≤ b·w. With w a number
+it is linear arithmetic, and the compiler knows it. With w unknown it is a product of two unknowns. But it
+is true at w = 0, and each step of w adds a on one side and b on the other:
+
+<!-- file docs/book/code/induction/grid.oro -->
+```oro
+lemma rows(a ∈ Nat, b ∈ Nat, w ∈ Nat) where a <= b ensure a * w <= b * w {
+    if w > 0 { assert rows(a, b, w - 1) }
+}
+
+export fn cell(grid ∈ Array(0..255), height ∈ 1..1000, width ∈ 1..1000, row ∈ 0..999, col ∈ 0..999) (Int)
+    where len(grid) == height * width && row < height && col < width
+{
+    assert rows(row + 1, height, width)
+    grid[row * width + col]
+}
+```
+
+<!-- gen go docs/book/code/induction/grid.oro -->
+```go
+func InductionCell(v0 []byte, v1 int, v2 int, v3 int, v4 int) int {
+    _ = v1
+    return int(v0[((v3 * v2) + v4)])
+}
+```
+
+Used at `row + 1` and `height`, it says that (row + 1)·width is at most the number of cells, and
+`row * width + col` is below (row + 1)·width because `col < width`. The test is gone. So the first row of
+§19.9's table of walls has a door in it, and this lemma is the one to copy when you need it.
+
+---
+
+## 20.4 A power, quickly
+
+To raise x to the 100th, multiply a hundred times:
+
+<!-- file docs/book/code/induction/power.oro -->
+```oro
+use io
+
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+
+lemma powers(x ∈ Int, a ∈ Nat, b ∈ Nat) ensure pow(x, a + b) == pow(x, a) * pow(x, b) {
+    if b > 0 { assert powers(x, a, b - 1) }
+}
+
+fn power(x ∈ Int, n ∈ 0..1000) (r ∈ Int) ensure r == pow(x, n) {
+    loop i = 0, r = 1 invariant 0 <= i && i <= n && r == pow(x, i) {
+        i >= n -> r
+        else -> again(i + 1, r * x)
+    }
+}
+
+export fn main() { io.print_int(power(3, 100)) }
+```
+
+<!-- run go docs/book/code/induction/power.oro -->
+```
+515377520732011331036461129765621272702107522001
+```
+
+(`powers` is the law of exponents from school, x^(a+b) = x^a · x^b. Nothing here uses it. It is in the
+file because it is one line.)
+
+There is a better way. x¹⁰⁰ is (x²)⁵⁰, which is (x⁴)²⁵, which is x⁴ · (x⁸)¹². Each step halves what is
+left, so a hundred multiplications become ten. The rule is in Pingala's treatise on Sanskrit verse,
+written before 200 BC, for counting the metres a line of n syllables can have. It is used today in
+most web connections, with exponents of hundreds of digits, where a multiplication per unit would not
+finish before the sun does.
+
+It is also easy to get subtly wrong, and nothing in it looks like `pow`. The variable `b` is a base
+that keeps changing, `k` an exponent that halves, `r` a product of a few odd-looking pieces. What stays
+true is one equation: **what is done, times what is left, is the answer.**
+
+<!-- file docs/book/code/induction/no-fast.oro -->
+```oro
+use io
+
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+
+fn power(x ∈ Int, n ∈ 0..1000) (r ∈ Int) ensure r == pow(x, n) {
+    loop b = x, k = n, r = 1 invariant 0 <= k && r * pow(b, k) == pow(x, n) {
+        k <= 0 -> r
+        k % 2 == 0 -> again(b * b, k / 2, r)
+        else -> again(b * b, k / 2, r * b)
+    }
+}
+
+export fn main() { io.print_int(power(3, 100)) }
+```
+
+<!-- gen go docs/book/code/induction/no-fast.oro -->
+```
+gen: induction-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
+  known: 2 < b, 0 < r, 0 < k, k <= 100
+```
+
+The invariant is right and the program is right. What is missing is the idea the method rests on, that
+x to the 2k is x·x to the k. `pow` takes one step at a time and the loop takes k steps at once, so
+somebody must say that they meet, and it takes an induction to say it:
+
+<!-- file docs/book/code/induction/fast.oro -->
+```oro
+use io
+
+spec pow(x ∈ Int, n ∈ Nat) (Int) { if n == 0 { 1 } else { pow(x, n - 1) * x } }
+
+// x to the 2k is x times x, to the k
+lemma halves(x ∈ Int, k ∈ Nat) ensure pow(x, 2 * k) == pow(x * x, k) {
+    if k > 0 { assert halves(x, k - 1) }
+}
+
+fn power(x ∈ Int, n ∈ 0..1000) (r ∈ Int) ensure r == pow(x, n) {
+    loop b = x, k = n, r = 1 invariant 0 <= k && r * pow(b, k) == pow(x, n) {
+        k <= 0 -> r
+        k % 2 == 0 -> { assert halves(b, k / 2); again(b * b, k / 2, r) }
+        else -> { assert halves(b, k / 2); again(b * b, k / 2, r * b) }
+    }
+}
+
+export fn main() { io.print_int(power(3, 100)) }
+```
+
+<!-- run go docs/book/code/induction/fast.oro -->
+```
+515377520732011331036461129765621272702107522001
+```
+
+An `assert` may stand in an arm before its `again`, as here: the step is proven and then the loop goes
+round. This is how most real proofs look. You write the invariant, it is refused, you ask
+*which idea of mine does the compiler not know*, and you write that idea down as a lemma. The
+program did not change by a character.
+
+`examples/logic/horner.oro` does the same for a polynomial: what it means, with a power in every term,
+and Horner's rule for computing it, with none.
+
+---
+
+## 20.5 What a sort promises
+
+Chapter 15 sorted a table, and chapter 19 proved that a merge gives a table in order. "In order" is not
+enough. Here is a sorting function whose answer is always in order:
+
+<!-- file docs/book/code/induction/no-lost.oro -->
+```oro
+use sort
+
+fn firsts(t ∈ Array(0..9)) (r ∈ Array(Int))
+    ensure len(r) == len(t) && (∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x))
+{
+    alloc(array { t[0] : _ ∈ 0..len(t) - 1 })
+}
+
+export fn main() (Int) { 0 }
+```
+
+It answers its first element, over and over. The table is sorted, has the right length, and every
+element in it came from `t`. What is wrong is that the others are *gone*. A sort must give back the same
+elements, each as many times as it was there, in another order. The library has the word for that:
+`sort.count(t, n, x)`, how many of the first n elements of t are x. It is a `spec`, so it may be spoken
+of and not run:
+
+<!-- part lib/sort.oro -->
+```oro
+pub spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }
+```
+
+and the impostor does not keep the count:
+
+<!-- gen go docs/book/code/induction/no-lost.oro -->
+```
+gen: firsts: the body does not establish its `ensure`, len(r) == len(t) && (∀ x ∈ `Int` : sort.count(r, len(r), x) == sort.count(t, len(t), x))
+```
+
+`sort.by` does. Its header is the whole of what a sort is, and it has been proven once, for every table
+and every order:
+
+<!-- part lib/sort.oro -->
+```oro
+pub fn by(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int))
+    ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) && (∀ x ∈ Int : count(r, len(r), x) == count(t, len(t), x)) &&
+        (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ c(r[p], r[q]) <= 0)
+```
+
+Four promises: as long as `t`, made of `t`'s elements, each as often as in `t`, and in `c`'s order.
+`elems(t)` is the set of t's elements, and it is what `c` is asked to order: not every integer, only
+those that are there. So the function you give must *be* an order of them (§19.8), and one that is not is
+refused where you call:
+
+<!-- file docs/book/code/induction/no-order.oro -->
+```oro
+use io
+use sort
+
+export fn main() {
+    r = sort.by(array { 503, 87, 512 }, fn(u, v) { u - v + 1 })
+    io.print_int(r[0])
+}
+```
+
+<!-- gen go docs/book/code/induction/no-order.oro -->
+```
+gen: induction-main: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
+```
+
+`u - v + 1` says that 503 comes after itself. Given such a comparison, sorts in other languages
+answer in some order or other, and a few read outside the table. C's `qsort` leaves what happens
+undefined. Java's may stop with *Comparison method violates its general contract!*, if it
+happens to notice.
+
+### Using the promise
+
+A promise is worth what it lets the caller prove. Chapter 19's `least` asks for a table in order and
+answers its first element. Sort a table first, the wrong way round:
+
+<!-- file docs/book/code/induction/no-unsorted.oro -->
+```oro
+use sort
+
+fn least(a ∈ Array(0..1000)) (r ∈ Int)
+    where len(a) >= 1 && (∀ i ∈ 0..len(a)-1 : ∀ j ∈ 0..len(a)-1 : i <= j ⇒ a[i] <= a[j])
+    ensure ∀ k ∈ 0..len(a)-1 : r <= a[k]
+{
+    a[0]
+}
+
+export fn lowest(t ∈ Array(0..1000)) (Int) where len(t) >= 1 {
+    least(sort.by(t, fn(u, v) { v - u }))
+}
+```
+
+<!-- gen go docs/book/code/induction/no-unsorted.oro -->
+```
+gen: induction-lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
+  known: 0 < len(t)
+```
+
+`v - u` puts the greatest first. With `fn(u, v) { u - v }` it compiles. The compiler has connected the
+two headers, the sort's `ensure` and `least`'s `where`, through the comparison you wrote between them.
+`examples/logic/lookup.oro` goes one further, and gives the sorted table to chapter 19's binary search:
+a search that answers wrongly on an unsorted table cannot be given one.
+
+Counting answers questions by itself, too. Two words are **anagrams** when each letter is as often in
+one as in the other, *listen* and *silent*. The program in `examples/logic/anagram.oro` sorts the letters of
+both and compares, and what it promises is the definition:
+
+<!-- part examples/logic/anagram.oro -->
+```oro
+fn anagrams(a ∈ Array(0..255), b ∈ Array(0..255)) (r ∈ Bool)
+    ensure r ⇒ len(a) == len(b) && (∀ x ∈ Int : sort.count(a, len(a), x) == sort.count(b, len(b), x))
+```
+
+Its proof uses one lemma of the library, `sort.alike`: two tables with the same elements in the same
+places hold each x as often.
+
+### Ties
+
+Chapter 15's sort by the last digit kept 41 before 31, because it came first, and called that **stable**.
+The order calls the two equal, so "in order" says nothing of which comes first, and `sort.by`'s header
+does not either. When you need it promised, ask for the *positions*:
+
+<!-- file docs/book/code/induction/places.oro -->
+```oro
+use io
+use sort
+
+export fn main() {
+    people = array { "Ada", "Bob", "Cleo", "Dan", "Eve" }
+    ages   = array { 36, 41, 36, 29, 41 }
+    p = sort.places(ages, fn(u, v) { u - v })
+    loop i = 0 {
+        i >= len(p) -> ()
+        else -> { io.print_line(people[p[i]] ++ " " ++ decimal(ages[p[i]])); again(i + 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/induction/places.oro -->
+```
+Dan 29
+Ada 36
+Cleo 36
+Bob 41
+Eve 41
+```
+
+`sort.places(t, c)` answers where each element of the sorted table *was*: the youngest is at position 3,
+the next at 0. So it can order one table by another, as here, names by ages. And its `ensure` says that
+of two elements the order calls equal, the one that stood first stands first: Ada before Cleo, Bob
+before Eve. Positions have no ties, so for them there is nothing left unsaid.
+
+---
+
+## 20.6 A machine that never compares
+
+The 1890 census of the United States was counted by Herman Hollerith's machines, from holes in cards,
+and the sorters that grew out of them were in offices for the next seventy years. A sorter looks at *one
+column* of each card and drops the card into one of ten pockets, by the digit punched there. To sort a
+deck by a three-digit number you run it through three times. And you start with the **last** digit.
+
+That seems backwards. After the first run the deck is in order by its units, and the second run, by
+tens, scatters it again. Here are twenty numbers, as dealt, and after the first, second and third run:
+
+<!-- run go examples/logic/cards.oro -->
+```
+0 389 778 167 556 945 334 723 112 501 890 279 668 57 446 835 224 613 2 391
+0 890 501 391 112 2 723 613 334 224 945 835 556 446 167 57 778 668 389 279
+0 501 2 112 613 723 224 334 835 945 446 556 57 167 668 778 279 389 890 391
+0 2 57 112 167 224 279 334 389 391 446 501 556 613 668 723 778 835 890 945
+```
+
+It works because of ties. In the second run, 613 and 112 and 2 are dropped by their tens, and any two
+cards that fall in the same pocket keep the order they came in, which was the order of their units. So
+within a pocket they are sorted already. After the last run the hundreds are in order, and within one
+hundred the tens, and within one ten the units, and that is what it means to be sorted.
+
+The argument is an induction on the runs, and the program states one run as a function. `d` is the digit
+a run looks at, `k` is whatever the deck was already in order by:
+
+<!-- part examples/logic/cards.oro -->
+```oro
+// one run: a deck in order by k comes out in order by (d, k), the same cards
+fn run(a ∈ Array(0..999), d ∈ fn(x ∈ 0..999) (0..9) pure, k ∈ fn(x ∈ 0..999) (0..999) pure) (r ∈ Array(0..999))
+    where ∀ p ∈ 0..len(a) - 1 : ∀ q ∈ 0..len(a) - 1 : p <= q ⇒ k(a[p]) <= k(a[q])
+    ensure len(r) == len(a) &&
+        (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ d(r[p]) < d(r[q]) || d(r[p]) == d(r[q]) && k(r[p]) <= k(r[q])) &&
+        (∀ x ∈ 0..999 : sort.count(r, len(r), x) == sort.count(a, len(a), x))
+```
+
+*In order by d, ties in order by k, and the same cards.* Then the sort is three calls, and each call's
+promise is the next one's premise:
+
+<!-- part examples/logic/cards.oro -->
+```oro
+fn sorted(a ∈ Array(0..999)) (r ∈ Array(0..999))
+    ensure len(r) == len(a) && (∀ p ∈ 0..len(r) - 1 : ∀ q ∈ 0..len(r) - 1 : p <= q ⇒ r[p] <= r[q]) &&
+        (∀ x ∈ 0..999 : sort.count(r, len(r), x) == sort.count(a, len(a), x))
+{
+    ones = run(a, fn(x) { x % 10 }, fn(x) { 0 })
+    tens = run(ones, fn(x) { x / 10 % 10 }, fn(x) { x % 10 })
+    assert ∀ p ∈ 0..len(tens) - 1 : tens[p] % 100 == tens[p] / 10 % 10 * 10 + tens[p] % 10
+    all = run(tens, fn(x) { x / 100 }, fn(x) { x % 100 })
+    assert ∀ p ∈ 0..len(all) - 1 : all[p] == all[p] / 100 * 100 + all[p] % 100
+    all
+}
+```
+
+The two assertions are arithmetic, that a number is its digits. Run the columns in the other order and
+the second call is refused: the deck is not in order by what it claims. The whole program, with the
+four lemmas `run` needs, is [cards.oro](../../examples/logic/cards.oro).
+
+---
+
+## 20.7 The sieve, with nothing to trust
+
+Chapter 15 crossed out multiples to find the primes, and gave two reasons in prose. Crossing out may
+start at i·i, "because the smaller multiples were crossed out when 2, 3, … had their turn". And the whole
+thing may stop once i·i passes n. Both are true. Both are exactly the kind of sentence that is
+written in a comment, believed, and one day found wrong by one.
+
+[eratosthenes.oro](../../examples/logic/eratosthenes.oro) is the sieve with every such sentence proven. It is
+the longest proof in this book, and you can read it now. First, what does "k divides n" mean, to
+something that only knows recursion? Take k away as often as you can, and see what is left:
+
+<!-- part examples/logic/eratosthenes.oro -->
+```oro
+spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }
+spec many(n ∈ Nat, k ∈ 1..) (Int) { if n < k { 0 } else { many(n - k, k) + 1 } }
+
+// 1 where nothing in 2..k divides n, and 0 where something does: n is prime where clean(n, n - 1) is 1
+spec clean(n ∈ Nat, k ∈ Nat) (Int) { if k < 2 { 1 } else if left(n, k) == 0 { 0 } else { clean(n, k - 1) } }
+```
+
+`k` divides `n` where `left(n, k)` is 0. A number is prime where nothing from 2 up to one below it
+divides it, `clean(n, n - 1) == 1`. (A spec's values are integers, so yes and no are 1 and 0.) Nothing
+here is efficient, and nothing has to be. It is the definition, as short as it can be made, because
+the definition is the one part nobody can check for you.
+
+The promise is then one line. `t[i]` is 1 exactly where i is prime:
+
+<!-- part examples/logic/eratosthenes.oro -->
+```oro
+fn sieve(n ∈ 2..10000000) (t ∈ Array(0..1)) ensure len(t) == n && (∀ i ∈ 2..n - 1 : t[i] == clean(i, i - 1))
+```
+
+Between the two are nineteen lemmas, half of them one line. Some are what a child knows and a machine
+must be told, such as *what divides a divisor of n divides n*:
+
+<!-- part examples/logic/eratosthenes.oro -->
+```oro
+lemma through(n ∈ Nat, k ∈ 1.., q ∈ 1..) where left(n, k) == 0 && left(k, q) == 0 ensure left(n, q) == 0
+{
+    if n >= k { assert less(n, k); assert through(n - k, k, q); assert sum(n - k, k, q) }
+}
+```
+
+And this is the sentence about i·i. A multiple of p below p·p has another factor, and that factor
+is below p, so the number was crossed out on an earlier turn:
+
+<!-- part examples/logic/eratosthenes.oro -->
+```oro
+lemma small(i ∈ 2.., p ∈ 2.., k ∈ 1..) where i < p * p && k < i && p <= k && left(i, k) == 0 ensure clean(i, p - 1) == 0
+{
+    if clean(i, p - 1) == 1 {
+        assert other(i, k)
+        assert whole(i, k)
+        assert least(many(i, k), k)
+        assert most(many(i, k), k, p)
+        assert below(i, p - 1, many(i, k))
+    } else { assert bit(i, p - 1) }
+}
+```
+
+Two things in it are new. The `if` asks a question no program could, whether `clean(i, p - 1)` is 1,
+and a `spec` is never run. In a lemma nothing is run, so this is not a test. It is a **proof by
+cases**: suppose it is 1, and the five steps end in a contradiction; suppose it is not, and it is 0.
+Each case owes the conclusion at its end. And the lemmas in the first case are used *at* `many(i, k)`,
+the other factor itself, which no variable holds.
+
+The program at the bottom is chapter 15's, two loops and a store:
+
+<!-- run go examples/logic/eratosthenes.oro -->
+```
+2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 53 59 61 67 71 73 79 83 89 97
+78498
+```
+
+There are 78,498 primes below a million. That number can be looked up. What cannot be looked up, and
+is now known, is that the program would be right for any bound you gave it.
+
+---
+
+## 20.8 What a lemma may not do
+
+**It must end.** A loop that never ends makes every claim after it true, since nothing comes after it. In a
+program that is harmless: the program hangs, and the false claim is never reached. A lemma is not run, so
+there is nothing to hang, and the false claim would be believed. Each loop in a proof, and in anything a
+proof calls, must be *proven* to stop:
+
+<!-- file docs/book/code/induction/no-loop.oro -->
+```oro
+fn spin(n ∈ Int) (r ∈ Int) ensure n < r - 1000 && r <= 100 {
+    loop i = 0, h = 0 invariant i == 2 * h && 0 <= h && h <= 50 {
+        i % 2 == 1 -> i
+        h >= 50 -> again(0, 0)
+        else -> again(i + 2, h + 1)
+    }
+}
+
+lemma negative(n ∈ Int) ensure n < 0 {
+    x = spin(n)
+    assert x <= 100 && n < x - 1000
+}
+
+export fn at(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 {
+    assert negative(n)
+    t[n + 50]
+}
+```
+
+<!-- gen go docs/book/code/induction/no-loop.oro -->
+```
+gen: negative: a loop in a lemma is not proven to end, and a lemma is never run: what is known after a loop is so only where it has an end (ADR 0230)
+```
+
+`spin` waits for an even number to be odd. It never answers, so its `ensure` can say what it likes of the
+answer. Through it, `negative` proves that every integer is below 0, and `at` would read
+position 59 of a table of 10. The compiler accepted such a program once, for part of a day in
+December 2026, until somebody asked what a lemma that never ends had proven.
+
+**It must do nothing.** A lemma prints nothing, writes nothing and cannot `abandon`. Stopping is how a
+program avoids a case; a proof that stopped would have avoided it without saying so.
+
+**It is not a value.** A theorem used where a number is wanted is refused:
+
+<!-- file docs/book/code/induction/no-value.oro -->
+```oro
+lemma fine(n ∈ Nat) ensure n + 1 > n { }
+
+export fn f(n ∈ 0..9) (Int) { fine(n) }
+```
+
+<!-- gen go docs/book/code/induction/no-value.oro -->
+```
+gen: f, line 3: fine is a lemma, a theorem and no value: it is used by `assert fine(…)` (ADR 0145)
+```
+
+**And there are no axioms.** A lemma with no proof is refused, so there is no way to write "trust me" in
+a program. What is believed without proof comes from one place only, the host's own functions, and that
+is the next chapter.
+
+---
+
+## 20.9 What other languages do
+
+| | a function only proofs use | a theorem | who finds the steps |
+|---|---|---|---|
+| Oroboros | `spec` | `lemma` | you, and the compiler fills in the arithmetic |
+| Dafny | `ghost function` | `lemma` | you, and a solver fills in what it can |
+| Coq, Lean, Agda | any function | a theorem, proven by a term or tactics | you, every step checked by a small kernel |
+| SPARK | a ghost function | a ghost procedure | you, and several solvers |
+| C, Go, Java | a comment | a comment | nobody |
+
+Dafny (Rustan Leino, 2009) is the nearest, and a reader of it will find this chapter familiar. The difference is
+what fills the gaps. Dafny hands them to a general solver, which can do more and may, on another day or
+another version, do less. Here the steps between two `assert`s are linear arithmetic, a table's reads, a
+spec's equation and multiplying out, always the same way. You may have to write more steps. Once it is
+proven it stays proven.
+
+In the last row the theorem is there too. Every loop anyone has ever trusted had an invariant, and every
+recursive definition a meaning. They were in somebody's head.
+
+---
+
+## What to remember
+
+- **`lemma L(x ∈ S) where φ ensure ψ { steps }`** is a theorem: for every x, if φ then ψ. It is proven
+  once, used or not.
+- **`assert L(e)` uses it**: the premise is owed at `e`, and the conclusion is a fact from there.
+- **A lemma may use itself at a smaller argument.** One parameter has a least value and falls at every
+  mention. That is induction. The case where nothing is smaller must hold by itself.
+- **`spec f(x ∈ S) (Int) { e }`** names what a thing *is*, by an equation that may mention itself at
+  something smaller. It is never run, and stands only in claims.
+- **An invariant that says `s == spec(i)`** ties a loop to its meaning. When it is refused and you
+  believe it, the missing idea is a lemma.
+- **A lemma's last step may be a choice**, by any claim: a proof by cases.
+- **`sort.by` promises** the same elements, each as often, in your order, and asks that it be one.
+  **`sort.places`** promises the order of ties as well.
+- **A proof must end and must do nothing**, and leaves nothing in the program.
+
+## Not built yet, and the decisions
+
+Not built, each waiting for a program that needs it:
+
+- **A `spec` whose values are true or false**, so "is sorted" is written out as a `∀`, and `clean`
+  above answers 1 and 0.
+- **Two specs that use each other**, and an induction in which several parameters fall together.
+- **A choice before a proof's end.** The cases of a proof are its last step.
+
+The decisions behind the chapter, each with what was rejected: a spec is a name with its equation, and a lemma
+a definition never run ([ADR 0230](../decisions/0230-a-spec-is-a-symbol-with-its-equation-and-a-lemma-a-definition-never-run.md));
+what a sort asks of its comparison, and that a body is proven once
+([0231](../decisions/0231-a-sort-owes-an-order-of-its-own-elements-and-a-body-is-proven-once.md)); that it gives
+back its table's own elements ([0233](../decisions/0233-a-spec-has-a-frame-and-a-sort-promises-its-elements.md)); ties,
+and the positions ([0236](../decisions/0236-a-stable-sort-is-a-sort-of-the-positions.md)); an equation speaks of its
+header's sets only, and a proof may be by cases
+([0237](../decisions/0237-a-specs-equation-is-of-its-sets-and-a-proof-may-be-by-cases.md)); no axioms in a program
+([0145](../decisions/0145-the-logic-quantified-formulas-over-sets-proven-by-own-procedures.md)). The rules and every
+refusal are in [spec/claims.md](../spec/claims.md) §7 and §8.
+
+---
+
+Next: [chapter 21](21-targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
+function so that the compiler can check what you say about it.

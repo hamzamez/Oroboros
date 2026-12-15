@@ -13,7 +13,7 @@ what the compiler made of it.
 **Everything printed below is real.** Each source is a file in [code/tour/](code/tour/); each
 emitted function, each refusal and each program's output is what the compiler gave, and
 `go run docs/book/check.go docs/book/01-tour.md` re-runs all of it and compares. A line `…` stands
-for lines left out. Checked 2026-12-07.
+for lines left out. Checked 2026-12-15.
 
 Only what is **decided and built** is here. What is specified and not built is named once, at the
 chapter's end, so that nothing in between is a promise.
@@ -426,10 +426,11 @@ func TourMain() int {
 }
 ```
 
-**Unlike** C's `assert` or Python's: **an `assert` never runs.** It is proven when the program is
+**Unlike** C's `assert` or Python's: **an `assert` does not run.** It is proven when the program is
 compiled, for every argument the header admits, or the program is refused; then it is erased. Here
-both calls had known arguments, so `main` is its two answers. Chapter 19 is the logic: what it
-proves, how, and what it cannot.
+both calls had known arguments, so `main` is its two answers. (The flag `-checked`, in §1.13, turns
+what could not be proven into a test.) Chapter 19 is the logic: what it proves, how, and what it
+cannot. Chapter 20 adds theorems with names and proofs by induction.
 
 ## 1.5 An integer is an integer
 
@@ -590,7 +591,7 @@ gen: tour-square: its parameter n ∈ Int is any integer, and an entry point of 
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
-no C caller could use. Chapter 21 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
+no C caller could use. Chapter 22 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
 word:
 
 <!-- file docs/book/code/tour/wide.oro -->
@@ -777,7 +778,9 @@ func TourMain() int {
 
 On Go everything vanished. Every value is known, so each call of `triangle` was run while
 compiling, its loop and all (§13.10), and is its answer, 45 or 4950. `twice` and its anonymous
-function are the constant 10. `io.print_int` is Go's own `strconv.Itoa` and `fmt.Println`.
+function are the constant 10. Even the turning of 45 into the text `45` was done while compiling, so
+`io.print_int` is Go's own `fmt.Println` of a text. (For a number known only when the program runs,
+Go's `strconv.Itoa` makes the text first.)
 
 Windows has neither. There, `io.print_int` is a function written in this language, which turns an
 integer into digits and hands them to the system, and this program uses it three times:
@@ -871,8 +874,8 @@ func TourMain() string {
 back. Usenet used it in the 1980s to hide a joke's punchline from anyone who did not ask to see
 it.) The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
 argument, and its body was proven under that set. Go holds nothing after `Map` returns, so nothing
-outlives the call. Chapter 20 is functions a host calls: what the host promises about the order
-and number of its calls, and what a λ may do under each promise. Chapter 21 is the one function
+outlives the call. Chapter 21 is functions a host calls: what the host promises about the order
+and number of its calls, and what a λ may do under each promise. Chapter 22 is the one function
 Windows keeps, a window procedure.
 
 ## 1.7 One loop, and no recursion
@@ -1295,7 +1298,7 @@ This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, a
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
 answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
-Unix pipes that did the same job. Chapter 23 reads a whole program that does it a third way.
+Unix pipes that did the same job. Chapter 24 reads a whole program that does it a third way.
 
 ## 1.9 Variants and `case`
 
@@ -1734,7 +1737,7 @@ portable to go — not browser, java, windows
 
 A program that names Go is a Go program, and the compiler says so. `io` and `os`, with no host in
 their path, are libraries written once over each host's own calls; `hello.oro` is portable to Go,
-JavaScript and Java. **You choose, per program, how much of one host to use**, and `cmd/portable`
+the browser, Java and Windows. **You choose, per program, how much of one host to use**, and `cmd/portable`
 reports what the choice cost.
 
 A host's function is declared with the host's sets. Go's `strings.Repeat` takes a Go `int`, so its
@@ -1743,9 +1746,10 @@ in §1.6 gave its λ an `int32`. Inside the program `Int` is ℤ; at a host's do
 takes.
 
 When you cannot prove it, you can **ask for the trap**. `-checked` is a flag of the compiler, on
-`gen` and on `build`, and no word of the source. It emits the host's own checked arithmetic for
-each operation that was not proven, and the program stops when it runs if one of them leaves the
-word. This one squares 3 eight times and hands the result to `strings.Repeat`:
+`gen` and on `build`, and no word of the source. Whatever the program claims and the compiler could
+not prove, an `assert`, a position in a table, a divisor, becomes a test, and the program stops when
+it runs if the test fails. For arithmetic that must stay in a word it emits the host's own checked
+arithmetic. This one squares 3 eight times and hands the result to `strings.Repeat`:
 
 <!-- file docs/book/code/tour/trap.oro -->
 ```oro
@@ -1796,13 +1800,13 @@ on Windows the processor's own, an illegal instruction.
 | you may look for | |
 |---|---|
 | `return`, `break`, `continue`, `for`, `while` | a block's last expression; `loop` and `again` (§1.3, §1.7) |
-| recursion | refused; a `loop` (§1.7) |
+| recursion | refused; a `loop` (§1.7). Only a claim's own functions, which never run, may recur (chapter 20) |
 | `null`, `nil`, `undefined` | a variant: `'some(v)` or `'none` (§1.8) |
 | exceptions, `try`/`catch`/`finally` | a failure is a value (§1.10) |
 | integer overflow, `int32`, `uint8`, `BigInt`, casts | `Int` is ℤ; a range is a set, proven (§1.4, §1.5) |
 | implicit conversions, truthiness | none: an `if` takes a `Bool` |
 | `NaN`, `Infinity`, `-0` | none: a number is a number (§1.5) |
-| an `assert` that runs | a claim, proven when compiled (§1.4) |
+| an `assert` that runs | a claim, proven when compiled (§1.4), or tested under `-checked` (§1.13) |
 | generics, `<T>`, interfaces, traits | a definition is run where it is called, with what it is given (§1.6) |
 | classes, methods, inheritance, `this` | functions in modules; data is tables, tuples, records and variants |
 | closures at run time | refused; a λ a host applies during its call is allowed (§1.6) |
@@ -1857,10 +1861,10 @@ on Windows the processor's own, an illegal instruction.
 - **`=` defines, `:=` writes, `==` compares.** A block's value is its last expression; there is no
   `return`.
 - **A type is a set**, `x ∈ 0..255`, and a header's sets, `where`, `ensure` and a body's `assert`
-  are claims the compiler proves or refuses. Nothing is cast, and no claim runs.
+  are claims the compiler proves or refuses. Nothing is cast, and a proven claim leaves nothing.
 - **An integer is an integer.** `Int` is ℤ, computed exactly at any size, and the compiler chooses
   a word or the host's big integer value by value. A value is refused where it must be held in a
-  set it is not proven in: a result's range, an index, a host's word; `-checked` traps
+  set it is not proven in: a result's range, an index, a host's word; `-checked` tests
   there instead. `0.1` is one tenth.
 - **The compiler runs your program before its inputs exist, and writes down only what it could
   not do.** Functions, tuples, records and tables written by a rule are gone by then, and a
@@ -1876,8 +1880,8 @@ on Windows the processor's own, an illegal instruction.
 
 ## Not built yet
 
-Specified and not built, so not in this chapter: the logic's own definitions (`spec`, and `lemma`
-proven by induction), handlers on `try`, a function a host returns, and concurrency.
+Specified and not built, so not in this chapter: handlers on `try`, a function a host returns, and
+concurrency.
 [spec/j.md](../spec/j.md)'s status table is the exact list, and
 [not-built.md](../decisions/not-built.md) the decisions' open items.
 

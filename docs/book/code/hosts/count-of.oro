@@ -1,0 +1,3 @@
+use io
+
+export fn show(n ∈ 0..1000) { io.print_int(n) }

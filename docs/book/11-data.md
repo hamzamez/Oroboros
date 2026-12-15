@@ -25,7 +25,7 @@ in the history of programming languages (its inventor's words), why these are ca
 and sums, and what a compiler can check for you once it knows all the cases.
 
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/11-data.md`
-re-runs every block. Checked 2026-12-07.
+re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -259,8 +259,10 @@ func DataSame(v0 int, v1 int, v2 int) bool {
 
 The quotients first, and the remainders only if the quotients agreed: `&&` waits (chapter 5).
 
-**What a tuple cannot do.** It has no operations of its own beyond `==`: there is no `t[0]`, no
-"length". A pattern is the only way in. And a tuple cannot be
+**What a tuple cannot do.** It has no "length", and no operations of its own beyond `==` and asking for
+a part by its number, written out: `divmod(17, 5)[1]` is 2. A pattern is the usual way in, since it
+names the parts. A position that is computed is refused: the parts may be of different kinds, so
+which kind would it be? And a tuple cannot be
 the set of a *parameter*; a function that wants two values takes two parameters, which is the
 same thing. Tuples of tuples, and tuples stored in tables, come with chapter 14.
 
@@ -1358,7 +1360,8 @@ programmer chooses for speed anyway (everything in one block of memory, no chasi
 and it keeps the promise that a variant is a tag and a few slots.
 
 **A last arm that jumps and needs a proof.** Where the last arm of a `case` jumps with `again`, and
-only a proof could show the arms cover the value, write that arm as `else`.
+only a proof could show the arms cover the value, write that arm as `else`, or say in it what is true
+there, `x -> { assert x == 1; again(…) }`.
 
 **A variant has at least two cases.** One case is just what it carries:
 
@@ -1481,7 +1484,7 @@ payloads, and a comment asking you to check the tag before reading the union.
 
 - **A tuple is several values at once**: `(a, b)`, any number of parts, any kinds. `()` is
   the tuple of none.
-- **A pattern takes it apart**: `(q, r) = e`. There is no other way in.
+- **A pattern takes it apart**: `(q, r) = e`. One part is `e[0]`, its number written out.
 - **A tuple result is written part by part**, `(Int, Int)` or `(q ∈ 0..1000, r ∈ 0..999)`,
   and each part's set is its own claim. It is the host's several results.
 - **A variant is exactly one of several tagged cases**: `set Light = 'red ∪ 'green ∪ 'amber`.

@@ -1,9 +1,9 @@
-# 23. A second program: counting words
+# 24. A second program: counting words
 
-[Chapter 22](22-whole.md) read a ledger: bytes in, arithmetic, three lines out, and seven cells
+[Chapter 23](23-whole.md) read a ledger: bytes in, arithmetic, three lines out, and seven cells
 of state. This chapter reads a program of the other common kind, one that *collects*. It keeps a
 map that grows with its input, sorts what it gathered, and reports the top of the list. It is
-65 lines, it introduces nothing, and it is the best-known small program in the literature of
+63 lines, it introduces nothing, and it is the best-known small program in the literature of
 programming, because of an argument three famous people had about it in 1986.
 
 ## The argument
@@ -47,12 +47,12 @@ This chapter's program takes a third road, the one most programmers would take t
 from each word to its count. Knuth did not have one to hand in Pascal, and it is what his trie
 was standing in for. McIlroy's `sort | uniq -c` is the same computation done without one.
 
-`go run docs/book/check.go docs/book/23-words.md` re-runs every block. The program is in
-[code/words/](code/words/), adapted from `examples/map/words.oro`. Checked 2026-12-07.
+`go run docs/book/check.go docs/book/24-words.md` re-runs every block. The program is in
+[code/words/](code/words/), adapted from `examples/map/words.oro`. Checked 2026-12-15.
 
 ---
 
-## 23.1 Running it
+## 24.1 Running it
 
 The text is the first sentence of *A Tale of Two Cities*, which is 119 words long and says
 "it was the" ten times:
@@ -88,7 +88,7 @@ export fn main() {
 
 Fourteen `the`s: ten in "it was the", and four more near the end. Below the top five, many
 words occur twice, and the report shows the first five of them in alphabetical order, which
-§23.5 arranges on purpose. The same on a Windows executable, where the map is this language's own
+§24.5 arranges on purpose. The same on a Windows executable, where the map is this language's own
 table and not the host's:
 
 <!-- run windows docs/book/code/words/tale.oro -->
@@ -116,7 +116,7 @@ the file is read would run there.
 
 ---
 
-## 23.2 What a word is
+## 24.2 What a word is
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -141,14 +141,14 @@ Neither function has a header. They are four lines used in one place each, their
 bytes because of where they are called, and the compiler works out the rest
 ([chapter 3](03-def.md)).
 
-## 23.3 Where a word ends
+## 24.3 Where a word ends
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
 // the position just past the word that starts at i
 fn word_end(src, i) {
     loop j = i + 1 {
-        j < 0 || j >= len(src) -> j
+        j >= len(src) -> j
         letter?(src[j]) -> again(j + 1)
         else -> j
     }
@@ -160,14 +160,13 @@ letter. If the file has ended, the word ends here. If this byte is a letter, loo
 Otherwise the word ends here.
 
 The first arm is the proof that `src[j]` is a position ([chapter 14](14-tables.md)): the read
-is in an arm reached only when `j < len(src)` is true. Half of that guard, `j < 0`, can never
-be true, and no reader would write it for the problem's sake. It is there because the function
-has no header, so nothing says `i` is not negative, and a read needs both ends. Give the function
-a header, `i ∈ 0..2^24`, and the test can go. The program as written chose the test, and you
-should know which lines of a program are for the reader and which are for the compiler. This
-one is for the compiler.
+is in an arm reached only when `j < len(src)` is true. A position has two ends, and the other one,
+`0 <= j`, is written nowhere. The function has no header, so it is checked where it is called
+([chapter 3](03-def.md)), and there `i` is a position that the caller has just read. `j` starts above
+it and only goes up. No line of this function is there for the compiler: the test is the one the
+problem needs.
 
-## 23.4 Counting
+## 24.4 Counting
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -176,7 +175,7 @@ fn count(src) {
     low = alloc(array { fold(src[i]) : i ∈ 0..n-1 })
     var m := map(wmax)
     loop i = 0 {
-        i < 0 || i >= n || len(m) >= wmax -> ()
+        i >= n || len(m) >= wmax -> ()
         letter?(src[i]) -> {
             e = word_end(src, i)
             w = ascii(low, i, e - i)
@@ -239,7 +238,7 @@ thousand), so the limit will not be met by accident, and a file built to meet it
 about its first million words. A program for a different job would print a warning there. The
 point is that the place exists, and the program had to say something at it.
 
-## 23.5 The report
+## 24.5 The report
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -283,7 +282,7 @@ sort of its own.
 The loop's guard, `i >= n || i >= top`, stops at ten or at the end of a short list, and both
 halves are needed for `ord[i]` to be a position.
 
-## 23.6 The world
+## 24.6 The world
 
 <!-- part docs/book/code/words/words.oro -->
 ```oro
@@ -302,7 +301,7 @@ turned away in a sentence. `cap_in`, 2²⁴ bytes, is not politeness. It is what
 position and every count in the program fit a machine word on every target: sixteen million
 bytes cannot hold more than sixteen million words.
 
-## 23.7 What was proven
+## 24.7 What was proven
 
 <!-- intervals go docs/book/code/words/tale.oro -->
 ```
@@ -317,16 +316,16 @@ Every byte handed to `ascii` proven to be ASCII.
 And five loops of seven proven to stop. The two that are not are the ones that walk by words:
 `count`'s loop goes on from `e`, the end of the word, and that it makes progress depends on
 `word_end` answering something larger than `i`. It does, always: it starts at `i + 1` and only
-goes up. But that is a fact about one function's result used in another's loop, and nothing in
-the program states it. This is chapter 13's honest count: the loops are right, and for two of
-them the one who knows why is you. A header on `word_end` with `ensure r > i` would hand the
-compiler the reason, and is the first thing to try if you want seven of seven.
+goes up. But that is a fact about one function's result used in another's loop. A header on
+`word_end` with `ensure r > i` states it, and it is proven, and the count stays at five: the check for
+termination does not find it there. This is chapter 13's honest count: the loops are right, and for two of them the one
+who knows why is you.
 
-## 23.8 Three programs
+## 24.8 Three programs
 
 | | Knuth, 1986 | McIlroy, 1986 | this chapter |
 |---|---|---|---|
-| length | eight printed pages | 6 lines | 65 lines |
+| length | eight printed pages | 6 lines | 63 lines |
 | holds the words in | a trie packed into an array, hand-built | a sorted file | a map |
 | finds the top k by | a sort written for the purpose | `sort -rn` | the library's stable sort |
 | reusable parts | none, said McIlroy | all six | `count` and `report`, and the map and sort they stand on |
@@ -378,5 +377,5 @@ a rule stored where the author says
 
 ---
 
-Next: [chapter 24](24-window.md), a third program, and the largest in this book: a text editor
+Next: [chapter 25](25-window.md), a third program, and the largest in this book: a text editor
 with a window, menus and dialogs.

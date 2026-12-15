@@ -1,0 +1,7 @@
+use io
+use sort
+
+export fn main() {
+    r = sort.by(array { 503, 87, 512 }, fn(u, v) { u - v + 1 })
+    io.print_int(r[0])
+}

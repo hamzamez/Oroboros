@@ -21,7 +21,7 @@ a machine writes a negative number, sets as integers, the circuit that adds, clo
 and a hash function used in real systems, in one line.
 
 The examples are in [code/bits/](code/bits/). `go run docs/book/check.go docs/book/08-bits.md`
-re-runs every block. Checked 2026-12-07.
+re-runs every block. Checked 2026-12-15.
 
 ---
 
@@ -368,8 +368,8 @@ gen: bits-scale: `<<` requires k >= 0, which does not follow here
   known: 0 <= k + 1, k <= 8
 ```
 
-"`-k <= 0`" is `k >= 0`, in the form the prover keeps it. And since `<<` is a multiplication,
-it can leave the word like one:
+All that is known of `k` is that `k + 1` is not negative, and that allows −1. And since `<<` is a
+multiplication, it can leave the word like one:
 
 <!-- file docs/book/code/bits/no-shift.oro -->
 ```oro
@@ -728,7 +728,7 @@ never negative (§7.2), so `sub32(0, 1)` is 4294967295, which is what a 32-bit r
 hold. The mathematics and the machine agree because `mod` was defined to make them agree.
 
 Hash the three letters `abc`, whose bytes are 97, 98 and 99. (Looping over the bytes of a real
-string needs [chapter 13](README.md); three steps can be written out.)
+string needs [chapter 13](13-loop.md); three steps can be written out.)
 
 <!-- file docs/book/code/bits/hash.oro -->
 ```oro
@@ -821,8 +821,8 @@ it is arithmetic you can see.
 ### Why the machine may wrap early
 
 On Go the product above fitted in the 64-bit word, so the compiler multiplied honestly and
-masked. JavaScript's word stops at 2⁵³, and a 56-bit product does not fit. Chapter 7 would
-refuse. Here is what happens instead:
+masked. JavaScript's word stops at 2⁵³, and a 56-bit product does not fit. By chapter 7's rule the
+product would be held exactly, as a `BigInt`, and then cut down. Here is what happens instead:
 
 <!-- gen browser docs/book/code/bits/wrap.oro -->
 ```javascript
@@ -856,7 +856,7 @@ called it arithmetic *modulo* m; `mod` is his word. A mathematician says that ta
 remainder *is a homomorphism*, a map that commutes with the operations: reduce and then compute, or
 compute and then reduce, and you arrive at the same place.
 
-The bit operations `&`, `|`, `⊕`, `~` and a left shift by a constant have the same property
+The bit operations `&`, `|`, `⊕`, `~` and a left shift have the same property
 for `mod 2ⁿ`: a column of the result depends on nothing to its left. So the rule the compiler
 applies is:
 
@@ -938,6 +938,59 @@ Those are `0xE71FA219` and `0x0541574B`; the hash is `0xE71FA2190541574B`, the p
 JavaScript has no 64-bit integer at all, and prints the same two lines: there the compiler
 holds the value as two 32-bit halves and expands each operation into arithmetic on the halves,
 the way you multiply two-digit numbers knowing only the one-digit table.
+
+### Wider than the machine
+
+The `n` in `mod 2ⁿ` is yours, and it may be larger than any word. In 1951 Derrick Lehmer, who wanted
+numbers for a computation that looked as if dice had made them, proposed multiplying by a constant
+again and again and keeping a remainder. RANDU, above, is that idea with a bad constant and a small
+remainder. Here it is with a good constant and a state of 128 bits, and the answer is the state's upper
+half, where the mixing is best:
+
+<!-- file docs/book/code/bits/lehmer.oro -->
+```oro
+use io
+
+fn lehmer(n ∈ 0..1000000) (0..2^64-1) {
+    loop i = 0, s = 0x9E3779B97F4A7C15 {
+        i >= n -> s >> 64
+        else -> again(i + 1, (s * 0xDA942042E4DD58B5) mod 2^128)
+    }
+}
+
+export fn main() {
+    loop n = 1 {
+        n > 3 -> ()
+        else -> { io.print_int(lehmer(n)); again(n + 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/bits/lehmer.oro -->
+```
+9734189379216853909
+7316882447492768707
+3394988674200277934
+```
+
+No machine here has a 128-bit register. The program does not say so, and does not have to: it says
+*a number modulo 2¹²⁸*, and Go gets two 64-bit words, `v19` the upper one and `v20` the lower:
+
+<!-- gen go docs/book/code/bits/lehmer.oro -->
+```go
+…
+            v52h, v52l := bits.Mul64(v20, uint64(15750249268501108917))
+            v69 := (int(v19) * (-2696494805208442699))
+            v73 := (int(v52h) + v69)
+            v19, v20 = uint64(v73), v52l
+            continue
+```
+
+`bits.Mul64` is the one multiplication whose full answer is needed, lower word times constant, both
+halves of it. The upper word times the constant only touches the upper half, so it wraps. (The constant
+is printed there as a negative number: in wrapping arithmetic they are the same.) This is what a
+C programmer writes by hand for the same generator. From 65 bits to 128, Go and Windows hold such a
+number in two machine words; JavaScript computes the same three numbers with `BigInt`.
 
 ### What may not wrap early
 
@@ -1364,7 +1417,7 @@ The compiler decides each from what is proven, the rule of chapter 7.
 | Go | `^` | −13, written `^12` | −4 | 0 | 0 | always, silently |
 | JavaScript | `^` | −13 | −4 | 1: the count is taken mod 32 | 0 only by luck: it is `5 >> 4` | everything is cut to 32 bits |
 | Python | `^` | −13 | −4 | 18446744073709551616 | 0 | never; you write `& 0xFFFFFFFF` |
-| this language | `⊕` | −13 | −4 | refused: 2⁶⁴ does not fit the word | 0 | where you write `mod 2ⁿ` |
+| this language | `⊕` | −13 | −4 | 18446744073709551616 | 0 | where you write `mod 2ⁿ` |
 
 Python is the nearest relative: its integers are unbounded, its bit operations work on the
 infinite numeral, and a Python programmer who wants 32-bit wrapping writes `& 0xFFFFFFFF`
@@ -1395,7 +1448,8 @@ says it computes that meaning.
   `⊕`, member `& x != 0`.
 - **Fields are packed with `<<` and `|`, and unpacked with `>>` and `&`**; the result's set
   tells you when a mask is missing.
-- **Wrapping is `mod 2ⁿ`, written where you mean it.** Under it, `+ - * & | ⊕ ~ <<` run in the
+- **Wrapping is `mod 2ⁿ`, written where you mean it**, for any n; up to 128 it stays in machine words
+  on Go and Windows. Under it, `+ - * & | ⊕ ~ <<` run in the
   machine's wrapping arithmetic and their intermediates are never held, because remainders
   commute with those operations. Division, comparison and `>>` do not commute, and stop it.
 - **A 32-bit complement is `a ⊕ 0xFFFFFFFF`**; a 32-bit rotation is `(x << k | x >> (32 - k))
@@ -1411,8 +1465,10 @@ says it computes that meaning.
 ## Not built yet, and the decisions
 
 Not built: on JavaScript, a shift by a count that is not a constant, on a value held as two
-32-bit halves, is done on a `BigInt` (correct, slower); and a rotation has no operator of its own,
-it is written with two shifts as in §8.9.
+32-bit halves. Alone it is done on a `BigInt` (correct, slower), and inside a larger expression under
+`mod 2^64` it is refused. Nor has a rotation an operator of its own: it is written with two shifts as
+in §8.9. And a shift under `mod 2^64` is one machine shift only where its count is a constant or
+written `k mod 64`.
 
 The decisions behind the chapter, each with what was rejected: wrapping is `mod 2ⁿ` on the
 integers and no type, and the bit operators are the integers' own

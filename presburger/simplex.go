@@ -770,17 +770,25 @@ func (q *quick) truth(f *qf) (int8, uint64) {
 	return 1, 0
 }
 
-// due is a formula still to hold, and the decisions it holds under.
+// due is a formula still to hold, and the decisions it holds under; for a disjunction left open, how many of its disjuncts
+// are open. A DISJUNCTION IS KEPT WHOLE, its open disjuncts counted and listed only where it is branched on: the search is
+// the same, since a disjunct's truth is its bounds' and its propositions' (truth), which nothing between a round and the
+// branch moves (the simplex's check pivots values only), and a closed one's reason is in dep already. A reduced copy each
+// round was 13 GB of a 125 GB decision's allocation (checkcost-2026-12-16).
 type due struct {
-	f   *qf
-	dep uint64
+	f    *qf
+	dep  uint64
+	open int
 }
 
 // unsat is whether the pending formulas have no model with what is asserted, and the decisions that say so: a decision that is none of
 // them is not asked the other way (conflict-directed backjumping, Prosser 1993).
+//
+// pending is the callee's: each caller builds it for the call and reads nothing of it after. A round's work and the
+// disjunctions it leaves are two buffers that trade places, the second the next round's work, so a round copies nothing.
 func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	var ors []due
-	work := append([]due(nil), pending...)
+	work := pending
 	for {
 		changed := false
 		ors = ors[:0]
@@ -814,39 +822,41 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 				}
 			case qAnd:
 				for _, x := range f.xs {
-					work = append(work, due{x, dep})
+					work = append(work, due{x, dep, 0})
 				}
 			case qOr:
-				var open []*qf
-				sat := false
+				var first *qf
+				open, sat := 0, false
 				for _, x := range f.xs {
 					switch v, why := q.truth(x); v {
 					case 1:
 						sat = true
 					case 0:
-						open = append(open, x)
+						if open == 0 {
+							first = x
+						}
+						open++
 					default:
 						dep |= why
 					}
 				}
 				switch {
 				case sat:
-				case len(open) == 0:
+				case open == 0:
 					return true, dep
-				case len(open) == 1:
-					work = append(work, due{open[0], dep})
-				case len(open) == len(f.xs):
-					ors = append(ors, due{f, dep})
+				case open == 1:
+					work = append(work, due{first, dep, 0})
 				default:
-					ors = append(ors, due{&qf{k: qOr, xs: open}, dep})
+					ors = append(ors, due{f, dep, open})
 				}
 			}
 		}
-		work = append([]due(nil), ors...)
+		work, ors = ors, work[:0]
 		if !changed {
 			break
 		}
 	}
+	ors = work // the last round's disjunctions
 	if ok, why := q.check(); !ok {
 		return true, why
 	}
@@ -862,7 +872,7 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	best, broken := -1, false
 	for i, o := range ors {
 		b := PlantEveryChoiceMade || !q.met(o.f)
-		if best < 0 || b && !broken || b == broken && len(o.f.xs) < len(ors[best].f.xs) {
+		if best < 0 || b && !broken || b == broken && o.open < ors[best].open {
 			best, broken = i, b
 		}
 	}
@@ -877,9 +887,17 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	rest := append(append([]due(nil), ors[:best]...), ors[best+1:]...)
 	me := bit(depth)
 	all := ors[best].dep
+	var open []*qf
 	for _, x := range ors[best].f.xs {
+		if v, _ := q.truth(x); v == 0 {
+			open = append(open, x)
+		}
+	}
+	var branch []due
+	for _, x := range open {
 		mark := len(q.trail)
-		ok, why := q.unsat(append(append([]due(nil), rest...), due{x, me | ors[best].dep}), depth+1)
+		branch = append(append(branch[:0], rest...), due{x, me | ors[best].dep, 0})
+		ok, why := q.unsat(branch, depth+1)
 		q.back(mark)
 		if !ok {
 			return false, 0
@@ -1063,7 +1081,7 @@ func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 	for _, f := range fs {
 		g := c.conv(f, false)
 		q.place(g)
-		all = append(all, due{g, 0})
+		all = append(all, due{g, 0, 0})
 	}
 	q.props, q.pdep = make([]int8, len(c.ps)), make([]uint64, len(c.ps))
 	if ok, _ := q.unsat(all, 0); ok {

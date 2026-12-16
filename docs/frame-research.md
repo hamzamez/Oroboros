@@ -159,7 +159,85 @@ So the stack would take the digits of π from 1.27 to about 1.23 times Go by han
 and `mul` (pidigits2, about 13 ms) reach the regions that do leave, the quotients and products, and do not
 overlap with it.
 
-## 6. Recommendation
+## 6. Two shapes of lifetime, two allocators
+
+Storage assignment is a colouring. Each value has a lifetime; two values may share storage when their lifetimes do
+not meet; the fewest regions a program needs is the most values alive at once. On SSA the interference graph is
+chordal, so that bound is reached by a greedy colouring (Hack, Grund and Goos 2006). Goose's N stacks and ADR 0238's
+objects are both this colouring.
+
+A program's values have two shapes of lifetime, and each shape has its own allocator that reaches the bound:
+
+| shape | in π | the allocator | literature |
+|---|---|---|---|
+| nested in a call, a laminar family | the division's `v`, `u` and window; render's temporaries | a stack: each call pops what it pushed (§3) | Tofte and Talpin 1997; Goose's data stacks; GMP's `TMP_ALLOC`; Go's `math/big` stack |
+| crossing calls, carried by a loop | `q`, `r`, `t`, `d`, `e`, `3q + r` | a fixed set of objects going round the loop, each operation writing into a dead one | Chaitin 1982; Hack 2006; ADR 0238; destination passing (Minamide 1998; Shaikhha et al. 2017) |
+
+**The two mature libraries converged on this pair.**
+- **GMP**: an `mpz_t` result is written into an object the caller owns, grown in place (`_mp_alloc`). The
+  temporaries of `mpn` go to `TMP_ALLOC`.
+- **Go's `math/big`**: `z.Mul(x, y)` writes into z, reusing its capacity (`nat.make`). The temporaries go on
+  `nat.go`'s stack of words.
+
+Go by hand is the pair, so it allocates nothing in its steady state:
+
+```go
+u.Mul(q, three); u.Add(u, r); d.Quo(u, t); e.Mul(d, t)
+```
+
+**So the stack is half the answer.** Of π's 294,000 allocations on windows:
+- some 111,000 are the division's temporaries, the first shape: about 20 ms, emulated (§5);
+- some 130,000 are results that no token met: `add`, `mul` and `mul_small` called with none, a token of the wrong
+  class, the quotient. They are the second shape, about 23 ms by the same 180 ns a pair, estimated and not yet
+  emulated.
+
+Together they are Go by hand's model, no allocation once the loop is running.
+
+**ADR 0238 on the LLVM layer is the second allocator.** It is what took ours on Go to 1.08 times Go by hand.
+ADR 0125's token variants of `div` and `mul` are a local form of it: one dead region, met at one call. The colouring
+carries the spare regions round the loop, so every operation finds one. It replaces them in the plan.
+
+**It reverses a second "Why not".** An object that goes round holds numerals of different lengths over time. Its
+region must keep its true capacity, or a numeral that shrinks across 64 KB would be released by the wrong rule (ADR
+0100: VirtualFree against HeapFree). ADR 0100 rejected recording capacity, "a word per table, for slack the measured
+loops do not have". Objects going round are the program that pays for it: Go's `nat` has its capacity, and GMP's
+`_mp_alloc` is that word.
+
+**What is not better: storage kept in the function, shared by its calls.** It is Fortran's static frames. With no
+recursion (ADR 0014) at most one activation of a function is alive at a time, so each temporary site could keep one
+region across calls, with no bump and no bound C. ADR 0238's "Why not" refused it: "two calls at once would write
+one object". That happens here. A window procedure is re-entered by `SendMessage` while it runs, and Go may call a
+callback from several goroutines. A stack indexes storage by activation, and a static region by function; the second
+is the first's quotient, sound only where activations never overlap. The stack is the sound form of the same idea.
+
+## 7. On every target
+
+The equation underneath, `release(p) ; q ← region(b′) ≡ q ← p`, is a property of the IR. Ownership's fixed point
+(`ir/modes.go`) is computed on every target; only the realization differs. On Go, the JVM and the browser the
+release is the collector's, so the equation reads: a dead value's storage serves the next request it fits, in place
+of a fresh allocation. That saves the allocation, its zeroing and the collector's work. A collector makes reuse
+needless for correctness, not for speed. Today the reuse pass runs only where a target realizes `reuse` and
+`discard` (`ir/reuse.go`), which is the LLVM layer.
+
+| target | a table's reuse | an integer past the word |
+|---|---|---|
+| Go | a slice's capacity is the region's: `if cap(old) >= n { t = old[:n] }`, with no clearing for a table born full (ADR 0097) | ADR 0238, built: objects going round |
+| the browser | a typed array has its length and no capacity: reuse at equal length, or the length kept beside it | `BigInt` is immutable: every operation allocates. Only K(ℕ\*) on JavaScript could go round |
+| the JVM | an array's length is fixed: reuse at equal length | `BigInteger` is immutable: the same |
+
+**π on the browser** at 6,000 digits runs in 1.88 s on Node (V8, 26.12), 4.4 times Go by hand's 0.43 s. Every
+`BigInt` operation allocates, and nothing can write into one. The alternative is K(ℕ\*), our numerals in a typed
+array, going round the loop. It would beat `BigInt` only if its arithmetic is close enough: JavaScript has no 64-bit
+word, so a digit is 26 or 32 bits and a product of two is split. That is to be measured (ADR 0008), not argued.
+
+**It means lowering below what the host offers**, and CLAUDE.md says "never lower further than the target requires".
+That rule's example is a hand-rolled hash table into Go, which has `map`. A form chosen because it is measured faster
+is not that case: it is ADR 0008 applied to the host's own construct. It still needs its own decision.
+
+## 8. Recommendation
+
+**Both allocators of §6**, each for its shape. This section states the first, the stack. The second is ADR 0238
+built on the LLVM layer, with its own result document when it is built.
 
 **Restore ADR 0096 item 6's data stack for the family §3 defines**, on the machine stack, design (c):
 - a region allocated outside every loop of the function that made it, owned by it and released in it, takes the
@@ -186,16 +264,17 @@ What it would change:
 - **Σ_OS**: a frame class beside `class`'s two, and C per target.
 - **The LLVM printer**: an `alloca` and the stack bound.
 
-Go, the browser and the JVM have their collectors and their own escape analysis, and are unchanged.
+This first allocator is the LLVM layer's: Go's `math/big` already keeps its temporaries on its stack, and on the browser and
+the JVM a temporary is the collector's (§7).
 
 **What it buys is small, and the rule is general**: about 20 ms of π's 117, and it applies to every K(ℕ\*) instance that
 normalizes or copies before it computes, `div` among them; `kmul` and `ksqr` copy their operands too, which
-is to be measured. In the order of the plan it comes
-after the token variants of `div` and `mul`, which need no decision, and after a row of one digit as
+is to be measured. In the order of the plan it comes beside the second allocator,
+ADR 0238 on the LLVM layer (§6), which replaces the token variants of `div` and `mul`, and after a row of one digit as
 `mul_small`. Time limit: two days to build it with its planted faults. If the built form does not reproduce
 §5's 20 ms on π, it is not kept.
 
-## 7. For hamza
+## 9. For hamza
 
 1. Reverse ADR 0100's replacement for the regions that die in the call that made them, restoring ADR 0096 item
    6's data stack for them, as §6 states? A new ADR, since it reverses hamza's 2026-11-10 decision for this
@@ -204,8 +283,12 @@ after the token variants of `div` and `mul`, which need no decision, and after a
    design (d)?
 3. Is Goose's destination passing through calls, design (e), which §5.7 refused on a premise ADR 0101 ended,
    to be researched next?
+4. ADR 0238 on the LLVM layer, the second allocator (§6), with a region's capacity recorded: a reversal of ADR
+   0100's "Why not".
+5. On the browser, K(ℕ\*) in place of `BigInt` where it is measured faster (§7): a host's construct replaced by
+   a lower form, by measurement.
 
-## 8. Not here
+## 10. Not here
 
 - **Marks inside a loop** (`natdiv.go`'s `mark := stk.save()`): a value that dies in its own iteration is
   already reused by R1b and R1d.

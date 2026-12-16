@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 
@@ -42,11 +43,13 @@ func TestATableOfNumerals(t *testing.T) {
 			t.Errorf("%s: want fewer release sites than %d, got %d", p.what, all, n)
 		}
 	}
-	ir.PlantRowDigitsUnread = true
-	_, err := genWin(t, pascal)
-	ir.PlantRowDigitsUnread = false
-	if err == nil {
-		t.Error("with no range of a row's digits the program should be refused")
+	if planted.Due(t) {
+		ir.PlantRowDigitsUnread = true
+		_, err := genWin(t, pascal)
+		ir.PlantRowDigitsUnread = false
+		if err == nil {
+			t.Error("with no range of a row's digits the program should be refused")
+		}
 	}
 	// a read used past a store to its place, and what is put in a table that is not the function's to give
 	const kept = `fn pick(t ∈ Array(Int), i ∈ 0..3) (Int) where len(t) == 4 { t[i] }

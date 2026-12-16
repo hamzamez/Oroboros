@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"math/rand"
+	"oroboros/planted"
 	"os"
 	"strconv"
 	"strings"
@@ -137,12 +138,14 @@ func TestATermOfTheRingIsItsValue(t *testing.T) {
 		}
 	}
 	t.Logf("%d terms from seed %d", 25*rounds, seed)
-	ir.PlantRingReadByAny = true
-	defer func() { ir.PlantRingReadByAny = false }()
-	out, err := buildAndRun(t, "use io\nfn f(a ∈ 0..2^63-1, b ∈ 1..2^40) (Int) { x = a * b; if x > 2^62 { x - x + 1 } else { 0 } }\n"+
-		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(2^62 + q, q + 8))); again(q + 1) } } }\n", "go", "")
-	if err == nil && strings.Join(strings.Fields(out), " ") == "1 1 1" {
-		t.Error("with a product read by a comparison in the ring, its answer is to be wrong")
+	if planted.Due(t) {
+		ir.PlantRingReadByAny = true
+		defer func() { ir.PlantRingReadByAny = false }()
+		out, err := buildAndRun(t, "use io\nfn f(a ∈ 0..2^63-1, b ∈ 1..2^40) (Int) { x = a * b; if x > 2^62 { x - x + 1 } else { 0 } }\n"+
+			"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(f(2^62 + q, q + 8))); again(q + 1) } } }\n", "go", "")
+		if err == nil && strings.Join(strings.Fields(out), " ") == "1 1 1" {
+			t.Error("with a product read by a comparison in the ring, its answer is to be wrong")
+		}
 	}
 }
 

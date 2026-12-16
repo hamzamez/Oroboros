@@ -2,6 +2,7 @@ package main
 
 import (
 	"math/big"
+	"oroboros/planted"
 	"strings"
 	"testing"
 
@@ -61,17 +62,19 @@ func TestTheFullAdderNeedsItsCarryInZeroOne(t *testing.T) {
 	if emit.LLVMImports[adcDecl] {
 		t.Errorf("a carry in [0, 2] was printed by the adder")
 	}
-	llvm.PlantAdderFault = true
-	out, err = buildAndRun(t, adderSrc, "windows", "")
-	llvm.PlantAdderFault = false
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !emit.LLVMImports[adcDecl] {
-		t.Fatalf("with the fault planted the adder was not chosen: the witness cannot fail")
-	}
-	if strings.TrimSpace(out) == want {
-		t.Errorf("with a carry of 2 read as 1 the answer is still %s: the witness cannot fail", want)
+	if planted.Due(t) {
+		llvm.PlantAdderFault = true
+		out, err = buildAndRun(t, adderSrc, "windows", "")
+		llvm.PlantAdderFault = false
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !emit.LLVMImports[adcDecl] {
+			t.Fatalf("with the fault planted the adder was not chosen: the witness cannot fail")
+		}
+		if strings.TrimSpace(out) == want {
+			t.Errorf("with a carry of 2 read as 1 the answer is still %s: the witness cannot fail", want)
+		}
 	}
 	const fib = "use win/print\n\n" +
 		"fn run(n) { decimal(loop a = 0, b = 1, i = 0 { i >= n -> a; else -> again(b, a + b, i + 1) }) }\n\n" +

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math/big"
 	"math/rand"
+	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"sort"
@@ -582,12 +583,14 @@ func TestEveryValueIsInsideItsFact(t *testing.T) {
 		}
 	}
 	t.Logf("%d programs, %d runs", n, runs)
-	PlantAssumptionStays = true
-	_, bad = ran(1, 120)
-	PlantAssumptionStays = false
-	t.Logf("what an arm's loop assumes left everywhere: %d values outside their facts in 120 programs", len(bad))
-	if len(bad) == 0 {
-		t.Error("an assumption known everywhere is not found by running 120 programs")
+	if planted.Due(t) {
+		PlantAssumptionStays = true
+		_, bad = ran(1, 120)
+		PlantAssumptionStays = false
+		t.Logf("what an arm's loop assumes left everywhere: %d values outside their facts in 120 programs", len(bad))
+		if len(bad) == 0 {
+			t.Error("an assumption known everywhere is not found by running 120 programs")
+		}
 	}
 }
 

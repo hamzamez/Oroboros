@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"math/rand"
+	"oroboros/planted"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -266,34 +267,36 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 			t.Errorf("%s: %v", fn, err)
 		}
 	}
-	ir.PlantArmBoundUnproposed = true
-	if tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows")); err != nil { // the instances are memoized by the target
-		t.Fatal(err)
-	}
-	if _, err := ir.NatCallee(tg, "render"); err == nil || !strings.Contains(err.Error(), "is an indexing") {
-		t.Errorf("PlantArmBoundUnproposed: render %v, so this test cannot see jq's bound", err)
-	}
-	ir.PlantArmBoundUnproposed = false
-	// a returned table's origin through the evaluator's buffers (resultAlloc): read as a build only, no token is found
-	ir.PlantTokenBuildsOnly = true
-	defer func() { ir.PlantTokenBuildsOnly = false }()
-	tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "no token serves its result") {
-		t.Errorf("PlantTokenBuildsOnly: add~tok %v, so this test cannot see a new buffer's origin", err)
-	}
-	ir.PlantTokenBuildsOnly = false
-	// the token its two last parameters as numbered now (Func.Tok): held apart from them, it names two other values
-	ir.PlantTokHeldApart = true
-	defer func() { ir.PlantTokHeldApart = false }()
-	tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "W12") {
-		t.Errorf("PlantTokHeldApart: add~tok %v, so this test cannot see the token renumbered", err)
+	if planted.Due(t) {
+		ir.PlantArmBoundUnproposed = true
+		if tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows")); err != nil { // the instances are memoized by the target
+			t.Fatal(err)
+		}
+		if _, err := ir.NatCallee(tg, "render"); err == nil || !strings.Contains(err.Error(), "is an indexing") {
+			t.Errorf("PlantArmBoundUnproposed: render %v, so this test cannot see jq's bound", err)
+		}
+		ir.PlantArmBoundUnproposed = false
+		// a returned table's origin through the evaluator's buffers (resultAlloc): read as a build only, no token is found
+		ir.PlantTokenBuildsOnly = true
+		defer func() { ir.PlantTokenBuildsOnly = false }()
+		tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "no token serves its result") {
+			t.Errorf("PlantTokenBuildsOnly: add~tok %v, so this test cannot see a new buffer's origin", err)
+		}
+		ir.PlantTokenBuildsOnly = false
+		// the token its two last parameters as numbered now (Func.Tok): held apart from them, it names two other values
+		ir.PlantTokHeldApart = true
+		defer func() { ir.PlantTokHeldApart = false }()
+		tg, err = emit.LoadTarget(filepath.Join("..", "targets", "windows"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "W12") {
+			t.Errorf("PlantTokHeldApart: add~tok %v, so this test cannot see the token renumbered", err)
+		}
 	}
 }
 

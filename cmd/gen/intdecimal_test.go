@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -80,10 +81,12 @@ func TestAReadOfALiteralTableIsItsEntries(t *testing.T) {
 	if _, err := surfaceGen(t, "windows", map[string]string{"p.oro": "export fn f(n ∈ 0..1000) (1..2) { var b := array { 1, 2 }; b[0] := n; b[0] }\n"}); err == nil {
 		t.Error("a store's value was read as the literal's")
 	}
-	ir.PlantEntryIsTheTables = true
-	defer func() { ir.PlantEntryIsTheTables = false }()
-	if !big() {
-		t.Error("planted: the whole table read, and the product is in the word still")
+	if planted.Due(t) {
+		ir.PlantEntryIsTheTables = true
+		defer func() { ir.PlantEntryIsTheTables = false }()
+		if !big() {
+			t.Error("planted: the whole table read, and the product is in the word still")
+		}
 	}
 }
 

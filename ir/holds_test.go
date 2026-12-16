@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"testing"
@@ -140,10 +141,12 @@ func TestARegionLeavesWhatIsOutsideAsItWas(t *testing.T) {
 			t.Error(b)
 		}
 	}
-	PlantAssumptionStays = true
-	bad := asked("random", random)
-	PlantAssumptionStays = false
-	if len(bad) == 0 {
-		t.Error("an assumption that stays is not seen in 25 programs")
+	if planted.Due(t) {
+		PlantAssumptionStays = true
+		bad := asked("random", random)
+		PlantAssumptionStays = false
+		if len(bad) == 0 {
+			t.Error("an assumption that stays is not seen in 25 programs")
+		}
 	}
 }

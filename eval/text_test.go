@@ -1,6 +1,7 @@
 package eval_test
 
 import (
+	"oroboros/planted"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -104,11 +105,13 @@ func TestTheFileIsItsTextsPrint(t *testing.T) {
 	}
 	// AN OUTLINED FUNCTION IS FINAL IN ITS TEXT (lenafter-2026-12-04): its facts are its caller's, so read back without `(final)`
 	// it is finalized again without them, and words' report owes its map's counts a bound nothing gives
-	ir.PlantFinalUnprinted = true
-	err := holds("../examples/map/words.oro")
-	ir.PlantFinalUnprinted = false
-	if err == nil {
-		t.Error("PlantFinalUnprinted: words.oro is its text's print still, so this test cannot see `(final)` read")
+	if planted.Due(t) {
+		ir.PlantFinalUnprinted = true
+		err := holds("../examples/map/words.oro")
+		ir.PlantFinalUnprinted = false
+		if err == nil {
+			t.Error("PlantFinalUnprinted: words.oro is its text's print still, so this test cannot see `(final)` read")
+		}
 	}
 }
 

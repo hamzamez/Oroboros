@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"oroboros/planted"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -46,13 +47,15 @@ func TestTheAnalysisMemoChangesNoFact(t *testing.T) {
 		t.Fatal("no analysis was answered by the table, so the comparison cannot see it")
 	}
 	t.Logf("%d analyses answered by the table, every one equal to its recomputation", hits)
-	PlantAnalysisKeyNoBody = true
-	_, mism = run()
-	PlantAnalysisKeyNoBody = false
-	if mism == 0 {
-		t.Error("with the types and the body out of the key, some analysis should differ, so the witness can fail")
+	if planted.Due(t) {
+		PlantAnalysisKeyNoBody = true
+		_, mism = run()
+		PlantAnalysisKeyNoBody = false
+		if mism == 0 {
+			t.Error("with the types and the body out of the key, some analysis should differ, so the witness can fail")
+		}
+		t.Logf("with the types and the body out of the key: %d analyses differ", mism)
 	}
-	t.Logf("with the types and the body out of the key: %d analyses differ", mism)
 }
 
 // THE KEY HASHES EVERY FIELD (analysismemo.go's irHash): a field added to a

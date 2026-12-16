@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 	"time"
@@ -68,11 +69,13 @@ func TestALibrarysFactsGoWithItsCopy(t *testing.T) {
 	if _, err := genWin(t, src); err != nil {
 		t.Fatal(err)
 	}
-	ir.PlantLibraryFactsLeft = true
-	_, err := genWin(t, src)
-	ir.PlantLibraryFactsLeft = false
-	if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
-		t.Errorf("with its facts left behind the library's division is to be refused where it is copied, got %v", err)
+	if planted.Due(t) {
+		ir.PlantLibraryFactsLeft = true
+		_, err := genWin(t, src)
+		ir.PlantLibraryFactsLeft = false
+		if err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+			t.Errorf("with its facts left behind the library's division is to be refused where it is copied, got %v", err)
+		}
 	}
 }
 

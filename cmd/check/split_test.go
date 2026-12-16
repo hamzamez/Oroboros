@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -73,11 +74,13 @@ func TestTheSplitCompilerStepRunsEveryTest(t *testing.T) {
 		t.Fatalf("three tests on three processes: %s %s\n%s", r.status, r.detail, r.log)
 	}
 	_ = os.Remove(filepath.Join(c.work, "testtimes.txt")) // the weights the run observed, all 0
-	PlantGroupDropsATest = true
-	r = c.compilerStep()
-	PlantGroupDropsATest = false
-	if r.status != fail || !strings.Contains(r.detail, "did not run") || !strings.Contains(r.detail, "p.TestA") {
-		t.Errorf("with a test left out of its group the step must fail naming it: %s %s", r.status, r.detail)
+	if planted.Due(t) {
+		PlantGroupDropsATest = true
+		r = c.compilerStep()
+		PlantGroupDropsATest = false
+		if r.status != fail || !strings.Contains(r.detail, "did not run") || !strings.Contains(r.detail, "p.TestA") {
+			t.Errorf("with a test left out of its group the step must fail naming it: %s %s", r.status, r.detail)
+		}
 	}
 }
 

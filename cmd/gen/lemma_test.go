@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/sha256"
 	"fmt"
+	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"strings"
@@ -42,6 +43,9 @@ func logicAsk(t *testing.T, cases []logicCase) {
 
 func logicPlanted(t *testing.T, p *bool, what, src, want string) {
 	t.Helper()
+	if !planted.DueAt(t, 1) { // the faults are the daily run's, but in the file that calls this edited
+		return
+	}
 	*p = true
 	defer func() { *p = false }()
 	if err := logicGen(t, src); want == "" && err != nil || want != "" && (err == nil || !strings.Contains(err.Error(), want)) {

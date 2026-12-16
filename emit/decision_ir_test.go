@@ -1,6 +1,7 @@
 package emit_test
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 
@@ -283,23 +284,25 @@ func TestAnUnsupportedLimbOperationIsRefusedByName(t *testing.T) {
 			t.Errorf("%s: windows does not move it to K(ℕ*): %v", body, err)
 		}
 	}
-	ir.PlantNoNatFallback = true
-	defer func() { ir.PlantNoNatFallback = false }()
-	for _, c := range []struct{ body, want string }{
-		{"a % b", "the remainder by another arbitrary-precision value"},
-		{"a / b", "division by another arbitrary-precision value"},
-	} {
-		src := prog(c.body)
-		_, err := compileOn(t, "windows", src)
-		if err == nil {
-			t.Errorf("%s was accepted on windows, which cannot do it", c.body)
-			continue
-		}
-		if !strings.Contains(err.Error(), c.want) {
-			t.Errorf("%s: refusal does not name the operation (want %q):\n%s", c.body, c.want, err)
-		}
-		if !strings.Contains(err.Error(), "remainder by a machine") {
-			t.Errorf("%s: refusal does not say what the library does have:\n%s", c.body, err)
+	if planted.Due(t) {
+		ir.PlantNoNatFallback = true
+		defer func() { ir.PlantNoNatFallback = false }()
+		for _, c := range []struct{ body, want string }{
+			{"a % b", "the remainder by another arbitrary-precision value"},
+			{"a / b", "division by another arbitrary-precision value"},
+		} {
+			src := prog(c.body)
+			_, err := compileOn(t, "windows", src)
+			if err == nil {
+				t.Errorf("%s was accepted on windows, which cannot do it", c.body)
+				continue
+			}
+			if !strings.Contains(err.Error(), c.want) {
+				t.Errorf("%s: refusal does not name the operation (want %q):\n%s", c.body, c.want, err)
+			}
+			if !strings.Contains(err.Error(), "remainder by a machine") {
+				t.Errorf("%s: refusal does not say what the library does have:\n%s", c.body, err)
+			}
 		}
 	}
 }

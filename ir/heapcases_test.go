@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"math/rand"
+	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"sort"
@@ -354,7 +355,9 @@ func TestARenderedTextIsFreed(t *testing.T) {
 	if o := run(nil); len(o.leaks) > 0 {
 		t.Errorf("leaks: %v", o.leaks)
 	}
-	if o := run(&PlantAnsweredTextsUnowned); len(o.leaks) == 0 {
-		t.Error("with an answered text nobody's, nothing leaks: the test sees nothing")
+	if planted.Due(t) {
+		if o := run(&PlantAnsweredTextsUnowned); len(o.leaks) == 0 {
+			t.Error("with an answered text nobody's, nothing leaks: the test sees nothing")
+		}
 	}
 }

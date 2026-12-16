@@ -82,9 +82,11 @@ func TestAnInstanceItsContractDoesNotProveIsInlined(t *testing.T) {
 			t.Errorf("div-small, unproven under its parameters' sets, is still called")
 		}
 	}
-	PlantNoInlineFallback = true
-	defer func() { PlantNoInlineFallback = false }()
-	if _, err := callsOn(t, src); err == nil || !strings.Contains(err.Error(), "div-small is not decided under its parameters' sets") {
-		t.Errorf("with the fallback removed: want div-small's own refusal, got %v: the witness cannot fail", err)
+	if planted.Due(t) {
+		PlantNoInlineFallback = true
+		defer func() { PlantNoInlineFallback = false }()
+		if _, err := callsOn(t, src); err == nil || !strings.Contains(err.Error(), "div-small is not decided under its parameters' sets") {
+			t.Errorf("with the fallback removed: want div-small's own refusal, got %v: the witness cannot fail", err)
+		}
 	}
 }

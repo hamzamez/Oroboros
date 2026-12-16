@@ -20,10 +20,17 @@ import (
 // those the change edits (ORO_FAULT_FILES, by `;`) is not.
 func Due(t testing.TB) bool {
 	t.Helper()
+	return DueAt(t, 1)
+}
+
+// DueAt is Due for the test file skip frames above DueAt's caller: a helper shared by several files (cmd/gen's
+// logicPlanted) asks for the file that called it, so a witness is run where its own file is edited.
+func DueAt(t testing.TB, skip int) bool {
+	t.Helper()
 	if os.Getenv("ORO_FAULTS") != "edited" {
 		return true
 	}
-	_, file, _, ok := runtime.Caller(1)
+	_, file, _, ok := runtime.Caller(skip + 1)
 	if !ok {
 		return true
 	}

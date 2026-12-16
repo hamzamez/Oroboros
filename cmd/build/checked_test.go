@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -119,13 +120,15 @@ func TestCheckedStopsOnEveryTarget(t *testing.T) {
 	}
 	// LEMMA C AT THE RUNG (ir/big.go, widen): a value held in a word under -checked is in the word, so print_int's arm above it,
 	// read through the word table, widens dead code. Refused without it, on the evaluator, which inlines print_int over ℤ.
-	func() {
-		ir.PlantTrapWordUnmet = true
-		defer func() { ir.PlantTrapWordUnmet = false }()
-		if _, _, err := runChecked(t, byDigits(cases[0].src), "windows"); err == nil || !strings.Contains(err.Error(), "widens into arbitrary precision") {
-			t.Errorf("with a word-held value's fact unmet with W, windows should refuse the arm above the word: %v", err)
-		}
-	}()
+	if planted.Due(t) {
+		func() {
+			ir.PlantTrapWordUnmet = true
+			defer func() { ir.PlantTrapWordUnmet = false }()
+			if _, _, err := runChecked(t, byDigits(cases[0].src), "windows"); err == nil || !strings.Contains(err.Error(), "widens into arbitrary precision") {
+				t.Errorf("with a word-held value's fact unmet with W, windows should refuse the arm above the word: %v", err)
+			}
+		}()
+	}
 	// A HOST'S OWN NEGATION: the language's −p is 0 − p, so a negation is a
 	// program naming one, `java.neg`, whose checked form is Math.negateExact.
 	jneg := func(k int) string {
@@ -139,11 +142,13 @@ func TestCheckedStopsOnEveryTarget(t *testing.T) {
 	}
 	// LEMMA C'S FAULT: negation claimed closed on S₆₄. The JVM then prints
 	// −(−2⁶³) as −2⁶³, its wrapped answer, where the case wants the stop.
-	ir.PlantNegClosed = true
-	out, trapped, err := runChecked(t, jneg(63), "java")
-	ir.PlantNegClosed = false
-	if err != nil || trapped {
-		t.Errorf("with −a claimed closed the JVM's −(−2⁶³) is %q, trapped %v, %v: Lemma C's case cannot fail", out, trapped, err)
+	if planted.Due(t) {
+		ir.PlantNegClosed = true
+		out, trapped, err := runChecked(t, jneg(63), "java")
+		ir.PlantNegClosed = false
+		if err != nil || trapped {
+			t.Errorf("with −a claimed closed the JVM's −(−2⁶³) is %q, trapped %v, %v: Lemma C's case cannot fail", out, trapped, err)
+		}
 	}
 }
 

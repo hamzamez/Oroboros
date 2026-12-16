@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 
@@ -71,6 +72,9 @@ func TestAReplacementIsItsImage(t *testing.T) {
 	}
 	planted := func(p *bool, what, src, want string) {
 		t.Helper()
+		if !planted.Due(t) { // the package's: the closure's own name is in scope only after its statement
+			return
+		}
 		*p = true
 		defer func() { *p = false }()
 		if err := gen(src); err == nil || !strings.Contains(err.Error(), want) {

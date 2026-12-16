@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 
@@ -93,6 +94,9 @@ func TestASortOwesAnOrderOfItsElements(t *testing.T) {
 	const undecided = "" // any refusal: the program is correct
 	refused := func(p *bool, what, src string) {
 		t.Helper()
+		if !planted.Due(t) {
+			return
+		}
 		*p = true
 		defer func() { *p = false }()
 		if err := logicGen(t, src); err == nil {
@@ -111,9 +115,11 @@ func TestASortOwesAnOrderOfItsElements(t *testing.T) {
 		"export fn f(s ∈ Array(0..9), t ∈ Array(0..9)) (Int) where len(s) == 10 { g(t, fn(u, v) { s[u] - s[v] }) }"
 	logicAsk(t, []logicCase{{"off the elements", off, "takes elements of a table, and argument 1 of it here is not proven one"}})
 	logicPlanted(t, &eval.PlantElemsDomainUnowed, "with its domain unowed", off, "s[5000] is an indexing")
-	eval.PlantArgumentBelieved = true
-	logicPlanted(t, &eval.PlantElemsDomainUnowed, "and believed with the body", off, "")
-	eval.PlantArgumentBelieved = false
+	if planted.Due(t) {
+		eval.PlantArgumentBelieved = true
+		logicPlanted(t, &eval.PlantElemsDomainUnowed, "and believed with the body", off, "")
+		eval.PlantArgumentBelieved = false
+	}
 }
 
 // A LAW IS NOT ITS OWN PROOF (ir/rank.go, laws): a body proven once, of every function it may be given, promised that the function is an order. Nothing says so but the promise, which licensed the rank it was proven by, and a call with one that is always 7 was accepted (laws-2026-12-14).
@@ -157,17 +163,19 @@ func TestACallHasASortsPromise(t *testing.T) {
 		return n
 	}
 	few := count()
-	eval.PlantBelievedWhole = true
-	all := count()
-	eval.PlantBelievedWhole = false
-	if few == 0 || all <= few {
-		t.Errorf("%d claims of every element at the call, and %d with the proof's steps stated there again: want fewer, and some", few, all)
-	}
-	// and the promise is a fact of pairs, which the invariants' search is not asked (a claim is)
-	ir.PlantPairsSearched = true
-	defer func() { ir.PlantPairsSearched = false }()
-	if err := logicGen(t, src); err != nil {
-		t.Errorf("with pairs searched the program is slower and no less right: %v", err)
+	if planted.Due(t) {
+		eval.PlantBelievedWhole = true
+		all := count()
+		eval.PlantBelievedWhole = false
+		if few == 0 || all <= few {
+			t.Errorf("%d claims of every element at the call, and %d with the proof's steps stated there again: want fewer, and some", few, all)
+		}
+		// and the promise is a fact of pairs, which the invariants' search is not asked (a claim is)
+		ir.PlantPairsSearched = true
+		defer func() { ir.PlantPairsSearched = false }()
+		if err := logicGen(t, src); err != nil {
+			t.Errorf("with pairs searched the program is slower and no less right: %v", err)
+		}
 	}
 }
 

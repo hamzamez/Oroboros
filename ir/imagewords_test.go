@@ -1,6 +1,7 @@
 package ir
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 )
@@ -35,10 +36,12 @@ func TestTheWordsAreChosenOnTheRealizationsImage(t *testing.T) {
 	}
 	// the sieve's tables reach HeapAlloc's SIZE_T through ι's image, a class of the count's (ADR 0244): the fault refuses it
 	// there, one of 46 programs of the corpus it refuses on windows (heapone-2026-12-16)
-	PlantNoWordsOnImage = true
-	_, err := compiledAt(t, "windows", "../examples/table/sieve-win.oro")
-	PlantNoWordsOnImage = false
-	if err == nil || !strings.Contains(err.Error(), "W5") || !strings.Contains(err.Error(), "Alloc") {
-		t.Errorf("with the words chosen before ι only: want W5 at an allocator's SIZE_T, got %v", err)
+	if planted.Due(t) {
+		PlantNoWordsOnImage = true
+		_, err := compiledAt(t, "windows", "../examples/table/sieve-win.oro")
+		PlantNoWordsOnImage = false
+		if err == nil || !strings.Contains(err.Error(), "W5") || !strings.Contains(err.Error(), "Alloc") {
+			t.Errorf("with the words chosen before ι only: want W5 at an allocator's SIZE_T, got %v", err)
+		}
 	}
 }

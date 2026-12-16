@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 
@@ -30,14 +31,16 @@ func TestATableOfTablesIsReadAtItsRowsWidth(t *testing.T) {
 			}
 		}
 	}
-	ir.PlantRowsApart = true
-	defer func() { ir.PlantRowsApart = false }()
-	if _, err := runOn(t, test, "windows"); err == nil || !strings.Contains(err.Error(), "is held in the table of tables") {
-		t.Errorf("with each row's width its own, want the verifier's W5, got %v", err)
-	}
-	ir.PlantRowWidthUnchecked = true
-	defer func() { ir.PlantRowWidthUnchecked = false }()
-	if out, err := runOn(t, test, "windows"); err != nil || out != "0" {
-		t.Errorf("and unchecked, the wrong answer that shipped, 0: got %q, %v", out, err)
+	if planted.Due(t) {
+		ir.PlantRowsApart = true
+		defer func() { ir.PlantRowsApart = false }()
+		if _, err := runOn(t, test, "windows"); err == nil || !strings.Contains(err.Error(), "is held in the table of tables") {
+			t.Errorf("with each row's width its own, want the verifier's W5, got %v", err)
+		}
+		ir.PlantRowWidthUnchecked = true
+		defer func() { ir.PlantRowWidthUnchecked = false }()
+		if out, err := runOn(t, test, "windows"); err != nil || out != "0" {
+			t.Errorf("and unchecked, the wrong answer that shipped, 0: got %q, %v", out, err)
+		}
 	}
 }

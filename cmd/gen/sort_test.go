@@ -1,6 +1,7 @@
 package main
 
 import (
+	"oroboros/planted"
 	"strings"
 	"testing"
 
@@ -35,18 +36,20 @@ func TestTheLanguagesSortTakesATableOfAnyLength(t *testing.T) {
 	if err != nil || strings.Contains(out, "BigInt") {
 		t.Errorf("x - y < 0 should be x < y on JavaScript, with no BigInt: %v", err)
 	}
-	core.PlantDifferenceKept = true
-	out, err = surfaceGen(t, "js", map[string]string{"p.oro": src})
-	core.PlantDifferenceKept = false
-	if err == nil && !strings.Contains(out, "BigInt") {
-		t.Error("with the difference kept JavaScript's comparison should be a BigInt's: the witness cannot fail")
-	}
-	ir.PlantRelateGuardOtherOpaque = true
-	_, err = surfaceGen(t, "go", map[string]string{"p.oro": src})
-	ir.PlantRelateGuardOtherOpaque = false
-	if err == nil {
-		t.Error("with a guard's other side opaque the sort of a table of any length should be refused on Go: the witness cannot fail")
-	} else {
-		t.Logf("the guard opaque: %v", err)
+	if planted.Due(t) {
+		core.PlantDifferenceKept = true
+		out, err = surfaceGen(t, "js", map[string]string{"p.oro": src})
+		core.PlantDifferenceKept = false
+		if err == nil && !strings.Contains(out, "BigInt") {
+			t.Error("with the difference kept JavaScript's comparison should be a BigInt's: the witness cannot fail")
+		}
+		ir.PlantRelateGuardOtherOpaque = true
+		_, err = surfaceGen(t, "go", map[string]string{"p.oro": src})
+		ir.PlantRelateGuardOtherOpaque = false
+		if err == nil {
+			t.Error("with a guard's other side opaque the sort of a table of any length should be refused on Go: the witness cannot fail")
+		} else {
+			t.Logf("the guard opaque: %v", err)
+		}
 	}
 }

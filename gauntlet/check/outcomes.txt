@@ -86,7 +86,7 @@
    note: gen-main: 15 operation(s) past every word and the double word, held exactly: 3 * q; 3 * q + r; (3 * q + r) / t; (3 * q + r) / t * t; 4 * q; 4 * q + r; 4 * q + r - t; 10 * q; r - (3 * q + r) / t * t; 10 * (r - (3 * q + r) / t * t); q * k; 2 * q; 2 * q + r; (2 * q + r) * (2 * k + 1); t * (2 * k + 1)
    note: gen-main: 16 operation(s) in arbitrary precision
    note: gen-main: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/big/pidigits.oro windows emitted f24ec5a0ad18394f95274a079ac9afac39aa1ea15b269982c80e0d13c31f9336
+== examples/big/pidigits.oro windows emitted d66753ab324f2e504c12e07169a6d912a74742d41fb9514b7af122157534bd55
    note: gen-main: 15 operation(s) past every word and the double word, held exactly: 3 * q; 3 * q + r; (3 * q + r) / t; (3 * q + r) / t * t; 4 * q; 4 * q + r; 4 * q + r - t; 10 * q; r - (3 * q + r) / t * t; 10 * (r - (3 * q + r) / t * t); q * k; 2 * q; 2 * q + r; (2 * q + r) * (2 * k + 1); t * (2 * k + 1)
    note: gen-main: 20 operation(s) in arbitrary precision
    note: gen-main: 52 operation(s) or conversion(s) in the unsigned word
@@ -2200,7 +2200,7 @@
    note: gen-run: 2 operation(s) past every word and the double word, held exactly: acc * i; v / 100000000
    note: gen-run: 6 operation(s) in arbitrary precision
    note: gen-run: 6 of 6 integer operations bounded; 3 of 3 loop(s) proven terminating
-== gauntlet/differential/cases/render.oro windows emitted feae9adfe20182372ee909099bd425ad6fab1f8bc5b42c75497468f87b2b23aa
+== gauntlet/differential/cases/render.oro windows emitted d232278207c8edd5675ca78b70220185a5117341d0141fbeab4c5b2d360e8255
    note: gen-run: 2 operation(s) past every word and the double word, held exactly: acc * i; v / 100000000
    note: gen-run: 10 operation(s) in arbitrary precision
    note: gen-run: 22 of 22 integer operations bounded; 10 of 10 loop(s) proven terminating

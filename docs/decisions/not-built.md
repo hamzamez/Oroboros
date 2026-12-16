@@ -382,6 +382,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 - **storage, the rest of R1** (ADR 0096, 0097, 0100): frame slots for a nested loop's first iteration, a token across a branch; trigger input-driven
   programs on windows, or a measurement naming one;
 - **storage by the shape of a lifetime** (ADR 0242, 0243): waits for a program whose gap is allocation (heapone-2026-12-16); the frame and the record reversed (ADR 0245);
+- **a program refused for a result it never holds** (divinplace-2026-12-16): `TestRandomGuards`, seed 655399202 on Go, "a result is [4294967297, 18446744073709551614] … held in the UNSIGNED word, not an `Int`", where the run prints `0 4294967296 0 0 0 0 0 0`; refused at the commit before the step too (the LLVM layer's reuse alone changed), owed;
 - **a verdict changed by a change that keeps the meaning** (heapone-2026-12-16): `TestAChangeThatKeepsTheMeaningKeepsTheVerdict`, "a value read where a test has named it", seed 175042622890, on Go and windows, `x / 2^62` of a product in two words and at any size; owed, not this step's (the LLVM layer alone changed);
 - **the judge believes a false range under a test an arm restates** (record-2026-12-16): a π-name made false in the second `if` of `if a && b` was not denied, the arm found dead by the claim itself (`ir/judge`'s dead-arm reading); owed, reproduced by `TestAFalseRangeIsNotBelieved` pinned to big-subdiv on windows;
 - **a 32-bit scalar on x86-64** (ADR 0127 item 5): built for i686 only; `wc`'s 64-bit lanes

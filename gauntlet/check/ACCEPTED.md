@@ -10436,3 +10436,14 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
 - emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-16 — on 0abf9695, with uncommitted changes
+
+**Reason:** R1d's back-edge token at every node of a round's terminator tree, not only its terminal arms: the digits of pi's sums and products before the round's last branch take one; pi 563 -> 555 ms with code placed alike; the render case's give-backs 5 -> 3. build honors ORO_PLANTS
+
+1164 runs: 827 emitted, 337 refused; 6035 of 6037 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+2 change(s):
+
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`

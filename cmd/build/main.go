@@ -28,6 +28,9 @@ import (
 )
 
 func main() {
+	// the planted faults through the environment, as gen reads them: a fault named here and not switched on would time or run the
+	// program as built without it (heapone-2026-12-16, a comparison of two identical builds)
+	core.PlantsFromEnv()
 	target := flag.String("target", "go", "target to build for")
 	dir := flag.String("targets", "targets", "search path for target declarations; the source's own directory is always the nearest layer")
 	path := flag.String("path", "lib", "search path for imported modules")

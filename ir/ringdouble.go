@@ -23,6 +23,9 @@ import (
 // PlantRingDoubleNatural reads a value that may be negative as a natural.
 var PlantRingOfOneWordOnly, PlantRingDoubleCarryLost, PlantRingDoubleNatural bool
 
+// PlantRingDoubleUseUnrewritten keeps a value taken where a use reads it that the rewrite leaves as written (TestAKnownProductKeepsItsOperands).
+var PlantRingDoubleUseUnrewritten bool
+
 // RingDouble rewrites f's terms that are computed in the double word's ring, f decided, and says how many operations it took.
 func RingDouble(tg *emit.Target, f *Func) int {
 	if PlantRingOfOneWordOnly || tg.DoubleWidth != 128 || !tg.Word.Unsigned || tg.WrapWidth != 64 || len(f.facts) != f.NV() {
@@ -109,12 +112,19 @@ func RingDouble(tg *emit.Target, f *Func) int {
 		}
 		return true
 	}
+	// A TAKEN VALUE'S STATEMENT GOES, so every use of it must be one the rewrite replaces (rewritten, below), not merely one that
+	// could read digits: a use whose own value is proven in a word and is no residue reads its operands as it is written, and
+	// kept so it named a value nothing defines. (a − a)·(s·i), a known 0, read s·i taken: W2 at the second of two copies whose
+	// a was a constant (TestRandomResiduesAnswer's seed 545806102319; joinrow-2026-12-16). PlantRingDoubleUseUnrewritten.
+	rewritten := func(u *Stmt) bool {
+		return reads(u) && (modulus(u) > 0 || taken[u.Res[0]] || !inWords(u.Res[0]) || PlantRingDoubleUseUnrewritten)
+	}
 	for dropped := true; dropped; {
 		dropped = false
 		for v := range taken {
 			ok := len(uses[v]) > 0 && reads(def[v])
 			for _, u := range uses[v] {
-				ok = ok && u != nil && reads(u)
+				ok = ok && u != nil && rewritten(u)
 			}
 			if !ok {
 				delete(taken, v)

@@ -1,7 +1,7 @@
 # 0234. A test narrows how a value is held, and a word against a constant past the words is decided; amends 0150, completes 0095
 
 Date: 2026-12-13
-Status: Accepted (found by asking why `io.print_int` cost a second of compile on windows; numerals-2026-12-12's last line)
+Status: Accepted (found by asking why `io.print_int` cost a second of compile on windows; numerals-2026-12-12's last line). Applied at the double word too, 2026-12-16 (joinrow-2026-12-16): the rule is ρ's, of every row above the word, and the double word typing an arm's name as its source left a join in no row
 
 ## Context
 

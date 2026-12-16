@@ -250,6 +250,14 @@ p is, and the rung takes the sum by flow and x·x by need, P = {x·x, x·x + y} 
 the premise) x·x is left with no row and the program is refused. `TestRhoDoubleWordPredicted` checks E′ = P ∖ Z on the corpus,
 counting a selected value made since the rung's input as a failure too.
 
+**ADR 0234 broke the proof's (⊇) step, and the double word's own narrowing restores it** (joinrow-2026-12-16). The step "were
+that use's result in Z, the rung's need would demand y" assumes need passes through every name of y. ADR 0234 (2026-12-13) stops
+it at a name an arm proves a word, which the rung takes down at the arm's head; the double word kept typing such a name as its
+source, so a use of it in ℤ was no realization at E. Then y ∈ P ∖ Z was not in E′, and in no row at all: a join of −7 and
+2⁶⁴ − 2, compared with 9, its arm's name multiplied by 2⁷⁰, refused by the words (TestRandomGuards, two seeds). The double word
+now takes such a name down too, by a read-back π′ + 0 proven in the word, so the use is a read-back, the step holds, and
+E′ = P ∖ Z again. The same rule at every row above the word is ρ's own: a π is a value, and its row is its fact's.
+
 What this settles for move 5d: the passes in their order compute the graded system's least solution, ρ = ℤ on Z and ρ = E on
 P ∖ Z, so one solution is what they read; the prediction is taken once per function (`predictedDoubles`, read by D_A and by the
 rung's ascription demand, where each took its own). Reading E′ off P ∖ Z after the rung instead of deciding it again is not built:

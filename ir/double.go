@@ -272,12 +272,16 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 			return inE(u.join)
 		}
 		if u.pi >= 0 { // a π's uses are its source's
+			all := true
 			for _, w := range uses[u.pi] {
 				if !allowed(w) {
-					return false
+					all = false
+					break
 				}
 			}
-			return true
+			// or the π is a word: where the arm's own fact of the value lies in the signed word, its name there is taken down at
+			// the arm's head (ADR 0234, at E as at ℤ), and its uses are a word's
+			return all || inWord(u.pi) && !PlantDoubleNameKeepsRow
 		}
 		if s == nil || s.Name != "" || s.Via != "" || len(s.Res) != 1 {
 			return false
@@ -406,6 +410,51 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 				}
 			}
 		})
+	}
+	// A NAME OF THE ARM THAT IS A WORD IS THE WORD'S (ADR 0234, at E; joinrow-2026-12-16). ρ of a value is its own fact's, and an
+	// arm's π is a value with its own fact: where that lies in the signed word and a use of the π has no realization in E, the π
+	// is taken down at the arm's head by a read-back, π′ + 0 proven in the word (an operation on E whose result is a word, as
+	// every read-back is, no MDouble), π′ the arm's name kept, typed as its source
+	// (W6), so its guard stays the decision's. Its old name is the word, so every use reads the word as written. E typed every π
+	// as its source and rejected the value for such a use, and the rung, whose need stops at a name taken down (ADR 0234),
+	// never took it: §11's E′ = P ∖ Z failed at its proof's step "were that use's result in Z, the rung's need would demand y",
+	// and a join of −7 and 2⁶⁴ − 2 compared with 9 and then multiplied by 2⁷⁰ had no row (TestRandomGuards' seeds 655399202
+	// and 705492804). With the name taken down here too, the use is a read-back and the step holds again. A π all of whose uses
+	// E realizes stays E's, so no program accepted before changes.
+	if !PlantDoubleNameKeepsRow {
+		var down []*Pi
+		f.Walk(func(r *Region) {
+			for i := range r.Pis {
+				pi := &r.Pis[i]
+				if !cand[is.root(pi.Of)] || !inWord(pi.V) {
+					continue
+				}
+				for _, u := range uses[pi.V] {
+					if !allowed(u) {
+						down = append(down, pi)
+						break
+					}
+				}
+			}
+		})
+		heads := map[*Pi]*Region{}
+		f.Walk(func(r *Region) {
+			for i := range r.Pis {
+				heads[&r.Pis[i]] = r
+			}
+		})
+		for _, pi := range down {
+			r := heads[pi]
+			old, src := pi.V, f.Types[pi.V]
+			nv := f.fresh(src)
+			z := f.fresh("int")
+			pi.V = nv
+			f.Types[old] = "int"
+			r.Stmts = append([]Stmt{
+				{Op: OConst, Lit: intLit(big.NewInt(0)), Res: []V{z}},
+				{Op: OAdd, Mode: MExact, Args: []V{nv, z}, Res: []V{old}},
+			}, r.Stmts...)
+		}
 	}
 	// A QUOTIENT OR REMAINDER BY A WORD reads an intermediate back by the
 	// triple's 2-by-1 division, whose domain is its quotient in the word: typed
@@ -717,6 +766,10 @@ func HasTwoByOne(tg *emit.Target) bool {
 // 2-by-1 division is emulated, so one product of two digits and a few sums cost less than it (reciprocal-2026-12-03). Where it is
 // an instruction (Go's DIVQ, LLVM's), the instruction is faster than the product's dependent chain, and the kernel's division stays.
 func Reciprocal(tg *emit.Target) bool { return tg.DoubleDivide == "emulated" && !PlantDivisionByKernel }
+
+// PlantDoubleNameKeepsRow types every name of a double-word value as its source, as before: a join past both words whose name
+// an arm proves a word, read there by an operation of ℤ, is then left in no row and refused (TestAnArmsNameOfTheDoubleWordIsAWord).
+var PlantDoubleNameKeepsRow bool
 
 // PlantDoubleEscape lets a double-word intermediate reach any use, a table or
 // a result included: TestADoubleWordNeverLeavesItsTerm must see it refused

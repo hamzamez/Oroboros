@@ -1,6 +1,6 @@
 # A region that dies in its own call: the data stack, again
 
-Status: research, 2026-12-16, for hamza's decision. It answers what
+Status: decided, 2026-12-16 (hamza: "I agree to all 4"; the fifth, our numerals on the browser, not now): [ADR 0241](decisions/0241-a-region-that-dies-in-the-call-that-made-it-is-the-frames.md), [0242](decisions/0242-a-loops-numerals-go-round-with-it-on-the-llvm-layer.md), [0243](decisions/0243-a-dead-values-storage-serves-the-next-on-every-target-whose-storage-is-mutable.md); question 3 is the plan's research. It answers what
 [pidigits2-2026-12-16](../gauntlet/results/pidigits2-2026-12-16.md) left as "a design question before it is code": the
 division's temporaries, which die inside it after its last allocation, so nothing in one call reuses them.
 

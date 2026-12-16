@@ -156,8 +156,9 @@ one: what is known is carried through the compiler, and ownership has one set of
 ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go first.
 
 1. The book's compiler faults: two internal messages that reach a program, then refusals that give the wrong reason.
-2. The last step of ownership's rules, Go's, and the storage a loop's round frees taken by the next; the digits of π on
-   windows measured against Go again.
+2. The last step of ownership's rules, Go's (done), and storage by the shape of a lifetime: a call's temporaries in its
+   frame, a loop's numbers going round with it, and a dead value's storage reused on Go and the browser too
+   (*2026-12-16*; the digits of π on windows are 1.27 times Go by hand).
 3. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it.
 4. A refusal that says the values that make its claim false.
 5. A map whose values are integers of any size.

@@ -1,7 +1,7 @@
 # 0100 — A dead region serves a request it fits
 
 Date: 2026-11-10
-Status: Accepted (hamza, 2026-11-10: "go ahead with R1d"). **Amends **The fit amended by [ADR 0107](0107-a-region-is-answered-by-its-capacity-class.md)**: class equality, `class` the capacity, a longer request of the class included.
+Status: Accepted (hamza, 2026-11-10: "go ahead with R1d"). **Its replacement of the data stack reversed for a region that dies in the call that made it by [ADR 0241](0241-a-region-that-dies-in-the-call-that-made-it-is-the-frames.md); its "Why not" on capacity reversed by [ADR 0242](0242-a-loops-numerals-go-round-with-it-on-the-llvm-layer.md); generalized to every target with mutable storage by [ADR 0243](0243-a-dead-values-storage-serves-the-next-on-every-target-whose-storage-is-mutable.md).** **Amends **The fit amended by [ADR 0107](0107-a-region-is-answered-by-its-capacity-class.md)**: class equality, `class` the capacity, a longer request of the class included.
 [ADR 0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md) item 6**: a
 table of run-time length takes a dead region by fit, in place of the data stack. Built with
 [fitreuse-2026-11-10](../../gauntlet/results/fitreuse-2026-11-10.md).

@@ -2,7 +2,7 @@
 
 Date: 2026-12-13
 Status: Accepted (hamza, 2026-12-13: "carry on, follow the algebra where it leads"; 2026-12-07: "as fast as the target written by a good programmer"). Extends
-[ADR 0034](0034-the-rung-above-the-word-is-a-least-fixed-point-on-the-ir.md)'s destination forms on Go, and is ADR 0100's reuse for a host's objects.
+[ADR 0034](0034-the-rung-above-the-word-is-a-least-fixed-point-on-the-ir.md)'s destination forms on Go, and is ADR 0100's reuse for a host's objects. **Extended to the LLVM layer's regions by [ADR 0242](0242-a-loops-numerals-go-round-with-it-on-the-llvm-layer.md).**
 
 ## Context
 

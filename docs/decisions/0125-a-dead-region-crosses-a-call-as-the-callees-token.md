@@ -1,7 +1,7 @@
 # 0125 — A dead region crosses a call as the callee's token
 
 Date: 2026-11-17
-Status: Accepted (hamza, 2026-11-17: "Build both fixes first", on
+Status: Accepted (hamza, 2026-11-17: "Build both fixes first"; **its token the local form of [ADR 0242](0242-a-loops-numerals-go-round-with-it-on-the-llvm-layer.md)'s destination**), on
 [alloc-2026-11-17](../../gauntlet/results/alloc-2026-11-17.md) §3.2's design). Extends
 [ADR 0100](0100-a-dead-region-serves-a-request-it-fits.md) (R1d) and
 [ADR 0107](0107-a-region-is-answered-by-its-capacity-class.md) across the boundary of

@@ -189,6 +189,8 @@ type simplex struct {
 	pdep   []uint64
 	ints   int
 	steps  int
+	// scratch is a pivot's merge, copied into the row it rewrites
+	scratch []cell
 }
 
 type undo struct {
@@ -223,11 +225,17 @@ func (s *simplex) at(r, c int) (rat, bool) {
 	return zero_, false
 }
 
-// plus is x + k·y, without column skip of y.
-func plus(x, y []cell, k rat) []cell {
-	out := make([]cell, 0, len(x)+len(y))
+// substituted is x with its column c replaced by k·y, x_c := y, merged into buf: the pivot's one step on a row. A row is the
+// tableau's alone (row makes it of a fresh slice), so the pivot writes the result into the row's own storage, where
+// the sum of x without c and k·y made two slices a row (linforms-2026-12-16's next).
+func substituted(buf, x, y []cell, c int, k rat) []cell {
+	out := buf[:0]
 	i, j := 0, 0
 	for i < len(x) || j < len(y) {
+		if i < len(x) && x[i].c == c {
+			i++
+			continue
+		}
 		switch {
 		case j >= len(y) || i < len(x) && x[i].c < y[j].c:
 			out = append(out, x[i])
@@ -277,7 +285,8 @@ func (s *simplex) pivot(r, c int) {
 			continue
 		}
 		if k, ok := s.at(q, c); ok {
-			s.rows[q] = plus(without(s.rows[q], c), row, k)
+			s.scratch = substituted(s.scratch, s.rows[q], row, c, k)
+			s.rows[q] = append(s.rows[q][:0], s.scratch...)
 		}
 	}
 }

@@ -123,7 +123,7 @@ The last round carried what is known (ADR 0239: the prover's core, `ir/judge`, t
 no program, and the standing measure is behind on the digits of π. By dependence, a wrong answer first, each with its program:
 
 1. **The book's compiler faults** ([docs/book/README.md](docs/book/README.md), findings 318 to 324): an internal message reaching a program (a store into a table of tables under `-checked`; `==` of tables of tables), then the refusals that give the wrong reason.
-2. **Ownership's step 4 and the reuse inside K(ℕ\*)'s instances**: Go's two passes read the modes; a round's freed storage taken by the next allocation of its size. The digits of π on windows measured again at 6,000 digits ([pidigits](gauntlet/results/pidigits-2026-12-13.md): 2.4 times Go by hand), and profiled.
+2. **The reuse inside K(ℕ\*)'s instances**: a round's freed storage taken by the next allocation of its size, `div` and `mul` given token variants, and a row of one digit as `mul_small`. Go's two passes read the modes ([ownstep4](gauntlet/results/ownstep4-2026-12-16.md)); the digits of π on windows are 1.27 times Go by hand, its allocations some 75 ms of the 116 left ([pidigits2](gauntlet/results/pidigits2-2026-12-16.md)).
 3. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
 4. **A refusal that finds its counterexample**: the quick decision's model is in hand where it finds one ([quicksat](gauntlet/results/quicksat-2026-12-15.md)).
 5. **A map's values of any size**, by Catalan's numbers.
@@ -142,8 +142,8 @@ no program, and the standing measure is behind on the digits of π. By dependenc
 **The standing goal** (hamza) is **the Go standard library, package by package, program first**: a program in the language that needs a package, its algebra, and exactly the declarations it calls, checked. When a package
 hits a wall that needs language work, stop, research it, design it.
 
-**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. It is slower on integers of any size, 1.3 to 2.4 times on the programs
-measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [pidigits](gauntlet/results/pidigits-2026-12-13.md)); what was postponed is in
+**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. It is slower on integers of any size, 1.27 to 1.31 times on the programs
+measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [pidigits2](gauntlet/results/pidigits2-2026-12-16.md)); what was postponed is in
 [kernels-research.md](docs/kernels-research.md) §7.
 
 ### What is measured

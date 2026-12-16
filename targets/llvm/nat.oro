@@ -347,11 +347,19 @@ module big/nat {
         }
     }
     // THE PRODUCT: Karatsuba's where both factors are long and of one size within
-    // a factor of two, Algorithm M otherwise (karatsuba-research.md).
+    // a factor of two, Algorithm M otherwise (karatsuba-research.md). Algorithm M
+    // makes a row for each digit of b, of a's digits: a·b = b·a, and the product's
+    // sign is symmetric, so the shorter factor gives the rows. Given first, a digit
+    // times t's n digits was n rows of one digit each, a third of the digits of π's
+    // multiplying on windows (pidigits2-2026-12-16).
     fn mul(ml, a, b) {
         ma = size(a)
         mb = size(b)
-        if ma >= kt && mb >= kt && ma <= 2 * mb && mb <= 2 * ma { kmul(ml, a, b) } else { mulm(ml, a, b) }
+        case {
+            ma >= kt && mb >= kt && ma <= 2 * mb && mb <= 2 * ma -> kmul(ml, a, b)
+            ma < mb -> mulm(ml, b, a)
+            else -> mulm(ml, a, b)
+        }
     }
 
     // ALGORITHM M: the rows into a zero table of ma + mb digits, then the header.

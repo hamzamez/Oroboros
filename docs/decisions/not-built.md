@@ -74,6 +74,7 @@ and built; what remains is j.md's not-built column.
 | [0031](0031-a-builds-result-is-a-product.md) | Div64's quotient bound as a component fact, which would prove `decimal`'s loop terminates; the law is "built for each producer when a program needs it" | **trigger** |
 | [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md), [0070](0070-a-header-is-the-callers-view-of-a-borrow.md) | a host function that writes two tables, of one buffer or of two (a program's own definition may, 2026-12-12); a segment moved out; a product of codecs; P6's epoch (a view lent until a named call); shared and atomic views; page tables; uninit as a typestate (U1) | Two written: **trigger**. P6: **trigger**, a clipboard reader (hamza, 2026-11-29: a formula on the declarations, ADR 0191 item 3). Shared/atomic: **dependency** on 0081. Page tables: an OS target. U1: **measurement** |
 | [0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md), [0097](0097-a-table-born-full-takes-a-region-with-no-zero-fill.md), [0100](0100-a-dead-region-serves-a-request-it-fits.md) | the rest of R1: frame slots for a nested loop's first iteration, a token across a branch | **trigger** (input-driven programs on windows) or a **measurement** naming one |
+| [0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md) item 6, [0100](0100-a-dead-region-serves-a-request-it-fits.md) | the data stack for a region that dies in the call that made it, outside every loop, on the machine stack below a size C ([frame-research.md](../frame-research.md); about 20 ms of π's 546 on windows, emulated) | **hamza**: a storage class is the memory model's |
 | [0128](0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md) | unions and bit-fields | **trigger** |
 | [0129](0129-a-struct-parameter-is-its-prototype.md) | a struct returned by value (the hidden-pointer return); struct by value on Go, the JVM and JavaScript | **trigger**: one Win32 entry point needs it; no host declaration has one |
 | [0146](0146-a-handle-is-a-host-type-and-a-failed-calls-handle-is-its-niche.md) | GetStdHandle's two sentinels (a two-point niche); pseudo-handles (`HWND_TOPMOST`); the other results' failures (a struct's handle field built by ADR 0164 and swept, optsweep-2026-11-24) | **trigger** |
@@ -380,6 +381,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
   renderings where the ADR has one; trigger printing's P3;
 - **storage, the rest of R1** (ADR 0096, 0097, 0100): frame slots for a nested loop's first iteration, a token across a branch; trigger input-driven
   programs on windows, or a measurement naming one;
+- **the data stack for a region that dies in its own call** (ADR 0096 item 6, frame-research.md): hamza's decision;
 - **a 32-bit scalar on x86-64** (ADR 0127 item 5): built for i686 only; `wc`'s 64-bit lanes
   (files-2026-11-16, 1.43× C's work) are a vector's width (ADR 0085), and a scalar by use, never an
   address, is the measured candidate; trigger a program the gauntlet's JSON does not slow; a second

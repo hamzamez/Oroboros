@@ -1,5 +1,8 @@
 # A loop's token at every node of its round (2026-12-16)
 
+**Reversed the same day** (tokenarm-2026-12-16): the rule lost a cell on a random loop that the run with storage found, at seed
+597402347302. The token reaches only a terminal arm again.
+
 ADR 0242's remaining items 1, 2 and 4 (reuse round a loop on the LLVM layer), first step: R1d (`ir/reuse.go`) handed a loop's
 back-edge token to an allocation in a terminal arm of the round alone. The digits of π make most of a round's numerals before
 its last branch, so those took none and drew a fresh region each round.

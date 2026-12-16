@@ -19,14 +19,18 @@ ll=${2:-gauntlet/windows}
 clang="${LOCALAPPDATA:-}/Programs/LLVM/bin/clang.exe"
 [ -x "$clang" ] || clang=clang
 mkdir -p "$out"
+# CODE PLACED ALIKE (record-2026-12-16): one executable links every program's object, so a change in one moved the others'
+# loops, and the JSON tokenizer measured 18% apart with its own code byte-identical. Every function and branch target is
+# aligned to 64 bytes, on both sides, so a case is timed by its code and not by its neighbours'.
+align=(-mllvm -align-all-functions=6 -mllvm -align-all-nofallthru-blocks=6)
 w() { cygpath -w "$1" 2>/dev/null || echo "$1"; }
 (cd gauntlet/go && go run ./wininputs "$(w "$out")")
 objs=()
 for f in "$ll"/gen_*.ll; do
   o="$out/$(basename "${f%.ll}").obj"
-  "$clang" -O2 -Wno-override-module -c -o "$(w "$o")" "$(w "$f")"
+  "$clang" -O2 -Wno-override-module "${align[@]}" -c -o "$(w "$o")" "$(w "$f")"
   objs+=("$(w "$o")")
 done
-"$clang" -O2 -c -o "$(w "$out/harness.obj")" "$(w gauntlet/windows/gauntlet.c)"
+"$clang" -O2 "${align[@]}" -c -o "$(w "$out/harness.obj")" "$(w gauntlet/windows/gauntlet.c)"
 "$clang" -fuse-ld=lld -o "$(w "$out/bench.exe")" "$(w "$out/harness.obj")" "${objs[@]}" -lkernel32
 "$out/bench.exe" "$(w "$out")" check

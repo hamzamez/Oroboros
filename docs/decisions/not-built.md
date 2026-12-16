@@ -382,6 +382,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 - **storage, the rest of R1** (ADR 0096, 0097, 0100): frame slots for a nested loop's first iteration, a token across a branch; trigger input-driven
   programs on windows, or a measurement naming one;
 - **storage by the shape of a lifetime** (ADR 0241, 0242, 0243, frame-research.md): plan item 2;
+- **the judge believes a false range under a test an arm restates** (record-2026-12-16): a π-name made false in the second `if` of `if a && b` was not denied, the arm found dead by the claim itself (`ir/judge`'s dead-arm reading); owed, reproduced by `TestAFalseRangeIsNotBelieved` pinned to big-subdiv on windows;
 - **a 32-bit scalar on x86-64** (ADR 0127 item 5): built for i686 only; `wc`'s 64-bit lanes
   (files-2026-11-16, 1.43× C's work) are a vector's width (ADR 0085), and a scalar by use, never an
   address, is the measured candidate; trigger a program the gauntlet's JSON does not slow; a second

@@ -190,16 +190,20 @@ module llvm {
     // region's last byte with it, the zero past a table that makes a table of
     // bytes a C string (strings-2026-11-16).
     pub fn store_zero(p ∈ ptr) (ptr) { host stmt "store i8 0, ${p}" }
+    // THE REGION'S RECORD (ADR 0242): the word 8 bytes before a table, its block's first,
+    // written by the allocator's term and read by the release's. `before` is the
+    // block's address from the table's, inside the block by the allocator's layout.
+    pub fn before(p ∈ ptr) (ptr) pure { host expr "getelementptr inbounds i8, ${p}, i64 -8" }
+    pub fn word_at(p ∈ ptr) (0..2^63-1) { host expr "load i64, ${p}, align 8" }
+    pub fn put_word(p ∈ ptr, v ∈ 0..2^63-1) (ptr) { host stmt "store ${v}, ${p}, align 8" }
     // `alloca i8`, b bytes in the frame of the function it is written in, given back when that
     // function returns (ADR 0241): a region whose life is the call's. Its address is the
     // activation's, so it is never a function's result, never stored, and never made in a loop,
     // whose rounds would each take more of the frame; W11's frame rule checks the sites
-    // (ir/frame.go). b is at most os.frame_max() rounded to a line, so a frame stays bounded. ALIGNED TO A CACHE LINE, and
-    // asked in whole lines by lang's terms: the region's lines are its own, as a heap block's are. Sharing a line with the
-    // frame's spilled words, a table's byte stores stalled the loads beside them: the JSON tokenizer's 41-byte slot was 11%
-    // slower than its heap region, and in its own lines 6.7% faster (frames-2026-12-16).
-    pub fn frame(b ∈ 0..2^20+63) (ptr) { host expr "alloca i8, ${b}, align 64" }
+    // (ir/frame.go). b is at most os.frame_max(), so a frame stays bounded. Aligned to 16, as the heap's blocks are: a cache
+    // line's alignment measured no faster once the harness's code was placed alike (record-2026-12-16).
+    pub fn frame(b ∈ 0..2^21) (ptr) { host expr "alloca i8, ${b}, align 16" }
     // `llvm.memset` of zero over the b bytes at p, its value p: a frame's slot of a size the facts fix is zeroed by it, b a
     // constant there, which LLVM writes in place (no library is called for a constant size under "no-builtins").
-    pub fn memzero(p ∈ ptr, b ∈ 0..2^20) (ptr) { host stmt "call void @llvm.memset.p0.i64(${p}, i8 0, ${b}, i1 false)" import "declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)" }
+    pub fn memzero(p ∈ ptr, b ∈ 0..2^21) (ptr) { host stmt "call void @llvm.memset.p0.i64(${p}, i8 0, ${b}, i1 false)" import "declare void @llvm.memset.p0.i64(ptr, i8, i64, i1)" }
 }

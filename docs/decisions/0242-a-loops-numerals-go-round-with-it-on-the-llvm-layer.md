@@ -3,7 +3,7 @@
 Date: 2026-12-16
 Status: Accepted (hamza, 2026-12-16: "I agree to all 4", on [frame-research.md](../frame-research.md) §9's questions 1 to 4). **Extends
 [ADR 0238](0238-a-loops-integers-live-in-objects-that-go-round-with-it.md)** from Go's objects to the LLVM layer's regions, and **reverses
-[ADR 0100](0100-a-dead-region-serves-a-request-it-fits.md)'s "Why not" on recording a region's capacity**.
+[ADR 0100](0100-a-dead-region-serves-a-request-it-fits.md)'s "Why not" on recording a region's capacity**. Item 3 built, the record naming the region's allocator too: the heap's, the pages' or the frame's ([record](../../gauntlet/results/record-2026-12-16.md)).
 
 ## Context
 

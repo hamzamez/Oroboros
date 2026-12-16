@@ -414,7 +414,7 @@ Each has bitten more than once; the instances are in the results named.
   HEAD after a regression, timing among parallel jobs, a stopped run still running, one megamorphic call
   site, a baseline built from `git stash`, a process's age (about 3 s in, any code on this hybrid
   laptop runs about 3× slower, jsontok-2026-11-19), one process's gain measured alone (2.4× alone, none in
-a check that fills the machine, qos-2026-11-23), an old binary on the new tree refusing early (105 against 161 ms, scope-2026-12-09). Time a baseline in a worktree, and compare forms
+a check that fills the machine, qos-2026-11-23), an old binary on the new tree refusing early (105 against 161 ms, scope-2026-12-09), code placed by its neighbours (one harness links every object; the tokenizer 18% apart, byte-identical, record-2026-12-16). Time a baseline in a worktree, and compare forms
   measured in the same window. Make a suspicious result explain
   itself before recording it.
 - **A refusal can hide a wrong answer**, and **a program finds what a construct suite cannot**.

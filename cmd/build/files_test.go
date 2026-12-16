@@ -55,11 +55,13 @@ func TestAFileReadIsReleasedByItsOwnLayout(t *testing.T) {
 	if _, err := build(); err == nil || !strings.Contains(err.Error(), "is asked at 8 bytes an element and given back at 1") {
 		t.Fatalf("the first types kept: %v; want W11 to refuse the two widths", err)
 	}
-	// AND WHAT THE CHECKER REFUSES IS REAL: with the widths unread the process faults.
+	// AND THE RELEASE NO LONGER RESTS ON IT: a block is given back by its record (ADR 0242, record-2026-12-16), so with the
+	// widths unread the file is read, printed and given back. Before the record the process faulted here; W11's refusal above
+	// still guards the allocation's layout, which every access reads.
 	ir.PlantReleaseWidthUnread = true
 	defer func() { ir.PlantReleaseWidthUnread = false }()
-	if _, err := build(); err == nil {
-		t.Fatal("the two widths unread: the program ran; want its release to fault")
+	if out, err := build(); err != nil || out != string(want) {
+		t.Fatalf("the two widths unread: %v, %d bytes back; want the file, its block freed by its record", err, len(out))
 	}
 }
 

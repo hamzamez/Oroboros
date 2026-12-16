@@ -279,7 +279,7 @@ func fixedSlots(tg *emit.Target, f *Func) func(a *Stmt) (int64, bool) {
 			return 0, false
 		}
 		hi := x.hi.big().Int64()
-		if hi < 0 || w < 1 || hi > (c-9)/w {
+		if hi < 0 || w < 1 || hi > (c-17)/w { // the table, its zero byte and its record (ADR 0242)
 			return 0, false
 		}
 		return hi, true

@@ -123,7 +123,6 @@ func TestWindowsHasTables(t *testing.T) {
 	}
 	for _, want := range []string{
 		"alloca i8, i64 ",                   // the frame's slot (ADR 0241): the table dies in f, and its count is below 1000
-		"align 64",                          // in lines of its own
 		"i64 %v0, 4",                        // n·w, the zero byte past the elements, proven inside the word
 		"getelementptr inbounds i8, ptr %",  // the elements, past the length header
 		"getelementptr inbounds i32, ptr %", // each four bytes, i*i being in 0..998001

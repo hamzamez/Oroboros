@@ -14,7 +14,8 @@ import (
 // means the block region(b) answers holds b' bytes, so a dead region serves
 // every request of its class. The witness asks the heap itself: for every
 // b < 2^16, HeapSize(region(b)) is at least the largest request of b's class,
-// and from 2^16 the class is VirtualAlloc's, negative, its pages covering b.
+// and from 2^16 to 2^24, sampled, the class covers b and the heap's block holds
+// the whole class (one allocator, ADR 0244: powers of two to a mebibyte, pages past).
 // It prints the count of sizes for which the law fails.
 const classSrc = "use win/print\n" +
 	"use llvm/os\n" +
@@ -47,12 +48,19 @@ const classSrc = "use win/print\n" +
 	"    }\n" +
 	"}\n" +
 	"\n" +
+	"fn bigsize(b ∈ 65536..16777216) {\n" +
+	"    p = os.region_raw(b)\n" +
+	"    s = heapapi.HeapSize(heapapi.GetProcessHeap(), 0, p)\n" +
+	"    r = os.release(p, b)\n" +
+	"    s\n" +
+	"}\n" +
+	"\n" +
 	"fn pagebad() (Nat) {\n" +
 	"    loop b = 65536, k = 0 {\n" +
 	"        b > 16777216 -> k\n" +
 	"        else -> {\n" +
 	"            c = os.class(b)\n" +
-	"            again(b + 4093, case { c >= 0 -> k + 1; (0 - c) * 4096 < b -> k + 1; else -> k })\n" +
+	"            again(b + 65521, case { c < b -> k + 1; bigsize(b) < c -> k + 1; else -> k })\n" +
 	"        }\n" +
 	"    }\n" +
 	"}\n" +

@@ -142,8 +142,8 @@ no program, and the standing measure is behind on the digits of π. By dependenc
 **The standing goal** (hamza) is **the Go standard library, package by package, program first**: a program in the language that needs a package, its algebra, and exactly the declarations it calls, checked. When a package
 hits a wall that needs language work, stop, research it, design it.
 
-**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. It is slower on integers of any size, 1.27 to 1.31 times on the programs
-measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [pidigits2](gauntlet/results/pidigits2-2026-12-16.md)); what was postponed is in
+**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. It is slower on integers of any size, 1.15 to 1.31 times on the programs
+measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [heapone](gauntlet/results/heapone-2026-12-16.md): π 0.92 times at 1,000 digits, 1.23–1.30 at 6,000, 1.15 at 12,000); what was postponed is in
 [kernels-research.md](docs/kernels-research.md) §7.
 
 ### What is measured

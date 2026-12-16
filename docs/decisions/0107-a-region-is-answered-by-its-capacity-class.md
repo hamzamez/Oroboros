@@ -1,7 +1,7 @@
 # 0107 — A region is answered by its capacity class
 
 Date: 2026-11-12
-Status: Accepted (hamza, 2026-11-12: "go ahead", the next step after ADR 0106, storage for a growing
+Status: Accepted; **its classes one class of the heap's since [ADR 0244](0244-one-allocator-the-heap-by-classes.md)**; (hamza, 2026-11-12: "go ahead", the next step after ADR 0106, storage for a growing
 numeral). **Amends [ADR 0100](0100-a-dead-region-serves-a-request-it-fits.md)**: a dead region serves
 a request of its class, a longer one included, where ADR 0100 required b′ ≤ b.
 

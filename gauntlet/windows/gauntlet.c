@@ -44,11 +44,13 @@ static f64tab *f64new(int64_t n) {
     return t;
 }
 
-// A generated table is released by Σ_OS's rule (targets/windows/os.oro): from
-// 64 KiB VirtualFree, below it HeapFree on the process heap.
+// A generated table is released as the target releases it (targets/llvm/lang.oro): its block begins
+// with the region's record, 8 bytes before the table (ADR 0242), and every block is the process heap's
+// (ADR 0244). Freed at the table's own address, the block was refused (VirtualFree, a leak) and then
+// corrupted the heap (HeapFree, heapone-2026-12-16).
 static void gen_release(void *p, int64_t bytes) {
-    if (bytes >= 65536) VirtualFree(p, 0, MEM_RELEASE);
-    else HeapFree(GetProcessHeap(), 0, p);
+    (void)bytes;
+    if (!HeapFree(GetProcessHeap(), 0, (char *)p - 8)) abort();
 }
 
 // ------------------------------------------------------------------ generated

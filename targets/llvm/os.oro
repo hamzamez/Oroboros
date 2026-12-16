@@ -40,7 +40,7 @@ module llvm/os {
     pub fn release(p ∈ ptr, b ∈ 0..2^63-1) (Bool)
     pub fn zero(p ∈ ptr, b ∈ 0..2^63-1) (Bool) where b <= max_bytes()
     pub fn region_raw(b ∈ 0..2^63-1) (ptr) where b <= max_bytes()
-    pub fn class(b ∈ 0..2^63-1) (-2^63..65536)
+    pub fn class(b ∈ 0..2^63-1) (0..2^63-1)
     pub fn write_err(b ∈ Array(0..255)) (Bool)
     pub fn exit(code ∈ 0..255) (∅)
     pub fn max_len() (0..2^63-1)

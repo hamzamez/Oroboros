@@ -12,32 +12,32 @@ module llvm/os {
     use windows/processthreadsapi
     use windows/winnt
 
-    // A REGION OF b ZEROED BYTES, of kernel32's two allocators, CHOSEN BY SIZE,
-    // measured (llvm-2026-11-02): VirtualAlloc hands out pages the system has
-    // already zeroed, where the heap's HEAP_ZERO_MEMORY (8) clears every byte,
-    // which made the sieve's 200 KB table 10% slower; but it reserves 64 KiB a
-    // call, which small tables in a loop would exhaust. So VirtualAlloc
-    // (MEM_COMMIT | MEM_RESERVE = 12288, PAGE_READWRITE = 4) from 64 KiB, the
-    // process heap below. A null answer is exhaustion, the trap: LLVM may assume
-    // a pointer it loads through is not null.
+    // A REGION OF b ZEROED BYTES, ONE ALLOCATOR (ADR 0244): the process heap, by
+    // its classes, HEAP_ZERO_MEMORY (8) for a region that reads its fill. The heap
+    // takes its largest blocks from VirtualAlloc itself and keeps what it frees; a
+    // region of our own from VirtualAlloc past 64 KiB made every numeral past it a
+    // system call and its page faults (π at 12,000 digits 1.61 times Go by hand, 1.22
+    // on the heap), and the sieve's 200 KB zeroed table it was kept for ran alike on
+    // the heap once the code was placed alike (heapone-2026-12-16). A null answer is
+    // exhaustion, the trap: LLVM may assume a pointer it loads through is not null.
     // THE ADDRESS SPACE, max_bytes and max_len, is each member's (ADR 0122
     // item 3): targets/windows/space.oro, targets/windows32/space.oro.
 
     pub fn region(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
-        p = if b >= 65536 { memoryapi.VirtualAlloc(llvm.null(), b, 12288, 4) } else { heapapi.HeapAlloc(heapapi.GetProcessHeap(), 8, heapclass(b)) }
+        p = heapapi.HeapAlloc(heapapi.GetProcessHeap(), 8, heapclass(b))
         if llvm.is_null(p) { llvm.trap() } else { p }
     }
 
     // THE HEAP'S SIZE CLASSES, segregated fits (Knowlton 1965; Wilson et al.
-    // 1995): a heap request of b bytes takes c(b) = 2^⌈log₂ b⌉, at least 64. c is
-    // monotone and idempotent, so a block freed at class c serves every later
-    // request of class c from the heap's own free list, and internal
-    // fragmentation is below 2×. A numeral one digit longer than the one just
-    // freed is the same class, where an exact size never fits (measured cold:
-    // the growing product's allocations 66–81 ms exact, 19 ms by class). c is a
-    // case on b's thresholds, so its range is the decision's, the join of its
-    // arms' constants.
-    pub fn heapclass(b ∈ 0..65535) (64..65536) {
+    // 1995): a request of b bytes takes c(b) = 2^⌈log₂ b⌉, at least 64, up to a
+    // mebibyte, and past it its pages, ⌈b/4096⌉·4096, so a huge table wastes a page
+    // and not half itself. c is monotone and idempotent, so a block freed at class c
+    // serves every later request of class c from the heap's own free list. A
+    // numeral one digit longer than the one just freed is the same class, where an
+    // exact size never fits (measured cold: the growing product's allocations 66–81
+    // ms exact, 19 ms by class). ⌈b/4096⌉ is ⌊(b − 1)/4096⌋ + 1, written so that no
+    // step leaves the word.
+    pub fn heapclass(b ∈ 0..2^48) (64..2^48+4096) {
         case {
             b <= 64 -> 64
             b <= 128 -> 128
@@ -49,35 +49,33 @@ module llvm/os {
             b <= 8192 -> 8192
             b <= 16384 -> 16384
             b <= 32768 -> 32768
-            else -> 65536
+            b <= 65536 -> 65536
+            b <= 131072 -> 131072
+            b <= 262144 -> 262144
+            b <= 524288 -> 524288
+            b <= 1048576 -> 1048576
+            else -> (llvm.udiv_nat(b - 1, 4096) + 1) * 4096
         }
     }
 
-    // A REGION GIVEN BACK, by the rule `region` chose its allocator by, the size
-    // alone: VirtualFree with MEM_RELEASE (32768) and size 0 from 64 KiB, which
-    // releases the whole reservation, HeapFree on the process heap below. So
-    // release ∘ region is the identity on the heap (ADR 0096).
+    // A REGION GIVEN BACK to the heap, whatever its class: HeapFree frees a whole
+    // block. So release ∘ region is the identity on the heap (ADR 0096).
     pub fn release(p ∈ ptr, b ∈ 0..2^63-1) (Bool) {
-        r = if b >= 65536 { memoryapi.VirtualFree(p, 0, 32768) } else { heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p) }
+        r = heapapi.HeapFree(heapapi.GetProcessHeap(), 0, p)
         r != 0
     }
 
-    // A REGION OF ANY CONTENTS, by `region`'s rule: VirtualAlloc's pages from
-    // 64 KiB (zero anyway), the heap without HEAP_ZERO_MEMORY below, so
+    // A REGION OF ANY CONTENTS, by `region`'s rule without HEAP_ZERO_MEMORY, so
     // release ∘ region_raw is the identity on the heap too.
     pub fn region_raw(b ∈ 0..2^63-1) (ptr) where b <= max_bytes() {
-        p = if b >= 65536 { memoryapi.VirtualAlloc(llvm.null(), b, 12288, 4) } else { heapapi.HeapAlloc(heapapi.GetProcessHeap(), 0, heapclass(b)) }
+        p = heapapi.HeapAlloc(heapapi.GetProcessHeap(), 0, heapclass(b))
         if llvm.is_null(p) { llvm.trap() } else { p }
     }
 
-    // THE CAPACITY CLASS, the kernel of the block a request is answered with:
-    // the heap's c(b), a power of two from 64, and VirtualAlloc's committed
-    // pages, ⌈b/4096⌉, negated so that the two allocators' classes are
-    // disjoint. Equal classes are one allocator and one capacity, at least
-    // either request; HeapFree and VirtualFree with MEM_RELEASE free a whole
-    // block whatever its size, so either request gives it back. ⌈b/4096⌉ is
-    // ⌊(b − 1)/4096⌋ + 1, written so that no step leaves the word.
-    pub fn class(b ∈ 0..2^63-1) (-2^63..65536) { if b >= 65536 { -1 - llvm.udiv_nat(b - 1, 4096) } else { heapclass(b) } }
+    // THE CAPACITY CLASS, the bytes of the block a request is answered with: equal
+    // classes are one capacity, at least either request, and HeapFree frees a whole
+    // block whatever its size, so either request gives it back.
+    pub fn class(b ∈ 0..2^63-1) (0..2^63-1) { if b <= max_bytes() { heapclass(b) } else { b } }
 
     // A DEAD REGION MADE FRESH: its b bytes zero, as `region` answers them.
     pub fn zero(p ∈ ptr, b ∈ 0..2^63-1) (Bool) where b <= max_bytes() {

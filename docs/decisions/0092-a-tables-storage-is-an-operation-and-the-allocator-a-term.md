@@ -1,7 +1,7 @@
 # 0092 — A table's storage is an operation of the IR, and the allocator a term over the host's
 
 Date: 2026-11-04
-Status: Accepted (hamza, 2026-11-04, asking why `lang.alloc` was "still a full program in a string,
+Status: Accepted; **its term's 2¹⁶ threshold to VirtualAlloc removed by [ADR 0244](0244-one-allocator-the-heap-by-classes.md)**; (hamza, 2026-11-04, asking why `lang.alloc` was "still a full program in a string,
 and not calling and using llvm instructions"). Built with
 [cstring-2026-11-04](../../gauntlet/results/cstring-2026-11-04.md). Amends ADR 0089's one exception.
 

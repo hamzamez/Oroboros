@@ -18,7 +18,7 @@ func verifiedOn(t *testing.T, src string) error {
 }
 
 // THE UNSIGNED WORD IS CHOSEN ON ι's IMAGE TOO (ADR 0126). On windows a table's
-// storage is `region`'s term over HeapAlloc and VirtualAlloc, substituted after
+// storage is `region`'s term over HeapAlloc, substituted after
 // the decision, and their byte count is a SIZE_T, 0..2^64-1 on LLP64: the
 // unsigned word. A count computed in the word flows into it, so the substituted
 // call needs its conversion, u64-of, as every flow into the other realization
@@ -33,10 +33,10 @@ func TestTheWordsAreChosenOnTheRealizationsImage(t *testing.T) {
 	if _, err := callsOn(t, factLoopSrc); err != nil {
 		t.Fatalf("the factorial loop, its digits the unsigned word: %v", err)
 	}
-	// on the compiler that ships, the factorial loop's numerals are what reach the allocators through ι's image (its
-	// table of computed length no longer does): the fault refuses it there
+	// the sieve's tables reach HeapAlloc's SIZE_T through ι's image, a class of the count's (ADR 0244): the fault refuses it
+	// there, one of 46 programs of the corpus it refuses on windows (heapone-2026-12-16)
 	PlantNoWordsOnImage = true
-	err := verifiedOn(t, factLoopSrc)
+	_, err := compiledAt(t, "windows", "../examples/table/sieve-win.oro")
 	PlantNoWordsOnImage = false
 	if err == nil || !strings.Contains(err.Error(), "W5") || !strings.Contains(err.Error(), "Alloc") {
 		t.Errorf("with the words chosen before ι only: want W5 at an allocator's SIZE_T, got %v", err)

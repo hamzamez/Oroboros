@@ -236,10 +236,7 @@ module lang {
     fn holds(t ∈ ptr) (0..2^63-1) {
         r = llvm.word_at(llvm.before(t))
         b = llvm.udiv_nat(r, 4)
-        if r - b * 4 == 2 { b } else {
-            c = os.class(b)
-            if c < 0 { (0 - c) * 4096 } else { c }
-        }
+        if r - b * 4 == 2 { b } else { os.class(b) }
     }
 
     // ---- RELEASE (ADR 0096, 0242): a table's storage given back at its death, the

@@ -55,6 +55,9 @@ func (a Z) Sign() int {
 // coefficientsEnd is the bits of the largest coefficient computed: a term past it is an overflow, "unknown" and never an answer.
 const coefficientsEnd = 1 << 12
 
+// CoefficientsEnd is coefficientsEnd, for a caller that leaves out a lemma it could not write (ir/prove.go's envelope).
+const CoefficientsEnd = coefficientsEnd
+
 func zbig(b *big.Int) Z {
 	if PlantCoefficientWord {
 		panic(errOverflow)

@@ -842,6 +842,19 @@ func (x *prover) envelope(l, a, b presburger.Lin) []*presburger.Formula {
 	if !ok || !ok2 || PlantProductUnbounded {
 		return nil
 	}
+	// AN ENVELOPE THE PROCEDURES CANNOT WRITE IS NO FACT (squares-2026-12-16): its corners are products of the factors' ends, and
+	// past the procedures' integers (presburger.CoefficientsEnd) the whole question was an overflow, "unknown", for one lemma's
+	// sake. b1 below 10^630 made b1·b2·(b1·b2)'s corners 8,000 bits, and `%` by it + 3, nonzero as a square, was refused
+	// (TestALoopsIntegersGoRound). The product keeps every other fact. PlantEnvelopeAnySize.
+	if !PlantEnvelopeAnySize {
+		for _, e := range []*big.Int{al, ah} {
+			for _, f := range []*big.Int{bl, bh} {
+				if e.BitLen()+f.BitLen() >= presburger.CoefficientsEnd {
+					return nil
+				}
+			}
+		}
+	}
 	box := x.boxOf(a, b)
 	var out []*presburger.Formula
 	corner := func(A, B *big.Int, up, right int64) { // up and right are 1 where the end is the lower one
@@ -875,6 +888,10 @@ func (x *prover) envelope(l, a, b presburger.Lin) []*presburger.Formula {
 	corner(ah, bh, -1, -1)
 	return out
 }
+
+// PlantEnvelopeAnySize writes a product's envelope whatever its size, as before: one past the procedures' integers makes the
+// question an overflow (TestAnEnvelopePastTheProceduresIsNoFact).
+var PlantEnvelopeAnySize bool
 
 // ends are the ends of a linear term, by the intervals of the values it is of; not ok where one has none.
 func (x *prover) ends(t presburger.Lin) (lo, hi *big.Int, ok bool) {

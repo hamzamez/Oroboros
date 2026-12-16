@@ -2,9 +2,13 @@
 
 Status: research, 2026-12-16, for hamza's decision. It answers what
 [pidigits2-2026-12-16](../gauntlet/results/pidigits2-2026-12-16.md) left as "a design question before it is code": the
-division's temporaries, which die inside it after its last allocation, so nothing in one call reuses them. It
-reopens the part of [ADR 0096](decisions/0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md)
-item 6 that [ADR 0100](decisions/0100-a-dead-region-serves-a-request-it-fits.md) replaced without rejecting it.
+division's temporaries, which die inside it after its last allocation, so nothing in one call reuses them.
+
+**It is not new.** [integers-research.md](integers-research.md) §5.7 took it from Goose (van Oortmerssen), whose
+default it is: every value of run-time size on a data stack, popped at its scope's exit. [ADR 0096](decisions/0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md)
+item 6 decided it, and [ADR 0100](decisions/0100-a-dead-region-serves-a-request-it-fits.md) replaced it the next day
+(hamza, 2026-11-10). The first draft of this note derived it again without citing §5.7; §2 says what has changed
+since, and why the question returns.
 
 ## 1. The question
 
@@ -23,7 +27,26 @@ these regions is allocated and released once. The next call allocates the same r
 Three answers were named: several tokens a call; the temporaries handed back to the caller; and, unnamed until
 now, the stack.
 
-## 2. The algebra
+## 2. What was decided, and what changed
+
+§5.7 kept three of Goose's rules: storage chosen by size class; a table of run-time length that dies inside the IR
+region that made it on a data stack, popped at the region's exit; and construction in place at a join. It refused
+Goose's specialization per destination because "β inlines every call of the program into its entry point
+(ADR 0071), so every value's destination is already in the one function the IR sees". ADR 0100 then replaced the
+data stack with a token by fit. Its reason was the loops K(ℕ\*) had just made common, whose carried values
+interleave and are not LIFO.
+
+**The premise changed the same day.** [ADR 0101](decisions/0101-a-library-instance-is-a-function-of-the-program.md)
+made a library instance a function of the program, called, not inlined. Since then a K(ℕ\*) operation's
+temporaries die inside a call, and a call is a boundary that §5.7's argument assumed away. Two things follow:
+- ADR 0100's token answers the loops but not the call. Every call of `div` allocates its temporaries afresh.
+- §5.7's reason for refusing Goose's destination passing through calls, that there are no calls, is no longer
+  true. Destination passing would also let a caller give the quotient its storage; ADR 0125's token is half of it.
+
+So the question is a reversal of hamza's 2026-11-10 decision for one family, the regions that die in the call
+that made them, and it needs a new ADR. This note gives the algebra and the measurement that would ground it.
+
+## 3. The algebra
 
 **The lifetimes.** Write each region's life as an interval of the run, [allocated, released]. ADR 0100's
 equation reuses a dead region for the next request of its class:
@@ -72,7 +95,7 @@ popped by `defer stk.restore(stk.save())` in each function that pushes. `natdiv.
 normalized copy and its q̂·v on that stack, and marks and restores it inside its loop wherever a value dies in
 its iteration. Go by hand gets this for free.
 
-## 3. The designs
+## 4. The designs
 
 | | reaches the callee's own temporaries | changes signatures | state | built on |
 |---|---|---|---|---|
@@ -80,6 +103,7 @@ its iteration. Go by hand gets this for free.
 | (b) temporaries handed back, then (a) | yes, through every caller's loop | each instance's, and its callers' loop state | none | ADR 0125 read backwards |
 | (c) the machine stack, a dynamic `alloca` | yes | none | none | W11, Σ_OS's `class` |
 | (d) a data stack in the program | yes | none | one top pointer | W11, Σ_OS |
+| (e) Goose's construction in place through calls | the results too | each instance's, by destination | none | ADR 0125, completed |
 
 - **(a)** hands a callee more of its caller's dead regions. The division's temporaries die inside the division,
   and the caller never holds them, so (a) alone does not reach them.
@@ -100,9 +124,15 @@ its iteration. Go by hand gets this for free.
   restored at return. It holds any size up to the reserve. But it is state the decision does not see: a global
   that becomes per-thread when concurrency comes, and ADR 0125's "Why not" refused a free list in Σ_OS's
   allocator for being hidden. Here the pushes and pops would be the program's, placed and checked as W11 checks
-  releases, so the objection does not hold as stated; the state remains.
+  releases, so the objection does not hold as stated; the state remains. It is Goose's own form, and
+  ADR 0096 item 6's.
+- **(e)** is Goose §4.3 and §7.3, and Shaikhha et al.'s destination passing (FHPC 2017): the caller allocates the
+  result's storage in its own frame or stack, from a bound of the result's size, and the callee builds into it.
+  That would bring the quotient and the products into the family too. It is a larger change: each instance
+  needs a size bound for its result, stated and proven, and its body is specialized by destination. It
+  belongs after (c) or (d), once the frame exists for the callee's own temporaries.
 
-## 4. Measured
+## 5. Measured
 
 An emulation, `build -keep`'s LLVM text for `examples/big/pidigits.oro` at 6,000 digits, at `rewrite`'s d33820c3:
 - in `@nat.div` alone, every `HeapAlloc` became a frame or arena allocation;
@@ -129,9 +159,9 @@ So the stack would take the digits of π from 1.27 to about 1.23 times Go by han
 and `mul` (pidigits2, about 13 ms) reach the regions that do leave, the quotients and products, and do not
 overlap with it.
 
-## 5. Recommendation
+## 6. Recommendation
 
-**Restore ADR 0096 item 6's data stack for the family §2 defines**, on the machine stack, design (c):
+**Restore ADR 0096 item 6's data stack for the family §3 defines**, on the machine stack, design (c):
 - a region allocated outside every loop of the function that made it, owned by it and released in it, takes the
   frame when its size is at most C, and the heap above;
 - the release at its death chooses by the same test;
@@ -163,15 +193,19 @@ normalizes or copies before it computes, `div` among them; `kmul` and `ksqr` cop
 is to be measured. In the order of the plan it comes
 after the token variants of `div` and `mul`, which need no decision, and after a row of one digit as
 `mul_small`. Time limit: two days to build it with its planted faults. If the built form does not reproduce
-§4's 20 ms on π, it is not kept.
+§5's 20 ms on π, it is not kept.
 
-## 6. For hamza
+## 7. For hamza
 
-1. Restore the data stack for regions that die in the call that made them, as §5 states? A new storage class is
-   a change to the memory model, which CLAUDE.md sends back to hamza.
-2. If so, the machine stack, design (c), rather than a stack the program keeps, design (d)?
+1. Reverse ADR 0100's replacement for the regions that die in the call that made them, restoring ADR 0096 item
+   6's data stack for them, as §6 states? A new ADR, since it reverses hamza's 2026-11-10 decision for this
+   family; the storage class is the memory model's.
+2. If so, the machine stack, design (c), or Goose's and ADR 0096's own form, a data stack the program keeps,
+   design (d)?
+3. Is Goose's destination passing through calls, design (e), which §5.7 refused on a premise ADR 0101 ended,
+   to be researched next?
 
-## 7. Not here
+## 8. Not here
 
 - **Marks inside a loop** (`natdiv.go`'s `mark := stk.save()`): a value that dies in its own iteration is
   already reused by R1b and R1d.

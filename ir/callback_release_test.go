@@ -11,9 +11,6 @@ import "testing"
 // witness is the order itself, not a run. The table is a buffer's, made once where it is written: a literal with a value
 // known at run time the evaluator builds again at each read, inside the λ (owed, ADR 0071; viagen-2026-12-06).
 func TestATableACallbackReadsLivesToItsCall(t *testing.T) {
-	// where the heap's release falls is the question: the frame's regions are the return's (ADR 0241)
-	PlantNoFrames = true
-	defer func() { PlantNoFrames = false }()
 	const src = `use win/print
 use windows/winuser
 use windows/errhandlingapi

@@ -1,7 +1,7 @@
 # 0241 — A region that dies in the call that made it is the frame's
 
 Date: 2026-12-16
-Status: Accepted (hamza, 2026-12-16: "I agree to all 4", on [frame-research.md](../frame-research.md) §9's questions 1 to 4). **Amends
+Status: **Reversed by [ADR 0245](0245-one-allocator-subsumes-the-frame-and-the-record.md)**: one allocator's free list is the stack this asked for. Accepted (hamza, 2026-12-16: "I agree to all 4", on [frame-research.md](../frame-research.md) §9's questions 1 to 4). **Amends
 [ADR 0096](0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md) item 6**, its data stack restored for one family, and **reverses
 [ADR 0100](0100-a-dead-region-serves-a-request-it-fits.md)'s replacement of it for that family**: a loop's carried value still takes a dead region by fit.
 

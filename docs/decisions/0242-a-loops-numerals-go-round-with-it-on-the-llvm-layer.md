@@ -1,7 +1,7 @@
 # 0242 — A loop's numerals go round with it on the LLVM layer, and a region records its capacity
 
 Date: 2026-12-16
-Status: Accepted (hamza, 2026-12-16: "I agree to all 4", on [frame-research.md](../frame-research.md) §9's questions 1 to 4). **Extends
+Status: **Item 3 reversed by [ADR 0245](0245-one-allocator-subsumes-the-frame-and-the-record.md)**; items 1, 2 and 4 wait for a program that measures a need. Accepted (hamza, 2026-12-16: "I agree to all 4", on [frame-research.md](../frame-research.md) §9's questions 1 to 4). **Extends
 [ADR 0238](0238-a-loops-integers-live-in-objects-that-go-round-with-it.md)** from Go's objects to the LLVM layer's regions, and **reverses
 [ADR 0100](0100-a-dead-region-serves-a-request-it-fits.md)'s "Why not" on recording a region's capacity**. Item 3 built, the record naming the region's allocator too: the heap's, the pages' or the frame's ([record](../../gauntlet/results/record-2026-12-16.md)).
 

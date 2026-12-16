@@ -44,13 +44,11 @@ static f64tab *f64new(int64_t n) {
     return t;
 }
 
-// A generated table is released as the target releases it (targets/llvm/lang.oro): its block begins
-// with the region's record, 8 bytes before the table (ADR 0242), and every block is the process heap's
-// (ADR 0244). Freed at the table's own address, the block was refused (VirtualFree, a leak) and then
-// corrupted the heap (HeapFree, heapone-2026-12-16).
+// A generated table is released as the target releases it (targets/llvm/lang.oro): every block is the
+// process heap's, given back whole by its address (ADR 0244).
 static void gen_release(void *p, int64_t bytes) {
     (void)bytes;
-    if (!HeapFree(GetProcessHeap(), 0, (char *)p - 8)) abort();
+    if (!HeapFree(GetProcessHeap(), 0, p)) abort();
 }
 
 // ------------------------------------------------------------------ generated

@@ -38,12 +38,12 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 	}{
 		{"../targets/windows", importModule64, []ImportDef{
 			{DLL: "kernel32", Exports: []string{"ExitProcess", "GetStdHandle"}},
-			{DLL: "ntdll", Exports: []string{"__chkstk", "_fltused", "memset"}},
+			{DLL: "ntdll", Exports: []string{"__chkstk", "_fltused"}},
 			{DLL: "user32", Exports: []string{"AppendMenuA"}}},
 			`"!DLLTOOL!" -m i386:x86-64 -d kernel32.def -l kernel32.lib || exit /b 1`},
 		{"../targets/windows32", importModule32, []ImportDef{
 			{DLL: "kernel32", Exports: []string{"ExitProcess@4", "GetStdHandle@4"}},
-			{DLL: "ntdll", Exports: []string{"_chkstk", "_fltused", "memset"}},
+			{DLL: "ntdll", Exports: []string{"_chkstk", "_fltused"}},
 			{DLL: "user32", Exports: []string{"AppendMenuA@16", "PtInRect@12"}}},
 			`"!DLLTOOL!" -m i386 -k -d user32.def -l user32.lib || exit /b 1`},
 	} {
@@ -58,7 +58,7 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 		if got, want := fmt.Sprint(defs), fmt.Sprint(c.want); got != want {
 			t.Errorf("%s: defs %s, want %s", c.dir, got, want)
 		}
-		got, err := buildScript(tg.Triple, defs, tg.Runtime != "", 0)
+		got, err := buildScript(tg.Triple, defs, tg.Runtime != "")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -73,7 +73,7 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 				t.Errorf("%s: the script reads %q:\n%s", c.dir, w, got)
 			}
 		}
-		if again, _ := buildScript(tg.Triple, defs, tg.Runtime != "", 0); again != got {
+		if again, _ := buildScript(tg.Triple, defs, tg.Runtime != ""); again != got {
 			t.Errorf("%s: two calls with the same input built different scripts", c.dir)
 		}
 	}
@@ -85,7 +85,7 @@ func TestAnImportLibraryIsAFunctionOfTheProgram(t *testing.T) {
 		!strings.Contains(err.Error(), "ADR 0169") {
 		t.Errorf("a symbol no declaration names was given a DLL: %v", err)
 	}
-	if _, err := buildScript("riscv64-unknown-windows", nil, false, 0); err == nil || !strings.Contains(err.Error(), "ADR 0169") {
+	if _, err := buildScript("riscv64-unknown-windows", nil, false); err == nil || !strings.Contains(err.Error(), "ADR 0169") {
 		t.Errorf("a triple with no known machine was built: %v", err)
 	}
 }

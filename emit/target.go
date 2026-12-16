@@ -4920,7 +4920,7 @@ func (tg *Target) WriteProgram(dir, code, entry string) error {
 				return err
 			}
 		}
-		script, err := buildScript(tg.Triple, defs, runtime, tg.frameReserve(code))
+		script, err := buildScript(tg.Triple, defs, runtime)
 		if err != nil {
 			return fmt.Errorf("target %s: %w", tg.Name, err)
 		}
@@ -4944,7 +4944,7 @@ if not exist "!LLD!" set "LLD=lld-link"
 set "DLLTOOL=!LLVM!\llvm-dlltool.exe"
 if not exist "!DLLTOOL!" set "DLLTOOL=llvm-dlltool"
 "!CLANG!" --target={{TRIPLE}} -O2 -Wno-override-module -c -o main.obj main.ll || exit /b 1
-{{RUNTIME}}{{IMPLIBS}}"!LLD!" -nologo -subsystem:console -entry:main{{STACK}} -manifest:embed -manifestinput:main.manifest main.obj {{OBJS}}{{LIBS}} -out:main.exe || exit /b 1
+{{RUNTIME}}{{IMPLIBS}}"!LLD!" -nologo -subsystem:console -entry:main -manifest:embed -manifestinput:main.manifest main.obj {{OBJS}}{{LIBS}} -out:main.exe || exit /b 1
 `
 
 // Manifest declares UTF-8 the process's code page (llvm.md §2): Win32's `A`
@@ -4971,7 +4971,7 @@ const Manifest = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 // own (the warning -Wno-override-module silences; triple-research §2 item 1).
 //
 // A RUNTIME (ADR 0123) is compiled by the same clang and linked first.
-func buildScript(triple string, defs []ImportDef, runtime bool, stack int64) (string, error) {
+func buildScript(triple string, defs []ImportDef, runtime bool) (string, error) {
 	if triple == "" {
 		triple = "x86_64-pc-windows-msvc"
 	}
@@ -4998,45 +4998,7 @@ func buildScript(triple string, defs []ImportDef, runtime bool, stack int64) (st
 	s = strings.Replace(s, "{{RUNTIME}}", rt, 1)
 	s = strings.Replace(s, "{{IMPLIBS}}", imp.String(), 1)
 	s = strings.Replace(s, "{{OBJS}}", objs, 1)
-	st := ""
-	if stack > 0 {
-		st = fmt.Sprintf(" -stack:%d", stack)
-	}
-	s = strings.Replace(s, "{{STACK}}", st, 1)
 	return strings.ReplaceAll(s, "{{TRIPLE}}", triple), nil
-}
-
-// THE STACK THE FRAMES NEED (ADR 0241): a region that dies in the call that made it is an `alloca` of at most
-// os.frame_max() bytes, one for each such site, and no site is in a loop. The language has no recursion (ADR 0014), so
-// the call graph is acyclic and the heaviest path through it holds at most every site of the module once: the sum is a
-// bound, read off the module as its import libraries are (ADR 0169). The reserve is the system's megabyte and that
-// bound, in address space only, committed as the frames reach it. 0 where the module has no such site.
-func (tg *Target) frameReserve(code string) int64 {
-	sites := int64(strings.Count(code, "= alloca i8, i64 %"))
-	c, ok := tg.ConstantDef("llvm/os", "frame-max")
-	if sites == 0 || !ok {
-		return 0
-	}
-	const page = 65536
-	need := sites * (c + 16) // each alloca aligned to 16
-	return (1<<20 + need + page - 1) / page * page
-}
-
-// ConstantDef is the integer a target's definition of no parameters answers, `fn frame_max() (…) { 65535 }`, by its name in the IR (`frame-max`).
-func (tg *Target) ConstantDef(module, name string) (int64, bool) {
-	for _, f := range tg.Defs[module] {
-		if f.Kind != "def" || f.Name != name || f.Term == nil {
-			continue
-		}
-		t := f.Term
-		if t.Kind == core.KFn && len(t.Params) == 0 && len(t.Kids) == 1 {
-			t = t.Kids[0]
-		}
-		if t.Kind == core.KInt {
-			return t.Int, true
-		}
-	}
-	return 0, false
 }
 
 // DlltoolMachine is llvm-dlltool's name for a triple's ISA, and whether its
@@ -5699,7 +5661,7 @@ func (tg *Target) StatedOp(name string) (string, bool) {
 // target does not have, or a name the language does not have.
 func (tg *Target) checkRealized() error {
 	// `!=` is ≠ = ¬ ∘ =, the one relation derived from a language operation a host declares as its own (ADR 0224)
-	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "release-numeral": true, "map-grow": true, "maps-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "alloc-frame": true, "alloc-frame-raw": true, "release-frame": true, "alloc-frame-fixed": true, "alloc-frame-fixed-raw": true, "release-frame-fixed": true, "decimal": true,
+	known := map[string]bool{"=": true, "!=": true, "string-of": true, "concat": true, "nulfree": true, "ascii": true, "utf8-valid": true, "utf8-decode": true, "utf8-encode": true, "abandon": true, "alloc": true, "release": true, "release-keys": true, "release-strings": true, "release-numeral": true, "map-grow": true, "maps-grow": true, "reuse": true, "discard": true, "alloc-raw": true, "reuse-raw": true, "reuse-fit": true, "reuse-fit-raw": true, "decimal": true,
 		// Δ at each sort whose equality a host computes or a target defines (ADR 0186, 0226)
 		"eq-bool": true, "eq-string": true, "eq-table": true, "eq-map": true,
 		// the map's operations, realized as terms over the table of its cells (ADR 0120)

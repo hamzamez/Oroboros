@@ -33,9 +33,6 @@ export fn f(n ∈ 0..100) (Int) {
 // (PlantFieldReadTwice) the second read would own a storage the first still
 // reads, its release freeing what the first reads after.
 func TestATableFieldsCopyIsReleased(t *testing.T) {
-	// the heap's releases are counted: the frame's regions are the return's (ADR 0241)
-	PlantNoFrames = true
-	defer func() { PlantNoFrames = false }()
 	frees, err := releaseEntry(t, menuSrc)
 	if err != nil {
 		t.Fatal(err)

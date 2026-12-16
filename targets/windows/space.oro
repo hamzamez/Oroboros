@@ -5,6 +5,4 @@
 module llvm/os {
     pub fn max_bytes() (0..2^63-1) { 140737488355328 }
     pub fn max_len() (0..2^63-1) { 140737488355319 }
-    // below the heap's own boundary, 64 KiB, so a frame's region is never one VirtualAlloc would have answered
-    pub fn frame_max() (0..2^20) { 65535 }
 }

@@ -142,9 +142,6 @@ const nestedBuildSrc = "export fn f(n ∈ 0..100) (Int) {\n" +
 // PLANTED FAULT releases every build's storage, the node table's too, which is
 // frozen into the outer build's value and read after: W11 refuses it.
 func TestABuildsBufferNotFrozenOutIsReleased(t *testing.T) {
-	// the heap's releases are counted: the frame's regions are the return's (ADR 0241)
-	PlantNoFrames = true
-	defer func() { PlantNoFrames = false }()
 	for _, c := range []struct{ name, src string }{{"an integer scope", deadBuildSrc}, {"a stack inside a node table's build", nestedBuildSrc}} {
 		allocs, frees, err := releaseCounts(t, c.src)
 		if err != nil {

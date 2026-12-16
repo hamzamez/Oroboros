@@ -107,9 +107,7 @@ func TestAllocEmitsAFillLoop(t *testing.T) {
 //
 // A table here is ONE POINTER whose first eight bytes hold the length, elements
 // from offset 8 (docs/spec/llvm.md §4): one value, so a table is a value. The
-// header is a constant offset, folded into the address. A table that dies in the call that made it, of a count the
-// facts bound, is a slot of the frame (ADR 0241); the heap's allocator is in TestATablesStorageIsItsLayout and the
-// release tests.
+// header is a constant offset, folded into the address.
 func TestWindowsHasTables(t *testing.T) {
 	code, err := genOn(t, "windows", `export fn f(n ∈ Int) (Int) where 0 < n && n < 1000 {
     v = alloc(array { i * i : i ∈ 0..n-1 })
@@ -122,8 +120,8 @@ func TestWindowsHasTables(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"alloca i8, i64 ",                   // the frame's slot (ADR 0241): the table dies in f, and its count is below 1000
-		"i64 %v0, 4",                        // n·w, the zero byte past the elements, proven inside the word
+		"call ptr @HeapAlloc(",              // the allocator's term (ADR 0092), inlined: the heap's, one allocator (ADR 0244)
+		"i64 %v0, 4",                        // n·w, proven inside the word by the term's guard
 		"getelementptr inbounds i8, ptr %",  // the elements, past the length header
 		"getelementptr inbounds i32, ptr %", // each four bytes, i*i being in 0..998001
 	} {

@@ -221,35 +221,12 @@ module lang {
     // n ≤ ⌊(2⁶³ − 9)/16⌋, allocate's own bound, so n·w + 9 is in the word
     pub fn bytes(n ∈ 0..576460752303423487, w ∈ 1..16) (Nat) { n * w + 9 }
 
-    // ---- THE REGION'S RECORD (ADR 0242): the word before a table holds the request
-    // its block was made for, b, and its allocator, 4b + a: a = 2 the frame's, 0 the
-    // OS layer's, which chose its allocator by b and gives it back by b. A release
-    // frees the block by the request that made it, never by the table's length now,
-    // which a reuse may have shortened; a token fits wherever the table it would hold
-    // needs no more than the block holds. A table of static data has no record and no
-    // release (W11 owns no global).
-    fn record(q ∈ ptr, b ∈ 0..2^47+64, a ∈ 0..3) (ptr) {
-        z = llvm.put_word(q, b * 4 + a)
-        llvm.offset(q, 8)
-    }
-    // the bytes the block behind t holds: the frame's its request, the OS layer's its class's
-    fn holds(t ∈ ptr) (0..2^63-1) {
-        r = llvm.word_at(llvm.before(t))
-        b = llvm.udiv_nat(r, 4)
-        if r - b * 4 == 2 { b } else { os.class(b) }
-    }
-
-    // ---- RELEASE (ADR 0096, 0242): a table's storage given back at its death, the
-    // inverse of `allocate`, by the block's record: the frame's is the return's, the
-    // OS layer's given back by the request that made it. n and w are the table's,
-    // kept so that W11 and W12 read one form. ir.Release places the call.
-    pub fn release(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) {
-        r = llvm.word_at(llvm.before(t))
-        b = llvm.udiv_nat(r, 4)
-        // a release the OS layer refuses is a record that is not its block's: the run stops there (fail-stop), where a
-        // refused HeapFree or VirtualFree had been a silent leak, or, VirtualFree given a heap's block, a fault far away
-        if r - b * 4 == 2 { true } else if os.release(llvm.before(t), b) { true } else { llvm.trap() }
-    }
+    // ---- RELEASE (ADR 0096, 0244): a table's storage given back at its death, the
+    // inverse of `allocate`: every block is the process heap's, given back whole
+    // whatever its class, so n and w, the table's, are W11's and W12's to read. A
+    // release the OS refuses is a block that is not the heap's: the run stops there
+    // (fail-stop), where a refused HeapFree had been a silent leak.
+    pub fn release(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { if os.release(t, bytes(n, w)) { true } else { llvm.trap() } }
 
     // REUSE (ADR 0096): release(p, b) followed by region(b) is the region p,
     // zeroed, up to its address, since nothing reaches p after its release
@@ -267,50 +244,6 @@ module lang {
             tok
         }
     }
-
-    // A REGION THAT DIES IN THE CALL THAT MADE IT (ADR 0241): a laminar family,
-    // so the frame serves it, and the next call takes the addresses this one
-    // gave back when it returned. Up to os.frame_max() bytes; past it the heap,
-    // by the same test at the release, so each region is given back by the rule
-    // that made it. A frame is zeroed as `region` is, and a born-full one is not.
-    pub fn allocate_frame(n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
-        b = bytes(n, w) + 8
-        if b <= os.frame_max() {
-            c = b
-            q = llvm.frame(c)
-            z = os.zero(q, c)
-            record(q, c, 2)
-        } else { allocate(n, w) }
-    }
-    pub fn allocate_frame_raw(n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
-        b = bytes(n, w) + 8
-        if b <= os.frame_max() {
-            c = b
-            p = record(llvm.frame(c), c, 2)
-            // the zero past the elements at either layout, as allocate_raw writes it
-            z = llvm.store_zero(llvm.offset(p, n * w + 8))
-            z1 = llvm.store_zero(llvm.offset(p, n + 8))
-            p
-        } else { allocate_raw(n, w) }
-    }
-    // the region's record says whose it is (ADR 0242), so the frame's release is the release
-    pub fn release_frame(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) { release(t, n, w) }
-    // A REGION CERTAINLY THE FRAME'S: where the facts bound the count by cap and b(cap, w) is within os.frame_max(), the
-    // region is a slot of b(cap, w) bytes and its record, a constant, zeroed whole by a constant memset LLVM writes in place,
-    // and never released: the frame pops it. W11 proves n <= cap and the bound (ir/frame.go), so the term tests neither: cap's
-    // own set, below 2^16, bounds the slot for the frame's instruction.
-    pub fn allocate_frame_fixed(n ∈ 0..2^47-9, w ∈ 1..16, cap ∈ 0..2^16-1) (ptr) {
-        c = bytes(cap, w) + 8
-        record(llvm.memzero(llvm.frame(c), c), c, 2)
-    }
-    pub fn allocate_frame_fixed_raw(n ∈ 0..2^47-9, w ∈ 1..16, cap ∈ 0..2^16-1) (ptr) {
-        c = bytes(cap, w) + 8
-        p = record(llvm.frame(c), c, 2)
-        z = llvm.store_zero(llvm.offset(p, n * w + 8))
-        z1 = llvm.store_zero(llvm.offset(p, n + 8))
-        p
-    }
-    pub fn release_frame_fixed(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16, cap ∈ 0..2^16-1) (Bool) { true }
 
     // A TOKEN GIVEN BACK (ADR 0096's reuse): on an iteration's arm that makes
     // no table of its size, the token it was handed is released, unless it is
@@ -373,11 +306,10 @@ module lang {
     pub fn allocate(n ∈ Nat, w ∈ 1..16) (ptr) {
         case {
             // b ≤ A_t is region's precondition (ADR 0122 item 3): one name, so
-            // the guard and the obligation are one atom; past it, exhaustion.
-            // The block is the table and its record, 8 bytes before it (ADR 0242)
-            n >= 0 && n <= (2^63 - 17) / 16 -> {
-                b = bytes(n, w) + 8
-                if b <= os.max_bytes() { record(os.region(b), b, 0) } else { llvm.trap() }
+            // the guard and the obligation are one atom; past it, exhaustion
+            n >= 0 && n <= (2^63 - 9) / 16 -> {
+                b = bytes(n, w)
+                if b <= os.max_bytes() { os.region(b) } else { llvm.trap() }
             }
             else -> llvm.trap()
         }
@@ -392,9 +324,9 @@ module lang {
     // size holds its predecessor's, untouched since.
     pub fn allocate_raw(n ∈ Nat, w ∈ 1..16) (ptr) {
         case {
-            n >= 0 && n <= (2^63 - 17) / 16 -> {
-                b = bytes(n, w) + 8
-                p = if b <= os.max_bytes() { record(os.region_raw(b), b, 0) } else { llvm.trap() }
+            n >= 0 && n <= (2^63 - 9) / 16 -> {
+                b = bytes(n, w)
+                p = if b <= os.max_bytes() { os.region_raw(b) } else { llvm.trap() }
                 // THE BYTE PAST THE ELEMENTS AT EITHER LAYOUT (ADR 0122's
                 // windows32 finding): a table is asked at w and laid out at
                 // b ∈ {1, w}, b final only after every pass (W15), so the zero
@@ -414,16 +346,16 @@ module lang {
         if llvm.is_null(tok) { allocate_raw(n, w) } else { z1 = llvm.store_zero(llvm.offset(tok, n + 8)); tok }
     }
 
-    // A DEAD REGION SERVES A REQUEST IT HOLDS (R1d, ADR 0107, 0242): release(p) ;
-    // region(b') ≡ zero(p, b') whenever the block behind p holds b' bytes, which its
-    // record says (holds). So it is taken when the table needs no more, a longer one
-    // of its class or a shorter one of a larger included, and given back otherwise.
-    // Its record stays the block's: a later release frees it by the request that
-    // made it, whatever table it holds then.
+    // A DEAD REGION SERVES A REQUEST IT HOLDS (R1d, ADR 0107, 0244): a token of k
+    // elements of width w was a table of b(k, w) bytes in a block of its class at
+    // least, and release(p) ; region(b') ≡ zero(p, b') whenever class(b') ≤
+    // class(b(k, w)): one allocator gives any block back whole, so a shorter table
+    // takes a longer one's block too. Given back otherwise; the sizes are the run's,
+    // compared here, where R1b's were equal by the facts.
     pub fn reuse_fit(tok ∈ ptr, k ∈ 0..2^47-9, n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
         case {
             llvm.is_null(tok) -> allocate(n, w)
-            bytes(n, w) + 8 <= holds(tok) -> {
+            os.class(bytes(n, w)) <= os.class(bytes(k, w)) -> {
                 b = bytes(n, w)
                 z = if b <= os.max_bytes() { os.zero(tok, b) } else { llvm.trap() }
                 tok
@@ -435,7 +367,7 @@ module lang {
         case {
             llvm.is_null(tok) -> allocate_raw(n, w)
             // a shorter table's end falls inside its predecessor's elements
-            bytes(n, w) + 8 <= holds(tok) -> {
+            os.class(bytes(n, w)) <= os.class(bytes(k, w)) -> {
                 z = llvm.store_zero(llvm.offset(tok, n * w + 8))
                 z1 = llvm.store_zero(llvm.offset(tok, n + 8))
                 tok

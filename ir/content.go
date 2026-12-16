@@ -158,11 +158,12 @@ var PlantQuotientUnbounded bool
 func (x *prover) compared(h *presburger.Formula, f func(v string, m *big.Int)) {
 	switch h.Kind {
 	case presburger.FGe, presburger.FEq:
-		if len(h.T.Coef) != 1 {
+		if h.T.Len() != 1 {
 			return
 		}
 		one := big.NewInt(1)
-		for v, c := range h.T.Coef {
+		for _, xc := range h.T.Terms() {
+			v, c := xc.X, xc.C
 			k := presburger.KOf(h.T)
 			if !c.Abs().Is1() {
 				return
@@ -366,7 +367,8 @@ func (x *prover) exits(s *Stmt, f func(r, sub *Region)) {
 // of is a table's candidate at an index: i in the table ⇒ φ(element).
 func (c *cand) of(i, elem, n presburger.Lin, sub map[string]presburger.Lin) *presburger.Formula {
 	l := presburger.ConstBig(presburger.KOf(c.l))
-	for v, k := range c.l.Coef {
+	for _, xc := range c.l.Terms() {
+		v, k := xc.X, xc.C
 		switch w, ok := sub[v]; {
 		case v == elemVar:
 			l = l.Plus(elem, k)
@@ -394,7 +396,7 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 		}
 		add := func(l presburger.Lin, mod, res int64) {
 			key := fmt.Sprint(p, l, mod, res)
-			c := l.Coef[elemVar]
+			c := l.Coef(elemVar)
 			rest := l.Plus(presburger.Var(elemVar), c.Neg())
 			if c.Zero() || seen[key] || len(out) > 60 || !x.headed(s, rest) {
 				return
@@ -405,7 +407,8 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 		one := presburger.Const(1)
 		e := presburger.Var(elemVar)
 		for _, g := range goals { // the length or the bound the claim is under
-			for v, k := range g.Coef {
+			for _, xc := range g.Terms() {
+				v, k := xc.X, xc.C
 				if k.Sign() > 0 && x.reads[v] == nil && v != elemVar {
 					add(presburger.Var(v).Add(e, -1), 0, 0)
 				}
@@ -413,10 +416,11 @@ func (x *prover) tableCands(s *Stmt, goals []presburger.Lin, root func(V) V) []*
 		}
 		read := false
 		for _, g := range goals {
-			for v := range g.Coef {
+			for _, xc := range g.Terms() {
+				v := xc.X
 				if r := x.reads[v]; r != nil && root(r.t) == root(p) {
 					read = true
-					l := g.Plus(presburger.Var(v), g.Coef[v].Neg()).Plus(e, g.Coef[v])
+					l := g.Plus(presburger.Var(v), g.Coef(v).Neg()).Plus(e, g.Coef(v))
 					m, k := stride(r.i)
 					add(l, 0, 0)
 					if m > 1 {
@@ -480,7 +484,8 @@ func (x *prover) keeps(c *cand, r *Region, at int, vs []V) (ok bool) {
 // stride is the residue class an index is in: every variable's coefficient a multiple of m.
 func stride(l presburger.Lin) (m, res int64) {
 	var g presburger.Z
-	for _, c := range l.Coef {
+	for _, xc := range l.Terms() {
+		c := xc.C
 		g = presburger.Gcd(g, c)
 	}
 	if n, ok := g.Int64(); ok {
@@ -500,7 +505,8 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 	for k := range b.Stmts {
 		below(&b.Stmts[k], in)
 	}
-	for v, k := range l.Coef {
+	for _, xc := range l.Terms() {
+		v, k := xc.X, xc.C
 		switch r := x.reads[v]; {
 		case v == p:
 			out = out.Plus(i, k)
@@ -553,7 +559,8 @@ func (x *prover) fixed(v, p string, in map[*Region]bool, seen map[string]bool) b
 	outside := func(r *Region) bool { shown = shown || r != nil; return !in[r] }
 	of := func(l presburger.Lin) bool {
 		shown = true
-		for w := range l.Coef {
+		for _, xc := range l.Terms() {
+			w := xc.X
 			if !x.fixed(w, p, in, seen) {
 				return false
 			}
@@ -1124,7 +1131,8 @@ func divided(l presburger.Lin, k int64) (presburger.Lin, bool) {
 		return l, false
 	}
 	out := presburger.ConstBig(q)
-	for v, c := range l.Coef {
+	for _, xc := range l.Terms() {
+		v, c := xc.X, xc.C
 		if !presburger.ZOf(k).Divides(c) {
 			return l, false
 		}

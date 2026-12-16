@@ -293,7 +293,7 @@ var PlantEquationUnmultiplied bool
 func (x *prover) timesEquation(h *presburger.Formula, v string, rest []string) (*presburger.Formula, bool) {
 	switch h.Kind {
 	case presburger.FEq:
-		if h.T.Coef[v].Zero() {
+		if h.T.Coef(v).Zero() {
 			return nil, false
 		}
 		out := presburger.Const(0)
@@ -309,7 +309,8 @@ func (x *prover) timesEquation(h *presburger.Formula, v string, rest []string) (
 		if !ok {
 			return nil, false
 		}
-		for u, c := range h.T.Coef {
+		for _, xc := range h.T.Terms() {
+			u, c := xc.X, xc.C
 			out = out.Plus(x.monomial(u, m), c)
 		}
 		return presburger.EqF(out), true

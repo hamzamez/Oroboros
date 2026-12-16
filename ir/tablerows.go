@@ -43,7 +43,8 @@ var PlantRowStoreUnread bool
 func (c *cand) rowFormula(x *prover, t V, k, w presburger.Lin) *presburger.Formula {
 	r := c.row
 	l := presburger.ConstBig(presburger.KOf(c.l))
-	for v, a := range c.l.Coef {
+	for _, xc := range c.l.Terms() {
+		v, a := xc.X, xc.C
 		switch {
 		case v == rowIndexVar:
 			l = l.Plus(k, a)
@@ -83,7 +84,8 @@ func rowIndex(l presburger.Lin, s int64) (presburger.Lin, bool) {
 		return l, false
 	}
 	out := presburger.ConstBig(new(big.Int).Quo(k, big.NewInt(s)))
-	for v, a := range l.Coef {
+	for _, xc := range l.Terms() {
+		v, a := xc.X, xc.C
 		if !presburger.ZOf(s).Divides(a) {
 			return l, false
 		}
@@ -155,12 +157,13 @@ func (x *prover) rowCands(s *Stmt, root func(V) V) []*cand {
 					continue
 				}
 				idx := x.lin(t.Args[1])
-				if len(idx.Coef) != 1 {
+				if idx.Len() != 1 {
 					continue
 				}
 				var w string
 				var a int64
-				for v, c := range idx.Coef {
+				for _, xc := range idx.Terms() {
+					v, c := xc.X, xc.C
 					w = v
 					a, _ = c.Int64()
 				}
@@ -209,7 +212,8 @@ func (x *prover) rowKernel(s *Stmt, p V, w string, stride int64, offs map[int64]
 	var edges []string
 	seen := map[string]bool{}
 	for _, it := range items {
-		for v := range it.Coef {
+		for _, xc := range it.Terms() {
+			v := xc.X
 			if seen[v] {
 				continue
 			}
@@ -229,7 +233,7 @@ func (x *prover) rowKernel(s *Stmt, p V, w string, stride int64, offs map[int64]
 	for i, it := range items {
 		ms[i].d = make([]*big.Int, len(edges))
 		for e, v := range edges {
-			ms[i].d[e] = it.Coef[v].Big()
+			ms[i].d[e] = it.Coef(v).Big()
 		}
 	}
 	lo := x.lin(s.Args[stateVar[w]])
@@ -253,7 +257,8 @@ func (x *prover) rowKernel(s *Stmt, p V, w string, stride int64, offs map[int64]
 				l = l.Add(presburger.Var(rowIndexVar), a)
 			}
 			rest := presburger.ConstBig(presburger.KOf(items[i]))
-			for v, c := range items[i].Coef {
+			for _, xc := range items[i].Terms() {
+				v, c := xc.X, xc.C
 				if _, st := stateVar[v]; !st {
 					rest = rest.Plus(presburger.Var(v), c)
 				}

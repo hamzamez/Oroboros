@@ -26,7 +26,8 @@ type cand struct {
 
 func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {
 	l := presburger.ConstBig(presburger.KOf(c.l))
-	for v, k := range c.l.Coef {
+	for _, xc := range c.l.Terms() {
+		v, k := xc.X, xc.C
 		if w, ok := sub[v]; ok {
 			l = l.Plus(w, k)
 		} else {
@@ -39,7 +40,8 @@ func (c *cand) at(sub map[string]presburger.Lin) *presburger.Formula {
 	}
 	if c.first != nil { // at the first state, or after it
 		z := presburger.ConstBig(presburger.KOf(*c.first))
-		for v, k := range c.first.Coef {
+		for _, xc := range c.first.Terms() {
+			v, k := xc.X, xc.C
 			if w, ok := sub[v]; ok {
 				z = z.Plus(w, k)
 			} else {
@@ -97,7 +99,8 @@ func (x *prover) headed(s *Stmt, l presburger.Lin) bool {
 		}
 		return true // a region's parameter or π
 	}
-	for v := range l.Coef {
+	for _, xc := range l.Terms() {
+		v := xc.X
 		p := x.vars[v]
 		if p == nil {
 			return false
@@ -152,11 +155,12 @@ func (x *prover) candidates(s *Stmt, goals []presburger.Lin) []*cand {
 	own := x.state(s, s.Args)
 	var first *presburger.Lin
 	add := func(l presburger.Lin, eq bool) {
-		if len(l.Coef) == 0 || len(l.Coef) > 5 || len(out) > 80 || !x.headed(s, l) {
+		if l.Len() == 0 || l.Len() > 5 || len(out) > 80 || !x.headed(s, l) {
 			return
 		}
 		moves := false
-		for v := range l.Coef {
+		for _, xc := range l.Terms() {
+			v := xc.X
 			if _, mine := own[v]; mine {
 				moves = true
 			}
@@ -587,7 +591,7 @@ func (x *prover) houdini(open []*Stmt) {
 				}
 				for _, c := range tabs[n:] {
 					if root(c.tab) == root(s.Args[0]) {
-						k := c.l.Coef[elemVar]
+						k := c.l.Coef(elemVar)
 						goals = append(goals, c.l.Plus(presburger.Var(elemVar), k.Neg()).Plus(x.lin(s.Args[2]), k))
 					}
 				}

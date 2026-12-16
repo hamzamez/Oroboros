@@ -468,7 +468,8 @@ func (x *prover) compound(name string, of []presburger.Lin, make func(l presburg
 	l := x.variable(name, nil, make)
 	if !had {
 		for _, a := range of {
-			for v := range a.Coef {
+			for _, xc := range a.Terms() {
+				v := xc.X
 				x.vars[name].of = append(x.vars[name].of, v)
 				if p := x.vars[v]; p != nil {
 					x.vars[name].of = append(x.vars[name].of, p.of...)
@@ -487,7 +488,7 @@ func (x *prover) newVar(home *Region) string {
 }
 
 func number(l presburger.Lin) (*big.Int, bool) {
-	if len(l.Coef) == 0 {
+	if l.Len() == 0 {
 		return presburger.KOf(l), true
 	}
 	return nil, false
@@ -853,8 +854,9 @@ func (x *prover) envelope(l, a, b presburger.Lin) []*presburger.Formula {
 		}
 		out = append(out, presburger.Implies(premise, presburger.Ge(w.Scale(up*right))))
 	}
-	for n := range l.Coef {
-		if p := x.vars[n]; p != nil && len(l.Coef) == 1 {
+	for _, xc := range l.Terms() {
+		n := xc.X
+		if p := x.vars[n]; p != nil && l.Len() == 1 {
 			p.box = box
 			for _, e := range [][2]*big.Int{{al, bl}, {al, bh}, {ah, bl}, {ah, bh}} {
 				v := new(big.Int).Mul(e[0], e[1])
@@ -877,7 +879,8 @@ func (x *prover) envelope(l, a, b presburger.Lin) []*presburger.Formula {
 // ends are the ends of a linear term, by the intervals of the values it is of; not ok where one has none.
 func (x *prover) ends(t presburger.Lin) (lo, hi *big.Int, ok bool) {
 	lo, hi = new(big.Int).Set(presburger.KOf(t)), new(big.Int).Set(presburger.KOf(t))
-	for n, c := range t.Coef {
+	for _, xc := range t.Terms() {
+		n, c := xc.X, xc.C
 		p := x.vars[n]
 		if p == nil {
 			return nil, nil, false
@@ -917,7 +920,8 @@ func (x *prover) boxOf(ts ...presburger.Lin) []*presburger.Formula {
 	var of func(t presburger.Lin)
 	of = func(t presburger.Lin) {
 		var ns []string
-		for n := range t.Coef {
+		for _, xc := range t.Terms() {
+			n := xc.X
 			ns = append(ns, n)
 		}
 		sort.Strings(ns)
@@ -1518,7 +1522,8 @@ func (q *query) sees(f *presburger.Formula) {
 					// AND THE TABLE ITSELF: its length, whose definition is the join or loop that made it, so what each arm knows
 					// of its table follows (a schema over a table read nowhere else saw nothing of it). PlantSchemaTableUnseen.
 					if !PlantSchemaTableUnseen {
-						for v := range q.x.length(a).Coef {
+						for _, xc := range q.x.length(a).Terms() {
+							v := xc.X
 							q.see(v)
 						}
 					}
@@ -1541,7 +1546,8 @@ func (q *query) see(v string) {
 	if s, ok := q.x.syms[v]; ok {
 		q.seen["F"+s.f] = true
 		for _, a := range s.as {
-			for w := range a.Coef {
+			for _, xc := range a.Terms() {
+				w := xc.X
 				q.see(w)
 			}
 		}
@@ -2095,7 +2101,8 @@ func (x *prover) throughCompound(f *presburger.Formula, bv string) bool {
 		if f == nil || found {
 			return
 		}
-		for n := range f.T.Coef {
+		for _, xc := range f.T.Terms() {
+			n := xc.X
 			if p := x.vars[n]; p != nil && slices.Contains(p.of, bv) {
 				found = true
 				return
@@ -2119,8 +2126,8 @@ func constRange(d *presburger.Formula, bv string) (lo, hi *big.Int, ok bool) {
 				walk(s)
 			}
 		case presburger.FGe:
-			c, only := f.T.Coef[bv]
-			if !only || len(f.T.Coef) != 1 {
+			c, only := f.T.Has(bv)
+			if !only || f.T.Len() != 1 {
 				return
 			}
 			k := presburger.KOf(f.T)
@@ -2164,7 +2171,8 @@ func (x *prover) expanded(a, b presburger.Lin) (presburger.Lin, bool) {
 // spread out each product among a term's variables by its expansion.
 func (x *prover) polynomial(l presburger.Lin) presburger.Lin {
 	out := presburger.ConstBig(presburger.KOf(l))
-	for v, c := range l.Coef {
+	for _, xc := range l.Terms() {
+		v, c := xc.X, xc.C
 		p, ok := x.polys[v]
 		if !ok {
 			p = presburger.Var(v)
@@ -2178,13 +2186,13 @@ func (x *prover) expand(a, b presburger.Lin) (presburger.Lin, bool) {
 	was := fmt.Sprintf("%s(%s,%s)", OMul, a, b)
 	a, b = x.polynomial(a), x.polynomial(b)
 	terms := func(l presburger.Lin) int {
-		n := len(l.Coef)
+		n := l.Len()
 		if presburger.KOf(l).Sign() != 0 {
 			n++
 		}
 		return n
 	}
-	if PlantProductUnexpanded || len(a.Coef) == 0 || len(b.Coef) == 0 || terms(a)*terms(b) > 16 {
+	if PlantProductUnexpanded || a.Len() == 0 || b.Len() == 0 || terms(a)*terms(b) > 16 {
 		return presburger.Lin{}, false
 	}
 	if v, ok := alone(a); ok { // a monomial already: its equation only where its factors are not in order
@@ -2199,8 +2207,10 @@ func (x *prover) expand(a, b presburger.Lin) (presburger.Lin, bool) {
 	out := b.Times(presburger.ZBig(presburger.KOf(a))) // a₀·b
 	av := a.Add(presburger.ConstBig(presburger.KOf(a)), -1)
 	out = out.Plus(av, presburger.ZBig(presburger.KOf(b))) // a's variables, by b₀
-	for v, c := range a.Coef {
-		for w, d := range b.Coef {
+	for _, xc := range a.Terms() {
+		v, c := xc.X, xc.C
+		for _, xc := range b.Terms() {
+			w, d := xc.X, xc.C
 			out = out.Plus(x.monomial(v, w), c.Mul(d))
 		}
 	}
@@ -2234,10 +2244,11 @@ func (x *prover) monomial(v, w string) presburger.Lin {
 
 // alone is the variable l is, where it is one and nothing else.
 func alone(l presburger.Lin) (string, bool) {
-	if len(l.Coef) != 1 || presburger.KOf(l).Sign() != 0 {
+	if l.Len() != 1 || presburger.KOf(l).Sign() != 0 {
 		return "", false
 	}
-	for v, c := range l.Coef {
+	for _, xc := range l.Terms() {
+		v, c := xc.X, xc.C
 		return v, c.Is1()
 	}
 	return "", false
@@ -2572,7 +2583,8 @@ func (x *prover) term(e *Expr, args []V, env map[string]presburger.Lin) []termCa
 
 // bvars is whether a linear term reads a quantifier's variable.
 func bvars(l presburger.Lin) bool {
-	for v := range l.Coef {
+	for _, xc := range l.Terms() {
+		v := xc.X
 		if strings.HasPrefix(v, "x") {
 			return true
 		}
@@ -2759,7 +2771,8 @@ func (x *prover) cone(fs []*presburger.Formula) []*presburger.Formula {
 		if d, ok := pair[v]; ok {
 			take(d.q)
 			take(d.r)
-			for w := range d.a.Coef {
+			for _, xc := range d.a.Terms() {
+				w := xc.X
 				take(w)
 			}
 		}

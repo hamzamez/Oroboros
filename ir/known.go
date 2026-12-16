@@ -141,16 +141,15 @@ func implied(g, f *presburger.Formula) bool {
 
 // lowest is a linear atom's terms in lowest terms with its constant, an inequality's taken down to an integer's.
 func lowest(f *presburger.Formula) (map[string]presburger.Z, *big.Int) {
-	k := new(big.Int)
-	if f.T.K != nil {
-		k.Set(f.T.K)
-	}
+	k := new(big.Int).Set(presburger.KOf(f.T))
 	var d presburger.Z
-	for _, c := range f.T.Coef {
+	for _, xc := range f.T.Terms() {
+		c := xc.C
 		d = presburger.Gcd(d, c)
 	}
 	out := map[string]presburger.Z{}
-	for v, c := range f.T.Coef {
+	for _, xc := range f.T.Terms() {
+		v, c := xc.X, xc.C
 		if !c.Zero() {
 			out[v] = c.Over(d)
 		}
@@ -177,7 +176,8 @@ func (x *prover) sayFact(f *presburger.Formula) string {
 		c    presburger.Z
 	}
 	var pos, neg []term
-	for v, c := range f.T.Coef {
+	for _, xc := range f.T.Terms() {
+		v, c := xc.X, xc.C
 		if c.Zero() {
 			continue
 		}
@@ -197,10 +197,7 @@ func (x *prover) sayFact(f *presburger.Formula) string {
 	// A REPRESENTATION'S BOUND IS NO FACT OF THE PROGRAM: a value's bound at the target's word, or at the unsigned word's end, says
 	// how it is held; a length's 0 <= len(t) is every table's
 	if f.Kind == presburger.FGe && len(pos)+len(neg) == 1 && !PlantKnownUnfiltered {
-		k := big.NewInt(0)
-		if f.T.K != nil {
-			k = f.T.K
-		}
+		k := presburger.KOf(f.T)
 		u := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 64), big.NewInt(1))
 		if len(pos) == 1 && pos[0].c.Is1() && (k.Sign() == 0 && strings.HasPrefix(pos[0].name, "len(") ||
 			k.Cmp(big.NewInt(-x.tg.Word.Lo)) == 0) ||
@@ -211,10 +208,7 @@ func (x *prover) sayFact(f *presburger.Formula) string {
 	byName := func(ts []term) { sort.Slice(ts, func(a, b int) bool { return ts[a].name < ts[b].name }) }
 	byName(pos)
 	byName(neg)
-	k := new(big.Int)
-	if f.T.K != nil {
-		k.Set(f.T.K)
-	}
+	k := new(big.Int).Set(presburger.KOf(f.T))
 	side := func(ts []term, c *big.Int) string {
 		var parts []string
 		for _, t := range ts {

@@ -14,11 +14,20 @@ func zs(m map[string]int64) map[string]Z {
 	return out
 }
 
+// linMap is Σ coef[x]·x + k, the map's entries summed onto the constant: the module's canonical form whatever the map's order
+func linMap(coef map[string]Z, k *big.Int) Lin {
+	l := ConstBig(k)
+	for x, a := range coef {
+		l = l.Plus(Var(x), a)
+	}
+	return l
+}
+
 func ge(k int64, coef map[string]int64) Constraint {
-	return Constraint{Coef: zs(coef), K: big.NewInt(k)}
+	return Constraint{T: linMap(zs(coef), big.NewInt(k))}
 }
 func eq(k int64, coef map[string]int64) Constraint {
-	return Constraint{Coef: zs(coef), K: big.NewInt(k), Eq: true}
+	return Constraint{T: linMap(zs(coef), big.NewInt(k)), Eq: true}
 }
 
 // KNOWN ANSWERS, among them the ones only integrality decides: a system with a
@@ -94,7 +103,7 @@ func TestAgainstExhaustiveSearch(t *testing.T) {
 					coef[x] = int64(rng.Intn(15) - 7)
 				}
 			}
-			c := Constraint{Coef: zs(coef), K: big.NewInt(int64(rng.Intn(41) - 20)), Eq: rng.Intn(4) == 0}
+			c := Constraint{T: linMap(zs(coef), big.NewInt(int64(rng.Intn(41)-20))), Eq: rng.Intn(4) == 0}
 			cs = append(cs, c)
 		}
 		want := brute(cs, vars, B)
@@ -122,8 +131,9 @@ func brute(cs []Constraint, vars []string, B int64) bool {
 	try = func(i int) bool {
 		if i == len(vars) {
 			for _, c := range cs {
-				s := c.K.Int64() // the random systems' constants are small
-				for x, a := range c.Coef {
+				s := KOf(c.T).Int64() // the random systems' constants are small
+				for _, xc := range c.T.Terms() {
+					x, a := xc.X, xc.C
 					s += a.n * val[x]
 				}
 				if c.Eq && s != 0 || !c.Eq && s < 0 {
@@ -157,10 +167,10 @@ func TestAShadowsRowsAreCharged(t *testing.T) {
 			return int64(seed>>33)%n - n/2
 		}
 		for i := 0; i < 16; i++ {
-			c := Constraint{Coef: map[string]Z{}, K: big.NewInt(20 + next(10))}
+			c := Constraint{T: Const(20 + next(10))}
 			for _, v := range vars {
 				if a := next(7); a != 0 {
-					c.Coef[v] = ZOf(a)
+					c.T = c.T.Plus(Var(v), ZOf(a))
 				}
 			}
 			cs = append(cs, c)

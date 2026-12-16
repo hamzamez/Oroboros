@@ -25,68 +25,114 @@ package presburger
 
 import (
 	"fmt"
+	"math"
 	"math/big"
+	"math/bits"
 	"sort"
 	"strings"
 	"sync"
 )
 
-// Lin is the linear term Σ Coef[x]·x + K.
+// Lin is the linear term Σ cₓ·x + k: AN ELEMENT OF THE FREE ℤ-MODULE over the variables, with a constant.
 //
-// THE CONSTANT IS AN INTEGER, NOT A WORD: the procedures decide arithmetic over
-// ℤ, and a program's facts carry the word's own ends, ±2⁶³, which one negation
-// or one combination by a coefficient 2 takes past int64. Held as a word, the
-// midpoint's lo + (hi − lo)/2 ≤ hi over full words overflowed and was
-// "unknown", so refused (the book's finding 108). A COEFFICIENT IS ONE TOO
-// (z.go): a step of long division, r·2⁶⁴ + d, is a term.
+// ITS CANONICAL FORM is the vector of its nonzero coordinates, sorted by variable (linforms-2026-12-16): the module's sum is
+// a merge of two such vectors, one allocation of the result's size, and two equal terms are equal vectors. It was a map and
+// a big integer, and every sum allocated a map and two big integers: most of the prover's allocation, which made the
+// collector half a test's CPU. A term is never written in place, so its vector is shared by its copies.
+//
+// THE CONSTANT IS AN INTEGER, NOT A WORD: the procedures decide arithmetic over ℤ, and a program's facts carry the word's
+// own ends, ±2⁶³, which one negation or one combination by a coefficient 2 takes past int64. Held as a word, the midpoint's
+// lo + (hi − lo)/2 ≤ hi over full words overflowed and was "unknown", so refused (the book's finding 108). It is a Z, a word
+// where it fits one, and of any size past it. A COEFFICIENT IS ONE TOO (z.go): a step of long division, r·2⁶⁴ + d, is a term.
 type Lin struct {
-	Coef map[string]Z
-	K    *big.Int // nil is 0
+	ts []Term // sorted by X, no C zero; never written in place
+	k  Z
+}
+
+// Term is c·x, one coordinate of a linear form.
+type Term struct {
+	X string
+	C Z
 }
 
 // Const is the constant term k.
-func Const(k int64) Lin { return Lin{Coef: map[string]Z{}, K: big.NewInt(k)} }
+func Const(k int64) Lin { return Lin{k: kWord(k)} }
 
 // ConstBig is the constant term k, an integer of any size.
-func ConstBig(k *big.Int) Lin { return Lin{Coef: map[string]Z{}, K: new(big.Int).Set(k)} }
+func ConstBig(k *big.Int) Lin { return Lin{k: kBig(new(big.Int).Set(k))} }
 
 // Var is the term x.
-func Var(x string) Lin { return Lin{Coef: map[string]Z{x: zOne}, K: new(big.Int)} }
+func Var(x string) Lin { return Lin{ts: []Term{{x, zOne}}} }
 
-// kOf is a constant, nil read as 0; a constant is never written in place, so
-// one may be shared.
-func kOf(k *big.Int) *big.Int {
-	if k == nil {
-		return new(big.Int)
-	}
-	return k
+// Terms are a's coordinates, sorted by variable: read, never written.
+func (a Lin) Terms() []Term { return a.ts }
+
+// Len is how many variables a has.
+func (a Lin) Len() int { return len(a.ts) }
+
+// at is where x is in a's vector, or where it would go.
+func (a Lin) at(x string) (int, bool) {
+	i := sort.Search(len(a.ts), func(i int) bool { return a.ts[i].X >= x })
+	return i, i < len(a.ts) && a.ts[i].X == x
 }
 
-func (a Lin) clone() Lin {
-	c := Lin{Coef: make(map[string]Z, len(a.Coef)), K: kOf(a.K)}
-	for k, v := range a.Coef {
-		c.Coef[k] = v
+// Coef is x's coefficient in a, 0 where x is not in it.
+func (a Lin) Coef(x string) Z {
+	if i, ok := a.at(x); ok {
+		return a.ts[i].C
 	}
-	return c
+	return Z{}
 }
+
+// Has is x's coefficient and whether x is in a.
+func (a Lin) Has(x string) (Z, bool) {
+	if i, ok := a.at(x); ok {
+		return a.ts[i].C, true
+	}
+	return Z{}, false
+}
+
+// Konst is a's constant.
+func (a Lin) Konst() Z { return a.k }
+
+// KOf is a term's constant as an integer.
+func KOf(a Lin) *big.Int { return a.k.Big() }
 
 // Add is a + b·s, checked.
 func (a Lin) Add(b Lin, s int64) Lin { return a.Plus(b, ZOf(s)) }
 
-// Plus is a + b·s, s any integer.
+// Plus is a + b·s, s any integer: the two vectors merged.
 func (a Lin) Plus(b Lin, s Z) Lin {
-	c := a.clone()
-	for k, v := range b.Coef {
-		if e := c.Coef[k].Add(v.Mul(s)); e.Zero() {
-			delete(c.Coef, k)
-		} else {
-			c.Coef[k] = e
-		}
-	}
-	c.K = new(big.Int).Add(kOf(c.K), new(big.Int).Mul(kOf(b.K), s.Big()))
-	if PlantConstantWord && !c.K.IsInt64() {
+	c := Lin{k: kAdd(a.k, kMul(b.k, s))}
+	if PlantConstantWord && c.k.b != nil {
 		panic(errOverflow)
 	}
+	if s.Zero() || len(b.ts) == 0 {
+		c.ts = a.ts
+		return c
+	}
+	out := make([]Term, 0, len(a.ts)+len(b.ts))
+	i, j := 0, 0
+	for i < len(a.ts) || j < len(b.ts) {
+		switch {
+		case j >= len(b.ts) || i < len(a.ts) && a.ts[i].X < b.ts[j].X:
+			out = append(out, a.ts[i])
+			i++
+		case i >= len(a.ts) || b.ts[j].X < a.ts[i].X:
+			out = append(out, Term{b.ts[j].X, b.ts[j].C.Mul(s)})
+			j++
+		default:
+			if e := a.ts[i].C.Add(b.ts[j].C.Mul(s)); !e.Zero() {
+				out = append(out, Term{a.ts[i].X, e})
+			}
+			i++
+			j++
+		}
+	}
+	if len(out) == 0 {
+		out = nil
+	}
+	c.ts = out
 	return c
 }
 
@@ -95,27 +141,99 @@ func (a Lin) Plus(b Lin, s Z) Lin {
 // (TestAConstantPastTheWordIsAnInteger).
 var PlantConstantWord bool
 
-// KOf is a term's constant, nil read as 0.
-func KOf(a Lin) *big.Int { return kOf(a.K) }
-
 // Scale is s·a, checked.
 func (a Lin) Scale(s int64) Lin { return Const(0).Add(a, s) }
 
 // Times is s·a, s any integer.
 func (a Lin) Times(s Z) Lin { return Const(0).Plus(a, s) }
 
+// Without is a with x's coordinate 0: its projection away from x.
+func (a Lin) Without(x string) Lin {
+	i, ok := a.at(x)
+	if !ok {
+		return a
+	}
+	ts := make([]Term, 0, len(a.ts)-1)
+	ts = append(append(ts, a.ts[:i]...), a.ts[i+1:]...)
+	if len(ts) == 0 {
+		ts = nil
+	}
+	return Lin{ts: ts, k: a.k}
+}
+
+// With is a with x's coefficient c.
+func (a Lin) With(x string, c Z) Lin {
+	b := a.Without(x)
+	if c.Zero() {
+		return b
+	}
+	i, _ := b.at(x)
+	ts := make([]Term, 0, len(b.ts)+1)
+	ts = append(append(append(ts, b.ts[:i]...), Term{x, c}), b.ts[i:]...)
+	return Lin{ts: ts, k: a.k}
+}
+
+// Rename is a with x read as y: x's coefficient added to y's.
+func (a Lin) Rename(x, y string) Lin {
+	c, ok := a.Has(x)
+	if !ok || x == y {
+		return a
+	}
+	b := a.Without(x)
+	return b.With(y, b.Coef(y).Add(c))
+}
+
 func (a Lin) String() string {
-	var ks []string
-	for k := range a.Coef {
-		ks = append(ks, k)
+	parts := make([]string, 0, len(a.ts)+1)
+	for _, t := range a.ts {
+		parts = append(parts, t.C.String()+"·"+t.X)
 	}
-	sort.Strings(ks)
-	var parts []string
-	for _, k := range ks {
-		parts = append(parts, a.Coef[k].String()+"·"+k)
-	}
-	parts = append(parts, kOf(a.K).String())
+	parts = append(parts, a.k.String())
 	return strings.Join(parts, " + ")
+}
+
+// THE CONSTANT'S ARITHMETIC is ℤ's, with no bound: a word's where the result is one, and a big integer's past it (a
+// coefficient's past 2^4096 is an overflow, z.go; a constant never was).
+func kWord(n int64) Z {
+	if n == math.MinInt64 {
+		return Z{b: big.NewInt(n)}
+	}
+	return Z{n: n}
+}
+
+func kBig(b *big.Int) Z {
+	if b.IsInt64() && b.Int64() != math.MinInt64 {
+		return Z{n: b.Int64()}
+	}
+	return Z{b: b}
+}
+
+func kAdd(a, b Z) Z {
+	if a.b == nil && b.b == nil {
+		r := a.n + b.n
+		// a signed overflow is two operands of one sign and a result of the other; MinInt64 is no word of Z's (z.go)
+		if !((a.n >= 0) == (b.n >= 0) && (r >= 0) != (a.n >= 0)) && r != math.MinInt64 {
+			return Z{n: r}
+		}
+	}
+	return kBig(new(big.Int).Add(a.Big(), b.Big()))
+}
+
+func kMul(a, s Z) Z {
+	if a.b == nil && s.b == nil {
+		if a.n == 0 || s.n == 0 {
+			return Z{}
+		}
+		hi, lo := bits.Mul64(abs64(a.n), abs64(s.n))
+		if hi == 0 && lo < 1<<63 {
+			r := int64(lo)
+			if (a.n < 0) != (s.n < 0) {
+				r = -r
+			}
+			return Z{n: r}
+		}
+	}
+	return kBig(new(big.Int).Mul(a.Big(), s.Big()))
 }
 
 // Kind is a formula's former.
@@ -352,7 +470,8 @@ var PlantRelevanceOff bool
 func (f *Formula) free(bound, out map[string]bool) {
 	switch f.Kind {
 	case FGe, FEq, FDiv, FNDiv:
-		for x, c := range f.T.Coef {
+		for _, xc := range f.T.Terms() {
+			x, c := xc.X, xc.C
 			if !c.Zero() && !bound[x] {
 				out[x] = true
 			}
@@ -649,14 +768,10 @@ func (d *decider) skolem(f *Formula) *Formula {
 func rename(f *Formula, x, y string) *Formula {
 	switch f.Kind {
 	case FGe, FEq, FDiv, FNDiv:
-		c, ok := f.T.Coef[x]
-		if !ok {
+		if _, ok := f.T.Has(x); !ok {
 			return f
 		}
-		t := f.T.clone()
-		delete(t.Coef, x)
-		t.Coef[y] = t.Coef[y].Add(c)
-		return &Formula{Kind: f.Kind, D: f.D, T: t}
+		return &Formula{Kind: f.Kind, D: f.D, T: f.T.Rename(x, y)}
 	case FAnd, FOr, FNot:
 		xs := make([]*Formula, len(f.Xs))
 		for i, s := range f.Xs {
@@ -701,19 +816,18 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 	// l: the least common multiple of x's coefficients, so every atom's is ±l
 	l := int64(1)
 	walkAtoms(phi, func(a *Formula) {
-		if c := a.T.Coef[x]; !c.Zero() {
+		if c := a.T.Coef(x); !c.Zero() {
 			l = lcm(l, word(c.Abs()))
 		}
 	})
 	// x′ = l·x: each atom scaled to coefficient ±l, then read in x′
 	norm := mapAtoms(phi, func(a *Formula) *Formula {
-		c := a.T.Coef[x]
+		c := a.T.Coef(x)
 		if c.Zero() {
 			return a
 		}
 		m := l / word(c.Abs())
-		t := a.T.Scale(m)
-		t.Coef[x] = ZOf(int64(c.Sign())) // ±1 on x′, named x still
+		t := a.T.Scale(m).With(x, ZOf(int64(c.Sign()))) // ±1 on x′, named x still
 		switch a.Kind {
 		case FGe:
 			return Ge(t)
@@ -731,7 +845,7 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 	delta := int64(1)
 	var lower []Lin
 	walkAtoms(norm, func(a *Formula) {
-		c := a.T.Coef[x]
+		c := a.T.Coef(x)
 		if c.Zero() {
 			return
 		}
@@ -741,9 +855,7 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 		case FGe:
 			if c.Sign() > 0 {
 				// x′ + t ≥ 0 is x′ > −t − 1
-				b := a.T.clone()
-				delete(b.Coef, x)
-				lower = append(lower, b.Scale(-1).Add(Const(-1), 1))
+				lower = append(lower, a.T.Without(x).Scale(-1).Add(Const(-1), 1))
 			}
 		}
 	})
@@ -752,7 +864,7 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 	}
 	// φ at −∞: a lower bound false, an upper bound true, divisibility kept
 	minusInf := mapAtoms(norm, func(a *Formula) *Formula {
-		c := a.T.Coef[x]
+		c := a.T.Coef(x)
 		if a.Kind == FGe && c.Sign() > 0 {
 			return False
 		}
@@ -778,7 +890,7 @@ func (d *decider) cooper(x string, phi *Formula) *Formula {
 func splitEq(f *Formula, x string) *Formula {
 	switch f.Kind {
 	case FEq:
-		if !f.T.Coef[x].Zero() {
+		if !f.T.Coef(x).Zero() {
 			return And(Ge(f.T), Ge(f.T.Scale(-1)))
 		}
 		return f
@@ -820,13 +932,11 @@ func mapAtoms(f *Formula, fn func(*Formula) *Formula) *Formula {
 // substF is f with the variable x replaced by the term v.
 func substF(f *Formula, x string, v Lin) *Formula {
 	return mapAtoms(f, func(a *Formula) *Formula {
-		c := a.T.Coef[x]
+		c := a.T.Coef(x)
 		if c.Zero() {
 			return a
 		}
-		t := a.T.clone()
-		delete(t.Coef, x)
-		return &Formula{Kind: a.Kind, D: a.D, T: t.Plus(v, c)}
+		return &Formula{Kind: a.Kind, D: a.D, T: a.T.Without(x).Plus(v, c)}
 	})
 }
 
@@ -834,10 +944,10 @@ func substF(f *Formula, x string, v Lin) *Formula {
 func simplify(f *Formula) *Formula {
 	switch f.Kind {
 	case FGe, FEq, FDiv, FNDiv:
-		if len(f.T.Coef) > 0 {
+		if f.T.Len() > 0 {
 			return f
 		}
-		k := kOf(f.T.K)
+		k := KOf(f.T)
 		var v bool
 		switch f.Kind {
 		case FGe:
@@ -990,7 +1100,7 @@ func (d *decider) info(l *Formula) litInfo {
 func literalKey(l *Formula) string {
 	t := l.T.String()
 	if PlantMemoKeyShort {
-		t = strings.TrimSuffix(t, kOf(l.T.K).String())
+		t = strings.TrimSuffix(t, l.T.Konst().String())
 	}
 	return fmt.Sprintf("%d|%d|%s|%s", l.Kind, l.D, l.Name, t)
 }
@@ -1010,7 +1120,7 @@ func (d *decider) sat(lits []*Formula) Result {
 	props := map[string]bool{}
 	var cs []Constraint
 	con := func(t Lin, eq bool) {
-		cs = append(cs, Constraint{Coef: t.Coef, K: kOf(t.K), Eq: eq})
+		cs = append(cs, Constraint{T: t, Eq: eq})
 	}
 	for _, a := range lits {
 		switch a.Kind {
@@ -1096,7 +1206,8 @@ func (f *Formula) String() string {
 
 // Large reports a coefficient past n.
 func (f *Formula) Large(n int64) bool {
-	for _, c := range f.T.Coef {
+	for _, xc := range f.T.Terms() {
+		c := xc.C
 		if c.Cmp(ZOf(n)) > 0 || c.Cmp(ZOf(-n)) < 0 {
 			return true
 		}

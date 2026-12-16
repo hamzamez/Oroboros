@@ -63,19 +63,19 @@ func TestABijectionKeepsTheAnswer(t *testing.T) {
 					coef[x] = a
 				}
 			}
-			cs = append(cs, Constraint{Coef: zs(coef), K: big.NewInt(int64(r.Intn(31) - 15)), Eq: r.Intn(4) == 0})
+			cs = append(cs, Constraint{T: linMap(zs(coef), big.NewInt(int64(r.Intn(31)-15))), Eq: r.Intn(4) == 0})
 		}
 		want := brute(cs, names, 3)
 		m := ZBig(new(big.Int).Lsh(big.NewInt(int64(1+r.Intn(5))), uint(60+r.Intn(20))))
 		var fs []*Formula
 		for k, c := range cs {
-			l := Lin{Coef: c.Coef, K: c.K}
+			l := c.T
 			for _, xy := range [][2]string{{"a", "b"}, {"b", "c"}} {
-				if a := l.Coef[xy[0]]; !a.Zero() {
+				if a := l.Coef(xy[0]); !a.Zero() {
 					l = l.Plus(Var(xy[1]), a.Mul(m))
 				}
 			}
-			cs[k] = Constraint{Coef: l.Coef, K: l.K, Eq: c.Eq}
+			cs[k] = Constraint{T: l, Eq: c.Eq}
 			if c.Eq {
 				fs = append(fs, EqF(l))
 			} else {

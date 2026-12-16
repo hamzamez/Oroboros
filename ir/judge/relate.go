@@ -137,7 +137,8 @@ func (j *reader) when(c ir.V, holds bool) []relation {
 		}
 		rs := append(append([]relation(nil), w.known...), j.when(w.gave[at], holds)...)
 		for _, r := range rs {
-			for x := range r.t.Coef {
+			for _, xc := range r.t.Terms() {
+				x := xc.X
 				names[x] = true
 			}
 		}
@@ -396,7 +397,7 @@ func (j *reader) denied(t lin, rel []relation, v ir.V, left *int) bool {
 		return false
 	}
 	near, choice := j.about(t, rel, v)
-	if presburger.Satisfiable(append([]presburger.Constraint{{Coef: t.Coef, K: presburger.KOf(t)}}, near...)) == presburger.Unsat {
+	if presburger.Satisfiable(append([]presburger.Constraint{{T: t}}, near...)) == presburger.Unsat {
 		return true
 	}
 	if choice < 0 {
@@ -418,7 +419,8 @@ func (j *reader) about(t lin, rel []relation, asked ir.V) (out []presburger.Cons
 	seen, used := map[string]bool{}, make([]bool, len(rel))
 	var todo []string
 	meet := func(l lin) {
-		for x := range l.Coef {
+		for _, xc := range l.Terms() {
+			x := xc.X
 			if !seen[x] {
 				seen[x] = true
 				todo = append(todo, x)
@@ -451,11 +453,11 @@ func (j *reader) about(t lin, rel []relation, asked ir.V) (out []presburger.Cons
 		}
 		if r.lo != nil {
 			l := presburger.Var(x).Add(num(r.lo), -1)
-			out = append(out, presburger.Constraint{Coef: l.Coef, K: presburger.KOf(l)})
+			out = append(out, presburger.Constraint{T: l})
 		}
 		if r.hi != nil {
 			l := num(r.hi).Add(presburger.Var(x), -1)
-			out = append(out, presburger.Constraint{Coef: l.Coef, K: presburger.KOf(l)})
+			out = append(out, presburger.Constraint{T: l})
 		}
 		for i := len(rel) - 1; i >= 0; i-- {
 			if used[i] {
@@ -469,9 +471,9 @@ func (j *reader) about(t lin, rel []relation, asked ir.V) (out []presburger.Cons
 				}
 				continue
 			}
-			if _, has := rel[i].t.Coef[x]; has {
+			if _, has := rel[i].t.Has(x); has {
 				used[i] = true
-				out = append(out, presburger.Constraint{Coef: rel[i].t.Coef, K: presburger.KOf(rel[i].t), Eq: rel[i].eq})
+				out = append(out, presburger.Constraint{T: rel[i].t, Eq: rel[i].eq})
 				meet(rel[i].t)
 			}
 		}

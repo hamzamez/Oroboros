@@ -159,7 +159,8 @@ func (tr *relTr) box(l presburger.Lin) (iv, bool) {
 		return iv{}, false
 	}
 	out := rangeE(k, k)
-	for x, c := range l.Coef {
+	for _, xc := range l.Terms() {
+		x, c := xc.X, xc.C
 		var p V
 		if _, err := fmt.Sscanf(x, "v%d", &p); err != nil {
 			return iv{}, false

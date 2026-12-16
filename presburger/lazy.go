@@ -119,7 +119,8 @@ func weight(f *Formula) int {
 func (m *model) holds(f *Formula) (v, known bool) {
 	at := func(t Lin) *big.Rat {
 		out := new(big.Rat).SetInt(KOf(t))
-		for x, k := range t.Coef {
+		for _, xc := range t.Terms() {
+			x, k := xc.X, xc.C
 			if y, ok := m.ints[x]; ok {
 				out.Add(out, new(big.Rat).Mul(new(big.Rat).SetInt(k.Big()), y))
 			}

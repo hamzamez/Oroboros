@@ -42,7 +42,8 @@ type evalAt struct {
 
 func (e *evalAt) lin(l presburger.Lin) *big.Int {
 	out := new(big.Int).Set(presburger.KOf(l))
-	for n, c := range l.Coef {
+	for _, xc := range l.Terms() {
+		n, c := xc.X, xc.C
 		v := e.name(n)
 		if v == nil {
 			return nil

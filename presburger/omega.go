@@ -46,11 +46,10 @@ import (
 	"sync/atomic"
 )
 
-// A Constraint is Σ Coef[x]·x + K ≥ 0, or = 0 when Eq.
+// A Constraint is T ≥ 0, or T = 0 when Eq.
 type Constraint struct {
-	Coef map[string]Z
-	K    *big.Int // nil is 0
-	Eq   bool
+	T  Lin
+	Eq bool
 }
 
 // Result is the answer to a satisfiability question.
@@ -109,8 +108,9 @@ func satisfiable(cs []Constraint, pl *pool) (r Result) {
 	}()
 	p := make([]row, 0, len(cs))
 	for _, c := range cs {
-		r := row{coef: map[string]Z{}, k: kOf(c.K), eq: c.Eq}
-		for x, a := range c.Coef {
+		r := row{coef: map[string]Z{}, k: KOf(c.T), eq: c.Eq}
+		for _, xc := range c.T.Terms() {
+			x, a := xc.X, xc.C
 			if !a.Zero() {
 				r.coef[x] = a
 			}

@@ -649,7 +649,8 @@ func (j *reader) tests() []string {
 	}
 	var out []string
 	for _, r := range j.rel[min(j.arms[len(j.arms)-1], len(j.rel)):] {
-		for x := range r.t.Coef {
+		for _, xc := range r.t.Terms() {
+			x := xc.X
 			out = append(out, x)
 		}
 		out = append(out, r.of...)

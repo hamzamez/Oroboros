@@ -504,7 +504,8 @@ func (q *Context) form(t Lin) (v int, g Z, neg bool) {
 	}
 	var buf [8]kv
 	cs := buf[:0]
-	for x, c := range t.Coef {
+	for _, xc := range t.Terms() {
+		x, c := xc.X, xc.C
 		if !c.Zero() {
 			cs = append(cs, kv{x, c})
 			g = gcdZ(g, c)
@@ -549,7 +550,7 @@ func (q *Context) form(t Lin) (v int, g Z, neg bool) {
 
 // ge is t ≥ 0 as a bound: g·v + k ≥ 0 is v ≥ ⌈−k/g⌉, and of −t, v ≤ ⌊k/g⌋.
 func (q *Context) ge(t Lin) *qf {
-	k := kOf(t.K)
+	k := KOf(t)
 	v, g, neg := q.form(t)
 	if v < 0 {
 		if k.Sign() >= 0 {
@@ -566,11 +567,7 @@ func (q *Context) ge(t Lin) *qf {
 	return &qf{k: qBound, v: v, hi: neg, b: ZBig(b)}
 }
 
-func plusK(t Lin, k int64) Lin {
-	c := t.clone()
-	c.K = new(big.Int).Add(kOf(c.K), big.NewInt(k))
-	return c
-}
+func plusK(t Lin, k int64) Lin { return t.Add(Const(k), 1) }
 
 // conv is a formula, or its negation, as the search reads it. Every free variable is ∃.
 func (q *Context) conv(f *Formula, neg bool) *qf {
@@ -615,11 +612,12 @@ func (q *Context) read(f *Formula, neg bool) *qf {
 	case FDiv, FNDiv:
 		div := (f.Kind == FDiv) != neg
 		all := f.D > 0
-		for _, c := range f.T.Coef {
+		for _, xc := range f.T.Terms() {
+			c := xc.C
 			all = all && ZOf(f.D).Divides(c)
 		}
 		if all {
-			if (new(big.Int).Mod(kOf(f.T.K), big.NewInt(f.D)).Sign() == 0) == div {
+			if (new(big.Int).Mod(KOf(f.T), big.NewInt(f.D)).Sign() == 0) == div {
 				return qTrue
 			}
 			return qFalse
@@ -676,10 +674,11 @@ func (q *Context) read(f *Formula, neg bool) *qf {
 // even is an equation no integer solves, where its coefficients' gcd does not divide its constant.
 func (q *Context) even(t Lin) (*qf, bool) {
 	var g Z
-	for _, c := range t.Coef {
+	for _, xc := range t.Terms() {
+		c := xc.C
 		g = gcdZ(g, c)
 	}
-	if g.Cmp(zOne) > 0 && new(big.Int).Mod(kOf(t.K), g.Big()).Sign() != 0 {
+	if g.Cmp(zOne) > 0 && new(big.Int).Mod(KOf(t), g.Big()).Sign() != 0 {
 		return qFalse, true
 	}
 	return nil, false
@@ -688,10 +687,8 @@ func (q *Context) even(t Lin) (*qf, bool) {
 // rename is f with a variable another.
 func (f *Formula) rename(x, y string) *Formula {
 	c := *f
-	if k, ok := f.T.Coef[x]; ok {
-		c.T = f.T.clone()
-		delete(c.T.Coef, x)
-		c.T.Coef[y] = k
+	if k, ok := f.T.Has(x); ok {
+		c.T = f.T.Without(x).With(y, k)
 	}
 	if f.Var == x && (f.Kind == FExists || f.Kind == FForall) {
 		return &c

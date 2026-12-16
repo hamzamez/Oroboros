@@ -2423,15 +2423,18 @@ func thresholds(tg *emit.Target, f *Func) []ep {
 // It is what bounds the sieve's `i` from `(< (* i i) n)`: without it the
 // guard narrowed the product and nothing it was computed from.
 //
-// A saved entry is a value's fact, or a difference of the zone (diff: dk's
-// old entry dv, dhad whether it had one), or the mark bot: the arm's condition
-// is unsatisfiable, every disjunct of it refined to ⊥.
+// A saved entry is a value's interval before (old), or its whole fact (full) where more than its interval changed, or a
+// difference of the zone (diff: dk's old entry, dhad whether it had one), or the mark bot: the arm's condition is
+// unsatisfiable, every disjunct of it refined to ⊥. THE ENTRY IS A SUM, each variant what its change needs: a refinement
+// moves a value's interval alone, and saving its whole fact, three intervals, made the trail 390 bytes an entry and
+// 8.5 GB of the prover's heaviest tests' allocation (linforms-2026-12-16); an entry is a third of that, a whole fact by
+// pointer where an assumption is learnt (holds.go). Entries are restored in reverse order, so each restores its state.
 type savedFact struct {
 	v    V
-	f    fact
+	old  iv    // a value's interval before (full nil), or a difference's entry (diff)
+	full *fact // a value's whole fact before, where more than its interval changed (learn)
 	diff bool
 	dk   [2]V
-	dv   iv
 	dhad bool
 	bot  bool
 }
@@ -2443,12 +2446,16 @@ func (a *intervals) restore(saved []savedFact) {
 		case x.bot:
 		case x.diff:
 			if x.dhad {
-				a.assumed[x.dk] = x.dv
+				a.assumed[x.dk] = x.old
 			} else {
 				delete(a.assumed, x.dk)
 			}
 		default:
-			a.fs[x.v] = x.f
+			if x.full != nil {
+				a.fs[x.v] = *x.full
+			} else {
+				a.fs[x.v].v = x.old
+			}
 		}
 	}
 }
@@ -2490,7 +2497,7 @@ func (a *intervals) noteEntry(k [2]V, d iv, saved []savedFact) []savedFact {
 			return saved
 		}
 	}
-	saved = append(saved, savedFact{diff: true, dk: k, dv: old, dhad: had})
+	saved = append(saved, savedFact{diff: true, dk: k, old: old, dhad: had})
 	a.assumed[k] = m
 	if m.bot {
 		saved = append(saved, savedFact{v: -1, bot: true})
@@ -2614,7 +2621,7 @@ func (a *intervals) joinDisjuncts(saved []savedFact, ds ...func([]savedFact) []s
 		if e.diff {
 			saved = a.noteDiff(e.k[0], e.k[1], j, saved)
 		} else if cur := a.fs[e.v].v; meetIV(cur, j) != cur {
-			saved = append(saved, savedFact{v: e.v, f: a.fs[e.v]})
+			saved = append(saved, savedFact{v: e.v, old: a.fs[e.v].v})
 			a.fs[e.v].v = meetIV(cur, j)
 		}
 	}
@@ -2632,7 +2639,7 @@ func (a *intervals) back(v V, z iv, saved []savedFact, depth int) []savedFact {
 	if m == cur {
 		return saved
 	}
-	saved = append(saved, savedFact{v: v, f: a.fs[v]})
+	saved = append(saved, savedFact{v: v, old: a.fs[v].v})
 	a.fs[v].v = m
 	if src, ok := a.piOf[v]; ok {
 		saved = a.back(src, m, saved, depth)

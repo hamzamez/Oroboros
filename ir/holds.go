@@ -64,7 +64,8 @@ func (a *intervals) learn(v V, f fact) {
 	}
 	if a.frame != nil && !PlantAssumptionStays {
 		if fr := a.until(v); fr != nil {
-			fr.saved = append(fr.saved, savedFact{v: v, f: a.fs[v]})
+			old := a.fs[v]
+			fr.saved = append(fr.saved, savedFact{v: v, full: &old})
 			a.stays(v, fr.r)
 		} else {
 			a.stays(v, nil)
@@ -87,7 +88,7 @@ func (a *intervals) learnDiff(k [2]V, x iv) {
 	}
 	if a.frame != nil && !PlantAssumptionStays {
 		if fr := a.until(k[0], k[1]); fr != nil {
-			fr.saved = append(fr.saved, savedFact{diff: true, dk: k, dv: old, dhad: had})
+			fr.saved = append(fr.saved, savedFact{diff: true, dk: k, old: old, dhad: had})
 		}
 	}
 	a.assumed[k] = x

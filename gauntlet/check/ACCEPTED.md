@@ -10447,3 +10447,21 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - emitted text changed — `examples/big/pidigits.oro windows`
 - emitted text changed — `gauntlet/differential/cases/render.oro windows`
+
+## 2026-12-16 — on a83f0fa7, with uncommitted changes
+
+**Reason:** Algorithm D in place for every division and remainder on the LLVM layer (dmach): one buffer a division, the rendering's steps, the window's next word read a step ahead; the old step's nine helpers deleted. pi at 6,000 digits 542 -> 459 ms (Go by hand 435); a quotient by a 496-digit numeral 4,085 -> 3,695 ms
+
+1164 runs: 827 emitted, 337 refused; 6035 of 6037 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+9 change(s):
+
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`

@@ -156,8 +156,9 @@ one: what is known is carried through the compiler, and ownership has one set of
 ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go first.
 
 1. The book's compiler faults: two internal messages that reach a program, then refusals that give the wrong reason.
-2. The digits of π against Go by hand, gap by gap (*2026-12-16*): measured with code placed alike, the gap is no allocation,
-   and one allocator serves every region; what is left is small, decided work and the instructions a machine offers.
+2. The digits of π against Go by hand, gap by gap (*2026-12-16*): one allocator serves every region and the division runs in
+   place; π is 1.12–1.14 times Go's at 6,000 digits. Left: handing a round's storage to the next before its last branch,
+   which first lost a cell and was taken back, and small, decided work.
 3. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it.
 4. A refusal that says the values that make its claim false.
 5. A map whose values are integers of any size.

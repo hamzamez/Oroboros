@@ -225,7 +225,7 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 			if marked(body) {
 				continue // a block below it is a call first
 			}
-			if n := size(body); n < o.small || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) || o.doubleCrosses(f, r, end, body) || o.yieldsBuffer(f, r, end, body) {
+			if n := size(body); n < o.small || o.frameTerm(strings.TrimPrefix(r.Stmts[at].Name, BlockPrefix)) || o.guardedIn(f, body) || o.chosenAfter(f, r, end, body) || o.doubleCrosses(f, r, end, body) || o.yieldsBuffer(f, r, end, body) {
 				r.Stmts = append(append(r.Stmts[:at:at], r.Stmts[at+1:end]...), r.Stmts[end+1:]...)
 				again = true
 				break
@@ -240,6 +240,29 @@ func (o *outliner) innermost(f *Func, r *Region) []*block {
 }
 
 // marked says a block's statements' regions hold a mark.
+// A FRAME'S ALLOCATION IS ITS ACTIVATION'S (ADR 0241): the frame pass and W11 keep every frame region inside the block that
+// made it (ir/frame.go's blocksOf), so the one block that answers a frame region is the allocation's own term, realized where
+// alloc-frame stood. Its meaning is the activation that runs it, so it is never a call: as one it would answer its own popped
+// frame, which the JSON tokenizer's fixed slot did when a sort-blind tracing let its term go (frames-2026-12-16).
+func (o *outliner) frameTerm(name string) bool {
+	if PlantFrameOutlined {
+		return false
+	}
+	for _, op := range []string{"alloc-frame", "alloc-frame-raw", "alloc-frame-fixed", "alloc-frame-fixed-raw"} {
+		if names, _, ok := o.tg.RealizedNames(op); ok {
+			for _, n := range names {
+				if n == name {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+// PlantFrameOutlined outlines a block whose frame region is read after it: its caller reads a popped frame.
+var PlantFrameOutlined bool
+
 func marked(ss []Stmt) bool {
 	for _, s := range ss {
 		for _, sub := range s.Sub {

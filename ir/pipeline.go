@@ -361,6 +361,13 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 			if err := CheckReleases(tg, f); err != nil && !PlantReleasesUnchecked {
 				return nil, fmt.Errorf("%s: %v", name, err)
 			}
+			// A REGION THAT DIES IN THE CALL THAT MADE IT TAKEN INTO THE FRAME (ADR 0241), checked by W11's frame rule: first,
+			// since the frame costs nothing and a token still costs the allocation it is handed to
+			if Frames(tg, f) > 0 {
+				if err := CheckFrames(tg, f); err != nil {
+					return nil, fmt.Errorf("%s: %v", name, err)
+				}
+			}
 			// AND A DEAD TABLE'S STORAGE TAKEN BY THE NEXT TABLE OF ITS SIZE
 			// (R1b), checked by W12.
 			if Reuse(tg, f) > 0 {

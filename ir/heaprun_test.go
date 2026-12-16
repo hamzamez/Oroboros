@@ -221,9 +221,9 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		return cval{ptr: true, at: h.make(what)}
 	}
 	switch s.Name {
-	case "alloc", "alloc-raw":
+	case "alloc", "alloc-raw", "alloc-frame", "alloc-frame-raw", "alloc-frame-fixed", "alloc-frame-fixed-raw": // a frame's region is a cell as the heap's is: made, then emptied at its release (ADR 0241)
 		return one(cval{ptr: true, at: h.make(fmt.Sprintf("an allocation in %s at %%%d %s %v of %d types", in.f.Name, s.Res[0], s.Name, s.Args, len(in.f.Types)))})
-	case "release":
+	case "release", "release-frame", "release-frame-fixed":
 		h.empty(a(0), "a release")
 		return one(cval{b: true})
 	case "release-numeral":

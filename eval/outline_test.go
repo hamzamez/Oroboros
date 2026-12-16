@@ -69,6 +69,9 @@ func TestTheSizeDialKeepsTheVerdict(t *testing.T) {
 // tables were never released, and a call leaked them (569 MB where the old compiler's took 7.8). Under the planted fault, none is.
 func TestTheEvaluatorsBuffersAreReleased(t *testing.T) {
 	t.Setenv("ORO_NOBLOCKS", "1")
+	// the heap's releases are counted: the frame's regions are the return's (ADR 0241)
+	ir.PlantNoFrames = true
+	defer func() { ir.PlantNoFrames = false }()
 	frees := func() int {
 		us, err := compileWith("windows", "../examples/json/tree.oro", "", "a", false, nil)
 		if err != nil {

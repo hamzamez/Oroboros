@@ -22,6 +22,9 @@ import (
 //
 // Each fault puts its form back: `space?` a function again, and four releases in the measured parser.
 func TestTheTreesScanIsOneSwitch(t *testing.T) {
+	// the stack's release is the law's subject: in the frame it would have none (ADR 0241)
+	ir.PlantNoFrames = true
+	defer func() { ir.PlantNoFrames = false }()
 	gen := func() string {
 		out := filepath.Join(t.TempDir(), "o.ll")
 		if err := run("../../targets", filepath.Join("..", "..", "examples", "json", "tree.oro"), "windows", out, "tree", "../../lib", false, ""); err != nil {

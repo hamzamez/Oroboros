@@ -35,5 +35,6 @@ runtime "rt/i686.ll"
 // symbol C's decoration makes of it, __chkstk and __fltused, is the import library's.
 runtime "_chkstk" lib "ntdll"
 runtime "_fltused" lib "ntdll"
+runtime "memset" lib "ntdll"
 
 build "cmd /c .\\build.bat"

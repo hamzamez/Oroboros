@@ -6,4 +6,6 @@
 module llvm/os {
     pub fn max_bytes() (0..2^63-1) { 2147483648 }
     pub fn max_len() (0..2^63-1) { 2147483639 }
+    // a quarter of the 64-bit member's: the address space is 2³¹ bytes, and each thread's stack reserved in it
+    pub fn frame_max() (0..2^20) { 16383 }
 }

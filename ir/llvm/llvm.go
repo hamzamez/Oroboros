@@ -353,6 +353,16 @@ func (p *printer) val(v ir.V) string {
 	if p.pl.Zero[r] {
 		switch p.ty(r) {
 		case "ptr":
+			// THE ZERO OF A TABLE IS THE EMPTY TABLE (Theorem R, data.md §5.5.5): what a constructor writes into a slot its tag
+			// does not select. As null it broke tableAttr's theorem: a variant's slot passed to a kept function's parameter,
+			// which says nonnull dereferenceable(8), is undefined behaviour, and LLVM deleted the path that passed it
+			// (frames-2026-12-16: TinyRetroPad's failed save taken for a written one on i686). The empty table's global is
+			// non-null, 8-aligned and holds its length, 0, and the zero byte past it. No path releases an unselected slot,
+			// which as null would have been read for its length.
+			if t := p.f.Types[r]; !PlantZeroTableNull && !core.IsCell(t) && (t == "string" || ir.ElemOf(p.tg, t) != "") {
+				emit.LLVMImports[zeroTable+" = private unnamed_addr constant { i64, [8 x i8] } zeroinitializer, align 8"] = true
+				return zeroTable
+			}
 			return "null"
 		case "i1":
 			return "false"
@@ -599,7 +609,8 @@ func (p *printer) rangeAttr(ty string) string {
 // length, so `dereferenceable(8)` reads only the length's word. A segment is
 // a rule, never a pointer into a region's interior at a boundary (a segment at
 // a kept boundary is not built, ADR 0113), and a dead region's token, which
-// may be null, is a loop's variable, never a function's parameter. ∎ A cell,
+// may be null, is a loop's variable, never a function's parameter; and the zero a constructor writes into a slot its tag
+// does not select (Theorem R) is the empty table's global, zeroTable, `align 8`. ∎ A cell,
 // a raw `ptr` (a Win32 handle) and anything else take no attribute.
 func (p *printer) tableAttr(ty string, param bool) string {
 	if PlantNoTableAttr || p.llty(ty) != "ptr" || core.IsCell(ty) {
@@ -627,6 +638,13 @@ func (p *printer) tableAttr(ty string, param bool) string {
 	}
 	return fmt.Sprintf("%s nonnull dereferenceable(%d) align 8", na, n)
 }
+
+// zeroTable is the empty table's global, the zero of every table and string type (Theorem R).
+const zeroTable = "@oro.zerotable"
+
+// PlantZeroTableNull spells a table's zero null, as before frames-2026-12-16: a variant's unselected slot then breaks
+// tableAttr's theorem at a kept function's parameter.
+var PlantZeroTableNull bool
 
 // PlantNoaliasResult prints noalias on a lent buffer's result too, the bug
 // the gauntlet's smooth_into first showed: TestALentBufferIsNoalias must see it.

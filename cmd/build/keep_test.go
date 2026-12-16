@@ -88,11 +88,13 @@ export fn main() {
 	if err != nil {
 		t.Fatalf("with the lending call pure: %v; want the stale zero fill to prove the sum", err)
 	}
-	// the wrong verdict the rule exists to refuse: b[0] is 150, so show is
-	// called outside its set 0..2^63-1
+	// the wrong verdict the rule exists to refuse: b[0] is 150, so show's argument is outside its set 0..2^63-1, and the
+	// stale proof's claim of it, b[0] = 0 and so 2^63 - 11 + n ∈ [2^63 - 11, 2^63 - 2], is false of the run. What the run
+	// prints instead is LLVM's answer to an overflow the proof said away, a wrapped negative or, since the buffer is the
+	// frame's (frames-2026-12-16), another number: either is outside the claim
 	out, _ := program(exe).CombinedOutput()
-	if v, err := strconv.ParseInt(strings.TrimSpace(string(out)), 10, 64); err == nil && v >= 0 {
-		t.Errorf("the planted build printed %q; want show's argument outside 0..2^63-1", out)
+	if v, err := strconv.ParseInt(strings.TrimSpace(string(out)), 10, 64); err == nil && v >= 9223372036854775797 && v <= 9223372036854775806 {
+		t.Errorf("the planted build printed %q, inside its stale proof's claim; want the run to contradict it", out)
 	}
 }
 

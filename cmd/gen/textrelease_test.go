@@ -11,6 +11,9 @@ import (
 // function's that makes it. Their terms were substituted after the release pass, so the buffer a numeral was written in, and the text, were no one's: 300,000 lines printed held
 // 95 MB. Each program's every making has a release, and each fault has fewer.
 func TestATextMadeIsReleased(t *testing.T) {
+	// the heap's releases are counted: the frame's regions are the return's (ADR 0241)
+	ir.PlantNoFrames = true
+	defer func() { ir.PlantNoFrames = false }()
 	frees := func(src string) (makes, frees int) {
 		ll, err := genWin(t, src)
 		if err != nil {

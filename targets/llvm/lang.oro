@@ -245,6 +245,54 @@ module lang {
         }
     }
 
+    // A REGION THAT DIES IN THE CALL THAT MADE IT (ADR 0241): a laminar family,
+    // so the frame serves it, and the next call takes the addresses this one
+    // gave back when it returned. Up to os.frame_max() bytes; past it the heap,
+    // by the same test at the release, so each region is given back by the rule
+    // that made it. A frame is zeroed as `region` is, and a born-full one is not.
+    pub fn allocate_frame(n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
+        b = bytes(n, w)
+        if b <= os.frame_max() {
+            p = llvm.frame(llvm.udiv_nat(b + 63, 64) * 64)
+            z = os.zero(p, b)
+            p
+        } else { allocate(n, w) }
+    }
+    pub fn allocate_frame_raw(n ∈ 0..2^47-9, w ∈ 1..16) (ptr) {
+        b = bytes(n, w)
+        if b <= os.frame_max() {
+            p = llvm.frame(llvm.udiv_nat(b + 63, 64) * 64)
+            // the zero past the elements at either layout, as allocate_raw writes it
+            z = llvm.store_zero(llvm.offset(p, n * w + 8))
+            z1 = llvm.store_zero(llvm.offset(p, n + 8))
+            p
+        } else { allocate_raw(n, w) }
+    }
+    pub fn release_frame(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16) (Bool) {
+        if bytes(n, w) <= os.frame_max() { true } else { release(t, n, w) }
+    }
+    // A REGION CERTAINLY THE FRAME'S: where the facts bound the count by cap and b(cap, w) is within os.frame_max(), the
+    // region is a slot of b(cap, w) bytes, a constant, zeroed whole by a constant memset LLVM writes in place, and never
+    // released: the frame pops it. W11 proves n <= cap and the bound (ir/frame.go), so the test below is true on every run
+    // and its other arm is the trap, never taken.
+    pub fn allocate_frame_fixed(n ∈ 0..2^47-9, w ∈ 1..16, cap ∈ 0..2^20) (ptr) {
+        b = bytes(cap, w)
+        if n <= cap && b <= os.frame_max() {
+            p = llvm.frame(llvm.udiv_nat(b + 63, 64) * 64)
+            llvm.memzero(p, b)
+        } else { llvm.trap() }
+    }
+    pub fn allocate_frame_fixed_raw(n ∈ 0..2^47-9, w ∈ 1..16, cap ∈ 0..2^20) (ptr) {
+        b = bytes(cap, w)
+        if n <= cap && b <= os.frame_max() {
+            p = llvm.frame(llvm.udiv_nat(b + 63, 64) * 64)
+            z = llvm.store_zero(llvm.offset(p, n * w + 8))
+            z1 = llvm.store_zero(llvm.offset(p, n + 8))
+            p
+        } else { llvm.trap() }
+    }
+    pub fn release_frame_fixed(t ∈ ptr, n ∈ 0..2^47-9, w ∈ 1..16, cap ∈ 0..2^20) (Bool) { true }
+
     // A TOKEN GIVEN BACK (ADR 0096's reuse): on an iteration's arm that makes
     // no table of its size, the token it was handed is released, unless it is
     // null, so a token is consumed once on every path.

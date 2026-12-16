@@ -32,6 +32,10 @@ var PlantGivenUncopied bool
 // PlantCopyUnweighed makes every owed copy, a join's whether or not it lets anything made be freed (TestAValueGivenAndKeptIsCopied's constant of two).
 var PlantCopyUnweighed bool
 
+// PlantCopyWeighedByItsJoin weighs a join's copy by the join's class alone, as before: a loop's variable a choice took beside the
+// loop's next round is then owned by no one, and its every value lost (TestACopyBuysItsSource).
+var PlantCopyWeighedByItsJoin bool
+
 // PlantPutOwnedByShape gives a table a join of borrowed values as it is, reading who owns it by its shape, born or joined, and not by ownership (TestRandomTablesOwnTheirNumerals; W11 refuses it).
 var PlantPutOwnedByShape bool
 
@@ -209,11 +213,19 @@ func (c *relCtx) worthIt(cs []owed) []owed {
 	for v := range c.births {
 		made[find(c2.rootOf(v))] = true
 	}
+	// AND WHAT A COPY BUYS ITS SOURCE (leakjoin-2026-12-16): given a copy, the join no longer takes the value itself, so a value it
+	// took beside another taker (a loop's next round) is given once a path and is owned, with all its class. `x = if c { b } else
+	// { b + 16 }` with b a loop's variable took b twice; weighed by the join's class alone, a class of copies, the copies bought
+	// nothing, and b's every value was lost (TestTheStorageOfALoopsIntegers' seed 696650123371). PlantCopyWeighedByItsJoin.
+	before := c.ownership()
 	var out []owed
 	for _, x := range cs {
 		keep := !x.join
 		for _, t := range x.to {
 			keep = keep || owned[c2.rootOf(t)] && made[find(c2.rootOf(t))]
+		}
+		if r := c2.rootOf(x.v); !keep && !PlantCopyWeighedByItsJoin {
+			keep = owned[r] && !before[c.rootOf(x.v)] && made[find(r)]
 		}
 		if keep {
 			out = append(out, x)

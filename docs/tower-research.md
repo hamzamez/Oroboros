@@ -8,7 +8,7 @@ calculus, eventually I want something similar even if not exactly the same for o
 language will be written in layers every layer lowers to the next, expressed in a built in compiler-compiler. … even if we
 don't do it now, it should provide an algebra of things to come. discuss and argue, and recommend"*
 
-Research, not a decision. §6 recommends and §7 asks.
+Research; its recommendation decided as ADR 0246 (§6).
 
 ## 1. What Shen is, read from its source
 
@@ -157,44 +157,31 @@ them. And it is the project's own name.
 - **The elegance trap.** ADR 0007 recorded Shen's other failure: exploration without a criterion. Each layer must replace Go
   that exists, with a measure: the same output (the check is the oracle), no slower, fewer lines.
 
-**The walls, found by reading what the meta-programs need:**
-1. **Recursion at the static level.** ADR 0014 keeps recursion out of both levels. A grammar interpreter recurses over a
-   grammar, a pass over a term. closures-direction §8 proposed the rule: *a recursive definition that fully reduces away is a
-   compile-time loop and is fine; one that survives is refused*, bounded by staging's fuel (ADR 0217). syntax-research §8
-   deferred it "until a program asks". The compiler-compiler is that program.
-2. **Recursive data at the static level.** A variant is non-recursive (ADR 0042), and recursive data is a table with
-   positions. A grammar's right-hand sides are trees. Tables of nodes work, but a static level with trees, erased like the
-   rest, is what every meta-language wants.
-3. **A parser's stack at the dynamic level.** No recursion means an explicit stack: §3.3's machine, a table and a loop. This
-   one is not a wall, only the form the residual must take, and it is measurable against `examples/json/tokenize.oro` and
-   the gauntlet's tokenizer (jsontok-2026-11-19).
+**Two walls I first named, and withdrew** (hamza asked why recursion would be needed at the static level):
+1. **Recursion at the static level** (ADR 0014). A grammar interpreter is usually written to call itself, and I took that
+   from the usual implementation rather than from the algebra. A grammar's own recursion is **by name**: a rule that refers to
+   another compiles to a call by rule, an index into the rule table, and is never walked while compiling. Shen's YACC does the
+   same (`non-terminalcode` emits `[NonTerminal Input]` and never descends). What compiling walks is one rule's right-hand
+   side, a finite term, folded by a static loop over its postorder (ADR 0217), or built by combinators applied to their parts,
+   finitely deep, no function calling itself. The cycle lives only at run time, in the parser's stack.
+2. **Recursive data at the static level.** Not needed for the same reason: combinators hold the nesting in their
+   applications, or a rule is a table in postorder.
 
-## 6. Recommendation
+What remains is the form the residual takes: a parser's stack at run time, §3.3's machine, a table and a loop, measurable
+against `examples/json/tokenize.oro` and the gauntlet's tokenizer (jsontok-2026-11-19).
 
-Ordered by dependence, a program first.
+## 6. Recommendation, decided (ADR 0246)
 
-1. **Write a grammar in J today** and name what fails (the rule hamza set: in the language first). A JSON grammar and its
-   semantics as an algebra, run on a static string and then on a file. Expected: walls 1 and 2.
-2. **Decide the static level's recursion** (§7): closures-direction's rule, recursion on static data that staging erases,
-   refused where it survives. Then recursive variants at the static level, if 1 shows a table of nodes is the wrong form.
-3. **`lib/grammar`, a module you call**: a PEG as a static value, Ohm's separation of grammar and semantics, the residual a
+hamza, 2026-12-17: "yes, library first, no user syntax, go ahead with the plan". In the plan's order:
+
+1. **A JSON grammar written in J**, named rules and combinators or a postorder table, compiled by a static loop into a
+   parsing loop, and what fails named before anything is built. It tests §5's claim that no recursion is needed.
+2. **`lib/grammar`, a module you call**: a PEG as a static value, Ohm's separation of grammar and semantics, the residual a
    parsing machine emitting postorder, each semantics an algebra folded by one loop. Measured against the hand-written JSON
-   tokenizers. This is "modules that we can call", and it changes no word of J.
-4. **The IR's text as one invertible description**, print and read from one grammar: the smallest real layer, already
-   guarded by a byte-for-byte round trip (ADR 0038).
-5. **J's reader as a grammar**, compiled by the Go target and linked into the compiler: the first turn of the snake.
-   Criterion: every refusal text the check holds, unchanged, and jparse.go's speed.
-6. **Lowerings as deltas** (§3.1): ι, the realizations, generalized to the IR's own passes, each pass its changed equations.
-7. **Datalog for the analyses** (§3.4), when ownership-research's step comes: the ownership and ρ fixpoints as rules.
+   tokenizers. It changes no word of J.
+3. Later, each its own decision: **the IR's text as one invertible description** (print and read from one grammar, already
+   guarded by ADR 0038's round trip); **J's reader as a grammar**, compiled by the Go target into the compiler (every refusal
+   text the check holds unchanged, jparse.go's speed); **lowerings as deltas** (§3.1); **Datalog for the analyses** (§3.4).
 
-**Deliberately not**: user syntax extension (a separate decision, when a program asks for one); Prolog or search in the
-compiler; a programmable type system; and any tower that runs at run time, which was KLambda's wall.
-
-## 7. For hamza
-
-1. **What the compiler-compiler is for first**: the compiler's own layers (the reader, the IR's text, passes), or modules a
-   program calls (a grammar library)? §6 puts the library first because a program can demand it and the check can measure
-   it, and the compiler's layers after.
-2. **ADR 0014 at the static level**: allow recursion that staging erases, bounded by fuel, refused where it survives?
-3. **User syntax**: kept out (no macros, J is the surface), with grammars only as called modules? §5 argues yes.
-4. **Where in the plan**: before or after the current plan's items 1–4.
+**Deliberately not**: user syntax extension (ADR 0246); Prolog or search in the compiler; a programmable type system; recursion
+at the static level unless step 1 shows it needed; and any tower that runs at run time, which was KLambda's wall.

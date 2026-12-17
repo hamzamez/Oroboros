@@ -361,6 +361,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   at the caller, so `decimal` of it inlines the program whole; a loop's counter bounded by its trip
   count in the body (`ones(1)`); the seven on the fixed limbs; a word mask on a host bignum
   (`y & 1` as `Bit(0)`); Stein's loops' termination on numerals.
+- falserun ([falserun](../../gauntlet/results/falserun-2026-12-17.md)): a refusal's values run where a parameter is a table, the
+  model naming its length and entries.
 
 ## 9. Waiting for a program
 

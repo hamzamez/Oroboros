@@ -153,15 +153,18 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-17.* The plan set by [docs/assessment-2026-12-17b.md](docs/assessment-2026-12-17b.md), which scored the last
-one: a map's values of any size (Catalan's numbers on every target), the digits of π at 1.06–1.07 times Go's by hand, a refusal
-that says values where its claim is false. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order
-is the algebra's dependence: a wrong answer would go first, and a program comes first among the rest.
+*Updated 2026-12-17.* After [docs/assessment-2026-12-17b.md](docs/assessment-2026-12-17b.md) set a plan, a second reading changed
+it: [Shen](docs/tower-research.md), a language written in itself, layer by layer, and from it a decision
+([ADR 0246](docs/decisions/0246-a-grammar-is-a-module-a-program-calls.md)) that a grammar is a module a program calls, and that
+J's syntax stays J's. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's
+dependence: a wrong answer first, and a program first among the rest.
 
-1. Go's packages, a program needing each.
-2. A refusal's values checked by running the function there (done, where every parameter is an integer).
-3. The schoolbook product's inner loop as LLVM's own wide product.
-4. The run of the IR with storage through tables a host hands back.
+1. A refusal's values name a library's own variable (finding 328): fixed so they name the program's.
+2. A JSON grammar written in the language, and what fails named.
+3. `lib/grammar`, a grammar module a program calls, measured against hand-written parsers.
+4. Go's packages, a program needing each.
+5. The schoolbook product's inner loop as LLVM's own wide product.
+6. The run of the IR with storage through tables a host hands back.
 
 ## Try it
 

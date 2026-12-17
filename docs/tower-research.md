@@ -1,12 +1,5 @@
 # A tower of languages, each lowered by the one below, 2026-12-17
 
-hamza, 2026-12-17: *"in oroboros data folder I left a new folder there called s43, it contains the source code of the shen
-programming language … shen is written in itself, it is elegant it is like the snake that eats itself. I am interested in the
-work of alan kay in the viewpoint research institute, the goal is to express more with less, they extended the old paper meta
-ii, and created ometa, which is now ohm.js, shen has a similar thing built in yacc besides the prolog and the sequent
-calculus, eventually I want something similar even if not exactly the same for oroboros (modules that we can call), and the
-language will be written in layers every layer lowers to the next, expressed in a built in compiler-compiler. … even if we
-don't do it now, it should provide an algebra of things to come. discuss and argue, and recommend"*
 
 Research; its recommendation decided as ADR 0246 (§6).
 

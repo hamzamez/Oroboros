@@ -21,6 +21,9 @@ var PlantShiftByAConstantOnly bool
 // PlantMod64Kept leaves `mod 2^64` of what is no fused term a remainder, as before (TestAModOfTheUnsignedWordIsItsRemainder).
 var PlantMod64Kept bool
 
+// PlantMaskNoRoot reads no mask by 2ⁿ − 1 as π_n, as before: `(x << s) & (2^64 − 1)` is held exactly (TestAMaskIsAResidue).
+var PlantMaskNoRoot bool
+
 // PlantWideLiteralKept leaves a fused term's literal outside the word as it is (TestAFusedLiteralIsItsResidue).
 var PlantWideLiteralKept bool
 
@@ -79,7 +82,7 @@ func Fuse(tg *emit.Target, f *Func) int {
 		// NO CONSTANT, which a parameter is too (the book's finding 322): read as a statement's value alone, `(x << k) mod 2^64` of a parameter k ∈ 0..63 was held exactly where its count was proven
 		// below the width. PlantShiftCountComputedOnly
 		shifts = shifts || d.Op == OShl && d.Name == "" && len(d.Args) == 2 && (def[d.Args[1]] == nil && !PlantShiftCountComputedOnly || def[d.Args[1]] != nil && def[d.Args[1]].Op != OConst)
-		mods = mods || d.Op == OMod && d.Name == ""
+		mods = mods || d.Op == OMod && d.Name == "" || d.Op == OAnd && d.Name == "" && len(d.Args) == 2
 	}
 	if shifts && mods && !PlantShiftByAConstantOnly {
 		counts = analyse(tg, f)
@@ -253,9 +256,57 @@ func Fuse(tg *emit.Target, f *Func) int {
 		kon  *big.Int // the residue, where the operand is a closed constant
 	}
 	var rws []rewrite
+	// A MASK BY 2ⁿ − 1 IS π_n: x & (2ⁿ − 1) = x mod 2ⁿ on every integer (two's complement on ℤ, the 2-adic reading math/big has),
+	// so it is a root as the `mod` is, its operand's term fused under it. At n ≤ 63 the statement is already the mask; at 64 it is
+	// the residue map, as `mod 2^64` becomes; at the target's wrap width, and where the operand leaves the word. Not a root, `((x << s) & (2^64 − 1)) | (y >> (64 − s))` held x << s exactly, a
+	// numeral of any size on windows, where `((x << s) | …) mod 2^64` was a word's shift (shifts-2026-12-17). PlantMaskNoRoot.
+	var masks []*Stmt
+	// leaves says v's fact lies outside the signed word, the facts computed once, where a mask asks
+	var facts []fact
+	leaves := func(v V) bool {
+		if facts == nil {
+			if counts != nil {
+				facts = counts
+			} else {
+				facts = analyse(tg, f)
+			}
+		}
+		return int(v) < len(facts) && !facts[v].v.bot && !facts[v].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi))
+	}
+	maskOf := func(s *Stmt) (other, mask V, n int64, ok bool) {
+		if s.Op != OAnd || len(s.Args) != 2 || s.Name != "" || len(s.Res) != 1 || PlantMaskNoRoot {
+			return 0, 0, 0, false
+		}
+		for j := 0; j < 2; j++ {
+			c, isC := constant(s.Args[j])
+			if !isC || c.Sign() <= 0 {
+				continue
+			}
+			if c1 := new(big.Int).Add(c, big.NewInt(1)); new(big.Int).And(c1, c).Sign() != 0 {
+				continue // not 2ⁿ − 1
+			}
+			if _, both := constant(s.Args[1-j]); both {
+				return 0, 0, 0, false
+			}
+			return s.Args[1-j], s.Args[j], int64(c.BitLen()), true
+		}
+		return 0, 0, 0, false
+	}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
+			if other, _, n, ok := maskOf(s); ok {
+				// at the target's own width alone, and only where the operand leaves the word: a term the word holds gains nothing
+				// by being wrapped, and marked it was printed apart and left the proof count (crc32's `(c ^ b) & 255`)
+				if n > w || !leaves(other) {
+					continue
+				}
+				width, mode = w, MWrap
+				if mark(other) && n == 64 && tg.Word.Unsigned {
+					masks = append(masks, s)
+				}
+				continue
+			}
 			if s.Op != OMod || len(s.Args) != 2 || s.Name != "" {
 				continue
 			}
@@ -280,8 +331,8 @@ func Fuse(tg *emit.Target, f *Func) int {
 			rws = append(rws, rewrite{s: s, n: n, root: mark(s.Args[0])})
 		}
 	})
-	if len(rws) == 0 {
-		return 0
+	if len(rws) == 0 && len(masks) == 0 {
+		return fused
 	}
 	// THE MOD ITSELF, and the divisor's constant term when nothing else reads it.
 	// Statements are changed in place, and the masks' constants inserted and
@@ -344,6 +395,12 @@ func Fuse(tg *emit.Target, f *Func) int {
 		}
 		changed = true
 		deadChain(divisor)
+	}
+	for _, s := range masks {
+		other, mask, _, _ := maskOf(s)
+		s.Op, s.Mode, s.Name, s.Args = OCall, MNone, "u64-of", []V{other}
+		changed = true
+		deadChain(mask)
 	}
 	if !changed && len(before) == 0 && len(dead) == 0 {
 		return fused

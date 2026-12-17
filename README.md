@@ -157,7 +157,7 @@ that says values where its claim is false. Each earlier plan, and how it ended, 
 is the algebra's dependence: a wrong answer would go first, and a program comes first among the rest.
 
 1. Go's packages, a program needing each.
-2. A refusal's values checked by running the function there.
+2. A refusal's values checked by running the function there (done, where every parameter is an integer).
 3. The schoolbook product's inner loop as LLVM's own wide product.
 4. The run of the IR with storage through tables a host hands back.
 

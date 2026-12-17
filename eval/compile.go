@@ -190,7 +190,7 @@ func compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 		}
 		f, leg, _, err := p.completed(q, u.Name, sigs, checked, note, legA[q], finish)
 		if err != nil {
-			return nil, err
+			return nil, runAtFalse(tg, r, q, u.Name, err)
 		}
 		u.Func, u.Leg = f, leg
 		out = append(out, u)

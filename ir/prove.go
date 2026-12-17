@@ -3065,6 +3065,10 @@ func decideClaims(tg *emit.Target, f *Func, checked bool) error {
 	return err
 }
 
+// ClaimsRefused is decideClaims for a function staged elsewhere: the evaluator's run of an entry at a refusal's values
+// (eval/falseat.go), whose claims are decided as a compile's are.
+func ClaimsRefused(tg *emit.Target, f *Func) error { return decideClaims(tg, f, false) }
+
 // claimsOwed counts the claims f owes. EVERY CLAIM MADE IS ENDED (carried-research §2.4): proven, run or refused. Nothing may take one out between the staging that makes it and this decision, and what does is heard, since the numbers differ.
 func claimsOwed(f *Func) int {
 	n := 0

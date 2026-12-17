@@ -125,7 +125,7 @@ values; and fixed a regression and a checker's false alarm the random runs found
 By dependence, a wrong answer first, and **a program first among the rest**:
 
 1. **Go's packages, a program needing each**: `head` and `flag` ([golibflag](gauntlet/results/golibflag-2026-12-17.md)); the next program the corpus does not have, written in J first, what fails named before anything is built.
-2. **The refusal's values run by staging**: a function staged with its parameters bound to `false at:`'s values is a run of it (ADR 0217); where the claim fails there, the refusal says so.
+2. **The refusal's values run by staging**: built ([falserun](gauntlet/results/falserun-2026-12-17.md)), `run at n = 7: false there` or `it holds there`; a run where a table is given is not.
 3. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
 4. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
 

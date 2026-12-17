@@ -330,15 +330,17 @@ module big/nat {
     // 70). It holds, len(o) = ma + mb + 1 with j < mb, but the copies of ma and mb
     // the row sees are not related to the length the caller built, so the check is
     // a missing proof, its arm never taken (store-2026-11-16). Per digit it cost the
-    // 32-word product 8%.
-    fn macrow(ml, o linear, no, a, la, ma, y, j) {
+    // 32-word product 8%. THE READ OF o IS THE STORE'S PLACE, proven by the same two
+    // facts, i < ma and j + ma < len(o); read through a guard it cost a compare and a
+    // branch a digit, Catalan's numbers 15% (masks-2026-12-17).
+    fn macrow(ml, o linear, a, la, ma, y, j) {
         case {
             j < 0 || j + ma >= len(o) -> ()
             else -> {
                 loop i = 0, k = 0 {
                     i >= ma -> { o[i + j] := k; () }
                     else -> {
-                        t = dg(a, la, i) * y + rg(o, no, i + j) + k
+                        t = dg(a, la, i) * y + o[i + j] + k
                         o[i + j] := t & dm
                         again(i + 1, t >> dbits)
                     }
@@ -385,7 +387,7 @@ module big/nat {
                 o[cap - 1] := signed((sgn(a) + sgn(b)) % 2, m)
                 o
             }
-            else -> { macrow(ml, o, cap, a, la, ma, dg(b, lb, j), j); again(j + 1) }
+            else -> { macrow(ml, o, a, la, ma, dg(b, lb, j), j); again(j + 1) }
         }
     }
 

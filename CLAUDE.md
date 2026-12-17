@@ -124,7 +124,7 @@ The last round took the digits of π from 2.4 to 1.05–1.08 times Go by hand, m
 program. By dependence, a wrong answer first, and **a program first among the rest**:
 
 1. **A program that weighs on the language**: a map's values of any size, built ([mapvalues](gauntlet/results/mapvalues-2026-12-17.md): Catalan's numbers on every target, windows 1.47 times Go by hand, the product's kernel item 3's); then Go's packages, a program needing each.
-2. **roundtrip's compile, 3.2 times its baseline** ([timing](gauntlet/results/timing-2026-12-17.md)): bisected over the 692 commits since, fixed where it is the compiler's.
+2. **roundtrip's compile, 3.2 times its baseline**: found and fixed ([chainmemo](gauntlet/results/chainmemo-2026-12-17.md): ownership's chains memoized, 5.60 → 2.94 s at one core, b2aba38 2.17).
 3. **The digits of π, the last 5–8%** ([shifts](gauntlet/results/shifts-2026-12-17.md)): the fusion of `<<` under `mod 2ⁿ`, then the products by 2ᵏ as shifts; the subtractive Karatsuba in place, which the product and a recursive division stand on; the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first.
 4. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
 5. **A refusal that finds its counterexample**: the quick decision's model is in hand ([quicksat](gauntlet/results/quicksat-2026-12-15.md)).

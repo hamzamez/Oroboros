@@ -157,7 +157,7 @@ canonical forms. Each earlier plan, and how it ended, is in the assessments in [
 dependence: a wrong answer would go first, and a program comes first among the rest.
 
 1. A program that weighs on the language: a map whose values are integers of any size (built: Catalan's numbers on every target), then Go's packages.
-2. One program's compile that is three times slower than a month ago, found and fixed.
+2. One program's compile that is three times slower than a month ago, found and fixed (done: a path recomputed at every call, now once).
 3. The digits of π, the last 5–8%: shifts as the machine's shifts, and Karatsuba's product in place.
 4. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it.
 5. A refusal that says the values that make its claim false.

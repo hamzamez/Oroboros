@@ -64,6 +64,7 @@ type relCtx struct {
 	// operations write into (Go's *big.Int, its destination forms). The modes and the fixed point are the same; only what a resource is differs.
 	objects bool
 	parent  map[*Region]loc  // the statement or terminator a region is nested in
+	chains  map[loc][]loc    // each point's chain, memoized (chain)
 	loopOf  map[*Region]bool // a loop's body
 	def     map[V]loc        // a value's definition: a statement, or a region's start (i = −1)
 	uses    map[V][]use      // every use of a table
@@ -777,7 +778,27 @@ func (c *relCtx) recorded(v V, at loc) bool {
 
 // chain is a point's path from the function's body: each region and the
 // index in it of the statement or terminator the next region is nested in.
+//
+// IT IS A FUNCTION OF at AND THE REGIONS' NESTING, which a context fixes when it is made (parent), so it is computed once a point
+// (chains) and its callers read it and never write into it. Rebuilt at each call, it was a fifth of roundtrip's compile, called
+// twice for each pair of a value's uses by mayFollow, and the collector's work after it (timing-2026-12-17). PlantChainUnmemoized.
 func (c *relCtx) chain(at loc) []loc {
+	if ch, ok := c.chains[at]; ok && !PlantChainUnmemoized {
+		return ch
+	}
+	if c.chains == nil {
+		c.chains = map[loc][]loc{}
+	}
+	ch := c.chainOf(at)
+	c.chains[at] = ch
+	return ch
+}
+
+// PlantChainUnmemoized computes a point's chain at every call, as before: the same answers, slower (TestAChainIsItsPoints).
+var PlantChainUnmemoized bool
+
+// chainOf is at's chain, computed.
+func (c *relCtx) chainOf(at loc) []loc {
 	var out []loc
 	for p := at; ; {
 		out = append(out, p)

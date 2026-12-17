@@ -151,18 +151,16 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-15.* The plan set by [docs/assessment-2026-12-15.md](docs/assessment-2026-12-15.md), which scored the last
-one: what is known is carried through the compiler, and ownership has one set of rules. Each earlier plan, and how it
-ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer would go first.
+*Updated 2026-12-17.* The plan set by [docs/assessment-2026-12-17.md](docs/assessment-2026-12-17.md), which scored the last
+one: the digits of π went from 2.4 to 1.05–1.08 times Go's at 6,000 digits, and the prover's terms became their algebra's
+canonical forms. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's
+dependence: a wrong answer would go first, and a program comes first among the rest.
 
-1. The book's compiler faults: two internal messages that reach a program, then refusals that give the wrong reason.
-2. The digits of π against Go by hand, gap by gap (*2026-12-16*): one allocator serves every region and the division runs in
-   place, and a round hands its storage to the next before its last branch; π is 1.05–1.08 times Go's at 6,000 digits. Left:
-   the kernels' carry chains, Karatsuba in place, and small, decided work.
-3. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it.
-4. A refusal that says the values that make its claim false.
-5. A map whose values are integers of any size.
-6. Go's packages, between.
+1. A program that weighs on the language: a map whose values are integers of any size, then Go's packages.
+2. One program's compile that is three times slower than a month ago, found and fixed.
+3. The digits of π, the last 5–8%: shifts as the machine's shifts, and Karatsuba's product in place.
+4. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it.
+5. A refusal that says the values that make its claim false.
 
 ## Try it
 

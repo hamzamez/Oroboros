@@ -115,21 +115,21 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-15.md](docs/assessment-2026-12-15.md).**
+**The current assessment is [assessment-2026-12-17.md](docs/assessment-2026-12-17.md).**
 
-### The plan in force, set 2026-12-15
+### The plan in force, set 2026-12-17
 
-The last round carried what is known (ADR 0239: the prover's core, `ir/judge`, the double word a ring) and gave ownership one set of rules (steps 1 to 3 of [ownership-research.md](docs/ownership-research.md) §4); it wrote almost
-no program, and the standing measure is behind on the digits of π. By dependence, a wrong answer first, each with its program:
+The last round took the digits of π from 2.4 to 1.05–1.08 times Go by hand, made the prover's terms its algebra's canonical forms
+(compiles at 0.70 times their baseline), and fixed five faults the random runs found; for the second round running it wrote no
+program. By dependence, a wrong answer first, and **a program first among the rest**:
 
-1. **The book's compiler faults** ([docs/book/README.md](docs/book/README.md), findings 318 to 324): an internal message reaching a program (a store into a table of tables under `-checked`; `==` of tables of tables), then the refusals that give the wrong reason.
-2. **The digits of π against Go by hand, gap by gap** ([heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md)): one allocator, the division in place and the back-edge token at a round's nodes, built ([tokenarm](gauntlet/results/tokenarm-2026-12-16.md)); the subtractive Karatsuba in place; the fusion of `<<` under `mod 2ⁿ`, then the products by 2ᵏ as shifts ([shifts](gauntlet/results/shifts-2026-12-17.md)), a single row as `mul_small`; the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first.
-3. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
-4. **A refusal that finds its counterexample**: the quick decision's model is in hand where it finds one ([quicksat](gauntlet/results/quicksat-2026-12-15.md)).
-5. **A map's values of any size**, by Catalan's numbers.
-6. **Go's packages**, between.
+1. **A program that weighs on the language**: a map's values of any size, by Catalan's numbers, written in J first, what fails named before anything is built; then Go's packages, a program needing each.
+2. **roundtrip's compile, 3.2 times its baseline** ([timing](gauntlet/results/timing-2026-12-17.md)): bisected over the 692 commits since, fixed where it is the compiler's.
+3. **The digits of π, the last 5–8%** ([shifts](gauntlet/results/shifts-2026-12-17.md)): the fusion of `<<` under `mod 2ⁿ`, then the products by 2ᵏ as shifts; the subtractive Karatsuba in place, which the product and a recursive division stand on; the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first.
+4. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
+5. **A refusal that finds its counterexample**: the quick decision's model is in hand ([quicksat](gauntlet/results/quicksat-2026-12-15.md)).
 
-**Deliberately not next**: the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235).
+**Deliberately not next**: the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the check's memory claims and `GOGC` ([checkgc](gauntlet/results/checkgc-2026-12-17.md)); the prover's remaining allocation.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.

@@ -3,6 +3,9 @@
 Chapters, in order. Each is written for someone learning the language — human or model — and
 leans on examples rather than explanation.
 
+A question about a chapter, or a refusal you cannot read:
+[Discussions](https://github.com/hamzamez/Oroboros/discussions).
+
 **Where the book stands, 2026-12-17.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
 book introduces the language **one brick at a time**: a chapter uses only what the chapters before
 it introduced, opens with the question the last one left, and shows a thing refused before it

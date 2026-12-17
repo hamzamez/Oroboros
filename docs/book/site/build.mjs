@@ -155,6 +155,9 @@ hero:
     - theme: alt
       text: From a file to a program
       link: /00-compiling
+    - theme: alt
+      text: Ask a question
+      link: ${REPO}/discussions
 ---
 `)
 console.log(`prepared ${chapters.length} chapters from ${BOOK}`)

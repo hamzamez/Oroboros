@@ -6,6 +6,7 @@ import (
 	"math/big"
 	"strings"
 	"sync"
+	"unicode/utf8"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -25,6 +26,9 @@ type hcell struct {
 	freed  string // what emptied it, "" while it is full
 	static bool
 }
+
+// hostCallsUnmodelled ends a run at a C host function's call, as before the model (TestARunWithStorageReachesItsHostsCalls).
+var hostCallsUnmodelled bool
 
 var (
 	errFreed = errors.New("storage given back is used")
@@ -286,6 +290,61 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		return one(u)
 	case "llvm.null":
 		return one(null)
+	case "llvm.eq-bool":
+		return one(cval{b: a(0).b == a(1).b})
+	case "utf8-valid":
+		// the language's own, pure: the table's bytes are UTF-8 (strings.md)
+		t := a(0)
+		h.read(t, "utf8-valid")
+		return one(cval{b: utf8.Valid([]byte(bytesOf(t)))})
+	}
+	// A HANDLE'S NULL, a niche's constant (ADR 0146): the null pointer; and whether a result is its failure's niche, which the
+	// model's results never are (a host call answers its success below)
+	if strings.HasPrefix(s.Name, "#null:") && len(s.Args) == 0 {
+		return one(null)
+	}
+	if strings.HasPrefix(s.Name, "#niche:") && !hostCallsUnmodelled {
+		return one(cval{b: false})
+	}
+	if s.Name == "nulfree" && len(s.Args) == 1 { // the kernel of ν (ADR 0091): no zero byte
+		t := a(0)
+		h.read(t, "nulfree")
+		return one(cval{b: !strings.Contains(bytesOf(t), "\x00")})
+	}
+	// A C HOST FUNCTION (ADR 0094) IS NONDETERMINISTIC WITHIN ITS DECLARED SET: a run that takes any element of the result's set
+	// is a run the program can make, and what storage asks is what the call does with what it is given. So each table it is
+	// given is read there, alive or a fault, a cell it writes keeps a value of its set (as it was), and the result is 1 where the
+	// set holds it (most calls' success), else its low end, a handle not null. A program that prints runs to its end
+	// (ownership-research §4 step 2's host calls; hostcalls-2026-12-17).
+	if p, ok := in.tg.Prims[s.Name]; ok && p.CSym != "" && !hostCallsUnmodelled {
+		for k := range s.Args {
+			if x := a(k); x.tab || x.at != nil {
+				h.read(x, "the host's "+p.CSym)
+			}
+		}
+		if len(s.Res) == 0 {
+			return true
+		}
+		ty := in.f.Types[s.Res[0]]
+		if fs := strings.Fields(ty); len(fs) == 3 && fs[0] == "int" {
+			lo, ok1 := new(big.Int).SetString(fs[1], 10)
+			hi, ok2 := new(big.Int).SetString(fs[2], 10)
+			if ok1 && ok2 {
+				if lo.Cmp(big.NewInt(1)) <= 0 && hi.Cmp(big.NewInt(1)) >= 0 {
+					return one(intv(1))
+				}
+				return one(cval{i: lo})
+			}
+		}
+		if ty == "bool" {
+			return one(cval{b: true})
+		}
+		if ty == "int" {
+			return one(intv(1))
+		}
+		return one(cval{ptr: true, i: big.NewInt(1)}) // a handle, not null
+	}
+	switch s.Name {
 	case "concat":
 		h.read(a(0), "a ++")
 		h.read(a(1), "a ++")
@@ -297,7 +356,9 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		}
 		return one(h.text(a(0).i.String(), "a numeral's text"))
 	}
-	if identityCoercion(in.tg.Prims[s.Name]) {
+	// a coercion is the identity on the representation by its form, whatever ownership reads of it (PlantStringEscapes reads
+	// one as an escape, and the run must still go on)
+	if q := in.tg.Prims[s.Name]; identityCoercion(q) || len(s.Args) == 1 && strings.TrimSpace(q.Form) == "getelementptr i8, %1, i64 0" {
 		return one(a(0))
 	}
 	if !strings.HasPrefix(s.Name, natPrefix) {

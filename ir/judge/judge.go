@@ -453,9 +453,20 @@ func (j *reader) comes(r *ir.Region, c ir.V, holds bool) bool {
 		if _, isInt := said(j.f.Types[p.V]); isInt && !p.Len && under(j.at(p.Of), p.Rel, j.at(p.Other)).none {
 			return false
 		}
+		// and a name under a strict test of itself is no value: no run comes there
+		if !p.Len && p.Of == p.Other && !PlantSelfUnrelated && (p.Rel == "lt" || p.Rel == "gt" || p.Rel == "ne") {
+			return false
+		}
 	}
 	return true
 }
+
+// reflexive are the comparisons a value makes true of itself.
+var reflexive = map[ir.Op]bool{ir.OEq: true, ir.OLe: true, ir.OGe: true}
+
+// PlantSelfUnrelated reads a comparison of a value with itself by its ranges alone, as before: x <= x may be false
+// (TestTheTextIsAsked).
+var PlantSelfUnrelated bool
 
 // length is a table's: what the text says where ways meet, what its statement gives where one makes it, and any there is.
 func (j *reader) length(v ir.V) rng {
@@ -778,6 +789,15 @@ func (j *reader) stmt(s, loop *ir.Stmt) {
 			for k, rel := range rels[op] {
 				if !under(arg(0), rel, arg(1)).none {
 					m |= isTrue << k
+				}
+			}
+			// A VALUE IS ITS OWN EQUAL (reflexivity): x == x, x <= x and x >= x hold and x < x, x > x and x != x do not, whatever
+			// x's range, which as a range overlaps itself. `if a <= a { 3 } else { … }` was read as either way, the text's 3..3 judged
+			// to deny itself (random seed 491130987745). PlantSelfUnrelated.
+			if s.Args[0] == s.Args[1] && !PlantSelfUnrelated {
+				m = isFalse
+				if reflexive[op] {
+					m = isTrue
 				}
 			}
 			j.may[s.Res[0]] = m

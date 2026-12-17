@@ -8,6 +8,7 @@ import (
 
 	"oroboros/ir"
 	"oroboros/ir/judge"
+	"oroboros/planted"
 )
 
 var host = judge.Host{MaxLen: 1<<31 - 1, Lo: big.NewInt(math.MinInt64), Hi: big.NewInt(math.MaxInt64), Wrap: 64, Call: func(string) judge.Call { return judge.Call{} }}
@@ -26,6 +27,8 @@ func TestTheTextIsAsked(t *testing.T) {
 		{"an arm no run takes says nothing", `(val (%1 (int 20 20)) (const 20)) (val (%2 bool) (gt %0 %1)) (val (%3 (int 0 9)) (if %2 (region (val (%4 (int 7 7)) (const 8)) (yield %4)) (region (yield %0)))) (yield %3)`, ""},
 		{"one that a run may", `(val (%1 (int 2 2)) (const 2)) (val (%2 bool) (gt %0 %1)) (val (%3 (int 0 9)) (if %2 (region (val (%4 (int 7 7)) (const 8)) (yield %4)) (region (yield %0)))) (yield %3)`, "wrong"},
 		{"a truth value decided by a choice", `(val (%1 (int 20 20)) (const 20)) (val (%2 bool) (gt %0 %1)) (val (%3 bool) (if %2 (region (val (%4 bool) (const true)) (yield %4)) (region (val (%5 bool) (const false)) (yield %5)))) (val (%6 (int 0 9)) (if %3 (region (val (%7 (int 7 7)) (const 8)) (yield %7)) (region (yield %0)))) (yield %6)`, ""},
+		{"a value is its own equal: x <= x holds", `(val (%2 bool) (le %0 %0)) (val (%3 (int 3 3)) (if %2 (region (val (%4 (int 3 3)) (const 3)) (yield %4)) (region (val (%5 (int 0 0)) (const 0)) (yield %5)))) (yield %3)`, ""},
+		{"and no run comes under x > x", `(val (%2 bool) (le %0 %0)) (val (%3 (int 3 3)) (if %2 (region (val (%4 (int 3 3)) (const 3)) (yield %4)) (region (pi %6 (int 0 9) (%0 gt %0)) (val (%5 (int 0 0)) (const 0)) (yield %5)))) (yield %3)`, ""},
 		{"a length a statement gives", `(val (%1 (int 3 3)) (const 3)) (val (%2 (array (int 0 9))) (tabulate %1 (region (params (%3 (int 0 2))) (yield %0)))) (val (%4 (int 3 3)) (len %2)) (yield %4)`, ""},
 	} {
 		p, err := ir.Read("(ir 1 (target go) (stage P) (ops const add ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
@@ -42,6 +45,15 @@ func TestTheTextIsAsked(t *testing.T) {
 		}
 		if got != c.want {
 			t.Errorf("%s: %q, and to be %q: %v %v", c.what, got, c.want, r.Owed, r.Wrong)
+		}
+		// THE PLANTED FAULT reads a value against itself by its ranges alone: the arm of 0 is taken as one a run may come to
+		if strings.HasPrefix(c.what, "a value is its own equal") && planted.Due(t) {
+			judge.PlantSelfUnrelated = true
+			r := judge.Read(p, host)
+			judge.PlantSelfUnrelated = false
+			if len(r.Wrong) == 0 {
+				t.Errorf("%s, with a value read against itself by its ranges: want the text judged wrong, the test sees nothing", c.what)
+			}
 		}
 	}
 }

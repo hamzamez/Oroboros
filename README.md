@@ -156,7 +156,7 @@ one: the digits of π went from 2.4 to 1.05–1.08 times Go's at 6,000 digits, a
 canonical forms. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's
 dependence: a wrong answer would go first, and a program comes first among the rest.
 
-1. A program that weighs on the language: a map whose values are integers of any size, then Go's packages.
+1. A program that weighs on the language: a map whose values are integers of any size (built: Catalan's numbers on every target), then Go's packages.
 2. One program's compile that is three times slower than a month ago, found and fixed.
 3. The digits of π, the last 5–8%: shifts as the machine's shifts, and Karatsuba's product in place.
 4. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it.

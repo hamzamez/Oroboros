@@ -87,6 +87,21 @@ var natBit = map[string]string{"big&": "band", "big|": "bor", "big⊕": "bxor", 
 func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	bits, signed, nat := rung.Bits, rung.Signed, rung.Var
 	n, lim := emit.LimbWidth(bits)
+	// a map of numerals first, so what follows reads its values as a table's elements (mapnum.go): a read joined with a
+	// constant is a choice among borrows (bigconst.go)
+	splitMaps := func() error {
+		if split, err := splitNumeralMaps(tg, f); err != nil {
+			return err
+		} else if split && !nat {
+			return fmt.Errorf("%w: a map of integers past the word", ErrNoLimbForm)
+		}
+		return nil
+	}
+	if !PlantMapSplitLate {
+		if err := splitMaps(); err != nil {
+			return 0, err
+		}
+	}
 	// A CONSTANT HELD EXACTLY (ADR 0157): on K(ℕ*) its numeral, in read-only
 	// data, a table no birth makes and no death releases; on fixed limbs, whose
 	// layout is the instance's own, its spine, as before
@@ -104,6 +119,11 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 		})
 	}
 	spineConsts(f, numConsts)
+	if PlantMapSplitLate {
+		if err := splitMaps(); err != nil {
+			return 0, err
+		}
+	}
 	zeros, err := numeralTables(f, nat) // after the spines, which write the statements anew
 	if err != nil {
 		return 0, err

@@ -72,6 +72,35 @@ func integerTable(tg *emit.Target, ty string) bool {
 	return false
 }
 
+// A MAP OF INTEGERS IS A TABLE BY ITS OWN DOMAIN (mapvalues-research §1): m : K ⇀ ℤ, its values over a run one set, the hull of
+// what is inserted, so its values are a class's element as a table's are. `insert m k v` joins v into ε, a read's 'some payload
+// is ε joined into the read, a literal's values join ε; a class whose hull leaves the words is ℤ's, `(map K int)` `(map K big)`.
+// PlantMapValuesAWord holds every map's values in the word, as before: Catalan's numbers are refused at their first product
+// (TestAMapsValuesAreAnyIntegers).
+func integerMap(tg *emit.Target, ty string) bool {
+	if PlantMapValuesAWord {
+		return false
+	}
+	_, v, ok := core.MapTypes(ty)
+	if !ok {
+		return false
+	}
+	switch tg.ValueType(v) {
+	case "int", core.BigType:
+		return true
+	}
+	return false
+}
+
+// PlantMapValuesAWord: integerMap.
+var PlantMapValuesAWord bool
+
+// ExactMapValues says a map's values are integers of any size.
+func ExactMapValues(ty string) bool {
+	_, v, ok := core.MapTypes(ty)
+	return ok && v == core.BigType
+}
+
 // ExactElems says a table's elements are integers of any size.
 func ExactElems(ty string) bool { return unbuffer(ty) == "array "+core.BigType }
 
@@ -136,6 +165,10 @@ func doubleClasses(tg *emit.Target, f *Func) *tclassOf {
 		if e := ElemOf(tg, unbuffer(ty)); e == core.BigType || e == core.U64Type {
 			delete(c.free, c.find(V(v)))
 		}
+		// a map's value cell holds one word or a numeral's address, no pair of digits
+		if _, _, ok := core.MapTypes(ty); ok {
+			delete(c.free, c.find(V(v)))
+		}
 	}
 	return c
 }
@@ -158,7 +191,9 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 	for i := range c.parent {
 		c.parent[i] = V(i)
 	}
-	is := func(v V) bool { return v >= 0 && int(v) < nv && integerTable(tg, f.Types[v]) }
+	is := func(v V) bool {
+		return v >= 0 && int(v) < nv && (integerTable(tg, f.Types[v]) || integerMap(tg, f.Types[v]))
+	}
 	// A TABLE OF TABLES IS REPRESENTED POSITION BY POSITION TOO (ADR 0189, the book's finding 320): ρ([0, n) → ([0, m) → ℤ)) = [0, n) → ρ([0, m) → ℤ), so
 	// its element is a class of tables, every row put into or read out of it one class. Apart, a row read knew nothing of the rows stored, and Pascal's
 	// triangle in a buffer of rows was refused at its first sum. Its classes are joined as a table's are; a boundary fixing one fixes its rows.
@@ -258,8 +293,12 @@ func classesOf(tg *emit.Target, f *Func, resultFixed func(j int) bool, freeDiago
 				exits(s.Sub[0], TContinue, s.Sub[0].Params)
 				exits(s.Sub[0], TBreak, s.Res)
 			case ONew, ONewMap:
-			case OFreeze, OCopyMap:
+			case OFreeze, OCopyMap, OInsert:
 				union(s.Res[0], s.Args[0])
+			case ORead, OMap:
+			case OKeys:
+				// a map's keys are a table of their own, its values untouched
+				fix(s.Res[0])
 			default:
 				// a host's parameter or result, a callback's, a struct's field, a map's
 				// key list, a comparison of two tables: its representation is another's
@@ -460,6 +499,21 @@ func (c *tclassOf) elements(s *Stmt) (eps V, put []V, read V) {
 	case OArray:
 		if len(s.Res) == 1 {
 			return c.eps(s.Res[0]), s.Args, -1
+		}
+	case OInsert:
+		if len(s.Args) == 3 {
+			return c.eps(s.Args[0]), s.Args[2:], -1
+		}
+	case ORead:
+		if len(s.Args) == 2 && len(s.Res) == 2 {
+			return c.eps(s.Args[0]), nil, s.Res[1]
+		}
+	case OMap:
+		if len(s.Res) == 1 {
+			for j := 1; j < len(s.Args); j += 2 {
+				put = append(put, s.Args[j])
+			}
+			return c.eps(s.Res[0]), put, -1
 		}
 	case OTabulate:
 		if len(s.Res) == 1 && len(s.Sub) == 1 {

@@ -94,6 +94,26 @@ lattices): sound, and coarser than a hull per component, which waits on a progra
 **Not built**: a header's declared `Map(K, A × B)`, a set a definition's parameter would claim, which
 the reader still refuses as no type; a definition taking such a map unclaimed is inlined and works.
 
+### 2.2 A value of any size (ADR 0189, mapvalues-research)
+
+A map of integers m : K ⇀ ℤ is a table by its own domain, and its values over a run are one set, the hull of what is inserted:
+**a map's values are a table's element class** (`ir/ztable.go`). `insert m k v` joins v into the class's element, a read's
+`'some` payload is the element joined into the read, a literal's values join it; ρ of the class is the least fixed point every
+integer's is (`ir/big.go`'s rung), so where what is inserted leaves both words the class is ℤ's, `(map K int)` is
+`(map K big)`, and what is read is held exactly, coming back into the word where its own fact lies there. Nothing is a sink by
+being inserted. A map given to a host fixes its class, as a table given to one does; a map's keys are a table of their own.
+
+| target | the value | ownership |
+|---|---|---|
+| Go | `*big.Int` | an insert takes its value: math/big's passes do not write into it after (`ir/modes.go`) |
+| JavaScript | `BigInt` | immutable |
+| the JVM | `BigInteger` | immutable |
+| windows | K(ℕ\*)'s numeral, in a table of them at the key's index (§8.4) | the table's: a table of numerals owns them (`ir/ownnum.go`) |
+
+**A literal's values are the hull of its entries**, as a table literal's: read as its type's range, the word, a literal past it
+was given a false fact (mapvalues-2026-12-17). **Not built**, refused by name (`ir/mapnum.go`): on windows, a map of integers
+past the word as a function's parameter or result where it is not inlined.
+
 ---
 
 ## 3. Constructors
@@ -494,6 +514,16 @@ bytes mod 2³², a fold of them and so a function of the string, and compared by
 into the words and read by its retraction: a Boolean's 0 and 1, a string's address. **A read keeps the
 fact the decision gave it**, ascribed to its payload, since the table's one hull holds flags, keys and
 values alike.
+
+**A value of any size** (§2.2) is K(ℕ\*)'s numeral, a table that is owned, and the map factors through a table of them:
+m = t ∘ m′, m′ : K ⇀ [0, c] a map of words, injective, and t : [0, c] → ℤ a table of numerals of c + 1 places, c the
+capacity. A key's index is its place of first insertion, |dom m′| then, which the capacity's claim (ADR 0121) keeps in [0, c],
+so every index is in t's domain with no proof of its own. `insert m k v` is j = m′(k) if k ∈ dom m′ else |dom m′|,
+`insert m′ k j` and `t[j] := v`; a read is `(tag, j) = read m′ k` and `t[j]`, j = 0 where k is absent; `len` and `keys` are
+m′'s; a literal maps each key to its position, its values the table in that order; a frozen map's table is frozen
+with it, and a copy into a `var` copies both, each numeral put in the new table copied. So nothing is built for a map's numerals: their ownership, an overwrite's release, the borrow of a read and the drop at
+the map's death are a table of numerals' (`ir/ownnum.go`), and m′ is realized as any map of words (`ir/mapnum.go`,
+mapvalues-2026-12-17). The cost is one probe more per insert and one load more per read.
 
 ---
 

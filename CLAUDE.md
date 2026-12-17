@@ -123,7 +123,7 @@ The last round took the digits of π from 2.4 to 1.05–1.08 times Go by hand, m
 (compiles at 0.70 times their baseline), and fixed five faults the random runs found; for the second round running it wrote no
 program. By dependence, a wrong answer first, and **a program first among the rest**:
 
-1. **A program that weighs on the language**: a map's values of any size, by Catalan's numbers, written in J first, what fails named before anything is built; then Go's packages, a program needing each.
+1. **A program that weighs on the language**: a map's values of any size, built ([mapvalues](gauntlet/results/mapvalues-2026-12-17.md): Catalan's numbers on every target, windows 1.47 times Go by hand, the product's kernel item 3's); then Go's packages, a program needing each.
 2. **roundtrip's compile, 3.2 times its baseline** ([timing](gauntlet/results/timing-2026-12-17.md)): bisected over the 692 commits since, fixed where it is the compiler's.
 3. **The digits of π, the last 5–8%** ([shifts](gauntlet/results/shifts-2026-12-17.md)): the fusion of `<<` under `mod 2ⁿ`, then the products by 2ᵏ as shifts; the subtractive Karatsuba in place, which the product and a recursive division stand on; the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first.
 4. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
@@ -273,7 +273,7 @@ option (b), jswitch5b-2026-10-16).
   host's where its representation is injective, the language's term where not; a function's refused.
 - **Every data form is a function whose domain differs** ([data.md](docs/spec/data.md)). `Array(V)` on
   `[0, len)`, indexing `t[i]` application ([tables.md](docs/spec/tables.md)); a graph `array { 2, 3 }`
-  and a rule `array { e : k ∈ 0..n-1 }`; `Map(Int, V)` with a declared capacity, a read an `Option`
+  and a rule `array { e : k ∈ 0..n-1 }`; `Map(Int, V)` with a declared capacity, a read an `Option`, its values a table's element class, of any size (on windows a map of indices into a table of numerals)
   ([maps.md](docs/spec/maps.md)); a map value into a `var` its copy, made at the first store (ADR 0216).
 - **State is a binder of a block** (ADR 0047, 0052, 0058): `var b := array {…}` a buffer, `var m :=
   map(cap)` a map buffer, anything else a cell, written in program order (`b[i] := v`, `x := v`) with

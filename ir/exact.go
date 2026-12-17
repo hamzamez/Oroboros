@@ -376,7 +376,7 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 					join([]V{e}, read)
 				}
 				switch s.Op {
-				case OSet, OIndex:
+				case OSet, OIndex, OInsert, ORead:
 					sink[s.Args[1]] = true
 				case OTabulate:
 					for _, a := range s.Args {

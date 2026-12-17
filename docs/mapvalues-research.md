@@ -1,5 +1,10 @@
 # A map's values of any size (2026-12-17)
 
+**Status: built** ([mapvalues-2026-12-17](../gauntlet/results/mapvalues-2026-12-17.md), spec/maps.md §2.2 and §8.4). §2's windows row
+was built otherwise than written: not a value cell holding a numeral's address, with a drop glue, an overwrite's release and a
+borrow of its own, but the factorization m = t ∘ m′, a map of indices into a table of numerals, so that every rule of the windows
+row is a table of numerals' already (`ir/mapnum.go`). Nothing new was written for ownership.
+
 The plan's first item (assessment-2026-12-17 §5): a program that weighs on the language. Catalan's numbers by their
 recurrence, C(0) = 1 and C(n) = Σ_{i<n} C(i)·C(n−1−i), memoized in a map, `var m := map(256)`, with C(200) about 116 digits. Written
 in J (scratchpad `cat/catalan.oro`), it is refused on Go and windows: `a * b` and `s + a * b` "cannot be proven to stay inside the

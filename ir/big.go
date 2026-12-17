@@ -1656,7 +1656,7 @@ func (g *bigs) stmt(s *Stmt) {
 		g.loopParams = append(g.loopParams, body.Params)
 		g.region(body, recv)
 		g.loopParams = g.loopParams[:len(g.loopParams)-1]
-	case (s.Op == OSet || s.Op == OIndex || s.Op == OArray || s.Op == OTabulate) && g.exactTable(s):
+	case (s.Op == OSet || s.Op == OIndex || s.Op == OArray || s.Op == OTabulate || s.Op == OInsert || s.Op == ORead || s.Op == OMap) && g.exactTable(s):
 		g.tableStmt(s)
 	case s.Op == OGlobal && len(s.Res) == 1 && g.exactEps(s.Res[0]):
 		g.globalInZ(s)
@@ -1697,6 +1697,17 @@ func (g *bigs) tableStmt(s *Stmt) {
 	case OIndex:
 		s.Args[1] = g.word(s.Args[1], "an index")
 		g.f.Types[s.Res[0]] = core.BigType
+	case OInsert:
+		s.Args[1] = g.word(s.Args[1], "a key")
+		s.Args[2] = g.widen(s.Args[2], "an inserted value")
+	case ORead:
+		s.Args[1] = g.word(s.Args[1], "a key")
+		g.f.Types[s.Res[1]] = core.BigType
+	case OMap:
+		for k := 0; k+1 < len(s.Args); k += 2 {
+			s.Args[k] = g.word(s.Args[k], "a key")
+			s.Args[k+1] = g.widen(s.Args[k+1], "a map's value")
+		}
 	case OArray:
 		for k, a := range s.Args {
 			s.Args[k] = g.widen(a, "a table's element")
@@ -1733,7 +1744,9 @@ func (g *bigs) typeTables() {
 	}
 	for v := range g.tables.parent {
 		if e := g.tables.eps(V(v)); e >= 0 && g.isB(e) {
-			if strings.HasPrefix(g.f.Types[v], "buffer ") {
+			if k, _, ok := core.MapTypes(g.f.Types[v]); ok {
+				g.f.Types[v] = "map " + k + " " + core.BigType
+			} else if strings.HasPrefix(g.f.Types[v], "buffer ") {
 				g.f.Types[v] = "buffer " + core.BigType
 			} else {
 				g.f.Types[v] = "array " + core.BigType

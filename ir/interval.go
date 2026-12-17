@@ -756,6 +756,10 @@ func (a *intervals) declared(ty string) fact {
 	return out
 }
 
+// PlantMapLiteralDeclared reads a map literal's values as its type's range, the word: a literal past it is then read inside it
+// (TestAMapLiteralsValuesAreItsEntries).
+var PlantMapLiteralDeclared bool
+
 // innermost is the set of the integers a set of tables of tables holds, nested false where ty is no table.
 //
 // A TABLE OF TABLES' RANGE IS OF ITS INNERMOST INTEGERS (nested-2026-12-12). t ∈ [0, n) → ([0, m) → S) is t ∈ Σᵢ[0, mᵢ) → S by currying, and
@@ -1291,7 +1295,17 @@ func (a *intervals) stmt(s *Stmt) {
 		}
 		one(out)
 	case OMap, OKeys:
-		one(a.declared(a.f.Types[s.Res[0]]))
+		out := a.declared(a.f.Types[s.Res[0]])
+		// A LITERAL'S VALUES ARE THE HULL OF ITS ENTRIES, as a table literal's (OArray): its type's range is the word where the
+		// map's value class has not yet been chosen, and a literal past it (10³⁰ + n) read [−2⁶³, 2⁶³) (mapvalues-2026-12-17).
+		// PlantMapLiteralDeclared.
+		if _, v, ok := core.MapTypes(unbuffer(a.f.Types[s.Res[0]])); s.Op == OMap && ok && !core.IsProd(v) && out.hasEl && !PlantMapLiteralDeclared {
+			out.el = ivBot
+			for j := 1; j < len(args); j += 2 {
+				out.el = joinIV(out.el, args[j].v)
+			}
+		}
+		one(out)
 	case ORead:
 		// A MAP'S CELLS are its inserted values: `build-map` is the only
 		// allocator and starts empty, `insert` the only store, and the buffer is

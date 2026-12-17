@@ -245,6 +245,45 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 	case "discard":
 		h.empty(a(0), "a discard")
 		return one(cval{b: true})
+	case "map-grow":
+		// A MAP'S GROWTH (ADR 0215), lang.oro's mapw_grow on the heap: where its slots are more than half full, a table of twice
+		// as many, each key put again at its first free slot from its own (linear probing, a key its own hash), and t given back
+		t, s := a(0), a(1).i.Int64()
+		h.read(t, "a map's growth")
+		at := func(x int64) *big.Int {
+			if x < 0 || x >= int64(len(t.arr)) {
+				return new(big.Int)
+			}
+			return t.arr[x]
+		}
+		n, c := int64(len(t.arr))/s, at(int64(len(t.arr))-1).Int64()
+		if n < 1 || n >= 1<<45 || c < 0 || c >= 1<<46 || 2*(c+1) <= n {
+			return one(t)
+		}
+		m := 2 * n
+		u := cval{tab: true, at: h.make("a map's grown table")}
+		for k := int64(0); k <= s*m; k++ {
+			u.arr = append(u.arr, new(big.Int))
+		}
+		for i := int64(0); i < n; i++ {
+			if at(s*i).Sign() == 0 {
+				continue
+			}
+			hk := new(big.Int).And(at(s*i+1), big.NewInt(m-1)).Int64()
+			x := int64(0)
+			for p := int64(0); p < m; p++ {
+				if y := (hk + p) & (m - 1); u.arr[s*y].Sign() == 0 {
+					x = y
+					break
+				}
+			}
+			for j := int64(0); j < s; j++ {
+				u.arr[s*x+j] = new(big.Int).Set(at(s*i + j))
+			}
+		}
+		u.arr[len(u.arr)-1] = big.NewInt(c)
+		h.empty(t, "a map's growth")
+		return one(u)
 	case "llvm.null":
 		return one(null)
 	case "concat":

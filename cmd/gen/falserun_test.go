@@ -18,6 +18,8 @@ func TestARefusalsValuesAreRun(t *testing.T) {
 		{"export fn f(n ∈ 0..10) (Int) { x = loop i = 0, x = 0 { i >= n -> x; else -> again(i + 1, x + 1) }; 100 / (x - 7) }\n", "run at n = 7: false there"},
 		{"export fn f(n ∈ 0..10) (Int) { x = n * n; 100 / (x - 2) }\n", "run at n = 1: it holds there"},
 		{"export fn f(t ∈ Array(Int), i ∈ 0..100) (Int) { if i < len(t) + 2 { t[i] } else { 0 } }\n", ""},
+		// a parameter the model does not name takes a value of its set: total, beside people
+		{"fn first(a, b) { a }\nexport fn share(total ∈ 0..100, people ∈ 0..10) (Int) { first(total, total / people) }\n", "run at total = 0, people = 0: false there"},
 	}
 	say := func(src string) string {
 		_, err := genGo(t, src)
@@ -40,6 +42,12 @@ func TestARefusalsValuesAreRun(t *testing.T) {
 	eval.PlantRunAtFalseUnasked = false
 	if strings.Contains(msg, "run at") {
 		t.Errorf("with no run asked, the refusal says one:\n%s", msg)
+	}
+	eval.PlantRunNeedsEveryValue = true
+	msg = say(cases[4].src)
+	eval.PlantRunNeedsEveryValue = false
+	if strings.Contains(msg, "run at") {
+		t.Errorf("with a run only where every parameter is named: want none for share, the test sees:\n%s", msg)
 	}
 	eval.PlantRunByIntervalsAlone = true
 	msg = say(cases[1].src)

@@ -47,9 +47,17 @@ func runAtFalse(tg *emit.Target, r *core.Resolved, q, irName string, err error) 
 	fixed := map[int]int64{}
 	var at []string
 	for i, prm := range sig.Params {
+		if !isIntegerSet(prm.Type) {
+			return err // no run: a parameter that is no integer (a table is not given by its length)
+		}
 		v := vals[core.ShowName(prm.Name)]
-		if v == nil || !v.IsInt64() || !isIntegerSet(prm.Type) {
-			return err // no run: a parameter the values do not give, or no integer
+		if v == nil && !PlantRunNeedsEveryValue {
+			// A PARAMETER THE MODEL DOES NOT NAME is constrained by no fact, so any value of its set extends the model: 0 where
+			// the set holds it, else its nearer end (`total` beside `people` in the book's no-owed)
+			v = inSet(prm.Type)
+		}
+		if v == nil || !v.IsInt64() {
+			return err
 		}
 		fixed[i] = v.Int64()
 		at = append(at, fmt.Sprintf("%s = %s", core.ShowName(prm.Name), v))
@@ -67,6 +75,24 @@ func runAtFalse(tg *emit.Target, r *core.Resolved, q, irName string, err error) 
 	return fmt.Errorf("%w\n  run at %s: %s", err, strings.Join(at, ", "), ran)
 }
 
+// inSet is a value of an integer set: 0 where it holds it, else its end nearer 0; nil where it has none.
+func inSet(ty string) *big.Int {
+	if ty == "int" || ty == "Int" || ty == "Nat" {
+		return new(big.Int)
+	}
+	lo, hi, ok := core.RangeEnds(ty)
+	if !ok {
+		return nil
+	}
+	switch {
+	case lo != nil && lo.Sign() > 0:
+		return lo
+	case hi != nil && hi.Sign() < 0:
+		return hi
+	}
+	return new(big.Int)
+}
+
 // isIntegerSet says a parameter's set is of integers: a range, `Int`, `Nat`.
 func isIntegerSet(ty string) bool {
 	return ty == "int" || ty == "Int" || ty == "Nat" || strings.HasPrefix(ty, "int ")
@@ -74,4 +100,5 @@ func isIntegerSet(ty string) bool {
 
 // PlantRunAtFalseUnasked runs nothing at a refusal's values; PlantRunByIntervalsAlone decides the run by the intervals and not the
 // claims, so a division's requirement is never asked there (TestARefusalsValuesAreRun).
-var PlantRunAtFalseUnasked, PlantRunByIntervalsAlone bool
+// PlantRunNeedsEveryValue runs only where the model names every parameter, as first built.
+var PlantRunAtFalseUnasked, PlantRunByIntervalsAlone, PlantRunNeedsEveryValue bool

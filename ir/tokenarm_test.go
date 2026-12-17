@@ -1,12 +1,16 @@
 package ir
 
-import "testing"
+import (
+	"oroboros/planted"
+	"testing"
+)
 
-// A TOKEN AT A TERMINAL ARM ALONE (reuse.go; tokentree-2026-12-16, reversed). Handed to an allocation at any node of a round's
-// terminator tree, R1d's back-edge token was linear by W12, and this loop, found by TestTheStorageOfALoopsIntegers at seed
-// 597402347302 and reduced, still lost a cell of a `nat.sqr` at (2, 9). A token reaching only the arm it is consumed in gives
-// every cell back; the program stays here so that a rule that reaches further meets it first.
-func TestATokenAtATerminalArmAlone(t *testing.T) {
+// A TOKEN IS TAKEN WHERE ITS ARM IS WRITTEN (reuse.go; tokenarm-2026-12-16). This loop, found by TestTheStorageOfALoopsIntegers
+// at seed 597402347302 and reduced, lost a `nat.sqr`'s cell at (2, 9): the allocation of a continuing arm with no release of its
+// own was rewritten through a pointer the arm's own null token's append had moved, so it took no token, and the token R1d passed
+// into the next round was neither taken nor given back. W12, which reads the text, saw nothing meant. Taken again where it is
+// rewritten, every cell is given back. THE PLANTED FAULT rewrites through the old pointer, and a cell is lost.
+func TestATokenIsTakenWhereItsArmIsWritten(t *testing.T) {
 	const src = "fn g(n ∈ 0..12, k ∈ 1..9) (Int) {\n" +
 		"    loop i = 0, b1 = k * 10^30, b2 = 2, b3 = 3 {\n" +
 		"        i >= n -> ((b3 / (b1 * b1 + 1)) + (i - 1))\n" +
@@ -34,11 +38,23 @@ func TestATokenAtATerminalArmAlone(t *testing.T) {
 	for _, p := range at {
 		points = append(points, ints(p[0], p[1]))
 	}
-	o, err := ownedOf(t, program(t, src), points, nil)
-	if err != nil {
-		t.Fatal(err)
+	run := func() ownedRuns {
+		o, err := ownedOf(t, program(t, src), points, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return o
 	}
-	if len(o.leaks) > 0 || len(o.faults) > 0 || o.runs == 0 {
+	if o := run(); len(o.leaks) > 0 || len(o.faults) > 0 || o.runs == 0 {
 		t.Errorf("want every cell given back once: leaks %v, faults %v, %d runs", o.leaks, o.faults, o.runs)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantTokenTakenBeforeAppend = true
+	o := run()
+	PlantTokenTakenBeforeAppend = false
+	if len(o.leaks) == 0 {
+		t.Error("with the allocation rewritten through the pointer taken before the appends: want a cell lost, the test sees nothing")
 	}
 }

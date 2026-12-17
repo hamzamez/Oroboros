@@ -2,6 +2,7 @@ package ir
 
 import (
 	"oroboros/planted"
+	"os"
 	"strings"
 	"testing"
 )
@@ -86,5 +87,33 @@ func TestATokenVariantIsItsResultsStorage(t *testing.T) {
 		if err == nil || !strings.Contains(err.Error(), "W12") {
 			t.Errorf("%s: with the first build taken as the result's, W12 should refuse div's variant; got %v", tg.Name, err)
 		}
+	}
+}
+
+// A LOOP'S TOKEN REACHES THE ROUND'S PREFIX (heapone-2026-12-16). The digits of π make most of a round's numerals before its
+// last branch, 3q + r, its quotient's product, 4q + r − t, in the body itself; R1d handed its back edge's token to a terminal
+// arm's allocation alone, and those took none, a fresh region every round. Handed to an allocation at any node of the round's
+// terminator tree, consumed on every path below it and given back on the others, every sum in the round takes one. THE
+// PLANTED FAULT hands it to terminal arms alone again, and the round calls a sum with no token.
+func TestATokenReachesTheRoundsPrefix(t *testing.T) {
+	src, err := os.ReadFile("../examples/big/pidigits.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls, err := callsOn(t, string(src))
+	if err != nil {
+		t.Fatalf("the digits of π: %v", err)
+	}
+	if has(calls, natPrefix+"add") || !has(calls, natPrefix+"add"+TokSuffix) {
+		t.Errorf("the round's sums: want every one handed a token, calls %v", calls)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantTokenLeavesOnly = true
+	calls, err = callsOn(t, string(src))
+	PlantTokenLeavesOnly = false
+	if err != nil || !has(calls, natPrefix+"add") {
+		t.Errorf("with the token at terminal arms alone: want a sum with no token again, got %v, %v", calls, err)
 	}
 }

@@ -123,7 +123,7 @@ The last round carried what is known (ADR 0239: the prover's core, `ir/judge`, t
 no program, and the standing measure is behind on the digits of π. By dependence, a wrong answer first, each with its program:
 
 1. **The book's compiler faults** ([docs/book/README.md](docs/book/README.md), findings 318 to 324): an internal message reaching a program (a store into a table of tables under `-checked`; `==` of tables of tables), then the refusals that give the wrong reason.
-2. **The digits of π against Go by hand, gap by gap** ([heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md)): one allocator and the division in place, built; the back-edge token at a round's nodes, which lost a cell and is owed with its counterexample ([tokenarm](gauntlet/results/tokenarm-2026-12-16.md)); the products by 2ᵏ as shifts, a single row as `mul_small`; the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first.
+2. **The digits of π against Go by hand, gap by gap** ([heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md)): one allocator, the division in place and the back-edge token at a round's nodes, built ([tokenarm](gauntlet/results/tokenarm-2026-12-16.md)); the single carry chain unrolled, the subtractive Karatsuba in place; the products by 2ᵏ as shifts, a single row as `mul_small`; the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first.
 3. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
 4. **A refusal that finds its counterexample**: the quick decision's model is in hand where it finds one ([quicksat](gauntlet/results/quicksat-2026-12-15.md)).
 5. **A map's values of any size**, by Catalan's numbers.
@@ -143,7 +143,7 @@ no program, and the standing measure is behind on the digits of π. By dependenc
 hits a wall that needs language work, stop, research it, design it.
 
 **The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. It is slower on integers of any size, 1.15 to 1.31 times on the programs
-measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md): π 1.12–1.14 times at 6,000 digits, 1.05–1.08 with the back-edge token at a round's nodes, owed); what was postponed is in
+measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md): π 1.05–1.08 times at 6,000 digits); what was postponed is in
 [kernels-research.md](docs/kernels-research.md) §7.
 
 ### What is measured

@@ -55,6 +55,12 @@ var (
 	// PlantReuseKeepRelease keeps the release of a region handed on as a
 	// token: freed, then written.
 	PlantReuseKeepRelease bool
+	// PlantTokenLeavesOnly hands a loop's token to its terminal arms' allocations alone, as before heapone-2026-12-16: an
+	// allocation before the round's last branch takes none (TestATokenReachesTheRoundsPrefix).
+	PlantTokenLeavesOnly bool
+	// PlantTokenTakenBeforeAppend rewrites the allocation through the pointer taken before its arms were given their tokens, as
+	// before: a token can go into the next round untaken (TestATokenIsTakenWhereItsArmIsWritten).
+	PlantTokenTakenBeforeAppend bool
 	// PlantReuseNoDiscard leaves a token unconsumed on an arm that does not
 	// allocate.
 	PlantReuseNoDiscard bool
@@ -269,12 +275,30 @@ func Reuse(tg *emit.Target, f *Func) int {
 		s := &l.r.Stmts[l.i]
 		body := s.Sub[0]
 		arms := terminalArms(body)
-		// AT TERMINAL ARMS ALONE (tokentree-2026-12-16, reversed the same day): handed to an allocation at any node of the round's
-		// terminator tree, consumed on every path below it and given back on the others, the token was linear by W12, and still the
-		// run with storage lost a cell of a `nat.sqr` at a node above an `if` (TestTheStorageOfALoopsIntegers' seed 597402347302,
-		// TestATokenAtATerminalArmAlone). Until that rule is proven, a token reaches only the arm it is consumed in.
-		for _, home := range arms {
-			below := map[*Region]bool{home: true}
+		// AT ANY NODE OF THE TERMINATOR TREE (heapone-2026-12-16): an allocation in a region that every path below it passes
+		// consumes the token there, on each of those paths, and every other arm gives it back at its start. A terminal arm is
+		// the node with itself alone below it, the rule as it was; π's round makes most of its numerals before its last
+		// branch, in the body itself, where no token reached them.
+		var nodes []*Region
+		var tree func(r *Region)
+		tree = func(r *Region) {
+			if PlantTokenLeavesOnly && r.T == TBranch {
+				tree(r.Then)
+				tree(r.Else)
+				return
+			}
+			nodes = append(nodes, r)
+			if r.T == TBranch {
+				tree(r.Then)
+				tree(r.Else)
+			}
+		}
+		tree(body)
+		for _, home := range nodes {
+			below := map[*Region]bool{}
+			for _, a := range terminalArms(home) {
+				below[a] = true
+			}
 			for i := range home.Stmts {
 				a, ok := isAlloc(home, i)
 				if !ok {
@@ -369,6 +393,15 @@ func Reuse(tg *emit.Target, f *Func) int {
 						arm.Stmts = append(arm.Stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zv}, FromTerm: true})
 						arm.Args = append(arm.Args, zv)
 					}
+				}
+				// THE STATEMENT IS TAKEN AGAIN WHERE IT IS REWRITTEN (tokenarm-2026-12-16): an arm with no release to hand on is given a
+				// null token by an append, and where that arm is the allocation's own and its statements outgrow their array, the
+				// append moves them; a pointer taken before it rewrote the old array, the allocation took no token, and the token
+				// passed into the next round was neither taken nor given back. Under the node rule it lost a nat.sqr's cell
+				// (TestTheStorageOfALoopsIntegers' seed 597402347302), under the arms' rule it could whenever an append moved them;
+				// W12 reads the text, which said nothing was meant. PlantTokenTakenBeforeAppend.
+				if !PlantTokenTakenBeforeAppend {
+					as = &home.Stmts[i]
 				}
 				if dyn {
 					takeFit(as, tok, kp, a)

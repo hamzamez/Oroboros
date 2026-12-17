@@ -334,6 +334,8 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		z.Sub(xs[0], xs[1])
 	case "mul", "mul-small":
 		z.Mul(xs[0], xs[1])
+	case "muladd-small":
+		z.Mul(xs[1], xs[2]).Add(z, xs[0])
 	case "sqr":
 		z.Mul(xs[0], xs[0])
 	case "div", "div-small", "rem", "rem-small", "bmod":

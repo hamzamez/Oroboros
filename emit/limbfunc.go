@@ -75,14 +75,16 @@ var natSigs = map[string]struct {
 	// the square, μ(a, a) by polarization (karatsuba-research.md §12)
 	"sqr":       {[]string{"array int"}, "array int", false},
 	"mul-small": limbSigs["mul-small"],
-	"div-small": limbSigs["div-small"],
-	"rem-small": limbSigs["rem-small"],
-	"lt":        limbSigs["lt"],
-	"le":        limbSigs["le"],
-	"gt":        limbSigs["gt"],
-	"ge":        limbSigs["ge"],
-	"eq":        limbSigs["eq"],
-	"render":    limbSigs["render"],
+	// the ring's multiply-accumulate by a word, s + a·k (muladd-2026-12-17)
+	"muladd-small": {[]string{"array int", "array int", "int"}, "array int", false},
+	"div-small":    limbSigs["div-small"],
+	"rem-small":    limbSigs["rem-small"],
+	"lt":           limbSigs["lt"],
+	"le":           limbSigs["le"],
+	"gt":           limbSigs["gt"],
+	"ge":           limbSigs["ge"],
+	"eq":           limbSigs["eq"],
+	"render":       limbSigs["render"],
 	// Algorithm D, by a numeral: the divisor's zero is the program's own
 	// division obligation, discharged before the rung is chosen
 	"div": {[]string{"array int", "array int"}, "array int", false},

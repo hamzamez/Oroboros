@@ -10505,3 +10505,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-17 — on d2239ada, with uncommitted changes
+
+**Reason:** a sum of a product by a word, read by nothing else, is the ring's multiply-accumulate nat.muladd-small: one pass and one table on windows (muladd-2026-12-17)
+
+1164 runs: 827 emitted, 337 refused; 6035 of 6037 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- emitted text changed — `examples/big/pidigits.oro windows`
+- compiler output changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- compiler output changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/map/hailstone.oro windows`
+- compiler output changed — `examples/map/hailstone.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- compiler output changed — `gauntlet/differential/cases/mod64.oro windows`

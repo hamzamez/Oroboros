@@ -91,7 +91,7 @@ func TestATokenVariantIsItsResultsStorage(t *testing.T) {
 }
 
 // A LOOP'S TOKEN REACHES THE ROUND'S PREFIX (heapone-2026-12-16). The digits of π make most of a round's numerals before its
-// last branch, 3q + r, its quotient's product, 4q + r − t, in the body itself; R1d handed its back edge's token to a terminal
+// last branch, 3q + r (a multiply-accumulate since muladd-2026-12-17), its quotient's product, 4q + r − t, in the body itself; R1d handed its back edge's token to a terminal
 // arm's allocation alone, and those took none, a fresh region every round. Handed to an allocation at any node of the round's
 // terminator tree, consumed on every path below it and given back on the others, every sum in the round takes one. THE
 // PLANTED FAULT hands it to terminal arms alone again, and the round calls a sum with no token.
@@ -104,7 +104,21 @@ func TestATokenReachesTheRoundsPrefix(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the digits of π: %v", err)
 	}
-	if has(calls, natPrefix+"add") || !has(calls, natPrefix+"add"+TokSuffix) {
+	// a sum is `add`, or the multiply-accumulate a sum of a product by a word is (muladd-2026-12-17)
+	sums := []string{"add", "muladd-small"}
+	untokened := func(calls []string) bool {
+		for _, s := range sums {
+			if has(calls, natPrefix+s) {
+				return true
+			}
+		}
+		return false
+	}
+	tokened := false
+	for _, s := range sums {
+		tokened = tokened || has(calls, natPrefix+s+TokSuffix)
+	}
+	if untokened(calls) || !tokened {
 		t.Errorf("the round's sums: want every one handed a token, calls %v", calls)
 	}
 	if !planted.Due(t) {
@@ -113,7 +127,7 @@ func TestATokenReachesTheRoundsPrefix(t *testing.T) {
 	PlantTokenLeavesOnly = true
 	calls, err = callsOn(t, string(src))
 	PlantTokenLeavesOnly = false
-	if err != nil || !has(calls, natPrefix+"add") {
+	if err != nil || !untokened(calls) {
 		t.Errorf("with the token at terminal arms alone: want a sum with no token again, got %v, %v", calls, err)
 	}
 }

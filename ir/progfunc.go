@@ -28,6 +28,15 @@ import (
 // program's text holds each it calls: every printer reprints from the text
 // (ADR 0038), registering the functions it finds there first.
 
+// mulAddWord is the largest word of a multiply-accumulate on tg (muladd-small): a digit, and at most 2⁶², so the carry it
+// passes is a signed word.
+func mulAddWord(tg *emit.Target) int64 {
+	if bits, err := tg.DigitBits(); err == nil && bits < 63 {
+		return 1<<bits - 1
+	}
+	return 1 << 62
+}
+
 // NumeralType is a numeral's table as a program function's parameter and
 // result on tg: its digits in [0, B), B = 2^dbits the target's digit (ADR
 // 0124), so [0, 2⁶⁴) on x86_64 and [0, 2³²) on i686, inside the signed word.
@@ -62,7 +71,7 @@ const TokSuffix = "~tok"
 //
 // A test may add an instance its contract does not prove (div-small): P4 then
 // inlines it (ADR 0102).
-var natCalled = map[string]bool{"add": true, "sub": true, "mul": true, "sqr": true, "mul-small": true,
+var natCalled = map[string]bool{"add": true, "sub": true, "mul": true, "sqr": true, "mul-small": true, "muladd-small": true,
 	"div": true, "rem": true, "render": true, "copy": true,
 	// ADR 0082's operations (natnum.oro's bits), each a numeral built by
 	// loops over its operands, rem's Algorithm D inside bmod
@@ -261,6 +270,9 @@ func numeralSets(tg *emit.Target, fn string, in *core.Sig) core.Sig {
 			sig.Params[i].Type = fmt.Sprintf("int %d %d", tg.Word.Lo, tg.Word.Hi)
 		// THE WORD OPERAND'S SET is the one the plan chose the one-pass form for
 		// (limbs.go): a product's any digit, below B, a divisor's [1, 2²⁸)
+		// a multiply-accumulate's word below 2⁶², so its carry, at most k, is a signed word as it passes between its loops
+		case sig.Params[i].Type == "int" && fn == "muladd-small":
+			sig.Params[i].Type = fmt.Sprintf("int 0 %d", mulAddWord(tg))
 		case sig.Params[i].Type == "int" && fn == "mul-small":
 			sig.Params[i].Type = strings.Replace(NumeralType(tg), "array int", "int", 1)
 		case sig.Params[i].Type == "int" && (fn == "div-small" || fn == "rem-small"):

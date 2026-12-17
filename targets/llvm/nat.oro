@@ -658,6 +658,83 @@ module big/nat {
         }
     }
 
+    // THE RING'S MULTIPLY-ACCUMULATE BY A WORD (muladd-2026-12-17): s + a·k, k ∈ [0, B), in one pass and one table, where the
+    // product and the sum were two passes and two tables, so the token variant stands. Where s and a·k have one sign the
+    // magnitudes add, t = aᵢ·k + sᵢ + c < B². Where not, the difference is the sum with the complement, never below 0:
+    // |a|·k − |s| = |a|·k + (B^m − 1 − |s|) + 1 − B^m, each digit t = aᵢ·k + (dm − sᵢ) + c < B² from a carry of 1, s's digits
+    // past its size the complement's dm. The last carry less one is then the true top: 0 or more, the difference's; −1, the
+    // digits are B^m − (|s| − |a|·k), negated in place, and the sign s's. The index domain splits at the shorter operand, as
+    // A's does. The size is the top digit not 0, at most m + 1.
+    fn muladd_small(ml, s, a, k) {
+        ms = size(s)
+        ma = if k == 0 { 0 } else { size(a) }
+        m = if ms > ma { ms } else { ma }
+        sp = sgn(a)
+        ss = sgn(s)
+        neg = ms > 0 && ma > 0 && ss != sp
+        case {
+            m + 2 > ml || m + 2 > 2^31 -> abandon("out of memory: an integer longer than the largest table")
+            else -> {
+                var o := array { 0 : _ ∈ 0..m + 1 }
+                malp(o, s, ms, a, ma, k, neg, if neg { 1 } else { 0 }, if ma > 0 { sp } else { ss }, ss)
+                o
+            }
+        }
+    }
+    // one loop over [0, m), each operand 0 past its size, so no carry crosses from a loop to another and the table is born
+    // full (fill.go's written prefix, the tail at m and m + 1); cm says s's digits are taken through the complement, c0 its carry
+    fn malp(o linear, s, ms0, a, ma0, k, cm, c0, sp, ss) {
+        ls = len(s) - 1
+        la = len(a) - 1
+        n2 = len(o) - 2
+        m1 = if ms0 > ls { ls } else { ms0 }
+        ms = if m1 > n2 { n2 } else { m1 }
+        k1 = if ma0 > la { la } else { ma0 }
+        ma = if k1 > n2 { n2 } else { k1 }
+        m = if ms > ma { ms } else { ma }
+        loop i = 0, c = c0, top = 0 {
+            // THE CARRY IS AT MOST k + 1 ≤ 2⁶² + 1, by induction (t ≤ (B − 1)·k + (B − 1) + c), which no interval finds:
+            // stated once, where the loop ends, never taken
+            i >= m && c > 4611686018427387905 -> abandon("not a numeral: a carry past its bound")
+            i >= m -> mafin(o, m, c - c0, top, sp, ss)
+            else -> {
+                ai = if i < ma { a[i] } else { 0 }
+                si = if i < ms { s[i] } else { 0 }
+                t = ai * k + (if cm { dm - si } else { si }) + c
+                d = t & dm
+                o[i] := d
+                again(i + 1, t >> dbits, if d != 0 { i + 1 } else { top })
+            }
+        }
+    }
+    // the true top c at m and the header at m + 1; c = −1 says the digits are B^m − |v|, negated first
+    fn mafin(o linear, m, c, top, sp, ss) {
+        case {
+            m < 0 || m + 1 >= len(o) -> ()
+            c < 0 -> {
+                o[m] := 0
+                t2 = negm(o, m)
+                o[m + 1] := signed(ss, t2)
+            }
+            else -> {
+                o[m] := c
+                o[m + 1] := signed(sp, if c > 0 { m + 1 } else { top })
+            }
+        }
+    }
+    // B^m − x in place, x the first m digits, 0 < x < B^m: (B − 1 − xᵢ)ᵢ + 1, and its size
+    fn negm(o linear, m) {
+        loop i = 0, c = 1, top = 0 {
+            i >= m || i >= len(o) -> top
+            else -> {
+                x = (dm - o[i]) + c
+                d = x & dm
+                o[i] := d
+                again(i + 1, x >> dbits, if d != 0 { i + 1 } else { top })
+            }
+        }
+    }
+
     // by a word k ∈ [1, B), truncated: the quotient's sign is a's. Its size is
     // known first: for a normal a and k < B, ⌊a / k⌋ has ma digits when a's top
     // digit is at least k, and ma − 1 otherwise, since then the next quotient

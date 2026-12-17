@@ -125,7 +125,7 @@ program. By dependence, a wrong answer first, and **a program first among the re
 
 1. **A program that weighs on the language**: a map's values of any size, built ([mapvalues](gauntlet/results/mapvalues-2026-12-17.md): Catalan's numbers on every target, windows 1.28 times Go by hand after the row's read, the product's kernel item 3's); then Go's packages, a program needing each.
 2. **roundtrip's compile, 3.2 times its baseline**: found and fixed ([chainmemo](gauntlet/results/chainmemo-2026-12-17.md): ownership's chains memoized, 5.60 → 2.94 s at one core, b2aba38 2.17).
-3. **The digits of π, the last 5–8%**: the row's kernel against Go's assembly, which π's products and Catalan's (1.28 times Go by hand, [rowread](gauntlet/results/rowread-2026-12-17.md)) stand on; the subtractive Karatsuba in place when a program reaches it (none measured does); the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first. The products by 2ᵏ as a window were measured twice and do not pay in π ([masks](gauntlet/results/masks-2026-12-17.md)); a mask by 2ⁿ − 1 is now fusion's root.
+3. **The digits of π, the last 5–8%**: the multiply-accumulate built ([muladd](gauntlet/results/muladd-2026-12-17.md)); the row's kernel against Go's assembly, which π's products and Catalan's (1.28 times Go by hand, [rowread](gauntlet/results/rowread-2026-12-17.md)) stand on; the subtractive Karatsuba in place when a program reaches it (none measured does); the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first. The products by 2ᵏ as a window were measured twice and do not pay in π ([masks](gauntlet/results/masks-2026-12-17.md)); a mask by 2ⁿ − 1 is now fusion's root.
 4. **The run with storage models a host's calls**, so a program that prints runs to its end under it.
 5. **A refusal that finds its counterexample**: the quick decision's model is in hand ([quicksat](gauntlet/results/quicksat-2026-12-15.md)).
 
@@ -143,7 +143,7 @@ program. By dependence, a wrong answer first, and **a program first among the re
 hits a wall that needs language work, stop, research it, design it.
 
 **The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. It is slower on integers of any size, 1.15 to 1.31 times on the programs
-measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md): π 1.05–1.08 times at 6,000 digits); what was postponed is in
+measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md), [muladd](gauntlet/results/muladd-2026-12-17.md): π 1.06–1.07 times at 6,000 digits, Catalan's numbers 1.28); what was postponed is in
 [kernels-research.md](docs/kernels-research.md) §7.
 
 ### What is measured

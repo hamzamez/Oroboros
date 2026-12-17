@@ -52,6 +52,9 @@ var PlantNoInlineFallback bool
 // TestAnUnboundedDifferenceIsTheNumeralsOfAnyLength must see the wrong numeral.
 var PlantNatFault bool
 
+// PlantNoMulAdd keeps a sum and the product by a word it alone reads as two instances, as before (TestAProductIntoItsSum).
+var PlantNoMulAdd bool
+
 // PlantNoNatFallback keeps a bounded program the fixed limbs cannot finish on
 // them, refused: TestABoundedQuotientMovesToTheNumeralsOfAnyLength must see the
 // refusal.
@@ -259,10 +262,48 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 	if err != nil {
 		return 0, err
 	}
+	// THE RING'S MULTIPLY-ACCUMULATE (muladd-2026-12-17): a sum s + a·k whose product by a word k ∈ [0, 2⁶²] nothing else reads
+	// is one instance, one pass and one table, where the product and the sum were two of each. The product's statement goes; its
+	// operand a is the instance's, its word k too. PlantNoMulAdd keeps the two.
+	gone := map[*Stmt]use{}
+	if nat && !PlantNoMulAdd {
+		uc := useCounts(f)
+		for s, u := range plan {
+			if u.fn != "add" || len(u.args) != 2 {
+				continue
+			}
+			for j := 0; j < 2; j++ {
+				d := def[u.args[j]]
+				if d == nil {
+					continue
+				}
+				if pu, ok := plan[d]; ok && pu.fn == "mul-small" && uc[u.args[j]] == 1 && int(pu.args[1]) < len(fs) &&
+					fs[pu.args[1]].v.within(ei(0), ei(mulAddWord(tg))) {
+					if _, taken := gone[d]; taken {
+						continue
+					}
+					plan[s] = use{"muladd-small", []V{u.args[1-j], pu.args[0], pu.args[1]}}
+					gone[d] = pu
+					break
+				}
+			}
+		}
+		for d := range gone {
+			delete(plan, d)
+		}
+	}
 	// A WIDENING IS AN INSTANCE only where something still reads it as limbs:
 	// one whose every reader became a one-pass instance, which takes the word
 	// itself, is dead.
 	uses := useCounts(f)
+	// a product folded into its sum reads its operands no more, but for a, which the sum's instance reads
+	for d, pu := range gone {
+		for _, a := range d.Args {
+			if a != pu.args[0] {
+				uses[a]--
+			}
+		}
+	}
 	// Only the operand the instance replaced by its word is unread: in a·a·a both operands may be big-of(a), and the one
 	// the instance keeps, u.args[0], is still read as limbs (PlantBothWideningsDead)
 	for p, u := range plan {
@@ -378,6 +419,9 @@ func LowerLimbs(tg *emit.Target, f *Func, rung emit.BigPlan) (int, error) {
 			s := &r.Stmts[i]
 			for _, sub := range s.Sub {
 				region(sub)
+			}
+			if _, folded := gone[s]; folded {
+				continue
 			}
 			u, ok := plan[s]
 			if k := constants[s]; k != nil {

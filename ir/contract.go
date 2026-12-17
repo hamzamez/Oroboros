@@ -102,6 +102,7 @@ func (c *relCtx) owedCopies() []owed {
 	}
 	numeral := func(v V) bool { return int(v) < len(f.Types) && f.Types[v] == ty }
 	owned := c.ownership() // a table and the caller free what they hold: what is given them must be owned, a join of borrowed values included
+	c.owned = owned
 	answers := map[*Region]bool{}
 	for _, y := range yieldsOf(f.Body) {
 		answers[y] = true
@@ -217,7 +218,10 @@ func (c *relCtx) worthIt(cs []owed) []owed {
 	// took beside another taker (a loop's next round) is given once a path and is owned, with all its class. `x = if c { b } else
 	// { b + 16 }` with b a loop's variable took b twice; weighed by the join's class alone, a class of copies, the copies bought
 	// nothing, and b's every value was lost (TestTheStorageOfALoopsIntegers' seed 696650123371). PlantCopyWeighedByItsJoin.
-	before := c.ownership()
+	before := c.owned
+	if before == nil {
+		before = c.ownership()
+	}
 	var out []owed
 	for _, x := range cs {
 		keep := !x.join

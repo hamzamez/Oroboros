@@ -54,9 +54,12 @@ type loc struct {
 
 // relCtx is the function's region tree and every table's uses.
 type relCtx struct {
-	tg   *emit.Target
-	f    *Func
-	news bool // its buffers are the evaluator's, made by `new`
+	// owned is ownership's greatest fixed point as owedCopies took it, kept for worthIt, which weighs the same context: one
+	// fixed point a round, where two had cost roundtrip's compile a quarter more (tokenarm's night, checkgc-2026-12-17)
+	owned map[V]bool
+	tg    *emit.Target
+	f     *Func
+	news  bool // its buffers are the evaluator's, made by `new`
 	// THE KIND IS A PARAMETER (ownership-research §5): what has storage here, the language's tables, texts and numerals, or a host's integers that its
 	// operations write into (Go's *big.Int, its destination forms). The modes and the fixed point are the same; only what a resource is differs.
 	objects bool

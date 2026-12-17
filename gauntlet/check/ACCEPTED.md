@@ -10526,3 +10526,10 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
 - compiler output changed — `gauntlet/differential/cases/mod64.oro windows`
+
+## 2026-12-17 — on ae4a4bd9, with uncommitted changes
+
+**Reason:** TestAChangeThatKeepsTheMeaningKeepsTheVerdict ran 314 s under the check's load on its seed's draw; alone 39-41 s with the refusal's values line and without it (ORO_SEED=1), so no change of its cost
+
+1164 runs: 827 emitted, 337 refused; 6035 of 6037 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
+

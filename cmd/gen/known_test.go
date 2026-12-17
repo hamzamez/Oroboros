@@ -23,7 +23,19 @@ func TestARefusalSaysWhatIsKnown(t *testing.T) {
 	}
 	// ten facts, eight said
 	const many = "export fn sum(a ∈ 0..100, b ∈ 0..100, c ∈ 0..100, d ∈ 0..100, g ∈ 0..100) (Int) { s ∈ 0..100 = a + b + c + d + g; s }\n"
-	if _, err := genGo(t, many); err == nil || !strings.Contains(err.Error(), "(and 2 more)") || strings.Count(err.Error(), ", ") != 7 {
+	// counted on the known: line alone, which the values where the claim is false follow (refusal-model-2026-12-17)
+	knownLine := func(msg string) string {
+		i := strings.Index(msg, "known: ")
+		if i < 0 {
+			return ""
+		}
+		msg = msg[i:]
+		if j := strings.IndexByte(msg, '\n'); j >= 0 {
+			msg = msg[:j]
+		}
+		return msg
+	}
+	if _, err := genGo(t, many); err == nil || !strings.Contains(err.Error(), "(and 2 more)") || strings.Count(knownLine(err.Error()), ", ") != 7 {
 		t.Errorf("want eight facts and (and 2 more); got %v", err)
 	}
 	ir.PlantKnownUnsaid = true

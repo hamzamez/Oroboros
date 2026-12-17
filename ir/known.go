@@ -107,6 +107,79 @@ func (x *prover) known(hs []*presburger.Formula) string {
 	return out
 }
 
+// VALUES WHERE IT IS FALSE (plan item 5; refusal-model-2026-12-17): where the quick decision finds a model of the last attempt's
+// hypotheses, the negated goal first, its values satisfy every fact the `known:` line says and falsify the goal. They are said in
+// the program's names, the goal's own first, at most eight. A model of the facts is a model of what the prover knows, which
+// over-approximates the program (a loop's summary, a product's envelope), so the values are a counterexample to the argument,
+// not always an execution; the line says so by its place, after what is known. PlantInstanceWithoutGoal models the facts
+// alone, whose values need not falsify anything (TestARefusalSaysWhereItIsFalse).
+func (x *prover) falseAt(hs []*presburger.Formula) string {
+	if len(hs) < 2 || PlantInstanceUnsaid || x.ctx == nil {
+		return ""
+	}
+	asked := hs
+	if PlantInstanceWithoutGoal {
+		asked = hs[1:]
+	}
+	// at what a question of the prover's costs (QuickChoices), and not of many hypotheses, as the prover asks those (proveWith):
+	// unbounded, the sieve's planted refusals took its test from 40 s to 213 s
+	if len(asked) > 300 {
+		return ""
+	}
+	ints, _ := x.ctx.Model(asked, QuickChoices)
+	if ints == nil {
+		return ""
+	}
+	type value struct {
+		name string
+		v    *big.Int
+		goal bool
+	}
+	goal := map[string]bool{}
+	for _, v := range x.symbols(hs[0]) {
+		goal[v] = true
+	}
+	// A NAME IS SAID ONCE, the goal's own variables first, the rest in a fixed order (a binder and its π-renaming on an arm are two
+	// variables of one name, which the facts equate)
+	names := make([]string, 0, len(ints))
+	for v := range ints {
+		names = append(names, v)
+	}
+	sort.Slice(names, func(a, b int) bool {
+		if goal[names[a]] != goal[names[b]] {
+			return goal[names[a]]
+		}
+		return names[a] < names[b]
+	})
+	seen := map[string]bool{}
+	var vs []value
+	for _, v := range names {
+		n := x.varName(v)
+		if n == "" || seen[n] {
+			continue
+		}
+		seen[n] = true
+		vs = append(vs, value{n, ints[v], goal[v]})
+	}
+	sort.Slice(vs, func(a, b int) bool {
+		if vs[a].goal != vs[b].goal {
+			return vs[a].goal
+		}
+		return vs[a].name < vs[b].name
+	})
+	var out []string
+	for i, v := range vs {
+		if i == knownMax {
+			break
+		}
+		out = append(out, fmt.Sprintf("%s = %s", v.name, v.v))
+	}
+	return strings.Join(out, ", ")
+}
+
+// PlantInstanceWithoutGoal, PlantInstanceUnsaid: falseAt's.
+var PlantInstanceWithoutGoal, PlantInstanceUnsaid bool
+
 // PlantKnownImplied says a fact though another said gives it (TestARefusalSaysNoFactTwice).
 var PlantKnownImplied bool
 

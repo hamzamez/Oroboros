@@ -153,3 +153,34 @@ func (m *model) holds(f *Formula) (v, known bool) {
 	}
 	return false, false
 }
+
+// Model is a model of fs that the quick decision finds, each variable's integer and each proposition's truth, where it finds one
+// whole (Quick's Sat: integers, every formula read); nil otherwise. Each formula is asked of the values again before they are
+// answered, so what is answered satisfies all of fs (refusal-model-2026-12-17).
+// choices bounds the search as Within does, 0 none: a refusal's values are worth what a refusal's question costs, no more.
+func (c *Context) Model(fs []*Formula, choices int) (ints map[string]*big.Int, props map[string]bool) {
+	c.found = nil
+	c.want = true
+	c.most = choices
+	r := c.Quick(fs)
+	c.most = 0
+	c.want = false
+	m := c.found
+	c.found = nil
+	if r != Sat || m == nil {
+		return nil, nil
+	}
+	for _, f := range fs {
+		if v, known := m.holds(f); !known || !v {
+			return nil, nil
+		}
+	}
+	ints = map[string]*big.Int{}
+	for x, v := range m.ints {
+		if !v.IsInt() {
+			return nil, nil
+		}
+		ints[x] = new(big.Int).Set(v.Num())
+	}
+	return ints, m.props
+}

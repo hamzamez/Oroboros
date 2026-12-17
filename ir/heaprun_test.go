@@ -17,6 +17,7 @@ import (
 type heap struct {
 	cells []*hcell
 	bits  int
+	steps int              // the run's regions, every call's together (interp's budget)
 	funcs map[string]*Func // the program's functions, each run by its body (runOwnedIn)
 }
 

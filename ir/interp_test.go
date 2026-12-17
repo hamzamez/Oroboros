@@ -130,6 +130,13 @@ func (in *interp) region(r *Region) exit {
 	if in.steps++; in.steps > 200000 {
 		panic(fmt.Errorf("step budget"))
 	}
+	// A RUN WITH STORAGE HAS ONE BUDGET, its calls' together: each call is an interpreter of its own, so a loop that calls (a print
+	// each turn, once the host's calls were modelled) had none, and one sample of the corpus ran 429 s (hostcalls-2026-12-17)
+	if in.heap != nil {
+		if in.heap.steps++; in.heap.steps > 2000000 {
+			panic(fmt.Errorf("step budget"))
+		}
+	}
 	for _, pi := range r.Pis {
 		in.bind(pi.V, in.env[pi.Of])
 	}

@@ -160,7 +160,7 @@ dependence: a wrong answer would go first, and a program comes first among the r
 2. One program's compile that is three times slower than a month ago, found and fixed (done: a path recomputed at every call, now once).
 3. The digits of π, the last 5–8%: Karatsuba's product in place (shifts as the machine's shifts measured, and they do not pay).
 4. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it (done).
-5. A refusal that says the values that make its claim false.
+5. A refusal that says the values that make its claim false (done, for what the compiler knows; checked by a run, not yet).
 
 ## Try it
 

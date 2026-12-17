@@ -165,6 +165,8 @@ type Claim struct {
 	Key string
 	// Known is what was known where it did not follow, in the program's names, set by Prove (known.go)
 	Known string
+	// Instance is values where the claim is false, a model of what is known with the goal negated (known.go's falseAt)
+	Instance string
 }
 
 // String is the claim's formula, its operands by their values.

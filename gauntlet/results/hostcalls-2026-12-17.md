@@ -39,8 +39,12 @@ The whole corpus with storage, before and after:
 |---|---|---|---|
 | before | 408 | 0 | 140 s |
 | after | 599 | 0 | 583 s |
+| after, one budget a run | 593 | 0 | 161 s |
 
-The runs go further, and so cost more. The check samples 12 of the 163 programs. What still ends a run: the step budget (16),
+The runs go further, and so cost more, and one cost was the interpreter's: its step budget was each call's, so a run that calls
+a function each turn (a print, once the host's calls were modelled) had none, and one check's sample of 12 ran 429 s. **A run
+with storage has one budget now, its calls' together** (2,000,000 regions, ten calls' worth): the whole corpus in 161 s, 45 runs
+ending at the budget. The check samples 12 of the 163 programs. What still ends a run: the step budget (16),
 tables of 200,000 and 1,000,000 (16, the interpreter's own bound), `#niche:…CreateWindowExA` (16, before the niche's model),
 `nulfree` (8, before its model) and one trap.
 
@@ -53,7 +57,8 @@ Before this model the same fault left nothing to see, since the run never got pa
 
 ## Paid and bought
 
-- **The check:** the corpus test's sample goes further and costs more. The new test is 54 s, its planted half daily.
+- **The check:** the corpus test's sample goes further and costs more, bounded by the run's one budget. The new test is 54 s,
+  its planted half daily.
 - **Compiler lines:** none. The harness, `ir/heaprun_test.go`, +60; the test +60.
 - **Not built:** a host's own storage. A table a host hands back (a read file, a decoded string) is the host's region, not the
   heap's, and no program in the corpus that is run meets one; a host that keeps a table past its call (ADR 0069's lending)

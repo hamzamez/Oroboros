@@ -2944,6 +2944,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 					x.Trace = nil
 				}
 				s.Claim.Known = x.known(x.lastHyps)
+				s.Claim.Instance = x.falseAt(x.lastHyps)
 				still = append(still, s)
 			}
 		}
@@ -3180,11 +3181,14 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 			*keys = append(*keys, o.Claim.Key)
 		}
 		c := open[0].Claim
-		whole := c.Known
+		whole, wholeAt := c.Known, c.Instance // taken before any question below asks the prover again, which writes both
 		// what is known where it does not follow, said after it (known.go)
-		knownSaid := func(msg, k string) error {
+		knownSaid := func(msg, k, at string) error {
 			if k != "" && !PlantKnownUnsaid {
 				msg += "\n  known: " + k
+			}
+			if at != "" {
+				msg += "\n  false at: " + at
 			}
 			return fmt.Errorf("%s", msg)
 		}
@@ -3204,20 +3208,20 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				c.P = p
 				return ok
 			}
-			said := func(what string, q *Prop, k string) error {
+			said := func(what string, q *Prop, k, at string) error {
 				if !PlantRefutationUntried && follows(Neg(q)) {
 					return fmt.Errorf("%s: %s requires %s, which is false here", f.Name, of, what)
 				}
-				return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", f.Name, of, what), k)
+				return knownSaid(fmt.Sprintf("%s: %s requires %s, which does not follow", f.Name, of, what), k, at)
 			}
 			if c.P.K == PAnd && len(c.Parts) == len(c.P.Subs) && !PlantConjunctUnnamed {
 				for i, q := range c.P.Subs {
 					if !follows(q) {
-						return said(c.Parts[i], q, c.Known)
+						return said(c.Parts[i], q, c.Known, c.Instance)
 					}
 				}
 			}
-			return said(c.What, c.P, whole)
+			return said(c.What, c.P, whole, wholeAt)
 		}
 		// THE CONJUNCT THAT FAILS, said by the claim's kind (a call's `where`): the first not proven alone, false where its own
 		// negation is proven. Said whole, `Notify requires message(m, w, l) == 1 && m == 78` hid which one m == 5 broke.
@@ -3228,7 +3232,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				if proves(tg, f, open[0]) {
 					continue
 				}
-				part := c.Known
+				part, partAt := c.Known, c.Instance
 				if c.FalsePart != "" && !PlantRefutationUntried {
 					c.P = Neg(q)
 					if proves(tg, f, open[0]) {
@@ -3237,7 +3241,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 					}
 				}
 				c.P = p
-				return knownSaid(fmt.Sprintf("%s: %s", f.Name, fmt.Sprintf(c.SayPart, c.Parts[i])), part)
+				return knownSaid(fmt.Sprintf("%s: %s", f.Name, fmt.Sprintf(c.SayPart, c.Parts[i])), part, partAt)
 			}
 			c.P = p
 		}
@@ -3251,7 +3255,7 @@ func provenOr(tg *emit.Target, f *Func, checked bool, keys *[]string) error {
 				return fmt.Errorf("%s: %s", f.Name, c.False)
 			}
 		}
-		return knownSaid(fmt.Sprintf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0])), whole)
+		return knownSaid(fmt.Sprintf("%s: %s%s", f.Name, c.Say, resultSaid(f, open[0])), whole, wholeAt)
 	}
 	f.claimsToCalls(tg)
 	if ProveHook != nil {

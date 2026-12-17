@@ -13,8 +13,9 @@ import (
 // A MASK BY 2ⁿ − 1 IS π_n (fuse.go): x & (2ⁿ − 1) = x mod 2ⁿ on every integer, so the term under it is fused as under the `mod`.
 // A digit's window written with the mask, ((x << s) & (2^64 − 1)) | (y >> (64 − s)), held x << s exactly, a numeral of any size on
 // windows, where the same window written with `mod 2^64` was a word's shift (shifts-2026-12-17); and (x << s) & (2^32 − 1) the
-// same below the word. Run with storage on windows: the answers, and no table, which a numeral is, in either function. THE PLANTED
-// FAULT reads no mask as a root, and the numerals come back.
+// same below the word. Run with storage on windows: the answers, and no table, which a numeral is, in either function. A mask
+// Fuse wrote of a `mod` is no root again. THE PLANTED FAULTS: no mask a root, and the numerals come back; a written mask
+// re-rooted, and Go refuses a program the double word holds.
 func TestAMaskIsAResidue(t *testing.T) {
 	const src = "export fn g(x ∈ 0..2^64-1, y ∈ 0..2^64-1, s ∈ 1..63) (0..2^64-1) { ((x << s) & (2^64 - 1)) | (y >> (64 - s)) }\n" +
 		"export fn h(x ∈ 0..2^40, y ∈ 0..1, s ∈ 0..30) (0..2^32-1) { (x << s) & (2^32 - 1) }\n"
@@ -81,8 +82,23 @@ func TestAMaskIsAResidue(t *testing.T) {
 	if err != nil || len(o3.wrong) > 0 || o3.runs != len(hPoints) {
 		t.Errorf("h's answers: %v, wrong %v, %d runs", err, o3.wrong, o3.runs)
 	}
+	// A MASK FUSE WROTE OF A `mod` IS NO NEW ROOT: re-rooted after the double word's ring, it wrapped one of the double word's
+	// operations, and Go refused the program (random seed 473822900142)
+	rerooted := program(t, "export fn g(n ∈ 0..4, c ∈ -2^63..2^63-1) (Int) {\n"+
+		"    s = loop i = 0, s = 3 { i >= n -> s; else -> again(i + 1, ((((c * 1) mod 2^127) mod 2^127) mod 2^31)) }\n"+
+		"    (s >> 81) mod 2^25 + (s >> 33) mod 2^41\n"+
+		"}\n")
+	if err := CompileWhole(rerooted, "go"); err != nil {
+		t.Errorf("a mod fused once, then held in the double word: want it compiled on Go, %v", err)
+	}
 	if !planted.Due(t) {
 		return
+	}
+	PlantMaskRerooted = true
+	err = CompileWhole(rerooted, "go")
+	PlantMaskRerooted = false
+	if err == nil {
+		t.Error("with a fused mask taken as a root again: want Go's refusal, the test sees nothing")
 	}
 	PlantMaskNoRoot = true
 	c, _ = numerals()

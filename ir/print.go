@@ -481,6 +481,15 @@ func Canonicalize(f *Func) {
 		}
 		f.keyStride = ks
 	}
+	if f.fusedMasks != nil {
+		fm := map[V]bool{}
+		for v := range f.fusedMasks {
+			if v >= 0 && int(v) < len(pr.num) && pr.num[v] >= 0 {
+				fm[V(pr.num[v])] = true
+			}
+		}
+		f.fusedMasks = fm
+	}
 	if f.Long != nil {
 		long := map[V][2]int64{}
 		for v, l := range f.Long {

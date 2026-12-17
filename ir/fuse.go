@@ -21,6 +21,9 @@ var PlantShiftByAConstantOnly bool
 // PlantMod64Kept leaves `mod 2^64` of what is no fused term a remainder, as before (TestAModOfTheUnsignedWordIsItsRemainder).
 var PlantMod64Kept bool
 
+// PlantMaskRerooted takes a mask a Fuse wrote of a `mod` as a root again (TestAMaskIsAResidue).
+var PlantMaskRerooted bool
+
 // PlantMaskNoRoot reads no mask by 2ⁿ − 1 as π_n, as before: `(x << s) & (2^64 − 1)` is held exactly (TestAMaskIsAResidue).
 var PlantMaskNoRoot bool
 
@@ -274,7 +277,10 @@ func Fuse(tg *emit.Target, f *Func) int {
 		return int(v) < len(facts) && !facts[v].v.bot && !facts[v].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi))
 	}
 	maskOf := func(s *Stmt) (other, mask V, n int64, ok bool) {
-		if s.Op != OAnd || len(s.Args) != 2 || s.Name != "" || len(s.Res) != 1 || PlantMaskNoRoot {
+		// A MASK THIS PASS WROTE OF A `mod` IS NO NEW ROOT: its term was fused when it was the `mod`. Taken again by a later Fuse
+		// (after the double word's ring, decideFits), `((c * 1) mod 2^127) mod 2^31`'s mask wrapped an `or` of the double word's,
+		// which Go's printer refuses as no kernel's (random seed 473822900142). PlantMaskRerooted.
+		if s.Op != OAnd || len(s.Args) != 2 || s.Name != "" || len(s.Res) != 1 || PlantMaskNoRoot || f.fusedMasks[s.Res[0]] && !PlantMaskRerooted {
 			return 0, 0, 0, false
 		}
 		for j := 0; j < 2; j++ {
@@ -369,6 +375,10 @@ func Fuse(tg *emit.Target, f *Func) int {
 			lit := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), uint(rw.n)), big.NewInt(1))
 			before[s] = append(before[s], Stmt{Op: OConst, Lit: core.Int(lit.Int64()), Res: []V{mask}})
 			s.Op, s.Name, s.Args = OAnd, "", []V{s.Args[0], mask}
+			if f.fusedMasks == nil {
+				f.fusedMasks = map[V]bool{}
+			}
+			f.fusedMasks[s.Res[0]] = true
 		case rw.root && (tg.Word.Unsigned || tg.Word.Pair):
 			s.Op, s.Mode, s.Name, s.Args = OCall, MNone, "u64-of", []V{s.Args[0]}
 		case rw.n == 64 && tg.Word.Unsigned && !PlantMod64Kept:

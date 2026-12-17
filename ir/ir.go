@@ -336,6 +336,8 @@ type Func struct {
 	Unrun bool
 	// numTables says the function holds a table of numerals (numeralTables), whose contents it keeps by ownnum.go's invariant. In memory only.
 	numTables bool
+	// fusedMasks are the masks Fuse wrote of a `mod 2ⁿ`, by their results, which a later Fuse does not take as roots again. In memory only.
+	fusedMasks map[V]bool
 	// claims is how many claims the function was made with that it owes (claimsOwed), which the decision finds again or stops. In memory only.
 	claims int
 	// assumes are the sets a library's instance was proven under, and its operations' facts with them (fit.go). In memory only.

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A question, or a refusal you do not understand
+    url: https://github.com/hamzamez/Oroboros/discussions/categories/q-a
+    about: Post the program, the command you ran and the whole message.
+  - name: An idea for the language
+    url: https://github.com/hamzamez/Oroboros/discussions/categories/ideas
+    about: Start with the program you could not write.

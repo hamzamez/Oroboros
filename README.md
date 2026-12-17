@@ -30,6 +30,9 @@ JVM, and on Windows, which has none, in numbers written in this language.
 > each number links to the measurement. The language still changes; nothing is versioned, and there
 > is no package manager. An editor highlights it (below).
 
+Questions and ideas: [Discussions](https://github.com/hamzamez/Oroboros/discussions). A wrong answer or a crash:
+[an issue](https://github.com/hamzamez/Oroboros/issues/new).
+
 ## The book
 
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are

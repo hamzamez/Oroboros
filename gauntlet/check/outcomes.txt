@@ -601,6 +601,17 @@
 == examples/lines/ages.oro windows refused
    gen: examples/lines/ages.oro: in main, line 78: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/head.oro go emitted 1d15d37ed1f2189ff67008603b8ca9ab183c5a86dbdb744747a3e70bdaec1b71
+   note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/lines/head.oro browser refused
+   gen: examples/lines/head.oro: in fail, line 23: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/lines/head.oro java refused
+   gen: examples/lines/head.oro: in fail, line 23: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/lines/head.oro windows refused
+   gen: examples/lines/head.oro: in fail, line 23: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 == examples/lines/lines.oro go emitted 6f828b4dcc60e5e913d3334c0d92f22b1b5784d7ddcd4a5bd8d09403d3ef7383
    note: gen-main: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/lines.oro browser refused

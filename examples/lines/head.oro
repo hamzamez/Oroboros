@@ -1,0 +1,48 @@
+// head: THE FIRST n LINES OF STANDARD INPUT, n by the flag -n, 10 by default.
+//
+//   head [-n N] < FILE
+//
+// A PROGRAM THAT NEEDED A PACKAGE (golibflag-2026-12-17): the command line's flags, `flag`, declared for it (targets/go/flag.oro).
+// flag.Int answers the host's cell, an opaque name here; Parse writes it, and IntValue, impure, reads it after, by program
+// order. An unknown flag or a bad value is the package's: the usage on standard error and status 2; -h prints it and exits 0.
+//
+// THE LIMIT IS STATED: n is at most 2^24 lines, and the program says so rather than count past what a word holds. The loop
+// stops at n or at the input's end, whichever is first, so it runs in constant space on an input of any length (lines.oro).
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer
+use go/flag
+use go/fmt
+use result
+
+cap_n = 2^24
+
+fn fail(msg) {
+    ignore(fmt.Fprintln(gos.Stderr(), msg))
+    1
+}
+
+fn run(n) {
+    in = bufio.NewScanner(gos.Stdin())
+    out = bufio.NewWriter(gos.Stdout())
+    loop i = 0 {
+        i >= n || !Scanner.Scan(in) ->
+            case Writer.Flush(out) {
+                result.'ok(u) -> 0
+                result.'err(f) -> fail("head: cannot write standard output")
+            }
+        else -> {
+            ignore(fmt.Fprintln(out, Scanner.Text(in)))
+            again(i + 1)
+        }
+    }
+}
+
+export fn main() {
+    p = flag.Int("n", 10, "how many lines")
+    flag.Parse()
+    n = flag.IntValue(p)
+    gos.Exit(if n >= 0 && n <= cap_n { run(n) } else { fail("usage: head [-n N] < FILE    (N is 0 to 16777216)") })
+}

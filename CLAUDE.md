@@ -124,7 +124,7 @@ its baseline, π 1.06–1.07 and Catalan 1.28 times Go by hand, the run with sto
 values; and fixed a regression and a checker's false alarm the random runs found. Go's packages had no step for the third round.
 By dependence, a wrong answer first, and **a program first among the rest**:
 
-1. **Go's packages, a program needing each**: a program the corpus does not have, written in J first, what fails named before anything is built.
+1. **Go's packages, a program needing each**: `head` and `flag` ([golibflag](gauntlet/results/golibflag-2026-12-17.md)); the next program the corpus does not have, written in J first, what fails named before anything is built.
 2. **The refusal's values run by staging**: a function staged with its parameters bound to `false at:`'s values is a run of it (ADR 0217); where the claim fails there, the refusal says so.
 3. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
 4. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
@@ -151,9 +151,9 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,059 of 6,061** integer operations proven inside their target's word, the two left a host map's count; **1,371 of 1,490** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,060 of 6,062** integer operations proven inside their target's word, the two left a host map's count; **1,372 of 1,491** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
-- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,110 of the 3,041 names of 88 Go packages
+- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,120 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).

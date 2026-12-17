@@ -1,0 +1,55 @@
+// flag, DECLARED BY HAND, PROGRAM FIRST. Every claim below was read off src/flag/flag.go in the Go 1.27 toolchain. What is
+// declared is what examples/lines/head.oro calls, and the rest of the package-level reading of flags; the header names what is
+// not declared and why.
+//
+// THE ALGEBRA. The command line's flag set is a finite partial function F : names ⇀ cells, each cell typed (bool, int, string)
+// and holding its default. Bool, Int and String extend F by one name, its cell made by the host and given back as the host's
+// pointer to it. A name defined twice is the host's panic ("flag redefined"), a precondition on the state of F that no
+// declaration states: the program defines each name once.
+//
+// Parse is a fold over os.Args[1:]. Each step reads one argument: `-name`, `--name`, `-name=v` or `--name=v` sets F(name)'s
+// cell, a bool's to true without a value, any other's to the parse of v or of the next argument; the fold stops at the first
+// argument that is no flag, at a lone `-`, or after `--`, which it consumes. What is left is Args, the suffix that was not read:
+// NArg its length, Arg(i) its element or "" past it (a total function, as Go's is). The command line's error handling is
+// ExitOnError: an unknown flag or a value that does not parse prints the usage on standard error and exits 2, and -h or -help
+// exits 0, so Parse returns only when every flag was read.
+//
+// THE CELL IS THE HOST'S. Int answers the host's pointer, an opaque name in the program (pointers-research §2.5): the program
+// never holds the memory, and reads it by IntValue, which is impure, as a read of state is, so program order places a read after
+// Parse where it is written after it (ADR 0010). Read before Parse it is the default. This is not §2.4's retained shape, a
+// program's own cell kept by the host until a later call (IntVar, BoolVar), which is not built.
+//
+// PURITY. Nothing here is pure: the definitions extend F, Parse writes the cells and Args, and the reads read what Parse wrote.
+//
+// WHAT IS NOT DECLARED, and what stops it:
+//   - IntVar, BoolVar, StringVar and their kind: the program's cell retained by the host until Parse (pointers-research §2.4,
+//     not built).
+//   - Func, BoolFunc, Var and TextVar: a function or a Value the host keeps and calls at Parse (P4's kept).
+//   - FlagSet with ContinueOnError, whose Parse answers its error: the package-level set's ExitOnError is what a tool uses.
+//   - Duration, Float64, Uint64, Int64: when a program reads one (time's Duration, the language's float).
+module go/flag {
+    pub set BoolPtr = host "*bool"
+    pub set IntPtr = host "*int"
+    pub set StringPtr = host "*string"
+
+    pub fn Bool(name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (BoolPtr) { host expr "flag.Bool(${name}, ${value}, ${usage})" import "flag" }
+    pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
+    pub fn String(name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (StringPtr) { host expr "flag.String(${name}, ${value}, ${usage})" import "flag" }
+
+    pub fn Parse() () { host stmt "flag.Parse()" import "flag" }
+    pub fn Parsed() (Bool) { host expr "flag.Parsed()" import "flag" }
+
+    // the arguments Parse left, and how many flags it set
+    pub fn Args() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "flag.Args()" import "flag" }
+    pub fn NArg() (Nat) { host expr "flag.NArg()" import "flag" }
+    pub fn Arg(i ∈ Word) (bytestring) { host expr "flag.Arg(${i})" import "flag" }
+    pub fn NFlag() (Nat) { host expr "flag.NFlag()" import "flag" }
+
+    // a cell's value, read where the program reads it
+    pub fn BoolValue(p ∈ BoolPtr) (Bool) { host expr "*${p}" }
+    pub fn IntValue(p ∈ IntPtr) (Word) { host expr "*${p}" }
+    pub fn StringValue(p ∈ StringPtr) (bytestring) { host expr "*${p}" }
+
+    // the usage message on standard error, the command line's own
+    pub fn PrintDefaults() () { host stmt "flag.PrintDefaults()" import "flag" }
+}

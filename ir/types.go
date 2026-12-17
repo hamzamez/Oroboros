@@ -18,10 +18,18 @@ import (
 // test pins.
 
 // TypeText is a canonical type as the file writes it.
+// PlantUnitUnwritten writes the unit by its spelling, as before: a program calling a host statement does not read back
+// (TestTheUnitIsWrittenAsTheEmptyProduct).
+var PlantUnitUnwritten bool
+
 func TypeText(ty string) string {
 	switch {
 	case ty == "":
 		return "any"
+	case ty == core.UnitType && !PlantUnitUnwritten:
+		// THE EMPTY PRODUCT IS A PRODUCT: the unit, a statement's value that is none (`flag.Parse()`, `sort.Ints`), written
+		// `(prod)` and read back as it. Written as its spelling, `prod()`, the text did not read back (golibflag-2026-12-17).
+		return "(prod)"
 	case core.IsRecord(ty):
 		// A HOST STRUCT'S TYPE, braces, colons and semicolons, is written as the
 		// string it is (llvm.md §6b), and read back as one.
@@ -103,8 +111,11 @@ func typeOf(t *core.Term) (string, error) {
 		}
 		return "map " + k + " " + v, nil
 	case "prod":
+		if len(t.Kids) == 1 {
+			return core.UnitType, nil // the empty product, the unit
+		}
 		if len(t.Kids) < 3 {
-			return "", fmt.Errorf("(prod τ…) takes two types or more")
+			return "", fmt.Errorf("(prod τ…) takes no type, or two or more")
 		}
 		parts := make([]string, len(t.Kids)-1)
 		for i, k := range t.Kids[1:] {

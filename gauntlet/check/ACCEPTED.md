@@ -10546,3 +10546,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/map/catalan.oro go`
 - new source — `examples/map/catalan.oro java`
 - new source — `examples/map/catalan.oro windows`
+
+## 2026-12-17 — on 9f4f129e, with uncommitted changes
+
+**Reason:** examples/lines/head.oro joins the corpus: a program needing Go's flag, declared for it (golibflag-2026-12-17); Go's alone, refused on the others; proofs 6,060 of 6,062 and 1,372 of 1,491, CLAUDE.md updated
+
+1172 runs: 832 emitted, 340 refused; 6060 of 6062 integer operations bounded, 1372 of 1491 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/lines/head.oro browser`
+- new source — `examples/lines/head.oro go`
+- new source — `examples/lines/head.oro java`
+- new source — `examples/lines/head.oro windows`

@@ -870,7 +870,7 @@ export fn ones(t ∈ Array(Int)) (Int) {
 <!-- gen browser docs/book/code/hosts/no-histogram-any.oro -->
 ```
 gen: hosts-ones: h[x] is an indexing, and 0 <= x does not follow
-  false at: x = -1, len(t) = 1
+  false at: x = -1
 ```
 
 `t`'s elements are any integers, so `x` may be −1 or 16. Say in the header which they are:

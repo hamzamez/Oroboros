@@ -1577,7 +1577,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      on `word_end`, proven, the loop is still not proven to end.
 328. **A `false at:` line names a value the program did not** (2026-12-17): chapter 20's `least(sort.by(t, …))` says
      `false at: len(t) = 2, w = 2`, and `w` is the run width inside the library's sort. The `known:` line leaves such values out
-     since finding 315. Open.
+     since finding 315. **Fixed** (2026-12-17, falseproj-2026-12-17): the values are the model projected onto the goal's variables
+     and the facts the `known:` line chose, `false at: len(t) = 2`.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

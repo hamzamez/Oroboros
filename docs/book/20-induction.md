@@ -754,7 +754,7 @@ export fn lowest(t ∈ Array(0..1000)) (Int) where len(t) >= 1 {
 ```
 gen: induction-lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
   known: 0 < len(t)
-  false at: len(t) = 2, w = 2
+  false at: len(t) = 2
 ```
 
 `v - u` puts the greatest first. With `fn(u, v) { u - v }` it compiles. The compiler has connected the

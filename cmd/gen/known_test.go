@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A REFUSAL SAYS WHAT IS KNOWN (ir/known.go, the book's finding 312; hamza, 2026-12-08: "agree"): where a claim does not follow,
@@ -86,5 +87,48 @@ export fn main() {
 	ir.PlantKnownCompilersName = false
 	if err == nil || !strings.Contains(err.Error(), "result#1") {
 		t.Errorf("with the compiler's names said: want result#1, got %v", err)
+	}
+}
+
+// A REFUSAL'S VALUES ARE OF WHAT IT SAYS (ir/known.go's falseAt, the book's finding 328): the model projected onto the goal's
+// variables and the `known:` line's, the rest quantified away. A sort's run width inside the library (`w`), which neither line
+// names, is not said beside `len(t)`; a claim owed inside a helper still says the program's `m`, which its message names.
+// PlantFalseAtUnprojected says every named variable of the model, the library's `w = 2` among them.
+func TestAFalseAtSaysOnlyWhatTheRefusalNames(t *testing.T) {
+	const unsorted = "use sort\n\n" +
+		"fn least(a ∈ Array(0..1000)) (r ∈ Int)\n" +
+		"    where len(a) >= 1 && (∀ i ∈ 0..len(a)-1 : ∀ j ∈ 0..len(a)-1 : i <= j ⇒ a[i] <= a[j])\n" +
+		"    ensure ∀ k ∈ 0..len(a)-1 : r <= a[k]\n" +
+		"{\n    a[0]\n}\n\n" +
+		"export fn lowest(t ∈ Array(0..1000)) (Int) where len(t) >= 1 {\n    least(sort.by(t, fn(u, v) { v - u }))\n}\n"
+	const helper = "fn small(x ∈ Int) (Int) where x <= 10 {\n    x\n}\n\n" +
+		"fn pick(k ∈ Int) (Int) {\n    j = k + 1\n    small(j)\n}\n\n" +
+		"export fn main(m ∈ 0..20) (Int) {\n    pick(m)\n}\n"
+	falseAt := func(src string) string {
+		_, err := genGo(t, src)
+		if err == nil {
+			t.Fatalf("want a refusal of\n%s", src)
+		}
+		for _, l := range strings.Split(err.Error(), "\n") {
+			if strings.HasPrefix(l, "  false at: ") {
+				return strings.TrimPrefix(l, "  false at: ")
+			}
+		}
+		return ""
+	}
+	if got := falseAt(unsorted); got != "len(t) = 2" {
+		t.Errorf("the unsorted table's values: want len(t) = 2 alone, got %q", got)
+	}
+	if got := falseAt(helper); got != "m = 10" {
+		t.Errorf("a helper's claim: want the program's m = 10, which its message names, got %q", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantFalseAtUnprojected = true
+	got := falseAt(unsorted)
+	ir.PlantFalseAtUnprojected = false
+	if !strings.Contains(got, "w = ") {
+		t.Errorf("under PlantFalseAtUnprojected the library's w should be said, so the witness can fail, got %q", got)
 	}
 }

@@ -78,6 +78,7 @@ type prover struct {
 	searching bool // the invariants' search, whose candidates are not yet facts
 	asked     bool // its claims are questions, which may be left unanswered (fit.go)
 	shownVars map[string]string
+	saidVars  map[string]bool // the variables of the facts the last `known:` line said (known.go)
 	binders   map[V]string
 	piOf      map[V]V
 }

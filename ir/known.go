@@ -28,6 +28,7 @@ var PlantKnownUnfiltered bool
 
 // known is the `known:` line for the hypotheses hs of an attempt that failed, hs[0] the negated goal: "" where nothing is said.
 func (x *prover) known(hs []*presburger.Formula) string {
+	x.saidVars = nil
 	if len(hs) < 2 {
 		return ""
 	}
@@ -88,6 +89,7 @@ func (x *prover) known(hs []*presburger.Formula) string {
 	// A FACT ANOTHER FACT GIVES IS NOT SAID (the book's finding 316): `i <= 13` beside `i <= 11`, `9 < len(t)` beside `10 == len(t)`. The line has eight places, and a bound
 	// the analysis widened on its way took three of them. PlantKnownImplied says each.
 	var said []string
+	var saidF []*presburger.Formula
 	for i, a := range says {
 		given := false
 		for j, b := range says {
@@ -95,10 +97,19 @@ func (x *prover) known(hs []*presburger.Formula) string {
 		}
 		if !given {
 			said = append(said, a.s)
+			saidF = append(saidF, a.f)
 		}
 	}
 	if len(said) == 0 {
 		return ""
+	}
+	// the variables of the facts it chose, those it counts in "(and N more)" among them, whose values the `false at:` line
+	// may give (falseAt): a grid's height, in `len(grid) == height * width`, is the ninth fact and what the values mean
+	x.saidVars = map[string]bool{}
+	for _, a := range saidF {
+		for _, v := range x.symbols(a) {
+			x.saidVars[v] = true
+		}
 	}
 	out := strings.Join(said[:min(len(said), knownMax)], ", ")
 	if len(said) > knownMax {
@@ -109,7 +120,10 @@ func (x *prover) known(hs []*presburger.Formula) string {
 
 // VALUES WHERE IT IS FALSE (plan item 5; refusal-model-2026-12-17): where the quick decision finds a model of the last attempt's
 // hypotheses, the negated goal first, its values satisfy every fact the `known:` line says and falsify the goal. They are said in
-// the program's names, the goal's own first, at most eight. A model of the facts is a model of what the prover knows, which
+// the program's names, the goal's own first, at most eight, and only of what the refusal says: THE MODEL PROJECTED onto the
+// goal's variables and those of the facts the `known:` line gives (the book's finding 328: `w = 2`, a run width inside the
+// library's sort that neither line names, was said beside `len(t) = 2`). The others are quantified away: values of them exist,
+// which is all the line claims. PlantFalseAtUnprojected says every named variable of the model. A model of the facts is a model of what the prover knows, which
 // over-approximates the program (a loop's summary, a product's envelope), so the values are a counterexample to the argument,
 // not always an execution; the line says so by its place, after what is known. PlantInstanceWithoutGoal models the facts
 // alone, whose values need not falsify anything (TestARefusalSaysWhereItIsFalse).
@@ -154,6 +168,9 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 	seen := map[string]bool{}
 	var vs []value
 	for _, v := range names {
+		if !goal[v] && !x.saidVars[v] && !PlantFalseAtUnprojected {
+			continue
+		}
 		n := x.varName(v)
 		if n == "" || seen[n] {
 			continue
@@ -177,8 +194,8 @@ func (x *prover) falseAt(hs []*presburger.Formula) string {
 	return strings.Join(out, ", ")
 }
 
-// PlantInstanceWithoutGoal, PlantInstanceUnsaid: falseAt's.
-var PlantInstanceWithoutGoal, PlantInstanceUnsaid bool
+// PlantInstanceWithoutGoal, PlantInstanceUnsaid, PlantFalseAtUnprojected: falseAt's.
+var PlantInstanceWithoutGoal, PlantInstanceUnsaid, PlantFalseAtUnprojected bool
 
 // PlantKnownImplied says a fact though another said gives it (TestARefusalSaysNoFactTwice).
 var PlantKnownImplied bool

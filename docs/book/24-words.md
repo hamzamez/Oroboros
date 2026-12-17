@@ -226,7 +226,6 @@ when the map is full**, and that half is what makes the store legal. Leave it ou
 <!-- gen go docs/book/code/words/no-room.oro -->
 ```
 gen: words-main: a map's capacity requires len(m) < 1048576, which does not follow
-  false at: i = 0, j = 1
 ```
 
 A map of capacity 2²⁰ may be stored into only where it is known to hold fewer than 2²⁰ keys

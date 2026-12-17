@@ -656,7 +656,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 ```
 gen: claims-walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
   known: 0 <= s, s <= 20100, 0 <= saved, saved <= 200, 201 == len(board)
-  false at: len(board) = 201, s = 201, saved = 0, i = 0, turns = 1
+  false at: len(board) = 201, s = 201, saved = 0
 ```
 
 The program is not wrong. Look at the values: `s` is 201 on turn 0, and on turn 0 `s` is 0. No run of this

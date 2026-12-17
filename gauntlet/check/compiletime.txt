@@ -265,6 +265,10 @@ examples/logic/windowtext.oro go 156
 examples/logic/windowtext.oro browser 78
 examples/logic/windowtext.oro java 31
 examples/logic/windowtext.oro windows 1156
+examples/map/catalan.oro go 406
+examples/map/catalan.oro browser 93
+examples/map/catalan.oro java 93
+examples/map/catalan.oro windows 4093
 examples/map/collatz.oro go 953
 examples/map/collatz.oro browser 500
 examples/map/collatz.oro java 125

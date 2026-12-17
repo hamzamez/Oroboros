@@ -10533,3 +10533,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 1164 runs: 827 emitted, 337 refused; 6035 of 6037 integer operations bounded, 1349 of 1467 loops proven. compiler pass, differential pass, tooling pass.
 
+
+## 2026-12-17 — on 91fbd13b, with uncommitted changes
+
+**Reason:** examples/map/catalan.oro joins the corpus: Catalan's numbers by a memoized map, its values integers of any size, on every target (mapvalues-2026-12-17); proofs 6,059 of 6,061 operations and 1,371 of 1,490 loops, CLAUDE.md updated
+
+1168 runs: 831 emitted, 337 refused; 6059 of 6061 integer operations bounded, 1371 of 1490 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/map/catalan.oro browser`
+- new source — `examples/map/catalan.oro go`
+- new source — `examples/map/catalan.oro java`
+- new source — `examples/map/catalan.oro windows`

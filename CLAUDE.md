@@ -115,21 +115,21 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-17.md](docs/assessment-2026-12-17.md).**
+**The current assessment is [assessment-2026-12-17b.md](docs/assessment-2026-12-17b.md).**
 
-### The plan in force, set 2026-12-17
+### The plan in force, set 2026-12-17 (the second)
 
-The last round took the digits of π from 2.4 to 1.05–1.08 times Go by hand, made the prover's terms its algebra's canonical forms
-(compiles at 0.70 times their baseline), and fixed five faults the random runs found; for the second round running it wrote no
-program. By dependence, a wrong answer first, and **a program first among the rest**:
+The last round finished its plan in a day: a map's values of any size (Catalan's numbers on every target), roundtrip's compile at
+its baseline, π 1.06–1.07 and Catalan 1.28 times Go by hand, the run with storage through a host's calls, a refusal's `false at:`
+values; and fixed a regression and a checker's false alarm the random runs found. Go's packages had no step for the third round.
+By dependence, a wrong answer first, and **a program first among the rest**:
 
-1. **A program that weighs on the language**: a map's values of any size, built ([mapvalues](gauntlet/results/mapvalues-2026-12-17.md): Catalan's numbers on every target, windows 1.28 times Go by hand after the row's read, the product's kernel item 3's); then Go's packages, a program needing each.
-2. **roundtrip's compile, 3.2 times its baseline**: found and fixed ([chainmemo](gauntlet/results/chainmemo-2026-12-17.md): ownership's chains memoized, 5.60 → 2.94 s at one core, b2aba38 2.17).
-3. **The digits of π, the last 5–8%**: the multiply-accumulate built ([muladd](gauntlet/results/muladd-2026-12-17.md)); the row's kernel against Go's assembly, which π's products and Catalan's (1.28 times Go by hand, [rowread](gauntlet/results/rowread-2026-12-17.md)) stand on; the subtractive Karatsuba in place when a program reaches it (none measured does); the instructions' flag, a machine's fact declared, absent or tested by the run, its ADR first. The products by 2ᵏ as a window were measured twice and do not pay in π ([masks](gauntlet/results/masks-2026-12-17.md)); a mask by 2ⁿ − 1 is now fusion's root.
-4. **The run with storage models a host's calls**: built ([hostcalls](gauntlet/results/hostcalls-2026-12-17.md)), a C host function nondeterministic within its declared set; the corpus's runs to their end 408 → 599, none leaks.
-5. **A refusal that finds its counterexample**: built ([refusal-model](gauntlet/results/refusal-model-2026-12-17.md)), `false at:` a model of what is known with the goal negated; checking it by a run is not built.
+1. **Go's packages, a program needing each**: a program the corpus does not have, written in J first, what fails named before anything is built.
+2. **The refusal's values run by staging**: a function staged with its parameters bound to `false at:`'s values is a run of it (ADR 0217); where the claim fails there, the refusal says so.
+3. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
+4. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
 
-**Deliberately not next**: the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the check's memory claims and `GOGC` ([checkgc](gauntlet/results/checkgc-2026-12-17.md)); the prover's remaining allocation.
+**Deliberately not next**: the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured, [masks](gauntlet/results/masks-2026-12-17.md), [muladd](gauntlet/results/muladd-2026-12-17.md)); Karatsuba in place until a program reaches it.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.
@@ -151,7 +151,7 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,035 of 6,037** integer operations proven inside their target's word, the two left a host map's count; **1,349 of 1,467** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,059 of 6,061** integer operations proven inside their target's word, the two left a host map's count; **1,371 of 1,490** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,110 of the 3,041 names of 88 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.

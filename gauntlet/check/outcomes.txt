@@ -761,6 +761,22 @@
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/windowtext.oro windows emitted 55414c2f663b4cc7dc46938ae629c1ea2f0eaf279f51ac54f9a4116905ffd4f9
    note: gen-main: 2 of 2 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/map/catalan.oro go emitted 24807a7d9aebfd5f6e6b1676b143bea5ad18741759ab4749a559543eae960b25
+   note: gen-main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
+   note: gen-main: 2 operation(s) in arbitrary precision
+   note: gen-main: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/map/catalan.oro browser emitted 0ebcd820c4f2c0e984aaa2c0e4a2c8369062fe0b4b295d503eaccd93fbff1131
+   note: gen-main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
+   note: gen-main: 2 operation(s) in arbitrary precision
+   note: gen-main: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/map/catalan.oro java emitted fcb1683e3a91b03a7d38741c349d9240c8cb9a602433a19a113cb42848c44060
+   note: gen-main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
+   note: gen-main: 2 operation(s) in arbitrary precision
+   note: gen-main: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/map/catalan.oro windows emitted 2b63dc6ed156353e8ed199edbe3036abb7daaa2561dc5691df640adb5d497790
+   note: gen-main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
+   note: gen-main: 5 operation(s) in arbitrary precision
+   note: gen-main: 12 of 12 integer operations bounded; 16 of 17 loop(s) proven terminating
 == examples/map/collatz.oro go emitted 44cee8b5d710e3b4bcc9562198bace5d27ef5eb0c10b66642649cc1f74d16205
    note: gen-main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/map/collatz.oro browser emitted 7b7fe1d0fcd7e87b3c54a3ff733259060c3ff45cd1ec2e280a2a210e8c9168b6

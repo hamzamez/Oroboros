@@ -1,0 +1,26 @@
+// catalan: C(n), the number of binary trees of n nodes, memoized in a map whose values are integers of any size.
+//
+// C(0) = 1 and C(n) = Σ_{i<n} C(i)·C(n−1−i): a tree is a root over a left tree of i nodes and a right tree of the rest. C(n)
+// grows as 4ⁿ / (n^{3/2}·√π), so C(200) has 116 digits: the map's values are no words.
+use io
+
+export fn main() {
+    var m := map(256)
+    m[0] := 1
+    loop n = 1 {
+        n > 200 -> ()
+        else -> {
+            c = loop i = 0, s = 0 {
+                i >= n -> s
+                else -> {
+                    a = case m[i] { 'some(x) -> x; 'none -> 0 }
+                    b = case m[n - 1 - i] { 'some(x) -> x; 'none -> 0 }
+                    again(i + 1, s + a * b)
+                }
+            }
+            m[n] := c
+            again(n + 1)
+        }
+    }
+    ignore(io.print_line(decimal(case m[200] { 'some(x) -> x; 'none -> 0 })))
+}

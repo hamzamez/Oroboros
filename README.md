@@ -151,16 +151,15 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-17.* The plan set by [docs/assessment-2026-12-17.md](docs/assessment-2026-12-17.md), which scored the last
-one: the digits of π went from 2.4 to 1.05–1.08 times Go's at 6,000 digits, and the prover's terms became their algebra's
-canonical forms. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's
-dependence: a wrong answer would go first, and a program comes first among the rest.
+*Updated 2026-12-17.* The plan set by [docs/assessment-2026-12-17b.md](docs/assessment-2026-12-17b.md), which scored the last
+one: a map's values of any size (Catalan's numbers on every target), the digits of π at 1.06–1.07 times Go's by hand, a refusal
+that says values where its claim is false. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order
+is the algebra's dependence: a wrong answer would go first, and a program comes first among the rest.
 
-1. A program that weighs on the language: a map whose values are integers of any size (built: Catalan's numbers on every target), then Go's packages.
-2. One program's compile that is three times slower than a month ago, found and fixed (done: a path recomputed at every call, now once).
-3. The digits of π, the last 5–8%: Karatsuba's product in place (shifts as the machine's shifts measured, and they do not pay).
-4. The run of the IR with storage follows a program's calls to its host, so a program that prints runs to its end under it (done).
-5. A refusal that says the values that make its claim false (done, for what the compiler knows; checked by a run, not yet).
+1. Go's packages, a program needing each.
+2. A refusal's values checked by running the function there.
+3. The schoolbook product's inner loop as LLVM's own wide product.
+4. The run of the IR with storage through tables a host hands back.
 
 ## Try it
 

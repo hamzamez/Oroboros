@@ -126,6 +126,10 @@ its inputs change, and every one daily.
   temporary `lib/` under it was shadowed by the repository's, the reader's root being the nearest
   `go.mod`, and `t.TempDir()` follows `GOTMPDIR`.
 
+- **A program by its tokens** (2026-12-17, [checkkeys](../gauntlet/results/checkkeys-2026-12-17.md)): a license
+  is prose, and a step reading an `.oro` file only through the compiler is keyed on the lexer's image of it and its
+  directives, so a comment's edit reruns the chapters that quote the file and the check's own tests alone.
+
 **Item 3, measured, bounded and not built.** Every host build of cmd/build's tests logged
 (`ORO_BUILD_LOG`): 634 builds in the package's 2,754 s alone, 368 s of them in the host toolchains
 (Go 195 × 1,152 ms, windows 217 × 321, the JVM 76 × 561, windows32 62 × 413, JavaScript 84 × 63),

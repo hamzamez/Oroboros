@@ -166,8 +166,9 @@ package checked by `TestEveryTestedPackageIsChecked`): vet, endings, compiler, e
 differential, book, tooling, compile time noted and not judged (`-timing` judges it, on a quiet machine);
 emission first and alone (its gate times compiles), the rest at once. **It is a memoized function**
 ([check-research.md](docs/check-research.md), `cmd/check/keys.go`): each step's verdict is keyed on
-the part of the tree it reads (prose, a Markdown file outside `docs/book/` and `docs/spec/`, read by
-none; each chapter by the book step alone; the base by the rest), and a step that passed under its key
+the part of the tree it reads (prose, a Markdown file outside `docs/book/` and `docs/spec/` or a license, read by
+none; each chapter by the book step alone; the base by the rest, a program by its tokens and directives where only the
+compiler reads it, [checkkeys](gauntlet/results/checkkeys-2026-12-17.md)), and a step that passed under its key
 is reused, so an unchanged tree checks in about 17 s, a prose commit likewise and a chapter's edit in
 that chapter's time; Go's test cache answers the traced packages (`ir/...`, `cmd/gen`, `cmd/oro`) and
 the property tests sample a quarter of their cases from a fresh seed; a target's instances (K(ℕ\*)'s, the

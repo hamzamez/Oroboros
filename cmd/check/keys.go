@@ -20,6 +20,22 @@ package main
 //   - THE BASE: every other file, which every step may read (the compiler's
 //     Go, targets/, lib/, the programs, the book's code, the baselines).
 //
+// A license or a notice (LICENSE, NOTICE, in any folder) is prose: no step opens one.
+//
+// A PROGRAM IS READ BY ITS TOKENS. A step that reads an .oro file only through the
+// compiler sees the lexer's image of it (core.Ungapped: each token at its line and
+// column) and the comments its harness reads (directive's list: `// expect:`, `// skip:`
+// …); every other comment is a gap (ADR 0024), and nothing of it reaches the verdict. So
+// such a step is keyed on that image, and a comment's edit reruns none of them
+// (checkkeys-2026-12-17). A comment that adds or removes a line moves the lines below it,
+// which a refusal names, and reruns them. The book step quotes files verbatim and the
+// check's own tests read programs as text (a fault planted in hello.oro's first comment):
+// those are keyed on the bytes, the book's chapter by chapter, each on the files it quotes
+// (chapterCode). core's and emit's tests read programs through the reader,
+// which drops every comment (core/comment_test.go), and take the image. Go is keyed on its
+// bytes everywhere: the compiler's own tests count patterns in Go's text, comments included
+// (ir's TestTheCompilersCallsAreListed, ir/known's).
+//
 // A step's KEY hashes its part with `go version` and the tier: the base for
 // every step but endings and book, and the base with the chapter for each of
 // the book's chapters. The memo is sound only if the classes are right, so it
@@ -33,10 +49,14 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
+
+	"oroboros/core"
 )
 
 // pathClass is which part of the tree a path belongs to: "prose", "chapter"
@@ -45,6 +65,8 @@ func pathClass(p string) string {
 	p = filepath.ToSlash(p)
 	switch {
 	case builtByGitHub(p) && !PlantSiteInTheBase:
+		return "prose"
+	case isNotice(p) && !PlantLicenseInTheBase:
 		return "prose"
 	case strings.HasPrefix(p, "docs/book/") && strings.HasSuffix(p, ".md"):
 		return "chapter"
@@ -67,9 +89,15 @@ func stepReads(step, p string) bool {
 		return false
 	case "tooling":
 		return strings.HasPrefix(p, "gauntlet/stdlib/")
+	case "eval": // `go test ./eval -run TestGate`, whose binary is eval's tests alone
+		return strings.HasPrefix(p, "eval/") || PlantEvalReadsEveryTest
 	}
 	return true
 }
+
+// PlantEvalReadsEveryTest keys the eval step on every package's tests, as before: an edit of
+// cmd/build's then reruns it (TestAnEditedTestRerunsItsPackage).
+var PlantEvalReadsEveryTest bool
 
 // PlantTestsReadByAll keys every step on every test, as before: an edited test then reruns
 // the sweep (TestAnEditedTestRerunsItsPackage).
@@ -114,6 +142,62 @@ func builtByGitHub(p string) bool {
 	return false
 }
 
+// isNotice is a license or a notice, which states the terms the files are under and is
+// read by no step: the repository's LICENSE, a translation's LICENSE.TXT and NOTICE.md.
+func isNotice(p string) bool {
+	b := strings.ToUpper(path.Base(p))
+	return strings.HasPrefix(b, "LICENSE") || strings.HasPrefix(b, "NOTICE")
+}
+
+// PlantLicenseInTheBase puts a license and a notice back in the base: an edit of one then
+// reruns every step, as the license's commit did (TestAProseChangeLeavesEveryKey).
+var PlantLicenseInTheBase bool
+
+// directive is a comment a harness reads in a program, each word one the code the steps run
+// matches (the differential's `// expect:`, `// skip:`, `// checked:` and `// opaque`; the
+// builds' `// inputs:`, `// prints:`, `// abandons:`, `// big-repr:`). A list and not a
+// shape: `// save: TinyRetroPad's…` is prose. TestEveryCommentReadIsADirective scans that
+// code for any other.
+var directive = regexp.MustCompile(`//[ \t]*(?:(?:abandons|big-repr|checked|expect|inputs|prints|skip):|opaque\b)[^\n]*`)
+
+// oroImage is what a step reading a program through the compiler sees of it: the lexer's
+// image and the directives, each at its line. A source the lexer refuses is its bytes.
+func oroImage(src string) string {
+	img, err := core.Ungapped(src)
+	if err != nil || PlantCommentsKeyed {
+		return "bytes\x00" + src
+	}
+	var d strings.Builder
+	if !PlantDirectivesDropped {
+		for _, m := range directive.FindAllStringIndex(src, -1) {
+			fmt.Fprintf(&d, "%d %q\n", strings.Count(src[:m[0]], "\n")+1, src[m[0]:m[1]])
+		}
+	}
+	return "tokens\x00" + img + "\x00" + d.String()
+}
+
+// PlantCommentsKeyed keys a program on its bytes for every step, as before: a comment's edit
+// then reruns them all (TestACommentRerunsOnlyWhatReadsIt).
+var PlantCommentsKeyed bool
+
+// PlantDirectivesDropped keys a program on its tokens alone: an edit of `// expect:` then
+// leaves the differential's key, whose verdict it changes (TestACommentRerunsOnlyWhatReadsIt).
+var PlantDirectivesDropped bool
+
+// PlantBookReadsTokens keys a chapter on the image of a program it quotes: a comment the
+// chapter shows then leaves its key (TestACommentRerunsOnlyWhatReadsIt).
+var PlantBookReadsTokens bool
+
+// readsProgramsAsText are the packages whose tests read an .oro file's text, comments
+// included: the check's (harness_test.go plants its fault in hello.oro's first comment).
+func readsProgramsAsText(pkg string) bool {
+	return strings.TrimPrefix(pkg, "oroboros/") == "cmd/check" || PlantEmitReadsBytes && strings.TrimPrefix(pkg, "oroboros/") == "emit"
+}
+
+// PlantEmitReadsBytes keys emit's tests on a program's bytes, as the first form of this rule
+// did: a comment's edit then reruns them (TestACommentRerunsOnlyWhatReadsIt).
+var PlantEmitReadsBytes bool
+
 // PlantSiteInTheBase puts the book's site and the workflows back in the base: a change to the site alone then reruns every
 // step (TestAProseChangeLeavesEveryKey).
 var PlantSiteInTheBase bool
@@ -132,23 +216,47 @@ type treeKeys struct {
 	salt     string
 }
 
-type fileSum struct{ path, sum string }
+// fileSum is a file of the base: the hash of its bytes, and of its image, what a step reading
+// it through the compiler sees (oroImage; a file not a program's, its bytes).
+type fileSum struct{ path, sum, image string }
 
-// of is the key of what step name reads, the base restricted to it.
+// of is the key of what step name reads, the base restricted to it, a program by its image.
+// The book is keyed chapter by chapter (chapterCode).
 func (k treeKeys) of(name string) string {
-	return k.over(func(p string) bool { return stepReads(strings.TrimSuffix(name, "-windows32"), p) })
+	step := strings.TrimSuffix(name, "-windows32")
+	return k.over(func(p string) bool { return stepReads(step, p) }, func(string) bool { return false })
+}
+
+// quotes are the files a chapter shows verbatim, `<!-- file PATH -->` and `<!-- part PATH -->`
+// (docs/book/check.go), each named from the repository's root.
+var quotes = regexp.MustCompile(`<!-- (?:file|part) (\S+)`)
+
+// chapterCode is the key of what a chapter's blocks read of the base: the files it quotes by
+// their bytes, and every other by its image, which is all a compile's output can show of it.
+func (k treeKeys) chapterCode(chapter string) string {
+	quoted := map[string]bool{}
+	for _, m := range quotes.FindAllStringSubmatch(chapter, -1) {
+		quoted[path.Clean(m[1])] = !PlantBookReadsTokens
+	}
+	return k.over(func(p string) bool { return stepReads("book", p) }, func(p string) bool { return quoted[p] })
 }
 
 // pkg is the key of what a package's tests read.
 func (k treeKeys) pkg(p string) string {
-	return k.over(func(f string) bool { return packageReads(p, f) })
+	return k.over(func(f string) bool { return packageReads(p, f) }, func(string) bool { return readsProgramsAsText(p) })
 }
 
-func (k treeKeys) over(reads func(string) bool) string {
+// over hashes the files reads names, each by its bytes where bytes says so and by its image
+// otherwise.
+func (k treeKeys) over(reads, bytes func(string) bool) string {
 	h := sha256.New()
 	for _, f := range k.files {
 		if reads(f.path) {
-			fmt.Fprintf(h, "%s\x00%s\n", f.path, f.sum)
+			sum := f.image
+			if bytes(f.path) {
+				sum = f.sum
+			}
+			fmt.Fprintf(h, "%s\x00%s\n", f.path, sum)
 		}
 	}
 	fmt.Fprint(h, k.salt)
@@ -185,7 +293,12 @@ func keysOf(paths []string, read func(string) ([]byte, bool), salt string) treeK
 		case c == "base" || (c == "prose" && PlantProseInTheBase):
 			add(base, p, b)
 			s := sha256.Sum256(b)
-			files = append(files, fileSum{p, hex.EncodeToString(s[:])})
+			f := fileSum{p, hex.EncodeToString(s[:]), hex.EncodeToString(s[:])}
+			if strings.HasSuffix(p, ".oro") {
+				i := sha256.Sum256([]byte(oroImage(string(b))))
+				f.image = hex.EncodeToString(i[:])
+			}
+			files = append(files, f)
 		case c == "chapter":
 			chapterBytes[p] = b
 		}
@@ -194,10 +307,9 @@ func keysOf(paths []string, read func(string) ([]byte, bool), salt string) treeK
 	fmt.Fprint(base, salt)
 	k := treeKeys{tree: hex.EncodeToString(tree.Sum(nil)), base: hex.EncodeToString(base.Sum(nil)), chapters: map[string]string{},
 		files: files, salt: salt}
-	code := k.of("book")
 	for p, b := range chapterBytes {
 		h := sha256.New()
-		h.Write([]byte(code))
+		h.Write([]byte(k.chapterCode(string(b))))
 		add(h, p, b)
 		k.chapters[p] = hex.EncodeToString(h.Sum(nil))
 	}

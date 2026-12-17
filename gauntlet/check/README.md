@@ -69,10 +69,15 @@ memory, past nine tenths of L. It prints L first, and last its peak and who held
 **Each step's verdict is a function of what it reads, and is reused while that is unchanged**
 (`cmd/check/keys.go`, [check-research.md](../../docs/check-research.md)). The tree has three classes:
 **prose** (a Markdown file outside `docs/book/` and `docs/spec/`: the results, the decisions, the notes,
-CLAUDE.md, README.md), which no verdict reads (`TestNoVerdictReadsProse`); **a chapter**
+CLAUDE.md, README.md; a license or a notice), which no verdict reads (`TestNoVerdictReadsProse`); **a chapter**
 (`docs/book/*.md`), read by the book step alone; and **the base**, every other file. A step's key hashes
 its part with `go version` and `-tier2`: the base for every step but endings (which reads every file and
-always runs) and book, which is keyed chapter by chapter on the base and the chapter. A run records, in
+always runs) and book, which is keyed chapter by chapter on the base and the chapter. **A program is
+read by its tokens** ([checkkeys](../results/checkkeys-2026-12-17.md)): a step that reads an `.oro` file
+only through the compiler is keyed on the lexer's image of it, each token at its line and column, and the
+directive comments its harness reads (`// expect:`, `// skip:` …), so a comment's edit that keeps the
+lines reruns none of them; a chapter reads by their bytes the files it quotes (`file`, `part`), and the
+check's own tests every program. Go is keyed on its bytes. A run records, in
 `.check/verdict.json`, each step's status under its key, merged with the prior record (a reused or
 skipped step keeps its entry), and only if the tree is the same when it ends. A plain run reuses each
 step that passed under its current key, and each chapter that held; the emission step runs whenever

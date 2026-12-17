@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
@@ -28,6 +29,9 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 		"docs/book/code/tour/x.oro":  "an example",
 		"docs/book/site/build.mjs":   "the site's builder",
 		".github/workflows/book.yml": "the site's workflow",
+		"LICENSE":                    "the terms",
+		"examples/trp/LICENSE.TXT":   "a translation's terms",
+		"examples/trp/NOTICE.md":     "what was changed",
 	}
 	keys := func() treeKeys {
 		var paths []string
@@ -40,7 +44,8 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 	if k := keys(); k.tree != k0.tree || k.base != k0.base {
 		t.Fatal("the keys are not a function of the tree")
 	}
-	for _, p := range []string{"CLAUDE.md", "docs/note-research.md", "gauntlet/results/r.md", "docs/book/site/build.mjs", ".github/workflows/book.yml"} {
+	for _, p := range []string{"CLAUDE.md", "docs/note-research.md", "gauntlet/results/r.md", "docs/book/site/build.mjs", ".github/workflows/book.yml",
+		"LICENSE", "examples/trp/LICENSE.TXT", "examples/trp/NOTICE.md"} {
 		files[p] += " edited"
 		k := keys()
 		if k.base != k0.base || k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
@@ -73,6 +78,13 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 		t.Error("with the site in the base, a site edit should move the base, so the witness can fail")
 	}
 	PlantSiteInTheBase = false
+	PlantLicenseInTheBase = true
+	k0 = keys()
+	files["examples/trp/LICENSE.TXT"] += " again"
+	if keys().base == k0.base {
+		t.Error("with a license in the base, a license's edit should move the base, so the witness can fail")
+	}
+	PlantLicenseInTheBase = false
 	PlantProseInTheBase = true
 	defer func() { PlantProseInTheBase = false }()
 	k0 = keys()
@@ -256,6 +268,7 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 		"cmd/build/b.go": "a", "cmd/build/b_test.go": "a", "cmd/check/c.go": "a", "cmd/check/c_test.go": "a",
 		"gauntlet/stdlib/s_test.go": "a", "gauntlet/differential/run.go": "a", "gauntlet/differential/cases/q.oro": "a",
 		"targets/go/go.oro": "a", "lib/io.oro": "a", "gauntlet/check/outcomes.txt": "a", "docs/book/01-tour.md": "a",
+		"eval/v.go": "a", "eval/v_test.go": "a",
 	}
 	keysWith := func(edited string) treeKeys {
 		var paths []string
@@ -270,7 +283,7 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 		}, "salt")
 	}
 	k0 := keysWith("")
-	steps := []string{"emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "vet", "compiler"}
+	steps := []string{"emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "vet", "compiler", "eval"}
 	pkgs := []string{"oroboros/cmd/build", "oroboros/ir", "oroboros/emit", "oroboros/core", "oroboros/cmd/check"}
 	moved := func(edited string) (out []string) {
 		k := keysWith(edited)
@@ -295,8 +308,9 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 		"cmd/check/c_test.go":               "vet compiler emit core cmd/check",
 		"ir/i_test.go":                      "vet compiler ir emit core cmd/check",
 		"gauntlet/stdlib/s_test.go":         "tooling vet compiler emit core cmd/check",
-		"gauntlet/differential/run.go":      "emission gauntlet ir assemble differential book tooling vet compiler emit core cmd/check chapter",
-		"cmd/check/c.go":                    "emission gauntlet ir assemble differential book tooling vet compiler emit core cmd/check chapter",
+		"gauntlet/differential/run.go":      "emission gauntlet ir assemble differential book tooling vet compiler eval emit core cmd/check chapter",
+		"cmd/check/c.go":                    "emission gauntlet ir assemble differential book tooling vet compiler eval emit core cmd/check chapter",
+		"eval/v_test.go":                    "vet compiler eval emit core cmd/check",
 		"core/x.go":                         all,
 		"emit/e.go":                         all,
 		"targets/go/go.oro":                 all,
@@ -312,6 +326,12 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 	PlantTestsReadByAll = false
 	if !strings.Contains(got, "emission") {
 		t.Errorf("every step keyed on every test: a test's edit should move the emission, got %s", got)
+	}
+	PlantEvalReadsEveryTest = true
+	got = strings.Join(moved("cmd/build/b_test.go"), " ")
+	PlantEvalReadsEveryTest = false
+	if !strings.Contains(got, "eval") {
+		t.Errorf("the eval step keyed on every test: cmd/build's edit should move it, got %s", got)
 	}
 	PlantPackageReadsItself = true
 	k0 = keysWith("")
@@ -339,5 +359,202 @@ func TestTheEnvironmentIsInTheKey(t *testing.T) {
 	defer func() { PlantEnvUnkeyed = false }()
 	if envSalt([]string{"ORO_NOCACHE=1"}) != envSalt(nil) {
 		t.Error("with the environment unkeyed the switch should key as nothing, so the test can fail")
+	}
+}
+
+// A COMMENT RERUNS ONLY WHAT READS IT (keys.go: a program is read by its tokens). A comment's edit in a program moves the
+// keys of the chapter that quotes it and of the check's own tests, which read programs as text, and no other; a
+// directive's edit moves every key that reads the program, the differential's with it; a token's, every one. The faults:
+// every step keyed on the bytes; the directives dropped from the image; the book keyed on the image; emit's tests keyed
+// on the bytes.
+func TestACommentRerunsOnlyWhatReadsIt(t *testing.T) {
+	prog := "// a case\n// expect: 7\nexport fn main() { // the entry\n    print(7)\n}\n"
+	base := map[string]string{
+		"core/x.go": "a", "emit/e.go": "a", "ir/i.go": "a", "cmd/build/b.go": "a", "cmd/check/c.go": "a",
+		"gauntlet/differential/cases/q.oro": prog, "docs/book/01-tour.md": "a",
+		"docs/book/02-quote.md": "<!-- part gauntlet/differential/cases/q.oro -->",
+	}
+	keysWith := func(src string) treeKeys {
+		var paths []string
+		for p := range base {
+			paths = append(paths, p)
+		}
+		return keysOf(paths, func(p string) ([]byte, bool) {
+			if p == "gauntlet/differential/cases/q.oro" {
+				return []byte(src), true
+			}
+			return []byte(base[p]), true
+		}, "salt")
+	}
+	steps := []string{"emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "vet", "compiler"}
+	pkgs := []string{"oroboros/cmd/build", "oroboros/ir", "oroboros/emit", "oroboros/core", "oroboros/cmd/check"}
+	moved := func(src string) string {
+		k0, k := keysWith(prog), keysWith(src)
+		var out []string
+		for _, s := range steps {
+			if k.of(s) != k0.of(s) {
+				out = append(out, s)
+			}
+		}
+		for _, p := range pkgs {
+			if k.pkg(p) != k0.pkg(p) {
+				out = append(out, strings.TrimPrefix(p, "oroboros/"))
+			}
+		}
+		if k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
+			out = append(out, "chapter")
+		}
+		if k.chapters["docs/book/02-quote.md"] != k0.chapters["docs/book/02-quote.md"] {
+			out = append(out, "quoting")
+		}
+		return strings.Join(out, " ")
+	}
+	comment := strings.Replace(prog, "// the entry", "// where it starts, said again", 1)
+	directive := strings.Replace(prog, "// expect: 7", "// expect: 8", 1)
+	tok := strings.Replace(prog, "print(7)", "print(8)", 1)
+	all := "emission gauntlet ir assemble differential book tooling vet compiler cmd/build ir emit core cmd/check chapter quoting"
+	for what, c := range map[string]struct{ src, want string }{
+		"a comment":   {comment, "cmd/check quoting"},
+		"a directive": {directive, all},
+		"a token":     {tok, all},
+	} {
+		if got := moved(c.src); got != c.want {
+			t.Errorf("%s edited moves %s; want %s", what, got, c.want)
+		}
+	}
+	for _, f := range []struct {
+		plant *bool
+		src   string
+		step  string
+		moves bool
+	}{
+		{&PlantCommentsKeyed, comment, "emission", true},
+		{&PlantDirectivesDropped, directive, "differential", false},
+		{&PlantBookReadsTokens, comment, "quoting", false},
+		{&PlantEmitReadsBytes, comment, "emit", true},
+	} {
+		*f.plant = true
+		got := strings.Contains(" "+moved(f.src)+" ", " "+f.step+" ")
+		*f.plant = false
+		if got != f.moves {
+			t.Errorf("a planted fault should change whether %s's key moves (want %v), so the witness can fail", f.step, f.moves)
+		}
+	}
+}
+
+// commentReads is every string literal in src that begins, after white space, with `//` and is no directive (keys.go):
+// what a harness could match against a comment of a program that the image drops.
+func commentReads(name, src string) ([]string, error) {
+	fs := token.NewFileSet()
+	f, err := parser.ParseFile(fs, name, src, 0)
+	if err != nil {
+		return nil, err
+	}
+	var found []string
+	ast.Inspect(f, func(n ast.Node) bool {
+		lit, ok := n.(*ast.BasicLit)
+		if !ok || lit.Kind != token.STRING {
+			return true
+		}
+		v, err := strconv.Unquote(lit.Value)
+		if err != nil {
+			return true
+		}
+		v = strings.TrimLeft(v, " \t\n")
+		if m := directive.FindStringIndex(v); strings.HasPrefix(v, "//") && (m == nil || m[0] != 0) {
+			found = append(found, fmt.Sprintf("%s: %q", filepath.ToSlash(fs.Position(lit.Pos()).Filename), v))
+		}
+		return true
+	})
+	return found, nil
+}
+
+// EVERY COMMENT READ IS A DIRECTIVE (keys.go): no literal in the code of a step keyed on a program's image begins a
+// comment the image drops, so a comment's edit cannot change what such a step reads. The scan reads literals, so a
+// comment matched another way passes it unseen; the daily run from scratch is the oracle for that. Planted: a harness
+// reading `// note`, which the scan must name.
+func TestEveryCommentReadIsADirective(t *testing.T) {
+	root, err := repoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if found, err := commentReads("plant.go", "package p\nimport \"strings\"\nfunc f(s string) bool { return strings.Contains(s, \"// note\") }\n"); err != nil || len(found) != 1 {
+		t.Fatalf("the scan should name a planted read of // note, got %v %v", found, err)
+	}
+	if found, _ := commentReads("plant.go", "package p\nvar a, b = \"// expect: 7\", \"// opaque\"\n"); len(found) != 0 {
+		t.Fatalf("a directive is no comment the image drops, got %v", found)
+	}
+	cmd := exec.Command("git", "ls-files", "--", "*.go")
+	cmd.Dir = root
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// the code of the steps keyed on an image: the compiler's packages but core's, emit's and the check's tests, the
+	// differential's runner, the surveys, and the check's own steps
+	run := []string{"ir/", "presburger/", "eval/", "planted/", "cmd/build/", "cmd/gen/", "cmd/oro/", "cmd/intervals/", "cmd/portable/",
+		"gauntlet/differential/", "gauntlet/stdlib/", "cmd/check/"}
+	// each reads or writes the text of something else than a program, and must still be found, so none outlives its literal
+	exempt := []struct{ at, why string }{
+		{`cmd/check/keys.go: "//[ \\t]*(?:`, "the directive's own pattern"},
+		{`gauntlet/differential/run.go: "// an opaque case's inputs increase: "`, "a message the runner writes"},
+		{`gauntlet/stdlib/coverage.go: "//deprecated"`, "Go's API files, read for deprecations"},
+		{`gauntlet/stdlib/golib_test.go: "//x//"`, "a path, cleaned by path.Clean"},
+		{`gauntlet/stdlib/jdecl/jdecl.go: "//\n"`, "J the declarations' writer writes"},
+		{`gauntlet/stdlib/jdecl/jdecl.go: "// "`, "J the declarations' writer writes"},
+		{`gauntlet/stdlib/survey.go: "//"`, "a Go struct's field, read from Go's source"},
+		{`gauntlet/stdlib/survey.go: "// GENERATED by gauntlet/stdlib/survey.go`, "Go the survey writes"},
+		{`gauntlet/stdlib/survey.go: "//\n"`, "Go the survey writes"},
+		{`gauntlet/stdlib/survey.go: "// Every (implements T I) edge`, "Go the survey writes"},
+		{`gauntlet/stdlib/survey.go: "// Go assignment.`, "Go the survey writes"},
+		{`gauntlet/stdlib/survey.go: "// %d edges;`, "Go the survey writes"},
+		{`gauntlet/stdlib/win32.go: "//[^\\n]*"`, "C's comments, taken out of the SDK's headers"},
+		{`gauntlet/stdlib/win32.go: "//"`, "win32.oro's comment lines, dropped before its link line is read"},
+		{`ir/changed_test.go: "//[^\\n]*"`, "a program's comments, blanked before its claims are mutated"},
+		{`ir/java/double.go: "// THE QUOTIENT OF A 128-BIT NATURAL`, "Java the printer writes"},
+	}
+	exempted := func(f string) (string, bool) {
+		for _, e := range exempt {
+			// a prefix ending in its closing quote is the whole literal
+			if strings.HasPrefix(f, e.at) {
+				return e.at, true
+			}
+		}
+		return "", false
+	}
+	used := map[string]bool{}
+	scanned := 0
+	for _, p := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		inRun := false
+		for _, r := range run {
+			inRun = inRun || strings.HasPrefix(p, r)
+		}
+		if !inRun || strings.HasPrefix(p, "cmd/check/") && strings.HasSuffix(p, "_test.go") {
+			continue
+		}
+		b, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(p)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		found, err := commentReads(p, string(b))
+		if err != nil {
+			t.Fatal(err)
+		}
+		scanned++
+		for _, f := range found {
+			if at, ok := exempted(f); ok {
+				used[at] = true
+				continue
+			}
+			t.Errorf("a step keyed on a program's image reads a comment it drops: %s; make it a directive or key the reader on bytes", f)
+		}
+	}
+	for _, e := range exempt {
+		if !used[e.at] {
+			t.Errorf("the exemption %s (%s) matches no literal: remove it", e.at, e.why)
+		}
+	}
+	if scanned < 300 {
+		t.Fatalf("scanned %d files: the scan cannot see the code it guards", scanned)
 	}
 }

@@ -21,7 +21,7 @@ program analysis there is), preconditions (Hoare, 1969), and the most famous one
 computing, which this language cannot express.
 
 The examples are in [code/integers/](code/integers/), compiled for real targets, mostly Go.
-`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-12-15.
+`go run docs/book/check.go docs/book/07-integers.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -92,6 +92,8 @@ export fn power(n ∈ -2..10) (Int) { 2^n }
 ```
 gen: integers-power: `^` requires n >= 0, which does not follow here
   known: 0 <= n + 2, n <= 10
+  false at: n = -1
+  run at n = -1: false there
 ```
 
 There is no digit separator (the long literals measured were powers): a million
@@ -751,6 +753,8 @@ export fn main(k ∈ -9..9) (Int) { inv(100, k) }
 ```
 gen: integers-main: inv requires -9 <= d && d <= -1 || 1 <= d && d <= 9, which does not follow here
   known: 0 <= k + 9, k <= 9
+  false at: k = 0
+  run at k = 0: false there
 ```
 
 The message spells the set out as its two pieces, and `k` may be 0. A guard `if k != 0` around the call pays it.
@@ -813,6 +817,8 @@ export fn share(total ∈ 0..100, people ∈ 0..100) (Int) { total / people }
 ```
 gen: integers-share: `/` requires people != 0, which does not follow here
   known: 0 <= people, people <= 100
+  false at: people = 0
+  run at total = 0, people = 0: false there
 ```
 
 On 21 September 1997 the cruiser USS *Yorktown*, a test ship for the Navy's new computerised
@@ -828,7 +834,7 @@ on. So the language does not pick a behaviour. It states a **precondition**: `/`
 right side not to be zero, and a program that cannot show it is refused. The
 message says what
 was required, and under *known* everything the compiler had to work with: `people` is at least 0
-and at most 100. Zero is not excluded.
+and at most 100. Zero is not excluded, and the last two lines say that it was tried.
 
 Even a literal zero gets the same treatment, for the same reason, and there the requirement is not
 merely unproven but false:
@@ -945,6 +951,7 @@ export fn main() {
 ```
 gen: integers-main: `/` requires people != 0, which does not follow here
   known: people <= 4, 0 <= people
+  false at: people = 0
 ```
 
 <!-- run go docs/book/code/integers/no-share-run.oro -checked -->
@@ -1637,6 +1644,8 @@ export fn run(n ∈ 0..100) (Int) { digit(n) }
 ```
 gen: integers-run: digit's parameter d is in 0..9, which is not proven here
   known: 0 <= n, n <= 100
+  false at: n = 10
+  run at n = 10: false there
 ```
 
 `digit` is still run where it is called, as every function is. Its claim goes with it: at the
@@ -1676,6 +1685,8 @@ export fn run(a ∈ 0..10, b ∈ 0..10) (Int) { span(a, b) }
 ```
 gen: integers-run: span requires a <= b, which does not follow here
   known: 0 <= a, a <= 10, 0 <= b, b <= 10
+  false at: a = 1, b = 0
+  run at a = 1, b = 0: false there
 ```
 
 **The result has four forms**, and each is a claim checked against the body:
@@ -1964,8 +1975,7 @@ Not built, each waiting for a program that needs it:
   parameter that is any integer is refused there, and the format a library would hand one to C in
   (digits and a count, or text) is undecided. Chapter 22 §22.10.
 - **On JavaScript**, the unsigned word as two halves does not yet divide by a small constant or
-  shift by a variable; those values are `BigInt`s, correct and slower, and a few shifts inside a larger
-  expression are refused (chapter 8).
+  shift by a variable, outside a `mod 2^64`; those values are `BigInt`s, correct and slower.
 - **A dead guard** is not refused (chapter 5).
 
 The decisions behind the chapter, each with what was rejected: an `Int` is an integer

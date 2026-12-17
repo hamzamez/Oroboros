@@ -1,0 +1,22 @@
+use io
+
+fn show(row ∈ Array(Int)) {
+    io.print_line(loop j = 0, s = "" {
+        j >= len(row) -> s
+        else -> again(j + 1, s ++ decimal(row[j]) ++ " ")
+    })
+}
+
+export fn main() {
+    var t := array { array { 1 } : _ ∈ 0..6 }
+    loop i = 1 {
+        i > 6 -> ()
+        else -> {
+            up = t[i - 1]
+            at = fn(j) { if 0 <= j && j < len(up) { up[j] } else { 0 } }
+            t[i] := array { at(j - 1) + at(j) : j ∈ 0..i }
+            again(i + 1)
+        }
+    }
+    loop i = 0 { i > 6 -> (); else -> { show(t[i]); again(i + 1) } }
+}

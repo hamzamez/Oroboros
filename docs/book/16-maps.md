@@ -25,7 +25,7 @@ wrong, an IBM memorandum from 1953, the one web request that, it was shown in 20
 and the program a map was invented for, counting words.
 
 The examples are in [code/state/](code/state/), with chapter 15's. `go run docs/book/check.go
-docs/book/16-maps.md` re-runs every block. Checked 2026-12-15.
+docs/book/16-maps.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -357,6 +357,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
 ```
 gen: state-distinct: a map's capacity requires len(m) < 16, which does not follow
   known: 0 <= i, i <= 16, i < len(t), len(t) <= 17
+  false at: i = 16, len(t) = 17
 ```
 
 Seventeen different values would be seventeen keys. When nothing bounds the input, ask the
@@ -479,6 +480,55 @@ export fn main() {
 Each pass reads `m[n / 2]` and then stores `m[n]`. The read changes nothing, so the map after it
 is the map before it, and the store is proven to have room: one key per pass, nineteen passes,
 32 places. L(9) = 19 was computed by `steps`, and L(18) = 20 was found in the map.
+
+The values need not be small. How many different trees can be made with n forks, when left and right
+matter? With none there is one, the empty tree. Otherwise choose how many of the other n − 1 forks go left,
+and the rest go right: C(n) is the sum of C(i) · C(n − 1 − i). The numbers are called after Eugène Catalan,
+who wrote about them in 1838, and each needs all the ones before it, which is what a memo is for:
+
+<!-- file docs/book/code/state/catalan.oro -->
+```oro
+use io
+
+fn get(m, i) { case m[i] { 'some(x) -> x; 'none -> 0 } }
+
+export fn main() {
+    var m := map(256)
+    m[0] := 1
+    loop n = 1 {
+        n > 200 -> ()
+        else -> {
+            c = loop i = 0, s = 0 {
+                i >= n -> s
+                else -> again(i + 1, s + get(m, i) * get(m, n - 1 - i))
+            }
+            m[n] := c
+            again(n + 1)
+        }
+    }
+    io.print_int(get(m, 3))
+    io.print_int(get(m, 20))
+    io.print_int(get(m, 200))
+}
+```
+
+<!-- run go docs/book/code/state/catalan.oro -->
+```
+5
+6564120420
+512201493211017079467541693136328292324432464582475861864920694407578768023144072628540276213813397768975366156750120
+```
+
+Nothing in the program says that the values outgrow a word, and they do, before n is 40. A map's values are
+held as a table's elements are: in words where the compiler proves that every value stored is one, and as
+integers of any size where it cannot. Here Go's map is a `map[int]*big.Int`.
+
+<!-- run windows docs/book/code/state/catalan.oro -->
+```
+5
+6564120420
+512201493211017079467541693136328292324432464582475861864920694407578768023144072628540276213813397768975366156750120
+```
 
 Two maps are equal when they have the same keys and the same value at each: the diagonal again,
 for a function defined on finitely many keys. The order the keys went in is not part of it:
@@ -806,7 +856,7 @@ What maps do not do today, plainly:
 
 Not built, each waiting for a program that needs it:
 
-- **An integer past the word as a key stored, or as a value** (§16.1): reading at one is built.
+- **An integer past the word as a key stored** (§16.1): reading at one is built, and so is a value past the word.
 - **A key that is neither an integer nor text**: a pair, a record, a Boolean, a table.
 - **A map with no bound at all**, and removing a key.
 - **A number with a point as a map's value** (chapter 9).

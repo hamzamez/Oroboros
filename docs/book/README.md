@@ -3,7 +3,7 @@
 Chapters, in order. Each is written for someone learning the language — human or model — and
 leans on examples rather than explanation.
 
-**Where the book stands, 2026-12-15.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
+**Where the book stands, 2026-12-17.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
 book introduces the language **one brick at a time**: a chapter uses only what the chapters before
 it introduced, opens with the question the last one left, and shows a thing refused before it
 shows it working (hamza, 2026-11-15: the order of Feynman's lectures, where nothing is used before
@@ -1536,34 +1536,45 @@ named by the numbers of 2026-12-01 from here on.
      eight places go to facts the strongest one implies, and the fact that matters may be the one left out. **Fixed** (the same):
      a fact another listed one gives by itself, the same terms at a tighter constant or an equation of them, is left out.
 
-Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found these, none fixed:
+Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found these; 317 to 324 were fixed the same day:
 
 317. **Under `-checked` an export's own false result is neither tested nor refused.** `export fn r(n ∈ 0..1000) (0..255) { n }`
      with `gen -checked` on Go is `return v0`, with no note; an `ensure` there the same. Without the flag it is refused, and the
      same claim on a definition that is not exported is tested at each call. ADR 0232 item 2 lists a result's set and `ensure`.
+     **Fixed** (2026-12-15): an export's claims are owed at the entry, tested there, and counted in the note.
 318. **A store into a cell of a table of tables, under `-checked`, gives an internal message**: `g[1][2] := 5` of `var g := array {
      array { … } … }` is *IR_P does not verify … W7 … stores into %9, which is not a live buffer*. Without the flag it is refused
      as `2 < len(g[1])`, which is true of the rows and not the reason.
+     **Fixed** (2026-12-15): refused by what it is, a store into a row, with and without the flag; the store itself is not built.
 319. **`==` of two tables of tables gives an internal message**, *IR_P does not verify … W5 … flows into (eq …)*, at two parameters
      `Array(Array(0..9))`.
+     **Fixed** (2026-12-15): it answers, row by row, at every depth. Chapter 14 shows one.
 320. **A buffer of tables of integers of any size is refused by an operand's range.** Pascal's triangle, each row
      `t[i] := array { at(j - 1) + at(j) : j ∈ 0..i }` from the row above, is *an operand is [-inf, +inf], which is not inside
      target go's signed word … only a value in the signed word widens into arbitrary precision*, on Go and windows.
+     **Fixed** (2026-12-15): chapter 15 §15.3 runs it.
 321. **An arrow at an entry point's parameter is refused as a table**: `export fn f(k ∈ fn(u ∈ 0..9) (Int) pure, n ∈ 0..9) (Int)
      { k(n) }` is *k[n] is an indexing, and n < len(k) does not follow*. The reason is that a host has no such function to pass.
+     **Fixed** (2026-12-15): refused by the reason.
 322. **`(x << k) mod 2^64` with `k ∈ 0..63` is exact arithmetic**, `big.Int` on Go, where the exchange's L116 says a count proven
      below 64 is a machine shift. Written `x << (k mod 64)` it is one.
+     **Fixed** (2026-12-15): a machine shift.
 323. **On the browser a 64-bit rotation by a variable is refused**: `((x >> r) | (x << ((64 - r) mod 64))) mod 2^64` is *shr of a
      value held in the unsigned word as a pair … not a constant: not built (ir/pairs.go)*. `x >> r` alone is a `BigInt`, so the
      program is refused on one target for how a value is held. Chapter 8 says so.
+     **Fixed** (2026-12-15): it compiles there, and chapter 8 §8.9 runs one.
 324. **`len(g[0]) > 0` does not prove `g[0][0]`.** Named, `top = g[0]; if len(top) > 0 { top[0] }`, it does. Chapter 14 shows the
      named form.
+     **Fixed** (2026-12-15): the unnamed form is proven.
 325. **A sort's count does not follow of a table known while compiling.** `r = sort.by(array { 503, 87, … }, …)` and then
      `assert ∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x)` is refused in `main`, and is proven of the same
      call in a function whose table is a parameter. It is `sort.by`'s own `ensure`.
 326. **A refused induction says `…`**: `assert square(n + 1)` in `square` is *`…` + 1 < `…` is false*, where the parameter is `n`.
 327. **Termination does not read a callee's `ensure`.** Chapter 24's `count` goes on from `e = word_end(src, i)`; with `ensure r > i`
      on `word_end`, proven, the loop is still not proven to end.
+328. **A `false at:` line names a value the program did not** (2026-12-17): chapter 20's `least(sort.by(t, …))` says
+     `false at: len(t) = 2, w = 2`, and `w` is the run width inside the library's sort. The `known:` line leaves such values out
+     since finding 315. Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

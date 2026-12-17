@@ -28,7 +28,7 @@ implementations, what happens when a declaration lies, and where the "word" of c
 and the `[]byte` of chapter 14 were actually decided.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
-docs/book/21-targets.md` re-runs every block. Checked 2026-12-15.
+docs/book/21-targets.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -870,6 +870,7 @@ export fn ones(t ∈ Array(Int)) (Int) {
 <!-- gen browser docs/book/code/hosts/no-histogram-any.oro -->
 ```
 gen: hosts-ones: h[x] is an indexing, and 0 <= x does not follow
+  false at: x = -1, len(t) = 1
 ```
 
 `t`'s elements are any integers, so `x` may be −1 or 16. Say in the header which they are:
@@ -1373,6 +1374,53 @@ Run the call; if it returns, the error is `null`; if it throws, catch what was t
 `try` is written around every call of a declaration marked `throws`, and after it the program has an ordinary value to
 take apart with `case`, as on Go. A target with no such line refuses the word, and so does a declaration whose result
 is not a `result`.
+
+### A cell that is the host's
+
+A command-line tool takes options: `head -n 3` prints three lines of its input where `head` prints ten. Go's package
+`flag` reads them, in a way that looks odd at first. You ask for an option *before* the command line has been
+read, and what you get is not its value. It is a pointer, the address of a place where the value is going to be:
+
+<!-- part targets/go/flag.oro -->
+```oro
+    pub set IntPtr = host "*int"
+…
+    pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
+…
+    pub fn Parse() () { host stmt "flag.Parse()" import "flag" }
+…
+    pub fn IntValue(p ∈ IntPtr) (Word) { host expr "*${p}" }
+```
+
+This language has no pointers, and needs none here. `IntPtr` is a set whose elements are Go's and whose inside is
+nobody's business but Go's: a program can hold one and hand it back, and can do nothing else with it. `IntValue` is the
+handing back. Its host text is `*p`, Go's way of looking in the place.
+
+Now see what is *not* written: none of the three says `pure`. That is the whole of the declaration's care.
+`IntValue(p)` before `Parse()` and after it are two different numbers, so the call must stay where the program put it
+(chapter 6), and a declaration that said `pure` would let the compiler move it. The tool's `main` is in the order it
+must happen:
+
+<!-- part examples/lines/head.oro -->
+```oro
+export fn main() {
+    p = flag.Int("n", 10, "how many lines")
+    flag.Parse()
+    n = flag.IntValue(p)
+    gos.Exit(if n >= 0 && n <= cap_n { run(n) } else { fail("usage: head [-n N] < FILE    (N is 0 to 16777216)") })
+}
+```
+
+<!-- gen go examples/lines/head.oro -->
+```go
+…
+    v3 := (flag.Int("n", 10, "how many lines"))
+    flag.Parse()
+    v5 := int(*v3)
+```
+
+What the user types is known to nobody when the program is compiled, so `n` is any word, and the test is where a promise
+about it begins. The rest, reading lines and printing them, is [head.oro](../../examples/lines/head.oro).
 
 ## 21.8 The four targets
 

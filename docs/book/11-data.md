@@ -25,7 +25,7 @@ in the history of programming languages (its inventor's words), why these are ca
 and sums, and what a compiler can check for you once it knows all the cases.
 
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/11-data.md`
-re-runs every block. Checked 2026-12-15.
+re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -701,6 +701,8 @@ export fn name(n ∈ 0..1000) (Int) {
 ```
 gen: data-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n % 7 = 5 does not follow
   known: 0 <= n, n <= 1000
+  false at: n = 6
+  run at n = 6: false there
 ```
 
 Write all seven and it compiles, with no `else`, because a remainder by 7 *is* one of 0 to 6. Look
@@ -861,6 +863,8 @@ export fn sign(n ∈ -9..9) (Int) {
 ```
 gen: data-sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
   known: 0 <= n + 9, n <= 0
+  false at: n = 0
+  run at n = 0: false there
 …
 ```
 
@@ -977,6 +981,8 @@ export fn six(n ∈ 0..1000) (0..5) {
 ```
 gen: data-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: (n % 2 = 1 && n % 3 = 2) does not follow
   known: 0 <= n, n <= 1000
+  false at: n = 2
+  run at n = 2: false there
 ```
 
 That the six pairs and the six remainders correspond one to one is the **Chinese remainder theorem**:

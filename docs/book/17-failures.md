@@ -31,7 +31,7 @@ unheard error, why "it cannot fail" should be written down as a sentence in the 
 what a file system can say besides yes.
 
 The examples are in [code/fail/](code/fail/). `go run docs/book/check.go
-docs/book/17-failures.md` re-runs every block. Checked 2026-12-15.
+docs/book/17-failures.md` re-runs every block. Checked 2026-12-17.
 
 ---
 

@@ -1,0 +1,12 @@
+use io
+
+set U64 = 0..2^64-1
+
+fn rotl(x ∈ U64, k ∈ 0..63) (U64) { ((x << k) | (x >> ((64 - k) mod 64))) mod 2^64 }
+
+export fn turn(x ∈ U64, k ∈ 0..63) (U64) { rotl(x, k) }
+
+export fn main() {
+    io.print_int(rotl(0x123456789ABCDEF0, 8))
+    io.print_int(0x3456789ABCDEF012)
+}

@@ -21,7 +21,7 @@ a machine writes a negative number, sets as integers, the circuit that adds, clo
 and a hash function used in real systems, in one line.
 
 The examples are in [code/bits/](code/bits/). `go run docs/book/check.go docs/book/08-bits.md`
-re-runs every block. Checked 2026-12-15.
+re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -366,6 +366,8 @@ export fn scale(n ∈ 0..255, k ∈ -1..8) (Int) { n << k }
 ```
 gen: bits-scale: `<<` requires k >= 0, which does not follow here
   known: 0 <= k + 1, k <= 8
+  false at: k = -1
+  run at n = 0, k = -1: false there
 ```
 
 All that is known of `k` is that `k + 1` is not negative, and that allows −1. And since `<<` is a
@@ -1123,6 +1125,45 @@ back at the bottom. `x << 8` pushes everything up (and the top byte past bit 31)
 brings the top byte down to the bottom, the or joins them, and `mod 2^32` discards what went
 past bit 31.
 
+By a distance that is known only when the program runs there is one trap. The two shifts are by k and by
+64 − k, and at k = 0 the second is a shift by 64, which C leaves undefined. Here 64 places is a distance like any other, and `x >> 64` is 0. The second count below is
+written `(64 - k) mod 64` all the same, because then both counts are in 0..63, what a machine's shift can do:
+
+<!-- file docs/book/code/bits/rotl.oro -->
+```oro
+use io
+
+set U64 = 0..2^64-1
+
+fn rotl(x ∈ U64, k ∈ 0..63) (U64) { ((x << k) | (x >> ((64 - k) mod 64))) mod 2^64 }
+
+export fn turn(x ∈ U64, k ∈ 0..63) (U64) { rotl(x, k) }
+
+export fn main() {
+    io.print_int(rotl(0x123456789ABCDEF0, 8))
+    io.print_int(0x3456789ABCDEF012)
+}
+```
+
+<!-- run browser docs/book/code/bits/rotl.oro -->
+```
+3771334343958392850
+3771334343958392850
+```
+
+<!-- gen go docs/book/code/bits/rotl.oro -->
+```go
+…
+func BitsTurn(v0 uint64, v1 int) uint64 {
+    v3 := (int(v0) << v1)
+    v5 := (64 - v1)
+    v10 := (v3 | int(((v0 >> (v5 & 63)))))
+    return uint64(v10)
+}
+```
+
+At k = 0 both counts are 0, the or joins `x` with itself, and the answer is `x`.
+
 ## 8.10 Three small tricks, and why they work
 
 Bit tricks have a reputation as magic. Each is a short consequence of how carrying and
@@ -1464,11 +1505,9 @@ says it computes that meaning.
 
 ## Not built yet, and the decisions
 
-Not built: on JavaScript, a shift by a count that is not a constant, on a value held as two
-32-bit halves. Alone it is done on a `BigInt` (correct, slower), and inside a larger expression under
-`mod 2^64` it is refused. Nor has a rotation an operator of its own: it is written with two shifts as
-in §8.9. And a shift under `mod 2^64` is one machine shift only where its count is a constant or
-written `k mod 64`.
+Not built: on JavaScript, a shift by a count that is not a constant is done on a `BigInt` (correct,
+slower) unless it stands under a `mod 2^64`. And a rotation has no operator of its own: it is written
+with two shifts as in §8.9.
 
 The decisions behind the chapter, each with what was rejected: wrapping is `mod 2ⁿ` on the
 integers and no type, and the bit operators are the integers' own

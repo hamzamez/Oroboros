@@ -1,0 +1,7 @@
+use io
+
+export fn main() {
+    a = array { array { 1, 2 }, array { 3 } }
+    b = array { array { 1, 2 }, array { 3 } }
+    io.print_line(if a == b { "the same" } else { "not the same" })
+}

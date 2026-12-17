@@ -34,7 +34,7 @@ what it means for a function to obey a law, the theorem that says where every su
 must stop, and what all of this costs when the program runs, which is nothing.
 
 The examples are in [code/claims/](code/claims/), with chapter 18's. `go run docs/book/check.go
-docs/book/19-proofs.md` re-runs every block. Checked 2026-12-15.
+docs/book/19-proofs.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -233,6 +233,7 @@ export fn main() {
 ```
 gen: claims-main: an `assert` does not follow at its point: 2 * m == lo + hi
   known: 0 <= k, k <= 3
+  false at: k = 1
 ```
 
 For k = 1, `lo + hi` is 11, and no m has 2m = 11: the midpoint is 5. What does hold is that m is between the two,
@@ -514,6 +515,7 @@ export fn main() {
 ```
 gen: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
   known: 0 < i, i <= 4
+  false at: i = 2
 ```
 
 With the greater one stored:
@@ -721,6 +723,8 @@ export fn pair(n ∈ 0..1000) (Int) {
 ```
 gen: claims-pair: total's parameter b is in buffer(0..9), which is not proven here
   known: 0 <= n, n <= 1000
+  false at: n = 10
+  run at n = 10: false there
 ```
 
 and the function owes it of what it leaves there. A buffer of nines is in `Array(0..9)`, and one element more than
@@ -1114,6 +1118,7 @@ export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[
 ```
 gen: claims-parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
   known: 0 <= n + 100, n <= 100
+  false at: n = -1
 ```
 
 "Not equal" is a harder fact than it looks, since it means "less *or* greater", two cases, and
@@ -1194,8 +1199,9 @@ sometimes answers "does not follow" about something true.
 That changes how to read a refusal. **"Does not follow" is not "this is wrong".** It is "I
 could not show this from what I have". Sometimes the program is wrong, and the compiler has
 just saved you (§18.4's `no-strict`, every off-by-one in chapter 14). Sometimes the program
-is right and the compiler is short of a fact or of a method. You have three responses, and
-you have used the first two.
+is right and the compiler is short of a fact or of a method. The `run at` line tells you which,
+where there is one (§18.4): *false there* is a bug with its input attached, and *it holds there* is a
+gap. You have three responses, and you have used the first two.
 
 **Say more in a header.** Narrow a parameter's set, add a `where`. It costs nothing at run
 time and makes the function's assumptions part of its interface. Most refusals end here.
@@ -1232,6 +1238,7 @@ export fn main() {
 ```
 gen: claims-main: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
   known: 2 < 3 * n, 3 * n <= 60
+  false at: n = 4
 ```
 
 <!-- run go docs/book/code/claims/no-small.oro -checked -->
@@ -1477,6 +1484,8 @@ export fn next(n ∈ 0..20) (Int) { half(n + 1) }
 ```
 gen: claims-next: half requires n % 2 == 0, which does not follow here
   known: 0 <= n, n <= 20
+  false at: n = 0
+  run at n = 0: false there
 ```
 
 Membership is a test as well, chapter 7's `∈`, so `if n + 1 ∈ Even { half(n + 1) } else { 0 }` compiles.
@@ -1590,8 +1599,6 @@ Not built, each waiting for its turn in the plan or for a program that needs it:
 - **A quantifier over several names at once**, `∀ i, j ∈ S`: write one after the other.
 - **A set with a property among a map's values**, or in a constructor you declare: give the variant a
   parameter, as `Option` has, and put the set there.
-- **`-checked` at an export's result**: a result claim of an exported function that is not proven is
-  neither tested nor refused under the flag. Write the claim as an `assert` in the body.
 - **Sets of text.** A claim such as "this string is a date" needs sets of strings described by
   patterns, which are in the research and not in the language.
 - **A dead guard** is not refused (chapter 5).

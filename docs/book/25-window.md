@@ -45,7 +45,7 @@ not. What the translation buys is the last row.
 
 The chapter's excerpts are checked against the files by `go run docs/book/check.go
 docs/book/25-window.md`. The program opens a window, so the check builds it and does not run
-it. Checked 2026-12-15.
+it. Checked 2026-12-17.
 
 ```bash
 go run ./cmd/build -target=windows -o trp.exe examples/trp/trp.oro

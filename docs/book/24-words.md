@@ -48,7 +48,7 @@ from each word to its count. Knuth did not have one to hand in Pascal, and it is
 was standing in for. McIlroy's `sort | uniq -c` is the same computation done without one.
 
 `go run docs/book/check.go docs/book/24-words.md` re-runs every block. The program is in
-[code/words/](code/words/), adapted from `examples/map/words.oro`. Checked 2026-12-15.
+[code/words/](code/words/), adapted from `examples/map/words.oro`. Checked 2026-12-17.
 
 ---
 
@@ -209,6 +209,7 @@ folding away and cut the word from the raw file instead:
 ```
 gen: words-main: argument 1 of ascii is in Array(0..127), which is not proven here
   known: 0 <= i, i <= 16777215
+  false at: i = 0
 ```
 
 A file's bytes run to 255, and `ascii` will not have them. The decision that "café" is "caf" and the
@@ -225,6 +226,7 @@ when the map is full**, and that half is what makes the store legal. Leave it ou
 <!-- gen go docs/book/code/words/no-room.oro -->
 ```
 gen: words-main: a map's capacity requires len(m) < 1048576, which does not follow
+  false at: i = 0, j = 1
 ```
 
 A map of capacity 2²⁰ may be stored into only where it is known to hold fewer than 2²⁰ keys

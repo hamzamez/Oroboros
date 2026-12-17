@@ -32,7 +32,7 @@ number to a power that is older than zero, what a sort promises, a machine that 
 comparing, and the sieve of Eratosthenes with nothing left to trust.
 
 The examples are in [code/induction/](code/induction/). `go run docs/book/check.go
-docs/book/20-induction.md` re-runs every block. Checked 2026-12-15.
+docs/book/20-induction.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -441,6 +441,7 @@ export fn f(t ∈ Array(0..1000)) (Int) {
 <!-- gen go docs/book/code/induction/no-premise.oro -->
 ```
 gen: induction-f: bounded's parameter t is in Array(0..100), which is not proven here
+  false at: len(t) = 1
 ```
 
 ### A bank statement
@@ -511,7 +512,12 @@ export fn cell(grid ∈ Array(0..255), height ∈ 1..1000, width ∈ 1..1000, ro
 ```
 gen: induction-cell: grid[row * width + col] is an indexing, and row * width + col < len(grid) does not follow
   known: 0 < len(grid), len(grid) <= 1000000, 0 <= col, col <= 999, col < width, 0 < width, width <= 1000, 0 <= row (and 4 more)
+  false at: col = 1, len(grid) = 3, height = 2, row = 1, width = 2
 ```
+
+Look at the last line. It offers a grid 2 high and 2 wide with 3 cells in it, which is no grid: 2 × 2 is 4.
+The compiler holds `height * width` as a number it knows little about, so to it 3 is as good as any. That
+is the sign of a product it cannot see through.
 
 What is missing is that *more rows are at least as many cells*: if a ≤ b then a·w ≤ b·w. With w a number
 it is linear arithmetic, and the compiler knows it. With w unknown it is a product of two unknowns. But it
@@ -748,6 +754,7 @@ export fn lowest(t ∈ Array(0..1000)) (Int) where len(t) >= 1 {
 ```
 gen: induction-lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
   known: 0 < len(t)
+  false at: len(t) = 2, w = 2
 ```
 
 `v - u` puts the greatest first. With `fn(u, v) { u - v }` it compiles. The compiler has connected the

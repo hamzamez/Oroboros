@@ -28,7 +28,7 @@ and why, how a machine holds 12.50 without any "floating point", what a `double`
 and why 0.1 is not one.
 
 The examples are in [code/numbers/](code/numbers/). `go run docs/book/check.go
-docs/book/09-numbers.md` re-runs every block. Checked 2026-12-15.
+docs/book/09-numbers.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -1086,6 +1086,8 @@ export fn over(mills ∈ 0..1000) (Bool) {
 ```
 gen: numbers-over: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
   known: 0 <= mills, mills <= 1000
+  false at: mills = 1
+  run at mills = 1: false there
 ```
 
 A thousandth is not an amount of money. The fix is to say how the thousandths become cents:

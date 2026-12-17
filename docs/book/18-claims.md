@@ -24,7 +24,7 @@ solving inequalities that is two hundred years old, a sorting method that was wr
 thirteen years, and a way to find out what the compiler knows.
 
 The examples are in [code/claims/](code/claims/). `go run docs/book/check.go
-docs/book/18-claims.md` re-runs every block. Checked 2026-12-15.
+docs/book/18-claims.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -322,6 +322,8 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) {
 ```
 gen: claims-gap: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
   known: 0 <= a, a <= 100, 0 <= b, b <= 100
+  false at: a = 1, b = 0
+  run at a = 1, b = 0: false there
 ```
 
 You have met this second line since chapter 2. Here is what it is. The first line gives the
@@ -337,17 +339,56 @@ four, all from the header. Inside, the compiler keeps each in one standard shape
 | `0 <= b` | `-b <= 0` | `b ∈ 0..100` |
 | `b <= 100` | `b - 100 <= 0` | `b ∈ 0..100` |
 
-From these four, `0 <= b - a` does not follow: `a` could be 100 and `b` 0. With the `where`, a
-fifth fact joins the list, `a - b <= 0`, which is `a <= b`, which is the goal itself.
+From these four, `0 <= b - a` does not follow: the `false at:` line has found `a` 1 and `b` 0, which obey all
+four. With the `where`, a fifth fact joins the list, `a - b <= 0`, which is `a <= b`, which is the goal itself.
 
 When you meet a refusal, read this line first, and ask whether the goal follows from what it
 lists. The fix is nearly always to add the one fact that is missing.
 
-The line is not everything the compiler knows. It lists the facts that touch the goal's values,
+The `known:` line is not everything the compiler knows. It lists the facts that touch the goal's values,
 directly or through another fact, the nearest first. It stops at eight and says how many it
 left out. It also leaves out what is always true, such as a length being at least 0. So a fact
 you expected may be absent because it has nothing to do with the goal, or because the compiler
 never had it. §18.6 shows how to ask about one fact directly.
+
+### A fault in the program, or a gap in the compiler
+
+The last two lines answer the question a refusal always raises: *is it me, or is it you?*
+
+**`false at:`** comes from the facts. The compiler looked for values that make every known fact true and
+the goal false, and here they are. If there are none, the goal follows, and there is no refusal. So the line
+is a counterexample to the *argument*: from these facts alone, nobody could conclude the goal.
+
+That does not yet make it a counterexample to the *program*. The facts are what the compiler knows, and
+they may be less than what is true. So where it can, it goes and looks. **`run at`** is the function run at
+those values, by the compiler, and what came of it. For `gap` it is *false there*: call it with 1 and 0,
+and `d` is −1. The fault is the program's.
+
+Now a division that can never go wrong:
+
+<!-- file docs/book/code/claims/no-root.oro -->
+```oro
+export fn share(n ∈ 0..10) (Int) { 100 / (n * n - 2) }
+```
+
+<!-- gen go docs/book/code/claims/no-root.oro -->
+```
+gen: claims-share: `/` requires n * n - 2 != 0, which does not follow here
+  known: 0 <= n, n <= 10
+  false at: n = 1
+  run at n = 1: it holds there: what the compiler knows does not decide it
+```
+
+The divisor is 0 only where n² is 2, and no whole number squared is 2. That is the oldest impossibility
+proof there is, and the compiler does not know it. To its second method `n * n` is a number somewhere in a
+range, and for all it can tell it might be 2 when n is 1. It offered n = 1, ran `share(1)`, and got a divisor
+of −1. So it says so: *it holds there*. The refusal stands, since one good run proves nothing about the
+others, but now you know its kind. The program is not wrong at the value the compiler suspected, and what is
+wanted is a fact or a test, not a repair.
+
+There is no `run at` line where the values include a table, since `len(t) = 0` says how long a table is and
+not what is in it. And there is no `false at:` where the compiler could not find whole values in the effort
+it allows itself. Then the `known:` line is what you have.
 
 ### Combining facts
 
@@ -403,6 +444,7 @@ export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i 
 ```
 gen: claims-chain: t[i] is an indexing, and i < len(t) does not follow
   known: 0 <= i, i <= n, n <= len(t), 0 <= n
+  false at: i = 0, len(t) = 0, n = 0
 ```
 
 The `known:` line shows the chain, `i <= n` and `n <= len(t)`. With `i <= n` the sum of the
@@ -448,6 +490,7 @@ export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where x + 
 ```
 gen: claims-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
   known: 0 < len(t), 0 <= x, x <= 100, x + y < len(t), 0 <= y, y <= 100
+  false at: len(t) = 2, x = 1, y = 0
 ```
 
 <!-- file docs/book/code/claims/no-strict.oro -->
@@ -459,6 +502,8 @@ export fn strict(a ∈ 0..100, b ∈ 0..100) (Int) where a <= b { 1000 / (b - a)
 ```
 gen: claims-strict: `/` requires b - a != 0, which does not follow here
   known: 0 <= a, a <= 100, 0 <= b, b <= 100, a <= b
+  false at: a = 0, b = 0
+  run at a = 0, b = 0: false there
 ```
 
 `x + y < len` says nothing about `2 * x` when `y` is 0 and `x` is large. And `a <= b` allows
@@ -538,6 +583,7 @@ export fn third(t ∈ Array(Int)) (Int) where len(t) >= 2 { at(t, 2) }
 ```
 gen: claims-third: at requires 2 <= len(t) - 1, which does not follow here
   known: 1 < len(t)
+  false at: len(t) = 2
 ```
 
 **Conditions.** In `either`, the `if` splits the facts. In the first branch `n > 50`, so
@@ -610,7 +656,12 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 ```
 gen: claims-walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
   known: 0 <= s, s <= 20100, 0 <= saved, saved <= 200, 201 == len(board)
+  false at: len(board) = 201, s = 201, saved = 0, i = 0, turns = 1
 ```
+
+The program is not wrong. Look at the values: `s` is 201 on turn 0, and on turn 0 `s` is 0. No run of this
+loop gets there, and the board is a table, so the compiler could not run it to see. It only knows that `s` is
+somewhere in 0..20100.
 
 It is as safe as before, for nearly the same reason: each turn adds at most two to the counter
 *and the savings together*. But `s` alone can now jump by any amount in one turn, and `saved`
@@ -791,6 +842,8 @@ export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
 ```
 gen: claims-total: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <= 150) does not follow
   known: 0 <= n, n <= 100, 0 <= m, m <= 100
+  false at: m = 51, n = 100
+  run at n = 100, m = 51: false there
 ```
 
 When a refusal deep in a function puzzles you, this is the tool. Somewhere above it, write
@@ -818,6 +871,7 @@ export fn pick(t ∈ Array(Int), lo ∈ Int, hi ∈ Int, i ∈ Int) (Int) where 
 ```
 gen: claims-pick: the claim k ∈ lo..hi - 1 is not proven
   known: 0 <= lo, lo <= hi, hi <= len(t), 0 <= hi
+  false at: i = -1, lo = 0, hi = 0, len(t) = 0
 ```
 
 Add `lo <= i && i < hi`
@@ -837,6 +891,8 @@ export fn f(n ∈ 0..100) (Int) {
 ```
 gen: claims-f: the claim k ∈ 0..5 is not proven: (n >= 0 && n <= 5) does not follow
   known: 0 <= n, n <= 100
+  false at: n = 6
+  run at n = 6: false there
 ```
 
 `k` is never read, and the answer is 0 whatever `n` is. The program is refused anyway,
@@ -854,7 +910,8 @@ or there is no program.
 - **Intervals** track each value's least and greatest. They decide most arithmetic, and a
   function's result claim. They cannot see that two values are related.
 - **Facts** are formulas known at a point. The compiler combines them by adding inequalities
-  to cancel unknowns. A refusal's `known:` line prints the ones that touch its goal. A claim
+  to cancel unknowns. A refusal's `known:` line prints the ones that touch its goal, `false at:` gives
+  values they allow and the goal does not, and `run at` says whether the program really fails there. A claim
   on a binding asks about any other.
 - **Facts come from** headers, conditions, equations (`y = x + 1`), the data's own laws
   (`len(t) >= 0`, an element's set), and loop invariants the compiler finds.

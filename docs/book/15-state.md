@@ -29,7 +29,7 @@ has two names for one thing, a way of finding primes that is twenty-two centurie
 what a compiler really does with your variables.
 
 The examples are in [code/state/](code/state/). `go run docs/book/check.go
-docs/book/15-state.md` re-runs every block. Checked 2026-12-15.
+docs/book/15-state.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -610,6 +610,7 @@ export fn main() {
 ```
 gen: state-main: h[`…`] is an indexing, and `…` < len(h) does not follow
   known: 0 <= i, i <= 11
+  false at: i = 11
 ```
 
 `histogram` is a definition, so it is checked where it is unfolded (§3.3), here at one table
@@ -756,6 +757,73 @@ copied: `h` is written in place, as in the loop above.
 3
 0
 ```
+
+### A buffer of rows
+
+A buffer's elements may be tables (§14.11). What is stored is then a whole row. A single number inside a
+row is not a place you can write:
+
+<!-- file docs/book/code/state/no-cell.oro -->
+```oro
+use io
+
+export fn main() {
+    var g := array { array { 1, 2, 3 }, array { 4, 5, 6 } }
+    g[1][2] := 5
+    io.print_int(g[1][2])
+}
+```
+
+<!-- gen go docs/book/code/state/no-cell.oro -->
+```
+gen: main, line 5: a store into one cell of an element of a table, which is a value: a row of a table of tables, whose store is not built, or a number, which has no cells; store the element, `g[i] := …`
+```
+
+`g` changes and its rows are values, like any table you did not declare with `var`. So make the new row and
+store that. Often it is what the problem wants anyway. In the triangle named after Blaise Pascal, who wrote
+a treatise on it in 1654, and known in China and Persia some six centuries earlier, each number is the sum
+of the two above it, and a row is made from the row before:
+
+<!-- file docs/book/code/state/pascal.oro -->
+```oro
+use io
+
+fn show(row ∈ Array(Int)) {
+    io.print_line(loop j = 0, s = "" {
+        j >= len(row) -> s
+        else -> again(j + 1, s ++ decimal(row[j]) ++ " ")
+    })
+}
+
+export fn main() {
+    var t := array { array { 1 } : _ ∈ 0..6 }
+    loop i = 1 {
+        i > 6 -> ()
+        else -> {
+            up = t[i - 1]
+            at = fn(j) { if 0 <= j && j < len(up) { up[j] } else { 0 } }
+            t[i] := array { at(j - 1) + at(j) : j ∈ 0..i }
+            again(i + 1)
+        }
+    }
+    loop i = 0 { i > 6 -> (); else -> { show(t[i]); again(i + 1) } }
+}
+```
+
+<!-- run go docs/book/code/state/pascal.oro -->
+```
+1
+1 1
+1 2 1
+1 3 3 1
+1 4 6 4 1
+1 5 10 10 5 1
+1 6 15 20 15 6 1
+```
+
+`at(j)` is the number above, or 0 past either end of the row, which is how the ones down the sides come out.
+The rows differ in length, and each is stored once. Nothing says how large the numbers may get, so they are
+integers of any size: ask for row 100 and its middle number has thirty digits.
 
 ---
 
@@ -1234,6 +1302,8 @@ export fn f(k ∈ 0..4) (Int) {
 ```
 gen: state-f: first_two requires len(b) >= 2, which does not follow here
   known: 0 <= k, k <= 4
+  false at: k = 3
+  run at k = 3: false there
 ```
 
 **Some history.** Ken Thompson's text editor moved lines this way in 1971, and he said the trick was folklore then. Jon

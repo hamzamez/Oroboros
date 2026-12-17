@@ -30,7 +30,7 @@ have been using since chapter 5, and the one-byte decision in 1972 that security
 still paying for.
 
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/10-text.md`
-re-runs every block. Checked 2026-12-15.
+re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -572,6 +572,8 @@ export fn wide(n ∈ 0..70000) (String) { string_of(n) }
 ```
 gen: text-wide: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
   known: 0 <= n, n <= 70000
+  false at: n = 55296
+  run at n = 55296: false there
 ```
 
 **There is a hole in the characters.** The 2048 numbers from 55296 to 57343 (0xD800 to 0xDFFF)

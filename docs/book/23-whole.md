@@ -21,7 +21,7 @@ and prints the subtotal, the sales tax and the total:
 It is 74 lines. It reads a file that may not exist, treats text that may be malformed, does
 exact arithmetic on money, and runs unchanged on Go, the JVM and Windows. It is adapted from
 `examples/num/ledger.oro` in this repository, and it is in [code/whole/](code/whole/). `go
-run docs/book/check.go docs/book/23-whole.md` re-runs every block. Checked 2026-12-15.
+run docs/book/check.go docs/book/23-whole.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -400,6 +400,7 @@ Chapter 11: a `case` answers for every tag.
 ```
 gen: whole-main: src[i] is an indexing, and i < len(src) does not follow
   known: 0 <= i, i <= 65535
+  false at: i = 0
 ```
 
 Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is no byte.
@@ -410,6 +411,7 @@ Chapter 14. The loop runs while `i <= len(src)`, and at `i == len(src)` there is
 ```
 gen: whole-main: price's parameter places is in 0..2, which is not proven here
   known: 0 <= i, i <= 65535, 0 <= sum, sum <= 999999999999
+  false at: i = 1, sum = 0
 ```
 
 Chapter 7: a parameter's set is an obligation at the call. Without the guard, `places` can
@@ -540,8 +542,8 @@ This book has taught what is decided and built. The repository holds a good deal
 **Programs to read.** `examples/` has larger ones in the same style: `io/wc.oro` counts
 lines, words and characters; `io/freq.oro` counts words and sorts them; `json/` reads JSON
 into a table of nodes; `hash/` computes the checksums of chapter 8 over a file; `big/`
-computes factorials, Fibonacci numbers and the digits of π, as many as you ask for; `table/` solves a
-sudoku; and `logic/` holds the programs whose correctness is proven, the sieve of chapter 20 among them.
+computes factorials, Fibonacci numbers and the digits of π, as many as you ask for; `lines/head.oro` is a
+command-line tool with an option; `table/` solves a sudoku; and `logic/` holds the programs whose correctness is proven, the sieve of chapter 20 among them.
 Each is a few screens,
 and each leans on a chapter of this book harder than the chapter's own examples could.
 

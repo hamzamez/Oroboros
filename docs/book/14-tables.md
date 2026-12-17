@@ -26,7 +26,7 @@ Along the way: why counting starts at zero, the bug that leaked the internet's p
 billion in thirty steps, and how to build lists and grids when there are no pointers.
 
 The examples are in [code/tables/](code/tables/). `go run docs/book/check.go
-docs/book/14-tables.md` re-runs every block. Checked 2026-12-15.
+docs/book/14-tables.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -241,6 +241,7 @@ export fn first(t ∈ Array(Int)) (Int) { t[0] }
 <!-- gen go docs/book/code/tables/no-first.oro -->
 ```
 gen: tables-first: t[0] is an indexing, and 0 < len(t) does not follow
+  false at: len(t) = 0
 ```
 
 Half of the "impossible" crashes in everyday software are this one: taking the first element
@@ -299,6 +300,7 @@ export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
 ```
 gen: tables-total: t[i] is an indexing, and i < len(t) does not follow
   known: len(t) <= 1000000, 0 <= i, i <= 1000000, i <= len(t)
+  false at: i = 0, len(t) = 0
 ```
 
 `<=` lets `i` reach `len(t)`, one past the end. This is the **off-by-one error**, the most
@@ -554,6 +556,7 @@ export fn gaps(t ∈ Array(0..1000)) (Array(Int)) {
 ```
 gen: tables-gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow
   known: 0 <= i, i <= 9223372036854775806, i < len(t)
+  false at: i = 0, len(t) = 1
 ```
 
 The positions of a table start at 0, so a rule's range does too:
@@ -882,6 +885,7 @@ export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 
 ```
 gen: tables-dot: b[i] is an indexing, and i < len(b) does not follow
   known: 0 <= i, i <= 999999, i < len(a), i <= len(b), len(a) <= 1000000
+  false at: i = 0, len(b) = 0, len(a) = 1
 ```
 
 A function that walks two tables in step is making an assumption about their lengths. In
@@ -1693,8 +1697,29 @@ func TablesCorner(v0 [][]byte) int {
 }
 ```
 
-`top` is worth its name. The test is of one row, and the read is of the same one: ask `len(g[0]) > 0` and
-read `g[0][0]`, and the compiler does not connect the two.
+A test of `len(g[0])` is as good, if you would rather not name the row. What it tells is of that row
+only: nothing follows for `g[1]`, which may have another length or none.
+
+Two tables of tables are equal when they have the same rows in the same order, and `==` asks that:
+
+<!-- file docs/book/code/tables/equal.oro -->
+```oro
+use io
+
+export fn main() {
+    a = array { array { 1, 2 }, array { 3 } }
+    b = array { array { 1, 2 }, array { 3 } }
+    io.print_line(if a == b { "the same" } else { "not the same" })
+}
+```
+
+<!-- run go docs/book/code/tables/equal.oro -->
+```
+the same
+```
+
+In Java `==` on these asks whether they are one object, and answers no. In JavaScript too. Go refuses to
+compare slices at all.
 
 ---
 
@@ -1702,8 +1727,7 @@ read `g[0][0]`, and the compiler does not connect the two.
 
 - **A table cannot be changed.** Building one a piece at a time, or updating a position, is
   chapter 15.
-- **`==` does not reach into tables of tables.** Tables of integers, Booleans, strings, tuples and
-  records are compared as they are; a table of tables is compared by its rows, in a loop.
+- **A table does not grow.** Its length is fixed when it is made.
 
 ---
 
@@ -1758,7 +1782,7 @@ the rule that takes no memory until needed is from APL (1962) and its descendant
 Not built, each waiting for a program that needs it:
 
 - **A store into one cell of a table of tables**, `g[1][2] := 5` (chapter 15): a whole row is stored at a
-  time. Nor is `==` of two tables of tables.
+  time.
 - **A fold run several elements at a time.** A sum or a comparison over a table is the kind of
   loop a processor's vector instructions do four or eight elements at once; the rule that says
   when that is correct is decided

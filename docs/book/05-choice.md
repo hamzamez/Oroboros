@@ -18,7 +18,7 @@ The examples are in [code/choice/](code/choice/). Those about the *shape* of a c
 about. Those that compare real integers are compiled for Go, and their headers say which integers
 they take: `score ∈ 0..100` reads *score is one of 0 to 100*, and `p ∈ Bool` reads *p is true or
 false*. Chapter 7 is about that notation; here it is only a label.
-`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-15.
+`go run docs/book/check.go docs/book/05-choice.md` re-runs every block. Checked 2026-12-17.
 
 ---
 
@@ -538,7 +538,12 @@ export fn unsafe(a ∈ 0..100, b ∈ 0..100) (Bool) { a / b > 2 && b != 0 }
 ```
 gen: choice-unsafe: `/` requires b != 0, which does not follow here
   known: 0 <= b, b <= 100
+  false at: b = 0
+  run at a = 0, b = 0: false there
 ```
+
+The division comes first here, so nothing has been said of `b` yet, and the compiler has run the call
+that shows it, `b = 0`.
 
 `&&` is commutative in Boole's algebra: `p && q` and `q && p` have the same table. In a program
 they are not the same, because the left side is a *fact* the right side may rely on. **Inside

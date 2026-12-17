@@ -1,0 +1,22 @@
+use io
+
+fn get(m, i) { case m[i] { 'some(x) -> x; 'none -> 0 } }
+
+export fn main() {
+    var m := map(256)
+    m[0] := 1
+    loop n = 1 {
+        n > 200 -> ()
+        else -> {
+            c = loop i = 0, s = 0 {
+                i >= n -> s
+                else -> again(i + 1, s + get(m, i) * get(m, n - 1 - i))
+            }
+            m[n] := c
+            again(n + 1)
+        }
+    }
+    io.print_int(get(m, 3))
+    io.print_int(get(m, 20))
+    io.print_int(get(m, 200))
+}

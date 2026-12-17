@@ -13,7 +13,7 @@ what the compiler made of it.
 **Everything printed below is real.** Each source is a file in [code/tour/](code/tour/); each
 emitted function, each refusal and each program's output is what the compiler gave, and
 `go run docs/book/check.go docs/book/01-tour.md` re-runs all of it and compares. A line `…` stands
-for lines left out. Checked 2026-12-15.
+for lines left out. Checked 2026-12-17.
 
 Only what is **decided and built** is here. What is specified and not built is named once, at the
 chapter's end, so that nothing in between is a promise.
@@ -1127,6 +1127,7 @@ export fn third(t ∈ Array(Int)) (Int) { t[2] }
 <!-- gen go docs/book/code/tour/no-index.oro -->
 ```
 gen: tour-third: t[2] is an indexing, and 2 < len(t) does not follow
+  false at: len(t) = 0
 ```
 
 There is no index-out-of-range at run time, because a read that might be one does not compile.

@@ -1,0 +1,1 @@
+export fn share(n ∈ 0..10) (Int) { 100 / (n * n - 2) }

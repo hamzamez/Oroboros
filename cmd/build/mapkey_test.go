@@ -129,6 +129,11 @@ func TestACountKeptInAMapIsBounded(t *testing.T) {
 			t.Errorf("%s: printed %q, %v; want 2", target, out, err)
 		}
 	}
+	// THE COUNT IS PROVEN IN THE WORD. Unproven, a map's values are held exactly where a target has an integer of any size
+	// (mapvalues-2026-12-17), so on Go the fault shows as the count's class past the word, `*big.Int`, not as a refusal
+	if code, err := genGo(t, countInMap); err != nil || strings.Contains(code, "big.Int") {
+		t.Errorf("go: want the count proven in the word, %v", err)
+	}
 	if !planted.Due(t) {
 		return
 	}
@@ -140,12 +145,17 @@ func TestACountKeptInAMapIsBounded(t *testing.T) {
 		"PlantElemFreshOrStep": {&ir.PlantElemFreshOrStep, "go"},
 		"PlantMapReadFactLost": {&ir.PlantMapReadFactLost, "windows"},
 	} {
-		*f.plant = true
-		src := countInMap
-		if f.target == "windows" { // whose printing asks nothing of a count
-			src = byDigits(src)
+		if f.target == "go" { // the generator a process of its own, its faults by ORO_PLANTS
+			t.Setenv("ORO_PLANTS", "ir."+name)
+			code, err := genGo(t, countInMap)
+			t.Setenv("ORO_PLANTS", "")
+			if err == nil && !strings.Contains(code, "big.Int") || err != nil && !strings.Contains(err.Error(), "cannot be proven") {
+				t.Errorf("%s: the count should not be proven in the word: %v", name, err)
+			}
+			continue
 		}
-		_, err := runOn(t, src, f.target)
+		*f.plant = true
+		_, err := runOn(t, byDigits(countInMap), f.target) // windows, whose printing asks nothing of a count
 		*f.plant = false
 		if err == nil || !strings.Contains(err.Error(), "cannot be proven") {
 			t.Errorf("%s: the count should not be proven: %v", name, err)

@@ -81,6 +81,14 @@ cells.
 - `TestAMapLiteralsValuesAreItsEntries`: a literal, a frozen map copied into a `var` and written, and its source read after,
   run with storage. `PlantMapLiteralDeclared` refuses the true claim.
 
+## A witness the change made vacuous (found by the check from scratch)
+
+`TestACountKeptInAMapIsBounded` planted two faults that leave a count kept in a map unproven in the word, and asked for the
+refusal. With a map's values a class the rung holds in ℤ, the unproven count is held exactly on Go instead, and the program
+compiles. The faults are the daily run's, so the plain checks of this step did not run them; the check from scratch did. The
+witness now asks what the fault does to this representation: without it the count is proven in the word (no `*big.Int` in the
+Go code), and with either fault it is not (`*big.Int`, five times). Windows' fault still meets its refusal.
+
 ## Paid and bought
 
 - **Run time:** Catalan's numbers run on every target. Before, they were refused. Windows is at 1.47 times Go by hand.

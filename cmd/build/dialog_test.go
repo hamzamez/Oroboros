@@ -31,6 +31,7 @@ export fn main() {
 		}
 		return bs
 	}
+	// trp is trpad.asm's own Go To template, under Apache 2.0 (examples/trp/NOTICE.md).
 	trp := words(128, 33992, 0, 0, 2, 0, 0, 150, 46, 0, 0, 71, 111, 32, 84, 111, 0, 0,
 		8192, 20609, 0, 0, 7, 7, 136, 12, 1000, 65535, 129, 0, 0, 0,
 		1, 20481, 0, 0, 50, 26, 50, 14, 1, 65535, 128, 79, 75, 0, 0, 0)

@@ -35,7 +35,7 @@ JVM, and on Windows, which has none, in numbers written in this language.
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 1,713 blocks across 25 chapters, is compiled and run by the check, and a chapter
+example in it, 1,851 blocks across 26 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |
@@ -129,8 +129,8 @@ list of functions:
 | Win32 | 91.2% | 35.4%, and 30.4% callable *and* linkable; up to 46.2% as structs are declared ([hostpin](gauntlet/results/hostpin-2026-12-01.md)) |
 
 "Declarable" is not "supported". A Go package is supported when every function a program needs is
-declared by hand, with its preconditions, and checked against the package's source: 1,654 of the
-1,983 names in 52 packages so far ([golibseq](gauntlet/results/golibseq-2026-11-29.md)). On Windows,
+declared by hand, with its preconditions, and checked against the package's source: 2,120 of the
+3,121 names in 89 packages so far ([golibflag](gauntlet/results/golibflag-2026-12-17.md)). On Windows,
 126 declarations in 19 header modules are written as Microsoft's headers write them and checked
 against the SDK's prototypes.
 
@@ -143,11 +143,10 @@ against the SDK's prototypes.
 - **No concurrency.** A function a platform calls during a call (a predicate, an action) and a window
   procedure are built; a platform's calls on another thread, and a function a platform hands back,
   are not.
-- **Windows** cannot yet print floating-point numbers (the fifth benchmark waits on it), and a
-  dialog is written as bytes; a dialog as a value is decided and next.
+- **Windows** cannot yet print floating-point numbers (the fifth benchmark waits on it).
 - **The browser** is a target of its own (a page's elements and events by their own names), with
   most of its API still to declare; Android's toolkit is researched, not built.
-- **No packaging and no editor support.**
+- **No packaging**: nothing is versioned or released, and there is no package manager.
 
 ## Current work
 
@@ -224,3 +223,11 @@ go run ./cmd/check                             # every check
 ## The name
 
 The serpent eating its own tail: the intended end is a compiler written in its own language.
+
+## License
+
+The repository is under the [MIT license](LICENSE). What the compiler writes for your program is yours: code of
+this repository that it places in a program's output may be used and distributed without the license's notice, by
+[LICENSE-OUTPUT.md](LICENSE-OUTPUT.md). [examples/trp/](examples/trp/) translates TinyRetroPad and stays under the Apache
+License 2.0, with two examples and a test's template that follow it; its license and notice are in that folder
+([NOTICE.md](examples/trp/NOTICE.md)).

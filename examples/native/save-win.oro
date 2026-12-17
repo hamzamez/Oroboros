@@ -1,4 +1,4 @@
-// save: TINYRETROPAD'S FILE SAVE AND LOAD, EACH HANDLE A TYPE OF ITS OWN.
+// save: TINYRETROPAD'S FILE SAVE AND LOAD, EACH HANDLE A TYPE OF ITS OWN. (Apache 2.0, examples/trp/NOTICE.md.)
 //
 // WHAT IT IS. A handle is a name the host gives a thing it holds, and each kind
 // is C's own type, `HWND__*` for a window, HANDLE's `void*` for a file (ADR

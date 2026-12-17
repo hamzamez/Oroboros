@@ -1,4 +1,4 @@
-// TINYRETROPAD'S STATUS LINE, "Ln L, Col C", as UpdateStatus computes it
+// TINYRETROPAD'S STATUS LINE, "Ln L, Col C", as UpdateStatus (trpad.asm's; Apache 2.0, examples/trp/NOTICE.md) computes it
 // (ADR 0084's P5, ADR 0141): a Rich Edit control asked by three members of
 // SendMessageA's family, EM_EXGETSEL for the caret, EM_EXLINEFROMCHAR for its
 // line, EM_LINEINDEX for the line's first character, the column the caret's

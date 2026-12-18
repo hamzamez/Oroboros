@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"sort"
@@ -343,8 +344,36 @@ func trimCache() {
 	sort.Slice(exes, func(a, b int) bool { return exes[a].at.After(exes[b].at) })
 	mine := exeDir()
 	for k, x := range exes {
-		if x.name != mine && (k >= keptExes || time.Since(x.at) > 48*time.Hour) {
-			os.RemoveAll(filepath.Join(dir, x.name))
+		if x.name != mine && (k >= keptExes || time.Since(x.at) > 48*time.Hour) && !PlantTrimRemovesNothing {
+			removeTree(filepath.Join(dir, x.name), os.RemoveAll)
 		}
+	}
+}
+
+// PlantTrimRemovesNothing leaves every entry, as the trim did inside the desktop app (TestTheStoresTrimRemovesWhatIsOld).
+var PlantTrimRemovesNothing bool
+
+// removeTree removes the directory p and everything in it: by all, and where all fails, file by file and then each directory from
+// the deepest. Inside the desktop app, whose %LOCALAPPDATA% is redirected, os.RemoveAll fails on every entry ("openfdat …: too
+// many levels of symbolic links") where os.Remove does not, and the trim removed nothing from 2026-12-09 on: 3,044 executables'
+// entries, 16 GB (checktrim-2026-12-18).
+func removeTree(p string, all func(string) error) {
+	if all(p) == nil {
+		return
+	}
+	var dirs []string
+	filepath.WalkDir(p, func(q string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if d.IsDir() {
+			dirs = append(dirs, q)
+			return nil
+		}
+		os.Remove(q)
+		return nil
+	})
+	for i := len(dirs) - 1; i >= 0; i-- {
+		os.Remove(dirs[i])
 	}
 }

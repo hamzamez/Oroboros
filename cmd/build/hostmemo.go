@@ -172,8 +172,9 @@ func hostStore(key, out string) {
 	}
 }
 
-// hostTrimBytes is how much the store may hold before its least recently read artifacts are removed, down to three quarters.
-const hostTrimBytes = 3 << 30
+// hostTrimBytes is how much the store may hold before its least recently read artifacts are removed, down to three quarters: a
+// gigabyte, a day's builds filling three on a disk that had six free.
+const hostTrimBytes = 1 << 30
 
 // hostTrim removes the least recently read artifacts while the store holds more than most bytes.
 func hostTrim(most int64) {

@@ -177,6 +177,9 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 	for p, held := range c.packageRuns {
 		if delete(v.Packages, p); held {
 			v.Packages[p] = c.keys.pkg(p)
+			if c.lightTier {
+				v.Packages[p] += lightMark // its light tests passed, not its heavy ones
+			}
 		}
 	}
 	for name, d := range emissions {
@@ -213,3 +216,16 @@ func reuseRefusal(v runRecord, tree string, c, c32 *checker) string {
 	}
 	return ""
 }
+
+// lightMark ends a package's recorded key where only its light tests ran (groups.go's tier).
+const lightMark = "#light"
+
+// reusesPackage says a package's recorded key is this run's: its own, or, in a run of the light tier, its own as the light
+// tier ran it. A run of every test reuses no light tier's verdict (TestAPlainRunIsTheLightTier).
+func (c *checker) reusesPackage(recorded, p string) bool {
+	k := c.keys.pkg(p)
+	return recorded == k || (c.lightTier || PlantLightReusedWhole) && recorded == k+lightMark
+}
+
+// PlantLightReusedWhole reuses a light tier's verdict in any run, as a whole package's.
+var PlantLightReusedWhole bool

@@ -126,6 +126,8 @@ type checker struct {
 	keys           treeKeys
 	prior          runRecord
 	incremental    bool
+	lightTier      bool            // a plain run: the heavy tests left to the run from scratch (groups.go)
+	heavySkipped   string          // what the light tier left
 	packageRuns    map[string]bool // each compiler package run, and whether its tests all passed
 	chapterRuns    map[string]chapterRecord
 	chaptersReused int
@@ -437,7 +439,7 @@ func main() {
 			fmt.Printf("── %d step(s) unchanged since a run they passed, their verdicts reused\n", n)
 		}
 	}
-	var rest []step
+	var rest, emissionLater []step
 	for _, s := range steps {
 		switch {
 		case (len(only) > 0 && !only[s.name]) || skipped[s.name]:
@@ -450,9 +452,14 @@ func main() {
 			c.results[s.name] = result{status: pass, reused: true, detail: "unchanged since its run of " + when + " — " + prior.Details[s.name]}
 		case reused != nil && s.name != "emission" && s.name != "emission-windows32":
 			c.results[s.name] = result{status: reused.Steps[s.name], detail: "reused — " + reused.Details[s.name]}
-		case s.name == "emission" || s.name == "emission-windows32":
+		case (s.name == "emission" || s.name == "emission-windows32") && (*timing || *accept != "" || c.memory > 0 && c.memory < sweepBesideLeast):
 			fmt.Printf("── %s, alone\n", s.name)
 			runStep(s)
+		case s.name == "emission" || s.name == "emission-windows32":
+			// THE SWEEP BESIDE THE OTHER STEPS where nothing judges its times (checktrim-2026-12-18): it ran alone so that its gate
+			// timed compiles on a quiet machine, which only `-timing` does; the plain check notes the times and judges nothing.
+			// What reads its outcomes waits for it (needsEmission).
+			emissionLater = append(emissionLater, s)
 		default:
 			rest = append(rest, s)
 		}
@@ -464,11 +471,29 @@ func main() {
 		}
 		fmt.Printf("── at once: %s\n", strings.Join(names, ", "))
 	}
+	swept := make(chan struct{})
 	var wg sync.WaitGroup
+	if len(emissionLater) > 0 {
+		fmt.Printf("── the sweep beside them: %d step(s) reading it wait for it\n", len(emissionLater))
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			defer close(swept)
+			defer c.pool.take(sweepClaim)()
+			for _, s := range emissionLater {
+				runStep(s)
+			}
+		}()
+	} else {
+		close(swept)
+	}
 	for _, s := range rest {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			if needsEmission[s.name] {
+				<-swept
+			}
 			defer c.pool.take(stepClaims[s.name])()
 			runStep(s)
 		}()
@@ -924,3 +949,12 @@ func inOtherModule(root, file string) bool {
 	}
 	return false
 }
+
+// sweepBesideLeast is the budget below which the sweep runs alone first, as before: starting every step at once builds each
+// step's binaries together, twenty go and compile processes that no claim counts, and a budget of 3 GB ended there
+// (checktrim-2026-12-18).
+const sweepBesideLeast = 8 * gigabyte
+
+// sweepClaim is what the sweep beside the other steps claims of the memory budget: its compiles, one a core, each a gen of up to
+// a gigabyte (memory.go's stepClaims for the rest).
+const sweepClaim = 3 * gigabyte

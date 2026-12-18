@@ -39,6 +39,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"oroboros/planted"
 	"os"
 	"os/exec"
 	"path"
@@ -157,7 +158,7 @@ func lpt(jobs []string, w map[string]float64, k int) ([][]string, []float64) {
 }
 
 // plan is the schedule of every listed test onto m machines.
-func plan(listed map[string][]string, times map[testKey]float64, m int) []group {
+func plan(listed map[string][]string, times map[testKey]float64, m int, byList map[string]bool) []group {
 	median := medianTime(times)
 	weight := func(k testKey) float64 {
 		if t, ok := times[k]; ok {
@@ -183,8 +184,8 @@ func plan(listed map[string][]string, times map[testKey]float64, m int) []group 
 	small := group{}
 	for _, p := range pkgs {
 		k := int(math.Ceil(wp[p] / tau))
-		if otherSteps[p] != nil {
-			k = max(k, 1) // run by its list: run whole, it would run another step's test too
+		if otherSteps[p] != nil || byList[p] {
+			k = max(k, 1) // run by its list: run whole, it would run another step's test too, or a heavy one the tier leaves
 		} else if k <= 1 {
 			small.pkgs = append(small.pkgs, p)
 			small.load = math.Max(small.load, wp[p])
@@ -354,6 +355,7 @@ func (c *checker) editedTests() string {
 
 // compilerStep runs the schedule, every group at once.
 func (c *checker) compilerStep() result {
+	c.lightTier = c.incremental && !c.retest // the tier, before any verdict is reused (below)
 	listed, err := c.listTests()
 	if err != nil {
 		return result{status: fail, detail: err.Error()}
@@ -363,7 +365,7 @@ func (c *checker) compilerStep() result {
 	c.packageRuns = map[string]bool{}
 	var reused []string
 	for p := range listed {
-		if c.incremental && len(c.keys.files) > 0 && c.prior.Packages[p] != "" && c.prior.Packages[p] == c.keys.pkg(p) {
+		if c.incremental && len(c.keys.files) > 0 && c.prior.Packages[p] != "" && c.reusesPackage(c.prior.Packages[p], p) {
 			reused = append(reused, strings.TrimPrefix(p, "oroboros/"))
 			delete(listed, p)
 		}
@@ -377,7 +379,19 @@ func (c *checker) compilerStep() result {
 	for k, t := range readTestTimes(filepath.Join(c.work, "testtimes.txt")) {
 		times[k] = t
 	}
-	groups := plan(listed, times, c.testProcs)
+	// THE PLAIN RUN IS THE LIGHT TIER (hamza, 2026-12-18: "yes"; checktrim-2026-12-18). A heavy test, its recorded weight
+	// heavyAt or more, runs in the run from scratch, before every merge into main, and in a plain run only where its own test file
+	// is edited; the light tests, the sweep of every program on every target byte for byte, the book and the differential run
+	// at every commit. Replayed over sixty commits, a selection by each heavy test's recorded dependencies reran 99% of their time
+	// at the median: every one runs the compiler's whole path. -retest, which records every test's weight, runs both tiers.
+	byList := map[string]bool{}
+	if c.lightTier {
+		var heavy int
+		var dropped float64
+		byList, heavy, dropped = lightTier(listed, times, c.editedTests(), func(p string) map[string]string { return testFiles(c.root, p) })
+		c.heavySkipped = fmt.Sprintf("%d heavy tests (%.0f s) left to the run from scratch", heavy, dropped)
+	}
+	groups := plan(listed, times, c.testProcs, byList)
 	type ran struct {
 		g      group
 		text   string
@@ -530,6 +544,9 @@ func (c *checker) compilerStep() result {
 		return result{status: review, detail: fmt.Sprintf("%d test(s) past their budget (%s, and %d times their recorded weight): %s; keep their times with -accept \"why\" -retest — %s",
 			len(slow), testBudget, testBudgetRatio, strings.Join(first(slow, 6), "; "), detail)}
 	}
+	if c.heavySkipped != "" {
+		detail += "; " + c.heavySkipped
+	}
 	return result{status: pass, detail: detail}
 }
 
@@ -621,4 +638,52 @@ func failedLines(s string) string {
 		return s[i:]
 	}
 	return s
+}
+
+// heavyAt is the recorded weight from which a test is the heavy tier's, the run from scratch's: 490 tests, 91% of the step's time
+// (checktrim-2026-12-18).
+const heavyAt = 2.0
+
+// testFiles is each test of package p by the repository path of the file declaring it.
+func testFiles(root, p string) map[string]string {
+	dir := strings.TrimPrefix(p, "oroboros/")
+	out := map[string]string{}
+	files, _ := filepath.Glob(filepath.Join(root, filepath.FromSlash(dir), "*_test.go"))
+	decl := regexp.MustCompile(`(?m)^func (Test\w+)\(`)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		for _, m := range decl.FindAllSubmatch(b, -1) {
+			out[string(m[1])] = dir + "/" + filepath.Base(f)
+		}
+	}
+	return out
+}
+
+// lightTier takes from listed each heavy test, its weight heavyAt or more, whose file (files) is not among the edited, and says
+// which packages are then run by their lists, how many tests it took and their seconds.
+func lightTier(listed map[string][]string, times map[testKey]float64, edited string, files func(p string) map[string]string) (map[string]bool, int, float64) {
+	byList := map[string]bool{}
+	heavy, dropped := 0, 0.0
+	for p, ts := range listed {
+		of := files(p)
+		var keep []string
+		for _, t := range ts {
+			if w, ok := times[testKey{p, t}]; ok && w >= heavyAt && !planted.Edited("/"+of[t], edited) {
+				heavy++
+				dropped += w
+				byList[p] = true
+				continue
+			}
+			keep = append(keep, t)
+		}
+		if len(keep) == 0 {
+			delete(listed, p)
+			continue
+		}
+		listed[p] = keep
+	}
+	return byList, heavy, dropped
 }

@@ -115,6 +115,47 @@ interval met with its source's (`metInRow`, after the expansion's renames): the 
 `0 -8 -1 0 -4294967297 -9223372036854775809 0 0`. Test `cmd/build` TestAGuardOverADoubleWordValueIsInItsRow, the program as drawn
 then; planted fault `PlantPiRowKept`. A refusal of a true program, not a wrong answer: the verifier stopped it. The `ir` step's ranges 520,646 → 520,656, given by their own statement 515,270 → 515,280: ten π's of the corpus now met with their sources; emission byte-identical. The run from scratch then passed, the compiler step 23m20s, the book 4m49s with its host builds read back.
 
+## Then under five minutes: what was measured, and the tier (hamza: "not just parallelism, taking out what is unnecessary")
+
+Each claimed waste was measured before it was kept, and four were not:
+
+- **The prover's conversions** were 9 of the 24 GB a radix sort's proof allocated in 38 s, and 21 million conversions were of
+  635,000 distinct formulas. Keyed by the formula's structure (an exact key, no hash), the memo answered 47% where the pointer
+  answered 8%, three and a half times fewer conversions, and the CPU time did not move (141.5 against 143.1 s, then 131.5 against
+  127.7, alternated): the allocation was there, the time was not. Reverted.
+- **A folder per compiled program**: a profile under load put 22 s of a 110-second proof in removing them; compiled from memory
+  instead, alternated with folders, 46.4 and 41.3 s against 41.8 and 41.7. Reverted.
+- **`GOGC=400`**: a fifth less CPU, the same wall time, more memory, which is what bounds the check. Not kept.
+- **Work done twice**: cmd/gen's tests made 2,069 compiles of 2,057 distinct inputs, 12 repeated, 1.6 s of 606.
+- **Selection by each test's dependencies** (Gligoric et al. 2015): each test of 2 s or more (490, 91% of the step's time) run
+  alone with coverage and Go's test log, the sixty commits before replayed against the functions, package declarations, files and
+  test files each read: a compiler commit reruns 99% of their time at the median, 62% on the mean, the prose commits none.
+
+What a heavy proof holds at its peak, 570 of 643 MB live, is the prover's congruence of reads, `i = j ⇒ t[i] = t[j]` for every pair
+of reads of a table (Ackermann's reduction, eager), and the check runs its tests under `GOMEMLIMIT=1200MiB`, so such a proof
+collects almost continuously. Lazy congruence, a pair's fact made only where a model breaks it (Bruttomesso et al. 2006), is the
+design that answers both; it changes which reads a round brings in, so it is a step of its own.
+
+7. **A plain check is the light tier** ([ADR 0248](../../docs/decisions/0248-a-plain-check-is-the-light-tier.md), hamza "yes"): a
+   test of 2 s or more runs from scratch, before every merge, and in a plain run only where its file is edited; a light verdict is
+   recorded under its own key and reused by no run of every test. Test cmd/check TestAPlainRunIsTheLightTier, planted fault
+   `PlantLightReusedWhole`.
+8. **The sweep beside the other steps** in a plain run whose budget is 8 GB or more; alone first under `-timing`, `-accept` or a
+   smaller budget, where starting every step at once built twenty binaries together and a 3 GB budget ended the check. Test
+   cmd/check TestTheSweepRunsBesideWhatDoesNotReadIt, every step reading what the sweep makes found from the source.
+9. **The instance store's trim removes inside the desktop app**: `os.RemoveAll` fails there on every entry ("too many levels of
+   symbolic links"), and the trim removed nothing from 2026-12-09, 3,044 executables' entries, 16 GB, until hamza removed them; an
+   entry is now removed file by file where removing it whole fails. Nothing tested the trim. Test ir TestTheStoresTrimRemovesWhatIsOld,
+   planted fault `PlantTrimRemovesNothing`. The host store's cap is 1 GB, a day's builds filling three on a disk that had six free.
+
+**Paid and bought, the tier**: the first plain run after a restart, every cache cold (Go's build cache emptied for disk space, the
+instance store cleared, the host store trimmed), ran the compiler step's light tier in 10m46s against 19m50s for every test, its test
+binaries built from scratch; the book was the longest step, 13m55s, chapter 22's windows programs built one after another with no
+stored build to read. The next plain run, warm, reused every step but cmd/check's tests: 22 s. Owed: the light tier's time on a
+compiler commit with warm caches, measured at the next one. What a plain run no longer sees: the 490 heavy tests' failures until
+the merge's run from scratch. The kernel's pools, 9.6 GB (6.1 paged, 3.5 nonpaged) before a restart and 1.3 after, left a 3 GB
+budget that ended two checks: the stores' churn through the app's redirected `%LocalAppData%` is the suspect, watched.
+
 ## Not built here
 
 - Batching the sweep's compiles into fewer processes, now worth about 3 ms of load each; the corpus-wide tests reading the

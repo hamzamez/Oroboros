@@ -185,7 +185,9 @@ finishing together, so the machine's total work is the bound (the compiler step 
 an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles
 on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)). A test past five minutes and three
 times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15). **A step is committed to its branch after a precheck and a plain check; the
-check from scratch runs once, before the merge into main** (hamza, 2026-12-15).
+check from scratch runs once, before the merge into main** (hamza, 2026-12-15). **A plain check is the light tier** (ADR 0248): a
+test of 2 s or more, 91% of the compiler step's time, runs from scratch, and in a plain run only where its file is edited; the
+emission step runs beside the others there, alone only under `-timing` or `-accept`.
 
 **The pipeline.** J's reader (`core/jlex.go`, `jparse.go`, `jreadtarget.go`) builds abstract Oroboros's
 trees, and D (`core/desugar.go`) makes the core term; `LoadResolved` resolves modules and expands `case`,

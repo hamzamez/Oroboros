@@ -91,6 +91,15 @@ func TestAMaskIsAResidue(t *testing.T) {
 	if err := CompileWhole(rerooted, "go"); err != nil {
 		t.Errorf("a mod fused once, then held in the double word: want it compiled on Go, %v", err)
 	}
+	// AND THE MASK A `mod 2^64` BECOMES on an unsigned word, the same: re-rooted, it wrapped the double word's `or` of a shift
+	// (random seed 806426924117)
+	rerooted64 := program(t, "export fn g(n ∈ 0..4, a ∈ 0..2^64-1) (Int) {\n"+
+		"    s = loop i = 0, s = 151 { i >= n -> s; else -> again(i + 1, (((((a * s) mod 2^130) >> 49) mod 2^127) mod 2^64)) }\n"+
+		"    s >> 1\n"+
+		"}\n")
+	if err := CompileWhole(rerooted64, "go"); err != nil {
+		t.Errorf("a mod 2^64 fused once, over the double word's shift: want it compiled on Go, %v", err)
+	}
 	if !planted.Due(t) {
 		return
 	}
@@ -99,6 +108,12 @@ func TestAMaskIsAResidue(t *testing.T) {
 	PlantMaskRerooted = false
 	if err == nil {
 		t.Error("with a fused mask taken as a root again: want Go's refusal, the test sees nothing")
+	}
+	PlantMask64Rerooted = true
+	err = CompileWhole(rerooted64, "go")
+	PlantMask64Rerooted = false
+	if err == nil {
+		t.Error("with the mask of a mod 2^64 taken as a root again: want Go's refusal, the test sees nothing")
 	}
 	PlantMaskNoRoot = true
 	c, _ = numerals()

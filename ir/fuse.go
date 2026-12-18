@@ -27,6 +27,10 @@ var PlantMaskRerooted bool
 // PlantMaskNoRoot reads no mask by 2ⁿ − 1 as π_n, as before: `(x << s) & (2^64 − 1)` is held exactly (TestAMaskIsAResidue).
 var PlantMaskNoRoot bool
 
+// PlantMask64Rerooted leaves the mask a `mod 2^64` became on an unsigned word unmarked, a root again for a later Fuse
+// (TestAMaskIsAResidue).
+var PlantMask64Rerooted bool
+
 // PlantWideLiteralKept leaves a fused term's literal outside the word as it is (TestAFusedLiteralIsItsResidue).
 var PlantWideLiteralKept bool
 
@@ -375,10 +379,6 @@ func Fuse(tg *emit.Target, f *Func) int {
 			lit := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), uint(rw.n)), big.NewInt(1))
 			before[s] = append(before[s], Stmt{Op: OConst, Lit: core.Int(lit.Int64()), Res: []V{mask}})
 			s.Op, s.Name, s.Args = OAnd, "", []V{s.Args[0], mask}
-			if f.fusedMasks == nil {
-				f.fusedMasks = map[V]bool{}
-			}
-			f.fusedMasks[s.Res[0]] = true
 		case rw.root && (tg.Word.Unsigned || tg.Word.Pair):
 			s.Op, s.Mode, s.Name, s.Args = OCall, MNone, "u64-of", []V{s.Args[0]}
 		case rw.n == 64 && tg.Word.Unsigned && !PlantMod64Kept:
@@ -402,6 +402,15 @@ func Fuse(tg *emit.Target, f *Func) int {
 			s.Op, s.Name, s.Args = OAnd, "", []V{s.Args[0], mask}
 		default:
 			continue
+		}
+		// EVERY MASK THIS PASS WRITES OF A `mod` IS MARKED, here and once, whichever branch wrote it: no new root for a later Fuse.
+		// Marked in the n <= 63 branch alone, the mask a `mod 2^64` becomes on an unsigned word was re-rooted over the double word's
+		// shift and its `or` (random seed 806426924117). PlantMask64Rerooted leaves that one unmarked.
+		if s.Op == OAnd && !(PlantMask64Rerooted && rw.n == 64) {
+			if f.fusedMasks == nil {
+				f.fusedMasks = map[V]bool{}
+			}
+			f.fusedMasks[s.Res[0]] = true
 		}
 		changed = true
 		deadChain(divisor)

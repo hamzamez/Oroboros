@@ -159,12 +159,15 @@ it: [Shen](docs/tower-research.md), a language written in itself, layer by layer
 J's syntax stays J's. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's
 dependence: a wrong answer first, and a program first among the rest.
 
-1. A refusal's values name a library's own variable (finding 328): fixed so they name the program's.
-2. A JSON grammar written in the language, and what fails named.
-3. `lib/grammar`, a grammar module a program calls, measured against hand-written parsers.
-4. Go's packages, a program needing each.
-5. The schoolbook product's inner loop as LLVM's own wide product.
-6. The run of the IR with storage through tables a host hands back.
+A refusal's values now name only what the refusal speaks of (finding 328), and a JSON grammar written in the language parses
+JSON with no recursion, at a fiftieth of a hand-written tokenizer's speed, each cost named
+([jsongrammar](gauntlet/results/jsongrammar-2026-12-17.md)).
+
+1. `lib/grammar`, a grammar module a program calls: first the compiler holding a table of constants as data, and a variant
+   whose payloads are sets.
+2. Go's packages, a program needing each.
+3. The schoolbook product's inner loop as LLVM's own wide product.
+4. The run of the IR with storage through tables a host hands back.
 
 ## Try it
 

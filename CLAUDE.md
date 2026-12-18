@@ -124,14 +124,13 @@ by the one below, and a grammar as a module a program calls ([ADR 0246](docs/dec
 "yes, library first, no user syntax"). The second plan's items 1, 3 and 4 continue in it; its item 2 is built, the run where a table is
 given owed (not-built.md §8). By dependence, a wrong answer first, and **a program first among the rest**:
 
-1. **Finding 328**: a refusal's `false at:` names a library's own variable, `len(t) = 2, w = 2` at `least(sort.by(t, …))`.
-2. **A JSON grammar written in J**, named rules, combinators or a postorder table compiled by a static loop into a parsing loop; what
-   fails named before anything is built (it tests tower-research §5's claim that no recursion is needed).
-3. **`lib/grammar`, a module a program calls**: a PEG as a static value, its semantics algebras kept apart and folded over the parse's
-   postorder, the residual a parsing machine; measured against the hand-written JSON tokenizers.
-4. **Go's packages, a program needing each**: `head` and `flag` ([golibflag](gauntlet/results/golibflag-2026-12-17.md)); the next program the corpus does not have, written in J first.
-5. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
-6. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
+1. **`lib/grammar`, a module a program calls**, after the JSON grammar written in J ([jsongrammar](gauntlet/results/jsongrammar-2026-12-17.md):
+   no recursion needed; 9.7 MB/s against the hand tokenizer's 490, compile 10.6 s against 0.7), by its dependences: a rule-made table
+   of constants read at a run-time index held as data (the run's 2.5× and the compile's 6.5 s); a sum whose payloads are sets, so an
+   instruction is a variant (a language change, hamza's); the grammar compiled by its cycles, the machine only for the recursive rules.
+2. **Go's packages, a program needing each**: `head` and `flag` ([golibflag](gauntlet/results/golibflag-2026-12-17.md)); the next program the corpus does not have, written in J first.
+3. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
+4. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
 
 **Deliberately not next**: user syntax (ADR 0246); J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses, until `lib/grammar` is measured; the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured, [masks](gauntlet/results/masks-2026-12-17.md), [muladd](gauntlet/results/muladd-2026-12-17.md)); Karatsuba in place until a program reaches it.
 

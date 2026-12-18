@@ -170,6 +170,35 @@ its own fact and its guard against its other side two more hypotheses, sound whe
 TestAGuardsNameIsReadThrough, planted fault `PlantPiReadAsAtom`. A guard by `&&` (`x > 2⁶² && x < 2¹²⁵`) is still held in ℤ: its
 arm's test is a boolean join, and no π of x is on it; noted, not the law's case.
 
+## Adding a program: 21 minutes to 31 seconds (hamza: "why does it require running all the tests for the other programs?")
+
+It did not. A program's outcome is a function of the compiler, the targets, the library and the files it reads, its own folder
+among them; adding one changes none of the others' inputs, and a property of the corpus is a ∀ over programs, so adding q owes P(q)
+alone. The check ran everything because its keys put every program in one base, every step keyed on it, and memoized whole steps.
+Four refinements, each a key read off what is read:
+
+1. **Each step on the corpus it reads** (keys.go's `corpusReads`): the sweep, ir, assemble, eval and the compiler's tests read it;
+   the gauntlet `examples/json` and `examples/native`, the acceptance programs `examples/os` and `examples/tally`, a chapter the
+   files it names and their folders; the differential, the surveys and vet (Go alone) none. A test derives the folders from each
+   step's sources, and found one named only in comments.
+2. **The sweep memoized per run** (`sweepmemo.go`): each run keyed on the generator's bytes, the targets and the library, its
+   program's folder by token image, its flags and the environment, its outcome and three files restored. Its first measurement
+   read nothing: `go build` stamps the commit and a modified tree into every binary, and the generator is now built with
+   `-buildvcs=false`, a test reading its build information.
+3. **Each compiler test by its own key** (`testcorpus.go`): 150 of 1,464 reach the corpus, by a path, the sweep's outcome files or a
+   helper that names them (an over-approximation by name across the module); the rest are keyed without `examples/`.
+4. **ir, assemble and the eval gate memoized per program**, each factor under the step's key without the corpus and the program's
+   own text; eval's book compiles through the sweep's memo.
+
+Measured, one program added to `examples/hash/`, after a run that filled the memos: **31 s**. The sweep 6 s (36 runs compiled,
+1,152 read), ir 1 s, assemble 1 s, eval 3 s (two targets' gates, the others with nothing left), the compiler step 29 s (309 tests:
+the corpus's walkers and tests with no pass recorded yet; 489 reused); vet, the gauntlet, the differential, the book, the surveys
+and the acceptance programs reused. Witnesses: cmd/check's TestACorpusProgramRerunsOnlyWhatReadsIt, TestEachStepReadsTheCorpusItNames,
+TestTheSweepReusesARunOfTheSameInputs, TestTheGeneratorIsItsCodeAlone, TestATestReadsTheCorpusOnlyWhereItNamesIt,
+TestAStepsFactorsAreKeptByTheirInputs, each with its planted fault. The oracle is the run from scratch, daily, which reads no memo.
+**What is left**: the corpus's walkers rerun whole, ∀ over every program where P(q) is owed; each would take the changed programs
+as its domain to reach a few seconds.
+
 ## Lazy congruence, measured and not kept
 
 Built in an hour's limit in its first form: the congruences of reads made and marked seen as before, the decision asking the rest

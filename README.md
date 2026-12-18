@@ -153,22 +153,19 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-17.* After [docs/assessment-2026-12-17b.md](docs/assessment-2026-12-17b.md) set a plan, a second reading changed
-it: [Shen](docs/tower-research.md), a language written in itself, layer by layer, and from it a decision
-([ADR 0246](docs/decisions/0246-a-grammar-is-a-module-a-program-calls.md)) that a grammar is a module a program calls, and that
-J's syntax stays J's. Each earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's
-dependence: a wrong answer first, and a program first among the rest.
+*Updated 2026-12-18.* [docs/assessment-2026-12-18.md](docs/assessment-2026-12-18.md) scored the last plan and set this one. Each
+earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
+and a program first among the rest.
 
-A refusal's values now name only what the refusal speaks of (finding 328), and a JSON grammar written in the language parses
-JSON with no recursion, at a fiftieth of a hand-written tokenizer's speed, each cost named
-([jsongrammar](gauntlet/results/jsongrammar-2026-12-17.md)).
+`lib/grammar`, a parsing expression grammar as a module a program calls, is built; how a notation could become a block of a program
+is researched ([literals-research](docs/literals-research.md)), and waits on compile-time evaluation over tables (item 3).
 
-`lib/grammar` is built: a parsing expression grammar as a module a program calls, JSON by it at 53 MB/s
-([grammarlib](gauntlet/results/grammarlib-2026-12-18.md)).
-
-1. Go's packages, a program needing each.
-2. The schoolbook product's inner loop as LLVM's own wide product.
-3. The run of the IR with storage through tables a host hands back.
+1. Go's packages: the next program the corpus does not have.
+2. A guard by `&&` read as branches, so each conjunct names its value.
+3. Compile-time buffers: a table the program makes, computed while compiling where every input is known.
+4. The schoolbook product's inner loop as LLVM's own wide product.
+5. The run of the IR with storage through tables a host hands back.
+6. A guard on a product of two unknowns, by the law the random search checks.
 
 ## Try it
 

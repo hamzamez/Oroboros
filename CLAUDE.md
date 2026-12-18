@@ -115,20 +115,22 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-17b.md](docs/assessment-2026-12-17b.md).**
+**The current assessment is [assessment-2026-12-18.md](docs/assessment-2026-12-18.md).**
 
-### The plan in force, set 2026-12-17 (the third)
+### The plan in force, set 2026-12-18
 
-hamza set it, after [tower-research](docs/tower-research.md): Shen's kernel read from its source, a language in layers each lowered
-by the one below, and a grammar as a module a program calls ([ADR 0246](docs/decisions/0246-a-grammar-is-a-module-a-program-calls.md):
-"yes, library first, no user syntax"). The second plan's items 1, 3 and 4 continue in it; its item 2 is built, the run where a table is
-given owed (not-built.md §8). By dependence, a wrong answer first, and **a program first among the rest**:
+Set by that assessment, at hamza's asking, after [literals-research](docs/literals-research.md): a notation is a static function of a
+block of text, and compile-time evaluation stops at buffers today. By dependence, a wrong answer first (none known), and **a program
+first among the rest**:
 
-1. **Go's packages, a program needing each**: `head` and `flag` ([golibflag](gauntlet/results/golibflag-2026-12-17.md)); the next program the corpus does not have, written in J first.
-2. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
-3. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
+1. **Go's packages, the next program**: one the corpus does not have, written in J first (proposed: a base64 codec, `decode(encode(s)) == s` proven).
+2. **A guard by `&&` read as branches**: `if a && b { e } else { f }` is `if a { if b { e } else { f } } else { f }`, each conjunct naming its value on the arm (the judge's gap, record-2026-12-16; a guarded quotient held in ℤ, checktrim).
+3. **Compile-time buffers**: a loop over a table the program makes, run by staging where every index and value is static; measured on CRC-32's table and a JSON text parsed to a constant. **Then the literal form is hamza's to discuss.**
+4. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
+5. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
+6. **The law's product shape** (seed 175042622890): a guard on a product of two unknowns.
 
-**Deliberately not next**: user syntax (ADR 0246); J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses ([grammarlib](gauntlet/results/grammarlib-2026-12-18.md) measured the library; each is a decision of its own); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured, [masks](gauntlet/results/masks-2026-12-17.md), [muladd](gauntlet/results/muladd-2026-12-17.md)); Karatsuba in place until a program reaches it.
+**Deliberately not next**: the literal form and any user syntax until item 3 is built and discussed; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.

@@ -363,6 +363,9 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   (`y & 1` as `Bit(0)`); Stein's loops' termination on numerals.
 - falserun ([falserun](../../gauntlet/results/falserun-2026-12-17.md)): a refusal's values run where a parameter is a table, the
   model naming its length and entries.
+- grammarlib ([grammarlib](../../gauntlet/results/grammarlib-2026-12-18.md)): the span through an alternative, many(alt(a, C)) =
+  span(C) · many(a · span(C)) where no first byte of a is in C; the library's compile (3.3 s for JSON, the rules' graphs and the
+  intervals); a grammar's semantics by the module, a fold the program writes today; the shorthand in a `pub` variant (ADR 0247).
 
 ## 9. Waiting for a program
 

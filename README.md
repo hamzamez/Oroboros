@@ -163,11 +163,12 @@ A refusal's values now name only what the refusal speaks of (finding 328), and a
 JSON with no recursion, at a fiftieth of a hand-written tokenizer's speed, each cost named
 ([jsongrammar](gauntlet/results/jsongrammar-2026-12-17.md)).
 
-1. `lib/grammar`, a grammar module a program calls: the grammar compiled by its cycles, the parsing machine only for its
-   recursive rules (a variant's payload may be a set since 2026-12-18, ADR 0247).
-2. Go's packages, a program needing each.
-3. The schoolbook product's inner loop as LLVM's own wide product.
-4. The run of the IR with storage through tables a host hands back.
+`lib/grammar` is built: a parsing expression grammar as a module a program calls, JSON by it at 53 MB/s
+([grammarlib](gauntlet/results/grammarlib-2026-12-18.md)).
+
+1. Go's packages, a program needing each.
+2. The schoolbook product's inner loop as LLVM's own wide product.
+3. The run of the IR with storage through tables a host hands back.
 
 ## Try it
 

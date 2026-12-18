@@ -125,9 +125,9 @@ by the one below, and a grammar as a module a program calls ([ADR 0246](docs/dec
 given owed (not-built.md §8). By dependence, a wrong answer first, and **a program first among the rest**:
 
 1. **`lib/grammar`, a module a program calls**, after the JSON grammar written in J ([jsongrammar](gauntlet/results/jsongrammar-2026-12-17.md):
-   no recursion needed; 18 MB/s against the hand tokenizer's 490, compile 1.2 s against 0.7, [rulegraph](gauntlet/results/rulegraph-2026-12-18.md)),
-   by its dependences: a sum whose payloads are sets, so an instruction is a variant (a language change, hamza's); the grammar
-   compiled by its cycles, the machine only for the recursive rules, a byte set and a span its instructions.
+   no recursion needed; its instructions a variant whose payloads are sets, [ADR 0247](docs/decisions/0247-a-payloads-set-is-the-variants-parameter.md),
+   39 MB/s and compiled in 0.64 s, [payloadsets](gauntlet/results/payloadsets-2026-12-18.md)): the grammar compiled by its cycles,
+   the machine only for the recursive rules, a byte set and a span its instructions, as a module a program calls.
 2. **Go's packages, a program needing each**: `head` and `flag` ([golibflag](gauntlet/results/golibflag-2026-12-17.md)); the next program the corpus does not have, written in J first.
 3. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
 4. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.

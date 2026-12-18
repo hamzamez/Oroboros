@@ -10559,3 +10559,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/lines/head.oro go`
 - new source — `examples/lines/head.oro java`
 - new source — `examples/lines/head.oro windows`
+
+## 2026-12-18 — on 1373eabb, with uncommitted changes
+
+**Reason:** examples/json/grammar.oro joins the corpus: a JSON grammar written in J (plan item 2, jsongrammar-2026-12-17), its outcomes new on every target; build.TestALoopsIntegersOnWindows's weight re-recorded: 120 s alone at b0ab6440 and 133 s at the tree, the machine slower than when 77 s was recorded, no regression
+
+1176 runs: 836 emitted, 340 refused; 6232 of 6234 integer operations bounded, 1380 of 1503 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/json/grammar.oro browser`
+- new source — `examples/json/grammar.oro go`
+- new source — `examples/json/grammar.oro java`
+- new source — `examples/json/grammar.oro windows`

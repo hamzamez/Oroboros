@@ -177,6 +177,10 @@ examples/io/wc.oro go 187
 examples/io/wc.oro browser 93
 examples/io/wc.oro java 62
 examples/io/wc.oro windows 4218
+examples/json/grammar.oro go 13343
+examples/json/grammar.oro browser 11343
+examples/json/grammar.oro java 12921
+examples/json/grammar.oro windows 8046
 examples/json/tokenize.oro go 1765
 examples/json/tokenize.oro browser 1078
 examples/json/tokenize.oro java 484

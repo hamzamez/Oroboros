@@ -156,8 +156,9 @@ func (c *checker) ir() result {
 	return result{status: pass, detail: summary}
 }
 
-// mostOwed is how many ranges the corpus's texts say that no statement of them gives (ir/judge). It only falls, as the text comes to say the reason (carried-research step 6).
-const mostOwed = 1582
+// mostOwed is how many ranges the corpus's texts say that no statement of them gives (ir/judge). It only falls, as the text comes to say the reason (carried-research step 6),
+// and a program joining the corpus brings its own: examples/json/grammar.oro 7 of 9 a loop-carried count's lower bound on each target (jsongrammar-2026-12-17).
+const mostOwed = 1589
 
 func countEmittedN(outs []outcome) int {
 	n := 0

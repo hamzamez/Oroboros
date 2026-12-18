@@ -104,6 +104,17 @@ lookup. Lines: `emit/overlay.go` 150, `cmd/build/hostmemo.go` 230, tests 150; 11
 overlay's methods. Disk: up to 3 GB of artifacts. Rule made less general: none; a host build is reused only where every byte it
 reads is the same.
 
+## What the run from scratch found
+
+The first run from scratch after the two failed in `cmd/build`'s TestRandomGuards: at seed 350342900 a program on Go was refused,
+`IR_P does not verify`, W6: a π `(int -3 9223372036854775810)` over a source `int`. Not today's: the commit before today's work
+refuses it too. Its `n` has the double word's interval, [-3, 2^63+2]; under `n >= 9 && n < 2^63-1` the double word's expansion
+(`ir/expanddouble.go`) writes `n` into the signed word's row through a conversion, and the π of the guard `n <= 2^32` below,
+renamed onto that conversion, kept the double word's interval: a restriction of its source wider than its source. A π is its own
+interval met with its source's (`metInRow`, after the expansion's renames): the program verifies and answers as its meaning,
+`0 -8 -1 0 -4294967297 -9223372036854775809 0 0`. Test `cmd/build` TestAGuardOverADoubleWordValueIsInItsRow, the program as drawn
+then; planted fault `PlantPiRowKept`. A refusal of a true program, not a wrong answer: the verifier stopped it. The `ir` step's ranges 520,646 → 520,656, given by their own statement 515,270 → 515,280: ten π's of the corpus now met with their sources; emission byte-identical. The run from scratch then passed, the compiler step 23m20s, the book 4m49s with its host builds read back.
+
 ## Not built here
 
 - Batching the sweep's compiles into fewer processes, now worth about 3 ms of load each; the corpus-wide tests reading the

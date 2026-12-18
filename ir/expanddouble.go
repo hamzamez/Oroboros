@@ -85,6 +85,19 @@ func ExpandDouble(tg *emit.Target, f *Func, leg *Legality) (bool, error) {
 		}
 	})
 	f.rename(x.ren)
+	// A π IS ITS INTERVAL IN ITS SOURCE'S ROW: a guard's π over a value of the double word's interval, its source now that value
+	// written into a word's row by a conversion (toRow, inRow), kept the double word's interval, wider than the word its source is,
+	// and IR_P did not verify (W6; a random guard's program, seed 350342900, checktrim-2026-12-18). The π is a restriction of its
+	// source, so its interval is its own met with its source's. PlantPiRowKept keeps the old one.
+	if !PlantPiRowKept {
+		f.Walk(func(r *Region) {
+			for _, pi := range r.Pis {
+				if !pi.Len {
+					f.Types[pi.V] = metInRow(x.tg, f.Types[pi.V], f.Types[pi.Of])
+				}
+			}
+		})
+	}
 	// THE ORDERS OF ℤ/2⁶⁴ on what the theory wrote (thlaws.go): a translated comparison is S's, one with 0 decided
 	orderLaws(f)
 	Canonicalize(f)
@@ -1157,4 +1170,39 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		}
 	}
 	return append(out, s)
+}
+
+// PlantPiRowKept leaves a π its interval when its source moved into a word's row (TestAGuardOverADoubleWordValueIsInItsRow).
+var PlantPiRowKept bool
+
+// metInRow is a π's type pi met with its source's src, where both are integer ranges (the word's `int`, the unsigned word's `u64`) and
+// pi is not already within src; pi itself otherwise, and src where the two do not meet (a path no value reaches).
+func metInRow(tg *emit.Target, pi, src string) string {
+	if subtype(tg, pi, src) {
+		return pi
+	}
+	rng := func(t string) (lo, hi *big.Int, ok bool) {
+		switch t {
+		case "int":
+			return big.NewInt(tg.Word.Lo), big.NewInt(tg.Word.Hi), true
+		case core.U64Type:
+			return new(big.Int), new(big.Int).SetUint64(^uint64(0)), true
+		}
+		return core.IntRangeBig(t)
+	}
+	lp, hp, ok1 := rng(pi)
+	ls, hs, ok2 := rng(src)
+	if !ok1 || !ok2 {
+		return pi
+	}
+	if lp.Cmp(ls) < 0 {
+		lp = ls
+	}
+	if hp.Cmp(hs) > 0 {
+		hp = hs
+	}
+	if lp.Cmp(hp) > 0 {
+		return src
+	}
+	return "int " + lp.String() + " " + hp.String()
 }

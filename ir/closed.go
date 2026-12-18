@@ -31,6 +31,12 @@ var PlantClosedTableWritten bool
 // closedTableMost is the longest table a run gives as constants.
 const closedTableMost = 1 << 16
 
+// closedBudget is the regions a closed loop's run may enter: a compile's fuel, as ADR 0217's 4,096 rounds are staging's. Measured
+// on the corpus's runs that fold (closedloop-2026-12-18): CRC-32's table 514, tree's parse and walk 329, popcount's pow3(1000)
+// 8,848, the most. A run past it is left as code and its work lost (random.oro's lehmer, a million rounds over ℤ/2¹²⁸, 190 ms at
+// 2¹⁶), so it is twice the most and no more.
+const closedBudget = 1 << 14
+
 // RunClosed runs f's closed loops and gives their results their values, answering how many it ran.
 func RunClosed(tg *emit.Target, f *Func) int {
 	if PlantClosedLoopKept || !ClosedLoopsRun {
@@ -161,6 +167,13 @@ func (c *closure) run(tg *emit.Target, f *Func, s *Stmt) (out []Stmt, ok bool) {
 			return nil, false
 		}
 	}
+	// A RESULT THE DECISION PLACES OUTSIDE THE WORD could never be kept, so the loop is not run (random.oro's lehmer, a million
+	// rounds over ℤ/2¹²⁸, its result in U): the run's work would be lost
+	for _, r := range s.Res {
+		if lo, hi, ok := core.IntRangeBig(f.Types[r]); ok && (lo.Cmp(big.NewInt(tg.Word.Lo)) < 0 || hi.Cmp(big.NewInt(tg.Word.Hi)) > 0) {
+			return nil, false
+		}
+	}
 	inside := map[V]bool{}
 	var free []V
 	var scan func(r *Region)
@@ -208,7 +221,7 @@ func (c *closure) run(tg *emit.Target, f *Func, s *Stmt) (out []Stmt, ok bool) {
 			return nil, false
 		}
 	}
-	in := &interp{f: f, env: make([]cval, f.NV()), quiet: true, tg: tg}
+	in := &interp{f: f, env: make([]cval, f.NV()), quiet: true, tg: tg, budget: closedBudget}
 	defer func() {
 		if r := recover(); r != nil {
 			out, ok = nil, false

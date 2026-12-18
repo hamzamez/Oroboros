@@ -58,6 +58,8 @@ type interp struct {
 	tg   *emit.Target
 	// quiet records nothing: the compiler's run of a closed loop, for its results (closed.go)
 	quiet bool
+	// budget is the regions a run may enter, 0 for the tests' 200,000 (closed.go gives a compile's)
+	budget int
 }
 
 // heapRun is a run with storage (heaprun_test.go): it runs the statements it models, and counts the run's regions, its calls'
@@ -147,7 +149,7 @@ func (in *interp) bind(v V, x cval) {
 }
 
 func (in *interp) region(r *Region) exit {
-	if in.steps++; in.steps > 200000 {
+	if in.steps++; in.steps > in.limit() {
 		panic(fmt.Errorf("step budget"))
 	}
 	// A RUN WITH STORAGE HAS ONE BUDGET, its calls' together: each call is an interpreter of its own, so a loop that calls (a print
@@ -177,6 +179,14 @@ func (in *interp) region(r *Region) exit {
 }
 
 func intv(x int64) cval { return cval{i: big.NewInt(x)} }
+
+// limit is the regions a run may enter.
+func (in *interp) limit() int {
+	if in.budget > 0 {
+		return in.budget
+	}
+	return 200000
+}
 
 func (in *interp) stmt(s *Stmt) {
 	if in.after != nil {

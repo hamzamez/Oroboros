@@ -62,7 +62,7 @@ change, so the weight was stale on this machine, not this step's; kept with `-re
 
 | | |
 |---|---|
-| compile time | the sweep's median 1.54× the baseline under load, noted and not judged (owed: `-timing` on a quiet machine) |
+| compile time | judged by `-timing` on a quiet machine (hamza, 2026-12-18): the median 0.71× the baseline, 88 programs faster (sort-places 0.44–0.49×); 3 slower, random.oro on Go, the browser and the JVM (3.3–5.8× in serial pairs), the closed run spending its budget on a million rounds over ℤ/2¹²⁸ and losing them; fixed by not running a loop whose result's set lies outside the word and by a compile's budget, 2¹⁴ regions, twice the most a folding run uses (popcount's 8,848): random.oro 438–446 ms against 392–396 ms with the run off |
 | run time | CRC-32's table, tree's and tokenize's parses, merge's, sum's, csort's and popcount's answers no longer computed at run time |
 | code size | as measured above: every changed program smaller but CRC-32, limbs and popcount on windows |
 | proofs | 6,242 of 6,244 operations (6,321 of 6,323): a run's operations are no target's; 1,397 of 1,522 loops (1,389 of 1,512): a run loop counted proven, kara's added |

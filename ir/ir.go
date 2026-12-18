@@ -334,6 +334,9 @@ type Func struct {
 	Body       *Region
 	// Unrun says the function is a lemma's proof, believed and never run (endsUnrun). In memory only.
 	Unrun bool
+	// ranNodes are the program's loops a closed loop's run ran, each counted proven to end, its run the proof (ADR 0250, 0217
+	// item 5). In memory only.
+	ranNodes []int
 	// numTables says the function holds a table of numerals (numeralTables), whose contents it keeps by ownnum.go's invariant. In memory only.
 	numTables bool
 	// fusedMasks are the masks Fuse wrote of a `mod 2ⁿ`, by their results, which a later Fuse does not take as roots again. In memory only.

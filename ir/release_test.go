@@ -77,6 +77,7 @@ func releaseCounts(t *testing.T, src string) (int, int, error) {
 // that makes its successor, the fresh table nothing moves on, and whichever
 // of the two the join did not take; W11 accepts each release.
 func TestATableIsReleasedAtItsDeath(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	frees, err := releaseEntry(t, releaseSrc)
 	if err != nil {
 		t.Fatal(err)
@@ -96,6 +97,7 @@ func TestATableIsReleasedAtItsDeath(t *testing.T) {
 // THE PLANTED FAULTS, each a way the pass could free storage a reference
 // still reaches, and each refused by W11 before anything is printed.
 func TestAReleaseW11RefusesIsAFault(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	for _, c := range []struct {
 		name  string
 		plant *bool
@@ -404,4 +406,12 @@ func TestAClassIsNamedByItsLeastMember(t *testing.T) {
 	if got == 3 {
 		t.Error("with a class rooted by order, 5's class should not be named 3, so the witness can fail")
 	}
+}
+
+// loopsAsCode leaves every closed loop as code for the test (ADR 0250's run off): a witness over constants whose subject is a
+// later pass would otherwise see its loop computed while compiling.
+func loopsAsCode(t *testing.T) {
+	t.Helper()
+	ClosedLoopsRun = false
+	t.Cleanup(func() { ClosedLoopsRun = true })
 }

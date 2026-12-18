@@ -5,143 +5,115 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl40461d5e14fc0ab5___byte = []byte{3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5}
+var oroGentblb9589506dafe02ed___byte = []byte{1, 1, 2, 3, 3, 4, 5, 5, 5, 6, 9}
 
 func GenMain() int {
-	v1 := make([]byte, 16)
-	var v4 int = 0
-	v5 := v1
-	for ; ; v4 = (v4 + 1) {
-		if (v4 < 11) {
-			v9 := oroGentbl40461d5e14fc0ab5___byte
-			v10 := int(v9[v4])
-			v5[v10] = byte((int(v5[v10]) + 1))
+	v6 := oroGentblb9589506dafe02ed___byte
+	var v8 int = 0
+	for ; ; v8 = (v8 + 1) {
+		if (v8 < len(v6)) {
+			fmt.Println((strconv.Itoa(int(v6[v8]))))
 			continue
 		}
 		break
 	}
-	v20 := make([]byte, 11)
+	var v24 int = 0
 	var v25 int = 0
-	var v26 int = 0
-	var v27 int = 0
-	v28 := v20
-	for {
-		if (v25 >= 16) {
-			break
-		}
-		if ((v27 < int(v5[v25])) && (v26 < len(v28))) {
-			v28[v26] = byte(v25)
-			v26, v27 = (v26 + 1), (v27 + 1)
-			continue
-		}
-		v25, v27 = (v25 + 1), 0
-		continue
-	}
-	var v55 int = 0
-	for ; ; v55 = (v55 + 1) {
-		if (v55 < len(v28)) {
-			fmt.Println((strconv.Itoa(int(v28[v55]))))
-			continue
-		}
-		break
-	}
-	var v71 int = 0
-	var v72 int = 0
-	for ; ; v71 = (v71 + 1) {
-		if (v71 < 100) {
-			var n77 int = 20
-			v77 := make([]byte, n77)
-			for v78 := 0; v78 < n77; v78++ {
-				var e77 int
-				e77 = (((v78 * 7) + (v71 * 13)) & 15)
-				v77[v78] = byte(e77)
+	for ; ; v24 = (v24 + 1) {
+		if (v24 < 100) {
+			var n30 int = 20
+			v30 := make([]byte, n30)
+			for v31 := 0; v31 < n30; v31++ {
+				var e30 int
+				e30 = (((v31 * 7) + (v24 * 13)) & 15)
+				v30[v31] = byte(e30)
 			}
-			v87 := make([]byte, 16)
-			var v90 int = 0
-			v91 := v87
-			for ; ; v90 = (v90 + 1) {
-				if (v90 < 20) {
-					v95 := int(v77[v90])
-					v91[v95] = byte((int(v91[v95]) + 1))
+			v40 := make([]byte, 16)
+			var v43 int = 0
+			v44 := v40
+			for ; ; v43 = (v43 + 1) {
+				if (v43 < 20) {
+					v48 := int(v30[v43])
+					v44[v48] = byte((int(v44[v48]) + 1))
 					continue
 				}
 				break
 			}
-			v105 := make([]byte, 20)
-			var v110 int = 0
-			var v111 int = 0
-			var v112 int = 0
-			v113 := v105
+			v58 := make([]byte, 20)
+			var v63 int = 0
+			var v64 int = 0
+			var v65 int = 0
+			v66 := v58
 			for {
-				if (v110 >= 16) {
+				if (v63 >= 16) {
 					break
 				}
-				if ((v112 < int(v91[v110])) && (v111 < len(v113))) {
-					v113[v111] = byte(v110)
-					v111, v112 = (v111 + 1), (v112 + 1)
+				if ((v65 < int(v44[v63])) && (v64 < len(v66))) {
+					v66[v64] = byte(v63)
+					v64, v65 = (v64 + 1), (v65 + 1)
 					continue
 				}
-				v110, v112 = (v110 + 1), 0
+				v63, v65 = (v63 + 1), 0
 				continue
 			}
-			var v142 int = 1
-			var v143 bool = true
-			for ; ; v142 = (v142 + 1) {
-				if (v142 >= len(v113)) {
+			var v95 int = 1
+			var v96 bool = true
+			for ; ; v95 = (v95 + 1) {
+				if (v95 >= len(v66)) {
 					break
 				}
-				v143 = (v143 && (int(v113[(v142 - 1)]) <= int(v113[v142])))
+				v96 = (v96 && (int(v66[(v95 - 1)]) <= int(v66[v95])))
 				continue
 			}
-			var v159 bool
-			if v143 {
-				v161 := make([]byte, 16)
-				var v164 int = 0
-				v165 := v161
-				for ; ; v164 = (v164 + 1) {
-					if (v164 < 20) {
-						v169 := int(v77[v164])
-						v165[v169] = byte((int(v165[v169]) + 1))
+			var v112 bool
+			if v96 {
+				v114 := make([]byte, 16)
+				var v117 int = 0
+				v118 := v114
+				for ; ; v117 = (v117 + 1) {
+					if (v117 < 20) {
+						v122 := int(v30[v117])
+						v118[v122] = byte((int(v118[v122]) + 1))
 						continue
 					}
 					break
 				}
-				v179 := make([]byte, 16)
-				var v182 int = 0
-				v183 := v179
-				for ; ; v182 = (v182 + 1) {
-					if (v182 < len(v113)) {
-						v188 := int(v113[v182])
-						v183[v188] = byte((int(v183[v188]) + 1))
+				v132 := make([]byte, 16)
+				var v135 int = 0
+				v136 := v132
+				for ; ; v135 = (v135 + 1) {
+					if (v135 < len(v66)) {
+						v141 := int(v66[v135])
+						v136[v141] = byte((int(v136[v141]) + 1))
 						continue
 					}
 					break
 				}
-				var v201 int = 0
-				var v202 bool = true
-				for ; ; v201 = (v201 + 1) {
-					if (v201 >= 16) {
+				var v154 int = 0
+				var v155 bool = true
+				for ; ; v154 = (v154 + 1) {
+					if (v154 >= 16) {
 						break
 					}
-					v202 = (v202 && (int(v165[v201]) == int(v183[v201])))
+					v155 = (v155 && (int(v118[v154]) == int(v136[v154])))
 					continue
 				}
-				v159 = v202
+				v112 = v155
 			} else {
-				v159 = false
+				v112 = false
 			}
-			var v222 int
-			if (v159 && (v72 < 100)) {
-				v222 = (v72 + 1)
+			var v175 int
+			if (v112 && (v25 < 100)) {
+				v175 = (v25 + 1)
 			} else {
-				v222 = v72
+				v175 = v25
 			}
-			v72 = v222
+			v25 = v175
 			continue
 		}
-		fmt.Println((strconv.Itoa(v72)))
+		fmt.Println((strconv.Itoa(v25)))
 		break
 	}
-	return v72
+	return v25
 }
 

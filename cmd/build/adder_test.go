@@ -54,6 +54,7 @@ const adcDecl = "declare { i8, i64 } @llvm.x86.addcarry.64(i8, i64, i64)"
 // x + y + 1 where the program means x + y + 2, and the answer is wrong. And the
 // witness is not vacuous: K(ℕ*)'s sum is printed by the adder.
 func TestTheFullAdderNeedsItsCarryInZeroOne(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	want := adderWant()
 	out, err := buildAndRun(t, adderSrc, "windows", "")
 	if err != nil || strings.TrimSpace(out) != want {
@@ -92,6 +93,7 @@ func TestTheFullAdderNeedsItsCarryInZeroOne(t *testing.T) {
 // mod 2, but the sum is also read by t >> 63, which is no half of it. THE
 // PLANTED FAULT takes any shift as the carry, and the answer is wrong.
 func TestTheFullAdderReadsOnlyItsHalves(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	// t >> 63 is the carry plus 1 here, so the sum is taken mod 997, which 1000
 	// such differences do not cancel in
 	src := strings.Replace(strings.Replace(strings.Replace(adderSrc, "(i + 1) % 3", "(i + 1) % 2", 1), "(t >> 64)", "(t >> 63)", 1), "% 1000)", "% 997)", 1)

@@ -731,7 +731,7 @@ per-operation table, each with its soundness argument and its check:
 
 The domain is checked two ways:
 - **locally**, by the soundness table: every operation against ℤ, exhaustively on small intervals;
-- **at loops**, by executions: a concrete interpreter over ℤ (`ir/interp_test.go`) runs generated
+- **at loops**, by executions: a concrete interpreter over ℤ (`ir/run.go`, which also runs a closed loop, ADR 0250) runs generated
   programs, one shape per rule, and tree.oro's `run`. Every value it defines, and every cell of every
   buffer, must lie in its fact.
 

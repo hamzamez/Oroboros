@@ -99,6 +99,7 @@ Read these before planning anything in their area. A document stays here until e
 | [targetlang-research.md](docs/targetlang-research.md): a target file is the static level, run as phase 0 | ADR 0220 | steps 2 to 4: target declarations read as trees |
 | [bases-research.md](docs/bases-research.md): a number has no base; grids, formats, ℚ their union | ADR 0188 | `float`, at its trigger |
 | [concurrency-research.md](docs/concurrency-research.md): a process is a Mealy machine, a crash an effect, a supervisor its handler | ADR 0081 | all of it |
+| [flexibility-research.md](docs/flexibility-research.md): Hanson and Sussman's flexibility moved to the static level: combinators with closure, codecs as pairs with a law, implementations chosen by proof, the compiler's facts as propagators with support | hamza, 2026-12-18, for guidance | §10: the propagator network, the library's rules, the leads |
 
 **Before changing one thing**, read what its soundness rests on: the logic, [logic-research.md](docs/logic-research.md) §3–4 and [sorted-research.md](docs/sorted-research.md); what a set means,
 [sets-are-claims-research.md](docs/sets-are-claims-research.md); the surface, [fit-research.md](docs/fit-research.md) and [words-audit.md](docs/words-audit.md) §6; modules and targets, [theories.md](docs/theories.md);
@@ -123,14 +124,13 @@ Set by that assessment, at hamza's asking, after [literals-research](docs/litera
 block of text, and compile-time evaluation stops at buffers today. By dependence, a wrong answer first (none known), and **a program
 first among the rest**:
 
-A guard by `&&` was already read as branches; what held a guarded quotient in ℤ was the constant 2¹²⁵ ([andguard](gauntlet/results/andguard-2026-12-18.md)). Go's packages had their program: `sha256sum`, Go's `crypto/sha256`, `hash` and `encoding/hex`, streamed and equal to Go by hand ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
+A closed loop is run on the IR after the decision ([ADR 0250](docs/decisions/0250-a-closed-loop-is-run-on-the-ir-after-the-decision.md), [closedloop](gauntlet/results/closedloop-2026-12-18.md)): CRC-32's table is constant data and a JSON text is parsed while compiling, so **the literal form is hamza's to discuss**. A guard by `&&` was already read as branches; what held a guarded quotient in ℤ was the constant 2¹²⁵ ([andguard](gauntlet/results/andguard-2026-12-18.md)). Go's packages had their program: `sha256sum`, Go's `crypto/sha256`, `hash` and `encoding/hex`, streamed and equal to Go by hand ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. **Compile-time buffers, on the IR after the decision** (hamza, 2026-12-18, [evalbuf](gauntlet/results/evalbuf-2026-12-18.md) after [staticbuf](gauntlet/results/staticbuf-2026-12-08.md): twice built in the evaluator, twice reverted): a loop whose inputs are all constants run by the IR's interpreter with storage, its tables constant data; a table whose every access is at a known index replaced by its values (SROA); measured on CRC-32's table and a JSON text parsed to `7070331`. **Then the literal form is hamza's to discuss.**
-2. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), and the row kernel with MULX and ADX chosen by a test of the machine at run time ([ADR 0249](docs/decisions/0249-a-machines-fact-found-at-run-time-chooses-an-operation.md), hamza: "v1"), measured on Catalan's sizes and π's.
-3. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
-4. **The law's product shape** (seed 175042622890): a guard on a product of two unknowns.
+1. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), and the row kernel with MULX and ADX chosen by a test of the machine at run time ([ADR 0249](docs/decisions/0249-a-machines-fact-found-at-run-time-chooses-an-operation.md), hamza: "v1"), measured on Catalan's sizes and π's.
+2. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
+3. **The law's product shape** (seed 175042622890): a guard on a product of two unknowns.
 
-**Deliberately not next**: the literal form and any user syntax until item 1 is built and discussed; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
+**Deliberately not next**: the literal form and any user syntax until hamza has discussed it; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.
@@ -152,7 +152,7 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,321 of 6,323** integer operations proven inside their target's word, the two left a host map's count; **1,389 of 1,512** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,242 of 6,244** integer operations proven inside their target's word, the two left a host map's count; **1,397 of 1,522** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,120 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
@@ -214,7 +214,7 @@ K(ℕ\*), ADR 0099), N's decimals as scaled words
 `ensure` states it and its obligations decided on a real interval domain (`ir/doubles.go`, ADR 0086);
 postconditions and a definition's claim
 (`ir.CheckClaim`, ADR 0072). Each rule is checked against a concrete interpreter over ℤ
-(`ir/interp_test.go`) and has a planted fault.
+(`ir/run.go`) and has a planted fault.
 
 **The IR's text is the printers' whole input** (ADR 0038): `gen -ir` writes IR_P, and `cmd/check`
 reprints every program from that text alone, byte for byte. Four printers, `ir/golang`, `ir/js`,

@@ -166,6 +166,7 @@ func runJSMayFail(t *testing.T, src string) (string, error) {
 // to such a constant; the shipping compiler refused the program written so). On every target, one answer. THE PLANTED FAULT seeds
 // the division again.
 func TestALoopFromAConstantPastUIsTheIntegers(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	everyLoopCode(t)
 	const src = "use io\n\nexport fn main() {\n    n = loop v = 15511210043330985984000000, k = 0 {\n        k >= 10 -> k\n" +
 		"        v > 0 -> again(v / 100000000, k + 1)\n        else -> k\n    }\n    io.print_int(n)\n}\n"

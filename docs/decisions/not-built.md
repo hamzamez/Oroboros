@@ -363,6 +363,9 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   (`y & 1` as `Bit(0)`); Stein's loops' termination on numerals.
 - falserun ([falserun](../../gauntlet/results/falserun-2026-12-17.md)): a refusal's values run where a parameter is a table, the
   model naming its length and entries.
+- closedloop ([closedloop](../../gauntlet/results/closedloop-2026-12-18.md), ADR 0250): the run again after the realizations,
+  so a constant's decimal rendering folds; a table result read but not frozen, or lent to a pure host call; numerals past the
+  word as results; strings and maps in a closed loop.
 - andguard ([andguard](../../gauntlet/results/andguard-2026-12-18.md)): a closed constant in the double word's range held as its
   literal where the double word holds its uses (ADR 0211's least row, one row up), reconciled with ADR 0157's constant at an export
   and with the double word's prediction before the rung: the guard `x > 2⁶² && x < 2¹²⁵` holds x in ℤ for 2¹²⁵ alone.

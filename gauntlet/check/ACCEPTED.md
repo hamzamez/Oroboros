@@ -10643,3 +10643,67 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/hash/sha256sum.oro go`
 - new source — `examples/hash/sha256sum.oro java`
 - new source — `examples/hash/sha256sum.oro windows`
+
+## 2026-12-18 — on 5a9ac09e, with uncommitted changes
+
+**Reason:** ADR 0250: a closed loop is run on the IR after the decision; CRC-32's table constant data, JSON parsed while compiling, run loops counted proven, kara's core computed. TestADeadRegionCrossesACall 140 s at the base commit alone, as with the change: its 35 s weight is stale, not this change
+
+1184 runs: 842 emitted, 342 refused; 6242 of 6244 integer operations bounded, 1397 of 1522 loops proven. compiler pass, differential pass, tooling pass.
+
+55 change(s):
+
+- emitted text changed — `examples/big/limbs.oro browser`
+- compiler output changed — `examples/big/limbs.oro browser`
+- emitted text changed — `examples/big/limbs.oro go`
+- compiler output changed — `examples/big/limbs.oro go`
+- emitted text changed — `examples/big/limbs.oro java`
+- compiler output changed — `examples/big/limbs.oro java`
+- emitted text changed — `examples/big/limbs.oro windows`
+- compiler output changed — `examples/big/limbs.oro windows`
+- emitted text changed — `examples/big/popcount.oro browser`
+- compiler output changed — `examples/big/popcount.oro browser`
+- emitted text changed — `examples/big/popcount.oro go`
+- compiler output changed — `examples/big/popcount.oro go`
+- emitted text changed — `examples/big/popcount.oro java`
+- compiler output changed — `examples/big/popcount.oro java`
+- emitted text changed — `examples/big/popcount.oro windows`
+- compiler output changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/callbacks/csort.oro browser`
+- emitted text changed — `examples/callbacks/csort.oro go`
+- emitted text changed — `examples/callbacks/csort.oro java`
+- emitted text changed — `examples/callbacks/csort.oro windows`
+- emitted text changed — `examples/callbacks/prefix.oro go`
+- compiler output changed — `examples/callbacks/prefix.oro go`
+- emitted text changed — `examples/hash/crc32.oro go`
+- compiler output changed — `examples/hash/crc32.oro go`
+- emitted text changed — `examples/hash/crc32.oro java`
+- compiler output changed — `examples/hash/crc32.oro java`
+- emitted text changed — `examples/json/tokenize.oro browser`
+- emitted text changed — `examples/json/tokenize.oro go`
+- emitted text changed — `examples/json/tokenize.oro java`
+- emitted text changed — `examples/json/tree.oro browser`
+- compiler output changed — `examples/json/tree.oro browser`
+- emitted text changed — `examples/json/tree.oro go`
+- compiler output changed — `examples/json/tree.oro go`
+- emitted text changed — `examples/json/tree.oro java`
+- compiler output changed — `examples/json/tree.oro java`
+- emitted text changed — `examples/json/tree.oro windows`
+- now emits — `examples/kara/core.oro go`
+- emitted text changed — `examples/logic/horner.oro windows`
+- compiler output changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/logic/maximum.oro windows`
+- compiler output changed — `examples/logic/maximum.oro windows`
+- emitted text changed — `examples/logic/merge.oro browser`
+- compiler output changed — `examples/logic/merge.oro browser`
+- emitted text changed — `examples/logic/merge.oro go`
+- compiler output changed — `examples/logic/merge.oro go`
+- emitted text changed — `examples/logic/merge.oro java`
+- compiler output changed — `examples/logic/merge.oro java`
+- emitted text changed — `examples/logic/merge.oro windows`
+- emitted text changed — `examples/logic/sum.oro browser`
+- emitted text changed — `examples/logic/sum.oro go`
+- emitted text changed — `examples/logic/sum.oro java`
+- emitted text changed — `examples/logic/sum.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`

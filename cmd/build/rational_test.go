@@ -52,6 +52,7 @@ const rationalsWant = "5187377517640 514 15 -51360 -5188 781250 1"
 // comparison by cross products turns, and two rationals compared by their
 // numerators. Under -words the sum is refused, its integers leaving the word.
 func TestARationalOfAnySize(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	for _, target := range []string{"go", "js", "java", "windows"} {
 		if out, err := runOn(t, rationals, target); err != nil || out != rationalsWant {
 			t.Errorf("%s: %q, %v; want %q", target, out, err, rationalsWant)
@@ -110,6 +111,7 @@ func TestANumberIsReturnedOnItsGrid(t *testing.T) {
 // windows, and the word read back from either has the fact that placed it there.
 // Planted: the rung's operations and the read-back ⊤, and a − a mod v is refused.
 func TestTheRungsRemainderIsKnown(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	const src = `use io
 export fn main() {
     t = alloc(array { 100, 1, 5 })

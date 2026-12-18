@@ -1,0 +1,41 @@
+// A CLOSED LOOP IS RUN AFTER THE DECISION (ADR 0250, TestAClosedLoopIsRunAfterTheDecision): CRC-32's table, made by a loop over a
+// buffer from constants alone, is the program's constant data; a table a closed loop fills and then lends to a host that writes it
+// stays code, its storage the host's to write, and the constant 1 2 3 4 that c is, the same integers, is untouched.
+use io
+use os
+use go/crypto/subtle
+
+fn step(c ∈ 0..2^32-1) (0..2^32-1) { (c >> 1) ⊕ (0xEDB88320 & (0 - (c & 1))) }
+
+fn crc_table() (Array(0..2^32-1)) {
+    var t := array { 0 : _ ∈ 0..255 }
+    loop k = 0 {
+        k < 256 -> { t[k] := step(step(step(step(step(step(step(step(k)))))))); again(k + 1) }
+        else -> t
+    }
+}
+
+// four bytes, 1 2 3 4
+fn four() (Array(0..255)) {
+    var b := array { 0 : _ ∈ 0..3 }
+    loop i = 0 {
+        i < 4 -> { b[i] := i + 1; again(i + 1) }
+        else -> b
+    }
+}
+
+export fn main() {
+    n = len(os.Args())
+    t = crc_table()
+    ignore(io.print_int(t[n * 0 + 1]))
+    ignore(io.print_int(t[255 - n * 0]))
+    c = four()
+    var a := array { 0 : _ ∈ 0..3 }
+    loop i = 0 {
+        i < 4 -> { a[i] := i + 1; again(i + 1) }
+        else -> ()
+    }
+    ignore(subtle.ConstantTimeCopy(1, a, array { 9, 9, 9, 9 }))
+    ignore(io.print_int(a[0]))
+    ignore(io.print_int(c[n % 4]))
+}

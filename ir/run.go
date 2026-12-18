@@ -8,8 +8,8 @@ import (
 	"oroboros/emit"
 )
 
-// A CONCRETE INTERPRETER OF THE IR, for testing the analyses against
-// executions. Integers are ℤ (big.Int), never a word: a fact claims to
+// A CONCRETE INTERPRETER OF THE IR: the tests' oracle for the analyses, and the compiler's run of a closed loop after the decision
+// (closed.go). Integers are ℤ (big.Int), never a word: a fact claims to
 // contain the mathematical value (spec §5), so a value past int64 is a true
 // integer the fact must contain by an infinite end. It runs the fragment the
 // loop rules are about (arithmetic, comparisons, tables and buffers, `if`,
@@ -54,8 +54,25 @@ type interp struct {
 	off   error
 	asked map[V]int
 	// heap, when set, is where values with storage are (heaprun_test.go)
-	heap *heap
+	heap heapRun
 	tg   *emit.Target
+	// quiet records nothing: the compiler's run of a closed loop, for its results (closed.go)
+	quiet bool
+}
+
+// heapRun is a run with storage (heaprun_test.go): it runs the statements it models, and counts the run's regions, its calls'
+// together, saying when they pass the budget.
+type heapRun interface {
+	stmt(in *interp, s *Stmt) bool
+	tick() bool
+}
+
+// hcell is a value's storage in a run with storage: what it is, and what gave it back.
+type hcell struct {
+	id     int
+	what   string
+	freed  string // what emptied it, "" while it is full
+	static bool
 }
 
 var errUnsupported = fmt.Errorf("unsupported")
@@ -93,6 +110,9 @@ func runFunc(f *Func, args []cval) (map[V]*obs, error) {
 
 func (in *interp) bind(v V, x cval) {
 	in.env[v] = x
+	if in.quiet { // a run for its values alone (closed.go)
+		return
+	}
 	if in.versions { // a run's own values alone are asked
 		if in.facts != nil && in.off == nil {
 			switch {
@@ -132,10 +152,8 @@ func (in *interp) region(r *Region) exit {
 	}
 	// A RUN WITH STORAGE HAS ONE BUDGET, its calls' together: each call is an interpreter of its own, so a loop that calls (a print
 	// each turn, once the host's calls were modelled) had none, and one sample of the corpus ran 429 s (hostcalls-2026-12-17)
-	if in.heap != nil {
-		if in.heap.steps++; in.heap.steps > 2000000 {
-			panic(fmt.Errorf("step budget"))
-		}
+	if in.heap != nil && in.heap.tick() {
+		panic(fmt.Errorf("step budget"))
 	}
 	for _, pi := range r.Pis {
 		in.bind(pi.V, in.env[pi.Of])
@@ -550,4 +568,18 @@ func runResult(f *Func, args []cval) (cval, error) {
 		}
 	}()
 	return out, err
+}
+
+// member reports x ∈ γ(a).
+func member(x *big.Int, a iv) bool {
+	if a.bot {
+		return false
+	}
+	if !a.nlo && x.Cmp(a.lo.big()) < 0 {
+		return false
+	}
+	if !a.phi && x.Cmp(a.hi.big()) > 0 {
+		return false
+	}
+	return true
 }

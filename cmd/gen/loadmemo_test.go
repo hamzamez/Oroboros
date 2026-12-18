@@ -52,20 +52,35 @@ func TestTheLoadMemoChangesNoEmission(t *testing.T) {
 	emit.ForgetLoads()
 	emit.WitnessLoads = true
 	defer func() { emit.WitnessLoads = false; emit.ForgetLoads() }()
+	// ALONE is each program compiled from a load of its own (emit.LoadAlone), as before the memo; the memo's compiles, in a batch
+	// sharing each load, must emit the same, byte for byte. Read from the compiler, never from the baseline, which an accept writes
+	// only after the compiler's tests pass: a change of emission in the sample would otherwise never be accepted.
+	alone := map[job][]byte{}
+	compile := func(j job, dir string) ([]byte, error) {
+		out := filepath.Join(dir, filepath.Base(j.want)) // the sweep's name: Java's class is the file's
+		if err := run("../../targets", "../../"+j.src, j.target, out, "", "../../lib", j.checked, ""); err != nil {
+			return nil, err
+		}
+		return os.ReadFile(out)
+	}
+	emit.LoadAlone = true
+	for _, j := range jobs {
+		got, err := compile(j, t.TempDir())
+		if err != nil {
+			t.Fatalf("%s on %s alone: %v", j.src, j.target, err)
+		}
+		alone[j] = got
+	}
+	emit.LoadAlone = false
 	differ := func(jobs []job) (bad []string) {
 		dir := t.TempDir()
 		for _, j := range jobs {
-			want, err := os.ReadFile(j.want)
+			got, err := compile(j, dir)
 			if err != nil {
-				t.Fatal(err)
-			}
-			out := filepath.Join(dir, filepath.Base(j.want)) // the sweep's name: Java's class is the file's
-			if err := run("../../targets", "../../"+j.src, j.target, out, "", "../../lib", j.checked, ""); err != nil {
 				bad = append(bad, j.src+" on "+j.target+": "+err.Error())
 				continue
 			}
-			got, _ := os.ReadFile(out)
-			if string(got) != string(want) {
+			if string(got) != string(alone[j]) {
 				bad = append(bad, j.src+" on "+j.target)
 			}
 		}
@@ -86,6 +101,16 @@ func TestTheLoadMemoChangesNoEmission(t *testing.T) {
 	emit.PlantOverlayWritesTheLoad = false
 	if written, _ := emit.WrittenLoads(); len(written) == 0 {
 		t.Error("with the overlay writing the load, some load's declarations should change, so the witness can fail")
+	}
+	// a declaration's signature shared with the load: fnv's ReadFile on the JVM, its result.Result given its tag and slots in place
+	emit.ForgetLoads()
+	emit.PlantCopySharesSigs = true
+	if err := run("../../targets", "../../examples/hash/fnv.oro", "java", filepath.Join(t.TempDir(), "Fnv.java"), "", "../../lib", false, ""); err != nil {
+		t.Fatal(err)
+	}
+	emit.PlantCopySharesSigs = false
+	if written, _ := emit.WrittenLoads(); len(written) == 0 {
+		t.Error("with the signatures shared, a compile giving a variant its tag and slots should write the load, so the witness can fail")
 	}
 	emit.ForgetLoads()
 	emit.PlantCopyLosesAliases = true

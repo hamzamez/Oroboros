@@ -271,20 +271,18 @@ then small. On entry, `s` is 0 and `odds(0)` is 0. One turn adds `2 * k + 1`, wh
 makes it `n * n`.
 
 Three texts say the same thing in three ways: the `spec` says what is meant, the loop says how it is
-computed, and the lemma says what it comes to. They are checked against each other once. The Go that
-is left is the loop:
+computed, and the lemma says what it comes to. They are checked against each other once. Both calls
+here are known while compiling, so the loop is run there, as chapter 13's loops over known values are,
+and the Go that is left is the two answers:
 
 <!-- gen go docs/book/code/induction/odds.oro -->
 ```go
-note: induction-main: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: induction-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
-    for ; ; v3 = (v3 + 1) {
-        if (v3 >= 3) {
-            break
-        }
-        v4 = ((v4 + (2 * v3)) + 1)
-        continue
-    }
+    v3 := (strconv.Itoa(9))
+    fmt.Println(v3)
+    v9 := (strconv.Itoa(1000000))
+    fmt.Println(v9)
 ```
 
 ### When an equation defines nothing

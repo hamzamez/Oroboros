@@ -6,9 +6,7 @@ import "fmt"
 import "slices"
 import "strconv"
 
-var oroGentbl311f1f779b764a8b___byte = []byte{3, 1, 4, 1, 5, 8, 2, 6}
 var oroGentbl311f1f779b764a8b___int = []int{3, 1, 4, 1, 5, 8, 2, 6}
-var oroGentbl911ffed8f0b744f2___byte = []byte{3, 1, 4, 1, 5, 9, 2, 6}
 var oroGentbl911ffed8f0b744f2___int = []int{3, 1, 4, 1, 5, 9, 2, 6}
 
 func GenMain() int {
@@ -43,28 +41,14 @@ func GenMain() int {
 	fmt.Println(v24)
 	v29 := (strconv.Itoa(v23))
 	fmt.Println(v29)
-	var v34 int = 0
-	for ; ; v34 = (v34 + 1) {
-		var v37 bool
-		if (v34 < 8) {
-			v39 := oroGentbl911ffed8f0b744f2___byte
-			v41 := oroGentbl311f1f779b764a8b___byte
-			v37 = (int(v39[v34]) == int(v41[v34]))
-		} else {
-			v37 = false
-		}
-		if v37 {
-			continue
-		}
-		break
-	}
-	var v51 int
-	if (v34 < 8) {
-		v51 = (v34 + 1)
+	v35 := (5 < 8)
+	var v36 int
+	if v35 {
+		v36 = 6
 	} else {
-		v51 = v34
+		v36 = 5
 	}
-	fmt.Println((strconv.Itoa(v51)))
-	return v51
+	fmt.Println((strconv.Itoa(v36)))
+	return v36
 }
 

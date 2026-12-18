@@ -15,6 +15,7 @@ import (
 // born full, so the reused region keeps the last table's element, and the sum
 // is wrong.
 func TestAZeroFillIsKeptWhereItIsRead(t *testing.T) {
+	loopsAsCode(t) // its loops over constants are the witness's subject, so code (ADR 0250)
 	const src = "use win/print\n" +
 		"export fn main() {\n" +
 		"    print.print_int(loop k = 0, t = { var a := array { 0 : _ ∈ 0..9 }; a }, s = 0 {\n" +

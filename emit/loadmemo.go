@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -91,6 +92,9 @@ func LoadTarget(path string) (*Target, error) {
 
 // memoLoad is load's target under what, reading the files under roots: loaded once while the key holds, each caller given a copy.
 func memoLoad(what string, roots []string, load func() (*Target, error)) (*Target, error) {
+	if LoadAlone {
+		return load()
+	}
 	loads.Add(1)
 	key := loadKey(what, roots)
 	loadMemo.Lock()
@@ -164,7 +168,10 @@ func loadKey(what string, roots []string) string {
 
 // copied is a compile's own target over the load (overlay.go): the declarations a fresh layer over the frozen load; every other
 // map cloned, its slices clipped and its maps cloned, so a write or an append is the copy's; every slice clipped, so an append
-// reallocates; pointers, terms and strings shared, which nothing writes after a load (TestAVersionIsOneValueOfItsTargetWhichIsFreed;
+// reallocates; pointers, terms and strings shared, which nothing writes after a load, but a declaration's signature, which a
+// compile does write (core's reduce gives a variant crossing a boundary its tag and slots, `ReadFile`'s result.Result, and
+// qualifies a parameter's set, windows' `winnt.HANDLE`), so each form of Defs is the copy's, and its Sig and the Sig's slices
+// copies (TestAVersionIsOneValueOfItsTargetWhichIsFreed;
 // cmd/gen's TestTheLoadMemoChangesNoEmission compares every field of the load before and after a corpus of compiles); the cache the
 // copy's own, empty. The deep copy it replaces took 14 ms of Go's 20, most of it the 2,780 declarations.
 func (tg *Target) copied() *Target {
@@ -180,6 +187,21 @@ func (tg *Target) copied() *Target {
 		}
 	}
 	c.forkPrims(tg)
+	if !PlantCopySharesSigs {
+		for m, fs := range c.Defs {
+			own := make([]core.Form, len(fs))
+			copy(own, fs)
+			for i := range own {
+				if own[i].Sig != nil { // its slices too: a compile qualifies a parameter's set in place (core's resolveSetAliases)
+					s := *own[i].Sig
+					s.Params, s.Results, s.Whole, s.Tags = slices.Clone(s.Params), slices.Clone(s.Results), slices.Clone(s.Whole),
+						slices.Clone(s.Tags)
+					own[i].Sig = &s
+				}
+			}
+			c.Defs[m] = own
+		}
+	}
 	if PlantCopyLosesAliases {
 		c.Aliases = nil
 	}
@@ -193,6 +215,14 @@ var primsType = reflect.TypeOf(Overlay[Prim]{})
 var PlantCopyLosesAliases bool
 
 var syncMapType = reflect.TypeOf(sync.Map{})
+
+// LoadAlone makes each load for its caller alone, as before the memo: no memo and no copy. cmd/gen's
+// TestTheLoadMemoChangesNoEmission compiles each program so, the emission every memoized compile must equal.
+var LoadAlone bool
+
+// PlantCopySharesSigs shares each declaration's signature with the load, as before: the first compile in a process to give a
+// variant at a boundary its tag and slots writes the shared load (cmd/gen's TestTheLoadMemoChangesNoEmission).
+var PlantCopySharesSigs bool
 
 // twoLevels is v with a map cloned, its values' maps cloned and slices clipped, and a slice clipped: a write into the copy's map,
 // or into a map it holds, and an append anywhere, are the copy's.

@@ -17,7 +17,7 @@ import (
 // bounded increments into a buffer — concludes a fact about every iteration.
 // Local soundness tables cannot check that; an execution can. Every value a
 // run defines, and every cell of every buffer when it is defined, must lie in
-// its fact (interp_test.go).
+// its fact (run.go).
 
 // TestTreeRunIsContained: tree.oro's run, the function whose walk needed
 // Theorem 3 on two buffers and the repeated refinement, run on its own input.

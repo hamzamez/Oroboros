@@ -10,7 +10,7 @@ import (
 
 // THE WORD SELECTION KEEPS EVERY ANSWER (ADR 0033, ir/words.go). The
 // interpreter runs a language operation in ℤ and a u64 primitive by the
-// residue map (interp_test.go), so the selected function must return what the
+// residue map (run.go), so the selected function must return what the
 // unselected one returns on every input: a conversion that is not the identity
 // on the values that occur, or an order or a division computed in a
 // realization that does not hold both operands, gives a different answer.

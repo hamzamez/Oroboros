@@ -131,6 +131,9 @@ func compiledAt(t testing.TB, target, path string, flags ...string) (*compiledPr
 	cmd.Dir = ".."
 	// the test's planted faults are the compiler's: a fault a test sets in this process is set in the one it runs
 	cmd.Env = append(os.Environ(), "ORO_IRA_DIR="+da, "ORO_IRB_DIR="+db, "ORO_IRC_DIR="+dc, "ORO_PLANTS="+core.ActivePlants())
+	if !ClosedLoopsRun { // a test's loops over constants kept as code, in the compiler it runs too (ADR 0250)
+		cmd.Env = append(cmd.Env, "ORO_CLOSED_LOOPS=0")
+	}
 	out, genErr := cmd.CombinedOutput()
 	var refused error
 	if genErr != nil {

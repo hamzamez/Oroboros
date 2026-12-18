@@ -5,12 +5,16 @@ import (
 	"testing"
 
 	"oroboros/eval"
+	"oroboros/ir"
 )
 
 // A LOOP WHOSE STATE STAYS STATIC IS RUN, ITS RUN ITS PROOF (ADR 0217): sum(array { 1, 2, 3 }) compiles to no loop and is
 // counted one loop proven to end; a static loop longer than the fuel is staged as code, as before; a static loop's invariant false
 // at a state its run reaches is refused. THE PLANTED FAULT stages every loop: the sum is a loop again, which the count shows.
 func TestALoopWhoseStateStaysStaticIsRun(t *testing.T) {
+	// the evaluator's run alone: a loop it leaves is code, not the IR's closed run (ADR 0250)
+	ir.ClosedLoopsRun = false
+	defer func() { ir.ClosedLoopsRun = true }()
 	loops := func(src string) (string, error) {
 		var notes []string
 		units, err := compileWith("go", src, "", "s", false, func(s string) { notes = append(notes, s) })

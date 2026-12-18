@@ -22,20 +22,6 @@ import (
 // wrapped one. The check is exhaustive over every interval inside [−6, 6],
 // closed and half-open, at the int64 boundaries, and random elsewhere.
 
-// member reports x ∈ γ(a).
-func member(x *big.Int, a iv) bool {
-	if a.bot {
-		return false
-	}
-	if !a.nlo && x.Cmp(a.lo.big()) < 0 {
-		return false
-	}
-	if !a.phi && x.Cmp(a.hi.big()) > 0 {
-		return false
-	}
-	return true
-}
-
 // samples are concrete members of a: its ends, a few inside, 0 and ±1 when
 // they are members, and far values on an infinite side (past every end, 2¹³⁰).
 func samples(a iv) []*big.Int {

@@ -30,6 +30,9 @@ func called(us []eval.Unit, def string) map[string]bool {
 // with it off: the check had run none of eval's own tests (assessment-2026-12-07's follow-up), and this one still read the names
 // of before ADR 0214.
 func TestOneShapeIsOneFunction(t *testing.T) {
+	// blocks.oro's widen over constants is the shape, so it stays code (ADR 0250's run off)
+	ir.ClosedLoopsRun = false
+	defer func() { ir.ClosedLoopsRun = true }()
 	was := eval.Factor
 	eval.Factor = false
 	defer func() { eval.Factor = was }()
@@ -225,6 +228,7 @@ func TestATableOfConstantsIsStaticData(t *testing.T) {
 // module constants reaching `parse` through `report`; kept inside each block, `parse` was four functions and the tree 1.18× the old
 // compiler's on windows where it was 1.10. Lifted, `run`'s four are two (and `measure`'s, which takes its document, one).
 func TestATableReadIsLiftedLikeAConstant(t *testing.T) {
+	everyLoopCode(t) // tree's four documents are closed, and the rule is of a parse that is code
 	n := func() int {
 		us, err := compileWith("windows", "../examples/json/tree.oro", "", "a", false, nil)
 		if err != nil {
@@ -248,11 +252,13 @@ func TestATableReadIsLiftedLikeAConstant(t *testing.T) {
 	}
 }
 
-// everyLoopCode stages every loop as code for the test (ADR 0217's fuel 0): a witness whose program's loops read only literals,
-// and whose subject is what the decision does with such a loop, would otherwise see it run by staging.
+// everyLoopCode stages every loop as code for the test (ADR 0217's fuel 0) and leaves it so after the decision (ADR 0250's run
+// off): a witness whose program's loops read only literals, and whose subject is what the decision does with such a loop, would
+// otherwise see it run by staging or by the IR's interpreter.
 func everyLoopCode(t *testing.T) {
 	t.Helper()
 	was := eval.StaticLoopFuel
 	eval.StaticLoopFuel = 0
-	t.Cleanup(func() { eval.StaticLoopFuel = was })
+	ir.ClosedLoopsRun = false
+	t.Cleanup(func() { eval.StaticLoopFuel = was; ir.ClosedLoopsRun = true })
 }

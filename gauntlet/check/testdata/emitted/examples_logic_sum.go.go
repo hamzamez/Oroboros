@@ -5,21 +5,10 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl7310a82cbddcd863___byte = []byte{71, 100, 58, 93}
-
 func GenMain() int {
-	var v3 int = 0
-	var v4 int = 0
-	for ; ; v3 = (v3 + 1) {
-		if (v3 >= 4) {
-			break
-		}
-		v13 := oroGentbl7310a82cbddcd863___byte
-		v4 = (v4 + int(v13[v3]))
-		continue
-	}
-	fmt.Println((strconv.Itoa(v4)))
-	return v4
+	v3 := (strconv.Itoa(322))
+	fmt.Println(v3)
+	return 322
 }
 
 func GenMark(v0 []byte) int {

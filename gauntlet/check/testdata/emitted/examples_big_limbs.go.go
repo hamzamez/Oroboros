@@ -2,43 +2,32 @@
 
 package gauntlet
 
+var oroGentbl89cef1813c0ba724___uint32 = []uint32{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}
+
 func GenLimb(v0 int) int {
-	v2 := make([]uint32, 64)
-	var v6 int = 0
-	var v7 int = 1
-	v8 := v2
-	for ; ; v6 = (v6 + 1) {
-		if (v6 >= 64) {
+	v4 := oroGentbl89cef1813c0ba724___uint32
+	v7 := v4
+	var v8 int = 2
+	for ; ; v8 = (v8 + 1) {
+		if (v8 > 200) {
 			break
 		}
-		v8[v6] = uint32((v7 & 16777215))
-		v7 = (v7 >> 24)
-		continue
-	}
-	v23 := v8
-	var v24 int = 2
-	sp23 := make([]uint32, 64)
-	for ; ; v24 = (v24 + 1) {
-		if (v24 > 200) {
-			break
-		}
-		clear(sp23)
-		v30 := sp23
-		var v34 int = 0
-		var v35 int = 0
-		v36 := v30
-		for ; ; v34 = (v34 + 1) {
-			if (v34 >= 64) {
+		v14 := make([]uint32, 64)
+		var v18 int = 0
+		var v19 int = 0
+		v20 := v14
+		for ; ; v18 = (v18 + 1) {
+			if (v18 >= 64) {
 				break
 			}
-			v43 := ((int(v23[v34]) * v24) + v35)
-			v36[v34] = uint32((v43 & 16777215))
-			v35 = (v43 >> 24)
+			v27 := ((int(v7[v18]) * v8) + v19)
+			v20[v18] = uint32((v27 & 16777215))
+			v19 = (v27 >> 24)
 			continue
 		}
-		v23, sp23 = v36, v23
+		v7 = v20
 		continue
 	}
-	return int(v23[v0])
+	return int(v7[v0])
 }
 

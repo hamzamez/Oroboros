@@ -2,7 +2,6 @@
 
 target triple = "x86_64-pc-windows-msvc"
 
-@orotbl911ffed8f0b744f2_i8 = private unnamed_addr constant { i64, [8 x i8] } { i64 8, [8 x i8] [i8 3, i8 1, i8 4, i8 1, i8 5, i8 9, i8 2, i8 6] }, align 8
 @orotblf1762ea766a0d3c6_i8 = private unnamed_addr constant { i64, [20 x i8] } { i64 20, [20 x i8] [i8 45, i8 57, i8 50, i8 50, i8 51, i8 51, i8 55, i8 50, i8 48, i8 51, i8 54, i8 56, i8 53, i8 52, i8 55, i8 55, i8 53, i8 56, i8 48, i8 56] }, align 8
 declare dllimport i32 @HeapFree(ptr, i32, ptr)
 declare dllimport i32 @WriteFile(ptr, ptr, i32, ptr, ptr)
@@ -14,13 +13,12 @@ declare void @llvm.trap()
 
 define i64 @gen_main() #0 {
 entry:
-  %v1 = call i64 @"max~34cfdffaaf"(ptr @orotbl911ffed8f0b744f2_i8)
-  %v2 = call ptr @"lang.render~71761c0c3f"(i64 %v1)
-  %v4 = call ptr @"lang.cat~890ed12ce7"(ptr %v2)
-  %v5 = getelementptr i8, ptr %v4, i64 0
-  %v6 = load i64, ptr %v5
-  %v7 = call i64 @"win/print.write~b5cbc869e5"(ptr %v5, ptr %v4)
-  ret i64 %v1
+  %v3 = call ptr @"lang.render~daaa48af32"()
+  %v5 = call ptr @"lang.cat~890ed12ce7"(ptr %v3)
+  %v6 = getelementptr i8, ptr %v5, i64 0
+  %v7 = load i64, ptr %v6
+  %v8 = call i64 @"win/print.write~b5cbc869e5"(ptr %v6, ptr %v5)
+  ret i64 9
 }
 
 define internal ptr @"lang.allocate_raw~4d2a1ad9fb"(i64 range(i64 0, 140737488355320) %v0) #0 {
@@ -1428,7 +1426,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~71761c0c3f"(i64 range(i64 1, 10) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~daaa48af32"() #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1442,9 +1440,9 @@ entry:
   %.s40 = alloca i1
   %.s50 = alloca ptr
   %.s69 = alloca i64
-  %v2 = icmp sge i64 %v0, -9223372036854775808
-  %v4 = icmp samesign sle i64 %v0, 9223372036854775807
-  %v6 = icmp slt i64 %v0, -9223372036854775807
+  %v2 = icmp sge i64 9, -9223372036854775808
+  %v4 = icmp samesign sle i64 9, 9223372036854775807
+  %v6 = icmp slt i64 9, -9223372036854775807
   br i1 %v6, label %.then4, label %.else5
 .then4:
   %v12 = call ptr @"lang.ascii_of~43d03a1208"(ptr @orotblf1762ea766a0d3c6_i8)
@@ -1475,14 +1473,14 @@ entry:
   br label %.head10
 .exit11:
   %v19 = load ptr, ptr %.s17
-  %v31 = icmp samesign slt i64 %v0, 0
+  %v31 = icmp samesign slt i64 9, 0
   br i1 %v31, label %.then23, label %.else24
 .then23:
-  %v35 = sub nsw i64 0, %v0
+  %v35 = sub nsw i64 0, 9
   store i64 %v35, ptr %.s27
   br label %.join25
 .else24:
-  store i64 %v0, ptr %.s27
+  store i64 9, ptr %.s27
   br label %.join25
 .join25:
   %v32 = load i64, ptr %.s27
@@ -1500,7 +1498,7 @@ entry:
   %v47 = icmp samesign sgt i64 %v41, 18
   br i1 %v47, label %.then36, label %.else37
 .then36:
-  %v51 = icmp samesign slt i64 %v0, 0
+  %v51 = icmp samesign slt i64 9, 0
   store i1 %v51, ptr %.s40
   br label %.join38
 .else37:
@@ -1561,55 +1559,6 @@ entry:
 .join6:
   %v7 = load ptr, ptr %.s8
   ret ptr %v7
-}
-
-define internal range(i64 1, 10) i64 @"max~34cfdffaaf"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s6 = alloca i64
-  %.s7 = alloca i64
-  %.s22 = alloca i64
-  %.s23 = alloca i64
-  %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e2 = getelementptr inbounds i8, ptr %.d1, i64 0
-  %.b3 = load i8, ptr %.e2
-  %v2 = zext i8 %.b3 to i64
-  store i64 1, ptr %.s6
-  store i64 %v2, ptr %.s7
-  br label %.head4
-.head4:
-  %v5 = load i64, ptr %.s6
-  %v6 = load i64, ptr %.s7
-  %v8 = icmp samesign slt i64 %v5, 8
-  br i1 %v8, label %.then9, label %.else10
-.then9:
-  %v11 = add nuw nsw i64 %v5, 1
-  %.d12 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e13 = getelementptr inbounds i8, ptr %.d12, i64 %v5
-  %.b14 = load i8, ptr %.e13
-  %v12 = zext i8 %.b14 to i64
-  %v13 = icmp samesign sgt i64 %v12, %v6
-  br i1 %v13, label %.then16, label %.else17
-.then16:
-  %.d19 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e20 = getelementptr inbounds i8, ptr %.d19, i64 %v5
-  %.b21 = load i8, ptr %.e20
-  %v17 = zext i8 %.b21 to i64
-  store i64 %v17, ptr %.s22
-  br label %.join18
-.else17:
-  store i64 %v6, ptr %.s22
-  br label %.join18
-.join18:
-  %v14 = load i64, ptr %.s22
-  store i64 %v11, ptr %.s6
-  store i64 %v14, ptr %.s7
-  br label %.head4
-.else10:
-  store i64 %v6, ptr %.s23
-  br label %.exit5
-.exit5:
-  %v4 = load i64, ptr %.s23
-  ret i64 %v4
 }
 
 define internal i64 @"win/print.write~b5cbc869e5"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {

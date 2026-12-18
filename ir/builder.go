@@ -291,6 +291,10 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 // operation computed, and decide no verdict (ADR 0210).
 func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(Note), plan emit.BigPlan, leg *Legality) (*Func, *Legality, error) {
 	var err error
+	// A CLOSED LOOP IS RUN (ADR 0250), its legality taken: what follows reads the facts of what it left
+	if !checked && RunClosed(tg, f) > 0 {
+		leg = Decide(tg, f, checked)
+	}
 	if plan.Holds() {
 		// THE RUNG'S INPUT, decided and not yet selected, a file of its own (ir's tests of the selection, ADR 0038)
 		if d := os.Getenv("ORO_IRB_DIR"); d != "" {
@@ -305,6 +309,9 @@ func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(
 	leg, err = afterRung(tg, f, f.Name, sig, checked, leg, note)
 	if err != nil {
 		return nil, nil, err
+	}
+	for _, n := range f.ranNodes { // a loop a closed run ran, its run its proof (ADR 0250, 0217 item 5)
+		leg.Ran(n)
 	}
 	return f, leg, nil
 }

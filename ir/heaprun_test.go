@@ -21,12 +21,7 @@ type heap struct {
 	funcs map[string]*Func // the program's functions, each run by its body (runOwnedIn)
 }
 
-type hcell struct {
-	id     int
-	what   string
-	freed  string // what emptied it, "" while it is full
-	static bool
-}
+func (h *heap) tick() bool { h.steps++; return h.steps > 2000000 }
 
 // hostCallsUnmodelled ends a run at a C host function's call, as before the model (TestARunWithStorageReachesItsHostsCalls).
 var hostCallsUnmodelled bool

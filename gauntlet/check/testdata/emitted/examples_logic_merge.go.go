@@ -5,114 +5,24 @@ package gauntlet
 import "fmt"
 import "strconv"
 
-var oroGentbl17b4253eecaebccd___byte = []byte{10, 21, 31}
-var oroGentbl31e966dc63b80795___byte = []byte{1, 4, 9}
-var oroGentbld5ffa43fd64b09b3___byte = []byte{2, 3, 10, 11}
-var oroGentble698b87fb0382aff___byte = []byte{11, 2}
+var oroGentbl281ca558946ab237___byte = []byte{10, 21, 31, 11, 2}
+var oroGentbl8323584ce0d308fb___byte = []byte{1, 2, 3, 4, 9, 10, 11}
 
 func GenMain() {
-	v1 := make([]byte, 7)
+	v3 := oroGentbl8323584ce0d308fb___byte
 	var v5 int = 0
-	var v6 int = 0
-	v7 := v1
-	for {
-		var v18 bool
-		if (v5 < 3) {
-			var v22 bool
-			if (v6 < 4) {
-				v24 := oroGentbl31e966dc63b80795___byte
-				v26 := oroGentbld5ffa43fd64b09b3___byte
-				v22 = (int(v24[v5]) <= int(v26[v6]))
-			} else {
-				v22 = false
-			}
-			v18 = v22
-		} else {
-			v18 = false
-		}
-		if v18 {
-			v38 := oroGentbl31e966dc63b80795___byte
-			v7[(v5 + v6)] = byte(int(v38[v5]))
-			v5 = (v5 + 1)
-			continue
-		}
-		if ((v5 < 3) && (v6 < 4)) {
-			v55 := oroGentbld5ffa43fd64b09b3___byte
-			v7[(v5 + v6)] = byte(int(v55[v6]))
-			v6 = (v6 + 1)
-			continue
-		}
-		if (v5 < 3) {
-			v64 := oroGentbl31e966dc63b80795___byte
-			v7[(v5 + v6)] = byte(int(v64[v5]))
-			v5 = (v5 + 1)
-			continue
-		}
-		if (v6 < 4) {
-			v74 := oroGentbld5ffa43fd64b09b3___byte
-			v7[(v5 + v6)] = byte(int(v74[v6]))
-			v6 = (v6 + 1)
+	for ; ; v5 = (v5 + 1) {
+		if (v5 < len(v3)) {
+			fmt.Println((strconv.Itoa(int(v3[v5]))))
 			continue
 		}
 		break
 	}
-	var v82 int = 0
-	for ; ; v82 = (v82 + 1) {
-		if (v82 < len(v7)) {
-			fmt.Println((strconv.Itoa(int(v7[v82]))))
-			continue
-		}
-		break
-	}
-	v96 := make([]byte, 5)
-	var v100 int = 0
-	var v101 int = 0
-	v102 := v96
-	for {
-		var v113 bool
-		if (v100 < 3) {
-			var v117 bool
-			if (v101 < 2) {
-				v119 := oroGentbl17b4253eecaebccd___byte
-				v121 := oroGentble698b87fb0382aff___byte
-				v117 = ((int(v119[v100]) % 10) <= (int(v121[v101]) % 10))
-			} else {
-				v117 = false
-			}
-			v113 = v117
-		} else {
-			v113 = false
-		}
-		if v113 {
-			v137 := oroGentbl17b4253eecaebccd___byte
-			v102[(v100 + v101)] = byte(int(v137[v100]))
-			v100 = (v100 + 1)
-			continue
-		}
-		if ((v100 < 3) && (v101 < 2)) {
-			v154 := oroGentble698b87fb0382aff___byte
-			v102[(v100 + v101)] = byte(int(v154[v101]))
-			v101 = (v101 + 1)
-			continue
-		}
-		if (v100 < 3) {
-			v163 := oroGentbl17b4253eecaebccd___byte
-			v102[(v100 + v101)] = byte(int(v163[v100]))
-			v100 = (v100 + 1)
-			continue
-		}
-		if (v101 < 2) {
-			v173 := oroGentble698b87fb0382aff___byte
-			v102[(v100 + v101)] = byte(int(v173[v101]))
-			v101 = (v101 + 1)
-			continue
-		}
-		break
-	}
-	var v181 int = 0
-	for ; ; v181 = (v181 + 1) {
-		if (v181 < len(v102)) {
-			fmt.Println((strconv.Itoa(int(v102[v181]))))
+	v21 := oroGentbl281ca558946ab237___byte
+	var v23 int = 0
+	for ; ; v23 = (v23 + 1) {
+		if (v23 < len(v21)) {
+			fmt.Println((strconv.Itoa(int(v21[v23]))))
 			continue
 		}
 		break

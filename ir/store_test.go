@@ -97,8 +97,10 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// numTables neither: no instance of the numerals' theory or of a realization holds a table of numerals
 	// fusedMasks neither: Fuse's memory of the masks it wrote, read by a later Fuse of the same function, and an instance is stored
 	// finished, inlined after a program's own fusions
-	if n := reflect.TypeOf(Func{}).NumField(); n != 28 {
-		t.Errorf("Func has %d fields where the store was written for 28: store the new one (store.go) or say why not", n)
+	// ranNodes neither: the loops a closed run ran, counted at the end of the same function's represent, and an instance's loops
+	// come from a term and are never counted (ADR 0250)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 29 {
+		t.Errorf("Func has %d fields where the store was written for 29: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

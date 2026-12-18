@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/planted"
 )
@@ -130,5 +131,56 @@ func TestAFalseAtSaysOnlyWhatTheRefusalNames(t *testing.T) {
 	ir.PlantFalseAtUnprojected = false
 	if !strings.Contains(got, "w = ") {
 		t.Errorf("under PlantFalseAtUnprojected the library's w should be said, so the witness can fail, got %q", got)
+	}
+}
+
+// A TABLE BY A RULE IS ITS GRAPH WHERE IT IS READ AT A RUN-TIME INDEX (eval.ruleGraph, jsongrammar-2026-12-17): a concatenation
+// of constant tables by a rule, read at an unknown i, is one table of constants, one load; read as its rule, it was a search
+// over the concatenation's structure. A rule whose value needs the run's values is still its rule. PlantRuleReadAsRule reads
+// every rule as its rule.
+func TestATableByARuleIsItsGraph(t *testing.T) {
+	const src = "fn cat(a, b) { array { if k < len(a) { a[k] } else { b[k - len(a)] } : k ∈ 0..len(a) + len(b) - 1 } }\n" +
+		"t = cat(cat(array { 5, 6 }, array { 7 }), array { 8, 9 })\n" +
+		"export fn f(i ∈ 0..4) (Int) { t[i] }\n" +
+		"export fn g(i ∈ 0..4, x ∈ 0..9) (Int) { array { k + x : k ∈ 0..4 }[i] }\n" +
+		"export fn h(i ∈ 0..9) (Int) { array { k * k : k ∈ 0..9 }[i] }\n"
+	code, err := genGo(t, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fn := func(name string) string {
+		i := strings.Index(code, "func "+name)
+		if i < 0 {
+			t.Fatalf("no %s in\n%s", name, code)
+		}
+		body := code[i:]
+		if j := strings.Index(body[1:], "\nfunc "); j >= 0 {
+			body = body[:j+1]
+		}
+		return body
+	}
+	if f := fn("GenF"); strings.Contains(f, "if (v0 <") || strings.Count(f, "[v0]") != 1 {
+		t.Errorf("want the concatenation read as one table at i:\n%s", f)
+	}
+	if g := fn("GenG"); !strings.Contains(g, "+") {
+		t.Errorf("a rule of the run's x is its rule, k + x at i:\n%s", g)
+	}
+	if h := fn("GenH"); strings.Contains(h, "[v0]") || !strings.Contains(h, "*") {
+		t.Errorf("a rule of arithmetic alone is computed at i, i * i, as chapter 14's fused table:\n%s", h)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantRuleReadAsRule = true
+	code, err = genGo(t, src)
+	eval.PlantRuleReadAsRule = false
+	if err != nil || !strings.Contains(code, "if (v0 <") {
+		t.Errorf("read as its rule, the concatenation should be a search on i, so the witness can fail: %v\n%s", err, code)
+	}
+	eval.PlantRuleGraphAlways = true
+	code, err = genGo(t, src)
+	eval.PlantRuleGraphAlways = false
+	if h := code[strings.Index(code, "func GenH"):]; err != nil || !strings.Contains(h, "[v0]") {
+		t.Errorf("with every rule a graph, the squares should be loaded, so the witness can fail: %v\n%s", err, h)
 	}
 }

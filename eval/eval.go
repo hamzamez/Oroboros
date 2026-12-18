@@ -1186,6 +1186,73 @@ func staticInts(g graph, shape Val, c int) ([]int64, bool) {
 	return xs, true
 }
 
+// A TABLE BY A RULE IS ITS GRAPH WHERE IT IS READ AT A RUN-TIME INDEX (jsongrammar-2026-12-17): a table is a function on
+// [0, n), and where n is known and the rule's value at each k is a constant, the function is its graph {(k, f(k))}, read as a
+// table of constants is, one load. Applied to the run's index instead, the rule is staged over an unknown k: `cat(a, b)`'s
+// `if k < len(a)` became a search over the concatenation, 2.5 times a parsing machine's run and 6.5 s of its compile in the
+// prover. Only where the rule chooses or loops (controls): arithmetic alone is computed at i. Tried at each k under a snapshot,
+// and given up, its code undone, where a value is not static, code other than obligations was written, or n is past
+// ruleGraphMost; one value at every k is that value. PlantRuleReadAsRule reads every rule as its rule.
+func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
+	nl, isLit := t.n.(lit)
+	if !isLit || nl.t.Kind != core.KInt || nl.t.Int <= 0 || nl.t.Int > ruleGraphMost {
+		return graph{}, nil, false
+	}
+	start := e.snap()
+	vs := make([]Val, nl.t.Int)
+	same := true
+	for k := range vs {
+		v := e.apply(t.f, []Val{integer(int64(k))})
+		// what is written may be obligations alone, an inner table's index at a known k, owed as a read at k owes them
+		obligations := true
+		for _, st := range e.cur.Stmts[start.stmts:] {
+			obligations = obligations && st.Op == ir.ORequire
+		}
+		if !static(v) || !obligations {
+			e.undo(start)
+			return graph{}, nil, false
+		}
+		vs[k] = v
+		same = same && (k == 0 || sameValue(vs[0], v))
+	}
+	if same {
+		return graph{}, vs[0], true
+	}
+	return graph{vs}, nil, true
+}
+
+// controls says a rule's body chooses or loops: applied at an unknown k it would be staged as control, a search over its arms,
+// where its graph is one load. A body of arithmetic alone is computed at i, as chapter 14 has a fused table: `array { k * k : k }`
+// read at i is i * i, which a load of squares would not beat. A rule given by a definition's name keeps its rule.
+func controls(f Val) bool {
+	c, ok := f.(clo)
+	if !ok {
+		return false
+	}
+	if PlantRuleGraphAlways {
+		return true
+	}
+	found := false
+	walkExp(c.lam.Body, 0, func(x Exp, _ int) bool {
+		switch x.(type) {
+		case If, Loop:
+			found = true
+		}
+		return !found
+	})
+	return found
+}
+
+// ruleGraphMost is the longest table by a rule held as its graph where it is read at a run-time index.
+const ruleGraphMost = 1 << 12
+
+// PlantRuleReadAsRule reads a table by a rule at a run-time index as its rule, as before (TestATableByARuleIsItsGraph).
+var PlantRuleReadAsRule bool
+
+// PlantRuleGraphAlways holds a rule of arithmetic alone as its graph too: `array { k * k : k }` read at i is then a load of squares
+// (TestATableByARuleIsItsGraph).
+var PlantRuleGraphAlways bool
+
 // static says every column of a table of constants is static data.
 func (e *ev) static(g graph) bool {
 	shape := e.element(g)
@@ -1955,6 +2022,14 @@ func (e *ev) index(t, i Val) Val {
 	e.within_(t, i)
 	switch t := t.(type) {
 	case rule:
+		if _, known := i.(lit); !known && e.logic == nil && controls(t.f) && !PlantRuleReadAsRule {
+			if g, one, ok := e.ruleGraph(t); ok {
+				if one != nil {
+					return one
+				}
+				return e.index(g, i)
+			}
+		}
 		return e.apply(t.f, []Val{i})
 	case shifted:
 		return e.index(t.b, e.prim("+", []Val{t.lo, i}))

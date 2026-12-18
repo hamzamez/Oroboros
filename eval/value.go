@@ -1,6 +1,7 @@
 package eval
 
 import (
+	"math"
 	"math/big"
 
 	"oroboros/core"
@@ -218,6 +219,9 @@ func like(shape, v Val) []Val {
 var PlantRecordOfOneWhole bool
 
 // same is whether a and b are one value wherever either is, made before mark.
+// sameValue is whether two static values are one, at any mark.
+func sameValue(a, b Val) bool { return same(a, b, ir.V(math.MaxInt32)) }
+
 func same(a, b Val, mark ir.V) bool {
 	switch a := a.(type) {
 	case dyn:

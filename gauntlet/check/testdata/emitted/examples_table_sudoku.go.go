@@ -5,6 +5,7 @@ package gauntlet
 import "fmt"
 
 var oroGentbl9ec5ea2706316fb8___byte = []byte{53, 51, 48, 48, 55, 48, 48, 48, 48, 54, 48, 48, 49, 57, 53, 48, 48, 48, 48, 57, 56, 48, 48, 48, 48, 54, 48, 56, 48, 48, 48, 54, 48, 48, 48, 51, 52, 48, 48, 56, 48, 51, 48, 48, 49, 55, 48, 48, 48, 50, 48, 48, 48, 54, 48, 54, 48, 48, 48, 48, 50, 56, 48, 48, 48, 48, 52, 49, 57, 48, 48, 53, 48, 48, 48, 48, 56, 48, 48, 55, 57}
+var oroGentblb980b1cfb3d62327___byte = []byte{5, 3, 0, 0, 7, 0, 0, 0, 0, 6, 0, 0, 1, 9, 5, 0, 0, 0, 0, 9, 8, 0, 0, 0, 0, 6, 0, 8, 0, 0, 0, 6, 0, 0, 0, 3, 4, 0, 0, 8, 0, 3, 0, 0, 1, 7, 0, 0, 0, 2, 0, 0, 0, 6, 0, 6, 0, 0, 0, 0, 2, 8, 0, 0, 0, 0, 4, 1, 9, 0, 0, 5, 0, 0, 0, 0, 8, 0, 0, 7, 9}
 
 func GenMain() string {
 	var n1 int = 81
@@ -53,158 +54,144 @@ func GenMain() string {
 			v39 = false
 			break
 		}
-		v62 := oroGentbl9ec5ea2706316fb8___byte
-		var v66 bool
-		if (int(v62[v41]) >= 48) {
-			v68 := oroGentbl9ec5ea2706316fb8___byte
-			v66 = (int(v68[v41]) <= 57)
-		} else {
-			v66 = false
-		}
-		var v74 int
-		if v66 {
-			v76 := oroGentbl9ec5ea2706316fb8___byte
-			v74 = (int(v76[v41]) - 48)
-		} else {
-			v74 = 0
-		}
-		if (v74 == 0) {
-			var v88 int = (int(v44[v41]) + 1)
-			var v87 int
-			for ; ; v88 = (v88 + 1) {
-				if (v88 > 9) {
-					v87 = 0
+		v62 := oroGentblb980b1cfb3d62327___byte
+		if (int(v62[v41]) == 0) {
+			var v71 int = (int(v44[v41]) + 1)
+			var v70 int
+			for ; ; v71 = (v71 + 1) {
+				if (v71 > 9) {
+					v70 = 0
 					break
 				}
-				v95 := (v41 / 9)
-				v97 := (v41 % 9)
-				v101 := ((v95 / 3) * 3)
-				v105 := ((v97 / 3) * 3)
-				var v108 int = 0
-				var v107 bool
-				for ; ; v108 = (v108 + 1) {
-					if (v108 >= 9) {
-						v107 = true
+				v78 := (v41 / 9)
+				v80 := (v41 % 9)
+				v84 := ((v78 / 3) * 3)
+				v88 := ((v80 / 3) * 3)
+				var v91 int = 0
+				var v90 bool
+				for ; ; v91 = (v91 + 1) {
+					if (v91 >= 9) {
+						v90 = true
 						break
 					}
-					if ((!(((v95 * 9) + v108) == v41)) && (int(v44[((v95 * 9) + v108)]) == v88)) {
-						v107 = false
+					if ((!(((v78 * 9) + v91) == v41)) && (int(v44[((v78 * 9) + v91)]) == v71)) {
+						v90 = false
 						break
 					}
-					if ((!(((v108 * 9) + v97) == v41)) && (int(v44[((v108 * 9) + v97)]) == v88)) {
-						v107 = false
+					if ((!(((v91 * 9) + v80) == v41)) && (int(v44[((v91 * 9) + v80)]) == v71)) {
+						v90 = false
 						break
 					}
-					v181 := ((!(((((v101 + (v108 / 3)) * 9) + v105) + (v108 % 3)) == v41)) && (int(v44[((((v101 + (v108 / 3)) * 9) + v105) + (v108 % 3))]) == v88))
-					if v181 {
-						v107 = false
+					v164 := ((!(((((v84 + (v91 / 3)) * 9) + v88) + (v91 % 3)) == v41)) && (int(v44[((((v84 + (v91 / 3)) * 9) + v88) + (v91 % 3))]) == v71))
+					if v164 {
+						v90 = false
 						break
 					}
 					continue
 				}
-				if v107 {
-					v87 = v88
+				if v90 {
+					v70 = v71
 					break
 				}
 				continue
 			}
-			v44[v41] = byte(v87)
-			if (!(v87 == 0)) {
+			v44[v41] = byte(v70)
+			if (!(v70 == 0)) {
 				v41, v42, v43 = (v41 + 1), true, (v43 - 1)
 				continue
 			}
 			v41, v42, v43 = (v41 - 1), false, (v43 - 1)
 			continue
 		}
-		var v226 int
+		var v209 int
 		if v42 {
-			v226 = (v41 + 1)
+			v209 = (v41 + 1)
 		} else {
-			v226 = (v41 - 1)
+			v209 = (v41 - 1)
 		}
-		v41, v43 = v226, (v43 - 1)
+		v41, v43 = v209, (v43 - 1)
 		continue
 	}
-	var v233 []byte
+	var v216 []byte
 	if v39 {
-		v233 = v44
+		v216 = v44
 	} else {
-		v233 = nil
+		v216 = nil
 	}
 	if v39 {
-		var n239 int = 9
-		v239 := make([][]byte, n239)
-		for v240 := 0; v240 < n239; v240++ {
-			var e239 []byte
-			var n242 int = 9
-			v242 := make([]byte, n242)
-			for v243 := 0; v243 < n242; v243++ {
-				var e242 int
-				e242 = int(v233[((9 * v240) + v243)])
-				v242[v243] = byte(e242)
+		var n222 int = 9
+		v222 := make([][]byte, n222)
+		for v223 := 0; v223 < n222; v223++ {
+			var e222 []byte
+			var n225 int = 9
+			v225 := make([]byte, n225)
+			for v226 := 0; v226 < n225; v226++ {
+				var e225 int
+				e225 = int(v216[((9 * v223) + v226)])
+				v225[v226] = byte(e225)
 			}
-			e239 = v242
-			v239[v240] = e239
+			e222 = v225
+			v222[v223] = e222
 		}
-		var v249 int = 0
-		for ; ; v249 = (v249 + 1) {
-			if (v249 >= 9) {
+		var v232 int = 0
+		for ; ; v232 = (v232 + 1) {
+			if (v232 >= 9) {
 				break
 			}
-			var n255 int = 9
-			v255 := make([]byte, n255)
-			for v256 := 0; v256 < n255; v256++ {
-				var e255 int
-				e255 = (int(v239[v249][v256]) + 48)
-				v255[v256] = byte(e255)
+			var n238 int = 9
+			v238 := make([]byte, n238)
+			for v239 := 0; v239 < n238; v239++ {
+				var e238 int
+				e238 = (int(v222[v232][v239]) + 48)
+				v238[v239] = byte(e238)
 			}
-			fmt.Println((string(v255[0:(0)+(9)])))
+			fmt.Println((string(v238[0:(0)+(9)])))
 			continue
 		}
-		var v272 int = 0
-		var v273 int = 1
-		var v274 int = 0
-		var v271 bool
+		var v255 int = 0
+		var v256 int = 1
+		var v257 int = 0
+		var v254 bool
 		for {
-			if (v272 >= 27) {
-				v271 = true
+			if (v255 >= 27) {
+				v254 = true
 				break
 			}
-			if (v273 > 9) {
-				v272, v273, v274 = (v272 + 1), 1, 0
+			if (v256 > 9) {
+				v255, v256, v257 = (v255 + 1), 1, 0
 				continue
 			}
-			if (v274 >= 9) {
-				v271 = false
+			if (v257 >= 9) {
+				v254 = false
 				break
 			}
-			var v295 int
-			if (v272 < 9) {
-				v295 = int(v239[v272][v274])
+			var v278 int
+			if (v255 < 9) {
+				v278 = int(v222[v255][v257])
 			} else {
-				var v302 int
-				if (v272 < 18) {
-					v302 = int(v239[v274][(v272 - 9)])
+				var v285 int
+				if (v255 < 18) {
+					v285 = int(v222[v257][(v255 - 9)])
 				} else {
-					v302 = int(v239[((((v272 - 18) / 3) * 3) + (v274 / 3))][((((v272 - 18) % 3) * 3) + (v274 % 3))])
+					v285 = int(v222[((((v255 - 18) / 3) * 3) + (v257 / 3))][((((v255 - 18) % 3) * 3) + (v257 % 3))])
 				}
-				v295 = v302
+				v278 = v285
 			}
-			if (v295 == v273) {
-				v273, v274 = (v273 + 1), 0
+			if (v278 == v256) {
+				v256, v257 = (v256 + 1), 0
 				continue
 			}
-			v274 = (v274 + 1)
+			v257 = (v257 + 1)
 			continue
 		}
-		var v339 string
-		if v271 {
-			v339 = "solved"
+		var v322 string
+		if v254 {
+			v322 = "solved"
 		} else {
-			v339 = "not solved"
+			v322 = "not solved"
 		}
-		fmt.Println(v339)
-		return v339
+		fmt.Println(v322)
+		return v322
 	}
 	fmt.Println("none")
 	return "none"

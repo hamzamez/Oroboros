@@ -3,9 +3,9 @@
 // an explicit stack, its events in postorder, and a semantics folded over them by a second loop. No recursion at either level:
 // a rule refers to another by number, and the cycle value → object → pair → value lives in the run's stack.
 //
-// What it shows the compiler owes (the result names each): `prog`, a table made by a rule (`cat`), is read at a run-time pc as
-// its rule's search, 2.5 times the run and 6.5 s of the compile; an instruction is a sum whose payloads are sets, which a
-// variant cannot state, so it is a tuple of fields here; and the backtrack loop's `q >= 0` at its exit is not derived.
+// What it showed the compiler owes (the results name each): `prog`, a table made by a rule (`cat`), read at a run-time pc is
+// its graph since rulegraph-2026-12-18, one load; an instruction is a sum whose payloads are sets, which a variant cannot
+// state, so it is a tuple of fields here; and the backtrack loop's `q >= 0` at its exit is not derived.
 
 // an instruction is (tag, byte or span, offset, rule): a table of them is one column a field, each with its own values.
 // tags: 1 byte, 2 range (lo * 256 + hi), 3 any, 4 choice, 5 commit, 6 call, 7 return, 9 open, 10 close, 11 end

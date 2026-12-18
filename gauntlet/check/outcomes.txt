@@ -532,14 +532,14 @@
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro windows emitted 4da652267f0e84c1242dfc64b232c570b865f0a34de09d06c4010b9c326301be
    note: gen-main: 80 of 80 integer operations bounded; 10 of 11 loop(s) proven terminating
-== examples/json/grammar.oro go emitted efe10e20ec38b52b928f191b8382347a0e51adac9316feeae98b933712bd27c8
-   note: gen-parse: 43 of 43 integer operations bounded; 2 of 3 loop(s) proven terminating
-== examples/json/grammar.oro browser emitted 88b5e21be855b2d92a7765fc33270cfc80a9a96d54ee8db8c95e0eb4e7bfb6b9
-   note: gen-parse: 43 of 43 integer operations bounded; 2 of 3 loop(s) proven terminating
-== examples/json/grammar.oro java emitted 6cfe6de944876e1f9fcf066741b3501a7ebffd1770ff21739c389d80972bea98
-   note: gen-parse: 43 of 43 integer operations bounded; 2 of 3 loop(s) proven terminating
-== examples/json/grammar.oro windows emitted 35f7eada112baecb264f9e418a927772196878d4eb625c873f4696bba3800542
-   note: gen-parse: 43 of 43 integer operations bounded; 2 of 3 loop(s) proven terminating
+== examples/json/grammar.oro go emitted 3fb1057002abb7441e0d04149900669d84c7bfa8e110b924107b2a3048b1bb38
+   note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
+== examples/json/grammar.oro browser emitted 2c7db16421a446287ac8f46c2812b429989409d1141b51a99ad06cb2db93f519
+   note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
+== examples/json/grammar.oro java emitted e306ef43d8e0d00a45d0623347ef2f68bc95f11a6385668a7bc6608fde05c59c
+   note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
+== examples/json/grammar.oro windows emitted 9b605b0316c77d9e8d12afc6587eff7433d208876f2d9482b4f1536c7cf4ef3a
+   note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
 == examples/json/tokenize.oro go emitted 68200ac88e2f468a06f05814d35208bbb3583362485ed2817d23d1973ddc5921
    note: gen-tokens: 28 of 28 integer operations bounded; 3 of 3 loop(s) proven terminating
    note: gen-run: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
@@ -1468,13 +1468,13 @@
 == examples/table/sieve.oro windows refused
    gen: examples/table/sieve.oro: in count_primes, line 29: go.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
-== examples/table/sudoku.oro go emitted 5128f7b7afd9f48496eb530b7699e2df113976862e0dc1fb842468fde5d2eee1
+== examples/table/sudoku.oro go emitted 2d3a3d3c6b75adcd9cad5f2f774762d8c8e812d03792fee6584484594e724915
    note: gen-main: 51 of 51 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/table/sudoku.oro browser emitted fc4e11d93d6ff0013adb66fa1377f6d08636c633521c9e3d4f91f30464f547f8
+== examples/table/sudoku.oro browser emitted 7b21d55f64b4a0da25b74fb0ebbfdc4370252489e548d9a4819978a35dfa09b9
    note: gen-main: 51 of 51 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/table/sudoku.oro java emitted 79748cda6e3b74fbcce6f710198fee1adfd1cf612f66f42370c295713b5c0440
+== examples/table/sudoku.oro java emitted 0e5576d3987c8dfc5c2d27eb008b1ec535b27fc13965092aa8e90980bf68bd5b
    note: gen-main: 51 of 51 integer operations bounded; 6 of 6 loop(s) proven terminating
-== examples/table/sudoku.oro windows emitted 8f5effa479ad488ad855f1f42caa9b242f7679d9f7a61f5830860d0fd680f7e8
+== examples/table/sudoku.oro windows emitted 7393ddb1f74654f4bce16f7f21b2f571ee85a4e6e8f2940ae38f42655990110f
    note: gen-main: 52 of 52 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/tally/tally.oro go refused
    gen: examples/tally/tally.oro: in tallyhost.compile, line 27: `go/regexp`.MustCompile is not bound — it is not a parameter, not a definition, and not a primitive on this target

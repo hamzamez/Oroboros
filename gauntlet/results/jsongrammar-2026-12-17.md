@@ -79,7 +79,7 @@ combinators' staging is negligible.
 
 - **Corpus**: one program, `examples/json/grammar.oro`, 150 lines, compiled on four targets by the emission sweep: 10.6 s on Go
   alone, a cost to the check owed until item 1 above.
-- **Counts** (the accept, 2026-12-18): 6,232 of 6,234 integer operations proven (was 6,060 of 6,062), 1,380 of 1,503 loops
+- **Counts** (the accept, 2026-12-18; 6,228 of 6,230 since rulegraph-2026-12-18): 6,232 of 6,234 integer operations proven (was 6,060 of 6,062), 1,380 of 1,503 loops
   (was 1,372 of 1,491): the grammar's 43 operations and 3 loops on four targets. The `ir` step's `mostOwed` 1,582 → 1,589: the
   grammar's texts state 9 ranges a target with no reason, 7 of them a loop-carried count's lower bound, the first finding's class.
 - **Compiler and language lines**: none changed.

@@ -10572,3 +10572,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/json/grammar.oro go`
 - new source — `examples/json/grammar.oro java`
 - new source — `examples/json/grammar.oro windows`
+
+## 2026-12-18 — on 562f73e0, with uncommitted changes
+
+**Reason:** a table by a rule read at a run-time index is its graph where the rule chooses (rulegraph-2026-12-18): the JSON grammar's fetch one load, 10.6 -> 1.2 s compile, 9.7 -> 18 MB/s; sudoku's puzzle digits a table of 81, its answers byte-identical
+
+1176 runs: 836 emitted, 340 refused; 6228 of 6230 integer operations bounded, 1380 of 1503 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- emitted text changed — `examples/json/grammar.oro browser`
+- compiler output changed — `examples/json/grammar.oro browser`
+- emitted text changed — `examples/json/grammar.oro go`
+- compiler output changed — `examples/json/grammar.oro go`
+- emitted text changed — `examples/json/grammar.oro java`
+- compiler output changed — `examples/json/grammar.oro java`
+- emitted text changed — `examples/json/grammar.oro windows`
+- compiler output changed — `examples/json/grammar.oro windows`
+- emitted text changed — `examples/table/sudoku.oro browser`
+- emitted text changed — `examples/table/sudoku.oro go`
+- emitted text changed — `examples/table/sudoku.oro java`
+- emitted text changed — `examples/table/sudoku.oro windows`

@@ -363,11 +363,13 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   (`y & 1` as `Bit(0)`); Stein's loops' termination on numerals.
 - falserun ([falserun](../../gauntlet/results/falserun-2026-12-17.md)): a refusal's values run where a parameter is a table, the
   model naming its length and entries.
+- andguard ([andguard](../../gauntlet/results/andguard-2026-12-18.md)): a closed constant in the double word's range held as its
+  literal where the double word holds its uses (ADR 0211's least row, one row up), reconciled with ADR 0157's constant at an export
+  and with the double word's prediction before the rung: the guard `x > 2⁶² && x < 2¹²⁵` holds x in ℤ for 2¹²⁵ alone.
 - golibsha ([golibsha](../../gauntlet/results/golibsha-2026-12-18.md)): the decode of a host string, `go.text`, printed once a file as a
   helper on Go, not as a closure at each use (three times in `sha256sum`).
 - checktrim ([checktrim](../../gauntlet/results/checktrim-2026-12-18.md)): the light tier's time warm on a compiler commit; compile time
-  judged by `-timing` on a quiet machine (1.30–1.53 times the baseline in every run of the round, all under load); a guard by `&&`
-  read as branches (in the plan); lazy congruence in the form that builds no congruence until a model breaks it, owed only where a
+  judged by `-timing` on a quiet machine (1.30–1.53 times the baseline in every run of the round, all under load); lazy congruence in the form that builds no congruence until a model breaks it, owed only where a
   proof is measured to need it; the kernel's pools (9.6 GB before a restart), the stores moved out of `%LocalAppData%` if they grow
   again.
 - literals ([literals-research](../literals-research.md), researched, not decided; hamza 2026-12-18: "we may discuss the syntax
@@ -401,7 +403,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 - **storage by the shape of a lifetime** (ADR 0242, 0243): waits for a program whose gap is allocation (heapone-2026-12-16); the frame and the record reversed (ADR 0245);
 - **roundtrip's compile at one core** (chainmemo-2026-12-17): 1.36 times b2aba38's pinned (2.94 against 2.17 s), equal unpinned (2.13 s); the 3.2 times was ownership's `chain` rebuilt at each call, memoized. What is left is the collector's work done on one core, below the check's line for review; owed only if a measurement names it;
 - **a verdict changed by a change that keeps the meaning** (heapone-2026-12-16): `TestAChangeThatKeepsTheMeaningKeepsTheVerdict`, "a value read where a test has named it". Its sum's shape is fixed (e1d0b215, seed 1061664131893: a guard's name read through to its source); its product's shape, seed 175042622890 on Go and windows, `x = (7 − c)·(1000 + b)` under `x > 1000`, a product of two unknowns an atom of the relational term, is in the plan;
-- **the judge believes a false range under a test an arm restates** (record-2026-12-16): a π-name made false in the second `if` of `if a && b` was not denied, the arm found dead by the claim itself (`ir/judge`'s dead-arm reading); reproduced by `TestAFalseRangeIsNotBelieved` pinned to big-subdiv on windows; in the plan, a guard by `&&` read as branches;
+- **the judge believes a false range under a test an arm restates** (record-2026-12-16): a π-name made false in the second `if` of `if a && b` was not denied, the arm found dead by the claim itself (`ir/judge`'s dead-arm reading); reproduced by `TestAFalseRangeIsNotBelieved` pinned to big-subdiv on windows; `ir/judge`'s reading of a dead arm, the evaluator's guards already naming both conjuncts ([andguard](../../gauntlet/results/andguard-2026-12-18.md));
 - **a 32-bit scalar on x86-64** (ADR 0127 item 5): built for i686 only; `wc`'s 64-bit lanes
   (files-2026-11-16, 1.43× C's work) are a vector's width (ADR 0085), and a scalar by use, never an
   address, is the measured candidate; trigger a program the gauntlet's JSON does not slow; a second

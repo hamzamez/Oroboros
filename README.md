@@ -158,16 +158,15 @@ earlier plan, and how it ended, is in the assessments in [docs/](docs/). The ord
 and a program first among the rest.
 
 `lib/grammar`, a parsing expression grammar as a module a program calls, is built; how a notation could become a block of a program
-is researched ([literals-research](docs/literals-research.md)), and waits on compile-time evaluation over tables (item 2).
+is researched ([literals-research](docs/literals-research.md)), and waits on compile-time evaluation over tables (item 1).
 
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. A guard by `&&` read as branches, so each conjunct names its value.
-2. Compile-time buffers: a table the program makes, computed while compiling where every input is known.
-3. The schoolbook product's inner loop as LLVM's own wide product.
-4. The run of the IR with storage through tables a host hands back.
-5. A guard on a product of two unknowns, by the law the random search checks.
+1. Compile-time buffers: a table the program makes, computed while compiling where every input is known.
+2. The schoolbook product's inner loop as LLVM's own wide product.
+3. The run of the IR with storage through tables a host hands back.
+4. A guard on a product of two unknowns, by the law the random search checks.
 
 ## Try it
 

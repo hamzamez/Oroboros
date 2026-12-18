@@ -163,7 +163,7 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 `go run ./cmd/check` passes every step (the compiler step's packages core, emit, ir, cmd, eval and presburger, every tested
 package checked by `TestEveryTestedPackageIsChecked`): vet, endings, compiler, emission, gauntlet, ir, assemble,
 differential, book, tooling, acceptance, compile time noted and not judged (`-timing` judges it, on a quiet machine);
-emission first and alone (its gate times compiles), the rest at once. **It is a memoized function**
+emission first and alone under `-timing`, `-accept` or a budget under 8 GB, beside the rest otherwise. **It is a memoized function**
 ([check-research.md](docs/check-research.md), `cmd/check/keys.go`): each step's verdict is keyed on
 the part of the tree it reads (prose, a Markdown file outside `docs/book/` and `docs/spec/` or a license, read by
 none; each chapter by the book step alone; the base by the rest, a program by its tokens and directives where only the

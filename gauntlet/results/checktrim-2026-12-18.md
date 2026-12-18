@@ -156,6 +156,17 @@ compiler commit with warm caches, measured at the next one. What a plain run no 
 the merge's run from scratch. The kernel's pools, 9.6 GB (6.1 paged, 3.5 nonpaged) before a restart and 1.3 after, left a 3 GB
 budget that ended two checks: the stores' churn through the app's redirected `%LocalAppData%` is the suspect, watched.
 
+## Lazy congruence, measured and not kept
+
+Built in an hour's limit in its first form: the congruences of reads made and marked seen as before, the decision asking the rest
+first (`Quick` handing back its model, its search unchanged), then only the congruences the values broke, twelve rounds at most,
+and every one where no model or refutation came. Its verdict is the eager one's by construction (a refutation of fewer facts is one
+of more; a model of the rest keeping every congruence is a model of all). On the radix sort's and the sort's proofs, alternated:
+95.4 and 79.7 s with it, 72.5 and 62.0 without, both passing. The rounds that end in a broken congruence, or in no model, cost more
+than deciding the congruences at once, and where they are many `Lazily` already chooses facts by counterexample after one bounded
+decision of all. Reverted. The form that builds no congruence until a model breaks it would also save their 570 MB, and is owed
+only where a program's proof is measured to need it.
+
 ## Not built here
 
 - Batching the sweep's compiles into fewer processes, now worth about 3 ms of load each; the corpus-wide tests reading the

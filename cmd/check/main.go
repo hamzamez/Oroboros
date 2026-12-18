@@ -123,20 +123,22 @@ type checker struct {
 	unquiet   string        // in -timing, why the machine is not quiet, and so nothing was judged
 	// The memo (keys.go): this tree's keys, the prior record, whether this run
 	// may reuse a verdict, and the book's chapters as this run left them.
-	keys           treeKeys
-	prior          runRecord
-	incremental    bool
-	lightTier      bool            // a plain run: the heavy tests left to the run from scratch (groups.go)
-	heavySkipped   string          // what the light tier left
-	packageRuns    map[string]bool // each compiler package run, and whether its tests all passed
-	chapterRuns    map[string]chapterRecord
-	chaptersReused int
-	medianMovedBy  float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
-	calibration    time.Duration // in -timing, the calibration's CPU on one P-core
-	timeNote       string
-	noTimeBaseline bool
-	swept2         bool     // a second sweep has run, so c.times is a minimum of two
-	phases         []string // the emission step's phases and what each took
+	keys            treeKeys
+	prior           runRecord
+	incremental     bool
+	lightTier       bool            // a plain run: the heavy tests left to the run from scratch (groups.go)
+	sweepHits       int             // the sweep's runs read from its memo (sweepmemo.go)
+	sweepUnmemoized bool            // a sweep run twice to compare: no memo read or written
+	heavySkipped    string          // what the light tier left
+	packageRuns     map[string]bool // each compiler package run, and whether its tests all passed
+	chapterRuns     map[string]chapterRecord
+	chaptersReused  int
+	medianMovedBy   float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
+	calibration     time.Duration // in -timing, the calibration's CPU on one P-core
+	timeNote        string
+	noTimeBaseline  bool
+	swept2          bool     // a second sweep has run, so c.times is a minimum of two
+	phases          []string // the emission step's phases and what each took
 }
 
 // flagConflict is why a combination of flags is refused, or "": -retime moves

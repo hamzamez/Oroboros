@@ -310,14 +310,15 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 		"ir/i_test.go":              "vet compiler ir emit core cmd/check",
 		"gauntlet/stdlib/s_test.go": "tooling vet compiler emit core cmd/check",
 		// the declarations' step reads neither (toolingReads)
-		"gauntlet/differential/run.go":      "emission gauntlet ir assemble differential book vet compiler eval emit core cmd/check chapter",
-		"cmd/check/c.go":                    "emission gauntlet ir assemble differential book vet compiler eval emit core cmd/check chapter",
-		"eval/v_test.go":                    "vet compiler eval emit core cmd/check",
-		"core/x.go":                         all,
-		"emit/e.go":                         all,
-		"targets/go/go.oro":                 all,
-		"lib/io.oro":                        all,
-		"gauntlet/differential/cases/q.oro": strings.Replace(all, " tooling", "", 1),
+		"gauntlet/differential/run.go": "emission gauntlet ir assemble differential book vet compiler eval emit core cmd/check chapter",
+		"cmd/check/c.go":               "emission gauntlet ir assemble differential book vet compiler eval emit core cmd/check chapter",
+		"eval/v_test.go":               "vet compiler eval emit core cmd/check",
+		"core/x.go":                    all,
+		"emit/e.go":                    all,
+		// a program read by vet's key no more: go vet and gofmt read Go alone (keys.go)
+		"targets/go/go.oro":                 strings.Replace(all, " vet", "", 1),
+		"lib/io.oro":                        strings.Replace(all, " vet", "", 1),
+		"gauntlet/differential/cases/q.oro": strings.Replace(strings.Replace(all, " tooling", "", 1), " vet", "", 1),
 	} {
 		if got := strings.Join(moved(edited), " "); got != want {
 			t.Errorf("%s edited moves %s; want %s", edited, got, want)
@@ -414,7 +415,7 @@ func TestACommentRerunsOnlyWhatReadsIt(t *testing.T) {
 	comment := strings.Replace(prog, "// the entry", "// where it starts, said again", 1)
 	directive := strings.Replace(prog, "// expect: 7", "// expect: 8", 1)
 	tok := strings.Replace(prog, "print(7)", "print(8)", 1)
-	all := "emission gauntlet ir assemble differential book vet compiler cmd/build ir emit core cmd/check chapter quoting" // no tooling: a case is no declaration
+	all := "emission gauntlet ir assemble differential book compiler cmd/build ir emit core cmd/check chapter quoting" // no tooling: a case is no declaration; no vet: it reads Go alone
 	for what, c := range map[string]struct{ src, want string }{
 		"a comment":   {comment, "cmd/check quoting"},
 		"a directive": {directive, all},

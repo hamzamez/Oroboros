@@ -528,7 +528,9 @@ func (c *checker) secondSweep(first []outcome) error {
 	if c.swept2 {
 		return nil
 	}
+	c.sweepUnmemoized = true // running it twice is the point: each run compiled, none read back (sweepmemo.go)
 	again, err := c.sweep(filepath.Join(c.work, "emitted-2"))
+	c.sweepUnmemoized = false
 	if err != nil {
 		return err
 	}

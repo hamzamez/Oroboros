@@ -84,6 +84,12 @@ func stepReads(step, p string) bool {
 	if step == "tooling" && !toolingReads(p) {
 		return false
 	}
+	if step == "vet" && !PlantCorpusInTheBase { // go vet and gofmt read Go alone: no file of the module embeds another
+		return strings.HasSuffix(p, ".go") || p == "go.mod" || p == "go.sum"
+	}
+	if isCorpus(p) && !PlantCorpusInTheBase && !corpusReads(step, p) {
+		return false
+	}
 	if PlantTestsReadByAll || !strings.HasSuffix(p, "_test.go") {
 		return true
 	}
@@ -97,6 +103,46 @@ func stepReads(step, p string) bool {
 	}
 	return true
 }
+
+// THE CORPUS IS READ BY WHAT COMPILES IT (checktrim-2026-12-18). A program of examples/ is read by the sweep that compiles it, by
+// the steps that read what the sweep made (ir, assemble, eval), by the compiler's tests (nearly every package's walk the corpus),
+// by the gauntlet's harnesses for the folders they regenerate from, by the acceptance programs for the folders they build, and by a
+// chapter that names it (chapterCode). The differential, vet and the surveys read none. Keyed on the whole base, a new program
+// reran every step: the differential's 3m49s, the book's eight minutes and the acceptance's six, for a file none of them opens.
+
+// isCorpus says a path is the corpus's: a program of examples/, or a file beside one.
+func isCorpus(p string) bool { return strings.HasPrefix(p, "examples/") }
+
+// gauntletCorpus and acceptanceCorpus are the corpus's folders those steps read, by their sources' paths (gauntlet/regen.txt's
+// sources; the acceptance programs' list in gauntlet/stdlib/tooling_test.go). TestEachStepReadsTheCorpusItNames holds them to
+// the sources.
+var gauntletCorpus = []string{"examples/json/", "examples/native/"}
+var acceptanceCorpus = []string{"examples/os/", "examples/tally/"}
+
+// corpusReads says step reads the corpus's file p.
+func corpusReads(step, p string) bool {
+	under := func(dirs []string) bool {
+		for _, d := range dirs {
+			if strings.HasPrefix(p, d) {
+				return true
+			}
+		}
+		return false
+	}
+	switch step {
+	case "differential", "book", "tooling", "vet", "endings":
+		return false
+	case "gauntlet":
+		return under(gauntletCorpus)
+	case "acceptance":
+		return under(acceptanceCorpus)
+	}
+	return true
+}
+
+// PlantCorpusInTheBase keys every step on the whole corpus, as the base did: a new program then reruns the differential, the
+// book and the acceptance programs (TestACorpusProgramRerunsOnlyWhatReadsIt).
+var PlantCorpusInTheBase bool
 
 // PlantEvalReadsEveryTest keys the eval step on every package's tests, as before: an edit of
 // cmd/build's then reruns it (TestAnEditedTestRerunsItsPackage).
@@ -263,8 +309,32 @@ func (k treeKeys) chapterCode(chapter string) string {
 	for _, m := range quotes.FindAllStringSubmatch(chapter, -1) {
 		quoted[path.Clean(m[1])] = !PlantBookReadsTokens
 	}
-	return k.over(func(p string) bool { return stepReads("book", p) }, func(p string) bool { return quoted[p] })
+	// A CHAPTER READS THE CORPUS BY NAME: a file a directive quotes or compiles, and every file of its folder, which a compile
+	// reads as the program's library (a sibling module, a target fragment beside it)
+	named := map[string]bool{}
+	for _, m := range directives.FindAllStringSubmatch(chapter, -1) {
+		for _, f := range strings.Fields(m[1]) {
+			if isCorpus(f) {
+				named[path.Dir(path.Clean(f))+"/"] = true
+			}
+		}
+	}
+	reads := func(p string) bool {
+		if stepReads("book", p) {
+			return true
+		}
+		for d := range named {
+			if strings.HasPrefix(p, d) {
+				return true
+			}
+		}
+		return false
+	}
+	return k.over(reads, func(p string) bool { return quoted[p] })
 }
+
+// directives are a chapter's `<!-- KIND ARGS -->` lines (docs/book/check.go's), their arguments the files a block reads.
+var directives = regexp.MustCompile(`<!--\s+(?:file|part|gen|oro|core|ir|intervals|build|run|portable)\s+(.*?)\s*-->`)
 
 // pkg is the key of what a package's tests read.
 func (k treeKeys) pkg(p string) string {

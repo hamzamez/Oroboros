@@ -153,6 +153,11 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 			jobs = append(jobs, job{len(jobs), s, t.name, needsChecked(s, first)})
 		}
 	}
+	var memo *sweepMemo
+	if !c.sweepUnmemoized {
+		memo = c.newSweepMemo(gen)
+	}
+	reads := c.incremental && !c.timing // a run from scratch, the memo's oracle, and -timing read none
 	pool := func(jobs []job) []outcome {
 		outs := make([]outcome, len(jobs))
 		work := make(chan job)
@@ -166,7 +171,19 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 			go func() {
 				defer wg.Done()
 				for j := range work {
+					files := c.runFiles(dir, j.source, j.target)
+					var k string
+					if memo != nil {
+						k = memo.key(j.source, j.target, j.checked)
+					}
+					if o, ok := memo.recall(k, files); ok && reads {
+						outs[j.i] = o
+						continue
+					}
 					outs[j.i] = c.compile(gen, dir, j.source, j.target, j.checked)
+					if memo != nil {
+						memo.store(k, outs[j.i], files)
+					}
 				}
 			}()
 		}
@@ -180,6 +197,10 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	// NO TARGET STANDS BESIDE ANOTHER since `node` was archived (ADR 0223): a program the browser refuses, one that reads
 	// files, is that refusal, and its JavaScript is no outcome
 	outs := pool(jobs)
+	if memo != nil {
+		memo.trim()
+		c.sweepHits += memo.hits
+	}
 	return outs, nil
 }
 
@@ -431,6 +452,9 @@ func (c *checker) emission() result {
 	b, ops, p, loops := proofTotals(outs)
 	summary := fmt.Sprintf("%d runs: %d emitted, %d refused; %d of %d integer operations bounded, %d of %d loops proven",
 		len(outs), e, r, b, ops, p, loops)
+	if c.sweepHits > 0 {
+		summary += fmt.Sprintf(" (%d of the runs read from the sweep's memo, their inputs unchanged)", c.sweepHits)
+	}
 	c.summary = summary
 
 	// COMPILE TIME, before the outcomes: it has to leave c.times set for -accept

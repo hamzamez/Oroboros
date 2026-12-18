@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // AN ASCRIPTION IS READ THROUGH (ir/relate.go): the claim a definition's parameter owes at its call is an ascription on the
@@ -39,5 +40,28 @@ func TestAnAscriptionIsReadThrough(t *testing.T) {
 	ir.PlantAscriptionOpaque, ir.PlantFitUnasked = false, false
 	if err != nil || !strings.Contains(code, "big.Int") {
 		t.Errorf("with PlantAscriptionOpaque, a + b should be held in ℤ on Go, so the witness can fail: %v\n%s", err, code)
+	}
+}
+
+// A GUARD'S NAME IS READ THROUGH (ir/relate.go): a π is its source named on an arm, so the term relate hands the Omega test reads
+// the source's definition behind it, the π's own fact and its guard two more hypotheses. x = (2³¹ + c) + c·a − (7 + c) counts c
+// twice in its box, past 2^125 + 2^62; its definition, c cancelled, is 2³¹ − 7 + c·a, and x / 2⁶² is in the word. Unguarded the
+// quotient was held in two words; under `if x > 2⁶²`, the π read as an atom of its source's box, it was past the word and the whole
+// computation held in ℤ: the law of a value read where a test has named it, broken at seed 1061664131893 of the run from scratch
+// (checktrim-2026-12-18). PlantPiReadAsAtom.
+func TestAGuardsNameIsReadThrough(t *testing.T) {
+	const head = "export fn f(a ∈ 0..2^63-1, b ∈ -2^62..2^62, c ∈ -2^62..2^62) (Int) { x = (((2^31 + c) + (c * a)) + ((2^31 - 2^31) - (7 + c))); "
+	for _, body := range []string{"x / 2^62 }", "if x > 2^62 { x / 2^62 } else { 1 } }"} {
+		if code, err := onGo(t, head+body+"\n"); err != nil || strings.Contains(code, "big.Int") {
+			t.Errorf("%s: want it held in two words, no integer of any size: %v\n%s", body, err, code)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPiReadAsAtom = true
+	defer func() { ir.PlantPiReadAsAtom = false }()
+	if code, err := onGo(t, head+"if x > 2^62 { x / 2^62 } else { 1 } }\n"); err != nil || !strings.Contains(code, "big.Int") {
+		t.Errorf("with the guard's name read as an atom, the guarded quotient should be held in ℤ, so the witness can fail: %v", err)
 	}
 }

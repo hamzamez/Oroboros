@@ -340,6 +340,30 @@ func (tr *relTr) lin(v V, top bool) presburger.Lin {
 			}
 		}
 	}
+	// A π IS ITS SOURCE, NAMED ON AN ARM (Theorem E; ADR 0234, a test's name for a value is the value), so the term reads through it
+	// as through an ascription, and what it says is two more hypotheses on its source's term: its own fact, the guard's narrowing, and
+	// the guard itself against its other side. Read as an atom, its box was its source's box narrowed, and a source whose box counts
+	// one atom twice kept that slack: x = (2³¹ + c) + c·a − (7 + c) under `x > 2⁶²`, its quotient by 2⁶² read past the word, and the
+	// whole computation held in ℤ where, unguarded, it was held in two words (the law of a value read where a test has named it,
+	// seed 1061664131893, checktrim-2026-12-18). PlantPiReadAsAtom.
+	if src, ok := a.piOf[v]; ok && !PlantPiReadAsAtom {
+		if pi, ok := a.piRel[v]; ok && !pi.Len && a.def[a.pl(src)] != nil {
+			n := len(tr.defs)
+			l := tr.lin(src, false)
+			hyps := boundF(l, a.fs[v].v)
+			if pi.Other >= 0 {
+				hyps = append(hyps, boundF(l.Add(tr.lin(pi.Other, false), -1), diffOf(pi.Rel))...)
+			}
+			switch {
+			case !tr.failed:
+				tr.defs = append(tr.defs, hyps...)
+				return l
+			case !PlantFailedDefsKept: // a reading past the budget says nothing, and takes its definitions with it
+				tr.defs = tr.defs[:n]
+			}
+			return tr.atom(v)
+		}
+	}
 	// AN ASCRIPTION IS THE IDENTITY ON ITS VALUE (ADR 0208: it chooses nothing; ADR 0079: the value is its operand's), so the
 	// term reads through it, and what it says, its own fact, is one more hypothesis on that term. g(a, b) of a parameter
 	// claimed in S at each call, a = c − 2⁶²·i and b = −c + (2⁶³ − 1)·i, made a + b an atom pair over the claims' boxes, past
@@ -411,6 +435,9 @@ func (tr *relTr) constThrough(v V) (int64, bool) {
 // decision after the words pass then loses the relation the first one proved,
 // and Bloch's midpoint is refused there (TestBlochsMidpointIsProven).
 var PlantRelateWordsOpaque bool
+
+// PlantPiReadAsAtom reads a π as an atom of the term, its box its source's narrowed, as before (TestAGuardsNameIsReadThrough).
+var PlantPiReadAsAtom bool
 
 // PlantAscriptionOpaque reads an ascription as an atom of the term: a + b over two claimed parameters is then a box past the
 // word again, held in ℤ (TestAnAscriptionIsReadThrough).

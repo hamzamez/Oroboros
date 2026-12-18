@@ -156,6 +156,20 @@ compiler commit with warm caches, measured at the next one. What a plain run no 
 the merge's run from scratch. The kernel's pools, 9.6 GB (6.1 paged, 3.5 nonpaged) before a restart and 1.3 after, left a 3 GB
 budget that ended two checks: the stores' churn through the app's redirected `%LocalAppData%` is the suspect, watched.
 
+## The law the run from scratch found: a guard's name read through
+
+The run from scratch before the merge failed one law of cmd/gen's TestAChangeThatKeepsTheMeaningKeepsTheVerdict, a value read where
+a test has named it, at a fresh seed, 1061664131893, on Go and windows, the commit before the day's work failing it too:
+`x = (2³¹ + c) + c·a − (7 + c); x / 2⁶²` held in two words, and the same quotient under `if x > 2⁶²` held in ℤ, every operation of
+x's an integer of any size. Traced: the double word's selection kept x's operations; the rung's one demand was the arm's yield, the
+quotient's fact [1, 2⁶³ + 1] past the word. x's box counts c twice, its upper end 2¹²⁵ + 2⁶² + 2³¹ − 7 where its value's is
+2¹²⁵ − 2⁶² + 2³¹ − 7, and unguarded the quotient is put back in the word by relate (`ir/relate.go`), which reads x's definition,
+c cancelled; under the guard the quotient's operand is the π, which relate read as an atom bounded by its source's box narrowed,
+the slack kept. A π is its source named on an arm (Theorem E, ADR 0234), so relate now reads through it as through an ascription,
+its own fact and its guard against its other side two more hypotheses, sound where the term runs as before. Test cmd/gen
+TestAGuardsNameIsReadThrough, planted fault `PlantPiReadAsAtom`. A guard by `&&` (`x > 2⁶² && x < 2¹²⁵`) is still held in ℤ: its
+arm's test is a boolean join, and no π of x is on it; noted, not the law's case.
+
 ## Lazy congruence, measured and not kept
 
 Built in an hour's limit in its first form: the congruences of reads made and marked seen as before, the decision asking the rest

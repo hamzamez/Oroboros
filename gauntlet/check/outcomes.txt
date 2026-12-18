@@ -373,6 +373,17 @@
    note: lehmer#kept: 25 operation(s) or conversion(s) in the unsigned word
    note: pcg#kept: 28 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 77 of 77 integer operations bounded; 11 of 11 loop(s) proven terminating
+== examples/hash/sha256sum.oro go emitted b6317b371380c506c6d0b07dde142ebbe9cb8ac9707f0a19271b5a40a0fa6dee
+   note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/hash/sha256sum.oro browser refused
+   gen: examples/hash/sha256sum.oro: in digest, line 21: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/hash/sha256sum.oro java refused
+   gen: examples/hash/sha256sum.oro: in digest, line 21: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/hash/sha256sum.oro windows refused
+   gen: examples/hash/sha256sum.oro: in digest, line 21: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/hello.oro go emitted 76bcc3555602e66bfee3c80e4a58d6021b99ba9309aa00196f63e3b57160a474
    note: gen-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/hello.oro browser refused

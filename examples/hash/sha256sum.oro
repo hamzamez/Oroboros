@@ -1,0 +1,46 @@
+// sha256sum: THE SHA-256 DIGEST OF EACH FILE NAMED, as the tool prints it: the digest in hexadecimal, two spaces, the name.
+//
+//   sha256sum FILE...
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/sha256, hash and encoding/hex (targets/go). The digest h : B* → B^32 is
+// Merkle–Damgård's, a fold of the compression function over the file's 64-byte blocks, and a hash.Hash is that fold made
+// incremental, the monoid B* acting on the state: writing x then y is writing x ++ y. So a file is streamed through the hash
+// by io.Copy, in constant space whatever its length, and Sum finalizes. A file that cannot be read is said on standard error,
+// the others still printed, and the status is 1, as the tool does.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/crypto/sha256
+use go/hash/Hash
+use go/encoding/hex
+use go/fmt
+use result
+
+fn digest(name) {
+    case gos.Open(name) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "sha256sum: " ++ go.text(name) ++ ": cannot be read")); 1 }
+        result.'ok(f) -> {
+            h = sha256.New()
+            (n, r) = io.Copy(h, f)
+            ignore(File.Close(f))
+            case r {
+                result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "sha256sum: " ++ go.text(name) ++ ": read failed")); 1 }
+                result.'ok(u) -> {
+                    var sum := array { }
+                    Hash.Sum(h, sum)
+                    ignore(fmt.Println(hex.EncodeToString(sum) ++ "  " ++ go.text(name)))
+                    0
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(loop i = 1, bad = 0 {
+        i >= len(av) -> bad
+        else -> again(i + 1, if digest(av[i]) == 0 { bad } else { 1 })
+    })
+}

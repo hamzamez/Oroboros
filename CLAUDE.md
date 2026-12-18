@@ -123,14 +123,15 @@ Set by that assessment, at hamza's asking, after [literals-research](docs/litera
 block of text, and compile-time evaluation stops at buffers today. By dependence, a wrong answer first (none known), and **a program
 first among the rest**:
 
-1. **Go's packages, the next program**: one the corpus does not have, written in J first (proposed: a base64 codec, `decode(encode(s)) == s` proven).
-2. **A guard by `&&` read as branches**: `if a && b { e } else { f }` is `if a { if b { e } else { f } } else { f }`, each conjunct naming its value on the arm (the judge's gap, record-2026-12-16; a guarded quotient held in ℤ, checktrim).
-3. **Compile-time buffers**: a loop over a table the program makes, run by staging where every index and value is static; measured on CRC-32's table and a JSON text parsed to a constant. **Then the literal form is hamza's to discuss.**
-4. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), measured on Catalan's sizes and π's.
-5. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
-6. **The law's product shape** (seed 175042622890): a guard on a product of two unknowns.
+Go's packages had their program: `sha256sum`, Go's `crypto/sha256`, `hash` and `encoding/hex`, streamed and equal to Go by hand ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-**Deliberately not next**: the literal form and any user syntax until item 3 is built and discussed; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
+1. **A guard by `&&` read as branches**: `if a && b { e } else { f }` is `if a { if b { e } else { f } } else { f }`, each conjunct naming its value on the arm (the judge's gap, record-2026-12-16; a guarded quotient held in ℤ, checktrim).
+2. **Compile-time buffers**: a loop over a table the program makes, run by staging where every index and value is static; measured on CRC-32's table and a JSON text parsed to a constant. **Then the literal form is hamza's to discuss.**
+3. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), and the row kernel with MULX and ADX chosen by a test of the machine at run time ([ADR 0249](docs/decisions/0249-a-machines-fact-found-at-run-time-chooses-an-operation.md), hamza: "v1"), measured on Catalan's sizes and π's.
+4. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
+5. **The law's product shape** (seed 175042622890): a guard on a product of two unknowns.
+
+**Deliberately not next**: the literal form and any user syntax until item 2 is built and discussed; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.
@@ -152,7 +153,7 @@ measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/res
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,320 of 6,322** integer operations proven inside their target's word, the two left a host map's count; **1,388 of 1,511** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,321 of 6,323** integer operations proven inside their target's word, the two left a host map's count; **1,389 of 1,512** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,120 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.

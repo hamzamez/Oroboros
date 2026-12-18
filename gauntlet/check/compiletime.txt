@@ -125,6 +125,10 @@ examples/hash/random.oro go 765
 examples/hash/random.oro browser 406
 examples/hash/random.oro java 375
 examples/hash/random.oro windows 1125
+examples/hash/sha256sum.oro go 312
+examples/hash/sha256sum.oro browser 109
+examples/hash/sha256sum.oro java 62
+examples/hash/sha256sum.oro windows 140
 examples/hello.oro go 187
 examples/hello.oro browser 62
 examples/hello.oro java 93

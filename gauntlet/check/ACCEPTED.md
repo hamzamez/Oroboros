@@ -10630,3 +10630,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/grammar.oro go`
 - new source — `lib/grammar.oro java`
 - new source — `lib/grammar.oro windows`
+
+## 2026-12-18 — on ac546063, with uncommitted changes
+
+**Reason:** sha256sum, a program that needs Go's crypto/sha256, hash and encoding/hex: emitted on Go, refused where go/os is not (golibsha-2026-12-18)
+
+1184 runs: 841 emitted, 343 refused; 6321 of 6323 integer operations bounded, 1389 of 1512 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/hash/sha256sum.oro browser`
+- new source — `examples/hash/sha256sum.oro go`
+- new source — `examples/hash/sha256sum.oro java`
+- new source — `examples/hash/sha256sum.oro windows`

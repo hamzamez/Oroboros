@@ -28,7 +28,7 @@ examples/big/partitions.oro windows 36218
 examples/big/pidigits.oro go 375
 examples/big/pidigits.oro browser 93
 examples/big/pidigits.oro java 140
-examples/big/pidigits.oro windows 4031
+examples/big/pidigits.oro windows 39015
 examples/big/popcount.oro go 1104
 examples/big/popcount.oro browser 546
 examples/big/popcount.oro java 612
@@ -160,7 +160,7 @@ examples/int/sum-range.oro windows 78
 examples/io/cmp.oro go 812
 examples/io/cmp.oro browser 93
 examples/io/cmp.oro java 593
-examples/io/cmp.oro windows 8885
+examples/io/cmp.oro windows 3234
 examples/io/count.oro go 218
 examples/io/count.oro browser 62
 examples/io/count.oro java 46
@@ -185,10 +185,10 @@ examples/json/peg.oro go 4734
 examples/json/peg.oro browser 3640
 examples/json/peg.oro java 4000
 examples/json/peg.oro windows 6171
-examples/json/tokenize.oro go 1765
-examples/json/tokenize.oro browser 1078
+examples/json/tokenize.oro go 468
+examples/json/tokenize.oro browser 265
 examples/json/tokenize.oro java 484
-examples/json/tokenize.oro windows 2109
+examples/json/tokenize.oro windows 687
 examples/json/tree.oro go 4218
 examples/json/tree.oro browser 3656
 examples/json/tree.oro java 4062
@@ -236,7 +236,7 @@ examples/logic/eratosthenes.oro windows 7640
 examples/logic/horner.oro go 390
 examples/logic/horner.oro browser 234
 examples/logic/horner.oro java 218
-examples/logic/horner.oro windows 35978
+examples/logic/horner.oro windows 5687
 examples/logic/leap.oro go 171
 examples/logic/leap.oro browser 78
 examples/logic/leap.oro java 78
@@ -280,7 +280,7 @@ examples/logic/windowtext.oro windows 1156
 examples/map/catalan.oro go 406
 examples/map/catalan.oro browser 93
 examples/map/catalan.oro java 93
-examples/map/catalan.oro windows 4093
+examples/map/catalan.oro windows 44704
 examples/map/collatz.oro go 953
 examples/map/collatz.oro browser 500
 examples/map/collatz.oro java 125
@@ -473,7 +473,7 @@ examples/os/wc-nested.oro go 953
 examples/os/wc-nested.oro browser 109
 examples/os/wc-nested.oro java 46
 examples/os/wc-nested.oro windows 125
-examples/os/wc.oro go 3546
+examples/os/wc.oro go 890
 examples/os/wc.oro browser 78
 examples/os/wc.oro java 62
 examples/os/wc.oro windows 140
@@ -753,7 +753,7 @@ gauntlet/differential/cases/fnv32.oro go 171
 gauntlet/differential/cases/fnv32.oro browser 109
 gauntlet/differential/cases/fnv32.oro java 62
 gauntlet/differential/cases/fnv32.oro windows 125
-gauntlet/differential/cases/fnv64-fold.oro go 171
+gauntlet/differential/cases/fnv64-fold.oro go 484
 gauntlet/differential/cases/fnv64-fold.oro browser 156
 gauntlet/differential/cases/fnv64-fold.oro java 46
 gauntlet/differential/cases/fnv64-fold.oro windows 156
@@ -764,7 +764,7 @@ gauntlet/differential/cases/fnv64.oro windows 109
 gauntlet/differential/cases/int-decimal.oro go 437
 gauntlet/differential/cases/int-decimal.oro browser 265
 gauntlet/differential/cases/int-decimal.oro java 265
-gauntlet/differential/cases/int-decimal.oro windows 6937
+gauntlet/differential/cases/int-decimal.oro windows 39925
 gauntlet/differential/cases/joins.oro go 281
 gauntlet/differential/cases/joins.oro browser 156
 gauntlet/differential/cases/joins.oro java 93
@@ -920,7 +920,7 @@ gauntlet/differential/cases/quotients.oro windows 171
 gauntlet/differential/cases/read-loop.oro go 171
 gauntlet/differential/cases/read-loop.oro browser 125
 gauntlet/differential/cases/read-loop.oro java 46
-gauntlet/differential/cases/read-loop.oro windows 949
+gauntlet/differential/cases/read-loop.oro windows 281
 gauntlet/differential/cases/read-order.oro go 218
 gauntlet/differential/cases/read-order.oro browser 78
 gauntlet/differential/cases/read-order.oro java 109

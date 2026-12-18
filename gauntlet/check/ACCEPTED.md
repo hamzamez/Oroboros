@@ -10707,3 +10707,27 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/logic/sum.oro java`
 - emitted text changed — `examples/logic/sum.oro windows`
 - emitted text changed — `examples/trp/trp.oro windows`
+
+## 2026-12-18 — on 0330f802, with uncommitted changes
+
+**Reason:** compile times judged on a quiet machine (hamza, 2026-12-18): the median 0.71x the baseline after ADR 0250 and the load memo; entries lowered where a pair confirms
+
+1184 runs: 842 emitted, 342 refused; 6242 of 6244 integer operations bounded, 1397 of 1522 loops proven. compiler pass, differential pass, tooling skip.
+
+
+7 compile(s) recorded FASTER, each confirmed by a pair:
+
+- `examples/io/cmp.oro windows` 8885 → 3234 ms, 0.56x; paired 4531 → 1828 ms, 0.40x
+- `examples/json/tokenize.oro go` 1765 → 468 ms, 0.42x; paired 734 → 312 ms, 0.43x
+- `examples/json/tokenize.oro browser` 1078 → 265 ms, 0.54x; paired 531 → 156 ms, 0.29x
+- `examples/json/tokenize.oro windows` 2109 → 687 ms, 0.64x; paired 921 → 484 ms, 0.53x
+- `examples/logic/horner.oro windows` 35978 → 5687 ms, 0.26x; paired 23140 → 3453 ms, 0.15x
+- `examples/os/wc.oro go` 3546 → 890 ms, 0.52x; paired 1500 → 562 ms, 0.38x
+- `gauntlet/differential/cases/read-loop.oro windows` 949 → 281 ms, 0.59x; paired 515 → 156 ms, 0.30x
+
+4 compile-time entr(ies) corrected, each cleared by a pair:
+
+- `examples/big/pidigits.oro windows` 4031 → 39015 ms; paired 25515 → 29265 ms, 1.15x
+- `examples/map/catalan.oro windows` 4093 → 44704 ms; paired 27343 → 27562 ms, 1.01x
+- `gauntlet/differential/cases/fnv64-fold.oro go` 171 → 484 ms; paired 171 → 171 ms, 1.00x
+- `gauntlet/differential/cases/int-decimal.oro windows` 6937 → 39925 ms; paired 24875 → 29828 ms, 1.20x

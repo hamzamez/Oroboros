@@ -47,7 +47,10 @@ func TestASeparationInsideAFormer(t *testing.T) {
 		{"a separation in a separation in a variant", even + inner + "export fn f() (Int) { g('some(array { 4, 8 })) }", ""},
 		{"its inner one false", even + inner + "export fn f() (Int) { g('some(array { 4, 7 })) }", "which is false"},
 		{"a map's values", three + "export fn f(m ∈ Map(Int, U)) (Int) { len(m) }", "among a map's keys or values"},
-		{"a constructor's own", three + "set R = 'ok(U) ∪ 'no\nexport fn f() (Int) { 1 }", "make it the variant's parameter, `set R(T) = 'ok(T) ∪ …`"},
+		// the variant's parameter, applied, since ADR 0247: the reader writes it
+		{"a constructor's own", three + "set R = 'ok(U) ∪ 'no\nfn g(r ∈ R) (0..255) { case r { 'ok(b) -> b[2]; 'no -> 0 } }\n" + head("len(b) == 3") + "g('ok(b)) }", ""},
+		{"a constructor's own, not in it", three + "set R = 'ok(U) ∪ 'no\nfn g(r ∈ R) (0..255) { case r { 'ok(b) -> b[2]; 'no -> 0 } }\n" + head("len(b) == 2") + "g('ok(b)) }",
+			"g requires r ∈ R"},
 		{"the variant's parameter", three + "set R(T) = 'ok(T) ∪ 'no\nfn g(r ∈ R(U)) (0..255) { case r { 'ok(b) -> b[2]; 'no -> 0 } }\n" + head("len(b) == 3") + "g('ok(b)) }", ""},
 	}
 	gen := func(src string) error {

@@ -570,14 +570,16 @@ func (e *ev) general(def string, as []Val) []Val {
 
 // literal says a table's elements are constants, or products of them.
 func literal(g graph) bool {
-	var is func(v Val) bool
-	is = func(v Val) bool {
+	var is func(v Val, inside bool) bool
+	is = func(v Val, inside bool) bool {
 		switch v := v.(type) {
 		case lit: // a number of N is no element a table holds yet (numbers.md §9)
 			return v.t.Kind == core.KInt || v.t.Kind == core.KStr || v.t.Kind == core.KBool
+		case absent: // a variant's slot its tag does not select (staticInts)
+			return inside && !PlantAbsentNotStatic
 		case tup:
 			for _, x := range v.vs {
-				if !is(x) {
+				if !is(x, true) {
 					return false
 				}
 			}
@@ -586,7 +588,7 @@ func literal(g graph) bool {
 		return false
 	}
 	for _, v := range g.vs {
-		if !is(v) {
+		if !is(v, false) {
 			return false
 		}
 	}

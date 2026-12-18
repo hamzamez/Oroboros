@@ -2,7 +2,8 @@
 
 Date: 2026-12-12
 Status: Accepted (hamza, 2026-12-12: "let the algebra decide what to build next", "I agree, that is the plan", its item 1; the "not now"
-of 2026-12-08 on a set of tables of a fixed length lifted)
+of 2026-12-08 on a set of tables of a fixed length lifted). Item 4's refusal in a variant's own constructor amended by
+[ADR 0247](0247-a-payloads-set-is-the-variants-parameter.md): that constructor's set is the variant's parameter, applied
 
 ## Context
 

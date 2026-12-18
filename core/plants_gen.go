@@ -2,7 +2,7 @@
 
 package core
 
-// 85 planted faults, registered so that a memo can key on the active ones.
+// 88 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	RegisterPlants("core", map[string]any{
 		"PlantAddressSetFree":        &PlantAddressSetFree,
@@ -56,6 +56,7 @@ func init() {
 		"PlantOwnHostUnbound":        &PlantOwnHostUnbound,
 		"PlantOwnSumParam":           &PlantOwnSumParam,
 		"PlantPartUnsaid":            &PlantPartUnsaid,
+		"PlantPayloadSetRefused":     &PlantPayloadSetRefused,
 		"PlantPlaceReadFirst":        &PlantPlaceReadFirst,
 		"PlantPlaceWrittenTwice":     &PlantPlaceWrittenTwice,
 		"PlantPrefixMinusUnary":      &PlantPrefixMinusUnary,
@@ -70,6 +71,7 @@ func init() {
 		"PlantSetAndValueOneName":    &PlantSetAndValueOneName,
 		"PlantSetFnUnfolded":         &PlantSetFnUnfolded,
 		"PlantSetFnsUnimported":      &PlantSetFnsUnimported,
+		"PlantShorthandShownApplied": &PlantShorthandShownApplied,
 		"PlantSigAliasUnresolved":    &PlantSigAliasUnresolved,
 		"PlantSinglePieceDropped":    &PlantSinglePieceDropped,
 		"PlantSpecComputed":          &PlantSpecComputed,
@@ -79,6 +81,7 @@ func init() {
 		"PlantStructuredClaimUnowed": &PlantStructuredClaimUnowed,
 		"PlantSumParamRefused":       &PlantSumParamRefused,
 		"PlantTagIsAName":            &PlantTagIsAName,
+		"PlantTagReadAsDefinition":   &PlantTagReadAsDefinition,
 		"PlantTelescopeRefused":      &PlantTelescopeRefused,
 		"PlantTopClaimRefused":       &PlantTopClaimRefused,
 		"PlantTreeParamsUnbound":     &PlantTreeParamsUnbound,

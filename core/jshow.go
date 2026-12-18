@@ -148,6 +148,11 @@ func ShowSet(ty string) string {
 			}
 		}
 		return strings.Join(parts, " × ")
+	case strings.HasSuffix(ty, ")") && strings.IndexByte(ty, '(') > 0 && strings.HasSuffix(ty[:strings.IndexByte(ty, '(')], "#sets") &&
+		!PlantShorthandShownApplied:
+		// THE READER'S INSTANCE IS THE PROGRAM'S SET (ADR 0247): `I#sets(0..255, 0..5)` is what the reader wrote for `set I = 'byte(0..255)
+		// ∪ 'call(0..5)`, a name no program can write, so its one instance, and a message names it as the program did, I
+		return setHead(strings.TrimSuffix(ty[:strings.IndexByte(ty, '(')], "#sets"))
 	case strings.HasSuffix(ty, ")") && strings.IndexByte(ty, '(') > 0:
 		i := strings.IndexByte(ty, '(')
 		parts := splitTop(ty[i+1 : len(ty)-1])
@@ -158,6 +163,9 @@ func ShowSet(ty string) string {
 	}
 	return setHead(ty)
 }
+
+// PlantShorthandShownApplied shows the reader's instance of a shorthand as written, `I#sets(…)` (TestAPayloadsSetIsTheVariantsParameter).
+var PlantShorthandShownApplied bool
 
 // setHead is a set's name: the language's by the convention (ADR 0067 item 3),
 // any other by σ_J.

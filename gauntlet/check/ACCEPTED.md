@@ -10593,3 +10593,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/table/sudoku.oro go`
 - emitted text changed — `examples/table/sudoku.oro java`
 - emitted text changed — `examples/table/sudoku.oro windows`
+
+## 2026-12-18 — on 440bc876, with uncommitted changes
+
+**Reason:** examples/json/grammar.oro written with ADR 0247's shorthand, its instructions a variant: a table of a variant's constants static data, 18 -> 39 MB/s, compile 1.2 -> 0.64 s (payloadsets-2026-12-18)
+
+1176 runs: 836 emitted, 340 refused; 6228 of 6230 integer operations bounded, 1380 of 1503 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- emitted text changed — `examples/json/grammar.oro browser`
+- emitted text changed — `examples/json/grammar.oro go`
+- emitted text changed — `examples/json/grammar.oro java`
+- emitted text changed — `examples/json/grammar.oro windows`

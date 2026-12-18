@@ -50,7 +50,19 @@ nothing to carry, so an enumeration needs nothing more.
 module's is written with its module, `result.'ok`. Its arguments are sets: `set Maybe(T) = 'just(T) ∪ 'nothing`, used as `Maybe(Int)`
 ([typevalues.md](typevalues.md)). `Option(T) = 'some(T) ∪ 'none` is the language's.
 
-A payload is a set's name, and a claim on it is made where the value is, `r ∈ 0..100 = …`: a constructor has no contract to decide one.
+**A payload may be any set** ([ADR 0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)). A variant is a polynomial
+functor, and a payload written as a set of its own, a range or a separation, is that functor applied to it: the reader writes
+
+```oro
+set I = 'byte(0..255) ∪ 'choice(-9..9) ∪ 'commit(-9..9) ∪ 'call(0..5) ∪ 'ret
+```
+
+as a generic variant with one parameter for each distinct payload set (`'choice` and `'commit` share one, as one slot), and `I` its
+instance at those sets. Membership in `I` is the predicate lifted tag by tag ([ADR 0228](../decisions/0228-a-separation-inside-a-former-is-its-predicate-lifted.md)):
+`tag(y) = call ⇒ payload(y) ∈ 0..5`, owed where a value is claimed in `I` (a parameter, a result, a binder's set) and known in the arm
+of a `case` that takes it apart. A constructor alone owes nothing: `'call(9)` is a value of the generic variant, and refused only where
+it is said to be in `I`. A message names the set `I`. A `pub` variant, and one with parameters of its own, write the parameter form,
+`set R(T) = 'call(T) ∪ …` and `R(0..5)` where it is claimed.
 
 **Two roles** may follow the tags ([errors.md](errors.md) §2, ADR 0040). `success 'c` names the constructor that is the value of the
 exception monad A + E: `try` continues on it and returns every other unchanged. `relevant` denies weakening: one of the variant's values
@@ -155,7 +167,8 @@ Each answer is the compiler's, asked 2026-12-12.
 | `set U = 'a(Int) ∪ Int` | *""Int" where a tag was expected in a set of tags"*: `∪` of sets that share values is no coproduct, and no host can say which |
 | `'x` in two variants of one module | *"x is defined twice — sum B declares a variant of that name"* |
 | `'x` twice in one | *"variant A: x is declared twice"* |
-| `'circle(0..100)` in a declaration | *"a constructor's payload is a set's name … claim the range where the value is made"* |
+| `pub set P = 'a(0..9) ∪ …` | *"a payload of a set of its own makes P a set definition … write the variant's parameters"* |
+| `set Q(T) = 'a(T) ∪ 'b(0..9)` | *"a variant with parameters of its own takes its payloads' sets as parameters too"* |
 | another variant's value at a `case` | *"two variants are two sets, whatever their shapes"* |
 | a variant at an entry point's parameter | *"as a parameter it is not built. Inside the program a definition may take one"* |
 | a relevant value as a statement | *"the result of g is a value of a relevant type, and it is discarded: use it, or discard it with ignore(…)"* |

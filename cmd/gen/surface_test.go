@@ -179,8 +179,9 @@ func TestTheDiagnosticsAreInJ(t *testing.T) {
 	for what, c := range map[string]struct{ src, want, not string }{
 		"a write to a value (4)": {"export fn f(n ∈ 0..9) (Int) {\n    x = n\n    x := 5\n    x\n}\n",
 			"`:=` writes a `var`", "frozen table"},
-		"a range payload (7)": {"set Shape = 'circle(0..1000) ∪ 'square(0..1000)\n\nexport fn a() (Int) { 0 }\n",
-			"'circle(0..1000) gives a range", "(int 0 1000)"},
+		// a payload's range is the variant's parameter since ADR 0247: the claim it owes is said in J
+		"a range payload (7)": {"set Shape = 'circle(0..1000) ∪ 'square(0..1000)\nfn area(s ∈ Shape) (Int) { case s { 'circle(r) -> r; 'square(a) -> a } }\n" +
+			"export fn a(n ∈ 0..2000) (Int) { area('circle(n)) }\n", "is in 0..1000", "(int 0 1000)"},
 		"the closure (7)": {"export fn mk(k ∈ 0..9) (Int) {\n    g = fn(v) { v * k }\n    g(2) + g\n}\n",
 			"fn(v) { v * k }", "#1.0"},
 		"the overflow hint (7)": {"use go\nexport fn sum(t ∈ Array(go.Word)) (Int) {\n    loop i = 0, acc = 0 {\n" +

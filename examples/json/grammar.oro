@@ -1,30 +1,32 @@
-// A JSON GRAMMAR, WRITTEN IN J (the plan's item 2, ADR 0246, tower-research §3.3; jsongrammar-2026-12-17): a PEG built by
+// A JSON GRAMMAR, WRITTEN IN J (the plan's item 1, ADR 0246, tower-research §3.3; jsongrammar-2026-12-17): a PEG built by
 // combinators at the static level into a parsing machine's program (Medeiros and Ierusalimschy's, LPeg's), run by one loop with
 // an explicit stack, its events in postorder, and a semantics folded over them by a second loop. No recursion at either level:
 // a rule refers to another by number, and the cycle value → object → pair → value lives in the run's stack.
 //
-// What it showed the compiler owes (the results name each): `prog`, a table made by a rule (`cat`), read at a run-time pc is
-// its graph since rulegraph-2026-12-18, one load; an instruction is a sum whose payloads are sets, which a variant cannot
-// state, so it is a tuple of fields here; and the backtrack loop's `q >= 0` at its exit is not derived.
+// An instruction is a variant whose payloads are sets (ADR 0247), the machine a `case` over it; the program, a table made by a
+// rule (`cat`), is read at a run-time pc as its graph (rulegraph-2026-12-18), static data (payloadsets-2026-12-18).
 
-// an instruction is (tag, byte or span, offset, rule): a table of them is one column a field, each with its own values.
-// tags: 1 byte, 2 range (lo * 256 + hi), 3 any, 4 choice, 5 commit, 6 call, 7 return, 9 open, 10 close, 11 end
+// --- the machine's instructions: a sum, each tag's payload its own set (ADR 0247) -------------------------------------
+// a byte; a range lo..hi as lo * 256 + hi; any byte; a backtrack point at pc + d, and its commit to pc + d; a call of rule r, a
+// return; a captured rule's open and close; the end
+set Ins = 'byte(0..255) ∪ 'range(0..65535) ∪ 'any ∪ 'choice(-4096..4096) ∪ 'commit(-4096..4096) ∪ 'call(0..5) ∪ 'ret ∪
+    'open(0..5) ∪ 'close(0..5) ∪ 'end
 
 // --- the combinators, each a static table of instructions -----------------------------------------------------------
 fn cat(a, b) { array { if k < len(a) { a[k] } else { b[k - len(a)] } : k ∈ 0..len(a) + len(b) - 1 } }
-fn lit(c) { array { (1, c, 0, 0) } }
-fn range(lo, hi) { array { (2, lo * 256 + hi, 0, 0) } }
-fn any() { array { (3, 0, 0, 0) } }
-fn call(r) { array { (6, 0, 0, r) } }
-fn alt(a, b) { cat(cat(array { (4, 0, len(a) + 2, 0) }, a), cat(array { (5, 0, len(b) + 1, 0) }, b)) }
-fn many(p) { cat(cat(array { (4, 0, len(p) + 2, 0) }, p), array { (5, 0, 0 - len(p) - 1, 0) }) }
+fn lit(c) { array { 'byte(c) } }
+fn range(lo, hi) { array { 'range(lo * 256 + hi) } }
+fn any() { array { 'any } }
+fn call(r) { array { 'call(r) } }
+fn alt(a, b) { cat(cat(array { 'choice(len(a) + 2) }, a), cat(array { 'commit(len(b) + 1) }, b)) }
+fn many(p) { cat(cat(array { 'choice(len(p) + 2) }, p), array { 'commit(0 - len(p) - 1) }) }
 fn many1(p) { cat(p, many(p)) }
-fn opt(p) { cat(cat(array { (4, 0, len(p) + 2, 0) }, p), array { (5, 0, 1, 0) }) }
+fn opt(p) { cat(cat(array { 'choice(len(p) + 2) }, p), array { 'commit(1) }) }
 fn word4(a, b, c, d) { cat(cat(lit(a), lit(b)), cat(lit(c), lit(d))) }
 fn word5(a, b, c, d, e) { cat(word4(a, b, c, d), lit(e)) }
 // a rule's code: captured between its open and its close, then a return
-fn captured(r, body) { cat(cat(array { (9, 0, 0, r) }, body), array { (10, 0, 0, r), (7, 0, 0, 0) }) }
-fn plain(body) { cat(body, array { (7, 0, 0, 0) }) }
+fn captured(r, body) { cat(cat(array { 'open(r) }, body), array { 'close(r), 'ret }) }
+fn plain(body) { cat(body, array { 'ret }) }
 
 // --- the grammar: six rules, referring to each other by number -------------------------------------------------------
 ws = many(alt(alt(lit(32), lit(9)), alt(lit(10), lit(13))))
@@ -40,7 +42,7 @@ num = plain(cat(cat(opt(lit(45)), digits), cat(opt(cat(lit(46), digits)),
     opt(cat(cat(alt(lit(101), lit(69)), opt(alt(lit(43), lit(45)))), digits)))))
 
 // the program: call the first rule and end, then the rules laid out one after another; each rule's start by prefix sums
-head = array { (6, 0, 0, 0), (11, 0, 0, 0) }
+head = array { 'call(0), 'end }
 prog = cat(cat(cat(head, value), cat(object, pair)), cat(cat(arr, str), num))
 starts = array {
     len(head),
@@ -66,36 +68,31 @@ export fn parse(src ∈ Array(0..255)) (Int) where len(src) < 2^20 {
         fail == 1 -> {
             // back to the nearest backtrack point, past the returns above it
             q = loop q = sp { q > 0 && kpos[q - 1] < 0 -> again(q - 1); else -> q }
-            // `q <= 0`, where `q == 0` is meant: the loop exits with q >= 0, which the decision does not derive
             if q <= 0 { (0, ne) } else { again(kpc[q - 1], kpos[q - 1], q - 1, kev[q - 1], 0) }
         }
         pc < 0 || pc >= len(prog) -> (0, ne)
         sp >= cap || ne >= evcap -> (0, ne)
-        else -> {
-            (t, c, d, r) = prog[pc]
-            case {
-                t == 1 -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
-                t == 2 -> if pos < len(src) && src[pos] >= c / 256 && src[pos] <= c % 256 { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
-                t == 3 -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
-                t == 4 -> {
-                    kpc[sp] := pc + d
-                    kpos[sp] := pos
-                    kev[sp] := ne
-                    again(pc + 1, pos, sp + 1, ne, 0)
-                }
-                t == 5 -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0)
-                t == 6 -> {
-                    kpc[sp] := pc + 1
-                    kpos[sp] := 0 - 1
-                    kev[sp] := ne
-                    again(starts[r], pos, sp + 1, ne, 0)
-                }
-                t == 7 -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0) } else { (0, ne) }
-                t == 9 -> { ev[ne] := 2 * r; again(pc + 1, pos, sp, ne + 1, 0) }
-                t == 10 -> { ev[ne] := 2 * r + 1; again(pc + 1, pos, sp, ne + 1, 0) }
-                t == 11 -> (if pos == len(src) { 1 } else { 0 }, ne)
-                else -> (0, ne)
+        else -> case prog[pc] {
+            'byte(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'range(r) -> if pos < len(src) && src[pos] >= r / 256 && src[pos] <= r % 256 { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'choice(d) -> {
+                kpc[sp] := pc + d
+                kpos[sp] := pos
+                kev[sp] := ne
+                again(pc + 1, pos, sp + 1, ne, 0)
             }
+            'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0)
+            'call(r) -> {
+                kpc[sp] := pc + 1
+                kpos[sp] := 0 - 1
+                kev[sp] := ne
+                again(starts[r], pos, sp + 1, ne, 0)
+            }
+            'ret -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0) } else { (0, ne) }
+            'open(r) -> { ev[ne] := 2 * r; again(pc + 1, pos, sp, ne + 1, 0) }
+            'close(r) -> { ev[ne] := 2 * r + 1; again(pc + 1, pos, sp, ne + 1, 0) }
+            'end -> (if pos == len(src) { 1 } else { 0 }, ne)
         }
     }
     // --- a semantics, folded over the postorder: how many values, how deep the containers nest -------------------------

@@ -78,6 +78,9 @@ type UsageEnv struct {
 	consumed map[string]Usage
 }
 
+// PlantTagReadAsDefinition reads a tag applied as the definition of its spelling (TestATagIsNoDefinitionsCall).
+var PlantTagReadAsDefinition bool
+
 // ParamUsage is the usage of a definition's parameter j in its body: what
 // handing it a value does with the value.
 func (u *UsageEnv) ParamUsage(name string, j int) Usage {
@@ -233,7 +236,11 @@ func (u *UsageEnv) apply(x string, t *Apply, outer bool) Usage {
 			recv = func(j int) Usage { return u.Of(f.Params[j], f.Body, false) }
 		}
 	case *Var:
-		if l, ok := u.Defs[f.Name]; ok && f.Name != x && len(l.Params) == len(t.Args) {
+		// A TAG IS NO DEFINITION (ADR 0159: no binder binds one): `'call(r)` is a constructor applied, strict in r, whatever
+		// definition shares its spelling. Read as the definition `fn call(r) { array { 'call(r) } }`, the parameter's usage
+		// asked for itself and the walk never ended (the JSON grammar's combinators, payloadsets-2026-12-18), and elsewhere a
+		// tag took a definition's usage. PlantTagReadAsDefinition reads it so.
+		if l, ok := u.Defs[f.Name]; ok && f.Name != x && len(l.Params) == len(t.Args) && (!f.Tag || PlantTagReadAsDefinition) {
 			recv = func(j int) Usage { return u.ParamUsage(f.Name, j) }
 		}
 	}

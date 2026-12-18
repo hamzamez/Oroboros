@@ -671,6 +671,9 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		if err != nil {
 			return nil, nil, err
 		}
+		if err := p.liftPayloads(v, pub || export); err != nil {
+			return nil, nil, err
+		}
 		for _, it := range v.Items {
 			if it.Ctor != "" {
 				public(TagSym(it.Ctor))
@@ -1040,7 +1043,7 @@ func (p *parser) variant() (*VariantDecl, error) {
 				return nil, err
 			}
 			it.Payload = p.toSet(s, "")
-			if holdsSep(it.Payload) { // a payload is a set's name, with no contract to decide a claim by (data.md §5.5.3)
+			if holdsSep(it.Payload) && PlantPayloadSetRefused { // as before the shorthand: a separation refused here (ADR 0228 item 4)
 				return nil, p.errorf("a constructor's payload is a set with no claim of its own, and '%s's holds a separation, set { x ∈ S : φ }: make "+
 					"it the variant's parameter, `set R(T) = '%s(T) ∪ …`, and write R(that set) where it is claimed", Spell(it.Ctor), Spell(it.Ctor))
 			}
@@ -1071,6 +1074,68 @@ func (p *parser) variant() (*VariantDecl, error) {
 	}
 	return v, nil
 }
+
+// A PAYLOAD THAT IS A SET OF ITS OWN IS THE VARIANT'S PARAMETER, applied (ADR 0247, the shorthand of ADR 0228's form): a variant is
+// a polynomial functor F(B, R) = byte × B + call × R + …, and `set I = 'byte(0..255) ∪ 'call(0..5)` is F applied to those sets, whose
+// membership is the predicate lifted tag by tag, tag(y) = call ⇒ payload(y) ∈ 0..5 (Hermida and Jacobs 1998; ADR 0228). So the
+// reader writes what a program would: the generic variant `I#sets(P1, P2) = 'byte(P1) ∪ 'call(P2)`, one parameter for each distinct
+// payload set that is no set's name (two payloads of one set share one, as one slot), and I, a set definition, its instance at the
+// sets written. Nothing after the reader sees the shorthand. PlantPayloadSetRefused refuses it as before.
+func (p *parser) liftPayloads(v *VariantDecl, named bool) error {
+	var args []Expr
+	param := map[string]string{}
+	for i := range v.Items {
+		it := &v.Items[i]
+		if it.Payload == nil {
+			continue
+		}
+		// a range or a separation, the sets ADR 0247 lifts; a product's or a record's payload is several slots, refused by the core's
+		// reader as not built (ADR 0042)
+		if !holdsSep(it.Payload) && !strings.HasPrefix(TypeName(newDesugarer().term(it.Payload)), "int ") {
+			continue
+		}
+		if PlantPayloadSetRefused {
+			return nil // refused by the reader of the core term, as before
+		}
+		key := p.showSet(it.Payload)
+		name, ok := param[key]
+		if !ok {
+			name = fmt.Sprintf("P%d#", len(args)+1)
+			param[key] = name
+			args = append(args, it.Payload)
+		}
+		it.Payload = &Var{Name: name}
+	}
+	if len(args) == 0 {
+		return nil
+	}
+	jn := v.Name
+	switch {
+	case named:
+		return p.errorf("set %s: a payload of a set of its own makes %s a set definition, an instance of a variant the reader writes, and a "+
+			"set definition is not named from another module (spec/typevalues.md §10): write the variant's parameters, "+
+			"`pub set R(T) = '%s(T) ∪ …`, and R(the set) where it is claimed", jn, jn, Spell(v.Items[0].Ctor))
+	case len(v.Params) > 0:
+		return p.errorf("set %s: a variant with parameters of its own takes its payloads' sets as parameters too: `set %s(%s, T) = …(T) …`, "+
+			"and the set written at its instance", jn, jn, strings.Join(v.Params, ", "))
+	}
+	if _, dup := p.setDefs[jn]; dup {
+		return p.errorf("set %s is defined twice", jn)
+	}
+	for _, a := range args {
+		v.Params = append(v.Params, param[p.showSet(a)])
+	}
+	generic := v.Name + "#sets"
+	v.Name = generic
+	if p.setDefs == nil {
+		p.setDefs = map[string]Expr{}
+	}
+	p.setDefs[jn] = &Apply{Fn: &Var{Name: generic}, Args: args}
+	return nil
+}
+
+// PlantPayloadSetRefused refuses a payload of a set of its own, as before ADR 0247 (TestAPayloadsSetIsTheVariantsParameter).
+var PlantPayloadSetRefused bool
 
 // coreFormer refuses the core's place formers written as a binder's set
 // (ADR 0135): a set ranges over values, and a cell or a buffer is a place, so

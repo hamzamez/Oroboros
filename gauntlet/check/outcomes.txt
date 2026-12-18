@@ -532,13 +532,13 @@
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/io/wc.oro windows emitted 4da652267f0e84c1242dfc64b232c570b865f0a34de09d06c4010b9c326301be
    note: gen-main: 80 of 80 integer operations bounded; 10 of 11 loop(s) proven terminating
-== examples/json/grammar.oro go emitted 3fb1057002abb7441e0d04149900669d84c7bfa8e110b924107b2a3048b1bb38
+== examples/json/grammar.oro go emitted d20caaaabbfff1e35e6bccbafb2c572203f1232d275222a1e8a003c515f83874
    note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
-== examples/json/grammar.oro browser emitted 2c7db16421a446287ac8f46c2812b429989409d1141b51a99ad06cb2db93f519
+== examples/json/grammar.oro browser emitted 0bf1cf3ca3d48990f0186c6bba82ed81a165d1beaa86bf19f5c9ad29d5205f21
    note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
-== examples/json/grammar.oro java emitted e306ef43d8e0d00a45d0623347ef2f68bc95f11a6385668a7bc6608fde05c59c
+== examples/json/grammar.oro java emitted 698bb16ce60b7ab94ee6412b17eb73b5847fe4865cde433b96e757dbcfc5d660
    note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
-== examples/json/grammar.oro windows emitted 9b605b0316c77d9e8d12afc6587eff7433d208876f2d9482b4f1536c7cf4ef3a
+== examples/json/grammar.oro windows emitted b32da6abf7def06b51572644ce83839c221d6395cc611fa25fd91d14dcd03d5d
    note: gen-parse: 42 of 42 integer operations bounded; 2 of 3 loop(s) proven terminating
 == examples/json/tokenize.oro go emitted 68200ac88e2f468a06f05814d35208bbb3583362485ed2817d23d1973ddc5921
    note: gen-tokens: 28 of 28 integer operations bounded; 3 of 3 loop(s) proven terminating

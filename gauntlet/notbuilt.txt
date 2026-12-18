@@ -28,13 +28,6 @@ refused: "among a map's keys or values"
 set V = set { v ∈ 0..9 : v != 5 }
 export fn f(m ∈ Map(Int, V)) (Int) { case m[3] { 'some(v) -> 100 / (v - 5); 'none -> 0 } }
 
-## separation-in-a-constructor go
-A separation in a variant's own constructor (ADR 0061, 0228).
-refused: "a constructor's payload is a set with no claim of its own"
-set V = set { v ∈ 0..9 : v != 5 }
-set W = 'some_(V) ∪ 'no
-export fn f(n ∈ V) (W) { W.'some_(n) }
-
 ## membership-in-a-variant go
 Membership in a set that is not of integers (ADR 0061).
 refused: "built for a set of integers"

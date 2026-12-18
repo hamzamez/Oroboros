@@ -1177,7 +1177,15 @@ func staticInts(g graph, shape Val, c int) ([]int64, bool) {
 	}
 	xs := make([]int64, 0, len(g.vs))
 	for _, x := range g.vs {
-		l, ok := like(shape, x)[c].(lit)
+		a := like(shape, x)[c]
+		// A SLOT NO CONSTRUCTOR SELECTS IS ⊥, and any value refines ⊥: a variant's payload slot under another tag is never read,
+		// its tag deciding, so it is 0 in static data. Not, a table of a variant's constants (a parsing machine's program) was
+		// no static data and was made where it was read, at every round of the machine (jsongrammar). PlantAbsentNotStatic.
+		if _, bot := a.(absent); bot && !PlantAbsentNotStatic {
+			xs = append(xs, 0)
+			continue
+		}
+		l, ok := a.(lit)
 		if !ok || l.t.Kind != core.KInt || l.t.Int > 1<<53-1 || l.t.Int < -(1<<53-1) {
 			return nil, false
 		}
@@ -1185,6 +1193,10 @@ func staticInts(g graph, shape Val, c int) ([]int64, bool) {
 	}
 	return xs, true
 }
+
+// PlantAbsentNotStatic keeps a column holding a slot no constructor selects out of static data, as before
+// (TestATableOfAVariantsConstantsIsStatic).
+var PlantAbsentNotStatic bool
 
 // A TABLE BY A RULE IS ITS GRAPH WHERE IT IS READ AT A RUN-TIME INDEX (jsongrammar-2026-12-17): a table is a function on
 // [0, n), and where n is known and the rule's value at each k is a constant, the function is its graph {(k, f(k))}, read as a

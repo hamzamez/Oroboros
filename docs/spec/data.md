@@ -290,7 +290,8 @@ A module's own and the language's are written bare, and an imported module's thr
 #### 5.5.3 Its sets are given, never guessed
 
 Inside the program nothing asks for them: `'some(3)` is of `Option(Int)` by its payload. A header says them, `(Option(Int))`, whole: `Option` alone is refused, and so is
-the wrong number.
+the wrong number. A payload written as a set of its own, `'call(0..5)`, is a parameter the reader gives the variant and applies at that set
+(ADR 0247, sums.md §2).
 
 #### 5.5.4 A variant's parameter
 

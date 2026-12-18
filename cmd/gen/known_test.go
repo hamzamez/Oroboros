@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/core"
 	"oroboros/eval"
 	"oroboros/ir"
 	"oroboros/planted"
@@ -182,5 +183,85 @@ func TestATableByARuleIsItsGraph(t *testing.T) {
 	eval.PlantRuleGraphAlways = false
 	if h := code[strings.Index(code, "func GenH"):]; err != nil || !strings.Contains(h, "[v0]") {
 		t.Errorf("with every rule a graph, the squares should be loaded, so the witness can fail: %v\n%s", err, h)
+	}
+}
+
+// A TABLE OF A VARIANT'S CONSTANTS IS STATIC DATA (eval.staticInts, literal): a variant's value is its tag and a slot for each
+// payload set, and a slot its tag does not select is ⊥, never read, so 0 in static data. Read at a run-time index, the table is the
+// program's one copy; not static, it was made where it was read, at every round of a loop. PlantAbsentNotStatic keeps ⊥ out.
+func TestATableOfAVariantsConstantsIsStatic(t *testing.T) {
+	const src = "set Op(B, R) = 'byte(B) ∪ 'call(R) ∪ 'ret\n" +
+		"prog = array { 'call(1), 'byte(97), 'ret, 'byte(98) }\n" +
+		"export fn f(n ∈ 0..100) (Int) {\n" +
+		"    loop i = 0, s = 0 {\n" +
+		"        i >= n -> s\n" +
+		"        else -> case prog[i % 4] { 'byte(c) -> again(i + 1, s + c); 'call(r) -> again(i + 1, s + r); 'ret -> again(i + 1, s) }\n" +
+		"    }\n" +
+		"}\n"
+	code, err := genGo(t, src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body := code[strings.Index(code, "func GenF"):]
+	if strings.Contains(body, ":= []") || !strings.Contains(code, "\nvar ") {
+		t.Errorf("want the variant's table static data, read where it is read:\n%s", code)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantAbsentNotStatic = true
+	code, err = genGo(t, src)
+	eval.PlantAbsentNotStatic = false
+	if err != nil || !strings.Contains(code[strings.Index(code, "func GenF"):], ":= []") {
+		t.Errorf("with ⊥ kept out of static data the table should be made where it is read, so the witness can fail: %v\n%s", err, code)
+	}
+}
+
+// A PAYLOAD'S SET IS THE VARIANT'S PARAMETER (ADR 0247, core.liftPayloads): `set I = 'byte(0..255) ∪ 'call(0..5)` is the reader's
+// generic variant applied at those sets, its claim tag by tag (ADR 0228), so a `case` arm knows `r ∈ 0..5` and a value claimed in I
+// owes it; a separation in a constructor is the same; and a message names the set as the program did. Refused, saying the form that
+// works: a pub one, and one with parameters of its own. The faults: the shorthand refused as before; the reader's instance shown.
+func TestAPayloadsSetIsTheVariantsParameter(t *testing.T) {
+	const ok = "set I = 'byte(0..255) ∪ 'choice(-9..9) ∪ 'commit(-9..9) ∪ 'call(0..5) ∪ 'ret\n" +
+		"starts = array { 2, 58, 82, 110, 134, 150 }\n" +
+		"fn step(x ∈ I) (Int) { case x { 'byte(c) -> c; 'choice(d) -> d; 'commit(d) -> 0 - d; 'call(r) -> starts[r]; 'ret -> 0 } }\n" +
+		"export fn f(n ∈ 0..5) (Int) { step('call(n)) + step('byte(n * 40)) + step('commit(n)) }\n"
+	if _, err := genGo(t, ok); err != nil {
+		t.Errorf("each tag's payload in its set: want it compiled, the index starts[r] proven, got %v", err)
+	}
+	bad := strings.Replace(ok, "f(n ∈ 0..5)", "f(n ∈ 0..9)", 1)
+	if _, err := genGo(t, bad); err == nil || !strings.Contains(err.Error(), "is in 0..5") {
+		t.Errorf("'call(9) claimed in I: want its payload's set owed, got %v", err)
+	}
+	const sep = "set V = set { v ∈ 0..9 : v != 5 }\nset W = 'some_(V) ∪ 'no\n" +
+		"fn g(x ∈ W) (Int) { case x { 'some_(v) -> 100 / (v - 5); 'no -> 0 } }\n" +
+		"export fn f(n ∈ 0..9) (Int) { g('some_(n)) }\n"
+	_, err := genGo(t, sep)
+	if err == nil || !strings.Contains(err.Error(), "x ∈ W, which does not follow") {
+		t.Errorf("a separation payload: want 5 refused, named by the program's set W, got %v", err)
+	}
+	if _, err := genGo(t, strings.Replace(sep, "n ∈ 0..9", "n ∈ V", 1)); err != nil {
+		t.Errorf("a separation payload given its set: want it compiled, got %v", err)
+	}
+	if _, err := genGo(t, "pub set P = 'a(0..9) ∪ 'b\nexport fn f() (Int) { 1 }\n"); err == nil || !strings.Contains(err.Error(), "pub set R(T)") {
+		t.Errorf("a pub variant with a payload's set: want the parameter form said, got %v", err)
+	}
+	if _, err := genGo(t, "set Q(T) = 'a(T) ∪ 'b(0..9)\nexport fn f() (Int) { 1 }\n"); err == nil || !strings.Contains(err.Error(), "parameters of its own") {
+		t.Errorf("a variant with parameters and a payload's set: want the refusal saying so, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantPayloadSetRefused = true
+	_, err = genGo(t, ok)
+	core.PlantPayloadSetRefused = false
+	if err == nil {
+		t.Error("with the shorthand refused, a payload's range should be refused, so the witness can fail")
+	}
+	core.PlantShorthandShownApplied = true
+	_, err = genGo(t, sep)
+	core.PlantShorthandShownApplied = false
+	if err == nil || !strings.Contains(err.Error(), "#sets") {
+		t.Errorf("with the reader's instance shown, the message should name W#sets, so the witness can fail: %v", err)
 	}
 }

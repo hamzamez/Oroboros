@@ -1,6 +1,10 @@
 package core
 
-import "testing"
+import (
+	"testing"
+
+	"oroboros/planted"
+)
 
 // TREE USAGE ON THE SHAPES RELEVANCE TURNS ON (abstract.md §8.1). Each case is
 // a definition's body and whether its parameter r is used on every path that
@@ -78,5 +82,40 @@ func TestTreeUsageOnTheShapesRelevanceTurnsOn(t *testing.T) {
 	}
 	if !inner(`{ r = w(i); again(r + 1) }`).Relevant() {
 		t.Error("a value bound in an iteration and passed to the jump counted as unused")
+	}
+}
+
+// A TAG IS NO DEFINITION'S CALL (usage.go's apply): `'keep(r)` constructs, and is strict in r, whatever the definition `keep` does
+// with its parameter; and a definition whose body applies the tag of its own spelling is walked once. Read as the definition, h's r
+// took drop's usage, unused, and call's parameter asked for itself without end. PlantTagReadAsDefinition reads it so.
+func TestATagIsNoDefinitionsCall(t *testing.T) {
+	usage := func(src, def string) Usage {
+		decls, err := ReadProgram(src, "", ".", ".")
+		if err != nil {
+			t.Fatalf("%s: %v", src, err)
+		}
+		defs := map[string]*Lam{}
+		for _, d := range decls {
+			if d, ok := d.(*DefDecl); ok {
+				defs[d.Name] = d.Value.(*Lam)
+			}
+		}
+		return (&UsageEnv{Defs: defs}).ParamUsage(def, 0)
+	}
+	const shadow = "set S = 'drop(Int) ∪ 'no\nfn drop(x) { 0 }\nfn h(r) { 'drop(r) }"
+	if !usage(shadow, "h").Relevant() {
+		t.Error("'drop(r) constructs a value of r: want r used, not the definition drop's usage")
+	}
+	const self = "set S = 'call(Int) ∪ 'no\nfn call(r) { 'call(r) }"
+	if !usage(self, "call").Relevant() {
+		t.Error("call's body constructs 'call(r): want r used")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantTagReadAsDefinition = true
+	defer func() { PlantTagReadAsDefinition = false }()
+	if usage(shadow, "h").Relevant() {
+		t.Error("with a tag read as the definition of its spelling, r should take drop's usage, unused, so the witness can fail")
 	}
 }

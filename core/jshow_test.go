@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"oroboros/planted"
 )
 
 // SHOWTERM IS A RIGHT INVERSE OF READING ON D'S IMAGE: for every definition the
@@ -151,5 +153,36 @@ func TestNotEqualIsTheNegationOfEquality(t *testing.T) {
 	not, _ := ReadTerm("!(a == b)")
 	if ne.String() != not.String() || ne.String() != "(if (= a b) false true)" {
 		t.Errorf("a != b reads as %s, !(a == b) as %s", ne, not)
+	}
+}
+
+// A WILDCARD IS WRITTEN AS THE PROGRAM WROTE IT (jshow.go): a case's `_ ->` is no tag, and a tuple pattern's discarded component is
+// `_`, so J read back is the term (grammarlib-2026-12-18: lib/grammar's `case code(k) { …; _ -> … }` came back as `'_`, and
+// `(code, _) = f` as `#_`, which J does not read). PlantWildcardShownAsTag writes them so.
+func TestAWildcardIsWrittenAsWritten(t *testing.T) {
+	forms, err := ReadEntry("set S = 'x ∪ 'y\nfn f(g) { (a, _) = g; case a { 'x -> 1; _ -> 2 } }\n", "w.oro")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var term *Term
+	for _, f := range forms {
+		if f.Kind == "def" && f.Term != nil {
+			term = f.Term
+		}
+	}
+	if term == nil {
+		t.Fatal("no definition read")
+	}
+	show := func() string { return ShowTerm(term) }
+	if j := show(); !strings.Contains(j, "(a, _) =") || !strings.Contains(j, "; _ -> 2") {
+		t.Errorf("want the wildcards as written, got %s", j)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantWildcardShownAsTag = true
+	defer func() { PlantWildcardShownAsTag = false }()
+	if j := show(); !strings.Contains(j, "'_") {
+		t.Errorf("with the wildcard shown as a tag it should read '_, so the witness can fail: %s", j)
 	}
 }

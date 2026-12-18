@@ -1,0 +1,31 @@
+// A JSON GRAMMAR, BY lib/grammar (the plan's item 1, ADR 0246, tower-research §3; grammarlib-2026-12-18): JSON's grammar as a
+// module's combinators, its parse the library's machine, and a semantics, how many values and how deep the containers nest, folded
+// over the events by a loop. Rules 0 (value), 1 (object) and 2 (array) are the grammar's cycles, each a call by number; the string,
+// the number and the white space are values, defined before their use, so unfolded where they are used (jsongrammar-2026-12-17 is
+// this program with the machine written in it).
+use grammar
+
+ws = grammar.many(grammar.class(" \t\n\r"))
+digits = grammar.many1(grammar.range(48, 57))
+str = grammar.seq(grammar.byte(34), grammar.seq(grammar.many(grammar.alt(grammar.seq(grammar.byte(92), grammar.anybyte()),
+    grammar.alt(grammar.range(0, 33), grammar.alt(grammar.range(35, 91), grammar.range(93, 255))))), grammar.byte(34)))
+num = grammar.seq(grammar.seq(grammar.opt(grammar.byte(45)), digits), grammar.seq(grammar.opt(grammar.seq(grammar.byte(46), digits)),
+    grammar.opt(grammar.seq(grammar.seq(grammar.class("eE"), grammar.opt(grammar.class("+-"))), digits))))
+value = grammar.capture(0, grammar.seq(grammar.seq(ws, grammar.alt(grammar.alt(grammar.alt(grammar.call(1), grammar.call(2)), grammar.alt(str, num)),
+    grammar.alt(grammar.alt(grammar.text("true"), grammar.text("false")), grammar.text("null")))), ws))
+pair = grammar.seq(grammar.seq(ws, str), grammar.seq(grammar.seq(ws, grammar.byte(58)), grammar.call(0)))
+object = grammar.capture(1, grammar.seq(grammar.seq(grammar.byte(123), ws), grammar.seq(grammar.opt(grammar.seq(pair, grammar.many(grammar.seq(grammar.byte(44), pair)))), grammar.byte(125))))
+arr = grammar.capture(2, grammar.seq(grammar.seq(grammar.byte(91), ws), grammar.seq(grammar.opt(grammar.seq(grammar.call(0), grammar.many(grammar.seq(grammar.byte(44), grammar.call(0))))), grammar.byte(93))))
+json = grammar.add(grammar.add(grammar.add(grammar.empty(), value), object), arr)
+
+// values * 1000 + depth * 10 + ok, as the experiment answered
+export fn parse(src ∈ Array(0..255)) (Int) where len(src) < 2^20 {
+    (ok, ne, ev) = grammar.parse(json, src)
+    loop k = 0, values = 0, d = 0, mx = 0 {
+        k >= ne || 2 * k >= len(ev) -> values * 1000 + mx * 10 + ok
+        ev[2 * k] == 1 -> again(k + 1, values + 1, d, mx)
+        ev[2 * k] == 2 || ev[2 * k] == 4 -> again(k + 1, values, d + 1, if d + 1 > mx { d + 1 } else { mx })
+        ev[2 * k] == 3 || ev[2 * k] == 5 -> again(k + 1, values, d - 1, mx)
+        else -> again(k + 1, values, d, mx)
+    }
+}

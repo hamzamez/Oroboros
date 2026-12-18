@@ -265,3 +265,29 @@ func TestAPayloadsSetIsTheVariantsParameter(t *testing.T) {
 		t.Errorf("with the reader's instance shown, the message should name W#sets, so the witness can fail: %v", err)
 	}
 }
+
+// A KNOWN INDEX IS DECIDED NOW (eval.inDomain): at a known index into a table of known length, 0 <= k < n is evaluated, and true it
+// owes the prover nothing; false, it is owed and refused as before. PlantKnownIndexOwed owes every one.
+func TestAKnownIndexIsDecidedNow(t *testing.T) {
+	const src = "t = array { 3, 1, 4, 1, 5, 9, 2, 6 }\nexport fn f(n ∈ 0..7) (Int) { t[2] + t[n] }\n"
+	claims := func() int {
+		before := ir.ProveTotal.Claims
+		if _, err := genGo(t, src); err != nil {
+			t.Fatal(err)
+		}
+		return ir.ProveTotal.Claims - before
+	}
+	now := claims()
+	if _, err := genGo(t, "t = array { 3, 1, 4 }\nexport fn f() (Int) { t[5] }\n"); err == nil || !strings.Contains(err.Error(), "an indexing") {
+		t.Errorf("a known index past the table: want it refused as an indexing, got %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantKnownIndexOwed = true
+	owed := claims()
+	eval.PlantKnownIndexOwed = false
+	if owed <= now {
+		t.Errorf("with a known index owed, the prover should be asked more (%d against %d), so the witness can fail", owed, now)
+	}
+}

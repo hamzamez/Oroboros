@@ -338,7 +338,7 @@ func showBody(t *Term) string {
 		// A TUPLE LITERAL TAKEN APART, `(a, b) = (x, y)`, is the Church tuple applied to the continuation, whose one parameter
 		// `#k` a redex would read as a binding of `#k` (golibdes-2026-12-10)
 		if p, v, body, ok := tupleBinding(t); ok && t.Kids[0].Kind == KFn {
-			stmts = append(stmts, "("+strings.Join(ShowNames(p), ", ")+") = "+ShowTerm(v))
+			stmts = append(stmts, "("+strings.Join(tupleNamesJ(p), ", ")+") = "+ShowTerm(v))
 			t = body
 			continue
 		}
@@ -362,7 +362,7 @@ func showBody(t *Term) string {
 			continue
 		}
 		if p, v, body, ok := tupleBinding(t); ok {
-			stmts = append(stmts, "("+strings.Join(ShowNames(p), ", ")+") = "+ShowTerm(v))
+			stmts = append(stmts, "("+strings.Join(tupleNamesJ(p), ", ")+") = "+ShowTerm(v))
 			t = body
 			continue
 		}
@@ -605,6 +605,8 @@ func showPat(p *Term) string {
 	switch {
 	case p.Kind == KName && p.Name == "else":
 		return "else"
+	case p.Kind == KName && p.Name == "_" && !PlantWildcardShownAsTag: // a case's wildcard, no tag (grammarlib-2026-12-18)
+		return "_"
 	case p.Kind == KName:
 		return tagJ(p.Name)
 	case p.Kind == KApp && len(p.Kids) >= 1 && p.Kids[0].Kind == KName:
@@ -615,6 +617,21 @@ func showPat(p *Term) string {
 		return tagJ(p.Kids[0].Name) + "(" + strings.Join(args, ", ") + ")"
 	}
 	return ShowTerm(p)
+}
+
+// PlantWildcardShownAsTag writes a case's wildcard as a tag, `'_`, and a tuple's discarded component as `#_`, as before
+// (TestShowTermReadsBackToItsTerm).
+var PlantWildcardShownAsTag bool
+
+// tupleNamesJ are a tuple pattern's names as the program wrote them: a component discarded is `_` (grammarlib-2026-12-18).
+func tupleNamesJ(p []string) []string {
+	names := ShowNames(p)
+	for i, n := range p {
+		if n == "#_" && !PlantWildcardShownAsTag {
+			names[i] = "_"
+		}
+	}
+	return names
 }
 
 // tagJ is a tag, `'name`, or `alias.'name` for a qualified one.

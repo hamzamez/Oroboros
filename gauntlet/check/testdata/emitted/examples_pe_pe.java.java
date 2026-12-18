@@ -29,1015 +29,1015 @@ public final class examples_pe_pe.java {
 				if (v24) {
 					v25 = true;
 				} else {
-					final int v30 = (v13[0] & 0xFF);
-					final int v32 = (v13[1] & 0xFF);
-					final int v34 = (v32 << 8);
-					final int v35 = (v30 + v34);
-					final boolean v37 = (v35 == 23117);
-					final boolean v38 = (!v37);
-					v25 = v38;
+					final int v31 = (v13[0] & 0xFF);
+					final int v34 = (v13[1] & 0xFF);
+					final int v36 = (v34 << 8);
+					final int v37 = (v31 + v36);
+					final boolean v39 = (v37 == 23117);
+					final boolean v40 = (!v39);
+					v25 = v40;
 				}
 				if (v25) {
-					final java.io.PrintStream v43 = (java.lang.System.out);
-					final byte[] v44 = orotbla171e89eaeed86c1_byte__;
-					v43.write(v44, 0, 19);
-					v43.flush();
+					final java.io.PrintStream v45 = (java.lang.System.out);
+					final byte[] v46 = orotbla171e89eaeed86c1_byte__;
+					v45.write(v46, 0, 19);
+					v45.flush();
 				} else {
-					final int v51 = (v13[60] & 0xFF);
-					final int v53 = (v13[61] & 0xFF);
-					final int v55 = (v53 << 8);
-					final int v56 = (v51 + v55);
-					final int v58 = (v13[62] & 0xFF);
-					final int v60 = (v58 << 16);
-					final int v61 = (v56 + v60);
-					final int v63 = (v13[63] & 0xFF);
-					final long v65 = (((long) v63) << 24);
-					final long v66 = (v61 + v65);
-					final long v68 = (v66 + 24);
-					final boolean v71 = (v68 > v17);
-					boolean v72 = false;
-					if (v71) {
-						v72 = true;
+					final int v54 = (v13[60] & 0xFF);
+					final int v57 = (v13[61] & 0xFF);
+					final int v59 = (v57 << 8);
+					final int v60 = (v54 + v59);
+					final int v63 = (v13[62] & 0xFF);
+					final int v65 = (v63 << 16);
+					final int v66 = (v60 + v65);
+					final int v69 = (v13[63] & 0xFF);
+					final long v71 = (((long) v69) << 24);
+					final long v72 = (v66 + v71);
+					final long v74 = (v72 + 24);
+					final boolean v77 = (v74 > v17);
+					boolean v78 = false;
+					if (v77) {
+						v78 = true;
 					} else {
-						final int v79 = (int) ((0 + v66));
-						final int v80 = (v13[v79] & 0xFF);
-						final int v82 = (int) ((v66 + 1));
-						final int v85 = (v13[v82] & 0xFF);
-						final int v87 = (v85 << 8);
-						final int v88 = (v80 + v87);
-						final int v90 = (int) ((v66 + 2));
-						final int v93 = (v13[v90] & 0xFF);
-						final int v95 = (v93 << 16);
-						final int v96 = (v88 + v95);
-						final int v98 = (int) ((v66 + 3));
-						final int v101 = (v13[v98] & 0xFF);
-						final long v103 = (((long) v101) << 24);
-						final long v104 = (v96 + v103);
-						final boolean v106 = (v104 == 17744);
-						final boolean v107 = (!v106);
-						v72 = v107;
+						final int v85 = (int) ((0 + v72));
+						final int v86 = (v13[v85] & 0xFF);
+						final int v88 = (int) ((v72 + 1));
+						final int v91 = (v13[v88] & 0xFF);
+						final int v93 = (v91 << 8);
+						final int v94 = (v86 + v93);
+						final int v96 = (int) ((v72 + 2));
+						final int v99 = (v13[v96] & 0xFF);
+						final int v101 = (v99 << 16);
+						final int v102 = (v94 + v101);
+						final int v104 = (int) ((v72 + 3));
+						final int v107 = (v13[v104] & 0xFF);
+						final long v109 = (((long) v107) << 24);
+						final long v110 = (v102 + v109);
+						final boolean v112 = (v110 == 17744);
+						final boolean v113 = (!v112);
+						v78 = v113;
 					}
-					if (v72) {
-						final java.io.PrintStream v112 = (java.lang.System.out);
-						final byte[] v113 = orotbl1915723502187a86_byte__;
-						v112.write(v113, 0, 17);
-						v112.flush();
+					if (v78) {
+						final java.io.PrintStream v118 = (java.lang.System.out);
+						final byte[] v119 = orotbl1915723502187a86_byte__;
+						v118.write(v119, 0, 17);
+						v118.flush();
 					} else {
-						final int v121 = (int) ((v66 + 6));
-						final int v124 = (v13[v121] & 0xFF);
-						final int v126 = (v121 + 1);
-						final int v129 = (v13[v126] & 0xFF);
-						final int v131 = (v129 << 8);
-						final int v132 = (v124 + v131);
-						final int v134 = (int) ((v66 + 20));
-						final int v137 = (v13[v134] & 0xFF);
-						final int v139 = (v134 + 1);
-						final int v142 = (v13[v139] & 0xFF);
-						final int v144 = (v142 << 8);
-						final int v145 = (v137 + v144);
-						final int v147 = (int) ((v66 + 24));
-						final int v148 = (v147 + v145);
-						final int v150 = (int) ((v66 + 4));
-						final int v153 = (v13[v150] & 0xFF);
-						final int v155 = (v150 + 1);
-						final int v158 = (v13[v155] & 0xFF);
-						final int v160 = (v158 << 8);
-						final int v161 = (v153 + v160);
-						int v165 = 0;
-						long v166 = v161;
-						String v167 = "";
-						for (;; v165 = (v165 + 1)) {
-							final boolean v169 = (v165 >= 4);
-							if (v169) {
-								break;
-							}
-							final long v173 = (v166 & 15);
-							final boolean v175 = (v173 < 10);
+						final int v127 = (int) ((v72 + 6));
+						final int v130 = (v13[v127] & 0xFF);
+						final int v132 = (v127 + 1);
+						final int v135 = (v13[v132] & 0xFF);
+						final int v137 = (v135 << 8);
+						final int v138 = (v130 + v137);
+						final int v140 = (int) ((v72 + 20));
+						final int v143 = (v13[v140] & 0xFF);
+						final int v145 = (v140 + 1);
+						final int v148 = (v13[v145] & 0xFF);
+						final int v150 = (v148 << 8);
+						final int v151 = (v143 + v150);
+						final int v153 = (int) ((v72 + 24));
+						final int v154 = (v153 + v151);
+						final int v156 = (int) ((v72 + 4));
+						final int v159 = (v13[v156] & 0xFF);
+						final int v161 = (v156 + 1);
+						final int v164 = (v13[v161] & 0xFF);
+						final int v166 = (v164 << 8);
+						final int v167 = (v159 + v166);
+						int v171 = 0;
+						long v172 = v167;
+						String v173 = "";
+						for (;; v171 = (v171 + 1)) {
+							final boolean v175 = (v171 >= 4);
 							if (v175) {
-								final long v180 = (v166 >> Math.min(4, 63));
-								final long v182 = (v166 & 15);
-								final long v184 = (48 + v182);
-								final String v185 = (new String(Character.toChars((int) v184)));
-								final String v186 = (v185.concat(v167));
-								v166 = v180;
-								v167 = v186;
-								continue;
-							}
-							final long v191 = (v166 >> Math.min(4, 63));
-							final long v193 = (v166 & 15);
-							final long v195 = (87 + v193);
-							final String v196 = (new String(Character.toChars((int) v195)));
-							final String v197 = (v196.concat(v167));
-							v166 = v191;
-							v167 = v197;
-							continue;
-						}
-						final String v199 = ("machine ".concat(v167));
-						final String v201 = (v199.concat("\n"));
-						final byte[] v202 = (v201.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-						final java.io.PrintStream v203 = (java.lang.System.out);
-						final int v204 = v202.length;
-						v203.write(v202, 0, v204);
-						v203.flush();
-						int v211 = 0;
-						long v212 = v132;
-						String v213 = "";
-						for (;; v211 = (v211 + 1)) {
-							final boolean v215 = (v211 >= 4);
-							if (v215) {
 								break;
 							}
-							final long v219 = (v212 & 15);
-							final boolean v221 = (v219 < 10);
+							final long v179 = (v172 & 15);
+							final boolean v181 = (v179 < 10);
+							if (v181) {
+								final long v186 = (v172 >> Math.min(4, 63));
+								final long v188 = (v172 & 15);
+								final long v190 = (48 + v188);
+								final String v191 = (new String(Character.toChars((int) v190)));
+								final String v192 = (v191.concat(v173));
+								v172 = v186;
+								v173 = v192;
+								continue;
+							}
+							final long v197 = (v172 >> Math.min(4, 63));
+							final long v199 = (v172 & 15);
+							final long v201 = (87 + v199);
+							final String v202 = (new String(Character.toChars((int) v201)));
+							final String v203 = (v202.concat(v173));
+							v172 = v197;
+							v173 = v203;
+							continue;
+						}
+						final String v205 = ("machine ".concat(v173));
+						final String v207 = (v205.concat("\n"));
+						final byte[] v208 = (v207.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+						final java.io.PrintStream v209 = (java.lang.System.out);
+						final int v210 = v208.length;
+						v209.write(v208, 0, v210);
+						v209.flush();
+						int v217 = 0;
+						long v218 = v138;
+						String v219 = "";
+						for (;; v217 = (v217 + 1)) {
+							final boolean v221 = (v217 >= 4);
 							if (v221) {
-								final long v226 = (v212 >> Math.min(4, 63));
-								final long v228 = (v212 & 15);
-								final long v230 = (48 + v228);
-								final String v231 = (new String(Character.toChars((int) v230)));
-								final String v232 = (v231.concat(v213));
-								v212 = v226;
-								v213 = v232;
-								continue;
-							}
-							final long v237 = (v212 >> Math.min(4, 63));
-							final long v239 = (v212 & 15);
-							final long v241 = (87 + v239);
-							final String v242 = (new String(Character.toChars((int) v241)));
-							final String v243 = (v242.concat(v213));
-							v212 = v237;
-							v213 = v243;
-							continue;
-						}
-						final String v245 = ("sections ".concat(v213));
-						final String v247 = (v245.concat("\n"));
-						final byte[] v248 = (v247.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-						final java.io.PrintStream v249 = (java.lang.System.out);
-						final int v250 = v248.length;
-						v249.write(v248, 0, v250);
-						v249.flush();
-						final int v255 = (int) ((v66 + 8));
-						final int v258 = (v13[v255] & 0xFF);
-						final int v260 = (v255 + 1);
-						final int v263 = (v13[v260] & 0xFF);
-						final int v265 = (v263 << 8);
-						final int v266 = (v258 + v265);
-						final int v268 = (v255 + 2);
-						final int v271 = (v13[v268] & 0xFF);
-						final int v273 = (v271 << 16);
-						final int v274 = (v266 + v273);
-						final int v276 = (v255 + 3);
-						final int v279 = (v13[v276] & 0xFF);
-						final long v281 = (((long) v279) << 24);
-						final long v282 = (v274 + v281);
-						int v286 = 0;
-						long v287 = v282;
-						String v288 = "";
-						for (;; v286 = (v286 + 1)) {
-							final boolean v290 = (v286 >= 8);
-							if (v290) {
 								break;
 							}
-							final long v294 = (v287 & 15);
-							final boolean v296 = (v294 < 10);
+							final long v225 = (v218 & 15);
+							final boolean v227 = (v225 < 10);
+							if (v227) {
+								final long v232 = (v218 >> Math.min(4, 63));
+								final long v234 = (v218 & 15);
+								final long v236 = (48 + v234);
+								final String v237 = (new String(Character.toChars((int) v236)));
+								final String v238 = (v237.concat(v219));
+								v218 = v232;
+								v219 = v238;
+								continue;
+							}
+							final long v243 = (v218 >> Math.min(4, 63));
+							final long v245 = (v218 & 15);
+							final long v247 = (87 + v245);
+							final String v248 = (new String(Character.toChars((int) v247)));
+							final String v249 = (v248.concat(v219));
+							v218 = v243;
+							v219 = v249;
+							continue;
+						}
+						final String v251 = ("sections ".concat(v219));
+						final String v253 = (v251.concat("\n"));
+						final byte[] v254 = (v253.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+						final java.io.PrintStream v255 = (java.lang.System.out);
+						final int v256 = v254.length;
+						v255.write(v254, 0, v256);
+						v255.flush();
+						final int v261 = (int) ((v72 + 8));
+						final int v264 = (v13[v261] & 0xFF);
+						final int v266 = (v261 + 1);
+						final int v269 = (v13[v266] & 0xFF);
+						final int v271 = (v269 << 8);
+						final int v272 = (v264 + v271);
+						final int v274 = (v261 + 2);
+						final int v277 = (v13[v274] & 0xFF);
+						final int v279 = (v277 << 16);
+						final int v280 = (v272 + v279);
+						final int v282 = (v261 + 3);
+						final int v285 = (v13[v282] & 0xFF);
+						final long v287 = (((long) v285) << 24);
+						final long v288 = (v280 + v287);
+						int v292 = 0;
+						long v293 = v288;
+						String v294 = "";
+						for (;; v292 = (v292 + 1)) {
+							final boolean v296 = (v292 >= 8);
 							if (v296) {
-								final long v301 = (v287 >> Math.min(4, 63));
-								final long v303 = (v287 & 15);
-								final long v305 = (48 + v303);
-								final String v306 = (new String(Character.toChars((int) v305)));
-								final String v307 = (v306.concat(v288));
-								v287 = v301;
-								v288 = v307;
-								continue;
-							}
-							final long v312 = (v287 >> Math.min(4, 63));
-							final long v314 = (v287 & 15);
-							final long v316 = (87 + v314);
-							final String v317 = (new String(Character.toChars((int) v316)));
-							final String v318 = (v317.concat(v288));
-							v287 = v312;
-							v288 = v318;
-							continue;
-						}
-						final String v320 = ("timestamp ".concat(v288));
-						final String v322 = (v320.concat("\n"));
-						final byte[] v323 = (v322.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-						final java.io.PrintStream v324 = (java.lang.System.out);
-						final int v325 = v323.length;
-						v324.write(v323, 0, v325);
-						v324.flush();
-						final int v330 = (int) ((v66 + 22));
-						final int v333 = (v13[v330] & 0xFF);
-						final int v335 = (v330 + 1);
-						final int v338 = (v13[v335] & 0xFF);
-						final int v340 = (v338 << 8);
-						final int v341 = (v333 + v340);
-						int v345 = 0;
-						long v346 = v341;
-						String v347 = "";
-						for (;; v345 = (v345 + 1)) {
-							final boolean v349 = (v345 >= 4);
-							if (v349) {
 								break;
 							}
-							final long v353 = (v346 & 15);
-							final boolean v355 = (v353 < 10);
+							final long v300 = (v293 & 15);
+							final boolean v302 = (v300 < 10);
+							if (v302) {
+								final long v307 = (v293 >> Math.min(4, 63));
+								final long v309 = (v293 & 15);
+								final long v311 = (48 + v309);
+								final String v312 = (new String(Character.toChars((int) v311)));
+								final String v313 = (v312.concat(v294));
+								v293 = v307;
+								v294 = v313;
+								continue;
+							}
+							final long v318 = (v293 >> Math.min(4, 63));
+							final long v320 = (v293 & 15);
+							final long v322 = (87 + v320);
+							final String v323 = (new String(Character.toChars((int) v322)));
+							final String v324 = (v323.concat(v294));
+							v293 = v318;
+							v294 = v324;
+							continue;
+						}
+						final String v326 = ("timestamp ".concat(v294));
+						final String v328 = (v326.concat("\n"));
+						final byte[] v329 = (v328.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+						final java.io.PrintStream v330 = (java.lang.System.out);
+						final int v331 = v329.length;
+						v330.write(v329, 0, v331);
+						v330.flush();
+						final int v336 = (int) ((v72 + 22));
+						final int v339 = (v13[v336] & 0xFF);
+						final int v341 = (v336 + 1);
+						final int v344 = (v13[v341] & 0xFF);
+						final int v346 = (v344 << 8);
+						final int v347 = (v339 + v346);
+						int v351 = 0;
+						long v352 = v347;
+						String v353 = "";
+						for (;; v351 = (v351 + 1)) {
+							final boolean v355 = (v351 >= 4);
 							if (v355) {
-								final long v360 = (v346 >> Math.min(4, 63));
-								final long v362 = (v346 & 15);
-								final long v364 = (48 + v362);
-								final String v365 = (new String(Character.toChars((int) v364)));
-								final String v366 = (v365.concat(v347));
-								v346 = v360;
-								v347 = v366;
+								break;
+							}
+							final long v359 = (v352 & 15);
+							final boolean v361 = (v359 < 10);
+							if (v361) {
+								final long v366 = (v352 >> Math.min(4, 63));
+								final long v368 = (v352 & 15);
+								final long v370 = (48 + v368);
+								final String v371 = (new String(Character.toChars((int) v370)));
+								final String v372 = (v371.concat(v353));
+								v352 = v366;
+								v353 = v372;
 								continue;
 							}
-							final long v371 = (v346 >> Math.min(4, 63));
-							final long v373 = (v346 & 15);
-							final long v375 = (87 + v373);
-							final String v376 = (new String(Character.toChars((int) v375)));
-							final String v377 = (v376.concat(v347));
-							v346 = v371;
-							v347 = v377;
+							final long v377 = (v352 >> Math.min(4, 63));
+							final long v379 = (v352 & 15);
+							final long v381 = (87 + v379);
+							final String v382 = (new String(Character.toChars((int) v381)));
+							final String v383 = (v382.concat(v353));
+							v352 = v377;
+							v353 = v383;
 							continue;
 						}
-						final String v379 = ("characteristics ".concat(v347));
-						final String v381 = (v379.concat("\n"));
-						final byte[] v382 = (v381.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-						final java.io.PrintStream v383 = (java.lang.System.out);
-						final int v384 = v382.length;
-						v383.write(v382, 0, v384);
-						v383.flush();
-						final boolean v389 = (v145 < 72);
-						boolean v390 = false;
-						if (v389) {
-							v390 = true;
+						final String v385 = ("characteristics ".concat(v353));
+						final String v387 = (v385.concat("\n"));
+						final byte[] v388 = (v387.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+						final java.io.PrintStream v389 = (java.lang.System.out);
+						final int v390 = v388.length;
+						v389.write(v388, 0, v390);
+						v389.flush();
+						final boolean v395 = (v151 < 72);
+						boolean v396 = false;
+						if (v395) {
+							v396 = true;
 						} else {
-							final int v395 = (40 * v132);
-							final int v396 = (v148 + v395);
-							final boolean v399 = (v396 > v17);
-							v390 = v399;
+							final int v401 = (40 * v138);
+							final int v402 = (v154 + v401);
+							final boolean v405 = (v402 > v17);
+							v396 = v405;
 						}
-						if (v390) {
-							final java.io.PrintStream v400 = (java.lang.System.out);
-							final byte[] v401 = orotblfe20db7e01931452_byte__;
-							v400.write(v401, 0, 22);
-							v400.flush();
+						if (v396) {
+							final java.io.PrintStream v406 = (java.lang.System.out);
+							final byte[] v407 = orotblfe20db7e01931452_byte__;
+							v406.write(v407, 0, 22);
+							v406.flush();
 						} else {
-							final int v409 = (v13[v147] & 0xFF);
-							final int v411 = (v147 + 1);
-							final int v414 = (v13[v411] & 0xFF);
-							final int v416 = (v414 << 8);
-							final int v417 = (v409 + v416);
-							int v421 = 0;
-							long v422 = v417;
-							String v423 = "";
-							for (;; v421 = (v421 + 1)) {
-								final boolean v425 = (v421 >= 4);
-								if (v425) {
-									break;
-								}
-								final long v429 = (v422 & 15);
-								final boolean v431 = (v429 < 10);
+							final int v415 = (v13[v153] & 0xFF);
+							final int v417 = (v153 + 1);
+							final int v420 = (v13[v417] & 0xFF);
+							final int v422 = (v420 << 8);
+							final int v423 = (v415 + v422);
+							int v427 = 0;
+							long v428 = v423;
+							String v429 = "";
+							for (;; v427 = (v427 + 1)) {
+								final boolean v431 = (v427 >= 4);
 								if (v431) {
-									final long v436 = (v422 >> Math.min(4, 63));
-									final long v438 = (v422 & 15);
-									final long v440 = (48 + v438);
-									final String v441 = (new String(Character.toChars((int) v440)));
-									final String v442 = (v441.concat(v423));
-									v422 = v436;
-									v423 = v442;
-									continue;
-								}
-								final long v447 = (v422 >> Math.min(4, 63));
-								final long v449 = (v422 & 15);
-								final long v451 = (87 + v449);
-								final String v452 = (new String(Character.toChars((int) v451)));
-								final String v453 = (v452.concat(v423));
-								v422 = v447;
-								v423 = v453;
-								continue;
-							}
-							final String v455 = ("magic ".concat(v423));
-							final String v457 = (v455.concat("\n"));
-							final byte[] v458 = (v457.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-							final java.io.PrintStream v459 = (java.lang.System.out);
-							final int v460 = v458.length;
-							v459.write(v458, 0, v460);
-							v459.flush();
-							final int v465 = (v147 + 16);
-							final int v468 = (v13[v465] & 0xFF);
-							final int v470 = (v465 + 1);
-							final int v473 = (v13[v470] & 0xFF);
-							final int v475 = (v473 << 8);
-							final int v476 = (v468 + v475);
-							final int v478 = (v465 + 2);
-							final int v481 = (v13[v478] & 0xFF);
-							final int v483 = (v481 << 16);
-							final int v484 = (v476 + v483);
-							final int v486 = (v465 + 3);
-							final int v489 = (v13[v486] & 0xFF);
-							final long v491 = (((long) v489) << 24);
-							final long v492 = (v484 + v491);
-							int v496 = 0;
-							long v497 = v492;
-							String v498 = "";
-							for (;; v496 = (v496 + 1)) {
-								final boolean v500 = (v496 >= 8);
-								if (v500) {
 									break;
 								}
-								final long v504 = (v497 & 15);
-								final boolean v506 = (v504 < 10);
-								if (v506) {
-									final long v511 = (v497 >> Math.min(4, 63));
-									final long v513 = (v497 & 15);
-									final long v515 = (48 + v513);
-									final String v516 = (new String(Character.toChars((int) v515)));
-									final String v517 = (v516.concat(v498));
-									v497 = v511;
-									v498 = v517;
+								final long v435 = (v428 & 15);
+								final boolean v437 = (v435 < 10);
+								if (v437) {
+									final long v442 = (v428 >> Math.min(4, 63));
+									final long v444 = (v428 & 15);
+									final long v446 = (48 + v444);
+									final String v447 = (new String(Character.toChars((int) v446)));
+									final String v448 = (v447.concat(v429));
+									v428 = v442;
+									v429 = v448;
 									continue;
 								}
-								final long v522 = (v497 >> Math.min(4, 63));
-								final long v524 = (v497 & 15);
-								final long v526 = (87 + v524);
-								final String v527 = (new String(Character.toChars((int) v526)));
-								final String v528 = (v527.concat(v498));
-								v497 = v522;
-								v498 = v528;
+								final long v453 = (v428 >> Math.min(4, 63));
+								final long v455 = (v428 & 15);
+								final long v457 = (87 + v455);
+								final String v458 = (new String(Character.toChars((int) v457)));
+								final String v459 = (v458.concat(v429));
+								v428 = v453;
+								v429 = v459;
 								continue;
 							}
-							final String v530 = ("entry ".concat(v498));
-							final String v532 = (v530.concat("\n"));
-							final byte[] v533 = (v532.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-							final java.io.PrintStream v534 = (java.lang.System.out);
-							final int v535 = v533.length;
-							v534.write(v533, 0, v535);
-							v534.flush();
-							final boolean v540 = (v417 == 523);
-							if (v540) {
-								final int v543 = (v147 + 24);
-								final int v546 = (v13[v543] & 0xFF);
-								final int v548 = (v543 + 1);
-								final int v551 = (v13[v548] & 0xFF);
-								final int v553 = (v551 << 8);
-								final int v554 = (v546 + v553);
-								final int v556 = (v543 + 2);
-								final int v559 = (v13[v556] & 0xFF);
-								final int v561 = (v559 << 16);
-								final int v562 = (v554 + v561);
-								final int v564 = (v543 + 3);
-								final int v567 = (v13[v564] & 0xFF);
-								final long v569 = (((long) v567) << 24);
-								final long v570 = (v562 + v569);
-								final int v572 = (v543 + 4);
-								final int v575 = (v13[v572] & 0xFF);
-								final long v577 = (((long) v575) << 32);
-								final long v578 = (v570 + v577);
-								final int v580 = (v543 + 5);
-								final int v583 = (v13[v580] & 0xFF);
-								final long v585 = (((long) v583) << 40);
-								final long v586 = (v578 + v585);
-								final int v588 = (v543 + 6);
-								final int v591 = (v13[v588] & 0xFF);
-								final long v593 = (((long) v591) << 48);
-								final long v594 = (v586 + v593);
-								final int v596 = (v543 + 7);
-								final int v599 = (v13[v596] & 0xFF);
-								final long v601 = (((long) v599));
-								final long v602 = ((v601 << 56));
-								final long v604 = ((v594 + v602));
-								int v608 = 0;
-								long v609 = v604;
-								String v610 = "";
-								for (;; v608 = (v608 + 1)) {
-									final boolean v612 = (v608 >= 16);
-									if (v612) {
-										break;
-									}
-									final long v617 = (Long.remainderUnsigned(v609, 16));
-									final boolean v620 = (v617 < 10);
-									if (v620) {
-										final long v625 = ((4 >= 64 ? 0L : v609 >>> 4));
-										final long v629 = (Long.remainderUnsigned(v609, 16));
-										final long v632 = (48 + v629);
-										final String v633 = (new String(Character.toChars((int) v632)));
-										final String v634 = (v633.concat(v610));
-										v609 = v625;
-										v610 = v634;
-										continue;
-									}
-									final long v639 = ((4 >= 64 ? 0L : v609 >>> 4));
-									final long v643 = (Long.remainderUnsigned(v609, 16));
-									final long v646 = (87 + v643);
-									final String v647 = (new String(Character.toChars((int) v646)));
-									final String v648 = (v647.concat(v610));
-									v609 = v639;
-									v610 = v648;
+							final String v461 = ("magic ".concat(v429));
+							final String v463 = (v461.concat("\n"));
+							final byte[] v464 = (v463.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+							final java.io.PrintStream v465 = (java.lang.System.out);
+							final int v466 = v464.length;
+							v465.write(v464, 0, v466);
+							v465.flush();
+							final int v471 = (v153 + 16);
+							final int v474 = (v13[v471] & 0xFF);
+							final int v476 = (v471 + 1);
+							final int v479 = (v13[v476] & 0xFF);
+							final int v481 = (v479 << 8);
+							final int v482 = (v474 + v481);
+							final int v484 = (v471 + 2);
+							final int v487 = (v13[v484] & 0xFF);
+							final int v489 = (v487 << 16);
+							final int v490 = (v482 + v489);
+							final int v492 = (v471 + 3);
+							final int v495 = (v13[v492] & 0xFF);
+							final long v497 = (((long) v495) << 24);
+							final long v498 = (v490 + v497);
+							int v502 = 0;
+							long v503 = v498;
+							String v504 = "";
+							for (;; v502 = (v502 + 1)) {
+								final boolean v506 = (v502 >= 8);
+								if (v506) {
+									break;
+								}
+								final long v510 = (v503 & 15);
+								final boolean v512 = (v510 < 10);
+								if (v512) {
+									final long v517 = (v503 >> Math.min(4, 63));
+									final long v519 = (v503 & 15);
+									final long v521 = (48 + v519);
+									final String v522 = (new String(Character.toChars((int) v521)));
+									final String v523 = (v522.concat(v504));
+									v503 = v517;
+									v504 = v523;
 									continue;
 								}
-								final String v650 = ("imagebase ".concat(v610));
-								final String v652 = (v650.concat("\n"));
-								final byte[] v653 = (v652.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-								final java.io.PrintStream v654 = (java.lang.System.out);
-								final int v655 = v653.length;
-								v654.write(v653, 0, v655);
-								v654.flush();
-							} else {
-								final int v661 = (v147 + 28);
-								final int v664 = (v13[v661] & 0xFF);
-								final int v666 = (v661 + 1);
-								final int v669 = (v13[v666] & 0xFF);
-								final int v671 = (v669 << 8);
-								final int v672 = (v664 + v671);
-								final int v674 = (v661 + 2);
-								final int v677 = (v13[v674] & 0xFF);
-								final int v679 = (v677 << 16);
-								final int v680 = (v672 + v679);
-								final int v682 = (v661 + 3);
-								final int v685 = (v13[v682] & 0xFF);
-								final long v687 = (((long) v685) << 24);
-								final long v688 = (v680 + v687);
-								int v692 = 0;
-								long v693 = v688;
-								String v694 = "";
-								for (;; v692 = (v692 + 1)) {
-									final boolean v696 = (v692 >= 16);
-									if (v696) {
-										break;
-									}
-									final long v700 = (v693 & 15);
-									final boolean v702 = (v700 < 10);
-									if (v702) {
-										final long v707 = (v693 >> Math.min(4, 63));
-										final long v709 = (v693 & 15);
-										final long v711 = (48 + v709);
-										final String v712 = (new String(Character.toChars((int) v711)));
-										final String v713 = (v712.concat(v694));
-										v693 = v707;
-										v694 = v713;
-										continue;
-									}
-									final long v718 = (v693 >> Math.min(4, 63));
-									final long v720 = (v693 & 15);
-									final long v722 = (87 + v720);
-									final String v723 = (new String(Character.toChars((int) v722)));
-									final String v724 = (v723.concat(v694));
-									v693 = v718;
-									v694 = v724;
-									continue;
-								}
-								final String v726 = ("imagebase ".concat(v694));
-								final String v728 = (v726.concat("\n"));
-								final byte[] v729 = (v728.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-								final java.io.PrintStream v730 = (java.lang.System.out);
-								final int v731 = v729.length;
-								v730.write(v729, 0, v731);
-								v730.flush();
+								final long v528 = (v503 >> Math.min(4, 63));
+								final long v530 = (v503 & 15);
+								final long v532 = (87 + v530);
+								final String v533 = (new String(Character.toChars((int) v532)));
+								final String v534 = (v533.concat(v504));
+								v503 = v528;
+								v504 = v534;
+								continue;
 							}
-							int v736 = 0;
-							for (;; v736 = (v736 + 1)) {
-								final boolean v737 = (v736 < v132);
-								if (v737) {
-									final int v741 = (40 * v736);
-									final int v742 = (v148 + v741);
-									final int v744 = (v742 + 8);
-									int v748 = 0;
-									String v749 = "";
-									for (;; v748 = (v748 + 1)) {
-										final int v750 = (v744 - v742);
-										final boolean v751 = (v748 < v750);
-										boolean v752 = false;
-										if (v751) {
-											final int v755 = (v742 + v748);
-											final int v758 = (v13[v755] & 0xFF);
-											final boolean v760 = (v758 == 0);
-											final boolean v761 = (!v760);
-											v752 = v761;
+							final String v536 = ("entry ".concat(v504));
+							final String v538 = (v536.concat("\n"));
+							final byte[] v539 = (v538.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+							final java.io.PrintStream v540 = (java.lang.System.out);
+							final int v541 = v539.length;
+							v540.write(v539, 0, v541);
+							v540.flush();
+							final boolean v546 = (v423 == 523);
+							if (v546) {
+								final int v549 = (v153 + 24);
+								final int v552 = (v13[v549] & 0xFF);
+								final int v554 = (v549 + 1);
+								final int v557 = (v13[v554] & 0xFF);
+								final int v559 = (v557 << 8);
+								final int v560 = (v552 + v559);
+								final int v562 = (v549 + 2);
+								final int v565 = (v13[v562] & 0xFF);
+								final int v567 = (v565 << 16);
+								final int v568 = (v560 + v567);
+								final int v570 = (v549 + 3);
+								final int v573 = (v13[v570] & 0xFF);
+								final long v575 = (((long) v573) << 24);
+								final long v576 = (v568 + v575);
+								final int v578 = (v549 + 4);
+								final int v581 = (v13[v578] & 0xFF);
+								final long v583 = (((long) v581) << 32);
+								final long v584 = (v576 + v583);
+								final int v586 = (v549 + 5);
+								final int v589 = (v13[v586] & 0xFF);
+								final long v591 = (((long) v589) << 40);
+								final long v592 = (v584 + v591);
+								final int v594 = (v549 + 6);
+								final int v597 = (v13[v594] & 0xFF);
+								final long v599 = (((long) v597) << 48);
+								final long v600 = (v592 + v599);
+								final int v602 = (v549 + 7);
+								final int v605 = (v13[v602] & 0xFF);
+								final long v607 = (((long) v605));
+								final long v608 = ((v607 << 56));
+								final long v610 = ((v600 + v608));
+								int v614 = 0;
+								long v615 = v610;
+								String v616 = "";
+								for (;; v614 = (v614 + 1)) {
+									final boolean v618 = (v614 >= 16);
+									if (v618) {
+										break;
+									}
+									final long v623 = (Long.remainderUnsigned(v615, 16));
+									final boolean v626 = (v623 < 10);
+									if (v626) {
+										final long v631 = ((4 >= 64 ? 0L : v615 >>> 4));
+										final long v635 = (Long.remainderUnsigned(v615, 16));
+										final long v638 = (48 + v635);
+										final String v639 = (new String(Character.toChars((int) v638)));
+										final String v640 = (v639.concat(v616));
+										v615 = v631;
+										v616 = v640;
+										continue;
+									}
+									final long v645 = ((4 >= 64 ? 0L : v615 >>> 4));
+									final long v649 = (Long.remainderUnsigned(v615, 16));
+									final long v652 = (87 + v649);
+									final String v653 = (new String(Character.toChars((int) v652)));
+									final String v654 = (v653.concat(v616));
+									v615 = v645;
+									v616 = v654;
+									continue;
+								}
+								final String v656 = ("imagebase ".concat(v616));
+								final String v658 = (v656.concat("\n"));
+								final byte[] v659 = (v658.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+								final java.io.PrintStream v660 = (java.lang.System.out);
+								final int v661 = v659.length;
+								v660.write(v659, 0, v661);
+								v660.flush();
+							} else {
+								final int v667 = (v153 + 28);
+								final int v670 = (v13[v667] & 0xFF);
+								final int v672 = (v667 + 1);
+								final int v675 = (v13[v672] & 0xFF);
+								final int v677 = (v675 << 8);
+								final int v678 = (v670 + v677);
+								final int v680 = (v667 + 2);
+								final int v683 = (v13[v680] & 0xFF);
+								final int v685 = (v683 << 16);
+								final int v686 = (v678 + v685);
+								final int v688 = (v667 + 3);
+								final int v691 = (v13[v688] & 0xFF);
+								final long v693 = (((long) v691) << 24);
+								final long v694 = (v686 + v693);
+								int v698 = 0;
+								long v699 = v694;
+								String v700 = "";
+								for (;; v698 = (v698 + 1)) {
+									final boolean v702 = (v698 >= 16);
+									if (v702) {
+										break;
+									}
+									final long v706 = (v699 & 15);
+									final boolean v708 = (v706 < 10);
+									if (v708) {
+										final long v713 = (v699 >> Math.min(4, 63));
+										final long v715 = (v699 & 15);
+										final long v717 = (48 + v715);
+										final String v718 = (new String(Character.toChars((int) v717)));
+										final String v719 = (v718.concat(v700));
+										v699 = v713;
+										v700 = v719;
+										continue;
+									}
+									final long v724 = (v699 >> Math.min(4, 63));
+									final long v726 = (v699 & 15);
+									final long v728 = (87 + v726);
+									final String v729 = (new String(Character.toChars((int) v728)));
+									final String v730 = (v729.concat(v700));
+									v699 = v724;
+									v700 = v730;
+									continue;
+								}
+								final String v732 = ("imagebase ".concat(v700));
+								final String v734 = (v732.concat("\n"));
+								final byte[] v735 = (v734.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+								final java.io.PrintStream v736 = (java.lang.System.out);
+								final int v737 = v735.length;
+								v736.write(v735, 0, v737);
+								v736.flush();
+							}
+							int v742 = 0;
+							for (;; v742 = (v742 + 1)) {
+								final boolean v743 = (v742 < v138);
+								if (v743) {
+									final int v747 = (40 * v742);
+									final int v748 = (v154 + v747);
+									final int v750 = (v748 + 8);
+									int v754 = 0;
+									String v755 = "";
+									for (;; v754 = (v754 + 1)) {
+										final int v756 = (v750 - v748);
+										final boolean v757 = (v754 < v756);
+										boolean v758 = false;
+										if (v757) {
+											final int v761 = (v748 + v754);
+											final int v764 = (v13[v761] & 0xFF);
+											final boolean v766 = (v764 == 0);
+											final boolean v767 = (!v766);
+											v758 = v767;
 										} else {
-											v752 = false;
+											v758 = false;
 										}
-										if (v752) {
-											final int v773 = (v742 + v748);
-											final int v776 = (v13[v773] & 0xFF);
-											final String v777 = (new String(Character.toChars((int) v776)));
-											final String v778 = (v749.concat(v777));
-											v749 = v778;
+										if (v758) {
+											final int v779 = (v748 + v754);
+											final int v782 = (v13[v779] & 0xFF);
+											final String v783 = (new String(Character.toChars((int) v782)));
+											final String v784 = (v755.concat(v783));
+											v755 = v784;
 											continue;
 										}
 										break;
 									}
-									final String v780 = ("section ".concat(v749));
-									final String v782 = (v780.concat(" "));
-									final int v784 = (v742 + 8);
-									final int v787 = (v13[v784] & 0xFF);
-									final int v789 = (v784 + 1);
-									final int v792 = (v13[v789] & 0xFF);
-									final int v794 = (v792 << 8);
-									final int v795 = (v787 + v794);
-									final int v797 = (v784 + 2);
-									final int v800 = (v13[v797] & 0xFF);
-									final int v802 = (v800 << 16);
-									final int v803 = (v795 + v802);
-									final int v805 = (v784 + 3);
-									final int v808 = (v13[v805] & 0xFF);
-									final long v810 = (((long) v808) << 24);
-									final long v811 = (v803 + v810);
-									int v815 = 0;
-									long v816 = v811;
-									String v817 = "";
-									for (;; v815 = (v815 + 1)) {
-										final boolean v819 = (v815 >= 8);
-										if (v819) {
-											break;
-										}
-										final long v823 = (v816 & 15);
-										final boolean v825 = (v823 < 10);
+									final String v786 = ("section ".concat(v755));
+									final String v788 = (v786.concat(" "));
+									final int v790 = (v748 + 8);
+									final int v793 = (v13[v790] & 0xFF);
+									final int v795 = (v790 + 1);
+									final int v798 = (v13[v795] & 0xFF);
+									final int v800 = (v798 << 8);
+									final int v801 = (v793 + v800);
+									final int v803 = (v790 + 2);
+									final int v806 = (v13[v803] & 0xFF);
+									final int v808 = (v806 << 16);
+									final int v809 = (v801 + v808);
+									final int v811 = (v790 + 3);
+									final int v814 = (v13[v811] & 0xFF);
+									final long v816 = (((long) v814) << 24);
+									final long v817 = (v809 + v816);
+									int v821 = 0;
+									long v822 = v817;
+									String v823 = "";
+									for (;; v821 = (v821 + 1)) {
+										final boolean v825 = (v821 >= 8);
 										if (v825) {
-											final long v830 = (v816 >> Math.min(4, 63));
-											final long v832 = (v816 & 15);
-											final long v834 = (48 + v832);
-											final String v835 = (new String(Character.toChars((int) v834)));
-											final String v836 = (v835.concat(v817));
-											v816 = v830;
-											v817 = v836;
-											continue;
-										}
-										final long v841 = (v816 >> Math.min(4, 63));
-										final long v843 = (v816 & 15);
-										final long v845 = (87 + v843);
-										final String v846 = (new String(Character.toChars((int) v845)));
-										final String v847 = (v846.concat(v817));
-										v816 = v841;
-										v817 = v847;
-										continue;
-									}
-									final String v848 = (v782.concat(v817));
-									final String v850 = (v848.concat(" "));
-									final int v852 = (v742 + 12);
-									final int v855 = (v13[v852] & 0xFF);
-									final int v857 = (v852 + 1);
-									final int v860 = (v13[v857] & 0xFF);
-									final int v862 = (v860 << 8);
-									final int v863 = (v855 + v862);
-									final int v865 = (v852 + 2);
-									final int v868 = (v13[v865] & 0xFF);
-									final int v870 = (v868 << 16);
-									final int v871 = (v863 + v870);
-									final int v873 = (v852 + 3);
-									final int v876 = (v13[v873] & 0xFF);
-									final long v878 = (((long) v876) << 24);
-									final long v879 = (v871 + v878);
-									int v883 = 0;
-									long v884 = v879;
-									String v885 = "";
-									for (;; v883 = (v883 + 1)) {
-										final boolean v887 = (v883 >= 8);
-										if (v887) {
 											break;
 										}
-										final long v891 = (v884 & 15);
-										final boolean v893 = (v891 < 10);
+										final long v829 = (v822 & 15);
+										final boolean v831 = (v829 < 10);
+										if (v831) {
+											final long v836 = (v822 >> Math.min(4, 63));
+											final long v838 = (v822 & 15);
+											final long v840 = (48 + v838);
+											final String v841 = (new String(Character.toChars((int) v840)));
+											final String v842 = (v841.concat(v823));
+											v822 = v836;
+											v823 = v842;
+											continue;
+										}
+										final long v847 = (v822 >> Math.min(4, 63));
+										final long v849 = (v822 & 15);
+										final long v851 = (87 + v849);
+										final String v852 = (new String(Character.toChars((int) v851)));
+										final String v853 = (v852.concat(v823));
+										v822 = v847;
+										v823 = v853;
+										continue;
+									}
+									final String v854 = (v788.concat(v823));
+									final String v856 = (v854.concat(" "));
+									final int v858 = (v748 + 12);
+									final int v861 = (v13[v858] & 0xFF);
+									final int v863 = (v858 + 1);
+									final int v866 = (v13[v863] & 0xFF);
+									final int v868 = (v866 << 8);
+									final int v869 = (v861 + v868);
+									final int v871 = (v858 + 2);
+									final int v874 = (v13[v871] & 0xFF);
+									final int v876 = (v874 << 16);
+									final int v877 = (v869 + v876);
+									final int v879 = (v858 + 3);
+									final int v882 = (v13[v879] & 0xFF);
+									final long v884 = (((long) v882) << 24);
+									final long v885 = (v877 + v884);
+									int v889 = 0;
+									long v890 = v885;
+									String v891 = "";
+									for (;; v889 = (v889 + 1)) {
+										final boolean v893 = (v889 >= 8);
 										if (v893) {
-											final long v898 = (v884 >> Math.min(4, 63));
-											final long v900 = (v884 & 15);
-											final long v902 = (48 + v900);
-											final String v903 = (new String(Character.toChars((int) v902)));
-											final String v904 = (v903.concat(v885));
-											v884 = v898;
-											v885 = v904;
-											continue;
-										}
-										final long v909 = (v884 >> Math.min(4, 63));
-										final long v911 = (v884 & 15);
-										final long v913 = (87 + v911);
-										final String v914 = (new String(Character.toChars((int) v913)));
-										final String v915 = (v914.concat(v885));
-										v884 = v909;
-										v885 = v915;
-										continue;
-									}
-									final String v916 = (v850.concat(v885));
-									final String v918 = (v916.concat(" "));
-									final int v920 = (v742 + 16);
-									final int v923 = (v13[v920] & 0xFF);
-									final int v925 = (v920 + 1);
-									final int v928 = (v13[v925] & 0xFF);
-									final int v930 = (v928 << 8);
-									final int v931 = (v923 + v930);
-									final int v933 = (v920 + 2);
-									final int v936 = (v13[v933] & 0xFF);
-									final int v938 = (v936 << 16);
-									final int v939 = (v931 + v938);
-									final int v941 = (v920 + 3);
-									final int v944 = (v13[v941] & 0xFF);
-									final long v946 = (((long) v944) << 24);
-									final long v947 = (v939 + v946);
-									int v951 = 0;
-									long v952 = v947;
-									String v953 = "";
-									for (;; v951 = (v951 + 1)) {
-										final boolean v955 = (v951 >= 8);
-										if (v955) {
 											break;
 										}
-										final long v959 = (v952 & 15);
-										final boolean v961 = (v959 < 10);
+										final long v897 = (v890 & 15);
+										final boolean v899 = (v897 < 10);
+										if (v899) {
+											final long v904 = (v890 >> Math.min(4, 63));
+											final long v906 = (v890 & 15);
+											final long v908 = (48 + v906);
+											final String v909 = (new String(Character.toChars((int) v908)));
+											final String v910 = (v909.concat(v891));
+											v890 = v904;
+											v891 = v910;
+											continue;
+										}
+										final long v915 = (v890 >> Math.min(4, 63));
+										final long v917 = (v890 & 15);
+										final long v919 = (87 + v917);
+										final String v920 = (new String(Character.toChars((int) v919)));
+										final String v921 = (v920.concat(v891));
+										v890 = v915;
+										v891 = v921;
+										continue;
+									}
+									final String v922 = (v856.concat(v891));
+									final String v924 = (v922.concat(" "));
+									final int v926 = (v748 + 16);
+									final int v929 = (v13[v926] & 0xFF);
+									final int v931 = (v926 + 1);
+									final int v934 = (v13[v931] & 0xFF);
+									final int v936 = (v934 << 8);
+									final int v937 = (v929 + v936);
+									final int v939 = (v926 + 2);
+									final int v942 = (v13[v939] & 0xFF);
+									final int v944 = (v942 << 16);
+									final int v945 = (v937 + v944);
+									final int v947 = (v926 + 3);
+									final int v950 = (v13[v947] & 0xFF);
+									final long v952 = (((long) v950) << 24);
+									final long v953 = (v945 + v952);
+									int v957 = 0;
+									long v958 = v953;
+									String v959 = "";
+									for (;; v957 = (v957 + 1)) {
+										final boolean v961 = (v957 >= 8);
 										if (v961) {
-											final long v966 = (v952 >> Math.min(4, 63));
-											final long v968 = (v952 & 15);
-											final long v970 = (48 + v968);
-											final String v971 = (new String(Character.toChars((int) v970)));
-											final String v972 = (v971.concat(v953));
-											v952 = v966;
-											v953 = v972;
-											continue;
-										}
-										final long v977 = (v952 >> Math.min(4, 63));
-										final long v979 = (v952 & 15);
-										final long v981 = (87 + v979);
-										final String v982 = (new String(Character.toChars((int) v981)));
-										final String v983 = (v982.concat(v953));
-										v952 = v977;
-										v953 = v983;
-										continue;
-									}
-									final String v984 = (v918.concat(v953));
-									final String v986 = (v984.concat(" "));
-									final int v988 = (v742 + 20);
-									final int v991 = (v13[v988] & 0xFF);
-									final int v993 = (v988 + 1);
-									final int v996 = (v13[v993] & 0xFF);
-									final int v998 = (v996 << 8);
-									final int v999 = (v991 + v998);
-									final int v1001 = (v988 + 2);
-									final int v1004 = (v13[v1001] & 0xFF);
-									final int v1006 = (v1004 << 16);
-									final int v1007 = (v999 + v1006);
-									final int v1009 = (v988 + 3);
-									final int v1012 = (v13[v1009] & 0xFF);
-									final long v1014 = (((long) v1012) << 24);
-									final long v1015 = (v1007 + v1014);
-									int v1019 = 0;
-									long v1020 = v1015;
-									String v1021 = "";
-									for (;; v1019 = (v1019 + 1)) {
-										final boolean v1023 = (v1019 >= 8);
-										if (v1023) {
 											break;
 										}
-										final long v1027 = (v1020 & 15);
-										final boolean v1029 = (v1027 < 10);
+										final long v965 = (v958 & 15);
+										final boolean v967 = (v965 < 10);
+										if (v967) {
+											final long v972 = (v958 >> Math.min(4, 63));
+											final long v974 = (v958 & 15);
+											final long v976 = (48 + v974);
+											final String v977 = (new String(Character.toChars((int) v976)));
+											final String v978 = (v977.concat(v959));
+											v958 = v972;
+											v959 = v978;
+											continue;
+										}
+										final long v983 = (v958 >> Math.min(4, 63));
+										final long v985 = (v958 & 15);
+										final long v987 = (87 + v985);
+										final String v988 = (new String(Character.toChars((int) v987)));
+										final String v989 = (v988.concat(v959));
+										v958 = v983;
+										v959 = v989;
+										continue;
+									}
+									final String v990 = (v924.concat(v959));
+									final String v992 = (v990.concat(" "));
+									final int v994 = (v748 + 20);
+									final int v997 = (v13[v994] & 0xFF);
+									final int v999 = (v994 + 1);
+									final int v1002 = (v13[v999] & 0xFF);
+									final int v1004 = (v1002 << 8);
+									final int v1005 = (v997 + v1004);
+									final int v1007 = (v994 + 2);
+									final int v1010 = (v13[v1007] & 0xFF);
+									final int v1012 = (v1010 << 16);
+									final int v1013 = (v1005 + v1012);
+									final int v1015 = (v994 + 3);
+									final int v1018 = (v13[v1015] & 0xFF);
+									final long v1020 = (((long) v1018) << 24);
+									final long v1021 = (v1013 + v1020);
+									int v1025 = 0;
+									long v1026 = v1021;
+									String v1027 = "";
+									for (;; v1025 = (v1025 + 1)) {
+										final boolean v1029 = (v1025 >= 8);
 										if (v1029) {
-											final long v1034 = (v1020 >> Math.min(4, 63));
-											final long v1036 = (v1020 & 15);
-											final long v1038 = (48 + v1036);
-											final String v1039 = (new String(Character.toChars((int) v1038)));
-											final String v1040 = (v1039.concat(v1021));
-											v1020 = v1034;
-											v1021 = v1040;
-											continue;
-										}
-										final long v1045 = (v1020 >> Math.min(4, 63));
-										final long v1047 = (v1020 & 15);
-										final long v1049 = (87 + v1047);
-										final String v1050 = (new String(Character.toChars((int) v1049)));
-										final String v1051 = (v1050.concat(v1021));
-										v1020 = v1045;
-										v1021 = v1051;
-										continue;
-									}
-									final String v1052 = (v986.concat(v1021));
-									final String v1054 = (v1052.concat(" "));
-									final int v1056 = (v742 + 36);
-									final int v1059 = (v13[v1056] & 0xFF);
-									final int v1061 = (v1056 + 1);
-									final int v1064 = (v13[v1061] & 0xFF);
-									final int v1066 = (v1064 << 8);
-									final int v1067 = (v1059 + v1066);
-									final int v1069 = (v1056 + 2);
-									final int v1072 = (v13[v1069] & 0xFF);
-									final int v1074 = (v1072 << 16);
-									final int v1075 = (v1067 + v1074);
-									final int v1077 = (v1056 + 3);
-									final int v1080 = (v13[v1077] & 0xFF);
-									final long v1082 = (((long) v1080) << 24);
-									final long v1083 = (v1075 + v1082);
-									int v1087 = 0;
-									long v1088 = v1083;
-									String v1089 = "";
-									for (;; v1087 = (v1087 + 1)) {
-										final boolean v1091 = (v1087 >= 8);
-										if (v1091) {
 											break;
 										}
-										final long v1095 = (v1088 & 15);
-										final boolean v1097 = (v1095 < 10);
-										if (v1097) {
-											final long v1102 = (v1088 >> Math.min(4, 63));
-											final long v1104 = (v1088 & 15);
-											final long v1106 = (48 + v1104);
-											final String v1107 = (new String(Character.toChars((int) v1106)));
-											final String v1108 = (v1107.concat(v1089));
-											v1088 = v1102;
-											v1089 = v1108;
+										final long v1033 = (v1026 & 15);
+										final boolean v1035 = (v1033 < 10);
+										if (v1035) {
+											final long v1040 = (v1026 >> Math.min(4, 63));
+											final long v1042 = (v1026 & 15);
+											final long v1044 = (48 + v1042);
+											final String v1045 = (new String(Character.toChars((int) v1044)));
+											final String v1046 = (v1045.concat(v1027));
+											v1026 = v1040;
+											v1027 = v1046;
 											continue;
 										}
-										final long v1113 = (v1088 >> Math.min(4, 63));
-										final long v1115 = (v1088 & 15);
-										final long v1117 = (87 + v1115);
-										final String v1118 = (new String(Character.toChars((int) v1117)));
-										final String v1119 = (v1118.concat(v1089));
-										v1088 = v1113;
-										v1089 = v1119;
+										final long v1051 = (v1026 >> Math.min(4, 63));
+										final long v1053 = (v1026 & 15);
+										final long v1055 = (87 + v1053);
+										final String v1056 = (new String(Character.toChars((int) v1055)));
+										final String v1057 = (v1056.concat(v1027));
+										v1026 = v1051;
+										v1027 = v1057;
 										continue;
 									}
-									final String v1120 = (v1054.concat(v1089));
-									final String v1122 = (v1120.concat("\n"));
-									final byte[] v1123 = (v1122.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-									final java.io.PrintStream v1124 = (java.lang.System.out);
-									final int v1125 = v1123.length;
-									v1124.write(v1123, 0, v1125);
-									v1124.flush();
+									final String v1058 = (v992.concat(v1027));
+									final String v1060 = (v1058.concat(" "));
+									final int v1062 = (v748 + 36);
+									final int v1065 = (v13[v1062] & 0xFF);
+									final int v1067 = (v1062 + 1);
+									final int v1070 = (v13[v1067] & 0xFF);
+									final int v1072 = (v1070 << 8);
+									final int v1073 = (v1065 + v1072);
+									final int v1075 = (v1062 + 2);
+									final int v1078 = (v13[v1075] & 0xFF);
+									final int v1080 = (v1078 << 16);
+									final int v1081 = (v1073 + v1080);
+									final int v1083 = (v1062 + 3);
+									final int v1086 = (v13[v1083] & 0xFF);
+									final long v1088 = (((long) v1086) << 24);
+									final long v1089 = (v1081 + v1088);
+									int v1093 = 0;
+									long v1094 = v1089;
+									String v1095 = "";
+									for (;; v1093 = (v1093 + 1)) {
+										final boolean v1097 = (v1093 >= 8);
+										if (v1097) {
+											break;
+										}
+										final long v1101 = (v1094 & 15);
+										final boolean v1103 = (v1101 < 10);
+										if (v1103) {
+											final long v1108 = (v1094 >> Math.min(4, 63));
+											final long v1110 = (v1094 & 15);
+											final long v1112 = (48 + v1110);
+											final String v1113 = (new String(Character.toChars((int) v1112)));
+											final String v1114 = (v1113.concat(v1095));
+											v1094 = v1108;
+											v1095 = v1114;
+											continue;
+										}
+										final long v1119 = (v1094 >> Math.min(4, 63));
+										final long v1121 = (v1094 & 15);
+										final long v1123 = (87 + v1121);
+										final String v1124 = (new String(Character.toChars((int) v1123)));
+										final String v1125 = (v1124.concat(v1095));
+										v1094 = v1119;
+										v1095 = v1125;
+										continue;
+									}
+									final String v1126 = (v1060.concat(v1095));
+									final String v1128 = (v1126.concat("\n"));
+									final byte[] v1129 = (v1128.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+									final java.io.PrintStream v1130 = (java.lang.System.out);
+									final int v1131 = v1129.length;
+									v1130.write(v1129, 0, v1131);
+									v1130.flush();
 									continue;
 								}
 								break;
 							}
-							final int v1134 = (v147 + 64);
-							final int v1136 = (v147 + 64);
-							final int v1139 = (v13[v1136] & 0xFF);
-							final int v1141 = (v1136 + 1);
-							final int v1144 = (v13[v1141] & 0xFF);
-							final int v1146 = (v1144 << 8);
-							final int v1147 = (v1139 + v1146);
-							final int v1149 = (v1136 + 2);
-							final int v1152 = (v13[v1149] & 0xFF);
-							final int v1154 = (v1152 << 16);
-							final int v1155 = (v1147 + v1154);
-							final int v1157 = (v1136 + 3);
-							final int v1160 = (v13[v1157] & 0xFF);
-							final long v1162 = (((long) v1160) << 24);
-							final long v1163 = (v1155 + v1162);
-							final String v1165 = v0[1];
-							final String[] v1166 = new String[]{};
-							java.nio.file.Path v1167;
-							Exception v1168;
-							try { v1167 = java.nio.file.Path.of(v1165, v1166); v1168 = null; } catch (Exception $oroE) { v1167 = null; v1168 = $oroE; }
-							final boolean v1169 = (v1168 == null);
-							int v1170 = 0;
-							byte[] v1171 = null;
-							if (v1169) {
-								byte[] v1173;
-								Exception v1174;
-								try { v1173 = java.nio.file.Files.readAllBytes(v1167); v1174 = null; } catch (Exception $oroE) { v1173 = null; v1174 = $oroE; }
-								final boolean v1175 = (v1174 == null);
-								if (v1175) {
-									v1170 = 0;
-									v1171 = v1173;
+							final int v1140 = (v153 + 64);
+							final int v1142 = (v153 + 64);
+							final int v1145 = (v13[v1142] & 0xFF);
+							final int v1147 = (v1142 + 1);
+							final int v1150 = (v13[v1147] & 0xFF);
+							final int v1152 = (v1150 << 8);
+							final int v1153 = (v1145 + v1152);
+							final int v1155 = (v1142 + 2);
+							final int v1158 = (v13[v1155] & 0xFF);
+							final int v1160 = (v1158 << 16);
+							final int v1161 = (v1153 + v1160);
+							final int v1163 = (v1142 + 3);
+							final int v1166 = (v13[v1163] & 0xFF);
+							final long v1168 = (((long) v1166) << 24);
+							final long v1169 = (v1161 + v1168);
+							final String v1171 = v0[1];
+							final String[] v1172 = new String[]{};
+							java.nio.file.Path v1173;
+							Exception v1174;
+							try { v1173 = java.nio.file.Path.of(v1171, v1172); v1174 = null; } catch (Exception $oroE) { v1173 = null; v1174 = $oroE; }
+							final boolean v1175 = (v1174 == null);
+							int v1176 = 0;
+							byte[] v1177 = null;
+							if (v1175) {
+								byte[] v1179;
+								Exception v1180;
+								try { v1179 = java.nio.file.Files.readAllBytes(v1173); v1180 = null; } catch (Exception $oroE) { v1179 = null; v1180 = $oroE; }
+								final boolean v1181 = (v1180 == null);
+								if (v1181) {
+									v1176 = 0;
+									v1177 = v1179;
 								} else {
-									v1170 = 1;
-									v1171 = null;
+									v1176 = 1;
+									v1177 = null;
 								}
 							} else {
-								v1170 = 1;
-								v1171 = null;
+								v1176 = 1;
+								v1177 = null;
 							}
-							final boolean v1183 = (v1170 == 0);
-							int v1184 = 0;
-							byte[] v1185 = null;
-							if (v1183) {
-								v1184 = 0;
-								v1185 = v1171;
+							final boolean v1189 = (v1176 == 0);
+							int v1190 = 0;
+							byte[] v1191 = null;
+							if (v1189) {
+								v1190 = 0;
+								v1191 = v1177;
 							} else {
-								v1184 = 1;
-								v1185 = null;
+								v1190 = 1;
+								v1191 = null;
 							}
-							final boolean v1192 = (v1184 == 1);
-							if (v1192) {
-								final java.io.PrintStream v1194 = (java.lang.System.out);
-								final byte[] v1195 = orotbl38a51db7872a6f8e_byte__;
-								v1194.write(v1195, 0, 26);
-								v1194.flush();
+							final boolean v1198 = (v1190 == 1);
+							if (v1198) {
+								final java.io.PrintStream v1200 = (java.lang.System.out);
+								final byte[] v1201 = orotbl38a51db7872a6f8e_byte__;
+								v1200.write(v1201, 0, 26);
+								v1200.flush();
 							} else {
-								final int v1201 = v1185.length;
-								final int v1203 = (int) (v1201 >> 1);
-								int v1207 = 0;
-								int v1208 = 0;
-								for (;; v1207 = (v1207 + 1)) {
-									final boolean v1209 = (v1207 >= v1203);
-									if (v1209) {
+								final int v1207 = v1191.length;
+								final int v1209 = (int) (v1207 >> 1);
+								int v1213 = 0;
+								int v1214 = 0;
+								for (;; v1213 = (v1213 + 1)) {
+									final boolean v1215 = (v1213 >= v1209);
+									if (v1215) {
 										break;
 									}
-									final int v1215 = (2 * v1207);
-									final boolean v1216 = (v1215 == v1134);
-									boolean v1217 = false;
-									if (v1216) {
-										v1217 = true;
+									final int v1221 = (2 * v1213);
+									final boolean v1222 = (v1221 == v1140);
+									boolean v1223 = false;
+									if (v1222) {
+										v1223 = true;
 									} else {
-										final int v1224 = (2 * v1207);
-										final int v1226 = (v1134 + 2);
-										final boolean v1227 = (v1224 == v1226);
-										v1217 = v1227;
+										final int v1230 = (2 * v1213);
+										final int v1232 = (v1140 + 2);
+										final boolean v1233 = (v1230 == v1232);
+										v1223 = v1233;
 									}
-									if (v1217) {
+									if (v1223) {
 										continue;
 									}
-									final int v1235 = (2 * v1207);
-									final int v1236 = (v1185[v1235] & 0xFF);
-									final int v1238 = (v1235 + 1);
-									final int v1239 = (v1185[v1238] & 0xFF);
-									final int v1241 = (v1239 << 8);
-									final int v1242 = (v1236 + v1241);
-									final int v1243 = (v1208 + v1242);
-									final int v1245 = (v1243 & 65535);
-									final int v1247 = (int) ((((long) v1243) >> Math.min(16, 63)));
-									final int v1248 = (v1245 + v1247);
-									v1208 = v1248;
+									final int v1241 = (2 * v1213);
+									final int v1242 = (v1191[v1241] & 0xFF);
+									final int v1244 = (v1241 + 1);
+									final int v1245 = (v1191[v1244] & 0xFF);
+									final int v1247 = (v1245 << 8);
+									final int v1248 = (v1242 + v1247);
+									final int v1249 = (v1214 + v1248);
+									final int v1251 = (v1249 & 65535);
+									final int v1253 = (int) ((((long) v1249) >> Math.min(16, 63)));
+									final int v1254 = (v1251 + v1253);
+									v1214 = v1254;
 									continue;
 								}
-								final int v1249 = v1185.length;
-								final long v1251 = (v1249 & 1);
-								final boolean v1253 = (v1251 == 1);
-								int v1254 = 0;
-								if (v1253) {
-									final int v1256 = v1185.length;
-									final int v1258 = (v1256 - 1);
-									final int v1259 = (v1185[v1258] & 0xFF);
-									final int v1260 = (v1208 + v1259);
-									final int v1262 = (v1260 & 65535);
-									final int v1264 = (int) ((((long) v1260) >> Math.min(16, 63)));
-									final int v1265 = (v1262 + v1264);
-									v1254 = v1265;
+								final int v1255 = v1191.length;
+								final long v1257 = (v1255 & 1);
+								final boolean v1259 = (v1257 == 1);
+								int v1260 = 0;
+								if (v1259) {
+									final int v1262 = v1191.length;
+									final int v1264 = (v1262 - 1);
+									final int v1265 = (v1191[v1264] & 0xFF);
+									final int v1266 = (v1214 + v1265);
+									final int v1268 = (v1266 & 65535);
+									final int v1270 = (int) ((((long) v1266) >> Math.min(16, 63)));
+									final int v1271 = (v1268 + v1270);
+									v1260 = v1271;
 								} else {
-									v1254 = v1208;
+									v1260 = v1214;
 								}
-								final int v1268 = (v1254 & 65535);
-								final int v1270 = (int) ((((long) v1254) >> Math.min(16, 63)));
-								final int v1271 = (v1268 + v1270);
-								final int v1272 = v1185.length;
-								final long v1273 = (((long) v1271) + v1272);
-								final long v1275 = (v1273 & 4294967295L);
-								int v1279 = 0;
-								long v1280 = v1163;
-								String v1281 = "";
-								for (;; v1279 = (v1279 + 1)) {
-									final boolean v1283 = (v1279 >= 8);
-									if (v1283) {
-										break;
-									}
-									final long v1287 = (v1280 & 15);
-									final boolean v1289 = (v1287 < 10);
+								final int v1274 = (v1260 & 65535);
+								final int v1276 = (int) ((((long) v1260) >> Math.min(16, 63)));
+								final int v1277 = (v1274 + v1276);
+								final int v1278 = v1191.length;
+								final long v1279 = (((long) v1277) + v1278);
+								final long v1281 = (v1279 & 4294967295L);
+								int v1285 = 0;
+								long v1286 = v1169;
+								String v1287 = "";
+								for (;; v1285 = (v1285 + 1)) {
+									final boolean v1289 = (v1285 >= 8);
 									if (v1289) {
-										final long v1294 = (v1280 >> Math.min(4, 63));
-										final long v1296 = (v1280 & 15);
-										final long v1298 = (48 + v1296);
-										final String v1299 = (new String(Character.toChars((int) v1298)));
-										final String v1300 = (v1299.concat(v1281));
-										v1280 = v1294;
-										v1281 = v1300;
-										continue;
-									}
-									final long v1305 = (v1280 >> Math.min(4, 63));
-									final long v1307 = (v1280 & 15);
-									final long v1309 = (87 + v1307);
-									final String v1310 = (new String(Character.toChars((int) v1309)));
-									final String v1311 = (v1310.concat(v1281));
-									v1280 = v1305;
-									v1281 = v1311;
-									continue;
-								}
-								final String v1313 = ("checksum ".concat(v1281));
-								final String v1315 = (v1313.concat(" "));
-								int v1319 = 0;
-								long v1320 = v1275;
-								String v1321 = "";
-								for (;; v1319 = (v1319 + 1)) {
-									final boolean v1323 = (v1319 >= 8);
-									if (v1323) {
 										break;
 									}
-									final long v1327 = (v1320 & 15);
-									final boolean v1329 = (v1327 < 10);
-									if (v1329) {
-										final long v1334 = (v1320 >> Math.min(4, 63));
-										final long v1336 = (v1320 & 15);
-										final long v1338 = (48 + v1336);
-										final String v1339 = (new String(Character.toChars((int) v1338)));
-										final String v1340 = (v1339.concat(v1321));
-										v1320 = v1334;
-										v1321 = v1340;
+									final long v1293 = (v1286 & 15);
+									final boolean v1295 = (v1293 < 10);
+									if (v1295) {
+										final long v1300 = (v1286 >> Math.min(4, 63));
+										final long v1302 = (v1286 & 15);
+										final long v1304 = (48 + v1302);
+										final String v1305 = (new String(Character.toChars((int) v1304)));
+										final String v1306 = (v1305.concat(v1287));
+										v1286 = v1300;
+										v1287 = v1306;
 										continue;
 									}
-									final long v1345 = (v1320 >> Math.min(4, 63));
-									final long v1347 = (v1320 & 15);
-									final long v1349 = (87 + v1347);
-									final String v1350 = (new String(Character.toChars((int) v1349)));
-									final String v1351 = (v1350.concat(v1321));
-									v1320 = v1345;
-									v1321 = v1351;
+									final long v1311 = (v1286 >> Math.min(4, 63));
+									final long v1313 = (v1286 & 15);
+									final long v1315 = (87 + v1313);
+									final String v1316 = (new String(Character.toChars((int) v1315)));
+									final String v1317 = (v1316.concat(v1287));
+									v1286 = v1311;
+									v1287 = v1317;
 									continue;
 								}
-								final String v1352 = (v1315.concat(v1321));
-								final String v1354 = (v1352.concat("\n"));
-								final byte[] v1355 = (v1354.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-								final java.io.PrintStream v1356 = (java.lang.System.out);
-								final int v1357 = v1355.length;
-								v1356.write(v1355, 0, v1357);
-								v1356.flush();
-								final int v1361 = v0.length;
-								final boolean v1363 = (v1361 < 3);
-								boolean v1364 = false;
-								if (v1363) {
-									v1364 = true;
-								} else {
-									final int v1369 = (v1134 + 4);
-									final int v1370 = v1185.length;
-									final boolean v1371 = (v1369 > v1370);
-									v1364 = v1371;
+								final String v1319 = ("checksum ".concat(v1287));
+								final String v1321 = (v1319.concat(" "));
+								int v1325 = 0;
+								long v1326 = v1281;
+								String v1327 = "";
+								for (;; v1325 = (v1325 + 1)) {
+									final boolean v1329 = (v1325 >= 8);
+									if (v1329) {
+										break;
+									}
+									final long v1333 = (v1326 & 15);
+									final boolean v1335 = (v1333 < 10);
+									if (v1335) {
+										final long v1340 = (v1326 >> Math.min(4, 63));
+										final long v1342 = (v1326 & 15);
+										final long v1344 = (48 + v1342);
+										final String v1345 = (new String(Character.toChars((int) v1344)));
+										final String v1346 = (v1345.concat(v1327));
+										v1326 = v1340;
+										v1327 = v1346;
+										continue;
+									}
+									final long v1351 = (v1326 >> Math.min(4, 63));
+									final long v1353 = (v1326 & 15);
+									final long v1355 = (87 + v1353);
+									final String v1356 = (new String(Character.toChars((int) v1355)));
+									final String v1357 = (v1356.concat(v1327));
+									v1326 = v1351;
+									v1327 = v1357;
+									continue;
 								}
-								if (v1364) {
+								final String v1358 = (v1321.concat(v1327));
+								final String v1360 = (v1358.concat("\n"));
+								final byte[] v1361 = (v1360.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+								final java.io.PrintStream v1362 = (java.lang.System.out);
+								final int v1363 = v1361.length;
+								v1362.write(v1361, 0, v1363);
+								v1362.flush();
+								final int v1367 = v0.length;
+								final boolean v1369 = (v1367 < 3);
+								boolean v1370 = false;
+								if (v1369) {
+									v1370 = true;
 								} else {
-									final int v1373 = v1185.length;
-									final byte[] v1374 = new byte[v1373];
-									int v1377 = 0;
-									byte[] v1378 = v1374;
-									for (;; v1377 = (v1377 + 1)) {
-										final boolean v1379 = (v1377 >= v1373);
-										if (v1379) {
+									final int v1375 = (v1140 + 4);
+									final int v1376 = v1191.length;
+									final boolean v1377 = (v1375 > v1376);
+									v1370 = v1377;
+								}
+								if (v1370) {
+								} else {
+									final int v1379 = v1191.length;
+									final byte[] v1380 = new byte[v1379];
+									int v1383 = 0;
+									byte[] v1384 = v1380;
+									for (;; v1383 = (v1383 + 1)) {
+										final boolean v1385 = (v1383 >= v1379);
+										if (v1385) {
 											break;
 										}
-										final int v1386 = (v1185[v1377] & 0xFF);
-										v1378[v1377] = (byte) v1386;
+										final int v1392 = (v1191[v1383] & 0xFF);
+										v1384[v1383] = (byte) v1392;
 										continue;
 									}
-									final int v1389 = v1378.length;
-									final byte[] v1390 = new byte[v1389];
-									int v1393 = 0;
-									byte[] v1394 = v1390;
-									for (;; v1393 = (v1393 + 1)) {
-										final boolean v1395 = (v1393 >= v1389);
-										if (v1395) {
+									final int v1395 = v1384.length;
+									final byte[] v1396 = new byte[v1395];
+									int v1399 = 0;
+									byte[] v1400 = v1396;
+									for (;; v1399 = (v1399 + 1)) {
+										final boolean v1401 = (v1399 >= v1395);
+										if (v1401) {
 											break;
 										}
-										final int v1400 = (v1378[v1393] & 0xFF);
-										v1394[v1393] = (byte) v1400;
+										final int v1406 = (v1384[v1399] & 0xFF);
+										v1400[v1399] = (byte) v1406;
 										continue;
 									}
-									final long v1405 = (v1275 & 4294967295L);
-									int v1408 = 0;
-									byte[] v1409 = v1394;
-									for (;; v1408 = (v1408 + 1)) {
-										final boolean v1411 = (v1408 < 4);
-										if (v1411) {
-											final int v1414 = (8 * v1408);
-											final long v1415 = (v1405 >> Math.min(v1414, 63));
-											final int v1417 = (int) ((v1415 & 255));
-											final int v1418 = (v1134 + v1408);
-											v1409[v1418] = (byte) v1417;
+									final long v1411 = (v1281 & 4294967295L);
+									int v1414 = 0;
+									byte[] v1415 = v1400;
+									for (;; v1414 = (v1414 + 1)) {
+										final boolean v1417 = (v1414 < 4);
+										if (v1417) {
+											final int v1420 = (8 * v1414);
+											final long v1421 = (v1411 >> Math.min(v1420, 63));
+											final int v1423 = (int) ((v1421 & 255));
+											final int v1424 = (v1140 + v1414);
+											v1415[v1424] = (byte) v1423;
 											continue;
 										}
 										break;
 									}
-									final String v1424 = v0[2];
-									final String[] v1425 = new String[]{};
-									java.nio.file.Path v1426;
-									Exception v1427;
-									try { v1426 = java.nio.file.Path.of(v1424, v1425); v1427 = null; } catch (Exception $oroE) { v1426 = null; v1427 = $oroE; }
-									final boolean v1428 = (v1427 == null);
-									int v1429 = 0;
-									if (v1428) {
-										final java.nio.file.OpenOption[] v1431 = new java.nio.file.OpenOption[]{};
-										java.nio.file.Path v1432;
-										Exception v1433;
-										try { v1432 = java.nio.file.Files.write(v1426, v1409, v1431); v1433 = null; } catch (Exception $oroE) { v1432 = null; v1433 = $oroE; }
-										final boolean v1434 = (v1433 == null);
-										int v1435 = 0;
-										if (v1434) {
-											v1435 = 0;
+									final String v1430 = v0[2];
+									final String[] v1431 = new String[]{};
+									java.nio.file.Path v1432;
+									Exception v1433;
+									try { v1432 = java.nio.file.Path.of(v1430, v1431); v1433 = null; } catch (Exception $oroE) { v1432 = null; v1433 = $oroE; }
+									final boolean v1434 = (v1433 == null);
+									int v1435 = 0;
+									if (v1434) {
+										final java.nio.file.OpenOption[] v1437 = new java.nio.file.OpenOption[]{};
+										java.nio.file.Path v1438;
+										Exception v1439;
+										try { v1438 = java.nio.file.Files.write(v1432, v1415, v1437); v1439 = null; } catch (Exception $oroE) { v1438 = null; v1439 = $oroE; }
+										final boolean v1440 = (v1439 == null);
+										int v1441 = 0;
+										if (v1440) {
+											v1441 = 0;
 										} else {
-											v1435 = 1;
+											v1441 = 1;
 										}
-										v1429 = v1435;
+										v1435 = v1441;
 									} else {
-										v1429 = 1;
+										v1435 = 1;
 									}
-									final boolean v1443 = (v1429 == 0);
-									int v1444 = 0;
-									if (v1443) {
-										v1444 = 0;
+									final boolean v1449 = (v1435 == 0);
+									int v1450 = 0;
+									if (v1449) {
+										v1450 = 0;
 									} else {
-										v1444 = 1;
+										v1450 = 1;
 									}
-									final boolean v1450 = (v1444 == 1);
-									if (v1450) {
-										final String v1453 = v0[2];
-										final String v1455 = ("pe: cannot write ".concat(v1453));
-										final String v1457 = (v1455.concat("\n"));
-										final byte[] v1458 = (v1457.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-										final java.io.PrintStream v1459 = (java.lang.System.out);
-										final int v1460 = v1458.length;
-										v1459.write(v1458, 0, v1460);
-										v1459.flush();
+									final boolean v1456 = (v1450 == 1);
+									if (v1456) {
+										final String v1459 = v0[2];
+										final String v1461 = ("pe: cannot write ".concat(v1459));
+										final String v1463 = (v1461.concat("\n"));
+										final byte[] v1464 = (v1463.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+										final java.io.PrintStream v1465 = (java.lang.System.out);
+										final int v1466 = v1464.length;
+										v1465.write(v1464, 0, v1466);
+										v1465.flush();
 									}
 								}
 							}
@@ -1045,10 +1045,10 @@ public final class examples_pe_pe.java {
 					}
 				}
 			} else {
-				final java.io.PrintStream v1466 = (java.lang.System.out);
-				final byte[] v1467 = orotbl38a51db7872a6f8e_byte__;
-				v1466.write(v1467, 0, 26);
-				v1466.flush();
+				final java.io.PrintStream v1472 = (java.lang.System.out);
+				final byte[] v1473 = orotbl38a51db7872a6f8e_byte__;
+				v1472.write(v1473, 0, 26);
+				v1472.flush();
 			}
 		}
 		return 0;

@@ -10606,3 +10606,27 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/json/grammar.oro go`
 - emitted text changed — `examples/json/grammar.oro java`
 - emitted text changed — `examples/json/grammar.oro windows`
+
+## 2026-12-18 — on 2e2ee226, with uncommitted changes
+
+**Reason:** lib/grammar joins the library, examples/json/peg.oro its program (grammar.oro renamed); a known index into a table of known length decided now, so pe.oro's values renumbered and its windows two-byte read outlined apart; counts 6,320 of 6,322 and 1,388 of 1,511 (grammarlib-2026-12-18)
+
+1180 runs: 840 emitted, 340 refused; 6320 of 6322 integer operations bounded, 1388 of 1511 loops proven. compiler pass, differential pass, tooling pass.
+
+15 change(s), 2 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- source removed — `examples/json/grammar.oro browser`
+- source removed — `examples/json/grammar.oro go`
+- source removed — `examples/json/grammar.oro java`
+- source removed — `examples/json/grammar.oro windows`
+- new source — `examples/json/peg.oro browser`
+- new source — `examples/json/peg.oro go`
+- new source — `examples/json/peg.oro java`
+- new source — `examples/json/peg.oro windows`
+- emitted text renamed (α) — `examples/pe/pe.oro go`
+- emitted text renamed (α) — `examples/pe/pe.oro java`
+- emitted text changed — `examples/pe/pe.oro windows`
+- new source — `lib/grammar.oro browser`
+- new source — `lib/grammar.oro go`
+- new source — `lib/grammar.oro java`
+- new source — `lib/grammar.oro windows`

@@ -1,0 +1,180 @@
+// grammar: a parsing expression grammar, a module a program calls (ADR 0246, tower-research §3).
+//
+//   use grammar
+//   ws = grammar.many(grammar.class(" \t\n\r"))
+//   g = grammar.add(grammar.add(grammar.empty(), rule0), rule1)
+//   (ok, ne, ev) = grammar.parse(g, bytes)
+//
+// THE ALGEBRA. A PEG (Ford 2004) is a term over ε, a byte class, sequence, ordered choice, repetition and the not-predicate, and a
+// rule's name; its meaning a partial function on a position of the input. It is compiled, by a homomorphism, into the program of a
+// parsing machine (Medeiros and Ierusalimschy 2008): sequence is concatenation, choice a backtrack point and its commit, repetition
+// a choice that commits backwards. A program is a pair, its code and its byte classes, and concatenation shifts the second's class
+// numbers by the first's count: the semidirect product of the two monoids, so a combinator is a homomorphism into it and
+// concatenation stays associative.
+//
+// Two laws make the code shorter, each an identity of the meaning:
+//   - byte classes are a Boolean algebra, and the choice of two classes is their union: both consume one byte, so their order
+//     cannot matter;
+//   - the repetition of one class is a span: one instruction for the run of bytes in it.
+//
+// THE RULES AND THEIR CYCLES. J names a value only after it is defined, so a rule written as a value is substituted where it is
+// used, an equation unfolded, and only a rule named before it is defined, a cycle of the grammar, is a call by number, `call(r)`,
+// whose recursion lives in the machine's stack at run time. The order of definition is the grammar's topological sort, and its
+// cycles are the calls the program writes.
+//
+// THE PARSE answers whether the whole input is in the grammar, and the events of the rules a program captures, in postorder: rule
+// r's open as 2r and its close as 2r + 1, each with the position it is at. A semantics is an algebra folded over them by a loop with
+// a stack (tower-research §3.3); no tree is made unless the semantics makes one.
+
+// the machine's instructions: a sum, each tag's payload its own set (ADR 0247)
+set Ins = 'byte(0..255) ∪ 'set(0..4095) ∪ 'span(0..4095) ∪ 'any ∪ 'choice(-65536..65536) ∪ 'commit(-65536..65536) ∪
+    'call(0..255) ∪ 'ret ∪ 'open(0..255) ∪ 'close(0..255) ∪ 'failtwice ∪ 'fail ∪ 'end
+
+// --- tables, at the static level ------------------------------------------------------------------------------------
+fn cat(a, b) { array { if k < len(a) { a[k] } else { b[k - len(a)] } : k ∈ 0..len(a) + len(b) - 1 } }
+
+// a fragment's code with its class numbers moved past n classes: the action of the class monoid on the code
+fn shifted(code, n) {
+    array { case code[k] { 'set(c) -> 'set(c + n); 'span(c) -> 'span(c + n); _ -> code[k] } : k ∈ 0..len(code) - 1 }
+}
+
+// --- fragments: (code, classes), the classes 256 entries each, 1 where the byte is in --------------------------------
+fn frag(code) { (code, array { 0 : _ ∈ 0..-1 }) }
+fn one(row) { (array { 'set(0) }, row) }
+
+// the class of the bytes lo..hi
+pub fn range(lo, hi) { one(array { if k >= lo && k <= hi { 1 } else { 0 } : k ∈ 0..255 }) }
+// the class of the bytes of a text
+pub fn class(s) {
+    b = utf8_encode(s)
+    one(array { loop j = 0 { j >= len(b) -> 0; b[j] == k -> 1; else -> again(j + 1) } : k ∈ 0..255 })
+}
+// a byte
+pub fn byte(c) { frag(array { 'byte(c) }) }
+// any one byte
+pub fn anybyte() { frag(array { 'any }) }
+// the bytes of a text, in order
+pub fn text(s) {
+    b = utf8_encode(s)
+    frag(array { 'byte(b[k]) : k ∈ 0..len(b) - 1 })
+}
+
+// a single class's number, or -1: the laws' subject
+fn single(f) {
+    (code, _) = f
+    if len(code) == 1 { case code[0] { 'set(c) -> c; _ -> 0 - 1 } } else { 0 - 1 }
+}
+
+// sequence
+pub fn seq(f, g) {
+    (a, ca) = f
+    (b, cb) = g
+    (cat(a, shifted(b, len(ca) / 256)), cat(ca, cb))
+}
+
+// ordered choice; of two classes, their union
+pub fn alt(f, g) {
+    (a, ca) = f
+    (b, cb) = g
+    if single(f) >= 0 && single(g) >= 0 {
+        one(array { if ca[k] == 1 || cb[k] == 1 { 1 } else { 0 } : k ∈ 0..255 })
+    } else {
+        b2 = shifted(b, len(ca) / 256)
+        (cat(cat(array { 'choice(len(a) + 2) }, a), cat(array { 'commit(len(b2) + 1) }, b2)), cat(ca, cb))
+    }
+}
+
+// repetition, as many as match; of a class, a span
+pub fn many(f) {
+    (a, ca) = f
+    if single(f) >= 0 {
+        (array { 'span(0) }, ca)
+    } else {
+        (cat(cat(array { 'choice(len(a) + 2) }, a), array { 'commit(0 - len(a) - 1) }), ca)
+    }
+}
+pub fn many1(f) { seq(f, many(f)) }
+// zero or one
+pub fn opt(f) {
+    (a, ca) = f
+    (cat(cat(array { 'choice(len(a) + 2) }, a), array { 'commit(1) }), ca)
+}
+// the not-predicate: f does not match here, and nothing is consumed. Its backtrack point is past f's code, and f's success fails
+// twice, the point dropped and the failure passed on
+pub fn not(f) {
+    (a, ca) = f
+    (cat(cat(array { 'choice(len(a) + 2) }, a), array { 'failtwice }), ca)
+}
+// rule r, by number: a cycle of the grammar
+pub fn call(r) { frag(array { 'call(r) }) }
+// f between its rule's open and close events
+pub fn capture(r, f) {
+    (a, ca) = f
+    (cat(cat(array { 'open(r) }, a), array { 'close(r) }), ca)
+}
+
+// --- a grammar: rules in the order of their numbers, the first the start --------------------------------------------
+// (code, classes, starts, n). THE RULES ARE A TOTAL FUNCTION on a call's numbers, 0..255: a number no rule was added for starts at a
+// `fail`, so `starts[r]` is defined at every r a call may hold, and the machine needs no test of it. The code begins with the call
+// of rule 0, the end, and that `fail`.
+pub fn empty() { (array { 'call(0), 'end, 'fail }, array { 0 : _ ∈ 0..-1 }, array { 2 : _ ∈ 0..255 }, 0) }
+// rule n added: its code, then a return
+pub fn add(g, f) {
+    (code, cls, starts, n) = g
+    (a, ca) = f
+    (cat(code, cat(shifted(a, len(cls) / 256), array { 'ret })), cat(cls, ca),
+        array { if k == n { len(code) } else { starts[k] } : k ∈ 0..255 }, n + 1)
+}
+
+// --- the machine -----------------------------------------------------------------------------------------------------
+// One loop: pc, the input's position, the stack of returns (a position of -1) and backtrack points, the events written and a
+// failure to unwind. Answers (ok, ne, ev): whether the input is all in the grammar, and its events, 2r + 1 a close, each with its
+// position, ev[2k] and ev[2k + 1]. The stack holds depth stackcap; past it, or past the events' room, the parse is refused.
+stackcap = 1024
+
+pub fn parse(g, src ∈ Array(0..255)) where len(src) < 2^24 {
+    (code, cls, starts, _) = g
+    evcap = 4 * len(src) + 64
+    var kpc := array { 0 : _ ∈ 0..stackcap - 1 }
+    var kpos := array { 0 : _ ∈ 0..stackcap - 1 }
+    var kev := array { 0 : _ ∈ 0..stackcap - 1 }
+    var ev := array { 0 : _ ∈ 0..2 * evcap - 1 }
+    (ok, ne) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0 {
+        fail == 1 -> {
+            // back to the nearest backtrack point, past the returns above it
+            q = loop q = sp { q > 0 && kpos[q - 1] < 0 -> again(q - 1); else -> q }
+            if q <= 0 { (0, ne) } else { again(kpc[q - 1], kpos[q - 1], q - 1, kev[q - 1], 0) }
+        }
+        pc < 0 || pc >= len(code) -> (0, ne)
+        sp >= stackcap || ne >= evcap -> (0, ne)
+        else -> case code[pc] {
+            'byte(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'set(c) -> if pos < len(src) && cls[c * 256 + src[pos]] == 1 { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'span(c) -> {
+                p = loop p = pos { p < len(src) && cls[c * 256 + src[p]] == 1 -> again(p + 1); else -> p }
+                again(pc + 1, p, sp, ne, 0)
+            }
+            'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'choice(d) -> {
+                kpc[sp] := pc + d
+                kpos[sp] := pos
+                kev[sp] := ne
+                again(pc + 1, pos, sp + 1, ne, 0)
+            }
+            'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0)
+            'failtwice -> again(pc, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 1)
+            'fail -> again(pc, pos, sp, ne, 1)
+            'call(r) -> {
+                kpc[sp] := pc + 1
+                kpos[sp] := 0 - 1
+                kev[sp] := ne
+                again(starts[r], pos, sp + 1, ne, 0)
+            }
+            'ret -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0) } else { (0, ne) }
+            'open(r) -> { ev[2 * ne] := 2 * r; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0) }
+            'close(r) -> { ev[2 * ne] := 2 * r + 1; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0) }
+            'end -> (if pos == len(src) { 1 } else { 0 }, ne)
+        }
+    }
+    (ok, ne, ev)
+}

@@ -177,10 +177,10 @@ examples/io/wc.oro go 187
 examples/io/wc.oro browser 93
 examples/io/wc.oro java 62
 examples/io/wc.oro windows 4218
-examples/json/grammar.oro go 13343
-examples/json/grammar.oro browser 11343
-examples/json/grammar.oro java 12921
-examples/json/grammar.oro windows 8046
+examples/json/peg.oro go 4734
+examples/json/peg.oro browser 3640
+examples/json/peg.oro java 4000
+examples/json/peg.oro windows 6171
 examples/json/tokenize.oro go 1765
 examples/json/tokenize.oro browser 1078
 examples/json/tokenize.oro java 484
@@ -1089,6 +1089,10 @@ lib/eq.oro go 156
 lib/eq.oro browser 62
 lib/eq.oro java 46
 lib/eq.oro windows 125
+lib/grammar.oro go 250
+lib/grammar.oro browser 46
+lib/grammar.oro java 109
+lib/grammar.oro windows 187
 lib/int.oro go 296
 lib/int.oro browser 78
 lib/int.oro java 140

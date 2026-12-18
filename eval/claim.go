@@ -693,12 +693,24 @@ func (e *ev) within_(t, i Val) {
 	e.inDomain(t, i, "an index")
 }
 
+// PlantKnownIndexOwed owes an index's claim even where the index and the length are both known (TestAKnownIndexIsDecidedNow).
+var PlantKnownIndexOwed bool
+
 func (e *ev) inDomain(t, i Val, what string) {
 	if e.logic != nil || e.cur.closed || PlantDomainUnowed {
 		return
 	}
 	if l, ok := i.(lit); ok && l.t.Kind != core.KInt {
 		return
+	}
+	// AN INDEX AND A LENGTH BOTH KNOWN ARE DECIDED BY EVALUATION, as staging folds any constant (ADR 0009): 0 <= k < n at two integers
+	// is true or false now, and true it is no obligation. Owed, a grammar's class tables, each entry an inner table read at a known
+	// k, gave the prover thousands of such claims and half its compile (grammarlib-2026-12-18). False, it is owed as before, so the
+	// refusal says it. PlantKnownIndexOwed owes it.
+	if k, ok := i.(lit); ok && !PlantKnownIndexOwed {
+		if n, ok := e.length(t).(lit); ok && n.t.Kind == core.KInt && k.t.Int >= 0 && k.t.Int < n.t.Int {
+			return
+		}
 	}
 	p, args, _ := e.formula(func() Val {
 		n := e.length(t)

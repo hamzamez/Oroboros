@@ -1449,7 +1449,7 @@ func SearchPath(entry, extra string) ([]string, error) {
 // `dirs` is nearest first. A layer that does not have this target contributes
 // nothing — an absent layer is the empty fragment, which is `⊔`'s identity, so
 // there is no special case for it.
-func LoadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
+func loadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target, error) {
 	var out *Target
 	var found []string
 	im := core.NewImports() // one load: its reader's imports memoized (core.Imports)
@@ -6383,7 +6383,7 @@ func (tg *Target) envStructs(e *core.Env) {
 	}
 }
 
-// LoadTarget reads a target from a FILE or a DIRECTORY.
+// loadTarget reads a target from a FILE or a DIRECTORY (LoadTarget, memoized).
 //
 // A directory holds one `(target NAME …)` form per file, merged — which is what
 // lets a target's surface be organised the way the host organises itself, one
@@ -6394,7 +6394,7 @@ func (tg *Target) envStructs(e *core.Env) {
 // Merging is a union with no precedence: two files declaring the same primitive
 // is an error, because silently taking one would make a target's meaning depend
 // on filename order.
-func LoadTarget(path string) (*Target, error) {
+func loadTarget(path string) (*Target, error) {
 	im := core.NewImports() // one load (core.Imports)
 	tg, err := loadFragment(im, path)
 	if err != nil {

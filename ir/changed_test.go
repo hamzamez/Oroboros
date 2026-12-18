@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/rand"
+	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -132,7 +133,7 @@ func changedRuns(t *testing.T, r *rand.Rand, n int, by time.Time) (tried, accept
 }
 
 func TestAClaimChangedIsRefusedOrTrue(t *testing.T) {
-	n, by := 60, time.Now().Add(90*time.Second)
+	n, by := planted.Sample(60), time.Now().Add(90*time.Second)
 	if v, _ := strconv.Atoi(os.Getenv("ORO_CHANGED")); v > 0 { // many: ORO_CHANGED=5000
 		n, by = v, time.Now().Add(6*time.Minute)
 	}
@@ -144,7 +145,7 @@ func TestAClaimChangedIsRefusedOrTrue(t *testing.T) {
 		}
 	}
 	t.Logf("seed %d: %d claims changed, %d accepted, %d runs, %d claims asked", seed, tried, accepted, runs, points)
-	if tried < 10 || accepted == tried {
+	if tried < max(n/6, 2) || accepted == tried {
 		t.Errorf("of %d changes %d are accepted: the test sees nothing", tried, accepted)
 	}
 	// the first it found (claims-2026-12-14): one <= of a proven program made ==, accepted while an invariant was its own proof on entry

@@ -113,8 +113,8 @@ func reusable(v runRecord, k treeKeys, differential string) (bool, string) {
 		return false, "the last run's compiler step is " + string(v.Steps["compiler"])
 	case v.Steps[differential] != pass:
 		return false, "the last run's " + differential + " step is " + string(v.Steps[differential])
-	case v.Steps["tooling"] == fail:
-		return false, "the last run's tooling step failed"
+	case v.Steps["tooling"] == fail, v.Steps["acceptance"] == fail:
+		return false, "the last run's tooling or acceptance step failed"
 	}
 	return true, ""
 }

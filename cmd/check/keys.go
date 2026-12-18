@@ -81,13 +81,16 @@ func pathClass(p string) string {
 // gauntlet, the IR's reprinting, the assembly, the differential and the book. The surveys'
 // tests are the tooling step's own. vet and the compiler step read every one.
 func stepReads(step, p string) bool {
+	if step == "tooling" && !toolingReads(p) {
+		return false
+	}
 	if PlantTestsReadByAll || !strings.HasSuffix(p, "_test.go") {
 		return true
 	}
 	switch step {
 	case "emission", "gauntlet", "ir", "assemble", "differential", "book":
 		return false
-	case "tooling":
+	case "tooling", "acceptance":
 		return strings.HasPrefix(p, "gauntlet/stdlib/")
 	case "eval": // `go test ./eval -run TestGate`, whose binary is eval's tests alone
 		return strings.HasPrefix(p, "eval/") || PlantEvalReadsEveryTest
@@ -98,6 +101,28 @@ func stepReads(step, p string) bool {
 // PlantEvalReadsEveryTest keys the eval step on every package's tests, as before: an edit of
 // cmd/build's then reruns it (TestAnEditedTestRerunsItsPackage).
 var PlantEvalReadsEveryTest bool
+
+// acceptanceTests are the surveys' tests that build programs with cmd/build, the acceptance step's; the tooling step runs the rest.
+// TestEveryTestThatBuildsIsAcceptances holds the list to the tests' source.
+const acceptanceTests = "^(TestAcceptanceProgramsRun|TestTheHandLayerIsNearerThanTheGenerated)$"
+
+// toolingReads is what the declarations' tests read: their package's Go dependencies (core, emit, planted), their own folder, the
+// targets and the library they declare, and the module's files. TestToolingReadsItsDependenciesAlone holds it to `go list`.
+func toolingReads(p string) bool {
+	if PlantToolingReadsAll {
+		return true
+	}
+	for _, d := range []string{"core/", "emit/", "planted/", "gauntlet/stdlib/", "targets/", "lib/"} {
+		if strings.HasPrefix(p, d) {
+			return true
+		}
+	}
+	return p == "go.mod" || p == "go.sum"
+}
+
+// PlantToolingReadsAll keys the declarations' step on the whole base, as when it was one step with the acceptance programs: a
+// change to the IR reruns it (TestToolingIsKeyedOnWhatItReads).
+var PlantToolingReadsAll bool
 
 // PlantTestsReadByAll keys every step on every test, as before: an edited test then reruns
 // the sweep (TestAnEditedTestRerunsItsPackage).

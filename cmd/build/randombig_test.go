@@ -12,6 +12,7 @@ import (
 	"oroboros/internal/randloop"
 	"oroboros/ir"
 	"oroboros/ir/golang"
+	"oroboros/planted"
 )
 
 // The random loops are internal/randloop's, shared with the run over a heap (ir/heaprun_test.go).
@@ -77,7 +78,7 @@ func bigLoopsWrong(t *testing.T, target string, seeds []int64) map[int64]string 
 }
 
 func TestALoopsIntegersGoRound(t *testing.T) {
-	fresh, count := rand.Int63n(1<<40), int64(40)
+	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(40)) // a quarter of the fresh draws in a plain run, the fixed 20 whole
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}
@@ -95,6 +96,9 @@ func TestALoopsIntegersGoRound(t *testing.T) {
 		t.Error(w)
 	}
 	t.Logf("%d programs, from seed %d", len(seeds)+len(fixed), fresh)
+	if !planted.Due(t) {
+		return
+	}
 	for _, c := range []struct {
 		what string
 		p    *bool
@@ -111,7 +115,7 @@ func TestALoopsIntegersGoRound(t *testing.T) {
 // On windows, whose integers of any size are the library's numerals, each program alone: accepted, every one, and answered right. 106 of 300 were refused for two steps of the library's, proven nowhere under their own
 // parameters' sets and decided where they were copied, until 2026-12-14 (law-2026-12-14, fits-2026-12-14).
 func TestALoopsIntegersOnWindows(t *testing.T) {
-	fresh, count := rand.Int63n(1<<40), int64(16)
+	fresh, count := rand.Int63n(1<<40), int64(planted.Sample(16))
 	if s := os.Getenv("ORO_SEED"); s != "" {
 		fresh, _ = strconv.ParseInt(s, 10, 64)
 	}

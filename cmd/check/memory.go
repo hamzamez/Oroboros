@@ -53,7 +53,7 @@ func memoryBudget(total, avail uint64) uint64 {
 // tooling 1.1). The compiler step claims none: its groups claim, one by one.
 var stepClaims = map[string]uint64{
 	"differential": 6 * gigabyte, "differential-windows32": 6 * gigabyte,
-	"book": 2 * gigabyte, "tooling": 3 * gigabyte / 2,
+	"book": 2 * gigabyte, "tooling": gigabyte, "acceptance": 3 * gigabyte / 2,
 	"ir": gigabyte, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
 }
 

@@ -37,7 +37,8 @@ func primsShown(tg *Target) string {
 func TestALoadReadsEachImportOnce(t *testing.T) {
 	load := func() (*Target, int, int) {
 		lib0, imp0 := libReads, core.ImportReads
-		tg, err := LoadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
+		// the load itself, not the process's memo of it (loadmemo.go), whose answer reads nothing
+		tg, err := loadTargetLayers("go", []string{"../targets"}, []string{"../lib"})
 		if err != nil {
 			t.Fatal(err)
 		}

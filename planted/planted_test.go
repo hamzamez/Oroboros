@@ -73,7 +73,7 @@ func ungated(src string) []string {
 // THE FAULTS STAY THE DAILY RUN'S (hamza, 2026-11-30, "B"; checkcost-2026-12-16). A test that switches a fault on without
 // asking Due runs that fault's compiles in every incremental check: 513 tests did, 3,604 of the compiler step's 7,931
 // recorded seconds, the slowest fault 90 s of a weakened prover's search. The count may only fall; a new test asks Due.
-const ungatedMost = 431
+const ungatedMost = 430
 
 func TestEveryFaultAsksWhetherItIsDue(t *testing.T) {
 	if got := ungated("func TestA(t *testing.T) {\n\tir.PlantX = true\n}\nfunc TestB(t *testing.T) {\n\tif planted.Due(t) {\n\t\tir.PlantY = true\n\t}\n}\n"); len(got) != 1 || got[0] != "TestA" {
@@ -105,5 +105,18 @@ func TestEveryFaultAsksWhetherItIsDue(t *testing.T) {
 		t.Errorf("%d functions switch a fault on without asking planted.Due, more than %d: a new one asks it", n, ungatedMost)
 	case n < ungatedMost:
 		t.Errorf("%d functions switch a fault on without asking planted.Due, fewer than %d: lower ungatedMost to %d", n, ungatedMost, n)
+	}
+}
+
+// A PLAIN RUN DRAWS A QUARTER (Sample): the whole count by hand or from scratch, a quarter and at least one in the check's
+// incremental run.
+func TestASampleIsAQuarterInAPlainRun(t *testing.T) {
+	t.Setenv("ORO_PROPERTY", "")
+	if Sample(40) != 40 || Sample(1) != 1 {
+		t.Errorf("by hand a test draws its whole count: %d of 40", Sample(40))
+	}
+	t.Setenv("ORO_PROPERTY", "sample")
+	if Sample(40) != 10 || Sample(3) != 1 || Sample(1) != 1 {
+		t.Errorf("sampled, a quarter and at least one: %d of 40, %d of 3", Sample(40), Sample(3))
 	}
 }

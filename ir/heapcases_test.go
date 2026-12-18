@@ -99,7 +99,7 @@ func ints(ns ...int64) []cval {
 
 // RANDOM LOOPS OVER INTEGERS OF ANY SIZE, RUN WITH STORAGE: no cell is read once it is given back, none is given back twice, and none is lost. The integers are read at the end by a word of them. ORO_OWNED is how many programs, from ORO_SEED.
 func TestTheStorageOfALoopsIntegers(t *testing.T) {
-	fresh, n := rand.Int63n(1<<40), 12 // more with ORO_OWNED: a search the check need not pay for whole each run
+	fresh, n := rand.Int63n(1<<40), planted.Sample(12) // more with ORO_OWNED: a search the check need not pay for whole each run
 	if v, _ := strconv.Atoi(os.Getenv("ORO_OWNED")); v > 0 {
 		n = v
 	}

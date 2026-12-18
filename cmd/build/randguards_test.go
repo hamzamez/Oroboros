@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"math/big"
 	"math/rand"
+	"oroboros/planted"
 	"strings"
 	"testing"
 	"time"
@@ -113,13 +114,20 @@ func guardProgram(seed int64) (string, string) {
 
 func TestRandomGuards(t *testing.T) {
 	seed := time.Now().UnixNano() % 1e9
-	for k, target := range []string{"go", "browser", "go", "browser", "go", "browser", "go", "browser", "windows"} {
+	targets := []string{"go", "browser", "go", "browser", "go", "browser", "go", "browser", "windows"}
+	if planted.Sample(len(targets)) < len(targets) { // a plain run's sample: one of each target
+		targets = []string{"go", "browser", "windows"}
+	}
+	for k, target := range targets {
 		src, want := guardProgram(seed + int64(k))
 		if got, err := runOn(t, src, target); err != nil || got != want {
 			t.Errorf("seed %d on %s: %v\n%s\ngot  %s\nwant %s", seed+int64(k), target, err, src, got, want)
 		}
 	}
 	// the generator reaches the rule most of them rest on; each other has a program of its own (cmd/gen's TestGuardsOverTheIntegers)
+	if !planted.Due(t) {
+		return
+	}
 	ir.PlantPastTheWordTested = true
 	failed := 0
 	for k := int64(1); k <= 12; k++ {

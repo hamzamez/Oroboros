@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math/rand"
+	"oroboros/planted"
 	"strings"
 	"testing"
 	"time"
@@ -102,7 +103,7 @@ func randomNumerals(seed int64) string {
 
 func TestRandomTablesOwnTheirNumerals(t *testing.T) {
 	seed := time.Now().UnixNano() % 1e9
-	for k := int64(0); k < 4; k++ {
+	for k := int64(0); k < int64(max(planted.Sample(4), 2)); k++ { // two at least: windows and windows32
 		src := randomNumerals(seed + k)
 		want, err := runOn(t, src, "go")
 		if err != nil {
@@ -115,6 +116,9 @@ func TestRandomTablesOwnTheirNumerals(t *testing.T) {
 		}
 	}
 	// the generator reaches each fault, and W11 refuses it
+	if !planted.Due(t) {
+		return
+	}
 	for _, p := range []struct {
 		what  string
 		plant *bool

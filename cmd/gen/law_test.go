@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"math/rand"
+	"oroboros/planted"
 	"os"
 	"strconv"
 	"strings"
@@ -301,7 +302,7 @@ func lawFailures(t *testing.T, k int, target string, from, n int64) (bad []strin
 
 // Each law that is a theorem holds of every program asked, and each that is owed fails where it is said to: the day one does not, the thing is built, its `owed` is struck, and it is a theorem.
 func TestAChangeThatKeepsTheMeaningKeepsTheVerdict(t *testing.T) {
-	n, fresh := int64(8), rand.Int63n(1<<40)
+	n, fresh := int64(planted.Sample(8)), rand.Int63n(1<<40)
 	if v := os.Getenv("ORO_LAWS"); v != "" { // a measurement: ORO_LAWS=200
 		n, _ = strconv.ParseInt(v, 10, 64)
 	}

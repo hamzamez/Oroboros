@@ -50,3 +50,14 @@ func Edited(file, list string) bool {
 	}
 	return false
 }
+
+// Sample is how many of a random test's full cases this run draws: all of them in a run from scratch or by hand, a quarter (at
+// least one) in an incremental run of the check (ORO_PROPERTY=sample), where each run draws fresh seeds, so the cases accumulate
+// over runs at a quarter of the cost (ir/property_test.go's propertyCases, checktrim-2026-12-18). A fixed seed a test always
+// draws, a fault's witness among them, is no sample: only the fresh draws are counted by it.
+func Sample(full int) int {
+	if os.Getenv("ORO_PROPERTY") != "sample" || full <= 1 {
+		return full
+	}
+	return max(full/4, 1)
+}

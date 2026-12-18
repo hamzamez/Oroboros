@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -304,18 +305,19 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 	}
 	all := strings.Join(append(append([]string(nil), steps...), "cmd/build", "ir", "emit", "core", "cmd/check", "chapter"), " ")
 	for edited, want := range map[string]string{
-		"cmd/build/b_test.go":               "vet compiler cmd/build emit core cmd/check",
-		"cmd/check/c_test.go":               "vet compiler emit core cmd/check",
-		"ir/i_test.go":                      "vet compiler ir emit core cmd/check",
-		"gauntlet/stdlib/s_test.go":         "tooling vet compiler emit core cmd/check",
-		"gauntlet/differential/run.go":      "emission gauntlet ir assemble differential book tooling vet compiler eval emit core cmd/check chapter",
-		"cmd/check/c.go":                    "emission gauntlet ir assemble differential book tooling vet compiler eval emit core cmd/check chapter",
+		"cmd/build/b_test.go":       "vet compiler cmd/build emit core cmd/check",
+		"cmd/check/c_test.go":       "vet compiler emit core cmd/check",
+		"ir/i_test.go":              "vet compiler ir emit core cmd/check",
+		"gauntlet/stdlib/s_test.go": "tooling vet compiler emit core cmd/check",
+		// the declarations' step reads neither (toolingReads)
+		"gauntlet/differential/run.go":      "emission gauntlet ir assemble differential book vet compiler eval emit core cmd/check chapter",
+		"cmd/check/c.go":                    "emission gauntlet ir assemble differential book vet compiler eval emit core cmd/check chapter",
 		"eval/v_test.go":                    "vet compiler eval emit core cmd/check",
 		"core/x.go":                         all,
 		"emit/e.go":                         all,
 		"targets/go/go.oro":                 all,
 		"lib/io.oro":                        all,
-		"gauntlet/differential/cases/q.oro": all,
+		"gauntlet/differential/cases/q.oro": strings.Replace(all, " tooling", "", 1),
 	} {
 		if got := strings.Join(moved(edited), " "); got != want {
 			t.Errorf("%s edited moves %s; want %s", edited, got, want)
@@ -412,7 +414,7 @@ func TestACommentRerunsOnlyWhatReadsIt(t *testing.T) {
 	comment := strings.Replace(prog, "// the entry", "// where it starts, said again", 1)
 	directive := strings.Replace(prog, "// expect: 7", "// expect: 8", 1)
 	tok := strings.Replace(prog, "print(7)", "print(8)", 1)
-	all := "emission gauntlet ir assemble differential book tooling vet compiler cmd/build ir emit core cmd/check chapter quoting"
+	all := "emission gauntlet ir assemble differential book vet compiler cmd/build ir emit core cmd/check chapter quoting" // no tooling: a case is no declaration
 	for what, c := range map[string]struct{ src, want string }{
 		"a comment":   {comment, "cmd/check quoting"},
 		"a directive": {directive, all},
@@ -556,5 +558,148 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 	}
 	if scanned < 300 {
 		t.Fatalf("scanned %d files: the scan cannot see the code it guards", scanned)
+	}
+}
+
+// THE DECLARATIONS ARE KEYED ON WHAT THEY READ (keys.go's toolingReads): an edit of the IR leaves the tooling step's key and moves
+// the acceptance step's, whose programs the whole compiler builds; an edit of a target moves both. PlantToolingReadsAll keys the
+// declarations on the whole base.
+func TestToolingIsKeyedOnWhatItReads(t *testing.T) {
+	base := map[string]string{"ir/i.go": "a", "targets/go/x.oro": "a", "core/c.go": "a", "gauntlet/stdlib/s_test.go": "a", "eval/e.go": "a"}
+	keysWith := func(edited string) treeKeys {
+		var paths []string
+		for p := range base {
+			paths = append(paths, p)
+		}
+		return keysOf(paths, func(p string) ([]byte, bool) {
+			if p == edited {
+				return []byte("edited"), true
+			}
+			return []byte(base[p]), true
+		}, "salt")
+	}
+	k0 := keysWith("")
+	moved := func(edited, step string) bool { return keysWith(edited).of(step) != k0.of(step) }
+	for _, c := range []struct {
+		edited             string
+		tooling, accepting bool
+	}{
+		{"ir/i.go", false, true},
+		{"eval/e.go", false, true},
+		{"targets/go/x.oro", true, true},
+		{"core/c.go", true, true},
+		{"gauntlet/stdlib/s_test.go", true, true},
+	} {
+		if moved(c.edited, "tooling") != c.tooling || moved(c.edited, "acceptance") != c.accepting {
+			t.Errorf("%s edited: tooling moved %v (want %v), acceptance %v (want %v)", c.edited,
+				moved(c.edited, "tooling"), c.tooling, moved(c.edited, "acceptance"), c.accepting)
+		}
+	}
+	PlantToolingReadsAll = true
+	defer func() { PlantToolingReadsAll = false }()
+	k0 = keysWith("")
+	if !moved("ir/i.go", "tooling") {
+		t.Error("with the declarations keyed on the base, an IR edit should move their key, so the witness can fail")
+	}
+}
+
+// THE DECLARATIONS' STEP READS ITS DEPENDENCIES ALONE (keys.go's toolingReads): every package of the repository the surveys' tests
+// link is in its read set, so a change outside it cannot change their verdict. The scan is `go list`'s; a file read by a path
+// built at run time is the daily run from scratch's to catch.
+func TestToolingReadsItsDependenciesAlone(t *testing.T) {
+	root, err := repoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("go", "list", "-deps", "-test", "-f", "{{.ImportPath}}", "./gauntlet/stdlib/")
+	cmd.Dir = root
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	n := 0
+	for _, pkg := range strings.Fields(string(out)) {
+		if !strings.HasPrefix(pkg, "oroboros/") || strings.Contains(pkg, "[") || strings.HasSuffix(pkg, ".test") {
+			continue
+		}
+		n++
+		dir := strings.TrimPrefix(pkg, "oroboros/") + "/x.go"
+		if !toolingReads(dir) {
+			t.Errorf("the surveys link %s, which the tooling step's key does not read", pkg)
+		}
+	}
+	if n < 3 || toolingReads("ir/x.go") {
+		t.Fatalf("%d packages, and ir read: the scan cannot see what it guards", n)
+	}
+}
+
+// EVERY SURVEY THAT BUILDS A PROGRAM IS THE ACCEPTANCE STEP'S (keys.go's acceptanceTests): a test of gauntlet/stdlib that reaches
+// cmd/build, by its helper oroBuild or a command naming ./cmd/, reads the whole compiler, so the tooling step, keyed on less, must
+// not run it. Found by the tests' calls on their own source.
+func TestEveryTestThatBuildsIsAcceptances(t *testing.T) {
+	root, err := repoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	files, _ := filepath.Glob(filepath.Join(root, "gauntlet", "stdlib", "*_test.go"))
+	bodies := map[string]string{}
+	calls := map[string]map[string]bool{}
+	call := regexp.MustCompile(`\b([A-Za-z_]\w*)\(`)
+	for _, f := range files {
+		b, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fs := token.NewFileSet()
+		file, err := parser.ParseFile(fs, f, b, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range file.Decls {
+			if fd, ok := d.(*ast.FuncDecl); ok && fd.Body != nil {
+				body := string(b[fs.Position(fd.Body.Pos()).Offset:fs.Position(fd.Body.End()).Offset])
+				bodies[fd.Name.Name] = body
+				calls[fd.Name.Name] = map[string]bool{}
+				for _, m := range call.FindAllStringSubmatch(body, -1) {
+					calls[fd.Name.Name][m[1]] = true
+				}
+			}
+		}
+	}
+	reach := map[string]bool{}
+	for n, b := range bodies {
+		if strings.Contains(b, "oroBuild(") || strings.Contains(b, "./cmd/") {
+			reach[n] = true
+		}
+	}
+	for grew := true; grew; {
+		grew = false
+		for n, cs := range calls {
+			if reach[n] {
+				continue
+			}
+			for c := range cs {
+				if reach[c] {
+					reach[n], grew = true, true
+					break
+				}
+			}
+		}
+	}
+	listed := regexp.MustCompile(acceptanceTests)
+	found := 0
+	for n := range bodies {
+		if !strings.HasPrefix(n, "Test") {
+			continue
+		}
+		if reach[n] {
+			found++
+		}
+		if reach[n] != listed.MatchString(n) {
+			t.Errorf("%s builds programs %v, and the acceptance step's list has it %v", n, reach[n], listed.MatchString(n))
+		}
+	}
+	if found == 0 {
+		t.Fatal("no survey found that builds: the scan cannot see what it guards")
 	}
 }

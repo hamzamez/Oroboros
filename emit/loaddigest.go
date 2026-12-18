@@ -28,9 +28,8 @@ import (
 
 var loads atomic.Int64
 
-// Loads is how many targets this process has loaded: a memo keyed on a target's
-// value pays only in a process that loads twice (a test compiling many
-// programs, not a gen compiling one).
+// Loads is how many targets this process has handed to compiles, each a load or a copy of a memoized one (loadmemo.go): a memo
+// keyed on a target's value pays only in a process that loads twice (a test compiling many programs, not a gen compiling one).
 func Loads() int64 { return loads.Load() }
 
 // loadDom is T₀'s domain: each map field's keys and each slice field's length.
@@ -41,7 +40,6 @@ type loadDom struct {
 
 // sealLoad records the target's domain as loaded, and counts the load.
 func (tg *Target) sealLoad() {
-	loads.Add(1)
 	d := &loadDom{keys: map[string]map[string]bool{}, lens: map[string]int{}}
 	v := reflect.ValueOf(tg).Elem()
 	t := v.Type()

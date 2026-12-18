@@ -151,7 +151,7 @@ func flagConflict(retime, retest, timing bool) string {
 	return ""
 }
 
-var stepNames = []string{"vet", "endings", "compiler", "emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "eval"}
+var stepNames = []string{"vet", "endings", "compiler", "emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "acceptance", "eval"}
 
 // THE SECOND TIER (CLAUDE.md, hamza 2026-11-19: windows32 "a second tier
 // platform, check less often than the others"): `-tier2` adds windows32's
@@ -329,8 +329,14 @@ func main() {
 				"-j", strconv.Itoa(max(c.jobs, 1)))
 		}},
 		{"book", (*checker).book},
+		// THE SURVEYS ARE TWO STEPS (checktrim-2026-12-18): the declarations held to their hosts, which read the loader and the
+		// targets alone and are keyed on them (keys.go's toolingReads), and the acceptance programs, built by cmd/build, which read
+		// the whole compiler. One step, a change to the IR reran the declarations' 70 s with the programs' 145.
 		{"tooling", func(c *checker) result {
-			return c.command("tooling", c.root, "go", "test", "-count=1", "-timeout", "60m", "./gauntlet/stdlib/")
+			return c.command("tooling", c.root, "go", "test", "-count=1", "-timeout", "60m", "-skip", acceptanceTests, "./gauntlet/stdlib/")
+		}},
+		{"acceptance", func(c *checker) result {
+			return c.command("acceptance", c.root, "go", "test", "-count=1", "-timeout", "60m", "-run", acceptanceTests, "./gauntlet/stdlib/")
 		}},
 		{"eval", (*checker).evalGate},
 	}
@@ -595,8 +601,11 @@ func (c *checker) acceptRun(reason string) {
 		}
 	}
 	tooling := c.results["tooling"].status
+	if c.results["acceptance"].status == fail {
+		tooling = fail
+	}
 	if tooling == fail {
-		fmt.Println("\n── accept: refused — the tooling step failed")
+		fmt.Println("\n── accept: refused — the tooling or the acceptance step failed")
 		c.results[es] = result{status: review, detail: r.detail + " — NOT accepted: tooling failed"}
 		return
 	}

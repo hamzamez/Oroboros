@@ -114,23 +114,28 @@ func main() {
 		os.RemoveAll(tmp)
 		os.Exit(code)
 	}
-	// THE TOOLS, built here, or taken from ORO_BOOK_TOOLS when the check's book
-	// step built them once for every chapter (cmd/check/book.go)
+	// THE TOOLS, taken from ORO_BOOK_TOOLS when the check's book step built them once for every chapter
+	// (cmd/check/book.go), or built here, each when a block first needs it: a chapter of quoted files needs
+	// none, and building all five for it was most of cmd/check's TestABookBlockIsChecked (130 s, checktrim-2026-12-18)
 	tool := map[string]string{}
 	prebuilt := os.Getenv("ORO_BOOK_TOOLS")
-	for _, t := range []string{"gen", "build", "portable", "oro", "intervals"} {
+	toolOf := func(t string) string {
+		if p, ok := tool[t]; ok {
+			return p
+		}
 		if prebuilt != "" {
 			tool[t] = filepath.Join(prebuilt, t+".exe")
 			if _, err := os.Stat(tool[t]); err != nil {
 				tool[t] = filepath.Join(prebuilt, t)
 			}
-			continue
+			return tool[t]
 		}
 		tool[t] = filepath.Join(tmp, t+".exe")
 		if out := run("go", "build", "-o", tool[t], "./cmd/"+t); out != "" {
 			fmt.Fprint(os.Stderr, out)
 			exit(2)
 		}
+		return tool[t]
 	}
 
 	lines := strings.Split(strings.ReplaceAll(string(text), "\r\n", "\n"), "\n")
@@ -185,22 +190,22 @@ func main() {
 			if len(args) > 2 {
 				a = append(a, args[2:]...)
 			}
-			said := run(tool["gen"], append(a, args[1], args[0], out)...)
+			said := run(toolOf("gen"), append(a, args[1], args[0], out)...)
 			said = strings.ReplaceAll(said, filepath.ToSlash(out), "OUT")
 			emitted, _ := os.ReadFile(out)
 			got = norm(said) + "\n" + norm(string(emitted))
 			ok = within(block, got)
 		case "oro":
-			got = norm(run(tool["oro"], "-j", "-target="+args[0], args[1]))
+			got = norm(run(toolOf("oro"), "-j", "-target="+args[0], args[1]))
 			ok = within(block, got)
 		case "core":
-			got = norm(run(tool["oro"], "-target="+args[0], args[1]))
+			got = norm(run(toolOf("oro"), "-target="+args[0], args[1]))
 			ok = within(block, got)
 		case "ir":
 			// the IR's text, written beside the emitted file by `gen -ir`
 			irFile, out := filepath.Join(tmp, "out.ir"), filepath.Join(tmp, "out.txt")
 			os.Remove(irFile)
-			said := run(tool["gen"], "-name", filepath.Base(filepath.Dir(args[1])), "-ir", irFile, args[1], args[0], out)
+			said := run(toolOf("gen"), "-name", filepath.Base(filepath.Dir(args[1])), "-ir", irFile, args[1], args[0], out)
 			text, err := os.ReadFile(irFile)
 			if err != nil {
 				got = norm(said)
@@ -209,12 +214,12 @@ func main() {
 			}
 			ok = within(block, got)
 		case "intervals":
-			got = norm(run(tool["intervals"], "-v", args[1], args[0]))
+			got = norm(run(toolOf("intervals"), "-v", args[1], args[0]))
 			ok = within(block, got)
 		case "build":
 			exe := filepath.Join(tmp, "refused.exe")
 			os.Remove(exe)
-			got = norm(run(tool["build"], "-target="+args[0], "-o", exe, args[1]))
+			got = norm(run(toolOf("build"), "-target="+args[0], "-o", exe, args[1]))
 			ok = within(block, got)
 		case "run":
 			var exe string
@@ -233,7 +238,7 @@ func main() {
 			os.Remove(exe)
 			// What follows the path is `build`'s own flags, `-checked`. A block with
 			// an elision is a run of the output's lines, which a trap's trace needs.
-			said := run(tool["build"], append(append([]string{}, args[2:]...), "-target="+args[0], "-o", exe, args[1])...)
+			said := run(toolOf("build"), append(append([]string{}, args[2:]...), "-target="+args[0], "-o", exe, args[1])...)
 			loose := strings.Contains(block, "…")
 			if _, err := os.Stat(exe); err != nil {
 				got = norm(said)
@@ -248,7 +253,7 @@ func main() {
 				ok = block == got || loose && within(block, got)
 			}
 		case "portable":
-			got = norm(run(tool["portable"], args[0]))
+			got = norm(run(toolOf("portable"), args[0]))
 			ok = within(block, got)
 		}
 		if !ok {

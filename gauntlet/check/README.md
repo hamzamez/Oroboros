@@ -2,7 +2,7 @@
 
 ```bash
 go run ./cmd/check                    # every step
-go run ./cmd/check -skip tooling      # every step but the host surveys, which need every toolchain
+go run ./cmd/check -skip tooling,acceptance   # every step but the host surveys, which need every toolchain
 go run ./cmd/check -only emission     # one step, or a comma-separated list
 go run ./cmd/check -accept "reason"   # keep this run's emission as the baseline, and log why
 go run ./cmd/check -tier2             # and the second tier, windows32
@@ -31,7 +31,8 @@ needing its own differential to pass.
 | `assemble` | every windows `.ll` the sweep emitted, through `clang -O2 -Wno-override-module -c`, the flags the target's own build uses: text the emission step compares can still be text clang refuses (llvmf64-2026-11-06's `icmp sgt double`); and what each object leaves free is an import or one of the triple's own symbols, `llvm-nm -u` (ADR 0194) |
 | `differential` | `gauntlet/differential/run.go`: build, **run** and agree on four targets, and every skipped case × target built and run too, its skip a claim that must fail for its stated reason ([README](../differential/README.md)) |
 | `book` | every committed chapter of [docs/book](../../docs/book/README.md), re-run by `docs/book/check.go`: each example's file, output, refusal and emitted code against what the chapter prints |
-| `tooling` | `go test ./gauntlet/stdlib/`: the surveys twice, the pins, the acceptance programs, the hand declarations against the host |
+| `tooling` | `go test ./gauntlet/stdlib/` but the acceptance programs: the surveys twice, the pins, the hand declarations against the host; keyed on the loader, the targets and the library alone (checktrim-2026-12-18) |
+| `acceptance` | the surveys' tests that build programs with cmd/build (`acceptanceTests` in `cmd/check/keys.go`), keyed on the whole base |
 
 **The emission step runs first and alone**, since its compile-time gate measures CPU time, which a
 neighbour's load moves; **the other eight then run at once**, each a verdict no load changes, and each is
@@ -134,7 +135,7 @@ cannot vanish from the comparison. The sweep this replaces did both of those wro
 with a `git diff --no-index` command for each changed file. Then:
 
 - **Keep it** when the new result is **correct and no slower**:
-  1. the compiler, differential and tooling suites pass;
+  1. the compiler, differential, tooling and acceptance suites pass;
   2. where the program is one the gauntlet benchmarks, the benchmark does not regress beyond the 15%
      noise floor (CLAUDE.md), measured against hand-written code as the gauntlet requires.
 

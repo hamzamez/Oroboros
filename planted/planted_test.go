@@ -1,6 +1,7 @@
 package planted
 
 import (
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -81,6 +82,9 @@ func TestEveryFaultAsksWhetherItIsDue(t *testing.T) {
 	}
 	n := 0
 	err := filepath.WalkDir("..", func(p string, d fs.DirEntry, err error) error {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil // another package's test made it and removed it, mid-walk (cmd/gen's surfacetest folders)
+		}
 		if err != nil {
 			return err
 		}
@@ -91,6 +95,9 @@ func TestEveryFaultAsksWhetherItIsDue(t *testing.T) {
 			return nil
 		}
 		b, err := os.ReadFile(p)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
 		if err != nil {
 			return err
 		}

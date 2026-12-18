@@ -57,6 +57,7 @@ func (c *checker) ir() result {
 	var judged judge.Report
 	var denied []string
 	owed := 0
+	memo := c.newItemMemo("ir", c.incremental && !c.timing)
 	for _, o := range c.emitted {
 		file := filepath.Join(dir, irName(o.Source, o.Target))
 		_, errIR := os.Stat(file)
@@ -72,6 +73,20 @@ func (c *checker) ir() result {
 			text, err := os.ReadFile(file)
 			if err != nil {
 				failed = append(failed, fmt.Sprintf("%s %s: %v", o.Source, o.Target, err))
+				continue
+			}
+			emittedText, _ := os.ReadFile(filepath.Join(c.work, "emitted", emittedName(o.Source, o.Target)))
+			k := memo.key(o.Target, string(text), string(emittedText))
+			var r irItem
+			if memo.recall(k, &r) {
+				lowered++
+				judged.Said, judged.By, judged.Related = judged.Said+r.Said, judged.By+r.By, judged.Related+r.Related
+				owed += r.Owed
+				denied = append(denied, r.Denied...)
+				funcs, stmts = funcs+r.Funcs, stmts+r.Stmts
+				if r.Funcs == 0 {
+					empty++
+				}
 				continue
 			}
 			p, err := ir.Read(string(text))
@@ -100,22 +115,26 @@ func (c *checker) ir() result {
 			lowered++
 			judged.Said, judged.By, judged.Related = judged.Said+seen.Said, judged.By+seen.By, judged.Related+seen.Related
 			owed += len(seen.Owed)
+			item := irItem{Said: seen.Said, By: seen.By, Related: seen.Related, Owed: len(seen.Owed), Funcs: len(p.Funcs)}
 			for _, w := range seen.Wrong {
 				denied = append(denied, o.Source+" "+o.Target+" "+w.String())
+				item.Denied = append(item.Denied, o.Source+" "+o.Target+" "+w.String())
 			}
 			funcs += len(p.Funcs)
 			if len(p.Funcs) == 0 {
 				empty++
 			}
 			for _, f := range p.Funcs {
-				f.Walk(func(r *ir.Region) { stmts += len(r.Stmts) })
+				f.Walk(func(r *ir.Region) { stmts += len(r.Stmts); item.Stmts += len(r.Stmts) })
 			}
+			memo.store(k, item)
 		}
 	}
 	// A program with no export and no top-level term emits no function at all:
 	// the differential cases' `run` is compiled by their own runner. The sweep's
 	// scope, named rather than counted as coverage (CLAUDE.md: "the emission
 	// sweep compiles EXPORTS").
+	memo.trim()
 	summary := fmt.Sprintf("%d of %d emitted programs lowered and verified (%d of them emit no function): %d functions, %d operations; round trip exact; every printer reproduces its file from the text",
 		lowered, countEmittedN(c.emitted), empty, funcs, stmts)
 	summary += fmt.Sprintf("; of %d ranges %d given by their own statement, %d by how values are to each other, %d owed a reason", judged.Said, judged.By, judged.Related, owed)
@@ -255,4 +274,10 @@ func printText(targets map[string]*emit.Target, source, target string, p *ir.Pro
 		return llvm.FileOf(tg, funcs, "", inner), seen, nil
 	}
 	return emit.File("gauntlet", funcs), seen, nil
+}
+
+// irItem is what the ir step found of one program, kept by its item memo: its ranges by their reasons, its functions and operations.
+type irItem struct {
+	Said, By, Related, Owed, Funcs, Stmts int
+	Denied                                []string
 }

@@ -1,8 +1,10 @@
 package main
 
 import (
+	"debug/buildinfo"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"oroboros/planted"
@@ -82,5 +84,89 @@ func TestTheSweepReusesARunOfTheSameInputs(t *testing.T) {
 	_, p0 := memoWith(nil, "gen 1")
 	if _, p := memoWith(map[string]string{"examples/hash/m.oro": "pub fn k() (Int) { 5 }\n"}, "gen 1"); p != p0 {
 		t.Error("keyed on the program alone, a sibling's change should leave the key, so the witness can fail")
+	}
+}
+
+// THE GENERATOR IS ITS CODE ALONE (emission.go's buildGenerator): built as the sweep builds it, cmd/gen carries no version control
+// stamp, so its bytes, which key every run of the sweep's memo, change with its code and not with a commit or an edited document.
+// Planted: built stamped, its build information names the commit.
+func TestTheGeneratorIsItsCodeAlone(t *testing.T) {
+	root, err := repoRoot()
+	if err != nil {
+		t.Fatal(err)
+	}
+	stamped := func() bool {
+		gen := filepath.Join(t.TempDir(), "gen.exe")
+		if err := buildGenerator(root, gen); err != nil {
+			t.Fatal(err)
+		}
+		info, err := buildinfo.ReadFile(gen)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, s := range info.Settings {
+			if strings.HasPrefix(s.Key, "vcs.") {
+				return true
+			}
+		}
+		return false
+	}
+	if stamped() {
+		t.Error("the sweep's generator carries a version control stamp: every commit moves every key of its memo")
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantGeneratorStamped = true
+	defer func() { PlantGeneratorStamped = false }()
+	if !stamped() {
+		t.Error("built stamped, the generator should name its commit, so the witness can fail")
+	}
+}
+
+// A STEP'S FACTORS ARE KEPT BY THEIR INPUTS (sweepmemo.go's itemMemo): a factor of ir, assemble or the eval gate is keyed on the
+// step's reads without the corpus and on the factor's own text, so a program added to examples/ leaves every other factor's key,
+// a change to the step's code moves them all, and a factor stored is recalled. Planted: the memo never read.
+func TestAStepsFactorsAreKeptByTheirInputs(t *testing.T) {
+	dir := t.TempDir()
+	keysWith := func(edit map[string]string) treeKeys {
+		files := map[string]string{"ir/i.go": "a", "examples/a/p.oro": "export fn main() { 1 }\n"}
+		for p, v := range edit {
+			files[p] = v
+		}
+		var paths []string
+		for p := range files {
+			paths = append(paths, p)
+		}
+		return keysOf(paths, func(p string) ([]byte, bool) { return []byte(files[p]), true }, "salt")
+	}
+	keyWith := func(edit map[string]string, text string) (*itemMemo, string) {
+		c := &checker{work: dir, keys: keysWith(edit), incremental: true}
+		m := c.newItemMemo("ir", true)
+		return m, m.key("go", text)
+	}
+	m, k0 := keyWith(nil, "(ir 1)")
+	if _, k := keyWith(map[string]string{"examples/b/q.oro": "export fn main() { 2 }\n"}, "(ir 1)"); k != k0 {
+		t.Error("a program added to the corpus moved another program's factor")
+	}
+	if _, k := keyWith(map[string]string{"ir/i.go": "b"}, "(ir 1)"); k == k0 {
+		t.Error("the step's code changed and a factor's key did not")
+	}
+	if _, k := keyWith(nil, "(ir 2)"); k == k0 {
+		t.Error("a factor's own text changed and its key did not")
+	}
+	m.store(k0, irItem{Funcs: 3})
+	var got irItem
+	if !m.recall(k0, &got) || got.Funcs != 3 {
+		t.Errorf("a stored factor is not recalled: %+v", got)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantItemMemoUnread = true
+	defer func() { PlantItemMemoUnread = false }()
+	m2, _ := keyWith(nil, "(ir 1)")
+	if m2.recall(k0, &got) {
+		t.Error("with the memo unread, a stored factor should not be recalled, so the witness can fail")
 	}
 }

@@ -126,11 +126,14 @@ type checker struct {
 	keys            treeKeys
 	prior           runRecord
 	incremental     bool
-	lightTier       bool            // a plain run: the heavy tests left to the run from scratch (groups.go)
-	sweepHits       int             // the sweep's runs read from its memo (sweepmemo.go)
-	sweepUnmemoized bool            // a sweep run twice to compare: no memo read or written
-	heavySkipped    string          // what the light tier left
-	packageRuns     map[string]bool // each compiler package run, and whether its tests all passed
+	lightTier       bool              // a plain run: the heavy tests left to the run from scratch (groups.go)
+	sweepHits       int               // the sweep's runs read from its memo (sweepmemo.go)
+	testKeys        map[string]string // each compiler test's key, "package test" (testcorpus.go)
+	testsPassed     map[string]bool   // and whether it passed in this run
+	testsReused     string            // what reusing them reused
+	sweepUnmemoized bool              // a sweep run twice to compare: no memo read or written
+	heavySkipped    string            // what the light tier left
+	packageRuns     map[string]bool   // each compiler package run, and whether its tests all passed
 	chapterRuns     map[string]chapterRecord
 	chaptersReused  int
 	medianMovedBy   float64       // in -timing, the paired ratio at the median when the compiler moved it (quiet.go)
@@ -734,6 +737,11 @@ func (c *checker) evalGate() result {
 	names := make([]string, len(jobs))
 	work := make(chan int)
 	var bw sync.WaitGroup
+	// EACH BOOK COMPILE BY ITS INPUTS (sweepmemo.go): a compile is the sweep's kind, keyed as the sweep's runs are, and its exit, its
+	// message and its claims kept where it compiled or was refused
+	reads := c.incremental && !c.timing
+	sm := c.newSweepMemo(gen)
+	bookMemo := c.newItemMemo("evalbook", reads)
 	for w := 0; w < 4; w++ {
 		bw.Add(1)
 		go func() {
@@ -742,19 +750,38 @@ func (c *checker) evalGate() result {
 				j := jobs[i]
 				name := strings.ReplaceAll(strings.TrimSuffix(j.src, ".oro"), "/", "_") + "." + j.target
 				names[i] = filepath.ToSlash(filepath.Join("book", name+".claims"))
-				cmd := exec.Command(gen, "-claims", filepath.Join(book, name+".claims"), j.src, j.target, filepath.Join(book, name+".out"))
-				cmd.Dir = c.root
-				var stderr bytes.Buffer
-				cmd.Stderr = &stderr
-				err := cmd.Run()
-				code := 0
-				if err != nil {
-					code = -1
-					if cmd.ProcessState != nil {
-						code = cmd.ProcessState.ExitCode()
+				claims := filepath.Join(book, name+".claims")
+				k := ""
+				if sm != nil {
+					k = bookMemo.key(sm.key(j.src, j.target+"#book", false))
+				}
+				var it bookCompile
+				code, errText := 0, ""
+				if k != "" && bookMemo.recall(k, &it) && (!it.Claims || copyFile(filepath.Join(bookMemo.dir, k+".claims"), claims) == nil) {
+					code, errText = it.Code, it.Stderr
+				} else {
+					os.Remove(claims)
+					cmd := exec.Command(gen, "-claims", claims, j.src, j.target, filepath.Join(book, name+".out"))
+					cmd.Dir = c.root
+					var stderr bytes.Buffer
+					cmd.Stderr = &stderr
+					err := cmd.Run()
+					if err != nil {
+						code = -1
+						if cmd.ProcessState != nil {
+							code = cmd.ProcessState.ExitCode()
+						}
+					}
+					errText = stderr.String()
+					if k != "" && (code == 0 || code == 1) {
+						_, statErr := os.Stat(claims)
+						kept := bookCompile{Code: code, Stderr: errText, Claims: statErr == nil}
+						if !kept.Claims || copyFile(claims, filepath.Join(bookMemo.dir, k+".claims")) == nil {
+							bookMemo.store(k, kept)
+						}
 					}
 				}
-				last := strings.TrimSpace(stderr.String())
+				last := strings.TrimSpace(errText)
 				if k := strings.LastIndex(last, "\n"); k >= 0 {
 					last = last[k+1:]
 				}
@@ -762,10 +789,10 @@ func (c *checker) evalGate() result {
 				case code != 0 && code != 1: // a refusal is 1; a crash is no outcome, refused or not
 					// its whole text is kept, and its first line shown: what died is said there, and the last is the end of a stack (sieve-2026-12-13)
 					log := filepath.Join(c.work, "logs", "eval-crash-"+name+".log")
-					if err := os.WriteFile(log, stderr.Bytes(), 0o644); err != nil {
+					if err := os.WriteFile(log, []byte(errText), 0o644); err != nil {
 						log = err.Error()
 					}
-					first, _, _ := strings.Cut(strings.TrimSpace(stderr.String()), "\n")
+					first, _, _ := strings.Cut(strings.TrimSpace(errText), "\n")
 					diffs[i] = fmt.Sprintf("%s on %s crashed (exit %d): %s — %s", j.src, j.target, code, first, filepath.ToSlash(log))
 				case code == 1 && j.emitted:
 					diffs[i] = fmt.Sprintf("%s on %s is refused, and the book has it emitted: %s", j.src, j.target, last)
@@ -780,6 +807,7 @@ func (c *checker) evalGate() result {
 	}
 	close(work)
 	bw.Wait()
+	bookMemo.trim()
 	var bad []string
 	for i, d := range diffs {
 		if d != "" {
@@ -791,13 +819,34 @@ func (c *checker) evalGate() result {
 	if len(bad) > 0 {
 		return result{status: fail, detail: fmt.Sprintf("%d of the book's %d compiles are not its outcomes", len(bad), len(jobs)), log: strings.Join(bad, "\n")}
 	}
+	// THE GATE'S FACTORS: a claims file that held under its key, the gate's code and its own text, is left out of the index; a
+	// target with none left runs no gate (its test refuses an index that names nothing for it)
+	gate := c.newItemMemo("gate", reads)
+	var kept strings.Builder
+	keysOf := map[string][]string{}
+	left := map[string]int{}
+	for _, row := range strings.Split(strings.TrimRight(index.String(), "\n"), "\n") {
+		f := strings.Split(row, "\t")
+		if len(f) != 3 {
+			continue
+		}
+		text, _ := os.ReadFile(filepath.Join(dir, filepath.FromSlash(f[0])))
+		k := gate.key(f[2], string(text))
+		var held bool
+		if gate.recall(k, &held) {
+			continue
+		}
+		keysOf[f[2]] = append(keysOf[f[2]], k)
+		left[f[2]]++
+		kept.WriteString(row + "\n")
+	}
 	indexPath := filepath.Join(dir, "index.tsv")
-	if err := os.WriteFile(indexPath, []byte(index.String()), 0o644); err != nil {
+	if err := os.WriteFile(indexPath, []byte(kept.String()), 0o644); err != nil {
 		return result{status: fail, detail: err.Error()}
 	}
 	var targets []string
 	for _, t := range []string{"go", "java", "browser", "windows"} {
-		if seen[t] {
+		if seen[t] && left[t] > 0 {
 			targets = append(targets, t)
 		}
 	}
@@ -820,10 +869,17 @@ func (c *checker) evalGate() result {
 				rs[i] = result{status: fail, detail: fmt.Sprintf("%s: %v — %s", t, err, filepath.ToSlash(rel)), log: tail(out.String(), 30)}
 				return
 			}
+			for _, k := range keysOf[t] {
+				gate.store(k, true)
+			}
 			rs[i] = result{status: pass, detail: filepath.ToSlash(rel)}
 		}()
 	}
 	wg.Wait()
+	gate.trim()
+	if len(targets) == 0 {
+		return result{status: pass, detail: "every claims file held under its key before; nothing to run"}
+	}
 	var details []string
 	for _, r := range rs {
 		if r.status != pass {
@@ -960,3 +1016,10 @@ const sweepBesideLeast = 8 * gigabyte
 // sweepClaim is what the sweep beside the other steps claims of the memory budget: its compiles, one a core, each a gen of up to
 // a gigabyte (memory.go's stepClaims for the rest).
 const sweepClaim = 3 * gigabyte
+
+// bookCompile is a book file's compile, kept by the eval step's memo: its exit, its message, and whether it wrote claims.
+type bookCompile struct {
+	Code   int
+	Stderr string
+	Claims bool
+}

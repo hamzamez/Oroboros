@@ -48,6 +48,8 @@ type runRecord struct {
 	// Packages is each compiler package whose tests all passed, with the key of what they
 	// read (keys.go): a run under that key has their verdict.
 	Packages map[string]string
+	// Tests is each compiler test that passed, "package test", with the key it passed under (testcorpus.go).
+	Tests map[string]string
 	// Scratch is when the last run from scratch ended: every step run, none
 	// reused, all passing. The memo is trusted for a day after it (keys.go).
 	Scratch string
@@ -168,6 +170,17 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 			v.Keys[name] = c.keys.tree
 		default:
 			v.Keys[name] = c.keys.of(name)
+		}
+	}
+	v.Tests = map[string]string{}
+	for t, k := range prior.Tests {
+		v.Tests[t] = k
+	}
+	for t, k := range c.testKeys {
+		if ok, ran := c.testsPassed[t]; ran {
+			if delete(v.Tests, t); ok {
+				v.Tests[t] = k
+			}
 		}
 	}
 	v.Packages = map[string]string{}

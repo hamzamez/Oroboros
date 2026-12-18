@@ -391,6 +391,41 @@ func (c *checker) compilerStep() result {
 		byList, heavy, dropped = lightTier(listed, times, c.editedTests(), func(p string) map[string]string { return testFiles(c.root, p) })
 		c.heavySkipped = fmt.Sprintf("%d heavy tests (%.0f s) left to the run from scratch", heavy, dropped)
 	}
+	// EACH TEST BY ITS OWN KEY (testcorpus.go): a test that reaches no corpus file is keyed without the corpus, and a pass recorded
+	// under its key is reused; a run from scratch reuses none
+	c.testKeys = map[string]string{}
+	if len(c.keys.files) > 0 {
+		global := moduleMarked(c.root)
+		reused := 0
+		for p, ts := range listed {
+			corpus := corpusTests(filepath.Join(c.root, filepath.FromSlash(strings.TrimPrefix(p, "oroboros/"))), global)
+			var keep []string
+			for _, t := range ts {
+				k := c.keys.pkgFree(p)
+				if corpus[t] {
+					k = c.keys.pkg(p)
+				}
+				c.testKeys[p+" "+t] = k
+				if c.incremental && c.prior.Tests[p+" "+t] == k {
+					reused++
+					byList[p] = true
+					continue
+				}
+				keep = append(keep, t)
+			}
+			if len(keep) == 0 {
+				delete(listed, p)
+				continue
+			}
+			listed[p] = keep
+		}
+		if reused > 0 {
+			c.testsReused = fmt.Sprintf("%d tests passed under their keys before, their verdicts reused", reused)
+		}
+	}
+	if len(listed) == 0 {
+		return result{status: pass, detail: "every test passed under its key before; " + c.testsReused}
+	}
 	groups := plan(listed, times, c.testProcs, byList)
 	type ran struct {
 		g      group
@@ -459,6 +494,10 @@ func (c *checker) compilerStep() result {
 			if e.Action == "pass" || e.Action == "fail" {
 				observed[k] = e.Elapsed
 			}
+			if c.testsPassed == nil {
+				c.testsPassed = map[string]bool{}
+			}
+			c.testsPassed[k.pkg+" "+k.test] = e.Action == "pass" // a test's own verdict, whatever its group's others did
 		}
 		if r.err != nil {
 			failed = append(failed, fmt.Sprintf("group %d (%s): %v", i+1, r.g.name(), r.err))
@@ -546,6 +585,9 @@ func (c *checker) compilerStep() result {
 	}
 	if c.heavySkipped != "" {
 		detail += "; " + c.heavySkipped
+	}
+	if c.testsReused != "" {
+		detail += "; " + c.testsReused
 	}
 	return result{status: pass, detail: detail}
 }

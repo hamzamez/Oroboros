@@ -127,10 +127,8 @@ func (c *checker) sweep(dir string) ([]outcome, error) {
 	if runtime.GOOS == "windows" {
 		gen += ".exe"
 	}
-	build := exec.Command("go", "build", "-o", gen, "./cmd/gen")
-	build.Dir = c.root
-	if out, err := build.CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("building cmd/gen: %v\n%s", err, out)
+	if err := buildGenerator(c.root, gen); err != nil {
+		return nil, err
 	}
 	srcs, err := c.sources()
 	if err != nil {
@@ -652,3 +650,22 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 	_, err = f.WriteString(b.String())
 	return err
 }
+
+// buildGenerator builds cmd/gen at gen with no version control stamp: the sweep's memo keys each run on the generator's bytes
+// (sweepmemo.go), and `go build` writes the commit and whether the tree is modified into every binary, so a commit or an edit of a
+// Markdown file moved every key and the memo read nothing (checktrim-2026-12-18). PlantGeneratorStamped builds it stamped.
+func buildGenerator(root, gen string) error {
+	args := []string{"build", "-buildvcs=false", "-o", gen, "./cmd/gen"}
+	if PlantGeneratorStamped {
+		args = []string{"build", "-o", gen, "./cmd/gen"}
+	}
+	build := exec.Command("go", args...)
+	build.Dir = root
+	if out, err := build.CombinedOutput(); err != nil {
+		return fmt.Errorf("building cmd/gen: %v\n%s", err, out)
+	}
+	return nil
+}
+
+// PlantGeneratorStamped builds the sweep's generator with Go's version control stamp, as before (TestTheGeneratorIsItsCodeAlone).
+var PlantGeneratorStamped bool

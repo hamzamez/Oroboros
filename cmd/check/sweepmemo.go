@@ -158,3 +158,75 @@ func copyFile(src, dst string) error {
 	}
 	return out.Close()
 }
+
+// A STEP THAT IS A PRODUCT OVER PROGRAMS IS MEMOIZED BY ITS FACTORS (checktrim-2026-12-18). ir, assemble and the eval gate each
+// judge every program the sweep made, v(S) = ∧ₚ v(p), and v(p) is a function of p's own files and the step's: its code and the
+// targets, the step's key without the corpus. So each factor that held is kept under a key of those, and a program added is the
+// one factor computed. A failure is not kept; a run from scratch and -timing read none.
+
+// itemMemo is one step's memo of its factors.
+type itemMemo struct {
+	dir   string
+	base  string // the step's key without the corpus
+	reads bool
+	mu    sync.Mutex
+	used  map[string]bool
+	hits  int
+}
+
+// newItemMemo is step's, read where reads says.
+func (c *checker) newItemMemo(step string, reads bool) *itemMemo {
+	m := &itemMemo{dir: filepath.Join(c.work, step+"-memo"), reads: reads && !PlantItemMemoUnread, used: map[string]bool{}}
+	m.base = c.keys.over(func(p string) bool { return stepReads(step, p) && !isCorpus(p) }, func(string) bool { return false })
+	return m
+}
+
+// PlantItemMemoUnread reads no factor back, every program judged again, as before (TestAStepsFactorsAreKeptByTheirInputs).
+var PlantItemMemoUnread bool
+
+// key is a factor's: the step's base and the factor's own parts.
+func (m *itemMemo) key(parts ...string) string {
+	h := sha256.New()
+	h.Write([]byte(m.base))
+	for _, p := range parts {
+		fmt.Fprintf(h, "\x00%d\x00%s", len(p), p)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// recall reads the factor under key into v, and says whether it was kept.
+func (m *itemMemo) recall(key string, v any) bool {
+	if !m.reads {
+		return false
+	}
+	b, err := os.ReadFile(filepath.Join(m.dir, key+".json"))
+	if err != nil || json.Unmarshal(b, v) != nil {
+		return false
+	}
+	m.mu.Lock()
+	m.used[key], m.hits = true, m.hits+1
+	m.mu.Unlock()
+	return true
+}
+
+// store keeps a factor that held.
+func (m *itemMemo) store(key string, v any) {
+	b, err := json.Marshal(v)
+	if err != nil || os.MkdirAll(m.dir, 0o755) != nil {
+		return
+	}
+	os.WriteFile(filepath.Join(m.dir, key+".json"), b, 0o644)
+	m.mu.Lock()
+	m.used[key] = true
+	m.mu.Unlock()
+}
+
+// trim removes every factor this run did not use.
+func (m *itemMemo) trim() {
+	ents, _ := os.ReadDir(m.dir)
+	for _, e := range ents {
+		if k, _, _ := strings.Cut(e.Name(), "."); !m.used[k] { // a factor's record and the files beside it
+			os.Remove(filepath.Join(m.dir, e.Name()))
+		}
+	}
+}

@@ -100,6 +100,12 @@ func (c *checker) assemble() result {
 	errs := make([]string, len(files))
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, max(c.jobs/2, 1))
+	// EACH FILE'S OBJECT BY ITS TEXT AND THE ASSEMBLER (sweepmemo.go's itemMemo): a file unchanged is its object restored
+	memo := c.newItemMemo("assemble", c.incremental && !c.timing)
+	tool := ""
+	if st, err := os.Stat(clang); err == nil {
+		tool = fmt.Sprintf("%s %d %d", clang, st.Size(), st.ModTime().UnixNano())
+	}
 	for i, name := range files {
 		wg.Add(1)
 		go func() {
@@ -107,12 +113,24 @@ func (c *checker) assemble() result {
 			sem <- struct{}{}
 			defer func() { <-sem }()
 			ll := filepath.Join(c.work, "emitted", name)
-			if err := assembleOne(clang, ll, filepath.Join(objs, strings.TrimSuffix(name, ".ll")+".obj")); err != nil {
+			obj := filepath.Join(objs, strings.TrimSuffix(name, ".ll")+".obj")
+			text, _ := os.ReadFile(ll)
+			k := memo.key(tool, string(text))
+			var held bool
+			if memo.recall(k, &held) && copyFile(filepath.Join(memo.dir, k+".obj"), obj) == nil {
+				return
+			}
+			if err := assembleOne(clang, ll, obj); err != nil {
 				errs[i] = fmt.Sprintf("%s: %s", name, firstLines(err.Error(), 4))
+				return
+			}
+			if copyFile(obj, filepath.Join(memo.dir, k+".obj")) == nil {
+				memo.store(k, true)
 			}
 		}()
 	}
 	wg.Wait()
+	memo.trim()
 	var refused []string
 	for _, e := range errs {
 		if e != "" {

@@ -125,7 +125,7 @@ first among the rest**:
 
 A guard by `&&` was already read as branches; what held a guarded quotient in ℤ was the constant 2¹²⁵ ([andguard](gauntlet/results/andguard-2026-12-18.md)). Go's packages had their program: `sha256sum`, Go's `crypto/sha256`, `hash` and `encoding/hex`, streamed and equal to Go by hand ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. **Compile-time buffers**: a loop over a table the program makes, run by staging where every index and value is static; measured on CRC-32's table and a JSON text parsed to a constant. **Then the literal form is hamza's to discuss.**
+1. **Compile-time buffers, on the IR after the decision** (hamza, 2026-12-18, [evalbuf](gauntlet/results/evalbuf-2026-12-18.md) after [staticbuf](gauntlet/results/staticbuf-2026-12-08.md): twice built in the evaluator, twice reverted): a loop whose inputs are all constants run by the IR's interpreter with storage, its tables constant data; a table whose every access is at a known index replaced by its values (SROA); measured on CRC-32's table and a JSON text parsed to `7070331`. **Then the literal form is hamza's to discuss.**
 2. **The row's code generation**: the leaf as LLVM's own wide product over a zero-padded slot (kernels-research §7 item 2), and the row kernel with MULX and ADX chosen by a test of the machine at run time ([ADR 0249](docs/decisions/0249-a-machines-fact-found-at-run-time-chooses-an-operation.md), hamza: "v1"), measured on Catalan's sizes and π's.
 3. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
 4. **The law's product shape** (seed 175042622890): a guard on a product of two unknowns.

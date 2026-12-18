@@ -163,7 +163,7 @@ is researched ([literals-research](docs/literals-research.md)), and waits on com
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. Compile-time buffers: a table the program makes, computed while compiling where every input is known.
+1. Compile-time buffers: a table the program makes, computed while compiling where every input is known, on the IR after its rules are checked.
 2. The schoolbook product's inner loop as LLVM's own wide product.
 3. The run of the IR with storage through tables a host hands back.
 4. A guard on a product of two unknowns, by the law the random search checks.

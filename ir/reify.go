@@ -101,7 +101,7 @@ func (r *reifier) refs(vs []V) []*core.Term {
 func (r *reifier) effect(s *Stmt) bool {
 	switch s.Op {
 	case OCall:
-		q, ok := r.tg.Prims[s.Name]
+		q, ok := r.tg.Prims.Get(s.Name)
 		return !ok || !q.Pure
 	case ORequire, OAssume, OCellSet, OCellRef, OCellFresh, OCellGet, OSet, OInsert:
 		return true

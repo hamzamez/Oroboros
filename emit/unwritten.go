@@ -119,7 +119,7 @@ func (tg *Target) inheritUnwritten() {
 	}
 	method := func(comp, local string) (string, Prim, bool) {
 		for _, n := range []string{comp + "." + local, RawName(comp + "." + local)} {
-			if p, ok := tg.Prims[n]; ok {
+			if p, ok := tg.Prims.Get(n); ok {
 				return n, p, true
 			}
 		}

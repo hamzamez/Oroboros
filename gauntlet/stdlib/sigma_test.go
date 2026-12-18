@@ -29,7 +29,7 @@ func TestStringsResultsDeclaredOursLandInUTF8(t *testing.T) {
 		t.Fatal(err)
 	}
 	var ours []string
-	for name, p := range tg.Prims {
+	for name, p := range tg.Prims.All() {
 		if short, ok := strings.CutPrefix(name, "go/strings."); ok && p.Result == "string" {
 			ours = append(ours, short)
 		}

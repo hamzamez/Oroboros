@@ -15,7 +15,7 @@ import (
 func (e *ev) impurity(f Val, seen map[string]bool) string {
 	switch g := f.(type) {
 	case glob:
-		if p, ok := e.tg.Prims[g.name]; ok && !p.Pure {
+		if p, ok := e.tg.Prims.Get(g.name); ok && !p.Pure {
 			return "runs an effect, " + core.ShowName(g.name)
 		}
 		if d := e.p.Defs[g.name]; d != nil && !seen[g.name] {
@@ -51,7 +51,7 @@ func (e *ev) bodyImpurity(c clo, seen map[string]bool) (why string) {
 			}
 		case App:
 			if g, ok := t.F.(Glob); ok {
-				if p, ok := e.tg.Prims[g.Name]; ok && !p.Pure {
+				if p, ok := e.tg.Prims.Get(g.Name); ok && !p.Pure {
 					why = "runs an effect"
 				} else if e.p.Defs[g.Name] != nil && !seen[g.Name] {
 					seen[g.Name] = true

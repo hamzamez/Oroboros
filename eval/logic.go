@@ -283,8 +283,8 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 			return bytesOf(l.t.Str)
 		}
 	}
-	p, known := e.tg.Prims[name]
-	if !known && e.tg.Prims["go."+name].Name != "" { // a bare name in an axiom of Go's is of Go's own module
+	p, known := e.tg.Prims.Get(name)
+	if !known && e.tg.Prims.At("go."+name).Name != "" { // a bare name in an axiom of Go's is of Go's own module
 		return e.logicPrim("go."+name, as)
 	}
 	if !known && e.prog.logicKind(name) == "spec" {

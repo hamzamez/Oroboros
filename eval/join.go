@@ -1099,7 +1099,7 @@ func (e *ev) choiceEq(name string, as []Val) (Val, bool) {
 	}
 	g := s.no[0]
 	op, ok := map[string]string{"lt": "<", "le": "<=", "gt": ">", "ge": ">=", "eq": "=", "ne": "!="}[g.rel]
-	if _, declared := e.tg.Prims[op]; !ok || !declared {
+	if _, declared := e.tg.Prims.Get(op); !ok || !declared {
 		return nil, false
 	}
 	n := e.prim(op, []Val{g.a, g.b})

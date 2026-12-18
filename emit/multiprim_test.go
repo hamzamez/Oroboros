@@ -25,7 +25,7 @@ func TestAPrimMayGiveBackSeveralResults(t *testing.T) {
 	}
 	// The host's (bytes, error), now the raw call behind the fallible
 	// declaration (retract.go): the host call with several results is it.
-	p, ok := tg.Prims[RawName("go/os.ReadFile")]
+	p, ok := tg.Prims.Get(RawName("go/os.ReadFile"))
 	if !ok {
 		t.Fatal("targets/go declares no raw go/os.ReadFile")
 	}
@@ -37,7 +37,7 @@ func TestAPrimMayGiveBackSeveralResults(t *testing.T) {
 	// knows which constructors exist — which is why `resultList` consults it
 	// first rather than counting kids.
 	for _, n := range []string{"go/os.WriteFile", "go/os.Args"} {
-		q := tg.Prims[n]
+		q := tg.Prims.At(n)
 		if len(q.Results) != 0 {
 			t.Errorf("%s: %q was read as %d results; a compound type is ONE result",
 				n, q.Result, len(q.Results))

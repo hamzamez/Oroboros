@@ -218,7 +218,7 @@ func newCtx(tg *emit.Target, f *Func, w11, objects bool) *relCtx {
 			// and so is a text's name for its table (llvm/str.text): made in an arm and yielded there, a numeral was two arms' escapes
 			for i := range r.Stmts {
 				s := &r.Stmts[i]
-				if s.Op == OCall && len(s.Args) == 1 && len(s.Res) == 1 && identityCoercion(tg.Prims[s.Name]) && c.table(root(s.Args[0])) &&
+				if s.Op == OCall && len(s.Args) == 1 && len(s.Res) == 1 && identityCoercion(tg.Prims.At(s.Name)) && c.table(root(s.Args[0])) &&
 					!PlantStringEscapes && !PlantCoercionLate && !(PlantCoercionBorrows && !c.w11) {
 					c.alias[s.Res[0]] = root(s.Args[0])
 				}
@@ -475,7 +475,7 @@ func (c *relCtx) filled() {
 			}
 			// WHAT A CALL ANSWERS MAY BE A PART OF WHAT IT WAS GIVEN: `fn pick(t) (String) { t[0] }` kept as a function answers t's word, and one answering a table may
 			// put t's words in it. W13 has the callee return no argument, and says nothing of what an argument holds.
-			if s.Op == OCall && c.tg.Prims[s.Name].Program {
+			if s.Op == OCall && c.tg.Prims.At(s.Name).Program {
 				for _, v := range s.Res {
 					if !holds(v) && !isString(c.f.Types[v]) {
 						continue
@@ -730,7 +730,7 @@ func (c *relCtx) fieldRead(r *Region, i, j int) (V, bool) {
 					reads++
 					read = t.Res[0]
 				case t.Op == OCellGet:
-				case t.Op == OCall && !c.tg.Prims[t.Name].Program:
+				case t.Op == OCall && !c.tg.Prims.At(t.Name).Program:
 				default:
 					return false
 				}

@@ -45,7 +45,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 		t.Fatal(err)
 	}
 	modules := map[string]bool{}
-	for n, p := range hand.Prims {
+	for n, p := range hand.Prims.All() {
 		// a family's member (ADR 0141) is checked against the prototype of
 		// the function it calls, in that function's header; a raw call (an
 		// Option result or argument, ADR 0146) as its declaration
@@ -80,7 +80,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 	var names []string
 	members := 0
 	raw := map[string]string{} // a declaration's name → its raw call's, where it has one
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if d := declOf(n); d != n {
 			raw[d] = n
 			n = d
@@ -134,9 +134,9 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 	}
 	prim := func(n string) emit.Prim {
 		if r, ok := raw[n]; ok {
-			return tg.Prims[r]
+			return tg.Prims.At(r)
 		}
-		return tg.Prims[n]
+		return tg.Prims.At(n)
 	}
 	checked := 0
 	for _, n := range names {
@@ -206,7 +206,7 @@ func TestWin32DeclarationsAreTheirPrototypes(t *testing.T) {
 	}
 	// A NAME THE SDK LACKS, the coverage half: planted in a hand module, the
 	// loop above must have refused it.
-	tg.SetPrim("windows/fileapi.Bogus", tg.Prims[emit.RawName("windows/fileapi.CreateFileA")])
+	tg.SetPrim("windows/fileapi.Bogus", tg.Prims.At(emit.RawName("windows/fileapi.CreateFileA")))
 	if _, ok := sdkPrim(tg, "windows/fileapi.Bogus"); ok || !lacksPrototype(tg, "windows/fileapi.Bogus") {
 		t.Error("planted: a name the SDK lacks was not caught")
 	}
@@ -291,9 +291,9 @@ var win32Mistakes = map[string]func(tg *emit.Target) (string, emit.Prim){
 
 // mutateC copies a declaration, its slices included, and plants a mistake.
 func mutateC(tg *emit.Target, n string, f func(*emit.Prim)) (string, emit.Prim) {
-	p, ok := tg.Prims[n]
+	p, ok := tg.Prims.Get(n)
 	if !ok {
-		p = tg.Prims[emit.RawName(n)] // a declaration with an Option, by its raw call (ADR 0146)
+		p = tg.Prims.At(emit.RawName(n)) // a declaration with an Option, by its raw call (ADR 0146)
 	}
 	p.Args = append([]string(nil), p.Args...)
 	p.CArgs = append([]emit.CArg(nil), p.CArgs...)
@@ -320,7 +320,7 @@ func isMember(n string, p emit.Prim) bool {
 // header is.
 func sdkByCSym(tg *emit.Target, sym string) (emit.Prim, bool) {
 	var names []string
-	for n, g := range tg.Prims {
+	for n, g := range tg.Prims.All() {
 		if strings.HasPrefix(declOf(n), "win/") && g.CSym == sym {
 			names = append(names, n)
 		}
@@ -329,7 +329,7 @@ func sdkByCSym(tg *emit.Target, sym string) (emit.Prim, bool) {
 		return emit.Prim{}, false
 	}
 	sort.Strings(names)
-	return tg.Prims[names[0]], true
+	return tg.Prims.At(names[0]), true
 }
 
 // sdkName is a hand name's generated counterpart: windows/H.F is win/H.F.
@@ -337,9 +337,9 @@ func sdkName(n string) string { return "win/" + strings.TrimPrefix(n, "windows/"
 
 // sdkPrim is the generated declaration of a hand name, by its raw call where a pointer of it may be NULL.
 func sdkPrim(tg *emit.Target, n string) (emit.Prim, bool) {
-	p, ok := tg.Prims[sdkName(n)]
+	p, ok := tg.Prims.Get(sdkName(n))
 	if !ok {
-		p, ok = tg.Prims[emit.RawName(sdkName(n))]
+		p, ok = tg.Prims.Get(emit.RawName(sdkName(n)))
 	}
 	return p, ok
 }
@@ -607,7 +607,7 @@ func TestTheSurveysModelCallsWhatTheTargetDeclares(t *testing.T) {
 	// the process's command line, a pointer by its prototype, is a kind of its own here
 	declared := map[string]bool{}
 	own := map[string]bool{"GetCommandLineA": true, "lstrcpynA": true}
-	for n, p := range hand.Prims {
+	for n, p := range hand.Prims.All() {
 		if p.CSym != "" && strings.HasPrefix(n, "windows/") && !strings.Contains(n, "#seg") && hand.Address(declOf(n)) == "" && !own[p.CSym] {
 			declared[p.CSym] = true
 		}

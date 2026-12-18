@@ -17,7 +17,7 @@ func HostOf(tg *emit.Target) Host {
 	h := Host{MaxLen: tg.MaxLenOf(), Lo: big.NewInt(tg.Word.Lo), Hi: big.NewInt(tg.Word.Hi), Wrap: wrap, Unsigned: tg.Word.Unsigned}
 	h.Part = func(f *ir.Func, s *ir.Stmt) string { return ir.PartOf(tg, f, s) }
 	h.Call = func(name string) Call {
-		d, ok := tg.Prims[name]
+		d, ok := tg.Prims.Get(name)
 		as, stated := tg.StatedOp(name)
 		if !stated && !tg.States() { // the plain JVM's are found by spelling (ADR 0088)
 			as = name[strings.LastIndex(name, ".")+1:]

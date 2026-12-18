@@ -77,7 +77,7 @@ func calls(fs []*ir.Func) []string {
 // withFMA declares a fused multiply-add on tg, a realization of round(F64, a · b + c) no target declares, so the fused
 // rounding can be told from two; it gives what undeclares it.
 func withFMA(tg *emit.Target) func() {
-	p := tg.Prims["go.fadd"]
+	p := tg.Prims.At("go.fadd")
 	p.Name = "go.fma"
 	p.Names = []string{"a", "b", "c"}
 	p.Args = []string{core.F64Name, core.F64Name, core.F64Name}

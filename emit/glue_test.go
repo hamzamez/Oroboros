@@ -77,7 +77,7 @@ func TestAProjectsTargetGluesABuiltInOne(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := tg.Prims["go/strings.ToUpper"]; !ok {
+	if _, ok := tg.Prims.Get("go/strings.ToUpper"); !ok {
 		t.Error("go's declarations are not the gluing target's")
 	}
 	if b, err := tg.ResolveBackend(); err != nil || b != "go" {
@@ -88,16 +88,16 @@ func TestAProjectsTargetGluesABuiltInOne(t *testing.T) {
 	if tg, err = load(); err != nil {
 		t.Fatal(err)
 	}
-	if p := tg.Prims["go/strings.ToUpper"]; !strings.Contains(p.Form, "mine(") {
+	if p := tg.Prims.At("go/strings.ToUpper"); !strings.Contains(p.Form, "mine(") {
 		t.Errorf("the nearer layer of a glued target does not win: %s", p.Form)
 	}
-	if _, ok := tg.Prims["go/strings.TrimSpace"]; !ok {
+	if _, ok := tg.Prims.Get("go/strings.TrimSpace"); !ok {
 		t.Error("the farther layer of a glued target is lost")
 	}
 	PlantGlueOneLayer = true
 	defer func() { PlantGlueOneLayer = false }()
 	if tg, err = load(); err == nil {
-		if _, ok := tg.Prims["go/strings.TrimSpace"]; ok {
+		if _, ok := tg.Prims.Get("go/strings.TrimSpace"); ok {
 			t.Error("looked for in one layer, go's declarations should be lost, the fault seen")
 		}
 	}

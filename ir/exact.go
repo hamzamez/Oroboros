@@ -347,7 +347,7 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 	// string in either representation (`pair-box`, `big-box`), and a result
 	// declared in U, which is the host's BigInt in either (`pair-bigint`)
 	inU := func(v V) bool { return tg.Word.Pair && !PlantPairSinks && fs[v].v.within(ei(0), u64Max) }
-	_, back := tg.Prims[rowConv[[2]int{rowZ, rowU}]]
+	_, back := tg.Prims.Get(rowConv[[2]int{rowZ, rowU}])
 	inWord := func(v V) bool {
 		x := fs[v].v
 		return !x.bot && (x.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) || tg.Word.Unsigned && (back || !tg.HasBig()) && x.within(ep{}, u64Max))
@@ -400,7 +400,7 @@ func tainted(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 			case isTableDiagonal(tg, s):
 				// Δ is of one table and another, whatever holds them: no sink
 			case s.Op == OCall:
-				p := tg.Prims[s.Name]
+				p := tg.Prims.At(s.Name)
 				for j, a := range s.Args {
 					if !(s.Name == "decimal" || j < len(p.Args) && bigType(p.Args[j]) || anyArg(p, j) && inU(a)) {
 						sink[a] = true

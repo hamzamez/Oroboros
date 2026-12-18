@@ -108,7 +108,7 @@ func TestEveryTargetDeclaresTheCarryTrap(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		p, ok := tg.Prims["trap-if"]
+		p, ok := tg.Prims.Get("trap-if")
 		if !ok {
 			t.Errorf("%s declares no `trap-if`; a fixed width that cannot fail "+
 				"loudly would silently truncate", dir)
@@ -185,7 +185,7 @@ func TestNoTargetDeclaresTheAscription(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		p, ok := tg.Prims[core.AscribeName]
+		p, ok := tg.Prims.Get(core.AscribeName)
 		if !ok {
 			t.Errorf("%s has no `%s`; it is injected into every target", dir, core.AscribeName)
 			continue

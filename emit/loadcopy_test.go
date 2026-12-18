@@ -24,14 +24,14 @@ func TestACompileWritesOnlyItsOwnTarget(t *testing.T) {
 		a.SetPrim("zz-only-a", Prim{})
 		a.Types["zz-only-a"] = "x"
 		b := load()
-		_, prim := b.Prims["zz-only-a"]
+		_, prim := b.Prims.Get("zz-only-a")
 		_, ty := b.Types["zz-only-a"]
 		return prim || ty
 	}
 	if leaks() {
 		t.Error("one compile's declarations are the next one's target")
 	}
-	if a, b := load(), load(); a == b || len(a.Prims) != len(b.Prims) {
+	if a, b := load(), load(); a == b || a.Prims.Len() != b.Prims.Len() {
 		t.Error("want two copies of one load: distinct, and alike")
 	}
 	if !planted.Due(t) {

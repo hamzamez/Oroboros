@@ -85,7 +85,7 @@ func ensureRows(path string) ([]ensureRow, error) {
 func declaredPromises(tgs []*emit.Target) map[string]bool {
 	out := map[string]bool{}
 	for _, tg := range tgs {
-		for n, p := range tg.Prims {
+		for n, p := range tg.Prims.All() {
 			// a derived variant (`#seg`, ADR 0132) is the declaration's image
 			// under the restriction, its evidence the declaration's
 			if p.Ensures == nil || !core.HasFormula(p.Ensures) || strings.Contains(n, "#") {

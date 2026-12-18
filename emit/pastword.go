@@ -25,12 +25,12 @@ func (tg *Target) checkPastWord() error {
 		return nil
 	}
 	var names []string
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		names = append(names, n)
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		check := func(what, ty string) error {
 			lo, hi, ok := core.IntRangeBig(ty)
 			if !ok || lo == nil || hi == nil || tg.ValueType(ty) != core.BigType {

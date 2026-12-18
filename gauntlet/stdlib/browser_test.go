@@ -44,7 +44,7 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 	}
 	mutate := func(what, name string, f func(p emit.Prim) emit.Prim) {
 		m := load()
-		p, ok := m.Prims[name]
+		p, ok := m.Prims.Get(name)
 		if !ok {
 			t.Fatalf("%s: no %s", what, name)
 		}
@@ -74,7 +74,7 @@ func TestTheBrowsersDeclarationsAreItsInterfaces(t *testing.T) {
 	mutate("time's label of another set", "js/console.time", func(p emit.Prim) emit.Prim { p.Args = []string{"bool"}; return p })
 	// a null dropped: the call declared as itself, with no retraction
 	nn := load()
-	p := nn.Prims[raw]
+	p := nn.Prims.At(raw)
 	nn.DeletePrim(raw)
 	p.Name = "browser/document.getElementById"
 	nn.SetPrim(p.Name, p)
@@ -125,7 +125,7 @@ func browserRows(t *testing.T) map[string][2]string {
 // copy left out, whose declaration is checked at its interface.
 func browserMembers(tg *emit.Target) map[string]emit.Prim {
 	out := map[string]emit.Prim{}
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		d := declOf(n)
 		// THE JAVASCRIPT BASE'S CONSOLE is WHATWG's namespace, in the browser and Node alike, checked here with the
 		// browser's own members (fraghost-research)
@@ -151,7 +151,7 @@ func browserMembers(tg *emit.Target) map[string]emit.Prim {
 		}
 		inherited := false
 		for _, up := range tg.Implements["browser."+iface] {
-			if _, ok := tg.Prims[strings.Replace(up, ".", "/", 1)+d[strings.LastIndex(d, "."):]]; ok {
+			if _, ok := tg.Prims.Get(strings.Replace(up, ".", "/", 1) + d[strings.LastIndex(d, "."):]); ok {
 				inherited = true
 			}
 		}

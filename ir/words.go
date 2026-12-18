@@ -111,7 +111,7 @@ type words struct {
 func (w *words) isU(ty string) bool { return w.tg.ValueType(ty) == core.U64Type }
 
 // has reports a primitive this target declares.
-func (w *words) has(name string) bool { _, ok := w.tg.Prims[name]; return ok }
+func (w *words) has(name string) bool { _, ok := w.tg.Prims.Get(name); return ok }
 
 // integer reports a value of the integer sort, in either realization.
 func (w *words) integer(v V) bool {
@@ -149,7 +149,7 @@ func (w *words) choose() {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if s.Op == OCall {
-				p := w.tg.Prims[s.Name]
+				p := w.tg.Prims.At(s.Name)
 				if s.Name == rowConv[[2]int{rowZ, rowU}] {
 					supply(s.Res[0])
 				}
@@ -561,7 +561,7 @@ func (w *words) stmt(s *Stmt) {
 			w.stmts = append(w.stmts, *s)
 		}
 	case s.Op == OCall:
-		p := w.tg.Prims[s.Name]
+		p := w.tg.Prims.At(s.Name)
 		for j, a := range s.Args {
 			if j >= len(p.Args) {
 				continue

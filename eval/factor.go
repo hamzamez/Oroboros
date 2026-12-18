@@ -119,7 +119,7 @@ func (e *ev) keptCall(def string, as []Val) (Val, bool) {
 	}
 	// A HOST'S CALL WHOSE SETS ARE DECIDED ALREADY (factor-research §2): what it owes was proven at each call with the definition
 	// inlined, so nothing is owed here (e.owes), and its `ensure`, its results' hull, is believed
-	p := e.tg.Prims[k.name]
+	p := e.tg.Prims.At(k.name)
 	res := e.host(k.name, p, as)
 	defer e.handOn()
 	if e.cur.closed {
@@ -331,12 +331,12 @@ func (p *Program) keepDefs(ks map[string]keptDef, order []string, sigs []*core.S
 			continue
 		}
 		// what it answers is what a call's value is: integers and truth values, which a host's call reflects
-		if pr := p.Target.Prims[k.name]; !scalarResults(pr) {
+		if pr := p.Target.Prims.At(k.name); !scalarResults(pr) {
 			ir.ForgetDefinition(p.Target, k.name)
 			continue
 		}
 		// ITS CALLS OWE NOTHING AND BELIEVE ITS RESULTS' HULL: both were proven where the program was decided inlined
-		pr := p.Target.Prims[k.name]
+		pr := p.Target.Prims.At(k.name)
 		pr.Factored = true
 		pr.Names, pr.Ensures = nil, nil
 		for i := range k.types {

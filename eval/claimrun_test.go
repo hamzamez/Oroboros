@@ -391,7 +391,7 @@ func (r *runner) host(s *ir.Stmt, e renv) {
 	if r.tg.IsBottom(s.Name) {
 		r.stop("the program's end")
 	}
-	if _, known := r.tg.Prims[s.Name]; !known {
+	if _, known := r.tg.Prims.Get(s.Name); !known {
 		r.kept = true // a definition kept as a function of its own, which this model answers for with any value
 	}
 	var lent []any
@@ -424,7 +424,7 @@ func (r *runner) host(s *ir.Stmt, e renv) {
 			lent = append(lent, state...)
 		}
 	}
-	p := r.tg.Prims[s.Name]
+	p := r.tg.Prims.At(s.Name)
 	for j, v := range s.Res {
 		ty := r.f.Types[v]
 		x, ok := value(r.rnd, ty)

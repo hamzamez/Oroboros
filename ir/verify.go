@@ -777,7 +777,7 @@ func (v *verifier) callRel(name string) string {
 	if r := wordRel[name]; r != "" {
 		return r
 	}
-	if p, ok := v.tg.Prims[name]; ok {
+	if p, ok := v.tg.Prims.Get(name); ok {
 		if o, _, ok := classify(v.tg, name, p, 2, Options{}); ok && o.IsCmp() {
 			return cmpRel[o]
 		}
@@ -981,7 +981,7 @@ func (v *verifier) stmt(s *Stmt) {
 	}
 	// W4: arities.
 	if s.Op == OCall {
-		p, ok := v.tg.Prims[s.Name]
+		p, ok := v.tg.Prims.Get(s.Name)
 		if !ok {
 			v.add("W10: %s is not a primitive of target %s", s.Name, v.tg.Name)
 		} else {
@@ -1262,7 +1262,7 @@ func (l *linear) region(r *Region, consumed map[V]bool, loop int) map[V]bool {
 		case OFreeze:
 			cons(s.Args[0], where)
 		case OCall:
-			if p := l.v.tg.Prims[s.Name]; p.Kind == "stmt" && len(s.Args) > p.Value {
+			if p := l.v.tg.Prims.At(s.Name); p.Kind == "stmt" && len(s.Args) > p.Value {
 				cons(s.Args[p.Value], s.Name)
 			}
 			// A MAP'S GROWTH IS A MOVE (ADR 0215), B ⊸ B, called as its term's function (realize.go's storage callees) as
@@ -1401,7 +1401,7 @@ func (v *verifier) secondClass() {
 			}
 			var cb map[int]bool
 			if s.Op == OCall {
-				cb = callbackParams(v.tg.Prims[s.Name])
+				cb = callbackParams(v.tg.Prims.At(s.Name))
 			}
 			for j, a := range s.Args {
 				uses[a]++

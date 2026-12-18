@@ -543,7 +543,7 @@ func (g *bigs) collect(sig *core.Sig) {
 			case s.Op.IsCmp() && s.Name == "" && len(s.Args) == 2:
 				g.cmps = append(g.cmps, s)
 			case s.Op == OCall:
-				p := g.tg.Prims[s.Name]
+				p := g.tg.Prims.At(s.Name)
 				if s.Name == "u64-of" && !g.tg.Word.Unsigned && !PlantResidueRetracted {
 					g.residues = append(g.residues, s)
 				}
@@ -835,7 +835,7 @@ func narrows(tg *emit.Target, f *Func, fs []fact, pi Pi) bool {
 	if PlantGuardKeepsRow || pi.Len || pi.V < 0 || pi.Of < 0 || int(pi.V) >= len(fs) || int(pi.Of) >= len(fs) || !holdsAnInteger(tg, f, pi.V) || !holdsAnInteger(tg, f, pi.Of) {
 		return false
 	}
-	_, ok := tg.Prims["big-word"]
+	_, ok := tg.Prims.Get("big-word")
 	in := func(v V) bool { return fs[v].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) }
 	return (ok || !tg.HasBig()) && !fs[pi.V].v.bot && in(pi.V) && !in(pi.Of)
 }
@@ -1255,7 +1255,7 @@ func (g *bigs) widen(v V, where string) V {
 	// S ↪ ℤ was built, so io.print_int of a hash on Go, and windows' checked squares, were refused here.
 	// PlantUNoInclusion refuses it again.
 	if c := g.fs[v].v; !g.fits(v) && c.within(ep{}, u64Max) && g.err == nil && !PlantUNoInclusion {
-		if _, ok := g.tg.Prims["big-of-u64"]; ok || !g.tg.HasBig() || g.tg.BigRepr == "limbs" {
+		if _, ok := g.tg.Prims.Get("big-of-u64"); ok || !g.tg.HasBig() || g.tg.BigRepr == "limbs" {
 			out := g.fresh(core.BigType)
 			g.stmts = append(g.stmts, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowZ}], Args: []V{v}, Res: []V{out}})
 			return out
@@ -1354,7 +1354,7 @@ func (g *bigs) word(v V, where string) V {
 		return v
 	}
 	if g.fits(v) && !PlantNarrowRefused {
-		if _, ok := g.tg.Prims["big-word"]; ok || !g.tg.HasBig() {
+		if _, ok := g.tg.Prims.Get("big-word"); ok || !g.tg.HasBig() {
 			out := g.fresh("int")
 			g.fs[out] = fact{v: g.fs[v].v} // r is the identity on S
 			g.back(v, out, g.fs[v].v)
@@ -1364,7 +1364,7 @@ func (g *bigs) word(v V, where string) V {
 	// AND INTO THE UNSIGNED WORD, ℤ ⇀ U, where the fact is inside it and the target has one: what reads the word asks whether it may be that one (the words pass, by its facts)
 	if g.fs[v].v.within(ep{}, u64Max) && g.tg.Word.Unsigned && !PlantNoRetractionOntoU && !PlantNarrowRefused {
 		n := rowConv[[2]int{rowZ, rowU}]
-		if _, ok := g.tg.Prims[n]; ok || !g.tg.HasBig() {
+		if _, ok := g.tg.Prims.Get(n); ok || !g.tg.HasBig() {
 			out := g.fresh("u64")
 			g.fs[out] = fact{v: g.fs[v].v}
 			w := g.fresh("u64")
@@ -1575,7 +1575,7 @@ func (g *bigs) stmt(s *Stmt) {
 		}
 		g.ops++
 	case s.Op == OCall:
-		p := g.tg.Prims[s.Name]
+		p := g.tg.Prims.At(s.Name)
 		for j, a := range s.Args {
 			// A STATEMENT'S TEMPLATE READS ITS ARGUMENTS as an expression's
 			// does, so its word parameter demands the word too: skipped, a big
@@ -1614,7 +1614,7 @@ func (g *bigs) stmt(s *Stmt) {
 			// representation changes no value (ADR 0083's L1; ADR 0151)
 			case g.isB(a) && g.tg.Word.Pair && !PlantPairSinks && g.fs[a].v.within(ep{}, u64Max) &&
 				(ty == "any" || ty == "Any" || p.Kind == "stmt" && ty == ""):
-				box := g.fresh(g.tg.Prims["big-box"].Result)
+				box := g.fresh(g.tg.Prims.At("big-box").Result)
 				g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big-box", Args: []V{a}, Res: []V{box}})
 				s.Args[j] = box
 			default:
@@ -1846,16 +1846,16 @@ var PlantDecimalAlwaysBig bool
 func decimalWord(tg *emit.Target) (string, bool) {
 	if names, _, ok := tg.RealizedNames("decimal"); ok {
 		for _, n := range names[1:] {
-			if q := tg.Prims[n]; len(q.Args) == 1 && tg.ValueType(q.Args[0]) == "int" {
+			if q := tg.Prims.At(n); len(q.Args) == 1 && tg.ValueType(q.Args[0]) == "int" {
 				return n, true
 			}
 		}
 		return "", false
 	}
-	if _, ok := tg.Prims["decimal-word"]; ok {
+	if _, ok := tg.Prims.Get("decimal-word"); ok {
 		return "decimal-word", true
 	}
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		if strings.HasSuffix(n, ".decimal-word") {
 			return n, true
 		}

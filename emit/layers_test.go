@@ -38,11 +38,11 @@ func TestGlueIsOrderFreeAndOverrideIsOrdered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := tg.Prims["f"].Form; got != "NEAR(%s)" {
+	if got := tg.Prims.At("f").Form; got != "NEAR(%s)" {
 		t.Errorf("`f` resolved to %q; the NEARER layer must win", got)
 	}
 	// And the far layer still contributes everything the near one did not say.
-	if _, ok := tg.Prims["g"]; !ok {
+	if _, ok := tg.Prims.Get("g"); !ok {
 		t.Error("`g` was lost; override replaces a NAME, not a layer")
 	}
 
@@ -52,7 +52,7 @@ func TestGlueIsOrderFreeAndOverrideIsOrdered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := tg2.Prims["f"].Form; got != "FAR(%s)" {
+	if got := tg2.Prims.At("f").Form; got != "FAR(%s)" {
 		t.Errorf("with the layers reversed `f` is %q; override must depend on order", got)
 	}
 
@@ -82,7 +82,7 @@ func TestAnAbsentLayerIsTheIdentity(t *testing.T) {
 	if err != nil {
 		t.Fatalf("an absent layer must be skipped, not refused: %v", err)
 	}
-	if _, ok := tg.Prims["f"]; !ok {
+	if _, ok := tg.Prims.Get("f"); !ok {
 		t.Error("the layer that does have the target contributed nothing")
 	}
 	// And a name no layer has is still an error, with the path in the message.
@@ -114,7 +114,7 @@ func TestALibraryMayProvideANative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, ok := tg.Prims["std/words.shout"]
+	p, ok := tg.Prims.Get("std/words.shout")
 	if !ok {
 		t.Fatal("the library's (provides go std/words …) did not reach the target")
 	}
@@ -128,7 +128,7 @@ func TestALibraryMayProvideANative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := tg2.Prims["std/words.shout"].Form; got != "UP(%s)" {
+	if got := tg2.Prims.At("std/words.shout").Form; got != "UP(%s)" {
 		t.Errorf("shout is %q; a (provides js …) must not reach the go target", got)
 	}
 }

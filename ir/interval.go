@@ -681,8 +681,8 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 // premisePairs adds the differences of its arguments that a call's ensure reads to those a
 // guard's needs record.
 func (a *intervals) premisePairs(tg *emit.Target, s *Stmt) {
-	p := tg.Prims[s.Name]
-	if raw, ok := tg.Prims[strings.TrimPrefix(s.Name, "#host:")]; ok && p.Ensures == nil {
+	p := tg.Prims.At(s.Name)
+	if raw, ok := tg.Prims.Get(strings.TrimPrefix(s.Name, "#host:")); ok && p.Ensures == nil {
 		p = raw
 	}
 	at := func(t *core.Term) (V, bool) {
@@ -1119,7 +1119,7 @@ func (a *intervals) stmt(s *Stmt) {
 	case OEq, ONe, OLt, OLe, OGt, OGe:
 		one(fact{v: rangeIV(0, 1)})
 	case OCall:
-		p := a.tg.Prims[s.Name]
+		p := a.tg.Prims.At(s.Name)
 		if p.Kind == "stmt" && len(s.Args) > p.Value {
 			// A statement's value is its argument, and the host may have written
 			// into it: what it holds is what its declaration allows.
@@ -1261,7 +1261,7 @@ func (a *intervals) stmt(s *Stmt) {
 		// count bounded by the buffer it fills, which is as long as the one
 		// lent (cmp on JavaScript, probes-2026-11-19)
 		if !PlantComponentEnsuresIgnored {
-			switch raw, ok := a.tg.Prims[strings.TrimPrefix(s.Name, "#host:")]; {
+			switch raw, ok := a.tg.Prims.Get(strings.TrimPrefix(s.Name, "#host:")); {
 			case p.Ensures != nil && (len(s.Res) > 1 || len(s.Res) == 1 && len(p.Results) <= 1 && !PlantResultsLengthNoFact):
 				a.componentEnsures(p, s.Args, args, s.Res, nil)
 			case strings.HasPrefix(s.Name, "#host:") && ok && raw.Ensures != nil && len(raw.InPlace) > 0:
@@ -1801,7 +1801,7 @@ func (a *intervals) overOf(s *Stmt) ([]V, *big.Int) {
 	if call == nil {
 		return nil, nil
 	}
-	p := a.tg.Prims[call.Name]
+	p := a.tg.Prims.At(call.Name)
 	at := -1
 	for j, x := range call.Args {
 		if x == s.Res[0] {

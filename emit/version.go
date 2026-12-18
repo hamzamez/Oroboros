@@ -31,7 +31,7 @@ var PlantPrimNoVersion bool
 
 // SetPrim declares n as p.
 func (tg *Target) SetPrim(n string, p Prim) {
-	tg.Prims[n] = p
+	tg.Prims.set(n, p)
 	tg.dropDigest(n)
 	if !PlantPrimNoVersion {
 		tg.newVersion()
@@ -40,7 +40,7 @@ func (tg *Target) SetPrim(n string, p Prim) {
 
 // DeletePrim undeclares n.
 func (tg *Target) DeletePrim(n string) {
-	delete(tg.Prims, n)
+	tg.Prims.del(n)
 	tg.dropDigest(n)
 	if !PlantPrimNoVersion {
 		tg.newVersion()
@@ -53,3 +53,9 @@ func (tg *Target) DeletePrim(n string) {
 // load of a process reachable, and one keyed by the target's printed address
 // could answer for a later target at that address (targetleak-2026-11-28).
 func (tg *Target) Cache() *sync.Map { return &tg.cache }
+
+// freezePrims folds the declarations into one shared map, the same value (overlay.go): a memoized load, from now on each compile's.
+func (tg *Target) freezePrims() { tg.Prims = tg.Prims.frozen() }
+
+// forkPrims gives tg a fresh layer over from's frozen declarations, the same value: a compile's own (loadmemo.go's copied).
+func (tg *Target) forkPrims(from *Target) { tg.Prims = from.Prims.fork() }

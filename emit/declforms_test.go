@@ -36,12 +36,12 @@ fn null() (ptr) pure { host expr "0" }`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	g := tg.Prims["g"]
+	g := tg.Prims.At("g")
 	if !g.Pure || g.Where == nil || g.Ensures == nil || g.Import != "g" || g.Checked != "g" ||
 		g.Form != "G(%s, %s)" || len(g.Args) != 2 {
 		t.Errorf("a clause was lost: %+v", g)
 	}
-	if n := tg.Prims["null"]; len(n.Args) != 0 || !n.Pure {
+	if n := tg.Prims.At("null"); len(n.Args) != 0 || !n.Pure {
 		t.Errorf("() must be arity zero: %+v", n)
 	}
 }
@@ -86,13 +86,13 @@ func TestAConstIsTheSigItMeans(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for n, p := range s.Prims {
-			if q := c.Prims[n]; !reflect.DeepEqual(p, q) {
+		for n, p := range s.Prims.All() {
+			if q := c.Prims.At(n); !reflect.DeepEqual(p, q) {
 				t.Errorf("%s: a const must load to the sig it elaborates to:\n const %+v\n sig   %+v", n, q, p)
 			}
 		}
-		if len(c.Prims) != len(s.Prims) {
-			t.Errorf("a const declared %d names where its sig declares %d", len(c.Prims), len(s.Prims))
+		if c.Prims.Len() != s.Prims.Len() {
+			t.Errorf("a const declared %d names where its sig declares %d", c.Prims.Len(), s.Prims.Len())
 		}
 	}
 	refused := map[string]string{
@@ -158,7 +158,7 @@ func TestABrokenProvidesIsRefusedNotDropped(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := tg.Prims["m.f"]; !ok {
+	if _, ok := tg.Prims.Get("m.f"); !ok {
 		t.Error("the corrected provides must contribute m.f")
 	}
 }
@@ -212,7 +212,7 @@ func TestATypeIsAMemberOfItsModule(t *testing.T) {
 	if _, flat := tg.Types["Template"]; flat {
 		t.Error("a module's type must not also land in the target's flat pool")
 	}
-	if p := tg.Prims["go/encoding/hex.NewEncoder"]; len(p.Args) != 1 || p.Args[0] != "go/io.Writer" {
+	if p := tg.Prims.At("go/encoding/hex.NewEncoder"); len(p.Args) != 1 || p.Args[0] != "go/io.Writer" {
 		t.Errorf("a signature names another module's type by its path: %+v", p.Args)
 	}
 }
@@ -273,8 +273,8 @@ func TestACompanionIncludesAnotherAndTheEdgeFollows(t *testing.T) {
 	}
 	// THE DECLARATIONS ARE THE INCLUDED ONES, with the receiver retyped: a method
 	// of Writer applies to a WriteCloser because a WriteCloser is one.
-	w, okW := tg.Prims["go/io/WriteCloser.Write"]
-	_, okC := tg.Prims["go/io/WriteCloser.Close"]
+	w, okW := tg.Prims.Get("go/io/WriteCloser.Write")
+	_, okC := tg.Prims.Get("go/io/WriteCloser.Close")
 	if !okW || !okC {
 		t.Fatalf("include must bring both method sets: Write=%v Close=%v", okW, okC)
 	}
@@ -355,11 +355,11 @@ func TestAConstantsNameIsARangeEndpoint(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(named.Prims["m.f"], digits.Prims["m.f"]) {
+	if !reflect.DeepEqual(named.Prims.At("m.f"), digits.Prims.At("m.f")) {
 		t.Errorf("a named endpoint must be the declaration the digits give:\n named  %+v\n digits %+v",
-			named.Prims["m.f"], digits.Prims["m.f"])
+			named.Prims.At("m.f"), digits.Prims.At("m.f"))
 	}
-	if got := named.Prims["m.f"].Result; got != "int 0 1114111" {
+	if got := named.Prims.At("m.f").Result; got != "int 0 1114111" {
 		t.Errorf("result %q, want int 0 1114111", got)
 	}
 	if len(named.Deferred) != 0 {
@@ -387,9 +387,9 @@ func TestAConstantEndpointResolvesAcrossFilesAndLayers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(one.Prims["m.f"], split.Prims["m.f"]) {
+	if !reflect.DeepEqual(one.Prims.At("m.f"), split.Prims.At("m.f")) {
 		t.Errorf("splitting the file changed the declaration:\n one   %+v\n split %+v",
-			one.Prims["m.f"], split.Prims["m.f"])
+			one.Prims.At("m.f"), split.Prims.At("m.f"))
 	}
 	// And two LAYERS: the constant is in the far one, the use in the near one.
 	near, far := t.TempDir(), t.TempDir()
@@ -399,9 +399,9 @@ func TestAConstantEndpointResolvesAcrossFilesAndLayers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(one.Prims["m.f"], layered.Prims["m.f"]) {
+	if !reflect.DeepEqual(one.Prims.At("m.f"), layered.Prims.At("m.f")) {
 		t.Errorf("a constant in a farther layer was not found:\n one     %+v\n layered %+v",
-			one.Prims["m.f"], layered.Prims["m.f"])
+			one.Prims.At("m.f"), layered.Prims.At("m.f"))
 	}
 }
 
@@ -432,7 +432,7 @@ fn f(r ∈ Int) (0..Max) pure { host expr "F(${r})" }`: "not pure",
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := tg.Prims["m.f"].Result; got != "int 0 +inf" {
+	if got := tg.Prims.At("m.f").Result; got != "int 0 +inf" {
 		t.Errorf("result %q, want int 0 +inf", got)
 	}
 }
@@ -456,9 +456,9 @@ func TestAManifestTypeIsWhatItMeans(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(named.Prims["m.f"], plain.Prims["m.f"]) {
+	if !reflect.DeepEqual(named.Prims.At("m.f"), plain.Prims.At("m.f")) {
 		t.Errorf("a manifest type must be the declaration it means:\n named %+v\n plain %+v",
-			named.Prims["m.f"], plain.Prims["m.f"])
+			named.Prims.At("m.f"), plain.Prims.At("m.f"))
 	}
 	// AND IT IS UNFOLDED TO A FIXPOINT, because an alias may be written in terms
 	// of another — and the definiens may be in another file or another layer,
@@ -470,7 +470,7 @@ func TestAManifestTypeIsWhatItMeans(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := chain.Prims["m.f"].Result; got != "array int 0 255" {
+	if got := chain.Prims.At("m.f").Result; got != "array int 0 255" {
 		t.Errorf("result %q, want array int 0 255", got)
 	}
 }
@@ -518,7 +518,7 @@ func TestATargetMayDefineAndNotOnlyRealize(t *testing.T) {
 		got[1].Kind != "def" || got[1].Name != "f" {
 		t.Fatalf("D_T for module m is %+v", got)
 	}
-	if _, isPrim := tg.Prims["m.f"]; isPrim {
+	if _, isPrim := tg.Prims.Get("m.f"); isPrim {
 		t.Error("a definition is not a primitive: reduction must unfold it, not halt on it")
 	}
 	refused := map[string]string{
@@ -582,7 +582,7 @@ func TestANestedModuleIsItsParentsPathAndItsOwn(t *testing.T) {
 		t.Errorf("the two spellings must load to one target:\nnested %v\nflat   %v",
 			names(a.Prims), names(b.Prims))
 	}
-	if _, ok := a.Prims["go/encoding/hex/InvalidByteError.Error"]; !ok {
+	if _, ok := a.Prims.Get("go/encoding/hex/InvalidByteError.Error"); !ok {
 		t.Errorf("a child's path is its parent's path and its own, got %v", names(a.Prims))
 	}
 }
@@ -601,7 +601,7 @@ module go {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := deep.Prims["go/encoding/hex.DecodedLen"]; !ok {
+	if _, ok := deep.Prims.Get("go/encoding/hex.DecodedLen"); !ok {
 		t.Errorf("three nested modules are one path, got %v", names(deep.Prims))
 	}
 	// and a child may itself carry a path, since `/` is the monoid's operation
@@ -634,9 +634,9 @@ func TestANestedModuleRefusesAnEmptySegment(t *testing.T) {
 }
 
 // names is a target's primitive names, sorted, for a readable failure.
-func names(prims map[string]Prim) []string {
+func names(prims Overlay[Prim]) []string {
 	var out []string
-	for k := range prims {
+	for k := range prims.All() {
 		if strings.Contains(k, "/") {
 			out = append(out, k)
 		}
@@ -661,7 +661,7 @@ func TestALibraryFileReachedByTwoRootsIsReadOnce(t *testing.T) {
 			t.Errorf("%v: %v", dirs, err)
 			continue
 		}
-		if _, ok := tg.Prims["m.f"]; !ok {
+		if _, ok := tg.Prims.Get("m.f"); !ok {
 			t.Errorf("%v: m.f must be provided once", dirs)
 		}
 	}
@@ -686,8 +686,8 @@ func TestAFragmentIsItsPackages(t *testing.T) {
 	if err != nil {
 		t.Fatalf("a copy of lib beside the program is no fragment of m: %v", err)
 	}
-	if p, ok := tg.Prims["m.f"]; !ok || !strings.Contains(p.Form, "F(") {
-		t.Errorf("m.f should be the library's: %+v", tg.Prims["m.f"])
+	if p, ok := tg.Prims.Get("m.f"); !ok || !strings.Contains(p.Form, "F(") {
+		t.Errorf("m.f should be the library's: %+v", tg.Prims.At("m.f"))
 	}
 	if fs := tg.Misplaced["m"]; len(fs) != 1 || !strings.Contains(fs[0], "copy/lib/m/x.oro") {
 		t.Errorf("the copy should be recorded as out of its package: %v", tg.Misplaced)
@@ -704,7 +704,7 @@ func TestAFragmentIsItsPackages(t *testing.T) {
 	if err != nil {
 		t.Fatalf("the program's own m overrides the library's: %v", err)
 	}
-	if p := tg.Prims["m.f"]; !strings.Contains(p.Form, "G(") {
+	if p := tg.Prims.At("m.f"); !strings.Contains(p.Form, "G(") {
 		t.Errorf("m.f should be the program's own, the nearer root's: %q", p.Form)
 	}
 }
@@ -727,7 +727,7 @@ func TestAFragmentIsAModule(t *testing.T) {
 	if got := tg.Types["m.Handle"]; got != "*os.File" {
 		t.Errorf("m.Handle should be the fragment's host type, got %q (types %v)", got, tg.Types)
 	}
-	if _, ok := tg.Prims["m.stdout"]; !ok {
+	if _, ok := tg.Prims.Get("m.stdout"); !ok {
 		t.Errorf("m.stdout should be declared")
 	}
 	PlantFragmentDispatch = true
@@ -759,14 +759,14 @@ func TestAThrowingCallIsRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := tg.Prims[RawName("m.f")]
+	p := tg.Prims.At(RawName("m.f"))
 	if want := "try { %r0 = F(%s); %r1 = null; } catch (Exception e) { %r0 = null; %r1 = e; }"; p.Form != want || p.Call != "F(%s)" {
 		t.Errorf("the call should be run by the target's run:\n form %q\n call %q\nwant %q and F(%%s)", p.Form, p.Call, want)
 	}
 	PlantThrowsUnrun = true
 	tg, err = load(base + run + decl)
 	PlantThrowsUnrun = false
-	if err != nil || tg.Prims[RawName("m.f")].Form != "F(%s)" {
+	if err != nil || tg.Prims.At(RawName("m.f")).Form != "F(%s)" {
 		t.Errorf("with the run left out the call stands alone: %v", err)
 	}
 	if _, err := load(base + decl); err == nil || !strings.Contains(err.Error(), "states no run") {

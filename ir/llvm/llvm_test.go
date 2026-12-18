@@ -167,7 +167,7 @@ func TestATargetStatesItsRealizations(t *testing.T) {
 	if rs, _, _ := tg.RealizedNames("<<"); len(rs) != 2 || rs[1] != "llvm.shl" {
 		t.Errorf("<<'s realizations are %v, want lang.shl then llvm.shl", rs)
 	}
-	if c := tg.Prims["+"].Checked; c != "lang.add-checked" {
+	if c := tg.Prims.At("+").Checked; c != "lang.add-checked" {
 		t.Errorf("+'s checked form is %q", c)
 	}
 }
@@ -194,12 +194,12 @@ func unstated(tg *emit.Target) string {
 		first := names[0]
 		// A TERM REALIZES IT (ADR 0089): no template; the IR inlines the term.
 		if tg.IsDefinition(first) {
-			if got := tg.Prims[op].Form; got != "" {
+			if got := tg.Prims.At(op).Form; got != "" {
 				return fmt.Sprintf("%s is %q, want no template: %s is a term", op, got, first)
 			}
 			continue
 		}
-		if got, want := tg.Prims[op].Form, tg.Prims[first].Form; got != want || got == "" {
+		if got, want := tg.Prims.At(op).Form, tg.Prims.At(first).Form; got != want || got == "" {
 			return fmt.Sprintf("%s is %q, want %s's %q", op, got, first, want)
 		}
 	}

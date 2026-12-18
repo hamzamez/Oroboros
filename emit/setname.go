@@ -237,7 +237,7 @@ func (tg *Target) declaredSets() error {
 		return nil
 	}
 	var bad []string
-	for q, p := range tg.Prims {
+	for q, p := range tg.Prims.All() {
 		if len(p.Static) > 0 || strings.HasPrefix(q, "#") { // a declaration over sets; the compiler's own
 			continue
 		}

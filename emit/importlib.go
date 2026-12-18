@@ -117,7 +117,7 @@ var PlantDecorationShort bool
 // declaration with none.
 func (tg *Target) dllOf(sym string) (string, error) {
 	lib := ""
-	for _, p := range tg.Prims {
+	for _, p := range tg.Prims.All() {
 		if p.CSym != sym {
 			continue
 		}

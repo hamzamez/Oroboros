@@ -95,10 +95,10 @@ func (tg *Target) expandCompanions() error {
 			for _, name := range namesUnder(tg, inc) {
 				local := name[len(inc)+1:]
 				into := mod + "." + local
-				if _, have := tg.Prims[into]; have {
+				if _, have := tg.Prims.Get(into); have {
 					continue // the includer's own declaration wins: override, not glue
 				}
-				p := tg.Prims[name]
+				p := tg.Prims.At(name)
 				p.Name = into
 				p.Args = append([]string(nil), p.Args...)
 				for i, a := range p.Args {
@@ -131,7 +131,7 @@ func (tg *Target) expandCompanions() error {
 // namesUnder is every declaration of one module, in a total order.
 func namesUnder(tg *Target, mod string) []string {
 	var out []string
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		// A fallible declaration's raw call is the host's method, under the name
 		// it was declared with (retract.go).
 		if d, ok := DeclaredName(n); ok {
@@ -149,7 +149,7 @@ func namesUnder(tg *Target, mod string) []string {
 // every name for each, a fifth of a small Go compile's load (timing-2026-12-12). Read while no name is added.
 func namesByModule(tg *Target) map[string][]string {
 	by := map[string][]string{}
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		if d, ok := DeclaredName(n); ok {
 			n = d
 		}
@@ -194,22 +194,22 @@ func (tg *Target) checkViews() error {
 				if strings.Contains(local, "#") {
 					continue // a call over a segment is derived from a method, and is none (segment.go)
 				}
-				got, have := tg.Prims[subComp+"."+local]
+				got, have := tg.Prims.Get(subComp + "." + local)
 				// A VIEW IS A FACT ABOUT THE HOST'S METHOD SETS, and a method
 				// declared fallible is the host's method under its raw name: the
 				// retraction changed what a program sees, not the host's method
 				// (emit/retract.go).
 				if !have {
-					got, have = tg.Prims[RawName(subComp+"."+local)]
+					got, have = tg.Prims.Get(RawName(subComp + "." + local))
 				}
 				if !have {
 					return fmt.Errorf("`axiom %s ⊆ %s` is false: %s declares %s and %s does not "+
 						"(theories.md §6.1). An edge is a view, and a view is checked",
 						core.ShowSet(sub), core.ShowSet(iface), core.ShowSet(iface), core.ShowName(local), core.ShowSet(sub))
 				}
-				want, ok := tg.Prims[m]
+				want, ok := tg.Prims.Get(m)
 				if !ok {
-					want = tg.Prims[RawName(m)]
+					want = tg.Prims.At(RawName(m))
 				}
 				if err := tg.viewAgrees(sub, iface, local, want, got); err != nil {
 					return err

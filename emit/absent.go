@@ -43,9 +43,9 @@ var PlantClaimSetUnread bool
 // absent is s(none) for a host type k: NULL typed at the kind on the LLVM layer,
 // the zero of the type elsewhere, where its niche is that zero.
 func (tg *Target) absent(k string) (*core.Term, error) {
-	if null, ok := tg.Prims["llvm.null"]; ok {
+	if null, ok := tg.Prims.Get("llvm.null"); ok {
 		nn := "#null:" + strings.ReplaceAll(k, ".", ":")
-		if _, have := tg.Prims[nn]; !have {
+		if _, have := tg.Prims.Get(nn); !have {
 			tg.SetPrim(nn, Prim{Name: nn, Result: k, Kind: "expr", Form: null.Form, Pure: true})
 			tg.Names = append(tg.Names, nn)
 		}
@@ -102,7 +102,7 @@ func (tg *Target) nicheTest(e, what string) error {
 		return tg.noNiche(e, what)
 	}
 	n := nicheName(e)
-	if _, have := tg.Prims[n]; !have {
+	if _, have := tg.Prims.Get(n); !have {
 		tg.SetPrim(n, Prim{Name: n, Args: []string{e}, Result: "bool", Kind: "expr", Form: tmpl, Pure: true})
 		tg.Names = append(tg.Names, n)
 	}

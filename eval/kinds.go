@@ -417,7 +417,7 @@ func (e *ev) unrun(a App, j int) bool {
 	if !ok || PlantCallbackUseCountedEval {
 		return false
 	}
-	p, ok := e.tg.Prims[g.Name]
+	p, ok := e.tg.Prims.Get(g.Name)
 	if !ok || j >= len(p.Args) || !ir.CallbackParams(p)[j] {
 		return false
 	}

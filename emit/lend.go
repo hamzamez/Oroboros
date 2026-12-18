@@ -41,7 +41,7 @@ func (tg *Target) lendVariants() error {
 		return nil
 	}
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		// a raw call has its declaration's variant, over it (lendRetracted)
 		if strings.Contains(n, "#") && (tg.retracted[n].shape == nil || PlantNoRetractedLend) {
 			continue
@@ -58,7 +58,7 @@ func (tg *Target) lendVariants() error {
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		at := -1
 		for i, a := range p.Args {
 			if strings.HasPrefix(a, CallbackPrefix) {

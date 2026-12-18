@@ -27,7 +27,7 @@ import (
 func SegmentTables(tg *emit.Target, f *Func) int {
 	// where a String is the table of its bytes (the LLVM layer, ADR 0117), as SinkWordCopies reads it; a host's string is
 	// the host's own, whose copy is no allocation this layer makes
-	if _, ok := tg.Prims["llvm/str.utf8"]; !ok || PlantSegmentTablesOff {
+	if _, ok := tg.Prims.Get("llvm/str.utf8"); !ok || PlantSegmentTablesOff {
 		return 0
 	}
 	n := 0

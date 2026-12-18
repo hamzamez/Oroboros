@@ -49,7 +49,7 @@ func promote(tg *emit.Target, f *Func, opt Options) bool {
 			if s.Op != OCall || len(s.Res) != 1 {
 				continue
 			}
-			p := tg.Prims[s.Name]
+			p := tg.Prims.At(s.Name)
 			o, m, ok := classify(tg, s.Name, p, len(s.Args), opt)
 			if !ok {
 				continue
@@ -123,7 +123,7 @@ func (l *lowerer) freshN(n int) []V {
 func (l *lowerer) emit(r *Region, s Stmt) { r.Stmts = append(r.Stmts, s) }
 
 func (l *lowerer) prim(name string) (emit.Prim, bool) {
-	p, ok := l.tg.Prims[name]
+	p, ok := l.tg.Prims.Get(name)
 	return p, ok
 }
 
@@ -513,7 +513,7 @@ func handleEqs(tg *emit.Target, f *Func) bool {
 			if ty == "" || ty != f.Types[s.Args[1]] || !tg.HandleKind(ty) {
 				continue
 			}
-			if _, ok := tg.Prims[emit.HandleEq(ty)]; !ok {
+			if _, ok := tg.Prims.Get(emit.HandleEq(ty)); !ok {
 				continue
 			}
 			s.Op, s.Name, s.Mode, s.Via = OCall, emit.HandleEq(ty), MNone, ""

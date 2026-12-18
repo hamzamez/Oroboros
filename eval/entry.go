@@ -843,7 +843,7 @@ func (e *ev) eta(v Val) Val {
 	}
 	switch f := v.(type) {
 	case glob:
-		if _, prim := e.tg.Prims[f.name]; prim {
+		if _, prim := e.tg.Prims.Get(f.name); prim {
 			return e.one(ir.Stmt{Op: ir.OGlobal, Name: f.name})
 		}
 	case clo:

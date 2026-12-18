@@ -59,7 +59,7 @@ func TestARetractionSplitsADeclarationIntoItsRawCallAndADefinition(t *testing.T)
 			t.Errorf("%s: %v", c.decl, err)
 			continue
 		}
-		raw, ok := tg.Prims[c.raw]
+		raw, ok := tg.Prims.Get(c.raw)
 		if !ok {
 			t.Errorf("%s: no raw call %s", c.decl, c.raw)
 			continue
@@ -80,7 +80,7 @@ func TestARetractionSplitsADeclarationIntoItsRawCallAndADefinition(t *testing.T)
 		if !strings.Contains(def, c.def) {
 			t.Errorf("%s: r is %s, want it to contain %s", c.decl, def, c.def)
 		}
-		if _, still := tg.Prims["m."+strings.TrimPrefix(c.raw, "#raw:m:")]; still {
+		if _, still := tg.Prims.Get("m." + strings.TrimPrefix(c.raw, "#raw:m:")); still {
 			t.Errorf("%s: the declared name is still a primitive; a program would reach the product", c.decl)
 		}
 	}

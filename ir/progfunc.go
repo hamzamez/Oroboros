@@ -314,7 +314,7 @@ func registerProgramFunc(tg *emit.Target, f *Func) {
 	// K(ℕ*)'s instances are the target's, one per name; a kept definition's
 	// name is its program's, so a registration replaces another program's
 	// (cmd/check reprints every program's text on one target)
-	if q, ok := tg.Prims[f.Name]; ok && q.Program && strings.HasPrefix(f.Name, natPrefix) {
+	if q, ok := tg.Prims.Get(f.Name); ok && q.Program && strings.HasPrefix(f.Name, natPrefix) {
 		return
 	}
 	var args, holes []string
@@ -365,7 +365,7 @@ func funcPure(tg *emit.Target, f *Func) bool {
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
 			if s.Op == OCall {
-				if q, ok := tg.Prims[s.Name]; !ok || !q.Pure {
+				if q, ok := tg.Prims.Get(s.Name); !ok || !q.Pure {
 					pure = false
 				}
 			}
@@ -537,7 +537,7 @@ func RegisterProgram(tg *emit.Target, p *Program) {
 				if s.Op != OCall {
 					continue
 				}
-				if _, ok := tg.Prims[s.Name]; ok {
+				if _, ok := tg.Prims.Get(s.Name); ok {
 					continue
 				}
 				// A HOST SLOT'S PRIMITIVES ARE ITS NAME'S (core/keptstruct.go)
@@ -719,10 +719,10 @@ func CheckCallSets(tg *emit.Target, f *Func) error {
 	var err error
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
-			if err != nil || s.Op != OCall || !tg.Prims[s.Name].Program || tg.Prims[s.Name].Factored && !PlantFactoredCallsOwed {
+			if err != nil || s.Op != OCall || !tg.Prims.At(s.Name).Program || tg.Prims.At(s.Name).Factored && !PlantFactoredCallsOwed {
 				continue
 			}
-			p := tg.Prims[s.Name]
+			p := tg.Prims.At(s.Name)
 			for j, a := range s.Args {
 				if j >= len(p.Args) {
 					continue

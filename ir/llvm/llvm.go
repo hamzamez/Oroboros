@@ -1136,7 +1136,7 @@ func (p *printer) dop(s *ir.Stmt) {
 		if d := p.pl.Const[p.pl.Res(s.Args[1])]; d == nil {
 			// BY A WORD: the triple's 2-by-1 division on the dividend's halves,
 			// its quotient proven in the word (llvm.md §3c)
-			q, ok := p.tg.Prims[ir.TwoByOne]
+			q, ok := p.tg.Prims.Get(ir.TwoByOne)
 			if !ok {
 				p.fail("a quotient of the double word by a word, and no 2-by-1 division on target %s", p.tg.Name)
 				return
@@ -1337,7 +1337,7 @@ func (p *printer) call(s *ir.Stmt) {
 	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
 		s = &h
 	}
-	q, ok := p.tg.Prims[s.Name]
+	q, ok := p.tg.Prims.Get(s.Name)
 	if !ok || (q.Kind != "expr" && q.Kind != "stmt") {
 		p.fail("(call %s) has no template on target %s", s.Name, p.tg.Name)
 		return

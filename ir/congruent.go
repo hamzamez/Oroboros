@@ -88,7 +88,7 @@ func (c *canon) stmt(s *Stmt) {
 	case ORequire, OAssume:
 		return
 	case OCall:
-		if !c.x.tg.Prims[s.Name].Pure {
+		if !c.x.tg.Prims.At(s.Name).Pure {
 			c.bad = true
 		}
 	case OSet, OInsert, OCellRef, OCellFresh, OCellGet, OCellSet, ONew, ONewMap, OCopyMap, OFn:

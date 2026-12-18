@@ -168,7 +168,7 @@ func AddressInferred(tg *emit.Target, name string, sig *core.Sig, f *Func) error
 	var bad error
 	f.Walk(func(r *Region) {
 		for _, s := range r.Stmts {
-			p, ok := tg.Prims[s.Name]
+			p, ok := tg.Prims.Get(s.Name)
 			if s.Op != OCall || !ok {
 				continue
 			}

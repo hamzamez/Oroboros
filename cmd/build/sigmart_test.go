@@ -51,7 +51,7 @@ func freeSymbols(dir, triple, ll string) ([]string, error) {
 func generators(tg *emit.Target) map[string]string {
 	out := map[string]string{}
 	var names []string
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		names = append(names, n)
 	}
 	sort.Strings(names)
@@ -70,7 +70,7 @@ func generators(tg *emit.Target) map[string]string {
 			")\n  (region (val " + vals + body + ") (yield" + ys + "))))\n"
 	}
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		// the full adder's is the printer's own statement, its carry an i8
 		// (ir/llvm/carry.go): written below as it writes it
 		if n == "llvm/isa.add-carry" || n == "llvm/isa.sub-borrow" {
@@ -170,7 +170,7 @@ func TestEveryGeneratorIsClosedByItsTriplesRuntime(t *testing.T) {
 			mods[n] = llvm.File(tg, map[string]string{"f": text}, "")
 		}
 		for _, n := range []string{"llvm/isa.add-carry", "llvm/isa.sub-borrow"} {
-			if p, ok := tg.Prims[n]; ok {
+			if p, ok := tg.Prims.Get(n); ok {
 				printed++
 				mods[n] = fmt.Sprintf("%s\ndefine { i8, i64 } @f(i8 %%c, i64 %%x, i64 %%y) {\n  %%r = call { i8, i64 } @%s(i8 %%c, i64 %%x, i64 %%y)\n"+
 					"  ret { i8, i64 } %%r\n}\n", p.Import, intrinsic(p.Import))

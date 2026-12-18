@@ -598,7 +598,7 @@ func (p *printer) call(s *ir.Stmt) {
 	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
 		s = &h
 	}
-	q, ok := p.tg.Prims[s.Name]
+	q, ok := p.tg.Prims.Get(s.Name)
 	if !ok {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
 		return
@@ -842,7 +842,7 @@ func (p *printer) Len(v ir.V, t string) string {
 }
 
 func (p *printer) Call(s *ir.Stmt, args []string) string {
-	q := p.tg.Prims[s.Name]
+	q := p.tg.Prims.At(s.Name)
 	if q.Import != "" {
 		emit.JSImports[q.Import] = true
 	}

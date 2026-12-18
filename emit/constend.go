@@ -206,8 +206,8 @@ func (tg *Target) substIn(t *core.Term, mod, file string) (*core.Term, error) {
 // Resolution is a term's, and one rule for every name (names.go): the module's
 // own, then each enclosing module's, then the bare one — theories.md §3.4.
 func (tg *Target) constValue(mod, name, file string) (int64, error) {
-	if q, ok := tg.resolveIn(mod, name, func(k string) bool { _, ok := tg.Prims[k]; return ok }); ok {
-		p := tg.Prims[q]
+	if q, ok := tg.resolveIn(mod, name, func(k string) bool { _, ok := tg.Prims.Get(k); return ok }); ok {
+		p := tg.Prims.At(q)
 		lo, hi, ok := core.IntRange(p.Result)
 		if !ok || lo != hi || len(p.Args) > 0 || len(p.Results) > 0 || !p.Pure {
 			return 0, fmt.Errorf("%s: %s is a range endpoint, so it must be a CONSTANT — a pure "+

@@ -26,7 +26,7 @@ func TestEveryTargetProvidesTheLanguageOperators(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, op := range []string{"+", "-", "*", "/", "%", "<", "<=", ">", ">=", "="} {
-			p, ok := tg.Prims[op]
+			p, ok := tg.Prims.Get(op)
 			if !ok {
 				t.Errorf("%s does not provide %q; a target may not decline a language "+
 					"construct, and the compiler is what finds the implementation", dir, op)
@@ -61,12 +61,12 @@ func TestTheOperatorSearchRespectsTheResultKind(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, op := range []string{"<", "<=", ">", ">=", "="} {
-			if got := tg.Prims[op].Result; got != "bool" {
+			if got := tg.Prims.At(op).Result; got != "bool" {
 				t.Errorf("%s: %q returns %q, want bool", dir, op, got)
 			}
 		}
 		for _, op := range []string{"+", "-", "*", "/", "%"} {
-			if got := tg.Prims[op].Result; got == "bool" {
+			if got := tg.Prims.At(op).Result; got == "bool" {
 				t.Errorf("%s: %q returns bool", dir, op)
 			}
 		}
@@ -84,12 +84,12 @@ func TestFloatArithmeticIsNotPromoted(t *testing.T) {
 	// The TEMPLATES are identical — `%s + %s` for both — so the emission cannot
 	// tell them apart, and neither can a test that compares it. What separates
 	// them is the result type, which is exactly what the host declared.
-	if got := tg.Prims["+"].Result; got != "int" {
+	if got := tg.Prims.At("+").Result; got != "int" {
 		t.Errorf("`+` on Go returns %q, want int — Go's float addition is `f+` "+
 			"and must not be picked, which the search gets right by comparing "+
 			"the whole unqualified name", got)
 	}
-	if got := tg.Prims["go.f+"].Result; got != "f64" {
+	if got := tg.Prims.At("go.f+").Result; got != "f64" {
 		t.Fatalf("go.f+ returns %q, so this test is no longer discriminating", got)
 	}
 }
@@ -111,7 +111,7 @@ func TestJavaScriptDivisionIsIntegerDivision(t *testing.T) {
 	// has already had to grow once — for negative zero — and a test that pins
 	// the spelling fails on every future fix rather than on a regression.
 	for _, op := range []string{"/", "%"} {
-		got := tg.Prims[op].Form
+		got := tg.Prims.At(op).Form
 		if got == "%s / %s" {
 			t.Errorf("the language's %q resolved to JavaScript's FLOAT division; "+
 				"7 / 2 is 3.5 there and 3 everywhere else", op)
@@ -130,7 +130,7 @@ func TestJavaScriptDivisionIsIntegerDivision(t *testing.T) {
 				"the same program printed 0 on three targets and -0 on one", op, got)
 		}
 	}
-	if got := tg.Prims["/"].Form; !strings.Contains(got, "Math.trunc") {
+	if got := tg.Prims.At("/").Form; !strings.Contains(got, "Math.trunc") {
 		t.Errorf("`/` on JavaScript is %q, want a truncating division", got)
 	}
 }
@@ -150,7 +150,7 @@ func TestTheBitOperationsAreTheLanguagesOnEveryTarget(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, op := range ops {
-			p, ok := tg.Prims[op]
+			p, ok := tg.Prims.Get(op)
 			if !ok {
 				t.Errorf("%s: the language's %q is not realized", dir, op)
 				continue
@@ -177,25 +177,25 @@ func TestTheBitOperationsAreTheLanguagesOnEveryTarget(t *testing.T) {
 			if whole := windows["-s53"]; (i == 0) != (w == whole) {
 				t.Errorf("js: %q's realization %d is %s, and the first alone holds on the whole word", op, i+1, name)
 			}
-			lo, hi, ok := core.IntRange(js.Prims[name].Result)
+			lo, hi, ok := core.IntRange(js.Prims.At(name).Result)
 			// A REALIZATION DECLARED OVER THE WHOLE WORD would let the IR pick it
 			// for a 40-bit and, and V8 would truncate it: the planted fault this
 			// check refuses is `and` declared `(Int)`.
 			if !ok || lo < w[0] || hi > w[1] {
-				t.Errorf("js: %s declares its result %q, outside the window %v where V8's operator is the and", name, js.Prims[name].Result, w)
+				t.Errorf("js: %s declares its result %q, outside the window %v where V8's operator is the and", name, js.Prims.At(name).Result, w)
 			}
 			// PAST THE 32-BIT WINDOWS ONLY THE SPLIT IS THE AND: a realization
 			// there that is V8's bare operator truncates a 40-bit and
-			if hi > 1<<32-1 && !strings.Contains(js.Prims[name].Form, "4294967296") {
-				t.Errorf("js: %s declares its result %q past 32 bits, and its form %q is not the split", name, js.Prims[name].Result, js.Prims[name].Form)
+			if hi > 1<<32-1 && !strings.Contains(js.Prims.At(name).Form, "4294967296") {
+				t.Errorf("js: %s declares its result %q past 32 bits, and its form %q is not the split", name, js.Prims.At(name).Result, js.Prims.At(name).Form)
 			}
 		}
 	}
-	if f := js.Prims["<<"].Form; !strings.Contains(f, "2 **") {
+	if f := js.Prims.At("<<").Form; !strings.Contains(f, "2 **") {
 		t.Errorf("js: the language's `<<` is %q; JavaScript's own `<<` is int32, a·2ᵏ is the product", f)
 	}
 	java, _ := LoadTarget("../targets/java")
-	if f := java.Prims[">>"].Form; !strings.Contains(f, "Math.min") {
+	if f := java.Prims.At(">>").Form; !strings.Contains(f, "Math.min") {
 		t.Errorf("java: the language's `>>` is %q; Java masks the count by 63, and ⌊a/2⁶⁴⌋ is a's sign", f)
 	}
 }
@@ -233,7 +233,7 @@ func TestTheLanguagesArithmeticIsTypedByTheLanguage(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, op := range []string{"+", "-", "*", "/", "%"} {
-			if got := tg.Prims[op].Result; got != "int" {
+			if got := tg.Prims.At(op).Result; got != "int" {
 				t.Errorf("%s: the language's %q returns %q, not int — the interval "+
 					"analysis skips it, so bounded-by-default is vacuous on this "+
 					"target", dir, op, got)

@@ -198,7 +198,7 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 		return nil, fmt.Errorf("no body")
 	}
 	for _, q := range sig.Params {
-		if q.Arrow != nil && p.Target.Prims[arrowName(q.Name)].Form == "" {
+		if q.Arrow != nil && p.Target.Prims.At(arrowName(q.Name)).Form == "" {
 			return nil, fmt.Errorf("a function")
 		}
 		// A MAP'S VALUES ARE A PREMISE NO CALL OWES HERE (ADR 0197): the logic has no formula of a map's values, so a definition
@@ -298,7 +298,7 @@ func (p *Program) Kinds() error {
 	var ns []string
 	for n, sig := range p.Sigs {
 		d := p.Defs[n]
-		if _, host := p.Target.Prims[n]; host || p.Logic[n] != "" || d == nil || sig == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
+		if _, host := p.Target.Prims.Get(n); host || p.Logic[n] != "" || d == nil || sig == nil || p.applied[n] || d.Kind != core.KFn || len(d.Params) != len(sig.Params) {
 			continue
 		}
 		stated := true
@@ -540,7 +540,7 @@ func (p *Program) Claims() (err error) {
 		for n := range p.Sigs {
 			// the program's own: a target's definitions (its realizations, a theory's instances) name the host's sets, which it
 			// declares, as the old checker never asked of them
-			if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && !p.theory && !p.Target.IsDefinition(n) {
+			if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && !p.theory && !p.Target.IsDefinition(n) {
 				hs = append(hs, n)
 			}
 		}
@@ -553,7 +553,7 @@ func (p *Program) Claims() (err error) {
 	}
 	var ns []string
 	for n, sig := range p.Sigs {
-		if _, host := p.Target.Prims[n]; !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) {
+		if _, host := p.Target.Prims.Get(n); !host && p.Defs[n] != nil && (p.claimsOf(sig) || p.variantResult(sig)) {
 			ns = append(ns, n)
 		}
 	}

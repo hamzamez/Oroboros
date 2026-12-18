@@ -28,7 +28,7 @@ func (tg *Target) IsLengthName(name string) bool {
 	if name == "len" {
 		return true
 	}
-	if p, ok := tg.Prims[name]; ok && p.Kind == "len" {
+	if p, ok := tg.Prims.Get(name); ok && p.Kind == "len" {
 		return true
 	}
 	return isOp(name, "alen") || isOp(name, "slen")
@@ -95,14 +95,14 @@ func (tg *Target) ReprBytes(lo, hi int64) int { return tg.reprBytes(lo, hi) }
 // that is a term (a definition, not a template) is inlined as a stated one is
 // (ADR 0089, templates-research §3).
 func (tg *Target) SpelledChecked(op string) string {
-	names := make([]string, 0, len(tg.Prims))
-	for n := range tg.Prims {
+	names := make([]string, 0, tg.Prims.Len())
+	for n := range tg.Prims.All() {
 		names = append(names, n)
 	}
 	sort.Strings(names)
 	found := ""
 	for _, n := range names {
-		q := tg.Prims[n]
+		q := tg.Prims.At(n)
 		if q.Kind != "expr" || IsCheckedName(n) || q.Checked == "" || ArithOp(n, len(q.Args)) != op {
 			continue
 		}

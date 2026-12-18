@@ -43,15 +43,15 @@ func (tg *Target) cstringVariants() {
 	if PlantNoCStringVariant {
 		return
 	}
-	names := make([]string, 0, len(tg.Prims))
-	for n, q := range tg.Prims {
+	names := make([]string, 0, tg.Prims.Len())
+	for n, q := range tg.Prims.All() {
 		if q.CSym != "" && !strings.Contains(n, "#nul") {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		q := tg.Prims[n]
+		q := tg.Prims.At(n)
 		var at []int
 		for i, a := range q.Args {
 			if a == "string" && i < len(q.Names) && q.Names[i] != "" && hasConjunct(q.Where, "nulfree", q.Names[i]) {

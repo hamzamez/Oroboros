@@ -173,7 +173,7 @@ func (tg *Target) unfoldAliases() error {
 			return err
 		}
 	}
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		mod := moduleOf(n)
 		var err error
 		inStruct := false

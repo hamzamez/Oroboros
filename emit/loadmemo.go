@@ -22,9 +22,8 @@ import (
 // directory the load may read (about 5 ms for the targets' and the library's trees), and a compile is given a copy.
 //
 // A COMPILE WRITES ONTO ITS TARGET: declarations under fresh names (SetPrim, DeletePrim), layouts and variants, instances, its
-// cache (loaddigest.go). So the copy is the base's value with every map, slice and struct copied all the way down, pointers and
-// functions shared (what a load points at is not written after it, TestAVersionIsOneValueOfItsTargetWhichIsFreed), and the cache
-// empty. A failed load is not kept. PlantLoadShared hands every compile the base itself.
+// cache (loaddigest.go). So the load is frozen and each compile writes above it (copied, overlay.go). A failed load is not kept.
+// PlantLoadShared hands every compile the base itself.
 
 // PlantLoadShared gives each compile the memoized target itself, not a copy: one compile's declarations are the next one's
 // (TestACompileWritesOnlyItsOwnTarget).
@@ -40,8 +39,36 @@ const loadMemoMost = 8
 
 var loadMemo struct {
 	sync.Mutex
-	order []string
-	base  map[string]*Target
+	order  []string
+	base   map[string]*Target
+	atLoad map[*Target]map[string]string
+}
+
+// WitnessLoads records each load's fields as memoized, for WrittenLoads: a test's switch, a whole digest being some 40 ms.
+var WitnessLoads bool
+
+// WrittenLoads names each field of a memoized load that differs from what it held when memoized (WitnessLoads): a compile that
+// wrote the shared load, not its own copy. Empty when none did.
+func WrittenLoads() (written []string, held int) {
+	loadMemo.Lock()
+	defer loadMemo.Unlock()
+	var out []string
+	for base, was := range loadMemo.atLoad {
+		for f, d := range base.FieldDigests() {
+			if was[f] != d {
+				out = append(out, base.Name+"."+f)
+			}
+		}
+	}
+	sort.Strings(out)
+	return out, len(loadMemo.atLoad)
+}
+
+// ForgetLoads empties the process's memo: a test that witnesses its loads starts from none.
+func ForgetLoads() {
+	loadMemo.Lock()
+	defer loadMemo.Unlock()
+	loadMemo.order, loadMemo.base, loadMemo.atLoad = nil, nil, nil
 }
 
 // LoadTargetLayers is target name loaded from its layers dirs, nearest first, with the libraries libDirs (loadTargetLayers):
@@ -77,14 +104,19 @@ func memoLoad(what string, roots []string, load func() (*Target, error)) (*Targe
 		base = tg
 		loadMemo.Lock()
 		if loadMemo.base == nil {
-			loadMemo.base = map[string]*Target{}
+			loadMemo.base, loadMemo.atLoad = map[string]*Target{}, map[*Target]map[string]string{}
 		}
 		if _, had := loadMemo.base[key]; !had {
 			loadMemo.order = append(loadMemo.order, key)
 			if len(loadMemo.order) > loadMemoMost {
+				delete(loadMemo.atLoad, loadMemo.base[loadMemo.order[0]])
 				delete(loadMemo.base, loadMemo.order[0])
 				loadMemo.order = loadMemo.order[1:]
 			}
+		}
+		base.freezePrims() // shared from now on: each compile writes a layer above it
+		if WitnessLoads {
+			loadMemo.atLoad[base] = base.FieldDigests()
 		}
 		loadMemo.base[key] = base
 		loadMemo.Unlock()
@@ -130,16 +162,31 @@ func loadKey(what string, roots []string) string {
 	return b.String()
 }
 
-// copied is the target's value, every map, slice and struct copied all the way down, pointers and functions shared, the cache
-// empty: a compile's writes are its own.
+// copied is a compile's own target over the load (overlay.go): the declarations a fresh layer over the frozen load; every other
+// map cloned, its slices clipped and its maps cloned, so a write or an append is the copy's; every slice clipped, so an append
+// reallocates; pointers, terms and strings shared, which nothing writes after a load (TestAVersionIsOneValueOfItsTargetWhichIsFreed;
+// cmd/gen's TestTheLoadMemoChangesNoEmission compares every field of the load before and after a corpus of compiles); the cache the
+// copy's own, empty. The deep copy it replaces took 14 ms of Go's 20, most of it the 2,780 declarations.
 func (tg *Target) copied() *Target {
 	c := new(Target)
-	copyValue(reflect.ValueOf(c).Elem(), reflect.ValueOf(tg).Elem())
+	dst, src := reflect.ValueOf(c).Elem(), reflect.ValueOf(tg).Elem()
+	for i := 0; i < src.NumField(); i++ {
+		f := src.Field(i)
+		switch {
+		case f.Type() == syncMapType: // a cache: the copy's own, empty
+		case f.Type() == primsType:
+		default:
+			settable(dst.Field(i)).Set(twoLevels(settable(f)))
+		}
+	}
+	c.forkPrims(tg)
 	if PlantCopyLosesAliases {
 		c.Aliases = nil
 	}
 	return c
 }
+
+var primsType = reflect.TypeOf(Overlay[Prim]{})
 
 // PlantCopyLosesAliases copies a load without its aliases, a field the copy forgot: programs naming a set by an alias then emit
 // otherwise (cmd/gen's TestTheLoadMemoChangesNoEmission).
@@ -147,49 +194,41 @@ var PlantCopyLosesAliases bool
 
 var syncMapType = reflect.TypeOf(sync.Map{})
 
-// copyValue sets dst to a copy of src, settable through unexported fields.
-func copyValue(dst, src reflect.Value) {
-	switch src.Kind() {
-	case reflect.Struct:
-		if src.Type() == syncMapType {
-			return // a cache: the copy's own, empty
-		}
-		if !src.CanAddr() { // a map's value: addressable in a copy, so its unexported fields can be read
-			tmp := reflect.New(src.Type()).Elem()
-			tmp.Set(src)
-			src = tmp
-		}
-		for i := 0; i < src.NumField(); i++ {
-			copyValue(settable(dst.Field(i)), settable(src.Field(i)))
-		}
+// twoLevels is v with a map cloned, its values' maps cloned and slices clipped, and a slice clipped: a write into the copy's map,
+// or into a map it holds, and an append anywhere, are the copy's.
+func twoLevels(v reflect.Value) reflect.Value {
+	switch v.Kind() {
 	case reflect.Map:
-		if src.IsNil() {
-			return
+		if v.IsNil() {
+			return v
 		}
-		m := reflect.MakeMapWithSize(src.Type(), src.Len())
-		it := src.MapRange()
+		m := reflect.MakeMapWithSize(v.Type(), v.Len())
+		it := v.MapRange()
 		for it.Next() {
-			v := reflect.New(src.Type().Elem()).Elem()
-			copyValue(v, it.Value())
-			m.SetMapIndex(it.Key(), v)
+			e := it.Value()
+			switch e.Kind() {
+			case reflect.Map:
+				if !e.IsNil() {
+					inner := reflect.MakeMapWithSize(e.Type(), e.Len())
+					in := e.MapRange()
+					for in.Next() {
+						inner.SetMapIndex(in.Key(), in.Value())
+					}
+					e = inner
+				}
+			case reflect.Slice:
+				e = e.Slice3(0, e.Len(), e.Len())
+			}
+			m.SetMapIndex(it.Key(), e)
 		}
-		dst.Set(m)
+		return m
 	case reflect.Slice:
-		if src.IsNil() {
-			return
+		if v.IsNil() {
+			return v
 		}
-		s := reflect.MakeSlice(src.Type(), src.Len(), src.Len())
-		for i := 0; i < src.Len(); i++ {
-			copyValue(s.Index(i), src.Index(i))
-		}
-		dst.Set(s)
-	case reflect.Array:
-		for i := 0; i < src.Len(); i++ {
-			copyValue(dst.Index(i), src.Index(i))
-		}
-	default:
-		dst.Set(src)
+		return v.Slice3(0, v.Len(), v.Len())
 	}
+	return v
 }
 
 // settable is v made settable when it is an unexported field.

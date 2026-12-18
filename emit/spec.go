@@ -29,7 +29,7 @@ func (tg *Target) declareSpec(f *core.Term, mod, file string) error {
 	case "bool":
 		p.SpecBool, p.Result = true, "int 0 1"
 	}
-	if _, dup := tg.Prims[p.Name]; dup {
+	if _, dup := tg.Prims.Get(p.Name); dup {
 		return fmt.Errorf("%s: %s is declared twice", file, p.Name)
 	}
 	tg.SetPrim(p.Name, p)
@@ -39,7 +39,7 @@ func (tg *Target) declareSpec(f *core.Term, mod, file string) error {
 
 // Spec says whether q is a spec with no body, and whether it is in Bool.
 func (tg *Target) Spec(q string) (bool, bool) {
-	p, ok := tg.Prims[q]
+	p, ok := tg.Prims.Get(q)
 	return ok && p.Spec, ok && p.SpecBool
 }
 
@@ -68,7 +68,7 @@ var PlantSpecNameBare bool
 // equation. On the glued target, where another file's specs are there.
 func (tg *Target) readSpecs() error {
 	any := false
-	for _, p := range tg.Prims {
+	for _, p := range tg.Prims.All() {
 		any = any || p.Spec
 	}
 	if !any {
@@ -100,7 +100,7 @@ func (tg *Target) readSpecs() error {
 		}
 		return core.SpecClaim(t, tg.Spec)
 	}
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Where == nil && p.Ensures == nil || p.Spec {
 			continue
 		}

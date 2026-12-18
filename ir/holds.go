@@ -122,7 +122,7 @@ func (a *intervals) ends(s *Stmt) bool {
 	case s.Op == ORequire && s.Claim != nil && !s.Claim.Assumed && !s.Claim.Asked && !PlantClaimEnds:
 		return false
 	case s.Op == OCall:
-		p, ok := a.tg.Prims[s.Name]
+		p, ok := a.tg.Prims.Get(s.Name)
 		return ok && p.Pure
 	}
 	for _, r := range s.Sub {

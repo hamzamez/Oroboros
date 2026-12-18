@@ -46,7 +46,7 @@ func (e *ev) placesCall(f Val, name string, as []Val, lent []int, results int, c
 	given := e.reads_(args)
 	if g, ok := f.(glob); ok {
 		n := e.byBuffer(g.name, args)
-		if p, ok := e.tg.Prims[n]; ok {
+		if p, ok := e.tg.Prims.Get(n); ok {
 			e.owes(n, p, given[:len(as)])
 		}
 	}
@@ -395,7 +395,7 @@ func (e *ev) applyThreaded(f Val, as []Val, n int) Val {
 		return e.apply(f, as)
 	}
 	g.name = e.byBuffer(g.name, as)
-	p := e.tg.Prims[g.name]
+	p := e.tg.Prims.At(g.name)
 	res := e.host(g.name, p, as)
 	defer e.handOn()
 	if e.cur.closed {
@@ -622,7 +622,7 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 			if c.lent != nil || len(t.cols) != 1 {
 				e.refuse("the function given to %s writes two buffers: not built", core.ShowName(c.name))
 			}
-			v, known := e.tg.Prims[c.name+emit.LendSuffix]
+			v, known := e.tg.Prims.Get(c.name + emit.LendSuffix)
 			if !known {
 				e.refuse("the function given to %s writes a buffer, and the call cannot be lent one", core.ShowName(c.name))
 			}
@@ -742,7 +742,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		e.owesElements(q, q, ts, as)
 	}
 	name = e.byBuffer(name, as)
-	p, known := e.tg.Prims[name]
+	p, known := e.tg.Prims.Get(name)
 	// A SPEC IS THE LOGIC'S (ADR 0200 item 1): a symbol with no body, computed by nothing, standing in a `where`, an `ensure` or
 	// an `assert` and nowhere else. In a computation it reached the lowering, which found no template. PlantSpecComputed.
 	if known && p.Spec && !PlantSpecComputed {
@@ -1477,7 +1477,7 @@ func (e *ev) byBuffer(name string, as []Val) string {
 		return name
 	}
 	var mask uint
-	args := e.tg.Prims[name].Args
+	args := e.tg.Prims.At(name).Args
 	for i, a := range as {
 		if i < len(args) && args[i] == "string" && e.sortOf(e.read(a)) == "table" {
 			mask |= 1 << i

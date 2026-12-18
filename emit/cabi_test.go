@@ -147,7 +147,7 @@ func TestAnOutParameterIsAResult(t *testing.T) {
 	if err != nil {
 		t.Fatalf("an out-result: want it loaded, got %v", err)
 	}
-	q, ok := tg.Prims["k.G"]
+	q, ok := tg.Prims.Get("k.G")
 	if !ok || len(q.Args) != 2 || len(q.Outs) != 1 || q.Outs[0] != 1 {
 		t.Errorf("k.G: want two parameters, the second the out-result's cell, Outs [1]; got %v %v (%v)", q.Args, q.Outs, ok)
 	}
@@ -178,7 +178,7 @@ func TestASegmentIsACArgument(t *testing.T) {
 	if err != nil {
 		t.Fatalf("a segment: want it loaded, got %v", err)
 	}
-	v, ok := tg.Prims["k.W#seg"]
+	v, ok := tg.Prims.Get("k.W#seg")
 	if !ok || len(v.Args) != 4 || len(v.CArgs) != 4 {
 		t.Fatalf("k.W#seg: want four parameters and four C arguments, got %v (%v)", v.Args, ok)
 	}
@@ -209,7 +209,7 @@ func TestASegmentIsACArgument(t *testing.T) {
 	defer func() { PlantNoSegmentVariant = false }()
 	if tg, err := loadCDecl(t, decl); err != nil {
 		t.Errorf("with no variant the declaration should still load; got %v", err)
-	} else if _, ok := tg.Prims["k.W#seg"]; ok {
+	} else if _, ok := tg.Prims.Get("k.W#seg"); ok {
 		t.Errorf("with the variant not derived, k.W#seg should be absent")
 	}
 }

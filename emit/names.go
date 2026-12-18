@@ -138,7 +138,7 @@ func (tg *Target) resolveTypeNames() error {
 			return q
 		}
 	}
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		r := bindStatic(p.Static, resolve(moduleOf(n)))
 		for i, a := range p.Args {
 			p.Args[i] = mapTypeNames(a, r)

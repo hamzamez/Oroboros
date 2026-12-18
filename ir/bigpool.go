@@ -43,7 +43,7 @@ type pool struct {
 
 // spare adds the loop's spare objects and has its round's operations take them; false where nothing goes round but what reuseBig does.
 func (u *reuse) pooled(l *Stmt, pre map[*Stmt][]Stmt) bool {
-	if PlantNoPool || u.tg.Prims["big-of!"].Name == "" || u.tg.Prims["big-of"].Name == "" {
+	if PlantNoPool || u.tg.Prims.At("big-of!").Name == "" || u.tg.Prims.At("big-of").Name == "" {
 		return false
 	}
 	p := &pool{u: u, l: l, body: l.Sub[0], owned: map[int]bool{}, root: map[V]V{}, class: map[V]map[V]bool{}, made: map[V]*Stmt{}}
@@ -188,7 +188,7 @@ func (p *pool) candidates() map[V]*Stmt {
 				continue
 			}
 			// A WORD'S OBJECT IS GO'S, unless the next round has it: `big.NewInt(k)` that nothing keeps is on the stack and costs nothing, and written into an object of the heap it made 200! 1.2 times as long
-			if d, ok := bigDest[s.Name]; ok && p.u.tg.Prims[d].Name != "" || s.Name == "big-of" && handed[s.Res[0]] {
+			if d, ok := bigDest[s.Name]; ok && p.u.tg.Prims.At(d).Name != "" || s.Name == "big-of" && handed[s.Res[0]] {
 				out[s.Res[0]] = s
 			}
 		}
@@ -307,7 +307,7 @@ func (p *pool) borrows(s *Stmt, k int) bool {
 	if _, ok := destSource(s.Name); ok {
 		return k > 0
 	}
-	if !p.u.tg.Prims[s.Name].Pure || len(s.Sub) > 0 {
+	if !p.u.tg.Prims.At(s.Name).Pure || len(s.Sub) > 0 {
 		return false
 	}
 	for _, v := range s.Res { // a host's function that answers no object keeps none of what it was given

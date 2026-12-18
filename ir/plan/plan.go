@@ -68,7 +68,7 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 			case ir.OCall:
 				// A LENDING VARIANT'S b′ is its lent buffer (emit/lend.go): the
 				// stores were in place, so the version is the same variable
-				if q := tg.Prims[s.Name]; q.LendOf != "" && q.LendArg < len(s.Args) && len(s.Res) > 0 {
+				if q := tg.Prims.At(s.Name); q.LendOf != "" && q.LendArg < len(s.Args) && len(s.Res) > 0 {
 					p.Alias[s.Res[0]] = s.Args[q.LendArg]
 					if q.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > q.Value {
 						p.Alias[s.Res[1]] = s.Args[q.Value] // the statement's value
@@ -115,7 +115,7 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 // is pure, and given a λ that writes a cell its call is not: unread, it was
 // dropped, and the cell kept its value from before the call.
 func (p *Plan) CallEffect(s *ir.Stmt) bool {
-	if q := p.Tg.Prims[s.Name]; !q.Pure || q.Kind == "stmt" {
+	if q := p.Tg.Prims.At(s.Name); !q.Pure || q.Kind == "stmt" {
 		return true
 	}
 	for _, a := range s.Args {
@@ -177,7 +177,7 @@ func UnlentResult(r string) string { return emit.UnlentResult(r) }
 // it derives from, its arguments without the lent buffer, its results without
 // b′, which is the buffer itself (Alias). Any other call is itself.
 func HostCall(tg *emit.Target, s *ir.Stmt) ir.Stmt {
-	q, ok := tg.Prims[s.Name]
+	q, ok := tg.Prims.Get(s.Name)
 	if !ok || q.LendOf == "" || q.LendArg >= len(s.Args) || len(s.Res) == 0 {
 		return *s
 	}
@@ -218,14 +218,14 @@ func Spellings(tg *emit.Target) map[ir.Op][2]string {
 			if !ok {
 				continue
 			}
-			if form := [2]string{tg.Prims[names[0]].Form, tg.Prims[checked].Form}; form != [2]string{} {
+			if form := [2]string{tg.Prims.At(names[0]).Form, tg.Prims.At(checked).Form}; form != [2]string{} {
 				out[o] = form
 			}
 		}
 		return out
 	}
-	names := make([]string, 0, len(tg.Prims))
-	for n := range tg.Prims {
+	names := make([]string, 0, tg.Prims.Len())
+	for n := range tg.Prims.All() {
 		names = append(names, n)
 	}
 	sort.Strings(names)
@@ -236,7 +236,7 @@ func Spellings(tg *emit.Target) map[ir.Op][2]string {
 	// undeclared result too (JavaScript declares no types at all).
 	for pass := 0; pass < 3; pass++ {
 		for _, n := range names {
-			q := tg.Prims[n]
+			q := tg.Prims.At(n)
 			if q.Form == "" || q.Kind != "expr" || emit.IsCheckedName(n) {
 				continue
 			}
@@ -264,7 +264,7 @@ func Spellings(tg *emit.Target) map[ir.Op][2]string {
 				continue
 			}
 			trap := ""
-			if c, ok := tg.Prims[q.Checked]; ok {
+			if c, ok := tg.Prims.Get(q.Checked); ok {
 				trap = c.Form
 			}
 			out[o] = [2]string{q.Form, trap}
@@ -274,9 +274,9 @@ func Spellings(tg *emit.Target) map[ir.Op][2]string {
 	// declaration the target registered under the language's name, never by a
 	// host operator found by classifying names: JavaScript's `&` is not the and.
 	for o, name := range BitNames {
-		if q, ok := tg.Prims[name]; ok {
+		if q, ok := tg.Prims.Get(name); ok {
 			trap := ""
-			if c, ok := tg.Prims[q.Checked]; ok {
+			if c, ok := tg.Prims.Get(q.Checked); ok {
 				trap = c.Form // `<<`'s, where a target states one (ADR 0088)
 			}
 			// A NAME REALIZED BY A TERM has no form of its own (ADR 0089), but
@@ -300,7 +300,7 @@ func (p *Plan) Form(s *ir.Stmt) [2]string {
 	// whose domain the facts prove, or one a realization's term names. A
 	// trapped operation is its language operation's checked form.
 	if s.Via != "" && s.Mode != ir.MTrap {
-		if q, ok := p.Tg.Prims[s.Via]; ok {
+		if q, ok := p.Tg.Prims.Get(s.Via); ok {
 			return [2]string{q.Form, ""}
 		}
 	}
@@ -874,7 +874,7 @@ func (p *Plan) ExprOf(r *ir.Region, outer func(ir.V) string, sp Speller) (string
 		case s.Op == ir.OLen:
 			e = sp.Len(s.Args[0], arg(s.Args[0]))
 		case s.Op == ir.OCall:
-			q := p.Tg.Prims[s.Name]
+			q := p.Tg.Prims.At(s.Name)
 			if !q.Pure || q.Kind != "expr" || len(q.Results) >= 2 {
 				return "", false
 			}
@@ -1144,7 +1144,7 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 				// lies between the read and its use, so no store can intervene.
 				ok = !isBuf(s.Args[0]) || quiet(i, at)
 			case s.Op == ir.OCall:
-				q := p.Tg.Prims[s.Name]
+				q := p.Tg.Prims.At(s.Name)
 				ok = q.Pure && q.Kind == "expr" && len(q.Results) < 2 && !p.CallEffect(s)
 				if ok && reads(s) && !quiet(i, at) && !PlantReadAtItsConsumer {
 					ok = false

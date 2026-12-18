@@ -12,7 +12,7 @@ import (
 // primsShown is a target's declarations as text, sorted, to compare two loads.
 func primsShown(tg *Target) string {
 	var lines []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		lines = append(lines, fmt.Sprintf("%s %+v", n, p))
 	}
 	sort.Strings(lines)

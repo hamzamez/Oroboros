@@ -97,7 +97,7 @@ func (e *ev) load(s slot) Val {
 
 // one_ is a slot's primitive applied, its value if it has one.
 func (e *ev) one_(name string, as []ir.V) dyn {
-	p, ok := e.tg.Prims[name]
+	p, ok := e.tg.Prims.Get(name)
 	if !ok {
 		e.refuse("%s is no leaf of a callback's state", name)
 	}
@@ -413,7 +413,7 @@ func (e *ev) placeAt(t Exp, en *env) (place, bool) {
 // begin writes a slot's first contents, a C struct's constant fields before them.
 func (e *ev) begin(s slot, v Val) {
 	if core.IsHostSlot(s.name) {
-		if n := core.HostSlotName(s.name, "init"); e.tg.Prims[n].Form != "" {
+		if n := core.HostSlotName(s.name, "init"); e.tg.Prims.At(n).Form != "" {
 			e.one_(n, nil)
 		}
 	}

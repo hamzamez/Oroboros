@@ -23,7 +23,7 @@ import (
 // which hold a loop's exit value exactly: `gos.Exit(status)` with status a loop
 // variable in {0, 1} was refused (examples/os/wc.oro, wc-2026-10-24).
 func (tg *Target) whereBounds() {
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Where == nil || len(p.Names) == 0 {
 			continue
 		}
@@ -89,7 +89,7 @@ func (tg *Target) whereBounds() {
 // range already moved there keeps its range and its `where` (ADR 0084's build:
 // `string_of` of a byte read from a file, examples/pe).
 func (tg *Target) whereUnions() {
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Where == nil || len(p.Names) == 0 {
 			continue
 		}

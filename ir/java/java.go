@@ -812,7 +812,7 @@ func (p *printer) call(s *ir.Stmt) {
 	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
 		s = &h
 	}
-	q, ok := p.tg.Prims[s.Name]
+	q, ok := p.tg.Prims.Get(s.Name)
 	if !ok {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
 		return
@@ -835,7 +835,7 @@ func (p *printer) call(s *ir.Stmt) {
 		// the representation that denotes it as one (ADR 0083): a long boxes as a
 		// Long, which reads it signed, so it is the target's `u64-box`.
 		if i < len(q.Args) && (q.Args[i] == "any" || q.Args[i] == "Any") && p.f.Types[p.pl.Res(a)] == "u64" {
-			if box, ok := p.tg.Prims["u64-box"]; ok {
+			if box, ok := p.tg.Prims.Get("u64-box"); ok {
 				args[i] = emit.Fill(box.Form, args[i])
 			}
 		}

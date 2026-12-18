@@ -188,7 +188,7 @@ func TestAnInstanceIsAFunctionOfItsName(t *testing.T) {
 		t.Fatal(err)
 	}
 	var inst string
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		if strings.Contains(n, "#[") {
 			if inst != "" {
 				t.Fatalf("two instances, %s and %s, where the program applies one declaration once", inst, n)
@@ -203,8 +203,8 @@ func TestAnInstanceIsAFunctionOfItsName(t *testing.T) {
 	if err := fresh.Instances([]string{inst}); err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(tg.Prims[inst], fresh.Prims[inst]) {
-		t.Errorf("the name re-derives another primitive:\n reduced %+v\n named   %+v", tg.Prims[inst], fresh.Prims[inst])
+	if !reflect.DeepEqual(tg.Prims.At(inst), fresh.Prims.At(inst)) {
+		t.Errorf("the name re-derives another primitive:\n reduced %+v\n named   %+v", tg.Prims.At(inst), fresh.Prims.At(inst))
 	}
 	if len(fs) != 1 {
 		t.Fatalf("%d functions, want f's one", len(fs))

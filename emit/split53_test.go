@@ -32,7 +32,7 @@ func TestTheBitOperationsOnTheWholeWordAreTheSplits(t *testing.T) {
 	}
 	forms := map[string]string{}
 	for _, op := range []string{"and", "or", "xor"} {
-		p, ok := tg.Prims["js."+op+"-s53"]
+		p, ok := tg.Prims.Get("js." + op + "-s53")
 		if !ok || strings.Count(p.Form, "%s") != 2 {
 			t.Fatalf("js.%s-s53 is not a two-argument template: %q", op, p.Form)
 		}

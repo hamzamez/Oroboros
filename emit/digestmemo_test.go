@@ -13,7 +13,7 @@ func TestAWrittenDeclarationChangesTheDigest(t *testing.T) {
 	}
 	d0 := tg.LoadedDigest()
 	var name string
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		name = n
 		break
 	}
@@ -21,7 +21,7 @@ func TestAWrittenDeclarationChangesTheDigest(t *testing.T) {
 	if d := tg.LoadedDigest(); d != d0 {
 		t.Errorf("a fresh name changed the digest")
 	}
-	p := tg.Prims[name]
+	p := tg.Prims.At(name)
 	p.Pure = !p.Pure
 	tg.SetPrim(name, p)
 	d1 := tg.LoadedDigest()
@@ -38,7 +38,7 @@ func TestAWrittenDeclarationChangesTheDigest(t *testing.T) {
 		t.Fatal(err)
 	}
 	e0 := tg2.LoadedDigest()
-	q := tg2.Prims[name]
+	q := tg2.Prims.At(name)
 	q.Pure = !q.Pure
 	tg2.SetPrim(name, q)
 	if tg2.LoadedDigest() != e0 {

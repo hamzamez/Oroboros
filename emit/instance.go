@@ -55,7 +55,7 @@ func (tg *Target) IsSet(n string) bool {
 func (tg *Target) oneNamespace() error {
 	var both []string
 	for q := range tg.Types {
-		_, prim := tg.Prims[q]
+		_, prim := tg.Prims.Get(q)
 		def := false
 		for _, f := range tg.Defs[moduleOf(q)] {
 			def = def || (f.Kind == "def" && f.Name == baseOf(q))
@@ -79,7 +79,7 @@ var PlantBoundUnsubstituted bool
 
 // Instantiate makes f's instance at args, registers it, and returns its name.
 func (tg *Target) Instantiate(f string, args []string) (string, error) {
-	p, ok := tg.Prims[f]
+	p, ok := tg.Prims.Get(f)
 	if !ok || len(p.Static) == 0 {
 		return "", fmt.Errorf("%s takes no static parameters, so it is not applied to a set", core.ShowName(spelled(f)))
 	}
@@ -88,7 +88,7 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 			core.ShowName(spelled(f)), len(p.Static), plural(len(p.Static)), staticNames(p.Static), len(args))
 	}
 	name := InstanceName(f, args)
-	if _, have := tg.Prims[name]; have {
+	if _, have := tg.Prims.Get(name); have {
 		return name, nil
 	}
 	sigma := map[string]string{}
@@ -160,7 +160,7 @@ func (tg *Target) Instantiate(f string, args []string) (string, error) {
 // its declaration that the text needs).
 func (tg *Target) Instances(names []string) error {
 	for _, n := range names {
-		if _, have := tg.Prims[n]; have {
+		if _, have := tg.Prims.Get(n); have {
 			continue
 		}
 		if f, args, ok := splitInstance(n); ok {

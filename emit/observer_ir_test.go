@@ -20,7 +20,7 @@ func TestAnObserverIsDerivedFromItsDeclaration(t *testing.T) {
 		"go/strconv.AppendInt":           false, // a consume-and-return over a buffer (G7)
 		"go/encoding/hex.Encode":         false, // a write-borrow
 	} {
-		p, ok := tg.Prims[name]
+		p, ok := tg.Prims.Get(name)
 		if !ok {
 			t.Fatalf("%s is not declared", name)
 		}

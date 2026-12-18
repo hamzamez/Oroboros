@@ -52,7 +52,7 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 	}
 	sigsOf := func(tg *Target, mod string) map[string]string {
 		out := map[string]string{}
-		for name, p := range tg.Prims {
+		for name, p := range tg.Prims.All() {
 			if !strings.HasPrefix(name, mod+".") {
 				continue
 			}
@@ -72,7 +72,7 @@ func TestTheUnprefixedModulesShareOneInterface(t *testing.T) {
 			if f.Term != nil && f.Term.Kind == core.KName {
 				if i := strings.LastIndex(f.Term.Name, "."); i > 0 {
 					if path, ok := alias[f.Term.Name[:i]]; ok {
-						if p, ok := tg.Prims[path+"."+f.Term.Name[i+1:]]; ok {
+						if p, ok := tg.Prims.Get(path + "." + f.Term.Name[i+1:]); ok {
 							sig = sigOf(p)
 						}
 					}

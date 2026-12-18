@@ -6,9 +6,9 @@ import "oroboros/core"
 // p", "result", or "". A declaration with an optional argument is a definition over its raw call (retract.go),
 // whose header is the declaration's, the optional positions marked.
 func (tg *Target) Address(q string) string {
-	p, ok := tg.Prims[q]
+	p, ok := tg.Prims.Get(q)
 	if !ok {
-		p, ok = tg.Prims[RawName(q)]
+		p, ok = tg.Prims.Get(RawName(q))
 	}
 	if !ok {
 		sig := tg.defSig(q)

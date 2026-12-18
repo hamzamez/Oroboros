@@ -208,7 +208,7 @@ func (w *winCtx) loop(s *Stmt, body *Region) {
 }
 
 func (w *winCtx) call(s *Stmt, at loc) {
-	p, ok := w.tg.Prims[s.Name]
+	p, ok := w.tg.Prims.Get(s.Name)
 	if ok && p.Pure {
 		// a pure call keeps nothing; its answer may be a part of what it is given, unless its declaration claims it new,
 		// `ensure r ↦ _`, as the path below reads it for a call that is not pure: bytes.Clone of a window is the program's
@@ -365,7 +365,7 @@ func (w *winCtx) ends(s *Stmt, owners map[V]bool) bool {
 // reads reports that a call given the window m only reads it: it ends nothing, and
 // leaves the table as it was, keeping no part of it.
 func (w *winCtx) reads(s *Stmt, m V, owners map[V]bool) bool {
-	p, ok := w.tg.Prims[s.Name]
+	p, ok := w.tg.Prims.Get(s.Name)
 	if !ok || w.ends(s, owners) {
 		return false
 	}

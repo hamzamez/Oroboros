@@ -110,7 +110,7 @@ func (c *relCtx) modesOf(r *Region, i int) modes {
 
 // callModes are a call's.
 func (c *relCtx) callModes(s *Stmt, m *modes, all func(mode), first func(mode, V), isText func(V) bool) {
-	p := c.tg.Prims[s.Name]
+	p := c.tg.Prims.At(s.Name)
 	if c.objects {
 		c.objectModes(s, m, all, first)
 		return
@@ -235,7 +235,7 @@ func (c *relCtx) objectModes(s *Stmt, m *modes, all func(mode), first func(mode,
 	case (s.Name == "big-fit" || s.Name == "big-fit-signed") && len(s.Args) > 0 && len(s.Res) == 1:
 		all(borrows)
 		first(renames, s.Res[0])
-	case !answers && c.tg.Prims[s.Name].Pure:
+	case !answers && c.tg.Prims.At(s.Name).Pure:
 		all(borrows)
 	}
 }

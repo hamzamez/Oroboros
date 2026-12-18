@@ -200,7 +200,7 @@ func (e *ev) in(v Val, ty, def, param string) Val {
 		}
 	}
 	if def != "" && e.logic == nil {
-		if _, raw := e.tg.Prims[emit.RawName(def)]; !raw || e.sortOf(v) != "table" {
+		if _, raw := e.tg.Prims.Get(emit.RawName(def)); !raw || e.sortOf(v) != "table" {
 			where := core.ShowName(def) + "'s " + core.ShowName(param)
 			if def == core.ClaimDef { // an ascription, `x ∈ S = e`: the claim itself, no definition's parameter
 				where = "the claim ∈ " + core.ShowSet(ty)
@@ -1007,7 +1007,7 @@ func (e *ev) ensured(f Val, given, as, outs, val []Val) {
 	if !ok || e.cur.closed {
 		return
 	}
-	p := e.tg.Prims[g.name]
+	p := e.tg.Prims.At(g.name)
 	if p.Ensures == nil || len(p.Names) < len(as) {
 		return
 	}

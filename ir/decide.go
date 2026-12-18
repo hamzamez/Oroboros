@@ -309,12 +309,12 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 			// a term's operation has no source of its own: its checked form is
 			// the language's operation's (a power's products, pow.go)
 			name := srcName(s)
-			if _, ok := tg.Prims[name]; !ok && s.FromTerm {
+			if _, ok := tg.Prims.Get(name); !ok && s.FromTerm {
 				if ln := opLanguageName(s.Op); ln != "" {
 					name = ln
 				}
 			}
-			if prim, ok := tg.Prims[name]; ok && prim.Checked != "" && !PlantNoCheckedForm {
+			if prim, ok := tg.Prims.Get(name); ok && prim.Checked != "" && !PlantNoCheckedForm {
 				s.Mode = MTrap
 				rep.Trapped++
 				return

@@ -112,7 +112,7 @@ func (s *shape) declNiche(n string) {
 // header) by its raw host call and a definition in its module's library.
 func (tg *Target) retractions() error {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Retract != nil || len(p.OptArgs) > 0 || tg.optionCallback(p) {
 			names = append(names, n)
 		}
@@ -127,7 +127,7 @@ func (tg *Target) retractions() error {
 }
 
 func (tg *Target) retract(q string) error {
-	p := tg.Prims[q]
+	p := tg.Prims.At(q)
 	mod, local := q, q
 	if i := strings.LastIndex(q, "."); i >= 0 {
 		mod, local = q[:i], q[i+1:]
@@ -228,7 +228,7 @@ func (tg *Target) retract(q string) error {
 		if (p.Niche == "-1") != PlantNicheSwapped {
 			test = "llvm.is-all-ones"
 		}
-		t, ok := tg.Prims[test]
+		t, ok := tg.Prims.Get(test)
 		if !ok {
 			return fmt.Errorf("its niche is %s, which this target cannot test: no %s", p.Niche, test)
 		}
@@ -738,16 +738,16 @@ var PlantNicheSwapped bool
 // states no run, is refused. PlantThrowsUnrun leaves the call alone, unrun.
 func (tg *Target) composeThrows() error {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Throws {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		if !strings.HasPrefix(n, "#raw:") {
-			if _, retracted := tg.Prims[RawName(n)]; retracted {
+			if _, retracted := tg.Prims.Get(RawName(n)); retracted {
 				continue // the declaration, defined over its raw call
 			}
 			return fmt.Errorf("%s throws, and its result is no result(B, error): a throwing call's run gives its value or "+

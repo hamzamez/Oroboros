@@ -24,7 +24,7 @@ func TestASlotReadBackHoldsAllItsUses(t *testing.T) {
 			t.Fatal(err)
 		}
 		RegisterProgram(tg, p)
-		return tg.Prims["f~slot1~0~get"].Result
+		return tg.Prims.At("f~slot1~0~get").Result
 	}
 	if got := held(); got != "int 0 1000" {
 		t.Errorf("a slot given 0 and then 1..1000 holds %q", got)

@@ -30,7 +30,7 @@ type KeptCount struct {
 
 // keptNumeral says a call is of a kept definition whose result is a numeral.
 func keptNumeral(tg *emit.Target, name string) bool {
-	p, ok := tg.Prims[name]
+	p, ok := tg.Prims.Get(name)
 	if !ok || !p.Program || strings.HasPrefix(name, natPrefix) {
 		return false
 	}

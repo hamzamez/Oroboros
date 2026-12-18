@@ -70,10 +70,41 @@ the others. Three facts set the work:
 - **Rules made less general**: none. A load's memo rests on the fingerprint: a file rewritten within the clock's grain at the
   same size would be missed, which no test or tool does.
 
+## Then the two designs hamza took ("yes, do both: the overlay and the run memo")
+
+5. **A compile writes above its target, never into it** (`emit/overlay.go`). A compile's signature is the coproduct Σ_T ⊎ Σ_P:
+   the target's operations as loaded, and the program's own, its outlined functions and the instances it makes, under names the
+   load does not hold (a probe of the writes after a load found only those: `ir/progfunc.go`'s program functions and two of
+   `eval/factor.go`'s). So `Target.Prims` is an `Overlay[Prim]`, the load frozen once and shared, a compile's layer above it: a
+   lookup the layer's and then the load's, the left-biased union of two finite functions less what the layer deleted. The type
+   made the Go compiler find every one of the 269 places that read the map; each became `At`, `Get`, `All` or `Len`, rewritten
+   mechanically, and every write already went through `SetPrim` and `DeletePrim`. The other fields are copied two levels deep
+   (each map cloned, its maps cloned and slices clipped; each slice clipped, so an append reallocates), the rest shared. A
+   memoized Go load 20 → 2.9 ms (the fork 1 ms, the files' fingerprint the rest), windows 8 → 2.1, the browser 6 → 1.9.
+6. **A host build is a function of what it reads** (`cmd/build/hostmemo.go`): the work directory's files by their bytes, the
+   command, each tool by its path, size and time of writing (and windows' clang, lld-link and llvm-dlltool as its script finds
+   them), and the variables the toolchain reads. The compiler is none of it, so a program emitted again byte for byte, most of
+   what the book runs and the differential builds from one commit to the next, is read back from the store
+   (`%LocalAppData%\oroboros\builds`, trimmed at 3 GB by last read) and no toolchain runs. A failed build and a directory (javac's
+   classes) are not stored; `ORO_NOCACHE=1` turns it off, as the instance store. Like that store it stays on in the run from
+   scratch: its soundness rests on the key, which the planted fault below shows can fail.
+
+| rule | test | planted fault |
+|---|---|---|
+| no compile writes the load it shares: every field of each load the same after a twentieth of the corpus | `cmd/gen` TestTheLoadMemoChangesNoEmission, `emit` FieldDigests | `PlantOverlayWritesTheLoad` |
+| a declaration read from the overlay is not written through | `emit` TestEveryWriteOfADeclarationTakesAVersion, the scan extended to `Prims.At(n).Args[0] = s` | (planted forms in the scan) |
+| a host build is keyed on what it reads | `cmd/build` TestAHostBuildIsKeyedOnWhatItReads | `PlantHostKeyMainOnly` |
+| a program built again is read back, another built | `cmd/build` TestAProgramBuiltAgainIsReadBack, on Go and windows | |
+
+**Paid and bought, the two**: the emission sweep 2m33s → 1m34s, the compiler step 23¼ → 19m50s, so a plain check about 26 → 21½
+minutes, on a machine in use; the book 6m13s with the store filling from empty, its runs read back from the next check on.
+Emission byte-identical, no count changed. Compile time noted 1.36× the baseline (1.30× in the run before, both while hamza
+used the machine): owed, `check -timing` on a quiet machine, a `gen` now paying the 2–5 ms fingerprint and an overlay's second
+lookup. Lines: `emit/overlay.go` 150, `cmd/build/hostmemo.go` 230, tests 150; 119 files rewritten from map indexing to the
+overlay's methods. Disk: up to 3 GB of artifacts. Rule made less general: none; a host build is reused only where every byte it
+reads is the same.
+
 ## Not built here
 
-- **The copy itself**, 14 of Go's 20 ms, most of it the 2,780 declarations. A compile's signature is Σ_T ⊎ Σ_P, the load's
-  and the program's own: next, the load frozen and shared, each compile writing a layer above it (hamza: "yes, do both").
-- **A host build whose emitted program did not change**: the book's `run` blocks and the differential's cases build and run
-  programs whose text the sweep proves byte-identical from commit to commit. Next: the build memoized on everything it reads.
-- Batching the sweep's compiles into fewer processes, the corpus-wide tests reading the sweep's IR: measured again after the two.
+- Batching the sweep's compiles into fewer processes, now worth about 3 ms of load each; the corpus-wide tests reading the
+  sweep's IR; `TestALoopsIntegersGoRound`'s fixed twenty seeds (131 s), each built and run: measured again by the next checks.

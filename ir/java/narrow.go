@@ -149,7 +149,7 @@ func (p *printer) wideByCut() map[ir.V]bool {
 				pref(s.Res[0], true, w)
 			case s.Op == ir.OCall && hostDecl(p, s):
 				// A HOST'S DECLARATION is the Java type of each argument and of the result: each prefers its own
-				q := p.tg.Prims[s.Name]
+				q := p.tg.Prims.At(s.Name)
 				side := func(v ir.V, ty string) {
 					switch p.jty(ty) {
 					case p.int32:
@@ -242,7 +242,7 @@ func (p *printer) wideByCut() map[ir.V]bool {
 
 // hostDecl says s calls a host declaration of one result or none, each argument a declared parameter.
 func hostDecl(p *printer, s *ir.Stmt) bool {
-	q, ok := p.tg.Prims[s.Name]
+	q, ok := p.tg.Prims.Get(s.Name)
 	return ok && len(s.Sub) == 0 && len(s.Res) <= 1 && len(s.Args) <= len(q.Args)
 }
 

@@ -21,7 +21,7 @@ func TestAnArrayResultIsSlicedByItsSet(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, want := range map[string]int64{"go/crypto/sha256.Sum256": 32, "go/crypto/sha512.Sum512": 64, "go/crypto/md5.Sum": 16, "go/strings.Fields": -1} {
-		q, ok := tg.Prims[name]
+		q, ok := tg.Prims.Get(name)
 		if !ok {
 			t.Fatalf("%s is not declared", name)
 		}

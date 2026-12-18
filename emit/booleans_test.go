@@ -11,7 +11,7 @@ func TestTargetCannotDeclareTheConditional(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p, ok := tg.Prims["if"]; !ok || p.Kind != "cond" {
+	if p, ok := tg.Prims.Get("if"); !ok || p.Kind != "cond" {
 		t.Errorf("every target should be given `if`, got %+v", p)
 	}
 	if !coreNames["if"] {
@@ -31,7 +31,7 @@ func TestTargetCannotDeclareTheConditional(t *testing.T) {
 			t.Fatalf("%s: %v", dir, err)
 		}
 		for _, gone := range []string{"true", "false", "logic.and"} {
-			if _, ok := tg.Prims[gone]; ok {
+			if _, ok := tg.Prims.Get(gone); ok {
 				t.Errorf("%s still declares %s", dir, gone)
 			}
 		}

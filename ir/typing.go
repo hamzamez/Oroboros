@@ -422,7 +422,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					is(s.Res[0], core.NumType)
 				}
 			case OCall:
-				p := tg.Prims[s.Name]
+				p := tg.Prims.At(s.Name)
 				for j, a := range s.Args {
 					// a lending variant's buffer is the λ's, its type the
 					// operand's own: `buffer any` demands nothing (lend.go)
@@ -829,7 +829,7 @@ func buffers(tg *emit.Target, f *Func) []bool {
 						set(s.Res[0], b[s.Args[0]])
 						break
 					}
-					if p := tg.Prims[s.Name]; p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
+					if p := tg.Prims.At(s.Name); p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
 						// b′, the lent buffer's last version, is the buffer
 						// still, in the scope that lent it (lend.go)
 						set(s.Res[0], b[s.Args[p.LendArg]])
@@ -1051,7 +1051,7 @@ func numSorts(tg *emit.Target, f *Func, decl map[V]string) (map[V]bool, map[V]bo
 					if dbl[s.Args[0]] {
 						changed = addD(s.Res[0]) || changed
 					}
-				case s.Op == OCall && len(s.Res) == 1 && double(tg.Prims[s.Name].Result):
+				case s.Op == OCall && len(s.Res) == 1 && double(tg.Prims.At(s.Name).Result):
 					changed = add(s.Res[0]) || changed
 					changed = addD(s.Res[0]) || changed
 				case s.Op == OFreeze:

@@ -33,10 +33,10 @@ func TestLanguageLenDoesNotShadowTheHosts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := tg.Prims["len"]; !ok {
+	if _, ok := tg.Prims.Get("len"); !ok {
 		t.Error("the language's `len` must be injected")
 	}
-	if _, ok := tg.Prims["go.len"]; !ok {
+	if _, ok := tg.Prims.Get("go.len"); !ok {
 		t.Error("go.len must still be reachable")
 	}
 }
@@ -54,7 +54,7 @@ func TestATargetWithNoAllocatorIsTold(t *testing.T) {
 	if _, ok := tg.findAlloc(); !ok {
 		t.Error("windows declares VirtualAlloc and findAlloc must see it")
 	}
-	bare := &Target{Prims: map[string]Prim{}}
+	bare := &Target{Prims: OverlayOf(map[string]Prim{})}
 	if _, ok := bare.findAlloc(); ok {
 		t.Error("a target with no allocator must not appear to have one")
 	}

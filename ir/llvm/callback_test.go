@@ -52,7 +52,7 @@ func TestACallbackIsPrintedFromItsText(t *testing.T) {
 		}
 		tg := c.load(t)
 		ir.RegisterProgram(tg, p)
-		if _, ok := tg.Prims["wp~cb~addr"]; !ok {
+		if _, ok := tg.Prims.Get("wp~cb~addr"); !ok {
 			t.Fatalf("%s: the address primitive is not registered from the text", c.target)
 		}
 		out, err := Func(tg, p.Funcs[0])

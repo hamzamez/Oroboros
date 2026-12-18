@@ -1067,7 +1067,7 @@ func (p *pairs) call(s *Stmt) {
 			return
 		}
 	}
-	q := p.tg.Prims[s.Name]
+	q := p.tg.Prims.At(s.Name)
 	// A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md): where that is a pair,
 	// so is the statement's value, the same digits, and the statement itself
 	// gets a fresh value for the boxed argument it now takes.
@@ -1085,7 +1085,7 @@ func (p *pairs) call(s *Stmt) {
 			continue
 		}
 		if j < len(q.Args) && (q.Args[j] == "any" || q.Args[j] == "Any" || q.Kind == "stmt" && q.Args[j] == "") {
-			box, found := p.tg.Prims["pair-box"]
+			box, found := p.tg.Prims.Get("pair-box")
 			if !found {
 				p.fail("target %s declares no pair-box for a pair at a host's argument", p.tg.Name)
 				return

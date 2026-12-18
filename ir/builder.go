@@ -46,7 +46,7 @@ func (b *Builder) Declare(v V, ty string) {
 
 // Integer is the language's integer operation a primitive applied to n arguments is, where its operands need no typing to tell.
 func (b *Builder) Integer(name string, n int) (o Op, m Mode, via_ string, ok bool) {
-	p, known := b.tg.Prims[name]
+	p, known := b.tg.Prims.Get(name)
 	if !known {
 		return
 	}
@@ -334,7 +334,7 @@ func holdsWide(tg *emit.Target, f *Func) *core.Term {
 				}
 				// A HOST'S PARAMETER IN THE RUNG asks for the rung (ADR 0219 item 5): math/big's Sign(n) widens its word argument
 				// though nothing in the function is held exactly (big.go's widenAtCall). PlantHostBigUnwidened asks nothing.
-				if p, ok := tg.Prims[s.Name]; ok && s.Name != "decimal" && !PlantHostBigUnwidened {
+				if p, ok := tg.Prims.Get(s.Name); ok && s.Name != "decimal" && !PlantHostBigUnwidened {
 					for _, a := range p.Args {
 						if tg.ValueType(a) == core.BigType {
 							out = core.App(core.Name(core.AscribeName), core.Str(core.BigType), core.Int(0))
@@ -344,7 +344,7 @@ func holdsWide(tg *emit.Target, f *Func) *core.Term {
 				// AND A HOST'S RESULT IN IT: the host answers its integer of any size, held in ℤ whatever the program does with it, so
 				// `bi.SetBytes(b) > 0`, where nothing else is past the word, took no rung and its comparison was the word's, of a
 				// value typed `big` (the verifier's W5; golibecdsa-2026-12-12). PlantHostBigResultUnasked asks nothing.
-				if p, ok := tg.Prims[s.Name]; ok && !PlantHostBigResultUnasked {
+				if p, ok := tg.Prims.Get(s.Name); ok && !PlantHostBigResultUnasked {
 					for _, r := range append([]string{p.Result}, p.Results...) {
 						if r != "" && tg.ValueType(r) == core.BigType {
 							out = core.App(core.Name(core.AscribeName), core.Str(core.BigType), core.Int(0))

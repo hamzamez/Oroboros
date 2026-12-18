@@ -38,10 +38,10 @@ func TestBignumDivisionKeepsTheLanguagesConvention(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if f := tg.Prims["big/"].Form; strings.Contains(f, c.badQuo) {
+		if f := tg.Prims.At("big/").Form; strings.Contains(f, c.badQuo) {
 			t.Errorf("%s: big division is Euclidean (%s); the language truncates toward zero", c.dir, f)
 		}
-		if f := tg.Prims["big%"].Form; strings.Contains(f, c.badRem) {
+		if f := tg.Prims.At("big%").Form; strings.Contains(f, c.badRem) {
 			t.Errorf("%s: big remainder is Euclidean (%s); the language takes the dividend's sign", c.dir, f)
 		}
 	}
@@ -54,10 +54,10 @@ func TestJavaScriptBigStringHasNoSuffix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f := tg.Prims["decimal"].Form; !strings.Contains(f, "String(") {
+	if f := tg.Prims.At("decimal").Form; !strings.Contains(f, "String(") {
 		t.Errorf("js decimal is %q; a BigInt rendered any other way carries an `n` suffix", f)
 	}
-	if f := tg.Prims["big="].Form; !strings.Contains(f, "===") {
+	if f := tg.Prims.At("big=").Form; !strings.Contains(f, "===") {
 		t.Errorf("js big= is %q, which compares across representations", f)
 	}
 }

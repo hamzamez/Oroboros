@@ -92,7 +92,7 @@ func wordOpArity(op string) int {
 // BigInteger and JavaScript's BigInt are immutable, a fact about those hosts
 // rather than a gap in their target files.
 func (tg *Target) HasBigDest() bool {
-	_, ok := tg.Prims["big+!"]
+	_, ok := tg.Prims.Get("big+!")
 	return ok
 }
 

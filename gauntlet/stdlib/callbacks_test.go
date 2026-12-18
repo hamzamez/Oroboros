@@ -104,7 +104,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 	var errs []string
 	declared := map[string]bool{}
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		// a lending variant's promises are its operation's, derived from it
 		// (emit/lend.go): its operation is checked in its place
 		if p.LendOf != "" || strings.Contains(n, "#seg") { // derived of an operation
@@ -114,7 +114,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		for _, a := range p.Args {
 			q, ok := strings.CutPrefix(a, emit.CallbackPrefix)
 			if !ok {
@@ -155,7 +155,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 				if strings.TrimPrefix(declaredName(n), "go/") != host {
 					continue
 				}
-				for _, a := range tg.Prims[n].Args {
+				for _, a := range tg.Prims.At(n).Args {
 					if q, ok := strings.CutPrefix(a, emit.CallbackPrefix); ok && tg.Callbacks[q].Ordered {
 						ordered = true
 					}
@@ -324,7 +324,7 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 	declared := map[string]bool{} // decl + "\x00" + marker
 	for _, tg := range tgs {
 		var names []string
-		for n, p := range tg.Prims {
+		for n, p := range tg.Prims.All() {
 			if p.LendOf != "" || strings.Contains(n, "#seg") { // derived of an operation
 				continue // a lending variant: its operation's sentence (emit/lend.go)
 			}
@@ -332,13 +332,13 @@ func checkMarkers(tgs []*emit.Target, rows []evidenceRow, src func(string) (stri
 		}
 		sort.Strings(names)
 		for _, n := range names {
-			for _, m := range overOf(tg.Prims[n]) {
+			for _, m := range overOf(tg.Prims.At(n)) {
 				declared[n+"\x00"+m] = true
 			}
 			if strings.HasPrefix(declaredName(n), "go/") {
 				continue // Go's `ordered` is callbacks-go-markers.txt's
 			}
-			for _, a := range tg.Prims[n].Args {
+			for _, a := range tg.Prims.At(n).Args {
 				q, ok := strings.CutPrefix(a, emit.CallbackPrefix)
 				if !ok {
 					continue

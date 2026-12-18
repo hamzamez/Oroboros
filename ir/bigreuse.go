@@ -215,7 +215,7 @@ func (u *reuse) loop(l *Stmt) {
 				continue
 			}
 			dst, ok := bigDest[s.Name]
-			if _, have := u.tg.Prims[dst]; !ok || !have {
+			if _, have := u.tg.Prims.Get(dst); !ok || !have {
 				continue
 			}
 			at, ok := u.at[s.Res[0]]

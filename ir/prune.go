@@ -124,7 +124,7 @@ func (p *pruner) mark(v V) {
 func (p *pruner) effect(s *Stmt) bool {
 	switch s.Op {
 	case OCall:
-		q, ok := p.tg.Prims[s.Name]
+		q, ok := p.tg.Prims.Get(s.Name)
 		if !ok || !q.Pure {
 			return true
 		}

@@ -165,7 +165,7 @@ func variadicWords(tg *emit.Target, f *ir.Func, pl *plan.Plan) map[ir.V]*ir.Stmt
 	f.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
-			if s.Op != ir.OCall || !tg.Prims[s.Name].Variadic || len(s.Args) == 0 {
+			if s.Op != ir.OCall || !tg.Prims.At(s.Name).Variadic || len(s.Args) == 0 {
 				continue
 			}
 			w := s.Args[len(s.Args)-1]
@@ -195,7 +195,7 @@ func (p *printer) hostTy(t string) string {
 	// computes nothing and still needs math/big (the book's chapter 6, ADR
 	// 0147). The package is the inclusion's, `big-of`, as the target states it.
 	if t == core.BigType || p.tg.ValueType(t) == core.BigType {
-		if q, ok := p.tg.Prims["big-of"]; ok {
+		if q, ok := p.tg.Prims.Get("big-of"); ok {
 			p.importsOf(q)
 		}
 	}
@@ -1006,7 +1006,7 @@ func (p *printer) call(s *ir.Stmt) {
 	if h := plan.HostCall(p.tg, s); h.Name != s.Name {
 		s = &h
 	}
-	q, ok := p.tg.Prims[s.Name]
+	q, ok := p.tg.Prims.Get(s.Name)
 	if !ok {
 		p.fail("%s is not a primitive of target %s", s.Name, p.tg.Name)
 		return
@@ -1388,7 +1388,7 @@ func (p *printer) Len(v ir.V, t string) string {
 var PlantArrayInAnArm bool
 
 func (p *printer) Call(s *ir.Stmt, args []string) string {
-	q := p.tg.Prims[s.Name]
+	q := p.tg.Prims.At(s.Name)
 	if isArrayN(q) && !PlantArrayInAnArm {
 		return "" // received and sliced, in a statement: Go slices no call's result (call)
 	}

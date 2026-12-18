@@ -258,7 +258,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			case OSet, OInsert, ORestrict:
 				union(s.Res[0], s.Args[0]) // a restriction is a view: one representation
 			case OCall:
-				p := tg.Prims[s.Name]
+				p := tg.Prims.At(s.Name)
 				// Δ'S SIDES ARE ONE CLASS (Theorem D): compared position by position, a literal table in read-only data and a
 				// host's []byte took two widths, and slices.Equal of an []int and a []byte did not build (ztable.go's the same)
 				if isTableDiagonal(tg, s) && !PlantDiagonalSidesApart {
@@ -574,10 +574,10 @@ func finalTypes(tg *emit.Target, f *Func) error {
 					continue
 				}
 				for j, v := range s.Res {
-					if s.Op == OCall && j == 0 && tg.Prims[s.Name].LendOf != "" {
+					if s.Op == OCall && j == 0 && tg.Prims.At(s.Name).LendOf != "" {
 						continue // b′: the lent buffer's own class, its stores the λ's
 					}
-					if isTable(v) && !(s.Op == OCall && tg.Prims[s.Name].Kind == "stmt") {
+					if isTable(v) && !(s.Op == OCall && tg.Prims.At(s.Name).Kind == "stmt") {
 						outside(v)
 					}
 				}

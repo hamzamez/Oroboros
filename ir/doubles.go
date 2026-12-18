@@ -67,7 +67,7 @@ func realizationsOf(tg *emit.Target) []realization {
 		return v.([]realization)
 	}
 	var out []realization
-	for name, p := range tg.Prims {
+	for name, p := range tg.Prims.All() {
 		e := p.Ensures
 		if e == nil || e.Kind != core.KApp || len(e.Kids) != 3 || !isNamed(e.Kids[0], "=") || !isNamed(e.Kids[1], "result") {
 			continue

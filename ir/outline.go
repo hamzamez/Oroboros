@@ -112,7 +112,7 @@ func (o *outliner) guard(f *Func, s *Stmt) bool {
 	if s.Op != OCall || len(s.Args) != 2 || len(s.Res) != 1 || f.Types[s.Res[0]] != "bool" {
 		return false
 	}
-	p, ok := o.tg.Prims[s.Name]
+	p, ok := o.tg.Prims.Get(s.Name)
 	return ok && p.Pure && (&verifier{tg: o.tg}).callRel(s.Name) != ""
 }
 

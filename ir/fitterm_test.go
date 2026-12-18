@@ -89,7 +89,7 @@ func TestAFitIsThePartialIdentity(t *testing.T) {
 			{"big-fit", func(x *big.Int, k int64) bool { return x.Sign() >= 0 && x.Cmp(pow(k)) < 0 }},
 			{"big-fit-signed", func(x *big.Int, k int64) bool { return new(big.Int).Abs(x).Cmp(pow(k)) < 0 }},
 		} {
-			def := tg.Prims[c.name].Checked
+			def := tg.Prims.At(c.name).Checked
 			if !tg.IsDefinition(def) {
 				t.Errorf("%s: %s's checked form %q is no term", host, c.name, def)
 				continue
@@ -116,7 +116,7 @@ func TestAFitIsThePartialIdentity(t *testing.T) {
 				}
 			}
 		}
-		inst, err := Instance(tg, tg.Prims["trap-if"].Checked)
+		inst, err := Instance(tg, tg.Prims.At("trap-if").Checked)
 		if err != nil {
 			t.Errorf("%s: trap-if: %v", host, err)
 			continue

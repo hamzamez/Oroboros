@@ -758,7 +758,7 @@ const TwoByOne = "llvm/isa.udiv-2by1"
 // is a word: an ISA's instruction (TwoByOne), or its printer's own (`repr
 // divide host`: Go's bits.Div64, the JVM's Knuth division).
 func HasTwoByOne(tg *emit.Target) bool {
-	_, ok := tg.Prims[TwoByOne]
+	_, ok := tg.Prims.Get(TwoByOne)
 	return ok || tg.DoubleDivide == "host" || tg.DoubleDivide == "emulated"
 }
 

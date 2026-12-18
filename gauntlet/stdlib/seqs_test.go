@@ -206,7 +206,7 @@ func agreeFuncValue(module, name string, h emit.Prim, hres func(string) string) 
 func TestASequenceIsItsApplication(t *testing.T) {
 	manifestSigs()
 	id := realization(goHand)
-	lines, words := goHand.Prims["go/strings.Lines"], goHand.Prims["go/bufio.ScanWords"]
+	lines, words := goHand.Prims.At("go/strings.Lines"), goHand.Prims.At("go/bufio.ScanWords")
 	if err := agreeSeq("go/strings", "Lines", lines, id); err != nil {
 		t.Fatal(err)
 	}

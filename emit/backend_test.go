@@ -144,8 +144,8 @@ func TestSeveralImportsOnlyInAnLLVMTemplate(t *testing.T) {
 		switch {
 		case c.want == "" && err != nil:
 			t.Errorf("%s: %v", c.backend, err)
-		case c.want == "" && strings.Join(tg.Prims["f"].Externs, " ") != "b":
-			t.Errorf("%s: the second name is lost: %+v", c.backend, tg.Prims["f"])
+		case c.want == "" && strings.Join(tg.Prims.At("f").Externs, " ") != "b":
+			t.Errorf("%s: the second name is lost: %+v", c.backend, tg.Prims.At("f"))
 		case c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)):
 			t.Errorf("%s: want a refusal mentioning %q, got %v", c.backend, c.want, err)
 		}

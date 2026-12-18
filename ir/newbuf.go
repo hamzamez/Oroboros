@@ -96,7 +96,7 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 				if s.Op != OCall {
 					continue
 				}
-				p, known := a.tg.Prims[s.Name]
+				p, known := a.tg.Prims.Get(s.Name)
 				if known && p.Pure {
 					continue
 				}

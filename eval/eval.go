@@ -1497,7 +1497,7 @@ func (e *ev) global(n string) Val {
 	if n == core.AnyName {
 		return absent{}
 	}
-	if p, ok := e.tg.Prims[n]; ok {
+	if p, ok := e.tg.Prims.Get(n); ok {
 		if len(p.Args) == 0 && len(p.Static) == 0 && (p.Form != "" || p.CSym != "") && p.Kind != "stmt" {
 			return e.reflect(p, e.b.Call(e.cur.Region, n, p, nil))
 		}
@@ -1551,7 +1551,7 @@ func (e *ev) global(n string) Val {
 		}
 		return set{n}
 	}
-	if _, ok := e.tg.Prims["go."+n]; ok && e.logic != nil {
+	if _, ok := e.tg.Prims.Get("go." + n); ok && e.logic != nil {
 		return glob{"go." + n}
 	}
 	if e.logic != nil && logicName(n) {
@@ -1579,7 +1579,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 	} else {
 		f = e.eval(t.F, en)
 	}
-	if p, ok := e.tg.Prims[g.Name]; named && ok && p.Kind == "table-set" && len(t.Args) == 3 {
+	if p, ok := e.tg.Prims.Get(g.Name); named && ok && p.Kind == "table-set" && len(t.Args) == 3 {
 		if f, as, ok := e.component(t, en); ok {
 			return f, as
 		}
@@ -1611,7 +1611,7 @@ func (e *ev) call(t App, en *env) (Val, []Val) {
 		}()
 	}
 	e.apart(g.Name, as)
-	if p, ok := e.tg.Prims[g.Name]; ok && named && e.logic == nil {
+	if p, ok := e.tg.Prims.Get(g.Name); ok && named && e.logic == nil {
 		e.readApart(g.Name, as)
 		e.shared(g.Name, p, as, t.Args)
 	}
@@ -1764,7 +1764,7 @@ func (e *ev) restricted(name string, as []Val) (string, []Val, bool) {
 
 // callee is what a called name is, a primitive left to its call.
 func (e *ev) callee(n string) Val {
-	if _, ok := e.tg.Prims[n]; ok {
+	if _, ok := e.tg.Prims.Get(n); ok {
 		return glob{n}
 	}
 	return e.global(n)

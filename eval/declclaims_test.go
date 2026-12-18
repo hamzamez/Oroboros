@@ -74,13 +74,13 @@ func declarationClaims(t *testing.T, target string, layers []string) map[string]
 	}
 	p := New(tg, r)
 	var ns []string
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		ns = append(ns, n)
 	}
 	sort.Strings(ns)
 	out := map[string]string{}
 	for _, n := range ns {
-		q := tg.Prims[n]
+		q := tg.Prims.At(n)
 		if q.Spec || (q.Where == nil && q.Ensures == nil) || strings.Contains(n, "#") {
 			continue
 		}

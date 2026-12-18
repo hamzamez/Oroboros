@@ -289,7 +289,7 @@ func (x *prover) keepsLength(s *Stmt) bool {
 	if x.tg == nil || PlantCallKeepsLength {
 		return true
 	}
-	q, ok := x.tg.Prims[s.Name]
+	q, ok := x.tg.Prims.Get(s.Name)
 	return !ok || q.Kind == "stmt" || len(q.InPlace) > 0
 }
 
@@ -546,7 +546,7 @@ func (x *prover) lin(v V) presburger.Lin {
 		case OIndex:
 			return x.read(s.Args[0], x.lin(s.Args[1]))
 		case OCall:
-			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
+			if len(s.Res) == 1 && x.tg.Prims.At(s.Name).Pure {
 				n := "s" + s.Name + "(" + x.names(s.Args) + ")"
 				l := x.variable(n, nil, nil)
 				x.vars[n].v = v
@@ -625,7 +625,7 @@ func (x *prover) valueName(v V) string {
 			return x.cellRead(s)
 		case s.Op.IsCmp() || s.Op == OIndex || s.Op == ONot:
 			return fmt.Sprintf("(%s %s)", s.Op, x.names(s.Args))
-		case s.Op == OCall && len(s.Res) == 1 && x.tg.Prims[s.Name].Pure:
+		case s.Op == OCall && len(s.Res) == 1 && x.tg.Prims.At(s.Name).Pure:
 			return s.Name + "(" + x.names(s.Args) + ")"
 		}
 	}
@@ -643,7 +643,7 @@ func (x *prover) codomain(f string, l presburger.Lin) []*presburger.Formula {
 	if x.tg == nil || PlantSymbolNoCodomain {
 		return nil
 	}
-	p, ok := x.tg.Prims[f]
+	p, ok := x.tg.Prims.Get(f)
 	if !ok || !p.Pure || len(p.Results) > 1 {
 		return nil
 	}
@@ -1282,7 +1282,7 @@ func (x *prover) truth(v V, depth int) *presburger.Formula {
 				}
 				return presburger.Prop("eq(" + x.names(s.Args) + ")")
 			}
-			if len(s.Res) == 1 && x.tg.Prims[s.Name].Pure {
+			if len(s.Res) == 1 && x.tg.Prims.At(s.Name).Pure {
 				if s.Name == "!" || s.Name == "not" {
 					return presburger.Not(x.truth(s.Args[0], depth+1))
 				}

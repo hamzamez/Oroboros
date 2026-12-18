@@ -246,6 +246,22 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	if keep {
 		fmt.Println("source kept in", work)
 	}
+	// AN ARTIFACT BUILT BEFORE IS READ BACK (hostmemo.go): the host build is a function of the work directory, the command, the
+	// toolchain and its environment, and a program emitted again byte for byte is most of what the book and the differential build
+	key, keyed := "", false
+	if tg.Build != "" && !keep {
+		key, keyed = hostKey(tg.Build, work, hostTools(strings.Fields(emit.Fill(tg.Build, out, work))[0], work))
+		if keyed && hostRecall(key, out) {
+			if lp := os.Getenv("ORO_BUILD_LOG"); lp != "" {
+				if f, err := os.OpenFile(lp, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644); err == nil {
+					fmt.Fprintf(f, "%s stored\n", target)
+					f.Close()
+				}
+			}
+			fmt.Printf("wrote %s\n", out)
+			return nil
+		}
+	}
 	if tg.Build != "" {
 		argv := strings.Fields(emit.Fill(tg.Build, out, work))
 		cmd := exec.Command(argv[0], argv[1:]...)
@@ -270,6 +286,9 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	}
 	if err := copyArtifact(true); err != nil {
 		return err
+	}
+	if keyed {
+		hostStore(key, out)
 	}
 	fmt.Printf("wrote %s\n", out)
 	return nil

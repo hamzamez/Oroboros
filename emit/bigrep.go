@@ -186,7 +186,7 @@ func fitBig(tgt *Target, t *core.Term, bits int, signed bool) (*core.Term, error
 	if signed {
 		fit = "big-fit-signed"
 	}
-	if _, ok := tgt.Prims[fit]; !ok {
+	if _, ok := tgt.Prims.Get(fit); !ok {
 		return nil, fmt.Errorf("this program declares a range above the portable "+
 			"window with a FINITE bound, and target %s stores that in its own "+
 			"arbitrary-precision integer but declares no `%s` to enforce the "+

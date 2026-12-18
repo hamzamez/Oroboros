@@ -137,7 +137,7 @@ func realizeOnly(tg *emit.Target, f *Func, only map[string]bool) (int, error) {
 			// THE FIRST REALIZES THE NAME AT ITS OWN SORT ONLY: an operation of N
 			// at F64 that no later realization's domain holds is not the word's
 			// operation, and printing it so would read a double as an integer.
-			if q, ok := tg.Prims[names[0]]; ok && !PlantSortFault && !sortsHold(f, q, s) {
+			if q, ok := tg.Prims.Get(names[0]); ok && !PlantSortFault && !sortsHold(f, q, s) {
 				err = fmt.Errorf("%s on F64: no realization of target %s takes operands of that sort (ADR 0088; llvm.md §3b)",
 					opLanguageName(s.Op), tg.Name)
 				continue
@@ -213,7 +213,7 @@ func realizeSpelled(tg *emit.Target, f *Func) (int, error) {
 			// host operation (`js.+`) is that operation, whose checked form is
 			// the decision's choice where it traps, below
 			if s.Op == OCall && emit.IsBigOp(s.Name) && !PlantCallCheckUnread {
-				if c := tg.Prims[s.Name].Checked; c != "" && tg.IsDefinition(c) {
+				if c := tg.Prims.At(s.Name).Checked; c != "" && tg.IsDefinition(c) {
 					plan[s] = c
 				}
 				continue
@@ -227,7 +227,7 @@ func realizeSpelled(tg *emit.Target, f *Func) (int, error) {
 			if op, ok := names[s.Op]; ok {
 				c = tg.SpelledChecked(op)
 			} else if n, ok := bitName[s.Op]; ok {
-				c = tg.Prims[n].Checked
+				c = tg.Prims.At(n).Checked
 			} else {
 				continue
 			}
@@ -408,7 +408,7 @@ var PlantRealizeUnasked bool
 func narrowest(tg *emit.Target, f *Func, names []string, s *Stmt, fs []fact) string {
 	best, bestW := "", (*big.Int)(nil)
 	for _, n := range names {
-		q, ok := tg.Prims[n]
+		q, ok := tg.Prims.Get(n)
 		if !ok || !sortsHold(f, q, s) {
 			continue
 		}

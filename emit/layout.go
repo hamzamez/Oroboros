@@ -579,13 +579,13 @@ func (tg *Target) optionPrims(rec string) { tg.optionLeafPrims(core.RecordLeafTy
 
 // optionLeafPrims is optionPrims of the leaves alone.
 func (tg *Target) optionLeafPrims(leaves []string) {
-	null, ok1 := tg.Prims["llvm.null"]
-	isNull, ok2 := tg.Prims["llvm.is-null"]
+	null, ok1 := tg.Prims.Get("llvm.null")
+	isNull, ok2 := tg.Prims.Get("llvm.is-null")
 	if !ok1 || !ok2 {
 		return
 	}
 	add := func(p Prim) {
-		if _, have := tg.Prims[p.Name]; !have {
+		if _, have := tg.Prims.Get(p.Name); !have {
 			tg.SetPrim(p.Name, p)
 			tg.Names = append(tg.Names, p.Name)
 		}

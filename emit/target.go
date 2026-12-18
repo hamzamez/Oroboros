@@ -459,7 +459,7 @@ type Target struct {
 	Word core.Word
 
 	Reprs []IntRepr
-	Prims map[string]Prim
+	Prims Overlay[Prim]
 	Names []string // every primitive name, for core.Env
 
 	// Glue is the targets whose fragments this one glues in, found beside it on
@@ -825,12 +825,12 @@ func (tg *Target) finish(wrap func(error) error) error {
 // type, which the target must be able to spell.
 func (tg *Target) cellParams() error {
 	var names []string
-	for n := range tg.Prims {
+	for n := range tg.Prims.All() {
 		names = append(names, n)
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		p.CellList = -1
 		any := false
 		for i, a := range p.Args {
@@ -889,14 +889,14 @@ func (tg *Target) cellParams() error {
 // parameters, under the name a program calls, as variadicForms does.
 func (tg *Target) cellForms() {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if len(p.CellParams) > 0 || p.CellList >= 0 && p.Arity > 0 {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		declared := n
 		if d, ok := DeclaredName(n); ok {
 			declared = d
@@ -981,7 +981,7 @@ func outSets(p Prim) []string {
 // which is no borrow and has no form.
 func (tg *Target) borrowForms() {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		for _, a := range p.Args {
 			if strings.HasPrefix(a, "buffer ") {
 				names = append(names, n)
@@ -991,7 +991,7 @@ func (tg *Target) borrowForms() {
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		var params []int
 		for i, a := range p.Args {
 			if strings.HasPrefix(a, "buffer ") {
@@ -1049,7 +1049,7 @@ func (tg *Target) borrowForms() {
 // such a promise (Theorem D).
 func (tg *Target) callbackForms() {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		for _, a := range p.Args {
 			if strings.HasPrefix(a, CallbackPrefix) {
 				names = append(names, n)
@@ -1059,7 +1059,7 @@ func (tg *Target) callbackForms() {
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		kids := []*core.Term{core.Name("callbacks")}
 		for i, a := range p.Args {
 			if !strings.HasPrefix(a, CallbackPrefix) {
@@ -1097,7 +1097,7 @@ func (tg *Target) callbackForms() {
 // made, not its raw call.
 func (tg *Target) variadicForms() {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Variadic {
 			names = append(names, n)
 		}
@@ -1117,7 +1117,7 @@ func (tg *Target) variadicForms() {
 			tg.Defs = map[string][]core.Form{}
 		}
 		tg.Defs[mod] = append(tg.Defs[mod], core.Form{Kind: "variadic", Name: local,
-			Term: core.Int(int64(len(tg.Prims[n].Args) - 1))})
+			Term: core.Int(int64(len(tg.Prims.At(n).Args) - 1))})
 	}
 }
 
@@ -1301,7 +1301,7 @@ var LibraryWalks atomic.Int64
 // of its package is not read, before it is parsed, and is named where its
 // module is then found unbound (Misplaced).
 func loadProvides(name string, found []libFragment, misplaced []placedAt) (*Target, []string, error) {
-	out := &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{}}
+	out := &Target{Name: name, Types: map[string]string{}, Prims: OverlayOf(map[string]Prim{})}
 	var from []string
 	owner := map[string]int{} // a package's root, the nearest with a fragment of it
 	for _, p := range misplaced {
@@ -1355,9 +1355,9 @@ func loadProvides(name string, found []libFragment, misplaced []placedAt) (*Targ
 		}
 		out.Defs[m] = fs
 	}
-	if len(out.Prims) == 0 && len(out.Defs) == 0 {
+	if out.Prims.Len() == 0 && len(out.Defs) == 0 {
 		if len(out.Misplaced) > 0 {
-			return &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{},
+			return &Target{Name: name, Types: map[string]string{}, Prims: OverlayOf(map[string]Prim{}),
 				Misplaced: out.Misplaced}, nil, nil
 		}
 		return nil, nil, nil
@@ -1526,7 +1526,7 @@ func loadTargetLayers(name string, dirs []string, libDirs ...[]string) (*Target,
 					}
 				}
 			}
-			if len(lib.Prims) == 0 && len(lib.Defs) == 0 {
+			if lib.Prims.Len() == 0 && len(lib.Defs) == 0 {
 				continue
 			}
 			if out == nil {
@@ -1808,7 +1808,7 @@ var eqSpellings = []string{"===", "==", "sete"}
 // may not declare one either.
 func (tg *Target) addCore() {
 	for _, p := range coreStructural {
-		if _, have := tg.Prims[p.Name]; have {
+		if _, have := tg.Prims.Get(p.Name); have {
 			continue
 		}
 		tg.SetPrim(p.Name, p)
@@ -1821,7 +1821,7 @@ func (tg *Target) addCore() {
 	// exactly that: a tag against a literal.
 	//
 	// Its emission is the target's own, found rather than written twice.
-	if _, have := tg.Prims["="]; !have {
+	if _, have := tg.Prims.Get("="); !have {
 		if eq, ok := tg.lookup("=", tg.findEq); ok {
 			eq.Name = "="
 			eq.Args = []string{"int", "int"}
@@ -1840,7 +1840,7 @@ func (tg *Target) addCore() {
 	// A target that has no string type declares none, and a program using it
 	// there is refused by name — the same answer JavaScript gives for the
 	// `checked` primitive it does not declare.
-	if _, have := tg.Prims["string-of"]; !have {
+	if _, have := tg.Prims.Get("string-of"); !have {
 		if c, ok := tg.lookup("string-of", func() (Prim, bool) { return tg.findBySpelling("string-of", 1) }); ok {
 			c.Name = "string-of"
 			c.Args = []string{"int"}
@@ -1850,7 +1850,7 @@ func (tg *Target) addCore() {
 			tg.Names = append(tg.Names, "string-of")
 		}
 	}
-	if _, have := tg.Prims["nulfree"]; !have {
+	if _, have := tg.Prims.Get("nulfree"); !have {
 		if c, ok := tg.lookup("nulfree", func() (Prim, bool) { return tg.findBySpelling("nulfree", 1) }); ok {
 			c.Name = "nulfree"
 			c.Args = []string{"string"}
@@ -1860,7 +1860,7 @@ func (tg *Target) addCore() {
 			tg.Names = append(tg.Names, "nulfree")
 		}
 	}
-	if _, have := tg.Prims["utf8-valid"]; !have {
+	if _, have := tg.Prims.Get("utf8-valid"); !have {
 		if c, ok := tg.lookup("utf8-valid", func() (Prim, bool) { return tg.findBySpelling("utf8-valid", 1) }); ok {
 			c.Name = "utf8-valid"
 			c.Result = "bool"
@@ -1869,7 +1869,7 @@ func (tg *Target) addCore() {
 			tg.Names = append(tg.Names, "utf8-valid")
 		}
 	}
-	if _, have := tg.Prims["utf8-decode"]; !have {
+	if _, have := tg.Prims.Get("utf8-decode"); !have {
 		if c, ok := tg.lookup("utf8-decode", func() (Prim, bool) { return tg.findBySpelling("utf8-decode", 1) }); ok {
 			c.Name = "utf8-decode"
 			c.Result = "string"
@@ -1879,7 +1879,7 @@ func (tg *Target) addCore() {
 		}
 	}
 	// e, the decode's inverse: total on Σ*, its image V its `ensure`
-	if _, have := tg.Prims["utf8-encode"]; !have {
+	if _, have := tg.Prims.Get("utf8-encode"); !have {
 		if c, ok := tg.lookup("utf8-encode", func() (Prim, bool) { return tg.findBySpelling("utf8-encode", 1) }); ok {
 			c.Name = "utf8-encode"
 			c.Args = []string{"string"}
@@ -1888,7 +1888,7 @@ func (tg *Target) addCore() {
 			tg.Names = append(tg.Names, "utf8-encode")
 		}
 	}
-	if _, have := tg.Prims["ascii"]; !have {
+	if _, have := tg.Prims.Get("ascii"); !have {
 		if c, ok := tg.lookup("ascii", func() (Prim, bool) { return tg.findBySpelling("ascii", 3) }); ok {
 			c.Name = "ascii"
 			c.Result = "string"
@@ -1897,7 +1897,7 @@ func (tg *Target) addCore() {
 			tg.Names = append(tg.Names, "ascii")
 		}
 	}
-	if _, have := tg.Prims["concat"]; !have {
+	if _, have := tg.Prims.Get("concat"); !have {
 		if c, ok := tg.lookup("concat", func() (Prim, bool) { return tg.findBySpelling("concat", 2) }); ok {
 			c.Name = "concat"
 			c.Args = []string{"string", "string"}
@@ -1924,7 +1924,7 @@ func (tg *Target) addCore() {
 	// division, and the `checked` variant ADR 0019 selects all come from the
 	// target's own declaration.
 	for _, op := range langOps {
-		if _, have := tg.Prims[op.name]; have {
+		if _, have := tg.Prims.Get(op.name); have {
 			continue
 		}
 		n := op.arity
@@ -1968,7 +1968,7 @@ func (tg *Target) addCore() {
 	// way the bignum's are: a target that realizes U says how its host computes
 	// on it, and nothing here learns that Go spells the conversion `uint64(x)`.
 	for _, op := range wordOps {
-		if _, have := tg.Prims[op]; have {
+		if _, have := tg.Prims.Get(op); have {
 			continue
 		}
 		if p, ok := tg.lookup(op, func() (Prim, bool) { return tg.findBySpelling(op, wordOpArity(op)) }); ok {
@@ -1981,7 +1981,7 @@ func (tg *Target) addCore() {
 	// expands into. Found by spelling like everything above, so each target
 	// says how its host ends a process: panic, throw, ExitProcess. Impure, so
 	// it is never moved, duplicated or dropped (ADR 0010).
-	if _, have := tg.Prims["abandon"]; !have {
+	if _, have := tg.Prims.Get("abandon"); !have {
 		if p, ok := tg.lookup("abandon", func() (Prim, bool) {
 			for _, p := range tg.spelled("abandon") {
 				if len(p.Args) == 1 {
@@ -1996,7 +1996,7 @@ func (tg *Target) addCore() {
 		}
 	}
 	for _, op := range bigOps {
-		if _, have := tg.Prims[op.name]; have {
+		if _, have := tg.Prims.Get(op.name); have {
 			continue
 		}
 		if p, ok := tg.lookup(op.name, func() (Prim, bool) { return tg.findBySpelling(op.name, op.arity) }); ok {
@@ -2149,7 +2149,7 @@ func (tg *Target) spelled(want string) []Prim {
 		p    Prim
 	}
 	var cs []cand
-	for name, p := range tg.Prims {
+	for name, p := range tg.Prims.All() {
 		seg := name
 		if i := strings.LastIndex(seg, "."); i >= 0 {
 			seg = seg[i+1:]
@@ -2184,7 +2184,7 @@ func (tg *Target) findBySpelling(want string, arity int) (Prim, bool) {
 
 // HasBig reports whether this target declares arbitrary-precision integers.
 func (tg *Target) HasBig() bool {
-	_, ok := tg.Prims["big+"]
+	_, ok := tg.Prims.Get("big+")
 	return ok
 }
 
@@ -2263,7 +2263,7 @@ const PowerName = "^"
 // read as any declaration is so its `where` is the program's obligation, with
 // no template: the IR realizes it (ir/pow.go).
 func (tg *Target) declareLanguagePower() error {
-	if _, have := tg.Prims[PowerName]; have {
+	if _, have := tg.Prims.Get(PowerName); have {
 		return fmt.Errorf("a target declares `^`, the language's power (ADR 0185): a target may not declare a language construct")
 	}
 	terms, err := core.ReadTargetSource("fn `^`(x ∈ Int, n ∈ Int) (Int) pure where n >= 0 { host expr \"pow\" }", "<the language>", tg.Name)
@@ -2281,7 +2281,7 @@ func (tg *Target) declareLanguagePower() error {
 			}
 		}
 	}
-	p, ok := tg.Prims[PowerName]
+	p, ok := tg.Prims.Get(PowerName)
 	if !ok {
 		return fmt.Errorf("the language's `^` was not declared")
 	}
@@ -2416,7 +2416,7 @@ func (tg *Target) Realizes(n string) bool {
 	if PlantRealizationCaptures || core.LanguageSignature[n] || strings.HasPrefix(n, "#") {
 		return false
 	}
-	if _, ok := tg.Prims[n]; !ok && !core.CompilerOps[n] {
+	if _, ok := tg.Prims.Get(n); !ok && !core.CompilerOps[n] {
 		return false
 	}
 	_, err := tg.ResolveBackend()
@@ -2895,8 +2895,8 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	// rather than a coincidence, and saying so has caught real ones. Between
 	// layers the nearer wins, which is what makes a project able to replace a
 	// built-in binding.
-	for n, p := range o.Prims {
-		if _, dup := tg.Prims[n]; dup {
+	for n, p := range o.Prims.All() {
+		if _, dup := tg.Prims.Get(n); dup {
 			if how == glue {
 				return fmt.Errorf("%s: %s is declared twice in this target", from, n)
 			}
@@ -3014,15 +3014,15 @@ var PlantCStringFault bool
 // type, and each C string's parameter `where nulfree(p)`, since its bytes are
 // C's string only on ν's kernel (ADR 0091).
 func (tg *Target) cPrototypes() error {
-	names := make([]string, 0, len(tg.Prims))
-	for n, q := range tg.Prims {
+	names := make([]string, 0, tg.Prims.Len())
+	for n, q := range tg.Prims.All() {
 		if q.CSym != "" {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		q := tg.Prims[n]
+		q := tg.Prims.At(n)
 		if b, err := tg.ResolveBackend(); err != nil || b != "llvm" {
 			return fmt.Errorf("%s: `host … call` is a C function, which only an LLVM target calls", core.ShowName(n))
 		}
@@ -3494,7 +3494,7 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 }
 
 func newTarget(name string) *Target {
-	return &Target{Name: name, Types: map[string]string{}, Prims: map[string]Prim{}}
+	return &Target{Name: name, Types: map[string]string{}, Prims: OverlayOf(map[string]Prim{})}
 }
 
 // parseRepr reads a representation choice (theories.md §5.5–§5.9). It declares
@@ -3872,7 +3872,7 @@ func (tg *Target) declareDef(f *core.Term, def *core.DefDecl, modPath, file stri
 			p.Checked = modPath + "." + p.Checked
 		}
 	}
-	if _, dup := tg.Prims[p.Name]; dup {
+	if _, dup := tg.Prims.Get(p.Name); dup {
 		return fmt.Errorf("%s: %s is declared twice", file, p.Name)
 	}
 	tg.SetPrim(p.Name, p)
@@ -5068,14 +5068,14 @@ func sortedSet(m map[string]bool) []string {
 func (tg *Target) checkKept() error {
 	b, _ := tg.ResolveBackend()
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if len(p.Kept) > 0 {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		for i := range p.Kept {
 			if i < len(p.Args) && core.IsCell(p.Args[i]) {
 				// a struct it keeps the address of (core/keptstruct.go)
@@ -5421,7 +5421,7 @@ func (tg *Target) reprBytes(lo, hi int64) int {
 // spelling, `>>`, `shr` or `sar` and `&` or `and` in whichever module came first.
 func (tg *Target) ShiftNames() (shr, and string, ok bool) {
 	for _, n := range tg.ShiftBy {
-		if _, have := tg.Prims[n]; !have {
+		if _, have := tg.Prims.Get(n); !have {
 			return "", "", false
 		}
 	}
@@ -5446,13 +5446,13 @@ func (tg *Target) checkExterns() error {
 	if err != nil || b == "llvm" {
 		return nil
 	}
-	names := make([]string, 0, len(tg.Prims))
-	for n := range tg.Prims {
+	names := make([]string, 0, tg.Prims.Len())
+	for n := range tg.Prims.All() {
 		names = append(names, n)
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		if p := tg.Prims[n]; len(p.Externs) > 0 {
+		if p := tg.Prims.At(n); len(p.Externs) > 0 {
 			return fmt.Errorf("%s: `import` names %d things; on backend %s a template names one "+
 				"package, and only an assembly template calls several externs", n, 1+len(p.Externs), b)
 		}
@@ -5525,7 +5525,7 @@ func (tg *Target) stated(name string) (Prim, bool) {
 	if !ok {
 		return Prim{}, false
 	}
-	p, ok := tg.Prims[names[0]]
+	p, ok := tg.Prims.Get(names[0])
 	if !ok {
 		if !tg.IsDefinition(names[0]) {
 			return Prim{}, false
@@ -5572,7 +5572,7 @@ func (tg *Target) DecimalAtU() string {
 		return ""
 	}
 	for _, n := range names[1:] {
-		if q, ok := tg.Prims[n]; ok && len(q.Args) == 1 && tg.ValueType(q.Args[0]) == core.U64Type {
+		if q, ok := tg.Prims.Get(n); ok && len(q.Args) == 1 && tg.ValueType(q.Args[0]) == core.U64Type {
 			return n
 		}
 		if sig := tg.defSig(n); sig != nil && len(sig.Params) == 1 && tg.ValueType(sig.Params[0].Type) == core.U64Type {
@@ -5595,7 +5595,7 @@ func (tg *Target) IsBottom(name string) bool {
 	if PlantBottomFault {
 		return false
 	}
-	p, ok := tg.Prims[name]
+	p, ok := tg.Prims.Get(name)
 	return ok && p.Result == core.EmptyType
 }
 
@@ -5676,7 +5676,7 @@ func (tg *Target) checkRealized() error {
 		known[op.name] = true
 	}
 	for _, n := range tg.ShiftBy {
-		if _, ok := tg.Prims[n]; !ok && tg.ShiftWidth > 0 {
+		if _, ok := tg.Prims.Get(n); !ok && tg.ShiftWidth > 0 {
 			return fmt.Errorf("`repr shift %d`: the target declares no %s", tg.ShiftWidth, core.ShowName(n))
 		}
 	}
@@ -5696,7 +5696,7 @@ func (tg *Target) checkRealized() error {
 		// THE RESIDUE'S REALIZATION IS ONE OF THE TARGET'S WIDTH (ADR 0226): a host operation whose result's set is the signed
 		// window of W bits, the representatives π_W answers
 		if w := tg.Wrapping(op); w != "" {
-			q, ok := tg.Prims[w]
+			q, ok := tg.Prims.Get(w)
 			if !ok {
 				return fmt.Errorf("`realize %s`: the target declares no %s", op, w)
 			}
@@ -5707,7 +5707,7 @@ func (tg *Target) checkRealized() error {
 			}
 		}
 		for i, n := range names {
-			if _, ok := tg.Prims[n]; ok {
+			if _, ok := tg.Prims.Get(n); ok {
 				continue
 			}
 			// A TERM MAY BE THE FIRST REALIZATION OR THE CHECKED ONE (ADR 0089);
@@ -6072,14 +6072,14 @@ func (tg *Target) memberOfFamily(n string, q Prim, args []CArg) error {
 	}
 	var base *Prim
 	names := make([]string, 0)
-	for m, b := range tg.Prims {
+	for m, b := range tg.Prims.All() {
 		if b.CSym == q.CSym && b.cargTerm == nil && !strings.HasSuffix(m, "#seg") {
 			names = append(names, m)
 		}
 	}
 	sort.Strings(names)
 	if len(names) > 0 {
-		b := tg.Prims[names[0]]
+		b := tg.Prims.At(names[0])
 		base = &b
 	}
 	if base == nil || PlantFamilyUntyped {
@@ -6164,7 +6164,7 @@ func (tg *Target) HostDiagonal(ty string) (name string, stated, host bool) {
 		return "", false, true
 	}
 	name = ty[:i] + ".eq-" + strings.ReplaceAll(ty[i+1:], "_", "-")
-	if p, ok := tg.Prims[name]; ok && len(p.Args) == 2 {
+	if p, ok := tg.Prims.Get(name); ok && len(p.Args) == 2 {
 		return name, true, true
 	}
 	return "", false, true
@@ -6183,7 +6183,7 @@ var PlantKindNoOption bool
 // claim. The language's `=` stays ℤ's; the lowering calls this one where both
 // operands are of one kind.
 func (tg *Target) handleEqualities() {
-	eq, ok := tg.Prims["llvm.eq"]
+	eq, ok := tg.Prims.Get("llvm.eq")
 	if !ok {
 		return
 	}
@@ -6341,8 +6341,8 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 		e.Sets[n] = true
 	}
 	for _, n := range tg.Names {
-		e.Prim[n], e.Pure[n] = true, tg.Prims[n].Pure
-		if k := len(tg.Prims[n].Static); k > 0 {
+		e.Prim[n], e.Pure[n] = true, tg.Prims.At(n).Pure
+		if k := len(tg.Prims.At(n).Static); k > 0 {
 			e.Static[n] = k
 		}
 	}
@@ -6360,7 +6360,7 @@ func (tg *Target) EnvResolved(r *core.Resolved) (*core.Env, error) {
 func (tg *Target) envStructs(e *core.Env) {
 	// AN `_In_` STRUCT PARAMETER (llvm.md §6b): its argument, a record, is
 	// written into a fresh reference at the call, and nothing is read back.
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		for _, i := range p.InStructs {
 			if k, rec, ok := tg.CStruct(core.CellElem(p.Args[i])); ok {
 				if e.InStructs == nil {

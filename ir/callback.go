@@ -264,7 +264,7 @@ func KeptFns(tg *emit.Target, f *Func) map[V]bool {
 			if s.Op != OCall {
 				continue
 			}
-			for j := range tg.Prims[s.Name].Kept {
+			for j := range tg.Prims.At(s.Name).Kept {
 				if j < len(s.Args) {
 					out[s.Args[j]] = true
 				}
@@ -282,7 +282,7 @@ func firstEffect(tg *emit.Target, r *Region) (string, bool) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
 			if s.Op == OCall {
-				if p, ok := tg.Prims[s.Name]; ok && !p.Pure {
+				if p, ok := tg.Prims.Get(s.Name); ok && !p.Pure {
 					name = s.Name
 					return true
 				}

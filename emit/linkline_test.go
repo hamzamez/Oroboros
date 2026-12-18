@@ -110,7 +110,7 @@ fn f(a ∈ Int) (Int) { host expr "call F" import "F" lib "user32" }`)
 	if got := strings.Join(tg.Link, " "); got != "kernel32 ucrt vcruntime" {
 		t.Fatalf("link = %q", got)
 	}
-	if p := tg.Prims["f"]; p.Lib != "user32" || p.Import != "F" {
+	if p := tg.Prims.At("f"); p.Lib != "user32" || p.Import != "F" {
 		t.Fatalf("prim f: lib %q import %q", p.Lib, p.Import)
 	}
 	if _, err := parse(`fn f(a ∈ Int) (Int) { host expr "call F" lib user32 }`); err == nil {

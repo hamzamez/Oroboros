@@ -59,14 +59,14 @@ func HostName(q string) string { return "#host:" + strings.ReplaceAll(q, ".", ":
 // raw call is the one derived from, its components the host's values.
 func (tg *Target) hostPrims() error {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if len(p.InPlace) > 0 {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		for _, ip := range p.InPlace {
 			if ip.Arg >= len(p.Args) || !strings.HasPrefix(p.Args[ip.Arg], "buffer ") {
 				return fmt.Errorf("%s: an in-place result is argument %d, which is no buffer", n, ip.Arg+1)

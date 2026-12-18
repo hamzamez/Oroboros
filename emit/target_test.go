@@ -18,10 +18,10 @@ func TestLoadTargets(t *testing.T) {
 		if tg.Name != name {
 			t.Errorf("%s: name is %q", name, tg.Name)
 		}
-		if len(tg.Prims) == 0 {
+		if tg.Prims.Len() == 0 {
 			t.Errorf("%s: no primitives", name)
 		}
-		t.Logf("%-5s %2d primitives, %d types", name, len(tg.Prims), len(tg.Types))
+		t.Logf("%-5s %2d primitives, %d types", name, tg.Prims.Len(), len(tg.Types))
 	}
 }
 
@@ -39,7 +39,7 @@ func TestHostFunctionIsDeclaredNotCompiledIn(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		p, ok := tg.Prims[c.name]
+		p, ok := tg.Prims.Get(c.name)
 		if !ok {
 			t.Errorf("%s does not declare %s", c.dir, c.name)
 			continue
@@ -65,7 +65,7 @@ func TestTargetDirectoryMerges(t *testing.T) {
 	}
 	for _, n := range []string{"go.+", "go.%", "go.&^", "go.len", "go.delete",
 		"go/fmt.Println", "go/fmt.Sprintf", "loop", "if", "let"} {
-		if _, ok := tg.Prims[n]; !ok {
+		if _, ok := tg.Prims.Get(n); !ok {
 			t.Errorf("merged target is missing %s", n)
 		}
 	}
@@ -75,7 +75,7 @@ func TestTargetDirectoryMerges(t *testing.T) {
 		t.Error("the header's build command was lost in the merge")
 	}
 	// fold-range is deliberately absent: `loop` subsumes it (ADR 0015).
-	if _, ok := tg.Prims["fold-range"]; ok {
+	if _, ok := tg.Prims.Get("fold-range"); ok {
 		t.Error("the native target should not declare fold-range")
 	}
 }
@@ -97,12 +97,12 @@ func TestNativeTargetsAreThreeStructural(t *testing.T) {
 			continue
 		}
 		for _, n := range append(c.names, "let", "if", "loop") {
-			if _, ok := tg.Prims[n]; !ok {
+			if _, ok := tg.Prims.Get(n); !ok {
 				t.Errorf("%s is missing %s", c.dir, n)
 			}
 		}
 		for _, gone := range []string{"fold-range", "fold-range2", "make-vec"} {
-			if _, ok := tg.Prims[gone]; ok {
+			if _, ok := tg.Prims.Get(gone); ok {
 				t.Errorf("%s should not declare %s", c.dir, gone)
 			}
 		}
@@ -134,7 +134,7 @@ func TestEveryTargetHasTheLanguagesConstructs(t *testing.T) {
 		for _, want := range []struct{ n, k string }{
 			{"if", "cond"}, {"let", "let"}, {"loop", "iterate"},
 		} {
-			p, ok := tg.Prims[want.n]
+			p, ok := tg.Prims.Get(want.n)
 			if !ok {
 				t.Errorf("%s: %s is not available", name, want.n)
 			} else if p.Kind != want.k {

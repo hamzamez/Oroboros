@@ -67,8 +67,8 @@ func compareStated(t *testing.T, target string, least int, apart map[string]bool
 	sort.Strings(names)
 	compared := 0
 	for _, n := range names {
-		a, ok := stated.Prims[n]
-		b, found := searched.Prims[n]
+		a, ok := stated.Prims.Get(n)
+		b, found := searched.Prims.Get(n)
 		if !ok || !found || n == "!=" { // ≠ is derived, the search's alone by opAlias (ADR 0224)
 			continue
 		}

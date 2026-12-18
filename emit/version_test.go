@@ -38,6 +38,10 @@ func directPrimWrites(t *testing.T, name, src string) []string {
 			return through(x.X)
 		case *ast.ParenExpr:
 			return through(x.X)
+		case *ast.CallExpr: // a declaration read from the overlay (overlay.go), tg.Prims.At(n): its slices are the load's
+			if s, ok := x.Fun.(*ast.SelectorExpr); ok {
+				return prims(s.X) || through(s.X)
+			}
 		}
 		return false
 	}
@@ -59,6 +63,9 @@ func directPrimWrites(t *testing.T, name, src string) []string {
 		case *ast.CallExpr:
 			if f, ok := x.Fun.(*ast.Ident); ok && (f.Name == "delete" || f.Name == "clear") && len(x.Args) > 0 && prims(x.Args[0]) {
 				add(x)
+			}
+			if f, ok := x.Fun.(*ast.SelectorExpr); ok && (f.Sel.Name == "set" || f.Sel.Name == "del") && prims(f.X) {
+				add(x) // the overlay's own writers, SetPrim's and DeletePrim's alone
 			}
 		}
 		return true
@@ -96,7 +103,8 @@ func TestEveryWriteOfADeclarationTakesAVersion(t *testing.T) {
 		t.Errorf("%d files read: the walk does not reach the compiler's source", read)
 	}
 	for _, w := range []string{"tg.Prims[n] = p", "delete(tg.Prims, n)", "tg.Prims[n].Args[0] = s",
-		"a, tg.Prims[n] = 1, p", "m := tg.Prims", "tg.Prims = nil"} {
+		"a, tg.Prims[n] = 1, p", "m := tg.Prims", "tg.Prims = nil", "tg.Prims.At(n).Args[0] = s", "tg.Prims.set(n, p)",
+		"tg.Prims.Get(n).Externs[1] = s"} {
 		if len(directPrimWrites(t, "planted.go", "package p\nfunc f() { "+w+" }\n")) == 0 {
 			t.Errorf("the planted write %s is not found, so the check cannot fail on it", w)
 		}

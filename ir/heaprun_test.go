@@ -317,7 +317,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 	// given is read there, alive or a fault, a cell it writes keeps a value of its set (as it was), and the result is 1 where the
 	// set holds it (most calls' success), else its low end, a handle not null. A program that prints runs to its end
 	// (ownership-research §4 step 2's host calls; hostcalls-2026-12-17).
-	if p, ok := in.tg.Prims[s.Name]; ok && p.CSym != "" && !hostCallsUnmodelled {
+	if p, ok := in.tg.Prims.Get(s.Name); ok && p.CSym != "" && !hostCallsUnmodelled {
 		for k := range s.Args {
 			if x := a(k); x.tab || x.at != nil {
 				h.read(x, "the host's "+p.CSym)
@@ -359,7 +359,7 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 	}
 	// a coercion is the identity on the representation by its form, whatever ownership reads of it (PlantStringEscapes reads
 	// one as an escape, and the run must still go on)
-	if q := in.tg.Prims[s.Name]; identityCoercion(q) || len(s.Args) == 1 && strings.TrimSpace(q.Form) == "getelementptr i8, %1, i64 0" {
+	if q := in.tg.Prims.At(s.Name); identityCoercion(q) || len(s.Args) == 1 && strings.TrimSpace(q.Form) == "getelementptr i8, %1, i64 0" {
 		return one(a(0))
 	}
 	if !strings.HasPrefix(s.Name, natPrefix) {

@@ -41,7 +41,7 @@ func TestEveryPortableNameRunsOnEveryHost(t *testing.T) {
 	// definition over each host's cell os/host (oskinds-2026-10-06), so its
 	// names are what lib/os.oro marks `pub` (ADR 0078); `io` is still a cell per host.
 	var sigma []string
-	for name := range tg.Prims {
+	for name := range tg.Prims.All() {
 		if strings.HasPrefix(name, "io.") {
 			sigma = append(sigma, name)
 		}

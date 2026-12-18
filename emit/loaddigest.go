@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"hash"
+	"io"
 	"reflect"
 	"sort"
 	"sync/atomic"
@@ -46,6 +48,14 @@ func (tg *Target) sealLoad() {
 	for i := 0; i < t.NumField(); i++ {
 		f := t.Field(i)
 		if !f.IsExported() {
+			continue
+		}
+		if f.Name == "Prims" { // an overlay (overlay.go), read by its names
+			ks := map[string]bool{}
+			for n := range tg.Prims.All() {
+				ks[n] = true
+			}
+			d.keys[f.Name] = ks
 			continue
 		}
 		switch fv := v.Field(i); fv.Kind() {
@@ -118,6 +128,30 @@ func (tg *Target) dropDigest(n string) {
 
 func (tg *Target) loadedDigest() string {
 	h := sha256.New()
+	tg.digestFields(func(name string) io.Writer {
+		fmt.Fprintf(h, "\x00%s:", name)
+		return h
+	}, PlantDigestWholeTarget)
+	return hex.EncodeToString(h.Sum(nil))
+}
+
+// FieldDigests is each exported field's hash, every key and element of it, a compile's additions included: what a test compares
+// to see that a compile wrote no field of a load it shares (cmd/gen's TestTheLoadMemoChangesNoEmission).
+func (tg *Target) FieldDigests() map[string]string {
+	hs := map[string]hash.Hash{}
+	tg.digestFields(func(name string) io.Writer {
+		hs[name] = sha256.New()
+		return hs[name]
+	}, true)
+	out := map[string]string{}
+	for n, h := range hs {
+		out[n] = hex.EncodeToString(h.Sum(nil))
+	}
+	return out
+}
+
+// digestFields writes each exported field's canonical form to the writer field gives for it; whole writes a compile's additions too.
+func (tg *Target) digestFields(field func(name string) io.Writer, whole bool) {
 	v := reflect.ValueOf(tg).Elem()
 	t := v.Type()
 	for i := 0; i < t.NumField(); i++ {
@@ -125,15 +159,30 @@ func (tg *Target) loadedDigest() string {
 		if !f.IsExported() || digestExcluded[f.Name] {
 			continue
 		}
-		fmt.Fprintf(h, "\x00%s:", f.Name)
+		h := field(f.Name)
 		fv := v.Field(i)
+		if f.Name == "Prims" { // an overlay (overlay.go): its names in order, each declaration canonical
+			var names []string
+			for n := range tg.Prims.All() {
+				if whole || tg.dom == nil || tg.dom.keys["Prims"][n] {
+					names = append(names, n)
+				}
+			}
+			sort.Strings(names)
+			for _, n := range names {
+				fmt.Fprintf(h, "%q=", n)
+				canon(h, reflect.ValueOf(tg.Prims.At(n)), 0)
+				h.Write([]byte{1})
+			}
+			continue
+		}
 		switch fv.Kind() {
 		case reflect.Map:
 			keys := fv.MapKeys()
 			sort.Slice(keys, func(a, b int) bool { return fmt.Sprint(keys[a].Interface()) < fmt.Sprint(keys[b].Interface()) })
 			for _, k := range keys {
 				ks := fmt.Sprint(k.Interface())
-				if !tg.dom.keys[f.Name][ks] && !PlantDigestWholeTarget {
+				if !whole && !tg.dom.keys[f.Name][ks] {
 					continue // a key a compile added: a fresh name, which T₀'s terms cannot reach
 				}
 				fmt.Fprintf(h, "%q=", ks)
@@ -142,7 +191,7 @@ func (tg *Target) loadedDigest() string {
 			}
 		case reflect.Slice:
 			n := fv.Len()
-			if l, ok := tg.dom.lens[f.Name]; ok && l < n && !PlantDigestWholeTarget {
+			if l, ok := tg.dom.lens[f.Name]; ok && l < n && !whole {
 				n = l
 			}
 			for j := 0; j < n; j++ {
@@ -153,7 +202,6 @@ func (tg *Target) loadedDigest() string {
 			canon(h, fv, 0)
 		}
 	}
-	return hex.EncodeToString(h.Sum(nil))
 }
 
 var termType = reflect.TypeOf((*core.Term)(nil))

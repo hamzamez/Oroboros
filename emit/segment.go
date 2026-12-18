@@ -343,14 +343,14 @@ var PlantNoHostSegment bool
 // a value for one, and by the declaration's own `segment` call where it has not.
 func (tg *Target) hostSegmentVariants() {
 	var names []string
-	for n, q := range tg.Prims {
+	for n, q := range tg.Prims.All() {
 		if q.CSym == "" && moduleOf(n) != "" && len(tg.segmentsOf(q)) > 0 && !q.Variadic && !strings.Contains(n, "#") {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		q := tg.Prims[n]
+		q := tg.Prims.At(n)
 		for _, i := range tg.segmentsOf(q) {
 			if PlantNoHostSegment || i >= len(q.Names) || q.Names[i] == "" || q.Kept[i] ||
 				!tg.segmentable(q.Args[i]) && !(q.SegForm != "" && q.SegAt == i) {
@@ -434,15 +434,15 @@ func (tg *Target) addSegment(n string, v Prim, suffix string, same bool, index .
 // segmentVariants derives, for each C declaration, its variants: at one table
 // parameter, at two, and at two of one buffer where one of them is written.
 func (tg *Target) segmentVariants() {
-	names := make([]string, 0, len(tg.Prims))
-	for n, q := range tg.Prims {
+	names := make([]string, 0, tg.Prims.Len())
+	for n, q := range tg.Prims.All() {
 		if q.CSym != "" && !strings.Contains(n, "#") {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		q := tg.Prims[n]
+		q := tg.Prims.At(n)
 		is := tg.restrictable(q)
 		if len(is) == 0 || PlantNoSegmentVariant {
 			continue
@@ -496,14 +496,14 @@ func (tg *Target) segmentVariants() {
 // sup(basetsd.SIZE_T)` is one declaration on both triples.
 func (tg *Target) foldSetEnds() {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if mentionsSetEnd(p.Where) || mentionsSetEnd(p.Ensures) {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		p.Where, p.Ensures = tg.setEnds(moduleOf(n), p.Where), tg.setEnds(moduleOf(n), p.Ensures)
 		tg.SetPrim(n, p)
 	}
@@ -557,7 +557,7 @@ func (tg *Target) setEnds(mod string, t *core.Term) *core.Term {
 // nothing. Read after the prototypes, which take the type off it.
 func (tg *Target) dropWholeTops() {
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.CSym != "" && p.Where != nil {
 			names = append(names, n)
 		}
@@ -565,7 +565,7 @@ func (tg *Target) dropWholeTops() {
 	sort.Strings(names)
 	top := big.NewInt(tg.Word.Hi)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		var kept *core.Term
 		changed := false
 		for _, c := range conjuncts(p.Where) {

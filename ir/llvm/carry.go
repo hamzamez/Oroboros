@@ -59,8 +59,8 @@ var bigB1 = new(big.Int).SetUint64(1<<64 - 1)
 // adders finds f's full adders: the top statement's result → its adder, and
 // marks each inner + or − it absorbs, which is not printed.
 func (p *printer) adders() {
-	_, okA := p.tg.Prims[addCarry]
-	_, okS := p.tg.Prims[subBorrow]
+	_, okA := p.tg.Prims.Get(addCarry)
+	_, okS := p.tg.Prims.Get(subBorrow)
 	if !okA && !okS || len(p.dbl) == 0 {
 		return
 	}
@@ -205,7 +205,7 @@ func (p *printer) adderStmt(s *ir.Stmt) bool {
 			if a.sub {
 				name = subBorrow
 			}
-			q := p.tg.Prims[name]
+			q := p.tg.Prims.At(name)
 			p.imports(q)
 			// THE ADDER'S OWN VALUES are the absorbed sums' operands, not only
 			// this statement's, so each is read at the word here (ADR 0127)

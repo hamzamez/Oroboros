@@ -138,7 +138,7 @@ func TestACCallIsDerivedFromItsPrototype(t *testing.T) {
 		t.Helper()
 		tg := loadTarget(t)
 		tg.Triple = triple
-		q := tg.Prims["windows/errhandlingapi.GetLastError"]
+		q := tg.Prims.At("windows/errhandlingapi.GetLastError")
 		// A copy of GetLastError with an int's argument and result, to see the
 		// signed maps, under a name no file declares.
 		q.Name, q.CSym = "windows/errhandlingapi.MulDivProbe", "MulDivProbe"

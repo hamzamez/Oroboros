@@ -76,7 +76,7 @@ func TestGoNeverFusesTwoRoundings(t *testing.T) {
 		t.Fatalf("dot's product is not rounded by a conversion, so Go may fuse it:\n%s", dot)
 	}
 	mutateTarget = func(tg *emit.Target) {
-		p := tg.Prims["go.fmul"]
+		p := tg.Prims.At("go.fmul")
 		p.Form = plantOnce(t, p.Form, "float64(", "(")
 		tg.SetPrim("go.fmul", p)
 	}

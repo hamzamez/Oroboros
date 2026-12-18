@@ -31,7 +31,7 @@ module m {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p := tg.Prims["m.f"]
+	p := tg.Prims.At("m.f")
 	if len(p.Args) != 1 || p.Args[0] != "m.T" || len(p.Results) != 2 || p.Results[0] != "m.T" || p.Results[1] != "error" {
 		t.Errorf("m.f is %v -> %v; want (m.T) -> (m.T error): a root name stays bare", p.Args, p.Results)
 	}
@@ -48,7 +48,7 @@ module m {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if q := one.Prims["m.f"]; len(q.Args) != 1 || q.Args[0] != "m.T" {
+	if q := one.Prims.At("m.f"); len(q.Args) != 1 || q.Args[0] != "m.T" {
 		t.Errorf("LoadTarget left m.f taking %v; want m.T", q.Args)
 	}
 }
@@ -74,7 +74,7 @@ module m/T {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if p := tg.Prims["m/T.g"]; len(p.Args) != 1 || p.Args[0] != "m.T" {
+		if p := tg.Prims.At("m/T.g"); len(p.Args) != 1 || p.Args[0] != "m.T" {
 			t.Errorf("m/T.g takes %v; want m.T, found in the enclosing module\n%s", p.Args, body)
 		}
 	}
@@ -94,7 +94,7 @@ func TestResolutionSeesTheWholeTarget(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p := tg.Prims["m.f"]; len(p.Args) != 1 || p.Args[0] != "m.T" {
+	if p := tg.Prims.At("m.f"); len(p.Args) != 1 || p.Args[0] != "m.T" {
 		t.Errorf("m.f takes %v; want m.T, declared in another file of the module", p.Args)
 	}
 }
@@ -111,7 +111,7 @@ func TestAConstantResolvesThroughAnEnclosingModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if p := tg.Prims["m/k.f"]; len(p.Args) != 1 || p.Args[0] != "int 0 99" {
+	if p := tg.Prims.At("m/k.f"); len(p.Args) != 1 || p.Args[0] != "int 0 99" {
 		t.Errorf("m/k.f takes %v; want (int 0 99), Max found in m", p.Args)
 	}
 }
@@ -150,10 +150,10 @@ module m {
 	if err != nil {
 		t.Fatalf("m.T and m/k.T are two symbols, and each use names one: %v", err)
 	}
-	if p := tg.Prims["m/k.f"]; len(p.Args) != 1 || p.Args[0] != "m/k.T" {
+	if p := tg.Prims.At("m/k.f"); len(p.Args) != 1 || p.Args[0] != "m/k.T" {
 		t.Errorf("m/k.f takes %v; want m/k.T, as written", p.Args)
 	}
-	if p := tg.Prims["m/j.g"]; len(p.Args) != 1 || p.Args[0] != "m.T" {
+	if p := tg.Prims.At("m/j.g"); len(p.Args) != 1 || p.Args[0] != "m.T" {
 		t.Errorf("m/j.g takes %v; want m.T, the one scope on its chain that gives T", p.Args)
 	}
 	if _, err := loadNames(t, map[string]string{"m": `module a {

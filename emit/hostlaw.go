@@ -41,14 +41,14 @@ var PlantHostLawUnread bool
 func (tg *Target) readLaws() {
 	tg.laws = hostLaws{inverse: map[string]string{}, encodes: map[string]bool{}, claims: map[string]bool{}}
 	var names []string
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Ensures != nil && p.Pure && len(p.Args) == 1 {
 			names = append(names, n)
 		}
 	}
 	sort.Strings(names)
 	for _, n := range names {
-		p := tg.Prims[n]
+		p := tg.Prims.At(n)
 		if len(p.Names) != 1 || p.Names[0] == "" {
 			continue
 		}
@@ -74,7 +74,7 @@ func (tg *Target) readLaws() {
 			tg.SetPrim(n, p)
 		}
 	}
-	for n, p := range tg.Prims {
+	for n, p := range tg.Prims.All() {
 		if p.Where != nil && tg.mentionsLaw(moduleOf(spelled(n)), p.Where) {
 			tg.laws.claims[n] = true
 		}
@@ -145,16 +145,16 @@ func isApp(t *core.Term, op string, n int) bool {
 // enclosing module's (ADR 0025), or itself where it is qualified.
 func (tg *Target) hostFn(mod, n string) (string, bool) {
 	if strings.Contains(n, ".") {
-		_, ok := tg.Prims[n]
+		_, ok := tg.Prims.Get(n)
 		return n, ok
 	}
 	for m := mod; ; {
-		if _, ok := tg.Prims[qualify(m, n)]; ok {
+		if _, ok := tg.Prims.Get(qualify(m, n)); ok {
 			return qualify(m, n), true
 		}
 		i := strings.LastIndex(m, "/")
 		if i < 0 {
-			_, ok := tg.Prims[n]
+			_, ok := tg.Prims.Get(n)
 			return n, ok
 		}
 		m = m[:i]

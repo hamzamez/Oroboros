@@ -8071,7 +8071,7 @@ entry:
   store i1 true, ptr %.s968
   br label %.join967
 .else966:
-  %v1200 = icmp sge i64 %v1140, %v1193
+  %v1200 = icmp samesign sge i64 %v1140, %v1193
   store i1 %v1200, ptr %.s968
   br label %.join967
 .join967:
@@ -9117,7 +9117,7 @@ entry:
   store i1 true, ptr %.s1529
   br label %.join1528
 .else1527:
-  %v1891 = icmp sge i64 %v1831, %v1884
+  %v1891 = icmp samesign sge i64 %v1831, %v1884
   store i1 %v1891, ptr %.s1529
   br label %.join1528
 .join1528:
@@ -20641,7 +20641,7 @@ entry:
   store i1 true, ptr %.s1244
   br label %.join1243
 .else1242:
-  %v1558 = icmp sge i64 %v1498, %v1551
+  %v1558 = icmp samesign sge i64 %v1498, %v1551
   store i1 %v1558, ptr %.s1244
   br label %.join1243
 .join1243:

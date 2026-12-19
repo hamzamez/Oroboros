@@ -469,8 +469,8 @@ It is worth knowing what this proof does *not* say. It is about what the search 
 says nothing about whether it answers. Write `again(m, hi)` for `again(m + 1, hi)` in the other
 arm: every statement in the invariant still holds, so the search would never answer falsely,
 and on a part of two elements it would go round forever. Chapter 13's count of loops is where
-that half is kept, and for this search the count says *not proven*: the part between shrinks
-from both ends, which the termination check does not follow.
+that half is kept, and it tells the two apart: every loop is proven to end with this search, and one
+is not with `again(m, hi)`.
 
 Until December 2026 this program needed two crutches. The midpoint had to be carried as a third
 loop variable, and the first arm had to test five things the invariant already ruled out,
@@ -1033,7 +1033,6 @@ this book has walked into.
 |---|---|---|
 | `row * width + col >= 0` | a product of two unknowns is not linear | chapter 14 |
 | `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | chapter 10 |
-| `hi - lo` shrinks from both ends | termination looks for one variable moving | chapter 13, §19.4 |
 | each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below, and chapter 20 |
 
 One product is not on the list, and it shows how a wall is taken down:

@@ -55,7 +55,7 @@
 == examples/big/pair.oro java emitted 1b54136dcbeb546ba81e78e6975ceb3a2ce977a8b428c89946e53a56ae4f16b3
    note: gen-pair: 2 operation(s) in arbitrary precision
    note: gen-pair: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/big/pair.oro windows emitted 707b8e4eeb798bb0eb9bd66467c9b593b9404d12b75f813a3f61fa7780ce1323
+== examples/big/pair.oro windows emitted 0d3349b8e47dca88a2f5f4c4ec7a33f3920a8bf212c4c61311795f8d8719c1db
    note: gen-pair: 4 operation(s) in arbitrary precision
    note: gen-pair: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/big/partitions.oro go emitted eb974779ef5f5374b38f0f554d95b7ee7f6a964e156f13e67048b31298dc0eb9
@@ -70,7 +70,7 @@
    note: gen-main: 4 operation(s) past every word and the double word, held exactly: s + p[n - a]; s + p[n - a] + two; s - p[n - a]; s - p[n - a] - two
    note: gen-main: 4 operation(s) in arbitrary precision
    note: gen-main: 10 of 10 integer operations bounded; 3 of 3 loop(s) proven terminating
-== examples/big/partitions.oro windows emitted 1f6b76e0fa992f899f16ba56c652c8f8b0e4aaa801953f1ec2dca8196fea3dda
+== examples/big/partitions.oro windows emitted fafa7abc1c984657ac79462c1b9fa9b33d7c1fd9ddd9be8863cf0ae93ece0c64
    note: gen-main: 4 operation(s) past every word and the double word, held exactly: s + p[n - a]; s + p[n - a] + two; s - p[n - a]; s - p[n - a] - two
    note: gen-main: 7 operation(s) in arbitrary precision
    note: gen-main: 18 of 18 integer operations bounded; 6 of 6 loop(s) proven terminating
@@ -86,7 +86,7 @@
    note: gen-main: 15 operation(s) past every word and the double word, held exactly: 3 * q; 3 * q + r; (3 * q + r) / t; (3 * q + r) / t * t; 4 * q; 4 * q + r; 4 * q + r - t; 10 * q; r - (3 * q + r) / t * t; 10 * (r - (3 * q + r) / t * t); q * k; 2 * q; 2 * q + r; (2 * q + r) * (2 * k + 1); t * (2 * k + 1)
    note: gen-main: 16 operation(s) in arbitrary precision
    note: gen-main: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/big/pidigits.oro windows emitted eb22ebd7ebda9bd2856bc8d7df329f783c5ffde3d897cab1a0517f18e3aedde4
+== examples/big/pidigits.oro windows emitted 55473f533b922c11262fd997dc76168bb21acc26d73c5229b01c34b2871cd8dd
    note: gen-main: 15 operation(s) past every word and the double word, held exactly: 3 * q; 3 * q + r; (3 * q + r) / t; (3 * q + r) / t * t; 4 * q; 4 * q + r; 4 * q + r - t; 10 * q; r - (3 * q + r) / t * t; 10 * (r - (3 * q + r) / t * t); q * k; 2 * q; 2 * q + r; (2 * q + r) * (2 * k + 1); t * (2 * k + 1)
    note: gen-main: 17 operation(s) in arbitrary precision
    note: gen-main: 49 operation(s) or conversion(s) in the unsigned word
@@ -109,7 +109,7 @@
    note: gen-main: 179 operation(s) past every word and the double word, held exactly: mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; x - 1; x & (x - 1); c + 1
    note: gen-run: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/big/popcount.oro windows emitted 60ba2dc0809870551675fef48a626d1be74965554d562dc917fec8a417e81d25
+== examples/big/popcount.oro windows emitted 5aab2277e50bc3e03b69fd31ea486747b9712047c970a29103b2d00f87d2d8b5
    note: gen-run: 7 operation(s) past every word and the double word, held exactly: 1 << n; 1 << n - 1; x - 1; x & (x - 1); p * 3; x - 1; x & (x - 1)
    note: gen-run: 14 operation(s) in arbitrary precision
    note: gen-run: 15 operation(s) or conversion(s) in the unsigned word
@@ -127,7 +127,7 @@
 == examples/big/power.oro java emitted da093455e52adaf9b8c4392b1187a66149e22afa90635bde7f8682d93e507cf1
    note: gen-power: 3 operation(s) in arbitrary precision
    note: gen-power: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-== examples/big/power.oro windows emitted f3d3eb3a40a02c24c680aaf1ca3fa3956544ba045f71d6f4dfef9c49ca925889
+== examples/big/power.oro windows emitted 63e1974eee6a2396841e702993d8f98d0cfb14adfa35366c741323fb573d43c7
    note: gen-power: 5 operation(s) in arbitrary precision
    note: gen-power: 9 of 9 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/big/render.oro go emitted c3d4edc5e679d3c63ce5ceccc1072969cdeafb047958c454939df09ccbca8147
@@ -159,7 +159,7 @@
    note: gen-main: 8 operation(s) past every word and the double word, held exactly: mul; add; mul; add; mul; add; mul; add
    note: gen-run: 1 of 1 integer operations bounded; 1 of 3 loop(s) proven terminating
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/big/stein.oro windows emitted 47ea6b3924da7745e17715983462f60bfe1f3282c91d49205127a60c868319c3
+== examples/big/stein.oro windows emitted 4b1af9e1d3f25c2b462bdcf8862eddf1bc1530997a3fde50f2caf3dc8157d23c
    note: gen-run: 28 operation(s) in arbitrary precision
    note: gen-run: 151 operation(s) or conversion(s) in the unsigned word
    note: gen-main: 36 operation(s) past every word and the double word, held exactly: a + b; a + b; a0 | b0; 0 - (a0 | b0); (a0 | b0) & (0 - (a0 | b0)); y >> 1; y >> 1; (a0 | b0) & (0 - (a0 | b0)) * a; a - b; y >> 1; b - a; y >> 1; a + b; a + b; a0 | b0; 0 - (a0 | b0); (a0 | b0) & (0 - (a0 | b0)); y >> 1; y >> 1; (a0 | b0) & (0 - (a0 | b0)) * a; a - b; y >> 1; b - a; y >> 1; a + b; a + b; a0 | b0; 0 - (a0 | b0); (a0 | b0) & (0 - (a0 | b0)); y >> 1; y >> 1; (a0 | b0) & (0 - (a0 | b0)) * a; a - b; y >> 1; b - a; y >> 1
@@ -721,7 +721,7 @@
    note: gen-value: 2 operation(s) in arbitrary precision
    note: gen-value: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/logic/horner.oro windows emitted 61cda7f3fc9ada3a839fda380802f9b67618aba2f087dd36d02feba28f1ac5ce
+== examples/logic/horner.oro windows emitted bed93f77d9171bff83a4ef82c25759d09b0750233210ed0c2b83cc95e762ed6d
    note: gen-value: 2 operation(s) past every word and the double word, held exactly: r * x; r * x + t[i - 1]
    note: gen-value: 5 operation(s) in arbitrary precision
    note: gen-value: 9 of 9 integer operations bounded; 2 of 2 loop(s) proven terminating
@@ -732,16 +732,16 @@
 == examples/logic/leap.oro windows emitted 7859d0733f306ac5f8c4681ee4726b7e9ff65bd691078c0ca1427797b998c1a8
    note: gen-main: 1 of 1 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/logic/lookup.oro go emitted 2abb57698ee3adce94613dfb7e27a2fbe1b8fba7f7c54bc7afd506c41b79216d
-   note: gen-rank: 18 of 18 integer operations bounded; 4 of 5 loop(s) proven terminating
+   note: gen-rank: 18 of 18 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/logic/lookup.oro browser emitted df1f973438e53d67cffe9956b3504ab71add2ec8ab9dd50ea44fcd15992fd9cc
-   note: gen-rank: 18 of 18 integer operations bounded; 4 of 5 loop(s) proven terminating
+   note: gen-rank: 18 of 18 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/logic/lookup.oro java emitted b09aa6eb1125510f184ce9710fea01d45fce16cf7d63aa9877dc3baad557f5d2
-   note: gen-rank: 18 of 18 integer operations bounded; 4 of 5 loop(s) proven terminating
+   note: gen-rank: 18 of 18 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/logic/lookup.oro windows emitted fef08ebec04a36e575959d64c4a3feb444855c29e3490da8a3e279fde271a72e
-   note: gen-rank: 18 of 18 integer operations bounded; 4 of 5 loop(s) proven terminating
+   note: gen-rank: 18 of 18 integer operations bounded; 5 of 5 loop(s) proven terminating
    note: gen-main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/logic/maximum.oro go emitted 1182ca668eeba63c52ceb9a997e70dff11e3bd987da8e7370ab4036c23e32423
    note: gen-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -823,7 +823,7 @@
    note: gen-main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
    note: gen-main: 2 operation(s) in arbitrary precision
    note: gen-main: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
-== examples/map/catalan.oro windows emitted 7c7ff114a4eb251cbc5df0e514168ea21ca93d2654ab8b10c9852b80d01c2670
+== examples/map/catalan.oro windows emitted f34239cbca4570d4fd38f917e10020c3880457376856382923fe59c016ff2589
    note: gen-main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
    note: gen-main: 5 operation(s) in arbitrary precision
    note: gen-main: 12 of 12 integer operations bounded; 17 of 17 loop(s) proven terminating
@@ -1465,7 +1465,7 @@
    note: gen-main: 4 operation(s) past every word and the double word, held exactly: c[j] + c[j - 1]; c[j] + c[j - 1]; s + t[i]; ways[j] + ways[j - c]
    note: gen-main: 4 operation(s) in arbitrary precision
    note: gen-main: 7 of 7 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/table/pascal.oro windows emitted e9edfee5533cd0dda205a11401fd1da815dca6cc248ad34f8555f8e9d3b7359b
+== examples/table/pascal.oro windows emitted a7066065f60e914a6a731017e332aaef29d25ad5c0a85a29b65bffa350371e0b
    note: gen-main: 4 operation(s) past every word and the double word, held exactly: c[j] + c[j - 1]; c[j] + c[j - 1]; s + t[i]; ways[j] + ways[j - c]
    note: gen-main: 11 operation(s) in arbitrary precision
    note: gen-main: 17 of 17 integer operations bounded; 12 of 12 loop(s) proven terminating
@@ -1813,7 +1813,7 @@
 == gauntlet/differential/cases/big-stein.oro java emitted e08171ddcb69b3ceef1452c7c54fc78179a3f851e0fd8d9e4a5b834abc17957f
    note: gen-calc: 70 operation(s) in arbitrary precision
    note: gen-calc: 1 of 1 integer operations bounded; 1 of 3 loop(s) proven terminating
-== gauntlet/differential/cases/big-stein.oro windows emitted 5d02d89085a9b855911deb8a16f22259d0673ea1d5a69e5389aeac29f57975e1
+== gauntlet/differential/cases/big-stein.oro windows emitted 5f906bf8a1076ea05e0767bae99ef15270fbecdb8a5b7d788b92d24be433ad5b
    note: gen-calc: 196 operation(s) in arbitrary precision
    note: gen-calc: 1057 operation(s) or conversion(s) in the unsigned word
    note: gen-calc: 109 of 109 integer operations bounded; 4 of 6 loop(s) proven terminating
@@ -1997,7 +1997,7 @@
    note: gen-run: 10 operation(s) past every word and the double word, held exactly: mul; add; n * `1267650600228229401496703205376`; n * `1267650600228229401496703205376` + n; 0 - (n * `1267650600228229401496703205376` + n); m / 10; m / 10; (n * `1267650600228229401496703205376` + n) * 1; 0 - n; a / 1
    note: gen-run: 16 operation(s) in arbitrary precision
    note: gen-run: 18 of 18 integer operations bounded; 1 of 1 loop(s) proven terminating
-== gauntlet/differential/cases/int-decimal.oro windows emitted ad4445c164d0e19b1e17d90a9845c19e411cae75b9174b0bdeaab23897c7160c
+== gauntlet/differential/cases/int-decimal.oro windows emitted 0757eceb1dcc26b9ec922841faebc39e0e8e4bb104e04ab5aa1e2508ac6c6569
    note: gen-run: 10 operation(s) past every word and the double word, held exactly: mul; add; n * `1267650600228229401496703205376`; n * `1267650600228229401496703205376` + n; 0 - (n * `1267650600228229401496703205376` + n); m / 10; m / 10; (n * `1267650600228229401496703205376` + n) * p; 0 - n; a / p
    note: gen-run: 21 operation(s) in arbitrary precision
    note: gen-run: 120 operation(s) or conversion(s) in the unsigned word
@@ -2119,7 +2119,7 @@
    note: gen-run: 2 operation(s) past every word and the double word, held exactly: (`…` * 2 + 1) * (`…` * 2 + 1); (`…` * 2 + 1) * (`…` * 2 + 1) / 3
    note: gen-run: 11 operation(s) in arbitrary precision
    note: gen-run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/mod64.oro windows emitted 1ab6fd59a08e4ff981b06579fa63c9d5319f0a3cff23560371d19ca6d46c3c21
+== gauntlet/differential/cases/mod64.oro windows emitted 0ab4cd121d7c81d334a0de9e42aaaa0fcbe1856487462ee53726e3c931c04b2b
    note: gen-run: 2 operation(s) past every word and the double word, held exactly: (`…` * 2 + 1) * (`…` * 2 + 1); (`…` * 2 + 1) * (`…` * 2 + 1) / 3
    note: gen-run: 16 operation(s) in arbitrary precision
    note: gen-run: 54 operation(s) or conversion(s) in the unsigned word
@@ -2444,7 +2444,7 @@
 == gauntlet/differential/cases/wide-seed.oro java refused
    gen: gen-run: a loop's initial value is [11400714819323198485, 11400714819323198485], which is outside target java's signed word [-9223372036854775808, 9223372036854775807] and inside [0, 18446744073709551615], so it is held in the UNSIGNED word, not an `Int` (ADR 0026, ADR 0033).
      The two realizations agree only modulo 2^64: +, − and · convert freely where the result is proven in one of them, and nothing else does. Prove the value back inside the signed word (narrow it, or divide it down), or declare the destination 0..2^64-1.
-== gauntlet/differential/cases/wide-seed.oro windows emitted f494bda80af1ca4b1e09190eba075473e14ab00c2c525253284ecc07c41da413
+== gauntlet/differential/cases/wide-seed.oro windows emitted 9d56212fac7041b43d0d35643eb9eb6bbec18cef585870fa9dee7d26e71f9244
    note: gen-run: 21 operation(s) past every word and the double word, held exactly: s * `15750249268501108917`; mul; add; mul; add; s * `15750249268501108917` mod `3402823669209...; mul; add; mul; add; t * `47026247687942121848144207491837523525`; mul; add; mul; add; t * `47026247687942121848144207491837523525` ...; mul; add; mul; add; (t * `47026247687942121848144207491837523525`...
    note: gen-run: 15 operation(s) in arbitrary precision
    note: gen-run: 6 operation(s) or conversion(s) in the unsigned word
@@ -2542,7 +2542,7 @@
    note: gen-add: 11 of 11 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-mulw: 11 of 11 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-divw: 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
-== lib/num/u128.oro windows emitted 3c6527c1160da341af4a5735e9f3ce130cb92bcc6ec37526034f8ffdb486d651
+== lib/num/u128.oro windows emitted 0bca93a0b2780d08370087a7cfd5896d94597d94d61267f539c393af61097312
    note: gen-add: 10 operation(s) or conversion(s) in the unsigned word
    note: gen-mulw: 12 operation(s) or conversion(s) in the unsigned word
    note: gen-divw: 2 operation(s) or conversion(s) in the unsigned word

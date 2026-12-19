@@ -1283,15 +1283,19 @@ terminating**. (The two operations in arbitrary precision are `t[m] < x` and `t[
 Int` is any integer, so each compares a word with a `*big.Int`. Give `x` the elements' set and
 they are machine comparisons.)
 The loop does stop: the measure is `hi - lo`, which at least halves each trip. Both `again`s
-shrink it, one by raising `lo` past `m` and one by lowering `hi` to `m`. The compiler's
-termination check looks for one variable going one way, and here two variables close in from
-both sides. Chapter 13 said to read that count and look again at any loop it does not vouch
+shrink it, one by raising `lo` past `m` and one by lowering `hi` to `m`. Of the plain form above,
+the one with the middle bound once, the compiler finds that by itself and says *1 of 1*: where
+`lo < hi`, the middle `lo + (hi - lo) / 2` is below `hi`. In this form the middle was computed a trip
+earlier and is carried as `m`, and what says it is below `hi` is one part of a guard with four,
+which the termination check does not read. So the form that hands the compiler one fact hides
+another from it. Chapter 13 said to read that count and look again at any loop it does not vouch
 for. This is such a loop, and the argument in this paragraph is the looking.
 
 Binary search is famous for being easy to describe and hard to get right. A study in the
 1980s found that most professional programmers, given hours, wrote it with a bug. The usual
 ones are an access one past the end and a loop that never ends. The first of those cannot
-happen here. The second is still yours to check.
+happen here. The second shows in the count: write `again(m, hi)` for `again(m + 1, hi)` in the plain
+form, the classic mistake, and the count no longer says that every loop is proven.
 
 ---
 

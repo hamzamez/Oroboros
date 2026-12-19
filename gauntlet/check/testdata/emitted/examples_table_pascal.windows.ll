@@ -10648,7 +10648,7 @@ entry:
   store i1 true, ptr %.s1244
   br label %.join1243
 .else1242:
-  %v1558 = icmp sge i64 %v1498, %v1551
+  %v1558 = icmp samesign sge i64 %v1498, %v1551
   store i1 %v1558, ptr %.s1244
   br label %.join1243
 .join1243:

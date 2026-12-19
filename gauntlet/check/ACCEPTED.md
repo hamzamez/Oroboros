@@ -10986,3 +10986,30 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/logic/msort.oro go`
 - compiler output changed — `examples/logic/msort.oro java`
 - compiler output changed — `examples/logic/msort.oro windows`
+
+## 2026-12-19 — on 1af9349e, with uncommitted changes
+
+**Reason:** a quotient's step read of 0 too (midpoint-2026-12-19): n - n/2 is at least 0 for n >= 0, so LLVM is told samesign of 1 to 3 comparisons in 14 programs on windows; logic/lookup's 7 searches proven to end, 1,500 of 1,561 loops
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1500 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+18 change(s):
+
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- compiler output changed — `examples/logic/lookup.oro browser`
+- compiler output changed — `examples/logic/lookup.oro go`
+- compiler output changed — `examples/logic/lookup.oro java`
+- compiler output changed — `examples/logic/lookup.oro windows`
+- emitted text changed — `examples/map/catalan.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`

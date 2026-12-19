@@ -1361,8 +1361,7 @@ Not built, each waiting for a program that needs it:
 
 - **Termination by a measure you state.** The compiler finds a measure when sizes shrink; it
   does not yet take one from the program (*this quantity falls each trip*), so a loop that halves
-  a big number, clears a bit, or closes in from both ends, as binary search does, is counted as
-  unproven though its author knows why it stops.
+  a big number or clears a bit is counted as unproven though its author knows why it stops.
 - **A pattern in a loop's arm**, as `case` has them, and a loop over the elements of a table
   without an index.
 - **An unproven loop is reported and not refused** (§13.8), except where a claim rests on it; there is

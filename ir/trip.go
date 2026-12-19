@@ -810,6 +810,9 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 			return a.deltaFrom(d.Args[0], base, depth-1)
 		}
 	case OAdd:
+		if x := a.midpoint(d, base); x != ivTop {
+			return x
+		}
 		if x := a.deltaFrom(d.Args[0], base, depth-1); x != ivTop {
 			return addIV(x, a.fs[d.Args[1]].v)
 		}
@@ -835,6 +838,7 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 		if base(d.Args[0]) {
 			return a.quotientStep(d.Args[0], a.fs[d.Args[1]].v)
 		}
+		return a.halfSum(d, base)
 	case ORem:
 		if base(d.Args[1]) {
 			return a.remainderStep(d.Args[0], d.Args[1])
@@ -938,6 +942,60 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 	}
 	return ivTop
 }
+
+// midpoint is x + ⌊(y − x) / k⌋ − y for the base y: with d = y − x it is ⌊d / k⌋ − d, the quotient's own step, below 0 where d ≥ 1 and k ≥ 2. Binary search's middle is below its end, so that
+// `again(lo, m)` comes nearer (midpoint-2026-12-19). PlantMidpointUnread; PlantMidpointOfAnyEnd takes any difference for the one the base is in.
+func (a *intervals) midpoint(s *Stmt, base func(V) bool) iv {
+	for k, q := range s.Args {
+		if len(s.Args) != 2 || PlantMidpointUnread {
+			break
+		}
+		x, div := a.pl(s.Args[1-k]), a.def[q]
+		if div == nil || div.Op != ODiv {
+			continue
+		}
+		if d := a.def[div.Args[0]]; d != nil && d.Op == OSub && a.pl(d.Args[1]) == x && (base(d.Args[0]) || PlantMidpointOfAnyEnd) {
+			return a.quotientStep(div.Args[0], a.fs[div.Args[1]].v)
+		}
+	}
+	return ivTop
+}
+
+// halfSum is ⌊(x + y) / 2⌋ − y for the base y: it is ⌊(x − y) / 2⌋, what the guards and the facts say of x − y halved, where x + y ≥ 0, the division being the floor there alone.
+func (a *intervals) halfSum(s *Stmt, base func(V) bool) iv {
+	d := a.def[s.Args[0]]
+	if c, ok := a.constOf(s.Args[1]); !ok || c != 2 || d == nil || d.Op != OAdd || PlantMidpointUnread {
+		return ivTop
+	}
+	if f := a.fs[s.Args[0]].v; f.bot || f.nlo || f.lo.sign() < 0 {
+		return ivTop
+	}
+	for k, y := range d.Args {
+		if !base(y) {
+			continue
+		}
+		x := d.Args[1-k]
+		diff := meetIV(subIV(a.fs[x].v, a.fs[y].v), meetIV(a.guardDiff(x, y), negIV(a.guardDiff(y, x))))
+		if diff.bot {
+			return ivTop
+		}
+		out := iv{nlo: diff.nlo, phi: diff.phi}
+		if !diff.nlo {
+			out.lo = floorDivE(diff.lo, ei(2))
+		}
+		if !diff.phi {
+			out.hi = floorDivE(diff.hi, ei(2))
+		}
+		return out.norm()
+	}
+	return ivTop
+}
+
+// PlantMidpointUnread and PlantMidpointOfAnyEnd: see midpoint (TestABinarySearchEnds).
+var PlantMidpointUnread, PlantMidpointOfAnyEnd bool
+
+// PlantQuotientOfZeroFalls has 0 / b below 0 (TestABinarySearchEnds).
+var PlantQuotientOfZeroFalls bool
 
 // orderedAt is what the guards region r stands under say of v − e, for a value e the base accepts: where `lo < n` holds, n − lo ≥ 1, whatever n was made of. A guard holds in the whole of the region it
 // enters, and so where a value leaves an arm of it (Miné 2001's entry, as guardDiff reads it of a value's own names): `again(if w < n - lo { lo + w } else { n })` moves lo up by its second arm too,
@@ -1075,7 +1133,7 @@ func exitRegions(r *Region, k Term) []*Region {
 // THE DESCENT LAWS OF DIVISION, as steps (size-change termination's
 // `v / k` and Euclid's `x mod y`, Lee, Jones and Ben-Amram 2001):
 //
-//	x ≥ 1, b ≥ 2:  0 ≤ ⌊x / b⌋ ≤ x − 1, so ⌊x / b⌋ − x ∈ [−x.hi, −1]
+//	x ≥ 1, b ≥ 2:  0 ≤ ⌊x / b⌋ ≤ x − 1, so ⌊x / b⌋ − x ∈ [−x.hi, −1]; of x ≥ 0, ∈ [−x.hi, 0]
 //	x ≥ 0, y ≥ 1:  0 ≤ x mod y ≤ y − 1, so (x mod y) − y ∈ [−y.hi, −1]
 //
 // The first because x − ⌊x/b⌋ ≥ x − x/2 ≥ 1 for x ≥ 2, and ⌊1/b⌋ = 0; the
@@ -1085,10 +1143,13 @@ func exitRegions(r *Region, k Term) []*Region {
 // quotientStep is ⌊x / b⌋ − x for the value x and divisor range b.
 func (a *intervals) quotientStep(x V, b iv) iv {
 	fx := a.fs[x].v
-	if fx.bot || b.bot || fx.nlo || fx.lo.sign() <= 0 || b.nlo || b.lo.lt(ei(2)) {
+	if fx.bot || b.bot || fx.nlo || fx.lo.sign() < 0 || b.nlo || b.lo.lt(ei(2)) {
 		return ivTop
 	}
 	out := iv{hi: ei(-1), nlo: fx.phi}
+	if fx.lo.sign() == 0 && !PlantQuotientOfZeroFalls { // ⌊0 / b⌋ = 0: no nearer, and no farther
+		out.hi = ep{}
+	}
 	if !fx.phi {
 		out.lo = fx.hi.neg()
 	}

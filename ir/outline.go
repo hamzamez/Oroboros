@@ -1096,14 +1096,26 @@ func hullType(a, b string) string {
 }
 
 // freeIn is what a region reads and does not make, in the order it is first read.
+//
+// A value is a small integer, so what is known of each is an entry of a table and not of three maps: asked of every block the outliner
+// tries, it was a sixth of a big program's compile (rulevalue-2026-12-19).
 func freeIn(r *Region) []V {
-	made := map[V]bool{}
-	used := map[V]bool{}
-	first := map[V]int{}
+	type known struct{ made, used bool }
+	var at []known
+	var order []V // the values read, in the order each is first
+	of := func(v V) *known {
+		if int(v) >= len(at) {
+			at = append(at, make([]known, int(v)+1-len(at)+len(at)/2)...)
+		}
+		return &at[v]
+	}
 	note := func(v V) {
-		used[v] = true
-		if _, ok := first[v]; !ok {
-			first[v] = len(first)
+		if v < 0 {
+			return
+		}
+		if k := of(v); !k.used {
+			k.used = true
+			order = append(order, v)
 		}
 	}
 	var walk func(r *Region)
@@ -1112,14 +1124,15 @@ func freeIn(r *Region) []V {
 			return
 		}
 		for _, p := range r.Params {
-			made[p] = true
+			of(p).made = true
 		}
 		for _, p := range r.Pis {
-			made[p.V] = true
+			of(p.V).made = true
 			note(p.Of)
 			note(p.Other)
 		}
-		for _, s := range r.Stmts {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
 			for _, a := range s.Args {
 				note(a)
 			}
@@ -1127,7 +1140,7 @@ func freeIn(r *Region) []V {
 				note(a)
 			}
 			for _, v := range s.Res {
-				made[v] = true
+				of(v).made = true
 			}
 			for _, sub := range s.Sub {
 				walk(sub)
@@ -1144,12 +1157,11 @@ func freeIn(r *Region) []V {
 	}
 	walk(r)
 	var out []V
-	for v := range used {
-		if !made[v] && v >= 0 {
+	for _, v := range order {
+		if !at[v].made {
 			out = append(out, v)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return first[out[i]] < first[out[j]] })
 	return out
 }
 

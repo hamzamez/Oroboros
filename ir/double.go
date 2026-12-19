@@ -400,11 +400,17 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	}
 	// AND ITS πs, the same integers refined by their arms' guards: typed as
 	// their sources, which W6 asks of a π
+	// (what the double word holds is read of the operations and of the joins' types, which a π's typing moves neither of, so it is
+	// asked once: asked at each π it was a seventh of big-popcount's compile, rulevalue-2026-12-19)
+	var held map[V]bool
+	if len(cand) > 0 {
+		held = Doubles(f)
+	}
 	for grew := len(cand) > 0; grew; {
 		grew = false
 		f.Walk(func(r *Region) {
 			for _, pi := range r.Pis {
-				if (cand[pi.Of] || Doubles(f)[pi.Of]) && f.Types[pi.V] != f.Types[pi.Of] {
+				if (cand[pi.Of] || held[pi.Of]) && f.Types[pi.V] != f.Types[pi.Of] {
 					f.Types[pi.V] = f.Types[pi.Of]
 					grew = true
 				}

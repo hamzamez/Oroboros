@@ -1,10 +1,12 @@
 package ir
 
 import (
+	"cmp"
 	"fmt"
 	"math"
 	"math/big"
 	"math/bits"
+	"strings"
 )
 
 // AN INTERVAL'S FINITE END: an integer of E = (−2¹⁹⁰, 2¹⁹⁰).
@@ -104,7 +106,7 @@ func (a ep) sign() int {
 
 func (a ep) cmp(b ep) int {
 	if a.x != "" || b.x != "" {
-		return a.big().Cmp(b.big())
+		return cmpPast(a.x, b.x)
 	}
 	switch {
 	case a.h < b.h:
@@ -121,6 +123,34 @@ func (a ep) cmp(b ep) int {
 		return 1
 	}
 	return 0
+}
+
+// cmpPast orders two ends one of which at least is past E, held as its decimal digits, "" where an end is in E: such an end is past every
+// one in E on its own side of 0, and two of them are ordered by their signs, their lengths and then their digits. Made integers of
+// math/big to be compared, they were a tenth of a compile over 2^4423 (rulevalue-2026-12-19).
+func cmpPast(x, y string) int {
+	neg := func(s string) bool { return s != "" && s[0] == '-' }
+	switch {
+	case x == y:
+		return 0
+	case y == "":
+		if neg(x) {
+			return -1
+		}
+		return 1
+	case x == "":
+		return -cmpPast(y, x)
+	case neg(x) != neg(y):
+		if neg(x) {
+			return -1
+		}
+		return 1
+	case neg(x):
+		return -cmpPast(x[1:], y[1:])
+	case len(x) != len(y):
+		return cmp.Compare(len(x), len(y))
+	}
+	return strings.Compare(x, y)
 }
 
 func (a ep) lt(b ep) bool { return a.cmp(b) < 0 }

@@ -29,6 +29,21 @@ look inside the tables that environment holds. Trying to make it fail gave two a
 The specification says a table never changes, and a name bound with `=` neither ([ADR 0253](../../docs/decisions/0253-a-table-by-a-rule-is-of-the-state-it-is-bound-in.md)). A rule keeps what its
 places held where it was bound (`eval/rule.go`), and is staged among them. The condition on the memo is gone: a rule is a value.
 
+## The other slower compile
+
+`big-popcount` on windows, 7.9 s of one core's time on 2026-12-13, read 13.8. Commit by commit: the fixes of a wrong answer on the 14th (8.2 →
+10.3, after the next day's work on them), the library's multiply-accumulate on the 17th (2.7, its instance, gone with this morning's split
+of it) and today's constants (1.2). It compiles `band`, the and of two integers of any size, twice, 2.2 s each. The profile held three wastes,
+none of them today's, and what is emitted is the same without them:
+
+- what the double word holds was asked of the whole function at **each** π it types (`ir/double.go`), once now;
+- what a block reads and does not make (`freeIn`) was three maps of small integers, a table now;
+- two interval ends past 2¹⁹⁰, held as their digits, were made `big.Int`s to be compared, and are ordered by sign, length and digits
+  (`TestTheOrderOfEndsIsTheIntegers`).
+
+13.9 → 11.0 s. Two of my measurements on the way were wrong: without `-checked`, which the case asks for, the compile is another one; and each
+program's number is of the commit that last wrote **it**, which I had taken to be one for all.
+
 ## Paid and bought
 
 | | |
@@ -37,7 +52,7 @@ places held where it was bound (`eval/rule.go`), and is staged among them. The c
 | run time, code size | none: no program of the corpus read a rule across a write |
 | refusals | one class new, by an existing rule (P3): a table by a rule over a buffer, read after a store into it, whose old contents are nowhere |
 | proofs | none changed |
-| compiler lines | `eval/rule.go`, about 190, and 20 fewer in `eval.go` |
+| compiler lines | `eval/rule.go`, about 190, and 20 fewer in `eval.go`; about 40 in `ir` |
 | a rule made less general | none |
 
 ## Witnesses

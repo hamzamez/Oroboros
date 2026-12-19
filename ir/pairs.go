@@ -155,17 +155,19 @@ func newPairs(tg *emit.Target, f *Func, fs []fact, sig *core.Sig) *pairs {
 // inclusion ι : U ↪ ℤ, `pair-bigint` at the rung's `big-of`. A use the rung
 // refuses as well, a table's index, a host's word, is no reason to leave.
 //
+// The second set is the operations the pair has not, by their results, a comparison's a truth value.
+//
 // Measured (pairsel-2026-11-21): a digit sum over U in BigInt throughout costs
 // 531 ns a value, the pair with each division conjugated through BigInt 1,869:
 // a value leaves whole, never one operation at a time.
-func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
+func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) (leaving, operations map[V]bool) {
 	if !tg.Word.Pair || PlantPairsKeepAll || len(f.facts) != f.NV() {
-		return nil
+		return nil, nil
 	}
 	p := newPairs(tg, f, f.facts, sig)
 	p.classify() // its refusals are the pass's own, made after the rung
 	residue := func(v V) bool { d := p.def[v]; return d != nil && d.Mode == MWrapPair }
-	out := map[V]bool{}
+	out, ops := map[V]bool{}, map[V]bool{}
 	leave := func(vs ...V) {
 		for _, v := range vs {
 			// a closed constant is a value, which the rung spells as one (its
@@ -195,6 +197,12 @@ func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 			if touched && !p.covers(s) {
 				leave(s.Args...)
 				leave(s.Res[0])
+				// AN OPERATION THE PAIR HAS NOT IS ℤ'S, whatever its own value (hidden-2026-12-19): a residue stays a pair, and a remainder by
+				// 1000 is in the word, so neither was demanded and the remainder was refused where the quotient beside it was computed.
+				// It is computed in the row that has it, the residue entering by the inclusion (big.go, offPair).
+				if !PlantPairOpStays {
+					ops[s.Res[0]] = true
+				}
 			}
 		}
 	})
@@ -210,8 +218,12 @@ func PairsLeaving(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
 			}
 		}
 	}
-	return out
+	return out, ops
 }
+
+// PlantPairOpStays leaves an operation the pair has not in the pair's row, as before, where its value is in the word: the remainder of a residue by
+// 1000 is refused on the browser (TestAnOperationThePairHasNotIsTheIntegers).
+var PlantPairOpStays bool
 
 // PlantPairSeedOfBig seeds a pair at a value the rung holds in ℤ, as before.
 var PlantPairSeedOfBig bool
@@ -1069,6 +1081,16 @@ func (p *pairs) call(s *Stmt) {
 			return
 		}
 	}
+	// A PAIR'S DECIMAL NUMERAL IS `pair-box` OF ITS DIGITS (ADR 0083, 0151): the rendering of a word is of S's values, and a value of U past
+	// them was composed into the word for it and refused, the program being right (found with each differential case's inputs unknown,
+	// hidden-2026-12-19). One whose facts keep it in the word is composed, the host's own formatting.
+	if one, ok := decimalWord(p.tg); ok && s.Name == one && len(s.Args) == 1 && len(s.Res) == 1 && !PlantPairDecimalOfTheWord {
+		a := p.get(s.Args[0])
+		if h, ok := p.halves[a]; ok && !p.isK(h[0], 0) && !(int(a) < p.nv && p.fs[a].v.within(ei(p.tg.Word.Lo), ei(p.tg.Word.Hi))) {
+			p.out = append(p.out, Stmt{Op: OCall, Name: "pair-box", Args: []V{h[0], h[1]}, Res: s.Res})
+			return
+		}
+	}
 	q := p.tg.Prims.At(s.Name)
 	// A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md): where that is a pair,
 	// so is the statement's value, the same digits, and the statement itself
@@ -1102,6 +1124,10 @@ func (p *pairs) call(s *Stmt) {
 	}
 	p.out = append(p.out, *s)
 }
+
+// PlantPairDecimalOfTheWord renders a pair by the word's decimal, as before: `decimal` of a residue is refused on the browser
+// (TestAPairIsRenderedByItsDigits).
+var PlantPairDecimalOfTheWord bool
 
 func (p *pairs) arith(s *Stmt) {
 	r := s.Res[0]

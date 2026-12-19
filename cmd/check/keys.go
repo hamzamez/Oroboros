@@ -225,11 +225,11 @@ func isNotice(p string) bool {
 var PlantLicenseInTheBase bool
 
 // directive is a comment a harness reads in a program, each word one the code the steps run
-// matches (the differential's `// expect:`, `// skip:`, `// checked:` and `// opaque`; the
+// matches (the differential's `// expect:`, `// skip:` and `// checked:`; the
 // builds' `// inputs:`, `// prints:`, `// abandons:`, `// big-repr:`). A list and not a
 // shape: `// save: TinyRetroPad's…` is prose. TestEveryCommentReadIsADirective scans that
 // code for any other.
-var directive = regexp.MustCompile(`//[ \t]*(?:(?:abandons|big-repr|checked|expect|inputs|prints|skip):|opaque\b)[^\n]*`)
+var directive = regexp.MustCompile(`//[ \t]*(?:abandons|big-repr|checked|expect|inputs|prints|skip):[^\n]*`)
 
 // oroImage is what a step reading a program through the compiler sees of it: the lexer's
 // image and the directives, each at its line. A source the lexer refuses is its bytes.

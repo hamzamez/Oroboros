@@ -1,7 +1,6 @@
 // A CASE ON A STRING (ADR 0162 item 9): each arm's test is Σ*'s diagonal, ADR 0186, which a host computes by its own equality, UTF-8
 // on Go, UTF-16 on JavaScript and the JVM, and windows by the bytes' comparison. Beside a tag's payload and a tuple's part, a string
 // longer than a word, one with a NUL, one past the basic plane, and the empty one.
-// opaque
 // inputs: 0 1 2 3 4 5 6
 // expect: 1 2 3 4 5 6 0
 set Word = 'text(String) ∪ 'end

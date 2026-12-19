@@ -547,10 +547,12 @@ func (w *words) stmt(s *Stmt) {
 			w.decidedGuards[s.Res[0]] = true
 			w.decidedPairs = append(w.decidedPairs, [2]V{a, b})
 			w.stmts = append(w.stmts, Stmt{Op: OConst, Lit: core.Bool(*decided(s.Op, w.fs[a].v, w.fs[b].v)), Res: s.Res, Src: s.Src})
+		case s.Op.IsCmp() && len(s.Res) == 1 && !PlantOrderOfTwoWords && (w.at[a] == rowU && w.inS(b) || w.at[b] == rowU && w.inS(a)):
+			w.orderAcross(s)
 		default:
 			// NO REALIZATION HOLDS BOTH (a value past 2⁶³ against a possibly
-			// negative one): q preserves order and division in neither, so the
-			// operation has no word-width meaning. Refused by name when a U
+			// negative one): q preserves division in neither, so the quotient
+			// has no word-width meaning. Refused by name when a U
 			// value is involved; otherwise left for the decision.
 			if ((w.at[a] == rowU) || (w.at[b] == rowU)) && w.err == nil {
 				w.err = fmt.Errorf("a %s of %s against %s: one is held in the unsigned word and the other "+
@@ -791,6 +793,51 @@ func decided(op Op, x, y iv) *bool {
 	}
 	return nil
 }
+
+// orderAcross is an order between u of the unsigned word and k of the signed one that may be negative (ADR 0254). No word holds both, and the
+// order needs none that does: ℤ is its negatives below its naturals, and u is a natural, so
+//
+//	u < k  ⟺  0 ≤ k ∧ u <ᵤ k        (and ≤, =, whose value is false at k < 0)
+//	u > k  ⟺  k < 0 ∨ u >ᵤ k        (and ≥, ≠, true there)
+//
+// where k ≥ 0 is in both words, and q(k), its residue, is k. The guard is the comparison's value as a decided one's is a constant, so a π that states
+// the comparison is dropped the same way (dropDecidedPis), what it proved having been read.
+func (w *words) orderAcross(s *Stmt) {
+	u, k, op := s.Args[0], s.Args[1], s.Op
+	if w.at[k] == rowU {
+		u, k, op = k, u, map[Op]Op{OLt: OGt, OGt: OLt, OLe: OGe, OGe: OLe, OEq: OEq, ONe: ONe}[op]
+	}
+	w.rewrote++
+	if w.decidedGuards == nil {
+		w.decidedGuards = map[V]bool{}
+	}
+	w.decidedGuards[s.Res[0]] = true
+	w.decidedPairs = append(w.decidedPairs, [2]V{s.Args[0], s.Args[1]})
+	dual, sign := op == OGt || op == OGe || op == ONe, OGe
+	if dual {
+		sign = OLt
+	}
+	zero, test := w.fresh("int"), w.fresh("bool")
+	w.stmts = append(w.stmts, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}}, Stmt{Op: sign, Args: []V{k, zero}, Res: []V{test}})
+	outer := w.stmts
+	w.stmts = nil
+	among, below := w.fresh("bool"), w.fresh("bool")
+	k = w.conv(k, rowU, false, "an operand")
+	w.call(&Stmt{Op: op, Args: []V{u, k}, Res: []V{among}, Src: s.Src}, w.upperRow().ops[op], []V{u, k})
+	nat := &Region{Stmts: w.stmts, T: TYield, Args: []V{among}}
+	neg := &Region{Stmts: []Stmt{{Op: OConst, Lit: core.Bool(dual != PlantOrderSignUnread), Res: []V{below}}}, T: TYield, Args: []V{below}}
+	arms := []*Region{nat, neg}
+	if dual {
+		arms = []*Region{neg, nat}
+	}
+	w.stmts = append(outer, Stmt{Op: OIf, Args: []V{test}, Sub: arms, Res: s.Res, Src: s.Src})
+}
+
+// PlantOrderOfTwoWords refuses an order between the two words, as before ADR 0254 (TestAnOrderAcrossTheWords).
+var PlantOrderOfTwoWords bool
+
+// PlantOrderSignUnread answers for a negative k as for its residue, 2⁶⁴ + k, above every u: u < −1 is then true (TestAnOrderAcrossTheWords).
+var PlantOrderSignUnread bool
 
 // dropDecidedPis drops the π-parameters whose literal is a comparison the facts
 // decided (Theorem E): a π states a literal its arm's guard implies, and a

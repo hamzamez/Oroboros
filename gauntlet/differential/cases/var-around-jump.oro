@@ -5,7 +5,6 @@
 // passes over 4, so 22·100 + 2; for n = 0, 0; for n = 3, 0 + 1 + 4 = 5 and none over, 500.
 // expect: 0 500 2202
 // inputs: 0 3 5
-// opaque
 fn run(n ∈ 0..5) (Int) {
     loop i = 0, acc = 0, over = 0 {
         i < n -> {

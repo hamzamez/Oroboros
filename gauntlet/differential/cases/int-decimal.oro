@@ -7,7 +7,6 @@
 //   8   a `decimal` of this module's own calls int's by its path, a pair of digits its integer's
 //   16  at n · 2^100 + n, past every target's words, the first and the third again
 //
-// opaque
 // inputs: -10 -9 -8 -7 -6 -5 -4 -3 -2 -1 0 1 2 3 4 5 6 7 8 9 10
 // expect: 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31 31
 use int

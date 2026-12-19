@@ -4,7 +4,6 @@
 // not build them. t's rows are of five lengths, the r-th of r + 1 cells, and of
 // one width, the widest's.
 //
-// opaque
 // inputs: 0 1 2 50 99 200 255
 // expect: 8408500 8708555 9008610 23411250 38113945 42819500 33722525
 set Row = set { r ∈ Array(0..255) : len(r) == 3 }

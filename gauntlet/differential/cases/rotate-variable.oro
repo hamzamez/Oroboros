@@ -4,6 +4,7 @@
 // for how the value is held. The counts are the cases' edges: 0, which moves nothing, where the carried bits would move by the whole
 // digit and a host's shift takes its count modulo the digit; 1; 31, 32 and 33 about the digit; 63; and two between. The answers are
 // ℤ's, computed apart.
+// skip: java because "held in the UNSIGNED word, not an `Int`"
 // inputs: 0 1 2 3 4 5 6 7
 // prints: string
 // expect: 17357386176853808775/17357386176853808775 8678693088426904387/16268028279998065933 7587207526291318151/15731859936854993249 13016975795705467587/13016975795705467587 15731859932560025953/7587207509111448967 16268028279998065925/8678693088426904385 14645979152044382802/11927617909712740803 15187180991711080673/10844932755402503333

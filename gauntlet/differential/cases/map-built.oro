@@ -1,5 +1,4 @@
 // A MAP LITERAL READ AT A KEY NOT KNOWN WHEN COMPILING (maps.md §5.2).
-// opaque
 // inputs: 0 1 2 3 4 5 6 7 8 9
 // expect: 0 10 20 0 0 50 0 0 0 -7
 //

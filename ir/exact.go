@@ -72,7 +72,7 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 		return nil, rep
 	}
 	sLo, sHi := ei(tg.Word.Lo), ei(tg.Word.Hi)
-	leaving := PairsLeaving(tg, f, sig)
+	leaving, ops := PairsLeaving(tg, f, sig)
 	inU := func(v V, x iv) bool {
 		return (tg.Word.Unsigned || tg.Word.Pair && !leaving[v]) && x.within(ei(0), u64Max)
 	}
@@ -160,6 +160,12 @@ func exactDemand(tg *emit.Target, f *Func, sig *core.Sig) (map[V]bool, exactRepo
 					}
 				}
 			}
+		}
+	}
+	// AN OPERATION THE PAIR HAS NOT whose value is a word's, or a truth value: computed in ℤ, and back (big.go, offPair)
+	for v := range ops {
+		if f.Types[v] == "bool" || !fs[v].v.bot && fs[v].v.within(sLo, sHi) {
+			out[v] = true
 		}
 	}
 	// THE PAIRS' JOINS: a loop's variable of U the pair cannot divide is

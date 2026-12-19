@@ -1,6 +1,5 @@
 // A LOOP CARRIES A RECORD AND AN OPTION BY THEIR COMPONENTS (record.go, loopVars), each written in an arm of the other's, by a loop
 // inside a loop, and read by the next version's own value. Expected values computed apart, in Python.
-// opaque
 // inputs: 0 1 2 3 4 5 6 7 8 9
 // expect: 669279 252278 22163 481945 229813 754932 729168 400466 504777 468313
 fn run(n ∈ 0..9) (Int) {

@@ -484,7 +484,7 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 	if found, err := commentReads("plant.go", "package p\nimport \"strings\"\nfunc f(s string) bool { return strings.Contains(s, \"// note\") }\n"); err != nil || len(found) != 1 {
 		t.Fatalf("the scan should name a planted read of // note, got %v %v", found, err)
 	}
-	if found, _ := commentReads("plant.go", "package p\nvar a, b = \"// expect: 7\", \"// opaque\"\n"); len(found) != 0 {
+	if found, _ := commentReads("plant.go", "package p\nvar a, b = \"// expect: 7\", \"// skip: go\"\n"); len(found) != 0 {
 		t.Fatalf("a directive is no comment the image drops, got %v", found)
 	}
 	cmd := exec.Command("git", "ls-files", "--", "*.go")
@@ -500,7 +500,6 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 	// each reads or writes the text of something else than a program, and must still be found, so none outlives its literal
 	exempt := []struct{ at, why string }{
 		{`cmd/check/keys.go: "//[ \\t]*(?:`, "the directive's own pattern"},
-		{`gauntlet/differential/run.go: "// an opaque case's inputs increase: "`, "a message the runner writes"},
 		{`gauntlet/stdlib/coverage.go: "//deprecated"`, "Go's API files, read for deprecations"},
 		{`gauntlet/stdlib/golib_test.go: "//x//"`, "a path, cleaned by path.Clean"},
 		{`gauntlet/stdlib/jdecl/jdecl.go: "//\n"`, "J the declarations' writer writes"},

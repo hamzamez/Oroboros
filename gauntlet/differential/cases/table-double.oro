@@ -2,7 +2,6 @@
 // double word's, held as two digits a position on Go, the JVM and windows and in ℤ on
 // JavaScript. A literal past the word beside a store, a negative element, a length read
 // where it is doubled, and a table filled by one loop and read by another.
-// opaque
 // inputs: 0 1 2 9
 // expect: 620399 475331 506893 368015
 fn run(k ∈ 0..9) (Int) {

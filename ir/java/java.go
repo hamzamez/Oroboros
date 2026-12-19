@@ -607,8 +607,8 @@ func (p *printer) stmt(s *ir.Stmt) {
 				out[i] = p.written(r, a) // 200 is no `byte` constant; `(byte) 200` is
 				continue
 			}
-			if d := p.pl.Const[p.pl.Res(a)]; d != nil {
-				out[i] = lit(d) // a constant narrows in an array initializer
+			if d := p.pl.Const[p.pl.Res(a)]; d != nil && d.Kind != core.KApp {
+				out[i] = lit(d) // a constant narrows in an array initializer; one past int64 is a term, read as its value (refAs)
 			} else {
 				out[i] = p.refAs(a, e)
 			}

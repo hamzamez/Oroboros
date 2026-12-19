@@ -1,7 +1,6 @@
 // A COMPONENT'S WRITE IS ITS OWN, AND SEVERAL AT ONCE, ON FOUR TARGETS (spec/local.md 2.1).
 // inputs: 0 3 9
 // expect: 89676 120099 180945
-// opaque
 //
 // p.l := e writes l after e, in what p then holds, so what e wrote in the rest of p stays; several
 // places are written from the state before, their indices with it; an element of a buffer of records

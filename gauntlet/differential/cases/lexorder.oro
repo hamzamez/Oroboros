@@ -7,7 +7,6 @@
 // against a table. Each answer in −1..1 is a base-3 digit. The expected values
 // are Python's, whose strings are ordered by code point.
 //
-// opaque
 // inputs: 0 1 2 3 4 5 6 7 8 9
 // expect: 27 17 45 18 44 18 53 26 45 8
 use order

@@ -1,5 +1,4 @@
 // WHAT IS READ BEFORE A STORE IS WHAT WAS THERE (local.md §2.1).
-// opaque
 // inputs: 0 1 2 3 7
 // expect: 1001 2001 3001 4001 8001
 //

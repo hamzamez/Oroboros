@@ -153,7 +153,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-19.* [docs/assessment-2026-12-18.md](docs/assessment-2026-12-18.md) scored the last plan and set this one. Each
+*Updated 2026-12-19.* [docs/assessment-2026-12-19.md](docs/assessment-2026-12-19.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -171,7 +171,10 @@ On Windows the inner loops over integers of any size use the machine's two carry
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. A guard on a product of two unknowns, by the law the random search checks.
+1. Two programs on Go's packages: `base64`, with its law that decoding undoes encoding, and the columns of a CSV.
+2. Notations: a fault in a block names its line, and a grammar compiles faster.
+3. Three of the book's findings.
+4. Catalan's numbers at middle sizes on Windows, 1.17 times Go by hand today.
 
 ## Try it
 

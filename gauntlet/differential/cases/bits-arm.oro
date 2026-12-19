@@ -5,7 +5,6 @@
 // Math.imul there, a double's rounded product in an arm.
 //
 // The expected values are Python's.
-// opaque
 // inputs: 0 1 2 3
 // expect: 4295921710 674391 4295924520 2147960870
 xs = array { 2^32 - 1, 2^40 + 1, 2^51 - 1, 2^31 + 5 }

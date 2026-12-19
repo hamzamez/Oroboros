@@ -1,6 +1,5 @@
 // A CONDITIONAL THAT WRITES IS A JOIN (phi.go): what follows reads what its arm wrote, each cell its own, whatever the arms
 // wrote before they ended.
-// opaque
 // inputs: 0 1 2 3 5 9
 // expect: 2347 2211 2118 3874 2001 7178
 fn run(k ∈ 0..9) (Int) {

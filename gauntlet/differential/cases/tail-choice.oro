@@ -1,6 +1,5 @@
 // A CHOICE IN A TAIL GOES ROUND, OR LEAVES (ADR 0202): an `if`, an `else if`, a guarded choice and a case in a loop's arm, over
 // cells, a buffer and a binding the arm made.
-// opaque
 // inputs: 0 1 2 7 9
 // expect: 4060404007 50202007 4060404016 50202114 50202022
 fn steps(n ∈ 1..10^6) (Int) {

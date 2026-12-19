@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"strings"
@@ -103,20 +104,20 @@ x %% (2^64-1) / %d
 	t.Logf("%d programs selected and checked", selected)
 }
 
-// NO REALIZATION HOLDS BOTH: a value past 2⁶³ compared with one that may be
-// negative is refused by name, not left to fail verification, when the facts do
-// not decide the comparison. The premise is computed: x ∈ [2⁶³ − 808, 2⁶³ + 392]
+// NO REALIZATION HOLDS BOTH: the remainder of a value past 2⁶³ by one that may be
+// negative is refused by name, not left to fail verification. An order between them is
+// not (ADR 0254): it was, before, where the facts do not decide the comparison. The premise is computed: x ∈ [2⁶³ − 808, 2⁶³ + 392]
 // and y ∈ [−6, 2⁶³ − 14] overlap, so x > y is true at some n and false at
 // others. Where they do not overlap (y ∈ [−6, 6]), x > y is true whatever n is,
 // the constant (llvm64-2026-11-06), and the program is accepted.
-func TestAnOrderNoRealizationHoldsIsRefused(t *testing.T) {
+func TestWhatNoRealizationHoldsIsRefused(t *testing.T) {
 	dir := t.TempDir()
-	run := func(y string) error {
+	run := func(y, body string) error {
 		t.Helper()
 		src := "export fn run(n ∈ 0..12) (Int) {\n" +
 			"    x = 9223372036854775000 + n * 100\n" +
 			"    y = " + y + "\n" +
-			"    if x > y { 1 } else { 0 }\n}\n"
+			"    " + body + "\n}\n"
 		path := filepath.Join(dir, "r.oro")
 		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
 			t.Fatal(err)
@@ -130,10 +131,23 @@ func TestAnOrderNoRealizationHoldsIsRefused(t *testing.T) {
 		_, err = SelectWords(tg, f)
 		return err
 	}
-	if err := run("n * 768614336404564650 - 6"); err == nil || !strings.Contains(err.Error(), "no realization holds both") {
-		t.Errorf("a U value against a possibly negative one the facts do not order: %v", err)
+	const order, across = "if x > y { 1 } else { 0 }", "n * 768614336404564650 - 6"
+	if err := run(across, "if y != 0 { x % y } else { 0 }"); err == nil || !strings.Contains(err.Error(), "no realization holds both") {
+		t.Errorf("a U value's remainder by a possibly negative one: %v", err)
 	}
-	if err := run("n - 6"); err != nil {
+	if err := run(across, order); err != nil {
+		t.Errorf("a U value against a possibly negative one is ordered by the sign and the residue: %v", err)
+	}
+	if err := run("n - 6", order); err != nil {
 		t.Errorf("a U value against a possibly negative one the facts order is the constant: %v", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	PlantOrderOfTwoWords = true
+	err := run(across, order)
+	PlantOrderOfTwoWords = false
+	if err == nil || !strings.Contains(err.Error(), "no realization holds both") {
+		t.Errorf("a U value against a possibly negative one the facts do not order, as before ADR 0254: %v", err)
 	}
 }

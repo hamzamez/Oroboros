@@ -332,8 +332,15 @@ func main() {
 		{"differential", func(c *checker) result {
 			// its builds as many at once as the emission's compiles, the memory budget's (memory.go): its own default, half the
 			// machine's processors, passed a 6 GB budget with the compiler step's tests beside it
-			return c.command("differential", filepath.Join(c.root, "gauntlet", "differential"), "go", "run", "run.go",
-				"-j", strconv.Itoa(max(c.jobs, 1)))
+			dir, jobs := filepath.Join(c.root, "gauntlet", "differential"), strconv.Itoa(max(c.jobs, 1))
+			r := c.command("differential", dir, "go", "run", "run.go", "-j", jobs)
+			if c.lightTier || r.status != pass {
+				return r
+			}
+			// and from scratch each case again at its inputs written out, which the compiler computes itself (hidden-2026-12-19)
+			lit := c.command("differential-literal", dir, "go", "run", "run.go", "-literal", "-j", jobs)
+			lit.detail = r.detail + ", " + lit.detail
+			return lit
 		}},
 		{"book", (*checker).book},
 		// THE SURVEYS ARE TWO STEPS (checktrim-2026-12-18): the declarations held to their hosts, which read the loader and the

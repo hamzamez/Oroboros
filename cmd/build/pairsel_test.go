@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A PAIR LEAVES FOR THE INTEGERS WHERE IT CANNOT COMPUTE (ADR 0151). On
@@ -110,9 +111,9 @@ func TestAPairLeavesForTheIntegers(t *testing.T) {
 			t.Errorf("the Mersenne step on %s: want %s, got %q, %v", tg, wantM, got, err)
 		}
 	}
-	ir.PlantPairSmallByLarge = true
+	ir.PlantPairSmallByLarge, ir.PlantPairOpStays = true, true
 	_, err := runJSMayFail(t, mersenne)
-	ir.PlantPairSmallByLarge = false
+	ir.PlantPairSmallByLarge, ir.PlantPairOpStays = false, false
 	if err == nil || !strings.Contains(err.Error(), "not a power of two") {
 		t.Errorf("with PlantPairSmallByLarge: want 7 %% (2^61 - 1) refused on JavaScript, got %v", err)
 	}
@@ -189,4 +190,57 @@ func everyLoopCode(t *testing.T) {
 	was := eval.StaticLoopFuel
 	eval.StaticLoopFuel = 0
 	t.Cleanup(func() { eval.StaticLoopFuel = was })
+}
+
+// A PAIR IS RENDERED BY ITS DIGITS (ir/pairs.go; hidden-2026-12-19): `decimal` of a residue of U on JavaScript, which its facts do not keep in
+// the word, was the word's rendering, the pair composed into the word for it and a correct program refused. Beside it the same shifted into
+// the word, which the host's formatting renders, and the signed word's extremes. The values are ℤ's, by hand.
+func TestAPairIsRenderedByItsDigits(t *testing.T) {
+	const src = "use io\n\nfn shown(n ∈ 0..1) (String) {\n    x = 2^63 - n\n    y = (x << 2) mod 2^64\n" +
+		"    decimal(y) ++ \" \" ++ decimal(y >> 40) ++ \" \" ++ decimal((x * 3) mod 2^64)\n}\n\nexport fn main() {\n    t = array { 0, 1 }\n" +
+		"    loop i = 0 {\n        i < 2 -> { ignore(io.print_line(shown(t[i]))); again(i + 1) }\n        else -> ()\n    }\n}\n"
+	const want = "0 0 9223372036854775808 18446744073709551612 16777215 9223372036854775805"
+	for _, tg := range []string{"js", "go", "windows"} {
+		if got, err := runOn(t, src, tg); err != nil || got != want {
+			t.Errorf("%s: want %s, got %q, %v", tg, want, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPairDecimalOfTheWord = true
+	defer func() { ir.PlantPairDecimalOfTheWord = false }()
+	if _, err := runJSMayFail(t, src); err == nil || !strings.Contains(err.Error(), "cannot be proven to stay inside the word") {
+		t.Errorf("with the pair rendered by the word's decimal: want it refused, got %v", err)
+	}
+}
+
+// AN OPERATION THE PAIR HAS NOT IS THE INTEGERS', WHATEVER ITS OWN VALUE (ir/rows.go's order rule, big.go's offPair; hidden-2026-12-19). A
+// residue of U stays two digits on JavaScript, and its quotient by 1000, past the word, was computed exactly, where its remainder, a word, was
+// refused: so were a quotient that fits the word, the residue by 7, and a comparison with what may be negative. The values are ℤ's, by hand.
+func TestAnOperationThePairHasNotIsTheIntegers(t *testing.T) {
+	const src = "use io\n\nfn shown(n ∈ 0..7) (String) {\n    x = 2^63 - n\n    y = (x << 2) mod 2^64\n" +
+		"    decimal(y % 1000) ++ \" \" ++ decimal(y / 10^16) ++ \" \" ++ decimal(y mod 7) ++ \" \" ++ decimal((y % 10) + (y / 10) % 10)\n}\n\nexport fn main() {\n    t = array { 0, 1, 7 }\n" +
+		"    loop i = 0 {\n        i < 3 -> { ignore(io.print_line(shown(t[i]))); again(i + 1) }\n        else -> ()\n    }\n}\n"
+	const want = "0 0 0 0 612 1844 5 3 588 1844 2 16"
+	for _, tg := range []string{"js", "go", "windows"} {
+		if got, err := runOn(t, src, tg); err != nil || got != want {
+			t.Errorf("%s: want %s, got %q, %v", tg, want, got, err)
+		}
+	}
+	// an order with what may be negative, which Go and windows refuse (ADR 0033)
+	const signed = "use js/console\n\nfn below(n ∈ 0..7) (Int) {\n    x = 2^63 - n\n    y = (x << 2) mod 2^64\n" +
+		"    (if y < 2 * n - 3 { 1 } else { 0 }) + (if n - 1 < y { 10 } else { 0 })\n}\n\nexport fn main() {\n    t = array { 0, 1, 7 }\n" +
+		"    loop i = 0 { i < 3 -> { console.log(below(t[i])); again(i + 1) }; else -> () }\n}\n"
+	if got, err := runOn(t, signed, "js"); err != nil || got != "10 10 10" {
+		t.Errorf("js: want 10 10 10, got %q, %v", got, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantPairOpStays = true
+	defer func() { ir.PlantPairOpStays = false }()
+	if _, err := runJSMayFail(t, src); err == nil || !strings.Contains(err.Error(), "not a power of two") {
+		t.Errorf("with the operation left to the pair: want it refused, got %v", err)
+	}
 }

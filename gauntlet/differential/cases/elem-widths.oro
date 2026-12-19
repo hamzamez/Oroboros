@@ -1,7 +1,6 @@
 // AN ELEMENT IS HELD IN THE LEAST CARRIER OF ITS SET (ADR 0189 item 5): sixteen and
 // thirty-two bits, unsigned and signed, and a signed byte, each with values past the other
 // reading's end, stored and read back at an index known at run time.
-// opaque
 // inputs: 0 1 3 9
 // expect: 3900058507 3900058512 3900058522 3900058552
 fn run(k ∈ 0..9) (Int) {

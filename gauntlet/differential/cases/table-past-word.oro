@@ -1,7 +1,6 @@
 // A TABLE IS REPRESENTED POSITION BY POSITION (ADR 0189): 20!…29! kept in a table, past
 // every word, and read back through a remainder. On windows the table owns a numeral at each
 // place (item 6, numerals-2026-12-12).
-// opaque
 // inputs: 0 1 5 9
 // expect: 146326063 72847302 440732388 36978716
 fn run(k ∈ 0..9) (Int) {

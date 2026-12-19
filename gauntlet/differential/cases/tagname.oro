@@ -6,7 +6,6 @@
 // And a variant in a variant (eval/sumclaim.go): the payload's set is owed
 // under its tag at any depth, and an unselected slot owes nothing.
 //
-// opaque
 // inputs: 0 1 2 3 4 5 8
 // expect: 2200 2101 2202 2103 2194 2194 2194
 set C = 'red ∪ 'blue

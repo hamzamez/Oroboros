@@ -116,19 +116,18 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-18.md](docs/assessment-2026-12-18.md).**
+**The current assessment is [assessment-2026-12-19.md](docs/assessment-2026-12-19.md).**
 
-### The plan in force, set 2026-12-18
+### The plan in force, set 2026-12-19
 
-Set by that assessment, at hamza's asking, after [literals-research](docs/literals-research.md): a notation is a static function of a
-block of text, and compile-time evaluation stops at buffers today. By dependence, a wrong answer first (none known), and **a program
-first among the rest**:
+Set by that assessment. By dependence, a wrong answer first (none known):
 
-A closed loop is run on the IR after the decision ([ADR 0250](docs/decisions/0250-a-closed-loop-is-run-on-the-ir-after-the-decision.md), [closedloop](gauntlet/results/closedloop-2026-12-18.md)): CRC-32's table is constant data and a JSON text is parsed while compiling. The literal form, discussed with hamza, is a notation ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md), [notation](gauntlet/results/notation-2026-12-19.md)): its form, its meaning, `text` and `peg` are built ([peg](gauntlet/results/peg-2026-12-19.md): JSON's grammar in 9 lines). A guard by `&&` was already read as branches; what held a guarded quotient in ℤ was the constant 2¹²⁵ ([andguard](gauntlet/results/andguard-2026-12-18.md)), now the literal of the least row that holds it and its uses ([ADR 0252](docs/decisions/0252-a-constant-is-the-literal-of-the-least-row-that-holds-its-uses.md), [constrow](gauntlet/results/constrow-2026-12-19.md)), and the examples' answers are compared on three targets. The run with storage covers 207 programs and none loses storage, two kinds of table that were never freed and a correct export that stopped found by it ([tablecopy](gauntlet/results/tablecopy-2026-12-19.md)); a table by a rule is of the state it is bound in ([ADR 0253](docs/decisions/0253-a-table-by-a-rule-is-of-the-state-it-is-bound-in.md)). Windows' rows over numerals are one kernel, d ← a·y + w, MULX, ADCX and ADOX where the machine has them ([rows](gauntlet/results/rows-2026-12-19.md)), found by a profiler that needs no elevation, `gauntlet/windows/sample.go`. Go's packages had their program: `sha256sum`, Go's `crypto/sha256`, `hash` and `encoding/hex`, streamed and equal to Go by hand ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
+1. **Go's packages, two programs**: `base64`, by Go's `encoding/base64` and beside it the pair in the language with its law, `decode(encode(s)) == s`, the first codec (flexibility-research §2); then `csvcut`, by `encoding/csv`, a reader with state and a fallible step.
+2. **A notation's faults and its price** ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md), [peg](gauntlet/results/peg-2026-12-19.md)): the block of a notation nobody calls is unchecked, a fault inside `peg`'s block names no line and column, `pegjson` compiles in 10.6 s.
+3. **The book's findings 325, 326 and 327**.
+4. **Catalan at C(1500)**, 1.17 times Go: a profile first.
 
-The plan's items are done (the last, [lawint](gauntlet/results/lawint-2026-12-19.md)); its assessment sets the next.
-
-**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
+**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.

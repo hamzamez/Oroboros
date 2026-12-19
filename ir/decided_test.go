@@ -24,15 +24,15 @@ func TestAComparisonTheFactsDecideIsItsValue(t *testing.T) {
 	}
 
 	// THE PLANTED FAULT: the comparison refused, as the pass did.
-	PlantDecidedFault = true
-	defer func() { PlantDecidedFault = false }()
+	PlantDecidedFault, PlantOrderOfTwoWords = true, true // an order of the two words is built since (ADR 0254)
+	defer func() { PlantDecidedFault, PlantOrderOfTwoWords = false, false }()
 	if err := entry(); err == nil || !strings.Contains(err.Error(), "no realization holds both") {
 		t.Errorf("with the decided comparison refused, want the refusal it was; got %v", err)
 	}
 
 	// AND THE πs: a decided comparison inside a disjunction states literals on
 	// the arm, which a constant no longer implies (Theorem E). Kept, W6 refuses.
-	PlantDecidedFault = false
+	PlantDecidedFault, PlantOrderOfTwoWords = false, false
 	PlantPiFault = true
 	defer func() { PlantPiFault = false }()
 	if err := entry(); err == nil || !strings.Contains(err.Error(), "Theorem E") {

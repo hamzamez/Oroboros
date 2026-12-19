@@ -1,6 +1,5 @@
 // A MAP KEYED BY STRINGS (ADR 0189 item 7): names an object's prototype holds are no keys,
 // `keys` is in the order on strings, and a count kept in a map is bounded by its loop.
-// opaque
 // inputs: 0 1 2 3 4 5
 // expect: 3 2 0 1 0 100
 fn word(k ∈ 0..5) {

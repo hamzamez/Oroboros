@@ -179,6 +179,13 @@ func expectFor(src string) string {
 	return ""
 }
 
+// literal calls each case at its inputs written out (-literal), so what it answers is mostly computed while compiling.
+var literal bool
+
+// literalAtMost is how many inputs a case called at literals may have: each call is the program inlined again, and int-decimal's twenty-one
+// compiled for minutes where one copy takes 24 s.
+const literalAtMost = 5
+
 func render(src, target string) string {
 	inputs := inputsFor(src)
 	d := driver[target]
@@ -199,40 +206,21 @@ func render(src, target string) string {
 	}
 	b.WriteString(body)
 	b.WriteString("\nexport fn main() {\n")
-	// AN OPAQUE CASE'S INPUTS ARE A LOOP'S COUNTER: called at a literal, `run`
-	// is inlined at a constant, each operation's facts a point, so a pure one
-	// folds and the rest take the narrowest realization that point proves; the
-	// realization a program with unknown inputs needs is never chosen
-	// (bits-edges' `&` past 32 bits on JavaScript compiled only so,
-	// pairsel-2026-11-21). The reducer does not unroll a loop, so each input
-	// reaches `run` unknown, its interval the counter's, exact; the inputs
-	// increase (a table of them read at the counter loses the bound, a literal
-	// table's element range unknown to the refinement layer).
-	if strings.Contains(src, "// opaque") {
-		// consecutive inputs are the counter itself; others the counter where
-		// it equals one, which in that arm is the join of the inputs, an
-		// interval, not a point
-		lo, hi, consecutive := inputs[0], inputs[len(inputs)-1], true
-		var is []string
-		for k, n := range inputs {
-			if k > 0 && n <= inputs[k-1] {
-				return "// an opaque case's inputs increase: " + fmt.Sprint(inputs) + "\n"
-			}
-			consecutive = consecutive && n == lo+k
-			is = append(is, fmt.Sprintf("caseI == %d", n))
-		}
-		fmt.Fprintf(&b, "    loop caseI = %d {\n", lo)
-		if consecutive {
-			fmt.Fprintf(&b, "        caseI <= %d -> { %s(run(caseI)); again(caseI + 1) }\n", hi, d.print)
-		} else {
-			fmt.Fprintf(&b, "        caseI <= %d -> {\n            if %s { %s(run(caseI)); () } else { () }\n            again(caseI + 1)\n        }\n",
-				hi, strings.Join(is, " || "), d.print)
-		}
-		b.WriteString("        else -> ()\n    }\n")
-	} else {
+	// THE INPUTS ARE A TABLE READ AT THE RUN'S INDEX, so each reaches `run` as a value of their hull and no point. Called at a literal, `run`
+	// is computed while compiling: a pure one folds, a closed loop is run (ADR 0250), and the rest take the narrowest realization a point
+	// proves, so the code a program with unknown inputs needs is never made (hidden-2026-12-19). `-literal` drives them so, and asks the
+	// compiler's own arithmetic for the same answers.
+	if literal {
 		for _, n := range inputs {
 			fmt.Fprintf(&b, "    %s(run(%d))\n", d.print, n)
 		}
+	} else {
+		var is []string
+		for _, n := range inputs {
+			is = append(is, fmt.Sprint(n))
+		}
+		fmt.Fprintf(&b, "    caseT = array { %s }\n    loop caseI = 0 {\n        caseI < %d -> { %s(run(caseT[caseI])); again(caseI + 1) }\n        else -> ()\n    }\n",
+			strings.Join(is, ", "), len(inputs), d.print)
 	}
 	b.WriteString("}\n")
 	return b.String()
@@ -555,7 +543,7 @@ func runCase(w *strings.Builder, c, work string, keep bool) bool {
 		case trapped[label] && !allowed[t]:
 			proof = append(proof, fmt.Sprintf("  %s: an integer operation is a trap, not a proof (built with -checked).\n"+
 				"    Prove it (a signature on run, a narrower range), or declare `// checked: %s — why`.", label, t))
-		case !trapped[label] && allowed[t]:
+		case !trapped[label] && allowed[t] && !literal: // at a literal an operation is computed, so its traps and its skips are the other run's to judge
 			proof = append(proof, fmt.Sprintf("  %s: `// checked:` names %s, and every operation there is proven. Remove it.", label, t))
 		}
 	}
@@ -582,6 +570,7 @@ func runCase(w *strings.Builder, c, work string, keep bool) bool {
 			failure = "an integer operation is a trap, not a proof (built with -checked)"
 		}
 		switch {
+		case failure == "" && literal:
 		case failure == "":
 			stale = append(stale, fmt.Sprintf("  %s: skipped because %q, and it builds, runs and agrees: a stale skip. Remove it.", t, why))
 		case !anyOf(failure, why):
@@ -665,6 +654,8 @@ func main() {
 			}
 			jobs = n
 			i++
+		case a == "-literal":
+			literal = true
 		case a == "-cases" && i+1 < len(os.Args):
 			caseDir = os.Args[i+1]
 			i++
@@ -718,10 +709,22 @@ func main() {
 	// so the order they run in changes none; each report is printed in the
 	// cases' order, as soon as every case before it is done.
 	var todo []string
+	left := 0
 	for _, c := range cases {
-		if name := strings.TrimSuffix(filepath.Base(c), ".oro"); filter == "" || strings.Contains(name, filter) {
-			todo = append(todo, c)
+		if name := strings.TrimSuffix(filepath.Base(c), ".oro"); filter != "" && !strings.Contains(name, filter) {
+			continue
 		}
+		if literal {
+			src, err := os.ReadFile(c)
+			if err == nil && len(inputsFor(string(src))) > literalAtMost {
+				left++
+				continue
+			}
+		}
+		todo = append(todo, c)
+	}
+	if left > 0 {
+		fmt.Printf("%d cases of more than %d inputs are not called at literals, each call a copy of the program\n", left, literalAtMost)
 	}
 	reports := make([]string, len(todo))
 	oks := make([]bool, len(todo))

@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strings"
 
 	"oroboros/core"
@@ -1003,9 +1004,9 @@ var PlantConstantNoSupplyToAJoin bool
 var PlantJoinOfHostsExact bool
 
 // bitExact reports a bit operation computed exactly: its result or an
-// operand that may be is held so.
+// operand that may be is held so, or the unsigned word's pair has not the operation.
 func (g *bigs) bitExact(s *Stmt) bool {
-	if g.isB(s.Res[0]) {
+	if g.isB(s.Res[0]) || g.offPair(s) {
 		return true
 	}
 	for _, a := range bitOperands(s) {
@@ -1138,9 +1139,17 @@ func (g *bigs) setHeld(v V, r int) {} // a value the rung makes is typed by what
 
 func (g *bigs) admits(v V, r int, s *Stmt) bool {
 	if r == lower {
-		return !g.isB(v)
+		return !g.isB(v) && !g.offPair(s)
 	}
 	return langOp(s)
+}
+
+// offPair reports s an operation of the lower row's kind that row has not: one over the digits of the unsigned word's pair (PairsLeaving), its
+// value a word's or a truth value, where one past the word is held in ℤ itself. A guard's name of such a value may be a word, and where every
+// operand is one the operation is the word's (hailstone's keys).
+func (g *bigs) offPair(s *Stmt) bool {
+	return g.tg.Word.Pair && len(s.Res) == 1 && g.f.exactDemand[s.Res[0]] && langOp(s) && (s.Op.IsCmp() || g.fits(s.Res[0])) &&
+		slices.ContainsFunc(s.Args, func(a V) bool { return !g.fits(a) })
 }
 
 func (g *bigs) up(v V, where string) V   { return g.widen(v, where) }
@@ -1219,6 +1228,15 @@ func (g *bigs) lowerRing(s *Stmt) {
 		w := g.fresh("int")
 		g.fs[w] = fact{v: x}
 		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: "big%-small", Args: s.Args, Res: []V{w}, Src: s.Src}, Stmt{Op: OThe, Name: backName, Type: ty, Args: []V{w}, Res: s.Res})
+		return
+	}
+	if name, ok := g.upperRow().ops[s.Op]; ok && g.offPair(s) && len(s.Args) == 2 {
+		g.ops++
+		x, t := g.fs[s.Res[0]].v, g.fresh(core.BigType)
+		g.fs[t] = fact{v: x}
+		args := []V{g.widen(s.Args[0], "an operand"), g.widen(s.Args[1], "an operand")}
+		g.stmts = append(g.stmts, Stmt{Op: OCall, Name: name, Args: args, Res: []V{t}, Src: s.Src})
+		g.back(t, s.Res[0], x)
 		return
 	}
 	for k, a := range s.Args {

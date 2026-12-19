@@ -2,8 +2,10 @@ package main
 
 import (
 	"math/big"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"oroboros/ir/llvm"
 	"oroboros/planted"
@@ -12,7 +14,9 @@ import (
 // ALGORITHM M'S ROW IS TWO CARRY CHAINS (rowasm-research §4, ADR 0249): the kernel and the loop it stands for compute one function.
 // Products of i and j digits, i and j from 1 to 18, so each remainder of the eight digits a turn is met, of digits all ones, whose
 // every column carries on both chains, alternating, sparse and mixed; each product's residues modulo 2^61 − 1, which no one wrong
-// digit keeps, against math/big's. Built for a machine with BMI2 and ADX, for one without, and asking the machine.
+// digit keeps, against math/big's. With each, the
+// rows of the other three addends: the quotient and remainder of xy + 5 by y (o −= q·b), x ± y·k and their difference (s + a·k, s's digits
+// or their complements), y·k alone. Built for a machine with BMI2 and ADX, for one without, and asking the machine.
 const rowProducts = "use io\n\n" +
 	"fn digit(p ∈ 0..3, i ∈ 0..18) (0..2^64-1) {\n" +
 	"    case {\n" +
@@ -34,7 +38,15 @@ const rowProducts = "use io\n\n" +
 	"        else -> {\n" +
 	"            x = number(k / 324 % 4, k / 18 % 18 + 1)\n" +
 	"            y = number(k / 1296, k % 18 + 1)\n" +
-	"            ignore(io.print_line(decimal(x * y % (2^61 - 1))))\n" +
+	"            z = x * y\n" +
+	"            w = digit(k % 4, k % 19) / 4\n" +
+	"            m = 2^61 - 1\n" +
+	"            ignore(io.print_line(decimal(z % m)))\n" +
+	"            ignore(io.print_line(decimal((z + 5) / y % m)))\n" +
+	"            ignore(io.print_line(decimal((z + 5) % y % m)))\n" +
+	"            ignore(io.print_line(decimal((x + y * w) % m)))\n" +
+	"            ignore(io.print_line(decimal((x - y * w) % m)))\n" +
+	"            ignore(io.print_line(decimal(y * w % m)))\n" +
 	"            again(k + 1)\n" +
 	"        }\n" +
 	"    }\n" +
@@ -68,8 +80,13 @@ func rowAnswers() string {
 	}
 	var out []string
 	for k := 0; k < 5184; k++ {
-		z := new(big.Int).Mul(number(k/324%4, k/18%18+1), number(k/1296, k%18+1))
-		out = append(out, z.Mod(z, m).String())
+		x, y := number(k/324%4, k/18%18+1), number(k/1296, k%18+1)
+		z := new(big.Int).Mul(x, y)
+		w := new(big.Int).Rsh(digit(k%4, k%19), 2)
+		z5, yw := new(big.Int).Add(z, big.NewInt(5)), new(big.Int).Mul(y, w)
+		for _, v := range []*big.Int{z, new(big.Int).Quo(z5, y), new(big.Int).Rem(z5, y), new(big.Int).Add(x, yw), new(big.Int).Sub(x, yw), yw} {
+			out = append(out, new(big.Int).Rem(v, m).String())
+		}
 	}
 	return strings.Join(out, " ")
 }
@@ -102,19 +119,28 @@ const rowSigned = "use io\n\n" +
 	"    }\n" +
 	"}\n"
 
-func rowSignedAnswers() string {
-	a := []int64{-5, 4611686018427387904, 7, -1, 3, -4611686018427387904, 0, 1, -1, 12}
+// rowPrinting is a row of naturals that prints at each digit, which no block may stand for.
+var rowPrinting = strings.NewReplacer("            o[i] := t", "            ignore(io.print_int(i))\n            o[i] := t", "-2^62..2^62", "0..2^62",
+	"-5, 4611686018427387904, 7, -1, 3, -4611686018427387904, 0, 1, -1, 12", "5, 4611686018427387904, 7, 1, 3, 4611686018427387903, 0, 1, 1, 12",
+	"(n - 1) * 4000000000000000000", "n * 2000000000000000000").Replace(rowSigned)
+
+// rowOver is what either prints: the digits of a·y, the first 8, 9 and 10 of a, and the last carry, print saying whether each place is too.
+func rowOver(a []int64, y func(n int64) int64, print bool) string {
 	m := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 64), big.NewInt(1))
 	var out []string
 	for n := int64(0); n < 3; n++ {
-		y, k := big.NewInt((n-1)*4000000000000000000+n), new(big.Int)
-		for _, x := range a[:8+n] {
-			t := new(big.Int).Mul(big.NewInt(x), y)
+		var digits []string
+		k := new(big.Int)
+		for i, x := range a[:8+n] {
+			t := new(big.Int).Mul(big.NewInt(x), big.NewInt(y(n)))
 			t.Add(t, k)
-			out = append(out, new(big.Int).And(t, m).String())
+			if print {
+				out = append(out, strconv.Itoa(i))
+			}
+			digits = append(digits, new(big.Int).And(t, m).String())
 			k = t.Rsh(t, 64)
 		}
-		out = append(out, k.String())
+		out = append(append(out, digits...), k.String())
 	}
 	return strings.Join(out, " ")
 }
@@ -128,7 +154,11 @@ func TestTheRowIsTwoCarryChains(t *testing.T) {
 		defer func() { llvm.MachineFacts = "" }()
 		return runOnMayFail(t, src, "windows")
 	}
-	want, signed := rowAnswers(), rowSignedAnswers()
+	want := rowAnswers()
+	signed := rowOver([]int64{-5, 4611686018427387904, 7, -1, 3, -4611686018427387904, 0, 1, -1, 12},
+		func(n int64) int64 { return (n-1)*4000000000000000000 + n }, false)
+	printing := rowOver([]int64{5, 4611686018427387904, 7, 1, 3, 4611686018427387903, 0, 1, 1, 12},
+		func(n int64) int64 { return n*2000000000000000000 + n }, true)
 	if _, err := on(rowProducts, "adx"); err != nil && strings.Contains(err.Error(), "0xc000001d") {
 		t.Skip("an illegal instruction: this machine has no BMI2 and ADX, so the kernel cannot be run here")
 	}
@@ -141,20 +171,39 @@ func TestTheRowIsTwoCarryChains(t *testing.T) {
 		if got, err := on(rowSigned, machine); err != nil || got != signed {
 			t.Errorf("a row of signed digits, the machine %q: %v\n got %s\nwant %s", machine, err, got, signed)
 		}
+		if got, err := on(rowPrinting, machine); err != nil || got != printing {
+			t.Errorf("a row that prints, the machine %q: %v\n got %s\nwant %s", machine, err, got, printing)
+		}
 	}
 	if !planted.Due(t) {
 		return
 	}
+	// a division whose row is wrong may never end its correction, which is as good as a wrong answer, and is not waited for
+	limit := programLimit
+	programLimit = 10 * time.Second
+	defer func() { programLimit = limit }()
 	llvm.PlantRowAsmChainsCut = true
 	got, err := on(rowProducts, "adx")
 	llvm.PlantRowAsmChainsCut = false
 	if err == nil && got == want {
-		t.Error("with the chains cut at each turn the products should be wrong, so the witness can fail")
+		t.Error("with the chains cut at each turn the answers should be wrong, so the witness can fail")
+	}
+	llvm.PlantRowAsmComplementDropped = true
+	got, err = on(rowProducts, "adx")
+	llvm.PlantRowAsmComplementDropped = false
+	if err == nil && got == want {
+		t.Error("with the division's row run without its complements the quotients should be wrong, so the witness can fail")
 	}
 	llvm.PlantRowAsmSignUnread = true
 	got, err = on(rowSigned, "adx")
 	llvm.PlantRowAsmSignUnread = false
 	if err == nil && got == signed {
 		t.Error("a row of signed digits taken as naturals should answer wrong, so the witness can fail")
+	}
+	llvm.PlantRowAsmEffectDropped = true
+	got, err = on(rowPrinting, "adx")
+	llvm.PlantRowAsmEffectDropped = false
+	if err == nil && got == printing {
+		t.Error("a row that prints, taken as a block, should lose what it prints, so the witness can fail")
 	}
 }

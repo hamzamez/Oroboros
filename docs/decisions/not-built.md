@@ -369,8 +369,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - closedloop ([closedloop](../../gauntlet/results/closedloop-2026-12-18.md), ADR 0250): the run again after the realizations,
   so a constant's decimal rendering folds; a table result read but not frozen, or lent to a pure host call; numerals past the
   word as results; strings and maps in a closed loop.
-- rowasm ([rowasm](../../gauntlet/results/rowasm-2026-12-19.md), ADR 0249): the division's row, o −= q·b, as two chains (π's time); the sum
-  of two numerals by the same means.
+- rows ([rows](../../gauntlet/results/rows-2026-12-19.md), ADR 0249): the sum's and the difference's chain unrolled; Catalan's C(1500), 1.18
+  times Go, short rows.
 - constrow ([constrow](../../gauntlet/results/constrow-2026-12-19.md), ADR 0252): the double word's quotient by a constant kept in two
   words where it passes both (`x / 2⁶² < 2⁶³`, x a product of two words); the ring's `x + c − c` on Go's digits.
 - golibsha ([golibsha](../../gauntlet/results/golibsha-2026-12-18.md)): the decode of a host string, `go.text`, printed once a file as a

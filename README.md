@@ -165,13 +165,14 @@ built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is
 A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
 of any size ([constrow](gauntlet/results/constrow-2026-12-19.md)).
 
+On Windows the inner loops over integers of any size use the machine's two carry chains where it has them: π's digits take 0.88 times what Go's
+`math/big` takes ([rows](gauntlet/results/rows-2026-12-19.md)).
+
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. The division's inner loop as two carry chains, as the product's now is
-   ([rowasm](gauntlet/results/rowasm-2026-12-19.md): Catalan's numbers on Windows faster than Go's `math/big` at C(3000)).
-2. The run of the IR with storage through tables a host hands back.
-3. A guard on a product of two unknowns, by the law the random search checks.
+1. The run of the IR with storage through tables a host hands back.
+2. A guard on a product of two unknowns, by the law the random search checks.
 
 ## Try it
 

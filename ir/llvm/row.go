@@ -13,26 +13,42 @@ import (
 
 // ALGORITHM M'S ROW AS TWO CARRY CHAINS (rowasm-research, hamza's Q1 in kernels-research §6, ADR 0249).
 //
-// The row o ← o + y·a·B^j is the loop
+// The row d ← a·y + w on the digits [0, n), from a carry k₀, is the loop
 //
-//	loop (i, k, o):  i < n ->  t = a[ao + i] * y + o[oo + i] + k  (the double word);  o[oo + i] := t & (B − 1);
-//	                           continue(i + 1, t >> 64, o)
+//	loop (i, k, d):  i < n ->  t = a[ao + i] * y + w[wo + i] + k  (the double word);  d[do + i] := t & (B − 1);
+//	                           continue(i + 1, t >> 64, d)
 //	                 else   ->  (its exit, printed as written)
 //
-// a fold whose state is one word k ∈ [0, B), since t ≤ B² − 1 where a's and o's digits, y and k are in [0, B). With aᵢ·y = H·B + L
-// the same digit is (L + H' + c) + oᵢ + d, two full adders (ADR 0108's φ, twice) whose carries c and d are CF's and OF's: MULX,
-// ADCX and ADOX, which LLVM never selects (kernels-research §7). Where IR_P's text is that loop, its digits words of tables of
-// 64-bit elements on x86_64, the printer runs the row as one inline assembly block before the loop's head, on a machine whose
-// CPUID says BMI2 and ADX, and stores the loop's state at its end (i = n, k the last carry): the loop's own test then takes its exit.
-// On any other machine the loop runs as printed. The two compute one function: kᵢ = H_{i−1} + cᵢ + dᵢ by induction, each
+// a fold whose state is one word k ∈ [0, B), since t ≤ B² − 1 where the digits, y and k are in [0, B). w is
+//
+//   - d itself, read where it is written: the product's row, o += y·a·B^j;
+//   - d with both digits complemented, x̄ = B − 1 − x: o −= y·a·B^j, since the low digits of o − y·a are the complement of those of ō + y·a,
+//     and the last carry is what the next digit of o loses. It is Algorithm D's row;
+//   - another table, or its digits' complements: s + a·y and the difference a·y − s, the ring's multiply-accumulate by a word;
+//   - nothing: the product by a word, a·y.
+//
+// With aᵢ·y = H·B + L the digit is (L + H' + c) + wᵢ + e, two full adders (ADR 0108's φ, twice) whose carries c and e are CF's and OF's:
+// MULX, ADCX and ADOX, which LLVM never selects (kernels-research §7). Where IR_P's text is that loop and nothing more, its digits words
+// of tables of 64-bit elements on x86_64, the printer runs the row as one inline assembly block before the loop's head, on a machine whose
+// CPUID says BMI2 and ADX, and stores the loop's state at its end (i = n, k the last carry): the loop's own test then takes its exit. On
+// any other machine the loop runs as printed. The two compute one function: kᵢ = H_{i−1} + cᵢ + eᵢ by induction, each
 // ⌊(the row so far) / B^i⌋ (TestTheRowIsTwoCarryChains).
 
-// row is a recognized row: the loop's index, carry and buffer parameters by position, and what it reads from outside.
+// row is a recognized row: the loop's index, carry and destination by their places among its parameters, and what it reads from outside.
 type row struct {
-	ii, ki, oi   int  // positions of i, k and o among the loop's parameters
-	a, ao, oo, y ir.V // the factor's table, its offset, the buffer's offset, the digit
-	bound        ir.V // n: i < n
+	ii, ki, oi    int  // i, k and d
+	a, ao, oo, y  ir.V // the factor's table and its offset, the destination's offset, the factor y
+	w, wo         ir.V // the addend's table and its offset where it is another table
+	addend        int
+	negIn, negOut bool // the addend's digits, and the destination's, taken through their complements
+	bound         ir.V // n: i < n
 }
+
+const (
+	addNone  = iota // a·y
+	addSelf         // the destination's own digit
+	addOther        // another table's
+)
 
 // PlantRowAsmSignUnread takes a row whose digits, factor or carry may be negative: MULX multiplies naturals, and a row of signed digits
 // answers wrong (cmd/build's TestTheRowIsTwoCarryChains).
@@ -129,30 +145,54 @@ func (p *printer) rowOf(s *ir.Stmt) (row, bool) {
 		}
 		s1 = ts.Args[1]
 	}
-	sd := def(s1)
-	if sd == nil || sd.Op != ir.OAdd || len(sd.Args) != 2 {
+	// s1 is a[ao + i] * y, or that and the addend's digit
+	prod := def(s1)
+	var addend *ir.Stmt
+	if prod != nil && prod.Op == ir.OAdd && len(prod.Args) == 2 {
+		prod, addend = def(prod.Args[0]), def(prod.Args[1])
+		if prod == nil || prod.Op != ir.OMul {
+			prod, addend = addend, prod
+		}
+		if x := p.complemented(defs, addend); x != nil {
+			addend, r.negIn = x, true
+		}
+		if addend == nil || addend.Op != ir.OIndex {
+			return r, false
+		}
+	}
+	if prod == nil || prod.Op != ir.OMul || len(prod.Args) != 2 {
 		return r, false
 	}
-	prod, oread := def(sd.Args[0]), def(sd.Args[1])
-	if prod == nil || prod.Op != ir.OMul {
-		prod, oread = oread, prod
-	}
-	if prod == nil || prod.Op != ir.OMul || oread == nil || oread.Op != ir.OIndex || len(prod.Args) != 2 {
+	// the destination is the buffer the loop carries, written at do + i with t & (B − 1) or its complement
+	oo, ok := p.offset(def, isI, set.Args[1])
+	if !ok || p.inside(s, oo) || src(set.Args[0]) != body.Params[oi] {
 		return r, false
 	}
-	// o[oo + i] read and written at one index, of the buffer the loop carries
-	if src(oread.Args[0]) != body.Params[oi] || src(set.Args[0]) != body.Params[oi] {
-		return r, false
-	}
-	oo, ok1 := p.offset(def, isI, oread.Args[1])
-	oo2, ok2 := p.offset(def, isI, set.Args[1])
-	if !ok1 || !ok2 || oo != oo2 || p.inside(s, oo) {
-		return r, false
-	}
-	// the stored word is t & (B − 1)
 	low := def(set.Args[2])
+	if x := p.complemented(defs, low); x != nil {
+		low, r.negOut = x, true
+	}
 	if low == nil || low.Op != ir.OAnd || len(low.Args) != 2 || low.Args[0] != t || !p.equalsConst(low.Args[1], twoTo64m1) {
 		return r, false
+	}
+	naturals := []ir.V{body.Params[ki]}
+	if addend != nil {
+		wo, ok := p.offset(def, isI, addend.Args[1])
+		if !ok || p.inside(s, wo) {
+			return r, false
+		}
+		switch {
+		case src(addend.Args[0]) == body.Params[oi] && wo == oo:
+			r.addend = addSelf
+		case !p.inside(s, addend.Args[0]):
+			r.addend, r.w, r.wo = addOther, addend.Args[0], wo
+			if et, _ := p.elem(r.w); et != "i64" {
+				return r, false
+			}
+		default:
+			return r, false
+		}
+		naturals = append(naturals, addend.Res[0])
 	}
 	// a[ao + i] * y, a and y from outside
 	x, y := def(prod.Args[0]), prod.Args[1]
@@ -162,7 +202,7 @@ func (p *printer) rowOf(s *ir.Stmt) (row, bool) {
 	if x == nil || x.Op != ir.OIndex || p.inside(s, x.Args[0]) || p.inside(s, y) {
 		return r, false
 	}
-	ao, ok := p.offset(def, isI, x.Args[1])
+	ao, ok := p.offset(def, isI, x.Args[1]) // a is no version of the destination, which is inside
 	if !ok || p.inside(s, ao) {
 		return r, false
 	}
@@ -174,14 +214,58 @@ func (p *printer) rowOf(s *ir.Stmt) (row, bool) {
 		return r, false
 	}
 	// NATURALS, each proven: the theorem's digits are in [0, B), and the kernel multiplies and carries so
-	for _, v := range []ir.V{x.Res[0], y, oread.Res[0], body.Params[ki]} {
+	for _, v := range append(naturals, x.Res[0], y) {
 		if p.lo(v) < 0 && !PlantRowAsmSignUnread {
 			return r, false
+		}
+	}
+	// AND NOTHING MORE: the block stands for every turn of the loop, so a statement that does anything but the row's arithmetic, its reads
+	// and its one store, a print at each digit, would be lost
+	for _, b := range []*ir.Region{body, arm} {
+		for i := range b.Stmts {
+			if q := &b.Stmts[i]; q != set && !rowPure(q) && !PlantRowAsmEffectDropped {
+				return r, false
+			}
 		}
 	}
 	r.a, r.ao, r.oo, r.y = x.Args[0], ao, oo, y
 	return r, true
 }
+
+// rowPure says s is arithmetic or a read that the row's own block may stand for: no call but the rows' conversions and U's xor, no region,
+// no store, and no check that stops the program (-checked).
+func rowPure(s *ir.Stmt) bool {
+	if len(s.Sub) > 0 || s.Mode == ir.MTrap {
+		return false
+	}
+	switch s.Op {
+	case ir.OCall:
+		return s.Name == "u64-of" || s.Name == "int-of-u64" || s.Name == "u64^"
+	case ir.OConst, ir.OAdd, ir.OMul, ir.OShr, ir.OAnd, ir.OIndex, ir.OLt, ir.OGe, ir.OThe, ir.OLen:
+		return true
+	}
+	return false
+}
+
+// PlantRowAsmEffectDropped takes a loop that does more than the row, whose other work the block then skips
+// (TestTheRowIsTwoCarryChains).
+var PlantRowAsmEffectDropped bool
+
+// complemented is the digit s complements, s = x ⊕ (B − 1) on the unsigned word, nil where it is none.
+func (p *printer) complemented(defs map[ir.V]*ir.Stmt, s *ir.Stmt) *ir.Stmt {
+	if s == nil || s.Op != ir.OCall || s.Name != "u64^" || len(s.Args) != 2 {
+		return nil
+	}
+	for j := range 2 {
+		if p.equalsConst(s.Args[j], twoTo64m1) {
+			return defs[s.Args[1-j]]
+		}
+	}
+	return nil
+}
+
+// PlantRowAsmComplementDropped runs a conjugate row as the plain one, o += y·a for o −= y·a (TestTheRowIsTwoCarryChains).
+var PlantRowAsmComplementDropped bool
 
 // offset reads e as off + i, i the loop's index (either order), answering off; e = i alone is offset 0, written -1.
 func (p *printer) offset(def func(ir.V) *ir.Stmt, isI func(ir.V) bool, e ir.V) (ir.V, bool) {
@@ -306,49 +390,68 @@ func (p *printer) rowAsm(s *ir.Stmt, r row, head string) {
 		}
 		return p.addr(tab, ix, "i64")
 	}
-	ap, op := at(r.a, r.ao), at(s.Args[r.oi], r.oo)
-	one, eight := "%"+p.fresh("rowone"), "%"+p.fresh("rowfour")
+	ap, dp := at(r.a, r.ao), at(s.Args[r.oi], r.oo)
+	wp := dp
+	if r.addend == addOther {
+		wp = at(r.w, r.wo)
+	}
+	one, eight := "%"+p.fresh("rowone"), "%"+p.fresh("roweight")
 	p.line("%s = and i64 %s, %d", one, cnt, rowTurn-1)
 	p.line("%s = lshr i64 %s, 3", eight, cnt)
 	res := "%" + p.fresh("rowres")
-	p.line("%s = call { i64, ptr, ptr, i64, i64 } asm sideeffect \"%s\", \"=r,=r,=r,={rcx},=r,0,1,2,3,4,{rdx},~{r8},~{r9},~{r10},~{dirflag},~{fpsr},~{flags},~{memory}\"(i64 %s, ptr %s, ptr %s, i64 %s, i64 %s, i64 %s)",
-		res, asmText(rowKernel()), p.as(s.Args[r.ki], "i64"), ap, op, one, eight, p.as(r.y, "i64"))
+	p.line("%s = call { i64, ptr, ptr, i64, i64, ptr } asm sideeffect \"%s\", \"=r,=r,=r,={rcx},=r,=r,0,1,2,3,4,5,{rdx},~{r8},~{r9},~{r10},~{r11},~{dirflag},~{fpsr},~{flags},~{memory}\"(i64 %s, ptr %s, ptr %s, i64 %s, i64 %s, ptr %s, i64 %s)",
+		res, asmText(rowKernel(r)), p.as(s.Args[r.ki], "i64"), ap, dp, one, eight, wp, p.as(r.y, "i64"))
 	kf := "%" + p.fresh("rowk")
-	p.line("%s = extractvalue { i64, ptr, ptr, i64, i64 } %s, 0", kf, res)
+	p.line("%s = extractvalue { i64, ptr, ptr, i64, i64, ptr } %s, 0", kf, res)
 	p.line("store %s %s, ptr %s", p.ty(body.Params[r.ii]), p.asTo(r.bound, p.ty(body.Params[r.ii]), body.Params[r.ii]), p.slot(body.Params[r.ii]))
 	p.line("store i64 %s, ptr %s", kf, p.slot(body.Params[r.ki]))
 	p.line("br label %%%s", head)
 	p.label(skip)
 }
 
-// rowKernel is the row's assembly: $0 the carried word, $1 and $2 the two tables' addresses, rcx the digits taken one at a time
-// (n mod 8) and $4 the eights, rdx the digit y. CF and OF carry between digits and between the two loops, so nothing between them
-// writes a flag: lea steps, jrcxz tests, mov moves. Each high half is the next digit's addend, in $0 and r9 by turns.
+// rowKernel is r's assembly: $0 the carried word, $1 the factor's address, $2 the destination's, $5 the addend's, rcx the digits taken one
+// at a time (n mod 8) and $4 the eights, rdx the factor y. CF and OF carry between digits and between the two loops, so nothing between
+// them writes a flag: lea steps, jrcxz tests, mov moves, not complements. Each high half is the next digit's addend, in $0 and r9 by turns.
 //
-// THE LOOP'S HEAD IS ALIGNED. One fast world's code, instruction for instruction the same, ran C(3000) in 2,125 ms or 2,334 by
-// where the linker put it (rowasm-2026-12-19): the kernel places itself.
+// THE LOOP'S HEAD IS ALIGNED. One program's code, instruction for instruction the same, ran C(3000) in 2,125 ms or 2,334 by where the
+// linker put it (rowasm-2026-12-19): the kernel places itself.
 const rowTurn = 8 // the digits a turn of the long loop takes (C(3000) 1,482 ms, by four 1,541)
 
-func rowKernel() string {
+func rowKernel(r row) string {
 	var b strings.Builder
 	cut := ""
 	if PlantRowAsmChainsCut {
 		cut = "testq %rcx, %rcx\n\t"
 	}
+	negIn, negOut := r.negIn, r.negOut && !PlantRowAsmComplementDropped
 	digit := func(off int, carry, high string) {
-		fmt.Fprintf(&b, "mulxq %d($1), %%r8, %s\n\tadcxq %s, %%r8\n\tadoxq %d($2), %%r8\n\tmovq %%r8, %d($2)\n\t", off, high, carry, off, off)
+		fmt.Fprintf(&b, "mulxq %d($1), %%r8, %s\n\tadcxq %s, %%r8\n\t", off, high, carry)
+		switch {
+		case r.addend == addNone:
+		case negIn:
+			fmt.Fprintf(&b, "movq %d($5), %%r11\n\tnotq %%r11\n\tadoxq %%r11, %%r8\n\t", off)
+		default:
+			fmt.Fprintf(&b, "adoxq %d($5), %%r8\n\t", off)
+		}
+		if negOut {
+			b.WriteString("notq %r8\n\t")
+		}
+		fmt.Fprintf(&b, "movq %%r8, %d($2)\n\t", off)
+	}
+	step := func(n int) {
+		fmt.Fprintf(&b, "leaq %d($1), $1\n\tleaq %d($2), $2\n\tleaq %d($5), $5\n\t%sleaq -1(%%rcx), %%rcx\n", n, n, n, cut)
 	}
 	b.WriteString("xorl %r10d, %r10d\n\tjmp 2f\n1:\n\t")
 	digit(0, "$0", "%r9")
-	b.WriteString("movq %r9, $0\n\tleaq 8($1), $1\n\tleaq 8($2), $2\n\t" + cut + "leaq -1(%rcx), %rcx\n2:\n\tjrcxz 3f\n\tjmp 1b\n3:\n\t")
-	b.WriteString("movq $4, %rcx\n\tjmp 5f\n\t.p2align 5\n4:\n\t")
+	b.WriteString("movq %r9, $0\n\t")
+	step(8)
+	b.WriteString("2:\n\tjrcxz 3f\n\tjmp 1b\n3:\n\tmovq $4, %rcx\n\tjmp 5f\n\t.p2align 5\n4:\n\t")
 	for d := 0; d < rowTurn; d += 2 {
 		digit(8*d, "$0", "%r9")
 		digit(8*d+8, "%r9", "$0")
 	}
-	fmt.Fprintf(&b, "leaq %d($1), $1\n\tleaq %d($2), $2\n\t", 8*rowTurn, 8*rowTurn)
-	b.WriteString(cut + "leaq -1(%rcx), %rcx\n5:\n\tjrcxz 6f\n\tjmp 4b\n6:\n\t")
-	b.WriteString("adcxq %r10, $0\n\tadoxq %r10, $0")
+	step(8 * rowTurn)
+	b.WriteString("5:\n\tjrcxz 6f\n\tjmp 4b\n6:\n\tadcxq %r10, $0\n\tadoxq %r10, $0")
 	return b.String()
 }
 

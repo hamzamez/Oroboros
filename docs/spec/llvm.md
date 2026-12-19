@@ -203,7 +203,8 @@ bit leaf in [0, 2]) and `PlantAdderReadFault` (any shift read as the carry).
 
 ### 3d′. Algorithm M's row, two carry chains (ADR 0249, rowasm-research)
 
-A loop that is the row o += y·a·B^j, its digits, its factor and its carry proven natural and held in 64 bits, is printed on x86_64 with one
+A loop that is a row d ← a·y + w and nothing more (w the destination itself, another table, either's digits complemented, or nothing), its
+digits, its factor and its carry proven natural and held in 64 bits, is printed on x86_64 with one
 inline assembly block before its head: MULX, ADCX and ADOX, eight digits a turn, run where `@oro.machine.adx` answers true (CPUID's leaf 7, BMI2
 and ADX, asked once a process and kept). The block leaves the index at its bound and the carry's word at the row's last, so the loop, printed
 after it as written, takes its exit; on any other machine the loop runs. The two compute one function

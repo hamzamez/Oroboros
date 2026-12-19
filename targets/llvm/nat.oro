@@ -685,8 +685,9 @@ module big/nat {
             }
         }
     }
-    // one loop over [0, m), each operand 0 past its size, so no carry crosses from a loop to another and the table is born
-    // full (fill.go's written prefix, the tail at m and m + 1); cm says s's digits are taken through the complement, c0 its carry
+    // THE DOMAIN SPLITS WHERE THE SHORTER OPERAND ENDS, [0, n) ⊔ [n, m), as A's does: on the first each digit is a's times k and s's, a
+    // row with no test of i at a digit (rowasm-2026-12-19), on the second whichever is left, the other 0. cm says s's digits are taken
+    // through the complement, c0 its carry; it is one value the whole way, so it chooses a loop and not a digit
     fn malp(o linear, s, ms0, a, ma0, k, cm, c0, sp, ss) {
         ls = len(s) - 1
         la = len(a) - 1
@@ -696,19 +697,52 @@ module big/nat {
         k1 = if ma0 > la { la } else { ma0 }
         ma = if k1 > n2 { n2 } else { k1 }
         m = if ms > ma { ms } else { ma }
-        loop i = 0, c = c0, top = 0 {
-            // THE CARRY IS AT MOST k + 1 ≤ 2⁶² + 1, by induction (t ≤ (B − 1)·k + (B − 1) + c), which no interval finds:
-            // stated once, where the loop ends, never taken
-            i >= m && c > 4611686018427387905 -> abandon("not a numeral: a carry past its bound")
-            i >= m -> mafin(o, m, c - c0, top, sp, ss)
-            else -> {
-                ai = if i < ma { a[i] } else { 0 }
-                si = if i < ms { s[i] } else { 0 }
-                t = ai * k + (if cm { dm - si } else { si }) + c
-                d = t & dm
-                o[i] := d
-                again(i + 1, t >> dbits, if d != 0 { i + 1 } else { top })
+        n = if ms > ma { ma } else { ms }
+        c1 = if cm { marow1(o, s, a, n, k) } else { marow(o, s, a, n, k) }
+        case {
+            // THE CARRY IS AT MOST k + 1 ≤ 2⁶² + 1, by induction (t ≤ (B − 1)·k + (B − 1) + c), which no interval finds: stated once at the
+            // end of each loop, never taken
+            c1 > 4611686018427387905 -> abandon("not a numeral: a carry past its bound")
+            else -> loop i = if n > 0 { n } else { 0 }, c = c1 {
+                i >= m && c > 4611686018427387905 -> abandon("not a numeral: a carry past its bound")
+                i >= m -> mafin(o, m, c - c0, mtop(o, m), sp, ss)
+                else -> {
+                    ai = if i < ma { a[i] } else { 0 }
+                    si = if i < ms { s[i] } else { 0 }
+                    t = ai * k + (if cm { dm - si } else { si }) + c
+                    o[i] := t & dm
+                    again(i + 1, t >> dbits)
+                }
             }
+        }
+    }
+    // s + a·k and (B^n − 1 − s) + a·k + 1 on the first n digits, the last carry answered
+    fn marow(o linear, s, a, n, k) {
+        loop i = 0, c = 0 {
+            i >= n -> c
+            else -> {
+                t = a[i] * k + s[i] + c
+                o[i] := t & dm
+                again(i + 1, t >> dbits)
+            }
+        }
+    }
+    fn marow1(o linear, s, a, n, k) {
+        loop i = 0, c = 1 {
+            i >= n -> c
+            else -> {
+                t = a[i] * k + (s[i] ⊕ dm) + c
+                o[i] := t & dm
+                again(i + 1, t >> dbits)
+            }
+        }
+    }
+    // the size of the first m digits: past the last that is not 0, read from the top, where it is
+    fn mtop(o linear, m) {
+        loop i = m {
+            i < 1 || i > len(o) -> 0
+            o[i - 1] != 0 -> i
+            else -> again(i - 1)
         }
     }
     // the true top c at m and the header at m + 1; c = −1 says the digits are B^m − |v|, negated first
@@ -1055,14 +1089,12 @@ module big/nat {
         lv = len(v) - 1
         k1 = if k0 > lo { lo } else { k0 }
         k = if k1 > lv { lv } else { k1 }
-        loop i = 0, pc = 0, bw = 0, cur = if k > 0 { o[b] & dm } else { 0 } {
-            i >= k -> if b + k >= 0 { t = o[b + k] - pc - bw; o[b + k] := t & dm } else { () }
+        loop i = 0, c = 0 {
+            i >= k -> if b + k >= 0 { o[b + k] := (o[b + k] - c) & dm } else { () }
             else -> {
-                p = q * v[i] + pc
-                t = cur - (p & dm) - bw
-                nx = o[b + i + 1] & dm
-                o[b + i] := t & dm
-                again(i + 1, p >> dbits, if t < 0 { 1 } else { 0 }, nx)
+                t = v[i] * q + (o[b + i] ⊕ dm) + c
+                o[b + i] := (t & dm) ⊕ dm
+                again(i + 1, t >> dbits)
             }
         }
     }

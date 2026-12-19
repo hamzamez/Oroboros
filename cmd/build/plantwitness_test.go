@@ -25,7 +25,6 @@ func TestMain(m *testing.M) {
 
 // witnesses are faults whose witness is a whole test: each with the test that fails under it, and its package's directory.
 var witnesses = []struct{ dir, plant, test string }{
-	{"ir", "ir.PlantAnalysisMemoOff", "TestTheAnalysisMemoChangesNoFact"},
 	{"ir", "ir.PlantFillLenApart", "TestTheWrittenPrefixTheorem"},
 	{"cmd/gen", "emit.PlantEntryTableIsWords", "TestAParameterTableIsTheHostsIntegers"},
 	{"cmd/gen", "emit.PlantNoTelescopeHull", "TestATelescopeIsASeparation"},
@@ -59,7 +58,7 @@ func witnessEnv(plant string) []string {
 	var env []string
 	for _, kv := range os.Environ() {
 		if !strings.HasPrefix(kv, "ORO_FAULTS=") && !strings.HasPrefix(kv, "ORO_FAULT_FILES=") && !strings.HasPrefix(kv, "ORO_PLANTS=") &&
-			!strings.HasPrefix(kv, "ORO_PROPERTY=") {
+			!strings.HasPrefix(kv, "ORO_PROPERTY=") && !strings.HasPrefix(kv, "ORO_CHANGED=") {
 			env = append(env, kv)
 		}
 	}

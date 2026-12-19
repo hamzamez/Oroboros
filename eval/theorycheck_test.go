@@ -10,15 +10,12 @@ import (
 	"oroboros/planted"
 )
 
-// THE COMPILER'S LIBRARIES ARE THEORIES CHECKED ONCE, ON EVERY TARGET THEY SERVE (ADR 0035, 0099, 0101; step 4a, the reducer's
-// instances deleted). What the old tests asked of each theory by the reducer (ir's TestTheLibraryIsDecidedOnEveryTargetItServes,
-// emit's TestTheNumeralsOfAnyLengthCheckAsATheory, TestTheLimbLibraryChecksAsATheory, TestALimbDivisorNeedsItsPrecondition) is
-// asked here of the instances a program's call stages, by the evaluator:
-//   - every K(ℕ*) operation a plan calls is decided under its parameters' sets on every target whose integers above the word
-//     are K(ℕ*), windows and windows32; THE FAULT reads the two-digit lemma on ℤ's operations alone, and windows32's `div` is
-//     undecided (P4 would inline it and each program pay: two compiled for over 20 minutes, noend-2026-11-17);
-//   - every fixed-limb operation at every width the corpus uses and at the extremes, on every target that takes the rung;
-//     THE FAULT states no divisor's `where`, and short division is refused.
+// THE COMPILER'S LIBRARIES ARE THEORIES CHECKED ONCE, ON EVERY TARGET THEY SERVE (ADR 0035, 0099, 0101):
+//   - every K(ℕ*) operation a program's plan calls is decided under its parameters' sets, on windows and windows32. ir's
+//     TestTheLibraryIsDecidedOnEveryTargetItServes asks more, every step, those copied into a program with them, on every target of the
+//     theory, and holds the fault; a merge draws a third of those (sampleOf), so what programs call is asked whole here;
+//   - every fixed-limb operation at every width the corpus uses and at the extremes, on every target that takes the rung. THE FAULT states no
+//     divisor's `where`, and short division is refused.
 func TestTheTheoriesAreCheckedOnceOnTheirTargets(t *testing.T) {
 	load := func(name string) *emit.Target {
 		t.Helper()
@@ -55,12 +52,6 @@ func TestTheTheoriesAreCheckedOnceOnTheirTargets(t *testing.T) {
 	}
 	if !planted.Due(t) {
 		return
-	}
-	ir.PlantQuotientWordOnly, ir.PlantRepresentationRedecided = true, true
-	_, err := ir.NatCallee(load("windows32"), "div") // the instances are memoized by the target: a fresh one
-	ir.PlantQuotientWordOnly, ir.PlantRepresentationRedecided = false, false
-	if err == nil || !strings.Contains(err.Error(), "not decided") {
-		t.Errorf("with the lemma on ℤ's operations alone windows32's div should be undecided, so the check reaches the rule; got %v", err)
 	}
 	emit.PlantLimbDivisorUnstated = true
 	defer func() { emit.PlantLimbDivisorUnstated = false }()

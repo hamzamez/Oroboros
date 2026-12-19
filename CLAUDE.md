@@ -173,17 +173,15 @@ realizations', the storage terms') are stored on disk once a machine ([instcache
 `%LocalAppData%\oroboros\instances`, `ORO_NOCACHE=1` off), and memoized by the target's value within a process ([natmemo](gauntlet/results/natmemo-2026-11-28.md): the planted
 faults registered by `go run ./cmd/plants`, part of the key). A memo over a target keys on its
 version (`emit/version.go`, every write by `SetPrim`), and what a compile records of a load is on the
-target (`Target.Cache`, [targetleak](gauntlet/results/targetleak-2026-11-28.md)); the analysis memo is off,
-turning it on a step with its own check
-([analysismemofix](gauntlet/results/analysismemofix-2026-11-28.md)). The check has a memory budget and
+target (`Target.Cache`, [targetleak](gauntlet/results/targetleak-2026-11-28.md)). The check has a memory budget and
 prints it. **From scratch** (`-full`, and
-any run when the last one from scratch is a day old) it reuses nothing, 22½ minutes under the memory budget (2026-11-28), its steps
+any run when the last one from scratch is a day old) it reuses nothing, 26 minutes by day (2026-12-19), its steps
 finishing together, so the machine's total work is the bound (the compiler step a schedule,
 `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));
 an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles
 on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)). A test past five minutes and three
 times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15). **A step is committed to its branch after a precheck and a plain check; the
-check from scratch runs once, before the merge into main** (hamza, 2026-12-15). **A plain check is the light tier** (ADR 0248): a
+check from scratch runs once, before the merge into main** (hamza, 2026-12-15). It plants the faults the branch affects; `-night`, at night, every one, each random search whole where a merge draws a quarter (hamza, 2026-12-19, [slots](gauntlet/results/slots-2026-12-19.md), [nightly](gauntlet/results/nightly-2026-12-19.md)). **A plain check is the light tier** (ADR 0248): a
 test of 2 s or more, 91% of the compiler step's time, runs from scratch, and in a plain run only where its file is edited; the
 emission step runs beside the others there, alone only under `-timing` or `-accept`.
 

@@ -49,7 +49,7 @@ func TestTheNightsFaultsAreSaid(t *testing.T) {
 		t.Errorf("ten hours ago: %s", s)
 	}
 	for _, last := range []string{at(40), ""} {
-		if s := faultsSaid(last, now); !strings.Contains(s, "-faults") {
+		if s := faultsSaid(last, now); !strings.Contains(s, "-night") {
 			t.Errorf("%q: want it asked for, got %s", last, s)
 		}
 	}

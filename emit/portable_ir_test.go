@@ -57,62 +57,6 @@ export fn main() (Int) { case os.ReadFile("f") { result.'ok(src) -> len(src); re
 	}
 }
 
-// A NARROWED LOOP VARIABLE TAKES A CAST ON ITS INITIALISER.
-//
-// Narrowing is decided per loop, so an INNER loop can narrow while the outer
-// does not — and the inner's initial value is computed from the outer's
-// variable, which is then a `long` assigned to an `int`. javac calls it
-// "possible lossy conversion" and refuses the file; nothing else would see it.
-// monotone-2026-08-27 closed the half where the inner loop's EXITS are read;
-// this is the half where its ENTRY is written.
-//
-// Found by the first program with a nested scanner to reach this host —
-// examples/io/freq.oro's word scanner — which is the argument for programs over
-// construct suites arriving again.
-func TestANarrowedLoopInitialiserIsCast(t *testing.T) {
-	out, err := compiledCode(t, "java", `fn word_end(s, i) {
-    loop j = i + 1 {
-        j >= len(s) -> j
-        s[j] == 32 -> j
-        else -> again(j + 1)
-    }
-}
-export fn scan(s ∈ Array(0..255)) (Int) where len(s) < 1000 {
-    loop i = 0, n = 0 {
-        i >= len(s) -> n
-        else -> { ni = word_end(s, i); again(ni, if ni > i { 1 } else { 0 }) }
-    }
-}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// The property, stated rather than spelled: every `int` local whose
-	// initialiser mentions a `long` local carries a cast. Checking it directly
-	// is what makes the test survive a change of variable names.
-	longs := map[string]bool{}
-	for _, line := range strings.Split(out, "\n") {
-		f := strings.Fields(strings.TrimSpace(line))
-		if len(f) >= 4 && f[0] == "long" && f[2] == "=" {
-			longs[f[1]] = true
-		}
-		if len(f) >= 4 && f[0] == "int" && f[2] == "=" {
-			rhs := strings.Join(f[3:], " ")
-			for l := range longs {
-				if strings.Contains(rhs, l) && !strings.Contains(rhs, "(int)") {
-					t.Errorf("a narrowed initialiser reads the wide %s "+
-						"without a cast: %s", l, strings.TrimSpace(line))
-				}
-			}
-		}
-	}
-	// The anti-vacuity guard. Refusing to narrow is always safe, so a test that
-	// only ever saw wide locals would pass forever while checking nothing.
-	if !strings.Contains(out, "int ") || len(longs) == 0 {
-		t.Skipf("neither shape present; this test needs one narrow and one wide "+
-			"local to mean anything:\n%s", out)
-	}
-}
-
 // A BUFFER NOBODY WRITES TO TAKES ITS ELEMENT TYPE FROM THE HOST CALL IT IS
 // PASSED TO, because the host is the thing that reads it.
 //

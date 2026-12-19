@@ -1405,16 +1405,6 @@ func (p *printer) Call(s *ir.Stmt, args []string) string {
 func (p *printer) Or(a, b string) string  { return "(" + a + " || " + b + ")" }
 func (p *printer) And(a, b string) string { return "(" + a + " && " + b + ")" }
 
-// Folded says v is a closed value the printer writes as its literal (fold): to an expression tree it is a constant (plan.Folder).
-func (p *printer) Folded(v ir.V) bool {
-	_, ok := p.folded[p.pl.Res(v)]
-	return ok && !PlantFoldedArmExpanded
-}
-
-// PlantFoldedArmExpanded spells a folded value in an arm's expression from its definition, as before: chapter 7's `(v0 <= (50 +
-// 5))` (TestAPrintersLawsAreItsAlgebras).
-var PlantFoldedArmExpanded bool
-
 func (p *printer) Not(c string) string { return "(!" + c + ")" }
 
 // Cond: Go has no conditional expression.

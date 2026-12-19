@@ -32,7 +32,7 @@ func TestAPrintersLawsAreItsAlgebras(t *testing.T) {
 		plant                *bool
 	}{
 		{"loop/wide-sum.oro", "loop", "a shift by zero", ">> 0)", &golang.PlantShiftByZeroKept},
-		// the evaluator folds a closed value in an arm before the printer: limit.oro's `(50 + 5)` meets no fault there (5(e1))
+		// a closed value in an arm is the evaluator's to fold, and no printer's
 		{"integers/limit.oro", "integers", "a closed value in an arm", "(50 + 5)", nil},
 	} {
 		if text := gen(c.src, c.name); strings.Contains(text, c.form) {

@@ -10901,3 +10901,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/base64.oro go`
 - new source — `lib/base64.oro java`
 - new source — `lib/base64.oro windows`
+
+## 2026-12-19 — on 8ecac228, with uncommitted changes
+
+**Reason:** nightly: the printers' rule of a folded value in an arm taken out: double-word on Go gains two pairs of parentheses, the code built the same
+
+1204 runs: 858 emitted, 346 refused; 6647 of 6649 integer operations bounded, 1433 of 1558 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`

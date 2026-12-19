@@ -38,6 +38,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"math"
 	"oroboros/planted"
 	"os"
@@ -455,6 +456,8 @@ func (c *checker) compilerStep() result {
 	}
 	runs := make([]ran, len(groups))
 	faultsOf, everyFault := c.faultFiles()
+	diff, _ := c.sinceMain()
+	changed := strings.Join(diff, ";") // planted.Nightly
 	var wg sync.WaitGroup
 	for i, g := range groups {
 		wg.Add(1)
@@ -478,14 +481,13 @@ func (c *checker) compilerStep() result {
 			}
 			cmd := exec.Command("go", args...)
 			cmd.Dir = c.root
-			// AN INCREMENTAL RUN SAMPLES the property tests' cases from a fresh
-			// seed; a run from scratch draws their fixed seeds whole (ir/property_test.go)
 			// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
 			// test's CPU, and with every processor taken that is the step's time
 			// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
 			cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
-			if c.incremental {
-				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample")
+			// EACH RANDOM SEARCH DRAWS A QUARTER, from a fresh seed, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
+			if !c.night {
+				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)
 			}
 			if !everyFault { // faults.go; planted.Due asks it
 				cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
@@ -561,12 +563,13 @@ func (c *checker) compilerStep() result {
 	}
 	logPath := filepath.Join(c.work, "logs", "compiler.log")
 	_ = os.WriteFile(logPath, []byte(log.String()), 0o644)
-	for k, t := range times { // a package reused keeps the weights it had
+	weights := maps.Clone(observed) // what ran, which alone is judged below: a test reused had its old time judged again
+	for k, t := range times {       // a package reused keeps the weights it had
 		if _, ran := observed[k]; !ran {
-			observed[k] = t
+			weights[k] = t
 		}
 	}
-	_ = writeTestTimes(filepath.Join(c.work, c.observedTimes()), observed)
+	_ = writeTestTimes(filepath.Join(c.work, c.observedTimes()), weights)
 	rel, _ := filepath.Rel(c.root, logPath)
 	n := 0
 	for _, ts := range listed {

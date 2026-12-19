@@ -17,7 +17,7 @@ import (
 //   - a plain run plants those of the test files the change edits (editedTests);
 //   - a run from scratch, before a merge into main, those the branch affects: of each test file changed since main, and of each that
 //     switches a fault on whose declaration is in a code file changed since main;
-//   - `-faults`, once a day at night, every one.
+//   - `-night`, once a day at night, every one.
 //
 // What it leaves until the night is a witness gone blind by a change in another file than its fault's, as base64-2026-12-19's two were.
 
@@ -93,7 +93,7 @@ func (c *checker) faultFiles() (files string, all bool) {
 		return c.editedTests(), false
 	}
 	changed, ok := c.sinceMain()
-	if c.allFaults || !ok {
+	if c.night || !ok {
 		return "", true
 	}
 	var tests []string
@@ -114,11 +114,11 @@ func (c *checker) faultFiles() (files string, all bool) {
 func faultsSaid(last string, now time.Time) string {
 	t, err := time.Parse(time.RFC3339, last)
 	if err != nil {
-		return "every planted fault: never recorded; `go run ./cmd/check -faults`, at night"
+		return "every planted fault: never recorded; `go run ./cmd/check -night`, at night"
 	}
 	age := now.Sub(t).Round(time.Hour)
 	if age > 36*time.Hour {
-		return fmt.Sprintf("every planted fault: last %s ago, OVERDUE; `go run ./cmd/check -faults`, at night", age)
+		return fmt.Sprintf("every planted fault: last %s ago, OVERDUE; `go run ./cmd/check -night`, at night", age)
 	}
 	return fmt.Sprintf("every planted fault: last %s ago", age)
 }

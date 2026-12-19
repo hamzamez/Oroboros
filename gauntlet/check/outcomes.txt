@@ -1888,7 +1888,7 @@
 == gauntlet/differential/cases/component-write.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/component-write.oro java emitted 69ea8e847477eeeb3e3783a63bc4647e71e436a80864840c41c7b942a6a1981b
 == gauntlet/differential/cases/component-write.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== gauntlet/differential/cases/double-word.oro go emitted 6e41b66cc3d15cb3c5a5abdae07285eaadfe3ca44b0b4a4ada6a03957bf80bfe
+== gauntlet/differential/cases/double-word.oro go emitted 009ccb0a9046dae39cae7928401bfa3c2bcec4e326fe82a30ac60cb4621fd764
    note: gen-mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-three-quarters: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
    note: gen-fits: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating

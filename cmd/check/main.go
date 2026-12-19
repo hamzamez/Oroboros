@@ -126,7 +126,7 @@ type checker struct {
 	keys            treeKeys
 	prior           runRecord
 	incremental     bool
-	allFaults       bool              // every planted fault, the night's run (faults.go)
+	night           bool              // the night's run: every planted fault, every random search whole (faults.go)
 	lightTier       bool              // a plain run: the heavy tests left to the run from scratch (groups.go)
 	sweepHits       int               // the sweep's runs read from its memo (sweepmemo.go)
 	testKeys        map[string]string // each compiler test's key, "package test" (testcorpus.go)
@@ -216,9 +216,6 @@ func withTargets(ts []struct{ name, ext string }, f func()) {
 	f()
 }
 
-// PlantAcceptFromScratch lets an accept reuse nothing, as before.
-var PlantAcceptFromScratch bool
-
 func main() {
 	skipList := flag.String("skip", "", "comma-separated steps to skip")
 	onlyList := flag.String("only", "", "comma-separated steps to run, and no others")
@@ -235,7 +232,7 @@ func main() {
 	timing := flag.Bool("timing", false, "judge compile time, and run only the emission step: two sweeps, a calibration that the machine is quiet, the pairs, and with -accept the table moved on evidence; the plain check only notes the times (cmd/check/quiet.go)")
 	testProcs := flag.Int("testprocs", max(runtime.NumCPU()/2, 1), "m, the processes the compiler step's tests are scheduled onto (cmd/check/groups.go)")
 	full := flag.Bool("full", false, "run every step from scratch, reusing no verdict; a plain run is one when the last run from scratch is a day old (cmd/check/keys.go)")
-	faults := flag.Bool("faults", false, "-full, and every planted fault, where -full plants those the branch affects: the night's run (cmd/check/faults.go)")
+	night := flag.Bool("night", false, "-full, with every planted fault, every random search whole and the tests left to the night, where -full plants the faults the branch affects and draws a quarter (cmd/check/faults.go)")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: check [-skip S,…] [-only S,…] [-accept REASON]\n"+
 			"steps: %s\n", strings.Join(stepNames, ", "))
@@ -391,8 +388,8 @@ func main() {
 		c32.keys, c32.prior = keys, prior
 	}
 	var reused *runRecord
-	c.allFaults = *faults
-	scratchWhy := fromScratch(prior, havePrior, *full || *faults, time.Now())
+	c.night = *night
+	scratchWhy := fromScratch(prior, havePrior, *full || *night, time.Now())
 	switch {
 	case hashErr != nil || *accept != "" || *timing:
 	case scratchWhy != "":
@@ -403,7 +400,7 @@ func main() {
 	// AN ACCEPT REUSES VERDICTS as a plain run does: a step, a package or a chapter that
 	// passed under its key passed, whatever the run is for. Until 2026-11-30 an accept with
 	// no passing run of its tree ran everything from scratch
-	if *accept != "" && hashErr == nil && scratchWhy == "" && !PlantAcceptFromScratch {
+	if *accept != "" && hashErr == nil && scratchWhy == "" {
 		c.incremental = true
 	}
 	if *accept != "" && hashErr == nil {

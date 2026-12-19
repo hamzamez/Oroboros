@@ -216,7 +216,7 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 	}
 	if scratch {
 		v.Scratch = v.When
-		if c.allFaults {
+		if c.night {
 			v.Faults = v.When
 		}
 	}

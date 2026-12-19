@@ -807,12 +807,6 @@ func (p *Plan) branchExpr(c string, th, el *ir.Region, ref func(ir.V) string, sp
 	return "", false
 }
 
-// Folder is a Speller that writes some closed values as their literals: to an expression tree such a value is a constant, read
-// through the printer's ref, never spelled from its definition.
-type Folder interface {
-	Folded(v ir.V) bool
-}
-
 // Negator is a Speller whose host has boolean negation.
 type Negator interface {
 	Not(c string) string
@@ -858,12 +852,8 @@ func (p *Plan) ExprOf(r *ir.Region, outer func(ir.V) string, sp Speller) (string
 		s := &r.Stmts[i]
 		once := len(s.Res) == 1 && p.Uses[p.Res(s.Res[0])] == 1
 		var e string
-		folded := false
-		if fo, ok := sp.(Folder); ok && len(s.Res) == 1 {
-			folded = fo.Folded(s.Res[0])
-		}
 		switch {
-		case s.Op == ir.OConst || folded:
+		case s.Op == ir.OConst:
 			continue
 		case !once:
 			return "", false

@@ -137,7 +137,7 @@ var PlantCountedPerInstance bool
 // refused (Refusal).
 func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	rep := &Legality{}
-	a := runAnalysis(tg, f) // analysismemo.go
+	a := runAnalysis(tg, f)
 	fs := a.fs
 	f.facts = fs
 	settleEnds(tg, f)

@@ -17,6 +17,7 @@ import (
 // it was when memoized. A copy that loses a field, PlantCopyLosesAliases, changes some program's emission; an overlay that writes
 // the load, PlantOverlayWritesTheLoad, changes a load's declarations.
 func TestTheLoadMemoChangesNoEmission(t *testing.T) {
+	planted.Nightly(t, "emit/loadmemo.go", "emit/version.go")
 	if testing.Short() {
 		t.Skip("compiles a seventh of the corpus")
 	}

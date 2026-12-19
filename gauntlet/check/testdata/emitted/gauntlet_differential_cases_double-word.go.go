@@ -16,7 +16,7 @@ func GenCmp(v0 int, v1 int) int {
 
 func GenFits(v0 int, v1 int) bool {
 	v2h, v2l := bits.Mul64(uint64(v0), uint64(v1))
-	return (!(((uint64(0) < v2h)) || ((0 == (int(v2h))) && ((uint64(1000000) < v2l)))))
+	return (!(((uint64(0) < v2h)) || ((0 == (int(v2h))) && (((uint64(1000000)) < v2l)))))
 }
 
 func GenM7(v0 int) int {
@@ -62,7 +62,7 @@ func GenOverflows(v0 int, v1 int) bool {
 	v2l, v2c := bits.Add64(uint64(v0), uint64(v1), 0)
 	v2h := uint64(v0 >> 63) + uint64(v1 >> 63) + v2c
 	v4 := int(v2h)
-	return ((0 < v4) || (((uint64(0) == uint64(v4))) && ((uint64(9223372036854775807) < v2l))))
+	return ((0 < v4) || ((((uint64(0)) == uint64(v4))) && (((uint64(9223372036854775807)) < v2l))))
 }
 
 func GenQ7(v0 int) int {

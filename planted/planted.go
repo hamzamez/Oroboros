@@ -51,6 +51,22 @@ func Edited(file, list string) bool {
 	return false
 }
 
+// Nightly leaves a test to the night's run (cmd/check -night) unless one of files, what it is a test of, is among those the branch changes: hamza, 2026-12-19, of
+// a slow test of one part of the compiler that a merge seldom touches. Run by hand it runs.
+func Nightly(t testing.TB, files ...string) {
+	t.Helper()
+	changed, merge := os.LookupEnv("ORO_CHANGED")
+	if !merge {
+		return
+	}
+	for _, f := range files {
+		if strings.Contains(";"+changed+";", ";"+f+";") {
+			return
+		}
+	}
+	t.Skipf("the night's: none of %s is changed", strings.Join(files, ", "))
+}
+
 // Sample is how many of a random test's full cases this run draws: all of them in a run from scratch or by hand, a quarter (at
 // least one) in an incremental run of the check (ORO_PROPERTY=sample), where each run draws fresh seeds, so the cases accumulate
 // over runs at a quarter of the cost (ir/property_test.go's propertyCases, checktrim-2026-12-18). A fixed seed a test always

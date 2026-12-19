@@ -610,13 +610,28 @@ const (
 	thresholdRounds = 16
 )
 
+// AnalysisVersionLog, when a test sets it, is called with each analysis's target (cmd/build's TestAVersionIsOneValueOfItsTargetWhichIsFreed).
+var AnalysisVersionLog func(tg *emit.Target)
+
+// runAnalysis is f's interval analysis: its facts, trips and halting as region(f.Body) leaves them. A table of them keyed on f's content and the target's
+// version was built, found to answer from a wrong key, mended, and left off, nothing of a compile's cost being there (analysismemofix-2026-11-28); it was taken out
+// on 2026-12-19 (nightly-2026-12-19).
+func runAnalysis(tg *emit.Target, f *Func) *intervals {
+	a := newIntervals(tg, f)
+	if AnalysisVersionLog != nil {
+		AnalysisVersionLog(tg)
+	}
+	a.region(f.Body)
+	return a
+}
+
 func analyse(tg *emit.Target, f *Func) []fact {
-	return runAnalysis(tg, f).fs // analysismemo.go
+	return runAnalysis(tg, f).fs
 }
 
 // analyseTrips is analyse with each loop's bound on its back edges.
 func analyseTrips(tg *emit.Target, f *Func) ([]fact, map[*Stmt]*big.Int) {
-	a := runAnalysis(tg, f) // analysismemo.go
+	a := runAnalysis(tg, f)
 	return a.fs, a.trips
 }
 

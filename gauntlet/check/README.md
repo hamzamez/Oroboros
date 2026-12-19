@@ -58,7 +58,7 @@ weight is a time measured in a check like this one, so a load that slows every t
 seconds from being judged by its noise. A claims' prover test took 25 minutes in a check that passed, and nothing asked why.
 
 **Which planted faults a run plants** (hamza, 2026-12-19: "plant only the affected bugs at a merge, all nightly"; `cmd/check/faults.go`): a run from
-scratch plants those the branch affects, of each test file changed since main and of each naming a fault that a changed code file declares; `-faults`, a
+scratch plants those the branch affects, of each test file changed since main and of each naming a fault that a changed code file declares; `-night`, a
 run from scratch, plants every one, at night, and each check says how long ago that was. Until then:
 
 **A planted fault runs daily** (hamza, 2026-11-30): in the run from scratch, and in an incremental run

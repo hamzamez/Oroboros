@@ -171,8 +171,7 @@ On Windows the inner loops over integers of any size use the machine's two carry
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. The run of the IR with storage through tables a host hands back.
-2. A guard on a product of two unknowns, by the law the random search checks.
+1. A guard on a product of two unknowns, by the law the random search checks.
 
 ## Try it
 

@@ -10844,3 +10844,39 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
 - emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-19 — on a5c77500, with uncommitted changes
+
+**Reason:** tablecopy and lawint: a loop begun with a table not its own begins with a copy and frees each round's, a table of texts frees its texts, an export whose intermediate the limbs cannot hold takes the integers of any size, and a value handed out as an Int is asked of the signed word
+
+1192 runs: 849 emitted, 343 refused; 6225 of 6227 integer operations bounded, 1406 of 1531 loops proven. compiler pass, differential pass, tooling pass.
+
+27 change(s):
+
+- emitted text changed — `examples/big/limbs.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- compiler output changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- compiler output changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- compiler output changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- compiler output changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- compiler output changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- compiler output changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- compiler output changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- compiler output changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/table/sudoku.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-negmid.oro windows`
+- compiler output changed — `gauntlet/differential/cases/big-negmid.oro windows`

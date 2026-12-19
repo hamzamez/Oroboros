@@ -179,6 +179,23 @@ func answersMade(tg *emit.Target, f *Func) []bool {
 		return nil
 	}
 	c := newRelCtx(tg, f)
+	made := c.madeHere()
+	out := make([]bool, len(f.Results))
+	for j := range out {
+		out[j] = true
+	}
+	for _, y := range yieldsOf(f.Body) {
+		for j, a := range y.Args {
+			if j < len(out) {
+				out[j] = out[j] && c.table(c.rootOf(a)) && made(a)
+			}
+		}
+	}
+	return out
+}
+
+// madeHere says whether a value is made in the function on every path: born here, or a join of such values.
+func (c *relCtx) madeHere() func(v V) bool {
 	memo := map[V]int8{} // 1 made, −1 not, 2 being asked: a join's cycle is made where every way into it is (the greatest fixed point)
 	var made func(v V) bool
 	made = func(v V) bool {
@@ -201,18 +218,7 @@ func answersMade(tg *emit.Target, f *Func) []bool {
 		}
 		return ok
 	}
-	out := make([]bool, len(f.Results))
-	for j := range out {
-		out[j] = true
-	}
-	for _, y := range yieldsOf(f.Body) {
-		for j, a := range y.Args {
-			if j < len(out) {
-				out[j] = out[j] && c.table(c.rootOf(a)) && made(a)
-			}
-		}
-	}
-	return out
+	return made
 }
 
 // objectModes are a call's on a host's integers that its operations write into (Go's math/big). An arithmetic form reads its operands and makes its result; a

@@ -190,7 +190,9 @@ export fn f(n ∈ 0..12, k ∈ 1..9) (0..999999) { g(n, k) mod 1000000 }
 // THE CORPUS, RUN WITH STORAGE on windows: each entry of its programs of integers, tables and texts on random arguments in its sets. No storage is used once given back or given back twice; what leaks is counted, and named. ORO_OWNED_ALL runs every program.
 func TestTheCorpusRunWithStorage(t *testing.T) {
 	var files []string
-	for _, g := range []string{"../examples/big/*.oro", "../examples/logic/*.oro", "../examples/table/*.oro", "../examples/int/*.oro", "../gauntlet/differential/cases/*.oro"} {
+	for _, g := range []string{"../examples/big/*.oro", "../examples/logic/*.oro", "../examples/table/*.oro", "../examples/int/*.oro", "../gauntlet/differential/cases/*.oro",
+		"../examples/map/*.oro", "../examples/num/*.oro", "../examples/hash/*.oro", "../examples/json/*.oro", "../examples/io/*.oro", "../examples/os/*.oro",
+		"../examples/case/*.oro", "../examples/u128/*.oro", "../lib/*.oro", "../lib/num/*.oro"} {
 		fs, _ := filepath.Glob(g)
 		files = append(files, fs...)
 	}
@@ -199,7 +201,7 @@ func TestTheCorpusRunWithStorage(t *testing.T) {
 		files = files[:min(12, len(files))]
 	}
 	runs, seen, leaked := 0, 0, 0
-	ended := map[string]int{}
+	ended, named := map[string]int{}, map[string]string{}
 	r := rand.New(rand.NewSource(rand.Int63()))
 	for _, file := range files {
 		var o ownedRuns
@@ -242,6 +244,9 @@ func TestTheCorpusRunWithStorage(t *testing.T) {
 					}
 				default:
 					ended[fmt.Sprintf("%.70v", res.ended)]++
+					if !strings.Contains(fmt.Sprint(res.ended), "step budget") && len(named) < 12 {
+						named[filepath.Base(file)+" "+f.Name+" "+argsText(args)] = fmt.Sprintf("%.160v", res.ended)
+					}
 				}
 			}
 		}
@@ -254,7 +259,7 @@ func TestTheCorpusRunWithStorage(t *testing.T) {
 		}
 		runs, seen = runs+o.runs, seen+o.seen
 	}
-	t.Logf("%d programs, %d entries, %d runs to their end, %d programs leak; the runs that ended before it: %v", len(files), seen, runs, leaked, ended)
+	t.Logf("%d programs, %d entries, %d runs to their end, %d programs leak; the runs that ended before it: %v\n%v", len(files), seen, runs, leaked, ended, named)
 }
 
 // A TEXT USED AFTER A LOOP TOOK IT (ownership-research §1, the third fault of its kind): it had two owners, so neither was given it, and nothing that ever came to the loop's variable was freed. It is copied, as a numeral is (contract.go).

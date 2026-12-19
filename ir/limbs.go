@@ -647,8 +647,10 @@ func SelectRung(tg *emit.Target, f *Func, sig *core.Sig, plan emit.BigPlan) (int
 	// An intermediate past it (D_A's, claimed by nothing) leaves the program to
 	// a representation that checks where it claims: the host's bignum, or
 	// K(ℕ*), as an operation with no instance does.
-	beyond := limbsBeyondWidth(f, plan)
-	if _, err := selectBig(tg, f, sig, 0, false, plan.Var || PlantClosedTermsOnLimbs); err != nil {
+	beyond, demanded := false, f.exactDemand
+	if _, err := selectBigSeen(tg, f, sig, 0, false, plan.Var || PlantClosedTermsOnLimbs, func(v V, x iv) {
+		beyond = beyond || beyondWidth(plan, x) && (!PlantLimbsAskedOfDemand || demanded[v])
+	}); err != nil {
 		return 0, err
 	}
 	var n int
@@ -685,29 +687,22 @@ func SelectRung(tg *emit.Target, f *Func, sig *core.Sig, plan emit.BigPlan) (int
 	return BigOps(f), nil
 }
 
-// limbsBeyondWidth is whether an operation A holds exactly (f.exactDemand) has
-// a finite fact past the plan's width, or a negative one under an unsigned
-// plan: fixed limbs of that width cannot hold it, and would stop the program
-// where the host's integer answers.
-func limbsBeyondWidth(f *Func, plan emit.BigPlan) bool {
-	if PlantLimbsBeyondWidth || plan.Bits == 0 || len(f.facts) != f.NV() {
+// beyondWidth is whether a value held exactly with the fact x may lie past the plan's width, or below 0 under an unsigned plan: fixed
+// limbs of that width cannot hold it, and would stop the program where the host's integer answers.
+//
+// ASKED OF WHAT IS HELD, and not of what was demanded before the rung chose: `d = a - b; d + b` in 0..2^200 with a and b of two words has
+// its d in two words too, so demanded by nothing, and taken to the limbs by the sum that reads it. −10³⁰ on unsigned limbs stopped the
+// export at n = 6, "the declared range is too small", its answer in the range (limbheld-2026-12-19). PlantLimbsAskedOfDemand.
+func beyondWidth(plan emit.BigPlan, x iv) bool {
+	if PlantLimbsBeyondWidth || plan.Bits == 0 || x.bot || !x.finite() {
 		return false
 	}
-	for v := range f.exactDemand {
-		x := f.facts[v].v
-		if x.bot || !x.finite() {
-			continue
-		}
-		lo, hi := x.lo.big(), x.hi.big()
-		if lo.Sign() < 0 && !plan.Signed {
-			return true
-		}
-		if new(big.Int).Abs(lo).BitLen() > plan.Bits || new(big.Int).Abs(hi).BitLen() > plan.Bits {
-			return true
-		}
-	}
-	return false
+	lo, hi := x.lo.big(), x.hi.big()
+	return lo.Sign() < 0 && !plan.Signed || new(big.Int).Abs(lo).BitLen() > plan.Bits || new(big.Int).Abs(hi).BitLen() > plan.Bits
 }
+
+// PlantLimbsAskedOfDemand asks the values demanded exactly alone, as before (TestAnIntermediateOnLimbsIsTheIntegers).
+var PlantLimbsAskedOfDemand bool
 
 // PlantLimbsBeyondWidth keeps a program on fixed limbs whose intermediate passes
 // their width: x·3 under a declared S₆₄ then stops on JavaScript's limbs

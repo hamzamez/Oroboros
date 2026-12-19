@@ -3,6 +3,7 @@ package ir
 import (
 	"math/big"
 
+	"oroboros/core"
 	"oroboros/emit"
 )
 
@@ -25,7 +26,7 @@ var PlantQuestionBelieved bool
 const fitsAsked = 24
 
 // AskFits asks of each counted operation of f that its interval leaves in no word whether it is in one, and says how many are. f's claims are decided before.
-func AskFits(tg *emit.Target, f *Func) int {
+func AskFits(tg *emit.Target, f *Func, sig *core.Sig) int {
 	if PlantFitUnasked || len(f.facts) != f.NV() {
 		return 0
 	}
@@ -42,6 +43,7 @@ func AskFits(tg *emit.Target, f *Func) int {
 	}
 	var asks []ask
 	var held map[V]bool // what two words hold
+	handed := handedAsInt(tg, f, sig)
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
 			s := &r.Stmts[i]
@@ -54,7 +56,14 @@ func AskFits(tg *emit.Target, f *Func) int {
 				continue
 			}
 			v := f.facts[s.Res[0]].v
-			if v.bot || in(v, s64) || tg.Word.Unsigned && in(v, natural) {
+			if v.bot || in(v, s64) {
+				continue
+			}
+			if tg.Word.Unsigned && in(v, natural) {
+				if handed[s.Res[0]] { // in a word, and handed out as an integer of any size all the same: the signed one's?
+					asks = append(asks, ask{r: r, i: i, ws: []iv{{hi: s64.hi}}, cs: []*Claim{{Of: "a fit", What: "a fit", Asked: true, Unsought: true,
+						P: Cmp("le", &Expr{K: EArg}, ConstBig(s64.hi.big()))}}})
+				}
 				continue
 			}
 			// for both words, the signed one first: a natural of it is in the unsigned word too, and any use reads it
@@ -142,6 +151,44 @@ func AskFits(tg *emit.Target, f *Func) int {
 	return n
 }
 
+// handedAsInt are the values f answers at a result declared `Int`, where one of the unsigned word past the signed is an integer of any size
+// (ADR 0147), made of the word's at the end, or with all it is computed from. So there, and nowhere else, it is asked whether a value whose
+// interval is the unsigned word's is in the signed one: x / 2^62 of an x = (7 − c)·(1000 + b) written so that its interval is 2,000 wider than
+// it, in the word unguarded and, under `if x > 1000`, in [0, 2^63 + 2000], which is a word's too and was asked nothing. The one test made x,
+// its quotient and the result integers of any size (the law of a value read where a test has named it, seed 175042622890; lawint-2026-12-19).
+// PlantHandedUnasked.
+func handedAsInt(tg *emit.Target, f *Func, sig *core.Sig) map[V]bool {
+	out := map[V]bool{}
+	if sig == nil || PlantHandedUnasked {
+		return out
+	}
+	from := map[V]V{}
+	f.Walk(func(r *Region) {
+		for _, pi := range r.Pis {
+			from[pi.V] = pi.Of
+		}
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OThe && len(s.Args) == 1 && len(s.Res) == 1 {
+				from[s.Res[0]] = s.Args[0]
+			}
+		}
+	})
+	for _, args := range ownExits(f.Body, TYield) {
+		for j, v := range args {
+			if resultIsZ(sig, j) {
+				for of, ok := from[v]; ok; of, ok = from[v] {
+					v = of
+				}
+				out[v] = true
+			}
+		}
+	}
+	return out
+}
+
+// PlantHandedUnasked asks nothing of a value the unsigned word holds, as before (TestAGuardedValueHandedOutIsAskedOfTheSignedWord).
+var PlantHandedUnasked bool
+
 // heldInTwoWords is the double word's selection on the facts before any question is answered: not the prediction the rung and D_A read (predictedDoubles), which is of the facts the answers make, and is one solution for both.
 func heldInTwoWords(tg *emit.Target, f *Func) map[V]bool {
 	c := f.Clone()
@@ -157,9 +204,9 @@ func digitAsked(tg *emit.Target, f *Func, s *Stmt) bool {
 }
 
 // decideFits is the first decision of a function, and where it leaves an operation in no word, what the prover says of it.
-func decideFits(tg *emit.Target, f *Func, checked bool) *Legality {
+func decideFits(tg *emit.Target, f *Func, sig *core.Sig, checked bool) *Legality {
 	leg := DecideExpanded(tg, f, checked)
-	if leg.Proven < leg.Ops && AskFits(tg, f) > 0 {
+	if leg.Proven < leg.Ops && AskFits(tg, f, sig) > 0 {
 		leg = Decide(tg, f, checked)
 	}
 	if leg.Proven < leg.Ops && SelectRing(tg, f) > 0 {
@@ -193,7 +240,7 @@ func (c *Func) carry(tg *emit.Target, sets []string) {
 	}
 	c.facts = nil
 	Decide(tg, c, false)
-	AskFits(tg, c)
+	AskFits(tg, c, nil)
 	fs := analyse(tg, c)
 	c.Walk(func(r *Region) {
 		for i := range r.Stmts {

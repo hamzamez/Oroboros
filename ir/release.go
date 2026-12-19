@@ -397,11 +397,13 @@ func (c *relCtx) containStrings() {
 		theirs[find(c.rootOf(v))] = true
 	}
 
+	made := c.madeHere()
+	mine := func(v V) bool { return c.births[v] || !PlantPutBornAlone && made(v) } // a number's text is a choice of two made here
 	for cls, sts := range stores {
 		ok := !theirs[cls] || PlantFillUnread && !c.w11
 		put := map[storedAt]bool{}
 		for _, st := range sts {
-			if !c.births[st.a] && !c.emptyLiteral(st.a) {
+			if !mine(st.a) && !c.emptyLiteral(st.a) {
 				ok = false
 			}
 			k := storedAt{a: st.a, at: st.at} // one value at two places of a literal is neither's
@@ -416,7 +418,7 @@ func (c *relCtx) containStrings() {
 		}
 		c.strOwns[cls] = true
 		for _, st := range sts {
-			if !c.births[st.a] {
+			if !mine(st.a) {
 				continue
 			}
 			for k, u := range c.uses[st.a] {
@@ -446,7 +448,9 @@ func (c *relCtx) filled() {
 	c.unknownFill = map[V]bool{}
 	holds := func(v V) bool { return c.table(v) && strings.HasSuffix(unbuffer(c.f.Types[v]), "array string") }
 	put := func(a, via V, at loc) {
-		if a = c.rootOf(a); c.table(a) && isString(c.f.Types[a]) && !(PlantFillUnread && !c.w11) {
+		// a text made here is another name of its table of bytes (stringbirths-2026-12-13), so it is a text by the name it is put by
+		text := isString(c.f.Types[a]) && !PlantPutByItsRoot
+		if a = c.rootOf(a); c.table(a) && (text || isString(c.f.Types[a])) && !(PlantFillUnread && !c.w11) {
 			c.stored = append(c.stored, storedAt{a, via, at})
 		}
 	}
@@ -501,6 +505,14 @@ func yieldsOf(r *Region) []*Region {
 	}
 	return nil
 }
+
+// PlantPutBornAlone takes into a table of texts a text born in one place, and not one a choice gives: each number's was lost
+// (TestATableOfTextsFreesThem).
+var PlantPutBornAlone bool
+
+// PlantPutByItsRoot reads what is put in a table of texts by the table of bytes it names, as before: a rule's texts were then none, and each
+// was lost (TestATableOfTextsFreesThem).
+var PlantPutByItsRoot bool
 
 // PlantFillUnread reads a table of Strings as filled by its stores alone (TestATableOwnsWhatWasMovedIn).
 var PlantFillUnread bool

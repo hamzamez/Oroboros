@@ -109,8 +109,11 @@ func TestAReleaseW11RefusesIsAFault(t *testing.T) {
 		{"a continue read as leaving its loop", &PlantLeavesByContinue, loopEachSrc},
 	} {
 		*c.plant = true
+		// a table given once a round by a loop it is defined outside of is given as a copy now (tablecopy-2026-12-19), and is moved by none
+		PlantTablesUncopied = c.plant == &PlantReleaseInLoop
 		_, err := releaseEntry(t, c.src)
 		*c.plant = false
+		PlantTablesUncopied = false
 		if err == nil || !strings.Contains(err.Error(), "W11") {
 			t.Errorf("%s: want W11's refusal, got %v", c.name, err)
 		}

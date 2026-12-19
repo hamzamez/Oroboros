@@ -102,6 +102,12 @@ func SelectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed bool) (
 // instance's width, compute a closed term by its own structure, which shares
 // its operands, where one constant per term is one spine per term.
 func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed bool) (int, error) {
+	return selectBigSeen(tg, f, sig, bits, signed, closed, nil)
+}
+
+// selectBigSeen is selectBig, telling seen each value it holds exactly and what was proven of it: after it no analysis knows, an exact
+// operation being a call.
+func selectBigSeen(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed bool, seen func(v V, x iv)) (int, error) {
 	fs := f.facts
 	if len(fs) != f.NV() {
 		fs = analyse(tg, f)
@@ -120,7 +126,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 		return 0, fmt.Errorf("Δ at a table of integers past the word: %w", err)
 	} else if inlined {
 		f.facts, f.predictedE = nil, nil
-		return selectBig(tg, f, sig, bits, signed, closed)
+		return selectBigSeen(tg, f, sig, bits, signed, closed, seen)
 	}
 	// Nothing held exactly and nothing demanded: no widening either. A result declared `Int` demands what its own fact does not keep in the word (collect), and is widened where it is yielded: read as met by the word, a
 	// loop's result between the two words was refused (`(Int) { loop … again(i + 1, (s + a) mod 2^64) }`, ring-2026-12-14). PlantResultDemandDropped.
@@ -133,6 +139,13 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 	g.rewrite(sig)
 	if g.err != nil {
 		return 0, g.err
+	}
+	if seen != nil {
+		for v := range f.Types {
+			if f.Types[v] == core.BigType && v < len(g.fs) {
+				seen(V(v), g.fs[v].v)
+			}
+		}
 	}
 	g.stripPis()
 	if len(g.spared) > 0 {

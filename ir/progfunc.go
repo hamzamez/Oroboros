@@ -230,7 +230,7 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	if variant {
 		f.ResultTok = append([]V(nil), f.Params[len(f.Params)-2:]...)
 	}
-	leg := decideFits(tg, f, false)
+	leg := decideFits(tg, f, nil, false)
 	if leg, err = afterRung(tg, f, name, &sig, false, leg, func(Note) {}); err != nil {
 		return nil, err
 	}

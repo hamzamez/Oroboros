@@ -21,6 +21,9 @@ type heap struct {
 	funcs map[string]*Func // the program's functions, each run by its body (runOwnedIn)
 }
 
+// heapTable is the longest table a run makes: the corpus's sieves and counters, 10^6 and their like, within a test's memory.
+const heapTable = 1 << 21
+
 func (h *heap) tick() bool { h.steps++; return h.steps > 2000000 }
 
 // hostCallsUnmodelled ends a run at a C host function's call, as before the model (TestARunWithStorageReachesItsHostsCalls).
@@ -154,7 +157,7 @@ func (h *heap) stmt(in *interp, s *Stmt) bool {
 		return one(t)
 	case ONew:
 		n := a(0).i
-		if !n.IsInt64() || n.Sign() < 0 || n.Int64() > 1<<16 {
+		if !n.IsInt64() || n.Sign() < 0 || n.Int64() > heapTable {
 			panic(fmt.Errorf("%w: new of %s", errUnsupported, n))
 		}
 		out := cval{tab: true, at: at("a buffer")}
@@ -187,7 +190,7 @@ func (h *heap) stmt(in *interp, s *Stmt) bool {
 			return one(out)
 		}
 		n := a(0).i
-		if !n.IsInt64() || n.Sign() < 0 || n.Int64() > 1<<16 {
+		if !n.IsInt64() || n.Sign() < 0 || n.Int64() > heapTable {
 			panic(fmt.Errorf("%w: tabulate of %s", errUnsupported, n))
 		}
 		for k := int64(0); k < n.Int64(); k++ {
@@ -288,6 +291,11 @@ func (h *heap) call(in *interp, s *Stmt, a func(int) cval, one func(cval) bool) 
 		return one(null)
 	case "llvm.eq-bool":
 		return one(cval{b: a(0).b == a(1).b})
+	case "llvm.urem-by": // an unsigned word by a positive one, both as the naturals they are (targets/llvm/instructions.oro)
+		if a(1).i.Sign() <= 0 {
+			panic(outside("a remainder by %s", a(1).i))
+		}
+		return one(cval{i: new(big.Int).Mod(a(0).i, a(1).i)})
 	case "utf8-valid":
 		// the language's own, pure: the table's bytes are UTF-8 (strings.md)
 		t := a(0)

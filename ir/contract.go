@@ -81,8 +81,8 @@ func Contract(tg *emit.Target, f *Func) (int, error) {
 					return total, err
 				}
 			}
-			Storage(tg, f)
 		}
+		Storage(tg, f) // and a table's copy its own
 	}
 	return total, fmt.Errorf("%s: its copies do not settle (ir/contract.go)", f.Name)
 }
@@ -109,7 +109,7 @@ func (c *relCtx) owedCopies() []owed {
 	}
 	var out []owed
 	for v, ms := range c.moves {
-		if !numeral(v) && !text[c.rootOf(v)] || c.holdsNumerals(v) {
+		if !numeral(v) && !text[c.rootOf(v)] && !c.wordTable(v) || c.holdsNumerals(v) {
 			continue
 		}
 		d := c.def[v].r
@@ -152,6 +152,21 @@ func (c *relCtx) owedCopies() []owed {
 	}
 	return out
 }
+
+// wordTable says v is a frozen table whose elements have no storage: integers, doubles, Booleans. The one rule is its too: a table in
+// read-only data, a constant or what a closed loop left while compiling (ADR 0209, 0250), is no function's to give, so a loop's variable
+// begun with one was owned by no one, and every table a round made for it was lost: 199 of factorial's 199 (examples/big/limbs.oro, tablecopy-2026-12-19).
+// Its copy is the rule array { v[k] : k }. PlantTablesUncopied.
+func (c *relCtx) wordTable(v V) bool {
+	if PlantTablesUncopied || v < 0 || int(v) >= len(c.f.Types) || isString(c.f.Types[v]) || !strings.HasPrefix(c.f.Types[v], "array ") {
+		return false
+	}
+	e := ElemOf(c.tg, c.f.Types[v])
+	return e != "" && e != "string" && ElemOf(c.tg, e) == "" && c.f.Types[v] != NumeralType(c.tg)
+}
+
+// PlantTablesUncopied copies numerals and texts alone, as before (TestALoopBegunWithAnothersTableFreesItsOwn).
+var PlantTablesUncopied bool
 
 // putAt says v is put at at in a table of numerals: a store's value, a literal's entry, a rule's element.
 func (c *relCtx) putAt(at loc, v V) bool {
@@ -280,33 +295,39 @@ func insertCopiesNamed(tg *emit.Target, f *Func, c *relCtx, cs []owed, name stri
 		return a.v < b.v
 	})
 	before := map[loc][]Stmt{}
-	for _, x := range cs {
-		args := x.at.r.Args
+	for _, x0 := range cs {
+		args := x0.at.r.Args
 		from := 0
-		if x.at.i < len(x.at.r.Stmts) {
-			s := &x.at.r.Stmts[x.at.i]
+		if x0.at.i < len(x0.at.r.Stmts) {
+			s := &x0.at.r.Stmts[x0.at.i]
 			args = s.Args
 			if s.Op == OSet {
 				from = 2 // the value stored, and not the table or the index
 			}
 		}
-		n := x.n
+		n := x0.n
 		for j := from; j < len(args); j++ {
 			a := args[j]
-			if n == 0 || c.rootOf(a) != x.v {
+			if n == 0 || c.rootOf(a) != x0.v {
 				continue
 			}
 			w := V(len(f.Types))
 			f.Types = append(f.Types, f.Types[a])
-			if f.Types[a] != ty && analysis { // as the fixed point reads it: a call whose result is made (modes.go)
-				before[x.at] = append(before[x.at], Stmt{Op: OCall, Name: textCopyName, Args: []V{a}, Res: []V{w}, FromTerm: true})
+			if !analysis && c.wordTable(a) { // array { a[k] : k ∈ 0..len(a) - 1 }, given its storage with the function's own (Storage)
+				n, k, x := V(len(f.Types)), V(len(f.Types)+1), V(len(f.Types)+2)
+				f.Types = append(f.Types, "int", "int", ElemOf(tg, f.Types[a]))
+				body := &Region{Params: []V{k}, Stmts: []Stmt{{Op: OIndex, Args: []V{a, k}, Res: []V{x}, FromTerm: true}}, T: TYield, Args: []V{x}}
+				before[x0.at] = append(before[x0.at], Stmt{Op: OLen, Args: []V{a}, Res: []V{n}, FromTerm: true},
+					Stmt{Op: OTabulate, Args: []V{n}, Res: []V{w}, Sub: []*Region{body}, FromTerm: true})
+			} else if f.Types[a] != ty && analysis { // as the fixed point reads it: a call whose result is made (modes.go)
+				before[x0.at] = append(before[x0.at], Stmt{Op: OCall, Name: textCopyName, Args: []V{a}, Res: []V{w}, FromTerm: true})
 			} else if f.Types[a] != ty { // c ++ ""
 				none := V(len(f.Types))
 				f.Types = append(f.Types, "string")
-				before[x.at] = append(before[x.at], Stmt{Op: OConst, Lit: core.Str(""), Res: []V{none}, FromTerm: true},
+				before[x0.at] = append(before[x0.at], Stmt{Op: OConst, Lit: core.Str(""), Res: []V{none}, FromTerm: true},
 					Stmt{Op: OCall, Name: "concat", Args: []V{a, none}, Res: []V{w}, FromTerm: true})
 			} else {
-				before[x.at] = append(before[x.at], Stmt{Op: OCall, Name: name, Args: []V{a}, Res: []V{w}, FromTerm: true})
+				before[x0.at] = append(before[x0.at], Stmt{Op: OCall, Name: name, Args: []V{a}, Res: []V{w}, FromTerm: true})
 			}
 			args[j] = w
 			n--

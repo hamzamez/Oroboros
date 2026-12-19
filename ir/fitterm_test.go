@@ -149,7 +149,7 @@ func TestAQuestionOfTwoWordsIsNotSearchedFor(t *testing.T) {
 		f := p.Funcs[0]
 		Decide(tg, f, false)
 		was := Searches
-		AskFits(tg, f)
+		AskFits(tg, f, nil)
 		return Searches - was
 	}
 	if n := searched("int"); n != 0 {

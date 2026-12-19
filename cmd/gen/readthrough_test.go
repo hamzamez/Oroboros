@@ -61,7 +61,34 @@ func TestAGuardsNameIsReadThrough(t *testing.T) {
 	}
 	ir.PlantPiReadAsAtom = true
 	defer func() { ir.PlantPiReadAsAtom = false }()
+	ir.PlantHandedUnasked = true // the prover, asked, reads through the name too
+	defer func() { ir.PlantHandedUnasked = false }()
 	if code, err := onGo(t, head+"if x > 2^62 { x / 2^62 } else { 1 } }\n"); err != nil || !strings.Contains(code, "big.Int") {
 		t.Errorf("with the guard's name read as an atom, the guarded quotient should be held in ℤ, so the witness can fail: %v", err)
+	}
+}
+
+// AND WHERE THE GUARD LEAVES IT IN THE UNSIGNED WORD (ir/fit.go, handedAsInt; lawint-2026-12-19): x = (7 − c)·(1000 + b) is written so that
+// its box is wider than it, and under `x > 1000` its quotient's is [0, 2⁶³ + 2000], the unsigned word's, so nothing was asked, where
+// unguarded it was asked and found in the signed one. Handed out as an `Int`, a value past the signed word is an integer of any size: one
+// test made all of it so. The seed 175042622890 of the law.
+func TestAGuardedValueHandedOutIsAskedOfTheSignedWord(t *testing.T) {
+	const head = "export fn f(b ∈ -2^62..2^62, c ∈ -2^62..2^62) (Int) { x = ((7 + b) - (b + c)) * (1000 + b); "
+	for _, body := range []string{"x / 2^62 }", "if x > 1000 { x / 2^62 } else { 1 } }", "y = x; if y > 1000 { y / 2^62 } else { 1 } }"} {
+		if code, err := onGo(t, head+body+"\n"); err != nil || strings.Contains(code, "big.Int") {
+			t.Errorf("%s: want it held in two words, no integer of any size: %v\n%s", body, err, code)
+		}
+	}
+	// and one that is past it is an integer of any size still
+	if code, err := onGo(t, "export fn f(b ∈ 0..2^63) (Int) { b + 1 }\n"); err != nil || !strings.Contains(code, "big.Int") {
+		t.Errorf("2^63 + 1 handed out as an Int is the host's integer: %v\n%s", err, code)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantHandedUnasked = true
+	defer func() { ir.PlantHandedUnasked = false }()
+	if code, err := onGo(t, head+"if x > 1000 { x / 2^62 } else { 1 } }\n"); err != nil || !strings.Contains(code, "big.Int") {
+		t.Errorf("with nothing asked, the guarded quotient should be held in ℤ, so the witness can fail: %v", err)
 	}
 }

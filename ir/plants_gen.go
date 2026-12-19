@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 560 planted faults, registered so that a memo can key on the active ones.
+// 565 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -193,6 +193,7 @@ func init() {
 		"PlantGuardEndsUntried":             &PlantGuardEndsUntried,
 		"PlantGuardKeepsRow":                &PlantGuardKeepsRow,
 		"PlantGuardZoneUnrecorded":          &PlantGuardZoneUnrecorded,
+		"PlantHandedUnasked":                &PlantHandedUnasked,
 		"PlantHandleEqAsInteger":            &PlantHandleEqAsInteger,
 		"PlantHeadedLoopResult":             &PlantHeadedLoopResult,
 		"PlantHeadedOfLater":                &PlantHeadedOfLater,
@@ -240,6 +241,7 @@ func init() {
 		"PlantLentFactFromOperand":          &PlantLentFactFromOperand,
 		"PlantLentSuccessorStale":           &PlantLentSuccessorStale,
 		"PlantLibraryFactsLeft":             &PlantLibraryFactsLeft,
+		"PlantLimbsAskedOfDemand":           &PlantLimbsAskedOfDemand,
 		"PlantLimbsBeyondWidth":             &PlantLimbsBeyondWidth,
 		"PlantLiteralScalarsUnread":         &PlantLiteralScalarsUnread,
 		"PlantLiteralUTF8Valid":             &PlantLiteralUTF8Valid,
@@ -359,6 +361,8 @@ func init() {
 		"PlantProductUnbounded":             &PlantProductUnbounded,
 		"PlantProductUnexpanded":            &PlantProductUnexpanded,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
+		"PlantPutBornAlone":                 &PlantPutBornAlone,
+		"PlantPutByItsRoot":                 &PlantPutByItsRoot,
 		"PlantPutOwnedByShape":              &PlantPutOwnedByShape,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
 		"PlantQuestionPursued":              &PlantQuestionPursued,
@@ -500,6 +504,7 @@ func init() {
 		"PlantTableRulesOpaque":             &PlantTableRulesOpaque,
 		"PlantTableSetNarrowed":             &PlantTableSetNarrowed,
 		"PlantTableSetUnassumed":            &PlantTableSetUnassumed,
+		"PlantTablesUncopied":               &PlantTablesUncopied,
 		"PlantTailIfKept":                   &PlantTailIfKept,
 		"PlantTaintIgnored":                 &PlantTaintIgnored,
 		"PlantTaintThroughATest":            &PlantTaintThroughATest,

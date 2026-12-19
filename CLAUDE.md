@@ -126,7 +126,7 @@ first among the rest**:
 
 A closed loop is run on the IR after the decision ([ADR 0250](docs/decisions/0250-a-closed-loop-is-run-on-the-ir-after-the-decision.md), [closedloop](gauntlet/results/closedloop-2026-12-18.md)): CRC-32's table is constant data and a JSON text is parsed while compiling. The literal form, discussed with hamza, is a notation ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md), [notation](gauntlet/results/notation-2026-12-19.md)): its form, its meaning, `text` and `peg` are built ([peg](gauntlet/results/peg-2026-12-19.md): JSON's grammar in 9 lines). A guard by `&&` was already read as branches; what held a guarded quotient in ℤ was the constant 2¹²⁵ ([andguard](gauntlet/results/andguard-2026-12-18.md)), now the literal of the least row that holds it and its uses ([ADR 0252](docs/decisions/0252-a-constant-is-the-literal-of-the-least-row-that-holds-its-uses.md), [constrow](gauntlet/results/constrow-2026-12-19.md)), and the examples' answers are compared on three targets. Go's packages had their program: `sha256sum`, Go's `crypto/sha256`, `hash` and `encoding/hex`, streamed and equal to Go by hand ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. **The row's code generation, by hamza's Q1** ([rowasm](gauntlet/results/rowasm-2026-12-19.md): the asm row built on `rowasm-wip`, 8% on Catalan forced, 2% where chosen per call): the program specialized on the machine's fact once at its entry, versions closed under calls; then π and the code size.
+1. **The division's row**, o −= q·b, as two carry chains: what is left between π on windows and Go by hand, after the product's row ([rowasm](gauntlet/results/rowasm-2026-12-19.md): Catalan's C(3000) 0.96 times Go's time).
 2. **The run with storage, further**: a host's own storage (a table a host hands back), and the interpreter's table bound.
 3. **The law's product shape** (seed 175042622890): a guard on a product of two unknowns.
 
@@ -143,8 +143,7 @@ A closed loop is run on the IR after the decision ([ADR 0250](docs/decisions/025
 **The standing goal** (hamza) is **the Go standard library, package by package, program first**: a program in the language that needs a package, its algebra, and exactly the declarations it calls, checked. When a package
 hits a wall that needs language work, stop, research it, design it.
 
-**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. It is slower on integers of any size, 1.15 to 1.31 times on the programs
-measured ([radix](gauntlet/results/radix-2026-11-15.md), [numerals](gauntlet/results/numerals-2026-12-12.md), [heapone](gauntlet/results/heapone-2026-12-16.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md), [muladd](gauntlet/results/muladd-2026-12-17.md): π 1.06–1.07 times at 6,000 digits, Catalan's numbers 1.28); what was postponed is in
+**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. On integers of any size, since the product's row is two carry chains ([rowasm](gauntlet/results/rowasm-2026-12-19.md)): Catalan's numbers 0.96 times Go at C(3000) and 1.16 at C(1500), π at 6,000 digits 1.08; before it 1.15 to 1.5 ([numerals](gauntlet/results/numerals-2026-12-12.md), [divinplace](gauntlet/results/divinplace-2026-12-16.md), [muladd](gauntlet/results/muladd-2026-12-17.md)); what was postponed is in
 [kernels-research.md](docs/kernels-research.md) §7.
 
 ### What is measured

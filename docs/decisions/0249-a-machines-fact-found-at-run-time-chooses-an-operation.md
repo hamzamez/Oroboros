@@ -2,7 +2,9 @@
 
 Date: 2026-12-18
 Status: Accepted (hamza, 2026-12-18: "v1", to "the instructions' flag: its default, an x86-64-v3 member by default, or v1 with a
-run-time test"). **Not built**: the first use is the row's code generation (the plan's item 4). Amends nothing; extends ADR 0225's
+run-time test"). **Built
+2026-12-19** for its first use, the row's code generation ([rowasm](../../gauntlet/results/rowasm-2026-12-19.md)): the kernel is the row, so the branch of item 2 is one a row, as Go's is; made once a call or once a run it was
+2 to 4% faster and the program 1.8 times the size. Amends nothing; extends ADR 0225's
 choice of a realization from facts proven while compiling to a fact of the machine found while running.
 
 ## Context

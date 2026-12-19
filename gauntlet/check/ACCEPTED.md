@@ -10793,3 +10793,26 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `lib/num/u128.oro go`
 - emitted text changed — `lib/num/u128.oro java`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-19 — on f862e6fd, with uncommitted changes
+
+**Reason:** rowasm (ADR 0249): the product's row reads its digits plainly, one guard a row, and is printed as two carry chains where the machine has MULX and ADX; Catalan's C(3000) 2386 to 1473 ms
+
+1192 runs: 849 emitted, 343 refused; 6254 of 6256 integer operations bounded, 1401 of 1526 loops proven. compiler pass, differential pass, tooling pass.
+
+14 change(s):
+
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/map/catalan.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`

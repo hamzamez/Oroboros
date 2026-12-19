@@ -333,14 +333,18 @@ module big/nat {
     // 32-word product 8%. THE READ OF o IS THE STORE'S PLACE, proven by the same two
     // facts, i < ma and j + ma < len(o); read through a guard it cost a compare and a
     // branch a digit, Catalan's numbers 15% (masks-2026-12-17).
+    // A's DIGITS ARE READ PLAINLY, by i < ma <= la: size(a) is min(header / 2, len(a) - 1), so ma <= la, a fact the decision
+    // loses where ma and la cross into the row apart; stated once a row, never taken. Read through dg, a guard a digit, the row
+    // was no loop the printer could give two carry chains (rowasm-research).
     fn macrow(ml, o linear, a, la, ma, y, j) {
         case {
+            ma > la || la >= len(a) -> abandon("not a numeral: its size is past its digits")
             j < 0 || j + ma >= len(o) -> ()
             else -> {
                 loop i = 0, k = 0 {
                     i >= ma -> { o[i + j] := k; () }
                     else -> {
-                        t = dg(a, la, i) * y + o[i + j] + k
+                        t = a[i] * y + o[i + j] + k
                         o[i + j] := t & dm
                         again(i + 1, t >> dbits)
                     }

@@ -4,6 +4,10 @@ Research for the plan's first item, by hamza's Q1 and Q2 (kernels-research §6) 
 [rowbound](../gauntlet/results/rowbound-2026-12-19.md) measured the bound: our row 0.69–0.71 ns a digit product, the same row with
 MULX, ADCX and ADOX 0.47–0.50, Go's 0.36–0.39, LLVM's own wide product 0.55–0.56 and code per size.
 
+**Built the same day** ([rowasm](../gauntlet/results/rowasm-2026-12-19.md)), with three differences from §3 and §5: eight digits a turn
+and an aligned loop, without which the kernel's speed was the linker's accident; the digits' signs among the premises; and one body, the
+loop printed after the kernel and taken where the machine has not the instructions.
+
 ## 1. The algebra
 
 Algorithm M's row is o ← o + y·a·B^j over [0, ma), one digit tᵢ a turn:

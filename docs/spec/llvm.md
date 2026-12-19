@@ -201,6 +201,14 @@ clause testing the index at every digit: K(ℕ\*)'s A and S are two loops in seq
 (carry-2026-11-13), so the triple's own operation is used. The planted faults are `PlantAdderFault` (a
 bit leaf in [0, 2]) and `PlantAdderReadFault` (any shift read as the carry).
 
+### 3d′. Algorithm M's row, two carry chains (ADR 0249, rowasm-research)
+
+A loop that is the row o += y·a·B^j, its digits, its factor and its carry proven natural and held in 64 bits, is printed on x86_64 with one
+inline assembly block before its head: MULX, ADCX and ADOX, eight digits a turn, run where `@oro.machine.adx` answers true (CPUID's leaf 7, BMI2
+and ADX, asked once a process and kept). The block leaves the index at its bound and the carry's word at the row's last, so the loop, printed
+after it as written, takes its exit; on any other machine the loop runs. The two compute one function
+([rowasm-research](../rowasm-research.md) §2). Anything that is not that loop is printed as it is written.
+
 ### 3e. The 32-bit scalar, S₃₂ (ADR 0127)
 
 On a target declaring `repr scalar 32` (windows32), a value whose representative's IR_P range lies in

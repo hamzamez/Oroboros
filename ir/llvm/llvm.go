@@ -238,7 +238,8 @@ type printer struct {
 	// the λs a host applies during a call (fn.go, ADR 0143): each `fn`
 	// value's environment E, and its slot where the API has no context word
 	envOf, slotOf map[ir.V]string
-	own           map[ir.V]bool // references no host receives (ir.OwnReferences)
+	defs          map[ir.V]*ir.Stmt // each value's statement, for the row's recognition (row.go)
+	own           map[ir.V]bool     // references no host receives (ir.OwnReferences)
 	fns           int
 	n             int
 	err           error
@@ -901,6 +902,10 @@ func (p *printer) stmt(s *ir.Stmt, x exits) {
 		for i, a := range s.Args {
 			ty := p.ty(body.Params[i])
 			p.line("store %s %s, ptr %s", ty, p.asTo(a, ty, body.Params[i]), p.slot(body.Params[i]))
+		}
+		// ALGORITHM M'S ROW, where the machine has BMI2 and ADX, as one asm block that leaves the loop at its end (row.go)
+		if r, ok := p.rowOf(s); ok && MachineFacts != "plain" {
+			p.rowAsm(s, r, head)
 		}
 		p.line("br label %%%s", head)
 		p.label(head)

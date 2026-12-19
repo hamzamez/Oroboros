@@ -168,7 +168,8 @@ of any size ([constrow](gauntlet/results/constrow-2026-12-19.md)).
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. The schoolbook product's inner loop as two carry chains, the program specialized once, at its entry, on what the machine has.
+1. The division's inner loop as two carry chains, as the product's now is
+   ([rowasm](gauntlet/results/rowasm-2026-12-19.md): Catalan's numbers on Windows faster than Go's `math/big` at C(3000)).
 2. The run of the IR with storage through tables a host hands back.
 3. A guard on a product of two unknowns, by the law the random search checks.
 

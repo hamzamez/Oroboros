@@ -122,7 +122,7 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **The prover's time**, what the slowest tests and a proven program pay: a profile first ([slots](gauntlet/results/slots-2026-12-19.md), [nightly](gauntlet/results/nightly-2026-12-19.md)); then Go's packages, the next program (`csvcut` and `base64` are built, [csvcut](gauntlet/results/csvcut-2026-12-19.md)).
+1. **The prover's time**, what the slowest tests and a proven program pay: its first two wastes out, the base64 law 9.1 s to 4.2 ([proofcost](gauntlet/results/proofcost-2026-12-19.md)), the library's sort next; then Go's packages, the next program (`csvcut` and `base64` are built, [csvcut](gauntlet/results/csvcut-2026-12-19.md)).
 2. **A notation's faults and its price** ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md), [peg](gauntlet/results/peg-2026-12-19.md)): the block of a notation nobody calls is unchecked, a fault inside `peg`'s block names no line and column, `pegjson` compiles in 10.6 s.
 3. **The book's findings 325, 326 and 327**.
 4. **Catalan at C(1500)**, 1.17 times Go: a profile first.

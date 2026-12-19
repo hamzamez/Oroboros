@@ -3,11 +3,13 @@ package main
 import (
 	"bytes"
 	"encoding/base64"
+	"fmt"
 	"math/rand"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"oroboros/core"
 	"oroboros/eval"
@@ -230,4 +232,37 @@ func TestAProgramsOutIsItsOwn(t *testing.T) {
 	if got, err := runOn(t, src, "go"); err == nil && got == "7 42" {
 		t.Errorf("with `out T` read as a name's application the program's `out` is still its own: the witness cannot fail")
 	}
+}
+
+// A PROOF ASKS WHAT IT HAS NOT ASKED, AND WHERE IT IS KNOWN (ir/prove.go; proofcost-2026-12-19). The last attempt at a claim gathers facts for twelve rounds where the one
+// before did for two, and where they are the same facts it is the same question; and a claim of a table that arms wrote is asked at the arms before all there is at
+// the join is searched. Neither changes a verdict, so what is counted is the attempts.
+func TestAProofAsksWhereItIsKnown(t *testing.T) {
+	n := 0
+	tries := func() (hard, same int) {
+		t.Helper()
+		ir.HardTries, ir.SameAsked = 0, 0
+		n++ // another name each time: a theorem proven is not proven again, in this process or on this machine
+		src := strings.ReplaceAll(groupsAndALast, "encoded(", fmt.Sprintf("encoded%d%d(", time.Now().UnixNano()%1_000_000, n))
+		if got, err := runOn(t, src, "go"); err != nil || got != "8 66" {
+			t.Fatalf("want 8 66, got %q, %v", got, err)
+		}
+		if ir.HardTries == 0 {
+			t.Fatal("nothing was asked, so nothing is seen: the proof was had from before")
+		}
+		return ir.HardTries, ir.SameAsked
+	}
+	hard, _ := tries()
+	ir.PlantExitsAskedLast = planted.Due(t)
+	last, same := tries()
+	if planted.Due(t) && (last <= hard || same == 0) {
+		t.Errorf("the exits asked first %d times, and last %d, %d of them of the same facts: want fewer, and some", hard, last, same)
+	}
+	ir.PlantAskedTwice = true
+	_, twice := tries()
+	ir.PlantExitsAskedLast, ir.PlantAskedTwice = false, false
+	if twice != 0 {
+		t.Errorf("asked whatever the attempt before was of, %d are known for the same", twice)
+	}
+	t.Logf("%d attempts, %d with the exits last, %d the same", hard, last, same)
 }

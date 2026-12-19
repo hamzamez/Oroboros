@@ -2613,6 +2613,11 @@ func bvars(l presburger.Lin) bool {
 
 // prove decides a claim at a point, from near to far.
 func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
+	return x.proveTo(r, at, p, args, 4)
+}
+
+// proveTo is prove by its first attempts.
+func (x *prover) proveTo(r *Region, at int, p *Prop, args []V, upto int) (how int) {
 	defer func() {
 		if e := recover(); e != nil {
 			if !presburger.Overflowed(e) {
@@ -2624,7 +2629,7 @@ func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
 	way := x.way(r, at, nil)
 	if p.K == PAnd {
 		for _, s := range p.Subs {
-			h := x.prove(r, at, s, args)
+			h := x.proveTo(r, at, s, args, upto)
 			if h == 0 {
 				return 0
 			}
@@ -2635,7 +2640,7 @@ func (x *prover) prove(r *Region, at int, p *Prop, args []V) (how int) {
 	if x.byFact(p, args) {
 		return 1
 	}
-	return x.decide(way, x.formula(p, true, args, nil), 4)
+	return x.decide(way, x.formula(p, true, args, nil), upto)
 }
 
 // decide refutes a negated claim with what is known on the way, from near to far: it is how far it went, 0 where it is not refuted.
@@ -2660,10 +2665,14 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 			}
 		}
 	}
+	var asked []*presburger.Formula // what the attempt before was of, where it found nothing
 	for k, try := range []struct {
 		hard bool
 		n    int
 	}{{false, 1}, {false, 4}, {true, 2}, {true, 12}}[:upto] {
+		if try.hard {
+			HardTries++
+		}
 		q := x.query(way, try.hard)
 		q.last, q.ofAll = k == 3, len(x.named(neg)) > 0
 		q.suppose(neg)
@@ -2686,11 +2695,19 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 		}
 		// all of them at once; where they are many, so for a few choices, and then those a counterexample breaks (lazy.go), which is asked of few too at the last
 		many := len(hyps) > 300 && k >= 2 && !x.quick && !PlantNoLazy
-		if many && (x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, x.final) == presburger.Unsat) {
+		// THE SAME QUESTION HAS THE SAME ANSWER: the last attempt goes twelve rounds where the one before went two, and in 97 of 107 the facts are the same,
+		// nothing being left to reach; asked again, they were a quarter of the codec's law and won nothing (proofcost-2026-12-19). What only the last attempt does
+		// is below, and is done. PlantAskedTwice.
+		again := k == 3 && !PlantAskedTwice && sameFacts(asked, hyps)
+		asked = hyps
+		if again {
+			SameAsked++
+		}
+		if many && !again && (x.ctx.Within(hyps, QuickChoices) == presburger.Unsat || x.ctx.Lazily(hyps, x.final) == presburger.Unsat) {
 			return k/2 + 1
 		}
 		quick := presburger.Unknown
-		if !many {
+		if !many && !again {
 			quick = x.ctx.Quick(hyps)
 		}
 		// A MODEL OF EVERY HYPOTHESIS IS ONE OF EACH SUBSET (quicksat-2026-12-15): what follows asks the Omega test of these or of fewer, and each
@@ -2738,6 +2755,29 @@ func (x *prover) refute(way []step, neg *presburger.Formula, upto int) int {
 	}
 	return 0
 }
+
+// sameFacts is whether two attempts are of the same facts, which a longer search comes to in another order.
+func sameFacts(a, b []*presburger.Formula) bool {
+	if len(a) != len(b) || len(a) == 0 {
+		return false
+	}
+	in := make(map[string]bool, len(a))
+	for _, f := range a {
+		in[f.String()] = true
+	}
+	for _, f := range b {
+		if !in[f.String()] {
+			return false
+		}
+	}
+	return true
+}
+
+// SameAsked counts the attempts that were of the facts of the one before, and HardTries those that gather all that a claim reaches, for a test.
+var SameAsked, HardTries int
+
+// PlantAskedTwice asks the last attempt whatever the one before was of, as before (TestAProofAsksWhereItIsKnown).
+var PlantAskedTwice bool
 
 // quickOrExact says hyps have no model: the quick decision's refutation, or the Omega test's where the quick one has found no model.
 func quickOrExact(c *presburger.Context, hyps []*presburger.Formula) bool {
@@ -2966,13 +3006,58 @@ func (x *prover) holds(r *Region, at int, p *Prop, args []V) bool {
 		}
 		return true
 	}
+	return x.holdsFrom(r, at, p, args, 0)
+}
+
+// holdsFrom is a claim of one part, from near to far: of a table that a choice or a loop ended with, what each arm knows of every element is at the arms, so
+// the search among all there is at the join is asked last, when the exits have been. It failed there at its greatest cost, and then each exit followed
+// (proofcost-2026-12-19). PlantExitsAskedLast.
+func (x *prover) holdsFrom(r *Region, at int, p *Prop, args []V, depth int) bool {
+	chosen := !PlantExitsAskedLast && x.chosenTable(r, at, args)
+	if chosen && (x.proveTo(r, at, p, args, 2) > 0 || x.atExits(r, at, p, args, depth)) {
+		return true
+	}
 	if x.prove(r, at, p, args) > 0 {
 		return true
 	}
 	hyps := x.lastHyps
-	ok := x.atExits(r, at, p, args, 0)
+	ok := !chosen && x.atExits(r, at, p, args, depth)
 	x.lastHyps = hyps
 	return ok
+}
+
+// PlantExitsAskedLast asks a claim of a chosen table at the join first, as before (TestAProofAsksWhereItIsKnown).
+var PlantExitsAskedLast bool
+
+// chosenTable is whether one of the values is a table that arms of a choice ended with, or a loop left in more than one way, and of which nothing is said after it: where
+// something is, a called function's promise or an invariant, what is known of the table is at the point, and its exits know less.
+func (x *prover) chosenTable(r *Region, at int, args []V) bool {
+	for i := at - 1; i >= 0; i-- {
+		s := &r.Stmts[i]
+		if s.Op == ORequire && s.Claim != nil && s.Claim.Assumed {
+			for _, v := range s.Args {
+				if v = x.rep(v); isTable(x.f.Types[v]) && slices.ContainsFunc(args, func(a V) bool { return x.rep(a) == v && x.home[v] == r }) {
+					return false
+				}
+			}
+		}
+		if s.Op != OIf && s.Op != OLoop {
+			continue
+		}
+		for _, v := range args {
+			k := slices.Index(s.Res, x.rep(v))
+			if k < 0 || !isTable(x.f.Types[s.Res[k]]) {
+				continue
+			}
+			n, inner := 0, false
+			x.exits(s, func(e, _ *Region) {
+				n++
+				inner = inner || x.chosenTable(e, len(e.Stmts), []V{e.Args[k]})
+			})
+			return n > 1 || inner
+		}
+	}
+	return false
 }
 
 // atExits is a claim about what a choice or a loop ended with, owed at each of its exits of what that exit hands over: the weakest precondition of a
@@ -3027,7 +3112,7 @@ func (x *prover) atExits(r *Region, at int, p *Prop, args []V, depth int) bool {
 			return
 		}
 		asked++
-		all = x.prove(r, len(r.Stmts), p, there) > 0 || x.atExits(r, len(r.Stmts), p, there, depth+1)
+		all = x.holdsFrom(r, len(r.Stmts), p, there, depth+1)
 	}
 	for _, sub := range s.Sub {
 		exit(sub)

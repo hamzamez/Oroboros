@@ -35,7 +35,9 @@ fn cat(a, b) { array { if k < len(a) { a[k] } else { b[k - len(a)] } : k ∈ 0..
 
 // a fragment's code with its class numbers moved past n classes: the action of the class monoid on the code
 fn shifted(code, n) {
-    array { case code[k] { 'set(c) -> 'set(c + n); 'span(c) -> 'span(c + n); _ -> code[k] } : k ∈ 0..len(code) - 1 }
+    // each element read once: read again in the default arm, a nested shift doubled the work of each level (peg's grammar of
+    // grammars, 2^depth reads, past staging's step limit)
+    array { { x = code[k]; case x { 'set(c) -> 'set(c + n); 'span(c) -> 'span(c + n); _ -> x } } : k ∈ 0..len(code) - 1 }
 }
 
 // --- fragments: (code, classes), the classes 256 entries each, 1 where the byte is in --------------------------------
@@ -177,4 +179,288 @@ pub fn parse(g, src ∈ Array(0..255)) where len(src) < 2^24 {
         }
     }
     (ok, ne, ev)
+}
+
+// --- peg { … }: a grammar written as a notation (ADR 0251 item 7) ---------------------------------------------------
+//
+//   use grammar
+//   json = peg {
+//       skip <- [ \t\n\r]*
+//       rule value <- object / array / string
+//       …
+//   }
+//
+// Definitions are `rule NAME <- e` (spaces skipped before each item), `token NAME <- e` (nothing skipped) and `skip <- e` (what a
+// space is, nothing if none); e is Ford's: `/` ordered choice, juxtaposition sequence, `*` `+` `?`, `!` `&`, `"…"` and `'…'`
+// texts with `\n \t \r \\ \"`, `[…]` a class with ranges `a-z`, `.` any byte, `( e )`; `//` comments. Rules are numbered: 0 the
+// start (the first definition, then the spaces after it), 1 `skip`, then each `rule` and `token` in the order written, and the
+// parse's events are each rule's and token's node, open 2r and close 2r + 1.
+//
+// THE BOOTSTRAP (META II, Schorre 1964): the text is read by a grammar of grammars written with the combinators above, and its
+// events, in postorder, folded into the combinators' value on a stack of fragments held flat, one table of code and one of
+// classes, each fragment's first instruction and first class beside it. A fragment's class numbers are its own, from 0; joining
+// fragments moves each one's past the classes before it, as seq does.
+
+pg_sp = many(alt(class(" \t\r\n"), seq(text("//"), many(seq(not(byte(10)), anybyte())))))
+pg_alpha = alt(alt(range(97, 122), range(65, 90)), byte(95))
+pg_ident = seq(pg_alpha, many(alt(pg_alpha, range(48, 57))))
+pg_kw = seq(alt(alt(text("rule"), text("token")), text("skip")), not(alt(pg_alpha, range(48, 57))))
+pg_quoted = alt(seq(byte(34), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(34)), anybyte()))), byte(34))),
+    seq(byte(39), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(39)), anybyte()))), byte(39))))
+pg_set = seq(byte(91), seq(many(alt(seq(byte(92), anybyte()), seq(not(byte(93)), anybyte()))), byte(93)))
+pg_primary = alt(alt(capture(6, seq(not(pg_kw), pg_ident)), capture(7, pg_quoted)),
+    alt(alt(capture(8, pg_set), capture(9, byte(46))), seq(seq(byte(40), pg_sp), seq(call(1), seq(pg_sp, byte(41))))))
+pg_suffix = alt(capture(5, seq(pg_primary, seq(pg_sp, class("*+?")))), pg_primary)
+pg_prefix = alt(capture(4, seq(class("!&"), seq(pg_sp, pg_suffix))), pg_suffix)
+pg_seq = capture(3, many(seq(pg_sp, pg_prefix)))
+pg_alt = capture(2, seq(pg_seq, many(seq(seq(pg_sp, byte(47)), pg_seq))))
+pg_def = capture(1, seq(seq(pg_sp, capture(10, pg_kw)), seq(seq(pg_sp, opt(capture(11, pg_ident))), seq(seq(pg_sp, text("<-")), call(1)))))
+pg_grammar = add(add(empty(), seq(many(pg_def), pg_sp)), pg_alt)
+
+pg_codecap = 16384
+pg_fragcap = 1024
+
+// code[at..top) moved one place up, at free
+fn pg_open(code linear, at, top) {
+    loop j = top {
+        j <= at -> ()
+        else -> { code[j] := code[j - 1]; again(j - 1) }
+    }
+}
+
+// code[lo..hi)'s class numbers moved past n classes
+fn pg_shift(code linear, lo, hi, n) {
+    loop j = lo {
+        j >= hi -> ()
+        else -> {
+            code[j] := case code[j] { 'set(c) -> 'set(c + n); 'span(c) -> 'span(c + n); _ -> code[j] }
+            again(j + 1)
+        }
+    }
+}
+
+// src[a..a+n) and src[b..b+n) are the same bytes
+fn pg_same(src, a, b, n) {
+    loop q = 0 {
+        q >= n -> true
+        src[a + q] != src[b + q] -> false
+        else -> again(q + 1)
+    }
+}
+
+// a fragment's code written at pos, its class numbers past kpos / 256 classes, and its return; its classes at kpos
+fn pg_put(gc linear, gk linear, code, cl, lo, hi, klo, khi, pos, kpos) {
+    ignore(loop q = 0 {
+        q >= hi - lo -> 0
+        else -> {
+            x = code[lo + q]
+            gc[pos + q] := case x { 'set(c) -> 'set(c + kpos / 256); 'span(c) -> 'span(c + kpos / 256); _ -> x }
+            again(q + 1)
+        }
+    })
+    gc[pos + hi - lo] := 'ret
+    ignore(loop q = 0 { q >= khi - klo -> 0; else -> { gk[kpos + q] := cl[klo + q]; again(q + 1) } })
+    (pos + hi - lo + 1, kpos + khi - klo)
+}
+
+// the byte a text's escape stands for
+fn pg_escaped(c) { if c == 110 { 10 } else { if c == 116 { 9 } else { if c == 114 { 13 } else { c } } } }
+
+pub notation peg(w ∈ String) {
+    src = utf8_encode(w)
+    (ok, ne, ev) = parse(pg_grammar, src)
+    if ok == 0 { abandon("peg: the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`") } else { () }
+    // the names of the rules and tokens, in order: rule 2 + i is the i-th
+    var nst := array { 0 : _ ∈ 0..255 }
+    var nln := array { 0 : _ ∈ 0..255 }
+    nn = loop k = 0, o = 0, n = 0 {
+        k >= ne -> n
+        ev[2 * k] == 22 -> again(k + 1, ev[2 * k + 1], n)
+        ev[2 * k] == 23 -> { nst[n] := o; nln[n] := ev[2 * k + 1] - o; again(k + 1, o, n + 1) }
+        else -> again(k + 1, o, n)
+    }
+    var code := array { 'fail : _ ∈ 0..pg_codecap - 1 }
+    var cl := array { 0 : _ ∈ 0..pg_codecap * 4 - 1 }
+    var fs := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var fk := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var mk := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var mo := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    var dk := array { 0 : _ ∈ 0..pg_fragcap - 1 }
+    // the fold: k the event, nf the fragments, ct and kt the code's and the classes' tops, d the open nodes, kind the definition's
+    // (1 rule, 2 token, 3 skip), nr the rules and tokens folded, si skip's fragment
+    (nf, ct, kt, si) = loop k = 0, nf = 0, ct = 0, kt = 0, d = 0, kind = 0, nr = 0, si = 0 - 1 {
+        k >= ne -> (nf, ct, kt, si)
+        ev[2 * k] % 2 == 0 -> { mk[d] := nf; mo[d] := ev[2 * k + 1]; again(k + 1, nf, ct, kt, d + 1, kind, nr, si) }
+        else -> {
+            r = (ev[2 * k] - 1) / 2
+            p = ev[2 * k + 1]
+            // a close has its open: d > 0 wherever the parse wrote the events, said for the round where d is still 0
+            m = if d > 0 { mk[d - 1] } else { 0 }
+            o = if d > 0 { mo[d - 1] } else { 0 }
+            case {
+                r == 10 -> again(k + 1, nf, ct, kt, d - 1, if src[o] == 114 { 1 } else { if src[o] == 116 { 2 } else { 3 } }, nr, si)
+                r == 11 -> again(k + 1, nf, ct, kt, d - 1, kind, nr, si)
+                r == 6 || r == 7 || r == 8 || r == 9 -> {
+                    // a primary: its code at ct, its class at kt
+                    fs[nf] := ct
+                    fk[nf] := kt
+                    (ct2, kt2) = case {
+                        r == 9 -> { code[ct] := 'any; (ct + 1, kt) }
+                        r == 6 -> {
+                            i = loop i = 0 {
+                                i >= nn -> 0 - 1
+                                nln[i] == p - o && pg_same(src, nst[i], o, p - o) -> i
+                                else -> again(i + 1)
+                            }
+                            if i < 0 { abandon("peg: a name no `rule` or `token` defines") } else { () }
+                            code[ct] := 'call(i + 2)
+                            (ct + 1, kt)
+                        }
+                        r == 7 -> {
+                            c2 = loop j = o + 1, c = ct {
+                                j >= p - 1 -> c
+                                src[j] == 92 -> { code[c] := 'byte(pg_escaped(src[j + 1])); again(j + 2, c + 1) }
+                                else -> { code[c] := 'byte(src[j]); again(j + 1, c + 1) }
+                            }
+                            (c2, kt)
+                        }
+                        else -> {
+                            // a class: its row of 256, each byte or range of the brackets 1
+                            ignore(loop j = o + 1 {
+                                j >= p - 1 -> 0
+                                else -> {
+                                    lo = if src[j] == 92 { pg_escaped(src[j + 1]) } else { src[j] }
+                                    j2 = if src[j] == 92 { j + 2 } else { j + 1 }
+                                    (hi, j3) = if j2 + 1 < p - 1 && src[j2] == 45 {
+                                        if src[j2 + 1] == 92 { (pg_escaped(src[j2 + 2]), j2 + 3) } else { (src[j2 + 1], j2 + 2) }
+                                    } else { (lo, j2) }
+                                    ignore(loop x = lo { x > hi -> 0; else -> { cl[kt + x] := 1; again(x + 1) } })
+                                    again(j3)
+                                }
+                            })
+                            code[ct] := 'set(0)
+                            (ct + 1, kt + 256)
+                        }
+                    }
+                    // in a rule, the spaces before each item
+                    ct3 = if kind == 1 { pg_open(code, ct, ct2); code[ct] := 'call(1); ct2 + 1 } else { ct2 }
+                    again(k + 1, nf + 1, ct3, kt2, d - 1, kind, nr, si)
+                }
+                r == 5 || r == 4 -> {
+                    a = if nf > 0 { fs[nf - 1] } else { 0 }
+                    n = ct - a
+                    op = if r == 5 { src[p - 1] } else { src[o] }
+                    ct2 = case {
+                        op == 42 && n == 1 && case code[a] { 'set(c) -> 1; _ -> 0 } == 1 -> {
+                            code[a] := case code[a] { 'set(c) -> 'span(c); _ -> code[a] }
+                            ct
+                        }
+                        op == 42 || op == 43 -> {
+                            // e* a choice that commits back; e+ is e e*, e copied
+                            b = if op == 43 {
+                                ignore(loop q = 0 { q >= n -> 0; else -> { code[ct + q] := code[a + q]; again(q + 1) } })
+                                ct
+                            } else { a }
+                            pg_open(code, b, b + n)
+                            code[b] := 'choice(n + 2)
+                            code[b + n + 1] := 'commit(0 - n - 1)
+                            b + n + 2
+                        }
+                        op == 63 -> { pg_open(code, a, ct); code[a] := 'choice(n + 2); code[ct + 1] := 'commit(1); ct + 2 }
+                        op == 33 -> { pg_open(code, a, ct); code[a] := 'choice(n + 2); code[ct + 1] := 'failtwice; ct + 2 }
+                        else -> {
+                            // &e is !!e
+                            pg_open(code, a, ct)
+                            code[a] := 'choice(n + 2)
+                            code[ct + 1] := 'failtwice
+                            pg_open(code, a, ct + 2)
+                            code[a] := 'choice(n + 4)
+                            code[ct + 3] := 'failtwice
+                            ct + 4
+                        }
+                    }
+                    again(k + 1, nf, ct2, kt, d - 1, kind, nr, si)
+                }
+                r == 3 || r == 2 -> {
+                    // a sequence or a choice of the fragments m..nf-1: each one's classes past those before it
+                    ignore(loop j = m + 1 {
+                        j >= nf -> 0
+                        else -> { pg_shift(code, fs[j], if j + 1 < nf { fs[j + 1] } else { ct }, (fk[j] - fk[m]) / 256); again(j + 1) }
+                    })
+                    if nf == m {
+                        // ε
+                        fs[nf] := ct
+                        fk[nf] := kt
+                        again(k + 1, nf + 1, ct, kt, d - 1, kind, nr, si)
+                    } else {
+                        if r == 3 || nf - m == 1 {
+                            again(k + 1, m + 1, ct, kt, d - 1, kind, nr, si)
+                        } else {
+                            // choice(len + 2) f commit(rest) for each but the last: the last moved 2(n - 1) up, each before it
+                            // 2t + 1, from the last down so nothing is written over before it is moved
+                            kk = nf - m
+                            base = fs[m]
+                            end = ct + 2 * (kk - 1)
+                            ignore(loop t = kk - 1 {
+                                t < 0 -> 0
+                                else -> {
+                                    lo = fs[m + t]
+                                    hi = if t + 1 < kk { fs[m + t + 1] } else { ct }
+                                    dt = if t == kk - 1 { 2 * (kk - 1) } else { 2 * t + 1 }
+                                    ignore(loop q = hi - 1 { q < lo -> 0; else -> { code[q + dt] := code[q]; again(q - 1) } })
+                                    if t < kk - 1 {
+                                        code[lo + dt - 1] := 'choice(hi - lo + 2)
+                                        code[hi + dt] := 'commit(end - (hi + dt))
+                                    } else { () }
+                                    again(t - 1)
+                                }
+                            })
+                            again(k + 1, m + 1, end, kt, d - 1, kind, nr, si)
+                        }
+                    }
+                }
+                r == 1 -> {
+                    // a definition: a rule's or a token's node is its number's; skip's, none
+                    a = if nf > 0 { fs[nf - 1] } else { 0 }
+                    if kind == 3 {
+                        again(k + 1, nf, ct, kt, d - 1, 0, nr, nf - 1)
+                    } else {
+                        pg_open(code, a, ct)
+                        code[a] := 'open(nr + 2)
+                        code[ct + 1] := 'close(nr + 2)
+                        dk[if nf > 0 { nf - 1 } else { 0 }] := 1
+                        again(k + 1, nf, ct + 2, kt, d - 1, 0, nr + 1, si)
+                    }
+                }
+                else -> again(k + 1, nf, ct, kt, d - 1, kind, nr, si)
+            }
+        }
+    }
+    if nn == 0 { abandon("peg: no `rule` or `token`") } else { () }
+    // THE GRAMMAR, as add would make it, written in its tables: the call of rule 0, the end and a fail; rule 0, the first rule and
+    // then the spaces; rule 1, skip; then each rule and token, each followed by its return, its classes after those before it
+    var gc := array { 'fail : _ ∈ 0..pg_codecap - 1 }
+    var gk := array { 0 : _ ∈ 0..pg_codecap * 4 - 1 }
+    var gs := array { 2 : _ ∈ 0..255 }
+    gc[0] := 'call(0)
+    gc[1] := 'end
+    gc[2] := 'fail
+    gs[0] := 3
+    gc[3] := 'call(2)
+    gc[4] := 'call(1)
+    gc[5] := 'ret
+    gs[1] := 6
+    (p1, k1) = if si >= 0 {
+        pg_put(gc, gk, code, cl, fs[si], if si + 1 < nf { fs[si + 1] } else { ct }, fk[si], if si + 1 < nf { fk[si + 1] } else { kt }, 6, 0)
+    } else { gc[6] := 'ret; (7, 0) }
+    (pn, kn, rn) = loop i = 0, pos = p1, kpos = k1, r = 2 {
+        i >= nf -> (pos, kpos, r)
+        dk[i] == 1 -> {
+            gs[r] := pos
+            (p2, k2) = pg_put(gc, gk, code, cl, fs[i], if i + 1 < nf { fs[i + 1] } else { ct }, fk[i], if i + 1 < nf { fk[i + 1] } else { kt }, pos, kpos)
+            again(i + 1, p2, k2, r + 1)
+        }
+        else -> again(i + 1, pos, kpos, r)
+    }
+    (array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..kn - 1 }, array { gs[q] : q ∈ 0..255 }, rn)
 }

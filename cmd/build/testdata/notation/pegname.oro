@@ -1,0 +1,8 @@
+// a name no rule defines: peg refuses it in its own words
+use grammar
+
+g = peg {
+    rule a <- b "x"
+}
+
+export fn main() (Int) { (code, classes, starts, n) = g; n }

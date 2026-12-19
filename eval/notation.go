@@ -50,6 +50,9 @@ func (e *ev) notation(t Notation, en *env) Val {
 		extra = append(extra, o.pending...)
 	}
 	vals, err := ir.RunRegion(e.tg, r.Region, int(e.b.Next()), outside, extra)
+	if ab, ok := err.(ir.Abandoned); ok {
+		e.refuse("the notation at line %d refuses its text: %s", t.First, ab.Why)
+	}
 	if err != nil {
 		e.refuse("the notation at line %d is not computed while compiling: %v (ADR 0251)", t.First, err)
 	}
@@ -78,16 +81,33 @@ func (e *ev) staticOf(v Val, next func() ir.Static, line int) Val {
 		}
 		return rec{x.labels, vs}
 	case tab:
-		if len(x.cols) != 1 {
-			e.refuse("the notation at line %d gives a table of products, which a notation's value is not yet (ADR 0251)", line)
+		// A TABLE OF PRODUCTS is a column a leaf of its element's shape (products.md, flattened by currying): one table from the
+		// run each, and each element its leaves put back in the shape
+		if x.strided {
+			e.refuse("the notation at line %d gives a table a host laid out, which a notation's value is not", line)
 		}
-		s := next()
-		if s.Kind != "table" {
-			e.refuse("the notation at line %d gives a table the run did not make", line)
+		cols := make([][]*big.Int, len(x.cols))
+		for c := range cols {
+			s := next()
+			if s.Kind != "table" {
+				e.refuse("the notation at line %d gives a table the run did not make", line)
+			}
+			cols[c] = s.Table
 		}
-		vs := make([]Val, len(s.Table))
-		for i, n := range s.Table {
-			vs[i] = integerOf(n)
+		vs := make([]Val, len(cols[0]))
+		for i := range vs {
+			leaves := make([]Val, len(cols))
+			for c := range cols {
+				if i >= len(cols[c]) {
+					e.refuse("the notation at line %d gives a table whose columns differ in length", line)
+				}
+				leaves[c] = integerOf(cols[c][i])
+			}
+			if len(cols) == 1 {
+				vs[i] = leaves[0]
+			} else {
+				vs[i] = with(x.shape, leaves)
+			}
 		}
 		return graph{vs: vs}
 	case mapv, mapLit:

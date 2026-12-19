@@ -363,6 +363,9 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   (`y & 1` as `Bit(0)`); Stein's loops' termination on numerals.
 - falserun ([falserun](../../gauntlet/results/falserun-2026-12-17.md)): a refusal's values run where a parameter is a table, the
   model naming its length and entries.
+- peg ([peg](../../gauntlet/results/peg-2026-12-19.md), ADR 0251): a notation's block checked where its value is never used;
+  the grammar of grammars staged once a process, and a program using `peg` judged by `-timing` (14.8 s for JSON's); a fault in a
+  peg's text at its line and column; node kinds by name in a fold.
 - closedloop ([closedloop](../../gauntlet/results/closedloop-2026-12-18.md), ADR 0250): the run again after the realizations,
   so a constant's decimal rendering folds; a table result read but not frozen, or lent to a pure host call; numerals past the
   word as results; strings and maps in a closed loop.

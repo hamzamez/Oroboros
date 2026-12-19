@@ -1,0 +1,41 @@
+// JSON'S GRAMMAR AS A NOTATION (ADR 0251 item 7): examples/json/peg.oro's grammar, there 31 lines of combinators, here written
+// as Ford wrote PEGs; the same semantics folded over its events, how many values and how deep the containers nest, and so the same
+// answers (TestPegIsTheCombinatorsGrammar).
+use grammar
+use io
+use os
+
+json = peg {
+    skip <- [ \t\n\r]*
+    rule value <- object / array / string / number / literal
+    rule object <- "{" (pair ("," pair)*)? "}"
+    rule pair <- string ":" value
+    rule array <- "[" (value ("," value)*)? "]"
+    rule literal <- "true" / "false" / "null"
+    token string <- '"' ("\\" . / !["\\] .)* '"'
+    token number <- "-"? [0-9]+ ("." [0-9]+)? ([eE] [+\-]? [0-9]+)?
+}
+
+// rule numbers: value 2, object 3, pair 4, array 5, literal 6, string 7, number 8; open 2r, close 2r + 1
+fn measure(src ∈ Array(0..255)) (Int) where len(src) < 2^20 {
+    (ok, ne, ev) = grammar.parse(json, src)
+    loop k = 0, values = 0, d = 0, mx = 0 {
+        k >= ne || 2 * k >= len(ev) -> values * 1000 + mx * 10 + ok
+        ev[2 * k] == 4 -> again(k + 1, values + 1, d, mx)
+        ev[2 * k] == 6 || ev[2 * k] == 10 -> again(k + 1, values, d + 1, if d + 1 > mx { d + 1 } else { mx })
+        ev[2 * k] == 7 || ev[2 * k] == 11 -> again(k + 1, values, d - 1, mx)
+        else -> again(k + 1, values, d, mx)
+    }
+}
+
+export fn main() {
+    av = os.Args()
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            src = utf8_encode(av[i])
+            ignore(io.print_int(if len(src) < 1000 { measure(src) } else { 0 - 1 }))
+            again(i + 1)
+        }
+    }
+}

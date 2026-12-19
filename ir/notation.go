@@ -60,6 +60,10 @@ func RunRegion(tg *emit.Target, r *Region, nv int, outside []*Region, extra []St
 	defer func() {
 		if x := recover(); x != nil {
 			out = nil
+			if ab, ok := x.(Abandoned); ok { // the notation's own refusal
+				err = ab
+				return
+			}
 			if e, ok := x.(error); ok {
 				err = e
 				if errors.Is(e, errUnsupported) { // a host's operation, or what the interpreter does not run

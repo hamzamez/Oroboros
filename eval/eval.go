@@ -65,7 +65,8 @@ type ev struct {
 	// inv is the invariant of the loop about to begin, and again what the innermost loop's back edges owe
 	inv       *clo
 	again     func([]Val)
-	gone      map[ir.V]string // a buffer's version that is written over, and by what (P3)
+	gone      map[ir.V]string      // a buffer's version that is written over, and by what (P3)
+	graphs    map[ruleKey]ruleMemo // each static rule's graph, once (ruleGraph)
 	log       []ir.V
 	sorts     map[ir.V]string
 	konst     map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
@@ -1212,6 +1213,25 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 	if !isLit || nl.t.Kind != core.KInt || nl.t.Int <= 0 || nl.t.Int > ruleGraphMost {
 		return graph{}, nil, false
 	}
+	// A STATIC TABLE IS A VALUE, its graph computed once (call-by-need): a rule is its λ and the environment it was made in, and
+	// where that environment holds no place and its graph wrote nothing down, the same rule has the same graph wherever it is read.
+	// Recomputed, a table made of tables made of tables (lib/grammar's cat of cats) cost each level every level beneath it, and peg's
+	// grammar of grammars passed staging's step limit. PlantRuleGraphForgotten computes it at each read.
+	key, keyed := ruleKey{}, false
+	if c, isClo := t.f.(clo); isClo && e.logic == nil && !PlantRuleGraphForgotten && !holdsPlace(c.env, map[*env]bool{}) {
+		key, keyed = ruleKey{c.lam.id, c.env, nl.t.Int}, true
+		if m, hit := e.graphs[key]; hit {
+			return m.g, m.one, true
+		}
+	}
+	defer func() {
+		if ok && keyed {
+			if e.graphs == nil {
+				e.graphs = map[ruleKey]ruleMemo{}
+			}
+			e.graphs[key] = ruleMemo{g, one}
+		}
+	}()
 	start := e.snap()
 	vs := make([]Val, nl.t.Int)
 	same := true
@@ -1225,6 +1245,9 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 		if !static(v) || !obligations {
 			e.undo(start)
 			return graph{}, nil, false
+		}
+		if len(e.cur.Stmts) > start.stmts {
+			keyed = false // obligations written: owed again at the next read
 		}
 		vs[k] = v
 		same = same && (k == 0 || sameValue(vs[0], v))
@@ -2529,3 +2552,35 @@ func (e *ev) variantTuple(t tup) bool { return len(t.vs) > 0 && e.tagOf(t.vs[0])
 
 // PlantVariantProjected answers a variant's tag and slots at an index, as before (TestAVariantHasNoComponents).
 var PlantVariantProjected bool
+
+// ruleKey is a static rule: its λ, the environment it was made in, and its length.
+type ruleKey struct {
+	lam int
+	env *env
+	n   int64
+}
+
+type ruleMemo struct {
+	g   graph
+	one Val
+}
+
+// holdsPlace says an environment, or one it is made in, holds a place, whose contents a rule reading it may see change.
+func holdsPlace(en *env, seen map[*env]bool) bool {
+	for ; en != nil; en = en.up {
+		if seen[en] {
+			return false
+		}
+		seen[en] = true
+		for _, v := range en.vs {
+			switch v.(type) {
+			case place:
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// PlantRuleGraphForgotten computes a static rule's graph at each read, as before.
+var PlantRuleGraphForgotten bool

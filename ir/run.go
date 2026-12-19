@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"strings"
 
 	"oroboros/core"
 	"oroboros/emit"
@@ -28,6 +29,8 @@ type cval struct {
 	at  *hcell
 	els []cval
 	ptr bool
+	// str is a string constant's text: what `abandon` says when a run while compiling meets it (ADR 0251)
+	str string
 }
 
 type obs struct {
@@ -206,8 +209,8 @@ func (in *interp) stmt(s *Stmt) {
 			one(intv(s.Lit.Int))
 		case core.KStr:
 			// A string is opaque here: what reads one is a host operation,
-			// stated by the caller's meanings or unsupported.
-			one(cval{})
+			// stated by the caller's meanings or unsupported. Its text is kept for `abandon`'s message.
+			one(cval{str: s.Lit.Str})
 		case core.KApp:
 			// a constant of ℤ past int64, its numeral (ADR 0157)
 			c, ok := ConstValue(s.Lit)
@@ -311,6 +314,15 @@ func (in *interp) stmt(s *Stmt) {
 		one(cval{i: a(0).arr[0]})
 	case OThe:
 		one(a(0))
+	// A SLOT ITS TAG DOES NOT SELECT holds its type's zero (Theorem R, data.md §5.5.5): an integer's 0, which is a Boolean's false
+	// too, and a table's the empty table
+	case OZero:
+		if in.f != nil && int(s.Res[0]) < len(in.f.Types) && (strings.HasPrefix(in.f.Types[s.Res[0]], "array") ||
+			strings.HasPrefix(in.f.Types[s.Res[0]], "buffer")) {
+			one(cval{tab: true})
+		} else {
+			one(intv(0))
+		}
 	case ORequire, OAssume:
 	case ORestrict:
 		t, n := a(0), a(1).i
@@ -474,6 +486,10 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 			return cval{i: x}
 		}
 	}
+	// ABANDON in a run while compiling is the program's refusal, in its own words (a notation's fault in its text, ADR 0251)
+	if s.Name == "abandon" && len(s.Args) == 1 {
+		panic(Abandoned{a(0).str})
+	}
 	// THE TRAP a limb instance's guard raises when a value leaves the set.
 	if s.Name == "trap-if" && len(s.Args) == 1 {
 		if a(0).i.Sign() != 0 {
@@ -593,3 +609,8 @@ func member(x *big.Int, a iv) bool {
 	}
 	return true
 }
+
+// Abandoned is a run's `abandon`, its message: what a notation says of a fault in its text.
+type Abandoned struct{ Why string }
+
+func (a Abandoned) Error() string { return a.Why }

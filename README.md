@@ -165,10 +165,9 @@ built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. `peg { … }`, a grammar written as a notation, its value `lib/grammar`'s.
-2. The schoolbook product's inner loop as LLVM's own wide product.
-3. The run of the IR with storage through tables a host hands back.
-4. A guard on a product of two unknowns, by the law the random search checks.
+1. The schoolbook product's inner loop as LLVM's own wide product.
+2. The run of the IR with storage through tables a host hands back.
+3. A guard on a product of two unknowns, by the law the random search checks.
 
 ## Try it
 

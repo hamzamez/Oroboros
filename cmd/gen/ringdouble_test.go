@@ -42,8 +42,11 @@ func TestTheDoubleWordsRing(t *testing.T) {
 			t.Errorf("%s, on windows: %v", c.what, err)
 		}
 		*c.plant = true
+		// a shift by nothing, kept, is the shift by a count of the run at 0 (constrow-2026-12-19): refused where that one is not built
+		ir.PlantRunShiftUnbuilt = c.plant == &ir.PlantShiftByNothingKept
 		code, err = codeOf(t, "go", c.src)
 		*c.plant = false
+		ir.PlantRunShiftUnbuilt = false
 		if err == nil && !strings.Contains(code, "big.") {
 			t.Errorf("%s: with the fault it is computed in words still\n%s", c.what, code)
 		}

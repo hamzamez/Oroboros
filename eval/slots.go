@@ -70,7 +70,7 @@ func (e *ev) load(s slot) Val {
 				e.lens = map[ir.V]Val{}
 			}
 			e.lens[d.v] = n
-			v = e.tabulate(rule{n, t})
+			v = e.tabulate(rule{n: n, f: t})
 		default:
 			e.sorts[d.v] = e.kindOf(lf.Type)
 		}

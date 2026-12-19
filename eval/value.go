@@ -25,8 +25,12 @@ type (
 		labels []string
 		vs     []Val
 	}
-	// rule is a table by a rule, graph one by its values, both static.
-	rule  struct{ n, f Val }
+	// rule is a table by a rule, graph one by its values, both static. A rule is the graph {(k, f(k))} in the state it is made in: at
+	// is what the places its λ reaches held then (ruleOf), nil where it reaches none.
+	rule struct {
+		n, f Val
+		at   *held
+	}
 	graph struct{ vs []Val }
 	// tab is a table the program has: an element's shape, and a column for each of its atoms. A live one is a buffer's version, and a
 	// fresh one a buffer's whose scope has ended and which nothing else holds.
@@ -279,7 +283,7 @@ func same(a, b Val, mark ir.V) bool {
 		return ok && sames(a.vs, b.vs, mark)
 	case rule:
 		b, ok := b.(rule)
-		return ok && same(a.n, b.n, mark) && same(a.f, b.f, mark)
+		return ok && same(a.n, b.n, mark) && same(a.f, b.f, mark) && sameHeld(a.at, b.at, mark)
 	case tab:
 		b, ok := b.(tab)
 		return ok && sames(a.cols, b.cols, mark)

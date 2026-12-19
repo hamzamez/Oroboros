@@ -67,6 +67,8 @@ type ev struct {
 	again     func([]Val)
 	gone      map[ir.V]string      // a buffer's version that is written over, and by what (P3)
 	graphs    map[ruleKey]ruleMemo // each static rule's graph, once (ruleGraph)
+	ruleElems map[ruleElem]Val     // each element of a rule read at a known index, once (ruleElement)
+	stale     map[int]bool         // the places kept in memory that a rule being read was made before a write of (ruleAt)
 	log       []ir.V
 	sorts     map[ir.V]string
 	konst     map[ir.V]*core.Term // a value that is a constant, as one read through an arm is (choiceEq)
@@ -290,7 +292,7 @@ func (e *ev) element(t Val) Val {
 		return e.joinShape(t.vs)
 	case rule:
 		var out Val = dyn{-1}
-		e.scratch(func() { out = shapeOf(e.apply(t.f, []Val{dyn{e.b.Fresh()}})) })
+		e.scratch(func() { out = shapeOf(e.ruleAt(t, dyn{e.b.Fresh()})) })
 		return out
 	}
 	return dyn{-1}
@@ -360,7 +362,7 @@ func (e *ev) tabulate(t rule) tab {
 		body := &region{Region: &ir.Region{Params: e.b.FreshN(1), T: ir.TYield}}
 		var arg ir.V
 		e.within(body, func() {
-			v := e.apply(t.f, []Val{dyn{body.Params[0]}})
+			v := e.ruleAt(t, dyn{body.Params[0]})
 			if !e.cur.closed {
 				arg = e.atom(atoms(v)[0])
 			}
@@ -649,7 +651,7 @@ func (e *ev) lenAtom(v Val) Val {
 
 // segRule is a segment as the rule it is.
 func (e *ev) segRule(s seg) rule {
-	return rule{e.length(s), shifted{s.b, s.lo}}
+	return rule{n: e.length(s), f: shifted{s.b, s.lo}}
 }
 
 // shifted is k ↦ b(lo + k).
@@ -684,6 +686,7 @@ func (e *ev) read(v Val) Val {
 		w = e.get(w, l)
 	}
 	if s, ok := w.(slot); ok {
+		e.staleRead(p.l)
 		w = e.load(s)
 	}
 	if p.of != nil {
@@ -1213,13 +1216,13 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 	if !isLit || nl.t.Kind != core.KInt || nl.t.Int <= 0 || nl.t.Int > ruleGraphMost {
 		return graph{}, nil, false
 	}
-	// A STATIC TABLE IS A VALUE, its graph computed once (call-by-need): a rule is its λ and the environment it was made in, and
-	// where that environment holds no place and its graph wrote nothing down, the same rule has the same graph wherever it is read.
+	// A STATIC TABLE IS A VALUE, its graph computed once (call-by-need): a rule is its λ, the environment it was made in and what its
+	// places held there (ADR 0253), and where its graph wrote nothing down, the same rule has the same graph wherever it is read.
 	// Recomputed, a table made of tables made of tables (lib/grammar's cat of cats) cost each level every level beneath it, and peg's
 	// grammar of grammars passed staging's step limit. PlantRuleGraphForgotten computes it at each read.
 	key, keyed := ruleKey{}, false
-	if c, isClo := t.f.(clo); isClo && e.logic == nil && !PlantRuleGraphForgotten && !holdsPlace(c.env, map[*env]bool{}) {
-		key, keyed = ruleKey{c.lam.id, c.env, nl.t.Int}, true
+	if c, isClo := t.f.(clo); isClo && e.logic == nil && !PlantRuleGraphForgotten {
+		key, keyed = ruleKey{c.lam.id, c.env, t.at, nl.t.Int}, true
 		if m, hit := e.graphs[key]; hit {
 			return m.g, m.one, true
 		}
@@ -1236,7 +1239,7 @@ func (e *ev) ruleGraph(t rule) (g graph, one Val, ok bool) {
 	vs := make([]Val, nl.t.Int)
 	same := true
 	for k := range vs {
-		v := e.apply(t.f, []Val{integer(int64(k))})
+		v := e.ruleAt(t, integer(int64(k)))
 		// what is written may be obligations alone, an inner table's index at a known k, owed as a read at k owes them
 		obligations := true
 		for _, st := range e.cur.Stmts[start.stmts:] {
@@ -2067,7 +2070,10 @@ func (e *ev) index(t, i Val) Val {
 				return e.index(g, i)
 			}
 		}
-		return e.apply(t.f, []Val{i})
+		if l, known := i.(lit); known && l.t.Kind == core.KInt {
+			return e.ruleElement(t, l)
+		}
+		return e.ruleAt(t, i)
 	case shifted:
 		return e.index(t.b, e.prim("+", []Val{t.lo, i}))
 	case seg:
@@ -2553,33 +2559,17 @@ func (e *ev) variantTuple(t tup) bool { return len(t.vs) > 0 && e.tagOf(t.vs[0])
 // PlantVariantProjected answers a variant's tag and slots at an index, as before (TestAVariantHasNoComponents).
 var PlantVariantProjected bool
 
-// ruleKey is a static rule: its λ, the environment it was made in, and its length.
+// ruleKey is a rule: its λ, the environment it was made in, what its places held there, and its length.
 type ruleKey struct {
 	lam int
 	env *env
+	at  *held
 	n   int64
 }
 
 type ruleMemo struct {
 	g   graph
 	one Val
-}
-
-// holdsPlace says an environment, or one it is made in, holds a place, whose contents a rule reading it may see change.
-func holdsPlace(en *env, seen map[*env]bool) bool {
-	for ; en != nil; en = en.up {
-		if seen[en] {
-			return false
-		}
-		seen[en] = true
-		for _, v := range en.vs {
-			switch v.(type) {
-			case place:
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // PlantRuleGraphForgotten computes a static rule's graph at each read, as before.

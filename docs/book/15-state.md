@@ -447,6 +447,33 @@ export fn main() {
 `twice` calls its function twice, so `n` is written twice, each write at the moment of its call.
 `twice` knows nothing about cells and needs to know nothing.
 
+A table by a rule, chapter 14's `array { e : k ∈ … }`, looks like a function written in braces,
+and here it differs from one:
+
+<!-- file docs/book/code/state/table-value.oro -->
+```oro
+use io
+
+export fn main() {
+    var n := 1
+    get = fn(k) { n + k }
+    t = array { n + k : k ∈ 0..3 }
+    n := 50
+    io.print_int(get(0))
+    io.print_int(t[0])
+}
+```
+
+<!-- run go docs/book/code/state/table-value.oro -->
+```
+50
+1
+```
+
+`get` runs when it is called, after the write. `t` is a **table**, and a table is a value, as a
+number is: `t` is what it was where it was named, 1, 2, 3, 4, whether you write the four numbers
+out or give their rule. A name bound with `=` never changes.
+
 ---
 
 ## 15.3 Building a table in place

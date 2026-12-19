@@ -68,7 +68,7 @@ export fn rotate(n ∈ 3..99) (Array(0..99)) {
 **A loop carries what it writes** and nothing else: a place its body writes is one of the loop's variables, which is what it would be
 written by hand. So a program with a cell and the program with a loop variable are one program in what is emitted.
 
-**A name bound to a buffer is the table it holds then**, as a name bound to a cell is its value then. The buffer may be written after it,
+**A name bound to a buffer is the table it holds then**, as a name bound to a cell is its value then, and a table by a rule is of what its places hold then ([tables.md](tables.md) §4). The buffer may be written after it,
 and the name stands for the contents before:
 
 ```oro

@@ -1,0 +1,10 @@
+use io
+
+export fn main() {
+    var n := 1
+    get = fn(k) { n + k }
+    t = array { n + k : k ∈ 0..3 }
+    n := 50
+    io.print_int(get(0))
+    io.print_int(t[0])
+}

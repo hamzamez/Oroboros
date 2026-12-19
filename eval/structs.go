@@ -68,7 +68,7 @@ func (e *ev) leaf(x Val, lf core.Leaf, set string, copied bool) Val {
 		if !copied {
 			return x
 		}
-		return e.tabulate(rule{n, x})
+		return e.tabulate(rule{n: n, f: x})
 	}
 	return e.in(x, lf.Type, core.ClaimDef, path)
 }
@@ -227,7 +227,7 @@ func (e *ev) zeroLeaves(d core.CellDecl, i int, rec_ string) Val {
 				continue
 			}
 			if n, fixed := core.FixedLenOf(d.LenAt(i, j)); fixed {
-				vs[k] = e.tabulate(rule{integer(n), zeroRule})
+				vs[k] = e.tabulate(rule{n: integer(n), f: zeroRule})
 			} else if strings.HasPrefix(t, "int") {
 				vs[k] = integer(0)
 			} else if x := core.OptionElem(t); x != "" {

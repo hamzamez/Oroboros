@@ -248,7 +248,7 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	case "inf", "sup":
 		return e.end(name, as)
 	case "table":
-		return rule{as[0], as[1]}
+		return e.ruleOf(as[0], as[1])
 	case "array":
 		return graph{as}
 	}
@@ -307,7 +307,7 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 		return e.length(e.read(as[0]))
 	}
 	if known && p.Kind == "table" {
-		return rule{as[0], as[1]}
+		return e.ruleOf(as[0], as[1])
 	}
 	if known && p.Kind == "array" {
 		return graph{as}
@@ -365,7 +365,7 @@ func (e *ev) ruled(v Val) Val {
 	// its ends as the formula says them, `0..len(t) - 1` in an `ensure`, computed
 	switch r := v.(type) {
 	case rule:
-		v = rule{e.computed(r.n, was), r.f}
+		v = rule{e.computed(r.n, was), r.f, r.at}
 	case seg:
 		r.lo, r.hi = e.computed(r.lo, was), e.computed(r.hi, was)
 		v = r
@@ -667,7 +667,7 @@ var PlantUnsaidIsTrue bool
 func (e *ev) elementAt(v Val, i term) Val {
 	switch t := v.(type) {
 	case rule:
-		return e.apply(t.f, []Val{i})
+		return e.ruleAt(t, i)
 	case seg:
 		return e.elementAt(e.read(t.b), term{ir.Binary(ir.EAdd, e.termOf(t.lo), i.x)})
 	}

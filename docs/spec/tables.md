@@ -130,6 +130,10 @@ array { t[k] : k ∈ 0..len(t)-1 }    =    t                              η
 
 (In the core a rule is `table`, which no program writes.)
 
+**A rule is of the state it is bound in.** `t = array { x + k : k ∈ 0..3 }` of a cell x is the table of what x held there, whatever is written to x after, as
+`array { x, x + 1, x + 2, x + 3 }` is; over a buffer written before the read it is refused, the old contents being in no copy, and `alloc` keeps one
+([ADR 0253](../decisions/0253-a-table-by-a-rule-is-of-the-state-it-is-bound-in.md)). A function, `fn(k) { x + k }`, reads x when it runs.
+
 So a rule read by a loop is the loop with the rule's body in it, and a chain of rules, a slice of a slice, is one addition. η holds because no table changes: a copy of one and the one
 are the same value.
 

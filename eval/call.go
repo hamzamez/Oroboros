@@ -772,7 +772,7 @@ func (e *ev) prim(name string, as []Val) Val {
 			e.entriesOneSort(as)
 			return graph{as}
 		case "table":
-			return rule{as[0], as[1]}
+			return e.ruleOf(as[0], as[1])
 		case "len":
 			return e.length(e.read(as[0]))
 		case "inf", "sup":
@@ -828,7 +828,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		e.entriesOneSort(as)
 		return graph{as}
 	case "table":
-		return rule{as[0], as[1]}
+		return e.ruleOf(as[0], as[1])
 	case "map":
 		var rows [][2]Val
 		for i := 0; i+1 < len(as); i += 2 {
@@ -1084,9 +1084,9 @@ func (e *ev) alloc(v Val) Val {
 			return t
 		}
 		n := e.length(t)
-		return e.tabulate(rule{n, t})
+		return e.tabulate(rule{n: n, f: t})
 	case dyn:
-		return e.tabulate(rule{e.length(t), t})
+		return e.tabulate(rule{n: e.length(t), f: t})
 	}
 	e.refuse("alloc of %s", kind(v))
 	return nil
@@ -1300,7 +1300,7 @@ func (e *ev) equal(a, b Val) (Val, bool) {
 		e.refuse("`==` between %s and %s: Δ_S is a relation on one sort S (ADR 0186)", e.nameOf(a), e.nameOf(b))
 	}
 	if x, ok := a.(tab); ok && len(x.cols) > 1 {
-		return e.pointwise(rule{e.length(x), x}, b), true
+		return e.pointwise(rule{n: e.length(x), f: x}, b), true
 	}
 	// A TABLE OF TABLES IS EQUAL ROW BY ROW (ADR 0186, the book's finding 319): Δ of a table is its length's and its elements', and an element's is its own sort's; a target's equality is of a
 	// table of words, and a table of tables reached the IR's `eq`, which W5 refused. Its type is declared where it is a parameter, so its rows' are known, and so at every depth. PlantRowsEqualAsWords.
@@ -1336,7 +1336,7 @@ func (e *ev) tableTypeOf(v Val) string {
 // rowsEqual is Δ of two tables whose type is ty, a table of tables: the same length, and each pair of rows equal by their own type's Δ.
 func (e *ev) rowsEqual(a, b Val, ty string) Val {
 	row := core.ArrayElem(ty)
-	return e.pointwiseBy(rule{e.length(e.read(a)), e.read(a)}, b, func(x, y Val) Val {
+	return e.pointwiseBy(rule{n: e.length(e.read(a)), f: e.read(a)}, b, func(x, y Val) Val {
 		if core.ArrayElem(core.ArrayElem(row)) != "" {
 			return e.rowsEqual(x, y, row)
 		}

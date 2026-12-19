@@ -189,6 +189,10 @@ type simplex struct {
 	pdep   []uint64
 	ints   int
 	steps  int
+	// clock counts the moves of a bound or a proposition, and moved and said are when each variable's and each proposition's was last, as undone: what a disjunction
+	// says is of its variables alone, so one seen since is not read again (unmoved).
+	clock       int32
+	moved, said []int32
 	// scratch is a pivot's merge, copied into the row it rewrites
 	scratch []cell
 }
@@ -198,11 +202,13 @@ type undo struct {
 	hi   bool
 	was  bnd
 	prop bool
+	at   int32 // when it was moved before
 }
 
 func (s *simplex) newVar() int {
 	s.lo, s.hi = append(s.lo, bnd{}), append(s.hi, bnd{})
 	s.val, s.rowOf = append(s.val, zero_), append(s.rowOf, -1)
+	s.moved = append(s.moved, 0)
 	return len(s.val) - 1
 }
 
@@ -366,7 +372,9 @@ func (s *simplex) assert(v int, hi bool, k Z, dep uint64) (bool, uint64) {
 		if s.lo[v].has && s.lo[v].v.Cmp(k) > 0 {
 			return false, dep | s.lo[v].dep
 		}
-		s.trail = append(s.trail, undo{v: v, hi: true, was: s.hi[v]})
+		s.trail = append(s.trail, undo{v: v, hi: true, was: s.hi[v], at: s.moved[v]})
+		s.clock++
+		s.moved[v] = s.clock
 		s.hi[v] = bnd{true, k, dep}
 		if s.rowOf[v] < 0 && s.above(v) {
 			s.move(v, ratOf(k))
@@ -379,7 +387,9 @@ func (s *simplex) assert(v int, hi bool, k Z, dep uint64) (bool, uint64) {
 	if s.hi[v].has && s.hi[v].v.Cmp(k) < 0 {
 		return false, dep | s.hi[v].dep
 	}
-	s.trail = append(s.trail, undo{v: v, was: s.lo[v]})
+	s.trail = append(s.trail, undo{v: v, was: s.lo[v], at: s.moved[v]})
+	s.clock++
+	s.moved[v] = s.clock
 	s.lo[v] = bnd{true, k, dep}
 	if s.rowOf[v] < 0 && s.below(v) {
 		s.move(v, ratOf(k))
@@ -393,11 +403,11 @@ func (s *simplex) back(to int) {
 		s.trail = s.trail[:len(s.trail)-1]
 		switch {
 		case u.prop:
-			s.props[u.v] = 0
+			s.props[u.v], s.said[u.v] = 0, u.at
 		case u.hi:
-			s.hi[u.v] = u.was
+			s.hi[u.v], s.moved[u.v] = u.was, u.at
 		default:
-			s.lo[u.v] = u.was
+			s.lo[u.v], s.moved[u.v] = u.was, u.at
 		}
 	}
 }
@@ -410,6 +420,9 @@ type qf struct {
 	b   Z
 	neg bool
 	xs  []*qf
+	// what a disjunction is of, its variables' forms and its propositions (of)
+	read   bool
+	vs, ps []int32
 }
 
 type qkind uint8
@@ -499,6 +512,9 @@ func (q *quick) place(f *qf) {
 	case qBound:
 		q.at_(f.v)
 	case qAnd, qOr:
+		if f.k == qOr {
+			f.of()
+		}
 		for _, x := range f.xs {
 			q.place(x)
 		}
@@ -785,6 +801,59 @@ type due struct {
 	f    *qf
 	dep  uint64
 	open int
+	seen int32 // the first move after its disjuncts were counted, 0 where they were not
+}
+
+// unmoved is whether nothing a disjunction is of has moved since: its disjuncts are then as they were counted, each open or closed for the same reason. A round read every
+// disjunction there was for each bound that moved, thousands for a few (watching what a clause hangs on, Moskewicz et al. 2001); what is searched, and in what order, is the
+// same. PlantMovedUnread.
+func (q *quick) unmoved(f *qf, since int32) bool {
+	if PlantMovedUnread {
+		return true
+	}
+	for _, g := range f.vs {
+		if q.moved[q.local[g]-1] >= since {
+			return false
+		}
+	}
+	for _, p := range f.ps {
+		if q.said[p] >= since {
+			return false
+		}
+	}
+	return true
+}
+
+// PlantMovedUnread takes a disjunction counted once as counted for good (TestADisjunctionIsReadWhenItMoves).
+var PlantMovedUnread bool
+
+// PlantEveryRoundReadsAll counts every disjunction's disjuncts at every round, as before: the same search, slower (TestADisjunctionIsReadWhenItMoves).
+var PlantEveryRoundReadsAll bool
+
+// of notes what a disjunction is of, once for all the decisions that read it.
+func (f *qf) of() {
+	if f.read {
+		return
+	}
+	f.read = true
+	vs, ps := map[int]bool{}, map[int]bool{}
+	var walk func(g *qf)
+	walk = func(g *qf) {
+		switch g.k {
+		case qBound:
+			if !vs[g.v] {
+				vs[g.v], f.vs = true, append(f.vs, int32(g.v))
+			}
+		case qProp:
+			if !ps[g.v] {
+				ps[g.v], f.ps = true, append(f.ps, int32(g.v))
+			}
+		}
+		for _, x := range g.xs {
+			walk(x)
+		}
+	}
+	walk(f)
 }
 
 // unsat is whether the pending formulas have no model with what is asserted, and the decisions that say so: a decision that is none of
@@ -819,8 +888,9 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 				}
 				switch q.props[f.v] {
 				case 0:
-					q.trail = append(q.trail, undo{v: f.v, prop: true})
-					q.props[f.v], q.pdep[f.v] = want, dep
+					q.trail = append(q.trail, undo{v: f.v, prop: true, at: q.said[f.v]})
+					q.clock++
+					q.props[f.v], q.pdep[f.v], q.said[f.v] = want, dep, q.clock
 					changed = true
 				case want:
 				default:
@@ -828,9 +898,13 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 				}
 			case qAnd:
 				for _, x := range f.xs {
-					work = append(work, due{x, dep, 0})
+					work = append(work, due{f: x, dep: dep})
 				}
 			case qOr:
+				if at := work[i].seen; at > 0 && !PlantEveryRoundReadsAll && q.unmoved(f, at) {
+					ors = append(ors, work[i])
+					continue
+				}
 				var first *qf
 				open, sat := 0, false
 				for _, x := range f.xs {
@@ -851,9 +925,9 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 				case open == 0:
 					return true, dep
 				case open == 1:
-					work = append(work, due{first, dep, 0})
+					work = append(work, due{f: first, dep: dep})
 				default:
-					ors = append(ors, due{f, dep, open})
+					ors = append(ors, due{f, dep, open, q.clock + 1})
 				}
 			}
 		}
@@ -902,7 +976,7 @@ func (q *quick) unsat(pending []due, depth int) (bool, uint64) {
 	var branch []due
 	for _, x := range open {
 		mark := len(q.trail)
-		branch = append(append(branch[:0], rest...), due{x, me | ors[best].dep, 0})
+		branch = append(append(branch[:0], rest...), due{f: x, dep: me | ors[best].dep})
 		ok, why := q.unsat(branch, depth+1)
 		q.back(mark)
 		if !ok {
@@ -1063,9 +1137,15 @@ func (c *Context) Quick(fs []*Formula) Result {
 	return r
 }
 
+// quickEnded, when a test sets it, is given each search at its end.
+var quickEnded func(q *quick)
+
 func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 	q := &quick{Context: c, limit: limit}
 	defer func() {
+		if quickEnded != nil {
+			quickEnded(q)
+		}
 		for _, g := range c.used {
 			c.local[g] = 0
 		}
@@ -1087,9 +1167,9 @@ func (c *Context) quickly(fs []*Formula, limit int64) (r Result, cut bool) {
 	for _, f := range fs {
 		g := c.conv(f, false)
 		q.place(g)
-		all = append(all, due{g, 0, 0})
+		all = append(all, due{f: g})
 	}
-	q.props, q.pdep = make([]int8, len(c.ps)), make([]uint64, len(c.ps))
+	q.props, q.pdep, q.said = make([]int8, len(c.ps)), make([]uint64, len(c.ps)), make([]int32, len(c.ps))
 	if ok, _ := q.unsat(all, 0); ok {
 		return Unsat, q.cut
 	}

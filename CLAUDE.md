@@ -122,7 +122,7 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **The prover's time**, what the slowest tests and a proven program pay: its first two wastes out, the base64 law 9.1 s to 4.2 ([proofcost](gauntlet/results/proofcost-2026-12-19.md)), and its memory bounded ([proofmem](gauntlet/results/proofmem-2026-12-19.md)), the decision procedure's own time next; then Go's packages, the next program (`csvcut` and `base64` are built, [csvcut](gauntlet/results/csvcut-2026-12-19.md)).
+1. **Go's packages, the next program**, hamza's to name or the corpus's to show. The prover's time, which was first, is spent evenly now: the base64 law 9.1 s and 2.3 GB to 3.6 and 0.7 ([proofcost](gauntlet/results/proofcost-2026-12-19.md), [proofmem](gauntlet/results/proofmem-2026-12-19.md), [moved](gauntlet/results/moved-2026-12-19.md)).
 2. **A notation's faults and its price** ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md), [peg](gauntlet/results/peg-2026-12-19.md)): the block of a notation nobody calls is unchecked, a fault inside `peg`'s block names no line and column, `pegjson` compiles in 10.6 s.
 3. **The book's findings 325, 326 and 327**.
 4. **Catalan at C(1500)**, 1.17 times Go: a profile first.

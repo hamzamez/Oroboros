@@ -4,23 +4,25 @@ package presburger
 
 import "oroboros/core"
 
-// 15 planted faults, registered so that a memo can key on the active ones.
+// 17 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("presburger", map[string]any{
-		"PlantClosedUnmemoized":  &PlantClosedUnmemoized,
-		"PlantCoefficientWord":   &PlantCoefficientWord,
-		"PlantConstantWord":      &PlantConstantWord,
-		"PlantCooperNoBounds":    &PlantCooperNoBounds,
-		"PlantDisequalityOpaque": &PlantDisequalityOpaque,
-		"PlantEveryChoiceMade":   &PlantEveryChoiceMade,
-		"PlantFactorOpen":        &PlantFactorOpen,
-		"PlantLazyShallow":       &PlantLazyShallow,
-		"PlantLeafBudgetFresh":   &PlantLeafBudgetFresh,
-		"PlantMemoKeyShort":      &PlantMemoKeyShort,
-		"PlantParallelTouching":  &PlantParallelTouching,
-		"PlantQuickModelLoose":   &PlantQuickModelLoose,
-		"PlantRelevanceOff":      &PlantRelevanceOff,
-		"PlantShadowUncharged":   &PlantShadowUncharged,
-		"PlantSkolemShared":      &PlantSkolemShared,
+		"PlantClosedUnmemoized":   &PlantClosedUnmemoized,
+		"PlantCoefficientWord":    &PlantCoefficientWord,
+		"PlantConstantWord":       &PlantConstantWord,
+		"PlantCooperNoBounds":     &PlantCooperNoBounds,
+		"PlantDisequalityOpaque":  &PlantDisequalityOpaque,
+		"PlantEveryChoiceMade":    &PlantEveryChoiceMade,
+		"PlantEveryRoundReadsAll": &PlantEveryRoundReadsAll,
+		"PlantFactorOpen":         &PlantFactorOpen,
+		"PlantLazyShallow":        &PlantLazyShallow,
+		"PlantLeafBudgetFresh":    &PlantLeafBudgetFresh,
+		"PlantMemoKeyShort":       &PlantMemoKeyShort,
+		"PlantMovedUnread":        &PlantMovedUnread,
+		"PlantParallelTouching":   &PlantParallelTouching,
+		"PlantQuickModelLoose":    &PlantQuickModelLoose,
+		"PlantRelevanceOff":       &PlantRelevanceOff,
+		"PlantShadowUncharged":    &PlantShadowUncharged,
+		"PlantSkolemShared":       &PlantSkolemShared,
 	})
 }

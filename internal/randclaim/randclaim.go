@@ -205,13 +205,68 @@ func (g *cgen) claim() ccond {
 }
 
 // False is a program that states a claim some input makes false, and that input; "" where none was drawn.
-func False(seed int64) (src, at string) {
+func False(seed int64) (src, at string) { return drawn(seed, false) }
+
+// Promised is a false claim of a program whose tables are made by calls (csvcut-2026-12-19): each element the result of a function with a loop, of which no more is known than what it promises
+// of it, at its index, and nothing at an index that is none of the table's.
+func Promised(seed int64) (src, at string) { return drawn(seed, true) }
+
+// promisers are functions with a loop and a true promise of their result, whose bound is of what they are given, and their meaning.
+const promisers = "fn up(m ∈ 0..200, x ∈ Array(0..9)) (r ∈ Int) ensure 0 <= r && r <= m && r <= len(x) { loop i = 0 { i >= m -> i; i >= len(x) -> i; else -> again(i + 1) } }\n" +
+	"fn find(x ∈ Array(0..9), s ∈ Int) (r ∈ Int) ensure -1 <= r && r < len(x) { loop i = 0 { i >= len(x) -> -1; x[i] == s -> i; else -> again(i + 1) } }\n" +
+	"fn down(m ∈ 0..200, x ∈ Array(0..9)) (r ∈ Int) ensure r <= 0 && r >= -m { loop i = 0 { i >= m -> -i; i >= len(x) -> -i; else -> again(i + 1) } }\n"
+
+// promised is a table made by calls, and its meaning.
+func (g *cgen) promised(t string) {
+	by, add, times := g.r.Intn(4)+1, g.r.Intn(3), []int{1, 1, 2, -1}[g.r.Intn(4)]
+	var call string
+	var of func(e *cenv, i int) int
+	least := func(m int, e *cenv) int { return min(m, len(e.tabs["a"])) }
+	switch g.r.Intn(3) {
+	case 0:
+		call, of = fmt.Sprintf("up(i * %d + %d, a)", by, add), func(e *cenv, i int) int { return least(i*by+add, e) }
+	case 1:
+		call, of = fmt.Sprintf("down(i * %d + %d, a)", by, add), func(e *cenv, i int) int { return -least(i*by+add, e) }
+	default:
+		call, of = fmt.Sprintf("find(a, i + %d)", add), func(e *cenv, i int) int {
+			for j, v := range e.tabs["a"] {
+				if v == i+add {
+					return j
+				}
+			}
+			return -1
+		}
+	}
+	if times != 1 {
+		call = fmt.Sprintf("%s * %d", call, times)
+	}
+	plus := g.r.Intn(3)
+	if plus > 0 {
+		call = fmt.Sprintf("%s + %d", call, plus)
+	}
+	g.lines = append(g.lines, "    "+t+" = alloc(array { "+call+" : i ∈ 0..n - 1 })")
+	g.steps = append(g.steps, func(e *cenv) {
+		out := make([]int, e.ints["n"])
+		for i := range out {
+			out[i] = of(e, i)*times + plus
+		}
+		e.tabs[t] = out
+	})
+	g.tabs = append(g.tabs, t, t) // read as often as the rest together
+}
+
+func drawn(seed int64, calls bool) (src, at string) {
 	r := rand.New(rand.NewSource(seed))
 	g := &cgen{r: r, vars: []string{"n", "k", "p"}, tabs: []string{"a"}}
 	premise := ccond{"", func(*cenv) bool { return true }}
 	if r.Intn(3) == 0 {
 		premise = g.cond([]string{"k", "p"}, 1)
 		premise.text = " && (" + premise.text + ")"
+	}
+	if calls {
+		for q, made := 0, r.Intn(2)+1; q < made; q++ {
+			g.promised(fmt.Sprintf("c%d", q))
+		}
 	}
 	for q, steps := 0, r.Intn(4)+1; q < steps; q++ {
 		t, x := fmt.Sprintf("t%d", q), fmt.Sprintf("x%d", q)
@@ -301,6 +356,9 @@ func False(seed int64) (src, at string) {
 					"spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n"
 				if !g.specs {
 					head = ""
+				}
+				if calls {
+					head += promisers
 				}
 				return head + "export fn f(a ∈ Array(0..9), k ∈ 0..9, p ∈ -5..5, b ∈ Bool) (Int) where len(a) >= 2 && len(a) <= 50" + premise.text + " {\n    n = len(a)\n" +
 					strings.Join(g.lines, "\n") + "\n" + line + "\n    " + end + "\n}", fmt.Sprintf("a = %v, k = %d, p = %d, b = %d", e.tabs["a"], e.ints["k"], e.ints["p"], e.ints["b"])

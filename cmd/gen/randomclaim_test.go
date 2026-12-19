@@ -47,9 +47,10 @@ func TestNoFalseClaimIsProven(t *testing.T) {
 	_, asked := accepted(t, from, n, true)
 	_, ofArms := acceptedOf(t, randclaim.Arm, from, n/2, true)
 	_, ofGiven := acceptedOf(t, randclaim.Given, from, n/2, true)
-	t.Logf("%d false claims, %d of either arm of a choice and %d of a function that is given, from seed %d", asked, ofArms, ofGiven, from)
-	if asked < int(n)/2 || ofArms < int(n)/4 || ofGiven < int(n)/4 {
-		t.Errorf("only %d of %d programs state a false claim, and %d and %d of %d", asked, n, ofArms, ofGiven, n/2)
+	_, ofCalls := acceptedOf(t, randclaim.Promised, from, n/2, true)
+	t.Logf("%d false claims, %d of either arm of a choice, %d of a function that is given and %d of tables made by calls, from seed %d", asked, ofArms, ofGiven, ofCalls, from)
+	if asked < int(n)/2 || ofArms < int(n)/4 || ofGiven < int(n)/4 || ofCalls < int(n)/4 {
+		t.Errorf("only %d of %d programs state a false claim, and %d, %d and %d of %d", asked, n, ofArms, ofGiven, ofCalls, n/2)
 	}
 }
 
@@ -65,8 +66,9 @@ func TestTheSearchFindsAFalseClaim(t *testing.T) {
 		{"two elements of a rule are one", &ir.PlantPlacelessIsConstant, []int64{342, 738, 786}, nil},
 		{"a spec's equation past its sets", &ir.PlantSpecPastItsSets, []int64{103, 118, 171}, nil},
 		{"an arm's claim lost", &eval.PlantArmsClaimsLost, []int64{4, 21, 67}, nil},
-		{"an invariant of what is made after its loop", &ir.PlantHeadedOfLater, []int64{388947167}, nil},         // which the search found, one in 21,000
-		{"a choice's range said of every index", &ir.PlantChoiceBoundsEverywhere, []int64{672084049}, nil},       // and this, in the check that followed
+		{"an invariant of what is made after its loop", &ir.PlantHeadedOfLater, []int64{388947167}, nil},   // which the search found, one in 21,000
+		{"a choice's range said of every index", &ir.PlantChoiceBoundsEverywhere, []int64{672084049}, nil}, // and this, in the check that followed
+		{"what a rule's body makes the same at every index", &ir.PlantMadeOnceForAll, []int64{9, 18, 32}, randclaim.Promised},
 		{"a product of a bound variable one symbol", &ir.PlantBoundInProduct, []int64{711629754}, randclaim.Arm}, // one in 47,000, a night's search (ringrow-2026-12-15)
 	} {
 		drawn := c.drawn

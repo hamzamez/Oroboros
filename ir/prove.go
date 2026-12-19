@@ -1747,9 +1747,14 @@ func (q *query) touches(f *presburger.Formula) bool {
 	return false
 }
 
+// NamesKept is how many formulas' symbols are kept, and how many's propositions, before either begins afresh; 0 keeps every one, as before. The tables are keyed by the formula, and each
+// attempt at a claim makes its formulas anew, so a table without a bound holds every formula a proof has made, live to its end: 1.5 GB of the card sort's, where the check gives a test's
+// process 1.2, and the collector then ran without end, 840 s of 970 (proofmem-2026-12-19). The conversions' table was bounded for this (presburger.MemoBound).
+var NamesKept = 1 << 14
+
 // symbols are f's free symbols, f's own and kept with it: a formula is not changed once made, and the decision asks the same hypotheses of every
 // goal in turn. Walked anew at each asking, they were three quarters of a refusal of 70 s (quickno-2026-12-12).
-func (x *prover) symbols(f *presburger.Formula) []string {
+func (x *prover) symbols(f *presburger.Formula) []string { // kept for a while: see NamesKept
 	if vs, ok := x.syms1[f]; ok {
 		return vs
 	}
@@ -1759,7 +1764,7 @@ func (x *prover) symbols(f *presburger.Formula) []string {
 		vs = append(vs, v)
 	}
 	sort.Strings(vs)
-	if x.syms1 == nil {
+	if x.syms1 == nil || len(x.syms1) >= NamesKept && NamesKept > 0 {
 		x.syms1 = map[*presburger.Formula][]string{}
 	}
 	x.syms1[f] = vs
@@ -1784,7 +1789,7 @@ func (x *prover) named(f *presburger.Formula) []string {
 		}
 	}
 	walk(f)
-	if x.names1 == nil {
+	if x.names1 == nil || len(x.names1) >= NamesKept && NamesKept > 0 {
 		x.names1 = map[*presburger.Formula][]string{}
 	}
 	x.names1[f] = ns

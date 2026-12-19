@@ -559,7 +559,11 @@ func (x *prover) madeBy(v string, b *Region, i presburger.Lin) (presburger.Lin, 
 	if x.made == nil || PlantPromiseOfAnElementUnread || d == nil || d.v < 0 || !isZ(x.f.Types[d.v]) || x.home[x.rep(d.v)] != b || len(*x.made) > 12 {
 		return presburger.Lin{}, false
 	}
-	l := x.compound("m:"+v+"["+i.String()+"]", []presburger.Lin{i}, func(presburger.Lin) []*presburger.Formula { return nil })
+	at := i.String()
+	if PlantMadeOnceForAll {
+		at = ""
+	}
+	l := x.compound("m:"+v+"["+at+"]", []presburger.Lin{i}, func(presburger.Lin) []*presburger.Formula { return nil })
 	for _, m := range *x.made {
 		if m.v == v {
 			return l, true
@@ -604,6 +608,9 @@ func (x *prover) promisesAt(b *Region, i presburger.Lin) []*presburger.Formula {
 	}
 	return out
 }
+
+// PlantMadeOnceForAll names what a rule's body makes the same at every index: two elements are then one (TestTheSearchFindsAFalseClaim).
+var PlantMadeOnceForAll bool
 
 // PlantPromiseOfAnElementUnread reads no promise of a called function at another index, as before (TestAnElementHasItsCallsPromise).
 var PlantPromiseOfAnElementUnread bool

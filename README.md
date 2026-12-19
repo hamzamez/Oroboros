@@ -160,7 +160,7 @@ and a program first among the rest.
 `lib/grammar`, a parsing expression grammar as a module a program calls, is built; how a notation could become a block of a program
 is researched ([literals-research](docs/literals-research.md)); compile-time evaluation over tables, which it waited on, is
 built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is decided and built: `k { text }`, a notation
-([notation](gauntlet/results/notation-2026-12-19.md)).
+([notation](gauntlet/results/notation-2026-12-19.md)). `peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
 
 A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
 of any size ([constrow](gauntlet/results/constrow-2026-12-19.md)).

@@ -232,6 +232,8 @@ type Stmt struct {
 	// Halts marks an OLoop the decision proved ends (size-change termination, Decide): with no effect in it and no result read,
 	// it is no computation, and the pruner after the decision erases it (a run table's fill, ADR 0177 item 4). In memory only.
 	Halts bool
+	// HaltsAsked says the decision has asked it, whatever the answer: an analysis for the facts alone takes that (interval.go).
+	HaltsAsked bool
 	// Lemma marks a term's product whose bound, Type, a theorem about the
 	// term proves where the intervals cannot: a power's square-and-multiply,
 	// each product x^k with k ≤ n (pow.go). In memory only, as FromTerm.

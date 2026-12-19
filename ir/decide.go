@@ -137,7 +137,7 @@ var PlantCountedPerInstance bool
 // refused (Refusal).
 func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	rep := &Legality{}
-	a := runAnalysis(tg, f)
+	a := runAnalysis(tg, f, true)
 	fs := a.fs
 	f.facts = fs
 	settleEnds(tg, f)
@@ -149,7 +149,7 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 				if !seen || h {
 					rep.Halts++ // an unevaluated loop is never entered
 				}
-				s.Halts = seen && h
+				s.Halts, s.HaltsAsked = seen && h, true
 				if s.Node != 0 && !s.FromTerm {
 					rep.loopNode(s.Node, !seen || h)
 				}

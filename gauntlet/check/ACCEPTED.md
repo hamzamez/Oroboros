@@ -10924,3 +10924,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/lines/csvcut.oro go`
 - new source — `examples/lines/csvcut.oro java`
 - new source — `examples/lines/csvcut.oro windows`
+
+## 2026-12-19 — on e218edef, with uncommitted changes
+
+**Reason:** json/peg on windows: lib/grammar's machine is a function of its own, which parse and parse_far call, so an internal function's name changed, grammar.parse to grammar.machine; the instructions are the same
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1435 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `examples/json/peg.oro windows`

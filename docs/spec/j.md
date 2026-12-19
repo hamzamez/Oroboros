@@ -402,7 +402,7 @@ expr        ::= literal | name | qualified | tag_expr | prime
               | if_expr | case_expr | loop_expr | try_expr | block
               | prefix expr | expr infix expr
               | quantified                             (in a claim position only)
-              | notation ( "(" arg,* ")" )? block      a notation's application (ADR 0251), computed while compiling
+              | notation ( "(" arg,* ")" )? block      a notation's application (ADR 0251), computed while compiling, whether or not anything reads it
 qualified   ::= ident ( "." member )+                  a module's member, when ident names a module
 notation    ::= ident                                  a keyword of the file: a `pub notation` of a module its `use` lines name
 path        ::= ident ( "." ident )*

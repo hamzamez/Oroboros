@@ -569,7 +569,7 @@
    note: gen-parse: 65 of 65 integer operations bounded; 4 of 5 loop(s) proven terminating
 == examples/json/peg.oro java emitted 9bee933e265db30a68842833ee1e71516858ace35d1f4ca26ef13dd8dec39e08
    note: gen-parse: 65 of 65 integer operations bounded; 4 of 5 loop(s) proven terminating
-== examples/json/peg.oro windows emitted 0339f57e3024999c76343869f6f9632190d03de8dfde7abb5cbb5b80146fa7da
+== examples/json/peg.oro windows emitted 43e8c4ec07c2dfd409405c6a2f1f8d4447e02954d6f8f0d0e4dc88ae90147010
    note: gen-parse: 65 of 65 integer operations bounded; 4 of 5 loop(s) proven terminating
 == examples/json/tokenize.oro go emitted 9ee8d119b2bb5a057385f17e8fc419b1049187860aff8bf065f1a3449735769d
    note: gen-tokens: 28 of 28 integer operations bounded; 3 of 3 loop(s) proven terminating

@@ -134,51 +134,68 @@ pub fn add(g, f) {
 // position, ev[2k] and ev[2k + 1]. The stack holds depth stackcap; past it, or past the events' room, the parse is refused.
 stackcap = 1024
 
-pub fn parse(g, src ∈ Array(0..255)) where len(src) < 2^24 {
+fn machine(g, src ∈ Array(0..255), told) where len(src) < 2^24 {
     (code, cls, starts, _) = g
     evcap = 4 * len(src) + 64
     var kpc := array { 0 : _ ∈ 0..stackcap - 1 }
     var kpos := array { 0 : _ ∈ 0..stackcap - 1 }
     var kev := array { 0 : _ ∈ 0..stackcap - 1 }
     var ev := array { 0 : _ ∈ 0..2 * evcap - 1 }
-    (ok, ne) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0 {
+    (ok, ne, far) = loop pc = 0, pos = 0, sp = 0, ne = 0, fail = 0, far = 0 {
         fail == 1 -> {
             // back to the nearest backtrack point, past the returns above it
             q = loop q = sp { q > 0 && kpos[q - 1] < 0 -> again(q - 1); else -> q }
-            if q <= 0 { (0, ne) } else { again(kpc[q - 1], kpos[q - 1], q - 1, kev[q - 1], 0) }
+            f = if told == 1 && pos > far { pos } else { far }
+            if q <= 0 { (0, ne, f) } else { again(kpc[q - 1], kpos[q - 1], q - 1, kev[q - 1], 0, f) }
         }
-        pc < 0 || pc >= len(code) -> (0, ne)
-        sp >= stackcap || ne >= evcap -> (0, ne)
+        pc < 0 || pc >= len(code) -> (0, ne, far)
+        sp >= stackcap || ne >= evcap -> (0, ne, far)
         else -> case code[pc] {
-            'byte(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
-            'set(c) -> if pos < len(src) && cls[c * 256 + src[pos]] == 1 { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'byte(c) -> if pos < len(src) && src[pos] == c { again(pc + 1, pos + 1, sp, ne, 0, far) } else { again(pc, pos, sp, ne, 1, far) }
+            'set(c) -> if pos < len(src) && cls[c * 256 + src[pos]] == 1 { again(pc + 1, pos + 1, sp, ne, 0, far) } else { again(pc, pos, sp, ne, 1, far) }
             'span(c) -> {
                 p = loop p = pos { p < len(src) && cls[c * 256 + src[p]] == 1 -> again(p + 1); else -> p }
-                again(pc + 1, p, sp, ne, 0)
+                again(pc + 1, p, sp, ne, 0, far)
             }
-            'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0) } else { again(pc, pos, sp, ne, 1) }
+            'any -> if pos < len(src) { again(pc + 1, pos + 1, sp, ne, 0, far) } else { again(pc, pos, sp, ne, 1, far) }
             'choice(d) -> {
                 kpc[sp] := pc + d
                 kpos[sp] := pos
                 kev[sp] := ne
-                again(pc + 1, pos, sp + 1, ne, 0)
+                again(pc + 1, pos, sp + 1, ne, 0, far)
             }
-            'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0)
-            'failtwice -> again(pc, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 1)
-            'fail -> again(pc, pos, sp, ne, 1)
+            'commit(d) -> again(pc + d, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 0, far)
+            'failtwice -> again(pc, pos, if sp > 0 { sp - 1 } else { 0 }, ne, 1, far)
+            'fail -> again(pc, pos, sp, ne, 1, far)
             'call(r) -> {
                 kpc[sp] := pc + 1
                 kpos[sp] := 0 - 1
                 kev[sp] := ne
-                again(starts[r], pos, sp + 1, ne, 0)
+                again(starts[r], pos, sp + 1, ne, 0, far)
             }
-            'ret -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0) } else { (0, ne) }
-            'open(r) -> { ev[2 * ne] := 2 * r; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0) }
-            'close(r) -> { ev[2 * ne] := 2 * r + 1; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0) }
-            'end -> (if pos == len(src) { 1 } else { 0 }, ne)
+            'ret -> if sp > 0 { again(kpc[sp - 1], pos, sp - 1, ne, 0, far) } else { (0, ne, far) }
+            'open(r) -> { ev[2 * ne] := 2 * r; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0, far) }
+            'close(r) -> { ev[2 * ne] := 2 * r + 1; ev[2 * ne + 1] := pos; again(pc + 1, pos, sp, ne + 1, 0, far) }
+            'end -> (if pos == len(src) { 1 } else { 0 }, ne, if told == 1 && pos > far { pos } else { far })
         }
     }
-    (ok, ne, ev)
+    (ok, ne, ev, far)
+}
+
+pub fn parse(g, src ∈ Array(0..255)) where len(src) < 2^24 { (ok, ne, ev, _) = machine(g, src, 0); (ok, ne, ev) }
+
+// parse, and the farthest place a match failed at: a backtracking parse gives up where it began, and the place a reader would point to is the farthest it ever came
+// (Ford 2002; Maidl, Mascarenhas and Ierusalimschy 2013). Where the text is in the grammar it says nothing.
+pub fn parse_far(g, src ∈ Array(0..255)) where len(src) < 2^24 { machine(g, src, 1) }
+
+// a place of a text in words: its line, from 1, and what stands there to the line's end
+pub fn place(src ∈ Array(0..255), at ∈ Nat) (String) where at <= len(src) && len(src) < 2^24 {
+    line = loop i = 0, n = 1 { i >= at -> n; else -> again(i + 1, if src[i] == 10 { n + 1 } else { n }) }
+    there = loop i = at, s = "" {
+        i >= len(src) || i >= at + 24 || src[i] == 10 || src[i] > 126 -> s
+        else -> again(i + 1, s ++ string_of(src[i]))
+    }
+    "line " ++ decimal(line) ++ " of it, " ++ (if there == "" { "at the line's end" } else { "at `" ++ there ++ "`" })
 }
 
 // --- peg { … }: a grammar written as a notation (ADR 0251 item 7) ---------------------------------------------------
@@ -268,8 +285,8 @@ fn pg_escaped(c) { if c == 110 { 10 } else { if c == 116 { 9 } else { if c == 11
 
 pub notation peg(w ∈ String) {
     src = utf8_encode(w)
-    (ok, ne, ev) = parse(pg_grammar, src)
-    if ok == 0 { abandon("peg: the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`") } else { () }
+    (ok, ne, ev, far) = parse_far(pg_grammar, src)
+    if ok == 0 { abandon("peg: the text is no grammar, " ++ place(src, far) ++ ": a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`") } else { () }
     // the names of the rules and tokens, in order: rule 2 + i is the i-th
     var nst := array { 0 : _ ∈ 0..255 }
     var nln := array { 0 : _ ∈ 0..255 }
@@ -312,7 +329,7 @@ pub notation peg(w ∈ String) {
                                 nln[i] == p - o && pg_same(src, nst[i], o, p - o) -> i
                                 else -> again(i + 1)
                             }
-                            if i < 0 { abandon("peg: a name no `rule` or `token` defines") } else { () }
+                            if i < 0 { abandon("peg: a name no `rule` or `token` defines, " ++ place(src, o)) } else { () }
                             code[ct] := 'call(i + 2)
                             (ct + 1, kt)
                         }

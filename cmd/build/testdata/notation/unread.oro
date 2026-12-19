@@ -1,0 +1,9 @@
+// a grammar nobody reads: its block is read where it is written
+use io
+use grammar
+
+g = peg {
+    rule a <- "x"
+}
+
+export fn main() () { ignore(io.print_int(7)) }

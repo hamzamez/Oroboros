@@ -15,6 +15,7 @@ import (
 
 // Program is a program being staged for a target.
 type Program struct {
+	reach   map[string]bool         // what the entry points name, themselves or through what they name (reached)
 	run     map[string]bool         // -checked: the claims found open when the program was staged before, run now (runclaim.go)
 	checked bool                    // -checked: an unproven operation traps at run time (ADR 0217 item 7: no loop is run by staging)
 	ran     map[string]map[int]bool // each IR function's loops staging ran (ADR 0217), counted proven at its finish

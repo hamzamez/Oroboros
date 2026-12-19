@@ -32,9 +32,6 @@ func (e *ev) notation(t Notation, en *env) Val {
 		}
 	})
 	e.forget(gone)
-	if r.closed {
-		e.refuse("the notation's application ends nowhere: it crashes or does not return, so it has no value (line %d)", t.First)
-	}
 	// A VALUE STAGING KNEW, WITH NOTHING WRITTEN DOWN, is the value; a region that holds a statement is run even so, since a
 	// statement may be an effect, which the run refuses and dropping it would have lost (shout's print)
 	if static(v) && (written == 0 || PlantNotationEffectDropped) {
@@ -52,6 +49,9 @@ func (e *ev) notation(t Notation, en *env) Val {
 	vals, err := ir.RunRegion(e.tg, r.Region, int(e.b.Next()), outside, extra)
 	if ab, ok := err.(ir.Abandoned); ok {
 		e.refuse("the notation at line %d refuses its text: %s", t.First, ab.Why)
+	}
+	if r.closed { // it ends in `abandon`, whose words the run has said above, or nowhere
+		e.refuse("the notation's application ends nowhere: it crashes or does not return, so it has no value (line %d)", t.First)
 	}
 	if err != nil {
 		e.refuse("the notation at line %d is not computed while compiling: %v (ADR 0251)", t.First, err)

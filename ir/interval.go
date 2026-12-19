@@ -517,7 +517,8 @@ var PlantMeetForgets bool
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
-	keyBuf []byte // a body key's argument, serialized (bodymemo.go), reused
+	halting bool   // whether each loop ends is asked, and not taken as the decision had it
+	keyBuf  []byte // a body key's argument, serialized (bodymemo.go), reused
 	// cur is the region being evaluated, and cmps the comparisons assumed in each (propagate.go)
 	cur  *Region
 	cmps map[*Region][]assumedCmp
@@ -610,14 +611,21 @@ const (
 	thresholdRounds = 16
 )
 
+// EndsAsked counts the proofs that a loop ends, for a test.
+var EndsAsked int
+
+// PlantHaltsAskedAgain proves a loop's end at every analysis, as before (TestAnAnalysisForTheFactsProvesNoEnd).
+var PlantHaltsAskedAgain bool
+
 // AnalysisVersionLog, when a test sets it, is called with each analysis's target (cmd/build's TestAVersionIsOneValueOfItsTargetWhichIsFreed).
 var AnalysisVersionLog func(tg *emit.Target)
 
 // runAnalysis is f's interval analysis: its facts, trips and halting as region(f.Body) leaves them. A table of them keyed on f's content and the target's
 // version was built, found to answer from a wrong key, mended, and left off, nothing of a compile's cost being there (analysismemofix-2026-11-28); it was taken out
 // on 2026-12-19 (nightly-2026-12-19).
-func runAnalysis(tg *emit.Target, f *Func) *intervals {
+func runAnalysis(tg *emit.Target, f *Func, halting bool) *intervals {
 	a := newIntervals(tg, f)
+	a.halting = halting // the decision, which asks whether each loop ends
 	if AnalysisVersionLog != nil {
 		AnalysisVersionLog(tg)
 	}
@@ -626,12 +634,12 @@ func runAnalysis(tg *emit.Target, f *Func) *intervals {
 }
 
 func analyse(tg *emit.Target, f *Func) []fact {
-	return runAnalysis(tg, f).fs
+	return runAnalysis(tg, f, false).fs
 }
 
 // analyseTrips is analyse with each loop's bound on its back edges.
 func analyseTrips(tg *emit.Target, f *Func) ([]fact, map[*Stmt]*big.Int) {
-	a := runAnalysis(tg, f)
+	a := runAnalysis(tg, f, false)
 	return a.fs, a.trips
 }
 
@@ -2015,7 +2023,15 @@ func (a *intervals) loop(s *Stmt) {
 		contRecv[i] = cur[i].v
 	}
 	a.exitsNarrow(body, contRecv, nil)
-	a.halts[s] = a.terminates(s, cur, lc)
+	// WHETHER A LOOP ENDS IS THE DECISION'S QUESTION, and its answer is noted on the loop: an analysis for the facts alone, which a pass makes, takes it. A loop proven to end ends whatever the
+	// passes made of it, and one that is not was asked of as much. One compile of a grammar analysed its parser eight times, and more than half of each was this proof, which
+	// fails (pegplace-2026-12-19). PlantHaltsAskedAgain.
+	if a.halting || !s.HaltsAsked || PlantHaltsAskedAgain {
+		EndsAsked++
+		a.halts[s] = a.terminates(s, cur, lc)
+	} else {
+		a.halts[s] = s.Halts
+	}
 	a.loops = a.loops[:len(a.loops)-1]
 	if lc.hasBrk {
 		a.set(s.Res, lc.brk)

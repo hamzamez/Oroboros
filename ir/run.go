@@ -29,8 +29,9 @@ type cval struct {
 	at  *hcell
 	els []cval
 	ptr bool
-	// str is a string constant's text: what `abandon` says when a run while compiling meets it (ADR 0251)
-	str string
+	// str is a text, a constant's or one made of them: what `abandon` says when a run while compiling meets it (ADR 0251)
+	str  string
+	text bool // a text, whatever its letters: the empty one is no Boolean
 }
 
 type obs struct {
@@ -210,7 +211,7 @@ func (in *interp) stmt(s *Stmt) {
 		case core.KStr:
 			// A string is opaque here: what reads one is a host operation,
 			// stated by the caller's meanings or unsupported. Its text is kept for `abandon`'s message.
-			one(cval{str: s.Lit.Str})
+			one(cval{text: true, str: s.Lit.Str})
 		case core.KApp:
 			// a constant of ℤ past int64, its numeral (ADR 0157)
 			c, ok := ConstValue(s.Lit)
@@ -268,7 +269,14 @@ func (in *interp) stmt(s *Stmt) {
 		}
 	case OEq, ONe, OLt, OLe, OGt, OGe:
 		var c int
-		if a(0).i == nil {
+		// TWO TEXTS ARE ONE WHERE THEIR LETTERS ARE: with neither an integer they were compared as Booleans, both false, so every two were equal, and a notation that chose by `s == "x"` chose the
+		// first arm always (pegplace-2026-12-19). PlantTextsAreBooleans.
+		if a(0).text && !PlantTextsAreBooleans {
+			if s.Op != OEq && s.Op != ONe {
+				panic(fmt.Errorf("%w: an order of texts", errUnsupported))
+			}
+			c = strings.Compare(a(0).str, a(1).str)
+		} else if a(0).i == nil {
 			if a(0).b == a(1).b {
 				c = 0
 			} else {
@@ -498,6 +506,17 @@ func (in *interp) call(s *Stmt, a func(int) cval) cval {
 		return cval{i: new(big.Int)}
 	}
 	switch s.Name {
+	// TEXT, made while compiling for a refusal to say: a notation's `abandon` tells the place of the fault in its text (pegplace-2026-12-19). No value of a run is text otherwise.
+	case "string-of":
+		return cval{text: true, str: string(rune(a(0).i.Int64()))}
+	case "concat":
+		out := ""
+		for k := range s.Args {
+			out += a(k).str
+		}
+		return cval{text: true, str: out}
+	case "decimal":
+		return cval{text: true, str: a(0).i.String()}
 	case "u64-of":
 		return cval{i: rU(a(0).i)}
 	case "int-of-u64":
@@ -609,6 +628,9 @@ func member(x *big.Int, a iv) bool {
 	}
 	return true
 }
+
+// PlantTextsAreBooleans compares two texts as the Booleans they are not (TestANotationReadsItsText).
+var PlantTextsAreBooleans bool
 
 // Abandoned is a run's `abandon`, its message: what a notation says of a fault in its text.
 type Abandoned struct{ Why string }

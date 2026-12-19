@@ -3,6 +3,7 @@ package eval
 import (
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 
@@ -576,7 +577,7 @@ func (p *Program) Claims() (err error) {
 	if !PlantConstantClaimUnread {
 		var cs []string
 		for n, d := range p.Defs {
-			if d != nil && d.Kind != core.KFn && claimedConstant(d) {
+			if d != nil && d.Kind != core.KFn && (claimedConstant(d) || !PlantNotationUnreadUnasked && holdsNotation(d) && !p.reached(n)) {
 				cs = append(cs, n)
 			}
 		}
@@ -588,6 +589,51 @@ func (p *Program) Claims() (err error) {
 		}
 	}
 	return nil
+}
+
+// holdsNotation is whether a constant is made of a notation's block, whose text its notation may refuse: refused where it is written, as a claim is, whoever reads it
+// (pegplace-2026-12-19). One that an entry point reaches is computed there, and asked nothing here. PlantNotationUnreadUnasked.
+func holdsNotation(t *core.Term) bool {
+	if t == nil || t.Kind == core.KFn {
+		return false
+	}
+	if t.Kind == core.KName && t.Name == core.NotationName {
+		return true
+	}
+	return slices.ContainsFunc(t.Kids, holdsNotation)
+}
+
+// PlantNotationUnreadUnasked computes a notation's block only where it is read, as before (TestAnUnreadBlockIsRead).
+var PlantNotationUnreadUnasked bool
+
+// reached is whether an entry point names n, itself or through what it names.
+func (p *Program) reached(n string) bool {
+	if p.reach == nil {
+		p.reach = map[string]bool{}
+		var of func(n string)
+		var walk func(t *core.Term)
+		walk = func(t *core.Term) {
+			if t == nil {
+				return
+			}
+			if t.Kind == core.KName {
+				of(t.Name)
+			}
+			for _, k := range t.Kids {
+				walk(k)
+			}
+		}
+		of = func(n string) {
+			if d := p.Defs[n]; d != nil && !p.reach[n] {
+				p.reach[n] = true
+				walk(d)
+			}
+		}
+		for _, q := range p.Resolved.Exports {
+			of(q)
+		}
+	}
+	return p.reach[n]
 }
 
 // claimedConstant says a constant's term is its claim: `the(S, #req("#claim", x, S, e))`, as the reader holds `x ∈ S = e`.

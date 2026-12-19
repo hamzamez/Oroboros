@@ -250,10 +250,19 @@ func (q *query) defined(r *read) {
 		if b.T != TYield || len(b.Args) != 1 || !isZ(x.f.Types[b.Args[0]]) {
 			return
 		}
-		if l, ok := x.instance(x.lin(b.Args[0]), b, r.i); ok {
-			out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(x.lin(s.Args[0]), -1)))
+		x.made = &[]madeAt{}
+		l, ok := x.instance(x.lin(b.Args[0]), b, r.i)
+		out := presburger.Or(presburger.Ge(r.i.Scale(-1).Add(presburger.Const(1), -1)), presburger.Ge(r.i.Add(x.lin(s.Args[0]), -1)))
+		if ok {
 			say(presburger.Or(out, eq(l)))
+			for _, f := range x.promisesAt(b, r.i) {
+				if PlantPromisePastTheTable {
+					out = presburger.Or()
+				}
+				say(presburger.Or(out, f))
+			}
 		}
+		x.made = nil
 	case ONew, OZero:
 		say(eq(presburger.Const(0)))
 	case OArray:
@@ -525,6 +534,9 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 		case !x.fixed(v, p, in, map[string]bool{}):
 			w, ok := x.chosenAt(v, b, i)
 			if !ok {
+				w, ok = x.madeBy(v, b, i)
+			}
+			if !ok {
 				return l, false
 			}
 			out = out.Plus(w, k)
@@ -534,6 +546,70 @@ func (x *prover) instance(l presburger.Lin, b *Region, i presburger.Lin) (presbu
 	}
 	return out, true
 }
+
+// madeAt is a value a rule's body makes by what has no form at another index, a loop's or a call's result, and its name at one.
+type madeAt struct {
+	v string
+	l presburger.Lin
+}
+
+// madeBy is the value the rule's body makes at i where it is the result of a loop, a call's among them: a name of its own, of which promisesAt says what is known.
+func (x *prover) madeBy(v string, b *Region, i presburger.Lin) (presburger.Lin, bool) {
+	d := x.vars[v]
+	if x.made == nil || PlantPromiseOfAnElementUnread || d == nil || d.v < 0 || !isZ(x.f.Types[d.v]) || x.home[x.rep(d.v)] != b || len(*x.made) > 12 {
+		return presburger.Lin{}, false
+	}
+	l := x.compound("m:"+v+"["+i.String()+"]", []presburger.Lin{i}, func(presburger.Lin) []*presburger.Formula { return nil })
+	for _, m := range *x.made {
+		if m.v == v {
+			return l, true
+		}
+	}
+	*x.made = append(*x.made, madeAt{v, l})
+	return l, true
+}
+
+// promisesAt is what is so of the values madeBy named at i, where i is an index of the table: a rule's body is run at each, whole, so each thing assumed in it, a
+// called function's promise of its result, is so at each, of that index's values. `at = array { column(head, names[i]) : … }` was a table of which nothing was known
+// but its hull, where column promises r < len(head), and at[i] was no index of a row as wide as head (csvcut-2026-12-19). A promise that says something of every element
+// is left out. Past the table nothing is made and nothing promised: `0 <= r && r <= i` at −1 is false, and anything follows. PlantPromisePastTheTable.
+func (x *prover) promisesAt(b *Region, i presburger.Lin) []*presburger.Formula {
+	var out []*presburger.Formula
+	if len(*x.made) == 0 {
+		return nil
+	}
+	at := func(l presburger.Lin) (presburger.Lin, bool) { return x.instance(l, b, i) }
+	var say func(p *Prop, args []V)
+	say = func(p *Prop, args []V) {
+		if p.K == PAnd {
+			for _, q := range p.Subs {
+				say(q, args)
+			}
+			return
+		}
+		if Quantified(p) {
+			return
+		}
+		if f, ok := x.formula(p, false, args, nil).Terms(at); ok {
+			out = append(out, f)
+		}
+	}
+	for k := range b.Stmts {
+		if s := &b.Stmts[k]; s.Op == ORequire && s.Claim != nil && s.Claim.Assumed {
+			say(s.Claim.P, s.Args)
+		}
+	}
+	for _, m := range *x.made {
+		out = append(out, boundsOf(x.fact(x.vars[m.v].v).v, m.l)...)
+	}
+	return out
+}
+
+// PlantPromiseOfAnElementUnread reads no promise of a called function at another index, as before (TestAnElementHasItsCallsPromise).
+var PlantPromiseOfAnElementUnread bool
+
+// PlantPromisePastTheTable has a rule's promises where there is no element (TestAnElementHasItsCallsPromise).
+var PlantPromisePastTheTable bool
 
 // fixed is whether a name is the same at every index of a rule: SHOWN to be of nothing its body makes, by where it is and what it is computed from, all the way down. Asked the other way, whether it is seen to be of the rule's index, every kind of name not thought of was the same at every index: a choice or a loop, named by its
 // text, and a | b, named by its parts, have no place of their own, and `h = alloc(array { if a[i] > 5 { 1 } else { 0 } : … })` had h[0] == h[1], a false claim accepted since 2026-12-01 (rules-2026-12-13). A name of which nothing here is known has no instance. PlantPlacelessIsConstant, PlantUnknownIsConstant.

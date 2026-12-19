@@ -44,8 +44,9 @@ type prover struct {
 	Open         []string // the claims not proven
 	Stats        ProveStats
 	gen, joinsOf int
-	final        bool // the last attempt
-	quick        bool // the quick decision alone
+	final        bool      // the last attempt
+	made         *[]madeAt // the values a rule's body makes that are named at an index (content.go, madeBy)
+	quick        bool      // the quick decision alone
 	joins        map[string]*join_
 	by           map[*cand]bool // the candidates the decision in hand assumes
 	tabs         map[V][]*cand

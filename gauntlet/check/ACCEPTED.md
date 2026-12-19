@@ -10911,3 +10911,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-19 — on 1a3e812e, with uncommitted changes
+
+**Reason:** csvcut: a new program, and an element of a table made by a call has the call's promise
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1435 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/lines/csvcut.oro browser`
+- new source — `examples/lines/csvcut.oro go`
+- new source — `examples/lines/csvcut.oro java`
+- new source — `examples/lines/csvcut.oro windows`

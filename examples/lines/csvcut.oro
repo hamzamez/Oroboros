@@ -1,0 +1,81 @@
+// csvcut: CHOSEN COLUMNS OF A CSV, in the order they are named.
+//
+//   csvcut COLUMN... < FILE      a COLUMN is a name in the first record, or a number, from 1
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/csv (targets/go). A CSV is a word of records, each a word of fields; the reader D and the writer E are a pair with
+// D ∘ E = id, quoting a prefix code's escape (encoding/csv.oro). A choice of columns is a map at : [0, k) → [0, n), and a record r, a function on [0, n), is
+// cut by composing with it, r ∘ at. So the program is E ∘ map(_ ∘ at) ∘ D, a record at a time, in constant space whatever the file.
+//
+// WHAT MAKES r ∘ at A TABLE is that at's values are places of r: `column` promises r < len(head) of each, the loop after it has seen that none is −1, and each record
+// is as wide as the first. The last is the reader's own rule, which its declaration cannot promise, being of the reader's state, so it is asked of each
+// record: one comparison. No read below is tested.
+//
+// A record that does not parse, or is not as wide, is said on standard error in Go's words, with its line, what came before it already written: status 1.
+use go
+use go/os as gos
+use go/io
+use go/encoding/csv
+use go/encoding/csv/Reader
+use go/encoding/csv/Writer
+use go/strconv
+use go/fmt
+use result
+
+cap_columns = 2^16
+
+fn fail(msg, e) { ignore(fmt.Fprintln(gos.Stderr(), msg, e)); 1 }
+
+// where the first record has the name s, or the place the number s says; -1 where there is none
+fn column(head ∈ Array(go.bytestring), s ∈ go.bytestring) (r ∈ Int) ensure -1 <= r && r < len(head) {
+    by_name = loop i = 0 {
+        i >= len(head) -> -1
+        go.`==`(head[i], s) -> i
+        else -> again(i + 1)
+    }
+    if by_name >= 0 { by_name } else {
+        (n, r) = strconv.Atoi(s)
+        case r {
+            result.'ok(u) -> if 1 <= n && n <= len(head) { n - 1 } else { -1 }
+            result.'err(e) -> -1
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    k = len(av) - 1
+    in = csv.NewReader(gos.Stdin())
+    out = csv.NewWriter(gos.Stdout())
+    gos.Exit(if k < 1 || k > cap_columns { ignore(fmt.Fprintln(gos.Stderr(), "usage: csvcut COLUMN... < FILE")); 2 } else {
+        (head, r) = Reader.Read(in)
+        case r {
+            result.'err(e) -> if go.`==`(e, io.EOF()) { 0 } else { fail("csvcut:", e) }
+            result.'ok(u) -> {
+                at = alloc(array { column(head, av[i + 1]) : i ∈ 0..k - 1 })
+                missing = loop i = 0 invariant 0 <= i && i <= k && (∀ j ∈ 0..i - 1 : at[j] >= 0) { i >= k -> k; at[i] < 0 -> i; else -> again(i + 1) }
+                if missing < k { ignore(fmt.Fprintln(gos.Stderr(), "csvcut: no column", av[missing + 1])); 1 } else {
+                    loop row = head invariant len(row) == len(head) {
+                        else -> {
+                            case Writer.Write(out, alloc(array { row[at[i]] : i ∈ 0..k - 1 })) {
+                                result.'err(e) -> fail("csvcut:", e)
+                                result.'ok(u) -> {
+                                    (next, r) = Reader.Read(in)
+                                    case r {
+                                        result.'ok(u) -> if len(next) == len(head) { again(next) } else {
+                                            ignore(fmt.Fprintln(gos.Stderr(), "csvcut: a record is not as wide as the first"))
+                                            1
+                                        }
+                                        result.'err(e) -> {
+                                            ignore(Writer.Flush(out))
+                                            if go.`==`(e, io.EOF()) { 0 } else { fail("csvcut:", e) }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    })
+}

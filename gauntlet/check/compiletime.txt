@@ -213,6 +213,10 @@ examples/lines/ages.oro go 203
 examples/lines/ages.oro browser 46
 examples/lines/ages.oro java 46
 examples/lines/ages.oro windows 125
+examples/lines/csvcut.oro go 390
+examples/lines/csvcut.oro browser 109
+examples/lines/csvcut.oro java 109
+examples/lines/csvcut.oro windows 265
 examples/lines/head.oro go 359
 examples/lines/head.oro browser 78
 examples/lines/head.oro java 62

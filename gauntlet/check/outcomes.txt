@@ -630,6 +630,17 @@
 == examples/lines/ages.oro windows refused
    gen: examples/lines/ages.oro: in main, line 78: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/lines/csvcut.oro go emitted 44ba46d997d0699144e16382035e42089890309daee2451f6b9773367eaa0ce8
+   note: gen-main: 6 of 6 integer operations bounded; 2 of 3 loop(s) proven terminating
+== examples/lines/csvcut.oro browser refused
+   gen: examples/lines/csvcut.oro: in column, line 36: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
+== examples/lines/csvcut.oro java refused
+   gen: examples/lines/csvcut.oro: in column, line 36: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
+== examples/lines/csvcut.oro windows refused
+   gen: examples/lines/csvcut.oro: in column, line 36: `go/strconv`.Atoi is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/strconv` matched no file on the search path and this target provides no module go/strconv either, so every name from it is unbound. Check the path.
 == examples/lines/head.oro go emitted 1d15d37ed1f2189ff67008603b8ca9ab183c5a86dbdb744747a3e70bdaec1b71
    note: gen-main: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/lines/head.oro browser refused

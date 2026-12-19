@@ -122,7 +122,7 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **Go's packages, the next program**: `csvcut`, by `encoding/csv`, a reader with state and a fallible step. `base64` is built, its law proven of every alphabet ([base64](gauntlet/results/base64-2026-12-19.md)).
+1. **The prover's time**, what the slowest tests and a proven program pay: a profile first ([slots](gauntlet/results/slots-2026-12-19.md), [nightly](gauntlet/results/nightly-2026-12-19.md)); then Go's packages, the next program (`csvcut` and `base64` are built, [csvcut](gauntlet/results/csvcut-2026-12-19.md)).
 2. **A notation's faults and its price** ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md), [peg](gauntlet/results/peg-2026-12-19.md)): the block of a notation nobody calls is unchecked, a fault inside `peg`'s block names no line and column, `pegjson` compiles in 10.6 s.
 3. **The book's findings 325, 326 and 327**.
 4. **Catalan at C(1500)**, 1.17 times Go: a profile first.
@@ -148,7 +148,7 @@ hits a wall that needs language work, stop, research it, design it.
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,647 of 6,649** integer operations proven inside their target's word, the two left a host map's count; **1,433 of 1,558** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,653 of 6,655** integer operations proven inside their target's word, the two left a host map's count; **1,435 of 1,561** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,120 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.

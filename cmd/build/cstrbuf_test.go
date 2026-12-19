@@ -380,8 +380,8 @@ func TestAJoinsConstantArmIsReadAtItsIndices(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantArmConstantsUnread = true
-	defer func() { ir.PlantArmConstantsUnread = false }()
+	ir.PlantArmConstantsUnread, ir.PlantExitsUnasked = true, true // asked at each exit, the claim is of the literal itself
+	defer func() { ir.PlantArmConstantsUnread, ir.PlantExitsUnasked = false, false }()
 	if err := besideDialogsErr(t, src("array { 65, 0 }"), "windows"); err == nil {
 		t.Error("with the constants taken before the join's arms, the literal arm's 0 was still found, so the test cannot see the rule")
 	}

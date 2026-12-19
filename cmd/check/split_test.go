@@ -73,7 +73,7 @@ func TestTheSplitCompilerStepRunsEveryTest(t *testing.T) {
 	if r.status != pass || !strings.Contains(r.detail, "3 tests in 3 processes") {
 		t.Fatalf("three tests on three processes: %s %s\n%s", r.status, r.detail, r.log)
 	}
-	_ = os.Remove(filepath.Join(c.work, "testtimes.txt")) // the weights the run observed, all 0
+	_ = os.Remove(filepath.Join(c.work, c.observedTimes())) // the weights the run observed, all 0
 	if planted.Due(t) {
 		PlantGroupDropsATest = true
 		r = c.compilerStep()

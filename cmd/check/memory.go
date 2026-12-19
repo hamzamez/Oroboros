@@ -31,10 +31,10 @@ import (
 
 const (
 	gigabyte = 1 << 30
-	// perProcess is a test group's claim: about twice the largest peak measured
-	// of one's test process once targets are freed (0.8 GB, 4 processors, its
-	// children not counted: targetleak-2026-11-28)
-	perProcess = 3 * gigabyte / 2
+	// perProcess is a test group's claim: the collector's own limit on its process, GOMEMLIMIT=1200MiB (groups.go). Measured in a run from scratch
+	// (slots-2026-12-19): 0.9 GB a cmd/build process, 0.7 an ir one, 1.3 the largest cmd/gen's, the programs they start with them. It was 1.5, and the
+	// claims are the slots the step runs on: five by day, where 10,095 s of tests are 34 minutes, and seven by night, 24.
+	perProcess = 12 * gigabyte / 10
 	// leastBudget is run in even where less is available: one group, capped
 	leastBudget = 2 * gigabyte
 )

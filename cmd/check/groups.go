@@ -353,6 +353,25 @@ func (c *checker) editedTests() string {
 	return strings.Join(all, ";")
 }
 
+// observedTimes is the table of what this machine's last run of this kind saw. A run from scratch draws each random test whole and plants its faults, and
+// took 10,095 s where a plain run's weights say 4,272: scheduled by those, a test of 227 s was 19 and began last (slots-2026-12-19).
+func (c *checker) observedTimes() string {
+	if c.incremental {
+		return "testtimes.txt"
+	}
+	return "testtimes-scratch.txt"
+}
+
+// groupsPerProc is how many groups the schedule makes for each process. The groups run as many at once as the memory holds, which is fewer than the
+// processors: ten groups of seventeen minutes on five slots are two rounds of them. Cut finer, the last to end is at most a group behind (Graham 1966:
+// the makespan is at most the work over the slots, and the longest job).
+func (c *checker) groupsPerProc() int {
+	if c.lightTier {
+		return 1
+	}
+	return 3
+}
+
 // compilerStep runs the schedule, every group at once.
 func (c *checker) compilerStep() result {
 	c.lightTier = c.incremental && !c.retest // the tier, before any verdict is reused (below)
@@ -376,7 +395,7 @@ func (c *checker) compilerStep() result {
 	}
 	// the table, and over it what this machine's last run observed
 	times := readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))
-	for k, t := range readTestTimes(filepath.Join(c.work, "testtimes.txt")) {
+	for k, t := range readTestTimes(filepath.Join(c.work, c.observedTimes())) {
 		times[k] = t
 	}
 	// THE PLAIN RUN IS THE LIGHT TIER (hamza, 2026-12-18: "yes"; checktrim-2026-12-18). A heavy test, its recorded weight
@@ -426,7 +445,7 @@ func (c *checker) compilerStep() result {
 	if len(listed) == 0 {
 		return result{status: pass, detail: "every test passed under its key before; " + c.testsReused}
 	}
-	groups := plan(listed, times, c.testProcs, byList)
+	groups := plan(listed, times, c.testProcs*c.groupsPerProc(), byList)
 	type ran struct {
 		g      group
 		text   string
@@ -435,7 +454,7 @@ func (c *checker) compilerStep() result {
 		took   time.Duration
 	}
 	runs := make([]ran, len(groups))
-	edited := c.editedTests()
+	faultsOf, everyFault := c.faultFiles()
 	var wg sync.WaitGroup
 	for i, g := range groups {
 		wg.Add(1)
@@ -466,8 +485,10 @@ func (c *checker) compilerStep() result {
 			// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
 			cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
 			if c.incremental {
-				// and holds to their planted faults the tests this change edits (planted)
-				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_FAULTS=edited", "ORO_FAULT_FILES="+edited)
+				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample")
+			}
+			if !everyFault { // faults.go; planted.Due asks it
+				cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
 			}
 			var out bytes.Buffer
 			cmd.Stdout = &out
@@ -545,7 +566,7 @@ func (c *checker) compilerStep() result {
 			observed[k] = t
 		}
 	}
-	_ = writeTestTimes(filepath.Join(c.work, "testtimes.txt"), observed)
+	_ = writeTestTimes(filepath.Join(c.work, c.observedTimes()), observed)
 	rel, _ := filepath.Rel(c.root, logPath)
 	n := 0
 	for _, ts := range listed {

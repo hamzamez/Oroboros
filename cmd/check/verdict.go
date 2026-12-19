@@ -53,6 +53,8 @@ type runRecord struct {
 	// Scratch is when the last run from scratch ended: every step run, none
 	// reused, all passing. The memo is trusted for a day after it (keys.go).
 	Scratch string
+	// Faults is when the last run that planted every fault ended, from scratch and all passing (faults.go).
+	Faults string
 }
 
 // chapterRecord is a chapter that held, under its key, and its checker's line.
@@ -147,7 +149,7 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 	prior := c.prior
 	v := runRecord{Tree: began, When: time.Now().Format(time.RFC3339), Steps: map[string]status{},
 		Details: map[string]string{}, Emission: map[string]string{}, Keys: map[string]string{},
-		Ran: map[string]string{}, Chapters: map[string]chapterRecord{}, Scratch: prior.Scratch}
+		Ran: map[string]string{}, Chapters: map[string]chapterRecord{}, Scratch: prior.Scratch, Faults: prior.Faults}
 	for name, st := range prior.Steps {
 		v.Steps[name], v.Details[name], v.Keys[name], v.Ran[name] = st, prior.Details[name], prior.Keys[name], prior.Ran[name]
 		if v.Ran[name] == "" {
@@ -214,6 +216,9 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 	}
 	if scratch {
 		v.Scratch = v.When
+		if c.allFaults {
+			v.Faults = v.When
+		}
 	}
 	_ = c.writeVerdict(v)
 }

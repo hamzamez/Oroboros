@@ -93,7 +93,9 @@ fn same(a ∈ Array(Int), b ∈ Array(Int)) (r ∈ Bool) ensure r ⇒ (∀ x ∈
 export fn f(a ∈ Array(0..9), b ∈ Array(0..9)) (Bool) { same(a, b) }`
 	}
 	logicAsk(t, []logicCase{{"alike to the end", src("k == len(a)"), ""}, {"alike but for the last", src("k + 1 >= len(a)"), "same: "}})
+	ir.PlantExitsUnasked = true // asked at each exit, the claim is of the arm itself
 	logicPlanted(t, &ir.PlantTruthArmsForgotten, "with a truth value's arms forgotten", src("k == len(a)"), "same: ")
+	ir.PlantExitsUnasked = false
 }
 
 // A CLAIM'S TABLE IS NOT THE PROGRAM'S (ADR 0049, the logic never prints): sort.by promises a count of its table's elements, so a rule given it is a table to the claims at the

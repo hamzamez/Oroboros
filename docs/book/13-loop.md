@@ -1360,8 +1360,9 @@ a *claim* rests on a loop must the loop be proven to stop (chapter 20).
 Not built, each waiting for a program that needs it:
 
 - **Termination by a measure you state.** The compiler finds a measure when sizes shrink; it
-  does not yet take one from the program (*this quantity falls each trip*), so a loop that halves
-  a big number or clears a bit is counted as unproven though its author knows why it stops.
+  does not yet take one from the program (*this quantity falls each trip*), so a loop that stops for a
+  reason of its own, as one that halves a number only while it is even, is counted as unproven though
+  its author knows why it stops.
 - **A pattern in a loop's arm**, as `case` has them, and a loop over the elements of a table
   without an index.
 - **An unproven loop is reported and not refused** (§13.8), except where a claim rests on it; there is

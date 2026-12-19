@@ -839,6 +839,24 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 			return a.quotientStep(d.Args[0], a.fs[d.Args[1]].v)
 		}
 		return a.halfSum(d, base)
+	case OShr:
+		// x >> k is ⌊x / 2ᵏ⌋ on ℤ, for a k written out
+		if k, ok := a.constOf(d.Args[1]); ok && k >= 1 && k <= 62 && base(d.Args[0]) && !PlantBitStepUnread {
+			return a.quotientStep(d.Args[0], exactIV(1<<k))
+		}
+	case OAnd:
+		// x & y has no bit that either has not: it is at most each, where neither is below 0, so x & (x − 1), x without its lowest bit, is below x
+		x, y := a.fs[d.Args[0]].v, a.fs[d.Args[1]].v
+		if PlantBitStepUnread || !PlantAndOfNegatives && (x.bot || y.bot || x.nlo || y.nlo || x.lo.sign() < 0 || y.lo.sign() < 0) {
+			break
+		}
+		out := ivTop
+		for _, o := range d.Args {
+			if dx := a.deltaFrom(o, base, depth-1); !dx.bot && !dx.phi {
+				out = meetIV(out, iv{hi: dx.hi, nlo: true})
+			}
+		}
+		return out
 	case ORem:
 		if base(d.Args[1]) {
 			return a.remainderStep(d.Args[0], d.Args[1])
@@ -993,6 +1011,9 @@ func (a *intervals) halfSum(s *Stmt, base func(V) bool) iv {
 
 // PlantMidpointUnread and PlantMidpointOfAnyEnd: see midpoint (TestABinarySearchEnds).
 var PlantMidpointUnread, PlantMidpointOfAnyEnd bool
+
+// PlantBitStepUnread reads no step of a shift or an `and`; PlantAndOfNegatives takes x & y for at most each whatever their signs (TestALoopOfLargeNumbersEnds).
+var PlantBitStepUnread, PlantAndOfNegatives bool
 
 // PlantQuotientOfZeroFalls has 0 / b below 0 (TestABinarySearchEnds).
 var PlantQuotientOfZeroFalls bool

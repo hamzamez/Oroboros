@@ -4,13 +4,14 @@ package ir
 
 import "oroboros/core"
 
-// 585 planted faults, registered so that a memo can key on the active ones.
+// 588 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
 		"PlantAddressBorrows":               &PlantAddressBorrows,
 		"PlantAddressInferred":              &PlantAddressInferred,
 		"PlantAlikeArmsKept":                &PlantAlikeArmsKept,
+		"PlantAndOfNegatives":               &PlantAndOfNegatives,
 		"PlantAnswerEscapes":                &PlantAnswerEscapes,
 		"PlantAnswerRowLost":                &PlantAnswerRowLost,
 		"PlantAnsweredTextsUnowned":         &PlantAnsweredTextsUnowned,
@@ -35,6 +36,7 @@ func init() {
 		"PlantBigNoInteger":                 &PlantBigNoInteger,
 		"PlantBitBoxUnread":                 &PlantBitBoxUnread,
 		"PlantBitClaimOpaque":               &PlantBitClaimOpaque,
+		"PlantBitStepUnread":                &PlantBitStepUnread,
 		"PlantBitTermsApart":                &PlantBitTermsApart,
 		"PlantBitsNotTheLanguages":          &PlantBitsNotTheLanguages,
 		"PlantBodyKeyNoParams":              &PlantBodyKeyNoParams,
@@ -135,6 +137,7 @@ func init() {
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
 		"PlantElementTop":                   &PlantElementTop,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
+		"PlantEndForgotten":                 &PlantEndForgotten,
 		"PlantEndingLoopKept":               &PlantEndingLoopKept,
 		"PlantEndlessInClaim":               &PlantEndlessInClaim,
 		"PlantEndlessInLemma":               &PlantEndlessInLemma,

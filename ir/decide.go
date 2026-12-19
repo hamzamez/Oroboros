@@ -132,6 +132,9 @@ func (l *Legality) Counted() (proven, ops, halts, loops int) {
 // counts four of five (eval's TestAProofIsCountedOnceADefinition).
 var PlantCountedPerInstance bool
 
+// PlantEndForgotten has each decision prove a loop ends afresh, as before (TestALoopOfLargeNumbersEnds).
+var PlantEndForgotten bool
+
 // Decide analyses f, writes each counted operation's mode, and reports. With
 // checked false an unproven operation keeps `exact`, and the program is to be
 // refused (Refusal).
@@ -146,6 +149,9 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 			if s := &r.Stmts[i]; s.Op == OLoop {
 				rep.Loops++
 				h, seen := a.halts[s]
+				// PROVEN ONCE IS PROVEN: a loop ends by what it means, on ℤ, and a later decision reads it with its numbers held as a target holds them, whose operations
+				// say less (bigends-2026-12-19). PlantEndForgotten.
+				h = h || s.HaltsAsked && s.Halts && !PlantEndForgotten
 				if !seen || h {
 					rep.Halts++ // an unevaluated loop is never entered
 				}

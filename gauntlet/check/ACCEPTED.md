@@ -11013,3 +11013,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
 - emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-19 — on 0a35acdb, with uncommitted changes
+
+**Reason:** 4 loops more proven to end, 1,504 of 1,561: an end proven on the integers is kept when they are held as a host's numbers, and x & (x - 1) is below x (bigends-2026-12-19); no emitted text changed
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1504 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro browser`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro go`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro java`
+- compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`

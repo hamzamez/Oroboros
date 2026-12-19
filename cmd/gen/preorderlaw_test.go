@@ -213,7 +213,10 @@ export fn main() (Int) { r = pick(array { 503, 87, 512, 61 }, fn(u, v) { u - v }
 	logicAsk(t, []logicCase{{"a literal, its elements unnamed", pick, ""}})
 	if planted.Due(t) { // asked at each exit the claim needs no promise
 		ir.PlantExitsUnasked = true
+		eval.PlantLiteralElemsLost = true // its elements have a formula since litspec-2026-12-19, and the part that has none is made one here: the rest is kept
+		logicAsk(t, []logicCase{{"a literal, its elements of no formula", pick, ""}})
 		logicPlanted(t, &eval.PlantPromiseWhole, "with a promise given whole or not at all", pick, "does not follow")
+		eval.PlantLiteralElemsLost = false
 		ir.PlantExitsUnasked = false
 	}
 	// AN ELEMENT OF A LITERAL IS ONE OF ITS VALUES, one variable and n conditions on it: read by its index it is a choice of n, and an order's law of three n³

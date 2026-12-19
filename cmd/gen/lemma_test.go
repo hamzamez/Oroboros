@@ -68,6 +68,7 @@ func TestALemmaIsAnInduction(t *testing.T) {
 		{"no step", b(le, "") + g, "does not establish its `ensure`"},
 		{"itself at itself", b(le, "if n > 0 { assert b(t, n) }") + g, "no parameter of it falls at every mention"},
 		{"itself at a larger", b(le, "if n > 0 { assert b(t, n + 1) }") + g, "b uses itself where n does not fall: n + 1 < n is false"},
+		{"itself at a larger, its parameter named nowhere else", "spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }\nlemma b(n ∈ Nat) ensure odds(n) == n * n { assert b(n + 1) }\n" + g, "b uses itself where n does not fall: n + 1 < n is false"}, // PlantLemmaUnnamed
 		{"itself below its set", b(le, "assert b(t, n - 1)") + g, "b's parameter n is in"},
 		{"a premise owed", b(le, step) + "export fn h(t ∈ Array(0..100), n ∈ 0..9) (Int) { assert b(t, n); n }", "b requires n <= len(t), which does not follow"},
 		{"a set owed", b(le, step) + "export fn h(t ∈ Array(0..200)) (Int) { assert b(t, 0); 1 }", "b's parameter t is in Array(0..100)"},
@@ -91,6 +92,7 @@ func TestALemmaIsAnInduction(t *testing.T) {
 	logicAsk(t, []logicCase{{"a false theorem by itself", used, "no parameter of it falls at every mention"}})
 	logicPlanted(t, &eval.PlantInductionUngrounded, "with no descent owed, a false theorem is proven", strings.Replace(used, "n ∈ Int) ensure", "n ∈ 0..9) ensure", 1), "no parameter of it falls")
 	logicPlanted(t, &eval.PlantInductionUngrounded, "with no descent owed, a false bound is proven", b("sum(t, n) <= 99 * n", "if n > 0 { assert b(t, n + 0) }")+g, "")
+	logicPlanted(t, &eval.PlantLemmaUnnamed, "with its parameters unnamed, a refused step says …", "spec odds(n ∈ Nat) (Int) { if n == 0 { 0 } else { odds(n - 1) + 2 * n - 1 } }\nlemma b(n ∈ Nat) ensure odds(n) == n * n { assert b(n + 1) }\n"+g, "`…` + 1 < `…` is false")
 }
 
 // A SPEC IS A SYMBOL WITH ITS EQUATION (ir/spec.go), a function because every application inside it is at a smaller argument.

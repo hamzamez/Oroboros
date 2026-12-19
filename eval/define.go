@@ -260,6 +260,11 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	as = e.header(c, as)
 	if p.logicKind(name) == "lemma" { // its steps are its proof's, owed here and nowhere else
 		e.proving, e.provingAt, e.given_ = name, as, false
+		for i, q := range sig.Params { // a parameter nothing has named is said by its name where a step is refused (the book's finding 326). PlantLemmaUnnamed.
+			if d, ok := e.read(as[i]).(dyn); ok && !PlantLemmaUnnamed {
+				e.nameBound(d.v, q.Name)
+			}
+		}
 		e.unknowns = &params
 	}
 	e.owesBody = p.owing
@@ -285,6 +290,9 @@ func (p *Program) atUnknowns(name string) (f *ir.Func, err error) {
 	}
 	return f, err
 }
+
+// PlantLemmaUnnamed says a lemma's parameter as `…` (TestALemmaIsAnInduction).
+var PlantLemmaUnnamed bool
 
 // unknowns is a refusal a definition's body met at unknowns.
 type unknowns struct{ refusal }

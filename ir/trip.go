@@ -2,6 +2,7 @@ package ir
 
 import (
 	"math/big"
+	"slices"
 	"strings"
 
 	"oroboros/emit"
@@ -819,6 +820,17 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 		if x := a.deltaFrom(d.Args[0], base, depth-1); x != ivTop {
 			return subIV(x, a.fs[d.Args[1]].v)
 		}
+	case OMul:
+		// c·x − p = (x − p) + (c − 1)·x: the width that doubles, 2·w − w = w. PlantMultipleIsItself.
+		for k := range d.Args {
+			x, c := d.Args[k], subIV(a.fs[d.Args[1-k]].v, exactIV(1))
+			if PlantMultipleIsItself {
+				c = exactIV(1)
+			}
+			if dx := a.deltaFrom(x, base, depth-1); dx != ivTop && !PlantMultipleUnread {
+				return addIV(dx, mulIV(c, a.fs[x].v))
+			}
+		}
 	case ODiv:
 		if base(d.Args[0]) {
 			return a.quotientStep(d.Args[0], a.fs[d.Args[1]].v)
@@ -849,11 +861,15 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 		k := resIndex(d, v)
 		out, has := ivTop, false
 		for _, arm := range d.Sub {
-			for _, y := range exitsOf(arm, TYield) {
+			for _, yr := range exitRegions(arm, TYield) {
+				y := yr.Args
 				if k >= len(y) {
 					return ivTop
 				}
 				dy := a.deltaFrom(y[k], base, depth-1)
+				if dy == ivTop {
+					dy = a.orderedAt(yr, y[k], base)
+				}
 				if has {
 					out = joinIV(out, dy)
 				} else {
@@ -922,6 +938,62 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 	}
 	return ivTop
 }
+
+// orderedAt is what the guards region r stands under say of v − e, for a value e the base accepts: where `lo < n` holds, n − lo ≥ 1, whatever n was made of. A guard holds in the whole of the region it
+// enters, and so where a value leaves an arm of it (Miné 2001's entry, as guardDiff reads it of a value's own names): `again(if w < n - lo { lo + w } else { n })` moves lo up by its second arm too,
+// which by intervals is n − lo ∈ ⊤ (sortends-2026-12-19). PlantGuardsUnreadAtExits reads none, and PlantGuardOfTheOtherArm the other arm's.
+func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
+	out, pv := ivTop, a.pl(v)
+	if PlantGuardsUnreadAtExits {
+		return out
+	}
+	read := func(pi Pi) {
+		if pi.Len {
+			return
+		}
+		if a.pl(pi.Other) == pv && base(pi.V) {
+			out = meetIV(out, negIV(diffOf(pi.Rel)))
+		}
+		if a.pl(pi.V) == pv && base(pi.Other) {
+			out = meetIV(out, diffOf(pi.Rel))
+		}
+	}
+	for ; r != nil; r = a.regionAbove(r) {
+		pis := r.Pis
+		if up := a.regionAbove(r); PlantGuardOfTheOtherArm && up != nil {
+			for i := range up.Stmts {
+				if s := &up.Stmts[i]; s.Op == OIf && slices.Contains(s.Sub, r) {
+					pis = s.Sub[1-slices.Index(s.Sub, r)].Pis
+				}
+			}
+		}
+		for _, pi := range pis {
+			read(pi)
+		}
+	}
+	return out
+}
+
+// regionAbove is the region r stands in, nil for the function's body.
+func (a *intervals) regionAbove(r *Region) *Region {
+	if a.above == nil {
+		a.above = map[*Region]*Region{}
+		a.f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				for _, s := range r.Stmts[i].Sub {
+					a.above[s] = r
+				}
+			}
+			if r.T == TBranch {
+				a.above[r.Then], a.above[r.Else] = r, r
+			}
+		})
+	}
+	return a.above[r]
+}
+
+// The steps' planted faults (TestAWidthThatDoublesEnds): the two laws unread, and each read wrong.
+var PlantMultipleUnread, PlantMultipleIsItself, PlantGuardsUnreadAtExits, PlantGuardOfTheOtherArm bool
 
 // geometric reports whether every continue passes parameter j divided by a
 // literal c ≥ 2, and the least such c.

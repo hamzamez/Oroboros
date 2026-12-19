@@ -42,8 +42,12 @@ func ModulePath(file string, libraries []string) string {
 // found under (ADR 0064 item 1: a file is a theory named by its path, and J
 // writes no header).
 func ReadModule(text, file, module string) ([]Form, error) {
+	return readModule(nil, text, file, module)
+}
+
+func readModule(im *Imports, text, file, module string) ([]Form, error) {
 	dir := filepath.Dir(file)
-	decls, err := ReadProgram(text, module, dir, Root(dir))
+	decls, err := readProgram(im, text, module, dir, im.Root(dir))
 	if err != nil {
 		return nil, err
 	}
@@ -54,7 +58,11 @@ func ReadModule(text, file, module string) ([]Form, error) {
 // 0166): named X alone, the file that says `use P/X` was read a second time beside itself.
 func ReadCompiled(text, file string, libraries []string) ([]Form, error) {
 	path := ModulePath(file, libraries)
-	forms, err := ReadModule(text, file, path)
+	var im *Imports
+	if len(libraries) > 0 { // the search path a driver gives the loader: the file's own directory first
+		im = ImportsOn(append([]string{filepath.Dir(file)}, libraries...))
+	}
+	forms, err := readModule(im, text, file, path)
 	if err != nil || path == "" || PlantEntryBlocksAbsolute {
 		return forms, err
 	}
@@ -157,26 +165,32 @@ var PlantCaseBlind bool
 // SearchPath finds a module on a search path, `use num/vec` in DIR/num/vec.oro,
 // and reads it in J. A path with no file is one the target provides.
 func SearchPath(dirs []string) Resolver {
-	return func(path string) ([]Form, bool, error) {
-		for _, d := range dirs {
-			file := filepath.Join(d, filepath.FromSlash(path)+".oro")
-			if !ExactFile(d, path+".oro") {
-				continue
-			}
-			b, err := os.ReadFile(file)
-			if err == nil {
-				forms, err := ReadModule(string(b), file, path)
-				if err != nil {
-					return nil, true, err
-				}
-				return forms, true, nil
-			}
-			if !os.IsNotExist(err) {
-				return nil, false, err
-			}
-		}
-		return nil, false, nil
+	var im *Imports
+	if len(dirs) > 0 {
+		im = ImportsOn(dirs)
 	}
+	return func(path string) ([]Form, bool, error) {
+		file, ok := onPath(dirs, path)
+		if !ok {
+			return nil, false, nil
+		}
+		b, err := os.ReadFile(file)
+		if err != nil {
+			return nil, false, err
+		}
+		forms, err := readModule(im, string(b), file, path)
+		return forms, true, err
+	}
+}
+
+// onPath is the file a module's path names on a search path: the first directory's that has it, each segment spelled as the directory spells it. The loader and the reader ask it alike.
+func onPath(dirs []string, path string) (string, bool) {
+	for _, d := range dirs {
+		if ExactFile(d, path+".oro") {
+			return filepath.Join(d, filepath.FromSlash(path)+".oro"), true
+		}
+	}
+	return "", false
 }
 
 // Root is the directory holding go.mod above dir, whose lib/ a source's imports

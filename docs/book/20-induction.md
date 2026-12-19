@@ -147,7 +147,7 @@ lemma square(n ∈ Nat) ensure odds(n) == n * n + 1 {
 
 <!-- gen go docs/book/code/induction/no-up.oro -->
 ```
-gen: square: square uses itself where n does not fall: `…` + 1 < `…` is false, so this is no induction (ADR 0230)
+gen: square: square uses itself where n does not fall: n + 1 < n is false, so this is no induction (ADR 0230)
 ```
 
 The third mistake is the famous one. *All horses are the same colour.* One horse has the colour of

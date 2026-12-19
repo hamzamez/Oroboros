@@ -67,7 +67,7 @@ entry:
   ret i64 %v4
 }
 
-define range(i64 -2000000000, -9223372036854775808) i64 @gen_main() #0 {
+define range(i64 -2000000000, 6000000037) i64 @gen_main() #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca i64
@@ -126,7 +126,7 @@ entry:
   ret i64 %v2
 }
 
-define internal range(i64 -2000000000, -9223372036854775808) i64 @"io.print_int#kept"(i64 range(i64 -2000000000, -9223372036854775808) %v0) #0 {
+define internal range(i64 -2000000000, 6000000037) i64 @"io.print_int#kept"(i64 range(i64 -2000000000, 6000000037) %v0) #0 {
 entry:
   %v1 = call i1 @"win/print.print_int#kept"(i64 %v0)
   ret i64 %v0
@@ -1234,7 +1234,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~378322ad94"(i64 range(i64 -2000000000, -9223372036854775808) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.render~d2eab7caf6"(i64 range(i64 -2000000000, 6000000037) %v0) #0 {
 entry:
   %.s8 = alloca ptr
   %.s12 = alloca i64
@@ -1446,9 +1446,9 @@ entry:
   ret i64 %v4
 }
 
-define internal i1 @"win/print.print_int#kept"(i64 range(i64 -2000000000, -9223372036854775808) %v0) #0 {
+define internal i1 @"win/print.print_int#kept"(i64 range(i64 -2000000000, 6000000037) %v0) #0 {
 entry:
-  %v1 = call ptr @"lang.render~378322ad94"(i64 %v0)
+  %v1 = call ptr @"lang.render~d2eab7caf6"(i64 %v0)
   %v3 = call ptr @"lang.cat~890ed12ce7"(ptr %v1)
   %v4 = getelementptr i8, ptr %v3, i64 0
   %v5 = load i64, ptr %v4

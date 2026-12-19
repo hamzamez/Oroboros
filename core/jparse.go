@@ -155,7 +155,12 @@ func (p *parser) endOfStatement() {
 // and "" for an entry file; root is the repository, whose lib/ holds the
 // modules imported, to know which of their names are sets.
 func ReadProgram(src, module, dir, root string) ([]Decl, error) {
-	nots, err := notationsOf(nil, src, dir, root, 0)
+	return readProgram(nil, src, module, dir, root)
+}
+
+// readProgram is ReadProgram within a load, what it looks up of its imports found on im's path.
+func readProgram(im *Imports, src, module, dir, root string) ([]Decl, error) {
+	nots, err := notationsOf(im, src, dir, root)
 	if err != nil {
 		return nil, err
 	}
@@ -164,7 +169,7 @@ func ReadProgram(src, module, dir, root string) ([]Decl, error) {
 		return nil, err
 	}
 	p := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{},
-		indexed: map[Expr]bool{}, notations: nots}
+		indexed: map[Expr]bool{}, notations: nots, imports: im}
 	p.registerSets(src, dir, root)
 	p.file = module
 	var decls []Decl
@@ -276,6 +281,8 @@ func importedVariants(toks []token) []string {
 // target's files, and walked up to go.mod by os.Stat for each
 // (golibtime-2026-11-28). A nil *Imports memoizes nothing.
 type Imports struct {
+	// path is the load's search path, the directories its modules are found in (onPath); nil where the reader is given none, a target's files
+	path  []string
 	roots map[string]rootAt
 	files map[string]*importedFile
 }
@@ -300,6 +307,19 @@ type importedFile struct {
 func NewImports() *Imports {
 	return &Imports{roots: map[string]rootAt{}, files: map[string]*importedFile{}}
 }
+
+// ImportsOn is an empty memo for a load whose modules are found on path.
+func ImportsOn(path []string) *Imports {
+	im := NewImports()
+	if !PlantReaderFindsItsOwn {
+		im.path = path
+	}
+	return im
+}
+
+// PlantReaderFindsItsOwn looks an import up under the repository above the file, or the working directory's, whatever path the load is given
+// (TestTheReaderFindsWhatTheLoaderFinds).
+var PlantReaderFindsItsOwn bool
 
 // PlantImportsUnshared reads every import afresh, as with no memo: the answers
 // are the same and only the reads differ (TestImportsAreMemoizedWithinALoad).
@@ -343,7 +363,7 @@ func (im *Imports) file(path string) *importedFile {
 			f.present = true
 			f.notations = declaredNotations(string(b))
 			// its own notations, from the `use` lines that begin it, so that a library using one is read
-			nots, _ := notationsOf(im, string(b), filepath.Dir(path), im.Root(filepath.Dir(path)), 0)
+			nots, _ := notationsOf(im, string(b), filepath.Dir(path), im.Root(filepath.Dir(path)))
 			f.toks, f.lexErr = lexWith(string(b), keywords(nots))
 			if f.lexErr == nil {
 				f.variants = importedVariants(f.toks)
@@ -356,12 +376,18 @@ func (im *Imports) file(path string) *importedFile {
 	return f
 }
 
-// importFiles are the files a source's `use PATH` is read from, in order:
-// lib/PATH.oro under the root, PATH.oro beside the source, and last, for a
+// importFiles are the files a source's `use PATH` is read from, in order. Where the load has a search path, they are those the loader reads (onPath), so that the reader and the loader agree on
+// which file it is (onepath-2026-12-19). Where it has none, a target's file or a fragment: lib/PATH.oro under the root, PATH.oro beside the source, and last, for a
 // source outside every repository (a test's temporary file), lib/PATH.oro under
 // the working directory's repository, where the drivers' search path `lib`
-// finds it, so the reader and the loader agree on which file `use order` is.
+// finds it.
 func (im *Imports) importFiles(path, dir, root string) []string {
+	if im != nil && im.path != nil {
+		if file, ok := onPath(im.path, path); ok {
+			return []string{file}
+		}
+		return nil
+	}
 	files := []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.Base(path)+".oro")}
 	if _, ok := im.root(dir); !ok {
 		if r, ok := im.root("."); ok {
@@ -3550,9 +3576,9 @@ func declaredNotations(src string) []string {
 
 // notationsOf is a file's notation keywords (ADR 0251 item 2): of each module its `use` lines name, before any other line, the
 // notations it declares, each the bare keyword of the definition `alias.name`. Two imports giving one keyword are refused. A module
-// is found exactly, `lib/PATH.oro` under the root or `PATH.oro` beside the file, and read for its `pub notation` lines alone
+// is found on the load's path, or with none exactly, `lib/PATH.oro` under the root or `PATH.oro` beside the file, and read for its `pub notation` lines alone
 // (declaredIn), never lexed: a child module (`use int/text`) is no file, and the reader's other lookups take a file by its base.
-func notationsOf(im *Imports, src, dir, root string, _ int) (map[string]string, error) {
+func notationsOf(im *Imports, src, dir, root string) (map[string]string, error) {
 	out := map[string]string{}
 	for _, l := range strings.Split(src, "\n") {
 		l = strings.TrimSpace(l)
@@ -3567,7 +3593,11 @@ func notationsOf(im *Imports, src, dir, root string, _ int) (map[string]string, 
 		if len(f) >= 4 && f[2] == "as" {
 			alias = f[3]
 		}
-		for _, file := range []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.FromSlash(path)+".oro")} {
+		files := []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.FromSlash(path)+".oro")}
+		if im != nil && im.path != nil {
+			files = im.importFiles(path, dir, root)
+		}
+		for _, file := range files {
 			names, ok := declaredIn(file)
 			if !ok {
 				continue

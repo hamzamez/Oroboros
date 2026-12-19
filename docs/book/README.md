@@ -1573,8 +1573,10 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `assert ∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x)` is refused in `main`, and is proven of the same
      call in a function whose table is a parameter. It is `sort.by`'s own `ensure`.
 326. **A refused induction says `…`**: `assert square(n + 1)` in `square` is *`…` + 1 < `…` is false*, where the parameter is `n`.
+     **Fixed** (2026-12-19, sortends-2026-12-19): *n + 1 < n is false*.
 327. **Termination does not read a callee's `ensure`.** Chapter 24's `count` goes on from `e = word_end(src, i)`; with `ensure r > i`
-     on `word_end`, proven, the loop is still not proven to end.
+     on `word_end`, proven, the loop is still not proven to end. **Not so** (2026-12-19, sortends-2026-12-19): that loop was proven, with the
+     `ensure` and without. The two of seven that were not are `sort.by`'s, a width that doubles and a walk by runs, and are proven now.
 328. **A `false at:` line names a value the program did not** (2026-12-17): chapter 20's `least(sort.by(t, …))` says
      `false at: len(t) = 2, w = 2`, and `w` is the run width inside the library's sort. The `known:` line leaves such values out
      since finding 315. **Fixed** (2026-12-17, falseproj-2026-12-17): the values are the model projected onto the goal's variables

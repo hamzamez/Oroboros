@@ -177,7 +177,11 @@ func (a *intervals) terminates(s *Stmt, cur []fact, lc *exitFacts) bool {
 		rec := lc.at[cr]
 		pi := a.plThe(body.Params[i])
 		undo := a.atContinue(body.Params, rec[1])
-		d := a.deltaFrom(cr.Args[j], func(x V) bool { return a.plThe(x) == pi }, 4)
+		base := func(x V) bool { return a.plThe(x) == pi }
+		d := a.deltaFrom(cr.Args[j], base, 4)
+		if d == ivTop {
+			d = a.orderedAt(cr, cr.Args[j], base)
+		}
 		undo()
 		return meetIV(d, subIV(rec[0][j].v, rec[1][i].v))
 	}

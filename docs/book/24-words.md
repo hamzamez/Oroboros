@@ -306,21 +306,21 @@ bytes cannot hold more than sixteen million words.
 
 <!-- intervals go docs/book/code/words/tale.oro -->
 ```
-  main                      21/21  ops  5/7 loops
-tale.oro                  21/21  ops (100.0%)  loops 5/7 terminate
+  main                      21/21  ops  7/7 loops
+tale.oro                  21/21  ops (100.0%)  loops 7/7 terminate
 ```
 
 Twenty-one integer operations, every one proven inside the word, with no check at run time.
 Every table read and every store proven inside its table. Every map store proven to have room.
 Every byte handed to `ascii` proven to be ASCII.
 
-And five loops of seven proven to stop. The two that are not are the ones that walk by words:
-`count`'s loop goes on from `e`, the end of the word, and that it makes progress depends on
-`word_end` answering something larger than `i`. It does, always: it starts at `i + 1` and only
-goes up. But that is a fact about one function's result used in another's loop. A header on
-`word_end` with `ensure r > i` states it, and it is proven, and the count stays at five: the check for
-termination does not find it there. This is chapter 13's honest count: the loops are right, and for two of them the one
-who knows why is you.
+And seven loops of seven proven to stop. Two of them are worth a second look. `count`'s loop goes
+on from `e`, the end of the word, so that it makes progress depends on `word_end` answering
+something larger than `i`. It does, always: it starts at `i + 1` and only goes up. The compiler
+puts `word_end`'s loop where it is called, sees both, and finds that on its own, with no header
+on `word_end` to say it. The other is inside `sort.by`, which sorts runs of one, then of two, of four, and so
+on. A width that doubles passes any length in the end, because it starts at 1: doubling 0 would go
+nowhere, and the compiler reads that 1.
 
 ## 24.8 Three programs
 
@@ -362,10 +362,9 @@ the last section are true of every file anyone will ever give it.
 What this program had to work around, each named in its own chapter: there is no way to walk a
 string, so the text is handled as bytes and words are made with `ascii`
 ([chapter 10](10-text.md)); a map does not grow, so its capacity is chosen at the start
-([chapter 16](16-maps.md)); words with letters outside ASCII are cut at them, because the rest
+([chapter 16](16-maps.md)); and words with letters outside ASCII are cut at them, because the rest
 of Unicode's tables (which characters are letters, how they fold) are the host's and not the
-language's; and termination by a stated measure is not built ([chapter 13](13-loop.md)), which is
-why two loops are counted as unproven.
+language's.
 
 The decisions the program leans on: a map keyed by text
 ([ADR 0189](../decisions/0189-a-table-is-represented-position-by-position.md)) with a capacity

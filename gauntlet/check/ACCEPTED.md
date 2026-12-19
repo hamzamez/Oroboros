@@ -10934,3 +10934,34 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `examples/json/peg.oro windows`
+
+## 2026-12-19 — on 269133b5, with uncommitted changes
+
+**Reason:** 37 loops more proven to end, 1,472 of 1,561: a width that doubles and a bound ordered by its arm's guards (sortends-2026-12-19), so sort.by's two loops wherever it is used; callbacks/horner on windows, a result's range given its upper end; no instruction changed
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1472 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+22 change(s):
+
+- compiler output changed — `examples/big/partitions.oro browser`
+- compiler output changed — `examples/big/partitions.oro go`
+- compiler output changed — `examples/big/partitions.oro java`
+- compiler output changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/callbacks/horner.oro windows`
+- compiler output changed — `examples/io/freq.oro go`
+- compiler output changed — `examples/io/freq.oro java`
+- compiler output changed — `examples/io/freq.oro windows`
+- compiler output changed — `examples/map/catalan.oro windows`
+- compiler output changed — `examples/map/collatz.oro windows`
+- compiler output changed — `examples/map/hailstone.oro windows`
+- compiler output changed — `examples/map/twosum.oro windows`
+- compiler output changed — `examples/map/words.oro go`
+- compiler output changed — `examples/map/words.oro java`
+- compiler output changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/native/generic-win.oro windows`
+- compiler output changed — `examples/native/wordcount-win.oro windows`
+- compiler output changed — `gauntlet/differential/cases/eq.oro windows`
+- compiler output changed — `gauntlet/differential/cases/sort-places.oro browser`
+- compiler output changed — `gauntlet/differential/cases/sort-places.oro go`
+- compiler output changed — `gauntlet/differential/cases/sort-places.oro java`
+- compiler output changed — `gauntlet/differential/cases/sort-places.oro windows`

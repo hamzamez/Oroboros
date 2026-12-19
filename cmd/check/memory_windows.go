@@ -4,7 +4,10 @@ package main
 
 import (
 	"fmt"
+	"os"
+	"os/exec"
 	"path/filepath"
+	"strconv"
 	"syscall"
 	"unsafe"
 )
@@ -142,4 +145,11 @@ func peakMemory() uint64 {
 		return 0
 	}
 	return uint64(l.peakJob)
+}
+
+// stopTree ends a process and all it started.
+func stopTree(p *os.Process) {
+	if err := exec.Command("taskkill", "/T", "/F", "/PID", strconv.Itoa(p.Pid)).Run(); err != nil {
+		_ = p.Kill()
+	}
 }

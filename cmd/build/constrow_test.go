@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/ir/golang"
 	"oroboros/planted"
 )
 
@@ -98,6 +99,14 @@ func TestAConstantOfTwoWordsAnswers(t *testing.T) {
 		if err != nil || got != want {
 			t.Errorf("%s: want the integers' answers; %v\n got %s\nwant %s", target, err, got, want)
 		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	golang.PlantFoldedArmExpanded = true
+	defer func() { golang.PlantFoldedArmExpanded = false }()
+	if got, err := runOnMayFail(t, src, "go"); err == nil && got == want {
+		t.Error("with a folded value spelled from its definition Go should refuse a constant past its word, so the test can fail")
 	}
 }
 

@@ -1405,6 +1405,16 @@ func (p *printer) Call(s *ir.Stmt, args []string) string {
 func (p *printer) Or(a, b string) string  { return "(" + a + " || " + b + ")" }
 func (p *printer) And(a, b string) string { return "(" + a + " && " + b + ")" }
 
+// Folded says v is a closed value the printer writes as its literal (fold): to an expression tree it is a constant (plan.Folder).
+func (p *printer) Folded(v ir.V) bool {
+	_, ok := p.folded[p.pl.Res(v)]
+	return ok && !PlantFoldedArmExpanded
+}
+
+// PlantFoldedArmExpanded spells a folded value in an arm's expression from its definition, where its parts are Go constants that overflow: 2^64 − 1 of a word's digits was `uint64(… + 9223372036854775808)`, which Go
+// refuses (TestAConstantOfTwoWordsAnswers). The rule was deleted as dead on 2026-12-19, for the corpus has only parentheses of it, and the night's run put it back (yield-2026-12-20).
+var PlantFoldedArmExpanded bool
+
 func (p *printer) Not(c string) string { return "(!" + c + ")" }
 
 // Cond: Go has no conditional expression.

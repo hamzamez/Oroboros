@@ -304,6 +304,8 @@ func main() {
 	c.memory = takeMemory(!*timing)
 	if c.memory > 0 {
 		c.pool = newPool(c.memory)
+		c.pool.held = jobMemory
+		go watchMemory(c.memory, c.pool, yields)
 		c.jobs = sweepJobs(c.jobs, c.memory)
 		fmt.Printf("── memory: at most %.1f GB, at most %d compiles at once\n", float64(c.memory)/gigabyte, c.jobs)
 	}
@@ -475,6 +477,13 @@ func main() {
 		default:
 			rest = append(rest, s)
 		}
+	}
+	if !c.incremental && len(rest) > 1 {
+		// BUILT AND VETTED ONCE, BEFORE ANYTHING RUNS BESIDE ANYTHING: with Go's cache empty each of twenty go commands vetted the standard library at once, 160 processes of 6.2 GB, and the check ended in its first
+		// minute (yield-2026-12-20). Half a minute then, a second where the cache has it. What it says of a package that does not build, the steps say.
+		warm := exec.Command("go", "test", "-p", "6", "-run", "^$", "./...")
+		warm.Dir = c.root
+		_ = warm.Run()
 	}
 	if len(rest) > 0 {
 		names := make([]string, len(rest))

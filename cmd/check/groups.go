@@ -463,7 +463,6 @@ func (c *checker) compilerStep() result {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			defer c.pool.take(perProcess)() // memory.go
 			args := []string{"test", "-count=1", "-json", "-timeout", "40m"}
 			// AN INCREMENTAL RUN LETS GO'S TEST CACHE ANSWER a group whose packages'
 			// reads it sees whole (traced, below); a run from scratch caches nothing
@@ -479,27 +478,44 @@ func (c *checker) compilerStep() result {
 				}
 				args = append(args, "-run", "^("+strings.Join(quoted, "|")+")$", g.pkg)
 			}
-			cmd := exec.Command("go", args...)
-			cmd.Dir = c.root
-			// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
-			// test's CPU, and with every processor taken that is the step's time
-			// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
-			cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
-			// EACH RANDOM SEARCH DRAWS A QUARTER, from a fresh seed, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
-			if !c.night {
-				cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)
+			// A GROUP STOPPED FOR THE MEMORY RUNS AGAIN, its claim twice what it was, so that it ends by running alone (memory.go, yielder)
+			once := func(claim uint64) (text string, err error, report map[testKey]testEvent, took time.Duration, stopped bool) {
+				defer c.pool.take(claim)()
+				cmd := exec.Command("go", args...)
+				cmd.Dir = c.root
+				cmd.WaitDelay = 10 * time.Second // a stopped group's children hold its output
+				// THE COLLECTOR RUNS A QUARTER AS OFTEN, bounded: it was half of a compiling
+				// test's CPU, and with every processor taken that is the step's time
+				// (six at once: 555 → 316 s of CPU; checktime-2026-11-30)
+				cmd.Env = append(os.Environ(), "GOGC=400", "GOMEMLIMIT=1200MiB")
+				// EACH RANDOM SEARCH DRAWS A QUARTER, from a fresh seed, but at night, when it draws its fixed seed whole (hamza, 2026-12-19)
+				if !c.night {
+					cmd.Env = append(cmd.Env, "ORO_PROPERTY=sample", "ORO_CHANGED="+changed)
+				}
+				if !everyFault { // faults.go; planted.Due asks it
+					cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
+				}
+				var out bytes.Buffer
+				cmd.Stdout = &out
+				cmd.Stderr = &out
+				t0 := time.Now()
+				if err = cmd.Start(); err != nil {
+					return
+				}
+				w := yields.enter(func() { stopTree(cmd.Process) })
+				err = cmd.Wait()
+				stopped = yields.leave(w)
+				took = time.Since(t0).Round(time.Second)
+				text, report = readTestJSON(out.Bytes())
+				return
 			}
-			if !everyFault { // faults.go; planted.Due asks it
-				cmd.Env = append(cmd.Env, "ORO_FAULTS=edited", "ORO_FAULT_FILES="+faultsOf)
+			for claim := uint64(perProcess); ; claim *= 2 {
+				text, err, report, took, stopped := once(claim)
+				if !stopped {
+					runs[i] = ran{g, text, err, report, took}
+					return
+				}
 			}
-			var out bytes.Buffer
-			cmd.Stdout = &out
-			cmd.Stderr = &out
-			t0 := time.Now()
-			err := cmd.Run()
-			took := time.Since(t0).Round(time.Second)
-			text, report := readTestJSON(out.Bytes())
-			runs[i] = ran{g, text, err, report, took}
 		}()
 	}
 	wg.Wait()

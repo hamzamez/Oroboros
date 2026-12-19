@@ -73,7 +73,7 @@ func TestMemoryHelper(t *testing.T) {
 			if err := limitSelf(256<<20, true); err != nil {
 				t.Fatal(err)
 			}
-			go watchMemory(256 << 20)
+			go watchMemory(256<<20, nil, nil)
 		}
 		cmd := exec.Command(os.Args[0], "-test.run=^TestMemoryHelper$")
 		cmd.Env = append(os.Environ(), memoryHelperEnv+"=child")

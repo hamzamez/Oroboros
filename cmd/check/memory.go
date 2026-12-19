@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"os"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -23,8 +24,9 @@ import (
 // form counted the test groups alone, and a run ended at 9.6 of 10.3 GB, the
 // differential step's 5.5 beside them.) So A WATCH: the check and everything it
 // starts are one Windows job, and where its committed memory passes nine tenths
-// of L the check says so, names the programs holding it, and ends, its processes
-// with it. And A CAP, L, which the system enforces if the watch does not: the
+// of L the check stops the test group that began last, which runs again later with
+// a larger claim (yielder, yield-2026-12-20), and where there is none left to stop
+// says so, names the programs holding it, and ends, its processes with it. And A CAP, L, which the system enforces if the watch does not: the
 // watch comes first because a Go process refused memory by its job hung, where
 // one would want it to fail (TestTheCheckEndsPastItsMemory's first form). The job
 // runs below normal priority.
@@ -70,6 +72,8 @@ type pool struct {
 	most     uint64
 	waiting  []chan struct{}
 	waitsFor []uint64
+	// held is what the check and all it started hold now: a claim is granted beside that, where it is more than the claims say. Nil where nothing tells.
+	held func() uint64
 }
 
 func newPool(l uint64) *pool { return &pool{size: granted(l)} }
@@ -99,13 +103,92 @@ func (p *pool) take(n uint64) func() {
 
 // grant starts the first waiting claims that fit, p.mu held.
 func (p *pool) grant() {
-	for len(p.waiting) > 0 && (p.running+p.waitsFor[0] <= p.size || PlantNoMemoryBound) {
+	for len(p.waiting) > 0 && (p.fits(p.waitsFor[0]) || PlantNoMemoryBound) {
 		p.running += p.waitsFor[0]
 		p.most = max(p.most, p.running)
 		close(p.waiting[0])
 		p.waiting, p.waitsFor = p.waiting[1:], p.waitsFor[1:]
 	}
 }
+
+// fits is whether a claim of n is granted: beside the claims running, and beside what is held, the larger. An ir test's claim is its process, and by night each starts a generator of 0.9 GB: the claims said 6 GB of
+// 7.5 held, and a run of every planted fault ended after 35 minutes (yield-2026-12-20). Where no claim runs the first is granted, whatever is held, or nothing would. PlantHeldUnread reads the claims alone.
+func (p *pool) fits(n uint64) bool {
+	if p.running == 0 {
+		return true
+	}
+	by := p.running
+	if p.held != nil && !PlantHeldUnread {
+		by = max(by, p.held())
+	}
+	return by+n <= p.size
+}
+
+// PlantHeldUnread grants by the claims alone, as before (TestAClaimWaitsForWhatIsHeld).
+var PlantHeldUnread bool
+
+// again grants what fits now, where what is held has fallen and no claim was given back.
+func (p *pool) again() {
+	if p == nil {
+		return
+	}
+	p.mu.Lock()
+	p.grant()
+	p.mu.Unlock()
+}
+
+// yielder is the work running that can be stopped and done again, the test groups, in the order it began.
+type yielder struct {
+	mu   sync.Mutex
+	work []*yielding
+}
+
+type yielding struct {
+	stop    func()
+	stopped bool
+}
+
+// enter has a work running, stopped by stop; leave says it has ended, and whether it was stopped.
+func (y *yielder) enter(stop func()) *yielding {
+	w := &yielding{stop: stop}
+	y.mu.Lock()
+	y.work = append(y.work, w)
+	y.mu.Unlock()
+	return w
+}
+
+func (y *yielder) leave(w *yielding) bool {
+	y.mu.Lock()
+	defer y.mu.Unlock()
+	y.work = slices.DeleteFunc(y.work, func(v *yielding) bool { return v == w })
+	return w.stopped
+}
+
+// yield stops the work that began last, the least to do again, and is whether there was one beside another: a work alone is not stopped, since alone is how it would run again.
+func (y *yielder) yield() bool {
+	y.mu.Lock()
+	var last *yielding
+	n := 0
+	for _, w := range y.work {
+		if !w.stopped {
+			last, n = w, n+1
+		}
+	}
+	if n < 2 {
+		y.mu.Unlock()
+		return false
+	}
+	last.stopped = true
+	y.mu.Unlock()
+	last.stop()
+	return true
+}
+
+// yields is the check's, its pool's beside it: what the watch stops, and tells of memory given back.
+var yields = &yielder{}
+
+// yieldTime is how long what was stopped has to give its memory back before the next is.
+const yieldTime = 3 * time.Second
 
 // takeMemory puts this process, and all it will start, in a job of the budget.
 // It returns the budget, 0 where the system has none to give.
@@ -119,7 +202,6 @@ func takeMemory(lowPriority bool) uint64 {
 		fmt.Fprintln(os.Stderr, "check: no memory cap:", err)
 		return l
 	}
-	go watchMemory(l)
 	return l
 }
 
@@ -154,11 +236,14 @@ var heldMost struct {
 	by    string
 }
 
-// watchMemory ends the process, and its job's processes with it, where they hold
-// more than nine tenths of l.
-func watchMemory(l uint64) {
+// watchMemory stops a work that can be done again where the process and its job hold more than nine tenths of l, and ends them all where there is none to stop.
+func watchMemory(l uint64, p *pool, y *yielder) {
 	var most uint64
-	for {
+	var since time.Time // the last work stopped
+	for n := 0; ; n++ {
+		if n%10 == 0 {
+			p.again()
+		}
 		m := jobMemory()
 		if m > most+most/20 {
 			most = m
@@ -167,7 +252,13 @@ func watchMemory(l uint64) {
 			heldMost.bytes, heldMost.by = m, by
 			heldMost.Unlock()
 		}
-		if m > l/10*9 {
+		if m > l/10*9 && y != nil && (time.Since(since) < yieldTime || y.yield()) {
+			if time.Since(since) >= yieldTime {
+				since = time.Now()
+				fmt.Printf("── memory: %.1f GB of %.1f held; the test group that began last is stopped, to run again later\n   %s\n",
+					float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses()))
+			}
+		} else if m > l/10*9 {
 			fmt.Printf("check: it and what it started hold %.1f GB of the %.1f it may use: ended (cmd/check/memory.go)\n   %s\n",
 				float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses()))
 			os.Exit(1)

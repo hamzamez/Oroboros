@@ -11026,3 +11026,13 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/big-popcount.oro go`
 - compiler output changed — `gauntlet/differential/cases/big-popcount.oro java`
 - compiler output changed — `gauntlet/differential/cases/big-popcount.oro windows`
+
+## 2026-12-19 — on 922ac13e, with uncommitted changes
+
+**Reason:** a folded value in an arm is its literal again (yield-2026-12-20): the rule taken out on 2026-12-19 also kept constants from being spelled by parts past Go's int; double-word on Go gives back its two pairs of parentheses, the code built the same
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1504 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+1 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/double-word.oro go`

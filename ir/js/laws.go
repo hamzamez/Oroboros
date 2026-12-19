@@ -61,6 +61,12 @@ func (p *printer) identity(s *ir.Stmt) (ir.V, bool) {
 	return plan.Identity(s, p.constOf, same, func(ir.V) *big.Int { return nil }, false)
 }
 
+// Folded says v is a closed value the printer writes as its literal: to an expression tree it is a constant (plan.Folder).
+func (p *printer) Folded(v ir.V) bool {
+	_, ok := p.folded[p.pl.Res(v)]
+	return ok
+}
+
 // literal is a folded value's text.
 func literal(x *big.Int) string {
 	if x.Sign() < 0 {

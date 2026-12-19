@@ -153,7 +153,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-18.* [docs/assessment-2026-12-18.md](docs/assessment-2026-12-18.md) scored the last plan and set this one. Each
+*Updated 2026-12-19.* [docs/assessment-2026-12-18.md](docs/assessment-2026-12-18.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -165,9 +165,11 @@ built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. The schoolbook product's inner loop as LLVM's own wide product.
-2. The run of the IR with storage through tables a host hands back.
-3. A guard on a product of two unknowns, by the law the random search checks.
+1. A constant past the machine word held in the smallest form that holds it and its uses; a valid guard, refused on windows
+   today, compiles with it.
+2. The schoolbook product's inner loop as two carry chains, the program specialized once, at its entry, on what the machine has.
+3. The run of the IR with storage through tables a host hands back.
+4. A guard on a product of two unknowns, by the law the random search checks.
 
 ## Try it
 

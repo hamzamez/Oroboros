@@ -2607,6 +2607,10 @@
 == lib/sort.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/sort.oro java emitted 49f2e287998a5d88387ce4b7997427ab923ae98e9de99868a4ec163a518accd9
 == lib/sort.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/text.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== lib/text.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== lib/text.oro java emitted 5cd8fed18440bb118092b6e2fe1a5d84a9f7cf3025024d8b49232906fb137356
+== lib/text.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == lib/win/print.oro go refused
    gen: lib/win/print.oro: in `win/print`.print_int, line 55: `llvm/str`.utf8 is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use llvm/str` matched no file on the search path and this target provides no module llvm/str either, so every name from it is unbound. Check the path.

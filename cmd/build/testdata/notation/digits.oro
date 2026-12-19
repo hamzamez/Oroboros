@@ -1,0 +1,29 @@
+use io
+
+// NOTATIONS FOR TestANotationIsComputedWhileCompiling (ADR 0251): a sum folded by staging, a histogram that writes a buffer,
+// run by the IR's interpreter, and one that prints, which no run while compiling may do.
+pub notation sum(w ∈ String) (Int) {
+    b = utf8_encode(w)
+    loop i = 0, s = 0 {
+        i >= len(b) -> s
+        b[i] >= 48 && b[i] <= 57 -> again(i + 1, s + b[i] - 48)
+        else -> again(i + 1, s)
+    }
+}
+
+// how many times each digit occurs: a buffer written while compiling
+pub notation counts(w ∈ String) (Array(Int)) {
+    b = utf8_encode(w)
+    var h := array { 0 : _ ∈ 0..9 }
+    loop i = 0 {
+        i >= len(b) -> h
+        b[i] >= 48 && b[i] <= 57 -> { h[b[i] - 48] := h[b[i] - 48] + 1; again(i + 1) }
+        else -> again(i + 1)
+    }
+}
+
+// a notation that prints: no run while compiling makes an effect
+pub notation shout(w ∈ String) (Int) {
+    ignore(io.print_line(w))
+    1
+}

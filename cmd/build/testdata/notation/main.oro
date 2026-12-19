@@ -1,0 +1,23 @@
+// A NOTATION'S VALUE IS COMPUTED WHILE COMPILING (ADR 0251): sum's by staging, counts' by the IR's interpreter, a table the
+// program reads at a known index (folded) and at one it knows only when it runs.
+use digits
+use io
+use os
+
+total = sum {
+    1 2 3
+    4 {5} 6
+}
+
+h = counts {
+    3 1 4 1 5 9 2 6 5 3 5
+}
+
+export fn main() {
+    k = len(os.Args()) % 10
+    ignore(io.print_int(total))
+    ignore(io.print_int(sum #{ 9 } 9 }#))
+    ignore(io.print_int(h[5]))
+    ignore(io.print_int(h[k]))
+    ignore(io.print_int(len(h)))
+}

@@ -334,6 +334,8 @@ func pathsUse(x Exp, d, i int, unrun func(App, int) bool, inner bool) bool {
 		return any(t.X)
 	case The:
 		return any(t.X)
+	case Notation:
+		return any(t.X)
 	case Round:
 		return any(t.X)
 	case MapLit:

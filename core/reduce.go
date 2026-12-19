@@ -1106,6 +1106,8 @@ var LanguageSignature = map[string]bool{
 	"utf8-valid": true, "utf8-decode": true, "utf8-encode": true,
 	// a range on a term, the discard, and the crash `expect` expands into
 	AscribeName: true, IgnoreName: true, "abandon": true, TypingName: true,
+	// a notation's application, run while compiling (ADR 0251)
+	NotationName: true,
 	// the least and greatest elements of a range, static (ADR 0084's build)
 	"inf": true, "sup": true,
 }
@@ -1714,6 +1716,11 @@ func (e *Env) pureTerm(t *Term, seen map[string]bool) bool {
 		if isCbFn(t) || isSRef(t) {
 			return true // and a slot's reference is a value, its name
 		}
+		// A NOTATION'S APPLICATION IS A VALUE (ADR 0251): it is computed while compiling, by a run that refuses every host call,
+		// so unfolding it repeats no effect
+		if op.Kind == KName && op.Name == NotationName {
+			return true
+		}
 		// A SLOT'S READ AND WRITE are effects in program order (core/slot.go)
 		if op.Kind == KName && (op.Name == SGetName || op.Name == SSetName || op.Name == DerefPName || op.Name == SetRefName) {
 			return false
@@ -2127,7 +2134,7 @@ func (e *Env) scope(t *Term, bound map[string]bool, where string) error {
 			openEnd(t.Name) || // of a claim's set, carried to its caller
 			t.Name == RecName || t.Name == RecSetName || t.Name == GetName || t.Name == WithName ||
 			t.Name == SGetName || t.Name == SSetName || t.Name == SAddrName || t.Name == SRefName || t.Name == DerefPName || t.Name == SetRefName ||
-			t.Name == CbFnName || t.Name == QedName || IsFormulaHead(t.Name) {
+			t.Name == CbFnName || t.Name == QedName || IsFormulaHead(t.Name) || t.Name == NotationName {
 			// a callback's state, its slot and a cell parameter's reference
 			// (ADR 0133, core/slot.go); and the logic's four formers (ADR 0145),
 			// which only a claim's condition holds

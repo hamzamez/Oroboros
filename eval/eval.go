@@ -919,6 +919,8 @@ func (e *ev) evalAt(t Exp, en *env) Val {
 		return e.claimed(t, en)
 	case The:
 		return e.the(t, en)
+	case Notation:
+		return e.notation(t, en)
 	case Round:
 		return e.round(t, en)
 	case Segment:

@@ -10731,3 +10731,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - `examples/map/catalan.oro windows` 4093 → 44704 ms; paired 27343 → 27562 ms, 1.01x
 - `gauntlet/differential/cases/fnv64-fold.oro go` 171 → 484 ms; paired 171 → 171 ms, 1.00x
 - `gauntlet/differential/cases/int-decimal.oro windows` 6937 → 39925 ms; paired 24875 → 29828 ms, 1.20x
+
+## 2026-12-19 — on 68681193, with uncommitted changes
+
+**Reason:** ADR 0251, the notation core: lib/text.oro, the identity notation, new on four targets
+
+1188 runs: 846 emitted, 342 refused; 6242 of 6244 integer operations bounded, 1397 of 1522 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `lib/text.oro browser`
+- new source — `lib/text.oro go`
+- new source — `lib/text.oro java`
+- new source — `lib/text.oro windows`

@@ -133,6 +133,7 @@ one character:
 | **tag** | `'` followed directly by an identifier: `'none`, `'other`. |
 | **prime** | `'` directly after an identifier, with no space, and not followed by an identifier character: `x'`. |
 | **symbol** | the operators and punctuation of §1.6. |
+| **block** | after a notation's keyword and its arguments (ADR 0251): `{` and the text to the brace that balances it, or `#ⁿ{` and the text to the first `}` followed by n `#`, any text, no escapes. Where the opening ends its line and the closing begins one, the text is the lines between, less their common indentation. A file's notation keywords are the `pub notation` names of the modules its first `use` lines name; a keyword after `use`, `/`, `as` or `.` is a path or a member. |
 
 **The prime and the tag share `'`** and are told apart by one character before and one after: after an
 identifier a `'` is a prime and may not be followed by an identifier character; anywhere else it begins
@@ -145,7 +146,8 @@ assert use module provides pub export axiom true false`.
 
 **Contextual**, keywords only in the clause positions the grammar gives them, identifiers everywhere
 else: `where ensure invariant pure index variadic throws inout out linear as host expr stmt call stdcall import lib checked
-comma_ok success relevant calls ordered kept ctx`; `mod`, an operator only between two operands (ADR 0082); `record`
+comma_ok success relevant calls ordered kept ctx`; `notation` before a name and an open parenthesis where a declaration begins, a notation's
+definition (ADR 0251); `mod`, an operator only between two operands (ADR 0082); `record`
 before a brace, a record's former, and `with` between a value and a brace, override (ADR 0128); and the
 model's data words (`repr word niche narrow segment structural backend link build artifact data include fact
 underlying read write realize glue triple cpu runtime c pack size len by`, §2.12; `NULL` among a C call's arguments, C's null pointer (ADR 0131); `realize` states which declarations
@@ -400,7 +402,9 @@ expr        ::= literal | name | qualified | tag_expr | prime
               | if_expr | case_expr | loop_expr | try_expr | block
               | prefix expr | expr infix expr
               | quantified                             (in a claim position only)
+              | notation ( "(" arg,* ")" )? block      a notation's application (ADR 0251), computed while compiling
 qualified   ::= ident ( "." member )+                  a module's member, when ident names a module
+notation    ::= ident                                  a keyword of the file: a `pub notation` of a module its `use` lines name
 path        ::= ident ( "." ident )*
 member      ::= ident | quoted | reserved_word
 tag_expr    ::= ( ident "." )? tag ( "(" expr,* ")" )?

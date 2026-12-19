@@ -134,6 +134,8 @@ func walkExp(x Exp, d int, f func(Exp, int) bool) {
 		all(d, t.X)
 	case The:
 		all(d, t.X)
+	case Notation:
+		all(d, t.X)
 	case Round:
 		all(d, t.X)
 	case MapLit:

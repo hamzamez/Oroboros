@@ -122,6 +122,7 @@ claim carries usage as modes (`core/jreadtarget.go`, `emit/hostdef.go`).
 | `b ∈ S = e` | the binder's claim: an obligation, proven or refused, then the core's `(the S e)`, which the IR reads; on a record, one claim per component | [ADR 0069](../decisions/0069-an-observer-at-a-host-parameter.md) |
 | `record { l : e }`, `r.l`, `r with { p : e }`, `zero(T)`, `p.l := e` | `(#rec "l…" e…)`, `(#get "l" r)`, `(#with "l" r e)`, the zero computed from T, the cell's `with`; erased by the lens laws as δ-rules and by currying at each binder | [data.md §4](data.md), [ADR 0128](../decisions/0128-a-record-is-built-whole-and-a-host-struct-is-its-layout.md) |
 | `f(x, ys...)`, `f(out S)` | `(f x (spread ys))`, `(f (out S))`, rewritten by the loader | [variadic.md](variadic.md), [local.md §6](local.md) |
+| `k(a…) { text }`, `k #{ text }#`, a notation's application, k a `pub notation` of a module a first `use` line names | `(#notation first indent (alias.k a… "text"))`, computed while compiling: staged in a region of its own and run whole by the IR's interpreter where staging does not compute it, its value static; refused where it is not computed there (an effect, a value known only at run time) | [j.md §1.3, §2.7](j.md), [ADR 0251](../decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md) |
 
 **A `loop` with no `again` is not a loop.** The name is dropped, and what remains is a β-redex
 ([match.md §5b](match.md), a record).

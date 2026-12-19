@@ -1,0 +1,4 @@
+// a notation's keyword is followed by its block
+use digits
+
+export fn main() (Int) { sum + 1 }

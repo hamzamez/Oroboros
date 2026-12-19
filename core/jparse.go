@@ -6,7 +6,9 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"regexp"
 	"strings"
+	"sync"
 	"unicode"
 )
 
@@ -16,6 +18,8 @@ import (
 // whose D-image is the same (spec/j.md §7); today's reader is deleted (step 5b).
 
 type parser struct {
+	// notations are this file's notation keywords, each with the definition it applies, `peg` ↦ `grammar.peg` (ADR 0251)
+	notations map[string]string
 	// imports memoizes what registerSets reads of the modules this source
 	// uses, across the sources of one load (Imports); nil reads them afresh
 	imports *Imports
@@ -151,12 +155,16 @@ func (p *parser) endOfStatement() {
 // and "" for an entry file; root is the repository, whose lib/ holds the
 // modules imported, to know which of their names are sets.
 func ReadProgram(src, module, dir, root string) ([]Decl, error) {
-	toks, err := lex(src)
+	nots, err := notationsOf(nil, src, dir, root, 0)
+	if err != nil {
+		return nil, err
+	}
+	toks, err := lexWith(src, keywords(nots))
 	if err != nil {
 		return nil, err
 	}
 	p := &parser{toks: toks, sets: map[string]string{"Option": "option"}, folded: map[Expr]*big.Int{},
-		indexed: map[Expr]bool{}}
+		indexed: map[Expr]bool{}, notations: nots}
 	p.registerSets(src, dir, root)
 	p.file = module
 	var decls []Decl
@@ -284,6 +292,8 @@ type importedFile struct {
 	toks     []token
 	lexErr   error
 	variants []string
+	// notations are the names its `pub notation` lines declare (ADR 0251), read from its text, before and apart from its tokens
+	notations []string
 }
 
 // NewImports is an empty memo for one load.
@@ -331,7 +341,10 @@ func (im *Imports) file(path string) *importedFile {
 		if b, err := os.ReadFile(path); err == nil {
 			ImportReads++
 			f.present = true
-			f.toks, f.lexErr = lex(string(b))
+			f.notations = declaredNotations(string(b))
+			// its own notations, from the `use` lines that begin it, so that a library using one is read
+			nots, _ := notationsOf(im, string(b), filepath.Dir(path), im.Root(filepath.Dir(path)), 0)
+			f.toks, f.lexErr = lexWith(string(b), keywords(nots))
 			if f.lexErr == nil {
 				f.variants = importedVariants(f.toks)
 			}
@@ -552,7 +565,9 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			out = append(out, &ModuleDecl{Path: enclosing, At: p.nextAt()})
 		}
 		return out, nil, nil
-	case p.is("fn") && p.peekN(1).text != "(":
+	case (p.is("fn") || p.is("notation") && p.peekN(1).kind == tIdent && p.peekN(2).text == "(") && p.peekN(1).text != "(":
+		// A NOTATION IS A DEFINITION (ADR 0251 item 2) whose last parameter is a block's text; what makes it a keyword is the
+		// line `pub notation NAME` an importer reads, so here it is a definition as `fn`'s
 		p.next()
 		name := p.name()
 		claimAt := p.nextAt()
@@ -2337,6 +2352,9 @@ func (p *parser) primaryUnlined() (Expr, error) {
 		p.next()
 		return p.qualified(t.text)
 	case tIdent:
+		if callee, ok := p.notations[t.text]; ok {
+			return p.notation(callee)
+		}
 		switch t.text {
 		case "true", "false":
 			p.next()
@@ -3513,4 +3531,108 @@ func (p *parser) item() ([]Decl, map[string][]string, error) {
 		fillLines(d, LineOf(d))
 	}
 	return ds, marked, err
+}
+
+// NotationName marks a notation's application in the trees and the core (ADR 0251): (#notation first indent call), the block's
+// first line, the columns removed from each of its lines, and the definition applied to its arguments and its text.
+const NotationName = "#notation"
+
+var declaredNotation = regexp.MustCompile(`(?m)^pub notation ([\p{L}_][\p{L}\p{N}_]*)`)
+
+// declaredNotations are the notations a module's text declares, each by a line `pub notation NAME`, read without its tokens.
+func declaredNotations(src string) []string {
+	var out []string
+	for _, m := range declaredNotation.FindAllStringSubmatch(src, -1) {
+		out = append(out, m[1])
+	}
+	return out
+}
+
+// notationsOf is a file's notation keywords (ADR 0251 item 2): of each module its `use` lines name, before any other line, the
+// notations it declares, each the bare keyword of the definition `alias.name`. Two imports giving one keyword are refused. A module
+// is found exactly, `lib/PATH.oro` under the root or `PATH.oro` beside the file, and read for its `pub notation` lines alone
+// (declaredIn), never lexed: a child module (`use int/text`) is no file, and the reader's other lookups take a file by its base.
+func notationsOf(im *Imports, src, dir, root string, _ int) (map[string]string, error) {
+	out := map[string]string{}
+	for _, l := range strings.Split(src, "\n") {
+		l = strings.TrimSpace(l)
+		if l == "" || strings.HasPrefix(l, "//") {
+			continue
+		}
+		f := strings.Fields(l)
+		if f[0] != "use" || len(f) < 2 {
+			break
+		}
+		path, alias := f[1], f[1][strings.LastIndex(f[1], "/")+1:]
+		if len(f) >= 4 && f[2] == "as" {
+			alias = f[3]
+		}
+		for _, file := range []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.FromSlash(path)+".oro")} {
+			names, ok := declaredIn(file)
+			if !ok {
+				continue
+			}
+			for _, n := range names {
+				if was, two := out[n]; two {
+					return nil, fmt.Errorf("two modules give the notation %s: %s and %s; a file uses one", n, was, alias+"."+n)
+				}
+				out[n] = alias + "." + n
+			}
+			break
+		}
+	}
+	return out, nil
+}
+
+// declaredIn is the notations the file at path declares, and whether it is a file; memoized by its path, size and time of writing.
+func declaredIn(path string) ([]string, bool) {
+	info, err := os.Stat(path)
+	if err != nil || info.IsDir() || !ExactFile(filepath.Dir(path), filepath.Base(path)) {
+		return nil, false
+	}
+	key := fmt.Sprintf("%s\x00%d\x00%d", path, info.Size(), info.ModTime().UnixNano())
+	if v, ok := declaredMemo.Load(key); ok {
+		return v.([]string), true
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, false
+	}
+	names := declaredNotations(string(b))
+	declaredMemo.Store(key, names)
+	return names, true
+}
+
+var declaredMemo sync.Map
+
+// keywords are the notations' names.
+func keywords(nots map[string]string) map[string]bool {
+	if len(nots) == 0 {
+		return nil
+	}
+	out := map[string]bool{}
+	for n := range nots {
+		out[n] = true
+	}
+	return out
+}
+
+// notation reads a notation's application (ADR 0251): its keyword, its arguments if any, and its block, as (#notation first
+// indent (callee args… text)).
+func (p *parser) notation(callee string) (Expr, error) {
+	kw := p.next()
+	var args []Expr
+	if p.is("(") {
+		as, err := p.args()
+		if err != nil {
+			return nil, err
+		}
+		args = as
+	}
+	b := p.next()
+	if b.kind != tBlock {
+		return nil, p.errorf("%s is a notation, followed by its block, `%s { … }`", kw.text, kw.text)
+	}
+	call := &Apply{Fn: &Var{Name: callee}, Args: append(args, &Lit{T: Str(b.text)})}
+	return &Apply{Fn: &Var{Name: NotationName}, Args: []Expr{&Lit{T: Int(int64(b.first))}, &Lit{T: Int(int64(b.indent))}, call}}, nil
 }

@@ -157,6 +157,13 @@ type (
 		Set Exp
 		X   Exp
 	}
+	// Notation is a notation's application (ADR 0251): X the definition applied to its arguments and the block's text, First the
+	// block's first line and Indent the columns removed from each of its lines, for a fault the notation finds in its text
+	Notation struct {
+		jump
+		X             Exp
+		First, Indent int
+	}
 	Round struct {
 		jump
 		Set, Mode string
@@ -462,6 +469,11 @@ func (r *reader) read(t *core.Term) Exp {
 		if len(args) == 2 {
 			x := r.exp(args[1])
 			return The{r.any(x), r.exp(args[0]), x}
+		}
+	case core.NotationName:
+		if len(args) == 3 {
+			x := r.exp(args[2])
+			return Notation{r.any(x), x, int(args[0].Int), int(args[1].Int)}
 		}
 	case core.RoundName:
 		if len(args) >= 3 {

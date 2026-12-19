@@ -1181,6 +1181,10 @@ lib/sort.oro go 8078
 lib/sort.oro browser 11453
 lib/sort.oro java 7953
 lib/sort.oro windows 9921
+lib/text.oro go 390
+lib/text.oro browser 62
+lib/text.oro java 93
+lib/text.oro windows 187
 lib/win/print.oro go 156
 lib/win/print.oro browser 78
 lib/win/print.oro java 31

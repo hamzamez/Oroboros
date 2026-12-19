@@ -25,6 +25,8 @@ const (
 	tTag
 	tPrime
 	tSym
+	// tBlock is a notation's block (ADR 0251): its text, the line its text begins on (first) and the columns removed (indent)
+	tBlock
 )
 
 type token struct {
@@ -33,6 +35,8 @@ type token struct {
 	pos  int
 	line int
 	nl   bool // a line break precedes it
+	// a block's: the line of its text's first line, and the indentation removed from each line (its column where it is on one line)
+	first, indent int
 }
 
 func (t token) String() string {
@@ -57,7 +61,11 @@ var ascii = map[string]string{`\in`: "∈", `\notin`: "∉", `\cup`: "∪", `\ca
 	// separation logic's points-to (ADR 0084, 0191), TeX's spelling
 	`\mapsto`: "↦"}
 
-func lex(src string) ([]token, error) {
+func lex(src string) ([]token, error) { return lexWith(src, nil) }
+
+// lexWith is lex where the names in notations are a file's notation keywords (ADR 0251): each is followed by its arguments, if
+// any, in parentheses, and then by its block, `{ … }` whose braces balance or `#ⁿ{ … }#ⁿ`, one token of the text it holds.
+func lexWith(src string, notations map[string]bool) ([]token, error) {
 	// UTF-8, NFC and no bidirectional control (core-0 §1.1): two identifiers
 	// that display alike are one identifier.
 	if err := validSource(src); err != nil {
@@ -65,8 +73,19 @@ func lex(src string) ([]token, error) {
 	}
 	var out []token
 	line, nl := 1, true
+	want, depth := "", 0 // a notation's keyword read, and the depth of its arguments' parentheses
 	for i := 0; i < len(src); {
 		r, w := utf8.DecodeRuneInString(src[i:])
+		if want != "" && depth == 0 && (r == '{' || r == '#') {
+			t, end, err := lexBlock(src, i, line)
+			if err != nil {
+				return nil, fmt.Errorf("line %d: %s's block: %v", line, want, err)
+			}
+			line += strings.Count(src[i:end], "\n")
+			out = append(out, t)
+			want, nl, i = "", false, end
+			continue
+		}
 		switch {
 		case r == '\n':
 			line++
@@ -224,10 +243,101 @@ func lex(src string) ([]token, error) {
 			}
 			_ = w
 		}
+		// A NOTATION'S KEYWORD is followed by its arguments, if any, and then its block: anything else is no notation
+		switch {
+		case want != "" && t.kind == tSym && t.text == "(":
+			depth++
+		case want != "" && t.kind == tSym && t.text == ")":
+			depth--
+		case want != "" && depth == 0:
+			return nil, fmt.Errorf("line %d: %s is a notation, followed by its block, `%s { … }`, and here by %s", line, want, want, t)
+		case want == "" && t.kind == tIdent && notations[t.text] && !pathAt(out):
+			want, depth = t.text, 0
+		}
 		out = append(out, t)
+	}
+	if want != "" {
+		return nil, fmt.Errorf("line %d: %s is a notation, followed by its block, and here by the end of the file", line, want)
 	}
 	out = append(out, token{kind: tEOF, pos: len(src), line: line, nl: true})
 	return out, nil
+}
+
+// lexBlock reads a notation's block at src[i] (ADR 0251 item 1 and 4): `{` and the text to the brace that balances it, or n `#`,
+// `{`, and the text to the first `}` followed by n `#`; it answers the block's token and where it ends. Where the opening ends its
+// line and the closing begins one, the text is the lines between, less their common indentation.
+func lexBlock(src string, i, line int) (token, int, error) {
+	n := 0
+	for i+n < len(src) && src[i+n] == '#' {
+		n++
+	}
+	if i+n >= len(src) || src[i+n] != '{' {
+		return token{}, 0, fmt.Errorf("a block is `{ … }` or `#{ … }#`")
+	}
+	start := i + n + 1
+	var end, after int
+	if n == 0 {
+		d := 1
+		for end = start; end < len(src); end++ {
+			if src[end] == '{' {
+				d++
+			} else if src[end] == '}' {
+				if d--; d == 0 {
+					break
+				}
+			}
+		}
+		if end >= len(src) {
+			return token{}, 0, fmt.Errorf("its braces do not balance by the end of the file: a text whose braces do not is written `#{ … }#`")
+		}
+		after = end + 1
+	} else {
+		closer := "}" + strings.Repeat("#", n)
+		k := strings.Index(src[start:], closer)
+		if k < 0 {
+			return token{}, 0, fmt.Errorf("no %s closes it", closer)
+		}
+		end, after = start+k, start+k+len(closer)
+	}
+	raw := src[start:end]
+	t := token{kind: tBlock, pos: i, line: line, first: line}
+	col := start - (strings.LastIndexByte(src[:start], '\n') + 1)
+	head, rest, multi := strings.Cut(raw, "\n")
+	lastNL := strings.LastIndexByte(raw, '\n')
+	if multi && strings.TrimSpace(head) == "" && strings.TrimSpace(raw[lastNL+1:]) == "" {
+		// the lines between the opening and the closing, less their common indentation
+		body := ""
+		if lastNL > len(head) { // more than the opening's and the closing's line break
+			body = strings.TrimSuffix(rest[:len(rest)-len(raw[lastNL:])], "\r")
+		}
+		lines := strings.Split(body, "\n")
+		indent := -1
+		for _, l := range lines {
+			l = strings.TrimSuffix(l, "\r")
+			if strings.TrimSpace(l) == "" {
+				continue
+			}
+			k := len(l) - len(strings.TrimLeft(l, " \t"))
+			if indent < 0 || k < indent {
+				indent = k
+			}
+		}
+		if indent < 0 {
+			indent = 0
+		}
+		for j, l := range lines {
+			l = strings.TrimSuffix(l, "\r")
+			if len(l) >= indent {
+				lines[j] = l[indent:]
+			} else {
+				lines[j] = strings.TrimLeft(l, " \t")
+			}
+		}
+		t.text, t.first, t.indent = strings.Join(lines, "\n"), line+1, indent
+		return t, after, nil
+	}
+	t.text, t.indent = raw, col
+	return t, after, nil
 }
 
 func isWordAt(src string, i int) bool {
@@ -334,3 +444,13 @@ func isHexDigit(c byte) bool {
 
 // PlantHashQuotable reads a quoted name holding a `#`, as before (TestAQuotedNameHasNoHash).
 var PlantHashQuotable bool
+
+// pathAt says the next name is part of a path or a field, not where an expression begins: after `use`, `/`, `as` or `.`, so a module
+// named as a notation is (`use text`) is read as its path.
+func pathAt(out []token) bool {
+	if len(out) == 0 {
+		return false
+	}
+	p := out[len(out)-1]
+	return p.kind == tIdent && (p.text == "use" || p.text == "as") || p.kind == tSym && (p.text == "/" || p.text == ".")
+}

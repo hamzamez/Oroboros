@@ -2304,7 +2304,7 @@ func (p *parser) args() ([]Expr, error) {
 			if err != nil {
 				return nil, err
 			}
-			a = &Apply{Fn: &Var{Name: "out"}, Args: []Expr{p.toSet(s, "")}}
+			a = &Apply{Fn: &Var{Name: outName()}, Args: []Expr{p.toSet(s, "")}}
 		} else {
 			e, err := p.expr()
 			if err != nil {
@@ -3216,7 +3216,7 @@ func (p *parser) outTables(f Expr, args []Expr) (Expr, bool, error) {
 		if !ok || len(ap.Args) != 1 {
 			continue
 		}
-		if v, ok := ap.Fn.(*Var); !ok || v.Name != "out" {
+		if v, ok := ap.Fn.(*Var); !ok || !IsOut(v.Name) {
 			continue
 		}
 		sep, ok := ap.Args[0].(*Apply)

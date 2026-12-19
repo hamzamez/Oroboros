@@ -1,0 +1,83 @@
+// DECODING UNDOES ENCODING, proven: base64 (lib/base64.oro, RFC 4648), of a text of any length and of every alphabet.
+//
+// Three bytes are four digits below 64, p/4, p%4·16 + q/16, q%16·4 + s/64 and s%64, and an alphabet a writes a digit as a byte. Where v undoes a, the letters
+// read back are the digits (`read_back`), four digits are the three bytes they were cut from (`joined`), and a last group of one or two bytes is cut as if
+// followed by zeros. Each is a theorem about tables, proven once of every a and v; `back` puts them together about the library's own two maps, and is run
+// below on the RFC's alphabets. So the program checks nothing: what it prints was known when it was compiled.
+use io
+use base64
+
+set Byte = 0..255
+set Digit = 0..63
+
+// the digits read back from the letters of x's groups, a's inverse undoing a
+fn read_back(x ∈ Array(Byte), y ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure, v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 3 * 4 <= len(y) && (∀ d ∈ 0..63 : v(a(d)) == d) &&
+        (∀ g ∈ 0..len(x) / 3 - 1 : y[4 * g] == a(x[3 * g] / 4) && y[4 * g + 1] == a(x[3 * g] % 4 * 16 + x[3 * g + 1] / 16) &&
+            y[4 * g + 2] == a(x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64) && y[4 * g + 3] == a(x[3 * g + 2] % 64))
+    ensure ∀ g ∈ 0..len(x) / 3 - 1 : v(y[4 * g]) == x[3 * g] / 4 && v(y[4 * g + 1]) == x[3 * g] % 4 * 16 + x[3 * g + 1] / 16 &&
+            v(y[4 * g + 2]) == x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64 && v(y[4 * g + 3]) == x[3 * g + 2] % 64
+{
+    n = len(x) / 3
+    assert ∀ g ∈ 0..n - 1 : v(a(x[3 * g] % 4 * 16 + x[3 * g + 1] / 16)) == x[3 * g] % 4 * 16 + x[3 * g + 1] / 16
+    assert ∀ g ∈ 0..n - 1 : v(a(x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64)) == x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64
+    assert ∀ g ∈ 0..n - 1 : v(y[4 * g]) == x[3 * g] / 4
+    assert ∀ g ∈ 0..n - 1 : v(y[4 * g + 1]) == x[3 * g] % 4 * 16 + x[3 * g + 1] / 16
+    assert ∀ g ∈ 0..n - 1 : v(y[4 * g + 2]) == x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64
+    assert ∀ g ∈ 0..n - 1 : v(y[4 * g + 3]) == x[3 * g + 2] % 64
+    0
+}
+
+// three bytes of the four digits they were cut into
+fn joined(x ∈ Array(Byte), y ∈ Array(Byte), r ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 3 * 4 <= len(y) && len(r) == len(x) &&
+        (∀ g ∈ 0..len(x) / 3 - 1 : v(y[4 * g]) == x[3 * g] / 4 && v(y[4 * g + 1]) == x[3 * g] % 4 * 16 + x[3 * g + 1] / 16 &&
+            v(y[4 * g + 2]) == x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64 && v(y[4 * g + 3]) == x[3 * g + 2] % 64) &&
+        (∀ g ∈ 0..len(x) / 3 - 1 : r[3 * g] == v(y[4 * g]) * 4 + v(y[4 * g + 1]) / 16 &&
+            r[3 * g + 1] == v(y[4 * g + 1]) % 16 * 16 + v(y[4 * g + 2]) / 4 && r[3 * g + 2] == v(y[4 * g + 2]) % 4 * 64 + v(y[4 * g + 3]))
+    ensure ∀ g ∈ 0..len(x) / 3 - 1 : r[3 * g] == x[3 * g] && r[3 * g + 1] == x[3 * g + 1] && r[3 * g + 2] == x[3 * g + 2]
+{
+    assert ∀ g ∈ 0..len(x) / 3 - 1 : r[3 * g] == x[3 * g]
+    assert ∀ g ∈ 0..len(x) / 3 - 1 : r[3 * g + 1] == x[3 * g + 1]
+    assert ∀ g ∈ 0..len(x) / 3 - 1 : r[3 * g + 2] == x[3 * g + 2]
+    0
+}
+
+// THE LAW, of every alphabet a with a left inverse v: decoding the letters of x, the padding left out, is x.
+fn back(x ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure, v ∈ fn(l ∈ Byte) (Digit) pure) (r ∈ Array(Byte))
+    where len(x) <= 2^40 && (∀ d ∈ 0..63 : v(a(d)) == d)
+    ensure len(r) == len(x) && (∀ g ∈ 0..len(x) / 3 - 1 : r[3 * g] == x[3 * g] && r[3 * g + 1] == x[3 * g + 1] && r[3 * g + 2] == x[3 * g + 2]) &&
+        (len(x) - 3 * (len(x) / 3) >= 1 ⇒ r[3 * (len(x) / 3)] == x[3 * (len(x) / 3)]) &&
+        (len(x) - 3 * (len(x) / 3) == 2 ⇒ r[3 * (len(x) / 3) + 1] == x[3 * (len(x) / 3) + 1])
+{
+    y = base64.encode_by(x, a)
+    n = len(x) / 3
+    m = (4 * len(x) + 2) / 3
+    assert m / 4 == n
+    r = base64.decode_by(y, m, v)
+    ignore(read_back(x, y, a, v))
+    ignore(joined(x, y, r, v))
+    assert len(x) - 3 * n == 1 ⇒ r[3 * n] == x[3 * n]
+    assert len(x) - 3 * n == 2 ⇒ r[3 * n] == x[3 * n]
+    assert len(x) - 3 * n == 2 ⇒ r[3 * n + 1] == x[3 * n + 1]
+    r
+}
+
+fn text(t ∈ Array(Byte)) (String) { loop i = 0, s = "" { i >= len(t) -> s; else -> again(i + 1, s ++ string_of(t[i])) } }
+
+export fn main() () {
+    // the RFC's own vectors (§10)
+    f = utf8_encode("foobar")
+    loop n = 0 {
+        n > 6 -> ()
+        else -> {
+            x = alloc(array { f[i] : i ∈ 0..n - 1 })
+            y = base64.encode(x)
+            z = back(x, fn(d) { base64.letter(d, 45, 95) }, fn(l) { base64.digit(l, 45) })
+            ignore(io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\""))
+            again(n + 1)
+        }
+    }
+    bad = alloc(array { 90, 109, 57, 33 })
+    ignore(io.print_line(case base64.decode(bad) { 'some(b) -> text(b); 'none -> "no encoding" }))
+}

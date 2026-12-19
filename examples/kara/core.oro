@@ -42,7 +42,7 @@ fn macrow(out linear, desc, arena, i) {
     loop j = 0 {
         go.`>=`(j, desc[2]) -> ()
         else -> {
-            out[c4(go.`+`(i, j))] := go.`+`(out c4(go.`+`(i, j)),
+            out[c4(go.`+`(i, j))] := go.`+`(out[c4(go.`+`(i, j))],
                 go.`*`(arena[c4(go.`+`(desc[0], i))], arena[c4(go.`+`(desc[1], j))]))
             again(go.`+`(j, 1))
         }

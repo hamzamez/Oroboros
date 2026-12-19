@@ -2927,7 +2927,7 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 			at := x.claimAt[s]
 			x.final = true
 			x.lastHyps = nil
-			if x.prove(at.r, at.at, s.Claim.P, s.Args) > 0 {
+			if x.holds(at.r, at.at, s.Claim.P, s.Args) {
 				x.Stats.Invariant++
 				x.Stats.Open--
 			} else {
@@ -2953,6 +2953,92 @@ func proveWith(tg *emit.Target, f *Func, only *Stmt, asked bool) (*ProveStats, [
 	}
 	return &x.Stats, open
 }
+
+// holds is a claim at its point, or at the exits of what came before it, part by part: a part that does not follow is asked once at each, since the asking is
+// what a refused program pays for. What a refusal says is known is what is known at the claim, not at an exit it was asked at.
+func (x *prover) holds(r *Region, at int, p *Prop, args []V) bool {
+	if p.K == PAnd {
+		for _, q := range p.Subs {
+			if !x.holds(r, at, q, args) {
+				return false
+			}
+		}
+		return true
+	}
+	if x.prove(r, at, p, args) > 0 {
+		return true
+	}
+	hyps := x.lastHyps
+	ok := x.atExits(r, at, p, args, 0)
+	x.lastHyps = hyps
+	return ok
+}
+
+// atExits is a claim about what a choice or a loop ended with, owed at each of its exits of what that exit hands over: the weakest precondition of a
+// choice is the conjunction of its arms' (Dijkstra 1975), and one exit is taken by every run that comes to the claim. What each arm knows of a table it
+// wrote is of every element, and is not carried through the join, whose formula says of a table only how long it is. The claim's other values must be
+// computed before the statement. What lies between the statement and the claim is left out, which only loses what is known. PlantExitsUnasked.
+func (x *prover) atExits(r *Region, at int, p *Prop, args []V, depth int) bool {
+	if PlantExitsUnasked || depth > 3 {
+		return false
+	}
+	var s *Stmt // the last choice or loop before the point that made one of the claim's values
+	for i := at - 1; i >= 0 && s == nil; i-- {
+		if t := &r.Stmts[i]; t.Op == OIf || t.Op == OLoop {
+			for _, v := range args {
+				if slices.Contains(t.Res, x.rep(v)) {
+					s = t
+				}
+			}
+		}
+	}
+	if s == nil {
+		return false
+	}
+	for _, v := range args {
+		if v = x.rep(v); !slices.Contains(s.Res, v) && !x.computedBefore(v, s.Res[0]) {
+			return false
+		}
+	}
+	term := TYield
+	if s.Op == OLoop {
+		term = TBreak
+	}
+	all, asked := true, 0
+	var exit func(r *Region)
+	exit = func(r *Region) {
+		if r.T == TBranch {
+			exit(r.Then)
+			exit(r.Else)
+			return
+		}
+		if r.T != term || !all {
+			return
+		}
+		there := make([]V, len(args))
+		for j, v := range args {
+			there[j] = v
+			if k := slices.Index(s.Res, x.rep(v)); k >= 0 {
+				there[j] = r.Args[k]
+			}
+		}
+		if PlantOneExitAsked && asked > 0 {
+			return
+		}
+		asked++
+		all = x.prove(r, len(r.Stmts), p, there) > 0 || x.atExits(r, len(r.Stmts), p, there, depth+1)
+	}
+	for _, sub := range s.Sub {
+		exit(sub)
+	}
+	return all && asked > 0
+}
+
+// PlantOneExitAsked asks the first exit alone: a claim its other arm breaks is accepted (TestAClaimIsOwedAtEachExit).
+var PlantOneExitAsked bool
+
+// PlantExitsUnasked asks a claim after a choice or a loop at its point alone, as before (TestAClaimIsOwedAtEachExit).
+var PlantExitsUnasked bool
 
 // WHAT A FUNCTION SAYS OF ITS RESULT IS SO WHERE IT HAS ONE (Hoare's partial correctness). A program is past a call only if the call ended, so a promise proven of every
 // end is a fact there. Two things are believed and never run: the calls of a claim proven at its elements (eval/element.go), and a lemma. Of a function with no end

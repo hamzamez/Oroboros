@@ -36,9 +36,25 @@ const (
 	// the host's order as a reference to a fresh copy (ADR 0143, Theorem T₁;
 	// ADR 0048's form, the λ the writer).
 	StoreRefName = "#store-ref"
-	// OutName is the sugar, recognized only at a cell parameter.
-	OutName = "out"
+	// OutName is the sugar's, `out T` as an argument, recognized only at a cell parameter, and out of a program's reach as the others are: named
+	// `out`, it was also what a program's `out(b)` is read as, and a definition `fn out(b) { … }` was passed by, each call of it doing nothing and nothing
+	// said (base64-2026-12-19).
+	OutName = "#out"
 )
+
+// PlantOutIsAWord reads `out T` as an application of the name `out` (TestAProgramsOutIsItsOwn).
+var PlantOutIsAWord bool
+
+// outName is the reader's: the sugar's name.
+func outName() string {
+	if PlantOutIsAWord {
+		return "out"
+	}
+	return OutName
+}
+
+// IsOut reports the sugar's name.
+func IsOut(n string) bool { return n == outName() }
 
 // CellDecl is what a declaration says about its cell parameters: their
 // indices, the index its variadic list of cells starts at (-1 when none), and

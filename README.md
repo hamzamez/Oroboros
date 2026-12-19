@@ -171,7 +171,7 @@ On Windows the inner loops over integers of any size use the machine's two carry
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. Two programs on Go's packages: `base64`, with its law that decoding undoes encoding, and the columns of a CSV.
+1. The next program on Go's packages, the columns of a CSV (`base64` is built, with the law that decoding undoes encoding proven).
 2. Notations: a fault in a block names its line, and a grammar compiles faster.
 3. Three of the book's findings.
 4. Catalan's numbers at middle sizes on Windows, 1.17 times Go by hand today.

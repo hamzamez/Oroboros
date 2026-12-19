@@ -500,10 +500,9 @@ func (r *reader) read(t *core.Term) Exp {
 		if len(args) == 1 {
 			return Spread{r.at(false), r.exp(args[0])}
 		}
-	case core.OutName:
-		if len(args) == 1 {
-			return Out{r.at(false), setText(args[0])}
-		}
+	}
+	if core.IsOut(h) && len(args) == 1 {
+		return Out{r.at(false), setText(args[0])}
 	}
 	f := r.exp(t.Kids[0])
 	xs, j := r.all(args)

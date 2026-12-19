@@ -91,25 +91,6 @@ func TestASortOwesAnOrderOfItsElements(t *testing.T) {
 		{"a word out of order", words("99", "if u == 7 { 1 } else { "+w+" }"), "sort.by requires"},
 		{"a word that is not", words("100", w), "does not follow"},
 	})
-	const undecided = "" // any refusal: the program is correct
-	refused := func(p *bool, what, src string) {
-		t.Helper()
-		if !planted.Due(t) {
-			return
-		}
-		*p = true
-		defer func() { *p = false }()
-		if err := logicGen(t, src); err == nil {
-			t.Errorf("%s: accepted, so the rule is needed by nothing here%s", what, undecided)
-		}
-	}
-	refused(&eval.PlantBodyProvenEachCall, "with the body's claims owed at each call", words("99", w))
-	refused(&eval.PlantElementsUnstated, "with a table's own elements not said to be", words("99", w))
-	// each of the prover's three, without which the body is not proven of every order
-	refused(&ir.PlantNoLazy, "with every fact asked at once", words("99", w))
-	refused(&ir.PlantPlacesFew, "with the applications and the places there are cut short", words("99", w))
-	refused(&presburger.PlantLazyShallow, "with a search of few choices", words("99", w))
-
 	// THE FUNCTION A CALL GIVES IS THE CALL'S TO ANSWER FOR: applied off the elements it is refused, and believed with the body it reads past a table
 	off := cmpSrc + "fn g(t ∈ Array(0..9), c ∈ order.Preorder(elems(t))) (r ∈ Int) ensure 0 <= len(t) { c(5000, 5000) }\n" +
 		"export fn f(s ∈ Array(0..9), t ∈ Array(0..9)) (Int) where len(s) == 10 { g(t, fn(u, v) { s[u] - s[v] }) }"
@@ -120,6 +101,43 @@ func TestASortOwesAnOrderOfItsElements(t *testing.T) {
 		logicPlanted(t, &eval.PlantElemsDomainUnowed, "and believed with the body", off, "")
 		eval.PlantArgumentBelieved = false
 	}
+}
+
+// sortedWords is a sort of words by a comparator with a loop, whose order is proven once of every order: what each part of that proof is needed by.
+func sortedWords() string {
+	return sortSrc + cmpSrc + wordSrc + wordHead + "{ sort.by(array { k : k ∈ 0..99 }, fn(u, v) { wcmp(src, sp, u, v) })[0] }"
+}
+
+// sortNeeds is a part of the proof taken out: the program, correct, is refused without it. Each is a compile of the whole proof, a minute of it, and so a test
+// of its own, which the check runs beside the others.
+func sortNeeds(t *testing.T, p *bool, what string) {
+	t.Helper()
+	if !planted.Due(t) {
+		return
+	}
+	*p = true
+	defer func() { *p = false }()
+	if err := logicGen(t, sortedWords()); err == nil {
+		t.Errorf("%s: accepted, so the rule is needed by nothing here", what)
+	}
+}
+
+func TestASortsBodyIsProvenOnce(t *testing.T) {
+	sortNeeds(t, &eval.PlantBodyProvenEachCall, "with the body's claims owed at each call")
+}
+func TestASortsProofReadsItsElements(t *testing.T) {
+	sortNeeds(t, &eval.PlantElementsUnstated, "with a table's own elements not said to be")
+}
+
+// each of the prover's three, without which the body is not proven of every order
+func TestASortsProofIsLazy(t *testing.T) {
+	sortNeeds(t, &ir.PlantNoLazy, "with every fact asked at once")
+}
+func TestASortsProofHasItsPlaces(t *testing.T) {
+	sortNeeds(t, &ir.PlantPlacesFew, "with the applications and the places there are cut short")
+}
+func TestASortsProofSearchesDeep(t *testing.T) {
+	sortNeeds(t, &presburger.PlantLazyShallow, "with a search of few choices")
 }
 
 // A LAW IS NOT ITS OWN PROOF (ir/rank.go, laws): a body proven once, of every function it may be given, promised that the function is an order. Nothing says so but the promise, which licensed the rank it was proven by, and a call with one that is always 7 was accepted (laws-2026-12-14).
@@ -193,7 +211,11 @@ fn pick(t ∈ Array(Int), c ∈ order.Preorder(elems(t))) (r ∈ Array(Int)) whe
 export fn main() (Int) { r = pick(array { 503, 87, 512, 61 }, fn(u, v) { u - v }); assert r[0] <= 503; 1 }
 `
 	logicAsk(t, []logicCase{{"a literal, its elements unnamed", pick, ""}})
-	logicPlanted(t, &eval.PlantPromiseWhole, "with a promise given whole or not at all", pick, "does not follow")
+	if planted.Due(t) { // asked at each exit the claim needs no promise
+		ir.PlantExitsUnasked = true
+		logicPlanted(t, &eval.PlantPromiseWhole, "with a promise given whole or not at all", pick, "does not follow")
+		ir.PlantExitsUnasked = false
+	}
 	// AN ELEMENT OF A LITERAL IS ONE OF ITS VALUES, one variable and n conditions on it: read by its index it is a choice of n, and an order's law of three n³
 	of := func(bad string) string {
 		return sortSrc + "export fn main() (Int) { sort.by(array { 3, 9, 27, 81, 243, 729, 187, 561, 683, 49 }, fn(x, y) { if x == " + bad + " { 1 } else { x % 10 - y % 10 } })[0] }"

@@ -194,6 +194,9 @@ What a declaration is lent reaches the core as two marks of the loader's, `cells
 Where the program chooses what a host writes, a Go function's `...any`, `out T` is a fresh cell of T holding its zero, for the one call,
 whose value is then the cells' values followed by the call's own:
 
+`out` is the language's only before a set, where an argument stands, and the reader gives it a name no program can write, `#out`: `out(b)` is a call of
+what the program itself named `out` (base64-2026-12-19).
+
 ```oro
 use go/fmt
 use go

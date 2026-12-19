@@ -294,6 +294,25 @@
    note: gen-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/case/calendar.oro windows emitted 774f64d49d5d98d3414f00ba51190425d11fd863861cee7eb50c008e7339a119
    note: gen-main: 24 of 24 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/codec/b64.oro go emitted c544186ac72cc67a3ba42b37eb3e4c169f80f539e47a912d912b62de1b6cbca0
+   note: gen-main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/codec/b64.oro browser refused
+   gen: examples/codec/b64.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/b64.oro java refused
+   gen: examples/codec/b64.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/b64.oro windows refused
+   gen: examples/codec/b64.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/base64law.oro go emitted 3f51d3b1de7a402606b6c2998ea21f22d396fa5e4df3a6bf821a9b63281cb3f3
+   note: gen-main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/codec/base64law.oro browser emitted a672f8478da4f803d2b3b3aa6b91585862c9f17e0e4e13a2e0394a6b4bf4e340
+   note: gen-main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/codec/base64law.oro java emitted 28936994092286edea4942d5d9585267263c425806de2528d02f57d5dd2da14c
+   note: gen-main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
+== examples/codec/base64law.oro windows emitted 85ba5ba38e34edf23f898730cee7a35c9b5035003efc3eab08a92debd620fd6c
+   note: gen-main: 106 of 106 integer operations bounded; 9 of 9 loop(s) proven terminating
 == examples/dot.oro go refused
    gen: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
@@ -2427,6 +2446,10 @@
 == gauntlet/differential/cases/word-wide.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/word-wide.oro java emitted 31ef65acaf74f666771af54aa8dbd8468fe35f64c0458c1d9200c5ca9ac95c57
 == gauntlet/differential/cases/word-wide.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/base64.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== lib/base64.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== lib/base64.oro java emitted f40172d3743f3206ce1ec41cf5621a285841e8b0dc1c0522b62376b77a8591c1
+== lib/base64.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == lib/bytes.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/bytes.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/bytes.oro java emitted 2beb2aced2345d8c0617835b0780f247562972b67814ebd2bfe23dfcc8a7d36e

@@ -93,6 +93,14 @@ examples/case/calendar.oro go 281
 examples/case/calendar.oro browser 203
 examples/case/calendar.oro java 218
 examples/case/calendar.oro windows 984
+examples/codec/b64.oro go 421
+examples/codec/b64.oro browser 109
+examples/codec/b64.oro java 78
+examples/codec/b64.oro windows 125
+examples/codec/base64law.oro go 34828
+examples/codec/base64law.oro browser 35187
+examples/codec/base64law.oro java 34625
+examples/codec/base64law.oro windows 71046
 examples/dot.oro go 234
 examples/dot.oro browser 62
 examples/dot.oro java 109
@@ -1089,6 +1097,10 @@ gauntlet/differential/cases/word-wide.oro go 171
 gauntlet/differential/cases/word-wide.oro browser 140
 gauntlet/differential/cases/word-wide.oro java 46
 gauntlet/differential/cases/word-wide.oro windows 125
+lib/base64.oro go 28437
+lib/base64.oro browser 27671
+lib/base64.oro java 28171
+lib/base64.oro windows 28890
 lib/bytes.oro go 265
 lib/bytes.oro browser 78
 lib/bytes.oro java 46

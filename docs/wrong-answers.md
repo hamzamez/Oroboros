@@ -156,6 +156,9 @@ integers' library were proven from.
   same table given by its values 1, since 2026-12-01; found by asking what a memo rests on before widening it.
 - **an export stopped on a correct answer** fixed ([tablecopy](../gauntlet/results/tablecopy-2026-12-19.md)): on windows `export fn calc(n ∈ 0..6) (0..2^200)` with an intermediate of −10^30 crashed at n = 6, "the declared range is too small"; since ADR 0152 (2026-11-21) or before. Found by
   running the corpus's own IR: the differential calls it with a number written out, and the program folds.
+- **a claim proven by another function's purity** fixed ([base64](../gauntlet/results/base64-2026-12-19.md)), a false claim shipped: a definition proven inside another's proof, its function not of integers, read the other's
+  symbol, and a program promising 4 printed 1004; since ADR 0178 or 0231 (December 2026). Found by a name two definitions shared.
+- **a program's `out` read as the language's** fixed ([base64](../gauntlet/results/base64-2026-12-19.md)): `fn out(b) { … }` was never called, its effects not done and nothing said, since `out T` was built (ADR 0048). Found by a test that printed nothing.
 - **a literal past 2^63 its 64 bits read signed** in a value of two words, on windows, for an hour of 2026-12-19 and in no commit ([constrow](../gauntlet/results/constrow-2026-12-19.md)): every step of the check that runs a program passed, none running the examples; they are compared now.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](../gauntlet/results/lent-2026-12-01.md)).

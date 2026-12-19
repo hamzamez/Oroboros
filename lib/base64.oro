@@ -1,0 +1,160 @@
+// base64: bytes as letters, six bits a letter (RFC 4648 §4 and §5), and back.
+//
+//   use base64
+//   y = base64.encode(x)                                          // bytes to letters, padded with `=`
+//   case base64.decode(y) { 'some(b) -> …; 'none -> … }           // and back, where y is an encoding
+//
+// THE ALGEBRA. A word of bytes cut in threes is a word of digits below 64 cut in fours, 24 = 3·8 = 4·6, and an alphabet is an
+// injection a of the digits into the bytes. So the encoding is one map of groups, and the decoding its left inverse wherever v is a's:
+//
+//   (∀ d ∈ 0..63 : v(a(d)) == d) ⇒ decode_by(v) ∘ encode_by(a) = id
+//
+// proven of every alphabet, once, in examples/codec/base64law.oro, and the two of the RFC are its instances. A last group of one or two bytes is cut as if
+// followed by zeros, its letters past the bytes' bits `=`.
+set Byte = 0..255
+set Digit = 0..63
+
+// --- the maps of groups, for any alphabet -----------------------------------------------------------------------------------------------
+
+pub fn encode_by(x ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure) (r ∈ Array(Byte))
+    where len(x) <= 2^40
+    ensure len(r) == (len(x) + 2) / 3 * 4 &&
+        (∀ g ∈ 0..len(x) / 3 - 1 : r[4 * g] == a(x[3 * g] / 4) && r[4 * g + 1] == a(x[3 * g] % 4 * 16 + x[3 * g + 1] / 16) &&
+            r[4 * g + 2] == a(x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64) && r[4 * g + 3] == a(x[3 * g + 2] % 64)) &&
+        (len(x) - 3 * (len(x) / 3) >= 1 ⇒ r[4 * (len(x) / 3)] == a(x[3 * (len(x) / 3)] / 4)) &&
+        (len(x) - 3 * (len(x) / 3) == 1 ⇒ r[4 * (len(x) / 3) + 1] == a(x[3 * (len(x) / 3)] % 4 * 16)) &&
+        (len(x) - 3 * (len(x) / 3) == 2 ⇒ r[4 * (len(x) / 3) + 1] == a(x[3 * (len(x) / 3)] % 4 * 16 + x[3 * (len(x) / 3) + 1] / 16)) &&
+        (len(x) - 3 * (len(x) / 3) == 2 ⇒ r[4 * (len(x) / 3) + 2] == a(x[3 * (len(x) / 3) + 1] % 16 * 4))
+{
+    n = len(x) / 3
+    var b := array { 61 : _ ∈ 0..(len(x) + 2) / 3 * 4 - 1 }
+    loop h = 0
+        invariant 0 <= h && h <= n && len(b) == (len(x) + 2) / 3 * 4 &&
+            (∀ g ∈ 0..h - 1 : b[4 * g] == a(x[3 * g] / 4) && b[4 * g + 1] == a(x[3 * g] % 4 * 16 + x[3 * g + 1] / 16) &&
+                b[4 * g + 2] == a(x[3 * g + 1] % 16 * 4 + x[3 * g + 2] / 64) && b[4 * g + 3] == a(x[3 * g + 2] % 64))
+    {
+        h >= n -> {
+            case len(x) - 3 * n {
+                0 -> b
+                1 -> {
+                    c1 ∈ Byte = a(x[3 * n] / 4)
+                    c2 ∈ Byte = a(x[3 * n] % 4 * 16)
+                    b[4 * n] := c1
+                    b[4 * n + 1] := c2
+                    b
+                }
+                _ -> {
+                    c1 ∈ Byte = a(x[3 * n] / 4)
+                    c2 ∈ Byte = a(x[3 * n] % 4 * 16 + x[3 * n + 1] / 16)
+                    c3 ∈ Byte = a(x[3 * n + 1] % 16 * 4)
+                    b[4 * n] := c1
+                    b[4 * n + 1] := c2
+                    b[4 * n + 2] := c3
+                    assert b[4 * n] == c1 && b[4 * n + 1] == c2
+                    b
+                }
+            }
+        }
+        else -> {
+            p = x[3 * h]
+            q = x[3 * h + 1]
+            s = x[3 * h + 2]
+            c1 ∈ Byte = a(p / 4)
+            c2 ∈ Byte = a(p % 4 * 16 + q / 16)
+            c3 ∈ Byte = a(q % 16 * 4 + s / 64)
+            c4 ∈ Byte = a(s % 64)
+            b[4 * h] := c1
+            b[4 * h + 1] := c2
+            b[4 * h + 2] := c3
+            b[4 * h + 3] := c4
+            again(h + 1)
+        }
+    }
+}
+
+// the first m letters of y, the padding left out, to the bytes whose digits they are
+pub fn decode_by(y ∈ Array(Byte), m ∈ Nat, v ∈ fn(l ∈ Byte) (Digit) pure) (r ∈ Array(Byte))
+    where len(y) <= 2^41 && m <= len(y)
+    ensure len(r) == m * 3 / 4 &&
+        (∀ g ∈ 0..m / 4 - 1 : r[3 * g] == v(y[4 * g]) * 4 + v(y[4 * g + 1]) / 16 &&
+            r[3 * g + 1] == v(y[4 * g + 1]) % 16 * 16 + v(y[4 * g + 2]) / 4 && r[3 * g + 2] == v(y[4 * g + 2]) % 4 * 64 + v(y[4 * g + 3])) &&
+        (m - 4 * (m / 4) >= 2 ⇒ r[3 * (m / 4)] == v(y[4 * (m / 4)]) * 4 + v(y[4 * (m / 4) + 1]) / 16) &&
+        (m - 4 * (m / 4) == 3 ⇒ r[3 * (m / 4) + 1] == v(y[4 * (m / 4) + 1]) % 16 * 16 + v(y[4 * (m / 4) + 2]) / 4)
+{
+    n = m / 4
+    var b := array { 0 : _ ∈ 0..m * 3 / 4 - 1 }
+    loop h = 0
+        invariant 0 <= h && h <= n && len(b) == m * 3 / 4 &&
+            (∀ g ∈ 0..h - 1 : b[3 * g] == v(y[4 * g]) * 4 + v(y[4 * g + 1]) / 16 &&
+                b[3 * g + 1] == v(y[4 * g + 1]) % 16 * 16 + v(y[4 * g + 2]) / 4 && b[3 * g + 2] == v(y[4 * g + 2]) % 4 * 64 + v(y[4 * g + 3]))
+    {
+        h >= n -> {
+            if m - 4 * n >= 2 {
+                p ∈ Digit = v(y[4 * n])
+                q ∈ Digit = v(y[4 * n + 1])
+                b[3 * n] := p * 4 + q / 16
+                if m - 4 * n >= 3 {
+                    s ∈ Digit = v(y[4 * n + 2])
+                    b[3 * n + 1] := q % 16 * 16 + s / 4
+                }
+            }
+            b
+        }
+        else -> {
+            p ∈ Digit = v(y[4 * h])
+            q ∈ Digit = v(y[4 * h + 1])
+            s ∈ Digit = v(y[4 * h + 2])
+            t ∈ Digit = v(y[4 * h + 3])
+            b[3 * h] := p * 4 + q / 16
+            b[3 * h + 1] := q % 16 * 16 + s / 4
+            b[3 * h + 2] := s % 4 * 64 + t
+            again(h + 1)
+        }
+    }
+}
+
+// --- the RFC's two alphabets, the last two letters apart ---------------------------------------------------------------
+
+pub fn letter(d ∈ Digit, plus ∈ Byte, slash ∈ Byte) (Byte) {
+    case { d < 26 -> 65 + d; d < 52 -> 71 + d; d < 62 -> d - 4; d == 62 -> plus; else -> slash }
+}
+// its inverse on the letters, and 63 of any other byte
+pub fn digit(l ∈ Byte, plus ∈ Byte) (Digit) {
+    case {
+        l >= 97 && l <= 122 -> l - 71
+        l >= 65 && l <= 90 -> l - 65
+        l >= 48 && l <= 57 -> l + 4
+        l == plus -> 62
+        else -> 63
+    }
+}
+
+// the two as tables, constant data: a letter is one read, and so is a digit, 64 where the byte is no letter
+fn written(plus ∈ Byte, slash ∈ Byte) { alloc(array { letter(d, plus, slash) : d ∈ 0..63 }) }
+fn read(plus ∈ Byte, slash ∈ Byte) { alloc(array { if digit(l, plus) == 63 && l != slash { 64 } else { digit(l, plus) } : l ∈ 0..255 }) }
+
+pub fn encode(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(43, 47); encode_by(x, fn(d) { t[d] }) }
+pub fn encode_url(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(45, 95); encode_by(x, fn(d) { t[d] }) }
+
+// how many of y's bytes are letters before its padding, or -1 where y is no encoding by the alphabet t reads
+fn letters(y ∈ Array(Byte), t ∈ Array(0..64)) (r ∈ Int) where len(t) == 256 ensure -1 <= r && r <= len(y) {
+    n = len(y)
+    pads = if n >= 4 && y[n - 1] == 61 { if y[n - 2] == 61 { 2 } else { 1 } } else { 0 }
+    if n % 4 != 0 { -1 } else {
+        loop i = 0 {
+            i >= n - pads -> i
+            t[y[i]] == 64 -> -1
+            else -> again(i + 1)
+        }
+    }
+}
+
+fn decoded(y, plus, slash) {
+    t = read(plus, slash)
+    m = letters(y, t)
+    if m < 0 { 'none } else { 'some(decode_by(y, m, fn(l) { t[l] % 64 })) }
+}
+
+// y's bytes, where y is whole groups of letters, the last padded; no line ends are passed over, and the unused bits of a last letter are not read
+pub fn decode(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^41 { decoded(y, 43, 47) }
+pub fn decode_url(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^41 { decoded(y, 45, 95) }

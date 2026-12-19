@@ -39,7 +39,7 @@ tested by `core/comment_test.go` and the J reader's tests.
 
 | status | count |
 |---|---:|
-| `specified` — a spec states it | 183 |
+| `specified` — a spec states it | 184 |
 | `recorded` — only research, a result document or code comments | 24 |
 | `reserved` — refused, and specified as owed | 1 |
 | `refused` — an old spelling, refused naming the new one | 11 |
@@ -169,6 +169,7 @@ A target may not declare one, and declaring one is an **error**.
 | `alloc`, `set` | specified — `set`, a store into a live buffer, J's `b[i] := v` | [tables.md](tables.md), [ADR 0018](../decisions/0018-immutable-values-linear-buffers.md) |
 | `local` | specified — a scope of local state, J's `var x := e` in a block: a binder initialized by a table is a buffer; by anything else, a cell, written in program order and translated into loop variables at load, so nothing below the loader sees one | [local.md](local.md), [ADR 0047](../decisions/0047-local-state-is-a-scope-and-a-cell-is-a-loop-variable.md) |
 | `out` | specified — `(out τ)`, J's `out T` as an argument, at a cell parameter: a cell for that one call, holding τ's zero; the call's value is the cells' values, then the declared result's components. Anywhere else an ordinary application | [local.md](local.md) §6 |
+| `#out` | specified — what the reader makes of J's `out T`, a name no program can write, so a program's own `out` is its own ([base64](../../gauntlet/results/base64-2026-12-19.md)) | [local.md](local.md) §6 |
 | `#ref`, `#fresh`, `#deref` | specified — the cell translation's own: a reference to a fresh copy of a value, one to a type's zero, and the value a reference holds; impure, injected into every target, and out of a program's reach | [local.md](local.md) §5, [ADR 0048](../decisions/0048-a-host-writes-a-cell-through-a-reference.md) |
 | `#store-ref` | specified — a write through a reference, `(#store-ref r v)`, its value the unit: a cell a λ the host applies during a call writes, threaded in the host's order (ADR 0143, Theorem T₁); impure, and out of a program's reach | [ADR 0143](../decisions/0143-a-callback-during-the-call-is-a-region-and-its-markers-are-the-hosts-promises.md) |
 | `build` | specified — the scoped buffer's core form `(build n (fn (b) …))`, made from J's `var`; also a target file's `build "cmd"` and a retired structural kind | [tables.md](tables.md), [build.md](build.md) |

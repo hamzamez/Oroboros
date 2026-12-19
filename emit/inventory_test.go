@@ -228,6 +228,7 @@ func codeWords(t *testing.T) map[string]bool {
 	w[core.LocalName] = true
 	// The cell translation's sugar, recognized at a cell parameter (local.md §6).
 	w[core.OutName] = true
+	w["out"] = true // and its spelling in J, read as it only before a set
 	// The boolean literals are tokens the reader recognises before any form is
 	// built, so no comparison of the shapes above sees them; they are admitted
 	// here only after the reader is asked and says they are literals.

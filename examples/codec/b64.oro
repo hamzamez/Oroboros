@@ -1,0 +1,44 @@
+// b64: STANDARD INPUT AS BASE64, AND BACK, as the tool `base64 -w0` writes it.
+//
+//   b64 < FILE          the bytes as letters (RFC 4648 §4), and a newline
+//   b64 -d < LETTERS    the letters as bytes; newlines among them are passed over
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/base64 (targets/go). The encoding E is a homomorphism on words of whole groups, three bytes to four letters, so
+// it streams: an encoder is a writer that holds at most two bytes until their group is full, and `Close` writes the last. The decoding D is its left
+// inverse, and a reader of a reader. So each direction is one io.Copy, in constant space whatever the length. What is no encoding is said on standard
+// error, with Go's reason, what came before it already written, and the status is 1.
+//
+// The same pair written in the language, with its law proven, is lib/base64.oro.
+use go
+use go/os as gos
+use go/io
+use go/io/WriteCloser
+use go/encoding/base64
+use go/fmt
+use result
+
+// 0 where there is no failure; a failure is said, and is 1
+fn said(r) {
+    case r {
+        result.'ok(u) -> 0
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "b64:", e)); 1 }
+    }
+}
+
+fn encode() {
+    w = base64.NewEncoder(base64.StdEncoding(), gos.Stdout())
+    (n, r) = io.Copy(w, gos.Stdin())
+    bad = said(r) + said(WriteCloser.Close(w))
+    ignore(fmt.Println())
+    if bad > 0 { 1 } else { 0 }
+}
+
+fn decode() {
+    (n, r) = io.Copy(gos.Stdout(), base64.NewDecoder(base64.StdEncoding(), gos.Stdin()))
+    said(r)
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) > 1 && go.`==`(av[1], "-d") { decode() } else { encode() })
+}

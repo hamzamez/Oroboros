@@ -5,6 +5,9 @@ import (
 	"math/big"
 	"strings"
 	"testing"
+
+	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // A CONSTANT IS THE LITERAL OF THE LEAST ROW THAT HOLDS IT AND ITS USES (ADR 0252). Each function compares, adds or joins a value of
@@ -94,6 +97,43 @@ func TestAConstantOfTwoWordsAnswers(t *testing.T) {
 		got, err := runOnMayFail(t, src, target)
 		if err != nil || got != want {
 			t.Errorf("%s: want the integers' answers; %v\n got %s\nwant %s", target, err, got, want)
+		}
+	}
+}
+
+// A GUARD'S FACT BOUNDS A DIVISION OF TWO WORDS (ir/expanddouble.go, quotient). n is held in two words for what it may be, and n / 3 stands where a guard
+// has put n in [2³¹ + 1, 2³¹ + 2]: the choice read that, and the division's bounds n's own, so the function was chosen for two words and refused. A random
+// guard's, seed 866618106, since ADR 0252. The second arm divides what is negative there.
+func TestAGuardsFactBoundsADivision(t *testing.T) {
+	const src = "use io\n\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
+		"fn f(n ∈ Int) (Int) { if n > 2147483640 { n / 3 } else { if n > -2147483640 { n / 7 } else { if n % 5 < 0 { -1 } else { 1 } } } }\n" +
+		"export fn main() {\n    t = array { 0, 1, 2, 3, 2 }\n    loop k = 0 {\n        k > 3 -> ()\n" +
+		"        else -> { io.print_int(f(mk(t[k], case { k == 2 -> -2^90; k == 3 -> 2147483647; k == 1 -> -700; else -> 14 }))); again(k + 1) }\n    }\n}\n"
+	const want = "2 -100 -1 715827882"
+	for _, tg := range []string{"go", "js", "java", "windows"} {
+		if got, err := runOn(t, src, tg); err != nil || got != want {
+			t.Errorf("%s: want %s, got %q, %v", tg, want, got, err)
+		}
+	}
+	// and a quotient the prover puts in a word, its dividend's box giving a high digit past the divisor
+	const fits = "use io\n\nfn mk(q ∈ 0..3, a ∈ Int) (Int) { loop i = 0, x = a { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }\n" +
+		"fn f(n ∈ Int, m ∈ Int) (Int) { if m >= -2^63 - 1 { (m * n - (n + m)) / 3 } else { 0 } }\n" +
+		"export fn main() {\n    t = array { 0, 1, 2, 3 }\n    loop k = 0 {\n        k > 3 -> ()\n" +
+		"        else -> {\n            n = case { k == 2 -> 8; else -> 0 }\n            m = case { k == 3 -> 2^64 - 1; k == 1 -> -1; else -> 5 }\n" +
+		"            io.print_int(f(mk(t[k], n), mk(t[k], m)))\n            again(k + 1)\n        }\n    }\n}\n"
+	for _, tg := range []string{"go", "js", "windows"} {
+		if got, err := runOn(t, fits, tg); err != nil || got != "-1 0 9 -6148914691236517205" {
+			t.Errorf("%s: want -1 0 9 -6148914691236517205, got %q, %v", tg, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantQuotientOfTheBox = true
+	defer func() { ir.PlantQuotientOfTheBox = false }()
+	for _, src := range []string{src, fits} {
+		if _, err := runOn(t, src, "go"); err == nil || !strings.Contains(err.Error(), "its theory's kernel") {
+			t.Errorf("with a quotient bounded by its dividend's box: want the function refused, got %v", err)
 		}
 	}
 }

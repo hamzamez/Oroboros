@@ -623,11 +623,25 @@ func arrowName(param string) string { return "#arrow:" + param }
 
 // arrows gives a definition's pure arrows over the integers their symbols, until what it returns is called.
 func (p *Program) arrows(name string) func() {
-	var ns []string
+	// A SCOPE, ENTERED AND LEFT: a definition met in another's proof is proven inside it, and their functions may have one name. The outer's symbol
+	// was unbound by the inner's end, and an inner function with no symbol of its own, one not of integers, was proven of the outer's, its purity with
+	// it (base64-2026-12-19). PlantArrowUnscoped.
+	type bound struct {
+		name string
+		was  emit.Prim
+		had  bool // the outer's was bound
+		own  bool // this definition's is
+	}
+	var outer []bound
 	for _, q := range p.Sigs[name].Params {
 		if q.Arrow == nil {
 			continue
 		}
+		b := bound{name: arrowName(q.Name)}
+		if b.was, b.had = p.Target.Prims.Get(b.name); b.had && !PlantArrowUnscoped {
+			p.Target.DeletePrim(b.name)
+		}
+		outer = append(outer, b)
 		sets, res, pure := core.ArrowParts(q.Arrow)
 		if !overInts(res) || !pure && PlantImpureArrowUndecided {
 			continue
@@ -646,15 +660,22 @@ func (p *Program) arrows(name string) func() {
 		if n := arrowName(q.Name); ok {
 			pr.Name = n
 			p.Target.SetPrim(n, pr)
-			ns = append(ns, n)
+			outer[len(outer)-1].own = true
 		}
 	}
 	return func() {
-		for _, n := range ns {
-			p.Target.DeletePrim(n)
+		for i := len(outer) - 1; i >= 0; i-- {
+			if b := outer[i]; b.had && !PlantArrowUnscoped {
+				p.Target.SetPrim(b.name, b.was)
+			} else if b.own {
+				p.Target.DeletePrim(b.name)
+			}
 		}
 	}
 }
+
+// PlantArrowUnscoped binds a definition's functions over those of the definition whose proof it is met in, and unbinds both (TestAFunctionsNameIsItsDefinitions).
+var PlantArrowUnscoped bool
 
 // PlantImpureArrowUndecided leaves an arrow without `pure` no symbol, so its definition's claim is decided at each call's own λ
 // (TestAnImpureArrowsClaimIsDecidedAtItsDefinition).

@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 569 planted faults, registered so that a memo can key on the active ones.
+// 572 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -157,6 +157,7 @@ func init() {
 		"PlantEveryQuestionSought":          &PlantEveryQuestionSought,
 		"PlantEveryStatementEnds":           &PlantEveryStatementEnds,
 		"PlantExactDemandOff":               &PlantExactDemandOff,
+		"PlantExitsUnasked":                 &PlantExitsUnasked,
 		"PlantExpansionRedecided":           &PlantExpansionRedecided,
 		"PlantFactoredCallsOwed":            &PlantFactoredCallsOwed,
 		"PlantFactoredOpsUnheld":            &PlantFactoredOpsUnheld,
@@ -311,6 +312,7 @@ func init() {
 		"PlantNumeralsUnowned":              &PlantNumeralsUnowned,
 		"PlantOffsetUninstantiated":         &PlantOffsetUninstantiated,
 		"PlantOldVersionUnsaid":             &PlantOldVersionUnsaid,
+		"PlantOneExitAsked":                 &PlantOneExitAsked,
 		"PlantOneOrientation":               &PlantOneOrientation,
 		"PlantOnePassByAnyWord":             &PlantOnePassByAnyWord,
 		"PlantOneVersion":                   &PlantOneVersion,
@@ -372,6 +374,7 @@ func init() {
 		"PlantQuestionPursued":              &PlantQuestionPursued,
 		"PlantQuotientFault":                &PlantQuotientFault,
 		"PlantQuotientNoCompose":            &PlantQuotientNoCompose,
+		"PlantQuotientOfTheBox":             &PlantQuotientOfTheBox,
 		"PlantQuotientOpaque":               &PlantQuotientOpaque,
 		"PlantQuotientPreimageNarrow":       &PlantQuotientPreimageNarrow,
 		"PlantQuotientRemainderUnread":      &PlantQuotientRemainderUnread,

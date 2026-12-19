@@ -188,18 +188,40 @@ func (x *dexp) byConst(s *Stmt, d int64) bool {
 // quotient is what bounds the 2-by-1 division of x's magnitude M = |x| = h·B + l by the constant d: by x's box, M ≤ m, the high
 // digit h ≤ ⌊m / B⌋ and the magnitude's quotient Q = ⌊M / d⌋ ≤ ⌊m / d⌋. The division needs h < d, which is Q < B (the theorem of
 // eshapes-research §2); a natural's Q is the quotient, in U; a signed one's sign is put back on Q ≤ 2^63, S's −2^63 included.
-// (The quotient's own fact is no tighter: the decision's quotient by a constant is the box's, [⌈lo / d⌉, ⌊hi / d⌋].)
+// THE QUOTIENT'S OWN FACT IS TIGHTER where a guard has narrowed the dividend, whose digits are its source's, and where the claims' prover was asked whether
+// the quotient fits a word (ADR 0239): |Q| ≤ q is M < (q + 1)·d, so h ≤ ⌊((q + 1)·d − 1) / B⌋ < d for q < B. The choice of the double word read that fact;
+// bounded by the source's box alone, the quotient was then left to the printer and the function refused, the program being right: one random guard in sixty
+// (seed 866618106), their values the integers' of any size before ADR 0252. PlantQuotientOfTheBox.
 func (x *dexp) quotient(s *Stmt, d *big.Int) (hmax, qmax *big.Int, ok bool) {
 	m, nat, ok := x.magnitude(s.Args[0])
 	if !ok {
 		return nil, nil, false
 	}
 	hmax, qmax = new(big.Int).Rsh(m, 64), new(big.Int).Quo(m, d)
+	if q := s.Res[0]; int(q) < len(x.fs) && !PlantQuotientOfTheBox {
+		if f := x.fs[q].v; f.bot || f.finite() {
+			own := new(big.Int) // of a quotient no run comes to, its fact empty, every bound is so
+			if !f.bot {
+				own.Abs(f.hi.big())
+				if lo := new(big.Int).Abs(f.lo.big()); lo.Cmp(own) > 0 {
+					own = lo
+				}
+			}
+			if own.Cmp(qmax) < 0 { // M < (Q + 1)·d
+				qmax = own
+				top := new(big.Int).Add(own, big.NewInt(1))
+				hmax = top.Rsh(top.Sub(top.Mul(top, d), big.NewInt(1)), 64)
+			}
+		}
+	}
 	if hmax.Cmp(d) >= 0 || !nat && qmax.Cmp(twoTo63) > 0 {
 		return nil, nil, false
 	}
 	return hmax, qmax, true
 }
+
+// PlantQuotientOfTheBox bounds a quotient by its dividend's box alone, as before (TestAGuardsFactBoundsADivision).
+var PlantQuotientOfTheBox bool
 
 var twoTo63 = new(big.Int).Lsh(big.NewInt(1), 63)
 

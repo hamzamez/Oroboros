@@ -10880,3 +10880,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/trp/trp.oro windows`
 - emitted text changed — `gauntlet/differential/cases/big-negmid.oro windows`
 - compiler output changed — `gauntlet/differential/cases/big-negmid.oro windows`
+
+## 2026-12-19 — on 2836765b, with uncommitted changes
+
+**Reason:** base64: three new files, a codec with its law proven and Go's package streamed; a claim after a choice is asked at each exit, a quotient of two words is bounded by its own fact, and a definition's function is a symbol of its own
+
+1204 runs: 858 emitted, 346 refused; 6647 of 6649 integer operations bounded, 1433 of 1558 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- new source — `examples/codec/b64.oro browser`
+- new source — `examples/codec/b64.oro go`
+- new source — `examples/codec/b64.oro java`
+- new source — `examples/codec/b64.oro windows`
+- new source — `examples/codec/base64law.oro browser`
+- new source — `examples/codec/base64law.oro go`
+- new source — `examples/codec/base64law.oro java`
+- new source — `examples/codec/base64law.oro windows`
+- new source — `lib/base64.oro browser`
+- new source — `lib/base64.oro go`
+- new source — `lib/base64.oro java`
+- new source — `lib/base64.oro windows`

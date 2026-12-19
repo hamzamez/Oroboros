@@ -101,7 +101,9 @@ func TestASpecIsItsEquation(t *testing.T) {
 	const tri = "spec tri(n ∈ Nat) (Int) { if n == 0 { 0 } else { tri(n - 1) + n } }\n"
 	logicAsk(t, []logicCase{
 		{"unfolded twice", tri + "export fn h() (Int) { assert tri(1) == 1; 1 }", ""},
-		{"past its fuel", tri + "export fn h() (Int) { assert tri(9) == 45; 1 }", "does not follow"},
+		{"a constant's chain", tri + "export fn h() (Int) { assert tri(9) == 45; 1 }", ""},
+		{"a constant's chain, wrong", tri + "export fn h() (Int) { assert tri(9) == 44; 1 }", "is false"},
+		{"past what is followed", tri + "export fn h() (Int) { assert tri(99) == 4950; 1 }", "does not follow"},
 		{"a false value", tri + "export fn h() (Int) { assert tri(1) == 2; 1 }", "`assert`"},
 		{"equal arguments", tri + "export fn h(a ∈ 0..9, b ∈ 0..9) (Int) where a == b { assert tri(a) == tri(b); 1 }", ""},
 		{"of one table", sumSpec + "export fn h(t ∈ Array(0..9), i ∈ 0..9) (Int) where i == len(t) { assert sum(t, i) == sum(t, len(t)); 1 }", ""},

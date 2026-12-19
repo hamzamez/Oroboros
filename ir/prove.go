@@ -166,7 +166,7 @@ func newProver(tg *emit.Target, f *Func) *prover {
 				if s.isTerm() {
 					x.def[v] = s
 				}
-				if s.Op == OTabulate {
+				if s.Op == OTabulate || !PlantLiteralTwice && (s.Op == OArray || s.Op == OGlobal) {
 					x.rules = append(x.rules, v)
 				}
 			}
@@ -224,7 +224,7 @@ func (x *prover) rep(v V) V {
 			v = s.Args[0]
 			continue
 		}
-		if s := x.def[v]; s != nil && s.Op == OTabulate { // one rule's table, made twice, is one table
+		if s := x.def[v]; s != nil && (s.Op == OTabulate || !PlantLiteralTwice && (s.Op == OArray || s.Op == OGlobal)) { // one rule's table, made twice, is one table; and one of constants (litspec-2026-12-19)
 			if w, ok := x.tables[v]; ok {
 				return w
 			}
@@ -246,12 +246,41 @@ func (x *prover) rep(v V) V {
 	}
 }
 
+// constants is a table of integer constants written out, "" where it is another: a constant of the program's or the same made where it is read (ADR 0209).
+func (x *prover) constants(s *Stmt) string {
+	xs, ok := GlobalInts(s)
+	if s.Op == OArray {
+		ok = true
+		for _, a := range s.Args {
+			d := x.def[a]
+			if d == nil || d.Op != OConst || d.Lit == nil || d.Lit.Kind != core.KInt {
+				return ""
+			}
+			xs = append(xs, d.Lit.Int)
+		}
+	}
+	switch {
+	case !ok:
+		return ""
+	case PlantLiteralByLength:
+		return fmt.Sprintf("constants %d", len(xs))
+	}
+	return fmt.Sprint("constants ", xs)
+}
+
+// PlantLiteralTwice has each table of constants be another's equal nowhere, as before, and PlantLiteralByLength takes two of one length for one (TestAClaimOfALiteralTable).
+var PlantLiteralTwice, PlantLiteralByLength bool
+
 // tableText is a rule's table as its term, "" where it has none.
 func (x *prover) tableText(v V) string {
 	if t, ok := x.tabText[v]; ok {
 		return t
 	}
 	x.tabText[v] = ""
+	if s := x.def[v]; s.Op == OArray || s.Op == OGlobal {
+		x.tabText[v] = x.constants(s)
+		return x.tabText[v]
+	}
 	c := &canon{x: x, at: map[V]int{}}
 	c.stmt(x.def[v])
 	if !c.bad {

@@ -4,6 +4,7 @@ import (
 	"sort"
 	"strings"
 
+	"oroboros/core"
 	"oroboros/presburger"
 )
 
@@ -20,6 +21,8 @@ type Spec struct {
 	// past them it may be a contradiction, many(n, k) = many(n − k, k) + 1 at k = 0 says x = x + 1, from which `10 / k` was proven never to divide by zero, since 2026-12-12. Outside
 	// them f is some function no one says anything of, so x̄ ∈ S̄ ⇒ f(x̄) = e is a true hypothesis at every x̄.
 	In *Prop
+	// Falls is the parameter every application inside e gives a smaller value of, -1 where e applies it nowhere
+	Falls int
 	// Below is, for a table parameter's place, the place of the count it is read below (footprint).
 	Below map[int]int
 }
@@ -420,7 +423,7 @@ func (x *prover) specMet(n string, e *Expr, args []V, env map[string]presburger.
 // specEquation is the equation of the application whose value is the variable v, nil where v is none or its chain is spent.
 func (x *prover) specEquation(v string) *presburger.Formula {
 	u := x.specs[v]
-	if u == nil || u.depth >= SpecFuel {
+	if u == nil || u.depth >= SpecFuel && !x.counted(u) {
 		return nil
 	}
 	if f, ok := x.specEq[v]; ok {
@@ -462,6 +465,47 @@ func (x *prover) specEquation(v string) *presburger.Formula {
 	x.specEq[v] = f
 	return f
 }
+
+// SpecCounts is the longest chain a constant argument is followed down.
+const SpecCounts = 32
+
+// counted is whether an application's falling argument is a constant near its set's least: its chain is as long as the constant and no longer, so it is followed to its end, count(t, 2, 87) its own value. Where the
+// argument is a name the chain is a lemma's to follow (litspec-2026-12-19). PlantSpecFuelOfConstants stops it as any.
+func (x *prover) counted(u *specUse) bool {
+	i := u.e.Spec.Falls
+	if i < 0 || i >= len(u.e.Args) || PlantSpecFuelOfConstants {
+		return false
+	}
+	n, ok := x.constant(u.e.Args[i], u.args)
+	return ok && n >= 0 && n <= SpecCounts
+}
+
+// constant is a term's value where it is of constants.
+func (x *prover) constant(e *Expr, args []V) (int64, bool) {
+	switch {
+	case e == nil:
+	case e.K == EConst:
+		return e.N.Int64(), e.N.IsInt64()
+	case e.K == EArg && e.I < len(args):
+		if d := x.def[x.rep(args[e.I])]; d != nil && d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt {
+			return d.Lit.Int, true
+		}
+	case e.K == EAdd || e.K == ESub:
+		l, ok := x.constant(e.L, args)
+		r, ok2 := x.constant(e.R, args)
+		if !ok || !ok2 || l > 1<<40 || l < -1<<40 || r > 1<<40 || r < -1<<40 {
+			return 0, false
+		}
+		if e.K == ESub {
+			r = -r
+		}
+		return l + r, true
+	}
+	return 0, false
+}
+
+// PlantSpecFuelOfConstants follows a constant's chain as far as a name's, as before (TestAClaimOfALiteralTable).
+var PlantSpecFuelOfConstants bool
 
 // PlantSpecPastItsSets takes a spec's equation wherever it is applied, in its parameters' sets or not (TestASpecsEquationIsOfItsSets).
 var PlantSpecPastItsSets bool

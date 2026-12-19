@@ -1571,7 +1571,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      **Fixed** (2026-12-15): the unnamed form is proven.
 325. **A sort's count does not follow of a table known while compiling.** `r = sort.by(array { 503, 87, … }, …)` and then
      `assert ∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(t, len(t), x)` is refused in `main`, and is proven of the same
-     call in a function whose table is a parameter. It is `sort.by`'s own `ensure`.
+     call in a function whose table is a parameter. It is `sort.by`'s own `ensure`. **Fixed** (2026-12-19, litspec-2026-12-19): a
+     table written out is one table wherever a claim names it.
 326. **A refused induction says `…`**: `assert square(n + 1)` in `square` is *`…` + 1 < `…` is false*, where the parameter is `n`.
      **Fixed** (2026-12-19, sortends-2026-12-19): *n + 1 < n is false*.
 327. **Termination does not read a callee's `ensure`.** Chapter 24's `count` goes on from `e = word_end(src, i)`; with `ensure r > i`

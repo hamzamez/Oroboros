@@ -43,7 +43,7 @@ func TestASpecReadsBelowItsCount(t *testing.T) {
 		{"one element twice", sub("b[i + (j - mid)] := a[j]; again", "b[i + (j - mid)] := a[i]; again"), kept},
 		{"one element lost", sub("b[j] := a[j]; again(i, j + 1)", "b[j] := 0; again(i, j + 1)"), kept},
 		{"a count too many", sub("count(r, len(r), x) == count(a, len(a), x)", "count(r, len(r), x) == count(a, len(a), x) + 1"), no},
-		{"a store below the count", countSpec + "export fn f(y ∈ 1..9) (Int) { var b := array { 0 : _ ∈ 0..3 }; b[0] := y; assert count(b, 4, 0) == 4; 1 }", "does not follow"},
+		{"a store below the count", countSpec + "export fn f(y ∈ 1..9) (Int) { var b := array { 0 : _ ∈ 0..3 }; b[0] := y; assert count(b, 4, 0) == 4; 1 }", "is false"},
 	})
 	logicPlanted(t, &ir.PlantSpecFrameless, "with no frame", merged, "does not")
 	logicPlanted(t, &ir.PlantSpecUnmatched, "with no ∀ asked at a count's element", merged, "does not")

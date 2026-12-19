@@ -534,6 +534,9 @@ func (e *ev) among(t, x Val) *ir.Prop {
 	return ir.All(ir.Cmp("le", ir.ConstBig(ns[0]), e.termOf(x)), ir.Cmp("le", e.termOf(x), ir.ConstBig(ns[len(ns)-1])), ir.Any(one...))
 }
 
+// PlantLiteralElemsLost says nothing of an element of a literal table (TestAClaimOfALiteralTable).
+var PlantLiteralElemsLost bool
+
 // PlantLiteralByIndex reads a literal table's element in a claim by its index (TestASortIsOfALiteralTable).
 var PlantLiteralByIndex bool
 
@@ -542,6 +545,10 @@ type elemsOf struct{ t Val }
 
 // isElement is u ∈ elems(t), a predicate the logic knows of what it is told: an element read of t is one (elementsOf), and what is moved is.
 func (e *ev) isElement(t, u Val) *ir.Prop {
+	// a literal table's are its integers: no term of the logic names it, so a promise that said `r[p] ∈ elems(t)` of one was lost (litspec-2026-12-19). PlantLiteralElemsLost.
+	if in := e.among(e.read(t), u); in != nil && !PlantLiteralElemsLost {
+		return in
+	}
 	e.logic.elems = append(e.logic.elems, e.read(t))
 	return ir.Cmp("eq", &ir.Expr{K: ir.ESym, X: core.ElemsName, Args: []*ir.Expr{e.termOf(e.read(t)), e.termOf(u)}}, ir.Const(1))
 }

@@ -947,14 +947,22 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 	if PlantGuardsUnreadAtExits {
 		return out
 	}
+	same := func(u V) bool { // v, or the constant v is: a guard's 5 and an arm's 5 are two names
+		if a.pl(u) == pv {
+			return true
+		}
+		c, ok := a.constOf(u)
+		d, ok2 := a.constOf(v)
+		return ok && ok2 && c == d
+	}
 	read := func(pi Pi) {
 		if pi.Len {
 			return
 		}
-		if a.pl(pi.Other) == pv && base(pi.V) {
+		if base(pi.V) && same(pi.Other) {
 			out = meetIV(out, negIV(diffOf(pi.Rel)))
 		}
-		if a.pl(pi.V) == pv && base(pi.Other) {
+		if base(pi.Other) && same(pi.V) {
 			out = meetIV(out, diffOf(pi.Rel))
 		}
 	}

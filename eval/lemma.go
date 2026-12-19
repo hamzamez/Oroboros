@@ -290,7 +290,7 @@ func (p *Program) spec(name string) *ir.Spec {
 		p.specs = map[string]*ir.Spec{}
 	}
 	def, sig := p.Defs[name], p.Sigs[name]
-	s := &ir.Spec{Name: name}
+	s := &ir.Spec{Name: name, Falls: p.descends(name)}
 	p.specs[name] = s
 	if r := p.denotes(sig.Result); r != "int" {
 		panic(refusal{msg: fmt.Sprintf("spec %s is in %s: a spec's values are integers, `(Int)`, and what set they lie in is a lemma's to prove; one of another sort is "+

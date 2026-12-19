@@ -10965,3 +10965,24 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `gauntlet/differential/cases/sort-places.oro go`
 - compiler output changed — `gauntlet/differential/cases/sort-places.oro java`
 - compiler output changed — `gauntlet/differential/cases/sort-places.oro windows`
+
+## 2026-12-19 — on 9a74a58d, with uncommitted changes
+
+**Reason:** 24 loops more proven to end, 1,496 of 1,561: a guard's constant and an arm's are one though named twice (litspec-2026-12-19); no emitted text changed
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1496 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+12 change(s):
+
+- compiler output changed — `examples/logic/anagram.oro browser`
+- compiler output changed — `examples/logic/anagram.oro go`
+- compiler output changed — `examples/logic/anagram.oro java`
+- compiler output changed — `examples/logic/anagram.oro windows`
+- compiler output changed — `examples/logic/lookup.oro browser`
+- compiler output changed — `examples/logic/lookup.oro go`
+- compiler output changed — `examples/logic/lookup.oro java`
+- compiler output changed — `examples/logic/lookup.oro windows`
+- compiler output changed — `examples/logic/msort.oro browser`
+- compiler output changed — `examples/logic/msort.oro go`
+- compiler output changed — `examples/logic/msort.oro java`
+- compiler output changed — `examples/logic/msort.oro windows`

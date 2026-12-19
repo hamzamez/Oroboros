@@ -23,39 +23,39 @@ func GenM7(v0 int) int {
 	v2h0, v2l := bits.Mul64(uint64(v0), uint64(3))
 	v2h := v2h0 + uint64(v0 >> 63)*uint64(3)
 	v4 := int(v2h)
-	v20 := (0 - int(((uint64(v4) >> 63))))
-	v24 := (v4 ^ v20)
-	v26l, v26c := bits.Sub64(((v2l ^ uint64(v20))), uint64(v20), 0)
-	v26h := 0 - v26c
-	v28 := (v24 - v20)
-	v30 := int(v26h)
-	v31 := (v28 + v30)
-	v44l := uint64(0)
-	v44h := uint64(v31)
-	v45l := (v44l | v26l)
-	v45h := (v44h | uint64(0))
-	_, v47r := bits.Div64(v45h, v45l, uint64(7))
-	v47 := int(v47r)
-	var v66 int
-	if (((uint64(v4) >= uint64(9223372036854775808))) && (!(v47 == 0))) {
-		v66 = (7 - v47)
+	v13 := (0 - int(((uint64(v4) >> 63))))
+	v17 := (v4 ^ v13)
+	v19l, v19c := bits.Sub64(((v2l ^ uint64(v13))), uint64(v13), 0)
+	v19h := 0 - v19c
+	v21 := (v17 - v13)
+	v23 := int(v19h)
+	v24 := (v21 + v23)
+	v30l := uint64(0)
+	v30h := uint64(v24)
+	v31l := (v30l | v19l)
+	v31h := (v30h | uint64(0))
+	_, v33r := bits.Div64(v31h, v31l, uint64(7))
+	v33 := int(v33r)
+	var v48 int
+	if (((uint64(v4) >= uint64(9223372036854775808))) && (!(v33 == 0))) {
+		v48 = (7 - v33)
 	} else {
-		v66 = v47
+		v48 = v33
 	}
-	return v66
+	return v48
 }
 
 func GenMid(v0 int, v1 int) int {
 	v2l, v2c := bits.Add64(uint64(v0), uint64(v1), 0)
 	v2h := uint64(v0 >> 63) + uint64(v1 >> 63) + v2c
 	v4 := int(v2h)
-	v23l, v23c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 1)), 0)
-	v23h := v23c
-	v28 := int(v23h)
-	v29 := (v4 + v28)
-	v41 := ((v23l >> 1))
-	v45 := (v29 << 63)
-	return int(((v41 | uint64(v45))))
+	v16l, v16c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 1)), 0)
+	v16h := v16c
+	v21 := int(v16h)
+	v22 := (v4 + v21)
+	v27 := ((v16l >> 1))
+	v31 := (v22 << 63)
+	return int(((v27 | uint64(v31))))
 }
 
 func GenOverflows(v0 int, v1 int) bool {
@@ -69,38 +69,38 @@ func GenQ7(v0 int) int {
 	v2h0, v2l := bits.Mul64(uint64(v0), uint64(5))
 	v2h := v2h0 + uint64(v0 >> 63)*uint64(5)
 	v4 := int(v2h)
-	v20 := (0 - int(((uint64(v4) >> 63))))
-	v24 := (v4 ^ v20)
-	v26l, v26c := bits.Sub64(((v2l ^ uint64(v20))), uint64(v20), 0)
-	v26h := 0 - v26c
-	v28 := (v24 - v20)
-	v30 := int(v26h)
-	v31 := (v28 + v30)
-	v44l := uint64(0)
-	v44h := uint64(v31)
-	v45l := (v44l | v26l)
-	v45h := (v44h | uint64(0))
-	v47q, _ := bits.Div64(v45h, v45l, uint64(7))
-	v47 := v47q
-	var v55 int
+	v13 := (0 - int(((uint64(v4) >> 63))))
+	v17 := (v4 ^ v13)
+	v19l, v19c := bits.Sub64(((v2l ^ uint64(v13))), uint64(v13), 0)
+	v19h := 0 - v19c
+	v21 := (v17 - v13)
+	v23 := int(v19h)
+	v24 := (v21 + v23)
+	v30l := uint64(0)
+	v30h := uint64(v24)
+	v31l := (v30l | v19l)
+	v31h := (v30h | uint64(0))
+	v33q, _ := bits.Div64(v31h, v31l, uint64(7))
+	v33 := v33q
+	var v37 int
 	if ((uint64(v4) >= uint64(9223372036854775808))) {
-		v55 = (0 - int(v47))
+		v37 = (0 - int(v33))
 	} else {
-		v55 = int(v47)
+		v37 = int(v33)
 	}
-	return v55
+	return v37
 }
 
 func GenThreeQuarters(v0 int) int {
 	v2h0, v2l := bits.Mul64(uint64(v0), uint64(3))
 	v2h := v2h0 + uint64(v0 >> 63)*uint64(3)
 	v4 := int(v2h)
-	v23l, v23c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 3)), 0)
-	v23h := v23c
-	v28 := int(v23h)
-	v29 := (v4 + v28)
-	v41 := ((v23l >> 2))
-	v45 := (v29 << 62)
-	return int(((v41 | uint64(v45))))
+	v16l, v16c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 3)), 0)
+	v16h := v16c
+	v21 := int(v16h)
+	v22 := (v4 + v21)
+	v27 := ((v16l >> 2))
+	v31 := (v22 << 62)
+	return int(((v27 | uint64(v31))))
 }
 

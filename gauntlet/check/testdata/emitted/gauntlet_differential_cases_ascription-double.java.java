@@ -5,11 +5,11 @@ public final class gauntlet_differential_cases_ascription-double.java {
 		final long v1l = (v0 * v0);
 		final long v1h = Math.multiplyHigh(v0, v0);
 		final long v3 = v1h;
-		final long v12 = v1l;
-		final long v15 = ((40 >= 64 ? 0L : v12 >>> 40));
-		final long v19 = (v3 << 24);
-		final long v21 = ((v15 | v19));
-		return v21;
+		final long v5 = v1l;
+		final long v8 = ((40 >= 64 ? 0L : v5 >>> 40));
+		final long v12 = (v3 << 24);
+		final long v14 = ((v8 | v12));
+		return v14;
 	}
 
 }

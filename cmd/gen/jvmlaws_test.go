@@ -34,7 +34,7 @@ func TestTheJVMPrintersLawsAreGos(t *testing.T) {
 		on   *bool
 		form string
 	}{
-		{"PlantJavaNoFold", &java.PlantJavaNoFold, "1000000000000000L"},
+		{"PlantJavaNoFold", &java.PlantJavaNoFold, "((long) 1000000)"},
 		{"PlantJavaNoIdentity", &java.PlantJavaNoIdentity, "& (-1))"},
 		{"PlantCopyBound", &java.PlantCopyBound, "sl = "},
 	} {

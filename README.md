@@ -162,14 +162,15 @@ is researched ([literals-research](docs/literals-research.md)); compile-time eva
 built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is decided and built: `k { text }`, a notation
 ([notation](gauntlet/results/notation-2026-12-19.md)).
 
+A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
+of any size ([constrow](gauntlet/results/constrow-2026-12-19.md)).
+
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).
 
-1. A constant past the machine word held in the smallest form that holds it and its uses; a valid guard, refused on windows
-   today, compiles with it.
-2. The schoolbook product's inner loop as two carry chains, the program specialized once, at its entry, on what the machine has.
-3. The run of the IR with storage through tables a host hands back.
-4. A guard on a product of two unknowns, by the law the random search checks.
+1. The schoolbook product's inner loop as two carry chains, the program specialized once, at its entry, on what the machine has.
+2. The run of the IR with storage through tables a host hands back.
+3. A guard on a product of two unknowns, by the law the random search checks.
 
 ## Try it
 

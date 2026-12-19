@@ -400,6 +400,22 @@ func (x *dexp) provenAt(s *Stmt) bool {
 // etab says v is a table of E (a buffer or a frozen table), whose stride the expansion makes it.
 func (x *dexp) etab(v V) bool { return v >= 0 && int(v) < len(x.f.Types) && DoubleTable(x.f.Types[v]) }
 
+// runShift says s's count is a word the facts put in [0, 127] and no constant of [1, 127], the instances' own.
+func (x *dexp) runShift(s *Stmt) bool {
+	if s.Op != OShr || len(s.Args) != 2 || PlantRunShiftUnbuilt {
+		return false
+	}
+	k := s.Args[1]
+	if c, ok := x.constInt(k); ok && c >= 1 {
+		return false
+	}
+	return !x.isE(k) && int(k) < len(x.fs) && x.fs[k].v.within(ei(0), ei(127))
+}
+
+// PlantRunShiftUnbuilt leaves a shift of two words by a count of the run to the printers of Go and the JVM, which refuse it, as
+// before (TestAShiftOfTwoWordsByACountOfTheRun).
+var PlantRunShiftUnbuilt bool
+
 // constInt is v's integer where v is a constant.
 func (x *dexp) constInt(v V) (int64, bool) {
 	d := x.def[v]
@@ -578,8 +594,8 @@ func (x *dexp) expandable(r *Region) bool {
 				return false
 			}
 		case s.Mode == MDouble && (s.Op == OShl || s.Op == OShr) && len(s.Args) == 2 && !PlantDoubleShiftsPrinted:
-			// a shift by a constant kept in E (eshapes-research §3)
-			if k, ok := x.constInt(s.Args[1]); !ok || k < 1 || k > 127 || s.Name != "" || len(s.Res) != 1 {
+			// a shift by a constant kept in E (eshapes-research §3), or a shift right by a count of the run
+			if k, ok := x.constInt(s.Args[1]); (!ok || k < 1 || k > 127) && !x.runShift(s) || s.Name != "" || len(s.Res) != 1 {
 				return false
 			}
 		case s.Mode == MDouble:
@@ -601,8 +617,8 @@ func (x *dexp) expandable(r *Region) bool {
 			// read back into a word by the low digits
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op.IsCmp():
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op == OShr && x.isE(s.Args[0]) && !x.dbl[s.Res[0]]:
-			// read back into a word by a constant count
-			if k, ok := x.constInt(s.Args[1]); !ok || k < 1 || k > 127 {
+			// read back into a word by a constant count, or by one of the run
+			if k, ok := x.constInt(s.Args[1]); (!ok || k < 1 || k > 127) && !x.runShift(s) {
 				return false
 			}
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op == OAnd && !x.dbl[s.Res[0]]:
@@ -900,6 +916,32 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		out, s.Args[1] = x.twice(out, s.Args[1])
 	}
 	switch {
+	case s.Op == OShr && s.Name == "" && len(s.Res) == 1 && (x.isE(s.Args[0]) || x.dbl[s.Res[0]]) && x.runShift(&s):
+		// ⌊x / 2^k⌋, k KNOWN AT RUN TIME: the theory's vshru, or vshrs where x may be negative, its cases branches on k; a result
+		// in E its two digits, one proven in a word its low digit, read signed where x may be negative
+		var h, l V
+		out, h, l = x.digits(out, s.Args[0])
+		fn := "vshrs"
+		_, nat := x.natural(s.Args[0])
+		if nat {
+			fn = "vshru"
+		}
+		if x.dbl[s.Res[0]] {
+			d := [2]V{x.fresh(core.U64Type), x.fresh(core.U64Type)}
+			out, _ = x.callTo(out, fn, []V{h, l, s.Args[1]}, d[:])
+			return x.split(out, s.Res[0], d[0], d[1])
+		}
+		var d []V
+		out, d = x.callTo(out, fn, []V{h, l, s.Args[1]}, []V{-1, -1})
+		if x.err != nil {
+			return out
+		}
+		if res := x.uRow(x.f.Types[s.Res[0]]); nat || res {
+			out, _ = x.toRow(out, d[1], res, s.Res[0])
+			return out
+		}
+		out, _ = x.callTo(out, "sread", d[1:], s.Res)
+		return out
 	case s.Op == OSet && len(s.Args) == 3 && x.etab(s.Args[0]):
 		// A TABLE OF E IS ITS STRIDE (products.md §4, ADR 0189): [0, n) → U × U ≅ [0, 2n) → U, position i's digits at 2i and
 		// 2i + 1, the low one first, as every target has held it
@@ -979,6 +1021,18 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		out, q = x.emit(out, Stmt{Op: OCall, Name: "u64&", Args: []V{l, m}, Res: []V{x.fresh(core.U64Type)}})
 		out, _ = x.toRow(out, q, x.uRow(x.f.Types[s.Res[0]]), s.Res[0])
 		return out
+	case s.Op == OConst && len(s.Res) == 1 && x.dbl[s.Res[0]]:
+		// E's literal is its two digits, U's literals: c's residue mod 2¹²⁸ (ADR 0252)
+		c, _ := ConstValue(s.Lit)
+		m := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 64), big.NewInt(1))
+		digit := func(d *big.Int) V {
+			var v V
+			out, v = x.emit(out, Stmt{Op: OConst, Lit: intLit(d), Res: []V{x.fresh(core.U64Type)}})
+			return v
+		}
+		h := digit(new(big.Int).And(new(big.Int).Rsh(c, 64), m))
+		l := digit(new(big.Int).And(c, m))
+		return x.split(out, s.Res[0], h, l)
 	case s.Mode == MDouble && (s.Op == OShl || s.Op == OShr):
 		// x·2^k, or ⌊x / 2^k⌋ by x's reading, kept in E: the theory's digit-wise shift at k
 		k, _ := x.constInt(s.Args[1])

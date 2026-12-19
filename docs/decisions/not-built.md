@@ -369,9 +369,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - closedloop ([closedloop](../../gauntlet/results/closedloop-2026-12-18.md), ADR 0250): the run again after the realizations,
   so a constant's decimal rendering folds; a table result read but not frozen, or lent to a pure host call; numerals past the
   word as results; strings and maps in a closed loop.
-- andguard (decided, hamza, 2026-12-19: the least form, the host's own at an export; the plan's item 1, with the design its first attempt lacked: the constant no supply where E's prediction holds its uses, spelled in ℤ by the use that turns out to be ℤ's (`bigConst`), its unread pieces deleted) ([andguard](../../gauntlet/results/andguard-2026-12-18.md)): a closed constant in the double word's range held as its
-  literal where the double word holds its uses (ADR 0211's least row, one row up), reconciled with ADR 0157's constant at an export
-  and with the double word's prediction before the rung: the guard `x > 2⁶² && x < 2¹²⁵` holds x in ℤ for 2¹²⁵ alone.
+- constrow ([constrow](../../gauntlet/results/constrow-2026-12-19.md), ADR 0252): the double word's quotient by a constant kept in two
+  words where it passes both (`x / 2⁶² < 2⁶³`, x a product of two words); the ring's `x + c − c` on Go's digits.
 - golibsha ([golibsha](../../gauntlet/results/golibsha-2026-12-18.md)): the decode of a host string, `go.text`, printed once a file as a
   helper on Go, not as a closure at each use (three times in `sha256sum`).
 - checktrim ([checktrim](../../gauntlet/results/checktrim-2026-12-18.md)): the light tier's time warm on a compiler commit; compile time

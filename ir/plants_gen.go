@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 557 planted faults, registered so that a memo can key on the active ones.
+// 560 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -96,6 +96,7 @@ func init() {
 		"PlantConstantIndicesUnread":        &PlantConstantIndicesUnread,
 		"PlantConstantNoSupplyToAJoin":      &PlantConstantNoSupplyToAJoin,
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
+		"PlantConstantPieces":               &PlantConstantPieces,
 		"PlantConstantSpined":               &PlantConstantSpined,
 		"PlantCopyUnweighed":                &PlantCopyUnweighed,
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
@@ -131,6 +132,7 @@ func init() {
 		"PlantDoubleUnbounded":              &PlantDoubleUnbounded,
 		"PlantDoubleUnspecialized":          &PlantDoubleUnspecialized,
 		"PlantDropAnyMap":                   &PlantDropAnyMap,
+		"PlantEConstantSupply":              &PlantEConstantSupply,
 		"PlantEffectsReordered":             &PlantEffectsReordered,
 		"PlantElemFreshOrStep":              &PlantElemFreshOrStep,
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
@@ -427,6 +429,7 @@ func init() {
 		"PlantRowWidthUnchecked":            &PlantRowWidthUnchecked,
 		"PlantRowsApart":                    &PlantRowsApart,
 		"PlantRuleElemSigned":               &PlantRuleElemSigned,
+		"PlantRunShiftUnbuilt":              &PlantRunShiftUnbuilt,
 		"PlantRungFactsForgotten":           &PlantRungFactsForgotten,
 		"PlantRungNeedsNothing":             &PlantRungNeedsNothing,
 		"PlantRungOpaque":                   &PlantRungOpaque,

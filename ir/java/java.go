@@ -257,6 +257,9 @@ func (p *printer) ref(v ir.V) string {
 		if c, ok := ir.ConstValue(d); ok && ir.IsBigConst(p.tg, p.f, v, d) {
 			return emit.JavaBigConst(c.String()) // ADR 0157: the class's constant
 		}
+		if c := p.pl.IntConst(v); c != nil && d.Kind != core.KInt {
+			return longLit(c, p.tyOf(v)) // U's literal past int64, its 64 bits (ADR 0252)
+		}
 		return lit(d)
 	}
 	if p.pl.Zero[v] {

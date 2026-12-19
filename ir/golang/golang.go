@@ -321,6 +321,9 @@ func (p *printer) ref(v ir.V) string {
 			}
 			return emit.GoBigConst(c.String())
 		}
+		if c := p.pl.IntConst(v); c != nil && d.Kind != core.KInt {
+			return "uint64(" + c.String() + ")" // U's literal past int64 (ADR 0252)
+		}
 		return p.lit(d)
 	}
 	if p.pl.Zero[v] {
@@ -672,10 +675,7 @@ func (p *printer) constOf(v ir.V) *big.Int {
 	if x, ok := p.folded[v]; ok {
 		return x
 	}
-	if d := p.pl.Const[v]; d != nil && d.Kind == core.KInt {
-		return big.NewInt(d.Int)
-	}
-	return nil
+	return p.pl.IntConst(v)
 }
 
 // PlantUnsignedNoLaw keeps the unsigned word's operations from the identity laws, as before: `v & uint64(18446744073709551615)` (TestAnUnsignedWordsLaws).
@@ -1300,7 +1300,9 @@ func (p *printer) loop(s *ir.Stmt) {
 	lp := &loopCtx{op: s, post: map[int]bool{}}
 	for j, q := range body.Params {
 		init := p.ref(s.Args[j])
-		if p.f.Types[q] != "" && (p.pl.Const[p.pl.Res(s.Args[j])] != nil || strings.HasPrefix(p.typeOf(q), "int")) {
+		// U's literal past int64 is written with its type already (ADR 0252)
+		typed := strings.HasPrefix(init, "uint64(") && p.typeOf(q) == "uint64"
+		if p.f.Types[q] != "" && !typed && (p.pl.Const[p.pl.Res(s.Args[j])] != nil || strings.HasPrefix(p.typeOf(q), "int")) {
 			p.line("var %s %s = %s", p.name(q), p.typeOf(q), init)
 		} else {
 			p.line("%s := %s", p.name(q), init)

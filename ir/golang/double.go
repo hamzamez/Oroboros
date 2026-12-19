@@ -122,6 +122,9 @@ func (p *printer) nat(v ir.V) bool {
 // halves are v's two digits as typed uint64 expressions: an intermediate's variables, a constant's literals, a word's sign
 // extension, a natural's zero extension.
 func (p *printer) halves(v ir.V) (h, l string) {
+	if h, l, ok := p.pl.EConst(v); ok {
+		return "uint64(" + h.String() + ")", "uint64(" + l.String() + ")"
+	}
 	if p.isDbl(v) {
 		n := p.name(v)
 		return n + "h", n + "l"

@@ -5,44 +5,39 @@ target triple = "x86_64-pc-windows-msvc"
 
 define i64 @gen_run(i64 range(i64 0, 256) %v0) #0 {
 entry:
-  %.s8 = alloca i64
-  %.s9 = alloca i64
-  %.s25 = alloca i64
-  %v4 = or i64 14695, 0
-  %v5 = or i64 1000000000000000, 0
-  %v6 = mul i64 %v4, %v5
-  %v8 = or i64 981039346656037, 0
-  %v9 = add i64 %v6, %v8
-  store i64 0, ptr %.s8
-  store i64 %v9, ptr %.s9
-  br label %.head6
-.head6:
-  %v11 = load i64, ptr %.s8
-  %v12 = load i64, ptr %.s9
-  %v14 = icmp samesign slt i64 %v11, 64
-  br i1 %v14, label %.then11, label %.else12
-.then11:
-  %v17 = add nuw nsw i64 %v11, 1
-  %v19 = mul i64 %v0, 31
-  %v21 = mul i64 %v11, 7
-  %v22 = add i64 %v19, %v21
-  %v23 = mul nuw nsw i64 %v11, %v11
-  %v25 = srem i64 %v23, 13
-  %v26 = add i64 %v22, %v25
-  %v28 = and i64 %v26, 255
-  %v29 = or i64 %v12, 0
-  %v30 = xor i64 %v29, %v28
-  %v32 = mul i64 %v30, 1099511628211
-  %v33 = or i64 %v32, 0
-  store i64 %v17, ptr %.s8
-  store i64 %v33, ptr %.s9
-  br label %.head6
-.else12:
-  store i64 %v12, ptr %.s25
-  br label %.exit7
-.exit7:
-  %v10 = load i64, ptr %.s25
-  ret i64 %v10
+  %.s3 = alloca i64
+  %.s4 = alloca i64
+  %.s20 = alloca i64
+  store i64 0, ptr %.s3
+  store i64 14695981039346656037, ptr %.s4
+  br label %.head1
+.head1:
+  %v4 = load i64, ptr %.s3
+  %v5 = load i64, ptr %.s4
+  %v7 = icmp samesign slt i64 %v4, 64
+  br i1 %v7, label %.then6, label %.else7
+.then6:
+  %v10 = add nuw nsw i64 %v4, 1
+  %v12 = mul i64 %v0, 31
+  %v14 = mul i64 %v4, 7
+  %v15 = add i64 %v12, %v14
+  %v16 = mul nuw nsw i64 %v4, %v4
+  %v18 = srem i64 %v16, 13
+  %v19 = add i64 %v15, %v18
+  %v21 = and i64 %v19, 255
+  %v22 = or i64 %v5, 0
+  %v23 = xor i64 %v22, %v21
+  %v25 = mul i64 %v23, 1099511628211
+  %v26 = or i64 %v25, 0
+  store i64 %v10, ptr %.s3
+  store i64 %v26, ptr %.s4
+  br label %.head1
+.else7:
+  store i64 %v5, ptr %.s20
+  br label %.exit2
+.exit2:
+  %v3 = load i64, ptr %.s20
+  ret i64 %v3
 }
 
 attributes #0 = { nounwind "no-builtins" }

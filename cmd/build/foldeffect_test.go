@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"oroboros/ir"
 	"oroboros/ir/java"
 )
 
@@ -21,8 +22,11 @@ func TestAFoldedValuesEffectIsKept(t *testing.T) {
 	if got := strings.Join(strings.Fields(out), " "); err != nil || got != want {
 		t.Errorf("on the JVM: %q, %v; want %q", got, err, want)
 	}
+	// the constant as its pieces, closed statements: as a literal (ADR 0252) it is no statement, and nothing is folded there
 	java.PlantFoldedEffectDropped = true
+	ir.PlantConstantPieces = true
 	defer func() { java.PlantFoldedEffectDropped = false }()
+	defer func() { ir.PlantConstantPieces = false }()
 	out, err = runJava(t, src)
 	if got := strings.Join(strings.Fields(out), " "); err != nil || got == want {
 		t.Errorf("under the planted fault the second print should be gone: %q, %v", got, err)

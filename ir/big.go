@@ -107,7 +107,7 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 		fs = analyse(tg, f)
 	}
 	g := &bigs{tg: tg, f: f, fs: fs, sLo: ei(tg.Word.Lo), sHi: ei(tg.Word.Hi),
-		root: names{}, b: map[V]bool{}, dem: map[V]bool{}, bits: bits, closed: closed}
+		root: names{}, b: map[V]bool{}, dem: map[V]bool{}, spared: map[V]bool{}, bits: bits, closed: closed}
 	if bits > 0 {
 		g.fit = "big-fit"
 		if signed {
@@ -135,6 +135,9 @@ func selectBig(tg *emit.Target, f *Func, sig *core.Sig, bits int, signed, closed
 		return 0, g.err
 	}
 	g.stripPis()
+	if len(g.spared) > 0 {
+		dropPieces(f, g.spared) // a spared constant each use of which spelled itself in ℤ, the πs of ℤ that named it gone
+	}
 	// A CLAIM ABOVE THE WORD IS DECIDED AT ITS DEFINITION OR REFUSED (ADR
 	// 0179), so a fit at it is the identity on its proven domain, a dead test;
 	// the fits at operations with no finite fact stay (item 2 of ADR 0152,
@@ -177,6 +180,7 @@ type bigs struct {
 	// a `the` with its operand. They are one object, so one representation.
 	root   names
 	b, dem map[V]bool // B, and the demanded values; keyed by root
+	spared map[V]bool // the closed constants left to E (eLiteral)
 	// widenAtCall: a host's parameter in the rung takes an argument here, a widening the rewrite makes whatever is held exactly
 	widenAtCall bool
 	// lits are the closed constants, by their numbers
@@ -355,6 +359,21 @@ func (g *bigs) uLiteral(c *big.Int) bool {
 	return !PlantUConstantSupply && (g.tg.Word.Unsigned || g.tg.Word.Pair) && c.Sign() >= 0 && c.BitLen() <= 64
 }
 
+// eLiteral says the closed constant c, the value v, is E's literal, no supply to the rung: E holds it and E's selection takes each
+// of its uses (ADR 0252, ADR 0211 one row up). A use the rung then holds in ℤ spells c there itself (bigConst), and v's pieces,
+// read by nothing, go.
+func (g *bigs) eLiteral(v V, c *big.Int) bool {
+	if PlantEConstantSupply || !g.tg.Word.Unsigned || !g.heldInE(v) {
+		return false
+	}
+	g.spared[v] = true
+	return true
+}
+
+// PlantEConstantSupply supplies ℤ with every closed constant past U again, as before: the value compared with 2^125 is then an
+// integer of any size (TestAConstantIsItsRowsLiteral).
+var PlantEConstantSupply bool
+
 // erasable is an ascription the rung erases: one that only kept a fact, unless the fact is a claim inside the word (finding 152).
 func (g *bigs) erasable(s *Stmt) bool {
 	return keeping(s) && (!claimInWordIR(g.tg, s.Type) || PlantClaimErasedAtTheRung)
@@ -532,7 +551,7 @@ func (g *bigs) collect(sig *core.Sig) {
 						// A CLOSED CONSTANT IN U IS THE UNSIGNED WORD'S LITERAL (ADR 0211) where the target realizes U: ρ of
 						// a point is the least row holding it, and widened where an exact value demands it, a point is
 						// spelled exactly (bigConst), never through U ↪ ℤ
-						if e, ok := fromBig(v); (!ok || !(iv{lo: e, hi: e}).within(g.sLo, g.sHi)) && langOp(s) && !g.uLiteral(v) {
+						if e, ok := fromBig(v); (!ok || !(iv{lo: e, hi: e}).within(g.sLo, g.sHi)) && langOp(s) && !g.uLiteral(v) && !g.eLiteral(s.Res[0], v) {
 							g.b[s.Res[0]] = true
 							constB[s.Res[0]] = s
 						}

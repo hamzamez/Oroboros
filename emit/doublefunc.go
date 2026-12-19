@@ -59,6 +59,7 @@ var doubleSigs = map[string]struct{ params, results []string }{
 	"erem":  {[]string{digitSet, digitSet}, []string{digitSet, digitSet}}, // erem~k
 	"vshl":  {[]string{digitSet, digitSet, countSet}, []string{digitSet, digitSet}},
 	"vshru": {[]string{digitSet, digitSet, countSet}, []string{digitSet, digitSet}},
+	"vshrs": {[]string{digitSet, digitSet, countSet}, []string{digitSet, digitSet}},
 	"modw":  {[]string{digitSet, "int 0 9223372036854775806", "int 1 9223372036854775807"}, []string{"int 0 9223372036854775806"}},
 }
 

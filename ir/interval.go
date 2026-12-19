@@ -2362,6 +2362,13 @@ func thresholds(tg *emit.Target, f *Func) []ep {
 				if u, ok := k.add(ei(1)); ok {
 					set[u] = true
 				}
+			} else if c, ok := ConstValue(s.Lit); ok && s.Op == OConst {
+				// a literal past int64 (ADR 0252), a constant of the program as any
+				for _, d := range []int64{-1, 0, 1} {
+					if k, ok := fromBig(new(big.Int).Add(c, big.NewInt(d))); ok {
+						set[k] = true
+					}
+				}
 			}
 		}
 	})

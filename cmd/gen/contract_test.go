@@ -10,7 +10,7 @@ import (
 // A VALUE GIVEN TWICE HAS TWO OWNERS (ir/release.go, oneJoin; law-2026-12-14): `again(i + 1, b4, b3, b4, b1)` gives one storage to two variables at one place, which the pass and W11 both counted once. Each freed it,
 // and windows' heap was corrupt: exit 0xC0000374, with the right answers printed first. Found by the first run of the random programs of big integers there.
 func TestAValueGivenTwiceHasTwoOwners(t *testing.T) {
-	const src = "export fn f(n ∈ 0..12, k ∈ 1..9) (Int) { loop i = 0, b1 = k, b2 = k, b3 = k * 10^30, b4 = k * 10^30 { i >= n -> b2; else -> again(i + 1, b4, b3, b4, b1) } }"
+	const src = "export fn f(n ∈ 0..12, k ∈ 1..9) (Int) { loop i = 0, b1 = k, b2 = k, b3 = k * 10^50, b4 = k * 10^50 { i >= n -> b2; else -> again(i + 1, b4, b3, b4, b1) } }"
 	if _, err := genWin(t, src); err != nil {
 		t.Fatal(err)
 	}

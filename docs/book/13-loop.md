@@ -752,8 +752,8 @@ export fn sum_to(n ∈ 0..2^40) (Int) {
         break
     }
 …
-    v67 := (big.NewInt(int64(4294967296)))
-    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v9) * 4294967296) + v56)))), v67)), (big.NewInt(int64((int(v10) & 4294967295))))))
+    v60 := (big.NewInt(int64(4294967296)))
+    return (new(big.Int).Add((new(big.Int).Mul((big.NewInt(int64(((int(v9) * 4294967296) + v49)))), v60)), (big.NewInt(int64((int(v10) & 4294967295))))))
 }
 ```
 

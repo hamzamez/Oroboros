@@ -16,6 +16,30 @@ import (
 // where the type holds no literal the printer writes.
 type Residue func(v ir.V, x *big.Int) (*big.Int, bool)
 
+// IntConst is v's integer where v is an integer literal of a word or of the double word (ADR 0252), nil where it is none or is
+// held exactly, the host's own constant (ADR 0157) or a numeral's table.
+func (p *Plan) IntConst(v ir.V) *big.Int {
+	v = p.Res(v)
+	d := p.Const[v]
+	if d == nil || d.Kind != core.KInt && (ir.IsBigConst(p.Tg, p.F, v, d) || ir.ElemOf(p.Tg, p.F.Types[v]) != "") {
+		return nil
+	}
+	if c, ok := ir.ConstValue(d); ok {
+		return c
+	}
+	return nil
+}
+
+// EConst is the double word's literal v's two digits, its residue mod 2¹²⁸ (ADR 0252); ok is false where v is none.
+func (p *Plan) EConst(v ir.V) (h, l *big.Int, ok bool) {
+	c := p.IntConst(v)
+	if c == nil || c.IsInt64() || c.Sign() >= 0 && c.BitLen() <= 64 {
+		return nil, nil, false
+	}
+	m := new(big.Int).SetUint64(1<<64 - 1)
+	return new(big.Int).And(new(big.Int).Rsh(c, 64), m), new(big.Int).And(c, m), true
+}
+
 // Fold computes the closed values exactly, by what each operation means on the IR: a constant, ℤ's + − · (an exact one proven in
 // its word, a wrapping one the residue of ℤ's), U's u64+ u64- u64* and the rows' conversions, each the residue map mod 2⁶⁴; each
 // result read by the printer's residue, and only a value so read feeding a later one. keep excludes a statement the printer
@@ -27,10 +51,7 @@ func (p *Plan) Fold(residue Residue, keep func(s *ir.Stmt) bool) map[ir.V]*big.I
 		if x, ok := out[a]; ok {
 			return x
 		}
-		if d := p.Const[a]; d != nil && d.Kind == core.KInt {
-			return big.NewInt(d.Int)
-		}
-		return nil
+		return p.IntConst(a)
 	}
 	p.F.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {

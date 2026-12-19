@@ -981,10 +981,10 @@ No machine here has a 128-bit register. The program does not say so, and does no
 <!-- gen go docs/book/code/bits/lehmer.oro -->
 ```go
 …
-            v52h, v52l := bits.Mul64(v20, uint64(15750249268501108917))
-            v69 := (int(v19) * (-2696494805208442699))
-            v73 := (int(v52h) + v69)
-            v19, v20 = uint64(v73), v52l
+            v31h, v31l := bits.Mul64(v13, uint64(15750249268501108917))
+            v41 := (int(v12) * (-2696494805208442699))
+            v45 := (int(v31h) + v41)
+            v12, v13 = uint64(v45), v31l
             continue
 ```
 

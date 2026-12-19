@@ -144,6 +144,9 @@ func (p *printer) nat(v ir.V) bool {
 
 // halves are v's two digits as long expressions.
 func (p *printer) halves(v ir.V) (h, l string) {
+	if h, l, ok := p.pl.EConst(v); ok {
+		return longLit(h, "long"), longLit(l, "long")
+	}
 	if p.isDbl(v) {
 		n := p.name(v)
 		return n + "h", n + "l"

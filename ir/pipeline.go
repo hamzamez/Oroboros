@@ -253,6 +253,12 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 	} else if doubled {
 		leg = Decide(tg, f, checked)
 	}
+	// A CONSTANT IS ITS ROW'S LITERAL (ADR 0252), the rows now chosen; what it was made of stays counted, as an expansion's is
+	if first := leg; LiteralConstants(tg, f) > 0 {
+		leg = Decide(tg, f, checked)
+		f.taken += first.Ops - leg.Ops
+		leg.Ops, leg.Proven = first.Ops, leg.Proven+first.Ops-leg.Ops
+	}
 	// THE UNSIGNED WORD AS A PAIR (ADR 0083, ir/pairs.go), on a target whose word
 	// is narrower: every value held there, and every operation on one, expanded
 	// into the halves' operations, which the decision then proves.
@@ -275,9 +281,10 @@ func afterRung(tg *emit.Target, f *Func, name string, sig *core.Sig, checked boo
 		if leg.TermCounted > 0 {
 			return nil, fmt.Errorf("%s: the double word's theory is not proven where it is inlined: %v", name, leg.Refusal(name, tg))
 		}
-		f.taken = first.Ops - leg.Ops
-		leg.Ops += f.taken
-		leg.Proven += f.taken
+		took := first.Ops - leg.Ops
+		f.taken += took
+		leg.Ops += took
+		leg.Proven += took
 	}
 	// THE MAP, REALIZED AFTER THE DECISION (ADR 0120): on a target with no host
 	// map, each map operation becomes its term over the table of its cells, the

@@ -103,8 +103,8 @@ func Fuse(tg *emit.Target, f *Func) int {
 			return nil, false
 		}
 		switch {
-		case d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt:
-			return big.NewInt(d.Lit.Int), true
+		case d.Op == OConst:
+			return ConstValue(d.Lit)
 		case (d.Op == OAdd || d.Op == OSub || d.Op == OMul || d.Op == OAnd || d.Op == OOr || d.Op == OXor ||
 			d.Op == OShl) && len(d.Args) == 2 && d.Name == "":
 			a, ok1 := constant(d.Args[0])

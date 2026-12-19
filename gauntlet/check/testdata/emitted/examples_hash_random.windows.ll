@@ -1632,77 +1632,53 @@ entry:
 
 define internal i64 @"lehmer#kept"(i64 range(i64 0, 1000001) %v0) #0 {
 entry:
-  %.s8 = alloca i64
-  %.s10 = alloca i128
-  %.s15 = alloca i64
-  %v4 = or i64 11400, 0
-  %v5 = or i64 1000000000000000, 0
-  %v6 = mul i64 %v4, %v5
-  %v8 = or i64 714819323198485, 0
-  %v9 = add i64 %v6, %v8
-  store i64 0, ptr %.s8
-  %.x9 = zext i64 %v9 to i128
-  store i128 %.x9, ptr %.s10
-  br label %.head6
-.head6:
-  %v11 = load i64, ptr %.s8
-  %v12 = load i128, ptr %.s10
-  %v13 = icmp samesign sge i64 %v11, %v0
-  br i1 %v13, label %.then12, label %.else13
-.then12:
-  %.dr14 = lshr i128 %v12, 64
-  %v17 = trunc i128 %.dr14 to i64
-  store i64 %v17, ptr %.s15
-  br label %.exit7
-.else13:
-  %v21 = add nuw nsw i64 %v11, 1
-  %.dr17 = lshr i128 %v12, 64
-  %v23 = trunc i128 %.dr17 to i64
-  %v26 = or i64 18446, 0
-  %v27 = or i64 1000000000000000, 0
-  %v28 = mul i64 %v26, %v27
-  %v30 = or i64 744073709551615, 0
-  %v31 = add i64 %v28, %v30
-  %.dw23 = zext i64 %v31 to i128
-  %.dr24 = and i128 %v12, %.dw23
-  %v32 = trunc i128 %.dr24 to i64
-  %v36 = or i64 15750, 0
-  %v37 = or i64 1000000000000000, 0
-  %v38 = mul i64 %v36, %v37
-  %v40 = or i64 249268501108917, 0
-  %v41 = add i64 %v38, %v40
-  %.dw30 = zext i64 %v32 to i128
-  %.dw31 = zext i64 %v41 to i128
-  %v42 = mul nuw i128 %.dw30, %.dw31
-  %.dr33 = lshr i128 %v42, 64
-  %v44 = trunc i128 %.dr33 to i64
-  %v45 = or i64 %v23, 0
-  %v46 = or i64 %v41, 0
-  %v47 = mul i64 %v45, %v46
-  %v48 = or i64 %v32, 0
-  %v49 = mul i64 %v48, 0
-  %v50 = or i64 %v44, 0
-  %v51 = add i64 %v50, %v47
-  %v52 = add i64 %v51, %v49
-  %v53 = or i64 %v52, 0
-  %v56 = or i64 18446, 0
-  %v57 = or i64 1000000000000000, 0
-  %v58 = mul i64 %v56, %v57
-  %v60 = or i64 744073709551615, 0
-  %v61 = add i64 %v58, %v60
-  %.dw48 = zext i64 %v61 to i128
-  %.dr49 = and i128 %v42, %.dw48
-  %v62 = trunc i128 %.dr49 to i64
-  %.dw50 = zext i64 %v53 to i128
-  %v64 = shl i128 %.dw50, 64
-  %.dw52 = zext i64 %v62 to i128
-  %v65 = or i128 %v64, %.dw52
-  store i64 %v21, ptr %.s8
-  store i128 %v65, ptr %.s10
-  br label %.head6
-.exit7:
-  %v10 = load i64, ptr %.s15
-  ret i64 %v10
+  %.s3 = alloca i64
+  %.s4 = alloca i128
+  %.s9 = alloca i64
+  store i64 0, ptr %.s3
+  store i128 11400714819323198485, ptr %.s4
+  br label %.head1
+.head1:
+  %v4 = load i64, ptr %.s3
+  %v5 = load i128, ptr %.s4
+  %v6 = icmp samesign sge i64 %v4, %v0
+  br i1 %v6, label %.then6, label %.else7
+.then6:
+  %.dr8 = lshr i128 %v5, 64
+  %v10 = trunc i128 %.dr8 to i64
+  store i64 %v10, ptr %.s9
+  br label %.exit2
+.else7:
+  %v14 = add nuw nsw i64 %v4, 1
+  %.dr11 = lshr i128 %v5, 64
+  %v16 = trunc i128 %.dr11 to i64
+  %.dr12 = and i128 %v5, 18446744073709551615
+  %v18 = trunc i128 %.dr12 to i64
+  %.dw13 = zext i64 %v18 to i128
+  %v21 = mul nuw i128 %.dw13, 15750249268501108917
+  %.dr15 = lshr i128 %v21, 64
+  %v23 = trunc i128 %.dr15 to i64
+  %v24 = or i64 %v16, 0
+  %v25 = or i64 15750249268501108917, 0
+  %v26 = mul i64 %v24, %v25
+  %v27 = or i64 %v18, 0
+  %v28 = mul i64 %v27, 0
+  %v29 = or i64 %v23, 0
+  %v30 = add i64 %v29, %v26
+  %v31 = add i64 %v30, %v28
+  %v32 = or i64 %v31, 0
+  %.dr25 = and i128 %v21, 18446744073709551615
+  %v34 = trunc i128 %.dr25 to i64
+  %.dw26 = zext i64 %v32 to i128
+  %v36 = shl i128 %.dw26, 64
+  %.dw28 = zext i64 %v34 to i128
+  %v37 = or i128 %v36, %.dw28
+  store i64 %v14, ptr %.s3
+  store i128 %v37, ptr %.s4
+  br label %.head1
+.exit2:
+  %v3 = load i64, ptr %.s9
+  ret i64 %v3
 }
 
 define internal i64 @"pcg#kept"(i64 range(i64 0, 1000001) %v0) #0 {
@@ -1710,7 +1686,7 @@ entry:
   %.s3 = alloca i64
   %.s4 = alloca i128
   %.s8 = alloca i128
-  %.s69 = alloca i64
+  %.s45 = alloca i64
   store i64 0, ptr %.s3
   store i128 42, ptr %.s4
   br label %.head1
@@ -1726,92 +1702,68 @@ entry:
   %v12 = add nuw nsw i64 %v4, 1
   %.dr10 = lshr i128 %v5, 64
   %v14 = trunc i128 %.dr10 to i64
-  %v17 = or i64 18446, 0
-  %v18 = or i64 1000000000000000, 0
-  %v19 = mul i64 %v17, %v18
-  %v21 = or i64 744073709551615, 0
-  %v22 = add i64 %v19, %v21
-  %.dw16 = zext i64 %v22 to i128
-  %.dr17 = and i128 %v5, %.dw16
-  %v23 = trunc i128 %.dr17 to i64
-  %.dw18 = zext i64 %v23 to i128
-  %v26 = mul nuw nsw i128 %.dw18, 4865540595714422341
-  %.dr20 = lshr i128 %v26, 64
-  %v28 = trunc i128 %.dr20 to i64
-  %v29 = or i64 %v14, 0
-  %v30 = mul i64 %v29, 4865540595714422341
-  %v31 = or i64 %v23, 0
-  %v32 = mul i64 %v31, 2549297995355413924
-  %v33 = add i64 %v28, %v30
-  %v34 = add i64 %v33, %v32
-  %v35 = or i64 %v34, 0
-  %v38 = or i64 18446, 0
-  %v39 = or i64 1000000000000000, 0
-  %v40 = mul i64 %v38, %v39
-  %v42 = or i64 744073709551615, 0
-  %v43 = add i64 %v40, %v42
-  %.dw33 = zext i64 %v43 to i128
-  %.dr34 = and i128 %v26, %.dw33
-  %v44 = trunc i128 %.dr34 to i64
-  %.dw35 = zext i64 %v44 to i128
-  %v47 = add nuw nsw i128 %.dw35, 1442695040888963407
-  %.dr37 = lshr i128 %v47, 64
-  %v49 = trunc i128 %.dr37 to i64
-  %v50 = or i64 %v35, 0
-  %v51 = add i64 %v50, 6364136223846793005
-  %v52 = add i64 %v51, %v49
-  %v53 = or i64 %v52, 0
-  %v56 = or i64 18446, 0
-  %v57 = or i64 1000000000000000, 0
-  %v58 = mul i64 %v56, %v57
-  %v60 = or i64 744073709551615, 0
-  %v61 = add i64 %v58, %v60
-  %.dw47 = zext i64 %v61 to i128
-  %.dr48 = and i128 %v47, %.dw47
-  %v62 = trunc i128 %.dr48 to i64
-  %.dw49 = zext i64 %v53 to i128
-  %v64 = shl i128 %.dw49, 64
-  %.dw51 = zext i64 %v62 to i128
-  %v65 = or i128 %v64, %.dw51
+  %.dr11 = and i128 %v5, 18446744073709551615
+  %v16 = trunc i128 %.dr11 to i64
+  %.dw12 = zext i64 %v16 to i128
+  %v19 = mul nuw nsw i128 %.dw12, 4865540595714422341
+  %.dr14 = lshr i128 %v19, 64
+  %v21 = trunc i128 %.dr14 to i64
+  %v22 = or i64 %v14, 0
+  %v23 = mul i64 %v22, 4865540595714422341
+  %v24 = or i64 %v16, 0
+  %v25 = mul i64 %v24, 2549297995355413924
+  %v26 = add i64 %v21, %v23
+  %v27 = add i64 %v26, %v25
+  %v28 = or i64 %v27, 0
+  %.dr22 = and i128 %v19, 18446744073709551615
+  %v30 = trunc i128 %.dr22 to i64
+  %.dw23 = zext i64 %v30 to i128
+  %v33 = add nuw nsw i128 %.dw23, 1442695040888963407
+  %.dr25 = lshr i128 %v33, 64
+  %v35 = trunc i128 %.dr25 to i64
+  %v36 = or i64 %v28, 0
+  %v37 = add i64 %v36, 6364136223846793005
+  %v38 = add i64 %v37, %v35
+  %v39 = or i64 %v38, 0
+  %.dr30 = and i128 %v33, 18446744073709551615
+  %v41 = trunc i128 %.dr30 to i64
+  %.dw31 = zext i64 %v39 to i128
+  %v43 = shl i128 %.dw31, 64
+  %.dw33 = zext i64 %v41 to i128
+  %v44 = or i128 %v43, %.dw33
   store i64 %v12, ptr %.s3
-  store i128 %v65, ptr %.s4
+  store i128 %v44, ptr %.s4
   br label %.head1
 .exit2:
   %v3 = load i128, ptr %.s8
-  %.dr53 = lshr i128 %v3, 64
-  %v67 = trunc i128 %.dr53 to i64
-  %v70 = or i64 18446, 0
-  %v71 = or i64 1000000000000000, 0
-  %v72 = mul i64 %v70, %v71
-  %v74 = or i64 744073709551615, 0
-  %v75 = add i64 %v72, %v74
-  %.dw59 = zext i64 %v75 to i128
-  %.dr60 = and i128 %v3, %.dw59
-  %v76 = trunc i128 %.dr60 to i64
-  %v77 = xor i64 %v67, %v76
-  %.dr62 = lshr i128 %v3, 122
-  %v79 = trunc i128 %.dr62 to i64
-  %v81 = icmp samesign sge i64 %v79, 0
-  %v83 = icmp samesign sle i64 %v79, 63
-  br i1 %v83, label %.then65, label %.else66
-.then65:
-  %v86 = lshr i64 %v77, %v79
-  store i64 %v86, ptr %.s69
-  br label %.join67
-.else66:
-  %v89 = or i64 0, 0
-  store i64 %v89, ptr %.s69
-  br label %.join67
-.join67:
-  %v84 = load i64, ptr %.s69
-  %v91 = sub i64 64, %v79
-  %v93 = and i64 %v91, 63
-  %v94 = or i64 %v77, 0
-  %v95 = shl i64 %v94, %v93
-  %v96 = or i64 %v84, 0
-  %v97 = or i64 %v96, %v95
-  %v98 = or i64 %v97, 0
-  ret i64 %v98
+  %.dr35 = lshr i128 %v3, 64
+  %v46 = trunc i128 %.dr35 to i64
+  %.dr36 = and i128 %v3, 18446744073709551615
+  %v48 = trunc i128 %.dr36 to i64
+  %v49 = xor i64 %v46, %v48
+  %.dr38 = lshr i128 %v3, 122
+  %v51 = trunc i128 %.dr38 to i64
+  %v53 = icmp samesign sge i64 %v51, 0
+  %v55 = icmp samesign sle i64 %v51, 63
+  br i1 %v55, label %.then41, label %.else42
+.then41:
+  %v58 = lshr i64 %v49, %v51
+  store i64 %v58, ptr %.s45
+  br label %.join43
+.else42:
+  %v61 = or i64 0, 0
+  store i64 %v61, ptr %.s45
+  br label %.join43
+.join43:
+  %v56 = load i64, ptr %.s45
+  %v63 = sub i64 64, %v51
+  %v65 = and i64 %v63, 63
+  %v66 = or i64 %v49, 0
+  %v67 = shl i64 %v66, %v65
+  %v68 = or i64 %v56, 0
+  %v69 = or i64 %v68, %v67
+  %v70 = or i64 %v69, 0
+  ret i64 %v70
 }
 
 define internal i64 @"win/print.write~7635cf7e2b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {

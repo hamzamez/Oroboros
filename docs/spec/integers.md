@@ -356,7 +356,8 @@ it is refused. A number becomes an integer by `round(Int, x)`, whose mode may be
 ## 11. Constants
 
 `2^62 + 2^62` is 2⁶³ while compiling as when run: closed arithmetic is ℤ's at every size, and a constant past the word is the host's integer, made once
-([ADR 0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)). A division by a constant 0 is not computed but refused where it is.
+([ADR 0157](../decisions/0157-a-constant-of-z-is-the-hosts-own.md)), except where one machine word or two hold it and each of its uses: then it is that row's literal, so `x < 2^125` makes
+no x an integer of any size ([ADR 0252](../decisions/0252-a-constant-is-the-literal-of-the-least-row-that-holds-its-uses.md)). A division by a constant 0 is not computed but refused where it is.
 
 ## 12. Edge cases, and what each says
 

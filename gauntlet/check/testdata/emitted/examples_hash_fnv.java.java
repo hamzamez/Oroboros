@@ -105,55 +105,55 @@ public final class examples_hash_fnv.java {
 				final int v108 = v106.length;
 				v107.write(v106, 0, v108);
 				v107.flush();
-				int v122 = 0;
-				long v123 = (-3750763034362895579L);
-				for (;; v122 = (v122 + 1)) {
-					final int v124 = v33.length;
-					final boolean v125 = (v122 < v124);
-					if (v125) {
-						final int v130 = (v33[v122] & 0xFF);
-						final long v132 = (v123 ^ v130);
-						final long v134 = (v132 * 1099511628211L);
-						v123 = v134;
+				int v115 = 0;
+				long v116 = (-3750763034362895579L);
+				for (;; v115 = (v115 + 1)) {
+					final int v117 = v33.length;
+					final boolean v118 = (v115 < v117);
+					if (v118) {
+						final int v123 = (v33[v115] & 0xFF);
+						final long v125 = (v116 ^ v123);
+						final long v127 = (v125 * 1099511628211L);
+						v116 = v127;
 						continue;
 					}
 					break;
 				}
-				int v141 = 0;
-				long v142 = v123;
-				String v143 = "";
-				for (;; v141 = (v141 + 1)) {
-					final boolean v145 = (v141 >= 16);
-					if (v145) {
+				int v134 = 0;
+				long v135 = v116;
+				String v136 = "";
+				for (;; v134 = (v134 + 1)) {
+					final boolean v138 = (v134 >= 16);
+					if (v138) {
 						break;
 					}
-					final long v150 = (Long.remainderUnsigned(v142, 16));
-					final boolean v153 = (v150 < 10);
-					if (v153) {
-						final long v158 = ((4 >= 64 ? 0L : v142 >>> 4));
-						final long v162 = (Long.remainderUnsigned(v142, 16));
-						final long v165 = (48 + v162);
-						final String v166 = (new String(Character.toChars((int) v165)));
-						final String v167 = (v166.concat(v143));
-						v142 = v158;
-						v143 = v167;
+					final long v143 = (Long.remainderUnsigned(v135, 16));
+					final boolean v146 = (v143 < 10);
+					if (v146) {
+						final long v151 = ((4 >= 64 ? 0L : v135 >>> 4));
+						final long v155 = (Long.remainderUnsigned(v135, 16));
+						final long v158 = (48 + v155);
+						final String v159 = (new String(Character.toChars((int) v158)));
+						final String v160 = (v159.concat(v136));
+						v135 = v151;
+						v136 = v160;
 						continue;
 					}
-					final long v172 = ((4 >= 64 ? 0L : v142 >>> 4));
-					final long v176 = (Long.remainderUnsigned(v142, 16));
-					final long v179 = (87 + v176);
-					final String v180 = (new String(Character.toChars((int) v179)));
-					final String v181 = (v180.concat(v143));
-					v142 = v172;
-					v143 = v181;
+					final long v165 = ((4 >= 64 ? 0L : v135 >>> 4));
+					final long v169 = (Long.remainderUnsigned(v135, 16));
+					final long v172 = (87 + v169);
+					final String v173 = (new String(Character.toChars((int) v172)));
+					final String v174 = (v173.concat(v136));
+					v135 = v165;
+					v136 = v174;
 					continue;
 				}
-				final String v183 = (v143.concat("\n"));
-				final byte[] v184 = (v183.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-				final java.io.PrintStream v185 = (java.lang.System.out);
-				final int v186 = v184.length;
-				v185.write(v184, 0, v186);
-				v185.flush();
+				final String v176 = (v136.concat("\n"));
+				final byte[] v177 = (v176.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				final java.io.PrintStream v178 = (java.lang.System.out);
+				final int v179 = v177.length;
+				v178.write(v177, 0, v179);
+				v178.flush();
 			}
 		}
 		return 0;

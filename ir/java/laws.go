@@ -6,7 +6,6 @@ import (
 	"regexp"
 	"strconv"
 
-	"oroboros/core"
 	"oroboros/ir"
 	"oroboros/ir/plan"
 )
@@ -88,10 +87,7 @@ func (p *printer) constOf(v ir.V) *big.Int {
 	if x, ok := p.folded[v]; ok {
 		return x
 	}
-	if d := p.pl.Const[v]; d != nil && d.Kind == core.KInt {
-		return big.NewInt(d.Int)
-	}
-	return nil
+	return p.pl.IntConst(v)
 }
 
 // identity is the other operand where s is a monoid's operation with its identity element: x + 0, 0 + x, x − 0, x | 0, x ⊕ 0,

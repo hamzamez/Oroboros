@@ -10,14 +10,14 @@ var oroGenBig0, _ = new(big.Int).SetString("18446744073709551616", 10)
 func GenAdd(v0 uint64, v1 uint64, v2 uint64, v3 uint64) (uint64, uint64, int) {
 	v4l, v4c := bits.Add64(v1, v3, 0)
 	v4h := v4c
-	v16l, v16c := bits.Add64(v0, v2, 0)
-	v16h := v16c
-	v35l, v35c := bits.Add64(v16l, v4h, 0)
-	v35h := v35c
-	v38 := int(v16h)
-	v40 := int(v35h)
-	v41 := (v38 + v40)
-	return v35l, v4l, int(uint64(v41))
+	v9l, v9c := bits.Add64(v0, v2, 0)
+	v9h := v9c
+	v21l, v21c := bits.Add64(v9l, v4h, 0)
+	v21h := v21c
+	v24 := int(v9h)
+	v26 := int(v21h)
+	v27 := (v24 + v26)
+	return v21l, v4l, int(uint64(v27))
 }
 
 func GenDecimal(v0 uint64, v1 uint64) string {
@@ -26,57 +26,57 @@ func GenDecimal(v0 uint64, v1 uint64) string {
 
 func GenDivw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, uint64) {
 	v9 := int(((v0 % v2)))
-	var v37 uint64
+	var v30 uint64
 	if ((uint64(v9) < v2)) {
-		v41l := uint64(0)
-		v41h := uint64(v9)
-		v42l := (v41l | v1)
-		v42h := (v41h | uint64(0))
-		v43q, _ := bits.Div64(v42h, v42l, uint64(v2))
-		v43 := v43q
-		v37 = v43
+		v34l := uint64(0)
+		v34h := uint64(v9)
+		v35l := (v34l | v1)
+		v35h := (v34h | uint64(0))
+		v36q, _ := bits.Div64(v35h, v35l, uint64(v2))
+		v36 := v36q
+		v30 = v36
 	} else {
 		panic("the double word's division by a word: its high digit is not below the divisor")
 	}
-	var v53 uint64
+	var v46 uint64
 	if ((uint64(0) < v2)) {
-		v53 = ((uint64(v9) / v2))
+		v46 = ((uint64(v9) / v2))
 	} else {
 		panic("the double word's division by a word: its high digit is not below the divisor")
 	}
-	v64 := (int(v53) * int(v2))
-	v66 := (v9 - v64)
-	var v69 uint64
-	if ((uint64(v66) < v2)) {
-		v73l := uint64(0)
-		v73h := uint64(v66)
-		v74l := (v73l | v1)
-		v74h := (v73h | uint64(0))
-		v75q, _ := bits.Div64(v74h, v74l, uint64(v2))
-		v75 := v75q
-		v69 = v75
+	v57 := (int(v46) * int(v2))
+	v59 := (v9 - v57)
+	var v62 uint64
+	if ((uint64(v59) < v2)) {
+		v66l := uint64(0)
+		v66h := uint64(v59)
+		v67l := (v66l | v1)
+		v67h := (v66h | uint64(0))
+		v68q, _ := bits.Div64(v67h, v67l, uint64(v2))
+		v68 := v68q
+		v62 = v68
 	} else {
 		panic("the double word's division by a word: its high digit is not below the divisor")
 	}
-	v82 := (int(v69) * int(v2))
-	v84 := (int(v1) - v82)
-	return ((v0 / v2)), v37, uint64(v84)
+	v75 := (int(v62) * int(v2))
+	v77 := (int(v1) - v75)
+	return ((v0 / v2)), v30, uint64(v77)
 }
 
 func GenMulw(v0 uint64, v1 uint64, v2 uint64) (uint64, uint64, int) {
 	v3h, v3l := bits.Mul64(v1, v2)
-	v15h, v15l := bits.Mul64(v0, v2)
-	v32l, v32c := bits.Add64(v15l, v3h, 0)
-	v32h := v32c
-	v35 := int(v15h)
-	v37 := int(v32h)
-	v38 := (v35 + v37)
-	var v73 int
-	if ((uint64(v38) == uint64(0))) {
-		v73 = 0
+	v8h, v8l := bits.Mul64(v0, v2)
+	v18l, v18c := bits.Add64(v8l, v3h, 0)
+	v18h := v18c
+	v21 := int(v8h)
+	v23 := int(v18h)
+	v24 := (v21 + v23)
+	var v38 int
+	if ((uint64(v24) == uint64(0))) {
+		v38 = 0
 	} else {
-		v73 = 1
+		v38 = 1
 	}
-	return v32l, v3l, v73
+	return v18l, v3l, v38
 }
 

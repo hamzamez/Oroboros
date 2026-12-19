@@ -1083,11 +1083,11 @@ func IntegersMid(v0 int, v1 int) int {
     v2l, v2c := bits.Add64(uint64(v0), uint64(v1), 0)
     v2h := uint64(v0 >> 63) + uint64(v1 >> 63) + v2c
 …
-    v23l, v23c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 1)), 0)
+    v16l, v16c := bits.Add64(v2l, uint64(((0 - int(((uint64(v4) >> 63)))) & 1)), 0)
 …
-    v41 := ((v23l >> 1))
-    v45 := (v29 << 63)
-    return int(((v41 | uint64(v45))))
+    v27 := ((v16l >> 1))
+    v31 := (v22 << 63)
+    return int(((v27 | uint64(v31))))
 }
 ```
 
@@ -1494,9 +1494,9 @@ export fn scaled(n ∈ 0..2^40) (0..2^40) { square(n) / 2^40 }
 ```go
 …
     v1h, v1l := bits.Mul64(uint64(v0), uint64(v0))
-    v15 := ((v1l >> 40))
-    v19 := (int(v1h) << 24)
-    return int(((v15 | uint64(v19))))
+    v8 := ((v1l >> 40))
+    v12 := (int(v1h) << 24)
+    return int(((v8 | uint64(v12))))
 }
 ```
 

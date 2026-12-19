@@ -2433,22 +2433,16 @@ entry:
   %v353 = mul nuw i128 %.dw287, %.dw288
   %.dw290 = zext i64 %v275 to i128
   %v354 = add nuw i128 %v353, %.dw290
-  %v357 = or i64 18446, 0
-  %v358 = or i64 1000000000000000, 0
-  %v359 = mul i64 %v357, %v358
-  %v361 = or i64 744073709551615, 0
-  %v362 = add i64 %v359, %v361
-  %.dw297 = zext i64 %v362 to i128
-  %.dr298 = and i128 %v354, %.dw297
-  %v363 = trunc i128 %.dr298 to i64
-  %.d299 = getelementptr inbounds i8, ptr %v276, i64 8
-  %.e300 = getelementptr inbounds i64, ptr %.d299, i64 %v274
-  store i64 %v363, ptr %.e300
-  %v366 = add nuw nsw i64 %v274, 1
-  %.dr302 = lshr i128 %v354, 64
-  %v368 = trunc i128 %.dr302 to i64
-  store i64 %v366, ptr %.s217
-  store i64 %v368, ptr %.s218
+  %.dr292 = and i128 %v354, 18446744073709551615
+  %v356 = trunc i128 %.dr292 to i64
+  %.d293 = getelementptr inbounds i8, ptr %v276, i64 8
+  %.e294 = getelementptr inbounds i64, ptr %.d293, i64 %v274
+  store i64 %v356, ptr %.e294
+  %v359 = add nuw nsw i64 %v274, 1
+  %.dr296 = lshr i128 %v354, 64
+  %v361 = trunc i128 %.dr296 to i64
+  store i64 %v359, ptr %.s217
+  store i64 %v361, ptr %.s218
   store ptr %v276, ptr %.s219
   br label %.head215
 .exit216:
@@ -3625,22 +3619,16 @@ entry:
   %v736 = mul nuw i128 %.dw596, %.dw597
   %.dw599 = zext i64 %v658 to i128
   %v737 = add nuw i128 %v736, %.dw599
-  %v740 = or i64 18446, 0
-  %v741 = or i64 1000000000000000, 0
-  %v742 = mul i64 %v740, %v741
-  %v744 = or i64 744073709551615, 0
-  %v745 = add i64 %v742, %v744
-  %.dw606 = zext i64 %v745 to i128
-  %.dr607 = and i128 %v737, %.dw606
-  %v746 = trunc i128 %.dr607 to i64
-  %.d608 = getelementptr inbounds i8, ptr %v659, i64 8
-  %.e609 = getelementptr inbounds i64, ptr %.d608, i64 %v657
-  store i64 %v746, ptr %.e609
-  %v749 = add nuw nsw i64 %v657, 1
-  %.dr611 = lshr i128 %v737, 64
-  %v751 = trunc i128 %.dr611 to i64
-  store i64 %v749, ptr %.s526
-  store i64 %v751, ptr %.s527
+  %.dr601 = and i128 %v737, 18446744073709551615
+  %v739 = trunc i128 %.dr601 to i64
+  %.d602 = getelementptr inbounds i8, ptr %v659, i64 8
+  %.e603 = getelementptr inbounds i64, ptr %.d602, i64 %v657
+  store i64 %v739, ptr %.e603
+  %v742 = add nuw nsw i64 %v657, 1
+  %.dr605 = lshr i128 %v737, 64
+  %v744 = trunc i128 %.dr605 to i64
+  store i64 %v742, ptr %.s526
+  store i64 %v744, ptr %.s527
   store ptr %v659, ptr %.s528
   br label %.head524
 .exit525:

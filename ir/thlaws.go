@@ -57,8 +57,9 @@ func orderLaws(f *Func) bool {
 			return closed(d.Args[j], depth+1)
 		}
 		switch {
-		case d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt:
-			return big.NewInt(d.Lit.Int)
+		case d.Op == OConst:
+			c, _ := ConstValue(d.Lit) // U's literal past int64 too (ADR 0252)
+			return c
 		case d.Op == OCall && d.Name == "u64-of" && len(d.Args) == 1:
 			if x := arg(0); x != nil {
 				return new(big.Int).Mod(x, b64)

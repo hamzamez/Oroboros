@@ -40,6 +40,10 @@ var NoFlags bool
 // operands: the fault TestAFlagWithoutItsProofIsCaught plants.
 var plantNuwFault bool
 
+// PlantWideLiteralSigned spells U's literal past 2⁶³ as its 64 bits read signed, wrong where it flows into i128
+// (cmd/build's TestTheExamplesAnswerAlike).
+var PlantWideLiteralSigned bool
+
 // FromFunc prints a lowered and DECIDED function: the step to IR_P, the
 // verifier, and the printer.
 func FromFunc(tg *emit.Target, f *ir.Func) (string, error) {
@@ -394,8 +398,14 @@ func (p *printer) lit(d *core.Term, ty string) string {
 		}
 		return strconv.FormatInt(d.Int, 10)
 	}
-	if v, ok := new(big.Int).SetString(d.String(), 10); ok && v.IsInt64() {
-		return v.String()
+	// A LITERAL IS ITS INTEGER'S DECIMAL AT EVERY WIDTH (ADR 0252): LLVM reads 14695981039346656037 at i64 as its 64 bits, so a
+	// literal of U spells one way where it is read as a word and where it flows into i128. Spelled signed at i64, 2⁶³ compared
+	// in i128 was −2⁶³, and a generator's odd seed past 2⁶³ a negative number (PlantWideLiteralSigned)
+	if c, ok := ir.ConstValue(d); ok && (ty == "i128" || c.IsInt64() || ty == "i64" && c.Sign() >= 0 && c.BitLen() <= 64) {
+		if PlantWideLiteralSigned && !c.IsInt64() && c.BitLen() <= 64 {
+			return strconv.FormatInt(int64(c.Uint64()), 10)
+		}
+		return c.String()
 	}
 	p.fail("literal %s has no LLVM spelling", core.ShowTerm(d))
 	return "0"

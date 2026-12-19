@@ -1077,6 +1077,10 @@ gauntlet/differential/cases/var-around-jump.oro go 281
 gauntlet/differential/cases/var-around-jump.oro browser 62
 gauntlet/differential/cases/var-around-jump.oro java 46
 gauntlet/differential/cases/var-around-jump.oro windows 109
+gauntlet/differential/cases/wide-seed.oro go 453
+gauntlet/differential/cases/wide-seed.oro browser 203
+gauntlet/differential/cases/wide-seed.oro java 250
+gauntlet/differential/cases/wide-seed.oro windows 2171
 gauntlet/differential/cases/word-wide-native.oro go 187
 gauntlet/differential/cases/word-wide-native.oro browser 93
 gauntlet/differential/cases/word-wide-native.oro java 31

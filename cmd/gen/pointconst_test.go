@@ -29,9 +29,12 @@ func TestAPointIsItsConstantAtAnExport(t *testing.T) {
 	}
 	ir.PlantRecombinePoints = true
 	code, err := surfaceGen(t, "go", map[string]string{"p.oro": src})
+	// and the recombination's word operations are unbounded where the constant under them is ℤ's, as every one past U was (ADR 0252)
 	ir.PlantRungOpaque = true
+	ir.PlantEConstantSupply = true
 	_, opaque := surfaceGen(t, "go", map[string]string{"p.oro": src})
 	ir.PlantRecombinePoints, ir.PlantRungOpaque = false, false
+	ir.PlantEConstantSupply = false
 	if err != nil || len(code) <= len(whole) {
 		t.Errorf("with a point recombined Go should compute it, in more code: %v, %d bytes against %d", err, len(code), len(whole))
 	}
@@ -45,17 +48,17 @@ func TestAPointIsItsConstantAtAnExport(t *testing.T) {
 // layer it provides: Go's package-level *big.Int made once, the JVM's static
 // BigInteger, a BigInt literal, windows' numeral in read-only data. Built from
 // its digits where it was read, a loop over 2¹⁰⁰ ran 2.4× slower on Go and 3.5×
-// on windows. PlantConstantSpined builds it from its digits again.
+// on windows. The constant is 2²⁰⁰, past the double word: 2¹⁰⁰ with its uses there is two digits now (ADR 0252). PlantConstantSpined builds it from its digits again.
 func TestAConstantIsTheHostsOwn(t *testing.T) {
 	const src = "export fn sum(n ∈ 0..1000) (Int) {\n" +
 		"    loop i = 0, acc = 0 {\n" +
-		"        i < n -> again(i + 1, acc + i * 1267650600228229401496703205376)\n" +
+		"        i < n -> again(i + 1, acc + i * 1606938044258990275541962092341162602522202993782792835301376)\n" +
 		"        else -> acc\n    }\n}\n"
 	want := map[string]string{
-		"go":      `SetString("1267650600228229401496703205376", 10)`,
-		"java":    `static final java.math.BigInteger oroBig0 = new java.math.BigInteger("1267650600228229401496703205376")`,
-		"js":      "1267650600228229401496703205376n",
-		"windows": "= private unnamed_addr constant { i64, [3 x i64] } { i64 3, [3 x i64] [i64 0, i64 68719476736, i64 4] }",
+		"go":      `SetString("1606938044258990275541962092341162602522202993782792835301376", 10)`,
+		"java":    `static final java.math.BigInteger oroBig0 = new java.math.BigInteger("1606938044258990275541962092341162602522202993782792835301376")`,
+		"js":      "1606938044258990275541962092341162602522202993782792835301376n",
+		"windows": "= private unnamed_addr constant { i64, [5 x i64] } { i64 5, [5 x i64] [i64 0, i64 0, i64 0, i64 256, i64 8] }",
 	}
 	for target, w := range want {
 		code, err := surfaceGen(t, target, map[string]string{"p.oro": src})

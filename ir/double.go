@@ -800,6 +800,10 @@ func Doubles(f *Func) map[V]bool {
 					out[v] = true
 				}
 			}
+			// E's literal is marked by its type, the point it is (ADR 0252)
+			if s.Op == OConst && len(s.Res) == 1 && pastBothWords(f.Types[s.Res[0]]) {
+				out[s.Res[0]] = true
+			}
 			if s.Op == OIndex && len(s.Res) == 1 && DoubleTable(f.Types[s.Args[0]]) && pastBothWords(f.Types[s.Res[0]]) {
 				out[s.Res[0]] = true
 			}

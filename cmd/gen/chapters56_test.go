@@ -12,12 +12,12 @@ import (
 // refused, refusals with the wrong reason, and one decision (ADR 0116).
 
 // A VALUE PROVEN IN THE WORD COMES BACK INTO IT (finding 28, ADR 0079 item 4):
-// `t ∈ Nat = 2^70 + n; t - 2^70` is held above the word, and its fact is
+// `t ∈ Nat = 2^200 + n; t - 2^200` is held above the word, and its fact is
 // [0, 100], so at a result declared 0..100 it is r(v), the retraction ℤ ⇀ S,
 // the identity on S. THE PLANTED FAULT refuses every value above the word at a
 // word position, its fact unread.
 func TestAValueProvenInTheWordComesBackIntoIt(t *testing.T) {
-	const src = "export fn g(n ∈ 0..100) (0..100) {\n    t ∈ Nat = 2^70 + n\n    t - 2^70\n}\n"
+	const src = "export fn g(n ∈ 0..100) (0..100) {\n    t ∈ Nat = 2^200 + n\n    t - 2^200\n}\n"
 	for _, tg := range []string{"go", "js", "java", "windows"} {
 		if _, err := surfaceGen(t, tg, map[string]string{"p.oro": src}); err != nil {
 			t.Fatalf("on %s: %v", tg, err)

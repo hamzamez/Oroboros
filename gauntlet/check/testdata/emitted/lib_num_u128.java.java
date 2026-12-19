@@ -39,18 +39,18 @@ public final class lib_num_u128.java {
 		final long v4l = (v1 + v3);
 		final long v4h = (v1 >> 63) + (v3 >> 63) + (((v1 & v3) | ((v1 | v3) & ~v4l)) >>> 63);
 		final long v6 = v4h;
-		final long v15 = v4l;
-		final long v16l = (v0 + v2);
-		final long v16h = (v0 >> 63) + (v2 >> 63) + (((v0 & v2) | ((v0 | v2) & ~v16l)) >>> 63);
-		final long v18 = v16h;
-		final long v27 = v16l;
-		final long v35l = (v27 + v6);
-		final long v35h = 0L + 0L + (((v27 & v6) | ((v27 | v6) & ~v35l)) >>> 63);
-		final long v38 = (v18 + 0);
-		final long v40 = v35h;
-		final long v41 = (v38 + v40);
-		final long v51 = v35l;
-		return new Tup_long_long_int(v51, v15, (int) (v41));
+		final long v8 = v4l;
+		final long v9l = (v0 + v2);
+		final long v9h = (v0 >> 63) + (v2 >> 63) + (((v0 & v2) | ((v0 | v2) & ~v9l)) >>> 63);
+		final long v11 = v9h;
+		final long v13 = v9l;
+		final long v21l = (v13 + v6);
+		final long v21h = 0L + 0L + (((v13 & v6) | ((v13 | v6) & ~v21l)) >>> 63);
+		final long v24 = (v11 + 0);
+		final long v26 = v21h;
+		final long v27 = (v24 + v26);
+		final long v30 = v21l;
+		return new Tup_long_long_int(v30, v8, (int) (v27));
 	}
 
 	public static String genDecimal(long v0, long v1) {
@@ -65,71 +65,71 @@ public final class lib_num_u128.java {
 	public static Tup_long_long_long genDivw(long v0, long v1, long v2) {
 		final long v3 = (Long.remainderUnsigned(v0, v2));
 		final long v20 = (v3 + 0);
-		final long v35 = (Long.divideUnsigned(v0, v2));
-		final boolean v36 = ((Long.compareUnsigned(v20, v2) < 0));
-		long v37 = 0;
-		if (v36) {
-			final long v41l = 0L;
-			final long v41h = (v20 << 0);
-			final long v42l = (v41l | v1);
-			final long v42h = (v41h | 0L);
-			final long v43q = oroDivlu(v42h, v42l, v2);
-			final long v43 = v43q;
-			v37 = v43;
+		final long v28 = (Long.divideUnsigned(v0, v2));
+		final boolean v29 = ((Long.compareUnsigned(v20, v2) < 0));
+		long v30 = 0;
+		if (v29) {
+			final long v34l = 0L;
+			final long v34h = (v20 << 0);
+			final long v35l = (v34l | v1);
+			final long v35h = (v34h | 0L);
+			final long v36q = oroDivlu(v35h, v35l, v2);
+			final long v36 = v36q;
+			v30 = v36;
 		} else {
 			throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
 		}
-		final boolean v52 = ((Long.compareUnsigned(0, v2) < 0));
-		long v53 = 0;
-		if (v52) {
-			final long v58 = (Long.divideUnsigned(v20, v2));
-			v53 = v58;
+		final boolean v45 = ((Long.compareUnsigned(0, v2) < 0));
+		long v46 = 0;
+		if (v45) {
+			final long v51 = (Long.divideUnsigned(v20, v2));
+			v46 = v51;
 		} else {
 			throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
 		}
-		final long v64 = (v53 * v2);
-		final long v66 = (v20 - v64);
-		final boolean v68 = ((Long.compareUnsigned(v66, v2) < 0));
-		long v69 = 0;
-		if (v68) {
-			final long v73l = 0L;
-			final long v73h = (v66 << 0);
-			final long v74l = (v73l | v1);
-			final long v74h = (v73h | 0L);
-			final long v75q = oroDivlu(v74h, v74l, v2);
-			final long v75 = v75q;
-			v69 = v75;
+		final long v57 = (v46 * v2);
+		final long v59 = (v20 - v57);
+		final boolean v61 = ((Long.compareUnsigned(v59, v2) < 0));
+		long v62 = 0;
+		if (v61) {
+			final long v66l = 0L;
+			final long v66h = (v59 << 0);
+			final long v67l = (v66l | v1);
+			final long v67h = (v66h | 0L);
+			final long v68q = oroDivlu(v67h, v67l, v2);
+			final long v68 = v68q;
+			v62 = v68;
 		} else {
 			throw new IllegalStateException("the double word's division by a word: its high digit is not below the divisor");
 		}
-		final long v82 = (v69 * v2);
-		final long v84 = (v1 - v82);
-		return new Tup_long_long_long(v35, v37, v84);
+		final long v75 = (v62 * v2);
+		final long v77 = (v1 - v75);
+		return new Tup_long_long_long(v28, v30, v77);
 	}
 
 	public static Tup_long_long_int genMulw(long v0, long v1, long v2) {
 		final long v3l = (v1 * v2);
 		final long v3h = Math.multiplyHigh(v1, v2);
 		final long v5 = v3h;
-		final long v14 = v3l;
-		final long v15l = (v0 * v2);
-		final long v15h = Math.multiplyHigh(v0, v2);
-		final long v17 = v15h;
-		final long v26 = v15l;
-		final long v32l = (v26 + v5);
-		final long v32h = 0L + 0L + (((v26 & v5) | ((v26 | v5) & ~v32l)) >>> 63);
-		final long v35 = (v17 + 0);
-		final long v37 = v32h;
-		final long v38 = (v35 + v37);
-		final long v48 = v32l;
-		final boolean v72 = ((v38 == 0));
-		int v73 = 0;
-		if (v72) {
-			v73 = 0;
+		final long v7 = v3l;
+		final long v8l = (v0 * v2);
+		final long v8h = Math.multiplyHigh(v0, v2);
+		final long v10 = v8h;
+		final long v12 = v8l;
+		final long v18l = (v12 + v5);
+		final long v18h = 0L + 0L + (((v12 & v5) | ((v12 | v5) & ~v18l)) >>> 63);
+		final long v21 = (v10 + 0);
+		final long v23 = v18h;
+		final long v24 = (v21 + v23);
+		final long v27 = v18l;
+		final boolean v37 = ((v24 == 0));
+		int v38 = 0;
+		if (v37) {
+			v38 = 0;
 		} else {
-			v73 = 1;
+			v38 = 1;
 		}
-		return new Tup_long_long_int(v48, v14, v73);
+		return new Tup_long_long_int(v27, v7, v38);
 	}
 
 }

@@ -275,6 +275,19 @@ module dbl/e {
         }
     }
 
+    // the same at a count known at run time, k ∈ [0, 2·width − 1], k = 0 apart as vshru's is
+    pub fn vshrs(h, l, k) {
+        if k == 0 {
+            (h, l)
+        } else {
+            if k < width {
+                ((sread(h) >> k) & m, (l >> k) | ((h << (width - k)) mod b))
+            } else {
+                ((sread(h) >> (width - 1)) & m, (sread(h) >> (k - width)) & m)
+            }
+        }
+    }
+
     // ℤ's 2-adic or on two values of E, digit by digit
     pub fn eor(ah, al, bh, bl) {
         (ah | bh, al | bl)

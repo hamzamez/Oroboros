@@ -10744,3 +10744,52 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/text.oro go`
 - new source — `lib/text.oro java`
 - new source — `lib/text.oro windows`
+
+## 2026-12-19 — on 8a54f449, with uncommitted changes
+
+**Reason:** ADR 0252: a constant past int64 is the literal of the least row that holds it and its uses; the pieces it was summed from are gone, so every changed program is the same or shorter, and a shift of two words by a count of the run is the theory's
+
+1192 runs: 849 emitted, 343 refused; 6254 of 6256 integer operations bounded, 1401 of 1526 loops proven. compiler pass, differential pass, tooling pass.
+
+40 change(s), 10 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- emitted text changed — `examples/big/fact.oro windows`
+- emitted text changed — `examples/big/fib.oro windows`
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text renamed (α) — `examples/hash/fnv.oro go`
+- emitted text renamed (α) — `examples/hash/fnv.oro java`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text renamed (α) — `examples/hash/random.oro go`
+- emitted text changed — `examples/hash/random.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/map/catalan.oro windows`
+- emitted text changed — `examples/map/hailstone.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/ascription-double.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/ascription-double.oro java`
+- emitted text changed — `gauntlet/differential/cases/big-bits.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/double-word.oro go`
+- emitted text changed — `gauntlet/differential/cases/double-word.oro java`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64-fold.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64-fold.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64-fold.oro windows`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64.oro go`
+- emitted text renamed (α) — `gauntlet/differential/cases/fnv64.oro java`
+- emitted text changed — `gauntlet/differential/cases/fnv64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
+- new source — `gauntlet/differential/cases/wide-seed.oro browser`
+- new source — `gauntlet/differential/cases/wide-seed.oro go`
+- new source — `gauntlet/differential/cases/wide-seed.oro java`
+- new source — `gauntlet/differential/cases/wide-seed.oro windows`
+- emitted text changed — `lib/num/u128.oro go`
+- emitted text changed — `lib/num/u128.oro java`
+- emitted text changed — `lib/num/u128.oro windows`

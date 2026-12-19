@@ -60,44 +60,39 @@ entry:
   ret i64 %v3
 }
 
-define internal i64 @"fnv64~0db40def02"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i64 @"fnv64~31cc371c2f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
-  %.s8 = alloca i64
-  %.s9 = alloca i64
-  %.s21 = alloca i64
-  %v4 = or i64 14695, 0
-  %v5 = or i64 1000000000000000, 0
-  %v6 = mul i64 %v4, %v5
-  %v8 = or i64 981039346656037, 0
-  %v9 = add i64 %v6, %v8
-  store i64 0, ptr %.s8
-  store i64 %v9, ptr %.s9
-  br label %.head6
-.head6:
-  %v11 = load i64, ptr %.s8
-  %v12 = load i64, ptr %.s9
-  %v13 = load i64, ptr %v0
-  %v14 = icmp samesign slt i64 %v11, %v13
-  br i1 %v14, label %.then11, label %.else12
-.then11:
-  %v18 = add nuw nsw i64 %v11, 1
-  %.d14 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e15 = getelementptr inbounds i8, ptr %.d14, i64 %v11
-  %.b16 = load i8, ptr %.e15
-  %v19 = zext i8 %.b16 to i64
-  %v20 = or i64 %v12, 0
-  %v21 = xor i64 %v20, %v19
-  %v23 = mul i64 %v21, 1099511628211
-  %v24 = or i64 %v23, 0
-  store i64 %v18, ptr %.s8
-  store i64 %v24, ptr %.s9
-  br label %.head6
-.else12:
-  store i64 %v12, ptr %.s21
-  br label %.exit7
-.exit7:
-  %v10 = load i64, ptr %.s21
-  ret i64 %v10
+  %.s3 = alloca i64
+  %.s4 = alloca i64
+  %.s16 = alloca i64
+  store i64 0, ptr %.s3
+  store i64 14695981039346656037, ptr %.s4
+  br label %.head1
+.head1:
+  %v4 = load i64, ptr %.s3
+  %v5 = load i64, ptr %.s4
+  %v6 = load i64, ptr %v0
+  %v7 = icmp samesign slt i64 %v4, %v6
+  br i1 %v7, label %.then6, label %.else7
+.then6:
+  %v11 = add nuw nsw i64 %v4, 1
+  %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e10 = getelementptr inbounds i8, ptr %.d9, i64 %v4
+  %.b11 = load i8, ptr %.e10
+  %v12 = zext i8 %.b11 to i64
+  %v13 = or i64 %v5, 0
+  %v14 = xor i64 %v13, %v12
+  %v16 = mul i64 %v14, 1099511628211
+  %v17 = or i64 %v16, 0
+  store i64 %v11, ptr %.s3
+  store i64 %v17, ptr %.s4
+  br label %.head1
+.else7:
+  store i64 %v5, ptr %.s16
+  br label %.exit2
+.exit2:
+  %v3 = load i64, ptr %.s16
+  ret i64 %v3
 }
 
 define i64 @gen_main() #0 {
@@ -152,7 +147,7 @@ entry:
   %v41 = load i64, ptr %v40
   %v42 = call i64 @"win/print.write~4ce98bf281"(ptr %v40, ptr %v39)
   %v44 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %v45 = call i64 @"fnv64~0db40def02"(ptr %v20)
+  %v45 = call i64 @"fnv64~31cc371c2f"(ptr %v20)
   %v47 = call ptr @"hex~8c2fcb7334"(i64 %v45)
   %v48 = getelementptr i8, ptr %v47, i64 0
   %v49 = load i64, ptr %v48

@@ -46,43 +46,37 @@ entry:
   %v14 = load i1, ptr %.s13
   br i1 %v14, label %.then20, label %.else21
 .then20:
-  %v28 = or i64 9223000000000000000, 0
-  %v29 = or i64 372036854775808, 0
-  %v30 = add i64 %v28, %v29
-  %v31 = icmp ugt i64 %v4, %v30
-  br i1 %v31, label %.then26, label %.else27
-.then26:
+  %v27 = icmp ugt i64 %v4, 9223372036854775808
+  br i1 %v27, label %.then23, label %.else24
+.then23:
   call void @llvm.trap()
   unreachable
-.else27:
-  %v37 = or i64 9223000000000000000, 0
-  %v38 = or i64 372036854775808, 0
-  %v39 = add i64 %v37, %v38
-  %v40 = icmp eq i64 %v4, %v39
-  br i1 %v40, label %.then33, label %.else34
-.then33:
+.else24:
+  %v32 = icmp eq i64 %v4, 9223372036854775808
+  br i1 %v32, label %.then27, label %.else28
+.then27:
   ret i64 -9223372036854775808
-.else34:
-  %v45 = or i64 %v4, 0
-  %v46 = icmp eq i64 %v45, 0
-  br i1 %v46, label %.then37, label %.else38
-.then37:
+.else28:
+  %v37 = or i64 %v4, 0
+  %v38 = icmp eq i64 %v37, 0
+  br i1 %v38, label %.then31, label %.else32
+.then31:
   ret i64 0
-.else38:
-  %v51 = or i64 %v4, 0
-  %v52 = sub nuw nsw i64 %v51, 1
-  %v54 = sub nsw i64 -1, %v52
-  ret i64 %v54
+.else32:
+  %v43 = or i64 %v4, 0
+  %v44 = sub nuw nsw i64 %v43, 1
+  %v46 = sub nsw i64 -1, %v44
+  ret i64 %v46
 .else21:
-  %v56 = or i64 9223372036854775807, 0
-  %v57 = icmp ugt i64 %v4, %v56
-  br i1 %v57, label %.then44, label %.else45
-.then44:
+  %v48 = or i64 9223372036854775807, 0
+  %v49 = icmp ugt i64 %v4, %v48
+  br i1 %v49, label %.then38, label %.else39
+.then38:
   call void @llvm.trap()
   unreachable
-.else45:
-  %v61 = or i64 %v4, 0
-  ret i64 %v61
+.else39:
+  %v53 = or i64 %v4, 0
+  ret i64 %v53
 }
 
 define i64 @rt___allrem(i64 %v0, i64 %v1) #0 {

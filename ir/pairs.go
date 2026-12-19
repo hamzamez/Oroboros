@@ -387,10 +387,12 @@ func (p *pairs) classify() {
 			return nil, false
 		}
 		switch {
-		case d.Op == OConst && d.Lit != nil && d.Lit.Kind == core.KInt:
-			c := big.NewInt(d.Lit.Int)
-			p.kon[v] = c
-			return c, true
+		case d.Op == OConst:
+			c, ok := ConstValue(d.Lit)
+			if ok {
+				p.kon[v] = c
+			}
+			return c, ok
 		case (d.Op == OAdd || d.Op == OSub || d.Op == OMul) && len(d.Args) == 2 && d.Mode != MWrap:
 			a, ok1 := konst(d.Args[0])
 			b, ok2 := konst(d.Args[1])

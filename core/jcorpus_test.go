@@ -97,10 +97,14 @@ func TestEveryCorpusFileReadsInJ(t *testing.T) {
 			continue
 		}
 		_, err = ReadEntry(src, path)
-		// the book's program its reader refuses, for what it says
+		// the programs the reader refuses, for what they say: the book's, and a notation's keyword with no block (ADR 0251)
 		if strings.HasSuffix(slash, "docs/book/code/state/pen-twice.oro") {
 			if err == nil || !strings.Contains(err.Error(), "is written twice in one assignment") {
 				t.Errorf("%s: %v; want the refusal the chapter shows", path, err)
+			}
+		} else if strings.HasSuffix(slash, "cmd/build/testdata/notation/noblock.oro") {
+			if err == nil || !strings.Contains(err.Error(), "is a notation, followed by its block") {
+				t.Errorf("%s: %v; want the refusal it is written for", path, err)
 			}
 		} else if err != nil {
 			t.Errorf("%s: %v", path, err)

@@ -38,7 +38,7 @@ Questions and ideas: [Discussions](https://github.com/hamzamez/Oroboros/discussi
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 1,851 blocks across 26 chapters, is compiled and run by the check, and a chapter
+example in it, 1,915 blocks across 27 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |
@@ -72,9 +72,10 @@ that stops saying what the compiler gives fails it.
 | 21 | [Targets](docs/book/21-targets.md) | declaring a platform's function, a function the platform calls, portability computed |
 | 22 | [Calling C](docs/book/22-c.md) | a C function by its prototype; structs are records; a window procedure |
 | | **VI. Whole programs** | |
-| 23 | [A whole program](docs/book/23-whole.md) | one real program, read from its first line to its last |
-| 24 | [Counting words](docs/book/24-words.md) | a program that collects: a map and a sort |
-| 25 | [A text editor](docs/book/25-window.md) | a program that waits: a window, its messages and what it remembers |
+| 23 | [Notations](docs/book/23-notations.md) | a keyword and a block of text, read while compiling |
+| 24 | [A whole program](docs/book/24-whole.md) | one real program, read from its first line to its last |
+| 25 | [Counting words](docs/book/25-words.md) | a program that collects: a map and a sort |
+| 26 | [A text editor](docs/book/26-window.md) | a program that waits: a window, its messages and what it remembers |
 
 ## In an editor
 

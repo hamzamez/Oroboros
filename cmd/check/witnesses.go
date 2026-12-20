@@ -1,6 +1,9 @@
 package main
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,42 +16,57 @@ import (
 // declares (faults.go); the rest wait for the night. On 2026-12-20 four runs from scratch failed so, each 25 minutes, five witnesses gone blind by one rule of
 // ir/interval.go. `check -witnesses` runs the tests that plant, every fault planted, and nothing else: about half the compiler step's tests.
 
-// planting is a test function's body that plants: it asks planted.Due, switches a fault on, or calls a function of its package that does (one level).
-var (
-	testFunc   = regexp.MustCompile(`(?ms)^func (Test\w+)\(t \*testing\.T\) \{\n(.*?)^\}`)
-	helperFunc = regexp.MustCompile(`(?ms)^func ([a-zA-Z_]\w*)\([^)]*\)[^{\n]*\{\n(.*?)^\}`)
-	plants     = regexp.MustCompile(`planted\.Due|\bPlant[A-Z]\w*(, [\w.]+)* = true|\bPlant[A-Z]\w*\s*=\s*true`)
-	called     = regexp.MustCompile(`\b([a-zA-Z_]\w*)\(`)
-)
+// plants is what a function's body does to plant: ask planted.Due, or switch a fault on.
+var plants = regexp.MustCompile(`planted\.Due|\bPlant[A-Z]\w*(, [\w.]+)* = true|\bPlant[A-Z]\w*\s*=\s*true`)
 
-// witnessTests are the tests of package p that plant a fault.
+// witnessTests are the tests of package p that plant a fault: by their own body, or by calling a function of the package that does (one level). Read by Go's
+// parser: a test's body may hold a program's text whose `}` begins a line, and a pattern took that for its end (TestTheRealizationsByTheEvaluator).
 func witnessTests(root, p string) map[string]bool {
 	dir := filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/")))
 	files, _ := filepath.Glob(filepath.Join(dir, "*_test.go"))
-	bodies, helpers := map[string]string{}, map[string]bool{}
+	type fn struct {
+		body  string
+		calls []string
+	}
+	fns := map[string]fn{}
+	fset := token.NewFileSet()
 	for _, f := range files {
-		b, err := os.ReadFile(f)
+		src, err := os.ReadFile(f)
 		if err != nil {
 			continue
 		}
-		s := strings.ReplaceAll(string(b), "\r\n", "\n")
-		for _, m := range testFunc.FindAllStringSubmatch(s, -1) {
-			bodies[m[1]] = m[2]
+		file, err := parser.ParseFile(fset, f, src, 0)
+		if err != nil {
+			continue
 		}
-		for _, m := range helperFunc.FindAllStringSubmatch(s, -1) {
-			if !strings.HasPrefix(m[1], "Test") && plants.MatchString(m[2]) {
-				helpers[m[1]] = true
+		for _, d := range file.Decls {
+			fd, ok := d.(*ast.FuncDecl)
+			if !ok || fd.Body == nil || fd.Recv != nil {
+				continue
 			}
+			x := fn{body: string(src[fset.Position(fd.Body.Pos()).Offset:fset.Position(fd.Body.End()).Offset])}
+			ast.Inspect(fd.Body, func(n ast.Node) bool {
+				if c, ok := n.(*ast.CallExpr); ok {
+					if id, ok := c.Fun.(*ast.Ident); ok {
+						x.calls = append(x.calls, id.Name)
+					}
+				}
+				return true
+			})
+			fns[fd.Name.Name] = x
 		}
 	}
 	out := map[string]bool{}
-	for name, body := range bodies {
-		if plants.MatchString(body) && !PlantWitnessesUnread {
+	for name, f := range fns {
+		if !strings.HasPrefix(name, "Test") {
+			continue
+		}
+		if plants.MatchString(f.body) && !PlantWitnessesUnread {
 			out[name] = true
 			continue
 		}
-		for _, c := range called.FindAllStringSubmatch(body, -1) {
-			if helpers[c[1]] {
+		for _, c := range f.calls {
+			if h, ok := fns[c]; ok && !strings.HasPrefix(c, "Test") && plants.MatchString(h.body) {
 				out[name] = true
 			}
 		}

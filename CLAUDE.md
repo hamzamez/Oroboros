@@ -122,10 +122,9 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **The witnesses a change may blind are run by the step that makes it**: the planted half of the tests alone, in minutes. Measured first.
-2. **Go's packages, two programs**: files of a tree that are the same, by `filepath.WalkDir` and `crypto/sha256`; a feed, by `encoding/xml`'s tokens.
-3. **One relation of equality**, the prover's, the intervals' (`ir/onevalue.go`) and the judge's each written apart: a research step.
-4. **What a parse promises of its events** (the book's finding 333), if its invariant is proven once for the library.
+1. **Go's packages, two programs**: files of a tree that are the same, by `filepath.WalkDir` and `crypto/sha256`; a feed, by `encoding/xml`'s tokens.
+2. **One relation of equality**, the prover's, the intervals' (`ir/onevalue.go`) and the judge's each written apart: a research step.
+3. **What a parse promises of its events** (the book's finding 333), if its invariant is proven once for the library.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); what a call leaves as it was of a host's object, and the two allocations of π's round (each measured).
 
@@ -180,7 +179,7 @@ finishing together, so the machine's total work is the bound (the compiler step 
 `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));
 an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles
 on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)). A test past five minutes and three
-times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15). **A step is committed to its branch after a precheck and a plain check; the
+times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15). **A step that changes an analysis, a representation or a printer runs `check -witnesses` first** (every test that plants a fault, every fault planted, ten minutes; [witnesses](gauntlet/results/witnesses-2026-12-20.md)). **A step is committed to its branch after a precheck and a plain check; the
 check from scratch runs once, before the merge into main** (hamza, 2026-12-15). It plants the faults the branch affects; `-night`, at night, every one, each random search whole where a merge draws a quarter (hamza, 2026-12-19, [slots](gauntlet/results/slots-2026-12-19.md), [nightly](gauntlet/results/nightly-2026-12-19.md)). **A plain check is the light tier** (ADR 0248): a
 test of 2 s or more, 91% of the compiler step's time, runs from scratch, and in a plain run only where its file is edited; the
 emission step runs beside the others there, alone only under `-timing` or `-accept`.

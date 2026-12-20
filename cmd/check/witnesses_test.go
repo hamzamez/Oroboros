@@ -27,6 +27,16 @@ func TestByHelper(t *testing.T) {
 	logicPlanted(t, "x")
 }
 
+func TestAProgramInIt(t *testing.T) {
+	src := `+"`"+`fn f() {
+}
+`+"`"+`
+	_ = src
+	if !planted.Due(t) {
+		return
+	}
+}
+
 func TestNone(t *testing.T) {
 	x := @Y // read, not planted
 	_ = x
@@ -40,7 +50,7 @@ func logicPlanted(t *testing.T, s string) {
 		t.Fatal(err)
 	}
 	got := witnessTests(dir, "github.com/hamzamez/Oroboros/.")
-	for name, want := range map[string]bool{"TestDue": true, "TestOn": true, "TestByHelper": true, "TestNone": false} {
+	for name, want := range map[string]bool{"TestDue": true, "TestOn": true, "TestByHelper": true, "TestAProgramInIt": true, "TestNone": false} {
 		if got[name] != want {
 			t.Errorf("%s: %v, want %v", name, got[name], want)
 		}
@@ -58,5 +68,8 @@ func logicPlanted(t *testing.T, s string) {
 	}
 	if n := len(witnessTests(root, "github.com/hamzamez/Oroboros/cmd/build")); n < 100 {
 		t.Errorf("%d witnesses of cmd/build", n)
+	}
+	if !witnessTests(root, "github.com/hamzamez/Oroboros/cmd/gen")["TestTheRealizationsByTheEvaluator"] {
+		t.Error("TestTheRealizationsByTheEvaluator, whose program has a `}` at a line's start, is a witness")
 	}
 }

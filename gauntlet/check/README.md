@@ -60,6 +60,7 @@ seconds from being judged by its noise. A claims' prover test took 25 minutes in
 **Which planted faults a run plants** (hamza, 2026-12-19: "plant only the affected bugs at a merge, all nightly"; `cmd/check/faults.go`): a run from
 scratch plants those the branch affects, of each test file changed since main and of each naming a fault that a changed code file declares; `-night`, a
 run from scratch, plants every one, at night, and each check says how long ago that was. Until then:
+`-witnesses` runs the compiler step's tests that plant a fault, every fault planted, and nothing else, recording no verdict: what a change to an analysis may have blinded, in ten minutes ([witnesses](../results/witnesses-2026-12-20.md)).
 
 **A planted fault runs daily** (hamza, 2026-11-30): in the run from scratch, and in an incremental run
 for a test file the change edits, by `planted.Due(t)` at the head of the test's faults

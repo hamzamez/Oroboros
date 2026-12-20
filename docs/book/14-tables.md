@@ -1275,21 +1275,19 @@ export fn search(t ∈ Array(Int), x ∈ Int) (Int) where len(t) <= 10^9 {
 <!-- gen go docs/book/code/tables/search-gen.oro -->
 ```
 note: tables-search: 2 operation(s) in arbitrary precision
-note: tables-search: 6 of 6 integer operations bounded; 0 of 1 loop(s) proven terminating
+note: tables-search: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
-Every access proven, every operation on positions in the word, and **0 of 1 loops proven
+Every access proven, every operation on positions in the word, and **1 of 1 loops proven
 terminating**. (The two operations in arbitrary precision are `t[m] < x` and `t[m] > x`: `x ∈
 Int` is any integer, so each compares a word with a `*big.Int`. Give `x` the elements' set and
 they are machine comparisons.)
-The loop does stop: the measure is `hi - lo`, which at least halves each trip. Both `again`s
-shrink it, one by raising `lo` past `m` and one by lowering `hi` to `m`. Of the plain form above,
-the one with the middle bound once, the compiler finds that by itself and says *1 of 1*: where
-`lo < hi`, the middle `lo + (hi - lo) / 2` is below `hi`. In this form the middle was computed a trip
-earlier and is carried as `m`, and what says it is below `hi` is one part of a guard with four,
-which the termination check does not read. So the form that hands the compiler one fact hides
-another from it. Chapter 13 said to read that count and look again at any loop it does not vouch
-for. This is such a loop, and the argument in this paragraph is the looking.
+The measure is `hi - lo`, which at least halves each trip. Both `again`s shrink it, one by raising `lo`
+past `m` and one by lowering `hi` to `m`. The compiler finds that in both forms, from different facts.
+Above, where the middle is bound once, it reads the arithmetic: where `lo < hi`, the middle
+`lo + (hi - lo) / 2` is below `hi`. Here the middle was computed a trip earlier and is carried as `m`, so
+it reads the guard: past it `m >= lo` and `m < hi`, so `m + 1` is above `lo`. Chapter 13 said to read that
+count and look again at any loop it does not vouch for.
 
 Binary search is famous for being easy to describe and hard to get right. A study in the
 1980s found that most professional programmers, given hours, wrote it with a bug. The usual

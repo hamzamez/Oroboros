@@ -796,6 +796,11 @@ func (a *intervals) deltaFrom(v V, base func(V) bool, depth int) iv {
 	}
 	d := a.def[v]
 	if d == nil {
+		// a name of no statement, a loop's variable or a π of one: what the guards the step is taken under say of it and the base, so
+		// `m + 1` moves lo up where `m >= lo` stands (goeson-2026-12-20). PlantGuardOfNamesAlone.
+		if a.stepAt != nil && !PlantGuardOfNamesAlone {
+			return a.orderedAt(a.stepAt, v, base)
+		}
 		return ivTop
 	}
 	if d.Name != "" && d.Op.IsArith() && !a.inWord(a.fs[v].v) {
@@ -1070,6 +1075,9 @@ func (a *intervals) oneValue(u, v V) bool {
 
 // PlantLengthsApart has a table's length be another value at each place it is asked (TestATableHasOneLength).
 var PlantLengthsApart bool
+
+// PlantGuardOfNamesAlone reads a guard of a step that is a name, and not of a name in it (TestARoundThatGoesOnIsReadBefore).
+var PlantGuardOfNamesAlone bool
 
 // guardedAbove is the nearest region r stands in that a guard names values of, the only ones orderedAt reads: a parser's arms stand deep in regions that say nothing.
 func (a *intervals) guardedAbove(r *Region) *Region {

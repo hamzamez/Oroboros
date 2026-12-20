@@ -162,9 +162,9 @@ is researched ([literals-research](docs/literals-research.md)); compile-time eva
 built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is decided and built: `k { text }`, a notation
 ([notation](gauntlet/results/notation-2026-12-19.md)). `peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
 
-The compiler proves that a binary search ends, and a merge sort by widths, and a loop over a large number that halves it: 1,504 of the
-corpus's 1,561 loops, where the day began at 1,435 ([sortends](gauntlet/results/sortends-2026-12-19.md),
-[midpoint](gauntlet/results/midpoint-2026-12-19.md), [bigends](gauntlet/results/bigends-2026-12-19.md)). Most of the rest read a file to its end.
+The compiler proves that a binary search ends, and a merge sort by widths, a heap's sift, a loop over a large number that halves it, and a
+writer that stops when nothing more is written: 1,543 of the corpus's 1,573 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
+rest read a file to its end, or wait for messages.
 
 A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
 of any size ([constrow](gauntlet/results/constrow-2026-12-19.md)).

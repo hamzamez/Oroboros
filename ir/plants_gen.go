@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 600 planted faults, registered so that a memo can key on the active ones.
+// 605 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -197,6 +197,7 @@ func init() {
 		"PlantGuardDiffAnyOther":            &PlantGuardDiffAnyOther,
 		"PlantGuardEndsUntried":             &PlantGuardEndsUntried,
 		"PlantGuardKeepsRow":                &PlantGuardKeepsRow,
+		"PlantGuardOfNamesAlone":            &PlantGuardOfNamesAlone,
 		"PlantGuardOfTheOtherArm":           &PlantGuardOfTheOtherArm,
 		"PlantGuardZoneUnrecorded":          &PlantGuardZoneUnrecorded,
 		"PlantGuardsBoundNoProduct":         &PlantGuardsBoundNoProduct,
@@ -260,6 +261,7 @@ func init() {
 		"PlantLiteralTwice":                 &PlantLiteralTwice,
 		"PlantLiteralUTF8Valid":             &PlantLiteralUTF8Valid,
 		"PlantLiveMapArrayTyped":            &PlantLiveMapArrayTyped,
+		"PlantLongShiftAnything":            &PlantLongShiftAnything,
 		"PlantLoopExitAnyRelease":           &PlantLoopExitAnyRelease,
 		"PlantLoopExitInside":               &PlantLoopExitInside,
 		"PlantLoopExitUnreleased":           &PlantLoopExitUnreleased,
@@ -304,6 +306,7 @@ func init() {
 		"PlantNeverIsTop":                   &PlantNeverIsTop,
 		"PlantNewStoreUnprinted":            &PlantNewStoreUnprinted,
 		"PlantNewUnreleased":                &PlantNewUnreleased,
+		"PlantNextRoundUnread":              &PlantNextRoundUnread,
 		"PlantNoBlockShare":                 &PlantNoBlockShare,
 		"PlantNoCallSets":                   &PlantNoCallSets,
 		"PlantNoCheckedForm":                &PlantNoCheckedForm,
@@ -565,6 +568,7 @@ func init() {
 		"PlantUConstantSupply":              &PlantUConstantSupply,
 		"PlantUNoInclusion":                 &PlantUNoInclusion,
 		"PlantUZeroOpen":                    &PlantUZeroOpen,
+		"PlantUnboundedKeepsItsEnd":         &PlantUnboundedKeepsItsEnd,
 		"PlantUnclaimedResultInS":           &PlantUnclaimedResultInS,
 		"PlantUnitOneComponent":             &PlantUnitOneComponent,
 		"PlantUnitUnwritten":                &PlantUnitUnwritten,
@@ -591,6 +595,7 @@ func init() {
 		"PlantWindowOwnerNew":               &PlantWindowOwnerNew,
 		"PlantWordCopiesKept":               &PlantWordCopiesKept,
 		"PlantWordDivisorPrinted":           &PlantWordDivisorPrinted,
+		"PlantWordKeepsStagedRow":           &PlantWordKeepsStagedRow,
 		"PlantWordLengthTheirs":             &PlantWordLengthTheirs,
 		"PlantWordReadsRewrittenTwice":      &PlantWordReadsRewrittenTwice,
 		"PlantWrapIsItsTerm":                &PlantWrapIsItsTerm,

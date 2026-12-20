@@ -178,8 +178,20 @@ func shlZ(a, k iv) iv {
 	}
 	k0, ok0 := k.lo.i64()
 	k1, ok1 := k.hi.i64()
-	if !k.finite() || !ok0 || !ok1 || k1 > 124 || k1 < 0 {
-		return ivTop // a count past 124 leaves the domain; one below 0, the `where`
+	if !k.finite() || !ok0 || !ok1 || k1 > 124 || k1 < 0 { // a count past 124 leaves the domain; one below 0, the `where`
+		// a power of two has no greatest, and has a least: 1 << n is at least 1 whatever n, and no negative number (goeson-2026-12-20).
+		// PlantLongShiftAnything.
+		if PlantLongShiftAnything || !k.phi && k.hi.sign() < 0 {
+			return ivTop
+		}
+		least := int64(0)
+		if !k.nlo && k.lo.sign() > 0 {
+			if least = 124; ok0 && k0 < 124 {
+				least = k0
+			}
+		}
+		p, _ := fromBig(new(big.Int).Lsh(big.NewInt(1), uint(least)))
+		return mulIV(a, iv{lo: p, phi: true})
 	}
 	if k0 < 0 {
 		k0 = 0
@@ -188,6 +200,9 @@ func shlZ(a, k iv) iv {
 	hi, _ := fromBig(new(big.Int).Lsh(big.NewInt(1), uint(k1)))
 	return mulIV(a, rangeE(lo, hi))
 }
+
+// PlantLongShiftAnything knows nothing of a shift by a count that may pass 124 (TestHalvingEnds).
+var PlantLongShiftAnything bool
 
 // shrZ is ⌊a/2ᵏ⌋ for k ∈ [k0, k1], k ≥ 0: monotone in a; in k, falling to 0 on
 // a non-negative a and rising to −1 on a negative one. So each end is the

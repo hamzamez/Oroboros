@@ -186,19 +186,83 @@ func (a *intervals) terminates(s *Stmt, cur []fact, lc *exitFacts) bool {
 	if len(taken) == 0 {
 		return true
 	}
+	if a.measures(s, cur, lc, taken, nil) {
+		return true
+	}
+	// A ROUND THAT IS NOT THE LAST GOES ON (goeson-2026-12-20): a run with no end is made of rounds that each take a continue, so each back edge's
+	// arguments, the next round's variables, are in what the variables are where a continue is taken. A count of bytes written that stops the
+	// NEXT round where it is 0 is at least 1 on every edge of such a run. What ends is then any loop the theorem finds to end with this assumed.
+	// PlantNextRoundUnread.
+	if PlantNextRoundUnread {
+		return false
+	}
+	on := make([]iv, n)
+	gives := false
+	for q := range on {
+		on[q] = ivBot
+		for _, cr := range taken {
+			on[q] = joinIV(on[q], lc.at[cr][1][q].v)
+		}
+		for _, cr := range taken {
+			x := lc.at[cr][0][q].v
+			gives = gives || meetIV(x, on[q]) != x
+		}
+	}
+	return gives && a.measures(s, cur, lc, taken, on)
+}
+
+// stepDepth is how many definitions a loop's step is followed through: a heap's child, 2·i + 1 or 2·i + 2, comes through a choice and two claims, and at 4 the sift of the maps' keys was not proven to end (goeson-2026-12-20).
+const stepDepth = 9
+
+// PlantNextRoundUnread asks each back edge alone (TestARoundThatGoesOnIsReadBefore).
+var PlantNextRoundUnread bool
+
+// measures is the theorem asked of the loop, on the back edges whose arguments are in the sets on where they are given.
+func (a *intervals) measures(s *Stmt, cur []fact, lc *exitFacts, taken []*Region, on []iv) bool {
+	body := s.Sub[0]
+	n := len(body.Params)
 	// Each step aⱼ − pᵢ at each taken continue: the symbolic step against
 	// base pᵢ, met with the facts' difference there (tripRefine's reading).
 	step := func(cr *Region, i, j int) iv {
 		rec := lc.at[cr]
+		if on != nil { // an argument's value is what its name is of, and so is every other use of it
+			was := map[V]fact{}
+			for q, v := range cr.Args {
+				for x := v; x >= 0; {
+					f := a.fs[x]
+					if _, had := was[x]; !had {
+						was[x] = f
+					}
+					f.v = meetIV(f.v, on[q])
+					a.fs[x] = f
+					y := a.plThe(x)
+					if y == x {
+						break
+					}
+					x = y
+				}
+			}
+			defer func() {
+				for x, f := range was {
+					a.fs[x] = f
+				}
+			}()
+		}
 		pi := a.plThe(body.Params[i])
 		undo := a.atContinue(body.Params, rec[1])
 		base := func(x V) bool { return a.plThe(x) == pi }
-		d := a.deltaFrom(cr.Args[j], base, 4)
+		a.stepAt = cr
+		defer func() { a.stepAt = nil }()
+		d := a.deltaFrom(cr.Args[j], base, stepDepth)
 		if d == ivTop {
 			d = a.orderedAt(cr, cr.Args[j], base)
 		}
 		undo()
-		return meetIV(d, subIV(rec[0][j].v, rec[1][i].v))
+		to := rec[0][j].v
+		if on != nil {
+			to = meetIV(to, on[j])
+		}
+		return meetIV(d, subIV(to, rec[1][i].v))
 	}
 	// ORIENTATION: +1 where a parameter never rises across a back edge, −1
 	// where it never falls, and +1 as the guess otherwise (a division's step

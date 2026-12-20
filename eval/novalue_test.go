@@ -46,3 +46,26 @@ export fn main() () { ignore(io.print_int(g(0, 3))); ignore(io.print_int(g(2, 9)
 		t.Errorf("with a value no run makes left any integer, want the verifier's refusal, got %v", err)
 	}
 }
+
+// A LOOP THAT ANSWERS A WORD, of a variable held exactly (ir/big.go, recvOf; goeson-2026-12-20): `x <= 0 -> x` of a natural answers 0, so the loop's result is a word, and it kept the type of an integer of any size it was staged with. A
+// correct program was refused by the verifier.
+func TestALoopThatAnswersAWord(t *testing.T) {
+	const src = "export fn f(v ∈ 0..2^200) (Nat) { (loop x = v { x <= 5 -> x; else -> again(x / 2) }) * v }\n"
+	p := filepath.Join(t.TempDir(), "w.oro")
+	if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, target := range []string{"go", "js"} {
+		if _, err := compile(target, p, "", "gen", false); err != nil {
+			t.Errorf("%s: %v", target, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantWordKeepsStagedRow = true
+	defer func() { ir.PlantWordKeepsStagedRow = false }()
+	if _, err := compile("go", p, "", "gen", false); err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("with the staged row kept: want it refused by W5, got %v", err)
+	}
+}

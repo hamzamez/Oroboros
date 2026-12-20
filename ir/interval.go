@@ -446,19 +446,28 @@ func narrowIV(x iv, rel string, o iv) iv {
 		if o.finite() && o.lo == o.hi && x.finite() && x.lo == x.hi && x.lo == o.lo {
 			return ivBot
 		}
-		if o.finite() && o.lo == o.hi && x.finite() && x.lo.lt(x.hi) {
-			if x.lo == o.lo {
-				l, _ := x.lo.add(one)
-				return rangeE(l, x.hi)
+		// The one end is enough: a natural of no known size that is not 0 is at least 1 (goeson-2026-12-20), so x / 2 is below it.
+		// PlantUnboundedKeepsItsEnd.
+		if o.finite() && o.lo == o.hi && !x.bot && (x.finite() || !PlantUnboundedKeepsItsEnd) {
+			if !x.nlo && x.lo == o.lo {
+				if l, ok := x.lo.add(one); ok {
+					x.lo = l
+					return x
+				}
 			}
-			if x.hi == o.lo {
-				h, _ := x.hi.sub(one)
-				return rangeE(x.lo, h)
+			if !x.phi && x.hi == o.lo {
+				if h, ok := x.hi.sub(one); ok {
+					x.hi = h
+					return x
+				}
 			}
 		}
 	}
 	return x
 }
+
+// PlantUnboundedKeepsItsEnd removes a value from an interval's end only where both ends are finite (TestHalvingEnds).
+var PlantUnboundedKeepsItsEnd bool
 
 // fact is one value's abstraction: its integer interval, and for a table its
 // length and its element interval.
@@ -517,6 +526,7 @@ var PlantMeetForgets bool
 
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
+	stepAt  *Region             // the back edge a loop's step is read at (terminates), nil elsewhere
 	above   map[*Region]*Region // the region each stands in (regionAbove)
 	guarded map[*Region]*Region // the nearest of those a guard names values of (guardedAbove)
 	halting bool                // whether each loop ends is asked, and not taken as the decision had it

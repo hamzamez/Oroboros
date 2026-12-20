@@ -11098,3 +11098,32 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/io/freq.oro windows`
 - compiler output changed — `examples/logic/lookup.oro windows`
 - compiler output changed — `examples/map/words.oro windows`
+
+## 2026-12-20 — on bae975b7, with uncommitted changes
+
+**Reason:** 27 more loops proven to end, the counts of 20 runs; no program's text changed
+
+1220 runs: 862 emitted, 358 refused; 6700 of 6702 integer operations bounded, 1543 of 1573 loops proven. compiler pass, differential pass, tooling pass.
+
+20 change(s):
+
+- compiler output changed — `examples/big/popcount.oro browser`
+- compiler output changed — `examples/big/popcount.oro go`
+- compiler output changed — `examples/big/popcount.oro java`
+- compiler output changed — `examples/big/popcount.oro windows`
+- compiler output changed — `examples/errors/ignore.oro windows`
+- compiler output changed — `examples/hash/crc32.oro windows`
+- compiler output changed — `examples/hash/fnv.oro windows`
+- compiler output changed — `examples/io/cmp.oro windows`
+- compiler output changed — `examples/io/count.oro windows`
+- compiler output changed — `examples/io/freq.oro windows`
+- compiler output changed — `examples/io/jsonfmt.oro windows`
+- compiler output changed — `examples/io/roundtrip.oro windows`
+- compiler output changed — `examples/io/wc.oro windows`
+- compiler output changed — `examples/logic/bsearch.oro windows`
+- compiler output changed — `examples/map/words.oro windows`
+- compiler output changed — `examples/native/generic-win.oro windows`
+- compiler output changed — `examples/native/wordcount-win.oro windows`
+- compiler output changed — `examples/num/ledger.oro windows`
+- compiler output changed — `examples/pe/pe.oro windows`
+- compiler output changed — `gauntlet/differential/cases/eq.oro windows`

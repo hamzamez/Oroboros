@@ -1553,12 +1553,20 @@ func (g *bigs) rowAt(v V) int {
 	return rowS
 }
 
+// PlantWordKeepsStagedRow leaves a join held in a word the type it was staged with (TestALoopThatAnswersAWord).
+var PlantWordKeepsStagedRow bool
+
 func (g *bigs) recvOf(res []V) []int {
 	out := make([]int, len(res))
 	for j, v := range res {
 		out[j] = g.rowAt(v)
-		if out[j] == rowZ {
+		switch {
+		case out[j] == rowZ:
 			g.f.Types[v] = core.BigType
+		case g.bigType(g.f.Types[v]) && g.integer(v) && !PlantWordKeepsStagedRow:
+			// staged exact, and a word by its facts: `loop x = v { x <= 0 -> x; … }` of naturals answers 0, whose exit was a word and whose own type
+			// was not, refused by W5 (goeson-2026-12-20)
+			g.f.Types[v] = "int"
 		}
 	}
 	return out

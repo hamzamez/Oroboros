@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -444,6 +445,7 @@ func Canonicalize(f *Func) {
 		}
 	}
 	f.Params = ms(f.Params)
+	f.never = ms(slices.DeleteFunc(slices.Clone(f.never), func(v V) bool { return int(v) >= len(pr.num) || pr.num[v] < 0 }))
 	f.Walk(func(r *Region) {
 		r.Params = ms(r.Params)
 		for i := range r.Pis {

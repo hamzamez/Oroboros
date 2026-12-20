@@ -125,7 +125,7 @@ Set by that assessment. By dependence, a wrong answer first (none known):
 1. **Go's packages, the next program**, hamza's to name or the corpus's to show. The prover's time, which was first, is spent evenly now: the base64 law 9.1 s and 2.3 GB to 3.6 and 0.7 ([proofcost](gauntlet/results/proofcost-2026-12-19.md), [proofmem](gauntlet/results/proofmem-2026-12-19.md), [moved](gauntlet/results/moved-2026-12-19.md)).
 2. **The price of `peg`**: `pegjson`, 40% less processor time since [sctfail](gauntlet/results/sctfail-2026-12-20.md), is collection and the analyses, made again at each choice of representation; and a notation's fault as a value at the file's line and column ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md) item 3).
 3. **The loops still not proven to end**, each asked why ([bigends](gauntlet/results/bigends-2026-12-19.md)): most read a file to its end.
-4. **Catalan at C(1500)**, 1.17 times Go: a profile first.
+4. **The digits of π's round**, whose regions freed before its last branch go to no later round ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)), if a profile says it pays.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
 
@@ -140,7 +140,7 @@ Set by that assessment. By dependence, a wrong answer first (none known):
 **The standing goal** (hamza) is **the Go standard library, package by package, program first**: a program in the language that needs a package, its algebra, and exactly the declarations it calls, checked. When a package
 hits a wall that needs language work, stop, research it, design it.
 
-**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. On integers of any size, since a row is two carry chains ([rowasm](gauntlet/results/rowasm-2026-12-19.md), [rows](gauntlet/results/rows-2026-12-19.md)): π at 6,000 digits 0.88 times Go by hand, Catalan's numbers 0.96 at C(3000) and still 1.18 at C(1500); what was postponed is in
+**The standing measure** (hamza, 2026-11-10): **the windows implementation is faster than the Go one**; while it is slower the gap is work owed. On integers of any size, since a row is two carry chains ([rowasm](gauntlet/results/rowasm-2026-12-19.md), [rows](gauntlet/results/rows-2026-12-19.md)): π at 6,000 digits 0.88 times Go by hand, Catalan's numbers 0.84 to 0.91 ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)); what was postponed is in
 [kernels-research.md](docs/kernels-research.md) §7.
 
 ### What is measured

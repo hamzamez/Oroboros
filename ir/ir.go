@@ -407,6 +407,8 @@ type Func struct {
 	// region its caller hands it and that region's element count, which its
 	// result's storage takes by fit (ADR 0125). Empty for every other function.
 	ResultTok []V
+	// never are the values of any integer that the facts say no run makes, from the final types to the verifier (typeNever), renumbered with the rest. In memory only.
+	never []V
 }
 
 // Tok is a token variant's token and its count, its two last parameters as they are numbered now: ResultTok marks the

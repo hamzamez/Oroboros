@@ -530,7 +530,11 @@ func ToP(tg *emit.Target, f *Func) error {
 	if err := CheckStorageLayout(tg, f); err != nil {
 		return fmt.Errorf("%s: %v", f.Name, err)
 	}
-	if err := Verify(tg, p); err != nil {
+	err := Verify(tg, p)
+	if err != nil && typeNever(f) && Verify(tg, p) == nil {
+		err = nil
+	}
+	if err != nil {
 		// A VERSION KEPT PAST A STORE, returned or the value of a choice, is P3's as a read of it is, and is met here because what was
 		// written over is known only once what nothing reads is gone: `c = b; b[0] := 8; c` keeps b as it was, the store read by
 		// nothing. Said in the program's words (specj-2026-12-12); PlantOldVersionUnsaid leaves the verifier's, "W7: buffer %4 is

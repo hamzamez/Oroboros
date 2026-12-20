@@ -11036,3 +11036,23 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 1 change(s):
 
 - emitted text changed — `gauntlet/differential/cases/double-word.oro go`
+
+## 2026-12-20 — on 505b6a37, with uncommitted changes
+
+**Reason:** a product takes a dead region (ADR 0255, tokenpath-2026-12-20): mul, sqr, div and rem have token variants, so 11 programs of large numbers on windows call them; the same answers, none slower, Catalan's numbers 9 to 18% less time
+
+1208 runs: 859 emitted, 349 refused; 6653 of 6655 integer operations bounded, 1504 of 1561 loops proven. compiler pass, differential pass, tooling pass.
+
+11 change(s):
+
+- emitted text changed — `examples/big/pair.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/power.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- emitted text changed — `examples/logic/horner.oro windows`
+- emitted text changed — `examples/map/catalan.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`

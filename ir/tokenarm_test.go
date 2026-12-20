@@ -51,9 +51,12 @@ func TestATokenIsTakenWhereItsArmIsWritten(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
+	// the loop shows it where its square takes no token, as no operation with more than one allocation did before ADR 0255; since, hundreds of random loops show it nowhere
+	PlantTokenOneAllocation = true
 	PlantTokenTakenBeforeAppend = true
 	o := run()
 	PlantTokenTakenBeforeAppend = false
+	PlantTokenOneAllocation = false
 	if len(o.leaks) == 0 {
 		t.Error("with the allocation rewritten through the pointer taken before the appends: want a cell lost, the test sees nothing")
 	}

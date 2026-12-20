@@ -763,6 +763,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			}
 		}
 	})
+	f.never = nil
 	fromDouble := map[V]bool{}
 	f.Walk(func(r *Region) {
 		for i := range r.Stmts {
@@ -794,6 +795,9 @@ func finalTypes(tg *emit.Target, f *Func) error {
 		if fromDouble[x] {
 			continue // a double word's read is its two digits, whatever its fact
 		}
+		if r.bot && ty == "int" {
+			f.never = append(f.never, x)
+		}
 		if r.finite() && r.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
 			f.Types[x] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}
@@ -801,6 +805,31 @@ func finalTypes(tg *emit.Target, f *Func) error {
 	f.knowLengths(tg, fs)
 	return nil
 }
+
+// typeNever gives each value no run makes a range, and is whether there was one. A VALUE NO RUN MAKES IS IN EVERY SET, and its type says one of them, as a table's elements do where nothing is held: a constant's its own,
+// any other's {0}. Asked where the verifier objects, and there alone: what the facts prove is never run has sizes of any integer, which flow into an allocator's argument, and a correct program was refused (novalue-2026-12-20);
+// given everywhere it changed the functions blocks are shared by in a hundred programs that wanted nothing. PlantNoValueUntyped.
+func typeNever(f *Func) bool {
+	if len(f.never) == 0 || PlantNoValueUntyped {
+		return false
+	}
+	is := map[V]int64{}
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			if s := &r.Stmts[i]; s.Op == OConst && len(s.Res) == 1 && s.Lit != nil && s.Lit.Kind == core.KInt {
+				is[s.Res[0]] = s.Lit.Int
+			}
+		}
+	})
+	for _, v := range f.never {
+		f.Types[v] = fmt.Sprintf("int %d %d", is[v], is[v])
+	}
+	f.never = nil
+	return true
+}
+
+// PlantNoValueUntyped leaves a value no run makes of any integer, as before (TestWhatIsNeverRunVerifies).
+var PlantNoValueUntyped bool
 
 // holding is a table e held at a position of a table of tables t: stored, yielded by its rule, or read out of it.
 type holding struct{ t, e V }

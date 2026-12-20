@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"oroboros/core"
@@ -715,34 +716,61 @@ func CheckReuse(tg *emit.Target, f *Func) error {
 // (TestKNStarsInstancesByTheEvaluator's token variants).
 var PlantTokenBuildsOnly bool
 
-// PlantTokenAnyBuild takes the first build a return yields as the result's,
-// without asking that every return yields it: W12 must refuse the variant whose
-// token is then consumed on some paths only.
+// PlantTokenAnyBuild makes a variant where some path makes no result of its own: W12 must refuse it, its token consumed on some paths only.
 var PlantTokenAnyBuild bool
 
-// TakeResultToken is ADR 0125 item 2 on a token variant: the one allocation
-// whose table every return yields, outside any loop, becomes reuse-fit(tok,
-// k_tok, n, w). An instance whose returns yield more than one table, or a
-// table built in a loop, has no variant.
+// PlantTokenOneAllocation makes a variant only where one allocation serves every return, as before ADR 0255: a product then has none (TestAProductTakesADeadRegion).
+var PlantTokenOneAllocation bool
+
+// TakeResultToken is ADR 0125 item 2 on a token variant, by path (ADR 0255): THE TOKEN IS CONSUMED ONCE ON EVERY PATH THAT RETURNS, the rule a loop's obeys. Each path makes its result's table by an allocation outside any loop, and
+// that allocation becomes reuse-fit(tok, k_tok, n, w). It was one allocation whose table every return yields, and a product that chooses its algorithm, one allocation on each way, had no variant: a loop s + a·b freed its product and
+// asked for the next at every step. An instance with a path that makes none so, a result made in a loop or an argument answered, has no variant.
 func TakeResultToken(tg *emit.Target, f *Func) error {
 	tok, k, _ := f.Tok()
-	a, err := resultAlloc(f)
-	if err != nil {
-		return err
+	makes := resultAllocs(f)
+	if PlantTokenOneAllocation && len(makes) > 1 {
+		return fmt.Errorf("its returns yield more than one table, so no token serves its result")
 	}
-	switch a.Name {
-	case "alloc", "alloc-raw":
-	default:
-		return fmt.Errorf("its result's storage is %s, not an allocation a token can serve", a.Name)
+	// takes is whether every path of r takes the token, or none does; some is whether one does
+	var take func(r *Region) (all, some bool)
+	both := func(all, some, all2, some2 bool) (bool, bool) { return all && all2, some || some2 }
+	take = func(r *Region) (all, some bool) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if makes[s] {
+				s.Name, s.Args = fitOf(s.Name), []V{tok, k, s.Args[0], s.Args[1]}
+				return true, true
+			}
+			if s.Op != OIf {
+				continue
+			}
+			all, some = true, false
+			for _, arm := range s.Sub {
+				a, b := take(arm)
+				all, some = both(all, some, a, b)
+			}
+			if some {
+				return all, true
+			}
+		}
+		switch r.T {
+		case TUnreachable: // returns nothing, owes nothing
+			return true, false
+		case TBranch:
+			a, b := take(r.Then)
+			c, d := take(r.Else)
+			return both(a, b, c, d)
+		}
+		return false, false
 	}
-	a.Name, a.Args = fitOf(a.Name), []V{tok, k, a.Args[0], a.Args[1]}
+	if all, some := take(f.Body); !some || !all && !PlantTokenAnyBuild {
+		return fmt.Errorf("not every path of it makes its result's table by an allocation outside a loop, so no token serves it (ADR 0255)")
+	}
 	return nil
 }
 
-// resultAlloc is the allocation that stores the table every return of f
-// yields, outside any loop: the token variant's consumer, found by the pass and
-// re-derived by W12.
-func resultAlloc(f *Func) (*Stmt, error) {
+// resultAllocs are the allocations that store a table some return of f yields, each outside any loop: a token variant's takers.
+func resultAllocs(f *Func) map[*Stmt]bool {
 	def := map[V]*Stmt{}
 	inLoop := map[*Stmt]bool{}
 	alias := names{}
@@ -853,8 +881,7 @@ func resultAlloc(f *Func) (*Stmt, error) {
 		}
 		return []*Stmt{nil}
 	}
-	var build *Stmt
-	ok := true
+	makes := map[*Stmt]bool{}
 	var leaves func(r *Region)
 	leaves = func(r *Region) {
 		switch r.T {
@@ -864,30 +891,18 @@ func resultAlloc(f *Func) (*Stmt, error) {
 		case TYield:
 			for _, y := range r.Args {
 				for _, s := range origins(y) {
-					switch {
-					case s == nil || len(s.Store) != 1:
-						ok = false
-					case build == nil:
-						build = s
-					case build != s && !PlantTokenAnyBuild:
-						ok = false
+					if s == nil || len(s.Store) != 1 || inLoop[s] {
+						continue
+					}
+					if a := def[s.Store[0]]; a != nil && a.Op == OCall && !inLoop[a] && (a.Name == "alloc" || a.Name == "alloc-raw") && len(a.Args) == 2 {
+						makes[a] = true
 					}
 				}
 			}
 		}
 	}
 	leaves(f.Body)
-	if build == nil || !ok {
-		return nil, fmt.Errorf("its returns yield more than one table, or one no build stores, so no token serves its result (ADR 0125)")
-	}
-	if inLoop[build] {
-		return nil, fmt.Errorf("its result is built in a loop, so a token would be taken more than once (ADR 0125)")
-	}
-	a := def[build.Store[0]]
-	if a == nil || a.Op != OCall || inLoop[a] {
-		return nil, fmt.Errorf("its result's storage is not an allocation outside a loop (ADR 0125)")
-	}
-	return a, nil
+	return makes
 }
 
 // tokCall says s calls an instance's token variant, whose last two arguments
@@ -896,46 +911,91 @@ func tokCall(s *Stmt) bool {
 	return s.Op == OCall && strings.HasSuffix(s.Name, TokSuffix) && len(s.Args) >= 2
 }
 
-// checkResultToken is W12 inside a token variant (ADR 0125 item 4): its token
-// is named by exactly one statement, a reuse by fit that stores the table
-// every return yields, outside any loop, so it is consumed once on every path
-// that returns. A path into ∅ returns nothing.
+// checkResultToken is W12 inside a token variant (ADR 0125 item 4), re-derived from the text alone: its token is consumed once on every path that returns, by a reuse by fit or a discard, each with the token's own count, and nothing
+// in a loop names it. A path into ∅ returns nothing, and owes nothing.
 func checkResultToken(f *Func) error {
-	tok, _, ok := f.Tok()
+	tok, kt, ok := f.Tok()
 	if !ok {
 		return nil
 	}
-	var uses []*Stmt
-	f.Walk(func(r *Region) {
+	const dead = -1 // a path that does not return
+	var err error
+	bad := func(format string, args ...any) int {
+		if err == nil {
+			err = fmt.Errorf("W12: a token variant's token "+format, args...)
+		}
+		return dead
+	}
+	var named func(r *Region) bool
+	named = func(r *Region) bool {
+		found := false
+		(&Func{Body: r}).Walk(func(r *Region) {
+			found = found || slices.Contains(r.Args, tok)
+			for i := range r.Stmts {
+				found = found || slices.Contains(r.Stmts[i].Args, tok)
+			}
+		})
+		return found
+	}
+	both := func(a, b int) int {
+		switch {
+		case a == dead:
+			return b
+		case b != dead && a != b:
+			return bad("is consumed %d times on one path and %d on another, not once on each", a, b)
+		}
+		return a
+	}
+	var uses func(r *Region) int
+	uses = func(r *Region) int {
+		n := 0
 		for i := range r.Stmts {
-			for _, a := range r.Stmts[i].Args {
-				if a == tok {
-					uses = append(uses, &r.Stmts[i])
+			s := &r.Stmts[i]
+			if slices.Contains(s.Args, tok) {
+				switch {
+				case s.Op == OCall && (s.Name == "reuse-fit" || s.Name == "reuse-fit-raw") && len(s.Args) == 4 && s.Args[0] == tok && s.Args[1] == kt && !slices.Contains(s.Args[1:], tok),
+					s.Op == OCall && s.Name == "discard" && len(s.Args) == 3 && s.Args[0] == tok && s.Args[1] == kt && !slices.Contains(s.Args[1:], tok):
+					n++
+				default:
+					bad("is taken by %s, or with a count not its own", s.Name)
+				}
+			}
+			switch {
+			case s.Op == OIf:
+				at := dead
+				for _, arm := range s.Sub {
+					at = both(at, uses(arm))
+				}
+				if at == dead {
+					return dead
+				}
+				n += at
+			default:
+				for _, sub := range s.Sub {
+					if named(sub) {
+						bad("is named in a loop, where it is taken more than once")
+					}
 				}
 			}
 		}
-		if r.T == TContinue || r.T == TBreak || r.T == TYield {
-			for _, a := range r.Args {
-				if a == tok {
-					uses = append(uses, nil)
-				}
+		switch {
+		case slices.Contains(r.Args, tok):
+			bad("leaves by an exit")
+		case r.T == TUnreachable:
+			return dead
+		case r.T == TBranch:
+			at := both(uses(r.Then), uses(r.Else))
+			if at == dead {
+				return dead
 			}
+			n += at
 		}
-	})
-	if len(uses) != 1 || uses[0] == nil {
-		return fmt.Errorf("W12: a token variant's token is named %d times, not once by its result's storage", len(uses))
+		return n
 	}
-	saved := PlantTokenAnyBuild
-	PlantTokenAnyBuild = false
-	a, err := resultAlloc(f)
-	PlantTokenAnyBuild = saved
-	if err != nil {
-		return fmt.Errorf("W12: a token variant's token is not consumed on every path that returns: %v", err)
+	if n := uses(f.Body); err == nil && n != 1 && n != dead {
+		bad("is consumed %d times on a path that returns, not once", n)
 	}
-	if a != uses[0] || (a.Name != "reuse-fit" && a.Name != "reuse-fit-raw") {
-		return fmt.Errorf("W12: a token variant's token is taken by %s, not by its result's storage", uses[0].Name)
-	}
-	return nil
+	return err
 }
 
 // PlantNoTokenCall hands no token to a call: TestADeadRegionCrossesACall must

@@ -170,7 +170,7 @@ A constant past the machine word is held in the smallest form that holds it and 
 of any size ([constrow](gauntlet/results/constrow-2026-12-19.md)).
 
 On Windows the inner loops over integers of any size use the machine's two carry chains where it has them: π's digits take 0.88 times what Go's
-`math/big` takes ([rows](gauntlet/results/rows-2026-12-19.md)).
+`math/big` takes ([rows](gauntlet/results/rows-2026-12-19.md)), and Catalan's numbers 0.91 ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)).
 
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)).

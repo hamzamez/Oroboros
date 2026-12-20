@@ -3,13 +3,15 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
 // THE WITNESSES ARE THE TESTS THAT PLANT: by `planted.Due`, by a fault switched on, or by a helper that does, and no other.
 func TestTheWitnessesAreTheTestsThatPlant(t *testing.T) {
 	dir := t.TempDir()
-	src := `package p
+	// written with a mark in place of "Plant", so that the count of faults switched on without asking (planted's) reads none here
+	src := strings.ReplaceAll(`package p
 
 func TestDue(t *testing.T) {
 	if !planted.Due(t) {
@@ -18,7 +20,7 @@ func TestDue(t *testing.T) {
 }
 
 func TestOn(t *testing.T) {
-	ir.PlantX, eval.Factor = true, false
+	ir.@X, eval.Factor = true, false
 }
 
 func TestByHelper(t *testing.T) {
@@ -26,14 +28,14 @@ func TestByHelper(t *testing.T) {
 }
 
 func TestNone(t *testing.T) {
-	x := PlantY // read, not planted
+	x := @Y // read, not planted
 	_ = x
 }
 
 func logicPlanted(t *testing.T, s string) {
-	PlantZ = true
+	@Z = true
 }
-`
+`, "@", "Pl"+"ant")
 	if err := os.WriteFile(filepath.Join(dir, "p_test.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}

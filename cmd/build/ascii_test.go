@@ -100,11 +100,10 @@ func keptGo(t *testing.T, src string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	stdout := os.Stdout
-	os.Stdout = w
+	notes = w // where `source kept in` is said
 	err = run("../../targets", path, "go", filepath.Join(dir, "p.exe"), "../../lib", true, false, "limbs")
 	w.Close()
-	os.Stdout = stdout
+	notes = os.Stderr
 	if err != nil {
 		t.Fatal(err)
 	}

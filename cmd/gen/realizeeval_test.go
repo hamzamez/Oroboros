@@ -57,9 +57,10 @@ export fn main() {
 	if err == nil || !strings.Contains(err.Error(), "utf8_valid") {
 		t.Errorf("PlantTableRulesOpaque: crc32 %v; want str.text's utf8_valid not to follow", err)
 	}
-	ir.PlantParamSetsUnassumed = true
+	// and with no last stop at the guards, which bounds the argument's operation without its set (notationname-2026-12-20)
+	ir.PlantParamSetsUnassumed, ir.PlantGuardsNotLast = true, true
 	_, err = surfaceGen(t, "windows", limbs)
-	ir.PlantParamSetsUnassumed = false
+	ir.PlantParamSetsUnassumed, ir.PlantGuardsNotLast = false, false
 	// the argument unbounded: refused at the copy's size under -checked (cmd/build), at an operation on it here
 	if err == nil || !strings.Contains(err.Error(), "size") && !strings.Contains(err.Error(), "inside the word") {
 		t.Errorf("PlantParamSetsUnassumed: limbs %v; want the copy's size, or an operation on the argument, unbounded", err)

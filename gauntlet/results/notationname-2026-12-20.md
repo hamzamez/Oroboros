@@ -32,6 +32,8 @@ joined the key of its tabulated evaluations (the cone).
 
 - **A step of the morning cut dead values** on JavaScript: "asked no more than 32 bits" was so of one asked none. It counted as a change, so a pass ran again, wrote the facts down and hid a planted fault. The check from scratch found it.
 - **The test that reads every program in J** had no place for a chapter's program that the reader refuses; a `no-*` of the book's is one now.
+- **Six witnesses went blind**, the sharper facts proving their programs with the fault on: each now switches off what rescued it.
+- **The judge ran for ever**, a value taken for another name of itself where a region is read twice; a test has it.
 - Two of my own tests passed or failed for other reasons than theirs: the prover rescued a claim the intervals had lost, and a stage asked for was one the program does not come to.
 
 ## Paid and bought
@@ -42,5 +44,6 @@ joined the key of its tabulated evaluations (the cone).
 - **Compiler**: some 330 lines, 144 of them `ir/onevalue.go`; five planted faults, three tests and the cases of two.
 - **Refusals changed**: the end of a range says what one is; a bare notation says its forms.
 - **Language**: the bare word, where no line asks for it: one library comment, six test programs and fourteen of the book's written again.
+- **The judge of the texts** (`ir/judge`), which reads every range with no word of the compiler's, has the same law, 1,512 ranges owed a reason where 1,589 were.
 - **Less general**: nothing.
-- **Owed**: the editor's extension colors a block after a bare word, and not yet after `m.k`.
+- **The editor's extension** knew no notation; a block is text there now, in its own repository, to be published by hamza.

@@ -221,9 +221,10 @@ func TestAProvenAscriptionConvertsItsOperand(t *testing.T) {
 		t.Errorf("s ∈ 0..10 = a + b, proven: %v", err)
 	}
 	// with the conjunction's propagation off too (propagate.go), which bounds a and b by a + b <= 10, and the body's a + b in S
-	PlantTheUnconverted, PlantAssumedOneAtATime = true, true
+	// and the body's a + b is not the one the premise bounds (onevalue.go)
+	PlantTheUnconverted, PlantAssumedOneAtATime, PlantEachReadItsOwn = true, true, true
 	_, err := entryOn(t, "go", src)
-	PlantTheUnconverted, PlantAssumedOneAtATime = false, false
+	PlantTheUnconverted, PlantAssumedOneAtATime, PlantEachReadItsOwn = false, false, false
 	if err == nil || !strings.Contains(err.Error(), "W5") {
 		t.Errorf("the ascription unconverted: want W5 at the result, got %v", err)
 	}

@@ -142,9 +142,10 @@ func TestAClaimIsAFactBesideZ(t *testing.T) {
 	}
 	// the fault: the claim erased at the rung (the old compiler's, at term level, retired with it, reducerdel-2026-12-06 §4b), in
 	// the pipeline inlined: factored, the operation is proven where the program was decided inlined (ADR 0214), before the rung
-	ir.PlantClaimErasedAtTheRung, eval.Factor = true, false
+	// and the last stop of a widening at its loop's guards, which bounds the position without its claim (notationname-2026-12-20)
+	ir.PlantClaimErasedAtTheRung, ir.PlantGuardsNotLast, eval.Factor = true, true, false
 	_, err = runOnMayFail(t, byDigits(src), "windows")
-	ir.PlantClaimErasedAtTheRung, eval.Factor = false, true
+	ir.PlantClaimErasedAtTheRung, ir.PlantGuardsNotLast, eval.Factor = false, false, true
 	if !says(err, "is held in arbitrary precision|cannot be proven to stay inside the word") {
 		t.Errorf("the claim erased: want the program refused, the fault seen, got %v", err)
 	}

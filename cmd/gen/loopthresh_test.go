@@ -94,8 +94,9 @@ func TestALoopsThresholdsAreItsOwnConstants(t *testing.T) {
 	if out, err := onGo(t, src); err != nil || !strings.Contains(out, ") int {") {
 		t.Errorf("a word: %v", err)
 	}
-	ir.PlantLoopThresholdFault = true
-	defer func() { ir.PlantLoopThresholdFault = false }()
+	// and with no last stop at the guards, which would bound it too
+	ir.PlantLoopThresholdFault, ir.PlantGuardsNotLast = true, true
+	defer func() { ir.PlantLoopThresholdFault, ir.PlantGuardsNotLast = false, false }()
 	if out, err := onGo(t, src); err == nil && strings.Contains(out, ") int {") {
 		t.Error("with the function's thresholds t's product should not be proven a word")
 	}

@@ -775,23 +775,7 @@ entry:
   ret ptr %v5
 }
 
-define internal { i64, i64, ptr } @"parse~31e5406491"() #0 {
-entry:
-  %.r1 = insertvalue { i64, i64, ptr } undef, i64 4, 0
-  %.r2 = insertvalue { i64, i64, ptr } %.r1, i64 1, 1
-  %.r3 = insertvalue { i64, i64, ptr } %.r2, ptr @orotblb82b1502c046b38_i8, 2
-  ret { i64, i64, ptr } %.r3
-}
-
-define internal { i64, i64, ptr } @"parse~403dc1f127"() #0 {
-entry:
-  %.r1 = insertvalue { i64, i64, ptr } undef, i64 4, 0
-  %.r2 = insertvalue { i64, i64, ptr } %.r1, i64 1, 1
-  %.r3 = insertvalue { i64, i64, ptr } %.r2, ptr @orotbl1c0938b040463ae0_i8, 2
-  ret { i64, i64, ptr } %.r3
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"parse~448ea931af"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"parse~1046973448"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s6 = alloca i64
@@ -1364,6 +1348,22 @@ entry:
   ret ptr %v13
 }
 
+define internal { i64, i64, ptr } @"parse~31e5406491"() #0 {
+entry:
+  %.r1 = insertvalue { i64, i64, ptr } undef, i64 4, 0
+  %.r2 = insertvalue { i64, i64, ptr } %.r1, i64 1, 1
+  %.r3 = insertvalue { i64, i64, ptr } %.r2, ptr @orotblb82b1502c046b38_i8, 2
+  ret { i64, i64, ptr } %.r3
+}
+
+define internal { i64, i64, ptr } @"parse~403dc1f127"() #0 {
+entry:
+  %.r1 = insertvalue { i64, i64, ptr } undef, i64 4, 0
+  %.r2 = insertvalue { i64, i64, ptr } %.r1, i64 1, 1
+  %.r3 = insertvalue { i64, i64, ptr } %.r2, ptr @orotbl1c0938b040463ae0_i8, 2
+  ret { i64, i64, ptr } %.r3
+}
+
 define internal { i64, i64, ptr } @"parse~a7088e75c4"() #0 {
 entry:
   %.r1 = insertvalue { i64, i64, ptr } undef, i64 8, 0
@@ -1668,7 +1668,7 @@ define i64 @tree_measure(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign slt i64 %v1, 1024
-  %v4 = call ptr @"parse~448ea931af"(ptr %v0)
+  %v4 = call ptr @"parse~1046973448"(ptr %v0)
   %v5 = call i64 @"walk~7427851d82"(ptr %v4)
   ret i64 %v5
 }

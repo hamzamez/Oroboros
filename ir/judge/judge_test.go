@@ -29,9 +29,13 @@ func TestTheTextIsAsked(t *testing.T) {
 		{"a truth value decided by a choice", `(val (%1 (int 20 20)) (const 20)) (val (%2 bool) (gt %0 %1)) (val (%3 bool) (if %2 (region (val (%4 bool) (const true)) (yield %4)) (region (val (%5 bool) (const false)) (yield %5)))) (val (%6 (int 0 9)) (if %3 (region (val (%7 (int 7 7)) (const 8)) (yield %7)) (region (yield %0)))) (yield %6)`, ""},
 		{"a value is its own equal: x <= x holds", `(val (%2 bool) (le %0 %0)) (val (%3 (int 3 3)) (if %2 (region (val (%4 (int 3 3)) (const 3)) (yield %4)) (region (val (%5 (int 0 0)) (const 0)) (yield %5)))) (yield %3)`, ""},
 		{"and no run comes under x > x", `(val (%2 bool) (le %0 %0)) (val (%3 (int 3 3)) (if %2 (region (val (%4 (int 3 3)) (const 3)) (yield %4)) (region (pi %6 (int 0 9) (%0 gt %0)) (val (%5 (int 0 0)) (const 0)) (yield %5)))) (yield %3)`, ""},
+		{"one operation of the same values is one value", `(val (%1 (int 3 3)) (const 3)) (val (%2 (int 0 3)) (div exact %0 %1)) (val (%3 bool) (ge %2 %1)) (val (%4 (int 3 3)) (if %3 (region (val (%5 (int 3 3)) (const 3)) (val (%6 (int 3 3)) (div exact %0 %5)) (yield %6)) (region (yield %1)))) (yield %4)`, ""},
+		{"and of others is not", `(val (%1 (int 3 3)) (const 3)) (val (%7 (int 4 4)) (const 4)) (val (%2 (int 0 3)) (rem exact %0 %7)) (val (%3 bool) (ge %2 %1)) (val (%4 (int 0 3)) (if %3 (region (val (%6 (int 2 2)) (rem exact %0 %1)) (yield %6)) (region (yield %1)))) (yield %4)`, "owed"},
+		// a loop's body is foreseen and then read, so an operation of it meets itself, which is no other name of it: a name that was one was followed for ever
+		{"an operation read twice is itself", `(val (%1 (int 0 0)) (const 0)) (val (%9 (int 0 10)) (loop (init %1) (region (params (%2 (int 0 10))) (val (%3 (int 10 10)) (const 10)) (val (%4 bool) (ge %2 %3)) (branch %4 (region (pi %5 (int 10 10) (%2 ge %3)) (break %5)) (region (pi %6 (int 0 9) (%2 lt %3)) (val (%7 (int 1 1)) (const 1)) (val (%8 (int 1 10)) (add exact %6 %7)) (val (%10 (int 1 10)) (add exact %6 %7)) (val (%11 (int 1 10)) (add exact %10 %1)) (continue %8))))) ) (yield %9)`, ""},
 		{"a length a statement gives", `(val (%1 (int 3 3)) (const 3)) (val (%2 (array (int 0 9))) (tabulate %1 (region (params (%3 (int 0 2))) (yield %0)))) (val (%4 (int 3 3)) (len %2)) (yield %4)`, ""},
 	} {
-		p, err := ir.Read("(ir 1 (target go) (stage P) (ops const add ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
+		p, err := ir.Read("(ir 1 (target go) (stage P) (ops const add div rem ge gt len tabulate if loop yield break continue branch)\n(func f (params (%0 (int 0 9))) (results int) (region " + c.body + ")))")
 		if err != nil {
 			t.Fatalf("%s: %v", c.what, err)
 		}
@@ -45,6 +49,14 @@ func TestTheTextIsAsked(t *testing.T) {
 		}
 		if got != c.want {
 			t.Errorf("%s: %q, and to be %q: %v %v", c.what, got, c.want, r.Owed, r.Wrong)
+		}
+		if strings.HasPrefix(c.what, "and of others") && planted.Due(t) {
+			judge.PlantLikeOfAnyOperand = true
+			r := judge.Read(p, host)
+			judge.PlantLikeOfAnyOperand = false
+			if len(r.Owed) != 0 {
+				t.Errorf("%s, with the second operand unread: want the wrong range taken, the test sees nothing", c.what)
+			}
 		}
 		// THE PLANTED FAULT reads a value against itself by its ranges alone: the arm of 0 is taken as one a run may come to
 		if strings.HasPrefix(c.what, "a value is its own equal") && planted.Due(t) {

@@ -284,12 +284,70 @@ func (j *reader) term(op ir.Op, s *ir.Stmt) (lin, bool) {
 
 func (r rng) point() bool { return r.finite() && r.lo.Cmp(r.hi) == 0 }
 
+// operation is one that was read, what it is and of what, and the value it made.
+type operation struct {
+	of string
+	v  ir.V
+}
+
+// PlantLikeOfAnyOperand takes an operation for another's where their first operands are one (TestTheTextIsAsked).
+var PlantLikeOfAnyOperand bool
+
+// alike takes s for what an earlier operation made, in a region the reading is in, where it is the same operation of the same values: a pure operation is a function, so two reads of a table at one index are one
+// integer, and what a test says of the first is so of the second. Two names are of one value where one is the other under a test or a claim, or both are one number.
+func (j *reader) alike(op ir.Op, s *ir.Stmt) {
+	if len(s.Sub) > 0 || !(op.IsArith() || op.IsBit() || op == ir.OIndex && s.Op == ir.OIndex) {
+		return
+	}
+	var b strings.Builder
+	b.WriteString(s.Op.String() + " " + s.Name + " " + strconv.Itoa(int(s.Mode)))
+	for _, a := range s.Args {
+		a = j.first(a)
+		if d := j.def[a]; d != nil && d.Op == ir.OConst && d.Lit != nil {
+			b.WriteString(" =" + d.Lit.String())
+		} else {
+			b.WriteString(" " + strconv.Itoa(int(a)))
+		}
+		if PlantLikeOfAnyOperand {
+			break
+		}
+	}
+	for i := len(j.done) - 1; i >= 0; i-- {
+		if j.done[i].of == b.String() {
+			if j.done[i].v == s.Res[0] { // a region foreseen and then read: it is itself
+				return
+			}
+			j.same(val(s.Res[0]), val(j.done[i].v))
+			j.name[s.Res[0]] = j.done[i].v
+			return
+		}
+	}
+	j.done = append(j.done, operation{b.String(), s.Res[0]})
+}
+
+// first is the first name of v's value.
+func (j *reader) first(v ir.V) ir.V {
+	for {
+		w, ok := j.name[v]
+		if !ok {
+			return v
+		}
+		v = w
+	}
+}
+
 // makes takes what a statement makes of its operands, where that is linear, op being what it is on ℤ.
 func (j *reader) makes(op ir.Op, s *ir.Stmt) {
 	if len(s.Res) != 1 {
 		return
 	}
 	r := s.Res[0]
+	if j.isInt(r) {
+		j.alike(op, s)
+	}
+	if s.Op == ir.OThe && s.Name == "" && len(s.Args) == 1 {
+		j.name[r] = s.Args[0]
+	}
 	switch s.Op {
 	case ir.OLen:
 		j.same(val(r), long(s.Args[0]))

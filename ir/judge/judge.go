@@ -305,6 +305,9 @@ type reader struct {
 	start  map[*ir.Stmt]int   // where what is known began, of the loops the reading is in
 	yield  []func([]ir.V)     // what is asked of what a region yields, the innermost last
 	out    *Report
+	// done are the operations read in the regions the reading is in, by what each is of, and name a value that is another by another name (alike)
+	done []operation
+	name map[ir.V]ir.V
 }
 
 func (j *reader) at(v ir.V) rng {
@@ -538,6 +541,7 @@ func (j *reader) flows(what string, v, x ir.V) {
 func (j *reader) region(r *ir.Region, s *ir.Stmt) {
 	known := len(j.rel)
 	for _, p := range r.Pis {
+		j.name[p.V] = p.Of
 		if p.Len {
 			j.same(long(p.V), long(p.Of))
 			j.holds(long(p.Of), p.Rel, val(p.Other))
@@ -555,7 +559,9 @@ func (j *reader) region(r *ir.Region, s *ir.Stmt) {
 		}
 	}
 	var undo []func()
+	did := len(j.done)
 	defer func() {
+		j.done = j.done[:did]
 		j.rel = j.rel[:known]
 		for i := len(undo) - 1; i >= 0; i-- {
 			undo[i]()
@@ -1024,7 +1030,7 @@ func Read(p *ir.Program, host Host) Report {
 	}
 	var last []func() // what a call's result is said to be, asked when every function is read
 	for _, f := range p.Funcs {
-		j := &reader{f: f, own: map[ir.V]rng{}, long: map[ir.V]rng{}, each: map[ir.V]rng{}, now: map[ir.V]rng{}, mute: map[ir.V]bool{}, def: map[ir.V]*ir.Stmt{}, may: map[ir.V]truth{}, ways: map[*ir.Stmt][]way{}, start: map[*ir.Stmt]int{}, out: &out,
+		j := &reader{f: f, own: map[ir.V]rng{}, long: map[ir.V]rng{}, each: map[ir.V]rng{}, now: map[ir.V]rng{}, mute: map[ir.V]bool{}, def: map[ir.V]*ir.Stmt{}, name: map[ir.V]ir.V{}, may: map[ir.V]truth{}, ways: map[*ir.Stmt][]way{}, start: map[*ir.Stmt]int{}, out: &out,
 			host: host, where: fromOf(f), prog: prog, gives: gives, after: func(f func()) { last = append(last, f) }}
 		j.within(func(xs []ir.V) { // what the function gives
 			for k, x := range xs {

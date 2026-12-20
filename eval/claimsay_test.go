@@ -56,9 +56,10 @@ func TestAClaimInsideTheWordIsKeptByTheRung(t *testing.T) {
 	if _, err := compileWith("windows", "testdata/claims/tail.oro", "", "gen", false, nil); err != nil {
 		t.Errorf("tail.oro: %v; want it compiled", err)
 	}
-	ir.PlantClaimErasedAtTheRung = true
+	// the loop's guards, where its widening stops last, prove the program with its claims erased (notationname-2026-12-20)
+	ir.PlantClaimErasedAtTheRung, ir.PlantGuardsNotLast = true, true
 	_, err := compileWith("windows", "testdata/claims/tail.oro", "", "gen", false, nil)
-	ir.PlantClaimErasedAtTheRung = false
+	ir.PlantClaimErasedAtTheRung, ir.PlantGuardsNotLast = false, false
 	if err == nil || !strings.Contains(err.Error(), reason) {
 		t.Errorf("ir.PlantClaimErasedAtTheRung: tail.oro %v, so this test cannot see it", err)
 	}

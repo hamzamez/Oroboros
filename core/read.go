@@ -1219,8 +1219,12 @@ func endpoint(t *Term) (*big.Int, int, bool) {
 	if !ok1 || !ok2 {
 		return nil, 0, false
 	}
-	v, ok := endpoint2(op, a, b)
-	return v, 0, ok
+	switch op {
+	case "+", "-", "*", "pow":
+		v, ok := endpoint2(op, a, b)
+		return v, 0, ok
+	}
+	return nil, 0, false
 }
 
 // endpoint2 is a op b where op is one an end is computed with.

@@ -84,6 +84,7 @@ type step struct {
 
 type checker struct {
 	// pairCPU is the logical processor a pair is pinned to, -1 for none, and
+	oldCommands map[string]bool // the compilers asked as before cmd/oro's commands (pairAt)
 	// pinNote how the report says so (affinity.go)
 	pairCPU int
 	pinNote string
@@ -777,7 +778,7 @@ func (c *checker) evalGate() result {
 					code, errText = it.Code, it.Stderr
 				} else {
 					os.Remove(claims)
-					cmd := exec.Command(gen, "-claims", claims, j.src, j.target, filepath.Join(book, name+".out"))
+					cmd := exec.Command(gen, genArgs(j.src, j.target, filepath.Join(book, name+".out"), "-claims", claims)...)
 					cmd.Dir = c.root
 					var stderr bytes.Buffer
 					cmd.Stderr = &stderr

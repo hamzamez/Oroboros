@@ -111,8 +111,8 @@ was trusted after planted faults failed: three in chapter 0 (a false core term, 
 count, one per directive added for it, 2026-11-23), seven in chapter 1, six in chapter 2, six in chapter 3, seven in chapter 4, seven in chapter 5, nine in chapter 6, ten in chapter 7, eleven in chapter 8, fifteen in chapter 9, fourteen in chapter 10, twelve in chapter 11, thirteen in chapter 13, sixteen in chapter 14, fifteen in chapter 15, thirteen in chapter 16, thirteen in chapter 17, ten in chapter 18 and ten in chapter 20, covering each kind of directive. `cmd/check`'s
 book step runs it over every chapter.
 
-**What staging leaves is printed in J**: `oro -j` writes each export's normal form in the surface's
-notation (`core.ShowTerm`, [spec/j.md §6.1](../spec/j.md)), where `oro` alone writes the core term.
+**What staging leaves is printed in J**: `oro stage` writes each export's normal form in the surface's
+notation (`core.ShowTerm`, [spec/j.md §6.1](../spec/j.md)), where `oro stage -core` writes the core term.
 **A source the reader refuses is not `.oro`**: `core`'s `TestEveryCorpusFileReadsInJ` requires every
 `.oro` file in the repository to read, so an example whose refusal is the reader's ends in
 `.oro.txt`. A `no-….oro` reads, and is refused by a later stage.
@@ -123,18 +123,18 @@ arithmetic `+ - * /` so a chapter need not also be about module paths, and it de
 `h`, `x`, `y`, `z` as primitives so staging has to write a call down exactly where a lesson wants it to.
 
 ```bash
-go run ./cmd/oro -target=tutorial FILE.oro
+oro stage -target=tutorial FILE.oro
 ```
 
 That a teaching target is *possible* is the thesis in miniature: the normal form is a parameter, so
 choosing where staging stops is choosing a target.
 
 Chapter 1 uses the real targets, not the teaching one: its sources are in [code/tour/](code/tour/),
-compiled with `cmd/gen`, built and run with `cmd/build`, and measured with `cmd/portable`. A file
+compiled with `oro gen`, built and run with `oro run`, and asked of every target with `oro check -target=all`. A file
 named `no-…` is meant to be refused, and the chapter prints the refusal. The chapter it replaced was
 about s-expressions, the notation before J, and is in git at `a50bd47`.
 
-Chapters 18 to 20 use `cmd/gen` and `cmd/build` rather than `oro`, because the checker lives at the
+Chapters 18 to 20 use `oro gen` and `oro run` rather than `oro stage`, because the checker lives at the
 emission boundary and the teaching target emits nothing. That is the lesson, not a workaround.
 
 Chapter 4's library files are real and live in [code/](code/). Its examples run against two

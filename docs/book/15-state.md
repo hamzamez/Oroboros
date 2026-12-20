@@ -96,7 +96,7 @@ export fn f(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-write.oro -->
 ```
-gen: f, line 3: `:=` writes a `var`, and the place written here, an integer literal, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: f, line 3: `:=` writes a `var`, and the place written here, an integer literal, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 ---
@@ -367,7 +367,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/pen-twice.oro -->
 ```
-gen: docs/book/code/state/pen-twice.oro: line 6: p is written twice in one assignment, whose places are distinct (Dijkstra's concurrent assignment; docs/spec/local.md §2.1): write one, and then the other
+oro: docs/book/code/state/pen-twice.oro: line 6: p is written twice in one assignment, whose places are distinct (Dijkstra's concurrent assignment; docs/spec/local.md §2.1): write one, and then the other
 ```
 
 ### A cell and a function
@@ -645,7 +645,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-past.oro -->
 ```
-gen: state-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here
+oro: state-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here
 ```
 
 "A store, defined only on its table's domain": a table is a function on its positions, and
@@ -680,7 +680,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digits.oro -->
 ```
-gen: state-main: h[`…`] is an indexing, and `…` < len(h) does not follow
+oro: state-main: h[`…`] is an indexing, and `…` < len(h) does not follow
   known: 0 <= i, i <= 11
   false at: i = 11
 ```
@@ -743,7 +743,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digit-call.oro -->
 ```
-gen: state-main: histogram's parameter t is in Array(0..9), and is given a value outside it
+oro: state-main: histogram's parameter t is in Array(0..9), and is given a value outside it
 ```
 
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
@@ -848,7 +848,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-cell.oro -->
 ```
-gen: main, line 5: a store into one cell of an element of a table, which is a value: a row of a table of tables, whose store is not built, or a number, which has no cells; store the element, `g[i] := …`
+oro: main, line 5: a store into one cell of an element of a table, which is a value: a row of a table of tables, whose store is not built, or a number, which has no cells; store the element, `g[i] := …`
 ```
 
 `g` changes and its rows are values, like any table you did not declare with `var`. So make the new row and
@@ -945,7 +945,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-frozen.oro -->
 ```
-gen: seven, line 7: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: seven, line 7: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 Every other name that shares the table would see the write. A table can be passed to ten
@@ -963,7 +963,7 @@ export fn zero_first(t ∈ Array(Int)) (Array(Int)) where len(t) > 0 {
 
 <!-- gen go docs/book/code/state/no-param.oro -->
 ```
-gen: zero_first, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: zero_first, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 The caller still has `t`, and did not ask for it to be altered. The message says what to do
@@ -1024,7 +1024,7 @@ export fn two_names(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-alias.oro -->
 ```
-gen: two_names, line 5: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
+oro: two_names, line 5: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
 ```
 
 What should `d[0]` be? If `d = b` means "`d` is the table `b` held at that moment", it is 0.
@@ -1265,7 +1265,7 @@ export fn both(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-twice.oro -->
 ```
-gen: both, line 5: one place is lent to one call of mix twice (ADR 0205, P2)
+oro: both, line 5: one place is lent to one call of mix twice (ADR 0205, P2)
 ```
 
 Inside `mix`, `a` and `c` would be two names for one buffer: §15.5's alias, arriving through
@@ -1372,7 +1372,7 @@ export fn f(k ∈ 0..4) (Int) {
 
 <!-- gen go docs/book/code/state/no-part.oro -->
 ```
-gen: state-f: first_two requires len(b) >= 2, which does not follow here
+oro: state-f: first_two requires len(b) >= 2, which does not follow here
   known: 0 <= k, k <= 4
   false at: k = 3
   run at k = 3: false there
@@ -1462,7 +1462,7 @@ export fn run() (Int) {
 
 <!-- gen go docs/book/code/state/no-twice-cell.oro -->
 ```
-gen: run, line 5: one place is lent to one call of both twice (ADR 0205, P2)
+oro: run, line 5: one place is lent to one call of both twice (ADR 0205, P2)
 ```
 
 A function given beside the cell may read and write *another* cell, by §15.2's rule: its writes
@@ -1501,7 +1501,7 @@ export fn run() (Int) { apply(inc, 7) }
 
 <!-- gen go docs/book/code/state/no-handed.oro -->
 ```
-gen: run, line 3: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
+oro: run, line 3: inc's parameter x takes a cell in scope, and is given an integer literal: a definition with a mode is called by its name, with a `var` (spec/local.md §5)
 ```
 
 This is also how a function that writes a cell carries a claim. §15.2's `twice` was handed a
@@ -1523,7 +1523,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-claimed-cell.oro.txt -->
 ```
-gen: docs/book/code/state/no-claimed-cell.oro.txt: line 7: the λ claims a set and captures n, which is state (a `var`, a buffer or a map buffer): a λ that claims is a definition, and state reaches a definition only as its parameter, `fn f(n ∈ S inout, …)` for a cell, which an unclaimed λ calls, `fn(…) { f(n, …) }`
+oro: docs/book/code/state/no-claimed-cell.oro.txt: line 7: the λ claims a set and captures n, which is state (a `var`, a buffer or a map buffer): a λ that claims is a definition, and state reaches a definition only as its parameter, `fn f(n ∈ S inout, …)` for a cell, which an unclaimed λ calls, `fn(…) { f(n, …) }`
 ```
 
 A function with a header is a definition with a name the compiler gives it (§7.12), its claim

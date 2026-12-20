@@ -19,10 +19,10 @@ two words are all this chapter adds to chapter 2's β.
 The examples are files in [code/def/](code/def/), run as chapter 2's were:
 
 ```bash
-go run ./cmd/oro -j -target=tutorial docs/book/code/def/name.oro
+oro stage -target=tutorial name.oro
 ```
 
-`oro` runs each `export` as far as it can and prints what is left. The `tutorial` target supplies arithmetic,
+`oro stage` runs each `export` as far as it can and prints what is left. The `tutorial` target supplies arithmetic,
 the opaque functions `f`, `g` (one argument) and `h` (two), the opaque values `x()`, `y()`, `z()`,
 and `shout`, which has an effect. A file named `no-…` is meant to be refused; one the reader
 itself refuses ends in `.oro.txt`. `go run docs/book/check.go docs/book/03-def.md` re-runs every
@@ -565,7 +565,7 @@ export fn main() { io.print_int(big_of(5)) }
 
 <!-- build go docs/book/code/def/no-realization.oro -->
 ```
-build: docs/book/code/def/no-realization.oro: main, line 3: big_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/def/no-realization.oro: main, line 3: big_of is not bound — it is not a parameter, not a definition, and not a primitive on this target
 ```
 
 And a program that happens to choose that spelling has simply chosen a name:

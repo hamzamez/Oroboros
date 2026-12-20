@@ -24,7 +24,7 @@ type Unit struct {
 	Code string
 	// Local is the export's own name, a triple's runtime entry's symbol (ADR 0123)
 	Local string
-	// Leg is what the decision proved of the entry, every instance counted (cmd/intervals reads it)
+	// Leg is what the decision proved of the entry, every instance counted (`oro check` reads it)
 	Leg *ir.Legality
 }
 

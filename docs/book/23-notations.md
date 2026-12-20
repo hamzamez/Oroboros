@@ -228,7 +228,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/no-bare.oro -->
 ```
-gen: docs/book/code/notation/no-bare.oro: line 5: "{" where ")" was expected
+oro: docs/book/code/notation/no-bare.oro: line 5: "{" where ")" was expected
   roman is a notation, written with its module, `numerals.roman { … }`, or bare where the file asks for it, `use numerals (roman)`
 ```
 
@@ -291,7 +291,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/no-loud.oro -->
 ```
-gen: main, line 5: the notation at line 5 is not computed while compiling: it makes the call go/fmt.Println, which only the program's run makes (ADR 0251)
+oro: main, line 5: the notation at line 5 is not computed while compiling: it makes the call go/fmt.Println, which only the program's run makes (ADR 0251)
 ```
 
 **It cannot depend on anything the run will supply.** `numeral(base) { … }`, also in that module,
@@ -310,7 +310,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/no-run.oro -->
 ```
-gen: main, line 6: the notation at line 6 is not computed while compiling: it makes the call go/os.Args, which only the program's run makes (ADR 0251)
+oro: main, line 6: the notation at line 6 is not computed while compiling: it makes the call go/os.Args, which only the program's run makes (ADR 0251)
 ```
 
 **And the name is nothing without its block:**
@@ -324,7 +324,7 @@ export fn main() (Int) { numerals.roman + 1 }
 
 <!-- gen go docs/book/code/notation/no-block.oro -->
 ```
-gen: docs/book/code/notation/no-block.oro: line 3: numerals.roman is a notation, followed by its block, `numerals.roman { … }`, and here by "+"
+oro: docs/book/code/notation/no-block.oro: line 3: numerals.roman is a notation, followed by its block, `numerals.roman { … }`, and here by "+"
 ```
 
 A notation is not a value that can be passed around or stored. What can be is its answer. The
@@ -463,7 +463,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/no-base.oro -->
 ```
-gen: main, line 5: pictures.numeral's parameter base is declared in 2..36, and a call passes 40
+oro: main, line 5: pictures.numeral's parameter base is declared in 2..36, and a call passes 40
 ```
 
 ---
@@ -513,7 +513,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/no-letter.oro -->
 ```
-gen: main, line 6: the notation's text is refused at line 6, column 38, `J`: no Roman numeral has this letter
+oro: main, line 6: the notation's text is refused at line 6, column 38, `J`: no Roman numeral has this letter
 ```
 
 Line 6, column 38 is the `J`, in the program's own file. The notation counted bytes of its text
@@ -753,7 +753,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/notation/no-grammar.oro -->
 ```
-gen: the notation's text is refused at line 5, column 28, `)`: the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`
+oro: the notation's text is refused at line 5, column 28, `)`: the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`
 ```
 
 And a name spelled two ways:
@@ -772,7 +772,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/notation/no-rule.oro -->
 ```
-gen: the notation's text is refused at line 4, column 35, `numbr)*)? "]"`: a name no `rule` or `token` defines
+oro: the notation's text is refused at line 4, column 35, `numbr)*)? "]"`: a name no `rule` or `token` defines
 ```
 
 Notice that `main` in both programs never mentions `numbers`. A notation's block is read where it

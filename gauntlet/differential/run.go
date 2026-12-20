@@ -277,7 +277,7 @@ func build(caseName, src, target, bigRepr, work string, keep bool) (string, bool
 	if bigRepr != "" {
 		args = append(args, "-big-repr="+bigRepr)
 	}
-	cmd := exec.Command(buildBin, append(args, "-o", out, oro)...)
+	cmd := exec.Command(buildBin, append(append([]string{"build", "-root=" + repoRoot()}, args...), "-o", out, oro)...)
 	cmd.Dir = repoRoot()
 	bout, err := cmd.CombinedOutput()
 	if err != nil {
@@ -393,7 +393,7 @@ func repoRoot() string {
 var targets = []string{"go", "browser", "java", "windows"}
 var allTargets = []string{"go", "browser", "java", "windows", "windows32"}
 
-// buildBin is cmd/build, built once into the work directory; caseDir holds
+// buildBin is the tree's cmd/oro, built once into the work directory; caseDir holds
 // the cases (`-cases DIR`, for the harness's own test).
 var buildBin, caseDir = "", "cases"
 
@@ -697,10 +697,10 @@ func main() {
 	// THE COMPILER IS BUILT ONCE, not by `go run` at every case × target: some
 	// 300 builds, each paying a link (differential-2026-11-13).
 	buildBin = filepath.Join(work, "oro-build.exe")
-	gb := exec.Command("go", "build", "-o", buildBin, "./cmd/build")
+	gb := exec.Command("go", "build", "-tags", "tree", "-o", buildBin, "./cmd/oro")
 	gb.Dir = repoRoot()
 	if out, err := gb.CombinedOutput(); err != nil {
-		fmt.Fprintf(os.Stderr, "building cmd/build: %v\n%s", err, out)
+		fmt.Fprintf(os.Stderr, "building cmd/oro: %v\n%s", err, out)
 		exit(1)
 	}
 

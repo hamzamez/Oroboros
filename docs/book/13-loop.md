@@ -371,7 +371,7 @@ export fn count(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/no-inside.oro.txt -->
 ```
-gen: docs/book/code/loop/no-inside.oro.txt: line 2: `again` is a jump, and stands only in a tail: a clause's body, a block's end, or an arm of a choice in one; not inside an expression
+oro: docs/book/code/loop/no-inside.oro.txt: line 2: `again` is a jump, and stands only in a tail: a clause's body, a block's end, or an arm of a choice in one; not inside an expression
 ```
 
 `1 + again(…)` asks to go round again *and then* add 1 to what comes back. Nothing comes
@@ -391,7 +391,7 @@ export fn count(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/no-under-if.oro.txt -->
 ```
-gen: docs/book/code/loop/no-under-if.oro.txt: line 3: a choice (`case`, `if`) with an arm that jumps is a tail, and stands only where a tail may, a clause's body or the body of a binding in one (ADR 0076, 0202)
+oro: docs/book/code/loop/no-under-if.oro.txt: line 3: a choice (`case`, `if`) with an arm that jumps is a tail, and stands only where a tail may, a clause's body or the body of a binding in one (ADR 0076, 0202)
 ```
 
 Without the `1 +` it compiles. A loop's own arms are still the better place for a decision that needs nothing computed first: they
@@ -455,7 +455,7 @@ export fn count(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/no-arity.oro.txt -->
 ```
-gen: docs/book/code/loop/no-arity.oro.txt: line 2: again takes 2 argument(s), one per loop variable, given 1
+oro: docs/book/code/loop/no-arity.oro.txt: line 2: again takes 2 argument(s), one per loop variable, given 1
 ```
 
 With a value of another kind. A variable is one thing all the way round, a number or a text and
@@ -473,7 +473,7 @@ export fn count(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/no-sort.oro -->
 ```
-gen: count, line 2: a loop's variable is an integer literal, Int, and a back edge brings a string literal, String: a value is of one sort
+oro: count, line 2: a loop's variable is an integer literal, Int, and a back edge brings a string literal, String: a value is of one sort
 ```
 
 ("Back edge" is the compiler's word for the jump an `again` makes, back to the top.)
@@ -491,7 +491,7 @@ export fn count(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/no-else.oro.txt -->
 ```
-gen: docs/book/code/loop/no-else.oro.txt: line 2: the last arm of loop must be `else`, and only the last, so that every path out of the loop is one of its arms (ADR 0015)
+oro: docs/book/code/loop/no-else.oro.txt: line 2: the last arm of loop must be `else`, and only the last, so that every path out of the loop is one of its arms (ADR 0015)
 ```
 
 ### A loop is a function that calls itself last
@@ -507,7 +507,7 @@ export fn run(n ∈ 0..9) (Int) { count(n) }
 
 <!-- gen go docs/book/code/loop/no-recursion.oro -->
 ```
-gen: docs/book/code/loop/no-recursion.oro: count is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
+oro: docs/book/code/loop/no-recursion.oro: count is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
   If the self-reference was not deliberate, this definition is shadowing the count you meant.
 ```
 
@@ -701,7 +701,7 @@ export fn sum_to(n ∈ Int) (-2^63..2^63-1) {
 
 <!-- gen go docs/book/code/loop/no-bound.oro -->
 ```
-gen: sum-to: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
+oro: sum-to: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
 ```
 
 With `n` any integer the loop may go round any number of times, so `i` and `s` may grow
@@ -777,7 +777,7 @@ export fn fact(n ∈ 0..21) (-2^63..2^63-1) {
 
 <!-- gen go docs/book/code/loop/no-fact.oro -->
 ```
-gen: fact: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, 51090942171709440000]
+oro: fact: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [1, 51090942171709440000]
 ```
 
 21 factorial is 51090942171709440000, past Go's word, and the refusal names it. The compiler
@@ -916,7 +916,7 @@ the number is then held as large as it grows.
 
 ## 13.8 Does it stop?
 
-Every `gen` in this chapter has printed a line you may have skimmed:
+Every `oro gen` in this chapter has printed a line you may have skimmed:
 
 ```
 note: loop-sum-to: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating

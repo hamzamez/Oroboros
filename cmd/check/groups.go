@@ -56,7 +56,7 @@ import (
 // compilerPackages are the step's packages, as `go test` patterns. eval and presburger joined it 2026-12-07: the evaluator has
 // been the compiler since 2026-12-05 and its own tests ran nowhere but TestGate, and four failed unseen, three planted faults
 // reaching their programs no more (TestEveryTestedPackageIsChecked).
-var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", "./cmd/...", "./eval/", "./presburger/"}
+var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", "./cmd/...", "./eval/", "./presburger/", "./library/"}
 
 // otherSteps are the tests of the step's packages another step runs: the eval step's gate, four targets' sweep each. A
 // package holding one is run by its test list, never whole, so the test runs once.
@@ -91,7 +91,7 @@ type group struct {
 // a child process (gauntlet/results/viagen-2026-12-06.md).
 var tracedPackages = map[string]bool{
 	"github.com/hamzamez/Oroboros/ir/llvm": true, "github.com/hamzamez/Oroboros/ir/golang": true, "github.com/hamzamez/Oroboros/ir/js": true,
-	"github.com/hamzamez/Oroboros/ir/java": true, "github.com/hamzamez/Oroboros/ir/plan": true, "github.com/hamzamez/Oroboros/cmd/gen": true, "github.com/hamzamez/Oroboros/cmd/oro": true,
+	"github.com/hamzamez/Oroboros/ir/java": true, "github.com/hamzamez/Oroboros/ir/plan": true, "github.com/hamzamez/Oroboros/cmd/gen": true,
 }
 
 // PlantCacheEverywhere lets the cache answer every group, those whose tests

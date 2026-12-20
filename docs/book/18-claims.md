@@ -107,7 +107,7 @@ export fn main() {
 
 <!-- build go docs/book/code/claims/unread.oro -->
 ```
-build: main, line 6: in argument 1 of io.print_int: label's s: an integer literal is Int, but String is required here
+oro: main, line 6: in argument 1 of io.print_int: label's s: an integer literal is Int, but String is required here
 ```
 
 The message names the call you wrote, `label`, and its argument. `ignore(label(4))` owes the
@@ -142,7 +142,7 @@ export fn top(n ∈ 0..9) (Int) { grade(2^63 + n) }
 
 <!-- gen go docs/book/code/claims/no-word.oro -->
 ```
-gen: claims-top: grade's parameter v is in -2^63..2^63-1, and is given a value outside it
+oro: claims-top: grade's parameter v is in -2^63..2^63-1, and is given a value outside it
 ```
 
 ---
@@ -186,7 +186,7 @@ narrows: inside `if n < 10 { … }`, the interval of `n` is cut off at 9.
 Intervals are fast, simple and good enough for most of the arithmetic obligations in a
 program: "does it fit the word" is a question about how big a value can get, and that is
 what an interval records. The count in the note line, *4 of 4 integer operations bounded*,
-is intervals at work. (`go run ./cmd/intervals -v FILE TARGET` prints that count for a file,
+is intervals at work. (`oro check -v FILE` prints that count for a file,
 with every operation it could not bound.)
 
 They have one blind spot, and it is a large one. **An interval describes each value alone.**
@@ -320,7 +320,7 @@ export fn gap(a ∈ 0..100, b ∈ 0..100) (0..100) {
 
 <!-- gen go docs/book/code/claims/no-gap-fact.oro -->
 ```
-gen: claims-gap: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
+oro: claims-gap: the claim d ∈ 0..100 is not proven: (b - a >= 0 && b - a <= 100) does not follow
   known: 0 <= a, a <= 100, 0 <= b, b <= 100
   false at: a = 1, b = 0
   run at a = 1, b = 0: false there
@@ -373,7 +373,7 @@ export fn share(n ∈ 0..10) (Int) { 100 / (n * n - 2) }
 
 <!-- gen go docs/book/code/claims/no-root.oro -->
 ```
-gen: claims-share: `/` requires n * n - 2 != 0, which does not follow here
+oro: claims-share: `/` requires n * n - 2 != 0, which does not follow here
   known: 0 <= n, n <= 10
   false at: n = 1
   run at n = 1: it holds there: what the compiler knows does not decide it
@@ -442,7 +442,7 @@ export fn chain(i ∈ Int, n ∈ Int, t ∈ Array(Int)) (Int) where 0 <= i && i 
 
 <!-- gen go docs/book/code/claims/no-chain.oro -->
 ```
-gen: claims-chain: t[i] is an indexing, and i < len(t) does not follow
+oro: claims-chain: t[i] is an indexing, and i < len(t) does not follow
   known: 0 <= i, i <= n, n <= len(t), 0 <= n
   false at: i = 0, len(t) = 0, n = 0
 ```
@@ -488,7 +488,7 @@ export fn combine(x ∈ 0..100, y ∈ 0..100, t ∈ Array(Int)) (Int) where x + 
 
 <!-- gen go docs/book/code/claims/no-combine.oro -->
 ```
-gen: claims-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
+oro: claims-combine: t[2 * x] is an indexing, and 2 * x < len(t) does not follow
   known: 0 < len(t), 0 <= x, x <= 100, x + y < len(t), 0 <= y, y <= 100
   false at: len(t) = 2, x = 1, y = 0
 ```
@@ -500,7 +500,7 @@ export fn strict(a ∈ 0..100, b ∈ 0..100) (Int) where a <= b { 1000 / (b - a)
 
 <!-- gen go docs/book/code/claims/no-strict.oro -->
 ```
-gen: claims-strict: `/` requires b - a != 0, which does not follow here
+oro: claims-strict: `/` requires b - a != 0, which does not follow here
   known: 0 <= a, a <= 100, 0 <= b, b <= 100, a <= b
   false at: a = 0, b = 0
   run at a = 0, b = 0: false there
@@ -581,7 +581,7 @@ export fn third(t ∈ Array(Int)) (Int) where len(t) >= 2 { at(t, 2) }
 
 <!-- gen go docs/book/code/claims/no-third.oro -->
 ```
-gen: claims-third: at requires 2 <= len(t) - 1, which does not follow here
+oro: claims-third: at requires 2 <= len(t) - 1, which does not follow here
   known: 1 < len(t)
   false at: len(t) = 2
 ```
@@ -654,7 +654,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-saved.oro -->
 ```
-gen: claims-walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
+oro: claims-walk: board[s + saved] is an indexing, and s + saved < len(board) does not follow
   known: 0 <= s, s <= 20100, 0 <= saved, saved <= 200, 201 == len(board)
   false at: len(board) = 201, s = 201, saved = 0
 ```
@@ -754,7 +754,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-kept.oro -->
 ```
-gen: walk, line 2: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i
+oro: walk, line 2: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= s && s <= i
 ```
 
 It holds on entry, and the arm that adds 2 breaks it. Or claim something false from the
@@ -773,7 +773,7 @@ export fn walk(board ∈ Array(0..9), turns ∈ 0..100) (Int) where len(board) =
 
 <!-- gen go docs/book/code/claims/no-entry.oro -->
 ```
-gen: walk, line 2: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0
+oro: walk, line 2: a loop's invariant does not hold on entry: 1 <= 0 && 0 <= 2 * 0
 ```
 
 The message has put the starting values in for you: `s` is 0, and 1 is not at most 0.
@@ -840,7 +840,7 @@ export fn total(n ∈ 0..100, m ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/claims/no-lemma.oro -->
 ```
-gen: claims-total: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <= 150) does not follow
+oro: claims-total: the claim s ∈ 0..150 is not proven: (n + m >= 0 && n + m <= 150) does not follow
   known: 0 <= n, n <= 100, 0 <= m, m <= 100
   false at: m = 51, n = 100
   run at n = 100, m = 51: false there
@@ -869,7 +869,7 @@ export fn pick(t ∈ Array(Int), lo ∈ Int, hi ∈ Int, i ∈ Int) (Int) where 
 
 <!-- gen go docs/book/code/claims/no-between.oro -->
 ```
-gen: claims-pick: the claim k ∈ lo..hi - 1 is not proven
+oro: claims-pick: the claim k ∈ lo..hi - 1 is not proven
   known: 0 <= lo, lo <= hi, hi <= len(t), 0 <= hi
   false at: i = -1, lo = 0, hi = 0, len(t) = 0
 ```
@@ -889,7 +889,7 @@ export fn f(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/claims/no-idle.oro -->
 ```
-gen: claims-f: the claim k ∈ 0..5 is not proven: (n >= 0 && n <= 5) does not follow
+oro: claims-f: the claim k ∈ 0..5 is not proven: (n >= 0 && n <= 5) does not follow
   known: 0 <= n, n <= 100
   false at: n = 6
   run at n = 6: false there

@@ -109,7 +109,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/induction/no-step.oro -->
 ```
-gen: climb: the body does not establish its `ensure`, a(0) <= a(n)
+oro: climb: the body does not establish its `ensure`, a(0) <= a(n)
 ```
 
 A lemma is proven whether or not anything uses it, so a program with a false or unproven one does not
@@ -130,7 +130,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/induction/no-self.oro -->
 ```
-gen: square is a lemma defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, `n ∈ Nat`, given a smaller one at each (ADR 0230)
+oro: square is a lemma defined by itself, and no parameter of it falls at every mention: an induction is on an integer parameter with a least value, `n ∈ Nat`, given a smaller one at each (ADR 0230)
 ```
 
 (The `spec` on the first line is §20.2's. The theorem claims one too many, and is false.) The message
@@ -147,7 +147,7 @@ lemma square(n ∈ Nat) ensure odds(n) == n * n + 1 {
 
 <!-- gen go docs/book/code/induction/no-up.oro -->
 ```
-gen: square: square uses itself where n does not fall: n + 1 < n is false, so this is no induction (ADR 0230)
+oro: square: square uses itself where n does not fall: n + 1 < n is false, so this is no induction (ADR 0230)
 ```
 
 The third mistake is the famous one. *All horses are the same colour.* One horse has the colour of
@@ -174,7 +174,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/induction/no-horses.oro -->
 ```
-gen: same: the body does not establish its `ensure`, ∀ i ∈ lo..lo + n - 1 : t(i) == t(lo)
+oro: same: the body does not establish its `ensure`, ∀ i ∈ lo..lo + n - 1 : t(i) == t(lo)
 ```
 
 Both uses are allowed, since n falls. The case of one horse is right. The step from 99 horses to 100
@@ -249,7 +249,7 @@ export fn main() { io.print_int(odds(3)) }
 
 <!-- gen go docs/book/code/induction/no-run.oro -->
 ```
-gen: main, line 5: odds is a spec, a function of the logic: it is never run, and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0145)
+oro: main, line 5: odds is a spec, a function of the logic: it is never run, and stands in a `where`, an `ensure`, an `invariant` or an `assert` (ADR 0145)
 ```
 
 There is no loop hidden in `odds`, no stack, and no cost. It is an equation, and the compiler uses it
@@ -298,7 +298,7 @@ export fn main() (Int) { 0 }
 
 <!-- gen go docs/book/code/induction/no-spec-base.oro -->
 ```
-gen: spec bad uses itself where n does not fall to a smaller one of its set: (n - 1) < n does not follow, so its equation may define nothing (ADR 0230)
+oro: spec bad uses itself where n does not fall to a smaller one of its set: (n - 1) < n does not follow, so its equation may define nothing (ADR 0230)
 ```
 
 At n = 0 it asks for `bad(-1)`, which is outside `Nat`. This matters more than it looks. An equation
@@ -322,7 +322,7 @@ export fn f(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/induction/no-outside.oro -->
 ```
-gen: induction-f: an `assert` does not follow at its point: times(0, 0) == 0
+oro: induction-f: an `assert` does not follow at its point: times(0, 0) == 0
 ```
 
 The first assertion holds. The second asks how often 0 can be taken from 0, and the header said that
@@ -370,7 +370,7 @@ Chapter 14 said the commonest mistake in a loop is being off by one. Start this 
 
 <!-- gen go docs/book/code/induction/no-skip.oro -->
 ```
-gen: induction-main: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
+oro: induction-main: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
 ```
 
 This is a different kind of refusal from chapter 14's. Every index in that loop is inside the table.
@@ -396,7 +396,7 @@ export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <
 
 <!-- gen go docs/book/code/induction/no-average.oro -->
 ```
-gen: average: the body does not establish its `ensure`, r <= 100
+oro: average: the body does not establish its `ensure`, r <= 100
 ```
 
 It cannot, and the reason is an induction: a sum of n marks is at most 100·n, since it was so for n − 1 of
@@ -438,7 +438,7 @@ export fn f(t ∈ Array(0..1000)) (Int) {
 
 <!-- gen go docs/book/code/induction/no-premise.oro -->
 ```
-gen: induction-f: bounded's parameter t is in Array(0..100), which is not proven here
+oro: induction-f: bounded's parameter t is in Array(0..100), which is not proven here
   false at: len(t) = 1
 ```
 
@@ -531,7 +531,7 @@ export fn area(a ∈ 0..1000, b ∈ 0..1000) (Int) where a <= b {
 
 <!-- gen go docs/book/code/induction/no-squares.oro -->
 ```
-gen: induction-area: an `assert` does not follow at its point: a * a <= b * b
+oro: induction-area: an `assert` does not follow at its point: a * a <= b * b
   known: 0 <= a, a <= 1000, 0 <= b, b <= 1000, a <= b
   false at: a = 1, b = 2
   run at a = 1, b = 2: it holds there: what the compiler knows does not decide it
@@ -622,7 +622,7 @@ export fn main() { io.print_int(power(3, 100)) }
 
 <!-- gen go docs/book/code/induction/no-fast.oro -->
 ```
-gen: induction-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
+oro: induction-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
   known: 2 < b, 0 < r, 0 < k, k <= 100
 ```
 
@@ -700,7 +700,7 @@ and the impostor does not keep the count:
 
 <!-- gen go docs/book/code/induction/no-lost.oro -->
 ```
-gen: firsts: the body does not establish its `ensure`, len(r) == len(t) && (∀ x ∈ `Int` : sort.count(r, len(r), x) == sort.count(t, len(t), x))
+oro: firsts: the body does not establish its `ensure`, len(r) == len(t) && (∀ x ∈ `Int` : sort.count(r, len(r), x) == sort.count(t, len(t), x))
 ```
 
 `sort.by` does. Its header is the whole of what a sort is, and it has been proven once, for every table
@@ -731,7 +731,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/induction/no-order.oro -->
 ```
-gen: induction-main: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
+oro: induction-main: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 `u - v + 1` says that 503 comes after itself. Given such a comparison, sorts in other languages
@@ -762,7 +762,7 @@ export fn lowest(t ∈ Array(0..1000)) (Int) where len(t) >= 1 {
 
 <!-- gen go docs/book/code/induction/no-unsorted.oro -->
 ```
-gen: induction-lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
+oro: induction-lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
   known: 0 < len(t)
   false at: len(t) = 2
 ```
@@ -992,7 +992,7 @@ export fn at(t ∈ Array(0..9), n ∈ 0..9) (Int) where len(t) == 10 {
 
 <!-- gen go docs/book/code/induction/no-loop.oro -->
 ```
-gen: negative: a loop in a lemma is not proven to end, and a lemma is never run: what is known after a loop is so only where it has an end (ADR 0230)
+oro: negative: a loop in a lemma is not proven to end, and a lemma is never run: what is known after a loop is so only where it has an end (ADR 0230)
 ```
 
 `spin` waits for an even number to be odd. It never answers, so its `ensure` can say what it likes of the
@@ -1014,7 +1014,7 @@ export fn f(n ∈ 0..9) (Int) { fine(n) }
 
 <!-- gen go docs/book/code/induction/no-value.oro -->
 ```
-gen: f, line 3: fine is a lemma, a theorem and no value: it is used by `assert fine(…)` (ADR 0145)
+oro: f, line 3: fine is a lemma, a theorem and no value: it is used by `assert fine(…)` (ADR 0145)
 ```
 
 **And there are no axioms.** A lemma with no proof is refused, so there is no way to write "trust me" in

@@ -254,7 +254,7 @@ export fn main() { io.print_int(calendar.seconds()) }
 
 <!-- gen go docs/book/code/hosts/when.oro -->
 ```
-gen: docs/book/code/hosts/when.oro: in main, line 4: calendar.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target
+oro: docs/book/code/hosts/when.oro: in main, line 4: calendar.seconds is not bound — it is not a parameter, not a definition, and not a primitive on this target
   `use calendar` matched no file on the search path and this target provides no module calendar either. docs/book/code/hosts/dates/go.oro provides it, but a fragment is read only in its module's package (ADR 0184): move it into calendar/, beside the program or in lib/.
 ```
 
@@ -531,7 +531,7 @@ export fn first() (0..255) {
 
 <!-- gen go docs/book/code/hosts/no-silent.oro -->
 ```
-gen: first, line 5: argument 1 of silent.fill is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write: declare it `ensure x' == x` where the host says so, or `linear`; or give it a buffer, or a copy
+oro: first, line 5: argument 1 of silent.fill is a table the call may write: it is not pure, and its declaration does not say it is left as it was (ADR 0191). A table is immutable, and every other name of it would see the write: declare it `ensure x' == x` where the host says so, or `linear`; or give it a buffer, or a copy
 ```
 
 `b'` is `b` after the call, so `ensure b' == b` says the call leaves it as it was. Go's `io.Writer`
@@ -562,7 +562,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/hosts/no-window.oro -->
 ```
-gen: hosts-main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is read after `go/bytes/Buffer`.Reset, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+oro: hosts-main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is read after `go/bytes/Buffer`.Reset, which may write that memory. Copy it before that call, or read it before (ADR 0191)
 ```
 
 (Without that refusal the program prints `SECON`: five bytes, and not its own.) `go.string_of_bytes(v)`
@@ -623,7 +623,7 @@ export fn main() {
 
 <!-- build go docs/book/code/hosts/no-alphabet.oro -->
 ```
-build: main, line 6: `go/encoding/base64`.NewEncoding's `where` is false at a call: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false, with encoder = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzA123456789+/"
+oro: main, line 6: `go/encoding/base64`.NewEncoding's `where` is false at a call: `go/encoding/base64`.NewEncoding requires bytes_of_string(encoder)(0) != bytes_of_string(encoder)(52), which is false, with encoder = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzA123456789+/"
 ```
 
 Positions 0 and 52 are both `A`. The compiler has the literal, so it does what a person would: it
@@ -729,7 +729,7 @@ export fn main() (Bool) {
 
 <!-- gen browser docs/book/code/hosts/no-seen.oro -->
 ```
-gen: hosts-main: an `assert` does not follow at its point: before == after
+oro: hosts-main: an `assert` does not follow at its point: before == after
 ```
 
 So a fact learned by asking an object is good until the object is next touched, and no longer.
@@ -802,7 +802,7 @@ export fn comma(s ∈ go.bytestring) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-print.oro -->
 ```
-gen: hosts-comma: the λ calls `go/fmt`.Println, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
+oro: hosts-comma: the λ calls `go/fmt`.Println, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
 ```
 
 The message names `Println` and not `io.print_int`, because that is where the effect is: the library's
@@ -823,7 +823,7 @@ export fn letters(s ∈ go.bytestring) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-count.oro -->
 ```
-gen: letters, line 6: the function given to `go/strings`.`Map` writes a place, and the host does not promise the order of its calls (ADR 0143)
+oro: letters, line 6: the function given to `go/strings`.`Map` writes a place, and the host does not promise the order of its calls (ADR 0143)
 ```
 
 This is not caution for its own sake. Go's `strings.FieldsFunc` once called its function twice
@@ -941,7 +941,7 @@ export fn ones(t ∈ Array(Int)) (Int) {
 
 <!-- gen browser docs/book/code/hosts/no-histogram-any.oro -->
 ```
-gen: hosts-ones: h[x] is an indexing, and 0 <= x does not follow
+oro: hosts-ones: h[x] is an indexing, and 0 <= x does not follow
   false at: x = -1
 ```
 
@@ -1326,7 +1326,7 @@ export fn f(b ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-part.oro -->
 ```
-gen: f, line 5: a part of a buffer is written by its elements, and here by a value
+oro: f, line 5: a part of a buffer is written by its elements, and here by a value
 ```
 
 A function that only reads takes a part the same way, and it is no copy where the function is done with it when it
@@ -1379,7 +1379,7 @@ export fn main() {
 
 <!-- build go docs/book/code/hosts/no-box.oro -->
 ```
-build: main, line 5: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { 97, 98, 99 } is a table, but go.Value is required here
+oro: main, line 5: in argument 1 of `go/fmt`.Println: in entry 1 of a table: array { 97, 98, 99 } is a table, but go.Value is required here
 ```
 
 You say which, and then it is not the compiler's business:
@@ -1549,7 +1549,7 @@ That last distinction is worth stating exactly.
 | a host's own: `go/strings.Index`, `clock.seconds` on Go | that target only | no claim. It is Go's, with Go's meaning |
 
 A program built only from the first two rows is portable to every target that has its
-libraries. A program that reaches into the third row has chosen a host, and `portable`
+libraries. A program that reaches into the third row has chosen a host, and `oro check -target=all`
 says which.
 
 ---
@@ -1606,8 +1606,8 @@ program, which hosts a given program is native to.
   every caller, a result's set becomes a fact.
 - **`provides TARGET MODULE { … }`** gives a module's members on one target. A library is a
   folder with a file per target.
-- **A program is portable to the targets that provide every name it reaches.** `go run
-  ./cmd/portable FILE` reports it.
+- **A program is portable to the targets that provide every name it reaches.** `oro check
+  -target=all FILE` reports it.
 - **A declaration is believed, not checked.** It is the trusted base. A false `pure` loses
   an effect, and a result claimed too narrow lets a wrong answer through.
 - **Claim less when in doubt.** Too weak costs a proof; too strong costs correctness.

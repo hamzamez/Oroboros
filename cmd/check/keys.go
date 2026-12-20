@@ -185,7 +185,7 @@ func packageReads(pkg, p string) bool {
 	case PlantPackageReadsItself:
 		return strings.HasPrefix(p, dir+"/")
 	case dir != "ir" && !strings.HasPrefix(dir, "ir/") && dir != "presburger" && dir != "cmd/build" && dir != "cmd/gen" &&
-		dir != "cmd/oro" && dir != "cmd/intervals" && dir != "cmd/portable":
+		dir != "cmd/oro" && dir != "library":
 		return true
 	case strings.HasSuffix(p, "_test.go"):
 		return filepath.ToSlash(filepath.Dir(p)) == dir

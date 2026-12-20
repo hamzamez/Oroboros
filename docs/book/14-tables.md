@@ -131,7 +131,7 @@ export fn main() {
 
 <!-- build go docs/book/code/tables/no-outside.oro -->
 ```
-build: main, line 5: array { 2, 3, 5, 7, 11 }[5] is an indexing, and its index is outside it
+oro: main, line 5: array { 2, 3, 5, 7, 11 }[5] is an indexing, and its index is outside it
 ```
 
 The message says it the way this chapter does: a table is a function with a finite domain,
@@ -167,7 +167,7 @@ export fn at(t ∈ Array(Int), i ∈ Int) (Int) { t[i] }
 
 <!-- gen go docs/book/code/tables/no-at.oro -->
 ```
-gen: tables-at: t[i] is an indexing, and 0 <= i does not follow
+oro: tables-at: t[i] is an indexing, and 0 <= i does not follow
 ```
 
 `Array(Int)` is the set of tables of integers, of any length and of integers of any size: at an
@@ -240,7 +240,7 @@ export fn first(t ∈ Array(Int)) (Int) { t[0] }
 
 <!-- gen go docs/book/code/tables/no-first.oro -->
 ```
-gen: tables-first: t[0] is an indexing, and 0 < len(t) does not follow
+oro: tables-first: t[0] is an indexing, and 0 < len(t) does not follow
   false at: len(t) = 0
 ```
 
@@ -298,7 +298,7 @@ export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
 
 <!-- gen go docs/book/code/tables/no-off-by-one.oro -->
 ```
-gen: tables-total: t[i] is an indexing, and i < len(t) does not follow
+oro: tables-total: t[i] is an indexing, and i < len(t) does not follow
   known: len(t) <= 1000000, 0 <= i, i <= 1000000, i <= len(t)
   false at: i = 0, len(t) = 0
 ```
@@ -554,7 +554,7 @@ export fn gaps(t ∈ Array(0..1000)) (Array(Int)) {
 
 <!-- gen go docs/book/code/tables/no-gaps.oro -->
 ```
-gen: tables-gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow
+oro: tables-gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow
   known: 0 <= i, i <= 9223372036854775806, i < len(t)
   false at: i = 0, len(t) = 1
 ```
@@ -568,7 +568,7 @@ export fn count_up(n ∈ 0..100) (Array(Int)) { array { k : k ∈ 1..n } }
 
 <!-- gen go docs/book/code/tables/no-from-one.oro.txt -->
 ```
-gen: docs/book/code/tables/no-from-one.oro.txt: line 1: a table's index ranges over 0..n-1, so its binder's set starts at 0
+oro: docs/book/code/tables/no-from-one.oro.txt: line 1: a table's index ranges over 0..n-1, so its binder's set starts at 0
 ```
 
 (The numbers 1 to n are `array { k + 1 : k ∈ 0..n-1 }`.)
@@ -883,7 +883,7 @@ export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 
 
 <!-- gen go docs/book/code/tables/no-dot.oro -->
 ```
-gen: tables-dot: b[i] is an indexing, and i < len(b) does not follow
+oro: tables-dot: b[i] is an indexing, and i < len(b) does not follow
   known: 0 <= i, i <= 999999, i < len(a), i <= len(b), len(a) <= 1000000
   false at: i = 0, len(b) = 0, len(a) = 1
 ```

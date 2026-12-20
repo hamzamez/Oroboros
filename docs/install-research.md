@@ -1,6 +1,6 @@
 # Installing the language, and one command for it
 
-**Status**: researched and rehearsed 2026-12-20; nothing built. hamza asked for an install, so the commands run from anywhere, and for one uniform command line. §5 is the design, §7 what is his to decide.
+**Status**: decided ([ADR 0259](decisions/0259-one-command-that-carries-its-library.md), hamza, 2026-12-20) and built the same day ([oneoro](../gauntlet/results/oneoro-2026-12-20.md)).
 
 ## 1. What there is
 

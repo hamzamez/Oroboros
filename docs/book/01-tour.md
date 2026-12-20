@@ -32,7 +32,7 @@ export fn main() {
 ```
 
 ```bash
-go run ./cmd/build -target=go -o hello.exe docs/book/code/tour/hello.oro
+oro run hello.oro
 ```
 
 <!-- run go docs/book/code/tour/hello.oro -->
@@ -93,7 +93,7 @@ one loop with two variables. `main` uses it twice:
 Now compile it without building, to see what a host receives:
 
 ```bash
-go run ./cmd/gen -name tour docs/book/code/tour/sum.oro go sum.go
+oro gen -name=tour sum.oro
 ```
 
 <!-- gen go docs/book/code/tour/sum.oro -->
@@ -294,7 +294,7 @@ export fn clamp(n ∈ 0..1000) (0..255) { n }
 
 <!-- gen go docs/book/code/tour/no-clamp.oro -->
 ```
-gen: clamp: the body does not establish 0 <= result && result <= 255; its result is [0, 1000]
+oro: clamp: the body does not establish 0 <= result && result <= 255; its result is [0, 1000]
 ```
 
 In Go, `uint8(n)` would compile and truncate. Here the header said the result is a byte, the body
@@ -382,7 +382,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/no-mid.oro -->
 ```
-gen: tour-main: an `assert` is false: 2 * m == lo + hi
+oro: tour-main: an `assert` is false: 2 * m == lo + hi
 ```
 
 The claim is false when `lo + hi` is odd, and the compiler found the call where it is. What is
@@ -501,7 +501,7 @@ export fn square64(n ∈ Int) (-2^63..2^63-1) { n * n }
 
 <!-- gen go docs/book/code/tour/no-word.oro -->
 ```
-gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
+oro: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
 ```
 
 The header claimed a result inside the word, and for most `n` the square is not. That is where an
@@ -574,7 +574,7 @@ Whether a program compiles is a fact about the program *and* the target, and it 
 promised:
 
 ```bash
-go run ./cmd/portable docs/book/code/tour/square.oro
+oro check -target=all square.oro
 ```
 
 <!-- portable docs/book/code/tour/square.oro -->
@@ -587,7 +587,7 @@ so a host there can call `square` with one. Windows' callers are C programs, and
 
 <!-- gen windows docs/book/code/tour/square.oro -->
 ```
-gen: tour-square: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
+oro: tour-square: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
@@ -731,7 +731,7 @@ export fn double(n) { n * 2 }
 
 <!-- gen go docs/book/code/tour/no-set.oro -->
 ```
-gen: tour-double: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
+oro: tour-double: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
 ```
 
 Running a definition at each call writes its body down once per call. For a small one that is
@@ -827,7 +827,7 @@ export fn adder(n ∈ 0..10) { fn(x) { x + n } }
 
 <!-- gen go docs/book/code/tour/no-closure.oro -->
 ```
-gen: adder: a function is a value of staging, and here the program would hold one (closures-direction.md)
+oro: adder: a function is a value of staging, and here the program would hold one (closures-direction.md)
 ```
 
 Returning a function to the host, or storing one in a table, would need a closure, a hidden
@@ -891,7 +891,7 @@ export fn fact(n ∈ 0..20) (Int) {
 
 <!-- gen go docs/book/code/tour/no-fact.oro -->
 ```
-gen: docs/book/code/tour/no-fact.oro: fact is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
+oro: docs/book/code/tour/no-fact.oro: fact is recursive: it is defined in terms of itself, and recursion is not in the language, since δ unfolds a definition and a cycle has no normal form (ADR 0014). Iteration is `loop` with `again` (ADR 0015).
   If the self-reference was not deliberate, this definition is shadowing the fact you meant.
 ```
 
@@ -976,7 +976,7 @@ export fn skip(n ∈ 0..10) (Int) {
 
 <!-- gen go docs/book/code/tour/no-again.oro.txt -->
 ```
-gen: docs/book/code/tour/no-again.oro.txt: line 2: `again` is a jump, and stands only in a tail: a clause's body, a block's end, or an arm of a choice in one; not inside an expression
+oro: docs/book/code/tour/no-again.oro.txt: line 2: `again` is a jump, and stands only in a tail: a clause's body, a block's end, or an arm of a choice in one; not inside an expression
 ```
 
 Nothing comes back from a jump. `i < n -> if i == 5 { again(i + 2) } else { again(i + 1) }` is fine: each
@@ -1055,7 +1055,7 @@ export fn first_one(t ∈ Array(Int)) (Int) where len(t) > 0 {
 
 <!-- gen go docs/book/code/tour/no-store.oro -->
 ```
-gen: first_one, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: first_one, line 2: `:=` writes a `var`, and the place written here, t, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 A parameter of set `Array(Int)` is somebody's table, and nobody who holds a table ever sees it
@@ -1126,7 +1126,7 @@ export fn third(t ∈ Array(Int)) (Int) { t[2] }
 
 <!-- gen go docs/book/code/tour/no-index.oro -->
 ```
-gen: tour-third: t[2] is an indexing, and 2 < len(t) does not follow
+oro: tour-third: t[2] is an indexing, and 2 < len(t) does not follow
   false at: len(t) = 0
 ```
 
@@ -1345,7 +1345,7 @@ export fn round?(s ∈ shapes.Shape) (Bool) {
 
 <!-- gen go docs/book/code/tour/no-case.oro -->
 ```
-gen: docs/book/code/tour/no-case.oro: round?: case on Shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
+oro: docs/book/code/tour/no-case.oro: round?: case on Shape is not exhaustive: square is unmatched. Add it a clause, or an `else`
 ```
 
 (A name may end in one `?`, the convention for a predicate. A tag from another module is qualified
@@ -1470,7 +1470,7 @@ the program with its reason.
 
 <!-- gen go examples/errors/discard.oro -->
 ```
-gen: save, line 13: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+oro: save, line 13: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
   Dropping it on purpose is written down, `ignore(e)`, where a reader will see it.
@@ -1701,7 +1701,7 @@ export fn f(n ∈ 0..1000) (Int) { shapes.sq(n) }
 
 <!-- gen go docs/book/code/tour/no-private.oro -->
 ```
-gen: docs/book/code/tour/no-private.oro: f, line 3: module shapes defines sq and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
+oro: docs/book/code/tour/no-private.oro: f, line 3: module shapes defines sq and does not make it `pub`: a declaration is private to its module unless marked `pub` (ADR 0078)
 ```
 
 - **`export`: does the host get a function for this?** Only an `export` of the file being compiled
@@ -1738,7 +1738,7 @@ portable to go — not browser, java, windows
 
 A program that names Go is a Go program, and the compiler says so. `io` and `os`, with no host in
 their path, are libraries written once over each host's own calls; `hello.oro` is portable to Go,
-the browser, Java and Windows. **You choose, per program, how much of one host to use**, and `cmd/portable`
+the browser, Java and Windows. **You choose, per program, how much of one host to use**, and `oro check -target=all`
 reports what the choice cost.
 
 A host's function is declared with the host's sets. Go's `strings.Repeat` takes a Go `int`, so its
@@ -1747,7 +1747,7 @@ in §1.6 gave its λ an `int32`. Inside the program `Int` is ℤ; at a host's do
 takes.
 
 When you cannot prove it, you can **ask for the trap**. `-checked` is a flag of the compiler, on
-`gen` and on `build`, and no word of the source. Whatever the program claims and the compiler could
+`oro run`, `build` and `gen`, and no word of the source. Whatever the program claims and the compiler could
 not prove, an `assert`, a position in a table, a divisor, becomes a test, and the program stops when
 it runs if the test fails. For arithmetic that must stay in a word it emits the host's own checked
 arithmetic. This one squares 3 eight times and hands the result to `strings.Repeat`:
@@ -1767,12 +1767,12 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/trap.oro -->
 ```
-gen: tour-main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+oro: tour-main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
   * [9, +inf] in p * p
 ```
 
 ```bash
-go run ./cmd/build -checked -target=go -o trap.exe docs/book/code/tour/trap.oro
+oro run -checked trap.oro
 ```
 
 <!-- gen go docs/book/code/tour/trap.oro -checked -->

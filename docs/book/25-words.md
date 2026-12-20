@@ -207,7 +207,7 @@ folding away and cut the word from the raw file instead:
 
 <!-- gen go docs/book/code/words/no-fold.oro -->
 ```
-gen: words-main: argument 1 of ascii is in Array(0..127), which is not proven here
+oro: words-main: argument 1 of ascii is in Array(0..127), which is not proven here
   known: 0 <= i, i <= 16777215
   false at: i = 0
 ```
@@ -225,7 +225,7 @@ when the map is full**, and that half is what makes the store legal. Leave it ou
 
 <!-- gen go docs/book/code/words/no-room.oro -->
 ```
-gen: words-main: a map's capacity requires len(m) < 1048576, which does not follow
+oro: words-main: a map's capacity requires len(m) < 1048576, which does not follow
 ```
 
 A map of capacity 2²⁰ may be stored into only where it is known to hold fewer than 2²⁰ keys

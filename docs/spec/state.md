@@ -267,7 +267,7 @@ These are not language, but they decide what is legal.
 - **An integer operation not proven inside its target's word is a compile error on that target**
   (ADR 0026: the word is data, `repr LO..HI word`; Go also realizes 0..2^64-1 as `uint64`,
   ir/words.go). It is cleared by narrowing a range, declaring one above the word, or `-checked`.
-  Portability across targets is computed and reported (`cmd/portable`), not assumed
+  Portability across targets is computed and reported (`oro check -target=all`), not assumed
   ([ADR 0019](../decisions/0019-precision-by-declaration.md)).
 - **A buffer is used in program order and at one place** (ADR 0052's R0–R4), and an immutable table
   may not reach a parameter declared `linear`.

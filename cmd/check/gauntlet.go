@@ -57,18 +57,13 @@ func readRegenList(root string) ([]regenEntry, error) {
 	return out, sc.Err()
 }
 
-// buildGen builds cmd/gen into the work directory.
+// buildGen builds the tree's compiler into the work directory.
 func (c *checker) buildGen() (string, error) {
 	gen := filepath.Join(c.work, "bin", "gen-gauntlet")
 	if runtime.GOOS == "windows" {
 		gen += ".exe"
 	}
-	build := exec.Command("go", "build", "-o", gen, "./cmd/gen")
-	build.Dir = c.root
-	if out, err := build.CombinedOutput(); err != nil {
-		return "", fmt.Errorf("building cmd/gen: %v\n%s", err, out)
-	}
-	return gen, nil
+	return gen, buildGenerator(c.root, gen)
 }
 
 // regenerate writes G(e) under dir for every entry, in parallel, and returns the
@@ -112,8 +107,8 @@ func (c *checker) regenerateOne(gen, dir string, e regenEntry) error {
 		return err
 	}
 	args = append(args, e.flags...)
-	args = append(args, "-name", e.name, path, e.target, dst)
-	cmd := exec.Command(gen, args...)
+	args = append(args, "-name", e.name)
+	cmd := exec.Command(gen, genArgs(path, e.target, dst, args...)...)
 	cmd.Dir = c.root
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr

@@ -92,8 +92,8 @@ any plain run when the last run from scratch ended over a day ago (a run from sc
 one only when every step ran and passed). An incremental run's compiler step samples the property
 tests: a quarter of their cases from a fresh seed, logged (`ORO_PROPERTY=sample`, `ORO_SEED`
 reproduces, `ir/property_test.go`); a run from scratch draws their fixed seeds whole. And in an
-incremental run **Go's test cache answers the traced packages' groups** (`ir/...`, `cmd/gen`,
-`cmd/oro`; `cmd/check/groups.go`): `go test` records every file a test opens and every variable it
+incremental run **Go's test cache answers the traced packages' groups** (`ir/...`, `cmd/gen`;
+`cmd/check/groups.go`): `go test` records every file a test opens and every variable it
 reads, a verifying trace, blind only to subprocesses, so a package qualifies when none of its files
 starts `go` or `git` (`TestATracedPackageStartsNoReader`); every other package, and every package in a
 run from scratch, runs with `-count=1`.

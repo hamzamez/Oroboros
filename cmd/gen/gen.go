@@ -1,18 +1,17 @@
-// Command gen compiles an Oroboros program for a target and writes the result.
+// Package gen is `oro gen`: an Oroboros program compiled for a target, and the host's source written.
 //
-// The target is loaded from targets/NAME.oro — a data file, not Go source. A
+// The target is loaded from targets/NAME, a data file and not Go source. A
 // program declares no targets of its own; which names are primitive comes
 // entirely from the target file, which is the whole of ADR 0002's parameter.
-package main
+package gen
 
 import (
 	"errors"
-	"flag"
 	"fmt"
 	"go/token"
+	"io"
 	"os"
 	"path/filepath"
-	"runtime/pprof"
 	"strings"
 
 	"github.com/hamzamez/Oroboros/core"
@@ -22,73 +21,44 @@ import (
 	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
-func main() {
-	core.PlantsFromEnv() // a test's planted faults, through the environment (ir's tests)
-	dir := flag.String("targets", "targets", "search path for target declarations; the source's own directory is always the nearest layer")
-	name := flag.String("name", "", "name for the emitted function (defaults to the source's stem)")
-	path := flag.String("path", "lib", "search path for imported modules")
-	bigRepr := flag.String("big-repr", "", "storage for a value above the target's word: `limbs` or `host`, overriding what the target declares. The BOUND is the declaration's either way, so this changes how a program is stored and not what it computes")
-	flag.BoolVar(&ir.WordsOnly, "words", false,
-		"hold no integer exactly for its size: an operation past the machine's words and the double word is refused, not held in ℤ (ir/exact.go)")
-	checked := flag.Bool("checked", false,
-		"rewrite integer operations the compiler cannot bound to the target's checked form")
-	flag.StringVar(&runtimeCC, "runtime", "", "print each export also at its own name, with this LLVM calling convention (`x86_stdcallcc`): the module is a triple's runtime, what its code generator calls (ADR 0123)")
-	cpuprofile := flag.String("cpuprofile", "", "write a CPU profile of this compile to `FILE` (go tool pprof)")
-	claimsOut := flag.String("claims", "", "write each function whose claims are proven, as the prover hands it over, to `FILE` as IR_A text: what an oracle runs (eval's TestWhatIsProvenIsTrue)")
-	flag.StringVar(&irOut, "ir", "", "also lower what the backend receives to the IR (docs/spec/ir.md), verify it, and write its canonical text to `FILE`; a lowering or verification failure is written to FILE.err and changes nothing that is emitted")
-	flag.StringVar(&goPackage, "package", "gauntlet", "the Go package the emitted file declares, on a target whose backend is Go: an identifier, not `_` and not a keyword")
-	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: gen [-targets DIR] [-name N] SRC.oro TARGET OUT\n")
-		flag.PrintDefaults()
-	}
-	flag.Parse()
-	flag.Visit(func(f *flag.Flag) {
-		if f.Name == "package" {
-			packageSet = true
-		}
-	})
-	if flag.NArg() != 3 {
-		flag.Usage()
-		os.Exit(2)
-	}
-	if *cpuprofile != "" {
-		f, err := os.Create(*cpuprofile)
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "gen:", err)
-			os.Exit(2)
-		}
-		if err := pprof.StartCPUProfile(f); err != nil {
-			fmt.Fprintln(os.Stderr, "gen:", err)
-			os.Exit(2)
-		}
-	}
+// Options are what a compile is asked.
+type Options struct {
+	Targets, Path string // the folders of target declarations, and of modules
+	Src, Target   string
+	Out           string // the file, standard output where it is empty
+	Name          string // what each emitted function's name begins with
+	Package       string // the Go package the file declares, where the target's backend is Go; PackageSaid that a person said it
+	PackageSaid   bool
+	BigRepr       string // `limbs` or `host`, in place of what the target declares
+	IR            string // a file for the canonical text of the IR the backend printed
+	Claims        string // a file for each function whose claims are proven, as the prover hands it over, IR_A text: what an oracle runs (eval's TestWhatIsProvenIsTrue)
+	Runtime       string // each export also at its own name with this LLVM calling convention: a triple's runtime, what its code generator calls (ADR 0123)
+	Checked       bool
+}
+
+// Run compiles o.Src, and says what was wrong with it.
+func Run(o Options) error {
+	irOut, runtimeCC, goPackage, packageSet = o.IR, o.Runtime, o.Package, o.PackageSaid
 	// WHAT IS PROVEN, AS TEXT (readers-2026-12-10): each function whose claims the prover proved, as it hands it over (IR_A,
 	// claims in it), so an oracle runs what was proven without compiling it again; written whether the compile is refused
 	// or not, a refusal coming after what was proven before it
 	var proven []*ir.Func
-	if *claimsOut != "" {
+	if o.Claims != "" {
 		ir.ProveHook = func(_ *emit.Target, f *ir.Func) { proven = append(proven, f.Clone()) }
 	}
 	// RESOLUTION ON THE TREES, COMPARED (frontend-research step 3): each definition's global names by its tree and by its term
 	core.CompareTreeResolution = os.Getenv("ORO_TREECOMPARE") != ""
-	err := run(*dir, flag.Arg(0), flag.Arg(1), flag.Arg(2), *name, *path, *checked, *bigRepr)
+	err := run(o.Targets, o.Src, o.Target, o.Out, o.Name, o.Path, o.Checked, o.BigRepr)
 	for _, d := range core.TreeResolutionDiffs {
 		fmt.Fprintln(os.Stderr, "treecompare:", d)
 	}
-
-	if *cpuprofile != "" {
-		pprof.StopCPUProfile()
-	}
-	if *claimsOut != "" {
-		text := ir.Print(&ir.Program{Target: flag.Arg(1), Stage: ir.StageA, Funcs: proven})
-		if werr := os.WriteFile(*claimsOut, []byte(text), 0o644); werr != nil && err == nil {
+	if o.Claims != "" {
+		text := ir.Print(&ir.Program{Target: o.Target, Stage: ir.StageA, Funcs: proven})
+		if werr := os.WriteFile(o.Claims, []byte(text), 0o644); werr != nil && err == nil {
 			err = werr
 		}
 	}
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "gen:", err)
-		os.Exit(1)
-	}
+	return err
 }
 
 func run(targetDir, src, target, out, name, path string, checked bool, bigRepr string) error {
@@ -169,7 +139,11 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 	case "js":
 		code = emit.JSFile(funcs)
 	case "java":
-		code = emit.JavaFile(strings.TrimSuffix(filepath.Base(out), ".java"), funcs)
+		class := strings.TrimSuffix(filepath.Base(out), ".java") // a class is in the file of its name
+		if out == "" {
+			class = strings.TrimSuffix(filepath.Base(src), ".oro")
+		}
+		code = emit.JavaFile(class, funcs)
 	case "go":
 		code = emit.File(goPackage, funcs)
 	case "llvm": // and the program functions each entry calls, the outlined ones among them, the module's own
@@ -221,11 +195,11 @@ func run(targetDir, src, target, out, name, path string, checked bool, bigRepr s
 			return err
 		}
 	}
-	if err := os.WriteFile(out, []byte(code), 0o644); err != nil {
+	if out == "" {
+		_, err := io.WriteString(os.Stdout, code)
 		return err
 	}
-	fmt.Printf("wrote %s\n", out)
-	return nil
+	return os.WriteFile(out, []byte(code), 0o644)
 }
 
 // irOut is -ir's file.

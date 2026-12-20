@@ -453,6 +453,8 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 
 **From the night's searches** ([polybox](../../gauntlet/results/polybox-2026-12-15.md), [ringrow](../../gauntlet/results/ringrow-2026-12-15.md), [relkey](../../gauntlet/results/relkey-2026-12-15.md)): a false identity refused with its products' envelopes makes ten thousand times the rows it makes without them (the quick decision's model, in hand, ends the round); a test's time judged by nothing (agreed 2026-12-15: a test past its budget a review); `∀ i ∈ 0..4 : i * y <= 8 * i` refused, a claim's ∀ Skolemized and its constant given no interval for the envelope; `relate`'s memo keyed by how many definitions a question has and not by what they say; why a guard's other side spends the relation's node budget.
 
+**The command `oro`** ([ADR 0259](0259-one-command-that-carries-its-library.md), 2026-12-20): `oro eval` of an expression, and a REPL; archives for each system, at the first release; Linux and macOS, where it compiles and has not been run: **trigger**, a person with one.
+
 **What a parse promises of its events** (the book's finding 333, 2026-12-20): `grammar.parse` says neither that `2 * ne <= len(ev)` nor that an event's position is in the text, so a fold over the events tests both. The `ensure` is written and not proven: the machine's loop is to carry an invariant
 of `ne`, of each event written and of each position on its stack, which every program that parses would prove again, so it waits for a program that pays for it. **An end of a range that is computed** (finding 334): a set is read before anything is computed, so `0..top`, `top` a call's or a notation's answer, is refused, and
 says to write `where x <= top`.

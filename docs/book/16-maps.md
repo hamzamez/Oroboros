@@ -290,7 +290,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-full.oro -->
 ```
-gen: state-main: a map's capacity requires len(m) < 2, which does not follow
+oro: state-main: a map's capacity requires len(m) < 2, which does not follow
 ```
 
 Before each
@@ -355,7 +355,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
 
 <!-- gen go docs/book/code/state/no-distinct.oro -->
 ```
-gen: state-distinct: a map's capacity requires len(m) < 16, which does not follow
+oro: state-distinct: a map's capacity requires len(m) < 16, which does not follow
   known: 0 <= i, i <= 16, i < len(t), len(t) <= 17
   false at: i = 16, len(t) = 17
 ```
@@ -663,7 +663,7 @@ export fn flags(b ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/state/no-bool-key.oro -->
 ```
-gen: state-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
+oro: state-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
 ```
 
 ## 16.4 Two numbers that add up
@@ -768,7 +768,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-map-store.oro -->
 ```
-gen: main, line 3: `:=` writes a `var`, and the place written here, a map, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
+oro: main, line 3: `:=` writes a `var`, and the place written here, a map, is none: a name bound with `=` is a value, which never changes (ADR 0047). Declare it with `var x := …` where it is bound, or bind the new value to a new name
 ```
 
 `m` in `add` is a parameter bound to a value. To be written, a map is lent, `linear`, as a

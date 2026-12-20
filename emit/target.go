@@ -1423,7 +1423,7 @@ func SearchPath(entry, extra string) ([]string, error) {
 			continue
 		}
 		if st, err := os.Stat(d); err != nil || !st.IsDir() {
-			return nil, fmt.Errorf("-targets names %q, which is not a directory; a layer named on the "+
+			return nil, fmt.Errorf("%q is named as a folder of targets and is not a directory; a layer named on the "+
 				"command line must exist (an absent one would be skipped silently)", d)
 		}
 		dirs = append(dirs, d)
@@ -2535,7 +2535,7 @@ func (tg *Target) ResolveBackend() (string, error) {
 		"  A backend is compiler code rather than data, so the set is closed.\n"+
 		"\n"+
 		"  Declaring none is legitimate: a target is a capability set first, and one that only parameterises the normal\n"+
-		"  form (ADR 0002) works with cmd/oro and has nothing to emit with (`blas`).",
+		"  form (ADR 0002) works with `oro stage` and has nothing to emit with (`blas`).",
 		tg.Name, strings.Join(Backends, ", "))
 }
 

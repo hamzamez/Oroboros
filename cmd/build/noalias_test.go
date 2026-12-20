@@ -1,4 +1,4 @@
-package main
+package build
 
 import (
 	"os"
@@ -77,7 +77,7 @@ func emittedLL(t *testing.T, src string) (string, error) {
 	if err := os.WriteFile(in, []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command("go", "run", "./cmd/gen", "-name", "x", in, "windows", out)
+	cmd := exec.Command("go", "run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-name", "x", "-target=windows", "-o", out, in)
 	cmd.Dir = "../.."
 	if b, err := cmd.CombinedOutput(); err != nil {
 		return "", &genError{string(b)}

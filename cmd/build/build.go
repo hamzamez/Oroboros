@@ -1,16 +1,14 @@
-// Command build turns an Oroboros program into an artifact.
+// Package build is `oro build`: an Oroboros program made an artifact.
 //
-//	build -target=go -o hello examples/hello.oro
-//
-// It follows the entry file's imports, reduces the export named `main`, emits
-// one complete source file, and hands it to the host's own toolchain — which is
+// It follows the entry file's imports, stages the export named `main`, emits
+// one complete source file, and hands it to the host's own toolchain, which is
 // declared in the target file as data, like everything else (docs/spec/build.md).
-package main
+package build
 
 import (
 	"errors"
-	"flag"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,35 +25,29 @@ import (
 	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
-func main() {
-	// the planted faults through the environment, as gen reads them: a fault named here and not switched on would time or run the
-	// program as built without it (heapone-2026-12-16, a comparison of two identical builds)
-	core.PlantsFromEnv()
-	target := flag.String("target", "go", "target to build for")
-	dir := flag.String("targets", "targets", "search path for target declarations; the source's own directory is always the nearest layer")
-	path := flag.String("path", "lib", "search path for imported modules")
-	out := flag.String("o", "", "artifact to write (default: the source's stem)")
-	flag.BoolVar(&ir.WordsOnly, "words", false,
-		"hold no integer exactly for its size: an operation past the machine's words and the double word is refused, not held in ℤ (ir/exact.go)")
-	checkedFlag := flag.Bool("checked", false,
-		"rewrite integer operations the compiler cannot bound to the target's checked form")
-	keep := flag.Bool("keep", false, "keep the emitted source and print where it is")
-	flag.StringVar(&irOut, "ir", "", "also lower what the backend receives to the IR (docs/spec/ir.md), verify it, and write its canonical text to `FILE`, or the reason to FILE.err; it changes nothing that is built")
-	bigRepr := flag.String("big-repr", "", "storage for a value above the target's word: `limbs` or `host`, overriding what the target declares. The BOUND is the declaration's either way, so this changes how a program is stored and not what it computes")
-	flag.Usage = func() {
-		fmt.Fprintf(os.Stderr, "usage: build [-target=NAME] [-o ARTIFACT] SRC.oro\n\n")
-		flag.PrintDefaults()
-	}
-	flag.Parse()
-	if flag.NArg() != 1 {
-		flag.Usage()
-		os.Exit(2)
-	}
-	if err := run(*dir, flag.Arg(0), *target, *out, *path, *keep, *checkedFlag, *bigRepr); err != nil {
-		fmt.Fprintln(os.Stderr, "build:", err)
-		os.Exit(1)
-	}
+// Options are what a build is asked.
+type Options struct {
+	Targets, Path string // the folders of target declarations, and of modules
+	Src, Target   string
+	Out           string // the artifact, the source's stem where it is empty
+	IR            string // a file for the IR's text, or the reason to FILE.err; it changes nothing that is built
+	BigRepr       string // `limbs` or `host`, in place of what the target declares
+	Checked, Keep bool
+	Notes         io.Writer // where what the compiler remarks is written, standard error where nil
 }
+
+// Run builds o.Src, and says what was wrong with it.
+func Run(o Options) error {
+	irOut = o.IR
+	notes = os.Stderr
+	if o.Notes != nil {
+		notes = o.Notes
+	}
+	return run(o.Targets, o.Src, o.Target, o.Out, o.Path, o.Keep, o.Checked, o.BigRepr)
+}
+
+// notes is where a remark is written, never standard output, which is the program's where it is run at once (`oro run`).
+var notes io.Writer = os.Stderr
 
 func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr string) error {
 	emit.ResetImports()
@@ -87,7 +79,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	}
 	if tg.Build == "" && tg.Artifact == "" {
 		return fmt.Errorf("target %q declares neither `build \"cmd\"` nor `artifact \"file\"`, so it can "+
-			"emit source but not produce a deliverable; use cmd/gen instead", target)
+			"emit source but not produce a deliverable; use `oro gen` instead", target)
 	}
 	text, err := os.ReadFile(src)
 	if err != nil {
@@ -119,14 +111,14 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	if err != nil {
 		return fmt.Errorf("%s: %w", src, err)
 	}
-	if fA, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(os.Stderr, "note:", n) }); err != nil {
+	if fA, leg, entry, err = eval.Run(tg, r, checked, func(n string) { fmt.Fprintln(notes, "note:", n) }); err != nil {
 		if fe := (*eval.FileError)(nil); errors.As(err, &fe) { // a loading refusal says the file
 			return fmt.Errorf("%s: %w", src, err)
 		}
 		return err
 	}
 	if leg.Ops > 0 || leg.Loops > 0 {
-		fmt.Fprintf(os.Stderr, "note: %d of %d integer operations bounded; "+
+		fmt.Fprintf(notes, "note: %d of %d integer operations bounded; "+
 			"%d of %d loop(s) proven terminating\n",
 			leg.Proven, leg.Ops, leg.Halts, leg.Loops)
 	}
@@ -146,7 +138,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 			if leg.Closed > 0 {
 				closed = fmt.Sprintf("; %d more closed on the word under them (Lemma C)", leg.Closed)
 			}
-			fmt.Fprintf(os.Stderr, "note: -checked: %d of %d integer operation(s) are traps, not proofs%s\n",
+			fmt.Fprintf(notes, "note: -checked: %d of %d integer operation(s) are traps, not proofs%s\n",
 				leg.Ops-leg.Proven-leg.Closed, leg.Ops, closed)
 		}
 	} else if err := leg.Refusal(entry, tg); err != nil {
@@ -157,7 +149,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	}
 	// DIVISION BY A POWER OF TWO IS A SHIFT (ir/shift.go, cmd/gen).
 	if shifts := ir.SelectShifts(tg, fA); shifts > 0 {
-		fmt.Fprintf(os.Stderr, "note: %d division(s) became a shift or a mask\n", shifts)
+		fmt.Fprintf(notes, "note: %d division(s) became a shift or a mask\n", shifts)
 	}
 	// THE BACKEND IS THE TARGET'S, NOT THE FLAG'S (target-system.md §1.1).
 	//
@@ -244,7 +236,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	// Print this BEFORE running the toolchain: a failed build is exactly when
 	// you need to see the source, and printing it afterwards hid it.
 	if keep {
-		fmt.Println("source kept in", work)
+		fmt.Fprintln(notes, "source kept in", work)
 	}
 	// AN ARTIFACT BUILT BEFORE IS READ BACK (hostmemo.go): the host build is a function of the work directory, the command, the
 	// toolchain and its environment, and a program emitted again byte for byte is most of what the book and the differential build
@@ -258,7 +250,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 					f.Close()
 				}
 			}
-			fmt.Printf("wrote %s\n", out)
+			fmt.Fprintf(notes, "wrote %s\n", out)
 			return nil
 		}
 	}
@@ -266,7 +258,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		argv := strings.Fields(emit.Fill(tg.Build, out, work))
 		cmd := exec.Command(argv[0], argv[1:]...)
 		cmd.Dir = work
-		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
+		cmd.Stdout, cmd.Stderr = os.Stderr, os.Stderr // a toolchain's words are no output of the program's
 		t0 := time.Now()
 		if err := cmd.Run(); err != nil {
 			return fmt.Errorf("%s: %w", strings.Join(argv, " "), err)
@@ -282,7 +274,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		}
 	}
 	if keep {
-		fmt.Printf("source kept in %s\n", work)
+		fmt.Fprintf(notes, "source kept in %s\n", work)
 	}
 	if err := copyArtifact(true); err != nil {
 		return err
@@ -290,7 +282,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 	if keyed {
 		hostStore(key, out)
 	}
-	fmt.Printf("wrote %s\n", out)
+	fmt.Fprintf(notes, "wrote %s\n", out)
 	return nil
 }
 

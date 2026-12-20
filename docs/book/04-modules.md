@@ -13,7 +13,7 @@ operation can be *the same name* in the first place. This chapter is that mechan
 The examples are files in [code/](code/), run as before:
 
 ```bash
-go run ./cmd/oro -j -target=tutorial docs/book/code/area.oro
+oro stage -target=tutorial area.oro
 ```
 
 Two targets appear: `tutorial`, from chapters 2 and 3, and `tutorial-native`, which is the same
@@ -392,7 +392,7 @@ fn unused() { lib_main.k(1) }
 
 <!-- build go docs/book/code/no-entry.oro -->
 ```
-build: the program has no entry point: it needs `export fn main() { … }`
+oro: the program has no entry point: it needs `export fn main() { … }`
 ```
 
 Otherwise adding a dependency could change where your program begins.

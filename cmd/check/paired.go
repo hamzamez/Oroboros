@@ -259,7 +259,11 @@ func (c *checker) timeCompile(gen, root string, key timeKey) (time.Duration, err
 		args = append(args, "-checked")
 	}
 	out := filepath.Join(c.work, "paired", emittedName(key.source, key.target))
-	args = append(args, key.source, key.target, out)
+	if c.oldCommands[gen] { // a compiler of before cmd/oro's commands (ADR 0259), the baseline's
+		args = append(args, key.source, key.target, out)
+	} else {
+		args = genArgs(key.source, key.target, out, args...)
+	}
 	cmd := exec.Command(gen, args...)
 	cmd.Dir = root
 	cmd.Env = append(os.Environ(), pairEnv...)
@@ -370,10 +374,18 @@ func (c *checker) pairAt(commit, gen string, keys []timeKey, agree func() float6
 	if runtime.GOOS == "windows" {
 		baseGen += ".exe"
 	}
-	build := exec.Command("go", "build", "-o", baseGen, "./cmd/gen")
-	build.Dir = tree
-	if out, err := build.CombinedOutput(); err != nil {
-		return nil, fmt.Errorf("building gen: %v %s", err, strings.TrimSpace(string(out)))
+	if _, err := os.Stat(filepath.Join(tree, "library")); err != nil {
+		if c.oldCommands == nil {
+			c.oldCommands = map[string]bool{}
+		}
+		c.oldCommands[baseGen] = true
+		build := exec.Command("go", "build", "-o", baseGen, "./cmd/gen")
+		build.Dir = tree
+		if out, err := build.CombinedOutput(); err != nil {
+			return nil, fmt.Errorf("building gen: %v %s", err, strings.TrimSpace(string(out)))
+		}
+	} else if err := buildGenerator(tree, baseGen); err != nil {
+		return nil, err
 	}
 	c.phases = append(c.phases, fmt.Sprintf("gen of %s extracted and built %s", commit[:7], time.Since(tb).Round(time.Second)))
 	return pairedTimes(c.timeCompile, baseGen, tree, gen, c.root, keys, pairRounds, agree)

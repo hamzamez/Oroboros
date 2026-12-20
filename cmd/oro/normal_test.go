@@ -74,7 +74,7 @@ func TestANormalForm(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if err := run(&b, "../../targets", path, target, false, "../../lib", true); err != nil {
+		if err := stage(&b, "../../targets", path, target, false, "../../lib", true); err != nil {
 			b.WriteString("oro: " + err.Error())
 		}
 		return b.String()

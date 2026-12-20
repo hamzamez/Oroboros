@@ -33,7 +33,7 @@ func unboundedText(what string, ops, proven int, target string, word core.Word, 
 		b.WriteString("\n  An operation above is BOUNDED, only not by this target's word: targets whose\n" +
 			"  word holds that interval accept the program, and this one refuses it. To compile it\n" +
 			"  here too, DECLARE THE RANGE — e.g. a result of `0..N` — which is arbitrary\n" +
-			"  precision on this target and a machine word where one holds it. `go run ./cmd/portable`\n" +
+			"  precision on this target and a machine word where one holds it. `oro check -target=all`\n" +
 			"  reports which targets accept the program.")
 	}
 	b.WriteString("\n" +

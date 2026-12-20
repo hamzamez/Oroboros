@@ -894,7 +894,7 @@ func oroBuild(t *testing.T) string {
 	t.Helper()
 	buildOnce.Do(func() {
 		buildBin = filepath.Join(scratch, "oro-build.exe")
-		_, buildErr = command(root, "go", "build", "-o", buildBin, "./cmd/build")
+		_, buildErr = command(root, "go", "build", "-tags", "tree", "-o", buildBin, "./cmd/oro")
 	})
 	if buildErr != nil {
 		t.Fatal(buildErr)
@@ -1038,8 +1038,8 @@ func runAccept(t *testing.T, name string, a accept) {
 				layers = filepath.Join(proj, a.layer) + string(os.PathListSeparator) + filepath.Join(root, "targets")
 			}
 			out := filepath.Join(proj, artifact[a.target].name)
-			argv := append([]string{bin}, a.flags...)
-			argv = append(argv, "-target="+a.target, "-targets", layers, "-o", out, src)
+			argv := append([]string{bin, "build", "-root=" + root}, a.flags...)
+			argv = append(argv, "-target="+a.target, "-layers", layers, "-o", out, src)
 			_, err := command(root, argv...)
 			if a.refuse != "" {
 				named := false

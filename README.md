@@ -194,33 +194,49 @@ programs compile for Windows from cold in 62 s where they took 143 ([heads](gaun
 
 ## Try it
 
-You need Go 1.26 or newer. For the other platforms:
-- Node, which runs the JavaScript output in the tests;
-- a JDK (17 or newer), and for Android the SDK's `d8` and an emulator or a device;
-- for Windows, LLVM alone (`clang`, `lld-link` and `llvm-dlltool`, checked with 23.1): the import
+You need Go 1.26 or newer, and then one command installs the language:
+
+```bash
+go install github.com/hamzamez/Oroboros/cmd/oro@latest
+```
+
+(In a clone, `go install ./cmd/oro` or `make install` installs yours. If `oro` is not found afterwards, Go's `bin` folder is not on
+your `PATH`: it is `bin` under what `go env GOPATH` says.) It is one file, the library and the targets inside it, and works in any folder. Write this as `hello.oro`:
+
+```oro
+use io
+
+export fn main() {
+    io.print_line("hello from oroboros")
+}
+```
+
+```bash
+oro run hello.oro                              # build it and run it
+oro build hello.oro                            # or keep the program
+oro gen hello.oro                              # the Go it becomes; -target=browser, java or windows for another
+oro check -target=all hello.oro                # which platforms accept it, why the others refuse, and what is proven
+oro stage hello.oro                            # what is left once all that is known is computed, as the language
+oro env                                        # which platforms' tools are found
+oro help build                                 # what a command takes
+```
+
+Programs for Go need nothing more. For the others:
+- **the browser**: nothing to build; Node, where `oro run` is to run one;
+- **the JVM**: a JDK (17 or newer), and for Android the SDK's `d8` and an emulator or a device;
+- **Windows**: LLVM alone (`clang`, `lld-link` and `llvm-dlltool`, checked with 23.1): the import
   libraries are made from the program's own declarations, so neither Visual Studio nor the Windows
   SDK is needed.
 
-Commands are one per line and a built program is named `.exe`, so they run unchanged in bash, zsh
-and PowerShell. (Windows runs nothing without the extension; Linux and macOS do not mind it.)
+In a clone there is more to run:
 
 ```bash
-go run ./cmd/build -target=go -o hello.exe examples/hello.oro
-./hello.exe
-```
-
-```
-hello from oroboros
-42
-```
-
-```bash
-go run ./cmd/build -target=windows -o stein.exe examples/big/stein.oro   # Stein's gcd over Fibonacci numbers
-go run ./cmd/build -target=browser -o counter.mjs examples/page/counter.oro   # then open examples/page/counter.html
-go run ./cmd/portable examples/io/wc.oro       # which platforms accept a program, and why the others refuse
-go run ./cmd/oro -target=go examples/native/dot.oro   # what a program is staged to, read back as the language
-go run docs/book/check.go docs/book/12-records.md     # re-run one chapter's examples
-go run ./cmd/check                             # every check
+oro run examples/hello.oro
+oro run -target=windows examples/big/stein.oro               # Stein's gcd over Fibonacci numbers
+oro build -target=browser -o counter.mjs examples/page/counter.oro   # then open examples/page/counter.html
+oro stage examples/native/dot.oro                            # a dot product, staged to one loop
+go run docs/book/check.go docs/book/12-records.md            # re-run one chapter's examples
+go run ./cmd/check                                           # every check
 ```
 
 ## Where things are

@@ -168,7 +168,7 @@ the part of the tree it reads (prose, a Markdown file outside `docs/book/` and `
 none; each chapter by the book step alone; the base by the rest, a program by its tokens and directives where only the
 compiler reads it, [checkkeys](gauntlet/results/checkkeys-2026-12-17.md)), and a step that passed under its key
 is reused, so an unchanged tree checks in about 17 s, a prose commit likewise and a chapter's edit in
-that chapter's time; Go's test cache answers the traced packages (`ir/...`, `cmd/gen`, `cmd/oro`) and
+that chapter's time; Go's test cache answers the traced packages (`ir/...`, `cmd/gen`) and
 the property tests sample a quarter of their cases from a fresh seed; a target's instances (K(ℕ\*)'s, the
 realizations', the storage terms') are stored on disk once a machine ([instcache](gauntlet/results/instcache-2026-12-09.md),
 `%LocalAppData%\oroboros\instances`, `ORO_NOCACHE=1` off), and memoized by the target's value within a process ([natmemo](gauntlet/results/natmemo-2026-11-28.md): the planted
@@ -303,7 +303,7 @@ option (b), jswitch5b-2026-10-16).
 - **An `Int` is an integer** (ADR 0026), and a range `lo..hi` is a set; an end may be omitted, `lo..` and
   `..hi` (ADR 0077), and **`Nat`** is ↑0. Each target declares its word as data, `repr LO..HI word`:
   int64 on Go, the JVM and windows, ±(2⁵³−1) on JavaScript; Go realizes 0..2^64-1 as `uint64`, and windows as `i64` read unsigned.
-  Legality is per (program, target), portability computed (`go run ./cmd/portable`).
+  Legality is per (program, target), portability computed (`oro check -target=all`).
 - **Bounded by default** (ADR 0019): an operation not proven inside the word is refused, cleared by
   narrowing a range, a claim above the word, or `-checked`.
 - **A declared set is a claim, and the facts choose the representation** (ADR 0079,
@@ -427,18 +427,19 @@ its "Why not"; a reversal is a new ADR.
 
 ## Build commands
 
-Module path is `oroboros` (local).
+Module path is `github.com/hamzamez/Oroboros`. The check builds `cmd/oro` with `-tags tree`, which carries no library, and gives it `-root=.`.
 
 ```bash
 go run ./cmd/check                 # every check (gauntlet/check/README.md)
 go run ./cmd/check -skip tooling   # everything but the host surveys
 go run ./cmd/check -accept "why"   # keep this run's emission as the baseline, and log why
 go test -timeout 40m ./core/ ./emit/ ./ir/...   # the compiler (ir passes go test's default 10 minutes)
-go run ./cmd/build -target=go -o hello.exe examples/hello.oro   # a real binary
-go run ./cmd/oro -target=go examples/native/dot.oro          # reduce to normal form
-go run ./cmd/gen -ir dot.ir -name native examples/native/dot.oro go dot.go   # emit, and write the IR
-go run ./cmd/intervals -v examples/table/sieve.oro go           # what the decision proves, and what not
-go run ./cmd/portable examples/io/wc.oro                        # which targets accept a program, and why
+go install ./cmd/oro                # the one command, its library in it (ADR 0259); `go run ./cmd/oro …` is the same
+oro run examples/hello.oro          # or build, for a binary; -target=T, -o=OUT, flags anywhere
+oro stage examples/native/dot.oro                            # its normal form; -core for core terms
+oro gen -ir=dot.ir -name=native -o=dot.go examples/native/dot.oro   # emit, and write the IR
+oro check -v examples/table/sieve.oro                        # what the decision proves, and what not
+oro check -target=all examples/io/wc.oro                     # which targets accept a program, and why
 bash gauntlet/regen.sh                                          # regenerate the gauntlet's 34 files and the runtime
 cd gauntlet/go && go test -bench='TreeGen|TreeFlat$' -benchtime=20000x -count=5   # generated vs hand-written
 ```
@@ -468,7 +469,8 @@ cd gauntlet/go && go test -bench='TreeGen|TreeFlat$' -benchtime=20000x -count=5 
 | `emit/` | the target loader (`target`, `companion`, `alias`, `constend`, `hostdef`), its declarations' checks, the layouts (`layout`), the limb library and the theories as sources (`bigrep`, `biglimb`, `natentry`, `doublefunc`, `bignum.oro`), the inventory's tests; the old type checker and refinement layer deleted at step 5's 4b (reducerdel-2026-12-06) |
 | `targets/` | target declarations, data and not Go: `go/`, `js/`, `browser/` (glues `js`, ADR 0193; `node/` archived, ADR 0223), `java/` (to be archived for Android's), `llvm/` (the LLVM layer, T_LLVM[Σ_OS]: `instructions` Σ_LLVM, `lang` ι's terms, `os` Σ_OS's headers, `str`), `win32/` (the windows family's base, ADR 0122: glues `llvm`; `os` the view over kernel32; Win32 by header, ADR 0126: `minwindef`, `winnt`, `windef`, `basetsd` the type names, `fileapi`, `heapapi`, `winuser`, `wingdi` … the functions), `windows/` (the x86_64 member: glues `win32`; its triple, LLP64's four names in `model.oro`, its address space, `x64.oro` the ISA's operations), `windows32/` (the i686 member: ILP32's four, `x86.oro`'s `divl`, `runtime "rt/i686.ll"`), `windows-v3/` (the x86_64 member at x86-64-v3, `cpu`, ADR 0142); `blas` and the `tutorial*` targets parameterize the normal form for the book |
 | `lib/` | library modules: `os`, `io` (portable names over each host), `result`, `int` (ℤ's functions by their path, ADR 0235), `num` (`num.oro`: a number's decimal numeral; `num/` 128 bits and the older vectors), `base64` (the codec, its law in `examples/codec/`), `win` (`print`, in the language's operators), `rt` (`i686.oro`: windows32's runtime, ADR 0123) |
-| `cmd/` | `check`, `build`, `gen`, `oro`, `intervals`, `portable` |
+| `cmd/` | `oro`, the language's one command (run, build, gen, check, stage, env), `build` and `gen` its packages; `check`, `plants`, `pubmark`, the repository's own |
+| `library/` | `lib/` and `targets/` as the compiler carries them (`embed.go`), written once to the user's cache |
 | `examples/` | the programs: `io/` (`wc`, `count`, `jsonfmt`, `roundtrip`, `freq`), `os/` (`du`, `ls`, `wc`), `lines/` (`lines`, `ages`, `shape`), `json/`, `big/`, `hash/` (FNV-1a, CRC-32, two generators modulo 2^128), `num/` (`ledger`, decimals), `int/` (meant to be refused), `kara/`, `tally/`, `u128/`, `native/` (the gauntlet's sources) |
 | `gauntlet/` | hand-written references, `results/`, `check/` (the baseline), `differential/` (cases on four targets, proving their arithmetic unless `; checked:` says why), `conformance/`, `regen.txt`, `balance.py`, `surface/` (the surface's measurements) |
 | `gauntlet/stdlib/` | the four host surveys (writing J through `jdecl`), `coverage.go`, `callbacks.go`, 24 acceptance programs, `tooling_test.go`, which checks every hand declaration against its host, and `win32hand_test.go`, Win32's against its prototypes |

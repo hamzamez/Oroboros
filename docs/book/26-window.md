@@ -48,7 +48,7 @@ docs/book/26-window.md`. The program opens a window, so the check builds it and 
 it. Checked 2026-12-20.
 
 ```bash
-go run ./cmd/build -target=windows -o trp.exe examples/trp/trp.oro
+oro build -target=windows examples/trp/trp.oro
 ```
 
 <!-- build windows examples/trp/trp.oro -->

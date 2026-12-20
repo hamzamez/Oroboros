@@ -90,7 +90,7 @@ export fn power(n ∈ -2..10) (Int) { 2^n }
 
 <!-- gen go docs/book/code/integers/no-power.oro -->
 ```
-gen: integers-power: `^` requires n >= 0, which does not follow here
+oro: integers-power: `^` requires n >= 0, which does not follow here
   known: 0 <= n + 2, n <= 10
   false at: n = -1
   run at n = -1: false there
@@ -262,7 +262,7 @@ export fn between(a ∈ 0..9, b ∈ 0..9, c ∈ 0..9) (Bool) { a < b < c }
 
 <!-- gen go docs/book/code/integers/no-chain.oro -->
 ```
-gen: between, line 1: in argument 1 of `<`: a < b is Bool, but Int is required here
+oro: between, line 1: in argument 1 of `<`: a < b is Bool, but Int is required here
 ```
 
 `a < b` is a `Bool` (§5.1), and a `Bool` is not less than anything. C accepts this line and
@@ -362,7 +362,7 @@ export fn top(n ∈ 0..9) (Int) { sup(3..n) }
 
 <!-- gen go docs/book/code/integers/no-range-run.oro -->
 ```
-gen: top, line 1: 3..n is a range, a set of integers, a static value: its ends are known at compile time, and n is known only at run time, so the set would depend on the run (Law S, spec/typevalues.md §1, ADR 0213)
+oro: top, line 1: 3..n is a range, a set of integers, a static value: its ends are known at compile time, and n is known only at run time, so the set would depend on the run (Law S, spec/typevalues.md §1, ADR 0213)
 ```
 
 <!-- file docs/book/code/integers/no-range-empty.oro -->
@@ -372,7 +372,7 @@ export fn top() (Int) { sup(3..1) }
 
 <!-- gen go docs/book/code/integers/no-range-empty.oro -->
 ```
-gen: top, line 1: sup(3..1) is of a range, which has a greatest element only where it is not empty, and 3..1 is empty
+oro: top, line 1: sup(3..1) is of a range, which has a greatest element only where it is not empty, and 3..1 is empty
 ```
 
 **A range written with its ends reversed is refused.** `9..0` is the empty set, of which no call
@@ -386,7 +386,7 @@ export fn nobody(n ∈ 9..0) (Int) { n }
 
 <!-- gen go docs/book/code/integers/no-empty.oro.txt -->
 ```
-gen: docs/book/code/integers/no-empty.oro.txt: nobody: the set 9..0 is empty: no integer is at least 9 and at most 0, so no value inhabits it. Write the smaller end first
+oro: docs/book/code/integers/no-empty.oro.txt: nobody: the set 9..0 is empty: no integer is at least 9 and at most 0, so no value inhabits it. Write the smaller end first
 ```
 
 **An end may be a constant the program named**, and a constant may carry a claim of its own,
@@ -421,7 +421,7 @@ not anything reads it:
 
 <!-- gen go docs/book/code/integers/no-limit.oro -->
 ```
-gen: the claim half ∈ 0..100 is false: its value is 200
+oro: the claim half ∈ 0..100 is false: its value is 200
 ```
 
 ## 7.4 The machine's integer
@@ -506,7 +506,7 @@ export fn square64(n ∈ Int) (-2^63..2^63-1) { n * n }
 
 <!-- gen go docs/book/code/integers/no-square.oro -->
 ```
-gen: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
+oro: square64: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, +inf]
 ```
 
 The header claims the square is in the word, for every integer `n`, and that is false. The
@@ -547,7 +547,7 @@ export fn next_second(t ∈ 0..2^31-1) (0..2^31-1) { t + 1 }
 
 <!-- gen go docs/book/code/integers/no-2038.oro -->
 ```
-gen: next-second: the body does not establish 0 <= result && result <= 2147483647; its result is [1, 2147483648]
+oro: next-second: the body does not establish 0 <= result && result <= 2147483647; its result is [1, 2147483648]
 …
 ```
 
@@ -629,7 +629,7 @@ export fn too_tight(a ∈ 0..100, b ∈ 1..50) (1..149) { a + b }
 
 <!-- gen go docs/book/code/integers/no-tight.oro -->
 ```
-gen: too-tight: the body does not establish 1 <= result && result <= 149; its result is [1, 150]
+oro: too-tight: the body does not establish 1 <= result && result <= 149; its result is [1, 150]
 …
 ```
 
@@ -751,7 +751,7 @@ export fn main(k ∈ -9..9) (Int) { inv(100, k) }
 
 <!-- gen go docs/book/code/integers/no-nonzero.oro -->
 ```
-gen: integers-main: inv requires -9 <= d && d <= -1 || 1 <= d && d <= 9, which does not follow here
+oro: integers-main: inv requires -9 <= d && d <= -1 || 1 <= d && d <= 9, which does not follow here
   known: 0 <= k + 9, k <= 9
   false at: k = 0
   run at k = 0: false there
@@ -815,7 +815,7 @@ export fn share(total ∈ 0..100, people ∈ 0..100) (Int) { total / people }
 
 <!-- gen go docs/book/code/integers/no-zero.oro -->
 ```
-gen: integers-share: `/` requires people != 0, which does not follow here
+oro: integers-share: `/` requires people != 0, which does not follow here
   known: 0 <= people, people <= 100
   false at: people = 0
   run at total = 0, people = 0: false there
@@ -846,7 +846,7 @@ export fn one_over_nothing() (Int) { 1 / 0 }
 
 <!-- gen go docs/book/code/integers/no-zero-literal.oro -->
 ```
-gen: integers-one-over-nothing: `/`'s `where` is false at a call: `/` requires 0 != 0, which does not hold
+oro: integers-one-over-nothing: `/`'s `where` is false at a call: `/` requires 0 != 0, which does not hold
 ```
 
 Three ways to supply the fact:
@@ -949,7 +949,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/integers/no-share-run.oro -->
 ```
-gen: integers-main: `/` requires people != 0, which does not follow here
+oro: integers-main: `/` requires people != 0, which does not follow here
   known: people <= 4, 0 <= people
   false at: people = 0
 ```
@@ -1337,7 +1337,7 @@ export fn negative_divisor(a ∈ -2^63..2^63-1, b ∈ -9..-1) (-2^63..2^63-1) { 
 
 <!-- gen go docs/book/code/integers/no-corner.oro -->
 ```
-gen: negative-divisor: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [-9223372036854775807, 9223372036854775808]
+oro: negative-divisor: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [-9223372036854775807, 9223372036854775808]
 ```
 
 A quotient is never larger in size than what was divided, so division looks safe. It has one
@@ -1472,7 +1472,7 @@ export fn main() { io.print_line(decimal(square(2^41))) }
 
 <!-- gen go docs/book/code/integers/no-wide.oro -->
 ```
-gen: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]
+oro: square: the body does not establish 0 <= result && result <= 1208925819614629174706176; its result is [0, +inf]
 ```
 
 `square(2^41)` would be 2⁸², past the claim. The claim is about every argument, so the call that
@@ -1512,7 +1512,7 @@ export fn doubled() (-2^63..2^63-1) { 2^62 + 2^62 }
 
 <!-- gen go docs/book/code/integers/no-fold.oro -->
 ```
-gen: doubled: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807
+oro: doubled: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807
 ```
 
 2⁶² + 2⁶² is 2⁶³, one past the signed word. A compiler that folded this in 64-bit arithmetic
@@ -1535,7 +1535,7 @@ export fn next(n ∈ Int) (Int) { n + 1 }
 ```
 
 ```bash
-go run ./cmd/portable docs/book/code/integers/words.oro
+oro check -target=all words.oro
 ```
 
 <!-- portable docs/book/code/integers/words.oro -->
@@ -1554,7 +1554,7 @@ whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
 ```
-gen: integers-next: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
+oro: integers-next: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
 ```
 
 > **Portability is a property a program has or lacks, and the compiler tells you which.** Most
@@ -1642,7 +1642,7 @@ export fn run(n ∈ 0..100) (Int) { digit(n) }
 
 <!-- gen go docs/book/code/integers/no-digit.oro -->
 ```
-gen: integers-run: digit's parameter d is in 0..9, which is not proven here
+oro: integers-run: digit's parameter d is in 0..9, which is not proven here
   known: 0 <= n, n <= 100
   false at: n = 10
   run at n = 10: false there
@@ -1683,7 +1683,7 @@ export fn run(a ∈ 0..10, b ∈ 0..10) (Int) { span(a, b) }
 
 <!-- gen go docs/book/code/integers/no-where.oro -->
 ```
-gen: integers-run: span requires a <= b, which does not follow here
+oro: integers-run: span requires a <= b, which does not follow here
   known: 0 <= a, a <= 10, 0 <= b, b <= 10
   false at: a = 1, b = 0
   run at a = 1, b = 0: false there
@@ -1726,7 +1726,7 @@ export fn result(n ∈ 0..9) (0..5) { n }
 
 <!-- gen go docs/book/code/integers/no-result.oro -->
 ```
-gen: result: the body does not establish 0 <= result && result <= 5; its result is [0, 9]
+oro: result: the body does not establish 0 <= result && result <= 5; its result is [0, 9]
 …
 ```
 
@@ -1741,7 +1741,7 @@ export fn grows(a ∈ 0..9, b ∈ 0..9) (r ∈ Int) ensure r > a { a + b }
 
 <!-- gen go docs/book/code/integers/no-ensure.oro -->
 ```
-gen: grows: the body does not establish its `ensure`, r > a
+oro: grows: the body does not establish its `ensure`, r > a
 ```
 
 The true promise is proven, and costs nothing:
@@ -1771,7 +1771,7 @@ export fn inc(n) { n + 1 }
 
 <!-- gen go docs/book/code/integers/no-untyped.oro -->
 ```
-gen: integers-inc: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
+oro: integers-inc: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
 ```
 
 **A function with no header is used at whatever fits its body**, each use on its own:
@@ -1807,7 +1807,7 @@ export fn of_strings(s ∈ String) (String) { double(s) }
 
 <!-- gen go docs/book/code/integers/no-mixed.oro -->
 ```
-gen: of_strings, line 1: in argument 1 of `+`: s is String, but Int is required here
+oro: of_strings, line 1: in argument 1 of `+`: s is String, but Int is required here
 ```
 
 **A λ carries a header too**, and it means what the same header means on a definition: a λ and a
@@ -1822,7 +1822,7 @@ export fn run() (Int) { fn(n ∈ Int) (0..9) { n }(1) }
 
 <!-- gen go docs/book/code/integers/no-lambda-result.oro -->
 ```
-gen: the λ at line 1: the body does not establish 0 <= result && result <= 9; its result is [-inf, +inf]
+oro: the λ at line 1: the body does not establish 0 <= result && result <= 9; its result is [-inf, +inf]
 …
 ```
 
@@ -1835,7 +1835,7 @@ export fn run() (Int) { fn(d ∈ 0..9) (Int) { d * 2 }(10) }
 
 <!-- gen go docs/book/code/integers/no-lambda-arg.oro -->
 ```
-gen: run: the λ at line 1's parameter d is declared in 0..9, and a call passes 10
+oro: run: the λ at line 1's parameter d is declared in 0..9, and a call passes 10
 ```
 
 A λ sees the names around it. A name it sees is, for its claim, a parameter it did not write, and
@@ -1870,7 +1870,7 @@ export fn run(k ∈ 0..5) (Int) {
 
 <!-- gen go docs/book/code/integers/no-lambda-context.oro -->
 ```
-gen: the λ at line 3: the body does not establish 0 <= result && result <= 15; its result is [-inf, +inf]
+oro: the λ at line 3: the body does not establish 0 <= result && result <= 15; its result is [-inf, +inf]
 …
 ```
 
@@ -1962,7 +1962,7 @@ say what your numbers are.
 - **Above the word** is the host's big integer, or the language's own digits where the host has
   none. `decimal` gives its text. It comes back down into a word only where it is proven, or tested,
   to fit.
-- **Portability is computed**: `cmd/portable` says which targets accept a program.
+- **Portability is computed**: `oro check -target=all` says which targets accept a program.
 - **A header's sets, `where` and `ensure` are claims**: obligations on callers, promises about
   the result, proven or refused. A λ's header is a definition's, its result decided for every
   argument and every value of a name it sees that has no set.

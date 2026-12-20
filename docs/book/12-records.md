@@ -97,7 +97,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-place.oro -->
 ```
-build: main, line 8: the claim lat ∈ -90..90 is false: its value is 151
+oro: main, line 8: the claim lat ∈ -90..90 is false: its value is 151
 ```
 
 Sydney is 34 degrees south and 151 east. Written the wrong way round, 151 is no latitude, and the
@@ -161,7 +161,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/records/no-mixed.oro.txt -->
 ```
-gen: docs/book/code/records/no-mixed.oro.txt: line 3: a record former mixes a set's `y ∈ S` and a value's `x : e` (ADR 0128, X9): `record { l ∈ S }` is a set, a family of claims, and `record { l : e }` a value, its graph
+oro: docs/book/code/records/no-mixed.oro.txt: line 3: a record former mixes a set's `y ∈ S` and a value's `x : e` (ADR 0128, X9): `record { l ∈ S }` is a set, a family of claims, and `record { l : e }` a value, its graph
 ```
 
 "Its graph" is the mathematician's word for a function written out as pairs: `x : 2, y : 3` is
@@ -184,7 +184,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/records/no-twice.oro.txt -->
 ```
-gen: docs/book/code/records/no-twice.oro.txt: line 3: the label x appears twice in one record (data.md §4.2, X1): a function has one value at each point
+oro: docs/book/code/records/no-twice.oro.txt: line 3: the label x appears twice in one record (data.md §4.2, X1): a function has one value at each point
 ```
 
 **A function is defined at every point of its domain.** A value claimed to be a `Point` must
@@ -202,7 +202,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-missing.oro -->
 ```
-build: main, line 4: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
+oro: main, line 4: a value of record { x ∈ Int, y ∈ Int } gives no y (data.md §4.2, X2): a record is total on its labels; a default is `zero(T) with { … }`
 ```
 
 `p ∈ Point = …` is chapter 7's claim on a binding, used on a record. Without the claim,
@@ -223,7 +223,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-extra.oro -->
 ```
-build: main, line 4: a value of record { x ∈ Int, y ∈ Int } gives z, which is not among its labels (data.md §4.2, X3)
+oro: main, line 4: a value of record { x ∈ Int, y ∈ Int } gives z, which is not among its labels (data.md §4.2, X3)
 ```
 
 **And a function is not applied outside its domain**, so reading a label a record does not have
@@ -240,7 +240,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-label.oro -->
 ```
-build: main, line 4: a record of x, y has no z (data.md §4.2, X3)
+oro: main, line 4: a record of x, y has no z (data.md §4.2, X3)
 ```
 
 In a language where a record is a dictionary underneath, `p.z` is a question asked at run time,
@@ -262,7 +262,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-claim-part.oro -->
 ```
-build: main, line 4: the claim ink ∈ 0..255 is false: its value is 300
+oro: main, line 4: the claim ink ∈ 0..255 is false: its value is 300
 ```
 
 The program reads only `p.width`, and the claim on `p.ink` is refused anyway. A claim is about
@@ -406,7 +406,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/records/no-prefix.oro.txt -->
 ```
-gen: docs/book/code/records/no-prefix.oro.txt: line 6: a `with`'s paths corner and corner.x are not prefix-free (data.md §4.3, X10): one writes a part of the record the other writes, which is put–put; write one update
+oro: docs/book/code/records/no-prefix.oro.txt: line 6: a `with`'s paths corner and corner.x are not prefix-free (data.md §4.3, X10): one writes a part of the record the other writes, which is put–put; write one update
 ```
 
 Should `c.corner.x` be 0 or 5? Either answer is defensible, which is the reason to refuse the
@@ -508,7 +508,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-zero-range.oro -->
 ```
-build: main, line 6: zero(record { ink ∈ 0..255, width ∈ 1..9 }): its component width ∈ 1..9 has no zero (data.md §4.6, X11): 0 is not in 1..9
+oro: main, line 6: zero(record { ink ∈ 0..255, width ∈ 1..9 }): its component width ∈ 1..9 has no zero (data.md §4.6, X11): 0 is not in 1..9
 ```
 
 A pen of width 0 is not a `Pen`, so there is no zero `Pen`. In C, `Pen p = {0};` would compile and
@@ -528,7 +528,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-zero.oro -->
 ```
-build: main, line 4: zero(record { age ∈ 0..150, name ∈ String }): its component name ∈ String has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+oro: main, line 4: zero(record { age ∈ 0..150, name ∈ String }): its component name ∈ String has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
 ```
 
 <!-- file docs/book/code/records/no-zero-bool.oro -->
@@ -543,7 +543,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-zero-bool.oro -->
 ```
-build: main, line 4: zero(record { on ∈ Bool, watts ∈ 0..100 }): its component on ∈ Bool has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
+oro: main, line 4: zero(record { on ∈ Bool, watts ∈ 0..100 }): its component on ∈ Bool has no zero (data.md §4.6, X11): only an integer set holding 0, an Option and a record have one
 ```
 
 Why not `false`, and `""`? Because a zero is a choice somebody made, and the language makes none it
@@ -719,7 +719,7 @@ export fn main() {
 
 <!-- build go docs/book/code/records/no-equal.oro -->
 ```
-build: main, line 4: `==` between a record and an integer literal: Δ_S is a relation on one sort S (ADR 0186)
+oro: main, line 4: `==` between a record and an integer literal: Δ_S is a relation on one sort S (ADR 0186)
 ```
 
 `==` relates two values of one kind, and a record is not an integer. Two records are compared as
@@ -756,7 +756,7 @@ export fn first(c ∈ Bool) (Int) { pick(c).x }
 
 <!-- gen go docs/book/code/records/no-arms.oro -->
 ```
-gen: first, line 1: one arm of a choice gives a record of x and another of y (data.md §4.7)
+oro: first, line 1: one arm of a choice gives a record of x and another of y (data.md §4.7)
 ```
 
 Which labels does `pick(c)` have? It depends on `c`, which is known only when the program runs, and
@@ -774,7 +774,7 @@ export fn main() { io.print_int(1) }
 
 <!-- gen go docs/book/code/records/no-self.oro.txt -->
 ```
-gen: docs/book/code/records/no-self.oro.txt: line 2: set Node mentions Node itself, so the set contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
+oro: docs/book/code/records/no-self.oro.txt: line 2: set Node mentions Node itself, so the set contains itself. That is a recursive type, which is refused; recursive data is a flat table plus indices (type-algebra.md §3.1)
 ```
 
 Chapter 11 refused a variant that contains itself, for the same reason: a `Node` would be infinitely
@@ -806,7 +806,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/records/no-payload.oro.txt -->
 ```
-gen: docs/book/code/records/no-payload.oro.txt: set Shape: 'rect(record { height ∈ Int, width ∈ Int }) carries a record, and a variant's value is its tag and one slot per payload type (ADR 0042): a payload of several parts is not built. Carry one value, as 'rect(Int), and keep the parts where the value can name them
+oro: docs/book/code/records/no-payload.oro.txt: set Shape: 'rect(record { height ∈ Int, width ∈ Int }) carries a record, and a variant's value is its tag and one slot per payload type (ADR 0042): a payload of several parts is not built. Carry one value, as 'rect(Int), and keep the parts where the value can name them
 ```
 
 Chapter 11 showed why: at the program's edge a variant is its tag and one slot for each payload

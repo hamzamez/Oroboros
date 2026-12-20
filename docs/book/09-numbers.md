@@ -247,7 +247,7 @@ export fn main() {
 
 <!-- build go docs/book/code/numbers/no-int.oro -->
 ```
-build: main, line 4: io.print_int's n: 0.5 + 0.5 is N, but Int is required here
+oro: main, line 4: io.print_int's n: 0.5 + 0.5 is N, but Int is required here
 ```
 
 `io.print_int`'s header says its parameter is in `Int`, and that is a claim about every call: the
@@ -297,7 +297,7 @@ export fn main() {
 
 <!-- build go docs/book/code/numbers/no-slash.oro -->
 ```
-build: main, line 5: in argument 1 of io.print_int: in argument 1 of `/`: 7 * 0.5 is N, but Int is required here
+oro: main, line 5: in argument 1 of io.print_int: in argument 1 of `/`: 7 * 0.5 is N, but Int is required here
 ```
 
 `/` is the integer quotient of chapter 7, the one where `7 / 2` is 3. It has no meaning on
@@ -465,7 +465,7 @@ export fn main() {
 ```
 
 Nothing is lost in the hundred additions: the second line is 1 + 1/2 + 1/3 + 1/4 = 25/12, twelve
-times. What it costs is size, since the integer below grows with every term, and `build` notes
+times. What it costs is size, since the integer below grows with every term, and `oro build` notes
 each operation it holds that way. (`-words` refuses instead.)
 
 A number a program *returns* has to say what it is over, because the caller holds only the
@@ -478,7 +478,7 @@ export fn third(n ∈ 0..1000) { n ÷ 3 }
 
 <!-- gen go docs/book/code/numbers/no-grid.oro -->
 ```
-gen: numbers-third: numbers-third: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
+oro: numbers-third: numbers-third: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
 ```
 
 (`fixed(3, 0..1000)` is the answer here.) Or you say which nearby number you will accept in its
@@ -569,7 +569,7 @@ export fn x() { num.decimal(num.base(10, array { 1, 12 }, 0), 0) }
 
 <!-- gen go docs/book/code/numbers/no-digit.oro -->
 ```
-gen: x, line 3: num.base's `where` is false at a call: num.base requires digits(1) < b, which is false, with b = 10, digits = array { 1, 12 }
+oro: x, line 3: num.base's `where` is false at a call: num.base requires digits(1) < b, which is false, with b = 10, digits = array { 1, 12 }
 ```
 
 ## 9.5 Rounding: a grid and a direction
@@ -773,7 +773,7 @@ export fn main() {
 
 <!-- build go docs/book/code/numbers/no-fit.oro -->
 ```
-build: main: oro-main: round(D(2, 0..1), …)'s value inside its set: not proven (the numerator is [550, 550], its set's ends 0..100) (ADR 0086, numbers.md §3)
+oro: main: oro-main: round(D(2, 0..1), …)'s value inside its set: not proven (the numerator is [550, 550], its set's ends 0..100) (ADR 0086, numbers.md §3)
 ```
 
 5.5 is on the grid of hundredths and is not between 0 and 1. This is chapter 7's rule again: a
@@ -1078,7 +1078,7 @@ export fn over(mills ∈ 0..1000) (Bool) {
 
 <!-- gen go docs/book/code/numbers/no-places.oro -->
 ```
-gen: numbers-over: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
+oro: numbers-over: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
   known: 0 <= mills, mills <= 1000
   false at: mills = 1
   run at mills = 1: false there
@@ -1262,7 +1262,7 @@ export fn add(x ∈ F64, y ∈ F64) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-overflow.oro -->
 ```
-gen: numbers-add: numbers-add: round(F64, x + y) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
+oro: numbers-add: numbers-add: round(F64, x + y) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
 ```
 
 Refused, and for §9.7's reason: a rounding must land in its set. `F64` has a largest element,
@@ -1369,7 +1369,7 @@ export fn half(n ∈ 0..2^60) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-exact.oro -->
 ```
-gen: numbers-half: numbers-half: an integer made a double in round(F64, n ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
+oro: numbers-half: numbers-half: an integer made a double in round(F64, n ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
 ```
 
 ### What doubles may not do
@@ -1386,7 +1386,7 @@ export fn positive(x ∈ Small, y ∈ Small) (Bool) { x + y > 0 }
 
 <!-- gen go docs/book/code/numbers/no-interior.oro -->
 ```
-gen: numbers-positive: numbers-positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
+oro: numbers-positive: numbers-positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
 ```
 
 With decimals the compiler could hold the exact sum, because it knew the denominator. A double's
@@ -1407,7 +1407,7 @@ export fn floor_sum(x ∈ Small, y ∈ Small) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-down.oro -->
 ```
-gen: numbers-floor-sum: numbers-floor-sum: round(F64, x + y), 'down: no target realizes a rounding onto F64 but to the nearest: IEEE 754's directed modes are the host's dynamic state (ADR 0086, numbers.md §6.2)
+oro: numbers-floor-sum: numbers-floor-sum: round(F64, x + y), 'down: no target realizes a rounding onto F64 but to the nearest: IEEE 754's directed modes are the host's dynamic state (ADR 0086, numbers.md §6.2)
 ```
 
 **One operation per rounding.** `a * b + c` rounded once is a different number from `a * b`
@@ -1427,7 +1427,7 @@ export fn fused(a ∈ Small, b ∈ Small, c ∈ Small) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-fused.oro -->
 ```
-gen: numbers-fused: numbers-fused: round(F64, a * b + c): no declaration of target go realizes it (numbers.md §6.2): a target realizes round(F64, t) by a declaration whose ensure is r == round(F64, t), each operand a double, an integer or a constant that is a double; a rounding inside it is its own operation, and an exact interior (a term of doubles rounded once) is step 2
+oro: numbers-fused: numbers-fused: round(F64, a * b + c): no declaration of target go realizes it (numbers.md §6.2): a target realizes round(F64, t) by a declaration whose ensure is r == round(F64, t), each operand a double, an integer or a constant that is a double; a rounding inside it is its own operation, and an exact interior (a term of doubles rounded once) is step 2
 ```
 
 The block form rounds each operation, and it compiles:

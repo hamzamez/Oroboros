@@ -364,7 +364,7 @@ export fn scale(n ∈ 0..255, k ∈ -1..8) (Int) { n << k }
 
 <!-- gen go docs/book/code/bits/no-count.oro -->
 ```
-gen: bits-scale: `<<` requires k >= 0, which does not follow here
+oro: bits-scale: `<<` requires k >= 0, which does not follow here
   known: 0 <= k + 1, k <= 8
   false at: k = -1
   run at n = 0, k = -1: false there
@@ -380,7 +380,7 @@ export fn scale(n ∈ 0..255, k ∈ 0..64) (-2^63..2^63-1) { n << k }
 
 <!-- gen go docs/book/code/bits/no-shift.oro -->
 ```
-gen: scale: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, 4703919738795935662080]
+oro: scale: the body does not establish -9223372036854775808 <= result && result <= 9223372036854775807; its result is [0, 4703919738795935662080]
 ```
 
 255 · 2⁶⁴ is the number printed, and it does not fit the word the result claims. This is the bug
@@ -486,7 +486,7 @@ export fn join(a ∈ 0..200, b ∈ 0..200) (0..200) { a | b }
 
 <!-- gen go docs/book/code/bits/no-join.oro -->
 ```
-gen: join: the body does not establish 0 <= result && result <= 200; its result is [0, 255]
+oro: join: the body does not establish 0 <= result && result <= 200; its result is [0, 255]
 ```
 
 The refusal is right: `128 | 100` is 228. Two numbers up to 200 can light any of the low eight
@@ -682,7 +682,7 @@ export fn step(h ∈ U32, b ∈ 0..255) (U32) { (h ⊕ b) * 16777619 }
 
 <!-- gen go docs/book/code/bits/no-wrap.oro -->
 ```
-gen: step: the body does not establish 0 <= result && result <= 4294967295; its result is [0, 72059324892970605]
+oro: step: the body does not establish 0 <= result && result <= 4294967295; its result is [0, 72059324892970605]
 ```
 
 A 32-bit number times 16777619 is a 56-bit number; it is not in `U32`. In C, with `uint32_t`,
@@ -1078,7 +1078,7 @@ export fn flip(a ∈ 0..2^32-1) (0..2^32-1) { ~a }
 
 <!-- gen go docs/book/code/bits/no-not.oro -->
 ```
-gen: flip: the body does not establish 0 <= result && result <= 4294967295; its result is [-4294967296, -1]
+oro: flip: the body does not establish 0 <= result && result <= 4294967295; its result is [-4294967296, -1]
 ```
 
 There are two ways to say "of 32 bits", and they are the same function:

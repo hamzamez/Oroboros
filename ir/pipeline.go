@@ -10,7 +10,7 @@ import (
 )
 
 // THE PIPELINE EVERY DRIVER RUNS, from an entry point's residual to its decided
-// IR: `gen`, `build`, `cmd/intervals` and the tests take a program through the
+// IR: `oro gen`, `build`, `check` and the tests take a program through the
 // same steps in the same order, so what one of them proves or refuses is what
 // the others do.
 //

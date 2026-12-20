@@ -40,12 +40,9 @@ func (c *checker) chapters() ([]string, error) {
 	return list, nil
 }
 
-// bookTools are the book checker's tools, built ONCE for the step: each chapter's
-// check used to build its own five (and `go run` the checker itself), 126 builds
-// of six programs for one tree (docs/check-research.md §3, item 3). The checker
-// takes them from ORO_BOOK_TOOLS.
-var bookToolNames = []string{"gen", "build", "portable", "oro", "intervals"}
-
+// buildBookTools builds the book's checker and the compiler it asks ONCE for the step: each chapter's
+// check used to build its own (and `go run` the checker itself), 126 builds
+// for one tree (docs/check-research.md §3, item 3). The checker takes it from ORO_BOOK_TOOLS.
 func (c *checker) buildBookTools() (checker string, tools string, err error) {
 	dir := filepath.Join(c.work, "book-tools")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -57,15 +54,12 @@ func (c *checker) buildBookTools() (checker string, tools string, err error) {
 		}
 		return filepath.Join(dir, n)
 	}
-	builds := [][]string{{"-o", exe("bookcheck"), filepath.FromSlash("docs/book/check.go")}}
-	for _, t := range bookToolNames {
-		builds = append(builds, []string{"-o", exe(t), "./cmd/" + t})
-	}
+	builds := [][]string{{"-o", exe("bookcheck"), filepath.FromSlash("docs/book/check.go")}, {"-tags", "tree", "-o", exe("oro"), "./cmd/oro"}}
 	for _, b := range builds {
 		cmd := exec.Command("go", append([]string{"build"}, b...)...)
 		cmd.Dir = c.root
 		if out, err := cmd.CombinedOutput(); err != nil {
-			return "", "", fmt.Errorf("building %s: %v\n%s", b[1], err, out)
+			return "", "", fmt.Errorf("building %s: %v\n%s", b[len(b)-1], err, out)
 		}
 	}
 	return exe("bookcheck"), dir, nil

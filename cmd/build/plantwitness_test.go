@@ -1,4 +1,4 @@
-package main
+package build
 
 import (
 	"bytes"
@@ -140,11 +140,11 @@ func TestEachFaultChangesItsCorpusWitness(t *testing.T) {
 	for _, w := range corpusWitnesses {
 		gen := func(env []string) ([]byte, error) {
 			out := filepath.Join(t.TempDir(), w.emitted)
-			args := []string{"run", "./cmd/gen"}
+			args := []string{"run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-target=" + w.target, "-o", out}
 			if w.checked {
 				args = append(args, "-checked")
 			}
-			cmd := exec.Command("go", append(args, w.src, w.target, out)...)
+			cmd := exec.Command("go", append(args, w.src)...)
 			cmd.Dir = "../.."
 			cmd.Env = env
 			if b, err := cmd.CombinedOutput(); err != nil {

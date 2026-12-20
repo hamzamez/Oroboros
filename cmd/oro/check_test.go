@@ -1,7 +1,6 @@
 package main
 
 import (
-	"os"
 	"testing"
 
 	"github.com/hamzamez/Oroboros/core"
@@ -13,9 +12,6 @@ import (
 // derived report instead. Checked on the target files as they are, including
 // blas, whose C `int` is the 32-bit target the question was about.
 func TestTheMeetIsAntitone(t *testing.T) {
-	if err := os.Chdir("../.."); err != nil {
-		t.Fatal(err)
-	}
 	within := func(a, b core.Word) bool { return b.Lo <= a.Lo && a.Hi <= b.Hi }
 	chain := [][]string{
 		{"go"},
@@ -25,7 +21,7 @@ func TestTheMeetIsAntitone(t *testing.T) {
 	}
 	var prev core.Word
 	for i, s := range chain {
-		w, err := meet(s)
+		w, err := meet("../../targets", s)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -40,7 +36,7 @@ func TestTheMeetIsAntitone(t *testing.T) {
 		3: {Lo: -1 << 31, Hi: 1<<31 - 1},
 	}
 	for i, w := range want {
-		if got, _ := meet(chain[i]); got != w {
+		if got, _ := meet("../../targets", chain[i]); got != w {
 			t.Errorf("W(%v) = %s, want %s", chain[i], got, w)
 		}
 	}

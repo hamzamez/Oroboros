@@ -1,4 +1,4 @@
-package main
+package build
 
 import (
 	"os"
@@ -19,7 +19,7 @@ func TestATableOfTablesIsEqualRowByRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	gen := func(target, out string, env ...string) error {
-		c := exec.Command("go", "run", "./cmd/gen", in, target, out)
+		c := exec.Command("go", append(append([]string{"run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-name=", "-target=" + target, "-o", out}, map[string][]string{"go": {"-package=gauntlet"}}[target]...), in)...)
 		c.Dir = "../.."
 		c.Env = append(os.Environ(), env...)
 		if b, err := c.CombinedOutput(); err != nil {

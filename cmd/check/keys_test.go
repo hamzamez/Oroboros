@@ -495,7 +495,7 @@ func TestEveryCommentReadIsADirective(t *testing.T) {
 	}
 	// the code of the steps keyed on an image: the compiler's packages but core's, emit's and the check's tests, the
 	// differential's runner, the surveys, and the check's own steps
-	run := []string{"ir/", "presburger/", "eval/", "planted/", "cmd/build/", "cmd/gen/", "cmd/oro/", "cmd/intervals/", "cmd/portable/",
+	run := []string{"ir/", "presburger/", "eval/", "planted/", "cmd/build/", "cmd/gen/", "cmd/oro/", "library/",
 		"gauntlet/differential/", "gauntlet/stdlib/", "cmd/check/"}
 	// each reads or writes the text of something else than a program, and must still be found, so none outlives its literal
 	exempt := []struct{ at, why string }{

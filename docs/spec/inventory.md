@@ -381,7 +381,7 @@ the target's own layers (llvm.md §6a, ADR 0084 item 3).
 1. **The program's build tree was chosen by the target's NAME**, and is by its backend since 2026-11-30 (a layer over `js` has
    another name, ADR 0193). What it was: `WriteProgram` switched on
    `go`/`js`/`java`/`windows`, so a user target called anything else, with a perfectly good
-   `backend go`, emits its code and is then refused by `cmd/build` with `target "mygo" has no
+   `backend go`, emits its code and is then refused by `oro build` with `target "mygo" has no
    program layout`. It is loud rather than wrong, and it is still the shape backend-2026-09-06 fixed
    for emission, left behind in the layout step: the layout belongs to the backend. Found by the
    2026-09-17 audit.

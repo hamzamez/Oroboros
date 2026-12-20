@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -211,8 +212,7 @@ func (c *checker) compile(gen, dir, source, target string, checked bool) outcome
 	}
 	args = append(args, "-ir", filepath.Join(irDir(c.work), irName(source, target)))
 	args = append(args, "-claims", filepath.Join(claimsDir(c.work), emittedName(source, target)+".claims"))
-	args = append(args, source, target, file)
-	cmd := exec.Command(gen, args...)
+	cmd := exec.Command(gen, genArgs(source, target, file, args...)...)
 	cmd.Dir = c.root
 	cmd.Env = sweepEnv(c.timing)
 	var stderr strings.Builder
@@ -651,20 +651,32 @@ func (c *checker) acceptBaseline(reason string, tooling status) error {
 	return err
 }
 
-// buildGenerator builds cmd/gen at gen with no version control stamp: the sweep's memo keys each run on the generator's bytes
-// (sweepmemo.go), and `go build` writes the commit and whether the tree is modified into every binary, so a commit or an edit of a
+// buildGenerator builds the compiler of this tree at gen: cmd/oro carrying no library (`-tags tree`), so that what it keeps by its own code (the instances) outlives an edit of `lib/`, and with no version control stamp: the sweep's memo
+// keys each run on the generator's bytes (sweepmemo.go), and `go build` writes the commit and whether the tree is modified into every binary, so a commit or an edit of a
 // Markdown file moved every key and the memo read nothing (checktrim-2026-12-18). PlantGeneratorStamped builds it stamped.
 func buildGenerator(root, gen string) error {
-	args := []string{"build", "-buildvcs=false", "-o", gen, "./cmd/gen"}
+	args := []string{"build", "-tags", "tree", "-buildvcs=false", "-o", gen, "./cmd/oro"}
 	if PlantGeneratorStamped {
-		args = []string{"build", "-o", gen, "./cmd/gen"}
+		args = []string{"build", "-tags", "tree", "-o", gen, "./cmd/oro"}
 	}
 	build := exec.Command("go", args...)
 	build.Dir = root
 	if out, err := build.CombinedOutput(); err != nil {
-		return fmt.Errorf("building cmd/gen: %v\n%s", err, out)
+		return fmt.Errorf("building cmd/oro: %v\n%s", err, out)
 	}
 	return nil
+}
+
+// genArgs asks the compiler of a tree, run at its root, for source's text on target in file: named and packaged as every recorded emission is.
+func genArgs(source, target, file string, flags ...string) []string {
+	args := []string{"gen", "-root=.", "-target=" + target, "-o=" + file}
+	if !slices.Contains(flags, "-name") {
+		args = append(args, "-name=")
+	}
+	if target == "go" && !slices.Contains(flags, "-package") {
+		args = append(args, "-package=gauntlet")
+	}
+	return append(append(args, flags...), source)
 }
 
 // PlantGeneratorStamped builds the sweep's generator with Go's version control stamp, as before (TestTheGeneratorIsItsCodeAlone).

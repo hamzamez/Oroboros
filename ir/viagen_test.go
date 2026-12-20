@@ -43,7 +43,7 @@ var (
 	genErr  error
 )
 
-// genBinary is cmd/gen built once for this test binary.
+// genBinary is the tree's cmd/oro built once for this test binary.
 func genBinary(t testing.TB) string {
 	t.Helper()
 	genOnce.Do(func() {
@@ -53,14 +53,14 @@ func genBinary(t testing.TB) string {
 			return
 		}
 		genPath = filepath.Join(dir, "gen.exe")
-		cmd := exec.Command("go", "build", "-o", genPath, "github.com/hamzamez/Oroboros/cmd/gen")
+		cmd := exec.Command("go", "build", "-tags", "tree", "-o", genPath, "github.com/hamzamez/Oroboros/cmd/oro")
 		cmd.Dir = ".."
 		if out, err := cmd.CombinedOutput(); err != nil {
 			genErr = errors.New(string(out))
 		}
 	})
 	if genErr != nil {
-		t.Fatalf("building cmd/gen: %v", genErr)
+		t.Fatalf("building cmd/oro: %v", genErr)
 	}
 	return genPath
 }
@@ -126,7 +126,7 @@ func compiledAt(t testing.TB, target, path string, flags ...string) (*compiledPr
 	if WordsOnly { // a flag of gen's, which a test sets as the variable
 		flags = append(flags, "-words")
 	}
-	args := append(append([]string{"-ir", irP, "-name", "t"}, flags...), path, target, filepath.Join(dir, "out"))
+	args := append(append([]string{"gen", "-root=.", "-ir", irP, "-name", "t"}, flags...), "-target="+target, "-o="+filepath.Join(dir, "out"), path)
 	cmd := exec.Command(gen, args...)
 	cmd.Dir = ".."
 	// the test's planted faults are the compiler's: a fault a test sets in this process is set in the one it runs
@@ -141,7 +141,7 @@ func compiledAt(t testing.TB, target, path string, flags ...string) (*compiledPr
 		if i := strings.LastIndex(msg, "\ngen: "); i >= 0 {
 			msg = msg[i+1:]
 		}
-		refused = errors.New(strings.TrimPrefix(msg, "gen: "))
+		refused = errors.New(strings.TrimPrefix(msg, "oro: "))
 	}
 	emit.ResetImports()
 	layers, err := emit.SearchPath(path, filepath.Join("..", "targets"))

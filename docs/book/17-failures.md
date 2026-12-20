@@ -238,7 +238,7 @@ export fn f(n ∈ 0..1) (Light) { try 'red = pick(n) { 'green } }
 
 <!-- gen go docs/book/code/fail/no-success.oro -->
 ```
-gen: docs/book/code/fail/no-success.oro: f: try: Light does not say which of its values is the success, the one try goes on with: its set marks it, set Light = 'c(T) ∪ … success 'c (spec/errors.md §2)
+oro: docs/book/code/fail/no-success.oro: f: try: Light does not say which of its values is the success, the one try goes on with: its set marks it, set Light = 'c(T) ∪ … success 'c (spec/errors.md §2)
 ```
 
 and `try` may name only the case that is marked:
@@ -256,7 +256,7 @@ export fn f(n ∈ 0..1000000) (result.Result(Int, Int)) {
 
 <!-- gen go docs/book/code/fail/no-err.oro -->
 ```
-gen: docs/book/code/fail/no-err.oro: f: try: 'err is not the success of Result, which is 'ok: try continues on success alone
+oro: docs/book/code/fail/no-err.oro: f: try: 'err is not the success of Result, which is 'ok: try continues on success alone
 ```
 
 (Mathematicians call this pattern the *exception monad*: computations that either give a value or stop with a reason, chained so that the
@@ -431,7 +431,7 @@ export fn f(n ∈ 0..1000000) (Int) {
 
 <!-- gen go docs/book/code/fail/no-dropped.oro -->
 ```
-gen: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+oro: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
 Giving it a name and then not reading the name is the same thing:
@@ -450,7 +450,7 @@ export fn f(n ∈ 0..1000000) (Int) {
 
 <!-- gen go docs/book/code/fail/no-unread.oro -->
 ```
-gen: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+oro: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
 ```
 
 "On every path." Looking at the result in one branch of an `if` and not the other leaves a
@@ -470,7 +470,7 @@ export fn f(n ∈ 0..1000000, loud ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/fail/no-one-path.oro -->
 ```
-gen: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
+oro: f, line 6: the result of half is a value of a relevant type (spec/errors.md §7), and the binder r is not used on every path: use it, or discard it with ignore(…)
 ```
 
 Sometimes you really do not care whether it worked: a log message that could not be written,
@@ -776,7 +776,7 @@ export fn save(path ∈ String, data ∈ Array(0..255)) (Int) {
 
 <!-- gen go docs/book/code/fail/no-save.oro -->
 ```
-gen: save, line 4: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
+oro: save, line 4: the result of os.WriteFile is a value of a relevant type (spec/errors.md §7), and it is discarded: use it, or discard it with ignore(…)
 ```
 
 This is the fifty-year-old C bug, refused. The program believed it had saved the user's

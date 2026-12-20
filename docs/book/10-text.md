@@ -250,7 +250,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-bell.oro.txt -->
 ```
-build: docs/book/code/text/no-bell.oro.txt: line 4: \a is not an escape. The escapes are \" \\ \t \n \r and \u{H…} for any scalar value (docs/spec/string-literals.md §3)
+oro: docs/book/code/text/no-bell.oro.txt: line 4: \a is not an escape. The escapes are \" \\ \t \n \r and \u{H…} for any scalar value (docs/spec/string-literals.md §3)
 ```
 
 And a literal ends on the line where it began:
@@ -267,7 +267,7 @@ line two")
 
 <!-- build go docs/book/code/text/no-raw.oro.txt -->
 ```
-build: docs/book/code/text/no-raw.oro.txt: line 4: a string literal may not contain a raw tab, newline or carriage return; write \t, \n or \r
+oro: docs/book/code/text/no-raw.oro.txt: line 4: a string literal may not contain a raw tab, newline or carriage return; write \t, \n or \r
 ```
 
 The error is on line 4, where the mistake is. In a language that lets a literal run across
@@ -344,7 +344,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-plus.oro -->
 ```
-build: main, line 4: in argument 1 of io.print_line: in argument 1 of `+`: a string literal is String, but Int is required here
+oro: main, line 4: in argument 1 of io.print_line: in argument 1 of `+`: a string literal is String, but Int is required here
 ```
 
 In JavaScript `"1" + 2` is `"12"` and `"3" - 2` is `1`, and a great many bugs live in that
@@ -362,7 +362,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-mix.oro -->
 ```
-build: main, line 4: in argument 1 of io.print_line: in argument 2 of concat: an integer literal is Int, but String is required here
+oro: main, line 4: in argument 1 of io.print_line: in argument 2 of concat: an integer literal is Int, but String is required here
 ```
 
 5 is a number, and a number is not text. (`concat` is the compiler's own name for `++`.)
@@ -535,7 +535,7 @@ export fn any(n ∈ Int) (String) { string_of(n) }
 
 <!-- gen go docs/book/code/text/no-any.oro -->
 ```
-gen: text-any: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
+oro: text-any: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
 ```
 
 There is no character number −5 and none at ten million; 1114111 is 0x10FFFF. With the
@@ -570,7 +570,7 @@ export fn wide(n ∈ 0..70000) (String) { string_of(n) }
 
 <!-- gen go docs/book/code/text/no-hole.oro -->
 ```
-gen: text-wide: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
+oro: text-wide: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
   known: 0 <= n, n <= 70000
   false at: n = 55296
   run at n = 55296: false there
@@ -621,7 +621,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-surrogate.oro.txt -->
 ```
-build: docs/book/code/text/no-surrogate.oro.txt: line 4: \u{D83D} is a SURROGATE, which is not a scalar value — it exists only inside the UTF-16 encoding form, and a sequence containing one has no representation in UTF-8 at all (docs/spec/string-literals.md §1)
+oro: docs/book/code/text/no-surrogate.oro.txt: line 4: \u{D83D} is a SURROGATE, which is not a scalar value — it exists only inside the UTF-16 encoding form, and a sequence containing one has no representation in UTF-8 at all (docs/spec/string-literals.md §1)
 ```
 
 Why would a table of characters have 2048 numbers reserved for nothing? The message gives it
@@ -736,7 +736,7 @@ export fn count(s ∈ String) (Int) { len(s) }
 
 <!-- gen go docs/book/code/text/no-len.oro -->
 ```
-gen: count, line 1: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
+oro: count, line 1: len(…) is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
 ```
 
 Nor is "the character at position i", which has the same three answers:
@@ -748,7 +748,7 @@ export fn first(s ∈ String) (Int) { s[0] }
 
 <!-- gen go docs/book/code/text/no-index.oro -->
 ```
-gen: first, line 1: an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
+oro: first, line 1: an index is a table's, and a String is text, the free monoid over Unicode scalars, not a table: its length and its indexing are not in the language: utf8_encode gives its bytes (docs/spec/strings.md)
 ```
 
 Equality is another matter. Two strings are equal when they hold the same characters in the
@@ -1126,7 +1126,7 @@ export fn hidden() (String) { open_name("report\u{0}.txt") }
 
 <!-- gen go docs/book/code/text/no-cname.oro -->
 ```
-gen: text-hidden: open_name's `where` is false at a call: open_name requires nulfree("report\u{0}.txt"), which does not hold
+oro: text-hidden: open_name's `where` is false at a call: open_name requires nulfree("report\u{0}.txt"), which does not hold
 ```
 
 and a string nobody tested is not assumed good:
@@ -1140,7 +1140,7 @@ export fn unknown(s ∈ String) (String) { open_name(s) }
 
 <!-- gen go docs/book/code/text/no-unknown.oro -->
 ```
-gen: text-unknown: open_name requires nulfree(s), which does not follow here
+oro: text-unknown: open_name requires nulfree(s), which does not follow here
 ```
 
 There is a second homomorphism of the same kind, and you can already write it. **`s != ""`** says `s`
@@ -1167,7 +1167,7 @@ export fn blank() (String) { part("") }
 
 <!-- gen go docs/book/code/text/no-empty.oro -->
 ```
-gen: text-blank: part's `where` is false at a call: part requires "" != "", which does not hold
+oro: text-blank: part's `where` is false at a call: part requires "" != "", which does not hold
 ```
 
 A piece built from a non-empty one, or read from a table whose every entry is non-empty, is
@@ -1250,7 +1250,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-host.oro -->
 ```
-build: main, line 5: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is go.bytestring, but String is required here
+oro: main, line 5: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is go.bytestring, but String is required here
 ```
 
 `strings.Repeat` hands back whatever bytes it was given, repeated, so its result is typed as

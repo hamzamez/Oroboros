@@ -1,4 +1,4 @@
-package main
+package build
 
 import (
 	"fmt"
@@ -163,7 +163,7 @@ func genGo(t *testing.T, src string) (string, error) {
 		t.Fatal(err)
 	}
 	out := filepath.Join(dir, "p.go")
-	c := exec.Command("go", "run", "../gen", "-targets", "../../targets", "-path", "../../lib", path, "go", out)
+	c := exec.Command("go", "run", "-tags", "tree", "../oro", "gen", "-root=../..", "-target=go", "-o", out, path)
 	if b, err := c.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("%v: %s", err, b)
 	}

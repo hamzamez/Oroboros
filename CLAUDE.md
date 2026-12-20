@@ -123,7 +123,7 @@ proven programs of the corpus (`examples/logic/`).
 Set by that assessment. By dependence, a wrong answer first (none known):
 
 1. **Go's packages, the next program**, hamza's to name or the corpus's to show; `grep`, by `regexp`, is the last ([grep](gauntlet/results/grep-2026-12-20.md)).
-2. **The price of `peg`**: `pegjson`, 40% less processor time since [sctfail](gauntlet/results/sctfail-2026-12-20.md), is collection and the analyses, made again at each choice of representation; and a notation's fault as a value at the file's line and column ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md) item 3).
+2. **The price of `peg`**: `pegjson` compiles in 5.4 s, where it was 9.2, the one function still analysed four times ([lastfacts](gauntlet/results/lastfacts-2026-12-20.md)): less of it asks for one decision and one choice of representation ([rewrite-research](docs/rewrite-research.md) §3.6).
 3. **The loops still not proven to end**, each asked why ([bigends](gauntlet/results/bigends-2026-12-19.md)): most read a file to its end.
 4. **The digits of π's round**, whose regions freed before its last branch go to no later round ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)), if a profile says it pays.
 

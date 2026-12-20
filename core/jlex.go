@@ -336,7 +336,7 @@ func lexBlock(src string, i, line int) (token, int, error) {
 		t.text, t.first, t.indent = strings.Join(lines, "\n"), line+1, indent
 		return t, after, nil
 	}
-	t.text, t.indent = raw, col
+	t.text, t.indent = raw, ^col // its first line's alone, said by its complement
 	return t, after, nil
 }
 

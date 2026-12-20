@@ -1,7 +1,10 @@
 package eval
 
 import (
+	"fmt"
 	"math/big"
+	"strings"
+	"unicode/utf8"
 
 	"oroboros/core"
 	"oroboros/ir"
@@ -11,7 +14,9 @@ import (
 // computes it, it is the value; where it is code (a parse writes buffers, which staging keeps as storage), the code is staged in a
 // region of its own and the IR's interpreter runs that region whole, and its value, integers, Booleans and tables of them in the
 // value's shape, is the static value spliced where the block stands, so what reads it is staged knowing it. The region's statements
-// are dropped. A region the interpreter cannot run, or a value of another kind, is refused. PlantNotationLeftAsCode leaves the
+// are dropped. A FAULT IN THE TEXT IS A VALUE TOO: a notation that answers a sum with a success (`Result`, ADR 0040) gives its
+// success, and its failure refuses the program, `'err((at, why))` at the file's line and column of the text's byte `at`
+// (notationfault-2026-12-20). A region the interpreter cannot run, or a value of another kind, is refused. PlantNotationLeftAsCode leaves the
 // value as the region computes it, code (TestANotationIsComputedWhileCompiling).
 func (e *ev) notation(t Notation, en *env) Val {
 	if e.logic != nil {
@@ -28,14 +33,14 @@ func (e *ev) notation(t Notation, en *env) Val {
 		v = e.eval(t.X, en)
 		written = len(e.cur.Stmts)
 		if !e.cur.closed && !(static(v) && (written == 0 || PlantNotationEffectDropped)) {
-			r.Args = e.atoms(atoms(v))
+			r.Args = e.atoms(given(v))
 		}
 	})
 	e.forget(gone)
 	// A VALUE STAGING KNEW, WITH NOTHING WRITTEN DOWN, is the value; a region that holds a statement is run even so, since a
 	// statement may be an effect, which the run refuses and dropping it would have lost (shout's print)
 	if static(v) && (written == 0 || PlantNotationEffectDropped) {
-		return v
+		return e.answered(v, t, func(v Val) Val { return v }, func(Val) {})
 	}
 	outside := []*ir.Region{e.cur.Region}
 	for _, o := range e.outer {
@@ -62,7 +67,104 @@ func (e *ev) notation(t Notation, en *env) Val {
 		k++
 		return s
 	}
-	return e.staticOf(v, next, t.First)
+	return e.answered(v, t, func(v Val) Val { return e.staticOf(v, next, t.First) }, func(v Val) { k += len(given(v)) })
+}
+
+// given are v's atoms but the slots its constructor does not write, which the run has no value of.
+func given(v Val) []Val {
+	var out []Val
+	for _, a := range atoms(v) {
+		if _, none := a.(absent); !none {
+			out = append(out, a)
+		}
+	}
+	return out
+}
+
+// answered is a notation's value: what its text means where it answers a sum with a success, or a refusal at the place the failure
+// says; know makes a part of it static, and pass goes over one that is not read, a slot the constructor does not write.
+func (e *ev) answered(v Val, t Notation, know func(Val) Val, pass func(Val)) Val {
+	tp, ok := v.(tup)
+	if !ok || len(tp.vs) == 0 || PlantNotationFaultKept {
+		return know(v)
+	}
+	s := e.prog.Sums[e.tagOf(tp.vs[0])]
+	if s == nil || s.Success == "" {
+		return know(v)
+	}
+	n, ok := intOf(know(tp.vs[0]))
+	if !ok || !n.IsInt64() || n.Sign() < 0 || n.Int64() >= int64(len(s.Variants)) {
+		e.refuse("the notation at line %d answers a tag of %s that is none of its constructors", t.First, s.Name)
+	}
+	c := s.Variants[n.Int64()].Name
+	var what Val
+	for j, x := range tp.vs[1:] {
+		if j == s.SlotOf(c) {
+			what = know(x)
+		} else {
+			pass(x)
+		}
+	}
+	if c == s.Success {
+		if what == nil {
+			e.refuse("the notation at line %d answers %s, which holds no value", t.First, core.ShowName(c))
+		}
+		return what
+	}
+	parts := []Val{what}
+	if p, ok := what.(tup); ok {
+		parts = p.vs
+	}
+	place, why := "", ""
+	for _, p := range parts {
+		if at, ok := intOf(p); ok && place == "" && at.IsInt64() {
+			place = t.placeOf(at.Int64())
+		} else if l, ok := p.(lit); ok && l.t.Kind == core.KStr {
+			why += ": " + l.t.Str
+		}
+	}
+	if place != "" {
+		e.refuse("the notation's text is refused%s%s", place, why)
+	}
+	e.refuse("the notation at line %d refuses its text%s", t.First, why)
+	return nil
+}
+
+// placeOf says where byte at of the block's text is in the file, and what stands there to the line's end.
+func (t Notation) placeOf(at int64) string {
+	text, ok := t.text()
+	if !ok || at < 0 || at > int64(len(text)) {
+		return ""
+	}
+	before := text[:at]
+	start := strings.LastIndexByte(before, '\n') + 1
+	line, col := t.First+strings.Count(before, "\n"), utf8.RuneCountInString(before[start:])+1
+	if t.Indent >= 0 {
+		col += t.Indent
+	} else if start == 0 { // a block on one line: its first line alone begins past the opening
+		col += ^t.Indent
+	}
+	there, _, _ := strings.Cut(text[at:], "\n")
+	if there = strings.TrimSpace(there); there == "" {
+		return fmt.Sprintf(" at line %d, column %d, the line's end", line, col)
+	}
+	if r := []rune(there); len(r) > 24 {
+		there = string(r[:24]) + "…"
+	}
+	return fmt.Sprintf(" at line %d, column %d, `%s`", line, col, there)
+}
+
+// text is the block's, the application's last argument.
+func (t Notation) text() (string, bool) {
+	a, ok := t.X.(App)
+	if !ok || len(a.Args) == 0 {
+		return "", false
+	}
+	l, ok := a.Args[len(a.Args)-1].(Lit)
+	if !ok || l.T.Kind != core.KStr {
+		return "", false
+	}
+	return l.T.Str, true
 }
 
 // staticOf is v with each atom the run's value, as a static value of v's shape.
@@ -113,13 +215,18 @@ func (e *ev) staticOf(v Val, next func() ir.Static, line int) Val {
 	case mapv, mapLit:
 		e.refuse("the notation at line %d gives a map, which a notation's value is not yet (ADR 0251)", line)
 	}
-	if e.sortOf(v) == "string" {
-		e.refuse("the notation at line %d gives a string the run computed, which a notation's value is not yet (ADR 0251)", line)
+	if _, none := v.(absent); none {
+		return v
 	}
 	s := next()
 	switch s.Kind {
 	case "int":
+		if set := e.tagOf(v); set != "" { // a tag stays one of its set's
+			return e.tagIn(set, integerOf(s.Int))
+		}
 		return integerOf(s.Int)
+	case "text":
+		return lit{core.Str(s.Text)}
 	case "bool":
 		return lit{core.Bool(s.Bool)}
 	}
@@ -134,6 +241,9 @@ func integerOf(n *big.Int) Val {
 	}
 	return num{new(big.Int).Set(n)}
 }
+
+// PlantNotationFaultKept gives a notation's failure as its value, the program's to read (TestANotationsFaultIsAtItsPlace).
+var PlantNotationFaultKept bool
 
 // PlantNotationLeftAsCode leaves a notation's value as the code that computes it.
 var PlantNotationLeftAsCode bool

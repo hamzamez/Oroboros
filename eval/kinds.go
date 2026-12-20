@@ -180,6 +180,15 @@ func (e *ev) tagged(name string, v Val) Val {
 	if !ok || !isLit || l.t.Kind != core.KInt {
 		return v
 	}
+	return e.tagIn(set, l)
+}
+
+// tagIn is v as a tag of the set, v where it is no small integer.
+func (e *ev) tagIn(set string, v Val) Val {
+	l, isLit := v.(lit)
+	if !isLit || l.t.Kind != core.KInt {
+		return v
+	}
 	t := core.Int(l.t.Int)
 	if e.prog.tagOf == nil {
 		e.prog.tagOf = map[*core.Term]string{}

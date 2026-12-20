@@ -26,6 +26,8 @@
 // r's open as 2r and its close as 2r + 1, each with the position it is at. A semantics is an algebra folded over them by a loop with
 // a stack (tower-research §3.3); no tree is made unless the semantics makes one.
 
+use result
+
 // the machine's instructions: a sum, each tag's payload its own set (ADR 0247)
 set Ins = 'byte(0..255) ∪ 'set(0..4095) ∪ 'span(0..4095) ∪ 'any ∪ 'choice(-65536..65536) ∪ 'commit(-65536..65536) ∪
     'call(0..255) ∪ 'ret ∪ 'open(0..255) ∪ 'close(0..255) ∪ 'failtwice ∪ 'fail ∪ 'end
@@ -283,10 +285,24 @@ fn pg_put(gc linear, gk linear, code, cl, lo, hi, klo, khi, pos, kpos) {
 // the byte a text's escape stands for
 fn pg_escaped(c) { if c == 110 { 10 } else { if c == 116 { 9 } else { if c == 114 { 13 } else { c } } } }
 
+// the rule or token the bytes o..p - 1 name, of nn of them, or -1
+fn pg_named(src, nst, nln, nn, o, p) {
+    loop i = 0 {
+        i >= nn -> 0 - 1
+        nln[i] == p - o && pg_same(src, nst[i], o, p - o) -> i
+        else -> again(i + 1)
+    }
+}
+
+// a grammar, or the place in its text where it is none and why
 pub notation peg(w ∈ String) {
     src = utf8_encode(w)
     (ok, ne, ev, far) = parse_far(pg_grammar, src)
-    if ok == 0 { abandon("peg: the text is no grammar, " ++ place(src, far) ++ ": a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`") } else { () }
+    if ok == 0 { result.'err((far, "the text is no grammar: a definition is `rule NAME <- e`, `token NAME <- e` or `skip <- e`")) } else { pg_folded(src, ne, ev) }
+}
+
+// the grammar of a text that parsed, its events folded
+fn pg_folded(src, ne, ev) {
     // the names of the rules and tokens, in order: rule 2 + i is the i-th
     var nst := array { 0 : _ ∈ 0..255 }
     var nln := array { 0 : _ ∈ 0..255 }
@@ -296,6 +312,14 @@ pub notation peg(w ∈ String) {
         ev[2 * k] == 23 -> { nst[n] := o; nln[n] := ev[2 * k + 1] - o; again(k + 1, o, n + 1) }
         else -> again(k + 1, o, n)
     }
+    // the place of the first name that nothing defines, or -1
+    lost = loop k = 0, o = 0 {
+        k >= ne -> 0 - 1
+        ev[2 * k] == 12 -> again(k + 1, ev[2 * k + 1])
+        ev[2 * k] == 13 && pg_named(src, nst, nln, nn, o, ev[2 * k + 1]) < 0 -> o
+        else -> again(k + 1, o)
+    }
+    if lost >= 0 { result.'err((lost, "a name no `rule` or `token` defines")) } else { if nn == 0 { result.'err((0, "no `rule` or `token`")) } else {
     var code := array { 'fail : _ ∈ 0..pg_codecap - 1 }
     var cl := array { 0 : _ ∈ 0..pg_codecap * 4 - 1 }
     var fs := array { 0 : _ ∈ 0..pg_fragcap - 1 }
@@ -324,13 +348,7 @@ pub notation peg(w ∈ String) {
                     (ct2, kt2) = case {
                         r == 9 -> { code[ct] := 'any; (ct + 1, kt) }
                         r == 6 -> {
-                            i = loop i = 0 {
-                                i >= nn -> 0 - 1
-                                nln[i] == p - o && pg_same(src, nst[i], o, p - o) -> i
-                                else -> again(i + 1)
-                            }
-                            if i < 0 { abandon("peg: a name no `rule` or `token` defines, " ++ place(src, o)) } else { () }
-                            code[ct] := 'call(i + 2)
+                            code[ct] := 'call(pg_named(src, nst, nln, nn, o, p) + 2)
                             (ct + 1, kt)
                         }
                         r == 7 -> {
@@ -453,7 +471,6 @@ pub notation peg(w ∈ String) {
             }
         }
     }
-    if nn == 0 { abandon("peg: no `rule` or `token`") } else { () }
     // THE GRAMMAR, as add would make it, written in its tables: the call of rule 0, the end and a fail; rule 0, the first rule and
     // then the spaces; rule 1, skip; then each rule and token, each followed by its return, its classes after those before it
     var gc := array { 'fail : _ ∈ 0..pg_codecap - 1 }
@@ -479,5 +496,6 @@ pub notation peg(w ∈ String) {
         }
         else -> again(i + 1, pos, kpos, r)
     }
-    (array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..kn - 1 }, array { gs[q] : q ∈ 0..255 }, rn)
+    result.'ok((array { gc[q] : q ∈ 0..pn - 1 }, array { gk[q] : q ∈ 0..kn - 1 }, array { gs[q] : q ∈ 0..255 }, rn))
+    } }
 }

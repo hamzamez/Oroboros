@@ -33,7 +33,9 @@ declared by a module.
    specialized to the grammar (Futamura's first projection). The region's statements are dropped; what the memory model asks of
    them was asked as they were staged. A region the interpreter cannot run (a host call, past its budget) or whose value is of
    another kind is refused, saying which. A notation reports a fault in its text as a value, `'err(at)` of a `Result` (ADR 0040),
-   and the program is refused at the block's line and column plus `at`.
+   and the program is refused at the block's line and column plus `at`. (Built 2026-12-20,
+   [notationfault](../../gauntlet/results/notationfault-2026-12-20.md): the failure of any sum with a marked success, its payload the
+   place, a byte of the text, the words, or both.)
 4. **The text.** The block's characters as written. Where `{` (or the fence) ends its line and `}` begins one, that first and last
    line break and the lines' common indentation are removed (Java's text blocks, JEP 378; Swift's). A notation that wants J's
    tokens calls the library's `lex(w)`, J's own lexer with positions, so Shen's list is one function away and the text is never

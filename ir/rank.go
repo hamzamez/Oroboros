@@ -90,7 +90,7 @@ func (q *query) laws(f string) (laws []*stated) {
 		}
 		for _, c := range propConjuncts(ft.p.p) {
 			if lawOf(c, f) {
-				laws = append(laws, &stated{p: c, args: ft.p.args, at: body.Past(ft.at)})
+				laws = append(laws, &stated{p: c, args: ft.p.args, at: body.Past(ft.at), state: ft.p.state})
 			}
 		}
 	}
@@ -137,7 +137,9 @@ func (q *query) rank(f string) *rankInfo {
 	}
 	by := x.query(nil, true)
 	for _, l := range laws {
+		done := x.reading(l.state)
 		f := x.formula(l.p, false, l.args, nil)
+		done()
 		by.suppose(f)
 		if !PlantLawsAnywhere {
 			r.by = append(r.by, known.Said(l.at, f))

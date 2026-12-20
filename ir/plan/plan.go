@@ -1054,7 +1054,7 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		}
 		if s.Op == ir.OIndex || s.Op == ir.OCall {
 			for _, a := range s.Args {
-				if isBuf(a) {
+				if isBuf(a) || s.Op == ir.OCall && p.object(a) {
 					return true
 				}
 			}
@@ -1093,27 +1093,9 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 		if r.T == ir.TBranch {
 			useAt[p.Res(r.Cond)] = len(r.Stmts)
 		}
-		effect := func(s *ir.Stmt) bool {
-			switch s.Op {
-			case ir.OSet, ir.OInsert, ir.OLoop, ir.OTabulate, ir.OCellSet, ir.ONew, ir.ONewMap:
-				return true
-			case ir.OCall:
-				return p.CallEffect(s)
-			case ir.OIf:
-				return !p.PureRegion(s.Sub[0]) || !p.PureRegion(s.Sub[1])
-			}
-			return false
-		}
 		// quiet: no statement strictly between i and j has an effect, so no
 		// store can come between a read defined at i and its use at j.
-		quiet := func(i, j int) bool {
-			for k := i + 1; k < j && k < len(r.Stmts); k++ {
-				if effect(&r.Stmts[k]) {
-					return false
-				}
-			}
-			return true
-		}
+		quiet := func(i, j int) bool { return p.Still(r, i, j) }
 		site := map[ir.V]int{}
 		siteOf := func(v ir.V) int {
 			u := useAt[v]
@@ -1179,9 +1161,48 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 	return out
 }
 
+// object says v is of a host's object, or a table of them, whose memory a call may write though its name is the same value. A CALL DECLARED PURE IS A FUNCTION OF WHAT IT IS GIVEN, and an object is given as it is then: suffixarray's
+// Lookup of an index, or Sprint of a buffer, written after the call that fills it, answered the new one (printermoves-2026-12-20). Which calls write which objects nothing says, so none is crossed. PlantObjectReadMoves.
+func (p *Plan) object(v ir.V) bool {
+	if PlantObjectReadMoves {
+		return false
+	}
+	t := p.F.Types[p.Res(v)]
+	for strings.HasPrefix(t, "array ") {
+		t = t[len("array "):]
+	}
+	return t == "any" || p.Tg.HasMemory(t) && !strings.HasPrefix(t, "map ") && !strings.HasPrefix(t, "buffer ") // JavaScript's Set is an Any
+}
+
+// PlantObjectReadMoves moves a pure call of a host's object past the calls that write it (TestAReadOfAnObjectStaysBeforeItsChange).
+var PlantObjectReadMoves bool
+
 // PlantWindowReadMoves moves a read of a host's window as a table's of the program, past the call that writes it
 // (TestAWindowsReadStaysBeforeItsEnd).
 var PlantWindowReadMoves bool
+
+// Still says no statement of r strictly between the i-th and the j-th has an effect, so what the i-th reads is there to read at the j-th.
+func (p *Plan) Still(r *ir.Region, i, j int) bool {
+	for k := i + 1; k < j && k < len(r.Stmts); k++ {
+		if p.effect(&r.Stmts[k]) {
+			return false
+		}
+	}
+	return true
+}
+
+// effect is whether a statement writes what another may read, or is a loop.
+func (p *Plan) effect(s *ir.Stmt) bool {
+	switch s.Op {
+	case ir.OSet, ir.OInsert, ir.OLoop, ir.OTabulate, ir.OCellSet, ir.ONew, ir.ONewMap:
+		return true
+	case ir.OCall:
+		return p.CallEffect(s)
+	case ir.OIf:
+		return !p.PureRegion(s.Sub[0]) || !p.PureRegion(s.Sub[1])
+	}
+	return false
+}
 
 // windows are the values that may be a part of the host's memory (ADR 0191 item 2): what a call that is not pure answers where its
 // declaration does not claim it new, and what a value flows to from there. W18 (ir/window.go) has asked that each read of one come

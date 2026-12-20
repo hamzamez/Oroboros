@@ -122,11 +122,10 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **What a printer may move, against what each check asked**: for each freedom of the four printers, the fact that licenses it and the IR's checks whose order it assumes (W11, W12, W14, W18), a planted fault each, or the freedom taken away.
-2. **Witnesses at inputs the compiler cannot know**: the planted faults whose program is constant moved to a hidden input, as ADR 0254 did for the differential.
-3. **Go's packages, two programs**: a JSON reader by path over `encoding/json`'s tokens, and a log summed by the hour by `time` and `text/tabwriter`; hamza may name others.
-4. **One decision of a function and one choice of representation** ([rewrite-research](docs/rewrite-research.md) §3.6, §3.7): research first, its design put to hamza.
-5. **What a call leaves as it was, of a host object** (ADR 0191), and **the digits of π's round**: each if a measurement says it pays.
+1. **Witnesses at inputs the compiler cannot know**: the planted faults whose program is constant moved to a hidden input, as ADR 0254 did for the differential.
+2. **Go's packages, two programs**: a JSON reader by path over `encoding/json`'s tokens, and a log summed by the hour by `time` and `text/tabwriter`; hamza may name others.
+3. **One decision of a function and one choice of representation** ([rewrite-research](docs/rewrite-research.md) §3.6, §3.7): research first, its design put to hamza.
+4. **What a call leaves as it was, of a host object** (ADR 0191), and **the digits of π's round**: each if a measurement says it pays.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
 

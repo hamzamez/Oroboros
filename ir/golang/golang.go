@@ -27,6 +27,7 @@ import (
 	"math"
 	"math/big"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -41,7 +42,6 @@ import (
 func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	p := &printer{tg: tg, f: f, imps: map[string]bool{}, tyImps: map[string]string{}, rename: map[ir.V]string{}}
 	p.pl = plan.New(tg, f)
-	p.words = variadicWords(tg, f, p.pl)
 	p.dbl = ir.Doubles(f)
 	p.highs = p.pl.DoubleHighs(p.dbl)
 	p.lows = p.pl.DoubleLows(p.dbl, p.highs)
@@ -55,6 +55,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	})
 	p.folded = p.fold()
 	p.inline, p.pending = p.readOnce(), map[ir.V]string{}
+	p.words = variadicWords(tg, f, p.pl, p.inline)
 	// THE DOUBLE WORD IS ITS THEORY'S KERNEL HERE (double.go): anything else of E is ir.ExpandDouble's, never printed
 	if err := p.kernel(); err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, err)
@@ -151,13 +152,19 @@ type printer struct {
 // slice from its arguments, so `f(a, b)` and `f([]T{a, b}...)` pass one value,
 // and such a table is printed as Go's own call, at the call: the literal is
 // pure and its elements are defined before it, so moving it to its one reader
-// moves no effect.
-func variadicWords(tg *emit.Target, f *ir.Func, pl *plan.Plan) map[ir.V]*ir.Stmt {
-	lits := map[ir.V]*ir.Stmt{}
+// moves no effect. But an element written in the literal (inline) moves with it,
+// so then the two stand in one region with no effect between (printermoves-2026-12-20).
+func variadicWords(tg *emit.Target, f *ir.Func, pl *plan.Plan, inline map[ir.V]bool) map[ir.V]*ir.Stmt {
+	type lit struct {
+		s *ir.Stmt
+		r *ir.Region
+		i int
+	}
+	lits := map[ir.V]lit{}
 	f.Walk(func(r *ir.Region) {
 		for i := range r.Stmts {
 			if s := &r.Stmts[i]; s.Op == ir.OArray {
-				lits[s.Res[0]] = s
+				lits[s.Res[0]] = lit{s, r, i}
 			}
 		}
 	})
@@ -169,8 +176,8 @@ func variadicWords(tg *emit.Target, f *ir.Func, pl *plan.Plan) map[ir.V]*ir.Stmt
 				continue
 			}
 			w := s.Args[len(s.Args)-1]
-			if lit := lits[w]; lit != nil && pl.Uses[pl.Res(w)] == 1 {
-				out[w] = lit
+			if l := lits[w]; l.s != nil && pl.Uses[pl.Res(w)] == 1 && (l.r == r && pl.Still(r, l.i, i) || !slices.ContainsFunc(l.s.Args, func(a ir.V) bool { return inline[pl.Res(a)] })) {
+				out[w] = l.s
 			}
 		}
 	})

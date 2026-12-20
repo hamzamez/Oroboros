@@ -111,8 +111,10 @@ func (q *query) contents() bool {
 			}
 			q.read[k] = true
 			e := extend(s.env, s.x, i)
+			done := x.reading(s.state)
 			dom := x.formula(s.dom, true, s.args, e)
 			body := x.formula(s.body, s.neg, s.args, e)
+			done()
 			q.add(known.Always(presburger.Or(presburger.Not(presburger.Prop(s.proxy)), dom, body))) // where ∀ is so, an instance is; the name of ∀ is known at its own place
 		}
 	}

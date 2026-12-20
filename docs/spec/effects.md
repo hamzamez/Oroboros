@@ -121,8 +121,9 @@ export fn swap(n ∈ 0..9) (Int) {
 ```
 
 is a swap, and moving `x = b[0]` to where x is used would make it a copy, as it did once on every target. So is what a pure host's operation reads of
-a live buffer ([ADR 0069](../decisions/0069-an-observer-at-a-host-parameter.md)), a map's length and its entries, and a window a host's call gave
-until the call that ends it ([ADR 0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)).
+a live buffer ([ADR 0069](../decisions/0069-an-observer-at-a-host-parameter.md)), a map's length and its entries, a window a host's call gave
+until the call that ends it ([ADR 0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md)), and a host's object: `S.has(s, n)` is pure, and is of
+the set as it is there, before an `S.add(s, n)` and not after it ([ADR 0256](../decisions/0256-a-pure-call-of-an-object-is-of-the-object-as-it-is.md)).
 
 ## 7d. Work stays where it was written
 

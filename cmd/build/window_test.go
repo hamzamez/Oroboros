@@ -241,3 +241,52 @@ export fn main() {
 		}
 	}
 }
+
+// A READ OF AN OBJECT STAYS BEFORE ITS CHANGE (ir/plan, object): a host's call declared pure is a function of what it is given, and an object is given as it is then. Each reads an object into an expression used once, after the object has
+// changed: a text index read in anew, a buffer formatted and written to, a buffer counted through two pure calls. The fault moves them.
+func TestAReadOfAnObjectStaysBeforeItsChange(t *testing.T) {
+	const use = `use go/bytes
+use go/bytes/Buffer
+use go/index/suffixarray as sa
+use go/index/suffixarray/Index
+use go/os
+use go/path/filepath
+use go/strings
+use go/fmt
+fn f(s ∈ String) (Int) {
+`
+	for _, c := range []struct{ name, body, want, moved string }{
+		{"an index read in anew", `    x = sa.New(utf8_encode("banana"))
+    sink = bytes.NewBufferString("")
+    ignore(Index.Write(sa.New(utf8_encode("cccc")), sink))
+    r = Index.Lookup(x, utf8_encode("an"), -1)
+    ignore(Index.Read(x, sink))
+    len(r)
+`, "2", "0"},
+		{"a buffer formatted", `    k = bytes.NewBufferString(s)
+    ys = array { fmt.Sprint(k), "y" }
+    ignore(Buffer.WriteString(k, "more"))
+    ignore(fmt.Println(filepath.ToSlash(filepath.Join(ys...))))
+    0
+`, "bed/y 0", "bedmore/y 0"},
+		{"a buffer counted", `    k = bytes.NewBufferString(s)
+    n = strings.Count(fmt.Sprint(k), "e")
+    ignore(Buffer.WriteString(k, "eee"))
+    n + 1
+`, "2", "5"},
+	} {
+		src := use + c.body + "}\nexport fn main() { loop i = 0 { i >= len(os.Args()) -> (); else -> { fmt.Println(f(strings.Repeat(\"bed\", i + 1))); again(i + 1) } } }\n" // a text of a loop's variable: one of constants is bound whatever the rule says
+		if out, err := runOn(t, src, "go"); err != nil || strings.Join(strings.Fields(out), " ") != c.want {
+			t.Errorf("%s: %q, %v; want %q", c.name, out, err, c.want)
+		}
+		if !planted.Due(t) {
+			continue
+		}
+		plan.PlantObjectReadMoves = true
+		out, err := runOn(t, src, "go")
+		plan.PlantObjectReadMoves = false
+		if err != nil || strings.Join(strings.Fields(out), " ") != c.moved {
+			t.Errorf("%s, with the read moved: %q, %v; want %q, the changed object's", c.name, out, err, c.moved)
+		}
+	}
+}

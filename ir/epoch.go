@@ -1,0 +1,128 @@
+package ir
+
+import (
+	"fmt"
+	"strings"
+)
+
+// AN OBJECT IS NAMED WITH ITS STATE (objectstate-2026-12-20).
+//
+// A host's call declared pure is a function of what it is given, and the logic has it as a symbol, equal at equal arguments. Of a number or a text an argument's name is its value. Of a host's object it is the object's identity, which a call that
+// is not pure leaves as it is while it changes what the object holds: `Set.has(s, n)` before `Set.add(s, n)` and after it were one proposition, `assert before == after` was proven, and a test of it would have been taken out of the program.
+//
+// So where the logic reads an object it names it as it is there: its value and its EPOCH, the last statement before the point that may have changed an object. Which calls change which objects nothing says, so each one that is not pure begins an
+// epoch for all. Two points of one epoch have no such call between them on any path: a statement with one inside it, a conditional or a loop, is one whole, and each round of a loop with one inside begins its own.
+//
+// WHAT NEVER CHANGES IS SAID BY A `spec` (ADR 0200), a function of the object's identity: gif's frames, a cipher mode's block size. It is given the name alone.
+
+// epoch is the epoch of the point before the i-th statement of r.
+func (x *prover) epoch(r *Region, i int) string {
+	for r != nil {
+		for k := min(i, len(r.Stmts)) - 1; k >= 0; k-- {
+			if s := &r.Stmts[k]; x.changes(s) {
+				return x.epochOf(s, "")
+			}
+		}
+		g, ok := x.up[r]
+		if !ok {
+			break
+		}
+		if g.s != nil && g.s.Op != OIf && x.changes(g.s) { // a round of it: what an earlier one changed is changed here
+			return x.epochOf(g.s, "in")
+		}
+		r, i = g.in, g.at
+	}
+	return "0"
+}
+
+func (x *prover) epochOf(s *Stmt, in string) string {
+	if x.epochs == nil {
+		x.epochs = map[*Stmt]int{}
+	}
+	n, ok := x.epochs[s]
+	if !ok {
+		n = len(x.epochs) + 1
+		x.epochs[s] = n
+	}
+	return fmt.Sprintf("%s%d", in, n)
+}
+
+// changes is whether a statement may change what an object holds: a call that is not pure in it, or a pure one given a λ that makes one.
+func (x *prover) changes(s *Stmt) bool {
+	if c, ok := x.changing[s]; ok {
+		return c
+	}
+	if x.changing == nil {
+		x.changing = map[*Stmt]bool{}
+	}
+	c := false
+	if s.Op == OCall {
+		p, ok := x.tg.Prims.Get(s.Name)
+		c = !ok || !p.Pure
+		for _, a := range s.Args {
+			if d := x.def[a]; d != nil && d.Op == OFn {
+				c = c || x.changes(d)
+			}
+		}
+	}
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		if r == nil || c {
+			return
+		}
+		for i := range r.Stmts {
+			c = c || x.changes(&r.Stmts[i])
+		}
+		if r.T == TBranch {
+			walk(r.Then)
+			walk(r.Else)
+		}
+	}
+	for _, r := range s.Sub {
+		walk(r)
+	}
+	x.changing[s] = c
+	return c
+}
+
+// at reads with the epoch of a point, and gives back the function that ends it.
+func (x *prover) reading(state string) func() {
+	was := x.now
+	x.now = state
+	return func() { x.now = was }
+}
+
+// readAs is reading at the statement that makes v.
+func (x *prover) readAs(v V) func() {
+	if PlantObjectsTimeless {
+		return func() {}
+	}
+	return x.reading(x.epoch(x.home[v], x.pos[v]))
+}
+
+// object is whether v is of a host's object, or a table of them.
+func (x *prover) object(v V) bool {
+	if x.tg == nil || PlantObjectsTimeless {
+		return false
+	}
+	t := x.f.Types[v]
+	for strings.HasPrefix(t, "array ") {
+		t = t[len("array "):]
+	}
+	return t == "any" || x.tg.HasMemory(t) && !strings.HasPrefix(t, "map ") && !strings.HasPrefix(t, "buffer ")
+}
+
+// asItIs is an object's name with the epoch it is read at; read at no known point, it is like no other.
+func (x *prover) asItIs(name string) string {
+	if x.timeless {
+		return name
+	}
+	if x.now == "" {
+		x.fresh++
+		return fmt.Sprintf("%s@?%d", name, x.fresh)
+	}
+	return name + "@" + x.now
+}
+
+// PlantObjectsTimeless names an object by its identity alone, as before (TestAnObjectIsNamedWithItsState).
+var PlantObjectsTimeless bool

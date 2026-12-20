@@ -5364,7 +5364,7 @@ entry:
   %.e2770 = getelementptr inbounds i8, ptr %.d2769, i64 %v3286
   %.b2771 = load i8, ptr %.e2770
   %v3392 = zext i8 %.b2771 to i64
-  %v3394 = icmp samesign slt i64 %v3392, 244
+  %v3394 = icmp slt i64 %v3392, 244
   br i1 %v3394, label %.then2773, label %.else2774
 .then2773:
   %v3397 = add nuw nsw i64 %v3286, 1

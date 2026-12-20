@@ -38,7 +38,7 @@ Questions and ideas: [Discussions](https://github.com/hamzamez/Oroboros/discussi
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 1,915 blocks across 27 chapters, is compiled and run by the check, and a chapter
+example in it, 1,921 blocks across 27 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |

@@ -11189,3 +11189,31 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 
 - emitted text changed — `gauntlet/differential/cases/asked.oro browser`
 - compiler output changed — `gauntlet/differential/cases/asked.oro browser`
+
+## 2026-12-20 — on 81103dee, with uncommitted changes
+
+**Reason:** one operation of the same values is one value, and a widening stops last at the guards: sharper facts, names of shared functions on windows, json/peg's loops in int on the JVM; ADR 0258
+
+1232 runs: 869 emitted, 363 refused; 6884 of 6886 integer operations bounded, 1560 of 1592 loops proven. compiler pass, differential pass, tooling pass.
+
+19 change(s):
+
+- emitted text changed — `examples/codec/base64law.oro windows`
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/json/peg.oro java`
+- emitted text changed — `examples/json/peg.oro windows`
+- emitted text changed — `examples/json/tree.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/find-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `examples/trp/dialogbytes.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`
+- emitted text changed — `gauntlet/differential/cases/utf8-widths.oro windows`

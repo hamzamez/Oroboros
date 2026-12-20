@@ -412,7 +412,7 @@ entry:
   ret i64 %v64
 }
 
-define internal i64 @"check~7366e98237"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 88, 4089) %v1, i64 range(i64 0, 4294967296) %v2) #0 {
+define internal i64 @"check~d20c904558"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 88, 4089) %v1, i64 range(i64 0, 4294967296) %v2) #0 {
 entry:
   %.s27 = alloca i1
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
@@ -434,10 +434,10 @@ entry:
   br label %.join10
 .else9:
   %v19 = call i64 @"checksum~b3563c0adb"(ptr %v8, i64 %v1)
-  %v21 = call ptr @"hex~9ceb99e05a"(i64 %v2, i64 8)
+  %v21 = call ptr @"hex~a8a4369c46"(i64 %v2, i64 8)
   %v23 = call ptr @"lang.cat~dd70a820a3"(ptr %v21)
   %v25 = call ptr @"lang.cat~a62bb385cf"(ptr %v23)
-  %v27 = call ptr @"hex~9ceb99e05a"(i64 %v19, i64 8)
+  %v27 = call ptr @"hex~a8a4369c46"(i64 %v19, i64 8)
   %v28 = call ptr @"lang.cat~f580931b7e"(ptr %v25, ptr %v27)
   %v29 = getelementptr i8, ptr %v28, i64 0
   %v30 = load i64, ptr %v29
@@ -502,7 +502,7 @@ entry:
 
 define i64 @gen_main() #0 {
 entry:
-  %v0 = call ptr @"os/host.Args~ea545cf7b6"()
+  %v0 = call ptr @"os/host.Args~4c98898a87"()
   %v1 = load i64, ptr %v0
   %v3 = icmp samesign slt i64 %v1, 2
   br i1 %v3, label %.then3, label %.else4
@@ -531,7 +531,7 @@ entry:
   %v29 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   br label %.join17
 .else16:
-  %v31 = call i64 @"report~b44d005b8f"(i64 %v18, ptr %v19, ptr %v0)
+  %v31 = call i64 @"report~79001bc418"(i64 %v18, ptr %v19, ptr %v0)
   br label %.join17
 .join17:
   %v32 = getelementptr i8, ptr %v19, i64 0
@@ -631,7 +631,7 @@ entry:
   ret ptr %v6
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"hex~9ceb99e05a"(i64 range(i64 0, 4294967296) %v0, i64 range(i64 4, 17) %v1) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"hex~a8a4369c46"(i64 range(i64 0, 4294967296) %v0, i64 range(i64 4, 17) %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -4115,7 +4115,7 @@ entry:
   ret ptr %v9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~37c06ee335"(i64 range(i64 0, 256) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"lang.encode~34953432ff"(i64 range(i64 0, 256) %v0) #0 {
 entry:
   %.s7 = alloca i1
   %.s17 = alloca ptr
@@ -5761,7 +5761,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i1 @"lang.v_accepts~8f2476e9f9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal i1 @"lang.v_accepts~942ae3f4fd"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -5962,7 +5962,7 @@ entry:
   ret i1 %v5
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"name~8ad679d23f"(i64 range(i64 32, 8105) %v0, i64 range(i64 24, 8097) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"name~d39dff0db1"(i64 range(i64 32, 8105) %v0, i64 range(i64 24, 8097) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -6012,7 +6012,7 @@ entry:
   %.e28 = getelementptr inbounds i8, ptr %.d27, i64 %v35
   %.b29 = load i8, ptr %.e28
   %v36 = zext i8 %.b29 to i64
-  %v37 = call ptr @"lang.encode~37c06ee335"(i64 %v36)
+  %v37 = call ptr @"lang.encode~34953432ff"(i64 %v36)
   %v38 = call ptr @"lang.cat~f580931b7e"(ptr %v9, ptr %v37)
   store i64 %v32, ptr %.s4
   store ptr %v38, ptr %.s5
@@ -6077,7 +6077,7 @@ entry:
   ret i64 %v10
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.Args~ea545cf7b6"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.Args~4c98898a87"() #0 {
 entry:
   %.s6 = alloca i64
   %.s11 = alloca i64
@@ -6128,7 +6128,7 @@ entry:
   %v30 = call i64 @"os/host.arg_lo~57e99cd55d"(i64 %v29, ptr %v25)
   %v31 = call i64 @"os/host.arg_hi~b517c4d3fb"(i64 %v29, ptr %v25)
   %v32 = call ptr @"os/host.slice~dd5ad47e2b"(i64 %v31, i64 %v30, ptr %v24)
-  %v33 = call ptr @"os/host.text_of~e1e7ec7429"(ptr %v32)
+  %v33 = call ptr @"os/host.text_of~e30e10f00a"(ptr %v32)
   %.d30 = getelementptr inbounds i8, ptr %v27, i64 8
   %.e31 = getelementptr inbounds ptr, ptr %.d30, i64 %v29
   store ptr %v33, ptr %.e31
@@ -7322,7 +7322,7 @@ entry:
   ret { i64, i64, ptr } %.r57
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.repair~bd5b3781cf"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.repair~1bc30e5d93"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.cell11 = alloca i32
   %.cell18 = alloca i32
@@ -7894,7 +7894,7 @@ entry:
   ret ptr %v19
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"os/host.text_of~e1e7ec7429"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"os/host.text_of~e30e10f00a"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s11 = alloca i64
   %.s21 = alloca ptr
@@ -7902,10 +7902,10 @@ entry:
   %.s43 = alloca ptr
   %.cell50 = alloca i32
   %.cell57 = alloca i32
-  %v1 = call i1 @"lang.v_accepts~8f2476e9f9"(ptr %v0)
+  %v1 = call i1 @"lang.v_accepts~942ae3f4fd"(ptr %v0)
   br i1 %v1, label %.then2, label %.else3
 .then2:
-  %v3 = call i1 @"lang.v_accepts~8f2476e9f9"(ptr %v0)
+  %v3 = call i1 @"lang.v_accepts~942ae3f4fd"(ptr %v0)
   %v4 = load i64, ptr %v0
   %v6 = call ptr @"lang.allocate_raw~be0554d3f8"(i64 %v4)
   store i64 %v4, ptr %v6
@@ -7934,11 +7934,11 @@ entry:
   store ptr %v10, ptr %.s21
   br label %.join4
 .else3:
-  %v11 = call ptr @"os/host.repair~bd5b3781cf"(ptr %v0)
-  %v12 = call i1 @"lang.v_accepts~8f2476e9f9"(ptr %v11)
+  %v11 = call ptr @"os/host.repair~1bc30e5d93"(ptr %v0)
+  %v12 = call i1 @"lang.v_accepts~942ae3f4fd"(ptr %v11)
   br i1 %v12, label %.then24, label %.else25
 .then24:
-  %v14 = call i1 @"lang.v_accepts~8f2476e9f9"(ptr %v11)
+  %v14 = call i1 @"lang.v_accepts~942ae3f4fd"(ptr %v11)
   %v15 = load i64, ptr %v11
   %v17 = call ptr @"lang.allocate_raw~1e35ed7292"(i64 %v15)
   store i64 %v15, ptr %v17
@@ -8183,7 +8183,7 @@ entry:
   ret i64 %v3
 }
 
-define internal i64 @"report~b44d005b8f"(i64 range(i64 0, 4097) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal i64 @"report~79001bc418"(i64 range(i64 0, 4097) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s6 = alloca i1
   %.s12 = alloca i1
@@ -8260,13 +8260,13 @@ entry:
   %v62 = add nuw nsw i64 %v61, %v59
   %v64 = add nuw nsw i64 %v26, 4
   %v65 = call i64 @"bytes.d_le~4376259e48"(i64 %v64, ptr %v1)
-  %v67 = call ptr @"hex~9ceb99e05a"(i64 %v65, i64 4)
+  %v67 = call ptr @"hex~a8a4369c46"(i64 %v65, i64 4)
   %v69 = call ptr @"lang.cat~6c3cd93ad9"(ptr %v67)
   %v70 = getelementptr i8, ptr %v69, i64 0
   %v71 = load i64, ptr %v70
   %v72 = call i64 @"win/print.write~4ce98bf281"(ptr %v70, ptr %v69)
   %v74 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
-  %v76 = call ptr @"hex~9ceb99e05a"(i64 %v56, i64 4)
+  %v76 = call ptr @"hex~a8a4369c46"(i64 %v56, i64 4)
   %v78 = call ptr @"lang.cat~71448e8bd0"(ptr %v76)
   %v79 = getelementptr i8, ptr %v78, i64 0
   %v80 = load i64, ptr %v79
@@ -8274,7 +8274,7 @@ entry:
   %v83 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   %v85 = add nuw nsw i64 %v26, 8
   %v86 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v85, ptr %v1)
-  %v88 = call ptr @"hex~9ceb99e05a"(i64 %v86, i64 8)
+  %v88 = call ptr @"hex~a8a4369c46"(i64 %v86, i64 8)
   %v90 = call ptr @"lang.cat~e94b958e2a"(ptr %v88)
   %v91 = getelementptr i8, ptr %v90, i64 0
   %v92 = load i64, ptr %v91
@@ -8282,7 +8282,7 @@ entry:
   %v95 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   %v97 = add nuw nsw i64 %v26, 22
   %v98 = call i64 @"bytes.d_le~4376259e48"(i64 %v97, ptr %v1)
-  %v100 = call ptr @"hex~9ceb99e05a"(i64 %v98, i64 4)
+  %v100 = call ptr @"hex~a8a4369c46"(i64 %v98, i64 4)
   %v102 = call ptr @"lang.cat~4706037db6"(ptr %v100)
   %v103 = getelementptr i8, ptr %v102, i64 0
   %v104 = load i64, ptr %v103
@@ -8311,7 +8311,7 @@ entry:
   br label %.join82
 .else81:
   %v127 = call i64 @"bytes.d_le~4376259e48"(i64 %v61, ptr %v1)
-  %v129 = call ptr @"hex~9ceb99e05a"(i64 %v127, i64 4)
+  %v129 = call ptr @"hex~a8a4369c46"(i64 %v127, i64 4)
   %v131 = call ptr @"lang.cat~9d2e423fb5"(ptr %v129)
   %v132 = getelementptr i8, ptr %v131, i64 0
   %v133 = load i64, ptr %v132
@@ -8319,7 +8319,7 @@ entry:
   %v136 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   %v138 = add nuw nsw i64 %v61, 16
   %v139 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v138, ptr %v1)
-  %v141 = call ptr @"hex~9ceb99e05a"(i64 %v139, i64 8)
+  %v141 = call ptr @"hex~a8a4369c46"(i64 %v139, i64 8)
   %v143 = call ptr @"lang.cat~d17a5967ca"(ptr %v141)
   %v144 = getelementptr i8, ptr %v143, i64 0
   %v145 = load i64, ptr %v144
@@ -8340,7 +8340,7 @@ entry:
 .else101:
   %v166 = add nuw nsw i64 %v61, 28
   %v167 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v166, ptr %v1)
-  %v169 = call ptr @"hex~9ceb99e05a"(i64 %v167, i64 16)
+  %v169 = call ptr @"hex~a8a4369c46"(i64 %v167, i64 16)
   %v171 = call ptr @"lang.cat~0eae43c57f"(ptr %v169)
   %v172 = getelementptr i8, ptr %v171, i64 0
   %v173 = load i64, ptr %v172
@@ -8348,11 +8348,11 @@ entry:
   %v176 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   br label %.join102
 .join102:
-  %v177 = call i64 @"sections~c61633d5ea"(i64 %v56, i64 %v62, ptr %v1)
+  %v177 = call i64 @"sections~de2ec7377c"(i64 %v56, i64 %v62, ptr %v1)
   %v179 = add nuw nsw i64 %v61, 64
   %v181 = add nuw nsw i64 %v61, 64
   %v182 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v181, ptr %v1)
-  %v183 = call i64 @"check~7366e98237"(ptr %v2, i64 %v179, i64 %v182)
+  %v183 = call i64 @"check~d20c904558"(ptr %v2, i64 %v179, i64 %v182)
   br label %.join82
 .join82:
   br label %.join35
@@ -8411,7 +8411,7 @@ entry:
   ret { i64, ptr } %.r22
 }
 
-define internal i64 @"sections~c61633d5ea"(i64 range(i64 0, 65536) %v0, i64 range(i64 24, 69632) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal i64 @"sections~de2ec7377c"(i64 range(i64 0, 65536) %v0, i64 range(i64 24, 69632) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s3 = alloca i64
   store i64 0, ptr %.s3
@@ -8424,32 +8424,32 @@ entry:
   %v9 = mul nuw nsw i64 40, %v4
   %v10 = add nuw nsw i64 %v1, %v9
   %v12 = add nuw nsw i64 %v10, 8
-  %v13 = call ptr @"name~8ad679d23f"(i64 %v12, i64 %v10, ptr %v2)
+  %v13 = call ptr @"name~d39dff0db1"(i64 %v12, i64 %v10, ptr %v2)
   %v15 = call ptr @"lang.cat~e6f3889c2b"(ptr %v13)
   %v17 = call ptr @"lang.cat~a62bb385cf"(ptr %v15)
   %v19 = add nuw nsw i64 %v10, 8
   %v20 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v19, ptr %v2)
-  %v22 = call ptr @"hex~9ceb99e05a"(i64 %v20, i64 8)
+  %v22 = call ptr @"hex~a8a4369c46"(i64 %v20, i64 8)
   %v23 = call ptr @"lang.cat~f580931b7e"(ptr %v17, ptr %v22)
   %v25 = call ptr @"lang.cat~a62bb385cf"(ptr %v23)
   %v27 = add nuw nsw i64 %v10, 12
   %v28 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v27, ptr %v2)
-  %v30 = call ptr @"hex~9ceb99e05a"(i64 %v28, i64 8)
+  %v30 = call ptr @"hex~a8a4369c46"(i64 %v28, i64 8)
   %v31 = call ptr @"lang.cat~f580931b7e"(ptr %v25, ptr %v30)
   %v33 = call ptr @"lang.cat~a62bb385cf"(ptr %v31)
   %v35 = add nuw nsw i64 %v10, 16
   %v36 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v35, ptr %v2)
-  %v38 = call ptr @"hex~9ceb99e05a"(i64 %v36, i64 8)
+  %v38 = call ptr @"hex~a8a4369c46"(i64 %v36, i64 8)
   %v39 = call ptr @"lang.cat~f580931b7e"(ptr %v33, ptr %v38)
   %v41 = call ptr @"lang.cat~a62bb385cf"(ptr %v39)
   %v43 = add nuw nsw i64 %v10, 20
   %v44 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v43, ptr %v2)
-  %v46 = call ptr @"hex~9ceb99e05a"(i64 %v44, i64 8)
+  %v46 = call ptr @"hex~a8a4369c46"(i64 %v44, i64 8)
   %v47 = call ptr @"lang.cat~f580931b7e"(ptr %v41, ptr %v46)
   %v49 = call ptr @"lang.cat~a62bb385cf"(ptr %v47)
   %v51 = add nuw nsw i64 %v10, 36
   %v52 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v51, ptr %v2)
-  %v54 = call ptr @"hex~9ceb99e05a"(i64 %v52, i64 8)
+  %v54 = call ptr @"hex~a8a4369c46"(i64 %v52, i64 8)
   %v55 = call ptr @"lang.cat~f580931b7e"(ptr %v49, ptr %v54)
   %v56 = getelementptr i8, ptr %v55, i64 0
   %v57 = load i64, ptr %v56

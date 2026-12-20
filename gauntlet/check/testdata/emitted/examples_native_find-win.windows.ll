@@ -476,7 +476,7 @@ entry:
   %v8 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
   %v9 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
   %v11 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
-  %v13 = call i64 @"step~2183f3d74f"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
+  %v13 = call i64 @"step~942da7ba1a"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
   ret i64 %v13
 }
 
@@ -2258,7 +2258,7 @@ entry:
   ret ptr %v7
 }
 
-define internal i64 @"step~2183f3d74f"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
+define internal i64 @"step~942da7ba1a"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %.s10 = alloca i1
   %.s11 = alloca i1
@@ -2319,7 +2319,7 @@ entry:
   store i64 %.k36, ptr %.s28
   br label %.tab24
 .tabdone27:
-  %v38 = call i64 @"weight~f6d0604d4b"(ptr %v34)
+  %v38 = call i64 @"weight~7da9119ce9"(ptr %v34)
   %v39 = load i64, ptr @"gen-main~slot1~0"
   %v40 = load i64, ptr @"gen-main~slot1~1"
   %v41 = load i64, ptr @"gen-main~slot1~2"
@@ -2357,7 +2357,7 @@ entry:
   ret i64 %v20
 }
 
-define internal range(i64 0, 32641) i64 @"weight~f6d0604d4b"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal range(i64 0, 32641) i64 @"weight~7da9119ce9"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64

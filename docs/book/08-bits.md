@@ -998,8 +998,8 @@ number in two machine words; JavaScript computes the same three numbers with `Bi
 
 Division does not have the property. In base ten: 100 / 2 is 50, but the low two digits of 100
 are 00, and 00 / 2 is 0. A quotient's low digits depend on the high digits of what was divided.
-Neither does a comparison, nor a right shift. So a calculation that divides before it reduces
-must really hold the big number, and chapter 7's rule is back:
+Neither does a comparison. So a calculation that divides before it reduces must really hold the
+big number, and chapter 7's rule is back:
 
 <!-- file docs/book/code/bits/product.oro -->
 ```oro
@@ -1037,6 +1037,32 @@ it, and the residue of a product is the product of the residues. The second is t
 read by a division, and a third of a number is not the third of its residue: the division needs
 the whole product, so the product is held as the integer it is, and only then reduced (chapter 7,
 §7.9). A C compiler accepts both, and the second quietly computes a third of the wrong number.
+
+**A right shift is in between.** It does not commute either, since the bits it brings down were
+above the low 32. But it brings down a number of them that is known, and no more:
+
+<!-- file docs/book/code/bits/shifted.oro -->
+```oro
+set U32 = 0..2^32-1
+
+export fn middle(a ∈ 0..2^40, b ∈ 0..2^40) (U32) { (a * b >> 8) mod 2^32 }
+```
+
+<!-- gen go docs/book/code/bits/shifted.oro -->
+```go
+note: bits-middle: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+…
+func BitsMiddle(v0 int, v1 int) int {
+    v2 := (v0 * v1)
+    return ((v2 >> 8) & 4294967295)
+}
+```
+
+The result is 32 bits, moved down by 8, so it is made of the product's lowest 40, and a product's
+lowest 40 bits are right in a machine word that wrapped at 64. The same shift by 40 would need 72,
+and would not fit. This is how the compiler decides every case in this section: it asks of each
+number how many of its low bits are read, adds what a shift brings down, and lets the number wrap
+where a machine word has that many. A division by 3 reads them all.
 
 ## 8.9 The complement with a width, and a rotation
 
@@ -1492,7 +1518,8 @@ says it computes that meaning.
 - **Wrapping is `mod 2ⁿ`, written where you mean it**, for any n; up to 128 it stays in machine words
   on Go and Windows. Under it, `+ - * & | ⊕ ~ <<` run in the
   machine's wrapping arithmetic and their intermediates are never held, because remainders
-  commute with those operations. Division, comparison and `>>` do not commute, and stop it.
+  commute with those operations. A `>>` by c needs c bits more. Division and comparison need the
+  whole number, and stop it.
 - **A 32-bit complement is `a ⊕ 0xFFFFFFFF`**; a 32-bit rotation is `(x << k | x >> (32 - k))
   mod 2^32`.
 - **`n & (n - 1)` removes the lowest 1; `n & -n` isolates it.** Removing until nothing is left

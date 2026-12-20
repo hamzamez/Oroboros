@@ -1,0 +1,15 @@
+use io
+
+fn step(seed ∈ 0..2^32-1, n ∈ 0..1000000) (0..2^32-1) {
+    loop s = seed, i = 0 {
+        i >= n -> s mod 2^32
+        else -> again(s * 1103515245 + 12345, i + 1)
+    }
+}
+
+export fn main() {
+    loop k = 1 {
+        k > 3 -> ()
+        else -> { io.print_int(step(42, k)); again(k + 1) }
+    }
+}

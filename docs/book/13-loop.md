@@ -858,6 +858,60 @@ export fn main() {
 `big_fact` has no guard and needs none: `Nat` has no upper end, so there is nothing to
 overflow. 25 factorial has 26 digits. It costs what big numbers cost, and it is exact.
 
+### When only the end is cut
+
+A third kind of loop has a number that grows without end and a result that does not. Chapter 8's
+random-number generators are made so: multiply by a constant, add another, and keep 32 bits. There
+the `mod 2^32` was written in every round. Here it is written once, where the number is read:
+
+<!-- file docs/book/code/loop/generator.oro -->
+```oro
+use io
+
+fn step(seed ∈ 0..2^32-1, n ∈ 0..1000000) (0..2^32-1) {
+    loop s = seed, i = 0 {
+        i >= n -> s mod 2^32
+        else -> again(s * 1103515245 + 12345, i + 1)
+    }
+}
+
+export fn main() {
+    loop k = 1 {
+        k > 3 -> ()
+        else -> { io.print_int(step(42, k)); again(k + 1) }
+    }
+}
+```
+
+<!-- run go docs/book/code/loop/generator.oro -->
+```
+3397979675
+3263785912
+3148160401
+```
+
+As written, `s` is a number of thirty million bits after a million rounds. This is the Go:
+
+<!-- gen go docs/book/code/loop/generator.oro -->
+```go
+note: loop-main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+…
+            if (v10 >= v1) {
+                v8 = (v9 & 4294967295)
+                break
+            }
+            v19 := (v9 * 1103515245)
+            v21 := (v19 + 12345)
+            v9 = v21
+            continue
+```
+
+One machine multiply and one add, which wrap, and nothing is refused. The only reader of `s` at the
+end asks for 32 bits, and each round's `s` is read by the next through a product and a sum, which ask
+no more of it than is asked of them (chapter 8, §8.8). So 32 low bits are all that any round owes the
+next, and a word has them. Change the last `s mod 2^32` to `s / 2^20` and every bit is asked for:
+the number is then held as large as it grows.
+
 ---
 
 ## 13.8 Does it stop?

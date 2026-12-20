@@ -154,7 +154,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-20.* [docs/assessment-2026-12-20.md](docs/assessment-2026-12-20.md) scored the last plan and set this one. Each
+*Updated 2026-12-20.* [docs/assessment-2026-12-20b.md](docs/assessment-2026-12-20b.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -182,10 +182,15 @@ the compiler, fixed ([unzip](gauntlet/results/unzip-2026-12-20.md)); `jget`, by 
 ([jget](gauntlet/results/jget-2026-12-20.md)); and `byhour`, by `time` and `text/tabwriter`, a log by the hour. Both are level with Go by hand, the second after
 the compiler stopped copying a part of a table to make a text of it, and making a map's room for all it may hold ([byhour](gauntlet/results/byhour-2026-12-20.md)).
 
-1. One decision of how each value is held. A function is no longer decided from nothing after each pass, so ten large programs compile for windows from cold in 62 s where they took 143
-   ([heads](gauntlet/results/heads-2026-12-20.md)); and a number is held by how many of its low bits its readers need, so a generator read `mod 2^32` at its end runs in a machine word, as if cut every round ([demand](gauntlet/results/demand-2026-12-20.md)).
-2. The book, brought up to date with the language, its findings 329 to 334 answered but one ([notationname](gauntlet/results/notationname-2026-12-20.md)).
-3. What a call leaves unchanged in a host's object, and the digits of π's round, each if a measurement says it pays.
+A number is held by how many of its low bits its readers need, so a generator read `mod 2^32` at its end runs in a machine word, as if cut
+every round ([demand](gauntlet/results/demand-2026-12-20.md)); and a function is no longer decided from nothing after each pass, so ten large
+programs compile for Windows from cold in 62 s where they took 143 ([heads](gauntlet/results/heads-2026-12-20.md)).
+
+1. Signed and unsigned as two readings of one 64-bit word, said where a value is read and not carried with it.
+2. The tests that must fail when a known fault is planted, run by each step that may blind them.
+3. Two more programs on Go's packages: the files of a tree that are the same, and a feed read by `encoding/xml`.
+4. One relation of equality for the analyses, which have three: research.
+5. What a parse promises of its events.
 
 ## Try it
 

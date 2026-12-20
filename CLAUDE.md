@@ -116,16 +116,19 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-20.md](docs/assessment-2026-12-20.md).**
+**The current assessment is [assessment-2026-12-20b.md](docs/assessment-2026-12-20b.md).**
 
 ### The plan in force, set 2026-12-20
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **One decision of a function and one choice of representation** ([rewrite-research](docs/rewrite-research.md) §3.6, §3.7): the decision's cost is gone ([heads](gauntlet/results/heads-2026-12-20.md)); a number is held by how many of its low bits its readers need ([ADR 0257](docs/decisions/0257-a-number-is-held-by-what-its-readers-ask.md), [demand](gauntlet/results/demand-2026-12-20.md)). Step 4 of [demand-research](docs/demand-research.md), the unsigned word as a reading, is the next plan's first item, after the push (hamza, 2026-12-20): Go's printer first, stopped if a program is slower.
-2. **What a call leaves as it was, of a host object** (ADR 0191), and **the digits of π's round**: each if a measurement says it pays.
+1. **The unsigned word as a reading** ([demand-research](docs/demand-research.md) step 4; hamza: after the push): one carrier of 64 bits, signed or unsigned said by what reads it. Go's printer first, stopped if a program is slower. With it a quotient that fits a word and is asked for part of it (owed, `law_test.go`).
+2. **The witnesses a change may blind are run by the step that makes it**: the planted half of the tests alone, in minutes. Measured first.
+3. **Go's packages, two programs**: files of a tree that are the same, by `filepath.WalkDir` and `crypto/sha256`; a feed, by `encoding/xml`'s tokens.
+4. **One relation of equality**, the prover's, the intervals' (`ir/onevalue.go`) and the judge's each written apart: a research step.
+5. **What a parse promises of its events** (the book's finding 333), if its invariant is proven once for the library.
 
-**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
+**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; what a call leaves as it was of a host's object, and the two allocations of π's round (each measured).
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.
@@ -152,7 +155,7 @@ hits a wall that needs language work, stop, research it, design it.
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
-- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 23.4 : 1 in the latest. The largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
+- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 23.0 : 1 in the latest. The largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
 
 ## The compiler
 

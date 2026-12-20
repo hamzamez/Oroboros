@@ -32,7 +32,7 @@ joined the key of its tabulated evaluations (the cone).
 
 - **A step of the morning cut dead values** on JavaScript: "asked no more than 32 bits" was so of one asked none. It counted as a change, so a pass ran again, wrote the facts down and hid a planted fault. The check from scratch found it.
 - **The test that reads every program in J** had no place for a chapter's program that the reader refuses; a `no-*` of the book's is one now.
-- **Six witnesses went blind**, the sharper facts proving their programs with the fault on: each now switches off what rescued it.
+- **Four witnesses went blind**, the sharper facts proving their programs with the fault on: each now switches off what rescued it.
 - **A premise stayed for its fact**: a `where` in no word is taken out when the function is proven without it, and the body's `a + b - c - d`, now the premise's own value, had its proof of it. The law of the order of a sum found it; an operation keeps what it has of a claim (`keepsItsFact`).
 - **The judge ran for ever**, a value taken for another name of itself where a region is read twice; a test has it.
 - Two of my own tests passed or failed for other reasons than theirs: the prover rescued a claim the intervals had lost, and a stage asked for was one the program does not come to.

@@ -29,7 +29,7 @@ has two names for one thing, a way of finding primes that is twenty-two centurie
 what a compiler really does with your variables.
 
 The examples are in [code/state/](code/state/). `go run docs/book/check.go
-docs/book/15-state.md` re-runs every block. Checked 2026-12-17.
+docs/book/15-state.md` re-runs every block. Checked 2026-12-20.
 
 ---
 
@@ -576,6 +576,51 @@ proven a digit.
 0
 10
 ```
+
+### A buffer filled from what is known
+
+Chapter 13 said that a loop whose every value is known is run while compiling. A loop that
+writes a buffer is no exception, as long as nothing it reads comes from the run:
+
+<!-- file docs/book/code/state/squares-known.oro -->
+```oro
+use io
+use os
+
+// the squares of 0 to 9, written into a buffer one at a time
+fn squares() {
+    var t := array { 0 : _ ∈ 0..9 }
+    loop i = 0 {
+        i >= 10 -> t
+        else -> { t[i] := i * i; again(i + 1) }
+    }
+}
+
+export fn main() {
+    s = squares()
+    io.print_int(s[7])
+    io.print_int(s[len(os.Args()) % 10])
+}
+```
+
+<!-- run go docs/book/code/state/squares-known.oro -->
+```
+49
+1
+```
+
+<!-- gen go docs/book/code/state/squares-known.oro -->
+```go
+var oroStatetbl18f098605a65f40e___byte = []byte{0, 1, 4, 9, 16, 25, 36, 49, 64, 81}
+…
+    v17 := int(v2[(len(v10) % 10)])
+```
+
+No `make`, no loop and no store are left. The ten stores were done by the compiler, and the
+program begins with the finished table as data, read once at a position only the run knows.
+This is how a program gets a table that is tedious to type and easy to compute: a checksum's
+table of 256 entries, a sine table, the days before each month. Write the loop that fills it,
+and what ships is the table.
 
 ### A store's position must be inside, too
 

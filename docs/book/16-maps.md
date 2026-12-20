@@ -25,7 +25,7 @@ wrong, an IBM memorandum from 1953, the one web request that, it was shown in 20
 and the program a map was invented for, counting words.
 
 The examples are in [code/state/](code/state/), with chapter 15's. `go run docs/book/check.go
-docs/book/16-maps.md` re-runs every block. Checked 2026-12-17.
+docs/book/16-maps.md` re-runs every block. Checked 2026-12-20.
 
 ---
 

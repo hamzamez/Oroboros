@@ -1,0 +1,6 @@
+use pictures
+use io
+
+export fn main() {
+    io.print_int(numeral(40) { ff })
+}

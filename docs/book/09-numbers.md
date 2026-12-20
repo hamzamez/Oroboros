@@ -28,7 +28,7 @@ and why, how a machine holds 12.50 without any "floating point", what a `double`
 and why 0.1 is not one.
 
 The examples are in [code/numbers/](code/numbers/). `go run docs/book/check.go
-docs/book/09-numbers.md` re-runs every block. Checked 2026-12-17.
+docs/book/09-numbers.md` re-runs every block. Checked 2026-12-20.
 
 ---
 

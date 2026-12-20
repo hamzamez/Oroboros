@@ -1,0 +1,6 @@
+set Tank = 'level(Int) ∪ 'unknown
+
+// how many more litres fit in a tank of 100
+fn room(t ∈ Tank) (0..100) { case t { 'level(l) -> 100 - l; 'unknown -> 0 } }
+
+export fn after(reading ∈ Int) (0..100) { room('level(reading)) }

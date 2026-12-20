@@ -27,7 +27,7 @@ Along the way: the oldest algorithm still in use, why a loop is a function that 
 understand that no mathematician can prove ends.
 
 The examples are in [code/loop/](code/loop/). `go run docs/book/check.go docs/book/13-loop.md`
-re-runs every block. Checked 2026-12-17.
+re-runs every block. Checked 2026-12-20.
 
 ---
 

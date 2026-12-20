@@ -1,0 +1,8 @@
+use grammar
+
+numbers = peg {
+    rule list <- "[" (number ("," number)*)? "]"
+    token number <- [0-9]+ )
+}
+
+export fn main() (Int) { 0 }

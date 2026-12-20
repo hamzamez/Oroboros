@@ -1,0 +1,10 @@
+use js/Set as S
+
+export fn main() (Bool) {
+    s = S.new()
+    before = S.has(s, 7)
+    ignore(S.add(s, 7))
+    after = S.has(s, 7)
+    assert before == after
+    after
+}

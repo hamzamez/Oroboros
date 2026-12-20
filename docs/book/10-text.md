@@ -30,7 +30,7 @@ have been using since chapter 5, and the one-byte decision in 1972 that security
 still paying for.
 
 The examples are in [code/text/](code/text/). `go run docs/book/check.go docs/book/10-text.md`
-re-runs every block. Checked 2026-12-17.
+re-runs every block. Checked 2026-12-20.
 
 ---
 

@@ -1,6 +1,6 @@
-# 25. A third program: a text editor
+# 26. A third program: a text editor
 
-The ledger of [chapter 23](23-whole.md) and the word counter of [chapter 24](24-words.md) are
+The ledger of [chapter 24](24-whole.md) and the word counter of [chapter 25](25-words.md) are
 the same shape: start, read, compute, print, stop. Most programs people actually sit in front of
 are not that shape at all. They open a window and then *wait*. Nothing happens until the user
 presses a key or picks a menu, then a little happens, then they wait again, for hours.
@@ -44,8 +44,8 @@ author counted bytes, and a compiler that writes ordinary functions and an ordin
 not. What the translation buys is the last row.
 
 The chapter's excerpts are checked against the files by `go run docs/book/check.go
-docs/book/25-window.md`. The program opens a window, so the check builds it and does not run
-it. Checked 2026-12-17.
+docs/book/26-window.md`. The program opens a window, so the check builds it and does not run
+it. Checked 2026-12-20.
 
 ```bash
 go run ./cmd/build -target=windows -o trp.exe examples/trp/trp.oro
@@ -59,7 +59,7 @@ note: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 
 ---
 
-## 25.1 A program that waits
+## 26.1 A program that waits
 
 Every program with a window has this loop at the bottom of its `main`, and has had since
 Windows 1.0 in 1985:
@@ -91,7 +91,7 @@ Windows 1.0 in 1985:
 went down, the mouse moved, the window must be redrawn. What it returns is a *message*, a small
 struct ([chapter 22](22-c.md) §22.5), and a number `r` that is 0 only when the program has been
 told to quit. `DispatchMessageA` hands the message back to Windows, which calls the window's own
-function with it (§25.2). Then round again.
+function with it (§26.2). Then round again.
 
 Two things are done to a message before it is dispatched, and both are about the keyboard. If
 the Find dialog is open, it gets first refusal (`IsDialogMessageA`), so that Tab and Enter work
@@ -129,7 +129,7 @@ the tenth. Of course it is not proven. It ends when Windows says the user has cl
 and no compiler can prove a user will. This is the one loop in the book that is unproven
 because it is *not supposed* to stop.
 
-## 25.2 The function Windows calls
+## 26.2 The function Windows calls
 
 A window is not drawn by the program's loop. Windows calls a function the program gave it,
 once for every message, and that function's answer is the window's behaviour. Chapter 22
@@ -218,7 +218,7 @@ the control the click has been dealt with.
 
 The first parameter of `step` is the part that had no counterpart in the ledger.
 
-## 25.3 What a window remembers
+## 26.3 What a window remembers
 
 A program that waits must remember things between one message and the next: is there a
 document, has it been changed, is the status line showing. In C that is global variables. Here
@@ -284,7 +284,7 @@ is shown and there is room, and the edit control takes the rest. `height - below
 negative, and the compiler knows why: `below` is 0, or it is 20 under a test that `height`
 is more than 20.
 
-## 25.4 One command
+## 26.4 One command
 
 There are twenty-three commands, and they are one `case` of twenty-three arms and an `else` in
 `window.command`. Most are one line, because the edit control does the work: Cut is *send the
@@ -336,7 +336,7 @@ is how the Morris worm got in ([chapter 10](10-text.md)). Every function that ta
 demands the 0, every function that makes one proves it, and where the dialog fills the buffer
 the proof is Windows' own documented promise, written on the dialog's declaration.
 
-## 25.5 A dialog that stays
+## 26.5 A dialog that stays
 
 Open, Save As, Font and Print are dialogs that take over: the call returns when the user has
 answered. Find is not. It stays open beside the document while the user edits, and each press
@@ -370,11 +370,11 @@ arm of `step`: its number is not a constant, it is assigned when the program sta
 then reads the struct, searches the document, and answers whether the dialog has just been
 closed, in which case `s.find := 'none` forgets it.
 
-That `'none` matters to §25.1's loop, which offers each keystroke to the dialog only while
+That `'none` matters to §26.1's loop, which offers each keystroke to the dialog only while
 `s.find` is `'some`. A handle kept after its window is gone is the Windows version of
 chapter 15's aliasing, and the `Option` is how the program says, in one place, that it is gone.
 
-## 25.6 The status line
+## 26.6 The status line
 
 Small, and the one place the program does arithmetic on text positions:
 
@@ -413,12 +413,12 @@ that the two numbers fit in 64 bytes or that there are two of them. They do and 
 difference is not that the original is wrong. It is that nothing but its author knows it is
 right.
 
-## 25.7 What the translation found
+## 26.7 What the translation found
 
 Writing the program down in a language that asks questions found three places where the
 original's answer was not the one its author would have chosen:
 
-- **Cancelling Save As lost the document's name** (§25.4).
+- **Cancelling Save As lost the document's name** (§26.4).
 - **Saving did not clear the "changed" mark.** Here a save that succeeds does, and one that
   fails does not.
 - **A file name exactly as long as the path buffer** leaves no room for the 0 that ends it.
@@ -426,7 +426,7 @@ original's answer was not the one its author would have chosen:
 
 And it found one place where the *language* was not ready for the program. The original learns
 of a right click and a moved caret by reading the struct that comes with a notification, as
-§25.2 now does. For a while this translation could not. A program here has no addresses, and
+§26.2 now does. For a while this translation could not. A program here has no addresses, and
 there was no way to say "this number is an address, because Windows says so, for this message
 only". So the first version learnt the same things from the messages' numbers alone, and was a
 little less exact about where a right click counts. The missing sentence became a feature of

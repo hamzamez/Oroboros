@@ -13,7 +13,7 @@ what the compiler made of it.
 **Everything printed below is real.** Each source is a file in [code/tour/](code/tour/); each
 emitted function, each refusal and each program's output is what the compiler gave, and
 `go run docs/book/check.go docs/book/01-tour.md` re-runs all of it and compares. A line `…` stands
-for lines left out. Checked 2026-12-17.
+for lines left out. Checked 2026-12-20.
 
 Only what is **decided and built** is here. What is specified and not built is named once, at the
 chapter's end, so that nothing in between is a promise.
@@ -1299,7 +1299,7 @@ This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, a
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
 answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
-Unix pipes that did the same job. Chapter 24 reads a whole program that does it a third way.
+Unix pipes that did the same job. Chapter 25 reads a whole program that does it a third way.
 
 ## 1.9 Variants and `case`
 
@@ -1796,6 +1796,37 @@ proved: Go's product wraps, and it left the word exactly when it does not divide
 pair, −1 and −2⁶³, where Go's own division wraps too. On JavaScript the trap is a `RangeError`, and
 on Windows the processor's own, an illegal instruction.
 
+### Text in another notation
+
+A program carries text that follows other rules than its own: a path, a date, a grammar. A module
+may declare a **notation**, a keyword that takes a block of such text and reads it while compiling:
+
+<!-- file docs/book/code/notation/year.oro -->
+```oro
+use numerals
+use io
+
+export fn main() {
+    io.print_int(roman { MCMXCIV })
+    io.print_int(roman { MMXXVI } - roman { MCMXCIV })
+}
+```
+
+<!-- gen go docs/book/code/notation/year.oro -->
+```go
+func NotationMain() int {
+    fmt.Println("1994")
+    fmt.Println("32")
+    return 32
+}
+```
+
+`roman` is an ordinary function of a string, a few lines in the module `numerals`, and the block is
+its argument, exactly as written and with no escapes. The compiler ran it, so the program holds
+the two numbers and no Roman numeral. A notation that finds its text wrong refuses the program at
+the letter that is wrong. The library has one for text as written, `text #{C:\new\table.txt}#`,
+and one for a grammar (chapter 23).
+
 ## 1.14 What is not here
 
 | you may look for | |
@@ -1812,7 +1843,8 @@ on Windows the processor's own, an illegal instruction.
 | classes, methods, inheritance, `this` | functions in modules; data is tables, tuples, records and variants |
 | closures at run time | refused; a λ a host applies during its call is allowed (§1.6) |
 | mutable arrays, shared mutable state | `var`, local to a block (§1.8) |
-| macros, annotations, pragmas, doc comments | none; a comment is erased and means nothing |
+| macros, annotations, pragmas, doc comments | none; a comment is erased and means nothing. A notation reads a block of text and answers a value (§1.13) |
+| raw strings, a grammar in a file of its own | a notation: `text #{ … }#`, `peg { … }` (§1.13) |
 | a string library (split, upper, format) | the host's, by name (§1.13); the language's own are `++`, `string_of` and `decimal` |
 | operator overloading | none |
 | a garbage collector or runtime of its own | none (§1.1) |

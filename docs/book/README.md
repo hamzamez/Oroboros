@@ -6,7 +6,7 @@ leans on examples rather than explanation.
 A question about a chapter, or a refusal you cannot read:
 [Discussions](https://github.com/hamzamez/Oroboros/discussions).
 
-**Where the book stands, 2026-12-17.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
+**Where the book stands, 2026-12-20.** The surface is J ([spec/j.md](../spec/j.md), ADR 0068). The
 book introduces the language **one brick at a time**: a chapter uses only what the chapters before
 it introduced, opens with the question the last one left, and shows a thing refused before it
 shows it working (hamza, 2026-11-15: the order of Feynman's lectures, where nothing is used before
@@ -49,10 +49,11 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | | **V. Hosts** | |
 | 21 | [Targets](21-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
 | 22 | [Calling C](22-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
+| 23 | [Notations](23-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
 | | **VI. Whole programs** | |
-| 23 | [A ledger](23-whole.md) | one real program read line by line |
-| 24 | [Counting words](24-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
-| 25 | [A text editor](25-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
+| 24 | [A ledger](24-whole.md) | one real program read line by line |
+| 25 | [Counting words](25-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+| 26 | [A text editor](26-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
 
 The book was rewritten for the evaluator on 2026-12-07 (hamza: "a lot has change in the language,
 it is a time for a rewrite of the book"): where chapters 2 to 6 said *reduction*, they now say
@@ -67,7 +68,7 @@ record, finding or result document. Each chapter ends with **"Not built yet, and
 decisions"**: what is specified and not built, and the decisions behind the chapter, with their
 links. A story is told only where its facts are known, and an example only where it was run.
 
-**Renumbered four times.** On 2026-11-20 two chapters were added, Records and Calling C, and the
+**Renumbered five times.** On 2026-11-20 two chapters were added, Records and Calling C, and the
 chapters after each moved up. On 2026-11-23 "From a file to a program" became chapter 0 and every
 chapter after it moved up by one. On 2026-12-01 Maps was split from State and Proofs from Claims,
 and two whole programs were added:
@@ -87,6 +88,9 @@ and two whole programs were added:
 On 2026-12-15 Induction was added as chapter 20, when the language had `spec` and `lemma`, and the chapters
 after it moved up by one: Targets is 21, Calling C 22, A ledger 23, Counting words 24, A text editor 25. A
 finding below that names one of those five by number names it by the number it had on the finding's day.
+
+On 2026-12-20 Notations was added as chapter 23, when the language had them, and the three whole programs
+moved up by one: A ledger is 24, Counting words 25, A text editor 26. A finding keeps its day's number here too.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1582,6 +1586,24 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      `false at: len(t) = 2, w = 2`, and `w` is the run width inside the library's sort. The `known:` line leaves such values out
      since finding 315. **Fixed** (2026-12-17, falseproj-2026-12-17): the values are the model projected onto the goal's variables
      and the facts the `known:` line chose, `false at: len(t) = 2`.
+329. **A grammar used on a known text and on a text of the run, in one function, is refused** (2026-12-20, chapter 23). `total("[3,14,15]")`
+     and `total(av[1])` in one `main`, `total` a parse by a `peg` grammar and a fold: *6 of 60 integer operation(s) cannot be proven to
+     stay inside the word … [0, +inf] in q - 1*, and `q - 1` is `lib/grammar`'s machine's. Each call alone compiles, the first to its answer
+     and the second with 60 of 60 proven. The chapter has them as two programs. Open.
+330. **A notation called as a function is said to be followed by the end of the file** (2026-12-20): `roman(os.Args()[0])` gives *roman is a
+     notation, followed by its block, and here by the end of the file*, on the call's own line, where what follows is `)`. Open.
+331. **A notation used in the file that declares it is a parse error that does not say why** (2026-12-20): `pub notation twice(w ∈ String) …`
+     and `twice { ab }` below it give *"{" where ")" was expected*. A notation is a keyword of the files that `use` its module; the refusal
+     could say so. Open.
+332. **In a loop, an arm's test of a table's element does not bound the element in a later arm** (2026-12-20, chapter 23's `value`):
+     `src[j] < 48 -> n; src[j] > 57 -> n; else -> again(j + 1, n * 10 + src[j] - 48)` leaves the result *[-inf, 10000000197]*; with
+     `d = src[j] - 48` bound once and `if d < 0 || d > 9` it is proven. In a `case` outside a loop the two arms do bound it. Open.
+333. **A parse promises nothing of its events** (2026-12-20, chapter 23): `grammar.parse` answers positions that lie inside the text and
+     tokens whose bytes are their rule's, and has no `ensure` that says either, so a fold tests each position and each byte again. Open.
+334. **A notation's answer is no end of a range** (2026-12-20): `fn clamp(y ∈ 0..roman { MMM })` is *0..#notation(6, -45, numerals.roman(" MMM "))
+     is not a type*, which shows the reader's own form, and with `top = roman { MMM }` named first, *0..top is not a type*, where
+     `top = 3000` is one. In an `assert` the block is refused in the compiler's words (*a notation's block stands where the program
+     computes a value, not in a claim*) and a name for it is accepted. Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

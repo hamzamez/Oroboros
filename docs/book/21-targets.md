@@ -28,7 +28,7 @@ implementations, what happens when a declaration lies, and where the "word" of c
 and the `[]byte` of chapter 14 were actually decided.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
-docs/book/21-targets.md` re-runs every block. Checked 2026-12-17.
+docs/book/21-targets.md` re-runs every block. Checked 2026-12-20.
 
 ---
 
@@ -663,6 +663,78 @@ with what was on the other side until the spacecraft did.
 
 That is this section's `small`, at a cost of 125 million dollars. It is why the declarations in
 this project are compared with the host by a tool, and why the tool's limits are stated.
+
+### `pure`, of a thing that changes
+
+`strings.Index` is given two texts and answers a number, and a text never changes, so its answer
+never does. Some pure functions look at something that *can* change. JavaScript's `Set` is a
+collection you add to, and asking whether it has a member is declared `pure`, rightly: asking
+changes nothing.
+
+<!-- part targets/js/methods.oro -->
+```oro
+module js/Set {
+    pub fn new() (Any) { host expr "new Set()" }
+    pub fn add(a ∈ Any, b ∈ Any) (Any) { host stmt "${a}.add(${b})" }
+    pub fn has(a ∈ Any, b ∈ Any) (Bool) pure { host expr "${a}.has(${b})" }
+```
+
+So what does `pure` promise there? Ask twice, with an `add` between:
+
+<!-- file docs/book/code/hosts/seen.oro -->
+```oro
+use io
+use js/Set as S
+
+fn bit(c ∈ Bool) (0..1) { if c { 1 } else { 0 } }
+
+export fn main() {
+    s = S.new()
+    before = S.has(s, 7)
+    ignore(S.add(s, 7))
+    after = S.has(s, 7)
+    io.print_int(bit(before))
+    io.print_int(bit(after))
+}
+```
+
+<!-- run browser docs/book/code/hosts/seen.oro -->
+```
+0
+1
+```
+
+Two calls with the same name and the same arguments, and two answers. **A pure call of an object
+is a reading of the object as it is at that moment.** The compiler may drop it if nobody reads it,
+and may reuse it, but only up to the next call that is not pure, because that call may have
+changed what the object holds. `before` is asked before the `add` in the JavaScript, as it was
+written, and stays what it was.
+
+The logic keeps the same line. A claim that the two readings agree is refused, because it is
+false:
+
+<!-- file docs/book/code/hosts/no-seen.oro -->
+```oro
+use js/Set as S
+
+export fn main() (Bool) {
+    s = S.new()
+    before = S.has(s, 7)
+    ignore(S.add(s, 7))
+    after = S.has(s, 7)
+    assert before == after
+    after
+}
+```
+
+<!-- gen browser docs/book/code/hosts/no-seen.oro -->
+```
+gen: hosts-main: an `assert` does not follow at its point: before == after
+```
+
+So a fact learned by asking an object is good until the object is next touched, and no longer.
+`if S.has(s, 7) { … }` knows the set has a 7 on its first line, and has stopped knowing it after
+the first call in the block that is not pure, whichever object that call was about.
 
 ## 21.6 A function the host calls
 
@@ -1528,6 +1600,8 @@ program, which hosts a given program is native to.
 - **`host expr`** is text with a value; **`host stmt`** is text done for its effect.
 - **`pure`** says the host function only computes. Unmarked means it has an effect, and it
   is then never dropped, copied or reordered.
+- **A pure call of an object reads it as it is then.** The answer, and any fact learned from it,
+  holds until the next call that is not pure.
 - **Its sets and `where` are claims about the host**: a `where` becomes an obligation on
   every caller, a result's set becomes a fact.
 - **`provides TARGET MODULE { … }`** gives a module's members on one target. A library is a
@@ -1587,7 +1661,9 @@ gives back ([0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md),
 as a layer over JavaScript ([0193](../decisions/0193-the-browser-is-a-layer-over-js-declared-by-its-own-names.md));
 a target states how it realizes each of the language's names
 ([0088](../decisions/0088-a-target-states-its-realizations-and-a-host-operation-is-declared-as-it-is.md),
-[0089](../decisions/0089-a-realization-is-a-term-over-the-hosts-operations.md)).
+[0089](../decisions/0089-a-realization-is-a-term-over-the-hosts-operations.md)); a pure call of
+an object is of the object as it is
+([0256](../decisions/0256-a-pure-call-of-an-object-is-of-the-object-as-it-is.md)).
 
 ---
 

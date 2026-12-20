@@ -1,0 +1,17 @@
+use io
+use os
+
+// the squares of 0 to 9, written into a buffer one at a time
+fn squares() {
+    var t := array { 0 : _ ∈ 0..9 }
+    loop i = 0 {
+        i >= 10 -> t
+        else -> { t[i] := i * i; again(i + 1) }
+    }
+}
+
+export fn main() {
+    s = squares()
+    io.print_int(s[7])
+    io.print_int(s[len(os.Args()) % 10])
+}

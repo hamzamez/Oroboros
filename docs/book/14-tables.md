@@ -26,7 +26,7 @@ Along the way: why counting starts at zero, the bug that leaked the internet's p
 billion in thirty steps, and how to build lists and grids when there are no pointers.
 
 The examples are in [code/tables/](code/tables/). `go run docs/book/check.go
-docs/book/14-tables.md` re-runs every block. Checked 2026-12-17.
+docs/book/14-tables.md` re-runs every block. Checked 2026-12-20.
 
 ---
 

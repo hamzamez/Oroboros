@@ -1,0 +1,31 @@
+use io
+
+// A picture drawn in text: each line is a row, `#` a dot that is on. A row is the integer whose bits are its dots.
+pub notation bitmap(w ∈ String) (Array(Int)) {
+    b = utf8_encode(w)
+    var rows := array { 0 : _ ∈ 0..7 }
+    loop i = 0, r = 0 {
+        i >= len(b) || r > 7 -> rows
+        b[i] == 10 -> again(i + 1, r + 1)
+        b[i] == 35 -> { rows[r] := rows[r] * 2 + 1; again(i + 1, r) }
+        b[i] == 46 -> { rows[r] := rows[r] * 2; again(i + 1, r) }
+        else -> again(i + 1, r)
+    }
+}
+
+// a numeral in base `base`, its digits 0-9 and a-z
+pub notation numeral(base ∈ 2..36, w ∈ String) (Int) {
+    b = utf8_encode(w)
+    loop i = 0, n = 0 {
+        i >= len(b) -> n
+        b[i] >= 48 && b[i] <= 57 && b[i] - 48 < base -> again(i + 1, n * base + b[i] - 48)
+        b[i] >= 97 && b[i] <= 122 && b[i] - 87 < base -> again(i + 1, n * base + b[i] - 87)
+        else -> again(i + 1, n)
+    }
+}
+
+// a notation that prints as it reads
+pub notation loud(w ∈ String) (Int) {
+    ignore(io.print_line(w))
+    len(utf8_encode(w))
+}

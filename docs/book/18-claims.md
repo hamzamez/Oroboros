@@ -24,7 +24,7 @@ solving inequalities that is two hundred years old, a sorting method that was wr
 thirteen years, and a way to find out what the compiler knows.
 
 The examples are in [code/claims/](code/claims/). `go run docs/book/check.go
-docs/book/18-claims.md` re-runs every block. Checked 2026-12-17.
+docs/book/18-claims.md` re-runs every block. Checked 2026-12-20.
 
 ---
 

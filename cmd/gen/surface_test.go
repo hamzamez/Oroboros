@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"oroboros/core"
+	"oroboros/planted"
 	"oroboros/ir"
 )
 
@@ -226,4 +227,31 @@ func everyLoopCode(t *testing.T) {
 	was := eval.StaticLoopFuel
 	eval.StaticLoopFuel = 0
 	t.Cleanup(func() { eval.StaticLoopFuel = was })
+}
+
+// A MODULE'S HEADER NAMES ITS OWN VARIANT (the book's finding 335): `pub fn code(l ∈ Light)` beside `pub set Light` is the module's Light whoever uses it, a parameter's, a result's, one of a table's or an option's
+// and an arrow's. It was no set once another file used the module, though a record's was and a binder's in the body.
+func TestAModulesHeaderNamesItsOwnVariant(t *testing.T) {
+	files := map[string]string{
+		"lights.oro": "pub set Light = 'red ∪ 'green\n\n" +
+			"pub fn next(l ∈ Light) (Light) { case l { 'red -> 'green; 'green -> 'red } }\n" +
+			"pub fn code(l ∈ Light) (Light × Int) { case l { 'red -> ('green, 0); 'green -> ('red, 1) } }\n" +
+			"pub fn both(f ∈ fn(l ∈ Light) (Int) pure) (Int) { f('red) + f('green) }\n" +
+			"pub fn twice(k ∈ 0..1) (Int) { (_, n) = code(next(next(if k == 0 { 'red } else { 'green }))); n }\n",
+		"p.oro": "use lights\n\nexport fn f(k ∈ 0..1) (Int) { lights.twice(k) * 100 + lights.both(fn(l) { case l { lights.'red -> 5; lights.'green -> 6 } }) }\n",
+	}
+	for _, tg := range []string{"go", "browser", "java", "windows"} {
+		if _, err := surfaceGen(t, tg, files); err != nil {
+			t.Errorf("on %s: %v", tg, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	core.PlantHeaderSetUnqualified = true
+	_, err := surfaceGen(t, "go", files)
+	core.PlantHeaderSetUnqualified = false
+	if err == nil || !strings.Contains(err.Error(), "which is no set") {
+		t.Errorf("with a header's variant as it is written: %v; want it no set", err)
+	}
 }

@@ -1610,6 +1610,11 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      computes a value, not in a claim*) and a name for it is accepted. **Half fixed** the same day: a constant computed of numerals and constants,
      `top = 3 * 1000`, is an end as `3 * 1000` is, and a computed one is refused saying to write `where x <= top`. An end that is
      computed waits for a program: a set is read before anything is (not-built.md).
+335. **A module's function could not name the module's own variant in its header, once another file used it** (2026-12-20, met modelling
+     state machines): `pub set Light = 'red ∪ 'green` and `pub fn code(l ∈ Light)` in one file, used from another, gave *its header's
+     parameter l names Light, which is no set*. **Fixed** the same day: a header's set is the module's own, as one in a body was.
+336. **`string_of(d)` in a notation's refusal shows no number** (2026-12-20): `"it has " ++ string_of(d) ++ " bytes"`, d = 8, is *it has  bytes*.
+     **No defect**: `string_of` is the text of one character by its number (chapter 10), here the backspace; `decimal(d)` is *it has 8 bytes*.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

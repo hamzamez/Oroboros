@@ -893,7 +893,11 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 	// which resolved a variant crossing a boundary into its tag and slots.
 	for _, m := range mods {
 		for _, sig := range m.Sigs {
-			res := func(ty string) string { return m.resolveSetAliases(ty) }
+			// a header's set as a binder's is (claimSet): the module's own variant by its path, or `pub fn code(l ∈ Light)` beside `pub set Light` was no set once another file used it (finding 335)
+			res := m.claimSet
+			if PlantHeaderSetUnqualified {
+				res = m.resolveSetAliases
+			}
 			sig.Result = res(sig.Result)
 			for i := range sig.Results {
 				sig.Results[i] = res(sig.Results[i])
@@ -903,6 +907,9 @@ func loadResolved(forms []Form, resolve Resolver, th TargetTheory) (*Program, []
 			}
 			for i := range sig.Params {
 				sig.Params[i].Type = res(sig.Params[i].Type)
+				if a := sig.Params[i].Arrow; a != nil && !PlantHeaderSetUnqualified {
+					sig.Params[i].Arrow = m.ownSets(a)
+				}
 			}
 		}
 	}
@@ -1307,6 +1314,33 @@ func (m *Module) claimSet(ty string) string {
 	}
 	return m.resolveSetAliases(ty)
 }
+
+// ownSets is an arrow with the module's own variants by their path, as a header's are.
+func (m *Module) ownSets(t *Term) *Term {
+	if t == nil || len(m.Sums) == 0 || m.Path == "" {
+		return t
+	}
+	if t.Kind == KName {
+		if s, ok := m.Sums[t.Name]; ok {
+			u := *t
+			u.Name = sumKey(m.Path, s)
+			return &u
+		}
+		return t
+	}
+	if len(t.Kids) == 0 {
+		return t
+	}
+	u := *t
+	u.Kids = make([]*Term, len(t.Kids))
+	for i, k := range t.Kids {
+		u.Kids[i] = m.ownSets(k)
+	}
+	return &u
+}
+
+// PlantHeaderSetUnqualified leaves a module's own variant in a header as it is written (TestAModulesHeaderNamesItsOwnVariant).
+var PlantHeaderSetUnqualified bool
 
 // PlantBinderAliasUnresolved leaves a binder's set as it is written (TestABindersSetIsOwed).
 var PlantBinderAliasUnresolved bool

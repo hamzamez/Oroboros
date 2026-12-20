@@ -1478,7 +1478,10 @@ func (x *prover) way(r *Region, at int, top *Region) []step {
 
 // query is one decision's: the hypotheses, the variables they are of, and where the point is.
 type query struct {
-	times int // the equations multiplied (spec.go)
+	times int                   // the equations multiplied (spec.go)
+	met   int                   // the terms its quotients were asked at (galoisAt)
+	goals []*presburger.Formula // what is to be refuted
+	prods []string              // the products the goals are of, and those the quotients' law brought (grows)
 	x     *prover
 	way   map[*Region]int
 	known *known.Set
@@ -1519,6 +1522,7 @@ func (q *query) add(x known.Fact) {
 
 // suppose takes what is to be refuted.
 func (q *query) suppose(f *presburger.Formula) {
+	q.goals = append(q.goals, f)
 	q.known.Suppose(f)
 	q.sees(f)
 }

@@ -1,0 +1,117 @@
+// shrink: A PICTURE MADE SMALLER.
+//
+//   shrink WIDTH IN OUT      IN a PNG, a JPEG or a GIF; OUT a PNG at most WIDTH across, its proportions kept
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's image and the three formats of its tree (targets/go). A picture is a function from a box of ℤ² to colours, and the smaller one's pixel is the mean of
+// the pixels it stands for. WHICH THOSE ARE IS A PARTITION: of n columns made m ≤ n, the new column x stands for ⌊x·n/m⌋ .. ⌊(x + 1)·n/m⌋ - 1, so each old column is in one part, none is
+// empty, and what a picture has in all of each colour is kept but for the rounding. The mean is of colours times their opacity, as Go gives them: a clear pixel weighs nothing.
+use go
+use go/os as gos
+use go/os/File
+use go/bytes
+use go/bufio
+use go/bufio/Writer
+use go/image
+use go/image/Image as Picture
+use go/image/RGBA as Canvas
+use go/image/Rectangle as Box
+use go/image/color/Color
+use go/image/color/RGBA as Ink
+use go/image/png
+use go/image/jpeg
+use go/image/gif
+use go/strconv
+use go/fmt
+use result
+
+side = 2^16
+far = 2^17 // a column or a row of a picture that begins within side of 0
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "shrink:", what, e)) }
+
+// the picture the bytes hold: a PNG's first byte is 137, a GIF's is G, and a JPEG is asked of the rest
+fn read(b) {
+    r = bytes.NewReader(b)
+    case {
+        len(b) > 0 && b[0] == 137 -> png.Decode(r)
+        len(b) > 0 && b[0] == 71 -> gif.Decode(r)
+        else -> jpeg.Decode(r)
+    }
+}
+
+// how many pixels the columns x0 .. x1 - 1 of row j are, and the sums of their colours
+fn row(p, j, x0 ∈ 0..far, x1 ∈ 0..far) where x0 <= x1 {
+    loop i = x0, n = 0, r = 0, g = 0, b = 0, a = 0
+            invariant i <= x1 && n == i - x0 && 0 <= r && r <= 65535 * n && 0 <= g && g <= 65535 * n && 0 <= b && b <= 65535 * n && 0 <= a && a <= 65535 * n {
+        i >= x1 -> (n, r, g, b, a)
+        else -> { (cr, cg, cb, ca) = Color.RGBA(Picture.At(p, i, j)); again(i + 1, n + 1, r + cr, g + cg, b + cb, a + ca) }
+    }
+}
+
+// the mean colour of the box [x0, x1) × [y0, y1) of p
+fn mean(p, x0 ∈ 0..far, x1 ∈ 0..far, y0 ∈ 0..far, y1 ∈ 0..far) where x0 < x1 && y0 < y1 {
+    (n, r, g, b, a) = loop j = y0, n = 0, r = 0, g = 0, b = 0, a = 0
+            invariant j <= y1 && n == (j - y0) * (x1 - x0) && 0 <= r && r <= 65535 * n && 0 <= g && g <= 65535 * n && 0 <= b && b <= 65535 * n && 0 <= a && a <= 65535 * n {
+        j >= y1 -> (n, r, g, b, a)
+        else -> { (n1, r1, g1, b1, a1) = row(p, j, x0, x1); again(j + 1, n + n1, r + r1, g + g1, b + b1, a + a1) }
+    }
+    Ink.new(r / n / 256, g / n / 256, b / n / 256, a / n / 256)
+}
+
+fn smaller(p, left ∈ 0..side, top ∈ 0..side, w ∈ 1..side, h ∈ 1..side, m ∈ 1..side, k ∈ 1..side) where m <= w && k <= h {
+    out = image.NewRGBA(image.Rect(0, 0, m, k))
+    loop y = 0 {
+        y >= k -> out
+        else -> {
+            loop x = 0 {
+                x >= m -> ()
+                else -> {
+                    ignore(Canvas.SetRGBA(out, x, y, mean(p, left + x * w / m, left + (x + 1) * w / m, top + y * h / k, top + (y + 1) * h / k)))
+                    again(x + 1)
+                }
+            }
+            again(y + 1)
+        }
+    }
+}
+
+fn write(path, p) {
+    case gos.Create(path) {
+        result.'err(e) -> { say("the output:", e); 2 }
+        result.'ok(f) -> {
+            wrong = png.Encode(f, p)
+            closed = File.Close(f)
+            case wrong {
+                result.'err(e) -> { ignore(closed); say("the output:", e); 2 }
+                result.'ok(u) -> case closed { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> 0 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 4 { ignore(fmt.Fprintln(gos.Stderr(), "usage: shrink WIDTH IN OUT")); 2 } else {
+        (most, r) = strconv.Atoi(av[1])
+        case r {
+            result.'err(e) -> { say("the width:", e); 2 }
+            result.'ok(u) -> if most < 1 || most > side { say("the width is 1 to 65536, and is", most); 2 } else {
+                case gos.ReadFile(av[2]) {
+                    result.'err(e) -> { say("", e); 2 }
+                    result.'ok(b) -> case read(b) {
+                        result.'err(e) -> { say(go.text(av[2]) ++ ":", e); 2 }
+                        result.'ok(p) -> {
+                            at = Picture.Bounds(p)
+                            (left, top, w, h) = (Box.MinX(at), Box.MinY(at), Box.Dx(at), Box.Dy(at))
+                            if w < 1 || h < 1 || w > side || h > side || left < 0 || left > side || top < 0 || top > side { say("not 1 to 65536 pixels by 1 to 65536:", av[2]); 2 } else {
+                                m = if most < w { most } else { w }
+                                k = h * m / w
+                                write(av[3], smaller(p, left, top, w, h, m, if k < 1 { 1 } else { k }))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    })
+}

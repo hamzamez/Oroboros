@@ -1031,7 +1031,7 @@ this book has walked into.
 
 | the true thing | why it is not found | seen in |
 |---|---|---|
-| `row * width + col >= 0` | a product of two unknowns is not linear | chapter 14 |
+| `a <= b` gives `a * a <= b * b` | a product of two unknowns is not linear, and these two share no factor | chapter 20 |
 | `n < 0xD800 \|\| n > 0xDFFF` | an "or" in a fact is two cases | chapter 10 |
 | each `a[i] <= a[i+1]` gives `a[0] <= a[n-1]` | a chain of n steps: induction, not one instance | below, and chapter 20 |
 

@@ -18,7 +18,7 @@
 //
 // A UNIFORM is the constant image, x ↦ c, over every point.
 //
-// WHAT IS NOT DECLARED: a Point's and a Rectangle's fields (X, Y, Min, Max), the other image types (Alpha, YCbCr, the 16-bit ones …),
+// WHAT IS NOT DECLARED: a Point's fields and a Rectangle's Max, the other image types (Alpha, YCbCr, the 16-bit ones …),
 // SubImage, Pix and Stride as a table the program reads, and draw, until a program needs one.
 module go/image {
     use go/image/color
@@ -45,6 +45,9 @@ module go/image {
     module Rectangle {
         pub fn Dx(self ∈ Rectangle) (Word) pure { host expr "${self}.Dx()" import "image" }
         pub fn Dy(self ∈ Rectangle) (Word) pure { host expr "${self}.Dy()" import "image" }
+        // the fields Min.X and Min.Y, where the box begins
+        pub fn MinX(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.X" import "image" }
+        pub fn MinY(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.Y" import "image" }
         pub fn Empty(self ∈ Rectangle) (Bool) pure { host expr "${self}.Empty()" import "image" }
         pub fn Eq(self ∈ Rectangle, s ∈ Rectangle) (Bool) pure { host expr "${self}.Eq(${s})" import "image" }
     }

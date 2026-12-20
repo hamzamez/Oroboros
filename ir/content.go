@@ -3,6 +3,7 @@ package ir
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strings"
 
@@ -83,6 +84,7 @@ func (q *query) contents() bool {
 		}
 	}
 	q.galois()
+	q.grows()
 	if full {
 		return false
 	}
@@ -150,6 +152,273 @@ func (q *query) galois() {
 		})
 	}
 }
+
+// galoisAt is the same law at the terms a quotient is compared with: t ≤ a / b exactly where t·b ≤ a, for t of unknowns, the product a symbol. h·m / w ≤ h, m ≤ w, is refuted from h + 1 ≤ h·m / w, that is (h + 1)·w ≤ h·m, by
+// grows. Of a claim alone, and of so many terms: each brings a product, whose own facts are a dozen. PlantQuotientAgainstNumbers.
+func (q *query) galoisAt() {
+	x := q.x
+	met := false
+	for _, n := range x.quots {
+		met = met || q.seen[n]
+	}
+	if !met || x.quick || PlantQuotientAgainstNumbers {
+		return
+	}
+	ask := func(h *presburger.Formula, goal bool) {
+		x.against(h, true, goal, func(n string, t presburger.Lin) {
+			s, ok := x.syms[n]
+			if !ok || s.f != "#div" || len(s.as) != 2 || q.met >= mostAgainst || s.as[0].Len() == 1 && t.Len() == 1 && s.as[0].Terms()[0].X == t.Terms()[0].X {
+				return // or against its own dividend, which it is below
+			}
+			key := "galois@" + n + "@" + t.String()
+			if q.read[key] {
+				return
+			}
+			q.read[key] = true
+			q.met++
+			a, b := s.as[0], s.as[1]
+			least := presburger.Ge(presburger.Var(n).Add(t, -1))
+			p := x.arith(OMul, b, t)
+			q.prod(p)
+			times := presburger.Ge(a.Add(p, -1))
+			q.add(known.Always(presburger.Implies(presburger.And(presburger.Ge(a), presburger.Ge(b.Add(presburger.Const(1), -1))), presburger.Iff(least, times))))
+			// and of a quotient compared with another by the same divisor, what the other is: p·b ≤ c < p·b + b of p = c / b, the law at p itself
+			for _, xc := range t.Terms() {
+				o, key := x.syms[xc.X], "euclid@"+xc.X
+				if o.f != "#div" || len(o.as) != 2 || o.as[1].String() != b.String() || q.read[key] {
+					continue
+				}
+				q.read[key] = true
+				pb := x.arith(OMul, b, presburger.Var(xc.X))
+				q.prod(pb)
+				rest := o.as[0].Add(pb, -1) // c − p·b
+				q.add(known.Always(presburger.Implies(presburger.And(presburger.Ge(o.as[0]), presburger.Ge(b.Add(presburger.Const(1), -1))),
+					presburger.And(presburger.Ge(rest), presburger.Ge(b.Add(rest, -1).Add(presburger.Const(1), -1))))))
+			}
+		})
+	}
+	for _, h := range q.goals {
+		ask(h, true)
+	}
+	for i := 0; i < q.known.Len() && q.met < mostAgainst; i++ {
+		ask(q.known.All()[i], false)
+	}
+}
+
+// prod notes the products a term is of, and those its factors and a quotient's dividend are, as ones the question is about.
+func (q *query) prod(l presburger.Lin) {
+	for _, xc := range l.Terms() {
+		s, ok := q.x.syms[xc.X]
+		if !ok || s.f != "#mul" && s.f != "#div" || slices.Contains(q.prods, xc.X) || len(q.prods) > 4*mostProducts {
+			continue
+		}
+		if s.f == "#mul" {
+			q.prods = append(q.prods, xc.X)
+			if p, ok := q.x.polys[xc.X]; ok { // and its monomials
+				q.prod(p)
+			}
+		}
+		for _, a := range s.as {
+			q.prod(a)
+		}
+	}
+}
+
+// mostAgainst is how many terms a question's quotients are asked at.
+const mostAgainst = 8
+
+// against gives f each quotient a formula compares with a term of unknowns, and the least term the one side says it is at least: v ≥ t, or v ≤ t − 1. A goal is read whole; of what is known, what is so outright, and any equation, which a
+// choice's arm gives its value by. The axioms are implications, and what their premises compare is no question of the program's: read, they brought a product for each, and each product its own axioms (shrink-2026-12-20).
+func (x *prover) against(h *presburger.Formula, as, goal bool, f func(v string, t presburger.Lin)) {
+	switch h.Kind {
+	case presburger.FGe, presburger.FEq:
+		if n := h.T.Len(); n < 2 || n > 4 {
+			return
+		}
+		for _, xc := range h.T.Terms() {
+			if !xc.C.Abs().Is1() || x.syms[xc.X].f != "#div" {
+				continue
+			}
+			v := presburger.Var(xc.X)
+			if xc.C.Sign() > 0 { // v + u ≥ 0
+				f(xc.X, v.Add(h.T, -1))
+			} else { // u − v ≥ 0
+				f(xc.X, h.T.Add(v, 1).Add(presburger.Const(1), 1))
+			}
+		}
+	case presburger.FNot:
+		x.against(h.Xs[0], !as, goal, f)
+	case presburger.FAnd, presburger.FOr:
+		for _, g := range h.Xs {
+			if goal || (h.Kind == presburger.FAnd) == as || g.Kind == presburger.FEq && as {
+				x.against(g, as, goal, f)
+			}
+		}
+	}
+}
+
+// PlantQuotientAgainstNumbers asks a quotient's law at numbers alone (TestAProductGrowsWithItsFactor).
+var PlantQuotientAgainstNumbers bool
+
+// grows is that a product grows with its factor: for c ≥ 0, a ≤ b gives c·a ≤ c·b, and a < b gives c·a + c ≤ c·b. It is the products of two known inequalities, c ≥ 0 with b − a ≥ 0 and with b − a − 1 ≥ 0, linear in the two
+// products where both are in the question already (Handelman 1988's certificate at degree two; the reformulation of Sherali and Adams 1990, and `nlinarith`'s step), and so asked of those alone. A product is else a symbol, which
+// knows its ends (envelope) and not what another product of its factor is. PlantProductsApart.
+func (q *query) grows() {
+	q.galoisAt()
+	x := q.x
+	if x.quick || PlantProductsApart {
+		return
+	}
+	for _, h := range q.goals {
+		for _, n := range x.symbols(h) {
+			q.prod(presburger.Var(n))
+		}
+	}
+	var ps []string // the question's own first
+	for _, n := range q.prods {
+		if q.seen[n] && len(ps) < mostProducts {
+			ps = append(ps, n)
+		}
+	}
+	for _, n := range x.symOrder {
+		if q.seen[n] && x.syms[n].f == "#mul" && len(x.syms[n].as) == 2 && len(ps) < mostProducts && !slices.Contains(ps, n) {
+			ps = append(ps, n)
+		}
+	}
+	q.within(ps)
+	for i, p := range ps {
+		for _, r := range ps[:i] {
+			key := "grows@" + p + "@" + r
+			if q.read[key] {
+				continue
+			}
+			q.read[key] = true
+			s, t := x.syms[p].as, x.syms[r].as
+			for j := 0; j < 4; j++ {
+				c, a, b := s[j&1], s[1-j&1], t[1-j>>1]
+				if c.String() != t[j>>1].String() {
+					continue
+				}
+				d := b.Add(a, -1)
+				if _, ok := number(d); ok { // the expansion says it
+					continue
+				}
+				up := presburger.Var(r).Add(presburger.Var(p), -1) // c·b − c·a
+				for _, w := range []struct{ d, up presburger.Lin }{{d, up}, {d.Scale(-1), up.Scale(-1)}} {
+					q.add(known.Always(presburger.Implies(presburger.And(presburger.Ge(c), presburger.Ge(w.d)), presburger.Ge(w.up))))
+					q.add(known.Always(presburger.Implies(presburger.And(presburger.Ge(c), presburger.Ge(w.d.Add(presburger.Const(1), -1))), presburger.Ge(w.up.Add(c, -1)))))
+				}
+				break
+			}
+		}
+	}
+}
+
+// within is grows where the other factor is a number: for c ≥ 0, a ≤ N gives c·a ≤ N·c, of each bound N of a factor the question states. The envelope has it of the bounds the intervals know, which are of a value where it is made; a guard's
+// is the question's, `w > 2^16 -> … else` (shrink-2026-12-20). PlantGuardsBoundNoProduct.
+func (q *query) within(ps []string) {
+	x := q.x
+	if len(ps) == 0 || PlantGuardsBoundNoProduct {
+		return
+	}
+	of := map[string]*[2]*big.Int{} // of a factor, the greatest number it is known to be at least and the least it is at most
+	for _, p := range ps {
+		for _, a := range x.syms[p].as {
+			if a.Len() == 1 {
+				of[a.String()] = &[2]*big.Int{}
+			}
+		}
+	}
+	for _, h := range q.known.All() { // each looked at, a program's guard being anywhere among them, and most put by at a glance
+		x.bounds(h, true, func(v string, n *big.Int, upper bool) {
+			switch b := of[presburger.Var(v).String()]; {
+			case b == nil:
+			case upper && (b[1] == nil || n.Cmp(b[1]) < 0):
+				b[1] = n
+			case !upper && (b[0] == nil || n.Cmp(b[0]) > 0):
+				b[0] = n
+			}
+		})
+	}
+	for _, p := range ps {
+		s := x.syms[p].as
+		for j := range s {
+			a, c := s[j], s[1-j]
+			b := of[a.String()]
+			if b == nil {
+				continue
+			}
+			for side, n := range b {
+				key := fmt.Sprint("within@", p, "@", j, "@", n, side)
+				if n == nil || q.read[key] {
+					continue
+				}
+				q.read[key] = true
+				in, up := presburger.ConstBig(n).Add(a, -1), presburger.Const(0).Plus(c, presburger.ZBig(n)).Add(presburger.Var(p), -1) // N − a, N·c − a·c
+				if side == 0 {
+					in, up = in.Scale(-1), up.Scale(-1)
+				}
+				q.add(known.Always(presburger.Implies(presburger.And(presburger.Ge(c), presburger.Ge(in)), presburger.Ge(up))))
+			}
+		}
+	}
+}
+
+// bounds gives f each number a variable is known to be at most or at least by a formula, taken as it is or negated: a bound inside a disjunction is known of nothing.
+func (x *prover) bounds(h *presburger.Formula, as bool, f func(v string, n *big.Int, upper bool)) {
+	switch h.Kind {
+	case presburger.FGe, presburger.FEq:
+		if h.T.Len() != 1 || h.Kind == presburger.FEq && !as {
+			return
+		}
+		one := big.NewInt(1)
+		for _, xc := range h.T.Terms() {
+			if !xc.C.Abs().Is1() {
+				return
+			}
+			k := presburger.KOf(h.T)
+			up := xc.C.Sign() < 0 // k − v ≥ 0, or v + k ≥ 0
+			n := new(big.Int).Set(k)
+			if !up {
+				n.Neg(n)
+			}
+			if h.Kind == presburger.FEq {
+				f(xc.X, n, true)
+				f(xc.X, n, false)
+				return
+			}
+			if !as { // ¬(v ≤ n) is v ≥ n + 1
+				if up {
+					n.Add(n, one)
+				} else {
+					n.Sub(n, one)
+				}
+				up = !up
+			}
+			f(xc.X, n, up)
+		}
+	case presburger.FNot:
+		for _, g := range h.Xs {
+			x.bounds(g, !as, f)
+		}
+	case presburger.FAnd, presburger.FOr:
+		if (h.Kind == presburger.FOr) == as {
+			return
+		}
+		for _, g := range h.Xs {
+			x.bounds(g, as, f)
+		}
+	}
+}
+
+// PlantGuardsBoundNoProduct bounds a product by its factors' intervals alone (TestAProductGrowsWithItsFactor).
+var PlantGuardsBoundNoProduct bool
+
+// mostProducts is how many of a question's products are compared.
+const mostProducts = 12
+
+// PlantProductsApart compares no two products (TestAProductGrowsWithItsFactor).
+var PlantProductsApart bool
 
 // PlantQuotientUnbounded keeps a quotient by an unknown between 0 and its dividend, and no more (TestADigitOfALongDivisionIsADigit).
 var PlantQuotientUnbounded bool

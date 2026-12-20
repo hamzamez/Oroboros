@@ -275,6 +275,7 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 	if decideGuards(tg, f) {
 		leg = Decide(tg, f, checked)
 	}
+	leg = eraseCounters(tg, f, checked, leg)
 	if d, rep := exactDemand(tg, f, sig); len(d) > 0 {
 		f.exactDemand = d
 		if !plan.Holds() {

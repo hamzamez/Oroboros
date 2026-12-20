@@ -174,7 +174,8 @@ On Windows the inner loops over integers of any size use the machine's two carry
 
 Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to Go by hand
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)); and `grep`, by `regexp`, level with Go by hand and copying no line ([grep](gauntlet/results/grep-2026-12-20.md));
-and `unzip`, by `archive/zip`, which writes nothing outside its folder whatever an archive's names say, and which found two wrong answers of
+`shrink`, by `image`, a picture made smaller with every box of pixels proven inside it, which taught the prover that a product grows with its
+factor ([shrink](gauntlet/results/shrink-2026-12-20.md)); and `unzip`, by `archive/zip`, which writes nothing outside its folder whatever an archive's names say, and which found two wrong answers of
 the compiler, fixed ([unzip](gauntlet/results/unzip-2026-12-20.md)).
 
 1. The next program on Go's packages. `csvcut`, the columns of a CSV, and `base64`, with the law that decoding undoes encoding proven, are built, and proofs are found

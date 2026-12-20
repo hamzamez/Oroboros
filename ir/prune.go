@@ -372,7 +372,41 @@ var PlantLatentCallPruned bool
 // a table, the facts it gave being drawn already and true of what remains, and Prune then takes the table, its stores and its
 // fill. An assumption over what the computation computes anyway stays: it costs nothing and later analyses read it.
 // PlantGhostKept keeps every assumption. It answers whether it took any out.
-func EraseGhosts(tg *emit.Target, f *Func) bool {
+func EraseGhosts(tg *emit.Target, f *Func) bool { return eraseGhosts(tg, f, false) }
+
+// eraseCounters is EraseGhosts of the rest that costs something and that the computation does not need: A LOOP'S VARIABLE, an n that only `invariant s <= 65535 * n` reads, counted in each round; and WHAT NO WORD HOLDS, `2^62 * n`,
+// which was held exactly and multiplied in each round (shrink-2026-12-20). Every verdict is taken, but the intervals read the assumption still, so it is taken out of a copy, kept where the decision proves as much without it. It
+// answers the decision the program is judged and counted by, the one without the ghosts where they went: a claim's arithmetic is no operation of the program's. PlantCounterGhostKept.
+func eraseCounters(tg *emit.Target, f *Func, checked bool, leg *Legality) *Legality {
+	if PlantCounterGhostKept {
+		return leg
+	}
+	any := false
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			any = any || r.Stmts[i].Op == OAssume
+		}
+	})
+	if !any {
+		return leg
+	}
+	g := f.Copy()
+	if !eraseGhosts(tg, g, true) {
+		return leg
+	}
+	PruneDecided(tg, g.Body)
+	l := Decide(tg, g, checked)
+	if !noWorse(l, leg) {
+		return leg
+	}
+	*f = *g
+	return l
+}
+
+// PlantCounterGhostKept computes what only a proven claim is of (TestAClaimComputesNothing).
+var PlantCounterGhostKept bool
+
+func eraseGhosts(tg *emit.Target, f *Func, counters bool) bool {
 	if PlantGhostKept {
 		return false
 	}
@@ -396,6 +430,10 @@ func EraseGhosts(tg *emit.Target, f *Func) bool {
 			}
 			if p.need[v] {
 				return false
+			}
+			if counters && (p.owner[v] != nil || int(v) < len(f.facts) && len(f.facts) == f.NV() && isZ(f.Types[v]) && !f.facts[v].v.bot &&
+				!f.facts[v].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) && !f.facts[v].v.within(ei(0), u64Max)) {
+				return true
 			}
 			if o, ok := p.of[v]; ok {
 				return walk(o.Of) || walk(o.Other)

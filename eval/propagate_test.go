@@ -12,7 +12,7 @@ import (
 
 // AN INVARIANT'S TERMS BOUND EACH OTHER (the book's finding 300, ir/propagate.go): an exported quotient by repeated doubling, its
 // result bounded by `ans + ans + a <= n` and `0 <= a` alone, which give ans <= n / 2. Read one comparison at a time, ans was
-// unbounded, `ans + ans` held in ℤ, and the result's `(0..2^31)` refused as arbitrary precision. The planted fault reads each
+// unbounded and the program refused. The planted fault reads each
 // comparison once, alone.
 func TestAQuotientsResultIsBoundedByItsInvariant(t *testing.T) {
 	const src = `export fn quotient(n ∈ 0..2^31, b ∈ 2..2^31) (0..2^31) {
@@ -37,8 +37,8 @@ func TestAQuotientsResultIsBoundedByItsInvariant(t *testing.T) {
 	ir.PlantAssumedOneAtATime, ir.PlantFitUnasked = true, true // the prover, asked the fit, knows the invariant whole
 	_, err := compile("go", p, "", "gen", false)
 	ir.PlantAssumedOneAtATime, ir.PlantFitUnasked = false, false
-	if err == nil || !strings.Contains(err.Error(), "arbitrary precision") {
-		t.Errorf("PlantAssumedOneAtATime: want the result refused as arbitrary precision, got %v", err)
+	if err == nil || !strings.Contains(err.Error(), "in ans + m") { // ans unbounded, past the word
+		t.Errorf("PlantAssumedOneAtATime: want ans + m refused, its ans unbounded, got %v", err)
 	}
 }
 

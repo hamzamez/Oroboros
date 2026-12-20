@@ -1,5 +1,0 @@
-export fn cell(grid ∈ Array(0..255), height ∈ 1..1000, width ∈ 1..1000, row ∈ 0..999, col ∈ 0..999) (Int)
-    where len(grid) == height * width && row < height && col < width
-{
-    grid[row * width + col]
-}

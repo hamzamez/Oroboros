@@ -493,44 +493,16 @@ already written. It is chapter 19's running maximum with a word for what is bein
 
 ### The grid
 
-Chapter 14 laid a grid out as one table, row after row, and left a debt: cell (row, col) is at position
+Chapter 14 laid a grid out as one table, row after row: cell (row, col) is at position
 `row * width + col`, and the program *tested* that this is inside. Surely it must be, if the table has
-`height * width` cells, `row` is below `height` and `col` below `width`:
-
-<!-- file docs/book/code/induction/no-grid.oro -->
-```oro
-export fn cell(grid ∈ Array(0..255), height ∈ 1..1000, width ∈ 1..1000, row ∈ 0..999, col ∈ 0..999) (Int)
-    where len(grid) == height * width && row < height && col < width
-{
-    grid[row * width + col]
-}
-```
-
-<!-- gen go docs/book/code/induction/no-grid.oro -->
-```
-gen: induction-cell: grid[row * width + col] is an indexing, and row * width + col < len(grid) does not follow
-  known: 0 < len(grid), len(grid) <= 1000000, 0 <= col, col <= 999, col < width, 0 < width, width <= 1000, 0 <= row (and 4 more)
-  false at: col = 1, len(grid) = 3, height = 2, row = 1, width = 2
-```
-
-Look at the last line. It offers a grid 2 high and 2 wide with 3 cells in it, which is no grid: 2 × 2 is 4.
-The compiler holds `height * width` as a number it knows little about, so to it 3 is as good as any. That
-is the sign of a product it cannot see through.
-
-What is missing is that *more rows are at least as many cells*: if a ≤ b then a·w ≤ b·w. With w a number
-it is linear arithmetic, and the compiler knows it. With w unknown it is a product of two unknowns. But it
-is true at w = 0, and each step of w adds a on one side and b on the other:
+`height * width` cells, `row` is below `height` and `col` below `width`. It must, and it needs no
+induction:
 
 <!-- file docs/book/code/induction/grid.oro -->
 ```oro
-lemma rows(a ∈ Nat, b ∈ Nat, w ∈ Nat) where a <= b ensure a * w <= b * w {
-    if w > 0 { assert rows(a, b, w - 1) }
-}
-
 export fn cell(grid ∈ Array(0..255), height ∈ 1..1000, width ∈ 1..1000, row ∈ 0..999, col ∈ 0..999) (Int)
     where len(grid) == height * width && row < height && col < width
 {
-    assert rows(row + 1, height, width)
     grid[row * width + col]
 }
 ```
@@ -543,9 +515,49 @@ func InductionCell(v0 []byte, v1 int, v2 int, v3 int, v4 int) int {
 }
 ```
 
-Used at `row + 1` and `height`, it says that (row + 1)·width is at most the number of cells, and
-`row * width + col` is below (row + 1)·width because `col < width`. The test is gone. So the first row of
-§19.9's table of walls has a door in it, and this lemma is the one to copy when you need it.
+The reason is that *more rows are at least as many cells*. `row + 1 <= height` is a fact and
+`0 <= width` is another, and two facts may be multiplied: (row + 1)·width is at most height·width, the
+number of cells. And `row * width + col` is below (row + 1)·width because `col < width`. The compiler
+multiplies so where two products **share a factor**, as `row * width` and `height * width` do, and
+where they do not it does not guess:
+
+<!-- file docs/book/code/induction/no-squares.oro -->
+```oro
+export fn area(a ∈ 0..1000, b ∈ 0..1000) (Int) where a <= b {
+    assert a * a <= b * b
+    b * b - a * a
+}
+```
+
+<!-- gen go docs/book/code/induction/no-squares.oro -->
+```
+gen: induction-area: an `assert` does not follow at its point: a * a <= b * b
+  known: 0 <= a, a <= 1000, 0 <= b, b <= 1000, a <= b
+  false at: a = 1, b = 2
+  run at a = 1, b = 2: it holds there: what the compiler knows does not decide it
+```
+
+A square on the longer side is the larger one, and the compiler has been told that a ≤ b. But `a * a` and
+`b * b` have no factor in common. Say the one that stands between them, which has one in common with each:
+
+<!-- file docs/book/code/induction/squares.oro -->
+```oro
+export fn area(a ∈ 0..1000, b ∈ 0..1000) (Int) where a <= b {
+    assert a * a <= a * b
+    assert a * a <= b * b
+    b * b - a * a
+}
+```
+
+<!-- gen go docs/book/code/induction/squares.oro -->
+```go
+func InductionArea(v0 int, v1 int) int {
+    return ((v1 * v1) - (v0 * v0))
+}
+```
+
+So the first row of §19.9's table of walls has a door in it: a step in the middle. An induction is for what
+no number of such steps reaches, as every sum of §20.3 was.
 
 ---
 

@@ -1603,8 +1603,10 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/aes.oro", []string{"go/crypto/aes"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/rand.oro", []string{"go/crypto/rand"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "image.oro", []string{"go/image", "go/image/Rectangle", "go/image/RGBA", "go/image/Gray", "go/image/NRGBA", "go/image/Uniform", "go/image/Paletted", "go/image/Config"}, nil, true, map[string]string{
-		"go/image/Config.Width":  "a field read, the struct's projection; the survey generates its literal, not its projections",
-		"go/image/Config.Height": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/image/Rectangle.MinX": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/image/Rectangle.MinY": "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/image/Config.Width":   "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/image/Config.Height":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, []string{"go/image/Image"}, nil},
 	{"go", "targets/go", "image/draw.oro", []string{"go/image/draw"}, nil, true, map[string]string{
 		"go/image/draw.Over": "an Op constant the survey does not generate (a named type), held as its integer",

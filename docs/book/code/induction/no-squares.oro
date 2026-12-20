@@ -1,0 +1,4 @@
+export fn area(a ∈ 0..1000, b ∈ 0..1000) (Int) where a <= b {
+    assert a * a <= b * b
+    b * b - a * a
+}

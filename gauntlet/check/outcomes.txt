@@ -415,6 +415,17 @@
 == examples/hello.oro windows refused
    gen: examples/hello.oro: in main, line 19: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/image/shrink.oro go emitted 1dc4d40df411d50dccca86fb8ad03b67fc742d8b4020336c5d8cd9b1a16082c8
+   note: gen-main: 38 of 38 integer operations bounded; 4 of 4 loop(s) proven terminating
+== examples/image/shrink.oro browser refused
+   gen: examples/image/shrink.oro: in main, line 94: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/image/shrink.oro java refused
+   gen: examples/image/shrink.oro: in main, line 94: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/image/shrink.oro windows refused
+   gen: examples/image/shrink.oro: in main, line 94: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/int/collatz.oro go refused
    gen: gen-collatz: 5 of 5 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
      go./ [0, +inf] in go.`/`(x, 2)
@@ -537,7 +548,7 @@
 == examples/io/freq.oro java emitted db3ccdec32b422bf05680d7f3f08f2cfe800e918c131b666a6bca73583a23e5a
    note: gen-main: 55 of 55 integer operations bounded; 16 of 16 loop(s) proven terminating
 == examples/io/freq.oro windows emitted 7c7ed0581ae4a00787e6c7a689907f195255a41965615c627af563e9c720af07
-   note: gen-main: 135 of 135 integer operations bounded; 26 of 27 loop(s) proven terminating
+   note: gen-main: 133 of 133 integer operations bounded; 28 of 29 loop(s) proven terminating
 == examples/io/jsonfmt.oro go emitted 9cd01ce88a302154642169eb0911037d52b9a604f5ae0fc8aec93deaf9d3d8b7
    note: gen-main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro browser refused
@@ -753,7 +764,7 @@
    note: gen-main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/logic/lookup.oro windows emitted fef08ebec04a36e575959d64c4a3feb444855c29e3490da8a3e279fde271a72e
    note: gen-rank: 18 of 18 integer operations bounded; 5 of 5 loop(s) proven terminating
-   note: gen-main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+   note: gen-main: 1 of 1 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/logic/maximum.oro go emitted 1182ca668eeba63c52ceb9a997e70dff11e3bd987da8e7370ab4036c23e32423
    note: gen-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/logic/maximum.oro browser emitted acfbbc222a9b14017cb1e59228c7ca9c672217651e97487fb2fcbb19b1554d24
@@ -890,7 +901,7 @@
 == examples/map/words.oro java emitted c09ef18e19b19bfe538fc653ec8df166865a76173766892ffc98cbb4734ea95f
    note: gen-main: 21 of 21 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/map/words.oro windows emitted 7f2baf0428d70f337f3c385a9e4e80692e4bf3f95a173274f5a05f21e2a577a5
-   note: gen-main: 101 of 101 integer operations bounded; 42 of 45 loop(s) proven terminating
+   note: gen-main: 99 of 99 integer operations bounded; 42 of 45 loop(s) proven terminating
 == examples/match/runs.oro go emitted 30530215149aaf765553609fade8e5fe7636a53f17c6c51fbf7dd5834108d5e1
    note: gen-runs: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/match/runs.oro browser refused

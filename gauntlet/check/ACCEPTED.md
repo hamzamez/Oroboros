@@ -11082,3 +11082,19 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/os/unzip.oro go`
 - new source — `examples/os/unzip.oro java`
 - new source — `examples/os/unzip.oro windows`
+
+## 2026-12-20 — on d1a5c582, with uncommitted changes
+
+**Reason:** shrink, a new program of the corpus, built on go and refused on the three targets with no image, 32 operations and 6 loops more proven; on windows the counts of freq, words and lookup, whose claims' own arithmetic is no longer counted, their text the same
+
+1220 runs: 862 emitted, 358 refused; 6700 of 6702 integer operations bounded, 1516 of 1573 loops proven. compiler pass, differential pass, tooling pass.
+
+7 change(s):
+
+- new source — `examples/image/shrink.oro browser`
+- new source — `examples/image/shrink.oro go`
+- new source — `examples/image/shrink.oro java`
+- new source — `examples/image/shrink.oro windows`
+- compiler output changed — `examples/io/freq.oro windows`
+- compiler output changed — `examples/logic/lookup.oro windows`
+- compiler output changed — `examples/map/words.oro windows`

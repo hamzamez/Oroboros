@@ -93,7 +93,9 @@ elimination. Over it:
 - a pure function is a symbol, equal at equal arguments, and what its header says of it is tried at the arguments there are;
 - what a loop keeps is found where it can be, differences and bounds of its variables and the lengths they are read against, and stated
   where it cannot, by `invariant`;
-- a product of two unknowns is a term of its own, bounded by their intervals.
+- a product of two unknowns is a term of its own, bounded by their intervals and by what a guard says of a factor; two that share a factor
+  are compared by the other, for c ≥ 0, a ≤ b gives c·a ≤ c·b; and a quotient is at least t exactly where t times its divisor is at most its
+  dividend ([shrink](../../gauntlet/results/shrink-2026-12-20.md)).
 
 So a claim may be true and not proven. The refusal says it **does not follow**, and what is known of the names in it.
 

@@ -141,6 +141,10 @@ examples/hello.oro go 187
 examples/hello.oro browser 62
 examples/hello.oro java 93
 examples/hello.oro windows 218
+examples/image/shrink.oro go 2734
+examples/image/shrink.oro browser 62
+examples/image/shrink.oro java 109
+examples/image/shrink.oro windows 250
 examples/int/collatz.oro go 156
 examples/int/collatz.oro browser 46
 examples/int/collatz.oro java 31

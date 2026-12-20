@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 596 planted faults, registered so that a memo can key on the active ones.
+// 600 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -101,6 +101,7 @@ func init() {
 		"PlantCopyUnweighed":                &PlantCopyUnweighed,
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
+		"PlantCounterGhostKept":             &PlantCounterGhostKept,
 		"PlantDeadComputed":                 &PlantDeadComputed,
 		"PlantDeadTableHoldsNothing":        &PlantDeadTableHoldsNothing,
 		"PlantDecidedFault":                 &PlantDecidedFault,
@@ -198,6 +199,7 @@ func init() {
 		"PlantGuardKeepsRow":                &PlantGuardKeepsRow,
 		"PlantGuardOfTheOtherArm":           &PlantGuardOfTheOtherArm,
 		"PlantGuardZoneUnrecorded":          &PlantGuardZoneUnrecorded,
+		"PlantGuardsBoundNoProduct":         &PlantGuardsBoundNoProduct,
 		"PlantGuardsUnreadAtExits":          &PlantGuardsUnreadAtExits,
 		"PlantHaltsAskedAgain":              &PlantHaltsAskedAgain,
 		"PlantHandedUnasked":                &PlantHandedUnasked,
@@ -384,6 +386,7 @@ func init() {
 		"PlantProductSided":                 &PlantProductSided,
 		"PlantProductUnbounded":             &PlantProductUnbounded,
 		"PlantProductUnexpanded":            &PlantProductUnexpanded,
+		"PlantProductsApart":                &PlantProductsApart,
 		"PlantPromiseOfAnElementUnread":     &PlantPromiseOfAnElementUnread,
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
@@ -392,6 +395,7 @@ func init() {
 		"PlantPutOwnedByShape":              &PlantPutOwnedByShape,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
 		"PlantQuestionPursued":              &PlantQuestionPursued,
+		"PlantQuotientAgainstNumbers":       &PlantQuotientAgainstNumbers,
 		"PlantQuotientFault":                &PlantQuotientFault,
 		"PlantQuotientNoCompose":            &PlantQuotientNoCompose,
 		"PlantQuotientOfTheBox":             &PlantQuotientOfTheBox,

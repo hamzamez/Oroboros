@@ -836,6 +836,9 @@ func (x *prover) symbolOf(n string, e *Expr, args []V, env map[string]presburger
 // PlantProductSided compares two products' factors side by side, as before (TestALoopComputesItsSpec).
 var PlantProductSided bool
 
+// PlantElemsUnmatched matches a ∀ over a table's elements by the table among its arguments (TestAClaimOfALiteralTable).
+var PlantElemsUnmatched bool
+
 // PlantSpecTableIncongruent leaves a spec of a table out of congruence (TestASpecIsItsEquation).
 var PlantSpecTableIncongruent bool
 
@@ -945,14 +948,16 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 			}
 		case ESym:
 			nth := -1
+			// what symbolOf names a function for each table of, elems among them: ∀ x : x ∈ elems(t) ⇒ φ was asked at nothing (litelem-2026-12-20). PlantElemsUnmatched.
+			byTable := e.Spec != nil || e.X == core.ElemsName && !PlantElemsUnmatched
 			for i, a := range e.Args {
 				// a spec of a table is a function for each table, its arguments the rest (symbolOf): ∀ x : count(a, n, x) == count(b, n, x) is asked at each x a count of
 				// any table is taken of. PlantSpecUnmatched counts the table among them, and the ∀ was asked at nothing.
-				if e.Spec != nil && a.K == EArg && !isZ(x.f.Types[s.args[a.I]]) && !PlantSpecUnmatched {
+				if byTable && a.K == EArg && !isZ(x.f.Types[s.args[a.I]]) && !PlantSpecUnmatched {
 					continue
 				}
 				nth++
-				if e.Spec == nil || PlantSpecUnmatched {
+				if !byTable || PlantSpecUnmatched {
 					nth = i
 				}
 				if a.K == EVar && a.X == s.x {

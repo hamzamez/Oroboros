@@ -1,7 +1,6 @@
 package ir
 
 import (
-	"sort"
 	"strings"
 )
 
@@ -101,16 +100,34 @@ func sizeChangeTerminates(edges []scGraph, floored func(int) bool) bool {
 	if len(edges) == 0 {
 		return true // no back edge is taken: the loop runs its body once
 	}
+	// one idempotent graph with no strict floored arc decides it, whatever the rest of the closure is, so each is asked as it is found (sctfail-2026-12-20): the closure of a parser's loop, which is proven nothing of, was
+	// made whole, 4,096 graphs, at each decision, and then read. PlantClosureWhole reads it at the end.
+	bad := func(g scGraph, k string) bool {
+		for j := 0; j < g.n; j++ {
+			if g.at(j, j) == scStrict && floored(j) {
+				return false
+			}
+		}
+		return composeSC(g, g).key() == k
+	}
 	seen := map[string]scGraph{}
 	var work []scGraph
-	add := func(g scGraph) {
-		if _, dup := seen[g.key()]; !dup {
-			seen[g.key()] = g
-			work = append(work, g)
+	add := func(g scGraph) bool {
+		k := g.key()
+		if _, dup := seen[k]; dup {
+			return true
 		}
+		if !PlantClosureWhole && bad(g, k) {
+			return false
+		}
+		seen[k] = g
+		work = append(work, g)
+		return true
 	}
 	for _, e := range edges {
-		add(e)
+		if !add(e) {
+			return false
+		}
 	}
 	for len(work) > 0 {
 		if len(seen) >= 4096 {
@@ -119,29 +136,27 @@ func sizeChangeTerminates(edges []scGraph, floored func(int) bool) bool {
 		g := work[len(work)-1]
 		work = work[:len(work)-1]
 		for _, e := range edges {
-			add(composeSC(g, e))
+			ClosureMade++
+			if !add(composeSC(g, e)) {
+				return false
+			}
 		}
 	}
-	keys := make([]string, 0, len(seen))
-	for k := range seen {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	for _, k := range keys {
-		g := seen[k]
-		if composeSC(g, g).key() != k {
-			continue // not idempotent
-		}
-		ok := false
-		for j := 0; j < g.n && !ok; j++ {
-			ok = g.at(j, j) == scStrict && floored(j)
-		}
-		if !ok {
-			return false
+	if PlantClosureWhole {
+		for k, g := range seen {
+			if bad(g, k) {
+				return false
+			}
 		}
 	}
 	return true
 }
+
+// ClosureMade counts the compositions made, for a test; PlantClosureWhole makes the closure before it is asked, as before (TestAClosureIsAskedAsItIsMade).
+var (
+	ClosureMade       int
+	PlantClosureWhole bool
+)
 
 // terminates is the theorem applied to one loop, after its last evaluation:
 // s the loop, cur its parameters' facts at the head, lc its exits' records.

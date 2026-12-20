@@ -74,6 +74,11 @@ func (e *ev) formula(t func() Val) (p *ir.Prop, args []ir.V, why string) {
 			}
 			e.owning = false
 		}
+		if was == nil && !e.cur.closed { // owed or given
+			for _, t := range c.elems {
+				e.literalElements(t)
+			}
+		}
 	}()
 	return e.propOf(t()), nil, ""
 }
@@ -575,7 +580,8 @@ func (e *ev) elementsOf(sig *core.Sig, as []Val) {
 
 // ownElements states of a table that each element of it is one.
 func (e *ev) ownElements(t Val) {
-	if n, ok := tableOf(t); !ok || e.saidElems[n] || PlantElementsUnstated {
+	n, ok := tableOf(t)
+	if !ok || e.saidElems[n] || PlantElementsUnstated {
 		return
 	}
 	p, args, _ := e.formula(func() Val {
@@ -585,6 +591,29 @@ func (e *ev) ownElements(t Val) {
 	})
 	e.assumeThat(p, args, "#elems")
 }
+
+// literalElements says what the elements of a table written out are, ∀ x : x ∈ elems(t) ⇒ x is one of its integers. A call makes a literal a table of the program before its promise is read, which says `r[p] ∈ elems(t)` of
+// that table, and `r[0] == 87 || r[0] == 503` was open (litelem-2026-12-20). Once a table, where a formula first speaks of its elements. PlantMadeElementsUnsaid.
+func (e *ev) literalElements(t Val) {
+	n, ok := tableOf(t)
+	g, made := e.literalOf[n]
+	if !ok || !made || PlantMadeElementsUnsaid {
+		return
+	}
+	delete(e.literalOf, n)
+	p, args, _ := e.formula(func() Val {
+		x := term{&ir.Expr{K: ir.EVar, X: "x"}}
+		in := e.among(g, x)
+		if in == nil {
+			panic(undecided{"not of integers"})
+		}
+		return prop{&ir.Prop{K: ir.PForall, X: "x", Subs: []*ir.Prop{e.isElement(t, x), in}}}
+	})
+	e.assumeThat(p, args, "#elems")
+}
+
+// PlantMadeElementsUnsaid says nothing of what a table made of a literal holds (TestAClaimOfALiteralTable).
+var PlantMadeElementsUnsaid bool
 
 // tableOf is the value a table is, where it is one column.
 func tableOf(t Val) (ir.V, bool) {

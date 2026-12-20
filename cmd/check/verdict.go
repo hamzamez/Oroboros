@@ -215,12 +215,28 @@ func (c *checker) recordRun(began string, tier2 bool, emissions map[string]strin
 		}
 	}
 	if scratch {
-		v.Scratch = v.When
-		if c.night {
-			v.Faults = v.When
-		}
+		v = c.ran(v, time.Now())
 	}
 	_ = c.writeVerdict(v)
+}
+
+// wholeRun is whether every step ran from scratch, here, and passed.
+func (c *checker) wholeRun() bool {
+	for _, r := range c.results {
+		if r.status != pass || r.reused {
+			return false
+		}
+	}
+	return !c.incremental && c.chaptersReused == 0
+}
+
+// ran is v with when a run from scratch ended, and where it was the night's, when every fault was planted.
+func (c *checker) ran(v runRecord, now time.Time) runRecord {
+	v.Scratch = now.Format(time.RFC3339)
+	if c.night {
+		v.Faults = v.Scratch
+	}
+	return v
 }
 
 // reuseRefusal is why a record does not decide this accept, "" when it does:

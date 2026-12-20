@@ -38,6 +38,8 @@ func TestAClaimOfALiteralTable(t *testing.T) {
 		{"one table written twice", named(two), ""},
 		{"two of one length", named("array { 503, 88 }"), no},
 		{"an element of it", main(two, "s[0] == 87 || s[0] == 503"), ""},
+		{"an element of a sort of it", main(two, "(r[0] == 87 || r[0] == 503) && sort.count(r, 2, 87) == 1"), ""},
+		{"an element its sort has not", main(two, "(r[0] == 87 || r[0] == 504) && sort.count(r, 2, 87) == 1"), no},
 		{"an element it has not", main(two, "s[0] == 87 || s[0] == 504"), no},
 	})
 	if !planted.Due(t) {
@@ -47,4 +49,7 @@ func TestAClaimOfALiteralTable(t *testing.T) {
 	logicPlanted(t, &ir.PlantLiteralByLength, "with a literal its length, any two of one length are one", named("array { 503, 88 }"), "")
 	logicPlanted(t, &ir.PlantSpecFuelOfConstants, "with a constant's chain cut, a closed count is open", main(two, "count(t, 2, 87) == 1"), no)
 	logicPlanted(t, &eval.PlantLiteralElemsLost, "with a literal's elements lost, a promise of them is", main(two, "s[0] == 87 || s[0] == 503"), no)
+	const ofSort = "(r[0] == 87 || r[0] == 503) && sort.count(r, 2, 87) == 1"
+	logicPlanted(t, &eval.PlantMadeElementsUnsaid, "with a literal's table said nothing of, an element of its sort is any integer", main(two, ofSort), no)
+	logicPlanted(t, &ir.PlantElemsUnmatched, "with a ∀ over elements matched by the table, it is asked at none", main(two, ofSort), no)
 }

@@ -182,7 +182,41 @@ func (in *interp) region(r *Region) exit {
 	}
 }
 
-func intv(x int64) cval { return cval{i: big.NewInt(x)} }
+func intv(x int64) cval { return cval{i: bigOf(x)} }
+
+// smalls are the integers a run mostly makes, made once: a value of a run is never written, each operation's result its own, so one stands for every occurrence. A notation's parse spent three fifths of its run making
+// its constants again (sctfail-2026-12-20).
+var smalls = func() (xs [1280]big.Int) {
+	for k := range xs {
+		xs[k].SetInt64(int64(k) - 256)
+	}
+	return
+}()
+
+// bigOf is x as an integer of any size, not to be written.
+func bigOf(x int64) *big.Int {
+	if x >= -256 && x < int64(len(smalls))-256 {
+		return &smalls[x+256]
+	}
+	return big.NewInt(x)
+}
+
+// ordered is whether an order holds of a comparison's sign.
+func ordered(o Op, c int) bool {
+	switch o {
+	case OEq:
+		return c == 0
+	case ONe:
+		return c != 0
+	case OLt:
+		return c < 0
+	case OLe:
+		return c <= 0
+	case OGt:
+		return c > 0
+	}
+	return c >= 0 // OGe
+}
 
 // limit is the regions a run may enter.
 func (in *interp) limit() int {
@@ -225,8 +259,21 @@ func (in *interp) stmt(s *Stmt) {
 	// AN OPERATION IN THE WORD'S RING (`wrap`, ADR 0082's fusion and the words pass's residues) is S's: r_S of ℤ's result, which
 	// a `mod 2^64` read after it agrees with
 	case OAdd, OSub, OMul:
-		x := map[Op]func(z, a, b *big.Int) *big.Int{OAdd: (*big.Int).Add, OSub: (*big.Int).Sub, OMul: (*big.Int).Mul}[s.Op](
-			new(big.Int), a(0).i, a(1).i)
+		l, r, x := a(0).i, a(1).i, (*big.Int)(nil)
+		switch {
+		case s.Op != OMul && l.IsInt64() && r.IsInt64() && l.BitLen() < 62 && r.BitLen() < 62: // in the word, as a run's are nearly all
+			if s.Op == OAdd {
+				x = bigOf(l.Int64() + r.Int64())
+			} else {
+				x = bigOf(l.Int64() - r.Int64())
+			}
+		case s.Op == OAdd:
+			x = new(big.Int).Add(l, r)
+		case s.Op == OSub:
+			x = new(big.Int).Sub(l, r)
+		default:
+			x = new(big.Int).Mul(l, r)
+		}
 		if s.Mode == MWrap {
 			x = residueS(x)
 		}
@@ -285,8 +332,7 @@ func (in *interp) stmt(s *Stmt) {
 		} else {
 			c = a(0).i.Cmp(a(1).i)
 		}
-		r := map[Op]bool{OEq: c == 0, ONe: c != 0, OLt: c < 0, OLe: c <= 0, OGt: c > 0, OGe: c >= 0}[s.Op]
-		one(cval{b: r})
+		one(cval{b: ordered(s.Op, c)})
 	case OIndex:
 		t, k := a(0), a(1).i
 		if !k.IsInt64() || k.Int64() < 0 || k.Int64() >= int64(len(t.arr)) {
@@ -388,7 +434,7 @@ func (in *interp) stmt(s *Stmt) {
 		}
 		out := cval{tab: true}
 		for _, x := range xs {
-			out.arr = append(out.arr, big.NewInt(x))
+			out.arr = append(out.arr, bigOf(x))
 		}
 		one(out)
 	case OTabulate:

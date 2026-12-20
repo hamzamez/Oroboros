@@ -1045,7 +1045,7 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 			out = meetIV(out, diffOf(pi.Rel))
 		}
 	}
-	for ; r != nil; r = a.regionAbove(r) {
+	for ; r != nil; r = a.guardedAbove(r) {
 		pis := r.Pis
 		if up := a.regionAbove(r); PlantGuardOfTheOtherArm && up != nil {
 			for i := range up.Stmts {
@@ -1059,6 +1059,22 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 		}
 	}
 	return out
+}
+
+// guardedAbove is the nearest region r stands in that a guard names values of, the only ones orderedAt reads: a parser's arms stand deep in regions that say nothing.
+func (a *intervals) guardedAbove(r *Region) *Region {
+	if a.guarded == nil {
+		a.guarded = map[*Region]*Region{}
+	}
+	if g, ok := a.guarded[r]; ok {
+		return g
+	}
+	g := a.regionAbove(r)
+	for g != nil && len(g.Pis) == 0 && !PlantGuardOfTheOtherArm {
+		g = a.regionAbove(g)
+	}
+	a.guarded[r] = g
+	return g
 }
 
 // regionAbove is the region r stands in, nil for the function's body.

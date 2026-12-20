@@ -518,6 +518,7 @@ var PlantMeetForgets bool
 // intervals analyses one function and returns every value's fact.
 type intervals struct {
 	above   map[*Region]*Region // the region each stands in (regionAbove)
+	guarded map[*Region]*Region // the nearest of those a guard names values of (guardedAbove)
 	halting bool                // whether each loop ends is asked, and not taken as the decision had it
 	keyBuf  []byte              // a body key's argument, serialized (bodymemo.go), reused
 	// cur is the region being evaluated, and cmps the comparisons assumed in each (propagate.go)

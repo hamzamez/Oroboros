@@ -544,22 +544,17 @@ func main() {
 		if c32 != nil && c32.emissionRan {
 			digests["emission-windows32"] = emissionDigest(c32.emitted)
 		}
-		scratch := !c.incremental && len(only) == 0 && len(skipped) == 0 && !*timing
-		for _, r := range c.results {
-			if r.status != pass || r.reused {
-				scratch = false
-			}
-		}
-		if c.chaptersReused > 0 {
-			scratch = false
-		}
-		c.recordRun(began, *tier2, digests, scratch)
+		c.recordRun(began, *tier2, digests, len(only) == 0 && len(skipped) == 0 && !*timing && c.wholeRun())
 	}
 
 	if *accept != "" {
 		c.acceptRun(*accept)
 		if c32 != nil {
 			withTargets([]struct{ name, ext string }{{"windows32", "ll"}}, func() { c32.acceptRun(*accept) })
+		}
+		// its verdicts are of the tree before the baseline it wrote, and are not kept; that every step ran and passed, and every fault was planted, is (yield-2026-12-20)
+		if len(only) == 0 && len(skipped) == 0 && !*timing && c.wholeRun() {
+			_ = c.writeVerdict(c.ran(c.prior, time.Now()))
 		}
 	}
 

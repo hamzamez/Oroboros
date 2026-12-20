@@ -2,6 +2,8 @@ package ir
 
 import (
 	"fmt"
+	"math/rand"
+	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"testing"
@@ -142,4 +144,52 @@ loop v = n, k = 0 {
 			t.Errorf("%d of %d loops proven to halt\n%s", leg.Halts, leg.Loops, src)
 		}
 	}
+}
+
+// A CLOSURE IS ASKED AS IT IS MADE (sctfail-2026-12-20): one idempotent graph with no strict floored arc decides it, so asking each as it is found gives what asking them all at the end gives, of every set of edges, and
+// where the answer is no, makes far fewer.
+func TestAClosureIsAskedAsItIsMade(t *testing.T) {
+	if !planted.Due(t) {
+		return
+	}
+	seed := rand.Int63()
+	r := rand.New(rand.NewSource(seed))
+	made := map[bool]int{}
+	answers := map[bool]int{}
+	for k := 0; k < planted.Sample(4000); k++ {
+		n := 1 + r.Intn(4)
+		var edges []scGraph
+		for range 1 + r.Intn(4) {
+			g := newSCGraph(n)
+			for i := range g.a {
+				g.a[i] = scArc(max(0, r.Intn(5)-2)) // none, three times of five
+				if i%(n+1) == 0 && r.Intn(2) == 0 {
+					g.a[i] = scStrict
+				}
+			}
+			edges = append(edges, g)
+		}
+		floors := r.Intn(1 << n)
+		floored := func(j int) bool { return floors>>j&1 == 1 }
+		ask := func(whole bool) bool {
+			ClosureMade = 0
+			if whole {
+				PlantClosureWhole = true
+				defer func() { PlantClosureWhole = false }()
+			}
+			got := sizeChangeTerminates(edges, floored)
+			if !got {
+				made[whole] += ClosureMade
+			}
+			return got
+		}
+		soon, whole := ask(false), ask(true)
+		if answers[whole]++; soon != whole {
+			t.Fatalf("seed %d, %v, floors %b: %v asked as it is made, %v made whole", seed, edges, floors, soon, whole)
+		}
+	}
+	if answers[true] == 0 || answers[false] == 0 || 2*made[false] > made[true] {
+		t.Errorf("seed %d: %d proven and %d not, with %d compositions where the whole closure is %d: want both answers, and fewer than half", seed, answers[true], answers[false], made[false], made[true])
+	}
+	t.Logf("%d proven, %d not: %d compositions for %d", answers[true], answers[false], made[false], made[true])
 }

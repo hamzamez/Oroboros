@@ -53,4 +53,25 @@ func TestTheNightsFaultsAreSaid(t *testing.T) {
 			t.Errorf("%q: want it asked for, got %s", last, s)
 		}
 	}
+	// the night's run is recorded, one that accepts too, and only where every step ran and passed
+	for _, c := range []struct {
+		c     checker
+		whole bool
+	}{
+		{checker{results: map[string]result{"vet": {status: pass}, "ir": {status: pass}}}, true},
+		{checker{results: map[string]result{"vet": {status: pass}, "ir": {status: review}}}, false},
+		{checker{results: map[string]result{"vet": {status: pass, reused: true}}}, false},
+		{checker{incremental: true, results: map[string]result{"vet": {status: pass}}}, false},
+	} {
+		if got := c.c.wholeRun(); got != c.whole {
+			t.Errorf("%+v: a whole run %v, want %v", c.c.results, got, c.whole)
+		}
+	}
+	was := runRecord{Faults: at(40)}
+	if v := (&checker{}).ran(was, now); v.Faults != was.Faults || v.Scratch == "" {
+		t.Errorf("a run by day planted what its branch affects, and said it planted every fault: %+v", v)
+	}
+	if v := (&checker{night: true}).ran(was, now); strings.Contains(faultsSaid(v.Faults, now), "-night") {
+		t.Errorf("the night's run is not recorded: %+v", v)
+	}
 }

@@ -98,6 +98,7 @@ type ev struct {
 	fname     string       // the function being made
 	proving   string       // the lemma whose proof is being read, and its parameters there (lemma.go)
 	provingAt []Val
+	literalOf map[ir.V]graph      // the literal a table of the program was made of (materialize)
 	unknowns  *[]ir.V             // its unknowns, which a case of its proof adds to (cases),
 	rounds    int                 // and how many loops the proof is inside
 	given_    bool                // a definition's body at unknowns: what it owes is its calls'
@@ -1314,7 +1315,14 @@ func (e *ev) materialize(g graph) tab {
 	for c := range cols {
 		cols[c] = e.column(g, shape, c)
 	}
-	return tab{shape: shape, cols: cols}
+	out := tab{shape: shape, cols: cols}
+	if n, ok := tableOf(out); ok {
+		if e.literalOf == nil {
+			e.literalOf = map[ir.V]graph{}
+		}
+		e.literalOf[n] = g
+	}
+	return out
 }
 
 // top puts what was hoisted at the top of a function's body.

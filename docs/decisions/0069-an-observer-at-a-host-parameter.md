@@ -71,7 +71,7 @@ write `the("int 0 5", 10)` directly, and a binder's claim desugared to it compil
   keyword would claim it a second time, and could disagree with the first (ADR 0023's reason for not
   claiming what is not checked). `lent` stays a decision for borrow-research.md, for `Peek` and
   `Scanner.Bytes`, which have no caller-owned form.
-- **Admitting a string result.** A Go string is immutable and copies, so `string(b)` cannot alias. But
+- **Admitting a string result.** (Admitted 2026-12-20, when `byhour` asked: [byhour](../../gauntlet/results/byhour-2026-12-20.md).) A Go string is immutable and copies, so `string(b)` cannot alias. But
   "cannot alias" is then a fact about each target's string representation. Scalars carry no extent on
   any target. A string result can be admitted when a program asks, with that fact stated per target.
 - **An impure observer**, `os.Stdout.Write(b)`. The call may run arbitrary host code, and whether it can

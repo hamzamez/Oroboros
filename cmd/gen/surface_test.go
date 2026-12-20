@@ -71,6 +71,17 @@ func TestAConstantInARangeIsItsValue(t *testing.T) {
 	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "is not a type") {
 		t.Errorf("with cap unfolded nowhere: %v; want 0..cap no type", err)
 	}
+	core.PlantConstEndOpaque = false
+	// and by a name of two words, which the core spells another way
+	const two = "cap_bytes = 100\n\nexport fn small(n ∈ 0..cap_bytes) (0..cap_bytes) { n }\n"
+	if _, err := onGo(t, two); err != nil {
+		t.Errorf("0..cap_bytes: %v", err)
+	}
+	core.PlantConstByItsSpelling = true
+	defer func() { core.PlantConstByItsSpelling = false }()
+	if _, err := onGo(t, two); err == nil || !strings.Contains(err.Error(), "is not a type") {
+		t.Errorf("with a constant known by its spelling: %v; want 0..cap_bytes no type", err)
+	}
 }
 
 // A TOP-LEVEL VALUE MAY CLAIM ITS SET (finding 14, j.md §2.2): `cap ∈ 0..100 =

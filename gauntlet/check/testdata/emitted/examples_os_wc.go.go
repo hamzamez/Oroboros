@@ -96,28 +96,28 @@ func GenMain() int {
 				}
 				v149h, v150 := v28.Read(v140[v119:len(v140):len(v140)])
 				v149 := int(v149h)
-				var v155 int
+				var v153 int
 				if (v150 == nil) {
-					v155 = 0
+					v153 = 0
 				} else {
-					v157 := (io.EOF)
-					v158 := (errors.Is(v150, v157))
-					var v159 int
-					if v158 {
-						v159 = 1
+					v155 := (io.EOF)
+					v156 := (errors.Is(v150, v155))
+					var v157 int
+					if v156 {
+						v157 = 1
 					} else {
-						v159 = 2
+						v157 = 2
 					}
-					v155 = v159
+					v153 = v157
 				}
-				v162 := (v35 + v149)
-				var v165 int
-				if (v162 <= 4611686018427387903) {
-					v165 = v162
+				v160 := (v35 + v149)
+				var v163 int
+				if (v160 <= 4611686018427387903) {
+					v163 = v160
 				} else {
-					v165 = 4611686018427387903
+					v163 = 4611686018427387903
 				}
-				v29, v30, v31, v35, v38 = v155, 0, (v119 + v149), v165, v140
+				v29, v30, v31, v35, v38 = v153, 0, (v119 + v149), v163, v140
 				continue
 			}
 			if (v29 == 1) {
@@ -126,199 +126,199 @@ func GenMain() int {
 				continue
 			}
 			if (v29 == 2) {
-				v194 := (os.Stderr)
-				fmt.Fprintf(v194, "wc: %s: %s\n", "", "read error")
+				v192 := (os.Stderr)
+				fmt.Fprintf(v192, "wc: %s: %s\n", "", "read error")
 				v29, v30, v31, v32, v33, v34, v35, v36, v37 = 4, 0, 0, 0, 0, 0, 0, false, 1
 				continue
 			}
 			if (v27 >= 1) {
 				break
 			}
-			v214 := (os.Stdin)
-			v27, v28, v29, v30, v31, v32, v33, v34, v35, v36 = (v27 + 1), v214, 0, 0, 0, 0, 0, 0, 0, false
+			v212 := (os.Stdin)
+			v27, v28, v29, v30, v31, v32, v33, v34, v35, v36 = (v27 + 1), v212, 0, 0, 0, 0, 0, 0, 0, false
 			continue
 		}
 		v4 = v37
 	} else {
-		v224 := len(v0)
-		v226 := (v224 - 2)
-		v228 := (v226 + 1)
-		v230 := make([]byte, 65536)
-		v231 := (os.Stdin)
-		var v248 int = 0
-		v249 := v231
-		var v250 string = ""
-		var v251 int = 4
+		v222 := len(v0)
+		v224 := (v222 - 2)
+		v226 := (v224 + 1)
+		v228 := make([]byte, 65536)
+		v229 := (os.Stdin)
+		var v246 int = 0
+		v247 := v229
+		var v248 string = ""
+		var v249 int = 4
+		var v250 int = 0
+		var v251 int = 0
 		var v252 int = 0
 		var v253 int = 0
 		var v254 int = 0
 		var v255 int = 0
-		var v256 int = 0
+		var v256 bool = false
 		var v257 int = 0
-		var v258 bool = false
+		var v258 int = 0
 		var v259 int = 0
 		var v260 int = 0
 		var v261 int = 0
-		var v262 int = 0
-		var v263 int = 0
-		v264 := v230
+		v262 := v228
 		for {
-			if (((v251 == 0) || (v251 == 1)) && ((v252 < v253) && (((v253 - v252) >= 4) || (v251 == 1)))) {
-				v297h, v298h := utf8.DecodeRune(v264[v252:v253])
-				v297 := int(v297h)
-				v298 := int(v298h)
-				v299 := (unicode.IsSpace(int32(v297)))
-				var v303 int
-				if (v297 == 10) {
-					v306 := (v254 + 1)
-					var v309 int
-					if (v306 <= 4611686018427387903) {
-						v309 = v306
+			if (((v249 == 0) || (v249 == 1)) && ((v250 < v251) && (((v251 - v250) >= 4) || (v249 == 1)))) {
+				v295h, v296h := utf8.DecodeRune(v262[v250:v251])
+				v295 := int(v295h)
+				v296 := int(v296h)
+				v297 := (unicode.IsSpace(int32(v295)))
+				var v301 int
+				if (v295 == 10) {
+					v304 := (v252 + 1)
+					var v307 int
+					if (v304 <= 4611686018427387903) {
+						v307 = v304
 					} else {
-						v309 = 4611686018427387903
+						v307 = 4611686018427387903
 					}
-					v303 = v309
+					v301 = v307
 				} else {
-					v303 = v254
+					v301 = v252
 				}
-				var v322 int
-				if ((!v299) && (!v258)) {
-					v324 := (v255 + 1)
-					var v327 int
-					if (v324 <= 4611686018427387903) {
-						v327 = v324
+				var v320 int
+				if ((!v297) && (!v256)) {
+					v322 := (v253 + 1)
+					var v325 int
+					if (v322 <= 4611686018427387903) {
+						v325 = v322
 					} else {
-						v327 = 4611686018427387903
+						v325 = 4611686018427387903
 					}
-					v322 = v327
+					v320 = v325
 				} else {
-					v322 = v255
+					v320 = v253
 				}
-				v332 := (v256 + 1)
-				var v335 int
-				if (v332 <= 4611686018427387903) {
-					v335 = v332
+				v330 := (v254 + 1)
+				var v333 int
+				if (v330 <= 4611686018427387903) {
+					v333 = v330
 				} else {
-					v335 = 4611686018427387903
+					v333 = 4611686018427387903
 				}
-				v252, v254, v255, v256, v258 = (v252 + v298), v303, v322, v335, (!v299)
+				v250, v252, v253, v254, v256 = (v250 + v296), v301, v320, v333, (!v297)
 				continue
 			}
-			if (v251 == 0) {
-				v345 := (v253 - v252)
-				var v348 []byte
-				if (v345 > 0) {
-					v264[0] = byte(int(v264[v252]))
-					v348 = v264
+			if (v249 == 0) {
+				v343 := (v251 - v250)
+				var v346 []byte
+				if (v343 > 0) {
+					v262[0] = byte(int(v262[v250]))
+					v346 = v262
 				} else {
-					v348 = v264
+					v346 = v262
 				}
-				var v356 []byte
-				if (v345 > 1) {
-					v348[1] = byte(int(v348[(v252 + 1)]))
-					v356 = v348
+				var v354 []byte
+				if (v343 > 1) {
+					v346[1] = byte(int(v346[(v250 + 1)]))
+					v354 = v346
 				} else {
-					v356 = v348
+					v354 = v346
 				}
-				var v366 []byte
-				if (v345 > 2) {
-					v356[2] = byte(int(v356[(v252 + 2)]))
-					v366 = v356
+				var v364 []byte
+				if (v343 > 2) {
+					v354[2] = byte(int(v354[(v250 + 2)]))
+					v364 = v354
 				} else {
-					v366 = v356
+					v364 = v354
 				}
-				v375h, v376 := v249.Read(v366[v345:len(v366):len(v366)])
-				v375 := int(v375h)
-				var v381 int
-				if (v376 == nil) {
-					v381 = 0
+				v373h, v374 := v247.Read(v364[v343:len(v364):len(v364)])
+				v373 := int(v373h)
+				var v377 int
+				if (v374 == nil) {
+					v377 = 0
 				} else {
-					v383 := (io.EOF)
-					v384 := (errors.Is(v376, v383))
-					var v385 int
-					if v384 {
-						v385 = 1
+					v379 := (io.EOF)
+					v380 := (errors.Is(v374, v379))
+					var v381 int
+					if v380 {
+						v381 = 1
 					} else {
-						v385 = 2
+						v381 = 2
 					}
-					v381 = v385
+					v377 = v381
 				}
-				v388 := (v257 + v375)
-				var v391 int
-				if (v388 <= 4611686018427387903) {
-					v391 = v388
+				v384 := (v255 + v373)
+				var v387 int
+				if (v384 <= 4611686018427387903) {
+					v387 = v384
 				} else {
-					v391 = 4611686018427387903
+					v387 = 4611686018427387903
 				}
-				v251, v252, v253, v257, v264 = v381, 0, (v345 + v375), v391, v366
+				v249, v250, v251, v255, v262 = v377, 0, (v343 + v373), v387, v364
 				continue
 			}
-			if (v251 == 1) {
-				fmt.Printf("%7d %7d %7d %7d %s\n", v254, v255, v256, v257, v250)
-				v249.Close()
-				v404 := (v259 + v254)
-				var v407 int
-				if (v404 <= 4611686018427387903) {
-					v407 = v404
+			if (v249 == 1) {
+				fmt.Printf("%7d %7d %7d %7d %s\n", v252, v253, v254, v255, v248)
+				v247.Close()
+				v400 := (v257 + v252)
+				var v403 int
+				if (v400 <= 4611686018427387903) {
+					v403 = v400
 				} else {
-					v407 = 4611686018427387903
+					v403 = 4611686018427387903
 				}
-				v411 := (v260 + v255)
-				var v414 int
-				if (v411 <= 4611686018427387903) {
-					v414 = v411
+				v407 := (v258 + v253)
+				var v410 int
+				if (v407 <= 4611686018427387903) {
+					v410 = v407
 				} else {
-					v414 = 4611686018427387903
+					v410 = 4611686018427387903
 				}
-				v418 := (v261 + v256)
-				var v421 int
-				if (v418 <= 4611686018427387903) {
-					v421 = v418
+				v414 := (v259 + v254)
+				var v417 int
+				if (v414 <= 4611686018427387903) {
+					v417 = v414
 				} else {
-					v421 = 4611686018427387903
+					v417 = 4611686018427387903
 				}
-				v425 := (v262 + v257)
-				var v428 int
-				if (v425 <= 4611686018427387903) {
-					v428 = v425
+				v421 := (v260 + v255)
+				var v424 int
+				if (v421 <= 4611686018427387903) {
+					v424 = v421
 				} else {
-					v428 = 4611686018427387903
+					v424 = 4611686018427387903
 				}
-				v251, v252, v253, v254, v255, v256, v257, v258, v259, v260, v261, v262 = 4, 0, 0, 0, 0, 0, 0, false, v407, v414, v421, v428
+				v249, v250, v251, v252, v253, v254, v255, v256, v257, v258, v259, v260 = 4, 0, 0, 0, 0, 0, 0, false, v403, v410, v417, v424
 				continue
 			}
-			if (v251 == 2) {
-				v444 := (os.Stderr)
-				fmt.Fprintf(v444, "wc: %s: %s\n", v250, "read error")
-				v249.Close()
-				v251, v252, v253, v254, v255, v256, v257, v258, v263 = 4, 0, 0, 0, 0, 0, 0, false, 1
+			if (v249 == 2) {
+				v440 := (os.Stderr)
+				fmt.Fprintf(v440, "wc: %s: %s\n", v248, "read error")
+				v247.Close()
+				v249, v250, v251, v252, v253, v254, v255, v256, v261 = 4, 0, 0, 0, 0, 0, 0, false, 1
 				continue
 			}
-			if (v248 >= v228) {
-				v465 := (v228 > 1)
-				if v465 {
-					fmt.Printf("%7d %7d %7d %7d %s\n", v259, v260, v261, v262, "total")
+			if (v246 >= v226) {
+				v461 := (v226 > 1)
+				if v461 {
+					fmt.Printf("%7d %7d %7d %7d %s\n", v257, v258, v259, v260, "total")
 				}
 				break
 			}
-			v477, v478 := os.Open(v0[(v248 + 1)])
-			v479 := (v478 == nil)
-			var v480 *os.File
-			if v479 {
-				v480 = v477
+			v473, v474 := os.Open(v0[(v246 + 1)])
+			v475 := (v474 == nil)
+			var v476 *os.File
+			if v475 {
+				v476 = v473
 			} else {
-				v480 = nil
+				v476 = nil
 			}
-			if v479 {
-				v248, v249, v250, v251, v252, v253, v254, v255, v256, v257, v258 = (v248 + 1), v480, v0[(v248 + 1)], 0, 0, 0, 0, 0, 0, 0, false
+			if v475 {
+				v246, v247, v248, v249, v250, v251, v252, v253, v254, v255, v256 = (v246 + 1), v476, v0[(v246 + 1)], 0, 0, 0, 0, 0, 0, 0, false
 				continue
 			}
-			v500 := (os.Stderr)
-			fmt.Fprintf(v500, "wc: %s: %s\n", v0[(v248 + 1)], "cannot open")
-			v248, v250, v251, v252, v253, v254, v255, v256, v257, v258, v263 = (v248 + 1), v0[(v248 + 1)], 4, 0, 0, 0, 0, 0, 0, false, 1
+			v496 := (os.Stderr)
+			fmt.Fprintf(v496, "wc: %s: %s\n", v0[(v246 + 1)], "cannot open")
+			v246, v248, v249, v250, v251, v252, v253, v254, v255, v256, v261 = (v246 + 1), v0[(v246 + 1)], 4, 0, 0, 0, 0, 0, 0, false, 1
 			continue
 		}
-		v4 = v263
+		v4 = v261
 	}
 	os.Exit(v4)
 	return v4

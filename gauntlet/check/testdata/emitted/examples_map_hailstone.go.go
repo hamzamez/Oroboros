@@ -10,7 +10,7 @@ var oroGenBig0, _ = new(big.Int).SetString("1267650600228229401496703205377", 10
 var oroGenBig1, _ = new(big.Int).SetString("265613988875874769338781322035779626829233452653394495974574961739092490901302182994384699044001", 10)
 
 func GenMain() {
-	v1 := make(map[int]int, 1000)
+	v1 := make(map[int]int, 256)
 	v1[1] = 0
 	var v7 int = 2
 	v8 := v1

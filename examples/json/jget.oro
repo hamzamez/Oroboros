@@ -1,0 +1,150 @@
+// jget: THE VALUES A PATH LEADS TO IN A JSON FILE.
+//
+//   jget [-r] FILE STEP...       a step is a key of an object, a number from 0 in an array, or * for each; -r writes a string as its text
+//
+// Each value is written on a line of its own, compact, in the file's order. Status 0 where there was one, 1 where there was none, 2 where something failed.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/json, by its token stream (targets/go). A JSON text is a word of a Dyck language over { } and [ ], its scalars between, and a path is a word of steps. A value is chosen where the steps from the root to it are the
+// path's, so what must be kept of a file however deep is a place in each container the path has opened, at most one for each step, and of what the path does not enter the depth alone. No tree is made.
+//
+// WHAT IS WRITTEN IS THE FILE'S OWN BYTES, from where the value begins to where the stream stands after it, so a number is written as the file has it, whatever its size, and a string with the escapes it has.
+use go
+use go/os as gos
+use go/os/File
+use go/encoding/json
+use go/encoding/json/Decoder as Tokens
+use go/encoding/json/Delim
+use go/bytes
+use go/bytes/Buffer
+use go/bufio
+use go/bufio/Writer
+use go/strconv
+use go/fmt
+use result
+
+deepest = 64
+cap_bytes = 2^32
+
+// one more: no file has so many values, each a byte at least, which the host does not say
+fn next(i ∈ 0..cap_bytes) (0..cap_bytes) { if i < cap_bytes { i + 1 } else { i } }
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "jget:", what, e)) }
+
+// what a token is: 1 and 2 open an object and an array, 3 closes one, 0 is a scalar
+fn kind(t) (0..3) {
+    case go.as(json.Token, json.Delim)(t) {
+        'none -> 0
+        'some(d) -> {
+            s = Delim.String(d)
+            case { go.`==`(s, "{") -> 1; go.`==`(s, "[") -> 2; else -> 3 }
+        }
+    }
+}
+
+// the stream past the value whose first token is of kind k
+fn past(d, k) {
+    loop depth = if k == 1 || k == 2 { 1 } else { 0 } {
+        depth <= 0 || depth > 2^31 -> result.'ok(()) // a text of 2^31 opened is longer than any file this reads
+        else -> case Tokens.Token(d) {
+            result.'err(e) -> result.'err(e)
+            result.'ok(t) -> { j = kind(t); again(case { j == 0 -> depth; j == 3 -> depth - 1; else -> depth + 1 }) }
+        }
+    }
+}
+
+// where the value after place i of b begins: past the spaces, and the colon or comma before it
+fn begins(b, i ∈ 0..cap_bytes) (r ∈ 0..cap_bytes) where i <= len(b) && len(b) <= cap_bytes ensure r <= len(b) {
+    loop i = i invariant i <= len(b) {
+        i >= len(b) -> i
+        b[i] == 32 || b[i] == 9 || b[i] == 10 || b[i] == 13 || b[i] == 58 || b[i] == 44 -> again(i + 1)
+        else -> i
+    }
+}
+
+// how far into b the stream is: no farther than its end, which the host does not say
+fn reached(d, b) { at = Tokens.InputOffset(d); if at < len(b) { at } else { len(b) } }
+
+// one value's line: the bytes lo .. hi - 1 of b made compact, or where raw asks and the value is a string, its text
+fn write(out, line, b, lo, hi, t, raw) {
+    done = case go.as(json.Token, go.bytestring)(t) {
+        'some(s) -> if raw { ignore(Writer.WriteString(out, s)); true } else { false }
+        'none -> false
+    }
+    if !done && lo <= hi {
+        ignore(json.Compact(line, b[lo:hi]))
+        ignore(Buffer.WriteTo(line, out))
+    }
+    ignore(Writer.WriteByte(out, 10))
+}
+
+// the values of b the steps av[first ..] lead to, written to out: how many, or what is wrong with the text
+fn chosen(b, av, first, raw, out) where len(b) <= cap_bytes && len(av) - first <= deepest && first <= len(av) {
+    d = json.NewDecoder(bytes.NewReader(b))
+    ignore(Tokens.UseNumber(d))
+    line = bytes.NewBufferString("")
+    n ∈ 0..deepest = len(av) - first
+    number = alloc(array { { (i, r) = strconv.Atoi(av[first + k]); case r { result.'ok(u) -> i; result.'err(e) -> { ignore(e); -1 } } } : k ∈ 0..n - 1 })
+    // of each container the path has opened, whether it is an object, and the place of its next element
+    var object := array { 0 : _ ∈ 0..deepest - 1 }
+    var place := array { 0 : _ ∈ 0..deepest - 1 }
+    // open containers, and the values written; the root is the one value of no container
+    loop open = 0, root = true, found = 0 {
+        open == 0 && !root -> result.'ok(found)
+        !root && !Tokens.More(d) -> case Tokens.Token(d) { result.'err(e) -> result.'err(e); result.'ok(t) -> { ignore(t); again(open - 1, false, found) } }
+        else -> {
+            // the key, or none of an array, and whether the path's step is this element
+            named = if root { result.'ok(true) } else if object[open - 1] == 1 {
+                case Tokens.Token(d) {
+                    result.'err(e) -> result.'err(e)
+                    result.'ok(t) -> result.'ok(case go.as(json.Token, go.bytestring)(t) { 'some(s) -> go.`==`(s, av[first + open - 1]) || go.`==`(av[first + open - 1], "*"); 'none -> false })
+                }
+            } else {
+                i = place[open - 1]
+                place[open - 1] := next(i)
+                result.'ok(number[open - 1] == i || go.`==`(av[first + open - 1], "*"))
+            }
+            case named {
+                result.'err(e) -> result.'err(e)
+                result.'ok(here) -> {
+                    lo = begins(b, reached(d, b))
+                    case Tokens.Token(d) {
+                        result.'err(e) -> result.'err(e)
+                        result.'ok(t) -> {
+                            k = kind(t)
+                            if here && open < n && (k == 1 || k == 2) {
+                                object[open] := k
+                                place[open] := 0
+                                again(open + 1, false, found)
+                            } else {
+                                case past(d, k) {
+                                    result.'err(e) -> result.'err(e)
+                                    result.'ok(u) -> if here && open == n { write(out, line, b, lo, reached(d, b), t, raw); again(open, false, next(found)) } else { again(open, false, found) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    raw = len(av) > 1 && go.`==`(av[1], "-r")
+    at = if raw { 2 } else { 1 }
+    gos.Exit(if len(av) <= at { ignore(fmt.Fprintln(gos.Stderr(), "usage: jget [-r] FILE STEP...")); 2 } else if len(av) - at - 1 > deepest { say("more than 64 steps:", av[at]); 2 } else {
+        case gos.ReadFile(av[at]) {
+            result.'err(e) -> { say("the file:", e); 2 }
+            result.'ok(b) -> if len(b) > cap_bytes { say("more than 4 GB:", av[at]); 2 } else {
+                out = bufio.NewWriter(gos.Stdout())
+                r = chosen(b, av, at + 1, raw, out)
+                f = Writer.Flush(out)
+                case r {
+                    result.'err(e) -> { ignore(f); say(go.text(av[at]) ++ ":", e); 2 }
+                    result.'ok(found) -> case f { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> if found > 0 { 0 } else { 1 } }
+                }
+            }
+        }
+    })
+}

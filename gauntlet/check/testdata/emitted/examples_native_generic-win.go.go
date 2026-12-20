@@ -53,7 +53,7 @@ func GenTally(v0 []byte) int {
 		v25, v26 = v65, (v26 + 1)
 		continue
 	}
-	v87 := make(map[string]int, 1048576)
+	v87 := make(map[string]int, 256)
 	var v91 int = 0
 	v92 := v87
 	for ; ; v91 = (v91 + 1) {

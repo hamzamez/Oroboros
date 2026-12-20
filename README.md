@@ -163,7 +163,7 @@ built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is
 ([notation](gauntlet/results/notation-2026-12-19.md)). `peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
 
 The compiler proves that a binary search ends, and a merge sort by widths, a heap's sift, a loop over a large number that halves it, and a
-writer that stops when nothing more is written: 1,543 of the corpus's 1,573 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
+writer that stops when nothing more is written: 1,551 of the corpus's 1,583 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
 rest read a file to its end, or wait for messages.
 
 A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
@@ -176,11 +176,11 @@ Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to 
 ([golibsha](gauntlet/results/golibsha-2026-12-18.md)); and `grep`, by `regexp`, level with Go by hand and copying no line ([grep](gauntlet/results/grep-2026-12-20.md));
 `shrink`, by `image`, a picture made smaller with every box of pixels proven inside it, which taught the prover that a product grows with its
 factor ([shrink](gauntlet/results/shrink-2026-12-20.md)); and `unzip`, by `archive/zip`, which writes nothing outside its folder whatever an archive's names say, and which found two wrong answers of
-the compiler, fixed ([unzip](gauntlet/results/unzip-2026-12-20.md)).
+the compiler, fixed ([unzip](gauntlet/results/unzip-2026-12-20.md)); `jget`, by `encoding/json`, the values a path leads to in a file of any depth, no tree made
+([jget](gauntlet/results/jget-2026-12-20.md)); and `byhour`, by `time` and `text/tabwriter`, a log by the hour. Both are level with Go by hand, the second after
+the compiler stopped copying a part of a table to make a text of it, and making a map's room for all it may hold ([byhour](gauntlet/results/byhour-2026-12-20.md)).
 
-1. Tests whose inputs the compiler cannot work out for itself.
-2. Two more programs on Go's packages: JSON read by path, and a log summed by the hour.
-3. One decision, instead of four, of how each value is held: the design first.
+1. One decision, instead of four, of how each value is held: the design first.
 
 ## Try it
 

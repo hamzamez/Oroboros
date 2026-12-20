@@ -42,7 +42,7 @@ type parser struct {
 	mods []string
 	// file is the module the file itself is, "" for a program: what a block at its top closes into
 	file string
-	// consts are the file's integer constants by J name, `cap = 100`, which
+	// consts are the file's integer constants by name, `cap = 100`, which
 	// a range's end may name (Padoa's eliminability, as setDefs)
 	consts map[string]*big.Int
 	// target is a target file's reading (jreadtarget.go), whose `NAME ∈ S =
@@ -738,7 +738,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		p.constant(t.text, e)
+		p.constant(name, e)
 		public(name)
 		return []Decl{&DefDecl{Name: name, Value: &The{Set: p.toSet(set, ""), E: e, Name: name}, At: p.nextAt()}}, marked, nil
 	case (t.kind == tIdent || t.kind == tQuoted) && p.peekN(1).text == "=" && p.peekN(1).kind == tSym:
@@ -748,7 +748,7 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 		if err != nil {
 			return nil, nil, err
 		}
-		p.constant(t.text, e)
+		p.constant(name, e)
 		public(name)
 		return []Decl{&DefDecl{Name: name, Value: e, At: p.nextAt()}}, marked, nil
 	}
@@ -3371,8 +3371,13 @@ var PlantAliasRaw bool
 var PlantPrefixMinusUnary bool
 
 // constant records a top-level value whose expression folds to an integer, by
-// its J name: an end of a range may name it (set's `..`).
+// its name as a variable of it is read: an end of a range may name it (set's `..`). By the name as it is
+// typed, `cap_bytes = 9; 0..cap_bytes` was no type, σ_J's `_` being the core's `-` (jget-2026-12-20).
+// PlantConstByItsSpelling.
 func (p *parser) constant(jn string, e Expr) {
+	if PlantConstByItsSpelling {
+		jn = strings.ReplaceAll(jn, "-", "_")
+	}
 	v, ok := p.literal(e)
 	if !ok {
 		return
@@ -3386,6 +3391,9 @@ func (p *parser) constant(jn string, e Expr) {
 // PlantTopClaimRefused refuses a top-level `NAME ∈ S = e`, as before
 // (TestATopLevelValueMayClaimItsSet).
 var PlantTopClaimRefused bool
+
+// PlantConstByItsSpelling records a constant by its name as it is typed, as before (TestAConstantInARangeIsItsValue).
+var PlantConstByItsSpelling bool
 
 // PlantConstEndOpaque leaves a constant at a range's end unfolded, as before:
 // `0..cap` is then no type (TestAConstantInARangeIsItsValue).

@@ -1,0 +1,90 @@
+// byhour: A LOG BY THE HOUR.
+//
+//   byhour FILE...      each line begins with its time, as RFC 3339 writes one, 2026-12-20T07:12:32+01:00, to its first space
+//
+// For each hour there was a line in, in order and in UTC: how many, and how many bytes; then how many lines had no time, and the totals.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's time and text/tabwriter (targets/go). A log is a word of lines, and what is asked of it is a fold of that word into the finite maps from hours to (ℕ × ℕ), added at each hour: a homomorphism into a commutative monoid. So the order of the lines and
+// of the files changes nothing, and two files' answer is the sum of theirs. An hour is an instant with what is past it taken off, and an instant is the same in every zone, so a log of two zones is one log.
+//
+// The sums are of ℕ_C = [0, 2^62 - 1], x ⊕ y = min(x + y, C), as examples/os/du.oro's: a monoid still, and no log reaches C.
+use go
+use go/os as gos
+use go/bytes
+use go/time
+use go/time/Time
+use go/text/tabwriter
+use go/text/tabwriter/Writer as Table
+use go/fmt
+use result
+use sort
+
+cap_bytes = 2^32
+most = 2^20 // hours, 119 years of them
+top = 2^62 - 1
+
+fn plus(x ∈ 0..top, y ∈ 0..top) (0..top) { s = x + y; if s <= top { s } else { top } }
+
+// an hour's lines and bytes, none of one not met
+fn of(x) { case x { 'some(p) -> p; 'none -> (0, 0) } }
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "byhour:", what, e)) }
+
+// the hour a line of b, lo .. hi - 1, is of, by its first second since 1970, or none
+fn hour(b, lo ∈ Nat, hi ∈ Nat) where lo <= hi && hi <= len(b) {
+    at = bytes.IndexByte(b[lo:hi], 32)
+    if at < 0 { 'none } else {
+        case time.Parse(time.RFC3339(), go.string_of_bytes(b[lo:lo + at])) {
+            result.'err(e) -> { ignore(e); 'none }
+            result.'ok(t) -> 'some(Time.Unix(Time.Truncate(t, time.Hour)))
+        }
+    }
+}
+
+// the table of the files av[1 ..], and the status
+fn counted(av) {
+    var m := map(most) // an hour's lines and bytes
+    (none, failed) = loop f = 1, none = 0, failed = false {
+        f >= len(av) -> (none, failed)
+        else -> case gos.ReadFile(av[f]) {
+            result.'err(e) -> { say("a file:", e); again(f + 1, none, true) }
+            result.'ok(b) -> if len(b) > cap_bytes { say("more than 4 GB:", av[f]); again(f + 1, none, true) } else {
+                unread = loop lo = 0, unread = none {
+                    lo >= len(b) -> unread
+                    else -> {
+                        at = bytes.IndexByte(b[lo:len(b)], 10)
+                        hi = if at < 0 { len(b) } else { lo + at }
+                        case hour(b, lo, hi) {
+                            'some(h) -> if len(m) < most {
+                                (k, s) = of(m[h])
+                                m[h] := (plus(k, 1), plus(s, hi - lo))
+                                again(hi + 1, unread)
+                            } else { again(hi + 1, plus(unread, 1)) }
+                            'none -> again(hi + 1, plus(unread, 1))
+                        }
+                    }
+                }
+                again(f + 1, unread, failed)
+            }
+        }
+    }
+    hs = sort.by(keys(m), fn(i, j) { if i < j { -1 } else if i > j { 1 } else { 0 } })
+    out = tabwriter.NewWriter(gos.Stdout(), 0, 8, 2, 32, tabwriter.AlignRight())
+    ignore(fmt.Fprintln(out, "hour\tlines\tbytes\t"))
+    (n, size) = loop i = 0, n = 0, size = 0 {
+        i >= len(hs) -> (n, size)
+        else -> {
+            (k, s) = of(m[hs[i]])
+            ignore(fmt.Fprintf(out, "%s\t%d\t%d\t\n", Time.Format(Time.UTC(time.Unix(hs[i], 0)), "2006-01-02 15:04"), k, s))
+            again(i + 1, plus(n, k), plus(size, s))
+        }
+    }
+    ignore(fmt.Fprintf(out, "in all\t%d\t%d\t\n", n, size))
+    if none > 0 { ignore(fmt.Fprintf(out, "no time\t%d\t\t\n", none)) }
+    case Table.Flush(out) { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> if failed { 1 } else { 0 } }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: byhour FILE...")); 2 } else { counted(av) })
+}

@@ -36,6 +36,9 @@ the JVM's HashMap and the C reference each grow with what they hold.
 5. **The amortized cost is a constant per insert**: the doublings up to n slots move at most n entries in all (Tarjan
    1985). The cells ever allocated are at most twice the final table's.
 
+6. **Go's map is made for a few** (2026-12-20, [byhour](../../gauntlet/results/byhour-2026-12-20.md)): its size hint is the capacity where the run computes
+   one, whose room costs what it was computed of, and a constant's up to 256. `map(2^20)` was a million entries' room there too.
+
 ## Why not
 
 - **A header owning a cells region by address**, the map's IR table a fixed {count, slots, address}, growth done in the

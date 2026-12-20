@@ -20,7 +20,9 @@ import (
 //     not consume it";
 //   - every result is a SCALAR (an integer, a boolean, a float, the unit): a
 //     value with no extent, so it cannot share the buffer's (borrow-research.md
-//     §3). A declaration with a table or a host-object result may alias its
+//     §3); or A TEXT OF A HOST WHOSE STRINGS ARE VALUES (byhour-2026-12-20), Go's and
+//     JavaScript's `string` and the JVM's `String`, which no program can change, so
+//     one made of a buffer's bytes is a copy of them. A declaration with a table or a host-object result may alias its
 //     argument, host-buffers.md's aspect 2 (`bytes.TrimSpace`), and an aspect-2
 //     parameter is "never B".
 //
@@ -57,7 +59,7 @@ func (tg *Target) Observer(p Prim) bool {
 		results = []string{p.Result}
 	}
 	for _, r := range results {
-		if !tg.scalar(r) {
+		if !tg.scalar(r) && (!tg.text(r) || PlantATextIsAView) {
 			return false
 		}
 	}
@@ -69,6 +71,20 @@ func (tg *Target) Observer(p Prim) bool {
 func (tg *Target) scalar(ty string) bool {
 	switch tg.ValueType(ty) {
 	case "int", core.U64Type, core.BigType, "bool", "f64", core.UnitType:
+		return true
+	}
+	return false
+}
+
+// PlantATextIsAView takes a host's text for a part of the table it was made of, as before: string(b[lo:hi]) is then made of a
+// copy of the part (TestATextOfAPartIsOfThePart).
+var PlantATextIsAView bool
+
+// text reports a type that is a host's string where that is a value of the host's, by the host's name for it. A pointer to bytes, as
+// the LLVM layer's, is none.
+func (tg *Target) text(ty string) bool {
+	switch tg.Types[ty] {
+	case "string", "String":
 		return true
 	}
 	return false

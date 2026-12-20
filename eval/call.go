@@ -900,10 +900,20 @@ func (e *ev) prim(name string, as []Val) Val {
 	return v
 }
 
+// PlantMadeOfAPartUnread notes nothing of what was made of a part of a table, so a claim of its text's bytes is lost (TestATextOfAPartIsOfThePart).
+var PlantMadeOfAPartUnread bool
+
 // made_ notes what a pure host function of one argument made v of, for a law of the host's to undo in a claim (logic.go).
 func (e *ev) made_(name string, p emit.Prim, as []Val, v Val) {
-	if d, ok := v.(dyn); ok && len(as) == 1 && p.Pure {
+	d, ok := v.(dyn)
+	if !ok || !p.Pure {
+		return
+	}
+	if len(as) == 1 {
 		e.madeOf[d.v] = made{name, as[0]}
+	}
+	if f, at, ok := strings.Cut(name, "#seg"); ok && at == "0" && len(as) == 3 && !PlantMadeOfAPartUnread { // of a part alone (emit/segment.go)
+		e.madeOf[d.v] = made{f, seg{as[0], as[1], as[2]}}
 	}
 }
 

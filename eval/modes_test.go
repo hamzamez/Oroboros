@@ -17,13 +17,14 @@ import (
 //   - A REMAINDER OF UNKNOWNS IS A FUNCTION OF THEM: CryptBlocks owes len(src) % modes(m) == 0, and a guard
 //     `len(p) % BlockSize(m) == 0`, with BlockSize's `ensure r == modes(self)`, establishes it, the two remainders one value by
 //     congruence. PlantQuotientOpaque keys each by its text, and the guard proves nothing.
-//   - A PURE CALL THAT KEEPS NOTHING GIVES ITS TABLE BACK: hex.EncodeToString states `ensure src' ↦ _` and purity says src' ==
-//     src, so a buffer read by it twice is the program's still. PlantPureNotUnwritten asks a pure declaration for the claim the
+//   - A PURE CALL THAT KEEPS NOTHING GIVES ITS TABLE BACK: bytes.Clone states `ensure b' ↦ _` and purity says b' ==
+//     b, so a buffer it read is the program's still. PlantPureNotUnwritten asks a pure declaration for the claim the
 //     loader refuses it, and the second read is refused as a use after the buffer was handed on.
 func TestAGuardOwesARemainderAndAPureCallGivesBack(t *testing.T) {
 	dir := t.TempDir()
 	src := filepath.Join(dir, "cbc.oro")
-	if err := os.WriteFile(src, []byte(`use go/crypto/aes
+	if err := os.WriteFile(src, []byte(`use go/bytes
+use go/crypto/aes
 use go/crypto/cipher
 use go/crypto/cipher/Block as blk
 use go/crypto/cipher/BlockMode as bm
@@ -38,7 +39,7 @@ export fn main() {
         m = cipher.NewCBCEncrypter(b, array { 3 * k : k ∈ 0..15 })
         var c := array { 0 : k ∈ 0..63 }
         if len(p) % bm.BlockSize(m) == 0 { bm.CryptBlocks(m, c, p) }
-        fmt.Println(hex.EncodeToString(c), hex.EncodeToString(c))
+        fmt.Println(hex.EncodeToString(bytes.Clone(c)), hex.EncodeToString(c))
     }
 }
 `), 0o644); err != nil {

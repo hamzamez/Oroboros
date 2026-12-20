@@ -15,7 +15,8 @@ func TestAnObserverIsDerivedFromItsDeclaration(t *testing.T) {
 	for name, want := range map[string]bool{
 		"go/unicode/utf8.Valid":          true,  // pure, Bool
 		"go/unicode/utf8.RuneCount":      true,  // pure, an integer
-		"go/encoding/hex.EncodeToString": false, // pure, but a string result: not a scalar
+		"go/encoding/hex.EncodeToString": true,  // pure, and a text of Go's, which is a value (byhour-2026-12-20)
+		"go/bytes.TrimSpace":             false, // pure, and its answer is a part of what it read
 		"#raw:go/os/File:Write":          false, // impure, and an error among its results
 		"go/strconv.AppendInt":           false, // a consume-and-return over a buffer (G7)
 		"go/encoding/hex.Encode":         false, // a write-borrow
@@ -56,14 +57,13 @@ export fn main() {
 
 // WHAT IS NOT AN OBSERVER STILL TAKES A BUFFER AS IT DID: handed on, a MOVE, the
 // freeze at its last use (ADR 0031), so a store after it is a use after the move
-// and refused. A string result may share nothing on Go, but the rule claims only
-// what a scalar cannot do; an impure call may write, or keep what it was given,
+// and refused. An answer that may be a part of what was read is none; an impure call may write, or keep what it was given,
 // unless it claims `x' == x && x' ↦ _` (TestACallThatGivesATableBackReadsIt), and
 // os.WriteFile claims the first alone; a write-borrow's source parameter is read by a call that writes. The same program with an observer in
 // that place compiles (TestAnObserverReadsALiveBufferBeforeItsNextStore).
 func TestALiveBufferIsRefusedWhereNoObserverStands(t *testing.T) {
 	for what, call := range map[string]string{
-		"a string result":         `fmt.Println(hex.Dump(b))`, // one stating no `src' ↦ _` (EncodeToString states it since golibcbc-2026-12-09)
+		"a part as the result":    `fmt.Println(len(bytes.TrimSpace(b)))`,
 		"an impure call":          `ignore(os.WriteFile("x", b, 384))`,
 		"a write-borrow's source": `{ var d := array { 0 : _ ∈ 0..7 }; ignore(hex.Encode(d, b)) }`,
 	} {
@@ -71,6 +71,7 @@ func TestALiveBufferIsRefusedWhereNoObserverStands(t *testing.T) {
 use go/os
 use go/os/File
 use go/fmt
+use go/bytes
 use go/encoding/hex
 export fn main() {
     var b := array { 0 : _ ∈ 0..3 }

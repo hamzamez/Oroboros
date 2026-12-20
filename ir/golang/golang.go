@@ -959,7 +959,7 @@ func (p *printer) stmt(s *ir.Stmt) {
 	case ir.ONew:
 		p.newBuf(s, s.Res[0])
 	case ir.ONewMap:
-		p.line("%s := make(%s, %s)", p.name(s.Res[0]), p.typeOf(s.Res[0]), p.ref(s.Args[0]))
+		p.line("%s := make(%s, %s)", p.name(s.Res[0]), p.typeOf(s.Res[0]), p.mapHint(s.Args[0]))
 	case ir.OCopyMap:
 		// a map value into a buffer, its copy (ADR 0216): the host's own clone
 		p.imps["maps"] = true
@@ -1223,6 +1223,23 @@ func (p *printer) with(dst []string, f func()) {
 	f()
 	p.yieldTo = old
 }
+
+// mostHint is the entries a map is made for where its capacity is a constant above it.
+const mostHint = 256
+
+// mapHint is the size Go's map is made for. A CAPACITY IS A CLAIM ON len, AND A CLAIM CHOOSES NO SIZE (ADR 0215): map(2^20) of the
+// 300 hours of a log made a million entries' room, 12 ms, twice. What is known of the contents is that they are no more. Room for c entries costs what c
+// entries do, so one computed while the program runs costs no more than what it was computed of, `map(len(a))`; a constant is paid for by nothing, and
+// the host grows past a small one itself, at most 2 to 4 times the cost of a map that fills (byhour-2026-12-20). PlantMapHintIsItsClaim.
+func (p *printer) mapHint(c ir.V) string {
+	if k := p.pl.IntConst(c); k != nil && k.Cmp(big.NewInt(mostHint)) > 0 && !PlantMapHintIsItsClaim {
+		return strconv.Itoa(mostHint)
+	}
+	return p.ref(c)
+}
+
+// PlantMapHintIsItsClaim makes Go's map for its whole capacity, as before (TestAMapIsMadeForAFew).
+var PlantMapHintIsItsClaim bool
 
 func (p *printer) ifOp(s *ir.Stmt) {
 	if e, ok := p.pl.Connective(s, p.ref, p); ok {

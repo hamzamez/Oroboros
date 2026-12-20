@@ -11127,3 +11127,26 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `examples/num/ledger.oro windows`
 - compiler output changed — `examples/pe/pe.oro windows`
 - compiler output changed — `gauntlet/differential/cases/eq.oro windows`
+
+## 2026-12-20 — on d5fe8ef3, with uncommitted changes
+
+**Reason:** byhour: a text of a part of a table made of the part (ADR 0069), Go's map made for a few where its capacity is a constant (ADR 0215): words 63 to 44 ms; jget and byhour new
+
+1228 runs: 864 emitted, 364 refused; 6747 of 6749 integer operations bounded, 1551 of 1583 loops proven. compiler pass, differential pass, tooling pass.
+
+14 change(s), 3 of them a renaming alone, α-equivalent to the baseline (alpha.go):
+
+- new source — `examples/json/jget.oro browser`
+- new source — `examples/json/jget.oro go`
+- new source — `examples/json/jget.oro java`
+- new source — `examples/json/jget.oro windows`
+- new source — `examples/lines/byhour.oro browser`
+- new source — `examples/lines/byhour.oro go`
+- new source — `examples/lines/byhour.oro java`
+- new source — `examples/lines/byhour.oro windows`
+- emitted text renamed (α) — `examples/lines/shape.oro go`
+- emitted text changed — `examples/map/hailstone.oro go`
+- emitted text changed — `examples/map/words.oro go`
+- emitted text changed — `examples/native/generic-win.oro go`
+- emitted text renamed (α) — `examples/os/wc-nested.oro go`
+- emitted text renamed (α) — `examples/os/wc.oro go`

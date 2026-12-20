@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -263,4 +264,75 @@ export fn main() {
 }
 `
 	onFour(t, src, "1 2 3 5 4 101 0")
+}
+
+// THE SAME OF WHAT IS NOT KNOWN (blindtests-2026-12-20): the two tests above print constants on every target since the compiler computes their programs whole, so no target is asked of a pattern there. Here the number, and so the constructor
+// and its payload, is read of a table at the run's index: a guard, a literal, a set, a name for the whole, an arm that takes the rest, each against the same written in Go.
+func TestAPatternOfWhatIsNotKnown(t *testing.T) {
+	if testing.Short() {
+		t.Skip("builds programs on four targets")
+	}
+	const src = `use io
+
+set Shape = 'circle(Int) ∪ 'square(Int) ∪ 'empty
+
+fn size(s) { case s { 'circle(r) -> r; 'square(a) -> a; 'empty -> 0 } }
+fn f(s) {
+    case s {
+        'circle(r) if r > 10 -> 1
+        'circle(0) -> 2
+        'circle(r) -> r
+        'square(x ∈ 0..9) -> x * x
+        'square(_) -> 99
+        'empty -> 7
+    }
+}
+fn g(s) { case s { 'empty -> 100; other -> size(other) + 1 } }
+fn fizz(n ∈ 0..100) (Int) { case n { x if x % 15 == 0 -> 15; x if x % 5 == 0 -> 5; x if x % 3 == 0 -> 3; _ -> 1 } }
+fn shape(n ∈ 0..100) { case n % 3 { 0 -> 'circle(n / 3); 1 -> 'square(n / 3); _ -> 'empty } }
+
+export fn main() {
+    t = array { 0, 1, 2, 3, 4, 5, 13, 28, 29, 30, 33, 34, 45, 60, 61, 100 }
+    loop i = 0 {
+        i >= len(t) -> ()
+        else -> {
+            s = shape(t[i])
+            ignore(io.print_int(f(s) * 10000 + g(s) * 100 + fizz(t[i])))
+            again(i + 1)
+        }
+    }
+}
+`
+	var want []string
+	for _, n := range []int{0, 1, 2, 3, 4, 5, 13, 28, 29, 30, 33, 34, 45, 60, 61, 100} {
+		r, f, g := n/3, 7, 100
+		switch n % 3 {
+		case 0:
+			g = r + 1
+			switch {
+			case r > 10:
+				f = 1
+			case r == 0:
+				f = 2
+			default:
+				f = r
+			}
+		case 1:
+			g = r + 1
+			if f = 99; r <= 9 {
+				f = r * r
+			}
+		}
+		z := 1
+		switch {
+		case n%15 == 0:
+			z = 15
+		case n%5 == 0:
+			z = 5
+		case n%3 == 0:
+			z = 3
+		}
+		want = append(want, fmt.Sprint(f*10000+g*100+z))
+	}
+	onFour(t, src, strings.Join(want, " "))
 }

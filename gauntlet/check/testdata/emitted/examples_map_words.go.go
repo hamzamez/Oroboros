@@ -49,7 +49,7 @@ func GenMain() string {
 			e32 = v44
 			v32[v33] = byte(e32)
 		}
-		v56 := make(map[string]int, 1048576)
+		v56 := make(map[string]int, 256)
 		var v59 int = 0
 		v60 := v56
 		for {

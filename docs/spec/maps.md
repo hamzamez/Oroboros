@@ -431,7 +431,7 @@ second table (until 2026-11-30 each key's rank was counted, n·slots).
 ### 8.1 Go
 
 ```go
-m := make(map[int]int, cap)     // (build-map cap …)
+m := make(map[int]int, cap)     // (build-map cap …); a constant cap above 256 is 256 (ADR 0215)
 m[k] = v                        // (insert m k v)
 v, ok := m[k]                   // (m k) → the option, eliminated in place
 len(m)                          // (len m)

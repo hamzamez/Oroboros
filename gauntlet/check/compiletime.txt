@@ -193,6 +193,10 @@ examples/io/wc.oro go 187
 examples/io/wc.oro browser 93
 examples/io/wc.oro java 62
 examples/io/wc.oro windows 4218
+examples/json/jget.oro go 765
+examples/json/jget.oro browser 187
+examples/json/jget.oro java 156
+examples/json/jget.oro windows 265
 examples/json/peg.oro go 4734
 examples/json/peg.oro browser 3640
 examples/json/peg.oro java 4000
@@ -217,6 +221,10 @@ examples/lines/ages.oro go 203
 examples/lines/ages.oro browser 46
 examples/lines/ages.oro java 46
 examples/lines/ages.oro windows 125
+examples/lines/byhour.oro go 9812
+examples/lines/byhour.oro browser 234
+examples/lines/byhour.oro java 218
+examples/lines/byhour.oro windows 312
 examples/lines/csvcut.oro go 390
 examples/lines/csvcut.oro browser 109
 examples/lines/csvcut.oro java 109

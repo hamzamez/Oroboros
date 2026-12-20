@@ -1,0 +1,11 @@
+use io
+
+set Bank = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+fn pay(s ∈ Bank, amount ∈ 1..1000) (t ∈ Bank) where s.a + s.b == 1000 ensure t.a + t.b == 1000 {
+    if amount <= s.a { record { a : s.a - amount, b : s.b + amount } } else { s }
+}
+
+export fn main() {
+    io.print_int(pay(record { a : 600, b : 300 }, 100).b)
+}

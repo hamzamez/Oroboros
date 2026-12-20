@@ -1,0 +1,11 @@
+set Gate = 'locked ∪ 'open
+set Event = 'coin ∪ 'push
+
+fn step(g ∈ Gate, e ∈ Event) (Gate) {
+    case g {
+        'locked -> case e { 'coin -> 'open }
+        'open -> case e { 'coin -> 'open; 'push -> 'locked }
+    }
+}
+
+export fn main() (Bool) { step('locked, 'push) == 'locked }

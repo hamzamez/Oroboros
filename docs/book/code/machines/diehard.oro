@@ -1,0 +1,70 @@
+use result
+
+set Jugs = record { small ∈ 0..3, big ∈ 0..5 }
+set Act = 'fill_small ∪ 'fill_big ∪ 'empty_small ∪ 'empty_big ∪ 'small_to_big ∪ 'big_to_small
+
+fn least(a ∈ Int, b ∈ Int) (Int) { if a < b { a } else { b } }
+
+fn step(s ∈ Jugs, a ∈ Act) (Jugs) {
+    case a {
+        'fill_small -> s with { small : 3 }
+        'fill_big -> s with { big : 5 }
+        'empty_small -> s with { small : 0 }
+        'empty_big -> s with { big : 0 }
+        'small_to_big -> { p = least(s.small, 5 - s.big); record { small : s.small - p, big : s.big + p } }
+        'big_to_small -> { p = least(s.big, 3 - s.small); record { small : s.small + p, big : s.big - p } }
+    }
+}
+
+fn act(k ∈ 0..5) (Act) {
+    case { k == 0 -> 'fill_small; k == 1 -> 'fill_big; k == 2 -> 'empty_small; k == 3 -> 'empty_big; k == 4 -> 'small_to_big; else -> 'big_to_small }
+}
+
+// Every state that can be reached from two empty jugs, a round at a time. A state is numbered
+// small * 6 + big, and reached[c] is the round that first reached state c, or -1.
+// The answer is the fewest steps after which the big jug holds `goal`, or -1 if it never does.
+fn fewest(goal ∈ 0..9) (-1..24) {
+    var reached := array { -1 : _ ∈ 0..23 }
+    reached[0] := 0
+    loop depth = 0 {
+        depth >= 24 -> -1
+        else -> {
+            found = loop c = 0, found = false {
+                c >= 24 -> found
+                reached[c] != depth -> again(c + 1, found)
+                else -> {
+                    s = record { small : c / 6, big : c % 6 }
+                    loop k = 0 {
+                        k >= 6 -> ()
+                        else -> {
+                            n = step(s, act(k))
+                            code = n.small * 6 + n.big
+                            if reached[code] < 0 { reached[code] := depth + 1 }
+                            again(k + 1)
+                        }
+                    }
+                    again(c + 1, found || s.big == goal)
+                }
+            }
+            if found { depth } else { again(depth + 1) }
+        }
+    }
+}
+
+fn digit(w ∈ String) (0..9) {
+    b = utf8_encode(w)
+    loop i = 0 {
+        i >= len(b) -> 0
+        b[i] >= 48 && b[i] <= 57 -> b[i] - 48
+        else -> again(i + 1)
+    }
+}
+
+// steps { 4 }: the fewest steps until the big jug holds 4
+pub notation steps(w ∈ String) (Int) { fewest(digit(w)) }
+
+// never { 4 }: the claim that the big jug never holds 4, asked of every state that can be reached
+pub notation never(w ∈ String) {
+    d = fewest(digit(w))
+    if d < 0 { result.'ok(0) } else { result.'err((0, "the big jug holds it after " ++ decimal(d) ++ " steps")) }
+}

@@ -54,6 +54,8 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 24 | [A ledger](24-whole.md) | one real program read line by line |
 | 25 | [Counting words](25-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 | 26 | [A text editor](26-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
+| | **VII. Machines** | |
+| 27 | [State machines](27-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
 
 The book was rewritten for the evaluator on 2026-12-07 (hamza: "a lot has change in the language,
 it is a time for a rewrite of the book"): where chapters 2 to 6 said *reduction*, they now say
@@ -91,6 +93,7 @@ finding below that names one of those five by number names it by the number it h
 
 On 2026-12-20 Notations was added as chapter 23, when the language had them, and the three whole programs
 moved up by one: A ledger is 24, Counting words 25, A text editor 26. A finding keeps its day's number here too.
+The same day State machines was added as chapter 27, at the end, since it uses the proofs of chapters 18 to 20 and chapter 23's notations: nothing was renumbered.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1615,6 +1618,15 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      parameter l names Light, which is no set*. **Fixed** the same day: a header's set is the module's own, as one in a body was.
 336. **`string_of(d)` in a notation's refusal shows no number** (2026-12-20): `"it has " ++ string_of(d) ++ " bytes"`, d = 8, is *it has  bytes*.
      **No defect**: `string_of` is the text of one character by its number (chapter 10), here the backspace; `decimal(d)` is *it has 8 bytes*.
+337. **A host's text given to `utf8_encode` is refused by the verifier's own words** (2026-12-20, chapter 27): `args = os.Args()` and
+     `len(utf8_encode(args[i]))` give *IR_P does not verify: W5: %23 is go.bytestring and flows into utf8-encode's argument 1, which is string*.
+     The program is wrong, a `bytestring` is no `String`, and the refusal due is the one that says so in the program's words; `len(args[i])`
+     is what was meant. Open. (`repro/finding-337/encode-bytestring.oro` in the exchange folder.)
+338. **A loop finds an invariant that is one equation, and not one that is two sentences about three fields** (2026-12-20, chapter 27): the
+     bank's loop over `pay`, whose `where` is `s.a + s.b == 1000`, needs no `invariant`; the lock's loop over `step` is refused without the
+     line, *step requires … which does not follow here … false at: i = 2*, though the candidate is `step`'s own `where`, written on both
+     sides of its header. A question more than a defect: a callee's `where` that is also its `ensure` is a candidate worth trying whole.
+     §27.5 teaches the line as needed. Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

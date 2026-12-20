@@ -1,0 +1,14 @@
+use io
+
+set Bank = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+// move money from a to b; a payment that a cannot make changes nothing
+fn pay(s ∈ Bank, amount ∈ 1..1000) (t ∈ Bank) where s.a + s.b == 1000 ensure t.a + t.b == 1000 {
+    if amount <= s.a { record { a : s.a - amount, b : s.b + amount } } else { s }
+}
+
+export fn main() {
+    s = pay(pay(record { a : 1000, b : 0 }, 300), 900)
+    io.print_int(s.a)
+    io.print_int(s.b)
+}

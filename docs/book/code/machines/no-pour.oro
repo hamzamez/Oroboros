@@ -1,0 +1,21 @@
+use io
+
+set Jugs = record { small ∈ 0..3, big ∈ 0..5 }
+set Act = 'fill_small ∪ 'fill_big ∪ 'empty_small ∪ 'empty_big ∪ 'small_to_big ∪ 'big_to_small
+
+fn least(a ∈ Int, b ∈ Int) (Int) { if a < b { a } else { b } }
+
+fn step(s ∈ Jugs, a ∈ Act) (Jugs) {
+    case a {
+        'fill_small -> s with { small : 3 }
+        'fill_big -> s with { big : 5 }
+        'empty_small -> s with { small : 0 }
+        'empty_big -> s with { big : 0 }
+        'small_to_big -> record { small : 0, big : s.big + s.small }
+        'big_to_small -> { p = least(s.big, 3 - s.small); record { small : s.small + p, big : s.big - p } }
+    }
+}
+
+export fn main() {
+    io.print_int(step(record { small : 3, big : 4 }, 'small_to_big).big)
+}

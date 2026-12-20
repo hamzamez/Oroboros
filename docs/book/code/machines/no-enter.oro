@@ -1,0 +1,24 @@
+set Pc = 'idle ∪ 'waiting ∪ 'critical
+set State = record { a ∈ Pc, b ∈ Pc, locked ∈ Bool }
+set Turn = 'a_moves ∪ 'b_moves
+
+// one process's move: ask, enter if the lock is free, leave and free it
+fn move(pc ∈ Pc, locked ∈ Bool) (Pc, Bool) {
+    case pc {
+        'idle -> ('waiting, locked)
+        'waiting -> ('critical, true)
+        'critical -> ('idle, false)
+    }
+}
+
+fn step(s ∈ State, who ∈ Turn) (t ∈ State)
+    where !(s.a == 'critical && s.b == 'critical) && s.locked == (s.a == 'critical || s.b == 'critical)
+    ensure !(t.a == 'critical && t.b == 'critical) && t.locked == (t.a == 'critical || t.b == 'critical)
+{
+    case who {
+        'a_moves -> { (pc, l) = move(s.a, s.locked); s with { a : pc, locked : l } }
+        'b_moves -> { (pc, l) = move(s.b, s.locked); s with { b : pc, locked : l } }
+    }
+}
+
+export fn main() (Bool) { step(record { a : 'idle, b : 'idle, locked : false }, 'a_moves).locked }

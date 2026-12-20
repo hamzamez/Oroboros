@@ -1,0 +1,12 @@
+use io
+
+set Hour = 1..12
+
+fn next(h ∈ Hour) (Hour) { if h == 12 { 1 } else { h + 1 } }
+
+export fn main() {
+    loop h = 10, k = 0 {
+        k >= 5 -> ()
+        else -> { io.print_int(h); again(next(h), k + 1) }
+    }
+}

@@ -1,0 +1,5 @@
+set Hour = 1..12
+
+fn next(h ∈ Hour) (Hour) { h + 1 }
+
+export fn after(h ∈ 1..12) (Int) { next(h) }

@@ -1,0 +1,13 @@
+set Bank = record { a ∈ 0..1000, b ∈ 0..1000 }
+
+fn pay(s ∈ Bank, amount ∈ 1..1000) (t ∈ Bank) where s.a + s.b == 1000 ensure t.a + t.b == 1000 {
+    if amount <= s.a { record { a : s.a - amount, b : s.b + amount } } else { s }
+}
+
+// a day's payments, whatever they are: what is left in a
+export fn day(pays ∈ Array(1..1000)) (0..1000) {
+    loop i = 0, s = record { a : 1000, b : 0 } {
+        i >= len(pays) -> s.a
+        else -> again(i + 1, pay(s, pays[i]))
+    }
+}

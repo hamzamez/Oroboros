@@ -1,0 +1,29 @@
+use io
+
+set Jugs = record { small ∈ 0..3, big ∈ 0..5 }
+set Act = 'fill_small ∪ 'fill_big ∪ 'empty_small ∪ 'empty_big ∪ 'small_to_big ∪ 'big_to_small
+
+fn least(a ∈ Int, b ∈ Int) (Int) { if a < b { a } else { b } }
+
+fn step(s ∈ Jugs, a ∈ Act) (Jugs) {
+    case a {
+        'fill_small -> s with { small : 3 }
+        'fill_big -> s with { big : 5 }
+        'empty_small -> s with { small : 0 }
+        'empty_big -> s with { big : 0 }
+        'small_to_big -> { p = least(s.small, 5 - s.big); record { small : s.small - p, big : s.big + p } }
+        'big_to_small -> { p = least(s.big, 3 - s.small); record { small : s.small + p, big : s.big - p } }
+    }
+}
+
+export fn main() {
+    plan = array { 'fill_big, 'big_to_small, 'empty_small, 'big_to_small, 'fill_big, 'big_to_small }
+    loop i = 0, s = record { small : 0, big : 0 } {
+        i >= len(plan) -> ()
+        else -> {
+            t = step(s, plan[i])
+            io.print_line(decimal(t.small) ++ " and " ++ decimal(t.big))
+            again(i + 1, t)
+        }
+    }
+}

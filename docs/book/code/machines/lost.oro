@@ -1,0 +1,7 @@
+// a lift at floor `at`, called to floor `to`
+fn ride(at ∈ 0..100, to ∈ 0..100) (r ∈ 0..100) ensure r == to {
+    up = loop f = at { f < to -> again(f + 1); else -> f }
+    loop f = up { f > to -> again(f + 1); else -> f }
+}
+
+export fn call(at ∈ 0..100, to ∈ 0..100) (0..100) { ride(at, to) }

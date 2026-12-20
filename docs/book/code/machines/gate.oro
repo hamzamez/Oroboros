@@ -1,0 +1,25 @@
+use io
+
+set Gate = 'locked ∪ 'open
+set Event = 'coin ∪ 'push
+
+// one step: where the gate is, what happens, where it is next
+fn step(g ∈ Gate, e ∈ Event) (Gate) {
+    case g {
+        'locked -> case e { 'coin -> 'open; 'push -> 'locked }
+        'open -> case e { 'coin -> 'open; 'push -> 'locked }
+    }
+}
+
+// how many people got through
+fn passed(events ∈ Array(Event)) (Int) where len(events) <= 1000 {
+    loop i = 0, g = 'locked, n = 0 {
+        i >= len(events) -> n
+        g == 'open && events[i] == 'push -> again(i + 1, step(g, events[i]), n + 1)
+        else -> again(i + 1, step(g, events[i]), n)
+    }
+}
+
+export fn main() {
+    io.print_int(passed(array { 'push, 'coin, 'push, 'push, 'coin, 'coin, 'push }))
+}

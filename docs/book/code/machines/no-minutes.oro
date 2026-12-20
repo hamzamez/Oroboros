@@ -1,0 +1,16 @@
+use io
+
+set Hour = 1..12
+fn next(h ∈ Hour) (Hour) { if h == 12 { 1 } else { h + 1 } }
+
+// a count of minutes: most of its ticks leave the hour where it was
+fn shown(minutes ∈ 0..10^9) (Hour) { minutes / 60 % 12 + 1 }
+
+fn tick(minutes ∈ 0..10^9 - 1) (t ∈ 0..10^9)
+    ensure shown(t) == next(shown(minutes))
+{ minutes + 1 }
+
+export fn main() {
+    io.print_int(shown(tick(58)))
+    io.print_int(shown(tick(59)))
+}

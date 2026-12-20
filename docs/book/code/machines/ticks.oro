@@ -1,0 +1,13 @@
+use io
+
+// what the owner asked for: an hour clock
+set Hour = 1..12
+fn next(h ∈ Hour) (Hour) { if h == 12 { 1 } else { h + 1 } }
+
+// what was built: a count of the hours since it was started, and what its face shows
+fn shown(count ∈ 0..10^9) (Hour) { count % 12 + 1 }
+
+// one tick of the count is one step of the clock
+fn tick(count ∈ 0..10^9 - 1) (t ∈ 0..10^9) ensure shown(t) == next(shown(count)) { count + 1 }
+
+export fn main() { io.print_int(shown(tick(tick(10)))) }

@@ -497,7 +497,4 @@ results that record the translation, module by module, are
 
 ---
 
-This is the last chapter. The idea under all of them is small enough to say in a breath.
-*Write what you mean: an integer, a set, a table, a failure. Let the compiler turn it into
-what the host already does well. And have it prove, before the program exists, that the two
-agree.*
+Next: [chapter 27](27-machines.md), the editor's shape, a state and a step, and what can be proven of every program that has it.

@@ -1,0 +1,24 @@
+set Pc = 'idle ∪ 'waiting ∪ 'critical
+set State = record { a ∈ Pc, b ∈ Pc, locked ∈ Bool }
+set Turn = 'a_moves ∪ 'b_moves
+
+// one process's move: ask, enter if the lock is free, leave and free it
+fn move(pc ∈ Pc, locked ∈ Bool) (Pc, Bool) {
+    case pc {
+        'idle -> ('waiting, locked)
+        'waiting -> if locked { ('waiting, locked) } else { ('critical, true) }
+        'critical -> ('idle, false)
+    }
+}
+
+// in every state the invariant allows, somebody can move
+fn somebody(s ∈ State) (r ∈ Bool)
+    where !(s.a == 'critical && s.b == 'critical) && s.locked == (s.a == 'critical || s.b == 'critical)
+    ensure r
+{
+    (pa, la) = move(s.a, s.locked)
+    (pb, lb) = move(s.b, s.locked)
+    pa != s.a || pb != s.b
+}
+
+export fn main() (Bool) { somebody(record { a : 'idle, b : 'idle, locked : false }) }

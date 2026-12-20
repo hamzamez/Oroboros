@@ -1,0 +1,6 @@
+use diehard
+use io
+
+export fn main() {
+    io.print_int(diehard.never { 4 })
+}

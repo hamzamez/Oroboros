@@ -331,7 +331,7 @@ func (d *demand) residue(v V) bool {
 // cut is n where v is written as its residue mod 2ⁿ, 0 where it is not: past what the target holds whole, asked no more bits than a ring of the target's has that is no word here, and made by that ring or by what is neither. Two words', 128,
 // where the word is a ring and more than it is asked; on JavaScript 32 and the pair's 64.
 func (d *demand) cut(v V) int {
-	if !d.integer(v) || d.word(v) || d.fs[v].v.bot || d.need[v] > 128 {
+	if !d.integer(v) || d.word(v) || d.fs[v].v.bot || d.need[v] == 0 || d.need[v] > 128 { // and what nothing reads is left as it is
 		return 0
 	}
 	if _, known := d.point(v); known {

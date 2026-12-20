@@ -2,7 +2,7 @@
 
 2026-12-20, for hamza: where the algebra points for "one choice of representation" ([rewrite-research](rewrite-research.md) §3.7). I had recommended closing that item, and this note takes it back.
 
-**Status**: agreed, steps 1 to 3 ([ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)), and built the same day ([demand](../gauntlet/results/demand-2026-12-20.md)). Two things below were not so: `SelectDouble` asks whether the target has each operation in two words, a question of its own, and stays; and one pass went, not four. JavaScript's 32 bits are built too; step 4 is open.
+**Status**: agreed, steps 1 to 3 ([ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)), and built the same day ([demand](../gauntlet/results/demand-2026-12-20.md)). Two things below were not so: `SelectDouble` asks whether the target has each operation in two words, a question of its own, and stays; and one pass went, not four. JavaScript's 32 bits are built too; step 4 is measured in §7 and being built.
 
 **The short version.** Not to a table of representations. The passes that choose a residue each ask the same question of a value's uses, each with its own list of what a use is, and the question has one answer, computed from one line for each operation: *how many of its low bits do my readers need?* That number is the representation.
 Measured, the passes hold in integers of any size what one word holds: a generator read `mod 2^32` at its end takes 383 ms on Go, and 17 when the program cuts it every round by hand. Recommended: build it, in four steps, the first a test.
@@ -122,6 +122,30 @@ By 3, some 900 lines of selection are replaced by about 250. I do not claim more
 
 1. **Build steps 1 to 3**, then decide 4 by what they cost. Recommended.
 2. Or the first alone, with the 17 refusals fixed where they are: the gap then stays, and is written down.
+
+## 7. Step 4, measured before it is built (2026-12-20, evening)
+
+hamza: after the push, the next plan's first. Measured on the corpus's IR texts (`.check/ir`, 869 programs) before anything changed:
+
+| | Go | the JVM | windows |
+|---|---|---|---|
+| values typed `u64` | 321 | 222 | 21,469 |
+| U's operations (`u64+` … `u64>>`) | 210 | 150 | 11,446 |
+| conversions (`u64-of`, `int-of-u64`) | 222 | 188 | 11,005 |
+| values in U past S typed by their range | 19 | 19 | 58 |
+
+Windows' are the numerals of any length, whose digits are words of U. The browser has none: its unsigned word is a pair of digits (`pairs.go`), a representation of its own, and stays.
+
+**What it does not cost**: the selection (`ir/words.go`) is under a hundredth of a compile in the profiles of `pidigits`, `words` and `ledger` on windows; no wrong answer of [wrong-answers.md](wrong-answers.md) is of it. **What it costs**: a value typed `u64` has no range in the text, so what the IR proved of it is lost to everything that reads only the text (the printers' range attributes, `ir/judge`); 98 planted faults keep `words.go` and `expanddouble.go`'s rows; 149 of the 870 commits since 2026-11-20 name the unsigned word or a row.
+
+**What it is.** A value is an integer, held as the residue of a 64-bit word. `+ − · & | ⊕ ~ <<` are the ring's, and read no sign. What reads one is an order, a division, a remainder, `>>`, a widening (to two words, to a double) and a crossing into the host (a decimal, a host's `uint64` or `int64`). At each of those the reading is the operand's range: signed where it lies in S, unsigned where in U, either in S ∩ U. So the reading is a function of the range, and a type `u64` says nothing a range does not, and loses the range.
+
+**The steps**, each a check from scratch and a measurement, stopped where a printed program is slower:
+
+1. **R1, the range is the type.** A value of U is typed by its range, `(int 0 18446744073709551615)` or narrower; the spelling `u64` leaves the IR's types, and the verifier's flow is containment, which already says that a value past S does not flow into S. Nothing printed changes.
+2. **R2, U's operations are the language's.** `u64+` … `u64>>` become `add` … `shr`, wrapping or exact by the proof as every operation; a printer reads the operands' ranges for an order, a quotient and `>>`.
+3. **R3, the conversions are what they are.** `u64-of` is `mod 2^64` and `int-of-u64` the signed residue: the identity on the bits, and on the integer where both readings agree, where they are taken out.
+4. **R4, the printers.** Go declares a variable `uint64` where its range is past S, and converts where a value of one reading meets the other: Go's printer first, as hamza said, each program timed against today's.
 
 ## Literature
 

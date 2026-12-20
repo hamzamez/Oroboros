@@ -122,7 +122,7 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **Go's packages, the next program**, hamza's to name or the corpus's to show. The prover's time, which was first, is spent evenly now: the base64 law 9.1 s and 2.3 GB to 3.6 and 0.7 ([proofcost](gauntlet/results/proofcost-2026-12-19.md), [proofmem](gauntlet/results/proofmem-2026-12-19.md), [moved](gauntlet/results/moved-2026-12-19.md)).
+1. **Go's packages, the next program**, hamza's to name or the corpus's to show; `grep`, by `regexp`, is the last ([grep](gauntlet/results/grep-2026-12-20.md)).
 2. **The price of `peg`**: `pegjson`, 40% less processor time since [sctfail](gauntlet/results/sctfail-2026-12-20.md), is collection and the analyses, made again at each choice of representation; and a notation's fault as a value at the file's line and column ([ADR 0251](docs/decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md) item 3).
 3. **The loops still not proven to end**, each asked why ([bigends](gauntlet/results/bigends-2026-12-19.md)): most read a file to its end.
 4. **The digits of π's round**, whose regions freed before its last branch go to no later round ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)), if a profile says it pays.
@@ -148,7 +148,7 @@ hits a wall that needs language work, stop, research it, design it.
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,653 of 6,655** integer operations proven inside their target's word, the two left a host map's count; **1,504 of 1,561** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,664 of 6,666** integer operations proven inside their target's word, the two left a host map's count; **1,507 of 1,564** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,120 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.

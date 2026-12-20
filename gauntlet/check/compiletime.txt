@@ -217,6 +217,10 @@ examples/lines/csvcut.oro go 390
 examples/lines/csvcut.oro browser 109
 examples/lines/csvcut.oro java 109
 examples/lines/csvcut.oro windows 265
+examples/lines/grep.oro go 421
+examples/lines/grep.oro browser 62
+examples/lines/grep.oro java 78
+examples/lines/grep.oro windows 203
 examples/lines/head.oro go 359
 examples/lines/head.oro browser 78
 examples/lines/head.oro java 62

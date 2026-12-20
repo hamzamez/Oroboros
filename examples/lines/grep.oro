@@ -1,0 +1,91 @@
+// grep: THE LINES A PATTERN IS IN.
+//
+//   grep [-v] [-n] [-c] [-i] PATTERN FILE...      status 0 where a line was chosen, 1 where none was, 2 where something failed
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's regexp (targets/go). A pattern denotes a language L ⊆ Σ*, and a line is chosen where one of its factors is in L, that is
+// where it is in Σ* L Σ*. A file is a word of lines, and grep is the filter of that word by a set: a homomorphism of the free monoid, so the answer of two files is
+// their answers one after the other, and -v, the filter by the complement, and grep part the lines between them. -c is its length, and -n pairs each line with its place.
+//
+// A LINE IS A SEGMENT of the file's bytes, b[lo:hi], and is never copied: the matcher and the writer are each lent it (ADR 0074).
+//
+// The last line of a file that does not end in a newline is written with one, as grep does.
+use go
+use go/os as gos
+use go/regexp
+use go/regexp/Regexp
+use go/bufio
+use go/bufio/Writer
+use go/bytes
+use go/fmt
+use result
+
+cap_bytes = 2^32
+
+set Asked = record { inverted ∈ Bool, numbered ∈ Bool, counted ∈ Bool, folded ∈ Bool }
+
+fn flag(a ∈ Asked, s) {
+    case {
+        go.`==`(s, "-v") -> 'some(a with { inverted : true })
+        go.`==`(s, "-n") -> 'some(a with { numbered : true })
+        go.`==`(s, "-c") -> 'some(a with { counted : true })
+        go.`==`(s, "-i") -> 'some(a with { folded : true })
+        else -> 'none
+    }
+}
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), msg, what)) }
+
+// the lines of b that re chooses, written to out, each with its file's name where there is more than one; how many
+fn lines(re, a, out, b, name, named) {
+    loop lo = 0, n = 1, chosen = 0 {
+        lo >= len(b) -> {
+            if a.counted {
+                if named { ignore(fmt.Fprintf(out, "%s:", name)) }
+                ignore(fmt.Fprintln(out, chosen))
+            }
+            chosen
+        }
+        else -> {
+            at = bytes.IndexByte(b[lo:len(b)], 10)
+            hi = if at < 0 { len(b) } else { lo + at }
+            yes = Regexp.Match(re, b[lo:hi]) != a.inverted
+            if yes && !a.counted {
+                if named { ignore(fmt.Fprintf(out, "%s:", name)) }
+                if a.numbered { ignore(fmt.Fprintf(out, "%d:", n)) }
+                ignore(Writer.Write(out, b[lo:hi]))
+                ignore(Writer.WriteByte(out, 10))
+            }
+            again(hi + 1, n + 1, if yes { chosen + 1 } else { chosen })
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    (a, first) = loop a = record { inverted : false, numbered : false, counted : false, folded : false }, i = 1 {
+        i >= len(av) -> (a, i)
+        else -> case flag(a, av[i]) { 'some(b) -> again(b, i + 1); 'none -> (a, i) }
+    }
+    gos.Exit(if len(av) - first < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: grep [-v] [-n] [-c] [-i] PATTERN FILE...")); 2 } else {
+        case regexp.Compile(if a.folded { fmt.Sprintf("(?i)%s", av[first]) } else { av[first] }) {
+            result.'err(e) -> { say("grep:", e); 2 }
+            result.'ok(re) -> {
+                out = bufio.NewWriter(gos.Stdout())
+                (found, failed) = loop i = first + 1, found = false, failed = false {
+                    i >= len(av) -> (found, failed)
+                    else -> case gos.ReadFile(av[i]) {
+                        result.'err(e) -> { say("grep:", e); again(i + 1, found, true) }
+                        result.'ok(b) -> if len(b) > cap_bytes { say("grep: too large:", av[i]); again(i + 1, found, true) } else {
+                            k = lines(re, a, out, b, av[i], len(av) - first > 2)
+                            again(i + 1, found || k > 0, failed)
+                        }
+                    }
+                }
+                case Writer.Flush(out) {
+                    result.'err(e) -> { say("grep:", e); 2 }
+                    result.'ok(u) -> if failed { 2 } else if found { 0 } else { 1 }
+                }
+            }
+        }
+    })
+}

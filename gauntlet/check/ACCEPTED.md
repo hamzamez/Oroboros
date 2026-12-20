@@ -11056,3 +11056,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
 - emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
+
+## 2026-12-20 — on be6930dc, with uncommitted changes
+
+**Reason:** grep, a new program of the corpus: built on go, refused on the browser, java and windows, which have no regexp; its 11 operations and 3 loops proven
+
+1212 runs: 860 emitted, 352 refused; 6664 of 6666 integer operations bounded, 1507 of 1564 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/lines/grep.oro browser`
+- new source — `examples/lines/grep.oro go`
+- new source — `examples/lines/grep.oro java`
+- new source — `examples/lines/grep.oro windows`

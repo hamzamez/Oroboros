@@ -198,7 +198,9 @@ module go/bufio {
         // Flush reports it. A write's error is subsumed by Flush's, so the two
         // writes keep (option error), which may be ignored, and Flush has the
         // relevant 1 + E: the obligation is where the host reports (errors.md §7).
-        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+        // Write keeps no part of p and writes none of it: what fits is copied into the buffer, and a p as long as that is given
+        // to the io.Writer below, whose contract is the same (bufio.go, io.go), so a part of a table is lent to it, not copied
+        pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})" import "bufio"
         }
         pub fn WriteString(self ∈ Writer, s ∈ bytestring) (0..2^63-1 × Option(error)) {
@@ -244,7 +246,7 @@ module go/bufio {
         pub fn WriteTo(self ∈ ReadWriter, w ∈ `go/io`.Writer) (0..2^63-1 × result.Result((), error)) {
             host expr "${self}.WriteTo(${w})" import "bufio"
         }
-        pub fn Write(self ∈ ReadWriter, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) {
+        pub fn Write(self ∈ ReadWriter, p ∈ Array(0..255)) (0..2^63-1 × Option(error)) ensure p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})" import "bufio"
         }
         pub fn WriteString(self ∈ ReadWriter, s ∈ bytestring) (0..2^63-1 × Option(error)) {

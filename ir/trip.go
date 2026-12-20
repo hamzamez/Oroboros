@@ -1022,18 +1022,11 @@ var PlantQuotientOfZeroFalls bool
 // enters, and so where a value leaves an arm of it (Miné 2001's entry, as guardDiff reads it of a value's own names): `again(if w < n - lo { lo + w } else { n })` moves lo up by its second arm too,
 // which by intervals is n − lo ∈ ⊤ (sortends-2026-12-19). PlantGuardsUnreadAtExits reads none, and PlantGuardOfTheOtherArm the other arm's.
 func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
-	out, pv := ivTop, a.pl(v)
+	out := ivTop
 	if PlantGuardsUnreadAtExits {
 		return out
 	}
-	same := func(u V) bool { // v, or the constant v is: a guard's 5 and an arm's 5 are two names
-		if a.pl(u) == pv {
-			return true
-		}
-		c, ok := a.constOf(u)
-		d, ok2 := a.constOf(v)
-		return ok && ok2 && c == d
-	}
+	same := func(u V) bool { return a.oneValue(u, v) }
 	read := func(pi Pi) {
 		if pi.Len {
 			return
@@ -1060,6 +1053,23 @@ func (a *intervals) orderedAt(r *Region, v V, base func(V) bool) iv {
 	}
 	return out
 }
+
+// oneValue is whether two names are one value: of one place, of one constant (a guard's 5 and an arm's 5), or the length of one table, which has one wherever it is asked: `hi = if at < 0 { len(b) } else { lo + at }` where `lo < len(b)`
+// is at least lo, the two `len(b)` written apart, and b[lo:hi] had no proven size (samelen-2026-12-20). PlantLengthsApart.
+func (a *intervals) oneValue(u, v V) bool {
+	if a.pl(u) == a.pl(v) {
+		return true
+	}
+	if c, ok := a.constOf(u); ok {
+		d, ok := a.constOf(v)
+		return ok && c == d
+	}
+	s, t := a.def[a.pl(u)], a.def[a.pl(v)]
+	return s != nil && t != nil && s.Op == OLen && t.Op == OLen && a.pl(s.Args[0]) == a.pl(t.Args[0]) && !PlantLengthsApart
+}
+
+// PlantLengthsApart has a table's length be another value at each place it is asked (TestATableHasOneLength).
+var PlantLengthsApart bool
 
 // guardedAbove is the nearest region r stands in that a guard names values of, the only ones orderedAt reads: a parser's arms stand deep in regions that say nothing.
 func (a *intervals) guardedAbove(r *Region) *Region {

@@ -156,6 +156,11 @@ func TestALoopComputesItsSpec(t *testing.T) {
 		"{ if b > 0 { assert law(x, a, b - 1) } }\nexport fn g(n ∈ 0..9) (Int) { n }", "does not establish its `ensure`")
 	const swapped = "export fn f(a ∈ 0..99, x ∈ 0..99, b ∈ 0..99) (Int) where a == b { assert a * x == x * b; 1 }"
 	logicAsk(t, []logicCase{{"a product's factors by the one they share", swapped, ""}})
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantProductsApart = true // a ≤ b and b ≤ a say it as well (grows)
+	defer func() { ir.PlantProductsApart = false }()
 	logicPlanted(t, &ir.PlantProductSided, "with products compared side by side", swapped, "does not follow")
 }
 

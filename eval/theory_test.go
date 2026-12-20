@@ -283,7 +283,7 @@ func TestKNStarsInstancesByTheEvaluator(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "no token serves its result") {
+		if _, err := ir.NatCallee(tg, "add~tok"); err == nil || !strings.Contains(err.Error(), "no token serves it") {
 			t.Errorf("PlantTokenBuildsOnly: add~tok %v, so this test cannot see a new buffer's origin", err)
 		}
 		ir.PlantTokenBuildsOnly = false

@@ -33,9 +33,9 @@ func TestAPairLeavesForTheIntegers(t *testing.T) {
 		"fn third(a ∈ 0..2^32-1) (Int) { a * a / 3 }\n\n" +
 		"fn digits(x ∈ 0..2^64-1) (Int) { loop v = x, s = 0 { v == 0 -> s; else -> again(v / 10, s + v % 10) } }\n\n" +
 		"export fn main() {\n" +
-		"    t = array { 65536, 65537, 4294967295, 3, 92682 }\n" +
-		"    loop i = 0 {\n" +
-		"        i < 1 -> {\n" +
+		"    t = array { 65536, 65537, 4294967295, 3, 92682, 4294967290, 4294967291, 5, 4294967295, 4294967292 }\n" +
+		"    loop j = 0 {\n" + // twice round, of five entries each: what is read is one of two, and so not known
+		"        j < 2 -> {\n            i = 5 * j\n" +
 		"            io.print_int(below(t[i + 1], t[i]))\n" +
 		"            io.print_int(below(t[i], t[i + 1]))\n" +
 		"            io.print_int(below(t[i + 1], t[i + 4]))\n" +
@@ -43,12 +43,12 @@ func TestAPairLeavesForTheIntegers(t *testing.T) {
 		"            io.print_int(low(t[i + 2]))\n" +
 		"            io.print_int(third(t[i + 2]))\n" +
 		"            io.print_int(digits(t[i + 2] * t[i + 2]))\n" +
-		"            again(i + 1)\n" +
+		"            again(j + 1)\n" +
 		"        }\n" +
 		"        else -> ()\n" +
 		"    }\n" +
 		"}\n"
-	const want = "0 1 1 -1015 -1023 6148914688373205675 81"
+	const want = "0 1 1 -1015 -1023 6148914688373205675 81 0 1 1 -1023 -999 8 7"
 	for _, tg := range []string{"js", "go", "java", "windows"} {
 		if got, err := runOn(t, src, tg); err != nil || got != want {
 			t.Errorf("%s: want %s, got %q, %v", tg, want, got, err)

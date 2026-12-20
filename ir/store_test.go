@@ -99,8 +99,10 @@ func TestAnInstanceReadBackIsTheOneBuilt(t *testing.T) {
 	// finished, inlined after a program's own fusions
 	// ranNodes neither: the loops a closed run ran, counted at the end of the same function's represent, and an instance's loops
 	// come from a term and are never counted (ADR 0250)
-	if n := reflect.TypeOf(Func{}).NumField(); n != 29 {
-		t.Errorf("Func has %d fields where the store was written for 29: store the new one (store.go) or say why not", n)
+	// never neither: between the final types and the verifier of one function, and an instance is stored before them (typeNever)
+	// last and remembers neither: a function's last analysis, kept while a compile chooses its representations (lastfacts.go)
+	if n := reflect.TypeOf(Func{}).NumField(); n != 32 {
+		t.Errorf("Func has %d fields where the store was written for 32: store the new one (store.go) or say why not", n)
 	}
 	tg, err := emit.LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

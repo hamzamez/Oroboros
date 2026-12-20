@@ -37,9 +37,9 @@ func TestTheWordsAreChosenOnTheRealizationsImage(t *testing.T) {
 	// the sieve's tables reach HeapAlloc's SIZE_T through ι's image, a class of the count's (ADR 0244): the fault refuses it
 	// there, one of 46 programs of the corpus it refuses on windows (heapone-2026-12-16)
 	if planted.Due(t) {
-		PlantNoWordsOnImage = true
+		PlantNoWordsOnImage, PlantNoValueUntyped = true, true // a count no run makes is given a range by the other (typeNever)
 		_, err := compiledAt(t, "windows", "../examples/table/sieve-win.oro")
-		PlantNoWordsOnImage = false
+		PlantNoWordsOnImage, PlantNoValueUntyped = false, false
 		if err == nil || !strings.Contains(err.Error(), "W5") || !strings.Contains(err.Error(), "Alloc") {
 			t.Errorf("with the words chosen before ι only: want W5 at an allocator's SIZE_T, got %v", err)
 		}

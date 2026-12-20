@@ -82,8 +82,8 @@ func TestAReadOfALiteralTableIsItsEntries(t *testing.T) {
 		t.Error("a store's value was read as the literal's")
 	}
 	if planted.Due(t) {
-		ir.PlantEntryIsTheTables = true
-		defer func() { ir.PlantEntryIsTheTables = false }()
+		ir.PlantEntryIsTheTables, ir.PlantFitUnasked = true, true // the prover, asked the fit, knows the entries too
+		defer func() { ir.PlantEntryIsTheTables, ir.PlantFitUnasked = false, false }()
 		if !big() {
 			t.Error("planted: the whole table read, and the product is in the word still")
 		}

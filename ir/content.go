@@ -285,7 +285,14 @@ func (q *query) grows() {
 			ps = append(ps, n)
 		}
 	}
-	q.within(ps)
+	bound := q.bounded()
+	q.within(ps, bound)
+	natural := map[string]bool{} // the factors known to be no negative number: a law of another has a premise nothing gives, and is a case of the search and no more (the wrong cube's refusal made 20 times the rows)
+	for _, p := range ps {
+		for _, c := range x.syms[p].as {
+			natural[c.String()] = x.natural(c, bound)
+		}
+	}
 	for i, p := range ps {
 		for _, r := range ps[:i] {
 			key := "grows@" + p + "@" + r
@@ -296,7 +303,7 @@ func (q *query) grows() {
 			s, t := x.syms[p].as, x.syms[r].as
 			for j := 0; j < 4; j++ {
 				c, a, b := s[j&1], s[1-j&1], t[1-j>>1]
-				if c.String() != t[j>>1].String() {
+				if c.String() != t[j>>1].String() || !natural[c.String()] {
 					continue
 				}
 				d := b.Add(a, -1)
@@ -316,35 +323,19 @@ func (q *query) grows() {
 
 // within is grows where the other factor is a number: for c ≥ 0, a ≤ N gives c·a ≤ N·c, of each bound N of a factor the question states. The envelope has it of the bounds the intervals know, which are of a value where it is made; a guard's
 // is the question's, `w > 2^16 -> … else` (shrink-2026-12-20). PlantGuardsBoundNoProduct.
-func (q *query) within(ps []string) {
+func (q *query) within(ps []string, bound map[string]*[2]*big.Int) {
 	x := q.x
-	if len(ps) == 0 || PlantGuardsBoundNoProduct {
+	if PlantGuardsBoundNoProduct {
 		return
-	}
-	of := map[string]*[2]*big.Int{} // of a factor, the greatest number it is known to be at least and the least it is at most
-	for _, p := range ps {
-		for _, a := range x.syms[p].as {
-			if a.Len() == 1 {
-				of[a.String()] = &[2]*big.Int{}
-			}
-		}
-	}
-	for _, h := range q.known.All() { // each looked at, a program's guard being anywhere among them, and most put by at a glance
-		x.bounds(h, true, func(v string, n *big.Int, upper bool) {
-			switch b := of[presburger.Var(v).String()]; {
-			case b == nil:
-			case upper && (b[1] == nil || n.Cmp(b[1]) < 0):
-				b[1] = n
-			case !upper && (b[0] == nil || n.Cmp(b[0]) > 0):
-				b[0] = n
-			}
-		})
 	}
 	for _, p := range ps {
 		s := x.syms[p].as
 		for j := range s {
 			a, c := s[j], s[1-j]
-			b := of[a.String()]
+			if a.Len() != 1 || a.String() != presburger.Var(a.Terms()[0].X).String() || !x.natural(c, bound) {
+				continue
+			}
+			b := bound[a.Terms()[0].X]
 			if b == nil {
 				continue
 			}
@@ -362,6 +353,51 @@ func (q *query) within(ps []string) {
 			}
 		}
 	}
+}
+
+// bounded is the numbers the question's variables are known outright to be at least and at most.
+func (q *query) bounded() map[string]*[2]*big.Int {
+	of := map[string]*[2]*big.Int{}
+	for _, h := range q.known.All() { // each looked at, a program's guard being anywhere among them, and most put by at a glance
+		q.x.bounds(h, true, func(v string, n *big.Int, upper bool) {
+			b := of[v]
+			if b == nil {
+				b = &[2]*big.Int{}
+				of[v] = b
+			}
+			switch {
+			case upper && (b[1] == nil || n.Cmp(b[1]) < 0):
+				b[1] = n
+			case !upper && (b[0] == nil || n.Cmp(b[0]) > 0):
+				b[0] = n
+			}
+		})
+	}
+	return of
+}
+
+// natural is whether a linear term is known to be no negative number: by the intervals of its variables and the bounds the question states.
+func (x *prover) natural(c presburger.Lin, bound map[string]*[2]*big.Int) bool {
+	least := new(big.Int).Set(presburger.KOf(c))
+	for _, xc := range c.Terms() {
+		side := 0 // a coefficient above 0 takes the variable's least
+		if xc.C.Sign() < 0 {
+			side = 1
+		}
+		var end *big.Int
+		if lo, hi, ok := x.ends(presburger.Var(xc.X)); ok {
+			end = []*big.Int{lo, hi}[side]
+		}
+		if b := bound[xc.X]; b != nil && b[side] != nil && (end == nil || (b[side].Cmp(end) > 0) == (side == 0)) {
+			end = b[side]
+		}
+		k := xc.C.Big()
+		if end == nil || k == nil {
+			return false
+		}
+		least.Add(least, new(big.Int).Mul(k, end))
+	}
+	return least.Sign() >= 0
 }
 
 // bounds gives f each number a variable is known to be at most or at least by a formula, taken as it is or negated: a bound inside a disjunction is known of nothing.

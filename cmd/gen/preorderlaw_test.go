@@ -350,8 +350,8 @@ func TestASortIsTwoBuffers(t *testing.T) {
 		return strings.Count(out, "@\"lang.allocate")
 	}
 	two := tables()
-	ir.PlantGhostsAfterStorage = true
-	defer func() { ir.PlantGhostsAfterStorage = false }()
+	ir.PlantGhostsAfterStorage, ir.PlantCounterGhostKept = true, true // the counters' erasure takes them sooner still
+	defer func() { ir.PlantGhostsAfterStorage, ir.PlantCounterGhostKept = false, false }()
 	if all := tables(); all <= two {
 		t.Errorf("with the proof's tables looked for once they have storage there are %d allocations, and %d without: want more", all, two)
 	}

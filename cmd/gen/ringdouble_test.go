@@ -104,9 +104,9 @@ func TestAProductIsBoundedByItsFactors(t *testing.T) {
 			t.Errorf("%s: %v", c.claim, err)
 		}
 	}
-	ir.PlantProductUnbounded = true
+	ir.PlantProductUnbounded, ir.PlantGuardsBoundNoProduct = true, true // a factor's bound bounds it too (within)
 	_, err := codeOf(t, "go", of("s * (c + d) <= 2^50 + 2^20"))
-	ir.PlantProductUnbounded = false
+	ir.PlantProductUnbounded, ir.PlantGuardsBoundNoProduct = false, false
 	if err == nil {
 		t.Error("with a product known by its signs alone, its bound is proven still")
 	}

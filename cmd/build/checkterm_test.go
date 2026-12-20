@@ -12,7 +12,7 @@ import (
 // indices, the evaluator folds the product, exact at every size (ADR 0009, 0156), and nothing runs to trap. The counter takes two
 // values, so the operands are two entries of the table each and not known: a read at a known index is its entry (intdecimal-2026-12-13).
 func checkedProducts(a, b string) string {
-	return "use io\n\nexport fn main() {\n    xs = array { " + a + ", " + b + ", 3, 4, 1, 1, 1, 1 }\n" +
+	return "use io\n\nexport fn main() {\n    var xs := array { " + a + ", " + b + ", 3, 4, 2, 8589934592, 1, 1 }\n    xs[7] := 1\n" + // written, so its entries are not known (a literal's are, ir/interval.go); the second time round multiplies 2 by 2^33, so the first product is known to be in no word
 		"    var t := array { 0, 0, 0, 0 }\n" +
 		"    loop k = 0 {\n        k < 2 -> { t[2 * k + 1] := xs[4 * k + 2] * xs[4 * k + 3]; t[2 * k] := xs[4 * k] * xs[4 * k + 1]; again(k + 1) }\n" +
 		"        else -> ()\n    }\n" +

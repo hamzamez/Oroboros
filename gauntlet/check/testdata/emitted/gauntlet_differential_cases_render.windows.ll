@@ -16,7 +16,7 @@ declare void @llvm.trap()
 @.str.2 = private unnamed_addr constant { i64, [47 x i8] } { i64 46, [47 x i8] c"string_of: a scalar's UTF-8 is not valid UTF-8\00" }, align 8
 @.str.3 = private unnamed_addr constant { i64, [49 x i8] } { i64 48, [49 x i8] c"bignum overflow: the declared range is too small\00" }, align 8
 
-define internal nonnull dereferenceable(8) align 8 ptr @"digits~38248f84b0"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"digits~f2fac36220"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s6 = alloca ptr
   %.s7 = alloca ptr
@@ -303,7 +303,7 @@ entry:
   %v160 = icmp samesign sge i64 %v11, 32
   br i1 %v160, label %.then125, label %.else126
 .then125:
-  %v164 = call i64 @"lang.discard~f768ee3f9e"(ptr %v13)
+  %v164 = call i64 @"lang.discard~3bb1e55c09"(ptr %v13)
   store ptr %v9, ptr %.s122
   store ptr %v10, ptr %.s123
   br label %.exit5
@@ -841,7 +841,7 @@ define nonnull dereferenceable(8) align 8 ptr @gen_run(i64 range(i64 0, 16) %v0)
 entry:
   %v2 = add nuw nsw i64 25, %v0
   %v3 = call ptr @"fact~78af7a466f"(i64 %v2)
-  %v4 = call ptr @"render~39cbc9d805"(ptr %v3)
+  %v4 = call ptr @"render~ea0f89f9fe"(ptr %v3)
   ret ptr %v4
 }
 
@@ -1812,6 +1812,44 @@ entry:
   ret ptr %v9
 }
 
+define internal i64 @"lang.discard~3bb1e55c09"(ptr %v0) #0 {
+entry:
+  %.s15 = alloca i1
+  %v4 = icmp samesign sge i64 9, 0
+  %v6 = icmp samesign sle i64 9, 140737488355319
+  %v8 = icmp samesign sge i64 4, 1
+  %v10 = icmp samesign sle i64 4, 16
+  %v11 = icmp eq ptr %v0, null
+  br i1 %v11, label %.then6, label %.else7
+.then6:
+  br label %.join8
+.else7:
+  %v13 = call ptr @GetProcessHeap()
+  %.c9 = trunc i64 0 to i32
+  %.c10 = call i32 @HeapFree(ptr %v13, i32 %.c9, ptr %v0)
+  %v15 = sext i32 %.c10 to i64
+  %v17 = icmp eq i64 %v15, 0
+  br i1 %v17, label %.then12, label %.else13
+.then12:
+  store i1 false, ptr %.s15
+  br label %.join14
+.else13:
+  store i1 true, ptr %.s15
+  br label %.join14
+.join14:
+  %v18 = load i1, ptr %.s15
+  br i1 %v18, label %.then16, label %.else17
+.then16:
+  br label %.join18
+.else17:
+  call void @llvm.trap()
+  unreachable
+.join18:
+  br label %.join8
+.join8:
+  ret i64 0
+}
+
 define internal i64 @"lang.discard~f768ee3f9e"(ptr %v0) #0 {
 entry:
   %.s15 = alloca i1
@@ -2769,7 +2807,7 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"render~39cbc9d805"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"render~ea0f89f9fe"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -3003,7 +3041,7 @@ entry:
   store ptr %v150, ptr %.s114
   br label %.join111
 .else110:
-  %v151 = call ptr @"digits~38248f84b0"(ptr %v0)
+  %v151 = call ptr @"digits~f2fac36220"(ptr %v0)
   store ptr %v151, ptr %.s114
   br label %.join111
 .join111:

@@ -112,7 +112,7 @@ func TestATestsNameIsItsValue(t *testing.T) {
 	}
 }
 
-// A FIT IS OWED WHERE A VALUE IS READ (ir/ring.go): what lies between is the ring's, computed in the word whatever its size, where the value it ends in is proven in the word. Read by a quotient, a comparison or another thing than the ring, it is the integer that is asked for.
+// A FIT IS OWED WHERE A VALUE IS READ (ir/demand.go): what lies between is the ring's, computed in the word whatever its size, where the value it ends in is proven in the word. Read by a quotient, a comparison or another thing than the ring, it is the integer that is asked for.
 func TestAFitIsOwedWhereAValueIsRead(t *testing.T) {
 	src := func(set, body string) string {
 		return "export fn f(x ∈ 0..2^63-1, y ∈ 0..2^63-1) (" + set + ") { " + body + " }"

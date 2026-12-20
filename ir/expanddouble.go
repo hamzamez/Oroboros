@@ -422,6 +422,26 @@ func (x *dexp) provenAt(s *Stmt) bool {
 // etab says v is a table of E (a buffer or a frozen table), whose stride the expansion makes it.
 func (x *dexp) etab(v V) bool { return v >= 0 && int(v) < len(x.f.Types) && DoubleTable(x.f.Types[v]) }
 
+// lowDigits says a result of s in a word is its operands' low digits' alone: the ring's operations, and where it is computed modulo the word or is one proven in it, the bit operations and a shift up
+// within it. An `&` that is not wrapped has its mask, below.
+func (x *dexp) lowDigits(s *Stmt) bool {
+	switch s.Op {
+	case OAdd, OSub, OMul:
+		return true
+	case OAnd:
+		return s.Mode == MWrap && !PlantReadBackRingOnly
+	case OOr, OXor:
+		return !PlantReadBackRingOnly
+	case OShl:
+		k := s.Args[1]
+		return !PlantReadBackRingOnly && !x.isE(k) && int(k) < len(x.fs) && x.fs[k].v.within(ei(0), ei(63))
+	}
+	return false
+}
+
+// PlantReadBackRingOnly reads the ring's operations alone back by the low digits, as before (TestWhatIsAskedIsAnswered).
+var PlantReadBackRingOnly bool
+
 // runShift says s's count is a word the facts put in [0, 127] and no constant of [1, 127], the instances' own.
 func (x *dexp) runShift(s *Stmt) bool {
 	if s.Op != OShr || len(s.Args) != 2 || PlantRunShiftUnbuilt {
@@ -635,7 +655,7 @@ func (x *dexp) expandable(r *Region) bool {
 					}
 				}
 			}
-		case readsE && s.Name == "" && len(s.Res) == 1 && (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && !x.dbl[s.Res[0]]:
+		case readsE && s.Name == "" && len(s.Res) == 1 && x.lowDigits(s) && !x.dbl[s.Res[0]]:
 			// read back into a word by the low digits
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op.IsCmp():
 		case readsE && s.Name == "" && len(s.Res) == 1 && s.Op == OShr && x.isE(s.Args[0]) && !x.dbl[s.Res[0]]:
@@ -1162,19 +1182,27 @@ func (x *dexp) stmt(out []Stmt, s Stmt) []Stmt {
 		x.breakArgs(body, s.Res)
 		s.Res = res
 		return append(append(out, s), after...)
-	case s.Name == "" && len(s.Res) == 1 && (s.Op == OAdd || s.Op == OSub || s.Op == OMul) && (x.isE(s.Args[0]) || x.isE(s.Args[1])):
-		// READ BACK INTO A WORD: ℤ → ℤ/2⁶⁴ is a ring homomorphism, so the result is the low digits' own operation
+	case s.Name == "" && len(s.Res) == 1 && x.lowDigits(&s) && (x.isE(s.Args[0]) || x.isE(s.Args[1])):
+		// READ BACK INTO A WORD: ℤ → ℤ/2⁶⁴ is a ring homomorphism, and the bit operations' 2-adic one, so the result is the low digits' own operation
+		row := intRows[rowU].ops[s.Op]
+		if s.Op.IsBit() {
+			row = intRows[rowU].bits[s.Op]
+		}
 		var ls []V
-		for _, a := range s.Args {
+		for j, a := range s.Args {
 			var l V
+			if s.Op == OShl && j == 1 { // a count is a word
+				ls = append(ls, a)
+				continue
+			}
 			out, _, l = x.digits(out, a)
 			ls = append(ls, l)
 		}
 		if x.f.Types[s.Res[0]] == core.U64Type {
-			return append(out, Stmt{Op: OCall, Name: intRows[rowU].ops[s.Op], Args: ls, Res: s.Res, Src: s.Src, FromTerm: true})
+			return append(out, Stmt{Op: OCall, Name: row, Args: ls, Res: s.Res, Src: s.Src, FromTerm: true})
 		}
 		var u V
-		out, u = x.emit(out, Stmt{Op: OCall, Name: intRows[rowU].ops[s.Op], Args: ls, Res: []V{x.fresh(core.U64Type)}})
+		out, u = x.emit(out, Stmt{Op: OCall, Name: row, Args: ls, Res: []V{x.fresh(core.U64Type)}})
 		return append(out, Stmt{Op: OCall, Name: rowConv[[2]int{rowU, rowS}], Args: []V{u}, Res: s.Res, Src: s.Src, FromTerm: true})
 	case s.Name == "" && len(s.Res) == 1 && (s.Op == ODiv || s.Op == ORem || s.Op == OMod) && x.isE(s.Args[0]):
 		// A QUOTIENT OR REMAINDER BY 2^k: its low digit, the theory's shift or mask at k; a signed dividend's quotient raised

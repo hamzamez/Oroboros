@@ -432,6 +432,9 @@ func (w *words) rewrite() {
 	region(w.f.Body, resU)
 }
 
+// PlantLoopOfTwoWordsPassedOver leaves the body of a loop whose first value two words hold as it is (TestTwoWordsAreAskedOfAGenerator).
+var PlantLoopOfTwoWordsPassedOver bool
+
 // PlantModOutsideU leaves a `mod` of a value in U to the signed word, which refuses it (TestAModOfTheUnsignedWordIsItsRemainder).
 var PlantModOutsideU bool
 
@@ -447,7 +450,9 @@ func (w *words) stmt(s *Stmt) {
 		return
 	}
 	for _, a := range s.Args {
-		if w.dbl[a] {
+		// A LOOP THAT BEGINS FROM ONE IS NOT ITS: its body is this function's as any, and was passed over whole, so `(a mod 2^128)` at the head of a loop refused the loop's own
+		// words (demand-2026-12-20). PlantLoopOfTwoWordsPassedOver.
+		if w.dbl[a] && (s.Op != OLoop || PlantLoopOfTwoWordsPassedOver) {
 			w.stmts = append(w.stmts, *s)
 			return
 		}

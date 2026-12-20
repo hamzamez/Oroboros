@@ -23,8 +23,8 @@ func TestAValueProvenInTheWordComesBackIntoIt(t *testing.T) {
 			t.Fatalf("on %s: %v", tg, err)
 		}
 	}
-	ir.PlantNarrowRefused = true
-	defer func() { ir.PlantNarrowRefused = false }()
+	ir.PlantNarrowRefused, ir.PlantRingUnread = true, true // what is asked of t is its word (ir/demand.go), and none is past it
+	defer func() { ir.PlantNarrowRefused, ir.PlantRingUnread = false, false }()
 	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "WIDER than the word") {
 		t.Errorf("with the fact unread: %v; want the result refused as above the word", err)
 	}

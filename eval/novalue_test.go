@@ -39,9 +39,9 @@ export fn main() () { ignore(io.print_int(g(0, 3))); ignore(io.print_int(g(2, 9)
 	if !planted.Due(t) {
 		return
 	}
-	ir.PlantNoValueUntyped = true
+	ir.PlantNoValueUntyped, ir.PlantRingUnread, ir.PlantLoopOfTwoWordsPassedOver = true, true, true // nor is it held in a word, being asked by nothing (ir/demand.go), nor its loop's words chosen (ir/words.go)
 	_, err := compile("windows", path, "", "a", false)
-	ir.PlantNoValueUntyped = false
+	ir.PlantNoValueUntyped, ir.PlantRingUnread, ir.PlantLoopOfTwoWordsPassedOver = false, false, false
 	if err == nil || !strings.Contains(err.Error(), "does not verify") {
 		t.Errorf("with a value no run makes left any integer, want the verifier's refusal, got %v", err)
 	}

@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 609 planted faults, registered so that a memo can key on the active ones.
+// 617 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -102,12 +102,14 @@ func init() {
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
 		"PlantCounterGhostKept":             &PlantCounterGhostKept,
+		"PlantCutBeforeTheShift":            &PlantCutBeforeTheShift,
 		"PlantDeadComputed":                 &PlantDeadComputed,
 		"PlantDeadTableHoldsNothing":        &PlantDeadTableHoldsNothing,
 		"PlantDecidedFault":                 &PlantDecidedFault,
 		"PlantDecimalAlwaysBig":             &PlantDecimalAlwaysBig,
 		"PlantDecimalAtDoubleRounded":       &PlantDecimalAtDoubleRounded,
 		"PlantDecimalOneWord":               &PlantDecimalOneWord,
+		"PlantDemandShiftFree":              &PlantDemandShiftFree,
 		"PlantDepsUnchecked":                &PlantDepsUnchecked,
 		"PlantDiagonalAsInteger":            &PlantDiagonalAsInteger,
 		"PlantDiagonalCallOpaque":           &PlantDiagonalCallOpaque,
@@ -210,6 +212,7 @@ func init() {
 		"PlantHeadedOfLater":                &PlantHeadedOfLater,
 		"PlantHeadsBelieved":                &PlantHeadsBelieved,
 		"PlantHeadsForgotten":               &PlantHeadsForgotten,
+		"PlantHeadsUnderChecked":            &PlantHeadsUnderChecked,
 		"PlantHeldTakenExactly":             &PlantHeldTakenExactly,
 		"PlantHeldTrapProven":               &PlantHeldTrapProven,
 		"PlantHostBigResultUnasked":         &PlantHostBigResultUnasked,
@@ -268,7 +271,9 @@ func init() {
 		"PlantLoopExitInside":               &PlantLoopExitInside,
 		"PlantLoopExitUnreleased":           &PlantLoopExitUnreleased,
 		"PlantLoopIntoEmptyFalls":           &PlantLoopIntoEmptyFalls,
+		"PlantLoopOfTwoWordsPassedOver":     &PlantLoopOfTwoWordsPassedOver,
 		"PlantLoopThresholdFault":           &PlantLoopThresholdFault,
+		"PlantLowDigitRebuilt":              &PlantLowDigitRebuilt,
 		"PlantMadeOnceForAll":               &PlantMadeOnceForAll,
 		"PlantMapCopyFrozen":                &PlantMapCopyFrozen,
 		"PlantMapElemUnread":                &PlantMapElemUnread,
@@ -368,6 +373,7 @@ func init() {
 		"PlantPairsSearched":                &PlantPairsSearched,
 		"PlantParamSetsUnassumed":           &PlantParamSetsUnassumed,
 		"PlantParamlessLoopHalts":           &PlantParamlessLoopHalts,
+		"PlantPastReadAsAWord":              &PlantPastReadAsAWord,
 		"PlantPastTheWordTested":            &PlantPastTheWordTested,
 		"PlantPastValueAlive":               &PlantPastValueAlive,
 		"PlantPathSpelled":                  &PlantPathSpelled,
@@ -416,6 +422,7 @@ func init() {
 		"PlantRankAxiomUnread":              &PlantRankAxiomUnread,
 		"PlantRankLicenseUnproven":          &PlantRankLicenseUnproven,
 		"PlantRankUnguardedIR":              &PlantRankUnguardedIR,
+		"PlantReadBackRingOnly":             &PlantReadBackRingOnly,
 		"PlantReadKeyUntested":              &PlantReadKeyUntested,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,
 		"PlantRecombinePoints":              &PlantRecombinePoints,
@@ -457,7 +464,6 @@ func init() {
 		"PlantRingForgets":                  &PlantRingForgets,
 		"PlantRingNoJoins":                  &PlantRingNoJoins,
 		"PlantRingOfOneWordOnly":            &PlantRingOfOneWordOnly,
-		"PlantRingOperandUnasked":           &PlantRingOperandUnasked,
 		"PlantRingReadByAny":                &PlantRingReadByAny,
 		"PlantRingUnread":                   &PlantRingUnread,
 		"PlantRoundOfADouble":               &PlantRoundOfADouble,
@@ -567,6 +573,7 @@ func init() {
 		"PlantTruthArmsForgotten":           &PlantTruthArmsForgotten,
 		"PlantTwinOfAnotherArm":             &PlantTwinOfAnotherArm,
 		"PlantTwinProvenAgain":              &PlantTwinProvenAgain,
+		"PlantTwoWordsUnwritten":            &PlantTwoWordsUnwritten,
 		"PlantU64NoInteger":                 &PlantU64NoInteger,
 		"PlantUClassWord":                   &PlantUClassWord,
 		"PlantUConstantSupply":              &PlantUConstantSupply,
@@ -603,6 +610,7 @@ func init() {
 		"PlantWordLengthTheirs":             &PlantWordLengthTheirs,
 		"PlantWordReadsRewrittenTwice":      &PlantWordReadsRewrittenTwice,
 		"PlantWrapIsItsTerm":                &PlantWrapIsItsTerm,
+		"PlantWrapMadeExact":                &PlantWrapMadeExact,
 		"PlantWrapUnstated":                 &PlantWrapUnstated,
 		"PlantWritesNoBranch":               &PlantWritesNoBranch,
 		"PlantYieldThroughBranch":           &PlantYieldThroughBranch,

@@ -13,7 +13,7 @@ import (
 	"oroboros/ir"
 )
 
-// A FIT IS OWED WHERE A VALUE IS READ (ir/ring.go, ADR 0239 item 3), run: terms of + − · whose intermediates pass every word and whose value is small, since what was added is taken away again in another order, at the ends of their
+// A FIT IS OWED WHERE A VALUE IS READ (ir/demand.go, ADR 0239 item 3), run: terms of + − · whose intermediates pass every word and whose value is small, since what was added is taken away again in another order, at the ends of their
 // sets. The meaning is math/big's, of the same term, and no word is in it.
 
 type rterm struct {
@@ -55,7 +55,7 @@ func cancels(r *rand.Rand) rterm {
 		u = ringOp("+", ringOp("+", ringOp("*", x, x), ringOp("*", ringOp("*", x, y), rterm{"2", func([]*big.Int) *big.Int { return big.NewInt(2) }})), ringOp("*", y, y))
 	}
 	leaf := ringTerm(r, 0)
-	// the term from either arm of a choice, written both ways, or by a name with a set said of it: a join of residues, and a name of one (ir/ring.go)
+	// the term from either arm of a choice, written both ways, or by a name with a set said of it: a join of residues, and a name of one (ir/demand.go)
 	switch r.Intn(4) {
 	case 0:
 		return rterm{"{ x = if a < c { " + t.text + " } else { " + u.text + " }; x - " + u.text + " + " + leaf.text + " }", leaf.val}

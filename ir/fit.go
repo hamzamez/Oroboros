@@ -209,7 +209,7 @@ func decideFits(tg *emit.Target, f *Func, sig *core.Sig, checked bool) *Legality
 	if leg.Proven < leg.Ops && AskFits(tg, f, sig) > 0 {
 		leg = Decide(tg, f, checked)
 	}
-	if leg.Proven < leg.Ops && SelectRing(tg, f) > 0 {
+	if leg.Proven < leg.Ops && HoldResidues(tg, f) > 0 {
 		leg = Decide(tg, f, checked)
 	}
 	// and of two words: its digits' residues are fusion's

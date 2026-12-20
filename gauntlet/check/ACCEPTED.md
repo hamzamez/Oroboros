@@ -11150,3 +11150,31 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/native/generic-win.oro go`
 - emitted text renamed (α) — `examples/os/wc-nested.oro go`
 - emitted text renamed (α) — `examples/os/wc.oro go`
+
+## 2026-12-20 — on 08cb9f14, with uncommitted changes
+
+**Reason:** ADR 0257: a number is held by what its readers ask; on windows sharper facts in the numerals' library, a digit's count in 0..6 for 0..32; asked.oro new
+
+1232 runs: 869 emitted, 363 refused; 6873 of 6875 integer operations bounded, 1560 of 1592 loops proven. compiler pass, differential pass, tooling pass.
+
+19 change(s):
+
+- emitted text changed — `examples/big/partitions.oro windows`
+- emitted text changed — `examples/big/pidigits.oro windows`
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- compiler output changed — `examples/hash/random.oro java`
+- emitted text changed — `examples/map/catalan.oro windows`
+- emitted text changed — `examples/table/pascal.oro windows`
+- new source — `gauntlet/differential/cases/asked.oro browser`
+- new source — `gauntlet/differential/cases/asked.oro go`
+- new source — `gauntlet/differential/cases/asked.oro java`
+- new source — `gauntlet/differential/cases/asked.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/int-decimal.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/render.oro windows`
+- now emits — `gauntlet/differential/cases/wide-seed.oro java`
+- emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
+- emitted text changed — `lib/num/u128.oro windows`

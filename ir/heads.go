@@ -12,11 +12,14 @@ import (
 // integers a loop's variable takes are those it took. What was found of them is the first thing to ask.
 //
 // Let F be the loop's round, monotone on facts. x with init ⊑ x and F(x) ⊑ x is above the least fixed point (Tarski 1955), so it is an invariant, whoever
-// thought of it. So a loop keeps its last one, and the next decision asks it in one round: where it holds it is the answer, the body evaluated under it; where
-// it does not, or the loop has a variable it says nothing of, the search is made as before. NOTHING IS BELIEVED: a pass that changed the program is answered as a
+// thought of it. So a loop keeps its last one, and the next decision asks it in one round: where the round gives it back it is the answer, the body evaluated under it; where
+// it does not, or the loop has a variable it says nothing of, the search is made as before. A round that gives back less says the loop gives less than it did: it would hold still, and stay too wide.
+//
+// UNDER -checked NOTHING IS CARRIED, the premise being false there: an operation that traps is in the word after, so what follows takes fewer values than before. And no round says so: of `b := b * b` whose product traps, 1..10^30
+// gives 1..10^30 back, holding itself up, where the least is the word. A loop over digits was then refused its division (demand-2026-12-20). PlantHeadsUnderChecked. NOTHING IS BELIEVED: a pass that changed the program is answered as a
 // new program is.
 //
-// Four things it is not asked of. A variable whose type changed, an integer become a numeral, whose fact was the integer's and is now of its digits. One with an
+// Five things it is not asked of. A loop that begins from another first value than it did. A variable whose type changed, an integer become a numeral, whose fact was the integer's and is now of its digits. One with an
 // open end, since ⊤ is a fixed point of every round and would stay where a search now finds an end. Another function's loop: each compile of a function has a
 // tag. And the decisions before the verdict, where the claims still tell the analysis more.
 
@@ -26,13 +29,15 @@ type loopHeads struct {
 	vs  []V
 	ty  []string
 	fs  []fact
+	// init are the first values' facts then
+	init []fact
 }
 
 var headTags atomic.Int64
 
 // PlantHeadsForgotten finds each loop's invariant again in each decision, as before, and PlantHeadsBelieved takes the one carried with no round that asks it
-// (TestACarriedInvariantIsAsked).
-var PlantHeadsForgotten, PlantHeadsBelieved bool
+// (TestACarriedInvariantIsAsked). PlantHeadsUnderChecked carries them where an operation may trap (TestAPowerPastTheWordIsHeldInZ).
+var PlantHeadsForgotten, PlantHeadsBelieved, PlantHeadsUnderChecked bool
 
 // headsAsked, when a test sets it, is told whether each invariant carried held.
 var headsAsked func(held bool)
@@ -50,11 +55,11 @@ func (f *Func) forget() {
 }
 
 // keepHeads notes cur as the loop's invariant.
-func (a *intervals) keepHeads(s *Stmt, cur []fact) {
+func (a *intervals) keepHeads(s *Stmt, init, cur []fact) {
 	if a.f.tag == 0 {
 		return
 	}
-	h := &loopHeads{tag: a.f.tag, vs: slices.Clone(s.Sub[0].Params), fs: slices.Clone(cur)}
+	h := &loopHeads{tag: a.f.tag, vs: slices.Clone(s.Sub[0].Params), fs: slices.Clone(cur), init: slices.Clone(init)}
 	for _, p := range h.vs {
 		h.ty = append(h.ty, a.f.Types[p])
 	}
@@ -70,7 +75,7 @@ func (a *intervals) heads(s *Stmt, init []fact) []fact {
 	out := make([]fact, len(init))
 	for i, p := range s.Sub[0].Params {
 		k := slices.Index(h.vs, p)
-		if k < 0 || h.ty[k] != a.f.Types[p] || h.fs[k].open() || joinF(h.fs[k], init[i]) != h.fs[k] {
+		if k < 0 || h.ty[k] != a.f.Types[p] || h.fs[k].open() || h.init[k] != init[i] || joinF(h.fs[k], init[i]) != h.fs[k] {
 			return nil
 		}
 		out[i] = h.fs[k]
@@ -92,7 +97,7 @@ func (h *loopHeads) renamed(m func(V) (V, bool)) *loopHeads {
 	out := &loopHeads{tag: h.tag}
 	for i, v := range h.vs {
 		if w, ok := m(v); ok {
-			out.vs, out.ty, out.fs = append(out.vs, w), append(out.ty, h.ty[i]), append(out.fs, h.fs[i])
+			out.vs, out.ty, out.fs, out.init = append(out.vs, w), append(out.ty, h.ty[i]), append(out.fs, h.fs[i]), append(out.init, h.init[i])
 		}
 	}
 	return out

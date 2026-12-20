@@ -649,6 +649,10 @@ gauntlet/differential/cases/ascription-double.oro go 312
 gauntlet/differential/cases/ascription-double.oro browser 93
 gauntlet/differential/cases/ascription-double.oro java 62
 gauntlet/differential/cases/ascription-double.oro windows 171
+gauntlet/differential/cases/asked.oro go 1265
+gauntlet/differential/cases/asked.oro browser 390
+gauntlet/differential/cases/asked.oro java 1046
+gauntlet/differential/cases/asked.oro windows 1500
 gauntlet/differential/cases/big-bits.oro go 343
 gauntlet/differential/cases/big-bits.oro browser 187
 gauntlet/differential/cases/big-bits.oro java 93

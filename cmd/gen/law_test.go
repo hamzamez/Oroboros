@@ -178,7 +178,7 @@ func distributed(p *lawProgram) (string, string) {
 	return p.with(p.read(l.String())), p.with(p.read(r.String()))
 }
 
-// ofAWord are the laws that are the ring's (ir/ring.go): of a value a word holds they say both are held so, and past one, only that both are accepted or neither.
+// ofAWord are the laws that are the ring's (ir/demand.go): of a value a word holds they say both are held so, and past one, only that both are accepted or neither.
 var ofAWord = map[string]bool{"the order of a sum": true, "a product over a sum, x * (y + z) = x * y + x * z": true}
 
 // laws are the equations: two programs from one seed, the second owed to be held no worse, and, where both is set, the first no worse than it.
@@ -259,6 +259,23 @@ var laws = []struct {
 		v := p.g.one(p.g.vars...)
 		p.g.sets[v] = map[string]string{"0..2^63-1": "0..2^50", "0..2^62": "5..2^61", "-2^62..2^62": "-2^40..0", "0..1000": "3..3", "1..2^40": "2..2^20"}[p.g.sets[v]]
 		return l, p.with(p.read(p.e.String()))
+	}},
+	// WHERE A RESIDUE IS TAKEN IS NO MATTER (ADR 0257): of a part of a term the ring reads, and of a loop's variable, every round or at the end
+	{"a residue taken on the way, e mod 2^32 = e[s := s mod 2^64] mod 2^32", true, "", func(p *lawProgram) (string, string) {
+		p.reader, p.result = "%s mod 2^32", "0..2^32-1"
+		s, put := p.g.subterm(p.e)
+		return p.with(p.read(p.e.String())), p.with(p.read(put(&lterm{leaf: "(" + s.String() + " mod 2^64)"}).String()))
+	}},
+	{"a residue taken every round, or at the loop's end", true, "", func(p *lawProgram) (string, string) {
+		p.result = "0..2^32-1"
+		p.g.vars = append(p.g.vars, "x")
+		e := p.g.term(p.g.r.Intn(2) + 2).String()
+		p.g.vars = p.g.vars[:3]
+		at := p.g.one("x mod 2^32", "(x >> 9) mod 2^32", "(x & 4095)")
+		loop := func(e string) string {
+			return p.with("loop x = a, i = 0 { i >= 5 -> " + at + "; else -> again(" + e + ", i + 1) }")
+		}
+		return loop(e), loop(e + " mod 2^64")
 	}},
 	{"what is asserted of it first", false, "", func(p *lawProgram) (string, string) {
 		x := p.e.String()

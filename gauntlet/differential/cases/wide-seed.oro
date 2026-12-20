@@ -4,8 +4,6 @@
 // bits read signed it is another number there, 2^128 less: LLVM's i128 took it so for an hour of 2026-12-19, every test of the
 // text and of the constructs passing, and the example's own answers were compared by nothing.
 //
-// skip: java because "a loop's initial value is [11400714819323198485"
-//
 // inputs: 0 1 2 5 40
 // expect: 42 9714894069326348052 8271573895384435881 12431446666808545478 12541244957705371256
 export fn run(n ∈ 0..1000) (0..2^64-1) {

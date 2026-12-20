@@ -103,21 +103,21 @@ func TestAMaskIsAResidue(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	PlantMaskRerooted = true
+	PlantMaskRerooted, PlantRingUnread, PlantReadBackRingOnly = true, true, true
 	err = CompileWhole(rerooted, "go")
-	PlantMaskRerooted = false
+	PlantMaskRerooted, PlantRingUnread, PlantReadBackRingOnly = false, false, false
 	if err == nil {
 		t.Error("with a fused mask taken as a root again: want Go's refusal, the test sees nothing")
 	}
-	PlantMask64Rerooted = true
+	PlantMask64Rerooted, PlantRingUnread, PlantReadBackRingOnly = true, true, true
 	err = CompileWhole(rerooted64, "go")
-	PlantMask64Rerooted = false
+	PlantMask64Rerooted, PlantRingUnread, PlantReadBackRingOnly = false, false, false
 	if err == nil {
 		t.Error("with the mask of a mod 2^64 taken as a root again: want Go's refusal, the test sees nothing")
 	}
-	PlantMaskNoRoot = true
+	PlantMaskNoRoot, PlantRingUnread, PlantReadBackRingOnly = true, true, true
 	c, _ = numerals()
-	PlantMaskNoRoot = false
+	PlantMaskNoRoot, PlantRingUnread, PlantReadBackRingOnly = false, false, false
 	if c == 0 {
 		t.Error("with no mask a root: want x << s held exactly, the test sees nothing")
 	}

@@ -544,6 +544,7 @@ func (g *bigs) collect(sig *core.Sig) {
 				if !g.fits(s.Res[0]) && f.exactDemand[s.Res[0]] && !PlantConstantInTheWord {
 					g.b[s.Res[0]] = true
 				}
+			case ringOfTheWord(s): // the word's, whatever holds its operands
 			case s.Op.IsArith() && !s.Op.IsBit() && s.Name == "" && len(s.Res) == 1:
 				g.ariths = append(g.ariths, s)
 				// A CLOSED CONSTANT TERM outside S can only denote an exact
@@ -1428,6 +1429,32 @@ func (g *bigs) word(v V, where string) V {
 	return v
 }
 
+// ringOfTheWord says s is computed modulo the target's word (Fuse, HoldResidues).
+//
+// AN OPERATION OF THE WORD'S RING STAYS IN THE WORD, and takes the residue of what it reads: the homomorphism is ℤ's onto ℤ/2ⁿ, whatever holds the operand. It was made exact where an operand was held
+// exactly, as an operation over ℤ is, and then its result was any integer, its fact still its residue's: `(x | a) mod 2^30` of an x of 98 bits was Number(x | a) & (2^30 - 1) on JavaScript, rounded past
+// 2^53, its low bits gone, a wrong answer since ADR 0082 was built there (demand-2026-12-20). PlantWrapMadeExact.
+func ringOfTheWord(s *Stmt) bool {
+	return s.Mode == MWrap && s.Name == "" && len(s.Res) == 1 && (s.Op.IsArith() || s.Op.IsBit()) && !PlantWrapMadeExact
+}
+
+// PlantWrapMadeExact computes an operation of the word's ring exactly where an operand is held so, as before (TestWhatIsAskedIsAnswered).
+var PlantWrapMadeExact bool
+
+// residue is a's low bits, as many as the target's word wraps at, a held exactly: a natural of that many, in the word where it holds them and in the unsigned one otherwise.
+func (g *bigs) residue(a V) V {
+	if !g.isB(a) {
+		return a
+	}
+	top, _ := fromBig(new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), uint(g.tg.WrapWidth)), big.NewInt(1)))
+	c, t := g.fresh(core.BigType), g.fresh(core.BigType)
+	g.fs[c], g.fs[t] = fact{v: iv{lo: top, hi: top}}, fact{v: iv{hi: top}}
+	g.b[c], g.b[t] = true, true
+	g.stmts = append(g.stmts, Stmt{Op: OConst, Lit: intLit(top.big()), Res: []V{c}}, Stmt{Op: OCall, Name: intRows[rowZ].bits[OAnd], Args: []V{a, c}, Res: []V{t}})
+	g.ops++
+	return g.word(t, "an operand")
+}
+
 // PlantResidueRetracted takes the residue of a value held exactly for its retraction onto the word, as before (TestTheResidueOfAnIntegerHeldExactly).
 var PlantResidueRetracted bool
 
@@ -1590,6 +1617,15 @@ func (g *bigs) stmt(s *Stmt) {
 			return
 		}
 		g.err = fmt.Errorf("a constant held exactly, %d, has no spine defining it (ir/big.go)", s.Lit.Int)
+	case ringOfTheWord(s):
+		for j, a := range s.Args {
+			if s.Op == OShl && j == 1 {
+				s.Args[j] = g.word(a, "a shift count")
+				continue
+			}
+			s.Args[j] = g.residue(a)
+		}
+		g.stmts = append(g.stmts, *s)
 	case s.Op.IsBit() && s.Name == "" && len(s.Res) == 1 && g.bitExact(s):
 		g.bit(s)
 	case s.Op.IsBit():

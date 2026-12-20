@@ -824,6 +824,9 @@ func (p *pairs) the(v V, lo, hi *big.Int) V {
 	return t
 }
 
+// PlantLowDigitRebuilt puts an operation modulo 2³² of a pair back into a word before its low bits are taken, as before (TestWhatIsAskedIsAnswered).
+var PlantLowDigitRebuilt bool
+
 // PlantPairUnsignedReading reads a result in the word from its residue's
 // digits unsigned: x − y = −3 is then 2⁶⁴ − 3, ascribed −3..−3, a wrong answer
 // (TestAPairLeavesForTheIntegers).
@@ -1136,6 +1139,22 @@ func (p *pairs) arith(s *Stmt) {
 		hi, lo := p.toPair(r, s.Mode == MWrapPair, "a constant")
 		_ = c
 		p.halves[r] = [2]V{hi, lo}
+		return
+	}
+	// AN OPERATION MODULO 2³² IS THE LOW DIGITS', ℤ/2⁶⁴ → ℤ/2³² being a homomorphism too, and no digit of it is put back into a word: rebuilt as h·2³² + l, its low bits were rounded past 2⁵³
+	// before they were taken, `((x * y) mod 2^64 * b) mod 2^32` was wrong on JavaScript (demand-2026-12-20). PlantLowDigitRebuilt.
+	if s.Mode == MWrap && s.Name == "" && !p.pair[r] && !PlantLowDigitRebuilt {
+		t := *s
+		t.Args = nil
+		for j, a := range s.Args {
+			if p.pair[a] && !(s.Op == OShl && j == 1) {
+				_, lo := p.toPair(a, true, "an operand of "+s.Op.String())
+				t.Args = append(t.Args, lo)
+				continue
+			}
+			t.Args = append(t.Args, p.get(a))
+		}
+		p.out = append(p.out, t)
 		return
 	}
 	wrap := s.Mode == MWrapPair

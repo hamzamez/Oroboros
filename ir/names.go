@@ -68,7 +68,7 @@ func (f *Func) rename(n names) {
 // PlantStoreNotRenamed leaves the names in a table's storage (TestARenamingReachesTheStorage).
 var PlantStoreNotRenamed bool
 
-// isTerm is whether s's result is its operation's value over ℤ, so that what is known of the one is known of the other. ONE COMPUTED MODULO THE WORD IS NOT: its result is the term's residue (Fuse, SelectRing). Read as the term, a product computed wrapping for a reader `mod 2^40` was the product another read `mod 890181671`:
+// isTerm is whether s's result is its operation's value over ℤ, so that what is known of the one is known of the other. ONE COMPUTED MODULO THE WORD IS NOT: its result is the term's residue (Fuse, HoldResidues). Read as the term, a product computed wrapping for a reader `mod 2^40` was the product another read `mod 890181671`:
 // the prover gives a value its term's name, the wrapped one is in the word, and so the true one was proven to be and was computed in it, a wrong answer (modes-2026-12-14). What reads a value through what makes it (the prover's def, the intervals') reads no other. PlantWrapIsItsTerm.
 func (s *Stmt) isTerm() bool {
 	return s.Mode != MWrap && s.Mode != MWrapPair || PlantWrapIsItsTerm

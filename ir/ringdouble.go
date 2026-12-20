@@ -142,7 +142,7 @@ func RingDouble(tg *emit.Target, f *Func) int {
 		}
 		for _, a := range s.Args {
 			if taken[a] {
-				return !inWords(s.Res[0]) // one in a word is the word's ring's (SelectRing), or the integers'
+				return !inWords(s.Res[0]) // one in a word is the word's ring's (HoldResidues), or the integers'
 			}
 		}
 		return false

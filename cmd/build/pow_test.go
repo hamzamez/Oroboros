@@ -3,6 +3,9 @@ package main
 import (
 	"strings"
 	"testing"
+
+	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // powBig prints three powers past the word, held in ℤ (Int results), the
@@ -44,5 +47,14 @@ func TestAPowerPastTheWordIsHeldInZ(t *testing.T) {
 		if !trapped || !strings.HasPrefix(out, "205891132094649") {
 			t.Errorf("%s under -checked: printed %q, trapped %v; want 3^30, then the trap at 10^19", target, out, trapped)
 		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	// what traps is in the word after, and what its loop was proven to be before is too wide and still holds (ir/heads.go)
+	ir.PlantHeadsUnderChecked = true
+	defer func() { ir.PlantHeadsUnderChecked = false }()
+	if _, _, err := runChecked(t, checked, "windows"); err == nil {
+		t.Error("with a loop's invariant carried past a trap, the division of its digits is to be refused")
 	}
 }

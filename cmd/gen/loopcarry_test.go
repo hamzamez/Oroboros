@@ -117,11 +117,13 @@ export fn f(n ∈ 0..9) (Int) {
 		*c.plant = true
 		if c.also != nil {
 			*c.also = true
+			ir.PlantRingUnread, ir.PlantHeadsForgotten = true, true // nor what is asked of it, a third way (ir/demand.go), nor the loop as it was proven (ir/heads.go)
 		}
 		_, err := onGo(t, c.src)
 		*c.plant = false
 		if c.also != nil {
 			*c.also = false
+			ir.PlantRingUnread, ir.PlantHeadsForgotten = false, false
 		}
 		if err == nil {
 			t.Errorf("%s: accepted under its fault, so the case cannot fail", c.what)

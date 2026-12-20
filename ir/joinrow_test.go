@@ -54,9 +54,9 @@ func TestAKnownProductKeepsItsOperands(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	PlantRingDoubleUseUnrewritten = true
+	PlantRingDoubleUseUnrewritten, PlantRingUnread = true, true // nothing is asked of what a known 0 multiplies (demand.go), which is then no double word's
 	_, err := compiledWith(t, "windows", src)
-	PlantRingDoubleUseUnrewritten = false
+	PlantRingDoubleUseUnrewritten, PlantRingUnread = false, false
 	if err == nil || !strings.Contains(err.Error(), "W2") {
 		t.Errorf("with a use that reads digits counted as rewritten: want W2, a value nothing defines, got %v", err)
 	}

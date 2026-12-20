@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // codeOf is what gen writes of src for target.
@@ -44,9 +45,11 @@ func TestTheDoubleWordsRing(t *testing.T) {
 		*c.plant = true
 		// a shift by nothing, kept, is the shift by a count of the run at 0 (constrow-2026-12-19): refused where that one is not built
 		ir.PlantRunShiftUnbuilt = c.plant == &ir.PlantShiftByNothingKept
+		// and what is asked of it holds these in a word by another way (ir/demand.go, ADR 0257): the fault is fusion's
+		ir.PlantRingUnread = c.plant == &ir.PlantShiftByAConstantOnly || c.plant == &ir.PlantShiftCountComputedOnly || c.plant == &ir.PlantShiftByNothingKept
 		code, err = codeOf(t, "go", c.src)
 		*c.plant = false
-		ir.PlantRunShiftUnbuilt = false
+		ir.PlantRunShiftUnbuilt, ir.PlantRingUnread = false, false
 		if err == nil && !strings.Contains(code, "big.") {
 			t.Errorf("%s: with the fault it is computed in words still\n%s", c.what, code)
 		}
@@ -68,9 +71,9 @@ func TestTheResidueOfAnIntegerIsAWord(t *testing.T) {
 			t.Errorf("on %s: %v", target, err)
 		}
 	}
-	ir.PlantTaintThroughAWord = true
+	ir.PlantTaintThroughAWord, ir.PlantRingUnread = true, true // asked a word of, v is one (ir/demand.go), and no integer of any size is left to see
 	_, err := codeOf(t, "go", src)
-	ir.PlantTaintThroughAWord = false
+	ir.PlantTaintThroughAWord, ir.PlantRingUnread = false, false
 	if err == nil {
 		t.Error("with a word's value taken for ℤ's carrier it is accepted still")
 	}
@@ -83,9 +86,9 @@ func TestTheResidueOfAnIntegerHeldExactly(t *testing.T) {
 	if err != nil || strings.Contains(code, ".Int64()") || !strings.Contains(code, ".And(") || !strings.Contains(code, ".Uint64()") {
 		t.Errorf("the low bits are to be taken, by And and Uint64: %v\n%s", err, code)
 	}
-	ir.PlantResidueRetracted = true
+	ir.PlantResidueRetracted, ir.PlantRingUnread, ir.PlantWrapMadeExact = true, true, true // and not asked a word of, nor the sum kept in the word's ring
 	code, err = codeOf(t, "go", src)
-	ir.PlantResidueRetracted = false
+	ir.PlantResidueRetracted, ir.PlantRingUnread, ir.PlantWrapMadeExact = false, false, false
 	if err == nil && !strings.Contains(code, ".Int64()") {
 		t.Errorf("with the residue taken for the retraction:\n%s", code)
 	}
@@ -143,5 +146,36 @@ export fn main() () {
 	ir.PlantAnswerRowLost = false
 	if err == nil || !strings.Contains(err.Error(), "W5") {
 		t.Errorf("with an answer bound whatever its row, want W5, got %v", err)
+	}
+}
+
+// TWO WORDS ARE ASKED OF A GENERATOR of 128 bits read by its high half, and no more, whatever its rounds come to (ir/demand.go, ADR 0257): written with no `mod 2^128` it is held as written with one, and a first value that may be negative is of it. Held whole it is
+// an integer of any size; and a loop whose first value two words hold has its body's words chosen as any has.
+func TestTwoWordsAreAskedOfAGenerator(t *testing.T) {
+	src := func(set, cut, first string) string {
+		return "export fn f(a ∈ " + set + ", n ∈ 0..100) (0..2^64-1) { loop s = a" + first + ", i = 0 { i >= n -> (s >> 64) mod 2^64; else -> again((s * 0x5851f42d4c957f2d14057b7ef767814f - i)" + cut + ", i + 1) } }"
+	}
+	for _, c := range []string{src("0..2^62", "", ""), src("0..2^62", " mod 2^128", ""), src("-2^62..2^62", "", ""), src("-2^62..2^62", " mod 2^128", " mod 2^128"),
+		"export fn f(a ∈ 0..2^62, b ∈ 0..2^62, q ∈ Bool) (0..2^32-1) { x = if q { a * b * a } else { b * b * b + 1 }; (x >> 70) mod 2^32 }"} {
+		for _, target := range []string{"go", "windows"} {
+			if h, err := heldBy(t, target, c); h != inTwoWords && h != inWords {
+				t.Errorf("on %s held %v, %v\n%s", target, h, err, c)
+			}
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantTwoWordsUnwritten = true
+	h, _ := heldBy(t, "go", src("0..2^62", "", ""))
+	ir.PlantTwoWordsUnwritten = false
+	if h <= inTwoWords {
+		t.Errorf("with no residue of two words written it is to be of any size, and is held %v", h)
+	}
+	ir.PlantLoopOfTwoWordsPassedOver = true
+	_, err := heldBy(t, "go", src("-2^62..2^62", " mod 2^128", " mod 2^128"))
+	ir.PlantLoopOfTwoWordsPassedOver = false
+	if err == nil {
+		t.Error("with the body of a loop that begins from two words passed over it is to be refused")
 	}
 }

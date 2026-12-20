@@ -101,6 +101,9 @@ module java {
     // it (ADR 0079 item 4, ir/big.go's word): r ∘ ι = id, so nothing is lost.
     pub fn `big-word`(a ∈ big) (Int) pure { host expr "${a}.longValue()" }
 
+    // and onto the unsigned word, where it is proven inside it: its 64 low bits, held as they are
+    pub fn `big-unsigned`(a ∈ big) (u64) pure { host expr "${a}.longValue()" }
+
     pub fn `big%-small`(a ∈ big, k ∈ Int) (Int) pure {
         host expr "${a}.remainder(java.math.BigInteger.valueOf(${k})).longValue()"
     }

@@ -42,10 +42,11 @@ func TestABitResultChoosesItsRealization(t *testing.T) {
 
 // FUSION STOPS AT EVERY OPERATION THAT DOES NOT DESCEND TO ℤ/2ⁿ (ADR 0082 item
 // 3). `(a * b) mod 256` is computed wrapping, the product never held: accepted
-// though a·b may reach 2^124, past every word. Under `/`, `%`, `>>`, a
+// though a·b may reach 2^124, past every word. Under `%`, a
 // comparison or a `mod` by a non-power of two, the product is read as an
-// integer, and wrapping it changes the answer: π₈((200 + 100) / 2) is 150, and
-// wrapped (44 / 2) is 22. So each of those is refused, its product unproven:
+// integer, and wrapping it changes the answer. (A shift reads c bits more than
+// its result: π₈((200 + 100) / 2) is 150, and of 44 = π₈(300) it is 22, where
+// π₉(300) / 2 is 150.) So each of those is refused, its product unproven:
 // a · b · a reaches 2¹⁸⁶, past the double word, which computes a · b's 2¹²⁴
 // exactly since ADR 0149 (and wraps nothing).
 func TestFusionStopsAtWhatDoesNotDescend(t *testing.T) {
@@ -58,15 +59,15 @@ func TestFusionStopsAtWhatDoesNotDescend(t *testing.T) {
 		"(a * b) mod 256",
 		"((a * b + c) ⊕ (a * 3 << 2)) mod 2^32",
 		"(~(a * b) | c) mod 2^63",
+		"((a * b * a) / 2) mod 256", // nine low bits of the product, by what is asked of it (ADR 0257)
+		"((a * b * a) >> 1) mod 256",
 	} {
 		if err := legalGo(t, head+body+" }"); err != nil {
 			t.Errorf("%s was not fused: %v", body, err)
 		}
 	}
 	for _, body := range []string{
-		"((a * b * a) / 2) mod 256",
 		"((a * b * a) % 7) mod 256",
-		"((a * b * a) >> 1) mod 256",
 		"((a * b * a) mod 255) mod 256",
 		"(if a * b * a > c { 1 } else { 0 }) mod 256",
 		"(a * b * a) mod 255",

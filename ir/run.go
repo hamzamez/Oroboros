@@ -56,6 +56,8 @@ type interp struct {
 	// facts, when set, is each value's interval fact, and off the first value found outside its own (factrun_test.go)
 	facts []fact
 	off   error
+	// held, when set, gives a value as a representation holds it (demand_test.go)
+	held  func(v V, x cval) cval
 	asked map[V]int
 	// heap, when set, is where values with storage are (heaprun_test.go)
 	heap heapRun
@@ -115,6 +117,9 @@ func runFunc(f *Func, args []cval) (map[V]*obs, error) {
 }
 
 func (in *interp) bind(v V, x cval) {
+	if in.held != nil {
+		x = in.held(v, x)
+	}
 	in.env[v] = x
 	if in.quiet { // a run for its values alone (closed.go)
 		return

@@ -170,3 +170,6 @@ and what a message's lParam is the address of, with what a program sends, asked 
   formatted and then written to printed both, since a value read once is written where it is read. Found by asking of each thing a printer moves what licenses it.
 - **an object's reading before a change and after it one value to the logic** fixed (the same), a false claim proven: `assert S.has(s, n) == before` after `S.add(s, n)`, and a `where S.has(s, n)` given by a guard a `delete` had made false, since a pure call was a symbol of its arguments' names. Found by asking the
   same of the logic.
+- **an integer past JavaScript's word rounded before its low bits were taken**, twice, fixed ([demand](../gauntlet/results/demand-2026-12-20.md), [ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)): `(x | a) mod 2^30` of an x of 98 bits was `Number(x | a) & (2^30 - 1)`, and `(b * ((x * y) mod 2^64)) mod 2^32` put
+  a pair of digits back into a `Number` before it was masked, since ADR 0082 and ADR 0083 were built there (October and September 2026). An operation marked modulo the word was computed exactly where an operand was held so, its fact still its residue's. Found by asking random functions of four targets, where
+  the browser's engine was to be the one believed.

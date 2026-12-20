@@ -1982,23 +1982,20 @@ func (a *intervals) loop(s *Stmt) {
 		}
 		return joinAll(append([]fact(nil), init...), true, lc.cont)
 	}
-	// THE INVARIANT THE LAST DECISION FOUND, ASKED FIRST (heads.go): exact where the round gives it back, when the body stands evaluated under it
-	converged, exact := false, false
+	// THE INVARIANT THE LAST DECISION FOUND, ASKED FIRST (heads.go): held where the round gives it back, when the body stands evaluated under it
+	converged, held := false, false
 	if h := a.heads(s, init); h != nil {
 		cur = h
 		next := round()
-		converged, exact = true, true
+		held = true
 		for i := range next {
-			converged = converged && joinF(cur[i], next[i]) == cur[i]
-			exact = exact && next[i] == cur[i]
+			held = held && next[i] == cur[i]
 		}
 		if headsAsked != nil {
-			headsAsked(converged)
+			headsAsked(held)
 		}
-		if PlantHeadsBelieved {
-			converged, exact = true, true
-		}
-		if !converged {
+		held = held || PlantHeadsBelieved
+		if converged = held; !held {
 			cur = append([]fact(nil), init...)
 		}
 	}
@@ -2029,7 +2026,7 @@ func (a *intervals) loop(s *Stmt) {
 		for i := range cur {
 			cur[i] = topOf(cur[i])
 		}
-	} else if !exact {
+	} else if !held {
 		for k := 0; k < 2; k++ { // descending: cur ⊓ F(cur) ⊒ lfp from a post-fixpoint
 			next := round()
 			for i := range next {
@@ -2038,9 +2035,9 @@ func (a *intervals) loop(s *Stmt) {
 		}
 	}
 	if converged {
-		a.keepHeads(s, cur)
+		a.keepHeads(s, init, cur)
 	}
-	if !exact {
+	if !held {
 		for i, q := range body.Params {
 			a.fs[q] = cur[i]
 		}

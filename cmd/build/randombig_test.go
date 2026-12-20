@@ -162,14 +162,14 @@ func TestWhatNothingReadsIsSaidSo(t *testing.T) {
 		if _, err := buildAndRun(t, c.src, "go", ""); err != nil {
 			t.Errorf("%s: %v", c.what, err)
 		}
-		if c.src == digit { // its value is in a word since 2026-12-14 (ir/ring.go), and no program is known now whose digit is left
+		if c.src == digit { // its value is in a word since 2026-12-14 (ir/demand.go), and no program is known now whose digit is left
 			continue
 		}
-		golang.PlantUnreadLeft = true
+		golang.PlantUnreadLeft, ir.PlantRingUnread = true, true // what is asked of a value (ir/demand.go) leaves fewer unread
 		if _, err := buildAndRun(t, c.src, "go", ""); err == nil {
 			t.Errorf("%s: with the fault Go is to refuse it, got %v", c.what, err)
 		}
-		golang.PlantUnreadLeft = false
+		golang.PlantUnreadLeft, ir.PlantRingUnread = false, false
 	}
 }
 

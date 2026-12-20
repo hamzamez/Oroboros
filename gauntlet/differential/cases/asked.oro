@@ -1,0 +1,19 @@
+// WHAT IS ASKED OF A NUMBER (ADR 0257): each of these passes every word on the way and is asked no more than one at its end, through a loop, an arm, two readers and a shift down. Where a word is a ring each is a word's; the answers are ℤ's on every target.
+// The answers are Python's.
+// inputs: 0 1 2 3 4
+// expect: 1436492 715800 1586411 2412691 1461955
+as_ = array { 0, 12345678901234567, 9223372036854775807, 4611686018427387904, 1103515245 }
+
+fn lcg(a, m) { loop s = a, i = 0 { i >= m -> s mod 2^32; else -> again(s * 1103515245 + 12345, i + 1) } }
+fn high(a, m) { loop s = a, i = 0 { i >= m -> (s >> 8) mod 2^32; else -> again(s * s - 7 * i, i + 1) } }
+fn arm(a, b) { x = if a < b { a * b * a } else { b - a * a * b }; x mod 2^32 }
+fn twice(a, b) { x = a * b * a; if x mod 2 == 0 { x mod 2^32 } else { (x + 1) mod 2^32 } }
+fn down(a, b) { x = a * b * (a ⊕ b); y = x >> 3; ((y * y) >> 2) mod 2^40 }
+fn mask(a, b) { x = a * b * b; y = x | 5; (y >> 4) & 255 }
+fn both(a, b) { x = a * b; x / (b + 1) % 1000003 + (x * x) mod 2^20 }
+
+export fn run(n ∈ 0..4) (Int) {
+    a = as_[n]
+    b = as_[4 - n]
+    lcg(a, n + 20) mod 1000003 + high(b, n + 3) mod 1000033 + arm(a, b) mod 1000037 + twice(a, b) mod 1000039 + down(a, b) mod 1000081 + mask(a, b) + both(a, b)
+}

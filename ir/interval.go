@@ -589,6 +589,8 @@ type intervals struct {
 	related map[*Stmt]relMemo
 	// bodies are each loop's scope and its body's tabulated evaluations (bodymemo.go)
 	bodies map[*Stmt]*bodyInfo
+	// earlier is each operation's nearest name in scope of the same value (onevalue.go)
+	earlier map[V]V
 }
 
 type exitFacts struct {
@@ -619,9 +621,81 @@ type exitFacts struct {
 // same schedule). What the jump loses, the descending iterations and the trip
 // bounds recover.
 const (
-	loopBudget      = 64
+	loopBudget      = 80
 	thresholdRounds = 16
+	guardRounds     = 16
 )
+
+// PlantGuardsNotLast widens plainly as soon as the thresholds' rounds are over, as before (TestAStacksBoundIsItsGuards).
+var PlantGuardsNotLast bool
+
+// guardThresholds are where an end stops LAST, the thresholds' rounds being over and before it goes to infinity: at what a comparison of the loop compares with, a constant or the ends of a fact from outside, and
+// a neighbour of either, but where it compares what a table holds (widening up to the guards: Halbwachs, Proy and Roumanoff 1997). An end that moves by one stops at each threshold on its way, so whether the machine of a grammar had its stack's pointer
+// below 1024 was a question of how many constants stood below it: 44 thresholds and it was proven, 53, the same machine in a larger program, and `q - 1` was any integer (the book's finding 329). A guard is what can
+// hold an end, and a loop has few.
+func (a *intervals) guardThresholds(s *Stmt) []ep {
+	if PlantGuardsNotLast {
+		return nil
+	}
+	set := map[ep]bool{ei(a.tg.Word.Lo): true, ei(a.tg.Word.Hi): true, {}: true}
+	if a.tg.Word.Unsigned {
+		set[u64Max] = true
+	}
+	near := func(k ep) {
+		set[k] = true
+		if d, ok := k.sub(ei(1)); ok {
+			set[d] = true
+		}
+		if u, ok := k.add(ei(1)); ok {
+			set[u] = true
+		}
+	}
+	defs, _ := defsOf(s.Sub[0])
+	own := map[V]bool{}
+	for _, v := range defs {
+		own[v] = true
+	}
+	var walk func(r *Region)
+	walk = func(r *Region) {
+		for i := range r.Stmts {
+			t := &r.Stmts[i]
+			read := false // a comparison of what a table holds, which the table bounds: a scanner has one for each byte it knows
+			for _, x := range t.Args {
+				d := a.def[a.pl(x)]
+				read = read || d != nil && (d.Op == OIndex || d.Op == ORead)
+			}
+			for _, x := range t.Args {
+				if !t.Op.IsCmp() || read {
+					break
+				}
+				if c, ok := a.consts[x]; ok {
+					near(ei(c))
+				} else if x >= 0 && int(x) < len(a.fs) && !own[x] && !a.fs[x].v.bot {
+					if !a.fs[x].v.nlo {
+						near(a.fs[x].v.lo)
+					}
+					if !a.fs[x].v.phi {
+						near(a.fs[x].v.hi)
+					}
+				}
+			}
+			for _, sb := range t.Sub {
+				walk(sb)
+			}
+		}
+		if r.T == TBranch {
+			walk(r.Then)
+			walk(r.Else)
+		}
+	}
+	walk(s.Sub[0])
+	out := make([]ep, 0, len(set))
+	for k := range set {
+		out = append(out, k)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].lt(out[j]) })
+	return out
+}
 
 // EndsAsked counts the proofs that a loop ends, for a test.
 var EndsAsked int
@@ -710,6 +784,7 @@ func newIntervals(tg *emit.Target, f *Func) *intervals {
 	if tg.MaxLen > 0 && tg.MaxLen < a.maxLen {
 		a.maxLen = tg.MaxLen
 	}
+	a.earlier = earlier(f)
 	a.held = ownReferences(f)
 	a.thresh = thresholds(tg, f)
 	for _, x := range f.Params {
@@ -1059,6 +1134,11 @@ func (a *intervals) stmt(s *Stmt) {
 		// A STATEMENT'S LEMMA IS A FACT OF ITS VALUE: a power's product's (pow.go), what the prover says of an operation's fit, and what a library's step was proven with (fit.go)
 		if s.Lemma && s.Type != "" {
 			f.v = meetIV(f.v, a.rangeOf(s.Type))
+		}
+		if w, ok := a.earlier[s.Res[0]]; ok { // the same operation of the same values (onevalue.go)
+			if m := meetIV(f.v, a.fs[w].v); !m.bot {
+				f.v = m
+			}
 		}
 		a.fs[s.Res[0]] = f
 	}
@@ -1999,11 +2079,17 @@ func (a *intervals) loop(s *Stmt) {
 			cur = append([]fact(nil), init...)
 		}
 	}
+	var last []ep // the guards' thresholds, where the loop's own rounds are over
 	for it := 0; it < loopBudget && !converged; it++ {
 		next := round()
 		same := true
+		if it == 3+thresholdRounds {
+			last = a.guardThresholds(s)
+		}
 		for i := range next {
-			if it >= 3+thresholdRounds {
+			if it >= 3+thresholdRounds && it < 3+thresholdRounds+guardRounds && last != nil {
+				next[i] = widenFT(cur[i], joinF(cur[i], next[i]), last)
+			} else if it >= 3+thresholdRounds {
 				next[i] = widenF(cur[i], joinF(cur[i], next[i]))
 			} else if it >= 3 {
 				next[i] = widenFT(cur[i], joinF(cur[i], next[i]), lt)

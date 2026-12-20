@@ -1219,24 +1219,30 @@ func endpoint(t *Term) (*big.Int, int, bool) {
 	if !ok1 || !ok2 {
 		return nil, 0, false
 	}
+	v, ok := endpoint2(op, a, b)
+	return v, 0, ok
+}
+
+// endpoint2 is a op b where op is one an end is computed with.
+func endpoint2(op string, a, b *big.Int) (*big.Int, bool) {
 	switch op {
 	case "+":
-		return new(big.Int).Add(a, b), 0, true
+		return new(big.Int).Add(a, b), true
 	case "-":
-		return new(big.Int).Sub(a, b), 0, true
+		return new(big.Int).Sub(a, b), true
 	case "*":
-		return new(big.Int).Mul(a, b), 0, true
+		return new(big.Int).Mul(a, b), true
 	case "pow":
 		// A NEGATIVE OR ABSURD EXPONENT IS REFUSED rather than saturated. The
 		// cap is generous — 2^1000000 is far past any representation anyone
 		// will ask for — and it exists so a typo cannot ask the compiler to
 		// build a gigabyte-long integer.
 		if b.Sign() < 0 || !b.IsInt64() || b.Int64() > 1000000 {
-			return nil, 0, false
+			return nil, false
 		}
-		return new(big.Int).Exp(a, b, nil), 0, true
+		return new(big.Int).Exp(a, b, nil), true
 	}
-	return nil, 0, false
+	return nil, false
 }
 
 func TypeName(t *Term) string {
@@ -1997,6 +2003,20 @@ func notAType(name string, ty *Term) error {
 	shown := ShowTerm(ty)
 	if ty.Kind == KApp && len(ty.Kids) == 3 && ty.Kids[0].Kind == KName && ty.Kids[0].Name == "int" {
 		shown = ShowTerm(ty.Kids[1]) + ".." + ShowTerm(ty.Kids[2]) // the range as J writes it
+		// A SET IS READ BEFORE ANYTHING IS COMPUTED, so an end that is would have to be, and the refusal says which, and what says the same: a `where`, whose terms are the program's (finding 334)
+		for _, e := range ty.Kids[1:] {
+			if _, _, ok := endpoint(e); ok {
+				continue
+			}
+			what, say := ShowTerm(e), "say `where x <= "+ShowTerm(e)+"` of the parameter x"
+			if e.Kind != KName {
+				say = "name it, `top = …`, and say `where x <= top` of the parameter x"
+			}
+			if e.Kind == KApp && e.Kids[0].Kind == KName && e.Kids[0].Name == NotationName {
+				what = "a notation's answer"
+			}
+			return fmt.Errorf("%s: %s is no end of a range, which is a number where the program is read, a numeral or a constant that is one: %s", ShowName(name), what, say)
+		}
 	}
 	return fmt.Errorf("%s: %s is not a type", ShowName(name), shown)
 }

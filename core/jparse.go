@@ -3402,7 +3402,7 @@ func (p *parser) constant(jn string, e Expr) {
 	if PlantConstByItsSpelling {
 		jn = strings.ReplaceAll(jn, "-", "_")
 	}
-	v, ok := p.literal(e)
+	v, ok := p.closed(e)
 	if !ok {
 		return
 	}
@@ -3411,6 +3411,37 @@ func (p *parser) constant(jn string, e Expr) {
 	}
 	p.consts[jn] = v
 }
+
+// closed is the integer e is by the arithmetic a range's end is read with (endpoint): a numeral, a constant before it, and their sums, differences, products and powers, so that a name for `3 * 1000` is an end
+// where `3 * 1000` is (finding 334). PlantConstOfANumeralOnly.
+func (p *parser) closed(e Expr) (*big.Int, bool) {
+	if v, ok := p.literal(e); ok {
+		return v, true
+	}
+	if PlantConstOfANumeralOnly {
+		return nil, false
+	}
+	switch x := e.(type) {
+	case *Var:
+		v, ok := p.consts[x.Name]
+		return v, ok
+	case *Apply:
+		f, ok := x.Fn.(*Var)
+		if !ok || len(x.Args) != 2 {
+			return nil, false
+		}
+		a, ok1 := p.closed(x.Args[0])
+		b, ok2 := p.closed(x.Args[1])
+		if !ok1 || !ok2 {
+			return nil, false
+		}
+		return endpoint2(f.Name, a, b)
+	}
+	return nil, false
+}
+
+// PlantConstOfANumeralOnly knows a constant at a range's end only where it is one numeral (TestAConstantInARangeIsItsValue).
+var PlantConstOfANumeralOnly bool
 
 // PlantTopClaimRefused refuses a top-level `NAME ∈ S = e`, as before
 // (TestATopLevelValueMayClaimItsSet).

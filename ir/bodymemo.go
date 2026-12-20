@@ -144,7 +144,13 @@ func (a *intervals) bodyInfos() map[*Stmt]*bodyInfo {
 			if s.Op == OLoop && len(s.Sub) > 0 {
 				info := &bodyInfo{scope: append([]V(nil), vis...), memo: map[bodyKey]*bodyRecord{}}
 				info.defs, info.inner = defsOf(s.Sub[0])
-				info.cone, info.inCone = a.coneOf(freeOf(s.Sub[0]), info.defs)
+				free := freeOf(s.Sub[0])
+				for _, d := range info.defs { // and the names from outside that an operation of the body starts from (onevalue.go)
+					if w, ok := a.earlier[d]; ok {
+						free = append(free, w)
+					}
+				}
+				info.cone, info.inCone = a.coneOf(free, info.defs)
 				a.bodies[s] = info
 			}
 			for _, sub := range s.Sub {
@@ -241,6 +247,9 @@ func (a *intervals) coneOf(roots, defs []V) ([]V, map[V]bool) {
 		}
 		if src, ok := a.piOf[v]; ok {
 			work = append(work, src)
+		}
+		if w, ok := a.earlier[v]; ok {
+			work = append(work, w)
 		}
 		if pi, ok := a.piRel[v]; ok {
 			work = append(work, pi.Of)

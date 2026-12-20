@@ -106,6 +106,8 @@ func TestEveryCorpusFileReadsInJ(t *testing.T) {
 			if err == nil || !strings.Contains(err.Error(), "is a notation, followed by its block") {
 				t.Errorf("%s: %v; want the refusal it is written for", path, err)
 			}
+		} else if err != nil && strings.Contains(slash, "docs/book/code/") && strings.HasPrefix(filepath.Base(path), "no-") {
+			// a program the book shows refused, whose words its chapter quotes and the book's step compares
 		} else if err != nil {
 			t.Errorf("%s: %v", path, err)
 		}

@@ -68,10 +68,21 @@ func TestAConstantInARangeIsItsValue(t *testing.T) {
 	}
 	core.PlantConstEndOpaque = true
 	defer func() { core.PlantConstEndOpaque = false }()
-	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "is not a type") {
+	if _, err := onGo(t, src); err == nil || !strings.Contains(err.Error(), "is no end of a range") {
 		t.Errorf("with cap unfolded nowhere: %v; want 0..cap no type", err)
 	}
 	core.PlantConstEndOpaque = false
+	// and one that is computed of numerals and of other constants, as an end itself may be (finding 334)
+	const sum = "k = 3 * 1000\ntop = k + 2^10 - 1\n\nexport fn small(n ∈ 0..top) (0..4023) { n }\n"
+	if _, err := onGo(t, sum); err != nil {
+		t.Errorf("0..top, top = k + 2^10 - 1: %v", err)
+	}
+	core.PlantConstOfANumeralOnly = true
+	_, err := onGo(t, sum)
+	core.PlantConstOfANumeralOnly = false
+	if err == nil || !strings.Contains(err.Error(), "is no end of a range") {
+		t.Errorf("with constants of one numeral only: %v; want 0..top no end", err)
+	}
 	// and by a name of two words, which the core spells another way
 	const two = "cap_bytes = 100\n\nexport fn small(n ∈ 0..cap_bytes) (0..cap_bytes) { n }\n"
 	if _, err := onGo(t, two); err != nil {
@@ -79,7 +90,7 @@ func TestAConstantInARangeIsItsValue(t *testing.T) {
 	}
 	core.PlantConstByItsSpelling = true
 	defer func() { core.PlantConstByItsSpelling = false }()
-	if _, err := onGo(t, two); err == nil || !strings.Contains(err.Error(), "is not a type") {
+	if _, err := onGo(t, two); err == nil || !strings.Contains(err.Error(), "is no end of a range") {
 		t.Errorf("with a constant known by its spelling: %v; want 0..cap_bytes no type", err)
 	}
 }
@@ -123,7 +134,7 @@ func TestATelescopeIsASeparation(t *testing.T) {
 	core.PlantTelescopeRefused = true
 	_, err := onGo(t, src)
 	core.PlantTelescopeRefused = false
-	if err == nil || !strings.Contains(err.Error(), "is not a type") {
+	if err == nil || !strings.Contains(err.Error(), "is no end of a range") {
 		t.Errorf("with the range as written: %v; want no type", err)
 	}
 }

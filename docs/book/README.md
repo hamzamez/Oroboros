@@ -1589,7 +1589,8 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 329. **A grammar used on a known text and on a text of the run, in one function, is refused** (2026-12-20, chapter 23). `total("[3,14,15]")`
      and `total(av[1])` in one `main`, `total` a parse by a `peg` grammar and a fold: *6 of 60 integer operation(s) cannot be proven to
      stay inside the word … [0, +inf] in q - 1*, and `q - 1` is `lib/grammar`'s machine's. Each call alone compiles, the first to its answer
-     and the second with 60 of 60 proven. The chapter has them as two programs. Open.
+     and the second with 60 of 60 proven. The chapter has them as two programs. **Fixed** the same day: the stack's bound was lost to the number of
+     constants in the program, the widening now stopping last at the loop's guards (`guardThresholds`).
 330. **A notation called as a function is said to be followed by the end of the file** (2026-12-20): `roman(os.Args()[0])` gives *roman is a
      notation, followed by its block, and here by the end of the file*, on the call's own line, where what follows is `)`. **Fixed** the same day
      (ADR 0258): *and here by ")"*.
@@ -1598,13 +1599,17 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      could say so. **Fixed** the same day (ADR 0258): the file that declares a notation writes it bare.
 332. **In a loop, an arm's test of a table's element does not bound the element in a later arm** (2026-12-20, chapter 23's `value`):
      `src[j] < 48 -> n; src[j] > 57 -> n; else -> again(j + 1, n * 10 + src[j] - 48)` leaves the result *[-inf, 10000000197]*; with
-     `d = src[j] - 48` bound once and `if d < 0 || d > 9` it is proven. In a `case` outside a loop the two arms do bound it. Open.
+     `d = src[j] - 48` bound once and `if d < 0 || d > 9` it is proven. In a `case` outside a loop the two arms do bound it. **Fixed** the same day: one operation of the same values
+     is one value, and starts from what is known of it (`ir/onevalue.go`).
 333. **A parse promises nothing of its events** (2026-12-20, chapter 23): `grammar.parse` answers positions that lie inside the text and
-     tokens whose bytes are their rule's, and has no `ensure` that says either, so a fold tests each position and each byte again. Open.
+     tokens whose bytes are their rule's, and has no `ensure` that says either, so a fold tests each position and each byte again. Open: it needs the
+     machine's loop to carry what its events and its stack of positions hold (not-built.md).
 334. **A notation's answer is no end of a range** (2026-12-20): `fn clamp(y ∈ 0..roman { MMM })` is *0..#notation(6, -45, numerals.roman(" MMM "))
      is not a type*, which shows the reader's own form, and with `top = roman { MMM }` named first, *0..top is not a type*, where
      `top = 3000` is one. In an `assert` the block is refused in the compiler's words (*a notation's block stands where the program
-     computes a value, not in a claim*) and a name for it is accepted. Open.
+     computes a value, not in a claim*) and a name for it is accepted. **Half fixed** the same day: a constant computed of numerals and constants,
+     `top = 3 * 1000`, is an end as `3 * 1000` is, and a computed one is refused saying to write `where x <= top`. An end that is
+     computed waits for a program: a set is read before anything is (not-built.md).
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

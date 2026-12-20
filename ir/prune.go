@@ -391,6 +391,7 @@ func eraseCounters(tg *emit.Target, f *Func, checked bool, leg *Legality) *Legal
 		return leg
 	}
 	g := f.Copy()
+	keepsItsFact(tg, g)
 	if !eraseGhosts(tg, g, true) {
 		return leg
 	}
@@ -402,6 +403,35 @@ func eraseCounters(tg *emit.Target, f *Func, checked bool, leg *Legality) *Legal
 	*f = *g
 	return l
 }
+
+// keepsItsFact says on each operation what it has of a claim's own, the same operation of the same values (onevalue.go): the claim may go, and what was proven of the value is so without it. Left unsaid, `a + b - c - d` of a body
+// was proven by its premise alone, which so stayed, held in two words, where `a + b - d - c`, proven by itself, let it go. PlantClaimsFactLeft.
+func keepsItsFact(tg *emit.Target, f *Func) {
+	if PlantClaimsFactLeft || len(f.facts) != f.NV() {
+		return
+	}
+	from := earlier(f)
+	if len(from) == 0 {
+		return
+	}
+	spec := specOnly(f)
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if !countedOp(s) || s.Lemma || s.Type != "" || spec[s.Res[0]] || !isZ(f.Types[s.Res[0]]) {
+				continue
+			}
+			if w, ok := from[s.Res[0]]; ok && spec[w] {
+				if v := f.facts[s.Res[0]].v; !v.bot && v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
+					s.Lemma, s.Type = true, rangeText(v)
+				}
+			}
+		}
+	})
+}
+
+// PlantClaimsFactLeft says nothing of them (TestAPremiseIsHeldAlikeWhateverTheBody).
+var PlantClaimsFactLeft bool
 
 // PlantCounterGhostKept computes what only a proven claim is of (TestAClaimComputesNothing).
 var PlantCounterGhostKept bool

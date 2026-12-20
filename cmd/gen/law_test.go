@@ -267,15 +267,10 @@ var laws = []struct {
 		return p.with(p.read(p.e.String())), p.with(p.read(put(&lterm{leaf: "(" + s.String() + " mod 2^64)"}).String()))
 	}},
 	{"a residue taken every round, or at the loop's end", true, "", func(p *lawProgram) (string, string) {
-		p.result = "0..2^32-1"
-		p.g.vars = append(p.g.vars, "x")
-		e := p.g.term(p.g.r.Intn(2) + 2).String()
-		p.g.vars = p.g.vars[:3]
-		at := p.g.one("x mod 2^32", "(x >> 9) mod 2^32", "(x & 4095)")
-		loop := func(e string) string {
-			return p.with("loop x = a, i = 0 { i >= 5 -> " + at + "; else -> again(" + e + ", i + 1) }")
-		}
-		return loop(e), loop(e + " mod 2^64")
+		return p.loop(p.g.one("x mod 2^32", "(x & 4095)"))
+	}},
+	{"the same, its end shifted down", true, "a quotient by 2^c that fits a word is whole, and asks c bits more than its word of what it is of, whatever is asked of it", func(p *lawProgram) (string, string) {
+		return p.loop("(x >> 9) mod 2^32")
 	}},
 	{"what is asserted of it first", false, "", func(p *lawProgram) (string, string) {
 		x := p.e.String()
@@ -283,8 +278,20 @@ var laws = []struct {
 	}},
 }
 
+// loop is a loop of a term, read at its end by at, and the same with the term's residue taken each round.
+func (p *lawProgram) loop(at string) (string, string) {
+	p.result = "0..2^32-1"
+	p.g.vars = append(p.g.vars, "x")
+	e := p.g.term(p.g.r.Intn(2) + 2).String()
+	p.g.vars = p.g.vars[:3]
+	loop := func(e string) string {
+		return p.with("loop x = a, i = 0 { i >= 5 -> " + at + "; else -> again(" + e + ", i + 1) }")
+	}
+	return loop(e), loop(e + " mod 2^64")
+}
+
 // lawWitness are seeds whose programs fail an owed law. Where what a seed draws changes, they are found again by ORO_LAWS=200.
-var lawWitness = map[string][]int64{}
+var lawWitness = map[string][]int64{"the same, its end shifted down": {2, 13}}
 
 // lawFailures are the seeds at which a law fails on target, and how many were asked.
 func lawFailures(t *testing.T, k int, target string, from, n int64) (bad []string, asked int) {

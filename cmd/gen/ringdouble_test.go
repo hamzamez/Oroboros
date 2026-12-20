@@ -189,3 +189,25 @@ func TestTwoWordsAreAskedOfAGenerator(t *testing.T) {
 		t.Error("with the body of a loop that begins from two words passed over it is to be refused")
 	}
 }
+
+// A PREMISE IS HELD ALIKE WHATEVER THE BODY (keepsItsFact): `a + b - c - d` of a `where` is in no word as it is written, and is taken out where the function is proven without it. Written as the premise is, the body's is the premise's own
+// value and had its proof of it, so the premise stayed, computed in two words; with two terms changed about it went.
+func TestAPremiseIsHeldAlikeWhateverTheBody(t *testing.T) {
+	const head = "export fn f(a ∈ 0..2^63-1, b ∈ 0..2^63-1, c ∈ 0..2^63-1, d ∈ 0..2^63-1) (0..1000) where a + b - c - d <= 1000 && a + b - c - d >= 0 "
+	for _, body := range []string{"{ a + b - c - d }", "{ a + b - d - c }", "{ 7 }"} {
+		for _, tg := range []string{"go", "windows"} {
+			if h, err := heldBy(t, tg, head+body); err != nil || h != inWords {
+				t.Errorf("%s on %s: held %v, want in words: %v", body, tg, h, err)
+			}
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantClaimsFactLeft = true
+	h, err := heldBy(t, "windows", head+"{ a + b - c - d }")
+	ir.PlantClaimsFactLeft = false
+	if err != nil || h != inTwoWords {
+		t.Errorf("with the claim's fact left with it the premise is to be held in two words: %v, %v", h, err)
+	}
+}

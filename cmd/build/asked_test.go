@@ -77,10 +77,13 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 	// and two wrong answers JavaScript gave, an integer past its word rounded before its low bits were taken: one held exactly, read by an operation modulo 2^32, and a pair of digits put back into a word
 	const low = "use io\nfn g(a ∈ 0..2^50, b ∈ 0..2^50) (0..2^32-1) { x = 12345 + b; (b * ((x * b) mod 2^64)) mod 2^32 }\n" +
 		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(g(q, 2^50 - 1 - q * 225179981368524))); again(q + 1) } } }\n"
+	// nor is what was proven of an integer said of its residue: b | 2^40 is no 32 bits' at least 2^40, and the live value was taken for dead
+	const said = "use io\nfn h(a ∈ -2^50..2^50, b ∈ 0..2^50, m ∈ 0..6) (Int) { x = if ((a ⊕ 255) mod 4) < 2 { (a * a) >> 2 } else { 1103515245 * a + (b | (2^40 + 1)) }; y = loop s = a << 17, i = 0 { i >= m -> s; else -> again(s * b, i + 1) }; (x & 4095) + (y >> 40) mod 2 }\n" +
+		"export fn main() () { loop q = 0 { q >= 3 -> (); else -> { ignore(io.print_int(h(0 - q * 281474976710655, 2^50 - 1 - q * 225179981368524, q))); again(q + 1) } } }\n"
 	for _, c := range []struct {
 		src   string
 		plant *bool
-	}{{or, &ir.PlantWrapMadeExact}, {low, &ir.PlantLowDigitRebuilt}} {
+	}{{or, &ir.PlantWrapMadeExact}, {low, &ir.PlantLowDigitRebuilt}, {said, &ir.PlantFusedKeepsItsLemma}} {
 		want, err := runOnMayFail(t, c.src, "go")
 		if got, err2 := runOnMayFail(t, c.src, "js"); err != nil || err2 != nil || got != want {
 			t.Errorf("low bits on the browser's engine: %q %v, want %q %v", got, err2, want, err)

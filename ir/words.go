@@ -430,7 +430,58 @@ func (w *words) rewrite() {
 		resU[j] = rowOf(w.isU(ty) || ty == "u64")
 	}
 	region(w.f.Body, resU)
+	w.wholeWordsIntoTwo()
 }
+
+// wholeWordsIntoTwo widens the type of a variable of two words that an unsigned word flows into, to hold every one: a word's type says no more of it, and −3·10¹⁵..1.4·10¹⁹, the hull of what comes in,
+// held not all of them, so the verifier refused a correct program on windows (demand-2026-12-20). PlantNarrowPairKept.
+func (w *words) wholeWordsIntoTwo() {
+	if PlantNarrowPairKept {
+		return
+	}
+	f := w.f
+	into := func(args, recv []V) {
+		for j, a := range args {
+			if j >= len(recv) || f.Types[a] != core.U64Type || !pastBothWords(f.Types[recv[j]]) {
+				continue
+			}
+			if lo, hi, ok := core.IntRangeBig(f.Types[recv[j]]); ok && (lo.Sign() > 0 || hi.Cmp(u64Hi) < 0) {
+				if lo.Sign() > 0 {
+					lo = new(big.Int)
+				}
+				if hi.Cmp(u64Hi) < 0 {
+					hi = u64Hi
+				}
+				f.Types[recv[j]] = fmt.Sprintf("int %v %v", lo, hi)
+			}
+		}
+	}
+	for n := 0; n < 2; n++ { // a variable's into a result of two words
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				switch s := &r.Stmts[i]; {
+				case s.Op == OLoop && len(s.Sub) == 1:
+					into(s.Args, s.Sub[0].Params)
+					for _, args := range ownExits(s.Sub[0], TContinue) {
+						into(args, s.Sub[0].Params)
+					}
+					for _, args := range ownExits(s.Sub[0], TBreak) {
+						into(args, s.Res)
+					}
+				case s.Op == OIf:
+					for _, sub := range s.Sub {
+						for _, args := range ownExits(sub, TYield) {
+							into(args, s.Res)
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
+// PlantNarrowPairKept leaves that type the hull of what comes in (TestTwoWordsAreAskedOfAGenerator).
+var PlantNarrowPairKept bool
 
 // PlantLoopOfTwoWordsPassedOver leaves the body of a loop whose first value two words hold as it is (TestTwoWordsAreAskedOfAGenerator).
 var PlantLoopOfTwoWordsPassedOver bool

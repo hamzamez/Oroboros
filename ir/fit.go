@@ -210,6 +210,9 @@ func decideFits(tg *emit.Target, f *Func, sig *core.Sig, checked bool) *Legality
 		leg = Decide(tg, f, checked)
 	}
 	if leg.Proven < leg.Ops && HoldResidues(tg, f) > 0 {
+		if tg.Word.Pair { // its residues are written, and fusion's
+			Fuse(tg, f)
+		}
 		leg = Decide(tg, f, checked)
 	}
 	// and of two words: its digits' residues are fusion's

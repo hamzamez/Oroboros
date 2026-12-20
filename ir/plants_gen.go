@@ -4,7 +4,7 @@ package ir
 
 import "oroboros/core"
 
-// 617 planted faults, registered so that a memo can key on the active ones.
+// 620 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAddedByDifference":            &PlantAddedByDifference,
@@ -103,6 +103,7 @@ func init() {
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
 		"PlantCounterGhostKept":             &PlantCounterGhostKept,
 		"PlantCutBeforeTheShift":            &PlantCutBeforeTheShift,
+		"PlantCutsOfTheWordOnly":            &PlantCutsOfTheWordOnly,
 		"PlantDeadComputed":                 &PlantDeadComputed,
 		"PlantDeadTableHoldsNothing":        &PlantDeadTableHoldsNothing,
 		"PlantDecidedFault":                 &PlantDecidedFault,
@@ -186,6 +187,7 @@ func init() {
 		"PlantFitUnchecked":                 &PlantFitUnchecked,
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
+		"PlantFusedKeepsItsLemma":           &PlantFusedKeepsItsLemma,
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
 		"PlantGhostKept":                    &PlantGhostKept,
 		"PlantGhostsAfterStorage":           &PlantGhostsAfterStorage,
@@ -305,6 +307,7 @@ func init() {
 		"PlantMultipleUnread":               &PlantMultipleUnread,
 		"PlantNameIsAValue":                 &PlantNameIsAValue,
 		"PlantNarrowNumeral":                &PlantNarrowNumeral,
+		"PlantNarrowPairKept":               &PlantNarrowPairKept,
 		"PlantNarrowRefused":                &PlantNarrowRefused,
 		"PlantNatCalled":                    &PlantNatCalled,
 		"PlantNatFault":                     &PlantNatFault,

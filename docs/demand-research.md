@@ -2,7 +2,7 @@
 
 2026-12-20, for hamza: where the algebra points for "one choice of representation" ([rewrite-research](rewrite-research.md) §3.7). I had recommended closing that item, and this note takes it back.
 
-**Status**: agreed, steps 1 to 3 ([ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)), and built the same day ([demand](../gauntlet/results/demand-2026-12-20.md)). Two things below were not so: `SelectDouble` asks whether the target has each operation in two words, a question of its own, and stays; and one pass went, not four. Step 4 is open, and JavaScript's 32 bits.
+**Status**: agreed, steps 1 to 3 ([ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)), and built the same day ([demand](../gauntlet/results/demand-2026-12-20.md)). Two things below were not so: `SelectDouble` asks whether the target has each operation in two words, a question of its own, and stays; and one pass went, not four. JavaScript's 32 bits are built too; step 4 is open.
 
 **The short version.** Not to a table of representations. The passes that choose a residue each ask the same question of a value's uses, each with its own list of what a use is, and the question has one answer, computed from one line for each operation: *how many of its low bits do my readers need?* That number is the representation.
 Measured, the passes hold in integers of any size what one word holds: a generator read `mod 2^32` at its end takes 383 ms on Go, and 17 when the program cuts it every round by hand. Recommended: build it, in four steps, the first a test.

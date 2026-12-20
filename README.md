@@ -181,7 +181,7 @@ the compiler, fixed ([unzip](gauntlet/results/unzip-2026-12-20.md)); `jget`, by 
 the compiler stopped copying a part of a table to make a text of it, and making a map's room for all it may hold ([byhour](gauntlet/results/byhour-2026-12-20.md)).
 
 1. One decision of how each value is held. A function is no longer decided from nothing after each pass, so ten large programs compile for windows from cold in 62 s where they took 143
-   ([heads](gauntlet/results/heads-2026-12-20.md)); and a number is held by how many of its low bits its readers need, so a generator read `mod 2^32` at its end runs in a machine word, as if cut every round ([demand](gauntlet/results/demand-2026-12-20.md)). Next, the same for JavaScript.
+   ([heads](gauntlet/results/heads-2026-12-20.md)); and a number is held by how many of its low bits its readers need, so a generator read `mod 2^32` at its end runs in a machine word, as if cut every round ([demand](gauntlet/results/demand-2026-12-20.md)).
 2. What a call leaves unchanged in a host's object, and the digits of π's round, each if a measurement says it pays.
 
 ## Try it

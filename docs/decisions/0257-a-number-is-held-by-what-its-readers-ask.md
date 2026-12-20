@@ -26,4 +26,4 @@ Status: Accepted (hamza, 2026-12-20: "yes, build steps 1 to 3, keep going"), of 
 ## Consequences
 
 - No program is refused that was accepted, and no answer changes.
-- JavaScript's Number is no ring: there the rule is for its 32 bits and its pair, when measured.
+- JavaScript's Number is no ring: there the rule is for its operators' 32 bits, written `mod 2^32` (built the same day), and its pair has not the operations to carry it.

@@ -11178,3 +11178,14 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - now emits — `gauntlet/differential/cases/wide-seed.oro java`
 - emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
 - emitted text changed — `lib/num/u128.oro windows`
+
+## 2026-12-20 — on 1630b522, with uncommitted changes
+
+**Reason:** ADR 0257 on the browser: asked.oro's values of 32 bits by Math.imul
+
+1232 runs: 869 emitted, 363 refused; 6884 of 6886 integer operations bounded, 1560 of 1592 loops proven. compiler pass, differential pass, tooling pass.
+
+2 change(s):
+
+- emitted text changed — `gauntlet/differential/cases/asked.oro browser`
+- compiler output changed — `gauntlet/differential/cases/asked.oro browser`

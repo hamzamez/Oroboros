@@ -18,6 +18,9 @@ var PlantShiftCountComputedOnly bool
 // PlantShiftByAConstantOnly fuses no shift by a count that is proven below the width and is no constant (TestARotationIsAWords).
 var PlantShiftByAConstantOnly bool
 
+// PlantFusedKeepsItsLemma leaves on an operation computed modulo the word what was proven of it over ℤ (TestWhatIsAskedIsAnswered).
+var PlantFusedKeepsItsLemma bool
+
 // PlantMod64Kept leaves `mod 2^64` of what is no fused term a remainder, as before (TestAModOfTheUnsignedWordIsItsRemainder).
 var PlantMod64Kept bool
 
@@ -247,6 +250,11 @@ func Fuse(tg *emit.Target, f *Func) int {
 			return false
 		}
 		d.Mode = mode
+		// WHAT WAS PROVEN OF THE INTEGER IS NOT OF ITS RESIDUE: kept, a sum of b | 2^40 under `mod 2^32` was said to be at least 2^40 and in 32 bits, which nothing is, and the live value taken for dead
+		// was a 0 (demand-2026-12-20). PlantFusedKeepsItsLemma.
+		if !PlantFusedKeepsItsLemma {
+			d.Lemma, d.Type, d.Held = false, "", false
+		}
 		fused++
 		for j, a := range d.Args {
 			if d.Op == OShl && j == 1 {
@@ -351,6 +359,9 @@ func Fuse(tg *emit.Target, f *Func) int {
 	changed := false
 	for _, rw := range rws {
 		s := rw.s
+		if s.Op != OMod { // a closed one, folded to its residue as a part of the term that reads it
+			continue
+		}
 		divisor, operand := s.Args[1], s.Args[0]
 		switch {
 		case rw.kon != nil:

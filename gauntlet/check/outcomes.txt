@@ -1762,11 +1762,11 @@
 == gauntlet/differential/cases/asked.oro go emitted b11e319818c02764447a3707d76ab160defab31370f391a08192d9739f04e781
    note: gen-run: 3 operation(s) or conversion(s) in the unsigned word
    note: gen-run: 35 of 35 integer operations bounded; 2 of 2 loop(s) proven terminating
-== gauntlet/differential/cases/asked.oro browser emitted 26df71fb1e27085736112337c6b20a63a95331c1d08506f51362b48903ba612f
-   note: gen-run: 22 operation(s) past every word and the double word, held exactly: s * 1103515245; s * 1103515245 + 12345; s >> 8; s * s; s * s - 7 * i; a * b; a * b * a; a * a; a * a * b; b - a * a * b; a * b; a * b * a; a * b; a * b * (a ⊕ b); a * b * (a ⊕ b) >> 3; a * b * (a ⊕ b) >> 3 * (a * b * (a ⊕ b) >...; a * b * (a ⊕ b) >> 3 * (a * b * (a ⊕ b) >...; a * b; a * b * b; a * b * b | 5; (a * b * b | 5) >> 4; a * b
-   note: gen-run: 2 operation(s) of the unsigned word that its pair does not compute, held exactly: a ⊕ b; b + 1
-   note: gen-run: 21 operation(s) in arbitrary precision
-   note: gen-run: 20 of 20 integer operations bounded; 2 of 2 loop(s) proven terminating
+== gauntlet/differential/cases/asked.oro browser emitted 5690971b9fc32f41033870d30b2529be9c9b17d92aac277de4e599dd622e1bdf
+   note: gen-run: 17 operation(s) past every word and the double word, held exactly: s >> 8; s * s; s * s - 7 * i; a * b; a * b * a; a * a; a * a * b; b - a * a * b; a * b; a * b * a; a * b; a * b * (a ⊕ b); a * b * (a ⊕ b) >> 3; a * b * (a ⊕ b) >> 3 * (a * b * (a ⊕ b) >...; a * b * (a ⊕ b) >> 3 * (a * b * (a ⊕ b) >...; a * b * b; a * b
+   note: gen-run: 3 operation(s) of the unsigned word that its pair does not compute, held exactly: a ⊕ b; a * b; b + 1
+   note: gen-run: 19 operation(s) in arbitrary precision
+   note: gen-run: 31 of 31 integer operations bounded; 2 of 2 loop(s) proven terminating
 == gauntlet/differential/cases/asked.oro java emitted e93a519e3b621674fd81133f2946807885b21b9e10790d104011440273c455eb
    note: gen-run: 3 operation(s) or conversion(s) in the unsigned word
    note: gen-run: 35 of 35 integer operations bounded; 2 of 2 loop(s) proven terminating

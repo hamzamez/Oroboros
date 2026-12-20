@@ -172,8 +172,18 @@ func TestTwoWordsAreAskedOfAGenerator(t *testing.T) {
 	if h <= inTwoWords {
 		t.Errorf("with no residue of two words written it is to be of any size, and is held %v", h)
 	}
+	const narrow = "export fn f(a ∈ -2^50..2^50, b ∈ 0..2^50, m ∈ 0..6) (0..2^41) { x = 12345 * b; y = loop s = 3 * a, i = 0 { i >= m -> s; else -> again(x, i + 1) }; y / 7 mod 2^16 }"
+	if _, err := heldBy(t, "windows", narrow); err != nil {
+		t.Errorf("an unsigned word into a variable of two: %v", err)
+	}
+	ir.PlantNarrowPairKept = true
+	_, err := heldBy(t, "windows", narrow)
+	ir.PlantNarrowPairKept = false
+	if err == nil {
+		t.Error("with the variable's type the hull of what comes in the verifier is to refuse it")
+	}
 	ir.PlantLoopOfTwoWordsPassedOver = true
-	_, err := heldBy(t, "go", src("-2^62..2^62", " mod 2^128", " mod 2^128"))
+	_, err = heldBy(t, "go", src("-2^62..2^62", " mod 2^128", " mod 2^128"))
 	ir.PlantLoopOfTwoWordsPassedOver = false
 	if err == nil {
 		t.Error("with the body of a loop that begins from two words passed over it is to be refused")

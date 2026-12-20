@@ -23,6 +23,9 @@ import (
 // OF WHAT IS PAST TWO WORDS AND ASKED TWO, its residue mod 2¹²⁸ is written, as a programmer writes it: `s * a + c` of a generator of 128 bits, `(s * a + c) mod 2^128`, which the double word's ring computes by its
 // digits (ringdouble.go). What two words hold whole is not asked here: whether a target has each operation there is the double word's own question (double.go).
 //
+// JAVASCRIPT'S NUMBER IS NO RING, its sums round, and it has two others: its operators' 32 bits, and the unsigned word's pair of digits. There each is written as the residue it is, `mod 2^32` or `mod 2^64`,
+// the same way, and a value of its word, ±(2⁵³ − 1), is whole.
+//
 // A VALUE IS WHOLE, AND ITS FACTS TRUE, OR IT IS A RESIDUE, AND NOTHING IS SAID OF IT. So a value proven in a word is always asked all of it, and one that names a part of a residue, by a guard or an
 // ascription, is made whole where it is named.
 
@@ -77,9 +80,9 @@ func (d *demand) integer(v V) bool {
 func (d *demand) width(v V) int {
 	x := d.fs[v].v
 	switch {
-	case x.bot, d.word(v):
+	case x.bot, d.word(v), d.tg.Word.Pair && x.within(ep{}, u64Max):
 		return 64
-	case inDouble(x):
+	case inDouble(x) && d.tg.DoubleWidth == 128:
 		return 128
 	}
 	return allBits
@@ -129,10 +132,10 @@ func (d *demand) ask(v V, k int) {
 		return
 	}
 	w := d.width(v)
-	if k = min(k, w); w == 64 {
+	if k = min(k, w); w == 64 && !d.tg.Word.Pair || d.word(v) || d.fs[v].v.bot {
 		k = 64
 	}
-	if k > 128 {
+	if k > 128 || k > 64 && d.tg.Word.Pair {
 		k = allBits
 	}
 	if k > d.need[v] {
@@ -160,6 +163,9 @@ func (d *demand) flow(args, into []V) {
 // past says s's value is proven narrower than what it reads of a: made of a residue, it is to be read whole, as one word's is here and two words' by the double word's ring (RingDouble), which takes
 // its operands itself.
 func (d *demand) past(s *Stmt, a V) bool {
+	if d.tg.Word.Pair { // its word is no ring to read a value back from, and a whole pair is read of whole ones
+		return d.integer(a) && d.width(s.Res[0]) == 64 && !d.word(a) && (d.word(s.Res[0]) || d.width(a) == allBits)
+	}
 	return d.integer(a) && d.width(s.Res[0]) == 128 && d.width(a) == allBits
 }
 
@@ -227,14 +233,14 @@ func (d *demand) region(r *Region) {
 						n = min(n, x.hi.big().BitLen())
 					}
 				}
-				if k > 64 && d.past(s, a) {
+				if (k > 64 || d.tg.Word.Pair) && k > 0 && d.past(s, a) && !(d.tg.Word.Pair && n < k) {
 					n = allBits
 				}
 				d.ask(a, n)
 			}
 		case lowBits(s):
 			for _, a := range s.Args {
-				if k > 64 && d.past(s, a) {
+				if (k > 64 || k > 0 && d.tg.Word.Pair) && d.past(s, a) {
 					d.ask(a, allBits)
 					continue
 				}
@@ -322,14 +328,30 @@ func (d *demand) residue(v V) bool {
 	return false
 }
 
-// two says v is held as its residue mod 2¹²⁸: past two words, asked more than one and no more than two, and made by the ring, by a shift down from two, or by what is neither.
-func (d *demand) two(v V) bool {
-	if PlantTwoWordsUnwritten || d.tg.DoubleWidth != 128 || !d.integer(v) || d.width(v) != allBits || d.need[v] <= 64 || d.need[v] > 128 {
-		return false
+// cut is n where v is written as its residue mod 2ⁿ, 0 where it is not: past what the target holds whole, asked no more bits than a ring of the target's has that is no word here, and made by that ring or by what is neither. Two words', 128,
+// where the word is a ring and more than it is asked; on JavaScript 32 and the pair's 64.
+func (d *demand) cut(v V) int {
+	if !d.integer(v) || d.word(v) || d.fs[v].v.bot || d.need[v] > 128 {
+		return 0
 	}
 	if _, known := d.point(v); known {
-		return false
+		return 0
 	}
+	n := 0
+	switch pair := d.tg.Word.Pair; {
+	case pair && d.need[v] <= 32 && !PlantCutsOfTheWordOnly:
+		n = 32
+	case !pair && d.tg.DoubleWidth == 128 && d.need[v] > 64 && d.width(v) == allBits && !PlantTwoWordsUnwritten:
+		n = 128
+	}
+	if n == 0 || !d.cuts(v, n) {
+		return 0
+	}
+	return n
+}
+
+// cuts says what makes v is had mod 2ⁿ of its operands' residues.
+func (d *demand) cuts(v V, n int) bool {
 	s := d.def[v]
 	if s == nil {
 		return true
@@ -337,6 +359,8 @@ func (d *demand) two(v V) bool {
 	switch s.Op {
 	case OAdd, OSub, OMul, ONeg:
 		return lowBits(s)
+	case OAnd, OOr, OXor, ONot:
+		return lowBits(s) && n < 128 // written for no two words
 	case OThe:
 		return s.Name == ""
 	case OLoop, OIf:
@@ -347,6 +371,9 @@ func (d *demand) two(v V) bool {
 	}
 	return false
 }
+
+// PlantCutsOfTheWordOnly writes no residue on JavaScript (TestABrowsersWordIsAskedToo).
+var PlantCutsOfTheWordOnly bool
 
 // PlantPastReadAsAWord reads what is past every word as a word, by a fact that bounds nothing (TestNoReaderCanTell).
 var PlantPastReadAsAWord bool
@@ -359,20 +386,25 @@ var demandSeen func(before *Func, d *demand, after *Func)
 
 // HoldResidues holds f's values that no word holds and of which a word is asked as their residues, f decided, and says how many.
 func HoldResidues(tg *emit.Target, f *Func) int {
-	if PlantRingUnread || tg.WrapWidth != 64 || tg.Word.Lo != -1<<63 || len(f.facts) != f.NV() {
+	ring := tg.WrapWidth == 64 && tg.Word.Lo == -1<<63
+	if PlantRingUnread || !ring && !tg.Word.Pair || len(f.facts) != f.NV() {
 		return 0
 	}
 	d := demandOf(tg, f)
-	w := &residues{d: d, is: make([]bool, f.NV()), both: make([]bool, f.NV()), name: names{}}
+	w := &residues{d: d, is: make([]bool, f.NV()), both: make([]int, f.NV()), name: names{}}
 	n := 0
 	params := map[V]bool{}
 	for _, p := range f.Params {
 		params[p] = true
 	}
 	for v := range w.is {
-		if w.is[v] = !params[V(v)] && d.residue(V(v)); w.is[v] {
-			n++
-		} else if w.both[v] = !params[V(v)] && d.two(V(v)); w.both[v] {
+		if params[V(v)] {
+			continue
+		}
+		if w.is[v] = ring && d.residue(V(v)); !w.is[v] {
+			w.both[v] = d.cut(V(v))
+		}
+		if w.is[v] || w.both[v] > 0 {
 			n++
 		}
 	}
@@ -385,7 +417,7 @@ func HoldResidues(tg *emit.Target, f *Func) int {
 		defer func() { demandSeen(before, d, f) }()
 	}
 	for v, is := range w.is {
-		if is = is || w.both[v]; is && f.Types[v] != core.BigType {
+		if is = is || w.both[v] > 0; is && f.Types[v] != core.BigType {
 			f.Types[v] = "int" // its set was the value's
 		}
 	}
@@ -399,7 +431,7 @@ func HoldResidues(tg *emit.Target, f *Func) int {
 type residues struct {
 	d     *demand
 	is    []bool // a word's
-	both  []bool // two words'
+	both  []int  // n where it is written as its residue mod 2ⁿ (cut)
 	inner map[V]bool
 	name  names // a residue's other names, read as it is
 	out   []Stmt
@@ -408,7 +440,7 @@ type residues struct {
 
 func (w *residues) held(v V) bool { return int(v) < len(w.is) && v >= 0 && w.is[v] }
 
-func (w *residues) pair(v V) bool { return int(v) < len(w.both) && v >= 0 && w.both[v] }
+func (w *residues) pair(v V) bool { return int(v) < len(w.both) && v >= 0 && w.both[v] > 0 }
 
 // inside are the ring's operations held as residues mod 2¹²⁸ that are read once, by another or by a `mod 2ⁿ`: what reads them takes the residue, so none is written of them.
 func (w *residues) inside() map[V]bool {
@@ -434,32 +466,42 @@ func (w *residues) inside() map[V]bool {
 	for v := range w.both {
 		v := V(v)
 		s, u := w.d.def[v], by[v]
-		if !w.both[v] || s == nil || !lowBits(s) || reads[v] != 1 || u == nil || len(u.Res) != 1 {
+		if w.both[v] == 0 || s == nil || !lowBits(s) || reads[v] != 1 || u == nil || len(u.Res) != 1 {
 			continue
 		}
 		if u.Op == OMod && u.Name == "" {
-			_, out[v] = w.d.power(u.Args[1], 0)
+			m, ok := w.d.power(u.Args[1], 0)
+			out[v] = ok && m <= w.both[v]
 		} else {
-			out[v] = lowBits(u) && w.pair(u.Res[0])
+			out[v] = lowBits(u) && w.pair(u.Res[0]) && w.both[u.Res[0]] <= w.both[v]
 		}
 	}
 	return out
 }
 
-// natural is a's residue mod 2¹²⁸, a natural of two words.
-func (w *residues) natural(a V) V {
-	if int(a) >= len(w.d.fs) || w.pair(a) || !w.d.integer(a) {
+// natural is a's residue mod 2ⁿ, a natural.
+func (w *residues) natural(a V, n int) V {
+	if int(a) >= len(w.d.fs) || !w.d.integer(a) || w.pair(a) && w.both[a] <= n {
 		return a
 	}
-	if _, known := w.d.point(a); w.d.natural(a) && (w.d.width(a) < allBits || known) && w.d.fs[a].v.within(ep{}, u128) {
+	if w.pair(a) { // held to more bits than are asked here
+		return w.mod(a, n)
+	}
+	// a whole natural of n bits is its own, and one of JavaScript's word is a number past them all the same, whose low bits are read of it
+	if top, _ := fromBig(new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), uint(n)), big.NewInt(1))); w.d.natural(a) && (w.d.fs[a].v.within(ep{}, top) || w.d.tg.Word.Pair && w.d.word(a)) {
 		return a
 	}
-	return w.mod128(a)
+	return w.mod(a, n)
 }
 
-func (w *residues) mod128(a V) V {
+func (w *residues) mod(a V, n int) V {
+	if w.d.tg.Word.Pair { // a sum's, which fusion computes in digits whatever a is: the residue of a number itself has no operation there
+		s := w.fresh("int")
+		w.out = append(w.out, Stmt{Op: OAdd, Args: []V{a, w.constant(0)}, Res: []V{s}})
+		a = s
+	}
 	t := w.fresh("int")
-	w.out = append(w.out, Stmt{Op: OMod, Args: []V{a, w.power2(128)}, Res: []V{t}})
+	w.out = append(w.out, Stmt{Op: OMod, Args: []V{a, w.power2(uint(n))}, Res: []V{t}})
 	return t
 }
 
@@ -552,7 +594,7 @@ func (w *residues) region(r *Region, into []V) {
 			if j < len(into) && w.held(into[j]) {
 				r.Args[j] = w.low(a, false)
 			} else if j < len(into) && w.pair(into[j]) {
-				r.Args[j] = w.natural(a)
+				r.Args[j] = w.natural(a, w.both[into[j]])
 			} else if w.held(a) && j < len(into) && w.d.word(into[j]) && !w.d.signed(into[j]) {
 				u := w.fresh("u64")
 				w.out = append(w.out, Stmt{Op: OCall, Name: "u64-of", Args: []V{a}, Res: []V{u}})
@@ -578,7 +620,7 @@ func (w *residues) stmt(s Stmt) {
 	one := len(s.Res) == 1
 	reads := false
 	for _, a := range s.Args {
-		reads = reads || w.held(a) || w.pair(a)
+		reads = reads || w.held(a) || w.pair(a) && !w.d.tg.Word.Pair // there it is a natural, and what reads it asks no more
 	}
 	held := one && w.held(s.Res[0])
 	keep := func() { w.out = append(w.out, s) }
@@ -590,7 +632,7 @@ func (w *residues) stmt(s Stmt) {
 			if j < len(body.Params) && w.held(body.Params[j]) {
 				s.Args[j] = w.low(a, false)
 			} else if j < len(body.Params) && w.pair(body.Params[j]) {
-				s.Args[j] = w.natural(a)
+				s.Args[j] = w.natural(a, w.both[body.Params[j]])
 			}
 		}
 		w.loops = append(w.loops, body.Params)
@@ -607,7 +649,7 @@ func (w *residues) stmt(s Stmt) {
 		}
 		keep()
 	case one && w.pair(s.Res[0]) && s.Op == OThe:
-		w.name[s.Res[0]] = w.natural(s.Args[0])
+		w.name[s.Res[0]] = w.natural(s.Args[0], w.both[s.Res[0]])
 	case one && w.pair(s.Res[0]):
 		v := s.Res[0]
 		s.Args = append([]V(nil), s.Args...)
@@ -616,8 +658,8 @@ func (w *residues) stmt(s Stmt) {
 			s.Op, s.Args[1] = OMul, w.power2(uint(c.Int64()))
 		}
 		for j, a := range s.Args {
-			if int(a) < len(w.d.fs) && w.d.integer(a) && !w.pair(a) && w.d.width(a) == allBits {
-				s.Args[j] = w.natural(a) // held whole, for another reader or by what made it
+			if int(a) < len(w.d.fs) && w.d.integer(a) && !w.pair(a) && (w.d.width(a) == allBits || w.d.tg.Word.Pair && !w.d.word(a)) {
+				s.Args[j] = w.natural(a, w.both[v]) // held whole, for another reader or by what made it
 			}
 		}
 		s.Held, s.Lemma, s.Type = false, false, ""
@@ -627,7 +669,7 @@ func (w *residues) stmt(s Stmt) {
 		}
 		s.Res = []V{w.fresh("int")}
 		keep()
-		w.out = append(w.out, Stmt{Op: OMod, Args: []V{s.Res[0], w.power2(128)}, Res: []V{v}, Src: s.Src, Of: s.Of})
+		w.out = append(w.out, Stmt{Op: OMod, Args: []V{s.Res[0], w.power2(uint(w.both[v]))}, Res: []V{v}, Src: s.Src, Of: s.Of})
 	case !held && !reads:
 		// WHAT IS KNOWN IS CARRIED: a fact had by unfolding a term through what is now its residue is had no more, so each operation keeps its own
 		if one && countedOp(&s) && !s.Lemma && s.Type == "" && w.d.integer(s.Res[0]) && w.d.word(s.Res[0]) && !PlantRingForgets {

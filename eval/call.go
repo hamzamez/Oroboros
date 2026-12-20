@@ -482,11 +482,13 @@ func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {
 	}
 	var res []ir.V
 	switch {
-	case c.lent != nil:
-		vs = append(vs, c.before)
+	case len(c.lent) > 0:
+		vs = append(vs, c.before...)
 		res = e.b.Call(e.cur.Region, c.name, c.p, vs)
-		e.write(*c.lent, e.version(e.read(*c.lent), dyn{res[0]}))
-		res = res[1:]
+		for k, l := range c.lent { // each buffer's version, in the order it was lent
+			e.write(l, e.version(e.read(l), dyn{res[k]}))
+		}
+		res = res[len(c.lent):]
 	case p.Host != "":
 		res = e.b.Threaded(e.cur.Region, name, p, vs)
 	default:
@@ -524,14 +526,17 @@ var PlantRuleClaimedAsFormula bool
 // PlantHostAnswerUnnamed names no host's answer (TestAHostsStringIsTheHosts).
 var PlantHostAnswerUnnamed bool
 
+// PlantLentOneBuffer lends a call one buffer at most, as before (TestAFunctionGivenToAHostWritesSeveralBuffers).
+var PlantLentOneBuffer bool
+
 // applied is a host call being made: lent is the buffer a function given to it writes, and after what is read when it is done.
 type applied struct {
 	handing []handing // the buffers it is given and may keep
 	name    string
 	args    []Val // the call's arguments, a callback's tables among them
 	p       emit.Prim
-	lent    *place
-	before  ir.V
+	lent    []place // the buffers a function given to it writes, in the order of their places
+	before  []ir.V
 	after   []func()
 }
 
@@ -616,19 +621,38 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		refs []dyn
 	}
 	var cells []held
+	// THE BUFFERS IT WRITES ARE LENT TOGETHER (ADR 0171, several): B₁ ⊗ … ⊗ Bₙ is one borrow, so the call is lent each and hands each
+	// back, in the order of their places. A table of tuples is several columns, each lent as one.
+	var lent []int
 	for _, id := range wrote {
-		w := e.store[id]
-		if t, ok := w.(tab); ok {
-			if c.lent != nil || len(t.cols) != 1 {
+		if t, ok := e.store[id].(tab); ok {
+			if len(t.cols) != 1 {
+				e.refuse("the function given to %s writes a table of %d columns: a lent table is of one (not built)", core.ShowName(c.name), len(t.cols))
+			}
+			if PlantLentOneBuffer && len(lent) > 0 {
 				e.refuse("the function given to %s writes two buffers: not built", core.ShowName(c.name))
 			}
-			v, known := e.tg.Prims.Get(c.name + emit.LendSuffix)
-			if !known {
-				e.refuse("the function given to %s writes a buffer, and the call cannot be lent one", core.ShowName(c.name))
-			}
-			c.lent, c.before = &place{l: id}, e.atom(t.cols[0])
-			c.p, c.name = v, c.name+emit.LendSuffix
-			ty = c.p.Args[i]
+			lent = append(lent, id)
+		}
+	}
+	if len(lent) > 0 {
+		if len(lent) > emit.LendMost {
+			e.refuse("the function given to %s writes %d buffers, and a call is lent %d at most", core.ShowName(c.name), len(lent), emit.LendMost)
+		}
+		v, known := e.tg.Prims.Get(emit.LendName(c.name, len(lent)))
+		if !known {
+			e.refuse("the function given to %s writes a buffer, and the call cannot be lent one", core.ShowName(c.name))
+		}
+		for _, id := range lent {
+			c.lent = append(c.lent, place{l: id})
+			c.before = append(c.before, e.atom(e.store[id].(tab).cols[0]))
+		}
+		c.p, c.name = v, emit.LendName(c.name, len(lent))
+		ty = c.p.Args[i]
+	}
+	for _, id := range wrote {
+		w := e.store[id]
+		if _, ok := w.(tab); ok {
 			continue
 		}
 		var h held
@@ -648,16 +672,20 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 	ps, args := unknowns()
 	body := &region{Region: &ir.Region{Params: ps, T: ir.TYield}, many: true, fn: true}
 	st := ir.Stmt{Op: ir.OFn, Type: ty}
-	if c.lent != nil {
-		st.Args = []ir.V{c.before}
-		body.Params = append(body.Params, e.b.Fresh())
+	var lentParams []ir.V
+	for range c.lent {
+		lentParams = append(lentParams, e.b.Fresh())
+	}
+	if len(c.lent) > 0 {
+		st.Args = append([]ir.V(nil), c.before...)
+		body.Params = append(body.Params, lentParams...)
 	}
 	e.within(body, func() {
 		for _, h := range cells {
 			e.store[h.id] = fetch(h)
 		}
-		if c.lent != nil {
-			e.write(*c.lent, e.version(e.read(*c.lent), dyn{body.Params[len(body.Params)-1]}))
+		for k, l := range c.lent {
+			e.write(l, e.version(e.read(l), dyn{lentParams[k]}))
 		}
 		e.overTables(c, i, args)
 		v := e.apply(f, args)
@@ -679,8 +707,11 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 				e.emit(ir.Stmt{Op: ir.OCellSet, Args: []ir.V{e.name(h.refs[k].v), e.atom(a)}})
 			}
 		}
-		if c.lent != nil {
-			body.Args = []ir.V{e.atom(e.read(*c.lent))}
+		if len(c.lent) > 0 {
+			body.Args = nil
+			for _, l := range c.lent {
+				body.Args = append(body.Args, e.atom(e.read(l)))
+			}
 			if t, ok := v.(tup); ok && len(t.vs) == 0 && (cs.Result == "" || cs.Result == core.UnitType) {
 				return
 			}

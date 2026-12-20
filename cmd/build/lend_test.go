@@ -5,7 +5,9 @@ import (
 	"testing"
 
 	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
 	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // lendHist is the histogram of π's first eleven digits through host, whose
@@ -102,5 +104,58 @@ func TestABufferWrittenInAnOrderedHost(t *testing.T) {
 			t.Errorf("%s: want the build to fail (the old compiler said %q)", fault.name, fault.says)
 		}
 		*fault.on = false
+	}
+}
+
+// SEVERAL BUFFERS ARE LENT AS ONE BORROW (ADR 0171, several; dups-2026-12-20): a λ that writes two tables is B₁ ⊗ B₂ ⊗ A → B₁ ⊗ B₂ ⊗ R, the
+// call lent both and handing each back in order. The histogram and the table of what was last seen at each digit, through JavaScript's forEach,
+// the JVM's forEachOrdered and Go's slices.EqualFunc, and on windows through InitOnceExecuteOnce, three tables written at once. THE PLANTED
+// FAULT lends one buffer at most, as before: each is refused.
+func TestAFunctionGivenToAHostWritesSeveralBuffers(t *testing.T) {
+	two := func(uses, call, lam, after string) string {
+		return uses + "\nfn histogram(t ∈ " + map[bool]string{true: "long_array", false: "Array(Int)"}[strings.Contains(uses, "java")] + ") {\n" +
+			"    var h := array { 0 : _ ∈ 0..15 }\n    var g := array { 0 : _ ∈ 0..15 }\n" +
+			"    " + call + lam + "{\n" +
+			"        if 0 <= x && x < 16 {\n            c = h[x]\n            if c < 1000000 { h[x] := c + 1 }\n            g[x] := 10 * x + c\n        }\n" +
+			after + "    })\n    (h, g)\n}\n\n" +
+			"export fn main() {\n    (h, g) = histogram(alloc(array { 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5 }))\n" +
+			"    io.print_int(h[1])\n    io.print_int(h[5])\n    io.print_int(g[5])\n    io.print_int(g[9])\n}\n"
+	}
+	srcs := map[string]string{
+		"js":   two("use io\nuse js/Array\n", "Array.forEach(t, ", "fn(x) ", ""),
+		"java": two("use io\nuse java/Arrays\n", "Arrays.forEachOrdered(t, ", "fn(x) ", ""),
+		"go":   two("use io\nuse go/slices\n", "same = slices.EqualFunc(t, t, ", "fn(x, y) ", "        x == y\n"),
+	}
+	for target, src := range srcs {
+		if out, err := runOn(t, src, target); err != nil || out != "2 3 52 90" {
+			t.Errorf("%s: two tables through an ordered host: %q, %v; want 2 3 52 90", target, out, err)
+		}
+	}
+	const three = "use win/print\nuse windows/synchapi\n\n" +
+		"fn three() (Array(0..9), Array(0..99), Array(0..999)) {\n    var a := array { 0 : _ ∈ 0..3 }\n    var b := array { 0 : _ ∈ 0..3 }\n    var c := array { 0 : _ ∈ 0..3 }\n" +
+		"    var o := synchapi.InitOnceInitialize()\n" +
+		"    r1 = synchapi.InitOnceExecuteOnce(o, fn(x, y) { a[1] := 7; b[2] := 77; c[3] := 777; 1 })\n    (a, b, c)\n}\n\n" +
+		"export fn main() {\n    (a, b, c) = three()\n    print.print_int(a[1])\n    print.print_int(b[2])\n    print.print_int(c[3])\n    print.print_int(c[1])\n}\n"
+	for _, target := range []string{"windows", "windows32"} {
+		if out, err := runOn(t, three, target); err != nil || out != "7 77 777 0" {
+			t.Errorf("%s: three tables InitOnceExecuteOnce's λ writes: %q, %v; want 7 77 777 0", target, out, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	// a lent statement's value taken for its first result, as before: forEach's second buffer has no length after the call, and g[5] is refused
+	ir.PlantLentStatementFirst = true
+	_, err := runOnMayFail(t, srcs["js"], "js")
+	ir.PlantLentStatementFirst = false
+	if err == nil || !strings.Contains(err.Error(), "g[5] is an indexing") {
+		t.Errorf("with a lent statement's value first, the second buffer's length is to be lost: %v", err)
+	}
+	eval.PlantLentOneBuffer = true
+	defer func() { eval.PlantLentOneBuffer = false }()
+	for target, src := range map[string]string{"js": srcs["js"], "windows": three} {
+		if _, err := runOnMayFail(t, src, target); err == nil || !strings.Contains(err.Error(), "writes two buffers") {
+			t.Errorf("%s: with one buffer lent at most, two are to be refused: %v", target, err)
+		}
 	}
 }

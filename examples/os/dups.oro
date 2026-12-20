@@ -1,0 +1,131 @@
+// dups DIR: the regular files under DIR that are the same, in groups, each group's paths one to a line and a blank line after it.
+//
+// THE ALGEBRA. "The same" is the kernel of the contents c: two files are one where c(a) = c(b). A hash h is a function of the contents, so
+// ker c ⊆ ker (h ∘ c), and SHA-256 is taken as injective on the files there are: its fibers are the groups. The size s is a coarser function
+// still, ker (h ∘ c) ⊆ ker s, so a file whose size is no other's is in no group, and is never read: the files are partitioned by size, and only
+// a class of two or more is hashed (fdupes' order). A class of one size is then split by its digests, the fibers of h within it.
+//
+// THE WALK is Go's filepath.WalkDir, its visits a λ's calls (tree.oro). Each regular file is written into two tables, its path and its size;
+// a file past their room is counted and said, so the program states its limit. What cannot be read is said, and the status is then 1. The tables are sorted by size, a permutation of the places;
+// each run of equal sizes is a class.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/io/fs/DirEntry as de
+use go/io/fs/FileInfo as fi
+use go/io/fs/FileMode as fm
+use go/path/filepath
+use go/crypto/sha256
+use go/hash/Hash
+use go/encoding/hex
+use go/strings
+use go/fmt
+use sort
+use result
+
+cap = 100000
+
+// A size as a natural, what a negative one counts as (never, for a regular file).
+fn length(s) { if s < 0 { 0 } else if (2^62-1) < s { 2^62-1 } else { s } }
+
+// The digest of no file: the empty text, as the host spells it.
+fn none() { hex.EncodeToString(array { }) }
+
+// The digest of the file at p, in hexadecimal, or the empty text where it cannot be read, which is said.
+fn digest(p) {
+    case gos.Open(p) {
+        result.'err(e) -> { ignore(e); ignore(fmt.Fprintln(gos.Stderr(), "dups: " ++ go.text(p) ++ ": cannot be read")); none() }
+        result.'ok(f) -> {
+            h = sha256.New()
+            (n, r) = io.Copy(h, f)
+            ignore(File.Close(f))
+            case r {
+                result.'err(e) -> { ignore(e); ignore(fmt.Fprintln(gos.Stderr(), "dups: " ++ go.text(p) ++ ": read failed")); none() }
+                result.'ok(u) -> {
+                    var sum := array { }
+                    Hash.Sum(h, sum)
+                    hex.EncodeToString(sum)
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: dups DIR"))
+        gos.Exit(2)
+    } else {
+        var paths := array { av[1] : _ ∈ 0..cap-1 }
+        var sizes := array { 0 : _ ∈ 0..cap-1 }
+        var n := 0
+        var over := 0
+        var bad := 0
+        r = filepath.WalkDir(av[1], fn(p, d, err) {
+            case err {
+                'some(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "dups:", e)); bad := 1; 'none }
+                'none -> case d {
+                    'none -> 'none
+                    'some(x) -> {
+                        if de.IsDir(x) { 'none } else {
+                            case de.Info(x) {
+                                result.'err(e) -> { ignore(e); 'none }
+                                result.'ok(info) -> {
+                                    if fm.IsRegular(fi.Mode(info)) {
+                                        if n < cap {
+                                            paths[n] := p
+                                            sizes[n] := length(fi.Size(info))
+                                            n := n + 1
+                                        } else { over := over + 1 }
+                                    } else { () }
+                                    'none
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        })
+        case r {
+            result.'ok(u) -> ()
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), e)); () }
+        }
+        if over > 0 { ignore(fmt.Fprintln(gos.Stderr(), "dups: " ++ decimal(over) ++ " files past the first " ++ decimal(cap) ++ " not read")) } else { () }
+        // the places, sorted by size
+        files = n
+        sz = array { sizes[k] : k ∈ 0..files-1 }
+        by = sort.by(array { k : k ∈ 0..files-1 }, fn(u, v) { if sz[u] < sz[v] { -1 } else if sz[u] > sz[v] { 1 } else { 0 } })
+        // each run of equal sizes, from i to j, its digests compared within it
+        var digs := array { av[1] : _ ∈ 0..cap-1 }
+        var done := array { 0 : _ ∈ 0..cap-1 }
+        loop i = 0 {
+            i >= files -> ()
+            else -> {
+                j = loop j = i + 1 { j < files && sz[by[j]] == sz[by[i]] -> again(j + 1); else -> j }
+                if j - i >= 2 {
+                    ignore(loop k = i { k >= j -> 0; else -> { digs[by[k]] := digest(paths[by[k]]); again(k + 1) } })
+                    ignore(loop a = i { a >= j -> 0; else -> {
+                        if done[by[a]] == 0 && strings.Compare(digs[by[a]], none()) != 0 {
+                            g = loop b = a + 1, g = 0 {
+                                b >= j -> g
+                                done[by[b]] == 0 && strings.Compare(digs[by[a]], digs[by[b]]) == 0 -> {
+                                    if g == 0 { ignore(fmt.Println(paths[by[a]])) } else { () }
+                                    ignore(fmt.Println(paths[by[b]]))
+                                    done[by[b]] := 1
+                                    again(b + 1, g + 1)
+                                }
+                                else -> again(b + 1, g)
+                            }
+                            if g > 0 { ignore(fmt.Println("")) } else { () }
+                        } else { () }
+                        again(a + 1)
+                    } })
+                } else { () }
+                again(j)
+            }
+        }
+        gos.Exit(bad)
+    }
+}

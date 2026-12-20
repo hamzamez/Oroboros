@@ -188,7 +188,7 @@ func (l *lowerer) call(r *Region, name string, p emit.Prim, args []V) V {
 	res := l.freshN(n)
 	for i, v := range res {
 		switch {
-		case p.LendOf != "" && i == 0:
+		case i < p.Lends():
 			// b′, the lent buffer's version: the operand's type, which typing
 			// equates (lend.go); `buffer any` declares nothing of it
 		case n >= 2 && declares(p.Results[i]):

@@ -87,8 +87,8 @@ func callbackSig(tg *emit.Target, q string, cs emit.CallbackSig, d core.Callback
 	// buffer is no C parameter, the caller's table reached through E, and the
 	// C result is the claim's own, beneath the buffer's version
 	params := cs.Params
-	if cs.Lent && len(params) > 0 {
-		params = params[:len(params)-1]
+	if k := cs.Lends(); k > 0 && len(params) >= k {
+		params = params[:len(params)-k]
 		d.Result = emit.UnlentResult(d.Result)
 	}
 	ctxs := 0

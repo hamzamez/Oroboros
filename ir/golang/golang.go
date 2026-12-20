@@ -117,7 +117,7 @@ var PlantTypePackageUnimported bool
 type printer struct {
 	tyImps map[string]string // a package's name in the text to its path, of each type spelled
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
-	lentRet bool
+	lentRet int // how many lent buffers a λ's exits hand back first
 	tg      *emit.Target
 	f       *ir.Func
 	pl      *plan.Plan // the host-independent decisions (ir/plan)
@@ -505,8 +505,8 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 			args := r.Args
 			// A LENT λ'S EXIT hands the buffer's version back first, the
 			// caller's slice written in place (plan.LentFn): it returns the rest
-			if p.lentRet && len(args) > 0 {
-				args = args[1:]
+			if p.lentRet > 0 && len(args) >= p.lentRet {
+				args = args[p.lentRet:]
 				if len(args) == 0 {
 					p.line("return")
 					return
@@ -516,7 +516,7 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 				p.line("return %s(%s)", p.retConv, p.ref(args[0]))
 				return
 			}
-			if p.lentRet {
+			if p.lentRet > 0 {
 				p.line("return %s", strings.Join(p.refs(args), ", "))
 				return
 			}
@@ -1468,11 +1468,11 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		p.fail("%s is no callback type of %d parameter(s)", s.Type, len(body.Params))
 		return
 	}
-	lent := plan.LentFn(s)
+	lent := plan.Lent(s)
 	ps := body.Params
-	if lent {
-		// the lent buffer: the caller's slice, closed over (plan.Alias)
-		ps = ps[:len(ps)-1]
+	if lent > 0 {
+		// the lent buffers: the caller's slices, closed over (plan.Alias)
+		ps = ps[:len(ps)-lent]
 		d.Result = plan.UnlentResult(d.Result)
 	}
 	host := func(set string) (string, bool) {
@@ -1498,7 +1498,7 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		}
 	}
 	rt, narrow := host(d.Result)
-	if lent && d.Result == core.UnitType {
+	if lent > 0 && d.Result == core.UnitType {
 		rt = "" // a callback whose host ignores its value
 	}
 	p.line("%s := func(%s) %s {", p.name(s.Res[0]), strings.Join(params, ", "), rt)

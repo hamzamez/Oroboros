@@ -58,6 +58,8 @@ type CallbackSig struct {
 	// and its result's first component the buffer the call lends, which the
 	// host never passes; a printer binds it to the lent buffer.
 	Lent bool
+	// LentN is how many buffers, its last parameters and its result's first components, where Lent; 0 is one.
+	LentN int
 	// Raw says the claim is at its host's own values (absent.go).
 	Raw bool
 }

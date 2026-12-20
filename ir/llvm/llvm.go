@@ -220,7 +220,7 @@ func cbytes(s string) string {
 
 type printer struct {
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
-	lentRet bool
+	lentRet int // how many lent buffers a λ's exits hand back first
 	tg      *emit.Target
 	f       *ir.Func
 	pl      *plan.Plan
@@ -697,8 +697,8 @@ func (p *printer) retType() string {
 func (p *printer) ret(args []ir.V) {
 	// A LENT λ'S EXIT hands the buffer's version back first, the caller's
 	// table written in place through E (plan.LentFn): it returns the rest
-	if p.lentRet && len(args) > 0 {
-		args = args[1:]
+	if p.lentRet > 0 && len(args) >= p.lentRet {
+		args = args[p.lentRet:]
 	}
 	switch len(args) {
 	case 0:

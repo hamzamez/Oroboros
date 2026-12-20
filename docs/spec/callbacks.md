@@ -54,7 +54,7 @@ Any value of its scope, which it holds as of the call; a table among them, which
 ## 4. What a λ may write
 
 A place of the caller's, where the host promises its calls come one after another, `ordered` (§8): the cell or the buffer is lent to the call, and what the
-λ left there is what the caller reads after it:
+λ left there is what the caller reads after it. Several buffers are lent together, up to four, each handed back in order ([ADR 0260](../decisions/0260-several-buffers-are-lent-as-one-borrow.md)):
 
 ```oro
 use go/slices

@@ -68,19 +68,25 @@ func New(tg *emit.Target, f *ir.Func) *Plan {
 			case ir.OCall:
 				// A LENDING VARIANT'S b′ is its lent buffer (emit/lend.go): the
 				// stores were in place, so the version is the same variable
-				if q := tg.Prims.At(s.Name); q.LendOf != "" && q.LendArg < len(s.Args) && len(s.Res) > 0 {
-					p.Alias[s.Res[0]] = s.Args[q.LendArg]
-					if q.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > q.Value {
-						p.Alias[s.Res[1]] = s.Args[q.Value] // the statement's value
+				if q := tg.Prims.At(s.Name); q.Lends() > 0 && q.LendArg+q.Lends() <= len(s.Args) && len(s.Res) >= q.Lends() {
+					k := q.Lends()
+					for i := 0; i < k; i++ {
+						p.Alias[s.Res[i]] = s.Args[q.LendArg+i]
+					}
+					if q.Kind == "stmt" && len(s.Res) > k && len(s.Args) > q.Value {
+						p.Alias[s.Res[k]] = s.Args[q.Value] // the statement's value
 					}
 				} else if q.Kind == "stmt" && len(s.Args) > q.Value {
 					p.Alias[s.Res[0]] = s.Args[q.Value]
 				}
 			case ir.OFn:
-				// and its λ's last parameter is the buffer it is lent, which
-				// the host never passes: the caller's variable, closed over
-				if LentFn(s) {
-					p.Alias[s.Sub[0].Params[len(s.Sub[0].Params)-1]] = s.Args[0]
+				// and its λ's last parameters are the buffers it is lent, which
+				// the host never passes: the caller's variables, closed over
+				if k := Lent(s); k > 0 {
+					ps := s.Sub[0].Params
+					for i, x := range s.Args {
+						p.Alias[ps[len(ps)-k+i]] = x
+					}
 				}
 				if len(s.Res) > 0 && len(s.Sub) == 1 && !PlantLatentEffectIgnored {
 					p.EffectFn[s.Res[0]] = true // decided below, once every region is seen
@@ -166,8 +172,14 @@ var PlantLatentEffectIgnored bool
 // buffer the call lends, its last parameter that buffer, each exit handing its
 // version back first. A printer prints the claim's own parameters, the last
 // one the caller's variable (Alias), and returns what follows the version.
-func LentFn(s *ir.Stmt) bool {
-	return s.Op == ir.OFn && len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0
+func LentFn(s *ir.Stmt) bool { return Lent(s) > 0 }
+
+// Lent is how many buffers a lending variant's λ is lent, its operands and its last parameters: 0 for any other.
+func Lent(s *ir.Stmt) int {
+	if s.Op != ir.OFn || len(s.Sub) != 1 || len(s.Args) == 0 || len(s.Sub[0].Params) < len(s.Args) {
+		return 0
+	}
+	return len(s.Args)
 }
 
 // UnlentResult is a lending claim's own result (emit.UnlentResult).
@@ -178,13 +190,14 @@ func UnlentResult(r string) string { return emit.UnlentResult(r) }
 // b′, which is the buffer itself (Alias). Any other call is itself.
 func HostCall(tg *emit.Target, s *ir.Stmt) ir.Stmt {
 	q, ok := tg.Prims.Get(s.Name)
-	if !ok || q.LendOf == "" || q.LendArg >= len(s.Args) || len(s.Res) == 0 {
+	k := q.Lends()
+	if !ok || k == 0 || q.LendArg+k > len(s.Args) || len(s.Res) < k {
 		return *s
 	}
 	h := *s
 	h.Name = q.LendOf
-	h.Args = append(append([]ir.V(nil), s.Args[:q.LendArg]...), s.Args[q.LendArg+1:]...)
-	h.Res = append([]ir.V(nil), s.Res[1:]...)
+	h.Args = append(append([]ir.V(nil), s.Args[:q.LendArg]...), s.Args[q.LendArg+k:]...)
+	h.Res = append([]ir.V(nil), s.Res[k:]...)
 	return h
 }
 

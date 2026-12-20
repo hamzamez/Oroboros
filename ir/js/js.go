@@ -58,7 +58,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 
 type printer struct {
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
-	lentRet bool
+	lentRet int // how many lent buffers a λ's exits hand back first
 	tg      *emit.Target
 	f       *ir.Func
 	pl      *plan.Plan
@@ -244,8 +244,8 @@ func (p *printer) tailLoop() *ir.Stmt {
 func (p *printer) ret(vs []ir.V) {
 	// A LENT λ'S EXIT hands the buffer's version back first, which is the
 	// caller's variable written in place: the arrow returns what follows it
-	if p.lentRet && len(vs) > 0 {
-		vs = vs[1:]
+	if p.lentRet > 0 && len(vs) >= p.lentRet {
+		vs = vs[p.lentRet:]
 	}
 	if len(vs) == 1 && len(p.f.Results) == 1 && p.f.Results[0] == "prod()" {
 		p.line("return;") // the unit's value: a callback whose host ignores it
@@ -873,9 +873,9 @@ func FromFunc(tg *emit.Target, f *ir.Func) (string, error) {
 func (p *printer) fnLit(s *ir.Stmt) {
 	body := s.Sub[0]
 	ps := body.Params
-	lent := plan.LentFn(s)
-	if lent {
-		ps = ps[:len(ps)-1] // the lent buffer: the caller's variable (plan.Alias)
+	lent := plan.Lent(s)
+	if lent > 0 {
+		ps = ps[:len(ps)-lent] // the lent buffer: the caller's variable (plan.Alias)
 	}
 	params := make([]string, len(ps))
 	for j, q := range ps {
@@ -905,7 +905,7 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	fc.Body = body
 	if d, _, ok := p.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok {
 		fc.Results = []string{d.Result}
-		if lent {
+		if lent > 0 {
 			fc.Results = []string{plan.UnlentResult(d.Result)}
 		}
 	}

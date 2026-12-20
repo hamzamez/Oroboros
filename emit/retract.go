@@ -347,8 +347,9 @@ func (tg *Target) lendRetracted(v Prim, at int) error {
 		return nil
 	}
 	n := len(rt.decl.Args)
-	params := make([]string, n+1)
-	args := make([]*core.Term, n+1)
+	k := v.Lends()
+	params := make([]string, n+k)
+	args := make([]*core.Term, n+k)
 	for i := range params {
 		params[i] = fmt.Sprintf("#a%d", i+1)
 		args[i] = core.Name(params[i])
@@ -366,10 +367,16 @@ func (tg *Target) lendRetracted(v Prim, at int) error {
 		hs[i] = fmt.Sprintf("#h%d", i+1)
 	}
 	next := 0
-	body := core.Fn([]string{core.TupleBinder}, core.App(core.Name(core.TupleBinder), core.Name("#b"), rt.shape.build(hs, &next)))
+	var bs []string
+	var bt []*core.Term
+	for i := 0; i < k; i++ {
+		bs = append(bs, fmt.Sprintf("#b%d", i+1))
+		bt = append(bt, core.Name(bs[i]))
+	}
+	body := core.Fn([]string{core.TupleBinder}, core.App(core.Name(core.TupleBinder), append(bt, rt.shape.build(hs, &next))...))
 	def := core.App(&core.Term{Kind: core.KApp, Kids: append([]*core.Term{core.Name(v.Name)}, args...)},
-		core.Fn(append([]string{"#b"}, hs...), body))
-	tg.Defs[rt.mod] = append(tg.Defs[rt.mod], core.Form{Kind: "def", Name: rt.local + LendSuffix, Term: core.Fn(params, def)})
+		core.Fn(append(bs, hs...), body))
+	tg.Defs[rt.mod] = append(tg.Defs[rt.mod], core.Form{Kind: "def", Name: LendName(rt.local, k), Term: core.Fn(params, def)})
 	return nil
 }
 

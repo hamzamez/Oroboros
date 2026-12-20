@@ -999,9 +999,9 @@ func (v *verifier) stmt(s *Stmt) {
 				// A LENDING VARIANT'S BUFFER (emit/lend.go) is the λ's, declared
 				// `buffer any`: its type is checked as one with b′, which is
 				// its last version, and with the region's parameter (fnRegion)
-				if p.LendOf != "" && j == p.LendArg {
-					if len(s.Res) > 0 && v.f.Types[s.Res[0]] != v.f.Types[a] {
-						v.add("W5: %s's b′ %%%d is %s, and the buffer it lends %%%d is %s", s.Name, s.Res[0], v.f.Types[s.Res[0]], a, v.f.Types[a])
+				if k := p.Lends(); k > 0 && j >= p.LendArg && j < p.LendArg+k {
+					if i := j - p.LendArg; len(s.Res) > i && v.f.Types[s.Res[i]] != v.f.Types[a] {
+						v.add("W5: %s's b′ %%%d is %s, and the buffer it lends %%%d is %s", s.Name, s.Res[i], v.f.Types[s.Res[i]], a, v.f.Types[a])
 					}
 					continue
 				}
@@ -1359,19 +1359,21 @@ func (v *verifier) fnRegion(s *Stmt, where string) {
 	// operand and its last parameter, and each exit hands its version back
 	// first, then the claim's own result if it has one; any other takes none
 	operands, yields := 0, 1
-	if cs.Lent {
-		operands = 1
-		if strings.HasPrefix(d.Result, "prod(") {
-			yields = 2
+	if k := cs.Lends(); k > 0 {
+		operands, yields = k, k
+		if emit.UnlentResult(d.Result) != core.UnitType {
+			yields = k + 1
 		}
 	}
 	if len(s.Args) != operands {
 		v.add("W4: %s of %s takes %d operand(s), given %d", where, q, operands, len(s.Args))
 	}
 	body := s.Sub[0]
-	if operands == 1 && len(s.Args) == 1 && len(body.Params) > 0 {
-		if lp := body.Params[len(body.Params)-1]; v.f.Types[lp] != v.f.Types[s.Args[0]] {
-			v.add("W5: %s's lent parameter %%%d is %s, and the buffer it is lent %%%d is %s", where, lp, v.f.Types[lp], s.Args[0], v.f.Types[s.Args[0]])
+	if k := len(s.Args); operands == k && k > 0 && len(body.Params) >= k {
+		for i, x := range s.Args {
+			if lp := body.Params[len(body.Params)-k+i]; v.f.Types[lp] != v.f.Types[x] {
+				v.add("W5: %s's lent parameter %%%d is %s, and the buffer it is lent %%%d is %s", where, lp, v.f.Types[lp], x, v.f.Types[x])
+			}
 		}
 	}
 	if len(body.Params) != len(d.Params) {

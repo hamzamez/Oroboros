@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"fmt"
 	"sort"
 	"strings"
 
@@ -26,8 +27,41 @@ import (
 // the call need a value of their own (the note's §3.3, "why not the IR's
 // write-borrow convention").
 
-// LendSuffix names a declaration's lending variant.
+// LendSuffix names a declaration's lending variant of one buffer; LendName names one of n.
 const LendSuffix = "#lend"
+
+// LendMost is how many buffers a call may be lent: B₁ ⊗ … ⊗ Bₙ is one borrow, its components handed back in order (ADR 0171, several).
+const LendMost = 4
+
+// LendName is F's lending variant of n buffers: F#lend for one, F#lend2 … for more.
+func LendName(f string, n int) string {
+	if n <= 1 {
+		return f + LendSuffix
+	}
+	return fmt.Sprintf("%s%s%d", f, LendSuffix, n)
+}
+
+// Lends is how many buffers a declaration is lent: 0 where it is no lending variant.
+func (p Prim) Lends() int {
+	switch {
+	case p.LendOf == "":
+		return 0
+	case p.LendN <= 1:
+		return 1
+	}
+	return p.LendN
+}
+
+// Lends is how many buffers a claim's λ is lent: 0 where it is no lending claim's.
+func (c CallbackSig) Lends() int {
+	switch {
+	case !c.Lent:
+		return 0
+	case c.LentN <= 1:
+		return 1
+	}
+	return c.LentN
+}
 
 // LentType is the lent buffer's type in a lending variant and its claim.
 const LentType = "buffer any"
@@ -70,64 +104,89 @@ func (tg *Target) lendVariants() error {
 		if !ok || !c.InOrder() || c.Lent || len(p.InPlace) > 0 || p.Retract != nil {
 			continue
 		}
-		lq := q + LendSuffix
-		lc := c
-		lc.Params = append(append([]string(nil), c.Params...), "#lp")
-		lc.Types = append(append([]string(nil), c.Types...), LentType)
-		lc.Lent = true
-		if c.Result == "" || c.Result == core.UnitType {
-			lc.Result = LentType
-		} else {
-			lc.Result = "prod(" + LentType + ", " + c.Result + ")"
-		}
-		tg.Callbacks[lq] = lc
-		v := p
-		v.Name = n + LendSuffix
-		v.LendOf, v.LendArg = n, len(p.Args)
-		v.Args = append(append([]string(nil), p.Args...), LentType)
-		v.Args[at] = CallbackPrefix + lq
-		if len(p.Names) > 0 {
-			v.Names = append(append([]string(nil), p.Names...), "#lent")
-		}
-		res := p.Results
-		if len(res) == 0 && p.Result != "" {
-			res = []string{p.Result}
-		}
-		v.Results = append([]string{LentType}, res...)
-		v.Result = ""
-		if p.Pure { // what it writes is the buffer it is lent, and no table it is given
-			v.Unwritten = map[string]bool{}
-			for i, x := range p.Names {
-				if i < len(p.Args) && tableArg(p.Args[i]) {
-					v.Unwritten[x] = true
-				}
+		for k := 1; k <= LendMost; k++ {
+			if err := tg.lendVariant(n, p, at, q, c, k); err != nil {
+				return err
 			}
-		}
-		v.Pure = false // it writes the buffer it is lent
-		tg.SetPrim(v.Name, v)
-		tg.Names = append(tg.Names, v.Name)
-		if err := tg.lendRetracted(v, at); err != nil {
-			return err
 		}
 	}
 	return nil
+}
+
+// lendVariant derives F's variant of k buffers and its claim's.
+func (tg *Target) lendVariant(n string, p Prim, at int, q string, c CallbackSig, k int) error {
+	lq := LendName(q, k)
+	lc := c
+	lc.Params = append([]string(nil), c.Params...)
+	lc.Types = append([]string(nil), c.Types...)
+	var lent []string
+	for i := 0; i < k; i++ {
+		lc.Params = append(lc.Params, fmt.Sprintf("#lp%d", i+1))
+		lc.Types = append(lc.Types, LentType)
+		lent = append(lent, LentType)
+	}
+	lc.Lent, lc.LentN = true, k
+	switch {
+	case k == 1 && (c.Result == "" || c.Result == core.UnitType):
+		lc.Result = LentType
+	case c.Result == "" || c.Result == core.UnitType:
+		lc.Result = "prod(" + strings.Join(lent, ", ") + ")"
+	default:
+		lc.Result = "prod(" + strings.Join(lent, ", ") + ", " + c.Result + ")"
+	}
+	tg.Callbacks[lq] = lc
+	v := p
+	v.Name = LendName(n, k)
+	v.LendOf, v.LendArg, v.LendN = n, len(p.Args), k
+	v.Args = append(append([]string(nil), p.Args...), lent...)
+	v.Args[at] = CallbackPrefix + lq
+	if len(p.Names) > 0 {
+		v.Names = append([]string(nil), p.Names...)
+		for i := 0; i < k; i++ {
+			v.Names = append(v.Names, fmt.Sprintf("#lent%d", i+1))
+		}
+	}
+	res := p.Results
+	if len(res) == 0 && p.Result != "" {
+		res = []string{p.Result}
+	}
+	v.Results = append(append([]string(nil), lent...), res...)
+	v.Result = ""
+	if p.Pure { // what it writes is the buffers it is lent, and no table it is given
+		v.Unwritten = map[string]bool{}
+		for i, x := range p.Names {
+			if i < len(p.Args) && tableArg(p.Args[i]) {
+				v.Unwritten[x] = true
+			}
+		}
+	}
+	v.Pure = false // it writes the buffers it is lent
+	tg.SetPrim(v.Name, v)
+	tg.Names = append(tg.Names, v.Name)
+	return tg.lendRetracted(v, at)
 }
 
 // PlantNoRetractedLend derives no variant over a raw call: a λ given to WalkDir
 // may then write no buffer (TestALentBufferThroughARetraction).
 var PlantNoRetractedLend bool
 
-// UnlentResult is a lending claim's own result, its first component, the lent
-// buffer, taken off: the unit where the claim's result was the buffer alone,
-// the second component of prod(buffer any, R) otherwise.
+// UnlentResult is a lending claim's own result, its lent buffers taken off its first components: the unit where the claim's
+// result was the buffers alone, R of prod(buffer any, …, R) otherwise.
 func UnlentResult(r string) string {
 	if r == LentType {
 		return core.UnitType
 	}
-	if strings.HasPrefix(r, "prod("+LentType+", ") && strings.HasSuffix(r, ")") {
-		return r[len("prod("+LentType+", ") : len(r)-1]
+	if !strings.HasPrefix(r, "prod("+LentType) || !strings.HasSuffix(r, ")") {
+		return r
 	}
-	return r
+	rest := r[len("prod(") : len(r)-1]
+	for strings.HasPrefix(rest, LentType) {
+		rest = strings.TrimPrefix(strings.TrimPrefix(rest, LentType), ", ")
+	}
+	if rest == "" {
+		return core.UnitType
+	}
+	return rest
 }
 
 // PlantNoLendVariant derives no lending variant: a λ writing a buffer under an

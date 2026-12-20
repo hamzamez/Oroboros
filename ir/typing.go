@@ -426,7 +426,7 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 				for j, a := range s.Args {
 					// a lending variant's buffer is the λ's, its type the
 					// operand's own: `buffer any` demands nothing (lend.go)
-					if p.LendOf != "" && j == p.LendArg {
+					if p.LendOf != "" && j >= p.LendArg && j < p.LendArg+p.Lends() {
 						continue
 					}
 					if j < len(p.Args) {
@@ -437,16 +437,19 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 					}
 				}
 				switch {
-				case p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0:
-					// b′ is the lent buffer's last version, of its type; the
-					// host's own results follow it
-					eq(s.Res[0], s.Args[p.LendArg])
-					for j := 1; j < len(s.Res) && j < len(p.Results); j++ {
+				case p.Lends() > 0 && p.LendArg+p.Lends() <= len(s.Args) && len(s.Res) >= p.Lends():
+					// each b′ is its lent buffer's last version, of its type; the
+					// host's own results follow them
+					k := p.Lends()
+					for i := 0; i < k; i++ {
+						eq(s.Res[i], s.Args[p.LendArg+i])
+					}
+					for j := k; j < len(s.Res) && j < len(p.Results); j++ {
 						is(s.Res[j], p.Results[j])
 					}
 					// a host statement's value is its argument, as before
-					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > p.Value {
-						eq(s.Res[1], s.Args[p.Value])
+					if p.Kind == "stmt" && len(s.Res) > k && len(s.Args) > p.Value {
+						eq(s.Res[k], s.Args[p.Value])
 					}
 				case p.Kind == "stmt" && len(s.Args) > p.Value:
 					eq(s.Res[0], s.Args[p.Value]) // a statement's value is its argument
@@ -462,16 +465,19 @@ func typeFunc(tg *emit.Target, f *Func, decl map[V]string, results []string) {
 			case OFn:
 				// a lending variant's λ: its last parameter is the lent
 				// buffer, of the operand's type (lend.go)
-				if len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 {
-					eq(s.Sub[0].Params[len(s.Sub[0].Params)-1], s.Args[0])
+				if k := len(s.Args); k > 0 && len(s.Sub) == 1 && len(s.Sub[0].Params) >= k {
+					ps := s.Sub[0].Params
+					for i, a := range s.Args {
+						eq(ps[len(ps)-k+i], a)
+					}
 				}
 				// A λ'S RESULT FLOWS INTO ITS CLAIM'S, as a function's into its
 				// signature's: a yield of the zero, an Option's absent point
 				// (ADR 0190 item 2), has no other type
 				if d, c, ok := tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok && len(s.Sub) == 1 && !PlantClaimResultUndemanded {
 					for _, y := range exitsOf(s.Sub[0], TYield) {
-						if c.Lent && len(y) > 0 {
-							y = y[1:]
+						if k := c.Lends(); k > 0 && len(y) >= k {
+							y = y[k:]
 						}
 						if t := emit.UnlentResult(d.Result); len(y) == 1 && t != "" && t != core.UnitType {
 							demands = append(demands, struct {
@@ -829,17 +835,22 @@ func buffers(tg *emit.Target, f *Func) []bool {
 						set(s.Res[0], b[s.Args[0]])
 						break
 					}
-					if p := tg.Prims.At(s.Name); p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
-						// b′, the lent buffer's last version, is the buffer
+					if p := tg.Prims.At(s.Name); p.Lends() > 0 && p.LendArg+p.Lends() <= len(s.Args) && len(s.Res) >= p.Lends() {
+						// each b′, its lent buffer's last version, is the buffer
 						// still, in the scope that lent it (lend.go)
-						set(s.Res[0], b[s.Args[p.LendArg]])
+						for i := 0; i < p.Lends(); i++ {
+							set(s.Res[i], b[s.Args[p.LendArg+i]])
+						}
 					} else if len(s.Args) > p.Value && len(s.Res) == 1 {
 						set(s.Res[0], b[s.Args[p.Value]] && p.Kind == "stmt")
 					}
 				case OFn:
 					// a lent region's parameter is the buffer, lent (lend.go)
-					if len(s.Args) == 1 && len(s.Sub[0].Params) > 0 {
-						set(s.Sub[0].Params[len(s.Sub[0].Params)-1], b[s.Args[0]])
+					if k := len(s.Args); k > 0 && len(s.Sub[0].Params) >= k {
+						ps := s.Sub[0].Params
+						for i, x := range s.Args {
+							set(ps[len(ps)-k+i], b[x])
+						}
 					}
 				case OThe:
 					set(s.Res[0], b[s.Args[0]])

@@ -122,7 +122,7 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **Go's packages, two programs**: files of a tree that are the same, by `filepath.WalkDir` and `crypto/sha256`; a feed, by `encoding/xml`'s tokens.
+1. **Go's packages, two programs**: files of a tree that are the same, built ([dups](gauntlet/results/dups-2026-12-20.md)); a feed, by `encoding/xml`'s tokens.
 2. **One relation of equality**, the prover's, the intervals' (`ir/onevalue.go`) and the judge's each written apart: a research step.
 3. **What a parse promises of its events** (the book's finding 333), if its invariant is proven once for the library.
 
@@ -255,8 +255,8 @@ option (b), jswitch5b-2026-10-16).
   `where` sentence, a pure one a symbol of the logic, its argument owing purity.
 - **Closures** may not survive staging. A λ at a host's callback parameter is second-class (ADR
   0143): an `fn` statement whose one use is the call (W16), decided under its claim, pure unless the
-  host is `ordered`, a written cell threaded by a reference, a written buffer lent to the call (ADR
-  0171); a host's arrow `f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` gives the λ's parameters a's set
+  host is `ordered`, a written cell threaded by a reference, the buffers it writes lent to the call (ADR
+  0171, 0260); a host's arrow `f ∈ fn(x ∈ elems(a)) (…) calls 0..len(a)` gives the λ's parameters a's set
   and bounds its activations by len(a) (ADR 0172, its spelling ADR 0175's); a λ's latent effect is its call's; built on
   every target. A λ at a callback's field is the window procedure's (ADR 0133).
 - **Modules**: a file is a theory named by its path (ADR 0064), a block in a library file its child P/X (ADR 0166); `use p as a`; **`pub` marks the

@@ -304,7 +304,7 @@ func (pr *printer) op(s *Stmt) []string {
 		return wrap("("+name+pr.store(s)+" "+pr.vs(s.Args), pr.region(s.Sub[0]))
 	case OFn:
 		// a λ during a call, (fn τ REGION): its callback type, then its body;
-		// a lending variant's, (fn τ %b REGION), the buffer it is lent first
+		// a lending variant's, (fn τ %b… REGION), the buffers it is lent first
 		head := "(fn " + TypeText(s.Type)
 		if len(s.Args) > 0 {
 			head += " " + pr.vs(s.Args)

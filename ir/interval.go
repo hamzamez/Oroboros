@@ -568,7 +568,7 @@ type intervals struct {
 	held map[V]iv
 	// lentOut is, for each lent region's `fn` value, its buffer's fixpoint,
 	// which the call it is given to hands back as b′ (emit/lend.go)
-	lentOut map[V]fact
+	lentOut map[V][]fact
 	// fnCall is each value's consuming call, for a callback region's `over`
 	fnCall map[V]*Stmt
 	// assumed is what the entry's assumptions say of differences: for a
@@ -1240,6 +1240,29 @@ func (a *intervals) stmt(s *Stmt) {
 		one(fact{v: rangeIV(0, 1)})
 	case OCall:
 		p := a.tg.Prims.At(s.Name)
+		// A LENT STATEMENT'S VALUE comes after the buffers it is lent, whose versions the λ's fixpoint gives (below); taken as its first result, a buffer
+		// lent to JavaScript's forEach had the length of the table it walks (dups-2026-12-20). PlantLentStatementFirst.
+		if k := p.Lends(); k > 0 && p.Kind == "stmt" && len(s.Args) > p.Value && len(s.Res) > k && !PlantLentStatementFirst {
+			out := args[p.Value]
+			if out.hasEl {
+				out.el = ivTop
+				if len(p.Args) > p.Value {
+					if lo, hi, ok := core.IntRange(ElemOf(a.tg, unbuffer(p.Args[p.Value]))); ok {
+						out.el = rangeIV(lo, hi)
+					}
+				}
+			}
+			for i := 0; i < k; i++ {
+				a.fs[s.Res[i]] = topFact
+				for _, x := range s.Args {
+					if outs, ok := a.lentOut[x]; ok && i < len(outs) {
+						a.fs[s.Res[i]] = outs[i]
+					}
+				}
+			}
+			a.fs[s.Res[k]] = out
+			return
+		}
 		if p.Kind == "stmt" && len(s.Args) > p.Value {
 			// A statement's value is its argument, and the host may have written
 			// into it: what it holds is what its declaration allows.
@@ -1352,15 +1375,19 @@ func (a *intervals) stmt(s *Stmt) {
 		}
 		// A LENT BUFFER'S LAST VERSION, b′, the call's first result: the
 		// fixpoint of its region (fn), never the operand's fact
-		if p.LendOf != "" && len(s.Res) > 0 {
+		if k := p.Lends(); k > 0 && len(s.Res) >= k {
 			for _, x := range s.Args {
-				if out, ok := a.lentOut[x]; ok {
-					a.fs[s.Res[0]] = out
+				for i, out := range a.lentOut[x] {
+					if i < k {
+						a.fs[s.Res[i]] = out
+					}
 				}
 			}
 			// the fault: b′ read as the buffer before the call, its zero fill
-			if PlantLentSuccessorStale && p.LendArg < len(s.Args) {
-				a.fs[s.Res[0]] = a.fs[s.Args[p.LendArg]]
+			if PlantLentSuccessorStale && p.LendArg+k <= len(s.Args) {
+				for i := 0; i < k; i++ {
+					a.fs[s.Res[i]] = a.fs[s.Args[p.LendArg+i]]
+				}
 			}
 		}
 		// A PRIMITIVE'S `ensures` holds at every call the IR sees: it is assumed
@@ -1615,6 +1642,9 @@ func (a *intervals) stmt(s *Stmt) {
 	}
 }
 
+// PlantLentStatementFirst takes a lent statement's value for its first result, as before (TestAFunctionGivenToAHostWritesSeveralBuffers).
+var PlantLentStatementFirst bool
+
 // PlantRungOpaque gives an operation computed on the rung no fact: a word read
 // back from `a mod v` is ⊤, and a − a mod v refused (TestTheRungsRemainderIsKnown).
 var PlantRungOpaque bool
@@ -1642,11 +1672,14 @@ func (a *intervals) fn(s *Stmt) {
 	// first value of each exit: the loop variable of the host's activations,
 	// its fact the operand's joined with every exit's, widened as the held
 	// references are, and the call's b′ its fixpoint (lentOut)
+	// SEVERAL LENT BUFFERS are the region's last parameters, each its own loop variable (ADR 0171, several)
 	lentAt := -1
-	var lent fact
-	if len(s.Args) == 1 && len(body.Params) > 0 && !PlantLentFactFromOperand {
-		lentAt = len(body.Params) - 1
-		lent = a.fs[s.Args[0]]
+	var lent []fact
+	if k := len(s.Args); k > 0 && len(body.Params) >= k && !PlantLentFactFromOperand {
+		lentAt = len(body.Params) - k
+		for _, x := range s.Args {
+			lent = append(lent, a.fs[x])
+		}
 	}
 	// A CALLBACK OVER TABLES (emit's Prim.Over, `f ∈ Q over a`): the host's
 	// j-th call is on a(j), j in a prefix of 0..len(a)−1, so each claim
@@ -1655,8 +1688,8 @@ func (a *intervals) fn(s *Stmt) {
 	over, trips := a.overOf(s)
 	seed := func() {
 		for i, q := range body.Params {
-			if i == lentAt {
-				a.fs[q] = lent
+			if lentAt >= 0 && i >= lentAt {
+				a.fs[q] = lent[i-lentAt]
 				continue
 			}
 			if !PlantCallbackParamUndeclared {
@@ -1669,7 +1702,7 @@ func (a *intervals) fn(s *Stmt) {
 			}
 		}
 	}
-	init := lent
+	init := append([]fact(nil), lent...)
 	// each cell's value at the call, for the trip bound below
 	entry := make(map[V]iv, len(a.held))
 	for r, h := range a.held {
@@ -1692,18 +1725,21 @@ func (a *intervals) fn(s *Stmt) {
 		seed()
 		y, ok := a.region(body)
 		same := true
-		if lentAt >= 0 && ok && len(y) > 0 {
-			next := joinF(lent, y[0])
-			if next.hasEl && lent.hasEl && next.el != lent.el {
+		for i := range lent {
+			if !ok || len(y) <= i {
+				break
+			}
+			next := joinF(lent[i], y[i])
+			if next.hasEl && lent[i].hasEl && next.el != lent[i].el {
 				same = false
 				switch {
 				case it >= 3+thresholdRounds || it >= 3 && lt == nil:
-					next.el = widenIV(lent.el, next.el)
+					next.el = widenIV(lent[i].el, next.el)
 				case it >= 3:
-					next.el = widenIVT(lent.el, next.el, lt)
+					next.el = widenIVT(lent[i].el, next.el, lt)
 				}
 			}
-			lent = next
+			lent[i] = next
 		}
 		for r, h := range a.held {
 			if h != before[r] {
@@ -1723,8 +1759,8 @@ func (a *intervals) fn(s *Stmt) {
 			for r := range a.held {
 				a.held[r] = ivTop // not a post-fixpoint: nothing is known
 			}
-			if lentAt >= 0 {
-				lent = topOf(lent)
+			for i := range lent {
+				lent[i] = topOf(lent[i])
 			}
 			seed()
 			a.region(body)
@@ -1745,13 +1781,15 @@ func (a *intervals) fn(s *Stmt) {
 		if PlantRegionTripsLoose {
 			before = trips
 		}
-		rerun, lentNarrowed := false, false
-		var lp V
-		if lentAt >= 0 && lent.hasEl && init.hasEl {
-			lp = body.Params[lentAt]
-			if m := meetIV(lent.el, a.elemInterval(exits, 0, lp, init.el, before)); m != lent.el {
-				lent.el = m
-				rerun, lentNarrowed = true, true
+		rerun := false
+		narrowed := map[int]bool{}
+		for i := range lent {
+			if lent[i].hasEl && init[i].hasEl {
+				lp := body.Params[lentAt+i]
+				if m := meetIV(lent[i].el, a.elemInterval(exits, i, lp, init[i].el, before)); m != lent[i].el {
+					lent[i].el = m
+					rerun, narrowed[i] = true, true
+				}
 			}
 		}
 		cells := map[V]iv{}
@@ -1767,12 +1805,14 @@ func (a *intervals) fn(s *Stmt) {
 		if rerun {
 			seed()
 			y, ok := a.region(body)
-			if lentNarrowed && ok && len(y) > 0 {
-				after := joinF(init, y[0])
-				if after.hasEl {
-					after.el = meetIV(after.el, a.elemInterval(exits, 0, lp, init.el, trips))
+			for i := range lent {
+				if narrowed[i] && ok && len(y) > i {
+					after := joinF(init[i], y[i])
+					if after.hasEl {
+						after.el = meetIV(after.el, a.elemInterval(exits, i, body.Params[lentAt+i], init[i].el, trips))
+					}
+					lent[i] = after
 				}
-				lent = after
 			}
 			for r, z := range cells {
 				if c, ok := a.cellBound(body, r, z, trips); ok {
@@ -1783,7 +1823,7 @@ func (a *intervals) fn(s *Stmt) {
 	}
 	if lentAt >= 0 {
 		if a.lentOut == nil {
-			a.lentOut = map[V]fact{}
+			a.lentOut = map[V][]fact{}
 		}
 		a.lentOut[s.Res[0]] = lent
 	}

@@ -56,7 +56,7 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 
 type printer struct {
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
-	lentRet     bool
+	lentRet     int // how many lent buffers a λ's exits hand back first
 	tg          *emit.Target
 	f           *ir.Func
 	pl          *plan.Plan
@@ -365,8 +365,8 @@ var PlantResultWord bool
 func (p *printer) ret(vs []ir.V) {
 	// A LENT λ'S EXIT hands the buffer's version back first, the caller's
 	// array written in place (plan.LentFn): the lambda returns what follows
-	if p.lentRet && len(vs) > 0 {
-		vs = vs[1:]
+	if p.lentRet > 0 && len(vs) >= p.lentRet {
+		vs = vs[p.lentRet:]
 	}
 	switch {
 	case len(vs) == 0, len(p.f.Results) == 1 && p.f.Results[0] == "prod()":
@@ -1144,8 +1144,8 @@ func (p *printer) fnLambda(s *ir.Stmt) {
 	}
 	fc := *p.f
 	fc.Results = []string{d.Result}
-	lent := plan.LentFn(s)
-	if lent {
+	lent := plan.Lent(s)
+	if lent > 0 {
 		fc.Results = []string{plan.UnlentResult(d.Result)}
 	}
 	sub := &printer{tg: p.tg, f: &fc, pl: p.pl, ind: p.ind + 1, int32: p.int32, word: p.word,
@@ -1157,8 +1157,8 @@ func (p *printer) fnLambda(s *ir.Stmt) {
 		return
 	}
 	ps := body.Params
-	if lent {
-		ps = ps[:len(ps)-1] // the lent buffer: the caller's array (plan.Alias)
+	if lent > 0 {
+		ps = ps[:len(ps)-lent] // the lent buffers: the caller's arrays (plan.Alias)
 	}
 	params := make([]string, len(ps))
 	for j, q := range ps {

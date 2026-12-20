@@ -82,7 +82,7 @@ type bodyRecord struct {
 	halts   map[*Stmt]haltRec
 	assumed map[[2]V]iv
 	held    map[V]iv
-	lentOut map[V]fact
+	lentOut map[V][]fact
 	fnCall  map[V]*Stmt
 }
 
@@ -427,7 +427,9 @@ func (a *intervals) bodyKeyOf(info *bodyInfo, params []V) bodyKey {
 	sort.Slice(lv, func(i, j int) bool { return lv[i] < lv[j] })
 	for _, v := range lv {
 		b = putV(b, v)
-		b = putFact(b, a.lentOut[v])
+		for _, f := range a.lentOut[v] {
+			b = putFact(b, f)
+		}
 	}
 	a.keyBuf = b
 	for i, seed := range bodySeeds {
@@ -456,7 +458,7 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 		return
 	}
 	info.misses++
-	assumed0, held0, lent0, call0 := copyMap(a.assumed), copyMap(a.held), copyMap(a.lentOut), copyMap(a.fnCall)
+	assumed0, held0, lent0, call0 := copyMap(a.assumed), copyMap(a.held), copyLent(a.lentOut), copyMap(a.fnCall)
 	a.region(body)
 	rec := &bodyRecord{defs: make([]fact, len(info.defs)), lc: copyExit(*lc),
 		trips: map[*Stmt]tripRec{}, halts: map[*Stmt]haltRec{}}
@@ -475,8 +477,8 @@ func (a *intervals) evalBody(s *Stmt, body *Region, lc *exitFacts) {
 	if !sameMap(held0, a.held) {
 		rec.held = copyMap(a.held)
 	}
-	if !sameMap(lent0, a.lentOut) {
-		rec.lentOut = copyMap(a.lentOut)
+	if !sameLent(lent0, a.lentOut) {
+		rec.lentOut = copyLent(a.lentOut)
 	}
 	if !sameMap(call0, a.fnCall) {
 		rec.fnCall = copyMap(a.fnCall)
@@ -511,7 +513,7 @@ func (a *intervals) replay(info *bodyInfo, rec *bodyRecord, lc *exitFacts) {
 		a.held = copyMap(rec.held)
 	}
 	if rec.lentOut != nil {
-		a.lentOut = copyMap(rec.lentOut)
+		a.lentOut = copyLent(rec.lentOut)
 	}
 	if rec.fnCall != nil {
 		a.fnCall = copyMap(rec.fnCall)
@@ -551,6 +553,36 @@ func sameMap[K comparable, T comparable](x, y map[K]T) bool {
 	for k, v := range x {
 		if w, ok := y[k]; !ok || w != v {
 			return false
+		}
+	}
+	return true
+}
+
+// copyLent is a copy of what each lent λ leaves in its buffers, sharing nothing.
+func copyLent(m map[V][]fact) map[V][]fact {
+	if m == nil {
+		return nil
+	}
+	out := make(map[V][]fact, len(m))
+	for k, v := range m {
+		out[k] = append([]fact(nil), v...)
+	}
+	return out
+}
+
+func sameLent(a, b map[V][]fact) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k, x := range a {
+		y, ok := b[k]
+		if !ok || len(x) != len(y) {
+			return false
+		}
+		for i := range x {
+			if x[i] != y[i] {
+				return false
+			}
 		}
 	}
 	return true

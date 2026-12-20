@@ -161,6 +161,8 @@ type Prim struct {
 	// LendArg its lent buffer's argument (lend.go): "" and 0 for every other.
 	LendOf  string
 	LendArg int
+	// LendN is how many buffers it is lent, at LendArg and after, handed back as its first results (ADR 0171, several: dups-2026-12-20); 0 is one
+	LendN int
 	// Over is, for a callback parameter whose arrow writes `x ∈ elems(a)`, the
 	// table each claim parameter is an element of, −1 for none; CallsLen, for
 	// one whose arrow writes `calls lo..len(a)`, the tables whose length bounds

@@ -70,8 +70,11 @@ func bufRoots(f *Func) func(V) V {
 					}
 				}
 			case OFn:
-				if len(s.Args) == 1 && len(s.Sub[0].Params) > 0 {
-					join(s.Sub[0].Params[len(s.Sub[0].Params)-1], s.Args[0])
+				if k := len(s.Args); k > 0 && len(s.Sub[0].Params) >= k {
+					ps := s.Sub[0].Params
+					for i, x := range s.Args {
+						join(ps[len(ps)-k+i], x)
+					}
 				}
 			}
 		}
@@ -101,7 +104,7 @@ func (a *intervals) hostWritesTo(b V) (iv, bool) {
 					continue
 				}
 				for j, x := range s.Args {
-					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") || known && p.LendOf != "" && j == p.LendArg {
+					if x < 0 || int(x) >= len(a.f.Types) || !strings.HasPrefix(a.f.Types[x], "buffer") || known && p.LendOf != "" && j >= p.LendArg && j < p.LendArg+p.Lends() {
 						continue
 					}
 					el := ivTop

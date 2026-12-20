@@ -267,18 +267,20 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				// A LENDING VARIANT (emit/lend.go): b′ is its lent buffer's last
 				// version, one class with it, which the λ writes and no
 				// declaration fixes; the host's own results follow
-				if p.LendOf != "" && p.LendArg < len(s.Args) && len(s.Res) > 0 {
-					union(s.Res[0], s.Args[p.LendArg])
+				if k := p.Lends(); k > 0 && p.LendArg+k <= len(s.Args) && len(s.Res) >= k {
+					for i := 0; i < k; i++ {
+						union(s.Res[i], s.Args[p.LendArg+i])
+					}
 					for j, a := range s.Args {
-						if j != p.LendArg && j < len(p.Args) {
+						if (j < p.LendArg || j >= p.LendArg+k) && j < len(p.Args) {
 							fix(a, p.Args[j])
 						}
 					}
-					for j := 1; j < len(s.Res) && j < len(p.Results); j++ {
+					for j := k; j < len(s.Res) && j < len(p.Results); j++ {
 						fix(s.Res[j], p.Results[j])
 					}
-					if p.Kind == "stmt" && len(s.Res) > 1 && len(s.Args) > p.Value {
-						union(s.Res[1], s.Args[p.Value])
+					if p.Kind == "stmt" && len(s.Res) > k && len(s.Args) > p.Value {
+						union(s.Res[k], s.Args[p.Value])
 					}
 					break
 				}
@@ -324,11 +326,16 @@ func finalTypes(tg *emit.Target, f *Func) error {
 						}
 					}
 				}
-				if len(s.Args) == 1 && len(s.Sub) == 1 && len(s.Sub[0].Params) > 0 {
-					union(s.Sub[0].Params[len(s.Sub[0].Params)-1], s.Args[0])
+				if k := len(s.Args); k > 0 && len(s.Sub) == 1 && len(s.Sub[0].Params) >= k {
+					ps := s.Sub[0].Params
+					for i, x := range s.Args {
+						union(ps[len(ps)-k+i], x)
+					}
 					for _, ys := range exitsOf(s.Sub[0], TYield) {
-						if len(ys) > 0 {
-							union(ys[0], s.Args[0])
+						for i, x := range s.Args {
+							if len(ys) > i {
+								union(ys[i], x)
+							}
 						}
 					}
 				}
@@ -574,7 +581,7 @@ func finalTypes(tg *emit.Target, f *Func) error {
 					continue
 				}
 				for j, v := range s.Res {
-					if s.Op == OCall && j == 0 && tg.Prims.At(s.Name).LendOf != "" {
+					if s.Op == OCall && j < tg.Prims.At(s.Name).Lends() {
 						continue // b′: the lent buffer's own class, its stores the λ's
 					}
 					if isTable(v) && !(s.Op == OCall && tg.Prims.At(s.Name).Kind == "stmt") {

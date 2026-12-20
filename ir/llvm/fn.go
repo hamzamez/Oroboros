@@ -43,19 +43,21 @@ func (p *printer) fnOutline(s *ir.Stmt) {
 	// parameter but a capture, its pointer in E like any value the region
 	// reads, and the region's last parameter is that capture (plan.Alias);
 	// its exits return the claim's own result, the buffer's version dropped
-	lent := plan.LentFn(s)
+	lent := plan.Lent(s)
 	ps := body.Params
-	if lent {
-		ps = ps[:len(ps)-1]
+	if lent > 0 {
+		ps = ps[:len(ps)-lent]
 		d.Result = emit.UnlentResult(d.Result)
-		in := false
-		for _, v := range caps {
-			if p.pl.Res(v) == p.pl.Res(s.Args[0]) {
-				in = true
+		for _, x := range s.Args {
+			in := false
+			for _, v := range caps {
+				if p.pl.Res(v) == p.pl.Res(x) {
+					in = true
+				}
 			}
-		}
-		if !in {
-			caps = append(caps, s.Args[0])
+			if !in {
+				caps = append(caps, x)
+			}
 		}
 	}
 	p.fns++

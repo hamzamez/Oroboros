@@ -8,8 +8,8 @@ import (
 	"testing"
 
 	"oroboros/core"
-	"oroboros/planted"
 	"oroboros/ir"
+	"oroboros/planted"
 )
 
 // THE SURFACE'S PROMISES (docs/book/README.md, plan item 4): what j.md says is

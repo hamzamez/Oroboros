@@ -69,7 +69,7 @@ object, and the two allocations of π's round.
 
 ## 6. For hamza
 
-1. **Push**: local main, with the book up to date to L152.
+1. **Push**: local main, with the book up to date to L153 and its notes read to B32.
 2. **The compile-time accept**: `check -timing -accept` on a machine not in use, owed since 2026-12-19.
 3. **The editor's extension**: a notation's block is text there, committed and not published.
 4. **A measure a program states** (`decreases`): still not recommended; nothing but the grammar's machine needs it.

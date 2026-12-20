@@ -160,8 +160,9 @@ and a program first among the rest.
 
 `lib/grammar`, a parsing expression grammar as a module a program calls, is built; how a notation could become a block of a program
 is researched ([literals-research](docs/literals-research.md)); compile-time evaluation over tables, which it waited on, is
-built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is decided and built: `k { text }`, a notation
-([notation](gauntlet/results/notation-2026-12-19.md)). `peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
+built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is decided and built: `m.k { text }`, a notation
+([notation](gauntlet/results/notation-2026-12-19.md)), k of the module m, and `k { text }` where the file asks, `use m (k)`
+([notationname](gauntlet/results/notationname-2026-12-20.md)). `grammar.peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
 
 The compiler proves that a binary search ends, and a merge sort by widths, a heap's sift, a loop over a large number that halves it, and a
 writer that stops when nothing more is written: 1,560 of the corpus's 1,592 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
@@ -183,7 +184,8 @@ the compiler stopped copying a part of a table to make a text of it, and making 
 
 1. One decision of how each value is held. A function is no longer decided from nothing after each pass, so ten large programs compile for windows from cold in 62 s where they took 143
    ([heads](gauntlet/results/heads-2026-12-20.md)); and a number is held by how many of its low bits its readers need, so a generator read `mod 2^32` at its end runs in a machine word, as if cut every round ([demand](gauntlet/results/demand-2026-12-20.md)).
-2. What a call leaves unchanged in a host's object, and the digits of π's round, each if a measurement says it pays.
+2. The book, brought up to date with the language, its findings 329 to 334 answered but one ([notationname](gauntlet/results/notationname-2026-12-20.md)).
+3. What a call leaves unchanged in a host's object, and the digits of π's round, each if a measurement says it pays.
 
 ## Try it
 

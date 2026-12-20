@@ -188,11 +188,10 @@ A number is held by how many of its low bits its readers need, so a generator re
 every round ([demand](gauntlet/results/demand-2026-12-20.md)); and a function is no longer decided from nothing after each pass, so ten large
 programs compile for Windows from cold in 62 s where they took 143 ([heads](gauntlet/results/heads-2026-12-20.md)).
 
-1. Signed and unsigned as two readings of one 64-bit word, said where a value is read and not carried with it.
-2. The tests that must fail when a known fault is planted, run by each step that may blind them.
-3. Two more programs on Go's packages: the files of a tree that are the same, and a feed read by `encoding/xml`.
-4. One relation of equality for the analyses, which have three: research.
-5. What a parse promises of its events.
+1. The tests that must fail when a known fault is planted, run by each step that may blind them.
+2. Two more programs on Go's packages: the files of a tree that are the same, and a feed read by `encoding/xml`.
+3. One relation of equality for the analyses, which have three: research.
+4. What a parse promises of its events.
 
 ## Try it
 

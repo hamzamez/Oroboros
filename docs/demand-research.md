@@ -2,7 +2,7 @@
 
 2026-12-20, for hamza: where the algebra points for "one choice of representation" ([rewrite-research](rewrite-research.md) §3.7). I had recommended closing that item, and this note takes it back.
 
-**Status**: agreed, steps 1 to 3 ([ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)), and built the same day ([demand](../gauntlet/results/demand-2026-12-20.md)). Two things below were not so: `SelectDouble` asks whether the target has each operation in two words, a question of its own, and stays; and one pass went, not four. JavaScript's 32 bits are built too; step 4 is measured in §7 and being built.
+**Status**: agreed, steps 1 to 3 ([ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)), and built the same day ([demand](../gauntlet/results/demand-2026-12-20.md)). Two things below were not so: `SelectDouble` asks whether the target has each operation in two words, a question of its own, and stays; and one pass went, not four. JavaScript's 32 bits are built too; step 4 was measured and closed (§7, hamza, 2026-12-20).
 
 **The short version.** Not to a table of representations. The passes that choose a residue each ask the same question of a value's uses, each with its own list of what a use is, and the question has one answer, computed from one line for each operation: *how many of its low bits do my readers need?* That number is the representation.
 Measured, the passes hold in integers of any size what one word holds: a generator read `mod 2^32` at its end takes 383 ms on Go, and 17 when the program cuts it every round by hand. Recommended: build it, in four steps, the first a test.
@@ -146,6 +146,10 @@ Windows' are the numerals of any length, whose digits are words of U. The browse
 2. **R2, U's operations are the language's.** `u64+` … `u64>>` become `add` … `shr`, wrapping or exact by the proof as every operation; a printer reads the operands' ranges for an order, a quotient and `>>`.
 3. **R3, the conversions are what they are.** `u64-of` is `mod 2^64` and `int-of-u64` the signed residue: the identity on the bits, and on the integer where both readings agree, where they are taken out.
 4. **R4, the printers.** Go declares a variable `uint64` where its range is past S, and converts where a value of one reading meets the other: Go's printer first, as hamza said, each program timed against today's.
+
+**Closed before R1 was built** (hamza, 2026-12-20). Step 4's premise holds where a word has no sign, LLVM's and the JVM's, and not on Go: a value whose range lies in S ∩ U is held as one reading or the other by what it meets, and Go declares it so. That is a representation, chosen by the least fixed point of its uses
+([rho-research](rho-research.md)), and no function of the range; so the type `u64` is to stay, and R2 to R4 do not follow. What would follow is R1 alone, a `u64` that carries its range, and it is wider than it looks: the 98 readers of a range take one inside S for a signed word, so the unsigned word's range would need readers of its own, for
+ranges the printers and the judge would read and nothing measured asks for. It is in [not-built.md](decisions/not-built.md).
 
 ## Literature
 

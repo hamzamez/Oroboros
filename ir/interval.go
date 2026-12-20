@@ -632,10 +632,15 @@ func runAnalysis(tg *emit.Target, f *Func, halting bool) *intervals {
 		AnalysisVersionLog(tg)
 	}
 	a.region(f.Body)
+	f.keepFacts(tg, a.fs)
 	return a
 }
 
+// analyse is f's facts: its last analysis's, where nothing has changed f since (lastfacts.go).
 func analyse(tg *emit.Target, f *Func) []fact {
+	if fs, ok := f.lastFacts(tg); ok {
+		return fs
+	}
 	return runAnalysis(tg, f, false).fs
 }
 

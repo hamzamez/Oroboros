@@ -14,12 +14,13 @@ import (
 // from outside it is computed from the statements that define it, as a closed loop's free values are (closed.go); a value with no
 // such definition is known only at run time, and the application is no notation's.
 
-// Static is one atom of a run's value: an integer, a Boolean, or a table of integers.
+// Static is one atom of a run's value: an integer, a Boolean, a text, or a table of integers.
 type Static struct {
 	Int   *big.Int
 	Bool  bool
 	Table []*big.Int
-	Kind  string // "int", "bool" or "table"
+	Text  string
+	Kind  string // "int", "bool", "text" or "table"
 }
 
 // notationBudget is the regions a notation's run may enter: its parse and its fold, more than a closed loop's.
@@ -127,6 +128,8 @@ func RunRegion(tg *emit.Target, r *Region, nv int, outside []*Region, extra []St
 		switch {
 		case x.tab:
 			out = append(out, Static{Table: x.arr, Kind: "table"})
+		case x.text:
+			out = append(out, Static{Text: x.str, Kind: "text"})
 		case x.i != nil:
 			out = append(out, Static{Int: x.i, Kind: "int"})
 		default:

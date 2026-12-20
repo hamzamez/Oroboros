@@ -32,7 +32,7 @@ func TestPegIsTheCombinatorsGrammar(t *testing.T) {
 		t.Errorf("printed %q (%v), want %q", got, err, want)
 	}
 	for src, why := range map[string]string{ // and the place: the farthest the parse came, and the name itself
-		"pegbad.oro": "the notation at line 5 refuses its text: peg: the text is no grammar, line 1 of it, at `) \"y\"`", "pegname.oro": "peg: a name no `rule` or `token` defines, line 1 of it, at `b \"x\"`"} {
+		"pegbad.oro": "the notation's text is refused at line 5, column 19, `) \"y\"`: the text is no grammar", "pegname.oro": "refused at line 5, column 15, `b \"x\"`: a name no `rule` or `token` defines"} {
 		err := run("../../targets", "testdata/notation/"+src, "go", filepath.Join(dir, "r.exe"), "../../lib", false, false, "")
 		if err == nil || !strings.Contains(err.Error(), why) {
 			t.Errorf("%s: %v; want refused, %q", src, err, why)
@@ -109,7 +109,7 @@ func TestAnAnalysisForTheFactsProvesNoEnd(t *testing.T) {
 	asked := func() int {
 		t.Helper()
 		ir.EndsAsked = 0
-		if err := run("../../targets", "../../examples/io/jsonfmt.oro", "go", filepath.Join(t.TempDir(), "p.exe"), "../../lib", false, false, ""); err != nil {
+		if err := run("../../targets", "../../examples/hash/random.oro", "windows", filepath.Join(t.TempDir(), "p.exe"), "../../lib", false, false, ""); err != nil {
 			t.Fatal(err)
 		}
 		return ir.EndsAsked
@@ -133,7 +133,7 @@ func TestAnUnreadBlockIsRead(t *testing.T) {
 	ask := func(file string) error {
 		return run("../../targets", "testdata/notation/"+file, "go", filepath.Join(t.TempDir(), "p.exe"), "../../lib", false, false, "")
 	}
-	if err := ask("unreadbad.oro"); err == nil || !strings.Contains(err.Error(), "peg: the text is no grammar") {
+	if err := ask("unreadbad.oro"); err == nil || !strings.Contains(err.Error(), "refused at line 6, column 20, the line's end: the text is no grammar") {
 		t.Errorf("a grammar nobody reads, and no grammar: want it refused, got %v", err)
 	}
 	if err := ask("unread.oro"); err != nil {
@@ -147,4 +147,91 @@ func TestAnUnreadBlockIsRead(t *testing.T) {
 	if err := ask("unreadbad.oro"); err != nil {
 		t.Errorf("with the block asked only where it is read: want it passed by, got %v", err)
 	}
+}
+
+// A NOTATION'S FAULT IS A VALUE, AND IS AT ITS PLACE (eval/notation.go, answered; ADR 0251 item 3): a notation that answers a Result gives its success, and a failure refuses the program at
+// the file's line and column of the byte it names, counted in characters, in a block on one line, on many, past an indentation and past a letter of two bytes. A failure may name no place.
+// The fault leaves the sum to the program.
+func TestANotationsFaultIsAtItsPlace(t *testing.T) {
+	dir := t.TempDir()
+	const lib = `use result
+
+// the sum of a text's digits, or the place of its first byte that is none of them, a space or a line's end
+pub notation digits(w ∈ String) {
+    b = utf8_encode(w)
+    var seen := array { 0 : _ ∈ 0..9 }
+    (at, s) = loop i = 0, s = 0 {
+        i >= len(b) -> (0 - 1, s)
+        b[i] >= 48 && b[i] <= 57 -> { seen[b[i] - 48] := 1; again(i + 1, s + b[i] - 48) }
+        b[i] == 32 || b[i] == 10 || b[i] > 127 -> again(i + 1, s)
+        else -> (i, s)
+    }
+    if at >= 0 { result.'err((at, "no digit")) } else { result.'ok(s) }
+}
+
+// staged whole, with no run
+pub notation short(w ∈ String) { if len(utf8_encode(w)) > 4 { result.'err("a text of at most four bytes") } else { result.'ok(len(utf8_encode(w))) } }
+pub notation some(w ∈ String) { if len(utf8_encode(w)) > 4 { 'none } else { 'some(7) } }
+
+// a text the run makes
+pub notation twice(w ∈ String) { var n := array { 0 : _ ∈ 0..0 }; loop i = 0 { i >= 2 -> (); else -> { n[0] := n[0] + 1; again(i + 1) } }; if n[0] == 2 { w ++ w } else { w } }
+`
+	if err := os.WriteFile(filepath.Join(dir, "nd.oro"), []byte(lib), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ask := func(block string) (string, error) {
+		path, exe := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.exe")
+		if err := os.WriteFile(path, []byte("use io\nuse nd\n\na = "+block+"\nexport fn main() () { ignore(io.print_int(a)) }\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := run("../../targets", path, "go", exe, "../../lib", false, false, ""); err != nil {
+			return "", err
+		}
+		out, err := program(exe).Output()
+		return strings.TrimSpace(string(out)), err
+	}
+	for _, c := range []struct{ block, want, why string }{
+		{"digits { 1 2 3 }", "6", ""},
+		{"digits {\n    12\n      34\n}", "10", ""},
+		{"short { ab }", "4", ""},
+		{"some { ab }", "7", ""},
+		{"digits { 1 2 x 3 }", "", "the notation's text is refused at line 4, column 18, `x 3`: no digit"},
+		{"digits {\n    12\n      3 ) 4\n}", "", "refused at line 6, column 9, `) 4`: no digit"},
+		{"digits { 1\n  2 y\n }", "", "refused at line 5, column 5, `y`: no digit"},
+		{"digits {\n  é1é 2 z\n}", "", "refused at line 5, column 9, `z`: no digit"},
+		{"digits #{ 1 } 2 }#", "", "refused at line 4, column 17, `} 2`: no digit"},
+		{"short { abcdef }", "", "the notation at line 4 refuses its text: a text of at most four bytes"},
+		{"some { abcdef }", "", "the notation at line 4 refuses its text"},
+	} {
+		got, err := ask(c.block)
+		if c.why == "" && (err != nil || got != c.want) {
+			t.Errorf("%s: want %s, got %q, %v", c.block, c.want, got, err)
+		}
+		if c.why != "" && (err == nil || !strings.Contains(err.Error(), c.why)) {
+			t.Errorf("%s: want refused, %q, got %q, %v", c.block, c.why, got, err)
+		}
+	}
+	path, exe := filepath.Join(dir, "t.oro"), filepath.Join(dir, "t.exe")
+	if err := os.WriteFile(path, []byte("use io\nuse nd\nexport fn main() () { ignore(io.print_line(twice{ab})) }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runOnPath(path, exe); err != nil || out != "abab" {
+		t.Errorf("a text the run made: %q, %v", out, err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	eval.PlantNotationFaultKept = true
+	defer func() { eval.PlantNotationFaultKept = false }()
+	if _, err := ask("digits { 1 2 x 3 }"); err == nil || strings.Contains(err.Error(), "line 4, column 18") {
+		t.Errorf("with the failure left to the program it is still placed: %v", err)
+	}
+}
+
+func runOnPath(path, exe string) (string, error) {
+	if err := run("../../targets", path, "go", exe, "../../lib", false, false, ""); err != nil {
+		return "", err
+	}
+	out, err := program(exe).Output()
+	return strings.TrimSpace(string(out)), err
 }

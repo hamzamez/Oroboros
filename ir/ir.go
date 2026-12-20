@@ -409,6 +409,9 @@ type Func struct {
 	ResultTok []V
 	// never are the values of any integer that the facts say no run makes, from the final types to the verifier (typeNever), renumbered with the rest. In memory only.
 	never []V
+	// last is its last analysis (lastfacts.go), kept while the representations are chosen, remembers. In memory only.
+	last      *analysed
+	remembers bool
 }
 
 // Tok is a token variant's token and its count, its two last parameters as they are numbered now: ResultTok marks the

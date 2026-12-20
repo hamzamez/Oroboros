@@ -116,18 +116,19 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-19.md](docs/assessment-2026-12-19.md).**
+**The current assessment is [assessment-2026-12-20.md](docs/assessment-2026-12-20.md).**
 
-### The plan in force, set 2026-12-19
+### The plan in force, set 2026-12-20
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **Go's packages, the next program**, hamza's to name or the corpus's to show; `grep`, by `regexp`, is the last ([grep](gauntlet/results/grep-2026-12-20.md)).
-2. **The price of `peg`**: `pegjson` compiles in 5.4 s, where it was 9.2, the one function still analysed four times ([lastfacts](gauntlet/results/lastfacts-2026-12-20.md)): less of it asks for one decision and one choice of representation ([rewrite-research](docs/rewrite-research.md) §3.6).
-3. **The loops still not proven to end** are the ones a file, a message, parity or a grammar decides ([goeson](gauntlet/results/goeson-2026-12-20.md)): a measure a program states, `json/peg`'s first, is a decision of hamza's if it is wanted.
-4. **The digits of π's round**, whose regions freed before its last branch go to no later round ([tokenpath](gauntlet/results/tokenpath-2026-12-20.md)), if a profile says it pays.
+1. **What a printer may move, against what each check asked**: for each freedom of the four printers, the fact that licenses it and the IR's checks whose order it assumes (W11, W12, W14, W18), a planted fault each, or the freedom taken away.
+2. **Witnesses at inputs the compiler cannot know**: the planted faults whose program is constant moved to a hidden input, as ADR 0254 did for the differential.
+3. **Go's packages, two programs**: a JSON reader by path over `encoding/json`'s tokens, and a log summed by the hour by `time` and `text/tabwriter`; hamza may name others.
+4. **One decision of a function and one choice of representation** ([rewrite-research](docs/rewrite-research.md) §3.6, §3.7): research first, its design put to hamza.
+5. **What a call leaves as it was, of a host object** (ADR 0191), and **the digits of π's round**: each if a measurement says it pays.
 
-**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
+**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.
@@ -154,7 +155,7 @@ hits a wall that needs language work, stop, research it, design it.
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
-- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 25.3 : 1 in the latest. The largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
+- **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 23.4 : 1 in the latest. The largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
 
 ## The compiler
 

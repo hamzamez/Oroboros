@@ -153,7 +153,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-20.* [docs/assessment-2026-12-19.md](docs/assessment-2026-12-19.md) scored the last plan and set this one. Each
+*Updated 2026-12-20.* [docs/assessment-2026-12-20.md](docs/assessment-2026-12-20.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -178,12 +178,10 @@ Go's packages had their program: `sha256sum`, by Go's `crypto/sha256`, equal to 
 factor ([shrink](gauntlet/results/shrink-2026-12-20.md)); and `unzip`, by `archive/zip`, which writes nothing outside its folder whatever an archive's names say, and which found two wrong answers of
 the compiler, fixed ([unzip](gauntlet/results/unzip-2026-12-20.md)).
 
-1. The next program on Go's packages. `csvcut`, the columns of a CSV, and `base64`, with the law that decoding undoes encoding proven, are built, and proofs are found
-   in under half the time.
-2. Notations: a fault in a block is at its line and column in the file ([notationfault](gauntlet/results/notationfault-2026-12-20.md)), and a grammar compiles faster: 5.4 s for JSON's, where it was 9.2
-   ([lastfacts](gauntlet/results/lastfacts-2026-12-20.md)).
-3. Three of the book's findings.
-4. Catalan's numbers at middle sizes on Windows, 1.17 times Go by hand today.
+1. What the compiler's printers may move, written down against what each check assumed, each with a fault planted.
+2. Tests whose inputs the compiler cannot work out for itself.
+3. Two more programs on Go's packages: JSON read by path, and a log summed by the hour.
+4. One decision, instead of four, of how each value is held: the design first.
 
 ## Try it
 

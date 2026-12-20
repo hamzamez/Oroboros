@@ -1,5 +1,5 @@
 use io
-use text
+use text (text)
 
 export fn main() {
     io.print_line(text #{C:\new\table.txt}#)

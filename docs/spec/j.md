@@ -133,7 +133,7 @@ one character:
 | **tag** | `'` followed directly by an identifier: `'none`, `'other`. |
 | **prime** | `'` directly after an identifier, with no space, and not followed by an identifier character: `x'`. |
 | **symbol** | the operators and punctuation of §1.6. |
-| **block** | after a notation's keyword and its arguments (ADR 0251): `{` and the text to the brace that balances it, or `#ⁿ{` and the text to the first `}` followed by n `#`, any text, no escapes. Where the opening ends its line and the closing begins one, the text is the lines between, less their common indentation. A file's notation keywords are the `pub notation` names of the modules its first `use` lines name; a keyword after `use`, `/`, `as` or `.` is a path or a member. |
+| **block** | after a notation's name and its arguments (ADR 0251): `{` and the text to the brace that balances it, or `#ⁿ{` and the text to the first `}` followed by n `#`, any text, no escapes. Where the opening ends its line and the closing begins one, the text is the lines between, less their common indentation. A file's notations are `m.k` for each `pub notation` k of a module m its first `use` lines name, and bare those a line asks for, `use m (k)`, and those the file declares (ADR 0258); a bare one is a keyword, but on a `use` line, after `/` or `.` and before `.`, where it is a path or a member. |
 
 **The prime and the tag share `'`** and are told apart by one character before and one after: after an
 identifier a `'` is a prime and may not be followed by an identifier character; anywhere else it begins
@@ -243,7 +243,7 @@ EBNF, with `X?` optional, `X*` and `X+` repetition, `X ("," X)*` written `X,+`. 
 ```
 file        ::= item*
 item        ::= use | module | provides | declaration | axiom | model
-use         ::= "use" path ("as" ident)?
+use         ::= "use" path ("as" ident)? ( "(" ident,+ ")" )?     the names in parentheses notations of the module, written bare in the file (ADR 0258); on one line
 path        ::= ident ("/" ident)*
 module      ::= "module" path "{" item* "}"
 provides    ::= "provides" ident path "{" item* "}"
@@ -404,7 +404,7 @@ expr        ::= literal | name | qualified | tag_expr | prime
               | quantified                             (in a claim position only)
               | notation ( "(" arg,* ")" )? block      a notation's application (ADR 0251), computed while compiling, whether or not anything reads it; a sum with a success is eliminated there, its failure refused at the byte it names
 qualified   ::= ident ( "." member )+                  a module's member, when ident names a module
-notation    ::= ident                                  a keyword of the file: a `pub notation` of a module its `use` lines name
+notation    ::= ident "." ident | ident                a `pub notation` of a module its first `use` lines name; bare, one a `use` line asks for or the file declares
 path        ::= ident ( "." ident )*
 member      ::= ident | quoted | reserved_word
 tag_expr    ::= ( ident "." )? tag ( "(" expr,* ")" )?

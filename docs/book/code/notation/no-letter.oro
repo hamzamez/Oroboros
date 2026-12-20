@@ -2,6 +2,6 @@ use strict
 use io
 
 export fn main() {
-    io.print_int(roman { MCMXCIV })
-    io.print_int(roman { MMXXVJ })
+    io.print_int(strict.roman { MCMXCIV })
+    io.print_int(strict.roman { MMXXVJ })
 }

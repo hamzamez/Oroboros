@@ -75,7 +75,7 @@ pub notation staged(w ∈ String) {
 	}
 	ask := func(body string) (string, error) {
 		path, exe := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.exe")
-		if err := os.WriteFile(path, []byte("use io\nuse nk\n\n"+body), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte("use io\nuse nk (kind, staged)\n\n"+body), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := run("../../targets", path, "go", exe, "../../lib", false, false, ""); err != nil {
@@ -181,7 +181,7 @@ pub notation twice(w ∈ String) { var n := array { 0 : _ ∈ 0..0 }; loop i = 0
 	}
 	ask := func(block string) (string, error) {
 		path, exe := filepath.Join(dir, "p.oro"), filepath.Join(dir, "p.exe")
-		if err := os.WriteFile(path, []byte("use io\nuse nd\n\na = "+block+"\nexport fn main() () { ignore(io.print_int(a)) }\n"), 0o644); err != nil {
+		if err := os.WriteFile(path, []byte("use io\nuse nd (digits, short, some, twice)\n\na = "+block+"\nexport fn main() () { ignore(io.print_int(a)) }\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		if err := run("../../targets", path, "go", exe, "../../lib", false, false, ""); err != nil {
@@ -212,7 +212,7 @@ pub notation twice(w ∈ String) { var n := array { 0 : _ ∈ 0..0 }; loop i = 0
 		}
 	}
 	path, exe := filepath.Join(dir, "t.oro"), filepath.Join(dir, "t.exe")
-	if err := os.WriteFile(path, []byte("use io\nuse nd\nexport fn main() () { ignore(io.print_line(twice{ab})) }\n"), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte("use io\nuse nd\nexport fn main() () { ignore(io.print_line(nd.twice{ab})) }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if out, err := runOnPath(path, exe); err != nil || out != "abab" {

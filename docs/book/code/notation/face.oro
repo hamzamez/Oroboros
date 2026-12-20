@@ -2,7 +2,7 @@ use pictures
 use io
 use os
 
-face = bitmap {
+face = pictures.bitmap {
     .##..##.
     .##..##.
     ........

@@ -1,8 +1,8 @@
 use grammar
-use text
+use text (text)
 use io
 
-json = peg {
+json = grammar.peg {
     skip <- [ \t\n\r]*
     rule value <- object / array / string / number / literal
     rule object <- "{" (pair ("," pair)*)? "}"

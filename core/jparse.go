@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"unicode"
@@ -18,7 +19,7 @@ import (
 // whose D-image is the same (spec/j.md §7); today's reader is deleted (step 5b).
 
 type parser struct {
-	// notations are this file's notation keywords, each with the definition it applies, `peg` ↦ `grammar.peg` (ADR 0251)
+	// notations are this file's notations as it writes them, each with the definition it applies, `g.peg` ↦ `g.peg` and, asked for, `peg` ↦ `g.peg` (ADR 0251, 0258)
 	notations map[string]string
 	// imports memoizes what registerSets reads of the modules this source
 	// uses, across the sources of one load (Imports); nil reads them afresh
@@ -159,11 +160,12 @@ func ReadProgram(src, module, dir, root string) ([]Decl, error) {
 }
 
 // readProgram is ReadProgram within a load, what it looks up of its imports found on im's path.
-func readProgram(im *Imports, src, module, dir, root string) ([]Decl, error) {
-	nots, err := notationsOf(im, src, dir, root)
+func readProgram(im *Imports, src, module, dir, root string) (read []Decl, err error) {
+	nots, unasked, err := notationsOf(im, src, dir, root)
 	if err != nil {
 		return nil, err
 	}
+	defer func() { err = writtenBare(err, src, unasked) }()
 	toks, err := lexWith(src, keywords(nots))
 	if err != nil {
 		return nil, err
@@ -363,7 +365,7 @@ func (im *Imports) file(path string) *importedFile {
 			f.present = true
 			f.notations = declaredNotations(string(b))
 			// its own notations, from the `use` lines that begin it, so that a library using one is read
-			nots, _ := notationsOf(im, string(b), filepath.Dir(path), im.Root(filepath.Dir(path)))
+			nots, _, _ := notationsOf(im, string(b), filepath.Dir(path), im.Root(filepath.Dir(path)))
 			f.toks, f.lexErr = lexWith(string(b), keywords(nots))
 			if f.lexErr == nil {
 				f.variants = importedVariants(f.toks)
@@ -552,6 +554,22 @@ func (p *parser) itemUnlined() ([]Decl, map[string][]string, error) {
 			u.As = Unspell(p.next().text)
 		} else if seg := path[strings.LastIndex(path, "/")+1:]; Unspell(seg) != seg && !PlantAliasRaw {
 			u.As = Unspell(seg)
+		}
+		// THE NOTATIONS IT ASKS TO WRITE BARE (ADR 0258), read before the file's tokens by notationsOf, so only of the lines that begin it
+		if p.is("(") && !p.peek().nl {
+			p.next()
+			for {
+				n := p.next()
+				if p.notations[n.text] == "" {
+					return nil, nil, p.errorf("%s is asked for after the file's first declaration: a file's `use` lines that name a notation begin it", n)
+				}
+				if !p.accept(",") {
+					break
+				}
+			}
+			if err := p.expect(")"); err != nil {
+				return nil, nil, err
+			}
 		}
 		return []Decl{u}, nil, nil
 	case p.is("module"):
@@ -2378,7 +2396,13 @@ func (p *parser) primaryUnlined() (Expr, error) {
 		p.next()
 		return p.qualified(t.text)
 	case tIdent:
-		if callee, ok := p.notations[t.text]; ok {
+		if d := p.peekN(1); d.kind == tSym && d.text == "." && !d.nl {
+			if callee, ok := p.notations[t.text+"."+p.peekN(2).text]; ok {
+				p.next()
+				p.next()
+				return p.notation(callee)
+			}
+		} else if callee, ok := p.notations[t.text]; ok {
 			return p.notation(callee)
 		}
 		switch t.text {
@@ -3582,13 +3606,27 @@ func declaredNotations(src string) []string {
 	return out
 }
 
-// notationsOf is a file's notation keywords (ADR 0251 item 2): of each module its `use` lines name, before any other line, the
-// notations it declares, each the bare keyword of the definition `alias.name`. Two imports giving one keyword are refused. A module
-// is found on the load's path, or with none exactly, `lib/PATH.oro` under the root or `PATH.oro` beside the file, and read for its `pub notation` lines alone
-// (declaredIn), never lexed: a child module (`use int/text`) is no file, and the reader's other lookups take a file by its base.
-func notationsOf(im *Imports, src, dir, root string) (map[string]string, error) {
-	out := map[string]string{}
-	for _, l := range strings.Split(src, "\n") {
+// asks is how a notation is written and asked for: its module's name in the file, and the `use` line that would name it.
+type asks struct{ alias, use string }
+
+// useLine is a `use` line as the reader of notations reads it: its path, its `as`, and the notations it asks to write bare (ADR 0258).
+var useLine = regexp.MustCompile(`^use\s+([^\s(]+)(?:\s+as\s+([^\s(]+))?\s*(?:\(([^()]*)\))?\s*(?://.*)?$`)
+
+// ownNotation is a line declaring a notation, the file's own, which it writes bare.
+var ownNotation = regexp.MustCompile(`(?m)^(?:pub )?notation ([\p{L}_][\p{L}\p{N}_]*)`)
+
+// notationsOf is a file's notations as it writes them, each with the definition it applies (ADR 0251 item 2, ADR 0258): of each module its `use` lines name, before any other line, `m.k` for each k it declares, m its
+// name or its `as`; and bare, k where the line asks for it, `use m (k)`, and where the file declares it. unasked are those it may write only with their module, a bare one's the word to the reader. A module is
+// found on the load's path, or with none exactly, `lib/PATH.oro` under the root or `PATH.oro` beside the file, and read for its `pub notation` lines alone (declaredIn), never lexed: a child module
+// (`use int/text`) is no file, and the reader's other lookups take a file by its base.
+func notationsOf(im *Imports, src, dir, root string) (nots map[string]string, unasked map[string][]asks, err error) {
+	nots, unasked = map[string]string{}, map[string][]asks{}
+	if strings.Contains(src, "notation ") {
+		for _, m := range ownNotation.FindAllStringSubmatch(src, -1) {
+			nots[m[1]] = Unspell(m[1])
+		}
+	}
+	for i, l := range strings.Split(src, "\n") {
 		l = strings.TrimSpace(l)
 		if l == "" || strings.HasPrefix(l, "//") {
 			continue
@@ -3597,30 +3635,90 @@ func notationsOf(im *Imports, src, dir, root string) (map[string]string, error) 
 		if f[0] != "use" || len(f) < 2 {
 			break
 		}
-		path, alias := f[1], f[1][strings.LastIndex(f[1], "/")+1:]
-		if len(f) >= 4 && f[2] == "as" {
-			alias = f[3]
+		u := useLine.FindStringSubmatch(l)
+		if u == nil {
+			if strings.Contains(l, "(") {
+				return nil, nil, fmt.Errorf("line %d: the notations a file writes bare are named on its `use` line, `use grammar (peg)`", i+1)
+			}
+			continue // the parser's to refuse
+		}
+		path, alias := u[1], u[2]
+		if alias == "" {
+			alias = path[strings.LastIndex(path, "/")+1:]
 		}
 		files := []string{filepath.Join(root, "lib", path+".oro"), filepath.Join(dir, filepath.FromSlash(path)+".oro")}
 		if im != nil && im.path != nil {
 			files = im.importFiles(path, dir, root)
 		}
+		names, found := []string(nil), false
 		for _, file := range files {
-			names, ok := declaredIn(file)
-			if !ok {
-				continue
+			if names, found = declaredIn(file); found {
+				break
 			}
-			for _, n := range names {
-				if was, two := out[n]; two {
-					return nil, fmt.Errorf("two modules give the notation %s: %s and %s; a file uses one", n, was, alias+"."+n)
+		}
+		for _, n := range names {
+			nots[alias+"."+n] = Unspell(alias) + "." + Unspell(n)
+			unasked[n] = append(unasked[n], asks{alias, strings.TrimSpace(strings.SplitN(strings.SplitN(l, "//", 2)[0], "(", 2)[0])})
+		}
+		if u[3] == "" {
+			continue
+		}
+		for _, n := range strings.Split(u[3], ",") {
+			n = strings.TrimSpace(n)
+			if found && !slices.Contains(names, n) { // of a module that is not there the load says so
+				has := "it gives none"
+				if len(names) > 0 {
+					has = "it gives " + strings.Join(names, ", ")
 				}
-				out[n] = alias + "." + n
+				return nil, nil, fmt.Errorf("line %d: %q is no notation of %s, %s; only a notation is asked for by name, any other is written with its module, `%s.name`", i+1, n, path, has, alias)
 			}
-			break
+			if was, two := nots[n]; two {
+				return nil, nil, fmt.Errorf("line %d: %s is written bare already, %s: write this one with its module, `%s.%s { … }`", i+1, n, was, alias, n)
+			}
+			nots[n] = Unspell(alias) + "." + Unspell(n)
+			delete(unasked, n)
 		}
 	}
-	return out, nil
+	for n := range unasked {
+		if nots[n] != "" {
+			delete(unasked, n)
+		}
+	}
+	return nots, unasked, nil
 }
+
+// writtenBare is err with what is to be written said beside it, where src holds, no later than the line err names, a block after the bare name of a notation that the file did not ask for: without its module
+// `peg { … }` is a name and J's own block, whose text is then no program.
+func writtenBare(err error, src string, unasked map[string][]asks) error {
+	if err == nil || len(unasked) == 0 {
+		return err
+	}
+	at := len(src)
+	var line int
+	if n, _ := fmt.Sscanf(err.Error(), "line %d:", &line); n == 1 {
+		for i, c := range src {
+			if c == '\n' {
+				if line--; line == 0 {
+					at = i
+					break
+				}
+			}
+		}
+	}
+	for _, m := range bareBlock.FindAllStringSubmatchIndex(src[:at], -1) {
+		n := src[m[2]:m[3]]
+		if of := unasked[n]; len(of) > 0 && (m[2] == 0 || !strings.ContainsRune("./`", rune(src[m[2]-1]))) {
+			var forms []string
+			for _, a := range of {
+				forms = append(forms, fmt.Sprintf("`%s.%s { … }`", a.alias, n))
+			}
+			return fmt.Errorf("%w\n  %s is a notation, written with its module, %s, or bare where the file asks for it, `%s (%s)`", err, n, strings.Join(forms, " or "), of[0].use, n)
+		}
+	}
+	return err
+}
+
+var bareBlock = regexp.MustCompile(`([\p{L}_][\p{L}\p{N}_]*)[ \t]*(?:\([^()\n]*\))?[ \t]*#*\{`)
 
 // declaredIn is the notations the file at path declares, and whether it is a file; memoized by its path, size and time of writing.
 func declaredIn(path string) ([]string, bool) {
@@ -3655,7 +3753,7 @@ func keywords(nots map[string]string) map[string]bool {
 	return out
 }
 
-// notation reads a notation's application (ADR 0251): its keyword, its arguments if any, and its block, as (#notation first
+// notation reads a notation's application (ADR 0251), its module read: its name, its arguments if any, and its block, as (#notation first
 // indent (callee args… text)).
 func (p *parser) notation(callee string) (Expr, error) {
 	kw := p.next()

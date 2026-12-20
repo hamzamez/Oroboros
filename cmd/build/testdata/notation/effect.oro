@@ -1,4 +1,4 @@
 // a notation that prints is refused: its run while compiling meets the host's call
-use digits
+use digits (shout)
 
 export fn main() (Int) { shout { hello } }

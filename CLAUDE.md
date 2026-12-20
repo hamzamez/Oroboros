@@ -230,7 +230,7 @@ option (b), jswitch5b-2026-10-16).
   D's image of the trees and what the evaluator reads today (the trees themselves, plan item 2). A term's binders are named
   apart along the scope chain (ADR 0036), so a context keyed by name is sound.
 - **A declaration is a header and one body** (ADR 0051, 0062, 0064): `fn f(x ∈ S) (R) where φ ensure ψ
-  { e }`, D's `def` and `sig`. A constant is a value, `cap = 65536`. **A notation** `k { text }` or `k #{ text }#` is `k(text)` computed while compiling, k a module's `pub notation` (ADR 0251). **A comment is `//`, a gap, never a
+  { e }`, D's `def` and `sig`. A constant is a value, `cap = 65536`. **A notation** `m.k { text }` or `m.k #{ text }#` is `m.k(text)` computed while compiling, k a `pub notation` of m, and bare where the file asks, `use m (k)` (ADR 0251, 0258). **A comment is `//`, a gap, never a
   token** (ADR 0024, 0067); a tool that rewrites source keeps every gap or refuses the edit.
 - **A block binds sequentially**, `{ x = e; (a, b) = p; body }`, and a statement is a binding whose name
   is discarded (ADR 0054). `if c { a } else { b }`, `&&`, `||`, `!`, `!=` and `case { φ -> a; else -> b }`

@@ -19,7 +19,7 @@ declared by a module.
 1. **The form.** `k args? { w }`, where w is text whose braces balance, or `k args? #ⁿ{ w }#ⁿ` for any text: the block ends at
    the first `}` followed by n `#`. For every text there is an n that does not occur in it, so the quoting is total and has no
    escapes. A notation's keyword is followed by its block on the same line as its arguments.
-2. **The keyword.** A module declares `pub notation k(p₁ ∈ S₁, …, w ∈ String) (R) { … }`, a definition whose last parameter is the
+2. **The keyword** (amended by [ADR 0258](0258-a-notations-name-is-its-modules.md): written `m.k`, and bare only where the file asks). A module declares `pub notation k(p₁ ∈ S₁, …, w ∈ String) (R) { … }`, a definition whose last parameter is the
    block's text. `use m` makes each notation m exports a keyword of the importing file, `use m as a` renames them with the module;
    the reader learns those names from the `use` lines that begin the file, before reading the rest, and from each imported file's
    `pub notation` lines, without running anything. A keyword is the notation's bare name; two imports giving one name are refused.

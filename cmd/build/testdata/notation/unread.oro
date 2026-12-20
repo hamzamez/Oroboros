@@ -1,6 +1,6 @@
 // a grammar nobody reads: its block is read where it is written
 use io
-use grammar
+use grammar (peg)
 
 g = peg {
     rule a <- "x"

@@ -1,6 +1,6 @@
 use grammar
 
-numbers = peg {
+numbers = grammar.peg {
     rule list <- "[" (number ("," numbr)*)? "]"
     token number <- [0-9]+
 }

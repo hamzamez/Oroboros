@@ -1799,7 +1799,7 @@ on Windows the processor's own, an illegal instruction.
 ### Text in another notation
 
 A program carries text that follows other rules than its own: a path, a date, a grammar. A module
-may declare a **notation**, a keyword that takes a block of such text and reads it while compiling:
+may declare a **notation**, a function that takes a block of such text and reads it while compiling:
 
 <!-- file docs/book/code/notation/year.oro -->
 ```oro
@@ -1807,8 +1807,8 @@ use numerals
 use io
 
 export fn main() {
-    io.print_int(roman { MCMXCIV })
-    io.print_int(roman { MMXXVI } - roman { MCMXCIV })
+    io.print_int(numerals.roman { MCMXCIV })
+    io.print_int(numerals.roman { MMXXVI } - numerals.roman { MCMXCIV })
 }
 ```
 
@@ -1825,7 +1825,7 @@ func NotationMain() int {
 its argument, exactly as written and with no escapes. The compiler ran it, so the program holds
 the two numbers and no Roman numeral. A notation that finds its text wrong refuses the program at
 the letter that is wrong. The library has one for text as written, `text #{C:\new\table.txt}#`,
-and one for a grammar (chapter 23).
+and one for a grammar, `grammar.peg { … }` (chapter 23).
 
 ## 1.14 What is not here
 

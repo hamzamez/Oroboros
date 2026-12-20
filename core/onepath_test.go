@@ -25,11 +25,11 @@ func TestTheReaderFindsWhatTheLoaderFinds(t *testing.T) {
 	write(second, "far/shape.oro", "pub fn other() (Int) { 2 }\n")
 	write(second, "late.oro", "pub notation late(w ∈ String) { 3 }\n")
 	// a library that itself uses one, read by the loader
-	write(first, "between.oro", "use late\npub fn b() (Int) { late { x } }\n")
+	write(first, "between.oro", "use late (late)\npub fn b() (Int) { late { x } }\n")
 	path := []string{first, second}
 	read := func() error {
 		file := filepath.Join(prog, "p.oro")
-		_, err := ReadCompiled("use far/shape\nuse late\n\nfn f(s ∈ shape.Shape, i ∈ shape.Below(9)) (Int) { i }\nexport fn main() (Int) { k { any } + late { text } }\n", file, path)
+		_, err := ReadCompiled("use far/shape (k)\nuse late\n\nfn f(s ∈ shape.Shape, i ∈ shape.Below(9)) (Int) { i }\nexport fn main() (Int) { k { any } + late.late { text } }\n", file, path)
 		if err == nil {
 			_, _, err = SearchPath(append([]string{prog}, path...))("between")
 		}

@@ -3,6 +3,7 @@ package core
 import (
 	"fmt"
 	"math/big"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -63,7 +64,7 @@ var ascii = map[string]string{`\in`: "∈", `\notin`: "∉", `\cup`: "∪", `\ca
 
 func lex(src string) ([]token, error) { return lexWith(src, nil) }
 
-// lexWith is lex where the names in notations are a file's notation keywords (ADR 0251): each is followed by its arguments, if
+// lexWith is lex where notations holds a file's notations as it writes them (ADR 0251, 0258), `grammar.peg` and, asked for, `peg`: each is followed by its arguments, if
 // any, in parentheses, and then by its block, `{ … }` whose braces balance or `#ⁿ{ … }#ⁿ`, one token of the text it holds.
 func lexWith(src string, notations map[string]bool) ([]token, error) {
 	// UTF-8, NFC and no bidirectional control (core-0 §1.1): two identifiers
@@ -73,7 +74,7 @@ func lexWith(src string, notations map[string]bool) ([]token, error) {
 	}
 	var out []token
 	line, nl := 1, true
-	want, depth := "", 0 // a notation's keyword read, and the depth of its arguments' parentheses
+	want, depth, args := "", 0, false // a notation read, the depth of its arguments' parentheses, and whether it has had them
 	for i := 0; i < len(src); {
 		r, w := utf8.DecodeRuneInString(src[i:])
 		if want != "" && depth == 0 && (r == '{' || r == '#') {
@@ -245,14 +246,14 @@ func lexWith(src string, notations map[string]bool) ([]token, error) {
 		}
 		// A NOTATION'S KEYWORD is followed by its arguments, if any, and then its block: anything else is no notation
 		switch {
-		case want != "" && t.kind == tSym && t.text == "(":
-			depth++
-		case want != "" && t.kind == tSym && t.text == ")":
+		case want != "" && t.kind == tSym && t.text == "(" && (depth > 0 || !args):
+			depth, args = depth+1, true
+		case want != "" && t.kind == tSym && t.text == ")" && depth > 0:
 			depth--
 		case want != "" && depth == 0:
 			return nil, fmt.Errorf("line %d: %s is a notation, followed by its block, `%s { … }`, and here by %s", line, want, want, t)
-		case want == "" && t.kind == tIdent && notations[t.text] && !pathAt(out):
-			want, depth = t.text, 0
+		case want == "" && t.kind == tIdent:
+			want, depth, args = notationAt(out, t, src[i:], notations), 0, false
 		}
 		out = append(out, t)
 	}
@@ -445,12 +446,31 @@ func isHexDigit(c byte) bool {
 // PlantHashQuotable reads a quoted name holding a `#`, as before (TestAQuotedNameHasNoHash).
 var PlantHashQuotable bool
 
-// pathAt says the next name is part of a path or a field, not where an expression begins: after `use`, `/`, `as` or `.`, so a module
-// named as a notation is (`use text`) is read as its path.
-func pathAt(out []token) bool {
-	if len(out) == 0 {
-		return false
+// notationAt is the notation that t, read after out and before rest, writes (ADR 0258), "" for none: `m.k`, m a module the file uses and no part of a longer path, or a bare k the file asked for or declares.
+// A name before a `.` is a module's, so `use text (text)` leaves `text.text { … }` written.
+func notationAt(out []token, t token, rest string, notations map[string]bool) string {
+	n := len(out)
+	sym := func(i int, s ...string) bool { return i >= 0 && out[i].kind == tSym && slices.Contains(s, out[i].text) }
+	if len(notations) == 0 || strings.HasPrefix(rest, ".") {
+		return ""
 	}
-	p := out[len(out)-1]
-	return p.kind == tIdent && (p.text == "use" || p.text == "as") || p.kind == tSym && (p.text == "/" || p.text == ".")
+	if sym(n-1, ".") {
+		if n >= 2 && out[n-2].kind == tIdent && !sym(n-3, ".", "/") && notations[out[n-2].text+"."+t.text] {
+			return out[n-2].text + "." + t.text
+		}
+		return ""
+	}
+	if !notations[t.text] || sym(n-1, "/") || n > 0 && out[n-1].kind == tIdent && out[n-1].text == "notation" {
+		return ""
+	}
+	// on a `use` line a name is a module's, or one that is asked for
+	for i := n - 1; i >= 0 && !t.nl; i-- {
+		if out[i].nl {
+			if out[i].kind == tIdent && out[i].text == "use" {
+				return ""
+			}
+			break
+		}
+	}
+	return t.text
 }

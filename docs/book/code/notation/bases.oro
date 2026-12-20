@@ -2,7 +2,7 @@ use pictures
 use io
 
 export fn main() {
-    io.print_int(numeral(16) { ff })
-    io.print_int(numeral(2) { 1010 1010 })
-    io.print_int(numeral(36) { oroboros })
+    io.print_int(pictures.numeral(16) { ff })
+    io.print_int(pictures.numeral(2) { 1010 1010 })
+    io.print_int(pictures.numeral(36) { oroboros })
 }

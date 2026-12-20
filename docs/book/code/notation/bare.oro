@@ -1,0 +1,6 @@
+use numerals (roman)
+use io
+
+export fn main() {
+    io.print_int(roman { MMXXVI } - roman { MCMXCIV })
+}

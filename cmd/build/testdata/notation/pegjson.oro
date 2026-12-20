@@ -5,7 +5,7 @@ use grammar
 use io
 use os
 
-json = peg {
+json = grammar.peg {
     skip <- [ \t\n\r]*
     rule value <- object / array / string / number / literal
     rule object <- "{" (pair ("," pair)*)? "}"

@@ -1,4 +1,4 @@
 // a notation's keyword is followed by its block
-use digits
+use digits (sum)
 
 export fn main() (Int) { sum + 1 }

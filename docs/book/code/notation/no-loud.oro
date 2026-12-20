@@ -2,5 +2,5 @@ use pictures
 use io
 
 export fn main() {
-    io.print_int(loud { hello })
+    io.print_int(pictures.loud { hello })
 }

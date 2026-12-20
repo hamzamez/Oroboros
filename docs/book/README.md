@@ -1591,10 +1591,11 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      stay inside the word … [0, +inf] in q - 1*, and `q - 1` is `lib/grammar`'s machine's. Each call alone compiles, the first to its answer
      and the second with 60 of 60 proven. The chapter has them as two programs. Open.
 330. **A notation called as a function is said to be followed by the end of the file** (2026-12-20): `roman(os.Args()[0])` gives *roman is a
-     notation, followed by its block, and here by the end of the file*, on the call's own line, where what follows is `)`. Open.
+     notation, followed by its block, and here by the end of the file*, on the call's own line, where what follows is `)`. **Fixed** the same day
+     (ADR 0258): *and here by ")"*.
 331. **A notation used in the file that declares it is a parse error that does not say why** (2026-12-20): `pub notation twice(w ∈ String) …`
      and `twice { ab }` below it give *"{" where ")" was expected*. A notation is a keyword of the files that `use` its module; the refusal
-     could say so. Open.
+     could say so. **Fixed** the same day (ADR 0258): the file that declares a notation writes it bare.
 332. **In a loop, an arm's test of a table's element does not bound the element in a later arm** (2026-12-20, chapter 23's `value`):
      `src[j] < 48 -> n; src[j] > 57 -> n; else -> again(j + 1, n * 10 + src[j] - 48)` leaves the result *[-inf, 10000000197]*; with
      `d = src[j] - 48` bound once and `if d < 0 || d > 9` it is proven. In a `case` outside a loop the two arms do bound it. Open.

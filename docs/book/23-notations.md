@@ -14,8 +14,8 @@ that what is wrong in it is a refusal, and what is right in it costs nothing at 
 
 The answer is two sentences.
 
-> **A notation is a keyword followed by a block of text**: `roman { MCMXCIV }`. The keyword is a
-> function a module declares, and the block is its last argument, exactly as written.
+> **A notation is a name followed by a block of text**: `numerals.roman { MCMXCIV }`. The name is a
+> function's that a module declares, and the block is its last argument, exactly as written.
 >
 > **It is computed while compiling.** What the program holds is the answer: a number, a table,
 > a grammar. A text the notation cannot read is refused, at its line and column.
@@ -57,12 +57,13 @@ layer the text passes through. A pattern that searches for one backslash is writ
 more than one language. People count them with a finger on the screen.
 
 The cure here is to stop asking the string to be two things. A library module, `text`, gives a
-keyword that takes a block and answers its text, with nothing in it read as anything else:
+notation of the same name, which takes a block and answers its text, with nothing in it read as
+anything else. (The `(text)` on the `use` line asks for the short name. §23.3 comes to it.)
 
 <!-- file docs/book/code/notation/raw.oro -->
 ```oro
 use io
-use text
+use text (text)
 
 export fn main() {
     io.print_line(text #{C:\new\table.txt}#)
@@ -168,7 +169,8 @@ nothing in its body that chapter 13 did not teach. **A notation is a function. T
 `notation` changes how it is called**, and nothing about how it is written. Its last parameter is
 the block's text.
 
-A program that says `use numerals` among the `use` lines at its top gets `roman` as a keyword:
+Another file uses it as it uses anything of a module's, by the module's name, a dot and its own
+(chapter 4), and then the block:
 
 <!-- file docs/book/code/notation/year.oro -->
 ```oro
@@ -176,8 +178,8 @@ use numerals
 use io
 
 export fn main() {
-    io.print_int(roman { MCMXCIV })
-    io.print_int(roman { MMXXVI } - roman { MCMXCIV })
+    io.print_int(numerals.roman { MCMXCIV })
+    io.print_int(numerals.roman { MMXXVI } - numerals.roman { MCMXCIV })
 }
 ```
 
@@ -204,9 +206,55 @@ three times, did the subtraction, and wrote down what was left to do when the pr
 is to print two lines. This is chapter 2's idea, that a program is run as far as it can be before
 its inputs exist, and a block of text is an input that always exists.
 
-So `roman { MCMXCIV }` *is* 1994, as much as `1994` is. It can stand wherever the program
+So `numerals.roman { MCMXCIV }` *is* 1994, as much as `1994` is. It can stand wherever the program
 computes a number: in arithmetic, as an index, as the length of a table. (A claim is not such a
-place. An `assert` or a header names the answer, `y = roman { MCMXCIV }`, and speaks of `y`.)
+place. An `assert` or a header names the answer, `y = numerals.roman { MCMXCIV }`, and speaks of `y`.)
+
+### The short name
+
+A grammar or a picture is written with its notation's name once. Roman numerals might be written
+twenty times in a page, and `numerals.` twenty times over is noise. Without it the program is
+refused, and the refusal says what to do:
+
+<!-- file docs/book/code/notation/no-bare.oro -->
+```oro
+use numerals
+use io
+
+export fn main() {
+    io.print_int(roman { MCMXCIV })
+}
+```
+
+<!-- gen go docs/book/code/notation/no-bare.oro -->
+```
+gen: docs/book/code/notation/no-bare.oro: line 5: "{" where ")" was expected
+  roman is a notation, written with its module, `numerals.roman { … }`, or bare where the file asks for it, `use numerals (roman)`
+```
+
+**A file that wants the short name asks for it on the `use` line**, in parentheses:
+
+<!-- file docs/book/code/notation/bare.oro -->
+```oro
+use numerals (roman)
+use io
+
+export fn main() {
+    io.print_int(roman { MMXXVI } - roman { MCMXCIV })
+}
+```
+
+<!-- run go docs/book/code/notation/bare.oro -->
+```
+32
+```
+
+Several are asked for with commas, `use digits (sum, counts)`. Only a notation can be asked for:
+a function is always written with its module. The reason is that a short name costs something a
+function's would not. `roman` is now a word of this file, like `if`: no parameter and no variable
+here may be called `roman`, because the reader must know, at the word, that a block of foreign text
+follows. So the words a file gives up are the ones its own first lines name, and a library that
+adds a notation takes no word from anyone.
 
 ---
 
@@ -237,7 +285,7 @@ use pictures
 use io
 
 export fn main() {
-    io.print_int(loud { hello })
+    io.print_int(pictures.loud { hello })
 }
 ```
 
@@ -256,7 +304,7 @@ use io
 use os
 
 export fn main() {
-    io.print_int(numeral(len(os.Args()) + 1) { 1010 })
+    io.print_int(pictures.numeral(len(os.Args()) + 1) { 1010 })
 }
 ```
 
@@ -265,26 +313,24 @@ export fn main() {
 gen: main, line 6: the notation at line 6 is not computed while compiling: it makes the call go/os.Args, which only the program's run makes (ADR 0251)
 ```
 
-**And the keyword is nothing without its block:**
+**And the name is nothing without its block:**
 
 <!-- file docs/book/code/notation/no-block.oro -->
 ```oro
 use numerals
 
-export fn main() (Int) { roman + 1 }
+export fn main() (Int) { numerals.roman + 1 }
 ```
 
 <!-- gen go docs/book/code/notation/no-block.oro -->
 ```
-gen: docs/book/code/notation/no-block.oro: line 3: roman is a notation, followed by its block, `roman { … }`, and here by "+"
+gen: docs/book/code/notation/no-block.oro: line 3: numerals.roman is a notation, followed by its block, `numerals.roman { … }`, and here by "+"
 ```
 
-`roman` is not a value that can be passed around or stored. It is a word of the file, like `if`.
-It became one because of the `use numerals` at the top: a notation is a keyword in the files that
-`use` its module, from the `use` lines that begin the file, and in no others. (In the module that
-declares it, it is not one either. A notation is written in one file and used from another.) Two
-modules that give the same keyword cannot both be used by one file. After a `.` or in a path the
-word is an ordinary name again, so a module may still be called `text`.
+A notation is not a value that can be passed around or stored. What can be is its answer. The
+compiler learns which names are notations from the `use` lines that begin a file, before it reads
+anything else, so a `use` that asks for a short name belongs there. In the file that declares a
+notation its name is short already, as every name is in its own file.
 
 ---
 
@@ -339,7 +385,7 @@ use pictures
 use io
 use os
 
-face = bitmap {
+face = pictures.bitmap {
     .##..##.
     .##..##.
     ........
@@ -390,9 +436,9 @@ use pictures
 use io
 
 export fn main() {
-    io.print_int(numeral(16) { ff })
-    io.print_int(numeral(2) { 1010 1010 })
-    io.print_int(numeral(36) { oroboros })
+    io.print_int(pictures.numeral(16) { ff })
+    io.print_int(pictures.numeral(2) { 1010 1010 })
+    io.print_int(pictures.numeral(36) { oroboros })
 }
 ```
 
@@ -411,7 +457,7 @@ use pictures
 use io
 
 export fn main() {
-    io.print_int(numeral(40) { ff })
+    io.print_int(pictures.numeral(40) { ff })
 }
 ```
 
@@ -425,7 +471,7 @@ gen: main, line 5: pictures.numeral's parameter base is declared in 2..36, and a
 ## 23.6 A text that is wrong
 
 `roman` in §23.3 has a flaw that every example so far shares: it reads anything. A letter that is
-no Roman numeral is worth 0, so `roman { MMXXVJ }`, with a slip of the finger at the end, is
+no Roman numeral is worth 0, so `numerals.roman { MMXXVJ }`, with a slip of the finger at the end, is
 2025, and the program is wrong by one year without a word from anyone. A notation that accepts
 every text has moved the problem of §23.1 and not solved it.
 
@@ -460,26 +506,47 @@ use strict
 use io
 
 export fn main() {
-    io.print_int(roman { MCMXCIV })
-    io.print_int(roman { MMXXVJ })
+    io.print_int(strict.roman { MCMXCIV })
+    io.print_int(strict.roman { MMXXVJ })
 }
 ```
 
 <!-- gen go docs/book/code/notation/no-letter.oro -->
 ```
-gen: main, line 6: the notation's text is refused at line 6, column 31, `J`: no Roman numeral has this letter
+gen: main, line 6: the notation's text is refused at line 6, column 38, `J`: no Roman numeral has this letter
 ```
 
-Line 6, column 31 is the `J`, in the program's own file. The notation counted bytes of its text
+Line 6, column 38 is the `J`, in the program's own file. The notation counted bytes of its text
 and knew nothing of files. The compiler knew where the block began, and turned the one into the
 other. That is the whole of what an editor needs to put a red line under the right letter.
 
-Where the text is right, the program never sees the `Result`. `roman { MCMXCIV }` on line 5 is
+Where the text is right, the program never sees the `Result`. `strict.roman { MCMXCIV }` on line 5 is
 the integer 1994 and can be added to, with no `case` and no `try`. The failure was dealt with
 before there was a program, so there is no failure left to handle.
 
 A notation that cannot say where may answer `'err("why")` with no place, and the refusal names the
 block's line.
+
+There are now two notations called `roman`, the careless one and the strict one. One file may use
+both, since each has its module's name in front, and it may ask for the short name of one:
+
+<!-- file docs/book/code/notation/two.oro -->
+```oro
+use numerals
+use strict (roman)
+use io
+
+export fn main() {
+    io.print_int(numerals.roman { MMXXVJ })
+    io.print_int(roman { MMXXVI })
+}
+```
+
+<!-- run go docs/book/code/notation/two.oro -->
+```
+2025
+2026
+```
 
 ---
 
@@ -503,7 +570,7 @@ numbers in square brackets, and a function that adds them up:
 ```oro
 use grammar
 
-numbers = peg {
+numbers = grammar.peg {
     skip <- [ \t]*
     rule list <- "[" (number ("," number)*)? "]"
     token number <- [0-9]+
@@ -676,7 +743,7 @@ A grammar is a text in a notation, so §23.6 applies to it. An extra parenthesis
 ```oro
 use grammar
 
-numbers = peg {
+numbers = grammar.peg {
     rule list <- "[" (number ("," number)*)? "]"
     token number <- [0-9]+ )
 }
@@ -695,7 +762,7 @@ And a name spelled two ways:
 ```oro
 use grammar
 
-numbers = peg {
+numbers = grammar.peg {
     rule list <- "[" (number ("," numbr)*)? "]"
     token number <- [0-9]+
 }
@@ -722,10 +789,10 @@ to say that its grammar fits on the back of a business card. Here it is:
 <!-- file docs/book/code/notation/json.oro -->
 ```oro
 use grammar
-use text
+use text (text)
 use io
 
-json = peg {
+json = grammar.peg {
     skip <- [ \t\n\r]*
     rule value <- object / array / string / number / literal
     rule object <- "{" (pair ("," pair)*)? "}"
@@ -817,13 +884,15 @@ with it is said where it stands.
 
 ## What to remember
 
-- **A notation is a keyword and a block of text**: `roman { MCMXCIV }`, and with arguments
-  `numeral(16) { ff }`.
+- **A notation is a name and a block of text**: `numerals.roman { MCMXCIV }`, and with arguments
+  `pictures.numeral(16) { ff }`.
+- **The short name is asked for**: `use numerals (roman)`, and then `roman { MCMXCIV }`. It is a word
+  of that file, so nothing else there may have the name.
 - **The block has no escapes.** It ends at the `}` that balances, or write `#{ … }#`, or
   `##{ … }##` if the text holds `}#`. Everything between is the text, spaces too; a block over
   several lines loses the indentation its lines share.
 - **`pub notation k(…, w ∈ String) (R) { … }` declares one**, in a module. It is a function whose
-  last parameter is the text. `use` of the module, at a file's top, makes `k` a keyword there.
+  last parameter is the text.
 - **It is computed while compiling, or refused.** It may not print, read, or depend on anything
   the run supplies. Its answer is a value like any other: a constant, a table of data.
 - **A notation that answers a `Result` refuses a wrong text**: `'err((at, why))` is reported at the
@@ -847,8 +916,7 @@ Not built, each waiting for a program that needs it:
   the ones its rule allows (§23.7): today the fold tests them again.
 - **A notation for regular expressions**, and for dates, colours and the other small languages a
   program carries.
-- **Using a notation in the file that declares it.**
-- **A notation's answer as the end of a header's range**, `x ∈ 0..roman { M }`, or written directly
+- **A notation's answer as the end of a header's range**, `x ∈ 0..numerals.roman { M }`, or written directly
   inside a claim.
 - **New syntax for the language itself.** Deliberately not: a program cannot add a construct, and
   a notation's block is the only place where another language's rules hold.
@@ -856,6 +924,8 @@ Not built, each waiting for a program that needs it:
 The decisions behind the chapter, each with what was rejected: a notation is a keyword applied to
 a block of text while compiling
 ([ADR 0251](../decisions/0251-a-notation-is-a-keyword-applied-to-a-block-of-text-while-compiling.md));
+its name is its module's, and short only where a file asks
+([0258](../decisions/0258-a-notations-name-is-its-modules.md));
 a grammar is a module a program calls, and there is no user syntax
 ([0246](../decisions/0246-a-grammar-is-a-module-a-program-calls.md)); a loop whose inputs are all
 known is run while compiling, after its proof

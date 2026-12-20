@@ -1,3 +1,3 @@
-// A TEXT AS WRITTEN (ADR 0251 item 6): `text { … }` or `text #{ … }#` is the block's text, a string with no escapes, a backslash
+// A TEXT AS WRITTEN (ADR 0251 item 6): `text { … }` or `text #{ … }#`, of a file that says `use text (text)`, is the block's text, a string with no escapes, a backslash
 // and a quote standing for themselves; the notation that is the identity, so the language has no raw string beside it.
 pub notation text(w ∈ String) (String) { w }

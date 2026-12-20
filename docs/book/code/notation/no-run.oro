@@ -3,5 +3,5 @@ use io
 use os
 
 export fn main() {
-    io.print_int(numeral(len(os.Args()) + 1) { 1010 })
+    io.print_int(pictures.numeral(len(os.Args()) + 1) { 1010 })
 }

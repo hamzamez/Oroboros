@@ -200,10 +200,10 @@ pub fn place(src ∈ Array(0..255), at ∈ Nat) (String) where at <= len(src) &&
     "line " ++ decimal(line) ++ " of it, " ++ (if there == "" { "at the line's end" } else { "at `" ++ there ++ "`" })
 }
 
-// --- peg { … }: a grammar written as a notation (ADR 0251 item 7) ---------------------------------------------------
+// --- grammar.peg { … }: a grammar written as a notation (ADR 0251 item 7) ---------------------------------------------------
 //
 //   use grammar
-//   json = peg {
+//   json = grammar.peg {
 //       skip <- [ \t\n\r]*
 //       rule value <- object / array / string
 //       …

@@ -755,12 +755,6 @@ that every processor follows all use ties-to-even, and why it is the default her
 expects 2.665 to become 2.67. Which rule is right is a question about your contract, not about
 arithmetic, and that is why it is an argument and not a setting buried in a library.
 
-Direction is not a detail. In 1982 the Vancouver Stock Exchange started an index at 1000 and
-recomputed it after every trade, cutting the result to three places instead of rounding it.
-Each cut lost a fraction of a thousandth, always downward, thousands of times a day. Twenty-two
-months later the index read about 520 while the stocks in it had risen; recomputed properly it
-was about 1098. The whole fall was `'zero` where `'nearest` was meant.
-
 ---
 
 ## 9.7 A rounding must land in its set
@@ -901,8 +895,8 @@ a new index at 1000.000 and recomputed it after every trade, about three thousan
 keeping three digits after the point. The program did not round the fourth digit, it dropped it,
 which is rounding `'down` every time. Each drop lost half a thousandth on average, always in the
 same direction. Twenty-two months later the index stood at 524.811 while the market had risen;
-recomputed from the prices, it was 1098.892. Nearly half its value had been thrown away one
-ten-thousandth at a time, and nobody had written a line that said *subtract*. (The opposite
+recomputed from the prices, it was 1098.892. Nearly half its value had been thrown away a fraction
+of a thousandth at a time, and nobody had written a line that said *subtract*. (The opposite
 trick, collecting the dropped fractions into an account of one's own, is the plot of more than
 one film and at least one real fraud.) A rounding to the nearest loses nothing on average, and
 §9.6's rule for ties is there to make that true even of the halves.

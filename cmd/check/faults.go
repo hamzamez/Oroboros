@@ -93,6 +93,9 @@ func (c *checker) faultFiles() (files string, all bool) {
 		return c.editedTests(), false
 	}
 	changed, ok := c.sinceMain()
+	if c.witnesses {
+		return "", true
+	}
 	if c.night || !ok {
 		return "", true
 	}

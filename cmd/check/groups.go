@@ -394,6 +394,9 @@ func (c *checker) compilerStep() result {
 	if len(listed) == 0 {
 		return result{status: pass, detail: "every package's tests passed under this key"}
 	}
+	if c.witnesses {
+		witnessesOnly(listed, func(p string) map[string]bool { return witnessTests(c.root, p) })
+	}
 	// the table, and over it what this machine's last run observed
 	times := readTestTimes(filepath.Join(c.root, "gauntlet", "check", "testtimes.txt"))
 	for k, t := range readTestTimes(filepath.Join(c.work, c.observedTimes())) {

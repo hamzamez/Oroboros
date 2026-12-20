@@ -1,0 +1,18 @@
+use pictures
+use io
+use os
+
+face = bitmap {
+    .##..##.
+    .##..##.
+    ........
+    #......#
+    .######.
+}
+
+export fn main() {
+    io.print_int(face[0])
+    io.print_int(face[4])
+    k = len(os.Args()) % 8
+    io.print_int(face[k])
+}

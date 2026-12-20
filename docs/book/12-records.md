@@ -23,7 +23,7 @@ breaks, how two records are compared, what a "zero" value is and why `Bool` has 
 record sets written in different orders are the same set.
 
 The examples are in [code/records/](code/records/). `go run docs/book/check.go docs/book/12-records.md`
-re-runs every block. Checked 2026-12-17.
+re-runs every block. Checked 2026-12-20.
 
 ---
 

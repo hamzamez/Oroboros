@@ -1,0 +1,7 @@
+use pictures
+use io
+use os
+
+export fn main() {
+    io.print_int(numeral(len(os.Args()) + 1) { 1010 })
+}

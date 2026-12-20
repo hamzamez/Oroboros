@@ -1,0 +1,40 @@
+use grammar
+use text
+use io
+
+json = peg {
+    skip <- [ \t\n\r]*
+    rule value <- object / array / string / number / literal
+    rule object <- "{" (pair ("," pair)*)? "}"
+    rule pair <- string ":" value
+    rule array <- "[" (value ("," value)*)? "]"
+    rule literal <- "true" / "false" / "null"
+    token string <- '"' ("\\" . / !["\\] .)* '"'
+    token number <- "-"? [0-9]+ ("." [0-9]+)? ([eE] [+\-]? [0-9]+)?
+}
+
+// how many values a JSON text holds and how deep its brackets nest; (-1, -1) where it is not JSON
+fn measure(doc ∈ String) {
+    src = utf8_encode(doc)
+    if len(src) >= 10000 { (0 - 1, 0 - 1) } else {
+        (ok, ne, ev) = grammar.parse(json, src)
+        loop k = 0, values = 0, depth = 0, deepest = 0 {
+            ok == 0 -> (0 - 1, 0 - 1)
+            k >= ne || 2 * k >= len(ev) || values > 10^6 || depth > 10^6 -> (values, deepest)
+            ev[2 * k] == 4 -> again(k + 1, values + 1, depth, deepest)
+            ev[2 * k] == 6 || ev[2 * k] == 10 -> again(k + 1, values, depth + 1, if depth + 1 > deepest { depth + 1 } else { deepest })
+            ev[2 * k] == 7 || ev[2 * k] == 11 -> again(k + 1, values, depth - 1, deepest)
+            else -> again(k + 1, values, depth, deepest)
+        }
+    }
+}
+
+export fn main() {
+    (values, deepest) = measure(text #{
+        {"name": "Ada", "born": 1815, "notes": [1, [2, 3]], "alive": false}
+    }#)
+    io.print_int(values)
+    io.print_int(deepest)
+    (v, d) = measure(text #{ {"name": "Ada", } }#)
+    io.print_int(v)
+}

@@ -20,7 +20,7 @@ saying so: in what order do things happen?
 The examples are in [code/effects/](code/effects/). Most run on the `tutorial` target, where
 `f`, `g`, `h` have no effect and `shout`, `whisper`, `tick` have one; the last sections compile
 real programs that print. `go run docs/book/check.go docs/book/06-effects.md` re-runs every block.
-Checked 2026-12-17.
+Checked 2026-12-20.
 
 ---
 

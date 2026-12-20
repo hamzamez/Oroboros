@@ -32,7 +32,7 @@ number to a power that is older than zero, what a sort promises, a machine that 
 comparing, and the sieve of Eratosthenes with nothing left to trust.
 
 The examples are in [code/induction/](code/induction/). `go run docs/book/check.go
-docs/book/20-induction.md` re-runs every block. Checked 2026-12-17.
+docs/book/20-induction.md` re-runs every block. Checked 2026-12-20.
 
 ---
 

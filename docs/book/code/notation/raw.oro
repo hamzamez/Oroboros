@@ -1,0 +1,14 @@
+use io
+use text
+
+export fn main() {
+    io.print_line(text #{C:\new\table.txt}#)
+    io.print_line(text {say "hello" to {everyone}})
+    io.print_line(text #{an open brace, {, alone}#)
+    io.print_line(text ##{the mark }# itself}##)
+    io.print_line(text {
+        Dear reader,
+          this line was indented by two.
+        Yours.
+    })
+}

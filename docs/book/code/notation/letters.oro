@@ -1,0 +1,13 @@
+// what one Roman letter is worth, and 0 for any other byte
+pub fn worth(c ∈ 0..255) (0..1000) {
+    case {
+        c == 73 -> 1      // I
+        c == 86 -> 5      // V
+        c == 88 -> 10     // X
+        c == 76 -> 50     // L
+        c == 67 -> 100    // C
+        c == 68 -> 500    // D
+        c == 77 -> 1000   // M
+        else -> 0
+    }
+}

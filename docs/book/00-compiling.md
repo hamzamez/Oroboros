@@ -9,7 +9,7 @@ Like the tour that follows, this chapter is a map, not a brick. It uses words th
 explain (a *range*, a *claim*, *staging*), and each is named here only so you can recognize it
 when the compiler prints it. Every block below is checked: `go run docs/book/check.go
 docs/book/00-compiling.md` re-runs it. The exceptions are the shell commands and the code written
-outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-12-17.
+outside the repository in §0.5 and §0.6, which were run by hand on 2026-11-23. Checked 2026-12-20.
 
 ---
 

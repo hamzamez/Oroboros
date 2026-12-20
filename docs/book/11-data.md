@@ -25,7 +25,7 @@ in the history of programming languages (its inventor's words), why these are ca
 and sums, and what a compiler can check for you once it knows all the cases.
 
 The examples are in [code/data/](code/data/). `go run docs/book/check.go docs/book/11-data.md`
-re-runs every block. Checked 2026-12-17.
+re-runs every block. Checked 2026-12-20.
 
 ---
 
@@ -509,10 +509,131 @@ export fn zero(n ∈ 0..9) (Int) { 0 }
 gen: docs/book/code/data/no-payload.oro.txt: line 1: "," where ")" was expected
 ```
 
-and what it carries is written as a set's name: `Int`, `String`, `Bool`, another variant. A
+and what it carries is a set: `Int`, `String`, `Bool`, another variant, or a range. A
 rectangle, with a width *and* a height, wants an "and" inside an "or". That combination is
 built in chapter 14, where a variant's value can be a position in a table that holds the
 parts.
+
+### A range in a tag
+
+A fuel gauge reports a level between 0 and 100 litres, or reports nothing because its sensor is
+unplugged. Write the level as an `Int`, and ask how much room is left in the tank:
+
+<!-- file docs/book/code/data/no-tank.oro -->
+```oro
+set Tank = 'level(Int) ∪ 'unknown
+
+// how many more litres fit in a tank of 100
+fn room(t ∈ Tank) (0..100) { case t { 'level(l) -> 100 - l; 'unknown -> 0 } }
+
+export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
+```
+
+<!-- gen go docs/book/code/data/no-tank.oro -->
+```
+gen: data-after: the body does not establish 0 <= result && result <= 100; its result is [-inf, +inf]
+```
+
+The declaration said a level is any integer, so `100 - l` is any integer too, and the result's
+`0..100` is a claim nobody can keep. The fault is in the first line: a level is not any integer.
+Chapter 7 wrote that knowledge as a range in a header, and a tag takes a range the same way:
+
+<!-- file docs/book/code/data/tank.oro -->
+```oro
+use io
+
+set Tank = 'level(0..100) ∪ 'unknown
+
+// how many more litres fit in a tank of 100
+fn room(t ∈ Tank) (0..100) { case t { 'level(l) -> 100 - l; 'unknown -> 0 } }
+
+export fn main() {
+    io.print_int(room('level(30)))
+    io.print_int(room('unknown))
+}
+```
+
+<!-- run go docs/book/code/data/tank.oro -->
+```
+70
+0
+```
+
+**In the `'level(l)` arm, `l` is known to be in 0..100**, so `100 - l` is too, and the result's
+claim is proven. The range does two jobs, as a parameter's range does. Inside `room` it is a fact to use.
+At every call it is a debt to pay:
+
+<!-- file docs/book/code/data/no-level.oro -->
+```oro
+use io
+
+set Tank = 'level(0..100) ∪ 'unknown
+
+fn room(t ∈ Tank) (0..100) { case t { 'level(l) -> 100 - l; 'unknown -> 0 } }
+
+export fn main() {
+    io.print_int(room('level(250)))
+}
+```
+
+<!-- gen go docs/book/code/data/no-level.oro -->
+```
+gen: main, line 8: room's parameter `t'level` is declared in 0..100, and a call passes 250
+```
+
+`` t'level `` is the message's name for what `t` carries when it is a `'level`. A number that is not
+known while compiling owes the same, and an unchecked reading does not pay it:
+
+<!-- file docs/book/code/data/no-reading.oro -->
+```oro
+set Tank = 'level(0..100) ∪ 'unknown
+
+fn room(t ∈ Tank) (0..100) { case t { 'level(l) -> 100 - l; 'unknown -> 0 } }
+
+export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
+```
+
+<!-- gen go docs/book/code/data/no-reading.oro -->
+```
+gen: data-after: room's parameter `t'level` is in 0..100, which is not proven here
+```
+
+The sensor may say anything, so the program has to look before it believes. Test the reading, and
+make a `'level` only where the test passed:
+
+<!-- file docs/book/code/data/reading.oro -->
+```oro
+set Tank = 'level(0..100) ∪ 'unknown
+
+fn room(t ∈ Tank) (0..100) { case t { 'level(l) -> 100 - l; 'unknown -> 0 } }
+
+export fn after(reading ∈ Int) (0..100) {
+    room(if reading >= 0 && reading <= 100 { 'level(reading) } else { 'unknown })
+}
+```
+
+<!-- gen go docs/book/code/data/reading.oro -->
+```go
+func DataAfter(v0 *big.Int) int {
+    v2 := (big.NewInt(int64(0)))
+    var v11 int
+    if ((v0.Cmp(v2) >= 0) && (v0.Cmp((big.NewInt(int64(100)))) <= 0)) {
+        v11 = (100 - (int(v0.Int64())))
+    } else {
+        v11 = 0
+    }
+    return v11
+}
+```
+
+This is the shape to copy for anything that comes from outside: one place tests the raw value and
+turns it into a variant, and everything after that place holds a `'level`, which cannot be out
+of range, or an `'unknown`, which cannot be subtracted from. (`reading ∈ Int` is any integer at
+all, so the Go compares it as one; the level it becomes is a machine word. No `Tank` is left in
+the Go: §11.9 shows where it went.)
+
+A tag alone owes nothing. `'level(250)` is a perfectly good value, of the variant whose levels go
+that high. It is refused only where it is said to be a `Tank`.
 
 ---
 
@@ -1495,7 +1616,9 @@ payloads, and a comment asking you to check the tag before reading the union.
   and each part's set is its own claim. It is the host's several results.
 - **A variant is exactly one of several tagged cases**: `set Light = 'red ∪ 'green ∪ 'amber`.
   A tag starts with a quote. `∪` is typed `\cup`.
-- **A tag may carry one value**: `'circle(Int)`. `'circle(10)` makes one.
+- **A tag may carry one value**: `'circle(Int)`. `'circle(10)` makes one. What it carries is a
+  set, and may be a range, `'level(0..100)`: a fact in the `case` arm that reads it, and a debt
+  wherever a value is said to be in the variant.
 - **`case v { 'circle(r) -> …; … }` asks which case it is** and names what it carries, in that
   arm only.
 - **A `case` must cover every tag**, or say `else`. An unreachable `else` is refused too.
@@ -1532,7 +1655,8 @@ a subset and the arms a partition
 ([0162](../decisions/0162-a-pattern-is-a-subset-and-the-arms-a-partition.md)); a variant at a
 definition's parameter ([0165](../decisions/0165-a-sum-at-a-definitions-parameter-is-reduced-away.md));
 a scope's value may be several values at once
-([0031](../decisions/0031-a-builds-result-is-a-product.md)). The specifications are
+([0031](../decisions/0031-a-builds-result-is-a-product.md)); what a tag carries may be a range or
+any set written in place ([0247](../decisions/0247-a-payloads-set-is-the-variants-parameter.md)). The specifications are
 [spec/products.md](../spec/products.md) and [spec/data.md](../spec/data.md).
 
 ---

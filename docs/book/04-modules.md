@@ -19,7 +19,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/area.oro
 Two targets appear: `tutorial`, from chapters 2 and 3, and `tutorial-native`, which is the same
 target with one more declaration; §4.10 is what that declaration does. A file named `no-…` is
 meant to be refused. `go run docs/book/check.go docs/book/04-modules.md` re-runs every block.
-Checked 2026-12-17.
+Checked 2026-12-20.
 
 ---
 

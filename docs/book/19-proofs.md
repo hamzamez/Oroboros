@@ -34,7 +34,7 @@ what it means for a function to obey a law, the theorem that says where every su
 must stop, and what all of this costs when the program runs, which is nothing.
 
 The examples are in [code/claims/](code/claims/), with chapter 18's. `go run docs/book/check.go
-docs/book/19-proofs.md` re-runs every block. Checked 2026-12-17.
+docs/book/19-proofs.md` re-runs every block. Checked 2026-12-20.
 
 ---
 

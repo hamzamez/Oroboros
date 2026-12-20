@@ -26,7 +26,7 @@ go run ./cmd/oro -j -target=tutorial docs/book/code/def/name.oro
 the opaque functions `f`, `g` (one argument) and `h` (two), the opaque values `x()`, `y()`, `z()`,
 and `shout`, which has an effect. A file named `no-…` is meant to be refused; one the reader
 itself refuses ends in `.oro.txt`. `go run docs/book/check.go docs/book/03-def.md` re-runs every
-block. Checked 2026-12-17.
+block. Checked 2026-12-20.
 
 ---
 

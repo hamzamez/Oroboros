@@ -1,0 +1,33 @@
+use grammar
+
+numbers = peg {
+    skip <- [ \t]*
+    rule list <- "[" (number ("," number)*)? "]"
+    token number <- [0-9]+
+}
+
+// the number whose digits are src's bytes from o up to p
+fn value(src ∈ Array(0..255), o ∈ Int, p ∈ Int) (0..10^10) {
+    loop j = o, n = 0 {
+        j >= p || j < 0 || j >= len(src) || n >= 10^9 -> n
+        else -> {
+            d = src[j] - 48
+            if d < 0 || d > 9 { n } else { again(j + 1, n * 10 + d) }
+        }
+    }
+}
+
+// the sum of a list's numbers, or -1 where the text is no list
+pub fn total(text ∈ String) (Int) {
+    src = utf8_encode(text)
+    if len(src) >= 1000 { 0 - 1 } else {
+        (ok, ne, ev) = grammar.parse(numbers, src)
+        loop k = 0, o = 0, sum = 0 {
+            ok == 0 -> 0 - 1
+            k >= ne || 2 * k + 1 >= len(ev) || sum > 10^12 -> sum
+            ev[2 * k] == 6 -> again(k + 1, ev[2 * k + 1], sum)
+            ev[2 * k] == 7 -> again(k + 1, o, sum + value(src, o, ev[2 * k + 1]))
+            else -> again(k + 1, o, sum)
+        }
+    }
+}

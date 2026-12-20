@@ -1,0 +1,10 @@
+use letters
+
+pub notation roman(w ∈ String) (Int) {
+    b = utf8_encode(w)
+    loop i = 0, total = 0 {
+        i >= len(b) -> total
+        i + 1 < len(b) && letters.worth(b[i]) < letters.worth(b[i + 1]) -> again(i + 1, total - letters.worth(b[i]))
+        else -> again(i + 1, total + letters.worth(b[i]))
+    }
+}

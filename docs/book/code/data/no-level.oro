@@ -1,0 +1,9 @@
+use io
+
+set Tank = 'level(0..100) ∪ 'unknown
+
+fn room(t ∈ Tank) (0..100) { case t { 'level(l) -> 100 - l; 'unknown -> 0 } }
+
+export fn main() {
+    io.print_int(room('level(250)))
+}

@@ -1,0 +1,10 @@
+use lists
+use io
+
+export fn main() {
+    io.print_int(lists.total("[3,14,15]"))
+    io.print_int(lists.total("[ 3, 14 , 15 ]"))
+    io.print_int(lists.total("[]"))
+    io.print_int(lists.total("[3, 14"))
+    io.print_int(lists.total("[3, fourteen]"))
+}

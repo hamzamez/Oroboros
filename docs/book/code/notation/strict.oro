@@ -1,0 +1,13 @@
+use letters
+use result
+
+pub notation roman(w ∈ String) {
+    b = utf8_encode(w)
+    loop i = 0, total = 0 {
+        i >= len(b) -> result.'ok(total)
+        b[i] == 32 -> again(i + 1, total)
+        letters.worth(b[i]) == 0 -> result.'err((i, "no Roman numeral has this letter"))
+        i + 1 < len(b) && letters.worth(b[i]) < letters.worth(b[i + 1]) -> again(i + 1, total - letters.worth(b[i]))
+        else -> again(i + 1, total + letters.worth(b[i]))
+    }
+}

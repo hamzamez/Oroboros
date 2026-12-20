@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE DOUBLES' RULES, OF THE PROGRAM THE COMPILER STAGES (step 5(e2), assessment-2026-12-06 §5 item 2): moved from

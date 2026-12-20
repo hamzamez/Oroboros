@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // codeOf is what gen writes of src for target.

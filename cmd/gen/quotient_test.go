@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // genGo is the Go file cmd/gen writes for src, in this process, so a planted fault reaches it.

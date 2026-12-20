@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // ONE OPERATION OF THE SAME VALUES IS ONE VALUE (onevalue.go; the book's finding 332): what a test says of t[j] is so of the t[j] its arm reads, in a loop too, and of any operation; and not past a store.

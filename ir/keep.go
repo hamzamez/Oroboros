@@ -3,8 +3,8 @@ package ir
 import (
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A PROGRAM'S DEFINITIONS KEPT AS FUNCTIONS (ADR 0113, ADR 0102's P8).

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
 // fontRoundTrip makes the font a LOGFONTA names and asks GDI for it back: the

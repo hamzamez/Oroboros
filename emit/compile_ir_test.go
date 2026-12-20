@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // goBuilds compiles printed Go functions as a package with Go's own compiler,

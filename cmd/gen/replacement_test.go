@@ -1,12 +1,12 @@
 package main
 
 import (
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A REPLACEMENT IS ITS IMAGE (ADR 0229; core/image.go): {e : x̄ ∈ S̄} is {y ∈ B : ∃ x̄ ∈ S̄ : y = e}, B the least set that holds the image: a range, a

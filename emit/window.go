@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A TABLE A HOST CALL ANSWERS MAY BE A WINDOW (ADR 0191 items 2–3, window-research.md

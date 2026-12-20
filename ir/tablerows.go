@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"sort"
 
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // WHAT A TABLE'S ROWS HOLD (docs/rows-research.md, plan item 7). A loop that writes row w of a table of stride s, its columns

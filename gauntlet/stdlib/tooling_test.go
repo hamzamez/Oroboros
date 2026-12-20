@@ -55,9 +55,9 @@ import (
 	"sync"
 	"time"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/gauntlet/stdlib/jdecl"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/gauntlet/stdlib/jdecl"
 	"testing"
 	"unicode/utf8"
 )

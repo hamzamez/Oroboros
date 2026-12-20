@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // inLifted is F̂(φ)(x), a separation inside a former as a claim of x (core/lift.go, ADR 0228): (#member "T" x "S₀" φ₀ …), T's atoms `#sepᵢ`

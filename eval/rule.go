@@ -1,6 +1,6 @@
 package eval
 
-import "oroboros/ir"
+import "github.com/hamzamez/Oroboros/ir"
 
 // A TABLE BY A RULE IS A VALUE (ADR 0253; data.md §1). `t = array { e(k) : k ∈ 0..n-1 }` is the graph {(k, e(k))}, and a name bound with
 // `=` never changes (ADR 0047), so what e reads of a cell or a buffer is what it held where t was bound. The graph is not made there: it

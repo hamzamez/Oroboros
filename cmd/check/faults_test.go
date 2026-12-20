@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A MERGE PLANTS WHAT IT AFFECTS (faults.go): a changed test file's faults, and each test file's that names a fault a changed code file declares, in each way

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // InPlace is one component of a threaded result that is an argument's own

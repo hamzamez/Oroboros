@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A CARRIED INVARIANT IS ASKED (heads.go). Two loops one in the other, decided, and decided again: the invariants hold, and the facts are the same as a search finds. Then the outer's

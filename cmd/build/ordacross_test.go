@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // AN ORDER ACROSS THE WORDS (ADR 0254, ir/words.go's orderAcross). u of the unsigned word against k of the signed one, which may be negative: no word

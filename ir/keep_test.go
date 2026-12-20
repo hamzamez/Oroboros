@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A WRITE IN A BRANCH'S ARM IS SEEN (p8-2026-11-15): what hosts store into a buffer is gathered over the region tree,

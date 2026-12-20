@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A HOST'S STRING IS A TABLE OF BYTES (ADR 0190 item 3, emit/hostlaw.go): B* ≅

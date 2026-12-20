@@ -2,15 +2,15 @@ package main
 
 import (
 	"fmt"
+	"github.com/hamzamez/Oroboros/planted"
 	"math/big"
 	"math/rand"
-	"oroboros/planted"
 	"os"
 	"strconv"
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A FIT IS OWED WHERE A VALUE IS READ (ir/demand.go, ADR 0239 item 3), run: terms of + − · whose intermediates pass every word and whose value is small, since what was added is taken away again in another order, at the ends of their

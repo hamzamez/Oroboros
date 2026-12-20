@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // WHAT IS PROVEN IS TRUE: every function is run on values of its sets, and every claim the prover proved is evaluated where the run

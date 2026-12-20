@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A LIST OF C STRINGS IS A PREFIX CODE'S CONCATENATION (ADR 0163):

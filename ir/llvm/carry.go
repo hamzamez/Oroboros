@@ -3,7 +3,7 @@ package llvm
 import (
 	"math/big"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE FULL ADDER (ADR 0108, llvm.md §3d).

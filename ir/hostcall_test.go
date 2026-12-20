@@ -1,8 +1,8 @@
 package ir
 
 import (
+	"github.com/hamzamez/Oroboros/planted"
 	"math/big"
-	"oroboros/planted"
 	"testing"
 )
 

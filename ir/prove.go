@@ -7,10 +7,10 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir/known"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir/known"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A CLAIM IS DECIDED ON THE IR (spec/eval.md §5, ADR 0204). Γ at a statement is what the function says on the way to it: each

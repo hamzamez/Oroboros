@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A QUOTIENT BY 2^k IS ITS SHIFT ONLY WHERE THE HOST'S COUNT IS k (ir/shift.go; shiftcount-2026-12-13): JavaScript reads a count modulo 32, and `m / 2^32` at m ∈ 0..2^31-1 was

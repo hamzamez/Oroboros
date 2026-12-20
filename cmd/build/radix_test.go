@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // PRINTING IS A TREE OF DIVISIONS (radix-research.md, ADR 0111): the numerals

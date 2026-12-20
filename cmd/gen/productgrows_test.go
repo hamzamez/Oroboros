@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A PRODUCT GROWS WITH ITS FACTOR (ir/content.go, grows; shrink-2026-12-20): for c ≥ 0, a ≤ b gives c·a ≤ c·b. With it, the quotient's own law at a term, t ≤ a / b exactly where t·b ≤ a, and a factor's bound by a guard. So a row of n

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 func TestLoadTargets(t *testing.T) {

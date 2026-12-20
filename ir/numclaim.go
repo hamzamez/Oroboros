@@ -3,7 +3,7 @@ package ir
 import (
 	"math/big"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A CLAIM OF NUMBERS IS A CLAIM OF THEIR NUMERATORS (ADR 0086): a comparison at the denominators' common multiple, and membership of a

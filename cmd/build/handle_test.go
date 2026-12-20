@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A HANDLE IS A HOST TYPE, AND A FAILED CALL'S HANDLE A NICHE (ADR 0146, P3).

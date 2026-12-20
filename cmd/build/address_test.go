@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 const addressHead = "use win/print\nuse windows/winnt\nuse windows/winbase\nuse windows/heapapi\nuse windows/fileapi\n" +

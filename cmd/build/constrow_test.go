@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/golang"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A CONSTANT IS THE LITERAL OF THE LEAST ROW THAT HOLDS IT AND ITS USES (ADR 0252). Each function compares, adds or joins a value of

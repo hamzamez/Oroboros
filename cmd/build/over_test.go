@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // overHist is the histogram of π's first eleven digits through host, with no

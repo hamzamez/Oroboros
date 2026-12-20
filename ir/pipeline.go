@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE PIPELINE EVERY DRIVER RUNS, from an entry point's residual to its decided

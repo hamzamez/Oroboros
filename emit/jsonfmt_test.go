@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // BOUNDED-BY-DEFAULT MUST NOT BE VACUOUS INSIDE A MULTI-RESULT CONTINUATION.

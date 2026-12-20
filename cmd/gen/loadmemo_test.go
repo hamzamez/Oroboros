@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // THE LOAD MEMO CHANGES NO EMISSION (emit/loadmemo.go): programs of the corpus compiled one after another in one process, each on a

@@ -937,7 +937,7 @@ func stepSet(list string) (map[string]bool, error) {
 }
 
 // repoRoot walks up from the working directory to the go.mod that declares
-// module oroboros.
+// module github.com/hamzamez/Oroboros.
 func repoRoot() (string, error) {
 	dir, err := os.Getwd()
 	if err != nil {
@@ -947,7 +947,7 @@ func repoRoot() (string, error) {
 		f, err := os.Open(filepath.Join(dir, "go.mod"))
 		if err == nil {
 			sc := bufio.NewScanner(f)
-			isRoot := sc.Scan() && strings.TrimSpace(sc.Text()) == "module oroboros"
+			isRoot := sc.Scan() && strings.TrimSpace(sc.Text()) == "module github.com/hamzamez/Oroboros"
 			f.Close()
 			if isRoot {
 				return dir, nil
@@ -955,7 +955,7 @@ func repoRoot() (string, error) {
 		}
 		parent := filepath.Dir(dir)
 		if parent == dir {
-			return "", fmt.Errorf("not inside the oroboros repository (no go.mod declaring module oroboros)")
+			return "", fmt.Errorf("not inside the oroboros repository (no go.mod declaring module github.com/hamzamez/Oroboros)")
 		}
 		dir = parent
 	}

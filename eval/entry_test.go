@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // AN ENTRY OF A HOST'S TABLE IS ONE VALUE OF ITS ELEMENT TYPE (claim.go, ADR 0046, 0190 item 4, ADR 0045): a tuple is several

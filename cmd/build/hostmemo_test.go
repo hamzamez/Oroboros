@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A HOST BUILD IS KEYED ON WHAT IT READS (hostmemo.go): every file of the work directory by its bytes, the command, each tool by

@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 func winTarget(t *testing.T) *emit.Target {

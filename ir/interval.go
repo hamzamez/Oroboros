@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE INTERVAL DOMAIN ON THE IR (research §5, irp3): one factor of the reduced

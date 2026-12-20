@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN EXISTENTIAL IS TRIED AT ITS GUARD'S ENDS (Bradley, Manna and Sipma 2006; specj-2026-12-12): the index set a quantifier over a

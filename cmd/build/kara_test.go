@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // KARATSUBA'S PRODUCT IS THE INTEGERS' (karatsuba-research.md): the products

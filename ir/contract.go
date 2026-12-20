@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A VALUE GIVEN AND KEPT IS COPIED (contraction; law-2026-12-14). A numeral of any size is a table here, and its storage has one owner at a time (release.go): a loop's variable or a choice's result takes it, and what is

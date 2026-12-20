@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/plan"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/plan"
 )
 
 // WHAT A STATING TARGET COMPUTES WITH IS STATED, NOT FOUND BY A NAME (ADR 0226): an operation's default form, a residue's operation,

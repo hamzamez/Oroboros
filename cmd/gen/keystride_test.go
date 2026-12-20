@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A REALIZATION AT ITS STATIC ARGUMENTS IS ITS INSTANCE THERE (ir.InstanceAt, keystride-2026-12-08): the map's probe on the

@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A PROGRAM'S DEFINITION IS A FRESH SYMBOL, WHATEVER ITS SPELLING (ADR 0161). Each

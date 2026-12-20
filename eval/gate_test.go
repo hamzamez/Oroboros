@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // WHAT IS PROVEN IS RUN (readers-2026-12-10). Each function whose claims are proven is run over ℤ, a host's call an oracle,

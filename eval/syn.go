@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // Exp is a tree of the language whose names are resolved and whose variables are places in their environment.

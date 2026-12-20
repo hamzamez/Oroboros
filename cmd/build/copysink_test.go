@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // wordMapSrc counts the words of a text in a map keyed by strings, on windows: each word's reads (its hash, its

@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE FACTS ARE RENUMBERED WITH THE VALUES (Canonicalize): the printer reads the decision's facts where a function keeps them

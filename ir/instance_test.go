@@ -3,8 +3,8 @@ package ir
 import (
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A NAME HAS AN INSTANCE WHERE IT IS SHOWN TO (ir/content.go, fixed): what a rule's element is at an index is its term there, and a name the prover knows nothing of was taken for one value at every index. Two false claims were of kinds no one had thought of (rules-2026-12-13); the next kind has no instance.

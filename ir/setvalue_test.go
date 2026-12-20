@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A STORE'S VALUE IS ITS BUFFER'S ELEMENT (verify.go, W5 by sort): `b[0] := 5` into a table of truth values was printed as

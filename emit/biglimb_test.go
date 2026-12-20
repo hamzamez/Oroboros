@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE FIXED-LIMB RUNG (emit/biglimb.go), ADR 0019's ladder, third step.

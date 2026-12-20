@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A CLAIM'S FORMULA (spec/eval.md §5, ADR 0145): logic over the values of the function, decided and never run. Its terms name a value

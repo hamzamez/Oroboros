@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
 // A TABLE FIELD IS COPIED WITH ITS STRUCT (ADR 0136 item 1): MENUITEMINFOA's

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A CALL PAST A CRASH IS THE CRASH (ADR 0090, k ∘ h = h; golibrsa-2026-12-13): an argument that never returns is what the call is, and nothing the call asks of it is owed. The choice

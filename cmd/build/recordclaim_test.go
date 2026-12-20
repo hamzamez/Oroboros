@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A CLAIM ON A RECORD IS A CLAIM ON EACH COMPONENT (book-2026-11-20, found

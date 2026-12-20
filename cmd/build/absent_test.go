@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/eval"
-	"oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir/golang"
 )
 
 // runFrag builds and runs src for target beside a fragment of its own, hx.

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A STRUCT THE HOST KEEPS (ADR 0191, core/keptstruct.go). FindTextA keeps &fr past the call: the cell is main's own block's,

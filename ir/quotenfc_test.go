@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE PRINTER IS A SECTION OF THE READER, read ∘ print = id, on every string: the reader takes NFC text alone, so a string

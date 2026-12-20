@@ -1,7 +1,7 @@
 package llvm_test
 
 import (
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 	"os"
 	"regexp"
 	"strconv"

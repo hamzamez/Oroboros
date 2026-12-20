@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN ARM OF UNKNOWN LENGTH DECIDES NOTHING. A conditional's length is its arms' where

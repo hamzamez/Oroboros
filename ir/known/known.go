@@ -4,7 +4,7 @@
 // THE FORMULA IS BELIEVED, ITS PLACE IS NOT ASKED FOR TWICE. Whether a statement says what a rule of the prover reads off it, no type says: that is run (ir/factrun_test.go).
 package known
 
-import "oroboros/presburger"
+import "github.com/hamzamez/Oroboros/presburger"
 
 // Place is a region of a function: its whole body, an arm, a loop's body, a table's rule.
 type Place struct {

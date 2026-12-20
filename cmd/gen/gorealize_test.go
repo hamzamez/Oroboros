@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // GO STATES ITS REALIZATIONS (ADR 0088; plan item 5, realize-research): every name of the language is read by

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // EVERY CLAIM IS DECIDED WHERE IT IS WRITTEN (ADR 0049; the book's findings

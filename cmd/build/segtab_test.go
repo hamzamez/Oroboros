@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // segWordsSrc cuts a text's words into a table, then counts the distinct words through a map keyed by them, and how

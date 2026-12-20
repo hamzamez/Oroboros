@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // units compiles a source by the compiler that ships, as `gen` does, and answers every export's printed text by its name.

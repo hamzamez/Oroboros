@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // refusedFor is whether a program is refused, and says why.

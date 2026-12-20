@@ -44,7 +44,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"oroboros/gauntlet/stdlib/jdecl"
+	"github.com/hamzamez/Oroboros/gauntlet/stdlib/jdecl"
 )
 
 // ---------------------------------------------------------------- the reasons

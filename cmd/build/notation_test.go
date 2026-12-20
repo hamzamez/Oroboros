@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A NOTATION'S VALUE IS COMPUTED WHILE COMPILING (ADR 0251): testdata/notation/main.oro's sum is folded by staging, and its

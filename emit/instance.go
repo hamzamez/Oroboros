@@ -24,7 +24,7 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // InstanceName is f#[T₁,…,Tₙ]. The `#` keeps a program from writing it, as it

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // RESOLUTION ON THE TREES IS RESOLUTION ON THE TERMS (frontend-research step 3): each definition of a program, its library

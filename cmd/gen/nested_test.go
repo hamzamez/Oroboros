@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A TABLE OF TABLES KEEPS ITS CELLS' RANGE, AND ITS ROWS THEIR LENGTH (ir/interval.go innermost, ir/prove.go lengthAt and innerRange;

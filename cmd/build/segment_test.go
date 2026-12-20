@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A C CALL AS C WRITES IT (ADR 0131, 0132): WriteFile(h, s, len(s), &put,

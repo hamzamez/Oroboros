@@ -2,7 +2,7 @@
 
 package ir
 
-import "oroboros/core"
+import "github.com/hamzamez/Oroboros/core"
 
 // 624 planted faults, registered so that a memo can key on the active ones.
 func init() {

@@ -1,14 +1,14 @@
 package main
 
 import (
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A PAIR LEAVES FOR THE INTEGERS WHERE IT CANNOT COMPUTE (ADR 0151). On

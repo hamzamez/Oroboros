@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // wordsTableSrc fills a table of Strings with a text's words, born full of "", and counts one word in it, its first

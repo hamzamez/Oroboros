@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // compile is a program's exports as the compiler that ships stages them (IR_A, modes undecided), read through the IR's

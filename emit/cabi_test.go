@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A C FUNCTION IS ITS PROTOTYPE (ADR 0094). `host expr call F` declares one

@@ -1,6 +1,6 @@
 package ir
 
-import "oroboros/core"
+import "github.com/hamzamez/Oroboros/core"
 
 // A LOOP'S INTEGERS LIVE IN OBJECTS THAT GO ROUND WITH IT (pidigits-2026-12-13). reuseBig writes a result into the object of one of its own operands, where that operand is a loop's variable and dies.
 // What a round computes on the way, the terms of `4 * q + r - t < d * t`, was a fresh object each, and the digits of π took 2.1 times as long as by hand, all of it storage.

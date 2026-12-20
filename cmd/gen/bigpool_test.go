@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A ROUND MAKES NO INTEGER (ir/bigpool.go, ADR 0238): what it computes on the way is written into objects that go round with the loop. That each is written only when nothing reads it is cmd/build's

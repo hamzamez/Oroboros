@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md, finding 241), so the rung holds both in one row. A definition whose result is

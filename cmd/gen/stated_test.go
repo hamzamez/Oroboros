@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // AN ENTRY POINT'S `Any` IS A STATED SET (ADR 0206 with ADR 0045; step 5's LOST, stepfive-2026-12-03). `x ∈ Any` claims the

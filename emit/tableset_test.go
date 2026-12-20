@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A TABLE'S SET IS A FORMULA (callbacks-buffer-research §2): t ∈ Array(lo..hi)

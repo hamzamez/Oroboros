@@ -6,7 +6,7 @@ import (
 	"sort"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE LEVELS NEVER MEET (rho-research §11, rowsonce-2026-12-03, move 5d): the double word's selection after the rung is its

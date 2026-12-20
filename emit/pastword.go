@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A HOST'S INTEGER IS HELD IN A WORD, OR SAYS WHAT ELSE (ADR 0190: a value reaches

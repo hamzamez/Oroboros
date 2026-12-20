@@ -3,8 +3,8 @@ package ir
 import (
 	"math/big"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE POWER (ADR 0185): xⁿ for x ∈ ℤ and n ∈ ℕ, the monoid homomorphism

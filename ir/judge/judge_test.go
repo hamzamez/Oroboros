@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/judge"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/judge"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 var host = judge.Host{MaxLen: 1<<31 - 1, Lo: big.NewInt(math.MinInt64), Hi: big.NewInt(math.MaxInt64), Wrap: 64, Call: func(string) judge.Call { return judge.Call{} }}

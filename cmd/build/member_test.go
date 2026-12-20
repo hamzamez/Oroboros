@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // MEMBERSHIP IS THE CHARACTERISTIC FUNCTION (ADR 0061): `e ∈ S` is χ_S(e), on four

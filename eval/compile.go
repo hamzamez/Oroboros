@@ -8,13 +8,13 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/golang"
-	"oroboros/ir/java"
-	"oroboros/ir/js"
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/ir/java"
+	"github.com/hamzamez/Oroboros/ir/js"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
 // Unit is an entry point compiled.

@@ -3,7 +3,7 @@ package emit
 import (
 	"math/big"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // closedInt is the one integer a CLOSED integer term denotes: a literal, or

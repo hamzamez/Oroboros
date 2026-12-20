@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A CALLBACK'S RESULT FLOWS INTO ITS CLAIM'S (ADR 0190 item 2): a λ at WalkDir answering only 'none answers the host's nil,

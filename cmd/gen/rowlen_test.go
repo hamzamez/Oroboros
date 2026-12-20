@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A ROW'S LENGTH IS ITS TABLE'S AT ITS INDEX (ir/prove.go, length; congruence, the book's finding 324): every read of a table value at one index is one

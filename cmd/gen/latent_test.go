@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A CALL OF A FUNCTION NOT YET KNOWN IS MADE (the book's finding 235), once, where it is written: a definition's parameter, what hands one on, a

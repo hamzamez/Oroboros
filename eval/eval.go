@@ -6,9 +6,9 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // ev evaluates one entry point.

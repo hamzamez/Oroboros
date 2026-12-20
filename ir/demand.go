@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"math/big"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A NUMBER IS HELD BY WHAT ITS READERS ASK (ADR 0257, demand-research).

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A LENGTH IS BOUNDED AT BOTH ENDS: by max-len_T, which is the word's bound

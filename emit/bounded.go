@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // UnboundedText is the refusal's text for a decision made elsewhere: the IR's

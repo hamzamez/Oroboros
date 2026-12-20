@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A HOST'S QUANTIFIED PROMISE IS ITS HOST'S SENTENCE (ADR 0145's L5). A host

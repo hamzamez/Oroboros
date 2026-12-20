@@ -1,13 +1,13 @@
 package main
 
 import (
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"strings"
 	"testing"
 	"time"
 
-	"oroboros/ir"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A FIT IS A CLAIM (ir/fit.go, ADR 0239): an operation no interval places in a word is asked of the prover, which knows how its terms are related. Every order of a sum whose value is proven small is a word's.

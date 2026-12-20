@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // WHAT KIND OF THING A VALUE IS. A set's claim is first of a kind (an integer, a text, a truth value, a table, a record), which the value

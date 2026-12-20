@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // ARBITRARY PRECISION, CHOSEN ON THE IR (ADR 0033 extended to the rung above

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"sort"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A TABLE OF NUMERALS OWNS WHAT IT HOLDS (ADR 0189 item 6, 0096; containment-research §2): every numeral in a table is that table's alone, or the one zero in read-only

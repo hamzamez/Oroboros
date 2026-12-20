@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE BOOK'S WRONG ANSWERS (docs/book/README.md, plan item 3): programs the

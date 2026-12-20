@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // AN EXPORT'S OWN CLAIM IS ITS HOST CALL'S (eval/entry.go; the book's finding 317, ADR 0232 items 2 and 4): under -checked a claim its body does not establish is run where it is stated, and an

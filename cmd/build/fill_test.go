@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A ZERO FILL READ IS KEPT, EVEN IN A REUSED REGION (fill-2026-11-09). Each

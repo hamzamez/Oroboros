@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A SUM OF ATOMS IS ITS USES (core/sumatoms.go): k results bound and then read

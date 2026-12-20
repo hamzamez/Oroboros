@@ -3,15 +3,15 @@ package main
 import (
 	"crypto/sha256"
 	"fmt"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 const sumSpec = "spec sum(t ∈ Array(Int), n ∈ Nat) (Int) { if n == 0 { 0 } else { sum(t, n - 1) + t[n - 1] } }\n"

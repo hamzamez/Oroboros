@@ -1,6 +1,6 @@
 package ir
 
-import "oroboros/emit"
+import "github.com/hamzamez/Oroboros/emit"
 
 // A TABLE'S LENGTH IS SAID WHERE THE READING IS CUT (carried-research step 6, lengths-2026-12-14). An integer's type is its range; a table's is its elements', and of its length the text said nothing, so a `len` of 55 was 55 for no reason there is in the text. A statement that makes a table says how long it is, and one from a choice or a loop is as
 // long as what each way gives. A loop's variable, an argument and a call's result are from where the reading is not: of those the text says the length's range, `(long (%v lo hi) …)` on the function, as it says an integer's there, and who reads the text asks it of what comes in (ir/judge). No printer reads it.

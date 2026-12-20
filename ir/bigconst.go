@@ -4,8 +4,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A CONSTANT IS A NULLARY OPERATION OF ℤ (ADR 0157). Its realization on a

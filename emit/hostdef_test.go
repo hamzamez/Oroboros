@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // targetDecls is every declaration in every target file: each (sig …) and

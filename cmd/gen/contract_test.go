@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A VALUE GIVEN TWICE HAS TWO OWNERS (ir/release.go, oneJoin; law-2026-12-14): `again(i + 1, b4, b3, b4, b1)` gives one storage to two variables at one place, which the pass and W11 both counted once. Each freed it,

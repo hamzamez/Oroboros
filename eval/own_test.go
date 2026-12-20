@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A LENT VALUE IS COPIED (ADR 0048: a host writes a cell through a reference to a fresh copy). A cell holds a value, and a

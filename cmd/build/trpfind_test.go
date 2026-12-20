@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // trpFind calls TinyRetroPad's find and replace on a hidden Rich Edit control.

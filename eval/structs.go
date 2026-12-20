@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A HOST'S STRUCT IS A RECORD LAID OUT (ADR 0128, llvm.md §6b): a reference to a region written with the record's leaves, each in its

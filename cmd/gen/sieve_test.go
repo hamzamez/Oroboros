@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 const leftSpec = "spec left(n ∈ Nat, k ∈ 1..) (Int) { if n < k { n } else { left(n - k, k) } }\n"

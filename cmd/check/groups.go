@@ -38,9 +38,9 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/hamzamez/Oroboros/planted"
 	"maps"
 	"math"
-	"oroboros/planted"
 	"os"
 	"os/exec"
 	"path"
@@ -60,10 +60,10 @@ var compilerPackages = []string{"./planted/", "./core/", "./emit/", "./ir/...", 
 
 // otherSteps are the tests of the step's packages another step runs: the eval step's gate, four targets' sweep each. A
 // package holding one is run by its test list, never whole, so the test runs once.
-var otherSteps = map[string]map[string]bool{"oroboros/eval": {"TestGate": true}}
+var otherSteps = map[string]map[string]bool{"github.com/hamzamez/Oroboros/eval": {"TestGate": true}}
 
 // stepPackages are the tested packages no `go test` pattern of the step names, each another step's: the tooling's surveys.
-var stepPackages = map[string]string{"oroboros/gauntlet/stdlib": "tooling"}
+var stepPackages = map[string]string{"github.com/hamzamez/Oroboros/gauntlet/stdlib": "tooling"}
 
 // testKey names a top-level test of a package.
 type testKey struct{ pkg, test string }
@@ -90,8 +90,8 @@ type group struct {
 // the set when its tests began reading the compiler that ships through cmd/gen,
 // a child process (gauntlet/results/viagen-2026-12-06.md).
 var tracedPackages = map[string]bool{
-	"oroboros/ir/llvm": true, "oroboros/ir/golang": true, "oroboros/ir/js": true,
-	"oroboros/ir/java": true, "oroboros/ir/plan": true, "oroboros/cmd/gen": true, "oroboros/cmd/oro": true,
+	"github.com/hamzamez/Oroboros/ir/llvm": true, "github.com/hamzamez/Oroboros/ir/golang": true, "github.com/hamzamez/Oroboros/ir/js": true,
+	"github.com/hamzamez/Oroboros/ir/java": true, "github.com/hamzamez/Oroboros/ir/plan": true, "github.com/hamzamez/Oroboros/cmd/gen": true, "github.com/hamzamez/Oroboros/cmd/oro": true,
 }
 
 // PlantCacheEverywhere lets the cache answer every group, those whose tests
@@ -122,7 +122,7 @@ func (g group) name() string {
 	if g.pkg == "" {
 		return fmt.Sprintf("%d packages", len(g.pkgs))
 	}
-	return fmt.Sprintf("%s (%d tests)", strings.TrimPrefix(g.pkg, "oroboros/"), len(g.tests))
+	return fmt.Sprintf("%s (%d tests)", strings.TrimPrefix(g.pkg, "github.com/hamzamez/Oroboros/"), len(g.tests))
 }
 
 // PlantGroupDropsATest leaves one planned test out of its group: the step must
@@ -386,7 +386,7 @@ func (c *checker) compilerStep() result {
 	var reused []string
 	for p := range listed {
 		if c.incremental && len(c.keys.files) > 0 && c.prior.Packages[p] != "" && c.reusesPackage(c.prior.Packages[p], p) {
-			reused = append(reused, strings.TrimPrefix(p, "oroboros/"))
+			reused = append(reused, strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/"))
 			delete(listed, p)
 		}
 	}
@@ -418,7 +418,7 @@ func (c *checker) compilerStep() result {
 		global := moduleMarked(c.root)
 		reused := 0
 		for p, ts := range listed {
-			corpus := corpusTests(filepath.Join(c.root, filepath.FromSlash(strings.TrimPrefix(p, "oroboros/"))), global)
+			corpus := corpusTests(filepath.Join(c.root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/"))), global)
 			var keep []string
 			for _, t := range ts {
 				k := c.keys.pkgFree(p)
@@ -546,7 +546,7 @@ func (c *checker) compilerStep() result {
 	for p, ts := range listed {
 		for _, t := range ts {
 			if !seen[testKey{p, t}] {
-				missing = append(missing, strings.TrimPrefix(p, "oroboros/")+"."+t)
+				missing = append(missing, strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/")+"."+t)
 			}
 		}
 	}
@@ -728,7 +728,7 @@ const heavyAt = 2.0
 
 // testFiles is each test of package p by the repository path of the file declaring it.
 func testFiles(root, p string) map[string]string {
-	dir := strings.TrimPrefix(p, "oroboros/")
+	dir := strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/")
 	out := map[string]string{}
 	files, _ := filepath.Glob(filepath.Join(root, filepath.FromSlash(dir), "*_test.go"))
 	decl := regexp.MustCompile(`(?m)^func (Test\w+)\(`)

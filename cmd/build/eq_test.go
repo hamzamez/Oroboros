@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/ir/js"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/js"
 )
 
 // eqProgram compares a value of every first-order sort with `==`: strings, a

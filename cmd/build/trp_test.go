@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A DEFINITION TAKES AN OPTION (ADR 0165): a sum at a definition's parameter

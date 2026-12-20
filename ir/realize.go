@@ -7,8 +7,8 @@ import (
 	"strings"
 	"sync"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE TARGET'S INTERPRETATION OF THE LANGUAGE, APPLIED (ADR 0089).

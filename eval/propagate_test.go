@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN INVARIANT'S TERMS BOUND EACH OTHER (the book's finding 300, ir/propagate.go): an exported quotient by repeated doubling, its

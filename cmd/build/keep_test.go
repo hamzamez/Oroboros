@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // fillSrc is a kept definition that lends its buffer: |fill| ≥ T, called once.

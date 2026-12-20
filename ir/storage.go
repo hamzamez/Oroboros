@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // STORAGE IS AN OPERATION OF THE IR (ADR 0092). On a target that realizes the

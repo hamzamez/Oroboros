@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A LOOP VARIABLE IN E IS THE DOUBLE WORD'S (ADR 0153). The residue map

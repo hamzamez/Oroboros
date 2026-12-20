@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/plan"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir/plan"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // readOrderProgram reads a buffer, stores over what it read, and uses the value after.

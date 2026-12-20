@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A CLAIM ACTS ON ITS SET'S COMPONENTS (core/setclaim.go): a variant's payload where its tag selects it, a tuple's components, a

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE LOOP RULES, CHECKED AGAINST EXECUTIONS. Each rule the interval domain

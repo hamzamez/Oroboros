@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE SOUNDNESS TABLE OF THE INTERVAL DOMAIN (spec §7): one row per abstract

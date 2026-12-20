@@ -3,8 +3,8 @@ package ir
 import (
 	"fmt"
 
-	"oroboros/ir/known"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/ir/known"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A TOTAL PREORDER IS READ THROUGH ITS RANK (ADR 0180, 0181; preorder-research §1–2, sorted-research §3.1). A comparator c whose

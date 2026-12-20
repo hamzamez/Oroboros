@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A SQUARE IS ONE OPERAND TWICE (ADR 0110; ADR 0148). The interval of x·x for

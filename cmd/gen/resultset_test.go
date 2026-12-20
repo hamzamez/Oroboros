@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/java"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/java"
 )
 
 // genOn is the file cmd/gen writes for src on target, in this process, so a planted fault reaches it.

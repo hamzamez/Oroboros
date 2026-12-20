@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A COUNTER SET BACK ENDS (ir/sct.go, changesSize; nested-2026-12-12): the size-change theorem is of any finite set of measures, and a variable

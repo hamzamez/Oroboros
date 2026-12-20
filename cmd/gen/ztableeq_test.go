@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AT AN ENTRY POINT, where the caller's tables are the host's integers of any size: compared entry by entry,

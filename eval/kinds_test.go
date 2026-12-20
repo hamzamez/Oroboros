@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A VALUE OF ANOTHER KIND IS REFUSED BY ITS KIND, WHERE IT IS MET, AT ITS CALL (ADR 0084 item 3, 0195). The evaluator let three

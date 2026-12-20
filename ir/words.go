@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE UNSIGNED WORD, CHOSEN ON THE IR (ADR 0033, ADR 0026 (10)).

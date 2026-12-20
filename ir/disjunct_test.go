@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // lowerSrc lowers a source's one export on a target, undecided, as the

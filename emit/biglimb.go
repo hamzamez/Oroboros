@@ -6,7 +6,7 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE FIXED-LIMB RUNG, SELECTED — ADR 0019's ladder, third step.

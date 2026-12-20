@@ -6,9 +6,9 @@ import (
 	"os"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // ALGORITHM M'S ROW AS TWO CARRY CHAINS (rowasm-research, hamza's Q1 in kernels-research §6, ADR 0249).

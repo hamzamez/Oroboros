@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // AN ARM'S BINDER IS ITS OWN (core/desugar.go's armApart): it shadows a name in scope, a

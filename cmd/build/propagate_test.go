@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN INVARIANT'S TERMS BOUND EACH OTHER (the book's finding 300, ir/propagate.go): binary search's invariant `0 <= lo && lo <= hi

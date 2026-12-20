@@ -1,6 +1,6 @@
 package ir
 
-import "oroboros/core"
+import "github.com/hamzamez/Oroboros/core"
 
 // A DIFFERENCE COMPARED WITH 0 IS ITS TERMS COMPARED, where nothing else reads it: ℤ is an ordered group, its order invariant
 // under translation, so x − y R 0 ⇔ x R y and 0 R x − y ⇔ y R x for R among < ≤ > ≥ = ≠, exactly (the reducer's

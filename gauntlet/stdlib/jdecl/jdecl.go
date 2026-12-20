@@ -11,7 +11,7 @@ package jdecl
 import (
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // langSets are the language's sets, spelled by the convention (ADR 0067 item 3).

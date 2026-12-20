@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A SPEC IS THE LOGIC'S (ADR 0200 item 1): a symbol with no body, which only a `where`, an `ensure` or an `assert` may name,

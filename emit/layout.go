@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A C TYPE'S LAYOUT (llvm.md §6b, ADR 0128 items 8–9; records-research §3.2).

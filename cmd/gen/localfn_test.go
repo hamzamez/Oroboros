@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A LOCAL NAMED λ IS ITS BINDING (ADR 0064): `fn f(x̄) { e }` in a block is

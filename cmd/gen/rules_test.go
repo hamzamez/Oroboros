@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // TWO ELEMENTS OF A RULE ARE TWO, AND A CHOICE IN IT IS KNOWN (ir/content.go, dependsOn and chosenAt; rules-2026-12-13): a table made by a rule is the rule at each index, its choices too. What is

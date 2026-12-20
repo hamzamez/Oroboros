@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE FIXED-LIMB RUNG, ON THE IR (ADR 0035).

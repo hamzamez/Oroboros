@@ -2,14 +2,14 @@ package main
 
 import (
 	"fmt"
+	"github.com/hamzamez/Oroboros/planted"
 	"math/rand"
-	"oroboros/planted"
 	"os"
 	"strconv"
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE LAW (carried-research §5, step 0): whether a program is accepted, and how its values are held, does not change under a change that keeps its meaning. Not under every one, since what two programs mean alike is

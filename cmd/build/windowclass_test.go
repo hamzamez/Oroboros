@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A WINDOW'S CLASS IS A KIND (ADR 0201, finding 216). A message's number from WM_USER up is its class's: 1078 asks a

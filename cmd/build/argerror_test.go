@@ -3,8 +3,8 @@ package main
 import (
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // AN ARGUMENT'S ERROR IS REPORTED AT ITS CALL (ADR 0195): f(a) owes a ∈ S at the call, so

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A CLAIMED CALL READS ONLY WHAT ITS ENSURE NAMES (eval/claim.go's before): the value a lent place held before the call is a

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A CALLBACK OVER A TABLE IS CALLED ON ITS ELEMENTS (ADR 0172, 0175): forEach's λ takes x ∈ elems(t), ∃ j : x = t(j), and the

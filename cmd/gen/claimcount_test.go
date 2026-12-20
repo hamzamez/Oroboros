@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A CLAIM LOST IS HEARD (ir/prove.go, claimsOwed; ADR 0239 item 4): a function is made with a number of claims, and the decision finds as many or stops. A false claim, lost on the way, was an accepted program.

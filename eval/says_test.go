@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A REFUSAL SAYS WHAT THE OLD COMPILER SAID, OR MORE (step 5(d)(iii), lenafter-2026-12-04): the book quotes each refusal, so the

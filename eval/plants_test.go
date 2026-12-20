@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // EVERY EVALUATOR FAULT IS REGISTERED (natmemo-2026-11-28): a memo keys on the active switches, so a switch no registry holds

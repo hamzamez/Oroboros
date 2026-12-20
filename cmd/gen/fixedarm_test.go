@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/ir/golang"
 )
 
 // A HOST'S `[n]E` IN AN ARM (golibnetip6-2026-12-13). Go slices no call's result, so a table of a fixed length is received in a variable and sliced; as the second half of `a && b`

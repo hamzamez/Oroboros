@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN UNSIGNED WORD IS RENDERED AS ONE (ADR 0095, 0234): render is ℤ's, and each target states its term or its host's at the unsigned word too, `decimal`'s later realization. Go

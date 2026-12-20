@@ -9,8 +9,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A LIBRARY INSTANCE IS A FUNCTION OF THE PROGRAM (ADR 0101, ir.md §2.5).

@@ -27,8 +27,8 @@ import (
 	"os"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 func main() {

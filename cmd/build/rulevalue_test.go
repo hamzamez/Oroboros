@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A TABLE BY A RULE IS A VALUE (ADR 0253, eval/rule.go): the graph of its rule in the state where it is bound, whatever is written after.

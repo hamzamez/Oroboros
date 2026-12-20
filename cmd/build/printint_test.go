@@ -1,7 +1,7 @@
 package main
 
 import (
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 	"os"
 	"path/filepath"
 	"strings"

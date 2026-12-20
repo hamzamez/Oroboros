@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A LOOP WHOSE VALUE IS DISCARDED STILL DECLARES ITS RESULT. `seq` is a β-redex

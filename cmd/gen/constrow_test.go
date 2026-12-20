@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A CONSTANT IS THE LITERAL OF THE LEAST ROW THAT HOLDS IT AND ITS USES (ADR 0252). `word` was refused on windows, W6: 2^63 as its

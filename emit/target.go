@@ -13,7 +13,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A target, declared as data rather than as Go source.

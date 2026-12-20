@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // SHOWTERM IS A RIGHT INVERSE OF READING ON D'S IMAGE: for every definition the

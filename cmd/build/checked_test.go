@@ -1,14 +1,14 @@
 package main
 
 import (
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // runChecked builds src with -checked for target and runs it, answering what

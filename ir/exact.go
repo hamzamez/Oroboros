@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // EVERY INTEGER IS THE INTEGER IT IS (sets-are-claims-research §3, the design

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A RANGE IS A STATIC SET (ADR 0213, Law S as erasure): erased wherever staging erases it, refused wherever it would reach

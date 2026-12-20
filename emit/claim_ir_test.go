@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A BINDER'S CLAIM IS AN OBLIGATION (ADR 0069 item 4): `b ∈ S = e` is proven of e

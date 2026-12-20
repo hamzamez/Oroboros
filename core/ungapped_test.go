@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A COMMENT LEAVES THE IMAGE (ungapped.go): an edit of a comment, at a line's end or on a line of its own, leaves a

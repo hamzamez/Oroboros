@@ -2,7 +2,7 @@
 
 package emit
 
-import "oroboros/core"
+import "github.com/hamzamez/Oroboros/core"
 
 // 99 planted faults, registered so that a memo can key on the active ones.
 func init() {

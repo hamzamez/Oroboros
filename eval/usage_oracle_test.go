@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // usageAgreement compares, for every parameter of every definition of every program that loads on Go, the spec's usage 𝒰 on

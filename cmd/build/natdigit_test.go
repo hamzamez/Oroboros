@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A NATURAL'S HIGH DIGIT IS ZERO (rhotrace-2026-12-02). A word entering the double word is its sign extension, (x >> 63, x),

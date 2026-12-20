@@ -1,16 +1,16 @@
 package main
 
 import (
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"os"
 	"strconv"
 	"strings"
 	"testing"
 	"time"
 
-	"oroboros/eval"
-	"oroboros/internal/randclaim"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/internal/randclaim"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // accepted is how many of the seeds' false claims are proven, the first few said, and how many were asked.

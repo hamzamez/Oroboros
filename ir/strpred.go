@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"oroboros/core"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A HOMOMORPHISM OF THE STRINGS IS FIXED BY ITS GENERATORS (ADR 0091, 0163): `nulfree` is the kernel of ν = h_{0}, and s ≠ "" is λ = h_Σ. Each

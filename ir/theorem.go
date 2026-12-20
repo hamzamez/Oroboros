@@ -3,7 +3,7 @@ package ir
 import (
 	"os"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A THEOREM IS PROVEN ONCE A MACHINE (instcache.go's rule, of a verdict): that a definition is proven whole is a function of the compiler, the target

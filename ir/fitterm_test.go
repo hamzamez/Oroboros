@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // fitHost is the stated meaning of the hosts' bignum operations the fits'

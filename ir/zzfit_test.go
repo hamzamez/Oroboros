@@ -5,7 +5,7 @@ import (
 	"os"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 func TestZZFit(t *testing.T) {

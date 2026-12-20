@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // print compiles a source by the compiler that ships, as `gen` does, and answers every export's printed Go in order; checked

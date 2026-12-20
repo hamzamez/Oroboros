@@ -1,7 +1,7 @@
 package emit
 
 import (
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A HOST DECLARATION IS A DEFINITION WITH A HOST BODY — docs/spec/abstract.md

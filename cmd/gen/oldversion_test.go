@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A BUFFER'S EARLIER VERSION KEPT PAST A STORE is refused in the program's words (ADR 0205, P3; specj-2026-12-12). A name bound to a

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A CASE OVER A RUN-TIME CHOICE OF VARIANTS IS DECIDED IN THE CHOICE'S ARMS (the book's finding 310): two laws of the

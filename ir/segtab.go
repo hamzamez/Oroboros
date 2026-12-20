@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A TABLE OF WORDS OF ONE TEXT IS THE TABLE OF THEIR SEGMENTS (strtab-2026-12-07's cure; ADR 0189, a table represented

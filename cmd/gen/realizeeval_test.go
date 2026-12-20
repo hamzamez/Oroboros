@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // THE REALIZATIONS BY THE EVALUATOR (step 5(e2), realgap-2026-12-06; the only way since step 4a deleted the reducer's): laws the

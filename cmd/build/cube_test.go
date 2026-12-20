@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A WORD'S CUBE IS PRINTED ON WINDOWS (K(ℕ*), ADR 0099): a = 2⁶³ − 1 − i, a·a·a past every word and the double word, held

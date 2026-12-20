@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/ir"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 const s64 = "-2^63..2^63-1"

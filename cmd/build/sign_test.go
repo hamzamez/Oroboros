@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A SIGNED SUM IS THE GROUP COMPLETION'S (ADR 0098): on windows, which has no

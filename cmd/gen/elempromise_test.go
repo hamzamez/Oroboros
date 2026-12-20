@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN ELEMENT HAS ITS CALL'S PROMISE (ir/content.go, madeBy and promisesAt; csvcut-2026-12-19). A table by a rule that calls a function with a loop was one of which

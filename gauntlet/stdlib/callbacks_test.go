@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // AN `ordered` CALLBACK IS ITS HOST'S SENTENCE (ADR 0143). `ordered` is a claim

@@ -1,7 +1,7 @@
 package ir
 
 import (
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"strings"
 	"testing"
 )

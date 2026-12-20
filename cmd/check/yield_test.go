@@ -2,7 +2,7 @@ package main
 
 import (
 	"bytes"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"os"
 	"os/exec"
 	"runtime"

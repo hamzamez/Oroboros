@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A DECLARATION'S CLAIM IS A FORMULA OF ITS SETS (ADR 0204, golibcipher-2026-12-09): each target declaration's `where` and

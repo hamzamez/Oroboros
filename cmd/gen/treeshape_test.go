@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE WINDOWS JSON TREE'S SCAN, THE OLD COMPILER'S LOOP AGAIN (treeshape-2026-12-03, assessment-2026-12-03 §5 item 3). The

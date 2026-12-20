@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A TEXT MADE IS RELEASED (stringbirths-2026-12-13): what makes one on windows, `++`, a numeral, a scalar's, ι's copy, is a table made and handed on as its String, and is the

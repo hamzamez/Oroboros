@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // compile takes a source through the evaluator for a target, and writes the host's file.

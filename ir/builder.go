@@ -6,8 +6,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // Builder makes a function of the IR statement by statement: the evaluator's code (spec/eval.md), where the old compiler's

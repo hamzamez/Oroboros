@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/internal/randloop"
-	"oroboros/ir"
-	"oroboros/ir/golang"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/internal/randloop"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // The random loops are internal/randloop's, shared with the run over a heap (ir/heaprun_test.go).

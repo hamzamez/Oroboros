@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A LENT BUFFER IS NOALIAS, AND ITS PREMISE IS REFUSED TWICE (φ's fourth kind;

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A MODE IS KEPT (spec/local.md §5): `inout` and `linear` are read at a call, so a

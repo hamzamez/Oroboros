@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A SEGMENT AT A C CALL IS THE CALL RESTRICTED (ADR 0132, 0084 item 6). b[lo:hi] is

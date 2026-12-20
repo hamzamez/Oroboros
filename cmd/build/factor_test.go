@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor-research.md, eval/factor.go): a definition called at two ranges is kept

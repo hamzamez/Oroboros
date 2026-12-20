@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A CLOSED LOOP IS RUN AFTER THE DECISION (ADR 0250): testdata/closedloop.oro's CRC-32 table is the program's constant data, the

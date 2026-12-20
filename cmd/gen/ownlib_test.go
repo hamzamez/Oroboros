@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A TARGET'S TERM IS OVER THE TARGET'S OWN MODULES (ADR 0161; emit/target.go's OwnLibs): `==` at a table is `eq.of_table` where the host's own equality is not its, a

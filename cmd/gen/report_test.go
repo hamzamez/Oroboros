@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE REPORT IS D_A ITSELF (ADR 0150's report, hamza: "report is enough"):

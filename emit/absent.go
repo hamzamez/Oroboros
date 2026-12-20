@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // AN OPTION AT A HOST'S BOUNDARY (ADR 0190 item 2). Option(E) = 1 + E is

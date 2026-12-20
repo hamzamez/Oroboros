@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A DEFINITION'S OWN CLAIM IS PROVEN ONCE, of its body at unknowns of its sets (spec/eval.md §5, Hoare's procedure rule): its calls then

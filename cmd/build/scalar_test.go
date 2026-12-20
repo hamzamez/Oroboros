@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/llvm"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // wideSrc holds 3·10⁹, a natural in [2³¹, 2³²): outside S₃₂, so in the word on

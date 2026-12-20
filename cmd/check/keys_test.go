@@ -285,7 +285,7 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 	}
 	k0 := keysWith("")
 	steps := []string{"emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "vet", "compiler", "eval"}
-	pkgs := []string{"oroboros/cmd/build", "oroboros/ir", "oroboros/emit", "oroboros/core", "oroboros/cmd/check"}
+	pkgs := []string{"github.com/hamzamez/Oroboros/cmd/build", "github.com/hamzamez/Oroboros/ir", "github.com/hamzamez/Oroboros/emit", "github.com/hamzamez/Oroboros/core", "github.com/hamzamez/Oroboros/cmd/check"}
 	moved := func(edited string) (out []string) {
 		k := keysWith(edited)
 		for _, s := range steps {
@@ -295,7 +295,7 @@ func TestAnEditedTestRerunsItsPackage(t *testing.T) {
 		}
 		for _, p := range pkgs {
 			if k.pkg(p) != k0.pkg(p) {
-				out = append(out, strings.TrimPrefix(p, "oroboros/"))
+				out = append(out, strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/"))
 			}
 		}
 		if k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
@@ -390,7 +390,7 @@ func TestACommentRerunsOnlyWhatReadsIt(t *testing.T) {
 		}, "salt")
 	}
 	steps := []string{"emission", "gauntlet", "ir", "assemble", "differential", "book", "tooling", "vet", "compiler"}
-	pkgs := []string{"oroboros/cmd/build", "oroboros/ir", "oroboros/emit", "oroboros/core", "oroboros/cmd/check"}
+	pkgs := []string{"github.com/hamzamez/Oroboros/cmd/build", "github.com/hamzamez/Oroboros/ir", "github.com/hamzamez/Oroboros/emit", "github.com/hamzamez/Oroboros/core", "github.com/hamzamez/Oroboros/cmd/check"}
 	moved := func(src string) string {
 		k0, k := keysWith(prog), keysWith(src)
 		var out []string
@@ -401,7 +401,7 @@ func TestACommentRerunsOnlyWhatReadsIt(t *testing.T) {
 		}
 		for _, p := range pkgs {
 			if k.pkg(p) != k0.pkg(p) {
-				out = append(out, strings.TrimPrefix(p, "oroboros/"))
+				out = append(out, strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/"))
 			}
 		}
 		if k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
@@ -619,11 +619,11 @@ func TestToolingReadsItsDependenciesAlone(t *testing.T) {
 	}
 	n := 0
 	for _, pkg := range strings.Fields(string(out)) {
-		if !strings.HasPrefix(pkg, "oroboros/") || strings.Contains(pkg, "[") || strings.HasSuffix(pkg, ".test") {
+		if !strings.HasPrefix(pkg, "github.com/hamzamez/Oroboros/") || strings.Contains(pkg, "[") || strings.HasSuffix(pkg, ".test") {
 			continue
 		}
 		n++
-		dir := strings.TrimPrefix(pkg, "oroboros/") + "/x.go"
+		dir := strings.TrimPrefix(pkg, "github.com/hamzamez/Oroboros/") + "/x.go"
 		if !toolingReads(dir) {
 			t.Errorf("the surveys link %s, which the tooling step's key does not read", pkg)
 		}

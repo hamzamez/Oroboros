@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A CALLBACK IS A FUNCTION OF OURS THE HOST CALLS (ADR 0133, llvm.md §6c). The

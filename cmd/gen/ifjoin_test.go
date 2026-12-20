@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN `if` WHOSE VALUE IS IN THE DOUBLE WORD IS A JOIN (docs/eshapes-research.md §1; cmd/build's TestAnIfInTheDoubleWordIsAJoin

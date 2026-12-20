@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A HOST THE TARGET HAS NOT (the book's finding 163): the browser's counter on Go is refused for what Go has not, and

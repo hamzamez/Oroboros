@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/llvm"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 const ztable = `use io

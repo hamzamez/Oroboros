@@ -1,12 +1,12 @@
 package llvm_test
 
 import (
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 	"regexp"
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 func loadTarget32(t *testing.T) *emit.Target {

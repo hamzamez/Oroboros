@@ -8,8 +8,8 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // FUNCTIONS BY SHAPE (rewrite-research §3.4, step 3). The evaluator marks a definition's body at each call, a block between two marks

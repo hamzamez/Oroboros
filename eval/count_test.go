@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 var countRE = regexp.MustCompile(`(\d+) of (\d+) integer operations bounded; (\d+) of (\d+) loop`)

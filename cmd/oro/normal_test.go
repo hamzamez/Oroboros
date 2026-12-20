@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A NORMAL FORM IS THE EVALUATOR'S RESIDUAL, READ BACK IN J (ADR 0212). Each case is a book source and a line of its normal form

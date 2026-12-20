@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A CORPUS PROGRAM RERUNS ONLY WHAT READS IT (keys.go's corpusReads, checktrim-2026-12-18): a program added to examples/hash/ moves

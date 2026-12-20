@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE READER (spec §2.1, §10). The file is raw s-expressions in the language's

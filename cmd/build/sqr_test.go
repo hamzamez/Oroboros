@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // THE SQUARE IS POLARIZATION'S (karatsuba-research.md §12): the squares of

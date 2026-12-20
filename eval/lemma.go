@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE LOGIC'S DEFINITIONS (ADR 0062 item 5, 0145 L3 and L4, 0230).

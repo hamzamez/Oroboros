@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE LANGUAGE OWNS INTEGER ARITHMETIC, on exactly `=`'s argument.

@@ -26,10 +26,10 @@ import (
 	"strconv"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/plan"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/plan"
 )
 
 // Func prints one IR_P function. Imports go to emit.JSImports, which the file

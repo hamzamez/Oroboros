@@ -7,8 +7,8 @@ import (
 	"os"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A CLOSED LOOP IS RUN AFTER THE DECISION (ADR 0250): a loop whose initial values and every value its body reads from outside are

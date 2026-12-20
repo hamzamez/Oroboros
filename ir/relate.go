@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // THE RELATIONS THE INTERVALS FORGET, decided by Presburger arithmetic.

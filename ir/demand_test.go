@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // NO READER CAN TELL (demand.go's theorem). Random programs, each as it is decided, run over ℤ three ways: as it is; with a random multiple of 2^d(x) added to every value x no one asks the whole of, as it is

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"oroboros/emit"
-	"oroboros/ir/js"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir/js"
 )
 
 // pageHost is a page's host for Node: a document of five elements, Node's own

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A `var` STANDS AROUND A JUMP (ADR 0205 item 4, the book's finding 314): a block that ends in `again` may bind state, its

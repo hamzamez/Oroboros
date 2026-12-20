@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // callsOn takes src's one export on windows through the compiler that ships (viagen_test.go), and returns the program

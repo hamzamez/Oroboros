@@ -1,7 +1,7 @@
 package main
 
 import (
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 	"testing"
 )
 

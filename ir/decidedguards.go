@@ -3,8 +3,8 @@ package ir
 import (
 	"math/big"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A WORD AGAINST A CONSTANT OUTSIDE THE WORDS IS DECIDED (guards-2026-12-13). The order of ℤ, restricted to S × {c} for a c past either end of S, is constant: s < c for every s

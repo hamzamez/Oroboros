@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/js"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/js"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // mapKeys counts words, the names every JavaScript object answers for among them, in the

@@ -4,7 +4,7 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A BOUND IS THE BINDER'S SET, WHATEVER ITS SPELLING (ADR 0062 item 2: bounds in

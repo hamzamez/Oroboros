@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // onNode compiles src for Node and answers what its first export gives at n = 3.

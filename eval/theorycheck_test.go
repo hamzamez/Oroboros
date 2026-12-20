@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // THE COMPILER'S LIBRARIES ARE THEORIES CHECKED ONCE, ON EVERY TARGET THEY SERVE (ADR 0035, 0099, 0101):

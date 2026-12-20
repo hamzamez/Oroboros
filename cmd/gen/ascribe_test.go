@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE RUNG'S ASCRIPTIONS ARE ITS INPUT'S FACTS (rhotrace, 2026-12-02). On a target whose U is a pair, the rung ascribes a loop's

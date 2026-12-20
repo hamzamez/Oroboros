@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A WIN32 DECLARATION WRITTEN BY HAND IS ITS PROTOTYPE (ADR 0094, 0126).

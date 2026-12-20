@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A MAP IS REALIZED AFTER THE DECISION (ADR 0120), and its len is the size of

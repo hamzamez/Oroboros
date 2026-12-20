@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/golang"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // GUARDS OVER THE INTEGERS (guards-2026-12-13): each a correct program one target refused, reduced from a random one (cmd/build's TestRandomGuards), with the fault that refuses it

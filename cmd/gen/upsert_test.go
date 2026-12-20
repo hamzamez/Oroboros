@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A READ AND THE INSERT AFTER IT ARE ONE PROBE (ir/maps.go): G4's loop on windows, `m[w] := (case m[w] { … }) + 1`, hashes

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // sameValue is the first place a and b differ, "" where none does: every field, exported or not, a nil and an empty slice or map

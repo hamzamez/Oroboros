@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/golang"
-	"oroboros/ir/plan"
+	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/ir/plan"
 )
 
 // THE GO PRINTER'S LAWS ARE ITS ALGEBRAS' (the book session's B11, assessment-2026-12-03 §5 item 2): a shift by zero is the

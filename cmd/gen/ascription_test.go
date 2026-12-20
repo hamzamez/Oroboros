@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN ASCRIPTION CHOOSES NOTHING (ADR 0150, rhotrace-2026-12-02). An inlined definition's declared result is an ascription,

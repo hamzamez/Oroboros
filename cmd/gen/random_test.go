@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/judge"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/judge"
 )
 
 // RANDOM PROGRAMS WITH AN ORACLE (loopcarry-2026-12-01 §4). A generator writes each construct as a pair, its text in J and its

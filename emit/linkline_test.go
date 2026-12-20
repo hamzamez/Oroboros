@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A module's imports, as ir/llvm prints them: kernel32's and user32's, a

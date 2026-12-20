@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // WITNESSES FOR FAULTS WHOSE TESTS WERE LOST (owedsweep-2026-12-10): each program is accepted, and refused under its fault.

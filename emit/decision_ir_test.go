@@ -1,12 +1,12 @@
 package emit_test
 
 import (
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // WHAT THE COMPILER PROVES OF A SHAPE, pinned on the IR's decision (decideOn,

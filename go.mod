@@ -1,4 +1,4 @@
-module oroboros
+module github.com/hamzamez/Oroboros
 
 go 1.26
 

@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE 32-BIT SCALAR (ADR 0127, ADR 0083 item 2, llvm.md §3d).

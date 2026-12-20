@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // AN UNREAD BINDING'S TYPING CLAIM IS CHECKED (ADR 0137): `s ∈ String = n; 0`

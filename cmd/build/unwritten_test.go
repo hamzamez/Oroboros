@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // runWith builds and runs a Go program beside a fragment of its own.

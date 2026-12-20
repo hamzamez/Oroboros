@@ -3,7 +3,7 @@ package core
 import (
 	"testing"
 
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // TREE USAGE ON THE SHAPES RELEVANCE TURNS ON (abstract.md §8.1). Each case is

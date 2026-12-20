@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE BOOK'S CHAPTERS 5 AND 6 (docs/book/README.md, findings 22–29; plan

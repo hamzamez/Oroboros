@@ -9,7 +9,7 @@ import (
 
 // covered says pkg is one of the compiler step's `go test` patterns, `./x/` the package x and `./x/...` x and below it.
 func covered(pkg string) bool {
-	dir := strings.TrimPrefix(pkg, "oroboros/")
+	dir := strings.TrimPrefix(pkg, "github.com/hamzamez/Oroboros/")
 	for _, pat := range compilerPackages {
 		p := strings.TrimSuffix(strings.TrimPrefix(pat, "./"), "/")
 		if sub, ok := strings.CutSuffix(p, "/..."); ok {
@@ -68,7 +68,7 @@ func TestEveryTestedPackageIsChecked(t *testing.T) {
 			t.Errorf("%s has tests no step runs: add it to compilerPackages or stepPackages (cmd/check/groups.go)", f[0])
 		}
 	}
-	if covered("oroboros/nowhere") || !covered("oroboros/ir/llvm") || !covered("oroboros/eval") {
+	if covered("github.com/hamzamez/Oroboros/nowhere") || !covered("github.com/hamzamez/Oroboros/ir/llvm") || !covered("github.com/hamzamez/Oroboros/eval") {
 		t.Error("covered does not read the patterns as go test does")
 	}
 }

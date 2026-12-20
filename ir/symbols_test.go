@@ -5,7 +5,7 @@ import (
 	"sort"
 	"testing"
 
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A FORMULA'S SYMBOLS ARE KEPT WITH IT (prove.go, symbols and named; image-2026-12-12): what is kept is what walking it gives, a bound variable left

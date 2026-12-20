@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A THEORY'S INSTANCE HAS NO HOST (step 5(e2)): an entry point's header is its host's interface, an `Array(Int)` from outside

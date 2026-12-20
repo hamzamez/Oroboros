@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // Δ AT A TABLE OF ℤ (ADR 0186, 0189; the book's findings 187 and 189). A host's equality of two tables is

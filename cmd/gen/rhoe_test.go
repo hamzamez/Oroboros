@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // rho-research §9's next measurement: the double word's selection predicted at the rung's input (doublesAfterTheRung, which the

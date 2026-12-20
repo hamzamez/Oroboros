@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A SLOT READ BACK HOLDS ALL ITS USES (ir/progfunc.go, slotLeaf): the text names it and says no set of it, and the reader took its first use's, so a count that begins at 0 was a slot of 0 alone. No printer reads it, so every program was printed the same; the reader of ranges found it (evidence-2026-12-14).

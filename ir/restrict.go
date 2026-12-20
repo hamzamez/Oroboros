@@ -1,6 +1,6 @@
 package ir
 
-import "oroboros/core"
+import "github.com/hamzamez/Oroboros/core"
 
 // BOUNDS-CHECK RE-SLICING AS A REWRITE BY LAW L13 (spec §9.4).
 //

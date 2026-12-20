@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A TRIMMED LENGTH NEEDS ITS LOOP'S OWN THRESHOLDS (loopthresh-2026-11-16).

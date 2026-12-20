@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/judge"
+	"github.com/hamzamez/Oroboros/ir/judge"
 )
 
 // A FLOW NO RUN TAKES IS NO DENIAL (ir/judge, tally): a range apart from what the text says is wrong only where the relations known there leave the flow a

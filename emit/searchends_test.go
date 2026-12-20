@@ -3,8 +3,8 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A BINARY SEARCH ENDS (ir/trip.go's midpoint and halfSum; midpoint-2026-12-19): the middle is below the end it replaces, however it is written. The refused are the searches everyone has written once, which stop moving

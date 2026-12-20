@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A COMPONENT IN A DEFINITION'S `ensure` (the book's finding 150). A definition with

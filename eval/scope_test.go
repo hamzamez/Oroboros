@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A TARGET MODULE'S OWN NAME THE ROOT GIVES AS ANOTHER SYMBOL IS REFUSED BARE (ADR 0218): a target's module and its

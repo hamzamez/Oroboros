@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
 // AN OUT-PARAMETER IS A CELL (ADR 0048, 0112): GetFileSizeEx(h, &size) is

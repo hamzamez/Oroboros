@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // doublePrefix is the module double.oro is read as.

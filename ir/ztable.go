@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A TABLE IS REPRESENTED POSITION BY POSITION (ADR 0189): ρ([0, n) → S) = [0, n) → ρ(S). The

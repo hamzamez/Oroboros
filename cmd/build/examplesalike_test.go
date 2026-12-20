@@ -8,8 +8,8 @@ import (
 	"sync"
 	"testing"
 
-	"oroboros/ir/llvm"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // AN EXAMPLE ANSWERS ALIKE ON EVERY TARGET THAT TAKES IT. The check compares each example's emitted text, and ran none of them: the

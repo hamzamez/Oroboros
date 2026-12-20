@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE NUMBERS OF N = ℚ AS SCALED WORDS (ADR 0086, 0188, numbers.md §5–§6.1).

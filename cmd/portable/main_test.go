@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // W(S) = ⋂ word_T IS ANTITONE IN S — the fact ADR 0026 rests on. Adding a

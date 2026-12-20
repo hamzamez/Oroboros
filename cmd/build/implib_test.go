@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A WINDOWS BUILD READS NOTHING INSTALLED BUT LLVM (ADR 0169): the import

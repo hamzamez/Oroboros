@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A SEPARATION INSIDE A FORMER IS ITS PREDICATE LIFTED (ADR 0228; core/lift.go, eval/lift.go): the base set is what is represented, and φ is

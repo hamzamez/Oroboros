@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A PROGRAM AS THE COMPILER THAT SHIPS MAKES IT, READ THROUGH THE IR'S TEXT (ADR 0038; assessment-2026-12-06 §5 item 2). ir's
@@ -53,7 +53,7 @@ func genBinary(t testing.TB) string {
 			return
 		}
 		genPath = filepath.Join(dir, "gen.exe")
-		cmd := exec.Command("go", "build", "-o", genPath, "oroboros/cmd/gen")
+		cmd := exec.Command("go", "build", "-o", genPath, "github.com/hamzamez/Oroboros/cmd/gen")
 		cmd.Dir = ".."
 		if out, err := cmd.CombinedOutput(); err != nil {
 			genErr = errors.New(string(out))

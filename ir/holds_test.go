@@ -2,14 +2,14 @@ package ir
 
 import (
 	"fmt"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"os"
 	"path/filepath"
 	"testing"
 	"time"
 
-	"oroboros/emit"
-	"oroboros/internal/randclaim"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/internal/randclaim"
 )
 
 // AN ASSUMPTION AFTER WHAT MAY NOT END says nothing of before (holds.go): the loop goes round for ever at a p past 999, so what is past it has a p below 1000, and what was made before it has not. After a loop that ends, p is below 1000 from where it is made.

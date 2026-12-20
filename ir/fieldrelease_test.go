@@ -3,8 +3,8 @@ package ir
 import (
 	"testing"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // menuSrc lends a struct with a table field to GetMenuItemInfoA and reads the

@@ -9,7 +9,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A RESULT IS OURS ONLY WHERE THE HOST MAPS EVERY INPUT INTO V (ADR 0030).

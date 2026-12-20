@@ -1,7 +1,7 @@
 package emit
 
 import (
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE CONNECTIVES AS D LEAVES THEM. J's `&&` and `||` are D's `if` (ADR 0017,

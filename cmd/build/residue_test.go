@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // THE SIGNED READING OF AN UNSIGNED WORD COMPILES (gauntlet/results/residue-2026-12-02.md). σ(u) = ((u + 2^63) mod 2^64) − 2^63,

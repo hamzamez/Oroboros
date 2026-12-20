@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A TABLE A LOOP CARRIES LEAVES THE WORD, AND SO DOES A ROW OF A TABLE OF TABLES (ir/ztable.go, classesOf; ADR 0189, the book's finding 320): Pascal's

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // growSrc fills two maps of capacity 2^20 far past the 16 slots a map starts with: 3,001 integer keys, and the distinct

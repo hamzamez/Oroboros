@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // The inputs are read from a table, so the reducer cannot fold `mod` on closed

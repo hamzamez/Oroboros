@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A STORAGE TERM THAT ITERATES IS A FUNCTION, DECIDED ONCE (storagecall-2026-12-07): a map's growth and the drop glue of its

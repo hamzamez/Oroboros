@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/golang"
 )
 
 // TYPES AS STATIC VALUES, step 1 (spec/typevalues.md, ADR 0063): a type is a

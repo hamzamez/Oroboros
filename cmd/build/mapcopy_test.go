@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // The four programs of ADR 0216: a map of integers copied and written, its source unchanged; a map carried through a loop,

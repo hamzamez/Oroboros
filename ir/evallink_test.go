@@ -8,10 +8,10 @@ import (
 	"os"
 	"path/filepath"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 func init() {

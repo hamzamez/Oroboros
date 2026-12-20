@@ -20,9 +20,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 func main() {

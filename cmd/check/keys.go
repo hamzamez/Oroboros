@@ -56,7 +56,7 @@ import (
 	"strings"
 	"time"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // pathClass is which part of the tree a path belongs to: "prose", "chapter"
@@ -180,7 +180,7 @@ var PlantTestsReadByAll bool
 // the targets, the library and the book's code, and read no other package's test, nor the
 // check, the surveys' tests, the baseline or the differential's runner.
 func packageReads(pkg, p string) bool {
-	dir := strings.TrimPrefix(pkg, "oroboros/")
+	dir := strings.TrimPrefix(pkg, "github.com/hamzamez/Oroboros/")
 	switch {
 	case PlantPackageReadsItself:
 		return strings.HasPrefix(p, dir+"/")
@@ -262,7 +262,7 @@ var PlantBookReadsTokens bool
 // readsProgramsAsText are the packages whose tests read an .oro file's text, comments
 // included: the check's (harness_test.go plants its fault in hello.oro's first comment).
 func readsProgramsAsText(pkg string) bool {
-	return strings.TrimPrefix(pkg, "oroboros/") == "cmd/check" || PlantEmitReadsBytes && strings.TrimPrefix(pkg, "oroboros/") == "emit"
+	return strings.TrimPrefix(pkg, "github.com/hamzamez/Oroboros/") == "cmd/check" || PlantEmitReadsBytes && strings.TrimPrefix(pkg, "github.com/hamzamez/Oroboros/") == "emit"
 }
 
 // PlantEmitReadsBytes keys emit's tests on a program's bytes, as the first form of this rule

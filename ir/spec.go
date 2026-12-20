@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A SPEC IS A SYMBOL WITH AN EQUATION (ADR 0145 L3, ADR 0230): f(x̄) = e, e a term over x̄ that may apply f again. In a claim f(ā) is one value for

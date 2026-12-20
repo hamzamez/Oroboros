@@ -3,8 +3,8 @@ package ir
 import (
 	"math/big"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // inTheWord says the integer c is an element of target tg's signed word.

@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A CONCRETE INTERPRETER OF THE IR: the tests' oracle for the analyses, and the compiler's run of a closed loop after the decision

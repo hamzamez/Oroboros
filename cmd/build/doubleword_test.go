@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/golang"
-	"oroboros/ir/java"
+	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/ir/java"
 )
 
 // THE DOUBLE WORD ON EVERY HOST (ADR 0103; the book's finding 118). The

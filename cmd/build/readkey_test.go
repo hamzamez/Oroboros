@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/js"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/js"
 )
 
 // A MAP IS READ AT ANY KEY (the book's finding 111, ADR 0234 item 8; ir/readkey.go): every key of a map is a word's, so at an integer no word holds the read is 'none, whatever its

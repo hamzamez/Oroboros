@@ -13,7 +13,7 @@ import (
 	"math/big"
 	"sort"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // Version is the format's version (spec §10.2). It changes only when the

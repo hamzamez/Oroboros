@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/ir/java"
-	"oroboros/ir/js"
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/java"
+	"github.com/hamzamez/Oroboros/ir/js"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
 // A CALLBACK DURING A CALL IS DECIDED UNDER ITS CLAIM (ADR 0143, ADR 0053

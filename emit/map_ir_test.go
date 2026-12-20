@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE DYNAMIC MAP PATH ON GO (maps.md §5.3, §8.1).

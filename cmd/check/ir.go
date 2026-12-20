@@ -7,13 +7,13 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/emit"
-	"oroboros/ir"
-	"oroboros/ir/golang"
-	"oroboros/ir/java"
-	"oroboros/ir/js"
-	"oroboros/ir/judge"
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/ir/java"
+	"github.com/hamzamez/Oroboros/ir/js"
+	"github.com/hamzamez/Oroboros/ir/judge"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
 // THE IR STEP (docs/spec/ir.md §11, ADR 0032).

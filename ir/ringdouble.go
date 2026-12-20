@@ -3,8 +3,8 @@ package ir
 import (
 	"math/big"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE DOUBLE WORD'S RING (ADR 0239 item 3, carried-research §5 step 7; ringdouble-2026-12-14). What SelectRing says of one word holds of two: r : ℤ → ℤ/2¹²⁸ is a homomorphism of rings, so whatever a term of +, −, · comes to on the way, its last operation's residue is its value's. And a residue of 2¹²⁸ is two digits of the unsigned word, x ≡ h·2⁶⁴ + l,

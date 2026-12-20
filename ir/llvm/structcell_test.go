@@ -3,7 +3,7 @@ package llvm
 import (
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A LEAF'S ALIGNMENT IS WHAT THE LAYOUT PROVES (llvm.md §6b): min(A, o & −o),

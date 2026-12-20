@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A CLAIM NOT PROVEN IS RUN, UNDER -checked, WHERE IT CAN BE (ADR 0145 L6, ADR 0232). A formula over a program's values whose every quantifier ranges over finitely many

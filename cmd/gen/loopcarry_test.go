@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A LOOP CARRIES A PRODUCT BY ITS COMPONENTS, a sum's tag and slots among them, and what its arms hand on is what the linearity

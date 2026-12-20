@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir/llvm"
 )
 
 // A FAMILY IS ONE DECLARATION PER MEMBER (ADR 0084's P5, ADR 0141):

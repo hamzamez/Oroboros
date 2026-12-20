@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // TRIP-BOUNDED PARAMETERS (docs/spec/ir.md §7). The interval of a counter a

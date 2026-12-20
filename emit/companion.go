@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // COMPANIONS, `include`, AND WHY AN EDGE IS DERIVED RATHER THAN DECLARED

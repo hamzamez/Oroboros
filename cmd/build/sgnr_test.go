@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A SIGNED QUOTIENT REACHING THE WORD'S END IS THE THEORY'S (found closing the expansion's declines, 2026-12-03): x / d of a

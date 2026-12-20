@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/plan"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/plan"
 )
 
 // WHAT THE RANDOM TERMS FOUND (randombits-2026-12-12), each as the smallest program that shows it, with the fault that brings it

@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // AN OPEN CLAIM IS RUN, UNDER -checked (ADR 0145 L6, ADR 0232; eval/runclaim.go): a claim the compiler does not prove, whose quantifiers range over finitely many integers, is computed

@@ -1,8 +1,8 @@
 package main
 
 import (
-	"oroboros/eval"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/planted"
 	"strings"
 	"testing"
 )

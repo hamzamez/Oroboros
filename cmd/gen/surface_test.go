@@ -1,15 +1,15 @@
 package main
 
 import (
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // THE SURFACE'S PROMISES (docs/book/README.md, plan item 4): what j.md says is

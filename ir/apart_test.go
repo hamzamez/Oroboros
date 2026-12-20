@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A NAME THE IR'S PASSES CALL BY IS HIDDEN FROM THE PROGRAM (ADR 0161). A pass that

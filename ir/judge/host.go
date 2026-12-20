@@ -4,8 +4,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // HostOf is what a target says of itself and of its operations, which the judge believes: its word, the longest table it holds, what each host operation gives and which of the language's it realizes.

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A POINT IS ITS CONSTANT AT AN EXPORT (the book's finding 120, ADR 0156):

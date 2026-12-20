@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN ENTRY POINT'S PARAMETER IN U PAST THE WORD IS A PAIR (pairsel-2026-11-21's

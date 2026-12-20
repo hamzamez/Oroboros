@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A STORE INTO A ROW IS REFUSED SAYING SO (eval/eval.go, component; the book's finding 318): a row of a table of tables is a value, and `g[1][2] := 5` wrote into its storage as a

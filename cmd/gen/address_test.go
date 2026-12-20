@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN ENTRY POINT'S PARAMETER IS NO ADDRESS BY ITS USE (finding 213): with no set in its header, or Any, the operation

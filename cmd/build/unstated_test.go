@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A HEADER THAT STATES NO RESULT FIXES NOTHING (unstated-2026-11-29): its result's

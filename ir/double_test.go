@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // doubleEntry takes src's one export through the compiler that ships on windows (viagen_test.go): the entry decided, its

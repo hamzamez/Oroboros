@@ -3,7 +3,7 @@ package emit
 import (
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // docs/spec/values.md. `values` is the NEGATIVE PRODUCT: reader sugar for

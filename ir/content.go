@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir/known"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir/known"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // WHAT A TABLE HOLDS. A read is a variable, and the axioms relate the reads there are: one index, one value (Ackermann); a store's

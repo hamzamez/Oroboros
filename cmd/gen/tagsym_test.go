@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // NO BINDER TAKES A TAG (core/tagsym.go, ADR 0059; specj-2026-12-12): a tag is a quoted symbol and a binder binds a name, so neither a

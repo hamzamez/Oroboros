@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A TABLE'S STORAGE IS ITS FINAL LAYOUT, across a kept function's boundary

@@ -1,7 +1,7 @@
 package main
 
 import (
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/planted"
 	"os"
 	"os/exec"
 	"path/filepath"

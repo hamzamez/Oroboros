@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A VARIANT'S CLAIM IS ITS PAYLOADS', each under its tag (eval/sumclaim.go, specj-2026-12-12): owed of an argument, a result and a

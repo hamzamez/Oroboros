@@ -90,7 +90,7 @@ import (
 	"unicode"
 	"unicode/utf16"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE GO STANDARD LIBRARY, PACKAGE BY PACKAGE (golib-2026-11-28): each package

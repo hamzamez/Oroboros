@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A CRASH BESIDE A STORE LEAVES THE BUFFER AS IT IS (ADR 0090, 0119): 0 is initial,

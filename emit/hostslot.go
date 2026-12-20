@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A STRUCT THE HOST KEEPS IS ITS LAYOUT IN STATIC MEMORY (core/keptstruct.go): a global of the struct's bytes, one of

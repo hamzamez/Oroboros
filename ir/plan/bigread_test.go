@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"oroboros/emit"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A BIGNUM READ IS NOT MOVED PAST A WRITE INTO IT. On Go a destination form

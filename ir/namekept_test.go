@@ -3,8 +3,8 @@ package ir
 import (
 	"testing"
 
-	"oroboros/planted"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // WHAT A PROVER KEEPS OF THE FORMULAS IT HAS SEEN HAS A BOUND (NamesKept; proofmem-2026-12-19): its tables are keyed by the formula, so each entry holds its formula live, and a

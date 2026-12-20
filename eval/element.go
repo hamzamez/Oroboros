@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A CLAIM THAT CALLS A FUNCTION IS PROVEN AT ITS ELEMENTS (ADR 0231). ∀ x ∈ S : φ(x) is φ at an element of S nothing more is known of, and where φ calls

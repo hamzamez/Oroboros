@@ -3,8 +3,8 @@ package emit_test
 import (
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A WIDTH THAT DOUBLES ENDS, AND A BOUND CLAMPED AT THE END IS A STEP (ir/trip.go's deltaFrom and orderedAt; sortends-2026-12-19): the two loops of a merge sort, by widths and by runs, were proven to end in no

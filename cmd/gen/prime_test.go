@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A CELL'S PRIME IS WHAT THE BODY LEAVES IN IT (the plan's item 5, a cell's x'; j.md §2.4, ADR 0066 item 7): a definition

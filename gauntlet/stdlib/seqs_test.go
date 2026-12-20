@@ -10,7 +10,7 @@ import (
 	"sync"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A SEQUENCE IS ITS APPLICATION (assessment-2026-11-28 §4, 1A). Go's iter.Seq[V] is

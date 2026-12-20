@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // WHAT A CELL IS LEFT HOLDING IS CLAIMED (ADR 0197; spec/local.md §5): `x ∈ S inout` lends a place whose every value is in S, the

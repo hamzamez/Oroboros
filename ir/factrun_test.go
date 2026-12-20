@@ -3,9 +3,9 @@ package ir
 import (
 	"errors"
 	"fmt"
+	"github.com/hamzamez/Oroboros/planted"
 	"math/big"
 	"math/rand"
-	"oroboros/planted"
 	"os"
 	"path/filepath"
 	"sort"
@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"oroboros/emit"
-	"oroboros/internal/randclaim"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/internal/randclaim"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // FACTS ARE RUN, NOT ONLY CLAIMS (carried-research §5, step 0). A proof of a claim takes formulas as known at the claim's point. Each is true at every run that comes there, or the proof is of nothing: five were

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A QUOTIENT OUTSIDE THE WORD IS REFUSED (plan item 8, quotient-2026-11-03).

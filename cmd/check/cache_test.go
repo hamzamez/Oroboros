@@ -62,7 +62,7 @@ func TestATracedPackageStartsNoReader(t *testing.T) {
 		t.Fatal(err)
 	}
 	for pkg := range tracedPackages {
-		dir := filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(pkg, "oroboros/")))
+		dir := filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(pkg, "github.com/hamzamez/Oroboros/")))
 		files, err := filepath.Glob(filepath.Join(dir, "*.go"))
 		if err != nil || len(files) == 0 {
 			t.Fatalf("%s: no Go files at %s", pkg, dir)
@@ -81,9 +81,9 @@ func TestATracedPackageStartsNoReader(t *testing.T) {
 			}
 		}
 	}
-	ir := group{pkg: "oroboros/ir/llvm", tests: []string{"TestX"}}
-	build := group{pkg: "oroboros/cmd/build", tests: []string{"TestY"}}
-	mixed := group{pkgs: []string{"oroboros/ir/plan", "oroboros/core"}}
+	ir := group{pkg: "github.com/hamzamez/Oroboros/ir/llvm", tests: []string{"TestX"}}
+	build := group{pkg: "github.com/hamzamez/Oroboros/cmd/build", tests: []string{"TestY"}}
+	mixed := group{pkgs: []string{"github.com/hamzamez/Oroboros/ir/plan", "github.com/hamzamez/Oroboros/core"}}
 	if !cached(ir, true) || cached(ir, false) || cached(build, true) || cached(mixed, true) {
 		t.Error("the cache answers a traced group in an incremental run and nothing else")
 	}

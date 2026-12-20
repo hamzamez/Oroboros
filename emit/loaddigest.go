@@ -10,7 +10,7 @@ import (
 	"sort"
 	"sync/atomic"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A TARGET AS LOADED, BY ITS VALUE (natmemo-2026-11-28). A computation that is a

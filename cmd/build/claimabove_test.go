@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 const fifty = "30414093201713378043612608166064768844377641568960512000000000000" // 50!

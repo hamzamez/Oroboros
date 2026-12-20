@@ -29,8 +29,8 @@ import (
 	"strings"
 	"sync"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 func main() {

@@ -6,7 +6,7 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A NOTATION'S APPLICATION IS RUN WHOLE (ADR 0251 item 3): the evaluator stages it in a region of its own, and the IR's

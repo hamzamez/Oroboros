@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/java"
+	"github.com/hamzamez/Oroboros/ir/java"
 )
 
 // THE JVM BY THE THEORY, ITS PRINTER'S LAWS GO'S (ir/java/laws.go, jvmlaws-2026-12-03). The double word on the JVM is the

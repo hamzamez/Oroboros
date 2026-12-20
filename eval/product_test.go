@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A PRODUCT OF UNKNOWNS IS A FUNCTION OF THEM (sorted-research §3.1): no linear procedure interprets i · i, but at equal arguments

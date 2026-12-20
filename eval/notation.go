@@ -6,8 +6,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A NOTATION'S VALUE IS COMPUTED WHILE COMPILING (ADR 0251 item 3): k(args) { w } is k(args, w), a closed term. Where staging

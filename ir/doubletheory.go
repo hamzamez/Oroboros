@@ -3,8 +3,8 @@ package ir
 import (
 	"fmt"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // THE DOUBLE WORD'S THEORY AS PROGRAM FUNCTIONS (iota-research §3.1): each operation of emit/double.oro an instance on the

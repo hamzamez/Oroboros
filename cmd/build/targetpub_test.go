@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // targetPubFrag is a fragment of module hx on Go: a host operation in its interface, a definition that is the target's

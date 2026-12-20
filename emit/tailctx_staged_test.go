@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A HOST CALL'S CONTINUATION IS A TAIL POSITION (ADR 0027), on the compiler that ships: `again` under a tuple binding over a

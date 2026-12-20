@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A STORE IS DEFINED ON ITS TABLE'S DOMAIN (the book's finding 70). set(f, i,

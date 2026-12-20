@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A LOOP WHOSE STATE STAYS STATIC IS RUN, ITS RUN ITS PROOF (ADR 0217): sum(array { 1, 2, 3 }) compiles to no loop and is

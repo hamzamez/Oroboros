@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/ir/java"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir/java"
 )
 
 // A FOLDED VALUE'S EFFECT IS KEPT: the JVM printer writes a closed value as its literal where it is read and skips its statement,

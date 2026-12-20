@@ -47,7 +47,7 @@ import (
 	"strconv"
 	"strings"
 
-	"oroboros/gauntlet/stdlib/jdecl"
+	"github.com/hamzamez/Oroboros/gauntlet/stdlib/jdecl"
 )
 
 // ------------------------------------------------------------------ the types

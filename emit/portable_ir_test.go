@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // Each program here is printed by the compiler that ships (compiledCode), its target with its library layers.

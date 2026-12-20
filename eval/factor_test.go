@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // factored compiles src for windows and says how many entries were staged again calling kept definitions, how many fell back,

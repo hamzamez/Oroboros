@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN ENTRY'S LENT BUFFER IS HANDED BACK IN ITS SET (ADR 0140, 0189 item 3; emitstaged-2026-12-06, found moving uniqueness_test's

@@ -6,7 +6,7 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // THE SORT RELATION a value's flow obeys (docs/spec/types.md), read by Target.Agrees: the IR's verifier asks it of every flow

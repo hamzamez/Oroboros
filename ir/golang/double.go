@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE DOUBLE WORD ON GO IS ITS THEORY (iota-research §3.1, eshapes-research §3): ir.ExpandDouble writes every value of E as two

@@ -31,7 +31,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 func nodes(t *core.Term) int {

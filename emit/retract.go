@@ -38,7 +38,7 @@ import (
 	"sort"
 	"strings"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // needsRetraction reports whether a declared result is a variant, an option, or

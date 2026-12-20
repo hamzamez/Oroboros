@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // NatEntry is K(ℕ*)'s definition fn on tgt as an entry point of its module, for the evaluator to stage (step 5(e2), as

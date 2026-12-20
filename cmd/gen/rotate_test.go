@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A ROTATION BY A VARIABLE IS THE PAIR'S THEORY AT THE RUN'S COUNT (ir/pairs.go, vshl and vshru in targets/theory/double.oro; the book's finding 323): the

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE SELECTION'S OTHER OPERATIONS ARE THE THEORY'S ON GO (docs/eshapes-research.md §3): a signed value of E shifted right and

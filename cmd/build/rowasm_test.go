@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"oroboros/ir/llvm"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // ALGORITHM M'S ROW IS TWO CARRY CHAINS (rowasm-research §4, ADR 0249): the kernel and the loop it stands for compute one function.

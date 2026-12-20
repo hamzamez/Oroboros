@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir/golang"
+	"github.com/hamzamez/Oroboros/ir/golang"
 )
 
 // A VALUE READ ONCE IS WRITTEN AT ITS READ (the plan's item 4, gauntlet/results/readonce-2026-12-03.md): Go's inliner counts

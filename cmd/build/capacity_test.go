@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
+	"github.com/hamzamez/Oroboros/core"
 )
 
 // A MAP'S CAPACITY IS A CLAIM ON ITS len (maps.md §6, hamza's B′). A map of

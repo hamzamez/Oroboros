@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/eval"
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // AN APPEND'S LENGTH IS ITS CLAIM (golibcipher-2026-12-09's census): a host expression handing a lent buffer back,

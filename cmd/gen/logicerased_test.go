@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // THE LOGIC IS ERASED (ADR 0049, ADR 0177 item 4): the library's bottom-up merge sort proven sorted once, its runs stated by run

@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"oroboros/core"
-	"oroboros/emit"
-	"oroboros/presburger"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/Oroboros/presburger"
 )
 
 // A TARGET'S INSTANCE STORED ONCE A MACHINE (instancecache-research.md; hamza, 2026-12-09: "I agree to the recommendations",

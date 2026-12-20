@@ -1,11 +1,11 @@
 package main
 
 import (
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/eval"
 	"testing"
 
-	"oroboros/ir"
-	"oroboros/planted"
+	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/Oroboros/planted"
 )
 
 // A POINT IS ITS CONSTANT (the book's finding 120, ADR 0156). An export

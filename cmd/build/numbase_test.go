@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A NUMERAL IN A BASE IS A VALUE (ADR 0188 item 3): Horner's scheme over the digits and one exact division. Its

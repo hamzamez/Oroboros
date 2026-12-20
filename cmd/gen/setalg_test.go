@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/core"
-	"oroboros/eval"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/eval"
 )
 
 // A UNION, AN INTERSECTION AND A DIFFERENCE OF RANGES at a header and at a binder (core/setalg.go): the normal form of a finite union of

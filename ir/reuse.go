@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"oroboros/core"
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // A DEAD TABLE'S STORAGE IS REUSED BY THE NEXT TABLE OF ITS SIZE (ADR 0096,

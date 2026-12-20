@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"oroboros/ir"
+	"github.com/hamzamez/Oroboros/ir"
 )
 
 // A COUNT IS AT MOST B − 1 WHEN READ (callbacks-buffer-research step 5,

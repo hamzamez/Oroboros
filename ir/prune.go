@@ -3,7 +3,7 @@ package ir
 import (
 	"strings"
 
-	"oroboros/emit"
+	"github.com/hamzamez/Oroboros/emit"
 )
 
 // Prune removes what nothing reads: a statement with no effect and no reader, a φ's component, a loop's variable that only itself

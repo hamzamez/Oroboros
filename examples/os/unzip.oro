@@ -1,0 +1,123 @@
+// unzip: AN ARCHIVE'S FILES, LISTED, TESTED OR WRITTEN OUT.
+//
+//   unzip -l ARCHIVE         each entry's size, time and name, then their count and the sum of their sizes
+//   unzip -t ARCHIVE         each entry read to its end, its checksum asked
+//   unzip ARCHIVE DIR        each entry written under DIR, made if there is none
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's archive/zip and os.Root (targets/go). An archive is a word of entries (n, c), a name and a content, and stands for the finite map
+// where a later entry of a name wins. Writing it out is the fold of that word into a directory, one entry's action after another, so the directory read back is the map.
+//
+// NOTHING IS WRITTEN OUTSIDE DIR, whatever the names: a name is data of the archive's maker, `../../x` or a path through a link as well as any. The fold's state is an
+// os.Root, whose operations are closed on the tree under it, so the property is the state's and not a test of each name that a program may forget.
+//
+// THE SUM OF THE SIZES IS AN INTEGER OF ANY SIZE. Each is what the archive says, up to 2^64 - 1, and no bound is known of their sum: in Go's uint64 it would go round.
+//
+// Status 0, or 1 where an entry failed, each said, the others still done, or 2 where nothing could be.
+use go
+use go/os as gos
+use go/os/File
+use go/os/Root
+use go/archive/zip
+use go/archive/zip/ReadCloser as Archive
+use go/archive/zip/File as Entry
+use go/io
+use go/io/ReadCloser as Content
+use go/path/filepath
+use go/strings
+use go/time/Time
+use go/bufio
+use go/bufio/Writer
+use go/fmt
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "unzip:", what, e)) }
+
+fn sizes(es) (Nat) { loop i = 0, s = 0 { i >= len(es) -> s; else -> again(i + 1, s + Entry.UncompressedSize64(es[i])) } }
+
+fn list(es) {
+    out = bufio.NewWriter(gos.Stdout())
+    loop i = 0 {
+        i >= len(es) -> ()
+        else -> {
+            e = es[i]
+            ignore(fmt.Fprintf(out, "%10d  %s  %s\n", Entry.UncompressedSize64(e), Time.Format(Entry.Modified(e), "2006-01-02 15:04"), Entry.Name(e)))
+            again(i + 1)
+        }
+    }
+    ignore(fmt.Fprintf(out, "%10s  %d entries\n", decimal(sizes(es)), len(es)))
+    case Writer.Flush(out) { result.'err(e) -> { say("the output:", e); 1 }; result.'ok(u) -> 0 }
+}
+
+// what is wrong with e's content written to w, or none
+fn copied(e, w) {
+    case Entry.Open(e) {
+        result.'err(x) -> 'some(x)
+        result.'ok(c) -> {
+            (n, r) = io.Copy(w, c)
+            ignore(Content.Close(c))
+            case r { result.'err(x) -> 'some(x); result.'ok(u) -> 'none }
+        }
+    }
+}
+
+// what went wrong writing e under root, or none: a name ending in a slash a directory, another a file, its directories made first
+fn put(root, e) {
+    name = Entry.Name(e)
+    dir = if strings.HasSuffix(name, "/") { name } else { filepath.Dir(name) }
+    case Root.MkdirAll(root, dir, 0x1ED) {
+        result.'err(x) -> 'some(x)
+        result.'ok(u) -> if strings.HasSuffix(name, "/") { 'none } else {
+            case Root.Create(root, name) {
+                result.'err(x) -> 'some(x)
+                result.'ok(f) -> {
+                    wrong = copied(e, f)
+                    case File.Close(f) {
+                        result.'err(x) -> 'some(x)
+                        result.'ok(u) -> case wrong {
+                            'some(x) -> 'some(x)
+                            'none -> case Root.Chtimes(root, name, Entry.Modified(e), Entry.Modified(e)) { result.'err(x) -> 'some(x); result.'ok(u) -> 'none }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// each entry's action in turn, what is wrong with one said and the others still done: the status
+fn each(es, act) {
+    loop i = 0, bad = 0 {
+        i >= len(es) -> bad
+        else -> case act(es[i]) {
+            'some(x) -> { say(go.text(Entry.Name(es[i])) ++ ":", x); again(i + 1, 1) }
+            'none -> again(i + 1, bad)
+        }
+    }
+}
+
+fn extract(es, dir) {
+    case gos.MkdirAll(dir, 0x1ED) {
+        result.'err(e) -> { say("the directory:", e); 2 }
+        result.'ok(u) -> case gos.OpenRoot(dir) {
+            result.'err(e) -> { say("the directory:", e); 2 }
+            result.'ok(root) -> { bad = each(es, fn(e) { put(root, e) }); ignore(Root.Close(root)); bad }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) != 3 { ignore(fmt.Fprintln(gos.Stderr(), "usage: unzip -l ARCHIVE | unzip -t ARCHIVE | unzip ARCHIVE DIR")); 2 } else {
+        listed = go.`==`(av[1], "-l")
+        tested = go.`==`(av[1], "-t")
+        case zip.OpenReader(if listed || tested { av[2] } else { av[1] }) {
+            result.'err(e) -> { say("the archive:", e); 2 }
+            result.'ok(a) -> {
+                es = alloc(Archive.File(a)) // a handle an entry: opening one is a call the archive's own table is not promised to outlive (ADR 0191)
+                s = if listed { list(es) } else if tested { each(es, fn(e) { copied(e, io.Discard()) }) } else { extract(es, av[2]) }
+                ignore(Archive.Close(a))
+                s
+            }
+        }
+    })
+}

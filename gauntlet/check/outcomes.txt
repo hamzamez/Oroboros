@@ -1350,6 +1350,19 @@
 == examples/os/tree.oro windows refused
    gen: examples/os/tree.oro: in main, line 76: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/os/unzip.oro go emitted b1ed2f09a061f5b9df34f48d545316a4494e894452e42d07414839d477402ce0
+   note: gen-main: 1 operation(s) past every word and the double word, held exactly: s + `go/archive/zip/File`.UncompressedSize64(...
+   note: gen-main: 1 operation(s) in arbitrary precision
+   note: gen-main: 4 of 4 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/os/unzip.oro browser refused
+   gen: examples/os/unzip.oro: in copied, line 53: `go/archive/zip/File`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/archive/zip/File` matched no file on the search path and this target provides no module go/archive/zip/File either, so every name from it is unbound. Check the path.
+== examples/os/unzip.oro java refused
+   gen: examples/os/unzip.oro: in copied, line 53: `go/archive/zip/File`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/archive/zip/File` matched no file on the search path and this target provides no module go/archive/zip/File either, so every name from it is unbound. Check the path.
+== examples/os/unzip.oro windows refused
+   gen: examples/os/unzip.oro: in copied, line 53: `go/archive/zip/File`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/archive/zip/File` matched no file on the search path and this target provides no module go/archive/zip/File either, so every name from it is unbound. Check the path.
 == examples/os/wc-nested.oro go emitted cb93334845842cff28b7c8dd2e28e9aa986d1fd995a3f10bb8392f2877d27ae7
    note: gen-main: 14 of 14 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/wc-nested.oro browser refused

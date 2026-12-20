@@ -11,6 +11,8 @@ variadic of places "agree to b, refuse it now"; on a λ over a lent cell "refuse
 and 3** ([unwritten](../../gauntlet/results/unwritten-2026-11-29.md), [window](../../gauntlet/results/window-2026-11-29.md)), but
 `GlobalLock`'s, `kept`'s triple at a C struct ([keptstruct](../../gauntlet/results/keptstruct-2026-11-30.md)), and **item 6 as corrected** ([words](../../gauntlet/results/words-2026-11-30.md)): `nonempty` is
 gone, `comma_ok`, `inout` and `linear` stay ("Why not").
+**Item 3 corrected 2026-12-20** ([unzip](../../gauntlet/results/unzip-2026-12-20.md)): a window read in an arm is asked from its making,
+a printer keeps its order, and a handle read out of one is a value, whose use ends it as its owner's does.
 
 ## Context
 

@@ -1654,8 +1654,18 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "math/big.oro", []string{"go/math/big", "go/math/big/Int", "go/math/big/Rat"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/ecdh.oro", []string{"go/crypto/ecdh", "go/crypto/ecdh/PrivateKey", "go/crypto/ecdh/PublicKey"}, nil, true, nil, []string{"go/crypto/ecdh/Curve"}, nil},
 	{"go", "targets/go", "crypto/ed25519.oro", []string{"go/crypto/ed25519", "go/crypto/ed25519/PrivateKey"}, nil, true, nil, nil, nil},
-	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader"}, nil, true, map[string]string{
-		"go/archive/zip/Reader.Comment": "a field read, the struct's projection; the survey generates its literal, not its projections",
+	{"go", "targets/go", "archive/zip.oro", []string{"go/archive/zip", "go/archive/zip/Writer", "go/archive/zip/Reader", "go/archive/zip/ReadCloser", "go/archive/zip/File"}, nil, true, map[string]string{
+		"go/archive/zip/Reader.Comment":          "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/Reader.File":             "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/ReadCloser.Comment":      "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/ReadCloser.File":         "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/File.Name":               "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/File.Comment":            "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/File.Method":             "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/File.Modified":           "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/File.CRC32":              "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/File.CompressedSize64":   "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/archive/zip/File.UncompressedSize64": "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
 	{"go", "targets/go", "uuid.oro", []string{"go/uuid", "go/uuid/UUID"}, nil, true, map[string]string{
 		"go/uuid.UUIDOf":     "Go's conversion uuid.UUID(b) of sixteen bytes, total where len(b) == 16; the survey generates no conversion",

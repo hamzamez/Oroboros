@@ -1,6 +1,6 @@
 # Which slow tests are redundant, 2026-12-20
 
-hamza asked for the dead and redundant tests. The dead ones went on 2026-12-18 ([checktrim](checktrim-2026-12-18.md)). This is the search for the redundant: **for each of the 73 tests of 20 s or more, is every fault it
+hamza asked for the dead and redundant tests. The dead ones went the day before ([nightly](nightly-2026-12-19.md)). This is the search for the redundant: **for each of the 73 tests of 20 s or more, is every fault it
 plants caught by a quicker test too?** Each of their 79 faults was switched on from outside, and the 1,045 tests under 5 s were run with it.
 
 **Nothing is deleted. The recommendation is to delete nothing**: what could go is 7% of a night run's testing and about 100 s of the day's, shared by a dozen processes.

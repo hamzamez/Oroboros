@@ -148,9 +148,9 @@ hits a wall that needs language work, stop, research it, design it.
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,664 of 6,666** integer operations proven inside their target's word, the two left a host map's count; **1,507 of 1,564** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,668 of 6,670** integer operations proven inside their target's word, the two left a host map's count; **1,510 of 1,567** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
-- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,120 of the 3,121 names of 89 Go packages
+- **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,130 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
 - **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).

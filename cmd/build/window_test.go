@@ -6,6 +6,8 @@ import (
 
 	"oroboros/emit"
 	"oroboros/ir"
+	"oroboros/ir/plan"
+	"oroboros/planted"
 )
 
 // A WINDOW ENDS (ADR 0191 items 2–3, W18, docs/window-research.md): a table a host
@@ -89,6 +91,12 @@ export fn main() {
         else -> ()
     }
 `
+	// read in an arm of each round, where it goes by the arm's name for it, and ended later in the round (unzip-2026-12-20)
+	rounds := first + `    fmt.Println(loop i = 0, s = 0 {
+        i >= len(v) -> s
+        else -> { x = v[i]; ignore(Buffer.Reset(b)); ignore(Buffer.WriteString(b, "SECON")); again(i + 1, (s * 10 + x) % 1000000) }
+    })
+`
 	escaped := `    b = bytes.NewBufferString("first")
     ignore(log.SetOutput(b))
     v = Buffer.Bytes(b)
@@ -101,7 +109,7 @@ export fn main() {
     ignore(File.Write(gos.Stdout(), m))
 `
 	for name, body := range map[string]string{"read after its end": late, "a part of it read after its end": kept,
-		"carried to the next time round": around, "an owner a package keeps": escaped, "an owner not known to be new": notNew,
+		"carried to the next time round": around, "read again the next time round": rounds, "an owner a package keeps": escaped, "an owner not known to be new": notNew,
 		"an owner's own writer": first + `    ignore(Buffer.Write(b, v))
 `,
 		"ended on one path": first + `    if len(v) > 2 { ignore(Buffer.Reset(b)) } else { () }
@@ -134,12 +142,102 @@ export fn main() {
 	for _, p := range []struct {
 		plant *bool
 		body  string
-	}{{&ir.PlantWindowNotShared, kept}, {&ir.PlantWindowBackEdge, around}, {&ir.PlantWindowOwnerKept, escaped}, {&ir.PlantWindowOwnerNew, notNew}} {
+	}{{&ir.PlantWindowNotShared, kept}, {&ir.PlantWindowBackEdge, around}, {&ir.PlantPiForgetsItsWindow, rounds}, {&ir.PlantWindowOwnerKept, escaped}, {&ir.PlantWindowOwnerNew, notNew}} {
 		*p.plant = true
 		_, err := buildOnly(t, prog(p.body), "go")
 		*p.plant = false
 		if err != nil {
 			t.Errorf("planted, the program should be accepted, so the rule's refusal is its own: %v", err)
+		}
+	}
+}
+
+// A HANDLE READ OUT OF A WINDOW IS A VALUE (ADR 0191, ir/window.go): the archive's table of entries is the host's, an entry is one wherever it is kept, and opening one is a call that
+// leads back to the archive. So the table is not read after it, and its copy is, which the rule before refused too: a handle was read as the table's memory. The fault forgets the way
+// back, and a read after the call is taken.
+func TestAHandleOfAWindowIsAValue(t *testing.T) {
+	prog := func(table, body string) string {
+		return `use go/archive/zip
+use go/archive/zip/Reader as Archive
+use go/archive/zip/File as Entry
+use go/archive/zip/Writer as zw
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+use result
+fn opens(e) { case Entry.Open(e) { result.'ok(c) -> { ignore(c); 1 }; result.'err(x) -> { ignore(x); 0 } } }
+export fn main() {
+    sink = bytes.NewBufferString("")
+    w = zip.NewWriter(sink)
+    ignore(zw.Create(w, "one"))
+    ignore(zw.Create(w, "two"))
+    ignore(zw.Close(w))
+    d = bytes.Clone(Buffer.Bytes(sink))
+    case zip.NewReader(bytes.NewReader(d), len(d)) {
+        result.'ok(a) -> { es = ` + table + "\n" + body + ` }
+        result.'err(x) -> fmt.Println(x)
+    }
+}
+`
+	}
+	const all = `fmt.Println(loop i = 0, n = 0 { i >= len(es) -> n; else -> again(i + 1, n + opens(es[i])) })`
+	const held = `if len(es) == 2 { e = es[1]; k = opens(e); fmt.Println(k, Entry.Name(e)) }`
+	const late = `if len(es) == 2 { k = opens(es[0]); fmt.Println(k, Entry.Name(es[1])) }`
+	for _, c := range []struct{ name, table, body, want string }{
+		{"each entry opened, of a copy", "alloc(Archive.File(a))", all, "2"},
+		{"an entry kept past the call", "Archive.File(a)", held, "1 two"},
+		{"a copy read after the call", "alloc(Archive.File(a))", late, "1 two"},
+	} {
+		if out, err := runOn(t, prog(c.table, c.body), "go"); err != nil || out != c.want {
+			t.Errorf("%s: %q, %v; want %q", c.name, out, err, c.want)
+		}
+	}
+	for _, body := range []string{all, late} {
+		if _, err := buildOnly(t, prog("Archive.File(a)", body), "go"); err == nil || !strings.Contains(err.Error(), "read after `go/archive/zip/File`.Open") {
+			t.Errorf("the archive's table read after an entry is opened: %v", err)
+		}
+	}
+	if planted.Due(t) {
+		ir.PlantHandleEndsNothing = true
+		_, err := buildOnly(t, prog("Archive.File(a)", late), "go")
+		ir.PlantHandleEndsNothing = false
+		if err != nil {
+			t.Errorf("with the way back forgotten, the late read is to be taken: %v", err)
+		}
+	}
+}
+
+// A WINDOW'S READ STAYS BEFORE ITS END (ir/plan, windows): W18 asks the order of the IR, and the Go printer wrote a read of one use where the use is, past the call that writes the
+// memory, a table's read being free to move. Each reads the first text and is printed after the second is written: a byte in an expression, and a host's
+// call that only looks. The fault moves the call.
+func TestAWindowsReadStaysBeforeItsEnd(t *testing.T) {
+	prog := func(body string) string {
+		return `use go/bytes
+use go/bytes/Buffer
+use go/fmt
+export fn main() {
+    b = bytes.NewBufferString("first")
+    v = Buffer.Bytes(b)
+` + body + "}\n"
+	}
+	const after = `ignore(Buffer.Reset(b)); ignore(Buffer.WriteString(b, "SECON"))`
+	for _, c := range []struct{ name, body, want string }{
+		{"a call that looks", `    s = bytes.Contains(v, utf8_encode("first")); ` + after + `; fmt.Println(s)
+`, "true"},
+		{"a byte in an expression", `    if len(v) > 2 { x = v[len(v) - 1]; ` + after + `; fmt.Println((x * 10 + 1) % 1000) }
+`, "161"},
+	} {
+		if out, err := runOn(t, prog(c.body), "go"); err != nil || out != c.want {
+			t.Errorf("%s: %q, %v; want %q", c.name, out, err, c.want)
+		}
+		if c.want != "true" || !planted.Due(t) {
+			continue // the byte is bound whatever the rule says
+		}
+		plan.PlantWindowReadMoves = true
+		out, err := runOn(t, prog(c.body), "go")
+		plan.PlantWindowReadMoves = false
+		if err != nil || out == c.want {
+			t.Errorf("%s, with the read moved: %q, %v; want the second text's", c.name, out, err)
 		}
 	}
 }

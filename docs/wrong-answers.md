@@ -163,3 +163,6 @@ integers' library were proven from.
 - **a literal past 2^63 its 64 bits read signed** in a value of two words, on windows, for an hour of 2026-12-19 and in no commit ([constrow](../gauntlet/results/constrow-2026-12-19.md)): every step of the check that runs a program passed, none running the examples; they are compared now.
 and what a message's lParam is the address of, with what a program sends, asked of the logic (ADR 0200,
 [lent](../gauntlet/results/lent-2026-12-01.md)).
+- **a window read again the next time round a loop, after its end** fixed ([unzip](../gauntlet/results/unzip-2026-12-20.md)): `x = v[i]; Buffer.Reset(b); …` over `v = Buffer.Bytes(b)` was accepted and read the next text, since W18 was built (2026-11-29): a π, the arm's name for the
+  table, was asked from its arm on. Found by a refusal expected of the next program and not given.
+- **a window's read printed after the call that writes it** fixed (the same): `s = bytes.Contains(v, …)`, the buffer written again, `s` printed was `false` for `true`, on Go and JavaScript, the check being of the IR's order and the printer moving a read of one use. Found by the number the last one printed.

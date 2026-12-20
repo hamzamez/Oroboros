@@ -75,7 +75,9 @@ the IR's values (π, joins and loop variables unite with what flows into them).
 A(v), what may share v's memory: v; every π, join result and loop variable a member flows into; the result of a call
 that is given a member and whose result has memory (`bytes.TrimSpace(v)`); a segment or a rule over a member; a build a
 member is stored into as an element. Not: an integer, a Boolean, a float, a string; a copy by a host whose result is
-claimed new.
+claimed new. **Corrected 2026-12-20** ([unzip](../gauntlet/results/unzip-2026-12-20.md)): nor a handle read out of v, which is a value,
+the same in a copy; but a call given it, or what is made of it, may write what v's owners reach. And a use of a π is a use of the value
+it names.
 
 **W18.** For every window v, every operation o after v's that may write what v's owners reach, and every member a ∈ A(v):
 a is not live after o, and is an argument of o only where o's parameter is claimed unwritten and o is not an owner's
@@ -166,5 +168,5 @@ is *is the object immutable*, and not *is the result new*.
 
 §3's graph is not built. What it was for is *which calls reach the owner*, and an owner the function has alone is reached
 by name only ([window](../gauntlet/results/window-2026-11-29.md)). Faults F5 and F6 are one, *handed to a parameter that is
-no receiver*. Step 4 and 5 were one check. The read claim is `x' == x`, and `x' ↦ _` is the second one a call given a window
+no receiver*. Step 4 and 5 were one check. A printer keeps the IR's order of a window's reads (`ir/plan`, 2026-12-20). The read claim is `x' == x`, and `x' ↦ _` is the second one a call given a window
 needs, that it keeps no part of it, which §1's table did not have.

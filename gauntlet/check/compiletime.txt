@@ -485,6 +485,10 @@ examples/os/tree.oro go 265
 examples/os/tree.oro browser 125
 examples/os/tree.oro java 46
 examples/os/tree.oro windows 109
+examples/os/unzip.oro go 500
+examples/os/unzip.oro browser 156
+examples/os/unzip.oro java 109
+examples/os/unzip.oro windows 265
 examples/os/wc-nested.oro go 953
 examples/os/wc-nested.oro browser 109
 examples/os/wc-nested.oro java 46

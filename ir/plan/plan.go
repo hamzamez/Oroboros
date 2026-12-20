@@ -1027,14 +1027,16 @@ var PlantReadAtItsConsumer bool
 // that reads it, and where that statement's own value is inlined, that value's site: a
 // read inside a sum moves where the sum moves. So a region is taken backward, the
 // consumer decided before what it consumes. What reads a buffer is an index into one,
-// a host's call observing one (ADR 0069), and an `if` with either in an arm.
+// a host's call observing one (ADR 0069), and an `if` with either in an arm. A WINDOW
+// INTO THE HOST'S MEMORY is read as a buffer is (windows below): a call may write it.
 func (p *Plan) Inlinable() map[ir.V]bool {
 	// reads says s, or a region of it, reads a buffer
 	var reads func(s *ir.Stmt) bool
 	out := map[ir.V]bool{}
+	win := p.windows()
 	isBuf := func(v ir.V) bool {
 		t := p.F.Types[p.Res(v)]
-		return len(t) >= 7 && t[:7] == "buffer "
+		return len(t) >= 7 && t[:7] == "buffer " || win[v] || win[p.Res(v)]
 	}
 	isMap := func(v ir.V) bool { return strings.HasPrefix(p.F.Types[p.Res(v)], "map ") }
 	var readsRegion func(r *ir.Region) bool
@@ -1140,8 +1142,8 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 			case s.Op.IsCmp(), s.Op.IsArith() && s.Mode != ir.MTrap, s.Op == ir.OLen:
 				ok = true
 			case s.Op == ir.OIndex:
-				// A table's read moves freely; a BUFFER's only where no effect
-				// lies between the read and its use, so no store can intervene.
+				// A table's read moves freely; a BUFFER's or a window's only where no
+				// effect lies between the read and its use, so no store can intervene.
 				ok = !isBuf(s.Args[0]) || quiet(i, at)
 			case s.Op == ir.OCall:
 				q := p.Tg.Prims.At(s.Name)
@@ -1174,6 +1176,87 @@ func (p *Plan) Inlinable() map[ir.V]bool {
 			}
 		}
 	})
+	return out
+}
+
+// PlantWindowReadMoves moves a read of a host's window as a table's of the program, past the call that writes it
+// (TestAWindowsReadStaysBeforeItsEnd).
+var PlantWindowReadMoves bool
+
+// windows are the values that may be a part of the host's memory (ADR 0191 item 2): what a call that is not pure answers where its
+// declaration does not claim it new, and what a value flows to from there. W18 (ir/window.go) has asked that each read of one come
+// before the call that ends it, of the IR's order, so a printer keeps that order.
+func (p *Plan) windows() map[ir.V]bool {
+	out := map[ir.V]bool{}
+	if PlantWindowReadMoves {
+		return out
+	}
+	to := map[ir.V][]ir.V{}
+	var todo []ir.V
+	mark := func(v ir.V) {
+		if !out[v] {
+			out[v] = true
+			todo = append(todo, v)
+		}
+	}
+	edge := func(a, b ir.V) {
+		if int(b) < len(p.F.Types) && p.Tg.HasMemory(p.F.Types[b]) {
+			to[a] = append(to[a], b)
+		}
+	}
+	edges := func(as, bs []ir.V) {
+		for i, a := range as {
+			if i < len(bs) {
+				edge(a, bs[i])
+			}
+		}
+	}
+	p.F.Walk(func(r *ir.Region) {
+		for _, pi := range r.Pis {
+			edge(pi.Of, pi.V)
+		}
+		for i := range r.Stmts {
+			s := &r.Stmts[i]
+			if s.Op == ir.OCall {
+				if q, ok := p.Tg.Prims.Get(s.Name); ok {
+					for j, v := range s.Res {
+						if p.Tg.Window(q, j) {
+							mark(v)
+						}
+					}
+				}
+			}
+			switch {
+			case s.Op == ir.OLoop && len(s.Sub) == 1:
+				edges(s.Args, s.Sub[0].Params)
+				for _, as := range Exits(s.Sub[0], ir.TContinue) {
+					edges(as, s.Sub[0].Params)
+				}
+				for _, as := range Exits(s.Sub[0], ir.TBreak) {
+					edges(as, s.Res)
+				}
+			case s.Op == ir.OIf:
+				for _, sub := range s.Sub {
+					for _, as := range Exits(sub, ir.TYield) {
+						edges(as, s.Res)
+					}
+				}
+			default:
+				for _, a := range s.Args {
+					for _, v := range s.Res {
+						edge(a, v)
+					}
+				}
+			}
+		}
+	})
+	for len(todo) > 0 {
+		v := todo[0]
+		todo = todo[1:]
+		for _, b := range to[v] {
+			mark(b)
+		}
+	}
 	return out
 }
 

@@ -11069,3 +11069,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/lines/grep.oro go`
 - new source — `examples/lines/grep.oro java`
 - new source — `examples/lines/grep.oro windows`
+
+## 2026-12-20 — on 728aab90, with uncommitted changes
+
+**Reason:** unzip, a new program of the corpus: built on go, refused on the browser, java and windows, which have no archive/zip; its 4 operations and 3 loops proven; no other program's text changed
+
+1216 runs: 861 emitted, 355 refused; 6668 of 6670 integer operations bounded, 1510 of 1567 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- new source — `examples/os/unzip.oro browser`
+- new source — `examples/os/unzip.oro go`
+- new source — `examples/os/unzip.oro java`
+- new source — `examples/os/unzip.oro windows`

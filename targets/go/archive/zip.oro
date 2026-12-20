@@ -7,14 +7,32 @@
 // of a name never written fails. The CRC makes the decoding checked: content changed in the archive's bytes does not read
 // back as it was (a checksum error, or the decompressor's). The comment is a string carried alongside.
 //
-// WHAT IS NOT DECLARED: the FileHeader and its fields, File and the Reader's File table, the registered compressors, OpenReader
-// (a file by path), AddFS, CreateRaw and Copy, until a program needs them.
+// A READER'S FILE is the archive as it is, the WORD of its entries in the directory's order, names repeated kept, of which the map above
+// is the image. An entry is a File, its header's fields read as they are: a SIZE is what the archive says, 0..2^64-1, and not what its
+// content has, so a reader that must be safe bounds what it copies and not what it was told; METHOD and CRC32 are 16 and 32 bits. Open
+// is the decoder on one entry, whose last Read fails with ErrChecksum where the content is not its CRC32's. A name ending in `/` is a
+// directory, whose content is empty. NAMES ARE NOT CHECKED: one may be `../x` or absolute (GODEBUG's zipinsecurepath=0 has the reader
+// answer ErrInsecurePath beside the archive, read here as a failure), so what writes them out confines them (os.Root).
+//
+// AN ENTRY IS NOT WRITTEN once the archive is read: its fields are pure, and Open makes a decoder of its own, over a section of the
+// archive's file, and writes nothing of the entry or of the table the entry is in (reader.go, File.Open). The language has no claim of
+// a handle given that it is left alone, so Open ends the table File answers, and a program that opens entries copies the table first,
+// a handle an entry.
+//
+// WHAT IS NOT DECLARED: the header's other fields, FileInfoHeader and CreateHeader, the registered compressors, AddFS, CreateRaw and
+// Copy, until a program needs them.
 module go/archive/zip {
     use result
     pub set Writer = host "*zip.Writer"
     pub set Reader = host "*zip.Reader"
+    pub set ReadCloser = host "*zip.ReadCloser"
+    pub set File = host "*zip.File"
+    pub fn OpenReader(name ∈ bytestring) (r ∈ result.Result(ReadCloser, error)) ensure r ↦ _ { host expr "zip.OpenReader(${name})" import "archive/zip" }
+    pub fn ErrChecksum() (error) pure { host expr "zip.ErrChecksum" import "archive/zip" }
+    pub fn ErrFormat() (error) pure { host expr "zip.ErrFormat" import "archive/zip" }
+    pub fn ErrAlgorithm() (error) pure { host expr "zip.ErrAlgorithm" import "archive/zip" }
     pub fn NewWriter(w ∈ `go/io`.Writer) (Writer) { host expr "zip.NewWriter(${w})" import "archive/zip" }
-    pub fn NewReader(r ∈ `go/io`.ReaderAt, size ∈ Word) (result.Result(Reader, error)) where size >= 0 { host expr "zip.NewReader(${r}, int64(${size}))" import "archive/zip" }
+    pub fn NewReader(r ∈ `go/io`.ReaderAt, size ∈ Word) (a ∈ result.Result(Reader, error)) where size >= 0 ensure a ↦ _ { host expr "zip.NewReader(${r}, int64(${size}))" import "archive/zip" }
     module Writer {
         use result
         pub fn Create(self ∈ Writer, name ∈ bytestring) (result.Result(`go/io`.Writer, error)) { host expr "${self}.Create(${name})" import "archive/zip" }
@@ -27,5 +45,27 @@ module go/archive/zip {
         pub fn Open(self ∈ Reader, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "archive/zip" }
         // the field: the archive's comment
         pub fn Comment(self ∈ Reader) (bytestring) { host expr "${self}.Comment" import "archive/zip" }
+        // the field: the entries, the archive's own table
+        pub fn File(self ∈ Reader) (Array(`go/archive/zip`.File)) { host expr "${self}.File" import "archive/zip" }
+    }
+    module ReadCloser {
+        use result
+        pub fn Comment(self ∈ ReadCloser) (bytestring) { host expr "${self}.Comment" import "archive/zip" }
+        pub fn File(self ∈ ReadCloser) (Array(`go/archive/zip`.File)) { host expr "${self}.File" import "archive/zip" }
+        pub fn Open(self ∈ ReadCloser, name ∈ bytestring) (result.Result(`go/io/fs`.File, error)) { host expr "${self}.Open(${name})" import "archive/zip" }
+        pub fn Close(self ∈ ReadCloser) (result.Result((), error)) { host expr "${self}.Close()" import "archive/zip" }
+    }
+    module File {
+        use result
+        pub fn Open(self ∈ File) (r ∈ result.Result(`go/io`.ReadCloser, error)) ensure r ↦ _ { host expr "${self}.Open()" import "archive/zip" }
+        pub fn Mode(self ∈ File) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode()" import "archive/zip" }
+        // the header's fields
+        pub fn Name(self ∈ File) (bytestring) pure { host expr "${self}.Name" import "archive/zip" }
+        pub fn Comment(self ∈ File) (bytestring) pure { host expr "${self}.Comment" import "archive/zip" }
+        pub fn Method(self ∈ File) (0..2^16-1) pure { host expr "int(${self}.Method)" import "archive/zip" }
+        pub fn Modified(self ∈ File) (`go/time`.Time) pure { host expr "${self}.Modified" import "archive/zip" }
+        pub fn CRC32(self ∈ File) (0..2^32-1) pure { host expr "int(${self}.CRC32)" import "archive/zip" }
+        pub fn CompressedSize64(self ∈ File) (0..2^64-1) pure { host expr "${self}.CompressedSize64" import "archive/zip" }
+        pub fn UncompressedSize64(self ∈ File) (0..2^64-1) pure { host expr "${self}.UncompressedSize64" import "archive/zip" }
     }
 }

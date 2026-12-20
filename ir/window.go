@@ -32,15 +32,29 @@ import (
 // What may share the memory is closed under the edges a value flows along, and
 // each member is asked where it is defined: no ending call may lie between its
 // definition and a use of it.
+//
+// A HANDLE READ OUT OF A WINDOW IS A VALUE, its identity, and no part of the
+// window's memory: the copy theorem W is about has the same one. So it HOLDS
+// and does not share: it may be used past the window's end, given to any call,
+// and put in a table of the program's own, which is the copy a refusal asks
+// for. What a call answers of it, a table, is the host's memory again. But the
+// handle is a way to the owner, whose memory it was found in: a call given it,
+// or what is made of it, ends the window as a call given the owner does.
 
 // PlantPureAnswerShared reads a pure call's answer as sharing its arguments' memory even where the declaration claims it
 // new (TestAPureCallsNewAnswerIsNoWindow).
 var PlantPureAnswerShared bool
 
+// PlantHandleEndsNothing forgets that a handle read out of a window leads to its owner (TestAHandleOfAWindowIsAValue).
+var PlantHandleEndsNothing bool
+
+// PlantPiForgetsItsWindow asks a window's end of each π alone, from its arm on, as before (TestAWindowEnds).
+var PlantPiForgetsItsWindow bool
+
 // CheckWindows refuses a window read past its end.
 func CheckWindows(tg *emit.Target, f *Func) error {
 	w := &winCtx{tg: tg, f: f, c: newRelCtx(tg, f), uses: map[V][]loc{}, flow: map[V][]V{},
-		same: map[V][]V{}, loose: map[V]bool{}}
+		draws: map[V][]V{}, asks: map[V][]V{}, same: map[V][]V{}, loose: map[V]bool{}, elem: map[V]bool{}, of: map[V]V{}}
 	w.scan(f.Body)
 	if len(w.made) == 0 {
 		return nil
@@ -60,12 +74,17 @@ type winCtx struct {
 	c      *relCtx
 	uses   map[V][]loc // every place a value is an operand
 	flow   map[V][]V   // a value to those that may share its memory
+	draws  map[V][]V   // a table to the handles read out of it
+	asks   map[V][]V   // a value to what a call given it answers
 	same   map[V][]V   // a value to those it flows to unchanged
 	loose  map[V]bool  // a value no longer the function's own
+	of     map[V]V     // a π to the value it is
+	elem   map[V]bool  // an element of a table, which its other readers have
 	calls  []loc       // the calls that are not pure
 	made   []V         // the windows
 	all    map[V][]V   // same, both ways: one object's names
-	notOwn map[V]bool  // loose, closed under an object's names
+	notOwn map[V]bool  // loose or an element, closed under an object's names
+	away   map[V]bool  // loose alone, closed so
 }
 
 func (w *winCtx) mem(v V) bool {
@@ -82,9 +101,11 @@ func (w *winCtx) object(v V) bool {
 }
 
 // edge says to may share from's memory.
-func (w *winCtx) edge(from, to V) {
+func (w *winCtx) edge(from, to V) { w.link(w.flow, from, to) }
+
+func (w *winCtx) link(by map[V][]V, from, to V) {
 	if !PlantWindowNotShared && w.mem(to) {
-		w.flow[from] = append(w.flow[from], to)
+		by[from] = append(by[from], to)
 	}
 }
 
@@ -111,8 +132,16 @@ func (w *winCtx) stored(v V) {
 // scan reads a region. A λ the host applies during a call is placed at that call
 // (newRelCtx), so its reads are the call's.
 func (w *winCtx) scan(r *Region) {
-	use := func(v V, at loc) { w.uses[v] = append(w.uses[v], at) }
+	// a π is its value under another name, so a use of the one is a use of the other: asked of the π alone, whose life begins at its
+	// arm, a window read each time round a loop forgot the round before (unzip-2026-12-20)
+	use := func(v V, at loc) {
+		w.uses[v] = append(w.uses[v], at)
+		for x, ok := w.of[v]; ok && !PlantPiForgetsItsWindow; x, ok = w.of[x] {
+			w.uses[x] = append(w.uses[x], at)
+		}
+	}
 	for _, pi := range r.Pis {
+		w.of[pi.V] = pi.Of
 		w.flows(pi.Of, pi.V)
 	}
 	for i := range r.Stmts {
@@ -165,8 +194,12 @@ func (w *winCtx) scan(r *Region) {
 			w.stored(s.Args[1])
 		case OIndex, ORead:
 			for _, v := range s.Res {
-				w.edge(s.Args[0], v)
-				w.stored(v) // an element, which the table's other readers have
+				if w.object(v) {
+					w.link(w.draws, s.Args[0], v)
+					w.elem[v] = true
+				} else {
+					w.edge(s.Args[0], v)
+				}
 			}
 		default:
 			for _, a := range s.Args {
@@ -223,7 +256,7 @@ func (w *winCtx) call(s *Stmt, at loc) {
 				continue
 			}
 			for _, a := range s.Args {
-				w.edge(a, v)
+				w.link(w.asks, a, v)
 				w.answers(a, v)
 			}
 			w.stored(v)
@@ -255,7 +288,7 @@ func (w *winCtx) call(s *Stmt, at loc) {
 			continue
 		}
 		for _, a := range s.Args {
-			w.edge(a, v)
+			w.link(w.asks, a, v)
 			w.answers(a, v)
 		}
 		if !PlantWindowOwnerNew {
@@ -288,6 +321,7 @@ func (w *winCtx) owned() {
 			w.all[a], w.all[b] = append(w.all[a], b), append(w.all[b], a)
 		}
 	}
+	w.away = w.close(w.loose)
 	var todo []V
 	mark := func(v V) {
 		if !w.notOwn[v] {
@@ -296,6 +330,9 @@ func (w *winCtx) owned() {
 		}
 	}
 	for v := range w.loose {
+		mark(v)
+	}
+	for v := range w.elem {
 		mark(v)
 	}
 	for _, p := range w.f.Params {
@@ -315,6 +352,83 @@ func (w *winCtx) owned() {
 			mark(y)
 		}
 	}
+}
+
+// close is a set of values closed under an object's names.
+func (w *winCtx) close(vs map[V]bool) map[V]bool {
+	out, todo := map[V]bool{}, []V(nil)
+	for v := range vs {
+		out[v] = true
+		todo = append(todo, v)
+	}
+	for len(todo) > 0 {
+		x := todo[0]
+		todo = todo[1:]
+		for _, y := range w.all[x] {
+			if !out[y] {
+				out[y] = true
+				todo = append(todo, y)
+			}
+		}
+	}
+	return out
+}
+
+// members are the values that may share the window v's memory, and the handles read out of it with what holds one.
+func (w *winCtx) members(v V) (shares, holds map[V]bool) {
+	shares, holds = map[V]bool{v: true}, map[V]bool{}
+	type at struct {
+		v    V
+		held bool
+	}
+	todo := []at{{v, false}}
+	to := func(y V, held bool) {
+		in := shares
+		if held {
+			in = holds
+		}
+		if !in[y] {
+			in[y] = true
+			todo = append(todo, at{y, held})
+		}
+	}
+	for len(todo) > 0 {
+		x := todo[0]
+		todo = todo[1:]
+		for _, y := range w.flow[x.v] {
+			to(y, x.held)
+		}
+		for _, y := range w.draws[x.v] {
+			to(y, true)
+		}
+		for _, y := range w.asks[x.v] {
+			to(y, x.held && w.object(y))
+		}
+	}
+	return shares, holds
+}
+
+// reach adds to the window's owners the handles read out of it, and answers nil where one has gone where any call finds it.
+func (w *winCtx) reach(owners, holds map[V]bool) map[V]bool {
+	if owners == nil || PlantHandleEndsNothing {
+		return owners
+	}
+	hs := map[V]bool{}
+	for h := range holds {
+		if w.object(h) {
+			hs[h] = true
+		}
+	}
+	out := w.close(hs)
+	for h := range out {
+		if w.away[h] {
+			return nil
+		}
+	}
+	for o := range owners {
+		out[o] = true
+	}
+	return out
 }
 
 // owners are the names of the objects a window's call was given, nil where one is
@@ -378,24 +492,14 @@ func (w *winCtx) reads(s *Stmt, m V, owners map[V]bool) bool {
 }
 
 func (w *winCtx) check(v V) error {
-	members := map[V]bool{v: true}
-	for todo := []V{v}; len(todo) > 0; {
-		x := todo[0]
-		todo = todo[1:]
-		for _, y := range w.flow[x] {
-			if !members[y] {
-				members[y] = true
-				todo = append(todo, y)
-			}
-		}
-	}
+	members, holds := w.members(v)
 	var ms []V
 	for m := range members {
 		ms = append(ms, m)
 	}
 	sort.Slice(ms, func(i, j int) bool { return ms[i] < ms[j] })
 	made := stmtAt(w.c.def[v])
-	owners := w.owners(made)
+	owners := w.reach(w.owners(made), holds)
 	const is = "is a window into the host's memory"
 	var left error
 	w.exits(w.f.Body, func(r *Region) {

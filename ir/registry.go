@@ -12,6 +12,8 @@ import "oroboros/emit"
 type registry struct {
 	callees  map[calleeKey]*Func
 	calleeEr map[calleeKey]error
+	// natStages are the instances of K(ℕ*) decided whose twin is not built yet (natDecided)
+	natStages map[[2]string]natStage
 	// keptOn are the definitions registered as program functions, so a rebuild
 	// unregisters them first
 	keptOn []string

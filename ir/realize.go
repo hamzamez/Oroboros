@@ -856,7 +856,10 @@ func buildTermCallee(tg *emit.Target, def, name string, rec *depRec) (*Func, *Le
 	if err := fromTerm(tg, f); err != nil {
 		return nil, nil, fmt.Errorf("the realization %s: %w", def, err)
 	}
+	f.remember()
+	defer f.forget()
 	leg := Decide(tg, f, false)
+	f.carries = true
 	if leg, err = afterRung(tg, f, name, sig, false, leg, func(Note) {}); err != nil {
 		return nil, nil, fmt.Errorf("the realization %s as a function: %w", def, err)
 	}

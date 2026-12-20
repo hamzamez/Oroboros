@@ -243,6 +243,8 @@ type Stmt struct {
 	Digit bool
 	// Shown is what claims proven before a call the target realizes by a term say of its arguments, each between two numbers, kept when the claims go (assumed.go). In memory only.
 	Shown []Shown
+	// heads is a loop's invariant as last found, which the next decision asks (heads.go). In memory only.
+	heads *loopHeads
 	// Claim is an ORequire's formula over its operands (prop.go), where it is not one truth value: the evaluator's claims. In memory only,
 	// and gone once decided.
 	Claim *Claim
@@ -412,6 +414,9 @@ type Func struct {
 	// last is its last analysis (lastfacts.go), kept while the representations are chosen, remembers. In memory only.
 	last      *analysed
 	remembers bool
+	// tag names this compile of the function, whose loops' invariants are its own, and carries says a decision asks them (heads.go). In memory only.
+	tag     int64
+	carries bool
 }
 
 // Tok is a token variant's token and its count, its two last parameters as they are numbered now: ResultTok marks the

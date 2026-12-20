@@ -235,7 +235,7 @@ func (l *Legalized) Represent(tg *emit.Target, note func(Note)) (*Func, *Legalit
 // legal is complete's first half: what decides a verdict.
 func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked bool, note func(Note),
 	inline map[string]bool) (emit.BigPlan, *Legality, error) {
-	f.remembers = true // one who asks for facts is given the last analysis's where nothing changed f since (lastfacts.go)
+	f.remember() // one who asks for facts is given the last analysis's where nothing changed f since (lastfacts.go)
 	f.unstated = sig == nil || sig.Unstated
 	if err := checkMapKeys(tg, f); err != nil {
 		return emit.BigPlan{}, nil, fmt.Errorf("%s: %v", f.Name, err)
@@ -292,8 +292,8 @@ func legal(tg *emit.Target, f *Func, sig *core.Sig, all []*core.Sig, checked boo
 // represent is complete's second half: the rung, the representations and ι, which choose how each value is held and each
 // operation computed, and decide no verdict (ADR 0210).
 func represent(tg *emit.Target, f *Func, sig *core.Sig, checked bool, note func(Note), plan emit.BigPlan, leg *Legality) (*Func, *Legality, error) {
-	f.remembers = true
-	defer func() { f.remembers, f.last = false, nil }()
+	f.remembers, f.carries = true, true
+	defer f.forget()
 	var err error
 	// A CLOSED LOOP IS RUN (ADR 0250), its legality taken: what follows reads the facts of what it left
 	if !checked && RunClosed(tg, f) > 0 {

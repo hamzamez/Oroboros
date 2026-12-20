@@ -19,7 +19,7 @@ import (
 // not read, marks of the passes, are not compared, and provenance; the test counts the structs' fields, so one added later is read here or the test
 // fails. A claim's formula is replaced and never written in, so the copy holds a claim of its own and the formula is asked to be the same one.
 //
-// ONLY THE COMPILER'S OWN PASSES ARE ANSWERED SO, from `legal` to the end of `represent`: a planted fault is no part of what is compared, and a test that analyses a
+// ONLY THE COMPILER'S OWN PASSES ARE ANSWERED SO, from `legal` to the end of `represent` and while a library's instance is built (heads-2026-12-20): a planted fault is no part of what is compared, and a test that analyses a
 // function, plants one and analyses it again asks twice.
 //
 // This is not the analysis memo removed on 2026-12-19, a table of many functions' answers under a hash, which was off for three weeks: one answer,

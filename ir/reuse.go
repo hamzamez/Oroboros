@@ -333,6 +333,7 @@ func Reuse(tg *emit.Target, f *Func) int {
 					continue
 				}
 				as := &home.Stmts[i]
+				had := len(home.Stmts)
 				var count, wv V = -1, -1
 				if !a.call {
 					count, wv = as.Args[0], as.Args[1]
@@ -401,7 +402,11 @@ func Reuse(tg *emit.Target, f *Func) int {
 				// passed into the next round was neither taken nor given back. Under the node rule it lost a nat.sqr's cell
 				// (TestTheStorageOfALoopsIntegers' seed 597402347302), under the arms' rule it could whenever an append moved them;
 				// W12 reads the text, which said nothing was meant. PlantTokenTakenBeforeAppend.
-				if !PlantTokenTakenBeforeAppend {
+				// The fault writes to the old array wherever an append was made, and not only where Go's allocator moved one: with it left to that, a field added to Stmt
+				// was enough to hide the fault (heads-2026-12-20).
+				if old := *as; PlantTokenTakenBeforeAppend && len(home.Stmts) > had {
+					as = &old
+				} else {
 					as = &home.Stmts[i]
 				}
 				if dyn {

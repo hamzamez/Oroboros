@@ -1,0 +1,99 @@
+package ir
+
+import (
+	"slices"
+	"sync/atomic"
+)
+
+// A LOOP'S INVARIANT IS CARRIED FROM ONE DECISION TO THE NEXT, AND ASKED (heads-2026-12-20).
+//
+// A function is decided again after each pass that writes operations in it, and each decision searched every loop's invariant from nothing: rounds from the
+// first values, widened, then narrowed, and an inner loop's again in each round of the outer's. But a representation changes no value (ADR 0210), so the
+// integers a loop's variable takes are those it took. What was found of them is the first thing to ask.
+//
+// Let F be the loop's round, monotone on facts. x with init ⊑ x and F(x) ⊑ x is above the least fixed point (Tarski 1955), so it is an invariant, whoever
+// thought of it. So a loop keeps its last one, and the next decision asks it in one round: where it holds it is the answer, the body evaluated under it; where
+// it does not, or the loop has a variable it says nothing of, the search is made as before. NOTHING IS BELIEVED: a pass that changed the program is answered as a
+// new program is.
+//
+// Four things it is not asked of. A variable whose type changed, an integer become a numeral, whose fact was the integer's and is now of its digits. One with an
+// open end, since ⊤ is a fixed point of every round and would stay where a search now finds an end. Another function's loop: each compile of a function has a
+// tag. And the decisions before the verdict, where the claims still tell the analysis more.
+
+// loopHeads is a loop's invariant as the analysis before the trip bounds found it: each variable's type and fact.
+type loopHeads struct {
+	tag int64
+	vs  []V
+	ty  []string
+	fs  []fact
+}
+
+var headTags atomic.Int64
+
+// PlantHeadsForgotten finds each loop's invariant again in each decision, as before, and PlantHeadsBelieved takes the one carried with no round that asks it
+// (TestACarriedInvariantIsAsked).
+var PlantHeadsForgotten, PlantHeadsBelieved bool
+
+// headsAsked, when a test sets it, is told whether each invariant carried held.
+var headsAsked func(held bool)
+
+// remember has f keep its last analysis (lastfacts.go) and its loops' invariants while it is compiled; `carries` has the second read, its verdict taken;
+// forget ends both.
+func (f *Func) remember() { f.remembers, f.tag = true, headTags.Add(1) }
+func (f *Func) forget() {
+	f.remembers, f.carries, f.last, f.tag = false, false, nil, 0
+	f.Walk(func(r *Region) {
+		for i := range r.Stmts {
+			r.Stmts[i].heads = nil
+		}
+	})
+}
+
+// keepHeads notes cur as the loop's invariant.
+func (a *intervals) keepHeads(s *Stmt, cur []fact) {
+	if a.f.tag == 0 {
+		return
+	}
+	h := &loopHeads{tag: a.f.tag, vs: slices.Clone(s.Sub[0].Params), fs: slices.Clone(cur)}
+	for _, p := range h.vs {
+		h.ty = append(h.ty, a.f.Types[p])
+	}
+	s.heads = h
+}
+
+// heads is the invariant carried for the loop, nil where there is none to ask.
+func (a *intervals) heads(s *Stmt, init []fact) []fact {
+	h := s.heads
+	if h == nil || !a.f.carries || h.tag != a.f.tag || PlantHeadsForgotten {
+		return nil
+	}
+	out := make([]fact, len(init))
+	for i, p := range s.Sub[0].Params {
+		k := slices.Index(h.vs, p)
+		if k < 0 || h.ty[k] != a.f.Types[p] || h.fs[k].open() || joinF(h.fs[k], init[i]) != h.fs[k] {
+			return nil
+		}
+		out[i] = h.fs[k]
+	}
+	return out
+}
+
+// open says a fact leaves an end open.
+func (x fact) open() bool {
+	end := func(i iv) bool { return !i.bot && !i.finite() }
+	return !x.hasLn && !x.hasEl && end(x.v) || x.hasLn && end(x.ln) || x.hasEl && end(x.el)
+}
+
+// renamed is h with its variables renamed, those with no name now left out.
+func (h *loopHeads) renamed(m func(V) (V, bool)) *loopHeads {
+	if h == nil {
+		return nil
+	}
+	out := &loopHeads{tag: h.tag}
+	for i, v := range h.vs {
+		if w, ok := m(v); ok {
+			out.vs, out.ty, out.fs = append(out.vs, w), append(out.ty, h.ty[i]), append(out.fs, h.fs[i])
+		}
+	}
+	return out
+}

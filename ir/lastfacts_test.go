@@ -100,7 +100,7 @@ func TestLastFactsCompareEveryField(t *testing.T) {
 	}{
 		{Region{}, 8, []string{"Binders"}},
 		{Pi{}, 5, nil},
-		{Stmt{}, 17, []string{"Binder", "Held", "Halts", "HaltsAsked", "Shown", "Src", "Of", "Node"}},
+		{Stmt{}, 17, []string{"Binder", "Held", "Halts", "HaltsAsked", "heads", "Shown", "Src", "Of", "Node"}},
 		{Claim{}, 5, []string{"Of", "What", "Say", "False", "Parts", "SayPart", "FalsePart", "Key", "Known", "Instance"}},
 	} {
 		ty := reflect.TypeOf(c.of)

@@ -6,6 +6,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"oroboros/core"
@@ -185,6 +186,60 @@ func natCallee(tg *emit.Target, fn string) (string, error) {
 	return name, nil
 }
 
+// natStage is an instance staged, its claims proven and its operations decided under its parameters' sets.
+type natStage struct {
+	f   *Func
+	sig core.Sig
+	leg Legality
+}
+
+// PlantTwinProvenAgain stages, proves and decides a token variant apart from its instance, as before (TestATwinIsProvenOnce).
+var PlantTwinProvenAgain bool
+
+// NatStagings counts the instances of K(ℕ*) staged and proven.
+var NatStagings atomic.Int64
+
+// natDecided is K(ℕ*)'s fn decided. AN INSTANCE AND ITS TOKEN VARIANT ARE ONE BODY, the variant with two parameters that body does not read (ADR 0125), so what is
+// proven of the one is proven of the other, and the second of the two takes the first's: render's two were 12 of the 33 s of a cold compile (heads-2026-12-20).
+func natDecided(tg *emit.Target, fn, of, name string) (*Func, core.Sig, *Legality, error) {
+	var none core.Sig
+	reg, key := regOf(tg), [2]string{fn, core.ActivePlants()}
+	if s, ok := reg.natStages[key]; ok && !PlantTwinProvenAgain {
+		delete(reg.natStages, key) // there is one other
+		f, leg := s.f, s.leg
+		f.Name = name
+		return f, s.sig, &leg, nil
+	}
+	if StageEntry == nil {
+		return nil, none, nil, fmt.Errorf("the built-in K(ℕ*)'s %s is staged by the evaluator, and none is linked (ir.StageEntry)", fn)
+	}
+	NatStagings.Add(1)
+	// AN INSTANCE IS ITS THEORY MODULE'S ENTRY POINT (step 5(e2), as the double word's): λx̄. fn max_len x̄ under the numeral's
+	// sets, staged by the evaluator
+	r, t, s, err := emit.NatEntry(tg, of)
+	if err != nil {
+		return nil, none, nil, err
+	}
+	sig := numeralSets(tg, fn, s)
+	r.Defs[theoryEntry], r.Sigs[theoryEntry] = t, &sig
+	f, err := StageEntry(tg, r, theoryEntry, name)
+	if err != nil {
+		return nil, none, nil, fmt.Errorf("the built-in K(ℕ*)'s %s as a function: %v", fn, err)
+	}
+	f.remember()
+	if err := decideClaims(tg, f, false); err != nil {
+		return nil, none, nil, fmt.Errorf("the built-in K(ℕ*)'s %s does not check: %v", fn, err)
+	}
+	leg := decideFits(tg, f, nil, false)
+	if !PlantTwinProvenAgain {
+		if reg.natStages == nil {
+			reg.natStages = map[[2]string]natStage{}
+		}
+		reg.natStages[key] = natStage{f.Copy(), sig, *leg}
+	}
+	return f, sig, leg, nil
+}
+
 // buildNatCallee lowers the instance with a numeral's set on each table
 // parameter and result, decides it under them, and takes it through the
 // stages an entry takes after its rung. Every operation must be proven: a
@@ -197,40 +252,24 @@ func buildNatCallee(tg *emit.Target, fn, name string) (*Func, error) {
 	if PlantNatFault && fn == "sub" {
 		of = "add" // the planted fault, where the difference is now built
 	}
-	tok := []core.SigParam{{Name: "#tok", Type: "ptr"}, {Name: "#ktok", Type: fmt.Sprintf("int 0 %d", tg.MaxLenOf())}}
-	var f *Func
-	var sig core.Sig
-	var err error
-	if StageEntry == nil {
-		return nil, fmt.Errorf("the built-in K(ℕ*)'s %s is staged by the evaluator, and none is linked (ir.StageEntry)", fn)
+	f, sig, leg, err := natDecided(tg, fn, of, name)
+	if err != nil {
+		return nil, err
 	}
-	{
-		// AN INSTANCE IS ITS THEORY MODULE'S ENTRY POINT (step 5(e2), as the double word's): λx̄. fn max_len x̄ under the numeral's
-		// sets, staged by the evaluator; a token variant's two parameters, which its body does not read, are the function's after
-		r, t, s, e := emit.NatEntry(tg, of)
-		if e != nil {
-			return nil, e
-		}
-		sig = numeralSets(tg, fn, s)
-		r.Defs[theoryEntry], r.Sigs[theoryEntry] = t, &sig
-		if f, err = StageEntry(tg, r, theoryEntry, name); err != nil {
-			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s as a function: %v", fn, err)
-		}
-		if err = decideClaims(tg, f, false); err != nil {
-			return nil, fmt.Errorf("the built-in K(ℕ*)'s %s does not check: %v", fn, err)
-		}
-		if variant {
-			sig.Params = append(sig.Params, tok...)
-			for _, p := range tok {
-				f.Params = append(f.Params, V(len(f.Types)))
-				f.Types = append(f.Types, p.Type)
-			}
-		}
-	}
+	defer f.forget()
 	if variant {
+		tok := []core.SigParam{{Name: "#tok", Type: "ptr"}, {Name: "#ktok", Type: fmt.Sprintf("int 0 %d", tg.MaxLenOf())}}
+		sig.Params = append(append([]core.SigParam(nil), sig.Params...), tok...)
+		for _, p := range tok {
+			f.Params = append(f.Params, V(len(f.Types)))
+			f.Types = append(f.Types, p.Type)
+		}
 		f.ResultTok = append([]V(nil), f.Params[len(f.Params)-2:]...)
+		if f.facts != nil { // of two values more, each its set's
+			f.facts = append(f.facts, topFact, fact{v: iv{hi: ei(tg.MaxLenOf())}.norm()})
+		}
 	}
-	leg := decideFits(tg, f, nil, false)
+	f.carries = true
 	if leg, err = afterRung(tg, f, name, &sig, false, leg, func(Note) {}); err != nil {
 		return nil, err
 	}

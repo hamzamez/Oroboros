@@ -1982,8 +1982,27 @@ func (a *intervals) loop(s *Stmt) {
 		}
 		return joinAll(append([]fact(nil), init...), true, lc.cont)
 	}
-	converged := false
-	for it := 0; it < loopBudget; it++ {
+	// THE INVARIANT THE LAST DECISION FOUND, ASKED FIRST (heads.go): exact where the round gives it back, when the body stands evaluated under it
+	converged, exact := false, false
+	if h := a.heads(s, init); h != nil {
+		cur = h
+		next := round()
+		converged, exact = true, true
+		for i := range next {
+			converged = converged && joinF(cur[i], next[i]) == cur[i]
+			exact = exact && next[i] == cur[i]
+		}
+		if headsAsked != nil {
+			headsAsked(converged)
+		}
+		if PlantHeadsBelieved {
+			converged, exact = true, true
+		}
+		if !converged {
+			cur = append([]fact(nil), init...)
+		}
+	}
+	for it := 0; it < loopBudget && !converged; it++ {
 		next := round()
 		same := true
 		for i := range next {
@@ -2010,7 +2029,7 @@ func (a *intervals) loop(s *Stmt) {
 		for i := range cur {
 			cur[i] = topOf(cur[i])
 		}
-	} else {
+	} else if !exact {
 		for k := 0; k < 2; k++ { // descending: cur ⊓ F(cur) ⊒ lfp from a post-fixpoint
 			next := round()
 			for i := range next {
@@ -2018,10 +2037,15 @@ func (a *intervals) loop(s *Stmt) {
 			}
 		}
 	}
-	for i, q := range body.Params {
-		a.fs[q] = cur[i]
+	if converged {
+		a.keepHeads(s, cur)
 	}
-	a.evalBody(s, body, lc)
+	if !exact {
+		for i, q := range body.Params {
+			a.fs[q] = cur[i]
+		}
+		a.evalBody(s, body, lc)
+	}
 	// Trip-bounded parameters (trip.go): met into the post-fixpoint, and the
 	// body evaluated once more under the tighter facts.
 	// A narrowed cell narrows a step read from it (Theorem 3 feeds Theorem 1),

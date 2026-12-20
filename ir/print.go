@@ -456,6 +456,7 @@ func Canonicalize(f *Func) {
 			r.Stmts[i].Args = ms(r.Stmts[i].Args)
 			r.Stmts[i].Res = ms(r.Stmts[i].Res)
 			r.Stmts[i].Store = ms(r.Stmts[i].Store)
+			r.Stmts[i].heads = r.Stmts[i].heads.renamed(func(v V) (V, bool) { return m(v), v >= 0 && int(v) < len(pr.num) && pr.num[v] >= 0 })
 		}
 		r.Args = ms(r.Args)
 		if r.T == TBranch {

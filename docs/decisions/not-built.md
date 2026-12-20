@@ -455,6 +455,8 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 
 **The command `oro`** ([ADR 0259](0259-one-command-that-carries-its-library.md), 2026-12-20): `oro eval` of an expression, and a REPL; archives for each system, at the first release; Linux and macOS, where it compiles and has not been run: **trigger**, a person with one.
 
+**State machines** (the book's chapter 27, 2026-12-20): the state that breaks a refused `ensure`, as a refused `where` gives one; a loop required to end, where it is now counted; a search the compiler writes from a step function over a finite set of states. And the book's findings: **337**, `len(utf8_encode(args[i]))` of `args = os.Args()` refused in the verifier's words (*W5: … go.bytestring … string*), where it is to be in the program's; **338**, a question, whether a callee's `where` that is also its `ensure` is an invariant to try whole, the lock's loop needing it written. Each waits for the next round.
+
 **What a parse promises of its events** (the book's finding 333, 2026-12-20): `grammar.parse` says neither that `2 * ne <= len(ev)` nor that an event's position is in the text, so a fold over the events tests both. The `ensure` is written and not proven: the machine's loop is to carry an invariant
 of `ne`, of each event written and of each position on its stack, which every program that parses would prove again, so it waits for a program that pays for it. **An end of a range that is computed** (finding 334): a set is read before anything is computed, so `0..top`, `top` a call's or a notation's answer, is refused, and
 says to write `where x <= top`.

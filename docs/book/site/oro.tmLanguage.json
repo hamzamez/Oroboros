@@ -1,19 +1,61 @@
 {
   "name": "oro",
   "scopeName": "source.oro",
-  "fileTypes": ["oro"],
+  "fileTypes": [
+    "oro"
+  ],
   "patterns": [
-    { "include": "#comment" },
-    { "include": "#string" },
-    { "include": "#quoted-name" },
-    { "include": "#tag" },
-    { "include": "#definition" },
-    { "include": "#keyword" },
-    { "include": "#constant" },
-    { "include": "#number" },
-    { "include": "#set" },
-    { "include": "#operator" },
-    { "include": "#call" }
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#string"
+    },
+    {
+      "include": "#quoted-name"
+    },
+    {
+      "include": "#tag"
+    },
+    {
+      "include": "#definition"
+    },
+    {
+      "include": "#child-module"
+    },
+    {
+      "include": "#head-control"
+    },
+    {
+      "include": "#head-claim"
+    },
+    {
+      "include": "#head-declaration"
+    },
+    {
+      "include": "#notation-hash"
+    },
+    {
+      "include": "#notation-block"
+    },
+    {
+      "include": "#keyword"
+    },
+    {
+      "include": "#constant"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "include": "#set"
+    },
+    {
+      "include": "#operator"
+    },
+    {
+      "include": "#call"
+    }
   ],
   "repository": {
     "comment": {
@@ -25,8 +67,14 @@
       "begin": "\"",
       "end": "\"",
       "patterns": [
-        { "name": "constant.character.escape.oro", "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|x[0-9A-Fa-f]{2}|.)" },
-        { "name": "variable.other.splice.oro", "match": "\\$\\{[^}]*\\}" }
+        {
+          "name": "constant.character.escape.oro",
+          "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|x[0-9A-Fa-f]{2}|.)"
+        },
+        {
+          "name": "variable.other.splice.oro",
+          "match": "\\$\\{[^}]*\\}"
+        }
       ]
     },
     "quoted-name": {
@@ -38,10 +86,14 @@
       "match": "(?<![\\p{L}\\p{N}_)\\]])'[\\p{L}_][\\p{L}\\p{N}_]*\\??"
     },
     "definition": {
-      "match": "\\b(fn)\\s+([\\p{L}_][\\p{L}\\p{N}_]*\\??)",
+      "match": "\\b(fn|lemma|spec|notation)\\s+([\\p{L}_][\\p{L}\\p{N}_]*\\??)",
       "captures": {
-        "1": { "name": "keyword.declaration.function.oro" },
-        "2": { "name": "entity.name.function.oro" }
+        "1": {
+          "name": "keyword.declaration.function.oro"
+        },
+        "2": {
+          "name": "entity.name.function.oro"
+        }
       }
     },
     "keyword": {
@@ -52,7 +104,7 @@
         },
         {
           "name": "keyword.declaration.oro",
-          "match": "\\b(fn|set|var|use|as|module|provides|spec|lemma|repr|realize|glue)\\b"
+          "match": "\\b(fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue)\\b"
         },
         {
           "name": "storage.modifier.oro",
@@ -74,8 +126,14 @@
     },
     "number": {
       "patterns": [
-        { "name": "constant.numeric.hex.oro", "match": "\\b0x[0-9A-Fa-f_]+\\b" },
-        { "name": "constant.numeric.oro", "match": "\\b[0-9][0-9_]*(\\.[0-9]+)?\\b" }
+        {
+          "name": "constant.numeric.hex.oro",
+          "match": "\\b0x[0-9A-Fa-f_]+\\b"
+        },
+        {
+          "name": "constant.numeric.oro",
+          "match": "\\b[0-9][0-9_]*(\\.[0-9]+)?\\b"
+        }
       ]
     },
     "set": {
@@ -92,16 +150,219 @@
     },
     "operator": {
       "patterns": [
-        { "name": "keyword.operator.set.oro", "match": "∈|∪|∩|×|∀|∃|⇒|⇔|\\\\(in|cup|cap|X|A|E|oplus)\\b" },
-        { "name": "keyword.operator.assignment.oro", "match": ":=" },
-        { "name": "keyword.operator.arrow.oro", "match": "->" },
-        { "name": "keyword.operator.range.oro", "match": "\\.\\.\\.?" },
-        { "name": "keyword.operator.oro", "match": "==|!=|<=|>=|&&|\\|\\||\\+\\+|<<|>>|⊕|÷|[-+*/%<>=!&|~^]" }
+        {
+          "name": "keyword.operator.set.oro",
+          "match": "∈|∪|∩|×|∀|∃|⇒|⇔|\\\\(in|cup|cap|X|A|E|oplus)\\b"
+        },
+        {
+          "name": "keyword.operator.assignment.oro",
+          "match": ":="
+        },
+        {
+          "name": "keyword.operator.arrow.oro",
+          "match": "->"
+        },
+        {
+          "name": "keyword.operator.range.oro",
+          "match": "\\.\\.\\.?"
+        },
+        {
+          "name": "keyword.operator.oro",
+          "match": "==|!=|<=|>=|&&|\\|\\||\\+\\+|<<|>>|⊕|÷|[-+*/%<>=!&|~^]"
+        }
       ]
     },
     "call": {
       "match": "\\b([\\p{L}_][\\p{L}\\p{N}_]*\\??)(?=\\()",
-      "captures": { "1": { "name": "entity.name.function.call.oro" } }
+      "captures": {
+        "1": {
+          "name": "entity.name.function.call.oro"
+        }
+      }
+    },
+    "plain": {
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#quoted-name"
+        },
+        {
+          "include": "#tag"
+        },
+        {
+          "include": "#definition"
+        },
+        {
+          "include": "#keyword"
+        },
+        {
+          "include": "#constant"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "include": "#set"
+        },
+        {
+          "include": "#operator"
+        },
+        {
+          "include": "#call"
+        }
+      ]
+    },
+    "notation-hash": {
+      "comment": "k #{ ... }# and k ##{ ... }##: the block ends at the same number of #.",
+      "begin": "(?<![\\p{L}\\p{N}_.'])(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue|export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)((?:[\\p{L}_][\\p{L}\\p{N}_]*\\.)*[\\p{Ll}_][\\p{L}\\p{N}_]*)(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))?[ \\t]*((#+)\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "entity.name.function.notation.oro"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#plain"
+            }
+          ]
+        },
+        "3": {
+          "name": "punctuation.section.notation.begin.oro"
+        }
+      },
+      "end": "\\}\\4",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.notation.end.oro"
+        }
+      },
+      "contentName": "string.unquoted.notation.oro"
+    },
+    "notation-block": {
+      "comment": "A notation's block is text in another language (chapter 23): none of it is read as Oroboros, and its braces balance.",
+      "begin": "(?<![\\p{L}\\p{N}_.'])(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue|export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)((?:[\\p{L}_][\\p{L}\\p{N}_]*\\.)*[\\p{Ll}_][\\p{L}\\p{N}_]*)(\\((?:[^()\\n]|\\([^()\\n]*\\))*\\))?[ \\t]*(\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "entity.name.function.notation.oro"
+        },
+        "2": {
+          "patterns": [
+            {
+              "include": "#plain"
+            }
+          ]
+        },
+        "3": {
+          "name": "punctuation.section.notation.begin.oro"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.notation.end.oro"
+        }
+      },
+      "contentName": "string.unquoted.notation.oro",
+      "patterns": [
+        {
+          "include": "#notation-braces"
+        }
+      ]
+    },
+    "notation-braces": {
+      "begin": "\\{",
+      "end": "\\}",
+      "patterns": [
+        {
+          "include": "#notation-braces"
+        }
+      ]
+    },
+    "head-control": {
+      "comment": "A construct's head ends at its own brace, so `if r.done {` opens a block of Oroboros and no notation.",
+      "begin": "\\b(if|case|loop|try|expect)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.control.oro"
+        }
+      },
+      "end": "(?=\\{)|$",
+      "patterns": [
+        {
+          "include": "#head-control"
+        },
+        {
+          "include": "#head-claim"
+        },
+        {
+          "include": "#head-declaration"
+        },
+        {
+          "include": "#plain"
+        }
+      ]
+    },
+    "head-claim": {
+      "comment": "A construct's head ends at its own brace, so `if r.done {` opens a block of Oroboros and no notation.",
+      "begin": "\\b(where|ensure|invariant)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.claim.oro"
+        }
+      },
+      "end": "(?=\\{)|$",
+      "patterns": [
+        {
+          "include": "#head-control"
+        },
+        {
+          "include": "#head-claim"
+        },
+        {
+          "include": "#head-declaration"
+        },
+        {
+          "include": "#plain"
+        }
+      ]
+    },
+    "head-declaration": {
+      "comment": "A construct's head ends at its own brace, so `if r.done {` opens a block of Oroboros and no notation.",
+      "begin": "\\b(module|provides)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.declaration.oro"
+        }
+      },
+      "end": "(?=\\{)|$",
+      "patterns": [
+        {
+          "include": "#head-control"
+        },
+        {
+          "include": "#head-claim"
+        },
+        {
+          "include": "#head-declaration"
+        },
+        {
+          "include": "#plain"
+        }
+      ]
+    },
+    "child-module": {
+      "comment": "A block named at a line's start is a child module, Oroboros inside.",
+      "match": "^\\s*(?!(?:if|else|case|loop|again|try|expect|assert|fn|set|var|use|as|module|provides|spec|lemma|notation|axiom|repr|realize|glue|export|pub|pure|linear|inout|kept|relevant|success|ordered|host|niche|where|ensure|invariant|calls|mod|with|record|array|map|true|false|round)\\b)([\\p{L}_][\\p{L}\\p{N}_]*)[ \\t]*(?=\\{[ \\t]*$)",
+      "captures": {
+        "1": {
+          "name": "entity.name.namespace.oro"
+        }
+      }
     }
   }
 }

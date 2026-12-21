@@ -134,7 +134,7 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0037](0037-a-programs-obligations-are-in-its-residual.md) | a host function's interval `where` by the IR's intervals | **trigger**: "no program refuses for want of it" |
-| [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered` |
+| [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered`; `xml.CharData`, lent until the decoder's next Token, read as a copy, 1–3% ([feed](../../gauntlet/results/feed-2026-12-21.md)) |
 | [0191](0191-what-a-call-is-lent-is-a-formula.md) | `self' == self` of a host object: a call that leaves the object it is given as it was, so that it ends no window ([unzip](../../gauntlet/results/unzip-2026-12-20.md) copies an archive's table for want of it; measured 2026-12-20, 100,000 entries copied in less than the clock shows, where their directory is read in 8.3 ms) | **trigger**: a program whose copy costs |
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |
@@ -387,6 +387,9 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 - grammarlib ([grammarlib](../../gauntlet/results/grammarlib-2026-12-18.md)): the span through an alternative, many(alt(a, C)) =
   span(C) · many(a · span(C)) where no first byte of a is in C; the library's compile (3.3 s for JSON, the rules' graphs and the
   intervals); a grammar's semantics by the module, a fold the program writes today; the shorthand in a `pub` variant (ADR 0247).
+
+- feed ([feed](../../gauntlet/results/feed-2026-12-21.md)): a refusal inside the double word's theory, where a program's counter had no
+  bound, named `intervals-main` and the theory's shifts and not the program's line; encoding/xml's Unmarshal by a Go type.
 
 ## 9. Waiting for a program
 

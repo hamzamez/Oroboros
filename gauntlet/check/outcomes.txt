@@ -240,7 +240,7 @@
 == examples/callbacks/once.oro java refused
    oro: examples/callbacks/once.oro: in twice, line 20: `windows/synchapi`.InitOnceInitialize is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/synchapi` matched no file on the search path and this target provides no module windows/synchapi either, so every name from it is unbound. Check the path.
-== examples/callbacks/once.oro windows emitted f7bee16f45ec0ab5f4d8bb329d37b8536acd5eb931b01a1e3b2194997f681943
+== examples/callbacks/once.oro windows emitted f8fca5fea233f8250b1812f116a6799c45a5be19fe09edaf81cedaa6b33d02e3
    note: gen-main: 3 of 3 integer operations bounded; 4 of 4 loop(s) proven terminating
 == examples/callbacks/prefix.oro go emitted 197f82e8dfbb3a3675d196eeb6ac785f1272e34106c3a6a3a6440b6f14f8e01f
    note: gen-main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1362,6 +1362,17 @@
 == examples/os/du.oro windows refused
    oro: examples/os/du.oro: in contribution, line 51: `go/io/fs/DirEntry`.Info is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io/fs/DirEntry` matched no file on the search path and this target provides no module go/io/fs/DirEntry either, so every name from it is unbound. Check the path.
+== examples/os/dups.oro go emitted 3ab36b34f6dbbf00a9854016644ad6df052dfddcbab68d0239ef4d5107b8b582
+   note: gen-main: 26 of 26 integer operations bounded; 11 of 11 loop(s) proven terminating
+== examples/os/dups.oro browser refused
+   oro: examples/os/dups.oro: in digest, line 37: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/dups.oro java refused
+   oro: examples/os/dups.oro: in digest, line 37: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/os/dups.oro windows refused
+   oro: examples/os/dups.oro: in digest, line 37: `go/os`.Open is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/os/ls.oro go emitted 9b85b719c7e666bad3e8d5e5fbae8f862ba832140eb292f4d22c1001ea74fab3
    note: gen-main: 12 of 12 integer operations bounded; 1 of 2 loop(s) proven terminating
 == examples/os/ls.oro browser refused
@@ -1738,6 +1749,17 @@
 == examples/u128/factorials.oro windows refused
    oro: examples/u128/factorials.oro: in main, line 17: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/xml/feed.oro go emitted 7e6fd3430131c825c02ef8eaedf66745e2ab6c12e1a8388e6c3aaf05114ed59f
+   note: gen-main: 16 of 16 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/xml/feed.oro browser refused
+   oro: examples/xml/feed.oro: in attribute, line 41: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/xml/feed.oro java refused
+   oro: examples/xml/feed.oro: in attribute, line 41: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
+== examples/xml/feed.oro windows refused
+   oro: examples/xml/feed.oro: in attribute, line 41: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/alloc-copies.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/alloc-copies.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/alloc-copies.oro java emitted 17fccb28f88bfaffa84cf9cd2b352ac93f4d563bde297cdf765ed7a7a90fa599

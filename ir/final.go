@@ -52,6 +52,10 @@ func Finalize(tg *emit.Target, p *Program) error {
 	return nil
 }
 
+// PlantLentParamsFixed fixes the lent parameters of a λ lent several buffers at their written types, as before
+// (TestEachLentBufferKeepsItsRange).
+var PlantLentParamsFixed bool
+
 type tclass struct {
 	fixed   string // a declared representation's canonical type, "" if none
 	lo, hi  *big.Int
@@ -315,10 +319,17 @@ func finalTypes(tg *emit.Target, f *Func) error {
 				// A CALLBACK'S TABLE PARAMETER IS A BOUNDARY, as the function's own is:
 				// its claim's set is the host's promise (ADR 0053 item 4), fixing its
 				// representation and the source of its elements (golibseq-2026-11-29)
+				// The lent buffers are the last len(s.Args), each its own buffer's class; taken as the last alone, the
+				// first of two was fixed at its written type, the word, and the range proven of its elements was lost
+				// (dups-2026-12-20, found by the judge's owed ranges). PlantLentParamsFixed.
+				lent := len(s.Args)
+				if PlantLentParamsFixed && lent > 1 {
+					lent = 0
+				}
 				if len(s.Sub) == 1 && !PlantCallbackTableUnfixed {
 					for j, q := range s.Sub[0].Params {
-						if len(s.Args) == 1 && j == len(s.Sub[0].Params)-1 {
-							continue // the lent buffer's own class
+						if j >= len(s.Sub[0].Params)-lent {
+							continue // a lent buffer's own class
 						}
 						if core.ArrayElem(f.Types[q]) != "" {
 							fix(q, f.Types[q])
@@ -809,9 +820,43 @@ func finalTypes(tg *emit.Target, f *Func) error {
 			f.Types[x] = fmt.Sprintf("int %d %d", r.lo, r.hi)
 		}
 	}
+	// A CELL'S RANGE (IR_P), a table's for one place: a reference only the program writes (ownReferences) holds its first
+	// value and what each cell-set puts there, so the hull of their facts contains every read, and the text says it where
+	// the judge reads a cell-get, which it checks each put against. Said as the bare word, a cell written in a λ left its
+	// reads owed (dups-2026-12-20). PlantCellsUnranged.
+	if !PlantCellsUnranged {
+		hulls := ownReferences(f)
+		f.Walk(func(r *Region) {
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				switch {
+				case s.Op == OCellRef && len(s.Args) == 1:
+					if h, ok := hulls[s.Res[0]]; ok {
+						hulls[s.Res[0]] = joinIV(h, fs[s.Args[0]].v)
+					}
+				case s.Op == OCellFresh:
+					if h, ok := hulls[s.Res[0]]; ok {
+						hulls[s.Res[0]] = joinIV(h, exactIV(0))
+					}
+				case s.Op == OCellSet && len(s.Args) == 2:
+					if h, ok := hulls[s.Args[0]]; ok {
+						hulls[s.Args[0]] = joinIV(h, fs[s.Args[1]].v)
+					}
+				}
+			}
+		})
+		for c, h := range hulls {
+			if f.Types[c] == "cell int" && h.finite() && h.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
+				f.Types[c] = fmt.Sprintf("cell int %d %d", h.lo, h.hi)
+			}
+		}
+	}
 	f.knowLengths(tg, fs)
 	return nil
 }
+
+// PlantCellsUnranged says a cell of the program's as the bare word, as before (TestACellSaysWhatItHolds).
+var PlantCellsUnranged bool
 
 // typeNever gives each value no run makes a range, and is whether there was one. A VALUE NO RUN MAKES IS IN EVERY SET, and its type says one of them, as a table's elements do where nothing is held: a constant's its own,
 // any other's {0}. Asked where the verifier objects, and there alone: what the facts prove is never run has sizes of any integer, which flow into an allocator's argument, and a correct program was refused (novalue-2026-12-20);

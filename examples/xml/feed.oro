@@ -1,0 +1,122 @@
+// feed FILE: each item of an RSS or an Atom feed, its title and its link with a tab between, one to a line, in the feed's
+// order. Status 0 where the feed was read to its end, 1 where it could not be opened or is no XML, after what came before.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/xml, by its token stream (targets/go/encoding/xml.oro). An XML document
+// is a word of a Dyck language over its tags, which the decoder promises matched, and a feed's items are the subwords
+// under an `item` (RSS 2.0) or an `entry` (Atom, RFC 4287). What is kept of a document however deep is a Mealy machine's
+// state: the depth, the depth of the item it is in (0 where none), which of the item's fields its text is being read
+// into, and the two texts so far. No tree is made.
+//
+// A FIELD is a child of the item: `title`, and `link`, whose text is the link in RSS, and whose `href` is in Atom where its
+// `rel` is none or `alternate` (RFC 4287 §4.2.7.2), the first such. A text may come in several pieces, one for each CDATA
+// section; what is written is each field's text with the spaces at its ends removed.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/bufio
+use go/bufio/Writer
+use go/encoding/xml
+use go/encoding/xml/Decoder as Tokens
+use go/encoding/xml/StartElement as Start
+use go/encoding/xml/CharData as Text
+use go/encoding/xml/Name
+use go/encoding/xml/Attr
+use go/bytes
+use go/bytes/Buffer
+use go/strings
+use go/fmt
+use result
+
+// no feed has so many tokens, each a byte at least, which the host does not say
+most = 2^62
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "feed:", what)) }
+
+// the value of the attribute of s named k, or the empty text
+fn attribute(s, k) {
+    a = Start.Attr(s)
+    loop i = 0 {
+        i >= len(a) -> ""
+        go.`==`(Name.Local(Attr.Name(a[i])), k) -> Attr.Value(a[i])
+        else -> again(i + 1)
+    }
+}
+
+// an Atom link's target, where it is the item's own: its rel none or alternate
+fn target(s) {
+    rel = attribute(s, "rel")
+    if go.`==`(rel, "") || go.`==`(rel, "alternate") { attribute(s, "href") } else { "" }
+}
+
+fn named(s, n) { go.`==`(Name.Local(Start.Name(s)), n) }
+
+// the feed d's items written to out, a field's text gathered in title and link; its status
+fn items(d, out, title, link) {
+    loop i = 0, depth = 0, at = 0, field = 0 {
+        i >= most || depth >= most || depth < 0 -> { say("too many tokens"); 1 }
+        else -> case Tokens.Token(d) {
+            result.'err(e) -> if go.`==`(e, io.EOF()) { 0 } else { say(e); 1 }
+            result.'ok(t) -> case go.as(xml.Token, xml.StartElement)(t) {
+                'some(s) -> case {
+                    at == 0 && (named(s, "item") || named(s, "entry")) -> {
+                        ignore(Buffer.Reset(title))
+                        ignore(Buffer.Reset(link))
+                        again(i + 1, depth + 1, depth + 1, 0)
+                    }
+                    at > 0 && depth == at && named(s, "title") -> again(i + 1, depth + 1, at, 1)
+                    at > 0 && depth == at && named(s, "link") -> {
+                        h = target(s)
+                        if Buffer.Len(link) == 0 { ignore(Buffer.WriteString(link, h)) } else { ignore(h) }
+                        again(i + 1, depth + 1, at, 2)
+                    }
+                    else -> again(i + 1, depth + 1, at, 0)
+                }
+                'none -> case go.as(xml.Token, xml.EndElement)(t) {
+                    'some(x) -> {
+                        ignore(x)
+                        if at > 0 && depth == at {
+                            row = array { strings.TrimSpace(Buffer.String(title)), strings.TrimSpace(Buffer.String(link)) }
+                            ignore(fmt.Fprintln(out, strings.Join(row, "\t")))
+                            again(i + 1, depth - 1, 0, 0)
+                        } else {
+                            again(i + 1, depth - 1, at, 0)
+                        }
+                    }
+                    'none -> case go.as(xml.Token, xml.CharData)(t) {
+                        'some(c) -> {
+                            if field == 1 {
+                                ignore(Buffer.WriteString(title, Text.Text(c)))
+                            } else if field == 2 {
+                                ignore(Buffer.WriteString(link, Text.Text(c)))
+                            } else {
+                                ignore(c)
+                            }
+                            again(i + 1, depth, at, field)
+                        }
+                        'none -> again(i + 1, depth, at, field)
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        say("usage: feed FILE")
+        gos.Exit(2)
+    } else {
+        case gos.Open(av[1]) {
+            result.'err(e) -> { say(e); gos.Exit(1) }
+            result.'ok(f) -> {
+                out = bufio.NewWriter(gos.Stdout())
+                status = items(xml.NewDecoder(f), out, bytes.NewBufferString(""), bytes.NewBufferString(""))
+                ignore(Writer.Flush(out))
+                ignore(File.Close(f))
+                gos.Exit(status)
+            }
+        }
+    }
+}

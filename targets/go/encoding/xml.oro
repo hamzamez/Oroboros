@@ -1,0 +1,68 @@
+// encoding/xml, DECLARED BY HAND, its token half. Read off src/encoding/xml/xml.go in the Go 1.27 toolchain (XML 1.0, and
+// the name spaces TR).
+//
+// THE ALGEBRA. An XML document is a word of a Dyck language over its start and end tags, matched by name, with text,
+// comments, processing instructions and directives between. A DECODER is a cursor over it, and TOKEN its lexer: "Token
+// guarantees that the StartElement and EndElement tokens it returns are properly nested and matched", so the depth of
+// what it gives is never below 0 and 0 at its end, where it says io.EOF, and a document off the language is a
+// SyntaxError. A self-closing element is given as its start and its end. Each NAME is a pair (Space, Local), Space the
+// name space's URL where it is known, its prefix where not.
+// - A TOKEN is Go's `any` (a StartElement, an EndElement, a CharData, a Comment, a ProcInst or a Directive), taken
+//   apart by `go.as`, the retraction of each kind's inclusion into Go's `any`.
+// - A CHARDATA is the text between tags, its entities replaced, "valid only until the next call to Token": it is LENT
+//   by the decoder until its next step, so it is read here only as a copy, `Text`, the bytes as a string, which keeps
+//   nothing of the decoder's buffer. A text may come in several CharData, one for each CDATA section.
+// - A StartElement's attributes are a table of pairs (Name, Value), the values' entities replaced.
+//
+// WHAT IS NOT DECLARED: Unmarshal, Marshal and their Decode and Encode, which read a Go type by reflection (as
+// encoding/json's, ADR 0190 item 4, they wait for a program); the Decoder's fields Strict, AutoClose, Entity and
+// CharsetReader, a field write; RawToken; Comment, ProcInst and Directive's contents, which no program reads.
+module go/encoding/xml {
+    use result
+    pub set Decoder = host "*xml.Decoder"
+    pub set SyntaxError = host "*xml.SyntaxError"
+    // a Token is Go's `any` by another name, as encoding/json's is
+    pub set Token = host "xml.Token"
+    pub set StartElement = host "xml.StartElement"
+    pub set EndElement = host "xml.EndElement"
+    pub set CharData = host "xml.CharData"
+    pub set Name = host "xml.Name"
+    pub set Attr = host "xml.Attr"
+
+    pub fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "xml.NewDecoder(${r})" import "encoding/xml" }
+
+    module Decoder {
+        use result
+        // "At the end of the input stream, Token returns nil, io.EOF."
+        pub fn Token(self ∈ Decoder) (result.Result(`go/encoding/xml`.Token, error)) { host expr "${self}.Token()" import "encoding/xml" }
+        // "Skip reads tokens until it has consumed the end element matching the most recent start element already consumed"
+        pub fn Skip(self ∈ Decoder) (result.Result((), error)) { host expr "${self}.Skip()" import "encoding/xml" }
+        pub fn InputOffset(self ∈ Decoder) (0..2^63-1) { host expr "${self}.InputOffset()" import "encoding/xml" }
+    }
+    module StartElement {
+        pub fn Name(self ∈ StartElement) (`go/encoding/xml`.Name) pure { host expr "${self}.Name" import "encoding/xml" }
+        pub fn Attr(self ∈ StartElement) (Array(`go/encoding/xml`.Attr)) pure { host expr "${self}.Attr" import "encoding/xml" }
+    }
+    module EndElement {
+        pub fn Name(self ∈ EndElement) (`go/encoding/xml`.Name) pure { host expr "${self}.Name" import "encoding/xml" }
+    }
+    module CharData {
+        // the text as a string: a copy, which the decoder's next step leaves as it was
+        pub fn Text(self ∈ CharData) (bytestring) pure { host expr "string(${self})" import "encoding/xml" }
+    }
+    module Name {
+        pub fn Space(self ∈ Name) (bytestring) pure { host expr "${self}.Space" import "encoding/xml" }
+        pub fn Local(self ∈ Name) (bytestring) pure { host expr "${self}.Local" import "encoding/xml" }
+    }
+    module Attr {
+        pub fn Name(self ∈ Attr) (`go/encoding/xml`.Name) pure { host expr "${self}.Name" import "encoding/xml" }
+        pub fn Value(self ∈ Attr) (bytestring) pure { host expr "${self}.Value" import "encoding/xml" }
+    }
+    module SyntaxError {
+        pub fn Line(self ∈ SyntaxError) (Int) pure { host expr "${self}.Line" import "encoding/xml" }
+        pub fn Msg(self ∈ SyntaxError) (bytestring) pure { host expr "${self}.Msg" import "encoding/xml" }
+    }
+}
+
+// a Token is Go's `any`: every type of one host value is in it, the empty interface's edge, as encoding/json's
+axiom Any ⊆ `go/encoding/xml`.Token

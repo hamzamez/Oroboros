@@ -156,7 +156,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-20.* [docs/assessment-2026-12-20b.md](docs/assessment-2026-12-20b.md) scored the last plan and set this one. Each
+*Updated 2026-12-21.* [docs/assessment-2026-12-20b.md](docs/assessment-2026-12-20b.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -167,7 +167,7 @@ built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is
 ([notationname](gauntlet/results/notationname-2026-12-20.md)). `grammar.peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
 
 The compiler proves that a binary search ends, and a merge sort by widths, a heap's sift, a loop over a large number that halves it, and a
-writer that stops when nothing more is written: 1,560 of the corpus's 1,592 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
+writer that stops when nothing more is written: 1,573 of the corpus's 1,605 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
 rest read a file to its end, or wait for messages.
 
 A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
@@ -188,9 +188,12 @@ A number is held by how many of its low bits its readers need, so a generator re
 every round ([demand](gauntlet/results/demand-2026-12-20.md)); and a function is no longer decided from nothing after each pass, so ten large
 programs compile for Windows from cold in 62 s where they took 143 ([heads](gauntlet/results/heads-2026-12-20.md)).
 
-1. Two more programs on Go's packages: the files of a tree that are the same, and a feed read by `encoding/xml`.
-2. One relation of equality for the analyses, which have three: research.
-3. What a parse promises of its events.
+Two more programs on Go's packages: `dups`, the files of a tree that are the same, by `filepath.WalkDir` and `crypto/sha256`, whose walk
+writes two tables, which the language now lends together ([dups](gauntlet/results/dups-2026-12-20.md)); and `feed`, each item of an RSS or
+Atom feed by `encoding/xml`'s tokens, no tree made ([feed](gauntlet/results/feed-2026-12-21.md)). Both are level with Go by hand.
+
+1. One relation of equality for the analyses, which have three: research.
+2. What a parse promises of its events.
 
 ## Try it
 

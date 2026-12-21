@@ -489,6 +489,10 @@ examples/os/du.oro go 328
 examples/os/du.oro browser 78
 examples/os/du.oro java 46
 examples/os/du.oro windows 140
+examples/os/dups.oro go 14125
+examples/os/dups.oro browser 187
+examples/os/dups.oro java 203
+examples/os/dups.oro windows 265
 examples/os/ls.oro go 250
 examples/os/ls.oro browser 46
 examples/os/ls.oro java 93
@@ -633,6 +637,10 @@ examples/u128/factorials.oro go 640
 examples/u128/factorials.oro browser 78
 examples/u128/factorials.oro java 46
 examples/u128/factorials.oro windows 109
+examples/xml/feed.oro go 531
+examples/xml/feed.oro browser 125
+examples/xml/feed.oro java 125
+examples/xml/feed.oro windows 171
 gauntlet/differential/cases/alloc-copies.oro go 187
 gauntlet/differential/cases/alloc-copies.oro browser 93
 gauntlet/differential/cases/alloc-copies.oro java 46

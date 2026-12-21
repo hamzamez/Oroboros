@@ -11589,3 +11589,21 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `lib/win/print.oro browser`
 - compiler output changed — `lib/win/print.oro go`
 - compiler output changed — `lib/win/print.oro java`
+
+## 2026-12-21 — on cca5d22d, with uncommitted changes
+
+**Reason:** dups and feed, eight new sources; once.oro on windows: a kept function's name hashes its IR, whose cells now say their ranges, the code byte-identical
+
+1240 runs: 871 emitted, 369 refused; 6926 of 6928 integer operations bounded, 1573 of 1605 loops proven. compiler pass, differential pass, tooling pass.
+
+9 change(s):
+
+- emitted text changed — `examples/callbacks/once.oro windows`
+- new source — `examples/os/dups.oro browser`
+- new source — `examples/os/dups.oro go`
+- new source — `examples/os/dups.oro java`
+- new source — `examples/os/dups.oro windows`
+- new source — `examples/xml/feed.oro browser`
+- new source — `examples/xml/feed.oro go`
+- new source — `examples/xml/feed.oro java`
+- new source — `examples/xml/feed.oro windows`

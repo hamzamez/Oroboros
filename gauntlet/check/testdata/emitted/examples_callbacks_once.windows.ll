@@ -13,7 +13,7 @@ declare dllimport void @InitOnceInitialize(ptr)
 declare void @llvm.trap()
 @.str.0 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c"\0A\00" }, align 8
 
-define internal i64 @"twice~097f4a0463~fn1"(ptr %v8, ptr %v9, ptr %ctx) #0 {
+define internal i64 @"twice~ddf749488f~fn1"(ptr %v8, ptr %v9, ptr %ctx) #0 {
 entry:
   %.s6 = alloca i64
   %c0.p = getelementptr inbounds { i64, ptr }, ptr %ctx, i32 0, i32 0
@@ -36,15 +36,15 @@ entry:
   ret i64 %c0
 }
 
-define internal i32 @"twice~097f4a0463~fn1~c"(ptr %a0, ptr %a1, ptr %a2) #0 {
+define internal i32 @"twice~ddf749488f~fn1~c"(ptr %a0, ptr %a1, ptr %a2) #0 {
 entry:
-  %r = call i64 @"twice~097f4a0463~fn1"(ptr %a0, ptr %a2, ptr %a1)
+  %r = call i64 @"twice~ddf749488f~fn1"(ptr %a0, ptr %a2, ptr %a1)
   %c = trunc i64 %r to i32
   ret i32 %c
 }
 
 
-define internal i64 @"twice~097f4a0463~fn2"(ptr %v24, ptr %v25, ptr %ctx) #0 {
+define internal i64 @"twice~ddf749488f~fn2"(ptr %v24, ptr %v25, ptr %ctx) #0 {
 entry:
   %.s6 = alloca i64
   %c0.p = getelementptr inbounds { i64, ptr }, ptr %ctx, i32 0, i32 0
@@ -67,9 +67,9 @@ entry:
   ret i64 %c0
 }
 
-define internal i32 @"twice~097f4a0463~fn2~c"(ptr %a0, ptr %a1, ptr %a2) #0 {
+define internal i32 @"twice~ddf749488f~fn2~c"(ptr %a0, ptr %a1, ptr %a2) #0 {
 entry:
-  %r = call i64 @"twice~097f4a0463~fn2"(ptr %a0, ptr %a2, ptr %a1)
+  %r = call i64 @"twice~ddf749488f~fn2"(ptr %a0, ptr %a2, ptr %a1)
   %c = trunc i64 %r to i32
   ret i32 %c
 }
@@ -77,14 +77,14 @@ entry:
 
 define i1 @gen_main() #0 {
 entry:
-  %.agg1 = call { i64, i64, i64 } @"twice~097f4a0463"(i64 1)
+  %.agg1 = call { i64, i64, i64 } @"twice~ddf749488f"(i64 1)
   %v1 = extractvalue { i64, i64, i64 } %.agg1, 0
   %v2 = extractvalue { i64, i64, i64 } %.agg1, 1
   %v3 = extractvalue { i64, i64, i64 } %.agg1, 2
   %v4 = call i1 @"win/print.print_int#kept"(i64 %v1)
   %v5 = call i1 @"win/print.print_int#kept"(i64 %v2)
   %v6 = call i1 @"win/print.print_int#kept"(i64 %v3)
-  %.agg6 = call { i64, i64, i64 } @"twice~097f4a0463"(i64 0)
+  %.agg6 = call { i64, i64, i64 } @"twice~ddf749488f"(i64 0)
   %v8 = extractvalue { i64, i64, i64 } %.agg6, 0
   %v9 = extractvalue { i64, i64, i64 } %.agg6, 1
   %v10 = extractvalue { i64, i64, i64 } %.agg6, 2
@@ -1638,7 +1638,7 @@ entry:
   ret ptr %v7
 }
 
-define internal { i64, i64, i64 } @"twice~097f4a0463"(i64 range(i64 0, 2) %v0) #0 {
+define internal { i64, i64, i64 } @"twice~ddf749488f"(i64 range(i64 0, 2) %v0) #0 {
 entry:
   %.st1 = alloca [8 x i8], align 8
   %.st3 = alloca [8 x i8], align 8
@@ -1664,7 +1664,7 @@ entry:
   store i64 %v0, ptr %.e7
   %.e8 = getelementptr inbounds { i64, ptr }, ptr %.env6, i32 0, i32 1
   store ptr %v6, ptr %.e8
-  %.c9 = call i32 @InitOnceExecuteOnce(ptr %v4, ptr @"twice~097f4a0463~fn1~c", ptr %.env6, ptr null)
+  %.c9 = call i32 @InitOnceExecuteOnce(ptr %v4, ptr @"twice~ddf749488f~fn1~c", ptr %.env6, ptr null)
   %v18 = sext i32 %.c9 to i64
   %v19 = load i64, ptr %v6
   %.f10 = getelementptr i8, ptr %v4, i64 0
@@ -1679,7 +1679,7 @@ entry:
   store i64 %v0, ptr %.e15
   %.e16 = getelementptr inbounds { i64, ptr }, ptr %.env14, i32 0, i32 1
   store ptr %v22, ptr %.e16
-  %.c17 = call i32 @InitOnceExecuteOnce(ptr %v21, ptr @"twice~097f4a0463~fn2~c", ptr %.env14, ptr null)
+  %.c17 = call i32 @InitOnceExecuteOnce(ptr %v21, ptr @"twice~ddf749488f~fn2~c", ptr %.env14, ptr null)
   %v34 = sext i32 %.c17 to i64
   %v35 = load i64, ptr %v22
   %.f18 = getelementptr i8, ptr %v21, i64 0

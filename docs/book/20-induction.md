@@ -1082,5 +1082,4 @@ refusal are in [spec/claims.md](../spec/claims.md) §7 and §8.
 
 ---
 
-Next: [chapter 21](21-targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
-function so that the compiler can check what you say about it.
+Next: [chapter 21](21-notations.md), Notations. Text written in another language, read while compiling.

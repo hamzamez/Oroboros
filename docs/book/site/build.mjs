@@ -137,7 +137,7 @@ for (const f of chapters) {
 const parts = [
   ['Before the bricks', 0, 1], ['I. How a program is run before its inputs exist', 2, 6],
   ['II. What a program computes with', 7, 12], ['III. Repetition and state', 13, 16],
-  ['IV. Being right', 17, 20], ['V. The world outside', 21, 23], ['VI. Whole programs', 24, 26], ['VII. Machines', 27, 28],
+  ['IV. Being right', 17, 20], ['V. Languages and machines', 21, 22], ['VI. The world outside', 23, 25], ['VII. Whole programs', 26, 27],
 ]
 const grouped = parts.map(([text, a, b]) => ({ text, collapsed: false, items: sidebar.slice(a, b + 1) }))
 fs.writeFileSync(path.join(OUT, 'sidebar.json'), JSON.stringify(grouped, null, 2))

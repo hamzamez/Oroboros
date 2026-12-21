@@ -1,7 +1,6 @@
-# 23. Notations
+# 21. Notations
 
-Chapters 21 and 22 called functions that were written in another language. This chapter is about
-*text* written in another language, inside your own program.
+This chapter is about *text* written in another language, inside your own program.
 
 Every program has some. A file's path follows the rules of an operating system. A date follows
 the rules of a calendar. A pattern to search for, a query to a database, a grammar, a picture
@@ -24,11 +23,11 @@ Along the way: why `"C:\new\table.txt"` is not a path, a picture drawn in dots t
 bytes, and JSON's whole grammar in nine lines.
 
 The examples are in [code/notation/](code/notation/). `go run docs/book/check.go
-docs/book/23-notations.md` re-runs every block. Checked 2026-12-20.
+docs/book/21-notations.md` re-runs every block. Checked 2026-12-20.
 
 ---
 
-## 23.1 A path that is not a path
+## 21.1 A path that is not a path
 
 A program wants to print the name of a file on Windows:
 
@@ -58,7 +57,7 @@ more than one language. People count them with a finger on the screen.
 
 The cure here is to stop asking the string to be two things. A library module, `text`, gives a
 notation of the same name, which takes a block and answers its text, with nothing in it read as
-anything else. (The `(text)` on the `use` line asks for the short name. §23.3 comes to it.)
+anything else. (The `(text)` on the `use` line asks for the short name. §21.3 comes to it.)
 
 <!-- file docs/book/code/notation/raw.oro -->
 ```oro
@@ -94,7 +93,7 @@ written.
 
 ---
 
-## 23.2 The block
+## 21.2 The block
 
 A block is text between two marks, and there are no escapes in it. A backslash is a backslash and
 a quote is a quote. Since nothing inside can be escaped, the only question is where the block
@@ -119,7 +118,7 @@ kept the two spaces that only its middle line had.
 
 ---
 
-## 23.3 A notation of your own
+## 21.3 A notation of your own
 
 `text` is not built into the language. It is one line in a library file, and anyone can write
 another. The year a film was made is written at the end of its credits in Roman numerals, a
@@ -258,7 +257,7 @@ adds a notation takes no word from anyone.
 
 ---
 
-## 23.4 What a notation may not do
+## 21.4 What a notation may not do
 
 A function called in the ordinary way would have given the same Go here, because the compiler
 runs whatever it can. The word `notation` adds a promise the ordinary call does not make: **the
@@ -334,7 +333,7 @@ notation its name is short already, as every name is in its own file.
 
 ---
 
-## 23.5 A picture, and an argument
+## 21.5 A picture, and an argument
 
 A number is the smallest thing a notation can answer. Here are two that do more.
 
@@ -468,12 +467,12 @@ oro: main, line 5: pictures.numeral's parameter base is declared in 2..36, and a
 
 ---
 
-## 23.6 A text that is wrong
+## 21.6 A text that is wrong
 
-`roman` in §23.3 has a flaw that every example so far shares: it reads anything. A letter that is
+`roman` in §21.3 has a flaw that every example so far shares: it reads anything. A letter that is
 no Roman numeral is worth 0, so `numerals.roman { MMXXVJ }`, with a slip of the finger at the end, is
 2025, and the program is wrong by one year without a word from anyone. A notation that accepts
-every text has moved the problem of §23.1 and not solved it.
+every text has moved the problem of §21.1 and not solved it.
 
 Chapter 17 gave failure a shape: a `Result`, which is `'ok` with the answer or `'err` with the
 reason. A notation may answer one, and then **the program gets the answer and the compiler gets
@@ -550,7 +549,7 @@ export fn main() {
 
 ---
 
-## 23.7 A grammar
+## 21.7 A grammar
 
 Now the notation this construct was built for.
 
@@ -737,7 +736,7 @@ again at a loop the count does not vouch for, and this is one.
 
 ### A grammar that is wrong
 
-A grammar is a text in a notation, so §23.6 applies to it. An extra parenthesis:
+A grammar is a text in a notation, so §21.6 applies to it. An extra parenthesis:
 
 <!-- file docs/book/code/notation/no-grammar.oro -->
 ```oro
@@ -781,7 +780,7 @@ of a program that no test happens to reach.
 
 ---
 
-## 23.8 JSON in nine lines
+## 21.8 JSON in nine lines
 
 JSON is the format most data on the internet travels in. Its inventor, Douglas Crockford, liked
 to say that its grammar fits on the back of a business card. Here it is:
@@ -854,7 +853,7 @@ each need a backslash inside a string. In a `text #{ … }#` block they are just
 
 ---
 
-## 23.9 What other languages do
+## 21.9 What other languages do
 
 **Strings, checked when the program runs.** This is what nearly everyone does. A regular
 expression in Go or Java or Python is a string handed to a function, and a mistake in it is an
@@ -913,7 +912,7 @@ Not built, each waiting for a program that needs it:
 - **Names for a grammar's parts.** A fold over a parse compares event numbers, 6 and 7, counted by
   hand from the order of the rules.
 - **A promise from the parse** that its positions lie inside the text and that a token's bytes are
-  the ones its rule allows (§23.7): today the fold tests them again.
+  the ones its rule allows (§21.7): today the fold tests them again.
 - **A notation for regular expressions**, and for dates, colours and the other small languages a
   program carries.
 - **A notation's answer as the end of a header's range**, `x ∈ 0..numerals.roman { M }`, or written directly
@@ -934,4 +933,4 @@ known is run while compiling, after its proof
 
 ---
 
-Next: [chapter 24](24-whole.md), a whole program, read line by line.
+Next: [chapter 22](22-machines.md), State machines. A program that waits, and what can be proven of every step it will ever take.

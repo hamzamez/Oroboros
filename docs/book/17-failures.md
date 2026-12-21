@@ -806,7 +806,7 @@ func FailSave(v0 string, v1 []byte) int {
 On Go, `os.WriteFile` returns an `error` that is `nil` when all went well, and the `case` is
 the test `v3 == nil`: Go's own convention, used as it stands. Nothing was wrapped. On a host
 that throws, the JVM for one, the emitted code has one `try`/`catch` around the call, and that is
-the bridge that turns the exception back into a value ([chapter 21](21-targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
+the bridge that turns the exception back into a value ([chapter 23](23-targets.md)). (`'ok(u)` carries the empty tuple `()`: a write that
 worked has nothing to report.)
 
 ---

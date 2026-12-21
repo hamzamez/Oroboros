@@ -7891,7 +7891,7 @@ entry:
   %v1248 = zext i8 %.b997 to i64
   %v1249 = or i64 %v1247, 0
   %v1250 = add i64 %v1249, %v1248
-  %v1251 = add nsw i64 %v1250, %v1115
+  %v1251 = add nuw nsw i64 %v1250, %v1115
   %v1253 = or i64 18446744073709551615, 0
   %v1254 = and i64 %v1251, %v1253
   %.d1003 = getelementptr inbounds i8, ptr %v1116, i64 8
@@ -8821,7 +8821,7 @@ entry:
   %v1837 = load i64, ptr %.e1504
   %v1838 = or i64 %v1837, 0
   %v1839 = add i64 %v1836, %v1838
-  %v1840 = add nsw i64 %v1839, %v1707
+  %v1840 = add nuw nsw i64 %v1839, %v1707
   %v1842 = or i64 18446744073709551615, 0
   %v1843 = and i64 %v1840, %v1842
   %.d1510 = getelementptr inbounds i8, ptr %v1708, i64 8
@@ -10632,7 +10632,7 @@ entry:
   %v3105 = zext i8 %.b2507 to i64
   %v3106 = or i64 %v3104, 0
   %v3107 = add i64 %v3106, %v3105
-  %v3108 = add nsw i64 %v3107, %v2972
+  %v3108 = add nuw nsw i64 %v3107, %v2972
   %v3110 = or i64 18446744073709551615, 0
   %v3111 = and i64 %v3108, %v3110
   %.d2513 = getelementptr inbounds i8, ptr %v2973, i64 8
@@ -11562,7 +11562,7 @@ entry:
   %v3694 = load i64, ptr %.e3014
   %v3695 = or i64 %v3694, 0
   %v3696 = add i64 %v3693, %v3695
-  %v3697 = add nsw i64 %v3696, %v3564
+  %v3697 = add nuw nsw i64 %v3696, %v3564
   %v3699 = or i64 18446744073709551615, 0
   %v3700 = and i64 %v3697, %v3699
   %.d3020 = getelementptr inbounds i8, ptr %v3565, i64 8
@@ -13370,7 +13370,7 @@ entry:
   %v4959 = zext i8 %.b4014 to i64
   %v4960 = or i64 %v4958, 0
   %v4961 = add i64 %v4960, %v4959
-  %v4962 = add nsw i64 %v4961, %v4826
+  %v4962 = add nuw nsw i64 %v4961, %v4826
   %v4964 = or i64 18446744073709551615, 0
   %v4965 = and i64 %v4962, %v4964
   %.d4020 = getelementptr inbounds i8, ptr %v4827, i64 8
@@ -22938,7 +22938,7 @@ entry:
   %v1631 = zext i8 %.b1306 to i64
   %v1632 = or i64 %v1630, 0
   %v1633 = add i64 %v1632, %v1631
-  %v1634 = add nsw i64 %v1633, %v1498
+  %v1634 = add nuw nsw i64 %v1633, %v1498
   %v1636 = or i64 18446744073709551615, 0
   %v1637 = and i64 %v1634, %v1636
   %.d1312 = getelementptr inbounds i8, ptr %v1499, i64 8
@@ -23868,7 +23868,7 @@ entry:
   %v2220 = load i64, ptr %.e1813
   %v2221 = or i64 %v2220, 0
   %v2222 = add i64 %v2219, %v2221
-  %v2223 = add nsw i64 %v2222, %v2090
+  %v2223 = add nuw nsw i64 %v2222, %v2090
   %v2225 = or i64 18446744073709551615, 0
   %v2226 = and i64 %v2223, %v2225
   %.d1819 = getelementptr inbounds i8, ptr %v2091, i64 8
@@ -26255,7 +26255,7 @@ entry:
   %v3869 = zext i8 %.b3125 to i64
   %v3870 = or i64 %v3868, 0
   %v3871 = add i64 %v3870, %v3869
-  %v3872 = add nsw i64 %v3871, %v3736
+  %v3872 = add nuw nsw i64 %v3871, %v3736
   %v3874 = or i64 18446744073709551615, 0
   %v3875 = and i64 %v3872, %v3874
   %.d3131 = getelementptr inbounds i8, ptr %v3737, i64 8
@@ -27185,7 +27185,7 @@ entry:
   %v4458 = load i64, ptr %.e3632
   %v4459 = or i64 %v4458, 0
   %v4460 = add i64 %v4457, %v4459
-  %v4461 = add nsw i64 %v4460, %v4328
+  %v4461 = add nuw nsw i64 %v4460, %v4328
   %v4463 = or i64 18446744073709551615, 0
   %v4464 = and i64 %v4461, %v4463
   %.d3638 = getelementptr inbounds i8, ptr %v4329, i64 8
@@ -29569,7 +29569,7 @@ entry:
   %v6104 = zext i8 %.b4941 to i64
   %v6105 = or i64 %v6103, 0
   %v6106 = add i64 %v6105, %v6104
-  %v6107 = add nsw i64 %v6106, %v5971
+  %v6107 = add nuw nsw i64 %v6106, %v5971
   %v6109 = or i64 18446744073709551615, 0
   %v6110 = and i64 %v6107, %v6109
   %.d4947 = getelementptr inbounds i8, ptr %v5972, i64 8
@@ -39305,7 +39305,7 @@ entry:
   %v1248 = zext i8 %.b997 to i64
   %v1249 = or i64 %v1247, 0
   %v1250 = add i64 %v1249, %v1248
-  %v1251 = add nsw i64 %v1250, %v1115
+  %v1251 = add nuw nsw i64 %v1250, %v1115
   %v1253 = or i64 18446744073709551615, 0
   %v1254 = and i64 %v1251, %v1253
   %.d1003 = getelementptr inbounds i8, ptr %v1116, i64 8
@@ -40235,7 +40235,7 @@ entry:
   %v1837 = load i64, ptr %.e1504
   %v1838 = or i64 %v1837, 0
   %v1839 = add i64 %v1836, %v1838
-  %v1840 = add nsw i64 %v1839, %v1707
+  %v1840 = add nuw nsw i64 %v1839, %v1707
   %v1842 = or i64 18446744073709551615, 0
   %v1843 = and i64 %v1840, %v1842
   %.d1510 = getelementptr inbounds i8, ptr %v1708, i64 8
@@ -44216,7 +44216,7 @@ entry:
   %v4549 = zext i8 %.b3696 to i64
   %v4550 = or i64 %v4548, 0
   %v4551 = add i64 %v4550, %v4549
-  %v4552 = add nsw i64 %v4551, %v4416
+  %v4552 = add nuw nsw i64 %v4551, %v4416
   %v4554 = or i64 18446744073709551615, 0
   %v4555 = and i64 %v4552, %v4554
   %.d3702 = getelementptr inbounds i8, ptr %v4417, i64 8
@@ -59458,7 +59458,7 @@ entry:
   %v2592 = zext i8 %.b2091 to i64
   %v2593 = or i64 %v2591, 0
   %v2594 = add i64 %v2593, %v2592
-  %v2595 = add nsw i64 %v2594, %v2459
+  %v2595 = add nuw nsw i64 %v2594, %v2459
   %v2597 = or i64 18446744073709551615, 0
   %v2598 = and i64 %v2595, %v2597
   %.d2097 = getelementptr inbounds i8, ptr %v2460, i64 8
@@ -60388,7 +60388,7 @@ entry:
   %v3181 = load i64, ptr %.e2598
   %v3182 = or i64 %v3181, 0
   %v3183 = add i64 %v3180, %v3182
-  %v3184 = add nsw i64 %v3183, %v3051
+  %v3184 = add nuw nsw i64 %v3183, %v3051
   %v3186 = or i64 18446744073709551615, 0
   %v3187 = and i64 %v3184, %v3186
   %.d2604 = getelementptr inbounds i8, ptr %v3052, i64 8
@@ -64511,7 +64511,7 @@ entry:
   %v5979 = load i64, ptr %.e4892
   %v5980 = or i64 %v5979, 0
   %v5981 = add i64 %v5978, %v5980
-  %v5982 = add nsw i64 %v5981, %v5849
+  %v5982 = add nuw nsw i64 %v5981, %v5849
   %v5984 = or i64 18446744073709551615, 0
   %v5985 = and i64 %v5982, %v5984
   %.d4898 = getelementptr inbounds i8, ptr %v5850, i64 8

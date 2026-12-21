@@ -156,7 +156,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-21.* [docs/assessment-2026-12-21c.md](docs/assessment-2026-12-21c.md) scored the last plan and set this one. Each
+*Updated 2026-12-21.* [docs/assessment-2026-12-21d.md](docs/assessment-2026-12-21d.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -222,9 +222,18 @@ one kind, now refused where the program gives the value; the search is kept as a
 Bytes a Go object lends until its next call, `xml.CharData`'s, are read where they lie and refused after that call, the memory model's
 windows; the compiler now knows which calls can reach the object they belong to ([conngraph](gauntlet/results/conngraph-2026-12-21.md)).
 
-1. The survey of Go's packages read again, where it says a package has no file.
-2. Go's `log.Fatal` and `log.Panic`, which never return.
-3. Two more programs on Go's packages: a message's headers by `net/mail`, and a codec by `encoding/base32`.
+A wrong answer is fixed: a sum of two equal numbers past the machine word, one of them held only by its low bits, answered 2⁶⁴ more than it is
+([residuerelate](gauntlet/results/residuerelate-2026-12-21.md)). A claim compares a decimal with constants exactly, so a loop's invariant over
+a price is proven ([logicrat](gauntlet/results/logicrat-2026-12-21.md)).
+
+Go's names: a duration flag, a process's CPU time, an archive written from a folder, `log.Fatal` and `log.Panic`, which never return
+([surveyk](gauntlet/results/surveyk-2026-12-21.md), [logfatal](gauntlet/results/logfatal-2026-12-21.md)); and two programs, `mailhdr`, a
+message's header in one form by `net/mail` ([mailhdr](gauntlet/results/mailhdr-2026-12-21.md)), and `b32`, base32 as a stream by
+`encoding/base32` ([b32](gauntlet/results/b32-2026-12-21.md)).
+
+1. Two faults of the prover that base32's law met, and then base32 written in the language, its law proven.
+2. The survey's walls that are down, read against what is built, as its K was.
+3. Two more programs on Go's packages: a one-time password (RFC 6238), and one more.
 
 ## Try it
 

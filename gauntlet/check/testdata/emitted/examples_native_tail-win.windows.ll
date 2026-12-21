@@ -55,7 +55,7 @@ entry:
   %v21 = zext i32 %.c20 to i64
   %.c21 = load i32, ptr %v18
   %v22 = sext i32 %.c21 to i64
-  %v23 = call i64 @"read_all~4a9e300042"(ptr %v2, ptr %v1)
+  %v23 = call i64 @"read_all~9631f19d38"(ptr %v2, ptr %v1)
   %.c23 = call i32 @CloseHandle(ptr %v2)
   %v24 = sext i32 %.c23 to i64
   %.c24 = getelementptr inbounds i8, ptr @.str.0, i64 8
@@ -2004,7 +2004,7 @@ entry:
   ret ptr %v7
 }
 
-define internal range(i64 0, 17) i64 @"lines~e3c964c963"(i64 range(i64 0, 4294967311) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr %v2) #0 {
+define internal range(i64 0, 17) i64 @"lines~52b7afcff7"(i64 range(i64 0, 17) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr %v2) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca i64
@@ -2063,7 +2063,7 @@ entry:
   ret i64 %v5
 }
 
-define internal range(i64 0, 17) i64 @"read_all~4a9e300042"(ptr %v0, ptr %v1) #0 {
+define internal range(i64 0, 17) i64 @"read_all~9631f19d38"(ptr %v0, ptr %v1) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca i64
@@ -2133,8 +2133,8 @@ entry:
   %.c31 = load i32, ptr %v30
   %v33 = zext i32 %.c31 to i64
   %v34 = add nuw nsw i64 %v10, %v33
-  %v35 = call i64 @"lines~e3c964c963"(i64 %v34, ptr %v13, ptr %v1)
-  %v36 = call ptr @"shift~66142631bf"(i64 %v34, i64 %v35, ptr %v13)
+  %v35 = call i64 @"lines~52b7afcff7"(i64 %v34, ptr %v13, ptr %v1)
+  %v36 = call ptr @"shift~99bd68efb1"(i64 %v34, i64 %v35, ptr %v13)
   %v37 = sub nsw i64 %v34, %v35
   %v39 = sub nuw nsw i64 %v11, 1
   %v41 = icmp eq i64 %v32, 0
@@ -2167,7 +2167,7 @@ entry:
   ret i64 %v9
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"shift~66142631bf"(i64 range(i64 0, 4294967311) %v0, i64 range(i64 0, 17) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"shift~99bd68efb1"(i64 range(i64 0, 17) %v0, i64 range(i64 0, 17) %v1, ptr noalias nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s11 = alloca ptr
   %.s14 = alloca i64

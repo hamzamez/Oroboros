@@ -12181,3 +12181,28 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/xml/feed.oro go`
 - compiler output changed — `examples/xml/feed.oro java`
 - compiler output changed — `examples/xml/feed.oro windows`
+
+## 2026-12-21 — on 96046929, with uncommitted changes
+
+**Reason:** erasedthe-2026-12-21: an erased ascription keeps its range, so 8 windows files gain nuw on adds whose operands are proven nonnegative (popcount, stein, mod64, wide-seed and their differential cases), tail-win's lines a range 0..17, cash a function's name; mailhdr-2026-12-21 and b32-2026-12-21: two programs of the corpus, on Go, refused elsewhere for their packages
+
+1264 runs: 877 emitted, 387 refused; 6937 of 6939 integer operations bounded, 1577 of 1609 loops proven. compiler pass, differential pass, tooling pass.
+
+16 change(s):
+
+- emitted text changed — `examples/big/popcount.oro windows`
+- emitted text changed — `examples/big/stein.oro windows`
+- new source — `examples/codec/b32.oro browser`
+- new source — `examples/codec/b32.oro go`
+- new source — `examples/codec/b32.oro java`
+- new source — `examples/codec/b32.oro windows`
+- new source — `examples/mail/mailhdr.oro browser`
+- new source — `examples/mail/mailhdr.oro go`
+- new source — `examples/mail/mailhdr.oro java`
+- new source — `examples/mail/mailhdr.oro windows`
+- emitted text changed — `examples/native/tail-win.oro windows`
+- emitted text changed — `examples/num/cash.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-popcount.oro windows`
+- emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
+- emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
+- emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`

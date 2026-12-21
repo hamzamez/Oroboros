@@ -188,7 +188,7 @@ entry:
   %v20 = load i64, ptr %v19
   %v21 = call i64 @"win/print.write~b5cbc869e5"(ptr %v19, ptr %v18)
   %v22 = call i64 @"win/print.write~76a6a97a8b"()
-  %v23 = call i64 @"pay~adacb4be5d"(i64 %v6)
+  %v23 = call i64 @"pay~0ef009f55c"(i64 %v6)
   ret void
 }
 
@@ -2920,28 +2920,7 @@ entry:
   ret ptr %v5
 }
 
-define internal i64 @"pay~a6ee8069ef"() #0 {
-entry:
-  %v1 = getelementptr i8, ptr @.str.14, i64 0
-  %v2 = load i64, ptr %v1
-  %v3 = call i64 @"win/print.write~3039689f36"(ptr %v1)
-  %v4 = call i64 @"win/print.write~76a6a97a8b"()
-  %v6 = getelementptr i8, ptr @.str.15, i64 0
-  %v7 = load i64, ptr %v6
-  %v8 = call i64 @"win/print.write~3039689f36"(ptr %v6)
-  %v9 = call i64 @"win/print.write~76a6a97a8b"()
-  %v11 = getelementptr i8, ptr @.str.16, i64 0
-  %v12 = load i64, ptr %v11
-  %v13 = call i64 @"win/print.write~3039689f36"(ptr %v11)
-  %v14 = call i64 @"win/print.write~76a6a97a8b"()
-  %v16 = getelementptr i8, ptr @.str.17, i64 0
-  %v17 = load i64, ptr %v16
-  %v18 = call i64 @"win/print.write~3039689f36"(ptr %v16)
-  %v19 = call i64 @"win/print.write~76a6a97a8b"()
-  ret i64 0
-}
-
-define internal i64 @"pay~adacb4be5d"(i64 range(i64 0, 100001) %v0) #0 {
+define internal i64 @"pay~0ef009f55c"(i64 range(i64 0, 100001) %v0) #0 {
 entry:
   %v2 = srem i64 %v0, 100
   %v3 = sub nsw i64 %v0, %v2
@@ -2969,6 +2948,27 @@ entry:
   %v41 = srem i64 %v39, 10
   %v43 = sdiv i64 %v41, 5
   %v44 = call i64 @"coin~5e958e5b70"(i64 %v43)
+  ret i64 0
+}
+
+define internal i64 @"pay~a6ee8069ef"() #0 {
+entry:
+  %v1 = getelementptr i8, ptr @.str.14, i64 0
+  %v2 = load i64, ptr %v1
+  %v3 = call i64 @"win/print.write~3039689f36"(ptr %v1)
+  %v4 = call i64 @"win/print.write~76a6a97a8b"()
+  %v6 = getelementptr i8, ptr @.str.15, i64 0
+  %v7 = load i64, ptr %v6
+  %v8 = call i64 @"win/print.write~3039689f36"(ptr %v6)
+  %v9 = call i64 @"win/print.write~76a6a97a8b"()
+  %v11 = getelementptr i8, ptr @.str.16, i64 0
+  %v12 = load i64, ptr %v11
+  %v13 = call i64 @"win/print.write~3039689f36"(ptr %v11)
+  %v14 = call i64 @"win/print.write~76a6a97a8b"()
+  %v16 = getelementptr i8, ptr @.str.17, i64 0
+  %v17 = load i64, ptr %v16
+  %v18 = call i64 @"win/print.write~3039689f36"(ptr %v16)
+  %v19 = call i64 @"win/print.write~76a6a97a8b"()
   ret i64 0
 }
 

@@ -109,7 +109,7 @@
    note: main: 179 operation(s) past every word and the double word, held exactly: mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; x - 1; x & (x - 1); c + 1
    note: run: 1 of 1 integer operations bounded; 2 of 2 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/big/popcount.oro windows emitted 9508be5978f8321e5bfbb980d5bd0db2e2ecef14bd32f5635f1bbbc7bf08fb08
+== examples/big/popcount.oro windows emitted 5b6e29645bbc2cedb1cdbc751968bd110d4bb99f47ca81410e654ce3b69faff8
    note: run: 7 operation(s) past every word and the double word, held exactly: 1 << n; 1 << n - 1; x - 1; x & (x - 1); p * 3; x - 1; x & (x - 1)
    note: run: 14 operation(s) in arbitrary precision
    note: run: 15 operation(s) or conversion(s) in the unsigned word
@@ -159,7 +159,7 @@
    note: main: 8 operation(s) past every word and the double word, held exactly: mul; add; mul; add; mul; add; mul; add
    note: run: 1 of 1 integer operations bounded; 1 of 3 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/big/stein.oro windows emitted 01316f27f6e035ead20c8bf61cd849f4f80eb3f281f05318e8d152aaaffe77ee
+== examples/big/stein.oro windows emitted 6d360bd624827c4d5b964fabc19f5d0c7d85e0976e0c030c5ef9d56f944634c0
    note: run: 28 operation(s) in arbitrary precision
    note: run: 151 operation(s) or conversion(s) in the unsigned word
    note: main: 36 operation(s) past every word and the double word, held exactly: a + b; a + b; a0 | b0; 0 - (a0 | b0); (a0 | b0) & (0 - (a0 | b0)); y >> 1; y >> 1; (a0 | b0) & (0 - (a0 | b0)) * a; a - b; y >> 1; b - a; y >> 1; a + b; a + b; a0 | b0; 0 - (a0 | b0); (a0 | b0) & (0 - (a0 | b0)); y >> 1; y >> 1; (a0 | b0) & (0 - (a0 | b0)) * a; a - b; y >> 1; b - a; y >> 1; a + b; a + b; a0 | b0; 0 - (a0 | b0); (a0 | b0) & (0 - (a0 | b0)); y >> 1; y >> 1; (a0 | b0) & (0 - (a0 | b0)) * a; a - b; y >> 1; b - a; y >> 1
@@ -294,6 +294,17 @@
    note: main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/case/calendar.oro windows emitted 774f64d49d5d98d3414f00ba51190425d11fd863861cee7eb50c008e7339a119
    note: main: 24 of 24 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/codec/b32.oro go emitted 5af47dca9ff0dd45914d71b30904a4ec9bceba41104867e88e9fe1b57584fed6
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/codec/b32.oro browser refused
+   oro: examples/codec/b32.oro: in decode, line 40: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/b32.oro java refused
+   oro: examples/codec/b32.oro: in decode, line 40: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/b32.oro windows refused
+   oro: examples/codec/b32.oro: in decode, line 40: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
 == examples/codec/b64.oro go emitted c544186ac72cc67a3ba42b37eb3e4c169f80f539e47a912d912b62de1b6cbca0
    note: main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/codec/b64.oro browser refused
@@ -878,6 +889,17 @@
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
 == examples/logic/windowtext.oro windows emitted 55414c2f663b4cc7dc46938ae629c1ea2f0eaf279f51ac54f9a4116905ffd4f9
    note: main: 2 of 2 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/mail/mailhdr.oro go emitted f6469fafcc46f0979536ac2f10c05f8c76ca5d7d6be50b7d96d243c8e7cb26fa
+   note: main: 3 of 3 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/mail/mailhdr.oro browser refused
+   oro: examples/mail/mailhdr.oro: in addresses, line 29: `go/net/mail/Header`.AddressList is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/mail/Header` matched no file on the search path and this target provides no module go/net/mail/Header either, so every name from it is unbound. Check the path.
+== examples/mail/mailhdr.oro java refused
+   oro: examples/mail/mailhdr.oro: in addresses, line 29: `go/net/mail/Header`.AddressList is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/mail/Header` matched no file on the search path and this target provides no module go/net/mail/Header either, so every name from it is unbound. Check the path.
+== examples/mail/mailhdr.oro windows refused
+   oro: examples/mail/mailhdr.oro: in addresses, line 29: `go/net/mail/Header`.AddressList is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/net/mail/Header` matched no file on the search path and this target provides no module go/net/mail/Header either, so every name from it is unbound. Check the path.
 == examples/map/catalan.oro go emitted 24807a7d9aebfd5f6e6b1676b143bea5ad18741759ab4749a559543eae960b25
    note: main: 2 operation(s) past every word and the double word, held exactly: a * b; s + a * b
    note: main: 2 operation(s) in arbitrary precision
@@ -1270,7 +1292,7 @@
 == examples/native/tail-win.oro java refused
    oro: examples/native/tail-win.oro: in lines, line 45: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/native/tail-win.oro windows emitted 26578a572283f9589b3e46c6e85cce017729324fab7b5c7f0f62f2fd76033490
+== examples/native/tail-win.oro windows emitted 673ae6889b4117ee51e90bded3b5f192124ca1ce5b7ebb887b39c8a108d357d5
    note: main: 12 of 12 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/native/wndproc-win.oro go refused
    oro: examples/native/wndproc-win.oro: in main, line 35: `windows/winuser`.CreateWindowExA is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1348,7 +1370,7 @@
 == examples/num/cash.oro java emitted 66542e0b6d1dcc597d75486fe3c2c6b0fece3b916b096c55d540a507b9457eff
    note: receipt: 31 of 31 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
-== examples/num/cash.oro windows emitted eb07229d79878a2ba6fa43bb7d98dbabbd385e42190470f8289b52dd556fdde2
+== examples/num/cash.oro windows emitted 8fc95da73932524858e3765b5f8367ef952e3712f1b1a67eafecb3689e4a5c3a
    note: receipt: 32 of 32 integer operations bounded; 21 of 21 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/num/closest.oro go emitted 7a09bac39479150653ee564d4b130e0889d97332deb2b4983e7ea0996ae7949e
@@ -1905,7 +1927,7 @@
    note: calc: 386 operation(s) past every word and the double word, held exactly: p * 3; x - 1; x & (x - 1); mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; x - 1; x & (x - 1); p * 3; x - 1; x & (x - 1); mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; x - 1; x & (x - 1)
    note: calc: 14 operation(s) in arbitrary precision
    note: calc: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
-== gauntlet/differential/cases/big-popcount.oro windows emitted dad5a8fab612582c9e37c7994741ea98780ffefe2369627fda852e434db9ba16
+== gauntlet/differential/cases/big-popcount.oro windows emitted d09e7e70862a847cf9544aa28eca55859d3841cbbb41136d15979ac0b6eb4205
    note: calc: 386 operation(s) past every word and the double word, held exactly: p * 3; x - 1; x & (x - 1); mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; x - 1; x & (x - 1); p * 3; x - 1; x & (x - 1); mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; mul; add; x - 1; x & (x - 1)
    note: calc: 404 operation(s) in arbitrary precision
    note: calc: 30 operation(s) or conversion(s) in the unsigned word
@@ -1950,7 +1972,7 @@
 == gauntlet/differential/cases/big-stein.oro java emitted e08171ddcb69b3ceef1452c7c54fc78179a3f851e0fd8d9e4a5b834abc17957f
    note: calc: 70 operation(s) in arbitrary precision
    note: calc: 1 of 1 integer operations bounded; 1 of 3 loop(s) proven terminating
-== gauntlet/differential/cases/big-stein.oro windows emitted 4ea2d530c87eaaec8fd2219022441d28508b812aae4c50e473e84585c31091af
+== gauntlet/differential/cases/big-stein.oro windows emitted 8a62b63c9050801b380286e0b7dbfac107a250fa82ddf5565a003bf2a2ad7cac
    note: calc: 196 operation(s) in arbitrary precision
    note: calc: 1057 operation(s) or conversion(s) in the unsigned word
    note: calc: 109 of 109 integer operations bounded; 4 of 6 loop(s) proven terminating
@@ -2256,7 +2278,7 @@
    note: run: 2 operation(s) past every word and the double word, held exactly: (`…` * 2 + 1) * (`…` * 2 + 1); (`…` * 2 + 1) * (`…` * 2 + 1) / 3
    note: run: 11 operation(s) in arbitrary precision
    note: run: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
-== gauntlet/differential/cases/mod64.oro windows emitted 1edafb4f4d64d4b665d43d0da72c030e1721af3cc4bfa5fb38f27d73222a239f
+== gauntlet/differential/cases/mod64.oro windows emitted 9a917f3b4aa475f3100ee511799dea33d5bdf79c94e77c5522b47843f3b2f134
    note: run: 2 operation(s) past every word and the double word, held exactly: (`…` * 2 + 1) * (`…` * 2 + 1); (`…` * 2 + 1) * (`…` * 2 + 1) / 3
    note: run: 16 operation(s) in arbitrary precision
    note: run: 54 operation(s) or conversion(s) in the unsigned word
@@ -2582,7 +2604,7 @@
    note: run: 21 operation(s) past every word and the double word, held exactly: s * `15750249268501108917`; mul; add; mul; add; s * `15750249268501108917` mod `3402823669209...; mul; add; mul; add; t * `47026247687942121848144207491837523525`; mul; add; mul; add; t * `47026247687942121848144207491837523525` ...; mul; add; mul; add; (t * `47026247687942121848144207491837523525`...
    note: run: 9 operation(s) in arbitrary precision
    note: run: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-== gauntlet/differential/cases/wide-seed.oro windows emitted 717f43135a148057b30fa1e20a7f0bb36542767b1fe436a383ea22e1aa4d0c21
+== gauntlet/differential/cases/wide-seed.oro windows emitted 8273dde0dc81dc5a21274ce2cdbde41816da17f4d9752b9b4874ae2a5c57cb9c
    note: run: 21 operation(s) past every word and the double word, held exactly: s * `15750249268501108917`; mul; add; mul; add; s * `15750249268501108917` mod `3402823669209...; mul; add; mul; add; t * `47026247687942121848144207491837523525`; mul; add; mul; add; t * `47026247687942121848144207491837523525` ...; mul; add; mul; add; (t * `47026247687942121848144207491837523525`...
    note: run: 15 operation(s) in arbitrary precision
    note: run: 6 operation(s) or conversion(s) in the unsigned word

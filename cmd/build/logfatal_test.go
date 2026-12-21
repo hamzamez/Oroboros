@@ -30,8 +30,8 @@ export fn main() () {
 	}
 	for _, c := range []struct {
 		k, guard, out string
-		status         int
-		says           string
+		status        int
+		says          string
 	}{
 		{"8", "n > 1000", "x: 4", 0, ""},
 		{"7", "n > 1000", "", 1, "odd: 7"},

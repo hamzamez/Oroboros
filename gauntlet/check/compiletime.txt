@@ -93,6 +93,10 @@ examples/case/calendar.oro go 281
 examples/case/calendar.oro browser 203
 examples/case/calendar.oro java 218
 examples/case/calendar.oro windows 984
+examples/codec/b32.oro go 390
+examples/codec/b32.oro browser 78
+examples/codec/b32.oro java 62
+examples/codec/b32.oro windows 187
 examples/codec/b64.oro go 421
 examples/codec/b64.oro browser 109
 examples/codec/b64.oro java 78
@@ -313,6 +317,10 @@ examples/logic/windowtext.oro go 156
 examples/logic/windowtext.oro browser 78
 examples/logic/windowtext.oro java 31
 examples/logic/windowtext.oro windows 1156
+examples/mail/mailhdr.oro go 421
+examples/mail/mailhdr.oro browser 78
+examples/mail/mailhdr.oro java 125
+examples/mail/mailhdr.oro windows 187
 examples/map/catalan.oro go 406
 examples/map/catalan.oro browser 93
 examples/map/catalan.oro java 93

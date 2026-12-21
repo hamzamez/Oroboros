@@ -216,10 +216,12 @@ Go's `log` is declared, its variadic methods checked against Go's own lines, whi
 checked at last, which found two claims past Go's word; `urls` resolves references as RFC 3986 says and `lc` counts lines, each level
 with Go by hand ([logurls](gauntlet/results/logurls-2026-12-21.md)).
 
-1. Every place a value can reach the compiler's own last check unrefused, searched for with random programs.
-2. The survey of Go's packages read again, where it says a package has no file.
-3. Go's `log.Fatal` and `log.Panic`, which never return.
-4. Two more programs on Go's packages: a message's headers by `net/mail`, and a codec by `encoding/base32`.
+Random programs of Go's calls, put together regardless of type, found three that reached the compiler's own last check unrefused, all
+one kind, now refused where the program gives the value; the search is kept as a test ([reach](gauntlet/results/reach-2026-12-21.md)).
+
+1. The survey of Go's packages read again, where it says a package has no file.
+2. Go's `log.Fatal` and `log.Panic`, which never return.
+3. Two more programs on Go's packages: a message's headers by `net/mail`, and a codec by `encoding/base32`.
 
 ## Try it
 

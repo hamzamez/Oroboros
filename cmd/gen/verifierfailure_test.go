@@ -18,6 +18,9 @@ func TestAVerifiersFailureIsTheCompilers(t *testing.T) {
 			"in argument 1 of go.text: `go/bytes`.ToUpper(`…`) is the host's Array(0..255), but go.bytestring is required here"},
 		{"a read of the host's arguments given for a String", "use io\nuse go/os\n\nexport fn main() { args = os.Args(); if len(args) > 0 { io.print_int(len(utf8_encode(args[0]))) } else { io.print_int(0) } }\n",
 			"in argument 1 of utf8_encode: `go/os`.Args()[0] is the host's go.bytestring, but String is required here: go.text(…)"},
+		// found by random programs of host calls (reach-2026-12-21): what is wanted is the language's set, a []byte
+		{"a host's Reader given for a []byte", "use go\nuse go/fmt\nuse go/bytes\n\nexport fn main() { ignore(fmt.Println(bytes.NewReader(bytes.NewReader(array { })))) }\n",
+			"in argument 1 of `go/bytes`.NewReader: `go/bytes`.NewReader(`…`) is the host's `go/bytes`.Reader, but Array(0..255) is required here"},
 	}
 	for _, c := range cases {
 		if got := genErr(t, c.src, "go"); !strings.Contains(got, c.says) || strings.Contains(got, "does not verify") {
@@ -27,7 +30,7 @@ func TestAVerifiersFailureIsTheCompilers(t *testing.T) {
 	if !planted.Due(t) {
 		return
 	}
-	for i, plant := range []*bool{&eval.PlantHostGivenExempt, &eval.PlantHostReadUnmade} {
+	for i, plant := range []*bool{&eval.PlantHostGivenExempt, &eval.PlantHostReadUnmade, &eval.PlantHostMadeAtHostsAlone} {
 		*plant = true
 		got := genErr(t, cases[i].src, "go")
 		*plant = false

@@ -122,10 +122,9 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **What reaches the verifier, searched for**: random programs of host calls and their values, each flow the verifier refuses and staging does not counted; a research step with a time limit.
-2. **The survey's K read against what is built**: "a type from a package with no file", where some of those have files.
-3. **log's Fatal and Panic**: a variadic statement whose result is ∅ (ADR 0090), the survey's P.
-4. **Go's packages, two programs**: a message's headers by `net/mail`, a codec by `encoding/base32` with its law.
+1. **The survey's K read against what is built**: "a type from a package with no file", where some of those have files.
+2. **log's Fatal and Panic**: a variadic statement whose result is ∅ (ADR 0090), the survey's P.
+3. **Go's packages, two programs**: a message's headers by `net/mail`, a codec by `encoding/base32` with its law.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); what a call leaves as it was of a host's object, and the two allocations of π's round (each measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network; a function the host keeps beyond the call (the survey's A); the double word's refusal naming the program's operation.
 
@@ -152,7 +151,7 @@ hits a wall that needs language work, stop, research it, design it.
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,144 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
-- **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), and random claims that are false,
+- **What searches for faults**, in each check: random programs against their meaning (`cmd/gen/random_test.go`), random guards, bit terms and loops over integers of any size (`cmd/build`), random programs of host calls, none to reach the verifier (`cmd/gen/reach_test.go`, `ORO_REACH`), and random claims that are false,
   which must be refused (`cmd/gen/randomclaim_test.go`; `ORO_CLAIMS=20000` for a long run); proven claims changed, and what is still accepted run (`ir/changed_test.go`, `ORO_CHANGED`); and programs run, each value and each proof's premise asked of the run (`ir/factrun_test.go`, `ORO_FACTS=1000`).
 - **The balance**, named in every assessment: `python gauntlet/balance.py [--nodes] [REV…]`, 23.0 : 1 in the latest. The largest program is `trp/window.oro`, 224 lines. **Write programs, and let them demand the analysis.**
 

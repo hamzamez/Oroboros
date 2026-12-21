@@ -757,6 +757,12 @@ func (e *ev) inDomain(t, i Val, what string) {
 		esc+", and %s does not follow", esc+", and %s is false here")
 }
 
+// languagesOwn says a host's type is a number or a truth value, which the language's sets hold as their own.
+func (e *ev) languagesOwn(ty string) bool {
+	k := e.kindOf(ty)
+	return k == "int" || k == "bool" || k == "num" || k == "big" || ty == core.BigType || strings.HasSuffix(ty, ".big")
+}
+
 // languageAgrees says a value of the language's is among a host's set by the verifier's relation (W5), `axiom String ⊆ go.bytestring`
 // its edge: what an argument may be, and so what a λ may answer its host.
 func (e *ev) languageAgrees(a Val, ty string) bool {
@@ -770,23 +776,33 @@ func (e *ev) languageAgrees(a Val, ty string) bool {
 // hostsOwn refuses a number, a text, a truth value or a tuple of the language at a set of the host's own (`big.Rat`, `time.Time`), whose values only the host makes, unless
 // the target says the language's are among them (`axiom String ⊆ bytestring`). It had reached the IR's verifier, in its words: W5, `%0 is int 7 7 and flows into`.
 func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
-	_, _, host := e.tg.HostDiagonal(ty)
-	if !host || PlantHostsOwnUnsaid || e.tg.IsEmptyInterface(ty) || e.tagOf(a) != "" {
+	if PlantHostsOwnUnsaid || ty == "" || e.tg.IsEmptyInterface(ty) || e.tagOf(a) != "" {
 		return
 	}
+	_, _, host := e.tg.HostDiagonal(ty)
 	// A VALUE THE HOST MADE is of the type it made it at, which is the host's: where that is not what is wanted, by the verifier's own
 	// relation (W5), it is said here in the program's words. Exempt whatever its type, `bytes.ToUpper(t)`'s []byte given to go.text,
-	// which wants a bytestring, reached W5 (assessment-2026-12-21b, item 1). PlantHostGivenExempt.
-	if made, given := e.hostGiven(a); given {
+	// which wants a bytestring, reached W5 (assessment-2026-12-21b, item 1). PlantHostGivenExempt. And WHATEVER IS WANTED, the
+	// host's set or the language's: a bytestring and a bytes.Reader given for a []byte, Array(0..255), reached it too, found by
+	// random programs of host calls (reach-2026-12-21). PlantHostMadeAtHostsAlone.
+	// (where a set of the language's is wanted, a value of its kind is the decision's to bound, Array(0..255) given for Array(0..127)
+	// or the host's integer for an Int: only a value of another kind, a text or an object for a table, is refused here)
+	if made, given := e.hostGiven(a); given && (host || !PlantHostMadeAtHostsAlone && !e.languagesOwn(made) && e.kindOf(made) != e.kindOf(ty)) {
 		if PlantHostGivenExempt || made == "" || e.tg.Agrees(made, ty) {
 			return
 		}
 		why := ", whose values only the host's functions make"
-		if ty == "string" { // the language's own, entered from the host's text by its decode (ADR 0030)
+		switch {
+		case ty == "string": // the language's own, entered from the host's text by its decode (ADR 0030)
 			why = ": go.text(…) is a host's text as one"
+		case !host: // a set of the language's, which the program's own values are of too
+			why = ""
 		}
 		e.refuse("in argument %d of %s: %s is the host's %s, but %s is required here%s", i+1,
 			core.ShowName(name), e.nameOf(a), core.ShowSet(made), core.ShowSet(ty), why)
+	}
+	if !host {
+		return
 	}
 	sort := e.sortOf(a)
 	is := map[string]string{"int": "Int", "string": "String", "bool": "Bool", "num": "N", "tuple": "a tuple", "table": "a table"}[sort]
@@ -802,6 +818,10 @@ func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
 	}
 	e.refuse("in argument %d of %s: %s is %s, but %s is required here, whose values only the host's functions make", i+1, core.ShowName(name), e.nameOf(a), is, core.ShowSet(ty))
 }
+
+// PlantHostMadeAtHostsAlone asks a value the host made of its type only where the host's own set is wanted, as before
+// (TestAVerifiersFailureIsTheCompilers).
+var PlantHostMadeAtHostsAlone bool
 
 // PlantHostGivenExempt leaves a value the host made, at whatever type, to the IR's verifier, as before (TestAVerifiersFailureIsTheCompilers).
 var PlantHostGivenExempt bool

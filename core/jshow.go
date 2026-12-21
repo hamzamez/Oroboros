@@ -25,6 +25,11 @@ import (
 // ShowName is a name as J writes it: σ_J, a module path quoted
 // (“ `go/fmt`.Println “).
 func ShowName(n string) string {
+	// A C STRING'S VARIANT IS ITS DECLARATION (emit/cstrbuf.go, ADR 0168), `CreateFileA#nul1` the function a program called
+	// CreateFileA with a table where a C string is wanted: named by what it wrote, raw or not (the book's finding 343). PlantVariantNamed.
+	if i := strings.Index(n, "#nul"); i > 0 && len(n) > i+4 && strings.Trim(n[i+4:], "0123456789") == "" && !PlantVariantNamed {
+		n = n[:i]
+	}
 	// A RAW CALL IS ITS DECLARATION'S HOST PRODUCT (emit/retract.go), named by
 	// the declaration a program wrote: `#raw:windows/libloaderapi:F` is
 	// windows/libloaderapi.F, RawName's dots back (a module path holds no `:`)
@@ -686,3 +691,6 @@ func SetJName(n string) string {
 	}
 	return prefix + b.String()
 }
+
+// PlantVariantNamed shows a C string's variant by its own name, `CreateFileA#nul1`, as before (TestACStringsVariantIsItsDeclaration).
+var PlantVariantNamed bool

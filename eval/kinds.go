@@ -106,6 +106,28 @@ func (e *ev) fits(v Val, ty, where string) {
 	if have == "num" && where == "in argument 1 of decimal" {
 		more = ": a number with a fraction has a numeral for each count of places, num.decimal(x, 2)"
 	}
+	// A VARIANT'S VALUE IS SAID AS ONE: an Option a host call answers, given where its payload is wanted, is held as its tag and its slots, and
+	// was called "a tuple of 2"; it is a value of its set, which a `case` takes apart (the book's finding 342). PlantVariantSaidAsTuple.
+	if t, ok := e.read(v).(tup); ok && len(t.vs) > 0 && have == "tuple" && !PlantVariantSaidAsTuple {
+		if name := e.tagOf(t.vs[0]); name != "" {
+			if sum, ok := e.prog.Sums[name]; ok {
+				var arms []string
+				for _, c := range sum.Variants {
+					arm := "'" + c.Name
+					if len(c.Payload) > 0 {
+						arm += "(x)"
+					}
+					arms = append(arms, arm+" -> …")
+				}
+				it, said := e.nameOf(v), e.nameOf(v)
+				if strings.HasPrefix(it, "a tuple") { // a value with no name of its own: the argument
+					it, said = "the argument", "…"
+				}
+				panic(refusal{fmt.Sprintf("%s: %s is a value of %s, a variant, but %s is required here: take it apart with `case %s { %s }`",
+					where, it, core.ShowSet(name), set, said, strings.Join(arms, "; ")), true, false})
+			}
+		}
+	}
 	panic(refusal{fmt.Sprintf("%s: %s is %s, but %s is required here%s", where, e.nameOf(v), show[have], set, more), true, false})
 }
 
@@ -473,3 +495,6 @@ func (e *ev) ownTable(g graph) tab {
 
 // PlantWrittenLiteralShared gives a call that may write it a literal's static data, as before (TestALiteralACallWritesIsItsOwn).
 var PlantWrittenLiteralShared bool
+
+// PlantVariantSaidAsTuple calls a variant's value given where another set is wanted a tuple, as before (TestAVariantGivenForItsPayloadIsSaid).
+var PlantVariantSaidAsTuple bool

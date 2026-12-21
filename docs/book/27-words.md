@@ -377,6 +377,11 @@ a rule stored where the author says
 
 ---
 
+A third program is too large for a chapter and has a tutorial of its own:
+**[Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/)** reads a whole text editor, a window with menus,
+dialogs, files and printing, 1,091 lines in twelve lessons. It picks up where
+[chapter 25](25-c.md) stops.
+
 This is the last chapter. The idea under all of them is small enough to say in a breath.
 *Write what you mean: an integer, a set, a table, a failure. Let the compiler turn it into
 what the host already does well. And have it prove, before the program exists, that the two

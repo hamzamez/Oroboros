@@ -156,6 +156,9 @@ hero:
       text: From a file to a program
       link: /00-compiling
     - theme: alt
+      text: Windows programming, a tutorial
+      link: https://hamzamez.github.io/tinyretropad/
+    - theme: alt
       text: Ask a question
       link: ${REPO}/discussions
 ---

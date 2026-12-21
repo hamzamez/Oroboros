@@ -73,7 +73,8 @@ By dependence, a wrong answer first (none known):
 
 1. **The memory model: what is decided, and what of it is built** (hamza, 2026-12-21: "let see what we have before we add anything"). The
    frame of a host object looks decided: the modes are sugar for the logic underneath. Read every document and decision of it, and
-   list what each decided and what is built, before anything is proposed.
+   list what each decided and what is built, before anything is proposed. Read: [memory-state.md](memory-state.md). The frame is ADR 0191 item 3,
+   built for windows (conngraph) and not for ADR 0256's epochs.
 2. **What sorting means, met by a program**: encoding/binary's varint with deltas, a posting list (`postings`): the deltas of a sorted
    set are the inverse of its prefix sums, and each a prefix code, so decode ∘ encode is the sorted set. It needs `sort.Ints` to say
    that its result is ordered and that it permutes, `∀ k : x'[k] ∈ elems(x)`.

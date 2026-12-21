@@ -735,23 +735,29 @@ func (o *outliner) group(bs []*block) {
 		}
 		// AND TWO CONSTANTS EVERY BLOCK AGREES ON ARE ONE (Plotkin's least general generalization, 1970: one disagreement, one
 		// variable): `l >= 48 && l <= 57 -> l - 48` and `… 65 … 90 …` of base32's two alphabets made 57 two parameters, the `&&`'s
-		// test and its arm's π, and the π was no longer implied by the guard (W6, storechain-2026-12-21). PlantConstantsApart.
+		// test and its arm's π, and the π was no longer implied by its guard (W6, storechain-2026-12-21). Every use of the second
+		// reads the first, and the second is a parameter no use reads: a renaming, not an equality to record. Recorded in `same`,
+		// whose keys the renumbering below moves, the verifier read two other values as one (segment-lent, json-tree). PlantConstantsApart.
+		one := map[V]V{}
 		for i := range extra {
 			for j := 0; j < i && !PlantConstantsApart; j++ {
-				one := true
+				all := true
 				for _, b := range cl {
-					one = one && b.literal[extraAt[i]] == b.literal[extraAt[j]]
+					all = all && b.literal[extraAt[i]] == b.literal[extraAt[j]]
 				}
-				if one {
-					if g.same == nil {
-						g.same = map[V]V{}
-					}
-					if _, has := g.same[extra[i]]; !has {
-						g.same[extra[i]] = extra[j]
-					}
+				if all {
+					one[extra[i]] = extra[j]
 					break
 				}
 			}
+		}
+		if len(one) > 0 {
+			renameUses(g.Body, func(v V) V {
+				if w, ok := one[v]; ok {
+					return w
+				}
+				return v
+			})
 		}
 		// AND THE BODY READS THEM AS ONE: a parameter every call gives another's value is that value, so its uses are the other's.
 		// The text then says it (ADR 0038): a π the guard of another name justifies (len %2 beside len %0) is W6's again, where

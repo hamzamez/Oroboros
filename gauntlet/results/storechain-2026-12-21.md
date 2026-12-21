@@ -41,8 +41,11 @@ pass there.
 - **The outliner made 57 two parameters** (a fault of the compiler, found on windows): `digit`'s two alphabets' instances were one
   outlined function, and the constants they disagree on its parameters. 57 occurs twice, in `l <= 57`'s test and in its arm's π, and
   as two parameters the π was no longer implied by its guard (W6, IR_P not verified). Plotkin's least general generalization (1970)
-  maps one disagreement to one variable: two lifted constants equal in every block are now one, through the map the free parameters
-  already used. `PlantConstantsApart`, `TestTwoEqualConstantsAreOneParameter`, on Go and windows.
+  maps one disagreement to one variable: two lifted constants equal in every block are now one, every use of the second renamed to the
+  first. `PlantConstantsApart`, `TestTwoEqualConstantsAreOneParameter`, on Go and windows. **My first form recorded them in `same`**,
+  the map that tells the verifier two parameters are equal, as the free parameters' are. A lifted constant becomes a parameter only after
+  the function is renumbered, so its keys then named other values, and the verifier read %10 as another: the differential's
+  segment-lent and json-tree did not verify on windows (W6 and W7). The renaming needs no equality recorded, and none is.
 
 ## lib/base32
 

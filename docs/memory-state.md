@@ -3,7 +3,9 @@
 hamza, 2026-12-21: *"we have researched and decided a lot about it, and this looks to me like something we already decided … we said
 the modes are sugar for the underlying logic, but we may not have implemented all of it. don't leave anything, let see what we have
 before we add anything."* Written for the first item of assessment-2026-12-21f's plan, after `occur` (qp-2026-12-21) met three walls.
-Nothing here is proposed; each line is a decision, where it is written, and whether the code has it.
+Nothing here is proposed; each line is a decision, where it is written, and whether the code has it. **Corrected the same day**, each row read again against its
+ADR's status and the code: `inout` and `linear` as one word was withdrawn on 2026-11-30, `FindTextA` and ownership's step 4 are built, and of `occur`'s three walls
+one is the compiler's (§3).
 
 ## 1. The answer, first
 
@@ -36,7 +38,7 @@ call reads of an object. A value of `Bytes(x)` or `Lookup(x, p)` is a read of x'
 | 0084 item 8 | uninitialized memory never visible; `out S` a set of tables the host fills | **yes**; uninit as a typestate (U1) **no**, by measurement |
 | 0084 item 9, P2 | a host's pointer parameter is a view lent for one call, its mode from SAL | **yes**; what it does told to LLVM (`captures(none)`, `noalias`, `readonly`…) **no**, speed alone |
 | 0084 item 10, P3 | a handle a host type with equality, its failure a niche | **yes** (ADR 0146) |
-| 0084 item 11, P4 | a pointer the host keeps is a protocol of views (FindTextA) | **no**: until a program needs FindTextA |
+| 0084 item 11, P4 | a pointer the host keeps is a protocol of views (FindTextA) | **yes**, as `kept` ([keptstruct](../gauntlet/results/keptstruct-2026-11-30.md), `examples/native/find-win.oro`) |
 | 0084 item 12, P5 | a family indexed by a constant, one declaration per member | **yes** (ADR 0141) |
 | 0084 item 13, P6 | memory the host returns: owned, persistent, or **lent for an epoch** (`GlobalLock` to `GlobalUnlock`) | owned and persistent **yes**; the epoch **no** (trigger: a clipboard reader; hamza 2026-11-29: a formula on the declarations, ADR 0191 item 3) |
 | 0084 item 14 | a codec, a partial isomorphism; a record's layout a codec | layouts **yes** (6d); a product of codecs **no** (trigger) |
@@ -52,7 +54,7 @@ call reads of an object. A value of `Bytes(x)` or `Lookup(x, p)` is a read of x'
 | 0191 item 3 | `GlobalLock`'s view, taken back by `GlobalUnlock`, the end required once | **no** (P6's epoch) |
 | 0191 item 4 | a variadic of places, the mode on its list | **no**: none asked (hamza, 2026-11-29) |
 | 0191 item 5 | what a call is lent it owns separately, x ↦ v ∗ y ↦ w: a place lent once per call | **yes**, as a rule (no ∗ written) |
-| 0191 item 6 | `inout` and `linear` one word; `nonempty`, `comma_ok` gone | **no**: 49 declarations say `inout`, 188 `linear` |
+| 0191 item 6 | `nonempty` gone; `inout` and `linear` one word, `comma_ok` gone | the first **yes**; the other two **withdrawn** 2026-11-30 (its "Why not", [words](../gauntlet/results/words-2026-11-30.md)): `t ∈ Array(V) inout` lends the place, `linear` the table's elements, and the set cannot say which |
 | window-research §4, W18 | a read of a window after the call that ends it refused, naming the copy | **yes** |
 | not-built (0191) | `self′ == self` of a host object: a call that leaves the object as it was ends no window | **no** (trigger: a program whose copy costs; `unzip` measured none) |
 | not-built (0069) | a lent **object** a later call ends (`json.Decoder.Buffered`) | **no** (trigger) |
@@ -76,8 +78,8 @@ per-window state at `GWLP_USERDATA`, a host object holding our code (`Scanner.Sp
 ### 2.5 The compiler's own storage (ADR 0096–0100, 0238–0245; ownership-research; containment-research)
 
 A value's storage released at its death, regions by size class, a dead region serving the next, one allocator subsuming the frame and
-the record: **built**. ownership-research's one set of rules: steps 1 to 3 **built** (ownheap, ownrule), step 4, Go's two passes on
-the same signatures, **not**. containment-research: steps 1 and 2 **built**, a word moved out of a dying table **not** (a leak, no
+the record: **built**. ownership-research's one set of rules: steps 1 to 3 **built** (ownheap, ownrule), and step 4, Go's two passes on
+the same signatures ([ownstep4](../gauntlet/results/ownstep4-2026-12-16.md)). containment-research: steps 1 and 2 **built**, a word moved out of a dying table **not** (a leak, no
 wrong answer). carried-research §2.5, an owner part of the type: the same, by its step 7. None of this is the frame of a host object;
 it is who frees what the program made.
 
@@ -86,22 +88,21 @@ it is who frees what the program made.
 `elems(t)` is a set; `sort.by` promises its answer in order and holds each element as often as the table did (`sort.alike`, `sort.count`):
 **built**, for the language's `sort.by`. Go's `sort.Ints` says none of it.
 
-## 3. `occur`'s three walls, against this
+## 3. `occur`'s three walls, against this: one is the compiler's
 
-1. **The frame of a host object**: decided, 0191 item 3; built for a window's memory; not applied to 0256's epochs (§1). With it,
-   `sa.New(t)` claimed new would make x's state end only at a call touching x's component, and the text's length would survive the
-   `Fprintf`s. It needs, as conngraph did, true claims on the declarations the program calls: `New` keeps `t` (no `t′ ↦ _`), makes a
-   new Index (`ensure r ↦ _`); `os.ReadFile` answers a new table.
-2. **A permutation keeps a pointwise fact**: decided, 0231/0233, for `sort.by`. `occur` can use `sort.by`; or Go's `sort.Ints`
-   declared with the same promise, the plan's next item.
-3. **A pure call's table and its term**: 0256 item 1 has a pure call's value equal its symbol at equal arguments; built for an integer
-   (two `BlockSize`s are equal), not for a table's length (`len(Bytes(x))` against the value `b`). Decided; not built.
+Measured 2026-12-21 in a scratch worktree, the epochs as they are and with none begun (`PlantObjectsTimeless`, the most any frame rule could give):
+
+1. **The frame of a host object is the wall.** Decided, 0191 item 3; built for a window's memory; not applied to 0256's epochs (§1). With no epoch begun `occur` is proven, 35 of 35
+   operations and 10 of 10 loops; with them, `size(x) == len(t)` is not known where `places` is called, the calls between beginning epochs. The one claim owed is `New`'s, `r ↦ _`: `ReadFile`, `Fprintf` and `Writer.Write` state theirs already.
+2. **A permutation keeps a pointwise fact**: no wall. `sort.by` carries it today (0231, 0233); Go's `sort.Ints` says nothing.
+3. **A pure call's table and its term**: no wall. `Bytes` made pure would hide a window (0191's Consequences); a declared length, `size(self)` pure, `len(${self}.Bytes())`, is an integer and enough.
+
+What the measurement does not show: that the graph gives this program all that no epoch does, which is the build's to show. And the program guards its segment, `lo <= hi && hi <= len(t)`:
+the bisection's claim, s[r − 1] ≤ i < s[r], was not established as first written, which is the logic's and no part of the memory model.
 
 ## 4. Not built, and nothing decided against it
 
-From not-built and the documents, every item of the memory model left: Option D's expansion of the binders into formulas, and ∗; `inout`
-and `linear` as one word; 0191's graph for an object's state (the epochs); `self′ == self` of a host object; a lent object
-(`Buffered`); P6's epoch (`GlobalLock`); P4 (FindTextA); a segment moved out; a host function writing two tables; a product of codecs;
-LLVM's attributes from the modes; a variadic of places; shared and atomic views; uninit as a typestate; the root region; ownership's
-step 4 on Go; a word moved out of a dying table; per-window state; a host object holding our code. Each has its trigger in
-not-built.md; the first two and the epochs have none, being the decided form of what is built.
+From not-built and the documents, every item of the memory model left: Option D's expansion of the binders into formulas, and ∗; 0191's graph for an object's state (the epochs); `self′ == self` of a host object; a lent object
+(`Buffered`); P6's epoch (`GlobalLock`); a segment moved out; a host function writing two tables; a product of codecs;
+LLVM's attributes from the modes; a variadic of places; shared and atomic views; uninit as a typestate; the root region; a word moved out of a dying table; per-window state; a host object holding our code. Each has its trigger in
+not-built.md; the first and the epochs have none, being the decided form of what is built.

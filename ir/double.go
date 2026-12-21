@@ -427,17 +427,28 @@ func SelectDouble(tg *emit.Target, f *Func) int {
 	// and a join of −7 and 2⁶⁴ − 2 compared with 9 and then multiplied by 2⁷⁰ had no row (TestRandomGuards' seeds 655399202
 	// and 705492804). With the name taken down here too, the use is a read-back and the step holds again. A π all of whose uses
 	// E realizes stays E's, so no program accepted before changes.
+	//
+	// AND A NAME BELOW ONE TAKEN DOWN IS THE WORD'S TOO: a π of the word is a restriction of it, so it is typed as it is and needs no
+	// read-back of its own. It kept the type of the row its source had left, wider than the word, and IR_P did not verify (W6; a
+	// guard inside a guard's arm, TestRandomGuards' seed 975925802, nestedpi-2026-12-21). PlantNameBelowKeepsRow.
 	if !PlantDoubleNameKeepsRow {
 		var down []*Pi
+		word := map[V]bool{} // the names taken down, and those below them
 		f.Walk(func(r *Region) {
 			for i := range r.Pis {
 				pi := &r.Pis[i]
+				if word[pi.Of] && !PlantNameBelowKeepsRow {
+					word[pi.V] = true
+					f.Types[pi.V] = "int"
+					continue
+				}
 				if !cand[is.root(pi.Of)] || !inWord(pi.V) {
 					continue
 				}
 				for _, u := range uses[pi.V] {
 					if !allowed(u) {
 						down = append(down, pi)
+						word[pi.V] = true
 						break
 					}
 				}
@@ -772,6 +783,10 @@ func HasTwoByOne(tg *emit.Target) bool {
 // 2-by-1 division is emulated, so one product of two digits and a few sums cost less than it (reciprocal-2026-12-03). Where it is
 // an instruction (Go's DIVQ, LLVM's), the instruction is faster than the product's dependent chain, and the kernel's division stays.
 func Reciprocal(tg *emit.Target) bool { return tg.DoubleDivide == "emulated" && !PlantDivisionByKernel }
+
+// PlantNameBelowKeepsRow leaves a name below one taken down to the word the type of the double word's row, as before (cmd/build's
+// TestANameBelowOneTakenDownIsTheWords).
+var PlantNameBelowKeepsRow bool
 
 // PlantDoubleNameKeepsRow types every name of a double-word value as its source, as before: a join past both words whose name
 // an arm proves a word, read there by an operation of ℤ, is then left in no row and refused (TestAnArmsNameOfTheDoubleWordIsAWord).

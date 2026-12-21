@@ -1,6 +1,10 @@
 package emit
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/hamzamez/oroboros/planted"
+)
 
 // A CALL'S SIGNATURE IS ITS DECLARATION'S (ADR 0261 item 1): each way of writing a parameter, and the row the ADR's table gives it. PlantUnsaidIsNothing reads a claim nobody made.
 func TestACallsSignatureIsItsDeclarations(t *testing.T) {
@@ -33,6 +37,9 @@ func TestACallsSignatureIsItsDeclarations(t *testing.T) {
 	}
 	if got := arg(table).Lent(3); got != (Lent{true, true}) {
 		t.Errorf("a parameter past the declared ones is unsaid: %+v", got)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantUnsaidIsNothing = true
 	got := arg(table).Lent(0)

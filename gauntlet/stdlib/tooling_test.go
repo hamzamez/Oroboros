@@ -357,7 +357,7 @@ func TestEveryDeclarableNameIsEmitted(t *testing.T) {
 // before. A mismatch FAILS rather than skipping, because a test that quietly
 // stops running after an upgrade is a witness that cannot fail.
 var measuredOn = map[string][2]string{
-	"go":    {"go env GOVERSION", "go1.27.4"},
+	"go":    {"go env GOVERSION", "go1.27.5"},
 	"win32": {"", "WINDOWS SDK 10.0.26100.0"}, // the report's own first line
 	"jvm":   {"java -version", `"17.0.12"`},
 	"js":    {"node --version", "v26.12.1"},

@@ -985,7 +985,9 @@ func (e *ev) oneSort(a, b Val) {
 		ma, ha := e.hostGiven(a)
 		mb, hb := e.hostGiven(b)
 		// a String: of the sort, not given by the host as another set
-		isString := func(sort, m string, h bool) bool { return sort == "string" && (!h || m == "string" && !PlantHostTextBesideHostString) }
+		isString := func(sort, m string, h bool) bool {
+			return sort == "string" && (!h || m == "string" && !PlantHostTextBesideHostString)
+		}
 		// a host's text: the String embeds in it by the target's edge and not back (axiom String ⊆ bytestring)
 		hostText := func(m string, h bool) bool {
 			if !h || m == "" || m == "string" {

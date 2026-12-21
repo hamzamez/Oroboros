@@ -1,0 +1,57 @@
+// mailhdr: A MESSAGE'S HEADER, READ AND WRITTEN BACK IN ONE FORM.
+//
+//   mailhdr < MESSAGE     From, To and Cc, each address normalized; the Subject decoded; the Date in UTC; and the body's length
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's net/mail and mime (targets/go). An address is a pair (name, addr-spec), and String is a section
+// of ParseAddress: Parse ∘ String = id on addresses, so String ∘ Parse is an idempotent normalization of address text, a retraction
+// onto the texts String writes. Two texts of one address are written alike, `"Ann B" <ann@x.org>` and `Ann B <ann@x.org>` as one,
+// and this program's output, read again, is written as it is: mailhdr ∘ mailhdr = mailhdr on what it writes. A subject's encoded words
+// (RFC 2047) are decoded, and a date is one instant whatever its zone, so it is written in UTC (RFC 3339).
+//
+// Status 0; 1 where the message cannot be read, or a header that is there cannot be parsed, each said on standard error.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/strings
+use go/net/mail
+use go/net/mail/Message
+use go/net/mail/Header
+use go/net/mail/Address
+use go/mime/WordDecoder
+use go/time
+use go/time/Time
+use go/errors
+use result
+
+// the key's addresses, normalized and joined, or nothing where the message has no such key; 1 where it cannot be parsed
+fn addresses(h ∈ mail.Header, key ∈ go.bytestring) (Int) {
+    case Header.AddressList(h, key) {
+        result.'ok(t) -> {
+            ignore(fmt.Printf("%s: %s\n", key, strings.Join(array { Address.String(t[i]) : i ∈ 0..len(t) - 1 }, ", ")))
+            0
+        }
+        result.'err(e) -> if errors.Is(e, mail.ErrHeaderNotPresent()) { 0 } else { ignore(fmt.Fprintln(gos.Stderr(), "mailhdr:", key, e)); 1 }
+    }
+}
+
+export fn main() {
+    case mail.ReadMessage(gos.Stdin()) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "mailhdr:", e)); gos.Exit(1) }
+        result.'ok(m) -> {
+            h = Message.Header(m)
+            bad = addresses(h, "From") + addresses(h, "To") + addresses(h, "Cc")
+            s = Header.Get(h, "Subject")
+            subject = case WordDecoder.DecodeHeader(WordDecoder.new(), s) { result.'ok(d) -> d; result.'err(e) -> s }
+            ignore(fmt.Println("Subject:", subject))
+            dated = case Header.Date(h) {
+                result.'ok(t) -> { ignore(fmt.Println("Date:", Time.Format(Time.UTC(t), time.RFC3339()))); 0 }
+                result.'err(e) -> if errors.Is(e, mail.ErrHeaderNotPresent()) { 0 } else { ignore(fmt.Fprintln(gos.Stderr(), "mailhdr: Date", e)); 1 }
+            }
+            (n, r) = io.Copy(io.Discard(), Message.Body(m))
+            ignore(r)
+            ignore(fmt.Println("Body:", n, "bytes"))
+            gos.Exit(if bad + dated > 0 { 1 } else { 0 })
+        }
+    }
+}

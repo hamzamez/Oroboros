@@ -6,8 +6,10 @@
 // texts String writes): two texts of one address are written alike. A message is a header, a map from canonical keys to values,
 // and a body: a key is read whatever its case (Get canonicalizes it), and a missing date is ErrHeaderNotPresent.
 //
-// WHAT IS NOT DECLARED: ParseAddressList and AddressList (a Go table of *Address), AddressParser (a WordDecoder of mime's), a
-// Header's own map (map[string][]string), until a program needs them.
+// AN ADDRESS LIST is a word of addresses, a table of the host's made by the call (ParseAddressList, a Header's AddressList), each
+// normalized as one is: the list's text read back is the word of their Strings joined by ", ".
+//
+// WHAT IS NOT DECLARED: AddressParser (a WordDecoder of mime's), a Header's own map (map[string][]string), until a program needs them.
 module go/net/mail {
     use result
     pub set Address = host "*mail.Address"
@@ -17,6 +19,9 @@ module go/net/mail {
     // the address (name, addr) as a value: the struct literal
     pub fn AddressOf(name ∈ bytestring, addr ∈ bytestring) (Address) pure { host expr "&mail.Address{Name: ${name}, Address: ${addr}}" import "net/mail" }
     pub fn ParseAddress(address ∈ bytestring) (result.Result(Address, error)) pure { host expr "mail.ParseAddress(${address})" import "net/mail" }
+    pub fn ParseAddressList(list ∈ bytestring) (r ∈ result.Result(Array(Address), error)) pure ensure r ↦ _ {
+        host expr "mail.ParseAddressList(${list})" import "net/mail"
+    }
     pub fn ParseDate(date ∈ bytestring) (result.Result(`go/time`.Time, error)) pure { host expr "mail.ParseDate(${date})" import "net/mail" }
     pub fn ReadMessage(r ∈ `go/io`.Reader) (result.Result(Message, error)) { host expr "mail.ReadMessage(${r})" import "net/mail" }
     module Address {
@@ -34,5 +39,9 @@ module go/net/mail {
         // the first value of the key, canonicalized; "" where it is missing
         pub fn Get(self ∈ `go/net/mail`.Header, key ∈ bytestring) (bytestring) pure { host expr "${self}.Get(${key})" import "net/mail" }
         pub fn Date(self ∈ `go/net/mail`.Header) (result.Result(`go/time`.Time, error)) pure { host expr "${self}.Date()" import "net/mail" }
+        // the key's addresses, parsed; ErrHeaderNotPresent where the key is missing
+        pub fn AddressList(self ∈ `go/net/mail`.Header, key ∈ bytestring) (r ∈ result.Result(Array(`go/net/mail`.Address), error)) pure ensure r ↦ _ {
+            host expr "${self}.AddressList(${key})" import "net/mail"
+        }
     }
 }

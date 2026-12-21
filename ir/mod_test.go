@@ -75,10 +75,10 @@ func TestATermsClosedOperationIsNotTheProgramsTerm(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := c.Counts["t-f"].Ops; n != 1 {
+	if n := c.Counts["f"].Ops; n != 1 {
 		t.Errorf("the program's count: %d operations, want 1 (its addition)", n)
 	}
-	if n := c.Counts["t-f"].Proven; n != 0 {
+	if n := c.Counts["f"].Proven; n != 0 {
 		t.Errorf("the addition of two whole words is unproven, trapped: %d proven", n)
 	}
 }

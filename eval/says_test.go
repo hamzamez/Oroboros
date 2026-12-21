@@ -96,7 +96,7 @@ func TestTheReportIsPrinted(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{"2 operation(s) past every word and the double word, held exactly: a * b; a * b * c",
-		"integers-volume: 3 operation(s) in arbitrary precision"} {
+		"volume: 3 operation(s) in arbitrary precision"} {
 		found := false
 		for _, s := range said {
 			found = found || strings.Contains(s, want)

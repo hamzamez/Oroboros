@@ -231,7 +231,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-assert.oro -->
 ```
-oro: claims-main: an `assert` does not follow at its point: 2 * m == lo + hi
+oro: main: an `assert` does not follow at its point: 2 * m == lo + hi
   known: 0 <= k, k <= 3
   false at: k = 1
 ```
@@ -457,7 +457,7 @@ first position *not* in the part still to search, and `m - 1` has not been looke
 
 <!-- gen go docs/book/code/claims/no-bsearch.oro -->
 ```
-oro: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
+oro: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= lo && lo <= hi && hi <= len(a) && (∀ k ∈ 0..lo - 1 : a(k) < t) && (∀ k ∈ hi..len(a) - 1 : t < a(k))
   known: 0 <= lo, lo <= 0, lo < hi, 0 < hi, hi <= 6
 ```
 
@@ -513,7 +513,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-pmax.oro -->
 ```
-oro: claims-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
+oro: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, ∀ j ∈ 0..i - 1 : m(j) >= t(j)
   known: 0 < i, i <= 4
   false at: i = 2
 ```
@@ -584,7 +584,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 
 <!-- gen go docs/book/code/claims/no-zero.oro -->
 ```
-oro: claims-main: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
+oro: main: an `assert` is false: ∃ i ∈ 0..len(a) - 2 : a(i) == 0
 ```
 
 Over the whole table, the last position is the range's end, and there the `where` gives the 0:
@@ -721,7 +721,7 @@ export fn pair(n ∈ 0..1000) (Int) {
 
 <!-- gen go docs/book/code/claims/no-lend.oro -->
 ```
-oro: claims-pair: total's parameter b is in buffer(0..9), which is not proven here
+oro: pair: total's parameter b is in buffer(0..9), which is not proven here
   known: 0 <= n, n <= 1000
   false at: n = 10
   run at n = 10: false there
@@ -836,7 +836,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-larger-call.oro -->
 ```
-oro: claims-main: larger's `where` is false at a call: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u), which does not hold
+oro: main: larger's `where` is false at a call: larger requires ∀ u ∈ `Int` : ∀ v ∈ `Int` : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 The call also owes `pure`: a λ that writes a cell, or prints, is refused there, since its two answers
@@ -1115,7 +1115,7 @@ export fn parity(n ∈ -100..100, t ∈ Array(Int)) (Int) where len(t) == 2 { t[
 
 <!-- gen go docs/book/code/claims/no-rem.oro -->
 ```
-oro: claims-parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
+oro: parity: t[n % 2] is an indexing, and 0 <= n % 2 does not follow
   known: 0 <= n + 100, n <= 100
   false at: n = -1
 ```
@@ -1130,7 +1130,7 @@ export fn ratio(a ∈ 0..9, b ∈ 0..9) (Int) where a != b { 100 / (a - b) }
 
 <!-- gen go docs/book/code/claims/unequal.oro -->
 ```
-note: claims-ratio: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: ratio: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 ```
 
 The goal, `a - b != 0`, is the fact `a != b` moved across the equals sign, proven once for
@@ -1235,7 +1235,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/claims/no-small.oro -->
 ```
-oro: claims-main: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
+oro: main: an `assert` does not follow at its point: ∀ i ∈ 0..len(t) - 1 : t(i) <= 9
   known: 2 < 3 * n, 3 * n <= 60
   false at: n = 4
 ```
@@ -1255,7 +1255,7 @@ to be tested:
 
 <!-- gen go docs/book/code/claims/no-small.oro -checked -->
 ```
-note: claims-main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
 note: -checked: 1 claim(s) are checks, not proofs
 ```
 
@@ -1291,7 +1291,7 @@ export fn sum_text(a ∈ go.Word, b ∈ go.Word) (String) { strconv.Itoa(a + b) 
 
 <!-- gen go docs/book/code/claims/no-add.oro -->
 ```
-oro: claims-sum-text: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+oro: sum-text: 1 of 1 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
   + [-18446744073709551616, 18446744073709551614] in a + b
 ```
 
@@ -1461,9 +1461,9 @@ export fn both(a ∈ Even, b ∈ Even) (set { 2 * k : k ∈ 0..100 }) { a + b }
 
 <!-- gen go docs/book/code/claims/multiples.oro -->
 ```
-note: claims-half: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: half: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
-note: claims-both: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: both: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 ```
 
 `half` loses nothing, and is proven to lose nothing, because `n` is even. `both` proves that two even
@@ -1481,7 +1481,7 @@ export fn next(n ∈ 0..20) (Int) { half(n + 1) }
 
 <!-- gen go docs/book/code/claims/no-multiples.oro -->
 ```
-oro: claims-next: half requires n % 2 == 0, which does not follow here
+oro: next: half requires n % 2 == 0, which does not follow here
   known: 0 <= n, n <= 20
   false at: n = 0
   run at n = 0: false there

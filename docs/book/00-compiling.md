@@ -110,8 +110,9 @@ export fn twice_plus(n ∈ 0..100) (Int) { n * 2 + 1 }
 ```
 
 **`oro gen`** prints the host's source for each `export`, without building anything. `-o` writes it
-to a file. Every function it emits begins with the file's name, or with what `-name` says; this book's
-blocks are made with the name of the chapter's folder:
+to a file. Every function it emits begins with the file's name, or with what `-name` says, and what the
+compiler says of a function names it as the program does; this book's blocks are made with the name of
+the chapter's folder:
 
 ```bash
 oro gen -name=compile twice.oro
@@ -119,7 +120,7 @@ oro gen -name=compile twice.oro
 
 <!-- gen go docs/book/code/compile/twice.oro -->
 ```go
-note: compile-twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: twice-plus: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func CompileTwicePlus(v0 int) int {
     return ((v0 * 2) + 1)

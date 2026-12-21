@@ -935,7 +935,7 @@ windows:
 
 <!-- gen windows docs/book/code/def/copies.oro -->
 ```llvm
-note: def-both: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: both: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 define i64 @def_both(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1) #0 {
 …
@@ -965,7 +965,7 @@ export fn four(a ∈ 0..65536, b ∈ 0..65536, c ∈ 0..65536, d ∈ 0..65536) (
 
 <!-- gen windows docs/book/code/def/kept.oro -->
 ```llvm
-note: def-four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 define i64 @def_four(i64 range(i64 0, 65537) %v0, i64 range(i64 0, 65537) %v1, i64 range(i64 0, 65537) %v2, i64 range(i64 0, 65537) %v3) #0 {
 ```
@@ -976,7 +976,7 @@ copied into:
 
 <!-- gen go docs/book/code/def/kept.oro -->
 ```go
-note: def-four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: four: 5 of 5 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 A definition can also be an alias, which costs nothing and leaves no trace:

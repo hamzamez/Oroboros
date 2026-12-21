@@ -122,9 +122,8 @@ proven programs of the corpus (`examples/logic/`).
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **A refusal names the program, never the compiler's own function**: `intervals-main` and the double word's theory, where a counter had no bound.
-2. **The survey's walls read against what is built**: its A ("a callback, not built", 27) and H ("variadic over any", 31), each name re-read.
-3. **Go's packages, two programs**: `gz` by `compress/gzip`, its law gunzip ∘ gzip = id; an archive written by `archive/tar`.
+1. **The survey's walls read against what is built**: its A ("a callback, not built", 27) and H ("variadic over any", 31), each name re-read.
+2. **Go's packages, two programs**: `gz` by `compress/gzip`, its law gunzip ∘ gzip = id; an archive written by `archive/tar`.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); what a call leaves as it was of a host's object, and the two allocations of π's round (each measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network.
 

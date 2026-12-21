@@ -535,7 +535,7 @@ export fn any(n ∈ Int) (String) { string_of(n) }
 
 <!-- gen go docs/book/code/text/no-any.oro -->
 ```
-oro: text-any: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
+oro: any: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
 ```
 
 There is no character number −5 and none at ten million; 1114111 is 0x10FFFF. With the
@@ -570,7 +570,7 @@ export fn wide(n ∈ 0..70000) (String) { string_of(n) }
 
 <!-- gen go docs/book/code/text/no-hole.oro -->
 ```
-oro: text-wide: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
+oro: wide: string_of requires ((n >= 0 && n <= 55295) || (n >= 57344 && n <= 1114111)), which does not follow
   known: 0 <= n, n <= 70000
   false at: n = 55296
   run at n = 55296: false there
@@ -1126,7 +1126,7 @@ export fn hidden() (String) { open_name("report\u{0}.txt") }
 
 <!-- gen go docs/book/code/text/no-cname.oro -->
 ```
-oro: text-hidden: open_name's `where` is false at a call: open_name requires nulfree("report\u{0}.txt"), which does not hold
+oro: hidden: open_name's `where` is false at a call: open_name requires nulfree("report\u{0}.txt"), which does not hold
 ```
 
 and a string nobody tested is not assumed good:
@@ -1140,7 +1140,7 @@ export fn unknown(s ∈ String) (String) { open_name(s) }
 
 <!-- gen go docs/book/code/text/no-unknown.oro -->
 ```
-oro: text-unknown: open_name requires nulfree(s), which does not follow here
+oro: unknown: open_name requires nulfree(s), which does not follow here
 ```
 
 There is a second homomorphism of the same kind, and you can already write it. **`s != ""`** says `s`
@@ -1167,7 +1167,7 @@ export fn blank() (String) { part("") }
 
 <!-- gen go docs/book/code/text/no-empty.oro -->
 ```
-oro: text-blank: part's `where` is false at a call: part requires "" != "", which does not hold
+oro: blank: part's `where` is false at a call: part requires "" != "", which does not hold
 ```
 
 A piece built from a non-empty one, or read from a table whose every entry is non-empty, is

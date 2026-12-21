@@ -389,7 +389,8 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   intervals); a grammar's semantics by the module, a fold the program writes today; the shorthand in a `pub` variant (ADR 0247).
 
 - feed ([feed](../../gauntlet/results/feed-2026-12-21.md)): a refusal inside the double word's theory, where a program's counter had no
-  bound, named `intervals-main` and the theory's shifts and not the program's line; encoding/xml's Unmarshal by a Go type.
+  bound, lists the theory's shifts and not the program's operation, a comparison of a value held as its residue mod 2¹²⁸ (its name
+  the program's since [programnames](../../gauntlet/results/programnames-2026-12-21.md)); encoding/xml's Unmarshal by a Go type.
 
 ## 9. Waiting for a program
 

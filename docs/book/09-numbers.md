@@ -478,7 +478,7 @@ export fn third(n ∈ 0..1000) { n ÷ 3 }
 
 <!-- gen go docs/book/code/numbers/no-grid.oro -->
 ```
-oro: numbers-third: numbers-third: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
+oro: third: third: a result of sort N names no grid, so no numerator a caller reads holds it: declare it in D(k, lo..hi) or fixed(d, lo..hi) (ADR 0188, numbers.md §2)
 ```
 
 (`fixed(3, 0..1000)` is the answer here.) Or you say which nearby number you will accept in its
@@ -1026,8 +1026,8 @@ export fn small(n ∈ 0..10^18, m ∈ 0..10^18) (Bool) {
 
 <!-- gen go docs/book/code/numbers/past-e.oro -->
 ```go
-note: numbers-small: 3 operation(s) past every word and the double word, held exactly: n * m; n * m * 0.0825; n * m * 0.0825 * 0.0825
-note: numbers-small: 4 operation(s) in arbitrary precision
+note: small: 3 operation(s) past every word and the double word, held exactly: n * m; n * m * 0.0825; n * m * 0.0825 * 0.0825
+note: small: 4 operation(s) in arbitrary precision
 …
 ```
 
@@ -1078,7 +1078,7 @@ export fn over(mills ∈ 0..1000) (Bool) {
 
 <!-- gen go docs/book/code/numbers/no-places.oro -->
 ```
-oro: numbers-over: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
+oro: over: twice requires mills * 0.001 ∈ D(2, 0..1000000000) at a, which does not follow
   known: 0 <= mills, mills <= 1000
   false at: mills = 1
   run at mills = 1: false there
@@ -1262,7 +1262,7 @@ export fn add(x ∈ F64, y ∈ F64) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-overflow.oro -->
 ```
-oro: numbers-add: numbers-add: round(F64, x + y) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
+oro: add: add: round(F64, x + y) may overflow F64: its term within ±(2^1024 - 2^970) is not proven (it is in [-Inf, +Inf]); narrow the operands' sets, F64 ∩ [lo, hi] as set { x ∈ F64 : lo <= x && x <= hi }, or bound a loop's trip count (ADR 0086, numbers.md §3, §5)
 ```
 
 Refused, and for §9.7's reason: a rounding must land in its set. `F64` has a largest element,
@@ -1369,7 +1369,7 @@ export fn half(n ∈ 0..2^60) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-exact.oro -->
 ```
-oro: numbers-half: numbers-half: an integer made a double in round(F64, n ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
+oro: half: half: an integer made a double in round(F64, n ÷ 2) must be within ±2^53, where it is one: not proven (it is in [0, 1.152921504606847e+18]) (ADR 0086, numbers.md §3, §5)
 ```
 
 ### What doubles may not do
@@ -1386,7 +1386,7 @@ export fn positive(x ∈ Small, y ∈ Small) (Bool) { x + y > 0 }
 
 <!-- gen go docs/book/code/numbers/no-interior.oro -->
 ```
-oro: numbers-positive: numbers-positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
+oro: positive: positive: x + y is a number of N made from doubles and not rounded: no representation holds it yet, an exact interior is step 2 (numbers.md §5, §9); round it, round(F64, …), or write round(F64) { … }
 ```
 
 With decimals the compiler could hold the exact sum, because it knew the denominator. A double's
@@ -1407,7 +1407,7 @@ export fn floor_sum(x ∈ Small, y ∈ Small) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-down.oro -->
 ```
-oro: numbers-floor-sum: numbers-floor-sum: round(F64, x + y), 'down: no target realizes a rounding onto F64 but to the nearest: IEEE 754's directed modes are the host's dynamic state (ADR 0086, numbers.md §6.2)
+oro: floor-sum: floor-sum: round(F64, x + y), 'down: no target realizes a rounding onto F64 but to the nearest: IEEE 754's directed modes are the host's dynamic state (ADR 0086, numbers.md §6.2)
 ```
 
 **One operation per rounding.** `a * b + c` rounded once is a different number from `a * b`
@@ -1427,7 +1427,7 @@ export fn fused(a ∈ Small, b ∈ Small, c ∈ Small) (F64) {
 
 <!-- gen go docs/book/code/numbers/no-fused.oro -->
 ```
-oro: numbers-fused: numbers-fused: round(F64, a * b + c): no declaration of target go realizes it (numbers.md §6.2): a target realizes round(F64, t) by a declaration whose ensure is r == round(F64, t), each operand a double, an integer or a constant that is a double; a rounding inside it is its own operation, and an exact interior (a term of doubles rounded once) is step 2
+oro: fused: fused: round(F64, a * b + c): no declaration of target go realizes it (numbers.md §6.2): a target realizes round(F64, t) by a declaration whose ensure is r == round(F64, t), each operand a double, an integer or a constant that is a double; a rounding inside it is its own operation, and an exact interior (a term of doubles rounded once) is step 2
 ```
 
 The block form rounds each operation, and it compiles:

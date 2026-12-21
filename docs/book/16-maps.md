@@ -290,7 +290,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-full.oro -->
 ```
-oro: state-main: a map's capacity requires len(m) < 2, which does not follow
+oro: main: a map's capacity requires len(m) < 2, which does not follow
 ```
 
 Before each
@@ -314,7 +314,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 16 {
 
 <!-- gen go docs/book/code/state/distinct.oro -->
 ```go
-note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func StateDistinct(v0 []uint32) int {
     v5 := make(map[int]int, 16)
@@ -355,7 +355,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) where len(t) <= 17 {
 
 <!-- gen go docs/book/code/state/no-distinct.oro -->
 ```
-oro: state-distinct: a map's capacity requires len(m) < 16, which does not follow
+oro: distinct: a map's capacity requires len(m) < 16, which does not follow
   known: 0 <= i, i <= 16, i < len(t), len(t) <= 17
   false at: i = 16, len(t) = 17
 ```
@@ -377,7 +377,7 @@ export fn distinct(t ∈ Array(0..10^6)) (Int) {
 
 <!-- gen go docs/book/code/state/distinct-guard.oro -->
 ```go
-note: state-distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: distinct: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 `len(m) < 16` is the fact the store needs, tested where it is needed, and the `else` arm is
@@ -663,7 +663,7 @@ export fn flags(b ∈ Bool) (Int) {
 
 <!-- gen go docs/book/code/state/no-bool-key.oro -->
 ```
-oro: state-flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
+oro: flags: a map's key is an integer or a string, and this one's is Bool: a lookup needs a dictionary whose equality is the key's on every target, built for the two alone (maps.md §2, ADR 0189)
 ```
 
 ## 16.4 Two numbers that add up

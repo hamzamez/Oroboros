@@ -536,7 +536,7 @@ export fn unsafe(a ∈ 0..100, b ∈ 0..100) (Bool) { a / b > 2 && b != 0 }
 
 <!-- gen go docs/book/code/choice/no-guard.oro -->
 ```
-oro: choice-unsafe: `/` requires b != 0, which does not follow here
+oro: unsafe: `/` requires b != 0, which does not follow here
   known: 0 <= b, b <= 100
   false at: b = 0
   run at a = 0, b = 0: false there

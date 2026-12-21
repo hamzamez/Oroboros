@@ -199,9 +199,11 @@ its part of it, and the intervals' part is now exactly that, checked against the
 A parse now promises what its events are: at most half its table, each at a place in the text, proven of the library once its
 loop says so, so a program that reads them tests neither ([parsepromise](gauntlet/results/parsepromise-2026-12-21.md)).
 
-1. A refusal names the program's own functions, never the compiler's.
-2. The survey of Go's packages read against what is built: two of its walls are.
-3. Two more programs on Go's packages: a file compressed and expanded by `compress/gzip`, and an archive written by `archive/tar`.
+A refusal and a note name a function as the program does: `main`, where they said `gen-main`
+([programnames](gauntlet/results/programnames-2026-12-21.md)).
+
+1. The survey of Go's packages read against what is built: two of its walls are.
+2. Two more programs on Go's packages: a file compressed and expanded by `compress/gzip`, and an archive written by `archive/tar`.
 
 ## Try it
 

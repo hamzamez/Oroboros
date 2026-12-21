@@ -98,7 +98,7 @@ oro gen -name=tour sum.oro
 
 <!-- gen go docs/book/code/tour/sum.oro -->
 ```go
-note: tour-sum-to: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: sum-to: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func TourSumTo(v0 int) int {
     var v4 int = 0
@@ -382,7 +382,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/no-mid.oro -->
 ```
-oro: tour-main: an `assert` is false: 2 * m == lo + hi
+oro: main: an `assert` is false: 2 * m == lo + hi
 ```
 
 The claim is false when `lo + hi` is odd, and the compiler found the call where it is. What is
@@ -587,7 +587,7 @@ so a host there can call `square` with one. Windows' callers are C programs, and
 
 <!-- gen windows docs/book/code/tour/square.oro -->
 ```
-oro: tour-square: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
+oro: square: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
@@ -731,7 +731,7 @@ export fn double(n) { n * 2 }
 
 <!-- gen go docs/book/code/tour/no-set.oro -->
 ```
-oro: tour-double: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
+oro: double: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
 ```
 
 Running a definition at each call writes its body down once per call. For a small one that is
@@ -787,7 +787,7 @@ integer into digits and hands them to the system, and this program uses it three
 
 <!-- gen windows docs/book/code/tour/kept.oro -->
 ```llvm
-note: tour-main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
+note: main: 3 of 3 integer operations bounded; 3 of 3 loop(s) proven terminating
 …
 define range(i64 0, 9901) i64 @tour_main() #0 {
 …
@@ -1126,7 +1126,7 @@ export fn third(t ∈ Array(Int)) (Int) { t[2] }
 
 <!-- gen go docs/book/code/tour/no-index.oro -->
 ```
-oro: tour-third: t[2] is an indexing, and 2 < len(t) does not follow
+oro: third: t[2] is an indexing, and 2 < len(t) does not follow
   false at: len(t) = 0
 ```
 
@@ -1198,7 +1198,7 @@ export fn prefix_sums(t ∈ Array(0..255)) (Array(Int)) {
 
 <!-- gen go docs/book/code/tour/sums.oro -->
 ```
-note: tour-prefix-sums: 2 operation(s) past every word and the double word, held exactly: acc + t[i]; acc + t[i]
+note: prefix-sums: 2 operation(s) past every word and the double word, held exactly: acc + t[i]; acc + t[i]
 …
 func TourPrefixSums(v0 []byte) []*big.Int {
 ```
@@ -1767,7 +1767,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/tour/trap.oro -->
 ```
-oro: tour-main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
+oro: main: 1 of 2 integer operation(s) cannot be proven to stay inside the word of target go, [-9223372036854775808, 9223372036854775807] and [0, 18446744073709551615]
   * [9, +inf] in p * p
 ```
 

@@ -277,7 +277,7 @@ and the Go that is left is the two answers:
 
 <!-- gen go docs/book/code/induction/odds.oro -->
 ```go
-note: induction-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
     v3 := (strconv.Itoa(9))
     fmt.Println(v3)
@@ -322,7 +322,7 @@ export fn f(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/induction/no-outside.oro -->
 ```
-oro: induction-f: an `assert` does not follow at its point: times(0, 0) == 0
+oro: f: an `assert` does not follow at its point: times(0, 0) == 0
 ```
 
 The first assertion holds. The second asks how often 0 can be taken from 0, and the header said that
@@ -370,7 +370,7 @@ Chapter 14 said the commonest mistake in a loop is being off by one. Start this 
 
 <!-- gen go docs/book/code/induction/no-skip.oro -->
 ```
-oro: induction-main: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
+oro: main: a loop's invariant does not hold on entry: 1 <= len(t) && 0 == sum(t, 1)
 ```
 
 This is a different kind of refusal from chapter 14's. Every index in that loop is inside the table.
@@ -422,7 +422,7 @@ export fn average(t ∈ Array(0..100)) (r ∈ Int) where 1 <= len(t) && len(t) <
 
 <!-- gen go docs/book/code/induction/average.oro -->
 ```
-note: induction-average: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: average: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 The lemma's table is an `Array(0..100)`, and that is part of the theorem. Used on a table of other
@@ -438,7 +438,7 @@ export fn f(t ∈ Array(0..1000)) (Int) {
 
 <!-- gen go docs/book/code/induction/no-premise.oro -->
 ```
-oro: induction-f: bounded's parameter t is in Array(0..100), which is not proven here
+oro: f: bounded's parameter t is in Array(0..100), which is not proven here
   false at: len(t) = 1
 ```
 
@@ -531,7 +531,7 @@ export fn area(a ∈ 0..1000, b ∈ 0..1000) (Int) where a <= b {
 
 <!-- gen go docs/book/code/induction/no-squares.oro -->
 ```
-oro: induction-area: an `assert` does not follow at its point: a * a <= b * b
+oro: area: an `assert` does not follow at its point: a * a <= b * b
   known: 0 <= a, a <= 1000, 0 <= b, b <= 1000, a <= b
   false at: a = 1, b = 2
   run at a = 1, b = 2: it holds there: what the compiler knows does not decide it
@@ -622,7 +622,7 @@ export fn main() { io.print_int(power(3, 100)) }
 
 <!-- gen go docs/book/code/induction/no-fast.oro -->
 ```
-oro: induction-main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
+oro: main: a loop's invariant does not hold at every iteration: it is not kept by every `again`, 0 <= k && r * pow(b, k) == pow(x, n)
   known: 2 < b, 0 < r, 0 < k, k <= 100
 ```
 
@@ -731,7 +731,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/induction/no-order.oro -->
 ```
-oro: induction-main: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
+oro: main: sort.by's `where` is false at a call: sort.by requires ∀ u ∈ elems(t) : ∀ v ∈ elems(t) : c(u, v) == 0 - c(v, u), which does not hold
 ```
 
 `u - v + 1` says that 503 comes after itself. Given such a comparison, sorts in other languages
@@ -762,7 +762,7 @@ export fn lowest(t ∈ Array(0..1000)) (Int) where len(t) >= 1 {
 
 <!-- gen go docs/book/code/induction/no-unsorted.oro -->
 ```
-oro: induction-lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
+oro: lowest: least requires ∀ i ∈ 0..len(a) - 1 : ∀ j ∈ 0..len(a) - 1 : i <= j ⇒ a(i) <= a(j), which does not follow here
   known: 0 < len(t)
   false at: len(t) = 2
 ```

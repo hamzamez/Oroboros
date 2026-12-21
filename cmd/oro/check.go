@@ -100,7 +100,7 @@ func proven(targetDir, src, target, path string, verbose bool) error {
 		loops += leg.Loops
 		halts += leg.Halts
 		if verbose {
-			fmt.Printf("  %-24s %3d/%-3d ops  %d/%d loops\n", strings.TrimPrefix(u.Name, "intervals-"), leg.Proven, leg.Ops, leg.Halts, leg.Loops)
+			fmt.Printf("  %-24s %3d/%-3d ops  %d/%d loops\n", u.Local, leg.Proven, leg.Ops, leg.Halts, leg.Loops)
 			for _, m := range leg.Unproven {
 				fmt.Printf("      %s\n", m)
 			}
@@ -218,14 +218,14 @@ func summarize(out string, accepted bool) string {
 		var keep []string
 		for _, l := range lines {
 			if strings.Contains(l, "integer operations bounded") || strings.Contains(l, "in arbitrary precision") {
-				keep = append(keep, strings.TrimPrefix(strings.TrimPrefix(l, "note: "), "gen-")) // a function by the name the program gives it
+				keep = append(keep, strings.TrimPrefix(l, "note: ")) // a function by the name the program gives it (eval.Compile)
 			}
 		}
 		return strings.Join(keep, "; ")
 	}
 	for _, l := range lines {
 		if l = strings.TrimSpace(l); l != "" && !strings.HasPrefix(l, "note:") && l != "exit status 1" {
-			return strings.TrimPrefix(strings.TrimPrefix(l, "oro: "), "gen-")
+			return strings.TrimPrefix(l, "oro: ")
 		}
 	}
 	return "refused"

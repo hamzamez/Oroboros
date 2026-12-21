@@ -798,7 +798,7 @@ export fn fact(n ∈ 0..20) (-2^63..2^63-1) {
 
 <!-- gen go docs/book/code/loop/fact.oro -->
 ```go
-note: loop-fact: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: fact: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func LoopFact(v0 int) int {
     var v4 int = 1
@@ -894,7 +894,7 @@ As written, `s` is a number of thirty million bits after a million rounds. This 
 
 <!-- gen go docs/book/code/loop/generator.oro -->
 ```go
-note: loop-main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: main: 3 of 3 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
             if (v10 >= v1) {
                 v8 = (v9 & 4294967295)
@@ -958,10 +958,10 @@ export fn meet(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/loop/stops.oro -->
 ```
-note: loop-up: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
-note: loop-down: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-note: loop-halvings: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
-note: loop-meet: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: up: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: down: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: halvings: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: meet: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 The argument is the same each time, and it is the only argument there is for a loop ending:
@@ -993,7 +993,7 @@ export fn stuck(n ∈ 0..9) (Int) {
 
 <!-- gen go docs/book/code/loop/stuck.oro -->
 ```go
-note: loop-stuck: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
+note: stuck: 0 of 0 integer operations bounded; 0 of 1 loop(s) proven terminating
 …
 func LoopStuck(v0 int) int {
     for {
@@ -1044,7 +1044,7 @@ export fn year_of(days ∈ 1..100000) (1980..2300) {
 
 <!-- gen go docs/book/code/loop/zune.oro -->
 ```
-note: loop-year-of: 4 of 4 integer operations bounded; 0 of 1 loop(s) proven terminating
+note: year-of: 4 of 4 integer operations bounded; 0 of 1 loop(s) proven terminating
 …
 ```
 
@@ -1094,7 +1094,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/zune-fixed.oro -->
 ```
-note: loop-year-of: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: year-of: 4 of 4 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 ```
 
@@ -1175,7 +1175,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/ones.oro -->
 ```
-note: loop-main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 ```
 
@@ -1214,7 +1214,7 @@ export fn pairs(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/loop/nested.oro -->
 ```go
-note: loop-pairs: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: pairs: 4 of 4 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
 func LoopPairs(v0 int) int {
     var v4 int = 0
@@ -1279,7 +1279,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/loop/digitsums.oro -->
 ```
-note: loop-main: 0 of 0 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: main: 0 of 0 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
 ```
 

@@ -364,7 +364,7 @@ export fn scale(n ∈ 0..255, k ∈ -1..8) (Int) { n << k }
 
 <!-- gen go docs/book/code/bits/no-count.oro -->
 ```
-oro: bits-scale: `<<` requires k >= 0, which does not follow here
+oro: scale: `<<` requires k >= 0, which does not follow here
   known: 0 <= k + 1, k <= 8
   false at: k = -1
   run at n = 0, k = -1: false there
@@ -397,8 +397,8 @@ export fn shrink(n ∈ -2^63..2^63-1, k ∈ 0..1000) (Int) { n >> k }
 
 <!-- gen go docs/book/code/bits/scale.oro -->
 ```go
-note: bits-scale: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-shrink: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: scale: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: shrink: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsScale(v0 int, v1 int) int {
     return (v0 << v1)
@@ -438,11 +438,11 @@ export fn differ(a ∈ 0..255, b ∈ 0..255) (0..255) { a ⊕ b }
 
 <!-- gen go docs/book/code/bits/facts.oro -->
 ```go
-note: bits-low: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-low-mod: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-top: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-join: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-differ: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: low: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: low-mod: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: top: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: join: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: differ: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsLow(v0 int) int {
     return (v0 & 255)
@@ -704,8 +704,8 @@ export fn sub32(a ∈ U32, b ∈ U32) (U32) { (a - b) mod 2^32 }
 
 <!-- gen go docs/book/code/bits/wrap.oro -->
 ```go
-note: bits-add32: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: bits-sub32: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: add32: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: sub32: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsAdd32(v0 int, v1 int) int {
     v2 := (v0 + v1)
@@ -1017,7 +1017,7 @@ export fn third(a ∈ 0..2^40, b ∈ 0..2^40) (U32) { (a * b / 3) mod 2^32 }
 
 <!-- gen go docs/book/code/bits/product.oro -->
 ```go
-note: bits-low: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: low: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsLow(v0 int, v1 int) int {
     v2 := (v0 * v1)
@@ -1027,8 +1027,8 @@ func BitsLow(v0 int, v1 int) int {
 
 <!-- gen go docs/book/code/bits/third.oro -->
 ```go
-note: bits-third: 2 operation(s) past every word and the double word, held exactly: a * b; a * b / 3
-note: bits-third: 2 operation(s) in arbitrary precision
+note: third: 2 operation(s) past every word and the double word, held exactly: a * b; a * b / 3
+note: third: 2 operation(s) in arbitrary precision
 …
 ```
 
@@ -1050,7 +1050,7 @@ export fn middle(a ∈ 0..2^40, b ∈ 0..2^40) (U32) { (a * b >> 8) mod 2^32 }
 
 <!-- gen go docs/book/code/bits/shifted.oro -->
 ```go
-note: bits-middle: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: middle: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func BitsMiddle(v0 int, v1 int) int {
     v2 := (v0 * v1)

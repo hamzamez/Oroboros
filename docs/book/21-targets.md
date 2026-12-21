@@ -474,7 +474,7 @@ export fn overflow() (Int) {
 
 <!-- gen go docs/book/code/hosts/lies.oro -->
 ```go
-note: hosts-overflow: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: overflow: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func HostsOverflow() int {
     v0 := int(1000)
@@ -562,7 +562,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/hosts/no-window.oro -->
 ```
-oro: hosts-main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is read after `go/bytes/Buffer`.Reset, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+oro: main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is read after `go/bytes/Buffer`.Reset, which may write that memory. Copy it before that call, or read it before (ADR 0191)
 ```
 
 (Without that refusal the program prints `SECON`: five bytes, and not its own.) `go.string_of_bytes(v)`
@@ -729,7 +729,7 @@ export fn main() (Bool) {
 
 <!-- gen browser docs/book/code/hosts/no-seen.oro -->
 ```
-oro: hosts-main: an `assert` does not follow at its point: before == after
+oro: main: an `assert` does not follow at its point: before == after
 ```
 
 So a fact learned by asking an object is good until the object is next touched, and no longer.
@@ -802,7 +802,7 @@ export fn comma(s ∈ go.bytestring) (Int) {
 
 <!-- gen go docs/book/code/hosts/no-print.oro -->
 ```
-oro: hosts-comma: the λ calls `go/fmt`.Println, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
+oro: comma: the λ calls `go/fmt`.Println, an effect, and its host does not promise the order or the number of its calls (`go/strings`.RunePred is not `ordered`): the effect's history would be the host's, which may differ between releases (Theorem D, ADR 0143). Make the λ pure, or pass it to a host whose declaration is `ordered`
 ```
 
 The message names `Println` and not `io.print_int`, because that is where the effect is: the library's
@@ -941,7 +941,7 @@ export fn ones(t ∈ Array(Int)) (Int) {
 
 <!-- gen browser docs/book/code/hosts/no-histogram-any.oro -->
 ```
-oro: hosts-ones: h[x] is an indexing, and 0 <= x does not follow
+oro: ones: h[x] is an indexing, and 0 <= x does not follow
   false at: x = -1
 ```
 

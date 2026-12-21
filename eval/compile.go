@@ -45,6 +45,22 @@ var OutlineAt = 8
 
 // Compile takes every entry point of a program through staging, the decision, the representations and the target's printer.
 func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, note func(string)) (us []Unit, err error) {
+	// A REFUSAL AND A NOTE NAME THE PROGRAM'S FUNCTIONS, by the names it gives them: an entry point's unit is named
+	// prefix-local for the printer's namespace, and that name had reached what a reader is told, `gen-main` from build and
+	// `intervals-main` from check, each command trimming its own prefix or not (assessment-2026-12-21 §5). The map from the
+	// program's names to the printer's is injective, so its inverse is taken here, once. PlantPrinterNamesSaid.
+	said := programNames(prefix, r)
+	if note != nil {
+		inner := note
+		note = func(n string) { inner(said(n)) }
+	}
+	defer func() {
+		if err != nil {
+			if t := said(err.Error()); t != err.Error() {
+				err = &namedError{err, t}
+			}
+		}
+	}()
 	err = ran(checked, note, func(run map[string]bool) error {
 		us, err = compile(tg, r, prefix, checked, note, true, run)
 		var o *ir.OpenClaims
@@ -63,6 +79,37 @@ func Compile(tg *emit.Target, r *core.Resolved, prefix string, checked bool, not
 // A LOADING REFUSAL IS THE FILE'S: what the program's environment and the checks before staging refuse (a name no module
 // binds, an address, a spread) is said with the file the program is, as the old route's loading said it; a refusal staging
 // finds says the definition it is in. cmd/gen and cmd/build put the file before a FileError. PlantLoadingUnfiled.
+// namedError is a refusal as the program's names say it, the error it was kept beneath (a FileError, an OpenClaims).
+type namedError struct {
+	err  error
+	text string
+}
+
+func (e *namedError) Error() string { return e.text }
+func (e *namedError) Unwrap() error { return e.err }
+
+// programNames gives a text with each entry point's printer name, prefix-local, said as the program's, local; a longer
+// name first, so that main2's is not taken for main's and a 2.
+func programNames(prefix string, r *core.Resolved) func(string) string {
+	var olds []string
+	for _, q := range r.Exports {
+		olds = append(olds, prefix+"-"+strings.TrimSuffix(q[strings.LastIndex(q, ".")+1:], core.OwnSuffix))
+	}
+	sort.Slice(olds, func(i, j int) bool { return len(olds[i]) > len(olds[j]) })
+	return func(t string) string {
+		if PlantPrinterNamesSaid {
+			return t
+		}
+		for _, o := range olds {
+			t = strings.ReplaceAll(t, o, o[len(prefix)+1:])
+		}
+		return t
+	}
+}
+
+// PlantPrinterNamesSaid leaves a refusal and a note with the printer's names, gen-main, as before (TestARefusalNamesTheProgramsFunction).
+var PlantPrinterNamesSaid bool
+
 type FileError struct{ Err error }
 
 func (e *FileError) Error() string { return e.Err.Error() }

@@ -90,7 +90,7 @@ export fn power(n ∈ -2..10) (Int) { 2^n }
 
 <!-- gen go docs/book/code/integers/no-power.oro -->
 ```
-oro: integers-power: `^` requires n >= 0, which does not follow here
+oro: power: `^` requires n >= 0, which does not follow here
   known: 0 <= n + 2, n <= 10
   false at: n = -1
   run at n = -1: false there
@@ -110,7 +110,7 @@ export fn power(n ∈ 0..10) (1..1024) { 2^n }
 
 <!-- gen go docs/book/code/integers/power.oro -->
 ```
-note: integers-power: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: power: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
         if (v6 == 0) {
             break
@@ -486,7 +486,7 @@ fits a word, since it does not, so it does not use one:
 
 <!-- gen go docs/book/code/integers/square.oro -->
 ```go
-note: integers-square: 1 operation(s) in arbitrary precision
+note: square: 1 operation(s) in arbitrary precision
 …
 func IntegersSquare(v0 *big.Int) *big.Int {
     return (new(big.Int).Mul(v0, v0))
@@ -522,7 +522,7 @@ export fn square64(n ∈ -3037000499..3037000499) (-2^63..2^63-1) { n * n }
 
 <!-- gen go docs/book/code/integers/word.oro -->
 ```go
-note: integers-square64: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: square64: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersSquare64(v0 int) int {
     return (v0 * v0)
@@ -596,10 +596,10 @@ export fn remainder(a ∈ 0..100, b ∈ 1..50) (0..49) { a % b }
 
 <!-- gen go docs/book/code/integers/intervals.oro -->
 ```go
-note: integers-sum: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-difference: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-product: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-quotient: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: sum: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: difference: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: product: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: quotient: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersProduct(v0 int, v1 int) int {
     return (v0 * v1)
@@ -663,9 +663,9 @@ export fn through_a_name(n ∈ -2^63..2^63-1) (Int) { small = n >= 0 && n < 1000
 
 <!-- gen go docs/book/code/integers/facts.oro -->
 ```go
-note: integers-both-sides: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-the-other-way: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-through-a-name: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: both-sides: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: the-other-way: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: through-a-name: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersBothSides(v0 int) int {
     if ((v0 >= 0) && (v0 < 1000)) {
@@ -751,7 +751,7 @@ export fn main(k ∈ -9..9) (Int) { inv(100, k) }
 
 <!-- gen go docs/book/code/integers/no-nonzero.oro -->
 ```
-oro: integers-main: inv requires -9 <= d && d <= -1 || 1 <= d && d <= 9, which does not follow here
+oro: main: inv requires -9 <= d && d <= -1 || 1 <= d && d <= 9, which does not follow here
   known: 0 <= k + 9, k <= 9
   false at: k = 0
   run at k = 0: false there
@@ -796,7 +796,7 @@ export fn squared(n ∈ -2^63..2^63-1) (0..10^6) { c = clamp(n, 0, 1000); c * c 
 
 <!-- gen go docs/book/code/integers/clamp.oro -->
 ```go
-note: integers-squared: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: squared: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 ```
 
@@ -815,7 +815,7 @@ export fn share(total ∈ 0..100, people ∈ 0..100) (Int) { total / people }
 
 <!-- gen go docs/book/code/integers/no-zero.oro -->
 ```
-oro: integers-share: `/` requires people != 0, which does not follow here
+oro: share: `/` requires people != 0, which does not follow here
   known: 0 <= people, people <= 100
   false at: people = 0
   run at total = 0, people = 0: false there
@@ -846,7 +846,7 @@ export fn one_over_nothing() (Int) { 1 / 0 }
 
 <!-- gen go docs/book/code/integers/no-zero-literal.oro -->
 ```
-oro: integers-one-over-nothing: `/`'s `where` is false at a call: `/` requires 0 != 0, which does not hold
+oro: one-over-nothing: `/`'s `where` is false at a call: `/` requires 0 != 0, which does not hold
 ```
 
 Three ways to supply the fact:
@@ -913,8 +913,8 @@ export fn wide(n ∈ 0..2^40) (0..2^80) { n * n }
 
 <!-- gen go docs/book/code/integers/above.oro -->
 ```go
-note: integers-wide: 1 operation(s) in arbitrary precision
-note: integers-small: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: wide: 1 operation(s) in arbitrary precision
+note: small: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersSmall(v0 int) int {
     return (v0 * v0)
@@ -949,7 +949,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/integers/no-share-run.oro -->
 ```
-oro: integers-main: `/` requires people != 0, which does not follow here
+oro: main: `/` requires people != 0, which does not follow here
   known: people <= 4, 0 <= people
   false at: people = 0
 ```
@@ -990,8 +990,8 @@ export fn square(n ∈ 0..2^32-1) (0..2^64-1) { n * n }
 
 <!-- gen go docs/book/code/integers/unsigned.oro -->
 ```go
-note: integers-square: 3 operation(s) or conversion(s) in the unsigned word
-note: integers-square: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: square: 3 operation(s) or conversion(s) in the unsigned word
+note: square: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersSquare(v0 int) uint64 {
     return ((uint64(v0) * uint64(v0)))
@@ -1054,8 +1054,8 @@ Here is what this compiler does with the line, whose sets are words that cannot 
 
 <!-- gen go docs/book/code/integers/midpoint.oro -->
 ```go
-note: integers-mid: 6 operation(s) or conversion(s) in the unsigned word
-note: integers-mid: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: mid: 6 operation(s) or conversion(s) in the unsigned word
+note: mid: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersMid(v0 int, v1 int) int {
     return int(((((uint64(v0) + uint64(v1))) / uint64(2))))
@@ -1077,7 +1077,7 @@ export fn mid(lo ∈ -2^63..2^63-1, hi ∈ -2^63..2^63-1) (-2^63..2^63-1) { (lo 
 
 <!-- gen go docs/book/code/integers/mid-signed.oro -->
 ```go
-note: integers-mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersMid(v0 int, v1 int) int {
     v2l, v2c := bits.Add64(uint64(v0), uint64(v1), 0)
@@ -1168,8 +1168,8 @@ export fn volume(a ∈ -2^63..2^63-1, b ∈ -2^63..2^63-1, c ∈ -2^63..2^63-1) 
 
 <!-- gen go docs/book/code/integers/past-e.oro -->
 ```go
-note: integers-volume: 2 operation(s) past every word and the double word, held exactly: a * b; a * b * c
-note: integers-volume: 3 operation(s) in arbitrary precision
+note: volume: 2 operation(s) past every word and the double word, held exactly: a * b; a * b * c
+note: volume: 3 operation(s) in arbitrary precision
 …
 ```
 
@@ -1237,8 +1237,8 @@ Three values are computed, and each is in a word:
 
 <!-- gen go docs/book/code/integers/bloch.oro -->
 ```go
-note: integers-mid: 6 operation(s) or conversion(s) in the unsigned word
-note: integers-mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: mid: 6 operation(s) or conversion(s) in the unsigned word
+note: mid: 2 of 2 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 func IntegersMid(v0 int, v1 int) int {
     return (v0 + int(((((uint64(v1) - uint64(v0))) / uint64(2)))))
@@ -1304,7 +1304,7 @@ export fn next(n ∈ 0..2^63-2) (Int) { n + 1 }
 
 <!-- gen go docs/book/code/integers/edge.oro -->
 ```go
-note: integers-next: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: next: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 ```
 
@@ -1325,8 +1325,8 @@ export fn remainder(a ∈ -2^63..2^63-1, b ∈ -9..-1) (Int) { a % b }
 
 <!-- gen go docs/book/code/integers/corner.oro -->
 ```go
-note: integers-positive-divisor: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
-note: integers-one-less: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: positive-divisor: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+note: one-less: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 …
 ```
 
@@ -1433,7 +1433,7 @@ export fn up_to_five(n ∈ ..5) (..5) { n }
 
 <!-- gen go docs/book/code/integers/open.oro -->
 ```go
-note: integers-natural: 1 operation(s) in arbitrary precision
+note: natural: 1 operation(s) in arbitrary precision
 …
 func IntegersNatural(v0 *big.Int) *big.Int {
     v2 := (big.NewInt(int64(1)))
@@ -1554,7 +1554,7 @@ whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
 ```
-oro: integers-next: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
+oro: next: its parameter n ∈ Int is any integer, and an entry point of target windows takes no integer above its word: its callers are C's, and C has none (K(ℕ*) is this program's own). Bound it, `where n <= …`, or give it a range inside the word
 ```
 
 > **Portability is a property a program has or lacks, and the compiler tells you which.** Most
@@ -1589,7 +1589,7 @@ export fn last(a ∈ 0..2^32-1) (0..999) { a * a / 3 % 1000 }
 
 <!-- gen browser docs/book/code/integers/pair.oro -->
 ```
-note: integers-last: 2 operation(s) of the unsigned word that its pair does not compute, held exactly: a * a; a * a / 3
+note: last: 2 operation(s) of the unsigned word that its pair does not compute, held exactly: a * a; a * a / 3
 …
 export function integersHigh(v0) {
 	const v4 = ((v0 & 65535));
@@ -1642,7 +1642,7 @@ export fn run(n ∈ 0..100) (Int) { digit(n) }
 
 <!-- gen go docs/book/code/integers/no-digit.oro -->
 ```
-oro: integers-run: digit's parameter d is in 0..9, which is not proven here
+oro: run: digit's parameter d is in 0..9, which is not proven here
   known: 0 <= n, n <= 100
   false at: n = 10
   run at n = 10: false there
@@ -1683,7 +1683,7 @@ export fn run(a ∈ 0..10, b ∈ 0..10) (Int) { span(a, b) }
 
 <!-- gen go docs/book/code/integers/no-where.oro -->
 ```
-oro: integers-run: span requires a <= b, which does not follow here
+oro: run: span requires a <= b, which does not follow here
   known: 0 <= a, a <= 10, 0 <= b, b <= 10
   false at: a = 1, b = 0
   run at a = 1, b = 0: false there
@@ -1771,7 +1771,7 @@ export fn inc(n) { n + 1 }
 
 <!-- gen go docs/book/code/integers/no-untyped.oro -->
 ```
-oro: integers-inc: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
+oro: inc: its parameter n states no set: a compiled entry point is called from outside the program, which cannot see what is asked of it (ADR 0206)
 ```
 
 **A function with no header is used at whatever fits its body**, each use on its own:

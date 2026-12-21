@@ -167,7 +167,7 @@ export fn at(t ∈ Array(Int), i ∈ Int) (Int) { t[i] }
 
 <!-- gen go docs/book/code/tables/no-at.oro -->
 ```
-oro: tables-at: t[i] is an indexing, and 0 <= i does not follow
+oro: at: t[i] is an indexing, and 0 <= i does not follow
 ```
 
 `Array(Int)` is the set of tables of integers, of any length and of integers of any size: at an
@@ -240,7 +240,7 @@ export fn first(t ∈ Array(Int)) (Int) { t[0] }
 
 <!-- gen go docs/book/code/tables/no-first.oro -->
 ```
-oro: tables-first: t[0] is an indexing, and 0 < len(t) does not follow
+oro: first: t[0] is an indexing, and 0 < len(t) does not follow
   false at: len(t) = 0
 ```
 
@@ -298,7 +298,7 @@ export fn total(t ∈ Array(0..1000)) (Int) where len(t) <= 10^6 {
 
 <!-- gen go docs/book/code/tables/no-off-by-one.oro -->
 ```
-oro: tables-total: t[i] is an indexing, and i < len(t) does not follow
+oro: total: t[i] is an indexing, and i < len(t) does not follow
   known: len(t) <= 1000000, 0 <= i, i <= 1000000, i <= len(t)
   false at: i = 0, len(t) = 0
 ```
@@ -329,7 +329,7 @@ export fn total(t ∈ Array(0..1000)) (Int) {
 
 <!-- gen go docs/book/code/tables/no-long.oro -->
 ```go
-note: tables-total: 2 operation(s) in arbitrary precision
+note: total: 2 operation(s) in arbitrary precision
 …
         if (v8 < len(v0)) {
             v21l, v21c := bits.Add64(v10, uint64(int(v0[v8])), 0)
@@ -554,7 +554,7 @@ export fn gaps(t ∈ Array(0..1000)) (Array(Int)) {
 
 <!-- gen go docs/book/code/tables/no-gaps.oro -->
 ```
-oro: tables-gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow
+oro: gaps: t[i + 1] is an indexing, and i + 1 < len(t) does not follow
   known: 0 <= i, i <= 9223372036854775806, i < len(t)
   false at: i = 0, len(t) = 1
 ```
@@ -883,7 +883,7 @@ export fn dot(a ∈ Array(0..1000), b ∈ Array(0..1000)) (Int) where len(a) <= 
 
 <!-- gen go docs/book/code/tables/no-dot.oro -->
 ```
-oro: tables-dot: b[i] is an indexing, and i < len(b) does not follow
+oro: dot: b[i] is an indexing, and i < len(b) does not follow
   known: 0 <= i, i <= 999999, i < len(a), i <= len(b), len(a) <= 1000000
   false at: i = 0, len(b) = 0, len(a) = 1
 ```
@@ -1274,8 +1274,8 @@ export fn search(t ∈ Array(Int), x ∈ Int) (Int) where len(t) <= 10^9 {
 
 <!-- gen go docs/book/code/tables/search-gen.oro -->
 ```
-note: tables-search: 2 operation(s) in arbitrary precision
-note: tables-search: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: search: 2 operation(s) in arbitrary precision
+note: search: 6 of 6 integer operations bounded; 1 of 1 loop(s) proven terminating
 ```
 
 Every access proven, every operation on positions in the word, and **1 of 1 loops proven

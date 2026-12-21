@@ -531,7 +531,7 @@ export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
 
 <!-- gen go docs/book/code/data/no-tank.oro -->
 ```
-oro: data-after: the body does not establish 0 <= result && result <= 100; its result is [-inf, +inf]
+oro: after: the body does not establish 0 <= result && result <= 100; its result is [-inf, +inf]
 ```
 
 The declaration said a level is any integer, so `100 - l` is any integer too, and the result's
@@ -595,7 +595,7 @@ export fn after(reading ∈ Int) (0..100) { room('level(reading)) }
 
 <!-- gen go docs/book/code/data/no-reading.oro -->
 ```
-oro: data-after: room's parameter `t'level` is in 0..100, which is not proven here
+oro: after: room's parameter `t'level` is in 0..100, which is not proven here
 ```
 
 The sensor may say anything, so the program has to look before it believes. Test the reading, and
@@ -820,7 +820,7 @@ export fn name(n ∈ 0..1000) (Int) {
 
 <!-- gen go docs/book/code/data/no-cover.oro -->
 ```
-oro: data-name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n % 7 = 5 does not follow
+oro: name: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n % 7 = 5 does not follow
   known: 0 <= n, n <= 1000
   false at: n = 6
   run at n = 6: false there
@@ -897,7 +897,7 @@ export fn code(verb ∈ String) (0..3) {
 
 <!-- gen go docs/book/code/data/no-verb.oro -->
 ```
-oro: data-code: a case is not proven exhaustive: what its other arms leave is not inside its last arm: verb = "put" does not follow
+oro: code: a case is not proven exhaustive: what its other arms leave is not inside its last arm: verb = "put" does not follow
 ```
 
 The last arm must take everything that is left: `_`, a name, or `else`.
@@ -982,7 +982,7 @@ export fn sign(n ∈ -9..9) (Int) {
 
 <!-- gen go docs/book/code/data/no-guard-cover.oro -->
 ```
-oro: data-sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
+oro: sign: a case is not proven exhaustive: what its other arms leave is not inside its last arm: n < 0 does not follow
   known: 0 <= n + 9, n <= 0
   false at: n = 0
   run at n = 0: false there
@@ -1100,7 +1100,7 @@ export fn six(n ∈ 0..1000) (0..5) {
 
 <!-- gen go docs/book/code/data/no-crt.oro -->
 ```
-oro: data-six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: (n % 2 = 1 && n % 3 = 2) does not follow
+oro: six: a case is not proven exhaustive: what its other arms leave is not inside its last arm: (n % 2 = 1 && n % 3 = 2) does not follow
   known: 0 <= n, n <= 1000
   false at: n = 2
   run at n = 2: false there

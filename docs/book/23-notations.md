@@ -724,7 +724,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/notation/asked.oro -->
 ```
-note: notation-main: 60 of 60 integer operations bounded; 4 of 5 loop(s) proven terminating
+note: main: 60 of 60 integer operations bounded; 4 of 5 loop(s) proven terminating
 ```
 
 Run with no argument it adds up `[1, 2]`. Run as `asked "[40,2]"` it prints 42. Now the Go holds a

@@ -345,7 +345,7 @@ export fn day(pays ∈ Array(1..1000)) (0..1000) {
 
 <!-- gen go docs/book/code/machines/day.oro -->
 ```go
-note: machines-day: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: day: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
 func MachinesDay(v0 []uint16) int {
     var v5 int = 0
@@ -542,7 +542,7 @@ export fn main() (Bool) { step(record { a : 'critical, b : 'waiting, locked : fa
 
 <!-- gen go docs/book/code/machines/no-first.oro -->
 ```
-oro: machines-main: step's `where` is false at a call: step requires false == (s.a == 'critical || s.b == 'critical), which does not hold
+oro: main: step's `where` is false at a call: step requires false == (s.a == 'critical || s.b == 'critical), which does not hold
 ```
 
 The third bug is a process that leaves without freeing the lock. It does not break this
@@ -972,7 +972,7 @@ export fn call(at ∈ 0..100, to ∈ 0..100) (0..100) { ride(at, to) }
 
 <!-- gen go docs/book/code/machines/lift.oro -->
 ```
-note: machines-call: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
+note: call: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 …
 ```
 
@@ -990,9 +990,9 @@ Now a lift whose way down goes up:
 
 <!-- gen go docs/book/code/machines/lost.oro -->
 ```
-note: machines-call: 1 operation(s) past every word and the double word, held exactly: f + 1
-note: machines-call: 2 operation(s) in arbitrary precision
-note: machines-call: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
+note: call: 1 operation(s) past every word and the double word, held exactly: f + 1
+note: call: 2 operation(s) in arbitrary precision
+note: call: 1 of 1 integer operations bounded; 1 of 2 loop(s) proven terminating
 …
 ```
 

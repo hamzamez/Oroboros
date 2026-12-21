@@ -248,7 +248,7 @@ export fn spent(n ∈ 0..100) (Int) {
 
 <!-- gen go docs/book/code/state/trip.oro -->
 ```go
-note: state-spent: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
+note: spent: 3 of 3 integer operations bounded; 1 of 1 loop(s) proven terminating
 …
         if (v4 < v0) {
             v10 := (v4 * 3)
@@ -645,7 +645,7 @@ export fn seven(n ∈ 1..100) (Int) {
 
 <!-- gen go docs/book/code/state/no-past.oro -->
 ```
-oro: state-seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here
+oro: seven: b[n] := … is a store, defined only on its table's domain, and n < len(b) is false here
 ```
 
 "A store, defined only on its table's domain": a table is a function on its positions, and
@@ -680,7 +680,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digits.oro -->
 ```
-oro: state-main: h[`…`] is an indexing, and `…` < len(h) does not follow
+oro: main: h[`…`] is an indexing, and `…` < len(h) does not follow
   known: 0 <= i, i <= 11
   false at: i = 11
 ```
@@ -743,7 +743,7 @@ export fn main() {
 
 <!-- gen go docs/book/code/state/no-digit-call.oro -->
 ```
-oro: state-main: histogram's parameter t is in Array(0..9), and is given a value outside it
+oro: main: histogram's parameter t is in Array(0..9), and is given a value outside it
 ```
 
 The claim is checked whether or not `histogram` would ever reach the 10: a set in a header is a
@@ -1372,7 +1372,7 @@ export fn f(k ∈ 0..4) (Int) {
 
 <!-- gen go docs/book/code/state/no-part.oro -->
 ```
-oro: state-f: first_two requires len(b) >= 2, which does not follow here
+oro: f: first_two requires len(b) >= 2, which does not follow here
   known: 0 <= k, k <= 4
   false at: k = 3
   run at k = 3: false there

@@ -979,18 +979,26 @@ func (e *ev) oneSort(a, b Val) {
 	// A HOST'S TEXT AND A STRING ARE TWO SETS, as an argument's check says (hostmade-2026-12-21): the language's String and Go's
 	// string both read as texts here, and `s == os.Args()[0]` reached the verifier's W5 (found by the search of reach-2026-12-21).
 	// Two of the host's texts compare by the host's ==. PlantHostTextEqualsString.
+	// A RELATION OF THE TWO SIDES, NOT OF WHICH CAME FROM A HOST: a String a host call answered (`strings.ToLower(s)`) is a String, and
+	// `args[0] == strings.ToLower(s)` reached W5 while `s == args[0]` was refused (the search, 2026-12-21). PlantHostTextBesideHostString.
 	if !PlantHostTextEqualsString {
 		ma, ha := e.hostGiven(a)
 		mb, hb := e.hostGiven(b)
-		if ha != hb && (x == "string" && !ha || y == "string" && !hb) {
-			made := ma
-			if hb {
-				made = mb
+		// a String: of the sort, not given by the host as another set
+		isString := func(sort, m string, h bool) bool { return sort == "string" && (!h || m == "string" && !PlantHostTextBesideHostString) }
+		// a host's text: the String embeds in it by the target's edge and not back (axiom String ⊆ bytestring)
+		hostText := func(m string, h bool) bool {
+			if !h || m == "" || m == "string" {
+				return false
 			}
-			// a host's text: the String embeds in it by the target's edge and not back (axiom String ⊆ bytestring)
-			if u := e.tg.UnfoldType("", made); made != "" && e.tg.Subsumes("string", u) && !e.tg.Subsumes(u, "string") {
+			u := e.tg.UnfoldType("", m)
+			return e.tg.Subsumes("string", u) && !e.tg.Subsumes(u, "string")
+		}
+		for _, side := range [][2]int{{0, 1}, {1, 0}} {
+			ss, ms, hs := []string{x, y}, []string{ma, mb}, []bool{ha, hb}
+			if isString(ss[side[0]], ms[side[0]], hs[side[0]]) && hostText(ms[side[1]], hs[side[1]]) {
 				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are a String and the host's %s: go.text(…) is a host's text as one (ADR 0186, 0030)",
-					core.ShowSet(made)), true, false})
+					core.ShowSet(ms[side[1]])), true, false})
 			}
 		}
 	}
@@ -1647,6 +1655,9 @@ var PlantSegmentsOverlap bool
 // PlantAnswerNoArgument refuses every language value a λ answers its host at the host's set, as before
 // (TestWhatALambdaGivesItsHost).
 var PlantAnswerNoArgument bool
+
+// PlantHostTextBesideHostString takes a String a host call answered for a host's text at ==, as before (TestNoProgramOfHostCallsReachesTheVerifier).
+var PlantHostTextBesideHostString bool
 
 // PlantHostTextEqualsString takes a String and a host's text for one sort at ==, as before (TestNoProgramOfHostCallsReachesTheVerifier).
 var PlantHostTextEqualsString bool

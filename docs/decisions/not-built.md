@@ -403,6 +403,10 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
 
+- **a bare name in a host declaration's claim** ([hashsize](../../gauntlet/results/hashsize-2026-12-21.md)): `Size(self)` in
+  `go/hash/Hash`.Sum's `ensure`, a member of its own module, was dropped as unbound, where the qualified name binds; every declaration
+  of the corpus writes it qualified. Trigger: a declaration that cannot, or a second claim found dropped;
+
 - **numbers' exact interiors** (numbers.md §5), an optimization since the rational of any size holds one: a term of N held exactly and rounded once; trigger a
   correctly rounded sum or dot product, or an exact geometric predicate (floats-research §18);
 - **numbers' loose ends** (doubles-2026-11-01, grids-2026-11-01): the host's double as its own type

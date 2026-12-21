@@ -185,3 +185,8 @@ and what a message's lParam is the address of, with what a program sends, asked 
   program is the language's, a table made where it stands being the call's own (unwritten-2026-11-29); the realization gave the call the
   program's one static copy of the literal (consttables-research), which every equal literal reads. *A value shared by its realization*:
   sharing a constant is sound only where nothing writes it, and the call that may write was given it.
+- **an entry point declared `()` returned a value**, fixed ([unitjoin](../gauntlet/results/unitjoin-2026-12-21.md)), found 2026-12-21 by
+  the emission check after the join's fix, on the browser: `report-js` and `sieve-js`, each `export fn main()`, returned to their caller the
+  sum and the line they had printed (`return v22`), where the language says the unit. A host call declared `()` answered a value of no
+  sort, which no check read as other than the unit, and the printer returned the body's last value. *A representation taken for a
+  value*: the unit had two in the evaluator, the empty product and a value of no sort, and only the first was checked as `()`.

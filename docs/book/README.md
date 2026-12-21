@@ -94,7 +94,7 @@ finding below that names one of those five by number names it by the number it h
 On 2026-12-20 Notations was added as chapter 23, when the language had them, and the three whole programs
 moved up by one: A ledger is 24, Counting words 25, A text editor 26. A finding keeps its day's number here too.
 The same day State machines was added as chapter 27, at the end, since it uses the proofs of chapters 18 to 20 and chapter 23's notations: nothing was renumbered.
-On 2026-12-21 §9.9 got the program of its own story (hamza: the Vancouver index was told and a bank was shown): an index that drops its fourth digit beside one that rounds it, over a market that goes nowhere.
+On 2026-12-21 §9.9 got the program of its own story (hamza: the Vancouver index was told and a bank was shown): an index that drops its fourth digit beside one that rounds it, over a market that goes nowhere. The bank's interest example after it was removed (hamza: §9.6 says the same of ties, and better).
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a

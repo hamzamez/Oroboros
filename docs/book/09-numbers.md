@@ -963,34 +963,6 @@ between 0 and 10,000. Without that arm the program is refused. With it the progr
 index leaves the board, and each `round` is proven inside its set. Nobody had asked the
 Exchange's program where its index could go.
 
-Ties matter too, and interest shows them. §9.2 computed 1000 at 5% for three years exactly. A bank
-credits interest once a year, in whole cents:
-
-<!-- file docs/book/code/numbers/interest.oro -->
-```oro
-use io
-use num
-
-fn year(balance) { round(D(2, 0..10^6), balance * 1.05) }
-fn year_up(balance) { round(D(2, 0..10^6), balance * 1.05, 'half_away) }
-
-export fn main() {
-    io.print_line(num.decimal(1000 * 1.05 * 1.05 * 1.05, 6))
-    io.print_line(num.decimal(year(year(year(1000))), 2))
-    io.print_line(num.decimal(year_up(year_up(year_up(1000))), 2))
-}
-```
-
-<!-- run go docs/book/code/numbers/interest.oro -->
-```
-1157.625000
-1157.62
-1157.63
-```
-
-After three years the exact balance is 1157.625, halfway between two cents, and the two rules
-for ties give the two neighbours.
-
 ---
 
 ## 9.10 How a machine holds 12.50

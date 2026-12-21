@@ -89,6 +89,29 @@ do), so it can be passed around and shared freely.
 ordinary function in one respect. An ordinary function is defined for every argument of its
 set. A table is defined only on the positions 0 to len − 1.
 
+So a table can be applied the way a function is, with parentheses, and the answer is the same:
+
+<!-- file docs/book/code/tables/apply.oro -->
+```oro
+use io
+
+export fn main() {
+    primes = array { 2, 3, 5, 7, 11 }
+    io.print_int(primes[2])
+    io.print_int(primes(2))
+}
+```
+
+<!-- run go docs/book/code/tables/apply.oro -->
+```
+5
+5
+```
+
+Write the brackets: they tell a reader that the thing is a table. But the compiler thinks of
+both as one, and when it quotes a claim about a table back to you in a refusal, it may write
+`p(i)` where your program said `p[i]`.
+
 The classic use is a function too awkward to compute, written out as its list of answers:
 
 <!-- file docs/book/code/tables/month.oro -->

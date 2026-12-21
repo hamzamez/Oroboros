@@ -823,8 +823,9 @@ Asked for, filled, answered. There is no `HeapFree` in this function, because th
 caller's now.
 
 The rule the compiler follows is one-sided on purpose. It frees a table only where it can show
-that the table has one owner and has been used for the last time. Where it cannot show that, it
-does not free, and the memory stays until the program ends. That can waste memory. It cannot
+that the table has one owner and has been used for the last time, with no loop between its
+making and that last use. Where it cannot show that, it does not free, and the memory stays
+until the program ends. That can waste memory. It cannot
 read memory that was given back, which is the fault §24.1 counted.
 
 **Some history.** Freeing memory by where a value dies, and not by a collector, was worked out
@@ -897,13 +898,17 @@ Not built, each waiting for the step that brings it:
   objects and a callback's state are each ruled by what this chapter showed, and the rules were
   built one at a time. A single account, in which each operation says once what it does with
   what it is given, is designed and not built.
-- **Memory lent until a later call**: a host that gives memory with one call and takes it back
-  with another, as Windows' `GlobalLock` and `GlobalUnlock` do.
-- **A window out of an export**: an export may not answer a window, even to a caller that would
-  read it at once.
-- **`kept` on every target**: a struct the host keeps is C's, and a function the host keeps is
-  built on windows and in the browser.
+- **A C pointer lent until a later call**: a table a host call answers, yours to read until its
+  owner's next call, is this chapter's window, and is built. The same for a pointer that C gives
+  with one call and takes back with another, as Windows' `GlobalLock` and `GlobalUnlock` do, is
+  not: those two are not declared.
+- **A function Go keeps**: `kept` is built on windows and in the browser. A function that a Go
+  host holds beyond the call is not.
 - **Telling the code generator what a host call does with a pointer it is given.**
+
+One thing above is not on this list, because it is decided and not waiting: a window may not
+leave its function, an export's or any other's. A result lent to the caller until its next call
+would be a new kind of answer, and no program has asked for one.
 
 The decisions behind the chapter, each with what was rejected: values do not change and a buffer
 is linear ([ADR 0018](../decisions/0018-immutable-values-linear-buffers.md),

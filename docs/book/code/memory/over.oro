@@ -1,0 +1,11 @@
+use held
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70
+    b = held.over(line)
+    ignore(Buffer.WriteString(b, " and second"))
+    fmt.Println(Buffer.String(b))
+}

@@ -1,0 +1,939 @@
+# 28. Memory
+
+Every table in a program lies somewhere in the machine's memory, and three questions can be asked
+of it. *Who may write it? Until when may I read it? When is it given back?* In most languages the
+answers are in the programmer's head, or in a comment, or in nobody's head at all. Here they are
+in the program, and the compiler checks them.
+
+Chapters 15, 16, 21 and 22 each answered a part. This chapter puts the answers side by side, adds
+what those chapters left out, and teaches the one symbol that says the rest: `↦`.
+
+> **A table is a value. Once it has a name, nothing changes it.**
+>
+> **A buffer has one writer at a time, and what it lends it gets back.**
+>
+> **Memory a host gives you is yours only where its declaration says so.**
+
+Every block below is checked: `go run docs/book/check.go docs/book/28-memory.md` re-runs it.
+Checked 2026-12-21.
+
+---
+
+## 28.1 A value that changed
+
+Here is a Go program. Read it and say what it prints before you look.
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+    week := []int{3, 1, 4, 1, 5}
+    start := week[:2]
+    start = append(start, 99)
+    fmt.Println(week)
+}
+```
+
+```
+[3 1 99 1 5]
+```
+
+Nobody wrote to `week`. The program took the first two numbers, called them `start`, and added a
+number to `start`. But `start` was never a table of its own. It was a second name for the front
+of `week`'s memory, and there was room after it, so `append` wrote the 99 where `week` keeps its
+third number.
+
+Every Go programmer meets this once. It is not a bug in Go: the rule is in the documentation.
+What it shows is that Go's answer to *who may write it?* is "anyone who holds a name for it", and
+the names are not written anywhere you can see.
+
+The harmless version changes a number. The harmful version is the same thing with the third
+question. A name outlives its memory, the memory is given back and handed to someone else, and
+the old name now reads, or writes, what belongs to another part of the program. It has a name of
+its own, *use after free*, and it is not rare. In February 2019 Matt Miller of Microsoft told a
+conference that over twelve years about 70 percent of the security fixes Microsoft shipped were
+for faults of memory. The Chromium project counted its own serious security faults the next year
+and found about 70 percent again, and about half of those were uses after free.
+
+So the three questions are not housekeeping. A language answers them somehow:
+
+| | who may write it? | until when may I read it? | when is it given back? |
+|---|---|---|---|
+| C | whoever has the address | until someone frees it, and you must know who | when the program says `free` |
+| Go, Java, JavaScript | whoever has a name for it | for as long as you hold the name | when a collector finds no name left |
+| this language | the one name that is building it, and then nobody | for as long as you hold the name, or until a call you can point to | where its last use is, or by the host's collector |
+
+The rest of the chapter is the last row, one cell at a time, with the program that is refused in
+each.
+
+---
+
+## 28.2 Nothing changes under a name
+
+Chapter 14 said a table is a function on its positions, and a function does not change. That has
+a consequence for memory that is easy to miss: **a second name costs nothing.**
+
+<!-- file docs/book/code/memory/names.oro -->
+```oro
+fn total(t ∈ Array(0..100)) (Int) {
+    loop i = 0, s = 0 { i >= len(t) -> s; else -> again(i + 1, s + t[i]) }
+}
+
+fn longest(t ∈ Array(0..100)) (Int) {
+    loop i = 0, m = 0 { i >= len(t) -> m; t[i] > m -> again(i + 1, t[i]); else -> again(i + 1, m) }
+}
+
+// minutes walked each day: the total, and the longest walk
+export fn report(walks ∈ Array(0..100)) (Int, Int) where len(walks) <= 1000 {
+    same = walks
+    (total(walks), longest(same))
+}
+```
+
+The table has three names here: `walks`, `same`, and `t` inside each function. What Go is given
+has one:
+
+<!-- gen go docs/book/code/memory/names.oro -->
+```go
+func MemoryReport(v0 []byte) (int, int) {
+    var v7 int = 0
+    var v8 int = 0
+    for ; ; v7 = (v7 + 1) {
+        if (v7 >= len(v0)) {
+            break
+        }
+        v8 = (v8 + int(v0[v7]))
+        continue
+    }
+    var v22 int = 0
+    var v23 int = 0
+    for ; ; v22 = (v22 + 1) {
+        if (v22 >= len(v0)) {
+            break
+        }
+        if (int(v0[v22]) > v23) {
+            v23 = int(v0[v22])
+            continue
+        }
+        continue
+    }
+    return v8, v23
+}
+```
+
+Both loops read `v0`. No copy was made, and none was needed, because no name can write. Giving a
+table to a function, naming it again, putting it in a tuple: all free, and all safe, for the same
+reason.
+
+Now the program of §28.1, in this language. A table cannot be written, so the thing to write must
+be a buffer, a `var` (chapter 15):
+
+<!-- file docs/book/code/memory/draft.oro -->
+```oro
+use io
+
+export fn main() {
+    week = array { 3, 1, 4, 1, 5 }
+    var draft := week
+    draft[2] := 99
+    io.print_int(week[2])
+    io.print_int(draft[2])
+}
+```
+
+<!-- run go docs/book/code/memory/draft.oro -->
+```
+4
+99
+```
+
+`week` still says 4. `var draft := week` did not give `week` a second name. It made a buffer
+*holding what `week` holds*, and that is a copy, which you can see in what Go is given:
+
+<!-- gen go docs/book/code/memory/draft.oro -->
+```go
+    v1 := make([]byte, 5)
+```
+
+So there are exactly two things, and they never blur. A name for a table shares memory and cannot
+write. A `var` can write and has memory of its own. The Go program's trouble was a thing that did
+both.
+
+### The old contents of a buffer
+
+What about a name taken for a buffer *while it is being written*?
+
+<!-- file docs/book/code/memory/no-old.oro -->
+```oro
+use io
+
+export fn main() {
+    var draft := array { 3, 1, 4, 1, 5 }
+    old = draft
+    draft[2] := 99
+    io.print_int(old[2])
+}
+```
+
+`old` is meant to be the table as it was before the store: 4. To give that answer the compiler
+would have to keep the old contents somewhere, which is a hidden copy of the whole buffer for one
+number. It will not make one behind your back:
+
+<!-- gen go docs/book/code/memory/no-old.oro -->
+```
+oro: main, line 7: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
+```
+
+The refusal names the two ways out. Keep the number you wanted, which costs one number:
+
+<!-- file docs/book/code/memory/old.oro -->
+```oro
+use io
+
+export fn main() {
+    var draft := array { 3, 1, 4, 1, 5 }
+    old = draft[2]
+    draft[2] := 99
+    io.print_int(old)
+    io.print_int(draft[2])
+}
+```
+
+<!-- run go docs/book/code/memory/old.oro -->
+```
+4
+99
+```
+
+Or, if you do want the whole table as it was, say so with `alloc`, and the copy is in your
+program where a reader can see what it costs.
+
+**Some history.** The idea that a value which may be written should have exactly one name is
+older than any language that enforced it. Philip Wadler's paper of 1990 has the best title in the
+subject, "Linear types can change the world!". Its point was that if the type system counts the
+uses of a value, a program can update in place and still be read as if nothing ever changed. The
+`var` of chapter 15 is that idea: one name writes, and when the writing is over the buffer is
+frozen into a table that any number of names may read.
+
+---
+
+## 28.3 The cheapest memory is none
+
+Before asking who owns a table, ask whether it is there at all.
+
+<!-- file docs/book/code/memory/squares.oro -->
+```oro
+// the sum of the first n squares, by a table of them
+export fn squares(n ∈ 0..1000) (0..10^10) {
+    t = array { k * k : k ∈ 0..n - 1 }
+    loop i = 0, s = 0 {
+        i >= n -> s
+        else -> again(i + 1, s + t[i])
+    }
+}
+```
+
+The program makes a table of `n` squares and then adds them up. Read what Go is given:
+
+<!-- gen go docs/book/code/memory/squares.oro -->
+```go
+func MemorySquares(v0 int) int {
+    var v4 int = 0
+    var v5 int = 0
+    for ; ; v4 = (v4 + 1) {
+        if (v4 >= v0) {
+            break
+        }
+        v5 = (v5 + (v4 * v4))
+        continue
+    }
+    return v5
+}
+```
+
+There is no table. `t` was given by a rule, a rule is a function (chapter 14), and `t[i]` applied
+it: `v4 * v4`. Nothing was allocated, so nothing is owned, nothing can be read too late, and
+nothing has to be given back.
+
+This is the first thing to remember about memory here. A table written as a rule is in memory
+only if something makes it be: `alloc`, a `var`, or someone outside the program who needs it
+there. When you want to know which, read the emitted code and look for the word `make`.
+
+---
+
+## 28.4 Lending, and two parts of one buffer
+
+A buffer has one writer. Chapter 15 showed how a function can be that writer for a while: its
+parameter is marked `linear`, the buffer is *lent* to the call, and when the call returns the
+caller has it again with whatever was stored. A part of a buffer, `b[lo:hi]`, can be lent the
+same way, and nothing is copied: a part is where it begins and how long it is.
+
+So can one call be lent two parts?
+
+<!-- file docs/book/code/memory/shift.oro -->
+```oro
+use io
+
+// copy s over d, from the front
+fn copy(d ∈ Array(0..255) linear, s ∈ Array(0..255) linear) where len(s) == len(d) {
+    loop i = 0 { i >= len(d) -> (); else -> { d[i] := s[i]; again(i + 1) } }
+}
+
+export fn main() {
+    var b := array { 97, 98, 99, 100, 101, 102 }      // abcdef
+    copy(b[3:6], b[0:3])
+    io.print_line(ascii(b, 0, 6))
+}
+```
+
+<!-- run go docs/book/code/memory/shift.oro -->
+```
+abcabc
+```
+
+The first half was copied over the second. The two parts do not touch, so inside `copy` the names
+`d` and `s` are two buffers, as its author assumed. Now move the first four letters two places
+along, so that the parts overlap:
+
+<!-- file docs/book/code/memory/no-shift.oro -->
+```oro
+use io
+
+// copy s over d, from the front
+fn copy(d ∈ Array(0..255) linear, s ∈ Array(0..255) linear) where len(s) == len(d) {
+    loop i = 0 { i >= len(d) -> (); else -> { d[i] := s[i]; again(i + 1) } }
+}
+
+export fn main() {
+    var b := array { 97, 98, 99, 100, 101, 102 }      // abcdef
+    copy(b[2:6], b[0:4])
+    io.print_line(ascii(b, 0, 6))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-shift.oro -->
+```
+oro: main: copy is lent two parts of one buffer, b[2:6] and b[0:4], and a call owns what it is lent separately, so they must be apart: 6 <= 0 or 4 <= 2, which is false
+```
+
+**A call owns what it is lent separately.** Inside `copy`, a store into `d` must not change what
+`s` reads. With these two parts it would: by the time the loop reads `s[2]`, it has already
+written there, as `d[0]`. The answer would be `ababab`, and it would be `ababcd` if the loop ran
+from the back. The function's author never chose between those, because the function was written
+for two buffers. So the compiler asks for the proof that there are two, and here there is none.
+
+### The story of `memcpy`
+
+C has this function, and the same rule, written in the standard and checked by nobody.
+`memcpy(d, s, n)` copies `n` bytes, and the standard says that if the two areas overlap the
+behaviour is undefined. A second function, `memmove`, is the one that allows it.
+
+For years the `memcpy` of the GNU C library on Linux copied from the front, and a program that
+called it on overlapping areas could get what it wanted by luck. In 2010 the library got a
+faster `memcpy` for some processors, which copied from the back. Programs that had been wrong all
+along began to fail. The best known was Adobe's Flash player: on Fedora 14 the sound of some
+sites came out as noise, and the report in Red Hat's tracker is titled "Strange sound on mp3
+flash website". The library's side said that the fault was Flash's, which by the standard it
+was. In February 2011 Linus Torvalds filed a report with the library, noting how many people the
+change had hit and asking whether `memmove` could not simply be made as fast as `memcpy`. That is
+the trouble with a rule nobody checks: the function, its caller and the standard had different
+ideas of what was allowed, and for years they all seemed to work.
+
+Here the rule is `linear`'s meaning, and the call that breaks it does not compile. And when the
+parts must overlap, there is no second function to remember. Write the loop on the buffer itself,
+where it has one name and the direction is yours to choose:
+
+<!-- file docs/book/code/memory/slide.oro -->
+```oro
+use io
+
+export fn main() {
+    var b := array { 97, 98, 99, 100, 101, 102 }      // abcdef
+    // move the first four two places along, from the back, so nothing is read after it was written
+    loop i = 3 {
+        i >= 0 -> { b[i + 2] := b[i]; again(i - 1) }
+        else -> ()
+    }
+    io.print_line(ascii(b, 0, 6))
+}
+```
+
+<!-- run go docs/book/code/memory/slide.oro -->
+```
+ababcd
+```
+
+(§22.2 meets the same refusal calling the function Windows has for moving bytes, and shows how
+a test in the program can be the proof that two parts are apart.)
+
+---
+
+## 28.5 Memory a host gives you
+
+Everything so far was the program's own memory. A host has memory too, and a call can answer a
+table that lies in it. Chapter 21 gave the word: such an answer is a **window**. You may look
+through it, and the host may change what is behind it.
+
+Go's scanner is the standard example. Its documentation says that the bytes it answers may be
+overwritten by the next call to `Scan`, and that it allocates nothing: that is the whole point
+of it, a way to read a large file line by line without making a table for every line. §21.5
+refused a program that read a window after its owner had been written. A window can go wrong in
+three more ways, and each has its refusal.
+
+### A window that leaves
+
+<!-- file docs/book/code/memory/no-first-line.oro -->
+```oro
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/strings
+
+export fn first_line(text ∈ go.bytestring) (Array(0..255)) {
+    s = bufio.NewScanner(strings.NewReader(text))
+    ignore(Scanner.Scan(s))
+    Scanner.Bytes(s)
+}
+```
+
+The function answers the scanner's own bytes. Its caller gets a table and has no way to know that
+a scanner stands behind it, let alone which calls would write under it:
+
+<!-- gen go docs/book/code/memory/no-first-line.oro -->
+```
+oro: first-line: `go/bufio/Scanner`.Bytes is a window into the host's memory, and it leaves the function: its caller would read it after a call that ends it. Answer a copy, or declare `ensure r ↦ _` where the host gives its memory (ADR 0191)
+```
+
+An export's answer must be memory the caller can keep. So answer a copy, and write it where it
+is made:
+
+<!-- file docs/book/code/memory/first-line.oro -->
+```oro
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/strings
+
+export fn first_line(text ∈ go.bytestring) (Array(0..255)) {
+    s = bufio.NewScanner(strings.NewReader(text))
+    ignore(Scanner.Scan(s))
+    line = Scanner.Bytes(s)
+    alloc(array { line[i] : i ∈ 0..len(line) - 1 })
+}
+```
+
+<!-- gen go docs/book/code/memory/first-line.oro -->
+```go
+    v4 := (v2.Bytes())
+    var n6 int = len(v4)
+    v6 := make([]byte, n6)
+    for v7 := 0; v7 < n6; v7++ {
+        var e6 int
+        e6 = int(v4[v7])
+        v6[v7] = byte(e6)
+    }
+    return v6
+```
+
+One `make`, one loop, and the answer is the caller's. The copy costs what it costs, and it is a
+line of the program that a reader can find.
+
+### Which call ends a window
+
+A window ends when its owner may be written. It would be simple, and useless, to say that *any*
+call ends every window: then a scanner's line could not even be printed before the next line is
+read. The rule is narrower. **A window ends at a call that can reach its owner.**
+
+<!-- file docs/book/code/memory/two.oro -->
+```oro
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/strings
+use go/fmt
+
+export fn main() {
+    a = bufio.NewScanner(strings.NewReader("ada\nalan\n"))
+    b = bufio.NewScanner(strings.NewReader("grace\nedsger\n"))
+    ignore(Scanner.Scan(a))
+    name = Scanner.Bytes(a)
+    ignore(Scanner.Scan(b))
+    fmt.Println(go.string_of_bytes(name))
+    fmt.Println(go.string_of_bytes(Scanner.Bytes(b)))
+}
+```
+
+<!-- run go docs/book/code/memory/two.oro -->
+```
+ada
+grace
+```
+
+`name` is a window into scanner `a`. Between taking it and reading it the program scans `b`, and
+that is fine: the two scanners were made apart and share nothing, so a call on `b` cannot write
+`a`'s memory. Change that one line to scan `a` again:
+
+<!-- file docs/book/code/memory/no-two.oro -->
+```oro
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/strings
+use go/fmt
+
+export fn main() {
+    a = bufio.NewScanner(strings.NewReader("ada\nalan\n"))
+    b = bufio.NewScanner(strings.NewReader("grace\nedsger\n"))
+    ignore(Scanner.Scan(a))
+    name = Scanner.Bytes(a)
+    ignore(Scanner.Scan(a))
+    fmt.Println(go.string_of_bytes(name))
+    fmt.Println(go.string_of_bytes(Scanner.Bytes(b)))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-two.oro -->
+```
+oro: main: `go/bufio/Scanner`.Bytes is a window into the host's memory, and it is read after `go/bufio/Scanner`.Scan, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+```
+
+How does the compiler know the two scanners are apart? Not by their type: two values of one type
+may share memory, and two of different types may too. It goes by what the program did. Each
+scanner was made by a call whose declaration says the scanner is new, and after that the two were
+never given to one call together. Had the program passed both to some host function, that
+function could have tied them, and from then on a call on either would end the other's windows.
+
+### A window given back to its owner
+
+<!-- file docs/book/code/memory/no-back.oro -->
+```oro
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    b = bytes.NewBufferString("again ")
+    ignore(Buffer.Write(b, Buffer.Bytes(b)))
+    fmt.Println(Buffer.String(b))
+}
+```
+
+The program wants to double what the buffer holds: write its own bytes onto its end. But
+`Buffer.Bytes(b)` is a window into `b`, and `Buffer.Write(b, …)` writes `b`. The call would be
+reading the memory it is writing, the overlap of §28.4 with a host on both sides:
+
+<!-- gen go docs/book/code/memory/no-back.oro -->
+```
+oro: main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is given to `go/bytes/Buffer`.Write, which may write that memory while it reads it, or keep it. Copy it first (ADR 0191)
+```
+
+Copy it first, with the function Go has for that:
+
+<!-- file docs/book/code/memory/back.oro -->
+```oro
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    b = bytes.NewBufferString("again ")
+    mine = bytes.Clone(Buffer.Bytes(b))
+    ignore(Buffer.Write(b, mine))
+    fmt.Println(Buffer.String(b))
+}
+```
+
+<!-- run go docs/book/code/memory/back.oro -->
+```
+again again 
+```
+
+---
+
+## 28.6 What a host does with what you give it
+
+The other direction. When a table goes *into* a host call, the host can do three things with it,
+and the program must know which.
+
+1. **Read it and forget it.** The table is as it was, and the host kept no address. Nothing to
+   think about.
+2. **Write it.** Then it must be a buffer, lent for the call (chapter 15's `linear`).
+3. **Keep it.** The host holds the address after the call returns. From then on the memory is
+   not the program's any more.
+
+Go has a function that does the third, and says so. `bytes.NewBuffer(buf)` makes a `Buffer` that
+uses `buf` itself as its storage, and its documentation warns that "the caller should not use buf
+after this call". Here is that function declared the way Go describes it, in a small host module
+of our own (§21.3 showed how to write one):
+
+<!-- file docs/book/code/memory/held/go.oro -->
+```oro
+provides go held {
+    use go
+    use go/bytes
+
+    // Go's NewBuffer as Go describes it: the Buffer takes the memory, and nothing is said of giving it back
+    pub fn over(buf ∈ Array(0..255)) (b ∈ bytes.Buffer) ensure b ↦ _ { host expr "bytes.NewBuffer(${buf})" import "bytes" }
+
+    // the same call, with two promises Go does not make: buf is left as it was, and no part of it is kept
+    pub fn lie(buf ∈ Array(0..255)) (b ∈ bytes.Buffer) ensure buf' == buf && buf' ↦ _ && b ↦ _ { host expr "bytes.NewBuffer(${buf})" import "bytes" }
+}
+```
+
+Leave `lie` for the next section. `over` says nothing about `buf` after the call. Saying nothing
+is the weakest claim: the host may have written it, and may have kept it. So the program cannot
+go on using it:
+
+<!-- file docs/book/code/memory/no-held.oro -->
+```oro
+use held
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    var line := utf8_encode("first")
+    b = held.over(line)
+    line[0] := 70
+    fmt.Println(Buffer.String(b))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-held.oro -->
+```
+oro: main, line 8: the buffer line is used after it has already been handed on, to held.over, whose declaration does not give it back (`ensure buf' ↦ _`): the host may keep it (ADR 0191). Give the call a copy, or a table the program does not use after
+```
+
+The buffer was **handed on**. That is Go's warning, turned from a sentence in a manual into a
+refusal at line 8. And a program that does what the manual asks is accepted, with no copy
+anywhere:
+
+<!-- file docs/book/code/memory/over.oro -->
+```oro
+use held
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    var line := utf8_encode("first")
+    line[0] := 70
+    b = held.over(line)
+    ignore(Buffer.WriteString(b, " and second"))
+    fmt.Println(Buffer.String(b))
+}
+```
+
+<!-- run go docs/book/code/memory/over.oro -->
+```
+First and second
+```
+
+The program built its bytes, changed one (70 is `F`), gave them away and never looked back. This
+is the cheapest way to fill a Go buffer, and it is safe because the last use of `line` is the
+call that takes it.
+
+Chapter 22 has the same thing for C, with a word of its own: a struct whose address Windows keeps
+is declared `kept`, and it must be a `var` that lives as long as the program does.
+
+---
+
+## 28.7 Reading `↦`
+
+The claims of the last two sections are all written with one symbol. Here are three declarations
+from the module the targets give for Go's `bytes`, next to each other:
+
+<!-- part targets/go/bytes.oro -->
+```oro
+    pub fn NewBuffer(buf ∈ Array(0..255)) (b ∈ Buffer) ensure buf' == buf && b ↦ _ { host expr "bytes.NewBuffer(bytes.Clone(${buf}))" import "bytes" }
+    pub fn NewBufferString(s ∈ bytestring) (b ∈ Buffer) ensure b ↦ _ { host expr "bytes.NewBufferString(${s})" import "bytes" }
+    pub fn NewReader(b ∈ Array(0..255)) (Reader) ensure b' == b { host expr "bytes.NewReader(${b})" import "bytes" }
+```
+
+Read `x ↦ _` as *the memory of x is given, whole, with whatever is in it*. Where it stands says
+who gives and who gets:
+
+| written in an `ensure` | read it as | without it |
+|---|---|---|
+| `r ↦ _`, r the result | the call gives you r's memory: it is new, and nobody writes it after | a table it answers is a window, and an object it answers may be tied to anything |
+| `x' == x`, x a parameter | x after the call is x before it: the host did not write it | the host may have written it, so only a buffer may be given |
+| `x' ↦ _`, x a parameter | the call gives x's memory back: the host kept no part of it | the host may have kept it, so a buffer given is handed on |
+
+`x'` is x after the call (§21.5). So the first declaration says: `buf` is left as it was, and the
+`Buffer` is new. Look at how it can promise that. Its Go is not `bytes.NewBuffer(buf)` but
+`bytes.NewBuffer(bytes.Clone(buf))`: whoever wrote the declaration read Go's warning and chose to
+pay for a copy, so that every program may use it without thinking. §28.6's `over` made the other
+choice for the same function, no copy and a buffer that is gone. Both are true of what they call.
+The third declaration, `NewReader`, says the reader does not write the table, and does not say
+the reader is new or that the table is given back, because a `Reader` goes on reading `b`'s
+memory for as long as it lives.
+
+### A declaration is believed
+
+§21.5 said it of numbers, and it holds of memory. The compiler cannot read Go's source. A claim
+written with `↦` is a promise *you* make on the host's behalf, and the compiler builds on it.
+`lie` in §28.6 makes two promises that are false of `bytes.NewBuffer`:
+
+<!-- file docs/book/code/memory/lie.oro -->
+```oro
+use held
+use go
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    var line := utf8_encode("first")
+    b = held.lie(line)
+    line[0] := 70
+    fmt.Println(Buffer.String(b))
+    fmt.Println(go.string_of_bytes(line))
+}
+```
+
+<!-- run go docs/book/code/memory/lie.oro -->
+```
+First
+First
+```
+
+The buffer was made from `first`, and nothing in the program writes to `b`. It prints `First`
+all the same, because `b` kept `line`'s memory and the program, told that it had not, went on
+writing there. This is §28.1's Go program again, brought in through one false line of a
+declaration. The first line printed is wrong, and no check anywhere said so.
+
+That is the price of the symbol, and the reason the default is the weak side. Forget to write
+`r ↦ _` on a function that does give new memory, and some correct program is refused, loudly,
+with the claim to add named in the refusal. Write it on a function that does not, and a wrong
+program is accepted in silence. When you declare a host function, read what its documentation
+says about the memory before you write a `↦`, and leave it out when the documentation is silent.
+
+### Not on your own functions
+
+<!-- file docs/book/code/memory/no-mine.oro -->
+```oro
+export fn same(t ∈ Array(0..9)) (r ∈ Array(0..9)) ensure r ↦ _ { t }
+```
+
+<!-- gen go docs/book/code/memory/no-mine.oro -->
+```
+oro: docs/book/code/memory/no-mine.oro: line 1: `x ↦ _` says a call gives the memory of its result x, new, and is a host declaration's `ensure` (ADR 0191)
+```
+
+A function written in this language has a body, and the compiler reads the body. It can see what
+the function writes and what it answers, so there is nothing to promise. (This one answers the
+table it was given, which is not new at all.) The symbol is for the one place the compiler is
+blind.
+
+**Where the symbol comes from.** In 1972 Rod Burstall showed how to prove programs that change
+linked data, by describing the memory as separate pieces, each of which a change touches alone.
+Around 2000, John Reynolds and Peter O'Hearn made a logic of it, *separation logic*; Reynolds's
+paper of 2002 is the usual reference. Its basic sentence is `x ↦ v`: at address x there is the
+value v, and *this sentence owns that cell*. Its basic connective, written ∗, joins two such
+sentences and adds that they speak of different memory. "A call owns what it is lent separately"
+in §28.4's refusal is that connective, and so is the rule that two scanners made apart cannot
+write each other. The programs in this chapter were refused by a small piece of a logic that was
+invented to prove C.
+
+---
+
+## 28.8 When memory is given back
+
+The third question. The language has no `free`. You cannot give memory back too early, or twice,
+because there is no word for giving it back at all. Something still has to, and who it is depends
+on the target.
+
+On Go, the browser and the JVM it is the host's **collector**: a part of the host that looks,
+from time to time, for memory no name can reach, and takes it. John McCarthy invented it for Lisp
+and described it in 1960, in the paper that introduced the language. Take chapter 15's sieve,
+shaped so that its buffer lives only inside one call:
+
+<!-- file docs/book/code/memory/primes.oro -->
+```oro
+// how many primes are there up to n? The table of crossed numbers lives only inside the call.
+export fn primes(n ∈ 2..10^6) (0..10^6) {
+    var composite := array { false : _ ∈ 0..n }
+    loop i = 2 {
+        i * i <= n -> {
+            if composite[i] { () } else {
+                loop j = i * i {
+                    j <= n -> { composite[j] := true; again(j + i) }
+                    else -> ()
+                }
+            }
+            again(i + 1)
+        }
+        else -> ()
+    }
+    loop k = 2, count = 0 {
+        k > n -> count
+        composite[k] -> again(k + 1, count)
+        else -> again(k + 1, count + 1)
+    }
+}
+```
+
+On Go the buffer is one line, and there is no line that gives it back. Go's collector will:
+
+<!-- gen go docs/book/code/memory/primes.oro -->
+```go
+    v3 := make([]bool, (v0 + 1))
+```
+
+On windows there is no collector. The program is machine code and Windows' own functions, and
+nothing runs beside it looking for lost memory. So the compiler does what a careful C programmer
+does. It asks Windows for the memory, and it gives it back after the buffer's last use:
+
+<!-- gen windows docs/book/code/memory/primes.oro -->
+```llvm
+…
+  %v129 = call ptr @HeapAlloc(ptr %v28, i32 %.c99, i64 %v128)
+…
+  %.c159 = call i32 @HeapFree(ptr %v191, i32 %.c158, ptr %v179)
+…
+```
+
+One `HeapAlloc`, one `HeapFree`, both written by the compiler. It could place the second because
+of everything else in this chapter. `composite` is a `var`, so it has one name. It was lent to no
+host that might keep it. It does not leave the function. So after the last loop reads it, nobody
+can, and that is the place.
+
+A table that does leave is not freed by the function that made it:
+
+<!-- file docs/book/code/memory/table.oro -->
+```oro
+// the first n squares, as a table the caller gets
+export fn squares(n ∈ 0..1000) (Array(0..10^6)) {
+    alloc(array { k * k : k ∈ 0..n - 1 })
+}
+```
+
+<!-- gen windows docs/book/code/memory/table.oro -->
+```llvm
+…
+  %v128 = call ptr @HeapAlloc(ptr %v27, i32 %.c99, i64 %v127)
+…
+  ret ptr %v17
+…
+```
+
+Asked for, filled, answered. There is no `HeapFree` in this function, because the memory is the
+caller's now.
+
+The rule the compiler follows is one-sided on purpose. It frees a table only where it can show
+that the table has one owner and has been used for the last time. Where it cannot show that, it
+does not free, and the memory stays until the program ends. That can waste memory. It cannot
+read memory that was given back, which is the fault §28.1 counted.
+
+**Some history.** Freeing memory by where a value dies, and not by a collector, was worked out
+for the language ML by Mads Tofte and Jean-Pierre Talpin, whose paper "Region-Based Memory
+Management" appeared in 1997. Their compiler put every value in a *region*, and the regions
+formed a stack: when the part of the program that made a region ends, the whole region goes at
+once. It was sound and it needed no collector. What it showed too is how much the compiler must
+know about who can still reach a value, which is why this chapter came before this section.
+
+---
+
+## 28.9 The three questions, answered
+
+| what you hold | who may write it | until when may you read it | given back |
+|---|---|---|---|
+| a table (`array { … }`, a parameter, a frozen buffer) | nobody | as long as you hold a name | as §28.8 says for the target |
+| a table by a rule, never made | there is nothing to write | always: it is computed | never taken |
+| a buffer, `var b := …` | the one scope that has it | while it is yours | at its last use |
+| a buffer lent, `b ∈ … linear` | the call it is lent to | after the call, with what was stored | by its owner |
+| a host's answer declared `r ↦ _` | nobody after the call | as long as you hold a name | as a table's |
+| a window: a host's answer with no such claim | the host | until a call that can reach its owner | by the host |
+| a buffer handed on to a host | the host | not after the call | by the host |
+
+When a program about memory is refused, find its row. The refusal names the call, and the row
+says what the call did to your right to read or write.
+
+---
+
+## 28.10 What other languages do
+
+| language | who may write | reading too late | giving back |
+|---|---|---|---|
+| C | anyone with the address; `const` and `restrict` are promises nobody checks | possible, and the usual source of the faults §28.1 counted | by hand: `free` |
+| Go, Java, JavaScript | anyone with a reference | not possible for memory; possible for *contents*, as §28.1 and a scanner's bytes show | a collector |
+| Rust | one writer or many readers, checked; how long a borrow lasts is part of a function's type | refused by the compiler | where the owner goes out of scope |
+| Haskell | nobody: values do not change | not possible | a collector |
+| this language | nobody, for a table; one scope, for a buffer; the host, for a window | refused by the compiler, naming the call | a collector where the host has one; at the last use where it has none |
+
+The row that is nearest is Rust's, and the difference is where the knowledge is written. Rust
+puts it in the types of your own functions, and you write and read it there. This language reads
+your functions' bodies and asks you to write it once, where it cannot read: on a host's
+declaration.
+
+---
+
+## What to remember
+
+- **A table is a value.** A second name is free and safe, because no name can write.
+- **A `var` made from a table is a copy**, and the copy is a `make` you can find in the emitted
+  code.
+- **A table written as a rule may never be in memory at all.**
+- **A buffer has one writer.** Lent to a call, it comes back. Two parts lent to one call must
+  be apart.
+- **A buffer's old contents are not kept for you.** Keep the value you need, or `alloc` a copy.
+- **A host's answer is a window unless its declaration says `r ↦ _`.** A window ends at a call
+  that can reach its owner. It may not leave the function, and may not be given to its owner.
+- **A buffer given to a host that does not say `x' ↦ _` is handed on**, and is not yours after.
+- **`↦` is a promise you make for the host.** Left out, a correct program may be refused. Written
+  falsely, a wrong program is accepted.
+- **There is no `free`.** A host's collector gives memory back, or on windows the compiler does,
+  at the last use, and only where it can show there is no other reader.
+
+---
+
+## Not built yet, and the decisions
+
+Not built, each waiting for the step that brings it:
+
+- **One statement of ownership for every kind of thing**: tables, buffers, handles, a host's
+  objects and a callback's state are each ruled by what this chapter showed, and the rules were
+  built one at a time. A single account, in which each operation says once what it does with
+  what it is given, is designed and not built.
+- **Memory lent until a later call**: a host that gives memory with one call and takes it back
+  with another, as Windows' `GlobalLock` and `GlobalUnlock` do.
+- **A window out of an export**: an export may not answer a window, even to a caller that would
+  read it at once.
+- **`kept` on every target**: a struct the host keeps is C's, and a function the host keeps is
+  built on windows and in the browser.
+- **Telling the code generator what a host call does with a pointer it is given.**
+
+The decisions behind the chapter, each with what was rejected: values do not change and a buffer
+is linear ([ADR 0018](../decisions/0018-immutable-values-linear-buffers.md),
+[0020](../decisions/0020-uniqueness-on-parameters.md)); a header is the caller's view of a borrow
+([0070](../decisions/0070-a-header-is-the-callers-view-of-a-borrow.md)); an address is an offset
+in a region and ownership is a view in the logic
+([0084](../decisions/0084-an-address-is-an-integer-and-ownership-is-a-view.md), with
+[pointers-research](../pointers-research.md)); what a call is lent, keeps and gives back is a
+formula, and the default is the weakest
+([0191](../decisions/0191-what-a-call-is-lent-is-a-formula.md), with
+[window-research](../window-research.md)); and storage is released at a value's death
+([0096](../decisions/0096-a-values-storage-is-chosen-by-size-class-and-released-at-its-death.md)).
+What is designed and not built is in [ownership-research](../ownership-research.md) and
+[carried-research](../carried-research.md).
+
+The sources of the chapter's history: J. McCarthy, "Recursive Functions of Symbolic Expressions
+and Their Computation by Machine, Part I", *Communications of the ACM* 3(4), 1960; R. M. Burstall,
+"Some Techniques for Proving Correctness of Programs which Alter Data Structures", *Machine
+Intelligence* 7, 1972; P. Wadler, "Linear Types can Change the World!", in *Programming Concepts
+and Methods*, North-Holland, 1990; M. Tofte and J.-P. Talpin, "Region-Based Memory Management",
+*Information and Computation*, 1997; J. C. Reynolds, "Separation Logic: A Logic for Shared Mutable
+Data Structures", *Proc. 17th IEEE Symposium on Logic in Computer Science*, 2002; Red Hat Bugzilla
+638477, "Strange sound on mp3 flash website", 2010, and Sourceware Bugzilla 12518, "memcpy acts
+randomly (and differently) with overlapping areas", 2011; M. Miller's talk at BlueHat IL,
+February 2019, and the Microsoft Security Response Center's "A proactive approach to more secure
+code", July 2019; the Chromium project's page "Memory safety", 2020; and Go's own documentation
+of `append`, `bufio.Scanner.Bytes` and `bytes.NewBuffer`.
+
+---
+
+This is the last chapter. The idea under all of them is small enough to say in a breath.
+*Write what you mean: an integer, a set, a table, a failure. Let the compiler turn it into
+what the host already does well. And have it prove, before the program exists, that the two
+agree.*

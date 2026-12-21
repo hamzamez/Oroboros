@@ -1,0 +1,10 @@
+use go
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+
+export fn main() {
+    b = bytes.NewBufferString("again ")
+    ignore(Buffer.Write(b, Buffer.Bytes(b)))
+    fmt.Println(Buffer.String(b))
+}

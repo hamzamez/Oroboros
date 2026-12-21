@@ -1,0 +1,10 @@
+provides go held {
+    use go
+    use go/bytes
+
+    // Go's NewBuffer as Go describes it: the Buffer takes the memory, and nothing is said of giving it back
+    pub fn over(buf ∈ Array(0..255)) (b ∈ bytes.Buffer) ensure b ↦ _ { host expr "bytes.NewBuffer(${buf})" import "bytes" }
+
+    // the same call, with two promises Go does not make: buf is left as it was, and no part of it is kept
+    pub fn lie(buf ∈ Array(0..255)) (b ∈ bytes.Buffer) ensure buf' == buf && buf' ↦ _ && b ↦ _ { host expr "bytes.NewBuffer(${buf})" import "bytes" }
+}

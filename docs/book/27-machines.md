@@ -2,7 +2,7 @@
 
 Chapter 26's editor does not compute an answer and stop. It waits, something happens, it changes
 what it remembers, and it waits again. Most programs that matter are like that: a lift, a lock, a
-bank, a protocol between two computers. This last chapter is about writing such a program so that
+bank, a protocol between two computers. This chapter is about writing such a program so that
 the compiler can check *what it will never do*, on every run, however long.
 
 It needs no new word of the language. Everything here is chapters 11, 12 and 18 to 23, used on
@@ -1088,7 +1088,5 @@ and others, "How Amazon Web Services Uses Formal Methods", *Communications of th
 
 ---
 
-This is the last chapter. The idea under all of them is small enough to say in a breath.
-*Write what you mean: an integer, a set, a table, a failure. Let the compiler turn it into
-what the host already does well. And have it prove, before the program exists, that the two
-agree.*
+Next: [chapter 28](28-memory.md), Memory. Who may write a table, until when it may be read, and
+when it is given back.

@@ -38,7 +38,7 @@ Questions and ideas: [Discussions](https://github.com/hamzamez/Oroboros/discussi
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 1,984 blocks across 28 chapters, is compiled and run by the check, and a chapter
+example in it, 2,028 blocks across 29 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |
@@ -78,6 +78,7 @@ that stops saying what the compiler gives fails it.
 | 26 | [A text editor](docs/book/26-window.md) | a program that waits: a window, its messages and what it remembers |
 | | **VII. Machines** | |
 | 27 | [State machines](docs/book/27-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| 28 | [Memory](docs/book/28-memory.md) | who may write a table, until when it may be read, when it is given back; a window, the call that ends one, a buffer handed on; HeapAlloc and HeapFree on windows |
 
 ## In an editor
 

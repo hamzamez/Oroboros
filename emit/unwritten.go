@@ -179,14 +179,7 @@ var PlantUnwrittenNotInherited bool
 
 // mayWrite reports that a call of p may write the table it is given at i.
 func (tg *Target) mayWrite(p Prim, i int) bool {
-	if p.Pure || p.Program || p.Form == "" && p.CSym == "" || p.Kind != "expr" && p.Kind != "stmt" || i >= len(p.Args) ||
-		!tableArg(p.Args[i]) || PlantTablesUnwritten {
-		return false
-	}
-	if i < len(p.Names) && p.Unwritten[p.Names[i]] {
-		return false
-	}
-	return true
+	return !p.Pure && p.HostCall() && i < len(p.Args) && tableArg(p.Args[i]) && p.Lent(i).Writes && !PlantTablesUnwritten
 }
 
 // MayWrite reports that a call of p may write the table it is given at i.

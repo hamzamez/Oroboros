@@ -2,7 +2,7 @@
 
 Date: 2026-12-21
 Status: Accepted (hamza, 2026-12-21: "what does the algebra say? … if it is better to build the whole thing now, why wait?", then "I agree to 1 to 6"). Completes [0084](0084-an-address-is-an-integer-and-ownership-is-a-view.md) item 6 and
-[0191](0191-what-a-call-is-lent-is-a-formula.md) items 1 and 3; **reverses [0256](0256-a-pure-call-of-an-object-is-of-the-object-as-it-is.md) item 3**. Not built; each item says when it is.
+[0191](0191-what-a-call-is-lent-is-a-formula.md) items 1 and 3; **reverses [0256](0256-a-pure-call-of-an-object-is-of-the-object-as-it-is.md) item 3**. **Item 1 built** ([signature](../../gauntlet/results/signature-2026-12-21.md)); the rest not.
 
 ## Context
 

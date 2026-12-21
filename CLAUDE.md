@@ -118,13 +118,18 @@ proven programs of the corpus (`examples/logic/`).
 
 **The current assessment is [assessment-2026-12-21f.md](docs/assessment-2026-12-21f.md).**
 
-### The plan in force, set 2026-12-21 (night)
+### The plan in force, set 2026-12-21 (hamza approved items 1 to 6)
 
-Set by that assessment. By dependence, a wrong answer first (none known):
+After that assessment's first item ([memory-state.md](docs/memory-state.md)). By dependence, a wrong answer first (none known). Items 1 to 5 are [ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)'s:
 
-1. **The memory model: what is decided, and what of it is built** (hamza: "let see what we have before we add anything"): the frame of a host object looks decided, the modes sugar for the logic underneath; every document and decision read, each listed as decided and built or not, before anything is proposed.
-2. **What sorting means, met by a program**: encoding/binary's varint with deltas, a posting list; `sort.Ints` saying its result is ordered and a permutation.
-3. **math/bits by its algebra**: F₂⁶⁴, the Hamming distance a metric; a program that needs it.
+1. **One frame**: versions of the connection graph's components, read by windows, objects' facts and moved reads alike; a program's own buffer by ranges. Programs: `occur` and `packet`. (One signature a call is built, [signature](gauntlet/results/signature-2026-12-21.md).)
+2. **`x ↦ _` a claim of any function**, decided at its body. Program: a library that reads lines.
+3. **A refusal names the call or the write** that ended the fact it rests on.
+4. **`GlobalLock` to `GlobalUnlock`**, a clipboard program: a row of the signature and no new pass; notation, if it needs any, is hamza's first.
+5. **A research note on sets defined by induction** (a list in a table, a free list), where `∗` would be written; hamza decides after.
+6. **What sorting means, met by a program**: `sort.Ints` saying its result is ordered and a permutation; encoding/binary's varint with deltas, `postings`.
+7. **math/bits by its algebra**: F₂⁶⁴, the Hamming distance a metric; a program that needs it.
+8. **The book's findings** as they come.
 
 **Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); the two allocations of π's round (measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network; a function the host keeps beyond the call (the survey's A); the double word's refusal naming the program's operation; N's arithmetic in a claim as the logic's ℚ; a ∀'s instances by a pattern of several variables or of a quotient.
 

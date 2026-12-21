@@ -285,11 +285,7 @@ func (w *winCtx) call(s *Stmt, at loc) {
 		// `ensure r ↦ _`, as the path below reads it for a call that is not pure: bytes.Clone of a window is the program's
 		// own, a copy (golibpem-2026-12-09). PlantPureAnswerShared shares it with the arguments, as before.
 		for j, v := range s.Res {
-			given := false
-			for _, n := range p.New {
-				given = given || n == -1 || n == j
-			}
-			if given && !PlantPureAnswerShared {
+			if p.Gives(j) && !PlantPureAnswerShared {
 				w.stored(v)
 				continue
 			}
@@ -314,7 +310,7 @@ func (w *winCtx) call(s *Stmt, at loc) {
 			w.stored(a)
 		}
 		// an argument the call gives back whole, keeping no part, `ensure x' ↦ _`, is stored nowhere by it, and meets nothing
-		kept := !(i < len(p.Names) && p.Back[p.Names[i]]) || PlantOwnerGraphUnbuilt
+		kept := p.Lent(i).Keeps || PlantOwnerGraphUnbuilt
 		if w.object(a) && kept {
 			if len(objs) > 0 {
 				w.join(objs[0], a)
@@ -329,11 +325,7 @@ func (w *winCtx) call(s *Stmt, at loc) {
 		if ok && w.tg.Window(p, j) {
 			w.made = append(w.made, v)
 		}
-		given := false
-		for _, n := range p.New {
-			given = given || n == -1 || n == j
-		}
-		if given {
+		if p.Gives(j) {
 			continue
 		}
 		// a statement's value is its argument (plan's alias); any other
@@ -459,7 +451,7 @@ func (w *winCtx) givenAway(t V) bool {
 			continue
 		}
 		for i, a := range s.Args {
-			if a == t && (i >= len(p.Names) || !p.Back[p.Names[i]]) {
+			if a == t && p.Lent(i).Keeps {
 				return true
 			}
 		}
@@ -479,7 +471,7 @@ func (w *winCtx) used(t V) bool {
 			return true
 		}
 		for i, a := range s.Args {
-			if a == t && (i >= len(p.Names) || !p.Back[p.Names[i]]) {
+			if a == t && p.Lent(i).Keeps {
 				return true
 			}
 		}
@@ -663,7 +655,7 @@ func (w *winCtx) reads(s *Stmt, m V, owners map[V]bool) bool {
 		return false
 	}
 	for i, a := range s.Args {
-		if a == m && (i >= len(p.Names) || !p.Back[p.Names[i]] || !p.Unwritten[p.Names[i]]) {
+		if a == m && p.Lent(i) != (emit.Lent{}) {
 			return false
 		}
 	}

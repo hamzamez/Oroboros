@@ -393,7 +393,7 @@ func (tg *Target) segmentsOf(q Prim) []int {
 		if !strings.HasPrefix(a, "array ") || i >= len(q.Names) {
 			continue
 		}
-		if q.Back[q.Names[i]] || tg.Observer(q) || PlantSegmentReadKept {
+		if !q.Lent(i).Keeps || tg.Observer(q) || PlantSegmentReadKept {
 			out = append(out, i)
 		}
 	}

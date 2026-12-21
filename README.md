@@ -245,9 +245,17 @@ The book's findings 342 to 344 are fixed, among them a choice whose unit came fi
 ([hashsize](gauntlet/results/hashsize-2026-12-21.md)). `qp` writes and reads quoted-printable by Go's package, and its laws found a
 defect of Go's ([qp](gauntlet/results/qp-2026-12-21.md)).
 
-1. The memory model: what is decided and what of it is built, read before anything is added.
-2. What sorting means, met by a program: a posting list of varints.
-3. Go's math/bits by its algebra, and a program that needs it.
+What a call may do with the memory it is given is one signature, read off its declaration, where two parts of the compiler had answered
+differently ([signature](gauntlet/results/signature-2026-12-21.md)); it is the first step of
+[ADR 0261](docs/decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md).
+
+1. What a call or a write cannot reach is after it as it was, for a host's objects and for the parts of a program's own buffer.
+2. A function may claim that its answer is new memory, `ensure r ↦ _`, and is refused where its body says otherwise.
+3. A refusal names the call or the write that ended what it rested on.
+4. The clipboard on Windows: memory lent until a named call.
+5. Research: sets defined by induction, such as a list held in a table.
+6. What sorting means, met by a program: a posting list of varints.
+7. Go's math/bits by its algebra, and a program that needs it.
 
 ## Try it
 

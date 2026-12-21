@@ -71,7 +71,7 @@ func (tg *Target) HasMemory(ty string) bool {
 
 // Window reports that result j of a call of p may be a window.
 func (tg *Target) Window(p Prim, j int) bool {
-	if p.Pure || p.Program || p.Form == "" && p.CSym == "" || p.Kind != "expr" && p.Kind != "stmt" || PlantNoWindows {
+	if p.Pure || !p.HostCall() || PlantNoWindows {
 		return false
 	}
 	res := p.Results
@@ -81,12 +81,7 @@ func (tg *Target) Window(p Prim, j int) bool {
 	if j >= len(res) || !strings.HasPrefix(res[j], "array ") && !strings.HasPrefix(res[j], "map ") {
 		return false
 	}
-	for _, n := range p.New {
-		if n == -1 || n == j {
-			return false
-		}
-	}
-	return true
+	return !p.Gives(j)
 }
 
 // PlantNoWindows reads every table a host call answers as an ordinary one, as

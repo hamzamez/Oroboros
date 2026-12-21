@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"strconv"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/plan"
 )
 
 // THE JVM PRINTER'S LAWS, the Go printer's (ir/golang: readonce-2026-12-03, printerlaws-2026-12-03), each an algebra's: a closed

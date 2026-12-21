@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A TABLE OF PRODUCTS OWES ITS ELEMENTS (the book's finding 212), at a call, of a buffer lent, of what a definition answers or leaves in

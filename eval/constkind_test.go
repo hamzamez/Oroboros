@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A CONSTANT IS OF ITS LITERAL'S KIND (ir/verify.go's W5), the IR's own guard behind the evaluator's rule that a loop's variable

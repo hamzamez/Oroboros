@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A DOUBLE OF AN INTEGER ON JAVASCRIPT (emit/pastword.go). js.fint was declared

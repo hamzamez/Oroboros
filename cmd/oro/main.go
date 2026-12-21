@@ -21,11 +21,11 @@ import (
 	"runtime/pprof"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/cmd/build"
-	"github.com/hamzamez/Oroboros/cmd/gen"
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/library"
+	"github.com/hamzamez/oroboros/cmd/build"
+	"github.com/hamzamez/oroboros/cmd/gen"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/library"
 )
 
 // command is one of oro's.

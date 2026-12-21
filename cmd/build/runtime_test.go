@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir/llvm"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE TRIPLE'S RUNTIME DIVIDES (ADR 0123). On i686, LLVM's code generator

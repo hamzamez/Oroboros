@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // bothTriples builds and runs a program on each windows triple, with declarations of

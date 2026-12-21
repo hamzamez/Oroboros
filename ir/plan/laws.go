@@ -3,8 +3,8 @@ package plan
 import (
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE PRINTERS' LAWS, ONE COPY (assessment-2026-12-03b §5 item 3): a closed value is its literal, and an operation with its

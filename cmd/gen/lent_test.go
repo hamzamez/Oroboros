@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A STRUCT'S SIZE IS ITS LAYOUT'S ON THE TRIPLE (ADR 0200): NMHDR is 24 bytes on x86_64 and 12 on i686, by one

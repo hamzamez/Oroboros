@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A BUFFER HOLDING A C STRING IS A C STRING (ADR 0168).

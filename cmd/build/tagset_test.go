@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A VARIANT'S TAG IS NO OTHER'S (ADR 0196, core/tagset.go): a tag is an element

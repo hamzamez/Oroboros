@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // WHAT A WINDOW PROCEDURE IS LENT (ADR 0200). message(m, w, l) is a symbol of the logic that only Windows gives, in the

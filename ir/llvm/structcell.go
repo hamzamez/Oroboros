@@ -3,9 +3,9 @@ package llvm
 import (
 	"fmt"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A HOST STRUCT'S CELL (llvm.md §6b, ADR 0128 items 9–11).

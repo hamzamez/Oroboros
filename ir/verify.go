@@ -6,8 +6,8 @@ import (
 	"math/big"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE VERIFIER: W1–W10 of spec §3. It runs after lowering and after every pass

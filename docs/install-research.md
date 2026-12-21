@@ -72,7 +72,7 @@ changed file being a changed input to Go's build, so no rule about the current f
 **Installing**, three ways to one thing:
 
 ```bash
-go install github.com/hamzamez/Oroboros/cmd/oro@latest   # nothing cloned
+go install github.com/hamzamez/oroboros/cmd/oro@latest   # nothing cloned (lowercase since 2026-12-21)
 go install ./cmd/oro                                     # in a clone
 make install                                             # the same, where there is a make
 ```

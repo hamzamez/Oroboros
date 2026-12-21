@@ -1,10 +1,10 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // WHAT AN OPERATION DOES WITH WHAT IT IS GIVEN (ownership-research §2). A value with storage, a table, a text, an integer of any size, is a resource: of its names one owns it, and what may be done with it at a place follows from what each operation does with its operands, which is all an operation has to say. It says it here, once, for every kind of

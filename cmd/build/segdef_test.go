@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A SEGMENT IS LENT TO A DEFINITION (ADR 0190 item 1): f|ᵢ is f with b[lo:hi] for its lent

@@ -1,14 +1,14 @@
 package build
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // runChecked builds src with -checked for target and runs it, answering what

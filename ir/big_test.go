@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // bigUnit is one exported definition lowered and decided on the host's rung,

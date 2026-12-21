@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A VARIANT'S CLAIM IS ITS PAYLOADS', each under its tag (ADR 0042, 0165, 0197; specj-2026-12-12). S = Σ_c A_c is held as its tag and

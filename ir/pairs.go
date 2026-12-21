@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE UNSIGNED WORD AS A PAIR (ADR 0083; u64repr-2026-09-22).

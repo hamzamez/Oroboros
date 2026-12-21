@@ -3,8 +3,8 @@ package emit_test
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TABLE HAS ONE LENGTH (ir/trip.go, oneValue; samelen-2026-12-20), wherever it is asked: under `lo < len(b)` an arm that answers `len(b)` answers more than lo, though the two are written apart. Of another table's length it says nothing.

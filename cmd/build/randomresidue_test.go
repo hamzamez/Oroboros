@@ -2,7 +2,7 @@ package build
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"math/rand"
 	"os"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // RANDOM LOOPS WHOSE STATE IS A NUMBER MODULO 2ⁿ ANSWER WHAT THEY ARE (ir/ringdouble.go, ir/fuse.go, ir/big.go; ringdouble-2026-12-14). A state below 2ⁿ, n to 130, goes round some ring term of itself, of words, of numbers of any size and, now and then, of an integer of any size, reduced; and is read in pieces that are words, so that nothing asks for

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 const countSpec = "spec count(t ∈ Array(Int), n ∈ Nat, x ∈ Int) (Int) { if n == 0 { 0 } else { count(t, n - 1, x) + (if t[n - 1] == x { 1 } else { 0 }) } }\n"

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // `Int` IS ℤ AT AN ENTRY POINT TOO (ADR 0147, integers-boundary-research.md).

@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A BUFFER WRITTEN IN A λ UNDER AN ORDERED HOST (callbacks-buffer-research

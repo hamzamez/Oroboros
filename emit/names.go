@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A NAME INSIDE A MODULE IS RESOLVED LEXICALLY — theories.md §3.4, decided by

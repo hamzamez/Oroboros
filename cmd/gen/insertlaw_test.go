@@ -3,7 +3,7 @@ package gen
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // AN INSERT ADDS AT MOST ONE KEY: dom(m[k ↦ v]) = dom(m) ∪ {k}, so len(m) <= len(m′) <= len(m) + 1 (maps.md §6), stated once,

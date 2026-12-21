@@ -8,9 +8,9 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // rng is a range of ℤ, an end nil where there is none; none is the empty one.

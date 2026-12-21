@@ -5,8 +5,8 @@ import (
 	"math/big"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor-research.md). The evaluator stages an entry with every call of a

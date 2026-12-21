@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/golang"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A CONSTANT IS ITS RESIDUE WHERE IT IS CONVERTED (gauntlet/results/readonce-2026-12-03.md): once a value is written where it is

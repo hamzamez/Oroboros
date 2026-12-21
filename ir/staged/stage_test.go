@@ -6,10 +6,10 @@ import (
 	"sort"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // staged is a program's entry points as the compiler stages them, by the evaluator (ADR 0203), each its IR function decided:

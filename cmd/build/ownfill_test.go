@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A TABLE OWNS WHAT WAS MOVED INTO IT (containment-research §7; ir/release.go's filled): u is t's words in another order, or two words of its own, and the two arms are one

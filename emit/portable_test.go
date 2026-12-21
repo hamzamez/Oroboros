@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A MODULE NAME WITH NO TARGET PREFIX IS A CLAIM, AND THIS IS THE CHECK.

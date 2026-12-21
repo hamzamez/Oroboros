@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A TWIN IN ANOTHER ARM IS PROVEN BY ITSELF (ir/prove.go, computedBefore; golibtar-2026-12-12). Two tables of one term are one value, and the

@@ -8,8 +8,8 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE DOUBLE WORD EXPANDED INTO ITS THEORY (iota-research §3.1, stage B): on a target whose printer would write E's operations

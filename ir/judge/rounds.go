@@ -4,8 +4,8 @@ import (
 	"math/big"
 	"strconv"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // WHAT A LOOP'S VARIABLES ARE TO EACH OTHER. A loop's state is where it began and, for each way round, what that way adds as many times as it was taken: v = v₀ + Σ Δ(v, e)·rₑ, rₑ ≥ 0, the state equation of a vector addition system (Karp and Miller 1969; Murata 1989). It holds at every head, whatever the order the ways were taken in, by

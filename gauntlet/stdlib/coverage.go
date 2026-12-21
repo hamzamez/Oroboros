@@ -33,7 +33,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // The packages targets/go has a file for. `math/big` is not one: bigint.oro

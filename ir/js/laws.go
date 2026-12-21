@@ -3,9 +3,9 @@ package js
 import (
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/plan"
 )
 
 // THE PRINTERS' LAWS ON JAVASCRIPT (ir/plan/laws.go, the third printer's): a closed value is its literal and an operation with its

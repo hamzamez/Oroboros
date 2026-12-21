@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // printFunc is f's canonical text, to compare two builds.

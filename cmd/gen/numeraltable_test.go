@@ -1,11 +1,11 @@
 package gen
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A TABLE OF NUMERALS (ADR 0189 item 6; ir/ztable.go, ir/ownnum.go): where a target has no integer of any size of its own, an element past the word is K(ℕ*)'s numeral, a table,

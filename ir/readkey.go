@@ -1,8 +1,8 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A MAP READ AT A KEY OF ANY SIZE (the book's finding 111; ADR 0234 item 8). Every key enters a map as a word, so dom(m) ⊆ S, and m(k) = m(r(k)) where k ∈ S, else 'none. A read is

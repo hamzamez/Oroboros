@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // genErr is cmd/gen's refusal of src on target, in this process, so a planted fault reaches it.

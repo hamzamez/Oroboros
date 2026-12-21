@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // analysisOf is every fact, trip count and halting verdict one analysis of f

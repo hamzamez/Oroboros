@@ -7,9 +7,9 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // stage prints what is left of each export of src when all that is known is computed: the evaluator's residual, read back as the language it is (ADR 0212, ir.Reify). The thesis is visible in it, a target deciding where evaluation stops:

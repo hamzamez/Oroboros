@@ -1,11 +1,11 @@
 package build
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A TABLE OF TABLES IS READ AT ITS ROWS' WIDTH (ir/final.go, ADR 0189 item 1; nested-2026-12-12): the rows stored and the rows read are one class.

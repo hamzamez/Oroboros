@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A READ OF THE ENVIRONMENT STAYS BEFORE A WRITE OF IT (lib/os/go.oro). The

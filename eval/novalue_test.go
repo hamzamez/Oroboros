@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT IS NEVER RUN VERIFIES (ir/final.go; novalue-2026-12-20): a value the analysis proves no run makes is in every set, and its type says one. Left any integer, it flowed into an allocator's size, a u64, and the verifier

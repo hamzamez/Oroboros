@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A CLAIM'S TEXT (ADR 0038, 0203): IR_A's claims are statements, `(require (claim …) %a…)`, and the IR's text is a stage

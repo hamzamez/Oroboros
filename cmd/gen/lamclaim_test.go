@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A λ CARRIES ITS CLAIMS (the book's finding 121, ADR 0158). ADR 0051 made a λ

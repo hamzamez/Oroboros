@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A VARIADIC CALL IS ITS DECLARATION APPLIED TO THE WORD ITS ARGUMENTS SPELL

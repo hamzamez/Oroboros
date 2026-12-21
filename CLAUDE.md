@@ -425,7 +425,7 @@ its "Why not"; a reversal is a new ADR.
 
 ## Build commands
 
-Module path is `github.com/hamzamez/Oroboros`. The check builds `cmd/oro` with `-tags tree`, which carries no library, and gives it `-root=.`.
+Module path is `github.com/hamzamez/oroboros`, lowercase, as Go spells a module (2026-12-21). The check builds `cmd/oro` with `-tags tree`, which carries no library, and gives it `-root=.`.
 
 ```bash
 go run ./cmd/check                 # every check (gauntlet/check/README.md)

@@ -1,8 +1,8 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // SHIFTS AND MASKS FOR DIVISIONS BY 2ᵏ (shiftdiv-2026-09-03), a rewrite by a

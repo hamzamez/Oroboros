@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A RESULT `Array(Int)` IS ρ OF ITS ELEMENTS (ADR 0189 item 3), its faults: the result fixed

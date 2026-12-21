@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // WHAT IS ASSUMED AT A SITE IS WHAT THE SITE HAS SHOWN (ir/assumed.go, whereShown): a body's assumption of a parameter is put in where the argument's fact keeps it, and left out where it does not, with the names that say the set.

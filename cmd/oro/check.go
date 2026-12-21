@@ -8,9 +8,9 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // everyTarget is what `-target=all` asks of: the platforms the language is for.

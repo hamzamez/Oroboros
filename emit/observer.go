@@ -3,7 +3,7 @@ package emit
 import (
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // AN OBSERVER is a host call that may READ a live buffer at a table parameter,

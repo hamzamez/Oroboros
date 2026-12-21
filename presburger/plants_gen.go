@@ -2,7 +2,7 @@
 
 package presburger
 
-import "github.com/hamzamez/Oroboros/core"
+import "github.com/hamzamez/oroboros/core"
 
 // 17 planted faults, registered so that a memo can key on the active ones.
 func init() {

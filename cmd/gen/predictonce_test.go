@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE DOUBLE WORD IS PREDICTED ONCE (rowsonce-2026-12-03, move 5d): at the rung's input its selection is one solution, read by

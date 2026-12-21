@@ -1,13 +1,13 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"strings"
 	"sync"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A MASK BY 2ⁿ − 1 IS π_n (fuse.go): x & (2ⁿ − 1) = x mod 2ⁿ on every integer, so the term under it is fused as under the `mod`.

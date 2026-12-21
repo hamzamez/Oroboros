@@ -3,8 +3,8 @@ package eval_test
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A TARGET DEFINITION'S CLAIM IS DECIDED ONCE ON ITS TARGET (ADR 0035's rule, slowcompiles-2026-12-06): the entry's program, each

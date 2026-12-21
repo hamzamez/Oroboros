@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A PLACE A KEPT FUNCTION TOUCHES IS ONE FOR EACH RUN OF WHAT BINDS IT (ADR 0133, 0205): the host keeps the function, and the

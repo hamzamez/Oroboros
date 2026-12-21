@@ -1,8 +1,8 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE MUTABLE BIGNUM, ON THE IR (emit/bigreuse.go's rule R, restated on SSA).

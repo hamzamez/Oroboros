@@ -4,8 +4,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // TYPING (spec §2.2): every value is typed where it is defined, by the compiler,

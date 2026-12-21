@@ -8,8 +8,8 @@ import (
 	"sync"
 	"unicode/utf8"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A RUN WITH STORAGE (ownership-research §4 step 2). What the passes of ownership leave is run by the interpreter over a heap: each birth is a cell of it, a release empties one, and a token handed on is a cell emptied and one made. Reading an empty cell, or emptying it twice, is a fault, whatever the program answers; and a cell no one has at the end, still

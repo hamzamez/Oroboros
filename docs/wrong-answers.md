@@ -173,3 +173,8 @@ and what a message's lParam is the address of, with what a program sends, asked 
 - **an integer past JavaScript's word rounded before its low bits were taken**, twice, fixed ([demand](../gauntlet/results/demand-2026-12-20.md), [ADR 0257](decisions/0257-a-number-is-held-by-what-its-readers-ask.md)): `(x | a) mod 2^30` of an x of 98 bits was `Number(x | a) & (2^30 - 1)`, and `(b * ((x * y) mod 2^64)) mod 2^32` put
   a pair of digits back into a `Number` before it was masked, since ADR 0082 and ADR 0083 were built there (October and September 2026). An operation marked modulo the word was computed exactly where an operand was held so, its fact still its residue's. Found by asking random functions of four targets, where
   the browser's engine was to be the one believed.
+- **a value of the unsigned word read signed, then taken whole into a big integer**, open, found 2026-12-21 by `TestATermOfTheRingIsItsValue`
+  (seed 263022816689), on Go and windows, present at 1023c280 and so before that night's work: `x - y + b` with x and y the one value
+  1000 + a, past the signed word, answered 2⁶⁴ + b. y's part was the unsigned word, read signed (`int-of-u64`), and converted to a big
+  integer as if whole, while x was big and exact: a residue taken for a value. *How a value is held*, decided in one place and read in
+  another.

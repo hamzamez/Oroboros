@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A RAW REGION'S ZERO BYTE IS AT ITS LAYOUT (ADR 0097, 0117; ir.CheckStorageLayout,

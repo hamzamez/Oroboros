@@ -1,6 +1,6 @@
 package ir
 
-import "github.com/hamzamez/Oroboros/core"
+import "github.com/hamzamez/oroboros/core"
 
 // THE ROWS' REWRITE, ONCE (rho-research §10). The words (S, U) and the rung (S, ℤ) are each §6's three rules over a chain of two
 // integer rows, lower < upper, with the conversions between them; what differs is each instance's: which values a row admits,

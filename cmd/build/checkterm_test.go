@@ -3,7 +3,7 @@ package build
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // checkedProducts stores four products into a table, a sink, so each is a

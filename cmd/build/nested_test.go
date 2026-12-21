@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir/llvm"
 )
 
 // A NESTED STRUCT BY POINTER (ADR 0136 item 2): where C's struct holds the address of

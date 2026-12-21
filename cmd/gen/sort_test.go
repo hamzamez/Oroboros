@@ -1,12 +1,12 @@
 package gen
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE LANGUAGE'S SORT FOR A TABLE OF ANY LENGTH (lib/sort.oro, sort-research

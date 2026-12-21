@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A RESULT'S LENGTH BOUNDS ITS SIZE (ir/interval.go, componentEnsures; golibmlkem-2026-12-12): `ensure len(r) == 32` is a fact of r's length as

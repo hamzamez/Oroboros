@@ -1,6 +1,6 @@
 package emit
 
-import "github.com/hamzamez/Oroboros/core"
+import "github.com/hamzamez/oroboros/core"
 
 // conjTerm is a conjunction in the reader's erased spelling, `(if a b false)`, which every consumer of a `where` or an `ensure` reads (booleans.md).
 func conjTerm(a, b *core.Term) *core.Term {

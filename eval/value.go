@@ -4,8 +4,8 @@ import (
 	"math"
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // Val is a value of the compiler (spec/eval.md §1).

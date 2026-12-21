@@ -3,8 +3,8 @@ package build
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A SEGMENT A HOST READS IS ITS VIEW (ADR 0074, 0190): a host that is done with what it read

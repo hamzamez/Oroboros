@@ -3,9 +3,9 @@ package build
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT A λ GIVES ITS HOST, AND WHAT ITS COUNT SAYS (assessment-2026-12-21b, item 2): its answer is an argument of the host, so os.Expand's λ

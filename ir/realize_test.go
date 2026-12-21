@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // THE INTERPRETATION AGREES WITH THE LANGUAGE (ADR 0089): for each operation

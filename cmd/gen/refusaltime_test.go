@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A REFUSAL ASKS OF ONE CLAIM (refusaltime-2026-12-13): which part of it fails, and whether it is false. Each was asked by proving the whole function again, so a function of n claims

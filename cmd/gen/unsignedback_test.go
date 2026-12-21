@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // AN EXACT VALUE COMES BACK INTO THE UNSIGNED WORD (integers.md §1a, u128lang-2026-12-13): ℤ ⇀ U where the value is proven in it, as ℤ ⇀ S since 2026-11-15; and what no word holds

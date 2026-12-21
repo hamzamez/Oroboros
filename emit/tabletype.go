@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE TABLE TYPE: INTRODUCTION, ELIMINATION AND STORE (types.md §3.1).

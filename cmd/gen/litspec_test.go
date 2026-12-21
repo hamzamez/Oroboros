@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A CLAIM OF A LITERAL TABLE (the book's finding 325; litspec-2026-12-19): a table written out is one table wherever a claim names it, its elements are its integers, and a `spec` at a constant count is followed

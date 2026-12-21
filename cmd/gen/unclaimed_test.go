@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A RESULT THAT CLAIMS NOTHING IS HELD AS ITS YIELDS ARE (ADR 0062 item 8), the unsigned word's where every yield is proven in

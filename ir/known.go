@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // WHAT IS KNOWN WHERE A CLAIM DOES NOT FOLLOW (the book's finding 312; hamza, 2026-12-08: "agree"): a refusal says the facts the

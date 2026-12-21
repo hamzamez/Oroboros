@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // P3 IS OF PLACES (ADR 0205): a buffer's version is not read once it is written over. stale.oro binds x to b's value and then

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/cmd/build"
+	"github.com/hamzamez/oroboros/cmd/build"
 )
 
 // runCmd builds a program in a folder of its own and runs it where it was asked: its standard output is the program's alone, and it ends as the program does.

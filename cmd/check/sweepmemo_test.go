@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A RUN OF THE SWEEP IS REUSED WHERE ITS INPUTS ARE (sweepmemo.go): a run's key moves with a sibling of its program, a target's

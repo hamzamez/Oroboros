@@ -10,7 +10,7 @@ import (
 
 	unicodenorm "golang.org/x/text/unicode/norm"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE CANONICAL PRINTING (spec §10.1). One program has one text:

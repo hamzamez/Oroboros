@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A SET'S NAME IS ITS SPELLING (j.md §1.5: σ_J is injective and reads nothing from case; specj-2026-12-12). A variant's was lower-cased in

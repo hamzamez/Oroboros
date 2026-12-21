@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A HOST'S STRING IS A TABLE OF BYTES (ADR 0190 item 3). Go's string is B*, the

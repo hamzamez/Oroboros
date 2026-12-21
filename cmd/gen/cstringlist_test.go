@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A LIST OF C STRINGS AT A CONSTANT IS A CONSTANT (ADR 0163): E(s₁, …, sₙ) = s₁·0 ⋯ sₙ·0 is a homomorphism of the free monoid,

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // genOn prints src's exports on target by the compiler that ships (compiledCode); name is the old route's, kept for the callers.

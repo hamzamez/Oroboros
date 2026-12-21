@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A REFUSAL SAYS ITS LINE (set-aside-2026-12-10 §2, hamza 2026-12-11: "I will let the algebra decide"): the line is an

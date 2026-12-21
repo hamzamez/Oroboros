@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/java"
+	"github.com/hamzamez/oroboros/ir/java"
 )
 
 // THE JVM'S `int` IS CHOSEN BY A CUT (docs/jvmint-research.md): a value whose range is `int`'s is held where its uses are. The

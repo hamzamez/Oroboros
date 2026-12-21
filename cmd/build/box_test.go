@@ -3,9 +3,9 @@ package build
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TABLE ENTERS A BOX BY ITS HOST TYPE (ADR 0190 item 4). Go's `any` is Σ_T T, and a value

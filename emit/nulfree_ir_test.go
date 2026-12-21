@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A C STRING IS THE KERNEL OF ν (ADR 0091). `where nulfree(s)` is the C-string

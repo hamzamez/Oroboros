@@ -3,8 +3,8 @@ package ir
 import (
 	"fmt"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // checkMapKeys refuses a map whose key is neither an integer nor a string (maps.md §2, ADR

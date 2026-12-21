@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A FUSED ARM READS ITS OWN PATH (p3bound-2026-12-11). Two choices on one test are one (choicecase-2026-12-08): the second is

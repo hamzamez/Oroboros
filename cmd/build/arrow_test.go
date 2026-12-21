@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 const arrowLaws = "    where (∀ u ∈ Int : ∀ v ∈ Int : c(u, v) == -c(v, u)) &&\n" +

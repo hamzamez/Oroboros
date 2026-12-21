@@ -3,7 +3,7 @@ package llvm
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE MODULE IS A FUNCTION OF ITS FUNCTIONS (ADR 0038): two functions, each

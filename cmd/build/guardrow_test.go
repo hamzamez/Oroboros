@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A GUARD OVER A DOUBLE WORD'S VALUE IS IN ITS SOURCE'S ROW (ir/expanddouble.go's metInRow): n's interval, [-3, 2^63+2], is the

@@ -1,15 +1,15 @@
 package eval_test
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/llvm"
 )
 
 // THE FILE IS ITS TEXT'S PRINT (ADR 0038, the check's ir step) on the evaluator's LLVM path, where blocks are outlined into

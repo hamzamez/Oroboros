@@ -3,7 +3,7 @@ package build
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A LINEAR RESULT HANDED ITS PARAMETER IS A COPY (emitstaged-2026-12-06): `fn bad(s) (r ∈ Array(…) linear) { s }` gives

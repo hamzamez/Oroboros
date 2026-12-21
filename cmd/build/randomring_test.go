@@ -2,7 +2,7 @@ package build
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"math/rand"
 	"os"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A FIT IS OWED WHERE A VALUE IS READ (ir/demand.go, ADR 0239 item 3), run: terms of + − · whose intermediates pass every word and whose value is small, since what was added is taken away again in another order, at the ends of their

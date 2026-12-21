@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A REGION LEFT LEAVES NO STATE: a region abandoned by a refusal a caller recovers from (an invariant's conjunct assumed as

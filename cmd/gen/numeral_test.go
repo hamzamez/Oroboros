@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // AN EXPORT'S NUMERAL IS A NUMERAL'S TABLE (the harness, plan item 7). On

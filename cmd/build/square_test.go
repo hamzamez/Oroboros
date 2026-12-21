@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE CLOSEST PAIR BY SQUARED DISTANCE (ADR 0110): `dist2` claims

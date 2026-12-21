@@ -12,7 +12,7 @@ A compile is a function of the source, the target and the library of the compile
 
 ## Decision
 
-1. **The module is `github.com/hamzamez/Oroboros`**, so `go install github.com/hamzamez/Oroboros/cmd/oro@latest` installs the language with nothing cloned.
+1. **The module is `github.com/hamzamez/oroboros`**, so `go install github.com/hamzamez/oroboros/cmd/oro@latest` installs the language with nothing cloned. *Its case corrected 2026-12-21* (hamza: `go install github.com/hamzamez/oroboros/…`, lowercase, was refused, the module declaring `Oroboros`): Go's module paths are case-sensitive and lowercase by convention, while GitHub serves the repository under any case, so the address is still the repository's, spelled as Go spells it ([lowercase](../../gauntlet/results/lowercase-2026-12-21.md)).
 2. **One program, `oro COMMAND [flags] FILE`**: `run`, `build`, `gen`, `check`, `stage`, `env`, `help`. A flag stands before the file or after it, and means one thing in every command. What is asked for goes to standard output, remarks and refusals to standard error. A command line that asks for nothing ends with 2, a refusal with 1, and `run` as its
    program does. Words after `run`'s file are the program's, and all that follows `--`.
 3. **`check` is legality, and portability is `check` at several targets**, `-target=go,browser` or `all`: it fails where a target that was named refuses, and, asked of all, where every one does. It is what `intervals` and `portable` were.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE HULL OF A TELESCOPE'S SET (book finding 9). `i ∈ 0..len(a)-1` reaches

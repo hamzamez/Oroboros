@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A SCALAR RANGE IS A TYPE, AND IT HAS THREE EFFECTS THAT MUST STAY APART.

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A HOST'S INTEGER OF ANY SIZE IS AN INTEGER TO THE LOGIC, and its being answered asks for the rung that holds it (ir/prove.go isZ, ir/builder.go

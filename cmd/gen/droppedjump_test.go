@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A FAILURE DROPPED BEFORE A JUMP (errors.md §7.1, ADR 0043; specj-2026-12-12). A relevant value is used on every path, and a path that

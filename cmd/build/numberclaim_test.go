@@ -1,7 +1,7 @@
 package build
 
 import (
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 	"testing"
 )
 

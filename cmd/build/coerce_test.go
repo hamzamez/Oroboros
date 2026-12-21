@@ -3,8 +3,8 @@ package build
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/golang"
 )
 
 // uintProgram calls math/bits' `uint` forms and Div32, whose results Go types

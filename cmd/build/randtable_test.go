@@ -2,13 +2,13 @@ package build
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/rand"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // RANDOM PROGRAMS OVER TABLES WHOSE ELEMENTS ARE STORAGE (ownfill-2026-12-12). A table of words owns what was moved into it and frees it at its death, so what each program

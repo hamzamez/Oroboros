@@ -1,14 +1,14 @@
 package gen
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"path/filepath"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // AN INTEGER OF ANY SIZE IS AN INTEGER (ADR 0235). What `decimal` takes, and math/big's functions, is declared by the target's name for ℤ, `big`, which the check of an argument's kind

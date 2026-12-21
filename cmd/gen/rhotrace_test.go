@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // rho-research §8's measurement: at each integer representation pass's input, is a value's fact the one it had at the rung's

@@ -1,13 +1,13 @@
 package build
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir/llvm"
 )
 
 // THE FULL ADDER (ADR 0108): a sum of two words and a bit, read by its two

@@ -3,8 +3,8 @@ package ir
 import (
 	"fmt"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A MAP OF NUMERALS IS A MAP OF INDICES INTO A TABLE OF THEM (mapvalues-research §2). Where the target has no integer of any size

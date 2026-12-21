@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A TEST NARROWS HOW A VALUE IS HELD (ADR 0234; ir/big.go's narrows). n is any integer, and in the arm that tests it inside the word it is a word: the operations there are the

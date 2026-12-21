@@ -1,7 +1,7 @@
 package build
 
 import (
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 	"os"
 	"path/filepath"
 	"strings"

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A SEARCH IS THE TARGET'S SCOPE, AND ITS RAW CALLS THE TARGET'S OWN (plan item 3, win32-audit-2026-12-01 §A and §C):

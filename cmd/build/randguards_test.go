@@ -2,14 +2,14 @@ package build
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"math/rand"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // RANDOM GUARDS OVER THE INTEGERS, WITH AN ORACLE (guards-2026-12-13): nested tests of two integers of any size against the ends of the words and around them, with arithmetic in the

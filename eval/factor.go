@@ -7,9 +7,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor-research.md, ir/factor.go). On a target whose functions are printed by

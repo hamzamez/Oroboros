@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // A LOOP'S INVARIANTS ARE FOUND, NOT STATED (Houdini, Flanagan and Leino 2001): every candidate of every loop is assumed at its head,

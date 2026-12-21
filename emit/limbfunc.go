@@ -4,7 +4,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE LIMB LIBRARY AS A THEORY (ADR 0035).

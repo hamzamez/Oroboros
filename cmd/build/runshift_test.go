@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A SHIFT OF TWO WORDS BY A COUNT OF THE RUN (targets/theory/double.oro's vshru and vshrs; constrow-2026-12-19): `(a * b) >> k`, k

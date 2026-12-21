@@ -1,10 +1,10 @@
 package build
 
 import (
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/ir/plan"
 )
 
 // A λ'S LATENT EFFECT IS ITS CALL'S (Lucassen and Gifford 1988; Talpin and

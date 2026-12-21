@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // NO PROGRAM OF HOST CALLS REACHES THE VERIFIER (reach-2026-12-21): random programs of a fresh seed, Go's declared functions of

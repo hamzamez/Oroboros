@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A PARAMETER'S ONE END IS ASSUMED (ir/assumed.go): `n ∈ Nat` has no other, and was told to no one in a realization's body (lengths-2026-12-14).

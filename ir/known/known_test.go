@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/known"
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/ir/known"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 func named(n string) func() *presburger.Formula {

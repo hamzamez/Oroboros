@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE ASSEMBLY STEP: every windows file the sweep emitted goes through clang,

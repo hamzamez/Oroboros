@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // ONE DOUBLE COMPARED THRICE VERIFIES (the book's finding 39). For x ∈ F64 and

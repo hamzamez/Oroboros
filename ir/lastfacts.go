@@ -3,8 +3,8 @@ package ir
 import (
 	"slices"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE FACTS OF A FUNCTION NOTHING HAS CHANGED ARE THE ONES IT HAD (lastfacts-2026-12-20).

@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE BASE IS ITS PARAMETER (ADR 0124; theorylibs-research): K(ℕ*)'s theory (targets/llvm/nat.oro) computes its base

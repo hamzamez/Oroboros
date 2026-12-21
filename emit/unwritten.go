@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A TABLE A HOST CALL IS GIVEN MAY BE WRITTEN (ADR 0191 item 2, window-research.md

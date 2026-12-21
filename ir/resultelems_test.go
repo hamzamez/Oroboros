@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A K(ℕ*) INSTANCE'S RESULT IS PROVEN BY ITS BODY (ADR 0072 on a table): before

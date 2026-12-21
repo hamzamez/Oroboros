@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // NO BINDER OF A LANGUAGE NAME (ADR 0159). A symbol of Σ_L is an operation of

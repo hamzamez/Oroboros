@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A NUMERAL IS EXACT (ADR 0086, 0188, numbers.md §1): `0.1` is one tenth, which no double holds, so at a double it is refused,

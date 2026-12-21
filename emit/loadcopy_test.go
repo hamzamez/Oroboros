@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A COMPILE WRITES ONLY ITS OWN TARGET (loadmemo.go): two loads of one target in a process are two copies of one memoized load, and

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A DOUBLE AGAINST AN INTEGER (the book's findings 148 and 149). Compared with a variable integer, a double is compared

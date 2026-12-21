@@ -1,11 +1,11 @@
 package build
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // upsertSrc counts a text's words three ways on maps the windows target realizes as tables of slots (ADR 0120): a read

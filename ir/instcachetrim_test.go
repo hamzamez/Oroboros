@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE STORE'S TRIM REMOVES WHAT IS OLD (instcache.go's trimCache): of a store holding seventy executables' entries, three

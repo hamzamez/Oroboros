@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A DIVISION OF THE DOUBLE WORD BY A RUN-TIME WORD IS THE THEORY'S ON GO (docs/eshapes-research.md §2): its quotient by divw,

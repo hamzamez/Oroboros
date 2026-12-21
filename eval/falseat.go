@@ -7,9 +7,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A REFUSAL'S VALUES ARE RUN WHERE THE PROGRAM CAN BE (plan item 2 of assessment-2026-12-17b; falserun-2026-12-17). The `false at:`

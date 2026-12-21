@@ -4,7 +4,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // TestMain applies ORO_PLANTS, as cmd/gen's main does: cmd/build's TestEachFaultFailsItsWitness runs a witness of this

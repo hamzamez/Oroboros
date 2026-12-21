@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A LOOP'S OBJECTS ARE THE FIXED POINT'S OWNERS (ir/bigreuse.go, ir/bigpool.go; ownership-research §4 step 4): who owns a host integer is the one fixed point

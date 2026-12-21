@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A CALLBACK'S CLAIM READS BACK (spec/ir.md §4), a lending variant's too, whose

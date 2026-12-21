@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // keeping is what makes a function the host keeps: its body at the claim's unknowns, over the slots, through the whole pipeline.

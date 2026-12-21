@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A FUNCTION'S LAST FACTS ARE ITS FACTS (lastfacts.go): over a corpus, each time a pass is given the facts of the analysis before, the function is analysed again, and every fact is

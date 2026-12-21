@@ -2,7 +2,7 @@ package ir
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/rand"
 	"os"
 	"path/filepath"

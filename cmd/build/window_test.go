@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/ir/plan"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A WINDOW ENDS (ADR 0191 items 2–3, W18, docs/window-research.md): a table a host

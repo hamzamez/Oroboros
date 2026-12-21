@@ -3,7 +3,7 @@ package gen
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A VALUE PAST THE WORDS RULES AN ARM OUT (ir/decidedguards.go; pidigits-2026-12-13): b is 10^50 or more, so `b < 0` is false, and what stands in its arm is never computed. Found by

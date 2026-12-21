@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A CLAIM NAMED AS ITS HOST'S FUNCTION TYPE, `set WalkDirFunc = fn(…)` of module

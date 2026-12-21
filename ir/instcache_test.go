@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A STORED INSTANCE IS KEYED BY ITS FAULTS (instancecache-research.md §4): `sub` built with PlantNatFault on is another function,

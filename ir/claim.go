@@ -3,8 +3,8 @@ package ir
 import (
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE CLAIM EDGE (types.md §7, tableelim-2026-09-29). A signature claims

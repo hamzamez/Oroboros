@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A MAP'S VALUE RANGE, and it is frozen-2026-08-28's buffer theorem at a

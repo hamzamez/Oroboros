@@ -3,8 +3,8 @@ package eval
 import (
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // ofNumbers is a set of numbers that says more than its kind: a grid's elements in a range, the doubles in one.

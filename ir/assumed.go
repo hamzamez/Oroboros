@@ -3,8 +3,8 @@ package ir
 import (
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A PARAMETER'S SET IS ASSUMED INSIDE (ADR 0028): owed at each call and decided there, it holds in the body. A realization's

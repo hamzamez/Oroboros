@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE ONE SET IS CHECKED WHERE IT CLAIMS (ADR 0152, amending ADR 0029). A

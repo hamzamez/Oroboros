@@ -1,6 +1,6 @@
 package emit
 
-import "github.com/hamzamez/Oroboros/core"
+import "github.com/hamzamez/oroboros/core"
 
 // Address is where the operation or the definition q has an address in its header (core/address.go): "parameter
 // p", "result", or "". A declaration with an optional argument is a definition over its raw call (retract.go),

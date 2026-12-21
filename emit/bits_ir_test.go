@@ -1,7 +1,7 @@
 package emit_test
 
 import (
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 	"strings"
 	"testing"
 )

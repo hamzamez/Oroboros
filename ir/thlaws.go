@@ -3,7 +3,7 @@ package ir
 import (
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE ORDERS OF ℤ/2⁶⁴ ON THE THEORY'S OUTPUT (reciprocal-2026-12-03, the JVM by the theory). The double word's theory is written

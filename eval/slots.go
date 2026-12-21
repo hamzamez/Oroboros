@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A FUNCTION THE HOST KEEPS is a function of ours, and the places it captures are the program's static state from where it is given

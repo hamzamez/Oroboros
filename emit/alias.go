@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A MANIFEST TYPE IS A TYPE WITH A DEFINIENS — theories.md §2's four cells at the

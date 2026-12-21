@@ -3,7 +3,7 @@ package ir
 import (
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A TABLE BORN FULL NEEDS NO ZERO FILL (ADR 0084's U3, fill-2026-11-09).

@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A LENGTH IS MADE AGAIN IN A BLOCK ONLY WHERE ITS TABLE LIVES THERE (outline.go's shape): on LLVM `len t` reads t's storage,

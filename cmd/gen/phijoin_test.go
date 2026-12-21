@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A CONDITIONAL THAT WRITES IS A JOIN (core/phi.go): what follows it is one continuation, whatever it writes, so n in a row are n

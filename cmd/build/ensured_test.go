@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A DEFINITION'S `ensure` IS A FACT OF ITS CALLER (core/ensured.go, the book's 159), and

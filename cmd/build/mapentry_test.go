@@ -3,7 +3,7 @@ package build
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/java"
+	"github.com/hamzamez/oroboros/ir/java"
 )
 
 // A MAP LITERAL'S ENTRIES ARE TAKEN INTO ITS CARRIER (keptnum-2026-11-22). A

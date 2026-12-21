@@ -14,7 +14,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE INVENTORY IS A SET, AND THIS TEST IS ITS EQUALITY (docs/spec/inventory.md).

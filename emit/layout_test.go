@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A HOST STRUCT'S LAYOUT IS CHECKED, NEVER TRUSTED (llvm.md §6b, ADR 0128 item

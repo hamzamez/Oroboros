@@ -1,8 +1,8 @@
 package ir_test
 
 import (
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 	"testing"
 )
 

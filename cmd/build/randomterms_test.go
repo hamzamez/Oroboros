@@ -2,7 +2,7 @@ package build
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"math/rand"
 	"os"
@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/internal/randterm"
+	"github.com/hamzamez/oroboros/internal/randterm"
 )
 
 // termsProgram is one program of the seeds' terms, each printed at eight points that reach it unknown, a parameter's eight values the

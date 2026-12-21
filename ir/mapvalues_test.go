@@ -1,13 +1,13 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"strings"
 	"sync"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A MAP'S VALUES ARE ANY INTEGERS (mapvalues-research): a map's value class is a table's element (ztable.go), held in ℤ where what is

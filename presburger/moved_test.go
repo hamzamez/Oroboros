@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A DISJUNCTION IS READ WHEN IT MOVES (simplex.go, unmoved; moved-2026-12-19), and the search is the one that read every disjunction at every round: the same answer by the same

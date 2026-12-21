@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE NUMBERS OF F64 AS DOUBLES (ADR 0086, numbers.md §5, §6.2).

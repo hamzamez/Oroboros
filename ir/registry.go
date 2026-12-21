@@ -1,6 +1,6 @@
 package ir
 
-import "github.com/hamzamez/Oroboros/emit"
+import "github.com/hamzamez/oroboros/emit"
 
 // A REGISTRY IS ITS LOAD'S (targetleak-2026-11-28). What ir records of one
 // loaded target, the program functions built for it (K(ℕ*)'s instances, ADR

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE JVM'S HAND DECLARATIONS ARE THE HOST'S (ADR 0022, 0221; fraghost-research §1). A declaration under targets/java at a

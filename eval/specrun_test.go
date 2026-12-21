@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // WHAT IS PROVEN OF A SPEC IS TRUE (ADR 0230): a spec's equation is in a claim's text, and the oracle computes it by its recursion, so what

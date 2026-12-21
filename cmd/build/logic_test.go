@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // A CLAIM WITH QUANTIFIERS IS DECIDED (ADR 0145, stage 2; logic-research §3,

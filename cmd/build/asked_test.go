@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // WHAT IS HELD AS ITS RESIDUE ANSWERS AS THE INTEGER (ADR 0257), compiled and run: random functions, their integers of any size in between, on Go, windows and the JVM, whose words are rings, and on the browser's engine, where this is not done and an integer past the word is exact. Each at the same points;

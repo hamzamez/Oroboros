@@ -3,8 +3,8 @@ package ir
 import (
 	"math/big"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A FIT IS A CLAIM (ADR 0239, carried-research §2.1). The decision places an operation in its word by its interval, and an interval knows no relation. The claims' prover does, and was never asked: `assert a - c + b <= 1000

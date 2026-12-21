@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A STATIC PARAMETER'S BOUND MAY NAME AN EARLIER ONE: the parameters are a telescope, Π(I). Π(T ∈ 𝒫(I)). I → 1 + T, so

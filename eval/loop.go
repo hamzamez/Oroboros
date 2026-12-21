@@ -4,8 +4,8 @@ import (
 	"os"
 	"strconv"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // tail evaluates a loop's body: each path ends in an exit of *xs or a back edge of *cs (abstract.md §2.5).

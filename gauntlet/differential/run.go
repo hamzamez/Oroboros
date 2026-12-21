@@ -41,7 +41,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A case is written ONCE, with `@op` where a target-native name goes.

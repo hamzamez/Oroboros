@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A VERSION IS ONE VALUE OF ITS TARGET (emit/version.go): programs built as the

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
-	oroboros "github.com/hamzamez/Oroboros"
+	oroboros "github.com/hamzamez/oroboros"
 )
 
 // kept is how long a library no compiler has read stays in the cache: an older compiler's, written again if it is run.

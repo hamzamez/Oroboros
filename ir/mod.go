@@ -1,8 +1,8 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // `mod` IS THE LANGUAGE'S DEFINITION OVER `%` (ADR 0182, assessment-2026-11-26

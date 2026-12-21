@@ -9,8 +9,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A PLANTED FAULT IS WITNESSED WHEN ITS WITNESS, RUN WITH THE FAULT ON, FAILS (witnesses-2026-12-10: 39 faults guarded code a

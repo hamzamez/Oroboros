@@ -1,7 +1,7 @@
 package emit_test
 
 import (
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 	"regexp"
 	"strings"
 	"testing"

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A RULE'S ELEMENTS ARE ρ OF THEIR HULL (ADR 0083 item 5, ADR 0106;

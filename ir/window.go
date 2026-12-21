@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // W18: A WINDOW IS NOT READ PAST ITS END (ADR 0191 item 3, window-research.md §4).

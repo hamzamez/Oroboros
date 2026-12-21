@@ -6,8 +6,8 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/js"
-	"github.com/hamzamez/Oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/ir/js"
+	"github.com/hamzamez/oroboros/ir/plan"
 )
 
 // THE PRINTERS' LAWS ON JAVASCRIPT (ir/js/laws.go, the third printer's, ir/plan/laws.go): an operation with its identity element

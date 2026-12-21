@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir/llvm"
 )
 
 // A STRUCT PASSED BY VALUE IS ITS BYTES AS THE ABI PASSES THEM (ADR 0129):

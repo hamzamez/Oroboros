@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A LOADING REFUSAL SAYS THE FILE (eval/compile.go's FileError): a name no module binds is refused before staging, and the

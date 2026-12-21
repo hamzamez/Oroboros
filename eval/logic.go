@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE LOGIC'S MEANING OF A TREE (spec/eval.md §5): a formula or a term over the program's values, which never prints. It is the

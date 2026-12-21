@@ -1,8 +1,8 @@
 package gen
 
 import (
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 )

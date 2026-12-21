@@ -22,7 +22,7 @@ var plants = regexp.MustCompile(`planted\.Due|\bPlant[A-Z]\w*(, [\w.]+)* = true|
 // witnessTests are the tests of package p that plant a fault: by their own body, or by calling a function of the package that does (one level). Read by Go's
 // parser: a test's body may hold a program's text whose `}` begins a line, and a pattern took that for its end (TestTheRealizationsByTheEvaluator).
 func witnessTests(root, p string) map[string]bool {
-	dir := filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/Oroboros/")))
+	dir := filepath.Join(root, filepath.FromSlash(strings.TrimPrefix(p, "github.com/hamzamez/oroboros/")))
 	files, _ := filepath.Glob(filepath.Join(dir, "*_test.go"))
 	type fn struct {
 		body  string

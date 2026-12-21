@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A COUNT IS A QUOTIENT, SO NO MORE IS PROVEN THAN COUNTED (5(c)): each entry's "P of N integer operations bounded" has

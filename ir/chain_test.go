@@ -1,13 +1,13 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"sort"
 	"strings"
 	"sync"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A POINT'S CHAIN IS A FUNCTION OF THE POINT (release.go's chain): a context fixes the regions' nesting when it is made, so the

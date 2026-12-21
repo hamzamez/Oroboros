@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A SCALAR CELL AT A HOST'S CELL OF A RANGE (ADR 0048, 0126): SetFilePointer's

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/ir/llvm"
 )
 
 // A STRUCT IS WRITTEN BY THE HOST, AND READ BY ITS LAYOUT (llvm.md §6b, ADR

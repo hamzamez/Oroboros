@@ -3,7 +3,7 @@ package emit_test
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // ¬(a = b) IS a ≠ b (llvm-2026-11-02): a `where b != 0` in the language's own

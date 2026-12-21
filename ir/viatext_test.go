@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A CHOSEN REALIZATION READS BACK, whatever its name (spec/ir.md §10.4: the text is the printers' whole input). primText writes

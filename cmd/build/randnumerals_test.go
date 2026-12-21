@@ -2,13 +2,13 @@ package build
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/rand"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // RANDOM PROGRAMS OVER TABLES OF INTEGERS OF ANY SIZE (ADR 0189 item 6; ir/ownnum.go). On windows such a table owns numerals, and each is freed when it is written over or its

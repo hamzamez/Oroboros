@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE READER FINDS WHAT THE LOADER FINDS (onPath, onepath-2026-12-19): what a file's `use` lines bring into its reading, a notation's keyword, a set's name and a set-valued function, is read of the module the loader will read,

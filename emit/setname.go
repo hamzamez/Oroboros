@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A SET'S NAME DENOTES A SET (spec/typevalues.md §1a, ADR 0073). A header's set

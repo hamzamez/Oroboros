@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A STRING LITERAL IS A PATTERN, a point of Σ*, and coverage is decided on strings as on integers (ADR 0162 item 9): an arm repeated is

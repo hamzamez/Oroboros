@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A VARIANT HAS NO COMPONENTS A PROGRAM MAY ASK FOR (data.md §5.4), its tag and its slots being how it is held, and a tuple's is asked for by a

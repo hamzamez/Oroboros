@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // λ IS DECIDED AS ν IS (ADR 0163). `s != ""` is λ(s), λ : Σ* → (𝔹, ∨,

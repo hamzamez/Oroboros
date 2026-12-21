@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A TARGET IS FREED when nothing of its compile is in use (registry.go): a

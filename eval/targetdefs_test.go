@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // EVERY TARGET DEFINITION RESOLVES, ONCE A TARGET. A target's module is glued into a program only where the program reaches it

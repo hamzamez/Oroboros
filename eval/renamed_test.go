@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A RENAMED REFUSAL SAYS THE PROGRAM'S NAME THROUGHOUT: a message naming the entry's wrapper in its head and again inside it,

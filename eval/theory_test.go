@@ -2,7 +2,7 @@ package eval_test
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"math/rand"
 	"path/filepath"
@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A THEORY'S INSTANCE IS ITS MODULE'S ENTRY POINT (step 5(e2)): the double word's operations staged by the evaluator, at both

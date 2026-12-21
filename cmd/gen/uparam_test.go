@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // AN UNSIGNED PARAMETER IS ITS OWN LOW DIGIT (found sweeping the corpus for the expansion's declines, 2026-12-03): an entry

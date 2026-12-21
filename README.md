@@ -231,7 +231,7 @@ windows; the compiler now knows which calls can reach the object they belong to 
 You need Go 1.26 or newer, and then one command installs the language:
 
 ```bash
-go install github.com/hamzamez/Oroboros/cmd/oro@latest
+go install github.com/hamzamez/oroboros/cmd/oro@latest
 ```
 
 (In a clone, `go install ./cmd/oro` or `make install` installs yours. If `oro` is not found afterwards, Go's `bin` folder is not on

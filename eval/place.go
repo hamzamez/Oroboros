@@ -1,7 +1,7 @@
 package eval
 
 import (
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE THREE RULES OF A PLACE (ADR 0205, spec/eval.md §7): P1 it does not leave its scope (leave); P2 two lent to one call do not overlap;

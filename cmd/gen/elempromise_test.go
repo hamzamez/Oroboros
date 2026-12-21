@@ -3,7 +3,7 @@ package gen
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // AN ELEMENT HAS ITS CALL'S PROMISE (ir/content.go, madeBy and promisesAt; csvcut-2026-12-19). A table by a rule that calls a function with a loop was one of which

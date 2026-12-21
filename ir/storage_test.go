@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A TABLE'S STORAGE IS ITS LAYOUT (ADR 0092). The pass asks `alloc(n, w)` for

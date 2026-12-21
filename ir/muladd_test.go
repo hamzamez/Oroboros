@@ -1,13 +1,13 @@
 package ir
 
 import (
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"strings"
 	"sync"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A PRODUCT INTO ITS SUM IS ONE PASS (limbs.go, nat.oro's muladd_small; muladd-2026-12-17): s + a·k, the product by a word read

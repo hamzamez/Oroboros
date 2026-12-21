@@ -3,9 +3,9 @@ package java
 import (
 	"fmt"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE DOUBLE WORD ON THE JVM IS ITS THEORY'S KERNEL (jvmkernel-2026-12-03, gokernel-2026-12-03's on Go): the expansion

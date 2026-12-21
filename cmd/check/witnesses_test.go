@@ -49,14 +49,14 @@ func logicPlanted(t *testing.T, s string) {
 	if err := os.WriteFile(filepath.Join(dir, "p_test.go"), []byte(src), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	got := witnessTests(dir, "github.com/hamzamez/Oroboros/.")
+	got := witnessTests(dir, "github.com/hamzamez/oroboros/.")
 	for name, want := range map[string]bool{"TestDue": true, "TestOn": true, "TestByHelper": true, "TestAProgramInIt": true, "TestNone": false} {
 		if got[name] != want {
 			t.Errorf("%s: %v, want %v", name, got[name], want)
 		}
 	}
 	PlantWitnessesUnread = true
-	got = witnessTests(dir, "github.com/hamzamez/Oroboros/.")
+	got = witnessTests(dir, "github.com/hamzamez/oroboros/.")
 	PlantWitnessesUnread = false
 	if got["TestDue"] {
 		t.Error("with the test's own body unread, TestDue is to be missed: the test cannot fail")
@@ -66,10 +66,10 @@ func logicPlanted(t *testing.T, s string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := len(witnessTests(root, "github.com/hamzamez/Oroboros/cmd/build")); n < 100 {
+	if n := len(witnessTests(root, "github.com/hamzamez/oroboros/cmd/build")); n < 100 {
 		t.Errorf("%d witnesses of cmd/build", n)
 	}
-	if !witnessTests(root, "github.com/hamzamez/Oroboros/cmd/gen")["TestTheRealizationsByTheEvaluator"] {
+	if !witnessTests(root, "github.com/hamzamez/oroboros/cmd/gen")["TestTheRealizationsByTheEvaluator"] {
 		t.Error("TestTheRealizationsByTheEvaluator, whose program has a `}` at a line's start, is a witness")
 	}
 }

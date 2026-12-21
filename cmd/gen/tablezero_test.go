@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A TABLE HAS NO ZERO (data.md §4.6, X11; the book's finding 306): a zero exists only where it is derived, 0 in an integer

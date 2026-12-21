@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A ROUND THAT IS NOT THE LAST GOES ON (ir/sct.go; goeson-2026-12-20): a run with no end is made of rounds that each jump, so a jump's arguments are in what the variables are where one jumps. A writer that stops when the call before wrote

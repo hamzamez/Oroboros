@@ -8,7 +8,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	oroboros "github.com/hamzamez/Oroboros"
+	oroboros "github.com/hamzamez/oroboros"
 )
 
 func files(io string) fstest.MapFS {

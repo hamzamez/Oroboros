@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/golang"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // GO'S CALLBACKS THAT ANSWER NOTHING, AND THE SURVEY'S A (programnames-2026-12-21): os.Expand, regexp's ReplaceAllStringFunc and

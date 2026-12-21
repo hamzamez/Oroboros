@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // AN ALLOCATION'S SIZE IS IN [0, max-len_T] (tables.md §2.3.1), the queued

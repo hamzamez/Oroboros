@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A TARGET'S FORMER IS A STATIC FUNCTION FROM SETS (ADR 0220 item 4): `set Constructor(H) = host "func() ${H}"` in go/hash,

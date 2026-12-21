@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TEST READS THE CORPUS ONLY WHERE IT NAMES IT (testcorpus.go): of a package's tests, one that compiles its own program is keyed
@@ -49,7 +49,7 @@ func read(s string) {}
 		}, "salt")
 	}
 	k0, k1 := keysWith(false), keysWith(true)
-	if k0.pkgFree("github.com/hamzamez/Oroboros/cmd/build") != k1.pkgFree("github.com/hamzamez/Oroboros/cmd/build") || k0.pkg("github.com/hamzamez/Oroboros/cmd/build") == k1.pkg("github.com/hamzamez/Oroboros/cmd/build") {
+	if k0.pkgFree("github.com/hamzamez/oroboros/cmd/build") != k1.pkgFree("github.com/hamzamez/oroboros/cmd/build") || k0.pkg("github.com/hamzamez/oroboros/cmd/build") == k1.pkg("github.com/hamzamez/oroboros/cmd/build") {
 		t.Error("a program added should move the package's key and leave its key without the corpus")
 	}
 	if !planted.Due(t) {

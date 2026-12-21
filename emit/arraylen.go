@@ -1,6 +1,6 @@
 package emit
 
-import "github.com/hamzamez/Oroboros/core"
+import "github.com/hamzamez/oroboros/core"
 
 // ResultLength is n where the declaration states its result in Arrayₙ(V) = {t ∈ Array(V) : len(t) = n}, the tables of the
 // one length n: a conjunct `len(result) = n` of its ensure, n a constant (fixedtable-research.md). It is a fact of the set the

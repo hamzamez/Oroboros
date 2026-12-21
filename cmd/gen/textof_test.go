@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir/golang"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A TEXT OF A PART OF A TABLE IS MADE OF THE PART, with no copy of it first (byhour-2026-12-20): Go's string is a value, so a call answering one keeps no part of what it read. A claim of the text is of what was there when it was made.

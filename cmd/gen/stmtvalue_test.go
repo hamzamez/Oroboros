@@ -3,7 +3,7 @@ package gen
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A STATEMENT'S VALUE IS ITS ARGUMENT (ir.md, finding 241), so the rung holds both in one row. A definition whose result is

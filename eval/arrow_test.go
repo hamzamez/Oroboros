@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A PURE ARROW'S ARGUMENT IS A FUNCTION, AND AN IMPURE ARROW A SYMBOL OF NO LAW (ADR 0178). Each found with the evaluator by

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A CONSTANT'S NAME IS A RANGE ENDPOINT — theories.md §8.3, step 4 of the build

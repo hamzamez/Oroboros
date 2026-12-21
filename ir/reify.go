@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A NORMAL FORM IS THE EVALUATOR'S RESIDUAL, READ BACK IN J (ADR 0212). Normalization by evaluation (Berger and

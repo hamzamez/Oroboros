@@ -9,7 +9,7 @@ import (
 	"runtime/debug"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/library"
+	"github.com/hamzamez/oroboros/library"
 )
 
 // version is the compiler's: the module's, where it was installed by its address, and the commit where it was built in a tree.

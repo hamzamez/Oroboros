@@ -2,7 +2,7 @@ package ir
 
 import (
 	"fmt"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 	"math/big"
 	"math/rand"
 	"os"
@@ -13,8 +13,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
-	"github.com/hamzamez/Oroboros/internal/randloop"
+	"github.com/hamzamez/oroboros/emit"
+	"github.com/hamzamez/oroboros/internal/randloop"
 )
 
 // ownedRuns compiles src for windows and runs each function it makes over a heap at each of the points: the faults, what is leaked, and how many runs came to their end.

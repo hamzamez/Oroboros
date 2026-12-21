@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // leastCongruence is ≡'s part with no guard's equality, computed the plain way, as the specification of the numbering (equality-research

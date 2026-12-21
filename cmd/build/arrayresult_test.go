@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A RESULT IN Arrayₙ IS SLICED BY ITS SET (fixedtable-research.md; hamza, 2026-12-09: "isn't our type system capable of

@@ -1,6 +1,6 @@
 package ir
 
-import "github.com/hamzamez/Oroboros/emit"
+import "github.com/hamzamez/oroboros/emit"
 
 // A WORD IS READ THROUGH ITS TEXT, AND COPIED ONLY WHERE IT IS KEPT (g4win-2026-12-07's cause 2).
 //

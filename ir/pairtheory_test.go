@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE PAIR IS ITS THEORY (iota-research §5 item 3): JavaScript's U, two digits of 32 bits (ADR 0151), is the double word's theory

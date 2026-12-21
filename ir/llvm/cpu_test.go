@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A TARGET'S CPU IS IN ITS MODULE (ADR 0142): windows-v3's functions carry

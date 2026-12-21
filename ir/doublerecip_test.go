@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // THE 2-BY-1 DIVISION BY AN INVARIANT IS ITS RECIPROCAL'S PRODUCT (emit/double.oro's divqr and remqr; Möller and Granlund 2011,

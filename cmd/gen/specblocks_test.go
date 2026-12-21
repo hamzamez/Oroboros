@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE SPECIFICATION IS IN THE LANGUAGE IT SPECIFIES (plan item 7, specj-2026-12-12). A block of docs/spec marked `oro` is J, read by

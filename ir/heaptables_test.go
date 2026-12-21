@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE ONE RULE OF COPYING IS A TABLE'S TOO (contract.go, wordTable; tablecopy-2026-12-19): a loop's variable begun with a table which is not

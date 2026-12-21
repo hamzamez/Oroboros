@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A TABLE MADE BY A RULE IS THE RULE (stablesort-2026-12-13): alloc(f)(i) = f(i), whatever is in f, since substitution passes through every operation. It stopped at a sum, so

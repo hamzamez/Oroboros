@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THEOREM 3 HOLDS AT EVERY ITERATION (ADR 0179; the book's finding 190). The head's fact is of p after each k ≤ B

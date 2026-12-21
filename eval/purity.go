@@ -1,7 +1,7 @@
 package eval
 
 import (
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A PURE ARROW'S ARGUMENT OWES ITS PURITY (ADR 0178): a parameter whose set is `fn(u ∈ S, …) (R) pure` is a function symbol of the

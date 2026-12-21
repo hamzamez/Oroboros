@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/ir/plan"
 )
 
 // AN OPERATION INSIDE AN EXPRESSION IS THE ONE THE IR CHOSE (exprform-2026-12-12, a wrong answer): where a conditional's value is

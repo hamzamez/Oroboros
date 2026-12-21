@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // THE EMPTY JOIN (ADR 0090): after `if n > ml { abandon(…) } else { n }` the program goes on in the open arm alone, so its fact,

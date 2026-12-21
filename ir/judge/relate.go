@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // WHAT TWO VALUES ARE TO EACH OTHER. A range its own statement does not give may be so by what the text says of the values together: a sum of two, one below what is left of the other. Each statement that is linear is an equation of ℤ, each test an inequality where it has come out, and whether a value may be outside what is said of it is then a question of

@@ -4,7 +4,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // WriteFile verifies a lowered program and writes its canonical text to path,

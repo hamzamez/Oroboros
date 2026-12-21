@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // EACH LENT BUFFER KEEPS ITS RANGE: dups' walk writes two, a path and a size, and the size's table holds 0..2^62-1 by the

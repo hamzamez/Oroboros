@@ -1,7 +1,7 @@
 package java
 
 import (
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // JAVA'S `int` AND `long` PER VALUE, BY A MINIMUM CUT (docs/jvmint-research.md). A value whose fact lies in [−2³¹, 2³¹) may be

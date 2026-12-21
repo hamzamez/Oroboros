@@ -12,7 +12,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // A TARGET IS LOADED ONCE A PROCESS, AND EACH COMPILE HAS ITS OWN COPY (checktrim-2026-12-18). A target as loaded is a function of

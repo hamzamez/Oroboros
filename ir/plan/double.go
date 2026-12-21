@@ -1,8 +1,8 @@
 package plan
 
 import (
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE DOUBLE WORD'S HIGH DIGITS (ADR 0103; ir/golang/double.go, ir/java/double.go).

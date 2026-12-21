@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // THE UNSIGNED WORD IS INCLUDED IN ℤ (ι_U : U ↪ ℤ, assessment-2026-12-04's item 2). io.print_int is over ℤ, so it demands its

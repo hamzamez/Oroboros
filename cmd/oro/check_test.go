@@ -3,7 +3,7 @@ package main
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // W(S) = ⋂ word_T IS ANTITONE IN S — the fact ADR 0026 rests on. Adding a

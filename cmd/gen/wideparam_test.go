@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A WINDOWS EXPORT'S INTEGERS ARE C'S (finding 113, ADR 0147 item 4, assessment-2026-12-03 §5 item 1). An entry point of a

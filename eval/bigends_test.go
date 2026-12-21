@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A LOOP OF LARGE NUMBERS ENDS (bigends-2026-12-19): whether it does is a question of ℤ, answered before its numbers are held as a target holds them and kept; a shift is a quotient, and x & (x − 1) is below x. The refused

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A `()` RESULT IS A CLAIM, AND THE UNIT NO COMPONENT (ADR 0072, 0198; the book's findings 10 and 19). 1 = {()} holds one

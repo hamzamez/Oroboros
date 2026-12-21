@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE BROWSER'S 32 BITS ARE ASKED OF TOO (ir/demand.go, ADR 0257): its Number is no ring, and its operators' 32 bits are one, so what is asked no more than 32 low bits is written `mod 2^32` where it is made, and computed by them: through a loop, an arm and two readers, where it was a BigInt that grew.

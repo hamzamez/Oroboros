@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // ARBITRARY PRECISION, SELECTED — ADR 0019's THIRD ESCAPE.

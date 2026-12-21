@@ -18,7 +18,7 @@ for other languages in §0.5, which were run by hand on 2026-11-23. Checked 2026
 The compiler is one program, `oro`. It is written in Go, so Go 1.26 or newer is what installs it:
 
 ```bash
-go install github.com/hamzamez/Oroboros/cmd/oro@latest
+go install github.com/hamzamez/oroboros/cmd/oro@latest
 ```
 
 That writes one file, `oro`, into Go's `bin` directory, and it carries the language's library and

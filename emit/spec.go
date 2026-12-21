@@ -3,7 +3,7 @@ package emit
 import (
 	"fmt"
 
-	"github.com/hamzamez/Oroboros/core"
+	"github.com/hamzamez/oroboros/core"
 )
 
 // THE TARGET'S SPECS (ADR 0200, core/spec.go): symbols of the logic that its declarations' claims are over.

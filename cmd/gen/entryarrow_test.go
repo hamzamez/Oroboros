@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // AN ENTRY POINT'S ARROW IS REFUSED SAYING SO (eval/entry.go; ADR 0178, the book's finding 321): a host has no function of the language to give, and an export's

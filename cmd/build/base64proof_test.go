@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/eval"
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // A FUNCTION'S NAME IS ITS DEFINITION'S (eval/define.go, arrows; base64-2026-12-19). A definition that takes a function is proven of a symbol of the

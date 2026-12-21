@@ -1,7 +1,7 @@
 package llvm_test
 
 import (
-	"github.com/hamzamez/Oroboros/ir/llvm"
+	"github.com/hamzamez/oroboros/ir/llvm"
 	"strings"
 	"testing"
 )

@@ -4,7 +4,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // AN OPERATION OVER RESIDUES IS THE RING'S (gauntlet/results/residue-2026-12-02.md). σ(u) = ((u + 2^63) mod 2^64) − 2^63: the

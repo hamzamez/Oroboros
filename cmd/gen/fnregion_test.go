@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A λ DURING A CALL IS A REGION OF THE CALL (ADR 0143), its statements the program's: the words pass converts every flow in it

@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir/golang"
-	"github.com/hamzamez/Oroboros/ir/plan"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir/golang"
+	"github.com/hamzamez/oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // THE SELECTION'S OTHER OPERATIONS ARE THE THEORY'S (docs/eshapes-research.md §3): a shift by a constant kept in the double

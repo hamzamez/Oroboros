@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A HOST'S ≠ IS A FACT (ADR 0224): on a target that states it, realize != = llvm.ne, a guard by the host's own ≠ gives

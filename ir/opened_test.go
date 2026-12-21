@@ -3,7 +3,7 @@ package ir
 import (
 	"testing"
 
-	"github.com/hamzamez/Oroboros/presburger"
+	"github.com/hamzamez/oroboros/presburger"
 )
 
 // A CLAIM'S CLOSED HYPOTHESES ARE NOT DECIDED WITH IT (opened): a hypothesis with no free symbol is a factor of its own, so it

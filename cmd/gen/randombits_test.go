@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/internal/randterm"
-	"github.com/hamzamez/Oroboros/ir/plan"
+	"github.com/hamzamez/oroboros/internal/randterm"
+	"github.com/hamzamez/oroboros/ir/plan"
 )
 
 // runBits compiles each seed's term for the browser, runs it in Node at eight points, and gives the seeds refused and those whose

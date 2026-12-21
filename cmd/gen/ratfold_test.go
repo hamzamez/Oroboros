@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/eval"
+	"github.com/hamzamez/oroboros/eval"
 )
 
 // A CONSTANT OF ℚ IS AN ELEMENT OF ℚ (eval/numbers.go, ratfold-2026-12-08): + − · ÷ of constants, a comparison of two, and a

@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/hamzamez/Oroboros/core"
-	"github.com/hamzamez/Oroboros/emit"
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // A BROWSER DECLARATION IS ITS INTERFACE'S MEMBER (ADR 0193 items 2 and 3). targets/browser

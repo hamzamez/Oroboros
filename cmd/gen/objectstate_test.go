@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
-	"github.com/hamzamez/Oroboros/planted"
+	"github.com/hamzamez/oroboros/ir"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // AN OBJECT IS NAMED WITH ITS STATE (ir/epoch.go; ADR 0256): a host's pure call of an object is a function of what the object holds then, so two with a call between them that may change it are two values. Whether a set has n, before n is added

@@ -5,7 +5,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/hamzamez/Oroboros/ir"
+	"github.com/hamzamez/oroboros/ir"
 )
 
 // A CALLBACK IS CALLED AT ITS CLAIM'S CONVENTION (ADR 0133): WNDPROC is `stdcall`, so on i686, where stdcall and cdecl differ

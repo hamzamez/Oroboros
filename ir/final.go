@@ -2,6 +2,7 @@ package ir
 
 import (
 	"fmt"
+	"math"
 	"math/big"
 	"slices"
 	"sort"
@@ -1023,8 +1024,54 @@ func declaresTable(tg *emit.Target, ty string) bool {
 	return core.ArrayElem(ty) != "" || tableAlias(tg, ty)
 }
 
-// eraseThe removes every `the`, renaming its result to its operand.
-func eraseThe(f *Func) { eraseTheIf(f, func(*Stmt) bool { return true }, true) }
+// eraseThe removes every `the`, renaming its result to its operand. AN ASCRIPTION IS ITS OPERAND WITH A PROOF, the(R, x) = x where
+// x ∈ R there. Where it stands in x's own region, nothing between x's definition and it narrows x (a region is straight-line, its πs
+// at its head), so x ∈ R wherever x is: x's final type is met with the ascription's range, which finalTypes gave it. In an arm below
+// it, after a test, the range is the arm's and not x's; and of a choice, whose range is its arms', a dead one's sentinel among them,
+// what the ascription knows is which arm is taken (the judge's 21 ranges denied, each a choice's). Renamed to a residue typed
+// as the whole word, a back edge into a loop variable the double word holds, typed by that range, did not verify
+// (TestWhatIsAskedIsAnswered's seed 387707296774, erasedthe-2026-12-21). PlantErasedAscriptionForgets.
+func eraseThe(f *Func) {
+	if !PlantErasedAscriptionForgets {
+		f.Walk(func(r *Region) {
+			here := map[V]bool{}
+			for i := range r.Stmts {
+				s := &r.Stmts[i]
+				if s.Op != OThe || len(s.Res) != 1 || len(s.Args) != 1 || !here[s.Args[0]] {
+					if len(s.Sub) == 0 { // a choice's range is its arms' hull, which the judge reads: what a test after it knows is not its own
+						for _, v := range s.Res {
+							here[v] = true
+						}
+					}
+					continue
+				}
+				here[s.Res[0]] = true
+				rlo, rhi, ok := core.IntRangeBig(f.Types[s.Res[0]])
+				x := s.Args[0]
+				if !ok || f.Types[x] != "int" && !isIntRange(f.Types[x]) {
+					continue
+				}
+				if lo, hi, ok := core.IntRangeBig(f.Types[x]); ok {
+					if lo.Cmp(rlo) > 0 {
+						rlo = lo
+					}
+					if hi.Cmp(rhi) < 0 {
+						rhi = hi
+					}
+				}
+				if rlo.Cmp(rhi) <= 0 && rlo.Cmp(big.NewInt(math.MinInt64)) >= 0 && rhi.Cmp(big.NewInt(math.MaxInt64)) <= 0 {
+					f.Types[x] = fmt.Sprintf("int %s %s", rlo, rhi)
+				}
+			}
+		})
+	}
+	eraseTheIf(f, func(*Stmt) bool { return true }, true)
+}
+
+func isIntRange(ty string) bool { _, _, ok := core.IntRangeBig(ty); return ok }
+
+// PlantErasedAscriptionForgets renames an ascription to its operand and keeps the operand's type, as before (TestAnErasedAscriptionKeepsItsRange).
+var PlantErasedAscriptionForgets bool
 
 // eraseTheKeeping is the rung's erasure: every `the` but a realized one in the
 // word (a proven power's, pow.go), which the decisions after it count where

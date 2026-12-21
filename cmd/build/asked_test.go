@@ -96,3 +96,27 @@ func TestWhatIsAskedIsAnswered(t *testing.T) {
 		}
 	}
 }
+
+// AN ERASED ASCRIPTION KEEPS ITS RANGE (seed 387707296774 of the test above, residuerelate-2026-12-21): x4's loop variable is held in
+// the double word, typed 0..2⁶⁷, and its back edge is (a·s) & (a·i), computed as residues and ascribed its proven range, inside the
+// word. Erasing the ascription renamed the value to the residue, typed as the whole word, and windows' IR_P did not verify (W5).
+func TestAnErasedAscriptionKeepsItsRange(t *testing.T) {
+	src := "use io\nfn f6(a ∈ 0..2^50, b ∈ 0..2^50, m ∈ 0..6) (0..2^41) { x2 = loop s = 0, i = 0 { i >= m -> s; else -> again((b ⊕ i) mod 2^70, i + 1) }; " +
+		"x4 = loop s = (x2 << 17), i = 0 { i >= m -> s; else -> again((a * s) & (a * i), i + 1) }; (x4 >> 8) mod 2^16 }\n" +
+		"export fn main() () { loop q = 0 { q >= 5 -> (); else -> { a = (q * 281474976710655 + 12345 * q) mod 2^50; b = (2^50 - 1 - q * 225179981368524) mod 2^50; ignore(io.print_int(f6(a, b, q))); again(q + 1) } } }\n"
+	want, err := runOnMayFail(t, src, "go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := runOnMayFail(t, src, "windows"); err != nil || got != want {
+		t.Errorf("windows answers %q (%v), go %q", got, err, want)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantErasedAscriptionForgets = true
+	defer func() { ir.PlantErasedAscriptionForgets = false }()
+	if _, err := runOnMayFail(t, src, "windows"); err == nil || !strings.Contains(err.Error(), "W5") {
+		t.Errorf("with the ascription's range forgotten, windows still compiles it (%v): the test cannot see the fault", err)
+	}
+}

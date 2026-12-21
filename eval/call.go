@@ -457,6 +457,12 @@ func (e *ev) ofSet(ty string) Val {
 
 // reflect is a host call's value.
 func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
+	// A HOST CALL DECLARED () ANSWERS (), the one value of 1 = {()}: as a value of no sort it was no unit, so `fn s() () { flag.Parse() }`
+	// was refused, "`go/flag`.Parse() is , but () is required here", and a choice of it and () was two sorts (the book's finding 344,
+	// counter.oro's set_textContent). PlantUnitCallAValue.
+	if len(res) == 1 && len(p.Results) == 0 && p.Result == core.UnitType && !PlantUnitCallAValue {
+		return unit()
+	}
 	if len(res) == 1 {
 		return e.known(res[0], p.Result)
 	}
@@ -470,6 +476,9 @@ func (e *ev) reflect(p emit.Prim, res []ir.V) Val {
 	}
 	return tup{out}
 }
+
+// PlantUnitCallAValue answers a host call declared () as a value of no sort (TestAHostCallDeclaredUnitIsTheUnit).
+var PlantUnitCallAValue bool
 
 // host emits a call of a primitive, and is what it answers: its results, after its lent buffers' versions where it is lent some.
 func (e *ev) host(name string, p emit.Prim, as []Val) []ir.V {

@@ -41,6 +41,9 @@ type guard struct {
 // the join (TestAConjunctOnALengthReachesTheArm).
 var PlantArmLengthUnread bool
 
+// PlantUnitFirstJoined asks no arm's shape when the first is the unit, as the join did (TestTheUnitIsDisjointWhicheverArmIsFirst).
+var PlantUnitFirstJoined bool
+
 // says is what a truth value says where it is true and where it is false.
 type says struct{ yes, no []guard }
 
@@ -93,6 +96,20 @@ func (e *ev) join(vs []Val, mark ir.V, cols *[][]Val, res *[]ir.V) Val {
 	}
 	switch f := first.(type) {
 	case tup:
+		// EVERY ARM'S SHAPE, BEFORE ITS PARTS: a join is commutative, and the parts of the unit are none, so with () first no other arm was
+		// asked: `if n > 0 { () } else { n + 1 }` gave (), its other arm's value dropped, where the arms the other way round are refused
+		// (the book's finding 344, a case over a host's Option, whose 'none is first). PlantUnitFirstJoined.
+		for _, v := range vs {
+			if _, gone := v.(absent); gone || PlantUnitFirstJoined {
+				continue
+			}
+			if w, ok := v.(tup); !ok || len(w.vs) != len(f.vs) {
+				if len(f.vs) == 0 {
+					e.refuse("one arm of a choice gives the unit () and another %s: 1 = {()} is disjoint from every other set", kind(v))
+				}
+				e.refuse("one arm of a choice gives %s and another %s: no set holds both", e.armSaid(first), e.armSaid(v))
+			}
+		}
 		return tup{parts(len(f.vs), func(v Val, i int) Val {
 			w, ok := v.(tup)
 			if !ok || len(w.vs) != len(f.vs) {

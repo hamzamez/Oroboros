@@ -70,6 +70,6 @@ export fn main() {
     t = utf8_encode("530070000600195000098000060800060003400803001700020006060000280000419005000080079")
     case solve(array { if t[i] >= 48 && t[i] <= 57 { t[i] - 48 } else { 0 } : i ∈ 0..80 }) {
         'some(b) -> show(b)
-        'none -> io.print_line("none")
+        'none -> ignore(io.print_line("none"))
     }
 }

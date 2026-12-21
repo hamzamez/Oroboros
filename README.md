@@ -156,7 +156,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-21.* [docs/assessment-2026-12-21d.md](docs/assessment-2026-12-21d.md) scored the last plan and set this one. Each
+*Updated 2026-12-21.* [docs/assessment-2026-12-21e.md](docs/assessment-2026-12-21e.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -231,9 +231,15 @@ Go's names: a duration flag, a process's CPU time, an archive written from a fol
 message's header in one form by `net/mail` ([mailhdr](gauntlet/results/mailhdr-2026-12-21.md)), and `b32`, base32 as a stream by
 `encoding/base32` ([b32](gauntlet/results/b32-2026-12-21.md)).
 
-1. Two faults of the prover that base32's law met, and then base32 written in the language, its law proven.
-2. The survey's walls that are down, read against what is built, as its K was.
-3. Two more programs on Go's packages: a one-time password (RFC 6238), and one more.
+Base32 is written in the language, and its law, that decoding undoes encoding, is proven of every alphabet; the prover learned three
+laws for it, among them that a fact about every element is asked only where a read asks for it ([storechain](gauntlet/results/storechain-2026-12-21.md),
+[base32law](gauntlet/results/base32law-2026-12-21.md)). Go's buffered readers lend their lines until the next read, as the language's windows say
+([surveyc](gauntlet/results/surveyc-2026-12-21.md)); `totp` makes the code an authenticator shows, and `sig` signs and checks a message by Ed25519
+([totp](gauntlet/results/totp-2026-12-21.md)).
+
+1. The book's findings, each of the compiler's taken in order.
+2. A hash's size as its declaration's claim.
+3. Two more programs on Go's packages.
 
 ## Try it
 

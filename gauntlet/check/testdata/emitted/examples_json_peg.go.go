@@ -18,7 +18,7 @@ func GenParse(v0 []byte) int {
 	v10 := make([]int16, 1024)
 	v12 := make([]int32, 1024)
 	v14 := make([]uint32, 1024)
-	v17 := make([]int32, (2 * v8))
+	v17 := make([]uint32, (2 * v8))
 	var v26 int = 0
 	var v27 int = 0
 	var v28 int = 0
@@ -31,19 +31,19 @@ func GenParse(v0 []byte) int {
 	var v23 int
 	for {
 		if (v30 == 1) {
-			var v39 int = v28
+			var v51 int = v28
 			for {
-				if ((v39 > 0) && (int(v32[(v39 - 1)]) < 0)) {
-					v39 = (v39 - 1)
+				if ((v51 > 0) && (int(v32[(v51 - 1)]) < 0)) {
+					v51 = (v51 - 1)
 					continue
 				}
 				break
 			}
-			if (v39 <= 0) {
+			if (v51 <= 0) {
 				v23 = 0
 				break
 			}
-			v26, v27, v28, v29, v30 = int(v31[(v39 - 1)]), int(v32[(v39 - 1)]), (v39 - 1), int(v33[(v39 - 1)]), 0
+			v26, v27, v28, v29, v30 = int(v31[(v51 - 1)]), int(v32[(v51 - 1)]), (v51 - 1), int(v33[(v51 - 1)]), 0
 			continue
 		}
 		if ((v26 < 0) || (v26 >= 112)) {
@@ -54,696 +54,696 @@ func GenParse(v0 []byte) int {
 			v23 = 0
 			break
 		}
-		v95 := oroGentbl4497d490ded599b1___byte
-		v96 := oroGentbl88305d415b3313ff___byte
-		v97 := oroGentbl9103f4b3753c96f7___byte
-		v98 := oroGentblb43e3aa743463aa5___int8
-		v99 := int(v95[v26])
-		v100 := int(v96[v26])
-		v101 := int(v97[v26])
-		v102 := int(v98[v26])
-		if (v99 == 0) {
-			if ((v27 < len(v0)) && (int(v0[v27]) == v100)) {
+		v107 := oroGentbl4497d490ded599b1___byte
+		v108 := oroGentbl88305d415b3313ff___byte
+		v109 := oroGentbl9103f4b3753c96f7___byte
+		v110 := oroGentblb43e3aa743463aa5___int8
+		v111 := int(v107[v26])
+		v112 := int(v108[v26])
+		v113 := int(v109[v26])
+		v114 := int(v110[v26])
+		if (v111 == 0) {
+			if ((v27 < len(v0)) && (int(v0[v27]) == v112)) {
 				v26, v27, v30 = (v26 + 1), (v27 + 1), 0
 				continue
 			}
 			v30 = 1
 			continue
 		}
-		if (v99 == 1) {
-			var v130 bool
+		if (v111 == 1) {
+			var v142 bool
 			if (v27 < len(v0)) {
-				v136 := ((v101 * 256) + int(v0[v27]))
-				var v139 int
-				if (v136 < 4608) {
-					var v143 int
-					if (v136 < 2816) {
-						var v147 int
-						if (v136 < 0) {
-							v147 = 0
+				v148 := ((v113 * 256) + int(v0[v27]))
+				var v151 int
+				if (v148 < 4608) {
+					var v155 int
+					if (v148 < 2816) {
+						var v159 int
+						if (v148 < 0) {
+							v159 = 0
 						} else {
-							var v155 int
-							if (v136 < 2560) {
-								var v159 int
-								if (v136 < 256) {
-									var v163 int = 0
-									var v162 int
-									for ; ; v163 = (v163 + 1) {
-										if (v163 >= 4) {
-											v162 = 0
+							var v167 int
+							if (v148 < 2560) {
+								var v171 int
+								if (v148 < 256) {
+									var v175 int = 0
+									var v174 int
+									for ; ; v175 = (v175 + 1) {
+										if (v175 >= 4) {
+											v174 = 0
 											break
 										}
-										v169 := oroGentbl408dad9acec88288___byte
-										if (int(v169[v163]) == v136) {
-											v162 = 1
+										v181 := oroGentbl408dad9acec88288___byte
+										if (int(v181[v175]) == v148) {
+											v174 = 1
 											break
 										}
 										continue
 									}
-									v159 = v162
+									v171 = v174
 								} else {
-									v181 := (v136 - 256)
-									var v184 int
-									if (v181 < 2304) {
-										var v188 int
-										if (v181 < 0) {
-											v188 = 0
+									v193 := (v148 - 256)
+									var v196 int
+									if (v193 < 2304) {
+										var v200 int
+										if (v193 < 0) {
+											v200 = 0
 										} else {
-											var v197 int
-											if (v181 < 256) {
-												v199 := oroGentbl9f36903aa9cd0c35___byte
-												v197 = int(v199[v181])
+											var v209 int
+											if (v193 < 256) {
+												v211 := oroGentbl9f36903aa9cd0c35___byte
+												v209 = int(v211[v193])
 											} else {
-												v203 := (v181 - 256)
-												var v206 int
-												if (v203 < 512) {
-													v208 := oroGentbl58f52727f07a9c35___byte
-													v206 = int(v208[v203])
+												v215 := (v193 - 256)
+												var v218 int
+												if (v215 < 512) {
+													v220 := oroGentbl58f52727f07a9c35___byte
+													v218 = int(v220[v215])
 												} else {
-													v212 := (v203 - 512)
-													var v215 int
-													if (v212 < 512) {
-														v217 := oroGentbl58f52727f07a9c35___byte
-														v215 = int(v217[v212])
+													v224 := (v215 - 512)
+													var v227 int
+													if (v224 < 512) {
+														v229 := oroGentbl58f52727f07a9c35___byte
+														v227 = int(v229[v224])
 													} else {
-														v221 := (v212 - 512)
-														var v224 int
-														if (v221 < 512) {
-															var v228 int
-															if (v221 < 256) {
-																var v232 int = 0
-																var v231 int
-																for ; ; v232 = (v232 + 1) {
-																	if (v232 >= 2) {
-																		v231 = 0
+														v233 := (v224 - 512)
+														var v236 int
+														if (v233 < 512) {
+															var v240 int
+															if (v233 < 256) {
+																var v244 int = 0
+																var v243 int
+																for ; ; v244 = (v244 + 1) {
+																	if (v244 >= 2) {
+																		v243 = 0
 																		break
 																	}
-																	v238 := oroGentbl82316b6ced4168c0___byte
-																	if (int(v238[v232]) == v221) {
-																		v231 = 1
+																	v250 := oroGentbl82316b6ced4168c0___byte
+																	if (int(v250[v244]) == v233) {
+																		v243 = 1
 																		break
 																	}
 																	continue
 																}
-																v228 = v231
+																v240 = v243
 															} else {
-																v250 := (v221 - 256)
-																var v253 int = 0
-																var v252 int
-																for ; ; v253 = (v253 + 1) {
-																	if (v253 >= 2) {
-																		v252 = 0
+																v262 := (v233 - 256)
+																var v265 int = 0
+																var v264 int
+																for ; ; v265 = (v265 + 1) {
+																	if (v265 >= 2) {
+																		v264 = 0
 																		break
 																	}
-																	v259 := oroGentbl93611231c4623699___byte
-																	if (int(v259[v253]) == v250) {
-																		v252 = 1
+																	v271 := oroGentbl93611231c4623699___byte
+																	if (int(v271[v265]) == v262) {
+																		v264 = 1
 																		break
 																	}
 																	continue
 																}
-																v228 = v252
+																v240 = v264
 															}
-															v224 = v228
+															v236 = v240
 														} else {
-															v272 := oroGentbl58f52727f07a9c35___byte
-															v224 = int(v272[(v221 - 512)])
+															v284 := oroGentbl58f52727f07a9c35___byte
+															v236 = int(v284[(v233 - 512)])
 														}
-														v215 = v224
+														v227 = v236
 													}
-													v206 = v215
+													v218 = v227
 												}
-												v197 = v206
+												v209 = v218
 											}
-											v188 = v197
+											v200 = v209
 										}
-										v184 = v188
+										v196 = v200
 									} else {
-										v184 = 0
+										v196 = 0
 									}
-									v159 = v184
+									v171 = v196
 								}
-								v155 = v159
+								v167 = v171
 							} else {
-								v280 := (v136 - 2560)
-								var v283 int = 0
-								var v282 int
-								for ; ; v283 = (v283 + 1) {
-									if (v283 >= 4) {
-										v282 = 0
+								v292 := (v148 - 2560)
+								var v295 int = 0
+								var v294 int
+								for ; ; v295 = (v295 + 1) {
+									if (v295 >= 4) {
+										v294 = 0
 										break
 									}
-									v289 := oroGentbl408dad9acec88288___byte
-									if (int(v289[v283]) == v280) {
-										v282 = 1
+									v301 := oroGentbl408dad9acec88288___byte
+									if (int(v301[v295]) == v292) {
+										v294 = 1
 										break
 									}
 									continue
 								}
-								v155 = v282
+								v167 = v294
 							}
-							v147 = v155
+							v159 = v167
 						}
-						v143 = v147
+						v155 = v159
 					} else {
-						v301 := (v136 - 2816)
-						var v304 int
-						if (v301 < 256) {
-							var v308 int
-							if (v301 < 0) {
-								v308 = 0
+						v313 := (v148 - 2816)
+						var v316 int
+						if (v313 < 256) {
+							var v320 int
+							if (v313 < 0) {
+								v320 = 0
 							} else {
-								var v316 int = 0
-								var v315 int
-								for ; ; v316 = (v316 + 1) {
-									if (v316 >= 4) {
-										v315 = 0
+								var v328 int = 0
+								var v327 int
+								for ; ; v328 = (v328 + 1) {
+									if (v328 >= 4) {
+										v327 = 0
 										break
 									}
-									v322 := oroGentbl408dad9acec88288___byte
-									if (int(v322[v316]) == v301) {
-										v315 = 1
+									v334 := oroGentbl408dad9acec88288___byte
+									if (int(v334[v328]) == v313) {
+										v327 = 1
 										break
 									}
 									continue
 								}
-								v308 = v315
+								v320 = v327
 							}
-							v304 = v308
+							v316 = v320
 						} else {
-							v334 := (v301 - 256)
-							var v337 int
-							if (v334 < 1536) {
-								var v341 int
-								if (v334 < 768) {
-									var v345 int
-									if (v334 < 512) {
-										var v349 int
-										if (v334 < 256) {
-											var v353 int = 0
-											var v352 int
-											for ; ; v353 = (v353 + 1) {
-												if (v353 >= 4) {
-													v352 = 0
+							v346 := (v313 - 256)
+							var v349 int
+							if (v346 < 1536) {
+								var v353 int
+								if (v346 < 768) {
+									var v357 int
+									if (v346 < 512) {
+										var v361 int
+										if (v346 < 256) {
+											var v365 int = 0
+											var v364 int
+											for ; ; v365 = (v365 + 1) {
+												if (v365 >= 4) {
+													v364 = 0
 													break
 												}
-												v359 := oroGentbl408dad9acec88288___byte
-												if (int(v359[v353]) == v334) {
-													v352 = 1
+												v371 := oroGentbl408dad9acec88288___byte
+												if (int(v371[v365]) == v346) {
+													v364 = 1
 													break
 												}
 												continue
 											}
-											v349 = v352
+											v361 = v364
 										} else {
-											v372 := oroGentbl9f36903aa9cd0c35___byte
-											v349 = int(v372[(v334 - 256)])
+											v384 := oroGentbl9f36903aa9cd0c35___byte
+											v361 = int(v384[(v346 - 256)])
 										}
-										v345 = v349
+										v357 = v361
 									} else {
-										v376 := (v334 - 512)
-										var v379 int
-										if (v376 < 256) {
-											var v383 int
-											if (v376 < 256) {
-												var v387 int = 0
-												var v386 int
-												for ; ; v387 = (v387 + 1) {
-													if (v387 >= 4) {
-														v386 = 0
+										v388 := (v346 - 512)
+										var v391 int
+										if (v388 < 256) {
+											var v395 int
+											if (v388 < 256) {
+												var v399 int = 0
+												var v398 int
+												for ; ; v399 = (v399 + 1) {
+													if (v399 >= 4) {
+														v398 = 0
 														break
 													}
-													v393 := oroGentbl408dad9acec88288___byte
-													if (int(v393[v387]) == v376) {
-														v386 = 1
+													v405 := oroGentbl408dad9acec88288___byte
+													if (int(v405[v399]) == v388) {
+														v398 = 1
 														break
 													}
 													continue
 												}
-												v383 = v386
+												v395 = v398
 											} else {
-												v383 = 0
+												v395 = 0
 											}
-											v379 = v383
+											v391 = v395
 										} else {
-											v379 = 0
+											v391 = 0
 										}
-										v345 = v379
+										v357 = v391
 									}
-									v341 = v345
+									v353 = v357
 								} else {
-									v411 := (v334 - 768)
-									var v414 int
-									if (v411 < 0) {
-										v414 = 0
+									v423 := (v346 - 768)
+									var v426 int
+									if (v423 < 0) {
+										v426 = 0
 									} else {
-										var v422 int
-										if (v411 < 512) {
-											var v426 int
-											if (v411 < 256) {
-												var v430 int = 0
-												var v429 int
-												for ; ; v430 = (v430 + 1) {
-													if (v430 >= 4) {
-														v429 = 0
+										var v434 int
+										if (v423 < 512) {
+											var v438 int
+											if (v423 < 256) {
+												var v442 int = 0
+												var v441 int
+												for ; ; v442 = (v442 + 1) {
+													if (v442 >= 4) {
+														v441 = 0
 														break
 													}
-													v436 := oroGentbl408dad9acec88288___byte
-													if (int(v436[v430]) == v411) {
-														v429 = 1
+													v448 := oroGentbl408dad9acec88288___byte
+													if (int(v448[v442]) == v423) {
+														v441 = 1
 														break
 													}
 													continue
 												}
-												v426 = v429
+												v438 = v441
 											} else {
-												v449 := oroGentbl9f36903aa9cd0c35___byte
-												v426 = int(v449[(v411 - 256)])
+												v461 := oroGentbl9f36903aa9cd0c35___byte
+												v438 = int(v461[(v423 - 256)])
 											}
-											v422 = v426
+											v434 = v438
 										} else {
-											v453 := (v411 - 512)
-											var v456 int
-											if (v453 < 256) {
-												var v460 int
-												if (v453 < 256) {
-													var v464 int = 0
-													var v463 int
-													for ; ; v464 = (v464 + 1) {
-														if (v464 >= 4) {
-															v463 = 0
+											v465 := (v423 - 512)
+											var v468 int
+											if (v465 < 256) {
+												var v472 int
+												if (v465 < 256) {
+													var v476 int = 0
+													var v475 int
+													for ; ; v476 = (v476 + 1) {
+														if (v476 >= 4) {
+															v475 = 0
 															break
 														}
-														v470 := oroGentbl408dad9acec88288___byte
-														if (int(v470[v464]) == v453) {
-															v463 = 1
+														v482 := oroGentbl408dad9acec88288___byte
+														if (int(v482[v476]) == v465) {
+															v475 = 1
 															break
 														}
 														continue
 													}
-													v460 = v463
+													v472 = v475
 												} else {
-													v460 = 0
+													v472 = 0
 												}
-												v456 = v460
+												v468 = v472
 											} else {
-												v456 = 0
+												v468 = 0
 											}
-											v422 = v456
+											v434 = v468
 										}
-										v414 = v422
+										v426 = v434
 									}
-									v341 = v414
+									v353 = v426
 								}
-								v337 = v341
+								v349 = v353
 							} else {
-								v337 = 0
+								v349 = 0
 							}
-							v304 = v337
+							v316 = v349
 						}
-						v143 = v304
+						v155 = v316
 					}
-					v139 = v143
+					v151 = v155
 				} else {
-					v491 := (v136 - 4608)
-					var v494 int
-					if (v491 < 256) {
-						var v498 int
-						if (v491 < 0) {
-							v498 = 0
+					v503 := (v148 - 4608)
+					var v506 int
+					if (v503 < 256) {
+						var v510 int
+						if (v503 < 0) {
+							v510 = 0
 						} else {
-							var v506 int = 0
-							var v505 int
-							for ; ; v506 = (v506 + 1) {
-								if (v506 >= 4) {
-									v505 = 0
+							var v518 int = 0
+							var v517 int
+							for ; ; v518 = (v518 + 1) {
+								if (v518 >= 4) {
+									v517 = 0
 									break
 								}
-								v512 := oroGentbl408dad9acec88288___byte
-								if (int(v512[v506]) == v491) {
-									v505 = 1
+								v524 := oroGentbl408dad9acec88288___byte
+								if (int(v524[v518]) == v503) {
+									v517 = 1
 									break
 								}
 								continue
 							}
-							v498 = v505
+							v510 = v517
 						}
-						v494 = v498
+						v506 = v510
 					} else {
-						v494 = 0
+						v506 = 0
 					}
-					v139 = v494
+					v151 = v506
 				}
-				v130 = (v139 == 1)
+				v142 = (v151 == 1)
 			} else {
-				v130 = false
+				v142 = false
 			}
-			if v130 {
+			if v142 {
 				v26, v27, v30 = (v26 + 1), (v27 + 1), 0
 				continue
 			}
 			v30 = 1
 			continue
 		}
-		if (v99 == 2) {
-			var v544 int = v27
-			for ; ; v544 = (v544 + 1) {
-				var v547 bool
-				if (v544 < len(v0)) {
-					v553 := ((v101 * 256) + int(v0[v544]))
-					var v556 int
-					if (v553 < 4608) {
-						var v560 int
-						if (v553 < 2816) {
-							var v564 int
-							if (v553 < 0) {
-								v564 = 0
+		if (v111 == 2) {
+			var v556 int = v27
+			for ; ; v556 = (v556 + 1) {
+				var v559 bool
+				if (v556 < len(v0)) {
+					v565 := ((v113 * 256) + int(v0[v556]))
+					var v568 int
+					if (v565 < 4608) {
+						var v572 int
+						if (v565 < 2816) {
+							var v576 int
+							if (v565 < 0) {
+								v576 = 0
 							} else {
-								var v572 int
-								if (v553 < 2560) {
-									var v576 int
-									if (v553 < 256) {
-										var v580 int = 0
-										var v579 int
-										for ; ; v580 = (v580 + 1) {
-											if (v580 >= 4) {
-												v579 = 0
+								var v584 int
+								if (v565 < 2560) {
+									var v588 int
+									if (v565 < 256) {
+										var v592 int = 0
+										var v591 int
+										for ; ; v592 = (v592 + 1) {
+											if (v592 >= 4) {
+												v591 = 0
 												break
 											}
-											v586 := oroGentbl408dad9acec88288___byte
-											if (int(v586[v580]) == v553) {
-												v579 = 1
+											v598 := oroGentbl408dad9acec88288___byte
+											if (int(v598[v592]) == v565) {
+												v591 = 1
 												break
 											}
 											continue
 										}
-										v576 = v579
+										v588 = v591
 									} else {
-										v598 := (v553 - 256)
-										var v601 int
-										if (v598 < 2304) {
-											var v605 int
-											if (v598 < 0) {
-												v605 = 0
+										v610 := (v565 - 256)
+										var v613 int
+										if (v610 < 2304) {
+											var v617 int
+											if (v610 < 0) {
+												v617 = 0
 											} else {
-												var v614 int
-												if (v598 < 256) {
-													v616 := oroGentbl9f36903aa9cd0c35___byte
-													v614 = int(v616[v598])
+												var v626 int
+												if (v610 < 256) {
+													v628 := oroGentbl9f36903aa9cd0c35___byte
+													v626 = int(v628[v610])
 												} else {
-													v620 := (v598 - 256)
-													var v623 int
-													if (v620 < 512) {
-														v625 := oroGentbl58f52727f07a9c35___byte
-														v623 = int(v625[v620])
+													v632 := (v610 - 256)
+													var v635 int
+													if (v632 < 512) {
+														v637 := oroGentbl58f52727f07a9c35___byte
+														v635 = int(v637[v632])
 													} else {
-														v629 := (v620 - 512)
-														var v632 int
-														if (v629 < 512) {
-															v634 := oroGentbl58f52727f07a9c35___byte
-															v632 = int(v634[v629])
+														v641 := (v632 - 512)
+														var v644 int
+														if (v641 < 512) {
+															v646 := oroGentbl58f52727f07a9c35___byte
+															v644 = int(v646[v641])
 														} else {
-															v638 := (v629 - 512)
-															var v641 int
-															if (v638 < 512) {
-																var v645 int
-																if (v638 < 256) {
-																	var v649 int = 0
-																	var v648 int
-																	for ; ; v649 = (v649 + 1) {
-																		if (v649 >= 2) {
-																			v648 = 0
+															v650 := (v641 - 512)
+															var v653 int
+															if (v650 < 512) {
+																var v657 int
+																if (v650 < 256) {
+																	var v661 int = 0
+																	var v660 int
+																	for ; ; v661 = (v661 + 1) {
+																		if (v661 >= 2) {
+																			v660 = 0
 																			break
 																		}
-																		v655 := oroGentbl82316b6ced4168c0___byte
-																		if (int(v655[v649]) == v638) {
-																			v648 = 1
+																		v667 := oroGentbl82316b6ced4168c0___byte
+																		if (int(v667[v661]) == v650) {
+																			v660 = 1
 																			break
 																		}
 																		continue
 																	}
-																	v645 = v648
+																	v657 = v660
 																} else {
-																	v667 := (v638 - 256)
-																	var v670 int = 0
-																	var v669 int
-																	for ; ; v670 = (v670 + 1) {
-																		if (v670 >= 2) {
-																			v669 = 0
+																	v679 := (v650 - 256)
+																	var v682 int = 0
+																	var v681 int
+																	for ; ; v682 = (v682 + 1) {
+																		if (v682 >= 2) {
+																			v681 = 0
 																			break
 																		}
-																		v676 := oroGentbl93611231c4623699___byte
-																		if (int(v676[v670]) == v667) {
-																			v669 = 1
+																		v688 := oroGentbl93611231c4623699___byte
+																		if (int(v688[v682]) == v679) {
+																			v681 = 1
 																			break
 																		}
 																		continue
 																	}
-																	v645 = v669
+																	v657 = v681
 																}
-																v641 = v645
+																v653 = v657
 															} else {
-																v689 := oroGentbl58f52727f07a9c35___byte
-																v641 = int(v689[(v638 - 512)])
+																v701 := oroGentbl58f52727f07a9c35___byte
+																v653 = int(v701[(v650 - 512)])
 															}
-															v632 = v641
+															v644 = v653
 														}
-														v623 = v632
+														v635 = v644
 													}
-													v614 = v623
+													v626 = v635
 												}
-												v605 = v614
+												v617 = v626
 											}
-											v601 = v605
+											v613 = v617
 										} else {
-											v601 = 0
+											v613 = 0
 										}
-										v576 = v601
+										v588 = v613
 									}
-									v572 = v576
+									v584 = v588
 								} else {
-									v697 := (v553 - 2560)
-									var v700 int = 0
-									var v699 int
-									for ; ; v700 = (v700 + 1) {
-										if (v700 >= 4) {
-											v699 = 0
+									v709 := (v565 - 2560)
+									var v712 int = 0
+									var v711 int
+									for ; ; v712 = (v712 + 1) {
+										if (v712 >= 4) {
+											v711 = 0
 											break
 										}
-										v706 := oroGentbl408dad9acec88288___byte
-										if (int(v706[v700]) == v697) {
-											v699 = 1
+										v718 := oroGentbl408dad9acec88288___byte
+										if (int(v718[v712]) == v709) {
+											v711 = 1
 											break
 										}
 										continue
 									}
-									v572 = v699
+									v584 = v711
 								}
-								v564 = v572
+								v576 = v584
 							}
-							v560 = v564
+							v572 = v576
 						} else {
-							v718 := (v553 - 2816)
-							var v721 int
-							if (v718 < 256) {
-								var v725 int
-								if (v718 < 0) {
-									v725 = 0
+							v730 := (v565 - 2816)
+							var v733 int
+							if (v730 < 256) {
+								var v737 int
+								if (v730 < 0) {
+									v737 = 0
 								} else {
-									var v733 int = 0
-									var v732 int
-									for ; ; v733 = (v733 + 1) {
-										if (v733 >= 4) {
-											v732 = 0
+									var v745 int = 0
+									var v744 int
+									for ; ; v745 = (v745 + 1) {
+										if (v745 >= 4) {
+											v744 = 0
 											break
 										}
-										v739 := oroGentbl408dad9acec88288___byte
-										if (int(v739[v733]) == v718) {
-											v732 = 1
+										v751 := oroGentbl408dad9acec88288___byte
+										if (int(v751[v745]) == v730) {
+											v744 = 1
 											break
 										}
 										continue
 									}
-									v725 = v732
+									v737 = v744
 								}
-								v721 = v725
+								v733 = v737
 							} else {
-								v751 := (v718 - 256)
-								var v754 int
-								if (v751 < 1536) {
-									var v758 int
-									if (v751 < 768) {
-										var v762 int
-										if (v751 < 512) {
-											var v766 int
-											if (v751 < 256) {
-												var v770 int = 0
-												var v769 int
-												for ; ; v770 = (v770 + 1) {
-													if (v770 >= 4) {
-														v769 = 0
+								v763 := (v730 - 256)
+								var v766 int
+								if (v763 < 1536) {
+									var v770 int
+									if (v763 < 768) {
+										var v774 int
+										if (v763 < 512) {
+											var v778 int
+											if (v763 < 256) {
+												var v782 int = 0
+												var v781 int
+												for ; ; v782 = (v782 + 1) {
+													if (v782 >= 4) {
+														v781 = 0
 														break
 													}
-													v776 := oroGentbl408dad9acec88288___byte
-													if (int(v776[v770]) == v751) {
-														v769 = 1
+													v788 := oroGentbl408dad9acec88288___byte
+													if (int(v788[v782]) == v763) {
+														v781 = 1
 														break
 													}
 													continue
 												}
-												v766 = v769
+												v778 = v781
 											} else {
-												v789 := oroGentbl9f36903aa9cd0c35___byte
-												v766 = int(v789[(v751 - 256)])
+												v801 := oroGentbl9f36903aa9cd0c35___byte
+												v778 = int(v801[(v763 - 256)])
 											}
-											v762 = v766
+											v774 = v778
 										} else {
-											v793 := (v751 - 512)
-											var v796 int
-											if (v793 < 256) {
-												var v800 int
-												if (v793 < 256) {
-													var v804 int = 0
-													var v803 int
-													for ; ; v804 = (v804 + 1) {
-														if (v804 >= 4) {
-															v803 = 0
+											v805 := (v763 - 512)
+											var v808 int
+											if (v805 < 256) {
+												var v812 int
+												if (v805 < 256) {
+													var v816 int = 0
+													var v815 int
+													for ; ; v816 = (v816 + 1) {
+														if (v816 >= 4) {
+															v815 = 0
 															break
 														}
-														v810 := oroGentbl408dad9acec88288___byte
-														if (int(v810[v804]) == v793) {
-															v803 = 1
+														v822 := oroGentbl408dad9acec88288___byte
+														if (int(v822[v816]) == v805) {
+															v815 = 1
 															break
 														}
 														continue
 													}
-													v800 = v803
+													v812 = v815
 												} else {
-													v800 = 0
+													v812 = 0
 												}
-												v796 = v800
+												v808 = v812
 											} else {
-												v796 = 0
+												v808 = 0
 											}
-											v762 = v796
+											v774 = v808
 										}
-										v758 = v762
+										v770 = v774
 									} else {
-										v828 := (v751 - 768)
-										var v831 int
-										if (v828 < 0) {
-											v831 = 0
+										v840 := (v763 - 768)
+										var v843 int
+										if (v840 < 0) {
+											v843 = 0
 										} else {
-											var v839 int
-											if (v828 < 512) {
-												var v843 int
-												if (v828 < 256) {
-													var v847 int = 0
-													var v846 int
-													for ; ; v847 = (v847 + 1) {
-														if (v847 >= 4) {
-															v846 = 0
+											var v851 int
+											if (v840 < 512) {
+												var v855 int
+												if (v840 < 256) {
+													var v859 int = 0
+													var v858 int
+													for ; ; v859 = (v859 + 1) {
+														if (v859 >= 4) {
+															v858 = 0
 															break
 														}
-														v853 := oroGentbl408dad9acec88288___byte
-														if (int(v853[v847]) == v828) {
-															v846 = 1
+														v865 := oroGentbl408dad9acec88288___byte
+														if (int(v865[v859]) == v840) {
+															v858 = 1
 															break
 														}
 														continue
 													}
-													v843 = v846
+													v855 = v858
 												} else {
-													v866 := oroGentbl9f36903aa9cd0c35___byte
-													v843 = int(v866[(v828 - 256)])
+													v878 := oroGentbl9f36903aa9cd0c35___byte
+													v855 = int(v878[(v840 - 256)])
 												}
-												v839 = v843
+												v851 = v855
 											} else {
-												v870 := (v828 - 512)
-												var v873 int
-												if (v870 < 256) {
-													var v877 int
-													if (v870 < 256) {
-														var v881 int = 0
-														var v880 int
-														for ; ; v881 = (v881 + 1) {
-															if (v881 >= 4) {
-																v880 = 0
+												v882 := (v840 - 512)
+												var v885 int
+												if (v882 < 256) {
+													var v889 int
+													if (v882 < 256) {
+														var v893 int = 0
+														var v892 int
+														for ; ; v893 = (v893 + 1) {
+															if (v893 >= 4) {
+																v892 = 0
 																break
 															}
-															v887 := oroGentbl408dad9acec88288___byte
-															if (int(v887[v881]) == v870) {
-																v880 = 1
+															v899 := oroGentbl408dad9acec88288___byte
+															if (int(v899[v893]) == v882) {
+																v892 = 1
 																break
 															}
 															continue
 														}
-														v877 = v880
+														v889 = v892
 													} else {
-														v877 = 0
+														v889 = 0
 													}
-													v873 = v877
+													v885 = v889
 												} else {
-													v873 = 0
+													v885 = 0
 												}
-												v839 = v873
+												v851 = v885
 											}
-											v831 = v839
+											v843 = v851
 										}
-										v758 = v831
+										v770 = v843
 									}
-									v754 = v758
+									v766 = v770
 								} else {
-									v754 = 0
+									v766 = 0
 								}
-								v721 = v754
+								v733 = v766
 							}
-							v560 = v721
+							v572 = v733
 						}
-						v556 = v560
+						v568 = v572
 					} else {
-						v908 := (v553 - 4608)
-						var v911 int
-						if (v908 < 256) {
-							var v915 int
-							if (v908 < 0) {
-								v915 = 0
+						v920 := (v565 - 4608)
+						var v923 int
+						if (v920 < 256) {
+							var v927 int
+							if (v920 < 0) {
+								v927 = 0
 							} else {
-								var v923 int = 0
-								var v922 int
-								for ; ; v923 = (v923 + 1) {
-									if (v923 >= 4) {
-										v922 = 0
+								var v935 int = 0
+								var v934 int
+								for ; ; v935 = (v935 + 1) {
+									if (v935 >= 4) {
+										v934 = 0
 										break
 									}
-									v929 := oroGentbl408dad9acec88288___byte
-									if (int(v929[v923]) == v908) {
-										v922 = 1
+									v941 := oroGentbl408dad9acec88288___byte
+									if (int(v941[v935]) == v920) {
+										v934 = 1
 										break
 									}
 									continue
 								}
-								v915 = v922
+								v927 = v934
 							}
-							v911 = v915
+							v923 = v927
 						} else {
-							v911 = 0
+							v923 = 0
 						}
-						v556 = v911
+						v568 = v923
 					}
-					v547 = (v556 == 1)
+					v559 = (v568 == 1)
 				} else {
-					v547 = false
+					v559 = false
 				}
-				if v547 {
+				if v559 {
 					continue
 				}
 				break
 			}
-			v26, v27, v30 = (v26 + 1), v544, 0
+			v26, v27, v30 = (v26 + 1), v556, 0
 			continue
 		}
-		if (v99 == 3) {
+		if (v111 == 3) {
 			if (v27 < len(v0)) {
 				v26, v27, v30 = (v26 + 1), (v27 + 1), 0
 				continue
@@ -751,46 +751,46 @@ func GenParse(v0 []byte) int {
 			v30 = 1
 			continue
 		}
-		if (v99 == 4) {
-			v31[v28] = int16((v26 + v102))
+		if (v111 == 4) {
+			v31[v28] = int16((v26 + v114))
 			v32[v28] = int32(v27)
 			v33[v28] = uint32(v29)
 			v26, v28, v30 = (v26 + 1), (v28 + 1), 0
 			continue
 		}
-		if (v99 == 5) {
-			var v991 int
+		if (v111 == 5) {
+			var v1003 int
 			if (v28 > 0) {
-				v991 = (v28 - 1)
+				v1003 = (v28 - 1)
 			} else {
-				v991 = 0
+				v1003 = 0
 			}
-			v26, v28, v30 = (v26 + v102), v991, 0
+			v26, v28, v30 = (v26 + v114), v1003, 0
 			continue
 		}
-		if (v99 == 10) {
-			var v1004 int
+		if (v111 == 10) {
+			var v1016 int
 			if (v28 > 0) {
-				v1004 = (v28 - 1)
+				v1016 = (v28 - 1)
 			} else {
-				v1004 = 0
+				v1016 = 0
 			}
-			v28, v30 = v1004, 1
+			v28, v30 = v1016, 1
 			continue
 		}
-		if (v99 == 11) {
+		if (v111 == 11) {
 			v30 = 1
 			continue
 		}
-		if (v99 == 6) {
+		if (v111 == 6) {
 			v31[v28] = int16((v26 + 1))
 			v32[v28] = int32(-1)
 			v33[v28] = uint32(v29)
-			v1026 := oroGentbl342936840f40945a___byte
-			v26, v28, v30 = int(v1026[v100]), (v28 + 1), 0
+			v1038 := oroGentbl342936840f40945a___byte
+			v26, v28, v30 = int(v1038[v112]), (v28 + 1), 0
 			continue
 		}
-		if (v99 == 7) {
+		if (v111 == 7) {
 			if (v28 > 0) {
 				v26, v28, v30 = int(v31[(v28 - 1)]), (v28 - 1), 0
 				continue
@@ -798,57 +798,57 @@ func GenParse(v0 []byte) int {
 			v23 = 0
 			break
 		}
-		if (v99 == 8) {
-			v34[(2 * v29)] = int32((2 * v100))
-			v34[((2 * v29) + 1)] = int32(v27)
+		if (v111 == 8) {
+			v34[(2 * v29)] = uint32((2 * v112))
+			v34[((2 * v29) + 1)] = uint32(v27)
 			v26, v29, v30 = (v26 + 1), (v29 + 1), 0
 			continue
 		}
-		if (v99 == 9) {
-			v34[(2 * v29)] = int32(((2 * v100) + 1))
-			v34[((2 * v29) + 1)] = int32(v27)
+		if (v111 == 9) {
+			v34[(2 * v29)] = uint32(((2 * v112) + 1))
+			v34[((2 * v29) + 1)] = uint32(v27)
 			v26, v29, v30 = (v26 + 1), (v29 + 1), 0
 			continue
 		}
-		var v1089 int
+		var v1101 int
 		if (v27 == len(v0)) {
-			v1089 = 1
+			v1101 = 1
 		} else {
-			v1089 = 0
+			v1101 = 0
 		}
-		v23 = v1089
+		v23 = v1101
 		break
 	}
-	var v1102 int = 0
-	var v1103 int = 0
-	var v1104 int = 0
-	var v1105 int = 0
-	var v1101 int
-	for ; ; v1102 = (v1102 + 1) {
-		if ((v1102 >= v29) || ((2 * v1102) >= len(v34))) {
-			v1101 = (((v1103 * 1000) + (v1105 * 10)) + v23)
+	var v1114 int = 0
+	var v1115 int = 0
+	var v1116 int = 0
+	var v1117 int = 0
+	var v1113 int
+	for ; ; v1114 = (v1114 + 1) {
+		if (v1114 >= v29) {
+			v1113 = (((v1115 * 1000) + (v1117 * 10)) + v23)
 			break
 		}
-		if (int(v34[(2 * v1102)]) == 1) {
-			v1103 = (v1103 + 1)
+		if (int(v34[(2 * v1114)]) == 1) {
+			v1115 = (v1115 + 1)
 			continue
 		}
-		if ((int(v34[(2 * v1102)]) == 2) || (int(v34[(2 * v1102)]) == 4)) {
-			var v1157 int
-			if ((v1104 + 1) > v1105) {
-				v1157 = (v1104 + 1)
+		if ((int(v34[(2 * v1114)]) == 2) || (int(v34[(2 * v1114)]) == 4)) {
+			var v1161 int
+			if ((v1116 + 1) > v1117) {
+				v1161 = (v1116 + 1)
 			} else {
-				v1157 = v1105
+				v1161 = v1117
 			}
-			v1104, v1105 = (v1104 + 1), v1157
+			v1116, v1117 = (v1116 + 1), v1161
 			continue
 		}
-		if ((int(v34[(2 * v1102)]) == 3) || (int(v34[(2 * v1102)]) == 5)) {
-			v1104 = (v1104 - 1)
+		if ((int(v34[(2 * v1114)]) == 3) || (int(v34[(2 * v1114)]) == 5)) {
+			v1116 = (v1116 - 1)
 			continue
 		}
 		continue
 	}
-	return v1101
+	return v1113
 }
 

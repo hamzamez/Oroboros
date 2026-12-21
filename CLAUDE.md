@@ -116,15 +116,17 @@ Measurements in [gauntlet/results/](gauntlet/results/) are the authority: every 
 and the IR (`ir/`), rewritten in December 2026; nothing of the old one is left. The logic proves what a program claims, by its own procedures: the sieve of Eratosthenes, radix sort, binary search and a merge sort are
 proven programs of the corpus (`examples/logic/`).
 
-**The current assessment is [assessment-2026-12-20b.md](docs/assessment-2026-12-20b.md).**
+**The current assessment is [assessment-2026-12-21.md](docs/assessment-2026-12-21.md).**
 
-### The plan in force, set 2026-12-20
+### The plan in force, set 2026-12-21
 
 Set by that assessment. By dependence, a wrong answer first (none known):
 
-1. **What a parse promises of its events** (the book's finding 333), if its invariant is proven once for the library.
+1. **A refusal names the program, never the compiler's own function**: `intervals-main` and the double word's theory, where a counter had no bound.
+2. **The survey's walls read against what is built**: its A ("a callback, not built", 27) and H ("variadic over any", 31), each name re-read.
+3. **Go's packages, two programs**: `gz` by `compress/gzip`, its law gunzip ∘ gzip = id; an archive written by `archive/tar`.
 
-**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); what a call leaves as it was of a host's object, and the two allocations of π's round (each measured).
+**Deliberately not next**: notations producing code (holes for the client's expressions, ADR 0251 item 5), a regular-expression notation; reader macros, a replaceable reader, productions added to J's grammar; MLIR as a host or as the compiler's infrastructure; J's reader, the IR's text and the passes as grammars or deltas, and Datalog for the analyses; the propagator network until a second client asks; deleting slow tests ([redundant](gauntlet/results/redundant-2026-12-20.md)); selection of tests by dependencies, a structural conversion memo, lazy congruence and `GOGC` (each measured, [checktrim](gauntlet/results/checktrim-2026-12-18.md)); the plain JVM; a union of two sorts; `float`; concurrency; Android's toolkit; ARM, Linux and macOS; overloading (ADR 0235); the product by 2ᵉ as a window and the multiply-accumulate of two numerals (each measured); Karatsuba in place until a program reaches it; the unsigned word as a reading (measured, closed; demand-research §7); what a call leaves as it was of a host's object, and the two allocations of π's round (each measured); the guards' equalities in the numbering and a shared procedure of equality (each measured); a memo of a library definition's proof across programs; the propagator network.
 
 **The order of everything open is the algebra's and the need's** (hamza, 2026-11-28): a linear extension of dependence, derived again as items end; a wrong answer, wherever found, ahead of it
 ([wrong-answers.md](docs/wrong-answers.md) records them, each with its cause); a program that an item needs is written for it.
@@ -145,7 +147,7 @@ hits a wall that needs language work, stop, research it, design it.
 - **The gauntlet** ([docs/gauntlet.md](docs/gauntlet.md)), the one fixed commitment: seven programs at parity with hand-written code of the same algorithm. Last full benchmark
   [gauntlet-2026-11-16](gauntlet/results/gauntlet-2026-11-16.md): geometric means Go 1.001, JavaScript 0.965, Java 1.012, windows 0.978. Windows runs six of the seven; G4 1.04–1.08× and G3's tally 0.94–0.96× since
   [keystride](gauntlet/results/keystride-2026-12-08.md), G5 waits on F64's rendering. The files its harnesses call are listed in `gauntlet/regen.txt`, written by `bash gauntlet/regen.sh` and compared by the check.
-- **Provability**, once a definition: **6,926 of 6,928** integer operations proven inside their target's word, the two left a host map's count; **1,573 of 1,605** loops proven to end. Pinned by the check; the loops left, by
+- **Provability**, once a definition: **6,922 of 6,924** integer operations proven inside their target's word, the two left a host map's count; **1,573 of 1,605** loops proven to end. Pinned by the check; the loops left, by
   program, are in [percount](gauntlet/results/percount-2026-12-08.md) and the results since.
 - **Host APIs**, declarable and usable: Go 88.2% / 61.0%, the JVM 81.6% / 61.0%, Win32 91.2% / 35.4%. Declared by hand and checked against the host: 2,130 of the 3,121 names of 89 Go packages
   (`go run gauntlet/stdlib/coverage.go`, the golib results), 126 of Win32's in 19 headers.
@@ -177,7 +179,7 @@ finishing together, so the machine's total work is the bound (the compiler step 
 `cmd/check/groups.go`; each differential case timed, [checktime-2026-11-27](gauntlet/results/checktime-2026-11-27.md));
 an `-accept` of a base whose last run passed reuses its verdicts, about 3½ minutes; plus four compiles
 on a P-core for each suspect the compile-time gate pairs ([pinned](gauntlet/results/pinned-2026-11-23.md)). A test past five minutes and three
-times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15). **A step that changes an analysis, a representation or a printer runs `check -witnesses` first** (every test that plants a fault, every fault planted, ten minutes; [witnesses](gauntlet/results/witnesses-2026-12-20.md)). **A step is committed to its branch after a precheck and a plain check; the
+times its recorded weight is a review, kept with `-accept "why" -retest` (hamza, 2026-12-15). **A step that changes an analysis, a representation or a printer runs `check -witnesses` first** (every test that plants a fault, every fault planted, ten minutes; [witnesses](gauntlet/results/witnesses-2026-12-20.md)). **A step that adds a program runs `check -only emission,ir` on it first**: the judge reads every program's text and no test does (assessment-2026-12-21 §3.4). **A step is committed to its branch after a precheck and a plain check; the
 check from scratch runs once, before the merge into main** (hamza, 2026-12-15). It plants the faults the branch affects; `-night`, at night, every one, each random search whole where a merge draws a quarter (hamza, 2026-12-19, [slots](gauntlet/results/slots-2026-12-19.md), [nightly](gauntlet/results/nightly-2026-12-19.md)). **A plain check is the light tier** (ADR 0248): a
 test of 2 s or more, 91% of the compiler step's time, runs from scratch, and in a plain run only where its file is edited; the
 emission step runs beside the others there, alone only under `-timing` or `-accept`.

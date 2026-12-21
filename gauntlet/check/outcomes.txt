@@ -585,14 +585,14 @@
 == examples/json/jget.oro windows refused
    oro: examples/json/jget.oro: in chosen, line 93: `go/encoding/json/Decoder`.More is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/encoding/json/Decoder` matched no file on the search path and this target provides no module go/encoding/json/Decoder either, so every name from it is unbound. Check the path.
-== examples/json/peg.oro go emitted 8a343091377c542f7497c4d9f7e4cb77379174d6cae40c1c36b6875440cd33d1
-   note: gen-parse: 65 of 65 integer operations bounded; 4 of 5 loop(s) proven terminating
-== examples/json/peg.oro browser emitted 428b16b644a21c55920100aea0be6aca7f24ba3c6fc7197171223f09efc66a92
-   note: gen-parse: 65 of 65 integer operations bounded; 4 of 5 loop(s) proven terminating
-== examples/json/peg.oro java emitted 0cf5422d73f53320327841e6ae04112b28be7c0af0c505cf2c70cad3132b3937
-   note: gen-parse: 65 of 65 integer operations bounded; 4 of 5 loop(s) proven terminating
-== examples/json/peg.oro windows emitted 94e5ea03fda6e4f006d356ed420405102afc4f8d0a0e731c2f65b1614fc34b85
-   note: gen-parse: 65 of 65 integer operations bounded; 4 of 5 loop(s) proven terminating
+== examples/json/peg.oro go emitted 56b945bd5b2d0affebe927f2bacf1d36b47bb4987804a3febaf9e90b61107a2a
+   note: gen-parse: 64 of 64 integer operations bounded; 4 of 5 loop(s) proven terminating
+== examples/json/peg.oro browser emitted b4acbf9dc1bd5c3dc37407c4a4f02de6adcbcf389884265453755afbb9e510c1
+   note: gen-parse: 64 of 64 integer operations bounded; 4 of 5 loop(s) proven terminating
+== examples/json/peg.oro java emitted fd9737e3128f500975a40050621ccd909ee5b5ac358381204d3ceab6b19b7774
+   note: gen-parse: 64 of 64 integer operations bounded; 4 of 5 loop(s) proven terminating
+== examples/json/peg.oro windows emitted b6516ba1a7f757dc36625e85928265592f3952dd0bcdc90a045e93a50e9f718c
+   note: gen-parse: 64 of 64 integer operations bounded; 4 of 5 loop(s) proven terminating
 == examples/json/tokenize.oro go emitted 9ee8d119b2bb5a057385f17e8fc419b1049187860aff8bf065f1a3449735769d
    note: gen-tokens: 28 of 28 integer operations bounded; 3 of 3 loop(s) proven terminating
    note: gen-run: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating

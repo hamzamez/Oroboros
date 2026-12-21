@@ -11629,3 +11629,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `examples/num/ledger.oro windows`
 - emitted text changed — `examples/pe/pe.oro windows`
 - emitted text changed — `gauntlet/differential/cases/eq.oro windows`
+
+## 2026-12-21 — on 4158f16d, with uncommitted changes
+
+**Reason:** peg's fold drops 2 * k >= len(ev), which the parse's promise makes needless: four fewer operations, its values renumbered, and its events' table unsigned, every position proven non-negative
+
+1240 runs: 871 emitted, 369 refused; 6922 of 6924 integer operations bounded, 1573 of 1605 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- emitted text changed — `examples/json/peg.oro browser`
+- compiler output changed — `examples/json/peg.oro browser`
+- emitted text changed — `examples/json/peg.oro go`
+- compiler output changed — `examples/json/peg.oro go`
+- emitted text changed — `examples/json/peg.oro java`
+- compiler output changed — `examples/json/peg.oro java`
+- emitted text changed — `examples/json/peg.oro windows`
+- compiler output changed — `examples/json/peg.oro windows`

@@ -156,7 +156,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-21.* [docs/assessment-2026-12-20b.md](docs/assessment-2026-12-20b.md) scored the last plan and set this one. Each
+*Updated 2026-12-21.* [docs/assessment-2026-12-21.md](docs/assessment-2026-12-21.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -196,7 +196,12 @@ The analyses' equality is one relation, defined once: the least congruence that 
 its part of it, and the intervals' part is now exactly that, checked against the relation computed the plain way
 ([equality](gauntlet/results/equality-2026-12-21.md)).
 
-1. What a parse promises of its events.
+A parse now promises what its events are: at most half its table, each at a place in the text, proven of the library once its
+loop says so, so a program that reads them tests neither ([parsepromise](gauntlet/results/parsepromise-2026-12-21.md)).
+
+1. A refusal names the program's own functions, never the compiler's.
+2. The survey of Go's packages read against what is built: two of its walls are.
+3. Two more programs on Go's packages: a file compressed and expanded by `compress/gzip`, and an archive written by `archive/tar`.
 
 ## Try it
 

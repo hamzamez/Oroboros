@@ -22,7 +22,7 @@ json = grammar.add(grammar.add(grammar.add(grammar.empty(), value), object), arr
 export fn parse(src ∈ Array(0..255)) (Int) where len(src) < 2^20 {
     (ok, ne, ev) = grammar.parse(json, src)
     loop k = 0, values = 0, d = 0, mx = 0 {
-        k >= ne || 2 * k >= len(ev) -> values * 1000 + mx * 10 + ok
+        k >= ne -> values * 1000 + mx * 10 + ok
         ev[2 * k] == 1 -> again(k + 1, values + 1, d, mx)
         ev[2 * k] == 2 || ev[2 * k] == 4 -> again(k + 1, values, d + 1, if d + 1 > mx { d + 1 } else { mx })
         ev[2 * k] == 3 || ev[2 * k] == 5 -> again(k + 1, values, d - 1, mx)

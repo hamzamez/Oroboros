@@ -240,9 +240,11 @@ laws for it, among them that a fact about every element is asked only where a re
 ([surveyc](gauntlet/results/surveyc-2026-12-21.md)); `totp` makes the code an authenticator shows, and `sig` signs and checks a message by Ed25519
 ([totp](gauntlet/results/totp-2026-12-21.md)).
 
-1. The book's findings, each of the compiler's taken in order.
-2. A hash's size as its declaration's claim.
-3. Two more programs on Go's packages.
+The book's findings 342 to 344 are fixed, among them a choice whose unit came first
+([unitjoin](gauntlet/results/unitjoin-2026-12-21.md)), and a hash's size is its declaration's claim, so `totp`'s check is a proof
+([hashsize](gauntlet/results/hashsize-2026-12-21.md)).
+
+1. Two more programs on Go's packages.
 
 ## Try it
 

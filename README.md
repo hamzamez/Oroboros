@@ -38,7 +38,7 @@ Questions and ideas: [Discussions](https://github.com/hamzamez/Oroboros/discussi
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 2,016 blocks across 28 chapters, is compiled and run by the check, and a chapter
+example in it, 2,018 blocks across 28 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |
@@ -242,9 +242,12 @@ laws for it, among them that a fact about every element is asked only where a re
 
 The book's findings 342 to 344 are fixed, among them a choice whose unit came first
 ([unitjoin](gauntlet/results/unitjoin-2026-12-21.md)), and a hash's size is its declaration's claim, so `totp`'s check is a proof
-([hashsize](gauntlet/results/hashsize-2026-12-21.md)).
+([hashsize](gauntlet/results/hashsize-2026-12-21.md)). `qp` writes and reads quoted-printable by Go's package, and its laws found a
+defect of Go's ([qp](gauntlet/results/qp-2026-12-21.md)).
 
-1. Two more programs on Go's packages.
+1. The memory model: what is decided and what of it is built, read before anything is added.
+2. What sorting means, met by a program: a posting list of varints.
+3. Go's math/bits by its algebra, and a program that needs it.
 
 ## Try it
 

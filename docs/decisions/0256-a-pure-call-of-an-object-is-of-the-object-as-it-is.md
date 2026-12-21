@@ -1,7 +1,7 @@
 # 0256 — A pure call of an object is of the object as it is
 
 Date: 2026-12-20
-Status: Accepted (hamza, 2026-12-19: "go ahead with the plan, follow the algebra", a wrong answer found being ahead of it). Builds on [0010](0010-effects-as-structural-rules.md)'s purity bit and
+Status: Accepted, **item 3 reversed by [0261](0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md)** (2026-12-21) (hamza, 2026-12-19: "go ahead with the plan, follow the algebra", a wrong answer found being ahead of it). Builds on [0010](0010-effects-as-structural-rules.md)'s purity bit and
 [0200](0200-what-a-callback-is-lent-is-a-fact-only-its-host-gives.md)'s `spec`. Built with [printermoves-2026-12-20](../../gauntlet/results/printermoves-2026-12-20.md).
 
 ## Context

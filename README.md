@@ -38,7 +38,7 @@ Questions and ideas: [Discussions](https://github.com/hamzamez/Oroboros/discussi
 The language is taught in **[a book](https://hamzamez.github.io/Oroboros/)** (its sources are
 [docs/book/](docs/book/)), one idea at a time: each chapter uses only what came before it, shows a
 program refused before the one that works, and leans on examples, edge cases included. Every
-example in it, 2,028 blocks across 29 chapters, is compiled and run by the check, and a chapter
+example in it, 2,016 blocks across 28 chapters, is compiled and run by the check, and a chapter
 that stops saying what the compiler gives fails it.
 
 | | chapter | the one idea |
@@ -68,17 +68,16 @@ that stops saying what the compiler gives fails it.
 | 18 | [Claims](docs/book/18-claims.md) | how a header's sets are proven |
 | 19 | [Proofs](docs/book/19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; sound and not complete |
 | 20 | [Induction](docs/book/20-induction.md) | `lemma` and `spec`: a loop and what it means, a sort's promise, the sieve |
-| | **V. Hosts** | |
-| 21 | [Targets](docs/book/21-targets.md) | declaring a platform's function, a function the platform calls, portability computed |
-| 22 | [Calling C](docs/book/22-c.md) | a C function by its prototype; structs are records; a window procedure |
-| | **VI. Whole programs** | |
-| 23 | [Notations](docs/book/23-notations.md) | a keyword and a block of text, read while compiling |
-| 24 | [A whole program](docs/book/24-whole.md) | one real program, read from its first line to its last |
-| 25 | [Counting words](docs/book/25-words.md) | a program that collects: a map and a sort |
-| 26 | [A text editor](docs/book/26-window.md) | a program that waits: a window, its messages and what it remembers |
-| | **VII. Machines** | |
-| 27 | [State machines](docs/book/27-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
-| 28 | [Memory](docs/book/28-memory.md) | who may write a table, until when it may be read, when it is given back; a window, the call that ends one, a buffer handed on; HeapAlloc and HeapFree on windows |
+| | **V. Languages and machines** | |
+| 21 | [Notations](docs/book/21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
+| 22 | [State machines](docs/book/22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| | **VI. Hosts** | |
+| 23 | [Targets](docs/book/23-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
+| 24 | [Memory](docs/book/24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
+| 25 | [Calling C](docs/book/25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
+| | **VII. Whole programs** | |
+| 26 | [A ledger](docs/book/26-whole.md) | one real program read line by line |
+| 27 | [Counting words](docs/book/27-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 
 ## In an editor
 

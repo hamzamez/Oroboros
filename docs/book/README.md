@@ -1668,16 +1668,21 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 342. **An `Option` given where its value is wanted is called a tuple of 2** (2026-12-21, TinyRetroPad's tutorial): `w = winuser.CreateWindowExA(…)`
      and `winuser.SetWindowTextA(w, "hello")` give *in argument 1 of `windows/winuser`.SetWindowTextA: a tuple of 2 is a tuple, but
      `windows/windef`.HWND is required here*. The refusal is right and its words are the representation's: the reader wrote an
-     `Option(HWND)` and forgot the `case`. Open. (`repro/finding-342/option-as-tuple.oro`.)
+     `Option(HWND)` and forgot the `case`. **Fixed** the same day: *the argument is a value of Option, a variant, but … HWND is required
+     here: take it apart with `case … { 'some(x) -> …; 'none -> … }`*. (`repro/finding-342/option-as-tuple.oro`.)
 343. **A refusal names a C string's variant of a function, `CreateFileA#nul1`** (2026-12-21, TinyRetroPad's tutorial, lesson 5): a table
      with no 0 given to `fileapi.CreateFileA` is refused, rightly, as *`windows/fileapi`.`CreateFileA#nul1`'s `where` is false at a call:
      … requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0, which does not hold*: the name is one no program wrote, and `p(i)` is `p[i]` to a reader.
-     The lesson quotes it as it is (`docs/code/no-zero.oro` in TinyRetroPad's repository). Open.
+     **Fixed** the same day, the name: a C string's variant is named by the declaration the program called, `CreateFileA`, here in
+     chapter 25's `no-cbuf` and in the tutorial's lesson 5. `p(i)` stays: a table is a function and `t(1)` is the language's, which chapter 14
+     says and does not show applied.
 344. **A `case` whose arms are a value and the unit is accepted where the same `if` is refused** (2026-12-21, TinyRetroPad's tutorial): on
      windows, `if on { winuser.ShowWindow(b, 5) } else { () }` in a function declared `()` is refused, *one arm of a choice gives the unit ()
      and another a value*, and `case w { 'some(b) -> winuser.ShowWindow(b, 0); 'none -> () }`, w an `Option(HWND)` known only at run time, is
      accepted, also bound to a name and answered from a function declared `()`. A question: which of the two is meant. The tutorial's
-     lesson 1 shows the `if`. Open. (`repro/finding-344/if-arms.oro` and `case-arms.oro`.)
+     lesson 1 shows the `if`. **Answered and fixed** the same day: the `if` was right and the `case` a wrong acceptance, decided by its
+     first arm alone, `'none` first; every arm is asked now. As a statement, its value discarded, either stands.
+     (`repro/finding-344/if-arms.oro` and `case-arms.oro`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

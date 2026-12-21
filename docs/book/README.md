@@ -1660,7 +1660,16 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      then `t = utf8_encode("....")` and `t[i]`, i = 0 at run, prints 97 where the language says 46: the Go gives the call the
      literal's static table, and the next use of the literal reads it. **A wrong answer**, on Go; other targets and an `array { … }`
      literal not tried. The program is accepted because a table made where it stands is the call's own, which static data is not.
-     Chapter 28 gives such a host a `var` only. Open. (`repro/finding-341/literal-written.oro`.)
+     Chapter 28 gives such a host a `var` only. **Fixed** 2026-12-21 (on the compiler's branch, L166): a table made where it stands, given where
+     a call may write, is made for the call. (`repro/finding-341/literal-written.oro`.)
+342. **An `Option` given where its value is wanted is called a tuple of 2** (2026-12-21, TinyRetroPad's tutorial): `w = winuser.CreateWindowExA(…)`
+     and `winuser.SetWindowTextA(w, "hello")` give *in argument 1 of `windows/winuser`.SetWindowTextA: a tuple of 2 is a tuple, but
+     `windows/windef`.HWND is required here*. The refusal is right and its words are the representation's: the reader wrote an
+     `Option(HWND)` and forgot the `case`. Open. (`repro/finding-342/option-as-tuple.oro`.)
+343. **A refusal names a C string's variant of a function, `CreateFileA#nul1`** (2026-12-21, TinyRetroPad's tutorial, lesson 5): a table
+     with no 0 given to `fileapi.CreateFileA` is refused, rightly, as *`windows/fileapi`.`CreateFileA#nul1`'s `where` is false at a call:
+     … requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0, which does not hold*: the name is one no program wrote, and `p(i)` is `p[i]` to a reader.
+     The lesson quotes it as it is (`docs/code/no-zero.oro` in TinyRetroPad's repository). Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

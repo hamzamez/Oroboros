@@ -1596,7 +1596,9 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, map[string]string{
 		"go/crypto/sha3.New256Func": "New256 itself as a value, a constant of go/hash.Constructor(SHA3) (2A, ADR 0220 item 4): Go's sha3.New256 unapplied, which the survey does not generate",
 	}, nil, nil},
-	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, map[string]string{
+		"go/crypto/subtle.WithDataIndependentTiming": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/hmac.oro", []string{"go/crypto/hmac"}, nil, true, map[string]string{
 		"go/crypto/hmac.New": "its first parameter is a function, func() hash.Hash, a constant of go/hash.Factory (2A), which the survey does not generate",
 	}, nil, nil},
@@ -1718,6 +1720,7 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "container/ring.oro", []string{"go/container/ring", "go/container/ring/Ring"}, nil, true, map[string]string{
 		"go/container/ring/Ring.Value":    "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/container/ring/Ring.SetValue": "a field's write, r.Value = v; the survey generates no assignment",
+		"go/container/ring/Ring.Do":       "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
 	{"go", "targets/go", "encoding/pem.oro", []string{"go/encoding/pem", "go/encoding/pem/Block"}, nil, true, map[string]string{
 		"go/encoding/pem/Block.ref":   "the struct literal's address, &pem.Block{…}, which every function of the package takes; the survey's new answers the value",
@@ -1731,7 +1734,10 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "hash/maphash.oro", []string{"go/hash/maphash", "go/hash/maphash/Hash"}, nil, true, map[string]string{
 		"go/hash/maphash/Hash.new": "the zero Hash, new(maphash.Hash): the survey writes a literal only for a struct with exported fields",
 	}, nil, nil},
-	{"go", "targets/go", "regexp.oro", []string{"go/regexp/Regexp", "go/regexp"}, regexpMistakes, true, nil, nil, nil},
+	{"go", "targets/go", "regexp.oro", []string{"go/regexp/Regexp", "go/regexp"}, regexpMistakes, true, map[string]string{
+		"go/regexp/Regexp.ReplaceAllFunc":       "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/regexp/Regexp.ReplaceAllStringFunc": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+	}, nil, nil},
 	{"go", "targets/go", "html.oro", []string{"go/html"}, nil, false, nil, nil, nil},
 	{"go", "targets/go", "encoding/base32.oro", []string{"go/encoding/base32/Encoding", "go/encoding/base32", "go/encoding/base32/CorruptInputError"}, nil, true, map[string]string{
 		"go/encoding/base32.StdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1762,6 +1768,7 @@ var handDeclared = []handEntry{
 		"go/os/LinkError", "go/os/SyscallError", "go/os/FileMode", "go/os/Root"}, osMistakes, true, map[string]string{
 		"go/os.Args":              "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/os.Clearenv":          "a statement of no argument and no result, which the survey does not generate",
+		"go/os.Expand":            "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/os.O_APPEND":          "a platform's constant (syscall's value), which the survey does not generate",
 		"go/os.O_CREATE":          "a platform's constant (syscall's value), which the survey does not generate",
 		"go/os.O_EXCL":            "a platform's constant (syscall's value), which the survey does not generate",

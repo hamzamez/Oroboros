@@ -913,10 +913,23 @@ func renamed(err error, from, to string) error {
 	}
 	msg := err.Error()
 	if strings.HasPrefix(msg, from+": ") || strings.HasPrefix(msg, from+", line ") {
-		return &toldAs{to + msg[len(from):], err}
+		// EVERY OCCURRENCE: a message that names the function again inside it, the double word's theory's, kept the second
+		// (programnames-2026-12-21). PlantRenamedHeadOnly.
+		if PlantRenamedHeadOnly {
+			return &toldAs{to + msg[len(from):], err}
+		}
+		// and a name said twice in a row, the command's and the message's, once: `main: main: round(…)` said nothing more
+		return &toldAs{strings.ReplaceAll(strings.ReplaceAll(msg, from, to), to+": "+to+": ", to+": "), err}
 	}
 	return err
 }
+
+// Renamed is a refusal of the function from said as the program's to, wherever it is said: what a command does with the IR after
+// Run (cmd/build's printers, which verify it) names the IR's function, `oro-main`, as Run's own refusals no longer do.
+func Renamed(err error, from, to string) error { return renamed(err, from, to) }
+
+// PlantRenamedHeadOnly renames a message's head alone, as before (TestARenamedRefusalSaysTheProgramsNameThroughout).
+var PlantRenamedHeadOnly bool
 
 // PlantEntryArrowATable makes an entry point's function parameter a table's unknown, as before (TestAnEntryPointsArrowIsRefusedSayingSo).
 var PlantEntryArrowATable bool

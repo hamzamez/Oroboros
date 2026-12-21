@@ -421,7 +421,7 @@ count as high as the line is long, and `price` has no arm for 3.
 
 <!-- gen go docs/book/code/whole/no-sum.oro -->
 ```
-oro: main: main: round(D(2, 0..10000000000), …)'s value inside its set: not proven (the numerator is [0, 5406720000000000], its set's ends 0..1000000000000) (ADR 0086, numbers.md §3)
+oro: main: round(D(2, 0..10000000000), …)'s value inside its set: not proven (the numerator is [0, 5406720000000000], its set's ends 0..1000000000000) (ADR 0086, numbers.md §3)
 ```
 
 Chapter 9: a rounding must land in its set. The message shows the compiler's arithmetic.

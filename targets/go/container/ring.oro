@@ -15,6 +15,8 @@ module go/container/ring {
         pub fn Len(self ∈ Ring) (0..2^63-1) { host expr "${self}.Len()" import "container/ring" }
         pub fn Move(self ∈ Ring, n ∈ Word) (Ring) { host expr "${self}.Move(${n})" import "container/ring" }
         pub fn Next(self ∈ Ring) (Ring) { host expr "${self}.Next()" import "container/ring" }
+        // "Do calls function f on each element of the ring, in forward order"
+        pub fn Do(self ∈ Ring, f ∈ fn(x ∈ go.Value) () ordered) (Ring) { host stmt "${self}.Do(${f})" import "container/ring" }
         pub fn Prev(self ∈ Ring) (Ring) { host expr "${self}.Prev()" import "container/ring" }
         pub fn Link(self ∈ Ring, s ∈ Ring) (Ring) { host expr "${self}.Link(${s})" import "container/ring" }
         pub fn Unlink(self ∈ Ring, n ∈ Word) (Ring) { host expr "${self}.Unlink(${n})" import "container/ring" }

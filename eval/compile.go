@@ -101,7 +101,9 @@ func programNames(prefix string, r *core.Resolved) func(string) string {
 			return t
 		}
 		for _, o := range olds {
-			t = strings.ReplaceAll(t, o, o[len(prefix)+1:])
+			l := o[len(prefix)+1:]
+			// and said twice in a row, once: `third: third:` said nothing more
+			t = strings.ReplaceAll(strings.ReplaceAll(t, o, l), l+": "+l+": ", l+": ")
 		}
 		return t
 	}

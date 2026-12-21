@@ -1,0 +1,82 @@
+// tarc DIR: the regular files under DIR as a tar archive on standard output, each named by its path from DIR with `/` between, in
+// the walk's lexical order. Status 0, 1 where a file could not be read or written, after the rest, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. An archive is a word of members, each a header (name, mode, size) and that many bytes, then two empty blocks; writing it
+// is the fold of the walk's files into the Writer, the inverse of unzip's reading (examples/os). Go's filepath.WalkDir visits in
+// lexical order and calls its λ in that order, so the λ writes each member as it is visited: the archive is the walk's image, no
+// table of the files kept.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/io/fs/DirEntry as de
+use go/io/fs/FileInfo as fi
+use go/io/fs/FileMode as fm
+use go/path/filepath
+use go/archive/tar
+use go/archive/tar/Writer as Tw
+use go/bufio
+use go/bufio/Writer as Out
+use go/fmt
+use result
+
+fn say(what) { ignore(fmt.Fprintln(gos.Stderr(), "tarc:", what)) }
+
+// the file at p, of size n, written into the archive under name; whether it failed
+fn member(tw, p, name, n) {
+    case gos.Open(p) {
+        result.'err(e) -> { say(e); 1 }
+        result.'ok(f) -> {
+            r = case Tw.WriteHeader(tw, tar.HeaderOf(name, 420, n)) {
+                result.'err(e) -> { say(e); 1 }
+                result.'ok(u) -> {
+                    (c, w) = io.Copy(tw, f)
+                    ignore(c)
+                    case w { result.'err(e) -> { say(e); 1 }; result.'ok(v) -> 0 }
+                }
+            }
+            ignore(File.Close(f))
+            r
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        say("usage: tarc DIR")
+        gos.Exit(2)
+    } else {
+        out = bufio.NewWriter(gos.Stdout())
+        tw = tar.NewWriter(out)
+        var bad := 0
+        r = filepath.WalkDir(av[1], fn(p, d, err) {
+            case err {
+                'some(e) -> { say(e); bad := 1; 'none }
+                'none -> case d {
+                    'none -> 'none
+                    'some(x) -> {
+                        if de.IsDir(x) { 'none } else {
+                            case de.Info(x) {
+                                result.'err(e) -> { say(e); bad := 1; 'none }
+                                result.'ok(info) -> {
+                                    if fm.IsRegular(fi.Mode(info)) && fi.Size(info) >= 0 {
+                                        case filepath.Rel(av[1], p) {
+                                            result.'err(e) -> { say(e); bad := 1 }
+                                            result.'ok(name) -> { if member(tw, p, filepath.ToSlash(name), fi.Size(info)) == 1 { bad := 1 } else { () } }
+                                        }
+                                    } else { () }
+                                    'none
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        })
+        case r { result.'ok(u) -> (); result.'err(e) -> { say(e); bad := 1 } }
+        case Tw.Close(tw) { result.'err(e) -> { say(e); bad := 1 }; result.'ok(u) -> () }
+        case Out.Flush(out) { result.'err(e) -> { say(e); bad := 1 }; result.'ok(u) -> () }
+        gos.Exit(bad)
+    }
+}

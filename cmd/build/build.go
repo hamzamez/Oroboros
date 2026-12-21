@@ -184,7 +184,7 @@ func run(targetDir, src, target, out, path string, keep, checked bool, bigRepr s
 		return fmt.Errorf("no code generator for backend %q", backend)
 	}
 	if err != nil {
-		return err
+		return eval.Renamed(err, fA.Name, "main") // the printers verify the IR, and name its function
 	}
 	// THE IR (ADR 0032, ADR 0038), the IR_P the printer read, as `gen -ir`
 	// writes it. The differential runner reads it: its cases' entry points are

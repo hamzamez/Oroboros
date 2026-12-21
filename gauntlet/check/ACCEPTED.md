@@ -12134,3 +12134,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - compiler output changed — `lib/num/u128.oro java`
 - compiler output changed — `lib/num/u128.oro windows`
 - compiler output changed — `lib/win/print.oro windows`
+
+## 2026-12-21 — on 407534e5, with uncommitted changes
+
+**Reason:** gz and tarc, eight new sources
+
+1248 runs: 873 emitted, 375 refused; 6922 of 6924 integer operations bounded, 1573 of 1605 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- new source — `examples/io/gz.oro browser`
+- new source — `examples/io/gz.oro go`
+- new source — `examples/io/gz.oro java`
+- new source — `examples/io/gz.oro windows`
+- new source — `examples/os/tarc.oro browser`
+- new source — `examples/os/tarc.oro go`
+- new source — `examples/os/tarc.oro java`
+- new source — `examples/os/tarc.oro windows`

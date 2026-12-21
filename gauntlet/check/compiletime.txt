@@ -181,6 +181,10 @@ examples/io/freq.oro go 26546
 examples/io/freq.oro browser 125
 examples/io/freq.oro java 27906
 examples/io/freq.oro windows 33968
+examples/io/gz.oro go 375
+examples/io/gz.oro browser 125
+examples/io/gz.oro java 78
+examples/io/gz.oro windows 203
 examples/io/jsonfmt.oro go 1046
 examples/io/jsonfmt.oro browser 46
 examples/io/jsonfmt.oro java 1093
@@ -497,6 +501,10 @@ examples/os/ls.oro go 250
 examples/os/ls.oro browser 46
 examples/os/ls.oro java 93
 examples/os/ls.oro windows 109
+examples/os/tarc.oro go 359
+examples/os/tarc.oro browser 93
+examples/os/tarc.oro java 125
+examples/os/tarc.oro windows 171
 examples/os/tree.oro go 265
 examples/os/tree.oro browser 125
 examples/os/tree.oro java 46

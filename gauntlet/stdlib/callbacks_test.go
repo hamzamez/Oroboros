@@ -99,6 +99,17 @@ func declaredName(n string) string {
 	return n
 }
 
+// markerKey is a declared name as the markers file writes it, Go's: a method's module is its type's, `go/container/ring/Ring`,
+// whose last segment begins with a capital, and Go names it `container/ring.Ring.Do`. Keyed by the module's path, a method's
+// row was never found, and Ring.Do's `ordered` was refused with its sentence in the file (programnames-2026-12-21).
+func markerKey(n string) string {
+	host := strings.TrimPrefix(declaredName(n), "go/")
+	if i := strings.LastIndex(host, "/"); i >= 0 && i+1 < len(host) && host[i+1] >= 'A' && host[i+1] <= 'Z' {
+		return host[:i] + "." + host[i+1:]
+	}
+	return host
+}
+
 // checkOrdered is the check, both ways, with doc as the host's documentation.
 func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (string, error)) []string {
 	var errs []string
@@ -120,7 +131,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 			if !ok {
 				continue
 			}
-			host := strings.TrimPrefix(declaredName(n), "go/")
+			host := markerKey(n)
 			declared[host] = true
 			c := tg.Callbacks[q]
 			if !c.Ordered {
@@ -152,7 +163,7 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 		if r.order == "S" && declared[host] {
 			ordered := false
 			for _, n := range names {
-				if strings.TrimPrefix(declaredName(n), "go/") != host {
+				if markerKey(n) != host {
 					continue
 				}
 				for _, a := range tg.Prims.At(n).Args {

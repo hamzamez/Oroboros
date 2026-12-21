@@ -67,7 +67,7 @@ type CallbackSig struct {
 // CallsAtMostOne reports whether the claim's count is at most one, which makes
 // its order trivial: one activation has one order (ADR 0143 item 3).
 func (c CallbackSig) CallsAtMostOne() bool {
-	lo, hi, ok := core.IntRangeBig(c.Calls)
+	lo, hi, ok := core.RangeEnds(c.Calls)
 	return ok && lo != nil && hi != nil && hi.Cmp(big.NewInt(1)) <= 0
 }
 

@@ -392,6 +392,10 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
   bound, lists the theory's shifts and not the program's operation, a comparison of a value held as its residue mod 2¹²⁸ (its name
   the program's since [programnames](../../gauntlet/results/programnames-2026-12-21.md)); encoding/xml's Unmarshal by a Go type.
 
+- surveywalls ([surveywalls](../../gauntlet/results/surveywalls-2026-12-21.md)): a λ answering a host's `bytestring` with a literal; `calls 1`
+  bounding a cell its λ writes; a table given to `go.text` failing W5 where it should be refused (finding 337's kind); `flag.oro` in the
+  hand declarations' check.
+
 ## 9. Waiting for a program
 
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.

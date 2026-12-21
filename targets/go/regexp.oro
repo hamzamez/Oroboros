@@ -61,6 +61,14 @@ module go/regexp {
     }
 
     module Regexp {
+        // each match replaced by what repl makes of it, during the call, in an order go doc does not state (U); a []byte match is a
+        // part of src, read and not kept
+        pub fn ReplaceAllStringFunc(self ∈ Regexp, src ∈ bytestring, repl ∈ fn(m ∈ bytestring) (r ∈ bytestring)) (bytestring) pure {
+            host expr "${self}.ReplaceAllStringFunc(${src}, ${repl})" import "regexp"
+        }
+        pub fn ReplaceAllFunc(self ∈ Regexp, src ∈ Array(0..255), repl ∈ fn(m ∈ Array(0..255)) (r ∈ Array(0..255))) (Array(0..255)) pure {
+            host expr "${self}.ReplaceAllFunc(${src}, ${repl})" import "regexp"
+        }
         use result
         pub fn String(self ∈ Regexp) (bytestring) pure { host expr "${self}.String()" import "regexp" }
         pub fn NumSubexp(self ∈ Regexp) (0..2^63-1) pure { host expr "${self}.NumSubexp()" import "regexp" }

@@ -6440,10 +6440,15 @@ func declareClaim(frag *Target, cf core.ClaimForm, mod, path string) error {
 			c.Ordered = true
 		case formWord(m) == "calls" && len(m.Kids) == 2:
 			c.Calls = core.TypeName(m.Kids[1])
+			if k := m.Kids[1]; k.Kind == core.KInt && !PlantCallsLiteralUnread { // `calls 1`, a literal, which names no set
+				c.Calls = strconv.FormatInt(k.Int, 10)
+			}
 			if n, err := strconv.ParseInt(c.Calls, 10, 64); err == nil {
 				c.Calls = fmt.Sprintf("int %d %d", n, n) // a count is a set: 1 is {1}
 			}
-			if lo, _, ok := core.IntRangeBig(c.Calls); !ok || lo == nil || lo.Sign() < 0 {
+			// the count's set may have no top, `calls 0..`, as the refusal says: read by its ends, of which the high may be none,
+			// where a finite range's reading refused it (rand.Shuffle's, programnames-2026-12-21)
+			if lo, _, ok := core.RangeEnds(c.Calls); !ok || lo == nil || lo.Sign() < 0 {
 				return fmt.Errorf("%s: %s's count is a set of naturals, `calls 1`, `0..1` or `0..` (ADR 0143), not %s", path, q, c.Calls)
 			}
 		}
@@ -6492,3 +6497,6 @@ func (tg *Target) defineIn(fm core.Form, modPath, file string) error {
 	tg.Defs[modPath] = append(tg.Defs[modPath], fm)
 	return nil
 }
+
+// PlantCallsLiteralUnread reads `calls 1` as no set, as before (TestTheLoadersChecksOfMeaningAreMet).
+var PlantCallsLiteralUnread bool

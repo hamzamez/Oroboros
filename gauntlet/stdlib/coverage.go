@@ -43,22 +43,42 @@ var pkgs = []string{"bufio", "bytes", "flag", "crypto/aes", "crypto/cipher", "in
 
 // The causes, each with what stops it. The letter orders the report.
 var causeText = map[string]string{
-	"A": "a callback: a function value handed to the host (tiers 1 and 2, specified, not built)",
+	"A": "a function the host keeps beyond the call, calls on another goroutine, or holds uncalled (E, C, K of callbacks-go-markers.txt; not built)",
 	"B": "implementing a host interface: the host calls the program's methods (tier 3 by design)",
 	"C": "a borrow that a later call ends (the slice aliases the host's buffer)",
 	"D": "reflection over Go values: interface{} encoded by struct layout (records not built)",
 	"E": "complex numbers (no complex type)",
 	"F": "raw handles, uintptr (platform-specific)",
 	"G": "variadic over one type: CLOSABLE as Go's spread, f(xs...) over a table",
-	"H": "variadic over any: CLOSABLE as a table of Go's boxes, go.Value, spread",
+	"H": "variadic over any: built (ADR 0046, Array(go.Value) variadic); CLOSABLE: the declarations' check of one reads a module of restrictions alone",
 	"I": "out-parameters: CLOSABLE as templates that own the pointer",
 	"J": "scratch the host may overwrite (a write-borrow)",
 	"K": "a type from a package with no file (time, io/fs, unicode, syscall)",
-	"L": "work: declarable today, not written",
+	"L": "work: declarable today, not written (a callback during the call among them, L of callbacks-go-markers.txt)",
+	"M": "a callback whose writes are its point, called in an order go doc does not state: its λ may write nothing of the caller's",
+	"N": "a callback under a type parameter (a hash's constructor, func() H)",
+	"O": "a λ reading a table the host permutes during the call (sort.Slice's less over its interface{} slice)",
 }
 
 // The names whose cause their signature does not show, read one at a time.
 var causes = map[string]string{}
+
+// markerEscape is each callback-taking function's escape, read off go doc in callbacks-go-markers.txt: L during the call, E kept
+// beyond it, C another goroutine, K used uncalled.
+var markerEscape = func() map[string]string {
+	out := map[string]string{}
+	b, err := os.ReadFile(filepath.Join("gauntlet", "stdlib", "callbacks-go-markers.txt"))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "coverage:", err)
+		os.Exit(2)
+	}
+	for _, l := range strings.Split(string(b), "\n") {
+		if f := strings.Split(l, "\t"); len(f) >= 2 && !strings.HasPrefix(l, "#") {
+			out[f[0]] = f[1]
+		}
+	}
+	return out
+}()
 
 func put(c, names string) {
 	for _, n := range strings.Fields(names) {
@@ -85,6 +105,10 @@ func init() {
 	put("H", `fmt:Append fmt:Appendf fmt:Appendln`)
 	put("I", `fmt:Fscan fmt:Fscanf fmt:Fscanln fmt:Scan fmt:Scanf fmt:Scanln fmt:Sscan fmt:Sscanf fmt:Sscanln`)
 	put("J", `bufio:Scanner.Buffer io:CopyBuffer`)
+	put("M", `math/rand/v2:Shuffle math/rand/v2:Rand.Shuffle math/rand:Shuffle math/rand:Rand.Shuffle`)
+	put("N", `crypto/hkdf:Expand crypto/hkdf:Extract crypto/hkdf:Key crypto/pbkdf2:Key`)
+	put("O", `sort:Slice sort:SliceIsSorted sort:SliceStable`)
+	put("F", `os:Process.WithHandle`)
 	put("K", `strings:ToLowerSpecial strings:ToUpperSpecial strings:ToTitleSpecial os:DirEntry os:ModeIrregular`)
 }
 
@@ -183,6 +207,11 @@ func causeOf(n name) string {
 	case n.kind == "var" || n.kind == "const" || n.kind == "type":
 		return "L"
 	case strings.Contains(n.text, "func("):
+		// WHEN THE HOST CALLS IT decides (callbacks-tier1-research §2.1): during the call, a λ is built (ADR 0143), and the name is
+		// work; kept beyond it, on another goroutine or uncalled, it is the wall. Every A had read as not built (programnames-2026-12-21).
+		if markerEscape[n.pkg+"."+n.key] == "L" {
+			return "L"
+		}
 		return "A"
 	case strings.Contains(n.text, "..."):
 		return "H"

@@ -22,8 +22,8 @@
 // is pure; a Rand's methods change its source's state, so none is pure either.
 //
 // WHAT IS NOT DECLARED: N (generic over integer types: type parameters);
-// Shuffle (a swap callback that writes the program's table, ordered and lent,
-// not tried); NewZipf (F64 parameters with a domain, s > 1
+// Shuffle (a swap callback that writes the program's table, which go doc does not say is called in an order (callbacks-go-markers.txt, U), so
+// a λ may write nothing there); NewZipf (F64 parameters with a domain, s > 1
 // and v >= 1); the Binary marshalling of a source's state.
 module go/math/rand/v2 {
     use result

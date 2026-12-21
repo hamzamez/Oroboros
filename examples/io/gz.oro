@@ -1,0 +1,58 @@
+// gz [-d]: standard input compressed to standard output, by Go's compress/gzip, or with -d expanded. Status 0, 1 where the input is no
+// gzip stream or a write fails, after what came before, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. gzip is an injective code C : B* → B* with a left inverse D, D ∘ C = id (RFC 1952; targets/go/compress/gzip.oro); off
+// C's image D fails, and its trailer's CRC-32 of the bytes says a corrupted one. Each direction is one fold of the input into the output,
+// io.Copy, through the host's Writer or Reader; nothing is complete until the Writer is closed, which writes the trailer.
+use go
+use go/os as gos
+use go/io
+use go/compress/gzip
+use go/compress/gzip/Writer as Gzw
+use go/compress/gzip/Reader as Gzr
+use go/bufio
+use go/bufio/Writer as Out
+use go/fmt
+use result
+
+fn fail(e) { ignore(fmt.Fprintln(gos.Stderr(), "gz:", e)); 1 }
+
+// the input compressed onto out, its trailer written
+fn compress(out) {
+    z = gzip.NewWriter(out)
+    (n, r) = io.Copy(z, gos.Stdin())
+    ignore(n)
+    case r {
+        result.'err(e) -> { ignore(Gzw.Close(z)); fail(e) }
+        result.'ok(u) -> case Gzw.Close(z) { result.'err(e) -> fail(e); result.'ok(v) -> 0 }
+    }
+}
+
+// the input expanded onto out
+fn expand(out) {
+    case gzip.NewReader(gos.Stdin()) {
+        result.'err(e) -> fail(e)
+        result.'ok(z) -> {
+            (n, r) = io.Copy(out, z)
+            ignore(n)
+            ignore(Gzr.Close(z))
+            case r { result.'err(e) -> fail(e); result.'ok(u) -> 0 }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    d = len(av) == 2 && go.`==`(av[1], "-d")
+    if len(av) > 2 || len(av) == 2 && !d {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: gz [-d]"))
+        gos.Exit(2)
+    } else {
+        out = bufio.NewWriter(gos.Stdout())
+        status = if d { expand(out) } else { compress(out) }
+        case Out.Flush(out) {
+            result.'err(e) -> gos.Exit(fail(e))
+            result.'ok(u) -> gos.Exit(status)
+        }
+    }
+}

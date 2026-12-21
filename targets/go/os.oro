@@ -269,6 +269,11 @@ module go/os {
     pub fn Clearenv() (Any) { host stmt "os.Clearenv()" import "os" }
     // $var and ${var} replaced by the environment's values, "" when unset.
     pub fn ExpandEnv(s ∈ bytestring) (bytestring) { host expr "os.ExpandEnv(${s})" import "os" }
+    // "Expand replaces ${var} or $var in the string based on the mapping function": during the call, in an order go doc does not
+    // state, so its λ writes nothing of the caller's (callbacks-go-markers.txt, U)
+    pub fn Expand(s ∈ bytestring, mapping ∈ fn(k ∈ bytestring) (v ∈ bytestring)) (bytestring) pure {
+        host expr "os.Expand(${s}, ${mapping})" import "os"
+    }
 
     // ------------------------------------------------------------- the process
     // Args is a package variable too.

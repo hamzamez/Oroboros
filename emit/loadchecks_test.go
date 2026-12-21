@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"github.com/hamzamez/Oroboros/planted"
 	"os"
 	"path/filepath"
 	"strings"
@@ -51,6 +52,27 @@ func TestTheLoadersChecksOfMeaningAreMet(t *testing.T) {
 	} {
 		if _, err := loadOne(t, c.body); err == nil || !strings.Contains(err.Error(), c.says) {
 			t.Errorf("%s: want it refused saying %q, got %v", c.name, c.says, err)
+		}
+	}
+	// and the counts the refusal offers are accepted: `1`, a literal, which had read as no set, and `0..`, which has no top
+	// and had been read as a finite range (programnames-2026-12-21)
+	offered := func() (refused []string) {
+		for _, calls := range []string{"1", "0..1", "0.."} {
+			if _, err := loadOne(t, mod("fn f(g ∈ fn(x ∈ Int) (Int) calls "+calls+") (Int) { host expr \"f(${g})\" }")); err != nil {
+				refused = append(refused, calls)
+			}
+		}
+		return
+	}
+	if r := offered(); len(r) > 0 {
+		t.Errorf("the counts the refusal offers, refused: %v", r)
+	}
+	if planted.Due(t) {
+		PlantCallsLiteralUnread = true
+		r := offered()
+		PlantCallsLiteralUnread = false
+		if len(r) != 1 || r[0] != "1" {
+			t.Errorf("with a literal count unread, refused %v; want calls 1 alone", r)
 		}
 	}
 	// an empty target directory

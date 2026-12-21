@@ -202,8 +202,11 @@ loop says so, so a program that reads them tests neither ([parsepromise](gauntle
 A refusal and a note name a function as the program does: `main`, where they said `gen-main`
 ([programnames](gauntlet/results/programnames-2026-12-21.md)).
 
-1. The survey of Go's packages read against what is built: two of its walls are.
-2. Two more programs on Go's packages: a file compressed and expanded by `compress/gzip`, and an archive written by `archive/tar`.
+The survey of Go's packages said 27 names stood behind a wall of callbacks not built; read one at a time, 19 did not, and
+seven of them are declared, which found four faults of the compiler and its checks ([surveywalls](gauntlet/results/surveywalls-2026-12-21.md)).
+
+Two more programs on Go's packages, each level with Go by hand: `gz`, a stream compressed and expanded by `compress/gzip`, and `tarc`, a
+tree written as an archive by `archive/tar` ([gztar](gauntlet/results/gztar-2026-12-21.md)).
 
 ## Try it
 

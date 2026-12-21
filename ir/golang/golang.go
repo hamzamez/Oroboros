@@ -117,7 +117,8 @@ var PlantTypePackageUnimported bool
 type printer struct {
 	tyImps map[string]string // a package's name in the text to its path, of each type spelled
 	// lentRet: printing a lent λ's exits, which drop the buffer's version
-	lentRet int // how many lent buffers a λ's exits hand back first
+	lentRet int  // how many lent buffers a λ's exits hand back first
+	unitRet bool // a λ's result is (), which Go's func has none of: its exits return nothing
 	tg      *emit.Target
 	f       *ir.Func
 	pl      *plan.Plan // the host-independent decisions (ir/plan)
@@ -503,6 +504,10 @@ func (p *printer) region(r *ir.Region, lp *loopCtx, top bool) {
 	case ir.TYield:
 		if top {
 			args := r.Args
+			if p.unitRet {
+				p.line("return")
+				return
+			}
 			// A LENT λ'S EXIT hands the buffer's version back first, the
 			// caller's slice written in place (plan.LentFn): it returns the rest
 			if p.lentRet > 0 && len(args) >= p.lentRet {
@@ -1498,7 +1503,11 @@ func (p *printer) fnLit(s *ir.Stmt) {
 		}
 	}
 	rt, narrow := host(d.Result)
-	if lent > 0 && d.Result == core.UnitType {
+	// A λ THAT ANSWERS NOTHING, () its result, is a Go func with no result, whose exits return nothing: lent or not. Only a lent
+	// one's had been, and flag.VisitAll's λ printed `func(…) /*prod()?*/ { …; return 0 }` (programnames-2026-12-21).
+	// PlantUnitCallbackValued.
+	unit := d.Result == core.UnitType && (lent > 0 || !PlantUnitCallbackValued)
+	if unit {
 		rt = "" // a callback whose host ignores its value
 	}
 	p.line("%s := func(%s) %s {", p.name(s.Res[0]), strings.Join(params, ", "), rt)
@@ -1506,13 +1515,13 @@ func (p *printer) fnLit(s *ir.Stmt) {
 	for _, c := range convs {
 		p.line("%s", c)
 	}
-	saved, savedTo, savedLent := p.retConv, p.yieldTo, p.lentRet
-	p.retConv, p.yieldTo, p.lentRet = "", nil, lent
+	saved, savedTo, savedLent, savedUnit := p.retConv, p.yieldTo, p.lentRet, p.unitRet
+	p.retConv, p.yieldTo, p.lentRet, p.unitRet = "", nil, lent, unit && lent == 0
 	if narrow {
 		p.retConv = rt
 	}
 	p.region(body, nil, true)
-	p.retConv, p.yieldTo, p.lentRet = saved, savedTo, savedLent
+	p.retConv, p.yieldTo, p.lentRet, p.unitRet = saved, savedTo, savedLent, savedUnit
 	p.ind--
 	p.line("}")
 }
@@ -1528,6 +1537,10 @@ func discard(expr string, n int) string {
 	}
 	return strings.TrimSuffix(strings.Repeat("_, ", max(n, 1)), ", ") + " = " + expr
 }
+
+// PlantUnitCallbackValued prints a λ that answers () and is lent nothing with the unit's type and value, as before
+// (TestGosCallbacksThatAnswerNothing).
+var PlantUnitCallbackValued bool
 
 // PlantDiscardBare prints an unused value alone whatever it is (TestAnUnusedHostValueIsAStatement).
 var PlantDiscardBare bool

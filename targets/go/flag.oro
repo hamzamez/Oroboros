@@ -31,6 +31,7 @@ module go/flag {
     pub set BoolPtr = host "*bool"
     pub set IntPtr = host "*int"
     pub set StringPtr = host "*string"
+    pub set Flag = host "*flag.Flag"
 
     pub fn Bool(name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (BoolPtr) { host expr "flag.Bool(${name}, ${value}, ${usage})" import "flag" }
     pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
@@ -52,4 +53,15 @@ module go/flag {
 
     // the usage message on standard error, the command line's own
     pub fn PrintDefaults() () { host stmt "flag.PrintDefaults()" import "flag" }
+
+    // "Visit visits the command-line flags in lexicographical order, calling fn for each. It visits only those flags that
+    // have been set"; VisitAll every one
+    pub fn Visit(f ∈ fn(x ∈ Flag) () ordered) (Any) { host stmt "flag.Visit(${f})" import "flag" }
+    pub fn VisitAll(f ∈ fn(x ∈ Flag) () ordered) (Any) { host stmt "flag.VisitAll(${f})" import "flag" }
+
+    module Flag {
+        pub fn Name(self ∈ Flag) (bytestring) pure { host expr "${self}.Name" import "flag" }
+        pub fn Usage(self ∈ Flag) (bytestring) pure { host expr "${self}.Usage" import "flag" }
+        pub fn DefValue(self ∈ Flag) (bytestring) pure { host expr "${self}.DefValue" import "flag" }
+    }
 }

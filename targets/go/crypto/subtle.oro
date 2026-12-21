@@ -16,6 +16,8 @@
 //   It panics when dst is shorter than n: the `where` |x| <= |dst| is a sound
 //   narrowing of n <= |dst|.
 module go/crypto/subtle {
+    // f once, during the call, with the processor's data-independent timing on where it has one: one call, one order
+    pub fn WithDataIndependentTiming(f ∈ fn() () calls 1) (Any) { host stmt "subtle.WithDataIndependentTiming(${f})" import "crypto/subtle" }
     pub fn ConstantTimeCompare(x ∈ Array(0..255), y ∈ Array(0..255)) (0..1) pure {
         host expr "subtle.ConstantTimeCompare(${x}, ${y})" import "crypto/subtle"
     }

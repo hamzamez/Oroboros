@@ -326,7 +326,18 @@ func (tr *relTr) lin(v V, top bool) presburger.Lin {
 			return l
 		}
 		switch d.Name {
-		case "u64-of", "int-of-u64", "big-of", "big-word", "big-unsigned":
+		case "u64-of", "int-of-u64":
+			// THE IDENTITY ONLY WHERE BOTH ROWS HOLD THE INTEGER, 0..2⁶³−1: the demand's rewrite (ADR 0257) writes u64-of over a
+			// residue, a value of U read signed, which is negative past 2⁶³ and is then x + 2⁶⁴; read through, it was the residue's
+			// term, an atom whose fact is S, and the value past 2⁶³ was "proven" in S (a wrong answer, wrong-answers.md, 2026-12-21).
+			// Elsewhere the conversion is no linear function, and its value an atom. PlantResidueReadThrough.
+			if len(d.Args) == 1 {
+				if a.fs[d.Args[0]].v.within(ep{}, ei(a.tg.Word.Hi)) || PlantResidueReadThrough {
+					return tr.lin(d.Args[0], false)
+				}
+				return tr.atom(v)
+			}
+		case "big-of", "big-word", "big-unsigned":
 			if len(d.Args) == 1 {
 				return tr.lin(d.Args[0], false)
 			}
@@ -577,3 +588,6 @@ func boundF(l presburger.Lin, b iv) []*presburger.Formula {
 	}
 	return out
 }
+
+// PlantResidueReadThrough reads u64-of and int-of-u64 as the identity whatever their argument, as before (TestAResidueIsNoValueToRelate).
+var PlantResidueReadThrough bool

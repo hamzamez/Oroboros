@@ -172,3 +172,25 @@ func TestARemainderByAWordOfTheRun(t *testing.T) {
 		}
 	}
 }
+
+// A RESIDUE IS NO VALUE TO RELATE (wrong-answers.md, 2026-12-21): the terms of seed 263022816689, where x − y + b, x and y one value
+// 1000 + a past the signed word, answered 2⁶⁴ + b on Go and windows. The demand held a part of y as a residue and wrote it back by
+// u64-of, which the relational analysis read as the identity: the residue's term, whose fact is the signed word, "proved" y inside
+// it, y was taken into the big integer by the signed word's conversion, and x − y was 2⁶⁴. u64-of is the identity only on 0..2⁶³−1.
+// With the conversion read through whatever its argument, as before, the wrong answer comes back.
+func TestAResidueIsNoValueToRelate(t *testing.T) {
+	const seed = 263022816689
+	for _, target := range []string{"go", "windows"} {
+		for _, w := range ringWrong(t, target, seed, 25) {
+			t.Error(w)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantResidueReadThrough = true
+	defer func() { ir.PlantResidueReadThrough = false }()
+	if w := ringWrong(t, "go", seed, 25); len(w) == 0 {
+		t.Error("with a residue read through, the terms answer right: the test cannot see the wrong answer")
+	}
+}

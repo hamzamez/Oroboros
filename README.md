@@ -79,6 +79,9 @@ that stops saying what the compiler gives fails it.
 | 26 | [A ledger](docs/book/26-whole.md) | one real program read line by line |
 | 27 | [Counting words](docs/book/27-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 
+A larger program, a text editor for Windows, has a repository and a tutorial of its own:
+[Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/).
+
 ## In an editor
 
 The **[Oroboros extension for Visual Studio Code](https://marketplace.visualstudio.com/items?itemName=hamzamez.oroboros)**
@@ -326,4 +329,4 @@ The serpent eating its own tail: the intended end is a compiler written in its o
 The repository is under the [MIT license](LICENSE). What the compiler writes for your program is yours: code of
 this repository that it places in a program's output may be used and distributed without the license's notice, by
 [LICENSE-OUTPUT.md](LICENSE-OUTPUT.md). TinyRetroPad's translation, a text editor for Windows under the Apache License 2.0,
-has a repository of its own.
+has [a repository of its own](https://github.com/hamzamez/tinyretropad).

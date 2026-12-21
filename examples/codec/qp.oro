@@ -1,0 +1,49 @@
+// qp: STANDARD INPUT AS QUOTED-PRINTABLE, AND BACK (RFC 2045 §6.7).
+//
+//   qp < FILE          the bytes as quoted-printable text, a line end written CRLF (text mode)
+//   qp -b < FILE       binary mode: every byte as it is or escaped, a line end too
+//   qp -d < TEXT       the text as bytes
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's mime/quotedprintable (targets/go). The encoding E : B* → A* writes a byte as itself where it is
+// printable ASCII other than `=`, HT or a space, and as `=XX` otherwise, so `=` is the escape and E is injective; a line of A is cut at
+// 76 by a soft break, `=` and CRLF, which the decoding drops. The decoding D is total, as RFC 2045's robust decoder: an escape that is no
+// escape stands for itself. In binary mode D ∘ E = id. In text mode a line end is written CRLF, so D ∘ E is the normalization n, each
+// line end to CRLF, a retraction: n ∘ n = n, and E ∘ D ∘ E = E; except that Go's Writer drops an LF after a CR and an escaped byte,
+// "\r=\n" written "\r\n=3D", a defect of go1.27.4 (qp-2026-12-21). E streams, a line held until its end or its 76th character,
+// and D reads a line at a time: each direction is one io.Copy, in constant space whatever the length.
+use go
+use go/os as gos
+use go/io
+use go/mime/quotedprintable as qp
+use go/mime/quotedprintable/Writer
+use go/fmt
+use result
+
+// 0 where there is no failure; a failure is said, and is 1
+fn said(r) {
+    case r {
+        result.'ok(u) -> 0
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "qp:", e)); 1 }
+    }
+}
+
+fn encode(binary ∈ Bool) {
+    w = Writer.SetBinary(qp.NewWriter(gos.Stdout()), binary)
+    (n, r) = io.Copy(w, gos.Stdin())
+    if said(r) + said(Writer.Close(w)) > 0 { 1 } else { 0 }
+}
+
+fn decode() {
+    (n, r) = io.Copy(gos.Stdout(), qp.NewReader(gos.Stdin()))
+    said(r)
+}
+
+// whether the arguments name the flag
+fn has(av ∈ Array(go.bytestring), flag ∈ go.bytestring) (Bool) {
+    loop i = 1 { i >= len(av) -> false; go.`==`(av[i], flag) -> true; else -> again(i + 1) }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if has(av, "-d") { decode() } else { encode(has(av, "-b")) })
+}

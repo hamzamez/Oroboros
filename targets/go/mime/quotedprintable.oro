@@ -5,8 +5,10 @@
 // digits, so `=` is the escape and E is injective. A line of E's text is at most 76 characters: a longer one is cut by a SOFT
 // break `=\r\n`, which Decode drops. So:
 //   - in BINARY mode (the Writer's Binary true) Decode ∘ E = id on every byte string;
-//   - in TEXT mode a line end, LF or CRLF, is written CRLF, so Decode ∘ E is the normalization n (LF ↦ CRLF), a retraction onto
-//     CRLF text: n ∘ n = n, and E ∘ Decode ∘ E = E.
+//   - in TEXT mode a line end, CRLF, LF or a CR alone, is written CRLF, so Decode ∘ E is the normalization n (each to CRLF), a
+//     retraction onto CRLF text: n ∘ n = n, and E ∘ Decode ∘ E = E. EXCEPT where Go's Writer loses a line end (go1.27.4, writer.go):
+//     a CR sets its `cr` and only a byte written as itself clears it, so after a CR and one or more escaped bytes an LF is taken for
+//     the CR's and dropped, "\r=\n" written "\r\n=3D" (qp-2026-12-21, cmd/build/qp_test.go pins it).
 // DECODE IS TOTAL, as RFC 2045 §6.7's note on a robust decoder asks: a lower-case escape is read, an invalid one (`=ZZ`, a lone
 // `=` at the end) stands for itself, and a soft break may carry trailing whitespace. So Decode is a map A* → B* defined
 // everywhere, E's left inverse in binary mode, and the identity on a text with no `=`.

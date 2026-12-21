@@ -1022,6 +1022,18 @@
 == examples/modules.oro windows refused
    oro: examples/modules.oro: in `num/vec`.dot, line 21: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
+== examples/native/caret-win.oro go refused
+   oro: examples/native/caret-win.oro: in main, line 44: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/native/caret-win.oro browser refused
+   oro: examples/native/caret-win.oro: in main, line 44: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/native/caret-win.oro java refused
+   oro: examples/native/caret-win.oro: in main, line 44: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
+== examples/native/caret-win.oro windows emitted 3d8361fc3ff1529937e24b3d7a27c2a2bfd01e06902aff8e61d2c278eb9142bb
+   note: main: 3 operation(s) or conversion(s) in the unsigned word
+   note: main: 9 of 9 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/native/centroid.oro go emitted 09b721ab09eb886b2e99c09a84d132de978f1c27d4260308040fab97985cd650
    note: centroid: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/centroid.oro browser emitted 7784061c95351b23c5d89fe7cbca708989d67d8c9fd425dabfa63c6f2e8a0226
@@ -1167,6 +1179,17 @@
 == examples/native/listview-win.oro windows emitted aee73ad67d4099054783f8fdd63a2f35f2acdcfa81b05d664a625630051ec765
    note: main: 2 operation(s) or conversion(s) in the unsigned word
    note: main: 1 of 1 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/native/note-win.oro go refused
+   oro: examples/native/note-win.oro: in keep, line 24: `windows/winuser`.GetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/native/note-win.oro browser refused
+   oro: examples/native/note-win.oro: in keep, line 24: `windows/winuser`.GetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/native/note-win.oro java refused
+   oro: examples/native/note-win.oro: in keep, line 24: `windows/winuser`.GetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
+== examples/native/note-win.oro windows emitted a92292552ee4cf389ad0497c1cec5a53c79b34e4090068b151204b7d8b80cc54
+   note: main: 1 of 1 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/report-go.oro go emitted d07a2e7493b5a89669e16d8efe8482f2c4c3a4a3e94c7e0f163019b2fc42ce86
    note: main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/report-go.oro browser refused
@@ -1200,17 +1223,6 @@
 == examples/native/report-js.oro windows refused
    oro: examples/native/report-js.oro: in main, line 33: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/console` matched no file on the search path and this target provides no module js/console either, so every name from it is unbound. Check the path.
-== examples/native/save-win.oro go refused
-   oro: examples/native/save-win.oro: in load, line 53: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/native/save-win.oro browser refused
-   oro: examples/native/save-win.oro: in load, line 53: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/native/save-win.oro java refused
-   oro: examples/native/save-win.oro: in load, line 53: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/native/save-win.oro windows emitted 7f4b67439927d2dc17f71fc2676e24572a0818ec0db62267e658685563fa19ea
-   note: main: 1 of 1 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/search.oro go emitted 7f8acfa20aaa9d5f3529c3effaa3120e39908e9b63fc6bb176bef6be56356c19
    note: find-first: 1 of 1 integer operations bounded; 1 of 1 loop(s) proven terminating
 == examples/native/search.oro browser emitted 6c4d77a8e338f166ec6682edca2f87cd739aec8fd93561c94162818ad30cba36
@@ -1301,18 +1313,6 @@
 == examples/native/smooth-js.oro windows refused
    oro: examples/native/smooth-js.oro: in fill_into, line 36: js.`>=` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
-== examples/native/status-win.oro go refused
-   oro: examples/native/status-win.oro: in main, line 50: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/native/status-win.oro browser refused
-   oro: examples/native/status-win.oro: in main, line 50: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/native/status-win.oro java refused
-   oro: examples/native/status-win.oro: in main, line 50: `windows/richedit`.Create is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/native/status-win.oro windows emitted cf2652aac76a7a4d5b91fb6eb51f74611ea4f533c143f236760ff3d673e4c908
-   note: main: 3 operation(s) or conversion(s) in the unsigned word
-   note: main: 8 of 8 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/native/tail-win.oro go refused
    oro: examples/native/tail-win.oro: in lines, line 45: `windows/fileapi`.WriteFile is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
@@ -1698,139 +1698,6 @@
    oro: examples\tally\tallyhost\java.oro holds a library's fragment (`provides T M { … }`), not a target's own forms; a fragment is read from the library path
 == examples/tally/tallyhost/java.oro windows refused
    oro: examples/tally/tallyhost/java.oro is a target fragment — it declares provides … and nothing else, so there is no program here to build
-== examples/trp/dialogbytes.oro go refused
-   oro: examples/trp/dialogbytes.oro: in goto.answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/dialogbytes.oro browser refused
-   oro: examples/trp/dialogbytes.oro: in goto.answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/dialogbytes.oro java refused
-   oro: examples/trp/dialogbytes.oro: in goto.answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/dialogbytes.oro windows emitted faea5ffefd23aa5090ff226b540740449ab6fdc629537fd180b9293bb6a93e94
-   note: main: 56 of 56 integer operations bounded; 7 of 7 loop(s) proven terminating
-== examples/trp/dialogs.oro go refused
-   oro: examples/trp/dialogs.oro: in open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/dialogs.oro browser refused
-   oro: examples/trp/dialogs.oro: in open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/dialogs.oro java refused
-   oro: examples/trp/dialogs.oro: in open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/dialogs.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/document.oro go refused
-   oro: examples/trp/document.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/document.oro browser refused
-   oro: examples/trp/document.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/document.oro java refused
-   oro: examples/trp/document.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/document.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/file.oro go refused
-   oro: examples/trp/file.oro: in load_file, line 40: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/trp/file.oro browser refused
-   oro: examples/trp/file.oro: in load_file, line 40: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/trp/file.oro java refused
-   oro: examples/trp/file.oro: in load_file, line 40: `windows/fileapi`.CreateFileA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/fileapi` matched no file on the search path and this target provides no module windows/fileapi either, so every name from it is unbound. Check the path.
-== examples/trp/file.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/find.oro go refused
-   oro: examples/trp/find.oro: in find_next, line 34: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/find.oro browser refused
-   oro: examples/trp/find.oro: in find_next, line 34: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/find.oro java refused
-   oro: examples/trp/find.oro: in find_next, line 34: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/find.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/font.oro go refused
-   oro: examples/trp/font.oro: in choose_font, line 50: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/font.oro browser refused
-   oro: examples/trp/font.oro: in choose_font, line 50: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/font.oro java refused
-   oro: examples/trp/font.oro: in choose_font, line 50: `windows/commdlg`.ChooseFontA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/font.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/goto.oro go refused
-   oro: examples/trp/goto.oro: in answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/goto.oro browser refused
-   oro: examples/trp/goto.oro: in answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/goto.oro java refused
-   oro: examples/trp/goto.oro: in answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/goto.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/menus.oro go refused
-   oro: examples/trp/menus.oro: in create, line 81: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/menus.oro browser refused
-   oro: examples/trp/menus.oro: in create, line 81: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/menus.oro java refused
-   oro: examples/trp/menus.oro: in create, line 81: `windows/winuser`.SetMenu is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/menus.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/printing.oro go refused
-   oro: examples/trp/printing.oro: in page, line 35: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
-== examples/trp/printing.oro browser refused
-   oro: examples/trp/printing.oro: in page, line 35: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
-== examples/trp/printing.oro java refused
-   oro: examples/trp/printing.oro: in page, line 35: `windows/wingdi`.GetDeviceCaps is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/wingdi` matched no file on the search path and this target provides no module windows/wingdi either, so every name from it is unbound. Check the path.
-== examples/trp/printing.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/status.oro go refused
-   oro: examples/trp/status.oro: in caret, line 12: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/status.oro browser refused
-   oro: examples/trp/status.oro: in caret, line 12: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/status.oro java refused
-   oro: examples/trp/status.oro: in caret, line 12: `windows/richedit`.ExGetSel is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/status.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/title.oro go refused
-   oro: examples/trp/title.oro: in apply_title, line 47: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/title.oro browser refused
-   oro: examples/trp/title.oro: in apply_title, line 47: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/title.oro java refused
-   oro: examples/trp/title.oro: in apply_title, line 47: `windows/winuser`.SetWindowTextA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/title.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
-== examples/trp/trp.oro go refused
-   oro: examples/trp/trp.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro browser refused
-   oro: examples/trp/trp.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro java refused
-   oro: examples/trp/trp.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro windows emitted ba21628c799f76da74a6033fa3cdbe6c2c354961a7bec1761ec553fd5e343327
-   note: main: 19 operation(s) or conversion(s) in the unsigned word
-   note: main: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
-== examples/trp/window.oro go refused
-   oro: examples/trp/window.oro: in command, line 159: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/window.oro browser refused
-   oro: examples/trp/window.oro: in command, line 159: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/window.oro java refused
-   oro: examples/trp/window.oro: in command, line 159: `windows/richedit`.window is not bound — it is not a parameter, not a definition, and not a primitive on this target
-     `use windows/richedit` matched no file on the search path and this target provides no module windows/richedit either, so every name from it is unbound. Check the path.
-== examples/trp/window.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == examples/u128/factorials.oro go emitted 07a5668cb3e1422560223c6edfe649f96cc7f293ac93b02efc578be13b326cf2
    note: main: 3 operation(s) past every word and the double word, held exactly: add; h * `18446744073709551616`; h * `18446744073709551616` + l
    note: main: 10 operation(s) in arbitrary precision

@@ -12234,3 +12234,80 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `lib/base32.oro go`
 - new source — `lib/base32.oro java`
 - new source — `lib/base32.oro windows`
+
+## 2026-12-21 — on 0c565eab, with uncommitted changes
+
+**Reason:** TinyRetroPad left the repository (examples/trp and examples/native's save-win and status-win, 60 runs); caret-win and note-win join the corpus, each proven whole
+
+1228 runs: 874 emitted, 354 refused; 7971 of 7973 integer operations bounded, 1596 of 1627 loops proven. compiler pass, differential pass, tooling pass.
+
+68 change(s):
+
+- new source — `examples/native/caret-win.oro browser`
+- new source — `examples/native/caret-win.oro go`
+- new source — `examples/native/caret-win.oro java`
+- new source — `examples/native/caret-win.oro windows`
+- new source — `examples/native/note-win.oro browser`
+- new source — `examples/native/note-win.oro go`
+- new source — `examples/native/note-win.oro java`
+- new source — `examples/native/note-win.oro windows`
+- source removed — `examples/native/save-win.oro browser`
+- source removed — `examples/native/save-win.oro go`
+- source removed — `examples/native/save-win.oro java`
+- source removed — `examples/native/save-win.oro windows`
+- source removed — `examples/native/status-win.oro browser`
+- source removed — `examples/native/status-win.oro go`
+- source removed — `examples/native/status-win.oro java`
+- source removed — `examples/native/status-win.oro windows`
+- source removed — `examples/trp/dialogbytes.oro browser`
+- source removed — `examples/trp/dialogbytes.oro go`
+- source removed — `examples/trp/dialogbytes.oro java`
+- source removed — `examples/trp/dialogbytes.oro windows`
+- source removed — `examples/trp/dialogs.oro browser`
+- source removed — `examples/trp/dialogs.oro go`
+- source removed — `examples/trp/dialogs.oro java`
+- source removed — `examples/trp/dialogs.oro windows`
+- source removed — `examples/trp/document.oro browser`
+- source removed — `examples/trp/document.oro go`
+- source removed — `examples/trp/document.oro java`
+- source removed — `examples/trp/document.oro windows`
+- source removed — `examples/trp/file.oro browser`
+- source removed — `examples/trp/file.oro go`
+- source removed — `examples/trp/file.oro java`
+- source removed — `examples/trp/file.oro windows`
+- source removed — `examples/trp/find.oro browser`
+- source removed — `examples/trp/find.oro go`
+- source removed — `examples/trp/find.oro java`
+- source removed — `examples/trp/find.oro windows`
+- source removed — `examples/trp/font.oro browser`
+- source removed — `examples/trp/font.oro go`
+- source removed — `examples/trp/font.oro java`
+- source removed — `examples/trp/font.oro windows`
+- source removed — `examples/trp/goto.oro browser`
+- source removed — `examples/trp/goto.oro go`
+- source removed — `examples/trp/goto.oro java`
+- source removed — `examples/trp/goto.oro windows`
+- source removed — `examples/trp/menus.oro browser`
+- source removed — `examples/trp/menus.oro go`
+- source removed — `examples/trp/menus.oro java`
+- source removed — `examples/trp/menus.oro windows`
+- source removed — `examples/trp/printing.oro browser`
+- source removed — `examples/trp/printing.oro go`
+- source removed — `examples/trp/printing.oro java`
+- source removed — `examples/trp/printing.oro windows`
+- source removed — `examples/trp/status.oro browser`
+- source removed — `examples/trp/status.oro go`
+- source removed — `examples/trp/status.oro java`
+- source removed — `examples/trp/status.oro windows`
+- source removed — `examples/trp/title.oro browser`
+- source removed — `examples/trp/title.oro go`
+- source removed — `examples/trp/title.oro java`
+- source removed — `examples/trp/title.oro windows`
+- source removed — `examples/trp/trp.oro browser`
+- source removed — `examples/trp/trp.oro go`
+- source removed — `examples/trp/trp.oro java`
+- source removed — `examples/trp/trp.oro windows`
+- source removed — `examples/trp/window.oro browser`
+- source removed — `examples/trp/window.oro go`
+- source removed — `examples/trp/window.oro java`
+- source removed — `examples/trp/window.oro windows`

@@ -1,0 +1,27 @@
+use io
+use num
+
+// after a trade the index moves by `change`, and three digits are kept
+fn dropped(index, change) { round(D(3, 0..10^4), index + change, 'down) }  // what the program did
+fn nearest(index, change) { round(D(3, 0..10^4), index + change) }         // what it should have done
+
+fn off_the_board(index) { index < 1 || index > 9999 }
+
+// a market going nowhere: four trades whose changes cancel, repeated
+fn market(trades ∈ 0..2 * 10^6) {
+    moves = array { 134, -56, 16, -94 }                // ten-thousandths of a point: they add to 0
+    loop trade = 0, a = 1000.000, b = 1000.000 {
+        trade >= trades -> io.print_line(num.decimal(a, 3) ++ "  " ++ num.decimal(b, 3))
+        off_the_board(a) || off_the_board(b) -> io.print_line("off the board")
+        else -> {
+            change = moves[trade % 4] * 0.0001
+            again(trade + 1, dropped(a, change), nearest(b, change))
+        }
+    }
+}
+
+export fn main() {
+    market(4)                  // four trades
+    market(3000)               // a day
+    market(3000 * 21 * 22)     // twenty-two months of 21 trading days
+}

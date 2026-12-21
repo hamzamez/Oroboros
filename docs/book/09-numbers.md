@@ -28,7 +28,7 @@ and why, how a machine holds 12.50 without any "floating point", what a `double`
 and why 0.1 is not one.
 
 The examples are in [code/numbers/](code/numbers/). `go run docs/book/check.go
-docs/book/09-numbers.md` re-runs every block. Checked 2026-12-20.
+docs/book/09-numbers.md` re-runs every block. Checked 2026-12-21.
 
 ---
 
@@ -901,33 +901,67 @@ trick, collecting the dropped fractions into an account of one's own, is the plo
 one film and at least one real fraud.) A rounding to the nearest loses nothing on average, and
 §9.6's rule for ties is there to make that true even of the halves.
 
-The same with interest. §9.2 computed 1000 at 5% for three years exactly. A bank
-credits interest once a year, in whole cents:
+Here is that mistake, small enough to read. It is a model and not the Exchange's program: the
+market below goes nowhere. Four trades move the index by +0.0134, −0.0056, +0.0016 and −0.0094,
+which add to zero, and then the same four come again. Two indexes follow it. One drops the fourth
+digit after every trade, as the Exchange's did. The other goes to the nearer thousandth.
 
-<!-- file docs/book/code/numbers/interest.oro -->
+<!-- file docs/book/code/numbers/index.oro -->
 ```oro
 use io
 use num
 
-fn year(balance) { round(D(2, 0..10^6), balance * 1.05) }
-fn year_up(balance) { round(D(2, 0..10^6), balance * 1.05, 'half_away) }
+// after a trade the index moves by `change`, and three digits are kept
+fn dropped(index, change) { round(D(3, 0..10^4), index + change, 'down) }  // what the program did
+fn nearest(index, change) { round(D(3, 0..10^4), index + change) }         // what it should have done
+
+fn off_the_board(index) { index < 1 || index > 9999 }
+
+// a market going nowhere: four trades whose changes cancel, repeated
+fn market(trades ∈ 0..2 * 10^6) {
+    moves = array { 134, -56, 16, -94 }                // ten-thousandths of a point: they add to 0
+    loop trade = 0, a = 1000.000, b = 1000.000 {
+        trade >= trades -> io.print_line(num.decimal(a, 3) ++ "  " ++ num.decimal(b, 3))
+        off_the_board(a) || off_the_board(b) -> io.print_line("off the board")
+        else -> {
+            change = moves[trade % 4] * 0.0001
+            again(trade + 1, dropped(a, change), nearest(b, change))
+        }
+    }
+}
 
 export fn main() {
-    io.print_line(num.decimal(1000 * 1.05 * 1.05 * 1.05, 6))
-    io.print_line(num.decimal(year(year(year(1000))), 2))
-    io.print_line(num.decimal(year_up(year_up(year_up(1000))), 2))
+    market(4)                  // four trades
+    market(3000)               // a day
+    market(3000 * 21 * 22)     // twenty-two months of 21 trading days
 }
 ```
 
-<!-- run go docs/book/code/numbers/interest.oro -->
+<!-- run go docs/book/code/numbers/index.oro -->
 ```
-1157.625000
-1157.62
-1157.63
+999.998  1000.000
+998.500  1000.000
+307.000  1000.000
 ```
 
-After three years the exact balance is 1157.625, halfway between two cents, and the two rules
-for ties give the two neighbours.
+On the left the fourth digit is dropped, on the right it is rounded. Follow the first four trades
+by hand. The index goes to 1000.0134 and is kept as 1000.013; then to 1000.0074, kept as
+1000.007; then to 1000.0086, kept as 1000.008; then to 999.9986, kept as 999.998. Four trades
+that cancel have cost two thousandths, half a thousandth each, which is what a dropped digit
+costs on average. The other index kept 1000.013, 1000.007, 1000.009 and 1000.000: it erred twice
+one way and twice the other, and is back where it started.
+
+A day of three thousand trades costs a point and a half. Twenty-two months cost 693 points, in a
+market that never moved. The real index lost 574 in that time; its trades were not these four.
+The two functions differ by one word, `'down`.
+
+Two things in the program are there for the compiler. The table holds whole ten-thousandths
+because a number with a point cannot be read out of a table yet (the list at the end of the
+chapter), so each one is multiplied by 0.0001 where it is used. And the arm `off_the_board` is
+§9.7's rule: a rounding must land in its set, and nothing else in the loop says an index stays
+between 0 and 10,000. Without that arm the program is refused. With it the program stops if an
+index leaves the board, and each `round` is proven inside its set. Nobody had asked the
+Exchange's program where its index could go.
 
 ---
 

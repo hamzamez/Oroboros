@@ -272,6 +272,11 @@ parameters' conversions out of about 80 Go templates (set-aside-2026-12-09 §2);
 
 Each is named in its result document. Brought from CLAUDE.md as it stood on 2026-12-13.
 
+- b32 ([b32](../../gauntlet/results/b32-2026-12-21.md)): base32 in the language with its law proven, as lib/base64 is. The claims' prover keeps a
+  loop's invariant `∀ g < h : φ(g)` and `∀ g < h : ψ(g)` over eight writes a round, and not `∀ g < h : φ(g) && ψ(g)`, the same formula
+  (miniscoping, a law); and a full group's `ensure` is not established once the last group's writes follow the loop. The library and the
+  reproductions are kept in the result's text;
+
 - noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
   another module's operation through its import;
 - segments (ADR 0084 item 6, 0070, 0191): a host function that writes two tables; a kept definition's table

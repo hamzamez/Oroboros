@@ -1,0 +1,53 @@
+// b32: STANDARD INPUT AS BASE32, AND BACK, as the tool `base32 -w0` writes it.
+//
+//   b32 < FILE            the bytes as letters (RFC 4648 §6: A–Z, 2–7), and a newline
+//   b32 -x < FILE         the extended hex alphabet (§7: 0–9, A–V), which keeps the bytes' order
+//   b32 -d < LETTERS      the letters as bytes; -d -x for the hex alphabet; newlines among them are passed over
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's encoding/base32 (targets/go). The encoding E is a homomorphism on words of whole groups, five
+// bytes to eight letters, 40 = 5·8 = 8·5, so it streams: an encoder is a writer that holds at most four bytes until their group is full,
+// and `Close` writes the last, padded with `=`. The decoding D is its left inverse, D ∘ E = id, and a reader of a reader. So each
+// direction is one io.Copy, in constant space whatever the length. What is no encoding is said on standard error, with Go's reason,
+// what came before it already written, and the status is 1.
+//
+// The hex alphabet orders its letters as their digits, 0 < … < 9 < A < … < V, so E_hex is monotone: the order of two encodings of
+// equal length is the order of their bytes, which the standard alphabet's 2 < … < 7 < A breaks.
+use go
+use go/os as gos
+use go/io
+use go/io/WriteCloser
+use go/encoding/base32
+use go/fmt
+use result
+
+// 0 where there is no failure; a failure is said, and is 1
+fn said(r) {
+    case r {
+        result.'ok(u) -> 0
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "b32:", e)); 1 }
+    }
+}
+
+fn encode(e ∈ base32.Encoding) {
+    w = base32.NewEncoder(e, gos.Stdout())
+    (n, r) = io.Copy(w, gos.Stdin())
+    bad = said(r) + said(WriteCloser.Close(w))
+    ignore(fmt.Println())
+    if bad > 0 { 1 } else { 0 }
+}
+
+fn decode(e ∈ base32.Encoding) {
+    (n, r) = io.Copy(gos.Stdout(), base32.NewDecoder(e, gos.Stdin()))
+    said(r)
+}
+
+// whether the arguments name the flag
+fn has(av ∈ Array(go.bytestring), flag ∈ go.bytestring) (Bool) {
+    loop i = 1 { i >= len(av) -> false; go.`==`(av[i], flag) -> true; else -> again(i + 1) }
+}
+
+export fn main() {
+    av = gos.Args()
+    e = if has(av, "-x") { base32.HexEncoding() } else { base32.StdEncoding() }
+    gos.Exit(if has(av, "-d") { decode(e) } else { encode(e) })
+}

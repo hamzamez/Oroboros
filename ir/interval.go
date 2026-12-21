@@ -1989,8 +1989,19 @@ func (a *intervals) overOf(s *Stmt) ([]V, *big.Int) {
 			}
 		}
 	}
+	// A COUNT THE CLAIM STATES, `calls 1` or `calls 0..3`, bounds the activations as a table's length does: its top is B. A cell
+	// the λ of subtle.WithDataIndependentTiming writes once, c := c + 7, had been widened as if called without end
+	// (surveywalls-2026-12-21). PlantCallsCountIgnored.
+	if _, cs, ok := a.tg.CallbackDecl(strings.TrimPrefix(s.Type, core.CallbackPrefix)); ok && !PlantCallsCountIgnored {
+		if _, hi, ok := core.RangeEnds(cs.Calls); ok && hi != nil && (trips == nil || hi.Cmp(trips) < 0) {
+			trips = hi
+		}
+	}
 	return over, trips
 }
+
+// PlantCallsCountIgnored reads no count a callback's claim states (TestACountOfOneBoundsWhatItsFunctionWrites).
+var PlantCallsCountIgnored bool
 
 // PlantOverIgnored reads no callback's `over`: its parameters are the claim's
 // sets and its activations unbounded, so the histogram through forEach, its

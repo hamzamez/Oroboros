@@ -1250,7 +1250,7 @@ export fn main() {
 
 <!-- build go docs/book/code/text/no-host.oro -->
 ```
-oro: main, line 5: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is go.bytestring, but String is required here
+oro: main, line 5: in argument 1 of concat: `go/strings`.Repeat("ab", 3) is the host's go.bytestring, but String is required here: go.text(…) is a host's text as one
 ```
 
 `strings.Repeat` hands back whatever bytes it was given, repeated, so its result is typed as

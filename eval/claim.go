@@ -757,6 +757,16 @@ func (e *ev) inDomain(t, i Val, what string) {
 		esc+", and %s does not follow", esc+", and %s is false here")
 }
 
+// languageAgrees says a value of the language's is among a host's set by the verifier's relation (W5), `axiom String ⊆ go.bytestring`
+// its edge: what an argument may be, and so what a λ may answer its host.
+func (e *ev) languageAgrees(a Val, ty string) bool {
+	of := map[string]string{"int": "int", "string": "string", "bool": "bool", "num": core.F64Name}[e.sortOf(a)]
+	if e.sortOf(a) == "table" {
+		of = e.tableType(e.read(a))
+	}
+	return of != "" && e.tg.Agrees(of, ty)
+}
+
 // hostsOwn refuses a number, a text, a truth value or a tuple of the language at a set of the host's own (`big.Rat`, `time.Time`), whose values only the host makes, unless
 // the target says the language's are among them (`axiom String ⊆ bytestring`). It had reached the IR's verifier, in its words: W5, `%0 is int 7 7 and flows into`.
 func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
@@ -764,8 +774,19 @@ func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
 	if !host || PlantHostsOwnUnsaid || e.tg.IsEmptyInterface(ty) || e.tagOf(a) != "" {
 		return
 	}
-	if _, given := e.hostGiven(a); given {
-		return
+	// A VALUE THE HOST MADE is of the type it made it at, which is the host's: where that is not what is wanted, by the verifier's own
+	// relation (W5), it is said here in the program's words. Exempt whatever its type, `bytes.ToUpper(t)`'s []byte given to go.text,
+	// which wants a bytestring, reached W5 (assessment-2026-12-21b, item 1). PlantHostGivenExempt.
+	if made, given := e.hostGiven(a); given {
+		if PlantHostGivenExempt || made == "" || e.tg.Agrees(made, ty) {
+			return
+		}
+		why := ", whose values only the host's functions make"
+		if ty == "string" { // the language's own, entered from the host's text by its decode (ADR 0030)
+			why = ": go.text(…) is a host's text as one"
+		}
+		e.refuse("in argument %d of %s: %s is the host's %s, but %s is required here%s", i+1,
+			core.ShowName(name), e.nameOf(a), core.ShowSet(made), core.ShowSet(ty), why)
 	}
 	sort := e.sortOf(a)
 	is := map[string]string{"int": "Int", "string": "String", "bool": "Bool", "num": "N", "tuple": "a tuple", "table": "a table"}[sort]
@@ -781,6 +802,9 @@ func (e *ev) hostsOwn(a Val, ty string, i int, name string) {
 	}
 	e.refuse("in argument %d of %s: %s is %s, but %s is required here, whose values only the host's functions make", i+1, core.ShowName(name), e.nameOf(a), is, core.ShowSet(ty))
 }
+
+// PlantHostGivenExempt leaves a value the host made, at whatever type, to the IR's verifier, as before (TestAVerifiersFailureIsTheCompilers).
+var PlantHostGivenExempt bool
 
 // PlantHostsOwnUnsaid leaves such an argument to the IR's verifier (TestAnIntegerOfAnySizeIsAnInteger).
 var PlantHostsOwnUnsaid bool

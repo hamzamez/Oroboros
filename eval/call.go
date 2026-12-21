@@ -694,7 +694,10 @@ func (e *ev) callback(c *applied, i int, ty string, f Val) ir.V {
 		if res := d.Result; res != "" && res != core.UnitType && !e.cur.closed && !PlantCallbackAnswerUnread {
 			where := "the function given to " + core.ShowName(strings.TrimSuffix(c.name, emit.LendSuffix)) + " answers"
 			e.fits(v, res, where)
-			if e.opaqueHost(res) && e.setOfVal(v) != "" && e.tagOf(v) == "" {
+			// AN ANSWER IS AN ARGUMENT OF THE HOST, so what it may be is what an argument may be: the language's value where the
+			// target says it is among the host's (`axiom String ⊆ go.bytestring`), by W5's relation. Every language value was refused
+			// here, and os.Expand's λ could not answer "1" (surveywalls-2026-12-21). PlantAnswerNoArgument.
+			if e.opaqueHost(res) && e.setOfVal(v) != "" && e.tagOf(v) == "" && (PlantAnswerNoArgument || !e.languageAgrees(v, res)) {
 				e.refuse("%s: %s is %s, but %s is required here", where, e.showVal(v), e.setOfVal(v), core.ShowSet(res))
 			}
 		}
@@ -1613,3 +1616,7 @@ var PlantPlaceLentTwice bool
 
 // PlantSegmentsOverlap owes nothing of two parts of one buffer lent at once, or one lent and one read (apart, readApart).
 var PlantSegmentsOverlap bool
+
+// PlantAnswerNoArgument refuses every language value a λ answers its host at the host's set, as before
+// (TestWhatALambdaGivesItsHost).
+var PlantAnswerNoArgument bool

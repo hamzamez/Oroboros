@@ -579,6 +579,9 @@ func (e *ev) put(b tab, i, x Val) tab {
 	return out
 }
 
+// PlantHostReadUnmade takes a read of a host's table for no value the host made, as before (TestAVerifiersFailureIsTheCompilers).
+var PlantHostReadUnmade bool
+
 // at is a table's element.
 func (e *ev) at(t tab, i Val) Val {
 	for _, c := range t.cols {
@@ -596,6 +599,20 @@ func (e *ev) at(t tab, i Val) Val {
 	var vs []Val
 	for _, c := range t.cols {
 		d := e.one(ir.Stmt{Op: ir.OIndex, Args: []ir.V{e.atom(c), iv}})
+		// A READ OF A HOST'S TABLE is a value the host made, at the table's element type: `os.Args()[i]` is a bytestring, which
+		// the checks of an argument ask of what made it (hostGiven), and which had reached the verifier given for a String
+		// (the book's finding 337). A number or a truth value is the language's own. PlantHostReadUnmade.
+		if cd, ok := c.(dyn); ok && !PlantHostReadUnmade {
+			el := core.ArrayElem(strings.TrimPrefix(e.hostTy[cd.v], "buffer "))
+			if el == "" && e.elemOf != nil {
+				el = e.elemOf[cd.v]
+			}
+			if el != "" {
+				if k := e.kindOf(el); k != "int" && k != "bool" && k != "num" {
+					e.hostTy[d.v] = el
+				}
+			}
+		}
 		if len(t.cols) == 1 { // a read named by its table and index, `t[i]`, as J writes it (core.IndexShow)
 			if tn, in := e.shownVal(c), e.shownVal(i); tn != nil && in != nil {
 				e.names[d.v] = core.App(core.Name(core.IndexShow), tn, in)

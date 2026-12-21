@@ -64,9 +64,11 @@ func TestGzIsGzipsCodeAndItsInverse(t *testing.T) {
 		if out, said, st := gz(goz.Bytes(), "-d"); st != 0 || !bytes.Equal(out, in) {
 			t.Fatalf("seed %d, round %d: Go's stream expanded, status %d, %d bytes of %d: %s", seed, round, st, len(out), len(in), said)
 		}
-		if len(z) > 30 {
+		if len(z) >= 18 {
 			bad := append([]byte{}, z...)
-			bad[len(bad)-12] ^= 0xff // in the payload's last bytes or its trailer's CRC-32
+			// the trailer's CRC-32, its first byte: a flip in the payload may fall in a final block's unused bits, which no decoder
+			// reads (seed 1797822966975286800, a run of one byte), where the checksum of the bytes is always asked
+			bad[len(bad)-8] ^= 0xff
 			if _, said, st := gz(bad, "-d"); st != 1 || !strings.HasPrefix(said, "gz: ") {
 				t.Fatalf("seed %d, round %d: a corrupted stream gave status %d, %q", seed, round, st, said)
 			}

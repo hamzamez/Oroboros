@@ -208,10 +208,12 @@ seven of them are declared, which found four faults of the compiler and its chec
 Two more programs on Go's packages, each level with Go by hand: `gz`, a stream compressed and expanded by `compress/gzip`, and `tarc`, a
 tree written as an archive by `archive/tar` ([gztar](gauntlet/results/gztar-2026-12-21.md)).
 
-1. A failure of the compiler's own checks that reaches a reader becomes a refusal saying what the program gave.
-2. What a function given to a host answers it, and what a count of one says of what the function writes.
-3. Go's `log` declared whole, and its file checked against Go.
-4. Two more programs on Go's packages: by `log`, and by `net/url`.
+A value a host made, given where another type is wanted, is refused where the program gives it, in its words, where the compiler's own
+check had failed ([hostmade](gauntlet/results/hostmade-2026-12-21.md)); a function given to a host answers what a call may give, and a
+count of one bounds what it writes ([lambdagives](gauntlet/results/lambdagives-2026-12-21.md)).
+
+1. Go's `log` declared whole, and its file checked against Go.
+2. Two more programs on Go's packages: by `log`, and by `net/url`.
 
 ## Try it
 

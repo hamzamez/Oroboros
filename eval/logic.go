@@ -223,10 +223,27 @@ func (e *ev) termOf(v Val) *ir.Expr {
 
 var logicOps = map[string]ir.ExprKind{"+": ir.EAdd, "-": ir.ESub, "*": ir.EMul, "/": ir.EDiv, "%": ir.ERem, "mod": ir.EMod}
 
+// logicRat is foldRat in a claim: A CONSTANT OF ℚ IS AN ELEMENT OF ℚ in the logic as in the computation (ADR 0156, 0188), so + − ·
+// and a comparison of two constants, a numeral among them, are their values. The logic's terms are ℤ's, and a numeral not folded
+// was a symbol of its own, of which 980 <= 1000.0 was not proven: an invariant true on entry refused there (the book's finding 340,
+// logicrat-2026-12-21). PlantLogicRationalSymbol.
+func logicRat(name string, as []Val) (Val, bool) {
+	if PlantLogicRationalSymbol {
+		return nil, false
+	}
+	return foldRat(name, as)
+}
+
+// PlantLogicRationalSymbol leaves a numeral in a claim a symbol of its own, as before (TestAClaimFoldsItsNumerals).
+var PlantLogicRationalSymbol bool
+
 // logicPrim is an operation as the logic means it.
 func (e *ev) logicPrim(name string, as []Val) Val {
 	if k, ok := logicOps[name]; ok && len(as) == 2 {
 		if v, ok := fold(name, as); ok {
+			return v
+		}
+		if v, ok := logicRat(name, as); ok {
 			return v
 		}
 		return term{ir.Binary(k, e.termOf(as[0]), e.termOf(as[1]))}
@@ -260,6 +277,9 @@ func (e *ev) logicPrim(name string, as []Val) Val {
 	if len(as) == 2 {
 		if o, ok := cmpOf(name); ok {
 			if v, ok := fold(name, as); ok {
+				return v
+			}
+			if v, ok := logicRat(name, as); ok {
 				return v
 			}
 			return e.logicCompare(ir.Rel(o), as[0], as[1])

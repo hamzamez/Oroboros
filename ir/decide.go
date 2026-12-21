@@ -192,6 +192,15 @@ func Decide(tg *emit.Target, f *Func, checked bool) *Legality {
 	wLo, wHi := ei(tg.Word.Lo), ei(tg.Word.Hi)
 	dbl := Doubles(f)
 	count := func(s *Stmt) {
+		// A CLAIM'S ARITHMETIC IS NO OPERATION OF THE PROGRAM'S (eraseCounters), and is not counted; but where it stays, what an
+		// assumption reads, it is IR_P's text, whose every operation has a mode: the one its fact proves. One no word holds is
+		// taken out with its assumption (eraseCounters). Left with none, a loop's invariant over N's numbers, computed in the
+		// scaled word, did not verify (W9; the book's finding 339, logicrat-2026-12-21). PlantClaimArithmeticUnmoded.
+		if len(s.Res) == 1 && spec[s.Res[0]] && s.Mode == MNone && s.Name == "" && !PlantClaimArithmeticUnmoded &&
+			(s.Op == OAdd || s.Op == OSub || s.Op == OMul || s.Op == OPow || s.Op == ONeg || s.Op == ODiv || s.Op.IsBit()) &&
+			fs[s.Res[0]].v.within(ei(tg.Word.Lo), ei(tg.Word.Hi)) {
+			s.Mode = MExact
+		}
 		if len(s.Res) != 1 || spec[s.Res[0]] || s.Mode == MWrap || s.Mode == MWrapPair {
 			return // a fused operation is read only through its `mod` (Fuse)
 		}
@@ -620,3 +629,6 @@ func settleEnds(tg *emit.Target, f *Func) {
 		}
 	})
 }
+
+// PlantClaimArithmeticUnmoded leaves an operation only an assumption reads with no mode, as before (TestAClaimFoldsItsNumerals).
+var PlantClaimArithmeticUnmoded bool

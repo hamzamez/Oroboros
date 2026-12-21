@@ -1,0 +1,69 @@
+// totp: A ONE-TIME PASSWORD, the code an authenticator shows (RFC 6238, TOTP, over RFC 4226's HOTP).
+//
+//   totp SECRET                   the code of now, 6 digits; SECRET in base32 (RFC 4648 §6), its padding and its case free
+//   totp SECRET UNIX [DIGITS]     the code at that second, of 6, 7 or 8 digits: the RFC's own vectors are 8
+//
+// A PROGRAM THAT NEEDS PACKAGES: Go's encoding/base32, crypto/hmac and crypto/sha1, time and strconv (targets/go). THE ALGEBRA:
+//   - time is cut into steps of X = 30 seconds from T₀ = 0, so a code is a function of the step T = ⌊t / 30⌋, which both sides compute;
+//   - T is written as 8 bytes, its digits base 256, most significant first (RFC 4226 §5.2), and HMAC-SHA1 keyed by the secret maps them to
+//     20 bytes h;
+//   - DYNAMIC TRUNCATION: o = h[19] mod 16 is an offset in 0..15, so h[o..o+3] lies inside h, and those 4 bytes read big-endian with
+//     their top bit cleared are a number below 2³¹, whose residue mod 10^d is the code, written with its leading zeros.
+// Every step is total but the secret's decoding, which says why it fails; the status is then 1, and 2 for a wrong usage.
+use go
+use go/os as gos
+use go/fmt
+use go/strconv
+use go/strings
+use go/time
+use go/time/Time
+use go/encoding/base32
+use go/encoding/base32/Encoding
+use go/crypto/hmac
+use go/crypto/sha1
+use go/hash/Hash as h
+use result
+
+set Byte = 0..255
+
+// the step's 8 bytes, its digits base 256, most significant first
+fn counter(t ∈ 0..2^62) (r ∈ Array(Byte)) ensure len(r) == 8 { alloc(array { t / 30 / 2^(8 * (7 - i)) % 256 : i ∈ 0..7 }) }
+
+// the code of key at second t: HMAC-SHA1 of the step, truncated, mod 10^d
+fn code(key ∈ Array(Byte), t ∈ 0..2^62, d ∈ 6..8) (r ∈ Int) {
+    w = hmac.New(sha1.NewFunc(), key)
+    ignore(h.Write(w, counter(t)))
+    mac = { var p := utf8_encode(""); h.Sum(w, p); p }
+    // a Hash of SHA-1's is 20 bytes, which its declaration does not say of every Hash: asked, not assumed
+    if len(mac) != 20 { -1 } else {
+        o = mac[19] % 16
+        ((mac[o] % 128) * 2^24 + mac[o + 1] * 2^16 + mac[o + 2] * 2^8 + mac[o + 3]) % 10^d
+    }
+}
+
+// a decimal argument, or -1 where it is none
+fn number(s ∈ go.bytestring) (Int) { (n, r) = strconv.Atoi(s); case r { result.'ok(u) -> n; result.'err(e) -> -1 } }
+
+fn usage() { ignore(fmt.Fprintln(gos.Stderr(), "usage: totp SECRET [UNIX [DIGITS]]")); 2 }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 || len(av) > 4 { usage() } else {
+        secret = strings.TrimRight(strings.ToUpper(av[1]), "=")
+        (key, decoded) = Encoding.DecodeString(Encoding.WithPadding(base32.StdEncoding(), base32.NoPadding), secret)
+        case decoded {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "totp: the secret is no base32:", e)); 1 }
+            result.'ok(u) -> {
+                t = if len(av) > 2 { number(av[2]) } else { Time.Unix(time.Now()) }
+                d = if len(av) > 3 { number(av[3]) } else { 6 }
+                if t < 0 || t > 2^62 || d < 6 || d > 8 { usage() } else {
+                    c = code(key, t, d)
+                    if c < 0 { ignore(fmt.Fprintln(gos.Stderr(), "totp: HMAC-SHA1 answered no 20 bytes")); 1 } else {
+                        ignore(fmt.Printf("%0*d\n", d, c))
+                        0
+                    }
+                }
+            }
+        }
+    })
+}

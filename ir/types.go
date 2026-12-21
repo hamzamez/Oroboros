@@ -34,6 +34,11 @@ func TypeText(ty string) string {
 		// A HOST STRUCT'S TYPE, braces, colons and semicolons, is written as the
 		// string it is (llvm.md §6b), and read back as one.
 		return quote(ty)
+	case appliedSet(ty) && !PlantAppliedSetBare:
+		// A SET APPLIED TO SETS, `go/hash.Constructor(go/hash.Hash)` (hash.Factory, sha1's New as a value), is one spelling with
+		// brackets in it: written bare, the reader took it for a name and a list, and totp's text did not read back
+		// (totp-2026-12-21). Written as the string it is, as a struct's type, and read back as one. PlantAppliedSetBare.
+		return quote(ty)
 	case strings.HasPrefix(ty, core.CallbackPrefix):
 		// A CALLBACK'S CLAIM is written by its name in quotes, as a call's callee
 		// is: a lending variant's has a '#', which no identifier does (ADR 0171).
@@ -70,7 +75,7 @@ func typeOf(t *core.Term) (string, error) {
 	case core.KName:
 		return t.Name, nil
 	case core.KStr:
-		if core.IsRecord(t.Str) {
+		if core.IsRecord(t.Str) || appliedSet(t.Str) {
 			return t.Str, nil
 		}
 		return "", fmt.Errorf("%s is not a type", t)
@@ -280,3 +285,12 @@ func Typed(tg *emit.Target) bool {
 // ordered-2026-11-29: `WNDENUMPROC#lend` does not read
 // (TestACallbacksClaimReadsBack).
 var PlantCallbackNameBare bool
+
+// appliedSet says a type's spelling is a set applied to sets, a name followed by one or more arguments in brackets, no space before them.
+func appliedSet(ty string) bool {
+	i := strings.IndexByte(ty, '(')
+	return i > 0 && strings.HasSuffix(ty, ")") && len(ty) > i+2 && !strings.ContainsAny(ty[:i], " {") // `prod()`, the unit's spelling, has none
+}
+
+// PlantAppliedSetBare writes an applied set bare, as before (TestAnAppliedSetReadsBack).
+var PlantAppliedSetBare bool

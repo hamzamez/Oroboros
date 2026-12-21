@@ -1,0 +1,50 @@
+// sig: A MESSAGE SIGNED, AND A SIGNATURE CHECKED (Ed25519, RFC 8032).
+//
+//   sig pub SEED              the public key of a 32-byte seed, both in hex
+//   sig sign SEED < MESSAGE   the signature of standard input, 64 bytes in hex
+//   sig verify PUB SIG < MESSAGE    "ok" and status 0 where SIG is PUB's signature of the message, "bad" and status 1 where not
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/ed25519 (targets/go). THE ALGEBRA: a signature scheme is three maps, a key k from a seed,
+// sign(k, m) and verify(pub(k), m, s), with one law, verify(pub(k), m, sign(k, m)) = true for every seed and every message, and the
+// property the law does not say and cryptography does, that no other s passes. Ed25519's private key is the seed followed by the public
+// key, k = seed ++ pub(k), so pub(k) is k's second half, read here. Signing is deterministic: one message, one signature.
+// A seed or a key that is not of its length in hex is said, and the status is 2.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/encoding/hex
+use go/crypto/ed25519
+use result
+
+// s's bytes where s is n of them in hex, else none
+fn bytes(s ∈ go.bytestring, n ∈ 1..64) (Option(Array(0..255))) {
+    (b, r) = hex.DecodeString(s)
+    case r { result.'ok(u) -> if len(b) == n { 'some(b) } else { 'none }; result.'err(e) -> 'none }
+}
+
+fn bad(what ∈ String) () { ignore(fmt.Fprintln(gos.Stderr(), "sig: not " ++ what ++ " in hex")) }
+
+fn message() { (m, r) = io.ReadAll(gos.Stdin()); ignore(r); m }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(case {
+        len(av) == 3 && go.`==`(av[1], "pub") -> case bytes(av[2], 32) {
+            'some(seed) -> { k = ed25519.NewKeyFromSeed(seed); ignore(fmt.Println(hex.EncodeToString(alloc(array { k[32 + i] : i ∈ 0..31 })))); 0 }
+            'none -> { bad("a seed of 32 bytes"); 2 }
+        }
+        len(av) == 3 && go.`==`(av[1], "sign") -> case bytes(av[2], 32) {
+            'some(seed) -> { ignore(fmt.Println(hex.EncodeToString(ed25519.Sign(ed25519.NewKeyFromSeed(seed), message())))); 0 }
+            'none -> { bad("a seed of 32 bytes"); 2 }
+        }
+        len(av) == 4 && go.`==`(av[1], "verify") -> case bytes(av[2], 32) {
+            'some(pub) -> case bytes(av[3], 64) {
+                'some(s) -> if ed25519.Verify(pub, message(), s) { ignore(fmt.Println("ok")); 0 } else { ignore(fmt.Println("bad")); 1 }
+                'none -> { bad("a signature of 64 bytes"); 2 }
+            }
+            'none -> { bad("a public key of 32 bytes"); 2 }
+        }
+        else -> { ignore(fmt.Fprintln(gos.Stderr(), "usage: sig pub SEED | sig sign SEED < MESSAGE | sig verify PUB SIG < MESSAGE")); 2 }
+    })
+}

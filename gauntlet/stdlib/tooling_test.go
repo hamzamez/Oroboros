@@ -1588,7 +1588,9 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	{"go", "targets/go", "math/rand/v2.oro", []string{"go/math/rand/v2", "go/math/rand/v2/Rand", "go/math/rand/v2/PCG", "go/math/rand/v2/ChaCha8"}, nil, true, nil, nil, nil},
 	{"go", "targets/go", "crypto/md5.oro", []string{"go/crypto/md5"}, nil, false, nil, nil, nil},
-	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, nil, nil, nil},
+	{"go", "targets/go", "crypto/sha1.oro", []string{"go/crypto/sha1"}, nil, false, map[string]string{
+		"go/crypto/sha1.NewFunc": "New itself as a value, a constant of go/hash.Factory (2A): Go's sha1.New unapplied, which the survey does not generate",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/sha256.oro", []string{"go/crypto/sha256"}, nil, false, map[string]string{
 		"go/crypto/sha256.NewFunc": "New itself as a value, a constant of go/hash.Factory (2A): Go's sha256.New unapplied, which the survey does not generate",
 	}, nil, nil},

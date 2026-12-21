@@ -34,7 +34,7 @@ call reads of an object. A value of `Bytes(x)` or `Lookup(x, p)` is a read of x'
 | 0084 item 5 | the root region, `ptrtoint` as coordinates, on a target that offers it | no: an OS target (Tier 2) |
 | **0084 item 6, Option D** | **the binders are abbreviations of view formulas**: no mode a fraction, `linear` exclusive lent and returned, `var` a fresh region, a segment the splitting law, a linear result a move, `out S` a region the host fills; a formula with ↦ and ∗ written only where no binder says it | **in part.** The binders are built, and `x ↦ _` exists as `#given` in a declaration's `ensure` (ADR 0191). The binders are **not expanded** into the formulas: `linear` and `inout` are flags with their own code, and no test expands each one and checks it means its formula. **∗ does not exist** in a claim. |
 | 0084 item 6 | two segments of one buffer lent at once, proven disjoint | **yes** (segments, 2026-12-12) |
-| 0084 item 7 | a definition returns a linear result, owned only, generative | **yes**; a segment moved out, **no** (trigger) |
+| 0084 item 7 | a definition returns a linear result, owned only, generative | **yes**; a segment moved out, **yes, by a copy** on Go and windows (run 2026-12-21, §5); its storage handed on, **no** (on windows a part's `free` needs its base) |
 | 0084 item 8 | uninitialized memory never visible; `out S` a set of tables the host fills | **yes**; uninit as a typestate (U1) **no**, by measurement |
 | 0084 item 9, P2 | a host's pointer parameter is a view lent for one call, its mode from SAL | **yes**; what it does told to LLVM (`captures(none)`, `noalias`, `readonly`…) **no**, speed alone |
 | 0084 item 10, P3 | a handle a host type with equality, its failure a niche | **yes** (ADR 0146) |
@@ -103,6 +103,19 @@ the bisection's claim, s[r − 1] ≤ i < s[r], was not established as first wri
 ## 4. Not built, and nothing decided against it
 
 From not-built and the documents, every item of the memory model left: Option D's expansion of the binders into formulas, and ∗; 0191's graph for an object's state (the epochs); `self′ == self` of a host object; a lent object
-(`Buffered`); P6's epoch (`GlobalLock`); a segment moved out; a host function writing two tables; a product of codecs;
+(`Buffered`); P6's epoch (`GlobalLock`); a segment moved out without a copy; the frame inside a program's own buffer (§5); a host function writing two tables; a product of codecs;
 LLVM's attributes from the modes; a variadic of places; shared and atomic views; uninit as a typestate; the root region; a word moved out of a dying table; per-window state; a host object holding our code. Each has its trigger in
 not-built.md; the first and the epochs have none, being the decided form of what is built.
+
+## 5. The formulas in ordinary programs (hamza, 2026-12-21: "come up with a program, or programs for the book chapter. or is something else blocking it?")
+
+Programs written in the language as it is and run, each asking for `↦` or `∗` outside a host declaration:
+
+| program | today | what it wants |
+|---|---|---|
+| two parts of one buffer lent to one call, `mix(b[0:4], b[4:8])` | runs; overlapping, refused, saying why | nothing: two modes are the `∗` |
+| two parts handed back, `split(b, m) (head linear, tail linear)` | runs, on Go and windows, each part a copy | the storage and no copy; the two modes are the `∗` |
+| a packet: `b[0] := n`, then the body into `b[1:n + 1]`, `ensure b'[0] == n` | **refused**, a correct program; accepted with the two lines the other way round | **the frame inside a buffer**: a loop that writes one part keeps what is known of the rest. No notation |
+| the same frame written by hand, `ensure ∀ k ∈ 0..lo - 1 : b'[k] == b[k]` | **refused**: not established | the same |
+| `fn line(s ∈ Scanner) (r ∈ Array(0..255)) ensure r ↦ _`, its body `Scanner.Bytes(s)` | refused by the reader: a host declaration's alone | `↦` on a definition, decided at its body as every claim of a result is (ADR 0072), so the refusal is where the fault is and not at a caller |
+| a list held in a table, reversed in place, then read by its links | runs; neither loop that follows links is proven to end, and its length is refused as at most 8 | a set defined by induction, the list segment (Reynolds 2002), whose clauses are where `∗` is written; the logic has none |

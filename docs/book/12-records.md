@@ -880,7 +880,7 @@ Not built, each waiting for a program that needs it:
   record have a zero, so `zero` of a record with a table part is refused, even where the part's set
   says its length, `set { b ∈ Array(0..9) : len(b) == 81 }`.
 - **A record whose layout the program chooses** (which part first, how many bytes each) exists
-  only for a C struct, declared by a target (chapter 22). A program's own record has no layout,
+  only for a C struct, declared by a target (chapter 25). A program's own record has no layout,
   because it has no existence at run time.
 
 Deliberately not in the language: a record whose labels depend on a run-time choice, and a

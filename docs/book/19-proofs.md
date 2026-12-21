@@ -607,7 +607,7 @@ export fn main() { io.print_int(last_zero(array { 3, 1, 0 })) }
 ```
 
 A "there is" that is *known*, as a promise of one, names its position: a position about which
-exactly that is known, and nothing else. The C chapter's buffers are proven so (§22.9): Windows
+exactly that is known, and nothing else. The C chapter's buffers are proven so (§25.9): Windows
 promises a 0 somewhere in the path it wrote, and that position is the one the claim is proven at.
 
 ## 19.5 A table a function fills

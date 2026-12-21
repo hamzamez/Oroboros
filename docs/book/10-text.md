@@ -1154,7 +1154,7 @@ turns it into `||`. Both look at each character and ask one question of it: "is 
 strings into true and false is fixed by which characters it says yes to, so these two are the
 same idea with different answers.
 
-Chapter 22 needs both at once. Some C functions take a list of strings, each followed by its own
+Chapter 25 needs both at once. Some C functions take a list of strings, each followed by its own
 0, the list ending where two 0s meet. A piece of that list may not hold a 0, which would split it,
 and may not be empty, which would end the list early:
 
@@ -1259,7 +1259,7 @@ replaces anything that is not well-formed UTF-8 with the character U+FFFD, `�`
 reserves for "something unreadable was here". It never fails. `strings.ToUpper` needed no such
 step, because Go's source shows it always produces valid text, and its declaration says so.
 
-Chapter 21 is about writing those declarations.
+Chapter 23 is about writing those declarations.
 
 ---
 

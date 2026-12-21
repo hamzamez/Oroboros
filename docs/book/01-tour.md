@@ -591,7 +591,7 @@ oro: square: its parameter n ∈ Int is any integer, and an entry point of targe
 ```
 
 The program itself runs on Windows, since `main` takes nothing; it is the exported `square` that
-no C caller could use. Chapter 22 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
+no C caller could use. Chapter 25 says what a Windows export can take and give. A bounded range is no trouble anywhere, even one whose square is above every
 word:
 
 <!-- file docs/book/code/tour/wide.oro -->
@@ -874,8 +874,8 @@ func TourMain() string {
 back. Usenet used it in the 1980s to hide a joke's punchline from anyone who did not ask to see
 it.) The λ became a Go function literal over `int32`, the set Go's declaration of `Map` gives its
 argument, and its body was proven under that set. Go holds nothing after `Map` returns, so nothing
-outlives the call. Chapter 21 is functions a host calls: what the host promises about the order
-and number of its calls, and what a λ may do under each promise. Chapter 22 is the one function
+outlives the call. Chapter 23 is functions a host calls: what the host promises about the order
+and number of its calls, and what a λ may do under each promise. Chapter 25 is the one function
 Windows keeps, a window procedure.
 
 ## 1.7 One loop, and no recursion
@@ -1299,7 +1299,7 @@ This program too has a story. In 1986 Jon Bentley asked Donald Knuth to write, a
 his "literate programming", a program that prints the most frequent words of a text. Knuth's
 answer ran to eight pages of Pascal and a data structure invented for the occasion. Bentley then
 asked Doug McIlroy to review it, and McIlroy praised it and replied with six commands joined by
-Unix pipes that did the same job. Chapter 25 reads a whole program that does it a third way.
+Unix pipes that did the same job. Chapter 27 reads a whole program that does it a third way.
 
 ## 1.9 Variants and `case`
 
@@ -1825,7 +1825,7 @@ func NotationMain() int {
 its argument, exactly as written and with no escapes. The compiler ran it, so the program holds
 the two numbers and no Roman numeral. A notation that finds its text wrong refuses the program at
 the letter that is wrong. The library has one for text as written, `text #{C:\new\table.txt}#`,
-and one for a grammar, `grammar.peg { … }` (chapter 23).
+and one for a grammar, `grammar.peg { … }` (chapter 21).
 
 ## 1.14 What is not here
 

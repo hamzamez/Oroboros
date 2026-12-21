@@ -962,7 +962,7 @@ panic: `/`'s `where` is false at a call: `/` requires people != 0, which does no
 …
 ```
 
-Where a value must be held in a word, as a host's own function asks (chapter 21), the test is
+Where a value must be held in a word, as a host's own function asks (chapter 23), the test is
 the host's checked arithmetic. And a claim that the compiler finds to be false, and not merely
 unproven, is refused with the flag as without it: there is nothing to wait for.
 
@@ -1548,8 +1548,8 @@ portable to go, browser, java — not windows
 number up to 2⁶⁰, which a JavaScript number cannot hold exactly, so on JavaScript its parameter
 is a `BigInt` and on the other three an integer word: the same set, two representations. `next`
 takes every integer. Go, the JVM and JavaScript each have a type for that, and Windows does not:
-a Windows program's callers are C's, and C has no integer of any size (chapter 22,
-§22.10, has the
+a Windows program's callers are C's, and C has no integer of any size (chapter 25,
+§25.10, has the
 whole of what a Windows export takes and gives).
 
 <!-- gen windows docs/book/code/integers/words.oro -->
@@ -1973,7 +1973,7 @@ Not built, each waiting for a program that needs it:
 
 - **An integer of any size at a Windows export.** A C caller has no such type, so an exported
   parameter that is any integer is refused there, and the format a library would hand one to C in
-  (digits and a count, or text) is undecided. Chapter 22 §22.10.
+  (digits and a count, or text) is undecided. Chapter 25 §25.10.
 - **On JavaScript**, the unsigned word as two halves does not yet divide by a small constant or
   shift by a variable, outside a `mod 2^64`; those values are `BigInt`s, correct and slower.
 - **A dead guard** is not refused (chapter 5).

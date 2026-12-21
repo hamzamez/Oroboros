@@ -1,11 +1,11 @@
-# 27. State machines
+# 22. State machines
 
-Chapter 26's editor does not compute an answer and stop. It waits, something happens, it changes
-what it remembers, and it waits again. Most programs that matter are like that: a lift, a lock, a
-bank, a protocol between two computers. This chapter is about writing such a program so that
+The programs so far computed an answer and stopped. Many programs do not. They wait, something
+happens, they change what they remember, and they wait again. Most programs that matter are like
+that: a lift, a lock, a bank, a protocol between two computers. This chapter is about writing such a program so that
 the compiler can check *what it will never do*, on every run, however long.
 
-It needs no new word of the language. Everything here is chapters 11, 12 and 18 to 23, used on
+It needs no new word of the language. Everything here is chapters 11, 12 and 18 to 21, used on
 one shape of program.
 
 > **A machine is a set of states and a step.** The step is a function from the state now, and what
@@ -13,12 +13,12 @@ one shape of program.
 >
 > **A claim that every step keeps is true for as long as the machine runs.**
 
-Every block below is checked: `go run docs/book/check.go docs/book/27-machines.md` re-runs it.
+Every block below is checked: `go run docs/book/check.go docs/book/22-machines.md` re-runs it.
 Checked 2026-12-20.
 
 ---
 
-## 27.1 A state and a step
+## 22.1 A state and a step
 
 A turnstile at a station is locked until someone pays. A coin opens it. A push lets one person
 through and locks it again. That is the whole machine, and it has two states and two things that
@@ -103,7 +103,7 @@ languages the program would find out at the station.
 
 ---
 
-## 27.2 The states are a set, and the set is a claim
+## 22.2 The states are a set, and the set is a claim
 
 Leslie Lamport's book on specifying systems (2002) opens its examples with a clock that shows
 only the hour. It is the smallest machine with a number in it, and it is enough to show the first
@@ -162,7 +162,7 @@ time. The rest of this chapter is the same argument with stronger claims in plac
 
 ---
 
-## 27.3 A choice from outside
+## 22.3 A choice from outside
 
 In the film *Die Hard with a Vengeance* (1995), John McClane and Zeus Carver stand at a fountain
 with a bomb, a 3-gallon jug and a 5-gallon jug. The bomb stops if exactly 4 gallons are put on its
@@ -240,7 +240,7 @@ not prove this one.
 
 ---
 
-## 27.4 Something every step keeps
+## 22.4 Something every step keeps
 
 A set of states says where each number may be. The interesting claims say how the numbers stand
 *to each other*. A bank with two accounts moves money between them, and whatever else happens,
@@ -382,7 +382,7 @@ A checked machine costs what an unchecked one costs.
 
 ---
 
-## 27.5 True, and still not kept
+## 22.5 True, and still not kept
 
 Two programs share a printer, or a file, or a beam of radiation. Only one may use it at a time.
 Edsger Dijkstra posed this problem in 1965, in a paper of a single page, and it has been called
@@ -398,10 +398,10 @@ on the program alone.
 
 Here is the simplest cure, a lock, as a machine. Each of two processes, `a` and `b`, is idle,
 waiting, or in its critical section. A process asks; it enters if the lock is free, and takes it;
-it leaves, and frees it. Which process moves next is not the machine's choice, so by §27.3 it is an
+it leaves, and frees it. Which process moves next is not the machine's choice, so by §22.3 it is an
 argument, `who`.
 
-The claim wanted is that the two are never in their critical sections together. Write it as §27.4
+The claim wanted is that the two are never in their critical sections together. Write it as §22.4
 wrote the bank's:
 
 <!-- file docs/book/code/machines/no-lock.oro -->
@@ -551,7 +551,7 @@ is ever inside again. That is a different kind of fault, and the next section's.
 
 ---
 
-## 27.6 Nothing gets stuck
+## 22.6 Nothing gets stuck
 
 "Never both inside" is satisfied by a machine that does nothing. A lock must also let someone
 through. The least one can ask is that the machine is never *stuck*: in every state it can be in,
@@ -609,7 +609,7 @@ somebody can is refused.
 
 ---
 
-## 27.7 Every run at once
+## 22.7 Every run at once
 
 So far the argument "it starts true and every step keeps it, so it is always true" has been made
 in prose, by this book. Chapter 20 has the words to make it a theorem the compiler checks: a
@@ -675,9 +675,9 @@ Before anything is paid, the account holds exactly 1000.
 
 ---
 
-## 27.8 One machine in place of another
+## 22.8 One machine in place of another
 
-The owner asked for an hour clock, §27.2's. What the engineer built counts the hours since it was
+The owner asked for an hour clock, §22.2's. What the engineer built counts the hours since it was
 switched on, in one growing number, and computes what to show. Is the thing that was built the
 thing that was asked for?
 
@@ -773,9 +773,9 @@ mention.
 
 ---
 
-## 27.9 Looking at every state
+## 22.9 Looking at every state
 
-Back to the fountain. Suppose the plan of §27.3 had not occurred to anyone, and the question were
+Back to the fountain. Suppose the plan of §22.3 had not occurred to anyone, and the question were
 whether 4 gallons can be measured at all. Try the tool of this chapter: claim the big jug *never*
 holds 4, as something every step keeps.
 
@@ -790,7 +790,7 @@ fn step(s ∈ Jugs, a ∈ Act) (t ∈ Jugs) where s.big != 4 ensure t.big != 4 {
 oro: step: the body does not establish its `ensure`, result.big != 4
 ```
 
-Refused. But §27.5 taught what that is worth: a refusal says the claim is *not kept*, which is not
+Refused. But §22.5 taught what that is worth: a refusal says the claim is *not kept*, which is not
 the same as *false*. Some state with something other than 4 in the big jug steps to one with 4.
 Whether the machine ever reaches that state, from two empty jugs, the refusal does not say. For the
 lock the answer was "no, say more". Here nobody knows what more to say.
@@ -850,7 +850,7 @@ export fn main() {
 -1
 ```
 
-The file's `Jugs`, `Act` and `step` are §27.3's, unchanged. The search treats `step` as what it
+The file's `Jugs`, `Act` and `step` are §22.3's, unchanged. The search treats `step` as what it
 is, a function, and calls it on every state it has found with every action there is. Four gallons
 are six steps away, so the film's plan is as short as any. Two gallons take two steps. Six gallons
 never happen, which the set `0..5` could have told us.
@@ -880,10 +880,10 @@ invariant that makes it true of the large one.
 
 ---
 
-## 27.10 The search, while compiling
+## 22.10 The search, while compiling
 
 `search.oro` finds its answer when the program runs. But the machine, the start and the goal are
-all in the source. Chapter 23 has the means to ask the question earlier: a notation is computed
+all in the source. Chapter 21 has the means to ask the question earlier: a notation is computed
 while compiling, and may refuse its text.
 
 Put the machine and the search in a module, and give it two notations:
@@ -900,7 +900,7 @@ pub notation never(w ∈ String) {
 }
 ```
 
-`digit` reads the block's one digit, and the rest of the module is §27.9's, word for word. A
+`digit` reads the block's one digit, and the rest of the module is §22.9's, word for word. A
 program uses them like any notation:
 
 <!-- file docs/book/code/machines/plan.oro -->
@@ -948,7 +948,7 @@ a compiler that had looked.
 
 ---
 
-## 27.11 It gets there
+## 22.11 It gets there
 
 Everything so far has the form "something bad never happens": never thirteen o'clock, never two
 inside, never a lost coin. Lamport named these **safety** properties in 1977, and in the same
@@ -1004,12 +1004,12 @@ read a refusal.
 
 That is the whole of what the language says about "eventually" today. It cannot say "if `b` keeps
 getting turns, `b` gets in", because that is a statement about an endless run and about a scheduler
-being fair, and the language has no way to state either. For the lock of §27.5 the honest summary
+being fair, and the language has no way to state either. For the lock of §22.5 the honest summary
 is: proven never to let two in, proven never to be stuck, and not proven to be fair to `b`.
 
 ---
 
-## 27.12 What other tools do
+## 22.12 What other tools do
 
 | | what you write | how it is checked | is it the program that runs? |
 |---|---|---|---|
@@ -1057,11 +1057,11 @@ Not built, each waiting for a program that needs it:
   over a finite machine.
 - **The state that breaks a claim.** A refused `ensure` names the claim and not a state; a refused
   `where` or index does say where it is false (chapter 18).
-- **A search the compiler writes.** §27.9's is a program, with the states numbered by hand, and
+- **A search the compiler writes.** §22.9's is a program, with the states numbered by hand, and
   nothing checks that it visits them all.
 - **Sets and sequences as states**, such as "the messages in flight": a state here has a fixed
   shape, of records, variants, and tables and maps of a stated size.
-- **Requiring that a loop ends.** It is counted (§27.11).
+- **Requiring that a loop ends.** It is counted (§22.11).
 
 The decisions behind the chapter, each with what was rejected: a header's sets are claims, and a
 declared result is decided at its definition
@@ -1088,5 +1088,5 @@ and others, "How Amazon Web Services Uses Formal Methods", *Communications of th
 
 ---
 
-Next: [chapter 28](28-memory.md), Memory. Who may write a table, until when it may be read, and
-when it is given back.
+Next: [chapter 23](23-targets.md), Targets. Where `io.print_line` comes from, and how to describe a host's
+function so that the compiler can check what you say about it.

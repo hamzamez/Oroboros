@@ -512,7 +512,7 @@ public class UseSum {
 }
 ```
 
-**Windows.** A function exported for C callers is chapter 22 §22.10's.
+**Windows.** A function exported for C callers is chapter 25 §25.10's.
 
 ## 0.6 A project of your own
 

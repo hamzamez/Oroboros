@@ -46,17 +46,17 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 18 | [Claims](18-claims.md) | how a header's sets are proven: intervals, facts, invariants |
 | 19 | [Proofs](19-proofs.md) | `ensure`, `assert`, `∀` and `∃`; claims about tables and functions; sound and not complete |
 | 20 | [Induction](20-induction.md) | `lemma` and `spec`; a loop and its meaning; what a sort promises; the sieve proven |
-| | **V. Hosts** | |
-| 21 | [Targets](21-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
-| 22 | [Calling C](22-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
-| 23 | [Notations](23-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
-| | **VI. Whole programs** | |
-| 24 | [A ledger](24-whole.md) | one real program read line by line |
-| 25 | [Counting words](25-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
-| 26 | [A text editor](26-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
-| | **VII. Machines** | |
-| 27 | [State machines](27-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
-| 28 | [Memory](28-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
+| | **V. Languages and machines** | |
+| 21 | [Notations](21-notations.md) | a keyword and a block of text, computed while compiling; `text`, a fault at its line and column, a grammar |
+| 22 | [State machines](22-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| | **VI. Hosts** | |
+| 23 | [Targets](23-targets.md) | host modules, writing a declaration, a function the host calls, portability computed |
+| 24 | [Memory](24-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
+| 25 | [Calling C](25-c.md) | a C function by its prototype; structs are records; a window procedure; an export as a C function |
+| | **VII. Whole programs** | |
+| 26 | [A ledger](26-whole.md) | one real program read line by line |
+| 27 | [Counting words](27-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
+
 
 The book was rewritten for the evaluator on 2026-12-07 (hamza: "a lot has change in the language,
 it is a time for a rewrite of the book"): where chapters 2 to 6 said *reduction*, they now say
@@ -71,7 +71,7 @@ record, finding or result document. Each chapter ends with **"Not built yet, and
 decisions"**: what is specified and not built, and the decisions behind the chapter, with their
 links. A story is told only where its facts are known, and an example only where it was run.
 
-**Renumbered five times.** On 2026-11-20 two chapters were added, Records and Calling C, and the
+**Renumbered six times.** On 2026-11-20 two chapters were added, Records and Calling C, and the
 chapters after each moved up. On 2026-11-23 "From a file to a program" became chapter 0 and every
 chapter after it moved up by one. On 2026-12-01 Maps was split from State and Proofs from Claims,
 and two whole programs were added:
@@ -97,6 +97,21 @@ moved up by one: A ledger is 24, Counting words 25, A text editor 26. A finding 
 The same day State machines was added as chapter 27, at the end, since it uses the proofs of chapters 18 to 20 and chapter 23's notations: nothing was renumbered.
 On 2026-12-21 §9.9 got the program of its own story (hamza: the Vancouver index was told and a bank was shown): an index that drops its fourth digit beside one that rounds it, over a market that goes nowhere. The bank's interest example after it was removed (hamza: §9.6 says the same of ties, and better).
 The same day Memory was added as chapter 28, at the end (hamza: "the one thing I was hoping to see but didn't is the memory model and how to reason about it"): it gathers what chapters 15, 16, 21 and 22 each say of memory, and adds a window that leaves, the call that ends a window, a buffer handed on, reading `↦`, and when memory is given back on each target. Chapter 27's last paragraph moved to it.
+
+On 2026-12-21, later, the chapters after Induction were put in the order of what each leans on (hamza: notations and state machines
+before targets), and A text editor left the book with TinyRetroPad, which has a repository and a tutorial of its own. Memory goes
+after Targets, whose declarations half of it reads, and before Calling C, which leans on it. A finding below keeps its day's number.
+
+| the numbers until 2026-12-21 | the numbers since |
+|---|---|
+| 21 Targets | 23 Targets |
+| 22 Calling C | 25 Calling C |
+| 23 Notations | 21 Notations |
+| 24 A ledger | 26 A ledger |
+| 25 Counting words | 27 Counting words |
+| 26 A text editor | gone: TinyRetroPad's own tutorial |
+| 27 State machines | 22 State machines |
+| 28 Memory | 24 Memory |
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1645,7 +1660,16 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      then `t = utf8_encode("....")` and `t[i]`, i = 0 at run, prints 97 where the language says 46: the Go gives the call the
      literal's static table, and the next use of the literal reads it. **A wrong answer**, on Go; other targets and an `array { … }`
      literal not tried. The program is accepted because a table made where it stands is the call's own, which static data is not.
-     Chapter 28 gives such a host a `var` only. Open. (`repro/finding-341/literal-written.oro`.)
+     Chapter 28 gives such a host a `var` only. **Fixed** 2026-12-21 (on the compiler's branch, L166): a table made where it stands, given where
+     a call may write, is made for the call. (`repro/finding-341/literal-written.oro`.)
+342. **An `Option` given where its value is wanted is called a tuple of 2** (2026-12-21, TinyRetroPad's tutorial): `w = winuser.CreateWindowExA(…)`
+     and `winuser.SetWindowTextA(w, "hello")` give *in argument 1 of `windows/winuser`.SetWindowTextA: a tuple of 2 is a tuple, but
+     `windows/windef`.HWND is required here*. The refusal is right and its words are the representation's: the reader wrote an
+     `Option(HWND)` and forgot the `case`. Open. (`repro/finding-342/option-as-tuple.oro`.)
+343. **A refusal names a C string's variant of a function, `CreateFileA#nul1`** (2026-12-21, TinyRetroPad's tutorial, lesson 5): a table
+     with no 0 given to `fileapi.CreateFileA` is refused, rightly, as *`windows/fileapi`.`CreateFileA#nul1`'s `where` is false at a call:
+     … requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0, which does not hold*: the name is one no program wrote, and `p(i)` is `p[i]` to a reader.
+     The lesson quotes it as it is (`docs/code/no-zero.oro` in TinyRetroPad's repository). Open.
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

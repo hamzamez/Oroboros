@@ -1715,9 +1715,9 @@ until there is none". Neither is wrong. This one makes you write the limit down.
 - **A cell or a buffer does not leave its block.** A function may read and write the block's
   `var` (§15.2, §15.3), and so may not be returned or kept by anything that outlives the block.
   A function handed to a platform may write one only where the platform promises the order of
-  its calls (§21.6). To give state to a definition, lend it: a buffer with `linear`, a cell with
+  its calls (§23.6). To give state to a definition, lend it: a buffer with `linear`, a cell with
   `inout`. (A window procedure, a function Windows calls back with each message, keeps its state
-  in a cell of the block around it. Chapter 22.)
+  in a cell of the block around it. Chapter 25.)
 - **No growing.** A buffer's length is fixed where it is made (§15.8). Appending to a table
   that grows is not in the language.
 - **No global variables.** There is nowhere outside a block to put a `var`. Everything a
@@ -1790,7 +1790,7 @@ Not built, each waiting for a program that needs it:
 - **A number with a point in a buffer** (chapter 9). A cell holds one.
 - **A store into one cell of a buffer of tables**, `g[1][2] := 5`: store the row.
 - **A borrow that a later call ends**, such as a lock held until an unlock, and a buffer handed
-  to something that keeps it; chapter 22 has the one case built, a window's state.
+  to something that keeps it; chapter 25 has the one case built, a window's state.
 - **Tasks.** Nothing here runs at the same time as anything else. Concurrency is designed, as
   processes that share nothing and send each other messages
   ([ADR 0081](../decisions/0081-concurrency-is-typed-processes.md)), and not built.

@@ -121,55 +121,41 @@ func GenMain() int {
 					continue
 				}
 				v157 := (v101.Sum(v147))
-				var v162 int
-				if (len(v157) == 20) {
-					v167 := (int(v157[19]) & 15)
-					var v193 int = 0
-					var v194 int = v53
-					var v195 int = 1
-					var v196 int = 10
-					for ; ; v193 = (v193 + 1) {
-						if (v194 == 0) {
-							break
-						}
-						if (v193 >= 63) {
-							break
-						}
-						var v206 int
-						if ((v194 & 1) == 1) {
-							v206 = (v195 * v196)
-						} else {
-							v206 = v195
-						}
-						v209 := (v194 >> 1)
-						var v212 int
-						if (v209 > 0) {
-							v212 = (v196 * v196)
-						} else {
-							v212 = v196
-						}
-						v194, v195, v196 = v209, v206, v212
-						continue
+				v162 := (int(v157[19]) & 15)
+				var v188 int = 0
+				var v189 int = v53
+				var v190 int = 1
+				var v191 int = 10
+				for ; ; v188 = (v188 + 1) {
+					if (v189 == 0) {
+						break
 					}
-					v162 = ((((((int(v157[v167]) & 127) * 16777216) + (int(v157[(v167 + 1)]) * 65536)) + (int(v157[(v167 + 2)]) * 256)) + int(v157[(v167 + 3)])) % v195)
-				} else {
-					v162 = -1
+					if (v188 >= 63) {
+						break
+					}
+					var v201 int
+					if ((v189 & 1) == 1) {
+						v201 = (v190 * v191)
+					} else {
+						v201 = v190
+					}
+					v204 := (v189 >> 1)
+					var v207 int
+					if (v204 > 0) {
+						v207 = (v191 * v191)
+					} else {
+						v207 = v191
+					}
+					v189, v190, v191 = v204, v201, v207
+					continue
 				}
-				var v220 int
-				if (v162 < 0) {
-					v222 := (os.Stderr)
-					fmt.Fprintln(v222, "totp: HMAC-SHA1 answered no 20 bytes")
-					v220 = 1
-				} else {
-					fmt.Printf("%0*d\n", v53, v162)
-					v220 = 0
-				}
-				v89 = v220
+				fmt.Printf("%0*d\n", v53, ((((((int(v157[v162]) & 127) * 16777216) + (int(v157[(v162 + 1)]) * 65536)) + (int(v157[(v162 + 2)]) * 256)) + int(v157[(v162 + 3)])) % v190))
+				v89 = 0
 			}
 			v30 = v89
 		} else {
-			v235 := (os.Stderr)
-			fmt.Fprintln(v235, "totp: the secret is no base32:", v28)
+			v217 := (os.Stderr)
+			fmt.Fprintln(v217, "totp: the secret is no base32:", v28)
 			v30 = 1
 		}
 		v11 = v30

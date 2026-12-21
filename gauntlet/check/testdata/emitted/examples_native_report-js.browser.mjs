@@ -23,6 +23,6 @@ export function genMain() {
 		continue;
 	}
 	console.log(v22);
-	return v22;
+	return;
 }
 

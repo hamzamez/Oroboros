@@ -109,6 +109,10 @@ examples/codec/base64law.oro go 34828
 examples/codec/base64law.oro browser 35187
 examples/codec/base64law.oro java 34625
 examples/codec/base64law.oro windows 71046
+examples/codec/qp.oro go 468
+examples/codec/qp.oro browser 109
+examples/codec/qp.oro java 93
+examples/codec/qp.oro windows 125
 examples/crypto/sig.oro go 343
 examples/crypto/sig.oro browser 78
 examples/crypto/sig.oro java 156

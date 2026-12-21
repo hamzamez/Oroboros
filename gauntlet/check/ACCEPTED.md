@@ -12311,3 +12311,22 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - source removed — `examples/trp/window.oro go`
 - source removed — `examples/trp/window.oro java`
 - source removed — `examples/trp/window.oro windows`
+
+## 2026-12-21 — on 91f274e7, with uncommitted changes
+
+**Reason:** The batch of 2026-12-21: qp on four targets, totp's size of a hash a proof, report's and sieve's text on JavaScript; reviewed at each step, emission unchanged since by the signature of a call and by a name below one taken down
+
+1232 runs: 875 emitted, 357 refused; 7973 of 7975 integer operations bounded, 1597 of 1628 loops proven. compiler pass, differential pass, tooling pass.
+
+10 change(s):
+
+- new source — `examples/codec/qp.oro browser`
+- new source — `examples/codec/qp.oro go`
+- new source — `examples/codec/qp.oro java`
+- new source — `examples/codec/qp.oro windows`
+- compiler output changed — `examples/crypto/totp.oro browser`
+- emitted text changed — `examples/crypto/totp.oro go`
+- compiler output changed — `examples/crypto/totp.oro java`
+- compiler output changed — `examples/crypto/totp.oro windows`
+- emitted text changed — `examples/native/report-js.oro browser`
+- emitted text changed — `examples/native/sieve-js.oro browser`

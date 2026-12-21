@@ -332,6 +332,17 @@
    note: main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/codec/base64law.oro windows emitted c9c0fcc2fa7f461537db1c4ad4e6080b29c5658f5bd123ae5985cb2b69970fea
    note: main: 106 of 106 integer operations bounded; 9 of 9 loop(s) proven terminating
+== examples/codec/qp.oro go emitted 3847aefc7816814420cd0a510ffebea5d3f7046771bae501f05d264ef183d066
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/codec/qp.oro browser refused
+   oro: examples/codec/qp.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/qp.oro java refused
+   oro: examples/codec/qp.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/qp.oro windows refused
+   oro: examples/codec/qp.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
 == examples/crypto/sig.oro go emitted e7b1b680340a8e8df944e8a9204d12193ac29351ffac76ebcc83f502acd515a1
    note: main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/crypto/sig.oro browser refused
@@ -343,16 +354,16 @@
 == examples/crypto/sig.oro windows refused
    oro: examples/crypto/sig.oro: in bad, line 26: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
-== examples/crypto/totp.oro go emitted f19320b0bc559da51747373180e92b8d281f6beee21e7fb86a83b959c9a4897f
+== examples/crypto/totp.oro go emitted 38b8f9debd807e72f856524957c939ce05a42663160f826fb02eace43132136c
    note: main: 16 of 16 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/crypto/totp.oro browser refused
-   oro: examples/crypto/totp.oro: in code, line 36: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/crypto/totp.oro: in code, line 37: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/hash/Hash` matched no file on the search path and this target provides no module go/hash/Hash either, so every name from it is unbound. Check the path.
 == examples/crypto/totp.oro java refused
-   oro: examples/crypto/totp.oro: in code, line 36: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/crypto/totp.oro: in code, line 37: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/hash/Hash` matched no file on the search path and this target provides no module go/hash/Hash either, so every name from it is unbound. Check the path.
 == examples/crypto/totp.oro windows refused
-   oro: examples/crypto/totp.oro: in code, line 36: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/crypto/totp.oro: in code, line 37: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/hash/Hash` matched no file on the search path and this target provides no module go/hash/Hash either, so every name from it is unbound. Check the path.
 == examples/dot.oro go refused
    oro: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1215,7 +1226,7 @@
 == examples/native/report-js.oro go refused
    oro: examples/native/report-js.oro: in main, line 33: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js/console` matched no file on the search path and this target provides no module js/console either, so every name from it is unbound. Check the path.
-== examples/native/report-js.oro browser emitted 44525ec509acedbb3dcdce06c503b52c7145e61331a84fcb48f71055867445fe
+== examples/native/report-js.oro browser emitted c477fc352fc3b2b1048ac0db4a93c44e16fee4435748a3f147b59469eeb7a800
    note: main: 2 of 2 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/native/report-js.oro java refused
    oro: examples/native/report-js.oro: in main, line 33: `js/console`.log is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1267,7 +1278,7 @@
 == examples/native/sieve-js.oro go refused
    oro: examples/native/sieve-js.oro: in cross, line 7: js.`<` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use js` matched no file on the search path and this target provides no module js either, so every name from it is unbound. Check the path.
-== examples/native/sieve-js.oro browser emitted c376759e70cea5a0e8bfc687ead8a962aedccad98064696f3aa989b695926300
+== examples/native/sieve-js.oro browser emitted a3d6e4f2a147475e69ca8b294e6f2fa787d3dd0ec7210649608fd8620ef090df
    note: sieve-count: 0 of 0 integer operations bounded; 2 of 3 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/native/sieve-js.oro java refused

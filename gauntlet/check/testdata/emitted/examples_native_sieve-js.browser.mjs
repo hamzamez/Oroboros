@@ -33,9 +33,8 @@ export function genMain() {
 		v27 = (v27 + 1);
 		continue;
 	}
-	const v42 = ("primes: ".concat((String(v27))));
-	console.log(v42);
-	return v42;
+	console.log(("primes: ".concat((String(v27)))));
+	return;
 }
 
 export function genSieveCount(v0) {

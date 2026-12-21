@@ -459,7 +459,7 @@ go	docs/book/code/numbers/grid.oro	0
 go	docs/book/code/numbers/half.oro	0	
 go	docs/book/code/numbers/harmonic.oro	0	
 go	docs/book/code/numbers/ieee.oro	0	
-go	docs/book/code/numbers/interest.oro	0	
+go	docs/book/code/numbers/index.oro	0	
 go	docs/book/code/numbers/laws.oro	0	
 go	docs/book/code/numbers/literals.oro	0	
 go	docs/book/code/numbers/mean.oro	0	
@@ -1151,7 +1151,7 @@ windows	docs/book/code/numbers/grid.oro	0
 windows	docs/book/code/numbers/half.oro	0	
 windows	docs/book/code/numbers/harmonic.oro	0	
 windows	docs/book/code/numbers/ieee.oro	0	
-windows	docs/book/code/numbers/interest.oro	0	
+windows	docs/book/code/numbers/index.oro	0	
 windows	docs/book/code/numbers/laws.oro	0	
 windows	docs/book/code/numbers/literals.oro	0	
 windows	docs/book/code/numbers/mean.oro	0	

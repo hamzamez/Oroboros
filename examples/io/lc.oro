@@ -1,0 +1,39 @@
+// lc FILE...: each file's count of lines and its name, one to a line, then the total; a file that cannot be read is said by a Logger
+// writing to standard error, and the status is then 1.
+//
+// THE ALGEBRA. A file's lines are the fibers of its bytes between newlines, and a count of them is the number of newlines, and one more
+// where the last byte is none (POSIX's "incomplete line"): the length of a word in the free monoid, a homomorphism to (ℕ, +), so the
+// total is the sum. log.Logger is a writer with a prefix, each Printf one line of it.
+use go
+use go/os as gos
+use go/log
+use go/log/Logger
+use go/fmt
+use result
+
+cap_files = 2^20
+
+// a file's lines: its newlines, and one more where it does not end in one
+fn lines(b) {
+    loop i = 0, n = 0 {
+        i >= len(b) -> if len(b) > 0 && b[len(b) - 1] != 10 { n + 1 } else { n }
+        b[i] == 10 -> again(i + 1, n + 1)
+        else -> again(i + 1, n)
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    say = log.New(gos.Stderr(), "lc: ", 0)
+    loop k = 1, total = 0, bad = 0 {
+        k >= len(av) || k >= cap_files -> { ignore(fmt.Println(total, "total")); gos.Exit(bad) }
+        else -> case gos.ReadFile(av[k]) {
+            result.'err(e) -> { ignore(Logger.Printf(say, "%s: %v", av[k], e)); again(k + 1, total, 1) }
+            result.'ok(b) -> {
+                n = lines(b)
+                ignore(fmt.Println(n, av[k]))
+                again(k + 1, total + n, bad)
+            }
+        }
+    }
+}

@@ -42,9 +42,9 @@ module go/flag {
 
     // the arguments Parse left, and how many flags it set
     pub fn Args() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "flag.Args()" import "flag" }
-    pub fn NArg() (Nat) { host expr "flag.NArg()" import "flag" }
+    pub fn NArg() (0..2^63-1) { host expr "flag.NArg()" import "flag" }
     pub fn Arg(i ∈ Word) (bytestring) { host expr "flag.Arg(${i})" import "flag" }
-    pub fn NFlag() (Nat) { host expr "flag.NFlag()" import "flag" }
+    pub fn NFlag() (0..2^63-1) { host expr "flag.NFlag()" import "flag" }
 
     // a cell's value, read where the program reads it
     pub fn BoolValue(p ∈ BoolPtr) (Bool) { host expr "*${p}" }

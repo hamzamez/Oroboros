@@ -567,6 +567,18 @@
    note: main: 63 of 63 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/io/jsonfmt.oro windows emitted 93d72e321a836a26aace581531909fb0ec7cab1e1a16a230d1f7ec8215cf6d7e
    note: main: 141 of 141 integer operations bounded; 19 of 19 loop(s) proven terminating
+== examples/io/lc.oro go emitted 770888f63a9b49afd17b6515d7b3eeb33a1557683a79e2e6846bcc3f9c7d078d
+   note: main: 5 operation(s) or conversion(s) in the unsigned word
+   note: main: 8 of 8 integer operations bounded; 2 of 2 loop(s) proven terminating
+== examples/io/lc.oro browser refused
+   oro: examples/io/lc.oro: in main, line 29: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/io/lc.oro java refused
+   oro: examples/io/lc.oro: in main, line 29: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
+== examples/io/lc.oro windows refused
+   oro: examples/io/lc.oro: in main, line 29: `go/os`.Exit is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/os` matched no file on the search path and this target provides no module go/os either, so every name from it is unbound. Check the path.
 == examples/io/roundtrip.oro go emitted 01e71c00eafc9bf1f27d674bb1cdd141f0f4f9c219389e8f0f63900e482a68ec
    note: main: 6 of 6 integer operations bounded; 0 of 0 loop(s) proven terminating
 == examples/io/roundtrip.oro browser refused
@@ -1316,6 +1328,17 @@
    note: wordcount: 11 of 11 integer operations bounded; 3 of 3 loop(s) proven terminating
 == examples/native/wordcount-win.oro windows emitted 9005239c90ea161768d0515a4b8fff60eca0f561575e7b67c45a47c92e73288c
    note: wordcount: 11 of 11 integer operations bounded; 28 of 28 loop(s) proven terminating
+== examples/net/urls.oro go emitted 542b980fffd541991d371fb3a527d5ba8ffd0ca36c562709e442858ee3e42c4e
+   note: main: 2 of 2 integer operations bounded; 1 of 1 loop(s) proven terminating
+== examples/net/urls.oro browser refused
+   oro: examples/net/urls.oro: in lines, line 24: `go/log`.Printf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/log` matched no file on the search path and this target provides no module go/log either, so every name from it is unbound. Check the path.
+== examples/net/urls.oro java refused
+   oro: examples/net/urls.oro: in lines, line 24: `go/log`.Printf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/log` matched no file on the search path and this target provides no module go/log either, so every name from it is unbound. Check the path.
+== examples/net/urls.oro windows refused
+   oro: examples/net/urls.oro: in lines, line 24: `go/log`.Printf is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/log` matched no file on the search path and this target provides no module go/log either, so every name from it is unbound. Check the path.
 == examples/num/cash.oro go emitted 6a99f3286056ad9d75b6858131908494c349c8cc050bc1b4aa26751cecd0a7fa
    note: receipt: 31 of 31 integer operations bounded; 1 of 1 loop(s) proven terminating
    note: main: 0 of 0 integer operations bounded; 0 of 0 loop(s) proven terminating

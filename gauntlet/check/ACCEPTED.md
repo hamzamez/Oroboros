@@ -12151,3 +12151,20 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/os/tarc.oro go`
 - new source — `examples/os/tarc.oro java`
 - new source — `examples/os/tarc.oro windows`
+
+## 2026-12-21 — on ae2109c2, with uncommitted changes
+
+**Reason:** urls and lc, eight new sources
+
+1256 runs: 875 emitted, 381 refused; 6932 of 6934 integer operations bounded, 1576 of 1608 loops proven. compiler pass, differential pass, tooling pass.
+
+8 change(s):
+
+- new source — `examples/io/lc.oro browser`
+- new source — `examples/io/lc.oro go`
+- new source — `examples/io/lc.oro java`
+- new source — `examples/io/lc.oro windows`
+- new source — `examples/net/urls.oro browser`
+- new source — `examples/net/urls.oro go`
+- new source — `examples/net/urls.oro java`
+- new source — `examples/net/urls.oro windows`

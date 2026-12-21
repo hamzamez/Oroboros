@@ -189,6 +189,10 @@ examples/io/jsonfmt.oro go 1046
 examples/io/jsonfmt.oro browser 46
 examples/io/jsonfmt.oro java 1093
 examples/io/jsonfmt.oro windows 3765
+examples/io/lc.oro go 437
+examples/io/lc.oro browser 140
+examples/io/lc.oro java 78
+examples/io/lc.oro windows 218
 examples/io/roundtrip.oro go 218
 examples/io/roundtrip.oro browser 31
 examples/io/roundtrip.oro java 125
@@ -469,6 +473,10 @@ examples/native/wordcount-win.oro go 203
 examples/native/wordcount-win.oro browser 140
 examples/native/wordcount-win.oro java 109
 examples/native/wordcount-win.oro windows 2187
+examples/net/urls.oro go 390
+examples/net/urls.oro browser 78
+examples/net/urls.oro java 93
+examples/net/urls.oro windows 187
 examples/num/cash.oro go 484
 examples/num/cash.oro browser 437
 examples/num/cash.oro java 390

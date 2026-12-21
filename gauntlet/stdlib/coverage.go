@@ -50,7 +50,7 @@ var causeText = map[string]string{
 	"E": "complex numbers (no complex type)",
 	"F": "raw handles, uintptr (platform-specific)",
 	"G": "variadic over one type: CLOSABLE as Go's spread, f(xs...) over a table",
-	"H": "variadic over any: built (ADR 0046, Array(go.Value) variadic); CLOSABLE: the declarations' check of one reads a module of restrictions alone",
+	"H": "a variadic, declarable today (ADR 0046; a method's line read since surveywalls-2026-12-21): work",
 	"I": "out-parameters: CLOSABLE as templates that own the pointer",
 	"J": "scratch the host may overwrite (a write-borrow)",
 	"K": "a type from a package with no file (time, io/fs, unicode, syscall)",
@@ -58,6 +58,7 @@ var causeText = map[string]string{
 	"M": "a callback whose writes are its point, called in an order go doc does not state: its λ may write nothing of the caller's",
 	"N": "a callback under a type parameter (a hash's constructor, func() H)",
 	"O": "a λ reading a table the host permutes during the call (sort.Slice's less over its interface{} slice)",
+	"P": "a variadic statement that does not return, its result ∅ (ADR 0090): log's Fatal and Panic, not tried",
 }
 
 // The names whose cause their signature does not show, read one at a time.
@@ -105,6 +106,8 @@ func init() {
 	put("H", `fmt:Append fmt:Appendf fmt:Appendln`)
 	put("I", `fmt:Fscan fmt:Fscanf fmt:Fscanln fmt:Scan fmt:Scanf fmt:Scanln fmt:Sscan fmt:Sscanf fmt:Sscanln`)
 	put("J", `bufio:Scanner.Buffer io:CopyBuffer`)
+	put("P", `log:Fatal log:Fatalf log:Fatalln log:Panic log:Panicf log:Panicln log:Logger.Fatal log:Logger.Fatalf log:Logger.Fatalln
+		log:Logger.Panic log:Logger.Panicf log:Logger.Panicln`)
 	put("M", `math/rand/v2:Shuffle math/rand/v2:Rand.Shuffle math/rand:Shuffle math/rand:Rand.Shuffle`)
 	put("N", `crypto/hkdf:Expand crypto/hkdf:Extract crypto/hkdf:Key crypto/pbkdf2:Key`)
 	put("O", `sort:Slice sort:SliceIsSorted sort:SliceStable`)
@@ -193,10 +196,10 @@ func main() {
 	for _, c := range cs {
 		fmt.Printf("  %s %4d  %s\n", c, count[c], causeText[c])
 	}
-	declarable := dec + count["L"] + count["K"]
-	closable := declarable + count["G"] + count["H"] + count["I"]
+	declarable := dec + count["L"] + count["K"] + count["H"]
+	closable := declarable + count["G"] + count["I"]
 	fmt.Printf("\ndeclarable today, with the packages K needs: %d of %d, %.1f%%\n", declarable, all, 100*float64(declarable)/float64(all))
-	fmt.Printf("and with the closable G, H and I:            %d of %d, %.1f%%\n", closable, all, 100*float64(closable)/float64(all))
+	fmt.Printf("and with the closable G and I:               %d of %d, %.1f%%\n", closable, all, 100*float64(closable)/float64(all))
 }
 
 func causeOf(n name) string {

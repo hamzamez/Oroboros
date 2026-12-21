@@ -1596,6 +1596,19 @@ var handDeclared = []handEntry{
 	{"go", "targets/go", "crypto/sha3.oro", []string{"go/crypto/sha3", "go/crypto/sha3/SHA3", "go/crypto/sha3/SHAKE"}, nil, true, map[string]string{
 		"go/crypto/sha3.New256Func": "New256 itself as a value, a constant of go/hash.Constructor(SHA3) (2A, ADR 0220 item 4): Go's sha3.New256 unapplied, which the survey does not generate",
 	}, nil, nil},
+	// checked since surveywalls-2026-12-21, which found NArg and NFlag claiming Nat, past the int Go answers
+	{"go", "targets/go", "flag.oro", []string{"go/flag", "go/flag/Flag"}, nil, true, map[string]string{
+		"go/flag.BoolValue":     "a pointer's dereference, *p, which the survey does not generate",
+		"go/flag.IntValue":      "a pointer's dereference, *p, which the survey does not generate",
+		"go/flag.StringValue":   "a pointer's dereference, *p, which the survey does not generate",
+		"go/flag.Parse":         "a statement of no argument and no result, which the survey does not generate",
+		"go/flag.PrintDefaults": "a statement of no argument and no result, which the survey does not generate",
+		"go/flag.Visit":         "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/flag.VisitAll":      "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/flag/Flag.Name":     "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/flag/Flag.Usage":    "a field read, the struct's projection; the survey generates its literal, not its projections",
+		"go/flag/Flag.DefValue": "a field read, the struct's projection; the survey generates its literal, not its projections",
+	}, nil, nil},
 	{"go", "targets/go", "crypto/subtle.oro", []string{"go/crypto/subtle"}, nil, false, map[string]string{
 		"go/crypto/subtle.WithDataIndependentTiming": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 	}, nil, nil},
@@ -2492,6 +2505,9 @@ func agreeSpread(word core.Word, module, n string, h emit.Prim, hres func(string
 		return fmt.Errorf("%s spreads a table, and the host exports no variadic %s", n, n)
 	}
 	g := emit.Prim{Name: n, Import: h.Import, Form: f.pkg + "." + n + "("}
+	if f.method {
+		g.Form = "%s." + n + "(" // the receiver, as the hand template holds it
+	}
 	g.Args = append(append([]string(nil), f.fixed...), "array "+f.variadic)
 	g.Results = f.results
 	if h.Kind == "stmt" {
@@ -2849,6 +2865,7 @@ type goFunc struct {
 	pkg            string
 	fixed, results []string
 	variadic       string
+	method         bool // its receiver its first fixed parameter, its form %s.M(
 }
 
 var (
@@ -2898,10 +2915,38 @@ func manifestFuncs() map[string]goFunc {
 				}
 				funcsAll["go/"+pkg+"."+m[2]] = g
 			}
+			// A METHOD, `method (*Logger) Print(...interface{})`, keyed as the hand files key it, go/log/Logger.Print, its
+			// receiver its first parameter: read, a variadic method had no line to be compared with (log's Logger.Printf).
+			for _, line := range strings.Split(string(b), "\n") {
+				m := reMethodLine.FindStringSubmatch(strings.TrimSpace(line))
+				if m == nil {
+					continue
+				}
+				pkg, ptr, typ, meth := m[1], m[2], m[3], m[4]
+				base := pkg
+				if i := strings.LastIndex(pkg, "/"); i >= 0 {
+					base = pkg[i+1:]
+				}
+				g := goFunc{pkg: base, method: true}
+				g.fixed = append(g.fixed, goToHandIn(base, ptr+typ))
+				for _, a := range splitGoList(m[5]) {
+					if v, ok := strings.CutPrefix(a, "..."); ok {
+						g.variadic = goToHandIn(base, v)
+						continue
+					}
+					g.fixed = append(g.fixed, goToHandIn(base, a))
+				}
+				for _, r := range splitGoList(strings.Trim(m[6], "()")) {
+					g.results = append(g.results, goToHandIn(base, r))
+				}
+				funcsAll["go/"+pkg+"/"+typ+"."+meth] = g
+			}
 		}
 	})
 	return funcsAll
 }
+
+var reMethodLine = regexp.MustCompile(`^pkg ([^, ]+), method \((\*?)(\w+)\) (\w+)\((.*?)\) ?(.*?)( #\d+)?$`)
 
 // apiVersion is a Go API manifest's minor version: go1.txt is 0, go1.N.txt is N.
 func apiVersion(path string) int {
@@ -3522,5 +3567,28 @@ func TestAWordSpelledByItsRangeIsTheHostsType(t *testing.T) {
 	}
 	if rangeIs(w, "array int 0 9", "array int") || rangeIs(w, "int 0 9", "array int") {
 		t.Error("a table of digits is a precondition, and a digit no table")
+	}
+}
+
+// A VARIADIC METHOD IS CHECKED AGAINST ITS LINE (surveywalls-2026-12-21, the H wall): log's Logger.Printf by hand, against Go's
+// `method (*Logger) Printf(string, ...interface{})`; the manifest's methods had not been read, so no variadic method had a line. The
+// fault: the same declaration with a parameter more, which must be refused.
+func TestAVariadicMethodIsCheckedAgainstItsLine(t *testing.T) {
+	tg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p, ok := tg.Prims.Get("go/log/Logger.Printf")
+	if !ok {
+		t.Fatal("go/log/Logger.Printf is not declared")
+	}
+	if err := agreeSpread(tg.Word, "go/log/Logger", "Printf", p, realization(tg)); err != nil {
+		t.Errorf("Logger.Printf as declared: %v", err)
+	}
+	bad := p
+	bad.Args = append([]string{bad.Args[0], "go.bytestring"}, bad.Args[1:]...)
+	bad.Form = "%s.Printf(%s, %s, %s...)"
+	if err := agreeSpread(tg.Word, "go/log/Logger", "Printf", bad, realization(tg)); err == nil {
+		t.Errorf("Logger.Printf with a parameter more was taken for Go's: the check cannot fail")
 	}
 }

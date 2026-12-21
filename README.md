@@ -167,7 +167,7 @@ built ([closedloop](gauntlet/results/closedloop-2026-12-18.md)), and the form is
 ([notationname](gauntlet/results/notationname-2026-12-20.md)). `grammar.peg { … }` says where a grammar's text is wrong ([pegplace](gauntlet/results/pegplace-2026-12-19.md)).
 
 The compiler proves that a binary search ends, and a merge sort by widths, a heap's sift, a loop over a large number that halves it, and a
-writer that stops when nothing more is written: 1,573 of the corpus's 1,605 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
+writer that stops when nothing more is written: 1,576 of the corpus's 1,608 loops ([goeson](gauntlet/results/goeson-2026-12-20.md)). The
 rest read a file to its end, or wait for messages.
 
 A constant past the machine word is held in the smallest form that holds it and its uses, so one comparison makes no value an integer
@@ -212,8 +212,9 @@ A value a host made, given where another type is wanted, is refused where the pr
 check had failed ([hostmade](gauntlet/results/hostmade-2026-12-21.md)); a function given to a host answers what a call may give, and a
 count of one bounds what it writes ([lambdagives](gauntlet/results/lambdagives-2026-12-21.md)).
 
-1. Go's `log` declared whole, and its file checked against Go.
-2. Two more programs on Go's packages: by `log`, and by `net/url`.
+Go's `log` is declared, its variadic methods checked against Go's own lines, which no variadic method had been, and `flag`'s file
+checked at last, which found two claims past Go's word; `urls` resolves references as RFC 3986 says and `lc` counts lines, each level
+with Go by hand ([logurls](gauntlet/results/logurls-2026-12-21.md)).
 
 ## Try it
 

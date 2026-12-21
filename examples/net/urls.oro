@@ -1,0 +1,54 @@
+// urls BASE: each reference on standard input, one to a line, resolved against BASE and written whole, one to a line. A line that is no
+// reference is said, with its number, and skipped; the status is then 1, and 2 for a BASE that is no absolute URL.
+//
+// THE ALGEBRA. Resolution is RFC 3986 §5.2's function R(B, r) of an absolute base B and a reference r: a reference that has a scheme is
+// itself, with its dots removed; one that has an authority keeps B's scheme; one that has a path merges it with B's and removes the
+// dots; one that has none keeps B's path, and its query where it has none. R(B, B) = B, and R(B, R(B, r)) = R(B, r): its image is
+// absolute and resolves to itself. Go's net/url's ResolveReference is R; log says what is skipped.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer as Out
+use go/net/url
+use go/net/url/URL
+use go/log
+use go/fmt
+use result
+
+cap_lines = 2^40
+
+fn lines(base, out) {
+    in = bufio.NewScanner(gos.Stdin())
+    loop k = 1, bad = 0 {
+        k >= cap_lines -> { ignore(log.Printf("more than %d lines", cap_lines)); 1 }
+        !Scanner.Scan(in) -> case Scanner.Err(in) { result.'err(e) -> { ignore(log.Println(e)); 1 }; result.'ok(u) -> bad }
+        else -> case url.Parse(Scanner.Text(in)) {
+            result.'err(e) -> { ignore(log.Printf("line %d: %v", k, e)); again(k + 1, 1) }
+            result.'ok(r) -> { ignore(fmt.Fprintln(out, URL.String(URL.ResolveReference(base, r)))); again(k + 1, bad) }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    ignore(log.SetFlags(0))
+    ignore(log.SetPrefix("urls: "))
+    if len(av) != 2 {
+        ignore(log.Println("usage: urls BASE"))
+        gos.Exit(2)
+    } else {
+        case url.Parse(av[1]) {
+            result.'err(e) -> { ignore(log.Println(e)); gos.Exit(2) }
+            result.'ok(base) -> if !URL.IsAbs(base) {
+                ignore(log.Printf("%s is no absolute URL", av[1]))
+                gos.Exit(2)
+            } else {
+                out = bufio.NewWriter(gos.Stdout())
+                status = lines(base, out)
+                ignore(Out.Flush(out))
+                gos.Exit(status)
+            }
+        }
+    }
+}

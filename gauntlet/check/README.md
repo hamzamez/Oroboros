@@ -110,7 +110,9 @@ machine's owner, and the system's otherwise.
 base key is the one the record's compiler and differential steps passed under runs the emission step
 alone, for the baselines it writes, and takes every other verdict from the record; its emission must be
 the recorded one, outcome for outcome, or the accept is refused. So a step pays one full run and an
-accept of a minute or so, not two full runs.
+accept of a minute or so, not two full runs. **Under `-full` (or `-night`) an accept reuses nothing**: every step runs from scratch and
+the baselines are kept in the same run, which is recorded as one from scratch, so a merge whose emission changed is one run
+(`acceptReuses`, hamza 2026-12-21).
 
 **The book step builds its tools once**, the checker and its five tools into `.check/book-tools/`,
 given to every chapter by `ORO_BOOK_TOOLS`; each chapter built its own six before (one chapter 11.4 s

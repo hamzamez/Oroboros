@@ -418,7 +418,9 @@ func main() {
 	if *accept != "" && hashErr == nil && scratchWhy == "" {
 		c.incremental = true
 	}
-	if *accept != "" && hashErr == nil {
+	// AN ACCEPT FROM SCRATCH IS ONE RUN (hamza, 2026-12-21): under -full or -night an accept reuses no verdict, so the merge's check
+	// from scratch keeps its baselines in the same run, where it was an accept and then a -full. PlantAcceptReusesUnderFull.
+	if acceptReuses(*accept, hashErr == nil, scratchWhy) {
 		if v, ok := prior, havePrior; ok {
 			if why := reuseRefusal(v, began, c, c32); why == "" {
 				reused = &v
@@ -1052,3 +1054,11 @@ type bookCompile struct {
 	Stderr string
 	Claims bool
 }
+
+// acceptReuses is whether an accept reuses the last run's verdicts: a run asked from scratch (scratchWhy said) reuses none.
+func acceptReuses(accept string, hashed bool, scratchWhy string) bool {
+	return accept != "" && hashed && (scratchWhy == "" || PlantAcceptReusesUnderFull)
+}
+
+// PlantAcceptReusesUnderFull reuses the last run's verdicts under -full -accept, as before (TestAnAcceptFromScratchReusesNothing).
+var PlantAcceptReusesUnderFull bool

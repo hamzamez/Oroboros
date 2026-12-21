@@ -272,10 +272,8 @@ parameters' conversions out of about 80 Go templates (set-aside-2026-12-09 §2);
 
 Each is named in its result document. Brought from CLAUDE.md as it stood on 2026-12-13.
 
-- storechain ([storechain](../../gauntlet/results/storechain-2026-12-21.md)): base32's law, D ∘ E = id, as base64's is. lib/base32's own claims are
-  proven (a chain of stores read at once, miniscoping); the law's lemmas read x[5g + j] under a ∀, and the prover instantiates a ∀ at every
-  index term there is, so u[2i] makes k, 2k, 4k, … each an instance and the search gives up: `∀ i : t[i] == u[2i] * 4 + w[i] % 4` does not
-  give `∀ i : t[i] % 4 == w[i] % 4`. Instances by each table's own index form (E-matching's triggers) would give it;
+- base32law ([base32law](../../gauntlet/results/base32law-2026-12-21.md)): a ∀'s instances by a pattern of several variables, or a quotient's
+  or remainder's, u[x / 2]; the outliner passes a merged constant as its own argument, unread;
 
 - noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
   another module's operation through its import;

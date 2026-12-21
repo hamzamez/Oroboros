@@ -54,7 +54,8 @@ func TestAClaimMayCallWhatLoops(t *testing.T) {
 	// what is proven of a claim does not hang on what was proven before it, nor on how its values are named
 	after := words(anti + "; assert " + trans)
 	logicAsk(t, []logicCase{{"one after another", after, ""}})
-	logicPlanted(t, &ir.PlantPlacesFew, "with the reads and the places there are cut short", after, "does not follow")
+	// (the places a ∀ is instantiated at were cut short here, and this was refused; since instances are what reads ask for, 24 hold it:
+	// TestAClaimOfThirtyReadsHasItsPlaces, ir, is the rule's witness, storechain-2026-12-21)
 	// A CLAIM HAS NO EFFECT: a call that prints, or writes what it is lent, is not run for it, whether it loops or not
 	say := "use io\nfn say(n ∈ 0..9) (r ∈ Int) ensure r == n { loop i = 0 invariant i <= n { i >= n -> i; else -> { io.print_int(i); again(i + 1) } } }\n" +
 		"export fn main() { assert say(2) == 2; io.print_int(7) }"
@@ -133,9 +134,9 @@ func TestASortsProofReadsItsElements(t *testing.T) {
 func TestASortsProofIsLazy(t *testing.T) {
 	sortNeeds(t, &ir.PlantNoLazy, "with every fact asked at once")
 }
-func TestASortsProofHasItsPlaces(t *testing.T) {
-	sortNeeds(t, &ir.PlantPlacesFew, "with the applications and the places there are cut short")
-}
+
+// (TestASortsProofHasItsPlaces, the places cut short: since instances are what reads ask for, the sort's proof needs fewer than 24, and
+// TestAClaimOfThirtyReadsHasItsPlaces, ir, is the rule's witness, storechain-2026-12-21)
 func TestASortsProofSearchesDeep(t *testing.T) {
 	sortNeeds(t, &presburger.PlantLazyShallow, "with a search of few choices")
 }

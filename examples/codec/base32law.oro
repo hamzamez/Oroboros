@@ -1,0 +1,233 @@
+// DECODING UNDOES ENCODING, proven: base32 (lib/base32.oro, RFC 4648), of a text of any length and of every alphabet.
+//
+// Five bytes are eight digits below 32, and an alphabet a writes a digit as a byte. Where v undoes a, the letters read back are the digits
+// (`read_back`), eight digits are the five bytes they were cut from (`byte0` to `byte4`, each of the digits it reads), and a last group of one to four bytes is cut as if followed
+// by zeros. Each is a theorem about tables, proven once of every a and v; `back` puts them together about the library's own two maps, and is
+// run below on the RFC's alphabets. So the program checks nothing: what it prints was known when it was compiled.
+use io
+use base32
+
+set Byte = 0..255
+set Digit = 0..31
+
+// the digits read back from the letters of x's groups, a's inverse undoing a
+fn read_back(x ∈ Array(Byte), y ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure, v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 5 * 8 <= len(y) && (∀ d ∈ 0..31 : v(a(d)) == d) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g] == a(x[5 * g] / 8)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g + 1] == a(x[5 * g] % 8 * 4 + x[5 * g + 1] / 64)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g + 2] == a(x[5 * g + 1] / 2 % 32)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g + 3] == a(x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g + 4] == a(x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g + 5] == a(x[5 * g + 3] / 4 % 32)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g + 6] == a(x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : y[8 * g + 7] == a(x[5 * g + 4] % 32))
+    ensure (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g]) == x[5 * g] / 8) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 1]) == x[5 * g] % 8 * 4 + x[5 * g + 1] / 64) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 2]) == x[5 * g + 1] / 2 % 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 3]) == x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 4]) == x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 5]) == x[5 * g + 3] / 4 % 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 6]) == x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 7]) == x[5 * g + 4] % 32)
+{
+    n = len(x) / 5
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g] / 8)) == x[5 * g] / 8
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g] % 8 * 4 + x[5 * g + 1] / 64)) == x[5 * g] % 8 * 4 + x[5 * g + 1] / 64
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g + 1] / 2 % 32)) == x[5 * g + 1] / 2 % 32
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16)) == x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128)) == x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g + 3] / 4 % 32)) == x[5 * g + 3] / 4 % 32
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32)) == x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32
+    assert ∀ g ∈ 0..n - 1 : v(a(x[5 * g + 4] % 32)) == x[5 * g + 4] % 32
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g]) == x[5 * g] / 8
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g + 1]) == x[5 * g] % 8 * 4 + x[5 * g + 1] / 64
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g + 2]) == x[5 * g + 1] / 2 % 32
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g + 3]) == x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g + 4]) == x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g + 5]) == x[5 * g + 3] / 4 % 32
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g + 6]) == x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32
+    assert ∀ g ∈ 0..n - 1 : v(y[8 * g + 7]) == x[5 * g + 4] % 32
+    0
+}
+
+// byte 0 of each group, of the digits it was cut into
+fn byte0(x ∈ Array(Byte), y ∈ Array(Byte), r ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 5 * 8 <= len(y) && len(r) == len(x) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g]) == x[5 * g] / 8) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 1]) == x[5 * g] % 8 * 4 + x[5 * g + 1] / 64) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g] == v(y[8 * g]) * 8 + v(y[8 * g + 1]) / 4)
+    ensure ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g] == x[5 * g]
+{
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g] == (x[5 * g] / 8) * 8 + (x[5 * g] % 8 * 4 + x[5 * g + 1] / 64) / 4
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g] == x[5 * g] / 8 * 8 + x[5 * g] % 8
+    0
+}
+
+// byte 1 of each group, of the digits it was cut into
+fn byte1(x ∈ Array(Byte), y ∈ Array(Byte), r ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 5 * 8 <= len(y) && len(r) == len(x) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 1]) == x[5 * g] % 8 * 4 + x[5 * g + 1] / 64) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 2]) == x[5 * g + 1] / 2 % 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 3]) == x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 1] == v(y[8 * g + 1]) % 4 * 64 + v(y[8 * g + 2]) * 2 + v(y[8 * g + 3]) / 16)
+    ensure ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 1] == x[5 * g + 1]
+{
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 1]) % 4 == x[5 * g + 1] / 64
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 3]) / 16 == x[5 * g + 1] % 2
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 1] == x[5 * g + 1] / 64 * 64 + x[5 * g + 1] / 2 % 32 * 2 + x[5 * g + 1] % 2
+    0
+}
+
+// byte 2 of each group, of the digits it was cut into
+fn byte2(x ∈ Array(Byte), y ∈ Array(Byte), r ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 5 * 8 <= len(y) && len(r) == len(x) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 3]) == x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 4]) == x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 2] == v(y[8 * g + 3]) % 16 * 16 + v(y[8 * g + 4]) / 2)
+    ensure ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 2] == x[5 * g + 2]
+{
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 3]) % 16 == x[5 * g + 2] / 16
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 4]) / 2 == x[5 * g + 2] % 16
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 2] == (x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16) % 16 * 16 + (x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128) / 2
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 2] == x[5 * g + 2] / 16 * 16 + x[5 * g + 2] % 16
+    0
+}
+
+// byte 3 of each group, of the digits it was cut into
+fn byte3(x ∈ Array(Byte), y ∈ Array(Byte), r ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 5 * 8 <= len(y) && len(r) == len(x) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 4]) == x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 5]) == x[5 * g + 3] / 4 % 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 6]) == x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 3] == v(y[8 * g + 4]) % 2 * 128 + v(y[8 * g + 5]) * 4 + v(y[8 * g + 6]) / 8)
+    ensure ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 3] == x[5 * g + 3]
+{
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 3] == (x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128) % 2 * 128 + (x[5 * g + 3] / 4 % 32) * 4 + (x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32) / 8
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 3] == x[5 * g + 3] / 128 * 128 + x[5 * g + 3] / 4 % 32 * 4 + x[5 * g + 3] % 4
+    0
+}
+
+// byte 4 of each group, of the digits it was cut into
+fn byte4(x ∈ Array(Byte), y ∈ Array(Byte), r ∈ Array(Byte), v ∈ fn(l ∈ Byte) (Digit) pure) (z ∈ 0..0)
+    where len(x) <= 2^40 && len(x) / 5 * 8 <= len(y) && len(r) == len(x) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 6]) == x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : v(y[8 * g + 7]) == x[5 * g + 4] % 32) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 4] == v(y[8 * g + 6]) % 8 * 32 + v(y[8 * g + 7]))
+    ensure ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 4] == x[5 * g + 4]
+{
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 4] == (x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32) % 8 * 32 + (x[5 * g + 4] % 32)
+    assert ∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 4] == x[5 * g + 4] / 32 * 32 + x[5 * g + 4] % 32
+    0
+}
+
+// THE LAW, of every alphabet a with a left inverse v: decoding the letters of x, the padding left out, is x.
+fn back(x ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure, v ∈ fn(l ∈ Byte) (Digit) pure) (r ∈ Array(Byte))
+    where len(x) <= 2^40 && (∀ d ∈ 0..31 : v(a(d)) == d)
+    ensure len(r) == len(x) && (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g] == x[5 * g]) && (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 1] == x[5 * g + 1]) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 2] == x[5 * g + 2]) && (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 3] == x[5 * g + 3]) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[5 * g + 4] == x[5 * g + 4]) &&
+        (len(x) - 5 * (len(x) / 5) >= 1 ⇒ r[5 * (len(x) / 5)] == x[5 * (len(x) / 5)]) &&
+        (len(x) - 5 * (len(x) / 5) >= 2 ⇒ r[5 * (len(x) / 5) + 1] == x[5 * (len(x) / 5) + 1]) &&
+        (len(x) - 5 * (len(x) / 5) >= 3 ⇒ r[5 * (len(x) / 5) + 2] == x[5 * (len(x) / 5) + 2]) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[5 * (len(x) / 5) + 3] == x[5 * (len(x) / 5) + 3])
+{
+    y = base32.encode_by(x, a)
+    n = len(x) / 5
+    m = (8 * len(x) + 4) / 5
+    assert m / 8 == n
+    r = base32.decode_by(y, m, v)
+    ignore(read_back(x, y, a, v))
+    ignore(byte0(x, y, r, v))
+    ignore(byte1(x, y, r, v))
+    ignore(byte2(x, y, r, v))
+    ignore(byte3(x, y, r, v))
+    ignore(byte4(x, y, r, v))
+    k = len(x) - 5 * n
+    assert k == 1 ⇒ m - 8 * n == 2
+    assert k == 1 ⇒ v(y[8 * n]) == x[5 * n] / 8
+    assert k == 1 ⇒ v(y[8 * n + 1]) == x[5 * n] % 8 * 4
+    assert k == 1 ⇒ v(y[8 * n + 1]) / 4 == x[5 * n] % 8
+    assert k == 1 ⇒ r[5 * n] == x[5 * n] / 8 * 8 + x[5 * n] % 8
+    assert k == 1 ⇒ r[5 * n] == x[5 * n]
+    assert k == 2 ⇒ m - 8 * n == 4
+    assert k == 2 ⇒ v(y[8 * n]) == x[5 * n] / 8
+    assert k == 2 ⇒ v(y[8 * n + 1]) == x[5 * n] % 8 * 4 + x[5 * n + 1] / 64
+    assert k == 2 ⇒ v(y[8 * n + 2]) == x[5 * n + 1] / 2 % 32
+    assert k == 2 ⇒ v(y[8 * n + 3]) == x[5 * n + 1] % 2 * 16
+    assert k == 2 ⇒ v(y[8 * n + 1]) / 4 == x[5 * n] % 8
+    assert k == 2 ⇒ r[5 * n] == x[5 * n] / 8 * 8 + x[5 * n] % 8
+    assert k == 2 ⇒ r[5 * n] == x[5 * n]
+    assert k == 2 ⇒ v(y[8 * n + 1]) % 4 == x[5 * n + 1] / 64
+    assert k == 2 ⇒ v(y[8 * n + 3]) / 16 == x[5 * n + 1] % 2
+    assert k == 2 ⇒ r[5 * n + 1] == x[5 * n + 1] / 64 * 64 + x[5 * n + 1] / 2 % 32 * 2 + x[5 * n + 1] % 2
+    assert k == 2 ⇒ x[5 * n + 1] / 2 % 32 * 2 + x[5 * n + 1] % 2 == x[5 * n + 1] % 64
+    assert k == 2 ⇒ x[5 * n + 1] / 64 * 64 + x[5 * n + 1] % 64 == x[5 * n + 1]
+    assert k == 2 ⇒ r[5 * n + 1] == x[5 * n + 1]
+    assert k == 3 ⇒ m - 8 * n == 5
+    assert k == 3 ⇒ v(y[8 * n]) == x[5 * n] / 8
+    assert k == 3 ⇒ v(y[8 * n + 1]) == x[5 * n] % 8 * 4 + x[5 * n + 1] / 64
+    assert k == 3 ⇒ v(y[8 * n + 2]) == x[5 * n + 1] / 2 % 32
+    assert k == 3 ⇒ v(y[8 * n + 3]) == x[5 * n + 1] % 2 * 16 + x[5 * n + 2] / 16
+    assert k == 3 ⇒ v(y[8 * n + 4]) == x[5 * n + 2] % 16 * 2
+    assert k == 3 ⇒ v(y[8 * n + 1]) / 4 == x[5 * n] % 8
+    assert k == 3 ⇒ r[5 * n] == x[5 * n] / 8 * 8 + x[5 * n] % 8
+    assert k == 3 ⇒ r[5 * n] == x[5 * n]
+    assert k == 3 ⇒ v(y[8 * n + 1]) % 4 == x[5 * n + 1] / 64
+    assert k == 3 ⇒ v(y[8 * n + 3]) / 16 == x[5 * n + 1] % 2
+    assert k == 3 ⇒ r[5 * n + 1] == x[5 * n + 1] / 64 * 64 + x[5 * n + 1] / 2 % 32 * 2 + x[5 * n + 1] % 2
+    assert k == 3 ⇒ x[5 * n + 1] / 2 % 32 * 2 + x[5 * n + 1] % 2 == x[5 * n + 1] % 64
+    assert k == 3 ⇒ x[5 * n + 1] / 64 * 64 + x[5 * n + 1] % 64 == x[5 * n + 1]
+    assert k == 3 ⇒ r[5 * n + 1] == x[5 * n + 1]
+    assert k == 3 ⇒ v(y[8 * n + 3]) % 16 == x[5 * n + 2] / 16
+    assert k == 3 ⇒ v(y[8 * n + 4]) / 2 == x[5 * n + 2] % 16
+    assert k == 3 ⇒ r[5 * n + 2] == x[5 * n + 2] / 16 * 16 + x[5 * n + 2] % 16
+    assert k == 3 ⇒ r[5 * n + 2] == x[5 * n + 2]
+    assert k == 4 ⇒ m - 8 * n == 7
+    assert k == 4 ⇒ v(y[8 * n]) == x[5 * n] / 8
+    assert k == 4 ⇒ v(y[8 * n + 1]) == x[5 * n] % 8 * 4 + x[5 * n + 1] / 64
+    assert k == 4 ⇒ v(y[8 * n + 2]) == x[5 * n + 1] / 2 % 32
+    assert k == 4 ⇒ v(y[8 * n + 3]) == x[5 * n + 1] % 2 * 16 + x[5 * n + 2] / 16
+    assert k == 4 ⇒ v(y[8 * n + 4]) == x[5 * n + 2] % 16 * 2 + x[5 * n + 3] / 128
+    assert k == 4 ⇒ v(y[8 * n + 5]) == x[5 * n + 3] / 4 % 32
+    assert k == 4 ⇒ v(y[8 * n + 6]) == x[5 * n + 3] % 4 * 8
+    assert k == 4 ⇒ v(y[8 * n + 1]) / 4 == x[5 * n] % 8
+    assert k == 4 ⇒ r[5 * n] == x[5 * n] / 8 * 8 + x[5 * n] % 8
+    assert k == 4 ⇒ r[5 * n] == x[5 * n]
+    assert k == 4 ⇒ v(y[8 * n + 1]) % 4 == x[5 * n + 1] / 64
+    assert k == 4 ⇒ v(y[8 * n + 3]) / 16 == x[5 * n + 1] % 2
+    assert k == 4 ⇒ r[5 * n + 1] == x[5 * n + 1] / 64 * 64 + x[5 * n + 1] / 2 % 32 * 2 + x[5 * n + 1] % 2
+    assert k == 4 ⇒ x[5 * n + 1] / 2 % 32 * 2 + x[5 * n + 1] % 2 == x[5 * n + 1] % 64
+    assert k == 4 ⇒ x[5 * n + 1] / 64 * 64 + x[5 * n + 1] % 64 == x[5 * n + 1]
+    assert k == 4 ⇒ r[5 * n + 1] == x[5 * n + 1]
+    assert k == 4 ⇒ v(y[8 * n + 3]) % 16 == x[5 * n + 2] / 16
+    assert k == 4 ⇒ v(y[8 * n + 4]) / 2 == x[5 * n + 2] % 16
+    assert k == 4 ⇒ r[5 * n + 2] == x[5 * n + 2] / 16 * 16 + x[5 * n + 2] % 16
+    assert k == 4 ⇒ r[5 * n + 2] == x[5 * n + 2]
+    assert k == 4 ⇒ v(y[8 * n + 4]) % 2 == x[5 * n + 3] / 128
+    assert k == 4 ⇒ v(y[8 * n + 6]) / 8 == x[5 * n + 3] % 4
+    assert k == 4 ⇒ r[5 * n + 3] == x[5 * n + 3] / 128 * 128 + x[5 * n + 3] / 4 % 32 * 4 + x[5 * n + 3] % 4
+    assert k == 4 ⇒ x[5 * n + 3] / 4 % 32 * 4 + x[5 * n + 3] % 4 == x[5 * n + 3] % 128
+    assert k == 4 ⇒ x[5 * n + 3] / 128 * 128 + x[5 * n + 3] % 128 == x[5 * n + 3]
+    assert k == 4 ⇒ r[5 * n + 3] == x[5 * n + 3]
+    r
+}
+
+fn text(t ∈ Array(Byte)) (String) { loop i = 0, s = "" { i >= len(t) -> s; else -> again(i + 1, s ++ string_of(t[i])) } }
+
+export fn main() () {
+    // the RFC's own vectors (§10), each by the law's two maps, for both alphabets
+    f = utf8_encode("foobar")
+    loop n = 0 {
+        n > 6 -> ()
+        else -> {
+            x = alloc(array { f[i] : i ∈ 0..n - 1 })
+            y = base32.encode(x)
+            z = back(x, fn(d) { base32.letter(d, false) }, fn(l) { base32.digit(l, false) % 32 })
+            h = back(x, fn(d) { base32.letter(d, true) }, fn(l) { base32.digit(l, true) % 32 })
+            ignore(io.print_line("\"" ++ text(y) ++ "\" \"" ++ text(z) ++ "\" \"" ++ text(h) ++ "\""))
+            again(n + 1)
+        }
+    }
+    bad = alloc(array { 77, 49, 88, 87, 54, 61, 61, 61 })
+    ignore(io.print_line(case base32.decode(bad) { 'some(b) -> text(b); 'none -> "no encoding" }))
+}

@@ -1258,6 +1258,10 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		c *Expr
 	}
 	offs := map[V][]offset{}
+	// A READ'S OWN INDEX IS AN INSTANCE WHERE THE BODY READS THE TABLE AT x ITSELF (E-matching's trigger, Simplify's): a table read only
+	// at 2·x gives the instance t / 2 of a read at t, and not t, which read at 2·t is another index, so k, 2k, 4k, … each an instance,
+	// and the search gave up on t[i] == u[2i]·4 + w[i] % 4 (base32's law, storechain-2026-12-21). PlantEveryIndexAnInstance.
+	plain := map[V]bool{}
 	fs := map[string]map[int]bool{}
 	other := false
 	var ex func(e *Expr)
@@ -1275,6 +1279,8 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 					tables[t] = true
 					if k, c, ok := e.R.affine(s.x); ok && (k != 1 || c != nil) && !PlantOffsetUninstantiated && !(PlantStrideUninstantiated && k != 1 && k != -1) {
 						offs[t] = append(offs[t], offset{k, c})
+					} else {
+						plain[t] = true
 					}
 				} else {
 					other = true
@@ -1360,7 +1366,9 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	}
 	for _, r := range rs {
 		if tables[r.t] {
-			add(r.i)
+			if plain[r.t] || PlantEveryIndexAnInstance {
+				add(r.i)
+			}
 			for _, o := range offs[r.t] {
 				at := r.i
 				if o.c != nil {
@@ -1389,6 +1397,8 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 				if k < len(r.Args) {
 					if w := x.rep(r.Args[k]); !tables[w] {
 						tables[w] = true
+						plain[w] = plain[w] || plain[t] || len(offs[t]) == 0
+						offs[w] = append(offs[w], offs[t]...)
 						from(w, n+1)
 					}
 				}
@@ -1411,7 +1421,7 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		constants()
 	}
 	for _, r := range rs {
-		if tables[r.t] {
+		if tables[r.t] && (plain[r.t] || PlantEveryIndexAnInstance) {
 			add(r.i)
 		}
 	}
@@ -1641,3 +1651,7 @@ func (x *prover) storeChain(s *Stmt) ([]*Stmt, V) {
 
 // PlantStoresOneAtATime reads through one store a round, as before (TestAChainOfStoresIsReadAtOnce).
 var PlantStoresOneAtATime bool
+
+// PlantEveryIndexAnInstance takes every read's index for an instance, whatever index the body reads its table at, as before
+// (TestAnInstanceIsWhatAReadAsksFor).
+var PlantEveryIndexAnInstance bool

@@ -14,9 +14,8 @@
 //
 //   (∀ d ∈ 0..31 : v(a(d)) == d) ⇒ decode_by(v) ∘ encode_by(a) = id
 //
-// Each map's own claims are proven here, its groups' letters and bytes. The law itself is owed: proven as base64's is, its lemmas read
-// x[5g + j] under a ∀, an index the array property fragment does not instantiate well (storechain-2026-12-21, not-built §8); the RFC's
-// two alphabets are its instances, and each is run against Go's encoding/base32 (TestBase32IsGosOnEveryTarget). A last group of k = 1, 2, 3 or 4
+// proven of every alphabet, once, in examples/codec/base32law.oro, and the RFC's two are its instances, each run against Go's
+// encoding/base32 too (TestBase32IsGosOnEveryTarget). A last group of k = 1, 2, 3 or 4
 // bytes is cut as if followed by zeros into ⌈8k/5⌉ = 2, 4, 5 or 7 letters, the rest of its eight `=`; so an encoding of n bytes has
 // (8n + 4)/5 letters before its padding, and m letters are m·5/8 bytes.
 set Byte = 0..255

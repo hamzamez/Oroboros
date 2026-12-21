@@ -1,0 +1,4 @@
+// the first n squares, as a table the caller gets
+export fn squares(n ∈ 0..1000) (Array(0..10^6)) {
+    alloc(array { k * k : k ∈ 0..n - 1 })
+}

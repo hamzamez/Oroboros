@@ -1,0 +1,12 @@
+use io
+
+// copy s over d, from the front
+fn copy(d ∈ Array(0..255) linear, s ∈ Array(0..255) linear) where len(s) == len(d) {
+    loop i = 0 { i >= len(d) -> (); else -> { d[i] := s[i]; again(i + 1) } }
+}
+
+export fn main() {
+    var b := array { 97, 98, 99, 100, 101, 102 }      // abcdef
+    copy(b[2:6], b[0:4])
+    io.print_line(ascii(b, 0, 6))
+}

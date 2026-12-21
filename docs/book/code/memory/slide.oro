@@ -1,0 +1,11 @@
+use io
+
+export fn main() {
+    var b := array { 97, 98, 99, 100, 101, 102 }      // abcdef
+    // move the first four two places along, from the back, so nothing is read after it was written
+    loop i = 3 {
+        i >= 0 -> { b[i + 2] := b[i]; again(i - 1) }
+        else -> ()
+    }
+    io.print_line(ascii(b, 0, 6))
+}

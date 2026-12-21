@@ -1,0 +1,11 @@
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/strings
+
+export fn first_line(text ∈ go.bytestring) (Array(0..255)) {
+    s = bufio.NewScanner(strings.NewReader(text))
+    ignore(Scanner.Scan(s))
+    line = Scanner.Bytes(s)
+    alloc(array { line[i] : i ∈ 0..len(line) - 1 })
+}

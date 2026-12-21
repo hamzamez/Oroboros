@@ -1,0 +1,1 @@
+export fn same(t ∈ Array(0..9)) (r ∈ Array(0..9)) ensure r ↦ _ { t }

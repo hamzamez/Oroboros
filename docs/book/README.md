@@ -56,6 +56,7 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 26 | [A text editor](26-window.md) | a program that waits: TinyRetroPad, a window, its messages and what it remembers |
 | | **VII. Machines** | |
 | 27 | [State machines](27-machines.md) | a state and a step; a claim every step keeps; not stuck; one machine for another; every state searched, while compiling |
+| 28 | [Memory](28-memory.md) | who may write a table, until when it may be read, when it is given back; a host's window, a buffer handed on, and reading `↦` |
 
 The book was rewritten for the evaluator on 2026-12-07 (hamza: "a lot has change in the language,
 it is a time for a rewrite of the book"): where chapters 2 to 6 said *reduction*, they now say
@@ -95,6 +96,7 @@ On 2026-12-20 Notations was added as chapter 23, when the language had them, and
 moved up by one: A ledger is 24, Counting words 25, A text editor 26. A finding keeps its day's number here too.
 The same day State machines was added as chapter 27, at the end, since it uses the proofs of chapters 18 to 20 and chapter 23's notations: nothing was renumbered.
 On 2026-12-21 §9.9 got the program of its own story (hamza: the Vancouver index was told and a bank was shown): an index that drops its fourth digit beside one that rounds it, over a market that goes nowhere. The bank's interest example after it was removed (hamza: §9.6 says the same of ties, and better).
+The same day Memory was added as chapter 28, at the end (hamza: "the one thing I was hoping to see but didn't is the memory model and how to reason about it"): it gathers what chapters 15, 16, 21 and 22 each say of memory, and adds a window that leaves, the call that ends a window, a buffer handed on, reading `↦`, and when memory is given back on each target. Chapter 27's last paragraph moved to it.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1631,12 +1633,19 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      §27.5 teaches the line as needed. Open.
 339. **An invariant that multiplies a loop's count by a number with a point reaches the verifier** (2026-12-21, chapter 9): over
      `loop i = 0, a = 1000.000`, whose step is `round(D(3, 0..10^4), a - 0.0056, 'down)`, the line `invariant 1000 - i * 0.02 <= a` gives
-     *IR_P does not verify: f: W9: (mul …) with no mode in IR_P*. Open. (`repro/finding-339/invariant-mul.oro`.)
+     *IR_P does not verify: f: W9: (mul …) with no mode in IR_P*. **Fixed** the same day: the operation takes the mode its fact proves. (`repro/finding-339/invariant-mul.oro`.)
 340. **A true invariant about a number is refused on entry** (2026-12-21, chapter 9): the same loop with
      `invariant 1000 - i * 0.02 <= a && a <= 1000` is refused, *a loop's invariant does not hold on entry: 1000 - 0 * 0.02 <= 1000.0 &&
      1000.0 <= 1000*, a sentence that is true as printed. With `a <= 1000` alone the refusal is the honest one, that `round`'s value is
      not shown inside its set. §9.9's index keeps its two indexes in their set by an arm that stops the loop, which needs no invariant.
-     Open. (`repro/finding-340/true-on-entry.oro`.)
+     **Fixed** the same day: the logic folds constants of ℚ as the computation does, so an invariant over a decimal compares it with
+     constants exactly. (`repro/finding-340/true-on-entry.oro`.)
+341. **A literal table given to a host that writes it is the table every equal literal shares** (2026-12-21, chapter 28): with
+     `silent.fill`, not pure and with no claim, whose Go is `copy(${b}, ${s})`, the program `ignore(silent.fill(utf8_encode("...."), "abcd"))`
+     then `t = utf8_encode("....")` and `t[i]`, i = 0 at run, prints 97 where the language says 46: the Go gives the call the
+     literal's static table, and the next use of the literal reads it. **A wrong answer**, on Go; other targets and an `array { … }`
+     literal not tried. The program is accepted because a table made where it stands is the call's own, which static data is not.
+     Chapter 28 gives such a host a `var` only. Open. (`repro/finding-341/literal-written.oro`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

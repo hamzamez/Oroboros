@@ -1,0 +1,9 @@
+use io
+
+export fn main() {
+    week = array { 3, 1, 4, 1, 5 }
+    var draft := week
+    draft[2] := 99
+    io.print_int(week[2])
+    io.print_int(draft[2])
+}

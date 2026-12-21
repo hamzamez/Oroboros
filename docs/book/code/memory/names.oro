@@ -1,0 +1,13 @@
+fn total(t ∈ Array(0..100)) (Int) {
+    loop i = 0, s = 0 { i >= len(t) -> s; else -> again(i + 1, s + t[i]) }
+}
+
+fn longest(t ∈ Array(0..100)) (Int) {
+    loop i = 0, m = 0 { i >= len(t) -> m; t[i] > m -> again(i + 1, t[i]); else -> again(i + 1, m) }
+}
+
+// minutes walked each day: the total, and the longest walk
+export fn report(walks ∈ Array(0..100)) (Int, Int) where len(walks) <= 1000 {
+    same = walks
+    (total(walks), longest(same))
+}

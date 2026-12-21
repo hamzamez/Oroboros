@@ -1,0 +1,15 @@
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/strings
+use go/fmt
+
+export fn main() {
+    a = bufio.NewScanner(strings.NewReader("ada\nalan\n"))
+    b = bufio.NewScanner(strings.NewReader("grace\nedsger\n"))
+    ignore(Scanner.Scan(a))
+    name = Scanner.Bytes(a)
+    ignore(Scanner.Scan(b))
+    fmt.Println(go.string_of_bytes(name))
+    fmt.Println(go.string_of_bytes(Scanner.Bytes(b)))
+}

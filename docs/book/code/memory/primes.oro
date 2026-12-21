@@ -1,0 +1,21 @@
+// how many primes are there up to n? The table of crossed numbers lives only inside the call.
+export fn primes(n ∈ 2..10^6) (0..10^6) {
+    var composite := array { false : _ ∈ 0..n }
+    loop i = 2 {
+        i * i <= n -> {
+            if composite[i] { () } else {
+                loop j = i * i {
+                    j <= n -> { composite[j] := true; again(j + i) }
+                    else -> ()
+                }
+            }
+            again(i + 1)
+        }
+        else -> ()
+    }
+    loop k = 2, count = 0 {
+        k > n -> count
+        composite[k] -> again(k + 1, count)
+        else -> again(k + 1, count + 1)
+    }
+}

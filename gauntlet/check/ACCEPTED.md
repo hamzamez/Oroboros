@@ -11607,3 +11607,25 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/xml/feed.oro go`
 - new source — `examples/xml/feed.oro java`
 - new source — `examples/xml/feed.oro windows`
+
+## 2026-12-21 — on df52be49, with uncommitted changes
+
+**Reason:** a table's length is numbered (equality-research): 13 windows files, the names of kept functions alone, which hash their IR, and so their order; the same lines, names aside
+
+1240 runs: 871 emitted, 369 refused; 6926 of 6928 integer operations bounded, 1573 of 1605 loops proven. compiler pass, differential pass, tooling pass.
+
+13 change(s):
+
+- emitted text changed — `examples/hash/crc32.oro windows`
+- emitted text changed — `examples/hash/fnv.oro windows`
+- emitted text changed — `examples/io/cmp.oro windows`
+- emitted text changed — `examples/io/count.oro windows`
+- emitted text changed — `examples/io/freq.oro windows`
+- emitted text changed — `examples/io/jsonfmt.oro windows`
+- emitted text changed — `examples/io/roundtrip.oro windows`
+- emitted text changed — `examples/io/wc.oro windows`
+- emitted text changed — `examples/map/words.oro windows`
+- emitted text changed — `examples/native/generic-win.oro windows`
+- emitted text changed — `examples/num/ledger.oro windows`
+- emitted text changed — `examples/pe/pe.oro windows`
+- emitted text changed — `gauntlet/differential/cases/eq.oro windows`

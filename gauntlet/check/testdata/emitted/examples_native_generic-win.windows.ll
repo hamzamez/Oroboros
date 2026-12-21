@@ -368,7 +368,7 @@ entry:
   %v57 = add nuw nsw i64 %v55, 1
   %v59 = call ptr @"lang.allocate~7833e14c51"(i64 %v57)
   store i64 %v57, ptr %v59
-  %v61 = call ptr @"reduce_over~39cb17cf28"(ptr %v59, i64 %v4, ptr %v5, ptr %v0)
+  %v61 = call ptr @"reduce_over~b9bfd0996d"(ptr %v59, i64 %v4, ptr %v5, ptr %v0)
   %v63 = load i64, ptr %v61
   %v65 = sub nsw i64 %v63, 1
   %v67 = icmp slt i64 %v65, 0
@@ -2878,7 +2878,38 @@ entry:
   ret i64 0
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"reduce_over~39cb17cf28"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1048577) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
+define internal double @"reduce_over~55c00b365e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+entry:
+  %.s3 = alloca double
+  %.s4 = alloca i64
+  %.s8 = alloca double
+  %v1 = load i64, ptr %v0
+  store double 0x0000000000000000, ptr %.s3
+  store i64 0, ptr %.s4
+  br label %.head1
+.head1:
+  %v5 = load double, ptr %.s3
+  %v6 = load i64, ptr %.s4
+  %v7 = icmp samesign sge i64 %v6, %v1
+  br i1 %v7, label %.then6, label %.else7
+.then6:
+  store double %v5, ptr %.s8
+  br label %.exit2
+.else7:
+  %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e10 = getelementptr inbounds double, ptr %.d9, i64 %v6
+  %v12 = load double, ptr %.e10
+  %v13 = fadd double %v5, %v12
+  %v15 = add nuw nsw i64 %v6, 1
+  store double %v13, ptr %.s3
+  store i64 %v15, ptr %.s4
+  br label %.head1
+.exit2:
+  %v4 = load double, ptr %.s8
+  ret double %v4
+}
+
+define internal nonnull dereferenceable(8) align 8 ptr @"reduce_over~b9bfd0996d"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 1048577) %v1, ptr nonnull dereferenceable(8) align 8 %v2, ptr nonnull dereferenceable(8) align 8 %v3) #0 {
 entry:
   %.s3 = alloca i64
   %.s4 = alloca ptr
@@ -3332,37 +3363,6 @@ entry:
   %v316 = load i64, ptr %v2
   %v318 = call i64 @"lang.release~f82843b9ac"(i64 %v316, ptr %v315, i64 4)
   ret ptr %v6
-}
-
-define internal double @"reduce_over~55c00b365e"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
-entry:
-  %.s3 = alloca double
-  %.s4 = alloca i64
-  %.s8 = alloca double
-  %v1 = load i64, ptr %v0
-  store double 0x0000000000000000, ptr %.s3
-  store i64 0, ptr %.s4
-  br label %.head1
-.head1:
-  %v5 = load double, ptr %.s3
-  %v6 = load i64, ptr %.s4
-  %v7 = icmp samesign sge i64 %v6, %v1
-  br i1 %v7, label %.then6, label %.else7
-.then6:
-  store double %v5, ptr %.s8
-  br label %.exit2
-.else7:
-  %.d9 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e10 = getelementptr inbounds double, ptr %.d9, i64 %v6
-  %v12 = load double, ptr %.e10
-  %v13 = fadd double %v5, %v12
-  %v15 = add nuw nsw i64 %v6, 1
-  store double %v13, ptr %.s3
-  store i64 %v15, ptr %.s4
-  br label %.head1
-.exit2:
-  %v4 = load double, ptr %.s8
-  ret double %v4
 }
 
 define internal i1 @term.lang.maps_drop(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 3, 513) %v1) #0 {

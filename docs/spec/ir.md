@@ -665,6 +665,18 @@ parameters, and it adds no operation to Σ.
 table, and on each operand of the comparisons a connective implies (irp3). More π-parameters are
 never wrong (L9) and cost only their definition.
 
+**Equality (≡).** At a point ρ, let Γ(ρ) be the equalities the guards over ρ imply (I above, the
+`eq` literals). ≡_ρ is the **least congruence** on the values in scope containing Γ(ρ) and L9: a π and
+an ascription are their source, a constant its literal, and a pure operation's value is another's
+where their operations are one and their operands ≡_ρ (a read of a table, its length, and every
+arithmetic and bitwise operation; a store's result is a new buffer, a host's call a value of its own).
+It is computed by congruence closure (Downey, Sethi and Tarjan 1980; Nelson and Oppen 1980). Every
+analysis that takes two values for one takes them by ≡ or by less of it, never by more: the
+intervals' numbering (`ir/onevalue.go`) is exactly ≡ with Γ empty on the integer operations, as
+`TestTheNumberingIsTheLeastCongruence` asks of a closure written the plain way; the prover's terms
+contain it, with LIA's equalities beside (the Ackermann reduction); the judge reads its own part of
+it from the text alone ([equality-research](../equality-research.md)).
+
 ---
 
 ## 7. Obligations, and the step from IR_A to IR_P

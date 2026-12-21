@@ -55,7 +55,7 @@ entry:
   %.d10 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e11 = getelementptr inbounds ptr, ptr %.d10, i64 1
   %v19 = load ptr, ptr %.e11
-  %.agg12 = call { i64, i64, ptr, i64 } @"os/host.ReadFile~efbd26481a"(ptr %v19, ptr %v0)
+  %.agg12 = call { i64, i64, ptr, i64 } @"os/host.ReadFile~f6d9d0f263"(ptr %v19, ptr %v0)
   %v20 = extractvalue { i64, i64, ptr, i64 } %.agg12, 0
   %v21 = extractvalue { i64, i64, ptr, i64 } %.agg12, 1
   %v22 = extractvalue { i64, i64, ptr, i64 } %.agg12, 2
@@ -4474,12 +4474,12 @@ entry:
   ret ptr %v27
 }
 
-define internal { i64, i64, ptr, i64 } @"os/host.ReadFile~efbd26481a"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { i64, i64, ptr, i64 } @"os/host.ReadFile~f6d9d0f263"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s7 = alloca ptr
   %.s8 = alloca i64
   %.s14 = alloca i64
-  %.agg1 = call { ptr, i64 } @"os/host.readfile~7f3933e90c"(ptr %v0, ptr %v1)
+  %.agg1 = call { ptr, i64 } @"os/host.readfile~248f0171e4"(ptr %v0, ptr %v1)
   %v2 = extractvalue { ptr, i64 } %.agg1, 0
   %v3 = extractvalue { ptr, i64 } %.agg1, 1
   %v5 = icmp eq i64 %v3, 0
@@ -5143,7 +5143,7 @@ entry:
   ret ptr %v11
 }
 
-define internal { ptr, i64 } @"os/host.readfile~7f3933e90c"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
+define internal { ptr, i64 } @"os/host.readfile~248f0171e4"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1) #0 {
 entry:
   %.s14 = alloca i64
   %.s22 = alloca ptr

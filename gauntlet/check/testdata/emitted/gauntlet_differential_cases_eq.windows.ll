@@ -224,7 +224,7 @@ entry:
   %v66 = extractvalue { i64, i64 } %.agg47, 0
   %v67 = extractvalue { i64, i64 } %.agg47, 1
   %v69 = srem i64 %v0, 3
-  %.agg50 = call { i64, i64, ptr, i64 } @"look~25b17cfaf4"(i64 %v69)
+  %.agg50 = call { i64, i64, ptr, i64 } @"look~814fe349da"(i64 %v69)
   %v70 = extractvalue { i64, i64, ptr, i64 } %.agg50, 0
   %v71 = extractvalue { i64, i64, ptr, i64 } %.agg50, 1
   %v72 = extractvalue { i64, i64, ptr, i64 } %.agg50, 2
@@ -250,9 +250,9 @@ entry:
   %v93 = mul nuw nsw i64 8, %v91
   %v94 = add nuw nsw i64 %v85, %v93
   %v96 = srem i64 %v0, 3
-  %v98 = call ptr @"mk~1adf188644"(i64 %v73, ptr %v72, i64 %v96)
+  %v98 = call ptr @"mk~5f100fa64a"(i64 %v73, ptr %v72, i64 %v96)
   %v100 = srem i64 %v0, 3
-  %v102 = call ptr @"mk~a5d2e05cdd"(i64 %v100)
+  %v102 = call ptr @"mk~b477712a78"(i64 %v100)
   %v103 = load i64, ptr %v98
   %v105 = sub nsw i64 %v103, 1
   %v107 = icmp slt i64 %v105, 0
@@ -3188,7 +3188,7 @@ entry:
   ret ptr %v17
 }
 
-define internal { i64, i64, ptr, i64 } @"look~25b17cfaf4"(i64 range(i64 0, 3) %v0) #0 {
+define internal { i64, i64, ptr, i64 } @"look~814fe349da"(i64 range(i64 0, 3) %v0) #0 {
 entry:
   %.s5 = alloca i64
   %.s10 = alloca i1
@@ -3200,7 +3200,7 @@ entry:
   %.s66 = alloca i64
   %.s71 = alloca i1
   %.s76 = alloca i64
-  %v1 = call ptr @"seven~2be05bb335"()
+  %v1 = call ptr @"seven~30bebde90d"()
   %v2 = load i64, ptr %v1
   %v4 = sdiv i64 %v2, 3
   store i64 0, ptr %.s5
@@ -3343,7 +3343,7 @@ entry:
   ret { i64, i64, ptr, i64 } %.r82
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"mk~1adf188644"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 0, 3) %v2) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"mk~5f100fa64a"(i64 range(i64 0, 140737488355320) %v0, ptr %v1, i64 range(i64 0, 3) %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s10 = alloca i1
@@ -3874,7 +3874,7 @@ entry:
   ret ptr %v222
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"mk~a5d2e05cdd"(i64 range(i64 0, 3) %v0) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"mk~b477712a78"(i64 range(i64 0, 3) %v0) #0 {
 entry:
   %.s4 = alloca i64
   %.s10 = alloca i1
@@ -4429,7 +4429,7 @@ entry:
   ret { i64, i64 } %.r10
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"seven~2be05bb335"() #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"seven~30bebde90d"() #0 {
 entry:
   %.s4 = alloca i64
   %.s10 = alloca i1

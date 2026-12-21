@@ -192,8 +192,11 @@ Two more programs on Go's packages: `dups`, the files of a tree that are the sam
 writes two tables, which the language now lends together ([dups](gauntlet/results/dups-2026-12-20.md)); and `feed`, each item of an RSS or
 Atom feed by `encoding/xml`'s tokens, no tree made ([feed](gauntlet/results/feed-2026-12-21.md)). Both are level with Go by hand.
 
-1. One relation of equality for the analyses, which have three: research.
-2. What a parse promises of its events.
+The analyses' equality is one relation, defined once: the least congruence that the guards over a point imply. Each analysis takes
+its part of it, and the intervals' part is now exactly that, checked against the relation computed the plain way
+([equality](gauntlet/results/equality-2026-12-21.md)).
+
+1. What a parse promises of its events.
 
 ## Try it
 

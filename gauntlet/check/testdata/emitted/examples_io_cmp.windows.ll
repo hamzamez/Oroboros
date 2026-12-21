@@ -34,7 +34,7 @@ declare void @llvm.trap()
 @.str.8 = private unnamed_addr constant { i64, [6 x i8] } { i64 5, [6 x i8] c"cmp: \00" }, align 8
 @.str.9 = private unnamed_addr constant { i64, [2 x i8] } { i64 1, [2 x i8] c" \00" }, align 8
 
-define internal range(i64 0, 3) i64 @"compare~0fdd64744d"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal range(i64 0, 3) i64 @"compare~84f8520300"(ptr nonnull dereferenceable(8) align 8 %v0, ptr nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s4 = alloca i64
   %.s5 = alloca ptr
@@ -433,7 +433,7 @@ entry:
   %.d12 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e13 = getelementptr inbounds ptr, ptr %.d12, i64 2
   %v21 = load ptr, ptr %.e13
-  %v22 = call i64 @"compare~0fdd64744d"(ptr %v19, ptr %v21, ptr %v0)
+  %v22 = call i64 @"compare~84f8520300"(ptr %v19, ptr %v21, ptr %v0)
   ret i64 %v22
 }
 

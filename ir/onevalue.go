@@ -9,6 +9,9 @@ import (
 // the test said of the first is so of the second. The intervals gave each its own fact, from its operation alone: `src[j] < 48 -> n; src[j] > 57 -> n; else -> again(j + 1, src[j] - 48)` was refused, its last
 // src[j] any byte, where `d = src[j]` bound once was proven. The prover had it, by the logic's equality; a loop's result is the intervals'.
 //
+// The relation is one, ≡, the least congruence containing what the guards over a point say (equality-research §1); this numbering is
+// its part with no guard's equality, on the integer operations, and TestTheNumberingIsTheLeastCongruence asks it to be exactly that.
+//
 // So the values are numbered (Cocke and Schwartz 1970; Alpern, Wegman and Zadeck 1988): a π is its source's number, an ascription its value's, a constant its literal's, and a pure operation the number of its
 // name and its arguments' numbers. A number is of a value whatever the region, since an operand is one value wherever it is in scope. Then each operation starts from the fact of the nearest name of its number in
 // scope, the last π of it where a guard has narrowed it. It is a fact and no rewriting: what is computed twice is (ADR 0212), and the host's compiler shares it.
@@ -139,6 +142,13 @@ func oneValue(f *Func, s *Stmt) bool {
 	case OIndex:
 		ty := f.Types[s.Args[0]]
 		return strings.HasPrefix(ty, "array ") || strings.HasPrefix(ty, "buffer ")
+	case OLen:
+		// A TABLE'S LENGTH is a function of the table, one of a buffer's version: unnumbered, two reads of len(t) were two values, and
+		// len(t) - 1 computed twice two more, 2,525 of the corpus's subtractions (equality-research §3). PlantLengthUnnumbered.
+		return len(s.Args) == 1 && !PlantLengthUnnumbered
 	}
 	return false
 }
+
+// PlantLengthUnnumbered leaves a table's length unnumbered, as before (TestTheNumberingIsTheLeastCongruence).
+var PlantLengthUnnumbered bool

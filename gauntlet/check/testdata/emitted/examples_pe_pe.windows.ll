@@ -412,13 +412,13 @@ entry:
   ret i64 %v64
 }
 
-define internal i64 @"check~d20c904558"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 88, 4089) %v1, i64 range(i64 0, 4294967296) %v2) #0 {
+define internal i64 @"check~348e9a8180"(ptr nonnull dereferenceable(8) align 8 %v0, i64 range(i64 88, 4089) %v1, i64 range(i64 0, 4294967296) %v2) #0 {
 entry:
   %.s27 = alloca i1
   %.d1 = getelementptr inbounds i8, ptr %v0, i64 8
   %.e2 = getelementptr inbounds ptr, ptr %.d1, i64 1
   %v4 = load ptr, ptr %.e2
-  %.agg3 = call { i64, ptr } @"os/host.ReadFile~4a6ee23e75"(ptr %v4)
+  %.agg3 = call { i64, ptr } @"os/host.ReadFile~099b06cf7d"(ptr %v4)
   %v5 = extractvalue { i64, ptr } %.agg3, 0
   %v6 = extractvalue { i64, ptr } %.agg3, 1
   %.agg5 = call { i64, ptr } @"result.err_map~d7206ca554"(i64 %v5, ptr %v6)
@@ -531,7 +531,7 @@ entry:
   %v29 = call i64 @"win/print.write~7635cf7e2b"(ptr @orotbl4568ab18181c7f18_i8)
   br label %.join17
 .else16:
-  %v31 = call i64 @"report~79001bc418"(i64 %v18, ptr %v19, ptr %v0)
+  %v31 = call i64 @"report~d3b1d81b59"(i64 %v18, ptr %v19, ptr %v0)
   br label %.join17
 .join17:
   %v32 = getelementptr i8, ptr %v19, i64 0
@@ -6147,11 +6147,11 @@ entry:
   ret ptr %v27
 }
 
-define internal { i64, ptr } @"os/host.ReadFile~4a6ee23e75"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { i64, ptr } @"os/host.ReadFile~099b06cf7d"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s7 = alloca ptr
   %.s13 = alloca i64
-  %.agg1 = call { ptr, i64 } @"os/host.readfile~fd9cc40283"(ptr %v0)
+  %.agg1 = call { ptr, i64 } @"os/host.readfile~9e68cb701f"(ptr %v0)
   %v1 = extractvalue { ptr, i64 } %.agg1, 0
   %v2 = extractvalue { ptr, i64 } %.agg1, 1
   %v4 = icmp eq i64 %v2, 0
@@ -6869,7 +6869,7 @@ entry:
   ret { i64, i64, ptr } %.r38
 }
 
-define internal { ptr, i64 } @"os/host.readfile~fd9cc40283"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
+define internal { ptr, i64 } @"os/host.readfile~9e68cb701f"(ptr nonnull dereferenceable(8) align 8 %v0) #0 {
 entry:
   %.s14 = alloca i64
   %.s22 = alloca ptr
@@ -8183,7 +8183,7 @@ entry:
   ret i64 %v3
 }
 
-define internal i64 @"report~79001bc418"(i64 range(i64 0, 4097) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
+define internal i64 @"report~d3b1d81b59"(i64 range(i64 0, 4097) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, ptr nonnull dereferenceable(8) align 8 %v2) #0 {
 entry:
   %.s6 = alloca i1
   %.s12 = alloca i1
@@ -8352,7 +8352,7 @@ entry:
   %v179 = add nuw nsw i64 %v61, 64
   %v181 = add nuw nsw i64 %v61, 64
   %v182 = call i64 @"bytes.d_le~cedd2213fb"(i64 %v181, ptr %v1)
-  %v183 = call i64 @"check~d20c904558"(ptr %v2, i64 %v179, i64 %v182)
+  %v183 = call i64 @"check~348e9a8180"(ptr %v2, i64 %v179, i64 %v182)
   br label %.join82
 .join82:
   br label %.join35

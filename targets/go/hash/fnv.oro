@@ -16,6 +16,6 @@ module go/hash/fnv {
     pub fn New32a() (`go/hash`.Hash32) { host expr "fnv.New32a()" import "hash/fnv" }
     pub fn New64() (`go/hash`.Hash64) { host expr "fnv.New64()" import "hash/fnv" }
     pub fn New64a() (`go/hash`.Hash64) { host expr "fnv.New64a()" import "hash/fnv" }
-    pub fn New128() (`go/hash`.Hash) { host expr "fnv.New128()" import "hash/fnv" }
-    pub fn New128a() (`go/hash`.Hash) { host expr "fnv.New128a()" import "hash/fnv" }
+    pub fn New128() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 16 { host expr "fnv.New128()" import "hash/fnv" }
+    pub fn New128a() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 16 { host expr "fnv.New128a()" import "hash/fnv" }
 }

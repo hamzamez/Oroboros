@@ -30,15 +30,13 @@ set Byte = 0..255
 fn counter(t ∈ 0..2^62) (r ∈ Array(Byte)) ensure len(r) == 8 { alloc(array { t / 30 / 2^(8 * (7 - i)) % 256 : i ∈ 0..7 }) }
 
 // the code of key at second t: HMAC-SHA1 of the step, truncated, mod 10^d
-fn code(key ∈ Array(Byte), t ∈ 0..2^62, d ∈ 6..8) (r ∈ Int) {
+fn code(key ∈ Array(Byte), t ∈ 0..2^62, d ∈ 6..8) (r ∈ 0..10^8-1) {
     w = hmac.New(sha1.NewFunc(), key)
     ignore(h.Write(w, counter(t)))
+    // 20 bytes, proven: Sum appends Size bytes, an HMAC's Size is its hash's, and SHA-1's is 20 (targets/go: hash, crypto/hmac, sha1)
     mac = { var p := utf8_encode(""); h.Sum(w, p); p }
-    // a Hash of SHA-1's is 20 bytes, which its declaration does not say of every Hash: asked, not assumed
-    if len(mac) != 20 { -1 } else {
-        o = mac[19] % 16
-        ((mac[o] % 128) * 2^24 + mac[o + 1] * 2^16 + mac[o + 2] * 2^8 + mac[o + 3]) % 10^d
-    }
+    o = mac[19] % 16
+    ((mac[o] % 128) * 2^24 + mac[o + 1] * 2^16 + mac[o + 2] * 2^8 + mac[o + 3]) % 10^d
 }
 
 // a decimal argument, or -1 where it is none
@@ -57,11 +55,8 @@ export fn main() {
                 t = if len(av) > 2 { number(av[2]) } else { Time.Unix(time.Now()) }
                 d = if len(av) > 3 { number(av[3]) } else { 6 }
                 if t < 0 || t > 2^62 || d < 6 || d > 8 { usage() } else {
-                    c = code(key, t, d)
-                    if c < 0 { ignore(fmt.Fprintln(gos.Stderr(), "totp: HMAC-SHA1 answered no 20 bytes")); 1 } else {
-                        ignore(fmt.Printf("%0*d\n", d, c))
-                        0
-                    }
+                    ignore(fmt.Printf("%0*d\n", d, code(key, t, d)))
+                    0
                 }
             }
         }

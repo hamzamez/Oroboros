@@ -28,8 +28,8 @@ module go/crypto/sha512 {
     pub fn `Sum512_256`(data ∈ Array(0..255)) (r ∈ Array(0..255)) pure ensure len(r) == 32 {
         host expr "sha512.Sum512_256(${data})" import "crypto/sha512"
     }
-    pub fn New() (`go/hash`.Hash) { host expr "sha512.New()" import "crypto/sha512" }
-    pub fn New384() (`go/hash`.Hash) { host expr "sha512.New384()" import "crypto/sha512" }
-    pub fn `New512_224`() (`go/hash`.Hash) { host expr "sha512.New512_224()" import "crypto/sha512" }
-    pub fn `New512_256`() (`go/hash`.Hash) { host expr "sha512.New512_256()" import "crypto/sha512" }
+    pub fn New() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 64 { host expr "sha512.New()" import "crypto/sha512" }
+    pub fn New384() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 48 { host expr "sha512.New384()" import "crypto/sha512" }
+    pub fn `New512_224`() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 28 { host expr "sha512.New512_224()" import "crypto/sha512" }
+    pub fn `New512_256`() (r ∈ `go/hash`.Hash) ensure `go/hash`.size(r) == 32 { host expr "sha512.New512_256()" import "crypto/sha512" }
 }

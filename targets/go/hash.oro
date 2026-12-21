@@ -33,6 +33,12 @@ module go/hash {
     // a hash's constructor as a value, Go's func() hash.Hash (crypto/hmac's New takes one): the former's instance at Hash; each
     // digest's constructor is a constant of it (the decision 2A, golibseq-2026-11-29)
     pub set Factory = Constructor(Hash)
+    // THE SIZE OF A HASH, which nothing it is given changes: a spec, of the object's name and not of its state (ADR 0256 item 4), as
+    // Go's documentation says it, "Size returns the number of bytes Sum will return". Size answers it, Sum appends it, and a
+    // constructor states it of what it makes (factorySize).
+    pub spec size(h ∈ Hash) (0..2^63-1)
+    // the size of the hashes a constructor makes, of a constructor, which is a function and has no state
+    pub spec factorySize(f ∈ Factory) (0..2^63-1)
 
     module Hash {
         use result
@@ -40,13 +46,13 @@ module go/hash {
                 ensure n == len(p) {
             host expr "${self}.Write(${p})"
         }
-        // CONSUME AND RETURN: out appended to b, which may grow.
+        // CONSUME AND RETURN: out appended to b, which may grow, by Size bytes ("Size returns the number of bytes Sum will return")
         pub fn Sum(self ∈ Hash, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear)
-                ensure len(b') >= len(b) {
+                ensure len(b') == len(b) + `go/hash`.size(self) {
             host expr "${self}.Sum(${b})"
         }
         pub fn Reset(self ∈ Hash) (Hash) { host stmt "${self}.Reset()" }
-        pub fn Size(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.Size()" }
+        pub fn Size(self ∈ Hash) (r ∈ 0..2^63-1) pure ensure r == `go/hash`.size(self) { host expr "${self}.Size()" }
         pub fn BlockSize(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
     }
     module Hash32 {

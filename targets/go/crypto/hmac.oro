@@ -11,7 +11,11 @@
 // to H's block, or H(K) so padded where K is longer than the block.
 module go/crypto/hmac {
     // the key copied into the pads (src/crypto/internal/fips140/hmac): left as it was, no part of it kept
-    pub fn New(h ∈ `go/hash`.Factory, key ∈ Array(0..255)) (`go/hash`.Hash) ensure key' == key && key' ↦ _ { host expr "hmac.New(${h}, ${key})" import "crypto/hmac" }
+    // its Size is its hash's (src/crypto/internal/fips140/hmac: Size returns the inner hash's)
+    pub fn New(h ∈ `go/hash`.Factory, key ∈ Array(0..255)) (r ∈ `go/hash`.Hash)
+            ensure key' == key && key' ↦ _ && `go/hash`.size(r) == `go/hash`.factorySize(h) {
+        host expr "hmac.New(${h}, ${key})" import "crypto/hmac"
+    }
     pub fn Equal(mac1 ∈ Array(0..255), mac2 ∈ Array(0..255)) (Bool) pure {
         host expr "hmac.Equal(${mac1}, ${mac2})" import "crypto/hmac"
     }

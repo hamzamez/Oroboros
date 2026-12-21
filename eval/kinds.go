@@ -386,7 +386,8 @@ func (e *ev) labels(r rec, ty, where string) {
 	}
 }
 
-// shared refuses a table other names have at a parameter the call may write (ADR 0191).
+// shared refuses a table other names have at a parameter the call may write (ADR 0191), and makes one made where it stands the
+// call's own.
 func (e *ev) shared(name string, p emit.Prim, as []Val, ts []Exp) {
 	for i, a := range as {
 		if i >= len(ts) || !e.tg.MayWrite(p, i) {
@@ -399,6 +400,13 @@ func (e *ev) shared(name string, p emit.Prim, as []Val, ts []Exp) {
 			}
 		case rule, graph:
 			if _, named := ts[i].(Var); !named {
+				// A TABLE MADE WHERE IT STANDS IS THE CALL'S OWN (unwritten-2026-11-29), so it is made for the call: a literal of
+				// constants is otherwise static data, the one copy every equal literal reads, and a call that writes it wrote theirs.
+				// `silent.fill(utf8_encode("...."), "abcd")` then `utf8_encode("....")[0]` printed 97 on Go (the book's finding 341,
+				// wrong-answers.md). PlantWrittenLiteralShared.
+				if g, ok := w.(graph); ok && !PlantWrittenLiteralShared {
+					as[i] = e.ownTable(g)
+				}
 				continue
 			}
 		default:
@@ -448,3 +456,20 @@ var PlantTagClashUnsorted bool
 
 // PlantEveryPathOneArm counts a use in one arm of a choice as a use on every path (TestTheEvaluatorsRelevanceIsUsages).
 var PlantEveryPathOneArm bool
+
+// ownTable is a table of g's elements made here, for one call: never static data, which every equal literal shares.
+func (e *ev) ownTable(g graph) tab {
+	shape := e.element(g)
+	cols := make([]Val, len(atoms(shape)))
+	for c := range cols {
+		as := make([]ir.V, len(g.vs))
+		for i, x := range g.vs {
+			as[i] = e.atom(like(shape, x)[c])
+		}
+		cols[c] = e.one(ir.Stmt{Op: ir.OArray, Args: as})
+	}
+	return tab{shape: shape, cols: cols}
+}
+
+// PlantWrittenLiteralShared gives a call that may write it a literal's static data, as before (TestALiteralACallWritesIsItsOwn).
+var PlantWrittenLiteralShared bool

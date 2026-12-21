@@ -179,3 +179,9 @@ and what a message's lParam is the address of, with what a program sends, asked 
   integer as if whole, while x was big and exact: a residue taken for a value. *How a value is held*, decided in one place and read in
   another: the demand's rewrite (ADR 0257) wrote u64-of over a residue, and the relational analysis read every u64-of as the identity, a
   premise only the words pass had kept.
+- **a literal table a host call wrote was every equal literal's**, fixed ([literalwritten](../gauntlet/results/literalwritten-2026-12-21.md)),
+  found 2026-12-21 by the book's session (finding 341), probing for a chapter on memory, on Go: `silent.fill(utf8_encode("...."), "abcd")`,
+  a host that may write its table and says nothing of it, then `utf8_encode("....")[i]`, printed 97 where the language says 46. The
+  program is the language's, a table made where it stands being the call's own (unwritten-2026-11-29); the realization gave the call the
+  program's one static copy of the literal (consttables-research), which every equal literal reads. *A value shared by its realization*:
+  sharing a constant is sound only where nothing writes it, and the call that may write was given it.

@@ -2769,7 +2769,7 @@ entry:
   %v14 = load ptr, ptr getelementptr (i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128", i64 8), align 1
   %v15 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~2~buf", i64 0
   %v17 = getelementptr i8, ptr @"gen-main~slot2@windows/commdlg.FINDREPLACEA@2.128_3.128~3~buf", i64 0
-  %v19 = call i64 @"window.step~dde713de9c"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
+  %v19 = call i64 @"window.step~f88aced60e"(i64 %v1, ptr %v0, i64 %v2, i64 %v3)
   ret i64 %v19
 }
 
@@ -11000,7 +11000,7 @@ entry:
   ret ptr %v17
 }
 
-define internal i64 @"window.command~c01a95ae09"(i64 range(i64 0, 65536) %v0, ptr %v1, ptr %v2) #0 {
+define internal i64 @"window.command~641b604f3b"(i64 range(i64 0, 65536) %v0, ptr %v1, ptr %v2) #0 {
 entry:
   %.s26 = alloca ptr
   %.s33 = alloca ptr
@@ -11802,7 +11802,7 @@ entry:
   %v374 = extractvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.agg385, 9
   %v375 = extractvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.agg385, 10
   %v376 = extractvalue { i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64 } %.agg385, 11
-  %v377 = call ptr @"windows/dialog.template~1a5e415cb2"(i64 %v375, i64 %v376, i64 %v368, i64 %v373, i64 %v369, i64 %v374, i64 %v365, i64 %v370, i64 %v366, i64 %v371, i64 %v367, i64 %v372)
+  %v377 = call ptr @"windows/dialog.template~f776df9f8f"(i64 %v375, i64 %v376, i64 %v368, i64 %v373, i64 %v369, i64 %v374, i64 %v365, i64 %v370, i64 %v366, i64 %v371, i64 %v367, i64 %v372)
   %v378 = call i64 @"windows/winuser.DialogBoxIndirectParamA~88eedfc810"(ptr %v377, ptr %v2)
   %v379 = call i64 @"goto.go_to~a45bfefbd9"(i64 %v378, ptr %v1)
   br label %.join384
@@ -13356,7 +13356,7 @@ entry:
   ret i64 0
 }
 
-define internal i64 @"window.step~dde713de9c"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
+define internal i64 @"window.step~f88aced60e"(i64 range(i64 0, 4294967296) %v0, ptr %v1, i64 %v2, i64 %v3) #0 {
 entry:
   %.s7 = alloca i64
   %.s17 = alloca i1
@@ -13755,7 +13755,7 @@ entry:
   %v177 = or i64 65536, 0
   %v178 = urem i64 %v2, %v177
   %v179 = or i64 %v178, 0
-  %v180 = call i64 @"window.command~c01a95ae09"(i64 %v179, ptr %v170, ptr %v1)
+  %v180 = call i64 @"window.command~641b604f3b"(i64 %v179, ptr %v170, ptr %v1)
   br label %.join186
 .join186:
   br label %.join109
@@ -14491,6 +14491,33 @@ entry:
   ret { ptr, i64 } %.r18
 }
 
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.put16~5ed3ad2bd3"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 65536) %v1, i64 range(i64 1, 18) %v2, i64 range(i64 0, 17) %v3, i64 range(i64 1, 18) %v4) #0 {
+entry:
+  %.s13 = alloca ptr
+  %v5 = load i64, ptr %v0
+  %v6 = icmp samesign slt i64 %v2, %v5
+  br i1 %v6, label %.then2, label %.else3
+.then2:
+  %v10 = urem i64 %v1, 256
+  %.d6 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e7 = getelementptr inbounds i8, ptr %.d6, i64 %v3
+  %.z8 = trunc i64 %v10 to i8
+  store i8 %.z8, ptr %.e7
+  %v13 = udiv i64 %v1, 256
+  %.d10 = getelementptr inbounds i8, ptr %v0, i64 8
+  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v2
+  %.z12 = trunc i64 %v13 to i8
+  store i8 %.z12, ptr %.e11
+  store ptr %v0, ptr %.s13
+  br label %.join4
+.else3:
+  store ptr %v0, ptr %.s13
+  br label %.join4
+.join4:
+  %v7 = load ptr, ptr %.s13
+  ret ptr %v7
+}
+
 define internal { ptr, i64 } @"windows/dialog.put16~945bccce10"(i64 range(i64 24, 1099511627779) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 65536) %v2) #0 {
 entry:
   %.s15 = alloca ptr
@@ -14521,33 +14548,6 @@ entry:
   %.r17 = insertvalue { ptr, i64 } undef, ptr %v7, 0
   %.r18 = insertvalue { ptr, i64 } %.r17, i64 %v21, 1
   ret { ptr, i64 } %.r18
-}
-
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.put16~b0ab2b363c"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 65536) %v1, i64 range(i64 1, 18) %v2, i64 range(i64 0, 17) %v3, i64 range(i64 1, 18) %v4) #0 {
-entry:
-  %.s13 = alloca ptr
-  %v5 = load i64, ptr %v0
-  %v6 = icmp samesign slt i64 %v2, %v5
-  br i1 %v6, label %.then2, label %.else3
-.then2:
-  %v10 = urem i64 %v1, 256
-  %.d6 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e7 = getelementptr inbounds i8, ptr %.d6, i64 %v3
-  %.z8 = trunc i64 %v10 to i8
-  store i8 %.z8, ptr %.e7
-  %v13 = udiv i64 %v1, 256
-  %.d10 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v4
-  %.z12 = trunc i64 %v13 to i8
-  store i8 %.z12, ptr %.e11
-  store ptr %v0, ptr %.s13
-  br label %.join4
-.else3:
-  store ptr %v0, ptr %.s13
-  br label %.join4
-.join4:
-  %v7 = load ptr, ptr %.s13
-  ret ptr %v7
 }
 
 define internal { ptr, i64 } @"windows/dialog.put16~d0b2995d95"(i64 range(i64 42, 1099511627783) %v0, ptr noalias nonnull dereferenceable(8) align 8 %v1, i64 range(i64 0, 65536) %v2) #0 {
@@ -14614,7 +14614,7 @@ entry:
   ret { ptr, i64 } %.r18
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.put16~e36da2f320"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 3) %v1, i64 range(i64 9, 22) %v2, i64 range(i64 8, 21) %v3, i64 range(i64 9, 22) %v4) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.put16~fe2f186b2a"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 3) %v1, i64 range(i64 9, 22) %v2, i64 range(i64 8, 21) %v3, i64 range(i64 9, 22) %v4) #0 {
 entry:
   %.s13 = alloca ptr
   %v5 = load i64, ptr %v0
@@ -14628,7 +14628,7 @@ entry:
   store i8 %.z8, ptr %.e7
   %v13 = udiv i64 %v1, 256
   %.d10 = getelementptr inbounds i8, ptr %v0, i64 8
-  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v4
+  %.e11 = getelementptr inbounds i8, ptr %.d10, i64 %v2
   %.z12 = trunc i64 %v13 to i8
   store i8 %.z12, ptr %.e11
   store ptr %v0, ptr %.s13
@@ -14641,12 +14641,12 @@ entry:
   ret ptr %v7
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.put32~56006f90c5"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 2227699841) %v1, i64 range(i64 1, 6) %v2, i64 range(i64 0, 5) %v3, i64 range(i64 1, 6) %v4, i64 range(i64 3, 8) %v5, i64 range(i64 2, 7) %v6, i64 range(i64 3, 8) %v7) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.put32~dbd5a4e1ab"(ptr noalias nonnull dereferenceable(8) align 8 %v0, i64 range(i64 0, 2227699841) %v1, i64 range(i64 1, 6) %v2, i64 range(i64 0, 5) %v3, i64 range(i64 1, 6) %v4, i64 range(i64 3, 8) %v5, i64 range(i64 2, 7) %v6, i64 range(i64 3, 8) %v7) #0 {
 entry:
   %v9 = urem i64 %v1, 65536
-  %v10 = call ptr @"windows/dialog.put16~b0ab2b363c"(ptr %v0, i64 %v9, i64 %v2, i64 %v3, i64 %v4)
+  %v10 = call ptr @"windows/dialog.put16~5ed3ad2bd3"(ptr %v0, i64 %v9, i64 %v2, i64 %v3, i64 %v2)
   %v12 = udiv i64 %v1, 65536
-  %v13 = call ptr @"windows/dialog.put16~b0ab2b363c"(ptr %v10, i64 %v12, i64 %v5, i64 %v6, i64 %v7)
+  %v13 = call ptr @"windows/dialog.put16~5ed3ad2bd3"(ptr %v10, i64 %v12, i64 %v5, i64 %v6, i64 %v5)
   ret ptr %v13
 }
 
@@ -14721,7 +14721,7 @@ entry:
   ret i64 %v20
 }
 
-define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.template~1a5e415cb2"(i64 range(i64 150, 151) %v0, i64 range(i64 46, 47) %v1, i64 range(i64 136, 137) %v2, i64 range(i64 50, 51) %v3, i64 range(i64 12, 13) %v4, i64 range(i64 14, 15) %v5, i64 range(i64 1000, 1001) %v6, i64 range(i64 1, 2) %v7, i64 range(i64 7, 8) %v8, i64 range(i64 50, 51) %v9, i64 range(i64 7, 8) %v10, i64 range(i64 26, 27) %v11) #0 {
+define internal nonnull dereferenceable(8) align 8 ptr @"windows/dialog.template~f776df9f8f"(i64 range(i64 150, 151) %v0, i64 range(i64 46, 47) %v1, i64 range(i64 136, 137) %v2, i64 range(i64 50, 51) %v3, i64 range(i64 12, 13) %v4, i64 range(i64 14, 15) %v5, i64 range(i64 1000, 1001) %v6, i64 range(i64 1, 2) %v7, i64 range(i64 7, 8) %v8, i64 range(i64 50, 51) %v9, i64 range(i64 7, 8) %v10, i64 range(i64 26, 27) %v11) #0 {
 entry:
   %.cell12 = alloca i32
   %.cell19 = alloca i32
@@ -14786,17 +14786,17 @@ entry:
   %v15 = load i64, ptr %.s26
   %v42 = call ptr @"lang.allocate~3681ce2d5d"(i64 %v15)
   store i64 %v15, ptr %v42
-  %v51 = call ptr @"windows/dialog.put32~56006f90c5"(ptr %v42, i64 2227699840, i64 1, i64 0, i64 1, i64 3, i64 2, i64 3)
-  %v59 = call ptr @"windows/dialog.put32~56006f90c5"(ptr %v51, i64 0, i64 5, i64 4, i64 5, i64 7, i64 6, i64 7)
-  %v64 = call ptr @"windows/dialog.put16~e36da2f320"(ptr %v59, i64 2, i64 9, i64 8, i64 9)
-  %v69 = call ptr @"windows/dialog.put16~e36da2f320"(ptr %v64, i64 0, i64 11, i64 10, i64 11)
-  %v74 = call ptr @"windows/dialog.put16~e36da2f320"(ptr %v69, i64 0, i64 13, i64 12, i64 13)
+  %v51 = call ptr @"windows/dialog.put32~dbd5a4e1ab"(ptr %v42, i64 2227699840, i64 1, i64 0, i64 1, i64 3, i64 2, i64 3)
+  %v59 = call ptr @"windows/dialog.put32~dbd5a4e1ab"(ptr %v51, i64 0, i64 5, i64 4, i64 5, i64 7, i64 6, i64 7)
+  %v64 = call ptr @"windows/dialog.put16~fe2f186b2a"(ptr %v59, i64 2, i64 9, i64 8, i64 9)
+  %v69 = call ptr @"windows/dialog.put16~fe2f186b2a"(ptr %v64, i64 0, i64 11, i64 10, i64 11)
+  %v74 = call ptr @"windows/dialog.put16~fe2f186b2a"(ptr %v69, i64 0, i64 13, i64 12, i64 13)
   %v76 = urem i64 %v0, 65536
-  %v80 = call ptr @"windows/dialog.put16~b0ab2b363c"(ptr %v74, i64 %v76, i64 15, i64 14, i64 15)
+  %v80 = call ptr @"windows/dialog.put16~5ed3ad2bd3"(ptr %v74, i64 %v76, i64 15, i64 14, i64 15)
   %v82 = urem i64 %v1, 65536
-  %v86 = call ptr @"windows/dialog.put16~b0ab2b363c"(ptr %v80, i64 %v82, i64 17, i64 16, i64 17)
-  %v91 = call ptr @"windows/dialog.put16~e36da2f320"(ptr %v86, i64 0, i64 19, i64 18, i64 19)
-  %v96 = call ptr @"windows/dialog.put16~e36da2f320"(ptr %v91, i64 0, i64 21, i64 20, i64 21)
+  %v86 = call ptr @"windows/dialog.put16~5ed3ad2bd3"(ptr %v80, i64 %v82, i64 17, i64 16, i64 17)
+  %v91 = call ptr @"windows/dialog.put16~fe2f186b2a"(ptr %v86, i64 0, i64 19, i64 18, i64 19)
+  %v96 = call ptr @"windows/dialog.put16~fe2f186b2a"(ptr %v91, i64 0, i64 21, i64 20, i64 21)
   %.agg39 = call { i64, ptr } @"windows/dialog.put_text~08299202fb"(ptr %v96)
   %v97 = extractvalue { i64, ptr } %.agg39, 0
   %v98 = extractvalue { i64, ptr } %.agg39, 1

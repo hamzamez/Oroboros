@@ -12206,3 +12206,31 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - emitted text changed — `gauntlet/differential/cases/big-stein.oro windows`
 - emitted text changed — `gauntlet/differential/cases/mod64.oro windows`
 - emitted text changed — `gauntlet/differential/cases/wide-seed.oro windows`
+
+## 2026-12-21 — on 89c2f9a6, with uncommitted changes
+
+**Reason:** storechain-2026-12-21: the outliner makes equal constants one parameter, so anagram, dialogbytes and trp's block functions on windows read it once and are renamed; base32law, lib/base32, totp and sig join the corpus, each proven whole
+
+1280 runs: 887 emitted, 393 refused; 8051 of 8053 integer operations bounded, 1612 of 1644 loops proven. compiler pass, differential pass, tooling pass.
+
+19 change(s):
+
+- new source — `examples/codec/base32law.oro browser`
+- new source — `examples/codec/base32law.oro go`
+- new source — `examples/codec/base32law.oro java`
+- new source — `examples/codec/base32law.oro windows`
+- new source — `examples/crypto/sig.oro browser`
+- new source — `examples/crypto/sig.oro go`
+- new source — `examples/crypto/sig.oro java`
+- new source — `examples/crypto/sig.oro windows`
+- new source — `examples/crypto/totp.oro browser`
+- new source — `examples/crypto/totp.oro go`
+- new source — `examples/crypto/totp.oro java`
+- new source — `examples/crypto/totp.oro windows`
+- emitted text changed — `examples/logic/anagram.oro windows`
+- emitted text changed — `examples/trp/dialogbytes.oro windows`
+- emitted text changed — `examples/trp/trp.oro windows`
+- new source — `lib/base32.oro browser`
+- new source — `lib/base32.oro go`
+- new source — `lib/base32.oro java`
+- new source — `lib/base32.oro windows`

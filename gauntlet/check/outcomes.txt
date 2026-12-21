@@ -316,6 +316,14 @@
 == examples/codec/b64.oro windows refused
    oro: examples/codec/b64.oro: in decode, line 37: `go/io`.Copy is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/io` matched no file on the search path and this target provides no module go/io either, so every name from it is unbound. Check the path.
+== examples/codec/base32law.oro go emitted 80a9a326e3013ba995695232a2b5a8c274f6eb0f277ce6239cd7e4b646843585
+   note: main: 274 of 274 integer operations bounded; 7 of 7 loop(s) proven terminating
+== examples/codec/base32law.oro browser emitted 8755b365a871f50b2d249197bd7920ea09260e1c815abdf9994279ec4fe60166
+   note: main: 274 of 274 integer operations bounded; 7 of 7 loop(s) proven terminating
+== examples/codec/base32law.oro java emitted 27d5b430d2f3246af250745906b2c5adeff58b5ed4f0600f1feb2240e8ffe2ff
+   note: main: 274 of 274 integer operations bounded; 7 of 7 loop(s) proven terminating
+== examples/codec/base32law.oro windows emitted ef33bf799d3baf3040596ca98508de79d3edc4f6ce68adf11c4b9a7ade22d299
+   note: main: 275 of 275 integer operations bounded; 11 of 11 loop(s) proven terminating
 == examples/codec/base64law.oro go emitted 3f51d3b1de7a402606b6c2998ea21f22d396fa5e4df3a6bf821a9b63281cb3f3
    note: main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/codec/base64law.oro browser emitted a672f8478da4f803d2b3b3aa6b91585862c9f17e0e4e13a2e0394a6b4bf4e340
@@ -324,6 +332,28 @@
    note: main: 105 of 105 integer operations bounded; 6 of 6 loop(s) proven terminating
 == examples/codec/base64law.oro windows emitted c9c0fcc2fa7f461537db1c4ad4e6080b29c5658f5bd123ae5985cb2b69970fea
    note: main: 106 of 106 integer operations bounded; 9 of 9 loop(s) proven terminating
+== examples/crypto/sig.oro go emitted e7b1b680340a8e8df944e8a9204d12193ac29351ffac76ebcc83f502acd515a1
+   note: main: 1 of 1 integer operations bounded; 0 of 0 loop(s) proven terminating
+== examples/crypto/sig.oro browser refused
+   oro: examples/crypto/sig.oro: in bad, line 26: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/sig.oro java refused
+   oro: examples/crypto/sig.oro: in bad, line 26: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/sig.oro windows refused
+   oro: examples/crypto/sig.oro: in bad, line 26: `go/fmt`.Fprintln is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+== examples/crypto/totp.oro go emitted f19320b0bc559da51747373180e92b8d281f6beee21e7fb86a83b959c9a4897f
+   note: main: 16 of 16 integer operations bounded; 3 of 3 loop(s) proven terminating
+== examples/crypto/totp.oro browser refused
+   oro: examples/crypto/totp.oro: in code, line 36: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/hash/Hash` matched no file on the search path and this target provides no module go/hash/Hash either, so every name from it is unbound. Check the path.
+== examples/crypto/totp.oro java refused
+   oro: examples/crypto/totp.oro: in code, line 36: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/hash/Hash` matched no file on the search path and this target provides no module go/hash/Hash either, so every name from it is unbound. Check the path.
+== examples/crypto/totp.oro windows refused
+   oro: examples/crypto/totp.oro: in code, line 36: `go/hash/Hash`.Sum is not bound — it is not a parameter, not a definition, and not a primitive on this target
+     `use go/hash/Hash` matched no file on the search path and this target provides no module go/hash/Hash either, so every name from it is unbound. Check the path.
 == examples/dot.oro go refused
    oro: examples/dot.oro: in `num/vec`.dot, line 23: `num/f64`.mul is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use num/f64` matched no file on the search path and this target provides no module num/f64 either, so every name from it is unbound. Check the path.
@@ -758,7 +788,7 @@
    note: main: 15 of 15 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/logic/anagram.oro java emitted 32e9487c296cece2e065ab3941821d4ac4e85574157524c224e3de992fbe7b6d
    note: main: 15 of 15 integer operations bounded; 5 of 5 loop(s) proven terminating
-== examples/logic/anagram.oro windows emitted ce05a8322a0f3eacdcb1ba7c1ddbf774b3053364fd546d78bc4f1f98bee48aca
+== examples/logic/anagram.oro windows emitted e0637359e5f891d003cdd38ea214157e313efa1bb181bbb39acbe7f66d3dfad6
    note: main: 16 of 16 integer operations bounded; 5 of 5 loop(s) proven terminating
 == examples/logic/bsearch.oro go emitted a5815bc9053f4459386429f315c3522c11d93d96cdf2c6b6522472b8f766e634
    note: main: 0 of 0 integer operations bounded; 1 of 1 loop(s) proven terminating
@@ -1677,7 +1707,7 @@
 == examples/trp/dialogbytes.oro java refused
    oro: examples/trp/dialogbytes.oro: in goto.answer, line 29: `windows/winuser`.GetDlgItemInt is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/winuser` matched no file on the search path and this target provides no module windows/winuser either, so every name from it is unbound. Check the path.
-== examples/trp/dialogbytes.oro windows emitted a38a1b020c963ce38506fedd6da710f77e63e34787cfeb5380ad4b032c455a61
+== examples/trp/dialogbytes.oro windows emitted faea5ffefd23aa5090ff226b540740449ab6fdc629537fd180b9293bb6a93e94
    note: main: 56 of 56 integer operations bounded; 7 of 7 loop(s) proven terminating
 == examples/trp/dialogs.oro go refused
    oro: examples/trp/dialogs.oro: in open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
@@ -1788,7 +1818,7 @@
 == examples/trp/trp.oro java refused
    oro: examples/trp/trp.oro: in dialogs.open_with, line 41: `windows/commdlg`.GetOpenFileNameA is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use windows/commdlg` matched no file on the search path and this target provides no module windows/commdlg either, so every name from it is unbound. Check the path.
-== examples/trp/trp.oro windows emitted 2e3de1e0645c683bb237bc0baf247a02f41df9e4666971e561b8d78a9a9aa0df
+== examples/trp/trp.oro windows emitted ba21628c799f76da74a6033fa3cdbe6c2c354961a7bec1761ec553fd5e343327
    note: main: 19 operation(s) or conversion(s) in the unsigned word
    note: main: 25 of 25 integer operations bounded; 9 of 10 loop(s) proven terminating
 == examples/trp/window.oro go refused
@@ -2617,6 +2647,10 @@
 == gauntlet/differential/cases/word-wide.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == gauntlet/differential/cases/word-wide.oro java emitted 31ef65acaf74f666771af54aa8dbd8468fe35f64c0458c1d9200c5ca9ac95c57
 == gauntlet/differential/cases/word-wide.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
+== lib/base32.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
+== lib/base32.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
+== lib/base32.oro java emitted cf4caecf7b10d7324e6391d82556e6fe14d4cc34a031bfb0a5a64e83e3e35851
+== lib/base32.oro windows emitted 24c0360b5a52c27bad5f1bb20cb7315d6a128e5e2a551756961e02cc84e77e7f
 == lib/base64.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == lib/base64.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0
 == lib/base64.oro java emitted f40172d3743f3206ce1ec41cf5621a285841e8b0dc1c0522b62376b77a8591c1

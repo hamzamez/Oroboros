@@ -1782,6 +1782,7 @@ var handDeclared = []handEntry{
 		"go/os/LinkError", "go/os/SyscallError", "go/os/FileMode", "go/os/Root"}, osMistakes, true, map[string]string{
 		"go/os.Args":              "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/os.Clearenv":          "a statement of no argument and no result, which the survey does not generate",
+		"go/os/File.Fd":           "a uintptr, which the survey does not generate: declared the integer it is, Tier 2 (surveyc-2026-12-21)",
 		"go/os.Expand":            "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		"go/os.O_APPEND":          "a platform's constant (syscall's value), which the survey does not generate",
 		"go/os.O_CREATE":          "a platform's constant (syscall's value), which the survey does not generate",

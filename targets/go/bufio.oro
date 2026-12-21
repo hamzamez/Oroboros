@@ -69,8 +69,6 @@
 //     declared, constants of SplitFunc (golibseq-2026-11-29).
 //   - Scanner.Buffer: scratch the host may overwrite (cause J), and it would
 //     make the bound above false.
-//   - Reader.ReadLine, ReadSlice's lower form ("Most callers should use ReadBytes
-//     or Scanner"), and Writer.AvailableBuffer, an empty buffer lent to be written.
 //
 // THE REST OF THE READER AND THE WRITER (golib-2026-11-28). Buffered is the
 // count of bytes read from the stream and not yet consumed, Size the buffer's
@@ -170,6 +168,11 @@ module go/bufio {
         pub fn ReadBytes(self ∈ Reader, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
         }
+        // ReadSlice's lower form, a line without its end, a window too ("Most callers should use ReadBytes … or Scanner"): whether
+        // the line was longer than the buffer and this is its prefix
+        pub fn ReadLine(self ∈ Reader) (Array(0..255) × Bool × result.Result((), error)) {
+            host expr "${self}.ReadLine()" import "bufio"
+        }
         pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "bufio"
@@ -214,6 +217,8 @@ module go/bufio {
             host expr "${self}.WriteRune(int32(${r}))" import "bufio"
         }
         pub fn Available(self ∈ Writer) (0..2^63-1) { host expr "${self}.Available()" import "bufio" }
+        // an empty window onto the free part of the buffer, lent to be appended to and written by the next Write
+        pub fn AvailableBuffer(self ∈ Writer) (t ∈ Array(0..255)) ensure len(t) == 0 { host expr "${self}.AvailableBuffer()" import "bufio" }
         pub fn Buffered(self ∈ Writer) (0..2^63-1) { host expr "${self}.Buffered()" import "bufio" }
         pub fn Size(self ∈ Writer) (0..2^63-1) pure { host expr "${self}.Size()" import "bufio" }
         pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "bufio" }
@@ -232,6 +237,17 @@ module go/bufio {
         pub fn ReadBytes(self ∈ ReadWriter, delim ∈ 0..255) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure t ↦ _ {
             host expr "${self}.ReadBytes(uint8(${delim}))" import "bufio"
         }
+        // its Reader's windows (ADR 0191)
+        pub fn Peek(self ∈ ReadWriter, n ∈ Word) (t ∈ Array(0..255), e ∈ result.Result((), error)) ensure n >= 0 ⇒ len(t) <= n {
+            host expr "${self}.Peek(${n})" import "bufio"
+        }
+        pub fn ReadSlice(self ∈ ReadWriter, delim ∈ 0..255) (Array(0..255) × result.Result((), error)) {
+            host expr "${self}.ReadSlice(uint8(${delim}))" import "bufio"
+        }
+        pub fn ReadLine(self ∈ ReadWriter) (Array(0..255) × Bool × result.Result((), error)) {
+            host expr "${self}.ReadLine()" import "bufio"
+        }
+        pub fn AvailableBuffer(self ∈ ReadWriter) (t ∈ Array(0..255)) ensure len(t) == 0 { host expr "${self}.AvailableBuffer()" import "bufio" }
         pub fn Read(self ∈ ReadWriter, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
                 ensure n <= len(p') && len(p') == len(p) {
             host expr "${self}.Read(${p})" import "bufio"

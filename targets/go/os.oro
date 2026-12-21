@@ -70,7 +70,7 @@
 // WHAT IS NOT DECLARED:
 //   - StartProcess and ProcAttr: the attribute's Sys is syscall's platform
 //     struct; os/exec is the portable form;
-//   - NewFile and File.Fd (uintptr, a raw handle, cause F), File.SyscallConn
+//   - NewFile (nil for no descriptor, and File has no niche yet), File.SyscallConn
 //     (syscall);
 //   - ProcessState's Sys and SysUsage (interface{}, the platform's, cause D);
 //   - Process.WithHandle: a callback receiving a raw handle.
@@ -338,6 +338,8 @@ module go/os {
         pub fn Close(self ∈ File) (result.Result((), error)) { host expr "${self}.Close()" import "os" }
         // The name Open was given: fixed for the handle, so pure.
         pub fn Name(self ∈ File) (bytestring) pure { host expr "${self}.Name()" import "os" }
+        // the platform's descriptor or handle, an integer (uintptr): Tier 2, what it means is the platform's
+        pub fn Fd(self ∈ File) (0..2^64-1) { host expr "uint64(${self}.Fd())" import "os" }
         // io's positioned half (io.oro), partial successes.
         pub fn ReadAt(self ∈ File, b ∈ Array(0..255) linear, off ∈ -2^63..2^63-1)
                 (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) {

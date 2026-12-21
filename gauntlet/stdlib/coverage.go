@@ -59,7 +59,7 @@ var causeText = map[string]string{
 	"N": "a callback under a type parameter (a hash's constructor, func() H)",
 	"O": "a λ reading a table the host permutes during the call (sort.Slice's less over its interface{} slice)",
 	"P": "a variadic statement that does not return, its result ∅ (ADR 0090): log's Fatal and Panic, declared (logfatal-2026-12-21)",
-	"Q": "the program's cell kept by the host until a later call (flag's *Var, written at Parse; pointers-research §2.4, not built)",
+	"Q": "the program's cell the host keeps (flag's *Var, written at Parse): what Int and IntValue say of a cell the host owns; the retained shape, ADR 0084's P4, for a program that needs it",
 }
 
 // The names whose cause their signature does not show, read one at a time.
@@ -106,7 +106,7 @@ func init() {
 		io:MultiReader io:MultiWriter`)
 	put("H", `fmt:Append fmt:Appendf fmt:Appendln`)
 	put("I", `fmt:Fscan fmt:Fscanf fmt:Fscanln fmt:Scan fmt:Scanf fmt:Scanln fmt:Sscan fmt:Sscanf fmt:Sscanln`)
-	put("J", `bufio:Scanner.Buffer io:CopyBuffer`)
+	put("Q", `bufio:Scanner.Buffer`) // a buffer the host keeps for every later Scan, the retained shape (surveyc-2026-12-21)
 	put("P", `log:Fatal log:Fatalf log:Fatalln log:Panic log:Panicf log:Panicln log:Logger.Fatal log:Logger.Fatalf log:Logger.Fatalln
 		log:Logger.Panic log:Logger.Panicf log:Logger.Panicln`)
 	put("M", `math/rand/v2:Shuffle math/rand/v2:Rand.Shuffle math/rand:Shuffle math/rand:Rand.Shuffle`)
@@ -311,6 +311,15 @@ func declared(dir string) map[string]map[string]bool {
 			return
 		}
 		head := t.Kids[0]
+		// A FAMILY, a function from sets (hkdf's Extract(H ⊆ hash.Hash)), is a sig whose name is applied to its sets: its name is the
+		// head, and it is declared (surveyk's N, read 2026-12-21)
+		if head.Kind == core.KName && head.Name == "sig" && len(t.Kids) > 1 && t.Kids[1].Kind == core.KApp && len(t.Kids[1].Kids) > 0 &&
+			t.Kids[1].Kids[0].Kind == core.KName {
+			if have[path] == nil {
+				have[path] = map[string]bool{}
+			}
+			have[path][t.Kids[1].Kids[0].Name] = true
+		}
 		if head.Kind == core.KName && len(t.Kids) > 1 && t.Kids[1].Kind == core.KName {
 			switch head.Name {
 			case "module":

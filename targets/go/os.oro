@@ -72,8 +72,7 @@
 //     struct; os/exec is the portable form;
 //   - NewFile and File.Fd (uintptr, a raw handle, cause F), File.SyscallConn
 //     (syscall);
-//   - ProcessState's Sys and SysUsage (interface{}, the platform's, cause D), and
-//     SystemTime and UserTime (time.Duration), with time;
+//   - ProcessState's Sys and SysUsage (interface{}, the platform's, cause D);
 //   - Process.WithHandle: a callback receiving a raw handle.
 module go/os {
     // THE ERROR MODEL (spec/errors.md, ADR 0040): a fallible call's result is a
@@ -83,6 +82,8 @@ module go/os {
     pub set File = host "*os.File"
     pub set Process = host "*os.Process"
     pub set ProcessState = host "*os.ProcessState"
+    // Go's alias, `type DirEntry = fs.DirEntry`: one set by two names
+    pub set DirEntry = `go/io/fs`.DirEntry
     pub set Signal = host "os.Signal"
     pub set Root = host "*os.Root"
     pub set PathError = host "*fs.PathError"
@@ -404,6 +405,9 @@ module go/os {
         pub fn Exited(self ∈ ProcessState) (Bool) pure { host expr "${self}.Exited()" import "os" }
         pub fn Success(self ∈ ProcessState) (Bool) pure { host expr "${self}.Success()" import "os" }
         pub fn ExitCode(self ∈ ProcessState) (Word) pure { host expr "${self}.ExitCode()" import "os" }
+        // the CPU time the process spent, in nanoseconds: a Duration is the integer it is (time.oro)
+        pub fn SystemTime(self ∈ ProcessState) (-2^63..2^63-1) pure { host expr "int64(${self}.SystemTime())" import "os" }
+        pub fn UserTime(self ∈ ProcessState) (-2^63..2^63-1) pure { host expr "int64(${self}.UserTime())" import "os" }
         pub fn String(self ∈ ProcessState) (bytestring) pure { host expr "${self}.String()" import "os" }
     }
     module Signal {

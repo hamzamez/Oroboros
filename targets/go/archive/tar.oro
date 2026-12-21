@@ -11,7 +11,7 @@
 //     entry's content: Read ∘ Write is the identity on the word, names repeated and their order kept, where a zip is a map;
 //   - the header says the content's length before it, so a Write past it fails, and a Close short of it.
 //
-// WHAT IS NOT DECLARED: the header's other fields (owners, times, links, devices, PAX records), FileInfoHeader, AddFS, the formats, until
+// WHAT IS NOT DECLARED: the header's other fields (owners, times, links, devices, PAX records), FileInfoHeader, the formats, until
 // a program needs them. A header made here is a regular file's, which Go writes in the first format that holds it, USTAR.
 module go/archive/tar {
     use result
@@ -38,6 +38,8 @@ module go/archive/tar {
             host expr "${self}.Write(${b})" import "archive/tar"
         }
         pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "archive/tar" }
+        // every regular file and directory of fsys, walked from its root, each an entry of its name
+        pub fn AddFS(self ∈ Writer, fsys ∈ `go/io/fs`.FS) (result.Result((), error)) { host expr "${self}.AddFS(${fsys})" import "archive/tar" }
         pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "archive/tar" }
     }
     module Reader {

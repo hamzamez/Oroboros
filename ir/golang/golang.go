@@ -71,11 +71,14 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	return out, nil
 }
 
-// importsOf registers what a primitive's template names: its package, and an
+// importsOf registers what a primitive's template names: its packages, and an
 // instance's type arguments' packages (spec/typevalues.md §5).
 func (p *printer) importsOf(q emit.Prim) {
 	if q.Import != "" {
 		p.imps[q.Import] = true
+	}
+	for _, imp := range q.Externs {
+		p.imps[imp] = true
 	}
 	for _, imp := range q.TypeImports {
 		p.imps[imp] = true

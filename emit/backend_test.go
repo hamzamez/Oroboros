@@ -1,6 +1,7 @@
 package emit
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"path/filepath"
 	"strings"
@@ -125,13 +126,13 @@ func TestSpellingLookupIsDeterministic(t *testing.T) {
 	}
 }
 
-// AN LLVM TEMPLATE NAMES SEVERAL MODULE LINES, and any other names ONE package.
-// A helper's `define` needs its own `declare`s beside it (targets/windows's
-// win/str), each an import; a Go printer reads only the first name, so on any
-// backend but llvm a second is refused, not dropped.
-func TestSeveralImportsOnlyInAnLLVMTemplate(t *testing.T) {
+// SEVERAL IMPORTS WHERE THE PRINTER READS THEM: an LLVM template names several module lines (a helper's `define` needs its own
+// `declare`s beside it, targets/windows's win/str), and a Go template several packages, each imported (flag.Duration's
+// `time.Duration(${value})`); a JavaScript template names one module, and a second is refused there, not dropped.
+func TestSeveralImportsWhereThePrinterReadsThem(t *testing.T) {
 	for _, c := range []struct{ backend, want string }{
-		{"go", "names 2 things"},
+		{"go", ""},
+		{"js", "names 2 things"},
 		{"llvm", ""},
 	} {
 		path := filepath.Join(t.TempDir(), "t.oro")
@@ -148,6 +149,14 @@ func TestSeveralImportsOnlyInAnLLVMTemplate(t *testing.T) {
 			t.Errorf("%s: the second name is lost: %+v", c.backend, tg.Prims.At("f"))
 		case c.want != "" && (err == nil || !strings.Contains(err.Error(), c.want)):
 			t.Errorf("%s: want a refusal mentioning %q, got %v", c.backend, c.want, err)
+		}
+		if c.backend == "go" && planted.Due(t) {
+			PlantGoOneImport = true
+			_, err := LoadTarget(path)
+			PlantGoOneImport = false
+			if err == nil || !strings.Contains(err.Error(), "names 2 things") {
+				t.Errorf("with Go's second package refused, the target still loads (%v): the test cannot see the fault", err)
+			}
 		}
 	}
 }

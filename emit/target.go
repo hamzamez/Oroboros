@@ -47,11 +47,9 @@ type Prim struct {
 	Kind    string // expr | stmt | loop | loop2 | cond | let
 	Form    string // template with %s holes; empty for structural kinds
 	Import  string
-	// Externs are the further names an assembly template calls, written in the
-	// same clause, `(import "GetStdHandle" "WriteFile" "ExitProcess")`. A Go,
-	// JavaScript or Java template names one package or module, so only the x86
-	// backend accepts more than one name (finish refuses it elsewhere): on Win32
-	// each function is its own extern.
+	// Externs are the further names a template's clause gives, `import "flag" "time"`: an LLVM template's further module
+	// lines, a Go template's further packages, each imported (flag.Duration's `time.Duration(${value})`). A JavaScript or
+	// Java template names one module or package (checkExterns refuses a second there).
 	Externs []string
 	// CSym is a C function's symbol, `host expr call F` (ADR 0094): its call
 	// is derived by the C ABI from the declaration's sets on the triple, so Form
@@ -5439,13 +5437,13 @@ func allStrings(ts []*core.Term) bool {
 	return true
 }
 
-// checkExterns refuses an (import …) of several names outside the LLVM
-// backend: a Go, JavaScript or Java template names one package or module, and
-// a printer that read only the first would drop the rest silently. An LLVM
-// template's imports are module lines, several by design.
+// checkExterns refuses an (import …) of several names where the printer reads one: a JavaScript or Java template names one
+// module or package, and a printer that read only the first would drop the rest silently. An LLVM template's imports are
+// module lines, several by design; a Go template's are packages, each imported (golang's importsOf), since Go's text names
+// two packages as plainly as one. PlantGoOneImport refuses a second on Go, as before.
 func (tg *Target) checkExterns() error {
 	b, err := tg.ResolveBackend()
-	if err != nil || b == "llvm" {
+	if err != nil || b == "llvm" || b == "go" && !PlantGoOneImport {
 		return nil
 	}
 	names := make([]string, 0, tg.Prims.Len())
@@ -6500,3 +6498,6 @@ func (tg *Target) defineIn(fm core.Form, modPath, file string) error {
 
 // PlantCallsLiteralUnread reads `calls 1` as no set, as before (TestTheLoadersChecksOfMeaningAreMet).
 var PlantCallsLiteralUnread bool
+
+// PlantGoOneImport refuses a Go template's second package (TestSeveralImportsWhereThePrinterReadsThem).
+var PlantGoOneImport bool

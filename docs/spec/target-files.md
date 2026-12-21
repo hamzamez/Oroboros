@@ -174,6 +174,10 @@ The call is a function of its arguments and does nothing else, so it may be comp
 
 What the emitted file must name for the template to mean what it does, gathered from the operations a program uses.
 
+One package or several, `import "flag" "time"`, where the printer imports each: Go's template names any packages its text spells
+(`flag.Duration(${name}, time.Duration(${value}), ${usage})`), and LLVM's names its further module lines. A JavaScript or Java
+template names one, and a second is refused there, not dropped (surveyk-2026-12-21).
+
 ### 6a. `lib`
 
 The library a C function is in, `lib "user32"`: which DLL the name means, and not merely one that has it. The import library a link reads is made from these lines of the program's own calls

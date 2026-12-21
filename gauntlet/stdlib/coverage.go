@@ -59,6 +59,7 @@ var causeText = map[string]string{
 	"N": "a callback under a type parameter (a hash's constructor, func() H)",
 	"O": "a λ reading a table the host permutes during the call (sort.Slice's less over its interface{} slice)",
 	"P": "a variadic statement that does not return, its result ∅ (ADR 0090): log's Fatal and Panic, not tried",
+	"Q": "the program's cell kept by the host until a later call (flag's *Var, written at Parse; pointers-research §2.4, not built)",
 }
 
 // The names whose cause their signature does not show, read one at a time.
@@ -112,6 +113,14 @@ func init() {
 	put("N", `crypto/hkdf:Expand crypto/hkdf:Extract crypto/hkdf:Key crypto/pbkdf2:Key`)
 	put("O", `sort:Slice sort:SliceIsSorted sort:SliceStable`)
 	put("F", `os:Process.WithHandle`)
+	// FLAG'S *Var KEEPS THE PROGRAM'S CELL until Parse writes it (flag.oro), read as work until the survey's K was read
+	// (surveyk-2026-12-21); Var and TextVar keep a Value, a host interface the program would implement
+	for _, k := range strings.Fields("Bool Int Int64 Uint Uint64 Float64 String Duration") {
+		put("Q", "flag:"+k+"Var flag:FlagSet."+k+"Var")
+	}
+	put("B", `flag:Var flag:FlagSet.Var flag:TextVar flag:FlagSet.TextVar`)
+	put("L", `flag:FlagSet.Duration`)
+	put("F", `os:File.SyscallConn`)
 	put("K", `strings:ToLowerSpecial strings:ToUpperSpecial strings:ToTitleSpecial os:DirEntry os:ModeIrregular`)
 }
 

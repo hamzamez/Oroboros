@@ -1601,6 +1601,7 @@ var handDeclared = []handEntry{
 		"go/flag.BoolValue":     "a pointer's dereference, *p, which the survey does not generate",
 		"go/flag.IntValue":      "a pointer's dereference, *p, which the survey does not generate",
 		"go/flag.StringValue":   "a pointer's dereference, *p, which the survey does not generate",
+		"go/flag.DurationValue": "a pointer's dereference, *p, which the survey does not generate",
 		"go/flag.Parse":         "a statement of no argument and no result, which the survey does not generate",
 		"go/flag.PrintDefaults": "a statement of no argument and no result, which the survey does not generate",
 		"go/flag.Visit":         "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
@@ -3134,6 +3135,11 @@ func realizationOver(tg, base *emit.Target) func(string) string {
 // method on T: both templates call it on the receiver, the hand's receiver is
 // the pointer to the host's.
 func pointerReceiver(h, g emit.Prim, hres, gres func(string) string, hostTg *emit.Target) bool {
+	// THE CALL ON THE RECEIVER, its result converted or not: `int64(${self}.SystemTime())` calls SystemTime on the pointer as
+	// `${self}.SystemTime()` does, a Duration read as the integer it is (surveyk-2026-12-21)
+	if m := reConvertedCall.FindStringSubmatch(h.Form); m != nil {
+		h.Form = m[1]
+	}
 	if PlantPointerReceiverAnyType || !strings.HasPrefix(h.Form, "%s.") || !strings.HasPrefix(g.Form, "%s.") {
 		return PlantPointerReceiverAnyType
 	}
@@ -3145,6 +3151,12 @@ func pointerReceiver(h, g emit.Prim, hres, gres func(string) string, hostTg *emi
 	}
 	return !strings.HasPrefix(host, "*") && hres(h.Args[0]) == "*"+host
 }
+
+// PlantAliasAnyName takes a hand set naming any set of the aliased type's package for the alias (TestGosAliasIsOneSet).
+var PlantAliasAnyName bool
+
+// reConvertedCall is a template that converts a call's result to a Go type, `int64(%s.M())`, its call inside.
+var reConvertedCall = regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_.]*\((%s\..*)\)$`)
 
 // PlantPointerReceiverAnyType accepts any receiver, which the base64 entry's
 // planted mistake must then fail to catch.
@@ -3376,6 +3388,14 @@ func aliasesAgree(word core.Word, handTg *emit.Target, module string) []error {
 			}
 			continue
 		}
+		// GO'S ALIAS IS ONE TYPE BY TWO NAMES, `type DirEntry = fs.DirEntry` (the Go specification, "Alias declarations"): the hand
+		// file says so by naming the other package's set, `set DirEntry = \`go/io/fs\`.DirEntry`, which agrees where that package's
+		// path ends in the qualifier and the name is the same (surveyk-2026-12-21). PlantAliasAnyName.
+		if q, n, ok := strings.Cut(strings.TrimPrefix(def, "= "), "."); strings.HasPrefix(def, "= ") && ok {
+			if i := strings.LastIndex(v, "."); i > 0 && pathBase(v[:i]) == q && (v[i+1:] == n || PlantAliasAnyName) {
+				continue
+			}
+		}
 		errs = append(errs, fmt.Errorf("set %s is %q by hand, and Go's %s is %s, for which this check justifies no alias", short, v, short, def))
 	}
 	return errs
@@ -3590,5 +3610,37 @@ func TestAVariadicMethodIsCheckedAgainstItsLine(t *testing.T) {
 	bad.Form = "%s.Printf(%s, %s, %s...)"
 	if err := agreeSpread(tg.Word, "go/log/Logger", "Printf", bad, realization(tg)); err == nil {
 		t.Errorf("Logger.Printf with a parameter more was taken for Go's: the check cannot fail")
+	}
+}
+
+// GO'S ALIAS IS ONE SET (surveyk-2026-12-21): os's `set DirEntry = \`go/io/fs\`.DirEntry` states Go's `type DirEntry = fs.DirEntry`,
+// and the same set stated as another of fs's, FileInfo, is refused. PlantAliasAnyName takes any name of the package.
+func TestGosAliasIsOneSet(t *testing.T) {
+	handTg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if handTg.Aliases["go/os.DirEntry"] != "go/io/fs.DirEntry" {
+		t.Fatalf("os's DirEntry is %q: the test reads another file than it says", handTg.Aliases["go/os.DirEntry"])
+	}
+	if errs := aliasesAgree(handTg.Word, handTg, "go/os"); len(errs) != 0 {
+		t.Errorf("os's own sets: %v", errs)
+	}
+	handTg.Aliases["go/os.DirEntry"] = "go/io/fs.FileInfo"
+	refused := func() bool {
+		for _, e := range aliasesAgree(handTg.Word, handTg, "go/os") {
+			if strings.Contains(e.Error(), "DirEntry") {
+				return true
+			}
+		}
+		return false
+	}
+	if !refused() {
+		t.Error("os's DirEntry stated as fs.FileInfo is taken for Go's alias")
+	}
+	PlantAliasAnyName = true
+	defer func() { PlantAliasAnyName = false }()
+	if refused() {
+		t.Error("with any name of the package taken, the wrong alias is still refused: the test cannot see the fault")
 	}
 }

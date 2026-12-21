@@ -26,16 +26,21 @@
 //     not built).
 //   - Func, BoolFunc, Var and TextVar: a function or a Value the host keeps and calls at Parse (P4's kept).
 //   - FlagSet with ContinueOnError, whose Parse answers its error: the package-level set's ExitOnError is what a tool uses.
-//   - Duration, Float64, Uint64, Int64: when a program reads one (time's Duration, the language's float).
+//   - Float64, Uint64, Int64: when a program reads one (the language's float). Duration is the integer it is (time.oro).
 module go/flag {
     pub set BoolPtr = host "*bool"
     pub set IntPtr = host "*int"
     pub set StringPtr = host "*string"
+    pub set DurationPtr = host "*time.Duration"
     pub set Flag = host "*flag.Flag"
 
     pub fn Bool(name ∈ bytestring, value ∈ Bool, usage ∈ bytestring) (BoolPtr) { host expr "flag.Bool(${name}, ${value}, ${usage})" import "flag" }
     pub fn Int(name ∈ bytestring, value ∈ Word, usage ∈ bytestring) (IntPtr) { host expr "flag.Int(${name}, ${value}, ${usage})" import "flag" }
     pub fn String(name ∈ bytestring, value ∈ bytestring, usage ∈ bytestring) (StringPtr) { host expr "flag.String(${name}, ${value}, ${usage})" import "flag" }
+    // a duration is the integer of nanoseconds it is (`type Duration int64`, time.oro), as the command line writes it: "1m30s"
+    pub fn Duration(name ∈ bytestring, value ∈ -2^63..2^63-1, usage ∈ bytestring) (DurationPtr) {
+        host expr "flag.Duration(${name}, time.Duration(${value}), ${usage})" import "flag" "time"
+    }
 
     pub fn Parse() () { host stmt "flag.Parse()" import "flag" }
     pub fn Parsed() (Bool) { host expr "flag.Parsed()" import "flag" }
@@ -50,6 +55,7 @@ module go/flag {
     pub fn BoolValue(p ∈ BoolPtr) (Bool) { host expr "*${p}" }
     pub fn IntValue(p ∈ IntPtr) (Word) { host expr "*${p}" }
     pub fn StringValue(p ∈ StringPtr) (bytestring) { host expr "*${p}" }
+    pub fn DurationValue(p ∈ DurationPtr) (-2^63..2^63-1) { host expr "int64(*${p})" }
 
     // the usage message on standard error, the command line's own
     pub fn PrintDefaults() () { host stmt "flag.PrintDefaults()" import "flag" }

@@ -19,7 +19,7 @@
 // a handle given that it is left alone, so Open ends the table File answers, and a program that opens entries copies the table first,
 // a handle an entry.
 //
-// WHAT IS NOT DECLARED: the header's other fields, FileInfoHeader and CreateHeader, the registered compressors, AddFS, CreateRaw and
+// WHAT IS NOT DECLARED: the header's other fields, FileInfoHeader and CreateHeader, the registered compressors, CreateRaw and
 // Copy, until a program needs them.
 module go/archive/zip {
     use result
@@ -38,6 +38,8 @@ module go/archive/zip {
         pub fn Create(self ∈ Writer, name ∈ bytestring) (result.Result(`go/io`.Writer, error)) { host expr "${self}.Create(${name})" import "archive/zip" }
         pub fn SetComment(self ∈ Writer, c ∈ bytestring) (result.Result((), error)) { host expr "${self}.SetComment(${c})" import "archive/zip" }
         pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "archive/zip" }
+        // every regular file and directory of fsys, walked from its root, each an entry of its name
+        pub fn AddFS(self ∈ Writer, fsys ∈ `go/io/fs`.FS) (result.Result((), error)) { host expr "${self}.AddFS(${fsys})" import "archive/zip" }
         pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "archive/zip" }
     }
     module Reader {

@@ -18,8 +18,7 @@
 //
 // WHAT IS NOT DECLARED: CommandContext (context.Context, concurrency); the Cmd's
 // fields set before Start (Dir, Env, Stdin, Stdout, Stderr), field writes the
-// survey does not generate; SystemTime and UserTime (time.Duration methods of
-// a process's state, os.oro's reason).
+// survey does not generate.
 module go/os/exec {
     use result
     pub set Cmd = host "*exec.Cmd"
@@ -54,6 +53,8 @@ module go/os/exec {
         pub fn Exited(self ∈ ExitError) (Bool) pure { host expr "${self}.Exited()" import "os/exec" }
         pub fn Success(self ∈ ExitError) (Bool) pure { host expr "${self}.Success()" import "os/exec" }
         pub fn Pid(self ∈ ExitError) (Word) pure { host expr "${self}.Pid()" import "os/exec" }
+        pub fn SystemTime(self ∈ ExitError) (-2^63..2^63-1) pure { host expr "int64(${self}.SystemTime())" import "os/exec" }
+        pub fn UserTime(self ∈ ExitError) (-2^63..2^63-1) pure { host expr "int64(${self}.UserTime())" import "os/exec" }
         pub fn String(self ∈ ExitError) (bytestring) pure { host expr "${self}.String()" import "os/exec" }
         pub fn new(stderr ∈ Array(0..255)) (ExitError) pure { host expr "(&exec.ExitError{Stderr: ${stderr}})" import "os/exec" }
     }

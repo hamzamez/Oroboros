@@ -827,15 +827,9 @@ func (e *ev) owes(name string, p emit.Prim, as []Val) {
 		if _, cmp := cmpOf(name); !cmp && name != "+" && name != "-" && name != "*" && name != "=" {
 			e.fits(a, ty, fmt.Sprintf("in argument %d of %s", i+1, core.ShowName(name)))
 			e.hostsOwn(a, ty, i, name)
-			// A HOST'S STRING IS THE HOST'S (ADR 0030): go.bytestring is entered as a String only by its decode, go.text, so where
-			// the language's String is wanted a host's is another set, where it reached the IR's verifier (W5, `strings.Repeat`
-			// given to ++). PlantHostStringTaken takes it so again.
-			if ty == "string" && !PlantHostStringTaken {
-				// String ↪ the host's type by a declared edge, `(implements string go.bytestring)`, and not back: the way back is a decode
-				if got, ok := e.hostGiven(e.read(a)); ok && e.tg.Subsumes("string", e.tg.UnfoldType("", got)) && !e.tg.Subsumes(e.tg.UnfoldType("", got), "string") {
-					e.refuse("in argument %d of %s: %s is %s, but String is required here", i+1, core.ShowName(name), e.nameOf(a), core.ShowSet(got))
-				}
-			}
+			// A HOST'S STRING IS THE HOST'S (ADR 0030): go.bytestring given where the language's String is wanted is refused by
+			// hostsOwn, as any value the host made at a type that does not agree with what is wanted (hostmade-2026-12-21); a rule of
+			// its own for it was shadowed by that one and reached by nothing, and went with its fault.
 		} else if name == "+" || name == "-" || name == "*" || name == "<" || name == "<=" || name == ">" || name == ">=" {
 			// AN OPERAND OF + − · IS A NUMBER, Int or N (numbers.md §1): which of the two is the operation's to read; anything else
 			// is refused by its kind, where it reached the IR's verifier (`1 + "x"`). An order's likewise: `a < b < c` compares
@@ -1409,9 +1403,6 @@ var PlantClaimSaidAsParameter bool
 
 // PlantAssertUnwritten says an assertion and a loop's invariant by their values, not as written (TestAClaimSaysItsKind).
 var PlantAssertUnwritten bool
-
-// PlantHostStringTaken takes a host's string where the language's is wanted, as before (TestAHostsStringIsTheHosts).
-var PlantHostStringTaken bool
 
 // PlantAppendResultUnbound binds no result of a host expression's that hands a lent buffer back, so an append's claim is
 // dropped (cmd/build's TestAnAppendsLengthIsItsClaim).

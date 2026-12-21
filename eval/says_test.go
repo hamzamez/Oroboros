@@ -21,7 +21,7 @@ func TestARefusalSaysWhatTheOldSaid(t *testing.T) {
 		plant             *bool
 	}{
 		{"../docs/book/code/choice/no-truthy.oro", "go", "in a condition: n is 0..9, but Bool is required here", &eval.PlantConditionAnyKind},
-		{"../docs/book/code/text/no-host.oro", "go", "`go/strings`.Repeat(\"ab\", 3) is go.bytestring, but String is required here", &eval.PlantHostStringTaken},
+		{"../docs/book/code/text/no-host.oro", "go", "`go/strings`.Repeat(\"ab\", 3) is the host's go.bytestring, but String is required here", &eval.PlantHostGivenExempt},
 		{"../docs/book/code/text/no-host.oro", "go", "`go/strings`.Repeat(\"ab\", 3) is", &eval.PlantHostAnswerUnnamed},
 		{"../docs/book/code/integers/no-zero.oro", "go", "`/` requires people != 0", &eval.PlantWhereByParameters},
 		{"../docs/book/code/claims/no-gap-fact.oro", "go", "the claim d ∈ 0..100 is not proven", &eval.PlantClaimSaidAsParameter},

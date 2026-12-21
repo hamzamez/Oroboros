@@ -156,7 +156,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-21.* [docs/assessment-2026-12-21b.md](docs/assessment-2026-12-21b.md) scored the last plan and set this one. Each
+*Updated 2026-12-21.* [docs/assessment-2026-12-21c.md](docs/assessment-2026-12-21c.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -215,6 +215,11 @@ count of one bounds what it writes ([lambdagives](gauntlet/results/lambdagives-2
 Go's `log` is declared, its variadic methods checked against Go's own lines, which no variadic method had been, and `flag`'s file
 checked at last, which found two claims past Go's word; `urls` resolves references as RFC 3986 says and `lc` counts lines, each level
 with Go by hand ([logurls](gauntlet/results/logurls-2026-12-21.md)).
+
+1. Every place a value can reach the compiler's own last check unrefused, searched for with random programs.
+2. The survey of Go's packages read again, where it says a package has no file.
+3. Go's `log.Fatal` and `log.Panic`, which never return.
+4. Two more programs on Go's packages: a message's headers by `net/mail`, and a codec by `encoding/base32`.
 
 ## Try it
 

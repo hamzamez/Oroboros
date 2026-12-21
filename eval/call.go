@@ -967,6 +967,24 @@ func (e *ev) oneSort(a, b Val) {
 		panic(refusal{fmt.Sprintf("a handle's one operation is equality with a handle of its own kind, and these are %s and %s (ADR 0146)",
 			core.ShowSet(x), core.ShowSet(y)), true, false})
 	}
+	// A HOST'S TEXT AND A STRING ARE TWO SETS, as an argument's check says (hostmade-2026-12-21): the language's String and Go's
+	// string both read as texts here, and `s == os.Args()[0]` reached the verifier's W5 (found by the search of reach-2026-12-21).
+	// Two of the host's texts compare by the host's ==. PlantHostTextEqualsString.
+	if !PlantHostTextEqualsString {
+		ma, ha := e.hostGiven(a)
+		mb, hb := e.hostGiven(b)
+		if ha != hb && (x == "string" && !ha || y == "string" && !hb) {
+			made := ma
+			if hb {
+				made = mb
+			}
+			// a host's text: the String embeds in it by the target's edge and not back (axiom String ⊆ bytestring)
+			if u := e.tg.UnfoldType("", made); made != "" && e.tg.Subsumes("string", u) && !e.tg.Subsumes(u, "string") {
+				panic(refusal{fmt.Sprintf("Δ_S is a relation on one set S, and these are a String and the host's %s: go.text(…) is a host's text as one (ADR 0186, 0030)",
+					core.ShowSet(made)), true, false})
+			}
+		}
+	}
 	if name[x] == "" || name[y] == "" || x == y || (x == "int" || x == "num") && (y == "int" || y == "num") {
 		return
 	}
@@ -1620,3 +1638,6 @@ var PlantSegmentsOverlap bool
 // PlantAnswerNoArgument refuses every language value a λ answers its host at the host's set, as before
 // (TestWhatALambdaGivesItsHost).
 var PlantAnswerNoArgument bool
+
+// PlantHostTextEqualsString takes a String and a host's text for one sort at ==, as before (TestNoProgramOfHostCallsReachesTheVerifier).
+var PlantHostTextEqualsString bool

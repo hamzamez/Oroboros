@@ -20,7 +20,7 @@ import (
 // strings, bytes, strconv and unicode/utf8 and the language's text operations put together regardless of type, each refused while it
 // is staged, in the program's words, or accepted; never refused by the verifier's own (W5, "does not verify") nor crashed. 150 a run,
 // ORO_REACH=n for more; 4,000 found three, all one kind (a value the host made given for a set of the language's), and 2,000 after
-// none. The shapes found are drawn first every run; with their rule planted off the harness is to report them, so it can fail.
+// none; its first run from scratch found a fourth, a String and a host's text at ==. The shapes found are drawn first every run; with their rule planted off the harness is to report them, so it can fail.
 func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
 	n := 150
 	if s := os.Getenv("ORO_REACH"); s != "" {
@@ -72,7 +72,8 @@ func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
 		}
 		return f.call + "(" + strings.Join(as, ", ") + ")"
 	}
-	found := []string{"utf8.FullRune(args[0])", "bytes.NewReader(bytes.NewReader(array { }))", "go.text(bytes.ToUpper(t))", "utf8_encode(args[0])"}
+	found := []string{"utf8.FullRune(args[0])", "bytes.NewReader(bytes.NewReader(array { }))", "go.text(bytes.ToUpper(t))", "utf8_encode(args[0])",
+		"(s == args[0])"} // the last found by this test's first run from scratch: a String and a host's text at ==
 	dir, err := os.MkdirTemp(".", "reachtest")
 	if err != nil {
 		t.Fatal(err)
@@ -117,11 +118,16 @@ func TestNoProgramOfHostCallsReachesTheVerifier(t *testing.T) {
 	}
 	t.Logf("seed %d, %d programs over %d functions: %v", seed, n+len(found), len(fns), counts)
 	if planted.Due(t) {
-		eval.PlantHostMadeAtHostsAlone = true
-		why := reached(found[1])
-		eval.PlantHostMadeAtHostsAlone = false
-		if why == "" {
-			t.Errorf("with a host's value asked only at the host's sets, %s reaches nothing: the search cannot see the verifier", found[1])
+		for _, c := range []struct {
+			plant *bool
+			e     string
+		}{{&eval.PlantHostMadeAtHostsAlone, found[1]}, {&eval.PlantHostTextEqualsString, found[4]}} {
+			*c.plant = true
+			why := reached(c.e)
+			*c.plant = false
+			if why == "" {
+				t.Errorf("with its rule planted off, %s reaches nothing: the search cannot see the verifier", c.e)
+			}
 		}
 	}
 }

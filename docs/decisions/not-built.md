@@ -135,7 +135,7 @@ and built; what remains is j.md's not-built column.
 |---|---|---|
 | [0037](0037-a-programs-obligations-are-in-its-residual.md) | a host function's interval `where` by the IR's intervals | **trigger**: "no program refuses for want of it" |
 | [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered` (a lent table is a window, `xml.CharData`'s bytes among them since [conngraph](../../gauntlet/results/conngraph-2026-12-21.md)) |
-| [0191](0191-what-a-call-is-lent-is-a-formula.md) | `self' == self` of a host object: a call that leaves the object it is given as it was, so that it ends no window ([unzip](../../gauntlet/results/unzip-2026-12-20.md) copies an archive's table for want of it; measured 2026-12-20, 100,000 entries copied in less than the clock shows, where their directory is read in 8.3 ms) | **trigger**: a program whose copy costs |
+| [0191](0191-what-a-call-is-lent-is-a-formula.md) | `self' == self` of a host object: a call that leaves the object it is given as it was, so that it ends no window ([unzip](../../gauntlet/results/unzip-2026-12-20.md) copies an archive's table for want of it; measured 2026-12-20, 100,000 entries copied in less than the clock shows, where their directory is read in 8.3 ms) | **trigger**: a program whose copy costs; **met 2026-12-21 by a proof**: `occur` needs an Index's text across an `Fprintf`, the frame rule, which needs what a call reaches: the memory model, hamza's ([qp](../../gauntlet/results/qp-2026-12-21.md)) |
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |
 
@@ -403,6 +403,10 @@ Each is named in its result document. Brought from CLAUDE.md as it stood on 2026
 
 Researched, and built when a program needs it. Brought from CLAUDE.md as it stood on 2026-12-13; what §7 repeats is struck here.
 
+- **a permutation keeps a pointwise fact** ([qp](../../gauntlet/results/qp-2026-12-21.md)): `sort.Ints` keeps its multiset and does not say
+  so, so a ∀ over a table is lost by sorting it; `∀ k : x'[k] ∈ elems(x)` (ADR 0172) would state it. Trigger: `occur`, after the frame;
+- **a pure call's table and its term** (qp): `b = ix.Bytes(x)` and a claim's `len(Bytes(x))` are not identified, where a pure call's
+  integer value is its term. Trigger: the same;
 - **a bare name in a host declaration's claim** ([hashsize](../../gauntlet/results/hashsize-2026-12-21.md)): `Size(self)` in
   `go/hash/Hash`.Sum's `ensure`, a member of its own module, was dropped as unbound, where the qualified name binds; every declaration
   of the corpus writes it qualified. Trigger: a declaration that cannot, or a second claim found dropped;

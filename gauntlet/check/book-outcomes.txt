@@ -443,6 +443,55 @@ go	docs/book/code/loop/values.oro	0
 go	docs/book/code/loop/wide-sum.oro	0	
 go	docs/book/code/loop/zune-fixed.oro	0	
 go	docs/book/code/loop/zune.oro	0	
+go	docs/book/code/machines/always.oro	0	
+go	docs/book/code/machines/day.oro	0	
+go	docs/book/code/machines/diehard.oro	0	
+go	docs/book/code/machines/gate.oro	0	
+go	docs/book/code/machines/hour.oro	0	
+go	docs/book/code/machines/jugs.oro	0	
+go	docs/book/code/machines/lift.oro	0	
+go	docs/book/code/machines/lock.oro	0	
+go	docs/book/code/machines/lost.oro	0	
+go	docs/book/code/machines/minutes.oro	0	
+go	docs/book/code/machines/moves.oro	0	
+go	docs/book/code/machines/no-always.oro	1	oro: always: the body does not establish its `ensure`, 0 <= left(pays, n) && left(pays, n) < 1000
+go	docs/book/code/machines/no-enter.oro	1	oro: step: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical) && result.locked == (result.a == 'critical || result.b == 'critical)
+go	docs/book/code/machines/no-first.oro	1	oro: main: step's `where` is false at a call: step requires false == (s.a == 'critical || s.b == 'critical), which does not hold
+go	docs/book/code/machines/no-gate.oro	1	oro: C:/d/oroboros-rw/docs/book/code/machines\no-gate.oro: step: case on Event is not exhaustive: push is unmatched. Add it a clause, or an `else`
+go	docs/book/code/machines/no-hour.oro	1	oro: next: the body does not establish 1 <= result && result <= 12; its result is [2, 13]
+go	docs/book/code/machines/no-lock.oro	1	oro: step: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
+go	docs/book/code/machines/no-minutes.oro	1	oro: tick: the body does not establish its `ensure`, shown(t) == next(shown(minutes))
+go	docs/book/code/machines/no-never.oro	1	oro: step: the body does not establish its `ensure`, result.big != 4
+go	docs/book/code/machines/no-plan.oro	1	oro: main, line 5: the notation's text is refused at line 5, column 33, `4`: the big jug holds it after 6 steps
+go	docs/book/code/machines/no-pour.oro	1	oro: step: the body does not establish that its result is in record { big ∈ 0..5, small ∈ 0..3 }
+go	docs/book/code/machines/no-release.oro	1	oro: somebody: the body does not establish its `ensure`, r
+go	docs/book/code/machines/no-start.oro	1	oro: main, line 10: pay's `where` is false at a call: pay requires s.a + s.b == 1000, which is false
+go	docs/book/code/machines/no-ticks.oro	1	oro: tick: the body does not establish its `ensure`, shown(t) == next(shown(count))
+go	docs/book/code/machines/no-total.oro	1	oro: pay: the body does not establish its `ensure`, result.a + result.b == 1000
+go	docs/book/code/machines/plan.oro	0	
+go	docs/book/code/machines/search.oro	0	
+go	docs/book/code/machines/ticks.oro	0	
+go	docs/book/code/machines/total.oro	0	
+go	docs/book/code/memory/back.oro	0	
+go	docs/book/code/memory/draft.oro	0	
+go	docs/book/code/memory/first-line.oro	0	
+go	docs/book/code/memory/lie.oro	0	
+go	docs/book/code/memory/names.oro	0	
+go	docs/book/code/memory/no-back.oro	1	oro: main: `go/bytes/Buffer`.Bytes is a window into the host's memory, and it is given to `go/bytes/Buffer`.Write, which may write that memory while it reads it, or keep it. Copy it first (ADR 0191)
+go	docs/book/code/memory/no-first-line.oro	1	oro: first-line: `go/bufio/Scanner`.Bytes is a window into the host's memory, and it leaves the function: its caller would read it after a call that ends it. Answer a copy, or declare `ensure r ↦ _` where the host gives its memory (ADR 0191)
+go	docs/book/code/memory/no-held.oro	1	oro: main, line 8: the buffer line is used after it has already been handed on, to held.over, whose declaration does not give it back (`ensure buf' ↦ _`): the host may keep it (ADR 0191). Give the call a copy, or a table the program does not use after
+go	docs/book/code/memory/no-mine.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\no-mine.oro: line 1: `x ↦ _` says a call gives the memory of its result x, new, and is a host declaration's `ensure` (ADR 0191)
+go	docs/book/code/memory/no-old.oro	1	oro: main, line 7: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
+go	docs/book/code/memory/no-shift.oro	1	oro: main: copy is lent two parts of one buffer, b[2:6] and b[0:4], and a call owns what it is lent separately, so they must be apart: 6 <= 0 or 4 <= 2, which is false
+go	docs/book/code/memory/no-two.oro	1	oro: main: `go/bufio/Scanner`.Bytes is a window into the host's memory, and it is read after `go/bufio/Scanner`.Scan, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+go	docs/book/code/memory/old.oro	0	
+go	docs/book/code/memory/over.oro	0	
+go	docs/book/code/memory/primes.oro	0	
+go	docs/book/code/memory/shift.oro	0	
+go	docs/book/code/memory/slide.oro	0	
+go	docs/book/code/memory/squares.oro	0	
+go	docs/book/code/memory/table.oro	0	
+go	docs/book/code/memory/two.oro	0	
 go	docs/book/code/mutual/a.oro	1	oro: docs/book/code/mutual/a.oro: in f: `mutual/b`.g is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/b` matched no file on the search path and 
 go	docs/book/code/mutual/b.oro	1	oro: docs/book/code/mutual/b.oro: in g: `mutual/a`.f is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/a` matched no file on the search path and 
 go	docs/book/code/numbers/back.oro	0	
@@ -1135,6 +1184,55 @@ windows	docs/book/code/loop/values.oro	0
 windows	docs/book/code/loop/wide-sum.oro	0	
 windows	docs/book/code/loop/zune-fixed.oro	0	
 windows	docs/book/code/loop/zune.oro	0	
+windows	docs/book/code/machines/always.oro	0	
+windows	docs/book/code/machines/day.oro	0	
+windows	docs/book/code/machines/diehard.oro	0	
+windows	docs/book/code/machines/gate.oro	0	
+windows	docs/book/code/machines/hour.oro	0	
+windows	docs/book/code/machines/jugs.oro	0	
+windows	docs/book/code/machines/lift.oro	0	
+windows	docs/book/code/machines/lock.oro	0	
+windows	docs/book/code/machines/lost.oro	0	
+windows	docs/book/code/machines/minutes.oro	0	
+windows	docs/book/code/machines/moves.oro	0	
+windows	docs/book/code/machines/no-always.oro	1	oro: always: the body does not establish its `ensure`, 0 <= left(pays, n) && left(pays, n) < 1000
+windows	docs/book/code/machines/no-enter.oro	1	oro: step: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical) && result.locked == (result.a == 'critical || result.b == 'critical)
+windows	docs/book/code/machines/no-first.oro	1	oro: main: step's `where` is false at a call: step requires false == (s.a == 'critical || s.b == 'critical), which does not hold
+windows	docs/book/code/machines/no-gate.oro	1	oro: C:/d/oroboros-rw/docs/book/code/machines\no-gate.oro: step: case on Event is not exhaustive: push is unmatched. Add it a clause, or an `else`
+windows	docs/book/code/machines/no-hour.oro	1	oro: next: the body does not establish 1 <= result && result <= 12; its result is [2, 13]
+windows	docs/book/code/machines/no-lock.oro	1	oro: step: the body does not establish its `ensure`, !(result.a == 'critical && result.b == 'critical)
+windows	docs/book/code/machines/no-minutes.oro	1	oro: tick: the body does not establish its `ensure`, shown(t) == next(shown(minutes))
+windows	docs/book/code/machines/no-never.oro	1	oro: step: the body does not establish its `ensure`, result.big != 4
+windows	docs/book/code/machines/no-plan.oro	1	oro: main, line 5: the notation's text is refused at line 5, column 33, `4`: the big jug holds it after 6 steps
+windows	docs/book/code/machines/no-pour.oro	1	oro: step: the body does not establish that its result is in record { big ∈ 0..5, small ∈ 0..3 }
+windows	docs/book/code/machines/no-release.oro	1	oro: somebody: the body does not establish its `ensure`, r
+windows	docs/book/code/machines/no-start.oro	1	oro: main, line 10: pay's `where` is false at a call: pay requires s.a + s.b == 1000, which is false
+windows	docs/book/code/machines/no-ticks.oro	1	oro: tick: the body does not establish its `ensure`, shown(t) == next(shown(count))
+windows	docs/book/code/machines/no-total.oro	1	oro: pay: the body does not establish its `ensure`, result.a + result.b == 1000
+windows	docs/book/code/machines/plan.oro	0	
+windows	docs/book/code/machines/search.oro	0	
+windows	docs/book/code/machines/ticks.oro	0	
+windows	docs/book/code/machines/total.oro	0	
+windows	docs/book/code/memory/back.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\back.oro: in main, line 10: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/draft.oro	0	
+windows	docs/book/code/memory/first-line.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\first-line.oro: in first_line, line 9: `go/bufio/Scanner`.Bytes is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/lie.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\lie.oro: in main, line 11: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/names.oro	0	
+windows	docs/book/code/memory/no-back.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\no-back.oro: in main, line 9: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/no-first-line.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\no-first-line.oro: in first_line, line 9: `go/bufio/Scanner`.Bytes is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/bufio/Scanner` matched no file on the search path and this target provides no module go/bufio/Scanner either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/no-held.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\no-held.oro: in main, line 9: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/no-mine.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\no-mine.oro: line 1: `x ↦ _` says a call gives the memory of its result x, new, and is a host declaration's `ensure` (ADR 0191)
+windows	docs/book/code/memory/no-old.oro	1	oro: main, line 7: a buffer's contents are read here as they were before a store: keep what is needed of them first, or copy it with alloc (ADR 0205, P3)
+windows	docs/book/code/memory/no-shift.oro	1	oro: main: copy is lent two parts of one buffer, b[2:6] and b[0:4], and a call owns what it is lent separately, so they must be apart: 6 <= 0 or 4 <= 2, which is false
+windows	docs/book/code/memory/no-two.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\no-two.oro: in main, line 14: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/old.oro	0	
+windows	docs/book/code/memory/over.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\over.oro: in main, line 10: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
+windows	docs/book/code/memory/primes.oro	0	
+windows	docs/book/code/memory/shift.oro	0	
+windows	docs/book/code/memory/slide.oro	0	
+windows	docs/book/code/memory/squares.oro	0	
+windows	docs/book/code/memory/table.oro	0	
+windows	docs/book/code/memory/two.oro	1	oro: C:/d/oroboros-rw/docs/book/code/memory\two.oro: in main, line 14: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
 windows	docs/book/code/mutual/a.oro	1	oro: docs/book/code/mutual/a.oro: in f: `mutual/b`.g is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/b` matched no file on the search path and 
 windows	docs/book/code/mutual/b.oro	1	oro: docs/book/code/mutual/b.oro: in g: `mutual/a`.f is not bound — it is not a parameter, not a definition, and not a primitive on this target   `use mutual/a` matched no file on the search path and 
 windows	docs/book/code/numbers/back.oro	0	

@@ -1673,6 +1673,11 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      with no 0 given to `fileapi.CreateFileA` is refused, rightly, as *`windows/fileapi`.`CreateFileA#nul1`'s `where` is false at a call:
      … requires ∃ i ∈ 0..len(p) - 1 : p(i) == 0, which does not hold*: the name is one no program wrote, and `p(i)` is `p[i]` to a reader.
      The lesson quotes it as it is (`docs/code/no-zero.oro` in TinyRetroPad's repository). Open.
+344. **A `case` whose arms are a value and the unit is accepted where the same `if` is refused** (2026-12-21, TinyRetroPad's tutorial): on
+     windows, `if on { winuser.ShowWindow(b, 5) } else { () }` in a function declared `()` is refused, *one arm of a choice gives the unit ()
+     and another a value*, and `case w { 'some(b) -> winuser.ShowWindow(b, 0); 'none -> () }`, w an `Option(HWND)` known only at run time, is
+     accepted, also bound to a name and answered from a function declared `()`. A question: which of the two is meant. The tutorial's
+     lesson 1 shows the `if`. Open. (`repro/finding-344/if-arms.oro` and `case-arms.oro`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

@@ -31,8 +31,8 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 		"docs/book/site/build.mjs":   "the site's builder",
 		".github/workflows/book.yml": "the site's workflow",
 		"LICENSE":                    "the terms",
-		"examples/trp/LICENSE.TXT":   "a translation's terms",
-		"examples/trp/NOTICE.md":     "what was changed",
+		"lib/vendored/LICENSE.TXT":   "a translation's terms",
+		"lib/vendored/NOTICE.md":     "what was changed",
 	}
 	keys := func() treeKeys {
 		var paths []string
@@ -46,7 +46,7 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 		t.Fatal("the keys are not a function of the tree")
 	}
 	for _, p := range []string{"CLAUDE.md", "docs/note-research.md", "gauntlet/results/r.md", "docs/book/site/build.mjs", ".github/workflows/book.yml",
-		"LICENSE", "examples/trp/LICENSE.TXT", "examples/trp/NOTICE.md"} {
+		"LICENSE", "lib/vendored/LICENSE.TXT", "lib/vendored/NOTICE.md"} {
 		files[p] += " edited"
 		k := keys()
 		if k.base != k0.base || k.chapters["docs/book/01-tour.md"] != k0.chapters["docs/book/01-tour.md"] {
@@ -81,7 +81,7 @@ func TestAProseChangeLeavesEveryKey(t *testing.T) {
 	PlantSiteInTheBase = false
 	PlantLicenseInTheBase = true
 	k0 = keys()
-	files["examples/trp/LICENSE.TXT"] += " again"
+	files["lib/vendored/LICENSE.TXT"] += " again"
 	if keys().base == k0.base {
 		t.Error("with a license in the base, a license's edit should move the base, so the witness can fail")
 	}

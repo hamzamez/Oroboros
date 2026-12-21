@@ -1,0 +1,70 @@
+// note: A WINDOW'S TEXT KEPT IN A FILE AND READ BACK, each handle a type of its own (ADR 0084's P3, ADR 0145).
+//
+// A hidden window's text, read by GetWindowTextA into a buffer, is written to a file by CreateFileA and WriteFile, read back by
+// CreateFileA and ReadFile, printed, and the file removed. Each call that can fail answers an Option, its failure the handle's niche.
+// GetWindowTextA's promise, that its count is at most the buffer's length, crosses the block that holds the buffer, so the segment
+// b[0:n] is proven in bounds with no test of the program's (the strongest postcondition of a block's spine, handle-2026-11-20).
+//
+//   oro build -target=windows -o note.exe examples/native/note-win.oro
+//
+// It prints the bytes written, the bytes read, the text read back and 1 for the file removed: 12 12 a note, kept 1.
+use windows/winuser
+use windows/windef
+use windows/fileapi
+use windows/handleapi
+use windows/processenv
+use win/print
+
+fn one(c ∈ Bool) { if c { 1 } else { 0 } }
+
+// the window's text into the file, made new; the count written, or −1 where the file is not made
+fn keep(w ∈ windef.HWND, name ∈ String) (Int) where nulfree(name) {
+    (b, n) = {
+        var text := array { 0 : _ ∈ 0..63 }
+        got = winuser.GetWindowTextA(w, text)
+        (text, got)
+    }
+    case fileapi.CreateFileA(name, 2^30, 0, 'none, 2, 128, 'none) {
+        'some(f) -> {
+            (wrote, ok) = fileapi.WriteFile(f, b[0:n])
+            ignore(ok)
+            ignore(handleapi.CloseHandle(f))
+            wrote
+        }
+        'none -> -1
+    }
+}
+
+// the file's first 64 bytes, printed; the count read, or −1 where it does not open
+fn show(name ∈ String) (Int) where nulfree(name) {
+    case fileapi.CreateFileA(name, 2^31, 1, 'none, 3, 128, 'none) {
+        'some(f) -> {
+            (b, n) = {
+                var into := array { 0 : _ ∈ 0..63 }
+                (got, ok) = fileapi.ReadFile(f, into)
+                ignore(ok)
+                (into, got)
+            }
+            ignore(handleapi.CloseHandle(f))
+            ignore(print.print_int(n))
+            (wrote, ok) = fileapi.WriteFile(processenv.GetStdHandle(4294967285), b[0:n])
+            ignore(wrote)
+            ignore(ok)
+            n
+        }
+        'none -> -1
+    }
+}
+
+export fn main() {
+    case winuser.CreateWindowExA(0, "STATIC", "a note, kept", 2^31, 0, 0, 10, 10, 'none, 'none, 'none, 'none) {
+        'some(w) -> {
+            ignore(print.print_int(keep(w, "note-kept.txt")))
+            ignore(winuser.DestroyWindow(w))
+            ignore(show("note-kept.txt"))
+            ignore(print.print_str(""))
+            ignore(print.print_int(one(fileapi.DeleteFileA("note-kept.txt") != 0)))
+        }
+        'none -> ignore(print.print_str("no window"))
+    }
+}

@@ -296,7 +296,7 @@ go run ./cmd/check                                           # every check
 | [docs/book/](docs/book/) | the book's sources ([the site](https://hamzamez.github.io/Oroboros/)) |
 | [docs/spec/](docs/spec/) | the specifications: [state.md](docs/spec/state.md) first, then [j.md](docs/spec/j.md) and [eval.md](docs/spec/eval.md) |
 | [docs/decisions/](docs/decisions/) | every significant decision, with what was rejected and why |
-| [examples/](examples/) | programs: files and text ([io/](examples/io/), [os/](examples/os/)), big integers ([big/](examples/big/)), maps ([map/](examples/map/)), proofs ([logic/](examples/logic/)), a text editor ([trp/](examples/trp/)), the benchmarks' sources ([native/](examples/native/)) |
+| [examples/](examples/) | programs: files and text ([io/](examples/io/), [os/](examples/os/)), big integers ([big/](examples/big/)), maps ([map/](examples/map/)), proofs ([logic/](examples/logic/)), the benchmarks' sources ([native/](examples/native/)) |
 | [core/](core/) | the reader, the abstract syntax, desugaring and module loading |
 | [eval/](eval/) | the evaluator, which is the compiler: staging, claims, places, entry points |
 | [ir/](ir/) | the IR, the analyses that decide what is legal, the representation choices, and the four printers |
@@ -326,6 +326,5 @@ The serpent eating its own tail: the intended end is a compiler written in its o
 
 The repository is under the [MIT license](LICENSE). What the compiler writes for your program is yours: code of
 this repository that it places in a program's output may be used and distributed without the license's notice, by
-[LICENSE-OUTPUT.md](LICENSE-OUTPUT.md). [examples/trp/](examples/trp/) translates TinyRetroPad and stays under the Apache
-License 2.0, with two examples and a test's template that follow it; its license and notice are in that folder
-([NOTICE.md](examples/trp/NOTICE.md)).
+[LICENSE-OUTPUT.md](LICENSE-OUTPUT.md). TinyRetroPad's translation, a text editor for Windows under the Apache License 2.0,
+has a repository of its own.

@@ -1,7 +1,9 @@
 package build
 
 import (
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"path/filepath"
 	"strings"
@@ -113,6 +115,16 @@ func TestAWindowKeepsATable(t *testing.T) {
 		}
 		if _, err := buildIn(t, src, "windows", nil); !says(err, c.msg) {
 			t.Errorf("%s: want a refusal saying %q, got %v", c.what, c.msg, err)
+		}
+	}
+	// A HANDLE IS A LEAF OF A CALLBACK'S STATE, the host's pointer (ADR 0146): with handles refused there, as before, the window's
+	// Option of a handle is refused (its witness was TinyRetroPad's Find until that program left the repository, 2026-12-21)
+	if planted.Due(t) {
+		emit.PlantHandleNoState = true
+		_, err := buildIn(t, slotState, "windows", nil)
+		emit.PlantHandleNoState = false
+		if !says(err, "a callback's state is a record of") {
+			t.Errorf("with no handle in a callback's state, want the window refused, got %v: the case cannot fail", err)
 		}
 	}
 }

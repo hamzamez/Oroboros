@@ -12,7 +12,7 @@ import (
 
 // A FAMILY IS ONE DECLARATION PER MEMBER (ADR 0084's P5, ADR 0141):
 // SendMessageA's messages, each a declaration at its constant, its lParam
-// pointer the integer carrying it. TinyRetroPad's status line asks a Rich Edit
+// pointer the integer carrying it. A caret's place asks a Rich Edit
 // control for its caret, the caret's line and the line's start, and prints
 // "Ln 2, Col 5", the line count, and "Ln 2, Col 6" after a replacement, on both
 // triples. A constant outside its prototype's set is refused, naming it. The
@@ -22,7 +22,7 @@ func TestAFamilyIsOneDeclarationPerMember(t *testing.T) {
 	if testing.Short() {
 		t.Skip("builds and runs windows programs")
 	}
-	src, err := os.ReadFile("../../examples/native/status-win.oro")
+	src, err := os.ReadFile("../../examples/native/caret-win.oro")
 	if err != nil {
 		t.Fatal(err)
 	}

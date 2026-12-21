@@ -107,7 +107,6 @@ var corpusWitnesses = []struct {
 	checked                     bool // compiled -checked, as the baseline compiles it (a differential case)
 }{
 	{"ir.PlantJoinMovesTwice", "examples/big/fact.oro", "windows", "examples_big_fact.windows.ll", false},
-	{"core.PlantCaseBinderCaptures", "examples/trp/window.oro", "windows", "examples_trp_window.windows.ll", false},
 	{"ir.PlantCStmtUUnconverted", "examples/big/fib.oro", "windows", "examples_big_fib.windows.ll", false},
 	{"ir.PlantClaimAtRunTime", "gauntlet/differential/cases/big-divmod.oro", "browser", "gauntlet_differential_cases_big-divmod.browser.mjs", true},
 	{"ir.PlantElementTop", "examples/map/collatz.oro", "windows", "examples_map_collatz.windows.ll", false},

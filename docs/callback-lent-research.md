@@ -27,7 +27,8 @@ Four questions for hamza are in §10.
 
 TinyRetroPad asks its edit control to tell it when the caret moves. The control sends WM_NOTIFY (78), and `l` is the
 address of an `NMHDR`, whose `code` says which notification it is. The language cannot read it, so the program asks the
-control for one kind of notification only, and takes any WM_NOTIFY to be it (`examples/trp/window.oro:247`):
+control for one kind of notification only, and takes any WM_NOTIFY to be it (`window.oro:247`, TinyRetroPad's translation, in its own
+repository since 2026-12-21):
 
 ```oro
         m == wm_notify -> { caret_shown(s); 0 }

@@ -1,0 +1,55 @@
+// caret: WHERE THE CARET IS IN A RICH EDIT CONTROL, as a line and a column (ADR 0084's P5, ADR 0141).
+//
+// A Rich Edit control is asked by three members of SendMessageA's family, each a declaration at its message's constant: EM_EXGETSEL
+// for the selection, EM_EXLINEFROMCHAR for the line holding the caret, EM_LINEINDEX for that line's first character. The column is the
+// caret's distance from it, both counted from 1. A control this thread made answers SendMessageA at once, with no message loop.
+//
+//   oro build -target=windows -o caret.exe examples/native/caret-win.oro
+//
+// The text is "ten chars!" and "next line", whose line end is one character, so the second line starts at 11. With the caret at 15 it
+// prints "Ln 2, Col 5", then the count of lines, 2, then "Ln 2, Col 6" after one character is put at the caret.
+use win/print
+use windows/winuser
+use windows/windef
+use windows/libloaderapi
+use windows/richedit
+
+// n written in decimal
+fn decimal(n ∈ 0..2^31-1) (String) {
+    loop k = 0, rest = n, out = "" {
+        k < 10 && (k == 0 || rest > 0) -> again(k + 1, rest / 10, string_of(48 + rest % 10) ++ out)
+        else -> out
+    }
+}
+
+// The caret's line and column, each from 1, or 0 for an answer no Rich Edit control gives: its counts are LONGs, CHARRANGE's fields.
+fn place(h ∈ richedit.RICHEDIT) (0..2^31-1 × 0..2^31-1) {
+    (sel, ok) = richedit.ExGetSel(h)
+    ignore(ok)
+    at = sel.cpMax
+    line = richedit.ExLineFromChar(h, at)
+    if line < 0 || line >= 2^31 - 1 { (0, 0) } else {
+        first = richedit.LineIndex(h, line)
+        if first < 0 || at < first || at - first >= 2^31 - 1 { (line + 1, 0) } else { (line + 1, at - first + 1) }
+    }
+}
+
+fn say(h ∈ richedit.RICHEDIT) (Bool) {
+    (line, column) = place(h)
+    print.print_str("Ln " ++ decimal(line) ++ ", Col " ++ decimal(column))
+}
+
+export fn main() {
+    ignore(libloaderapi.LoadLibraryA("Msftedit.dll"))
+    case richedit.Create(0, "", 4, 0, 0, 200, 100, 'none) {
+        'some(h) -> {
+            ignore(winuser.SetWindowTextA(richedit.window(h), "ten chars!\nnext line"))
+            ignore(richedit.ExSetSel(h, record { cpMin : 15, cpMax : 15 }))
+            ignore(say(h))
+            ignore(print.print_int(richedit.GetLineCount(h)))
+            ignore(richedit.ReplaceSel(h, 1, "Y"))
+            say(h)
+        }
+        'none -> print.print_str("no control")
+    }
+}

@@ -7,4 +7,4 @@ purpose, without the copyright notice and without the license's text.
 The compiler copies code of this repository into what it writes: the library modules a program uses (`lib/`), the
 definitions a target makes for the language's names (`targets/`, `targets/llvm/nat.oro`'s numerals among them) and the
 runtime a target links. This permission covers that code where it is so placed, and nothing else; the repository itself
-stays under [`LICENSE`](LICENSE), and [`examples/trp/`](examples/trp/) under its own (see its `NOTICE.md`).
+stays under [`LICENSE`](LICENSE).

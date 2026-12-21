@@ -74,7 +74,7 @@ func ungated(src string) []string {
 // THE FAULTS STAY THE DAILY RUN'S (hamza, 2026-11-30, "B"; checkcost-2026-12-16). A test that switches a fault on without
 // asking Due runs that fault's compiles in every incremental check: 513 tests did, 3,604 of the compiler step's 7,931
 // recorded seconds, the slowest fault 90 s of a weakened prover's search. The count may only fall; a new test asks Due.
-const ungatedMost = 428
+const ungatedMost = 426
 
 func TestEveryFaultAsksWhetherItIsDue(t *testing.T) {
 	if got := ungated("func TestA(t *testing.T) {\n\tir.PlantX = true\n}\nfunc TestB(t *testing.T) {\n\tif planted.Due(t) {\n\t\tir.PlantY = true\n\t}\n}\n"); len(got) != 1 || got[0] != "TestA" {

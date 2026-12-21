@@ -3,7 +3,6 @@ package build
 import (
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -47,86 +46,6 @@ export fn main() {
 	if _, err := runOnMayFail(t, export, "go"); err == nil || !strings.Contains(err.Error(), "entry point") {
 		t.Errorf("an entry point taking an Option: %v, want it refused at the entry point", err)
 	}
-}
-
-// besideDialogs builds src for target with TinyRetroPad's dialogs module
-// (examples/trp/dialogs.oro) beside it, and runs it unless run is false.
-func besideDialogs(t *testing.T, src, target string, exec bool) []int64 {
-	t.Helper()
-	dir := t.TempDir()
-	mod, err := os.ReadFile(filepath.Join("..", "..", "examples", "trp", "dialogs.oro"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "dialogs.oro"), mod, 0o644); err != nil {
-		t.Fatal(err)
-	}
-	path := filepath.Join(dir, "main.oro")
-	if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	exe := filepath.Join(dir, "main.exe")
-	if err := run("../../targets", path, target, exe, "../../lib", false, false, ""); err != nil {
-		t.Fatalf("%s: %v", target, err)
-	}
-	if !exec {
-		return nil
-	}
-	out, err := program(exe).CombinedOutput()
-	if err != nil {
-		t.Fatalf("%s: running it: %v\n%s", target, err, out)
-	}
-	var ns []int64
-	for _, f := range strings.Fields(string(out)) {
-		n, err := strconv.ParseInt(f, 10, 64)
-		if err != nil {
-			t.Fatalf("%s printed %q", target, out)
-		}
-		ns = append(ns, n)
-	}
-	return ns
-}
-
-// TINYRETROPAD'S FILE DIALOGS IN J (examples/trp/dialogs.oro): each dialog is a
-// function into 1 + Path, the host's (BOOL, buffer) composed with the
-// retraction. Asked for a template it is not given, OFN_ENABLETEMPLATEHANDLE,
-// each fails before any window, past its size check (CDERR_LOCKRESFAILURE, 8),
-// and answers 'none, on both triples. PickOpenFile and PickSaveFile, at
-// TinyRetroPad's flags, build on windows32, the triple TinyRetroPad is for; the
-// dialogs themselves need a person.
-func TestTinyRetroPadsDialogs(t *testing.T) {
-	const fails = `use win/print
-use windows/commdlg
-use dialogs
-
-export fn main() {
-    a = dialogs.open_with('none, 128, alloc(array { 0 : k ∈ 0..dialogs.cap - 1 }))
-    ignore(print.print_int(case a { 'some(p) -> len(p); 'none -> -1 }))
-    ignore(print.print_int(commdlg.CommDlgExtendedError()))
-    b = dialogs.save_with('none, 128, alloc(array { 0 : k ∈ 0..dialogs.cap - 1 }))
-    ignore(print.print_int(case b { 'some(p) -> len(p); 'none -> -1 }))
-    ignore(print.print_int(commdlg.CommDlgExtendedError()))
-}
-`
-	for _, target := range []string{"windows32", "windows"} {
-		if n := besideDialogs(t, fails, target, true); len(n) != 4 || n[0] != -1 || n[1] != 8 || n[2] != -1 || n[3] != 8 {
-			t.Errorf("%s: the dialogs answered %v, want 'none and CDERR_LOCKRESFAILURE twice (-1 8 -1 8)", target, n)
-		}
-	}
-	const picks = `use win/print
-use dialogs
-
-export fn main() {
-    case dialogs.pick_open('none) {
-        'some(p) -> case dialogs.pick_save('none, p) {
-            'some(q) -> ignore(print.print_int(len(q)))
-            'none -> ignore(print.print_int(0))
-        }
-        'none -> ignore(print.print_int(-1))
-    }
-}
-`
-	besideDialogs(t, picks, "windows32", false)
 }
 
 // TWO PATHS ARE TWO SYMBOLS (the book's finding 130): `mod-1.oro` and
@@ -188,5 +107,28 @@ export fn main() {
 		if got, err := build(target); err != nil || got != want {
 			t.Errorf("%s: %q, %v, want Go's %q", target, got, err, want)
 		}
+	}
+}
+
+// A constant of the program in a definition's `ensure` is its value: r[cap - 1] is r[127].
+func TestAClaimReadsItsConstants(t *testing.T) {
+	const src = `use io
+cap = 128
+fn ended(t ∈ Array(0..255)) (r ∈ Array(0..255)) where len(t) == cap ensure len(r) == cap && r[cap - 1] == 0 {
+    var b := array { t[k] : k ∈ 0..cap - 1 }
+    b[cap - 1] := 0
+    b
+}
+export fn main() {
+    r = ended(alloc(array { 7 : k ∈ 0..127 }))
+    io.print_int(r[126] * 10 + r[127])
+}
+`
+	if got, err := runOn(t, src, "go"); err != nil || got != "70" {
+		t.Errorf("%q, %v; want 70", got, err)
+	}
+	if _, err := buildAndRunNoExec(t, strings.Replace(src, "r[cap - 1] == 0", "r[cap - 2] == 0", 1), "go"); err == nil ||
+		!strings.Contains(err.Error(), "does not establish its `ensure`") {
+		t.Errorf("a claim of the entry before: want it refused, got %v", err)
 	}
 }

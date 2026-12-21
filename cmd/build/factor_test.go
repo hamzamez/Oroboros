@@ -2,11 +2,13 @@ package build
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/hamzamez/oroboros/eval"
+	"github.com/hamzamez/oroboros/planted"
 )
 
 // LEGALITY PER INSTANCE, REPRESENTATION PER SHAPE (factor-research.md, eval/factor.go): a definition called at two ranges is kept
@@ -49,24 +51,28 @@ export fn main() {
 }
 
 // ONE SHAPE OF SEVERAL CALLS (ADR 0214): a definition called once shares nothing, and is inlined; kept, it is a call and its
-// specialization lost. The planted fault keeps TinyRetroPad's four helpers, each called once, and its executable grows.
+// specialization lost. The planted fault keeps the caret's definitions called once (examples/native/caret-win.oro), and windows' module
+// grows, 62 to 64 kB (TinyRetroPad's four helpers were the program until it left the repository, 2026-12-21).
 func TestADefinitionCalledOnceIsInlined(t *testing.T) {
-	size := func() int64 {
-		exe := filepath.Join(t.TempDir(), "p.exe")
-		if err := run("../../targets", filepath.Join("..", "..", "examples", "trp", "trp.oro"), "windows", exe, "../../lib", false, false, ""); err != nil {
-			t.Fatal(err)
+	module := func(plant string) string {
+		out := filepath.Join(t.TempDir(), "p.ll")
+		cmd := exec.Command("go", "run", "-tags", "tree", "./cmd/oro", "gen", "-root=.", "-target=windows", "-o", out, "examples/native/caret-win.oro")
+		cmd.Dir = "../.."
+		cmd.Env = witnessEnv(plant)
+		if b, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("%q: %v\n%s", plant, err, b)
 		}
-		st, err := os.Stat(exe)
+		b, err := os.ReadFile(out)
 		if err != nil {
 			t.Fatal(err)
 		}
-		return st.Size()
+		return string(b)
 	}
-	inlined := size()
-	eval.PlantShapeOfOneCall = true
-	kept := size()
-	eval.PlantShapeOfOneCall = false
-	if kept <= inlined {
-		t.Errorf("trp.exe with its helpers called once kept: %d bytes, inlined %d; want it larger, so the rule is seen", kept, inlined)
+	inlined := module("")
+	if !planted.Due(t) {
+		return
+	}
+	if kept := module("eval.PlantShapeOfOneCall"); len(kept) <= len(inlined) {
+		t.Errorf("the caret's definitions called once, kept: %d bytes of module, inlined %d; want it larger, so the rule is seen", len(kept), len(inlined))
 	}
 }

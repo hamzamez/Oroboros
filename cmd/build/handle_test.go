@@ -17,8 +17,8 @@ import (
 // sentinel, CreateFileA's −1 or CreateWindowExA's NULL, is its result's
 // niche, the none of an Option, and an `_In_opt_` parameter is an Option
 // whose none is NULL. The programs, on both windows triples:
-//   - TinyRetroPad's save and load (examples/native/save-win.oro): a window's
-//     text written to a file and read back, 12 12 TinyRetroPad 1, its
+//   - a note (examples/native/note-win.oro): a window's
+//     text written to a file and read back, 12 12 a note, kept 1, its
 //     segments proven in bounds across the blocks that hold their buffers (the
 //     strongest postcondition of a block's spine, the book's finding 105);
 //   - equality: a window equal to itself and not to another, 1 0;
@@ -33,7 +33,7 @@ import (
 // unread, a conjunction with a formula kept whole, an _Out_ result's ensure
 // unread (the save program refused); a case on a scalar left to the lowering.
 func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
-	save, err := os.ReadFile("../../examples/native/save-win.oro")
+	save, err := os.ReadFile("../../examples/native/note-win.oro")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -53,7 +53,7 @@ func TestAHandleIsAHostTypeAndItsFailureANiche(t *testing.T) {
 		"        'none -> ignore(print.print_str(\"none\"))\n    }\n}\n"
 	for _, tg := range []string{"windows", "windows32"} {
 		for _, c := range []struct{ name, src, want string }{
-			{"save and load", string(save), "12 12 TinyRetroPad 1"},
+			{"save and load", string(save), "12 12 a note, kept 1"},
 			{"equality", equal, "1 0"},
 			{"a missing file", missing, "none"},
 		} {

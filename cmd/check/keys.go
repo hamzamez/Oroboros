@@ -214,7 +214,7 @@ func builtByGitHub(p string) bool {
 }
 
 // isNotice is a license or a notice, which states the terms the files are under and is
-// read by no step: the repository's LICENSE, a translation's LICENSE.TXT and NOTICE.md.
+// read by no step: the repository's LICENSE and LICENSE-OUTPUT.md, and a LICENSE or a NOTICE in any folder, as a translation's.
 func isNotice(p string) bool {
 	b := strings.ToUpper(path.Base(p))
 	return strings.HasPrefix(b, "LICENSE") || strings.HasPrefix(b, "NOTICE")

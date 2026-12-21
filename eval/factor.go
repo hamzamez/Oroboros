@@ -55,8 +55,8 @@ var PlantShapeAnyCall bool
 // materializes, the windows JSON tree's scan testing `space?`'s answer again (TestTheTreesScanIsOneSwitch).
 var PlantPredicateKept bool
 
-// PlantShapeOfOneCall keeps a definition called once: TinyRetroPad's four helpers, each a function, made `trp.exe` 512 bytes larger
-// (TestTheEvaluatorsSizeIsHeld).
+// PlantShapeOfOneCall keeps a definition called once: the caret's (examples/native/caret-win.oro) grow windows' module, 62 to 64 kB
+// (TestADefinitionCalledOnceIsInlined), as TinyRetroPad's four helpers made its executable 512 bytes larger.
 var PlantShapeOfOneCall bool
 
 // PlantShapeNetOff keeps a definition whose passes refuse under the hull: the program is then refused where inlining accepts it

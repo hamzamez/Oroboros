@@ -6,14 +6,13 @@ import (
 )
 
 // A DIALOG IS A VALUE (dialog-research §6, decided by hamza 2026-12-07): windows/dialog's DIALOG, its controls made by the library's
-// functions, and enc, the template. TinyRetroPad's Go To as a value encodes to the 96 bytes trpad.asm writes by hand; a font sets
+// functions, and enc, the template. A Go To box as a value encodes to the 96 bytes of DLGTEMPLATE's layout; a font sets
 // DS_SETFONT and follows the title with its size and face; a title past the BMP is two UTF-16 units, a surrogate pair. The header's
 // two claims are decided at the call (a style the program sets DS_SETFONT in, and DLGTEMPLATEEX's mark), and the raw
-// DialogBoxIndirectParamA is the target's own: a program naming it is refused. On both triples. (The dialog run, ended by its own
-// procedure, is TinyRetroPad's Go To: TestTinyRetroPadsGoTo.)
+// DialogBoxIndirectParamA is the target's own: a program naming it is refused. On both triples.
 func TestADialogIsAValue(t *testing.T) {
 	const head = "use win/print\nuse windows/dialog\n"
-	gotoForm := `dialog.modal("Go To", 150, 46, array { dialog.number(1000, 7, 7, 136, 12), dialog.default(1, "OK", 50, 26, 50, 14) })`
+	gotoForm := `dialog.modal("Go To", 160, 50, array { dialog.number(1000, 8, 8, 144, 12), dialog.default(1, "OK", 55, 30, 50, 14) })`
 	printAll := `
 export fn main() {
     a = dialog.template(FORM)
@@ -31,10 +30,11 @@ export fn main() {
 		}
 		return bs
 	}
-	// trp is trpad.asm's own Go To template, under Apache 2.0 (examples/trp/NOTICE.md).
-	trp := words(128, 33992, 0, 0, 2, 0, 0, 150, 46, 0, 0, 71, 111, 32, 84, 111, 0, 0,
-		8192, 20609, 0, 0, 7, 7, 136, 12, 1000, 65535, 129, 0, 0, 0,
-		1, 20481, 0, 0, 50, 26, 50, 14, 1, 65535, 128, 79, 75, 0, 0, 0)
+	// the Go To box's template: the header (style, no extended style, 2 controls, at 0, 0, 160 by 50, no menu, the default class,
+	// the title and a word to align), the number field (an edit, 1000) and the default button (OK, 1), each aligned to four bytes
+	goTo := words(128, 33992, 0, 0, 2, 0, 0, 160, 50, 0, 0, 71, 111, 32, 84, 111, 0, 0,
+		8192, 20609, 0, 0, 8, 8, 144, 12, 1000, 65535, 129, 0, 0, 0,
+		1, 20481, 0, 0, 55, 30, 50, 14, 1, 65535, 128, 79, 75, 0, 0, 0)
 	// a font and a title of Ä, a space and U+1F600: style | DS_SETFONT; the title's units 0xC4, 0x20, 0xD83D, 0xDE00, 0; the size 9
 	// and the face "A", 0; padded to four; no controls
 	font := `dialog.modal("Ä 😀", 100, 50, array { }) with { font : 'some(record { size : 9, face : "A" }) }`
@@ -42,7 +42,7 @@ export fn main() {
 	for _, c := range []struct {
 		name, form string
 		want       []int64
-	}{{"Go To", gotoForm, trp}, {"a font and a title past the BMP", font, fontWords}} {
+	}{{"Go To", gotoForm, goTo}, {"a font and a title past the BMP", font, fontWords}} {
 		for _, target := range []string{"windows", "windows32"} {
 			src := head + strings.Replace(printAll, "FORM", c.form, 1)
 			got := numbers(t, src, target, len(c.want)+1)

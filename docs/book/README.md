@@ -94,6 +94,7 @@ finding below that names one of those five by number names it by the number it h
 On 2026-12-20 Notations was added as chapter 23, when the language had them, and the three whole programs
 moved up by one: A ledger is 24, Counting words 25, A text editor 26. A finding keeps its day's number here too.
 The same day State machines was added as chapter 27, at the end, since it uses the proofs of chapters 18 to 20 and chapter 23's notations: nothing was renumbered.
+On 2026-12-21 §9.9 got the program of its own story (hamza: the Vancouver index was told and a bank was shown): an index that drops its fourth digit beside one that rounds it, over a market that goes nowhere.
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1621,12 +1622,21 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
 337. **A host's text given to `utf8_encode` is refused by the verifier's own words** (2026-12-20, chapter 27): `args = os.Args()` and
      `len(utf8_encode(args[i]))` give *IR_P does not verify: W5: %23 is go.bytestring and flows into utf8-encode's argument 1, which is string*.
      The program is wrong, a `bytestring` is no `String`, and the refusal due is the one that says so in the program's words; `len(args[i])`
-     is what was meant. Open. (`repro/finding-337/encode-bytestring.oro` in the exchange folder.)
+     is what was meant. **Fixed** 2026-12-21: refused where it is staged, *… is the host's go.bytestring, but String is required here:
+     go.text(…) is a host's text as one*. (`repro/finding-337/encode-bytestring.oro` in the exchange folder.)
 338. **A loop finds an invariant that is one equation, and not one that is two sentences about three fields** (2026-12-20, chapter 27): the
      bank's loop over `pay`, whose `where` is `s.a + s.b == 1000`, needs no `invariant`; the lock's loop over `step` is refused without the
      line, *step requires … which does not follow here … false at: i = 2*, though the candidate is `step`'s own `where`, written on both
      sides of its header. A question more than a defect: a callee's `where` that is also its `ensure` is a candidate worth trying whole.
      §27.5 teaches the line as needed. Open.
+339. **An invariant that multiplies a loop's count by a number with a point reaches the verifier** (2026-12-21, chapter 9): over
+     `loop i = 0, a = 1000.000`, whose step is `round(D(3, 0..10^4), a - 0.0056, 'down)`, the line `invariant 1000 - i * 0.02 <= a` gives
+     *IR_P does not verify: f: W9: (mul …) with no mode in IR_P*. Open. (`repro/finding-339/invariant-mul.oro`.)
+340. **A true invariant about a number is refused on entry** (2026-12-21, chapter 9): the same loop with
+     `invariant 1000 - i * 0.02 <= a && a <= 1000` is refused, *a loop's invariant does not hold on entry: 1000 - 0 * 0.02 <= 1000.0 &&
+     1000.0 <= 1000*, a sentence that is true as printed. With `a <= 1000` alone the refusal is the honest one, that `round`'s value is
+     not shown inside its set. §9.9's index keeps its two indexes in their set by an arm that stops the loop, which needs no invariant.
+     Open. (`repro/finding-340/true-on-entry.oro`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

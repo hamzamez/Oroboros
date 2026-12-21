@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 633 planted faults, registered so that a memo can key on the active ones.
+// 636 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -103,6 +103,7 @@ func init() {
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
 		"PlantConstantPieces":               &PlantConstantPieces,
 		"PlantConstantSpined":               &PlantConstantSpined,
+		"PlantConstantsApart":               &PlantConstantsApart,
 		"PlantCopyUnweighed":                &PlantCopyUnweighed,
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
@@ -420,6 +421,7 @@ func init() {
 		"PlantPutBornAlone":                 &PlantPutBornAlone,
 		"PlantPutByItsRoot":                 &PlantPutByItsRoot,
 		"PlantPutOwnedByShape":              &PlantPutOwnedByShape,
+		"PlantQuantifierWhole":              &PlantQuantifierWhole,
 		"PlantQuestionBelieved":             &PlantQuestionBelieved,
 		"PlantQuestionPursued":              &PlantQuestionPursued,
 		"PlantQuotientAgainstNumbers":       &PlantQuotientAgainstNumbers,
@@ -545,6 +547,7 @@ func init() {
 		"PlantStoreDropsHeld":               &PlantStoreDropsHeld,
 		"PlantStoreNotRenamed":              &PlantStoreNotRenamed,
 		"PlantStoredStillOwned":             &PlantStoredStillOwned,
+		"PlantStoresOneAtATime":             &PlantStoresOneAtATime,
 		"PlantStrDropAny":                   &PlantStrDropAny,
 		"PlantStrElemUnborrowed":            &PlantStrElemUnborrowed,
 		"PlantStrElemsEscape":               &PlantStrElemsEscape,

@@ -688,6 +688,7 @@ func (o *outliner) group(bs []*block) {
 		// a constant they disagree on is a parameter, and its statement leaves the body
 		ci := 0
 		var extra []V
+		var extraAt []int // each lifted constant's place among the blocks' literals
 		var lift func(r *Region)
 		lift = func(r *Region) {
 			if r == nil {
@@ -701,6 +702,7 @@ func (o *outliner) group(bs []*block) {
 					ci++
 					if varies[c] {
 						extra = append(extra, s.Res[0]) // its set the hull of the blocks'
+						extraAt = append(extraAt, c)
 						continue
 					}
 				}
@@ -728,6 +730,26 @@ func (o *outliner) group(bs []*block) {
 					if _, has := g.same[g.Params[i]]; !has {
 						g.same[g.Params[i]] = g.Params[j]
 					}
+				}
+			}
+		}
+		// AND TWO CONSTANTS EVERY BLOCK AGREES ON ARE ONE (Plotkin's least general generalization, 1970: one disagreement, one
+		// variable): `l >= 48 && l <= 57 -> l - 48` and `… 65 … 90 …` of base32's two alphabets made 57 two parameters, the `&&`'s
+		// test and its arm's π, and the π was no longer implied by the guard (W6, storechain-2026-12-21). PlantConstantsApart.
+		for i := range extra {
+			for j := 0; j < i && !PlantConstantsApart; j++ {
+				one := true
+				for _, b := range cl {
+					one = one && b.literal[extraAt[i]] == b.literal[extraAt[j]]
+				}
+				if one {
+					if g.same == nil {
+						g.same = map[V]V{}
+					}
+					if _, has := g.same[extra[i]]; !has {
+						g.same[extra[i]] = extra[j]
+					}
+					break
 				}
 			}
 		}
@@ -1251,3 +1273,6 @@ func (o *outliner) doubleCrosses(f *Func, r *Region, end int, body []Stmt) bool 
 
 // PlantDoubleOutlined outlines a block whatever of the double word crosses it (TestARationalOfAnySize).
 var PlantDoubleOutlined bool
+
+// PlantConstantsApart makes each lifted constant a parameter of its own, as before (TestTwoEqualConstantsAreOneParameter).
+var PlantConstantsApart bool

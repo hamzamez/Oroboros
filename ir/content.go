@@ -545,9 +545,36 @@ func (q *query) defined(r *read) {
 		if n, ok := number(d); ok {
 			if n.Sign() == 0 {
 				say(eq(x.lin(s.Args[2])))
-			} else {
-				say(eq(x.read(s.Args[0], r.i)))
+				return
 			}
+			// every store of the chain is then a constant away from i: the one at i, or none, is known now, not a round a store
+			if chain, below := x.storeChain(s); len(chain) > 1 && !PlantStoresOneAtATime {
+				for _, c := range chain[1:] {
+					if m, ok := number(r.i.Add(x.lin(c.Args[1]), -1)); ok && m.Sign() == 0 {
+						say(eq(x.lin(c.Args[2])))
+						return
+					}
+				}
+				say(eq(x.read(below, r.i)))
+				return
+			}
+			say(eq(x.read(s.Args[0], r.i)))
+			return
+		}
+		// A CHAIN OF STORES TO DISTINCT PLACES IS ONE STORE OF SEVERAL (McCarthy's axiom, read through at once): where the stores
+		// below this one write indices that differ from each other by nonzero constants, at most one is i, so the read is the value
+		// stored there or, at none, the table below them all, one disjunction of n + 1 cases. Read one store at a time, each level was a
+		// disjunction asked in a round of its own, and eight letters a group written to 8h, …, 8h + 7 were eight rounds deep, past
+		// what an attempt spreads (base32's encoder, storechain-2026-12-21). PlantStoresOneAtATime.
+		if chain, below := x.storeChain(s); len(chain) > 1 && !PlantStoresOneAtATime {
+			var cases, none []*presburger.Formula
+			for _, c := range chain {
+				at := presburger.EqF(r.i.Add(x.lin(c.Args[1]), -1))
+				cases = append(cases, presburger.And(at, eq(x.lin(c.Args[2]))))
+				none = append(none, presburger.Not(at))
+			}
+			cases = append(cases, presburger.And(append(none, eq(x.read(below, r.i)))...))
+			say(presburger.Or(cases...))
 			return
 		}
 		at := presburger.EqF(d)
@@ -1584,3 +1611,33 @@ var PlantPairsSearched bool
 
 // nested is whether p is a quantified formula itself.
 func nested(p *Prop) bool { return p != nil && (p.K == PForall || p.K == PExists) }
+
+// storeChain is the stores s stands on, s first, while each writes an integer at an index that differs from every other's by a
+// nonzero constant, and the table below the last: places pairwise distinct, so at most one of them is any index.
+func (x *prover) storeChain(s *Stmt) ([]*Stmt, V) {
+	chain := []*Stmt{s}
+	below := s.Args[0]
+	for {
+		d := x.def[below]
+		if d == nil || d.Op != OSet || len(d.Args) != 3 || !isZ(x.f.Types[d.Args[2]]) {
+			break
+		}
+		j := x.lin(d.Args[1])
+		apart := true
+		for _, c := range chain {
+			if n, ok := number(j.Add(x.lin(c.Args[1]), -1)); !ok || n.Sign() == 0 {
+				apart = false
+				break
+			}
+		}
+		if !apart {
+			break
+		}
+		chain = append(chain, d)
+		below = d.Args[0]
+	}
+	return chain, below
+}
+
+// PlantStoresOneAtATime reads through one store a round, as before (TestAChainOfStoresIsReadAtOnce).
+var PlantStoresOneAtATime bool

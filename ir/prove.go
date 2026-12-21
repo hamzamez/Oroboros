@@ -1418,7 +1418,8 @@ func (x *prover) say(r *Region) {
 		switch {
 		case s.Op == ORequire && s.Claim != nil && s.Claim.Asked && !PlantQuestionBelieved:
 		case s.Op == ORequire && s.Claim != nil:
-			out = append(out, fct{at: i, p: &stated{p: s.Claim.P, args: s.Args, state: x.epoch(r, i)}, hard: !conjunctive(s.Claim.P)})
+			p := miniscope(s.Claim.P)
+			out = append(out, fct{at: i, p: &stated{p: p, args: s.Args, state: x.epoch(r, i)}, hard: !conjunctive(p)})
 		case s.Op == ORequire || s.Op == OAssume:
 			if len(s.Args) == 1 && x.f.Types[s.Args[0]] == "bool" {
 				add(i, true, x.truthOf(s.Args[0]))
@@ -2684,10 +2685,23 @@ func (x *prover) proveTo(r *Region, at int, p *Prop, args []V, upto int) (how in
 			how = 0
 		}
 	}()
+	// A ∀ OVER A CONJUNCTION IS ASKED WHOLE FIRST, and part by part where the whole is not proven (miniscope): asked apart at once,
+	// base64's groups took 52 hard attempts where whole they took 46, and base32's eight letters are proven only apart
+	if m := miniscope(p); m != p {
+		if how := x.proveAs(r, at, p, args, upto); how > 0 {
+			return how
+		}
+		p = m
+	}
+	return x.proveAs(r, at, p, args, upto)
+}
+
+// proveAs is proveTo of a formula as it is given, a conjunction part by part.
+func (x *prover) proveAs(r *Region, at int, p *Prop, args []V, upto int) (how int) {
 	way := x.way(r, at, nil)
 	if p.K == PAnd {
 		for _, s := range p.Subs {
-			h := x.proveTo(r, at, s, args, upto)
+			h := x.proveAs(r, at, s, args, upto)
 			if h == 0 {
 				return 0
 			}
@@ -3755,3 +3769,40 @@ var PlantDiagonalCallOpaque bool
 // PlantInsertUnbounded keeps only len(m) <= len(m′) at an insert: a map is then bounded by nothing
 // (TestAnInsertAddsAtMostOneKey).
 var PlantInsertUnbounded bool
+
+// miniscope is p in the miniscope form, as far as a ∀ over a conjunction (a law of the first-order calculus): ∀x. D ⇒ B₁ ∧ … ∧ Bₙ is
+// (∀x. D ⇒ B₁) ∧ … ∧ (∀x. D ⇒ Bₙ), in a conjunction and under it, the same formula. A claim is proven part by part and a fact is
+// instantiated part by part: asked whole, the negation ∃x. D ∧ (¬B₁ ∨ … ∨ ¬Bₙ) split its cases over every instance, and a loop's
+// invariant of two letters a group, over eight writes a round, reached 18,142 hypotheses and was not kept, where written as two ∀s
+// it was proven in a second (base32's encoder, storechain-2026-12-21). PlantQuantifierWhole.
+func miniscope(p *Prop) *Prop {
+	if PlantQuantifierWhole || p == nil {
+		return p
+	}
+	switch {
+	case p.K == PAnd:
+		var subs []*Prop
+		changed := false
+		for _, q := range p.Subs {
+			m := miniscope(q)
+			changed = changed || m != q
+			subs = append(subs, m)
+		}
+		if !changed {
+			return p
+		}
+		return All(subs...)
+	case p.K == PForall && len(p.Subs) == 2 && p.Subs[1].K == PAnd && len(p.Subs[1].Subs) > 1:
+		var parts []*Prop
+		for _, b := range p.Subs[1].Subs {
+			q := *p
+			q.Subs = []*Prop{p.Subs[0], b}
+			parts = append(parts, miniscope(&q))
+		}
+		return All(parts...)
+	}
+	return p
+}
+
+// PlantQuantifierWhole leaves a ∀ over a conjunction whole, as before (TestAQuantifierOverAConjunctionIsItsParts).
+var PlantQuantifierWhole bool

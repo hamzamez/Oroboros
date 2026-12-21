@@ -1,0 +1,301 @@
+// base32: bytes as letters, five bits a letter (RFC 4648 §6 and §7), and back.
+//
+//   use base32
+//   y = base32.encode(x)                                          // bytes to letters, padded with `=`; encode_hex for the extended hex alphabet
+//   case base32.decode(y) { 'some(b) -> …; 'none -> … }           // and back, where y is an encoding
+//
+// THE ALGEBRA. A word of bytes cut in fives is a word of digits below 32 cut in eights, 40 = 5·8 = 8·5, and an alphabet is an injection a
+// of the digits into the bytes. Five bytes p are the eight digits
+//
+//   p₀/8, p₀%8·4 + p₁/64, p₁/2%32, p₁%2·16 + p₂/16, p₂%16·2 + p₃/128, p₃/4%32, p₃%4·8 + p₄/32, p₄%32
+//
+// and eight digits d the five bytes d₀·8 + d₁/4, d₁%4·64 + d₂·2 + d₃/16, d₃%16·16 + d₄/2, d₄%2·128 + d₅·4 + d₆/8, d₆%8·32 + d₇. So the
+// encoding is one map of groups, and the decoding its left inverse wherever v is a's:
+//
+//   (∀ d ∈ 0..31 : v(a(d)) == d) ⇒ decode_by(v) ∘ encode_by(a) = id
+//
+// Each map's own claims are proven here, its groups' letters and bytes. The law itself is owed: proven as base64's is, its lemmas read
+// x[5g + j] under a ∀, an index the array property fragment does not instantiate well (storechain-2026-12-21, not-built §8); the RFC's
+// two alphabets are its instances, and each is run against Go's encoding/base32 (TestBase32IsGosOnEveryTarget). A last group of k = 1, 2, 3 or 4
+// bytes is cut as if followed by zeros into ⌈8k/5⌉ = 2, 4, 5 or 7 letters, the rest of its eight `=`; so an encoding of n bytes has
+// (8n + 4)/5 letters before its padding, and m letters are m·5/8 bytes.
+set Byte = 0..255
+set Digit = 0..31
+
+// --- the maps of groups, for any alphabet -----------------------------------------------------------------------------------------------
+
+pub fn encode_by(x ∈ Array(Byte), a ∈ fn(d ∈ Digit) (Byte) pure) (r ∈ Array(Byte))
+    where len(x) <= 2^40
+    ensure len(r) == (len(x) + 4) / 5 * 8 &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g] == a(x[5 * g] / 8)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g + 1] == a(x[5 * g] % 8 * 4 + x[5 * g + 1] / 64)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g + 2] == a(x[5 * g + 1] / 2 % 32)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g + 3] == a(x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g + 4] == a(x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g + 5] == a(x[5 * g + 3] / 4 % 32)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g + 6] == a(x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32)) &&
+        (∀ g ∈ 0..len(x) / 5 - 1 : r[8 * g + 7] == a(x[5 * g + 4] % 32)) &&
+        (len(x) - 5 * (len(x) / 5) == 1 ⇒ r[8 * (len(x) / 5)] == a(x[5 * (len(x) / 5)] / 8)) &&
+        (len(x) - 5 * (len(x) / 5) == 1 ⇒ r[8 * (len(x) / 5) + 1] == a(x[5 * (len(x) / 5)] % 8 * 4)) &&
+        (len(x) - 5 * (len(x) / 5) == 2 ⇒ r[8 * (len(x) / 5)] == a(x[5 * (len(x) / 5)] / 8)) &&
+        (len(x) - 5 * (len(x) / 5) == 2 ⇒ r[8 * (len(x) / 5) + 1] == a(x[5 * (len(x) / 5)] % 8 * 4 + x[5 * (len(x) / 5) + 1] / 64)) &&
+        (len(x) - 5 * (len(x) / 5) == 2 ⇒ r[8 * (len(x) / 5) + 2] == a(x[5 * (len(x) / 5) + 1] / 2 % 32)) &&
+        (len(x) - 5 * (len(x) / 5) == 2 ⇒ r[8 * (len(x) / 5) + 3] == a(x[5 * (len(x) / 5) + 1] % 2 * 16)) &&
+        (len(x) - 5 * (len(x) / 5) == 3 ⇒ r[8 * (len(x) / 5)] == a(x[5 * (len(x) / 5)] / 8)) &&
+        (len(x) - 5 * (len(x) / 5) == 3 ⇒ r[8 * (len(x) / 5) + 1] == a(x[5 * (len(x) / 5)] % 8 * 4 + x[5 * (len(x) / 5) + 1] / 64)) &&
+        (len(x) - 5 * (len(x) / 5) == 3 ⇒ r[8 * (len(x) / 5) + 2] == a(x[5 * (len(x) / 5) + 1] / 2 % 32)) &&
+        (len(x) - 5 * (len(x) / 5) == 3 ⇒ r[8 * (len(x) / 5) + 3] == a(x[5 * (len(x) / 5) + 1] % 2 * 16 + x[5 * (len(x) / 5) + 2] / 16)) &&
+        (len(x) - 5 * (len(x) / 5) == 3 ⇒ r[8 * (len(x) / 5) + 4] == a(x[5 * (len(x) / 5) + 2] % 16 * 2)) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[8 * (len(x) / 5)] == a(x[5 * (len(x) / 5)] / 8)) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[8 * (len(x) / 5) + 1] == a(x[5 * (len(x) / 5)] % 8 * 4 + x[5 * (len(x) / 5) + 1] / 64)) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[8 * (len(x) / 5) + 2] == a(x[5 * (len(x) / 5) + 1] / 2 % 32)) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[8 * (len(x) / 5) + 3] == a(x[5 * (len(x) / 5) + 1] % 2 * 16 + x[5 * (len(x) / 5) + 2] / 16)) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[8 * (len(x) / 5) + 4] == a(x[5 * (len(x) / 5) + 2] % 16 * 2 + x[5 * (len(x) / 5) + 3] / 128)) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[8 * (len(x) / 5) + 5] == a(x[5 * (len(x) / 5) + 3] / 4 % 32)) &&
+        (len(x) - 5 * (len(x) / 5) == 4 ⇒ r[8 * (len(x) / 5) + 6] == a(x[5 * (len(x) / 5) + 3] % 4 * 8))
+{
+    n = len(x) / 5
+    var b := array { 61 : _ ∈ 0..(len(x) + 4) / 5 * 8 - 1 }
+    loop h = 0
+        invariant 0 <= h && h <= n && len(b) == (len(x) + 4) / 5 * 8 &&
+            (∀ g ∈ 0..h - 1 : b[8 * g] == a(x[5 * g] / 8)) &&
+            (∀ g ∈ 0..h - 1 : b[8 * g + 1] == a(x[5 * g] % 8 * 4 + x[5 * g + 1] / 64)) &&
+            (∀ g ∈ 0..h - 1 : b[8 * g + 2] == a(x[5 * g + 1] / 2 % 32)) &&
+            (∀ g ∈ 0..h - 1 : b[8 * g + 3] == a(x[5 * g + 1] % 2 * 16 + x[5 * g + 2] / 16)) &&
+            (∀ g ∈ 0..h - 1 : b[8 * g + 4] == a(x[5 * g + 2] % 16 * 2 + x[5 * g + 3] / 128)) &&
+            (∀ g ∈ 0..h - 1 : b[8 * g + 5] == a(x[5 * g + 3] / 4 % 32)) &&
+            (∀ g ∈ 0..h - 1 : b[8 * g + 6] == a(x[5 * g + 3] % 4 * 8 + x[5 * g + 4] / 32)) &&
+            (∀ g ∈ 0..h - 1 : b[8 * g + 7] == a(x[5 * g + 4] % 32))
+    {
+        h >= n -> {
+            case len(x) - 5 * n {
+                0 -> b
+                1 -> {
+                    p ∈ Byte = x[5 * n]
+                    e0 ∈ Byte = a(p / 8)
+                    e1 ∈ Byte = a(p % 8 * 4)
+                    b[8 * n] := e0
+                    b[8 * n + 1] := e1
+                    b
+                }
+                2 -> {
+                    p ∈ Byte = x[5 * n]
+                    q ∈ Byte = x[5 * n + 1]
+                    e0 ∈ Byte = a(p / 8)
+                    e1 ∈ Byte = a(p % 8 * 4 + q / 64)
+                    e2 ∈ Byte = a(q / 2 % 32)
+                    e3 ∈ Byte = a(q % 2 * 16)
+                    b[8 * n] := e0
+                    b[8 * n + 1] := e1
+                    b[8 * n + 2] := e2
+                    b[8 * n + 3] := e3
+                    b
+                }
+                3 -> {
+                    p ∈ Byte = x[5 * n]
+                    q ∈ Byte = x[5 * n + 1]
+                    s ∈ Byte = x[5 * n + 2]
+                    e0 ∈ Byte = a(p / 8)
+                    e1 ∈ Byte = a(p % 8 * 4 + q / 64)
+                    e2 ∈ Byte = a(q / 2 % 32)
+                    e3 ∈ Byte = a(q % 2 * 16 + s / 16)
+                    e4 ∈ Byte = a(s % 16 * 2)
+                    b[8 * n] := e0
+                    b[8 * n + 1] := e1
+                    b[8 * n + 2] := e2
+                    b[8 * n + 3] := e3
+                    b[8 * n + 4] := e4
+                    b
+                }
+                _ -> {
+                    p ∈ Byte = x[5 * n]
+                    q ∈ Byte = x[5 * n + 1]
+                    s ∈ Byte = x[5 * n + 2]
+                    t ∈ Byte = x[5 * n + 3]
+                    e0 ∈ Byte = a(p / 8)
+                    e1 ∈ Byte = a(p % 8 * 4 + q / 64)
+                    e2 ∈ Byte = a(q / 2 % 32)
+                    e3 ∈ Byte = a(q % 2 * 16 + s / 16)
+                    e4 ∈ Byte = a(s % 16 * 2 + t / 128)
+                    e5 ∈ Byte = a(t / 4 % 32)
+                    e6 ∈ Byte = a(t % 4 * 8)
+                    b[8 * n] := e0
+                    b[8 * n + 1] := e1
+                    b[8 * n + 2] := e2
+                    b[8 * n + 3] := e3
+                    b[8 * n + 4] := e4
+                    b[8 * n + 5] := e5
+                    b[8 * n + 6] := e6
+                    b
+                }
+            }
+        }
+        else -> {
+            p = x[5 * h]
+            q = x[5 * h + 1]
+            s = x[5 * h + 2]
+            t = x[5 * h + 3]
+            u = x[5 * h + 4]
+            c0 ∈ Byte = a(p / 8)
+            c1 ∈ Byte = a(p % 8 * 4 + q / 64)
+            c2 ∈ Byte = a(q / 2 % 32)
+            c3 ∈ Byte = a(q % 2 * 16 + s / 16)
+            c4 ∈ Byte = a(s % 16 * 2 + t / 128)
+            c5 ∈ Byte = a(t / 4 % 32)
+            c6 ∈ Byte = a(t % 4 * 8 + u / 32)
+            c7 ∈ Byte = a(u % 32)
+            b[8 * h] := c0
+            b[8 * h + 1] := c1
+            b[8 * h + 2] := c2
+            b[8 * h + 3] := c3
+            b[8 * h + 4] := c4
+            b[8 * h + 5] := c5
+            b[8 * h + 6] := c6
+            b[8 * h + 7] := c7
+            again(h + 1)
+        }
+    }
+}
+
+// the first m letters of y, the padding left out, to the bytes whose digits they are
+pub fn decode_by(y ∈ Array(Byte), m ∈ Nat, v ∈ fn(l ∈ Byte) (Digit) pure) (r ∈ Array(Byte))
+    where len(y) <= 2^43 && m <= len(y)
+    ensure len(r) == m * 5 / 8 &&
+        (∀ g ∈ 0..m / 8 - 1 : r[5 * g] == v(y[8 * g]) * 8 + v(y[8 * g + 1]) / 4) &&
+        (∀ g ∈ 0..m / 8 - 1 : r[5 * g + 1] == v(y[8 * g + 1]) % 4 * 64 + v(y[8 * g + 2]) * 2 + v(y[8 * g + 3]) / 16) &&
+        (∀ g ∈ 0..m / 8 - 1 : r[5 * g + 2] == v(y[8 * g + 3]) % 16 * 16 + v(y[8 * g + 4]) / 2) &&
+        (∀ g ∈ 0..m / 8 - 1 : r[5 * g + 3] == v(y[8 * g + 4]) % 2 * 128 + v(y[8 * g + 5]) * 4 + v(y[8 * g + 6]) / 8) &&
+        (∀ g ∈ 0..m / 8 - 1 : r[5 * g + 4] == v(y[8 * g + 6]) % 8 * 32 + v(y[8 * g + 7])) &&
+        (m - 8 * (m / 8) == 2 ⇒ r[5 * (m / 8)] == v(y[8 * (m / 8)]) * 8 + v(y[8 * (m / 8) + 1]) / 4) &&
+        (m - 8 * (m / 8) == 4 ⇒ r[5 * (m / 8)] == v(y[8 * (m / 8)]) * 8 + v(y[8 * (m / 8) + 1]) / 4) &&
+        (m - 8 * (m / 8) == 4 ⇒ r[5 * (m / 8) + 1] == v(y[8 * (m / 8) + 1]) % 4 * 64 + v(y[8 * (m / 8) + 2]) * 2 + v(y[8 * (m / 8) + 3]) / 16) &&
+        (m - 8 * (m / 8) == 5 ⇒ r[5 * (m / 8)] == v(y[8 * (m / 8)]) * 8 + v(y[8 * (m / 8) + 1]) / 4) &&
+        (m - 8 * (m / 8) == 5 ⇒ r[5 * (m / 8) + 1] == v(y[8 * (m / 8) + 1]) % 4 * 64 + v(y[8 * (m / 8) + 2]) * 2 + v(y[8 * (m / 8) + 3]) / 16) &&
+        (m - 8 * (m / 8) == 5 ⇒ r[5 * (m / 8) + 2] == v(y[8 * (m / 8) + 3]) % 16 * 16 + v(y[8 * (m / 8) + 4]) / 2) &&
+        (m - 8 * (m / 8) == 7 ⇒ r[5 * (m / 8)] == v(y[8 * (m / 8)]) * 8 + v(y[8 * (m / 8) + 1]) / 4) &&
+        (m - 8 * (m / 8) == 7 ⇒ r[5 * (m / 8) + 1] == v(y[8 * (m / 8) + 1]) % 4 * 64 + v(y[8 * (m / 8) + 2]) * 2 + v(y[8 * (m / 8) + 3]) / 16) &&
+        (m - 8 * (m / 8) == 7 ⇒ r[5 * (m / 8) + 2] == v(y[8 * (m / 8) + 3]) % 16 * 16 + v(y[8 * (m / 8) + 4]) / 2) &&
+        (m - 8 * (m / 8) == 7 ⇒ r[5 * (m / 8) + 3] == v(y[8 * (m / 8) + 4]) % 2 * 128 + v(y[8 * (m / 8) + 5]) * 4 + v(y[8 * (m / 8) + 6]) / 8)
+{
+    n = m / 8
+    var b := array { 0 : _ ∈ 0..m * 5 / 8 - 1 }
+    loop h = 0
+        invariant 0 <= h && h <= n && len(b) == m * 5 / 8 &&
+            (∀ g ∈ 0..h - 1 : b[5 * g] == v(y[8 * g]) * 8 + v(y[8 * g + 1]) / 4) &&
+            (∀ g ∈ 0..h - 1 : b[5 * g + 1] == v(y[8 * g + 1]) % 4 * 64 + v(y[8 * g + 2]) * 2 + v(y[8 * g + 3]) / 16) &&
+            (∀ g ∈ 0..h - 1 : b[5 * g + 2] == v(y[8 * g + 3]) % 16 * 16 + v(y[8 * g + 4]) / 2) &&
+            (∀ g ∈ 0..h - 1 : b[5 * g + 3] == v(y[8 * g + 4]) % 2 * 128 + v(y[8 * g + 5]) * 4 + v(y[8 * g + 6]) / 8) &&
+            (∀ g ∈ 0..h - 1 : b[5 * g + 4] == v(y[8 * g + 6]) % 8 * 32 + v(y[8 * g + 7]))
+    {
+        h >= n -> {
+            case m - 8 * n {
+                2 -> {
+                    d0 ∈ Digit = v(y[8 * n])
+                    d1 ∈ Digit = v(y[8 * n + 1])
+                    b[5 * n] := d0 * 8 + d1 / 4
+                    b
+                }
+                4 -> {
+                    d0 ∈ Digit = v(y[8 * n])
+                    d1 ∈ Digit = v(y[8 * n + 1])
+                    d2 ∈ Digit = v(y[8 * n + 2])
+                    d3 ∈ Digit = v(y[8 * n + 3])
+                    b[5 * n] := d0 * 8 + d1 / 4
+                    b[5 * n + 1] := d1 % 4 * 64 + d2 * 2 + d3 / 16
+                    b
+                }
+                5 -> {
+                    d0 ∈ Digit = v(y[8 * n])
+                    d1 ∈ Digit = v(y[8 * n + 1])
+                    d2 ∈ Digit = v(y[8 * n + 2])
+                    d3 ∈ Digit = v(y[8 * n + 3])
+                    d4 ∈ Digit = v(y[8 * n + 4])
+                    b[5 * n] := d0 * 8 + d1 / 4
+                    b[5 * n + 1] := d1 % 4 * 64 + d2 * 2 + d3 / 16
+                    b[5 * n + 2] := d3 % 16 * 16 + d4 / 2
+                    b
+                }
+                7 -> {
+                    d0 ∈ Digit = v(y[8 * n])
+                    d1 ∈ Digit = v(y[8 * n + 1])
+                    d2 ∈ Digit = v(y[8 * n + 2])
+                    d3 ∈ Digit = v(y[8 * n + 3])
+                    d4 ∈ Digit = v(y[8 * n + 4])
+                    d5 ∈ Digit = v(y[8 * n + 5])
+                    d6 ∈ Digit = v(y[8 * n + 6])
+                    b[5 * n] := d0 * 8 + d1 / 4
+                    b[5 * n + 1] := d1 % 4 * 64 + d2 * 2 + d3 / 16
+                    b[5 * n + 2] := d3 % 16 * 16 + d4 / 2
+                    b[5 * n + 3] := d4 % 2 * 128 + d5 * 4 + d6 / 8
+                    b
+                }
+                _ -> b
+            }
+        }
+        else -> {
+            d0 ∈ Digit = v(y[8 * h])
+            d1 ∈ Digit = v(y[8 * h + 1])
+            d2 ∈ Digit = v(y[8 * h + 2])
+            d3 ∈ Digit = v(y[8 * h + 3])
+            d4 ∈ Digit = v(y[8 * h + 4])
+            d5 ∈ Digit = v(y[8 * h + 5])
+            d6 ∈ Digit = v(y[8 * h + 6])
+            d7 ∈ Digit = v(y[8 * h + 7])
+            b[5 * h] := d0 * 8 + d1 / 4
+            b[5 * h + 1] := d1 % 4 * 64 + d2 * 2 + d3 / 16
+            b[5 * h + 2] := d3 % 16 * 16 + d4 / 2
+            b[5 * h + 3] := d4 % 2 * 128 + d5 * 4 + d6 / 8
+            b[5 * h + 4] := d6 % 8 * 32 + d7
+            again(h + 1)
+        }
+    }
+}
+
+// --- the RFC's two alphabets: A–Z then 2–7 (§6), and the extended hex 0–9 then A–V (§7), which keeps the bytes' order ------------------
+
+pub fn letter(d ∈ Digit, hex ∈ Bool) (Byte) {
+    if hex { if d < 10 { 48 + d } else { 55 + d } } else { if d < 26 { 65 + d } else { 24 + d } }
+}
+// its inverse on the letters, and 32 of any other byte
+pub fn digit(l ∈ Byte, hex ∈ Bool) (0..32) {
+    if hex {
+        case { l >= 48 && l <= 57 -> l - 48; l >= 65 && l <= 86 -> l - 55; else -> 32 }
+    } else {
+        case { l >= 65 && l <= 90 -> l - 65; l >= 50 && l <= 55 -> l - 24; else -> 32 }
+    }
+}
+
+// the two as tables, constant data: a letter is one read, and so is a digit, 32 where the byte is no letter
+fn written(hex ∈ Bool) { alloc(array { letter(d, hex) : d ∈ 0..31 }) }
+fn read(hex ∈ Bool) { alloc(array { digit(l, hex) : l ∈ 0..255 }) }
+
+pub fn encode(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(false); encode_by(x, fn(d) { t[d] }) }
+pub fn encode_hex(x ∈ Array(Byte)) (Array(Byte)) where len(x) <= 2^40 { t = written(true); encode_by(x, fn(d) { t[d] }) }
+
+// how many of y's bytes are letters before its padding, or -1 where y is no encoding by the alphabet t reads: whole groups of eight,
+// the last's letters 2, 4, 5, 7 or 8 of them, the rest `=`
+fn letters(y ∈ Array(Byte), t ∈ Array(0..32)) (r ∈ Int) where len(t) == 256 ensure -1 <= r && r <= len(y) {
+    n = len(y)
+    if n % 8 != 0 { -1 } else {
+        pads = loop j = 0 { j >= 6 || j >= n -> j; y[n - 1 - j] != 61 -> j; else -> again(j + 1) }
+        m = n - pads
+        bad = m % 8 == 1 || m % 8 == 3 || m % 8 == 6
+        if bad { -1 } else {
+            loop i = 0 {
+                i >= m -> i
+                t[y[i]] == 32 -> -1
+                else -> again(i + 1)
+            }
+        }
+    }
+}
+
+fn decoded(y, hex) {
+    t = read(hex)
+    m = letters(y, t)
+    if m < 0 { 'none } else { 'some(decode_by(y, m, fn(l) { t[l] % 32 })) }
+}
+
+// y's bytes, where y is whole groups of letters, the last padded; no line ends are passed over, and the unused bits of a last letter are not read
+pub fn decode(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^43 { decoded(y, false) }
+pub fn decode_hex(y ∈ Array(Byte)) (Option(Array(Byte))) where len(y) <= 2^43 { decoded(y, true) }

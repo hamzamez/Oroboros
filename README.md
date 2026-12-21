@@ -156,7 +156,7 @@ against the SDK's prototypes.
 
 ## Current work
 
-*Updated 2026-12-21.* [docs/assessment-2026-12-21.md](docs/assessment-2026-12-21.md) scored the last plan and set this one. Each
+*Updated 2026-12-21.* [docs/assessment-2026-12-21b.md](docs/assessment-2026-12-21b.md) scored the last plan and set this one. Each
 earlier plan, and how it ended, is in the assessments in [docs/](docs/). The order is the algebra's dependence: a wrong answer first,
 and a program first among the rest.
 
@@ -207,6 +207,11 @@ seven of them are declared, which found four faults of the compiler and its chec
 
 Two more programs on Go's packages, each level with Go by hand: `gz`, a stream compressed and expanded by `compress/gzip`, and `tarc`, a
 tree written as an archive by `archive/tar` ([gztar](gauntlet/results/gztar-2026-12-21.md)).
+
+1. A failure of the compiler's own checks that reaches a reader becomes a refusal saying what the program gave.
+2. What a function given to a host answers it, and what a count of one says of what the function writes.
+3. Go's `log` declared whole, and its file checked against Go.
+4. Two more programs on Go's packages: by `log`, and by `net/url`.
 
 ## Try it
 

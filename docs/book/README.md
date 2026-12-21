@@ -57,6 +57,9 @@ runs every chapter, so a chapter that no longer says what the compiler gives fai
 | 26 | [A ledger](26-whole.md) | one real program read line by line |
 | 27 | [Counting words](27-words.md) | a program that collects: a map, a sort, and an argument from 1986 |
 
+**A larger program has a tutorial of its own**: [Windows programming in Oroboros](https://hamzamez.github.io/tinyretropad/) reads a whole text editor,
+TinyRetroPad's translation ([its repository](https://github.com/hamzamez/tinyretropad)), in twelve lessons. It was this book's chapter "A text editor" until 2026-12-21.
+
 
 The book was rewritten for the evaluator on 2026-12-07 (hamza: "a lot has change in the language,
 it is a time for a rewrite of the book"): where chapters 2 to 6 said *reduction*, they now say

@@ -19,6 +19,7 @@ export default defineConfig({
     theme: { light: 'github-light', dark: 'github-dark' },
   },
   themeConfig: {
+    nav: [{ text: 'Windows programming, a tutorial', link: 'https://hamzamez.github.io/tinyretropad/' }],
     sidebar,
     outline: { level: [2, 3], label: 'In this chapter' },
     search: { provider: 'local' },

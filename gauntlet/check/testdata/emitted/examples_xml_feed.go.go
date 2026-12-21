@@ -146,10 +146,12 @@ func GenMain() int {
 				}
 				if v256 {
 					if (v30 == 1) {
-						v16.WriteString((string(v257)))
+						v264 := ([]byte(v257))
+						v16.Write(v264)
 					} else {
 						if (v30 == 2) {
-							v18.WriteString((string(v257)))
+							v271 := ([]byte(v257))
+							v18.Write(v271)
 						}
 					}
 					continue

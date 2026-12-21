@@ -134,7 +134,7 @@ and built; what remains is j.md's not-built column.
 | ADR | not built | blocker |
 |---|---|---|
 | [0037](0037-a-programs-obligations-are-in-its-residual.md) | a host function's interval `where` by the IR's intervals | **trigger**: "no program refuses for want of it" |
-| [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered`; `xml.CharData`, lent until the decoder's next Token, read as a copy, 1–3% ([feed](../../gauntlet/results/feed-2026-12-21.md)) |
+| [0069](0069-an-observer-at-a-host-parameter.md) | a lent **object** a later call ends (a lent table or map is a window since ADR 0191) | **trigger**: `json.Decoder.Buffered` (a lent table is a window, `xml.CharData`'s bytes among them since [conngraph](../../gauntlet/results/conngraph-2026-12-21.md)) |
 | [0191](0191-what-a-call-is-lent-is-a-formula.md) | `self' == self` of a host object: a call that leaves the object it is given as it was, so that it ends no window ([unzip](../../gauntlet/results/unzip-2026-12-20.md) copies an archive's table for want of it; measured 2026-12-20, 100,000 entries copied in less than the clock shows, where their directory is read in 8.3 ms) | **trigger**: a program whose copy costs |
 | [0085](0085-a-vector-is-a-representation-of-a-table-and-a-fold-vectorizes-iff-it-is-a-homomorphism.md) | items 4–6: a GPU kernel's representation, a barrier, Go's `archsimd` | **trigger** (a program that needs one, Futhark and Dex as models); the barrier **dependency** on 0081; `archsimd` **measurement** |
 | [0108](0108-the-full-adder-is-the-triples-and-a-fold-over-a-split-domain-is-two-loops.md) | the split fold written by a program | **trigger** |

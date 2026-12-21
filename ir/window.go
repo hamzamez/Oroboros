@@ -54,7 +54,7 @@ var PlantPiForgetsItsWindow bool
 // CheckWindows refuses a window read past its end.
 func CheckWindows(tg *emit.Target, f *Func) error {
 	w := &winCtx{tg: tg, f: f, c: newRelCtx(tg, f), uses: map[V][]loc{}, flow: map[V][]V{},
-		draws: map[V][]V{}, asks: map[V][]V{}, same: map[V][]V{}, loose: map[V]bool{}, elem: map[V]bool{}, of: map[V]V{}}
+		draws: map[V][]V{}, asks: map[V][]V{}, same: map[V][]V{}, loose: map[V]bool{}, elem: map[V]bool{}, of: map[V]V{}, conn: map[V]V{}, into: map[V][]V{}, given: map[V]bool{}, elemOf: map[V]V{}}
 	w.scan(f.Body)
 	if len(w.made) == 0 {
 		return nil
@@ -85,6 +85,30 @@ type winCtx struct {
 	all    map[V][]V   // same, both ways: one object's names
 	notOwn map[V]bool  // loose or an element, closed under an object's names
 	away   map[V]bool  // loose alone, closed so
+	conn   map[V]V     // the connection graph's union-find (window-research §3): objects that meet in one call
+	into   map[V][]V   // an object to the tables built of it
+	elemOf map[V]V     // an element to the table it was read out of
+	given  map[V]bool  // a table given to a call that keeps no part of it
+}
+
+// find is v's component in the connection graph.
+func (w *winCtx) find(v V) V {
+	for {
+		p, ok := w.conn[v]
+		if !ok || p == v {
+			return v
+		}
+		if q, ok := w.conn[p]; ok { // halving, where p has a parent: a root is no key, and a missing key reads as %0
+			w.conn[v] = q
+		}
+		v = p
+	}
+}
+
+func (w *winCtx) join(a, b V) {
+	if x, y := w.find(a), w.find(b); x != y {
+		w.conn[x] = y
+	}
 }
 
 func (w *winCtx) mem(v V) bool {
@@ -197,8 +221,22 @@ func (w *winCtx) scan(r *Region) {
 				if w.object(v) {
 					w.link(w.draws, s.Args[0], v)
 					w.elem[v] = true
+					w.elemOf[v] = s.Args[0]
 				} else {
 					w.edge(s.Args[0], v)
+				}
+			}
+		case OArray:
+			// A TABLE BUILT OF OBJECTS stores them, unless it goes only where a call keeps no part of it: a variadic's list
+			// at fmt.Fprintln(w, "x:", e), its error printed and kept nowhere (decided after the scan, in owned)
+			for _, a := range s.Args {
+				for _, v := range s.Res {
+					w.edge(a, v)
+					if w.object(a) && !PlantOwnerGraphUnbuilt {
+						w.into[a] = append(w.into[a], v)
+					} else {
+						w.stored(a)
+					}
 				}
 			}
 		default:
@@ -255,19 +293,36 @@ func (w *winCtx) call(s *Stmt, at loc) {
 				w.stored(v)
 				continue
 			}
+			gave := false // given an object, its answer is joined to it (answers), and the connection graph's
 			for _, a := range s.Args {
 				w.link(w.asks, a, v)
 				w.answers(a, v)
+				gave = gave || w.object(a)
 			}
-			w.stored(v)
+			if !gave || PlantOwnerGraphUnbuilt {
+				w.stored(v)
+			}
 		}
 		return
 	}
 	w.calls = append(w.calls, at)
+	// THE CONNECTION GRAPH (window-research §3): the objects one call is given meet there, and any may be stored in another
+	var objs []V
 	for i, a := range s.Args {
 		receiver := i == 0 && len(p.Names) > 0 && p.Names[0] == "self"
 		if !receiver && !PlantWindowOwnerKept {
 			w.stored(a)
+		}
+		// an argument the call gives back whole, keeping no part, `ensure x' ↦ _`, is stored nowhere by it, and meets nothing
+		kept := !(i < len(p.Names) && p.Back[p.Names[i]]) || PlantOwnerGraphUnbuilt
+		if w.object(a) && kept {
+			if len(objs) > 0 {
+				w.join(objs[0], a)
+			}
+			objs = append(objs, a)
+		}
+		if !kept {
+			w.given[a] = true
 		}
 	}
 	for j, v := range s.Res {
@@ -291,11 +346,23 @@ func (w *winCtx) call(s *Stmt, at loc) {
 			w.link(w.asks, a, v)
 			w.answers(a, v)
 		}
+		// AN ANSWER IS HELD BY WHAT ITS CALL WAS GIVEN: a part of a given object, or new, so it is one component with them,
+		// and no other name has it unless one of them is another's (window-research §3). Taken for any name's, `stored`, a
+		// text xml.Decoder's Token answered ended at every call, and feed copied each (feed-2026-12-21). An answer of a call
+		// given no object of the function's, `os.Stdin()`, may be anyone's. PlantOwnerGraphUnbuilt takes every answer so.
+		if len(objs) > 0 && w.object(v) && !PlantOwnerGraphUnbuilt && !PlantWindowOwnerNew {
+			w.join(objs[0], v)
+			continue
+		}
 		if !PlantWindowOwnerNew {
 			w.stored(v)
 		}
 	}
 }
+
+// PlantOwnerGraphUnbuilt takes every answer of a call not claimed new for one another name may have, as before the connection
+// graph (TestAWindowsOwnersAreAComponent).
+var PlantOwnerGraphUnbuilt bool
 
 // exits calls on with each terminator of a region, its branches' arms' included.
 func (w *winCtx) exits(r *Region, on func(*Region)) {
@@ -315,6 +382,14 @@ var PlantWindowNotShared, PlantWindowBackEdge, PlantWindowOwnerKept, PlantWindow
 // owned closes what is not the function's own under an object's names, a
 // parameter and what the function answers among it.
 func (w *winCtx) owned() {
+	// an object built into a table is stored there unless every use of the table is as an argument a call keeps no part of
+	for a, ts := range w.into {
+		for _, t := range ts {
+			if !w.given[t] || w.used(t) {
+				w.stored(a)
+			}
+		}
+	}
 	w.all, w.notOwn = map[V][]V{}, map[V]bool{}
 	for a, bs := range w.same {
 		for _, b := range bs {
@@ -352,6 +427,64 @@ func (w *winCtx) owned() {
 			mark(y)
 		}
 	}
+}
+
+// fromMembers reports a table some member of the component answered, by a call given it.
+func (w *winCtx) fromMembers(t V, members map[V]bool) bool {
+	if w.givenAway(t) {
+		return false // whoever it went to may hold its elements
+	}
+	for m := range members {
+		for _, x := range w.asks[m] {
+			if x == t {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// givenAway reports a table given to a call that is not pure and may keep it, not claiming `x' ↦ _` of it.
+func (w *winCtx) givenAway(t V) bool {
+	for _, u := range w.uses[t] {
+		s := stmtAt(u)
+		if s == nil || s.Op != OCall {
+			continue
+		}
+		p, ok := w.tg.Prims.Get(s.Name)
+		if !ok {
+			return true
+		}
+		if p.Pure {
+			continue
+		}
+		for i, a := range s.Args {
+			if a == t && (i >= len(p.Names) || !p.Back[p.Names[i]]) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// used reports a table with a use other than as an argument a call keeps no part of.
+func (w *winCtx) used(t V) bool {
+	for _, u := range w.uses[t] {
+		s := stmtAt(u)
+		if s == nil || s.Op != OCall {
+			return true
+		}
+		p, ok := w.tg.Prims.Get(s.Name)
+		if !ok {
+			return true
+		}
+		for i, a := range s.Args {
+			if a == t && (i >= len(p.Names) || !p.Back[p.Names[i]]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // close is a set of values closed under an object's names.
@@ -432,10 +565,56 @@ func (w *winCtx) reach(owners, holds map[V]bool) map[V]bool {
 }
 
 // owners are the names of the objects a window's call was given, nil where one is
-// not the function's own or there is none.
+// not the function's own or there is none: the component of the connection graph they are in, an object's names among it, and
+// nil where any member of it is not the function's own.
 func (w *winCtx) owners(made *Stmt) map[V]bool {
 	if made == nil {
 		return nil
+	}
+	if !PlantOwnerGraphUnbuilt {
+		for x, ys := range w.all { // an object's names are one component
+			for _, y := range ys {
+				w.join(x, y)
+			}
+		}
+		roots := map[V]bool{}
+		for _, a := range made.Args {
+			if w.object(a) {
+				roots[w.find(a)] = true
+			}
+		}
+		if len(roots) == 0 {
+			return nil
+		}
+		out := map[V]bool{}
+		for v := V(0); int(v) < len(w.f.Types); v++ {
+			if w.object(v) && roots[w.find(v)] {
+				out[v] = true
+			}
+		}
+		// A MEMBER FROM OUTSIDE makes the component anyone's: a parameter, an answer the function yields, one stored where
+		// another name finds it (and its object's names), or an element of a table no member answered, whose other readers
+		// have it. An element of a member's own table, `Start.Attr(s)`'s, is the component's (feed-2026-12-21).
+		params := map[V]bool{}
+		for _, x := range w.f.Params {
+			params[x] = true
+		}
+		w.exits(w.f.Body, func(r *Region) {
+			if r.T == TYield {
+				for _, a := range r.Args {
+					params[a] = true
+				}
+			}
+		})
+		for v := range out {
+			if w.away[v] || params[v] {
+				return nil
+			}
+			if w.elem[v] && !w.fromMembers(w.elemOf[v], out) {
+				return nil
+			}
+		}
+		return out
 	}
 	out := map[V]bool{}
 	for _, a := range made.Args {

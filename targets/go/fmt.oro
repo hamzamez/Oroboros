@@ -75,9 +75,9 @@ module go/fmt {
     }
 
     // ---------------------------------------------------------- to standard output
-    pub fn Print(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Print(${a}...)" import "fmt" }
-    pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Println(${a}...)" import "fmt" }
-    pub fn Printf(format ∈ bytestring, a ∈ Array(go.Value)) (Any) variadic ensure a' == a {
+    pub fn Print(a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Print(${a}...)" import "fmt" }
+    pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Println(${a}...)" import "fmt" }
+    pub fn Printf(format ∈ bytestring, a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ {
         host stmt "fmt.Printf(${format}, ${a}...)" import "fmt"
     }
 
@@ -109,15 +109,15 @@ module go/fmt {
     // ------------------------------------------------------------- to a Writer
     // The pair is handed back: n, the bytes written, and the write's error.
     pub fn Fprint(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ {
         host expr "fmt.Fprint(${w}, ${a}...)" import "fmt"
     }
     pub fn Fprintln(w ∈ `go/io`.Writer,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ {
         host expr "fmt.Fprintln(${w}, ${a}...)" import "fmt"
     }
     pub fn Fprintf(w ∈ `go/io`.Writer, format ∈ bytestring,
-        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a {
+        a ∈ Array(go.Value)) (0..2^63-1 × result.Result((), error)) variadic ensure a' == a && a' ↦ _ {
         host expr "fmt.Fprintf(${w}, ${format}, ${a}...)" import "fmt"
     }
 
@@ -159,7 +159,7 @@ module go/fmt {
 
     // ------------------------------------------------------------------ errors
     // Not pure: each call is a new error, and == on errors is identity.
-    pub fn Errorf(format ∈ bytestring, a ∈ Array(go.Value)) (error) variadic ensure a' == a {
+    pub fn Errorf(format ∈ bytestring, a ∈ Array(go.Value)) (error) variadic ensure a' == a && a' ↦ _ {
         host expr "fmt.Errorf(${format}, ${a}...)" import "fmt"
     }
 }

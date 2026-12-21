@@ -166,7 +166,9 @@ is *is the object immutable*, and not *is the result new*.
 
 ## 10. As built (2026-11-29)
 
-§3's graph is not built. What it was for is *which calls reach the owner*, and an owner the function has alone is reached
-by name only ([window](../gauntlet/results/window-2026-11-29.md)). Faults F5 and F6 are one, *handed to a parameter that is
+§3's graph was not built then: an owner the function has alone was reached by name only ([window](../gauntlet/results/window-2026-11-29.md)).
+**Built 2026-12-21** ([conngraph](../gauntlet/results/conngraph-2026-12-21.md)): the objects a call is given and its answers are one
+component, an argument given back whole (`x' ↦ _`) and an answer claimed new excepted, and a window ends at a call touching its owners'
+component, or at every call where a member came from outside. Faults F5 and F6 are one, *handed to a parameter that is
 no receiver*. Step 4 and 5 were one check. A printer keeps the IR's order of a window's reads (`ir/plan`, 2026-12-20). The read claim is `x' == x`, and `x' ↦ _` is the second one a call given a window
 needs, that it keeps no part of it, which §1's table did not have.

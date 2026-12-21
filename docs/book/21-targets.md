@@ -107,7 +107,7 @@ text `fmt.Println(…)` is written once, in the file that declares Go's `fmt`:
 
 <!-- part targets/go/fmt.oro -->
 ```oro
-    pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a { host stmt "fmt.Println(${a}...)" import "fmt" }
+    pub fn Println(a ∈ Array(go.Value)) (Any) variadic ensure a' == a && a' ↦ _ { host stmt "fmt.Println(${a}...)" import "fmt" }
 ```
 
 `import "fmt"` is what the emitted file must import for that text to mean anything. A program that never prints never

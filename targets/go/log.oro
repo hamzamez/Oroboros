@@ -39,14 +39,14 @@ module go/log {
     pub fn SetOutput(w ∈ `go/io`.Writer) (`go/io`.Writer) { host stmt "log.SetOutput(${w})" import "log" }
     pub fn Output(calldepth ∈ Word, s ∈ bytestring) (result.Result((), error)) { host expr "log.Output(${calldepth}, ${s})" import "log" }
     // fmt's renderings of their arguments, as one line of the default Logger's (a variadic over `any`, spec/variadic.md)
-    pub fn Print(v ∈ Array(go.Value)) (Any) variadic ensure v' == v { host stmt "log.Print(${v}...)" import "log" }
-    pub fn Println(v ∈ Array(go.Value)) (Any) variadic ensure v' == v { host stmt "log.Println(${v}...)" import "log" }
-    pub fn Printf(format ∈ bytestring, v ∈ Array(go.Value)) (Any) variadic ensure v' == v { host stmt "log.Printf(${format}, ${v}...)" import "log" }
+    pub fn Print(v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "log.Print(${v}...)" import "log" }
+    pub fn Println(v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "log.Println(${v}...)" import "log" }
+    pub fn Printf(format ∈ bytestring, v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "log.Printf(${format}, ${v}...)" import "log" }
 
     module Logger {
-        pub fn Print(self ∈ Logger, v ∈ Array(go.Value)) (Any) variadic ensure v' == v { host stmt "${self}.Print(${v}...)" import "log" }
-        pub fn Println(self ∈ Logger, v ∈ Array(go.Value)) (Any) variadic ensure v' == v { host stmt "${self}.Println(${v}...)" import "log" }
-        pub fn Printf(self ∈ Logger, format ∈ bytestring, v ∈ Array(go.Value)) (Any) variadic ensure v' == v {
+        pub fn Print(self ∈ Logger, v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "${self}.Print(${v}...)" import "log" }
+        pub fn Println(self ∈ Logger, v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "${self}.Println(${v}...)" import "log" }
+        pub fn Printf(self ∈ Logger, format ∈ bytestring, v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ {
             host stmt "${self}.Printf(${format}, ${v}...)" import "log"
         }
         use result

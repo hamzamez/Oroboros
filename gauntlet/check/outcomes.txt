@@ -1792,16 +1792,16 @@
 == examples/u128/factorials.oro windows refused
    oro: examples/u128/factorials.oro: in main, line 17: `go/fmt`.Println is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go/fmt` matched no file on the search path and this target provides no module go/fmt either, so every name from it is unbound. Check the path.
-== examples/xml/feed.oro go emitted 7e6fd3430131c825c02ef8eaedf66745e2ab6c12e1a8388e6c3aaf05114ed59f
+== examples/xml/feed.oro go emitted 4ee28a665d845b968093db53eaaca9d40f4e531876a1ebca27b0977884a2f449
    note: main: 16 of 16 integer operations bounded; 2 of 2 loop(s) proven terminating
 == examples/xml/feed.oro browser refused
-   oro: examples/xml/feed.oro: in attribute, line 41: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/xml/feed.oro: in attribute, line 42: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/xml/feed.oro java refused
-   oro: examples/xml/feed.oro: in attribute, line 41: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/xml/feed.oro: in attribute, line 42: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == examples/xml/feed.oro windows refused
-   oro: examples/xml/feed.oro: in attribute, line 41: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
+   oro: examples/xml/feed.oro: in attribute, line 42: go.`==` is not bound — it is not a parameter, not a definition, and not a primitive on this target
      `use go` matched no file on the search path and this target provides no module go either, so every name from it is unbound. Check the path.
 == gauntlet/differential/cases/alloc-copies.oro go emitted 7e48a66c0e7b2d0347a029e0f6e4f984d52bd1a7118f954c2cad1f448a016dd9
 == gauntlet/differential/cases/alloc-copies.oro browser emitted 7183ddc06254eae11ef20c29b26be775d32c7c816a7e5fa4b0bfad29be6744b0

@@ -12168,3 +12168,16 @@ The compile-time baseline RE-RECORDED (-retime), the minimum of two sweeps — c
 - new source — `examples/net/urls.oro go`
 - new source — `examples/net/urls.oro java`
 - new source — `examples/net/urls.oro windows`
+
+## 2026-12-21 — on d54197d1, with uncommitted changes
+
+**Reason:** feed reads each text by its window into its field's buffer, Write([]byte(c)) where it wrote WriteString(string(c)), the connection graph's (conngraph); the other targets' notes alone
+
+1256 runs: 875 emitted, 381 refused; 6932 of 6934 integer operations bounded, 1576 of 1608 loops proven. compiler pass, differential pass, tooling pass.
+
+4 change(s):
+
+- compiler output changed — `examples/xml/feed.oro browser`
+- emitted text changed — `examples/xml/feed.oro go`
+- compiler output changed — `examples/xml/feed.oro java`
+- compiler output changed — `examples/xml/feed.oro windows`

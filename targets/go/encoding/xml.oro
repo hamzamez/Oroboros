@@ -10,8 +10,9 @@
 // - A TOKEN is Go's `any` (a StartElement, an EndElement, a CharData, a Comment, a ProcInst or a Directive), taken
 //   apart by `go.as`, the retraction of each kind's inclusion into Go's `any`.
 // - A CHARDATA is the text between tags, its entities replaced, "valid only until the next call to Token": it is LENT
-//   by the decoder until its next step, so it is read here only as a copy, `Text`, the bytes as a string, which keeps
-//   nothing of the decoder's buffer. A text may come in several CharData, one for each CDATA section.
+//   by the decoder until its next step: `Bytes` is a window into its buffer (ADR 0191), which the program reads before the
+//   decoder's next Token or copies, and `Text` a copy, the bytes as a string. A text may come in several CharData, one for each
+//   CDATA section.
 // - A StartElement's attributes are a table of pairs (Name, Value), the values' entities replaced.
 //
 // WHAT IS NOT DECLARED: Unmarshal, Marshal and their Decode and Encode, which read a Go type by reflection (as
@@ -29,7 +30,8 @@ module go/encoding/xml {
     pub set Name = host "xml.Name"
     pub set Attr = host "xml.Attr"
 
-    pub fn NewDecoder(r ∈ `go/io`.Reader) (Decoder) { host expr "xml.NewDecoder(${r})" import "encoding/xml" }
+    // "NewDecoder creates a new XML parser reading from r": a new object, which no other name has
+    pub fn NewDecoder(r ∈ `go/io`.Reader) (d ∈ Decoder) ensure d ↦ _ { host expr "xml.NewDecoder(${r})" import "encoding/xml" }
 
     module Decoder {
         use result
@@ -49,6 +51,8 @@ module go/encoding/xml {
     module CharData {
         // the text as a string: a copy, which the decoder's next step leaves as it was
         pub fn Text(self ∈ CharData) (bytestring) pure { host expr "string(${self})" import "encoding/xml" }
+        // the bytes themselves, the decoder's until its next Token: a window (ADR 0191), read before that call or copied
+        pub fn Bytes(self ∈ CharData) (Array(0..255)) { host expr "[]byte(${self})" import "encoding/xml" }
     }
     module Name {
         pub fn Space(self ∈ Name) (bytestring) pure { host expr "${self}.Space" import "encoding/xml" }

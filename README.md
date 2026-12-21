@@ -219,6 +219,9 @@ with Go by hand ([logurls](gauntlet/results/logurls-2026-12-21.md)).
 Random programs of Go's calls, put together regardless of type, found three that reached the compiler's own last check unrefused, all
 one kind, now refused where the program gives the value; the search is kept as a test ([reach](gauntlet/results/reach-2026-12-21.md)).
 
+Bytes a Go object lends until its next call, `xml.CharData`'s, are read where they lie and refused after that call, the memory model's
+windows; the compiler now knows which calls can reach the object they belong to ([conngraph](gauntlet/results/conngraph-2026-12-21.md)).
+
 1. The survey of Go's packages read again, where it says a package has no file.
 2. Go's `log.Fatal` and `log.Panic`, which never return.
 3. Two more programs on Go's packages: a message's headers by `net/mail`, and a codec by `encoding/base32`.

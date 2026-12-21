@@ -9,7 +9,8 @@
 //
 // A FIELD is a child of the item: `title`, and `link`, whose text is the link in RSS, and whose `href` is in Atom where its
 // `rel` is none or `alternate` (RFC 4287 §4.2.7.2), the first such. A text may come in several pieces, one for each CDATA
-// section; what is written is each field's text with the spaces at its ends removed.
+// section; what is written is each field's text with the spaces at its ends removed. A text's bytes are the decoder's until its next
+// Token, a window (ADR 0191), each written into its field's buffer before that call, and so copied once, where Go by hand copies them.
 use go
 use go/os as gos
 use go/os/File
@@ -86,9 +87,9 @@ fn items(d, out, title, link) {
                     'none -> case go.as(xml.Token, xml.CharData)(t) {
                         'some(c) -> {
                             if field == 1 {
-                                ignore(Buffer.WriteString(title, Text.Text(c)))
+                                ignore(Buffer.Write(title, Text.Bytes(c)))
                             } else if field == 2 {
-                                ignore(Buffer.WriteString(link, Text.Text(c)))
+                                ignore(Buffer.Write(link, Text.Bytes(c)))
                             } else {
                                 ignore(c)
                             }

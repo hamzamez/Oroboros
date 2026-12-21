@@ -290,3 +290,67 @@ fn f(s ∈ String) (Int) {
 		}
 	}
 }
+
+// A WINDOW'S OWNERS ARE A COMPONENT (window-research §3, the connection graph): a text's bytes, an xml.CharData's, are the decoder's
+// until its next Token, reached through the token the decoder answered. Written into a fresh buffer before that call they are read
+// in time, and the program is accepted; read after it, refused; and where the decoder is one no call claims new, read from what
+// any name may hold, refused at any call. With every answer taken for anyone's, as before the graph, the first is refused too.
+func TestAWindowsOwnersAreAComponent(t *testing.T) {
+	const head = `use go
+use go/os as gos
+use go/encoding/xml
+use go/encoding/xml/Decoder as Tokens
+use go/encoding/xml/CharData as Text
+use go/bytes
+use go/bytes/Buffer
+use go/fmt
+use io
+use result
+`
+	inTime := head + `export fn main() {
+    d = xml.NewDecoder(gos.Stdin())
+    b = bytes.NewBufferString("")
+    loop k = 0 {
+        k >= 1000000 -> ()
+        else -> case Tokens.Token(d) {
+            result.'err(e) -> ignore(e)
+            result.'ok(t) -> case go.as(xml.Token, xml.CharData)(t) {
+                'some(c) -> { (n, w) = Buffer.Write(b, Text.Bytes(c)); ignore(n); ignore(w); again(k + 1) }
+                'none -> again(k + 1)
+            }
+        }
+    }
+    ignore(fmt.Println(Buffer.String(b)))
+}
+`
+	late := head + `export fn main() {
+    d = xml.NewDecoder(gos.Stdin())
+    case Tokens.Token(d) {
+        result.'err(e) -> ignore(e)
+        result.'ok(t) -> case go.as(xml.Token, xml.CharData)(t) {
+            'none -> ignore(t)
+            'some(c) -> {
+                first = Text.Bytes(c)
+                ignore(Tokens.Token(d))
+                if len(first) > 0 { ignore(io.print_int(first[0])) } else { () }
+            }
+        }
+    }
+}
+`
+	if _, err := buildOnly(t, inTime, "go"); err != nil {
+		t.Errorf("a text's bytes written into a fresh buffer before the next Token: %v", err)
+	}
+	if _, err := buildOnly(t, late, "go"); err == nil || !strings.Contains(err.Error(), "read after `go/encoding/xml/Decoder`.Token") {
+		t.Errorf("a text's bytes read after the next Token: %v; want it refused", err)
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantOwnerGraphUnbuilt = true
+	_, err := buildOnly(t, inTime, "go")
+	ir.PlantOwnerGraphUnbuilt = false
+	if err == nil || !strings.Contains(err.Error(), "is given to `go/bytes/Buffer`.Write") {
+		t.Errorf("with every answer anyone's, the bytes written in time: %v; want them refused, as before the graph", err)
+	}
+}

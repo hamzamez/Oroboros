@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/Oroboros/core"
 
-// 629 planted faults, registered so that a memo can key on the active ones.
+// 630 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -366,6 +366,7 @@ func init() {
 		"PlantOverIgnored":                  &PlantOverIgnored,
 		"PlantOverflowEndsTheProof":         &PlantOverflowEndsTheProof,
 		"PlantOverwrittenKept":              &PlantOverwrittenKept,
+		"PlantOwnerGraphUnbuilt":            &PlantOwnerGraphUnbuilt,
 		"PlantOwnersOwn":                    &PlantOwnersOwn,
 		"PlantPairCompareLowOnly":           &PlantPairCompareLowOnly,
 		"PlantPairDecimalOfTheWord":         &PlantPairDecimalOfTheWord,

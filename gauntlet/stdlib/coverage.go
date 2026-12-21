@@ -58,7 +58,7 @@ var causeText = map[string]string{
 	"M": "a callback whose writes are its point, called in an order go doc does not state: its λ may write nothing of the caller's",
 	"N": "a callback under a type parameter (a hash's constructor, func() H)",
 	"O": "a λ reading a table the host permutes during the call (sort.Slice's less over its interface{} slice)",
-	"P": "a variadic statement that does not return, its result ∅ (ADR 0090): log's Fatal and Panic, not tried",
+	"P": "a variadic statement that does not return, its result ∅ (ADR 0090): log's Fatal and Panic, declared (logfatal-2026-12-21)",
 	"Q": "the program's cell kept by the host until a later call (flag's *Var, written at Parse; pointers-research §2.4, not built)",
 }
 

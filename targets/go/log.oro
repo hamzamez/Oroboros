@@ -12,10 +12,11 @@
 // LstdFlags. Nothing is pure: a Logger has state, and its header reads the
 // clock.
 //
-// WHAT IS NOT DECLARED: Fatal, Fatalf and Fatalln (Print then os.Exit(1)) and
-// Panic, Panicf and Panicln (Print then panic): a variadic statement that does
-// not return, its result ∅ (ADR 0090), not tried here; Output's calldepth reads
-// the caller's frame, declared, and its file and line are the emitted Go's.
+// FATAL AND PANIC NEVER RETURN: Fatal, Fatalf and Fatalln are Print then os.Exit(1), Panic, Panicf and Panicln Print then
+// panic(s), so each is a function into ∅ (ADR 0090), the initial object: k ∘ h = h for every k, and what follows the call on
+// its path is no path. The panic's value is the line, a crash of the process where nothing recovers it, which the language
+// does not (concurrency-research: a crash an effect, its handler a supervisor, not built). Output's calldepth reads the
+// caller's frame, declared, and its file and line are the emitted Go's.
 module go/log {
     use result
     pub set Logger = host "*log.Logger"
@@ -42,6 +43,12 @@ module go/log {
     pub fn Print(v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "log.Print(${v}...)" import "log" }
     pub fn Println(v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "log.Println(${v}...)" import "log" }
     pub fn Printf(format ∈ bytestring, v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "log.Printf(${format}, ${v}...)" import "log" }
+    pub fn Fatal(v ∈ Array(go.Value)) (∅) variadic { host stmt "log.Fatal(${v}...)" import "log" }
+    pub fn Fatalln(v ∈ Array(go.Value)) (∅) variadic { host stmt "log.Fatalln(${v}...)" import "log" }
+    pub fn Fatalf(format ∈ bytestring, v ∈ Array(go.Value)) (∅) variadic { host stmt "log.Fatalf(${format}, ${v}...)" import "log" }
+    pub fn Panic(v ∈ Array(go.Value)) (∅) variadic { host stmt "log.Panic(${v}...)" import "log" }
+    pub fn Panicln(v ∈ Array(go.Value)) (∅) variadic { host stmt "log.Panicln(${v}...)" import "log" }
+    pub fn Panicf(format ∈ bytestring, v ∈ Array(go.Value)) (∅) variadic { host stmt "log.Panicf(${format}, ${v}...)" import "log" }
 
     module Logger {
         pub fn Print(self ∈ Logger, v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ { host stmt "${self}.Print(${v}...)" import "log" }
@@ -49,6 +56,12 @@ module go/log {
         pub fn Printf(self ∈ Logger, format ∈ bytestring, v ∈ Array(go.Value)) (Any) variadic ensure v' == v && v' ↦ _ {
             host stmt "${self}.Printf(${format}, ${v}...)" import "log"
         }
+        pub fn Fatal(self ∈ Logger, v ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatal(${v}...)" import "log" }
+        pub fn Fatalln(self ∈ Logger, v ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatalln(${v}...)" import "log" }
+        pub fn Fatalf(self ∈ Logger, format ∈ bytestring, v ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Fatalf(${format}, ${v}...)" import "log" }
+        pub fn Panic(self ∈ Logger, v ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Panic(${v}...)" import "log" }
+        pub fn Panicln(self ∈ Logger, v ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Panicln(${v}...)" import "log" }
+        pub fn Panicf(self ∈ Logger, format ∈ bytestring, v ∈ Array(go.Value)) (∅) variadic { host stmt "${self}.Panicf(${format}, ${v}...)" import "log" }
         use result
         pub fn Flags(self ∈ Logger) (Word) { host expr "${self}.Flags()" import "log" }
         pub fn SetFlags(self ∈ Logger, flag ∈ Word) (Logger) { host stmt "${self}.SetFlags(${flag})" import "log" }

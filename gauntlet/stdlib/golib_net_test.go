@@ -187,6 +187,14 @@ func init() {
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/trace.oro",
 		modules: strings.Fields("go/runtime/trace go/runtime/trace/Region go/runtime/trace/Task go/runtime/trace/FlightRecorder"), partial: true, exempt: n})
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "runtime/coverage.oro", modules: []string{"go/runtime/coverage"}})
+
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "net/rpc.oro",
+		modules: strings.Fields("go/net/rpc go/net/rpc/Client go/net/rpc/Server go/net/rpc/ServerError"), partial: true,
+		exempt: map[string]string{"go/net/rpc.Register": overAny, "go/net/rpc.RegisterName": overAny,
+			"go/net/rpc/Server.Register": overAny, "go/net/rpc/Server.RegisterName": overAny,
+			"go/net/rpc.HandleHTTP": noValue, "go/net/rpc.ErrShutdown": "a package variable",
+			"go/net/rpc/Client.Call": "its reply is a pointer in an `any`, a cell of the program's here"}})
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "net/rpc/jsonrpc.oro", modules: []string{"go/net/rpc/jsonrpc"}})
 }
 
 // axiomsProgram is a Go package that assigns a value of each set to each set an axiom says it lies in, `var _ io.Reader = *new(*net.TCPConn)`:
@@ -265,7 +273,8 @@ func TestEveryAxiomOfTheHandLayerIsGos(t *testing.T) {
 }
 
 // netTemplates is the modules golib-net-2026-12-22 declared, by the package each is under.
-var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic", "go/database/sql", "go/database/sql/driver", "go/runtime/debug", "go/runtime", "go/runtime/metrics", "go/runtime/pprof", "go/runtime/trace", "go/runtime/coverage"}
+var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic", "go/database/sql", "go/database/sql/driver", "go/runtime/debug", "go/runtime", "go/runtime/metrics", "go/runtime/pprof", "go/runtime/trace", "go/runtime/coverage", "go/net/rpc",
+	"go/net/rpc/jsonrpc"}
 
 // templateCheck is a Go function that is one declaration: its parameters the declaration's sets as Go spells them, its body the template,
 // each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling

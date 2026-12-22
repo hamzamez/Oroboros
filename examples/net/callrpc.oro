@@ -1,0 +1,58 @@
+// callrpc ADDRESS SERVICE.METHOD [JSON]: one call of a JSON-RPC 1.0 server, its argument JSON (null where none is given) and its answer JSON on a line.
+//
+// WHAT IT IS. The server's method is a function f of JSON's values, and the program is decode · f · encode: the argument's text is read to a value,
+// go/net/rpc/jsonrpc asks f of it over the connection, and the answer's value is written. What a method takes is a record of the server's
+// language, and JSON's object with its fields' names is read as one, so no type of the server's is needed here.
+//
+// WHAT CAN FAIL is told apart, and each is the exit's status 1: the argument is no JSON; no server is there; the method answered with an error, its text
+// said as the server's; the connection ended. A wrong use is 2. A number is JSON's as Go reads it, a float64, so an integer past 2^53 is rounded.
+use go
+use go/context
+use go/context/Context
+use go/encoding/json
+use go/fmt
+use go/net/rpc
+use go/net/rpc/Client
+use go/net/rpc/ServerError
+use go/net/rpc/jsonrpc
+use go/os as gos
+use result
+
+fn fail(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "callrpc:", what, e)); 1 }
+
+// JSON's null, which Go holds as an interface of nothing: what a context says of a key it has not
+fn null() { Context.Value(context.Background(), 0) }
+
+fn call(address, method, text) {
+    var x := null()
+    case json.Unmarshal(go.bytes_of_string(text), x) {
+        result.'err(e) -> fail("the argument:", e)
+        result.'ok(u) -> case jsonrpc.Dial("tcp", address) {
+            result.'err(e) -> fail("no server:", e)
+            result.'ok(c) -> {
+                var y := null()
+                r = Client.Call(c, method, x, y)
+                ignore(Client.Close(c))
+                case r {
+                    result.'err(e) -> case go.as(error, rpc.ServerError)(e) {
+                        'some(s) -> fail("the server answered:", ServerError.Error(s))
+                        'none -> fail("the call:", e)
+                    }
+                    result.'ok(u) -> case json.Marshal(y) {
+                        result.'err(e) -> fail("the answer:", e)
+                        result.'ok(b) -> { fmt.Println(go.string_of_bytes(b)); 0 }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    n = len(av)
+    gos.Exit(if n < 3 || n > 4 {
+        ignore(fmt.Fprintln(gos.Stderr(), "use: callrpc ADDRESS SERVICE.METHOD [JSON]"))
+        2
+    } else { call(av[1], av[2], if n > 3 { av[3] } else { "null" }) })
+}

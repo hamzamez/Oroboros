@@ -3076,6 +3076,9 @@ func goToHand(t string) string {
 	if strings.Contains(t, ".") && !strings.ContainsAny(t, "[]*(") {
 		return t // a named host type, as the realization spells it
 	}
+	if p, ok := foreignPointer(t); ok { // hostforms_test.go
+		return p
+	}
 	if e, ok := strings.CutPrefix(t, "[]"); ok {
 		if r := goToHand(e); !strings.HasPrefix(r, "unreadable ") {
 			return "array " + r // a slice of a readable element

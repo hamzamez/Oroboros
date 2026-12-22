@@ -135,3 +135,42 @@ func TestAMethodsSequenceIsItsApplication(t *testing.T) {
 		}
 	}
 }
+
+// A POINTER TO ANOTHER PACKAGE'S TYPE, `*jsontext.Encoder` in v2.MarshalEncode, is that type's name as the manifest writes it, as the type itself is (goToHand). It was "unreadable", so no hand
+// declaration of a function that takes one agreed.
+//
+// PlantForeignPointerAny reads every such pointer as one.
+var PlantForeignPointerAny bool
+
+var reForeignPointer = regexp.MustCompile(`^\*\w+\.\w+$`)
+
+func foreignPointer(t string) (string, bool) {
+	if !reForeignPointer.MatchString(t) {
+		return "", false
+	}
+	if PlantForeignPointerAny {
+		return "*bytes.Buffer", true
+	}
+	return t, true
+}
+
+func TestAPointerToAnotherPackagesTypeIsRead(t *testing.T) {
+	manifestSigs()
+	same := func(s string) string { return s }
+	taken := func(ptr string) bool {
+		host := emit.Prim{Form: "p.F(", Args: []string{goToHandIn("p", "*jsontext.Encoder"), "any", "array jsonopts.Options"}, Result: "error"}
+		hand := emit.Prim{Form: "p.F(%s, %s, %s...)", Args: []string{ptr, "any", "array jsontext.Options"}, Result: "error"}
+		return agreeOne(goHand.Word, "F", hand, host, same, same, nil) == nil
+	}
+	if !taken("*jsontext.Encoder") {
+		t.Error("*jsontext.Encoder is refused for itself")
+	}
+	if taken("*jsontext.Decoder") || taken("jsontext.Encoder") || taken("*bytes.Buffer") {
+		t.Error("a third type is taken for *jsontext.Encoder")
+	}
+	PlantForeignPointerAny = true
+	defer func() { PlantForeignPointerAny = false }()
+	if !taken("*bytes.Buffer") {
+		t.Error("with every pointer read as one, a third type is still refused: the test cannot see the fault")
+	}
+}

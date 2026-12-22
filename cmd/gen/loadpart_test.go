@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
@@ -20,11 +21,13 @@ func TestAProgramIsRefusedByTheWholeTarget(t *testing.T) {
 	if err != nil || !strings.Contains(code, "tst.Take") {
 		t.Fatalf("a program that the whole target accepts: %v\n%s", err, code)
 	}
-	emit.PlantPartRefusalStands = true
-	_, err = surfaceGen(t, "go", files)
-	emit.PlantPartRefusalStands = false
-	if err == nil {
-		t.Error("with a part's refusal taken for the program's it is accepted still, so this test cannot fail")
+	if planted.Due(t) {
+		emit.PlantPartRefusalStands = true
+		_, err = surfaceGen(t, "go", files)
+		emit.PlantPartRefusalStands = false
+		if err == nil {
+			t.Error("with a part's refusal taken for the program's it is accepted still, so this test cannot fail")
+		}
 	}
 	files["p.oro"] = "use go/tst/nowhere\nexport fn main(n ∈ 0..9) (Int) { nowhere.f(n) }\n"
 	_, part := surfaceGen(t, "go", files)

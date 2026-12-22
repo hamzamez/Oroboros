@@ -74,11 +74,11 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 	if out, err := genGo(t, closed); err != nil || unused(out) {
 		t.Errorf("math/bits imported and not used: %v\n%s", err, out)
 	}
-	golang.PlantBitsAlways, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = true, true, true, true // with no double word chosen there is nothing to import for
+	golang.PlantImportUnnamed, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = true, true, true, true // with no double word chosen there is nothing to import for
 	out, err := genGo(t, closed)
-	golang.PlantBitsAlways, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = false, false, false, false
+	golang.PlantImportUnnamed, ir.PlantFitUnasked, ir.PlantRingUnread, ir.PlantNameIsAValue = false, false, false, false
 	if err != nil || !unused(out) {
-		t.Errorf("with the import taken for every operation, want it unused: %v\n%s", err, out)
+		t.Errorf("with an import the text does not name kept, want it unused: %v\n%s", err, out)
 	}
 	// and a conversion's chain starts at a variable it passes, or the variable is read by nothing (cmd/build's TestAConversionChainStartsAtItsVariable runs it)
 	const chain = "use io\nexport fn f(n ∈ Int, q ∈ 0..2, k ∈ 0..1) () { m = loop i = 0, x = if k == 0 { 2^63 } else { -1 } { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) }; " +

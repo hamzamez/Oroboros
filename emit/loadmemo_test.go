@@ -2,6 +2,7 @@ package emit
 
 import (
 	"fmt"
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"path/filepath"
 	"sort"
@@ -134,6 +135,9 @@ func TestAProgramsFolderIsReadWhereItSpeaks(t *testing.T) {
 	load("other")
 	if n := bases(); n != 1 {
 		t.Errorf("two folders that say nothing made %d loads, not one", n)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	for _, c := range []struct {
 		folder string

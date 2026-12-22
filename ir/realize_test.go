@@ -170,7 +170,7 @@ func hostMeaning(name string, args []cval) ([]cval, bool) {
 		// nonzero BOOL
 		args[4].arr[0] = new(big.Int).Sub(args[3].i, args[2].i)
 		return []cval{{i: big.NewInt(1)}}, true
-	case "windows/processenv.GetStdHandle", "llvm/str.utf8":
+	case "windows/processenv.GetStdHandle", "llvm/os.std", "llvm/str.utf8":
 		return []cval{{}}, true
 	}
 	return nil, false

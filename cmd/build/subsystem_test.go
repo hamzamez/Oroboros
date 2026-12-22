@@ -2,6 +2,7 @@ package build
 
 import (
 	"encoding/binary"
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"path/filepath"
 	"testing"
@@ -48,6 +49,9 @@ func TestAWindowsProgramOpensNoConsole(t *testing.T) {
 				t.Errorf("%s, a program that %s: subsystem %d, want %d", target, c.name, got, c.want)
 			}
 		}
+	}
+	if !planted.Due(t) {
+		return
 	}
 	llvm.PlantConsoleAlways = true
 	defer func() { llvm.PlantConsoleAlways = false }()

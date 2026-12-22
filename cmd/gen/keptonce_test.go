@@ -1,6 +1,7 @@
 package gen
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
@@ -58,6 +59,9 @@ func TestAKeptPlaceIsMains(t *testing.T) {
 	}
 	if _, err := surfaceGen(t, "go", map[string]string{"p.oro": head + "export fn main" + body}); err != nil {
 		t.Errorf("main's: %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	eval.PlantKeptOfAnyExport = true
 	defer func() { eval.PlantKeptOfAnyExport = false }()

@@ -1,6 +1,7 @@
 package build
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -52,11 +53,6 @@ fn parse(f, a) { ignore(FlagSet.Parse(f, a)) }
 			t.Errorf("%s: %s, %v; want %s", c.name, out, err, c.want)
 		}
 	}
-	golang.PlantKeptCapturesVariable = true
-	if out, err := runWith(t, "", captured); err == nil && out == "5" {
-		t.Errorf("PlantKeptCapturesVariable: %s, so this test cannot fail", out)
-	}
-	golang.PlantKeptCapturesVariable = false
 	compile := func(src string) error {
 		p := filepath.Join(t.TempDir(), "p.oro")
 		if err := os.WriteFile(p, []byte(src), 0o644); err != nil {
@@ -75,6 +71,14 @@ fn parse(f, a) { ignore(FlagSet.Parse(f, a)) }
 	if err := compile(looped); err == nil || !strings.Contains(err.Error(), "of a scope that runs more than once") {
 		t.Errorf("a loop's place: %v", err)
 	}
+	if !planted.Due(t) {
+		return
+	}
+	golang.PlantKeptCapturesVariable = true
+	if out, err := runWith(t, "", captured); err == nil && out == "5" {
+		t.Errorf("PlantKeptCapturesVariable: %s, so this test cannot fail", out)
+	}
+	golang.PlantKeptCapturesVariable = false
 }
 
 // examples/os/older.oro PRINTS WHAT HAS NOT CHANGED FOR A SPAN: a folder of files whose times are set, each span a sum of its units, and a wrong one refused in the flag package's words.

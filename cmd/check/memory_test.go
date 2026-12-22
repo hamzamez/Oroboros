@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"github.com/hamzamez/oroboros/planted"
 	"os"
 	"os/exec"
 	"runtime"
@@ -135,6 +136,9 @@ func TestTheCheckEndsPastItsMemory(t *testing.T) {
 	}
 	if code, over, _, _ := try("three", room, 50*time.Millisecond); code != 3 || over != "" {
 		t.Errorf("a check that ends with 3: %d, %q", code, over)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	PlantNoGuard = true
 	defer func() { PlantNoGuard = false }()

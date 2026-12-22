@@ -1,6 +1,7 @@
 package build
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"strings"
 	"testing"
 
@@ -79,6 +80,9 @@ export fn main() {
 	}
 	if _, err := runWith(t, "", closed); err == nil || !strings.Contains(err.Error(), "takes `go/io`.Closer, which does not hold `go/strings`.Reader") {
 		t.Errorf("closed: %v", err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	ir.PlantHostJoinFirst = true
 	defer func() { ir.PlantHostJoinFirst, ir.PlantHostEntryUnchecked = false, false }()

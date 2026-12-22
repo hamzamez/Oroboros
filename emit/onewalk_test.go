@@ -10,6 +10,7 @@ import (
 // A LOAD WALKS THE LIBRARY ONCE for each list of roots, whatever the target glues: the fragments of every name of the chain are of one walk.
 // windows reads its own name's and each glued name's, and each was a walk of its own, 17 ms of a small compile apiece (timing-2026-12-12).
 func TestALoadWalksTheLibraryOnce(t *testing.T) {
+	ForgetLoads() // what another test loaded is walked no more
 	was := LibraryWalks.Load()
 	tg, err := LoadTargetLayers("windows", []string{"../targets"}, []string{"../lib"})
 	if err != nil {

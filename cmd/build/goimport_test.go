@@ -1,6 +1,7 @@
 package build
 
 import (
+	"github.com/hamzamez/oroboros/planted"
 	"testing"
 
 	"github.com/hamzamez/oroboros/ir/golang"
@@ -21,6 +22,9 @@ export fn main() {
 `
 	if out, err := runWith(t, "", src); err != nil || out != "7" {
 		t.Errorf("%q, %v; want 7", out, err)
+	}
+	if !planted.Due(t) {
+		return
 	}
 	golang.PlantImportUnnamed = true
 	defer func() { golang.PlantImportUnnamed = false }()

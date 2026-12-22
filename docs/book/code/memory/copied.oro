@@ -1,0 +1,11 @@
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    kept = shelf.copy(a)
+    shelf.refill(a, "SECOND")                    // a is changed, and kept is a copy
+    fmt.Println(go.string_of_bytes(kept))
+    fmt.Println(go.string_of_bytes(shelf.look(a)))
+}

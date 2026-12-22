@@ -28,7 +28,7 @@ implementations, what happens when a declaration lies, and where the "word" of c
 and the `[]byte` of chapter 14 were actually decided.
 
 The examples are in [code/hosts/](code/hosts/). `go run docs/book/check.go
-docs/book/23-targets.md` re-runs every block. Checked 2026-12-20.
+docs/book/23-targets.md` re-runs every block. Checked 2026-12-22.
 
 ---
 
@@ -734,7 +734,14 @@ oro: main: an `assert` does not follow at its point: before == after
 
 So a fact learned by asking an object is good until the object is next touched, and no longer.
 `if S.has(s, 7) { … }` knows the set has a 7 on its first line, and has stopped knowing it after
-the first call in the block that is not pure, whichever object that call was about.
+the first call in the block that is not pure, whichever object that call was about. (That last
+part is the cautious reading, for an object like this one whose declaration does not say where
+it came from. Where a declaration says an object is new, only calls that can reach that object
+end what is known of it, and chapter 24 shows how that is written.)
+
+When the answer is a table and not a yes or no, the same rule has teeth: the table may be the
+object's own memory, and it must be read before the object is changed, or copied. That is a
+*window*, as above, and §24.5 takes it up for pure calls.
 
 ## 23.6 A function the host calls
 

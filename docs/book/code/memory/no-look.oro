@@ -1,0 +1,10 @@
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    seen = shelf.look(a)
+    shelf.refill(a, "SECOND")
+    fmt.Println(go.string_of_bytes(seen))
+}

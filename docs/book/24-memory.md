@@ -553,6 +553,112 @@ export fn main() {
 again again 
 ```
 
+### A window from a question
+
+One more way to get a window is the least expected, because the call that gives it changes
+nothing. Here is a small host module of our own over Go's `bytes.Buffer`, called a shelf:
+
+<!-- file docs/book/code/memory/shelf/go.oro -->
+```oro
+provides go shelf {
+    use go
+
+    // a shelf of bytes: Go's bytes.Buffer, with four things to do to it
+    pub set Shelf = host "*bytes.Buffer"
+
+    // a new shelf, holding a text
+    pub fn new(s ∈ go.bytestring) (b ∈ Shelf) ensure b ↦ _ { host expr "bytes.NewBufferString(${s})" import "bytes" }
+
+    // look at what it holds: nothing is changed, so it is pure, and what it answers is the shelf's own memory
+    pub fn look(b ∈ Shelf) (Array(0..255)) pure { host expr "${b}.Bytes()" import "bytes" }
+
+    // take a copy of what it holds: pure too, and the copy is new
+    pub fn copy(b ∈ Shelf) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.Clone(${b}.Bytes())" import "bytes" }
+
+    // empty it and put another text there
+    pub fn refill(b ∈ Shelf, s ∈ go.bytestring) () { host stmt "${b}.Reset(); ${b}.WriteString(${s})" import "bytes" }
+}
+```
+
+`look` is declared `pure`, and rightly: looking at a shelf changes nothing (§23.5). But *pure*
+is a claim about what the call does, not about whose memory it answers. What `look` hands back
+is the shelf's own bytes, and the next `refill` writes over them:
+
+<!-- file docs/book/code/memory/no-look.oro -->
+```oro
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    seen = shelf.look(a)
+    shelf.refill(a, "SECOND")
+    fmt.Println(go.string_of_bytes(seen))
+}
+```
+
+<!-- gen go docs/book/code/memory/no-look.oro -->
+```
+oro: main: shelf.look is a window into the host's memory, and it is read after shelf.refill, which may write that memory. Copy it before that call, or read it before (ADR 0191)
+```
+
+So a table that a call answers out of a host's object is a window whether the call is pure or
+not, unless the declaration says the table is new. The rule of §24.5 applies as it stands: the
+window ends at a call that can reach its owner, and at no other.
+
+<!-- file docs/book/code/memory/look.oro -->
+```oro
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    b = shelf.new("first")
+    seen = shelf.look(a)
+    shelf.refill(b, "SECOND")                    // another shelf is changed: a's is as it was
+    fmt.Println(go.string_of_bytes(seen))
+}
+```
+
+<!-- run go docs/book/code/memory/look.oro -->
+```
+first
+```
+
+Two shelves, made by the same call with the same text, and they are still two. Each `new` says
+its shelf is new memory, so refilling `b` cannot touch what `seen` looks at, and the program is
+accepted.
+
+And a pure call may say that what it makes is new, as `copy` does with `ensure r ↦ _`. Then its
+answer is the program's to keep across anything:
+
+<!-- file docs/book/code/memory/copied.oro -->
+```oro
+use shelf
+use go
+use go/fmt
+
+export fn main() {
+    a = shelf.new("first")
+    kept = shelf.copy(a)
+    shelf.refill(a, "SECOND")                    // a is changed, and kept is a copy
+    fmt.Println(go.string_of_bytes(kept))
+    fmt.Println(go.string_of_bytes(shelf.look(a)))
+}
+```
+
+<!-- run go docs/book/code/memory/copied.oro -->
+```
+first
+SECOND
+```
+
+`kept` is a copy, taken before the refill, and still says `first`. The second line looks again,
+after the refill, and sees what the shelf holds now. Asking again is always allowed: it is the
+old answer that may not be read late.
+
 ---
 
 ## 24.6 What a host does with what you give it
@@ -964,8 +1070,9 @@ declaration.
 - **A buffer has one writer.** Lent to a call, it comes back. Two parts lent to one call must
   be apart.
 - **A buffer's old contents are not kept for you.** Keep the value you need, or `alloc` a copy.
-- **A host's answer is a window unless its declaration says `r ↦ _`.** A window ends at a call
-  that can reach its owner. It may not leave the function, and may not be given to its owner.
+- **A host's answer is a window unless its declaration says `r ↦ _`**, whether the call that
+  gave it is pure or not. A window ends at a call that can reach its owner. It may not leave the
+  function, and may not be given to its owner.
 - **A buffer given to a host that does not say `x' ↦ _` is handed on**, and is not yours after.
 - **On a host's declaration, `↦` is a promise you make for the host.** Left out, a correct
   program may be refused. Written falsely, a wrong program is accepted.

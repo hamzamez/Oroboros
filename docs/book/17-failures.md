@@ -621,7 +621,28 @@ oro: f, line 6: the result of half is a value of a relevant type (spec/errors.md
 ```
 
 The record was built, one field was read, and the other, the one that could have said "this
-failed", was not. A pair and a table that hold results are owed whole, in the same way.
+failed", was not. A pair and a table that hold results are owed whole, in the same way. Putting a
+result into a table is a use of the result, and from then on it is the table that must be read:
+
+<!-- file docs/book/code/fail/no-table.oro -->
+```oro
+use result
+
+fn half(n ∈ 0..1000000) { if n % 2 == 0 { result.'ok(n / 2) } else { result.'err(n) } }
+
+export fn f(n ∈ 0..1000000) (Int) {
+    r = half(n)
+    var o := array { r : i ∈ 0..2 }
+    0
+}
+```
+
+<!-- gen go docs/book/code/fail/no-table.oro -->
+```
+oro: f, line 7: o holds a value of a relevant type (spec/errors.md §7), and on some path nothing reads o before it is written again or its block ends: use it first, or discard it with ignore(…)
+```
+
+Read an element of `o` in a `case`, and the program is accepted.
 
 Chapter 6 had three things the compiler may not do to an effect: drop it, copy it, move it.
 `relevant` is the first of those rules applied to a *value*. The logic of things that may

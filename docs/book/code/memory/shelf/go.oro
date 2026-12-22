@@ -1,0 +1,18 @@
+provides go shelf {
+    use go
+
+    // a shelf of bytes: Go's bytes.Buffer, with four things to do to it
+    pub set Shelf = host "*bytes.Buffer"
+
+    // a new shelf, holding a text
+    pub fn new(s ∈ go.bytestring) (b ∈ Shelf) ensure b ↦ _ { host expr "bytes.NewBufferString(${s})" import "bytes" }
+
+    // look at what it holds: nothing is changed, so it is pure, and what it answers is the shelf's own memory
+    pub fn look(b ∈ Shelf) (Array(0..255)) pure { host expr "${b}.Bytes()" import "bytes" }
+
+    // take a copy of what it holds: pure too, and the copy is new
+    pub fn copy(b ∈ Shelf) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "bytes.Clone(${b}.Bytes())" import "bytes" }
+
+    // empty it and put another text there
+    pub fn refill(b ∈ Shelf, s ∈ go.bytestring) () { host stmt "${b}.Reset(); ${b}.WriteString(${s})" import "bytes" }
+}

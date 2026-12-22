@@ -127,6 +127,9 @@ is owed, ADR 0262; `code/fail/first.oro` keeps the first failure of a list); §1
 at each position, where it is written); and §25.9 "Text that Windows lends: the clipboard", `GlobalLock` and `GlobalUnlock` by `ensure p ↦ _` and
 `where p ↦ _`, with a read after the unlock, a path that forgets it and a second unlock each refused, so §24's list of what is not built lost that
 item and §24.7's table gained the `where` row. §19.10 shows a run that does not decide (`no-ones.oro`).
+With Go's library joined (the same day, main's b6b40dd3): §24.5 gained "A window from a question", a table a pure call answers out of a host's object
+(`code/memory/shelf/go.oro`, `no-look.oro` refused, `look.oro` and `copied.oro`); §23.5's last paragraph says when only an object's own calls end what
+is known of it; and §17.5 shows a table of results made by a rule and never read (`no-table.oro`).
 
 **The findings below name chapters and sections by the numbers of 2026-11-23**; the result
 documents and the ADRs keep the numbers of their day. Nothing specified and not built gets a
@@ -1695,6 +1698,12 @@ Rereading every chapter against the compiler of 2026-12-15 (`5dea4490`) found th
      lesson 1 shows the `if`. **Answered and fixed** the same day: the `if` was right and the `case` a wrong acceptance, decided by its
      first arm alone, `'none` first; every arm is asked now. As a statement, its value discarded, either stands.
      (`repro/finding-344/if-arms.oro` and `case-arms.oro`.)
+345. **A window read before any call on its owner is refused where a later call writes the owner and another object was written between**
+     (2026-12-22, chapter 24): with two shelves a and b, each made new, `seen = shelf.look(a)`, `shelf.refill(b, …)`, `seen` read, and then
+     `shelf.refill(a, …)` with nothing read after it, the program is refused, *shelf.look is a window into the host's memory, and it is read after
+     shelf.refill, which may write that memory*. Without the last line it is accepted, and so is each half alone. A correct program refused,
+     and the refusal does not say which `refill`. §24.5 shows the two halves as two programs. Open.
+     (`repro/finding-345/window-before-a-later-write.oro`, with its `shelf/go.oro`.)
 
 A chapter is also allowed to teach something that is not about this language. Chapter 3's last
 section is Church encodings, because the compiler's own vector type turns out to be one; chapter

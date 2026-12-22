@@ -260,11 +260,10 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 Next:
 
 1. A large program's compile: a function decided once and not at each call, designed ([modular-research](docs/modular-research.md)).
-2. A type whose objects never change, said by its declaration.
-3. Two types of a host in one table or one choice, held as what both are.
-4. A function the host keeps after the call, a research first; then concurrency, whose first program is a web server.
-5. A table made by a rule with a choice in it, known equal to its copy.
-6. A larger program on Go's packages, and the slow tests that are left.
+2. Two types of a host in one table or one choice, held as what both are.
+3. A function the host keeps after the call, a research first; then concurrency, whose first program is a web server.
+4. A table made by a rule with a choice in it, known equal to its copy.
+5. A larger program on Go's packages, and the slow tests that are left.
 
 Done in this plan: a compile reads the part of Go's library its program names, so a small program takes 0.26 s where it took 0.42 ([loadpart](gauntlet/results/loadpart-2026-12-22.md)), and a long function's compile no longer grows with the square of its length
 ([bigcompile](gauntlet/results/bigcompile-2026-12-22.md)); three wrong answers, a table's rule or a call that read an object after it had changed ([ruleobject](gauntlet/results/ruleobject-2026-12-22.md)); a program with a window opens no console beside it, and `Timer`, `Ticker` and a context can be waited

@@ -27,7 +27,16 @@ func TestAClaimOfALiteralTable(t *testing.T) {
 	named := func(u string) string {
 		return count + "export fn f(p ∈ Array(0..9), n ∈ 0..2, x ∈ 0..999) (Int) where len(p) > 0 {\n    t = " + two + "\n    u = " + u + "\n    assert count(t, n, x) == count(u, n, x)\n    t[0] + u[0] + p[0]\n}\n"
 	}
+	// a table no rule makes, its elements known by its promise alone: a copy's are known by its rule (fillrule-2026-12-22)
+	walked := func(n string) string {
+		return "fn walk(t ∈ Array(Int), q ∈ Nat) (r ∈ Array(Int)) where len(t) > 0 && q < len(t) ensure len(r) == len(t) && (∀ p ∈ 0..len(r) - 1 : r[p] ∈ elems(t)) {\n" +
+			"    var a := array { t[k] : k ∈ 0..len(t) - 1 }\n" +
+			"    loop k = 0, i = q invariant 0 <= i && i < len(t) && (∀ p ∈ 0..len(a) - 1 : a[p] ∈ elems(t)) { k < len(a) -> { a[k] := t[i]; again(k + 1, (i * 3 + 1) % len(t)) }; else -> () }\n" +
+			"    a\n}\nexport fn f(q ∈ 0..1) (Int) {\n    t = " + two + "\n    s = walk(t, q)\n    assert s[0] == 87 || s[0] == " + n + "\n    s[0]\n}\n"
+	}
 	logicAsk(t, []logicCase{
+		{"an element by a promise", walked("503"), ""},
+		{"an element by a promise, wrong", walked("504"), no},
 		{"a sort's count", main(five, moved), ""},
 		{"another table's count", main(five, "∀ x ∈ Int : sort.count(r, len(r), x) == sort.count(array { 503, 87, 512, 61, 909 }, 5, x)"), no},
 		{"one value's count", main(two, "sort.count(r, len(r), 87) == 1"), ""},
@@ -40,7 +49,7 @@ func TestAClaimOfALiteralTable(t *testing.T) {
 		{"an element of it", main(two, "s[0] == 87 || s[0] == 503"), ""},
 		{"an element of a sort of it", main(two, "(r[0] == 87 || r[0] == 503) && sort.count(r, 2, 87) == 1"), ""},
 		{"an element its sort has not", main(two, "(r[0] == 87 || r[0] == 504) && sort.count(r, 2, 87) == 1"), no},
-		{"an element it has not", main(two, "s[0] == 87 || s[0] == 504"), no},
+		{"an element it has not", main(two, "s[0] == 87 || s[0] == 504"), "is false"}, // the copy is its rule (fillrule-2026-12-22), so this is computed
 	})
 	if !planted.Due(t) {
 		return
@@ -48,8 +57,8 @@ func TestAClaimOfALiteralTable(t *testing.T) {
 	logicPlanted(t, &ir.PlantLiteralTwice, "with each literal a table of its own, two of the same integers are two", named(two), no)
 	logicPlanted(t, &ir.PlantLiteralByLength, "with a literal its length, any two of one length are one", named("array { 503, 88 }"), "")
 	logicPlanted(t, &ir.PlantSpecFuelOfConstants, "with a constant's chain cut, a closed count is open", main(two, "count(t, 2, 87) == 1"), no)
-	logicPlanted(t, &eval.PlantLiteralElemsLost, "with a literal's elements lost, a promise of them is", main(two, "s[0] == 87 || s[0] == 503"), no)
 	const ofSort = "(r[0] == 87 || r[0] == 503) && sort.count(r, 2, 87) == 1"
+	logicPlanted(t, &eval.PlantLiteralElemsLost, "with a literal's elements lost, a promise of them is", walked("503"), no)
 	logicPlanted(t, &eval.PlantMadeElementsUnsaid, "with a literal's table said nothing of, an element of its sort is any integer", main(two, ofSort), no)
 	logicPlanted(t, &ir.PlantElemsUnmatched, "with a ∀ over elements matched by the table, it is asked at none", main(two, ofSort), no)
 }

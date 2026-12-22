@@ -287,7 +287,7 @@ func TestAnAxiomsNamesAreItsModules(t *testing.T) {
 	for what, c := range map[string][3]string{
 		"a set declared nowhere": {"js", "module q {\n    set B = host \"B\"\n    axiom B ⊆ C\n}\n", "no set C is declared"},
 		"kept of no function":    {"js", q + "    fn f(a ∈ A kept) () { host stmt \"f(${a})\" }\n}\n", "`kept` is a callback parameter's"},
-		"kept on Go":             {"go", q + "    fn f(g ∈ F kept) () { host stmt \"f(${g})\" }\n}\n", "target go's `kept` is not built"},
+		"kept on the plain JVM":  {"java", q + "    fn f(g ∈ F kept) () { host stmt \"f(${g})\" }\n}\n", "target java's `kept` is not built"},
 	} {
 		if err := load(c[0], c[1]); err == nil || !strings.Contains(err.Error(), c[2]) {
 			t.Errorf("%s: want it refused (%s), got %v", what, c[2], err)

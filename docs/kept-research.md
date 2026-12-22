@@ -92,12 +92,14 @@ nothing recovers it, and it ends the program, a supervisor that restarts nothing
 - **Browser**: one thread, so `kept` is all there is, and a page needs neither a lock nor §5's rules. A worker is a process with its own state and `postMessage` its mailbox: later.
 - **Windows**: the window procedure is *later*. *Elsewhere* is `CreateThread` and the thread pool, a slot and an `SRWLOCK`: the same rules, printed when a program asks.
 
-## 8. Decisions for hamza
+## 8. Decided by hamza, 2026-12-22 ([ADR 0267](decisions/0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md))
+
+A with maps included, B and C in their second form, D, and of the six questions the first and the fourth; the second, third and fifth wait for a program.
 
 **A. A shared cell is written by lending it, and is a process** (§5), with no new word: `hit(n)` in a handler. *Recommended.* The other way is a word, `process counter { … }`. It would say in a construct what `inout` says; it is wanted when a process has a mailbox of its own, and can be added
 then with this as its case of one caller at a time.
 
-**B and C, proposed again without their words** (hamza asked, 2026-12-22, whether `concurrent` and `shared` are sugar for something more general; not decided). They are, and what is more general is here already.
+**B and C, without their words** (hamza asked whether `concurrent` and `shared` are sugar for something more general). They are, and what is more general is here already.
 
 *B is the absence of `ordered`.* Write I for the state a kept function touches and P, Q for what a call gives it and gets back. Called one after another, {I ∗ P} f {I ∗ Q}: I is handed from each call to the next. Where two calls may overlap no one hands it on, so the proof of f may keep only what can be duplicated, a triple under Iris's □, and I stands behind a lock.
 `ordered` is the promise of one after another ([ADR 0192](decisions/0192-a-visitors-calls-are-its-answer.md) item 2), and by [ADR 0261](decisions/0261-a-call-is-one-triple-and-the-frame-is-its-consequence.md) what a declaration leaves unsaid is the top. So `kept` alone may overlap, and `kept` of an `ordered` arrow is what is built today: the four of `flag` and `addEventListener` say it.
@@ -125,7 +127,7 @@ The six of concurrency-research §7, of which the first program needs only the f
 
 Each a step with its program and planted faults.
 1. **`kept` on Go** (§3), with `flag.Func`: a program's own flag, a span with weeks and days. **Built.**
-2. **`concurrent` and `shared`**, with a handler that has no state: it reads its request and answers.
+2. **Calls that may overlap, and `Shared`**, with a handler that has no state: it reads its request and answers.
 3. **The shared cell**: the server with its counter, tested by many clients at once under Go's race detector, the count at the end their number.
 4. **`oro check` reports determinacy.**
 5. Then ADR 0081's processes with a mailbox, whose program is the supervised pipeline (concurrency-research §6, M2).

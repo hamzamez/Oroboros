@@ -36,7 +36,7 @@ new entry a program can show is written with its program.
 | ADR | what | blocker |
 |---|---|---|
 | [0024](0024-comments-are-erased.md) | documentation as a term, a form the reader keeps beside `sig` | **trigger**: "Nothing is built, because nothing consumes it" (§Decision) |
-| [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **plan**, the first item after the plan of 2026-12-22 (hamza), behind every reader of `pure` and a function the host keeps; the first program a web server with a shared counter; §7's six questions and the surface open; measurements M2–M6 are where the build starts |
+| [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **plan**, the first item after the plan of 2026-12-22 (hamza), behind a function the host keeps ([0267](0267-a-function-whose-calls-may-overlap-holds-only-what-is-shared.md)); the first program a web server with a shared counter; of §7's questions a full mailbox, typed ports and a supervisor's intensity open; measurements M2–M6 are where the build starts |
 
 ## 2. Partly built
 
@@ -461,7 +461,7 @@ Researched, and built when a program needs it. Brought from CLAUDE.md as it stoo
 - **a callback on another thread while the call blocks** (Go's `T.Run`, the JVM's parallel streams:
   `t.Parallel` lets f outlive the call, `FailNow`'s exit into ∅ skips the cell's store), kept until
   concurrency is in the language (hamza, 2026-11-20);
-- **concurrency's** six questions (ADR 0081), **Android's toolkit**'s six decisions
+- **concurrency's** three questions left (ADR 0081, 0267), **Android's toolkit**'s six decisions
   ([android-research.md](../android-research.md)), **printing**'s three algebras
   ([printing-research.md](../printing-research.md)), a borrow a later call ends
   ([borrow-research.md](../borrow-research.md)), §1.4's reservation of J's words.

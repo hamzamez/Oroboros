@@ -235,3 +235,40 @@ The measurement: `gauntlet/surface/words.py`'s count with the words added since 
 6. **`cdecl`, `jump`, `underlying`**: still unused; withdraw, or keep as on 2026-11-19. *Built
    2026-11-25 (ADR 0174)*: `cdecl` and `jump` withdrawn, `underlying` found in use and kept.
 7. **`axiom`/`fact`, `include`/`glue`, the retired layer**: noted; no program pays for them.
+
+## 7. The third pass, 2026-12-22: what is sugar for something more general
+
+hamza, 2026-12-22: "what else is there that is not needed or is/should be sugar for something more general, built or unbuilt or in the literature?", after `concurrent` and `shared` turned out to need no word (ADR 0267). §6.1's test, with every pair written both ways and compiled. **Verdicts; nothing withdrawn.**
+
+### 7.1 A word that can go
+
+| word | what it is | what was run, and what is missing |
+|---|---|---|
+| `spec`, `lemma` | a pure `fn` the logic reads, and one whose result is `()` | a claim over `fn dbl` and `fn sorted` (a ∀ inside) is decided as over a `spec`, a false one refused; `fn sq(…) () where … ensure …`, called, proves what the lemma does and prints nothing. `spec` is the weaker: it may not answer a `Bool`. **Missing**: recursion, which the two may have and a `fn` may not (ADR 0014). It is safe where nothing that runs calls it, which a usage of 0 says; and a lemma nobody uses is proven. Dafny's lemma is a ghost method; Liquid Haskell has the program's own functions as specifications and a proof as a function into the unit (Vazou et al. 2018). A host's `spec` with no body is a header with none |
+| `linear` | `inout` of a table | six programs, three with each word, a cell stepped, an element stored, a whole table replaced: the same answers, and the same Go. ADR 0191 kept the two because one word could not say which resource is meant; at a program's own definition the compiler does not ask, and what the body does says it. **Missing**: at a host, `[]T` against `*[]T`, which is representation and belongs to the host clause |
+| `kept` | nothing said of `f'` | ADR 0191: `kept` is a view given and not returned, and ADR 0261 makes what is unsaid the top, written and kept. A function's parameter is the one place where the unsaid is the bottom: `kept` forgotten is a wrong program, which the tooling catches on Go alone. By the rule the declarations that say nothing today, 100 by a script's count, where the call is over before it returns, say `ensure f' ↦ _`, and the word goes |
+| `include I` in a companion | `axiom T ⊆ I`, and I's names on T | theories.md §6.2: "it says ⊆ of each". T ⊆ I gives T every operation of I, so the names follow from the axiom |
+| `fact` | `axiom ∀ a ∈ Array(A) : len(a) <= N` | §6.4 noted it: one word for what is assumed. An inclusion is itself a ∀ |
+| `structural`, `loop2`, `store` | the retired layer, and a spelling of `b[i] := v` | dead but for the tutorial targets and `blas` |
+
+### 7.2 Sugar worth its place
+
+`case`, `try`, `expect` and `!=` are defined by others already and read better. So are `a << k`, a·2ᵏ, `a >> k`, ⌊a / 2ᵏ⌋, and `pure`, whose row ADR 0261 gives. `alloc(t)` is `{ var b := t; b }`, and stays: it is the program's consent to memory (ADR 0115), and prints the better loop.
+**But a word should not be the only way to the good code**: `a * 2^k` prints a loop of squarings where `a << k` prints a shift. The realization is the facts' to choose (ADR 0088).
+
+### 7.3 Words that go when something is built
+
+| | goes with |
+|---|---|
+| `ascii`, `nulfree`, `utf8_valid` | strings as tables under `++` (ADR 0190 item 3): each is a ∀ over the text, or a set of strings. `utf8_decode(b[0:n])` copies today where `ascii(b, 0, n)` does not |
+| `comma_ok`, `throws`, `niche` | one retraction from what the host answers to `Option` or `Result`; `comma_ok` waits for a claim under a condition (ADR 0191) |
+| `set N = S` | a set as a value (§6.5 item 3) |
+| `repr shift N by …` | `realize`, whose later operations are chosen by the facts |
+
+### 7.4 One thing missing under several lines
+
+`window` and `console` (ADR 0264), a step that may not wait and a program whose order cannot matter (ADR 0267), and `pure` itself each ask **what a call may do**, and each would walk the calls on its own. It is one computation: a set of effects for each host operation, joined over the calls, a graded monad's (Katsumata 2014). Two readers are built and two decided, so it is designed once before the third. No program writes it.
+
+### 7.5 Found with it
+
+- A definition with a ∀, used by an `if`, is refused as *"#forall is not bound"*, a name no program writes.

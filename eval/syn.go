@@ -3,6 +3,7 @@
 package eval
 
 import (
+	"slices"
 	"strings"
 	"sync/atomic"
 
@@ -204,16 +205,44 @@ type (
 type reader struct {
 	memo  map[*core.Term]Exp
 	n     int
-	scope [][]string         // the binders' names the term being read is inside, innermost last: what a message names a variable by
-	fns   []*core.Term       // the λ terms those binders are, innermost last: a binder's scope is its body
-	lams  map[int]*core.Term // each λ's term, by its id, for a message to quote it as written
-	line  int32              // the line being read: the nearest enclosing term's that has one
+	scope [][]string    // the binders' names the term being read is inside, innermost last: what a message names a variable by
+	fns   []*core.Term  // the λ terms those binders are, innermost last: a binder's scope is its body
+	under *under        // the same names as a list, which a λ keeps
+	lams  map[int]lamAt // each λ's term and what it is under, by its id, for a message to quote it as written (written)
+	line  int32         // the line being read: the nearest enclosing term's that has one
+}
+
+// under is a scope's names as a list, innermost first, one cell for each binder however many λs are under it.
+type under struct {
+	ps []string
+	up *under
+}
+
+// lamAt is a λ where it was read. ITS NAMED COPY IS MADE WHERE A MESSAGE ASKS: made of each λ as it was read, a block's rest being a λ under each of its bindings, a function of n statements was copied n times over,
+// and one of 1,600 took 1.5 GB (bigcompile-2026-12-22).
+type lamAt struct {
+	t     *core.Term
+	under *under
+}
+
+// written is the λ id as the program wrote it, nil where none was read.
+func (r *reader) written(id int) *core.Term {
+	l, ok := r.lams[id]
+	if !ok {
+		return nil
+	}
+	var scope [][]string
+	for b := l.under; b != nil; b = b.up {
+		scope = append(scope, b.ps)
+	}
+	slices.Reverse(scope)
+	return (&reader{scope: scope}).named(l.t, 0)
 }
 
 // in reads under a binder of the names ps.
 func (r *reader) in(fn *core.Term, f func() Exp) Exp {
-	r.scope, r.fns = append(r.scope, fn.Params), append(r.fns, fn)
-	defer func() { r.scope, r.fns = r.scope[:len(r.scope)-1], r.fns[:len(r.fns)-1] }()
+	r.scope, r.fns, r.under = append(r.scope, fn.Params), append(r.fns, fn), &under{fn.Params, r.under}
+	defer func() { r.scope, r.fns, r.under = r.scope[:len(r.scope)-1], r.fns[:len(r.fns)-1], r.under.up }()
 	return f()
 }
 
@@ -382,9 +411,9 @@ func (r *reader) read(t *core.Term) Exp {
 		}
 		id := r.id()
 		if r.lams == nil {
-			r.lams = map[int]*core.Term{}
+			r.lams = map[int]lamAt{}
 		}
-		r.lams[id] = r.named(t, 0)
+		r.lams[id] = lamAt{t, r.under}
 		return Lam{jump: r.at(false), id: id, Params: t.Params, Body: r.in(t, func() Exp { return r.exp(t.Closed()) })}
 	}
 	if len(t.Kids) == 0 {

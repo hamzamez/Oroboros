@@ -215,6 +215,39 @@ func Rename2(t *Term, m map[string]*Term) *Term {
 
 func Bound(depth, index int) *Term { return &Term{Kind: KBound, Depth: depth, Index: index} }
 
+// A REWRITE THAT CHANGES NOTHING UNDER A NODE IS THAT NODE. A term is never written once it is in another, so the two are one. Each binder of a block is a λ over the rest of it, and
+// opening, closing or shifting one copied all the rest: a function of 1,600 statements allocated 4 GB and held 1.4 (bigcompile-2026-12-22). A variable is of the few statements that use it.
+// PlantRewriteCopies copies, as before.
+
+// under is the λ t with the body b.
+func (t *Term) under(b *Term) *Term {
+	if b == t.Kids[0] && !PlantRewriteCopies {
+		return t
+	}
+	return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{b}}
+}
+
+// over is the application t with f of each of its terms.
+func (t *Term) over(f func(*Term) *Term) *Term {
+	var kids []*Term
+	for i, k := range t.Kids {
+		n := f(k)
+		if kids == nil && (n != k || PlantRewriteCopies) {
+			kids = append(make([]*Term, 0, len(t.Kids)), t.Kids[:i]...)
+		}
+		if kids != nil {
+			kids = append(kids, n)
+		}
+	}
+	if kids == nil {
+		return t
+	}
+	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
+}
+
+// PlantRewriteCopies copies every node a rewrite of the bound variables passes, as before (TestALongFunctionsTermsAreShared).
+var PlantRewriteCopies bool
+
 // shift adds `by` to every bound variable pointing at or beyond `cutoff`.
 //
 // This is the part I omitted on the first attempt, and it is not an edge case:
@@ -236,13 +269,9 @@ func shift(t *Term, cutoff, by int) *Term {
 	case KName, KInt, KDec, KStr, KBool:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{shift(t.Kids[0], cutoff+1, by)}}
+		return t.under(shift(t.Kids[0], cutoff+1, by))
 	}
-	kids := make([]*Term, len(t.Kids))
-	for i, k := range t.Kids {
-		kids[i] = shift(k, cutoff, by)
-	}
-	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
+	return t.over(func(k *Term) *Term { return shift(k, cutoff, by) })
 }
 
 // closeTerm replaces free occurrences of `params` with bound indices.
@@ -260,13 +289,9 @@ func closeTerm(t *Term, params []string, depth int) *Term {
 	case KInt, KDec, KStr, KBool, KBound:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{closeTerm(t.Kids[0], params, depth+1)}}
+		return t.under(closeTerm(t.Kids[0], params, depth+1))
 	}
-	kids := make([]*Term, len(t.Kids))
-	for i, k := range t.Kids {
-		kids[i] = closeTerm(k, params, depth)
-	}
-	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
+	return t.over(func(k *Term) *Term { return closeTerm(k, params, depth) })
 }
 
 // openTerm replaces the bound variables of one binder level with names.
@@ -282,13 +307,9 @@ func openTerm(t *Term, names []string, depth int) *Term {
 	case KName, KInt, KDec, KStr, KBool:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{openTerm(t.Kids[0], names, depth+1)}}
+		return t.under(openTerm(t.Kids[0], names, depth+1))
 	}
-	kids := make([]*Term, len(t.Kids))
-	for i, k := range t.Kids {
-		kids[i] = openTerm(k, names, depth)
-	}
-	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
+	return t.over(func(k *Term) *Term { return openTerm(k, names, depth) })
 }
 
 // OpenWith is β: replace this abstraction's bound variables with terms and drop
@@ -314,13 +335,9 @@ func openWith(t *Term, args []*Term, depth int) *Term {
 	case KName, KInt, KDec, KStr, KBool:
 		return t
 	case KFn:
-		return &Term{Kind: KFn, Line: t.Line, Params: t.Params, Kids: []*Term{openWith(t.Kids[0], args, depth+1)}}
+		return t.under(openWith(t.Kids[0], args, depth+1))
 	}
-	kids := make([]*Term, len(t.Kids))
-	for i, k := range t.Kids {
-		kids[i] = openWith(k, args, depth)
-	}
-	return &Term{Kind: KApp, Kids: kids, Line: t.Line}
+	return t.over(func(k *Term) *Term { return openWith(k, args, depth) })
 }
 
 // ParseTerm reads a core term's text, what String prints: the IR's raw

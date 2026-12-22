@@ -1348,7 +1348,7 @@ var PlantNoHostTableBoxed bool
 // where it is known, `n` or `a < b`, and by its kind where not.
 func (e *ev) nameOf(v Val) string {
 	if c, ok := v.(clo); ok { // a λ as written, `fn(v) { v * k }`
-		if t := e.rd.lams[c.lam.id]; t != nil {
+		if t := e.rd.written(c.lam.id); t != nil {
 			return core.ShowTerm(t)
 		}
 	}

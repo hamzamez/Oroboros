@@ -47,21 +47,41 @@ type unifier struct {
 	tg      *emit.Target
 	n       []tnode
 	pending [][2]int
-	elems   []string   // candidate element types for inverting an alias
+	aliases *aliases   // what a host atom inverts to (aliasOf)
 	nsort   map[V]bool // the values whose least sort is N (numSorts)
 	dbl     map[V]bool // the values held as doubles (numSorts)
 }
 
 func newUnifier(tg *emit.Target) *unifier {
-	u := &unifier{tg: tg}
-	u.elems = []string{"int", "f64", "bool", "string"}
-	var hosts []string
+	return &unifier{tg: tg, aliases: aliasesOf(tg)}
+}
+
+// aliases is ρ_T on the tables of one element, inverted: of each spelling of a target, the elements e whose `(array e)` it realizes, the language's sorts first and
+// then the target's types by name. It is a function of the target, made once: searched at each question, every type of Go's library was spelled for every value of
+// a function, a quarter of a large program's compile (bigcompile-2026-12-22).
+type aliases struct {
+	version int64
+	elems   map[string][]string
+}
+
+type aliasesKey struct{}
+
+func aliasesOf(tg *emit.Target) *aliases {
+	if v, ok := tg.Cache().Load(aliasesKey{}); ok && v.(*aliases).version == tg.Version() {
+		return v.(*aliases)
+	}
+	a := &aliases{version: tg.Version(), elems: map[string][]string{}}
+	hosts := make([]string, 0, len(tg.Types))
 	for k := range tg.Types {
 		hosts = append(hosts, k)
 	}
 	sort.Strings(hosts)
-	u.elems = append(u.elems, hosts...)
-	return u
+	for _, e := range append([]string{"int", "f64", "bool", "string"}, hosts...) {
+		h := tg.HostType("array " + e)
+		a.elems[h] = append(a.elems[h], e)
+	}
+	tg.Cache().Store(aliasesKey{}, a)
+	return a
 }
 
 func (u *unifier) mk(con string, kids ...int) int {
@@ -140,17 +160,15 @@ func (u *unifier) aliasOf(atom string) (string, bool) {
 		return "", false
 	}
 	found := ""
-	for _, e := range u.elems {
+	for _, e := range u.aliases.elems[h] {
 		if e == atom {
 			continue
 		}
-		if u.tg.HostType("array "+e) == h {
-			if found != "" && u.tg.HostType(found) != u.tg.HostType(e) {
-				return "", false // not unique: two readings
-			}
-			if found == "" {
-				found = e
-			}
+		if found != "" && u.tg.HostType(found) != u.tg.HostType(e) {
+			return "", false // not unique: two readings
+		}
+		if found == "" {
+			found = e
 		}
 	}
 	return found, found != ""

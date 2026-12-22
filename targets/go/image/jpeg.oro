@@ -9,11 +9,14 @@
 // 128 + s·⌊8(c − 128)/s⌉/8, and the program computes it. A Gray image is one such plane; another is three, luma and two of colour at half
 // the width and the height.
 //
-// WHAT IS NOT DECLARED: FormatError and UnsupportedError as types.
+// WHAT DECODE ANSWERS is the planes as the file has them: a YCbCr at the file's ratio, a Gray where there is one, a CMYK where there are four.
+// Off a JPEG it fails, by a FormatError, or an UnsupportedError where the file is one Go does not read.
 module go/image/jpeg {
     use result
     pub DefaultQuality ∈ set { 75 } = host "jpeg.DefaultQuality" import "image/jpeg"
     pub set Options = host "*jpeg.Options"
+    pub set FormatError = host "jpeg.FormatError"
+    pub set UnsupportedError = host "jpeg.UnsupportedError"
     // Options of quality q; Go takes one past 1..100 as the nearer end
     pub fn OptionsOf(q ∈ Word) (Options) pure { host expr "&jpeg.Options{Quality: int(${q})}" import "image/jpeg" }
     // an error too where a side is 2¹⁶ or more
@@ -23,4 +26,12 @@ module go/image/jpeg {
     pub fn Decode(r ∈ `go/io`.Reader) (result.Result(`go/image`.Image, error)) { host expr "jpeg.Decode(${r})" import "image/jpeg" }
     // the header alone
     pub fn DecodeConfig(r ∈ `go/io`.Reader) (result.Result(`go/image`.Config, error)) { host expr "jpeg.DecodeConfig(${r})" import "image/jpeg" }
+    module FormatError {
+        pub fn Error(self ∈ FormatError) (bytestring) pure { host expr "${self}.Error()" import "image/jpeg" }
+    }
+    module UnsupportedError {
+        pub fn Error(self ∈ UnsupportedError) (bytestring) pure { host expr "${self}.Error()" import "image/jpeg" }
+    }
+    axiom FormatError ⊆ error
+    axiom UnsupportedError ⊆ error
 }

@@ -1,4 +1,4 @@
-// uuid, DECLARED BY HAND, the whole package but its encoding interfaces. Read off src/uuid/uuid.go in the Go 1.27 toolchain (RFC 9562).
+// uuid, DECLARED BY HAND, the whole package but one function. Read off src/uuid/uuid.go in the Go 1.27 toolchain (RFC 9562).
 //
 // THE ALGEBRA. A UUID is an element of B¹⁶, sixteen bytes, the integers below 2¹²⁸ by their big-endian digits: UUIDOf and Bytes are the
 // bijection with the tables of length 16, each the other's inverse, as netip's AddrFrom4 and As4 are. On it
@@ -13,8 +13,11 @@
 //
 // New, NewV4 and NewV7 read the system's randomness and its clock, so none is pure.
 //
-// WHAT IS NOT DECLARED: MarshalText, AppendText and UnmarshalText, String and Parse again over bytes, for Go's encoding interfaces; and
-// MustParse, which panics where Parse answers its error (a program writes expect).
+// MARSHALTEXT and APPENDTEXT are String over bytes, new or after a table's, and never fail.
+// UNMARSHALTEXT is Parse over bytes, onto a cell of the program's, `self ∈ UUID inout`, written once and whole: where the bytes spell no
+// UUID the cell is left as it was.
+//
+// WHAT IS NOT DECLARED: MustParse, which panics where Parse answers its error (a program writes expect).
 module go/uuid {
     use result
     pub set UUID = host "uuid.UUID"
@@ -26,8 +29,14 @@ module go/uuid {
     pub fn NewV4() (UUID) { host expr "uuid.NewV4()" import "uuid" }
     pub fn NewV7() (UUID) { host expr "uuid.NewV7()" import "uuid" }
     module UUID {
+        use result
         pub fn Bytes(self ∈ UUID) (r ∈ Array(0..255)) pure ensure len(r) == 16 && r ↦ _ { host expr "[16]byte(${self})" import "uuid" }
         pub fn String(self ∈ UUID) (bytestring) pure { host expr "${self}.String()" import "uuid" }
+        pub fn MarshalText(self ∈ UUID) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.MarshalText()" import "uuid" }
+        pub fn AppendText(self ∈ UUID, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) ensure len(b') == len(b) + 36 {
+            host expr "${self}.AppendText(${b})" import "uuid"
+        }
+        pub fn UnmarshalText(self ∈ UUID inout, b ∈ Array(0..255)) (result.Result((), error)) ensure b' == b && b' ↦ _ { host expr "${self}.UnmarshalText(${b})" import "uuid" }
         pub fn Compare(self ∈ UUID, v ∈ UUID) (-1..1) pure { host expr "${self}.Compare(${v})" import "uuid" }
     }
 }

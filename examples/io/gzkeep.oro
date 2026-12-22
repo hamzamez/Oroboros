@@ -1,0 +1,94 @@
+// gzkeep FILE          FILE compressed to FILE.gz, its name and its time kept in it
+// gzkeep -d FILE.gz    the file it was, beside it, under the name and with the time it had
+//
+// A PROGRAM THAT NEEDS A NAME OF ITS PACKAGE: compress/gzip's Header (targets/go). A gzip stream is a content and a header beside it, and `gz` (examples/io) keeps the content alone;
+// with the name and the time, expanding is a left inverse on files and not on contents, to the second and for a time after 1970, which is what the format can say.
+//
+// THE NAME IS DATA of the stream's maker, so its last element alone is used, under a directory of the program's (os.Root); a stream that has none gives FILE's own without `.gz`. A file that
+// is there already is not written over. Status 0, or 1 and what went wrong said.
+use go
+use go/os as gos
+use go/os/File
+use go/os/Root
+use go/io
+use go/io/fs/FileInfo as Info
+use go/compress/gzip
+use go/compress/gzip/Reader as Expand
+use go/compress/gzip/Writer as Compress
+use go/path
+use go/path/filepath
+use go/strings
+use go/time/Time
+use go/errors
+use go/fmt
+use result
+
+anew = 0x1B6
+
+fn flags() { gos.`O_WRONLY` | gos.`O_CREATE`() | gos.`O_EXCL`() }
+
+fn copied(to, from) {
+    (n, r) = io.Copy(to, from)
+    ignore(n)
+    r
+}
+
+fn pack(name) (result.Result((), error)) {
+    try result.'ok(f) = gos.Open(name) {
+    r = case File.Stat(f) {
+        result.'err(e) -> result.'err(e)
+        result.'ok(info) -> case gos.OpenFile(strings.Join(array { name, ".gz" }, ""), flags(), anew) {
+            result.'err(e) -> result.'err(e)
+            result.'ok(g) -> {
+                z = gzip.NewWriter(g)
+                ignore(Compress.SetName(z, Info.Name(info)))
+                ignore(Compress.SetModTime(z, Info.ModTime(info)))
+                c = copied(z, f)
+                d = Compress.Close(z)
+                e = File.Close(g)
+                case c { result.'err(x) -> { ignore(d); ignore(e); result.'err(x) }; result.'ok(u) -> case d { result.'err(x) -> { ignore(e); result.'err(x) }; result.'ok(u) -> e } }
+            }
+        }
+    }
+    ignore(File.Close(f))
+    r }
+}
+
+// the content behind z, written to name under root with its time
+fn write(root, z, name) (result.Result((), error)) {
+    try result.'ok(g) = Root.OpenFile(root, name, flags(), anew) {
+    c = copied(g, z)
+    e = File.Close(g)
+    t = Expand.ModTime(z)
+    case c {
+        result.'err(x) -> { ignore(e); result.'err(x) }
+        result.'ok(u) -> case e { result.'err(x) -> result.'err(x); result.'ok(u) -> if Time.Unix(t) > 0 { Root.Chtimes(root, name, t, t) } else { result.'ok(()) } }
+    } }
+}
+
+fn unpack(file) (result.Result((), error)) {
+    try result.'ok(f) = gos.Open(file) {
+    r = case gzip.NewReader(f) {
+        result.'err(e) -> result.'err(e)
+        result.'ok(z) -> {
+            (own, cut) = strings.CutSuffix(filepath.Base(file), ".gz")
+            said = path.Base(strings.ReplaceAll(Expand.Name(z), "\\", "/"))
+            name = if go.`==`(Expand.Name(z), "") { own } else { said }
+            if !cut && go.`==`(Expand.Name(z), "") { result.'err(errors.New("the stream has no name, and the file's does not end in .gz")) } else {
+                case gos.OpenRoot(filepath.Dir(file)) {
+                    result.'err(e) -> result.'err(e)
+                    result.'ok(root) -> { w = write(root, z, name); ignore(Root.Close(root)); w }
+                }
+            }
+        }
+    }
+    ignore(File.Close(f))
+    r }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) == 2 || len(av) == 3 && go.`==`(av[1], "-d") {
+        case if len(av) == 2 { pack(av[1]) } else { unpack(av[2]) } { result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "gzkeep:", e)); 1 }; result.'ok(u) -> 0 }
+    } else { ignore(fmt.Fprintln(gos.Stderr(), "usage: gzkeep FILE | gzkeep -d FILE.gz")); 2 })
+}

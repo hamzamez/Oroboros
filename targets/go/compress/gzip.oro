@@ -15,9 +15,9 @@
 // so D also detects a corrupted payload. A Reader reads concatenated members as
 // one stream unless Multistream(false).
 //
-// WHAT IS NOT DECLARED: the Header's fields (Name, Comment, ModTime, OS, Extra),
-// a struct embedded in Reader and Writer, which the program would read and
-// write as fields.
+// THE HEADER, a struct in Reader and Writer both, is what is said of the content beside it: a name and a comment, of the scalars U+0001 to U+00FF, a time to the second, the system it
+// was made on (255 unknown) and bytes of a tool's own. A Reader has the first member's; a Writer's fields are written before its first Write, which writes them, and after it change
+// nothing. A name past those scalars is an error of the Write. A header is not checked: the trailer is the content's alone.
 module go/compress/gzip {
     use result
     pub set Writer = host "*gzip.Writer"
@@ -41,6 +41,16 @@ module go/compress/gzip {
         pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "compress/gzip" }
         pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "compress/gzip" }
         pub fn Reset(self ∈ Writer, w ∈ `go/io`.Writer) (Writer) { host stmt "${self}.Reset(${w})" import "compress/gzip" }
+        // the header's fields, read and written
+        pub fn Name(self ∈ Writer) (bytestring) pure { host expr "${self}.Name" import "compress/gzip" }
+        pub fn Comment(self ∈ Writer) (bytestring) pure { host expr "${self}.Comment" import "compress/gzip" }
+        pub fn ModTime(self ∈ Writer) (`go/time`.Time) pure { host expr "${self}.ModTime" import "compress/gzip" }
+        pub fn OS(self ∈ Writer) (0..255) pure { host expr "int(${self}.OS)" import "compress/gzip" }
+        pub fn Extra(self ∈ Writer) (Array(0..255)) { host expr "${self}.Extra" import "compress/gzip" }
+        pub fn SetName(self ∈ Writer, x ∈ bytestring) (Writer) { host stmt "${self}.Name = ${x}" import "compress/gzip" }
+        pub fn SetComment(self ∈ Writer, x ∈ bytestring) (Writer) { host stmt "${self}.Comment = ${x}" import "compress/gzip" }
+        pub fn SetModTime(self ∈ Writer, x ∈ `go/time`.Time) (Writer) { host stmt "${self}.ModTime = ${x}" import "compress/gzip" }
+        pub fn SetOS(self ∈ Writer, x ∈ 0..255) (Writer) { host stmt "${self}.OS = byte(${x})" import "compress/gzip" }
     }
     module Reader {
         use result
@@ -51,6 +61,12 @@ module go/compress/gzip {
         pub fn Close(self ∈ Reader) (result.Result((), error)) { host expr "${self}.Close()" import "compress/gzip" }
         pub fn Reset(self ∈ Reader, r ∈ `go/io`.Reader) (result.Result((), error)) { host expr "${self}.Reset(${r})" import "compress/gzip" }
         pub fn Multistream(self ∈ Reader, ok ∈ Bool) (Reader) { host stmt "${self}.Multistream(${ok})" import "compress/gzip" }
+        // the header's fields
+        pub fn Name(self ∈ Reader) (bytestring) pure { host expr "${self}.Name" import "compress/gzip" }
+        pub fn Comment(self ∈ Reader) (bytestring) pure { host expr "${self}.Comment" import "compress/gzip" }
+        pub fn ModTime(self ∈ Reader) (`go/time`.Time) pure { host expr "${self}.ModTime" import "compress/gzip" }
+        pub fn OS(self ∈ Reader) (0..255) pure { host expr "int(${self}.OS)" import "compress/gzip" }
+        pub fn Extra(self ∈ Reader) (Array(0..255)) { host expr "${self}.Extra" import "compress/gzip" }
     }
     axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.WriteCloser
     axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ReadCloser

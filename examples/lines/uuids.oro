@@ -1,0 +1,44 @@
+// uuids: UUIDS IN ONE SPELLING. Standard input is lines, each a UUID in any of the four Go reads, with dashes, bare, in braces or as a URN, in either case; standard output is the same
+// UUIDs in the same order, each in the normal spelling, 36 characters in lower case. A line that is none is said by its number and left out, and the status is then 1.
+//
+// A PROGRAM THAT NEEDS A NAME OF ITS PACKAGE: uuid's UnmarshalText and AppendText (targets/go). A spelling is one of a finite set over each UUID, and the normal one is Append ∘ Unmarshal, an
+// idempotent: twice is once. Both are over bytes, the line's and a buffer's, and no string is made. A line that is none leaves
+// the UUID read before it as it was, which nothing reads.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer as Out
+use go/bytes
+use go/uuid
+use go/uuid/UUID
+use go/fmt
+use result
+
+// id's spelling, as bytes
+fn line(id) {
+    var b := array { 0 : k ∈ 0..-1 }
+    ignore(UUID.AppendText(id, b))
+    b
+}
+
+export fn main() {
+    in = bufio.NewScanner(gos.Stdin())
+    out = bufio.NewWriter(gos.Stdout())
+    var id := uuid.Nil()
+    bad = loop n = 1, bad = 0 {
+        !Scanner.Scan(in) -> bad
+        else -> case UUID.UnmarshalText(id, bytes.TrimSpace(alloc(Scanner.Bytes(in)))) {
+            result.'err(e) -> { ignore(fmt.Fprintf(gos.Stderr(), "uuids: line %s: %v\n", decimal(n), e)); again(n + 1, 1) }
+            result.'ok(u) -> {
+                ignore(Out.Write(out, line(id)))
+                ignore(Out.WriteString(out, "\n"))
+                again(n + 1, bad)
+            }
+        }
+    }
+    gos.Exit(case Scanner.Err(in) {
+        result.'err(e) -> { ignore(Out.Flush(out)); ignore(fmt.Fprintln(gos.Stderr(), "uuids:", e)); 1 }
+        result.'ok(u) -> case Out.Flush(out) { result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "uuids:", e)); 1 }; result.'ok(u) -> bad }
+    })
+}

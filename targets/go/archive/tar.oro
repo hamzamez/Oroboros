@@ -11,8 +11,14 @@
 //     entry's content: Read ∘ Write is the identity on the word, names repeated and their order kept, where a zip is a map;
 //   - the header says the content's length before it, so a Write past it fails, and a Close short of it.
 //
-// WHAT IS NOT DECLARED: the header's other fields (owners, times, links, devices, PAX records), FileInfoHeader, the formats, until
-// a program needs them. A header made here is a regular file's, which Go writes in the first format that holds it, USTAR.
+// A HEADER is a node of a file system without its content: its name, its TYPE, a regular file, a directory, a link by its target's name, a device by two numbers;
+// its mode, owner and times. FILEINFOHEADER makes one of a file's metadata and the target of a link, FILEINFO reads one as such metadata; its name is a base name in both.
+// A type is a byte, `0` to `7` and letters; the reader joins what some formats spread over entries of their own (a long name, PAX's records), so a header read has none of these.
+//
+// A FORMAT is which headers can be said: USTAR in PAX and in GNU, two that disagree. The set of formats that hold a header is a union, written as a bit each, and 0 none known; a header
+// written at Unknown goes in the first that holds it. A header made here is a regular file's.
+//
+// WHAT IS NOT DECLARED: PAXRecords and Xattrs, Go maps of strings, and Reader.WriteTo and Writer.ReadFrom, which Go does not export.
 module go/archive/tar {
     use result
     pub set Header = host "*tar.Header"
@@ -24,12 +30,80 @@ module go/archive/tar {
     pub fn HeaderOf(name ∈ bytestring, mode ∈ Word, size ∈ Word) (Header) where mode >= 0 && size >= 0 {
         host expr "&tar.Header{Name: ${name}, Mode: int64(${mode}), Size: int64(${size})}" import "archive/tar"
     }
+    pub fn FileInfoHeader(info ∈ `go/io/fs`.FileInfo, link ∈ bytestring) (r ∈ result.Result(Header, error)) ensure r ↦ _ {
+        host expr "tar.FileInfoHeader(${info}, ${link})" import "archive/tar"
+    }
+    // a file's metadata that knows its owners' names; Uname and Gname are asked by FileInfoHeader
+    pub set FileInfoNames = host "tar.FileInfoNames"
+    pub TypeReg ∈ set { 48 } = host "int(tar.TypeReg)" import "archive/tar"
+    pub TypeLink ∈ set { 49 } = host "int(tar.TypeLink)" import "archive/tar"
+    pub TypeSymlink ∈ set { 50 } = host "int(tar.TypeSymlink)" import "archive/tar"
+    pub TypeChar ∈ set { 51 } = host "int(tar.TypeChar)" import "archive/tar"
+    pub TypeBlock ∈ set { 52 } = host "int(tar.TypeBlock)" import "archive/tar"
+    pub TypeDir ∈ set { 53 } = host "int(tar.TypeDir)" import "archive/tar"
+    pub TypeFifo ∈ set { 54 } = host "int(tar.TypeFifo)" import "archive/tar"
+    pub TypeCont ∈ set { 55 } = host "int(tar.TypeCont)" import "archive/tar"
+    pub TypeXHeader ∈ set { 120 } = host "int(tar.TypeXHeader)" import "archive/tar"
+    pub TypeXGlobalHeader ∈ set { 103 } = host "int(tar.TypeXGlobalHeader)" import "archive/tar"
+    pub TypeGNUSparse ∈ set { 83 } = host "int(tar.TypeGNUSparse)" import "archive/tar"
+    pub TypeGNULongName ∈ set { 76 } = host "int(tar.TypeGNULongName)" import "archive/tar"
+    pub TypeGNULongLink ∈ set { 75 } = host "int(tar.TypeGNULongLink)" import "archive/tar"
+    pub FormatUnknown ∈ set { 0 } = host "int(tar.FormatUnknown)" import "archive/tar"
+    pub FormatUSTAR ∈ set { 2 } = host "int(tar.FormatUSTAR)" import "archive/tar"
+    pub FormatPAX ∈ set { 4 } = host "int(tar.FormatPAX)" import "archive/tar"
+    pub FormatGNU ∈ set { 8 } = host "int(tar.FormatGNU)" import "archive/tar"
+    pub fn ErrFieldTooLong() (error) pure { host expr "tar.ErrFieldTooLong" import "archive/tar" }
+    pub fn ErrWriteAfterClose() (error) pure { host expr "tar.ErrWriteAfterClose" import "archive/tar" }
+    pub fn ErrInsecurePath() (error) pure { host expr "tar.ErrInsecurePath" import "archive/tar" }
     pub fn ErrHeader() (error) pure { host expr "tar.ErrHeader" import "archive/tar" }
     pub fn ErrWriteTooLong() (error) pure { host expr "tar.ErrWriteTooLong" import "archive/tar" }
     module Header {
         pub fn Name(self ∈ Header) (bytestring) { host expr "${self}.Name" import "archive/tar" }
         pub fn Mode(self ∈ Header) (Word) { host expr "int(${self}.Mode)" import "archive/tar" }
         pub fn Size(self ∈ Header) (Word) { host expr "int(${self}.Size)" import "archive/tar" }
+        pub fn Typeflag(self ∈ Header) (0..255) pure { host expr "int(${self}.Typeflag)" import "archive/tar" }
+        pub fn Linkname(self ∈ Header) (bytestring) pure { host expr "${self}.Linkname" import "archive/tar" }
+        pub fn Uid(self ∈ Header) (Word) pure { host expr "${self}.Uid" import "archive/tar" }
+        pub fn Gid(self ∈ Header) (Word) pure { host expr "${self}.Gid" import "archive/tar" }
+        pub fn Uname(self ∈ Header) (bytestring) pure { host expr "${self}.Uname" import "archive/tar" }
+        pub fn Gname(self ∈ Header) (bytestring) pure { host expr "${self}.Gname" import "archive/tar" }
+        pub fn ModTime(self ∈ Header) (`go/time`.Time) pure { host expr "${self}.ModTime" import "archive/tar" }
+        pub fn AccessTime(self ∈ Header) (`go/time`.Time) pure { host expr "${self}.AccessTime" import "archive/tar" }
+        pub fn ChangeTime(self ∈ Header) (`go/time`.Time) pure { host expr "${self}.ChangeTime" import "archive/tar" }
+        pub fn Devmajor(self ∈ Header) (Word) pure { host expr "int(${self}.Devmajor)" import "archive/tar" }
+        pub fn Devminor(self ∈ Header) (Word) pure { host expr "int(${self}.Devminor)" import "archive/tar" }
+        pub fn Format(self ∈ Header) (0..31) pure { host expr "int(${self}.Format)" import "archive/tar" }
+        pub fn FileInfo(self ∈ Header) (`go/io/fs`.FileInfo) pure { host expr "${self}.FileInfo()" import "archive/tar" }
+        // the fields written
+        pub fn SetName(self ∈ Header, x ∈ bytestring) (Header) { host stmt "${self}.Name = ${x}" import "archive/tar" }
+        pub fn SetMode(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Mode = int64(${x})" import "archive/tar" }
+        pub fn SetSize(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Size = int64(${x})" import "archive/tar" }
+        pub fn SetTypeflag(self ∈ Header, x ∈ 0..255) (Header) { host stmt "${self}.Typeflag = byte(${x})" import "archive/tar" }
+        pub fn SetLinkname(self ∈ Header, x ∈ bytestring) (Header) { host stmt "${self}.Linkname = ${x}" import "archive/tar" }
+        pub fn SetUid(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Uid = ${x}" import "archive/tar" }
+        pub fn SetGid(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Gid = ${x}" import "archive/tar" }
+        pub fn SetUname(self ∈ Header, x ∈ bytestring) (Header) { host stmt "${self}.Uname = ${x}" import "archive/tar" }
+        pub fn SetGname(self ∈ Header, x ∈ bytestring) (Header) { host stmt "${self}.Gname = ${x}" import "archive/tar" }
+        pub fn SetModTime(self ∈ Header, x ∈ `go/time`.Time) (Header) { host stmt "${self}.ModTime = ${x}" import "archive/tar" }
+        pub fn SetAccessTime(self ∈ Header, x ∈ `go/time`.Time) (Header) { host stmt "${self}.AccessTime = ${x}" import "archive/tar" }
+        pub fn SetChangeTime(self ∈ Header, x ∈ `go/time`.Time) (Header) { host stmt "${self}.ChangeTime = ${x}" import "archive/tar" }
+        pub fn SetDevmajor(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Devmajor = int64(${x})" import "archive/tar" }
+        pub fn SetDevminor(self ∈ Header, x ∈ Word) (Header) { host stmt "${self}.Devminor = int64(${x})" import "archive/tar" }
+        pub fn SetFormat(self ∈ Header, x ∈ 0..31) (Header) { host stmt "${self}.Format = tar.Format(${x})" import "archive/tar" }
+    }
+    // a Format, held as the integer it is
+    module Format {
+        pub fn String(self ∈ 0..31) (bytestring) pure { host expr "tar.Format(${self}).String()" import "archive/tar" }
+    }
+    module FileInfoNames {
+        use result
+        pub fn Name(self ∈ FileInfoNames) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Size(self ∈ FileInfoNames) (int64) pure { host expr "${self}.Size()" }
+        pub fn Mode(self ∈ FileInfoNames) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode()" }
+        pub fn IsDir(self ∈ FileInfoNames) (Bool) pure { host expr "${self}.IsDir()" }
+        pub fn ModTime(self ∈ FileInfoNames) (`go/time`.Time) pure { host expr "${self}.ModTime()" }
+        pub fn Uname(self ∈ FileInfoNames) (result.Result(bytestring, error)) { host expr "${self}.Uname()" }
+        pub fn Gname(self ∈ FileInfoNames) (result.Result(bytestring, error)) { host expr "${self}.Gname()" }
     }
     module Writer {
         use result
@@ -54,3 +128,4 @@ module go/archive/tar {
 
 axiom `go/archive/tar`.Writer ⊆ `go/io`.Writer
 axiom `go/archive/tar`.Reader ⊆ `go/io`.Reader
+axiom `go/archive/tar`.FileInfoNames ⊆ `go/io/fs`.FileInfo

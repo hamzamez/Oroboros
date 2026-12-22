@@ -13,11 +13,17 @@
 //
 // A DICTIONARY primes the window: NewWriterDict and NewReaderDict must agree on
 // it for D ∘ C = id.
+//
+// A RESETTER is what NewReader and NewReaderDict answer, documented to be one, reached by `go.as`: Reset(r, dict) is the constant map onto what NewReaderDict(r, dict) answers, no
+// dictionary where dict is empty, and the reader's tables are used again. A READER here is what D reads from without reading past its end: Read and ReadByte.
+// READERROR and WRITEERROR are deprecated: no function of Go's answers one any more.
 module go/compress/flate {
     use result
     pub set Writer = host "*flate.Writer"
     pub set CorruptInputError = host "flate.CorruptInputError"
     pub set InternalError = host "flate.InternalError"
+    pub set ReadError = host "*flate.ReadError"
+    pub set WriteError = host "*flate.WriteError"
     pub NoCompression ∈ set { 0 } = host "flate.NoCompression" import "compress/flate"
     pub BestSpeed ∈ set { 1 } = host "flate.BestSpeed" import "compress/flate"
     pub BestCompression ∈ set { 9 } = host "flate.BestCompression" import "compress/flate"
@@ -34,6 +40,20 @@ module go/compress/flate {
     pub fn NewReaderDict(r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (`go/io`.ReadCloser) ensure dict' == dict {
         host expr "flate.NewReaderDict(${r}, ${dict})" import "compress/flate"
     }
+    pub set Resetter = host "flate.Resetter"
+    pub set Reader = host "flate.Reader"
+    module Resetter {
+        use result
+        pub fn Reset(self ∈ Resetter, r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (result.Result((), error)) ensure dict' == dict { host expr "${self}.Reset(${r}, ${dict})" }
+    }
+    module Reader {
+        use result
+        pub fn Read(self ∈ Reader, p ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error))
+                ensure n <= len(p') && len(p') == len(p) {
+            host expr "${self}.Read(${p})"
+        }
+        pub fn ReadByte(self ∈ Reader) (result.Result(0..255, error)) { host expr "${self}.ReadByte()" }
+    }
     module Writer {
         use result
         pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) { host expr "${self}.Write(${p})" import "compress/flate" }
@@ -44,8 +64,15 @@ module go/compress/flate {
     module CorruptInputError {
         pub fn Error(self ∈ CorruptInputError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
     }
+    module ReadError {
+        pub fn Error(self ∈ ReadError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
+    }
+    module WriteError {
+        pub fn Error(self ∈ WriteError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
+    }
     module InternalError {
         pub fn Error(self ∈ InternalError) (bytestring) pure { host expr "${self}.Error()" import "compress/flate" }
     }
+    axiom Reader ⊆ `go/io`.Reader ∩ `go/io`.ByteReader
     axiom Writer ⊆ `go/io`.Writer ∩ `go/io`.WriteCloser
 }

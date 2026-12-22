@@ -19,14 +19,36 @@
 // a handle given that it is left alone, so Open ends the table File answers, and a program that opens entries copies the table first,
 // a handle an entry.
 //
-// WHAT IS NOT DECLARED: the header's other fields, FileInfoHeader and CreateHeader, the registered compressors, CreateRaw and
-// Copy, until a program needs them.
+// A FILEHEADER is an entry without its content: a File holds one, FileInfoHeader makes one of a file's metadata (its base name, size, time and mode, its method
+// STORE), and FileHeaderOf of a name and a method. MODE and SETMODE are the mode kept among the header's ExternalAttrs in Unix's bits: a set mode reads back at
+// its type, its permissions and setuid, setgid and sticky. CREATEHEADER(h) then Write(c) adds (h, c), the content compressed by h's method and its
+// sizes and CRC written after it; the Writer holds h from then on and writes in it, so a program leaves it alone.
+//
+// AN ENTRY'S CONTENT AS STORED is what OpenRaw reads and CreateRaw writes, the method's image and its CRC taken as said; DataOffset is where in the archive
+// it is. COPY(f) is CreateRaw of f's header at OpenRaw of f: f's entry in another archive, nothing decompressed and nothing asked. So the words of
+// entries are written from another's by restriction and by concatenation, at the cost of a copy.
+//
+// SETOFFSET(n) says the archive begins n bytes into what is written, a program with an archive after it; Go panics where something was written already, a
+// condition on the Writer's state that no `where` says.
+//
+// WHAT IS NOT DECLARED: Compressor and Decompressor, functions the host keeps and calls at entries read or written later, and the five that
+// register one (callbacks-tier1-research.md); the header's deprecated fields (the DOS date and time, the 32-bit sizes).
 module go/archive/zip {
     use result
     pub set Writer = host "*zip.Writer"
     pub set Reader = host "*zip.Reader"
     pub set ReadCloser = host "*zip.ReadCloser"
     pub set File = host "*zip.File"
+    pub set FileHeader = host "*zip.FileHeader"
+    // the two methods Go has: the content as it is, and DEFLATE (compress/flate)
+    pub Store ∈ set { 0 } = host "int(zip.Store)" import "archive/zip"
+    pub Deflate ∈ set { 8 } = host "int(zip.Deflate)" import "archive/zip"
+    // a header of two of its fields, the struct's literal
+    pub fn FileHeaderOf(name ∈ bytestring, method ∈ 0..2^16-1) (h ∈ FileHeader) ensure h ↦ _ {
+        host expr "&zip.FileHeader{Name: ${name}, Method: uint16(${method})}" import "archive/zip"
+    }
+    pub fn FileInfoHeader(info ∈ `go/io/fs`.FileInfo) (r ∈ result.Result(FileHeader, error)) ensure r ↦ _ { host expr "zip.FileInfoHeader(${info})" import "archive/zip" }
+    pub fn ErrInsecurePath() (error) pure { host expr "zip.ErrInsecurePath" import "archive/zip" }
     pub fn OpenReader(name ∈ bytestring) (r ∈ result.Result(ReadCloser, error)) ensure r ↦ _ { host expr "zip.OpenReader(${name})" import "archive/zip" }
     pub fn ErrChecksum() (error) pure { host expr "zip.ErrChecksum" import "archive/zip" }
     pub fn ErrFormat() (error) pure { host expr "zip.ErrFormat" import "archive/zip" }
@@ -38,6 +60,11 @@ module go/archive/zip {
         pub fn Create(self ∈ Writer, name ∈ bytestring) (result.Result(`go/io`.Writer, error)) { host expr "${self}.Create(${name})" import "archive/zip" }
         pub fn SetComment(self ∈ Writer, c ∈ bytestring) (result.Result((), error)) { host expr "${self}.SetComment(${c})" import "archive/zip" }
         pub fn Flush(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Flush()" import "archive/zip" }
+        pub fn CreateHeader(self ∈ Writer, h ∈ FileHeader) (result.Result(`go/io`.Writer, error)) { host expr "${self}.CreateHeader(${h})" import "archive/zip" }
+        pub fn CreateRaw(self ∈ Writer, h ∈ FileHeader) (result.Result(`go/io`.Writer, error)) { host expr "${self}.CreateRaw(${h})" import "archive/zip" }
+        pub fn Copy(self ∈ Writer, f ∈ `go/archive/zip`.File) (result.Result((), error)) { host expr "${self}.Copy(${f})" import "archive/zip" }
+        // before anything is written, or Go panics
+        pub fn SetOffset(self ∈ Writer, n ∈ Word) (Writer) where n >= 0 { host stmt "${self}.SetOffset(int64(${n}))" import "archive/zip" }
         // every regular file and directory of fsys, walked from its root, each an entry of its name
         pub fn AddFS(self ∈ Writer, fsys ∈ `go/io/fs`.FS) (result.Result((), error)) { host expr "${self}.AddFS(${fsys})" import "archive/zip" }
         pub fn Close(self ∈ Writer) (result.Result((), error)) { host expr "${self}.Close()" import "archive/zip" }
@@ -60,7 +87,14 @@ module go/archive/zip {
     module File {
         use result
         pub fn Open(self ∈ File) (r ∈ result.Result(`go/io`.ReadCloser, error)) ensure r ↦ _ { host expr "${self}.Open()" import "archive/zip" }
+        pub fn OpenRaw(self ∈ File) (r ∈ result.Result(`go/io`.Reader, error)) ensure r ↦ _ { host expr "${self}.OpenRaw()" import "archive/zip" }
+        // reads the archive: where the entry's content begins in it
+        pub fn DataOffset(self ∈ File) (result.Result(-2^63..2^63-1, error)) { host expr "${self}.DataOffset()" import "archive/zip" }
         pub fn Mode(self ∈ File) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode()" import "archive/zip" }
+        pub fn SetMode(self ∈ File, mode ∈ `go/io/fs`.FileMode) (File) { host stmt "${self}.SetMode(${mode})" import "archive/zip" }
+        pub fn FileInfo(self ∈ File) (`go/io/fs`.FileInfo) pure { host expr "${self}.FileInfo()" import "archive/zip" }
+        // the header the File holds, and not a copy
+        pub fn FileHeader(self ∈ File) (`go/archive/zip`.FileHeader) pure { host expr "(&${self}.FileHeader)" import "archive/zip" }
         // the header's fields
         pub fn Name(self ∈ File) (bytestring) pure { host expr "${self}.Name" import "archive/zip" }
         pub fn Comment(self ∈ File) (bytestring) pure { host expr "${self}.Comment" import "archive/zip" }
@@ -69,5 +103,37 @@ module go/archive/zip {
         pub fn CRC32(self ∈ File) (0..2^32-1) pure { host expr "int(${self}.CRC32)" import "archive/zip" }
         pub fn CompressedSize64(self ∈ File) (0..2^64-1) pure { host expr "${self}.CompressedSize64" import "archive/zip" }
         pub fn UncompressedSize64(self ∈ File) (0..2^64-1) pure { host expr "${self}.UncompressedSize64" import "archive/zip" }
+    }
+    module FileHeader {
+        pub fn Mode(self ∈ FileHeader) (`go/io/fs`.FileMode) pure { host expr "${self}.Mode()" import "archive/zip" }
+        pub fn SetMode(self ∈ FileHeader, mode ∈ `go/io/fs`.FileMode) (FileHeader) { host stmt "${self}.SetMode(${mode})" import "archive/zip" }
+        pub fn FileInfo(self ∈ FileHeader) (`go/io/fs`.FileInfo) pure { host expr "${self}.FileInfo()" import "archive/zip" }
+        // the fields, read
+        pub fn Name(self ∈ FileHeader) (bytestring) pure { host expr "${self}.Name" import "archive/zip" }
+        pub fn Comment(self ∈ FileHeader) (bytestring) pure { host expr "${self}.Comment" import "archive/zip" }
+        pub fn NonUTF8(self ∈ FileHeader) (Bool) pure { host expr "${self}.NonUTF8" import "archive/zip" }
+        pub fn Method(self ∈ FileHeader) (0..2^16-1) pure { host expr "int(${self}.Method)" import "archive/zip" }
+        pub fn Flags(self ∈ FileHeader) (0..2^16-1) pure { host expr "int(${self}.Flags)" import "archive/zip" }
+        pub fn CreatorVersion(self ∈ FileHeader) (0..2^16-1) pure { host expr "int(${self}.CreatorVersion)" import "archive/zip" }
+        pub fn ReaderVersion(self ∈ FileHeader) (0..2^16-1) pure { host expr "int(${self}.ReaderVersion)" import "archive/zip" }
+        pub fn Modified(self ∈ FileHeader) (`go/time`.Time) pure { host expr "${self}.Modified" import "archive/zip" }
+        pub fn CRC32(self ∈ FileHeader) (0..2^32-1) pure { host expr "int(${self}.CRC32)" import "archive/zip" }
+        pub fn CompressedSize64(self ∈ FileHeader) (0..2^64-1) pure { host expr "${self}.CompressedSize64" import "archive/zip" }
+        pub fn UncompressedSize64(self ∈ FileHeader) (0..2^64-1) pure { host expr "${self}.UncompressedSize64" import "archive/zip" }
+        pub fn ExternalAttrs(self ∈ FileHeader) (0..2^32-1) pure { host expr "int(${self}.ExternalAttrs)" import "archive/zip" }
+        pub fn Extra(self ∈ FileHeader) (Array(0..255)) { host expr "${self}.Extra" import "archive/zip" }
+        // and written
+        pub fn SetName(self ∈ FileHeader, x ∈ bytestring) (FileHeader) { host stmt "${self}.Name = ${x}" import "archive/zip" }
+        pub fn SetComment(self ∈ FileHeader, x ∈ bytestring) (FileHeader) { host stmt "${self}.Comment = ${x}" import "archive/zip" }
+        pub fn SetNonUTF8(self ∈ FileHeader, x ∈ Bool) (FileHeader) { host stmt "${self}.NonUTF8 = ${x}" import "archive/zip" }
+        pub fn SetMethod(self ∈ FileHeader, x ∈ 0..2^16-1) (FileHeader) { host stmt "${self}.Method = uint16(${x})" import "archive/zip" }
+        pub fn SetFlags(self ∈ FileHeader, x ∈ 0..2^16-1) (FileHeader) { host stmt "${self}.Flags = uint16(${x})" import "archive/zip" }
+        pub fn SetCreatorVersion(self ∈ FileHeader, x ∈ 0..2^16-1) (FileHeader) { host stmt "${self}.CreatorVersion = uint16(${x})" import "archive/zip" }
+        pub fn SetReaderVersion(self ∈ FileHeader, x ∈ 0..2^16-1) (FileHeader) { host stmt "${self}.ReaderVersion = uint16(${x})" import "archive/zip" }
+        pub fn SetModified(self ∈ FileHeader, x ∈ `go/time`.Time) (FileHeader) { host stmt "${self}.Modified = ${x}" import "archive/zip" }
+        pub fn SetCRC32(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.CRC32 = uint32(${x})" import "archive/zip" }
+        pub fn SetCompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.CompressedSize64 = ${x}" import "archive/zip" }
+        pub fn SetUncompressedSize64(self ∈ FileHeader, x ∈ 0..2^64-1) (FileHeader) { host stmt "${self}.UncompressedSize64 = ${x}" import "archive/zip" }
+        pub fn SetExternalAttrs(self ∈ FileHeader, x ∈ 0..2^32-1) (FileHeader) { host stmt "${self}.ExternalAttrs = uint32(${x})" import "archive/zip" }
     }
 }

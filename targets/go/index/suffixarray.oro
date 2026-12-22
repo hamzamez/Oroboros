@@ -7,7 +7,8 @@
 // n = 0. An Index is the pair (t, SA): New builds it and keeps t (its Bytes are t, a window the program must not write),
 // Write and Read are an encoding and its inverse, Read ∘ Write the identity on what Lookup answers.
 //
-// WHAT IS NOT DECLARED: FindAllIndex, whose answer is a table of pairs of a regexp's matches (a table of tables).
+// FINDALLINDEX(r, n) is a regular expression's matches that do not overlap, each a pair [i, j) of the text, ascending: all of them for n < 0, found by Lookup of the text
+// every match begins with where r has one, and at most n of them otherwise, which need not be the first n.
 module go/index/suffixarray {
     pub set Index = host "*suffixarray.Index"
     pub fn New(data ∈ Array(0..255)) (r ∈ Index) ensure r ↦ _ && data' == data && `go/index/suffixarray/Index`.size(r) == len(data) { host expr "suffixarray.New(${data})" import "index/suffixarray" }
@@ -22,6 +23,7 @@ module go/index/suffixarray {
                 (∀ k ∈ 0..len(r) - 1 : r[k] >= 0 && r[k] + len(s) <= `go/index/suffixarray/Index`.size(self)) {
             host expr "${self}.Lookup(${s}, ${n})" import "index/suffixarray"
         }
+        pub fn FindAllIndex(self ∈ Index, r ∈ `go/regexp`.Regexp, n ∈ Word) (m ∈ Array(Array(Word))) pure ensure m ↦ _ { host expr "${self}.FindAllIndex(${r}, ${n})" import "index/suffixarray" }
         pub fn Write(self ∈ Index, w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "${self}.Write(${w})" import "index/suffixarray" }
         pub fn Read(self ∈ Index, r ∈ `go/io`.Reader) (result.Result((), error)) { host expr "${self}.Read(${r})" import "index/suffixarray" }
     }

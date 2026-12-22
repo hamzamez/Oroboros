@@ -11,6 +11,9 @@
 // until Close. Off C's image D fails with a CorruptInputError or
 // io.ErrUnexpectedEOF. No call is pure: each Reader and Writer has state.
 //
+// A RESETTER is what NewReader answers, documented to be one, reached by `go.as`: Reset(r, dict) is the constant map onto what NewReaderDict(r, dict) answers, no dictionary
+// where dict is empty, and the reader's tables are used again. It fails where r does not begin as a stream does, and may be reset again after.
+//
 // The trailer is hash/adler32's checksum of the uncompressed bytes.
 module go/compress/zlib {
     use result
@@ -35,6 +38,11 @@ module go/compress/zlib {
     pub fn ErrChecksum() (error) pure { host expr "zlib.ErrChecksum" import "compress/zlib" }
     pub fn ErrDictionary() (error) pure { host expr "zlib.ErrDictionary" import "compress/zlib" }
     pub fn ErrHeader() (error) pure { host expr "zlib.ErrHeader" import "compress/zlib" }
+    pub set Resetter = host "zlib.Resetter"
+    module Resetter {
+        use result
+        pub fn Reset(self ∈ Resetter, r ∈ `go/io`.Reader, dict ∈ Array(0..255)) (result.Result((), error)) ensure dict' == dict { host expr "${self}.Reset(${r}, ${dict})" }
+    }
     module Writer {
         use result
         pub fn Write(self ∈ Writer, p ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) { host expr "${self}.Write(${p})" import "compress/zlib" }

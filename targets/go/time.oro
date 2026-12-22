@@ -46,12 +46,21 @@
 //   - Timer, Ticker, NewTimer, NewTicker, After, Tick, AfterFunc: a timer's
 //     value is a channel the host writes later, concurrency (ADR 0081, not
 //     built), and AfterFunc's callback runs on another goroutine;
-//   - Time's pointer-receiver methods that write the program's value
-//     (UnmarshalBinary, UnmarshalText, UnmarshalJSON, GobDecode): a cell the
-//     host writes, `inout`, not tried here;
 //   - the encoding interfaces' axioms (encoding.TextMarshaler and its kin), with
-//     encoding;
-//   - LoadLocationFromTZData, whose table is a zoneinfo file's bytes.
+//     encoding.
+//
+// THE DECODERS (UnmarshalText, UnmarshalJSON, UnmarshalBinary, GobDecode) are the
+// encodings' retractions onto a cell of the program's, `self ∈ Time inout`:
+// Unmarshal ∘ Marshal is the instant at its offset, the location's name not kept.
+// ON FAILURE none leaves a value half written (time.go, format_rfc3339.go):
+// UnmarshalText writes the ZERO TIME; UnmarshalJSON does too for a string that is
+// no time, and leaves the cell as it was where the text is no string;
+// UnmarshalBinary and GobDecode check the version and the length first and leave
+// it as it was. JSON's null leaves it too, and is no failure.
+//
+// A ZONEINFO FILE (LoadLocationFromTZData) is a location as a table: the instants
+// at which the offset changes, ascending, and the rule after the last. ZoneBounds
+// is the piece an instant is in, so the pieces walked end to start are the table.
 module go/time {
     use result
     pub set Time = host "time.Time"
@@ -149,6 +158,11 @@ module go/time {
         host expr "time.LoadLocation(${name})" import "time"
     }
 
+    // …of a zoneinfo file's bytes, read and not kept, under a name of the caller's
+    pub fn LoadLocationFromTZData(name ∈ bytestring, data ∈ Array(0..255)) (result.Result(Location, error)) ensure data' == data && data' ↦ _ {
+        host expr "time.LoadLocationFromTZData(${name}, ${data})" import "time"
+    }
+
     module Location {
         pub fn String(self ∈ Location) (bytestring) pure { host expr "${self}.String()" import "time" }
     }
@@ -240,8 +254,12 @@ module go/time {
         pub fn MarshalText(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalText()" }
         pub fn MarshalJSON(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalJSON()" }
         pub fn MarshalBinary(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.MarshalBinary()" }
+        pub fn UnmarshalText(self ∈ Time inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.UnmarshalText(${data})" }
+        pub fn UnmarshalJSON(self ∈ Time inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.UnmarshalJSON(${data})" }
+        pub fn UnmarshalBinary(self ∈ Time inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.UnmarshalBinary(${data})" }
+        pub fn GobDecode(self ∈ Time inout, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data && data' ↦ _ { host expr "${self}.GobDecode(${data})" }
         pub fn GobEncode(self ∈ Time) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.GobEncode()" }
-        pub fn AppendText(self ∈ Time, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) {
+        pub fn AppendText(self ∈ Time, b ∈ Array(0..255)) (result.Result(Array(0..255), error)) pure {
             host expr "${self}.AppendText(${b})"
         }
         pub fn AppendBinary(self ∈ Time, b ∈ Array(0..255) linear) (b' ∈ Array(0..255) linear, r ∈ result.Result((), error)) {

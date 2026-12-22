@@ -1,0 +1,109 @@
+// ziped: AN ARCHIVE EDITED WITHOUT DECOMPRESSING WHAT STAYS.
+//
+//   ziped -d IN OUT NAME...      IN without the entries of these names
+//   ziped -a IN OUT FILE...      IN with these files, each at its base name with its own time and mode, in place of the entries of those names
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's archive/zip (targets/go). An archive is a word of entries that stands for a finite map m, a later entry of a name winning. Taking names N away is the
+// word restricted to those outside N, whose map is m restricted; adding the files f is that followed by f's own word, whose map is f over m. An entry that stays is copied as it is stored,
+// its header and its compressed bytes, and is asked nothing: a content already wrong stays wrong, and `unzip -t` says so.
+//
+// The archive read is never the one written: OUT is made anew, and a failure leaves an OUT that no reader takes for whole, its directory unwritten. Status 0; 1 where -d was given a name
+// the archive has not, said, the rest done; 2 where nothing was.
+use go
+use go/os as gos
+use go/os/File
+use go/io
+use go/io/fs/FileInfo as Info
+use go/io/fs/FileMode as Mode
+use go/archive/zip
+use go/archive/zip/ReadCloser as Archive
+use go/archive/zip/File as Entry
+use go/archive/zip/FileHeader as Header
+use go/archive/zip/Writer as Zip
+use go/path/filepath
+use go/fmt
+use result
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "ziped:", what, e)) }
+
+// whether name is one of av[4..], each as `as` reads it
+fn among(av, as, name) { loop i = 4 { i >= len(av) -> false; go.`==`(as(av[i]), name) -> true; else -> again(i + 1) } }
+
+// the entries of es whose names are not among av's, written to z as they are stored: how many failed
+fn rest(z, es, av, as) {
+    loop i = 0, bad = 0 {
+        i >= len(es) -> bad
+        among(av, as, Entry.Name(es[i])) -> again(i + 1, bad)
+        else -> case Zip.Copy(z, es[i]) { result.'err(e) -> { say(go.text(Entry.Name(es[i])) ++ ":", e); again(i + 1, bad + 1) }; result.'ok(u) -> again(i + 1, bad) }
+    }
+}
+
+// the file at path as an entry of its base name, compressed: 0, or 1 and said
+fn add(z, path) {
+    case gos.Open(path) {
+        result.'err(e) -> { say("a file:", e); 1 }
+        result.'ok(f) -> {
+            wrong = case File.Stat(f) {
+                result.'err(e) -> 'some(e)
+                result.'ok(info) -> if !Mode.IsRegular(Info.Mode(info)) { say(go.text(path) ++ ":", "not a regular file"); 'some(zip.ErrFormat()) } else {
+                    case zip.FileInfoHeader(info) {
+                        result.'err(e) -> 'some(e)
+                        result.'ok(h) -> {
+                            ignore(Header.SetMethod(h, zip.Deflate))
+                            case Zip.CreateHeader(z, h) {
+                                result.'err(e) -> 'some(e)
+                                result.'ok(w) -> { (n, r) = io.Copy(w, f); ignore(n); case r { result.'err(e) -> 'some(e); result.'ok(u) -> 'none } }
+                            }
+                        }
+                    }
+                }
+            }
+            ignore(File.Close(f))
+            case wrong { 'some(e) -> { say(go.text(path) ++ ":", e); 1 }; 'none -> 0 }
+        }
+    }
+}
+
+fn adds(z, av) { loop i = 4, bad = 0 { i >= len(av) -> bad; else -> again(i + 1, bad + add(z, av[i])) } }
+
+// how many of av's names no entry has, each said
+fn missing(es, av) {
+    loop i = 4, n = 0 {
+        i >= len(av) -> n
+        else -> {
+            has = loop k = 0 { k >= len(es) -> false; go.`==`(Entry.Name(es[k]), av[i]) -> true; else -> again(k + 1) }
+            if has { again(i + 1, n) } else { say("no such entry:", av[i]); again(i + 1, n + 1) }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    adding = len(av) > 1 && go.`==`(av[1], "-a")
+    gos.Exit(if len(av) < 5 || !(adding || go.`==`(av[1], "-d")) { ignore(fmt.Fprintln(gos.Stderr(), "usage: ziped -d IN OUT NAME... | ziped -a IN OUT FILE...")); 2 } else {
+        case zip.OpenReader(av[2]) {
+            result.'err(e) -> { say("the archive:", e); 2 }
+            result.'ok(a) -> {
+                es = alloc(Archive.File(a))
+                s = case gos.OpenFile(av[3], gos.`O_WRONLY` | gos.`O_CREATE`() | gos.`O_EXCL`(), 0x1B6) {
+                    result.'err(e) -> { say("the output:", e); 2 }
+                    result.'ok(f) -> {
+                        z = zip.NewWriter(f)
+                        said = Zip.SetComment(z, Archive.Comment(a))
+                        bad = if adding { rest(z, es, av, fn(n) { filepath.Base(n) }) + adds(z, av) } else { rest(z, es, av, fn(n) { n }) }
+                        // the directory is what makes it an archive: written only where every entry was
+                        done = if bad > 0 { ignore(said); 2 } else {
+                            case said { result.'err(e) -> { say("the comment:", e); 2 }; result.'ok(u) -> case Zip.Close(z) { result.'err(e) -> { say("the output:", e); 2 }; result.'ok(u) -> 0 } }
+                        }
+                        case File.Close(f) {
+                            result.'err(e) -> { say("the output:", e); 2 }
+                            result.'ok(u) -> if done != 0 { done } else if adding { 0 } else if missing(es, av) > 0 { 1 } else { 0 }
+                        }
+                    }
+                }
+                ignore(Archive.Close(a))
+                s
+            }
+        }
+    })
+}

@@ -1,9 +1,14 @@
-// image/draw, DECLARED BY HAND, in part. Read off src/image/draw in the Go 1.27 toolchain.
+// image/draw, DECLARED BY HAND. Read off src/image/draw in the Go 1.27 toolchain.
 //
-// THE ALGEBRA. Draw(dst, r, src, sp, op) composes src's pixels onto dst's over r, pointwise. SRC replaces: d' = s. OVER is
-// Porter and Duff's (1984) operator on premultiplied colours, d' = s + d·(1 − α_s), which over ℝ is a monoid with the
-// transparent colour its identity. Go computes it in 16-bit fixed point, per channel of bytes (drawFillOver, a uniform source
-// over an RGBA destination):
+// THE ALGEBRA. A drawing composes src's pixels onto dst's over a rectangle r of dst, POINTWISE, the pixel of dst at r's corner with src's at sp
+// (and a mask's at mp): it is clipped to where all of them are defined, so no argument is refused. With m the mask's alpha there, 1 with none,
+//
+//   SRC    d' = s·m                      replaces
+//   OVER   d' = s·m + d·(1 − α_s·m)      Porter and Duff's (1984) operator on premultiplied colours
+//
+// so DrawMask is Draw of the product of source and mask, and over ℝ Over is a monoid whose identity is the clear colour, Src the left-zero band
+// (the last drawn stays). A picture drawn onto itself is read as it was before (Go goes backward where the two overlap). Go computes
+// Over in 16-bit fixed point, per channel of bytes (drawFillOver, a uniform source over an RGBA destination):
 //
 //   d' = ⌊(⌊d·a / 65535⌋ + 257·s) / 256⌋,   a = (65535 − 257·α)·257,
 //
@@ -12,17 +17,83 @@
 // −254 ≤ 255·d' − (255·s + d·(255 − α)) ≤ 253 over every triple (s ≤ α). Rounded, OVER is a monoid only up to a defect: the
 // two bracketings of three colours differ by up to 2 on a grid of them (the acceptance program measures it).
 //
-// WHAT IS NOT DECLARED: DrawMask, the Drawer and Quantizer interfaces, FloydSteinberg, RGBA64Image.
-// A bare Image here is declared by two scopes, this one and go/image, so it is written by its path (ADR 0218).
+// A DRAWER is a drawing with its operator chosen: each Op is one, and FLOYDSTEINBERG is Src onto a palette's picture with each pixel's rounding
+// error given to four of its neighbours not yet drawn, 7, 3, 5 and 1 sixteenths of it. It is no pointwise function of src: what is kept is a
+// region's mean and not a pixel's colour.
+//
+// A QUANTIZER makes a palette for a picture. Go has none of its own, so a program holds one only where another package gives it.
+//
+// WHAT IS NOT DECLARED: DrawMask's nil mask, which is Draw. A program's own type as an Image, a Drawer or a Quantizer is a wall, the host
+// calling the program's methods.
+//
+// A bare Image or RGBA64Image here is declared by two scopes, this one and go/image, so it is written by its path (ADR 0218).
 module go/image/draw {
     use go/image
     pub set Image = host "draw.Image"
+    pub set RGBA64Image = host "draw.RGBA64Image"
+    pub set Drawer = host "draw.Drawer"
+    pub set Quantizer = host "draw.Quantizer"
+    // the two operators, Go's Op held as the integer it is
     pub Over ∈ set { 0 } = host "int(draw.Over)" import "image/draw"
     pub Src ∈ set { 1 } = host "int(draw.Src)" import "image/draw"
+    pub fn FloydSteinberg() (Drawer) pure { host expr "draw.FloydSteinberg" import "image/draw" }
     pub fn Draw(dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point, op ∈ 0..1) (`go/image/draw`.Image) {
         host stmt "draw.Draw(${dst}, ${r}, ${src}, ${sp}, draw.Op(${op}))" import "image/draw"
     }
+    pub fn DrawMask(dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point, mask ∈ image.Image, mp ∈ image.Point, op ∈ 0..1) (`go/image/draw`.Image) {
+        host stmt "draw.DrawMask(${dst}, ${r}, ${src}, ${sp}, ${mask}, ${mp}, draw.Op(${op}))" import "image/draw"
+    }
+    module Op {
+        use go/image
+        // the operator as a Drawer, Go's conversion to the interface
+        pub fn Drawer(self ∈ 0..1) (Drawer) pure { host expr "draw.Drawer(draw.Op(${self}))" import "image/draw" }
+        pub fn Draw(self ∈ 0..1, dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point) (0..1) {
+            host stmt "draw.Op(${self}).Draw(${dst}, ${r}, ${src}, ${sp})" import "image/draw"
+        }
+    }
+    module Drawer {
+        use go/image
+        pub fn Draw(self ∈ Drawer, dst ∈ `go/image/draw`.Image, r ∈ image.Rectangle, src ∈ image.Image, sp ∈ image.Point) (Drawer) {
+            host stmt "${self}.Draw(${dst}, ${r}, ${src}, ${sp})" import "image/draw"
+        }
+    }
+    module Quantizer {
+        use go/image
+        use go/image/color
+        // colours of m's after p's, as many as p's table has room for: what p shares a table with is written past its end
+        pub fn Quantize(self ∈ Quantizer, p ∈ color.Palette, m ∈ image.Image) (color.Palette) { host expr "${self}.Quantize(${p}, ${m})" import "image/draw" }
+    }
+    module Image {
+        use go/image
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image/draw`.Image) (color.Model) pure { host expr "${self}.ColorModel()" import "image/draw" }
+        pub fn Bounds(self ∈ `go/image/draw`.Image) (image.Rectangle) pure { host expr "${self}.Bounds()" import "image/draw" }
+        pub fn At(self ∈ `go/image/draw`.Image, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image/draw" }
+        pub fn Set(self ∈ `go/image/draw`.Image, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image/draw`.Image) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image/draw" }
+    }
+    module RGBA64Image {
+        use go/image
+        use go/image/color
+        pub fn ColorModel(self ∈ `go/image/draw`.RGBA64Image) (color.Model) pure { host expr "${self}.ColorModel()" import "image/draw" }
+        pub fn Bounds(self ∈ `go/image/draw`.RGBA64Image) (image.Rectangle) pure { host expr "${self}.Bounds()" import "image/draw" }
+        pub fn At(self ∈ `go/image/draw`.RGBA64Image, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image/draw" }
+        pub fn RGBA64At(self ∈ `go/image/draw`.RGBA64Image, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image/draw" }
+        pub fn Set(self ∈ `go/image/draw`.RGBA64Image, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image/draw`.RGBA64Image) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image/draw" }
+        pub fn SetRGBA64(self ∈ `go/image/draw`.RGBA64Image, x ∈ Word, y ∈ Word, c ∈ color.RGBA64) (`go/image/draw`.RGBA64Image) { host stmt "${self}.SetRGBA64(${x}, ${y}, ${c})" import "image/draw" }
+    }
 }
 
-// another module's type, so at the file's root: an axiom's subject inside a module is that module's own
-axiom `go/image`.RGBA ⊆ `go/image/draw`.Image
+// at the file's root, by their paths: an axiom's subject inside a module is that module's own, and most of these are image's
+axiom `go/image/draw`.RGBA64Image ⊆ `go/image/draw`.Image
+axiom `go/image/draw`.RGBA64Image ⊆ `go/image`.RGBA64Image
+axiom `go/image/draw`.Image ⊆ `go/image`.Image
+axiom `go/image`.RGBA ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.RGBA64 ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.NRGBA ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.NRGBA64 ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.Alpha ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.Alpha16 ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.Gray ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.Gray16 ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.CMYK ⊆ `go/image/draw`.RGBA64Image
+axiom `go/image`.Paletted ⊆ `go/image/draw`.RGBA64Image

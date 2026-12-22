@@ -37,7 +37,7 @@ func TestGuardsOverTheIntegers(t *testing.T) {
 			"export fn f(k ∈ 0..9) (Int) { x = if k == 0 { 9223372036854775809 } else { -5 }; x * 3 }", &ir.PlantDoubleJoinsWords, nil},
 		{"a choice of a constant past the word and a negative one", "browser",
 			"export fn f(k ∈ 0..9, q ∈ 0..3) (Int) { x = if k == 0 { -5 } else { 9007199254740993 }; loop i = 0, x = x { i >= q -> x; else -> again(i + 1, x * 3 - x * 2) } }",
-			&ir.PlantConstantNoSupplyToAJoin, nil},
+			&ir.PlantTwoWordsUnjoined, nil},
 		{"a numeral's remainder by a negative constant", "windows",
 			"export fn f(q ∈ 1..300) (Int) { x = loop i = 1, x = 1 { i > q -> x; else -> again(i + 1, x * -3) }; if x % -5 == 3 { 1 } else { 0 } }", &ir.PlantDividedByNegative, []*bool{&ir.PlantOnePassByAnyWord, &ir.PlantFitUnasked}},
 		{"an unsigned word's remainder by a negative constant", "go",

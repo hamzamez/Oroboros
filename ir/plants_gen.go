@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 662 planted faults, registered so that a memo can key on the active ones.
+// 664 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -18,6 +18,7 @@ func init() {
 		"PlantAnsweredTextsUnowned":         &PlantAnsweredTextsUnowned,
 		"PlantAnyNoSort":                    &PlantAnyNoSort,
 		"PlantAppliedSetBare":               &PlantAppliedSetBare,
+		"PlantArgumentUnsolved":             &PlantArgumentUnsolved,
 		"PlantArmBoundUnproposed":           &PlantArmBoundUnproposed,
 		"PlantArmConditionOnce":             &PlantArmConditionOnce,
 		"PlantArmConstantsUnread":           &PlantArmConstantsUnread,
@@ -102,7 +103,6 @@ func init() {
 		"PlantConstKindUnchecked":           &PlantConstKindUnchecked,
 		"PlantConstantInTheWord":            &PlantConstantInTheWord,
 		"PlantConstantIndicesUnread":        &PlantConstantIndicesUnread,
-		"PlantConstantNoSupplyToAJoin":      &PlantConstantNoSupplyToAJoin,
 		"PlantConstantNotSpined":            &PlantConstantNotSpined,
 		"PlantConstantPieces":               &PlantConstantPieces,
 		"PlantConstantSpined":               &PlantConstantSpined,
@@ -204,6 +204,7 @@ func init() {
 		"PlantFnRegionUnworded":             &PlantFnRegionUnworded,
 		"PlantFnReleasedEarly":              &PlantFnReleasedEarly,
 		"PlantFootprintUnproven":            &PlantFootprintUnproven,
+		"PlantFuelRefilled":                 &PlantFuelRefilled,
 		"PlantFusedKeepsItsLemma":           &PlantFusedKeepsItsLemma,
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
 		"PlantGhostKept":                    &PlantGhostKept,
@@ -460,6 +461,7 @@ func init() {
 		"PlantRankAxiomUnread":              &PlantRankAxiomUnread,
 		"PlantRankLicenseUnproven":          &PlantRankLicenseUnproven,
 		"PlantRankUnguardedIR":              &PlantRankUnguardedIR,
+		"PlantReadAtItsValue":               &PlantReadAtItsValue,
 		"PlantReadBackRingOnly":             &PlantReadBackRingOnly,
 		"PlantReadKeyUntested":              &PlantReadKeyUntested,
 		"PlantRealizeUnasked":               &PlantRealizeUnasked,

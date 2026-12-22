@@ -1,0 +1,43 @@
+// A linked list reversed in place, proven. A list is a table of links: the cell after k is next[k], and 8, no cell, is its end.
+use io
+
+// at(next, h, k) is the k-th cell of the list from h.
+spec at(next ∈ Array(0..8), h ∈ 0..8, k ∈ Nat) (Int) { if k == 0 { h } else { if at(next, h, k - 1) == 8 { 8 } else { next[at(next, h, k - 1)] } } }
+
+// reverse turns every link of the m cells from h, in place: a is the table as it was given. The answer is the last cell, now the first, and each cell's link is to the one before it.
+fn reverse(a ∈ Array(0..8), next ∈ Array(0..8) linear, h ∈ 0..8, m ∈ 0..8) (r ∈ 0..8)
+        where len(a) == 8 && len(next) == 8 && (∀ j ∈ 0..7 : next[j] == a[j]) &&
+              at(a, h, m) == 8 && (∀ k ∈ 0..m-1 : at(a, h, k) != 8) &&                        // m cells and then the end
+              (∀ i ∈ 0..m-1 : ∀ j ∈ 0..m-1 : i < j ⇒ at(a, h, i) != at(a, h, j))              // no cell twice
+        ensure (m > 0 ⇒ r == at(a, h, m - 1) && next'[h] == 8) && (m == 0 ⇒ r == 8) &&
+               (∀ j ∈ 1..m-1 : next'[at(a, h, j)] == at(a, h, j - 1)) {
+    loop p = h, r = 8, n = 0
+        invariant n <= m && p == at(a, h, n) && (n == 0 ⇒ r == 8) && (n > 0 ⇒ r == at(a, h, n - 1)) &&
+                  (∀ j ∈ n..m-1 : next[at(a, h, j)] == a[at(a, h, j)]) &&
+                  (n > 0 ⇒ next[h] == 8) && (∀ j ∈ 1..n-1 : next[at(a, h, j)] == at(a, h, j - 1)) {
+        p == 8 -> r
+        else -> { q = next[p]; next[p] := r; again(q, p, n + 1) }
+    }
+}
+
+// show prints the cells from h.
+fn show(next ∈ Array(0..8), h ∈ 0..8) () where len(next) == 8 {
+    loop p = h, n = 0 {
+        p == 8 || n >= 8 -> ()
+        else -> { io.print_int(p); again(next[p], n + 1) }
+    }
+}
+
+// up is why a table in which each cell's link is to the one above it is a list of all 8, from 0.
+lemma up(a ∈ Array(0..8), m ∈ 0..7) where len(a) == 8 && (∀ j ∈ 0..7 : a[j] == j + 1) ensure ∀ k ∈ 0..m : at(a, 0, k) == k {
+    if m > 0 { assert up(a, m - 1) }
+}
+
+export fn main() () {
+    a = array { k + 1 : k ∈ 0..7 }
+    var next := array { a[k] : k ∈ 0..7 }
+    show(next, 0)
+    assert up(a, 7)
+    first = reverse(a, next, 0, 8)
+    show(next, first)
+}

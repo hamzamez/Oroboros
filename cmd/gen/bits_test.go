@@ -177,7 +177,18 @@ func TestADefinitionInAClaimKeepsItsPromise(t *testing.T) {
 	one := of("assert far(p, t[0]) == hamming.apart(64, p, t[0])")
 	// under -checked, a claim not proven is each call's, and run there: it says nothing of a call that is not made
 	openly := "use go/math/bits as word\nfn few(x ∈ 0..2^32, k ∈ 0..100) (r ∈ Int) ensure r <= k { word.OnesCount64(x) }\nexport fn f(x ∈ 0..2^32) (r ∈ Int) {\n    n = few(x, 70)\n    assert CLAIM\n    n\n}\n"
+	// what a body claims is each call's to owe, and a claim makes no call: the promise stands on it only where it is proven
+	const counts = "use go/math/bits as word\nfn g(n ∈ 0..9) (r ∈ Int) ensure r REL { c = word.OnesCount64(n)\n assert c REL\n c }\n"
+	const through = "fn h(n ∈ 0..9) (r ∈ Int) ensure r REL { g(n) }\n"
+	const asks = "export fn f(k ∈ 0..3) (Int) { assert OF(k) REL\n k }\n"
+	said := func(text, of, rel string) string {
+		return strings.NewReplacer("REL", rel, "OF", of).Replace(text + asks)
+	}
+	onItsWord := said(counts, "g", "== 5")
 	verdicts(t, []struct{ what, src, why string }{
+		{"its body's claim proven", said(counts, "g", ">= 0"), ""},
+		{"its body's claim not proven", onItsWord, openAssert},
+		{"one it calls has a claim not proven", said(counts+through, "h", "== 5"), openAssert},
 		{"of one", one, ""},
 		{"of each", of("assert ∀ q ∈ 0..len(t) - 1 : far(p, t[q]) == hamming.apart(64, p, t[q])"), ""},
 		{"the value the program computed", of("d = far(p, t[0])\n    assert d == far(p, t[0])"), ""},
@@ -203,8 +214,14 @@ func TestADefinitionInAClaimKeepsItsPromise(t *testing.T) {
 	if !refusedWith(t, &eval.PlantDefinitionLawUnsaid, one) {
 		t.Error("with a definition unfolded and its promise left, the claim should not follow")
 	}
+	eval.PlantPromiseOnItsBodysWord = true
+	err := logicGen(t, onItsWord)
+	eval.PlantPromiseOnItsBodysWord = false
+	if err != nil {
+		t.Errorf("with a promise taken on its body's own word, the false claim should follow: %v", err)
+	}
 	eval.PlantOpenDefinitionLaw = true
-	err := checked()
+	err = checked()
 	eval.PlantOpenDefinitionLaw = false
 	if err != nil {
 		t.Errorf("with a promise believed that is not proven, the claim should follow from it: %v", err)

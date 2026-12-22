@@ -197,8 +197,6 @@ type bigs struct {
 	spared map[V]bool // the closed constants left to E (eLiteral)
 	// widenAtCall: a host's parameter in the rung takes an argument here, a widening the rewrite makes whatever is held exactly
 	widenAtCall bool
-	// lits are the closed constants, by their numbers
-	lits map[V]*big.Int
 	// below are the names a guard gave a value inside the word, each with the value (narrows)
 	below map[V]V
 	// resDem are the yields a result declared `Int` demanded, and nothing else
@@ -501,7 +499,6 @@ func (g *bigs) collect(sig *core.Sig) {
 	g.below = map[V]V{}
 	g.hull = map[V]fact{}
 	consts := map[V]*big.Int{}
-	g.lits = consts
 	constB := map[V]*Stmt{} // the closed constant terms the rule below holds exactly
 	def := map[V]*Stmt{}
 	f.Walk(func(r *Region) {
@@ -968,13 +965,6 @@ func (g *bigs) anyExactable(in []V, promotable map[V]bool) bool {
 		for _, s := range g.bitops {
 			g.exact[g.r(s.Res[0])] = true
 		}
-		if !PlantConstantNoSupplyToAJoin {
-			for v := range g.lits { // a constant past the signed word is spelled exactly (widen)
-				if !g.fits(v) {
-					g.exact[g.r(v)] = true
-				}
-			}
-		}
 		for grew := true; grew; {
 			grew = false
 			for _, j := range g.joins {
@@ -1015,9 +1005,6 @@ func (g *bigs) ofTwoWords(j bigJoin) bool {
 
 // PlantTwoWordsUnjoined leaves a choice between a signed word and an unsigned one a word (TestAChoiceBetweenTwoWords).
 var PlantTwoWordsUnjoined bool
-
-// PlantConstantNoSupplyToAJoin holds no join exactly for a constant of it: `if c { -5 } else { 2^53 + 1 }` is refused on the browser (TestGuardsOverTheIntegers).
-var PlantConstantNoSupplyToAJoin bool
 
 // PlantJoinOfHostsExact takes a demanded join of host results exact, as
 // before: examples/native/sieve-js is then refused on JavaScript

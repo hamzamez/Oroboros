@@ -8,7 +8,7 @@ Every program that compiled and answered wrongly, every false claim that was pro
 | **where a fact holds**: said of every index, of every name, or past the sets it was proven in | the spec past its sets, two elements of a rule, the invariant of what is made later, a choice's range (2026-12-13); a loop, a table and an assumption of the arm not taken (2026-12-14); a product of a bound variable, said of every value of it, and a definition of a reading that failed (2026-12-15); what is known of a value, left on another the statement came to compute (2026-12-20, 2026-12-22); a buffer's old length (2026-12-09); a lemma with no end (2026-12-12) |
 | **how a value is held**, decided in one place and read in another | the operation in a conditional's arm, the row of a table of tables (2026-12-12); `m / 2^32` (2026-12-13); a variant's unselected table slot as null at a non-null parameter (2026-12-16) |
 | **who owns a storage** | the table of words freed while another held them (2026-12-12) |
-| **a claim**, owed and asked of no one | a variant's payload (2026-12-12), an arm's own (2026-12-13), an export's own under `-checked` (2026-12-15) and without it (2026-12-22), a λ's set, a table's elements (2026-11-25) |
+| **a claim**, owed and asked of no one | a variant's payload (2026-12-12), an arm's own (2026-12-13), an export's own under `-checked` (2026-12-15) and without it (2026-12-22), a body's own where a claim applies it (2026-12-22), a λ's set, a table's elements (2026-11-25) |
 | **whose name it is** | a tag taken by a variable, a file beside the program read as the target's (2026-12-12) |
 
 They are the reason for the plan set on 2026-12-13: what is known is to be carried, and not worked out again.
@@ -197,3 +197,4 @@ call is its host's: it was owed at the entry under `-checked` alone, since findi
   `utf8_valid(b)`, was left all of b. *Where a fact holds*: said of a whole and taken of its part.
 - **a quotient by a negative constant, and the numbers beside it 0** done ([quotfact](../gauntlet/results/quotfact-2026-12-22.md)), on windows: m / −5 is computed as −(m / 5), and what was known of the first was left on the second, a natural number said to be negative. So no execution was thought to come there, and what
   none computes is 0. *Where a fact holds*: said of one value and left on another. Go refused the same programs, which hid it; a run's every value is now asked of its fact after the rewrites too.
+- **a claim resting on a promise whose body was not proven** done ([promisewhole](../gauntlet/results/promisewhole-2026-12-22.md)), of this branch alone: `ensure r == 5` followed from the body's own `assert c == 5`, which is each call's to owe, and a claim that applies the definition makes no call.

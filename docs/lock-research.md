@@ -28,10 +28,15 @@ With both, all three faults are one count, uses of p that take it: none is a lea
 
 | | the declarations | what it costs |
 |---|---|---|
-| **A** (recommended) | `fn GlobalLock(h ∈ HGLOBAL) (p ∈ Locked linear)` and `fn GlobalUnlock(h ∈ HGLOBAL, p ∈ Locked linear kept)` | no new word: `linear` on a result, and `kept` beside `linear` as it stands beside `inout` (ADR 0191). GlobalUnlock is given p, which C's is not: the declaration drops it. The same two serve `BeginPaint` and `EndPaint`, `GetDC` and `ReleaseDC`, a file and its `Close`, whose double close is a fault today |
+| **D** (recommended) | `fn GlobalLock(h ∈ HGLOBAL) (p ∈ Locked) ensure p ↦ _` and `fn GlobalUnlock(h ∈ HGLOBAL, p ∈ Locked) where p ↦ _` | §1's triples as written, and [ADR 0191](decisions/0191-what-a-call-is-lent-is-a-formula.md) items 1 and 3 already: given by the one, taken by the other, and not given back, since no `p' ↦ _` is said. No new notation; `↦` in a `where`, which j.md has in an `ensure` alone, is to build |
+| A | `fn GlobalLock(h ∈ HGLOBAL) (p ∈ Locked linear)` and `fn GlobalUnlock(h ∈ HGLOBAL, p ∈ Locked linear kept)` | no new word: `linear` on a result, and `kept` beside `linear` as it stands beside `inout` (ADR 0191). GlobalUnlock is given p, which C's is not: the declaration drops it. The same two serve `BeginPaint` and `EndPaint`, `GetDC` and `ReleaseDC`, a file and its `Close`, whose double close is a fault today |
 | B | `… (p ∈ Locked) until GlobalUnlock(h)` | a formula across two calls, a word new, and rejected once ([ADR 0191](decisions/0191-what-a-call-is-lent-is-a-formula.md), its "Why not") |
 | C | nothing: `windows/clipboard.Text(b)`, a function of the target's own that opens, locks, copies into b, unlocks and closes, as `windows/lent` does for what a message lends | nothing is said of the epoch, and the target's author is believed, as of any term in a target. A program that wants more than a copy has no way to it |
 
-C and A do not exclude each other. C alone gives a clipboard program today; A gives the rule.
+**A is D abbreviated** (hamza, 2026-12-22, who asked where the formulas were: the first writing of this table left them out). The modes are sugar for the logic, so D is the declaration, and `linear` on a result and `kept` beside `linear` are at most names D's formulas are given by the desugaring.
+
+**What D does not say is the leak.** `ensure r ↦ _` is written today of what is new, `NewScanner`'s answer among them, and what is new may be dropped. That a lock has to be given up is `relevant`'s claim (ADR 0191 item 1), which marks a variant today and no host kind.
+
+C and D do not exclude each other. C alone gives a clipboard program today; D gives the rule.
 
 **The program's run.** A clipboard reader reads whoever's clipboard is there, and its test would print hamza's or write over it. A window station of the test's own has a clipboard of its own (`CreateWindowStation`), which the test would make and start the program in. That too is to be agreed before it runs on this machine.

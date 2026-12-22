@@ -56,7 +56,7 @@ func TestASegmentIsLentToADefinition(t *testing.T) {
 	for _, c := range []struct{ v, lo, hi, why string }{
 		{"5", "2", "3", "f's `where` is false at a call"},
 		{"5", "3", "5", "f requires 5 <= len(t1) at a call|t[3:5] is a segment, a part of its table, and 5 <= len(t) is false here"},
-		{"500", "1", "3", "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9), which is not proven here"},
+		{"500", "1", "3", "f takes a table in Array(0..9), and an element of|f's parameter b is in buffer(0..9), and is given a value outside it"},
 	} {
 		if !refusedFor(t, prog(c.v, c.lo, c.hi), "go", c.why) {
 			_, err := runOnMayFail(t, prog(c.v, c.lo, c.hi), "go")

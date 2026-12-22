@@ -107,18 +107,24 @@ func (q *query) contents() bool {
 			continue
 		}
 		for _, i := range x.matching(s, rs, syms, old, q.seen) {
-			k := s.proxy + "@" + i.String()
-			if q.read[k] || q.known.Len() > q.x.pool() {
+			k := s.proxy + "@" + i.l.String()
+			if q.read[k] || q.known.Len() > q.x.pool() || i.gen > SpecFuel && !PlantFuelRefilled {
 				continue
 			}
 			q.read[k] = true
-			e := extend(s.env, s.x, i)
+			e := extend(s.env, s.x, i.l)
 			done := x.reading(s.state)
+			deep := x.specDepth
+			if !PlantFuelRefilled {
+				x.specDepth = i.gen + 1
+			}
+			InstancesMade++
 			dom := x.formula(s.dom, true, s.args, e)
 			was := x.ofGoal
 			x.ofGoal = s.goal
 			body := x.formula(s.body, s.neg, s.args, e)
 			x.ofGoal = was
+			x.specDepth = deep
 			done()
 			q.add(known.Always(presburger.Or(presburger.Not(presburger.Prop(s.proxy)), dom, body))) // where ∀ is so, an instance is; the name of ∀ is known at its own place
 		}
@@ -221,6 +227,9 @@ var PlantMembersOfPairs bool
 
 // MembersSaid counts what is said of members, for that test.
 var MembersSaid int
+
+// InstancesMade counts what a ∀ was asked at, for a test of what a matcher's fault costs: some refuse nothing and take a hundred times the work.
+var InstancesMade int
 
 // PlantMembersUnmade says of a member nothing its table's making says (TestASortedTableHoldsWhatItWasGiven).
 var PlantMembersUnmade bool
@@ -1317,6 +1326,7 @@ type division struct {
 type sym struct {
 	f  string
 	as []presburger.Lin
+	n  string // its variable's name, where symbols lists it
 }
 
 func (x *prover) symbol(n, f string, args []V) {
@@ -1371,7 +1381,7 @@ var PlantSpecTableIncongruent bool
 
 func (x *prover) symAt(n, f string, as []presburger.Lin) {
 	if _, ok := x.syms[n]; !ok && len(as) > 0 {
-		x.syms[n] = sym{f, as}
+		x.syms[n] = sym{f: f, as: as}
 		if f == "#div" {
 			x.quots = append(x.quots, n)
 		}
@@ -1386,7 +1396,9 @@ func (q *query) symbols() []sym {
 	var out []sym
 	for _, n := range x.symOrder {
 		if q.seen[n] {
-			ns, out = append(ns, n), append(out, x.syms[n])
+			s := x.syms[n]
+			s.n = n
+			ns, out = append(ns, n), append(out, s)
 		}
 	}
 	// of each function so many; of a comparator read through its rank the rank's are what decides, and its own cost (the sort's proof 7.5 s with all of
@@ -1435,9 +1447,33 @@ func (q *query) symbols() []sym {
 	return out
 }
 
+// WHAT AN INSTANCE MAKES IS AS DEEP AS WHAT ASKED FOR IT (reversal-2026-12-22), a term's generation (de Moura and Bjørner 2007). A spec's equation is taken SpecFuel deep along a chain, and a term an instance made was at depth 0 again whatever asked for it, so f(n − 2),
+// a chain's end, asked ∀ x : g(f(x), f(x − 1)) for f(n − 3), whose equation gave f(n − 5): eleven deep, and f(−7). PlantFuelRefilled.
+var PlantFuelRefilled bool
+
+// generation is how deep the applications l is of were made.
+func (x *prover) generation(l presburger.Lin, n int) int {
+	d := 0
+	for _, xc := range l.Terms() {
+		if u := x.specs[xc.X]; u != nil {
+			d = max(d, u.depth)
+		}
+		if r := x.reads[xc.X]; r != nil && n < 4 {
+			d = max(d, x.generation(r.i, n+1))
+		}
+	}
+	return d
+}
+
+// askedAt is a term a ∀ is instantiated at, and its generation.
+type askedAt struct {
+	l   presburger.Lin
+	gen int
+}
+
 // matching are the terms a ∀ is instantiated at: what its variable indexes, the tables' reads there are, and what it is an argument of,
 // the function's arguments there are; every index where neither is seen.
-func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[string]bool) []presburger.Lin {
+func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[string]bool) []askedAt {
 	tables := map[V]bool{}
 	// A READ AT AN OFFSET, a(c + x) or a(x − c): the instance a read a(t) asks for is x := t − c or t + c, Bradley and Manna's
 	// fragment with its offsets, each still a term of the read set's. Only x := t was made, so a host's claim on a segment
@@ -1456,6 +1492,9 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	// and the search gave up on t[i] == u[2i]·4 + w[i] % 4 (base32's law, storechain-2026-12-21). PlantEveryIndexAnInstance.
 	plain := map[V]bool{}
 	fs := map[string]map[int]bool{}
+	// A FUNCTION'S ARGUMENT IS A PATTERN AS AN INDEX IS (reversal-2026-12-22): f(x − 1) met at f(t) is x := t + 1. Without it a ∀ that says f(x) and f(x − 1), as a list's links do, was asked at every index and argument there is, 24,603 facts in a round.
+	// And a table read at f(x) is no pattern of x: its read at t says t = f(x), which f's own argument answers, and t taken for x gave f(f(x)). PlantArgumentUnsolved, PlantReadAtItsValue.
+	argOffs := map[string]map[int][]offset{}
 	other := false
 	var ex func(e *Expr)
 	var pr func(p *Prop)
@@ -1466,7 +1505,7 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		}
 		switch e.K {
 		case EAt:
-			if mentions(e.R) {
+			if mentions(e.R) && !(e.R.within(s.x) && !PlantReadAtItsValue) {
 				if e.L.K == EArg {
 					t := x.rep(s.args[e.L.I])
 					tables[t] = true
@@ -1499,7 +1538,14 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 					}
 					fs[e.X][nth] = true
 				} else if mentions(a) && a.K != EAt && a.K != EVar {
-					other = true
+					if k, c, ok := a.affine(s.x); ok && !PlantArgumentUnsolved {
+						if argOffs[e.X] == nil {
+							argOffs[e.X] = map[int][]offset{}
+						}
+						argOffs[e.X][nth] = append(argOffs[e.X][nth], offset{k, c})
+					} else if !a.within(s.x) || PlantReadAtItsValue {
+						other = true
+					}
 				}
 			}
 		}
@@ -1521,15 +1567,23 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	}
 	pr(s.dom)
 	pr(s.body)
-	if other || len(tables) == 0 && len(fs) == 0 {
-		return x.indices(rs, syms, seen)
+	if other || len(tables) == 0 && len(fs) == 0 && len(argOffs) == 0 {
+		var out []askedAt
+		for _, l := range x.indices(rs, syms, seen) {
+			out = append(out, askedAt{l, x.generation(l, 0)})
+		}
+		return out
 	}
-	var out []presburger.Lin
-	had := map[string]bool{}
+	var out []askedAt
+	had := map[string]int{}
+	made := 0 // the generation of the application whose argument is read
 	add := func(l presburger.Lin) {
-		if k := l.String(); !had[k] && len(out) < x.places() {
-			had[k] = true
-			out = append(out, l)
+		gen := max(made, x.generation(l, 0))
+		if k, in := had[l.String()]; in {
+			out[k].gen = min(out[k].gen, gen)
+		} else if len(out) < x.places() || !PlantFuelRefilled {
+			had[l.String()] = len(out)
+			out = append(out, askedAt{l, gen})
 		}
 	}
 	// A TABLE OF CONSTANTS OF KNOWN LENGTH is read at each of its indices (consttables-research; ADR 0168's witness): its entries
@@ -1557,24 +1611,27 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 	if PlantArmConstantsUnread {
 		constants()
 	}
+	solved := func(at presburger.Lin, os []offset) { // the x of k·x + c = at
+		for _, o := range os {
+			at := at
+			if o.c != nil {
+				cs := x.term(o.c, s.args, s.env)
+				if len(cs) != 1 || len(cs[0].when) > 0 || len(cs[0].ex) > 0 {
+					continue
+				}
+				at = at.Add(cs[0].l, -1)
+			}
+			if l, ok := divided(at, o.k); ok {
+				add(l)
+			}
+		}
+	}
 	for _, r := range rs {
 		if tables[r.t] {
 			if plain[r.t] || PlantEveryIndexAnInstance {
 				add(r.i)
 			}
-			for _, o := range offs[r.t] {
-				at := r.i
-				if o.c != nil {
-					cs := x.term(o.c, s.args, s.env)
-					if len(cs) != 1 || len(cs[0].when) > 0 || len(cs[0].ex) > 0 {
-						continue
-					}
-					at = at.Add(cs[0].l, -1)
-				}
-				if l, ok := divided(at, o.k); ok {
-					add(l)
-				}
-			}
+			solved(r.i, offs[r.t])
 		}
 	}
 	var from func(t V, n int) // what a join's table is
@@ -1641,12 +1698,18 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		if PlantSpecUnmatched {
 			name = f.f
 		}
+		made = 0
+		if u := x.specs[f.n]; u != nil {
+			made = u.depth
+		}
 		for i, a := range f.as {
 			if fs[name][i] {
 				add(a)
 			}
+			solved(a, argOffs[name][i])
 		}
 	}
+	made = 0
 	// AN EXISTENTIAL TO PROVE IS TRIED AT ITS SET'S ENDS where nothing is read yet: the index set is never empty, the guards' own ends
 	// being in it (Bradley, Manna and Sipma 2006). `∃ k ∈ 0..len(t) - 1 : t[k] == t[0]`, negated, reads t(0) only under its own
 	// binder, so no instance was ever made and the claim was refused (specj-2026-12-12). A hypothesis's ∀ is left to the reads there
@@ -1675,7 +1738,32 @@ func (x *prover) matching(s *schema, rs []*read, syms, old []sym, seen map[strin
 		}
 		ends(s.dom)
 	}
+	if len(out) > x.places() { // the earliest of them
+		slices.SortStableFunc(out, func(a, b askedAt) int { return a.gen - b.gen })
+		out = out[:x.places()]
+	}
 	return out
+}
+
+// PlantArgumentUnsolved asks a ∀ over f(x − 1) at every term there is, and PlantReadAtItsValue takes the index of a read at f(x) for an x (TestAListIsReversedInPlace).
+var PlantArgumentUnsolved, PlantReadAtItsValue bool
+
+// within is whether x is met in e, and only inside an application's arguments or a read's index, which are patterns of their own.
+func (e *Expr) within(x string) bool {
+	if e == nil || !e.mentions(x) {
+		return false
+	}
+	var bare func(e *Expr) bool // x met outside them
+	bare = func(e *Expr) bool {
+		if e == nil || e.K == ESym || e.K == EAt {
+			return false
+		}
+		if e.K == EVar && e.X == x {
+			return true
+		}
+		return bare(e.L) || bare(e.R) || slices.ContainsFunc(e.Args, bare)
+	}
+	return !bare(e)
 }
 
 // PlantSpecUnmatched instantiates no ∀ at what a spec of a table is applied to (TestASpecReadsBelowItsCount).

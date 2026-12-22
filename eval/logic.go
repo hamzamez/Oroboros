@@ -389,7 +389,7 @@ func (e *ev) promised(f clo, as []Val, v Val) Val {
 			return v
 		}
 	}
-	if e.prog.claim(f.def) != proven && !PlantOpenDefinitionLaw {
+	if !PlantOpenDefinitionLaw && (e.prog.claim(f.def) != proven || !PlantPromiseOnItsBodysWord && !e.prog.stands(f.def)) {
 		return v
 	}
 	l := e.prog.lawOf(f.def, h, f.lam.Body)
@@ -405,6 +405,26 @@ func (e *ev) promised(f clo, as []Val, v Val) Val {
 
 // PlantDefinitionLawUnsaid unfolds a definition in a claim and says nothing of what it promises. PlantOpenDefinitionLaw takes the promise of one whose claim is not proven once (TestADefinitionInAClaimKeepsItsPromise).
 var PlantDefinitionLawUnsaid, PlantOpenDefinitionLaw bool
+
+// stands is whether a definition's claim is proven with every claim its body makes. `claim` proves the first from the second, an assertion or a loop's invariant in the body being each call's to owe; and a claim that applies the definition makes no call. So `fn g(n ∈ 0..9) (r ∈ Int) ensure r == 5 { c = OnesCount64(n); assert c == 5; c }`
+// was proven, by nobody's word but its own, and `assert g(k) == 5` with it (promisewhole-2026-12-22). PlantPromiseOnItsBodysWord.
+func (p *Program) stands(name string) bool {
+	if p.wholes[name] {
+		return true
+	}
+	if ok, asked := p.standing[name]; asked {
+		return ok
+	}
+	if p.standing == nil {
+		p.standing = map[string]bool{}
+	}
+	p.standing[name] = false // asked of itself, it does not
+	p.standing[name] = ir.Theorem(p.Target, name, p.reads(name), func() bool { return p.proveWhole(name) })
+	return p.standing[name]
+}
+
+// PlantPromiseOnItsBodysWord takes a definition's promise where its body's own claims are not proven, as before (TestADefinitionInAClaimKeepsItsPromise).
+var PlantPromiseOnItsBodysWord bool
 
 // opaque is whether a term applies a function the logic has no equation of.
 func opaque(x *ir.Expr) bool {

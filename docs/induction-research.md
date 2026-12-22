@@ -1,6 +1,6 @@
 # Sets defined by induction: what a list in a table needs
 
-2026-12-22. The plan's item 5: "a list in a table, a free list, where `∗` would be written; hamza decides after". **The answer: nothing is to be added to the language.** The programs below run through the compiler as it is, and one wall is met, in the prover and not in what can be said.
+2026-12-22. The plan's item 5: "a list in a table, a free list, where `∗` would be written; hamza decides after". **The answer: nothing is to be added to the language.** The programs below run through the compiler, each proven; the one wall met was the prover's, and is gone.
 
 ## 1. What the literature has, and what it is for
 
@@ -40,22 +40,16 @@ The least fixed point is not needed, because **m is given**: a list of m cells i
 | the same without the end's premise | refused at a call where it is false, accepted at one where it is true |
 | `frame`, a lemma: a store at a cell the list does not pass leaves it | **proven**, `if k > 0 { assert frame(…, k - 1) }` |
 | the same without "does not pass" | refused |
-| `reverse` in place, the cells not yet turned as they were, and its end | **not proven**, 27 s; **proven** as part of the next row, which claims more, 7 s |
 | `reverse`, and the first cell is now the last | **proven**, 15 s, with two steps written in the loop, that the cell met is none of those before it: `assert ∀ j ∈ 0..n-1 : at(a, h, j) != at(a, h, n)`, and the same of the first |
 | a lemma, that such a table's links, all turned, are the list backwards: `at(b, last, k) == at(a, h, m - 1 - k)` | **proven**, by induction on k |
 | a free list: `take`, whose answer begins a list one shorter; and a cell given back, the list one longer | **proven**, 0.3 s, by two lemmas, the frame's and `at(next, next[h], k) == at(next, h, k + 1)`; without "the cell is not on it", refused |
-| `reverse`, and **every** link turned: `∀ j ∈ 1..m-1 : next'[at(a, h, j)] == at(a, h, j - 1)` | **not proven**, 66 to 80 s before it says so |
+| `reverse`, and **every** link turned: `∀ j ∈ 1..m-1 : next'[at(a, h, j)] == at(a, h, j - 1)` | **proven**, 10 s, and in the corpus: `examples/logic/linkrev.oro` ([reversal](../gauntlet/results/reversal-2026-12-22.md)) |
 
-## 4. The wall
+## 4. The wall, and what it was
 
-The one not proven needs that at(j) ≠ at(n) for each j < n, an instance of a ∀ of two variables, and then the read `next[at(j)]` past the store at `at(n)`. Written as a step in the loop, `assert ∀ j ∈ 0..n-1 : at(a, h, j) != at(a, h, n)`, it is proven where the invariant has one ∀ and not where it has two, from the same premises. And the plain reversal is refused where the same with one more claim is proven. So it can be said, it follows, and **the prover's allowance runs out**, sooner or later by what else is there: a ∀ is instantiated at every term
-of its sort, and each `at(…)` is a term of the index sort and an index itself.
-
-The literature's answer is a trigger, a pattern saying at which terms a ∀ is asked (Detlefs, Nelson and Saxe, "Simplify", 2005), and for a ∀ over a table's index the reads of that table are the pattern (Bradley, Manna and Sipma 2006), which is what is built; for `∀ i, j : i < j ⇒ f(i) ≠ f(j)` it is **the pair of applications of f**. The plan holds "a ∀'s instances by a pattern of several variables" as not next, for want of a
-program. This is one.
+The last was refused when this was first written, after 66 to 128 s, and this note said a ∀ of two variables wanted a pattern of two applications (Detlefs, Nelson and Saxe 2005). **It did not.** The pattern of one variable that is built (Bradley, Manna and Sipma 2006) was not solving for an application's argument, took a read at at(j) for one at j, and gave what each instance made its allowance over again. With those three put right each variable is found by its own application, one after the other ([reversal](../gauntlet/results/reversal-2026-12-22.md)).
 
 ## 5. For hamza
 
 1. **No inductive sets, and no `∗` in a claim.** Recommended: they would add a procedure for each shape, and say nothing the contents do not.
-2. **The pattern of several variables moves into the plan**, `reverse` its program: an instance of `∀ i, j : φ` at the pairs of terms f is applied to. It is the prover's, with no surface.
-3. A sugar for §2's first two rows, if programs ask: `set List(next, h, m)`, a set definition as any, in a library.
+2. A sugar for §2's first two rows, if programs ask: `set List(next, h, m)`, a set definition as any, in a library.

@@ -272,8 +272,9 @@ parameters' conversions out of about 80 Go templates (set-aside-2026-12-09 §2);
 
 Each is named in its result document. Brought from CLAUDE.md as it stood on 2026-12-13.
 
-- base32law ([base32law](../../gauntlet/results/base32law-2026-12-21.md)): a ∀'s instances by a pattern of several variables, or a quotient's
-  or remainder's, u[x / 2]; the outliner passes a merged constant as its own argument, unread;
+- base32law ([base32law](../../gauntlet/results/base32law-2026-12-21.md)): a ∀'s instances by a quotient's
+  or remainder's pattern, u[x / 2] (one of several variables was not needed, [reversal](../../gauntlet/results/reversal-2026-12-22.md));
+  a table made by a rule with an `if` in it, copied by another rule, is not known equal to it (reversal); the outliner passes a merged constant as its own argument, unread;
 
 - noaddress (ADR 0084 item 3): an `&x` struct argument inside a target's own definition (`cell(S) is required here`); a host `ensure` naming
   another module's operation through its import;

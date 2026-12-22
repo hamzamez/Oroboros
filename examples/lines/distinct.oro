@@ -1,0 +1,52 @@
+// distinct [-d] < INPUT: each line the first time it comes, in the input's order; -d, each line that comes again, once, at its second time.
+//
+// WHAT IT IS. uniq reads neighbours, so it asks for a sorted input and gives a sorted output; this keeps the input's order, at the price of
+// remembering it. The state is a set of lines, or with -d a map of each line to whether it was printed, and both tests are one atomic
+// question of go/sync's Map: LoadOrStore's Bool is "seen before", and CompareAndSwap(line, false, true) succeeds once a line.
+//
+// WHY A HOST'S MAP. The lines are not known to be few, and the language's Map declares a capacity and has integers for keys.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/bufio/Writer
+use go/fmt
+use go/sync
+use go/sync/Map
+use result
+
+cap_lines = 2^40
+
+fn new?(m, line, twice) {
+    (v, seen) = Map.LoadOrStore(m, line, false)
+    if twice { seen && Map.CompareAndSwap(m, line, false, true) } else { !seen }
+}
+
+fn run(twice) {
+    in = bufio.NewScanner(gos.Stdin())
+    out = bufio.NewWriter(gos.Stdout())
+    m = sync.NewMap()
+    loop k = 0 {
+        k < cap_lines && Scanner.Scan(in) -> {
+            line = Scanner.Text(in)
+            if new?(m, line, twice) { ignore(fmt.Fprintln(out, line)) }
+            again(k + 1)
+        }
+        else -> {
+            ignore(Writer.Flush(out))
+            case Scanner.Err(in) {
+                result.'ok(u) -> 0
+                result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "distinct:", e)); 1 }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    status = if len(av) == 1 { run(false) } else if len(av) == 2 && go.`==`(av[1], "-d") { run(true) } else {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: distinct [-d]"))
+        2
+    }
+    gos.Exit(status)
+}

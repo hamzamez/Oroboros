@@ -22,6 +22,8 @@ const (
 	fieldRead  = "a field read, the struct's projection; the survey generates its literal, not its projections"
 	fieldWrite = "a field written, which the survey does not generate"
 	conversion = "one of Go's conversions of a named type, which the survey does not generate"
+	overAny    = "a function over Go's `any`, which the survey does not generate"
+	zeroOf     = "a type's zero value, new(T), which the survey does not generate for a struct of no exported field"
 	entryOf    = "the struct itself, an element of a table the host answers, whose fields are read and which has no method"
 )
 
@@ -75,6 +77,24 @@ func init() {
 		modules: []string{"go/net/smtp", "go/net/smtp/Client"}, partial: true,
 		exempt: map[string]string{"go/net/smtp.NewServerInfo": "a *ServerInfo of its fields, what Auth.Start takes: the survey's literal is the value"},
 		ifaces: []string{"go/net/smtp/Auth"}})
+
+	n = map[string]string{
+		"go/sync/Once":      "Do alone, a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+		"go/sync/Pool":      overAny,
+		"go/sync/Locker":    "an interface of two methods with no result, where the interfaces' check plants a result dropped: Go compiles both templates below",
+		"go/sync/Map.Range": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
+	}
+	exempting(n, zeroOf, "go/sync", "NewMap NewOnce NewPool NewMutex NewRWMutex NewWaitGroup")
+	exempting(n, overAny, "go/sync/Map", "Load Store LoadOrStore LoadAndDelete Delete Swap CompareAndSwap CompareAndDelete")
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "sync.oro",
+		modules: strings.Fields("go/sync go/sync/Map go/sync/Mutex go/sync/RWMutex go/sync/WaitGroup go/sync/Cond go/sync/Once go/sync/Pool go/sync/Locker"),
+		partial: true, exempt: n})
+
+	n = map[string]string{"go/sync/atomic/Value": overAny}
+	exempting(n, zeroOf, "go/sync/atomic", "NewBool NewInt32 NewInt64 NewUint32 NewUint64 NewValue")
+	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "sync/atomic.oro",
+		modules: strings.Fields("go/sync/atomic go/sync/atomic/Bool go/sync/atomic/Int32 go/sync/atomic/Int64 go/sync/atomic/Uint32 go/sync/atomic/Uint64 go/sync/atomic/Value"),
+		partial: true, exempt: n})
 }
 
 // axiomsProgram is a Go package that assigns a value of each set to each set an axiom says it lies in, `var _ io.Reader = *new(*net.TCPConn)`:
@@ -153,7 +173,7 @@ func TestEveryAxiomOfTheHandLayerIsGos(t *testing.T) {
 }
 
 // netTemplates is the modules golib-net-2026-12-22 declared, by the package each is under.
-var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp"}
+var netTemplates = []string{"go/context", "go/net", "go/net/url", "go/net/netip", "go/net/smtp", "go/sync", "go/sync/atomic"}
 
 // templateCheck is a Go function that is one declaration: its parameters the declaration's sets as Go spells them, its body the template,
 // each result assigned at the set the declaration gives it, or converted to int where that is a range. "" where a set has no spelling

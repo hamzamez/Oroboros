@@ -1,0 +1,21 @@
+// unique, DECLARED BY HAND. Read off src/unique/handle.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. MAKE is an injection of a set into names, one name a value in the whole process, and Value its left inverse: Value(Make(v)) = v,
+// and Make(a) = Make(b) iff a = b. So equality of two values, a walk of two texts, is one comparison of two words, and n equal
+// texts are held once ("interning", "hash-consing"). A name lives while something holds it; then its text may be collected.
+//
+// HANDLE IS A SET CONSTRUCTOR (ADR 0220): Handle(go.bytestring) is Go's unique.Handle[string], and Make is of a set, `unique.Make(go.bytestring)(s)`.
+// The set must be one Go compares: a text, a number, a Bool, a host's struct of those (netip.Addr). A table is none, and Go's compiler says so.
+// Two handles are equal by the host's own `==`, written go.`==`(h, k).
+//
+// MAKE IS PURE: which word is chosen is seen by nothing but `==`, whose answer the law fixes.
+// NOT IN THE HAND CHECK: the survey declares no generic function (crypto/hkdf's reason). examples/lines/burst.oro is compiled by Go and run.
+module go/unique {
+    pub set Handle(T) = host "unique.Handle[${T}]"
+    pub fn Make(T ⊆ Any) {
+        fn(value ∈ T) (`go/unique`.Handle(T)) pure { host expr "unique.Make[${T}](${value})" import "unique" }
+    }
+    pub fn Value(T ⊆ Any) {
+        fn(h ∈ `go/unique`.Handle(T)) (T) pure { host expr "${h}.Value()" }
+    }
+}

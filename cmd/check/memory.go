@@ -60,6 +60,21 @@ var stepClaims = map[string]uint64{
 	"ir": 5 * gigabyte / 2, "assemble": gigabyte, "vet": gigabyte, "gauntlet": gigabyte,
 }
 
+// irLimit is where the collector works harder in the ir step, under its claim.
+const irLimit = 2 * gigabyte
+
+// ownMemory is what the check itself holds beside its steps, claimed by none of them.
+const ownMemory = gigabyte / 2
+
+// groupClaim is a test group's claim: its process, and for cmd/build what its tests start beside it, go, the linker and the program, 1.2 to 1.9 GB together
+// where the claim was the process's alone (stdmerge-2026-12-22).
+func groupClaim(pkg string) uint64 {
+	if strings.HasSuffix(pkg, "/cmd/build") {
+		return perProcess + perProcess/3
+	}
+	return perProcess
+}
+
 // PlantNoMemoryBound grants every claim at once, as before
 // (TestTheCheckStaysInItsMemory).
 var PlantNoMemoryBound bool
@@ -260,8 +275,13 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 			heldMost.bytes, heldMost.by = m, by
 			heldMost.Unlock()
 		}
-		if m > l/10*9 && y != nil && (time.Since(since) < yieldTime || y.yield()) {
-			if time.Since(since) >= yieldTime {
+		// near the cap the next is stopped without the wait: what runs grows while what was stopped still holds its memory
+		wait := yieldTime
+		if m > l/20*19 {
+			wait = yieldTime / 6
+		}
+		if m > l/10*9 && y != nil && (time.Since(since) < wait || y.yield()) {
+			if time.Since(since) >= wait {
 				since = time.Now()
 				fmt.Printf("── memory: %.1f GB of %.1f held; the test group that began last is stopped, to run again later\n   %s\n",
 					float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses()))

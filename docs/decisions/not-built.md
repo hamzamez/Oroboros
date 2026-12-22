@@ -36,7 +36,7 @@ new entry a program can show is written with its program.
 | ADR | what | blocker |
 |---|---|---|
 | [0024](0024-comments-are-erased.md) | documentation as a term, a form the reader keeps beside `sig` | **trigger**: "Nothing is built, because nothing consumes it" (§Decision) |
-| [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **trigger**: "Nothing is built until a program asks"; §7's six questions and the surface open; measurements M2–M6 are where the build starts |
+| [0081](0081-concurrency-is-typed-processes.md) | concurrency: processes as Mealy machines, crash as an effect, supervisors as handlers | **plan**, the first item after the plan of 2026-12-22 (hamza), behind every reader of `pure` and a function the host keeps; the first program a web server with a shared counter; §7's six questions and the surface open; measurements M2–M6 are where the build starts |
 
 ## 2. Partly built
 

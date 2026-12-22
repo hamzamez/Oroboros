@@ -51,6 +51,8 @@ By dependence, a wrong answer first (none known):
 9. **The five slow tests that share a process's state** ([slowtests](../gauntlet/results/slowtests-2026-12-22.md)), and the bugs stdmerge lists.
 10. **The book's findings** as they come.
 
+**The plan after it begins with concurrency** (hamza, 2026-12-22; ADR 0081): it rests on items 1 and 6, since a goroutine is a function the host keeps, and what never changes is what processes share. Its first program is a web server with a shared counter; its six questions come to hamza with item 6's document.
+
 **Deliberately not next**: the list of CLAUDE.md's plan; and the packages not begun, reflect and encoding/gob among them, until a program asks.
 
 ## 6. For hamza

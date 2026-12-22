@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"sort"
 	"strings"
 
@@ -50,6 +51,10 @@ func (c *checker) ir() result {
 	if !c.emissionRan {
 		return result{status: skip, detail: "needs the emission sweep"}
 	}
+	// WHAT THIS STEP READ IS GIVEN BACK AT ITS END, with its claim: the check waits for its tests from here and collects nothing by itself, so it held
+	// 2 GB that no claim counted, and the cap was reached (stdmerge-2026-12-22)
+	defer debug.FreeOSMemory()
+	defer debug.SetMemoryLimit(debug.SetMemoryLimit(irLimit))
 	dir := irDir(c.work)
 	var missing, stray, failed, drift, unfactored []string
 	targets := map[string]*emit.Target{}

@@ -308,6 +308,7 @@ func main() {
 	c.memory = takeMemory(!*timing)
 	if c.memory > 0 {
 		c.pool = newPool(c.memory)
+		c.pool.size -= min(c.pool.size/2, ownMemory)
 		c.pool.held = jobMemory
 		go watchMemory(c.memory, c.pool, yields)
 		c.jobs = sweepJobs(c.jobs, c.memory)

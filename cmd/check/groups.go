@@ -514,7 +514,7 @@ func (c *checker) compilerStep() result {
 				text, report = readTestJSON(out.Bytes())
 				return
 			}
-			for claim := uint64(perProcess); ; claim *= 2 {
+			for claim := groupClaim(g.pkg); ; claim *= 2 {
 				text, err, report, took, stopped := once(claim)
 				if !stopped {
 					runs[i] = ran{g, text, err, report, took}

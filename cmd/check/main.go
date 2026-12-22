@@ -310,7 +310,7 @@ func main() {
 	if c.memory > 0 {
 		c.pool = newPool(c.memory)
 		c.pool.size -= min(c.pool.size/2, ownMemory)
-		c.pool.held = jobMemory
+		c.pool.held = func() uint64 { return jobMemory(0) }
 		go watchMemory(c.memory, c.pool, yields)
 		c.jobs = sweepJobs(c.jobs, c.memory)
 		fmt.Printf("── memory: at most %.1f GB, at most %d compiles at once\n", float64(c.memory)/gigabyte, c.jobs)
@@ -602,7 +602,7 @@ func main() {
 		fmt.Println("\n   Emission changed. Review it (gauntlet/check/README.md). Keep it with -accept \"reason\"\n" +
 			"   only if it is correct and nothing a benchmark covers got slower; otherwise fix the code.")
 	}
-	if m := peakMemory(); m > 0 {
+	if m := peakMemory(0); m > 0 {
 		fmt.Printf("── memory: %.1f GB at the most, of the %.1f it may use\n", float64(m)/gigabyte, float64(c.memory)/gigabyte)
 		heldMost.Lock()
 		fmt.Printf("   at %.1f GB: %s\n", float64(heldMost.bytes)/gigabyte, heldMost.by)

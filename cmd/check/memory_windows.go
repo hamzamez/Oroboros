@@ -13,8 +13,8 @@ import (
 )
 
 var (
-	virtualAlloc              = kernel32.NewProc("VirtualAlloc")
-	virtualFree               = kernel32.NewProc("VirtualFree")
+	terminateJobObject        = kernel32.NewProc("TerminateJobObject")
+	ntResumeProcess           = syscall.NewLazyDLL("ntdll.dll").NewProc("NtResumeProcess")
 	globalMemoryStatusEx      = kernel32.NewProc("GlobalMemoryStatusEx")
 	createJobObject           = kernel32.NewProc("CreateJobObjectW")
 	setInformationJobObject   = kernel32.NewProc("SetInformationJobObject")
@@ -61,16 +61,14 @@ const (
 	belowNormal       = 0x4000
 )
 
-// theJob is the check's job, open until the process ends, which ends the job.
-var theJob uintptr
-
-// limitSelf puts this process in a new job whose processes end with it and whose committed memory is at most budget and a margin.
+// capJob is a new job whose processes end with it and whose committed memory is at most budget and a margin.
 //
-// THE CAP IS ABOVE THE BUDGET, so that the watch sees the budget passed before a process is refused memory, this one among them. At one number a refusal could come and not be seen: a runtime asks for some megabytes at a time, and is refused them with the peak short of the cap by as many.
-func limitSelf(budget uint64, lowPriority bool) error {
+// THE CAP IS ABOVE THE BUDGET, so that the budget is seen passed before a process is refused memory: a runtime asks for megabytes at a time, and is
+// refused with the peak short of the cap by as many.
+func capJob(budget uint64, lowPriority bool) (uintptr, error) {
 	h, _, e := createJobObject.Call(0, 0)
 	if h == 0 {
-		return fmt.Errorf("CreateJobObject: %v", e)
+		return 0, fmt.Errorf("CreateJobObject: %v", e)
 	}
 	l := jobLimits{flags: limitJobMemory | limitKillOnClose, jobMemory: uintptr(budget + capMargin)}
 	if lowPriority {
@@ -78,47 +76,53 @@ func limitSelf(budget uint64, lowPriority bool) error {
 		l.priorityClass = belowNormal
 	}
 	if r, _, e := setInformationJobObject.Call(h, jobExtendedLimits, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l)); r == 0 {
-		return fmt.Errorf("SetInformationJobObject: %v", e)
+		return 0, fmt.Errorf("SetInformationJobObject: %v", e)
 	}
-	self, err := syscall.GetCurrentProcess()
-	if err != nil {
+	return h, nil
+}
+
+const capMargin = 256 << 20
+
+// startIn starts cmd in the job: suspended, so that nothing of it runs or is started outside.
+func startIn(job uintptr, cmd *exec.Cmd) error {
+	const createSuspended, allAccess = 0x4, 0x1FFFFF
+	cmd.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createSuspended}
+	if err := cmd.Start(); err != nil {
 		return err
 	}
-	if r, _, e := assignProcessToJobObject.Call(h, uintptr(self)); r == 0 {
-		return fmt.Errorf("AssignProcessToJobObject: %v", e)
+	fail := func(what string, e error) error {
+		_ = cmd.Process.Kill()
+		_ = cmd.Wait()
+		return fmt.Errorf("%s: %v", what, e)
 	}
-	theJob = h
-	reserve, _, _ = virtualAlloc.Call(0, reserveSize, memCommit|memReserve, pageReadWrite)
+	h, err := syscall.OpenProcess(allAccess, false, uint32(cmd.Process.Pid))
+	if err != nil {
+		return fail("OpenProcess", err)
+	}
+	defer syscall.CloseHandle(h)
+	if r, _, e := assignProcessToJobObject.Call(job, uintptr(h)); r == 0 {
+		return fail("AssignProcessToJobObject", e)
+	}
+	if r, _, _ := ntResumeProcess.Call(uintptr(h)); r != 0 {
+		return fail("NtResumeProcess", fmt.Errorf("status %#x", r))
+	}
 	return nil
 }
 
-// THE CHECK KEEPS ROOM TO END IN. Its job's cap is its own too, and at the cap Go's runtime is refused 8 KB for a goroutine's stack, says "out of memory" and may hang there, the verdict unsaid (bigcompile-2026-12-22): the watch that would end it could not begin.
-// The room is committed outside Go's heap, whose garbage the runtime gives back to the system in its own time, and the watch frees it before anything else where the cap was reached.
-var reserve uintptr
+// endJob ends every process of the job.
+func endJob(job uintptr) { terminateJobObject.Call(job, 1) }
 
-const (
-	reserveSize   = 32 << 20
-	capMargin     = 256 << 20
-	memCommit     = 0x1000
-	memReserve    = 0x2000
-	memRelease    = 0x8000
-	pageReadWrite = 4
-)
+// closeJob gives the job's handle back, and ends what is left in it.
+func closeJob(job uintptr) { syscall.CloseHandle(syscall.Handle(job)) }
 
-// freeReserve gives the room back, once.
-func freeReserve() {
-	if reserve != 0 {
-		virtualFree.Call(reserve, 0, memRelease)
-		reserve = 0
-	}
-}
+// EACH QUESTION IS OF A JOB, 0 the one this process is in.
 
 // jobMemory is what the job's processes have committed now
 // (JOBOBJECT_MEMORY_USAGE_INFORMATION).
-func jobMemory() uint64 {
+func jobMemory(job uintptr) uint64 {
 	var u struct{ now, peak uint64 }
 	const jobMemoryUsage = 28
-	if r, _, _ := queryInformationJobObject.Call(theJob, jobMemoryUsage, uintptr(unsafe.Pointer(&u)), unsafe.Sizeof(u), 0); r == 0 {
+	if r, _, _ := queryInformationJobObject.Call(job, jobMemoryUsage, uintptr(unsafe.Pointer(&u)), unsafe.Sizeof(u), 0); r == 0 {
 		return 0
 	}
 	return u.now
@@ -126,13 +130,13 @@ func jobMemory() uint64 {
 
 // jobProcesses is what each program running in the job has committed, by its
 // name: how many processes, and their bytes.
-func jobProcesses() map[string]holder {
+func jobProcesses(job uintptr) map[string]holder {
 	const processIDList = 3
 	var l struct {
 		assigned, listed uint32
 		ids              [2048]uintptr
 	}
-	if r, _, _ := queryInformationJobObject.Call(theJob, processIDList, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l), 0); r == 0 {
+	if r, _, _ := queryInformationJobObject.Call(job, processIDList, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l), 0); r == 0 {
 		return nil
 	}
 	out := map[string]holder{}
@@ -161,12 +165,9 @@ func jobProcesses() map[string]holder {
 }
 
 // peakMemory is the most the job's processes have committed at one time.
-func peakMemory() uint64 {
-	if theJob == 0 {
-		return 0
-	}
+func peakMemory(job uintptr) uint64 {
 	var l jobLimits
-	if r, _, _ := queryInformationJobObject.Call(theJob, jobExtendedLimits, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l), 0); r == 0 {
+	if r, _, _ := queryInformationJobObject.Call(job, jobExtendedLimits, uintptr(unsafe.Pointer(&l)), unsafe.Sizeof(l), 0); r == 0 {
 		return 0
 	}
 	return uint64(l.peakJob)

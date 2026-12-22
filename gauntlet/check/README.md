@@ -69,7 +69,8 @@ for a test file the change edits, by `planted.Due(t)` at the head of the test's 
 what is available less a quarter of the machine, its user's. Each step claims its measured peak and
 each test group 1.5 GB from one pool of 0.85 L, and waits until the claims running fit; the check and
 all it starts are one Windows job below normal priority, which ends, naming the programs that hold the
-memory, past nine tenths of L. It prints L first, and last its peak and who held it.
+memory, past nine tenths of L. It prints L first, and last its peak and who held it. The job is
+made and watched by a process outside it ([guardout](../results/guardout-2026-12-22.md)): `check` starts itself.
 
 **Each step's verdict is a function of what it reads, and is reused while that is unchanged**
 (`cmd/check/keys.go`, [check-research.md](../../docs/check-research.md)). The tree has three classes:

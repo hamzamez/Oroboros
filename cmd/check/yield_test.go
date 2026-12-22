@@ -100,7 +100,7 @@ func TestAStoppedGroupTakesItsChildren(t *testing.T) {
 		t.Skip("the memory budget is built for Windows")
 	}
 	cmd := exec.Command(os.Args[0], "-test.run=^TestMemoryHelper$")
-	cmd.Env = append(os.Environ(), memoryHelperEnv+"=nocap") // it starts a child that says so once it has its 512 MB, some two seconds in
+	cmd.Env = append(os.Environ(), memoryHelperEnv+"=starts") // it starts a child that says so once it has its 1 GB, some two seconds in
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	if err := cmd.Start(); err != nil {

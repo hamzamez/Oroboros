@@ -3,8 +3,10 @@ package main
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -206,20 +208,87 @@ var yields = &yielder{}
 // yieldTime is how long what was stopped has to give its memory back before the next is.
 const yieldTime = 3 * time.Second
 
-// takeMemory puts this process, and all it will start, in a job of the budget.
-// It returns the budget, 0 where the system has none to give.
+// THE GUARD IS NOT IN THE JOB IT GUARDS. The check is two processes: this one, small, which starts the other in a job of the budget and watches it, and
+// the other, which is the check. At the cap any process of the job is refused memory, for as little as a goroutine's stack, and a Go program refused
+// it dies or hangs: while the guard was in the job, what had to end the check could be what waited. Room kept for it, 32 MB, and a cap 256 MB above
+// the budget each made that rarer and neither ended it (memguard-2026-12-22).
+
+// budgetEnv tells the check's process what its job may use, and that it is in one.
+const budgetEnv = "ORO_CHECK_BUDGET"
+
+// takeMemory is the budget the process is in a job of. Where it is in none it starts the check again in one, and ends as that does; it returns 0
+// where the system has none to give.
 func takeMemory(lowPriority bool) uint64 {
+	if s := os.Getenv(budgetEnv); s != "" {
+		os.Unsetenv(budgetEnv) // this process's: a check that a test starts has a job of its own
+		l, _ := strconv.ParseUint(s, 10, 64)
+		return l
+	}
 	total, avail, ok := systemMemory()
 	if !ok {
 		return 0
 	}
 	l := memoryBudget(total, avail)
-	if err := limitSelf(l, lowPriority); err != nil {
+	exe, err := os.Executable()
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "check: no memory cap:", err)
 		return l
 	}
-	return l
+	cmd := exec.Command(exe, os.Args[1:]...)
+	cmd.Env = append(os.Environ(), fmt.Sprintf("%s=%d", budgetEnv, l))
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
+	code, over, err := runCapped(cmd, l, lowPriority, 50*time.Millisecond)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "check: no memory cap:", err)
+		return l
+	}
+	fmt.Print(over)
+	os.Exit(code)
+	return 0
 }
+
+// runCapped runs cmd in a job of the budget l, looking at the job once in each look, and gives its exit code. Where the job reached l it is ended, and
+// over says so: a process may have been refused memory, and one that was may die or hang, so no verdict from there on is worth its wait. A check from
+// scratch waited 40 minutes for two (stdmerge-2026-12-22). The job remembers its peak, so a look that comes late, or after the end, finds it.
+func runCapped(cmd *exec.Cmd, l uint64, lowPriority bool, look time.Duration) (code int, over string, err error) {
+	job, err := capJob(l, lowPriority)
+	if err != nil {
+		return 0, "", err
+	}
+	defer closeJob(job)
+	if err := startIn(job, cmd); err != nil {
+		return 0, "", err
+	}
+	ended := make(chan error, 1)
+	go func() { ended <- cmd.Wait() }()
+	reached := func() bool { return !PlantNoGuard && peakMemory(job) > l-l/200 }
+	says := func() string {
+		return fmt.Sprintf("check: it and what it started reached %.1f GB, the most it may use, and what is refused memory may hang: ended (cmd/check/memory.go)\n   %s\n",
+			float64(peakMemory(job))/gigabyte, holders(jobProcesses(job)))
+	}
+	for {
+		select {
+		case err := <-ended:
+			if reached() {
+				return 1, says(), nil
+			}
+			if err != nil && cmd.ProcessState == nil {
+				return 1, "", err
+			}
+			return cmd.ProcessState.ExitCode(), "", nil
+		case <-time.After(look):
+			if reached() {
+				s := says()
+				endJob(job)
+				<-ended
+				return 1, s, nil
+			}
+		}
+	}
+}
+
+// PlantNoGuard lets a job that reached its budget go on (TestTheCheckEndsPastItsMemory).
+var PlantNoGuard bool
 
 // holder is a program's processes and what they have committed.
 type holder struct {
@@ -252,7 +321,7 @@ var heldMost struct {
 	by    string
 }
 
-// watchMemory stops a work that can be done again where the process and its job hold more than nine tenths of l, and ends them all where there is none to stop.
+// watchMemory stops a work that can be done again where the process and its job hold more than nine tenths of l, and ends the check where there is none to stop, whose job ends with it.
 func watchMemory(l uint64, p *pool, y *yielder) {
 	var most uint64
 	var since time.Time // the last work stopped
@@ -260,18 +329,10 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 		if n%10 == 0 {
 			p.again()
 		}
-		m := jobMemory()
-		// THE CAP WAS REACHED, between two looks: a process may have been refused memory, and one that was may die or hang, so no verdict from here on
-		// is worth its wait. A check from scratch waited 40 minutes for two (stdmerge-2026-12-22).
-		if peak := peakMemory(); peak > l-l/200 {
-			freeReserve()
-			fmt.Printf("check: it and what it started reached %.1f GB, the most it may use, and what is refused memory may hang: ended (cmd/check/memory.go)\n   %s\n",
-				float64(peak)/gigabyte, holders(jobProcesses()))
-			os.Exit(1)
-		}
+		m := jobMemory(0)
 		if m > most+most/20 {
 			most = m
-			by := holders(jobProcesses())
+			by := holders(jobProcesses(0))
 			heldMost.Lock()
 			heldMost.bytes, heldMost.by = m, by
 			heldMost.Unlock()
@@ -285,11 +346,11 @@ func watchMemory(l uint64, p *pool, y *yielder) {
 			if time.Since(since) >= wait {
 				since = time.Now()
 				fmt.Printf("── memory: %.1f GB of %.1f held; the test group that began last is stopped, to run again later\n   %s\n",
-					float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses()))
+					float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses(0)))
 			}
 		} else if m > l/10*9 {
 			fmt.Printf("check: it and what it started hold %.1f GB of the %.1f it may use: ended (cmd/check/memory.go)\n   %s\n",
-				float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses()))
+				float64(m)/gigabyte, float64(l)/gigabyte, holders(jobProcesses(0)))
 			os.Exit(1)
 		}
 		time.Sleep(50 * time.Millisecond)

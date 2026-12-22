@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"os/exec"
@@ -63,38 +64,21 @@ func TestTheCheckStaysInItsMemory(t *testing.T) {
 
 const memoryHelperEnv = "ORO_MEMORY_HELPER"
 
-// TestMemoryHelper is not a test: the process TestTheCheckEndsPastItsMemory
-// starts in a job under a watch ("cap"), under one that begins when the cap was reached ("late"), or in none ("nocap"), and the child
-// that process starts, which takes 1 GB in steps.
+// TestMemoryHelper is not a test: it is what TestTheCheckEndsPastItsMemory starts in a job, as the check starts itself.
 func TestMemoryHelper(t *testing.T) {
 	switch os.Getenv(memoryHelperEnv) {
-	case "cap", "nocap":
-		if os.Getenv(memoryHelperEnv) == "cap" {
-			if err := limitSelf(256<<20, true); err != nil {
-				t.Fatal(err)
-			}
-			go watchMemory(256<<20, nil, nil)
-		}
+	case "starts": // what it starts takes 1 GB
 		cmd := exec.Command(os.Args[0], "-test.run=^TestMemoryHelper$")
-		cmd.Env = append(os.Environ(), memoryHelperEnv+"=child")
+		cmd.Env = append(os.Environ(), memoryHelperEnv+"=takes")
 		cmd.Stdout = os.Stdout // the child's, so its words come after this process ended
 		_ = cmd.Run()
-	case "late": // the child is refused its memory while nothing looks, and gone or hung when the watch begins
-		if err := limitSelf(256<<20, true); err != nil {
-			t.Fatal(err)
-		}
+	case "hangs": // refused memory, what it started is gone, and it waits for nothing
 		cmd := exec.Command(os.Args[0], "-test.run=^TestMemoryHelper$")
-		cmd.Env = append(os.Environ(), memoryHelperEnv+"=child")
-		time.AfterFunc(20*time.Second, func() { os.Stdout.WriteString("not ended\n"); os.Exit(0) })
-		if err := cmd.Start(); err != nil {
-			t.Fatal(err)
-		}
-		for peakMemory() < 256<<20 { // the look comes some time after the budget was passed
-			time.Sleep(50 * time.Millisecond)
-		}
-		time.Sleep(300 * time.Millisecond)
-		watchMemory(256<<20, nil, nil) // on this goroutine: another's stack is memory, which the watch has yet to free
-	case "child":
+		cmd.Env = append(os.Environ(), memoryHelperEnv+"=takes")
+		_ = cmd.Run()
+		time.Sleep(time.Minute)
+		os.Stdout.WriteString("not ended\n")
+	case "takes":
 		var held [][]byte
 		for i := 0; i < 128; i++ {
 			b := make([]byte, 8<<20)
@@ -102,35 +86,59 @@ func TestMemoryHelper(t *testing.T) {
 				b[j] = 1
 			}
 			held = append(held, b)
-			time.Sleep(30 * time.Millisecond)
+			time.Sleep(15 * time.Millisecond)
 		}
 		runtime.KeepAlive(held)
 		os.Stdout.WriteString("allocated all\n")
+	case "three":
+		os.Exit(3)
 	}
 }
 
-// THE CHECK ENDS PAST ITS MEMORY, and what it started with it: a watched process
-// with a budget of 256 MB starts a child that takes 1 GB; it ends saying so,
-// and the child does not finish. Planted: no job and no watch, and it does.
+// THE CHECK ENDS PAST ITS MEMORY, and what it started with it, and says so: what runs in a job of 256 MB takes 1 GB, itself or by a child, or hangs once refused.
+// The guard is outside the job (runCapped), so how the process in it ends, and how late the guard looks, change nothing. Planted: PlantNoGuard.
 func TestTheCheckEndsPastItsMemory(t *testing.T) {
 	if runtime.GOOS != "windows" {
 		t.Skip("the job is built for Windows")
 	}
-	try := func(mode string) (string, error) {
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	try := func(mode string, budget uint64, look time.Duration) (int, string, string, time.Duration) {
+		var out bytes.Buffer
+		// with no guard what is refused memory hangs, which is the hazard: the test's own limit ends it
+		ctx, cancel := context.WithTimeout(context.Background(), 40*time.Second)
+		if PlantNoGuard {
+			ctx, cancel = context.WithTimeout(context.Background(), 8*time.Second)
+		}
 		defer cancel()
 		cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestMemoryHelper$")
 		cmd.Env = append(os.Environ(), memoryHelperEnv+"="+mode)
-		out, err := cmd.CombinedOutput()
-		return string(out), err
+		cmd.Stdout, cmd.Stderr, cmd.WaitDelay = &out, &out, time.Second
+		began := time.Now()
+		code, over, err := runCapped(cmd, budget, true, look)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return code, over, out.String(), time.Since(began)
 	}
-	if out, err := try("cap"); err == nil || strings.Contains(out, "allocated all") || !strings.Contains(out, "it may use: ended") {
-		t.Errorf("a child took 1 GB under a budget of 256, or the process ended otherwise (%v):\n%.300s", err, out)
+	const small, room = 256 << 20, 4 << 30
+	for _, c := range []struct {
+		mode string
+		look time.Duration
+	}{{"takes", 50 * time.Millisecond}, {"starts", 50 * time.Millisecond}, {"starts", 5 * time.Second}, {"hangs", 5 * time.Second}} {
+		code, over, out, took := try(c.mode, small, c.look)
+		if code != 1 || !strings.Contains(over, "the most it may use") || strings.Contains(out, "allocated all") || strings.Contains(out, "not ended") {
+			t.Errorf("%s, a look each %v: 1 GB under a budget of 256 MB: exit %d after %v, saying %q\n%s", c.mode, c.look, code, took, over, out)
+		}
 	}
-	if out, err := try("late"); err == nil || strings.Contains(out, "not ended") || !strings.Contains(out, "may hang: ended") {
-		t.Errorf("the cap was reached with nothing looking, and the process went on (%v):\n%.300s", err, out)
+	// within the budget, what it ends with is its own
+	if code, over, out, _ := try("starts", room, 50*time.Millisecond); code != 0 || over != "" || !strings.Contains(out, "allocated all") {
+		t.Errorf("1 GB under a budget of 4: exit %d, %q\n%s", code, over, out)
 	}
-	if out, err := try("nocap"); err != nil || !strings.Contains(out, "allocated all") {
-		t.Errorf("with no job the child should take its memory, so the test can fail (%v):\n%.300s", err, out)
+	if code, over, _, _ := try("three", room, 50*time.Millisecond); code != 3 || over != "" {
+		t.Errorf("a check that ends with 3: %d, %q", code, over)
+	}
+	PlantNoGuard = true
+	defer func() { PlantNoGuard = false }()
+	if _, over, _, _ := try("starts", small, 50*time.Millisecond); over != "" {
+		t.Errorf("PlantNoGuard: still ended, %q, so the test cannot fail", over)
 	}
 }

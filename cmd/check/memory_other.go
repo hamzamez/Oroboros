@@ -5,22 +5,26 @@ package main
 import (
 	"errors"
 	"os"
+	"os/exec"
 )
 
 // The memory budget is built for Windows; elsewhere the check runs as before.
 func systemMemory() (total, avail uint64, ok bool) { return 0, 0, false }
 
-func limitSelf(cap uint64, lowPriority bool) error {
-	return errors.New("a memory cap is built for Windows")
+func capJob(budget uint64, lowPriority bool) (uintptr, error) {
+	return 0, errors.New("a memory cap is built for Windows")
 }
 
-func jobMemory() uint64 { return 0 }
+func startIn(job uintptr, cmd *exec.Cmd) error { return cmd.Start() }
 
-func jobProcesses() map[string]holder { return nil }
+func endJob(job uintptr) {}
 
-func peakMemory() uint64 { return 0 }
+func closeJob(job uintptr) {}
+
+func jobMemory(job uintptr) uint64 { return 0 }
+
+func jobProcesses(job uintptr) map[string]holder { return nil }
+
+func peakMemory(job uintptr) uint64 { return 0 }
 
 func stopTree(p *os.Process) { _ = p.Kill() }
-
-// freeReserve frees nothing: there is no cap to keep room under.
-func freeReserve() {}

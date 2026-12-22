@@ -16,6 +16,7 @@ import (
 
 	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/internal/randclaim"
+	"github.com/hamzamez/oroboros/internal/randguard"
 	"github.com/hamzamez/oroboros/presburger"
 )
 
@@ -743,4 +744,118 @@ func termText(s *Stmt) string {
 		return s.Src.String()
 	}
 	return ""
+}
+
+// A FACT IS OF A VALUE, WHATEVER IS REWRITTEN AROUND IT (quotfact-2026-12-22). The passes between the decision and the rung rewrite what the decision proved: a number becomes its residue, a / −k is −(a / k), an arm nothing enters is zeros. A statement carries what is known of its value, and one that comes to
+// compute another carries a falsehood with it, twice found by what a program printed. So each value of a run is asked of its fact there too, where the rung reads it.
+func TestAFactIsSoWhereTheRungReadsIt(t *testing.T) {
+	n := planted.Sample(24)
+	if v, _ := strconv.Atoi(os.Getenv("ORO_FACTS")); v > 0 {
+		n = v
+	}
+	asked := func(src string) (runs int, bad []string) {
+		// a run ends at its first print, the host's: so the round a run starts at is a parameter, and each round is one's first
+		was := src
+		src = strings.Replace(src, "run(q ∈ 0..3) () { loop k = 0", "run(q ∈ 0..3, j ∈ 0..7) () { loop k = j", 1)
+		if src == was {
+			t.Fatal("the program has no round to start at")
+		}
+		src = strings.Replace(src, "{ run(2) }", "{ run(2, 0) }", 1)
+		for _, target := range []string{"go", "windows", "browser"} {
+			tg, err := emit.LoadTargetLayers(target, []string{"../targets"}, []string{"../lib"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			f := filepath.Join(t.TempDir(), "p.oro")
+			if err := os.WriteFile(f, []byte(src), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			RhoTrace = func(stage string, f *Func) {
+				if stage != "rung" || len(f.facts) != f.NV() || len(f.Params) != 2 {
+					return
+				}
+				for k := int64(0); k < 16; k++ {
+					q, j := k/8*2+k%2, k%8
+					in := &interp{f: f, env: make([]cval, f.NV()), seen: map[V]*obs{}, versions: true, facts: f.facts, tg: tg}
+					in.host = func(name string, args []cval) ([]cval, bool) {
+						if name == "decimal" { // what is left after it is the host's
+							return []cval{{text: true}}, true
+						}
+						return nil, false
+					}
+					in.bind(f.Params[0], cval{i: big.NewInt(q)})
+					in.bind(f.Params[1], cval{i: big.NewInt(j)})
+					func() {
+						defer func() { _ = recover() }() // a host's call ends the run, asked as far as it came
+						in.region(f.Body)
+					}()
+					runs++
+					if in.off != nil {
+						bad = append(bad, fmt.Sprintf("%s: with q = %d, from round %d, the value %v", target, q, j, in.off))
+						return
+					}
+				}
+			}
+			_ = CompileWhole(f, target) // one refused is asked as far as it came
+			RhoTrace = nil
+		}
+		return
+	}
+	const quotient = `use io
+fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 })) }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k == 0 -> 2^63 + 1; k == 1 -> 7; else -> 0 - 2^63 - 1 }; m = case { k == 1 -> 2^64; else -> 0 }; f(n, m); again(k + 1) } } }
+`
+	from, runs := time.Now().UnixNano()%1e9, 0
+	if v, err := strconv.ParseInt(os.Getenv("ORO_FACTS_FROM"), 10, 64); err == nil {
+		from = v
+	}
+	for k := int64(-1); k < int64(n); k++ {
+		src := quotient
+		if k >= 0 {
+			src, _ = randguard.Program(from + k)
+		}
+		r, bad := asked(src)
+		runs += r
+		for _, b := range bad {
+			t.Errorf("seed %d: %s\n%s", from+k, b, src)
+		}
+	}
+	if runs < 6*n {
+		t.Errorf("%d programs had %d runs: the test sees nothing", n, runs)
+	}
+	t.Logf("%d programs, %d runs, from seed %d", n, runs, from)
+	if planted.Due(t) {
+		PlantQuotientKeepsTheFact = true
+		_, bad := asked(quotient)
+		PlantQuotientKeepsTheFact = false
+		if len(bad) == 0 {
+			t.Error("with a quotient's fact on another's, a run finds none false")
+		}
+	}
+}
+
+// A WRAPPING OPERATION IS AT THE TARGET'S WIDTH, 32 bits on JavaScript, where the interpreter that is the analyses' oracle, and runs a compile's closed loops, reduced at 2⁶⁴ on every target. The search above said a true fact false by it, seed 194595926 (quotfact-2026-12-22).
+func TestAWrapIsTheTargetsWidth(t *testing.T) {
+	sum := func(target string) string {
+		tg, err := emit.LoadTargetLayers(target, []string{"../targets"}, []string{"../lib"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := &Func{Name: "f", Params: []V{0, 1}, Types: []string{"int", "int", "int"}, Body: &Region{T: TYield, Args: []V{2}, Stmts: []Stmt{{Op: OAdd, Mode: MWrap, Args: []V{0, 1}, Res: []V{2}}}}}
+		in := &interp{f: f, env: make([]cval, f.NV()), quiet: true, budget: 10, tg: tg}
+		in.bind(0, cval{i: big.NewInt(1<<31 - 1)})
+		in.bind(1, cval{i: big.NewInt(1)})
+		return in.region(f.Body).args[0].i.String()
+	}
+	if js, g := sum("browser"), sum("go"); js != "-2147483648" || g != "2147483648" {
+		t.Errorf("2^31 - 1 and 1 are %s on the browser and %s on Go", js, g)
+	}
+	if planted.Due(t) {
+		PlantWrapOfOneWidth = true
+		js := sum("browser")
+		PlantWrapOfOneWidth = false
+		if js == "-2147483648" {
+			t.Error("with one width for every target the browser's sum still wraps at 2^32")
+		}
+	}
 }

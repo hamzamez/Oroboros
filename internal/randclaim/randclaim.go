@@ -4,6 +4,7 @@ package randclaim
 import (
 	"fmt"
 	"math/rand"
+	"regexp"
 	"strconv"
 	"strings"
 )
@@ -210,6 +211,34 @@ func False(seed int64) (src, at string) { return drawn(seed, false) }
 // Promised is a false claim of a program whose tables are made by calls (csvcut-2026-12-19): each element the result of a function with a loop, of which no more is known than what it promises
 // of it, at its index, and nothing at an index that is none of the table's.
 func Promised(seed int64) (src, at string) { return drawn(seed, true) }
+
+// Exported is a false claim of False's as an entry point's `ensure`, of what it returns: each table and value of the body a result, under a name of its own, and the claim of them and of the parameters. An export's caller is a host, so nobody but its own body decides it, and one written
+// `ensure r == 7 { 1 }` compiled for a month of nights (exportclaim-2026-12-22). Of a claim made in an arm there is none, "".
+func Exported(seed int64) (src, at string) {
+	src, at = False(seed)
+	i := strings.LastIndex(src, "\n    assert ")
+	if i < 0 || strings.Contains(src[i+1:], " if ") || !strings.HasSuffix(src, "\n    n\n}") {
+		return "", ""
+	}
+	claim := strings.TrimSuffix(src[i+len("\n    assert "):], "\n    n\n}")
+	var decls, given []string
+	for _, m := range localMade.FindAllStringSubmatch(src[:i], -1) {
+		set := "Int"
+		if m[1][0] == 't' {
+			set = "Array(Int)"
+		}
+		decls, given = append(decls, "r"+m[1]+" ∈ "+set), append(given, m[1])
+		claim = regexp.MustCompile(`\b`+m[1]+`\b`).ReplaceAllString(claim, "r"+m[1])
+	}
+	out := given[0]
+	if len(given) > 1 {
+		out = "(" + strings.Join(given, ", ") + ")"
+	}
+	src = strings.Replace(src[:i], ") (Int) where", ") ("+strings.Join(decls, ", ")+") where", 1)
+	return strings.Replace(src, " {\n    n = len(a)\n", " ensure "+claim+" {\n    n = len(a)\n", 1) + "\n    " + out + "\n}", at
+}
+
+var localMade = regexp.MustCompile(`(?m)^    ([ntx]\d*) = `)
 
 // promisers are functions with a loop and a true promise of their result, whose bound is of what they are given, and their meaning.
 const promisers = "fn up(m ∈ 0..200, x ∈ Array(0..9)) (r ∈ Int) ensure 0 <= r && r <= m && r <= len(x) { loop i = 0 { i >= m -> i; i >= len(x) -> i; else -> again(i + 1) } }\n" +

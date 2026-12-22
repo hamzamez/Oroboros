@@ -853,7 +853,9 @@ func (g *bigs) solve() {
 		// One of host results alone (JavaScript's `js.+` on `Any`, sieve-js's count) holds what the host computed, in its word,
 		// and taking it exact refused the host's own operator
 		d := demanded(j.v)
-		sys.take(j.v, func() bool { return d() && (g.anyExactable(j.in, promotable) || g.ofTwoWords(j) || PlantJoinOfHostsExact) })
+		sys.take(j.v, func() bool {
+			return d() && (g.anyExactable(j.in, promotable) || g.ofTwoWords(j) || PlantJoinOfHostsExact)
+		})
 		sys.need(j.v, j.in)
 	}
 	sys.solve()

@@ -22,6 +22,9 @@ var PlantDeadComputed bool
 // PlantDividedByNegative divides by a negative constant as it is written: windows refuses `x % -5` of a numeral (TestGuardsOverTheIntegers).
 var PlantDividedByNegative bool
 
+// PlantQuotientKeepsTheFact leaves a / −k's fact on the a / k it is computed by (TestAQuotientsFactIsItsOwn).
+var PlantQuotientKeepsTheFact bool
+
 // PlantPastValueAlive computes what stands in an arm a value past the words rules out (TestAValuePastTheWordsDecides).
 var PlantPastValueAlive bool
 
@@ -342,7 +345,14 @@ func decideGuards(tg *emit.Target, f *Func) bool {
 			q := fresh()
 			put[1].Res = []V{q}
 			zero := fresh()
-			put = append(put, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}}, Stmt{Op: OSub, Args: []V{zero, q}, Res: s.Res, Src: s.Src})
+			neg := Stmt{Op: OSub, Args: []V{zero, q}, Res: s.Res, Src: s.Src}
+			// WHAT IS KNOWN OF A VALUE STAYS WITH THE VALUE: the statement carried a fact of a / −k (HoldResidues' or AskFits'), and is a / k's now. Left there, q was in a set of negative numbers and in one of natural ones, so in none, and what no execution computes is 0:
+			// a program that prints 7 printed 0 on windows (quotfact-2026-12-22). PlantQuotientKeepsTheFact.
+			if !PlantQuotientKeepsTheFact {
+				neg.Lemma, neg.Type = s.Lemma, s.Type
+				put[1].Held, put[1].Lemma, put[1].Type = false, false, ""
+			}
+			put = append(put, Stmt{Op: OConst, Lit: core.Int(0), Res: []V{zero}}, neg)
 		}
 		p.r.Stmts = append(p.r.Stmts[:p.i:p.i], append(put, p.r.Stmts[p.i+1:]...)...)
 	}

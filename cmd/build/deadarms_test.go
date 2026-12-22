@@ -94,3 +94,26 @@ export fn main() () { run(2) }
 		t.Errorf("with the choice left a word it should be refused, got %v", err)
 	}
 }
+
+// WHAT IS KNOWN OF A VALUE STAYS WITH THE VALUE (quotfact-2026-12-22): m / −5 is computed as −(m / 5), and what was known of the first was left on the second. Its set was negative numbers, m / 5 is natural, so the arm was one no execution enters and its values zeros: windows printed 0 0 0.
+func TestAQuotientsFactIsItsOwn(t *testing.T) {
+	const src = `use io
+fn f(n ∈ Int, m ∈ Int) () { ignore(io.print_int(if m == 2^64 { v = m / (0 - 5); if v == 2^53 { n } else { 0 + n } } else { 0 })) }
+export fn run(q ∈ 0..3) () { loop k = 0 { k > 2 -> (); else -> { n = case { k == 0 -> 2^63 + 1; k == 1 -> 7; else -> 0 - 2^63 - 1 }; m = case { k == 1 -> 2^64; else -> 0 }; f(n, m); again(k + 1) } } }
+export fn main() () { run(2) }
+`
+	for _, target := range []string{"go", "windows", "browser"} {
+		if got, err := runOn(t, src, target); err != nil || strings.Join(strings.Fields(got), " ") != "0 7 0" {
+			t.Errorf("%s: %q, %v", target, got, err)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	ir.PlantQuotientKeepsTheFact = true
+	got, err := runOn(t, src, "windows")
+	ir.PlantQuotientKeepsTheFact = false
+	if err == nil && strings.Join(strings.Fields(got), " ") == "0 7 0" {
+		t.Error("with the fact left on m / 5, windows still prints 0 7 0")
+	}
+}

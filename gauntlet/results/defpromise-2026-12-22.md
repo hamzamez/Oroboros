@@ -19,9 +19,9 @@ Not taken: the promise of a definition whose claim is each call's, which under `
 | | |
 |---|---|
 | bought | `near` without its lemma, 7 lines; a function's header is enough to reason about it, in a claim as at a call |
-| compile time | @TIME@ |
+| compile time | thirteen programs within 5% either way; a refusal that searched for 122 s takes 3.8 s |
 | run time, code size | none: a claim prints nothing |
-| emitted text, proofs | @EMIT@ |
+| emitted text, proofs | none changed of the corpus but the new sources' own |
 | refusals | none |
 | compiler | 75 lines |
 | language | no word new |

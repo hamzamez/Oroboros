@@ -48,9 +48,11 @@ func TestNoFalseClaimIsProven(t *testing.T) {
 	_, ofArms := acceptedOf(t, randclaim.Arm, from, n/2, true)
 	_, ofGiven := acceptedOf(t, randclaim.Given, from, n/2, true)
 	_, ofCalls := acceptedOf(t, randclaim.Promised, from, n/2, true)
-	t.Logf("%d false claims, %d of either arm of a choice, %d of a function that is given and %d of tables made by calls, from seed %d", asked, ofArms, ofGiven, ofCalls, from)
-	if asked < int(n)/2 || ofArms < int(n)/4 || ofGiven < int(n)/4 || ofCalls < int(n)/4 {
-		t.Errorf("only %d of %d programs state a false claim, and %d, %d and %d of %d", asked, n, ofArms, ofGiven, ofCalls, n/2)
+	_, ofExports := acceptedOf(t, randclaim.Exported, from, n/2, true)
+	_, ofStores := acceptedOf(t, randclaim.Stored, from, n/2, true)
+	t.Logf("%d false claims, %d of either arm of a choice, %d of a function that is given, %d of tables made by calls, %d of an export's result and %d of a buffer after loops, from seed %d", asked, ofArms, ofGiven, ofCalls, ofExports, ofStores, from)
+	if asked < int(n)/2 || ofArms < int(n)/4 || ofGiven < int(n)/4 || ofCalls < int(n)/4 || ofExports < int(n)/4 || ofStores < int(n)/5 {
+		t.Errorf("only %d of %d programs state a false claim, and %d, %d, %d, %d and %d of %d", asked, n, ofArms, ofGiven, ofCalls, ofExports, ofStores, n/2)
 	}
 }
 
@@ -69,7 +71,9 @@ func TestTheSearchFindsAFalseClaim(t *testing.T) {
 		{"an invariant of what is made after its loop", &ir.PlantHeadedOfLater, []int64{388947167}, nil},   // which the search found, one in 21,000
 		{"a choice's range said of every index", &ir.PlantChoiceBoundsEverywhere, []int64{672084049}, nil}, // and this, in the check that followed
 		{"what a rule's body makes the same at every index", &ir.PlantMadeOnceForAll, []int64{9, 18, 32}, randclaim.Promised},
-		{"a product of a bound variable one symbol", &ir.PlantBoundInProduct, []int64{711629754}, randclaim.Arm}, // one in 47,000, a night's search (ringrow-2026-12-15)
+		{"a product of a bound variable one symbol", &ir.PlantBoundInProduct, []int64{711629754}, randclaim.Arm},  // one in 47,000, a night's search (ringrow-2026-12-15)
+		{"an export's claim is not asked", &eval.PlantExportClaimUnasked, []int64{3, 10, 33}, randclaim.Exported}, // the bug that shipped
+		{"a loop's writes said to be apart, unproven", &ir.PlantFootprintUnproven, []int64{17, 27, 37}, randclaim.Stored},
 	} {
 		drawn := c.drawn
 		if drawn == nil {

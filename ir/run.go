@@ -240,6 +240,12 @@ func (in *interp) stmt(s *Stmt) {
 	}
 	a := func(k int) cval { return in.env[s.Args[k]] }
 	one := func(x cval) { in.bind(s.Res[0], x) }
+	wrap := func(x *big.Int) {
+		if s.Mode == MWrap {
+			x = in.wrapped(x)
+		}
+		one(cval{i: x})
+	}
 	switch s.Op {
 	case OConst:
 		switch s.Lit.Kind {
@@ -261,8 +267,7 @@ func (in *interp) stmt(s *Stmt) {
 		default:
 			panic(errUnsupported)
 		}
-	// AN OPERATION IN THE WORD'S RING (`wrap`, ADR 0082's fusion and the words pass's residues) is S's: r_S of ℤ's result, which
-	// a `mod 2^64` read after it agrees with
+	// AN OPERATION IN THE WORD'S RING (`wrap`, ADR 0082's fusion and the words pass's residues) is S_W's: r_S of ℤ's result mod 2^W, W the target's wrap width, as the intervals say of it
 	case OAdd, OSub, OMul:
 		l, r, x := a(0).i, a(1).i, (*big.Int)(nil)
 		switch {
@@ -279,31 +284,28 @@ func (in *interp) stmt(s *Stmt) {
 		default:
 			x = new(big.Int).Mul(l, r)
 		}
-		if s.Mode == MWrap {
-			x = residueS(x)
-		}
-		one(cval{i: x})
+		wrap(x)
 	case ONeg:
-		one(cval{i: new(big.Int).Neg(a(0).i)})
+		wrap(new(big.Int).Neg(a(0).i))
 	// ADR 0082's operations, ℤ's 2-adic ones: math/big's are two's complement
 	// on the whole integers, Rsh floors and Mod is Euclidean.
 	case OAnd:
-		one(cval{i: new(big.Int).And(a(0).i, a(1).i)})
+		wrap(new(big.Int).And(a(0).i, a(1).i))
 	case OOr:
-		one(cval{i: new(big.Int).Or(a(0).i, a(1).i)})
+		wrap(new(big.Int).Or(a(0).i, a(1).i))
 	case OXor:
-		one(cval{i: new(big.Int).Xor(a(0).i, a(1).i)})
+		wrap(new(big.Int).Xor(a(0).i, a(1).i))
 	case ONot:
-		one(cval{i: new(big.Int).Not(a(0).i)})
+		wrap(new(big.Int).Not(a(0).i))
 	case OShl, OShr:
 		k := a(1).i
 		if k.Sign() < 0 || !k.IsInt64() || k.Int64() > 1<<16 {
 			panic(outside("a shift by %s", k))
 		}
 		if s.Op == OShl {
-			one(cval{i: new(big.Int).Lsh(a(0).i, uint(k.Int64()))})
+			wrap(new(big.Int).Lsh(a(0).i, uint(k.Int64())))
 		} else {
-			one(cval{i: new(big.Int).Rsh(a(0).i, uint(k.Int64()))})
+			wrap(new(big.Int).Rsh(a(0).i, uint(k.Int64())))
 		}
 	case OMod:
 		if a(1).i.Sign() <= 0 {
@@ -483,6 +485,19 @@ var (
 
 // residueU and residueS are the residue map ℤ → ℤ/2⁶⁴'s representatives in U and in S (targets/go/u64.oro).
 func residueU(x *big.Int) *big.Int { return new(big.Int).Mod(x, two64Big) }
+
+// PlantWrapOfOneWidth wraps at 2⁶⁴ whatever the target's width (TestAWrapIsTheTargetsWidth).
+var PlantWrapOfOneWidth bool
+
+// wrapped is x's signed residue mod 2^W, W the target's wrap width (JavaScript's 32), 64 in a test of no target's.
+func (in *interp) wrapped(x *big.Int) *big.Int {
+	if in.tg == nil || in.tg.WrapWidth <= 0 || in.tg.WrapWidth == 64 || PlantWrapOfOneWidth {
+		return residueS(x)
+	}
+	half := new(big.Int).Lsh(big.NewInt(1), uint(in.tg.WrapWidth-1))
+	y := new(big.Int).Add(x, half)
+	return y.Sub(y.Mod(y, new(big.Int).Lsh(half, 1)), half)
+}
 
 func residueS(x *big.Int) *big.Int {
 	y := residueU(x)

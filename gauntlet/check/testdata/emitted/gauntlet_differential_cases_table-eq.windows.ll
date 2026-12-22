@@ -300,10 +300,10 @@ entry:
   %.s680 = alloca i64
   %.s690 = alloca i1
   %.s695 = alloca i1
-  %.s699 = alloca i1
-  %.s702 = alloca i64
-  %.s706 = alloca i1
-  %.s716 = alloca i64
+  %.s698 = alloca i1
+  %.s701 = alloca i64
+  %.s705 = alloca i1
+  %.s715 = alloca i64
   %v3 = call ptr @"lang.allocate_raw~e280c9fa25"(i64 8)
   store i64 3, ptr %v3
   store i64 0, ptr %.s6
@@ -1571,55 +1571,54 @@ entry:
   store i1 false, ptr %.s455
   br label %.exit450
 .else697:
-  %v842 = add nuw nsw i64 %v536, 1
-  store i64 %v842, ptr %.s451
+  store i64 0, ptr %.s451
   br label %.head449
 .exit450:
   %v535 = load i1, ptr %.s455
-  store i1 %v535, ptr %.s699
+  store i1 %v535, ptr %.s698
   br label %.join448
 .else447:
-  store i1 false, ptr %.s699
+  store i1 false, ptr %.s698
   br label %.join448
 .join448:
-  %v533 = load i1, ptr %.s699
-  store i64 0, ptr %.s702
-  br label %.head700
-.head700:
-  %v846 = load i64, ptr %.s702
+  %v533 = load i1, ptr %.s698
+  store i64 0, ptr %.s701
+  br label %.head699
+.head699:
+  %v846 = load i64, ptr %.s701
   %v847 = load i64, ptr %v3
   %v848 = icmp samesign sge i64 %v846, %v847
-  br i1 %v848, label %.then704, label %.else705
-.then704:
-  store i1 true, ptr %.s706
-  br label %.exit701
-.else705:
-  %.d707 = getelementptr inbounds i8, ptr %v3, i64 8
-  %.e708 = getelementptr inbounds ptr, ptr %.d707, i64 %v846
-  %v850 = load ptr, ptr %.e708
+  br i1 %v848, label %.then703, label %.else704
+.then703:
+  store i1 true, ptr %.s705
+  br label %.exit700
+.else704:
+  %.d706 = getelementptr inbounds i8, ptr %v3, i64 8
+  %.e707 = getelementptr inbounds ptr, ptr %.d706, i64 %v846
+  %v850 = load ptr, ptr %.e707
   %v851 = getelementptr i8, ptr %v850, i64 0
   %v852 = load i64, ptr %v850
   %v854 = call i64 @"lang.num_free~55757d2f72"(i64 %v852, ptr %v851)
   %v856 = add nuw nsw i64 %v846, 1
-  store i64 %v856, ptr %.s702
-  br label %.head700
-.exit701:
-  %v845 = load i1, ptr %.s706
+  store i64 %v856, ptr %.s701
+  br label %.head699
+.exit700:
+  %v845 = load i1, ptr %.s705
   %v857 = getelementptr i8, ptr %v3, i64 0
   %v858 = load i64, ptr %v3
   %v860 = call i64 @"lang.release~ca2abe2689"(i64 %v858, ptr %v857, i64 8)
   %v861 = getelementptr i8, ptr %v36, i64 0
   %v862 = load i64, ptr %v36
   %v864 = call i64 @"lang.release~ca2abe2689"(i64 %v862, ptr %v861, i64 1)
-  br i1 %v533, label %.then713, label %.else714
-.then713:
-  store i64 4, ptr %.s716
-  br label %.join715
-.else714:
-  store i64 0, ptr %.s716
-  br label %.join715
-.join715:
-  %v865 = load i64, ptr %.s716
+  br i1 %v533, label %.then712, label %.else713
+.then712:
+  store i64 4, ptr %.s715
+  br label %.join714
+.else713:
+  store i64 0, ptr %.s715
+  br label %.join714
+.join714:
+  %v865 = load i64, ptr %.s715
   %v868 = add nuw nsw i64 %v282, %v527
   %v869 = add nuw nsw i64 %v868, %v865
   ret i64 %v869

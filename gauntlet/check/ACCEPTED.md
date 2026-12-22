@@ -12377,3 +12377,46 @@ ir\plants_gen.go:183:41: undefined: PlantJoinsForBuffersAlone, 4ae74a0 for 2, 62
 1 compile-time entr(ies) corrected, each cleared by a pair:
 
 - `gauntlet/differential/cases/wide-seed.oro windows` 2171 → 10250 ms; paired 16140 → 6625 ms, 0.41x
+
+## 2026-12-22 — on 5398fdd0, with uncommitted changes
+
+**Reason:** The merge of ADR 0261 and 0262: postings, near, longest, occur, linkrev, packet, paste and lib/hamming new on four targets; table-eq on the browser and windows, a round no run enters computes nothing (deadarms-2026-12-22)
+
+1264 runs: 892 emitted, 372 refused; 8097 of 8099 integer operations bounded, 1638 of 1672 loops proven. compiler pass, differential pass, tooling pass.
+
+34 change(s):
+
+- new source — `examples/clip/paste.oro browser`
+- new source — `examples/clip/paste.oro go`
+- new source — `examples/clip/paste.oro java`
+- new source — `examples/clip/paste.oro windows`
+- new source — `examples/codec/postings.oro browser`
+- new source — `examples/codec/postings.oro go`
+- new source — `examples/codec/postings.oro java`
+- new source — `examples/codec/postings.oro windows`
+- new source — `examples/hash/near.oro browser`
+- new source — `examples/hash/near.oro go`
+- new source — `examples/hash/near.oro java`
+- new source — `examples/hash/near.oro windows`
+- new source — `examples/lines/longest.oro browser`
+- new source — `examples/lines/longest.oro go`
+- new source — `examples/lines/longest.oro java`
+- new source — `examples/lines/longest.oro windows`
+- new source — `examples/lines/occur.oro browser`
+- new source — `examples/lines/occur.oro go`
+- new source — `examples/lines/occur.oro java`
+- new source — `examples/lines/occur.oro windows`
+- new source — `examples/logic/linkrev.oro browser`
+- new source — `examples/logic/linkrev.oro go`
+- new source — `examples/logic/linkrev.oro java`
+- new source — `examples/logic/linkrev.oro windows`
+- new source — `gauntlet/differential/cases/packet.oro browser`
+- new source — `gauntlet/differential/cases/packet.oro go`
+- new source — `gauntlet/differential/cases/packet.oro java`
+- new source — `gauntlet/differential/cases/packet.oro windows`
+- emitted text changed — `gauntlet/differential/cases/table-eq.oro browser`
+- emitted text changed — `gauntlet/differential/cases/table-eq.oro windows`
+- new source — `lib/hamming.oro browser`
+- new source — `lib/hamming.oro go`
+- new source — `lib/hamming.oro java`
+- new source — `lib/hamming.oro windows`

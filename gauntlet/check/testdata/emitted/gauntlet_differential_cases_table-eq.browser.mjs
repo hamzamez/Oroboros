@@ -74,7 +74,7 @@ export function genRun(v0) {
 	if ((v2.length === v41.length)) {
 		let v104 = 0;
 		let v103;
-		for (;; v104 = (v104 + 1)) {
+		for (;;) {
 			if ((v104 >= v2.length)) {
 				v103 = true;
 				break;
@@ -83,6 +83,7 @@ export function genRun(v0) {
 				v103 = false;
 				break;
 			}
+			v104 = 0;
 			continue;
 		}
 		v101 = v103;

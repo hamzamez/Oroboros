@@ -1,0 +1,96 @@
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/compress/gzip
+use go/encoding/csv
+use go/encoding/csv/Writer as Rows
+use go/errors
+use go/flag
+use go/fmt
+use go/io
+use go/net/http
+use go/net/netip
+use go/net/netip/Addr
+use go/net/netip/Prefix as Net
+use go/net/url
+use go/os as gos
+use go/os/File
+use go/regexp
+use go/regexp/Regexp
+use go/strconv
+use go/strings
+use go/text/tabwriter
+use go/text/tabwriter/Writer as Table
+use go/time
+use go/time/Time
+use result
+use sort
+
+top = 2^62 - 1
+most = 2^20      // different paths, or addresses, or hours
+line_most = 2^20 // bytes of one line
+
+fn plus(x ∈ 0..top, y ∈ 0..top) (0..top) { s = x + y; if s <= top { s } else { top } }
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "weblog:", what, e)) }
+
+// --- a line read as a request -------------------------------------------------
+
+// a request: whose, when in seconds since 1970, what for, the answer's status and its bytes
+set Request = record { from ∈ netip.Addr, at ∈ -2^63..2^63-1, path ∈ String, status ∈ 100..999, size ∈ 0..top }
+
+// where the quoted text that begins at lo ends: its closing quote, one after a backslash being its own; len(b) where it has none
+fn closing(b ∈ Array(0..255), lo ∈ Nat) (r ∈ Nat) where lo <= len(b) ensure lo <= r && r <= len(b) {
+    loop i = lo invariant lo <= i && i <= len(b) {
+        i >= len(b) -> len(b)
+        b[i] == 34 -> i
+        b[i] == 92 && i + 1 < len(b) -> again(i + 2)
+        else -> again(i + 1)
+    }
+}
+
+// what a request line asks for: `GET /a%20b?c HTTP/1.1` is `/a b`; a line that is no request, which a server logs as it came, is itself
+fn asked(line ∈ go.bytestring) (String) {
+    w = strings.Fields(line)
+    go.text(if len(w) < 2 { line } else {
+        (path, query, some) = strings.Cut(w[1], "?")
+        case url.PathUnescape(path) { result.'ok(p) -> p; result.'err(e) -> { ignore(e); path } }
+    })
+}
+
+// a number of bytes; `-` is none sent
+fn size_of(w ∈ go.bytestring) (Option(0..top)) {
+    if go.`==`(w, "-") { 'some(0) } else {
+        (n, r) = strconv.ParseInt(w, 10, 64)
+        case r { result.'ok(u) -> if 0 <= n && n <= top { 'some(n) } else { 'none }; result.'err(e) -> { ignore(e); 'none } }
+    }
+}
+
+// the request a line is, or none
+fn request(b ∈ Array(0..255)) (Option(Request)) {
+    open = bytes.IndexByte(b, 91)   // [
+    shut = bytes.IndexByte(b, 93)   // ]
+    quote = bytes.IndexByte(b, 34)  // "
+    if open < 0 || shut <= open || quote <= shut { 'none } else {
+        end = closing(b, quote + 1)
+        who = strings.Fields(go.string_of_bytes(b[0:open]))
+        after = strings.Fields(go.string_of_bytes(b[if end < len(b) { end + 1 } else { end }:len(b)]))
+        if len(who) < 1 || len(after) < 2 { 'none } else {
+            case netip.ParseAddr(who[0]) {
+                result.'err(e) -> { ignore(e); 'none }
+                result.'ok(a) -> case time.Parse("02/Jan/2006:15:04:05 -0700", go.string_of_bytes(b[open + 1:shut])) {
+                    result.'err(e) -> { ignore(e); 'none }
+                    result.'ok(t) -> case (size_of(after[0]), size_of(after[1])) {
+                        ('some(s), 'some(n)) -> if s < 100 || s > 999 { 'none } else {
+                            'some(record { from : Addr.Unmap(a), at : Time.Unix(t), path : asked(go.string_of_bytes(b[quote + 1:end])), status : s, size : n })
+                        }
+                        else -> 'none
+                    }
+                }
+            }
+        }
+    }
+}
+
+export fn main() { case request(go.bytes_of_string("a")) { 'some(r) -> ignore(fmt.Println(r.size)); 'none -> () } }

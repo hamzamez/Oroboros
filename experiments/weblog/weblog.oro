@@ -1,0 +1,307 @@
+// weblog [-top N] [-since TIME] [-until TIME] [-in NET] [-path REGEXP] [-csv] FILE...: WHAT A WEB SERVER WAS ASKED, BY WHOM, AND HOW IT ANSWERED.
+//
+//   weblog -since 2026-12-01 -in 10.0.0.0/8 access.log access.log.1.gz
+//
+// Its files are a server's own logs, in the form Apache and nginx both write, a line a request:
+//
+//   10.1.2.3 - ann [10/Dec/2026:13:55:36 +0100] "GET /shop?item=3 HTTP/1.1" 200 2326 "https://example.org/" "Mozilla/5.0"
+//
+// and one whose name ends in .gz is expanded as it is read; `-` is the standard input. It prints the paths, the addresses, the hours and the answers, each with how many requests, what part
+// of them, how many bytes, and how many that failed (a status of 400 or more), the N most asked for (10), and with -csv every one, as rows a sheet reads.
+//
+// WHAT IT IS. A line is a request or it is not one, line → 1 + Request, and what is not one is counted and not hidden. The options are predicates, and what is kept is their conjunction's part of
+// the log, so their order is none. A report is then a fold into finite maps K ⇀ (ℕ³, +), one for each of what a request is seen by: a homomorphism from words of requests into a commutative
+// monoid, so the order of lines and of files changes nothing, and a log cut in two gives the sum. A sum of the bytes stops at 2^62 - 1, a monoid still.
+//
+// A PATH IS WHAT IS BEFORE ITS QUESTION MARK, its %XX read, so /a%20b and /a b are one. An address is a value and not its text: ::ffff:10.0.0.1 is 10.0.0.1.
+//
+// Status 0; 1 where a file is not read to its end, said on standard error, the others still counted; 2 for a usage it does not know. The limit is stated: 2^20 different paths or addresses, the
+// rest counted together under the name `(others)`.
+use go
+use go/bufio
+use go/bufio/Scanner
+use go/bytes
+use go/compress/gzip
+use go/encoding/csv
+use go/encoding/csv/Writer as Rows
+use go/errors
+use go/flag
+use go/fmt
+use go/io
+use go/net/http
+use go/net/netip
+use go/net/netip/Addr
+use go/net/netip/Prefix as Net
+use go/net/url
+use go/os as gos
+use go/os/File
+use go/regexp
+use go/regexp/Regexp
+use go/strconv
+use go/strings
+use go/text/tabwriter
+use go/text/tabwriter/Writer as Table
+use go/time
+use go/time/Time
+use order
+use result
+use sort
+
+top = 2^62 - 1
+most = 2^20      // different paths, or addresses, or hours
+line_most = 2^20 // bytes of one line
+
+fn plus(x ∈ 0..top, y ∈ 0..top) (0..top) { s = x + y; if s <= top { s } else { top } }
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "weblog:", what, e)) }
+
+// --- a line read as a request -------------------------------------------------
+
+// a request: whose, when in seconds since 1970, what for, the answer's status and its bytes
+set Request = record { from ∈ netip.Addr, at ∈ -2^63..2^63-1, path ∈ String, status ∈ 100..999, size ∈ 0..top }
+
+// where the quoted text that begins at lo ends: its closing quote, one after a backslash being its own; len(b) where it has none
+fn closing(b ∈ Array(0..255), lo ∈ Nat) (r ∈ Nat) where lo <= len(b) ensure lo <= r && r <= len(b) {
+    loop i = lo invariant lo <= i && i <= len(b) {
+        i >= len(b) -> len(b)
+        b[i] == 34 -> i
+        b[i] == 92 && i + 1 < len(b) -> again(i + 2)
+        else -> again(i + 1)
+    }
+}
+
+// what a request line asks for: `GET /a%20b?c HTTP/1.1` is `/a b`; a line that is no request, which a server logs as it came, is itself
+fn asked(line ∈ go.bytestring) (String) {
+    w = strings.Fields(line)
+    go.text(if len(w) < 2 { line } else {
+        (path, query, some) = strings.Cut(w[1], "?")
+        case url.PathUnescape(path) { result.'ok(p) -> p; result.'err(e) -> { ignore(e); path } }
+    })
+}
+
+// a number of bytes; `-` is none sent
+fn size_of(w ∈ go.bytestring) (Option(0..top)) {
+    if go.`==`(w, "-") { 'some(0) } else {
+        (n, r) = strconv.ParseInt(w, 10, 64)
+        case r { result.'ok(u) -> if 0 <= n && n <= top { 'some(n) } else { 'none }; result.'err(e) -> { ignore(e); 'none } }
+    }
+}
+
+// the request a line is, or none
+fn request(b ∈ Array(0..255)) {
+    open = bytes.IndexByte(b, 91)   // [
+    shut = bytes.IndexByte(b, 93)   // ]
+    quote = bytes.IndexByte(b, 34)  // "
+    if open < 0 || shut <= open || quote < shut { 'none } else {
+        end = closing(b, quote + 1)
+        who = strings.Fields(go.string_of_bytes(b[0:open]))
+        after = strings.Fields(go.string_of_bytes(b[if end < len(b) { end + 1 } else { end }:len(b)]))
+        if len(who) < 1 || len(after) < 2 { 'none } else {
+            case netip.ParseAddr(who[0]) {
+                result.'err(e) -> { ignore(e); 'none }
+                result.'ok(a) -> case time.Parse("02/Jan/2006:15:04:05 -0700", go.string_of_bytes(b[open + 1:shut])) {
+                    result.'err(e) -> { ignore(e); 'none }
+                    result.'ok(t) -> case (size_of(after[0]), size_of(after[1])) {
+                        ('some(s), 'some(n)) -> if s < 100 || s > 999 { 'none } else {
+                            'some(record { from : Addr.Unmap(a), at : Time.Unix(t), path : asked(go.string_of_bytes(b[quote + 1:end])), status : s, size : n })
+                        }
+                        else -> 'none
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --- what is kept ---------------------------------------------------------------
+
+set Wanted = record { since ∈ -2^63..2^63-1, until ∈ -2^63..2^63-1, net ∈ Option(netip.Prefix), path ∈ Option(regexp.Regexp) }
+
+fn wanted(q ∈ Wanted, r ∈ Request) (Bool) {
+    q.since <= r.at && r.at < q.until &&
+        (case q.net { 'some(n) -> Net.Contains(n, r.from); 'none -> true }) &&
+        (case q.path { 'some(x) -> Regexp.MatchString(x, r.path); 'none -> true })
+}
+
+// a time as a person types one: a day, a minute of it, or RFC 3339's; in UTC where it names no zone
+fn instant(s ∈ go.bytestring) (result.Result(-2^63..2^63-1, error)) {
+    case time.Parse(time.DateOnly(), s) {
+        result.'ok(t) -> result.'ok(Time.Unix(t))
+        result.'err(e) -> {
+            ignore(e)
+            case time.Parse("2006-01-02T15:04", s) {
+                result.'ok(t) -> result.'ok(Time.Unix(t))
+                result.'err(e) -> { ignore(e); case time.Parse(time.RFC3339(), s) { result.'ok(t) -> result.'ok(Time.Unix(t)); result.'err(e) -> result.'err(e) } }
+            }
+        }
+    }
+}
+
+// --- the tallies ------------------------------------------------------------------
+
+// how many requests, their bytes, and how many failed
+set Tally = record { count ∈ 0..top, size ∈ 0..top, bad ∈ 0..top }
+
+nothing = record { count : 0, size : 0, bad : 0 }
+
+fn with_one(t ∈ Tally, r ∈ Request) (Tally) { record { count : plus(t.count, 1), size : plus(t.size, r.size), bad : plus(t.bad, if r.status >= 400 { 1 } else { 0 }) } }
+
+fn of(m ∈ Map(String, Tally), k) { case m[k] { 'some(t) -> t; 'none -> nothing } }
+
+// one request more at k, or at `(others)` where the map has no room for another
+fn tally(m ∈ Map(String, Tally) linear, k ∈ String, r ∈ Request) {
+    at = case m[k] { 'some(t) -> k; 'none -> if len(m) < most - 1 { k } else { "(others)" } }
+    if len(m) < most { m[at] := with_one(of(m, at), r) }
+}
+
+fn hour(at) { Time.Format(Time.UTC(time.Unix(at, 0)), "2006-01-02 15h") }
+fn answer(status) { fmt.Sprintf("%d %s", status, http.StatusText(status)) }
+
+// --- the report ---------------------------------------------------------------------
+
+// the keys of m, those of most requests first and equals by name: sorted by name and then by count, a sort that keeps what is equal in its order
+fn ranked(m ∈ Map(String, Tally)) {
+    ks = keys(m)
+    names = sort.by(array { i : i ∈ 0..len(ks) - 1 }, fn(i, j) { order.compare_strings(ks[i], ks[j]) })
+    counts = alloc(array { of(m, ks[i]).count : i ∈ 0..len(ks) - 1 })
+    places = sort.by(names, fn(i, j) { counts[j] - counts[i] })
+    array { ks[places[i]] : i ∈ 0..len(ks) - 1 }
+}
+
+// n of all as a percentage to its tenth
+fn part(n ∈ 0..top, all ∈ 0..top) { t = if all == 0 { 0 } else { n * 1000 / all }; fmt.Sprintf("%d.%d%%", t / 10, t % 10) }
+
+fn shown(out, title, m ∈ Map(String, Tally), all, n) {
+    ks = ranked(m)
+    ignore(fmt.Fprintf(out, "\nrequests\t\tbytes\tfailed\t %s\n", title))
+    loop i = 0 {
+        i >= len(ks) -> ()
+        i >= n -> ignore(fmt.Fprintf(out, "\t\t\t\t … %d more\n", len(ks) - i))
+        else -> {
+            t = of(m, ks[i])
+            ignore(fmt.Fprintf(out, "%d\t%s\t%d\t%d\t %s\n", t.count, part(t.count, all), t.size, t.bad, ks[i]))
+            again(i + 1)
+        }
+    }
+}
+
+fn rows(out, title, m ∈ Map(String, Tally)) {
+    ks = ranked(m)
+    loop i = 0 {
+        i >= len(ks) -> ()
+        else -> {
+            t = of(m, ks[i])
+            ignore(Rows.Write(out, array { title, ks[i], fmt.Sprint(t.count), fmt.Sprint(t.size), fmt.Sprint(t.bad) }))
+            again(i + 1)
+        }
+    }
+}
+
+// --- the files ------------------------------------------------------------------------
+
+// f with what a name says of it: a stream that is expanded, or itself
+fn contents(name, f) (result.Result(io.Reader, error)) {
+    if strings.HasSuffix(name, ".gz") { case gzip.NewReader(f) { result.'ok(z) -> result.'ok(z); result.'err(e) -> result.'err(e) } } else { result.'ok(f) }
+}
+
+fn report(q ∈ Wanted, files, n, sheet) {
+    var paths := map(most)
+    var froms := map(most)
+    var hours := map(most)
+    var answers := map(most)
+    var kept := nothing
+    var unread := 0
+    failed = loop i = 0, failed = false {
+        i >= len(files) -> failed
+        else -> {
+            name = files[i]
+            stdin = go.`==`(name, "-")
+            bad = case if stdin { result.'ok(gos.Stdin()) } else { gos.Open(name) } {
+                result.'err(e) -> { say("a file:", e); true }
+                result.'ok(f) -> {
+                    bad = case contents(name, f) {
+                        result.'err(e) -> { say(name, e); true }
+                        result.'ok(r) -> {
+                            in = bufio.NewScanner(r)
+                            Scanner.BufferOf(in, 65536, line_most)
+                            loop more = Scanner.Scan(in) {
+                                !more -> case Scanner.Err(in) { result.'err(e) -> { say(name, e); true }; result.'ok(u) -> false }
+                                else -> {
+                                    case request(Scanner.Bytes(in)) {
+                                        'none -> { unread := plus(unread, 1) }
+                                        'some(r) -> if wanted(q, r) {
+                                            kept := with_one(kept, r)
+                                            tally(paths, r.path, r)
+                                            tally(froms, go.text(Addr.String(r.from)), r)
+                                            tally(hours, go.text(hour(r.at)), r)
+                                            tally(answers, go.text(answer(r.status)), r)
+                                        }
+                                    }
+                                    again(Scanner.Scan(in))
+                                }
+                            }
+                        }
+                    }
+                    ignore(File.Close(f))
+                    bad
+                }
+            }
+            again(i + 1, failed || bad)
+        }
+    }
+    all = kept.count
+    done = if sheet {
+        out = csv.NewWriter(gos.Stdout())
+        ignore(Rows.Write(out, array { "by", "what", "requests", "bytes", "failed" }))
+        rows(out, "path", paths)
+        rows(out, "address", froms)
+        rows(out, "hour", hours)
+        rows(out, "answer", answers)
+        Rows.Flush(out)
+        Rows.Error(out)
+    } else {
+        out = tabwriter.NewWriter(gos.Stdout(), 0, 8, 2, 32, tabwriter.AlignRight())
+        ignore(fmt.Fprintf(out, "%d requests, %d bytes, %d failed; %d lines are none\n", all, kept.size, kept.bad, unread))
+        shown(out, "path", paths, all, n)
+        shown(out, "address", froms, all, n)
+        shown(out, "hour", hours, all, n)
+        shown(out, "answer", answers, all, n)
+        Table.Flush(out)
+    }
+    case done { result.'err(e) -> { say("the output:", e); 1 }; result.'ok(u) -> if failed { 1 } else { 0 } }
+}
+
+fn keep(place ∈ -2^63..2^63-1 inout, s ∈ go.bytestring) (Option(error)) {
+    case instant(s) { result.'ok(t) -> { place := t; 'none }; result.'err(e) -> { ignore(e); 'some(errors.New("a time is like 2026-12-01, 2026-12-01T13:30 or RFC 3339's")) } }
+}
+
+// the options' values, none where none is given
+fn network(s) (result.Result(Option(netip.Prefix), error)) {
+    if go.`==`(s, "") { result.'ok('none) } else { case netip.ParsePrefix(s) { result.'ok(p) -> result.'ok('some(p)); result.'err(e) -> result.'err(e) } }
+}
+
+fn pattern(s) (result.Result(Option(regexp.Regexp), error)) {
+    if go.`==`(s, "") { result.'ok('none) } else { case regexp.Compile(s) { result.'ok(x) -> result.'ok('some(x)); result.'err(e) -> result.'err(e) } }
+}
+
+export fn main() {
+    var since := -2^63
+    var until := 2^63 - 1
+    n = flag.Int("top", 10, "how many of each to print")
+    flag.Func("since", "count what is of `TIME` or after it", fn(s) { keep(since, s) })
+    flag.Func("until", "count what is before `TIME`", fn(s) { keep(until, s) })
+    net = flag.String("in", "", "count the addresses of a `NET`, like 10.0.0.0/8")
+    path = flag.String("path", "", "count the paths a `REGEXP` matches")
+    sheet = flag.Bool("csv", false, "every one, as rows of comma-separated values")
+    flag.Parse()
+    files = flag.Args()
+    gos.Exit(if len(files) == 0 || flag.IntValue(n) < 1 { ignore(fmt.Fprintln(gos.Stderr(), "usage: weblog [-top N] [-since TIME] [-until TIME] [-in NET] [-path REGEXP] [-csv] FILE...")); 2 } else {
+        case network(flag.StringValue(net)) {
+            result.'err(e) -> { say("-in", e); 2 }
+            result.'ok(in) -> case pattern(flag.StringValue(path)) {
+                result.'err(e) -> { say("-path", e); 2 }
+                result.'ok(re) -> report(record { since : since, until : until, net : in, path : re }, files, flag.IntValue(n), flag.BoolValue(sheet))
+            }
+        }
+    })
+}

@@ -678,6 +678,8 @@ func (x *prover) valueName(v V) string {
 	if x.object(v) {
 		if x.apart(v) {
 			n = fmt.Sprintf("v%d", v)
+		} else if s := x.def[v]; s != nil && s.Op == OCall && !PlantMadeAlikeIsOne { // a pure call's answer, as it was made: madeName's
+			return n + x.stateMade(x.tg.Prims.At(s.Name), x.epochFor(v, step{x.home[v], x.pos[v]}))
 		}
 		return n + x.stateOf(v)
 	}
@@ -2597,19 +2599,25 @@ func (x *prover) exprName(e *Expr, args []V, env map[string]presburger.Lin) stri
 	if e.K == EArg {
 		return x.valueName(args[e.I])
 	}
-	if e.K == ESym && len(e.Args) == 0 {
-		return e.X
-	}
 	if e.K == ESym {
-		if h, ok := x.tg.Prims.Get(e.X); e.Spec != nil || !ok || h.Spec || !h.Pure { // the logic's own: of what never changes
+		h, ok := x.tg.Prims.Get(e.X)
+		spec := e.Spec != nil || !ok || h.Spec || !h.Pure // the logic's own: of what never changes
+		state := ""
+		if !spec && x.tg.Object(h.Result) && !PlantObjectsTimeless && !PlantAskedWithoutState { // named as the value the same call would give here (valueName)
+			state = x.stateMade(h, x.epochHere(h))
+		}
+		if len(e.Args) == 0 && state == "" {
+			return e.X
+		}
+		if spec || !PlantMakerTimeless {
 			defer func(was bool) { x.timeless = was }(x.timeless)
-			x.timeless = true
+			x.timeless = spec
 		}
 		var ns []string
 		for _, a := range e.Args {
 			ns = append(ns, x.exprName(a, args, env))
 		}
-		return e.X + "(" + strings.Join(ns, ",") + ")"
+		return e.X + "(" + strings.Join(ns, ",") + ")" + state
 	}
 	if cs := x.term(e, args, env); len(cs) == 1 && len(cs[0].ex) == 0 {
 		return cs[0].l.String()

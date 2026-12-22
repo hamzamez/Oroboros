@@ -37,7 +37,6 @@
 //     GetProxyConnectHeader and TLSNextProto, HTTP2Config.CountError;
 //   - CloseNotifier and Request.Cancel: a channel;
 //   - a Handler, a RoundTripper, a CookieJar, a FileSystem or a ResponseWriter the program makes: the host calls the program's methods;
-//   - TLSConfig, TLS and TLSClientConfig: crypto/tls's types, declared where Go declares them;
 //   - Request.MultipartForm and FormFile: mime/multipart's Form, File and FileHeader, which that package's declarations do not have yet
 //     (MultipartReader reads the same parts, one after another).
 //
@@ -393,6 +392,9 @@ module go/net/http {
     }
     module Transport {
         use result
+        pub fn TLSClientConfig(self ∈ Transport) (Option(`go/crypto/tls`.Config)) pure { host expr "${self}.TLSClientConfig" }
+        // before the first request: Go reads it then, on a goroutine of its own
+        pub fn SetTLSClientConfig(self ∈ Transport, v ∈ `go/crypto/tls`.Config) (Transport) { host stmt "${self}.TLSClientConfig = ${v}" }
         include `go/net/http/RoundTripper`
         pub fn Clone(self ∈ Transport) (Transport) { host expr "${self}.Clone()" }
         pub fn CloseIdleConnections(self ∈ Transport) (Transport) { host stmt "${self}.CloseIdleConnections()" }
@@ -443,6 +445,10 @@ module go/net/http {
 
     module Request {
         use result
+        // how the connection was made private, none where it was not
+        pub fn TLS(self ∈ Request) (Option(`go/crypto/tls`.ConnectionState)) pure {
+            host expr "func() (s tls.ConnectionState, ok bool) { if p := ${self}.TLS; p != nil { return *p, true }; return s, false }()" import "crypto/tls" comma_ok
+        }
         // the fields, read
         pub fn Method(self ∈ Request) (bytestring) pure { host expr "${self}.Method" }
         pub fn URL(self ∈ Request) (`go/net/url`.URL) pure { host expr "${self}.URL" }
@@ -508,6 +514,10 @@ module go/net/http {
     }
     module Response {
         use result
+        // how the connection was made private, none where it was not
+        pub fn TLS(self ∈ Response) (Option(`go/crypto/tls`.ConnectionState)) pure {
+            host expr "func() (s tls.ConnectionState, ok bool) { if p := ${self}.TLS; p != nil { return *p, true }; return s, false }()" import "crypto/tls" comma_ok
+        }
         // "200 OK", as the server wrote it
         pub fn Status(self ∈ Response) (bytestring) pure { host expr "${self}.Status" }
         pub fn StatusCode(self ∈ Response) (Word) pure { host expr "${self}.StatusCode" }
@@ -574,6 +584,8 @@ module go/net/http {
     }
     module Server {
         use result
+        pub fn TLSConfig(self ∈ Server) (Option(`go/crypto/tls`.Config)) pure { host expr "${self}.TLSConfig" }
+        pub fn SetTLSConfig(self ∈ Server, v ∈ `go/crypto/tls`.Config) (Server) { host stmt "${self}.TLSConfig = ${v}" }
         pub fn Addr(self ∈ Server) (bytestring) pure { host expr "${self}.Addr" }
         pub fn Handler(self ∈ Server) (`go/net/http`.Handler) pure { host expr "${self}.Handler" }
         // written before it serves; each timeout 0 for none

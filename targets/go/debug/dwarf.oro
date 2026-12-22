@@ -365,11 +365,11 @@ module go/debug/dwarf {
             host expr "${self}.AddTypes(${name}, ${types})" import "debug/dwarf"
         }
         // none for a unit that has no line table
-        pub fn LineReader(self ∈ `go/debug/dwarf`.Data, cu ∈ `go/debug/dwarf`.Entry) (result.Result(Option(`go/debug/dwarf`.LineReader), error)) {
+        pub fn LineReader(self ∈ `go/debug/dwarf`.Data, cu ∈ `go/debug/dwarf`.Entry) (result.Result(Option(`go/debug/dwarf`.LineReader), error)) ensure cu' ↦ _ {
             host expr "${self}.LineReader(${cu})" import "debug/dwarf"
         }
         // the entry's ranges of addresses, each a pair [low, high) as a table of two
-        pub fn Ranges(self ∈ `go/debug/dwarf`.Data, e ∈ `go/debug/dwarf`.Entry) (r ∈ result.Result(Array(Array(0..2^64-1)), error)) ensure r ↦ _ {
+        pub fn Ranges(self ∈ `go/debug/dwarf`.Data, e ∈ `go/debug/dwarf`.Entry) (r ∈ result.Result(Array(Array(0..2^64-1)), error)) ensure r ↦ _ && e' ↦ _ {
             host expr "func(p [][2]uint64, err error) ([][]uint64, error) { r := make([][]uint64, len(p)); for i := range p { r[i] = p[i][:] }; return r, err }(${self}.Ranges(${e}))"
         }
         pub fn Reader(self ∈ `go/debug/dwarf`.Data) (`go/debug/dwarf`.Reader) { host expr "${self}.Reader()" import "debug/dwarf" }
@@ -475,13 +475,13 @@ module go/debug/dwarf {
     module LineReader {
         use result
         // the next row of the table, written over entry; the error io.EOF after the last
-        pub fn Next(self ∈ `go/debug/dwarf`.LineReader, entry ∈ `go/debug/dwarf`.LineEntry) (result.Result((), error)) { host expr "${self}.Next(${entry})" import "debug/dwarf" }
+        pub fn Next(self ∈ `go/debug/dwarf`.LineReader, entry ∈ `go/debug/dwarf`.LineEntry) (result.Result((), error)) ensure entry' ↦ _ { host expr "${self}.Next(${entry})" import "debug/dwarf" }
         pub fn Reset(self ∈ `go/debug/dwarf`.LineReader) (`go/debug/dwarf`.LineReader) { host stmt "${self}.Reset()" import "debug/dwarf" }
         pub fn Seek(self ∈ `go/debug/dwarf`.LineReader, pos ∈ `go/debug/dwarf`.LineReaderPos) (`go/debug/dwarf`.LineReader) {
             host stmt "${self}.Seek(${pos})" import "debug/dwarf"
         }
         // the row of pc, written over entry; ErrUnknownPC where no row has it
-        pub fn SeekPC(self ∈ `go/debug/dwarf`.LineReader, pc ∈ 0..2^64-1, entry ∈ `go/debug/dwarf`.LineEntry) (result.Result((), error)) {
+        pub fn SeekPC(self ∈ `go/debug/dwarf`.LineReader, pc ∈ 0..2^64-1, entry ∈ `go/debug/dwarf`.LineEntry) (result.Result((), error)) ensure entry' ↦ _ {
             host expr "${self}.SeekPC(uint64(${pc}), ${entry})" import "debug/dwarf"
         }
         pub fn Tell(self ∈ `go/debug/dwarf`.LineReader) (`go/debug/dwarf`.LineReaderPos) pure { host expr "${self}.Tell()" import "debug/dwarf" }

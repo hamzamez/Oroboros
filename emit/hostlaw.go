@@ -36,6 +36,9 @@ type hostLaws struct {
 // opaque term (TestAHostStringIsATableOfBytes).
 var PlantHostLawUnread bool
 
+// PlantLawOfWhatChanges reads a law of an object a call may change, as before (TestALawIsOfWhatNeverChanges).
+var PlantLawOfWhatChanges bool
+
 // readLaws takes each declaration's law off its `ensure`, which the refinement
 // layer does not read: it is an equation of tables and no linear fact.
 func (tg *Target) readLaws() {
@@ -56,7 +59,9 @@ func (tg *Target) readLaws() {
 		kept := []*core.Term{}
 		changed := false
 		for _, c := range conjuncts(p.Ensures) {
-			if g, ok := tg.lawInverse(moduleOf(n), c, x); ok {
+			// OF WHAT NEVER CHANGES: a string's bytes are the bytes it was made of at any time, and a list's length is the number
+			// it was made with until it is written; that promise is an `ensure` like another, of the answer as it was made
+			if g, ok := tg.lawInverse(moduleOf(n), c, x); ok && (!tg.Object(p.Result) || PlantLawOfWhatChanges) {
 				tg.laws.inverse[g], changed = n, true
 				continue
 			}

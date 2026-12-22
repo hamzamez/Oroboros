@@ -41,7 +41,7 @@ module go/crypto/dsa {
     module PublicKey {
         pub fn ref(params ∈ Parameters, y ∈ big) (`go/crypto/dsa`.PublicKey) { host expr "&dsa.PublicKey{Parameters: *${params}, Y: ${y}}" import "crypto/dsa" }
         // the parameters, a copy
-        pub fn Parameters(self ∈ `go/crypto/dsa`.PublicKey) (Parameters) { host expr "&dsa.Parameters{P: ${self}.P, Q: ${self}.Q, G: ${self}.G}" import "crypto/dsa" }
+        pub fn Parameters(self ∈ `go/crypto/dsa`.PublicKey) (Parameters) pure { host expr "&dsa.Parameters{P: ${self}.P, Q: ${self}.Q, G: ${self}.G}" import "crypto/dsa" }
         pub fn Y(self ∈ `go/crypto/dsa`.PublicKey) (big) pure { host expr "${self}.Y" }
     }
     module PrivateKey {

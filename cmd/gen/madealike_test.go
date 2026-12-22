@@ -11,7 +11,8 @@ import (
 // TWO OBJECTS MADE ALIKE ARE TWO (madealike-2026-12-22, found merging net/url's writers with its Clone). A pure call is a function of what it is given, and which object it gives is no part of that: `mk(3)` written twice gives two lists, alike
 // when they are made. The logic named both `mk(3)`, and one written to, both had been: `size(a) == size(b)` was proven and the program printed 4 and 3. So was it through a conditional written twice; and of a `spec`, which never changes of one
 // object, two copies of a list were one though the list had grown between them. The emitted code made two objects each time.
-// Planted: PlantMadeAlikeIsOne accepts the first three again, PlantMakerTimeless the last.
+// A claim that asks of what a call would give names it as the same call's value is named: a guard on `size(count(l))` is the fact the next call's `where` asks for, and none once l is written.
+// Planted: PlantMadeAlikeIsOne accepts the first three again, PlantMakerTimeless the last; PlantAskedWithoutState refuses the claim of a call given nothing.
 func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
 	const reg = `provides go reg {
     pub set L = host "*list.List"
@@ -20,6 +21,9 @@ func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
     pub fn count(l ∈ L) (L) pure { host expr "func(l *list.List) *list.List { r := list.New(); r.PushBack(l.Len()); return r }(${l})" import "container/list" }
     pub fn made(l ∈ L) (r ∈ 0..2^31) pure ensure r == born(l) { host expr "${l}.Front().Value.(int)" }
     pub fn size(l ∈ L) (0..2^31) pure { host expr "${l}.Len()" }
+    pub fn all() (L) pure { host expr "all" import "container/list" }
+    pub fn one(l ∈ L) () where reg.size(reg.count(l)) == 1 { host stmt "${l}.Init()" }
+    pub fn whole() () where reg.size(reg.all()) == 1 { host stmt "all.Init()" }
     pub fn push(l ∈ L) () { host stmt "${l}.PushBack(1)" }
 }
 `
@@ -34,9 +38,9 @@ func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
 		joined  = "a = if k == 1 { reg.mk(3) } else { reg.mk(4) }\n    b = if k == 1 { reg.mk(3) } else { reg.mk(4) }\n    reg.push(a)\n    same(reg.size(a), reg.size(b))"
 		grown   = "a = reg.mk(3)\n    c = reg.count(a)\n    reg.push(a)\n    d = reg.count(a)\n    same(reg.made(c), reg.made(d))"
 	)
-	refused := func(name, body string) {
+	refused := func(name, body string, says ...string) {
 		t.Helper()
-		if err := compile(body); err == nil || !strings.Contains(err.Error(), "same requires") {
+		if err := compile(body); err == nil || !strings.Contains(err.Error(), append(says, "same requires")[0]) {
 			t.Errorf("%s: two objects proven one: %v", name, err)
 		}
 	}
@@ -44,12 +48,16 @@ func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
 	refused("made again after a write", written)
 	refused("two conditionals alike", joined)
 	refused("a spec of two copies, the list grown between", grown)
+	refused("a claim of what a call gives, its argument written since", "a = reg.mk(3)\n    if reg.size(reg.count(a)) == 1 { reg.push(a); reg.one(a) } else { () }", "reg.one requires")
+	refused("a claim of what a call given nothing gives, written since", "if reg.size(reg.all()) == 1 { reg.push(reg.all()); reg.whole() } else { () }", "reg.whole requires")
 	for name, body := range map[string]string{
-		"alike while neither is written": "a = reg.mk(3)\n    b = reg.mk(3)\n    same(reg.size(a), reg.size(b))",
-		"another was written":            "c = reg.mk(1)\n    reg.push(c)\n    a = reg.mk(3)\n    b = reg.mk(3)\n    same(reg.size(a), reg.size(b))",
-		"one object, asked twice":        "a = reg.mk(3)\n    reg.push(a)\n    same(reg.size(a), reg.size(a))",
-		"a spec of one, written between": "a = reg.count(reg.mk(3))\n    x = reg.made(a)\n    reg.push(a)\n    same(x, reg.made(a))",
-		"a spec of two copies of one":    "a = reg.mk(3)\n    c = reg.count(a)\n    d = reg.count(a)\n    same(reg.made(c), reg.made(d))",
+		"alike while neither is written":  "a = reg.mk(3)\n    b = reg.mk(3)\n    same(reg.size(a), reg.size(b))",
+		"another was written":             "c = reg.mk(1)\n    reg.push(c)\n    a = reg.mk(3)\n    b = reg.mk(3)\n    same(reg.size(a), reg.size(b))",
+		"one object, asked twice":         "a = reg.mk(3)\n    reg.push(a)\n    same(reg.size(a), reg.size(a))",
+		"a spec of one, written between":  "a = reg.count(reg.mk(3))\n    x = reg.made(a)\n    reg.push(a)\n    same(x, reg.made(a))",
+		"a claim of what a call gives":    "a = reg.mk(3)\n    if reg.size(reg.count(a)) == 1 { reg.one(a) } else { () }",
+		"of a call that is given nothing": "if reg.size(reg.all()) == 1 { reg.whole() } else { () }",
+		"a spec of two copies of one":     "a = reg.mk(3)\n    c = reg.count(a)\n    d = reg.count(a)\n    same(reg.made(c), reg.made(d))",
 	} {
 		if err := compile(body); err != nil {
 			t.Errorf("%s: %v", name, err)
@@ -64,7 +72,11 @@ func TestTwoObjectsMadeAlikeAreTwo(t *testing.T) {
 			t.Errorf("PlantMadeAlikeIsOne, %s: refused still, the plant unseen: %v", name, err)
 		}
 	}
-	ir.PlantMadeAlikeIsOne, ir.PlantMakerTimeless = false, true
+	ir.PlantMadeAlikeIsOne, ir.PlantAskedWithoutState = false, true
+	if err := compile("if reg.size(reg.all()) == 1 { reg.push(reg.all()); reg.whole() } else { () }"); err == nil || compile("if reg.size(reg.all()) == 1 { reg.whole() } else { () }") == nil {
+		t.Errorf("PlantAskedWithoutState: a claim of a call given nothing is met still, the plant unseen")
+	}
+	ir.PlantAskedWithoutState, ir.PlantMakerTimeless = false, true
 	defer func() { ir.PlantMakerTimeless = false }()
 	if err := compile(grown); err != nil {
 		t.Errorf("PlantMakerTimeless: refused still, the plant unseen: %v", err)

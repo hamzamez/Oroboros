@@ -584,8 +584,8 @@ module go/debug/elf {
     pub `VER_FLG_INFO` ∈ set { 4 } = host "uint16(elf.VER_FLG_INFO)" import "debug/elf"
     pub `VER_FLG_WEAK` ∈ set { 2 } = host "uint16(elf.VER_FLG_WEAK)" import "debug/elf"
 
-    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/elf`.File, error)) { host expr "elf.NewFile(${r})" import "debug/elf" }
-    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/elf`.File, error)) { host expr "elf.Open(${name})" import "debug/elf" }
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (f ∈ result.Result(`go/debug/elf`.File, error)) ensure f ↦ _ { host expr "elf.NewFile(${r})" import "debug/elf" }
+    pub fn Open(name ∈ bytestring) (r ∈ result.Result(`go/debug/elf`.File, error)) ensure r ↦ _ { host expr "elf.Open(${name})" import "debug/elf" }
     pub fn `R_INFO`(sym ∈ 0..2^32-1, typ ∈ 0..2^32-1) (0..2^64-1) pure { host expr "elf.R_INFO(uint32(${sym}), uint32(${typ}))" import "debug/elf" }
     pub fn `R_INFO32`(sym ∈ 0..2^32-1, typ ∈ 0..2^32-1) (0..2^32-1) pure { host expr "elf.R_INFO32(uint32(${sym}), uint32(${typ}))" import "debug/elf" }
     pub fn `R_SYM32`(info ∈ 0..2^32-1) (0..2^32-1) pure { host expr "elf.R_SYM32(uint32(${info}))" import "debug/elf" }
@@ -779,7 +779,7 @@ module go/debug/elf {
         pub fn Align(self ∈ `go/debug/elf`.Prog) (0..2^64-1) pure { host expr "${self}.Align" }
         include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/elf`.Prog) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
-        pub fn Open(self ∈ `go/debug/elf`.Prog) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/elf" }
+        pub fn Open(self ∈ `go/debug/elf`.Prog) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/elf" }
     }
     module Prog32 {
         pub fn zero() (`go/debug/elf`.Prog32) { host expr "new(elf.Prog32)" import "debug/elf" }
@@ -909,7 +909,7 @@ module go/debug/elf {
         pub fn ReaderAt(self ∈ `go/debug/elf`.Section) (Option(`go/io`.ReaderAt)) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/elf`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/elf" }
         // the bytes, expanded where they are compressed. In a section .zdebug it writes the section's Size, so Size is what it is after
-        pub fn Open(self ∈ `go/debug/elf`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/elf" }
+        pub fn Open(self ∈ `go/debug/elf`.Section) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/elf" }
     }
     module Section32 {
         pub fn zero() (`go/debug/elf`.Section32) { host expr "new(elf.Section32)" import "debug/elf" }

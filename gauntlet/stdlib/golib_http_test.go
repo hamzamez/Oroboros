@@ -1,10 +1,12 @@
 package stdlib
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -58,9 +60,9 @@ func init() {
 				"/Request.Host /Request.Form /Request.PostForm /Request.Trailer /Request.RemoteAddr /Request.RequestURI /Request.Response /Request.Pattern " +
 				"/Response.Status /Response.StatusCode /Response.Proto /Response.ProtoMajor /Response.ProtoMinor /Response.Header /Response.Body " +
 				"/Response.ContentLength /Response.TransferEncoding /Response.Close /Response.Uncompressed /Response.Trailer /Response.Request /Server.Addr " +
-				"/Server.Handler /MaxBytesError.Limit /ProtocolError.ErrorString": fieldRead,
+				"/Server.Handler /MaxBytesError.Limit /ProtocolError.ErrorString /Request.TLS /Response.TLS /Transport.TLSClientConfig /Server.TLSConfig": fieldRead,
 			"/Cookie.SetPath /Cookie.SetDomain /Cookie.SetExpires /Cookie.SetMaxAge /Cookie.SetSecure /Cookie.SetHttpOnly /Cookie.SetSameSite " +
-				"/Cookie.SetPartitioned /Cookie.SetQuoted /Client.SetTimeout /Client.SetTransport /Client.SetJar /Transport.SetProxy " +
+				"/Transport.SetTLSClientConfig /Server.SetTLSConfig /Cookie.SetPartitioned /Cookie.SetQuoted /Client.SetTimeout /Client.SetTransport /Client.SetJar /Transport.SetProxy " +
 				"/Transport.SetTLSHandshakeTimeout /Transport.SetResponseHeaderTimeout /Transport.SetExpectContinueTimeout /Transport.SetIdleConnTimeout " +
 				"/Transport.SetDisableKeepAlives /Transport.SetDisableCompression /Transport.SetForceAttemptHTTP2 /Transport.SetMaxIdleConns " +
 				"/Transport.SetMaxIdleConnsPerHost /Transport.SetMaxConnsPerHost /Transport.SetMaxResponseHeaderBytes /Transport.SetProxyConnectHeader " +
@@ -77,8 +79,8 @@ func init() {
 	httpRow("net/http/cookiejar.oro", "Jar", "", map[string]string{"NewOptions": partLiteral})
 	httpRow("net/http/fcgi.oro", "", "", map[string]string{"ProcessEnv": overMap})
 	httpRow("net/http/httptest.oro", "ResponseRecorder Server", "", map[string]string{
-		"/ResponseRecorder.Body /ResponseRecorder.Code /ResponseRecorder.Flushed /Server.Config /Server.EnableHTTP2 /Server.Listener /Server.URL": fieldRead,
-		"/Server.SetEnableHTTP2": fieldWrite})
+		"/ResponseRecorder.Body /ResponseRecorder.Code /ResponseRecorder.Flushed /Server.Config /Server.EnableHTTP2 /Server.Listener /Server.URL /Server.TLS": fieldRead,
+		"/Server.SetEnableHTTP2 /Server.SetTLS": fieldWrite})
 	httpRow("net/http/httptrace.oro", "GotConnInfo DNSStartInfo DNSDoneInfo WroteRequestInfo", "", map[string]string{
 		"NewClientTrace": partLiteral,
 		"/GotConnInfo.Conn /GotConnInfo.IdleTime /GotConnInfo.Reused /GotConnInfo.WasIdle /DNSStartInfo.Host /DNSDoneInfo.Addrs /DNSDoneInfo.Coalesced " +
@@ -227,6 +229,28 @@ func manifestFields(t *testing.T) map[string][]string {
 	return fields
 }
 
+// namedRange is whether a hand range lies in a named integer type of Go's manifest, `token.Pos` an int: the printer converts what a host
+// answers to the program's integer, so what is asked is the set.
+func namedRange(word core.Word, hand, host string) bool {
+	manifestSlices()
+	i := strings.Index(host, ".")
+	for k, def := range manifestType {
+		m := strings.LastIndex(k, ".")
+		if i < 0 || pathBase(k[:m]) != host[:i] || k[m+1:] != host[i+1:] {
+			continue
+		}
+		if r := goToHand(def); (def == "int" || strings.HasPrefix(r, "int ")) && rangeWithin(word, hand, r) {
+			return true
+		}
+	}
+	if b, ok := strings.CutPrefix(host, "unreadable int"); ok { // int8 and int16, which a survey does not read
+		if n, err := strconv.Atoi(b); err == nil && n < 64 {
+			return rangeWithin(word, hand, fmt.Sprintf("int %d %d", int64(-1)<<(n-1), int64(1)<<(n-1)-1))
+		}
+	}
+	return false
+}
+
 // A FIELD READ IS THE FIELD'S TYPE. The survey generates a struct's literal and not its projections, so each is exempt from the check
 // against it, and a program compiles only those it reads. Here every template `%s.F` of the hand layer is compared with the manifest's line
 // of F: the type, a range inside it, or a named type's integer under a conversion. The fault: a field said to be another set.
@@ -245,7 +269,7 @@ func TestEveryFieldReadIsTheFieldsType(t *testing.T) {
 			if m[2] != "" {
 				ty = "*" + ty
 			}
-			if hr == ty || ty == "unreadable "+goSpelled(hr) || rangeWithin(tg.Word, hr, ty) || rangeIs(tg.Word, hr, ty) || namedTable(tg.Word, hr, ty) {
+			if hr == ty || ty == "unreadable "+goSpelled(hr) || rangeWithin(tg.Word, hr, ty) || rangeIs(tg.Word, hr, ty) || namedTable(tg.Word, hr, strings.Replace(ty, ".", "-", 1)) || namedRange(tg.Word, hr, ty) {
 				return ""
 			}
 			if m[1] != "" && strings.HasPrefix(hr, "int ") && !strings.HasPrefix(ty, "*") {

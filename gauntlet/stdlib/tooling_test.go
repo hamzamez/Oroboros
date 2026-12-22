@@ -1868,7 +1868,7 @@ var handDeclared = []handEntry{
 		"go/encoding/base64.RawStdEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/encoding/base64.RawURLEncoding": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, nil, nil},
-	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Hash32", "go/hash/Hash64"}, nil},
+	{"go", "targets/go", "hash.oro", nil, nil, true, nil, []string{"go/hash/Hash", "go/hash/Cloner", "go/hash/Hash32", "go/hash/Hash64"}, nil},
 	{"go", "targets/go", "hash/crc32.oro", []string{"go/hash/crc32"}, crc32Mistakes, false, map[string]string{
 		"go/hash/crc32.IEEETable": "a package VARIABLE; the survey generates functions, methods and constants",
 	}, nil, nil},

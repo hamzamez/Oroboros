@@ -21,8 +21,8 @@ module go/debug/plan9obj {
     pub MagicAMD64 ∈ set { 35479 } = host "plan9obj.MagicAMD64" import "debug/plan9obj"
     pub MagicARM ∈ set { 1607 } = host "plan9obj.MagicARM" import "debug/plan9obj"
 
-    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/plan9obj`.File, error)) { host expr "plan9obj.NewFile(${r})" import "debug/plan9obj" }
-    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/plan9obj`.File, error)) { host expr "plan9obj.Open(${name})" import "debug/plan9obj" }
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (f ∈ result.Result(`go/debug/plan9obj`.File, error)) ensure f ↦ _ { host expr "plan9obj.NewFile(${r})" import "debug/plan9obj" }
+    pub fn Open(name ∈ bytestring) (r ∈ result.Result(`go/debug/plan9obj`.File, error)) ensure r ↦ _ { host expr "plan9obj.Open(${name})" import "debug/plan9obj" }
 
     module File {
         use result
@@ -58,7 +58,7 @@ module go/debug/plan9obj {
         include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/plan9obj`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/plan9obj`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/plan9obj" }
-        pub fn Open(self ∈ `go/debug/plan9obj`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/plan9obj" }
+        pub fn Open(self ∈ `go/debug/plan9obj`.Section) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/plan9obj" }
     }
     module SectionHeader {
         pub fn zero() (`go/debug/plan9obj`.SectionHeader) { host expr "new(plan9obj.SectionHeader)" import "debug/plan9obj" }

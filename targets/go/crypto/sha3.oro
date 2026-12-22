@@ -58,6 +58,7 @@ module go/crypto/sha3 {
 
     module SHA3 {
         use result
+        pub fn Clone(self ∈ SHA3) (r ∈ result.Result(`go/hash`.Cloner, error)) ensure r ↦ _ { host expr "${self}.Clone()" }
         pub fn Write(self ∈ SHA3, p ∈ Array(0..255)) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n == len(p) && p' == p && p' ↦ _ {
             host expr "${self}.Write(${p})"
         }

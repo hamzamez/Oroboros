@@ -200,7 +200,9 @@ func TestJsonAndItsVersion2AreGos(t *testing.T) {
 	p(j, a == nil, k, c == nil, l, f == nil, s, g == nil)
 	whatis(jsonv2.UnmarshalDecode(r, &j))
 	p(jsonv2.ErrUnknownName)
-	sameLines(t, got, o.String())
+	// GO SAYS ONE OF TWO WORDS, chosen anew by each process so that no program reads its text (encoding/json/v2, errors.go): one of them here
+	one := strings.NewReplacer("json: cannot ", "json: unable to ").Replace
+	sameLines(t, one(got), one(o.String()))
 }
 
 // examples/json/redact.oro, against the same transducer written with Go's jsontext.

@@ -55,6 +55,7 @@ func TestEveryOrderedCallbackIsItsHostsSentence(t *testing.T) {
 
 type markerRow struct {
 	order, sentence string
+	at              string // the entry of go doc the sentence is in, where it is not the function's
 }
 
 // markerRows reads the markers file: name, escape, count, order, sentence.
@@ -75,6 +76,9 @@ func markerRows(path string) (map[string]markerRow, error) {
 		r := markerRow{order: f[3]}
 		if len(f) > 4 {
 			r.sentence = f[4]
+		}
+		if len(f) > 5 {
+			r.at = f[5]
 		}
 		out[f[0]] = r
 	}
@@ -148,6 +152,9 @@ func checkOrdered(tg *emit.Target, rows map[string]markerRow, doc func(string) (
 				errs = append(errs, fmt.Sprintf("%s's callback %s is declared `ordered`, and the markers file "+
 					"gives no sentence of its documentation stating the order", host, q))
 				continue
+			}
+			if r.at != "" {
+				at = r.at
 			}
 			text, err := doc(at)
 			if err != nil {

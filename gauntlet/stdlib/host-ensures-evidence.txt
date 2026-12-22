@@ -35,3 +35,44 @@ go/sort.Ints	len(r) == len(x)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of
 go/sort.Ints	∀ v ∈ `Int` : sort.count(r, len(r), v) == sort.count(x, len(x), v)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
 go/sort.Ints	∀ p ∈ 0..len(x) - 1 : r(p) ∈ elems(x)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
 go/sort.Ints	∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ r(p) <= r(q)	https://pkg.go.dev/sort#Ints	Ints sorts a slice of ints in increasing order.
+go/crypto/Hash.Available	r ⇒ `go/crypto`.available(self) == 1	https://pkg.go.dev/crypto#Hash.Available	Available reports whether the given hash function is linked into the binary.
+go/crypto/ecdsa/PrivateKey.IsOnCurve	r ⇔ `go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x, y) == 1	https://pkg.go.dev/crypto/elliptic#Curve	IsOnCurve reports whether the given (x,y) lies on the curve.
+go/crypto/ecdsa/PublicKey.IsOnCurve	r ⇔ `go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x, y) == 1	https://pkg.go.dev/crypto/elliptic#Curve	IsOnCurve reports whether the given (x,y) lies on the curve.
+go/crypto/elliptic/Curve.IsOnCurve	r ⇔ `go/crypto/elliptic`.on(self, x, y) == 1	https://pkg.go.dev/crypto/elliptic#Curve	IsOnCurve reports whether the given (x,y) lies on the curve.
+go/crypto/elliptic/CurveParams.IsOnCurve	r ⇔ `go/crypto/elliptic`.on(self, x, y) == 1	https://pkg.go.dev/crypto/elliptic#Curve	IsOnCurve reports whether the given (x,y) lies on the curve.
+go/crypto/tls/ConnectionState.HandshakeComplete	r ⇔ `go/crypto/tls`.complete(self) == 1	https://pkg.go.dev/crypto/tls#ConnectionState	HandshakeComplete is true if the handshake has concluded.
+go/image.Rect	x0 <= x1 && x1 - x0 <= 9223372036854775807 ⇒ `go/image/Rectangle`.Dx(r) == x1 - x0	https://pkg.go.dev/image#Rect	Rect is shorthand for Rectangle{Pt(x0, y0), Pt(x1, y1)}.
+go/image.Rect	x1 <= x0 && x0 - x1 <= 9223372036854775807 ⇒ `go/image/Rectangle`.Dx(r) == x0 - x1	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
+go/image.Rect	y0 <= y1 && y1 - y0 <= 9223372036854775807 ⇒ `go/image/Rectangle`.Dy(r) == y1 - y0	https://pkg.go.dev/image#Rect	Rect is shorthand for Rectangle{Pt(x0, y0), Pt(x1, y1)}.
+go/image.Rect	y1 <= y0 && y0 - y1 <= 9223372036854775807 ⇒ `go/image/Rectangle`.Dy(r) == y0 - y1	https://pkg.go.dev/image#Rect	The returned rectangle has minimum and maximum coordinates swapped if necessary so that it is well-formed.
+go/slices.BinarySearch	r0 <= len(x)	https://pkg.go.dev/slices#BinarySearch	BinarySearch searches for target in a sorted slice and returns the earliest position where target is found, or the position where target would appear in the sort order
+go/slices.BinarySearch	r1 ⇒ r0 < len(x)	https://pkg.go.dev/slices#BinarySearch	it also returns a bool saying whether the target is really found in the slice
+go/slices.BinarySearchFunc	r0 <= len(x)	https://pkg.go.dev/slices#BinarySearchFunc	BinarySearchFunc works like BinarySearch, but uses a custom comparison function.
+go/slices.BinarySearchFunc	r1 ⇒ r0 < len(x)	https://pkg.go.dev/slices#BinarySearchFunc	BinarySearchFunc works like BinarySearch, but uses a custom comparison function.
+go/slices.Clone	len(r) == len(s)	https://pkg.go.dev/slices#Clone	Clone returns a copy of the slice.
+go/slices.Clone	∀ k ∈ 0..len(s) - 1 : r(k) == s(k)	https://pkg.go.dev/slices#Clone	Clone returns a copy of the slice.
+go/slices.Compact	len(r) <= len(s)	https://pkg.go.dev/slices#Compact	Compact replaces consecutive runs of equal elements with a single copy.
+go/slices.Compact	len(s) > 0 ⇒ len(r) > 0	https://pkg.go.dev/slices#Compact	Compact replaces consecutive runs of equal elements with a single copy.
+go/slices.Compact	∀ p ∈ 0..len(r) - 1 : r(p) ∈ elems(s)	https://pkg.go.dev/slices#Compact	Compact replaces consecutive runs of equal elements with a single copy.
+go/slices.CompactFunc	len(r) <= len(s)	https://pkg.go.dev/slices#CompactFunc	For runs of elements that compare equal, CompactFunc keeps the first one.
+go/slices.CompactFunc	len(s) > 0 ⇒ len(r) > 0	https://pkg.go.dev/slices#CompactFunc	For runs of elements that compare equal, CompactFunc keeps the first one.
+go/slices.CompactFunc	∀ p ∈ 0..len(r) - 1 : r(p) ∈ elems(s)	https://pkg.go.dev/slices#CompactFunc	For runs of elements that compare equal, CompactFunc keeps the first one.
+go/slices.Compact	∀ p ∈ 0..len(r) - 2 : r(p) != r(p + 1)	https://pkg.go.dev/slices#Compact	Compact replaces consecutive runs of equal elements with a single copy.
+go/slices.Delete	len(r) == len(s) - (j - i)	https://pkg.go.dev/slices#Delete	Delete modifies s in place by removing the elements s[i:j], and returns the modified slice.
+go/slices.Delete	∀ p ∈ 0..i - 1 : r(p) == s(p)	https://pkg.go.dev/slices#Delete	Delete modifies s in place by removing the elements s[i:j], and returns the modified slice.
+go/slices.Delete	∀ p ∈ i..len(s) - (j - i) - 1 : r(p) == s(p + (j - i))	https://pkg.go.dev/slices#Delete	Delete modifies s in place by removing the elements s[i:j], and returns the modified slice.
+go/slices.DeleteFunc	len(r) <= len(s)	https://pkg.go.dev/slices#DeleteFunc	DeleteFunc modifies s in place by removing any elements for which del returns true, and returns the modified slice.
+go/slices.DeleteFunc	∀ p ∈ 0..len(r) - 1 : r(p) ∈ elems(s)	https://pkg.go.dev/slices#DeleteFunc	DeleteFunc modifies s in place by removing any elements for which del returns true, and returns the modified slice.
+go/slices.Equal	r ⇒ len(s1) == len(s2)	https://pkg.go.dev/slices#Equal	Equal reports whether two slices are equal: the same length and all elements equal.
+go/slices.Reverse	len(r) == len(s)	https://pkg.go.dev/slices#Reverse	Reverse reverses the elements of the slice in place.
+go/slices.Reverse	∀ p ∈ 0..len(s) - 1 : r(p) == s(len(s) - 1 - p)	https://pkg.go.dev/slices#Reverse	Reverse reverses the elements of the slice in place.
+go/slices.Sort	len(r) == len(x)	https://pkg.go.dev/slices#Sort	Sort sorts a slice of any ordered type in ascending order.
+go/slices.Sort	∀ p ∈ 0..len(x) - 1 : r(p) ∈ elems(x)	https://pkg.go.dev/slices#Sort	Sort sorts a slice of any ordered type in ascending order.
+go/slices.Sort	∀ v ∈ `Int` : sort.count(r, len(r), v) == sort.count(x, len(x), v)	https://pkg.go.dev/slices#Sort	Sort sorts a slice of any ordered type in ascending order.
+go/slices.Sort	∀ p ∈ 0..len(x) - 1 : ∀ q ∈ 0..len(x) - 1 : p <= q ⇒ r(p) <= r(q)	https://pkg.go.dev/slices#Sort	Sort sorts a slice of any ordered type in ascending order.
+go/slices.SortFunc	len(r) == len(x)	https://pkg.go.dev/slices#SortFunc	SortFunc sorts the slice x in ascending order as determined by the cmp function.
+go/slices.SortFunc	∀ p ∈ 0..len(x) - 1 : r(p) ∈ elems(x)	https://pkg.go.dev/slices#SortFunc	SortFunc sorts the slice x in ascending order as determined by the cmp function.
+go/slices.SortFunc	∀ v ∈ `Int` : sort.count(r, len(r), v) == sort.count(x, len(x), v)	https://pkg.go.dev/slices#SortFunc	SortFunc sorts the slice x in ascending order as determined by the cmp function.
+go/slices.SortStableFunc	len(r) == len(x)	https://pkg.go.dev/slices#SortStableFunc	SortStableFunc sorts the slice x while keeping the original order of equal elements
+go/slices.SortStableFunc	∀ p ∈ 0..len(x) - 1 : r(p) ∈ elems(x)	https://pkg.go.dev/slices#SortStableFunc	SortStableFunc sorts the slice x while keeping the original order of equal elements
+go/slices.SortStableFunc	∀ v ∈ `Int` : sort.count(r, len(r), v) == sort.count(x, len(x), v)	https://pkg.go.dev/slices#SortStableFunc	SortStableFunc sorts the slice x while keeping the original order of equal elements

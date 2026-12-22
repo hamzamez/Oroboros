@@ -1108,7 +1108,8 @@ func TestANamedSliceTypeIsATable(t *testing.T) {
 		mutate(m)
 		n := 0
 		for _, e := range agreeAll(hostTg.Word, m, host, realization(handTg), realizationOver(hostTg, handTg), hostTg) {
-			if !strings.Contains(e.Error(), "is exported by the host and not declared by hand") {
+			name, _, _ := strings.Cut(e.Error(), " ")
+			if h.exempt["go/crypto/ed25519."+strings.Trim(name, ":")] == "" && !strings.Contains(e.Error(), "is exported by the host and not declared by hand") {
 				n++
 			}
 		}

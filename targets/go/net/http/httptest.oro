@@ -6,7 +6,7 @@
 // server hands a handler, its RemoteAddr the test network's 192.0.2.1. A SERVER is h on a listener of the loopback interface, on
 // goroutines of its own: Get(URL + p) is h's answer to p, through the wire. Close waits for the requests under way.
 //
-// WHAT IS NOT DECLARED: Server.TLS and Certificate (crypto/tls and crypto/x509), Listener's and Config's writes, HeaderMap, which is
+// WHAT IS NOT DECLARED: Server's Listener's and Config's writes, HeaderMap, which is
 // deprecated for Result's Header.
 module go/net/http/httptest {
     pub set ResponseRecorder = host "*httptest.ResponseRecorder"
@@ -43,6 +43,11 @@ module go/net/http/httptest {
         pub fn Flushed(self ∈ ResponseRecorder) (Bool) pure { host expr "${self}.Flushed" }
     }
     module Server {
+        // none before StartTLS, or where the server speaks plain HTTP
+        pub fn TLS(self ∈ `go/net/http/httptest`.Server) (Option(`go/crypto/tls`.Config)) pure { host expr "${self}.TLS" }
+        // the settings a server not yet started will have
+        pub fn SetTLS(self ∈ `go/net/http/httptest`.Server, v ∈ `go/crypto/tls`.Config) (`go/net/http/httptest`.Server) { host stmt "${self}.TLS = ${v}" }
+        pub fn Certificate(self ∈ `go/net/http/httptest`.Server) (Option(`go/crypto/x509`.Certificate)) pure { host expr "${self}.Certificate()" }
         // http://127.0.0.1:PORT, set once the server is started, and "" before
         pub fn URL(self ∈ `go/net/http/httptest`.Server) (bytestring) pure { host expr "${self}.URL" }
         pub fn Listener(self ∈ `go/net/http/httptest`.Server) (`go/net`.Listener) pure { host expr "${self}.Listener" }

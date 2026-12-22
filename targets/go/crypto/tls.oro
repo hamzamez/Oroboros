@@ -25,13 +25,14 @@
 //     GetEncryptedClientHelloKeys. No program's function outlives its call. So a ClientHelloInfo and a CertificateRequestInfo, which
 //     they are given, are only ever a program's own literals;
 //   - NameToCertificate, a map from strings, which a Map is not; deprecated;
-//   - what waits for package net: Client, Server, Listen, NewListener, DialWithDialer, Dialer, Conn's LocalAddr, RemoteAddr and NetConn,
-//     ClientHelloInfo's and QUICConfig's and RecordHeaderError's Conn, and that a Conn is a net.Conn; for package context: HandshakeContext, the two
-//     Contexts, and QUICConn's Start, without which one does nothing.
+//   - ClientHelloInfo's, QUICConfig's and RecordHeaderError's Conn, and the Contexts of ClientHelloInfo and CertificateRequestInfo: fields of what only a
+//     function the Config keeps is given.
 module go/crypto/tls {
     use result
     pub set Config = host "*tls.Config"
+    repr Config niche host expr "%s == nil"
     pub set Conn = host "*tls.Conn"
+    pub set Dialer = host "*tls.Dialer"
     pub set ConnectionState = host "tls.ConnectionState"
     pub set ConnectionStateRef = host "*tls.ConnectionState"
     pub set Certificate = host "tls.Certificate"
@@ -156,7 +157,21 @@ module go/crypto/tls {
     pub fn LoadX509KeyPair(certFile ∈ bytestring, keyFile ∈ bytestring) (result.Result(Certificate, error)) { host expr "tls.LoadX509KeyPair(${certFile}, ${keyFile})" import "crypto/tls" }
     pub fn X509KeyPair(certPEMBlock ∈ Array(0..255), keyPEMBlock ∈ Array(0..255)) (result.Result(Certificate, error)) pure { host expr "tls.X509KeyPair(${certPEMBlock}, ${keyPEMBlock})" import "crypto/tls" }
     // a connection to the address, its handshake done
-    pub fn Dial(network ∈ bytestring, addr ∈ bytestring, config ∈ Config) (result.Result(Conn, error)) { host expr "tls.Dial(${network}, ${addr}, ${config})" import "crypto/tls" }
+    pub fn Dial(network ∈ bytestring, addr ∈ bytestring, config ∈ Config) (r ∈ result.Result(Conn, error)) ensure r ↦ _ { host expr "tls.Dial(${network}, ${addr}, ${config})" import "crypto/tls" }
+    // the same through a dialer of package net, its timeouts, its deadline and its address the connection's, the handshake within them
+    pub fn DialWithDialer(dialer ∈ `go/net`.Dialer, network ∈ bytestring, addr ∈ bytestring, config ∈ Config) (r ∈ result.Result(Conn, error)) ensure r ↦ _ {
+        host expr "tls.DialWithDialer(${dialer}, ${network}, ${addr}, ${config})" import "crypto/tls"
+    }
+    // A CONNECTION THAT IS ALREADY THERE, one side of it: the handshake is not run yet. A client's config must have a ServerName, or skip the
+    // verification; a server's, a certificate.
+    pub fn Client(conn ∈ `go/net`.Conn, config ∈ Config) (r ∈ Conn) ensure r ↦ _ { host expr "tls.Client(${conn}, ${config})" import "crypto/tls" }
+    pub fn Server(conn ∈ `go/net`.Conn, config ∈ Config) (r ∈ Conn) ensure r ↦ _ { host expr "tls.Server(${conn}, ${config})" import "crypto/tls" }
+    // each connection accepted is Server's of it
+    pub fn NewListener(inner ∈ `go/net`.Listener, config ∈ Config) (`go/net`.Listener) { host expr "tls.NewListener(${inner}, ${config})" import "crypto/tls" }
+    pub fn Listen(network ∈ bytestring, laddr ∈ bytestring, config ∈ Config) (result.Result(`go/net`.Listener, error)) {
+        host expr "tls.Listen(${network}, ${laddr}, ${config})" import "crypto/tls"
+    }
+    pub fn DialerOf(netDialer ∈ `go/net`.Dialer, config ∈ Config) (r ∈ Dialer) ensure r ↦ _ { host expr "(&tls.Dialer{NetDialer: ${netDialer}, Config: ${config}})" import "crypto/tls" }
     // the least recently used out first; Go's own number of sessions where capacity is below 1
     pub fn NewLRUClientSessionCache(capacity ∈ Word) (ClientSessionCache) { host expr "tls.NewLRUClientSessionCache(${capacity})" import "crypto/tls" }
     // state one that ParseSessionState answered
@@ -220,7 +235,7 @@ module go/crypto/tls {
         pub fn SetCurvePreferences(self ∈ Config, v ∈ Array(CurveID)) (Config) ensure v' == v { host stmt "${self}.CurvePreferences = ${v}" }
         pub fn SessionTicketsDisabled(self ∈ Config) (Bool) pure { host expr "${self}.SessionTicketsDisabled" }
         pub fn SetSessionTicketsDisabled(self ∈ Config, v ∈ Bool) (Config) { host stmt "${self}.SessionTicketsDisabled = ${v}" }
-        pub fn SessionTicketKey(self ∈ Config) (r ∈ Array(0..255)) pure ensure len(r) == 32 { host expr "${self}.SessionTicketKey" }
+        pub fn SessionTicketKey(self ∈ Config) (r ∈ Array(0..255)) pure ensure len(r) == 32 { host expr "${self}.SessionTicketKey[:]" }
         pub fn SetSessionTicketKey(self ∈ Config, v ∈ Array(0..255)) (Config) where len(v) == 32 ensure v' == v && v' ↦ _ { host stmt "${self}.SessionTicketKey = [32]byte(${v})" }
         pub fn ClientSessionCache(self ∈ Config) (Option(ClientSessionCache)) pure { host expr "func() (tls.ClientSessionCache, bool) { r := ${self}.ClientSessionCache; return r, r != nil }()" import "crypto/tls" comma_ok }
         pub fn SetClientSessionCache(self ∈ Config, v ∈ ClientSessionCache) (Config) { host stmt "${self}.ClientSessionCache = ${v}" }
@@ -240,8 +255,22 @@ module go/crypto/tls {
         pub fn EncryptedClientHelloKeys(self ∈ Config) (Array(EncryptedClientHelloKey)) pure { host expr "${self}.EncryptedClientHelloKeys" }
         pub fn SetEncryptedClientHelloKeys(self ∈ Config, v ∈ Array(EncryptedClientHelloKey)) (Config) ensure v' == v { host stmt "${self}.EncryptedClientHelloKeys = ${v}" }
     }
+    // The connection Go answers is a *Conn seen as a net.Conn.
+    module Dialer {
+        use result
+        pub fn Dial(self ∈ `go/crypto/tls`.Dialer, network ∈ bytestring, addr ∈ bytestring) (result.Result(`go/net`.Conn, error)) { host expr "${self}.Dial(${network}, ${addr})" }
+        pub fn DialContext(self ∈ `go/crypto/tls`.Dialer, ctx ∈ `go/context`.Context, network ∈ bytestring, addr ∈ bytestring) (result.Result(`go/net`.Conn, error)) {
+            host expr "${self}.DialContext(${ctx}, ${network}, ${addr})"
+        }
+    }
     module Conn {
         use result
+        pub fn LocalAddr(self ∈ Conn) (Option(`go/net`.Addr)) { host expr "${self}.LocalAddr()" }
+        pub fn RemoteAddr(self ∈ Conn) (Option(`go/net`.Addr)) { host expr "${self}.RemoteAddr()" }
+        // the connection beneath, which writing to would break this one
+        pub fn NetConn(self ∈ Conn) (`go/net`.Conn) { host expr "${self}.NetConn()" }
+        // Handshake, given up when the context ends
+        pub fn HandshakeContext(self ∈ Conn, ctx ∈ `go/context`.Context) (result.Result((), error)) { host expr "${self}.HandshakeContext(${ctx})" }
         pub fn Read(self ∈ Conn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) { host expr "${self}.Read(${b})" }
         pub fn Write(self ∈ Conn, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ { host expr "${self}.Write(${b})" }
         // the end told, and the connection closed
@@ -386,7 +415,7 @@ module go/crypto/tls {
     module RecordHeaderError {
         pub fn Error(self ∈ RecordHeaderError) (bytestring) pure { host expr "${self}.Error()" }
         pub fn Msg(self ∈ RecordHeaderError) (bytestring) pure { host expr "${self}.Msg" }
-        pub fn RecordHeader(self ∈ RecordHeaderError) (r ∈ Array(0..255)) pure ensure len(r) == 5 { host expr "${self}.RecordHeader" }
+        pub fn RecordHeader(self ∈ RecordHeaderError) (r ∈ Array(0..255)) pure ensure len(r) == 5 { host expr "func(h [5]byte) []byte { return h[:] }(${self}.RecordHeader)" }
     }
     module QUICConfig {
         pub fn ref(tLSConfig ∈ Config, enableSessionEvents ∈ Bool) (QUICConfig) { host expr "&tls.QUICConfig{TLSConfig: ${tLSConfig}, EnableSessionEvents: ${enableSessionEvents}}" import "crypto/tls" }
@@ -395,6 +424,8 @@ module go/crypto/tls {
     }
     module QUICConn {
         use result
+        // the handshake begun, before anything else is asked
+        pub fn Start(self ∈ QUICConn, ctx ∈ `go/context`.Context) (result.Result((), error)) { host expr "${self}.Start(${ctx})" }
         // the next step, its data good until the next is asked for
         pub fn NextEvent(self ∈ QUICConn) (QUICEvent) { host expr "${self}.NextEvent()" }
         pub fn HandleData(self ∈ QUICConn, level ∈ Word, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data { host expr "${self}.HandleData(tls.QUICEncryptionLevel(${level}), ${data})" import "crypto/tls" }
@@ -416,7 +447,7 @@ module go/crypto/tls {
         pub fn Err(self ∈ QUICEvent) (Option(error)) pure { host expr "func() (error, bool) { r := ${self}.Err; return r, r != nil }()" comma_ok }
     }
 }
-axiom `go/crypto/tls`.Conn ⊆ `go/io`.ReadWriteCloser
+axiom `go/crypto/tls`.Conn ⊆ `go/io`.ReadWriteCloser ∩ `go/net`.Conn
 axiom `go/crypto/tls`.AlertError ⊆ error
 axiom `go/crypto/tls`.CertificateVerificationError ⊆ error
 axiom `go/crypto/tls`.ECHRejectionError ⊆ error

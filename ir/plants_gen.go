@@ -4,7 +4,7 @@ package ir
 
 import "github.com/hamzamez/oroboros/core"
 
-// 679 planted faults, registered so that a memo can key on the active ones.
+// 684 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("ir", map[string]any{
 		"PlantAStoreIsNoVersion":            &PlantAStoreIsNoVersion,
@@ -30,6 +30,7 @@ func init() {
 		"PlantAscriptionNoThreshold":        &PlantAscriptionNoThreshold,
 		"PlantAscriptionOpaque":             &PlantAscriptionOpaque,
 		"PlantAskedTwice":                   &PlantAskedTwice,
+		"PlantAskedWithoutState":            &PlantAskedWithoutState,
 		"PlantAssumedDiffUnnegated":         &PlantAssumedDiffUnnegated,
 		"PlantAssumedOneAtATime":            &PlantAssumedOneAtATime,
 		"PlantAssumedUnshown":               &PlantAssumedUnshown,
@@ -112,6 +113,7 @@ func init() {
 		"PlantCopyWeighedByItsJoin":         &PlantCopyWeighedByItsJoin,
 		"PlantCountedPerInstance":           &PlantCountedPerInstance,
 		"PlantCounterGhostKept":             &PlantCounterGhostKept,
+		"PlantCrashEndsAWindow":             &PlantCrashEndsAWindow,
 		"PlantCutBeforeTheShift":            &PlantCutBeforeTheShift,
 		"PlantCutsOfTheWordOnly":            &PlantCutsOfTheWordOnly,
 		"PlantDeadArmYields":                &PlantDeadArmYields,
@@ -153,6 +155,7 @@ func init() {
 		"PlantElemFreshOrStep":              &PlantElemFreshOrStep,
 		"PlantElemUnmemoized":               &PlantElemUnmemoized,
 		"PlantElementTop":                   &PlantElementTop,
+		"PlantElementUnowned":               &PlantElementUnowned,
 		"PlantElemsByteOrWord":              &PlantElemsByteOrWord,
 		"PlantElemsUnmatched":               &PlantElemsUnmatched,
 		"PlantEndForgotten":                 &PlantEndForgotten,
@@ -210,6 +213,7 @@ func init() {
 		"PlantGaloisTwoEnds":                &PlantGaloisTwoEnds,
 		"PlantGhostKept":                    &PlantGhostKept,
 		"PlantGhostsAfterStorage":           &PlantGhostsAfterStorage,
+		"PlantGivenBackIsKept":              &PlantGivenBackIsKept,
 		"PlantGivenUncopied":                &PlantGivenUncopied,
 		"PlantGlobalClassWord":              &PlantGlobalClassWord,
 		"PlantGlobalFactsDeclared":          &PlantGlobalFactsDeclared,
@@ -447,6 +451,7 @@ func init() {
 		"PlantPromiseOfAnElementUnread":     &PlantPromiseOfAnElementUnread,
 		"PlantPromisePastTheTable":          &PlantPromisePastTheTable,
 		"PlantPureAnswerShared":             &PlantPureAnswerShared,
+		"PlantPureNewAnyones":               &PlantPureNewAnyones,
 		"PlantPutBornAlone":                 &PlantPutBornAlone,
 		"PlantPutByItsRoot":                 &PlantPutByItsRoot,
 		"PlantPutOwnedByShape":              &PlantPutOwnedByShape,

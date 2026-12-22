@@ -8,6 +8,6 @@ module go/debug/buildinfo {
     use result
     // GO'S ALIAS, one type by two names
     pub set BuildInfo = `go/runtime/debug`.BuildInfo
-    pub fn Read(r ∈ `go/io`.ReaderAt) (result.Result(BuildInfo, error)) { host expr "buildinfo.Read(${r})" import "debug/buildinfo" }
-    pub fn ReadFile(name ∈ bytestring) (result.Result(BuildInfo, error)) { host expr "buildinfo.ReadFile(${name})" import "debug/buildinfo" }
+    pub fn Read(r ∈ `go/io`.ReaderAt) (f ∈ result.Result(BuildInfo, error)) ensure f ↦ _ { host expr "buildinfo.Read(${r})" import "debug/buildinfo" }
+    pub fn ReadFile(name ∈ bytestring) (r ∈ result.Result(BuildInfo, error)) ensure r ↦ _ { host expr "buildinfo.ReadFile(${name})" import "debug/buildinfo" }
 }

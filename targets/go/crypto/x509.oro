@@ -31,6 +31,7 @@
 module go/crypto/x509 {
     use result
     pub set Certificate = host "*x509.Certificate"
+    repr Certificate niche host expr "%s == nil"
     pub set CertificateRequest = host "*x509.CertificateRequest"
     pub set RevocationList = host "*x509.RevocationList"
     pub set RevocationListEntry = host "x509.RevocationListEntry"
@@ -123,7 +124,7 @@ module go/crypto/x509 {
     pub PEMCipherAES256 ∈ set { 5 } = host "x509.PEMCipherAES256" import "crypto/x509"
 
     // KEYS. Of any scheme: PKCS #8 the private, PKIX the public
-    pub fn ParsePKCS8PrivateKey(der ∈ Array(0..255)) (result.Result(go.Value, error)) ensure der' == der {
+    pub fn ParsePKCS8PrivateKey(der ∈ Array(0..255)) (r ∈ result.Result(go.Value, error)) ensure r ↦ _ && der' == der && der' ↦ _ {
         host expr "x509.ParsePKCS8PrivateKey(${der})" import "crypto/x509"
     }
     pub fn MarshalPKCS8PrivateKey(key ∈ go.Value) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
@@ -136,20 +137,20 @@ module go/crypto/x509 {
         host expr "x509.MarshalPKIXPublicKey(${key})" import "crypto/x509"
     }
     // of RSA, PKCS #1; the private key owes the two primes Go writes, and is precomputed where it was not
-    pub fn ParsePKCS1PrivateKey(der ∈ Array(0..255)) (result.Result(`go/crypto/rsa`.PrivateKey, error)) ensure der' == der {
+    pub fn ParsePKCS1PrivateKey(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/rsa`.PrivateKey, error)) ensure r ↦ _ && der' == der && der' ↦ _ {
         host expr "x509.ParsePKCS1PrivateKey(${der})" import "crypto/x509"
     }
     pub fn MarshalPKCS1PrivateKey(key ∈ `go/crypto/rsa`.PrivateKey) (r ∈ Array(0..255)) where `go/crypto/rsa`.factors(key) >= 2 ensure r ↦ _ {
         host expr "x509.MarshalPKCS1PrivateKey(${key})" import "crypto/x509"
     }
-    pub fn ParsePKCS1PublicKey(der ∈ Array(0..255)) (result.Result(`go/crypto/rsa`.PublicKey, error)) pure {
+    pub fn ParsePKCS1PublicKey(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/rsa`.PublicKey, error)) pure ensure r ↦ _ && der' ↦ _ {
         host expr "x509.ParsePKCS1PublicKey(${der})" import "crypto/x509"
     }
     pub fn MarshalPKCS1PublicKey(key ∈ `go/crypto/rsa`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ {
         host expr "x509.MarshalPKCS1PublicKey(${key})" import "crypto/x509"
     }
     // of an elliptic curve, SEC 1
-    pub fn ParseECPrivateKey(der ∈ Array(0..255)) (result.Result(`go/crypto/ecdsa`.PrivateKey, error)) pure {
+    pub fn ParseECPrivateKey(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/ecdsa`.PrivateKey, error)) pure ensure r ↦ _ && der' ↦ _ {
         host expr "x509.ParseECPrivateKey(${der})" import "crypto/x509"
     }
     pub fn MarshalECPrivateKey(key ∈ `go/crypto/ecdsa`.PrivateKey) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ {
@@ -167,7 +168,7 @@ module go/crypto/x509 {
     }
 
     // CERTIFICATES
-    pub fn ParseCertificate(der ∈ Array(0..255)) (result.Result(`go/crypto/x509`.Certificate, error)) ensure der' == der {
+    pub fn ParseCertificate(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/x509`.Certificate, error)) ensure r ↦ _ && der' == der {
         host expr "x509.ParseCertificate(${der})" import "crypto/x509"
     }
     pub fn ParseCertificates(der ∈ Array(0..255)) (result.Result(Array(`go/crypto/x509`.Certificate), error)) ensure der' == der {
@@ -178,13 +179,13 @@ module go/crypto/x509 {
     pub fn CreateCertificate(rand ∈ `go/io`.Reader, template ∈ `go/crypto/x509`.Certificate, parent ∈ `go/crypto/x509`.Certificate, pub_ ∈ go.Value, priv ∈ go.Value) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "x509.CreateCertificate(${rand}, ${template}, ${parent}, ${pub_}, ${priv})" import "crypto/x509"
     }
-    pub fn ParseCertificateRequest(der ∈ Array(0..255)) (result.Result(`go/crypto/x509`.CertificateRequest, error)) ensure der' == der {
+    pub fn ParseCertificateRequest(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/x509`.CertificateRequest, error)) ensure r ↦ _ && der' == der {
         host expr "x509.ParseCertificateRequest(${der})" import "crypto/x509"
     }
     pub fn CreateCertificateRequest(rand ∈ `go/io`.Reader, template ∈ `go/crypto/x509`.CertificateRequest, priv ∈ go.Value) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
         host expr "x509.CreateCertificateRequest(${rand}, ${template}, ${priv})" import "crypto/x509"
     }
-    pub fn ParseRevocationList(der ∈ Array(0..255)) (result.Result(`go/crypto/x509`.RevocationList, error)) ensure der' == der {
+    pub fn ParseRevocationList(der ∈ Array(0..255)) (r ∈ result.Result(`go/crypto/x509`.RevocationList, error)) ensure r ↦ _ && der' == der {
         host expr "x509.ParseRevocationList(${der})" import "crypto/x509"
     }
     pub fn CreateRevocationList(rand ∈ `go/io`.Reader, template ∈ `go/crypto/x509`.RevocationList, issuer ∈ `go/crypto/x509`.Certificate, priv ∈ `go/crypto`.Signer) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {

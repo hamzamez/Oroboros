@@ -26,8 +26,8 @@ module go/runtime/debug {
     repr Module niche host expr "%s == nil"
 
     // This program's own; 'none in one built without module support
-    pub fn ReadBuildInfo() (Option(BuildInfo)) pure { host expr "debug.ReadBuildInfo()" import "runtime/debug" comma_ok }
-    pub fn ParseBuildInfo(data ∈ bytestring) (result.Result(BuildInfo, error)) pure { host expr "debug.ParseBuildInfo(${data})" import "runtime/debug" }
+    pub fn ReadBuildInfo() (r ∈ Option(BuildInfo)) pure ensure r ↦ _ { host expr "debug.ReadBuildInfo()" import "runtime/debug" comma_ok }
+    pub fn ParseBuildInfo(data ∈ bytestring) (r ∈ result.Result(BuildInfo, error)) pure ensure r ↦ _ { host expr "debug.ParseBuildInfo(${data})" import "runtime/debug" }
 
     // The calls that led here, a line each, as a crash prints them
     pub fn Stack() (r ∈ Array(0..255)) ensure r ↦ _ { host expr "debug.Stack()" import "runtime/debug" }

@@ -69,30 +69,32 @@ func CheckWindows(tg *emit.Target, f *Func) error {
 
 func newWinCtx(tg *emit.Target, f *Func) *winCtx {
 	return &winCtx{tg: tg, f: f, c: newRelCtx(tg, f), uses: map[V][]loc{}, flow: map[V][]V{},
-		draws: map[V][]V{}, asks: map[V][]V{}, same: map[V][]V{}, loose: map[V]bool{}, elem: map[V]bool{}, of: map[V]V{}, conn: map[V]V{}, into: map[V][]V{}, given: map[V]bool{}, elemOf: map[V]V{}}
+		draws: map[V][]V{}, asks: map[V][]V{}, same: map[V][]V{}, loose: map[V]bool{}, elem: map[V]bool{}, of: map[V]V{}, conn: map[V]V{}, into: map[V][]V{}, askedOf: map[V][]V{}, given: map[V]bool{}, elemOf: map[V]V{}}
 }
 
 type winCtx struct {
-	tg     *emit.Target
-	f      *Func
-	c      *relCtx
-	uses   map[V][]loc // every place a value is an operand
-	flow   map[V][]V   // a value to those that may share its memory
-	draws  map[V][]V   // a table to the handles read out of it
-	asks   map[V][]V   // a value to what a call given it answers
-	same   map[V][]V   // a value to those it flows to unchanged
-	loose  map[V]bool  // a value no longer the function's own
-	of     map[V]V     // a π to the value it is
-	elem   map[V]bool  // an element of a table, which its other readers have
-	calls  []loc       // the calls that are not pure
-	made   []V         // the windows
-	all    map[V][]V   // same, both ways: one object's names
-	notOwn map[V]bool  // loose or an element, closed under an object's names
-	away   map[V]bool  // loose alone, closed so
-	conn   map[V]V     // the connection graph's union-find (window-research §3): objects that meet in one call
-	into   map[V][]V   // an object to the tables built of it
-	elemOf map[V]V     // an element to the table it was read out of
-	given  map[V]bool  // a table given to a call that keeps no part of it
+	tg      *emit.Target
+	f       *Func
+	c       *relCtx
+	uses    map[V][]loc // every place a value is an operand
+	flow    map[V][]V   // a value to those that may share its memory
+	draws   map[V][]V   // a table to the handles read out of it
+	asks    map[V][]V   // a value to what a call given it answers
+	same    map[V][]V   // a value to those it flows to unchanged
+	loose   map[V]bool  // a value no longer the function's own
+	of      map[V]V     // a π to the value it is
+	elem    map[V]bool  // an element of a table, which its other readers have
+	calls   []loc       // the calls that are not pure
+	made    []V         // the windows
+	all     map[V][]V   // same, both ways: one object's names
+	notOwn  map[V]bool  // loose or an element, closed under an object's names
+	away    map[V]bool  // loose alone, closed so
+	conn    map[V]V     // the connection graph's union-find (window-research §3): objects that meet in one call
+	into    map[V][]V   // an object to the tables built of it
+	elemOf  map[V]V     // an element to the table it was read out of
+	askedOf map[V][]V   // the objects a table was answered by a call given them
+	tableOf map[V][]V   // a table to the objects that own its elements, none where one may be another's
+	given   map[V]bool  // a table given to a call that keeps no part of it
 }
 
 // find is v's component in the connection graph.
@@ -284,6 +286,15 @@ func (w *winCtx) loop(s *Stmt, body *Region) {
 
 func (w *winCtx) call(s *Stmt, at loc) {
 	p, ok := w.tg.Prims.Get(s.Name)
+	for _, v := range s.Res {
+		if w.mem(v) && !w.object(v) {
+			for _, a := range s.Args {
+				if w.object(a) {
+					w.askedOf[v] = append(w.askedOf[v], a)
+				}
+			}
+		}
+	}
 	if ok && p.Pure {
 		// a pure call keeps nothing; its answer may be a part of what it is given, unless its declaration claims it new,
 		// `ensure r ↦ _`, as the path below reads it for a call that is not pure: bytes.Clone of a window is the program's
@@ -292,8 +303,10 @@ func (w *winCtx) call(s *Stmt, at loc) {
 			if w.tg.Window(p, j) { // a table read of an object, which is the object's until a call changes it
 				w.made = append(w.made, v)
 			}
-			if p.Gives(j) && !PlantPureAnswerShared {
-				w.stored(v)
+			if p.Gives(j) && !PlantPureAnswerShared { // new, and so no other name's, as an impure call's is below
+				if PlantPureNewAnyones {
+					w.stored(v)
+				}
 				continue
 			}
 			gave := false // given an object, its answer is joined to it (answers), and the connection graph's
@@ -313,11 +326,11 @@ func (w *winCtx) call(s *Stmt, at loc) {
 	var objs []V
 	for i, a := range s.Args {
 		receiver := i == 0 && len(p.Names) > 0 && p.Names[0] == "self"
-		if !receiver && !PlantWindowOwnerKept {
-			w.stored(a)
-		}
 		// an argument the call gives back whole, keeping no part, `ensure x' ↦ _`, is stored nowhere by it, and meets nothing
 		kept := p.Lent(i).Keeps || PlantOwnerGraphUnbuilt
+		if !receiver && !PlantWindowOwnerKept && (kept || PlantGivenBackIsKept) {
+			w.stored(a)
+		}
 		if w.object(a) && kept {
 			if len(objs) > 0 {
 				w.join(objs[0], a)
@@ -378,6 +391,30 @@ func (w *winCtx) exits(r *Region, on func(*Region)) {
 // new.
 var PlantWindowNotShared, PlantWindowBackEdge, PlantWindowOwnerKept, PlantWindowOwnerNew bool
 
+// tableOwners is the objects a table's elements are parts of: those the calls that answered it were given, whichever of its sources it is, round a
+// loop or out of a join; none where a source is something else, whose elements may be anyone's.
+func (w *winCtx) tableOwners(t V, from map[V][]V) []V {
+	var out []V
+	seen, todo := map[V]bool{t: true}, []V{t}
+	for len(todo) > 0 {
+		x := todo[0]
+		todo = todo[1:]
+		if len(from[x]) == 0 {
+			if len(w.askedOf[x]) == 0 {
+				return nil
+			}
+			out = append(out, w.askedOf[x]...)
+		}
+		for _, y := range from[x] {
+			if !seen[y] {
+				seen[y] = true
+				todo = append(todo, y)
+			}
+		}
+	}
+	return out
+}
+
 // owned closes what is not the function's own under an object's names, a
 // parameter and what the function answers among it.
 func (w *winCtx) owned() {
@@ -386,6 +423,26 @@ func (w *winCtx) owned() {
 		for _, t := range ts {
 			if !w.given[t] || w.used(t) {
 				w.stored(a)
+			}
+		}
+	}
+	// AN ELEMENT IS ITS TABLE'S OWNER'S: what is read of the table an object answered is part of that object's structure, `File.Decls(t)[i]` of t's,
+	// though the table be new: `ensure r ↦ _` of a table says nothing of the objects in it
+	if !PlantElementUnowned && !PlantOwnerGraphUnbuilt {
+		from := map[V][]V{}
+		for a, bs := range w.same {
+			for _, b := range bs {
+				from[b] = append(from[b], a)
+			}
+		}
+		w.tableOf = map[V][]V{}
+		for v := range w.elem {
+			t := w.elemOf[v]
+			if _, ok := w.tableOf[t]; !ok {
+				w.tableOf[t] = w.tableOwners(t, from)
+			}
+			for _, m := range w.tableOf[t] {
+				w.join(m, v)
 			}
 		}
 	}
@@ -432,6 +489,11 @@ func (w *winCtx) owned() {
 func (w *winCtx) fromMembers(t V, members map[V]bool) bool {
 	if w.givenAway(t) {
 		return false // whoever it went to may hold its elements
+	}
+	for _, m := range w.tableOf[t] {
+		if members[m] {
+			return true
+		}
 	}
 	for m := range members {
 		for _, x := range w.asks[m] {
@@ -690,6 +752,19 @@ func (w *winCtx) reads(s *Stmt, m V, owners map[V]bool) bool {
 	return true
 }
 
+// PlantGivenBackIsKept takes an argument a call gives back, `ensure x' ↦ _`, for one another name may have since (TestAPureCallsNewObjectIsItsCallers).
+var PlantGivenBackIsKept bool
+
+// PlantElementUnowned leaves an element out of the component of the object its table was asked of, so it is anyone's unless a member was asked too (TestAnElementIsItsTablesOwners).
+var PlantElementUnowned bool
+
+// PlantPureNewAnyones takes what a pure call claims new for one another name may have, so every call may change it, as before
+// (TestAPureCallsNewObjectIsItsCallers).
+var PlantPureNewAnyones bool
+
+// PlantCrashEndsAWindow lets a call into ∅ end a window read "after" it, where no read is (TestACrashEndsNoWindow).
+var PlantCrashEndsAWindow bool
+
 func (w *winCtx) check(v V) error {
 	members, holds := w.members(v)
 	var ms []V
@@ -734,6 +809,9 @@ func (w *winCtx) check(v V) error {
 							"it. Copy it first (ADR 0191)", w.text(made), is, w.text(so))
 					}
 					continue
+				}
+				if w.tg.IsBottom(so.Name) && !PlantCrashEndsAWindow {
+					continue // a call into ∅: nothing follows it (ADR 0090)
 				}
 				if w.ends(so, owners) && w.c.mayFollow(d.r, d, o) && w.c.mayFollow(d.r, o, u) {
 					return fmt.Errorf("%s %s, and it is read after %s, which may write that memory. Copy it before that call, "+

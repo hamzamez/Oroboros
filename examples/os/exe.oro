@@ -87,12 +87,13 @@ fn goline(f, base, pc) {
         s = PeSymbol.SectionNumber(syms[from])
         x = PeSymbol.SectionNumber(syms[text])
         if 1 <= s && s <= len(secs) && 1 <= x && x <= len(secs) {
+            // the symbols first: a section's bytes are read of the file they are parts of
+            lo = PeSymbol.Value(syms[from])
+            hi = PeSymbol.Value(syms[to])
+            start = base + PeSection.VirtualAddress(secs[x - 1]) + PeSymbol.Value(syms[text])
             case PeSection.Data(secs[s - 1]) {
                 result.'err(e) -> say("the table:", e)
                 result.'ok(b) -> {
-                    lo = PeSymbol.Value(syms[from])
-                    hi = PeSymbol.Value(syms[to])
-                    start = base + PeSection.VirtualAddress(secs[x - 1]) + PeSymbol.Value(syms[text])
                     if lo <= hi && hi <= len(b) && start < 2^64 {
                         case gosym.NewTable(array {}, gosym.NewLineTable(b[lo:hi], start)) {
                             result.'err(e) -> say("the table:", e)

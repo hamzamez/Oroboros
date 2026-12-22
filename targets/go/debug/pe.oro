@@ -126,8 +126,8 @@ module go/debug/pe {
     pub `IMAGE_SUBSYSTEM_WINDOWS_GUI` ∈ set { 2 } = host "pe.IMAGE_SUBSYSTEM_WINDOWS_GUI" import "debug/pe"
     pub `IMAGE_SUBSYSTEM_XBOX` ∈ set { 14 } = host "pe.IMAGE_SUBSYSTEM_XBOX" import "debug/pe"
 
-    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/pe`.File, error)) { host expr "pe.NewFile(${r})" import "debug/pe" }
-    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/pe`.File, error)) { host expr "pe.Open(${name})" import "debug/pe" }
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (f ∈ result.Result(`go/debug/pe`.File, error)) ensure f ↦ _ { host expr "pe.NewFile(${r})" import "debug/pe" }
+    pub fn Open(name ∈ bytestring) (r ∈ result.Result(`go/debug/pe`.File, error)) ensure r ↦ _ { host expr "pe.Open(${name})" import "debug/pe" }
 
     module COFFSymbol {
         use result
@@ -288,7 +288,7 @@ module go/debug/pe {
         include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/pe`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/pe`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/pe" }
-        pub fn Open(self ∈ `go/debug/pe`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/pe" }
+        pub fn Open(self ∈ `go/debug/pe`.Section) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/pe" }
     }
     module SectionHeader {
         pub fn zero() (`go/debug/pe`.SectionHeader) { host expr "new(pe.SectionHeader)" import "debug/pe" }

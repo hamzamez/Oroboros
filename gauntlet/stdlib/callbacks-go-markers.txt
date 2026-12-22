@@ -6,7 +6,8 @@
 # calls, 12 functions; the 52 others marked S stated a result ("the first index satisfying f",
 # "a copy with all its characters modified") and are U. strings.Map is one of them.
 # A fifth column, for an S row, is the sentence of `go doc NAME` that states the order: the evidence an
-# `ordered` declaration rests on (ADR 0143), checked both ways by TestEveryOrderedCallbackIsItsHostsSentence.
+# `ordered` declaration rests on (ADR 0143), checked both ways by TestEveryOrderedCallbackIsItsHostsSentence. S too where it states one
+# call after another, the sequence the host's answer (ADR 0192). A sixth, where the sentence is in another entry of go doc, names it.
 archive/zip.RegisterCompressor	E	w	-
 archive/zip.RegisterDecompressor	E	w	-
 archive/zip.ReadCloser.RegisterDecompressor	E	w	-
@@ -78,7 +79,7 @@ image/color.ModelFunc	E	w	-
 io/fs.WalkDir	L	w	S	The files are walked in lexical order
 iter.Pull2	E	1	-
 iter.Pull	E	1	-
-log/slog.Record.Attrs	L	w	U
+log/slog.Record.Attrs	L	w	S	Attrs calls f on each Attr in the Record. Iteration stops if f returns false.
 maps.Collect	L	1	-
 maps.DeleteFunc	L	w	U
 maps.EqualFunc	L	w	U
@@ -101,7 +102,7 @@ regexp.Regexp.ReplaceAllFunc	L	w	U
 regexp.Regexp.ReplaceAllStringFunc	L	w	U
 runtime.AddCleanup	E	01	-
 runtime/pprof.Do	L	1	-
-runtime/pprof.ForLabels	L	w	U
+runtime/pprof.ForLabels	L	w	S	The function f should return true to continue iteration or false to stop iteration early.
 runtime/trace.WithRegion	L	1	-
 slices.AppendSeq	L	1	-
 slices.BinarySearchFunc	L	w	U
@@ -137,18 +138,18 @@ strings.TrimRightFunc	L	w	U
 sync.OnceFunc	E	01	-
 sync.OnceValue	E	01	-
 sync.OnceValues	E	01	-
-sync.Map.Range	L	w	U
+sync.Map.Range	L	w	S	Range calls f sequentially for each key and value present in the map.
 sync.Once.Do	L	01	-
 sync.WaitGroup.Go	E	1	-
-testing.AllocsPerRun	L	w	U
-testing.Benchmark	L	w	U
+testing.AllocsPerRun	L	w	S	the function will first be run once as a warm-up. The average number of allocations over the specified number of runs will then be measured
+testing.Benchmark	L	w	S	The benchmark function is called multiple times with b.N adjusted until	testing
 testing.Main	L	w	U
 testing.MainStart	E	w	-
 testing.RunBenchmarks	L	w	U
 testing.RunExamples	L	w	U
 testing.RunTests	L	w	U
 testing.B.Cleanup	E	1	-
-testing.B.Run	L	1	-
+testing.B.Run	L	w	S	The benchmark function is called multiple times with b.N adjusted until	testing
 testing.B.RunParallel	C	w	U
 testing.F.Cleanup	E	1	-
 testing.T.Cleanup	E	1	-

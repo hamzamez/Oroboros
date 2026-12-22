@@ -20,11 +20,12 @@
 // No method is pure but Size and BlockSize: Write changes the state that Sum,
 // Sum32 and Sum64 read.
 //
-// WHAT IS NOT DECLARED: Cloner (Clone returns a Cloner, an interface value the
-// program cannot yet take apart beyond these) and XOF, an extendable output's
-// Read, until a program needs them.
+// WHAT IS NOT DECLARED: XOF, an extendable output's Read, until a program
+// needs it.
 module go/hash {
     pub set Hash = host "hash.Hash"
+    // a hash whose state can be copied, as every one of Go's library is
+    pub set Cloner = host "hash.Cloner"
     pub set Hash32 = host "hash.Hash32"
     pub set Hash64 = host "hash.Hash64"
     // A CONSTRUCTOR OF H, Go's func() H: a static function from sets to a host set (ADR 0220 item 4), 1 → H. Go's function types
@@ -55,6 +56,12 @@ module go/hash {
         pub fn Size(self ∈ Hash) (r ∈ 0..2^63-1) pure ensure r == `go/hash`.size(self) { host expr "${self}.Size()" }
         pub fn BlockSize(self ∈ Hash) (0..2^63-1) pure { host expr "${self}.BlockSize()" }
     }
+    module Cloner {
+        use result
+        include `go/hash/Hash`
+        // another of the same state, each from then on its own
+        pub fn Clone(self ∈ Cloner) (r ∈ result.Result(`go/hash`.Cloner, error)) ensure r ↦ _ { host expr "${self}.Clone()" }
+    }
     module Hash32 {
         include `go/hash/Hash`
         pub fn Sum32(self ∈ Hash32) (0..2^32-1) { host expr "${self}.Sum32()" }
@@ -66,6 +73,7 @@ module go/hash {
 
     axiom Hash ⊆ `go/io`.Writer
     // qualified: an axiom's interface is read by its full name
+    axiom Cloner ⊆ `go/hash`.Hash
     axiom Hash32 ⊆ `go/hash`.Hash
     axiom Hash64 ⊆ `go/hash`.Hash
 }

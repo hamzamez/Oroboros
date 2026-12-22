@@ -20,8 +20,7 @@
 //
 // A line that holds a CR or an LF is refused with nothing sent (Hello, Mail, Rcpt, Verify, SendMail's addresses), so no address can add a command.
 //
-// WHAT IS NOT DECLARED: Client.StartTLS and Client.TLSConnectionState, of crypto/tls's Config and ConnectionState, which has no declarations yet;
-// Client.Text, a net/textproto Conn, which has none either; an Auth of the program's own, a value with methods.
+// WHAT IS NOT DECLARED: an Auth of the program's own, a value with methods.
 module go/net/smtp {
     use result
     pub set Client = host "*smtp.Client"
@@ -54,6 +53,11 @@ module go/net/smtp {
 
     module Client {
         use result
+        // the protocol's lines themselves, for a command this package has no word for
+        pub fn Text(self ∈ Client) (`go/net/textproto`.Conn) pure { host expr "${self}.Text" }
+        // STARTTLS, and the greeting again over the private connection; what a server offers before it is not believed
+        pub fn StartTLS(self ∈ Client, config ∈ `go/crypto/tls`.Config) (result.Result((), error)) { host expr "${self}.StartTLS(${config})" }
+        pub fn TLSConnectionState(self ∈ Client) (`go/crypto/tls`.ConnectionState × Bool) { host expr "${self}.TLSConnectionState()" }
         pub fn Hello(self ∈ Client, localName ∈ bytestring) (result.Result((), error)) { host expr "${self}.Hello(${localName})" }
         pub fn Extension(self ∈ Client, ext ∈ bytestring) (Bool × bytestring) { host expr "${self}.Extension(${ext})" }
         pub fn Auth(self ∈ Client, a ∈ `go/net/smtp`.Auth) (result.Result((), error)) { host expr "${self}.Auth(${a})" }

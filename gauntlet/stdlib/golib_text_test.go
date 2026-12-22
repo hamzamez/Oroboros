@@ -19,9 +19,9 @@ func TestAGoMapIsReadAsGoSpellsIt(t *testing.T) {
 		{"unicode", "map[string]*RangeTable", "map[string]*unicode.RangeTable"},
 		{"x", "map[string]map[int32][]uint8", "map[string]map[int32][]uint8"},
 		{"x", "map[string]http.Header", "map[string]http.Header"},
+		{"x", "map[string]*http.Header", "map[string]*http.Header"},
 		// where the key or the element is not read, nothing is
 		{"x", "map[string]func(int) bool", "unreadable map[string]func(int) bool"},
-		{"x", "map[string]*http.Header", "unreadable map[string]*http.Header"}, // a pointer to another package's type, read nowhere before this either
 		{"x", "map[chan int]string", "unreadable map[chan int]string"},
 		{"x", "map[string]map[string]<-chan int", "unreadable map[string]map[string]<-chan int"},
 	} {

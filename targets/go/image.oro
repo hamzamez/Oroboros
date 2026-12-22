@@ -36,6 +36,7 @@ module go/image {
     use result
     use go/image/color
     pub set Point = host "image.Point"
+    // A POINT AND A RECTANGLE ARE GO'S STRUCTS, each answer a copy of its own, `r ↦ _`: no later call changes what was asked of one.
     pub set Rectangle = host "image.Rectangle"
     // the interfaces
     pub set Image = host "image.Image"
@@ -67,29 +68,29 @@ module go/image {
     pub YCbCrSubsampleRatio411 ∈ set { 4 } = host "int(image.YCbCrSubsampleRatio411)" import "image"
     pub YCbCrSubsampleRatio410 ∈ set { 5 } = host "int(image.YCbCrSubsampleRatio410)" import "image"
 
-    pub fn Pt(x ∈ Word, y ∈ Word) (p ∈ Point) pure ensure `go/image/Point`.X(p) == x && `go/image/Point`.Y(p) == y {
+    pub fn Pt(x ∈ Word, y ∈ Word) (p ∈ Point) pure ensure p ↦ _ && `go/image/Point`.X(p) == x && `go/image/Point`.Y(p) == y {
         host expr "image.Pt(${x}, ${y})" import "image"
     }
     pub fn Rect(x0 ∈ Word, y0 ∈ Word, x1 ∈ Word, y1 ∈ Word) (r ∈ Rectangle) pure
-            ensure (x0 <= x1 && x1 - x0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x1 - x0) && (x1 <= x0 && x0 - x1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x0 - x1) &&
+            ensure r ↦ _ && (x0 <= x1 && x1 - x0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x1 - x0) && (x1 <= x0 && x0 - x1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dx(r) == x0 - x1) &&
                    (y0 <= y1 && y1 - y0 <= 2^63-1 ⇒ `go/image/Rectangle`.Dy(r) == y1 - y0) && (y1 <= y0 && y0 - y1 <= 2^63-1 ⇒ `go/image/Rectangle`.Dy(r) == y0 - y1) {
         host expr "image.Rect(${x0}, ${y0}, ${x1}, ${y1})" import "image"
     }
 
-    pub fn NewRGBA(r ∈ Rectangle) (m ∈ RGBA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewRGBA(${r})" import "image" }
-    pub fn NewRGBA64(r ∈ Rectangle) (m ∈ RGBA64) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewRGBA64(${r})" import "image" }
-    pub fn NewNRGBA(r ∈ Rectangle) (m ∈ NRGBA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewNRGBA(${r})" import "image" }
-    pub fn NewNRGBA64(r ∈ Rectangle) (m ∈ NRGBA64) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewNRGBA64(${r})" import "image" }
-    pub fn NewAlpha(r ∈ Rectangle) (m ∈ Alpha) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewAlpha(${r})" import "image" }
-    pub fn NewAlpha16(r ∈ Rectangle) (m ∈ Alpha16) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewAlpha16(${r})" import "image" }
-    pub fn NewGray(r ∈ Rectangle) (m ∈ Gray) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewGray(${r})" import "image" }
-    pub fn NewGray16(r ∈ Rectangle) (m ∈ Gray16) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewGray16(${r})" import "image" }
-    pub fn NewCMYK(r ∈ Rectangle) (m ∈ CMYK) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ { host expr "image.NewCMYK(${r})" import "image" }
+    pub fn NewRGBA(r ∈ Rectangle) (m ∈ RGBA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewRGBA(${r})" import "image" }
+    pub fn NewRGBA64(r ∈ Rectangle) (m ∈ RGBA64) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewRGBA64(${r})" import "image" }
+    pub fn NewNRGBA(r ∈ Rectangle) (m ∈ NRGBA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewNRGBA(${r})" import "image" }
+    pub fn NewNRGBA64(r ∈ Rectangle) (m ∈ NRGBA64) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewNRGBA64(${r})" import "image" }
+    pub fn NewAlpha(r ∈ Rectangle) (m ∈ Alpha) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewAlpha(${r})" import "image" }
+    pub fn NewAlpha16(r ∈ Rectangle) (m ∈ Alpha16) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewAlpha16(${r})" import "image" }
+    pub fn NewGray(r ∈ Rectangle) (m ∈ Gray) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewGray(${r})" import "image" }
+    pub fn NewGray16(r ∈ Rectangle) (m ∈ Gray16) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewGray16(${r})" import "image" }
+    pub fn NewCMYK(r ∈ Rectangle) (m ∈ CMYK) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ { host expr "image.NewCMYK(${r})" import "image" }
     pub fn NewPaletted(r ∈ Rectangle, p ∈ color.Palette) (Paletted) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 { host expr "image.NewPaletted(${r}, ${p})" import "image" }
-    pub fn NewYCbCr(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ YCbCr) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ {
+    pub fn NewYCbCr(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ YCbCr) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ {
         host expr "image.NewYCbCr(${r}, image.YCbCrSubsampleRatio(${ratio}))" import "image"
     }
-    pub fn NewNYCbCrA(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ NYCbCrA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ {
+    pub fn NewNYCbCrA(r ∈ Rectangle, ratio ∈ 0..5) (m ∈ NYCbCrA) where 0 <= `go/image/Rectangle`.Dx(r) && `go/image/Rectangle`.Dx(r) < 2^30 && 0 <= `go/image/Rectangle`.Dy(r) && `go/image/Rectangle`.Dy(r) < 2^30 ensure m ↦ _ && r' ↦ _ {
         host expr "image.NewNYCbCrA(${r}, image.YCbCrSubsampleRatio(${ratio}))" import "image"
     }
     // the image of one colour everywhere, the constant function, and the package's four
@@ -107,12 +108,12 @@ module go/image {
     module Point {
         pub fn X(self ∈ Point) (Word) pure { host expr "${self}.X" import "image" }
         pub fn Y(self ∈ Point) (Word) pure { host expr "${self}.Y" import "image" }
-        pub fn Add(self ∈ Point, q ∈ Point) (Point) pure { host expr "${self}.Add(${q})" import "image" }
-        pub fn Sub(self ∈ Point, q ∈ Point) (Point) pure { host expr "${self}.Sub(${q})" import "image" }
-        pub fn Mul(self ∈ Point, k ∈ Word) (Point) pure { host expr "${self}.Mul(${k})" import "image" }
-        pub fn Div(self ∈ Point, k ∈ Word) (Point) pure where k != 0 { host expr "${self}.Div(${k})" import "image" }
+        pub fn Add(self ∈ Point, q ∈ Point) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Add(${q})" import "image" }
+        pub fn Sub(self ∈ Point, q ∈ Point) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Sub(${q})" import "image" }
+        pub fn Mul(self ∈ Point, k ∈ Word) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Mul(${k})" import "image" }
+        pub fn Div(self ∈ Point, k ∈ Word) (r ∈ Point) pure where k != 0 ensure r ↦ _ { host expr "${self}.Div(${k})" import "image" }
         pub fn In(self ∈ Point, r ∈ Rectangle) (Bool) pure { host expr "${self}.In(${r})" import "image" }
-        pub fn Mod(self ∈ Point, r ∈ Rectangle) (Point) pure where `go/image/Rectangle`.Dx(r) != 0 && `go/image/Rectangle`.Dy(r) != 0 {
+        pub fn Mod(self ∈ Point, r ∈ Rectangle) (p ∈ Point) pure where `go/image/Rectangle`.Dx(r) != 0 && `go/image/Rectangle`.Dy(r) != 0 ensure p ↦ _ {
             host expr "${self}.Mod(${r})" import "image"
         }
         pub fn Eq(self ∈ Point, q ∈ Point) (Bool) pure { host expr "${self}.Eq(${q})" import "image" }
@@ -122,21 +123,21 @@ module go/image {
         use go/image/color
         pub fn Dx(self ∈ Rectangle) (Word) pure { host expr "${self}.Dx()" import "image" }
         pub fn Dy(self ∈ Rectangle) (Word) pure { host expr "${self}.Dy()" import "image" }
-        pub fn Size(self ∈ Rectangle) (Point) pure { host expr "${self}.Size()" import "image" }
+        pub fn Size(self ∈ Rectangle) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Size()" import "image" }
         // the fields Min and Max, the box's ends, and the four numbers they are
-        pub fn Min(self ∈ Rectangle) (Point) pure { host expr "${self}.Min" import "image" }
-        pub fn Max(self ∈ Rectangle) (Point) pure { host expr "${self}.Max" import "image" }
+        pub fn Min(self ∈ Rectangle) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Min" import "image" }
+        pub fn Max(self ∈ Rectangle) (r ∈ Point) pure ensure r ↦ _ { host expr "${self}.Max" import "image" }
         pub fn MinX(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.X" import "image" }
         pub fn MinY(self ∈ Rectangle) (Word) pure { host expr "${self}.Min.Y" import "image" }
         pub fn MaxX(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.X" import "image" }
         pub fn MaxY(self ∈ Rectangle) (Word) pure { host expr "${self}.Max.Y" import "image" }
-        pub fn Add(self ∈ Rectangle, p ∈ Point) (Rectangle) pure { host expr "${self}.Add(${p})" import "image" }
-        pub fn Sub(self ∈ Rectangle, p ∈ Point) (Rectangle) pure { host expr "${self}.Sub(${p})" import "image" }
+        pub fn Add(self ∈ Rectangle, p ∈ Point) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Add(${p})" import "image" }
+        pub fn Sub(self ∈ Rectangle, p ∈ Point) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Sub(${p})" import "image" }
         // each side moved in by n, out where n is negative
-        pub fn Inset(self ∈ Rectangle, n ∈ Word) (Rectangle) pure { host expr "${self}.Inset(${n})" import "image" }
-        pub fn Intersect(self ∈ Rectangle, s ∈ Rectangle) (Rectangle) pure { host expr "${self}.Intersect(${s})" import "image" }
-        pub fn Union(self ∈ Rectangle, s ∈ Rectangle) (Rectangle) pure { host expr "${self}.Union(${s})" import "image" }
-        pub fn Canon(self ∈ Rectangle) (Rectangle) pure { host expr "${self}.Canon()" import "image" }
+        pub fn Inset(self ∈ Rectangle, n ∈ Word) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Inset(${n})" import "image" }
+        pub fn Intersect(self ∈ Rectangle, s ∈ Rectangle) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Intersect(${s})" import "image" }
+        pub fn Union(self ∈ Rectangle, s ∈ Rectangle) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Union(${s})" import "image" }
+        pub fn Canon(self ∈ Rectangle) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Canon()" import "image" }
         pub fn Empty(self ∈ Rectangle) (Bool) pure { host expr "${self}.Empty()" import "image" }
         pub fn Eq(self ∈ Rectangle, s ∈ Rectangle) (Bool) pure { host expr "${self}.Eq(${s})" import "image" }
         pub fn Overlaps(self ∈ Rectangle, s ∈ Rectangle) (Bool) pure { host expr "${self}.Overlaps(${s})" import "image" }
@@ -144,7 +145,7 @@ module go/image {
         pub fn String(self ∈ Rectangle) (bytestring) pure { host expr "${self}.String()" import "image" }
         // the box as an image, color.Opaque in it and color.Transparent off it
         pub fn ColorModel(self ∈ Rectangle) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ Rectangle) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ Rectangle) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ Rectangle, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ Rectangle, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
     }
@@ -161,13 +162,13 @@ module go/image {
     module Image {
         use go/image/color
         pub fn ColorModel(self ∈ Image) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ Image) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ Image) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ Image, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
     }
     module RGBA64Image {
         use go/image/color
         pub fn ColorModel(self ∈ RGBA64Image) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ RGBA64Image) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ RGBA64Image) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ RGBA64Image, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ RGBA64Image, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
     }
@@ -175,14 +176,14 @@ module go/image {
     module PalettedImage {
         use go/image/color
         pub fn ColorModel(self ∈ PalettedImage) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ PalettedImage) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ PalettedImage) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ PalettedImage, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn ColorIndexAt(self ∈ PalettedImage, x ∈ Word, y ∈ Word) (0..255) pure { host expr "int(${self}.ColorIndexAt(${x}, ${y}))" import "image" }
     }
     module Uniform {
         use go/image/color
         pub fn ColorModel(self ∈ Uniform) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ Uniform) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ Uniform) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ Uniform, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ Uniform, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
         pub fn Opaque(self ∈ Uniform) (Bool) pure { host expr "${self}.Opaque()" import "image" }
@@ -195,7 +196,7 @@ module go/image {
     module RGBA {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.RGBA) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.RGBA) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.RGBA) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn RGBAAt(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word) (color.RGBA) pure { host expr "${self}.RGBAAt(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.RGBA, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -213,7 +214,7 @@ module go/image {
     module RGBA64 {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.RGBA64) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.RGBA64) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.RGBA64) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
         pub fn Set(self ∈ `go/image`.RGBA64, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.RGBA64) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
@@ -229,7 +230,7 @@ module go/image {
     module NRGBA {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.NRGBA) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.NRGBA) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.NRGBA) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn NRGBAAt(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word) (color.NRGBA) pure { host expr "${self}.NRGBAAt(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.NRGBA, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -247,7 +248,7 @@ module go/image {
     module NRGBA64 {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.NRGBA64) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.NRGBA64) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.NRGBA64) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn NRGBA64At(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word) (color.NRGBA64) pure { host expr "${self}.NRGBA64At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.NRGBA64, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -265,7 +266,7 @@ module go/image {
     module Alpha {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.Alpha) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.Alpha) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Alpha) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn AlphaAt(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word) (color.Alpha) pure { host expr "${self}.AlphaAt(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.Alpha, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -283,7 +284,7 @@ module go/image {
     module Alpha16 {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.Alpha16) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.Alpha16) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Alpha16) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn Alpha16At(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word) (color.Alpha16) pure { host expr "${self}.Alpha16At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.Alpha16, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -301,7 +302,7 @@ module go/image {
     module Gray {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.Gray) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.Gray) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Gray) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn GrayAt(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word) (color.Gray) pure { host expr "${self}.GrayAt(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.Gray, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -319,7 +320,7 @@ module go/image {
     module Gray16 {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.Gray16) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.Gray16) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Gray16) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn Gray16At(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word) (color.Gray16) pure { host expr "${self}.Gray16At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.Gray16, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -337,7 +338,7 @@ module go/image {
     module CMYK {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.CMYK) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.CMYK) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.CMYK) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn CMYKAt(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word) (color.CMYK) pure { host expr "${self}.CMYKAt(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.CMYK, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -356,7 +357,7 @@ module go/image {
     module Paletted {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.Paletted) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.Paletted) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.Paletted) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
         pub fn Set(self ∈ `go/image`.Paletted, x ∈ Word, y ∈ Word, c ∈ color.Color) (`go/image`.Paletted) { host stmt "${self}.Set(${x}, ${y}, ${c})" import "image" }
@@ -374,7 +375,7 @@ module go/image {
     module YCbCr {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.YCbCr) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.YCbCr) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.YCbCr) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn YCbCrAt(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (color.YCbCr) pure { host expr "${self}.YCbCrAt(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.YCbCr, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }
@@ -394,7 +395,7 @@ module go/image {
     module NYCbCrA {
         use go/image/color
         pub fn ColorModel(self ∈ `go/image`.NYCbCrA) (color.Model) pure { host expr "${self}.ColorModel()" import "image" }
-        pub fn Bounds(self ∈ `go/image`.NYCbCrA) (Rectangle) pure { host expr "${self}.Bounds()" import "image" }
+        pub fn Bounds(self ∈ `go/image`.NYCbCrA) (r ∈ Rectangle) pure ensure r ↦ _ { host expr "${self}.Bounds()" import "image" }
         pub fn At(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (color.Color) pure { host expr "${self}.At(${x}, ${y})" import "image" }
         pub fn NYCbCrAAt(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (color.NYCbCrA) pure { host expr "${self}.NYCbCrAAt(${x}, ${y})" import "image" }
         pub fn RGBA64At(self ∈ `go/image`.NYCbCrA, x ∈ Word, y ∈ Word) (color.RGBA64) pure { host expr "${self}.RGBA64At(${x}, ${y})" import "image" }

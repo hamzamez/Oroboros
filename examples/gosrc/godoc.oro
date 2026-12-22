@@ -22,11 +22,14 @@ use result
 
 fn say(p, kind, name, text) { ignore(fmt.Printf("%s %s: %s\n", kind, name, Package.Synopsis(p, text))) }
 
+// a list of the package's as the program's own: go/doc's lists are parts of the files' trees, which any call may write
+fn own(t) { alloc(array { t[i] : i ∈ 0..len(t) - 1 }) }
+
 fn values(p, kind, vs) {
     loop i = 0 {
         i >= len(vs) -> ()
         else -> {
-            ns = Value.Names(vs[i])
+            ns = own(Value.Names(vs[i]))
             loop k = 0 {
                 k >= len(ns) -> ()
                 else -> { if ast.IsExported(ns[k]) { say(p, kind, ns[k], Value.Doc(vs[i])) }; again(k + 1) }
@@ -45,18 +48,18 @@ fn funcs(p, kind, fs) {
 
 fn show(p) {
     ignore(fmt.Printf("package %s: %s\n\n%s\n", Package.Name(p), Package.Synopsis(p, Package.Doc(p)), go.string_of_bytes(Package.Text(p, Package.Doc(p)))))
-    values(p, "const", Package.Consts(p))
-    values(p, "var", Package.Vars(p))
-    funcs(p, "func", Package.Funcs(p))
-    ts = Package.Types(p)
+    values(p, "const", own(Package.Consts(p)))
+    values(p, "var", own(Package.Vars(p)))
+    funcs(p, "func", own(Package.Funcs(p)))
+    ts = own(Package.Types(p))
     loop i = 0 {
         i >= len(ts) -> ()
         else -> {
             say(p, "type", Type.Name(ts[i]), Type.Doc(ts[i]))
-            values(p, "const", Type.Consts(ts[i]))
-            values(p, "var", Type.Vars(ts[i]))
-            funcs(p, "func", Type.Funcs(ts[i]))
-            funcs(p, "method", Type.Methods(ts[i]))
+            values(p, "const", own(Type.Consts(ts[i])))
+            values(p, "var", own(Type.Vars(ts[i])))
+            funcs(p, "func", own(Type.Funcs(ts[i])))
+            funcs(p, "method", own(Type.Methods(ts[i])))
             again(i + 1)
         }
     }

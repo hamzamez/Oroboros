@@ -2,6 +2,8 @@ package ir
 
 import (
 	"fmt"
+
+	"github.com/hamzamez/oroboros/emit"
 )
 
 // AN OBJECT IS NAMED WITH ITS STATE (objectstate-2026-12-20).
@@ -32,8 +34,10 @@ func (x *prover) epoch(r *Region, i int) string {
 }
 
 // epochFor is the epoch of the object v at a point.
-func (x *prover) epochFor(v V, at step) string {
-	g := x.ownersOf(v)
+func (x *prover) epochFor(v V, at step) string { return x.epochOver(x.ownersOf(v), at) }
+
+// epochOver is the epoch at a point of what a component of the connection graph holds.
+func (x *prover) epochOver(g *owned, at step) string {
 	r, i := at.r, at.at
 	for r != nil {
 		for k := min(i, len(r.Stmts)) - 1; k >= 0; k-- {
@@ -71,6 +75,14 @@ type owned struct {
 	changing map[*Stmt]bool
 }
 
+// anyone is the component of what may be anyone's.
+func (x *prover) anyone() *owned {
+	if x.anyones == nil {
+		x.anyones = &owned{changing: map[*Stmt]bool{}}
+	}
+	return x.anyones
+}
+
 // ownersOf is the component v is of.
 func (x *prover) ownersOf(v V) *owned {
 	v = x.rep(v)
@@ -79,9 +91,8 @@ func (x *prover) ownersOf(v V) *owned {
 	}
 	if x.ownerOf == nil {
 		x.ownerOf = map[V]*owned{}
-		x.anyones = &owned{changing: map[*Stmt]bool{}}
 	}
-	g := x.anyones
+	g := x.anyone()
 	if !PlantOneEpoch {
 		if x.win == nil {
 			x.win = newWinCtx(x.tg, x.f)
@@ -183,6 +194,36 @@ func (x *prover) apart(v V) bool {
 	at, ok := x.points[x.now]
 	return ok && x.epochFor(v, at) != x.epochFor(v, step{x.home[v], x.pos[v]})
 }
+
+// stateMade is what the name of a pure call's answer is followed by, nothing where the call was given an object: the answer is a function of its arguments, and each is named as it was then. Given none, it is one made here, or the host's own, `flag.CommandLine()`,
+// which is another once anything may have changed it: the epoch it was made at.
+func (x *prover) stateMade(p emit.Prim, epoch string) string {
+	if x.timeless {
+		return ""
+	}
+	for _, a := range p.Args {
+		if x.tg.Object(a) {
+			return ""
+		}
+	}
+	return "@" + epoch
+}
+
+// epochHere is the epoch of what a pure call written in a claim would give: of what it makes, none has changed it; of the host's own, any call may have.
+func (x *prover) epochHere(p emit.Prim) string {
+	if p.Gives(0) {
+		return "0"
+	}
+	at, ok := x.points[x.now]
+	if !ok {
+		x.fresh++
+		return fmt.Sprintf("?%d", x.fresh)
+	}
+	return x.epochOver(x.anyone(), at)
+}
+
+// PlantAskedWithoutState names an object a claim asks of by its call alone, where the value the call gives has its state, as before (TestTwoObjectsMadeAlikeAreTwo).
+var PlantAskedWithoutState bool
 
 // PlantMadeAlikeIsOne names two objects made alike as one, whatever has changed either since, as before (TestTwoObjectsMadeAlikeAreTwo).
 var PlantMadeAlikeIsOne bool

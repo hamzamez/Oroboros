@@ -133,10 +133,10 @@ module go/debug/macho {
     pub `X86_64_RELOC_TLV` ∈ set { 9 } = host "int(macho.X86_64_RELOC_TLV)" import "debug/macho"
     pub `X86_64_RELOC_UNSIGNED` ∈ set { 0 } = host "int(macho.X86_64_RELOC_UNSIGNED)" import "debug/macho"
 
-    pub fn NewFatFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/macho`.FatFile, error)) { host expr "macho.NewFatFile(${r})" import "debug/macho" }
-    pub fn NewFile(r ∈ `go/io`.ReaderAt) (result.Result(`go/debug/macho`.File, error)) { host expr "macho.NewFile(${r})" import "debug/macho" }
-    pub fn Open(name ∈ bytestring) (result.Result(`go/debug/macho`.File, error)) { host expr "macho.Open(${name})" import "debug/macho" }
-    pub fn OpenFat(name ∈ bytestring) (result.Result(`go/debug/macho`.FatFile, error)) { host expr "macho.OpenFat(${name})" import "debug/macho" }
+    pub fn NewFatFile(r ∈ `go/io`.ReaderAt) (f ∈ result.Result(`go/debug/macho`.FatFile, error)) ensure f ↦ _ { host expr "macho.NewFatFile(${r})" import "debug/macho" }
+    pub fn NewFile(r ∈ `go/io`.ReaderAt) (f ∈ result.Result(`go/debug/macho`.File, error)) ensure f ↦ _ { host expr "macho.NewFile(${r})" import "debug/macho" }
+    pub fn Open(name ∈ bytestring) (r ∈ result.Result(`go/debug/macho`.File, error)) ensure r ↦ _ { host expr "macho.Open(${name})" import "debug/macho" }
+    pub fn OpenFat(name ∈ bytestring) (r ∈ result.Result(`go/debug/macho`.FatFile, error)) ensure r ↦ _ { host expr "macho.OpenFat(${name})" import "debug/macho" }
 
     module Cpu {
         pub fn GoString(self ∈ 0..2^32-1) (bytestring) pure { host expr "macho.Cpu(${self}).GoString()" import "debug/macho" }
@@ -391,7 +391,7 @@ module go/debug/macho {
         include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/macho`.Section) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/macho`.Section) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/macho" }
-        pub fn Open(self ∈ `go/debug/macho`.Section) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/macho" }
+        pub fn Open(self ∈ `go/debug/macho`.Section) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/macho" }
     }
     module Section32 {
         pub fn zero() (`go/debug/macho`.Section32) { host expr "new(macho.Section32)" import "debug/macho" }
@@ -451,7 +451,7 @@ module go/debug/macho {
         include `go/io/ReaderAt`
         pub fn ReaderAt(self ∈ `go/debug/macho`.Segment) (`go/io`.ReaderAt) pure { host expr "${self}.ReaderAt" }
         pub fn Data(self ∈ `go/debug/macho`.Segment) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.Data()" import "debug/macho" }
-        pub fn Open(self ∈ `go/debug/macho`.Segment) (`go/io`.ReadSeeker) { host expr "${self}.Open()" import "debug/macho" }
+        pub fn Open(self ∈ `go/debug/macho`.Segment) (r ∈ `go/io`.ReadSeeker) ensure r ↦ _ { host expr "${self}.Open()" import "debug/macho" }
         pub fn Raw(self ∈ `go/debug/macho`.Segment) (Array(0..255)) pure { host expr "${self}.Raw()" import "debug/macho" }
     }
     module Segment32 {

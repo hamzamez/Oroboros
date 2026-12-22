@@ -78,7 +78,7 @@ func init() {
 
 	handDeclared = append(handDeclared, handEntry{host: "go", dir: "targets/go", generated: "net/smtp.oro",
 		modules: []string{"go/net/smtp", "go/net/smtp/Client"}, partial: true,
-		exempt: map[string]string{"go/net/smtp.NewServerInfo": "a *ServerInfo of its fields, what Auth.Start takes: the survey's literal is the value"},
+		exempt: map[string]string{"go/net/smtp/Client.Text": aFieldRead, "go/net/smtp.NewServerInfo": "a *ServerInfo of its fields, what Auth.Start takes: the survey's literal is the value"},
 		ifaces: []string{"go/net/smtp/Auth"}})
 
 	n = map[string]string{
@@ -220,6 +220,10 @@ func axiomsProgram(tg *emit.Target) (map[string]string, int) {
 			}
 			if ok && also {
 				at := module{si, ui}
+				if pkg, _, _ := strings.Cut(strings.TrimLeft(u, "*[]"), "."); si != "" && ui != "" && si != ui && strings.HasPrefix(strings.TrimLeft(s, "*[]"), pkg+".") {
+					u = strings.Replace(u, pkg+".", "up.", 1) // two packages of one name, encoding/json and its v2
+					at.up = "up " + ui
+				}
 				files[at] = append(files[at], fmt.Sprintf("var _ %s = *new(%s)\n", u, s))
 				n++
 			}
@@ -230,7 +234,11 @@ func axiomsProgram(tg *emit.Target) (map[string]string, int) {
 		imports := ""
 		for _, p := range slices.Compact([]string{at.sub, at.up}) {
 			if p != "" {
-				imports += fmt.Sprintf("import %q\n", p)
+				name, path, ok := strings.Cut(p, " ")
+				if !ok {
+					name, path = "", p
+				}
+				imports += fmt.Sprintf("import %s %q\n", name, path)
 			}
 		}
 		sort.Strings(body)

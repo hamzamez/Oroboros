@@ -22,6 +22,7 @@ use go/time/Time
 use go/math/big/Int as bi
 use go/path/filepath
 use go/strings
+use go/bytes
 use go/crypto
 use go/crypto/rand
 use go/crypto/ecdsa
@@ -54,7 +55,8 @@ fn block(file) {
     }
 }
 fn save(file, kind, der ∈ Bytes) { gos.WriteFile(file, pem.EncodeToMemory(Block.ref(array { der[i] : i ∈ 0..len(der)-1 }, kind)), 384) }
-fn certificate(file) { try result.'ok(der) = block(file) { x509.ParseCertificate(der) } }
+// a certificate keeps the bytes it was read from, so it is given its own
+fn certificate(file) { try result.'ok(der) = block(file) { x509.ParseCertificate(bytes.Clone(der)) } }
 fn path(dir, file, ext) { filepath.Join(dir, strings.Join(array { file, ext }, "")) }
 
 // a template of a subject's, good from an hour ago for so many days
@@ -108,8 +110,9 @@ fn revoked(dir, root) {
     file = path(dir, "ca", ".crl")
     case gos.Stat(file) {
         result.'err(e) -> result.'ok((0, no_entry()))
-        result.'ok(i) -> try result.'ok(der) = block(file), result.'ok(l) = x509.ParseRevocationList(der), result.'ok(u) = crl.CheckSignatureFrom(l, root) {
-            result.'ok((case crl.Number(l) { 'some(n) -> n; 'none -> 0 }, crl.RevokedCertificateEntries(l)))
+        result.'ok(i) -> try result.'ok(der) = block(file), result.'ok(l) = x509.ParseRevocationList(bytes.Clone(der)), result.'ok(u) = crl.CheckSignatureFrom(l, root) {
+            es = crl.RevokedCertificateEntries(l)
+            result.'ok((case crl.Number(l) { 'some(n) -> n; 'none -> 0 }, alloc(array { es[i] : i ∈ 0..len(es) - 1 })))
         }
     }
 }

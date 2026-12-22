@@ -1,0 +1,76 @@
+// text/scanner, DECLARED BY HAND. Read off src/text/scanner/scanner.go in the Go 1.27 toolchain: the tokens of a text written as Go's are, a configuration's or a small language's.
+//
+// THE ALGEBRA. A Scanner is a cursor on a stream of characters, and SCAN the longest-match factorization of what is left: space is skipped, and the factor that follows is a token,
+// named by a number below 0 (Ident, Int, …) where Mode's word of bits asks for its kind, and otherwise the character itself. Its text is TokenText and its beginning Position, so the
+// texts and the spaces between them are the stream. NEXT is the coarser cursor, a character at a time, and leaves no token. A byte that is no UTF-8 is read as U+FFFD, a first U+FEFF
+// skipped, and EOF is every answer after the last.
+//
+// AN ERROR IS COUNTED, NOT ANSWERED: a literal that does not end, a digit no base has, a read that fails. ErrorCount goes up, a line is written to standard error, and the scan
+// goes on.
+//
+// A SCANNER IS READ BY NOTHING BEFORE Init, which gives it a stream, GoTokens and GoWhitespace, and leaves its Filename alone.
+//
+// WALLS: Error and IsIdentRune, functions the Scanner keeps and calls at every later Scan: a λ here is lent for one call. WHAT IS NOT DECLARED: Position's IsValid, a method of the
+// pointer, for Line(p) > 0; the Scanner's is its own.
+module go/text/scanner {
+    pub set Scanner = host "*scanner.Scanner"
+    pub set Position = host "scanner.Position"
+
+    // a token's kinds
+    pub EOF ∈ set { -1 } = host "scanner.EOF" import "text/scanner"
+    pub Ident ∈ set { -2 } = host "scanner.Ident" import "text/scanner"
+    pub `Int` ∈ set { -3 } = host "scanner.Int" import "text/scanner"
+    pub Float ∈ set { -4 } = host "scanner.Float" import "text/scanner"
+    pub Char ∈ set { -5 } = host "scanner.Char" import "text/scanner"
+    pub `String` ∈ set { -6 } = host "scanner.String" import "text/scanner"
+    pub RawString ∈ set { -7 } = host "scanner.RawString" import "text/scanner"
+    pub Comment ∈ set { -8 } = host "scanner.Comment" import "text/scanner"
+    // the kinds a Mode asks for, a word of bits: `ScanIdents | ScanInts`
+    pub ScanIdents ∈ set { 4 } = host "scanner.ScanIdents" import "text/scanner"
+    pub ScanInts ∈ set { 8 } = host "scanner.ScanInts" import "text/scanner"
+    pub ScanFloats ∈ set { 16 } = host "scanner.ScanFloats" import "text/scanner"
+    pub ScanChars ∈ set { 32 } = host "scanner.ScanChars" import "text/scanner"
+    pub ScanStrings ∈ set { 64 } = host "scanner.ScanStrings" import "text/scanner"
+    pub ScanRawStrings ∈ set { 128 } = host "scanner.ScanRawStrings" import "text/scanner"
+    pub ScanComments ∈ set { 256 } = host "scanner.ScanComments" import "text/scanner"
+    pub SkipComments ∈ set { 512 } = host "scanner.SkipComments" import "text/scanner"
+    pub GoTokens ∈ set { 1012 } = host "scanner.GoTokens" import "text/scanner"
+    // the characters skipped, ch by the bit 2^ch: tab, line feed, carriage return and space
+    pub GoWhitespace ∈ set { 4294977024 } = host "scanner.GoWhitespace" import "text/scanner"
+
+    // a token's name, or the character quoted
+    pub fn TokenString(tok ∈ int32) (bytestring) pure { host expr "scanner.TokenString(int32(${tok}))" import "text/scanner" }
+
+    module Scanner {
+        pub fn new() (`go/text/scanner`.Scanner) { host expr "new(scanner.Scanner)" import "text/scanner" }
+        pub fn Init(self ∈ `go/text/scanner`.Scanner, src ∈ `go/io`.Reader) (`go/text/scanner`.Scanner) { host expr "${self}.Init(${src})" }
+        pub fn Scan(self ∈ `go/text/scanner`.Scanner) (-8..1114111) { host expr "${self}.Scan()" }
+        pub fn Next(self ∈ `go/text/scanner`.Scanner) (-1..1114111) { host expr "${self}.Next()" }
+        pub fn Peek(self ∈ `go/text/scanner`.Scanner) (-1..1114111) { host expr "${self}.Peek()" }
+        // the last token's text, and where it began; IsValid says whether there is one, none after Init and Next
+        pub fn TokenText(self ∈ `go/text/scanner`.Scanner) (bytestring) pure { host expr "${self}.TokenText()" }
+        pub fn Position(self ∈ `go/text/scanner`.Scanner) (`go/text/scanner`.Position) pure { host expr "${self}.Position" }
+        pub fn IsValid(self ∈ `go/text/scanner`.Scanner) (Bool) pure { host expr "${self}.IsValid()" }
+        pub fn String(self ∈ `go/text/scanner`.Scanner) (bytestring) pure { host expr "${self}.String()" }
+        // where the next character is, just past the last read
+        pub fn Pos(self ∈ `go/text/scanner`.Scanner) (`go/text/scanner`.Position) pure { host expr "${self}.Pos()" }
+        pub fn ErrorCount(self ∈ `go/text/scanner`.Scanner) (0..2^63-1) pure { host expr "${self}.ErrorCount" }
+        // the fields a program sets, after Init: what is asked for, what is skipped, and the name positions are written with
+        pub fn Mode(self ∈ `go/text/scanner`.Scanner) (0..2^64-1) pure { host expr "uint64(${self}.Mode)" }
+        pub fn Whitespace(self ∈ `go/text/scanner`.Scanner) (0..2^64-1) pure { host expr "${self}.Whitespace" }
+        pub fn SetMode(self ∈ `go/text/scanner`.Scanner, m ∈ 0..1023) (`go/text/scanner`.Scanner) { host stmt "${self}.Mode = uint(${m})" }
+        pub fn SetWhitespace(self ∈ `go/text/scanner`.Scanner, w ∈ 0..2^33-1) (`go/text/scanner`.Scanner) { host stmt "${self}.Whitespace = uint64(${w})" }
+        pub fn SetFilename(self ∈ `go/text/scanner`.Scanner, name ∈ bytestring) (`go/text/scanner`.Scanner) { host stmt "${self}.Filename = ${name}" }
+    }
+    // `file:line:column`, the column a count of characters from 1, the offset one of bytes from 0
+    module Position {
+        pub fn Of(filename ∈ bytestring, offset ∈ 0..2^63-1, line ∈ 0..2^63-1, column ∈ 0..2^63-1) (`go/text/scanner`.Position) pure {
+            host expr "scanner.Position{Filename: ${filename}, Offset: ${offset}, Line: ${line}, Column: ${column}}" import "text/scanner"
+        }
+        pub fn Filename(self ∈ `go/text/scanner`.Position) (bytestring) pure { host expr "${self}.Filename" }
+        pub fn Offset(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Offset" }
+        pub fn Line(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Line" }
+        pub fn Column(self ∈ `go/text/scanner`.Position) (0..2^63-1) pure { host expr "${self}.Column" }
+        pub fn String(self ∈ `go/text/scanner`.Position) (bytestring) pure { host expr "${self}.String()" }
+    }
+}

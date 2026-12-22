@@ -27,6 +27,8 @@ var textFiles = []textFile{
 	{"mime.oro", []string{"go/mime", "go/mime/WordEncoder", "go/mime/WordDecoder"}, []string{"go/mime/Params"}},
 	{"mime/multipart.oro", append([]string{"go/mime/multipart"}, prefixed("go/mime/multipart/", "", "Writer", "Reader", "Part", "Form", "FileHeader", "File")...), nil},
 	{"net/mail.oro", append([]string{"go/net/mail"}, prefixed("go/net/mail/", "", "Address", "AddressParser", "Message", "Header")...), nil},
+	{"regexp/syntax.oro", append([]string{"go/regexp/syntax"}, prefixed("go/regexp/syntax/", "", "Regexp", "Prog", "Inst", "Op", "InstOp", "ErrorCode", "Error")...), nil},
+	{"text/scanner.oro", append([]string{"go/text/scanner"}, prefixed("go/text/scanner/", "", "Scanner", "Position")...), nil},
 	{"html/template.oro", []string{"go/html/template", "go/html/template/Template", "go/html/template/Error"}, nil},
 }
 
@@ -85,7 +87,17 @@ func init() {
 		html["go/html/template."+f] = conv
 	}
 	html["go/html/template/Template.Execute"], html["go/html/template/Template.ExecuteTemplate"] = conv, conv
-	rows := map[string]map[string]string{"text/template/parse.oro": parse, "html/template.oro": html}
+	syntax := exemptOf("go/regexp/syntax/", field, "Regexp.Op Regexp.Flags Regexp.Sub Regexp.Rune Regexp.Min Regexp.Max Regexp.Cap Regexp.Name Prog.Len Prog.At Prog.Start Prog.NumCap Inst.Op Inst.Out "+
+		"Inst.Arg Inst.Rune Error.Code Error.Expr", nil)
+	exemptOf("go/regexp/syntax.", "a constant of a named string type, which the survey does not declare; Go compiles it at the header's type (TestTheTextPackagesTemplatesAreGo)",
+		"ErrInternalError ErrInvalidCharClass ErrInvalidCharRange ErrInvalidEscape ErrInvalidNamedCapture ErrInvalidPerlOp ErrInvalidRepeatOp ErrInvalidRepeatSize ErrInvalidUTF8 "+
+			"ErrMissingBracket ErrMissingParen ErrMissingRepeatArgument ErrTrailingBackslash ErrUnexpectedParen ErrNestingDepth ErrLarge", syntax)
+	scanner := exemptOf("go/text/scanner/", field, "Scanner.Position Scanner.ErrorCount Scanner.Mode Scanner.Whitespace Scanner.SetMode Scanner.SetWhitespace Scanner.SetFilename "+
+		"Position.Filename Position.Offset Position.Line Position.Column", nil)
+	scanner["go/text/scanner/Position.Of"] = "the struct literal as a value, where the survey's is a pointer to one"
+	scanner["go/text/scanner/Scanner.new"] = "the zero Scanner, new(scanner.Scanner): the survey writes a literal with its function fields"
+	rows := map[string]map[string]string{"regexp/syntax.oro": syntax, "text/scanner.oro": scanner,
+		"text/template/parse.oro": parse, "html/template.oro": html}
 	for _, f := range textFiles {
 		exempt, own := rows[f.file]
 		if !own {

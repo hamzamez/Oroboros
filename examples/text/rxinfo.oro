@@ -1,0 +1,86 @@
+// rxinfo PATTERN...: WHAT A REGULAR EXPRESSION ASKS OF A TEXT, before any text is read: a line for each pattern.
+//
+//   (foo|quux)-?\d{2,}     least 5     instructions 17   groups 1
+//
+// least is the fewest characters of a match, what a searcher skips a shorter line by; `never` says that no text matches, and a prefix is what every match begins with, `=` where it is the whole.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's regexp/syntax (targets/go/regexp/syntax.oro). THE LEAST LENGTH IS A SHORTEST PATH. A compiled pattern is a graph of instructions, one that reads a
+// character an edge of weight 1 and any other of weight 0, and a match a path from its start to InstMatch; so the least length is the distance in the semiring (ℕ ∪ {∞}, min, +), and
+// Bellman's relaxation finds it: each round lowers a distance through every edge, and one that lowers none has reached the fixed point, after n rounds at the most. A condition, ^ or \b, is
+// an edge of weight 0 whatever it asks, so where conditions contradict one another the answer is a bound from below.
+//
+// Status 0; 1 where a text is no pattern, or one of more than 65,536 instructions, said on standard error; 2 for no pattern.
+use go
+use go/os as gos
+use go/fmt
+use go/regexp/syntax
+use go/regexp/syntax/Inst
+use go/regexp/syntax/Prog
+use go/regexp/syntax/Regexp
+use result
+
+most = 2^16  // instructions
+far = 2^32   // past every distance: ∞
+
+// an instruction no path goes on from: a match, a failure, and a class of no character
+fn stops(x) { op = Inst.Op(x); op == syntax.InstMatch || op == syntax.InstFail || op == syntax.InstRune && len(Inst.Rune(x)) == 0 }
+fn reads(op) { op == syntax.InstRune || op == syntax.InstRune1 || op == syntax.InstRuneAny || op == syntax.InstRuneAnyNotNL }
+
+// the distance of the instruction at lowered to d where it is more, and whether it was
+fn lower(dist ∈ Array(0..far) linear, at ∈ 0..2^32-1, d ∈ 0..far) (Bool) { if at < len(dist) && d < dist[at] { dist[at] := d; true } else { false } }
+
+// the least distance from p's start to an InstMatch, or far where there is none
+fn least(p, n ∈ 1..most) (0..far) {
+    var dist := array { far : _ ∈ 0..n - 1 }
+    dist[Prog.Start(p)] := 0
+    loop rounds = 0, lowered = true {
+        !lowered || rounds >= n -> loop i = 0, best = far invariant 0 <= best && best <= far {
+            i >= n -> best
+            else -> again(i + 1, if Inst.Op(Prog.At(p, i)) == syntax.InstMatch && dist[i] < best { dist[i] } else { best })
+        }
+        else -> {
+            some = loop i = 0, any = false {
+                i >= n -> any
+                else -> {
+                    x = Prog.At(p, i)
+                    op = Inst.Op(x)
+                    if dist[i] >= far || stops(x) { again(i + 1, any) } else {
+                        d = if reads(op) { dist[i] + 1 } else { dist[i] }
+                        first = lower(dist, Inst.Out(x), d)
+                        second = if op == syntax.InstAlt || op == syntax.InstAltMatch { lower(dist, Inst.Arg(x), d) } else { false }
+                        again(i + 1, any || first || second)
+                    }
+                }
+            }
+            again(rounds + 1, some)
+        }
+    }
+}
+
+// a pattern's line, and whether it is a pattern of a size this measures
+fn info(pattern) (0..1) {
+    case syntax.Parse(pattern, syntax.Perl) {
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "rxinfo:", e)); 1 }
+        result.'ok(re) -> case syntax.Compile(Regexp.Simplify(re)) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "rxinfo:", e)); 1 }
+            result.'ok(p) -> {
+                n = Prog.Len(p)
+                if n < 1 || n > most { ignore(fmt.Fprintf(gos.Stderr(), "rxinfo: %s: %d instructions are more than this measures\n", pattern, n)); 1 } else {
+                    d = least(p, n)
+                    (prefix, whole) = Prog.Prefix(p)
+                    ignore(fmt.Printf("%s\tleast %s\tinstructions %d\tgroups %d", pattern, if d >= far { "never" } else { fmt.Sprint(d) }, n, Regexp.MaxCap(re)))
+                    if go.`==`(prefix, "") { () } else { ignore(fmt.Printf("\tprefix %s%q", if whole { "=" } else { "" }, prefix)) }
+                    ignore(fmt.Println())
+                    0
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(if len(av) < 2 { ignore(fmt.Fprintln(gos.Stderr(), "usage: rxinfo PATTERN...")); 2 } else {
+        loop i = 1, bad = 0 { i >= len(av) -> bad; else -> { wrong = info(av[i]); again(i + 1, if wrong == 1 { 1 } else { bad }) } }
+    })
+}

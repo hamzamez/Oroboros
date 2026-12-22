@@ -1,0 +1,144 @@
+// undoc FILE…: the exported functions, methods and types of Go files that have no comment, each `file:line: what name`, one to a
+// line; the status is 1 where there is one, or where a file does not parse.
+//
+// THE ALGEBRA. A file's declarations are a word over FuncDecl ⊎ GenDecl ⊎ BadDecl, and the program is a filter of it: of a function,
+// its name is exported and its Doc is none; of a type, its name is exported and neither it nor its group `type ( … )` has a comment. A
+// method counts where its receiver's type is exported too, since no reader sees the others.
+//
+// A NODE IS THE HOST'S, and which it is, is asked by `go.as`: the language's variants are not recursive (go/ast, targets/go/go/ast.oro).
+use go
+use go/os as gos
+use go/go/token
+use go/go/token/FileSet
+use go/go/token/Position
+use go/go/parser
+use go/go/scanner
+use go/go/ast
+use go/go/ast/File
+use go/go/ast/FuncDecl
+use go/go/ast/GenDecl
+use go/go/ast/TypeSpec
+use go/go/ast/FieldList
+use go/go/ast/Field
+use go/go/ast/Ident
+use go/go/ast/StarExpr
+use go/go/ast/ParenExpr
+use go/go/ast/IndexExpr
+use go/go/ast/IndexListExpr
+use go/fmt
+
+fn missing(doc) { case doc { 'some(c) -> { ignore(c); false }; 'none -> true } }
+
+// The type under a type's stars, parentheses and arguments, `*T[P]`'s T, one step at a time: 'none where e is no such step.
+fn under(e ∈ ast.Expr) {
+    case go.as(ast.Expr, ast.StarExpr)(e) {
+        'some(x) -> 'some(StarExpr.X(x))
+        'none -> case go.as(ast.Expr, ast.IndexExpr)(e) {
+            'some(x) -> 'some(IndexExpr.X(x))
+            'none -> case go.as(ast.Expr, ast.IndexListExpr)(e) {
+                'some(x) -> 'some(IndexListExpr.X(x))
+                'none -> case go.as(ast.Expr, ast.ParenExpr)(e) {
+                    'some(x) -> 'some(ParenExpr.X(x))
+                    'none -> 'none
+                }
+            }
+        }
+    }
+}
+
+// Whether the type e names is exported. A type is written in fewer than 1000 steps, or is taken as not.
+fn exported_type(e) {
+    loop e = e, k = 0 {
+        k >= 1000 -> false
+        else -> case under(e) {
+            'some(x) -> again(x, k + 1)
+            'none -> case go.as(ast.Expr, ast.Ident)(e) {
+                'some(id) -> Ident.IsExported(id)
+                'none -> false
+            }
+        }
+    }
+}
+
+// A function's receiver, seen by a reader: none, or one of an exported type.
+fn seen(d) {
+    case FuncDecl.Recv(d) {
+        'none -> true
+        'some(r) -> {
+            fs = FieldList.List(r)
+            if len(fs) == 0 { false } else {
+                case Field.Type(fs[0]) {
+                    'some(t) -> exported_type(t)
+                    'none -> false
+                }
+            }
+        }
+    }
+}
+
+fn say(fset, id, what) {
+    p = FileSet.Position(fset, Ident.Pos(id))
+    ignore(fmt.Printf("%s:%d: %s %s\n", Position.Filename(p), Position.Line(p), what, Ident.Name(id)))
+}
+
+// The declarations of a file without a comment, said and counted.
+fn file(fset, t) {
+    ds = File.Decls(t)
+    loop i = 0, n = 0 {
+        i >= len(ds) || n >= 2^40 -> n
+        else -> case go.as(ast.Decl, ast.FuncDecl)(ds[i]) {
+            'some(d) -> {
+                id = FuncDecl.Name(d)
+                if Ident.IsExported(id) && missing(FuncDecl.Doc(d)) && seen(d) {
+                    say(fset, id, "function")
+                    again(i + 1, n + 1)
+                } else { again(i + 1, n) }
+            }
+            'none -> case go.as(ast.Decl, ast.GenDecl)(ds[i]) {
+                'none -> again(i + 1, n)
+                'some(g) -> {
+                    ss = GenDecl.Specs(g)
+                    bare = missing(GenDecl.Doc(g))
+                    k = loop j = 0, k = 0 {
+                        j >= len(ss) || k >= 2^40 -> k
+                        else -> case go.as(ast.Spec, ast.TypeSpec)(ss[j]) {
+                            'none -> again(j + 1, k)
+                            'some(s) -> {
+                                id = TypeSpec.Name(s)
+                                if bare && Ident.IsExported(id) && missing(TypeSpec.Doc(s)) {
+                                    say(fset, id, "type")
+                                    again(j + 1, k + 1)
+                                } else { again(j + 1, k) }
+                            }
+                        }
+                    }
+                    again(i + 1, n + k)
+                }
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) < 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: undoc FILE..."))
+        gos.Exit(2)
+    } else {
+        bad = loop i = 1, bad = 0 {
+            i >= len(av) -> bad
+            else -> {
+                fset = token.NewFileSet()
+                (t, e) = parser.ParsePath(fset, av[i], parser.ParseComments + parser.SkipObjectResolution)
+                case e {
+                    'some(err) -> { ignore(scanner.PrintError(gos.Stderr(), err)); again(i + 1, 1) }
+                    'none -> case t {
+                        'none -> again(i + 1, bad)
+                        'some(f) -> if file(fset, f) > 0 { again(i + 1, 1) } else { again(i + 1, bad) }
+                    }
+                }
+            }
+        }
+        gos.Exit(bad)
+    }
+}

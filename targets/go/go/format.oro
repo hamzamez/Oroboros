@@ -1,0 +1,14 @@
+// go/format, DECLARED BY HAND, the whole package. Read off src/go/format (format.go, internal.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. SOURCE is a retraction of the texts that are Go onto the texts in gofmt's form: format(format(s)) = format(s), and s and
+// format(s) have one tree, their import blocks sorted. The predicate "s is formatted" is format(s) = s. It is a partial map, a sum with
+// the syntax's error, on whole files and on lists of declarations or statements. NODE prints a tree so, with the comments a File holds.
+module go/go/format {
+    use result
+    pub fn Source(src ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "format.Source(${src})" import "go/format" }
+    // "The node type must be *ast.File, *printer.CommentedNode, []ast.Decl, []ast.Stmt, or assignment-compatible to ast.Expr, ast.Decl,
+    // ast.Spec, or ast.Stmt", and another is an error. A file whose imports are to be sorted is printed and parsed again into fset.
+    pub fn Node(dst ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, node ∈ go.Value) (result.Result((), error)) {
+        host expr "format.Node(${dst}, ${fset}, ${node})" import "go/format"
+    }
+}

@@ -1,0 +1,42 @@
+// go/printer, DECLARED BY HAND, the whole package. Read off src/go/printer/printer.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. FPRINT is a section of the parser up to positions: parse(print(t)) = t on a tree that a parse gave. A CONFIG is a member of
+// the family, (mode, tab width, indent); the package's Fprint is the one of tab width 8 and mode 0, and gofmt's is TabIndent + UseSpaces
+// at 8. The mode is a set of flags, an integer that is their sum. A COMMENTEDNODE is a node with the comments to print in it, which a node
+// that is no File does not hold.
+module go/go/printer {
+    use result
+    pub set Config = host "*printer.Config"
+    pub set CommentedNode = host "*printer.CommentedNode"
+
+    pub RawFormat ∈ set { 1 } = host "int(printer.RawFormat)" import "go/printer"
+    pub TabIndent ∈ set { 2 } = host "int(printer.TabIndent)" import "go/printer"
+    pub UseSpaces ∈ set { 4 } = host "int(printer.UseSpaces)" import "go/printer"
+    pub SourcePos ∈ set { 8 } = host "int(printer.SourcePos)" import "go/printer"
+
+    // node as format.Node's
+    pub fn Fprint(output ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, node ∈ go.Value) (result.Result((), error)) {
+        host expr "printer.Fprint(${output}, ${fset}, ${node})" import "go/printer"
+    }
+    // the struct's literal; text/tabwriter, which prints, panics of a negative width
+    pub fn ConfigOf(mode ∈ 0..15, tabwidth ∈ 0..2^31-1, indent ∈ 0..2^31-1) (Config) {
+        host expr "&printer.Config{Mode: printer.Mode(${mode}), Tabwidth: ${tabwidth}, Indent: ${indent}}" import "go/printer"
+    }
+    // the struct's literal
+    pub fn CommentedNodeOf(node ∈ go.Value, comments ∈ Array(`go/go/ast`.CommentGroup)) (CommentedNode) {
+        host expr "&printer.CommentedNode{Node: ${node}, Comments: ${comments}}" import "go/printer"
+    }
+    module Config {
+        use result
+        pub fn Fprint(self ∈ Config, output ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, node ∈ go.Value) (result.Result((), error)) {
+            host expr "${self}.Fprint(${output}, ${fset}, ${node})"
+        }
+        pub fn Mode(self ∈ Config) (0..15) pure { host expr "${self}.Mode" }
+        pub fn Tabwidth(self ∈ Config) (Word) pure { host expr "${self}.Tabwidth" }
+        pub fn Indent(self ∈ Config) (Word) pure { host expr "${self}.Indent" }
+    }
+    module CommentedNode {
+        pub fn Node(self ∈ CommentedNode) (go.Value) pure { host expr "${self}.Node" }
+        pub fn Comments(self ∈ CommentedNode) (Array(`go/go/ast`.CommentGroup)) pure { host expr "${self}.Comments" }
+    }
+}

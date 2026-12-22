@@ -1,0 +1,758 @@
+// go/ast, DECLARED BY HAND. Read off src/go/ast (ast.go, walk.go, filter.go, import.go, directive.go, commentmap.go, scope.go, print.go)
+// in the Go 1.27 toolchain. The fields' projections were drafted by a script from the structs and their comments, then read.
+//
+// THE ALGEBRA. A syntax tree is a term of a many-sorted signature. The sorts are Expr, Stmt, Decl and Spec, each a disjoint sum of
+// node types, and Node is the sum of them with the comments, the fields and the files. The language's variants are finite and not
+// recursive (ADR 0042), so a node is held as the host's object, and one form serves every node type:
+//   - A SUMMAND's INCLUSION is an axiom, `Ident ⊆ Expr ⊆ Node`, and costs nothing: the value goes where the sum is asked.
+//   - ITS RETRACTION is Go's type assertion, `go.as(ast.Expr, ast.Ident)(e)`, 'some of the summand e is in or 'none (builtin.oro).
+//     A type switch is a chain of them, and no declaration here restates one.
+//   - A CONSTRUCTOR'S PROJECTIONS are the struct's fields, `BinaryExpr.X(e)`. A field whose comment says "or nil" is an Option, the
+//     host's nil its 'none, and so is every sort of a field that may be missing.
+// POS AND END give a node its interval of positions, [Pos, End), and a child's lies inside its parent's.
+//
+// A FOLD IS A WALK. INSPECT visits a tree in depth-first order: f(n) on the way down, f(nil) on the way up where f(n) was true, so the
+// calls are the tree's Dyck word, and f false prunes what is below. PREORDER is the visits down alone, stopped by false, and
+// PREORDERSTACK gives each node its path from the root. The order is the host's sentence, so a λ given to them may write a cell. The
+// language has no recursion (ADR 0014), and these are what a program folds a tree with.
+//
+// A READ IS PURE OF THE TREE AS IT IS (ADR 0256). FileExports, FilterDecl, FilterFile, FilterPackage, PackageExports, SortImports and
+// SetName write the tree they are given, so they are not pure, and what is read after one is read again. FILTERFILE(f, p) keeps the
+// names p holds of, and FILEEXPORTS is it at IsExported but for the names inside a type, which it filters too: both are idempotent. The
+// filter is asked of a name any number of times and in no stated order, so it is a function and writes nothing.
+//
+// A COMMENTMAP is a finite relation of nodes and comment groups: every group of the list it is made of is one node's.
+//
+// PARSED WITHOUT COMMENTS (parser.ParseComments not asked) every Doc and Comment is 'none, and IsGenerated is false.
+//
+// WHAT IS NOT DECLARED, and what stops it:
+//   - Visitor and Walk: a method the host calls on a value of the program's. Inspect is Walk at the visitor that is a function.
+//   - FieldFilter and NotNilFilter: a function of a reflect.Value. Print is Fprint at NotNilFilter, and Fprint is declared at the two
+//     filters there are, none and NotNilFilter.
+//   - Importer and NewPackage, both deprecated: NewPackage panics of a file whose Scope is nil, which is every file parsed with
+//     SkipObjectResolution, and no `where` states a thing of each value of a host's map.
+//   - A node's literal, `&ast.Ident{…}`, and a field's write but Ident's name: a program that builds a tree asks for them first.
+module go/go/ast {
+    // the sorts, Go's interfaces
+    pub set Node = host "ast.Node"
+    pub set Expr = host "ast.Expr"
+    pub set Stmt = host "ast.Stmt"
+    pub set Spec = host "ast.Spec"
+    pub set Decl = host "ast.Decl"
+    // comments, fields and files
+    pub set Comment = host "*ast.Comment"
+    pub set CommentGroup = host "*ast.CommentGroup"
+    pub set Field = host "*ast.Field"
+    pub set FieldList = host "*ast.FieldList"
+    pub set File = host "*ast.File"
+    pub set Package = host "*ast.Package"
+    // expressions and types
+    pub set BadExpr = host "*ast.BadExpr"
+    pub set Ident = host "*ast.Ident"
+    pub set Ellipsis = host "*ast.Ellipsis"
+    pub set BasicLit = host "*ast.BasicLit"
+    pub set FuncLit = host "*ast.FuncLit"
+    pub set CompositeLit = host "*ast.CompositeLit"
+    pub set ParenExpr = host "*ast.ParenExpr"
+    pub set SelectorExpr = host "*ast.SelectorExpr"
+    pub set IndexExpr = host "*ast.IndexExpr"
+    pub set IndexListExpr = host "*ast.IndexListExpr"
+    pub set SliceExpr = host "*ast.SliceExpr"
+    pub set TypeAssertExpr = host "*ast.TypeAssertExpr"
+    pub set CallExpr = host "*ast.CallExpr"
+    pub set StarExpr = host "*ast.StarExpr"
+    pub set UnaryExpr = host "*ast.UnaryExpr"
+    pub set BinaryExpr = host "*ast.BinaryExpr"
+    pub set KeyValueExpr = host "*ast.KeyValueExpr"
+    pub set ArrayType = host "*ast.ArrayType"
+    pub set StructType = host "*ast.StructType"
+    pub set FuncType = host "*ast.FuncType"
+    pub set InterfaceType = host "*ast.InterfaceType"
+    pub set MapType = host "*ast.MapType"
+    pub set ChanType = host "*ast.ChanType"
+    // statements
+    pub set BadStmt = host "*ast.BadStmt"
+    pub set DeclStmt = host "*ast.DeclStmt"
+    pub set EmptyStmt = host "*ast.EmptyStmt"
+    pub set LabeledStmt = host "*ast.LabeledStmt"
+    pub set ExprStmt = host "*ast.ExprStmt"
+    pub set SendStmt = host "*ast.SendStmt"
+    pub set IncDecStmt = host "*ast.IncDecStmt"
+    pub set AssignStmt = host "*ast.AssignStmt"
+    pub set GoStmt = host "*ast.GoStmt"
+    pub set DeferStmt = host "*ast.DeferStmt"
+    pub set ReturnStmt = host "*ast.ReturnStmt"
+    pub set BranchStmt = host "*ast.BranchStmt"
+    pub set BlockStmt = host "*ast.BlockStmt"
+    pub set IfStmt = host "*ast.IfStmt"
+    pub set CaseClause = host "*ast.CaseClause"
+    pub set SwitchStmt = host "*ast.SwitchStmt"
+    pub set TypeSwitchStmt = host "*ast.TypeSwitchStmt"
+    pub set CommClause = host "*ast.CommClause"
+    pub set SelectStmt = host "*ast.SelectStmt"
+    pub set ForStmt = host "*ast.ForStmt"
+    pub set RangeStmt = host "*ast.RangeStmt"
+    // specifications
+    pub set ImportSpec = host "*ast.ImportSpec"
+    pub set ValueSpec = host "*ast.ValueSpec"
+    pub set TypeSpec = host "*ast.TypeSpec"
+    // declarations
+    pub set BadDecl = host "*ast.BadDecl"
+    pub set GenDecl = host "*ast.GenDecl"
+    pub set FuncDecl = host "*ast.FuncDecl"
+    // the resolver's, deprecated by go/types
+    pub set Object = host "*ast.Object"
+    pub set Scope = host "*ast.Scope"
+    // what is no node
+    pub set CommentMap = host "ast.CommentMap"
+    pub set Directive = host "ast.Directive"
+    pub set DirectiveArg = host "ast.DirectiveArg"
+    // Go's maps whose keys are strings, the host's objects: a map of the language's has integer keys (maps.md)
+    pub set Files = host "map[string]*ast.File"
+    pub set Objects = host "map[string]*ast.Object"
+
+    repr BasicLit niche host expr "%s == nil"
+    repr BlockStmt niche host expr "%s == nil"
+    repr CommentGroup niche host expr "%s == nil"
+    repr Expr niche host expr "%s == nil"
+    repr FieldList niche host expr "%s == nil"
+    repr File niche host expr "%s == nil"
+    repr Ident niche host expr "%s == nil"
+    repr Node niche host expr "%s == nil"
+    repr Object niche host expr "%s == nil"
+    repr Package niche host expr "%s == nil"
+    repr Scope niche host expr "%s == nil"
+    repr Stmt niche host expr "%s == nil"
+
+    axiom Expr ⊆ Node
+    axiom Stmt ⊆ Node
+    axiom Spec ⊆ Node
+    axiom Decl ⊆ Node
+    axiom Comment ⊆ Node
+    axiom CommentGroup ⊆ Node
+    axiom Field ⊆ Node
+    axiom FieldList ⊆ Node
+    axiom BadExpr ⊆ Expr
+    axiom Ident ⊆ Expr
+    axiom Ellipsis ⊆ Expr
+    axiom BasicLit ⊆ Expr
+    axiom FuncLit ⊆ Expr
+    axiom CompositeLit ⊆ Expr
+    axiom ParenExpr ⊆ Expr
+    axiom SelectorExpr ⊆ Expr
+    axiom IndexExpr ⊆ Expr
+    axiom IndexListExpr ⊆ Expr
+    axiom SliceExpr ⊆ Expr
+    axiom TypeAssertExpr ⊆ Expr
+    axiom CallExpr ⊆ Expr
+    axiom StarExpr ⊆ Expr
+    axiom UnaryExpr ⊆ Expr
+    axiom BinaryExpr ⊆ Expr
+    axiom KeyValueExpr ⊆ Expr
+    axiom ArrayType ⊆ Expr
+    axiom StructType ⊆ Expr
+    axiom FuncType ⊆ Expr
+    axiom InterfaceType ⊆ Expr
+    axiom MapType ⊆ Expr
+    axiom ChanType ⊆ Expr
+    axiom BadStmt ⊆ Stmt
+    axiom DeclStmt ⊆ Stmt
+    axiom EmptyStmt ⊆ Stmt
+    axiom LabeledStmt ⊆ Stmt
+    axiom ExprStmt ⊆ Stmt
+    axiom SendStmt ⊆ Stmt
+    axiom IncDecStmt ⊆ Stmt
+    axiom AssignStmt ⊆ Stmt
+    axiom GoStmt ⊆ Stmt
+    axiom DeferStmt ⊆ Stmt
+    axiom ReturnStmt ⊆ Stmt
+    axiom BranchStmt ⊆ Stmt
+    axiom BlockStmt ⊆ Stmt
+    axiom IfStmt ⊆ Stmt
+    axiom CaseClause ⊆ Stmt
+    axiom SwitchStmt ⊆ Stmt
+    axiom TypeSwitchStmt ⊆ Stmt
+    axiom CommClause ⊆ Stmt
+    axiom SelectStmt ⊆ Stmt
+    axiom ForStmt ⊆ Stmt
+    axiom RangeStmt ⊆ Stmt
+    axiom ImportSpec ⊆ Spec
+    axiom ValueSpec ⊆ Spec
+    axiom TypeSpec ⊆ Spec
+    axiom BadDecl ⊆ Decl
+    axiom GenDecl ⊆ Decl
+    axiom FuncDecl ⊆ Decl
+    axiom File ⊆ Node
+    axiom Package ⊆ Node
+
+    // a channel type's directions, a set of the two as bits
+    pub SEND ∈ set { 1 } = host "int(ast.SEND)" import "go/ast"
+    pub RECV ∈ set { 2 } = host "int(ast.RECV)" import "go/ast"
+    // an Object's kinds
+    pub Bad ∈ set { 0 } = host "int(ast.Bad)" import "go/ast"
+    pub Pkg ∈ set { 1 } = host "int(ast.Pkg)" import "go/ast"
+    pub Con ∈ set { 2 } = host "int(ast.Con)" import "go/ast"
+    pub Typ ∈ set { 3 } = host "int(ast.Typ)" import "go/ast"
+    pub Var ∈ set { 4 } = host "int(ast.Var)" import "go/ast"
+    pub Fun ∈ set { 5 } = host "int(ast.Fun)" import "go/ast"
+    pub Lbl ∈ set { 6 } = host "int(ast.Lbl)" import "go/ast"
+    // MergePackageFiles' modes, bits
+    pub FilterFuncDuplicates ∈ set { 1 } = host "int(ast.FilterFuncDuplicates)" import "go/ast"
+    pub FilterUnassociatedComments ∈ set { 2 } = host "int(ast.FilterUnassociatedComments)" import "go/ast"
+    pub FilterImportDuplicates ∈ set { 4 } = host "int(ast.FilterImportDuplicates)" import "go/ast"
+
+    // ------------------------------------------------------------ the walks
+    // "Inspect traverses an AST in depth-first order: It starts by calling f(node) … followed by a call of f(nil)"
+    pub fn Inspect(node ∈ Node, f ∈ fn(n ∈ Option(Node)) (Bool) ordered) (Node) { host stmt "ast.Inspect(${node}, ${f})" import "go/ast" }
+    pub fn Preorder(root ∈ Node, yield ∈ fn(n ∈ Node) (Bool) ordered) (Any) { host stmt "ast.Preorder(${root})(${yield})" import "go/ast" }
+    // stack is what is above root already, and is given with the path below it: the host may write past its end, so it is not claimed spared
+    pub fn PreorderStack(root ∈ Node, stack ∈ Array(Node), f ∈ fn(n ∈ Node, stack ∈ Array(Node)) (Bool) ordered) (Node) {
+        host stmt "ast.PreorderStack(${root}, ${stack}, ${f})" import "go/ast"
+    }
+
+    // ------------------------------------------------------------ what writes the tree it is given
+    pub fn FileExports(src ∈ File) (Bool) { host expr "ast.FileExports(${src})" import "go/ast" }
+    pub fn PackageExports(pkg ∈ Package) (Bool) { host expr "ast.PackageExports(${pkg})" import "go/ast" }
+    // whether a name is kept
+    pub set Filter = fn(name ∈ bytestring) (Bool)
+    pub fn FilterDecl(decl ∈ Decl, f ∈ Filter) (Bool) { host expr "ast.FilterDecl(${decl}, ${f})" import "go/ast" }
+    pub fn FilterFile(src ∈ File, f ∈ Filter) (Bool) { host expr "ast.FilterFile(${src}, ${f})" import "go/ast" }
+    pub fn FilterPackage(pkg ∈ Package, f ∈ Filter) (Bool) { host expr "ast.FilterPackage(${pkg}, ${f})" import "go/ast" }
+    // f's own positions are of fset, and lines of the file are merged in it where a duplicate goes
+    pub fn SortImports(fset ∈ `go/go/token`.FileSet, f ∈ File) (`go/go/token`.FileSet) { host stmt "ast.SortImports(${fset}, ${f})" import "go/ast" }
+    // a file made of the others' declarations, which it shares
+    pub fn MergePackageFiles(pkg ∈ Package, mode ∈ 0..7) (File) { host expr "ast.MergePackageFiles(${pkg}, ast.MergeMode(${mode}))" import "go/ast" }
+
+    // ------------------------------------------------------------ what reads it
+    pub fn IsExported(name ∈ bytestring) (Bool) pure { host expr "ast.IsExported(${name})" import "go/ast" }
+    pub fn IsGenerated(file ∈ File) (Bool) pure { host expr "ast.IsGenerated(${file})" import "go/ast" }
+    pub fn Unparen(e ∈ Expr) (Expr) pure { host expr "ast.Unparen(${e})" import "go/ast" }
+    pub fn Fprint(w ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, x ∈ go.Value) (result.Result((), error)) {
+        host expr "ast.Fprint(${w}, ${fset}, ${x}, nil)" import "go/ast"
+    }
+    // Fprint at the filter NotNilFilter
+    pub fn FprintNotNil(w ∈ `go/io`.Writer, fset ∈ `go/go/token`.FileSet, x ∈ go.Value) (result.Result((), error)) {
+        host expr "ast.Fprint(${w}, ${fset}, ${x}, ast.NotNilFilter)" import "go/ast"
+    }
+    pub fn Print(fset ∈ `go/go/token`.FileSet, x ∈ go.Value) (result.Result((), error)) { host expr "ast.Print(${fset}, ${x})" import "go/ast" }
+    use result
+
+    // ------------------------------------------------------------ what is made
+    // each a new object, so not pure: two are two
+    pub fn NewIdent(name ∈ bytestring) (r ∈ Ident) ensure r ↦ _ { host expr "ast.NewIdent(${name})" import "go/ast" }
+    pub fn NewObj(kind ∈ 0..6, name ∈ bytestring) (r ∈ Object) ensure r ↦ _ { host expr "ast.NewObj(ast.ObjKind(${kind}), ${name})" import "go/ast" }
+    pub fn NewScope(outer ∈ Option(Scope)) (Scope) { host expr "ast.NewScope(${outer})" import "go/ast" }
+    pub fn NewCommentMap(fset ∈ `go/go/token`.FileSet, node ∈ Node, comments ∈ Array(CommentGroup)) (CommentMap) ensure comments' == comments {
+        host expr "ast.NewCommentMap(${fset}, ${node}, ${comments})" import "go/ast"
+    }
+    // `//tool:name args`, or none
+    pub fn ParseDirective(pos ∈ 0..2^63-1, c ∈ bytestring) (Option(Directive)) pure {
+        host expr "ast.ParseDirective(token.Pos(${pos}), ${c})" import "go/ast" "go/token" comma_ok
+    }
+
+    // ------------------------------------------------------------ comments, fields and files
+    module Comment {
+        pub fn Slash(self ∈ `go/go/ast`.Comment) (0..2^63-1) pure { host expr "${self}.Slash" }
+        pub fn Text(self ∈ `go/go/ast`.Comment) (bytestring) pure { host expr "${self}.Text" }
+        pub fn Pos(self ∈ `go/go/ast`.Comment) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.Comment) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module CommentGroup {
+        pub fn List(self ∈ `go/go/ast`.CommentGroup) (Array(Comment)) pure { host expr "${self}.List" }
+        pub fn Pos(self ∈ `go/go/ast`.CommentGroup) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.CommentGroup) (0..2^63-1) pure { host expr "${self}.End()" }
+        // the comment without its marks, its directives and its blank ends; a line feed ends it unless it is empty
+        pub fn Text(self ∈ `go/go/ast`.CommentGroup) (bytestring) pure { host expr "${self}.Text()" }
+    }
+    module Field {
+        pub fn Doc(self ∈ `go/go/ast`.Field) (Option(CommentGroup)) pure { host expr "${self}.Doc" }
+        pub fn Names(self ∈ `go/go/ast`.Field) (Array(Ident)) pure { host expr "${self}.Names" }
+        pub fn Type(self ∈ `go/go/ast`.Field) (Option(Expr)) pure { host expr "${self}.Type" }
+        pub fn Tag(self ∈ `go/go/ast`.Field) (Option(BasicLit)) pure { host expr "${self}.Tag" }
+        pub fn Comment(self ∈ `go/go/ast`.Field) (Option(CommentGroup)) pure { host expr "${self}.Comment" }
+        pub fn Pos(self ∈ `go/go/ast`.Field) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.Field) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module FieldList {
+        pub fn Opening(self ∈ `go/go/ast`.FieldList) (0..2^63-1) pure { host expr "${self}.Opening" }
+        pub fn List(self ∈ `go/go/ast`.FieldList) (Array(Field)) pure { host expr "${self}.List" }
+        pub fn Closing(self ∈ `go/go/ast`.FieldList) (0..2^63-1) pure { host expr "${self}.Closing" }
+        pub fn Pos(self ∈ `go/go/ast`.FieldList) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.FieldList) (0..2^63-1) pure { host expr "${self}.End()" }
+        // how many parameters or fields: a Field of no name is one
+        pub fn NumFields(self ∈ `go/go/ast`.FieldList) (0..2^63-1) pure { host expr "${self}.NumFields()" }
+    }
+    module File {
+        pub fn Doc(self ∈ `go/go/ast`.File) (Option(CommentGroup)) pure { host expr "${self}.Doc" }
+        pub fn Package(self ∈ `go/go/ast`.File) (0..2^63-1) pure { host expr "${self}.Package" }
+        pub fn Name(self ∈ `go/go/ast`.File) (Ident) pure { host expr "${self}.Name" }
+        pub fn Decls(self ∈ `go/go/ast`.File) (Array(Decl)) pure { host expr "${self}.Decls" }
+        pub fn FileStart(self ∈ `go/go/ast`.File) (0..2^63-1) pure { host expr "${self}.FileStart" }
+        pub fn FileEnd(self ∈ `go/go/ast`.File) (0..2^63-1) pure { host expr "${self}.FileEnd" }
+        pub fn Scope(self ∈ `go/go/ast`.File) (Option(`go/go/ast`.Scope)) pure { host expr "${self}.Scope" }
+        pub fn Imports(self ∈ `go/go/ast`.File) (Array(ImportSpec)) pure { host expr "${self}.Imports" }
+        pub fn Unresolved(self ∈ `go/go/ast`.File) (Array(Ident)) pure { host expr "${self}.Unresolved" }
+        pub fn Comments(self ∈ `go/go/ast`.File) (Array(CommentGroup)) pure { host expr "${self}.Comments" }
+        pub fn GoVersion(self ∈ `go/go/ast`.File) (bytestring) pure { host expr "${self}.GoVersion" }
+        pub fn Pos(self ∈ `go/go/ast`.File) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.File) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+
+    // ------------------------------------------------------------ expressions and types
+    module BadExpr {
+        pub fn From(self ∈ `go/go/ast`.BadExpr) (0..2^63-1) pure { host expr "${self}.From" }
+        pub fn To(self ∈ `go/go/ast`.BadExpr) (0..2^63-1) pure { host expr "${self}.To" }
+        pub fn Pos(self ∈ `go/go/ast`.BadExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.BadExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module Ident {
+        pub fn NamePos(self ∈ `go/go/ast`.Ident) (0..2^63-1) pure { host expr "${self}.NamePos" }
+        pub fn Name(self ∈ `go/go/ast`.Ident) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Obj(self ∈ `go/go/ast`.Ident) (Option(Object)) pure { host expr "${self}.Obj" }
+        pub fn Pos(self ∈ `go/go/ast`.Ident) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.Ident) (0..2^63-1) pure { host expr "${self}.End()" }
+        pub fn IsExported(self ∈ `go/go/ast`.Ident) (Bool) pure { host expr "${self}.IsExported()" }
+        pub fn String(self ∈ `go/go/ast`.Ident) (bytestring) pure { host expr "${self}.String()" }
+        // the name's write: a tree is a term of cells, and a renaming is a write of its leaves
+        pub fn SetName(self ∈ `go/go/ast`.Ident, name ∈ bytestring) (`go/go/ast`.Ident) { host stmt "${self}.Name = ${name}" }
+    }
+    module Ellipsis {
+        pub fn Ellipsis(self ∈ `go/go/ast`.Ellipsis) (0..2^63-1) pure { host expr "${self}.Ellipsis" }
+        pub fn Elt(self ∈ `go/go/ast`.Ellipsis) (Option(Expr)) pure { host expr "${self}.Elt" }
+        pub fn Pos(self ∈ `go/go/ast`.Ellipsis) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.Ellipsis) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module BasicLit {
+        pub fn ValuePos(self ∈ `go/go/ast`.BasicLit) (0..2^63-1) pure { host expr "${self}.ValuePos" }
+        pub fn ValueEnd(self ∈ `go/go/ast`.BasicLit) (0..2^63-1) pure { host expr "${self}.ValueEnd" }
+        pub fn Kind(self ∈ `go/go/ast`.BasicLit) (0..88) pure { host expr "${self}.Kind" }
+        pub fn Value(self ∈ `go/go/ast`.BasicLit) (bytestring) pure { host expr "${self}.Value" }
+        pub fn Pos(self ∈ `go/go/ast`.BasicLit) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.BasicLit) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module FuncLit {
+        pub fn Type(self ∈ `go/go/ast`.FuncLit) (FuncType) pure { host expr "${self}.Type" }
+        pub fn Body(self ∈ `go/go/ast`.FuncLit) (BlockStmt) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.FuncLit) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.FuncLit) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module CompositeLit {
+        pub fn Type(self ∈ `go/go/ast`.CompositeLit) (Option(Expr)) pure { host expr "${self}.Type" }
+        pub fn Lbrace(self ∈ `go/go/ast`.CompositeLit) (0..2^63-1) pure { host expr "${self}.Lbrace" }
+        pub fn Elts(self ∈ `go/go/ast`.CompositeLit) (Array(Expr)) pure { host expr "${self}.Elts" }
+        pub fn Rbrace(self ∈ `go/go/ast`.CompositeLit) (0..2^63-1) pure { host expr "${self}.Rbrace" }
+        pub fn Incomplete(self ∈ `go/go/ast`.CompositeLit) (Bool) pure { host expr "${self}.Incomplete" }
+        pub fn Pos(self ∈ `go/go/ast`.CompositeLit) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.CompositeLit) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module ParenExpr {
+        pub fn Lparen(self ∈ `go/go/ast`.ParenExpr) (0..2^63-1) pure { host expr "${self}.Lparen" }
+        pub fn X(self ∈ `go/go/ast`.ParenExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Rparen(self ∈ `go/go/ast`.ParenExpr) (0..2^63-1) pure { host expr "${self}.Rparen" }
+        pub fn Pos(self ∈ `go/go/ast`.ParenExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ParenExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module SelectorExpr {
+        pub fn X(self ∈ `go/go/ast`.SelectorExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Sel(self ∈ `go/go/ast`.SelectorExpr) (Ident) pure { host expr "${self}.Sel" }
+        pub fn Pos(self ∈ `go/go/ast`.SelectorExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.SelectorExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module IndexExpr {
+        pub fn X(self ∈ `go/go/ast`.IndexExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Lbrack(self ∈ `go/go/ast`.IndexExpr) (0..2^63-1) pure { host expr "${self}.Lbrack" }
+        pub fn Index(self ∈ `go/go/ast`.IndexExpr) (Expr) pure { host expr "${self}.Index" }
+        pub fn Rbrack(self ∈ `go/go/ast`.IndexExpr) (0..2^63-1) pure { host expr "${self}.Rbrack" }
+        pub fn Pos(self ∈ `go/go/ast`.IndexExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.IndexExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module IndexListExpr {
+        pub fn X(self ∈ `go/go/ast`.IndexListExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Lbrack(self ∈ `go/go/ast`.IndexListExpr) (0..2^63-1) pure { host expr "${self}.Lbrack" }
+        pub fn Indices(self ∈ `go/go/ast`.IndexListExpr) (Array(Expr)) pure { host expr "${self}.Indices" }
+        pub fn Rbrack(self ∈ `go/go/ast`.IndexListExpr) (0..2^63-1) pure { host expr "${self}.Rbrack" }
+        pub fn Pos(self ∈ `go/go/ast`.IndexListExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.IndexListExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module SliceExpr {
+        pub fn X(self ∈ `go/go/ast`.SliceExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Lbrack(self ∈ `go/go/ast`.SliceExpr) (0..2^63-1) pure { host expr "${self}.Lbrack" }
+        pub fn Low(self ∈ `go/go/ast`.SliceExpr) (Option(Expr)) pure { host expr "${self}.Low" }
+        pub fn High(self ∈ `go/go/ast`.SliceExpr) (Option(Expr)) pure { host expr "${self}.High" }
+        pub fn Max(self ∈ `go/go/ast`.SliceExpr) (Option(Expr)) pure { host expr "${self}.Max" }
+        pub fn Slice3(self ∈ `go/go/ast`.SliceExpr) (Bool) pure { host expr "${self}.Slice3" }
+        pub fn Rbrack(self ∈ `go/go/ast`.SliceExpr) (0..2^63-1) pure { host expr "${self}.Rbrack" }
+        pub fn Pos(self ∈ `go/go/ast`.SliceExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.SliceExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module TypeAssertExpr {
+        pub fn X(self ∈ `go/go/ast`.TypeAssertExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Lparen(self ∈ `go/go/ast`.TypeAssertExpr) (0..2^63-1) pure { host expr "${self}.Lparen" }
+        pub fn Type(self ∈ `go/go/ast`.TypeAssertExpr) (Option(Expr)) pure { host expr "${self}.Type" }
+        pub fn Rparen(self ∈ `go/go/ast`.TypeAssertExpr) (0..2^63-1) pure { host expr "${self}.Rparen" }
+        pub fn Pos(self ∈ `go/go/ast`.TypeAssertExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.TypeAssertExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module CallExpr {
+        pub fn Fun(self ∈ `go/go/ast`.CallExpr) (Expr) pure { host expr "${self}.Fun" }
+        pub fn Lparen(self ∈ `go/go/ast`.CallExpr) (0..2^63-1) pure { host expr "${self}.Lparen" }
+        pub fn Args(self ∈ `go/go/ast`.CallExpr) (Array(Expr)) pure { host expr "${self}.Args" }
+        pub fn Ellipsis(self ∈ `go/go/ast`.CallExpr) (0..2^63-1) pure { host expr "${self}.Ellipsis" }
+        pub fn Rparen(self ∈ `go/go/ast`.CallExpr) (0..2^63-1) pure { host expr "${self}.Rparen" }
+        pub fn Pos(self ∈ `go/go/ast`.CallExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.CallExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module StarExpr {
+        pub fn Star(self ∈ `go/go/ast`.StarExpr) (0..2^63-1) pure { host expr "${self}.Star" }
+        pub fn X(self ∈ `go/go/ast`.StarExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Pos(self ∈ `go/go/ast`.StarExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.StarExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module UnaryExpr {
+        pub fn OpPos(self ∈ `go/go/ast`.UnaryExpr) (0..2^63-1) pure { host expr "${self}.OpPos" }
+        pub fn Op(self ∈ `go/go/ast`.UnaryExpr) (0..88) pure { host expr "${self}.Op" }
+        pub fn X(self ∈ `go/go/ast`.UnaryExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn Pos(self ∈ `go/go/ast`.UnaryExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.UnaryExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module BinaryExpr {
+        pub fn X(self ∈ `go/go/ast`.BinaryExpr) (Expr) pure { host expr "${self}.X" }
+        pub fn OpPos(self ∈ `go/go/ast`.BinaryExpr) (0..2^63-1) pure { host expr "${self}.OpPos" }
+        pub fn Op(self ∈ `go/go/ast`.BinaryExpr) (0..88) pure { host expr "${self}.Op" }
+        pub fn Y(self ∈ `go/go/ast`.BinaryExpr) (Expr) pure { host expr "${self}.Y" }
+        pub fn Pos(self ∈ `go/go/ast`.BinaryExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.BinaryExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module KeyValueExpr {
+        pub fn Key(self ∈ `go/go/ast`.KeyValueExpr) (Expr) pure { host expr "${self}.Key" }
+        pub fn Colon(self ∈ `go/go/ast`.KeyValueExpr) (0..2^63-1) pure { host expr "${self}.Colon" }
+        pub fn Value(self ∈ `go/go/ast`.KeyValueExpr) (Expr) pure { host expr "${self}.Value" }
+        pub fn Pos(self ∈ `go/go/ast`.KeyValueExpr) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.KeyValueExpr) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module ArrayType {
+        pub fn Lbrack(self ∈ `go/go/ast`.ArrayType) (0..2^63-1) pure { host expr "${self}.Lbrack" }
+        pub fn Len(self ∈ `go/go/ast`.ArrayType) (Option(Expr)) pure { host expr "${self}.Len" }
+        pub fn Elt(self ∈ `go/go/ast`.ArrayType) (Expr) pure { host expr "${self}.Elt" }
+        pub fn Pos(self ∈ `go/go/ast`.ArrayType) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ArrayType) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module StructType {
+        pub fn Struct(self ∈ `go/go/ast`.StructType) (0..2^63-1) pure { host expr "${self}.Struct" }
+        pub fn Fields(self ∈ `go/go/ast`.StructType) (FieldList) pure { host expr "${self}.Fields" }
+        pub fn Incomplete(self ∈ `go/go/ast`.StructType) (Bool) pure { host expr "${self}.Incomplete" }
+        pub fn Pos(self ∈ `go/go/ast`.StructType) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.StructType) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module FuncType {
+        pub fn Func(self ∈ `go/go/ast`.FuncType) (0..2^63-1) pure { host expr "${self}.Func" }
+        pub fn TypeParams(self ∈ `go/go/ast`.FuncType) (Option(FieldList)) pure { host expr "${self}.TypeParams" }
+        pub fn Params(self ∈ `go/go/ast`.FuncType) (FieldList) pure { host expr "${self}.Params" }
+        pub fn Results(self ∈ `go/go/ast`.FuncType) (Option(FieldList)) pure { host expr "${self}.Results" }
+        pub fn Pos(self ∈ `go/go/ast`.FuncType) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.FuncType) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module InterfaceType {
+        pub fn Interface(self ∈ `go/go/ast`.InterfaceType) (0..2^63-1) pure { host expr "${self}.Interface" }
+        pub fn Methods(self ∈ `go/go/ast`.InterfaceType) (FieldList) pure { host expr "${self}.Methods" }
+        pub fn Incomplete(self ∈ `go/go/ast`.InterfaceType) (Bool) pure { host expr "${self}.Incomplete" }
+        pub fn Pos(self ∈ `go/go/ast`.InterfaceType) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.InterfaceType) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module MapType {
+        pub fn Map(self ∈ `go/go/ast`.MapType) (0..2^63-1) pure { host expr "${self}.Map" }
+        pub fn Key(self ∈ `go/go/ast`.MapType) (Expr) pure { host expr "${self}.Key" }
+        pub fn Value(self ∈ `go/go/ast`.MapType) (Expr) pure { host expr "${self}.Value" }
+        pub fn Pos(self ∈ `go/go/ast`.MapType) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.MapType) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module ChanType {
+        pub fn Begin(self ∈ `go/go/ast`.ChanType) (0..2^63-1) pure { host expr "${self}.Begin" }
+        pub fn Arrow(self ∈ `go/go/ast`.ChanType) (0..2^63-1) pure { host expr "${self}.Arrow" }
+        pub fn Dir(self ∈ `go/go/ast`.ChanType) (0..3) pure { host expr "${self}.Dir" }
+        pub fn Value(self ∈ `go/go/ast`.ChanType) (Expr) pure { host expr "${self}.Value" }
+        pub fn Pos(self ∈ `go/go/ast`.ChanType) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ChanType) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+
+    // ------------------------------------------------------------ statements
+    module BadStmt {
+        pub fn From(self ∈ `go/go/ast`.BadStmt) (0..2^63-1) pure { host expr "${self}.From" }
+        pub fn To(self ∈ `go/go/ast`.BadStmt) (0..2^63-1) pure { host expr "${self}.To" }
+        pub fn Pos(self ∈ `go/go/ast`.BadStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.BadStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module DeclStmt {
+        pub fn Decl(self ∈ `go/go/ast`.DeclStmt) (`go/go/ast`.Decl) pure { host expr "${self}.Decl" }
+        pub fn Pos(self ∈ `go/go/ast`.DeclStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.DeclStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module EmptyStmt {
+        pub fn Semicolon(self ∈ `go/go/ast`.EmptyStmt) (0..2^63-1) pure { host expr "${self}.Semicolon" }
+        pub fn Implicit(self ∈ `go/go/ast`.EmptyStmt) (Bool) pure { host expr "${self}.Implicit" }
+        pub fn Pos(self ∈ `go/go/ast`.EmptyStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.EmptyStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module LabeledStmt {
+        pub fn Label(self ∈ `go/go/ast`.LabeledStmt) (Ident) pure { host expr "${self}.Label" }
+        pub fn Colon(self ∈ `go/go/ast`.LabeledStmt) (0..2^63-1) pure { host expr "${self}.Colon" }
+        pub fn Stmt(self ∈ `go/go/ast`.LabeledStmt) (`go/go/ast`.Stmt) pure { host expr "${self}.Stmt" }
+        pub fn Pos(self ∈ `go/go/ast`.LabeledStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.LabeledStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module ExprStmt {
+        pub fn X(self ∈ `go/go/ast`.ExprStmt) (Expr) pure { host expr "${self}.X" }
+        pub fn Pos(self ∈ `go/go/ast`.ExprStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ExprStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module SendStmt {
+        pub fn Chan(self ∈ `go/go/ast`.SendStmt) (Expr) pure { host expr "${self}.Chan" }
+        pub fn Arrow(self ∈ `go/go/ast`.SendStmt) (0..2^63-1) pure { host expr "${self}.Arrow" }
+        pub fn Value(self ∈ `go/go/ast`.SendStmt) (Expr) pure { host expr "${self}.Value" }
+        pub fn Pos(self ∈ `go/go/ast`.SendStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.SendStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module IncDecStmt {
+        pub fn X(self ∈ `go/go/ast`.IncDecStmt) (Expr) pure { host expr "${self}.X" }
+        pub fn TokPos(self ∈ `go/go/ast`.IncDecStmt) (0..2^63-1) pure { host expr "${self}.TokPos" }
+        pub fn Tok(self ∈ `go/go/ast`.IncDecStmt) (0..88) pure { host expr "${self}.Tok" }
+        pub fn Pos(self ∈ `go/go/ast`.IncDecStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.IncDecStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module AssignStmt {
+        pub fn Lhs(self ∈ `go/go/ast`.AssignStmt) (Array(Expr)) pure { host expr "${self}.Lhs" }
+        pub fn TokPos(self ∈ `go/go/ast`.AssignStmt) (0..2^63-1) pure { host expr "${self}.TokPos" }
+        pub fn Tok(self ∈ `go/go/ast`.AssignStmt) (0..88) pure { host expr "${self}.Tok" }
+        pub fn Rhs(self ∈ `go/go/ast`.AssignStmt) (Array(Expr)) pure { host expr "${self}.Rhs" }
+        pub fn Pos(self ∈ `go/go/ast`.AssignStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.AssignStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module GoStmt {
+        pub fn Go(self ∈ `go/go/ast`.GoStmt) (0..2^63-1) pure { host expr "${self}.Go" }
+        pub fn Call(self ∈ `go/go/ast`.GoStmt) (CallExpr) pure { host expr "${self}.Call" }
+        pub fn Pos(self ∈ `go/go/ast`.GoStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.GoStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module DeferStmt {
+        pub fn Defer(self ∈ `go/go/ast`.DeferStmt) (0..2^63-1) pure { host expr "${self}.Defer" }
+        pub fn Call(self ∈ `go/go/ast`.DeferStmt) (CallExpr) pure { host expr "${self}.Call" }
+        pub fn Pos(self ∈ `go/go/ast`.DeferStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.DeferStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module ReturnStmt {
+        pub fn Return(self ∈ `go/go/ast`.ReturnStmt) (0..2^63-1) pure { host expr "${self}.Return" }
+        pub fn Results(self ∈ `go/go/ast`.ReturnStmt) (Array(Expr)) pure { host expr "${self}.Results" }
+        pub fn Pos(self ∈ `go/go/ast`.ReturnStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ReturnStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module BranchStmt {
+        pub fn TokPos(self ∈ `go/go/ast`.BranchStmt) (0..2^63-1) pure { host expr "${self}.TokPos" }
+        pub fn Tok(self ∈ `go/go/ast`.BranchStmt) (0..88) pure { host expr "${self}.Tok" }
+        pub fn Label(self ∈ `go/go/ast`.BranchStmt) (Option(Ident)) pure { host expr "${self}.Label" }
+        pub fn Pos(self ∈ `go/go/ast`.BranchStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.BranchStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module BlockStmt {
+        pub fn Lbrace(self ∈ `go/go/ast`.BlockStmt) (0..2^63-1) pure { host expr "${self}.Lbrace" }
+        pub fn List(self ∈ `go/go/ast`.BlockStmt) (Array(Stmt)) pure { host expr "${self}.List" }
+        pub fn Rbrace(self ∈ `go/go/ast`.BlockStmt) (0..2^63-1) pure { host expr "${self}.Rbrace" }
+        pub fn Pos(self ∈ `go/go/ast`.BlockStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.BlockStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module IfStmt {
+        pub fn If(self ∈ `go/go/ast`.IfStmt) (0..2^63-1) pure { host expr "${self}.If" }
+        pub fn Init(self ∈ `go/go/ast`.IfStmt) (Option(Stmt)) pure { host expr "${self}.Init" }
+        pub fn Cond(self ∈ `go/go/ast`.IfStmt) (Expr) pure { host expr "${self}.Cond" }
+        pub fn Body(self ∈ `go/go/ast`.IfStmt) (BlockStmt) pure { host expr "${self}.Body" }
+        pub fn Else(self ∈ `go/go/ast`.IfStmt) (Option(Stmt)) pure { host expr "${self}.Else" }
+        pub fn Pos(self ∈ `go/go/ast`.IfStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.IfStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module CaseClause {
+        pub fn Case(self ∈ `go/go/ast`.CaseClause) (0..2^63-1) pure { host expr "${self}.Case" }
+        pub fn List(self ∈ `go/go/ast`.CaseClause) (Array(Expr)) pure { host expr "${self}.List" }
+        pub fn Colon(self ∈ `go/go/ast`.CaseClause) (0..2^63-1) pure { host expr "${self}.Colon" }
+        pub fn Body(self ∈ `go/go/ast`.CaseClause) (Array(Stmt)) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.CaseClause) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.CaseClause) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module SwitchStmt {
+        pub fn Switch(self ∈ `go/go/ast`.SwitchStmt) (0..2^63-1) pure { host expr "${self}.Switch" }
+        pub fn Init(self ∈ `go/go/ast`.SwitchStmt) (Option(Stmt)) pure { host expr "${self}.Init" }
+        pub fn Tag(self ∈ `go/go/ast`.SwitchStmt) (Option(Expr)) pure { host expr "${self}.Tag" }
+        pub fn Body(self ∈ `go/go/ast`.SwitchStmt) (BlockStmt) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.SwitchStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.SwitchStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module TypeSwitchStmt {
+        pub fn Switch(self ∈ `go/go/ast`.TypeSwitchStmt) (0..2^63-1) pure { host expr "${self}.Switch" }
+        pub fn Init(self ∈ `go/go/ast`.TypeSwitchStmt) (Option(Stmt)) pure { host expr "${self}.Init" }
+        pub fn Assign(self ∈ `go/go/ast`.TypeSwitchStmt) (Stmt) pure { host expr "${self}.Assign" }
+        pub fn Body(self ∈ `go/go/ast`.TypeSwitchStmt) (BlockStmt) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.TypeSwitchStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.TypeSwitchStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module CommClause {
+        pub fn Case(self ∈ `go/go/ast`.CommClause) (0..2^63-1) pure { host expr "${self}.Case" }
+        pub fn Comm(self ∈ `go/go/ast`.CommClause) (Option(Stmt)) pure { host expr "${self}.Comm" }
+        pub fn Colon(self ∈ `go/go/ast`.CommClause) (0..2^63-1) pure { host expr "${self}.Colon" }
+        pub fn Body(self ∈ `go/go/ast`.CommClause) (Array(Stmt)) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.CommClause) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.CommClause) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module SelectStmt {
+        pub fn Select(self ∈ `go/go/ast`.SelectStmt) (0..2^63-1) pure { host expr "${self}.Select" }
+        pub fn Body(self ∈ `go/go/ast`.SelectStmt) (BlockStmt) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.SelectStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.SelectStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module ForStmt {
+        pub fn For(self ∈ `go/go/ast`.ForStmt) (0..2^63-1) pure { host expr "${self}.For" }
+        pub fn Init(self ∈ `go/go/ast`.ForStmt) (Option(Stmt)) pure { host expr "${self}.Init" }
+        pub fn Cond(self ∈ `go/go/ast`.ForStmt) (Option(Expr)) pure { host expr "${self}.Cond" }
+        pub fn Post(self ∈ `go/go/ast`.ForStmt) (Option(Stmt)) pure { host expr "${self}.Post" }
+        pub fn Body(self ∈ `go/go/ast`.ForStmt) (BlockStmt) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.ForStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ForStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module RangeStmt {
+        pub fn For(self ∈ `go/go/ast`.RangeStmt) (0..2^63-1) pure { host expr "${self}.For" }
+        pub fn Key(self ∈ `go/go/ast`.RangeStmt) (Option(Expr)) pure { host expr "${self}.Key" }
+        pub fn Value(self ∈ `go/go/ast`.RangeStmt) (Option(Expr)) pure { host expr "${self}.Value" }
+        pub fn TokPos(self ∈ `go/go/ast`.RangeStmt) (0..2^63-1) pure { host expr "${self}.TokPos" }
+        pub fn Tok(self ∈ `go/go/ast`.RangeStmt) (0..88) pure { host expr "${self}.Tok" }
+        pub fn Range(self ∈ `go/go/ast`.RangeStmt) (0..2^63-1) pure { host expr "${self}.Range" }
+        pub fn X(self ∈ `go/go/ast`.RangeStmt) (Expr) pure { host expr "${self}.X" }
+        pub fn Body(self ∈ `go/go/ast`.RangeStmt) (BlockStmt) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.RangeStmt) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.RangeStmt) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+
+    // ------------------------------------------------------------ specifications
+    module ImportSpec {
+        pub fn Doc(self ∈ `go/go/ast`.ImportSpec) (Option(CommentGroup)) pure { host expr "${self}.Doc" }
+        pub fn Name(self ∈ `go/go/ast`.ImportSpec) (Option(Ident)) pure { host expr "${self}.Name" }
+        pub fn Path(self ∈ `go/go/ast`.ImportSpec) (BasicLit) pure { host expr "${self}.Path" }
+        pub fn Comment(self ∈ `go/go/ast`.ImportSpec) (Option(CommentGroup)) pure { host expr "${self}.Comment" }
+        pub fn EndPos(self ∈ `go/go/ast`.ImportSpec) (0..2^63-1) pure { host expr "${self}.EndPos" }
+        pub fn Pos(self ∈ `go/go/ast`.ImportSpec) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ImportSpec) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module ValueSpec {
+        pub fn Doc(self ∈ `go/go/ast`.ValueSpec) (Option(CommentGroup)) pure { host expr "${self}.Doc" }
+        pub fn Names(self ∈ `go/go/ast`.ValueSpec) (Array(Ident)) pure { host expr "${self}.Names" }
+        pub fn Type(self ∈ `go/go/ast`.ValueSpec) (Option(Expr)) pure { host expr "${self}.Type" }
+        pub fn Values(self ∈ `go/go/ast`.ValueSpec) (Array(Expr)) pure { host expr "${self}.Values" }
+        pub fn Comment(self ∈ `go/go/ast`.ValueSpec) (Option(CommentGroup)) pure { host expr "${self}.Comment" }
+        pub fn Pos(self ∈ `go/go/ast`.ValueSpec) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.ValueSpec) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module TypeSpec {
+        pub fn Doc(self ∈ `go/go/ast`.TypeSpec) (Option(CommentGroup)) pure { host expr "${self}.Doc" }
+        pub fn Name(self ∈ `go/go/ast`.TypeSpec) (Ident) pure { host expr "${self}.Name" }
+        pub fn TypeParams(self ∈ `go/go/ast`.TypeSpec) (Option(FieldList)) pure { host expr "${self}.TypeParams" }
+        pub fn Assign(self ∈ `go/go/ast`.TypeSpec) (0..2^63-1) pure { host expr "${self}.Assign" }
+        pub fn Type(self ∈ `go/go/ast`.TypeSpec) (Expr) pure { host expr "${self}.Type" }
+        pub fn Comment(self ∈ `go/go/ast`.TypeSpec) (Option(CommentGroup)) pure { host expr "${self}.Comment" }
+        pub fn Pos(self ∈ `go/go/ast`.TypeSpec) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.TypeSpec) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+
+    // ------------------------------------------------------------ declarations
+    module BadDecl {
+        pub fn From(self ∈ `go/go/ast`.BadDecl) (0..2^63-1) pure { host expr "${self}.From" }
+        pub fn To(self ∈ `go/go/ast`.BadDecl) (0..2^63-1) pure { host expr "${self}.To" }
+        pub fn Pos(self ∈ `go/go/ast`.BadDecl) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.BadDecl) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module GenDecl {
+        pub fn Doc(self ∈ `go/go/ast`.GenDecl) (Option(CommentGroup)) pure { host expr "${self}.Doc" }
+        pub fn TokPos(self ∈ `go/go/ast`.GenDecl) (0..2^63-1) pure { host expr "${self}.TokPos" }
+        pub fn Tok(self ∈ `go/go/ast`.GenDecl) (0..88) pure { host expr "${self}.Tok" }
+        pub fn Lparen(self ∈ `go/go/ast`.GenDecl) (0..2^63-1) pure { host expr "${self}.Lparen" }
+        pub fn Specs(self ∈ `go/go/ast`.GenDecl) (Array(Spec)) pure { host expr "${self}.Specs" }
+        pub fn Rparen(self ∈ `go/go/ast`.GenDecl) (0..2^63-1) pure { host expr "${self}.Rparen" }
+        pub fn Pos(self ∈ `go/go/ast`.GenDecl) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.GenDecl) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+    module FuncDecl {
+        pub fn Doc(self ∈ `go/go/ast`.FuncDecl) (Option(CommentGroup)) pure { host expr "${self}.Doc" }
+        pub fn Recv(self ∈ `go/go/ast`.FuncDecl) (Option(FieldList)) pure { host expr "${self}.Recv" }
+        pub fn Name(self ∈ `go/go/ast`.FuncDecl) (Ident) pure { host expr "${self}.Name" }
+        pub fn Type(self ∈ `go/go/ast`.FuncDecl) (FuncType) pure { host expr "${self}.Type" }
+        pub fn Body(self ∈ `go/go/ast`.FuncDecl) (Option(BlockStmt)) pure { host expr "${self}.Body" }
+        pub fn Pos(self ∈ `go/go/ast`.FuncDecl) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.FuncDecl) (0..2^63-1) pure { host expr "${self}.End()" }
+    }
+
+    // ------------------------------------------------------------ the resolver's
+    module Object {
+        pub fn Kind(self ∈ `go/go/ast`.Object) (0..6) pure { host expr "${self}.Kind" }
+        pub fn Name(self ∈ `go/go/ast`.Object) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Decl(self ∈ `go/go/ast`.Object) (go.Value) pure { host expr "${self}.Decl" }
+        pub fn Data(self ∈ `go/go/ast`.Object) (go.Value) pure { host expr "${self}.Data" }
+        pub fn Type(self ∈ `go/go/ast`.Object) (go.Value) pure { host expr "${self}.Type" }
+        pub fn Pos(self ∈ `go/go/ast`.Object) (0..2^63-1) pure { host expr "${self}.Pos()" }
+    }
+    module Scope {
+        pub fn Outer(self ∈ `go/go/ast`.Scope) (Option(`go/go/ast`.Scope)) pure { host expr "${self}.Outer" }
+        pub fn Objects(self ∈ `go/go/ast`.Scope) (Objects) pure { host expr "${self}.Objects" }
+        // the object already there under its name, and then nothing is put, or none
+        pub fn Insert(self ∈ `go/go/ast`.Scope, obj ∈ Object) (Option(Object)) { host expr "${self}.Insert(${obj})" }
+        // of this scope alone, no outer one
+        pub fn Lookup(self ∈ `go/go/ast`.Scope, name ∈ bytestring) (Option(Object)) pure { host expr "${self}.Lookup(${name})" }
+        pub fn String(self ∈ `go/go/ast`.Scope) (bytestring) pure { host expr "${self}.String()" }
+    }
+    // ------------------------------------------------------------ what is no node
+    module Package {
+        // token.NoPos, both
+        pub fn Pos(self ∈ `go/go/ast`.Package) (0..2^63-1) pure { host expr "${self}.Pos()" }
+        pub fn End(self ∈ `go/go/ast`.Package) (0..2^63-1) pure { host expr "${self}.End()" }
+        pub fn Name(self ∈ `go/go/ast`.Package) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Scope(self ∈ `go/go/ast`.Package) (Option(`go/go/ast`.Scope)) pure { host expr "${self}.Scope" }
+        pub fn Imports(self ∈ `go/go/ast`.Package) (Objects) pure { host expr "${self}.Imports" }
+        pub fn Files(self ∈ `go/go/ast`.Package) (`go/go/ast`.Files) pure { host expr "${self}.Files" }
+    }
+    module ObjKind {
+        pub fn String(self ∈ 0..6) (bytestring) pure { host expr "ast.ObjKind(${self}).String()" import "go/ast" }
+    }
+    module CommentMap {
+        // the groups of one node, none for a node it has not
+        pub fn At(self ∈ CommentMap, n ∈ Node) (Array(CommentGroup)) pure { host expr "${self}[${n}]" }
+        // in the source's order
+        pub fn Comments(self ∈ CommentMap) (Array(CommentGroup)) pure { host expr "${self}.Comments()" }
+        // a new map, of the nodes of the tree at node
+        pub fn Filter(self ∈ CommentMap, node ∈ Node) (CommentMap) { host expr "${self}.Filter(${node})" }
+        // old's groups given to new, which is answered
+        pub fn Update(self ∈ CommentMap, old ∈ Node, new ∈ Node) (Node) { host expr "${self}.Update(${old}, ${new})" }
+        pub fn String(self ∈ CommentMap) (bytestring) pure { host expr "${self}.String()" }
+    }
+    // the methods are the pointer's, and a value a call answers has no address
+    module Directive {
+        use result
+        pub fn Tool(self ∈ Directive) (bytestring) pure { host expr "${self}.Tool" }
+        pub fn Name(self ∈ Directive) (bytestring) pure { host expr "${self}.Name" }
+        pub fn Args(self ∈ Directive) (bytestring) pure { host expr "${self}.Args" }
+        pub fn Slash(self ∈ Directive) (0..2^63-1) pure { host expr "${self}.Slash" }
+        pub fn ArgsPos(self ∈ Directive) (0..2^63-1) pure { host expr "${self}.ArgsPos" }
+        pub fn Pos(self ∈ Directive) (0..2^63-1) pure { host expr "func(d ast.Directive) token.Pos { return d.Pos() }(${self})" import "go/ast" "go/token" }
+        pub fn End(self ∈ Directive) (0..2^63-1) pure { host expr "func(d ast.Directive) token.Pos { return d.End() }(${self})" import "go/ast" "go/token" }
+        // the words and the quoted strings of Args, or the error of a string not closed
+        pub fn ParseArgs(self ∈ Directive) (result.Result(Array(DirectiveArg), error)) pure {
+            host expr "func(d ast.Directive) ([]ast.DirectiveArg, error) { return d.ParseArgs() }(${self})" import "go/ast"
+        }
+    }
+    module DirectiveArg {
+        pub fn Arg(self ∈ DirectiveArg) (bytestring) pure { host expr "${self}.Arg" }
+        pub fn Pos(self ∈ DirectiveArg) (0..2^63-1) pure { host expr "${self}.Pos" }
+    }
+    // a host's map of names, read: its names ascending, and one's value or none
+    module Files {
+        pub fn Names(self ∈ Files) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn At(self ∈ Files, name ∈ bytestring) (Option(File)) pure { host expr "${self}[${name}]" }
+    }
+    module Objects {
+        pub fn Names(self ∈ Objects) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "slices.Sorted(maps.Keys(${self}))" import "slices" "maps" }
+        pub fn At(self ∈ Objects, name ∈ bytestring) (Option(Object)) pure { host expr "${self}[${name}]" }
+    }
+}

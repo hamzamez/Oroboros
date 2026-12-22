@@ -1,0 +1,51 @@
+// nodes FILE…: what Go files are made of: how many functions, methods, function literals, types, calls and statements they have, and how
+// many nodes in all.
+//
+// THE ALGEBRA. A tree's nodes are a word, in the order of a walk down it, and each count is a homomorphism of that word into ℕ. Inspect
+// gives the word one node at a time to a function that lives as long as the call, and the end of each node as 'none.
+use go
+use go/os as gos
+use go/fmt
+use go/go/token
+use go/go/parser
+use go/go/scanner
+use go/go/ast
+use go/go/ast/FuncDecl
+
+fn up(n) { if n < 2^60 { n + 1 } else { n } }
+
+export fn main() {
+    av = gos.Args()
+    var n := array { 0 : k ∈ 0..6 }
+    var bad := 0
+    loop i = 1 {
+        i >= len(av) -> ()
+        else -> {
+            (t, e) = parser.ParsePath(token.NewFileSet(), av[i], parser.SkipObjectResolution)
+            case e { 'some(err) -> { ignore(scanner.PrintError(gos.Stderr(), err)); bad := 1 }; 'none -> () }
+            case t {
+                'none -> ()
+                'some(f) -> ignore(ast.Inspect(f, fn(x) {
+                    case x {
+                        'none -> ()
+                        'some(node) -> {
+                            n[6] := up(n[6])
+                            case go.as(ast.Node, ast.FuncDecl)(node) {
+                                'some(d) -> { k = case FuncDecl.Recv(d) { 'none -> 0; 'some(r) -> 1 }; n[k] := up(n[k]) }
+                                'none -> ()
+                            }
+                            case go.as(ast.Node, ast.FuncLit)(node) { 'some(d) -> { n[2] := up(n[2]) }; 'none -> () }
+                            case go.as(ast.Node, ast.TypeSpec)(node) { 'some(d) -> { n[3] := up(n[3]) }; 'none -> () }
+                            case go.as(ast.Node, ast.CallExpr)(node) { 'some(d) -> { n[4] := up(n[4]) }; 'none -> () }
+                            case go.as(ast.Node, ast.Stmt)(node) { 'some(d) -> { n[5] := up(n[5]) }; 'none -> () }
+                        }
+                    }
+                    true
+                }))
+            }
+            again(i + 1)
+        }
+    }
+    ignore(fmt.Println("functions", n[0], "methods", n[1], "literals", n[2], "types", n[3], "calls", n[4], "statements", n[5], "nodes", n[6]))
+    gos.Exit(bad)
+}

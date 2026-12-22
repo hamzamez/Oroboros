@@ -1,0 +1,44 @@
+// imports DIR GOOS GOARCH: what a folder's Go package is on a system: its name, the files built there, those that are not, and each path
+// it imports with the first place it is written.
+//
+// THE ALGEBRA. A system is a valuation of the build tags, and a package under it the files whose constraints hold: build.Context is the
+// valuation, a copy of the toolchain's own with two of its tags changed, and ImportDir the evaluation.
+use go/os as gos
+use go/fmt
+use go/go/token/Position
+use go/go/build
+use go/go/build/Context
+use go/go/build/Package
+use go/go/build/Places
+use go/path/filepath
+
+fn list(what, xs) {
+    loop i = 0 {
+        i >= len(xs) -> ()
+        else -> { ignore(fmt.Println(what, xs[i])); again(i + 1) }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 4 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: imports DIR GOOS GOARCH"))
+        gos.Exit(2)
+    } else {
+        c = Context.SetCgoEnabled(Context.SetGOARCH(Context.SetGOOS(build.DefaultContext(), av[2]), av[3]), false)
+        (p, e) = Context.ImportDir(c, av[1], 0)
+        ignore(fmt.Println("package", Package.Name(p)))
+        list("file", Package.GoFiles(p))
+        list("not here", Package.IgnoredGoFiles(p))
+        is = Package.Imports(p)
+        loop i = 0 {
+            i >= len(is) -> ()
+            else -> {
+                at = Places.At(Package.ImportPos(p), is[i])
+                if len(at) > 0 { ignore(fmt.Printf("import %s %s:%d\n", is[i], filepath.Base(Position.Filename(at[0])), Position.Line(at[0]))) }
+                again(i + 1)
+            }
+        }
+        gos.Exit(case e { 'none -> 0; 'some(err) -> { ignore(fmt.Fprintln(gos.Stderr(), err)); 1 } })
+    }
+}

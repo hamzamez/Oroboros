@@ -1,0 +1,156 @@
+// go/build, DECLARED BY HAND. Read off src/go/build/build.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A CONTEXT is a valuation of the build tags (GOOS, GOARCH, the compiler, cgo, the release tags and the program's own) and
+// two roots. A PACKAGE is what a folder is under a context: its files PARTITIONED by kind and by whether their constraint holds in the
+// valuation, so that GoFiles, CgoFiles, TestGoFiles, XTestGoFiles and IgnoredGoFiles are disjoint, and what those files import. A file
+// whose name begins with _ or `.` is in none of them; InvalidGoFiles are those with something wrong, which may be in another list too.
+// MATCHFILE is the valuation of one file's constraint, its name's suffixes and its //go:build line. IMPORT is IMPORTDIR after a path is
+// resolved to a folder: by srcDir where it is local, else in the roots.
+//
+// THE FILE SYSTEM IS READ, so Import, ImportDir, MatchFile and SrcDirs are not pure. Each answers a package with what was found beside
+// the error, never only one: a folder of two packages is an error and a Package.
+//
+// A CONTEXT IS A STRUCT OF THE PROGRAM'S. Go's idiom is a copy of build.Default with fields written, which DEFAULTCONTEXT is, a new copy
+// each call; a Set writes one field. The variable itself is read by Import and ImportDir of the package.
+//
+// WHAT IS NOT DECLARED: Context's JoinPath, SplitPathList, IsAbsPath, IsDir, HasSubdir, ReadDir and OpenFile, functions the struct keeps
+// and the package calls later (a callback the host keeps, spec/callbacks.md §9). They are nil, which means the operating system's.
+module go/go/build {
+    // a folder's package, its context, and what is wrong with a folder
+    pub set Context = host "*build.Context"
+    pub set Package = host "*build.Package"
+    pub set Directive = host "build.Directive"
+    pub set MultiplePackageError = host "*build.MultiplePackageError"
+    pub set NoGoError = host "*build.NoGoError"
+    // an import path or a pattern → where it is written
+    pub set Places = host "map[string][]token.Position"
+    axiom MultiplePackageError ⊆ error
+    axiom NoGoError ⊆ error
+
+    pub FindOnly ∈ set { 1 } = host "int(build.FindOnly)" import "go/build"
+    pub AllowBinary ∈ set { 2 } = host "int(build.AllowBinary)" import "go/build"
+    pub ImportComment ∈ set { 4 } = host "int(build.ImportComment)" import "go/build"
+    pub IgnoreVendor ∈ set { 8 } = host "int(build.IgnoreVendor)" import "go/build"
+
+    pub fn DefaultContext() (r ∈ Context) ensure r ↦ _ { host expr "func() *build.Context { c := build.Default; return &c }()" import "go/build" }
+    // the folder of the toolchain's tools
+    pub fn ToolDir() (bytestring) { host expr "build.ToolDir" import "go/build" }
+
+    // the mode a set of the flags above, an integer that is their sum
+    pub fn Import(path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) { host expr "build.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build" }
+    pub fn ImportDir(dir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) { host expr "build.ImportDir(${dir}, build.ImportMode(${mode}))" import "go/build" }
+    // ".", ".." and what begins with "./" or "../"
+    pub fn IsLocalImport(path ∈ bytestring) (Bool) pure { host expr "build.IsLocalImport(${path})" import "go/build" }
+    // always "?" and an error, since Go 1.5
+    pub fn ArchChar(goarch ∈ bytestring) (bytestring × Option(error)) pure { host expr "build.ArchChar(${goarch})" import "go/build" }
+
+    module Context {
+        pub fn GOARCH(self ∈ Context) (bytestring) pure { host expr "${self}.GOARCH" }
+        pub fn GOOS(self ∈ Context) (bytestring) pure { host expr "${self}.GOOS" }
+        pub fn GOROOT(self ∈ Context) (bytestring) pure { host expr "${self}.GOROOT" }
+        pub fn GOPATH(self ∈ Context) (bytestring) pure { host expr "${self}.GOPATH" }
+        pub fn Dir(self ∈ Context) (bytestring) pure { host expr "${self}.Dir" }
+        pub fn Compiler(self ∈ Context) (bytestring) pure { host expr "${self}.Compiler" }
+        pub fn InstallSuffix(self ∈ Context) (bytestring) pure { host expr "${self}.InstallSuffix" }
+        pub fn CgoEnabled(self ∈ Context) (Bool) pure { host expr "${self}.CgoEnabled" }
+        pub fn UseAllFiles(self ∈ Context) (Bool) pure { host expr "${self}.UseAllFiles" }
+        pub fn BuildTags(self ∈ Context) (Array(bytestring)) pure { host expr "${self}.BuildTags" }
+        pub fn ToolTags(self ∈ Context) (Array(bytestring)) pure { host expr "${self}.ToolTags" }
+        pub fn ReleaseTags(self ∈ Context) (Array(bytestring)) pure { host expr "${self}.ReleaseTags" }
+        // a field written. GOOS and GOARCH are read at each call; ToolTags and ReleaseTags describe the toolchain, and are read only
+        pub fn SetGOARCH(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOARCH = ${x}" }
+        pub fn SetGOOS(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOOS = ${x}" }
+        pub fn SetGOROOT(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOROOT = ${x}" }
+        pub fn SetGOPATH(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.GOPATH = ${x}" }
+        pub fn SetDir(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.Dir = ${x}" }
+        pub fn SetCompiler(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.Compiler = ${x}" }
+        pub fn SetInstallSuffix(self ∈ Context, x ∈ bytestring) (Context) { host stmt "${self}.InstallSuffix = ${x}" }
+        pub fn SetCgoEnabled(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.CgoEnabled = ${x}" }
+        pub fn SetUseAllFiles(self ∈ Context, x ∈ Bool) (Context) { host stmt "${self}.UseAllFiles = ${x}" }
+        // the table is kept, and only read
+        pub fn SetBuildTags(self ∈ Context, x ∈ Array(bytestring)) (Context) ensure x' == x { host stmt "${self}.BuildTags = ${x}" }
+        pub fn Import(self ∈ Context, path ∈ bytestring, srcDir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) {
+            host expr "${self}.Import(${path}, ${srcDir}, build.ImportMode(${mode}))" import "go/build"
+        }
+        pub fn ImportDir(self ∈ Context, dir ∈ bytestring, mode ∈ 0..15) (Package × Option(error)) {
+            host expr "${self}.ImportDir(${dir}, build.ImportMode(${mode}))" import "go/build"
+        }
+        // whether ImportDir of the folder would have the file
+        pub fn MatchFile(self ∈ Context, dir ∈ bytestring, name ∈ bytestring) (Bool × Option(error)) { host expr "${self}.MatchFile(${dir}, ${name})" }
+        pub fn SrcDirs(self ∈ Context) (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "${self}.SrcDirs()" }
+    }
+    module Package {
+        pub fn Dir(self ∈ Package) (bytestring) pure { host expr "${self}.Dir" }
+        pub fn Name(self ∈ Package) (bytestring) pure { host expr "${self}.Name" }
+        pub fn ImportComment(self ∈ Package) (bytestring) pure { host expr "${self}.ImportComment" }
+        pub fn Doc(self ∈ Package) (bytestring) pure { host expr "${self}.Doc" }
+        pub fn ImportPath(self ∈ Package) (bytestring) pure { host expr "${self}.ImportPath" }
+        pub fn Root(self ∈ Package) (bytestring) pure { host expr "${self}.Root" }
+        pub fn SrcRoot(self ∈ Package) (bytestring) pure { host expr "${self}.SrcRoot" }
+        pub fn PkgRoot(self ∈ Package) (bytestring) pure { host expr "${self}.PkgRoot" }
+        pub fn PkgTargetRoot(self ∈ Package) (bytestring) pure { host expr "${self}.PkgTargetRoot" }
+        pub fn BinDir(self ∈ Package) (bytestring) pure { host expr "${self}.BinDir" }
+        pub fn Goroot(self ∈ Package) (Bool) pure { host expr "${self}.Goroot" }
+        pub fn PkgObj(self ∈ Package) (bytestring) pure { host expr "${self}.PkgObj" }
+        pub fn AllTags(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.AllTags" }
+        pub fn ConflictDir(self ∈ Package) (bytestring) pure { host expr "${self}.ConflictDir" }
+        pub fn BinaryOnly(self ∈ Package) (Bool) pure { host expr "${self}.BinaryOnly" }
+        pub fn GoFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.GoFiles" }
+        pub fn CgoFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CgoFiles" }
+        pub fn IgnoredGoFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.IgnoredGoFiles" }
+        pub fn InvalidGoFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.InvalidGoFiles" }
+        pub fn IgnoredOtherFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.IgnoredOtherFiles" }
+        pub fn CFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CFiles" }
+        pub fn CXXFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CXXFiles" }
+        pub fn MFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.MFiles" }
+        pub fn HFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.HFiles" }
+        pub fn FFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.FFiles" }
+        pub fn SFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.SFiles" }
+        pub fn SwigFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.SwigFiles" }
+        pub fn SwigCXXFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.SwigCXXFiles" }
+        pub fn SysoFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.SysoFiles" }
+        pub fn CgoCFLAGS(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CgoCFLAGS" }
+        pub fn CgoCPPFLAGS(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CgoCPPFLAGS" }
+        pub fn CgoCXXFLAGS(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CgoCXXFLAGS" }
+        pub fn CgoFFLAGS(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CgoFFLAGS" }
+        pub fn CgoLDFLAGS(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CgoLDFLAGS" }
+        pub fn CgoPkgConfig(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.CgoPkgConfig" }
+        pub fn TestGoFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.TestGoFiles" }
+        pub fn XTestGoFiles(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.XTestGoFiles" }
+        pub fn Directives(self ∈ Package) (Array(`go/go/build`.Directive)) pure { host expr "${self}.Directives" }
+        pub fn TestDirectives(self ∈ Package) (Array(`go/go/build`.Directive)) pure { host expr "${self}.TestDirectives" }
+        pub fn XTestDirectives(self ∈ Package) (Array(`go/go/build`.Directive)) pure { host expr "${self}.XTestDirectives" }
+        pub fn Imports(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.Imports" }
+        pub fn ImportPos(self ∈ Package) (Places) pure { host expr "${self}.ImportPos" }
+        pub fn TestImports(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.TestImports" }
+        pub fn TestImportPos(self ∈ Package) (Places) pure { host expr "${self}.TestImportPos" }
+        pub fn XTestImports(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.XTestImports" }
+        pub fn XTestImportPos(self ∈ Package) (Places) pure { host expr "${self}.XTestImportPos" }
+        pub fn EmbedPatterns(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.EmbedPatterns" }
+        pub fn EmbedPatternPos(self ∈ Package) (Places) pure { host expr "${self}.EmbedPatternPos" }
+        pub fn TestEmbedPatterns(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.TestEmbedPatterns" }
+        pub fn TestEmbedPatternPos(self ∈ Package) (Places) pure { host expr "${self}.TestEmbedPatternPos" }
+        pub fn XTestEmbedPatterns(self ∈ Package) (Array(bytestring)) pure { host expr "${self}.XTestEmbedPatterns" }
+        pub fn XTestEmbedPatternPos(self ∈ Package) (Places) pure { host expr "${self}.XTestEmbedPatternPos" }
+        // whether its name is main
+        pub fn IsCommand(self ∈ Package) (Bool) pure { host expr "${self}.IsCommand()" }
+    }
+    module Places {
+        // where the path is written, empty where it is nowhere
+        pub fn At(self ∈ Places, path ∈ bytestring) (Array(`go/go/token`.Position)) pure { host expr "${self}[${path}]" }
+    }
+    module Directive {
+        pub fn Text(self ∈ `go/go/build`.Directive) (bytestring) pure { host expr "${self}.Text" }
+        pub fn Pos(self ∈ `go/go/build`.Directive) (`go/go/token`.Position) pure { host expr "${self}.Pos" }
+    }
+    module MultiplePackageError {
+        pub fn Dir(self ∈ MultiplePackageError) (bytestring) pure { host expr "${self}.Dir" }
+        pub fn Packages(self ∈ MultiplePackageError) (Array(bytestring)) pure { host expr "${self}.Packages" }
+        pub fn Files(self ∈ MultiplePackageError) (Array(bytestring)) pure { host expr "${self}.Files" }
+        pub fn Error(self ∈ MultiplePackageError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    module NoGoError {
+        pub fn Dir(self ∈ NoGoError) (bytestring) pure { host expr "${self}.Dir" }
+        pub fn Error(self ∈ NoGoError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+}

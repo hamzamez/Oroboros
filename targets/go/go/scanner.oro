@@ -1,0 +1,73 @@
+// go/scanner, DECLARED BY HAND. Read off src/go/scanner (scanner.go, errors.go) in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. The scanner is a map from the bytes of a file to a word of (position, token, literal), given one at a time and ended by
+// token.EOF, which it gives for ever after. It is total: a byte that begins no token is ILLEGAL, and ERRORCOUNT is how many things were
+// wrong. A line's end that ends a statement is a token SEMICOLON whose literal is "\n". The literals and the white space between them
+// are the file.
+//
+// A SCANNER IS A STATE, so Scan is not pure. It adds the file's lines to its token.File as it reads them.
+//
+// AN ERRORLIST is a word of (position, message), and an error where it is not empty. A parse's is reached by the type assertion,
+// `errors.AsType(scanner.ErrorList)(e)`. SORT is by position, and REMOVEMULTIPLES keeps the first of each line.
+//
+// WHAT IS NOT DECLARED: ErrorHandler, a function that Init keeps and Scan calls (a callback the host keeps, spec/callbacks.md §9, built on
+// JavaScript alone). Init is declared at no handler, and what was wrong is counted.
+module go/go/scanner {
+    use result
+    pub set Scanner = host "*scanner.Scanner"
+    pub set Error = host "*scanner.Error"
+    pub set ErrorList = host "scanner.ErrorList"
+    pub set ErrorListVar = host "*scanner.ErrorList"
+    axiom Error ⊆ error
+    axiom ErrorList ⊆ error
+    pub ScanComments ∈ set { 1 } = host "int(scanner.ScanComments)" import "go/scanner"
+
+    // "PrintError is a utility function that prints a list of errors to w, one error per line, if the err parameter is an ErrorList.
+    // Otherwise it prints the err string."
+    pub fn PrintError(w ∈ `go/io`.Writer, err ∈ error) (`go/io`.Writer) { host stmt "scanner.PrintError(${w}, ${err})" import "go/scanner" }
+    // the struct's literal
+    pub fn ErrorOf(pos ∈ `go/go/token`.Position, msg ∈ bytestring) (Error) { host expr "&scanner.Error{Pos: ${pos}, Msg: ${msg}}" import "go/scanner" }
+    // the conversion scanner.ErrorList([]*scanner.Error)
+    pub fn ErrorListOf(errs ∈ Array(Error)) (ErrorList) { host expr "scanner.ErrorList(${errs})" import "go/scanner" }
+
+    module Scanner {
+        // A SCANNER BEGUN: Go's `var s scanner.Scanner; s.Init(file, src, nil, mode)`, one act here, since one not begun panics when it
+        // scans. "Init causes a panic if the file size does not match the src size". src is kept, and only read.
+        pub fn Init(file ∈ `go/go/token`.File, src ∈ Array(0..255), mode ∈ 0..1) (Scanner) where `go/go/token/File`.Size(file) == len(src) ensure src' == src {
+            host expr "func(f *token.File, src []byte, mode int) *scanner.Scanner { s := new(scanner.Scanner); s.Init(f, src, nil, scanner.Mode(mode)); return s }(${file}, ${src}, ${mode})" import "go/scanner" "go/token"
+        }
+        // the literal of a name, a number, a string, a comment or a keyword, "\n" or ";" of a SEMICOLON, and empty of the rest
+        pub fn Scan(self ∈ Scanner) (pos ∈ 0..2^63-1, tok ∈ 0..88, lit ∈ bytestring) { host expr "${self}.Scan()" }
+        // the end of the last token scanned
+        pub fn End(self ∈ Scanner) (0..2^63-1) pure { host expr "${self}.End()" }
+        pub fn ErrorCount(self ∈ Scanner) (0..2^63-1) pure { host expr "${self}.ErrorCount" }
+    }
+    module Error {
+        pub fn Pos(self ∈ `go/go/scanner`.Error) (`go/go/token`.Position) pure { host expr "${self}.Pos" }
+        pub fn Msg(self ∈ `go/go/scanner`.Error) (bytestring) pure { host expr "${self}.Msg" }
+        pub fn Error(self ∈ `go/go/scanner`.Error) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    module ErrorList {
+        pub fn Len(self ∈ ErrorList) (0..2^63-1) pure { host expr "${self}.Len()" }
+        // the i-th, an index of the slice it is
+        pub fn At(self ∈ ErrorList, i ∈ Word) (`go/go/scanner`.Error) pure where 0 <= i && i < `go/go/scanner/ErrorList`.Len(self) { host expr "${self}[${i}]" }
+        pub fn Error(self ∈ ErrorList) (bytestring) pure { host expr "${self}.Error()" }
+        // the list as an error, or none where it is empty
+        pub fn Err(self ∈ ErrorList) (Option(error)) pure { host expr "${self}.Err()" }
+        pub fn Less(self ∈ ErrorList, i ∈ Word, j ∈ Word) (Bool) pure
+                where 0 <= i && i < `go/go/scanner/ErrorList`.Len(self) && 0 <= j && j < `go/go/scanner/ErrorList`.Len(self) { host expr "${self}.Less(${i}, ${j})" }
+        pub fn Swap(self ∈ ErrorList, i ∈ Word, j ∈ Word) (ErrorList)
+                where 0 <= i && i < `go/go/scanner/ErrorList`.Len(self) && 0 <= j && j < `go/go/scanner/ErrorList`.Len(self) { host stmt "${self}.Swap(${i}, ${j})" }
+        pub fn Sort(self ∈ ErrorList) (ErrorList) { host stmt "${self}.Sort()" }
+    }
+    // A LIST THAT GROWS, `var l scanner.ErrorList` by its address, where Go's three methods on the pointer are
+    module ErrorListVar {
+        pub fn New() (r ∈ ErrorListVar) ensure r ↦ _ { host expr "new(scanner.ErrorList)" import "go/scanner" }
+        // the list as it is: an Add after it may write the same memory, past this one's end
+        pub fn Get(self ∈ ErrorListVar) (ErrorList) pure { host expr "*${self}" }
+        pub fn Add(self ∈ ErrorListVar, pos ∈ `go/go/token`.Position, msg ∈ bytestring) (ErrorListVar) { host stmt "${self}.Add(${pos}, ${msg})" }
+        // "sorts an ErrorList and removes all but the first error per line"
+        pub fn RemoveMultiples(self ∈ ErrorListVar) (ErrorListVar) { host stmt "${self}.RemoveMultiples()" }
+        pub fn Reset(self ∈ ErrorListVar) (ErrorListVar) { host stmt "${self}.Reset()" }
+    }
+}

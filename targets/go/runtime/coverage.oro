@@ -1,0 +1,17 @@
+// runtime/coverage, DECLARED BY HAND. Read off src/runtime/coverage/coverage.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A program built with `go build -cover` counts how often each block of it ran, a vector of counters over the blocks that the META-DATA names, and
+// Go writes the two when the program ends, into the folder GOCOVERDIR. This package writes them before it ends, for a program that never does:
+// the vector is of all the time since the start or since CLEARCOUNTERS, which is 0 again and wants `-covermode=atomic`. The two files of one folder are
+// joined by a hash of the program, so many runs' vectors add up (`go tool covdata`).
+//
+// EVERY CALL IS AN ERROR in a program built without -cover, which is what `oro build` makes: it is of use to one whose functions a Go program holds
+// (`oro gen`).
+module go/runtime/coverage {
+    use result
+    pub fn WriteMetaDir(dir ∈ bytestring) (result.Result((), error)) { host expr "coverage.WriteMetaDir(${dir})" import "runtime/coverage" }
+    pub fn WriteCountersDir(dir ∈ bytestring) (result.Result((), error)) { host expr "coverage.WriteCountersDir(${dir})" import "runtime/coverage" }
+    pub fn WriteMeta(w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "coverage.WriteMeta(${w})" import "runtime/coverage" }
+    pub fn WriteCounters(w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "coverage.WriteCounters(${w})" import "runtime/coverage" }
+    pub fn ClearCounters() (result.Result((), error)) { host expr "coverage.ClearCounters()" import "runtime/coverage" }
+}

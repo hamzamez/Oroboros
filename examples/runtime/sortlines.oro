@@ -1,0 +1,97 @@
+// sortlines [-stats] [-cpu FILE] [-trace FILE] [-heap FILE] < INPUT: the input's lines in order, and where asked what it cost: -stats says on
+// standard error what was allocated and how often the collector ran; -cpu and -heap write profiles for `go tool pprof`, -trace one for `go tool trace`.
+//
+// WHAT IT IS. The program is σ, the sort, and a measurement is a BRACKET round it, begin · σ · end, that changes nothing σ answers. The CPU's profile
+// and the trace are written by Go while the bracket is open, so each file is closed after its Stop (targets/go/runtime/pprof.oro, trace.oro).
+// The counters are differences: of two TotalAllocs, one before and one after, and of the metric /gc/cycles/total:gc-cycles, which only rises.
+//
+// Every bracket is opened before the input is read, and what fails to open is said and the program goes on: a measurement is no part of the answer.
+use go
+use go/os as gos
+use go/os/File
+use go/bufio
+use go/bufio/Writer
+use go/context
+use go/fmt
+use go/io
+use go/runtime
+use go/runtime/MemStats
+use go/runtime/metrics
+use go/runtime/metrics/Sample
+use go/runtime/metrics/Value
+use go/runtime/pprof
+use go/runtime/trace
+use go/runtime/trace/Region
+use go/sort
+use go/strings
+use result
+
+cycles_name = "/gc/cycles/total:gc-cycles"
+
+fn say(what, e) { ignore(fmt.Fprintln(gos.Stderr(), "sortlines:", what, e)) }
+
+// where a flag's value is: its place after the flag, or 0 where the flag is not there
+fn flag(av, name) { loop i = 1 { i >= len(av) -> 0; go.`==`(av[i], name) -> i; else -> again(i + 1) } }
+
+fn file(av, name) {
+    i = flag(av, name)
+    if i == 0 || i + 1 >= len(av) { 'none } else {
+        case gos.Create(av[i + 1]) { result.'ok(f) -> 'some(f); result.'err(e) -> { say(av[i + 1], e); 'none } }
+    }
+}
+
+fn cycles() {
+    var s := array { metrics.NewSample(cycles_name) }
+    metrics.Read(s)
+    v = Sample.Value(s[0])
+    if Value.Kind(v) == metrics.KindUint64 { Value.Uint64(v) } else { 0 }
+}
+
+fn sorted() {
+    (b, e) = io.ReadAll(gos.Stdin())
+    case e { result.'err(x) -> say("the input:", x); result.'ok(u) -> () }
+    t = strings.TrimSuffix(go.string_of_bytes(b), "\n")
+    lines = strings.Split(t, "\n")
+    var x := array { lines[i] : i ∈ 0..len(lines)-1 }
+    ctx = context.Background()
+    r = trace.StartRegion(ctx, "sort")
+    sort.Strings(x)
+    Region.End(r)
+    out = bufio.NewWriter(gos.Stdout())
+    if len(b) > 0 {
+        loop i = 0 { i >= len(x) -> (); else -> { ignore(fmt.Fprintln(out, x[i])); again(i + 1) } }
+    }
+    ignore(Writer.Flush(out))
+}
+
+export fn main() {
+    av = gos.Args()
+    stats = flag(av, "-stats") > 0
+    m = runtime.NewMemStats()
+    runtime.ReadMemStats(m)
+    before = MemStats.TotalAlloc(m)
+    c = cycles()
+    cpu = file(av, "-cpu")
+    case cpu { 'none -> (); 'some(f) -> case pprof.StartCPUProfile(f) { result.'ok(u) -> (); result.'err(e) -> say("-cpu:", e) } }
+    tr = file(av, "-trace")
+    case tr { 'none -> (); 'some(f) -> case trace.Start(f) { result.'ok(u) -> (); result.'err(e) -> say("-trace:", e) } }
+
+    sorted()
+
+    case tr { 'none -> (); 'some(f) -> { trace.Stop(); ignore(File.Close(f)) } }
+    case cpu { 'none -> (); 'some(f) -> { pprof.StopCPUProfile(); ignore(File.Close(f)) } }
+    case file(av, "-heap") {
+        'none -> ()
+        'some(f) -> {
+            runtime.GC()
+            case pprof.WriteHeapProfile(f) { result.'ok(u) -> (); result.'err(e) -> say("-heap:", e) }
+            ignore(File.Close(f))
+        }
+    }
+    if stats {
+        runtime.ReadMemStats(m)
+        after = MemStats.TotalAlloc(m)
+        ignore(fmt.Fprintf(gos.Stderr(), "%d bytes allocated, %d collections, %s/%s\n",
+            if after >= before { after - before } else { 0 }, { d = cycles(); if d >= c { d - c } else { 0 } }, runtime.GOOS(), runtime.GOARCH()))
+    }
+}

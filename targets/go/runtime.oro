@@ -1,0 +1,143 @@
+// runtime, DECLARED BY HAND. Read off src/runtime/{debug,extern,mstats,proc,symtab,mprof}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. The package is the machine a program runs on, seen from inside, and nothing it says changes what the program computes.
+// - THE CONSTANTS of a build and of a process, GOOS, GOARCH, Compiler, Version and NumCPU, are pure: NumCPU is asked once, when the process starts.
+// - THE COUNTERS, NumGoroutine and the rest, are read and never pure: the collector and the scheduler move them between two calls. A MEMSTATS is
+//   all the allocator's at one instant, ReadMemStats having stopped the program for it, so its fields may be compared with each other: Mallocs − Frees =
+//   the objects live, and a difference of two TotalAllocs what was allocated between. GC runs a collection and answers when it is done.
+// - A LIMIT, GOMAXPROCS or a profile's rate, is one cell; the two that are functions are swaps that answer what was there, and a number below 1
+//   changes nothing of GOMAXPROCS, a negative one nothing of SetMutexProfileFraction.
+// - A PC is a place in the program's code, as Callers writes them, a list from the inside out; a FRAME what Go knows of one, and CallersFrames unfolds
+//   a list into them, more than one a PC where a call was inlined. A program of this language is one function to Go, its definitions put in
+//   their places, so its stacks are short.
+//
+// OF THE GOROUTINES, Gosched, LockOSThread, UnlockOSThread and Goexit act on the program's one: Goexit ends it, and Go then ends the program with a
+// fatal error, "no goroutines (main called runtime.Goexit) - deadlock!", when the others have ended.
+//
+// WHAT IS NOT DECLARED.
+// - SetFinalizer and AddCleanup, whose function is kept and run by the collector on a goroutine of its own; Cleanup with them.
+// - Pinner, of Go's pointers given to C, and SetCgoTraceback, of C's.
+// - The records of the profiles, MemProfile, BlockProfile, MutexProfile, GoroutineProfile, ThreadCreateProfile and CPUProfile, which panics: "most clients should
+//   use the runtime/pprof package"; and StartTrace, ReadTrace, StopTrace, which are runtime/trace's own.
+// - Error, PanicNilError and TypeAssertionError, the values of a panic: a program of this language recovers none.
+// - GOROOT, which Go says to ask of `go env` instead.
+module go/runtime {
+    use result
+    // A program counter, Go's uintptr
+    pub set PC = host "uintptr"
+    pub set Func = host "*runtime.Func"
+    pub set Frame = host "runtime.Frame"
+    pub set Frames = host "*runtime.Frames"
+    pub set MemStats = host "*runtime.MemStats"
+
+    // A PC in no function
+    repr Func niche host expr "%s == nil"
+
+    pub fn GOOS() (bytestring) pure { host expr "runtime.GOOS" import "runtime" }
+    pub fn GOARCH() (bytestring) pure { host expr "runtime.GOARCH" import "runtime" }
+    pub fn Compiler() (bytestring) pure { host expr "runtime.Compiler" import "runtime" }
+    pub fn Version() (bytestring) pure { host expr "runtime.Version()" import "runtime" }
+    pub fn NumCPU() (1..2^31-1) pure { host expr "runtime.NumCPU()" import "runtime" }
+
+    pub fn GC() () { host stmt "runtime.GC()" import "runtime" }
+    pub fn NumGoroutine() (Int) { host expr "runtime.NumGoroutine()" import "runtime" }
+    pub fn NumCgoCall() (-2^63..2^63-1) { host expr "runtime.NumCgoCall()" import "runtime" }
+    pub fn GOMAXPROCS(n ∈ Int) (Int) { host expr "runtime.GOMAXPROCS(${n})" import "runtime" }
+    pub fn SetDefaultGOMAXPROCS() () { host stmt "runtime.SetDefaultGOMAXPROCS()" import "runtime" }
+
+    pub fn Gosched() () { host stmt "runtime.Gosched()" import "runtime" }
+    pub fn LockOSThread() () { host stmt "runtime.LockOSThread()" import "runtime" }
+    pub fn UnlockOSThread() () { host stmt "runtime.UnlockOSThread()" import "runtime" }
+    pub fn Goexit() (∅) { host stmt "runtime.Goexit()" import "runtime" }
+    pub fn Breakpoint() () { host stmt "runtime.Breakpoint()" import "runtime" }
+    // x is live at least until here, whatever else holds it
+    pub fn KeepAlive(x ∈ go.Value) (go.Value) { host stmt "runtime.KeepAlive(${x})" import "runtime" }
+
+    // The rates of the profiles go/runtime/pprof writes: one event in n is kept; 0 for none
+    pub fn SetBlockProfileRate(rate ∈ Int) (Int) { host stmt "runtime.SetBlockProfileRate(${rate})" import "runtime" }
+    pub fn SetMutexProfileFraction(rate ∈ Int) (Int) { host expr "runtime.SetMutexProfileFraction(${rate})" import "runtime" }
+    pub fn SetCPUProfileRate(hz ∈ Int) (Int) { host stmt "runtime.SetCPUProfileRate(${hz})" import "runtime" }
+
+    // The calls that led here as a crash prints them, in as much of buf as there is; all goroutines' where `all`
+    pub fn Stack(buf ∈ Array(0..255) linear, all ∈ Bool) (n ∈ 0..2^63-1) ensure n <= len(buf') && len(buf') == len(buf) {
+        host expr "runtime.Stack(${buf}, ${all})" import "runtime"
+    }
+    // The one PC that is in no function, to make a table of
+    pub fn NoPC() (PC) pure { host expr "uintptr(0)" }
+    // skip is 0 for Callers itself, 1 for its caller; of Caller 0 is its caller
+    pub fn Callers(skip ∈ Int, pc ∈ Array(PC) linear) (n ∈ 0..2^63-1) ensure n <= len(pc') && len(pc') == len(pc) {
+        host expr "runtime.Callers(${skip}, ${pc})" import "runtime"
+    }
+    pub fn Caller(skip ∈ Int) (pc ∈ PC, file ∈ bytestring, line ∈ Int, ok ∈ Bool) { host expr "runtime.Caller(${skip})" import "runtime" }
+    pub fn CallersFrames(callers ∈ Array(PC)) (Frames) { host expr "runtime.CallersFrames(${callers})" import "runtime" }
+    pub fn FuncForPC(pc ∈ PC) (Option(Func)) pure { host expr "runtime.FuncForPC(${pc})" import "runtime" }
+
+    pub fn NewMemStats() (r ∈ MemStats) ensure r ↦ _ { host expr "new(runtime.MemStats)" import "runtime" }
+    // Stops the program while it reads
+    pub fn ReadMemStats(m ∈ MemStats) (MemStats) { host stmt "runtime.ReadMemStats(${m})" import "runtime" }
+
+    module Frames {
+        // The next frame, and whether there is another after it
+        pub fn Next(self ∈ Frames) (frame ∈ Frame, more ∈ Bool) { host expr "${self}.Next()" }
+    }
+    module Frame {
+        pub fn Function(self ∈ Frame) (bytestring) pure { host expr "${self}.Function" }
+        pub fn File(self ∈ Frame) (bytestring) pure { host expr "${self}.File" }
+        // 0 where it is not known
+        pub fn Line(self ∈ Frame) (Int) pure { host expr "${self}.Line" }
+        pub fn PC(self ∈ Frame) (`go/runtime`.PC) pure { host expr "${self}.PC" }
+        pub fn Entry(self ∈ Frame) (`go/runtime`.PC) pure { host expr "${self}.Entry" }
+        pub fn Func(self ∈ Frame) (Option(`go/runtime`.Func)) pure { host expr "${self}.Func" }
+    }
+    module Func {
+        pub fn Name(self ∈ Func) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Entry(self ∈ Func) (PC) pure { host expr "${self}.Entry()" }
+        pub fn FileLine(self ∈ Func, pc ∈ PC) (file ∈ bytestring, line ∈ Int) pure { host expr "${self}.FileLine(${pc})" }
+    }
+    // Zero until ReadMemStats writes them.
+    module MemStats {
+        // bytes of objects live, or dead and not yet swept
+        pub fn Alloc(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.Alloc" }
+        // bytes ever allocated: it only rises
+        pub fn TotalAlloc(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.TotalAlloc" }
+        // bytes asked of the system, all told
+        pub fn Sys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.Sys" }
+        pub fn Lookups(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.Lookups" }
+        // objects ever allocated
+        pub fn Mallocs(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.Mallocs" }
+        // objects ever freed; Mallocs − Frees are live
+        pub fn Frees(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.Frees" }
+        pub fn HeapAlloc(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.HeapAlloc" }
+        pub fn HeapSys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.HeapSys" }
+        pub fn HeapIdle(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.HeapIdle" }
+        pub fn HeapInuse(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.HeapInuse" }
+        // bytes given back to the system
+        pub fn HeapReleased(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.HeapReleased" }
+        pub fn HeapObjects(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.HeapObjects" }
+        pub fn StackInuse(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.StackInuse" }
+        pub fn StackSys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.StackSys" }
+        pub fn MSpanInuse(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.MSpanInuse" }
+        pub fn MSpanSys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.MSpanSys" }
+        pub fn MCacheInuse(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.MCacheInuse" }
+        pub fn MCacheSys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.MCacheSys" }
+        pub fn BuckHashSys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.BuckHashSys" }
+        pub fn GCSys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.GCSys" }
+        pub fn OtherSys(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.OtherSys" }
+        // the heap at which the next collection begins
+        pub fn NextGC(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.NextGC" }
+        // when the last ended, in nanoseconds since 1970, 0 for none
+        pub fn LastGC(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.LastGC" }
+        pub fn PauseTotalNs(self ∈ MemStats) (0..2^64-1) pure { host expr "${self}.PauseTotalNs" }
+        // The last 256 pauses, a ring: the n-th collection's, n ≥ 1, at (n + 255) mod 256, and when it ended
+        pub fn PauseNs(self ∈ MemStats, i ∈ 0..255) (0..2^64-1) pure { host expr "${self}.PauseNs[${i}]" }
+        pub fn PauseEnd(self ∈ MemStats, i ∈ 0..255) (0..2^64-1) pure { host expr "${self}.PauseEnd[${i}]" }
+        pub fn NumGC(self ∈ MemStats) (0..2^32-1) pure { host expr "${self}.NumGC" }
+        pub fn NumForcedGC(self ∈ MemStats) (0..2^32-1) pure { host expr "${self}.NumForcedGC" }
+        // the part of the processors' time the collector took, 0 to 1
+        pub fn GCCPUFraction(self ∈ MemStats) (F64) pure { host expr "${self}.GCCPUFraction" }
+        // BySize[i] is of the objects longer than BySize[i-1].Size and no longer than its own
+        pub fn Size(self ∈ MemStats, i ∈ 0..60) (0..2^32-1) pure { host expr "${self}.BySize[${i}].Size" }
+        pub fn SizeMallocs(self ∈ MemStats, i ∈ 0..60) (0..2^64-1) pure { host expr "${self}.BySize[${i}].Mallocs" }
+        pub fn SizeFrees(self ∈ MemStats, i ∈ 0..60) (0..2^64-1) pure { host expr "${self}.BySize[${i}].Frees" }
+    }
+}

@@ -1,0 +1,95 @@
+// migrate DRIVER DSN DIR: brings a database's schema up to date. DIR holds files of SQL, 0001_users.sql, 0002_orders.sql, …; those the database
+// has not had are run, in the order of their names, and each is said. The status is 0 when nothing is left to run, 1 when one failed.
+//
+// WHAT IT IS. The database remembers the names it has had, the table `migrations`. With F the files and A the names remembered, the program runs F ∖ A.
+//
+// EACH FILE AND ITS NAME ARE ONE STEP. A transaction is a word of statements taken whole or not at all (targets/go/database/sql.oro), so the file and the
+// line that remembers it are one transaction: A holds a name iff its file was run, whenever the program stops, and to run it again is to go on
+// from there. A failure is Rollback, the identity, and the files after it are not tried, being written for the schema it would have made.
+// (Some databases end a transaction at a CREATE TABLE. There the law is the database's to break.)
+//
+// THE NAME IS AN ARGUMENT and no text put into the statement, so a file may be named anything. `?` is the placeholder of SQLite and MySQL.
+//
+// A DRIVER is a Go package, and which one is the user's, so this is a function of a Go program that imports it (cmd/build/migrate_test.go has one),
+// made by `oro gen -package=main -o=migrate.go examples/db/migrate.oro`:
+//
+//     package main
+//     import _ "modernc.org/sqlite"
+//     func main() { MigrateMain() }
+use go
+use go/os as gos
+use go/database/sql
+use go/database/sql/DB
+use go/database/sql/Row
+use go/database/sql/Tx
+use go/fmt
+use go/io/fs/DirEntry
+use go/path/filepath
+use go/strings
+use result
+
+memory = "CREATE TABLE IF NOT EXISTS migrations (name VARCHAR(255) PRIMARY KEY)"
+
+// whether name ∈ A
+fn had(db, name) {
+    (n, e) = Row.Scan(DB.QueryRow(db, "SELECT COUNT(*) FROM migrations WHERE name = ?", name), out Int)
+    try result.'ok(u) = e { result.'ok(n > 0) }
+}
+
+// one step: the file's text, then its name
+fn step(tx, name, text) {
+    try result.'ok(r) = Tx.Exec(tx, text), result.'ok(s) = Tx.Exec(tx, "INSERT INTO migrations (name) VALUES (?)", name) { Tx.Commit(tx) }
+}
+
+fn apply(db, dir, name) {
+    try result.'ok(b) = gos.ReadFile(filepath.Join(dir, name)), result.'ok(tx) = DB.Begin(db) {
+        r = step(tx, name, go.string_of_bytes(b))
+        ignore(Tx.Rollback(tx))            // after a Commit it does nothing
+        r
+    }
+}
+
+fn say(what, e) { ignore(fmt.Fprintf(gos.Stderr(), "migrate: %s: %v\n", what, e)); 1 }
+
+fn all(db, dir, files) {
+    loop i = 0 {
+        i >= len(files) -> 0
+        else -> {
+            name = DirEntry.Name(files[i])
+            if !strings.HasSuffix(name, ".sql") { again(i + 1) } else {
+                case had(db, name) {
+                    result.'err(e) -> say(name, e)
+                    result.'ok(true) -> again(i + 1)
+                    result.'ok(false) -> case apply(db, dir, name) {
+                        result.'err(e) -> say(name, e)
+                        result.'ok(u) -> { fmt.Println(name); again(i + 1) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+fn run(driver, dsn, dir) {
+    (files, e) = gos.ReadDir(dir)          // sorted by name
+    case e {
+        result.'err(x) -> say(dir, x)
+        result.'ok(u) -> case sql.Open(driver, dsn) {
+            result.'err(x) -> say(driver, x)
+            result.'ok(db) -> {
+                s = case DB.Exec(db, memory) { result.'err(x) -> say(dsn, x); result.'ok(r) -> all(db, dir, files) }
+                ignore(DB.Close(db))
+                s
+            }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    status = if len(av) == 4 { run(av[1], av[2], av[3]) } else {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: migrate DRIVER DSN DIR"))
+        2
+    }
+    gos.Exit(status)
+}

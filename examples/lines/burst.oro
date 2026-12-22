@@ -1,0 +1,64 @@
+// burst N W < LOG: each key that comes N times or more within the last W lines, when it does, with the line's number. A line's key is its first word:
+// an address in a server's log, so this is who asks too often, as fail2ban finds.
+//
+// WHAT IT IS. The last W keys are a ring w of W places, line k at place k mod W, and the count of a key h at line k is #{ j < W : w[j] = h }.
+// Writing h over the oldest key o raises h's count by one unless o = h, so the count comes up to N at line k iff it is N there and o ≠ h: a key
+// is said when it reaches N, and not again until it has been below.
+//
+// WHY NAMES AND NOT TEXTS. Each line is compared with W keys held. unique.Make gives one name a text, equal iff the texts are
+// (targets/go/unique.oro), so the W questions are of a word each, and a key held a thousand times is one text.
+use go
+use go/os as gos
+use go/bufio
+use go/bufio/Scanner
+use go/fmt
+use go/strconv
+use go/strings
+use go/unique
+use result
+
+cap_lines = 2^40
+cap_window = 65536
+
+fn count(w, h, W) {
+    loop j = 0, n = 0 {
+        j >= W -> n
+        go.`==`(w[j], h) -> again(j + 1, n + 1)
+        else -> again(j + 1, n)
+    }
+}
+
+fn run(N ∈ 1..cap_window, W ∈ 1..cap_window) {
+    in = bufio.NewScanner(gos.Stdin())
+    none = unique.Make(go.bytestring)("")          // no line's key: an empty line is passed over
+    var w := array { none : j ∈ 0..W-1 }
+    loop k = 0 {
+        k < cap_lines && Scanner.Scan(in) -> {
+            (key, rest, found) = strings.Cut(Scanner.Text(in), " ")
+            h = unique.Make(go.bytestring)(key)
+            old = w[k % W]
+            w[k % W] := h
+            if go.`!=`(h, none) && go.`!=`(h, old) && count(w, h, W) == N { fmt.Println(k + 1, key) }
+            again(k + 1)
+        }
+        else -> case Scanner.Err(in) {
+            result.'ok(u) -> 0
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "burst:", e)); 1 }
+        }
+    }
+}
+
+fn number(s) {
+    (n, e) = strconv.Atoi(s)
+    case e { result.'ok(u) -> n; result.'err(x) -> 0 }
+}
+
+export fn main() {
+    av = gos.Args()
+    (N, W) = if len(av) == 3 { (number(av[1]), number(av[2])) } else { (0, 0) }
+    status = if N >= 1 && N <= W && W <= cap_window { run(N, W) } else {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: burst N W, 1 <= N <= W <= 65536"))
+        2
+    }
+    gos.Exit(status)
+}

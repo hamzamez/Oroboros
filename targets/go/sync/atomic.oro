@@ -1,0 +1,92 @@
+// sync/atomic, DECLARED BY HAND. Read off src/sync/atomic/{doc,type,value}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. An ATOMIC is one cell whose every operation is a point in one total order (Go's memory model, sequential consistency), so what
+// each does is a step on its value, and what it answers says which side of the step it saw:
+//
+//   Add(d)              x ↦ x + d mod 2ᵏ       the new value
+//   And(m), Or(m)       x ↦ x ∧ m, x ∨ m       the OLD value
+//   Swap(y), Store(y)   x ↦ y                  the old value; nothing
+//   CompareAndSwap(a,b) x ↦ b where x = a      whether it did
+//   Load                x ↦ x                  the value
+//
+// Add is ℤ/2ᵏ's: it wraps, and no `where` keeps it from that, so a program that means ℤ reads the sum as a residue.
+//
+// OF USE WITHOUT CONCURRENCY: none of it says more than a `var` does, and a `var` is the faster of the two. The types are declared so that a
+// program can hold a cell a host keeps by reference; a program of one goroutine has no other reason to have one, which is why the package
+// has a check of its values and no program.
+//
+// NONE IS PURE, Load among them: another goroutine may write between two of them.
+//
+// WHAT IS NOT DECLARED.
+// - The functions over a pointer, AddInt32(addr *int32, …) and its thirty-four like, "consider using the more ergonomic and less error-prone"
+//   methods, as Go says of each: a cell of a program's is Go's int, so it has no address of an int32, and the methods are the same operations.
+// - Uintptr, an address as a number, and Pointer[T]: its T is what the pointer points at, and a host set here names the pointer, "*url.URL",
+//   with no name for url.URL.
+module go/sync/atomic {
+    // atomic.Bool: Bool is the language's own word, so the set has another, and its module the host's
+    pub set Flag = host "*atomic.Bool"
+    pub set Int32 = host "*atomic.Int32"
+    pub set Int64 = host "*atomic.Int64"
+    pub set Uint32 = host "*atomic.Uint32"
+    pub set Uint64 = host "*atomic.Uint64"
+    pub set Value = host "*atomic.Value"
+
+    // The zero of each: false, 0, and a Value that holds nothing
+    pub fn NewBool() (r ∈ Flag) ensure r ↦ _ { host expr "new(atomic.Bool)" import "sync/atomic" }
+    pub fn NewInt32() (r ∈ `go/sync/atomic`.Int32) ensure r ↦ _ { host expr "new(atomic.Int32)" import "sync/atomic" }
+    pub fn NewInt64() (r ∈ `go/sync/atomic`.Int64) ensure r ↦ _ { host expr "new(atomic.Int64)" import "sync/atomic" }
+    pub fn NewUint32() (r ∈ `go/sync/atomic`.Uint32) ensure r ↦ _ { host expr "new(atomic.Uint32)" import "sync/atomic" }
+    pub fn NewUint64() (r ∈ `go/sync/atomic`.Uint64) ensure r ↦ _ { host expr "new(atomic.Uint64)" import "sync/atomic" }
+    pub fn NewValue() (r ∈ `go/sync/atomic`.Value) ensure r ↦ _ { host expr "new(atomic.Value)" import "sync/atomic" }
+
+    module Bool {
+        pub fn Load(self ∈ Flag) (Bool) { host expr "${self}.Load()" }
+        pub fn Store(self ∈ Flag, v ∈ Bool) (Flag) { host stmt "${self}.Store(${v})" }
+        pub fn Swap(self ∈ Flag, new ∈ Bool) (old ∈ Bool) { host expr "${self}.Swap(${new})" }
+        pub fn CompareAndSwap(self ∈ Flag, old ∈ Bool, new ∈ Bool) (Bool) { host expr "${self}.CompareAndSwap(${old}, ${new})" }
+    }
+    module Int32 {
+        pub fn Load(self ∈ `go/sync/atomic`.Int32) (-2^31..2^31-1) { host expr "${self}.Load()" }
+        pub fn Store(self ∈ `go/sync/atomic`.Int32, v ∈ -2^31..2^31-1) (`go/sync/atomic`.Int32) { host stmt "${self}.Store(int32(${v}))" }
+        pub fn Add(self ∈ `go/sync/atomic`.Int32, delta ∈ -2^31..2^31-1) (-2^31..2^31-1) { host expr "${self}.Add(int32(${delta}))" }
+        pub fn And(self ∈ `go/sync/atomic`.Int32, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "${self}.And(int32(${mask}))" }
+        pub fn Or(self ∈ `go/sync/atomic`.Int32, mask ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "${self}.Or(int32(${mask}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Int32, v ∈ -2^31..2^31-1) (old ∈ -2^31..2^31-1) { host expr "${self}.Swap(int32(${v}))" }
+        pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Int32, old ∈ -2^31..2^31-1, new ∈ -2^31..2^31-1) (Bool) { host expr "${self}.CompareAndSwap(int32(${old}), int32(${new}))" }
+    }
+    module Int64 {
+        pub fn Load(self ∈ `go/sync/atomic`.Int64) (-2^63..2^63-1) { host expr "${self}.Load()" }
+        pub fn Store(self ∈ `go/sync/atomic`.Int64, v ∈ -2^63..2^63-1) (`go/sync/atomic`.Int64) { host stmt "${self}.Store(int64(${v}))" }
+        pub fn Add(self ∈ `go/sync/atomic`.Int64, delta ∈ -2^63..2^63-1) (-2^63..2^63-1) { host expr "${self}.Add(int64(${delta}))" }
+        pub fn And(self ∈ `go/sync/atomic`.Int64, mask ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "${self}.And(int64(${mask}))" }
+        pub fn Or(self ∈ `go/sync/atomic`.Int64, mask ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "${self}.Or(int64(${mask}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Int64, v ∈ -2^63..2^63-1) (old ∈ -2^63..2^63-1) { host expr "${self}.Swap(int64(${v}))" }
+        pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Int64, old ∈ -2^63..2^63-1, new ∈ -2^63..2^63-1) (Bool) { host expr "${self}.CompareAndSwap(int64(${old}), int64(${new}))" }
+    }
+    module Uint32 {
+        pub fn Load(self ∈ `go/sync/atomic`.Uint32) (0..2^32-1) { host expr "${self}.Load()" }
+        pub fn Store(self ∈ `go/sync/atomic`.Uint32, v ∈ 0..2^32-1) (`go/sync/atomic`.Uint32) { host stmt "${self}.Store(uint32(${v}))" }
+        pub fn Add(self ∈ `go/sync/atomic`.Uint32, delta ∈ 0..2^32-1) (0..2^32-1) { host expr "${self}.Add(uint32(${delta}))" }
+        pub fn And(self ∈ `go/sync/atomic`.Uint32, mask ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "${self}.And(uint32(${mask}))" }
+        pub fn Or(self ∈ `go/sync/atomic`.Uint32, mask ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "${self}.Or(uint32(${mask}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Uint32, v ∈ 0..2^32-1) (old ∈ 0..2^32-1) { host expr "${self}.Swap(uint32(${v}))" }
+        pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Uint32, old ∈ 0..2^32-1, new ∈ 0..2^32-1) (Bool) { host expr "${self}.CompareAndSwap(uint32(${old}), uint32(${new}))" }
+    }
+    module Uint64 {
+        pub fn Load(self ∈ `go/sync/atomic`.Uint64) (0..2^64-1) { host expr "${self}.Load()" }
+        pub fn Store(self ∈ `go/sync/atomic`.Uint64, v ∈ 0..2^64-1) (`go/sync/atomic`.Uint64) { host stmt "${self}.Store(uint64(${v}))" }
+        pub fn Add(self ∈ `go/sync/atomic`.Uint64, delta ∈ 0..2^64-1) (0..2^64-1) { host expr "${self}.Add(uint64(${delta}))" }
+        pub fn And(self ∈ `go/sync/atomic`.Uint64, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "${self}.And(uint64(${mask}))" }
+        pub fn Or(self ∈ `go/sync/atomic`.Uint64, mask ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "${self}.Or(uint64(${mask}))" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Uint64, v ∈ 0..2^64-1) (old ∈ 0..2^64-1) { host expr "${self}.Swap(uint64(${v}))" }
+        pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Uint64, old ∈ 0..2^64-1, new ∈ 0..2^64-1) (Bool) { host expr "${self}.CompareAndSwap(uint64(${old}), uint64(${new}))" }
+    }
+    // A cell of any one type: the first Store fixes it, and a value of another type after it, or a nil, panics. Load of one that holds
+    // nothing is nil, 'none to every go.as.
+    module Value {
+        pub fn Load(self ∈ `go/sync/atomic`.Value) (go.Value) { host expr "${self}.Load()" }
+        pub fn Store(self ∈ `go/sync/atomic`.Value, v ∈ go.Value) (`go/sync/atomic`.Value) { host stmt "${self}.Store(${v})" }
+        pub fn Swap(self ∈ `go/sync/atomic`.Value, new ∈ go.Value) (old ∈ go.Value) { host expr "${self}.Swap(${new})" }
+        pub fn CompareAndSwap(self ∈ `go/sync/atomic`.Value, old ∈ go.Value, new ∈ go.Value) (Bool) { host expr "${self}.CompareAndSwap(${old}, ${new})" }
+    }
+}

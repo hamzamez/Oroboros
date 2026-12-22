@@ -1,0 +1,77 @@
+// context, DECLARED BY HAND. Read off src/context/context.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A CONTEXT is a node of a TREE whose root is Background: each constructor gives a child of the one it is given. A node
+// carries three things, each read along the path to the root:
+//   Deadline  the least instant set on the path, a meet: WithDeadline(c, d)'s is min(d, c's). None where none was set.
+//   Err       1 + E, none until the node is cancelled, and the same error ever after: an element of the two-step order
+//             none < cancelled, which only rises. Canceled after a cancel function, DeadlineExceeded after the instant.
+//   Value     the nearest binding of a key on the path, an environment: Value(WithValue(c, k, v), k) = v, and at another key it is c's.
+// CANCELLATION IS DOWNWARD CLOSED: a cancelled node's descendants are cancelled with it, and nothing above is. So what a call is given
+// a context for is one answer, "is this still wanted", asked anywhere below. WithoutCancel(c) keeps c's values and begins a new root
+// for the other two. CAUSE is the error the first cancellation on the path was given, Err's own where it was given none.
+//
+// THE CANCEL FUNCTION is the host's function value, an opaque name here, and `call` applies it: idempotent, the first call alone
+// cancels. A program calls it when the work is over ("Failing to call the CancelFunc leaks the child and its children until the parent
+// is canceled"); no declaration states that duty.
+//
+// OF USE WITHOUT CONCURRENCY: a deadline over a host's call that blocks (net's DialContext, an HTTP request, a query) is the host's to
+// keep, on its own timer, so WithTimeout and WithDeadline are what one thread of control needs, with Err and Cause to say why a call
+// ended. Err is impure: the timer changes it between two reads.
+//
+// WHAT IS NOT DECLARED, and what stops it:
+//   - Context.Done, a channel (concurrency-research, not built): what it says, Err says when asked, and nothing here waits for it.
+//   - AfterFunc, whose function the host keeps and calls on a goroutine of its own.
+// A key that Go cannot compare, a table or a map, is the host's panic in WithValue; no set says "comparable", so none states it: a key
+// is a text or a number.
+module go/context {
+    use result
+    pub set Context = host "context.Context"
+    pub set CancelFunc = host "context.CancelFunc"
+    pub set CancelCauseFunc = host "context.CancelCauseFunc"
+
+    // the root, and the same root under the name that says it is not decided yet
+    pub fn Background() (Context) pure { host expr "context.Background()" import "context" }
+    pub fn TODO() (Context) pure { host expr "context.TODO()" import "context" }
+
+    pub fn WithCancel(parent ∈ Context) (Context × CancelFunc) { host expr "context.WithCancel(${parent})" import "context" }
+    pub fn WithCancelCause(parent ∈ Context) (Context × CancelCauseFunc) { host expr "context.WithCancelCause(${parent})" import "context" }
+    pub fn WithDeadline(parent ∈ Context, d ∈ `go/time`.Time) (Context × CancelFunc) {
+        host expr "context.WithDeadline(${parent}, ${d})" import "context"
+    }
+    pub fn WithDeadlineCause(parent ∈ Context, d ∈ `go/time`.Time, cause ∈ error) (Context × CancelFunc) {
+        host expr "context.WithDeadlineCause(${parent}, ${d}, ${cause})" import "context"
+    }
+    // a duration is the integer of nanoseconds it is (time.oro); none or less, and the child is cancelled at once
+    pub fn WithTimeout(parent ∈ Context, timeout ∈ -2^63..2^63-1) (Context × CancelFunc) {
+        host expr "context.WithTimeout(${parent}, time.Duration(${timeout}))" import "context" "time"
+    }
+    pub fn WithTimeoutCause(parent ∈ Context, timeout ∈ -2^63..2^63-1, cause ∈ error) (Context × CancelFunc) {
+        host expr "context.WithTimeoutCause(${parent}, time.Duration(${timeout}), ${cause})" import "context" "time"
+    }
+    pub fn WithValue(parent ∈ Context, key ∈ go.Value, val ∈ go.Value) (Context) {
+        host expr "context.WithValue(${parent}, ${key}, ${val})" import "context"
+    }
+    pub fn WithoutCancel(parent ∈ Context) (Context) { host expr "context.WithoutCancel(${parent})" import "context" }
+    // none while c is not cancelled
+    pub fn Cause(c ∈ Context) (Option(error)) { host expr "context.Cause(${c})" import "context" }
+
+    pub fn Canceled() (error) pure { host expr "context.Canceled" import "context" }
+    pub fn DeadlineExceeded() (error) pure { host expr "context.DeadlineExceeded" import "context" }
+
+    module Context {
+        // "Successive calls to Deadline return the same results"
+        pub fn Deadline(self ∈ Context) (Option(`go/time`.Time)) pure { host expr "${self}.Deadline()" comma_ok }
+        pub fn Err(self ∈ Context) (Option(error)) { host expr "${self}.Err()" }
+        // "Successive calls to Value with the same key returns the same result"; where there is none it is Go's nil, which
+        // go.as(go.Value, T) answers 'none of, whatever T
+        pub fn Value(self ∈ Context, key ∈ go.Value) (go.Value) pure { host expr "${self}.Value(${key})" }
+    }
+    // the host's function, applied
+    module CancelFunc {
+        pub fn call(self ∈ CancelFunc) () { host stmt "${self}()" }
+    }
+    module CancelCauseFunc {
+        // "Calling cancel with nil sets the cause to Canceled", which is to call it with Canceled
+        pub fn call(self ∈ CancelCauseFunc, cause ∈ error) () { host stmt "${self}(${cause})" }
+    }
+}

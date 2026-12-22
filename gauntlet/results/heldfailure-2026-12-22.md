@@ -34,7 +34,7 @@ oro: f, line 5: r holds the result of half, a value of a relevant type (spec/err
 
 ## Found on the way
 
-**A table's rule with an effect** runs once a read: `t = array { { io.print_int(k); k } : k ∈ 0..3 }` prints nothing where t is not read, and twice where `t[1]` is read twice. effects.md says once, where it is written. It is the next step.
+**A table's rule with an effect** runs once a read: `t = array { { io.print_int(k); k } : k ∈ 0..3 }` prints nothing where t is not read, and twice where `t[1]` is read twice. effects.md says once, where it is written. Fixed after it, [ruleeffect](ruleeffect-2026-12-22.md).
 
 ## Paid and bought
 

@@ -1,6 +1,9 @@
 package eval
 
-import "github.com/hamzamez/oroboros/ir"
+import (
+	"github.com/hamzamez/oroboros/core"
+	"github.com/hamzamez/oroboros/ir"
+)
 
 // A TABLE BY A RULE IS A VALUE (ADR 0253; data.md §1). `t = array { e(k) : k ∈ 0..n-1 }` is the graph {(k, e(k))}, and a name bound with
 // `=` never changes (ADR 0047), so what e reads of a cell or a buffer is what it held where t was bound. The graph is not made there: it
@@ -65,6 +68,37 @@ func (e *ev) ruleOf(n, f Val) rule {
 	}
 	return r
 }
+
+// byRule is `array { e(k) : k ∈ 0..n-1 }` where it is written. A rule is read at an index by staging e there, as often as it is read or never,
+// which a term may be that does nothing (effects.md §2). One that runs an effect or writes a place happens once at each index, in order, where it
+// is written, and the table is what it made. Read as a rule, `t = array { { io.print_int(k); k } : … }` printed nothing where t was not read, and
+// twice where t[1] was read twice (ruleeffect-2026-12-22). PlantRuleEffectAtReads reads it so.
+func (e *ev) byRule(n, f Val) Val {
+	r := e.ruleOf(n, f)
+	if e.logic != nil || PlantRuleEffectAtReads || e.impurity(f) == "" {
+		return r
+	}
+	return e.tabulate(r)
+}
+
+// PlantRuleEffectAtReads runs a table's rule where the table is read, whatever it does, as before (TestARulesEffectHappensOnce).
+var PlantRuleEffectAtReads bool
+
+// inOrder is a rule's extension where making an element writes a place: filled by the loop `var t := array { … }` is, which carries what it
+// writes from round to round as any loop does. A tabulation's body has no round before it, and the write was lost. PlantRuleWriteLost.
+func (e *ev) inOrder(t rule) (Val, bool) {
+	if e.logic != nil || PlantRuleWriteLost || e.deedsOf(t.f, map[string]bool{}).writes == "" {
+		return nil, false
+	}
+	if e.tabler == nil {
+		l := e.rd.read(core.FilledBy()).(Lam)
+		e.tabler = &l
+	}
+	return e.apply(clo{lam: *e.tabler}, []Val{t.n, t.f}), true
+}
+
+// PlantRuleWriteLost makes a table whose rule writes a place as one whose does not, as before (TestARulesEffectHappensOnce).
+var PlantRuleWriteLost bool
 
 // reached puts in ls the places v reaches: itself, or through a function's environment or a product's parts. A rule in it holds its own.
 func reached(v Val, seen map[*env]bool, ls map[int]bool) {

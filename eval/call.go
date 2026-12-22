@@ -821,7 +821,7 @@ func (e *ev) prim(name string, as []Val) Val {
 			e.entriesOneSort(as)
 			return graph{as}
 		case "table":
-			return e.ruleOf(as[0], as[1])
+			return e.byRule(as[0], as[1])
 		case "len":
 			return e.length(e.read(as[0]))
 		case "inf", "sup":
@@ -877,7 +877,7 @@ func (e *ev) prim(name string, as []Val) Val {
 		e.entriesOneSort(as)
 		return graph{as}
 	case "table":
-		return e.ruleOf(as[0], as[1])
+		return e.byRule(as[0], as[1])
 	case "map":
 		var rows [][2]Val
 		for i := 0; i+1 < len(as); i += 2 {

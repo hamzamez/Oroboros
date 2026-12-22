@@ -147,6 +147,15 @@ func (p *pruner) effect(s *Stmt) bool {
 	return false
 }
 
+// actsAtEach is whether making a table does something at each index: it is then made though nothing reads it, as a loop that does something is
+// run (effects.md §2). `t = alloc(array { { io.print_int(k); k } : k ∈ 0..3 }); 7` printed nothing. PlantTableActsDropped.
+func (p *pruner) actsAtEach(s *Stmt) bool {
+	return s.Op == OTabulate && !PlantTableActsDropped && p.acts(s.Sub[0])
+}
+
+// PlantTableActsDropped takes out a table nothing reads whatever making it does, as before (TestARulesEffectHappensOnce).
+var PlantTableActsDropped bool
+
 // acts says whether a region does anything.
 func (p *pruner) acts(r *Region) bool {
 	if r.T == TUnreachable {
@@ -179,6 +188,11 @@ func (p *pruner) roots(r *Region, outer bool) {
 		case OIf:
 			if p.acts(s.Sub[0]) || p.acts(s.Sub[1]) {
 				p.mark(s.Args[0])
+			}
+		case OTabulate:
+			if p.actsAtEach(s) {
+				p.mark(s.Args[0])
+				p.answers(s.Sub[0])
 			}
 		case OFn:
 			// a callback's region answers its host
@@ -326,6 +340,8 @@ func (p *pruner) sweep(r *Region) {
 			live = live || p.acts(s.Sub[0]) || p.acts(s.Sub[1])
 		case OLoop:
 			live = live || !p.quietLoop(&s)
+		case OTabulate:
+			live = live || p.actsAtEach(&s)
 		case OFn:
 			live = true
 		case OConst:

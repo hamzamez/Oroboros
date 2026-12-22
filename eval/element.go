@@ -346,7 +346,7 @@ func (e *ev) ran(f Val, as []Val) (Val, bool) {
 		return nil, false
 	}
 	// A CLAIM HAS NO EFFECT (ADR 0049): a call that writes, or runs a host's, is not run for it, and one lent a place is not
-	if !PlantClaimEffectRun && e.impurity(f, map[string]bool{}) != "" {
+	if !PlantClaimEffectRun && e.impurity(f) != "" {
 		return nil, false
 	}
 	vs := make([]Val, len(as))

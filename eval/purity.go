@@ -11,61 +11,100 @@ import (
 // outside it writes a captured place; an application of an impure primitive, or of a definition whose body has one, runs an
 // effect. PlantArgPurityUnowed takes it again.
 
+// deeds is what a function does that no function does: a place it did not make that it writes, and an effect it runs, "" where it does neither.
+type deeds struct{ writes, runs string }
+
 // impurity is why f is no function, or "".
-func (e *ev) impurity(f Val, seen map[string]bool) string {
+func (e *ev) impurity(f Val) string {
+	d := e.deedsOf(f, map[string]bool{})
+	if d.writes != "" {
+		return "writes " + d.writes
+	}
+	return d.runs
+}
+
+func (e *ev) deedsOf(f Val, seen map[string]bool) deeds {
 	switch g := f.(type) {
 	case glob:
 		if p, ok := e.tg.Prims.Get(g.name); ok && !p.Pure {
-			return "runs an effect, " + core.ShowName(g.name)
+			return deeds{runs: "runs an effect, " + core.ShowName(g.name)}
 		}
 		if d := e.p.Defs[g.name]; d != nil && !seen[g.name] {
 			seen[g.name] = true
-			if why := e.impurity(e.global(g.name), seen); why != "" {
-				return why
-			}
+			return e.deedsOf(e.global(g.name), seen)
 		}
 	case clo:
-		why := e.bodyImpurity(g, seen)
-		if why == "runs an effect" && g.def != "" {
-			why += ", " + core.ShowName(g.def)
+		d := e.bodyDeeds(g, seen)
+		if d.runs == "runs an effect" && g.def != "" {
+			d.runs += ", " + core.ShowName(g.def)
 		}
-		return why
+		return d
 	}
-	return ""
+	return deeds{}
 }
 
-// bodyImpurity is what a closure's body does that no function does.
-func (e *ev) bodyImpurity(c clo, seen map[string]bool) (why string) {
+// bodyDeeds is what a closure's body does.
+func (e *ev) bodyDeeds(c clo, seen map[string]bool) (did deeds) {
+	outside := func(x Exp, d int) (string, bool) { // a place the closure did not make, by its name
+		v, ok := baseVar(x)
+		if !ok || v.D <= d || c.env == nil {
+			return "", false
+		}
+		if p, ok := c.env.at(v.D-d-1, v.I).(place); ok && e.placeName[p.l] != "" {
+			return core.ShowName(e.placeName[p.l]), true
+		}
+		return "a place it captures", true
+	}
+	with := func(o deeds) {
+		if did.writes == "" {
+			did.writes = o.writes
+		}
+		if did.runs == "" && o.runs != "" {
+			did.runs = "runs an effect"
+		}
+	}
 	walkExp(c.lam.Body, 0, func(x Exp, d int) bool {
-		if why != "" {
+		if did.writes != "" && did.runs != "" {
 			return false
 		}
 		switch t := x.(type) {
 		case Assign:
-			if v, ok := baseVar(t.P); ok && v.D > d && c.env != nil {
-				name := "a place it captures"
-				if p, ok := c.env.at(v.D-d-1, v.I).(place); ok && e.placeName[p.l] != "" {
-					name = core.ShowName(e.placeName[p.l])
-				}
-				why = "writes " + name
+			if n, ok := outside(t.P, d); ok && did.writes == "" {
+				did.writes = n
 			}
 		case App:
+			// a function of the program held by a name outside, `g = fn(k) { io.print_int(k); k }`: its application is its body's
+			if v, ok := t.F.(Var); ok && v.D > d && c.env != nil && !PlantHeldFunctionPure {
+				with(e.deedsOf(c.env.at(v.D-d-1, v.I), seen))
+			}
 			// a lemma used, or a spec, is of the logic: it runs nothing (nearbits-2026-12-22; PlantLemmaImpure reads it as a value, which it is not)
 			if g, ok := t.F.(Glob); ok && (e.prog.logicKind(g.Name) == "" || PlantLemmaImpure) {
 				if p, ok := e.tg.Prims.Get(g.Name); ok && !p.Pure {
-					why = "runs an effect"
-				} else if e.p.Defs[g.Name] != nil && !seen[g.Name] {
-					seen[g.Name] = true
-					if c2, ok := e.global(g.Name).(clo); ok && e.bodyImpurity(c2, seen) != "" {
-						why = "runs an effect"
+					with(deeds{runs: "runs an effect"})
+				} else if e.p.Defs[g.Name] != nil {
+					f, _ := e.global(g.Name).(clo)
+					// a place lent to a definition is its to write (inout, linear), as a store is
+					if lent := e.modes(g.Name, f); lent != nil && !PlantLentUnwritten {
+						for i, a := range t.Args {
+							if n, ok := outside(a, d); ok && lent(i) && did.writes == "" {
+								did.writes = n
+							}
+						}
+					}
+					if !seen[g.Name] {
+						seen[g.Name] = true
+						with(deeds{runs: e.bodyDeeds(f, seen).runs})
 					}
 				}
 			}
 		}
 		return true
 	})
-	return why
+	return did
 }
+
+// PlantLentUnwritten reads a place lent to a definition as left alone by it (TestARulesEffectHappensOnce).
+var PlantLentUnwritten bool
 
 // baseVar is the variable a place expression names, through its components and windows.
 func baseVar(x Exp) (Var, bool) {
@@ -160,11 +199,14 @@ func (e *ev) owesPurity(def string, i int, q core.SigParam, a Val) {
 	if _, _, pure := core.ArrowParts(q.Arrow); !pure {
 		return
 	}
-	if why := e.impurity(e.read(a), map[string]bool{}); why != "" {
+	if why := e.impurity(e.read(a)); why != "" {
 		e.refuse("argument %d of %s, at its pure arrow %s, %s: a pure arrow's argument is a function, which writes no place it "+
 			"captures and runs no effect (ADR 0178)", i+1, core.ShowName(def), core.ShowName(q.Name), why)
 	}
 }
+
+// PlantHeldFunctionPure reads the application of a function held by a name as doing nothing (TestARulesEffectHappensOnce).
+var PlantHeldFunctionPure bool
 
 // PlantLemmaImpure reads a lemma a function's body uses as a value of it (TestAComparatorsFunctionMayUseALemma).
 var PlantLemmaImpure bool

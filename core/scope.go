@@ -130,3 +130,14 @@ func localBinder(x string, e, body *Term) *Term {
 	}
 	return App(Name(CellName), e, Fn([]string{x}, body))
 }
+
+// FilledBy is fn(n, f) { var b := array { f(k) : k ∈ 0..n-1 }; b }, the loop a `var`'s table is filled by, of a function given.
+func FilledBy() *Term {
+	loop := App(Name("loop"),
+		Fn([]string{"#i", "#b"}, App(Name("if"), App(Name(">="), Name("#i"), Name("#n")),
+			Name("#b"),
+			App(Name("again"), App(Name("+"), Name("#i"), Int(1)),
+				App(Name("set"), Name("#b"), Name("#i"), App(Name("#f"), Name("#i")))))),
+		Int(0), Name("#b"))
+	return Fn([]string{"#n", "#f"}, App(Name("build"), Name("#n"), Fn([]string{"#b"}, loop)))
+}

@@ -62,6 +62,8 @@ costly, and is kept to the one evaluation written for a reason of its own (§7d)
 
 - a name, a literal and a λ have none: a λ does nothing until it is applied;
 - an application has its arguments' and what its function does: a host's by its word, a definition's its body's, a λ's its body's;
+- a table by a rule has its rule's: one whose rule does nothing is made where it is read, and one whose rule has an effect or writes a `var` is made where it is written, each index once and in order
+  ([ruleeffect-2026-12-22](../../gauntlet/results/ruleeffect-2026-12-22.md));
 - a read of a table is pure, and a read of a buffer or a map that may still be written is in its place among the writes (§7c);
 - a call of a function held in a variable has the effects of what the variable may hold
   ([latent-2026-12-01](../../gauntlet/results/latent-2026-12-01.md)).

@@ -4,7 +4,7 @@ package eval
 
 import "github.com/hamzamez/oroboros/core"
 
-// 237 planted faults, registered so that a memo can key on the active ones.
+// 241 planted faults, registered so that a memo can key on the active ones.
 func init() {
 	core.RegisterPlants("eval", map[string]any{
 		"PlantAbsentNotStatic":          &PlantAbsentNotStatic,
@@ -100,6 +100,7 @@ func init() {
 		"PlantHandedNotGiven":           &PlantHandedNotGiven,
 		"PlantHandedOnUsed":             &PlantHandedOnUsed,
 		"PlantHandleKindsEqual":         &PlantHandleKindsEqual,
+		"PlantHeldFunctionPure":         &PlantHeldFunctionPure,
 		"PlantHeldUnasked":              &PlantHeldUnasked,
 		"PlantHostAnswerUnnamed":        &PlantHostAnswerUnnamed,
 		"PlantHostGivenExempt":          &PlantHostGivenExempt,
@@ -121,6 +122,7 @@ func init() {
 		"PlantLemmaUnnamed":             &PlantLemmaUnnamed,
 		"PlantLentNameIsAfter":          &PlantLentNameIsAfter,
 		"PlantLentOneBuffer":            &PlantLentOneBuffer,
+		"PlantLentUnwritten":            &PlantLentUnwritten,
 		"PlantLentValueShared":          &PlantLentValueShared,
 		"PlantLineUnread":               &PlantLineUnread,
 		"PlantLiteralByIndex":           &PlantLiteralByIndex,
@@ -188,11 +190,13 @@ func init() {
 		"PlantRowStoredInPlace":         &PlantRowStoredInPlace,
 		"PlantRowsEqualAsWords":         &PlantRowsEqualAsWords,
 		"PlantRuleClaimedAsFormula":     &PlantRuleClaimedAsFormula,
+		"PlantRuleEffectAtReads":        &PlantRuleEffectAtReads,
 		"PlantRuleGraphAlways":          &PlantRuleGraphAlways,
 		"PlantRuleGraphForgotten":       &PlantRuleGraphForgotten,
 		"PlantRuleReadAsRule":           &PlantRuleReadAsRule,
 		"PlantRuleReadsNow":             &PlantRuleReadsNow,
 		"PlantRuleSaidNew":              &PlantRuleSaidNew,
+		"PlantRuleWriteLost":            &PlantRuleWriteLost,
 		"PlantRunAtFalseUnasked":        &PlantRunAtFalseUnasked,
 		"PlantRunByIntervalsAlone":      &PlantRunByIntervalsAlone,
 		"PlantRunNeedsEveryValue":       &PlantRunNeedsEveryValue,

@@ -44,6 +44,8 @@ type ev struct {
 	shaping int // inside joinShape: a literal's elements, joined for their shape, are no choice's arms
 	// placeName is each place's binder, for a message
 	placeName map[int]string
+	// tabler is the function that fills a table by a rule, in order (inOrder)
+	tabler *Lam
 	// held is each place's scope, where what is written in it is asked for (held.go)
 	held     map[int]*heldScope
 	heldInit map[int]bool // a cell whose initial value a name still holds: lent to be written, it is copied, never moved
@@ -357,6 +359,11 @@ func (e *ev) table(t Val) tab {
 
 // tabulate is a rule's extension, allocated: a column for each atom of its elements.
 func (e *ev) tabulate(t rule) tab {
+	if v, ok := e.inOrder(t); ok {
+		if made, ok := v.(tab); ok {
+			return e.freeze(made)
+		}
+	}
 	n := e.atom(t.n)
 	shape := e.element(t)
 	k := len(atoms(shape))

@@ -18,8 +18,10 @@
 // keep, on its own timer, so WithTimeout and WithDeadline are what one thread of control needs, with Err and Cause to say why a call
 // ended. Err is impure: the timer changes it between two reads.
 //
+// DONE IS A CHANNEL THAT IS CLOSED when the node is cancelled, and all a program of one thread of control does with it is wait for that: it is declared as the wait (ADR 0265, hamza), a call that blocks. A choice between two events is a node below both: a deadline within an
+// interrupt's context is over at whichever comes first, and Cause says which. Of a node nothing cancels, Background's, the wait does not end.
+//
 // WHAT IS NOT DECLARED, and what stops it:
-//   - Context.Done, a channel (concurrency-research, not built): what it says, Err says when asked, and nothing here waits for it.
 //   - AfterFunc, whose function the host keeps and calls on a goroutine of its own.
 // A key that Go cannot compare, a table or a map, is the host's panic in WithValue; no set says "comparable", so none states it: a key
 // is a text or a number.
@@ -61,6 +63,8 @@ module go/context {
     module Context {
         // "Successive calls to Deadline return the same results"
         pub fn Deadline(self ∈ Context) (Option(`go/time`.Time)) pure { host expr "${self}.Deadline()" comma_ok }
+        // until self is cancelled
+        pub fn Done(self ∈ Context) () { host stmt "<-${self}.Done()" }
         pub fn Err(self ∈ Context) (Option(error)) { host expr "${self}.Err()" }
         // "Successive calls to Value with the same key returns the same result"; where there is none it is Go's nil, which
         // go.as(go.Value, T) answers 'none of, whatever T

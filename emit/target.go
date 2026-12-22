@@ -476,6 +476,8 @@ type Target struct {
 	// "x86-64-v3"`, printed as every function's "target-cpu". Empty is the
 	// triple's baseline, the default.
 	CPU string
+	// WindowCalls and ConsoleCalls are the calls that wait for a window's messages and those that use the console, `window NAME …` and `console NAME …` (ADR 0264): a program that makes one of the first and none of the second is a window's, and its host opens no console for it.
+	WindowCalls, ConsoleCalls []string
 	// Runtime is the LLVM module the triple's code generator calls into
 	// (ADR 0123): `runtime "rt/i686.ll"`, a file under a library directory,
 	// generated from the language by `gen -runtime` and compiled and linked
@@ -775,6 +777,12 @@ func (tg *Target) finish(wrap func(error) error) error {
 	}
 	if err := tg.checkKept(); err != nil {
 		return wrap(err)
+	}
+	for _, n := range append(append([]string(nil), tg.WindowCalls...), tg.ConsoleCalls...) {
+		_, ok := tg.Prims.Get(n)
+		if _, raw := tg.Prims.Get(RawName(n)); !ok && !raw { // one that gives a place back is held by its raw call (retract.go)
+			return fmt.Errorf("`window` and `console` name host calls the target declares, and it declares no %s", core.ShowName(n))
+		}
 	}
 	if err := tg.resolveEdges(); err != nil {
 		return wrap(err)
@@ -2899,6 +2907,13 @@ func (tg *Target) combine(o *Target, from string, how combiner) error {
 	}
 	// A library is a set member, so two layers naming one is not a collision.
 	tg.Link = append(tg.Link, o.Link...)
+	for _, s := range [][2]*[]string{{&tg.WindowCalls, &o.WindowCalls}, {&tg.ConsoleCalls, &o.ConsoleCalls}} {
+		for _, n := range *s[1] {
+			if !contains(*s[0], n) {
+				*s[0] = append(*s[0], n)
+			}
+		}
+	}
 	for _, g := range o.Glue {
 		if !contains(tg.Glue, g) {
 			tg.Glue = append(tg.Glue, g)
@@ -3414,6 +3429,20 @@ func parseTarget(name string, forms []core.TargetForm, path string) (*Target, er
 					return nil, fmt.Errorf("%s: `glue TARGET …` takes target names, got %s", path, f)
 				}
 				frag.Glue = append(frag.Glue, k.Name)
+			}
+		case "window", "console":
+			if len(f.Kids) < 2 {
+				return nil, fmt.Errorf("%s: `%s CALL …` names at least one call, got %s", path, f.Kids[0].Name, f)
+			}
+			for _, k := range f.Kids[1:] {
+				if k.Kind != core.KName {
+					return nil, fmt.Errorf("%s: `%s CALL …` takes the names of host calls, got %s", path, f.Kids[0].Name, f)
+				}
+				if f.Kids[0].Name == "window" {
+					frag.WindowCalls = append(frag.WindowCalls, k.Name)
+				} else {
+					frag.ConsoleCalls = append(frag.ConsoleCalls, k.Name)
+				}
 			}
 		case "triple":
 			if len(f.Kids) != 2 || f.Kids[1].Kind != core.KStr {

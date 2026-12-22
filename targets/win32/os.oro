@@ -83,11 +83,13 @@ module llvm/os {
         true
     }
 
-    // THE BYTES TO STANDARD ERROR (-12). A table past one call's DWORD count is
+    // THE BYTES TO STANDARD ERROR (-12), by a declaration of its own: `console` (win32.oro) asks whether the program uses
+    // processenv's, and every program that stores may end here. A table past one call's DWORD count is
     // not written, and the answer is false.
+    fn std(n ∈ minwindef.DWORD) (r ∈ winnt.HANDLE) { host expr call GetStdHandle stdcall lib "kernel32" }
     pub fn write_err(b ∈ Array(0..255)) (Bool) {
         if len(b) <= 2^32 - 1 {
-            (w, r) = fileapi.WriteFile(processenv.GetStdHandle(4294967284), b)
+            (w, r) = fileapi.WriteFile(std(4294967284), b)
             r != 0
         } else { false }
     }

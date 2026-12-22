@@ -1,0 +1,48 @@
+// pace [-r RATE] [FILE...]: copies the files, or its input, a line at a time and no more than RATE lines a second, 10 where none is said; for a log to be read as it
+// was written, or a program that must not be given all at once. Its status is 0, 1 where a file could not be read, and 2 where it is asked wrongly.
+//
+// Of targets/go/time.oro: a ticker is a stream of instants, one every 1/RATE of a second, and a line is written when the next has come. The time the writing takes is
+// inside the tick, so the rate holds however slow it is; a sleep after each line would add to it.
+use go
+use go/bufio as bufio
+use go/bufio/Scanner as Scanner
+use go/flag as flag
+use go/fmt as fmt
+use go/io as goio
+use go/os as gos
+use go/os/File as File
+use go/time as time
+use go/time/Ticker as Ticker
+use result
+
+fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), msg, what)) }
+
+// copies r a line a tick, and answers whether it was read whole
+fn copy(t, r) {
+    s = bufio.NewScanner(r)
+    n = loop n = 0 { !Scanner.Scan(s) -> n; else -> { ignore(Ticker.C(t)); fmt.Println(Scanner.Text(s)); again(n + 1) } }
+    ignore(n)
+    case Scanner.Err(s) { result.'err(e) -> { say("pace:", e); false }; result.'ok(u) -> { ignore(u); true } }
+}
+
+fn one(t, name) {
+    case gos.Open(name) {
+        result.'err(e) -> { say("pace:", e); false }
+        result.'ok(f) -> { whole = copy(t, f); ignore(File.Close(f)); whole }
+    }
+}
+
+export fn main() {
+    rate = flag.Int("r", 10, "lines a second")
+    flag.Parse()
+    names = flag.Args()
+    r = flag.IntValue(rate)
+    gos.Exit(if r < 1 || r > 1000000 { say("usage: pace [-r RATE] [FILE...], RATE from 1 to 1000000", ""); 2 } else {
+        t = time.NewTicker(1000000000 / r)
+        whole = if len(names) == 0 { copy(t, gos.Stdin()) } else {
+            loop k = 0, whole = true { k == len(names) -> whole; else -> { w = one(t, names[k]); again(k + 1, whole && w) } }
+        }
+        Ticker.Stop(t)
+        if whole { 0 } else { 1 }
+    })
+}

@@ -22,6 +22,7 @@ import (
 	"math"
 	"math/big"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -62,6 +63,22 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	if p.err != nil {
 		return "", fmt.Errorf("%s: %w", f.Name, p.err)
 	}
+	if len(tg.WindowCalls) > 0 {
+		f.Walk(func(r *ir.Region) {
+			for i := range r.Stmts {
+				if r.Stmts[i].Op != ir.OCall {
+					continue
+				}
+				n := r.Stmts[i].Name
+				if d, ok := emit.DeclaredName(n); ok {
+					n = d
+				}
+				if slices.Contains(tg.WindowCalls, n) || slices.Contains(tg.ConsoleCalls, n) {
+					emit.LLVMCalls[n] = true
+				}
+			}
+		})
+	}
 	// A CALLBACK'S WRAPPER (ADR 0133, llvm.md §6c): the function the host
 	// calls, at the claim's convention and C's types, printed with the
 	// function it calls from the claim the text names
@@ -78,6 +95,9 @@ func Func(tg *emit.Target, f *ir.Func) (string, error) {
 	}
 	return out, nil
 }
+
+// PlantConsoleAlways leaves every program the console the build script gives it, as before (TestAWindowsProgramOpensNoConsole).
+var PlantConsoleAlways bool
 
 // Name is a function's LLVM name: its IR name with `-` made `_` (llvm.md §8),
 // so a C driver can name it, and quoted where it holds anything else.
@@ -189,6 +209,13 @@ func FileOf(tg *emit.Target, funcs map[string]string, entry string, inner map[st
 			call = "%r = " + call
 		}
 		fmt.Fprintf(&b, "define void @main() #0 {\nentry:\n  %s\n  unreachable\n}\n\n", call)
+	}
+	// A WINDOW'S PROGRAM SAYS SO ITSELF (ADR 0264): the linker takes the module's directive over the build script's `-subsystem:console`.
+	made := func(ns []string) bool {
+		return slices.ContainsFunc(ns, func(n string) bool { return emit.LLVMCalls[n] })
+	}
+	if entry != "" && made(tg.WindowCalls) && !made(tg.ConsoleCalls) && !PlantConsoleAlways {
+		b.WriteString("!llvm.linker.options = !{!0}\n!0 = !{!\"/SUBSYSTEM:WINDOWS\"}\n")
 	}
 	// nounwind: nothing of ours unwinds (a crash is Σ_OS's exit or a trap), so
 	// no unwind tables. "no-builtins": no loop is rewritten into a call to the C

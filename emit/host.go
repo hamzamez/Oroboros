@@ -30,6 +30,7 @@ func ResetImports() {
 	clear(JavaRecords)
 	clear(LLVMImports)
 	clear(LLVMStrings)
+	clear(LLVMCalls)
 	clear(GoBigConsts)
 	clear(JavaBigConsts)
 	clear(GoTableDecls)
@@ -148,6 +149,7 @@ func JavaConstDecls() string {
 var (
 	LLVMImports = map[string]bool{}
 	LLVMStrings = map[string]string{}
+	LLVMCalls   = map[string]bool{} // those the program makes of the target's `window` and `console` calls
 )
 
 func contains(xs []string, s string) bool {

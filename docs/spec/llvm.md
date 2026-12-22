@@ -89,6 +89,8 @@ string's bytes are the text the language means, and without it `CreateFileA("té
 `tÃ©st.txt` (code page 1252, mastretire-2026-11-03). The language's strings are UTF-8 (strings.md),
 and this makes the identity s ↦ s + 8 the `A` functions' encoding on every string without a NUL. No C runtime is linked unless a primitive names one, and
 every function is `"no-builtins"`, so no loop becomes a call to the runtime's `memset` or `memcpy`.
+**The link is for the console, and a window's program says otherwise itself**: where the program calls one of the target's `window` calls and none of its
+`console` calls, its module ends `!llvm.linker.options = !{!0}`, `/SUBSYSTEM:WINDOWS`, which `lld-link` takes over the command line's (ADR 0264).
 
 ## 3. Types
 

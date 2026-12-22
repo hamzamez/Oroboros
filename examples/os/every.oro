@@ -2,8 +2,8 @@
 // end where COUNT is 0) or the person presses Ctrl-C or closes the console. The command writes where every does. Then every says how many runs there were and how
 // many failed. Its status is 0, 1 where a run failed, and 2 where the command could not be run at all.
 //
-// Of targets/go/os/signal.oro: an interrupt is an element of a context, which this program asks between two steps of its wait and gives to the
-// command, so that Ctrl-C ends the command too.
+// Of targets/go/os/signal.oro: an interrupt is an element of a context, which this program gives to the command, so that Ctrl-C ends the
+// command too, and under which it waits: the wait's deadline is a context below the interrupt's, over at whichever comes first.
 use go
 use go/context as context
 use go/context/Context as Context
@@ -19,18 +19,15 @@ use go/syscall as syscall
 use go/time as time
 use result
 
-STEP = 20000000
-
 fn say(msg, what) { ignore(fmt.Fprintln(gos.Stderr(), msg, what)) }
 
 fn over(ctx) { case Context.Err(ctx) { 'some(e) -> { ignore(e); true }; 'none -> false } }
 
-// waits d nanoseconds, or until ctx is over, asked every STEP
+// waits d nanoseconds, or until ctx is over
 fn wait(ctx, d) {
-    loop left = d {
-        left <= 0 || over(ctx) -> ()
-        else -> { time.Sleep(if left < STEP { left } else { STEP }); again(left - STEP) }
-    }
+    (c, stop) = context.WithTimeout(ctx, d)
+    Context.Done(c)
+    CancelFunc.call(stop)
 }
 
 set Run = 'fine ∪ 'failed ∪ 'lost(error)

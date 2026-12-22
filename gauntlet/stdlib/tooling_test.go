@@ -49,6 +49,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -1981,13 +1982,16 @@ var handDeclared = []handEntry{
 	// PROGRAM FIRST (examples/os/ls.oro): a listing's time, the first package of
 	// K with a file. Time's methods against the survey.
 	{"go", "targets/go", "time.oro", []string{"go/time/Time", "go/time", "go/time/Duration", "go/time/Month", "go/time/Weekday",
-		"go/time/Location", "go/time/ParseError"}, timeMistakes, true, map[string]string{
+		"go/time/Location", "go/time/ParseError", "go/time/Timer", "go/time/Ticker"}, timeMistakes, true, map[string]string{
 		"go/time.Nanosecond":  "a Duration constant the survey does not generate (a named type), held as its integer",
 		"go/time.Microsecond": "a Duration constant the survey does not generate (a named type), held as its integer",
 		"go/time.Millisecond": "a Duration constant the survey does not generate (a named type), held as its integer",
 		"go/time.Second":      "a Duration constant the survey does not generate (a named type), held as its integer",
 		"go/time.Minute":      "a Duration constant the survey does not generate (a named type), held as its integer",
 		"go/time.Hour":        "a Duration constant the survey does not generate (a named type), held as its integer",
+		"go/time.After":       "a wait for the channel the host answers (ADR 0265), which the survey does not read",
+		"go/time/Timer.C":     "a wait for the struct's channel (ADR 0265), a field the survey does not read",
+		"go/time/Ticker.C":    "a wait for the struct's channel (ADR 0265), a field the survey does not read",
 	}, nil, nil},
 	// PROGRAM FIRST (examples/os/wc.oro): a word count's predicate, χ of
 	// Unicode's White_Space, the second package of K with a file.
@@ -2923,6 +2927,18 @@ func agreeInterface(word core.Word, module string, hand map[string]emit.Prim, hr
 			for _, r := range emit.HostResults(h) {
 				g.Results = append(g.Results, hres(r))
 			}
+		}
+		// A WAIT (ADR 0265) is of a channel the host answers, and of nothing else: one of struct{} says that it is over and no more
+		answer := strings.Join(append(slices.Clone(g.Results), g.Result), " ")
+		if waits := strings.HasPrefix(h.Form, "<-"); waits != strings.Contains(answer, "chan") {
+			errs = append(errs, fmt.Errorf("%s: %s by hand, where the host's method answers %q: a wait is of a channel", n, h.Form, answer))
+			continue
+		} else if waits && strings.HasSuffix(strings.TrimSpace(answer), "chan struct") && h.Kind == "stmt" {
+			g.Result, g.Results = "", nil
+			for _, r := range emit.HostResults(h) {
+				g.Results = append(g.Results, hres(r))
+			}
+			g.Form = "<-" + g.Form
 		}
 		if err := agreeOne(word, n, h, g, hres, func(t string) string { return t }, nil); err != nil {
 			errs = append(errs, err)

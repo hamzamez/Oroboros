@@ -327,7 +327,7 @@ func (p *parser) targetDatumAt() (*Term, error) {
 	}
 	if t.kind == tIdent {
 		switch t.text {
-		case "repr", "include", "structural", "backend", "link", "build", "artifact", "data", "glue", "triple", "cpu", "runtime",
+		case "repr", "include", "structural", "backend", "link", "build", "artifact", "data", "glue", "triple", "cpu", "runtime", "window", "console",
 			"underlying", "max_len", "big_repr", "int_repr", "fact", "lemma":
 			return p.modelForm()
 		case "realize":

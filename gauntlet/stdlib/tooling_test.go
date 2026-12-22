@@ -3124,7 +3124,7 @@ func goToHand(t string) string {
 		return "int 0 65535"
 	case "uint32":
 		return "int 0 4294967295"
-	case "uint64":
+	case "uint64", "uint": // the survey spells uint so too, 0..2^64-1
 		return "int 0 18446744073709551615"
 	case "int64":
 		return "int -9223372036854775808 9223372036854775807"

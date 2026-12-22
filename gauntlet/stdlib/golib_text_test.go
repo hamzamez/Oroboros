@@ -50,3 +50,28 @@ func TestAGoMapIsReadAsGoSpellsIt(t *testing.T) {
 		}
 	}
 }
+
+// GO'S uint IS READ 0..2^64-1, as the survey spells it, in a variadic's results that the manifest alone gives (textproto's Conn.Cmd). The faults: a set that holds what no uint
+// is, one past its end or one below 0, and no integer. A set INSIDE the host's is accepted, for a uint as for every integer: agreeOne's rule lets a hand narrow a result
+// it read the source for (math/bits' carry in 0..1), so a wrong narrowing is not this check's to find.
+func TestAGoUintIsReadAsTheSurveySpellsIt(t *testing.T) {
+	if got := goToHandIn("textproto", "uint"); got != "int 0 18446744073709551615" {
+		t.Fatalf("uint is read as %q", got)
+	}
+	same := func(s string) string { return s }
+	declared := func(result string) error {
+		h := emit.Prim{Form: "p.F(%s)", Args: []string{"string"}, Results: []string{result, "error"}}
+		g := emit.Prim{Form: "p.F(", Args: []string{"string"}, Results: []string{goToHand("uint"), "error"}}
+		return agreeOne(core.Word{Lo: -1 << 63, Hi: 1<<63 - 1}, "F", h, g, same, same, nil)
+	}
+	for _, ok := range []string{"int 0 18446744073709551615", "int 0 9223372036854775807"} {
+		if err := declared(ok); err != nil {
+			t.Errorf("%s is refused: %v", ok, err)
+		}
+	}
+	for _, bad := range []string{"int 0 18446744073709551616", "int -1 18446744073709551615", "string"} {
+		if err := declared(bad); err == nil || !strings.Contains(err.Error(), "result 1") {
+			t.Errorf("%s was accepted (%v)", bad, err)
+		}
+	}
+}

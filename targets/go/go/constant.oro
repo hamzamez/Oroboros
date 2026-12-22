@@ -19,6 +19,7 @@
 // FLOAT32VAL answers the float32 as the float64 it is.
 module go/go/constant {
     pub set Value = host "constant.Value"
+    repr Value niche host expr "%s == nil"
 
     // `constant.Int` names the language's set and not the package's number, so three of the kinds are spelled with Kind
     pub Unknown ∈ set { 0 } = host "int(constant.Unknown)" import "go/constant"

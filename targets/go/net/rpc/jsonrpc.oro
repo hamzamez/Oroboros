@@ -1,0 +1,16 @@
+// net/rpc/jsonrpc, DECLARED BY HAND. Read off src/net/rpc/jsonrpc/{client,server}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. JSON-RPC 1.0 as a codec of net/rpc's: a question is {"method": "S.M", "params": [x], "id": n}, its argument in a list of ONE, and an answer
+// {"id": n, "result": y, "error": null}, exactly one of the two last null. So its other end may be of any language, and x and y are what
+// go/encoding/json reads and writes; into a cell of a go.Value it reads any of JSON's values, a number as a float64.
+module go/net/rpc/jsonrpc {
+    use result
+    pub fn Dial(network ∈ bytestring, address ∈ bytestring) (result.Result(`go/net/rpc`.Client, error)) {
+        host expr "jsonrpc.Dial(${network}, ${address})" import "net/rpc/jsonrpc"
+    }
+    pub fn NewClient(conn ∈ `go/io`.ReadWriteCloser) (`go/net/rpc`.Client) { host expr "jsonrpc.NewClient(${conn})" import "net/rpc/jsonrpc" }
+    pub fn NewClientCodec(conn ∈ `go/io`.ReadWriteCloser) (`go/net/rpc`.ClientCodec) { host expr "jsonrpc.NewClientCodec(${conn})" import "net/rpc/jsonrpc" }
+    pub fn NewServerCodec(conn ∈ `go/io`.ReadWriteCloser) (`go/net/rpc`.ServerCodec) { host expr "jsonrpc.NewServerCodec(${conn})" import "net/rpc/jsonrpc" }
+    // net/rpc's own server, until the connection ends
+    pub fn ServeConn(conn ∈ `go/io`.ReadWriteCloser) (`go/io`.ReadWriteCloser) { host stmt "jsonrpc.ServeConn(${conn})" import "net/rpc/jsonrpc" }
+}

@@ -1,0 +1,51 @@
+// runtime/pprof, DECLARED BY HAND. Read off src/runtime/pprof/{pprof,label,runtime}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A PROFILE is a finite multiset of stacks, each with a count, and WriteTo its encoding: for `go tool pprof` where debug is 0, a text where it
+// is more. Go keeps six under a name, goroutine, heap, allocs, threadcreate, block and mutex, and LOOKUP is that partial map, to which NewProfile adds.
+// THE CPU'S IS OF AN INTERVAL, from Start to Stop, a stack a hundredth of a second of work: Start gives its writer to a goroutine of Go's that writes until
+// StopCPUProfile answers, so the file is whole, and may be closed, only after Stop.
+// LABELS are a finite map text ⇀ text that a CONTEXT carries, a later one of a name put over the earlier, and Do runs a function with a context's labels on
+// every stack it leaves in a profile, put back after.
+//
+// WHAT PANICS: NewProfile of a name that is there, Add of a value that is there. Labels of an odd number of texts too, its `where`.
+module go/runtime/pprof {
+    use result
+    pub set Profile = host "*pprof.Profile"
+    pub set LabelSet = host "pprof.LabelSet"
+
+    repr Profile niche host expr "%s == nil"
+
+    // An error where one has begun already
+    pub fn StartCPUProfile(w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "pprof.StartCPUProfile(${w})" import "runtime/pprof" }
+    pub fn StopCPUProfile() () { host stmt "pprof.StopCPUProfile()" import "runtime/pprof" }
+    // Lookup("heap") written: the memory as the last collection left it, so a program calls go/runtime's GC first
+    pub fn WriteHeapProfile(w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "pprof.WriteHeapProfile(${w})" import "runtime/pprof" }
+
+    pub fn Lookup(name ∈ bytestring) (Option(Profile)) { host expr "pprof.Lookup(${name})" import "runtime/pprof" }
+    pub fn Profiles() (Array(Profile)) { host expr "pprof.Profiles()" import "runtime/pprof" }
+    pub fn NewProfile(name ∈ bytestring) (Profile) { host expr "pprof.NewProfile(${name})" import "runtime/pprof" }
+
+    // name, value, name, value …
+    pub fn Labels(args ∈ Array(bytestring)) (LabelSet) pure variadic where len(args) % 2 == 0 { host expr "pprof.Labels(${args}...)" import "runtime/pprof" }
+    pub fn WithLabels(ctx ∈ `go/context`.Context, labels ∈ LabelSet) (`go/context`.Context) { host expr "pprof.WithLabels(${ctx}, ${labels})" import "runtime/pprof" }
+    pub fn Label(ctx ∈ `go/context`.Context, key ∈ bytestring) (Option(bytestring)) pure { host expr "pprof.Label(${ctx}, ${key})" import "runtime/pprof" comma_ok }
+    pub fn SetGoroutineLabels(ctx ∈ `go/context`.Context) (`go/context`.Context) { host stmt "pprof.SetGoroutineLabels(${ctx})" import "runtime/pprof" }
+    // f is given the context with the labels
+    pub fn Do(ctx ∈ `go/context`.Context, labels ∈ LabelSet, f ∈ fn(ctx ∈ `go/context`.Context) () calls 1) (`go/context`.Context) {
+        host stmt "pprof.Do(${ctx}, ${labels}, ${f})" import "runtime/pprof"
+    }
+    // f's answer is whether to go on
+    pub fn ForLabels(ctx ∈ `go/context`.Context, f ∈ fn(key ∈ bytestring, value ∈ bytestring) (more ∈ Bool) ordered) (`go/context`.Context) {
+        host stmt "pprof.ForLabels(${ctx}, ${f})" import "runtime/pprof"
+    }
+
+    module Profile {
+        use result
+        pub fn Name(self ∈ Profile) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn Count(self ∈ Profile) (Int) { host expr "${self}.Count()" }
+        pub fn WriteTo(self ∈ Profile, w ∈ `go/io`.Writer, debug ∈ Int) (result.Result((), error)) { host expr "${self}.WriteTo(${w}, ${debug})" }
+        // The stack that adds x, kept until x is removed; only a program's own profile
+        pub fn Add(self ∈ Profile, x ∈ go.Value, skip ∈ Int) (Profile) { host stmt "${self}.Add(${x}, ${skip})" }
+        pub fn Remove(self ∈ Profile, x ∈ go.Value) (Profile) { host stmt "${self}.Remove(${x})" }
+    }
+}

@@ -1,0 +1,272 @@
+// database/sql, DECLARED BY HAND. Read off src/database/sql/{sql,convert,ctxutil}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA.
+// - A DATABASE is a state S and a statement a map S → S × answer. A DB is a pool of sessions onto it: two statements on a DB may go by two
+//   sessions, so what a session holds (a temporary table, a lock, SET) is kept by a Conn, one session, or a Tx, one session and a transaction.
+// - A TRANSACTION is a word of statements taken as ONE step of the state, or none: Commit is the step, Rollback the identity. Both end it, and
+//   every call after answers ErrTxDone, so `Rollback` after a Commit does nothing and may be written on every path. Isolation says which words
+//   of other sessions it may be interleaved with; LevelSerializable is "none seen".
+// - A QUERY answers a stream of rows: Next moves to the next row and says whether there is one, Scan reads the one it is on, and Err, asked when
+//   Next says no, tells the end of the rows from a failure. A Rows holds its session until Next says no or Close, so one left open
+//   takes a session from the pool for good. A ROW is the first row of a query and its error in one, asked by Scan: ErrNoRows where there is none.
+// - A STATEMENT PREPARED is the same map with its text read once, partial application, run on whichever session is given.
+// - SCAN(out T, …) writes a cell for each column, Go's conversion of the driver's value into T. NULL is no text and no number: into those it is an
+//   error, and into a NullT it is the absent value. NullT.get is the isomorphism of a NullT with Option(T), written here since Go has the pair alone.
+// - A PLACEHOLDER takes a value apart from the statement's text, so no value is read as SQL: a program gives a value as an argument and never by ++.
+//
+// NONE IS PURE but the constants and the reads of a value: each asks a server.
+//
+// A DRIVER is another package, which registers itself under a name when it is imported, and a program imports what a declaration it calls names. So
+// a program linked with one declares a value of it, `host expr "sqlite.Driver{}" import "…"`, and gives it to Register, or is a function of a Go program
+// that imports the driver (examples/db/migrate.oro and its test).
+//
+// WHAT IS NOT DECLARED: Conn.Raw, a function over the driver's own any; ColumnType.ScanType, a reflect.Type; Out, whose Dest is a pointer kept until
+// the call and written by it; the NullT's Scan and Value, the calls Scan and Exec make; ConvertAssign, a driver's; RawBytes, bytes of the
+// driver's own that end at the next Next; Null[T], since `out` takes no set constructor applied, `out sql.Null(Int)`, and nothing else makes one.
+module go/database/sql {
+    use result
+    pub set DB = host "*sql.DB"
+    pub set Conn = host "*sql.Conn"
+    pub set Tx = host "*sql.Tx"
+    pub set Stmt = host "*sql.Stmt"
+    pub set Row = host "*sql.Row"
+    pub set Rows = host "*sql.Rows"
+    pub set ColumnType = host "*sql.ColumnType"
+    pub set TxOptions = host "*sql.TxOptions"
+    pub set Result = host "sql.Result"
+    pub set DBStats = host "sql.DBStats"
+    pub set IsolationLevel = host "sql.IsolationLevel"
+    pub set NamedArg = host "sql.NamedArg"
+    pub set NullBool = host "sql.NullBool"
+    pub set NullByte = host "sql.NullByte"
+    pub set NullFloat64 = host "sql.NullFloat64"
+    pub set NullInt16 = host "sql.NullInt16"
+    pub set NullInt32 = host "sql.NullInt32"
+    pub set NullInt64 = host "sql.NullInt64"
+    pub set NullString = host "sql.NullString"
+    pub set NullTime = host "sql.NullTime"
+
+    // the default options of a transaction
+    repr TxOptions niche host expr "%s == nil"
+
+    pub fn ErrNoRows() (error) pure { host expr "sql.ErrNoRows" import "database/sql" }
+    pub fn ErrTxDone() (error) pure { host expr "sql.ErrTxDone" import "database/sql" }
+    pub fn ErrConnDone() (error) pure { host expr "sql.ErrConnDone" import "database/sql" }
+
+    // The names of the drivers registered, sorted
+    pub fn Drivers() (r ∈ Array(bytestring)) ensure r ↦ _ { host expr "sql.Drivers()" import "database/sql" }
+    // A name registered twice panics.
+    pub fn Register(name ∈ bytestring, driver ∈ `go/database/sql/driver`.Driver) (bytestring) { host stmt "sql.Register(${name}, ${driver})" import "database/sql" }
+    // Asks nothing of the server, which Ping does. The error is a name no driver has, or a dataSourceName the driver cannot read.
+    pub fn Open(driverName ∈ bytestring, dataSourceName ∈ bytestring) (result.Result(DB, error)) {
+        host expr "sql.Open(${driverName}, ${dataSourceName})" import "database/sql"
+    }
+    pub fn OpenDB(c ∈ `go/database/sql/driver`.Connector) (DB) { host expr "sql.OpenDB(${c})" import "database/sql" }
+    // An argument for a placeholder with a name, @name where the driver writes it so
+    pub fn Named(name ∈ bytestring, value ∈ go.Value) (NamedArg) { host expr "sql.Named(${name}, ${value})" import "database/sql" }
+    pub fn NewTxOptions(isolation ∈ 0..7, readOnly ∈ Bool) (TxOptions) {
+        host expr "(&sql.TxOptions{Isolation: sql.IsolationLevel(${isolation}), ReadOnly: ${readOnly}})" import "database/sql"
+    }
+    // A level is its place in Go's list, a number: the more the stronger, but for WriteCommitted and Snapshot, which are some databases' own
+    pub LevelDefault ∈ set { 0 } = host "int(sql.LevelDefault)" import "database/sql"
+    pub LevelReadUncommitted ∈ set { 1 } = host "int(sql.LevelReadUncommitted)" import "database/sql"
+    pub LevelReadCommitted ∈ set { 2 } = host "int(sql.LevelReadCommitted)" import "database/sql"
+    pub LevelWriteCommitted ∈ set { 3 } = host "int(sql.LevelWriteCommitted)" import "database/sql"
+    pub LevelRepeatableRead ∈ set { 4 } = host "int(sql.LevelRepeatableRead)" import "database/sql"
+    pub LevelSnapshot ∈ set { 5 } = host "int(sql.LevelSnapshot)" import "database/sql"
+    pub LevelSerializable ∈ set { 6 } = host "int(sql.LevelSerializable)" import "database/sql"
+    pub LevelLinearizable ∈ set { 7 } = host "int(sql.LevelLinearizable)" import "database/sql"
+    pub fn IsolationLevelOf(n ∈ Int) (IsolationLevel) pure { host expr "sql.IsolationLevel(${n})" import "database/sql" }
+
+    module DB {
+        use result
+        pub fn Exec(self ∈ `go/database/sql`.DB, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(`go/database/sql`.Result, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.Exec(${query}, ${args}...)"
+        }
+        pub fn ExecContext(self ∈ `go/database/sql`.DB, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(`go/database/sql`.Result, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.ExecContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn Query(self ∈ `go/database/sql`.DB, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(Rows, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.Query(${query}, ${args}...)"
+        }
+        pub fn QueryContext(self ∈ `go/database/sql`.DB, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(Rows, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn QueryRow(self ∈ `go/database/sql`.DB, query ∈ bytestring, args ∈ Array(go.Value)) (Row) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryRow(${query}, ${args}...)"
+        }
+        pub fn QueryRowContext(self ∈ `go/database/sql`.DB, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (Row) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryRowContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn Prepare(self ∈ `go/database/sql`.DB, query ∈ bytestring) (result.Result(Stmt, error)) { host expr "${self}.Prepare(${query})" }
+        pub fn PrepareContext(self ∈ `go/database/sql`.DB, ctx ∈ `go/context`.Context, query ∈ bytestring) (result.Result(Stmt, error)) {
+            host expr "${self}.PrepareContext(${ctx}, ${query})"
+        }
+        pub fn Begin(self ∈ `go/database/sql`.DB) (result.Result(Tx, error)) { host expr "${self}.Begin()" }
+        pub fn BeginTx(self ∈ `go/database/sql`.DB, ctx ∈ `go/context`.Context, opts ∈ Option(TxOptions)) (result.Result(Tx, error)) {
+            host expr "${self}.BeginTx(${ctx}, ${opts})"
+        }
+        pub fn Ping(self ∈ `go/database/sql`.DB) (result.Result((), error)) { host expr "${self}.Ping()" }
+        pub fn PingContext(self ∈ `go/database/sql`.DB, ctx ∈ `go/context`.Context) (result.Result((), error)) { host expr "${self}.PingContext(${ctx})" }
+        pub fn Conn(self ∈ `go/database/sql`.DB, ctx ∈ `go/context`.Context) (result.Result(`go/database/sql`.Conn, error)) { host expr "${self}.Conn(${ctx})" }
+        pub fn Driver(self ∈ `go/database/sql`.DB) (`go/database/sql/driver`.Driver) { host expr "${self}.Driver()" }
+        pub fn Stats(self ∈ `go/database/sql`.DB) (DBStats) { host expr "${self}.Stats()" }
+        pub fn Close(self ∈ `go/database/sql`.DB) (result.Result((), error)) { host expr "${self}.Close()" }
+        // at most n; 0 is no limit for Open, and none kept for Idle, whose negative is none too
+        pub fn SetMaxOpenConns(self ∈ `go/database/sql`.DB, n ∈ Int) (DB) { host stmt "${self}.SetMaxOpenConns(${n})" }
+        pub fn SetMaxIdleConns(self ∈ `go/database/sql`.DB, n ∈ Int) (DB) { host stmt "${self}.SetMaxIdleConns(${n})" }
+        // nanoseconds (go/time); 0 or less is no limit
+        pub fn SetConnMaxLifetime(self ∈ `go/database/sql`.DB, d ∈ -2^63..2^63-1) (DB) { host stmt "${self}.SetConnMaxLifetime(time.Duration(${d}))" import "database/sql" "time" }
+        pub fn SetConnMaxIdleTime(self ∈ `go/database/sql`.DB, d ∈ -2^63..2^63-1) (DB) { host stmt "${self}.SetConnMaxIdleTime(time.Duration(${d}))" import "database/sql" "time" }
+    }
+    // One session, given back to the pool by Close.
+    module Conn {
+        use result
+        pub fn ExecContext(self ∈ `go/database/sql`.Conn, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(`go/database/sql`.Result, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.ExecContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn QueryContext(self ∈ `go/database/sql`.Conn, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(Rows, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn QueryRowContext(self ∈ `go/database/sql`.Conn, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (Row) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryRowContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn PrepareContext(self ∈ `go/database/sql`.Conn, ctx ∈ `go/context`.Context, query ∈ bytestring) (result.Result(Stmt, error)) {
+            host expr "${self}.PrepareContext(${ctx}, ${query})"
+        }
+        pub fn BeginTx(self ∈ `go/database/sql`.Conn, ctx ∈ `go/context`.Context, opts ∈ Option(TxOptions)) (result.Result(Tx, error)) {
+            host expr "${self}.BeginTx(${ctx}, ${opts})"
+        }
+        pub fn PingContext(self ∈ `go/database/sql`.Conn, ctx ∈ `go/context`.Context) (result.Result((), error)) { host expr "${self}.PingContext(${ctx})" }
+        pub fn Close(self ∈ `go/database/sql`.Conn) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module Tx {
+        use result
+        pub fn Exec(self ∈ `go/database/sql`.Tx, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(`go/database/sql`.Result, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.Exec(${query}, ${args}...)"
+        }
+        pub fn ExecContext(self ∈ `go/database/sql`.Tx, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(`go/database/sql`.Result, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.ExecContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn Query(self ∈ `go/database/sql`.Tx, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(Rows, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.Query(${query}, ${args}...)"
+        }
+        pub fn QueryContext(self ∈ `go/database/sql`.Tx, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (result.Result(Rows, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn QueryRow(self ∈ `go/database/sql`.Tx, query ∈ bytestring, args ∈ Array(go.Value)) (Row) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryRow(${query}, ${args}...)"
+        }
+        pub fn QueryRowContext(self ∈ `go/database/sql`.Tx, ctx ∈ `go/context`.Context, query ∈ bytestring, args ∈ Array(go.Value)) (Row) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryRowContext(${ctx}, ${query}, ${args}...)"
+        }
+        pub fn Prepare(self ∈ `go/database/sql`.Tx, query ∈ bytestring) (result.Result(Stmt, error)) { host expr "${self}.Prepare(${query})" }
+        pub fn PrepareContext(self ∈ `go/database/sql`.Tx, ctx ∈ `go/context`.Context, query ∈ bytestring) (result.Result(Stmt, error)) {
+            host expr "${self}.PrepareContext(${ctx}, ${query})"
+        }
+        // A statement prepared outside, run inside
+        pub fn Stmt(self ∈ `go/database/sql`.Tx, stmt ∈ `go/database/sql`.Stmt) (`go/database/sql`.Stmt) { host expr "${self}.Stmt(${stmt})" }
+        pub fn StmtContext(self ∈ `go/database/sql`.Tx, ctx ∈ `go/context`.Context, stmt ∈ `go/database/sql`.Stmt) (`go/database/sql`.Stmt) {
+            host expr "${self}.StmtContext(${ctx}, ${stmt})"
+        }
+        pub fn Commit(self ∈ `go/database/sql`.Tx) (result.Result((), error)) { host expr "${self}.Commit()" }
+        pub fn Rollback(self ∈ `go/database/sql`.Tx) (result.Result((), error)) { host expr "${self}.Rollback()" }
+    }
+    module Stmt {
+        use result
+        pub fn Exec(self ∈ `go/database/sql`.Stmt, args ∈ Array(go.Value)) (result.Result(`go/database/sql`.Result, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.Exec(${args}...)"
+        }
+        pub fn ExecContext(self ∈ `go/database/sql`.Stmt, ctx ∈ `go/context`.Context, args ∈ Array(go.Value)) (result.Result(`go/database/sql`.Result, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.ExecContext(${ctx}, ${args}...)"
+        }
+        pub fn Query(self ∈ `go/database/sql`.Stmt, args ∈ Array(go.Value)) (result.Result(Rows, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.Query(${args}...)"
+        }
+        pub fn QueryContext(self ∈ `go/database/sql`.Stmt, ctx ∈ `go/context`.Context, args ∈ Array(go.Value)) (result.Result(Rows, error)) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryContext(${ctx}, ${args}...)"
+        }
+        pub fn QueryRow(self ∈ `go/database/sql`.Stmt, args ∈ Array(go.Value)) (Row) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryRow(${args}...)"
+        }
+        pub fn QueryRowContext(self ∈ `go/database/sql`.Stmt, ctx ∈ `go/context`.Context, args ∈ Array(go.Value)) (Row) variadic ensure args' == args && args' ↦ _ {
+            host expr "${self}.QueryRowContext(${ctx}, ${args}...)"
+        }
+        pub fn Close(self ∈ `go/database/sql`.Stmt) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module Row {
+        use result
+        // A cell a column, `out T`: ErrNoRows where the query had no row
+        pub fn Scan(self ∈ Row, dest ∈ Array(cell(go.Value))) (result.Result((), error)) variadic { host expr "${self}.Scan(${dest}...)" }
+        pub fn Err(self ∈ `go/database/sql`.Row) (result.Result((), error)) { host expr "${self}.Err()" }
+    }
+    module Rows {
+        use result
+        pub fn Next(self ∈ `go/database/sql`.Rows) (Bool) { host expr "${self}.Next()" }
+        // A cell a column, `out T`; a Scan before a Next is an error
+        pub fn Scan(self ∈ Rows, dest ∈ Array(cell(go.Value))) (result.Result((), error)) variadic { host expr "${self}.Scan(${dest}...)" }
+        pub fn Err(self ∈ `go/database/sql`.Rows) (result.Result((), error)) { host expr "${self}.Err()" }
+        pub fn Close(self ∈ `go/database/sql`.Rows) (result.Result((), error)) { host expr "${self}.Close()" }
+        pub fn Columns(self ∈ `go/database/sql`.Rows) (result.Result(Array(bytestring), error)) { host expr "${self}.Columns()" }
+        pub fn ColumnTypes(self ∈ `go/database/sql`.Rows) (result.Result(Array(ColumnType), error)) { host expr "${self}.ColumnTypes()" }
+        pub fn NextResultSet(self ∈ `go/database/sql`.Rows) (Bool) { host expr "${self}.NextResultSet()" }
+    }
+    // What a statement did. A driver may know neither, and says so by the error.
+    module Result {
+        use result
+        pub fn LastInsertId(self ∈ `go/database/sql`.Result) (result.Result(-2^63..2^63-1, error)) { host expr "${self}.LastInsertId()" }
+        pub fn RowsAffected(self ∈ `go/database/sql`.Result) (result.Result(-2^63..2^63-1, error)) { host expr "${self}.RowsAffected()" }
+    }
+    // What the driver says of a column, fixed when its rows were answered; none where it does not say.
+    module ColumnType {
+        pub fn Name(self ∈ ColumnType) (bytestring) pure { host expr "${self}.Name()" }
+        pub fn DatabaseTypeName(self ∈ ColumnType) (bytestring) pure { host expr "${self}.DatabaseTypeName()" }
+        pub fn DecimalSize(self ∈ ColumnType) (precision ∈ -2^63..2^63-1, scale ∈ -2^63..2^63-1, ok ∈ Bool) pure { host expr "${self}.DecimalSize()" }
+        pub fn Length(self ∈ ColumnType) (Option(-2^63..2^63-1)) pure { host expr "${self}.Length()" comma_ok }
+        pub fn Nullable(self ∈ ColumnType) (nullable ∈ Bool, ok ∈ Bool) pure { host expr "${self}.Nullable()" }
+    }
+    module IsolationLevel {
+        pub fn String(self ∈ IsolationLevel) (bytestring) pure { host expr "${self}.String()" }
+    }
+    // The pool, as it was when it was asked.
+    module DBStats {
+        pub fn MaxOpenConnections(self ∈ DBStats) (Int) pure { host expr "${self}.MaxOpenConnections" }
+        pub fn OpenConnections(self ∈ DBStats) (Int) pure { host expr "${self}.OpenConnections" }
+        pub fn InUse(self ∈ DBStats) (Int) pure { host expr "${self}.InUse" }
+        pub fn Idle(self ∈ DBStats) (Int) pure { host expr "${self}.Idle" }
+        pub fn WaitCount(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "${self}.WaitCount" }
+        pub fn MaxIdleClosed(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "${self}.MaxIdleClosed" }
+        pub fn MaxIdleTimeClosed(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "${self}.MaxIdleTimeClosed" }
+        pub fn MaxLifetimeClosed(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "${self}.MaxLifetimeClosed" }
+        // nanoseconds
+        pub fn WaitDuration(self ∈ DBStats) (-2^63..2^63-1) pure { host expr "int64(${self}.WaitDuration)" }
+    }
+    module NullBool {
+        pub fn get(self ∈ NullBool) (Option(Bool)) pure { host expr "${self}.Bool, ${self}.Valid" comma_ok }
+    }
+    module NullByte {
+        pub fn get(self ∈ NullByte) (Option(0..255)) pure { host expr "${self}.Byte, ${self}.Valid" comma_ok }
+    }
+    module NullFloat64 {
+        pub fn get(self ∈ NullFloat64) (Option(F64)) pure { host expr "${self}.Float64, ${self}.Valid" comma_ok }
+    }
+    module NullInt16 {
+        pub fn get(self ∈ NullInt16) (Option(-32768..32767)) pure { host expr "${self}.Int16, ${self}.Valid" comma_ok }
+    }
+    module NullInt32 {
+        pub fn get(self ∈ NullInt32) (Option(-2^31..2^31-1)) pure { host expr "${self}.Int32, ${self}.Valid" comma_ok }
+    }
+    module NullInt64 {
+        pub fn get(self ∈ NullInt64) (Option(-2^63..2^63-1)) pure { host expr "${self}.Int64, ${self}.Valid" comma_ok }
+    }
+    module NullString {
+        pub fn get(self ∈ NullString) (Option(bytestring)) pure { host expr "${self}.String, ${self}.Valid" comma_ok }
+    }
+    module NullTime {
+        pub fn get(self ∈ NullTime) (Option(`go/time`.Time)) pure { host expr "${self}.Time, ${self}.Valid" comma_ok }
+    }
+    axiom DB ⊆ `go/io`.Closer
+    axiom Conn ⊆ `go/io`.Closer
+    axiom Rows ⊆ `go/io`.Closer
+    axiom Stmt ⊆ `go/io`.Closer
+}

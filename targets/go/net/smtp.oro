@@ -1,0 +1,81 @@
+// net/smtp, DECLARED BY HAND. Read off src/net/smtp/{smtp,auth}.go in the Go 1.27 toolchain (RFC 5321, 1870, 1652, 4954; the package is
+// frozen).
+//
+// THE ALGEBRA.
+// - A CLIENT is one end of a dialogue: each call writes a command and reads its reply, `result.'ok` the one success class the command
+//   expects. So none is pure, and the state is the protocol's, an automaton
+//
+//       greeted ─Hello→ ready ─Mail→ sender ─Rcpt⁺→ recipients ─Data→ writing ─Close→ ready ─Quit→ over,    Reset : any → ready
+//
+//   A call out of its order is the server's refusal, not the client's. Hello is sent by the first call that needs it, with "localhost", and
+//   is an error after one.
+// - A REFUSED Rcpt LEAVES THE STATE AS IT IS: the transaction is over the recipients accepted, so a program that goes on after one sends
+//   to the rest. SENDMAIL is the whole word, stopping at the first refusal, and gives up STARTTLS and AUTH where the server names none.
+// - DATA's writer is dot-stuffing (RFC 5321 §4.5.2), an injective code of lines: a program writes the message as it is. Its Close sends the end
+//   and reads the server's verdict on the message, so a message is accepted when CLOSE says so, and not before. It must be closed before the
+//   client's next call.
+// - EXTENSION(e) is the server's announcement read as a partial map, name ⇀ parameters, names in any case.
+// - AN AUTH is a machine of the mechanism, Start then a Next for each challenge. PlainAuth sends the password only over TLS or to
+//   localhost, and to the host it names alone: anything else is an error with nothing sent.
+//
+// A line that holds a CR or an LF is refused with nothing sent (Hello, Mail, Rcpt, Verify, SendMail's addresses), so no address can add a command.
+//
+// WHAT IS NOT DECLARED: Client.StartTLS and Client.TLSConnectionState, of crypto/tls's Config and ConnectionState, which has no declarations yet;
+// Client.Text, a net/textproto Conn, which has none either; an Auth of the program's own, a value with methods.
+module go/net/smtp {
+    use result
+    pub set Client = host "*smtp.Client"
+    pub set Auth = host "smtp.Auth"
+    // What an Auth is told of the server
+    pub set ServerInfo = host "*smtp.ServerInfo"
+
+    // no authentication
+    repr Auth niche host expr "%s == nil"
+
+    pub fn PlainAuth(identity ∈ bytestring, username ∈ bytestring, password ∈ bytestring, host ∈ bytestring) (Auth) pure {
+        host expr "smtp.PlainAuth(${identity}, ${username}, ${password}, ${host})" import "net/smtp"
+    }
+    pub fn CRAMMD5Auth(username ∈ bytestring, secret ∈ bytestring) (Auth) pure {
+        host expr "smtp.CRAMMD5Auth(${username}, ${secret})" import "net/smtp"
+    }
+    pub fn Dial(addr ∈ bytestring) (result.Result(Client, error)) { host expr "smtp.Dial(${addr})" import "net/smtp" }
+    // Reads the server's greeting; host is the name an Auth is asked for. An error closes the connection.
+    pub fn NewClient(conn ∈ `go/net`.Conn, host ∈ bytestring) (result.Result(Client, error)) {
+        host expr "smtp.NewClient(${conn}, ${host})" import "net/smtp"
+    }
+    // msg is the headers, an empty line and the body, its lines ended by CR LF
+    pub fn SendMail(addr ∈ bytestring, a ∈ Option(Auth), from ∈ bytestring, to ∈ Array(bytestring), msg ∈ Array(0..255)) (result.Result((), error))
+            ensure to' == to && to' ↦ _ && msg' == msg && msg' ↦ _ {
+        host expr "smtp.SendMail(${addr}, ${a}, ${from}, ${to}, ${msg})" import "net/smtp"
+    }
+    pub fn NewServerInfo(name ∈ bytestring, tls ∈ Bool, auth ∈ Array(bytestring)) (ServerInfo) {
+        host expr "(&smtp.ServerInfo{Name: ${name}, TLS: ${tls}, Auth: ${auth}})" import "net/smtp"
+    }
+
+    module Client {
+        use result
+        pub fn Hello(self ∈ Client, localName ∈ bytestring) (result.Result((), error)) { host expr "${self}.Hello(${localName})" }
+        pub fn Extension(self ∈ Client, ext ∈ bytestring) (Bool × bytestring) { host expr "${self}.Extension(${ext})" }
+        pub fn Auth(self ∈ Client, a ∈ `go/net/smtp`.Auth) (result.Result((), error)) { host expr "${self}.Auth(${a})" }
+        pub fn Verify(self ∈ Client, addr ∈ bytestring) (result.Result((), error)) { host expr "${self}.Verify(${addr})" }
+        pub fn Mail(self ∈ Client, from ∈ bytestring) (result.Result((), error)) { host expr "${self}.Mail(${from})" }
+        pub fn Rcpt(self ∈ Client, to ∈ bytestring) (result.Result((), error)) { host expr "${self}.Rcpt(${to})" }
+        pub fn Data(self ∈ Client) (result.Result(`go/io`.WriteCloser, error)) { host expr "${self}.Data()" }
+        pub fn Reset(self ∈ Client) (result.Result((), error)) { host expr "${self}.Reset()" }
+        pub fn Noop(self ∈ Client) (result.Result((), error)) { host expr "${self}.Noop()" }
+        // QUIT, and the connection closed when the server agrees
+        pub fn Quit(self ∈ Client) (result.Result((), error)) { host expr "${self}.Quit()" }
+        pub fn Close(self ∈ Client) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    // The mechanism's own calls, for a program that speaks AUTH without a Client (LMTP, a proxy).
+    module Auth {
+        use result
+        pub fn Start(self ∈ `go/net/smtp`.Auth, server ∈ ServerInfo) (proto ∈ bytestring, toServer ∈ Array(0..255), r ∈ result.Result((), error)) {
+            host expr "${self}.Start(${server})"
+        }
+        pub fn Next(self ∈ `go/net/smtp`.Auth, fromServer ∈ Array(0..255), more ∈ Bool) (result.Result(Array(0..255), error)) {
+            host expr "${self}.Next(${fromServer}, ${more})"
+        }
+    }
+    axiom Client ⊆ `go/io`.Closer
+}

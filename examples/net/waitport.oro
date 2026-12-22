@@ -1,0 +1,60 @@
+// waitport HOST:PORT MILLISECONDS: waits until something listens there, asking every 50 ms, and says how many times it asked. The status is 0
+// when it answered, 1 when the time ran out, with the last refusal, and 2 for a command line that is none. What a script runs between
+// starting a server and using it.
+//
+// THE ALGEBRA. One context for the whole wait: its deadline is the least of its own and of what each dial is given, so a dial that would
+// outlast it ends with it (targets/go/context.oro), and "is there time left" is one question, Err, asked in one place. The answer
+// is monotone, none and then always the same error, so once it is an error no later dial is made.
+use go
+use go/os as gos
+use go/context
+use go/context/Context
+use go/context/CancelFunc
+use go/net
+use go/net/Conn
+use go/net/Dialer
+use go/fmt
+use go/strconv
+use go/time
+use result
+
+cap_ms = 2^32
+pause = 50 * time.Millisecond
+
+fn wait(ctx, addr) {
+    d = Dialer.zero()
+    ignore(Dialer.SetTimeout(d, time.Second))
+    loop k = 1 {
+        k > cap_ms -> 1
+        else -> case Dialer.DialContext(d, ctx, "tcp", addr) {
+            result.'ok(c) -> {
+                ignore(Conn.Close(c))
+                fmt.Printf("%s answered at try %d\n", addr, k)
+                0
+            }
+            result.'err(e) -> case Context.Err(ctx) {
+                'some(why) -> { ignore(fmt.Fprintln(gos.Stderr(), "waitport:", why)); 1 }
+                'none -> { time.Sleep(pause); again(k + 1) }
+            }
+        }
+    }
+}
+
+fn usage() { ignore(fmt.Fprintln(gos.Stderr(), "usage: waitport HOST:PORT MILLISECONDS")); 2 }
+
+export fn main() {
+    av = gos.Args()
+    status = if len(av) != 3 { usage() } else {
+        (ms, e) = strconv.Atoi(av[2])
+        case e {
+            result.'err(x) -> usage()
+            result.'ok(u) -> if ms < 0 || ms > cap_ms { usage() } else {
+                (ctx, cancel) = context.WithTimeout(context.Background(), ms * time.Millisecond)
+                s = wait(ctx, av[1])
+                CancelFunc.call(cancel)
+                s
+            }
+        }
+    }
+    gos.Exit(status)
+}

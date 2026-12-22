@@ -1,0 +1,102 @@
+// sync, DECLARED BY HAND. Read off src/sync/*.go in the Go 1.27 toolchain.
+//
+// THE LANGUAGE HAS NO CONCURRENCY (docs/concurrency-research.md is a design), so a program is one goroutine beside those the host runs for its
+// own work, and what each name is worth to it is said first.
+//
+// OF USE TO ONE GOROUTINE
+// - MAP is a finite partial function m : Value ⇀ Value that grows, its keys any comparable values, a text among them, where the language's Map
+//   declares a capacity and has integers for keys. Load is m(k), Store m[k ↦ v], Delete m − k. LoadOrStore(k, v) is the write that keeps:
+//   it answers (m(k), true) where k is there and stores v, (v, false), where it is not, so its Bool is "seen before". CompareAndSwap(k, a, b)
+//   is the write under a guard, done iff m(k) = a. Range is a fold in no order, whose arm answers whether to go on.
+// - ONCE.Do(f) runs f the first time and no other: a latch, f a callback during the call.
+// - A POOL with no New is a bag of values the collector may empty between two calls: Get answers one that was Put, or nil, which go.as reads
+//   as 'none, so a program must have the other way to make one.
+//
+// OF NO USE TO ONE, declared so that a program can hand them to a host that shares. A MUTEX is a bit, Lock 0 → 1 and Unlock 1 → 0; an RWMUTEX
+// a pair (w, r) with w ≤ 1 and w·r = 0; a WAITGROUP a counter in ℕ; a COND a queue of waiters over a Locker. The other end of every
+// one is another goroutine's: Lock of a locked mutex, Wait of a counter above 0 and Cond.Wait stop the program for good (Go: "all goroutines
+// are asleep"), and Unlock of an unlocked one ends it with a fatal error, not a panic.
+//
+// A KEY THAT IS NOT COMPARABLE, a table or a map, panics in every method of Map that takes one, and an `old` that is not in the two Compares:
+// no set of the language says "comparable", so a program gives a number, a text or a Bool.
+//
+// NONE IS PURE: each reads or writes what another goroutine may write.
+//
+// WHAT IS NOT DECLARED: WaitGroup.Go, a goroutine; Pool.New, OnceFunc, OnceValue and OnceValues, which keep a function beyond the call.
+module go/sync {
+    use result
+    pub set Map = host "*sync.Map"
+    pub set Once = host "*sync.Once"
+    pub set Pool = host "*sync.Pool"
+    pub set Mutex = host "*sync.Mutex"
+    pub set RWMutex = host "*sync.RWMutex"
+    pub set WaitGroup = host "*sync.WaitGroup"
+    pub set Cond = host "*sync.Cond"
+    pub set Locker = host "sync.Locker"
+
+    // The zero value of each, which is ready to use.
+    pub fn NewMap() (r ∈ Map) ensure r ↦ _ { host expr "new(sync.Map)" import "sync" }
+    pub fn NewOnce() (r ∈ Once) ensure r ↦ _ { host expr "new(sync.Once)" import "sync" }
+    pub fn NewPool() (r ∈ Pool) ensure r ↦ _ { host expr "new(sync.Pool)" import "sync" }
+    pub fn NewMutex() (r ∈ Mutex) ensure r ↦ _ { host expr "new(sync.Mutex)" import "sync" }
+    pub fn NewRWMutex() (r ∈ RWMutex) ensure r ↦ _ { host expr "new(sync.RWMutex)" import "sync" }
+    pub fn NewWaitGroup() (r ∈ WaitGroup) ensure r ↦ _ { host expr "new(sync.WaitGroup)" import "sync" }
+    pub fn NewCond(l ∈ Locker) (Cond) { host expr "sync.NewCond(${l})" import "sync" }
+
+    module Map {
+        pub fn Load(self ∈ Map, key ∈ go.Value) (Option(go.Value)) { host expr "${self}.Load(${key})" comma_ok }
+        pub fn Store(self ∈ Map, key ∈ go.Value, value ∈ go.Value) (Map) { host stmt "${self}.Store(${key}, ${value})" }
+        pub fn LoadOrStore(self ∈ Map, key ∈ go.Value, value ∈ go.Value) (actual ∈ go.Value, loaded ∈ Bool) {
+            host expr "${self}.LoadOrStore(${key}, ${value})"
+        }
+        pub fn LoadAndDelete(self ∈ Map, key ∈ go.Value) (Option(go.Value)) { host expr "${self}.LoadAndDelete(${key})" comma_ok }
+        pub fn Delete(self ∈ Map, key ∈ go.Value) (Map) { host stmt "${self}.Delete(${key})" }
+        // what the key had
+        pub fn Swap(self ∈ Map, key ∈ go.Value, value ∈ go.Value) (Option(go.Value)) { host expr "${self}.Swap(${key}, ${value})" comma_ok }
+        pub fn CompareAndSwap(self ∈ Map, key ∈ go.Value, old ∈ go.Value, new ∈ go.Value) (Bool) {
+            host expr "${self}.CompareAndSwap(${key}, ${old}, ${new})"
+        }
+        pub fn CompareAndDelete(self ∈ Map, key ∈ go.Value, old ∈ go.Value) (Bool) { host expr "${self}.CompareAndDelete(${key}, ${old})" }
+        pub fn Range(self ∈ Map, f ∈ fn(key ∈ go.Value, value ∈ go.Value) (more ∈ Bool) ordered) (Map) { host stmt "${self}.Range(${f})" }
+        pub fn Clear(self ∈ Map) (Map) { host stmt "${self}.Clear()" }
+    }
+    module Once {
+        pub fn Do(self ∈ Once, f ∈ fn() () calls 0..1) (Once) { host stmt "${self}.Do(${f})" }
+    }
+    module Pool {
+        pub fn Get(self ∈ Pool) (go.Value) { host expr "${self}.Get()" }
+        pub fn Put(self ∈ Pool, x ∈ go.Value) (Pool) { host stmt "${self}.Put(${x})" }
+    }
+    module Mutex {
+        pub fn Lock(self ∈ Mutex) (Mutex) { host stmt "${self}.Lock()" }
+        pub fn TryLock(self ∈ Mutex) (Bool) { host expr "${self}.TryLock()" }
+        pub fn Unlock(self ∈ Mutex) (Mutex) { host stmt "${self}.Unlock()" }
+    }
+    module RWMutex {
+        pub fn Lock(self ∈ RWMutex) (RWMutex) { host stmt "${self}.Lock()" }
+        pub fn TryLock(self ∈ RWMutex) (Bool) { host expr "${self}.TryLock()" }
+        pub fn Unlock(self ∈ RWMutex) (RWMutex) { host stmt "${self}.Unlock()" }
+        pub fn RLock(self ∈ RWMutex) (RWMutex) { host stmt "${self}.RLock()" }
+        pub fn TryRLock(self ∈ RWMutex) (Bool) { host expr "${self}.TryRLock()" }
+        pub fn RUnlock(self ∈ RWMutex) (RWMutex) { host stmt "${self}.RUnlock()" }
+        // The Locker whose two methods are RLock and RUnlock
+        pub fn RLocker(self ∈ RWMutex) (Locker) { host expr "${self}.RLocker()" }
+    }
+    module WaitGroup {
+        // Panics where the counter goes below 0
+        pub fn Add(self ∈ WaitGroup, delta ∈ Int) (WaitGroup) { host stmt "${self}.Add(${delta})" }
+        pub fn Done(self ∈ WaitGroup) (WaitGroup) { host stmt "${self}.Done()" }
+        pub fn Wait(self ∈ WaitGroup) (WaitGroup) { host stmt "${self}.Wait()" }
+    }
+    module Cond {
+        pub fn Wait(self ∈ Cond) (Cond) { host stmt "${self}.Wait()" }
+        pub fn Signal(self ∈ Cond) (Cond) { host stmt "${self}.Signal()" }
+        pub fn Broadcast(self ∈ Cond) (Cond) { host stmt "${self}.Broadcast()" }
+    }
+    module Locker {
+        pub fn Lock(self ∈ Locker) (Locker) { host stmt "${self}.Lock()" }
+        pub fn Unlock(self ∈ Locker) (Locker) { host stmt "${self}.Unlock()" }
+    }
+    axiom Mutex ⊆ Locker
+    axiom RWMutex ⊆ Locker
+}

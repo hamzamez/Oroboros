@@ -1,0 +1,78 @@
+// net/rpc, DECLARED BY HAND. Read off src/net/rpc/{client,server}.go in the Go 1.27 toolchain (the package is frozen).
+//
+// THE ALGEBRA. A CALL is f(x) where f is another program's: a name "Service.Method", an argument sent and a REPLY written into a cell of the caller's. The
+// connection is a stream of numbered questions and a stream of answers in any order, matched by the number, so one Client may have many calls
+// under way; from one goroutine it has one, and Call is a function with an effect. Its error is of three kinds, told apart by go.as: a ServerError, the text
+// the method itself answered with; ErrShutdown, a client that is closed; and the connection's own.
+// - A CODEC is how a question and an answer are written: Go's own, gob (NewClient, Dial), or another's (NewClientWithCodec, go/net/rpc/jsonrpc). The two ends
+//   must have one.
+// - A SERVER is a finite map from names to methods. Accept and ServeConn answer until the listener or the connection ends, on goroutines of Go's.
+//
+// WHAT AN ARGUMENT MAY BE: whatever the codec writes of Go's `any`, a number, a text, a Bool, a table. A Go struct, which most services
+// take, is none a program of this language can make: a record here is its fields, with no type of Go's. By JSON it can be asked all the same: what
+// go/encoding/json reads into a cell of a go.Value is any of JSON's values, and is written as it was (examples/net/callrpc.oro).
+//
+// REGISTER takes a value whose METHODS are the service. A program has values of the host's with methods and none of its own, so to serve
+// something of its own is a wall; the server's half is declared for a value of a package's.
+//
+// WHAT IS NOT DECLARED: Client.Go, which answers by a channel, and Call, what it answers with; Request, Response and the codecs' methods, which are a codec's
+// to write; Server.ServeHTTP, of go/net/http's types, which HandleHTTP registers.
+module go/net/rpc {
+    use result
+    pub set Client = host "*rpc.Client"
+    pub set Server = host "*rpc.Server"
+    pub set ServerError = host "rpc.ServerError"
+    pub set ClientCodec = host "rpc.ClientCodec"
+    pub set ServerCodec = host "rpc.ServerCodec"
+
+    pub fn ErrShutdown() (error) pure { host expr "rpc.ErrShutdown" import "net/rpc" }
+    pub fn DefaultRPCPath() (bytestring) pure { host expr "rpc.DefaultRPCPath" import "net/rpc" }
+    pub fn DefaultDebugPath() (bytestring) pure { host expr "rpc.DefaultDebugPath" import "net/rpc" }
+
+    pub fn Dial(network ∈ bytestring, address ∈ bytestring) (result.Result(Client, error)) { host expr "rpc.Dial(${network}, ${address})" import "net/rpc" }
+    // A server behind an HTTP one, asked with CONNECT, at DefaultRPCPath or at path
+    pub fn DialHTTP(network ∈ bytestring, address ∈ bytestring) (result.Result(Client, error)) {
+        host expr "rpc.DialHTTP(${network}, ${address})" import "net/rpc"
+    }
+    pub fn DialHTTPPath(network ∈ bytestring, address ∈ bytestring, path ∈ bytestring) (result.Result(Client, error)) {
+        host expr "rpc.DialHTTPPath(${network}, ${address}, ${path})" import "net/rpc"
+    }
+    pub fn NewClient(conn ∈ `go/io`.ReadWriteCloser) (Client) { host expr "rpc.NewClient(${conn})" import "net/rpc" }
+    pub fn NewClientWithCodec(codec ∈ ClientCodec) (Client) { host expr "rpc.NewClientWithCodec(${codec})" import "net/rpc" }
+
+    pub fn NewServer() (Server) { host expr "rpc.NewServer()" import "net/rpc" }
+    // The process's own server, as each method of a Server
+    pub fn Register(rcvr ∈ go.Value) (result.Result((), error)) { host expr "rpc.Register(${rcvr})" import "net/rpc" }
+    pub fn RegisterName(name ∈ bytestring, rcvr ∈ go.Value) (result.Result((), error)) { host expr "rpc.RegisterName(${name}, ${rcvr})" import "net/rpc" }
+    pub fn Accept(lis ∈ `go/net`.Listener) (`go/net`.Listener) { host stmt "rpc.Accept(${lis})" import "net/rpc" }
+    pub fn ServeConn(conn ∈ `go/io`.ReadWriteCloser) (`go/io`.ReadWriteCloser) { host stmt "rpc.ServeConn(${conn})" import "net/rpc" }
+    pub fn ServeCodec(codec ∈ ServerCodec) (ServerCodec) { host stmt "rpc.ServeCodec(${codec})" import "net/rpc" }
+    pub fn ServeRequest(codec ∈ ServerCodec) (result.Result((), error)) { host expr "rpc.ServeRequest(${codec})" import "net/rpc" }
+    pub fn HandleHTTP() () { host stmt "rpc.HandleHTTP()" import "net/rpc" }
+
+    module Client {
+        use result
+        // Waits for the answer; reply is a cell, which an error leaves as it was unless the answer itself could not be read
+        pub fn Call(self ∈ Client, serviceMethod ∈ bytestring, args ∈ go.Value, reply ∈ go.Value inout) (result.Result((), error)) {
+            host expr "${self}.Call(${serviceMethod}, ${args}, ${reply})"
+        }
+        pub fn Close(self ∈ Client) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module Server {
+        use result
+        pub fn Register(self ∈ Server, rcvr ∈ go.Value) (result.Result((), error)) { host expr "${self}.Register(${rcvr})" }
+        pub fn RegisterName(self ∈ Server, name ∈ bytestring, rcvr ∈ go.Value) (result.Result((), error)) { host expr "${self}.RegisterName(${name}, ${rcvr})" }
+        // Until the listener is closed
+        pub fn Accept(self ∈ Server, lis ∈ `go/net`.Listener) (Server) { host stmt "${self}.Accept(${lis})" }
+        pub fn ServeConn(self ∈ Server, conn ∈ `go/io`.ReadWriteCloser) (Server) { host stmt "${self}.ServeConn(${conn})" }
+        pub fn ServeCodec(self ∈ Server, codec ∈ ServerCodec) (Server) { host stmt "${self}.ServeCodec(${codec})" }
+        pub fn ServeRequest(self ∈ Server, codec ∈ ServerCodec) (result.Result((), error)) { host expr "${self}.ServeRequest(${codec})" }
+        // A path registered twice panics
+        pub fn HandleHTTP(self ∈ Server, rpcPath ∈ bytestring, debugPath ∈ bytestring) (Server) { host stmt "${self}.HandleHTTP(${rpcPath}, ${debugPath})" }
+    }
+    module ServerError {
+        pub fn Error(self ∈ ServerError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    axiom Client ⊆ `go/io`.Closer
+    axiom ServerError ⊆ error
+}

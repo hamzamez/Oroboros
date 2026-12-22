@@ -1,0 +1,108 @@
+// database/sql/driver, DECLARED BY HAND. Read off src/database/sql/driver/{driver,types}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. The package is the signature a database's package gives a model of, and database/sql the program over any model: a DRIVER opens a
+// CONN, one session, which prepares a STMT and begins a TX; a Stmt with a VALUE for each placeholder answers a RESULT or ROWS. A VALUE is one of six
+// sets, NULL, ℤ₆₄, float64, Bool, bytes, text and a time, in Go's `any`: IsValue is its characteristic function. A VALUECONVERTER is a partial
+// map any ⇀ Value; NULL and NOTNULL lift one over the absent value, taking it and refusing it.
+//
+// WHO CALLS WHOM. A program that has a Driver, from a package or from DB.Driver, may call it here without the pool, which is what this declares.
+// TO BE a driver is to hand Go a value with methods of the program's own, which the language has no way to write: a wall, and the reason
+// the package's other interfaces are not here, each asked of a driver's value by database/sql and by no program (Pinger, SessionResetter, Validator,
+// ConnBeginTx, the Rows' column types, NamedValueChecker, and the deprecated Execer, Queryer and ColumnConverter).
+module go/database/sql/driver {
+    use result
+    pub set Driver = host "driver.Driver"
+    pub set Connector = host "driver.Connector"
+    pub set Conn = host "driver.Conn"
+    pub set Stmt = host "driver.Stmt"
+    pub set Tx = host "driver.Tx"
+    pub set Rows = host "driver.Rows"
+    pub set Result = host "driver.Result"
+    pub set Value = host "driver.Value"
+    pub set ValueConverter = host "driver.ValueConverter"
+    pub set RowsAffected = host "driver.RowsAffected"
+    pub set Null = host "driver.Null"
+    pub set NotNull = host "driver.NotNull"
+
+    pub fn ErrBadConn() (error) pure { host expr "driver.ErrBadConn" import "database/sql/driver" }
+    pub fn ErrSkip() (error) pure { host expr "driver.ErrSkip" import "database/sql/driver" }
+    pub fn ErrRemoveArgument() (error) pure { host expr "driver.ErrRemoveArgument" import "database/sql/driver" }
+    // Whether v is of the six sets as it is
+    pub fn IsValue(v ∈ go.Value) (Bool) pure { host expr "driver.IsValue(${v})" import "database/sql/driver" }
+    pub fn IsScanValue(v ∈ go.Value) (Bool) pure { host expr "driver.IsScanValue(${v})" import "database/sql/driver" }
+    // The Result of a statement that made nothing to count
+    pub fn ResultNoRows() (`go/database/sql/driver`.Result) pure { host expr "driver.ResultNoRows" import "database/sql/driver" }
+    // The four converters Go has: "true", 1 and a Bool to a Bool; to ℤ₆₄ within 32 bits; to bytes or text; and what database/sql does by itself.
+    // Bool and String are the language's own words and Int32 go's, so each has another name here.
+    pub fn BoolConverter() (ValueConverter) pure { host expr "driver.Bool" import "database/sql/driver" }
+    pub fn Int32Converter() (ValueConverter) pure { host expr "driver.Int32" import "database/sql/driver" }
+    pub fn StringConverter() (ValueConverter) pure { host expr "driver.String" import "database/sql/driver" }
+    pub fn DefaultParameterConverter() (ValueConverter) pure { host expr "driver.DefaultParameterConverter" import "database/sql/driver" }
+    // n ↦ the Result that n rows were changed
+    pub fn RowsAffectedOf(n ∈ -2^63..2^63-1) (RowsAffected) pure { host expr "driver.RowsAffected(${n})" import "database/sql/driver" }
+
+    module Driver {
+        use result
+        pub fn Open(self ∈ Driver, name ∈ bytestring) (result.Result(`go/database/sql/driver`.Conn, error)) { host expr "${self}.Open(${name})" }
+    }
+    module Connector {
+        use result
+        pub fn Connect(self ∈ Connector, ctx ∈ `go/context`.Context) (result.Result(`go/database/sql/driver`.Conn, error)) { host expr "${self}.Connect(${ctx})" }
+        pub fn Driver(self ∈ Connector) (`go/database/sql/driver`.Driver) { host expr "${self}.Driver()" }
+    }
+    module Conn {
+        use result
+        pub fn Prepare(self ∈ `go/database/sql/driver`.Conn, query ∈ bytestring) (result.Result(`go/database/sql/driver`.Stmt, error)) { host expr "${self}.Prepare(${query})" }
+        pub fn Begin(self ∈ `go/database/sql/driver`.Conn) (result.Result(`go/database/sql/driver`.Tx, error)) { host expr "${self}.Begin()" }
+        pub fn Close(self ∈ `go/database/sql/driver`.Conn) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module Stmt {
+        use result
+        pub fn Exec(self ∈ `go/database/sql/driver`.Stmt, args ∈ Array(`go/database/sql/driver`.Value)) (result.Result(`go/database/sql/driver`.Result, error)) { host expr "${self}.Exec(${args})" }
+        pub fn Query(self ∈ `go/database/sql/driver`.Stmt, args ∈ Array(`go/database/sql/driver`.Value)) (result.Result(`go/database/sql/driver`.Rows, error)) { host expr "${self}.Query(${args})" }
+        // How many values it takes, −1 where the driver does not know
+        pub fn NumInput(self ∈ `go/database/sql/driver`.Stmt) (Int) { host expr "${self}.NumInput()" }
+        pub fn Close(self ∈ `go/database/sql/driver`.Stmt) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module Tx {
+        use result
+        pub fn Commit(self ∈ `go/database/sql/driver`.Tx) (result.Result((), error)) { host expr "${self}.Commit()" }
+        pub fn Rollback(self ∈ `go/database/sql/driver`.Tx) (result.Result((), error)) { host expr "${self}.Rollback()" }
+    }
+    module Rows {
+        use result
+        pub fn Columns(self ∈ `go/database/sql/driver`.Rows) (Array(bytestring)) { host expr "${self}.Columns()" }
+        // The next row, written into dest, one place a column; io.EOF after the last
+        pub fn Next(self ∈ `go/database/sql/driver`.Rows, dest ∈ Array(`go/database/sql/driver`.Value) linear) (result.Result((), error)) ensure len(dest') == len(dest) {
+            host expr "${self}.Next(${dest})"
+        }
+        pub fn Close(self ∈ `go/database/sql/driver`.Rows) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module Result {
+        use result
+        pub fn LastInsertId(self ∈ `go/database/sql/driver`.Result) (result.Result(-2^63..2^63-1, error)) { host expr "${self}.LastInsertId()" }
+        pub fn RowsAffected(self ∈ `go/database/sql/driver`.Result) (result.Result(-2^63..2^63-1, error)) { host expr "${self}.RowsAffected()" }
+    }
+    module RowsAffected {
+        use result
+        pub fn LastInsertId(self ∈ `go/database/sql/driver`.RowsAffected) (result.Result(-2^63..2^63-1, error)) { host expr "${self}.LastInsertId()" }
+        pub fn RowsAffected(self ∈ `go/database/sql/driver`.RowsAffected) (result.Result(-2^63..2^63-1, error)) { host expr "${self}.RowsAffected()" }
+    }
+    module ValueConverter {
+        use result
+        pub fn ConvertValue(self ∈ ValueConverter, v ∈ go.Value) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.ConvertValue(${v})" }
+    }
+    module Null {
+        use result
+        pub fn new(converter ∈ ValueConverter) (`go/database/sql/driver`.Null) { host expr "(driver.Null{Converter: ${converter}})" import "database/sql/driver" }
+        pub fn ConvertValue(self ∈ `go/database/sql/driver`.Null, v ∈ go.Value) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.ConvertValue(${v})" }
+    }
+    module NotNull {
+        use result
+        pub fn new(converter ∈ ValueConverter) (NotNull) { host expr "(driver.NotNull{Converter: ${converter}})" import "database/sql/driver" }
+        pub fn ConvertValue(self ∈ NotNull, v ∈ go.Value) (result.Result(`go/database/sql/driver`.Value, error)) { host expr "${self}.ConvertValue(${v})" }
+    }
+    axiom RowsAffected ⊆ `go/database/sql/driver`.Result ∩ `go/database/sql`.Result
+    axiom Null ⊆ ValueConverter
+    axiom NotNull ⊆ ValueConverter
+}

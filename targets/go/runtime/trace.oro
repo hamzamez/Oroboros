@@ -1,0 +1,58 @@
+// runtime/trace, DECLARED BY HAND. Read off src/runtime/trace/{trace,annotation,flightrecorder}.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A TRACE is the list of what the scheduler, the collector and the system calls did from Start to Stop, each with its instant, for `go tool
+// trace`. Start gives its writer to a goroutine of Go's that writes until STOP answers, so the file is whole only after it. A REGION is an interval of one
+// goroutine's time with a name, regions nested as brackets are, each End closing the innermost: a word of the Dyck language, and WITHREGION its production, a
+// function between the two. A TASK is an interval of the program's with a name, carried by a context to regions and logs that are its own. All of
+// them cost next to nothing when no trace is on.
+//
+// A FLIGHTRECORDER keeps the last of the trace in memory, at least minAge of it where maxBytes lets it, and writes what it has when it is asked.
+module go/runtime/trace {
+    use result
+    pub set Region = host "*trace.Region"
+    pub set Task = host "*trace.Task"
+    pub set FlightRecorder = host "*trace.FlightRecorder"
+    pub set FlightRecorderConfig = host "trace.FlightRecorderConfig"
+
+    // An error where one has begun already
+    pub fn Start(w ∈ `go/io`.Writer) (result.Result((), error)) { host expr "trace.Start(${w})" import "runtime/trace" }
+    pub fn Stop() () { host stmt "trace.Stop()" import "runtime/trace" }
+    pub fn IsEnabled() (Bool) { host expr "trace.IsEnabled()" import "runtime/trace" }
+
+    pub fn StartRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring) (Region) { host expr "trace.StartRegion(${ctx}, ${regionType})" import "runtime/trace" }
+    pub fn WithRegion(ctx ∈ `go/context`.Context, regionType ∈ bytestring, f ∈ fn() () calls 1) (`go/context`.Context) {
+        host stmt "trace.WithRegion(${ctx}, ${regionType}, ${f})" import "runtime/trace"
+    }
+    pub fn NewTask(pctx ∈ `go/context`.Context, taskType ∈ bytestring) (ctx ∈ `go/context`.Context, task ∈ Task) {
+        host expr "trace.NewTask(${pctx}, ${taskType})" import "runtime/trace"
+    }
+    pub fn Log(ctx ∈ `go/context`.Context, category ∈ bytestring, message ∈ bytestring) (`go/context`.Context) {
+        host stmt "trace.Log(${ctx}, ${category}, ${message})" import "runtime/trace"
+    }
+    pub fn Logf(ctx ∈ `go/context`.Context, category ∈ bytestring, format ∈ bytestring, args ∈ Array(go.Value)) () variadic
+            ensure args' == args && args' ↦ _ {
+        host stmt "trace.Logf(${ctx}, ${category}, ${format}, ${args}...)" import "runtime/trace"
+    }
+
+    // minAge in nanoseconds; 0 of either is Go's own choice
+    pub fn NewFlightRecorderConfig(minAge ∈ -2^63..2^63-1, maxBytes ∈ 0..2^64-1) (FlightRecorderConfig) pure {
+        host expr "(trace.FlightRecorderConfig{MinAge: time.Duration(${minAge}), MaxBytes: ${maxBytes}})" import "runtime/trace" "time"
+    }
+    pub fn NewFlightRecorder(cfg ∈ FlightRecorderConfig) (FlightRecorder) { host expr "trace.NewFlightRecorder(${cfg})" import "runtime/trace" }
+
+    module Region {
+        pub fn End(self ∈ Region) (Region) { host stmt "${self}.End()" }
+    }
+    module Task {
+        pub fn End(self ∈ Task) (Task) { host stmt "${self}.End()" }
+    }
+    module FlightRecorder {
+        use result
+        // An error where another recorder is on
+        pub fn Start(self ∈ FlightRecorder) (result.Result((), error)) { host expr "${self}.Start()" }
+        pub fn Stop(self ∈ FlightRecorder) (FlightRecorder) { host stmt "${self}.Stop()" }
+        pub fn Enabled(self ∈ FlightRecorder) (Bool) { host expr "${self}.Enabled()" }
+        pub fn WriteTo(self ∈ FlightRecorder, w ∈ `go/io`.Writer) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) { host expr "${self}.WriteTo(${w})" }
+    }
+    axiom FlightRecorder ⊆ `go/io`.WriterTo
+}

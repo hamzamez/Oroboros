@@ -152,7 +152,7 @@ func goFuncOf(tg *emit.Target, name string, p emit.Prim) string {
 }
 
 // EVERY TEMPLATE OF THESE FILES IS GO, at the types its header says: a field's read, a conversion and a call with an `any`, which the survey does not declare, are
-// checked by Go's compiler. THE FAULTS: a field the struct has not, and a result of another type.
+// checked by Go's compiler, and so is each axiom T ⊆ S over their sets. THE FAULTS: a field the struct has not, a result of another type, and an interface the type is none of.
 func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
 	tg, err := emit.LoadTarget(filepath.Join(root, "targets", "go"))
 	if err != nil {
@@ -167,6 +167,18 @@ func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
 					plant(n, &p)
 				}
 				fns = append(fns, goFuncOf(tg, strings.NewReplacer("/", "_", ".", "_", "-", "_").Replace(m+"_"+n), p))
+			}
+		}
+		// each axiom T ⊆ S of the file's sets: a value of T's type is assigned to S's
+		for sub, ups := range tg.Implements {
+			if i := strings.LastIndex(sub, "."); i < 0 || sub[:i] != "go/"+strings.TrimSuffix(f.file, ".oro") {
+				continue
+			}
+			if plant != nil && strings.HasSuffix(sub, ".TextNode") {
+				ups = append(append([]string(nil), ups...), "go/io.Reader")
+			}
+			for i, up := range ups {
+				fns = append(fns, fmt.Sprintf("func e_%s_%d(x %s) { var _ %s = x }\n", strings.NewReplacer("/", "_", ".", "_").Replace(sub), i, tg.HostType(sub), tg.HostType(up)))
 			}
 		}
 		sort.Strings(fns)
@@ -219,8 +231,8 @@ func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
 		}
 	})
 	out, err := compile(bad)
-	if err == nil || !strings.Contains(string(out), "Quote undefined") || !strings.Contains(string(out), "a0.True") && !strings.Contains(string(out), "as parse.Node") {
-		t.Errorf("a field that is not there and a result of another type: want both refused, got %v\n%s", err, out)
+	if err == nil || !strings.Contains(string(out), "Quote undefined") || !strings.Contains(string(out), "a0.True") && !strings.Contains(string(out), "as parse.Node") || !strings.Contains(string(out), "io.Reader") {
+		t.Errorf("a field that is not there, a result of another type and a false axiom: want each refused, got %v\n%s", err, out)
 	}
 }
 

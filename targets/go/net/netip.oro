@@ -24,81 +24,81 @@ module go/net/netip {
     pub set AddrPort = host "netip.AddrPort"
 
     // what only the host knows of an address (ADR 0200): its length in bits, 0 for none, and whether it is an IPv4 one embedded
-    pub spec bits(a ∈ Addr) (0..128)
-    pub spec mapped(a ∈ Addr) (Bool)
+    pub spec bits(a ∈ `go/net/netip`.Addr) (0..128)
+    pub spec mapped(a ∈ `go/net/netip`.Addr) (Bool)
 
-    pub fn AddrFrom4(b ∈ Array(0..255)) (r ∈ Addr) pure where len(b) == 4 ensure bits(r) == 32 { host expr "netip.AddrFrom4([4]uint8(${b}))" import "net/netip" }
-    pub fn AddrFrom16(b ∈ Array(0..255)) (r ∈ Addr) pure where len(b) == 16 ensure bits(r) == 128 {
+    pub fn AddrFrom4(b ∈ Array(0..255)) (r ∈ `go/net/netip`.Addr) pure where len(b) == 4 ensure bits(r) == 32 { host expr "netip.AddrFrom4([4]uint8(${b}))" import "net/netip" }
+    pub fn AddrFrom16(b ∈ Array(0..255)) (r ∈ `go/net/netip`.Addr) pure where len(b) == 16 ensure bits(r) == 128 {
         host expr "netip.AddrFrom16([16]uint8(${b}))" import "net/netip"
     }
     // 4 bytes or 16, none otherwise
-    pub fn AddrFromSlice(b ∈ Array(0..255)) (Option(Addr)) pure { host expr "netip.AddrFromSlice(${b})" import "net/netip" comma_ok }
-    pub fn ParseAddr(s ∈ bytestring) (result.Result(Addr, error)) pure { host expr "netip.ParseAddr(${s})" import "net/netip" }
-    pub fn IPv4Unspecified() (r ∈ Addr) pure ensure bits(r) == 32 { host expr "netip.IPv4Unspecified()" import "net/netip" }
-    pub fn IPv6Unspecified() (r ∈ Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6Unspecified()" import "net/netip" }
-    pub fn IPv6Loopback() (r ∈ Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6Loopback()" import "net/netip" }
-    pub fn IPv6LinkLocalAllNodes() (r ∈ Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6LinkLocalAllNodes()" import "net/netip" }
-    pub fn IPv6LinkLocalAllRouters() (r ∈ Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6LinkLocalAllRouters()" import "net/netip" }
+    pub fn AddrFromSlice(b ∈ Array(0..255)) (Option(`go/net/netip`.Addr)) pure { host expr "netip.AddrFromSlice(${b})" import "net/netip" comma_ok }
+    pub fn ParseAddr(s ∈ bytestring) (result.Result(`go/net/netip`.Addr, error)) pure { host expr "netip.ParseAddr(${s})" import "net/netip" }
+    pub fn IPv4Unspecified() (r ∈ `go/net/netip`.Addr) pure ensure bits(r) == 32 { host expr "netip.IPv4Unspecified()" import "net/netip" }
+    pub fn IPv6Unspecified() (r ∈ `go/net/netip`.Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6Unspecified()" import "net/netip" }
+    pub fn IPv6Loopback() (r ∈ `go/net/netip`.Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6Loopback()" import "net/netip" }
+    pub fn IPv6LinkLocalAllNodes() (r ∈ `go/net/netip`.Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6LinkLocalAllNodes()" import "net/netip" }
+    pub fn IPv6LinkLocalAllRouters() (r ∈ `go/net/netip`.Addr) pure ensure bits(r) == 128 { host expr "netip.IPv6LinkLocalAllRouters()" import "net/netip" }
     // an invalid prefix, Bits −1, where bits is no length of a's
-    pub fn PrefixFrom(a ∈ Addr, bits ∈ Word) (Prefix) pure { host expr "netip.PrefixFrom(${a}, ${bits})" import "net/netip" }
+    pub fn PrefixFrom(a ∈ `go/net/netip`.Addr, bits ∈ Word) (Prefix) pure { host expr "netip.PrefixFrom(${a}, ${bits})" import "net/netip" }
     pub fn ParsePrefix(s ∈ bytestring) (result.Result(Prefix, error)) pure { host expr "netip.ParsePrefix(${s})" import "net/netip" }
-    pub fn AddrPortFrom(a ∈ Addr, port ∈ 0..2^16-1) (AddrPort) pure { host expr "netip.AddrPortFrom(${a}, uint16(${port}))" import "net/netip" }
+    pub fn AddrPortFrom(a ∈ `go/net/netip`.Addr, port ∈ 0..2^16-1) (AddrPort) pure { host expr "netip.AddrPortFrom(${a}, uint16(${port}))" import "net/netip" }
     pub fn ParseAddrPort(s ∈ bytestring) (result.Result(AddrPort, error)) pure { host expr "netip.ParseAddrPort(${s})" import "net/netip" }
 
     module Addr {
         use result
         // ═══ WHICH
-        pub fn BitLen(self ∈ Addr) (r ∈ 0..128) pure ensure r == `go/net/netip`.bits(self) { host expr "${self}.BitLen()" import "net/netip" }
-        pub fn IsValid(self ∈ Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.bits(self) != 0 { host expr "${self}.IsValid()" import "net/netip" }
-        pub fn Is4(self ∈ Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.bits(self) == 32 { host expr "${self}.Is4()" import "net/netip" }
-        pub fn Is6(self ∈ Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.bits(self) == 128 { host expr "${self}.Is6()" import "net/netip" }
-        pub fn Is4In6(self ∈ Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.mapped(self) { host expr "${self}.Is4In6()" import "net/netip" }
+        pub fn BitLen(self ∈ `go/net/netip`.Addr) (r ∈ 0..128) pure ensure r == `go/net/netip`.bits(self) { host expr "${self}.BitLen()" import "net/netip" }
+        pub fn IsValid(self ∈ `go/net/netip`.Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.bits(self) != 0 { host expr "${self}.IsValid()" import "net/netip" }
+        pub fn Is4(self ∈ `go/net/netip`.Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.bits(self) == 32 { host expr "${self}.Is4()" import "net/netip" }
+        pub fn Is6(self ∈ `go/net/netip`.Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.bits(self) == 128 { host expr "${self}.Is6()" import "net/netip" }
+        pub fn Is4In6(self ∈ `go/net/netip`.Addr) (r ∈ Bool) pure ensure r ⇔ `go/net/netip`.mapped(self) { host expr "${self}.Is4In6()" import "net/netip" }
         // the IPv4 address a mapped one is of, any other itself
-        pub fn Unmap(self ∈ Addr) (r ∈ Addr) pure ensure `go/net/netip`.mapped(self) ⇒ `go/net/netip`.bits(r) == 32 { host expr "${self}.Unmap()" import "net/netip" }
+        pub fn Unmap(self ∈ `go/net/netip`.Addr) (r ∈ `go/net/netip`.Addr) pure ensure `go/net/netip`.mapped(self) ⇒ `go/net/netip`.bits(r) == 32 { host expr "${self}.Unmap()" import "net/netip" }
 
         // ═══ THE DIGITS
-        pub fn As4(self ∈ Addr) (r ∈ Array(0..255)) pure where `go/net/netip`.bits(self) == 32 || `go/net/netip`.mapped(self) ensure len(r) == 4 {
+        pub fn As4(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure where `go/net/netip`.bits(self) == 32 || `go/net/netip`.mapped(self) ensure len(r) == 4 {
             host expr "${self}.As4()" import "net/netip"
         }
         // an IPv4 address mapped
-        pub fn As16(self ∈ Addr) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.As16()" import "net/netip" }
+        pub fn As16(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure ensure len(r) == 16 { host expr "${self}.As16()" import "net/netip" }
         // 4 bytes, 16, or none
-        pub fn AsSlice(self ∈ Addr) (r ∈ Array(0..255)) pure ensure 8 * len(r) == `go/net/netip`.bits(self) { host expr "${self}.AsSlice()" import "net/netip" }
+        pub fn AsSlice(self ∈ `go/net/netip`.Addr) (r ∈ Array(0..255)) pure ensure 8 * len(r) == `go/net/netip`.bits(self) { host expr "${self}.AsSlice()" import "net/netip" }
 
         // ═══ THE ORDER
-        pub fn Next(self ∈ Addr) (r ∈ Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) || `go/net/netip`.bits(r) == 0 { host expr "${self}.Next()" import "net/netip" }
-        pub fn Prev(self ∈ Addr) (r ∈ Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) || `go/net/netip`.bits(r) == 0 { host expr "${self}.Prev()" import "net/netip" }
-        pub fn Compare(self ∈ Addr, b ∈ Addr) (-1..1) pure { host expr "${self}.Compare(${b})" import "net/netip" }
-        pub fn Less(self ∈ Addr, b ∈ Addr) (Bool) pure { host expr "${self}.Less(${b})" import "net/netip" }
+        pub fn Next(self ∈ `go/net/netip`.Addr) (r ∈ `go/net/netip`.Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) || `go/net/netip`.bits(r) == 0 { host expr "${self}.Next()" import "net/netip" }
+        pub fn Prev(self ∈ `go/net/netip`.Addr) (r ∈ `go/net/netip`.Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) || `go/net/netip`.bits(r) == 0 { host expr "${self}.Prev()" import "net/netip" }
+        pub fn Compare(self ∈ `go/net/netip`.Addr, b ∈ `go/net/netip`.Addr) (-1..1) pure { host expr "${self}.Compare(${b})" import "net/netip" }
+        pub fn Less(self ∈ `go/net/netip`.Addr, b ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.Less(${b})" import "net/netip" }
 
         // ═══ THE CLASSES, each an aligned interval or a few
-        pub fn IsUnspecified(self ∈ Addr) (Bool) pure { host expr "${self}.IsUnspecified()" import "net/netip" }
-        pub fn IsLoopback(self ∈ Addr) (Bool) pure { host expr "${self}.IsLoopback()" import "net/netip" }
-        pub fn IsMulticast(self ∈ Addr) (Bool) pure { host expr "${self}.IsMulticast()" import "net/netip" }
-        pub fn IsInterfaceLocalMulticast(self ∈ Addr) (Bool) pure { host expr "${self}.IsInterfaceLocalMulticast()" import "net/netip" }
-        pub fn IsLinkLocalMulticast(self ∈ Addr) (Bool) pure { host expr "${self}.IsLinkLocalMulticast()" import "net/netip" }
-        pub fn IsLinkLocalUnicast(self ∈ Addr) (Bool) pure { host expr "${self}.IsLinkLocalUnicast()" import "net/netip" }
-        pub fn IsPrivate(self ∈ Addr) (Bool) pure { host expr "${self}.IsPrivate()" import "net/netip" }
-        pub fn IsGlobalUnicast(self ∈ Addr) (Bool) pure { host expr "${self}.IsGlobalUnicast()" import "net/netip" }
+        pub fn IsUnspecified(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsUnspecified()" import "net/netip" }
+        pub fn IsLoopback(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsLoopback()" import "net/netip" }
+        pub fn IsMulticast(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsMulticast()" import "net/netip" }
+        pub fn IsInterfaceLocalMulticast(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsInterfaceLocalMulticast()" import "net/netip" }
+        pub fn IsLinkLocalMulticast(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsLinkLocalMulticast()" import "net/netip" }
+        pub fn IsLinkLocalUnicast(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsLinkLocalUnicast()" import "net/netip" }
+        pub fn IsPrivate(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsPrivate()" import "net/netip" }
+        pub fn IsGlobalUnicast(self ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.IsGlobalUnicast()" import "net/netip" }
 
         // ═══ A ZONE, an IPv6 address's, "" its none
-        pub fn Zone(self ∈ Addr) (bytestring) pure { host expr "${self}.Zone()" import "net/netip" }
-        pub fn WithZone(self ∈ Addr, zone ∈ bytestring) (r ∈ Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) { host expr "${self}.WithZone(${zone})" import "net/netip" }
+        pub fn Zone(self ∈ `go/net/netip`.Addr) (bytestring) pure { host expr "${self}.Zone()" import "net/netip" }
+        pub fn WithZone(self ∈ `go/net/netip`.Addr, zone ∈ bytestring) (r ∈ `go/net/netip`.Addr) pure ensure `go/net/netip`.bits(r) == `go/net/netip`.bits(self) { host expr "${self}.WithZone(${zone})" import "net/netip" }
 
         // ═══ ITS PREFIX of b bits, masked; an error where b is no length of it
-        pub fn Prefix(self ∈ Addr, b ∈ Word) (result.Result(`go/net/netip`.Prefix, error)) pure { host expr "${self}.Prefix(${b})" import "net/netip" }
+        pub fn Prefix(self ∈ `go/net/netip`.Addr, b ∈ Word) (result.Result(`go/net/netip`.Prefix, error)) pure { host expr "${self}.Prefix(${b})" import "net/netip" }
 
         // ═══ TEXT AND BYTES
-        pub fn String(self ∈ Addr) (bytestring) pure { host expr "${self}.String()" import "net/netip" }
+        pub fn String(self ∈ `go/net/netip`.Addr) (bytestring) pure { host expr "${self}.String()" import "net/netip" }
         // every group in full, nothing left out
-        pub fn StringExpanded(self ∈ Addr) (bytestring) pure { host expr "${self}.StringExpanded()" import "net/netip" }
-        pub fn MarshalText(self ∈ Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "net/netip" }
-        pub fn MarshalBinary(self ∈ Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/netip" }
+        pub fn StringExpanded(self ∈ `go/net/netip`.Addr) (bytestring) pure { host expr "${self}.StringExpanded()" import "net/netip" }
+        pub fn MarshalText(self ∈ `go/net/netip`.Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalText()" import "net/netip" }
+        pub fn MarshalBinary(self ∈ `go/net/netip`.Addr) (result.Result(Array(0..255), error)) pure { host expr "${self}.MarshalBinary()" import "net/netip" }
     }
     module Prefix {
         use result
         pub fn Masked(self ∈ Prefix) (Prefix) pure { host expr "${self}.Masked()" import "net/netip" }
-        pub fn Contains(self ∈ Prefix, a ∈ Addr) (Bool) pure { host expr "${self}.Contains(${a})" import "net/netip" }
+        pub fn Contains(self ∈ Prefix, a ∈ `go/net/netip`.Addr) (Bool) pure { host expr "${self}.Contains(${a})" import "net/netip" }
         pub fn Overlaps(self ∈ Prefix, o ∈ Prefix) (Bool) pure { host expr "${self}.Overlaps(${o})" import "net/netip" }
         pub fn IsValid(self ∈ Prefix) (Bool) pure { host expr "${self}.IsValid()" import "net/netip" }
         // an interval of one address

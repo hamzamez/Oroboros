@@ -104,11 +104,11 @@ module go/net/url {
         pub fn String(self ∈ Userinfo) (bytestring) pure { host expr "${self}.String()" import "net/url" }
     }
     module Error {
-        pub fn Error(self ∈ Error) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
-        pub fn Unwrap(self ∈ Error) (error) pure { host expr "${self}.Unwrap()" import "net/url" }
-        pub fn Timeout(self ∈ Error) (Bool) pure { host expr "${self}.Timeout()" import "net/url" }
-        pub fn Temporary(self ∈ Error) (Bool) pure { host expr "${self}.Temporary()" import "net/url" }
-        pub fn new(err ∈ error, op ∈ bytestring, uRL ∈ bytestring) (Error) pure {
+        pub fn Error(self ∈ `go/net/url`.Error) (bytestring) pure { host expr "${self}.Error()" import "net/url" }
+        pub fn Unwrap(self ∈ `go/net/url`.Error) (error) pure { host expr "${self}.Unwrap()" import "net/url" }
+        pub fn Timeout(self ∈ `go/net/url`.Error) (Bool) pure { host expr "${self}.Timeout()" import "net/url" }
+        pub fn Temporary(self ∈ `go/net/url`.Error) (Bool) pure { host expr "${self}.Temporary()" import "net/url" }
+        pub fn new(err ∈ error, op ∈ bytestring, uRL ∈ bytestring) (`go/net/url`.Error) pure {
             host expr "(&url.Error{Err: ${err}, Op: ${op}, URL: ${uRL}})" import "net/url"
         }
     }

@@ -1,0 +1,25 @@
+// net/http/cookiejar, DECLARED BY HAND. Read off src/net/http/cookiejar in the Go 1.27 toolchain (RFC 6265).
+//
+// THE ALGEBRA. A JAR is a finite map J from (domain, path, name) to cookies with an expiry. SetCookies(u, cs) is the action of an answer's
+// cookies on it, each put at its key, over the one there, or taken away where it has expired already; a cookie for a domain that is not
+// u's own is no cookie. Cookies(u) is the restriction of J to the keys that match u, the longer paths first, its expired entries
+// dropped as it is asked, which is why it is not pure: the clock is read, and the entries are written.
+//
+// WHAT IS NOT DECLARED: PublicSuffixList's methods, an interface the program would have to implement (no type of the standard library
+// does), so Options, whose one field it is, is the empty one: a jar that lets a.co.uk set a cookie for co.uk, as Go's does
+// without a list. New answers an error by its type, and none by its body.
+module go/net/http/cookiejar {
+    use result
+    pub set Jar = host "*cookiejar.Jar"
+    pub set Options = host "*cookiejar.Options"
+    pub set PublicSuffixList = host "cookiejar.PublicSuffixList"
+    pub fn NewOptions() (Options) { host expr "new(cookiejar.Options)" import "net/http/cookiejar" }
+    pub fn New(o ∈ Options) (result.Result(Jar, error)) { host expr "cookiejar.New(${o})" import "net/http/cookiejar" }
+    module Jar {
+        // the cookies a request to u carries, a table the call makes
+        pub fn Cookies(self ∈ Jar, u ∈ `go/net/url`.URL) (r ∈ Array(`go/net/http`.Cookie)) ensure r ↦ _ { host expr "${self}.Cookies(${u})" }
+        // an answer's from u; the jar keeps none of the cookies themselves
+        pub fn SetCookies(self ∈ Jar, u ∈ `go/net/url`.URL, cookies ∈ Array(`go/net/http`.Cookie)) (Jar) ensure cookies' == cookies { host stmt "${self}.SetCookies(${u}, ${cookies})" }
+    }
+    axiom Jar ⊆ `go/net/http`.CookieJar
+}

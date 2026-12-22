@@ -1,0 +1,82 @@
+// net/http/httputil, DECLARED BY HAND. Read off src/net/http/httputil in the Go 1.27 toolchain (RFC 9112 §7).
+//
+// THE ALGEBRA.
+// - The DUMPS are the encodings of a request and a response on the wire, as bytes: DumpRequest(q) what a server read, up to the header's
+//   order; DumpRequestOut(q) what a client's transport would send, with what it adds; DumpResponse(a). With body, the body is read to its
+//   end and put back, so the message is read again as it was: the message is changed and restored, and a Body read of it BEFORE is the
+//   stream that was used up. So a dump is not pure.
+// - The CHUNKED coding c : B* → B* writes a word as its chunks, each its length in hexadecimal and its bytes, and ends with the empty one,
+//   which Close writes, with no blank line after it. NewChunkedReader ∘ NewChunkedWriter = id. net/http does both by itself.
+// - A REVERSEPROXY is a handler: a request turned by a function ρ and sent by a transport, the answer copied back. NewSingleHostReverseProxy(u)
+//   is the one whose ρ puts u's scheme, host and path before the request's, the host's own function.
+//
+// CLIENTCONN and SERVERCONN are deprecated since Go 1.0 for net/http's Client and Server: one connection, its requests pipelined by hand.
+//
+// WHAT IS NOT DECLARED, and what stops it: ReverseProxy's Rewrite, Director, ModifyResponse and ErrorHandler, functions the host keeps
+// and applies on its goroutines (golib-http-2026-12-22's first wall), and with them ProxyRequest's use, which only Rewrite is given: its
+// methods are here and no value of it is; a BufferPool the program makes, an interface it would implement.
+module go/net/http/httputil {
+    use result
+    pub set ReverseProxy = host "*httputil.ReverseProxy"
+    pub set ProxyRequest = host "*httputil.ProxyRequest"
+    pub set BufferPool = host "httputil.BufferPool"
+    pub set ClientConn = host "*httputil.ClientConn"
+    pub set ServerConn = host "*httputil.ServerConn"
+    pub fn DumpRequest(req ∈ `go/net/http`.Request, body ∈ Bool) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
+        host expr "httputil.DumpRequest(${req}, ${body})" import "net/http/httputil"
+    }
+    pub fn DumpRequestOut(req ∈ `go/net/http`.Request, body ∈ Bool) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
+        host expr "httputil.DumpRequestOut(${req}, ${body})" import "net/http/httputil"
+    }
+    pub fn DumpResponse(resp ∈ `go/net/http`.Response, body ∈ Bool) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ {
+        host expr "httputil.DumpResponse(${resp}, ${body})" import "net/http/httputil"
+    }
+    pub fn NewChunkedReader(r ∈ `go/io`.Reader) (`go/io`.Reader) { host expr "httputil.NewChunkedReader(${r})" import "net/http/httputil" }
+    pub fn NewChunkedWriter(w ∈ `go/io`.Writer) (`go/io`.WriteCloser) { host expr "httputil.NewChunkedWriter(${w})" import "net/http/httputil" }
+    pub fn ErrLineTooLong() (error) pure { host expr "httputil.ErrLineTooLong" import "net/http/httputil" }
+    pub fn ErrPersistEOF() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrPersistEOF" import "net/http/httputil" }
+    pub fn ErrClosed() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrClosed" import "net/http/httputil" }
+    pub fn ErrPipeline() (`go/net/http`.ProtocolError) pure { host expr "httputil.ErrPipeline" import "net/http/httputil" }
+    pub fn NewSingleHostReverseProxy(target ∈ `go/net/url`.URL) (ReverseProxy) { host expr "httputil.NewSingleHostReverseProxy(${target})" import "net/http/httputil" }
+    pub fn NewClientConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (`go/net/http/httputil`.ClientConn) { host expr "httputil.NewClientConn(${c}, ${r})" import "net/http/httputil" }
+    pub fn NewProxyClientConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (`go/net/http/httputil`.ClientConn) { host expr "httputil.NewProxyClientConn(${c}, ${r})" import "net/http/httputil" }
+    pub fn NewServerConn(c ∈ `go/net`.Conn, r ∈ `go/bufio`.Reader) (ServerConn) { host expr "httputil.NewServerConn(${c}, ${r})" import "net/http/httputil" }
+    module ReverseProxy {
+        pub fn ServeHTTP(self ∈ ReverseProxy, rw ∈ `go/net/http`.ResponseWriter, req ∈ `go/net/http`.Request) (ReverseProxy) { host stmt "${self}.ServeHTTP(${rw}, ${req})" }
+        // the fields that hold no function, written before it serves
+        pub fn SetTransport(self ∈ ReverseProxy, t ∈ `go/net/http`.RoundTripper) (ReverseProxy) { host stmt "${self}.Transport = ${t}" }
+        // below 0 the answer is flushed after each write, and 0 is never but for a stream
+        pub fn SetFlushInterval(self ∈ ReverseProxy, d ∈ -2^63..2^63-1) (ReverseProxy) { host stmt "${self}.FlushInterval = time.Duration(${d})" import "time" }
+        pub fn SetErrorLog(self ∈ ReverseProxy, l ∈ `go/log`.Logger) (ReverseProxy) { host stmt "${self}.ErrorLog = ${l}" }
+        pub fn SetBufferPool(self ∈ ReverseProxy, p ∈ `go/net/http/httputil`.BufferPool) (ReverseProxy) { host stmt "${self}.BufferPool = ${p}" }
+    }
+    module ProxyRequest {
+        pub fn In(self ∈ ProxyRequest) (`go/net/http`.Request) pure { host expr "${self}.In" }
+        pub fn Out(self ∈ ProxyRequest) (`go/net/http`.Request) pure { host expr "${self}.Out" }
+        pub fn SetURL(self ∈ ProxyRequest, target ∈ `go/net/url`.URL) (ProxyRequest) { host stmt "${self}.SetURL(${target})" }
+        pub fn SetXForwarded(self ∈ ProxyRequest) (ProxyRequest) { host stmt "${self}.SetXForwarded()" }
+    }
+    module BufferPool {
+        pub fn Get(self ∈ BufferPool) (Array(0..255)) { host expr "${self}.Get()" }
+        // the pool keeps the table
+        pub fn Put(self ∈ BufferPool, b ∈ Array(0..255)) (BufferPool) { host stmt "${self}.Put(${b})" }
+    }
+    module ClientConn {
+        use result
+        pub fn Close(self ∈ `go/net/http/httputil`.ClientConn) (result.Result((), error)) { host expr "${self}.Close()" }
+        pub fn Do(self ∈ `go/net/http/httputil`.ClientConn, req ∈ `go/net/http`.Request) (result.Result(`go/net/http`.Response, error)) { host expr "${self}.Do(${req})" }
+        pub fn Hijack(self ∈ `go/net/http/httputil`.ClientConn) (`go/net`.Conn × `go/bufio`.Reader) { host expr "${self}.Hijack()" }
+        pub fn Pending(self ∈ `go/net/http/httputil`.ClientConn) (Word) { host expr "${self}.Pending()" }
+        pub fn Read(self ∈ `go/net/http/httputil`.ClientConn, req ∈ `go/net/http`.Request) (result.Result(`go/net/http`.Response, error)) { host expr "${self}.Read(${req})" }
+        pub fn Write(self ∈ `go/net/http/httputil`.ClientConn, req ∈ `go/net/http`.Request) (result.Result((), error)) { host expr "${self}.Write(${req})" }
+    }
+    module ServerConn {
+        use result
+        pub fn Close(self ∈ ServerConn) (result.Result((), error)) { host expr "${self}.Close()" }
+        pub fn Hijack(self ∈ ServerConn) (`go/net`.Conn × `go/bufio`.Reader) { host expr "${self}.Hijack()" }
+        pub fn Pending(self ∈ ServerConn) (Word) { host expr "${self}.Pending()" }
+        pub fn Read(self ∈ ServerConn) (result.Result(`go/net/http`.Request, error)) { host expr "${self}.Read()" }
+        pub fn Write(self ∈ ServerConn, req ∈ `go/net/http`.Request, resp ∈ `go/net/http`.Response) (result.Result((), error)) { host expr "${self}.Write(${req}, ${resp})" }
+    }
+    axiom ReverseProxy ⊆ `go/net/http`.Handler
+}

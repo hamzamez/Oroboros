@@ -1,0 +1,39 @@
+// testing/quick, DECLARED BY HAND. Read off src/testing/quick in the Go 1.27 toolchain; Go's package is frozen.
+//
+// THE ALGEBRA. CHECK(f) searches the domain of f : A → Bool for an a with f(a) false, by drawing: it refutes ∀a. f(a) and never proves
+// it. CHECKEQUAL(f, g) is Check of a ↦ f(a) = g(a). A CHECKERROR is the witness, and the count of the draw it was.
+//
+// WHAT IS NOT DECLARED, and what stops it (golib-http-2026-12-22): Check and CheckEqual, whose f is a function given as Go's `any` and read by
+// reflection; Value, over reflect's Type and Value; Config's Values, a function the host keeps, and Rand, math/rand's, which has no declarations yet; a Generator, an interface the program
+// would implement. So an error of these types comes from no call here.
+module go/testing/quick {
+    pub set Config = host "*quick.Config"
+    pub set CheckError = host "*quick.CheckError"
+    pub set CheckEqualError = host "*quick.CheckEqualError"
+    pub set SetupError = host "quick.SetupError"
+    pub set Generator = host "quick.Generator"
+    // the zero Config: a hundred draws, times -quickchecks, from a source of its own
+    pub fn NewConfig() (Config) { host expr "new(quick.Config)" import "testing/quick" }
+    module Config {
+        pub fn SetMaxCount(self ∈ Config, n ∈ Word) (Config) { host stmt "${self}.MaxCount = ${n}" }
+        pub fn SetMaxCountScale(self ∈ Config, x ∈ F64) (Config) { host stmt "${self}.MaxCountScale = ${x}" }
+    }
+    module CheckError {
+        pub fn Count(self ∈ CheckError) (Word) pure { host expr "${self}.Count" }
+        pub fn In(self ∈ CheckError) (Array(go.Value)) { host expr "${self}.In" }
+        pub fn Error(self ∈ CheckError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    module CheckEqualError {
+        pub fn CheckError(self ∈ CheckEqualError) (`go/testing/quick`.CheckError) pure { host expr "(&${self}.CheckError)" }
+        pub fn Out1(self ∈ CheckEqualError) (Array(go.Value)) { host expr "${self}.Out1" }
+        pub fn Out2(self ∈ CheckEqualError) (Array(go.Value)) { host expr "${self}.Out2" }
+        pub fn Error(self ∈ CheckEqualError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    module SetupError {
+        pub fn new(s ∈ bytestring) (SetupError) pure { host expr "quick.SetupError(${s})" import "testing/quick" }
+        pub fn Error(self ∈ SetupError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    axiom CheckError ⊆ error
+    axiom CheckEqualError ⊆ error
+    axiom SetupError ⊆ error
+}

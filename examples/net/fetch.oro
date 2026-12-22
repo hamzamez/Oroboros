@@ -1,0 +1,104 @@
+// fetch: ONE REQUEST, AND WHAT IT IS ANSWERED.
+//
+//   fetch [-m METHOD] [-d DATA] [-H 'Name: value'] [-b name=value] [-t 30s] [-L] [-i] URL
+//
+// The body goes to standard output as it comes; -i writes the status line and the header before it, sorted by key; -L follows
+// redirections, which are otherwise answers like any other. Status 0 for an answer below 400, 22 for one of 400 or more, whose body is
+// written too, 1 where no answer came or the body was cut, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. An exchange is one step: a request, a value (method, URL, header, body), is given to a connection, and what comes back is
+// a sum, an error or a response, whose body is a stream still to be read (targets/go/net/http.oro). RoundTrip is that step. Client.Do is
+// its iteration: while the answer is a redirection the next request is a function of it, ten steps at most, the package's bound. So -L
+// is the choice between a step and its fold. The body is folded onto the output by io.Copy, in constant space whatever its length.
+use go
+use go/os as gos
+use go/io
+use go/bufio
+use go/bufio/Writer as Out
+use go/flag
+use go/fmt
+use go/strings
+use go/time
+use go/net/http
+use go/net/http/Client
+use go/net/http/Header
+use go/net/http/Request
+use go/net/http/Response
+use go/net/http/Transport
+use go/io/ReadCloser
+use result
+
+fn say(e) { ignore(fmt.Fprintln(gos.Stderr(), "fetch:", e)); 1 }
+
+// `Name: value` into the request's header; false where the text has no colon
+fn header(r, text) {
+    (name, value, found) = strings.Cut(text, ":")
+    if found { ignore(Header.Set(Request.Header(r), name, strings.TrimSpace(value))) }
+    found
+}
+
+// `name=value` into the request's Cookie header
+fn cookie(r, text) {
+    (name, value, found) = strings.Cut(text, "=")
+    if found { ignore(Request.AddCookie(r, http.CookieOf(name, value))) }
+    found
+}
+
+fn answer(r, wait, follow) {
+    t = http.NewTransport()
+    ignore(Transport.SetProxy(t, http.ProxyFromEnvironmentFunc()))
+    ignore(Transport.SetResponseHeaderTimeout(t, wait))
+    if follow { Client.Do(Client.SetTransport(http.NewClient(), t), r) } else { Transport.RoundTrip(t, r) }
+}
+
+fn show(a, whole) {
+    out = bufio.NewWriter(gos.Stdout())
+    if whole {
+        ignore(fmt.Fprintf(out, "%s %s\n", Response.Proto(a), Response.Status(a)))
+        ignore(Header.Write(Response.Header(a), out))
+        ignore(fmt.Fprintln(out))
+    }
+    body = Response.Body(a)
+    (n, r) = io.Copy(out, body)
+    ignore(n)
+    ignore(ReadCloser.Close(body))
+    read = case r { result.'err(e) -> say(e); result.'ok(u) -> 0 }
+    wrote = case Out.Flush(out) { result.'err(e) -> say(e); result.'ok(u) -> 0 }
+    if read + wrote > 0 { 1 } else { if Response.StatusCode(a) >= 400 { 22 } else { 0 } }
+}
+
+export fn main() {
+    m = flag.String("m", "", "the method; GET, or POST where -d is given")
+    d = flag.String("d", "", "the request's body")
+    h = flag.String("H", "", "a header, 'Name: value'")
+    b = flag.String("b", "", "a cookie, name=value")
+    t = flag.Duration("t", 30 * time.Second, "how long an answer may take to begin")
+    follow = flag.Bool("L", false, "follow redirections")
+    whole = flag.Bool("i", false, "write the status line and the header too")
+    flag.Parse()
+    data = flag.StringValue(d)
+    named = flag.StringValue(m)
+    method = if go.`!=`(named, "") { named } else { if go.`!=`(data, "") { http.MethodPost() } else { http.MethodGet() } }
+    if flag.NArg() != 1 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: fetch [flags] URL"))
+        flag.PrintDefaults()
+        gos.Exit(2)
+    } else {
+        case http.NewRequest(method, flag.Arg(0), strings.NewReader(data)) {
+            result.'err(e) -> { ignore(say(e)); gos.Exit(2) }
+            result.'ok(r) -> {
+                heads = go.`==`(flag.StringValue(h), "") || header(r, flag.StringValue(h))
+                cooks = go.`==`(flag.StringValue(b), "") || cookie(r, flag.StringValue(b))
+                if !heads || !cooks {
+                    ignore(say("-H is 'Name: value' and -b is name=value"))
+                    gos.Exit(2)
+                } else {
+                    case answer(r, flag.DurationValue(t), flag.BoolValue(follow)) {
+                        result.'err(e) -> gos.Exit(say(e))
+                        result.'ok(a) -> gos.Exit(show(a, flag.BoolValue(whole)))
+                    }
+                }
+            }
+        }
+    }
+}

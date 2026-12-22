@@ -1,0 +1,87 @@
+// replay BASE < REQUESTS: RECORDED REQUESTS, SENT AGAIN.
+//
+// Standard input is requests as they were on the wire (RFC 9112), one after another, as a proxy or `nc -l` records them. Each is sent to
+// BASE's host in turn, and its answer written as it would be on the wire, the headers and the body. What a server sets as a cookie the
+// requests after it carry, so a recorded login is a login. Status 0; 1 where one could not be read or was not answered, said with its
+// number; 2 for a BASE that is no http URL.
+//
+// THE ALGEBRA. Reading is the partial inverse of writing: ReadRequest ∘ Write = id on requests up to the header's order. A session is the
+// left fold of a machine whose state is the jar, J: step(j, q) = (set(j, a), a) with a = answer(q + cookies(j, u)), and set is an action
+// of answers on jars. So the order of the requests is the program's input, and it sends one at a time.
+use go
+use go/os as gos
+use go/io
+use go/io/ReadCloser
+use go/bufio
+use go/bufio/Reader as In
+use go/errors
+use go/fmt
+use go/time
+use go/net/url
+use go/net/url/URL
+use go/net/http
+use go/net/http/Client
+use go/net/http/Request
+use go/net/http/Response
+use go/net/http/cookiejar
+use go/net/http/httputil
+use result
+
+cap_requests = 2^40
+
+fn say(k, e) { ignore(fmt.Fprintf(gos.Stderr(), "replay: request %d: %v\n", k, e)); 1 }
+
+// one answer, whole, on standard output
+fn show(k, a) {
+    dumped = httputil.DumpResponse(a, true)
+    ignore(ReadCloser.Close(Response.Body(a)))
+    case dumped {
+        result.'err(e) -> say(k, e)
+        result.'ok(b) -> { ignore(fmt.Printf("%s\n", go.string_of_bytes(b))); 0 }
+    }
+}
+
+// the request, turned to the base's host: a request read is a server's, whose URL is a path, and a client's has a host and no RequestURI
+fn send(k, c, base, q) {
+    case URL.Parse(base, Request.RequestURI(q)) {
+        result.'err(e) -> say(k, e)
+        result.'ok(u) -> {
+            ignore(Request.SetURL(q, u))
+            ignore(Request.SetHost(q, URL.Host(base)))
+            ignore(Request.SetRequestURI(q, ""))
+            case Client.Do(c, q) { result.'err(e) -> say(k, e); result.'ok(a) -> show(k, a) }
+        }
+    }
+}
+
+fn session(base, c) {
+    in = bufio.NewReader(gos.Stdin())
+    loop k = 1, bad = 0 {
+        k >= cap_requests -> 1
+        else -> case http.ReadRequest(in) {
+            result.'err(e) -> if errors.Is(e, io.EOF()) { bad } else { say(k, e) }
+            result.'ok(q) -> { r = send(k, c, base, q); again(k + 1, if r == 0 { bad } else { 1 }) }
+        }
+    }
+}
+
+export fn main() {
+    av = gos.Args()
+    if len(av) != 2 {
+        ignore(fmt.Fprintln(gos.Stderr(), "usage: replay BASE < REQUESTS"))
+        gos.Exit(2)
+    } else {
+        case url.Parse(av[1]) {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "replay:", e)); gos.Exit(2) }
+            result.'ok(base) -> if go.`!=`(URL.Scheme(base), "http") && go.`!=`(URL.Scheme(base), "https") {
+                ignore(fmt.Fprintf(gos.Stderr(), "replay: %s is no http URL\n", av[1]))
+                gos.Exit(2)
+            } else {
+                case cookiejar.New(cookiejar.NewOptions()) {
+                    result.'err(e) -> gos.Exit(say(0, e))
+                    result.'ok(jar) -> gos.Exit(session(base, Client.new(jar, 30 * time.Second, http.DefaultTransport())))
+                }
+            }
+        }
+    }
+}

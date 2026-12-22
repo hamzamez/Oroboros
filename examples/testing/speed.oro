@@ -1,0 +1,61 @@
+// speed: HOW FAST THE HOST'S DIGESTS ARE, in go test's own lines.
+//
+//   speed [-n BYTES] [-test.benchtime 1s|100x]
+//
+// For each of CRC-32, MD5, SHA-256 and SHA-512, over BYTES random bytes: how many times it ran, the time of one, its MB/s, its allocations. Last, the
+// allocations of one SHA-256, by testing.AllocsPerRun. Status 0, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A measurement is a functional of a program f: apply f n times and divide, with n grown until the quotient is steady
+// (targets/go/testing.oro). f is a function of this program given to the host for the call, applied one time after another, so what it
+// writes is written in the order of the applications.
+use go
+use go/os as gos
+use go/io
+use go/flag
+use go/fmt
+use go/crypto/md5
+use go/crypto/rand
+use go/crypto/sha256
+use go/crypto/sha512
+use go/hash/Hash
+use go/hash/crc32
+use go/testing
+use go/testing/B
+use go/testing/BenchmarkResult
+use result
+
+fn line(name, r) { ignore(fmt.Printf("Benchmark%s %s %s\n", name, BenchmarkResult.String(r), BenchmarkResult.MemString(r))) }
+
+// the digest h of the data, a benchmark whose speed is the data's length by its time. A digest kept is written to and so is never dropped: sha256.Sum256
+// is a function, and a function whose value nobody reads is no work at all, here as in the mathematics.
+fn measure(name, h, data) {
+    line(name, testing.Benchmark(fn(b) {
+        ignore(B.SetBytes(b, len(data)))
+        loop k = 0 { k >= B.N(b) -> (); else -> { ignore(Hash.Reset(h)); ignore(Hash.Write(h, data)); again(k + 1) } }
+    }))
+}
+
+export fn main() {
+    testing.Init()
+    n = flag.Int("n", 65536, "the bytes digested each time")
+    flag.Parse()
+    size = flag.IntValue(n)
+    if flag.NArg() != 0 || size < 0 || size > 2^24 {
+        flag.PrintDefaults()
+        gos.Exit(2)
+    } else {
+        (data, r) = io.ReadAll(io.LimitReader(rand.Reader(), size))
+        case r {
+            result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "speed:", e)); gos.Exit(1) }
+            result.'ok(u) -> {
+                measure("CRC32", crc32.NewIEEE(), data)
+                measure("MD5", md5.New(), data)
+                measure("SHA256", sha256.New(), data)
+                measure("SHA512", sha512.New(), data)
+                h = sha256.New()
+                ignore(fmt.Printf("%v allocations\n", testing.AllocsPerRun(100, fn() { ignore(Hash.Reset(h)); ignore(Hash.Write(h, data)) })))
+                gos.Exit(0)
+            }
+        }
+    }
+}

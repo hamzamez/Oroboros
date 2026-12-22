@@ -1,0 +1,77 @@
+// expvar, DECLARED BY HAND. Read off src/expvar/expvar.go in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. The process has one finite map V from names to variables, and Handler answers it as a JSON object, its keys sorted. An INT
+// and a FLOAT are counters, each a cell under an ADD that is atomic: the additions of an Int are the group ℤ/2⁶⁴'s, so the order of two of
+// them, from any goroutines, is seen by nobody. A STRING is a cell under Set. A MAP is a V of its own: Add(k, n) adds n to the Int at k,
+// made at 0 where there is none, and does nothing to a variable of another type. Each variable's String is its JSON.
+//
+// NOTHING OF A VARIABLE IS PURE: a server's handlers read and write them on goroutines of their own (ADR 0256's bound). A name published
+// twice ends the program, by the package's log.Panic: a precondition on V that no declaration states.
+//
+// WHAT IS NOT DECLARED: Func, a function the host keeps,
+// applied at each read by whoever reads; a Var the program makes, whose String the host would call.
+//
+// THE NAMES. Go's Int, Float, String and Map are IntVar, FloatVar, StringVar and MapVar here: Int is the language's own set, and no module's set takes a name
+// of the language's (ADR 0159).
+module go/expvar {
+    pub set Var = host "expvar.Var"
+    pub set IntVar = host "*expvar.Int"
+    pub set FloatVar = host "*expvar.Float"
+    pub set StringVar = host "*expvar.String"
+    pub set MapVar = host "*expvar.Map"
+    pub set KeyValue = host "expvar.KeyValue"
+    repr Var niche host expr "%s == nil"
+    // each published by its name, as Publish does
+    pub fn NewInt(name ∈ bytestring) (IntVar) { host expr "expvar.NewInt(${name})" import "expvar" }
+    pub fn NewFloat(name ∈ bytestring) (FloatVar) { host expr "expvar.NewFloat(${name})" import "expvar" }
+    pub fn NewString(name ∈ bytestring) (StringVar) { host expr "expvar.NewString(${name})" import "expvar" }
+    pub fn NewMap(name ∈ bytestring) (MapVar) { host expr "expvar.NewMap(${name})" import "expvar" }
+    pub fn Publish(name ∈ bytestring, v ∈ Var) () { host stmt "expvar.Publish(${name}, ${v})" import "expvar" }
+    // the variable of that name
+    pub fn Get(name ∈ bytestring) (Option(Var)) { host expr "expvar.Get(${name})" import "expvar" }
+    pub fn Handler() (`go/net/http`.Handler) { host expr "expvar.Handler()" import "expvar" }
+    // f of each variable, the map locked. In no order that go doc states, so f writes no place of the program's (ADR 0143)
+    pub fn Do(f ∈ fn(kv ∈ KeyValue) ()) () { host stmt "expvar.Do(${f})" import "expvar" }
+    module Var {
+        pub fn String(self ∈ Var) (bytestring) { host expr "${self}.String()" }
+    }
+    module IntVar {
+        pub fn Value(self ∈ IntVar) (-2^63..2^63-1) { host expr "int(${self}.Value())" }
+        pub fn Add(self ∈ IntVar, delta ∈ -2^63..2^63-1) (IntVar) { host stmt "${self}.Add(int64(${delta}))" }
+        pub fn Set(self ∈ IntVar, value ∈ -2^63..2^63-1) (IntVar) { host stmt "${self}.Set(int64(${value}))" }
+        pub fn String(self ∈ IntVar) (bytestring) { host expr "${self}.String()" }
+    }
+    module FloatVar {
+        pub fn Value(self ∈ FloatVar) (F64) { host expr "${self}.Value()" }
+        pub fn Add(self ∈ FloatVar, delta ∈ F64) (FloatVar) { host stmt "${self}.Add(${delta})" }
+        pub fn Set(self ∈ FloatVar, value ∈ F64) (FloatVar) { host stmt "${self}.Set(${value})" }
+        pub fn String(self ∈ FloatVar) (bytestring) { host expr "${self}.String()" }
+    }
+    module StringVar {
+        pub fn Value(self ∈ StringVar) (bytestring) { host expr "${self}.Value()" }
+        pub fn Set(self ∈ StringVar, value ∈ bytestring) (StringVar) { host stmt "${self}.Set(${value})" }
+        // the JSON string, quoted
+        pub fn String(self ∈ StringVar) (bytestring) { host expr "${self}.String()" }
+    }
+    module MapVar {
+        pub fn Get(self ∈ MapVar, key ∈ bytestring) (Option(Var)) { host expr "${self}.Get(${key})" }
+        pub fn Set(self ∈ MapVar, key ∈ bytestring, av ∈ Var) (MapVar) { host stmt "${self}.Set(${key}, ${av})" }
+        pub fn Add(self ∈ MapVar, key ∈ bytestring, delta ∈ -2^63..2^63-1) (MapVar) { host stmt "${self}.Add(${key}, int64(${delta}))" }
+        pub fn AddFloat(self ∈ MapVar, key ∈ bytestring, delta ∈ F64) (MapVar) { host stmt "${self}.AddFloat(${key}, ${delta})" }
+        pub fn Delete(self ∈ MapVar, key ∈ bytestring) (MapVar) { host stmt "${self}.Delete(${key})" }
+        pub fn Do(self ∈ MapVar, each ∈ fn(kv ∈ `go/expvar`.KeyValue) ()) (MapVar) { host stmt "${self}.Do(${each})" }
+        // every key taken away; the Map itself, answered
+        pub fn Init(self ∈ MapVar) (MapVar) { host expr "${self}.Init()" }
+        pub fn String(self ∈ MapVar) (bytestring) { host expr "${self}.String()" }
+    }
+    // a pair Do gives its function; made here as a literal
+    module KeyValue {
+        pub fn new(key ∈ bytestring, value ∈ Var) (KeyValue) { host expr "(expvar.KeyValue{Key: ${key}, Value: ${value}})" import "expvar" }
+        pub fn Key(self ∈ KeyValue) (bytestring) pure { host expr "${self}.Key" }
+        pub fn Value(self ∈ KeyValue) (Var) pure { host expr "${self}.Value" }
+    }
+    axiom IntVar ⊆ `go/expvar`.Var
+    axiom FloatVar ⊆ `go/expvar`.Var
+    axiom StringVar ⊆ `go/expvar`.Var
+    axiom MapVar ⊆ `go/expvar`.Var
+}

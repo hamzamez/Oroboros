@@ -1,0 +1,39 @@
+// net/http/httptrace, DECLARED BY HAND. Read off src/net/http/httptrace in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A CLIENTTRACE is a record of functions, one for each event of a request's life, and WithClientTrace(c, t) is the context
+// under which a request tells them of its events: each of t's functions, and then those of the trace the context had, a composition. The
+// zero trace tells nobody, and is its unit.
+//
+// WHAT IS NOT DECLARED: ClientTrace's sixteen fields, each a function the host keeps and applies as the event happens, some on
+// goroutines of the transport's (golib-http-2026-12-22's first wall). The infos are what those functions are given, so their fields are
+// here and no value of them is reached yet.
+module go/net/http/httptrace {
+    pub set ClientTrace = host "*httptrace.ClientTrace"
+    pub set GotConnInfo = host "httptrace.GotConnInfo"
+    pub set DNSStartInfo = host "httptrace.DNSStartInfo"
+    pub set DNSDoneInfo = host "httptrace.DNSDoneInfo"
+    pub set WroteRequestInfo = host "httptrace.WroteRequestInfo"
+    repr ClientTrace niche host expr "%s == nil"
+    pub fn NewClientTrace() (ClientTrace) { host expr "new(httptrace.ClientTrace)" import "net/http/httptrace" }
+    // the older trace's functions are composed into the one given, which is written
+    pub fn WithClientTrace(ctx ∈ `go/context`.Context, trace ∈ ClientTrace) (`go/context`.Context) { host expr "httptrace.WithClientTrace(${ctx}, ${trace})" import "net/http/httptrace" }
+    pub fn ContextClientTrace(ctx ∈ `go/context`.Context) (Option(ClientTrace)) pure { host expr "httptrace.ContextClientTrace(${ctx})" import "net/http/httptrace" }
+    module GotConnInfo {
+        pub fn Conn(self ∈ GotConnInfo) (`go/net`.Conn) pure { host expr "${self}.Conn" }
+        pub fn Reused(self ∈ GotConnInfo) (Bool) pure { host expr "${self}.Reused" }
+        pub fn WasIdle(self ∈ GotConnInfo) (Bool) pure { host expr "${self}.WasIdle" }
+        pub fn IdleTime(self ∈ GotConnInfo) (-2^63..2^63-1) pure { host expr "int(${self}.IdleTime)" }
+    }
+    module DNSStartInfo {
+        pub fn Host(self ∈ DNSStartInfo) (bytestring) pure { host expr "${self}.Host" }
+    }
+    module DNSDoneInfo {
+        // not to be written
+        pub fn Addrs(self ∈ DNSDoneInfo) (Array(`go/net`.IPAddrEntry)) { host expr "${self}.Addrs" }
+        pub fn Err(self ∈ DNSDoneInfo) (Option(error)) pure { host expr "${self}.Err" }
+        pub fn Coalesced(self ∈ DNSDoneInfo) (Bool) pure { host expr "${self}.Coalesced" }
+    }
+    module WroteRequestInfo {
+        pub fn Err(self ∈ WroteRequestInfo) (Option(error)) pure { host expr "${self}.Err" }
+    }
+}

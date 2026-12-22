@@ -1,0 +1,15 @@
+// net/http/pprof, DECLARED BY HAND. Read off src/net/http/pprof in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. Each is a handler whose answer is a reading of the process: a profile by its name, the command line, the program's
+// counters over some seconds. INDEX dispatches on the path after /debug/pprof/, and is a listing at that path itself. A program that calls
+// any of them has them on http.DefaultServeMux too, under /debug/pprof/: Go's package does it as it is loaded.
+//
+// Profile and Trace take the time the request's `seconds` says, 30 and 1 without. Not pure: the process is what they read.
+module go/net/http/pprof {
+    pub fn Handler(name ∈ bytestring) (`go/net/http`.Handler) { host expr "pprof.Handler(${name})" import "net/http/pprof" }
+    pub fn Index(w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request) () { host stmt "pprof.Index(${w}, ${r})" import "net/http/pprof" }
+    pub fn Cmdline(w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request) () { host stmt "pprof.Cmdline(${w}, ${r})" import "net/http/pprof" }
+    pub fn Profile(w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request) () { host stmt "pprof.Profile(${w}, ${r})" import "net/http/pprof" }
+    pub fn Symbol(w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request) () { host stmt "pprof.Symbol(${w}, ${r})" import "net/http/pprof" }
+    pub fn Trace(w ∈ `go/net/http`.ResponseWriter, r ∈ `go/net/http`.Request) () { host stmt "pprof.Trace(${w}, ${r})" import "net/http/pprof" }
+}

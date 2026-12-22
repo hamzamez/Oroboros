@@ -1,0 +1,62 @@
+// proxy: A WEB SERVER BEFORE ANOTHER.
+//
+//   proxy [-a 127.0.0.1:8080] [-t 30s] [-max BYTES] TARGET
+//
+// Each request is sent to TARGET, its path put after TARGET's own, and the answer sent back as it comes; the request says X-Forwarded-For. A TARGET that
+// does not answer is a 502, one that does not begin to in -t the same, and so is a request whose body is longer than -max, of which TARGET is sent no more than that.
+// It says on standard error the address it serves on. Status 1 where it cannot listen, and 2 for a usage it does not know.
+//
+// THE ALGEBRA. A reverse proxy is the conjugate of a transport: a handler is Request → Response, a transport too, up to failure, and the
+// proxy is out ∘ RoundTrip ∘ ρ, with ρ the map of a request onto the target's. MaxBytesHandler restricts it to bodies of n bytes. Each is the
+// package's, so the proxy is a term of three operations and no function of this program's.
+use go
+use go/os as gos
+use go/flag
+use go/fmt
+use go/log
+use go/time
+use go/net
+use go/net/Addr
+use go/net/Listener
+use go/net/url
+use go/net/url/URL
+use go/net/http
+use go/net/http/Server
+use go/net/http/Transport
+use go/net/http/httputil
+use go/net/http/httputil/ReverseProxy
+use result
+
+fn serve(address, target, wait, max) {
+    t = http.NewTransport()
+    ignore(Transport.SetResponseHeaderTimeout(t, wait))
+    p = httputil.NewSingleHostReverseProxy(target)
+    ignore(ReverseProxy.SetTransport(p, t))
+    s = http.ServerOf(address, http.MaxBytesHandler(p, max))
+    ignore(Server.SetReadHeaderTimeout(s, 10 * time.Second))
+    case net.Listen("tcp", address) {
+        result.'err(e) -> ignore(log.Println(e))
+        result.'ok(l) -> {
+            ignore(log.Printf("http://%s/ is %s", Addr.String(Listener.Addr(l)), URL.String(target)))
+            ignore(log.Println(Server.Serve(s, l)))
+        }
+    }
+    1
+}
+
+export fn main() {
+    a = flag.String("a", "127.0.0.1:8080", "the address")
+    t = flag.Duration("t", 30 * time.Second, "how long an answer may take to begin")
+    max = flag.Int("max", 2^20, "the bytes of the longest request's body")
+    flag.Parse()
+    case url.Parse(flag.Arg(0)) {
+        result.'ok(u) -> if flag.NArg() == 1 && URL.IsAbs(u) {
+            gos.Exit(serve(flag.StringValue(a), u, flag.DurationValue(t), flag.IntValue(max)))
+        } else {
+            ignore(fmt.Fprintln(gos.Stderr(), "usage: proxy [-a ADDRESS] [-t TIME] [-max BYTES] http://HOST"))
+            flag.PrintDefaults()
+            gos.Exit(2)
+        }
+        result.'err(e) -> { ignore(fmt.Fprintln(gos.Stderr(), "proxy:", e)); gos.Exit(2) }
+    }
+}

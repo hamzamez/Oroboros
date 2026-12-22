@@ -1,0 +1,63 @@
+// net/http/httptest, DECLARED BY HAND. Read off src/net/http/httptest in the Go 1.27 toolchain.
+//
+// THE ALGEBRA. A handler h is a function of a request that writes its answer to a ResponseWriter (http.oro). A RESPONSERECORDER is the
+// ResponseWriter that is a value: the free one, whose Result is the response a client would read of what was written to it. So
+// Result(w) after ServeHTTP(h, w, q) is h(q), the answer as a value, with no connection and no goroutine. NEWREQUEST makes the request a
+// server hands a handler, its RemoteAddr the test network's 192.0.2.1. A SERVER is h on a listener of the loopback interface, on
+// goroutines of its own: Get(URL + p) is h's answer to p, through the wire. Close waits for the requests under way.
+//
+// WHAT IS NOT DECLARED: Server.TLS and Certificate (crypto/tls and crypto/x509), Listener's and Config's writes, HeaderMap, which is
+// deprecated for Result's Header.
+module go/net/http/httptest {
+    pub set ResponseRecorder = host "*httptest.ResponseRecorder"
+    pub set Server = host "*httptest.Server"
+    pub fn DefaultRemoteAddr() (String) pure { host expr "httptest.DefaultRemoteAddr" import "net/http/httptest" }
+    // "NewRequest panics on error": a method that is no token, a target that is neither a path nor an absolute URL, is the program's to
+    // have checked (url.ParseRequestURI); no declaration states it
+    pub fn NewRequest(method ∈ bytestring, target ∈ bytestring, body ∈ `go/io`.Reader) (`go/net/http`.Request) {
+        host expr "httptest.NewRequest(${method}, ${target}, ${body})" import "net/http/httptest"
+    }
+    pub fn NewRequestWithContext(ctx ∈ `go/context`.Context, method ∈ bytestring, target ∈ bytestring, body ∈ `go/io`.Reader) (`go/net/http`.Request) {
+        host expr "httptest.NewRequestWithContext(${ctx}, ${method}, ${target}, ${body})" import "net/http/httptest"
+    }
+    pub fn NewRecorder() (r ∈ ResponseRecorder) ensure r ↦ _ { host expr "httptest.NewRecorder()" import "net/http/httptest" }
+    // started, on a port of 127.0.0.1 the system chooses; no port to be had is a panic
+    pub fn NewServer(handler ∈ `go/net/http`.Handler) (`go/net/http/httptest`.Server) { host expr "httptest.NewServer(${handler})" import "net/http/httptest" }
+    pub fn NewTLSServer(handler ∈ `go/net/http`.Handler) (`go/net/http/httptest`.Server) { host expr "httptest.NewTLSServer(${handler})" import "net/http/httptest" }
+    pub fn NewUnstartedServer(handler ∈ `go/net/http`.Handler) (`go/net/http/httptest`.Server) { host expr "httptest.NewUnstartedServer(${handler})" import "net/http/httptest" }
+    pub fn NewTestServer(t ∈ `go/testing`.TB, handler ∈ `go/net/http`.Handler) (`go/net/http/httptest`.Server) { host expr "httptest.NewTestServer(${t}, ${handler})" import "net/http/httptest" }
+
+    module ResponseRecorder {
+        use result
+        pub fn Header(self ∈ ResponseRecorder) (`go/net/http`.Header) { host expr "${self}.Header()" }
+        pub fn Write(self ∈ ResponseRecorder, buf ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure buf' == buf { host expr "${self}.Write(${buf})" }
+        // Go panics on a code that is no status
+        pub fn WriteHeader(self ∈ ResponseRecorder, code ∈ Word) (ResponseRecorder) where 100 <= code && code <= 999 { host stmt "${self}.WriteHeader(${code})" }
+        pub fn WriteString(self ∈ ResponseRecorder, str ∈ bytestring) (0..2^63-1 × result.Result((), error)) { host expr "${self}.WriteString(${str})" }
+        pub fn Flush(self ∈ ResponseRecorder) (ResponseRecorder) { host stmt "${self}.Flush()" }
+        // the response, made the first time it is asked, once the handler has finished
+        pub fn Result(self ∈ ResponseRecorder) (`go/net/http`.Response) { host expr "${self}.Result()" }
+        // the fields: the code, 200 until one is written; the buffer the body was written to; whether Flush was called
+        pub fn Code(self ∈ ResponseRecorder) (Word) pure { host expr "${self}.Code" }
+        pub fn Body(self ∈ ResponseRecorder) (`go/bytes`.Buffer) pure { host expr "${self}.Body" }
+        pub fn Flushed(self ∈ ResponseRecorder) (Bool) pure { host expr "${self}.Flushed" }
+    }
+    module Server {
+        // http://127.0.0.1:PORT, set once the server is started, and "" before
+        pub fn URL(self ∈ `go/net/http/httptest`.Server) (bytestring) pure { host expr "${self}.URL" }
+        pub fn Listener(self ∈ `go/net/http/httptest`.Server) (`go/net`.Listener) pure { host expr "${self}.Listener" }
+        pub fn Config(self ∈ `go/net/http/httptest`.Server) (`go/net/http`.Server) pure { host expr "${self}.Config" }
+        pub fn EnableHTTP2(self ∈ `go/net/http/httptest`.Server) (Bool) pure { host expr "${self}.EnableHTTP2" }
+        // before it is started
+        pub fn SetEnableHTTP2(self ∈ `go/net/http/httptest`.Server, v ∈ Bool) (`go/net/http/httptest`.Server) { host stmt "${self}.EnableHTTP2 = ${v}" }
+        // a server started twice is a panic
+        pub fn Start(self ∈ `go/net/http/httptest`.Server) (`go/net/http/httptest`.Server) { host stmt "${self}.Start()" }
+        pub fn StartTLS(self ∈ `go/net/http/httptest`.Server) (`go/net/http/httptest`.Server) { host stmt "${self}.StartTLS()" }
+        // a client that trusts the server's certificate, its idle connections closed with the server
+        pub fn Client(self ∈ `go/net/http/httptest`.Server) (`go/net/http`.Client) { host expr "${self}.Client()" }
+        // blocks until every request under way is answered
+        pub fn Close(self ∈ `go/net/http/httptest`.Server) (`go/net/http/httptest`.Server) { host stmt "${self}.Close()" }
+        pub fn CloseClientConnections(self ∈ `go/net/http/httptest`.Server) (`go/net/http/httptest`.Server) { host stmt "${self}.CloseClientConnections()" }
+    }
+    axiom ResponseRecorder ⊆ `go/net/http`.ResponseWriter ∩ `go/net/http`.Flusher ∩ `go/io`.Writer ∩ `go/io`.StringWriter
+}

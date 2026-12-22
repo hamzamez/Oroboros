@@ -259,11 +259,12 @@ duplicates, passing over half the pairs, and proves that it misses none ([nearbi
 
 Next:
 
-1. Windows' other pairs of calls, one giving what the other takes back, held as the clipboard's lock is.
-2. What a call may do with a text it is given, said as it is of a table.
-3. A table made by a rule with a choice in it, known equal to its copy.
-4. A larger program on Go's packages.
-5. The slow tests that are left.
+1. What a call may do with a text it is given, said as it is of a table.
+2. A table made by a rule with a choice in it, known equal to its copy.
+3. A larger program on Go's packages.
+4. The slow tests that are left.
+
+Done in this plan: `GetDC` and `ReleaseDC`, a device context given back once and on every path ([winpairs](gauntlet/results/winpairs-2026-12-22.md)).
 
 Done in the plan that ended: the slowest of the compiler's tests made shorter, each checking what it checked ([slowtests](gauntlet/results/slowtests-2026-12-22.md)); a table asked for in two forms, refused by saying who asks
 for each ([twoways](gauntlet/results/twoways-2026-12-22.md)); what a definition promises, known where a claim applies it ([defpromise](gauntlet/results/defpromise-2026-12-22.md)); a failure kept in a variable, a pair or a table, which has to be looked at

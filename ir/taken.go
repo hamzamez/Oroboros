@@ -212,7 +212,7 @@ func (t *takenCtx) known(s *Stmt) error {
 					if k == i || PlantTakenOfAnother || !t.w.object(b) || t.f.Types[b] != t.f.Types[c] {
 						continue
 					}
-					if rb, rc := t.roots(b), t.roots(c); len(rb) != 1 || len(rc) != 1 || rb[0] != rc[0] {
+					if rb, rc := t.roots(b), t.roots(c); len(rb) != 1 || len(rc) != 1 || !t.one(rb[0], rc[0]) {
 						return fmt.Errorf("%s takes %s, which %s gave of its %s, and its own %s is not known to be the same one (ADR 0261)", t.w.text(s), x, t.w.text(g),
 							core.Spell(paramName(gp, m)), core.Spell(paramName(p, k)))
 					}
@@ -222,6 +222,22 @@ func (t *takenCtx) known(s *Stmt) error {
 	}
 	return nil
 }
+
+// one is whether two values are one: the same, or each the answer of one pure call of nothing, NULL's (`'none` at a parameter that may be NULL), which is a constant.
+func (t *takenCtx) one(a, b V) bool {
+	if a == b {
+		return true
+	}
+	x, y := t.w.madeBy(a), t.w.madeBy(b)
+	if x == nil || y == nil || x.Op != OCall || y.Op != OCall || x.Name != y.Name || len(x.Args)+len(y.Args) > 0 || PlantNullsApart {
+		return false
+	}
+	p, ok := t.tg.Prims.Get(x.Name)
+	return ok && p.Pure
+}
+
+// PlantNullsApart takes each NULL for another object, as before (TestADeviceContextIsGivenBack).
+var PlantNullsApart bool
 
 // whose says where a value no call gave comes from.
 func (t *takenCtx) whose(v V, made *Stmt) string {

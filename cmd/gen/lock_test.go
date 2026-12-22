@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hamzamez/oroboros/emit"
 	"github.com/hamzamez/oroboros/ir"
 	"github.com/hamzamez/oroboros/planted"
 )
@@ -157,5 +158,48 @@ func TestWhatACallTakes(t *testing.T) {
 		if err != nil {
 			t.Errorf("with %s, %s: still refused, %v", c.name, c.what, err)
 		}
+	}
+}
+
+// A DEVICE CONTEXT IS GIVEN BACK (ADR 0261, winpairs-2026-12-22): GetDC's `ensure r ↦ _`, ReleaseDC's `where d ↦ _`. A declaration with an `Option` parameter is a definition over its raw call, and who takes a kind
+// was sought among the others, so a context never released was accepted; and the two 'none of GetDC('none) and ReleaseDC('none, d), the screen both, were two objects.
+func TestADeviceContextIsGivenBack(t *testing.T) {
+	const dots = "wingdi.GetDeviceCaps('some(d), 88)"
+	in := func(w, body string) string {
+		return "use windows/winuser\nuse windows/wingdi\nuse windows/windef\nexport fn f(w ∈ windef.HWND) (Int) {\n    case winuser.GetDC(" + w + ") { 'some(d) -> { " + body + " }; 'none -> 0 }\n}\n"
+	}
+	cases := []struct{ what, src, why string }{
+		{"the screen's", in("'none", "n = "+dots+"; ignore(winuser.ReleaseDC('none, d)); n"), ""},
+		{"a window's", in("'some(w)", "n = "+dots+"; ignore(winuser.ReleaseDC('some(w), d)); n"), ""},
+		{"read after", in("'none", "ignore(winuser.ReleaseDC('none, d)); "+dots), "is read after"},
+		{"never", in("'none", dots), "is not given up on every path"},
+		{"on one path", in("'none", "n = "+dots+"; if n > 96 { ignore(winuser.ReleaseDC('none, d)); n } else { n }"), "is not given up on every path"},
+		{"as a window's", in("'none", "ignore(winuser.ReleaseDC('some(w), d)); 0"), "is not known to be the same one"},
+	}
+	ask := func(i int) string {
+		if _, err := genWin(t, cases[i].src); err != nil {
+			return err.Error()
+		}
+		return ""
+	}
+	for i, c := range cases {
+		if got := ask(i); (c.why == "") != (got == "") || !strings.Contains(got, c.why) {
+			t.Errorf("%s: want %q, got %s", c.what, c.why, got)
+		}
+	}
+	if !planted.Due(t) {
+		return
+	}
+	emit.PlantRawTakesNothing = true
+	got := ask(3)
+	emit.PlantRawTakesNothing = false
+	if got != "" {
+		t.Errorf("with a raw call taking nothing, a context never released is refused, so the test cannot fail: %s", got)
+	}
+	ir.PlantNullsApart = true
+	got = ask(0)
+	ir.PlantNullsApart = false
+	if !strings.Contains(got, "is not known to be the same one") {
+		t.Errorf("with each NULL its own object, the screen's own context is to be refused: %s", got)
 	}
 }

@@ -1,0 +1,29 @@
+// How many dots an inch the screen has, and how many dots across and down, as Windows says.
+//
+//   oro run -target=windows examples/native/dpi-win.oro
+//
+// A device context is what a program draws and measures by. GetDC lends the screen's, and ReleaseDC takes it back: it is
+// asked its questions between the two, given back once, and on every path (ADR 0261). A program that reads it after, or
+// leaves without giving it back, is refused.
+use win/print
+use windows/windef
+use windows/wingdi
+use windows/winuser
+
+// GetDeviceCaps' indices, from wingdi.h
+horzres = 8
+vertres = 10
+logpixelsx = 88
+
+export fn main() {
+    case winuser.GetDC('none) {
+        'some(d) -> {
+            across = wingdi.GetDeviceCaps('some(d), horzres)
+            down = wingdi.GetDeviceCaps('some(d), vertres)
+            dots = wingdi.GetDeviceCaps('some(d), logpixelsx)
+            ignore(winuser.ReleaseDC('none, d))
+            print.print_str(decimal(dots) ++ " dots an inch, " ++ decimal(across) ++ " by " ++ decimal(down))
+        }
+        'none -> print.print_str("no screen")
+    }
+}

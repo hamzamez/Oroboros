@@ -82,8 +82,13 @@ func (tg *Target) TakenBy(kind string) []string {
 	}
 	out := map[string][]string{}
 	for n, p := range tg.Prims.All() {
-		if _, raw := DeclaredName(n); raw {
-			continue
+		// A DECLARATION WITH AN `Option` PARAMETER IS A DEFINITION OVER ITS RAW CALL (retract.go), and the raw call is all there is of it here: passed over, ReleaseDC took nothing, and what GetDC gave was
+		// never owed. Said once, by the name it was declared under. PlantRawTakesNothing.
+		if d, raw := DeclaredName(n); raw {
+			if _, both := tg.Prims.Get(d); both || PlantRawTakesNothing {
+				continue
+			}
+			n = d
 		}
 		for i := range p.Takes {
 			out[p.Args[i]] = append(out[p.Args[i]], n)
@@ -95,6 +100,9 @@ func (tg *Target) TakenBy(kind string) []string {
 	tg.Cache().Store(takenKey{}, out)
 	return out[kind]
 }
+
+// PlantRawTakesNothing looks for who takes a kind among the calls declared without an `Option` alone, as before (TestADeviceContextIsGivenBack).
+var PlantRawTakesNothing bool
 
 // IsNiche reports a niche's test, true where a host's answer is the value that says none (ADR 0146).
 func IsNiche(name string) bool { return strings.HasPrefix(name, "#niche:") }

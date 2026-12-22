@@ -34,8 +34,8 @@ module windows/wingdi {
     pub fn DeleteObject(h ∈ windef.HFONT) (r ∈ minwindef.BOOL) { host expr call DeleteObject stdcall lib "gdi32" }
 
     pub fn DeleteDC(d ∈ windef.HDC) (r ∈ minwindef.BOOL) { host expr call DeleteDC stdcall lib "gdi32" }
-    pub fn GetDeviceCaps(d ∈ Option(windef.HDC), i ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call GetDeviceCaps stdcall lib "gdi32" }
-    pub fn SetBkMode(d ∈ windef.HDC, m ∈ minwindef.INT) (r ∈ minwindef.INT) { host expr call SetBkMode stdcall lib "gdi32" }
+    pub fn GetDeviceCaps(d ∈ Option(windef.HDC), i ∈ minwindef.INT) (r ∈ minwindef.INT) ensure d' ↦ _ { host expr call GetDeviceCaps stdcall lib "gdi32" }
+    pub fn SetBkMode(d ∈ windef.HDC, m ∈ minwindef.INT) (r ∈ minwindef.INT) ensure d' ↦ _ { host expr call SetBkMode stdcall lib "gdi32" }
     // typedef struct _DOCINFOA { int cbSize; LPCSTR lpszDocName; LPCSTR lpszOutput; LPCSTR lpszDatatype; DWORD fwType; }: a
     // document's name, and the file its pages go to where it names one
     pub set DOCINFOA = record { lpszDocName ∈ String, lpszOutput ∈ Option(String) }
@@ -51,7 +51,7 @@ module windows/wingdi {
     // TextOutA(dc, x, y, s, c) draws the c characters at s, which need no NUL:
     // the region s, its address and length the table's projections (ADR 0132),
     // as WriteFile's bytes are, its count an int.
-    pub fn TextOutA(d ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, s ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(s) <= 2^31-1 ensure s' == s && s' ↦ _ {
+    pub fn TextOutA(d ∈ windef.HDC, x ∈ minwindef.INT, y ∈ minwindef.INT, s ∈ Array(0..255)) (r ∈ minwindef.BOOL) where len(s) <= 2^31-1 ensure s' == s && s' ↦ _ && d' ↦ _ {
         host expr call TextOutA(d, x, y, s, len(s)) stdcall lib "gdi32"
     }
 }

@@ -388,7 +388,8 @@ wanted is a fact or a test, not a repair.
 
 There is a third answer, *not decided there either*. The compiler says *false there* only when it has shown the
 claim false at those values, and a run can stop short of that, for one where it meets a host's function, whose
-answer the compiler cannot compute. Then the line tells you only that the run did not settle it.
+answer the compiler cannot compute. Then the line tells you only that the run did not settle it. (§19.10 shows
+one.)
 
 There is no `run at` line where the values include a table, since `len(t) = 0` says how long a table is and
 not what is in it. And there is no `false at:` where the compiler could not find whole values in the effort

@@ -1323,7 +1323,34 @@ could not show this from what I have". Sometimes the program is wrong, and the c
 just saved you (§18.4's `no-strict`, every off-by-one in chapter 14). Sometimes the program
 is right and the compiler is short of a fact or of a method. The `run at` line tells you which,
 where there is one (§18.4): *false there* is a bug with its input attached, *it holds there* is a
-gap, and *not decided there either* says the run could not tell. You have three responses, and you have used the first two.
+gap, and *not decided there either* says the run could not tell. Here is that third one:
+
+<!-- file docs/book/code/claims/no-ones.oro -->
+```oro
+use go/math/bits
+
+// how many of n's binary digits are 1: never more than n itself
+export fn ones(n ∈ 0..20) (Int) {
+    k = bits.OnesCount64(n)
+    assert k <= n
+    k
+}
+```
+
+<!-- gen go docs/book/code/claims/no-ones.oro -->
+```
+oro: ones: an `assert` does not follow at its point: k <= n
+  known: 0 <= n, n <= 20
+  false at: n = 0
+  run at n = 0: not decided there either
+```
+
+The claim is true: a number has no more 1 digits than its own size. But `bits.OnesCount64` is Go's, and all the
+compiler knows of its answer is the set its declaration gives, 0 to 64. So 0 looks like a place where `k <= n` could
+fail, and when the compiler goes to run the function at 0, it stops at the call it cannot make. It does not say
+*false there*, which it has not shown, nor *it holds there*, which it has not seen.
+
+You have three responses, and you have used the first two.
 
 **Say more in a header.** Narrow a parameter's set, add a `where`. It costs nothing at run
 time and makes the function's assumptions part of its interface. Most refusals end here.

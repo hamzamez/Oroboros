@@ -1,0 +1,8 @@
+use go/math/bits
+
+// how many of n's binary digits are 1: never more than n itself
+export fn ones(n ∈ 0..20) (Int) {
+    k = bits.OnesCount64(n)
+    assert k <= n
+    k
+}

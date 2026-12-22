@@ -113,4 +113,7 @@ Bought: one rule in place of eleven, and concurrency's two readers without a twe
 ## References
 
 Benton, Kennedy, Hofmann and Beringer, *Reading, Writing and Relations: Towards Extensional Semantics for Effect Analyses* (APLAS 2006). Bernstein, *Analysis of Programs for Parallel Processing* (1966). Gordon, *Polymorphic Iterable Sequential Effect Systems* (2018). Katsumata, *Parametric Effect Monads and Semantics of Effect Systems* (POPL 2014). Lucassen and Gifford, *Polymorphic Effect Systems* (POPL 1988).
-**None of these was read whole for this**: abstracts, and lecture notes for Bernstein's conditions. The conditions in §3 are derived here, and Benton's are to be compared with them before the first step.
+Benton, Kennedy, Beringer and Hofmann, *Relational Semantics for Effect-Based Program Transformations with Dynamic Allocation* (PPDP 2007).
+
+**Benton's two were read before the first step** (2026-12-23), and their conditions compared with §3's. They agree on three: what is not read may be left out when it writes nothing; two may change places when neither writes what the other touches; an effect on what is made inside and not given out is masked.
+Two things they say that §3 did not. **Two that are the same may become one only when nothing new is made**, beside reading nothing the first wrote: two tables made alike are one only while nobody writes either. And **a call that may not end is an effect of its own**: both languages are total, and the second paper's further work says that leaving out a computation needs it. The others were read as abstracts, and lecture notes for Bernstein.

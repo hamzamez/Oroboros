@@ -53,7 +53,13 @@ and it is what Go does with a package's export data.
 ## 4. The design
 
 1. **The constant first** (M3), done: what a statement of the IR holds, and what is kept past the pass that needed it.
-2. **K, the definitions decided apart**: first-order in every parameter and result, their triple proven whole. No annotation: a program does not say which.
+2. **K, the definitions decided apart**: first-order in every parameter and result, at the static arguments they are called with. No annotation: a program does not say which.
+   **Its header is inferred** ([measured, 2026-12-23](../gauntlet/results/opened-2026-12-23.md): stated headers would remove a tenth of the copies, and callers told only the kind of a result compile for 86% of definitions, the rest wanting a range).
+   Each step is sound if the one before is, so the descent may stop anywhere:
+   - results start as their kind's top, met with what is stated;
+   - a caller's intervals under that give each parameter the hull of its calls' facts, met with its stated set;
+   - the body's intervals under those give the result's, and the callers are read again. The calls have no cycle, so two rounds, from the entry down and back up.
+   What the body may do is its effect, computed once ([ADR 0269](decisions/0269-an-effect-is-a-footprint-and-the-ways-a-call-may-not-come-back.md)), which this step rests on.
 3. **The caller decided with K's calls opaque**, and opened by need, as above.
 4. **Each of K taken through the passes once, and printed as a function**, on every target. LLVM's printer does; Go's, JavaScript's and the JVM's learn it. A definition called once, or smaller than a call, is inlined as today.
 5. **The verdicts and the printed functions on disk**, in the cache the instances have, keyed as §3 says.
@@ -63,7 +69,7 @@ Each is a step with its own result, and 3 is of use without 4: the decision is s
 ## 5. What is measured first
 
 - **M1**: hamza's brother's program: its inlined size, π of its definitions, how many have a header, the phase its memory peaks in.
-- **M2**: over the corpus, today's `proveWhole` asked of every first-order definition: how many hold, and which obligation the others leave.
+- **M2** ([done](../gauntlet/results/opened-2026-12-23.md): 105 of 119 by the header as written, 914 of 1,066 by none): over the corpus, today's `proveWhole` asked of every first-order definition: how many hold, and which obligation the others leave.
 - **M3**: a heap profile of the 400 definitions: bytes a statement, by what holds them.
 - **M4**: on Go, seven gauntlet programs with K printed as functions, against today's: whether the host's inliner gives back what the copies gave.
 
@@ -86,5 +92,5 @@ The obligation that failed is asked again and no other. An attempt has a budget 
 ## 7. Not here
 
 - **Requiring a header**, as Dafny does: a program without one is accepted today and stays so.
-- **Inferring a triple for a definition without a header**: its representation's sets for its parameters (ADR 0113's Proposition D) cover the simple ones. More waits for M2.
+- **Inferring a relation** between a result and what was given, `r <= len(b)`: the inferred header is of intervals (§4), a loop-free body gives its equation, and what needs more is opened.
 - **Deciding definitions side by side on several processors**: possible once they are apart, and it divides the time and not the memory.

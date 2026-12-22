@@ -15,7 +15,9 @@
 // Sign, Decrypt and Encapsulate may read a random source, so none is pure. That none writes or keeps the message it is given is read off
 // the keys of Go's own library, which are all the keys a program here can hold.
 //
-// WHAT IS NOT DECLARED: RegisterHash, which keeps a function of the program's and calls it from New, later (a callback the host keeps).
+// RegisterHash gives a name its function, a package's own constructor (sha256.NewFunc) and no function of the program's, which Go would keep and
+// call from New (a callback the host keeps). So a name once available stays so, and one that is not may be later: Available's true is a
+// fact and its false none.
 // A program's own Signer, a value of its own whose methods the host calls, is not in the language, for this package or any.
 module go/crypto {
     use result
@@ -59,58 +61,59 @@ module go/crypto {
                 ensure msg' == msg && msg' ↦ _ && r ↦ _ {
         host expr "crypto.SignMessage(${signer}, ${rand}, ${msg}, ${opts})" import "crypto"
     }
+    pub fn RegisterHash(h ∈ Hash, f ∈ `go/hash`.Factory) (Any) where number(h) >= 1 && number(h) <= 19 { host stmt "crypto.RegisterHash(${h}, ${f})" import "crypto" }
     module Hash {
         // the length of the digest it names; 0 names none, and Go panics
-        pub fn Size(self ∈ Hash) (0..64) pure where 1 <= `go/crypto`.number(self) && `go/crypto`.number(self) <= 20 { host expr "${self}.Size()" import "crypto" }
-        pub fn String(self ∈ Hash) (bytestring) pure { host expr "${self}.String()" import "crypto" }
-        pub fn Available(self ∈ Hash) (r ∈ Bool) pure ensure r ⇔ `go/crypto`.available(self) { host expr "${self}.Available()" import "crypto" }
+        pub fn Size(self ∈ Hash) (0..64) pure where 1 <= `go/crypto`.number(self) && `go/crypto`.number(self) <= 20 { host expr "${self}.Size()" }
+        pub fn String(self ∈ Hash) (bytestring) pure { host expr "${self}.String()" }
+        pub fn Available(self ∈ Hash) (r ∈ Bool) ensure r ⇒ `go/crypto`.available(self) { host expr "${self}.Available()" }
         // a fresh hash; Go panics where the function is not in the program
-        pub fn New(self ∈ Hash) (h ∈ `go/hash`.Hash) where `go/crypto`.available(self) ensure h ↦ _ { host expr "${self}.New()" import "crypto" }
+        pub fn New(self ∈ Hash) (h ∈ `go/hash`.Hash) where `go/crypto`.available(self) ensure h ↦ _ { host expr "${self}.New()" }
         // itself: a name of a hash is the simplest of a signer's options
-        pub fn HashFunc(self ∈ Hash) (h ∈ Hash) pure ensure h == self { host expr "${self}.HashFunc()" import "crypto" }
+        pub fn HashFunc(self ∈ Hash) (h ∈ Hash) pure ensure h == self { host expr "${self}.HashFunc()" }
     }
     module Signer {
         use result
-        pub fn Public(self ∈ Signer) (PublicKey) pure { host expr "${self}.Public()" import "crypto" }
+        pub fn Public(self ∈ Signer) (PublicKey) pure { host expr "${self}.Public()" }
         pub fn Sign(self ∈ Signer, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure digest' == digest && digest' ↦ _ && r ↦ _ {
-            host expr "${self}.Sign(${rand}, ${digest}, ${opts})" import "crypto"
+            host expr "${self}.Sign(${rand}, ${digest}, ${opts})"
         }
     }
     // a Signer that hashes for itself, Signer's methods and one more
     module MessageSigner {
         use result
-        pub fn Public(self ∈ MessageSigner) (PublicKey) pure { host expr "${self}.Public()" import "crypto" }
+        pub fn Public(self ∈ MessageSigner) (PublicKey) pure { host expr "${self}.Public()" }
         pub fn Sign(self ∈ MessageSigner, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure digest' == digest && digest' ↦ _ && r ↦ _ {
-            host expr "${self}.Sign(${rand}, ${digest}, ${opts})" import "crypto"
+            host expr "${self}.Sign(${rand}, ${digest}, ${opts})"
         }
         pub fn SignMessage(self ∈ MessageSigner, rand ∈ `go/io`.Reader, msg ∈ Array(0..255), opts ∈ SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure msg' == msg && msg' ↦ _ && r ↦ _ {
-            host expr "${self}.SignMessage(${rand}, ${msg}, ${opts})" import "crypto"
+            host expr "${self}.SignMessage(${rand}, ${msg}, ${opts})"
         }
     }
     module SignerOpts {
-        pub fn HashFunc(self ∈ SignerOpts) (Hash) pure { host expr "${self}.HashFunc()" import "crypto" }
+        pub fn HashFunc(self ∈ SignerOpts) (Hash) pure { host expr "${self}.HashFunc()" }
     }
     module Decrypter {
         use result
-        pub fn Public(self ∈ Decrypter) (PublicKey) pure { host expr "${self}.Public()" import "crypto" }
+        pub fn Public(self ∈ Decrypter) (PublicKey) pure { host expr "${self}.Public()" }
         pub fn Decrypt(self ∈ Decrypter, rand ∈ `go/io`.Reader, msg ∈ Array(0..255), opts ∈ DecrypterOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure msg' == msg && msg' ↦ _ && r ↦ _ {
-            host expr "${self}.Decrypt(${rand}, ${msg}, ${opts})" import "crypto"
+            host expr "${self}.Decrypt(${rand}, ${msg}, ${opts})"
         }
     }
     module Encapsulator {
-        pub fn Bytes(self ∈ Encapsulator) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto" }
-        pub fn Encapsulate(self ∈ Encapsulator) (sharedKey ∈ Array(0..255), ciphertext ∈ Array(0..255)) ensure sharedKey ↦ _ && ciphertext ↦ _ { host expr "${self}.Encapsulate()" import "crypto" }
+        pub fn Bytes(self ∈ Encapsulator) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn Encapsulate(self ∈ Encapsulator) (sharedKey ∈ Array(0..255), ciphertext ∈ Array(0..255)) ensure sharedKey ↦ _ && ciphertext ↦ _ { host expr "${self}.Encapsulate()" }
     }
     module Decapsulator {
         use result
         // not pure: the key may be a device's, which is asked
-        pub fn Encapsulator(self ∈ Decapsulator) (Encapsulator) pure { host expr "${self}.Encapsulator()" import "crypto" }
+        pub fn Encapsulator(self ∈ Decapsulator) (Encapsulator) pure { host expr "${self}.Encapsulator()" }
         pub fn Decapsulate(self ∈ Decapsulator, ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
-                ensure ciphertext' == ciphertext && ciphertext' ↦ _ && r ↦ _ { host expr "${self}.Decapsulate(${ciphertext})" import "crypto" }
+                ensure ciphertext' == ciphertext && ciphertext' ↦ _ && r ↦ _ { host expr "${self}.Decapsulate(${ciphertext})" }
     }
 }
 // the names of Go's `any`: every type of one host value is in each (go.oro's for go.Value)

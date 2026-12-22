@@ -1,0 +1,92 @@
+// ecpub CURVE HEX: a point of a curve as its PEM public key. CURVE is p224, p256, p384 or p521, and HEX the point as a card, a token or a
+//                  protocol gives it, SEC 1's encoding: 04 x y, or half as long, 02 or 03 and x alone.
+// ecpub PUB:       a PEM public key's curve, and its point in both encodings.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/elliptic (targets/go/crypto/elliptic.oro). THE ALGEBRA: over an x there are at most two points of
+// y² = x³ − 3x + b, y and −y, one of each parity since p is odd: so x and y's parity are the point. What is no encoding of a point of the
+// curve is refused, and so is the point at infinity, which is no key. Status 1 for that, 2 for a usage or a file it cannot read.
+use go
+use go/os as gos
+use go/fmt
+use go/errors
+use go/encoding/hex
+use go/crypto/ecdsa
+use go/crypto/ecdsa/PublicKey
+use go/crypto/elliptic
+use go/crypto/elliptic/Curve
+use go/crypto/elliptic/CurveParams
+use go/crypto/x509
+use go/encoding/pem
+use go/encoding/pem/Block
+use result
+
+set Bytes = Array(0..255)
+
+fn failed(e, status) { ignore(fmt.Fprintln(gos.Stderr(), "ecpub:", e)); status }
+
+fn curve(name) {
+    case {
+        go.`==`(name, "p224") -> 'some(elliptic.P224())
+        go.`==`(name, "p256") -> 'some(elliptic.P256())
+        go.`==`(name, "p384") -> 'some(elliptic.P384())
+        go.`==`(name, "p521") -> 'some(elliptic.P521())
+        else -> 'none
+    }
+}
+
+// the point's 04 x y, whichever way it came
+fn whole(c, b ∈ Bytes) {
+    p = if len(b) > 0 && b[0] == 4 { elliptic.Unmarshal(c, b) } else { elliptic.UnmarshalCompressed(c, b) }
+    case p {
+        'none -> result.'err(errors.New("no point of the curve"))
+        'some(q) -> { (x, y) = q; if Curve.IsOnCurve(c, x, y) { result.'ok(elliptic.Marshal(c, x, y)) } else { result.'err(errors.New("no point of the curve")) } }
+    }
+}
+
+fn text(c, b ∈ Bytes) {
+    try result.'ok(w) = whole(c, b), result.'ok(k) = ecdsa.ParseUncompressedPublicKey(c, w), result.'ok(der) = x509.MarshalPKIXPublicKey(k) {
+        result.'ok(pem.EncodeToMemory(Block.ref(array { der[i] : i ∈ 0..len(der)-1 }, "PUBLIC KEY")))
+    }
+}
+
+fn key(file) {
+    try result.'ok(t) = gos.ReadFile(file) {
+        (b, rest) = pem.Decode(t)
+        case b {
+            'none -> result.'err(errors.New("the file has no PEM block"))
+            'some(p) -> try result.'ok(k) = x509.ParsePKIXPublicKey(Block.Bytes(p)) {
+                case go.as(go.Value, ecdsa.PublicKey)(k) { 'some(e) -> result.'ok(e); 'none -> result.'err(errors.New("the key is no curve's")) }
+            }
+        }
+    }
+}
+
+fn show(k) {
+    c = PublicKey.Curve(k)
+    x = PublicKey.X(k)
+    y = PublicKey.Y(k)
+    if Curve.IsOnCurve(c, x, y) {
+        ignore(fmt.Println(CurveParams.Name(Curve.Params(c))))
+        ignore(fmt.Println(hex.EncodeToString(elliptic.Marshal(c, x, y))))
+        ignore(fmt.Println(hex.EncodeToString(elliptic.MarshalCompressed(c, x, y))))
+        0
+    } else { failed("no point of the curve", 1) }
+}
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(case {
+        len(av) == 2 -> case key(av[1]) { result.'err(e) -> failed(e, 2); result.'ok(k) -> show(k) }
+        len(av) == 3 -> case curve(av[1]) {
+            'none -> failed("the curve is one of p224, p256, p384, p521", 2)
+            'some(c) -> {
+                (b, r) = hex.DecodeString(av[2])
+                case r {
+                    result.'err(e) -> failed(e, 2)
+                    result.'ok(u) -> case text(c, b) { result.'err(e) -> failed(e, 1); result.'ok(t) -> { ignore(fmt.Print(go.string_of_bytes(t))); 0 } }
+                }
+            }
+        }
+        else -> failed("usage: ecpub CURVE HEX | ecpub PUB", 2)
+    })
+}

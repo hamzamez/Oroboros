@@ -43,37 +43,37 @@ module go/crypto/mldsa {
     module Options {
         // the context, "" for none
         pub fn new(context ∈ bytestring) (Options) pure { host expr "(&mldsa.Options{Context: ${context}})" import "crypto/mldsa" }
-        pub fn Context(self ∈ Options) (bytestring) pure { host expr "${self}.Context" import "crypto/mldsa" }
+        pub fn Context(self ∈ Options) (bytestring) pure { host expr "${self}.Context" }
         // 0: the message is signed whole
-        pub fn HashFunc(self ∈ Options) (h ∈ `go/crypto`.Hash) pure ensure `go/crypto`.number(h) == 0 { host expr "${self}.HashFunc()" import "crypto/mldsa" }
+        pub fn HashFunc(self ∈ Options) (h ∈ `go/crypto`.Hash) pure ensure `go/crypto`.number(h) == 0 { host expr "${self}.HashFunc()" }
     }
     module Parameters {
-        pub fn PublicKeySize(self ∈ Parameters) (0..2^63-1) pure { host expr "${self}.PublicKeySize()" import "crypto/mldsa" }
-        pub fn SignatureSize(self ∈ Parameters) (0..2^63-1) pure { host expr "${self}.SignatureSize()" import "crypto/mldsa" }
-        pub fn String(self ∈ Parameters) (bytestring) pure { host expr "${self}.String()" import "crypto/mldsa" }
+        pub fn PublicKeySize(self ∈ Parameters) (0..2^63-1) pure { host expr "${self}.PublicKeySize()" }
+        pub fn SignatureSize(self ∈ Parameters) (0..2^63-1) pure { host expr "${self}.SignatureSize()" }
+        pub fn String(self ∈ Parameters) (bytestring) pure { host expr "${self}.String()" }
     }
     module PrivateKey {
         use result
         // the seed, a copy
-        pub fn Bytes(self ∈ `go/crypto/mldsa`.PrivateKey) (r ∈ Array(0..255)) pure ensure len(r) == 32 && r ↦ _ { host expr "${self}.Bytes()" import "crypto/mldsa" }
-        pub fn PublicKey(self ∈ `go/crypto/mldsa`.PrivateKey) (`go/crypto/mldsa`.PublicKey) pure { host expr "${self}.PublicKey()" import "crypto/mldsa" }
-        pub fn Public(self ∈ `go/crypto/mldsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" import "crypto/mldsa" }
-        pub fn Equal(self ∈ `go/crypto/mldsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/mldsa" }
+        pub fn Bytes(self ∈ `go/crypto/mldsa`.PrivateKey) (r ∈ Array(0..255)) pure ensure len(r) == 32 && r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn PublicKey(self ∈ `go/crypto/mldsa`.PrivateKey) (`go/crypto/mldsa`.PublicKey) pure { host expr "${self}.PublicKey()" }
+        pub fn Public(self ∈ `go/crypto/mldsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
+        pub fn Equal(self ∈ `go/crypto/mldsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" }
         // the reader is ignored; the options' hash is 0, or MLDSAMu where the message is its μ
         pub fn Sign(self ∈ `go/crypto/mldsa`.PrivateKey, rand ∈ `go/io`.Reader, message ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure message' == message && message' ↦ _ && r ↦ _ {
-            host expr "${self}.Sign(${rand}, ${message}, ${opts})" import "crypto/mldsa"
+            host expr "${self}.Sign(${rand}, ${message}, ${opts})"
         }
         pub fn SignDeterministic(self ∈ `go/crypto/mldsa`.PrivateKey, message ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error)) pure
                 ensure message' ↦ _ && r ↦ _ {
-            host expr "${self}.SignDeterministic(${message}, ${opts})" import "crypto/mldsa"
+            host expr "${self}.SignDeterministic(${message}, ${opts})"
         }
     }
     module PublicKey {
         // its encoding, a copy
-        pub fn Bytes(self ∈ `go/crypto/mldsa`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto/mldsa" }
-        pub fn Equal(self ∈ `go/crypto/mldsa`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/mldsa" }
-        pub fn Parameters(self ∈ `go/crypto/mldsa`.PublicKey) (Parameters) pure { host expr "${self}.Parameters()" import "crypto/mldsa" }
+        pub fn Bytes(self ∈ `go/crypto/mldsa`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn Equal(self ∈ `go/crypto/mldsa`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" }
+        pub fn Parameters(self ∈ `go/crypto/mldsa`.PublicKey) (Parameters) pure { host expr "${self}.Parameters()" }
     }
 }
 axiom `go/crypto/mldsa`.PrivateKey ⊆ `go/crypto`.Signer

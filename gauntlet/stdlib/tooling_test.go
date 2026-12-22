@@ -1710,7 +1710,8 @@ var handDeclared = []handEntry{
 		"go/crypto/elliptic/CurveParams.Name":    "a field read, the struct's projection; the survey generates its literal, not its projections",
 	}, nil, nil},
 	{"go", "targets/go", "crypto.oro", []string{"go/crypto", "go/crypto/Hash"}, nil, true, map[string]string{
-		"go/crypto.HashOf": "the number of a digest's name as the host's type, crypto.Hash(n), a conversion",
+		"go/crypto.RegisterHash": "a parameter of a function type, taken as a digest's constructor (go/hash.Factory, 2A); the survey generates none",
+		"go/crypto.HashOf":       "the number of a digest's name as the host's type, crypto.Hash(n), a conversion",
 	}, []string{"go/crypto/Signer", "go/crypto/MessageSigner", "go/crypto/SignerOpts", "go/crypto/Decrypter", "go/crypto/Encapsulator", "go/crypto/Decapsulator"}, nil},
 	{"go", "targets/go", "crypto/rsa.oro", []string{"go/crypto/rsa", "go/crypto/rsa/PublicKey", "go/crypto/rsa/PrivateKey", "go/crypto/rsa/PSSOptions", "go/crypto/rsa/OAEPOptions", "go/crypto/rsa/PKCS1v15DecryptOptions", "go/crypto/rsa/PrecomputedValues", "go/crypto/rsa/CRTValue"}, nil, true, map[string]string{
 		"go/crypto/rsa.PSSOptionsOf":                "the struct's literal at one of its fields, &rsa.PSSOptions{SaltLength: n}; the survey generates it at all of them",

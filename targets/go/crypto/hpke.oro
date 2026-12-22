@@ -87,51 +87,51 @@ module go/crypto/hpke {
 
     module KEM {
         use result
-        pub fn ID(self ∈ KEM) (0..65535) pure { host expr "${self}.ID()" import "crypto/hpke" }
-        pub fn GenerateKey(self ∈ KEM) (result.Result(`go/crypto/hpke`.PrivateKey, error)) { host expr "${self}.GenerateKey()" import "crypto/hpke" }
+        pub fn ID(self ∈ KEM) (0..65535) pure { host expr "int(${self}.ID())" }
+        pub fn GenerateKey(self ∈ KEM) (result.Result(`go/crypto/hpke`.PrivateKey, error)) { host expr "${self}.GenerateKey()" }
         pub fn NewPublicKey(self ∈ KEM, b ∈ Array(0..255)) (result.Result(`go/crypto/hpke`.PublicKey, error)) pure ensure b' ↦ _ {
-            host expr "${self}.NewPublicKey(${b})" import "crypto/hpke"
+            host expr "${self}.NewPublicKey(${b})"
         }
         pub fn NewPrivateKey(self ∈ KEM, b ∈ Array(0..255)) (result.Result(`go/crypto/hpke`.PrivateKey, error)) pure ensure b' ↦ _ {
-            host expr "${self}.NewPrivateKey(${b})" import "crypto/hpke"
+            host expr "${self}.NewPrivateKey(${b})"
         }
         // the key a secret of the program's gives, always the one: ikm is to be as hard to guess as a key
         pub fn DeriveKeyPair(self ∈ KEM, ikm ∈ Array(0..255)) (result.Result(`go/crypto/hpke`.PrivateKey, error)) pure ensure ikm' ↦ _ {
-            host expr "${self}.DeriveKeyPair(${ikm})" import "crypto/hpke"
+            host expr "${self}.DeriveKeyPair(${ikm})"
         }
     }
-    module KDF { pub fn ID(self ∈ KDF) (0..65535) pure { host expr "${self}.ID()" import "crypto/hpke" } }
-    module AEAD { pub fn ID(self ∈ AEAD) (0..65535) pure { host expr "${self}.ID()" import "crypto/hpke" } }
+    module KDF { pub fn ID(self ∈ KDF) (0..65535) pure { host expr "int(${self}.ID())" } }
+    module AEAD { pub fn ID(self ∈ AEAD) (0..65535) pure { host expr "int(${self}.ID())" } }
     module PublicKey {
-        pub fn KEM(self ∈ `go/crypto/hpke`.PublicKey) (`go/crypto/hpke`.KEM) pure { host expr "${self}.KEM()" import "crypto/hpke" }
-        pub fn Bytes(self ∈ `go/crypto/hpke`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto/hpke" }
+        pub fn KEM(self ∈ `go/crypto/hpke`.PublicKey) (`go/crypto/hpke`.KEM) pure { host expr "${self}.KEM()" }
+        pub fn Bytes(self ∈ `go/crypto/hpke`.PublicKey) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
     }
     module PrivateKey {
         use result
-        pub fn KEM(self ∈ `go/crypto/hpke`.PrivateKey) (`go/crypto/hpke`.KEM) pure { host expr "${self}.KEM()" import "crypto/hpke" }
+        pub fn KEM(self ∈ `go/crypto/hpke`.PrivateKey) (`go/crypto/hpke`.KEM) pure { host expr "${self}.KEM()" }
         // what NewPrivateKey reads back; of a hybrid key the key's own bytes and no copy, so nothing is said of who else holds them. For
         // X25519 the bytes are clamped, and may differ from those the key was made of
-        pub fn Bytes(self ∈ `go/crypto/hpke`.PrivateKey) (result.Result(Array(0..255), error)) pure { host expr "${self}.Bytes()" import "crypto/hpke" }
-        pub fn PublicKey(self ∈ `go/crypto/hpke`.PrivateKey) (`go/crypto/hpke`.PublicKey) pure { host expr "${self}.PublicKey()" import "crypto/hpke" }
+        pub fn Bytes(self ∈ `go/crypto/hpke`.PrivateKey) (result.Result(Array(0..255), error)) pure { host expr "${self}.Bytes()" }
+        pub fn PublicKey(self ∈ `go/crypto/hpke`.PrivateKey) (`go/crypto/hpke`.PublicKey) pure { host expr "${self}.PublicKey()" }
     }
     module Sender {
         use result
         pub fn Seal(self ∈ Sender, aad ∈ Array(0..255), plaintext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
                 ensure r ↦ _ && aad' == aad && aad' ↦ _ && plaintext' == plaintext && plaintext' ↦ _ {
-            host expr "${self}.Seal(${aad}, ${plaintext})" import "crypto/hpke"
+            host expr "${self}.Seal(${aad}, ${plaintext})"
         }
         pub fn Export(self ∈ Sender, exporterContext ∈ bytestring, length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ {
-            host expr "${self}.Export(${exporterContext}, ${length})" import "crypto/hpke"
+            host expr "${self}.Export(${exporterContext}, ${length})"
         }
     }
     module Recipient {
         use result
         pub fn Open(self ∈ Recipient, aad ∈ Array(0..255), ciphertext ∈ Array(0..255)) (r ∈ result.Result(Array(0..255), error))
                 ensure r ↦ _ && aad' == aad && aad' ↦ _ && ciphertext' == ciphertext && ciphertext' ↦ _ {
-            host expr "${self}.Open(${aad}, ${ciphertext})" import "crypto/hpke"
+            host expr "${self}.Open(${aad}, ${ciphertext})"
         }
         pub fn Export(self ∈ Recipient, exporterContext ∈ bytestring, length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ {
-            host expr "${self}.Export(${exporterContext}, ${length})" import "crypto/hpke"
+            host expr "${self}.Export(${exporterContext}, ${length})"
         }
     }
 }

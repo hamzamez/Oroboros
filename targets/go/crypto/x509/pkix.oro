@@ -27,57 +27,57 @@ module go/crypto/x509/pkix {
         pub fn of(commonName ∈ bytestring, country ∈ Array(bytestring), locality ∈ Array(bytestring), organization ∈ Array(bytestring), organizationalUnit ∈ Array(bytestring), postalCode ∈ Array(bytestring), province ∈ Array(bytestring), serialNumber ∈ bytestring, streetAddress ∈ Array(bytestring)) (Name) ensure country' == country && locality' == locality && organization' == organization && organizationalUnit' == organizationalUnit && postalCode' == postalCode && province' == province && streetAddress' == streetAddress {
             host expr "pkix.Name{CommonName: ${commonName}, Country: ${country}, Locality: ${locality}, Organization: ${organization}, OrganizationalUnit: ${organizationalUnit}, PostalCode: ${postalCode}, Province: ${province}, SerialNumber: ${serialNumber}, StreetAddress: ${streetAddress}}" import "crypto/x509/pkix"
         }
-        pub fn CommonName(self ∈ Name) (bytestring) pure { host expr "${self}.CommonName" import "crypto/x509/pkix" }
-        pub fn Country(self ∈ Name) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "${self}.Country" import "crypto/x509/pkix" }
-        pub fn ExtraNames(self ∈ Name) (r ∈ Array(AttributeTypeAndValue)) pure ensure r ↦ _ { host expr "${self}.ExtraNames" import "crypto/x509/pkix" }
-        pub fn Locality(self ∈ Name) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "${self}.Locality" import "crypto/x509/pkix" }
-        pub fn Names(self ∈ Name) (r ∈ Array(AttributeTypeAndValue)) pure ensure r ↦ _ { host expr "${self}.Names" import "crypto/x509/pkix" }
-        pub fn Organization(self ∈ Name) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "${self}.Organization" import "crypto/x509/pkix" }
-        pub fn OrganizationalUnit(self ∈ Name) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "${self}.OrganizationalUnit" import "crypto/x509/pkix" }
-        pub fn PostalCode(self ∈ Name) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "${self}.PostalCode" import "crypto/x509/pkix" }
-        pub fn Province(self ∈ Name) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "${self}.Province" import "crypto/x509/pkix" }
-        pub fn SerialNumber(self ∈ Name) (bytestring) pure { host expr "${self}.SerialNumber" import "crypto/x509/pkix" }
-        pub fn StreetAddress(self ∈ Name) (r ∈ Array(bytestring)) pure ensure r ↦ _ { host expr "${self}.StreetAddress" import "crypto/x509/pkix" }
-        pub fn String(self ∈ Name) (bytestring) pure { host expr "${self}.String()" import "crypto/x509/pkix" }
+        pub fn CommonName(self ∈ Name) (bytestring) pure { host expr "${self}.CommonName" }
+        pub fn Country(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Country" }
+        pub fn ExtraNames(self ∈ Name) (Array(AttributeTypeAndValue)) pure { host expr "${self}.ExtraNames" }
+        pub fn Locality(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Locality" }
+        pub fn Names(self ∈ Name) (Array(AttributeTypeAndValue)) pure { host expr "${self}.Names" }
+        pub fn Organization(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Organization" }
+        pub fn OrganizationalUnit(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.OrganizationalUnit" }
+        pub fn PostalCode(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.PostalCode" }
+        pub fn Province(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.Province" }
+        pub fn SerialNumber(self ∈ Name) (bytestring) pure { host expr "${self}.SerialNumber" }
+        pub fn StreetAddress(self ∈ Name) (Array(bytestring)) pure { host expr "${self}.StreetAddress" }
+        pub fn String(self ∈ Name) (bytestring) pure { host expr "${self}.String()" }
         // the name with a sequence's attributes added to it, Go's FillFromRDNSequence, which writes them into a name; a name is a value here
         pub fn filled(self ∈ Name, rdns ∈ RDNSequence) (Name) pure { host expr "func() pkix.Name { n, s := ${self}, ${rdns}; n.FillFromRDNSequence(&s); return n }()" import "crypto/x509/pkix" }
-        pub fn ToRDNSequence(self ∈ Name) (RDNSequence) pure { host expr "${self}.ToRDNSequence()" import "crypto/x509/pkix" }
+        pub fn ToRDNSequence(self ∈ Name) (RDNSequence) pure { host expr "${self}.ToRDNSequence()" }
     }
     module RDNSequence {
-        pub fn String(self ∈ RDNSequence) (bytestring) pure { host expr "${self}.String()" import "crypto/x509/pkix" }
+        pub fn String(self ∈ RDNSequence) (bytestring) pure { host expr "${self}.String()" }
         // its sets, in order
         pub fn sets(self ∈ RDNSequence) (Array(Array(AttributeTypeAndValue))) pure { host expr "func() (r [][]pkix.AttributeTypeAndValue) { for _, s := range ${self} { r = append(r, s) }; return }()" import "crypto/x509/pkix" }
     }
     module AttributeTypeAndValue {
         // a text for a string type, and otherwise what encoding/asn1 makes of the value; Go's nil for NULL
-        pub fn Value(self ∈ AttributeTypeAndValue) (go.Value) pure { host expr "${self}.Value" import "crypto/x509/pkix" }
+        pub fn Value(self ∈ AttributeTypeAndValue) (go.Value) pure { host expr "${self}.Value" }
     }
     module AttributeTypeAndValueSET {
-        pub fn Value(self ∈ AttributeTypeAndValueSET) (r ∈ Array(Array(AttributeTypeAndValue))) pure ensure r ↦ _ { host expr "${self}.Value" import "crypto/x509/pkix" }
+        pub fn Value(self ∈ AttributeTypeAndValueSET) (Array(Array(AttributeTypeAndValue))) pure { host expr "${self}.Value" }
     }
     module Extension {
-        pub fn Critical(self ∈ Extension) (Bool) pure { host expr "${self}.Critical" import "crypto/x509/pkix" }
-        pub fn Value(self ∈ Extension) (r ∈ Array(0..255)) pure ensure r ↦ _ { host expr "${self}.Value" import "crypto/x509/pkix" }
+        pub fn Critical(self ∈ Extension) (Bool) pure { host expr "${self}.Critical" }
+        pub fn Value(self ∈ Extension) (Array(0..255)) pure { host expr "${self}.Value" }
     }
     module RevokedCertificate {
         pub fn new(extensions ∈ Array(Extension), revocationTime ∈ `go/time`.Time, serialNumber ∈ big) (RevokedCertificate) ensure extensions' == extensions { host expr "(pkix.RevokedCertificate{Extensions: ${extensions}, RevocationTime: ${revocationTime}, SerialNumber: ${serialNumber}})" import "crypto/x509/pkix" }
-        pub fn SerialNumber(self ∈ RevokedCertificate) (big) pure { host expr "${self}.SerialNumber" import "crypto/x509/pkix" }
-        pub fn RevocationTime(self ∈ RevokedCertificate) (`go/time`.Time) pure { host expr "${self}.RevocationTime" import "crypto/x509/pkix" }
-        pub fn Extensions(self ∈ RevokedCertificate) (r ∈ Array(Extension)) pure ensure r ↦ _ { host expr "${self}.Extensions" import "crypto/x509/pkix" }
+        pub fn SerialNumber(self ∈ RevokedCertificate) (big) pure { host expr "${self}.SerialNumber" }
+        pub fn RevocationTime(self ∈ RevokedCertificate) (`go/time`.Time) pure { host expr "${self}.RevocationTime" }
+        pub fn Extensions(self ∈ RevokedCertificate) (Array(Extension)) pure { host expr "${self}.Extensions" }
     }
     module CertificateList {
         // whether its next update is past at the time given
-        pub fn HasExpired(self ∈ CertificateList, now ∈ `go/time`.Time) (Bool) pure { host expr "${self}.HasExpired(${now})" import "crypto/x509/pkix" }
-        pub fn TBSCertList(self ∈ CertificateList) (TBSCertificateList) pure { host expr "${self}.TBSCertList" import "crypto/x509/pkix" }
-        pub fn SignatureAlgorithm(self ∈ CertificateList) (AlgorithmIdentifier) pure { host expr "${self}.SignatureAlgorithm" import "crypto/x509/pkix" }
+        pub fn HasExpired(self ∈ CertificateList, now ∈ `go/time`.Time) (Bool) pure { host expr "${self}.HasExpired(${now})" }
+        pub fn TBSCertList(self ∈ CertificateList) (TBSCertificateList) pure { host expr "${self}.TBSCertList" }
+        pub fn SignatureAlgorithm(self ∈ CertificateList) (AlgorithmIdentifier) pure { host expr "${self}.SignatureAlgorithm" }
     }
     module TBSCertificateList {
-        pub fn Version(self ∈ TBSCertificateList) (Word) pure { host expr "${self}.Version" import "crypto/x509/pkix" }
-        pub fn Signature(self ∈ TBSCertificateList) (AlgorithmIdentifier) pure { host expr "${self}.Signature" import "crypto/x509/pkix" }
-        pub fn Issuer(self ∈ TBSCertificateList) (RDNSequence) pure { host expr "${self}.Issuer" import "crypto/x509/pkix" }
-        pub fn ThisUpdate(self ∈ TBSCertificateList) (`go/time`.Time) pure { host expr "${self}.ThisUpdate" import "crypto/x509/pkix" }
-        pub fn NextUpdate(self ∈ TBSCertificateList) (`go/time`.Time) pure { host expr "${self}.NextUpdate" import "crypto/x509/pkix" }
-        pub fn RevokedCertificates(self ∈ TBSCertificateList) (r ∈ Array(RevokedCertificate)) pure ensure r ↦ _ { host expr "${self}.RevokedCertificates" import "crypto/x509/pkix" }
-        pub fn Extensions(self ∈ TBSCertificateList) (r ∈ Array(Extension)) pure ensure r ↦ _ { host expr "${self}.Extensions" import "crypto/x509/pkix" }
+        pub fn Version(self ∈ TBSCertificateList) (Word) pure { host expr "${self}.Version" }
+        pub fn Signature(self ∈ TBSCertificateList) (AlgorithmIdentifier) pure { host expr "${self}.Signature" }
+        pub fn Issuer(self ∈ TBSCertificateList) (RDNSequence) pure { host expr "${self}.Issuer" }
+        pub fn ThisUpdate(self ∈ TBSCertificateList) (`go/time`.Time) pure { host expr "${self}.ThisUpdate" }
+        pub fn NextUpdate(self ∈ TBSCertificateList) (`go/time`.Time) pure { host expr "${self}.NextUpdate" }
+        pub fn RevokedCertificates(self ∈ TBSCertificateList) (Array(RevokedCertificate)) pure { host expr "${self}.RevokedCertificates" }
+        pub fn Extensions(self ∈ TBSCertificateList) (Array(Extension)) pure { host expr "${self}.Extensions" }
     }
 }

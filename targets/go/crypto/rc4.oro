@@ -21,15 +21,15 @@ module go/crypto/rc4 {
         pub fn XORKeyStream(self ∈ `go/crypto/rc4`.Cipher, dst ∈ Array(0..255) linear, src ∈ Array(0..255)) (`go/crypto/rc4`.Cipher)
                 where len(dst) >= len(src)
                 ensure src' == src && src' ↦ _ {
-            host stmt "${self}.XORKeyStream(${dst}, ${src})" import "crypto/rc4"
+            host stmt "${self}.XORKeyStream(${dst}, ${src})"
         }
         // the cipher as a cipher.Stream, the same object
         pub fn stream(self ∈ `go/crypto/rc4`.Cipher) (`go/crypto/cipher`.Stream) { host expr "cipher.Stream(${self})" import "crypto/cipher" }
         // the state zeroed (deprecated: Go cannot promise it leaves memory)
-        pub fn Reset(self ∈ `go/crypto/rc4`.Cipher) (`go/crypto/rc4`.Cipher) { host stmt "${self}.Reset()" import "crypto/rc4" }
+        pub fn Reset(self ∈ `go/crypto/rc4`.Cipher) (`go/crypto/rc4`.Cipher) { host stmt "${self}.Reset()" }
     }
     module KeySizeError {
-        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" import "crypto/rc4" }
+        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" }
     }
 }
 axiom `go/crypto/rc4`.KeySizeError ⊆ error

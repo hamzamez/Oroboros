@@ -42,61 +42,61 @@ module go/crypto/ecdsa {
     }
     module PublicKey {
         use result
-        pub fn Bytes(self ∈ `go/crypto/ecdsa`.PublicKey) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto/ecdsa" }
-        pub fn X(self ∈ `go/crypto/ecdsa`.PublicKey) (big) pure { host expr "${self}.X" import "crypto/ecdsa" }
-        pub fn Y(self ∈ `go/crypto/ecdsa`.PublicKey) (big) pure { host expr "${self}.Y" import "crypto/ecdsa" }
-        pub fn Equal(self ∈ `go/crypto/ecdsa`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/ecdsa" }
+        pub fn Bytes(self ∈ `go/crypto/ecdsa`.PublicKey) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
+        pub fn X(self ∈ `go/crypto/ecdsa`.PublicKey) (big) pure { host expr "${self}.X" }
+        pub fn Y(self ∈ `go/crypto/ecdsa`.PublicKey) (big) pure { host expr "${self}.Y" }
+        pub fn Equal(self ∈ `go/crypto/ecdsa`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" }
         // the key as crypto/ecdh's; refused on P-224, which that package has not
-        pub fn ECDH(self ∈ `go/crypto/ecdsa`.PublicKey) (result.Result(`go/crypto/ecdh`.PublicKey, error)) pure { host expr "${self}.ECDH()" import "crypto/ecdsa" }
+        pub fn ECDH(self ∈ `go/crypto/ecdsa`.PublicKey) (result.Result(`go/crypto/ecdh`.PublicKey, error)) pure { host expr "${self}.ECDH()" }
         // the curve, and its operations as Go promotes them
-        pub fn Curve(self ∈ `go/crypto/ecdsa`.PublicKey) (c ∈ `go/crypto/elliptic`.Curve) pure ensure c == `go/crypto/ecdsa`.curve(self) { host expr "${self}.Curve" import "crypto/ecdsa" }
-        pub fn Params(self ∈ `go/crypto/ecdsa`.PublicKey) (`go/crypto/elliptic`.CurveParams) pure { host expr "${self}.Params()" import "crypto/ecdsa" }
-        pub fn IsOnCurve(self ∈ `go/crypto/ecdsa`.PublicKey, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" import "crypto/ecdsa" }
+        pub fn Curve(self ∈ `go/crypto/ecdsa`.PublicKey) (c ∈ `go/crypto/elliptic`.Curve) pure ensure c == `go/crypto/ecdsa`.curve(self) { host expr "${self}.Curve" }
+        pub fn Params(self ∈ `go/crypto/ecdsa`.PublicKey) (`go/crypto/elliptic`.CurveParams) pure { host expr "${self}.Params()" }
+        pub fn IsOnCurve(self ∈ `go/crypto/ecdsa`.PublicKey, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" }
         pub fn Add(self ∈ `go/crypto/ecdsa`.PublicKey, x1 ∈ big, y1 ∈ big, x2 ∈ big, y2 ∈ big) (x ∈ big, y ∈ big) pure
                 where (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x1, y1) || x1 == 0 && y1 == 0) && (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x2, y2) || x2 == 0 && y2 == 0) ensure `go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x, y) || x == 0 && y == 0 {
-            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})" import "crypto/ecdsa"
+            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})"
         }
         pub fn Double(self ∈ `go/crypto/ecdsa`.PublicKey, x1 ∈ big, y1 ∈ big) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x1, y1) || x1 == 0 && y1 == 0 ensure `go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x, y) || x == 0 && y == 0 {
-            host expr "${self}.Double(${x1}, ${y1})" import "crypto/ecdsa"
+            host expr "${self}.Double(${x1}, ${y1})"
         }
         pub fn ScalarMult(self ∈ `go/crypto/ecdsa`.PublicKey, x1 ∈ big, y1 ∈ big, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x1, y1) || x1 == 0 && y1 == 0
                 ensure (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})" import "crypto/ecdsa"
+            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})"
         }
         pub fn ScalarBaseMult(self ∈ `go/crypto/ecdsa`.PublicKey, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure ensure (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.curve(self), x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarBaseMult(${k})" import "crypto/ecdsa"
+            host expr "${self}.ScalarBaseMult(${k})"
         }
     }
     module PrivateKey {
         use result
-        pub fn Bytes(self ∈ `go/crypto/ecdsa`.PrivateKey) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.Bytes()" import "crypto/ecdsa" }
+        pub fn Bytes(self ∈ `go/crypto/ecdsa`.PrivateKey) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
         // d·G: the struct's embedded public key, its address
-        pub fn PublicKey(self ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto/ecdsa`.PublicKey) pure { host expr "&${self}.PublicKey" import "crypto/ecdsa" }
-        pub fn D(self ∈ `go/crypto/ecdsa`.PrivateKey) (big) pure { host expr "${self}.D" import "crypto/ecdsa" }
-        pub fn Public(self ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" import "crypto/ecdsa" }
-        pub fn Equal(self ∈ `go/crypto/ecdsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/ecdsa" }
+        pub fn PublicKey(self ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto/ecdsa`.PublicKey) pure { host expr "&${self}.PublicKey" }
+        pub fn D(self ∈ `go/crypto/ecdsa`.PrivateKey) (big) pure { host expr "${self}.D" }
+        pub fn Public(self ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
+        pub fn Equal(self ∈ `go/crypto/ecdsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" }
         pub fn Sign(self ∈ `go/crypto/ecdsa`.PrivateKey, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure digest' == digest && digest' ↦ _ && r ↦ _ {
-            host expr "${self}.Sign(${rand}, ${digest}, ${opts})" import "crypto/ecdsa"
+            host expr "${self}.Sign(${rand}, ${digest}, ${opts})"
         }
-        pub fn ECDH(self ∈ `go/crypto/ecdsa`.PrivateKey) (result.Result(`go/crypto/ecdh`.PrivateKey, error)) pure { host expr "${self}.ECDH()" import "crypto/ecdsa" }
+        pub fn ECDH(self ∈ `go/crypto/ecdsa`.PrivateKey) (result.Result(`go/crypto/ecdh`.PrivateKey, error)) pure { host expr "${self}.ECDH()" }
         // the curve, and its operations as Go promotes them
-        pub fn Curve(self ∈ `go/crypto/ecdsa`.PrivateKey) (c ∈ `go/crypto/elliptic`.Curve) pure ensure c == `go/crypto/ecdsa`.scalars(self) { host expr "${self}.Curve" import "crypto/ecdsa" }
-        pub fn Params(self ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto/elliptic`.CurveParams) pure { host expr "${self}.Params()" import "crypto/ecdsa" }
-        pub fn IsOnCurve(self ∈ `go/crypto/ecdsa`.PrivateKey, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" import "crypto/ecdsa" }
+        pub fn Curve(self ∈ `go/crypto/ecdsa`.PrivateKey) (c ∈ `go/crypto/elliptic`.Curve) pure ensure c == `go/crypto/ecdsa`.scalars(self) { host expr "${self}.Curve" }
+        pub fn Params(self ∈ `go/crypto/ecdsa`.PrivateKey) (`go/crypto/elliptic`.CurveParams) pure { host expr "${self}.Params()" }
+        pub fn IsOnCurve(self ∈ `go/crypto/ecdsa`.PrivateKey, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" }
         pub fn Add(self ∈ `go/crypto/ecdsa`.PrivateKey, x1 ∈ big, y1 ∈ big, x2 ∈ big, y2 ∈ big) (x ∈ big, y ∈ big) pure
                 where (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x1, y1) || x1 == 0 && y1 == 0) && (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x2, y2) || x2 == 0 && y2 == 0) ensure `go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x, y) || x == 0 && y == 0 {
-            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})" import "crypto/ecdsa"
+            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})"
         }
         pub fn Double(self ∈ `go/crypto/ecdsa`.PrivateKey, x1 ∈ big, y1 ∈ big) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x1, y1) || x1 == 0 && y1 == 0 ensure `go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x, y) || x == 0 && y == 0 {
-            host expr "${self}.Double(${x1}, ${y1})" import "crypto/ecdsa"
+            host expr "${self}.Double(${x1}, ${y1})"
         }
         pub fn ScalarMult(self ∈ `go/crypto/ecdsa`.PrivateKey, x1 ∈ big, y1 ∈ big, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x1, y1) || x1 == 0 && y1 == 0
                 ensure (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})" import "crypto/ecdsa"
+            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})"
         }
         pub fn ScalarBaseMult(self ∈ `go/crypto/ecdsa`.PrivateKey, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure ensure (`go/crypto/elliptic`.on(`go/crypto/ecdsa`.scalars(self), x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarBaseMult(${k})" import "crypto/ecdsa"
+            host expr "${self}.ScalarBaseMult(${k})"
         }
     }
 }

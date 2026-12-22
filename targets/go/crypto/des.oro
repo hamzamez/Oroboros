@@ -23,7 +23,7 @@ module go/crypto/des {
         host expr "des.NewTripleDESCipher(${key})" import "crypto/des"
     }
     module KeySizeError {
-        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" import "crypto/des" }
+        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" }
     }
 }
 axiom `go/crypto/des`.KeySizeError ⊆ error

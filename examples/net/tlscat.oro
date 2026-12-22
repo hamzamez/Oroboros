@@ -1,0 +1,90 @@
+// tlscat: A REQUEST TO A SERVER OVER TLS, and what the two agreed on, as `openssl s_client`.
+//
+//   tlscat ADDR ROOTS < REQUEST > ANSWER    the request sent, its end told, and all the server says until it closes
+//   tlscat -show ADDR ROOTS                 the version, the suite and the key exchange, the server's chain, and the connection's binding
+//
+// ADDR is host:port, and ROOTS a PEM file of the authorities believed, no other: the machine's own are not asked.
+//
+// A PROGRAM THAT NEEDS A PACKAGE: Go's crypto/tls (targets/go/crypto/tls.oro). THE ALGEBRA: a connection is two streams, each read as a prefix of what
+// was written. Whether the answer is whole its own protocol says: Go reads a connection cut between two records as one that ended.
+// The binding is 32 bytes both sides derive and nobody between them can (RFC 9266), to tie a password or a token
+// to this connection. Nothing is sent before the server's certificate has led to ROOTS for the host's name: status 3 where it did not, 1 for
+// any other failure, 2 for a usage.
+use go
+use go/os as gos
+use go/io
+use go/fmt
+use go/errors
+use go/time
+use go/time/Time
+use go/encoding/hex
+use go/crypto/x509
+use go/crypto/x509/Certificate as cert
+use go/crypto/x509/CertPool as pool
+use go/crypto/x509/pkix/Name
+use go/crypto/tls
+use go/crypto/tls/Config as config
+use go/crypto/tls/Conn as conn
+use go/crypto/tls/ConnectionState as state
+use go/crypto/tls/CurveID
+use result
+
+fn told(e) { ignore(fmt.Fprintln(gos.Stderr(), "tlscat:", e)) }
+fn failed(e) {
+    told(e)
+    case errors.AsType(tls.CertificateVerificationError)(e) { 'some(v) -> 3; 'none -> 1 }
+}
+
+// a client of the one set of roots; TLS 1.2 or later, Go's own floor
+fn client(roots) {
+    try result.'ok(text) = gos.ReadFile(roots) {
+        p = x509.NewCertPool()
+        if pool.AppendCertsFromPEM(p, text) { c = config.ref(); ignore(config.SetRootCAs(c, p)); result.'ok(c) } else {
+            result.'err(fmt.Errorf("%s: no certificate", roots))
+        }
+    }
+}
+
+fn exchange(c) {
+    (n, sent) = io.Copy(c, gos.Stdin())
+    ignore(n)
+    r = try result.'ok(u) = sent, result.'ok(v) = conn.CloseWrite(c) {
+        (m, r) = io.Copy(gos.Stdout(), c)
+        ignore(m)
+        r
+    }
+    ignore(conn.Close(c))
+    case r { result.'ok(u) -> 0; result.'err(e) -> failed(e) }
+}
+
+fn show(c) {
+    s = conn.ConnectionState(c)
+    chain = state.PeerCertificates(s)
+    ignore(fmt.Printf("%s, %s, %s\n", tls.VersionName(state.Version(s)), tls.CipherSuiteName(state.CipherSuite(s)), CurveID.String(state.CurveID(s))))
+    loop i = 0 {
+        i >= len(chain) -> ()
+        else -> {
+            ignore(fmt.Printf("%d %s, by %s, until %s\n", i, Name.String(cert.Subject(chain[i])), Name.String(cert.Issuer(chain[i])), Time.Format(Time.UTC(cert.NotAfter(chain[i])), time.DateOnly())))
+            again(i + 1)
+        }
+    }
+    status = if state.HandshakeComplete(s) {
+        case state.keyingMaterial(s, "EXPORTER-Channel-Binding", go.bytes_of_string(""), 32) {
+            result.'ok(k) -> { ignore(fmt.Println("binding", hex.EncodeToString(k))); 0 }
+            result.'err(e) -> failed(e)
+        }
+    } else { failed(errors.New("the handshake is not done")) }
+    ignore(conn.Close(c))
+    status
+}
+
+fn open(addr, roots) { try result.'ok(c) = client(roots) { tls.Dial("tcp", addr, c) } }
+
+export fn main() {
+    av = gos.Args()
+    gos.Exit(case {
+        len(av) == 4 && go.`==`(av[1], "-show") -> case open(av[2], av[3]) { result.'ok(c) -> show(c); result.'err(e) -> failed(e) }
+        len(av) == 3 -> case open(av[1], av[2]) { result.'ok(c) -> exchange(c); result.'err(e) -> failed(e) }
+        else -> { ignore(fmt.Fprintln(gos.Stderr(), "usage: tlscat [-show] HOST:PORT ROOTS")); 2 }
+    })
+}

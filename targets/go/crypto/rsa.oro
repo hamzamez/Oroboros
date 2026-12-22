@@ -87,8 +87,8 @@ module go/crypto/rsa {
     pub set CRTValue = host "rsa.CRTValue"
     module PSSOptions {
         pub fn new(hash ∈ `go/crypto`.Hash, saltLength ∈ Word) (PSSOptions) pure { host expr "(&rsa.PSSOptions{Hash: ${hash}, SaltLength: ${saltLength}})" import "crypto/rsa" }
-        pub fn SaltLength(self ∈ PSSOptions) (Word) pure { host expr "${self}.SaltLength" import "crypto/rsa" }
-        pub fn HashFunc(self ∈ PSSOptions) (`go/crypto`.Hash) pure { host expr "${self}.HashFunc()" import "crypto/rsa" }
+        pub fn SaltLength(self ∈ PSSOptions) (Word) pure { host expr "${self}.SaltLength" }
+        pub fn HashFunc(self ∈ PSSOptions) (`go/crypto`.Hash) pure { host expr "${self}.HashFunc()" }
     }
     module OAEPOptions {
         // the label is kept, not copied
@@ -103,43 +103,43 @@ module go/crypto/rsa {
         pub fn Dp(self ∈ PrecomputedValues) (Option(big)) pure { host expr "func() (*big.Int, bool) { r := ${self}.Dp; return r, r != nil }()" import "math/big" comma_ok }
         pub fn Dq(self ∈ PrecomputedValues) (Option(big)) pure { host expr "func() (*big.Int, bool) { r := ${self}.Dq; return r, r != nil }()" import "math/big" comma_ok }
         pub fn Qinv(self ∈ PrecomputedValues) (Option(big)) pure { host expr "func() (*big.Int, bool) { r := ${self}.Qinv; return r, r != nil }()" import "math/big" comma_ok }
-        pub fn CRTValues(self ∈ PrecomputedValues) (Array(CRTValue)) pure { host expr "${self}.CRTValues" import "crypto/rsa" }
+        pub fn CRTValues(self ∈ PrecomputedValues) (Array(CRTValue)) pure { host expr "${self}.CRTValues" }
     }
     module CRTValue {
-        pub fn Exp(self ∈ CRTValue) (big) pure { host expr "${self}.Exp" import "crypto/rsa" }
-        pub fn Coeff(self ∈ CRTValue) (big) pure { host expr "${self}.Coeff" import "crypto/rsa" }
-        pub fn R(self ∈ CRTValue) (big) pure { host expr "${self}.R" import "crypto/rsa" }
+        pub fn Exp(self ∈ CRTValue) (big) pure { host expr "${self}.Exp" }
+        pub fn Coeff(self ∈ CRTValue) (big) pure { host expr "${self}.Coeff" }
+        pub fn R(self ∈ CRTValue) (big) pure { host expr "${self}.R" }
     }
     module PublicKey {
         pub fn ref(n ∈ big, e ∈ Word) (`go/crypto/rsa`.PublicKey) { host expr "&rsa.PublicKey{N: ${n}, E: ${e}}" import "crypto/rsa" }
-        pub fn Equal(self ∈ `go/crypto/rsa`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/rsa" }
-        pub fn N(self ∈ `go/crypto/rsa`.PublicKey) (big) pure { host expr "${self}.N" import "crypto/rsa" }
-        pub fn E(self ∈ `go/crypto/rsa`.PublicKey) (Word) pure { host expr "${self}.E" import "crypto/rsa" }
+        pub fn Equal(self ∈ `go/crypto/rsa`.PublicKey, x ∈ `go/crypto`.PublicKey) (Bool) pure { host expr "${self}.Equal(${x})" }
+        pub fn N(self ∈ `go/crypto/rsa`.PublicKey) (big) pure { host expr "${self}.N" }
+        pub fn E(self ∈ `go/crypto/rsa`.PublicKey) (Word) pure { host expr "${self}.E" }
         // the bytes of an element of ℤ/n
-        pub fn Size(self ∈ `go/crypto/rsa`.PublicKey) (0..2^31-1) pure { host expr "${self}.Size()" import "crypto/rsa" }
+        pub fn Size(self ∈ `go/crypto/rsa`.PublicKey) (0..2^31-1) pure { host expr "${self}.Size()" }
     }
     module PrivateKey {
         use result
-        pub fn D(self ∈ `go/crypto/rsa`.PrivateKey) (big) pure { host expr "${self}.D" import "crypto/rsa" }
-        pub fn Primes(self ∈ `go/crypto/rsa`.PrivateKey) (r ∈ Array(big)) pure ensure len(r) == `go/crypto/rsa`.factors(self) && r ↦ _ { host expr "${self}.Primes" import "crypto/rsa" }
-        pub fn Validate(self ∈ `go/crypto/rsa`.PrivateKey) (result.Result((), error)) pure { host expr "${self}.Validate()" import "crypto/rsa" }
-        pub fn PublicKey(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto/rsa`.PublicKey) pure { host expr "&${self}.PublicKey" import "crypto/rsa" }
+        pub fn D(self ∈ `go/crypto/rsa`.PrivateKey) (big) pure { host expr "${self}.D" }
+        pub fn Primes(self ∈ `go/crypto/rsa`.PrivateKey) (r ∈ Array(big)) pure ensure len(r) == `go/crypto/rsa`.factors(self) { host expr "${self}.Primes" }
+        pub fn Validate(self ∈ `go/crypto/rsa`.PrivateKey) (result.Result((), error)) pure { host expr "${self}.Validate()" }
+        pub fn PublicKey(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto/rsa`.PublicKey) pure { host expr "&${self}.PublicKey" }
         // d and the primes with the public key, as they are; the primes are kept, not copied. Precompute, then Validate
         pub fn ref(pub_ ∈ `go/crypto/rsa`.PublicKey, d ∈ big, primes ∈ Array(big)) (k ∈ `go/crypto/rsa`.PrivateKey) ensure `go/crypto/rsa`.factors(k) == len(primes) {
             host expr "&rsa.PrivateKey{PublicKey: *${pub_}, D: ${d}, Primes: ${primes}}" import "crypto/rsa"
         }
-        pub fn Precompute(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto/rsa`.PrivateKey) { host stmt "${self}.Precompute()" import "crypto/rsa" }
-        pub fn Precomputed(self ∈ `go/crypto/rsa`.PrivateKey) (PrecomputedValues) pure { host expr "${self}.Precomputed" import "crypto/rsa" }
-        pub fn Size(self ∈ `go/crypto/rsa`.PrivateKey) (0..2^31-1) pure { host expr "${self}.Size()" import "crypto/rsa" }
-        pub fn Public(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" import "crypto/rsa" }
-        pub fn Equal(self ∈ `go/crypto/rsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" import "crypto/rsa" }
+        pub fn Precompute(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto/rsa`.PrivateKey) { host stmt "${self}.Precompute()" }
+        pub fn Precomputed(self ∈ `go/crypto/rsa`.PrivateKey) (PrecomputedValues) pure { host expr "${self}.Precomputed" }
+        pub fn Size(self ∈ `go/crypto/rsa`.PrivateKey) (0..2^31-1) pure { host expr "${self}.Size()" }
+        pub fn Public(self ∈ `go/crypto/rsa`.PrivateKey) (`go/crypto`.PublicKey) pure { host expr "${self}.Public()" }
+        pub fn Equal(self ∈ `go/crypto/rsa`.PrivateKey, x ∈ `go/crypto`.PrivateKey) (Bool) pure { host expr "${self}.Equal(${x})" }
         pub fn Sign(self ∈ `go/crypto/rsa`.PrivateKey, rand ∈ `go/io`.Reader, digest ∈ Array(0..255), opts ∈ `go/crypto`.SignerOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure digest' == digest && digest' ↦ _ && r ↦ _ {
-            host expr "${self}.Sign(${rand}, ${digest}, ${opts})" import "crypto/rsa"
+            host expr "${self}.Sign(${rand}, ${digest}, ${opts})"
         }
         pub fn Decrypt(self ∈ `go/crypto/rsa`.PrivateKey, rand ∈ `go/io`.Reader, ciphertext ∈ Array(0..255), opts ∈ `go/crypto`.DecrypterOpts) (r ∈ result.Result(Array(0..255), error))
                 ensure ciphertext' == ciphertext && ciphertext' ↦ _ && r ↦ _ {
-            host expr "${self}.Decrypt(${rand}, ${ciphertext}, ${opts})" import "crypto/rsa"
+            host expr "${self}.Decrypt(${rand}, ${ciphertext}, ${opts})"
         }
     }
 }

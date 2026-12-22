@@ -14,7 +14,7 @@ module go/crypto/aes {
         host expr "aes.NewCipher(${key})" import "crypto/aes"
     }
     module KeySizeError {
-        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" import "crypto/aes" }
+        pub fn Error(self ∈ KeySizeError) (bytestring) pure { host expr "${self}.Error()" }
     }
 }
 axiom `go/crypto/aes`.KeySizeError ⊆ error

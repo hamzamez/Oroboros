@@ -1,0 +1,423 @@
+// crypto/tls, DECLARED BY HAND. Read off src/crypto/tls in the Go 1.27 toolchain (TLS 1.2, RFC 5246; TLS 1.3, RFC 8446).
+//
+// THE ALGEBRA. A CONNECTION is two streams of bytes, one each way, that a handshake makes private and whole: what one side reads is a prefix of
+// what the other wrote, in order, or an error, and never another word. The end is a message too, which CloseWrite and Close send, but GO DOES
+// NOT ASK FOR IT: Read answers io.EOF of a stream cut between two records as of one its writer ended ("popular web sites seem to do this"),
+// so whether an answer is whole is the protocol's above to say, by a length or a mark. The handshake runs once, at
+// Handshake or at the first Read or Write, and Dial has run it.
+//
+// WHO THE OTHER SIDE IS follows from the CONFIG alone. A client believes a server whose certificate leads to RootCAs (the machine's roots where
+// none is set) and is for ServerName, which Dial takes from the address; a server believes nobody unless ClientAuth asks. Under
+// InsecureSkipVerify the streams are as private, and with whom is not known: it is for a program that checks PeerCertificates itself.
+// A Config is a struct filled in, `ref` and then one setter a field, and is not to be changed once a connection has it: Go says so and
+// checks nothing, and Clone gives another to change.
+//
+// A SESSION is what a handshake may be shortened by, kept by a ClientSessionCache on a client and in a ticket, under the server's keys, on a server.
+//
+// A CONNECTION'S STATE is a value read off it, what the handshake settled. Of one still under way it says less, and has no exporter:
+// ExportKeyingMaterial is asked only where HandshakeComplete.
+//
+// QUICConn is the handshake alone, for a program that carries its messages itself, each step an event it is asked for.
+//
+// WHAT IS NOT DECLARED:
+//   - the functions a Config keeps, to be called by a handshake, on another goroutine for a server: Time, GetCertificate, GetClientCertificate,
+//     GetConfigForClient, VerifyPeerCertificate, VerifyConnection, UnwrapSession, WrapSession, EncryptedClientHelloRejectionVerify and
+//     GetEncryptedClientHelloKeys. No program's function outlives its call. So a ClientHelloInfo and a CertificateRequestInfo, which
+//     they are given, are only ever a program's own literals;
+//   - NameToCertificate, a map from strings, which a Map is not; deprecated;
+//   - what waits for package net: Client, Server, Listen, NewListener, DialWithDialer, Dialer, Conn's LocalAddr, RemoteAddr and NetConn,
+//     ClientHelloInfo's and QUICConfig's and RecordHeaderError's Conn, and that a Conn is a net.Conn; for package context: HandshakeContext, the two
+//     Contexts, and QUICConn's Start, without which one does nothing.
+module go/crypto/tls {
+    use result
+    pub set Config = host "*tls.Config"
+    pub set Conn = host "*tls.Conn"
+    pub set ConnectionState = host "tls.ConnectionState"
+    pub set ConnectionStateRef = host "*tls.ConnectionState"
+    pub set Certificate = host "tls.Certificate"
+    pub set CertificateRef = host "*tls.Certificate"
+    pub set CipherSuite = host "*tls.CipherSuite"
+    pub set CurveID = host "tls.CurveID"
+    pub set SignatureScheme = host "tls.SignatureScheme"
+    pub set ClientSessionCache = host "tls.ClientSessionCache"
+    pub set ClientSessionState = host "*tls.ClientSessionState"
+    pub set SessionState = host "*tls.SessionState"
+    pub set ClientHelloInfo = host "*tls.ClientHelloInfo"
+    pub set CertificateRequestInfo = host "*tls.CertificateRequestInfo"
+    pub set EncryptedClientHelloKey = host "tls.EncryptedClientHelloKey"
+    pub set QUICConfig = host "*tls.QUICConfig"
+    pub set QUICConn = host "*tls.QUICConn"
+    pub set QUICEvent = host "tls.QUICEvent"
+    pub set QUICSessionTicketOptions = host "tls.QUICSessionTicketOptions"
+    // the errors a program tells apart, by errors.AsType
+    pub set AlertError = host "tls.AlertError"
+    pub set CertificateVerificationError = host "*tls.CertificateVerificationError"
+    pub set ECHRejectionError = host "*tls.ECHRejectionError"
+    pub set RecordHeaderError = host "tls.RecordHeaderError"
+    // whether a state is of a handshake that is done
+    pub spec complete(cs ∈ ConnectionState) (Bool)
+
+    // the versions; VersionSSL30 is one no side speaks
+    pub VersionSSL30 ∈ set { 768 } = host "tls.VersionSSL30" import "crypto/tls"
+    pub VersionTLS10 ∈ set { 769 } = host "tls.VersionTLS10" import "crypto/tls"
+    pub VersionTLS11 ∈ set { 770 } = host "tls.VersionTLS11" import "crypto/tls"
+    pub VersionTLS12 ∈ set { 771 } = host "tls.VersionTLS12" import "crypto/tls"
+    pub VersionTLS13 ∈ set { 772 } = host "tls.VersionTLS13" import "crypto/tls"
+    // the cipher suites
+    pub `TLS_AES_128_GCM_SHA256` ∈ set { 4865 } = host "tls.TLS_AES_128_GCM_SHA256" import "crypto/tls"
+    pub `TLS_AES_256_GCM_SHA384` ∈ set { 4866 } = host "tls.TLS_AES_256_GCM_SHA384" import "crypto/tls"
+    pub `TLS_CHACHA20_POLY1305_SHA256` ∈ set { 4867 } = host "tls.TLS_CHACHA20_POLY1305_SHA256" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA` ∈ set { 49161 } = host "tls.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256` ∈ set { 49187 } = host "tls.TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA256" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256` ∈ set { 49195 } = host "tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA` ∈ set { 49162 } = host "tls.TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384` ∈ set { 49196 } = host "tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305` ∈ set { 52393 } = host "tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256` ∈ set { 52393 } = host "tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256" import "crypto/tls"
+    pub `TLS_ECDHE_ECDSA_WITH_RC4_128_SHA` ∈ set { 49159 } = host "tls.TLS_ECDHE_ECDSA_WITH_RC4_128_SHA" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA` ∈ set { 49170 } = host "tls.TLS_ECDHE_RSA_WITH_3DES_EDE_CBC_SHA" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA` ∈ set { 49171 } = host "tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256` ∈ set { 49191 } = host "tls.TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA256" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256` ∈ set { 49199 } = host "tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA` ∈ set { 49172 } = host "tls.TLS_ECDHE_RSA_WITH_AES_256_CBC_SHA" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384` ∈ set { 49200 } = host "tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305` ∈ set { 52392 } = host "tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256` ∈ set { 52392 } = host "tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256" import "crypto/tls"
+    pub `TLS_ECDHE_RSA_WITH_RC4_128_SHA` ∈ set { 49169 } = host "tls.TLS_ECDHE_RSA_WITH_RC4_128_SHA" import "crypto/tls"
+    pub `TLS_FALLBACK_SCSV` ∈ set { 22016 } = host "tls.TLS_FALLBACK_SCSV" import "crypto/tls"
+    pub `TLS_RSA_WITH_3DES_EDE_CBC_SHA` ∈ set { 10 } = host "tls.TLS_RSA_WITH_3DES_EDE_CBC_SHA" import "crypto/tls"
+    pub `TLS_RSA_WITH_AES_128_CBC_SHA` ∈ set { 47 } = host "tls.TLS_RSA_WITH_AES_128_CBC_SHA" import "crypto/tls"
+    pub `TLS_RSA_WITH_AES_128_CBC_SHA256` ∈ set { 60 } = host "tls.TLS_RSA_WITH_AES_128_CBC_SHA256" import "crypto/tls"
+    pub `TLS_RSA_WITH_AES_128_GCM_SHA256` ∈ set { 156 } = host "tls.TLS_RSA_WITH_AES_128_GCM_SHA256" import "crypto/tls"
+    pub `TLS_RSA_WITH_AES_256_CBC_SHA` ∈ set { 53 } = host "tls.TLS_RSA_WITH_AES_256_CBC_SHA" import "crypto/tls"
+    pub `TLS_RSA_WITH_AES_256_GCM_SHA384` ∈ set { 157 } = host "tls.TLS_RSA_WITH_AES_256_GCM_SHA384" import "crypto/tls"
+    pub `TLS_RSA_WITH_RC4_128_SHA` ∈ set { 5 } = host "tls.TLS_RSA_WITH_RC4_128_SHA" import "crypto/tls"
+    // what a server asks of a client
+    pub NoClientCert ∈ set { 0 } = host "tls.NoClientCert" import "crypto/tls"
+    pub RequestClientCert ∈ set { 1 } = host "tls.RequestClientCert" import "crypto/tls"
+    pub RequireAnyClientCert ∈ set { 2 } = host "tls.RequireAnyClientCert" import "crypto/tls"
+    pub VerifyClientCertIfGiven ∈ set { 3 } = host "tls.VerifyClientCertIfGiven" import "crypto/tls"
+    pub RequireAndVerifyClientCert ∈ set { 4 } = host "tls.RequireAndVerifyClientCert" import "crypto/tls"
+    // whether a TLS 1.2 client lets a server shake hands again
+    pub RenegotiateNever ∈ set { 0 } = host "tls.RenegotiateNever" import "crypto/tls"
+    pub RenegotiateOnceAsClient ∈ set { 1 } = host "tls.RenegotiateOnceAsClient" import "crypto/tls"
+    pub RenegotiateFreelyAsClient ∈ set { 2 } = host "tls.RenegotiateFreelyAsClient" import "crypto/tls"
+    // the key exchanges' numbers, and a number as the host's type
+    pub CurveP256 ∈ set { 23 } = host "tls.CurveP256" import "crypto/tls"
+    pub CurveP384 ∈ set { 24 } = host "tls.CurveP384" import "crypto/tls"
+    pub CurveP521 ∈ set { 25 } = host "tls.CurveP521" import "crypto/tls"
+    pub X25519 ∈ set { 29 } = host "tls.X25519" import "crypto/tls"
+    pub X25519MLKEM768 ∈ set { 4588 } = host "tls.X25519MLKEM768" import "crypto/tls"
+    pub SecP256r1MLKEM768 ∈ set { 4587 } = host "tls.SecP256r1MLKEM768" import "crypto/tls"
+    pub SecP384r1MLKEM1024 ∈ set { 4589 } = host "tls.SecP384r1MLKEM1024" import "crypto/tls"
+    pub MLKEM1024 ∈ set { 514 } = host "tls.MLKEM1024" import "crypto/tls"
+    pub fn CurveIDOf(n ∈ 0..65535) (CurveID) pure { host expr "tls.CurveID(${n})" import "crypto/tls" }
+    // the signatures' numbers, and a number as the host's type
+    pub PKCS1WithSHA256 ∈ set { 1025 } = host "tls.PKCS1WithSHA256" import "crypto/tls"
+    pub PKCS1WithSHA384 ∈ set { 1281 } = host "tls.PKCS1WithSHA384" import "crypto/tls"
+    pub PKCS1WithSHA512 ∈ set { 1537 } = host "tls.PKCS1WithSHA512" import "crypto/tls"
+    pub PSSWithSHA256 ∈ set { 2052 } = host "tls.PSSWithSHA256" import "crypto/tls"
+    pub PSSWithSHA384 ∈ set { 2053 } = host "tls.PSSWithSHA384" import "crypto/tls"
+    pub PSSWithSHA512 ∈ set { 2054 } = host "tls.PSSWithSHA512" import "crypto/tls"
+    pub ECDSAWithP256AndSHA256 ∈ set { 1027 } = host "tls.ECDSAWithP256AndSHA256" import "crypto/tls"
+    pub ECDSAWithP384AndSHA384 ∈ set { 1283 } = host "tls.ECDSAWithP384AndSHA384" import "crypto/tls"
+    pub ECDSAWithP521AndSHA512 ∈ set { 1539 } = host "tls.ECDSAWithP521AndSHA512" import "crypto/tls"
+    pub Ed25519 ∈ set { 2055 } = host "tls.Ed25519" import "crypto/tls"
+    pub MLDSA44 ∈ set { 2308 } = host "tls.MLDSA44" import "crypto/tls"
+    pub MLDSA65 ∈ set { 2309 } = host "tls.MLDSA65" import "crypto/tls"
+    pub MLDSA87 ∈ set { 2310 } = host "tls.MLDSA87" import "crypto/tls"
+    pub PKCS1WithSHA1 ∈ set { 513 } = host "tls.PKCS1WithSHA1" import "crypto/tls"
+    pub ECDSAWithSHA1 ∈ set { 515 } = host "tls.ECDSAWithSHA1" import "crypto/tls"
+    pub fn SignatureSchemeOf(n ∈ 0..65535) (SignatureScheme) pure { host expr "tls.SignatureScheme(${n})" import "crypto/tls" }
+    // QUIC's levels and events
+    pub QUICEncryptionLevelInitial ∈ set { 0 } = host "tls.QUICEncryptionLevelInitial" import "crypto/tls"
+    pub QUICEncryptionLevelEarly ∈ set { 1 } = host "tls.QUICEncryptionLevelEarly" import "crypto/tls"
+    pub QUICEncryptionLevelHandshake ∈ set { 2 } = host "tls.QUICEncryptionLevelHandshake" import "crypto/tls"
+    pub QUICEncryptionLevelApplication ∈ set { 3 } = host "tls.QUICEncryptionLevelApplication" import "crypto/tls"
+    pub QUICNoEvent ∈ set { 0 } = host "tls.QUICNoEvent" import "crypto/tls"
+    pub QUICSetReadSecret ∈ set { 1 } = host "tls.QUICSetReadSecret" import "crypto/tls"
+    pub QUICSetWriteSecret ∈ set { 2 } = host "tls.QUICSetWriteSecret" import "crypto/tls"
+    pub QUICWriteData ∈ set { 3 } = host "tls.QUICWriteData" import "crypto/tls"
+    pub QUICTransportParameters ∈ set { 4 } = host "tls.QUICTransportParameters" import "crypto/tls"
+    pub QUICTransportParametersRequired ∈ set { 5 } = host "tls.QUICTransportParametersRequired" import "crypto/tls"
+    pub QUICRejectedEarlyData ∈ set { 6 } = host "tls.QUICRejectedEarlyData" import "crypto/tls"
+    pub QUICHandshakeDone ∈ set { 7 } = host "tls.QUICHandshakeDone" import "crypto/tls"
+    pub QUICResumeSession ∈ set { 8 } = host "tls.QUICResumeSession" import "crypto/tls"
+    pub QUICStoreSession ∈ set { 9 } = host "tls.QUICStoreSession" import "crypto/tls"
+    pub QUICErrorEvent ∈ set { 10 } = host "tls.QUICErrorEvent" import "crypto/tls"
+
+    // a number's name, or its hexadecimal where it has none
+    pub fn VersionName(version ∈ 0..65535) (bytestring) pure { host expr "tls.VersionName(uint16(${version}))" import "crypto/tls" }
+    pub fn CipherSuiteName(id ∈ 0..65535) (bytestring) pure { host expr "tls.CipherSuiteName(uint16(${id}))" import "crypto/tls" }
+    // the suites Go has, and those it has and holds broken
+    pub fn CipherSuites() (r ∈ Array(CipherSuite)) pure ensure r ↦ _ { host expr "tls.CipherSuites()" import "crypto/tls" }
+    pub fn InsecureCipherSuites() (r ∈ Array(CipherSuite)) pure ensure r ↦ _ { host expr "tls.InsecureCipherSuites()" import "crypto/tls" }
+    // a chain and its key from two PEM files, or two PEM texts; refused where the key is not the first certificate's
+    pub fn LoadX509KeyPair(certFile ∈ bytestring, keyFile ∈ bytestring) (result.Result(Certificate, error)) { host expr "tls.LoadX509KeyPair(${certFile}, ${keyFile})" import "crypto/tls" }
+    pub fn X509KeyPair(certPEMBlock ∈ Array(0..255), keyPEMBlock ∈ Array(0..255)) (result.Result(Certificate, error)) pure { host expr "tls.X509KeyPair(${certPEMBlock}, ${keyPEMBlock})" import "crypto/tls" }
+    // a connection to the address, its handshake done
+    pub fn Dial(network ∈ bytestring, addr ∈ bytestring, config ∈ Config) (result.Result(Conn, error)) { host expr "tls.Dial(${network}, ${addr}, ${config})" import "crypto/tls" }
+    // the least recently used out first; Go's own number of sessions where capacity is below 1
+    pub fn NewLRUClientSessionCache(capacity ∈ Word) (ClientSessionCache) { host expr "tls.NewLRUClientSessionCache(${capacity})" import "crypto/tls" }
+    // state one that ParseSessionState answered
+    pub fn NewResumptionState(ticket ∈ Array(0..255), state ∈ SessionState) (result.Result(ClientSessionState, error)) ensure ticket' == ticket {
+        host expr "tls.NewResumptionState(${ticket}, ${state})" import "crypto/tls"
+    }
+    pub fn ParseSessionState(data ∈ Array(0..255)) (result.Result(SessionState, error)) ensure data' == data { host expr "tls.ParseSessionState(${data})" import "crypto/tls" }
+    pub fn QUICClient(config ∈ QUICConfig) (QUICConn) { host expr "tls.QUICClient(${config})" import "crypto/tls" }
+    pub fn QUICServer(config ∈ QUICConfig) (QUICConn) { host expr "tls.QUICServer(${config})" import "crypto/tls" }
+
+    module Config {
+        use result
+        // every field empty, Go's defaults
+        pub fn ref() (Config) { host expr "&tls.Config{}" import "crypto/tls" }
+        // a config of the same fields, for one in use is not changed
+        pub fn Clone(self ∈ Config) (Config) { host expr "${self}.Clone()" }
+        // the ticket keys, the first for new tickets and each for old ones; safe while a server runs
+        pub fn SetSessionTicketKeys(self ∈ Config, keys ∈ Array(Array(0..255))) (Config) where len(keys) >= 1 && (∀ i ∈ 0..len(keys)-1 : len(keys[i]) == 32) ensure keys' == keys {
+            host stmt "func(ks [][]byte) { a := make([][32]byte, len(ks)); for i, k := range ks { a[i] = [32]byte(k) }; ${self}.SetSessionTicketKeys(a) }(${keys})"
+        }
+        // a session's state under the ticket keys, and back, none of a ticket no key opens
+        pub fn EncryptTicket(self ∈ Config, cs ∈ ConnectionState, ss ∈ SessionState) (r ∈ result.Result(Array(0..255), error)) ensure r ↦ _ { host expr "${self}.EncryptTicket(${cs}, ${ss})" }
+        // Go answers (nil, nil) of a ticket no key of the config opens: the pair as it is, and the test that takes it apart, neither shown
+        fn opened(self ∈ Config, identity ∈ Array(0..255), cs ∈ ConnectionState) (result.Result(SessionState, error)) ensure identity' == identity && identity' ↦ _ {
+            host expr "${self}.DecryptTicket(${identity}, ${cs})"
+        }
+        fn absent(s ∈ SessionState) (Bool) pure { host expr "${s} == nil" }
+        pub fn DecryptTicket(self ∈ Config, identity ∈ Array(0..255), cs ∈ ConnectionState) {
+            case opened(self, identity, cs) { result.'err(e) -> result.'err(e); result.'ok(s) -> result.'ok(if absent(s) { 'none } else { 'some(s) }) }
+        }
+        // Go deprecates it, and builds the map itself
+        pub fn BuildNameToCertificate(self ∈ Config) (Config) { host stmt "${self}.BuildNameToCertificate()" }
+        // the fields, each read and set; none where Go's own is taken
+        pub fn Certificates(self ∈ Config) (Array(Certificate)) pure { host expr "${self}.Certificates" }
+        pub fn SetCertificates(self ∈ Config, v ∈ Array(Certificate)) (Config) ensure v' == v { host stmt "${self}.Certificates = ${v}" }
+        pub fn RootCAs(self ∈ Config) (Option(`go/crypto/x509`.CertPool)) pure { host expr "func() (*x509.CertPool, bool) { r := ${self}.RootCAs; return r, r != nil }()" import "crypto/x509" comma_ok }
+        pub fn SetRootCAs(self ∈ Config, v ∈ `go/crypto/x509`.CertPool) (Config) { host stmt "${self}.RootCAs = ${v}" }
+        pub fn ServerName(self ∈ Config) (bytestring) pure { host expr "${self}.ServerName" }
+        pub fn SetServerName(self ∈ Config, v ∈ bytestring) (Config) { host stmt "${self}.ServerName = ${v}" }
+        // the protocols in the order wished, ALPN's names
+        pub fn NextProtos(self ∈ Config) (Array(bytestring)) pure { host expr "${self}.NextProtos" }
+        pub fn SetNextProtos(self ∈ Config, v ∈ Array(bytestring)) (Config) ensure v' == v { host stmt "${self}.NextProtos = ${v}" }
+        pub fn ClientAuth(self ∈ Config) (Word) pure { host expr "int(${self}.ClientAuth)" }
+        pub fn SetClientAuth(self ∈ Config, v ∈ Word) (Config) { host stmt "${self}.ClientAuth = tls.ClientAuthType(${v})" import "crypto/tls" }
+        pub fn ClientCAs(self ∈ Config) (Option(`go/crypto/x509`.CertPool)) pure { host expr "func() (*x509.CertPool, bool) { r := ${self}.ClientCAs; return r, r != nil }()" import "crypto/x509" comma_ok }
+        pub fn SetClientCAs(self ∈ Config, v ∈ `go/crypto/x509`.CertPool) (Config) { host stmt "${self}.ClientCAs = ${v}" }
+        // true and the other side is anyone
+        pub fn InsecureSkipVerify(self ∈ Config) (Bool) pure { host expr "${self}.InsecureSkipVerify" }
+        pub fn SetInsecureSkipVerify(self ∈ Config, v ∈ Bool) (Config) { host stmt "${self}.InsecureSkipVerify = ${v}" }
+        // the versions agreed to, 0 for Go's own ends
+        pub fn MinVersion(self ∈ Config) (0..65535) pure { host expr "int(${self}.MinVersion)" }
+        pub fn SetMinVersion(self ∈ Config, v ∈ 0..65535) (Config) { host stmt "${self}.MinVersion = uint16(${v})" }
+        pub fn MaxVersion(self ∈ Config) (0..65535) pure { host expr "int(${self}.MaxVersion)" }
+        pub fn SetMaxVersion(self ∈ Config, v ∈ 0..65535) (Config) { host stmt "${self}.MaxVersion = uint16(${v})" }
+        // of TLS 1.2 and before; TLS 1.3's are not chosen
+        pub fn CipherSuites(self ∈ Config) (Array(0..65535)) pure { host expr "${self}.CipherSuites" }
+        pub fn SetCipherSuites(self ∈ Config, v ∈ Array(0..65535)) (Config) ensure v' == v { host stmt "${self}.CipherSuites = ${v}" }
+        pub fn PreferServerCipherSuites(self ∈ Config) (Bool) pure { host expr "${self}.PreferServerCipherSuites" }
+        pub fn SetPreferServerCipherSuites(self ∈ Config, v ∈ Bool) (Config) { host stmt "${self}.PreferServerCipherSuites = ${v}" }
+        pub fn CurvePreferences(self ∈ Config) (Array(CurveID)) pure { host expr "${self}.CurvePreferences" }
+        pub fn SetCurvePreferences(self ∈ Config, v ∈ Array(CurveID)) (Config) ensure v' == v { host stmt "${self}.CurvePreferences = ${v}" }
+        pub fn SessionTicketsDisabled(self ∈ Config) (Bool) pure { host expr "${self}.SessionTicketsDisabled" }
+        pub fn SetSessionTicketsDisabled(self ∈ Config, v ∈ Bool) (Config) { host stmt "${self}.SessionTicketsDisabled = ${v}" }
+        pub fn SessionTicketKey(self ∈ Config) (r ∈ Array(0..255)) pure ensure len(r) == 32 { host expr "${self}.SessionTicketKey" }
+        pub fn SetSessionTicketKey(self ∈ Config, v ∈ Array(0..255)) (Config) where len(v) == 32 ensure v' == v && v' ↦ _ { host stmt "${self}.SessionTicketKey = [32]byte(${v})" }
+        pub fn ClientSessionCache(self ∈ Config) (Option(ClientSessionCache)) pure { host expr "func() (tls.ClientSessionCache, bool) { r := ${self}.ClientSessionCache; return r, r != nil }()" import "crypto/tls" comma_ok }
+        pub fn SetClientSessionCache(self ∈ Config, v ∈ ClientSessionCache) (Config) { host stmt "${self}.ClientSessionCache = ${v}" }
+        pub fn DynamicRecordSizingDisabled(self ∈ Config) (Bool) pure { host expr "${self}.DynamicRecordSizingDisabled" }
+        pub fn SetDynamicRecordSizingDisabled(self ∈ Config, v ∈ Bool) (Config) { host stmt "${self}.DynamicRecordSizingDisabled = ${v}" }
+        pub fn Renegotiation(self ∈ Config) (Word) pure { host expr "int(${self}.Renegotiation)" }
+        pub fn SetRenegotiation(self ∈ Config, v ∈ Word) (Config) { host stmt "${self}.Renegotiation = tls.RenegotiationSupport(${v})" import "crypto/tls" }
+        // the source of randomness, for a test alone
+        pub fn Rand(self ∈ Config) (Option(`go/io`.Reader)) pure { host expr "func() (io.Reader, bool) { r := ${self}.Rand; return r, r != nil }()" import "io" comma_ok }
+        pub fn SetRand(self ∈ Config, v ∈ `go/io`.Reader) (Config) { host stmt "${self}.Rand = ${v}" }
+        // every connection's secrets, for a tool that reads its traffic: whoever has the file reads it too
+        pub fn KeyLogWriter(self ∈ Config) (Option(`go/io`.Writer)) pure { host expr "func() (io.Writer, bool) { r := ${self}.KeyLogWriter; return r, r != nil }()" import "io" comma_ok }
+        pub fn SetKeyLogWriter(self ∈ Config, v ∈ `go/io`.Writer) (Config) { host stmt "${self}.KeyLogWriter = ${v}" }
+        // the encrypted hello: a client's list, a server's keys
+        pub fn EncryptedClientHelloConfigList(self ∈ Config) (Array(0..255)) pure { host expr "${self}.EncryptedClientHelloConfigList" }
+        pub fn SetEncryptedClientHelloConfigList(self ∈ Config, v ∈ Array(0..255)) (Config) ensure v' == v { host stmt "${self}.EncryptedClientHelloConfigList = ${v}" }
+        pub fn EncryptedClientHelloKeys(self ∈ Config) (Array(EncryptedClientHelloKey)) pure { host expr "${self}.EncryptedClientHelloKeys" }
+        pub fn SetEncryptedClientHelloKeys(self ∈ Config, v ∈ Array(EncryptedClientHelloKey)) (Config) ensure v' == v { host stmt "${self}.EncryptedClientHelloKeys = ${v}" }
+    }
+    module Conn {
+        use result
+        pub fn Read(self ∈ Conn, b ∈ Array(0..255) linear) (n ∈ 0..2^63-1, r ∈ result.Result((), error)) ensure n <= len(b') && len(b') == len(b) { host expr "${self}.Read(${b})" }
+        pub fn Write(self ∈ Conn, b ∈ Array(0..255)) (0..2^63-1 × result.Result((), error)) ensure b' == b && b' ↦ _ { host expr "${self}.Write(${b})" }
+        // the end told, and the connection closed
+        pub fn Close(self ∈ Conn) (result.Result((), error)) { host expr "${self}.Close()" }
+        // the end of this side told, and the other still read
+        pub fn CloseWrite(self ∈ Conn) (result.Result((), error)) { host expr "${self}.CloseWrite()" }
+        // at most once; the first Read or Write does it otherwise
+        pub fn Handshake(self ∈ Conn) (result.Result((), error)) { host expr "${self}.Handshake()" }
+        pub fn ConnectionState(self ∈ Conn) (`go/crypto/tls`.ConnectionState) { host expr "${self}.ConnectionState()" }
+        // of a client, what the server said of its certificate's standing
+        pub fn OCSPResponse(self ∈ Conn) (Array(0..255)) { host expr "${self}.OCSPResponse()" }
+        // whether the certificate, which was verified, is for this name too
+        pub fn VerifyHostname(self ∈ Conn, host ∈ bytestring) (result.Result((), error)) { host expr "${self}.VerifyHostname(${host})" }
+        // the time after which a read or a write fails, the zero Time for none; after a write has failed so the connection is no use
+        pub fn SetDeadline(self ∈ Conn, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetDeadline(${t})" }
+        pub fn SetReadDeadline(self ∈ Conn, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetReadDeadline(${t})" }
+        pub fn SetWriteDeadline(self ∈ Conn, t ∈ `go/time`.Time) (result.Result((), error)) { host expr "${self}.SetWriteDeadline(${t})" }
+    }
+    module ConnectionState {
+        use result
+        pub fn HandshakeComplete(self ∈ `go/crypto/tls`.ConnectionState) (r ∈ Bool) pure ensure r ⇔ `go/crypto/tls`.complete(self) { host expr "${self}.HandshakeComplete" }
+        // length bytes of a secret both sides have and nobody else, by the label's name and the context. An empty context is one: under TLS 1.2 no
+        // context, Go's nil, gives other bytes, and no table is nil
+        pub fn keyingMaterial(self ∈ `go/crypto/tls`.ConnectionState, label ∈ bytestring, context ∈ Array(0..255), length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure
+                where `go/crypto/tls`.complete(self) && length >= 0 ensure r ↦ _ && context' ↦ _ {
+            host expr "func(s tls.ConnectionState) ([]byte, error) { return s.ExportKeyingMaterial(${label}, ${context}, ${length}) }(${self})" import "crypto/tls"
+        }
+        // Go's own, on a pointer to a state, which `ref` makes of a copy
+        pub fn ref(self ∈ `go/crypto/tls`.ConnectionState) (r ∈ ConnectionStateRef) where `go/crypto/tls`.complete(self) { host expr "func(s tls.ConnectionState) *tls.ConnectionState { return &s }(${self})" import "crypto/tls" }
+        pub fn ExportKeyingMaterial(self ∈ ConnectionStateRef, label ∈ bytestring, context ∈ Array(0..255), length ∈ Word) (r ∈ result.Result(Array(0..255), error)) pure
+                where length >= 0 ensure r ↦ _ && context' ↦ _ {
+            host expr "${self}.ExportKeyingMaterial(${label}, ${context}, ${length})"
+        }
+        pub fn Version(self ∈ `go/crypto/tls`.ConnectionState) (0..65535) pure { host expr "int(${self}.Version)" }
+        pub fn CipherSuite(self ∈ `go/crypto/tls`.ConnectionState) (0..65535) pure { host expr "int(${self}.CipherSuite)" }
+        pub fn CurveID(self ∈ `go/crypto/tls`.ConnectionState) (0..65535) pure { host expr "int(${self}.CurveID)" }
+        pub fn DidResume(self ∈ `go/crypto/tls`.ConnectionState) (Bool) pure { host expr "${self}.DidResume" }
+        pub fn NegotiatedProtocol(self ∈ `go/crypto/tls`.ConnectionState) (bytestring) pure { host expr "${self}.NegotiatedProtocol" }
+        pub fn NegotiatedProtocolIsMutual(self ∈ `go/crypto/tls`.ConnectionState) (Bool) pure { host expr "${self}.NegotiatedProtocolIsMutual" }
+        pub fn ServerName(self ∈ `go/crypto/tls`.ConnectionState) (bytestring) pure { host expr "${self}.ServerName" }
+        // the other side's, its own first; the chains to a root, none where nothing was verified
+        pub fn PeerCertificates(self ∈ `go/crypto/tls`.ConnectionState) (Array(`go/crypto/x509`.Certificate)) pure { host expr "${self}.PeerCertificates" }
+        pub fn VerifiedChains(self ∈ `go/crypto/tls`.ConnectionState) (Array(Array(`go/crypto/x509`.Certificate))) pure { host expr "${self}.VerifiedChains" }
+        pub fn SignedCertificateTimestamps(self ∈ `go/crypto/tls`.ConnectionState) (Array(Array(0..255))) pure { host expr "${self}.SignedCertificateTimestamps" }
+        pub fn OCSPResponse(self ∈ `go/crypto/tls`.ConnectionState) (Array(0..255)) pure { host expr "${self}.OCSPResponse" }
+        pub fn TLSUnique(self ∈ `go/crypto/tls`.ConnectionState) (Array(0..255)) pure { host expr "${self}.TLSUnique" }
+        pub fn ECHAccepted(self ∈ `go/crypto/tls`.ConnectionState) (Bool) pure { host expr "${self}.ECHAccepted" }
+        pub fn HelloRetryRequest(self ∈ `go/crypto/tls`.ConnectionState) (Bool) pure { host expr "${self}.HelloRetryRequest" }
+        pub fn LocalCertificate(self ∈ `go/crypto/tls`.ConnectionState) (Array(Array(0..255))) pure { host expr "${self}.LocalCertificate" }
+    }
+    module Certificate {
+        // a chain, the certificate itself first, each its DER, and the private key, a crypto.Signer
+        pub fn of(certificate ∈ Array(Array(0..255)), privateKey ∈ `go/crypto`.PrivateKey) (Certificate) ensure certificate' == certificate { host expr "tls.Certificate{Certificate: ${certificate}, PrivateKey: ${privateKey}}" import "crypto/tls" }
+        // its address, a copy's
+        pub fn ref(self ∈ Certificate) (CertificateRef) { host expr "func(c tls.Certificate) *tls.Certificate { return &c }(${self})" import "crypto/tls" }
+        pub fn Certificate(self ∈ Certificate) (Array(Array(0..255))) pure { host expr "${self}.Certificate" }
+        pub fn PrivateKey(self ∈ Certificate) (`go/crypto`.PrivateKey) pure { host expr "${self}.PrivateKey" }
+        pub fn SupportedSignatureAlgorithms(self ∈ Certificate) (Array(SignatureScheme)) pure { host expr "${self}.SupportedSignatureAlgorithms" }
+        pub fn OCSPStaple(self ∈ Certificate) (Array(0..255)) pure { host expr "${self}.OCSPStaple" }
+        pub fn SignedCertificateTimestamps(self ∈ Certificate) (Array(Array(0..255))) pure { host expr "${self}.SignedCertificateTimestamps" }
+        // the first certificate parsed, none where the value was made of its bytes
+        pub fn Leaf(self ∈ Certificate) (Option(`go/crypto/x509`.Certificate)) pure { host expr "func() (*x509.Certificate, bool) { r := ${self}.Leaf; return r, r != nil }()" import "crypto/x509" comma_ok }
+    }
+    module CipherSuite {
+        pub fn ID(self ∈ CipherSuite) (0..65535) pure { host expr "int(${self}.ID)" }
+        pub fn Name(self ∈ CipherSuite) (bytestring) pure { host expr "${self}.Name" }
+        pub fn SupportedVersions(self ∈ CipherSuite) (Array(0..65535)) pure { host expr "${self}.SupportedVersions" }
+        pub fn Insecure(self ∈ CipherSuite) (Bool) pure { host expr "${self}.Insecure" }
+    }
+    module ClientSessionCache {
+        pub fn Get(self ∈ ClientSessionCache, sessionKey ∈ bytestring) (Option(ClientSessionState)) { host expr "${self}.Get(${sessionKey})" comma_ok }
+        pub fn Put(self ∈ ClientSessionCache, sessionKey ∈ bytestring, cs ∈ ClientSessionState) (ClientSessionCache) { host stmt "${self}.Put(${sessionKey}, ${cs})" }
+    }
+    module ClientSessionState {
+        use result
+        // the ticket and the state, what a cache writes to be read by NewResumptionState
+        pub fn ResumptionState(self ∈ ClientSessionState) (result.Result(Array(0..255) × SessionState, error)) pure { host expr "${self}.ResumptionState()" }
+    }
+    module SessionState {
+        use result
+        pub fn Bytes(self ∈ SessionState) (r ∈ result.Result(Array(0..255), error)) pure ensure r ↦ _ { host expr "${self}.Bytes()" }
+        // a program's own data beside the session's: added to and not replaced
+        pub fn Extra(self ∈ SessionState) (Array(Array(0..255))) pure { host expr "${self}.Extra" }
+        pub fn SetExtra(self ∈ SessionState, v ∈ Array(Array(0..255))) (SessionState) ensure v' == v { host stmt "${self}.Extra = ${v}" }
+        pub fn EarlyData(self ∈ SessionState) (Bool) pure { host expr "${self}.EarlyData" }
+        pub fn SetEarlyData(self ∈ SessionState, v ∈ Bool) (SessionState) { host stmt "${self}.EarlyData = ${v}" }
+    }
+    module ClientHelloInfo {
+        use result
+        pub fn of(cipherSuites ∈ Array(0..65535), serverName ∈ bytestring, supportedCurves ∈ Array(CurveID), supportedPoints ∈ Array(0..255), signatureSchemes ∈ Array(SignatureScheme), supportedProtos ∈ Array(bytestring), supportedVersions ∈ Array(0..65535), extensions ∈ Array(0..65535), helloRetryRequest ∈ Bool) (ClientHelloInfo) ensure cipherSuites' == cipherSuites && supportedCurves' == supportedCurves && supportedPoints' == supportedPoints && signatureSchemes' == signatureSchemes && supportedProtos' == supportedProtos && supportedVersions' == supportedVersions && extensions' == extensions {
+            host expr "&tls.ClientHelloInfo{CipherSuites: ${cipherSuites}, ServerName: ${serverName}, SupportedCurves: ${supportedCurves}, SupportedPoints: ${supportedPoints}, SignatureSchemes: ${signatureSchemes}, SupportedProtos: ${supportedProtos}, SupportedVersions: ${supportedVersions}, Extensions: ${extensions}, HelloRetryRequest: ${helloRetryRequest}}" import "crypto/tls"
+        }
+        // whether the certificate would do for this one, and why not
+        pub fn SupportsCertificate(self ∈ ClientHelloInfo, c ∈ CertificateRef) (result.Result((), error)) { host expr "${self}.SupportsCertificate(${c})" }
+        pub fn CipherSuites(self ∈ ClientHelloInfo) (Array(0..65535)) pure { host expr "${self}.CipherSuites" }
+        pub fn ServerName(self ∈ ClientHelloInfo) (bytestring) pure { host expr "${self}.ServerName" }
+        pub fn SupportedCurves(self ∈ ClientHelloInfo) (Array(CurveID)) pure { host expr "${self}.SupportedCurves" }
+        pub fn SupportedPoints(self ∈ ClientHelloInfo) (Array(0..255)) pure { host expr "${self}.SupportedPoints" }
+        pub fn SignatureSchemes(self ∈ ClientHelloInfo) (Array(SignatureScheme)) pure { host expr "${self}.SignatureSchemes" }
+        pub fn SupportedProtos(self ∈ ClientHelloInfo) (Array(bytestring)) pure { host expr "${self}.SupportedProtos" }
+        pub fn SupportedVersions(self ∈ ClientHelloInfo) (Array(0..65535)) pure { host expr "${self}.SupportedVersions" }
+        pub fn Extensions(self ∈ ClientHelloInfo) (Array(0..65535)) pure { host expr "${self}.Extensions" }
+        pub fn HelloRetryRequest(self ∈ ClientHelloInfo) (Bool) pure { host expr "${self}.HelloRetryRequest" }
+    }
+    module CertificateRequestInfo {
+        use result
+        pub fn new(acceptableCAs ∈ Array(Array(0..255)), signatureSchemes ∈ Array(SignatureScheme), version ∈ 0..65535) (CertificateRequestInfo) ensure acceptableCAs' == acceptableCAs && signatureSchemes' == signatureSchemes {
+            host expr "(&tls.CertificateRequestInfo{AcceptableCAs: ${acceptableCAs}, SignatureSchemes: ${signatureSchemes}, Version: uint16(${version})})" import "crypto/tls"
+        }
+        // whether the certificate would do for this one, and why not
+        pub fn SupportsCertificate(self ∈ CertificateRequestInfo, c ∈ CertificateRef) (result.Result((), error)) { host expr "${self}.SupportsCertificate(${c})" }
+        pub fn AcceptableCAs(self ∈ CertificateRequestInfo) (Array(Array(0..255))) pure { host expr "${self}.AcceptableCAs" }
+        pub fn SignatureSchemes(self ∈ CertificateRequestInfo) (Array(SignatureScheme)) pure { host expr "${self}.SignatureSchemes" }
+        pub fn Version(self ∈ CertificateRequestInfo) (0..65535) pure { host expr "int(${self}.Version)" }
+    }
+    module EncryptedClientHelloKey {
+        pub fn new(config ∈ Array(0..255), privateKey ∈ Array(0..255), sendAsRetry ∈ Bool) (EncryptedClientHelloKey) ensure config' == config && privateKey' == privateKey {
+            host expr "(tls.EncryptedClientHelloKey{Config: ${config}, PrivateKey: ${privateKey}, SendAsRetry: ${sendAsRetry}})" import "crypto/tls"
+        }
+        pub fn Config(self ∈ EncryptedClientHelloKey) (Array(0..255)) pure { host expr "${self}.Config" }
+        pub fn PrivateKey(self ∈ EncryptedClientHelloKey) (Array(0..255)) pure { host expr "${self}.PrivateKey" }
+        pub fn SendAsRetry(self ∈ EncryptedClientHelloKey) (Bool) pure { host expr "${self}.SendAsRetry" }
+    }
+    // the names of the numbers
+    module CurveID { pub fn String(self ∈ 0..65535) (bytestring) pure { host expr "tls.CurveID(${self}).String()" import "crypto/tls" } }
+    module SignatureScheme { pub fn String(self ∈ 0..65535) (bytestring) pure { host expr "tls.SignatureScheme(${self}).String()" import "crypto/tls" } }
+    module ClientAuthType { pub fn String(self ∈ Word) (bytestring) pure { host expr "tls.ClientAuthType(${self}).String()" import "crypto/tls" } }
+    module QUICEncryptionLevel { pub fn String(self ∈ Word) (bytestring) pure { host expr "tls.QUICEncryptionLevel(${self}).String()" import "crypto/tls" } }
+    module AlertError {
+        pub fn Error(self ∈ AlertError) (bytestring) pure { host expr "${self}.Error()" }
+    }
+    module CertificateVerificationError {
+        pub fn Error(self ∈ CertificateVerificationError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Unwrap(self ∈ CertificateVerificationError) (error) pure { host expr "${self}.Unwrap()" }
+        pub fn UnverifiedCertificates(self ∈ CertificateVerificationError) (Array(`go/crypto/x509`.Certificate)) pure { host expr "${self}.UnverifiedCertificates" }
+        pub fn Err(self ∈ CertificateVerificationError) (error) pure { host expr "${self}.Err" }
+    }
+    module ECHRejectionError {
+        pub fn Error(self ∈ ECHRejectionError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn RetryConfigList(self ∈ ECHRejectionError) (Array(0..255)) pure { host expr "${self}.RetryConfigList" }
+    }
+    module RecordHeaderError {
+        pub fn Error(self ∈ RecordHeaderError) (bytestring) pure { host expr "${self}.Error()" }
+        pub fn Msg(self ∈ RecordHeaderError) (bytestring) pure { host expr "${self}.Msg" }
+        pub fn RecordHeader(self ∈ RecordHeaderError) (r ∈ Array(0..255)) pure ensure len(r) == 5 { host expr "${self}.RecordHeader" }
+    }
+    module QUICConfig {
+        pub fn ref(tLSConfig ∈ Config, enableSessionEvents ∈ Bool) (QUICConfig) { host expr "&tls.QUICConfig{TLSConfig: ${tLSConfig}, EnableSessionEvents: ${enableSessionEvents}}" import "crypto/tls" }
+        pub fn TLSConfig(self ∈ QUICConfig) (Config) pure { host expr "${self}.TLSConfig" }
+        pub fn EnableSessionEvents(self ∈ QUICConfig) (Bool) pure { host expr "${self}.EnableSessionEvents" }
+    }
+    module QUICConn {
+        use result
+        // the next step, its data good until the next is asked for
+        pub fn NextEvent(self ∈ QUICConn) (QUICEvent) { host expr "${self}.NextEvent()" }
+        pub fn HandleData(self ∈ QUICConn, level ∈ Word, data ∈ Array(0..255)) (result.Result((), error)) ensure data' == data { host expr "${self}.HandleData(tls.QUICEncryptionLevel(${level}), ${data})" import "crypto/tls" }
+        pub fn SetTransportParameters(self ∈ QUICConn, params ∈ Array(0..255)) (QUICConn) ensure params' == params { host stmt "${self}.SetTransportParameters(${params})" }
+        pub fn SendSessionTicket(self ∈ QUICConn, opts ∈ QUICSessionTicketOptions) (result.Result((), error)) { host expr "${self}.SendSessionTicket(${opts})" }
+        pub fn StoreSession(self ∈ QUICConn, session ∈ SessionState) (result.Result((), error)) { host expr "${self}.StoreSession(${session})" }
+        pub fn ConnectionState(self ∈ QUICConn) (`go/crypto/tls`.ConnectionState) { host expr "${self}.ConnectionState()" }
+        pub fn Close(self ∈ QUICConn) (result.Result((), error)) { host expr "${self}.Close()" }
+    }
+    module QUICSessionTicketOptions {
+        pub fn new(earlyData ∈ Bool, extra ∈ Array(Array(0..255))) (QUICSessionTicketOptions) ensure extra' == extra { host expr "(tls.QUICSessionTicketOptions{EarlyData: ${earlyData}, Extra: ${extra}})" import "crypto/tls" }
+    }
+    module QUICEvent {
+        pub fn Kind(self ∈ QUICEvent) (Word) pure { host expr "int(${self}.Kind)" }
+        pub fn Level(self ∈ QUICEvent) (Word) pure { host expr "int(${self}.Level)" }
+        pub fn Data(self ∈ QUICEvent) (Array(0..255)) pure { host expr "${self}.Data" }
+        pub fn Suite(self ∈ QUICEvent) (0..65535) pure { host expr "int(${self}.Suite)" }
+        pub fn SessionState(self ∈ QUICEvent) (Option(SessionState)) pure { host expr "func() (*tls.SessionState, bool) { r := ${self}.SessionState; return r, r != nil }()" import "crypto/tls" comma_ok }
+        pub fn Err(self ∈ QUICEvent) (Option(error)) pure { host expr "func() (error, bool) { r := ${self}.Err; return r, r != nil }()" comma_ok }
+    }
+}
+axiom `go/crypto/tls`.Conn ⊆ `go/io`.ReadWriteCloser
+axiom `go/crypto/tls`.AlertError ⊆ error
+axiom `go/crypto/tls`.CertificateVerificationError ⊆ error
+axiom `go/crypto/tls`.ECHRejectionError ⊆ error
+axiom `go/crypto/tls`.RecordHeaderError ⊆ error

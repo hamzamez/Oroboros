@@ -43,49 +43,49 @@ module go/crypto/elliptic {
     pub fn Unmarshal(curve ∈ Curve, data ∈ Array(0..255)) { (x, y) = uncompressed(curve, data); if absent(x) { 'none } else { 'some((x, y)) } }
     pub fn UnmarshalCompressed(curve ∈ Curve, data ∈ Array(0..255)) { (x, y) = compressed(curve, data); if absent(x) { 'none } else { 'some((x, y)) } }
     module Curve {
-        pub fn Params(self ∈ Curve) (CurveParams) pure { host expr "${self}.Params()" import "crypto/elliptic" }
-        pub fn IsOnCurve(self ∈ Curve, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(self, x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" import "crypto/elliptic" }
+        pub fn Params(self ∈ Curve) (CurveParams) pure { host expr "${self}.Params()" }
+        pub fn IsOnCurve(self ∈ Curve, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(self, x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" }
         pub fn Add(self ∈ Curve, x1 ∈ big, y1 ∈ big, x2 ∈ big, y2 ∈ big) (x ∈ big, y ∈ big) pure
                 where (`go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0) && (`go/crypto/elliptic`.on(self, x2, y2) || x2 == 0 && y2 == 0) ensure `go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0 {
-            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})" import "crypto/elliptic"
+            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})"
         }
         pub fn Double(self ∈ Curve, x1 ∈ big, y1 ∈ big) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0 ensure `go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0 {
-            host expr "${self}.Double(${x1}, ${y1})" import "crypto/elliptic"
+            host expr "${self}.Double(${x1}, ${y1})"
         }
         pub fn ScalarMult(self ∈ Curve, x1 ∈ big, y1 ∈ big, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0
                 ensure (`go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})" import "crypto/elliptic"
+            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})"
         }
         pub fn ScalarBaseMult(self ∈ Curve, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure ensure (`go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarBaseMult(${k})" import "crypto/elliptic"
+            host expr "${self}.ScalarBaseMult(${k})"
         }
     }
     // a curve's constants are a Curve, by Go's generic arithmetic or the curve's own where they are a named one's; then the struct's
     // projections, none written
     module CurveParams {
-        pub fn Params(self ∈ CurveParams) (CurveParams) pure { host expr "${self}.Params()" import "crypto/elliptic" }
-        pub fn IsOnCurve(self ∈ CurveParams, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(self, x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" import "crypto/elliptic" }
+        pub fn Params(self ∈ CurveParams) (CurveParams) pure { host expr "${self}.Params()" }
+        pub fn IsOnCurve(self ∈ CurveParams, x ∈ big, y ∈ big) (r ∈ Bool) pure ensure r ⇔ `go/crypto/elliptic`.on(self, x, y) { host expr "${self}.IsOnCurve(${x}, ${y})" }
         pub fn Add(self ∈ CurveParams, x1 ∈ big, y1 ∈ big, x2 ∈ big, y2 ∈ big) (x ∈ big, y ∈ big) pure
                 where (`go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0) && (`go/crypto/elliptic`.on(self, x2, y2) || x2 == 0 && y2 == 0) ensure `go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0 {
-            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})" import "crypto/elliptic"
+            host expr "${self}.Add(${x1}, ${y1}, ${x2}, ${y2})"
         }
         pub fn Double(self ∈ CurveParams, x1 ∈ big, y1 ∈ big) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0 ensure `go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0 {
-            host expr "${self}.Double(${x1}, ${y1})" import "crypto/elliptic"
+            host expr "${self}.Double(${x1}, ${y1})"
         }
         pub fn ScalarMult(self ∈ CurveParams, x1 ∈ big, y1 ∈ big, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure where `go/crypto/elliptic`.on(self, x1, y1) || x1 == 0 && y1 == 0
                 ensure (`go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})" import "crypto/elliptic"
+            host expr "${self}.ScalarMult(${x1}, ${y1}, ${k})"
         }
         pub fn ScalarBaseMult(self ∈ CurveParams, k ∈ Array(0..255)) (x ∈ big, y ∈ big) pure ensure (`go/crypto/elliptic`.on(self, x, y) || x == 0 && y == 0) && k' ↦ _ {
-            host expr "${self}.ScalarBaseMult(${k})" import "crypto/elliptic"
+            host expr "${self}.ScalarBaseMult(${k})"
         }
-        pub fn P(self ∈ CurveParams) (big) pure { host expr "${self}.P" import "crypto/elliptic" }
-        pub fn N(self ∈ CurveParams) (big) pure { host expr "${self}.N" import "crypto/elliptic" }
-        pub fn B(self ∈ CurveParams) (big) pure { host expr "${self}.B" import "crypto/elliptic" }
-        pub fn Gx(self ∈ CurveParams) (big) pure { host expr "${self}.Gx" import "crypto/elliptic" }
-        pub fn Gy(self ∈ CurveParams) (big) pure { host expr "${self}.Gy" import "crypto/elliptic" }
-        pub fn BitSize(self ∈ CurveParams) (Word) pure { host expr "${self}.BitSize" import "crypto/elliptic" }
-        pub fn Name(self ∈ CurveParams) (bytestring) pure { host expr "${self}.Name" import "crypto/elliptic" }
+        pub fn P(self ∈ CurveParams) (big) pure { host expr "${self}.P" }
+        pub fn N(self ∈ CurveParams) (big) pure { host expr "${self}.N" }
+        pub fn B(self ∈ CurveParams) (big) pure { host expr "${self}.B" }
+        pub fn Gx(self ∈ CurveParams) (big) pure { host expr "${self}.Gx" }
+        pub fn Gy(self ∈ CurveParams) (big) pure { host expr "${self}.Gy" }
+        pub fn BitSize(self ∈ CurveParams) (Word) pure { host expr "${self}.BitSize" }
+        pub fn Name(self ∈ CurveParams) (bytestring) pure { host expr "${self}.Name" }
     }
 }
 axiom `go/crypto/elliptic`.CurveParams ⊆ `go/crypto/elliptic`.Curve

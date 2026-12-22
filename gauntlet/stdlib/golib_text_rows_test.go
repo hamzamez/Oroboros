@@ -29,6 +29,8 @@ var textFiles = []textFile{
 	{"net/mail.oro", append([]string{"go/net/mail"}, prefixed("go/net/mail/", "", "Address", "AddressParser", "Message", "Header")...), nil},
 	{"regexp/syntax.oro", append([]string{"go/regexp/syntax"}, prefixed("go/regexp/syntax/", "", "Regexp", "Prog", "Inst", "Op", "InstOp", "ErrorCode", "Error")...), nil},
 	{"text/scanner.oro", append([]string{"go/text/scanner"}, prefixed("go/text/scanner/", "", "Scanner", "Position")...), nil},
+	{"unicode.oro", append([]string{"go/unicode"}, prefixed("go/unicode/", "", "SpecialCase", "Range16", "Range32", "CaseRange", "RangeTable")...), prefixed("go/unicode/", "", "Tables", "Aliases")},
+	{"fmt.oro", prefixed("go/fmt/", "", "Stringer", "GoStringer", "Formatter", "Scanner", "State", "ScanState"), nil},
 	{"html/template.oro", []string{"go/html/template", "go/html/template/Template", "go/html/template/Error"}, nil},
 }
 
@@ -51,6 +53,15 @@ func exemptOf(base, why, names string, into map[string]string) map[string]string
 func textprotoExempt() map[string]string {
 	e := exemptOf("go/net/textproto/", aField, "Reader.R Writer.W Conn.Reader Conn.Writer Conn.Pipeline Error.Code Error.Msg", nil)
 	return exemptOf("go/net/textproto/", aConv, "Writer.PrintfLine Conn.PrintfLine Conn.Cmd Pipeline.new MIMEHeader.new MIMEHeader.Keys ProtocolError.new", e)
+}
+
+func unicodeExempt() map[string]string {
+	e := exemptOf("go/unicode/", aField, "RangeTable.R16 RangeTable.R32 RangeTable.LatinOffset Range16.Lo Range16.Hi Range16.Stride Range32.Lo Range32.Hi Range32.Stride CaseRange.Lo CaseRange.Hi "+
+		"CaseRange.Delta", nil)
+	exemptOf("go/unicode/", aConv, "RangeTable.Of Range16.Of Range32.Of CaseRange.Of SpecialCase.Of", e)
+	e["go/unicode/Tables"] = "Go's map[string]*RangeTable, a type the package has no name for"
+	e["go/unicode/Aliases"] = "Go's map[string]string, a type the package has no name for"
+	return e
 }
 
 func prefixed(before, after string, names ...string) (out []string) {
@@ -155,7 +166,7 @@ func TestTheTextPackagesTemplatesAreGo(t *testing.T) {
 				if plant != nil {
 					plant(n, &p)
 				}
-				fns = append(fns, goFuncOf(tg, strings.NewReplacer("/", "_", ".", "_").Replace(m+"_"+n), p))
+				fns = append(fns, goFuncOf(tg, strings.NewReplacer("/", "_", ".", "_", "-", "_").Replace(m+"_"+n), p))
 			}
 		}
 		sort.Strings(fns)

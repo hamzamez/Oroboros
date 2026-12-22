@@ -96,6 +96,15 @@ module go/strconv {
         where 64 <= bitSize && bitSize <= 64 ensure len(dst') > len(dst) {
         host expr "strconv.AppendFloat(${dst}, ${f}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
     }
+    // GO'S COMPLEX NUMBER, opaque (builtin.oro): `(a+bi)`, each part as FormatFloat writes it, the second with its sign, and read back with the parentheses or without. At bitSize
+    // 128 alone, two float64s, as FormatFloat is at 64.
+    pub fn FormatComplex(c ∈ go.complex128, fmt ∈ uint8, prec ∈ Word, bitSize ∈ Word) (String) pure
+        where 128 <= bitSize && bitSize <= 128 {
+        host expr "strconv.FormatComplex(${c}, uint8(${fmt}), ${prec}, ${bitSize})" import "strconv"
+    }
+    pub fn ParseComplex(s ∈ bytestring, bitSize ∈ Word) (go.complex128 × result.Result((), error)) pure {
+        host expr "strconv.ParseComplex(${s}, ${bitSize})" import "strconv"
+    }
     pub fn ParseFloat(s ∈ bytestring, bitSize ∈ Word) (F64 × result.Result((), error)) pure {
         host expr "strconv.ParseFloat(${s}, ${bitSize})" import "strconv"
     }

@@ -1520,6 +1520,8 @@ var handDeclared = []handEntry{
 		"go/strconv.IntSize":       "an ideal constant of the platform's, which the survey does not generate",
 		"go/strconv.ErrSyntax":     "a package VARIABLE; the survey generates functions, methods and constants",
 		"go/strconv.ErrRange":      "a package VARIABLE; the survey generates functions, methods and constants",
+		"go/strconv.FormatComplex": "Go's complex128, opaque here (builtin.oro), which the survey does not declare; TestIqSumsComplexNumbers runs it",
+		"go/strconv.ParseComplex":  "Go's complex128, opaque here (builtin.oro), which the survey does not declare; TestIqSumsComplexNumbers runs it",
 		"go/strconv/NumError.Err":  "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/strconv/NumError.Func": "a field read, the struct's projection; the survey generates its literal, not its projections",
 		"go/strconv/NumError.Num":  "a field read, the struct's projection; the survey generates its literal, not its projections",
@@ -1840,7 +1842,7 @@ var handDeclared = []handEntry{
 			"go/strings.TrimRightFunc": "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 			"go/strings.FieldsFunc":    "a callback during the call (ADR 0143): the survey generates no function-typed parameter",
 		}, nil, nil},
-	{"go", "targets/go", "fmt.oro", nil, nil, true, nil, []string{"go/fmt/Stringer"}, []string{"go/fmt"}},
+	{"go", "targets/go", "fmt.oro", nil, nil, true, nil, []string{"go/fmt/Stringer", "go/fmt/GoStringer", "go/fmt/Formatter", "go/fmt/Scanner", "go/fmt/State", "go/fmt/ScanState"}, []string{"go/fmt"}},
 	{"go", "targets/go", "io.oro", []string{"go/io", "go/io/PipeReader", "go/io/PipeWriter", "go/io/SectionReader", "go/io/OffsetWriter", "go/io/LimitedReader"},
 		nil, true, map[string]string{
 			"go/io.EOF":              "a package VARIABLE; the survey generates functions, methods and constants",
@@ -1895,7 +1897,7 @@ var handDeclared = []handEntry{
 	}, nil, nil},
 	// PROGRAM FIRST (examples/os/wc.oro): a word count's predicate, χ of
 	// Unicode's White_Space, the second package of K with a file.
-	{"go", "targets/go", "unicode.oro", []string{"go/unicode", "go/unicode/SpecialCase"}, unicodeMistakes, true, nil, nil, nil},
+	{"go", "targets/go", "unicode.oro", append([]string{"go/unicode"}, prefixed("go/unicode/", "", "SpecialCase", "Range16", "Range32", "CaseRange", "RangeTable", "Tables", "Aliases")...), unicodeMistakes, true, unicodeExempt(), nil, nil},
 	// PROGRAM FIRST (observer-2026-10-21): what examples/lines/shape.oro's
 	// segments are built on. The segments themselves are checked against these by
 	// TestASegmentIsItsFunctionRestricted.
@@ -1912,7 +1914,9 @@ var handDeclared = []handEntry{
 	// PROGRAM FIRST (bufio-2026-10-01): what examples/lines/lines.oro calls,
 	// and Writer.Write, which the io.Writer edge demands.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio", "go/bufio/Scanner", "go/bufio/Writer", "go/bufio/Reader", "go/bufio/ReadWriter"},
-		bufioMistakes, true, nil, nil, nil},
+		bufioMistakes, true, map[string]string{
+			"go/bufio/Scanner.BufferOf": "Scanner.Buffer on a buffer the host makes, make([]byte, 0, size): one of the program's is kept past the call",
+		}, nil, nil},
 	// PROGRAM FIRST (shape-2026-10-21): what examples/lines/shape.oro calls.
 	{"go", "targets/go", "bufio.oro", []string{"go/bufio/Reader"}, bufioReaderMistakes, true, nil, nil, nil},
 }

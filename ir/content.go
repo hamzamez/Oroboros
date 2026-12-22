@@ -1754,6 +1754,7 @@ func (e *Expr) within(x string) bool {
 		return false
 	}
 	var bare func(e *Expr) bool // x met outside them
+	var said func(p *Prop) bool // and in a condition
 	bare = func(e *Expr) bool {
 		if e == nil || e.K == ESym || e.K == EAt {
 			return false
@@ -1761,7 +1762,10 @@ func (e *Expr) within(x string) bool {
 		if e.K == EVar && e.X == x {
 			return true
 		}
-		return bare(e.L) || bare(e.R) || slices.ContainsFunc(e.Args, bare)
+		return bare(e.L) || bare(e.R) || slices.ContainsFunc(e.Args, bare) || !PlantConditionUnmentioned && said(e.Cond)
+	}
+	said = func(p *Prop) bool {
+		return p != nil && (bare(p.L) || bare(p.R) || slices.ContainsFunc(p.Subs, said))
 	}
 	return !bare(e)
 }
@@ -1790,8 +1794,16 @@ func (e *Expr) mentions(v string) bool {
 			return true
 		}
 	}
-	return false
+	// a choice's condition is a part of it: `if x < 3 { 1 } else { 2 }` was no x's, a constant to whoever asked (fillrule-2026-12-22). PlantConditionUnmentioned.
+	found := false
+	if e.Cond != nil && !PlantConditionUnmentioned {
+		e.Cond.exprs(func(a *Expr) { found = found || a.K == EVar && a.X == v })
+	}
+	return found
 }
+
+// PlantConditionUnmentioned has a choice mention what its arms do and not what its condition does, as before (TestABufferIsItsRule).
+var PlantConditionUnmentioned bool
 
 // affine is e as k·x + c, k a constant other than 0 and c of no x, nil for 0.
 func (e *Expr) affine(x string) (k int64, c *Expr, ok bool) {

@@ -275,37 +275,22 @@ func (p *Prop) exprs(f func(*Expr)) {
 	}
 }
 
-// ReadsTable is whether a side of p, an equation or several, reads a table at x other than the one it defines: its right side does.
-func ReadsTable(p *Prop, x string) bool {
-	found := false
-	var of func(e *Expr)
-	of = func(e *Expr) {
-		if e == nil {
-			return
-		}
-		if e.K == EAt && e.R.mentions(x) {
-			found = true
-		}
-		of(e.L)
-		of(e.R)
-		for _, a := range e.Args {
-			of(a)
-		}
-		if e.Cond != nil {
-			e.Cond.exprs(of)
-		}
-	}
-	var at func(p *Prop)
-	at = func(p *Prop) {
-		if p.K == PCmp {
-			of(p.R)
-		}
+// AffineFill is whether p, b[x] = e(x) or several, one a column, says of each only an e affine in x: what a loop writes at each index and no more is then
+// derived of the loop (tablerows.go's hull of its rows), and a statement of it is said twice.
+func AffineFill(p *Prop, x string) bool {
+	switch p.K {
+	case PCmp:
+		_, _, ok := p.R.affine(x)
+		return ok
+	case PAnd:
 		for _, q := range p.Subs {
-			at(q)
+			if !AffineFill(q, x) {
+				return false
+			}
 		}
+		return true
 	}
-	at(p)
-	return found
+	return false
 }
 
 // Quantified is whether p has a ∀ or an ∃ in it.

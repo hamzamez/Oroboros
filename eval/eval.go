@@ -432,8 +432,9 @@ func (e *ev) fill(b tab, n Val, f Val) tab {
 }
 
 // filled states what a rule's loop leaves: b[k] = f(k) for k ∈ 0..n - 1, its meaning, which a table made whole says of itself (OTabulate) and a buffer's
-// loop said only where f is affine in k (rows-2026-12-06). Where f reads a table: `var a := array { t[k] : … }` did not give a[i] == t[i]
-// (preorderlaw-2026-12-12). A theorem of the compiler's own loop. PlantFillUnstated.
+// loop said only where f is affine in k (rows-2026-12-06): `var a := array { t[k] : … }` did not give a[i] == t[i] (preorderlaw-2026-12-12), and stated
+// only where f reads a table, `var a := array { if k < 3 { 1 } else { 2 } : … }` did not give what a frozen one did (fillrule-2026-12-22). So it is said
+// of every f but an affine one. A theorem of the compiler's own loop. PlantFillUnstated.
 func (e *ev) filled(b tab, n, f Val) {
 	if PlantFillUnstated || e.logic != nil || e.cur.closed || e.prog.normal {
 		return
@@ -443,7 +444,7 @@ func (e *ev) filled(b tab, n, f Val) {
 		dom := ir.All(ir.Cmp("le", ir.Const(0), k.x), ir.Cmp("lt", k.x, e.termOf(n)))
 		return prop{&ir.Prop{K: ir.PForall, X: "k", Subs: []*ir.Prop{dom, e.propOf(e.logicCompare("eq", e.elementAt(b, k), e.fillAt(f, k)))}}}
 	})
-	if p == nil || len(p.Subs) != 2 || !ir.ReadsTable(p.Subs[1], "k") {
+	if p == nil || len(p.Subs) != 2 || ir.AffineFill(p.Subs[1], "k") {
 		return
 	}
 	defer func(was bool) { e.theorem = was }(e.theorem)
